@@ -984,7 +984,7 @@ function namedCells() {
     if (!placeHave(String(x.c))) continue;
     if (!memo.m.has(x.c)) {
       const had = layoutCache.has(String(x.c)); let ok = false;
-      try { ok = !!individualOf(x.q, layout(String(x.c))); } catch (e) { if (RT.err++ < 3) console.error(e); }
+      try { ok = !!individualOf(x.q, layout(String(x.c))); } catch (e) { frameFault(e); }
       if (!had) layoutCache.delete(String(x.c));
       memo.m.set(x.c, ok);
     }
@@ -1160,7 +1160,7 @@ function viewSnapshot() { const gb = goalBandOn() ? GOAL_BAND_H : 0, cv = docume
 // The place's own picture (before the goal band, the message and the bottom line go over it) is kept each frame the explorer stands within a tile of an edge: that is what slides out.
 const nearEdge = P => { const lay = layout(P.key); return !(P.x > 1 && P.y > 1 && P.x < lay.w - 2 && P.y < lay.h - 2); };
 // The pawn is drawn once through a crossing: the pictures kept for the slide have no pawn in them; it stands over the picture (here, after it is kept) or rides over the slide (drawSlide).
-function drawHeroLater() { if (RT.heroLater && RT.heroFn && !FX.slide) { try { RT.heroFn(0, 0); } catch (e) { if (RT.err++ < 3) console.error(e); } } }
+function drawHeroLater() { if (RT.heroLater && RT.heroFn && !FX.slide) { try { RT.heroFn(0, 0); } catch (e) { frameFault(e); } } }
 function keepEdgeView() {
   const P = S.exp && S.exp.patch; if (!P || !motion()) return;
   if (!nearEdge(P)) { FX.edgeView = null; return; }
@@ -1183,7 +1183,7 @@ function drawSlide() {
   g.drawImage(nw, Math.round(o.nw.x * (1 - p)), top + Math.round(o.nw.y * (1 - p)));
   if (RT.heroLater && RT.heroFn) {   // the pawn, once: it rides from its spot in the old place (p = 0) to its spot in the new one (p = 1), with the camera
     const a = sl.pl, b = RT.plScr, ride = a && b && o.rides ? { x: (a.x - b.x) * (1 - p), y: (a.y - b.y) * (1 - p) } : { x: 0, y: 0 };
-    try { RT.heroFn(Math.round(ride.x), Math.round(ride.y)); } catch (e) { if (RT.err++ < 3) console.error(e); }
+    try { RT.heroFn(Math.round(ride.x), Math.round(ride.y)); } catch (e) { frameFault(e); }
   }
   g.restore();
 }
@@ -2465,7 +2465,7 @@ let MARKED = { key: '', ids: [] };
 // (none qualify in a realm: all are offered as before). The places are not in yet: all of G.spawns.
 let STARTS = { key: '', list: [] };
 let OWED_AT = new Set();   // boot-bake-1: cells a check below needed whose place the worker still owes (never baked on the page: one place is seconds of one task); asked of the worker, the check is made again when they come (PLACES.epoch)
-const namedAt = q => { try { const k = String(q.c); if (!placeHave(k)) { OWED_AT.add(+q.c); return false; } return !!individualOf(q, layout(k)); } catch (e) { if (RT.err++ < 3) console.error(e); return false; } };
+const namedAt = q => { try { const k = String(q.c); if (!placeHave(k)) { OWED_AT.add(+q.c); return false; } return !!individualOf(q, layout(k)); } catch (e) { frameFault(e); return false; } };
 function askOwedAt() {   // the owed cells go to the worker, ahead of the background list; false when none is owed
   if (!OWED_AT.size) return false;
   const cells = [...OWED_AT]; OWED_AT = new Set();
@@ -2482,7 +2482,7 @@ function startPlaces() {
   const ok = G.spawns.filter(s => { const reach = new Set(reachCells(s, TIER[1].range, {}).map(String)); return wild.some(q => reach.has(String(q.c)) && namedAt(q)); });
   // the FIRST glint is a named Loika's own place whose morning haunt is not her dawn one (she comes there from light 20), within tier 1's reach of a spawn; chosen from the seed. None such: the list as it was.
   const inReach = new Set(); for (const s of G.spawns) for (const k of reachCells(s, TIER[1].range, {})) inReach.add(+k);
-  const homes = [...new Set(wild.filter(q => inReach.has(+q.c) && passable(+q.c) && !G.island[+q.c] && !!G.comp[+q.c] && (() => { try { if (!placeHave(String(q.c))) { OWED_AT.add(+q.c); return false; } const ind = individualOf(q, layout(String(q.c))); if (!ind) return false; const d = hauntAt(ind.hs, ind.doings, 'dawn'), m = hauntAt(ind.hs, ind.doings, 'morning'); return !!m && (!d || d.x !== m.x || d.y !== m.y); } catch (e) { if (RT.err++ < 3) console.error(e); return false; } })()).map(q => +q.c))].sort((x, y) => x - y);
+  const homes = [...new Set(wild.filter(q => inReach.has(+q.c) && passable(+q.c) && !G.island[+q.c] && !!G.comp[+q.c] && (() => { try { if (!placeHave(String(q.c))) { OWED_AT.add(+q.c); return false; } const ind = individualOf(q, layout(String(q.c))); if (!ind) return false; const d = hauntAt(ind.hs, ind.doings, 'dawn'), m = hauntAt(ind.hs, ind.doings, 'morning'); return !!m && (!d || d.x !== m.x || d.y !== m.y); } catch (e) { frameFault(e); return false; } })()).map(q => +q.c))].sort((x, y) => x - y);
   for (const k of [...layoutCache.keys()]) if (!had.has(k)) layoutCache.delete(k);
   if (OWED_AT.size) { askOwedAt(); STARTS.owedKey = key; STARTS.owedEp = PLACES.epoch; return G.spawns.slice(); }   // places still owed: all of G.spawns for now (not kept), made again when they come
   const home = homes.length ? homes[Math.abs(S.seed | 0) % homes.length] : null, base = ok.length ? ok : G.spawns.slice();
@@ -2504,7 +2504,7 @@ function markedCandidates() {
 }
 function wildMarked(c) {
   const L = S.looks || (S.looks = {}); let r = L[c.id];
-  if (r === undefined) { if (!WILD.ok) return false; try { r = L[c.id] = WILD.shows(S.seed, c.id) ? 1 : 0; } catch (e) { if (RT.err++ < 3) console.error(e); return false; } }
+  if (r === undefined) { if (!WILD.ok) return false; try { r = L[c.id] = WILD.shows(S.seed, c.id) ? 1 : 0; } catch (e) { frameFault(e); return false; } }
   return !!r;
 }
 const wildSaddled = c => !!c.ind && c.sp === 0 && coatRead(c.id) && wildMarked(c);   // the token is plain until her coat is read, then it shows what she has
@@ -5894,7 +5894,7 @@ function peekFruit(key, lay, at, Tp) {
 // The place view never takes the rest of the frame down with it: a throw inside is logged (the first three) and the canvas and the tables are put back.
 function drawPatch(t) {
   try { drawPatchBody(t); }
-  catch (e) { if (RT.err++ < 3) console.error(e); }
+  catch (e) { frameFault(e); }
   finally { resetCanvas(); RT.remap = REMAP; }
 }
 function drawPatchBody(t) {
@@ -6052,8 +6052,8 @@ function drawPatchBody(t) {
   if (ts === 48 && bk && lay.rim && ART48.ready) { const rs = lay.rimSet || (lay.rimSet = new Set(lay.rim)); for (const s2 of layers48(lay, fr).sprites) if (rs.has(s2.ty * lay.w + s2.tx) && vis2(s2.x, s2.y)) items.push({ y: s2.sortY, d: () => blit48(s2.id, W(s2.x), H(s2.y), spriteRm(s2.tx, s2.ty)) }); }   // the rim's reeds, as a generated place's
   if (ts === 48 && !bk) for (const s2 of layers48(lay, fr).sprites) if (vis2(s2.x, s2.y)) items.push({ y: s2.sortY, d: () => blit48(s2.id, W(s2.x), H(s2.y), spriteRm(s2.tx, s2.ty)) });   // the reeds
   RT.tag = null; let heroDrawn = false;
-  items.sort((a, b) => a.y - b.y).forEach(it => { try { it.d(); if (it.hero) heroDrawn = true; } catch (e) { if (RT.err++ < 3) console.error(e); } });   // one sprite that throws costs that sprite, never the explorer or the rest of the frame
-  if (!heroDrawn && !RT.heroLater) { try { heroDraw(); } catch (e) { if (RT.err++ < 3) console.error(e); } }
+  items.sort((a, b) => a.y - b.y).forEach(it => { try { it.d(); if (it.hero) heroDrawn = true; } catch (e) { frameFault(e); } });   // one sprite that throws costs that sprite, never the explorer or the rest of the frame
+  if (!heroDrawn && !RT.heroLater) { try { heroDraw(); } catch (e) { frameFault(e); } }
   // overlays: tree canopies and overhang roofs, thinned to a checkerboard when something is beneath
   const tokens = [{ x: P.x, y: P.y }].concat(live.cr.filter(c => !c.hide && inS(c.x, c.y)), live.pt ? [live.pt] : []);
   if (bk) bk.drawCanopy(g, bOrg, bclk, [{ x: RT.pl.rx + 24, y: RT.pl.ry + 24 }].concat(RT.pt ? [{ x: RT.pt.rx + 24, y: RT.pt.ry + 24 }] : []), (x, y) => shown(x, y), (x, y) => tileLight(x, y));   // the crowns, cut away round the explorer and the partner
@@ -6062,7 +6062,7 @@ function drawPatchBody(t) {
     const under = tokens.some(o => cheb(o, { x, y }) <= 1);
     const crown = ts === 48 && treeCanopy(lay, i, under ? 1 : 0, !lightAt && tileLight(x, y) === 3); if (crown) overlay(crown, W(x * ts + o.x + 16 - 44), H(y * ts + o.y + 16 - 58), x, y);
   }
-  aboveCrowns.sort((a, b) => a.y - b.y).forEach(it => { try { it.d(); } catch (e) { if (RT.err++ < 3) console.error(e); } });
+  aboveCrowns.sort((a, b) => a.y - b.y).forEach(it => { try { it.d(); } catch (e) { frameFault(e); } });
   for (const tg of [RT.tag, RT.tagW]) if (tg) drawTag(tagSpot(tg, { W, H, o, ts, inS, see, PX, PY }));   // the name tags, the partner's then the wild one's: the first clear of positions 1–5 (creatures, the pawn, finds, the message box and the edge tabs refused); after the crowns so a tree never hides one
   // pods sit above the canopy layer so they can't hide under a tree
   for (const p of S.pods) if (p.k === P.key && !p.h && p.x >= 0) { const x = p.x * ts, y = p.y * ts; if (!vis2(x, y) || !see(p.x, p.y)) continue;
@@ -6552,7 +6552,7 @@ function msgGeom() {
 function drawMessage() {
   const m = msgGeom(); if (!m) return;   // the reach view shows a plain note in its band; the swap chooser has the space
   panel(m.x, m.y, m.w, m.h, C.ink, C.amber);
-  if (m.sign) { try { PIC[SIGN[m.sign.sign].pic](m.x + 8, m.y + 8, m.sign.arg); } catch (e) { resetCanvas(); RT.remap = REMAP; if (RT.err++ < 3) console.error(e); }   // a picture that throws (it may hold a clip) costs the picture, not the card's words
+  if (m.sign) { try { PIC[SIGN[m.sign.sign].pic](m.x + 8, m.y + 8, m.sign.arg); } catch (e) { resetCanvas(); RT.remap = REMAP; frameFault(e); }   // a picture that throws (it may hold a clip) costs the picture, not the card's words
     m.lines.forEach((l, i) => text(l, m.x + 48, m.y + (m.lines.length > 1 ? 7 : 15) + i * 20, C.bone)); }
   else m.lines.forEach((l, i) => text(l, SCR_W / 2, m.y + 8 + i * 20, C.bone, 2, 'center'));
 }
@@ -6576,7 +6576,7 @@ const sgSp = sp => Number.isInteger(sp) && sp >= 0 && sp < SPECIES.length ? sp :
 // Is the tile (x, y) inside the place view when the player stands on P? (the camera clamps at the place's edges)
 function tileInView(px, py, x, y) {
   try { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), ts = v.ts, c = camPos(v, px * ts, py * ts);
-    return x * ts >= c.x && (x + 1) * ts <= c.x + SCR_W && y * ts >= c.y && (y + 1) * ts <= c.y + VIEW_H; } catch (e) { if (RT.err++ < 3) console.error(e); return true; }
+    return x * ts >= c.x && (x + 1) * ts <= c.x + SCR_W && y * ts >= c.y && (y + 1) * ts <= c.y + VIEW_H; } catch (e) { frameFault(e); return true; }
 }
 // The lit tile as the place draws it on that frame, without the things that move (rain, drifting fog, the pawn, creatures, outlines that blink):
 // the tile at the view's light and veil, the marks and props still on it, the part of a canopy or roof over it, a pod lying on it, then the 2 px outline.

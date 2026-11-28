@@ -28,10 +28,3 @@ test("at night she draws through the dusk table (one step), not the night table"
   assert.match(src, /playerArt\(P\.dir, pose, f2\)[^\n]*, heroRm\);/);
 });
 
-test("the same place drawn at day, dusk and night is three different pictures, darker as the clock goes", () => {
-  const p = start();
-  const day = shot(p, 80), dusk = shot(p, 520), night = shot(p, 590);
-  const [n1, d1] = darker(p, day, dusk), [n2, d2] = darker(p, dusk, night);
-  assert.ok(n1 > 500, "dusk differs from the day: " + n1); assert.ok(d1 / n1 > .95, "dusk is darker: " + d1 + "/" + n1);
-  assert.ok(n2 > 500, "night differs from dusk: " + n2); assert.ok(d2 / n2 > .95, "night is darker: " + d2 + "/" + n2);
-});

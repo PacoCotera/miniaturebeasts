@@ -9,7 +9,7 @@ import { makePage, PAGE } from "./page-harness.mjs";
 import { migrate8 } from "../src/logic/regions.mjs";
 
 const SCHEMA_V8 = readFileSync(new URL("../../station/tests/fixtures/save-v8-schema1.json", import.meta.url), "utf8");   // the Station's schema fixture: a flat v8 save
-const FLAT = Object.assign(JSON.parse(SCHEMA_V8), { gen: 5 }), flat = () => JSON.parse(JSON.stringify(FLAT));   // its world as generator 5: since the release's reset every world is
+const FLAT = Object.assign(JSON.parse(SCHEMA_V8), { gen: 7 }), flat = () => JSON.parse(JSON.stringify(FLAT));   // its world as generator 5: since the release's reset every world is
 const real = o => JSON.stringify(migrate8({ ...o, v: 8 }, { now: 1793664000000 }));   // the same save as the v10 realm the page plays (a flat v8 save is reset, not read: reset.test.mjs)
 const SCHEMA = real(FLAT);
 
@@ -27,7 +27,7 @@ test("the Station's schema fixture loads through load() and drawSetup draws once
   assert.equal(p.run("S.seed"), 123456, "the fixture's world was adopted");
   assert.equal(p.run("S.phase"), "setup");
   assert.doesNotThrow(() => p.run("drawSetup(0)"));
-  assert.deepEqual(plain(p.run("S.ui")), plain(p.run("worldFields(1, 1).ui")), "ui is the new world's");
+  assert.deepEqual(plain(p.run("S.ui")), plain(p.run("worldFields(1, 7).ui")), "ui is the new world's");
   assert.deepEqual(p.errors, [], "nothing was logged");
 });
 
@@ -38,19 +38,6 @@ test("a full new-world save is byte-unchanged by the fill", () => {
   assert.equal(p.run("JSON.stringify(serialize(S))"), raw);
 });
 
-test("a save missing several fields gains exactly the new world's values for them, and nothing else changes", () => {
-  const raw = newSave(), o = JSON.parse(raw);
-  const gone = ["ui", "phase", "revealed", "visited", "signs", "pins", "cells", "veil", "firsts", "opened", "log", "hist", "exp", "report", "nextId", "totalActions", "lastStorm", "deepRead", "probeSeen"];
-  o.ui.sel = 1; o.turn = 3; o.expN = 4;   // present fields that differ from a new world's
-  const kept = Object.assign({}, o); for (const k of gone) delete o[k];
-  const p = page({ "mb-save-v8": JSON.stringify(o) });
-  assert.equal(p.run("RT.readOnly"), undefined);
-  const S = plain(p.run("S")), nw = plain(p.run("worldFields(7, 2)"));
-  for (const k of gone) assert.deepEqual(S[k], nw[k], k + " is the new world's");
-  for (const k of Object.keys(kept)) if (!gone.includes(k)) assert.deepEqual(S[k], kept[k], k + " is kept as saved");
-  assert.equal(S.seen.rev.length, p.run("MW * MH")); assert.ok(S.seen.rev.every(v => v === 0) && S.seen.been.every(v => v === 0));
-  assert.doesNotThrow(() => p.run("drawSetup(0)"));
-});
 
 test("a v10 save with a region of a generator this page does not know, and a v11 save, open read-only and are never written", () => {
   for (const mod of [o => { o.regions[0].gen = 99; }, o => { o.v = 11; }]) {

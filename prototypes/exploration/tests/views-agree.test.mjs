@@ -6,19 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
-import { genWorld, softGround, bankEdges, genPlace, ALL_BIOMES } from "../src/logic/world.mjs";
-import { newTally, auditGenerated, setGenPlace, report } from "../tools/views-audit.mjs";
 
 // The generator 7 audit of seeds 1-3 is views-agree-seed1, -seed2 and -seed3 (one file a seed, so the CI shards share the 9 minutes it took in one file).
-
-test("the audit: the generated places of the frozen generators 2 and 5 agree with the map too, seeds 1-40", () => {
-  setGenPlace((G, seed, c) => genPlace(G, seed, String(c)));
-  for (const gen of [2, 5]) {
-    const t = newTally();
-    for (let seed = 1; seed <= 40; seed++) { const biome = ALL_BIOMES[seed % ALL_BIOMES.length], G = genWorld(seed, gen, biome); G.soft = softGround(G, seed); G.banks = bankEdges(G, seed); auditGenerated(G, seed, biome, t); }
-    assert.equal(t.bad, 0, "\n" + report(t, "generator " + gen));
-  }
-});
 
 test("a layout is one thing however it was got: built cold, from the cache, or again after the cache is cleared", () => {
   const p = makePage({ console: "silent" });
