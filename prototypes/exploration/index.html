@@ -3911,7 +3911,7 @@ function shedPod(c, X) {
   if (how === 'calm') X.live.calmShed = 1;
   if (how === 'warm') (X.live.moShed = X.live.moShed || {})[c.sp] = 1;
   const p = freeAround(X.key, c.x, c.y, null) || { x: c.x, y: c.y };
-  const id = 'p' + (S.nextId++);
+  S.nextId++;   // the id the old route's pod took: the count goes on, so the ids of later pods fall where they did
   if (!X.live.tf.some(q => q.x === p.x && q.y === p.y)) X.live.tf.push({ id: X.live.fid++, x: p.x, y: p.y });   // the moment leaves a tuft, not an anonymous pod: one tuft per tile at most
   if (how === 'dig') (X.live.holes = X.live.holes || []).push({ x: p.x, y: p.y, g: groundName(X.lay.land, X.lay.cave), at: NOW });   // the Rupar's fresh hole stays for the expedition
   const w = crById.get(c.id) || c.stub; if (w) w.s = S.exp.n;
