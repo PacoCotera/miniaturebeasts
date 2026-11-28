@@ -17,6 +17,7 @@ import { BAKE_STAGES, WINDOW_STAGES } from './logic/waitpips.mjs';
 import { renderGround, PlaceGroundCache, wholeScale } from '../../places/src/ground.mjs';
 
 let CTX = null, SEEDED = null;
+let post = (m, transfer) => self.postMessage(m, transfer);   // where the answers go: the page that started this worker, or (onPage) the face a page holds
 const why = err => String((err && err.message) || err);
 // What the page has of this worker's makings (given by it or sent to it): a region's Hollow Tree site [{ slot, x, y }] or [{ slot, none: true }], and a region's bank list.
 const SENT = new Set(), siteKey = (seed, s) => 's|' + seed + '|' + s.slot[0] + ',' + s.slot[1], bankKey = (seed, r) => 'b|' + seed + '|' + r.ra + ',' + r.rb;
@@ -33,13 +34,13 @@ async function pump() {
   pumping = true;
   while (QUEUE.length) {
     const it = QUEUE.shift();
-    try { it.run(); } catch (err) { self.postMessage({ error: why(err) }); }
+    try { it.run(); } catch (err) { post({ error: why(err) }); }
     await new Promise(res => setTimeout(res, 0));   // a turn between jobs: the messages that came meanwhile are read before the next one
   }
   pumping = false;
 }
 
-self.onmessage = e => {
+const onmessage = e => {
   const m = e.data || {}, seed = m.seed, slot = m.slot;
   try {
     if (m.op === 'init') { CTX = m.ctx; return; }
@@ -55,30 +56,39 @@ self.onmessage = e => {
     // ahead of everything queued, and the same cell asked earlier in the background list is not made twice. The rest keeps its order (the nearest cells are never held behind a slice).
     if (m.op === 'warm') { enqueue(seed, [{ run: () => { decorOf(seed); } }]); return; }
     if (m.op === 'banks') {
-      enqueue(seed, [{ run: () => { for (const [ra, rb] of m.slots) banksOfRegion(seed, ra, rb); self.postMessage({ op: 'banks', seed, banks: newBanks(seed) }); } }]); return;
+      enqueue(seed, [{ run: () => { for (const [ra, rb] of m.slots) banksOfRegion(seed, ra, rb); post({ op: 'banks', seed, banks: newBanks(seed) }); } }]); return;
     }
     if (m.op === 'bake') {
       enqueue(seed, m.cells.map(cell => ({ key: seed + '|' + slot + '|' + m.v + '|' + cell, run: () => {
         // each real stage but the last (the baked reply is that) is told to the page, for the wait's pips: the terrain window's own labelled stages (place.mjs F6_STAGE, a window already made tells none), then the IR
-        let win = 0; const tell = n => self.postMessage({ op: 'stage', seed, slot, v: m.v, cell, n }), was = globalThis.F6_STAGE;
+        let win = 0; const tell = n => post({ op: 'stage', seed, slot, v: m.v, cell, n }), was = globalThis.F6_STAGE;
         globalThis.F6_STAGE = label => { if (label !== 'start' && win < WINDOW_STAGES) tell(++win); };
         try {
           const b = bakedCell(CTX, seed, slot, cell, m.v, n => { if (n < BAKE_STAGES) tell(n); });
-          self.postMessage({ op: 'baked', seed, slot, v: m.v, cell, ir: b.ir, place: b.place, sites: newSites(seed), banks: newBanks(seed) });
-        } catch (err) { self.postMessage({ op: 'baked', seed, slot, v: m.v, cell, error: why(err) }); }
+          post({ op: 'baked', seed, slot, v: m.v, cell, ir: b.ir, place: b.place, sites: newSites(seed), banks: newBanks(seed) });
+        } catch (err) { post({ op: 'baked', seed, slot, v: m.v, cell, error: why(err) }); }
         finally { globalThis.F6_STAGE = was; }
       } })), !!m.first);
       return;
     }
-    if (m.op === 'land') { const u = paintLand(m.inp); self.postMessage({ op: 'land', id: m.id, u }, [u.buffer]); return; }
+    if (m.op === 'land') { const u = paintLand(m.inp); post({ op: 'land', id: m.id, u }, [u.buffer]); return; }
     if (m.op === 'ground') {
       const place = m.place, pc = new PlaceGroundCache(CTX.ts, place, 48), frames = [], seen = new Set();
       for (const clock of pc.frameClocks()) { const k = pc.frameKey(clock); if (seen.has(k)) continue; seen.add(k); frames.push([clock, renderGround(CTX.ts, place, 48, { x: 0, y: 0, w: place.w * 48, h: place.h * 48 }, clock, false)]); }
       const s = wholeScale(place), half = renderGround(CTX.ts, place, s, { x: 0, y: 0, w: place.w * s, h: place.h * s }, 0, false);
-      self.postMessage({ op: 'ground', id: m.id, frames, half, size: s }, [...frames.map(f => f[1].buffer), half.buffer]);
+      post({ op: 'ground', id: m.id, frames, half, size: s }, [...frames.map(f => f[1].buffer), half.buffer]);
       return;
     }
-    if (m.op === 'sector') { if (SEEDED !== seed) { setRealm7(seed, m.realm); SEEDED = seed; } const sector = sectorOfRegion(seed, slot, m.cells || undefined); self.postMessage({ seed, slot, sector, part: !!m.cells }, [sector.cls.buffer, sector.lv.buffer, ...(sector.have ? [sector.have.buffer] : [])]); return; }
-    self.postMessage({ seed, realm: realm7(seed, (step, of) => self.postMessage({ seed, step, of })) });   // each real stage, for the first-load wait's pips (src/logic/waitpips.mjs)
-  } catch (err) { self.postMessage({ op: m.op, id: m.id, seed, error: why(err) }); }
+    if (m.op === 'sector') { if (SEEDED !== seed) { setRealm7(seed, m.realm); SEEDED = seed; } const sector = sectorOfRegion(seed, slot, m.cells || undefined); post({ seed, slot, sector, part: !!m.cells }, [sector.cls.buffer, sector.lv.buffer, ...(sector.have ? [sector.have.buffer] : [])]); return; }
+    post({ seed, realm: realm7(seed, (step, of) => post({ seed, step, of })) });   // each real stage, for the first-load wait's pips (src/logic/waitpips.mjs)
+  } catch (err) { post({ op: m.op, id: m.id, seed, error: why(err) }); }
 };
+
+// A page that cannot start this module as a worker (one served from the source tree: a module worker reads no import map) runs it on its own thread behind a Worker's face:
+// the same messages in and out, each in its own turn, so the page's frames and keys are read between them.
+export function onPage() {
+  const face = { onmessage: null, onerror: null, postMessage: m => { setTimeout(() => onmessage({ data: m }), 0); }, terminate() { face.onmessage = null; } };
+  post = m => { setTimeout(() => { if (face.onmessage) face.onmessage({ data: m }); }, 0); };
+  return face;
+}
+if (typeof document === 'undefined' && typeof self !== 'undefined') self.onmessage = onmessage;   // started as a worker

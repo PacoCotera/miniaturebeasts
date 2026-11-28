@@ -7,6 +7,8 @@ import { get, set, del } from 'idb-keyval';
 import { REALM_REV, realm7 } from '../gen7/region.mjs';
 import { BAKE_STAGES } from '../logic/waitpips.mjs';
 import { decorSites, presetHollowSites, madeBanks, presetBanks } from '../gen7/place.mjs';
+import { genWorld7 } from '../gen7/world7.mjs';
+import { bakePackage } from './package-baker.mjs';
 
 export const PLACE_REV = 6;   // exported for the baked package's id (package-store.mjs); the number and its rule are the same
 const PLACE_KEEP = 240, PLACE_INDEX = 'place7:index';
@@ -35,16 +37,17 @@ export const stageOf = (seed, slot, v, cell) => BAKED.has(memKey(seed, slot, v, 
 export const bakedGet = (seed, slot, v, cell) => BAKED.get(memKey(seed, slot, v, cell)) || null;
 export const placeAboard = (seed, slot, v, cell) => BAKED.has(memKey(seed, slot, v, cell));   // the one answer to "is this cell's place here"
 
-// The baked package (package-store.mjs, made by the Station): the Companion reads its region's places from it and bakes nothing. State of the region it is on:
-//   'none' no package: today's path (the worker bakes, IndexedDB's place list keeps)   'part' the Station is still baking it: a cell not in it is "not on the Companion yet", never asked of a worker   'whole' every cell is in
-// A cell in the package is in memory (BAKED) once packageUse has read it, so placeHave and layout find it at once. While the package grows, a poll reads the cells that landed since.
-const PKG = { key: '', state: 'none', kv: null, id: '', timer: 0, got: new Set(), meta: null, mod: null };
+// The baked package (package-store.mjs): the Companion reads its region's places from it. The Station makes it; where it is not whole this page makes it too, with the same baker (packageMake). State of the region it is on:
+//   'none' not opened yet (packageUse)   'part' another page is baking it: a cell not in it is "not on the Companion yet"   'making' this page is baking it   'whole' every cell is in
+// A cell in the package is in memory (BAKED) once it has been read, so placeAboard and layout find it at once. While the package grows, a poll (and this page's own baker, a cell at a time) reads the cells that landed since.
+const PKG = { key: '', state: 'none', kv: null, id: '', timer: 0, got: new Set(), meta: null, mod: null, making: false, hurry: null, reading: Promise.resolve() };
 const pkgKey = (seed, slot, v) => seed + '|' + slot[0] + ',' + slot[1] + '|' + v;
 export const packageState = (seed, slot, v) => PKG.key === pkgKey(seed, slot, v) ? PKG.state : 'none';
-export const packageOwes = (seed, slot, v, cell) => packageState(seed, slot, v) === 'part' && !BAKED.has(memKey(seed, slot, v, cell));   // in a package still being made, not in it yet
-async function packageRead() {   // the cells of the header not yet in memory, and the region's sites and banks; the state follows the header
-  const P = PKG.mod, { kv, id, meta } = PKG, head = await P.readHeader(kv, id);
-  if (!head || head.format !== P.PACKAGE_FORMAT) return;
+export const packageOwes = (seed, slot, v, cell) => { const st = packageState(seed, slot, v); return (st === 'part' || st === 'making') && !BAKED.has(memKey(seed, slot, v, cell)); };   // in a package still being made, not in it yet
+const packageRead = () => (PKG.reading = PKG.reading.then(readNow));   // one read at a time: the poll and this page's baker both ask
+async function readNow() {   // the cells of the header not yet in memory, and the region's sites and banks; the state follows the header
+  const P = PKG.mod, { kv, id, meta, key } = PKG, head = await P.readHeader(kv, id);
+  if (!head || head.format !== P.PACKAGE_FORMAT || PKG.key !== key) return;   // no header yet (its baker has not started), or another region was opened meanwhile
   const reg = await P.readRegion(kv, id); if (reg) { if (reg.sites && reg.sites.length) presetHollowSites(meta.seed, reg.sites); if (reg.banks && reg.banks.length) presetBanks(meta.seed, reg.banks); }
   const cells = Object.keys(head.sha).map(Number).filter(c => !PKG.got.has(c));
   await Promise.all(cells.map(async c => {
@@ -54,26 +57,46 @@ async function packageRead() {   // the cells of the header not yet in memory, a
     try { b = P.cellOfBytes(await P.inflateCell(rec)); } catch (e) { console.warn('a package cell could not be read', c, e); return; }   // kept deflated: inflate, then the one read path
     if (b.seed === meta.seed && b.cell === c && b.ir && b.place) { BAKED.set(k, b); PKG.got.add(c); ASKED.delete(k); }   // the bytes of another cell are not this cell
   }));
-  PKG.state = head.whole && head.done >= head.order.length && PKG.got.size >= head.order.length ? 'whole' : 'part';
+  if (PKG.key !== key) return;
+  PKG.state = P.isWhole(head) && PKG.got.size >= head.order.length ? 'whole' : PKG.making ? 'making' : 'part';
   if (cells.length) wake();
 }
-// Opens the package of this region at these revs (the tag is the page's tile set hash: set placesTagSet first). Returns the state. kv: a test gives its own store.
+// Opens the package of this region at these revs (the tag is the page's tile set hash: set placesTagSet first) and reads what is in it. Returns the state: 'whole', or 'part' (not all in, or not begun:
+// packageMake then makes it). kv: a test gives its own store.
 export async function packageUse(seed, slot, v, kv = null, pollMs = 2000) {
-  clearInterval(PKG.timer); PKG.timer = 0;
-  try {
-    const P = await import('./package-store.mjs'); kv = kv || (typeof indexedDB !== 'undefined' ? await P.idbKv() : null);
-    if (!kv) return 'none';
-    // the package the Companion holds (taken at a seat) is the one it plays, whatever the generator revs of this page; none held: the one of this page's revs (as before)
-    const meta = { seed, slot, v, tag: TAG }, held = await P.heldOf(kv, { seed, slot }), hh = held && held.id !== P.packageId(meta) && held.realmRev === REALM_REV && held.placeRev === PLACE_REV && (held.tag || '') === TAG ? await P.readHeader(kv, held.id) : null;
-    const id = hh && hh.format === P.PACKAGE_FORMAT ? held.id : P.packageId(meta), head = hh && id === held.id ? hh : await P.findPackage(kv, meta);
-    if (!head) { packageDrop(); return 'none'; }
-    Object.assign(PKG, { key: pkgKey(seed, slot, v), state: 'part', kv, id, got: new Set(), meta, mod: P });
-    await packageRead();
-    if (PKG.state === 'part' && pollMs) { const t = PKG.timer = setInterval(() => { packageRead().then(() => { if (PKG.state === 'whole' && PKG.timer === t) { clearInterval(t); PKG.timer = 0; } }, () => {}); }, pollMs); }
-    return PKG.state;
-  } catch (e) { console.warn('the baked package could not be read', e); packageDrop(); return 'none'; }
+  const key = pkgKey(seed, slot, v);
+  if (PKG.key === key) { await PKG.reading; return PKG.state; }   // open already
+  clearInterval(PKG.timer); BAKED.clear(); STAGES.clear();   // the cells of the region that was open go
+  Object.assign(PKG, { key, state: 'part', kv: null, id: '', timer: 0, got: new Set(), meta: null, mod: null, making: false, hurry: null });   // from here a cell of this region that is not in memory is owed (bakedWhen waits for it)
+  const P = await import('./package-store.mjs');
+  kv = kv || await P.idbKv().catch(e => { console.warn('the browser gave no store for the package: it is kept for this visit only', e); return P.memKv(); });
+  // the package the Companion holds (taken at a seat) is the one it plays when its revs and tile set are this page's; none held: the one of this page's revs
+  const meta = { seed, slot, v, tag: TAG }, held = await P.heldOf(kv, { seed, slot }), hh = held && held.id !== P.packageId(meta) && held.realmRev === REALM_REV && held.placeRev === PLACE_REV && (held.tag || '') === TAG ? await P.readHeader(kv, held.id) : null;
+  if (PKG.key !== key) return 'none';   // another region was opened meanwhile
+  Object.assign(PKG, { kv, id: hh && hh.format === P.PACKAGE_FORMAT ? held.id : P.packageId(meta), meta, mod: P });
+  await packageRead();
+  if (PKG.state !== 'whole' && pollMs) { const t = PKG.timer = setInterval(() => { packageRead().then(() => { if (PKG.state === 'whole' && PKG.timer === t) { clearInterval(t); PKG.timer = 0; } }, e => { console.warn('the package was not read this time', e); }); }, pollMs); }
+  return PKG.state;
 }
-function packageDrop() { clearInterval(PKG.timer); PKG.timer = 0; PKG.key = ''; PKG.state = 'none'; PKG.got = new Set(); }
+// Makes the opened region's package on this page, with the Station's baker (package-baker.mjs), when it is not whole. The cells land in the package's store and are read from there as each lands
+// (packageRead): one read path, whoever baked. Another page baking the same package holds its lock; this one waits its turn and finds it made.
+// want: package-baker's wantOf(save); kit: { ctx }; opts.onPage: on a page that cannot start workers, a function giving worker.mjs's module (its onPage runs the worker's work on this thread);
+// opts.limit: a test's floor (the baker's own).
+export async function packageMake(want, kit, opts = {}) {
+  const P = PKG.mod, key = PKG.key, mine = () => PKG.key === key, { seed, slot, v } = want;
+  const page = opts.onPage ? await opts.onPage() : null;
+  const r = await bakePackage(want, { store: P, kv: PKG.kv, kit: { ctx: kit.ctx, tag: TAG }, now: () => performance.now(), limit: opts.limit,
+    lock: (name, run) => navigator.locks.request(name, () => { if (mine()) { PKG.making = true; PKG.state = 'making'; } return run().finally(() => { if (mine()) { PKG.making = false; PKG.hurry = null; } }); }),
+    hurry: ask => { if (mine()) PKG.hurry = ask; },
+    makeWorker: () => page ? page.onPage() : new Worker(new URL('../worker.mjs', import.meta.url), { type: 'module' }),
+    realm: async () => { realm7(seed); }, world: { genWorld7, realm7, decorSites, madeBanks },
+    onStage: (cell, n) => { const k = memKey(seed, slot, v, cell); if (n > (STAGES.get(k) || 0)) { STAGES.set(k, n); wake(); } },
+    onProgress: () => { if (mine()) packageRead(); },
+    yieldTurn: () => new Promise(res => setTimeout(res, 0)) });   // a turn between cells: the page's frames and keys are read before the next one is written
+  if (mine()) await packageRead();
+  return r;
+}
+function packageDrop() { clearInterval(PKG.timer); PKG.timer = 0; PKG.key = ''; PKG.state = 'none'; PKG.got = new Set(); PKG.making = false; PKG.hurry = null; }
 export const bakedPut = (seed, slot, v, cell, b) => { BAKED.set(memKey(seed, slot, v, cell), b); };   // made on the page (no worker)
 
 function worker(name, ctx) {
@@ -129,7 +152,7 @@ function bakeWorker(seed, kit) {
 export async function readyPlaces(seed, slot, v, cells, kit) {
   const first = !!(kit && kit.first);   // the set-out's reach: the player waits for these, so they go ahead of the background list, even a cell already asked there (the worker drops its later copy)
   if (first) for (const c of cells) REACH.add(storeKey(seed, slot, v, c));
-  if (packageState(seed, slot, v) === 'part') { wake(); return; }   // the Station is still baking this region's package: a cell not in it is waited for, never made here
+  if (packageState(seed, slot, v) !== 'none') { wake(); return; }   // the region's package is open: a cell not in it yet is waited for, never made here
   const want = cells.filter(c => !BAKED.has(memKey(seed, slot, v, c)) && (first || !ASKED.has(memKey(seed, slot, v, c))));
   for (const c of want) ASKED.add(memKey(seed, slot, v, c));   // held while IndexedDB is read, so a second ask does not repeat it
   if (want.length && typeof indexedDB !== 'undefined') {
@@ -155,8 +178,13 @@ export const readyBanks = (seed, slots, kit) => askBake(seed, kit, { op: 'banks'
 // A promise that resolves once the cell is in memory, or is no longer owed (the worker is gone); the caller then asks bakedGet.
 export const bakedWhen = (seed, slot, v, cell) => new Promise(resolve => {
   const k = memKey(seed, slot, v, cell), ok = () => BAKED.has(k) || (!ASKED.has(k) && !packageOwes(seed, slot, v, cell));
-  if (ok()) resolve(); else WAITERS.push({ ok, resolve });
+  if (ok()) { resolve(); return; }
+  WAITERS.push({ ok, resolve });
+  if (PKG.hurry && PKG.key === pkgKey(seed, slot, v)) hurry(cell);   // this page is baking the package: a cell somebody waits for goes ahead of its order
 });
+// The cells somebody waits for go to this page's baker once a turn, in the order they were asked (a wait for a reach asks its cells nearest first).
+const HURRIED = [];
+function hurry(cell) { if (!HURRIED.length) Promise.resolve().then(() => { const cells = HURRIED.splice(0); if (PKG.hurry) PKG.hurry(cells); }); HURRIED.push(cell); }
 
 // A baked place's ground, rendered in the ground worker: its 48 px frames (by clock) and the whole-place picture's. groundTake hands it over once; the page's view holds it from then on.
 export const groundAsk = (id, place, kit) => askMade('ground', id, { place }, kit), groundPending = id => MADE.ground.asked.has(id), groundTake = id => takeMade('ground', id);   // kit as readyPlaces'

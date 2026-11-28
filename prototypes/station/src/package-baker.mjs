@@ -27,6 +27,7 @@ export function startPackage(sv, opts = {}) {
       packageState.steps = { imports: Math.round(tk - tI), kit: Math.round(t0 - tk) }; packageState.phase = 'baking';
       const r = await bakePackage(want, {
         store, kv, kit, now: () => performance.now(), limit: opts.limit,
+        lock: (name, run) => navigator.locks.request(name, run),   // the Companion makes the same package when it has none: one of the two bakes, the other finds it made
         makeWorker: () => new Worker(new URL('../../exploration/src/worker.mjs', import.meta.url), { type: 'module' }),
         realm: seed => realmStore.readyRealm(seed),
         world: { genWorld7: world7.genWorld7, realm7: realm.realm7, decorSites: place.decorSites, madeBanks: place.madeBanks },
