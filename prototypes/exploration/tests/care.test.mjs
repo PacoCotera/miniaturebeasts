@@ -883,7 +883,7 @@ test("X26 §5.2: with a rider no field token, no dig, no calm, no glow and no fl
   assert.equal(p.run(`calmedBy(${wild}, ptCtx())`), true, "control: a Loika partner beside it calms it");
   // a juvenile Untuva in a strong storm with a stray strike rolled: no flinch line
   p = X26.world([X26.mib(1, "Dot", 2)], [1]); p.setOut();
-  const storm = "stormLevel = () => 2; stormRain = () => true; S.exp.storm = null; sheltered = () => false; inFog = () => false; depotShelter = () => false; rnd = () => 0; S.exp.passWarned = 1; S.exp.hitAt = -99; S.exp.stray = null; S.exp.shield = 9; FX.notes = [];";
+  const storm = "stormLevel = () => 2; stormRain = () => true; S.exp.storm = null; sheltered = () => false; inFog = () => false; rnd = () => 0; S.exp.passWarned = 1; S.exp.hitAt = -99; S.exp.stray = null; S.exp.shield = 9; FX.notes = [];";
   p.run(storm + " advance('map');"); assert.ok(p.run("!!S.exp.stray"), "the stray strike was rolled");
   assert.ok(!p.run("FX.notes.some(n => /flinches/.test(n.text))"), "no flinch line");
   p.run(storm + " S.exp.pt = { id: 1, name: 'Dot', sp: 2, elder: false }; advance('map');");

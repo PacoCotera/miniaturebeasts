@@ -42,7 +42,7 @@ test("dark: Call and taking are refused with the line and spend nothing; walking
 
 test("dark: a stray strike cannot land", () => {
   const { p } = begin(); goDarkFar(p);
-  p.run("stormLevel = () => 3; stormRain = () => true; sheltered = () => false; inFog = () => false; depotShelter = () => false; S.exp.stray = { at: S.exp.actions + 1, scope: 'map', cell: S.exp.pos }; const h = S.exp.stats.hits; S.exp.shield = 0; advance('map', {});");
+  p.run("stormLevel = () => 3; stormRain = () => true; sheltered = () => false; inFog = () => false; S.exp.stray = { at: S.exp.actions + 1, scope: 'map', cell: S.exp.pos }; const h = S.exp.stats.hits; S.exp.shield = 0; advance('map', {});");
   assert.equal(p.S.exp.stray, null); assert.equal(p.S.exp.shield, 0, "no plate to lose and no hit counted again");
 });
 

@@ -53,29 +53,6 @@ const FEAT_MIX = {
 export const DECOR = 'oemi';   // feature kinds that are scenery: never acted on, never block
 
 
-// Beacons for the whole world, chosen once: the same seeded roll per cell as before, but a beacon is kept only
-// if no beacon already stands within 2 cells (a spacing of at least 3), so two never sit side by side.
-export function beaconCells(G, seed) {
-  if (G.beacons && G.beacons.seed === seed) return G.beacons.set;
-  const set = new Set();
-  for (let c = 0; c < MW * MH; c++) { const land = G.land[c]; if (land !== L.ROCK && land !== L.MEADOW) continue;
-    const cr = makeRng(hash(seed, 'cairn', c)); if (!cr.chance(land === L.ROCK ? .35 : .08)) continue;
-    const p = cxy(c); let near = false; for (const b of set) { const q = cxy(b); if (Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) <= 2) { near = true; break; } }
-    if (!near) set.add(c); }
-  G.beacons = { seed, set }; return set;
-}
-// Depots: about six per world, never two in one 5×5 area (Chebyshev distance 5 or more), on open land.
-export function depotCells(G, seed) {
-  if (G.depots && G.depots.seed === seed) return G.depots.set;
-  const set = new Set(), R = makeRng(hash(seed, 'depots')), cand = [];
-  for (let c = 0; c < MW * MH; c++) if (passableIn(G, c) && G.land[c] !== L.WATER && !G.island[c] && c !== G.gate && c !== G.deep && c !== G.swim && !beaconCells(G, seed).has(c)) cand.push({ c, r: R.f() });
-  cand.sort((a, b) => a.r - b.r);
-  for (const { c } of cand) { if (set.size >= 6) break; const p = cxy(c);
-    if ([...set].every(d => { const q = cxy(d); return Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) >= 5; })) set.add(c); }
-  G.depots = { seed, set }; return set;
-}
-
-
 export function genPlace(G, seed, key) {
   const lay = key[0] === 'c' ? genCave2(seed, +key.slice(1)) : genPatch2(G, seed, +key);
   lay.w = PW; lay.h = PH;   // a place carries its own size in tiles; the generated ones, caves included, are 28×32

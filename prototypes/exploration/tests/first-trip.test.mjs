@@ -48,7 +48,7 @@ test("no anonymous pod: a new world's first expedition lies on no buried pod, an
 function standStill(seed, plates, level) {
   const p = makePage({ console: "silent" });
   p.run(`newWorld(1); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = ${plates};
-    stormLevel = () => ${level}; stormRain = () => S.exp.actions % 25 < 20; sheltered = () => false; inFog = () => false; depotShelter = () => false;`);
+    stormLevel = () => ${level}; stormRain = () => S.exp.actions % 25 < 20; sheltered = () => false; inFog = () => false;`);
   const hits = []; let brokeAt = null;
   for (let a = 1; a <= 300 && brokeAt === null; a++) {
     const before = p.run("S.exp.shield");
@@ -79,7 +79,7 @@ test("storm nerf: a stray aimed at the Probe's cell misses after one step, and h
   for (const seed of [1, 2, 3]) {
     const p = makePage({ console: "silent" });
     p.run(`newWorld(1); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = 3;
-      stormLevel = () => 2; stormRain = () => true; sheltered = () => false; inFog = () => false; depotShelter = () => false; rnd = () => 0; S.exp.passWarned = 1; S.exp.hitAt = -99;`);
+      stormLevel = () => 2; stormRain = () => true; sheltered = () => false; inFog = () => false; rnd = () => 0; S.exp.passWarned = 1; S.exp.hitAt = -99;`);
     p.run("advance('map')");
     assert.ok(p.run("!!S.exp.stray && S.exp.stray.cell === S.exp.pos && S.exp.stray.scope === 'map'"), "the stray is aimed at the Probe's own cell");
     const there = p.run("S.exp.pos"); p.run("rnd = () => 1; S.exp.pos = S.exp.pos + (cxy(S.exp.pos).x < MW - 1 ? 1 : -1);");

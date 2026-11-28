@@ -23,14 +23,14 @@ test("at night a wild one 4 tiles off is not in sight and one 3 off is; by day b
   assert.deepEqual(p.errors, []);
 });
 
-test("the night map shows only your own cell, the flag and lit outposts; by day every cell shows", () => {
+test("the night map shows only your own cell and the flag; by day every cell shows", () => {
   const p = makePage({ console: "silent", canvas: true });
   p.run("newWorld(7); ensureMap();");
   const cell = p.run("[...Array(MW * MH).keys()].find(c => { const q = cxy(c); return q.x >= 3 && q.y >= 3 && q.x < MW - 3 && q.y < MH - 3; })");
   p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null;`);
   const night = p.run("HEX.indexOf(HEX[C.night])");
   const solid = (c) => p.run(`(() => { const q = cxy(${c}), px = scr.px(), W = scr.width; let n = 0; for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) if (px[(MAP_Y + q.y * CELL + y) * W + MAP_X + q.x * CELL + x] === ${night}) n++; return n; })()`);
-  const other = p.run(`[...Array(MW * MH).keys()].find(c => c !== ${cell} && c !== S.exp.pos && !depotCells(S.seed).has(c))`);
+  const other = p.run(`[...Array(MW * MH).keys()].find(c => c !== ${cell} && c !== S.exp.pos)`);
   p.run("S.day.spent = " + nightAt + "; scr.px().fill(-1); drawMap('walk', 0);");
   assert.equal(solid(other), 26 * 26, "a far cell is the night veil, whole");
   assert.ok(solid(cell) < 26 * 26 / 2, "the flag's cell and your own are clear");

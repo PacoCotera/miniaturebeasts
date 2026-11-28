@@ -70,5 +70,5 @@ test("the marks: one kind at a cell is said once, in the page's order, and the c
   const kept = b.pick(10);   // cap max(3, 4): 3 below priority 9 are left of the 4 tracks, the two priority 10 and 11 marks stay
   assert.deepEqual(kept.map(e => e.c), [4, 5, 6, 7]);
   assert.deepEqual(pickSigns([{ c: 1, pri: 3, list: [] }, { c: 2, pri: 9, list: [] }], 0).map(e => e.c), [2, 1]);
-  assert.deepEqual(SIGN_ORDER.slice(0, 3), ["skull", "depot", "b"]);
+  assert.deepEqual(SIGN_ORDER.slice(0, 3), ["skull", "b", "pod"]);
 });

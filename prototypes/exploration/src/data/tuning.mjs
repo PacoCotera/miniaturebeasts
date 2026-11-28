@@ -6,8 +6,8 @@ export const CAP = 20;   // each material caps at 20 carried
 // A place's tier follows its land (PLACE_TIER, by land): meadow and pond edge are starter places (1), wood and rock field mid places (3),
 // the cave behind the burrow a late place (4, behind a gate); no land is an early place (2) yet.
 export const STRIKE_DATA = [0, 2, 3, 4, 5], PLACE_TIER = [1, 1, 3, 3, 0, 0], CAVE_TIER = 4;
-// What the field charges in Energy: an outpost and its mending, a beacon, a pin, a shield patch; and the Probe's tier 2 as the Probe screen quotes it (Energy and Data).
-export const PRICE = { depot: 1, depotMend: 1, beacon: 1, tier2E: 12, tier2D: 4, patch: 3, pin: 1 };
+// What the field charges in Energy: a beacon, a pin, a shield patch; and the Probe's tier 2 as the Probe screen quotes it (Energy and Data).
+export const PRICE = { beacon: 1, tier2E: 12, tier2D: 4, patch: 3, pin: 1 };
 export const SAFE_AFTER_HIT = 24;   // actions of quiet after a strike: more than a pass of rain lasts, so one hit a pass at most
 export const STRAY = { strong: 1 / 20, peak: 1 / 10 };   // stray strike odds per action in the open
 // Warm stones: at each world turn the sun warms a few of the stones lightning didn't strike (+1 each, never more): 6 to 8 in the Probe's reach,

@@ -20,7 +20,6 @@ export function makeMapSigns(env) {
     else if (kind === 'bank') blit(ICON.bankLip(0), px + 5, py + 7);
     else if (kind === 'beacon') blit(ICON.beacon(s.lit, fr), px + 1, py + 1);
     else if (kind === 'skull') blit(ICON.skull(), px + 11, py + 11);
-    else if (kind === 'depot') blit(ICON.depot(s.lit, fr), px + 6, py + 3);
   }
   function signSprite(kind, s, fr, big) {
     const sc = (key, pb) => big ? up2(key, pb) : pb;
@@ -32,7 +31,6 @@ export function makeMapSigns(env) {
       case 'kw': return sc('boltH', ICON.boltHollow());
       case 'pin': return ICON.pin();
       case 'skull': return sc('skull', ICON.skull());
-      case 'depot': return big ? propPiece('icon-depot-' + ['dark', 'ember', 'half', 'full'][s.lit | 0] + 'x2') : ICON.depot(s.lit, fr);   // the painted icon, each pixel a whole block at 2×
       case 'beacon': return big ? propPiece((s.lit ? 'icon-beacon-lit' : 'icon-beacon-unlit') + 'x2') : ICON.beacon(s.lit, fr);
       case 'burrow': return sc('burrow', ICON.burrow(0));
       case 'water': return sc('wave', ICON.wave());

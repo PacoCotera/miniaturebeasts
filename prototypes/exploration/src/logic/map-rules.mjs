@@ -32,7 +32,7 @@ export function placeValidIn({ G, revealed, passable, starts }, c) {
 }
 
 // The marks of the Companion's map: the kinds, in the order the page says them, and how many it signs.
-export const SIGN_ORDER = ['skull', 'depot', 'b', 'pod', 't', 'k', 'kw', 'pin', 'beacon', 'burrow', 'water', 'soft', 'bank', 'deep'];
+export const SIGN_ORDER = ['skull', 'b', 'pod', 't', 'k', 'kw', 'pin', 'beacon', 'burrow', 'water', 'soft', 'bank', 'deep'];
 // One book of signs: add(c, kind, pri, extra) merges kinds per cell and keeps the highest priority; pick(revealedCount) is what is signed:
 // every mark of priority 9 or more, then the rest down to about 40% of the revealed cells (at least 3).
 export function signBook() {

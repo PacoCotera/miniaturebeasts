@@ -9,7 +9,7 @@ import * as W from "../src/logic/world.mjs";
 // The page in a sandbox: every DOM and canvas call lands on an inert stub; localStorage is `store`.
 const page = (store = {}) => makePage({ store });
 
-const KINDS = ["grown", "elder", "lampLow", "lampOut", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
+const KINDS = ["grown", "elder", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
 const PLACES = ["meadow", "pond", "rock", "wood", "shallows", "cliff"];
 const SEED = 7;
 const fresh = (turn, setup = "") => { const p = page(); p.run(`newWorld(${SEED}); S.turn = ${turn}; S.cr = S.cr.slice(0, 0); ${setup}`); return p; };   // no creatures: nothing roams, arrives or is born unless a test says so
@@ -30,13 +30,6 @@ test("grown and elder: a mibi growing up this turn, with n 0 at home, 1 when it 
   p = fresh(turnN); mibis(p, [mibi(5, { born })], [5], 5); assert.deepEqual(turnOf(p).ev, [["grown", null, 5, 1]], "carried and the partner: leads");
   p = fresh(turnN); mibis(p, [mibi(5, { born }), mibi(6, { born: -30, grownTurn: -20 })], [5, 6], 6); assert.deepEqual(turnOf(p).ev, [["grown", null, 5, 2]], "carried, another leads: can lead");
   p = fresh(turnN); mibis(p, [mibi(5, { born: -30, grownTurn: turnN + 1 - 16 })]); assert.deepEqual(turnOf(p).ev, [["elder", null, 5, 0]], "ELDER_TURNS after growing");
-});
-
-test("lampLow and lampOut: an outpost with one turn left burns low, one whose light ends this turn has gone out, each at its land", () => {
-  const cell = JSON.parse(fresh(turnN).run("JSON.stringify([...depotCells(S.seed)].filter(c => depotOf(c)))"))[0], land = Number(fresh(turnN).run(`G.land[${cell}]`));
-  const light = (left) => { const p = fresh(turnN, `{ const f = depotOf(${cell}); setFS(String(${cell}), f.id, { lightT: ${turnN + 1} + ${left} }); }`); return turnOf(p); };
-  assert.deepEqual(light(1).ev, [["lampLow", PLACES[land], null, 0]]); assert.deepEqual(light(0).ev, [["lampOut", PLACES[land], null, 0]]);
-  assert.deepEqual(light(3).ev, [["quiet", null, null, 0]], "plenty of light left: nothing");
 });
 
 test("herd: the species index (−1 when unfamiliar) and the direction code 1 to 8 (N NE E SE S SW W NW), 0 when it only spread out; the line says the same", () => {
@@ -68,7 +61,7 @@ test("storm: the main land of the charged cells, n 1 when the storm reached a ne
 });
 
 test("every turn: at most three events, valid shapes, one for each line and in the lines' order; the Companion's own lines stay as they were", () => {
-  const LINE = [["grown", /is grown/], ["elder", /is an elder now/], ["lampLow", /burns low\.$/], ["lampOut", /has gone out\.$/], ["shift", /^The ground shifted, and the /], ["herd", /(moved [a-z-]+|spread out)\.$/], ["storm", /storm (charged|reached) stones/], ["fruit", /^Fruit is back/], ["stirring", /^Something new is stirring/], ["young", /^Young /], ["quiet", /^A quiet turn/]];
+  const LINE = [["grown", /is grown/], ["elder", /is an elder now/], ["shift", /^The ground shifted, and the /], ["herd", /(moved [a-z-]+|spread out)\.$/], ["storm", /storm (charged|reached) stones/], ["fruit", /^Fruit is back/], ["stirring", /^Something new is stirring/], ["young", /^Young /], ["quiet", /^A quiet turn/]];
   const seen = new Set(); let capped = false;
   for (let t = 0; t < 80; t++) {
     const p = page(); p.run(`newWorld(${SEED}); S.turn = ${t}; S.mibis = ${JSON.stringify([1, 2, 3, 4].slice(0, [0, 1, 2, 4][t % 4]).map(i => mibi(i, { born: t + 1 - 2 })))};`); const r = turnOf(p);   // none, one, two, or four growing up at once: more events than the three kept
@@ -86,5 +79,4 @@ test("the crate carries world { v: 1, turn, ev } beside its lines, and the Compa
   assert.deepEqual(Object.keys(crate.world), ["v", "turn", "ev"]); assert.equal(crate.world.v, 1); assert.equal(crate.world.turn, turn, "the crate's own turn, after the world turned");
   assert.equal(crate.world.ev.length, crate.lines.length, "one event beside each line"); assert.ok(crate.world.ev.every(valid));
   assert.deepEqual(report.lines, crate.lines, "the Companion's own report keeps its lines");
-  assert.equal(KINDS.length, 11);
 });
