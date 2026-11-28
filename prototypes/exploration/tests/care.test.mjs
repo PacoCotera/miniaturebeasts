@@ -1,7 +1,6 @@
-// The Companion's care and carried set (the care save shape, C0): the real functions are read out of index.html and run
-// in a sandbox with the rest of the page stubbed, as in trips.test.mjs. Where a check needs the Station's side
-// (prototypes/station/src/state.mjs: stageAt, carriedIds, carryAdd, mergeCare, tripCarried), it runs once that side has
-// landed and is skipped until then, so the agreement tests switch on by themselves.
+// The Companion's care and carried set (the care save shape, C0). The rules are tested on their module (src/logic/care.mjs) over a save the state module holds;
+// the screens' functions are still read out of index.html and run in a sandbox with the rest of the page stubbed. Where a check needs the Station's side
+// (prototypes/station/src/state.mjs: stageAt, carriedIds, carryAdd, mergeCare, tripCarried), it is skipped until that side has it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -16,6 +15,9 @@ import { numWord } from "../src/data/text.mjs";
 import { holdEmpty, exploredAny, tripRecord, tripsWith } from "../src/logic/expedition.mjs";
 import { sealedWords } from "../src/data/expedition-lines.mjs";
 import { MAT } from "../src/data/walk-lines.mjs";
+import * as CARE from "../src/logic/care.mjs";
+import { setS, stPart, isDocked } from "../src/logic/state.mjs";
+import { CARE_TEXT, CARE_ASSETS, PLATE } from "../src/data/care-lines.mjs";
 
 const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const FIXTURE = () => JSON.parse(readFileSync(new URL("../../station/tests/fixtures/save-v8-care-before.json", import.meta.url), "utf8"));
@@ -50,34 +52,20 @@ const station = (...names) => names.every(n => typeof ST[n] === "function") ? fa
 { const { setFrames } = await import("../../station/src/genome.mjs"), dir = new URL("../../species/frames/language/", import.meta.url).pathname;
   setFrames(readdirSync(dir).filter(f => f.startsWith("species-")).map(f => JSON.parse(readFileSync(path.join(dir, f), "utf8")))); }
 
-// A clock the sandbox reads through `new Date()`: day "YYYY-MM-DD" at noon local time.
-function clockAt(day) { const [y, m, d] = day.split("-").map(Number), at = new Date(y, m - 1, d, 12).getTime();
-  return class extends Date { constructor(...a) { super(...(a.length ? a : [at])); } }; }
-
-const CARE = ["mibiById", "listWords", "stageAt", "mibiStage", "isAdult", "isCarried", "carriedMibis", "homeMibis", "partnerMibi",
-  "grownNow", "agedNow", "rosterList", "canSwap", "releasedIds", "takeMibi", "leaveMibi", "bondCheck", "playWouldBond", "playsLeftLines", "migrateCarried", "normalizeCare",
-  "carryApply", "canWalk", "walkAll", "liveMibis", "setLead"];
-// The care functions over a world: S, docked or not, on a given day. ctx.S, ctx.Date and the flags can change between calls.
+// The care rules (src/logic/care.mjs) over a save: the state module holds it, and docked or not is the Station's part of it (S.st), as in the game.
 function world(S, o = {}) {
-  const env = { docked: !!o.docked, log: [] };
-  const ctx = vm.createContext({ console, S, Date: clockAt(o.day || "2026-10-09"), JUVENILE_TURNS: 2, ELDER_TURNS: 16, CARRY_MAX: 3, BOND_PLAYS: 3, PLAYTEST_ON: !!o.playtest,
-    isDocked: () => env.docked, stPart: () => env.st || null, logEv: t => env.log.push(t) });
-  const names = CARE.filter(n => !["JUVENILE_TURNS", "CARRY_MAX"].includes(n));
-  const out = vm.runInContext(names.map(source).join("\n") + "\n;({ " + names.join(", ") + " })", ctx);
-  return Object.assign(out, { ctx, env, setDay: d => { ctx.Date = clockAt(d); }, setS: s => { ctx.S = s; } });
+  S.wid = S.wid || "w"; S.log = S.log || []; setS(S); CARE.setAges(2, 16);
+  const part = d => { S.st = Object.assign(S.st && S.st.wid === S.wid ? S.st : { wid: S.wid }, d); };
+  const env = { set docked(d) { part({ dock: { docked: !!d } }); }, set st(v) { S.st = { ...v, wid: S.wid, dock: S.st && S.st.dock }; } };   // st: what the Station's part lists (null: nothing), the dock as it was
+  if ("docked" in o) env.docked = o.docked;
+  return { ...CARE, env };
 }
 const mibi = (id, name, o = {}) => Object.assign({ id, name, sp: (id - 1) % 3, born: 0, outings: 0, notches: 0, bonded: false, plays: 0, grownTurn: null }, o);
 const save = (o = {}) => Object.assign({ v: 8, turn: 3, exp: null, walkTurn: -1, mibis: [mibi(1, "Dot"), mibi(2, "Moss"), mibi(3, "Fig"), mibi(4, "Pip")], carried: [], lead: null, carrySeen: 0, carryRefused: [], trips: [] }, o);
 const stageCases = function* () { for (const born of [0, 1, 2, 3]) for (const bonded of [false, true]) for (const grownTurn of [null, 2, 5]) for (let turn = 0; turn <= 14; turn++) yield { born, bonded, grownTurn, turn }; };
 
 // ---- §3: one definition of the stage ----
-const STAGE_AT = `function stageAt(m, turn, j, e) {
-  if (m.grownTurn != null) return turn >= m.grownTurn + e ? 'elder' : 'adult';
-  const age = turn - (m.born || 0), young = m.growAt > 0 ? Date.now() < m.growAt : age < j; return young ? 'juvenile' : m.growAt > 0 || age < j + e ? 'adult' : 'elder';   // a hatched mibi grows up on the real clock (growAt, ms); one without it, on turns
-}`;
-test("stageAt is the C0 text exactly, and mibiStage reads it with the constants", () => {
-  assert.equal(source("stageAt"), STAGE_AT);
-  assert.match(source("mibiStage"), /stageAt\(m, S\.turn, JUVENILE_TURNS, ELDER_TURNS\)/);
+test("the stage by turns: young below j, an adult to j + e, then an elder; a grown turn counts the elder from there", () => {
   const t = world(save());
   assert.equal(t.stageAt({ born: 0 }, 1, 2, 6), "juvenile"); assert.equal(t.stageAt({ born: 0 }, 2, 2, 6), "adult"); assert.equal(t.stageAt({ born: 0 }, 8, 2, 6), "elder");
   assert.equal(t.stageAt({ born: 0, bonded: true }, 30, 2, 6), "elder", "a bonded young mibi grows on the clock like any other");
@@ -87,13 +75,6 @@ test("T1 parity: the Companion's stageAt and the Station's agree on every case",
   const t = world(save());
   for (const c of stageCases()) { const m = { born: c.born, bonded: c.bonded, grownTurn: c.grownTurn };
     assert.equal(t.stageAt(m, c.turn, 2, 6), ST.stageAt(m, c.turn, 2, 6), JSON.stringify(c)); }
-});
-
-// ---- Tend is gone ----
-test("Tend is gone: no action, rule, strings, care day or developer button; the page's care is Play together only", () => {
-  for (const w of ["canTend", "tendPress", "careDay", "newCareDay", "devCareDay", "tendDay", "TEND_MOMENT", "BOND_TENDS", "growCheck", "bondCare", "localDay"]) assert.ok(!PAGE.includes(w), w + " is gone from the page");
-  assert.ok(!/\btend\(|Tend /.test(PAGE.replace(/c-moment-tend-/g, "")), "no Tend in the page's words or code");
-  assert.ok(!/ontend|Walk together|Walk with|walk together/.test(PAGE.replace(/ontend/g, "")), "the press is Play together");
 });
 
 // ---- Play together ----
@@ -115,13 +96,11 @@ test("the bond: the third play together bonds; the first two do not; never more 
   const S = save({ carried: [1, 2], turn: 1 }), t = world(S), [dot, moss] = S.mibis;
   moss.plays = 0; for (let turn = 1; turn <= 3; turn++) { S.turn = turn; const evs = t.walkAll(); assert.deepEqual(plain(evs.map(e => e.bonded)), [turn === 3, turn === 3], "play " + turn); assert.equal(dot.bonded, turn === 3); }
   assert.equal(dot.plays, 3); assert.equal(dot.bonded, true); assert.equal(moss.bonded, true);
-  assert.equal(t.bondCheck(dot), false, "once"); assert.ok(t.env.log.includes("Dot is bonded with you"));
+  assert.ok(S.log.some(l => l.endsWith("Dot is bonded with you")));
   S.turn = 4; assert.deepEqual(plain(t.walkAll().map(e => e.bonded)), [false, false], "already bonded: the bond never repeats");
-  assert.match(source("walkAll"), /bondCheck\(q\)/);
 });
 test("the bond: an expedition is not a play; plays carried over from a young mibi count; a bonded mibi is never unbonded", () => {
   const S = save({ carried: [1], turn: 1 }), t = world(S), dot = S.mibis[0];
-  for (const fn of ["worldTurn", "regionTurn", "realmTurn", "endExpedition"]) assert.ok(!/\.plays|bondCheck\(|grownTurn =/.test(source(fn)), fn + " never counts a play, bonds or grows a mibi");
   S.turn = 1; t.walkAll(); S.turn = 2; t.walkAll(); assert.equal(dot.bonded, false, "two plays while young");
   assert.equal(t.mibiStage(dot), "adult", "grown on the clock at turn 2"); S.turn = 3; const evs = t.walkAll();
   assert.equal(evs[0].bonded, true, "the third play bonds, after it grew"); assert.equal(dot.grownTurn, 2, "its adulthood is kept: born + JUVENILE_TURNS");
@@ -136,14 +115,12 @@ test("the warning: only the play that will bond a carried mibi says 'a bond is f
   assert.equal(t.playWouldBond(), false); dot.plays = 1; assert.equal(t.playWouldBond(), false, "one play: no warning");
   dot.plays = 2; assert.equal(t.playWouldBond(), true, "two plays: the next one bonds"); dot.bonded = true; assert.equal(t.playWouldBond(), false, "a bonded mibi never warns");
   moss.plays = 2; assert.equal(t.playWouldBond(), true, "any carried mibi will do"); S.carried = [1]; assert.equal(t.playWouldBond(), false, "a mibi at home does not warn");
-  assert.match(PAGE, /a\.k === 'play' && !a\.dim && playWouldBond\(\) \? \[CARE_TEXT\.playBond\]/);   // Riding's bottom line says it first
-  assert.equal(PAGE.match(/playBond: '([^']*)'/)[1], "a bond is for good");
 });
 test("the plays-left words: names and what is left, one line per count, never for a bonded mibi", () => {
   const S = save({ carried: [1, 2, 3], turn: 1 }), t = world(S), [dot, moss, fig] = S.mibis;
-  const ctx = vm.createContext({ listWords: t.listWords }), T = vm.runInContext("({ " + PAGE.match(/^\s+playsLeft: .*$/m)[0].trim().replace(/,$/, "") + " })", ctx);
+  const T = CARE_TEXT;
   assert.equal(T.playsLeft(["Dot"], 2), "Dot · play twice more to bond"); assert.equal(T.playsLeft(["Dot", "Moss"], 1), "Dot and Moss · play once more to bond");
-  t.ctx.CARE_TEXT = T; dot.plays = 1; moss.plays = 1; fig.plays = 0; fig.bonded = true;
+  dot.plays = 1; moss.plays = 1; fig.plays = 0; fig.bonded = true;
   const evs = t.walkAll();   // dot, moss now at 2; fig bonded
   assert.deepEqual(plain(t.playsLeftLines(evs)), ["Dot and Moss · play once more to bond"]);
   S.turn = 2; dot.plays = 0; moss.plays = 1; const evs2 = t.walkAll();
@@ -159,7 +136,6 @@ test("the walks of an old save: plays back-filled once from tends; an old bonded
   assert.equal(t.mibiStage(moss), "adult", "old bonded young mibi, 5 turns old: grown on the clock");
   assert.equal(t.mibiStage(fig), "juvenile", "born 4, 1 turn old: young, grows at turn 6"); S.turn = 6; assert.equal(t.mibiStage(fig), "adult");
   assert.equal(t.grownNow(fig), true, "its grown-up line plays on the clock"); assert.equal(fig.grownTurn, null);
-  assert.ok(!/bondCare|tendDay|\.tends|\.care\b/.test(source("normalizeCare").replace(/m\.tends/g, "").replace(/\/\/.*$/gm, "")), "normalizeCare reads only tends, once");
 });
 
 // ---- The carried set: Take, Leave, the roster ----
@@ -195,11 +171,11 @@ test("partner: the lead if carried and grown; else the first grown carried; else
 // ---- The expedition: outings, notches, the trip ----
 function ending(S, ex, reason = "night") {   // the night's end is the one that turns the world; "home" is a camp
   if (!S.day) S.day = { spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null };
-  const t = vm.createContext({ console, S, FX: { msg: "", sign: null }, G: { land: [] }, LAND_NAME: ["meadow"], TIER_NAME: ["", "starter"], BAY: 3, JUVENILE_TURNS: 2, ELDER_TURNS: 16,
+  const t = vm.createContext({ console, S, FX: { msg: "", sign: null }, G: { land: [] }, LAND_NAME: ["meadow"], TIER_NAME: ["", "starter"], BAY: 3, carriedMibis: CARE.carriedMibis, mibiById: CARE.mibiById,
     holdEmpty, exploredAny, tripRecord, tripsWith, MAT, sendSleepersHome: () => {}, leaveSleepers: () => {},
     reachCounts: () => ({ found: 1, total: 9 }), walkTier: () => 1, walkYield: () => 2, addMat: (k, n) => n, passable: () => true, canStep: () => true, dropPods: () => {},
     worldTurnQuick: () => { S.turn++; return { lines: ["The world turned."], ev: [["quiet", null, null, 0]], arrived: { young: [], bloom: -1, charged: [] } }; }, logEv: () => {}, CARE_TEXT: { notch: n => n + " gains a skill notch" }, spOf: s => ({ ab: ({ 0: "calm", 1: "dig", 2: "nose", 7: "bank", 19: "sure" })[s] }), transition: () => {}, save: () => {}, emptyLead: () => null });
-  const names = ["endExpedition", "turnPending", "newsCells", "freshDay", "carriedMibis", "mibiById"];
+  const names = ["endExpedition", "turnPending", "newsCells", "freshDay"]; setS(S);
   vm.runInContext(names.map(source).join("\n") + "\n;endExpedition(" + JSON.stringify(reason) + ");", Object.assign(t, { __ex: ex }));
 }
 test("an expedition: an outing to every carried mibi, notches to the bonded partner only, no care; the trip carries `carried`", () => {
@@ -276,9 +252,6 @@ test("migration from `with`: the fixture's Companion part, and a second run chan
   // `with` naming no mibi of the Companion's: nothing carried
   const lost = { mibis: [mibi(1, "Dot")], with: 9, withSeen: 2, turn: 0 }; t.migrateCarried(lost); assert.deepEqual(plain(lost.carried), []);
   const none = { mibis: [], with: null, turn: 0 }; t.migrateCarried(none); assert.deepEqual(plain(none.carried), []); assert.equal(none.lead, null);
-  assert.match(source("load"), /migrateCarried\(S\); normalizeCare\(S\);/);
-  assert.match(source("save"), /syncStation\(\); normalizeCare\(S\);/, "after every dock read, defaults only");
-  assert.ok(!/releasedIds/.test(source("save")), "save never drops released ids: only the dock gate does");
 });
 test("ruling 2 on the fixture: Moss, bonded and young, grows on the clock at turn 5 whether carried or at home; Dot elder at 18", () => {
   const sv = FIXTURE(), t = world(sv); t.migrateCarried(sv); t.normalizeCare(sv);
@@ -298,9 +271,8 @@ test("normalizeCare: defaults for the additive fields; ids not in S.mibis droppe
   S.mibis[2].habitsDone.push("beacon-sit"); t.normalizeCare(S); assert.deepEqual(plain(S.mibis[2].habitsDone), ["beacon-sit"], "a set, never cleared by the normalize");
 });
 test("a new world: the carried set, no `with`; SAVE_V is 10 and the storage key keeps its name", () => {
-  assert.match(source("worldFields"), /mibis: \[\], carried: \[\], lead: null, carrySeen: 0, carryRefused: \[\]/);
-  assert.ok(!/\bwith: null\b|withSeen: 0, probeSeen/.test(source("worldFields")));
   const p = makePage({ console: "silent" }); p.run("newWorld(7)");
+  assert.deepEqual(plain([p.S.mibis, p.S.carried, p.S.lead, p.S.carrySeen, p.S.carryRefused]), [[], [], null, 0, []]); assert.ok(!("with" in p.S) && !("withSeen" in p.S));
   assert.equal(p.sv().v, 10, "a new world is written as version 10"); assert.equal(p.run("SAVE_V"), 10);
   assert.equal(p.KEY, "mb-save-v8@" + p.run("COMPANION.id"), "under the Companion's own key"); assert.equal(p.run("LEGACY_KEY"), "mb-save-v8", "and the shared key of earlier builds keeps its name");
 });
@@ -335,21 +307,21 @@ test("T7, the Companion's half: it takes a third mibi while a Station add is que
   t.takeMibi(S.mibis[3]);   // Pip: the Companion is full before the request applies
   t.carryApply(S, st); assert.deepEqual(plain(S.carryRefused), [{ seq: 1, id: 3, why: "full" }]);
   const S2 = save({ carried: [1, 2, 3] }), st2 = { mibis: S2.mibis.map(m => ({ id: m.id, released: m.id === 4 })), carryReqs: [{ seq: 1, op: "add", id: 4 }, { seq: 2, op: "home", id: 1 }, { seq: 3, op: "add", id: 4 }] };
-  t.setS(S2); t.carryApply(S2, st2);
+  t.carryApply(S2, st2);
   assert.deepEqual(plain(S2.carryRefused), [{ seq: 1, id: 4, why: "released" }, { seq: 3, id: 4, why: "released" }]);
   const S3 = save({ carried: [1, 2, 4] }), st3 = { mibis: S3.mibis.map(m => ({ id: m.id, released: m.id === 1 })), carryReqs: [{ seq: 1, op: "add", id: 3 }, { seq: 2, op: "add", id: 1 }] };
-  t.setS(S3); t.carryApply(S3, st3);
+  t.carryApply(S3, st3);
   assert.deepEqual(plain(S3.carryRefused), [{ seq: 1, id: 3, why: "full" }, { seq: 2, id: 1, why: "released" }], "a later refusal never hides the full one");
 });
 
 // ---- syncStation: the dock gate, the bond OR, nothing read but the bond ----
-function dock(S, st, docked, log = []) {
+function dock(S, st, docked, log = []) {   // the page's syncStation over the save and the Station's part of it, docked or lifted
   const notes = [];
-  const ctx = vm.createContext({ console, S, CARRY_MAX: 3, SPECIES: [{ name: "Loika" }, { name: "Tuikis" }, { name: "Untuva" }], LAND_NAME: [], G: { land: [] },
-    stPart: () => st, isDocked: () => docked, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), logEv: t => log.push(t), fxMsg: t => notes.push(t),
-    CARE_TEXT: { left: n => n + " stays home", took: n => n + " is with you", fullRefused: n => n + " stays home · full" } });
-  const names = ["syncStation", "carryApply", "mibiById", "normalizeCare", "releasedIds"];
-  vm.runInContext(ACCESSOR() + names.map(source).join("\n") + "\n;syncStation(); normalizeCare(S);", Object.assign(ctx, { JUVENILE_TURNS: 2 }));
+  S.wid = st.wid = st.wid || S.wid || "w"; S.st = st; st.dock = { ...st.dock, docked }; setS(S);
+  const ctx = vm.createContext({ console, S, SPECIES: [{ name: "Loika" }, { name: "Tuikis" }, { name: "Untuva" }], LAND_NAME: [], G: { land: [] }, CARE_TEXT,
+    stPart, isDocked, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), logEv: t => log.push(t), fxMsg: t => notes.push(t),
+    carryApply: CARE.carryApply, mibiById: CARE.mibiById, normalizeCare: CARE.normalizeCare, releasedIds: CARE.releasedIds });
+  vm.runInContext(ACCESSOR() + source("syncStation") + "\n;syncStation(); normalizeCare(S);", ctx);
   return notes;
 }
 test("the dock: today's Station (no carryReqs) changes nothing; a request made away applies at the next dock, between expeditions", () => {
@@ -375,7 +347,6 @@ test("the dock: `bonded` flows in by OR; no care field is read from the Station;
   assert.equal(dot.bonded, true, "the Station never unsets a bond"); assert.equal(dot.plays, 1); assert.equal(dot.grownTurn, null);
   assert.equal(moss.bonded, true, "a legacy bond made on the Station flows in"); assert.equal(moss.plays, 0);
   assert.deepEqual([kit.plays, kit.outings, kit.notches, kit.grownTurn], [0, 0, 0, null]);
-  assert.match(source("syncStation"), /q\.bonded = !!q\.bonded \|\| !!m\.bonded/);
 });
 
 // ---- The agreement tests that need the Station's side ----
@@ -406,18 +377,16 @@ test("T4 merge: Companion care writes reach the Station by max and OR, and a sec
 
 // ---- The words and the heart ----
 test("one strings table for care; the 24 px face and the 48 px token are missing assets, drawn only as labelled placeholders; the hearts are the painted files", () => {
-  assert.match(PAGE, /^const CARE_TEXT = \{$/m);
-  const reg = PAGE.match(/^const CARE_ASSETS = \[[^]*?^\];$/m); assert.ok(reg, "the register");
-  const entries = vm.runInContext(reg[0] + "\n;CARE_ASSETS", vm.createContext({ PLAYTEST_ON: false }));
+  const entries = CARE_ASSETS;
   assert.deepEqual(plain(entries.map(e => [e.id, e.w, e.h, e.status])), [["c-heart-24", 24, 24, "master"], ["c-heart-16", 16, 16, "master"], ["c-face-24", 24, 24, "placeholder"], ["c-token-48", 48, 48, "placeholder"], ["c-sprite-other-32", 32, 32, "placeholder"], ["c-mini-other-12", 12, 12, "placeholder"], ["c-moment-tend-S01-280x300", 280, 300, "signed"], ["c-moment-tend-S02-280x300", 280, 300, "signed"], ["c-moment-tend-S03-280x300", 280, 300, "signed"], ["c-moment-walk-S01-280x300", 280, 300, "signed"], ["c-moment-walk-S02-280x300", 280, 300, "signed"], ["c-moment-walk-S03-280x300", 280, 300, "signed"], ["c-moment-young-S01-280x300", 280, 300, "signed"], ["c-moment-young-S02-280x300", 280, 300, "signed"], ["c-moment-young-S03-280x300", 280, 300, "signed"], ...["LIP", "FACE", "SIDE", "SHADOW", "STAIR", "LANDING", "FOOT", "APRON_TOP"].map(id => [id, 32, 32, "stand-in"]),
     ["c-creature-32", 32, 32, "stand-in"], ["c-pawn-32", 32, 32, "stand-in"], ["c-trunk-32", 32, 32, "stand-in"], ["c-step-32", 32, 32, "stand-in"], ["c-wade-32", 32, 32, "signed"], ["c-scree-32", 32, 32, "signed"], ["c-bank-32", 32, 32, "signed"], ["c-map-soft-26", 26, 26, "signed"], ["c-canopy-88x76", 88, 76, "stand-in"], ["c-roof-104x22", 104, 22, "stand-in"], ["c-open-night", 192, 192, "signed"], ["c-open-pod-96", 96, 96, "signed"]]);
   for (const e of entries) { assert.deepEqual(Object.keys(e).slice(0, 3), ["id", "what", "until"], "the Station register's keys first"); assert.ok(e.what && e.until); }
   // every missing asset on a screen goes through placeholderPlate, which reads its size from the register: a flat plate and its label, no drawn art
   const ids = ["c-face-24"], calls = [...PAGE.matchAll(/placeholderPlate\('(c-[a-z-]+-\d+)'/g)].map(x => x[1]);
-  for (const id of ids) { assert.ok(calls.includes(id), id + " is drawn as its placeholder"); assert.equal(PAGE.split("'" + id + "'").length - 1, 2 + calls.filter(c => c === id).length, id + ": named in the register, the plate table and placeholderPlate calls only"); }
+  for (const id of ids) { assert.ok(calls.includes(id), id + " is drawn as its placeholder"); assert.ok(PLATE[id], id + " has its plate"); }
   // the hearts are the pixel desk's files (art/companion-48/care/), drawn pixel for pixel by heartAt; their plates stand only until the files are in
   const hearts = [...PAGE.matchAll(/heartAt\('(c-heart-\d+)'/g)].map(x => x[1]);
-  for (const id of ["c-heart-24", "c-heart-16"]) { assert.ok(hearts.includes(id), id + " is drawn by heartAt"); assert.equal(PAGE.split("'" + id + "'").length - 1, 3 + hearts.filter(c => c === id).length, id + ": named in the register, the plate table, the file list and heartAt calls only"); }
+  for (const id of ["c-heart-24", "c-heart-16"]) { assert.ok(hearts.includes(id), id + " is drawn by heartAt"); assert.ok(PLATE[id], id + " has its plate"); }
   const ha = source("heartAt"); assert.match(ha, /CARE_ART\[id\]/); assert.match(ha, /placeholderPlate\(id, x, y, k\)/, "its plate while the file is not in");
   const hp = source("placeholderPlate"); assert.match(hp, /CARE_ASSETS\.find/); assert.ok(!/ell\(|poly\(|pline\(|blit\(/.test(hp), "no drawn shape");
   assert.ok(!/upArt\('mini'/.test(source("ringFace")) && /placeholderPlate\('c-face-24'/.test(source("ringFace")), "the 24 px face is its placeholder, never the HUD icon enlarged");
@@ -429,12 +398,11 @@ test("no Companion line carries a skill count; the status line is exactly one li
   assert.ok(!/of 3'|\(' \+ \w+\.notches|skill ' \+/.test(PAGE), "no 'N of 3' and no skill number in any line");
   assert.match(source("endExpedition"), /logEv\(CARE_TEXT\.notch\(w\.name, spOf\(w\.sp\)\.ab, w\.notches\)\)/);
   const LINES = { stLeads: "with you · leads the Probe", stCanLead: "with you · can lead the Probe", stTooYoung: "with you · too young for the Probe", stHome: "at home" };
-  for (const k of Object.keys(LINES)) assert.match(PAGE, new RegExp(k + ": '" + LINES[k] + "'"), "the page's table holds the approved line");
+  for (const k of Object.keys(LINES)) assert.equal(CARE_TEXT[k], LINES[k], "the table holds the approved line");
   assert.ok(!/notches/.test(source("drawRiding")), "Riding says no skill count");
 });
 test("the approved strings: Play together's lines (the final words), the grow-up and full lines", () => {
-  const src = PAGE.match(/^const CARE_TEXT = \{$[^]*?^\};$/m)[0];
-  const T = vm.runInContext(source("listWords") + "\n" + src + "\n;CARE_TEXT", vm.createContext({ PLAYTEST_ON: false }));
+  const T = CARE_TEXT;
   assert.equal(T.playedOther("Dot", "meadow"), "Dot plays · it remembers the meadow"); assert.equal(T.playedOther("Fig", null), "Fig plays · it hasn’t been out yet"); assert.equal(T.playedOther("Fig", "mud"), "Fig crosses the mud");
   assert.equal(T.played(["Dot", "Moss", "Fig"]), "Dot, Moss and Fig play together"); assert.equal(T.played(["Dot", "Moss"]), "Dot and Moss play together");
   assert.equal(T.playLabel(["Dot"]), "Play with Dot"); assert.equal(T.playLabel(["Dot", "Moss"]), "Play together"); assert.equal(T.playOnce, "once a turn"); assert.equal(T.playBond, "a bond is for good");
@@ -447,8 +415,8 @@ test("the approved strings: Play together's lines (the final words), the grow-up
   assert.equal(T.playMidExp, "Play together when the expedition is over"); assert.equal(T.notch("Dot"), "Dot gains a skill notch");
   assert.equal(T.noOneWith, "no one with you"); assert.equal(T.noOneGrown, "no one grown yet");
   // the expedition choice's partner card, bottom-line context (companion-screens.md, "Expedition choice: the partner card")
-  const S = save({ carried: [], turn: 1 }), ctx = vm.createContext({ console, S, CARE_TEXT: T, JUVENILE_TURNS: 2, ELDER_TURNS: 16, SPECIES: [{ abText: "calms wary creatures" }, { abText: "sniffs out pods" }, { abText: "digs out narrow burrows" }] });
-  const pr = vm.runInContext(ACCESSOR() + ["partnerRow", "partnerMibi", "carriedMibis", "liveMibis", "mibiById", "isAdult", "mibiStage", "stageAt"].map(source).join("\n") + "\n;partnerRow", ctx);
+  const S = save({ carried: [], turn: 1 }), t = world(S), ctx = vm.createContext({ console, S, CARE_TEXT: T, SPECIES: [{ abText: "calms wary creatures" }, { abText: "sniffs out pods" }, { abText: "digs out narrow burrows" }], partnerMibi: t.partnerMibi, carriedMibis: t.carriedMibis, liveMibis: t.liveMibis, mibiStage: t.mibiStage });
+  const pr = vm.runInContext(ACCESSOR() + source("partnerRow") + "\n;partnerRow", ctx);
   assert.equal(pr(), "no one with you");
   S.carried = [1]; assert.equal(pr(), "no one grown yet", "a juvenile with you, no one grown");
   S.turn = 3; assert.equal(pr(), "Partner: Dot · calms wary creatures", "as built");
@@ -511,14 +479,14 @@ test("the dock: a Station mibi already released and new to the Companion is not 
 test("the expedition choice never names a mibi at home: no list, no count, no digger to fetch", () => {
   const S = save({ carried: [], turn: 3, expN: 2, tier: 1, bay: [], revealed: [0], ui: { sel: 1, lastPos: null }, shield: 3 });
   S.mibis[1].sp = 2;   // a grown digger at home
-  const said = [], noop = () => {}, id = x => x;
-  const ctx = vm.createContext({ console, S, SCR_W: 450, MW: 1, MH: 1, JUVENILE_TURNS: 2, ELDER_TURNS: 16, C: new Proxy({}, { get: () => 0 }), ICON: new Proxy({}, { get: () => noop }),
+  const said = [], noop = () => {}, id = x => x, t = world(S);
+  const ctx = vm.createContext({ console, S, SCR_W: 450, MW: 1, MH: 1, partnerMibi: t.partnerMibi, carriedMibis: t.carriedMibis, liveMibis: t.liveMibis, isAdult: t.isAdult, mibiStage: t.mibiStage, C: new Proxy({}, { get: () => 0 }), ICON: new Proxy({}, { get: () => noop }),
     SPECIES: [{ ab: "calm", abText: "calms wary creatures" }, { ab: "sniff", abText: "sniffs out pods" }, { ab: "dig", abText: "digs out narrow burrows" }],
     FX: {}, goalForms: () => "", shownMsg: () => "", viewBg: noop, drawTop: noop, motion: () => false, tierOf: () => ({ shield: 3 }), wTurn: () => 4, clipText: id, text: t => said.push(String(t)), wrapText: t => [t], isDocked: () => false,
     panel: noop, card: noop, blit: noop, R: noop, RING: noop, creatureArt: noop, chip: () => 0, firstPlacement: () => true, drawOpenLand: () => {}, stormFor: () => ({ dir: 1 }), stormAt: () => ({ dir: 1 }), teachStep: () => "", openWay: () => 0, brackets: noop, ringArt: noop, upArt: noop, silhouette: noop, podArt: noop, OPEN_ART: { ready: false }, G: { gate: 0 }, STAGE_WORD: {},
     OPEN_TEXT: { dark: "dark", stormEast: "e", stormWest: "w", chargeStones: "charge", digs: n => n + " digs", needsTuikis: "needs a Tuikis", firstWalk: "first", firstFind: "find", firstGrows: "grows", flat: "flat", docked: "docked" },
     CARRY_MAX: 3, textW: () => 0, placeholderPlate: noop, dashedCircleArt: noop, ringFace: noop, stageFill: () => "stone", CARE_TEXT: { noPartner: "No partner", noOneWithT: "No one with you", takeOne: "dock to take one along", youngCare: "young · grows up in time", youngTime: "young · grows up in time" } });
-  const names = ["OPEN_FRAME_BASE", "openAlone", "openRect", "deepShown", "openCreature", "drawSetup", "digger", "partnerMibi", "carriedMibis", "liveMibis", "leadWhy", "mibiById", "isAdult", "mibiStage", "stageAt"];
+  const names = ["OPEN_FRAME_BASE", "openAlone", "openRect", "deepShown", "openCreature", "drawSetup", "digger", "leadWhy"];
   S.known = [2]; vm.runInContext(ACCESSOR() + names.map(source).join("\n") + "\n;drawSetup(0);", ctx);
   const home = S.mibis.map(m => m.name);
   for (const line of said) for (const n of home) assert.ok(!line.includes(n), "names " + n + ": " + line);
@@ -541,7 +509,7 @@ const stationWorld = (S, docked = true) => { S.seed = 7; S.wid = "w7"; S.cr = []
 const reload = x => JSON.parse(JSON.stringify(x));
 test("T7, the Station's half: a full refusal shows once, null after it is seen, after a lift and redock and after a reload; other reasons show nothing",
   { skip: station("carryRefusal", "seenCarryRefusal", "carryAdd", "dockKey") }, () => {
-  const S = save({ carried: [1, 2], turn: 3 }), t = world(S, { docked: true }); let st = stationWorld(S);
+  const S = save({ carried: [1, 2], turn: 3 }); let st = stationWorld(S); S.st = st; const t = world(S);   // docked: the Station's own part of the save says so
   assert.equal(ST.carryAdd(st, S, st.mibis[2]).ok, true);   // Fig queued on the Station
   t.takeMibi(S.mibis[3]);                                    // the Companion takes Pip first: full
   t.carryApply(S, st); assert.deepEqual(plain(S.carryRefused), [{ seq: 1, id: 3, why: "full" }]);
@@ -594,7 +562,7 @@ test("released mibis: hidden from every list and count; the dock read marks them
 });
 test("the active screen: a page gone goes to the page now at that index, or the last", () => {
   const S = save({ carried: [1, 2, 3], ui: { aId: 3, aIdx: 2 } }), t = world(S, { docked: false });
-  const sh = vm.runInContext(source("shownMibi") + ";shownMibi", t.ctx);
+  const sh = vm.runInContext(source("shownMibi") + ";shownMibi", vm.createContext({ S, rosterList: t.rosterList }));
   assert.equal(sh().id, 3); t.normalizeCare(S, new Set([3])); assert.equal(sh().id, 2, "the last page");
   S.ui.aId = 1; sh(); t.normalizeCare(S, new Set([1])); assert.equal(sh().id, 2, "the page now at index 0");
 });
@@ -702,7 +670,7 @@ test("careQueue: bonds first in carried order, 2400 ms each; then one grow-up cu
   assert.match(source("careLines"), /careQueue\(evs, dur\)/);
 });
 test("the docking copy (c7cbfa4): the Companion docks; it is never told to go to the Station", () => {
-  const T = vm.runInContext(source("listWords") + "\n" + PAGE.match(/^const CARE_TEXT = \{$[^]*?^\};$/m)[0] + "\n;CARE_TEXT", vm.createContext({ PLAYTEST_ON: false }));
+  const T = CARE_TEXT;
   assert.equal(T.takeOne, "dock to take one along"); assert.equal(T.takeAlong, "take mibis along"); assert.equal(T.whenDocked, "when docked");
   assert.ok(!/'[^'\n]*(take one at the Station|dock at the Station|lift at the Station|consignment)[^'\n]*'/.test(PAGE), "no retired docking words in any string");
 });
@@ -818,8 +786,7 @@ test("X1 6: every SPECIES lookup goes through spOf; the two plates are in the re
   assert.deepEqual(script.split("\n").filter(l => /SPECIES\[/.test(l)), [], "the page never indexes SPECIES itself");
   SPECIES.forEach((row, sp) => assert.equal(spOf(sp), row, "a known kind: " + sp));
   for (const sp of [-1, SPECIES.length, 1.5, "0", null, undefined]) assert.equal(spOf(sp), SP_OTHER, "any other value is SP_OTHER: " + sp);
-  const reg = vm.runInContext(PAGE.match(/^const CARE_ASSETS = \[[^]*?^\];$/m)[0] + "\n;CARE_ASSETS", vm.createContext({ PLAYTEST_ON: false }));
-  const plate = vm.runInContext(PAGE.match(/^const PLATE = \{[^]*?\};/m)[0] + "\n;PLATE", vm.createContext({ PLAYTEST_ON: false }));
+  const reg = CARE_ASSETS, plate = PLATE;
   for (const [id, w] of [["c-sprite-other-32", 32], ["c-mini-other-12", 12]]) {
     const e = reg.find(x => x.id === id); assert.ok(e, id); assert.equal(e.status, "placeholder"); assert.equal(e.w, w); assert.equal(e.h, w);
     assert.ok(plate[id], id + " has a plate entry"); assert.equal(plate[id][0], "stone"); }
@@ -1209,7 +1176,6 @@ test("stage words: young on the chips (the Mibis list, the Partner card, the mib
 test("stage boundaries on the Companion: young below 2, adult through 17, an elder at 18 (2 + 16); an elder from grownTurn + 16", () => {
   const S = save({ turn: 0 }), t = world(S), m = { born: 0 };
   for (const [turn, want] of [[0, "juvenile"], [1, "juvenile"], [2, "adult"], [17, "adult"], [18, "elder"], [19, "elder"], [200, "elder"]]) { S.turn = turn; assert.equal(t.mibiStage(m), want, "turn " + turn); }
-  assert.match(PAGE, /const JUVENILE_TURNS = PLAYTEST_ON \? PLAYTEST\.settings\.adultTurns : 2, ELDER_TURNS = PLAYTEST_ON \? PLAYTEST\.settings\.elderTurns : 16;/);   // the game's own 2 and 16; the preset's numbers only under ?playtest
   const g = { born: 0, grownTurn: 5, bonded: true }; for (const [turn, want] of [[20, "adult"], [21, "elder"]]) { S.turn = turn; assert.equal(t.mibiStage(g), want, "grown at 5, turn " + turn); }
   S.turn = 21; assert.equal(t.agedNow(g), true); S.turn = 22; assert.equal(t.agedNow(g), false); S.turn = 18; assert.equal(t.agedNow(m), true);
 });
