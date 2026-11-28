@@ -1,7 +1,7 @@
 // The map rules both pages agree on, in one place (map-room build, rule 21: moved out of exploration/index.html, never copied).
 // The Companion's page and the Station's map room call these; neither keeps a copy. Pure: the world (G), the save's parts and the
 // partner's abilities are passed in, nothing is read from a page.
-import { MW, MH, DIRS, canStepIn, cxy } from './world.mjs';
+import { MW, MH, DIRS, L, EDGE, canStepIn, edgeKindIn, cxy } from './world.mjs';
 
 // Probe tiers: range in cells from the expedition's start, pods carried, shield bars.
 export const TIER = { 1: { range: 2, hold: 2, shield: 3 }, 2: { range: 4, hold: 3, shield: 4 } };
@@ -20,6 +20,18 @@ export function reachCellsIn(G, start, range, opts = {}) {
     }
   }
   return [...seen];
+}
+// The water the reach names (lead 2026-11-28, on the owner's "water reveals just like any other terrain": one rule, no sea branch): the water beside a cell of the reach across a side that is
+// no cliff, inside the range square. The walk comes to it as it comes to land; nobody steps there, so it does not go on from it, and water behind a cliff stays out like the land behind one.
+// `reach` is the expedition's own list (its cells are the ones he can walk into: the Probe's dots and counts are of those); this is what the Call's circle is cut by beside it.
+export function reachWaterIn(G, reach, start, range) {
+  const s0 = cxy(start), out = new Set();
+  for (const c of reach) { const p = cxy(c);
+    for (const [dir, [dx, dy]] of Object.entries(DIRS)) {
+      const x = p.x + dx, y = p.y + dy, d = y * MW + x; if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
+      if (G.land[d] === L.WATER && !G.island[d] && edgeKindIn(G, c, dir) !== EDGE.CLIFF && Math.max(Math.abs(x - s0.x), Math.abs(y - s0.y)) <= range) out.add(d);
+    } }
+  return [...out];
 }
 
 // No cell of the land is known yet: a new world's first set-out.

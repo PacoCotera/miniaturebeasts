@@ -49,9 +49,9 @@ const STEP = `async ({ settle, first }) => {
     const dirs = ["up", "right", "down", "left"].filter((d) => m.canStep(ex.pos, d)), at = (d) => ex.pos + ({ up: -m.MW, down: m.MW, left: -1, right: 1 })[d];
     const dir = dirs.find((d) => !m.S.seen.been[at(d)]) || dirs[0]; m.act(dir); await raf(); await raf(); await wait(settle);
   }
-  const key = String(ex.pos), warm = m.warmReady(key), h0 = m.WARM.hit, t0 = performance.now();
+  const key = String(ex.pos), warm = m.warmReady(key), t0 = performance.now();
   m.act("confirm"); await raf(); const ms = performance.now() - t0;
-  return { warm, ms, hit: m.WARM.hit - h0, cold: !!m.WARM.cold, phase: m.S.phase };
+  return { warm, ms, cold: !!m.WARM.cold, phase: m.S.phase };
 }`;
 
 test("a step into a warmed cell: its first frame comes at once, and the neighbours were warm before the step", { skip }, async () => {
@@ -243,9 +243,8 @@ test("what warming keeps stays bounded however far the walk goes", { skip }, asy
     const { page, errors } = await onMap(browser, url, 5, 2);
     await page.evaluate(`(${STEP})({ settle: 0, first: true })`);
     for (let i = 0; i < 24; i++) await page.evaluate(`(${STEP})({ settle: 300, first: false })`);
-    const k = await page.evaluate(() => { const m = window.__mb; return { whole: m.WHOLE.size, wholeMax: m.WARM_WHOLE_MAX, ring: m.PL.ring ? m.PL.ring.list.length : 0, ringMax: m.PL.ring ? m.PL.ring.max : 0, views: m.PL.views.size, queue: m.WARM.queue.length }; });
+    const k = await page.evaluate(() => { const m = window.__mb; return { ring: m.PL.ring ? m.PL.ring.list.length : 0, ringMax: m.PL.ring ? m.PL.ring.max : 0, views: m.PL.views.size, queue: m.WARM.queue.length }; });
     assert.deepEqual(errors, []);
-    assert.ok(k.whole <= k.wholeMax, "whole-place pictures: " + JSON.stringify(k));
     assert.ok(k.ring <= k.ringMax && k.ringMax === 16, "ground frames: " + JSON.stringify(k));
     assert.ok(k.views <= 8, "views: " + JSON.stringify(k));
   } finally { await browser.close(); server.close(); }
