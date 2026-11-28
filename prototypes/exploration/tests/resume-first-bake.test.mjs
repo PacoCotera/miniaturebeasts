@@ -1,5 +1,5 @@
 // owner-notes-fix-136-3 (OWNER #136, #142): a page loaded straight into an expedition asks the worker for ex.pos + the reach with first: true, ahead of op 'warm' and the visited list,
-// so the neighbours' places are here for the held view (drawPeekNeighbours has no place to draw until they arrive). Played on the page: its own wantPlaces, a stand-in worker that keeps what it is sent.
+// so the neighbours' places are here for the held view (the look-around has no place to draw for a neighbour until it arrives). Played on the page: its own wantPlaces, a stand-in worker that keeps what it is sent.
 //   node --test prototypes/exploration/tests/resume-first-bake.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";

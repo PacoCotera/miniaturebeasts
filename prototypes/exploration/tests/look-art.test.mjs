@@ -60,7 +60,7 @@ test("all twenty kinds have an adult and a young partner mark, and the species i
 });
 
 test("no stand-in ring is left in the look view: the explorer, the partner and the takeables come from the desk's files", () => {
-  const at = PAGE.indexOf("function drawWhole("), body = PAGE.slice(at, PAGE.indexOf("\nfunction ", at + 10));
+  const at = PAGE.indexOf("function drawLookAround("), body = PAGE.slice(at, PAGE.indexOf("\nfunction ", at + 10));
   assert.doesNotMatch(body, /circ\(e\.x/, "no code explorer");
   assert.doesNotMatch(body, /circ\(m\.x, m\.y/, "no code partner ring");
   assert.doesNotMatch(body, /dashRing\(r\.x/, "no code take rings");

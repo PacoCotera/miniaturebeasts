@@ -1,10 +1,13 @@
-// The edge shapers (render layer): where fog, veil and storm meet clear ground, drawn per pixel from the 4 × 4 Bayer matrix. Pure and integer: no page state, DOM, clock or storage.
-// Moved as they were from view.mjs (the eighths, the storm step, the fog and storm bands) and from the page (the two fade tables, the eighth picker); no look change.
+// The edge shaper (render layer): the one place that decides, per pixel, where seen ground ends. Every pass that draws such an edge calls it: the survey veil and the unexplored dark, the fog bank's sight,
+// the approaching storm's band, the night beyond the lamp, the cave's light. Two kinds of edge, both on the 4 × 4 Bayer matrix:
+//   a mask   "far or near" per tile of a window of world tiles (edgeMask), opened into eighths of a tile and dithered per pixel at the size it is shown (maskAt, coverE, tileEdge);
+//   a band   a depth per world pixel past a line or a radius (stormStep, stormBandHit, fogBandHit, fogVeilKeep, lampHit).
+// Pure and integer: no page state, DOM, clock or storage.
 import { BAYER4, BAND_PX, stormBandDepth, fogDepth } from './view.mjs';
 
 export const NB9 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];   // N, NE, E, SE, S, SW, W, NW
 
-// Fog and veil edges at 48 are drawn in eighths (12 px), opened by a disc (eighthGrid); the quarter look (24 px) is its fallback. The 8-neighbour mask `m8` holds the far-side state of a tile's neighbours, bit 0 N, 1 NE, 2 E,
+// A mask's edges are drawn in eighths of a tile (12 px at 48), opened by a disc (eighthGrid); the quarter look is its fallback. The 8-neighbour mask `m8` holds the far-side state of a tile's neighbours, bit 0 N, 1 NE, 2 E,
 // 3 SE, 4 S, 5 SW, 6 W, 7 NW (NB9's order). `quarterFar(own, m8)` gives the tile's four quarters as bits (nw 1, ne 2, sw 4, se 8): all four when the tile
 // itself is far; otherwise a quarter is far when both sides meeting at its corner are far, unless all four orthogonal neighbours are far (a lone near tile
 // stays whole). The clear look is never larger than the rule.
@@ -14,7 +17,7 @@ export function quarterFar(own, m8) {
   const n = m8 & 1, e = (m8 >> 2) & 1, s = (m8 >> 4) & 1, w = (m8 >> 6) & 1;
   return (n & w) | ((n & e) << 1) | ((s & w) << 2) | ((s & e) << 3); }
 
-// Eighths (12 px cells, 4 × 4 to a tile; the grid is 4w × 4h). `far` is the tile far bits, w × h row-major (1 far; off the grid counts as near).
+// Eighths (4 × 4 to a tile; the grid is 4w × 4h). `far` is the tile far bits, w × h row-major (1 far; off the grid counts as near).
 // The tile rule is opened by a disc of 2 tiles (R = 8 eighths, R² = 64), cut-only, so the outline rounds without ever showing more than the rule:
 //   core  = a near eighth with no far eighth within 8 cells (an erosion: per row, the distance to the nearest far eighth, capped at 9);
 //   open  = an eighth within 8 cells of a core eighth (the dilation, the same way);
@@ -47,7 +50,7 @@ export function eighthGrid(far, w, h) {
 // The dither of one eighth: `m9e` is the far state of the eighth (bit 8) and its 8 neighbouring eighths (bits 0–7, NB9's order); the result is one byte for
 // each of its 12 × 12 pixels (row-major, 0 near, 1 far). A pixel samples a 5 × 5 grid (±6 px, 3 px apart); each sample lies on the eighth or one of its
 // neighbours, and the pixel is far when 32·c > (2·BAYER + 1)·25 (c the samples on far eighths). 12 is a multiple of 4: the Bayer phase is the same in
-// every eighth. The table of the 512 masks is built on first use.
+// every eighth. The table of the 512 masks is built on first use. An eighth drawn smaller than 12 px reads the table at its own scale.
 let EIGHTH_TABLE = null;
 export function coverE(m9e) {
   if (!EIGHTH_TABLE) EIGHTH_TABLE = new Array(512).fill(null);
@@ -58,6 +61,30 @@ export function coverE(m9e) {
     for (let oy = -6; oy <= 6; oy += 3) for (let ox = -6; ox <= 6; ox += 3) c += far(Math.floor((x + ox + 12) / 12) - 1, Math.floor((y + oy + 12) / 12) - 1);
     f[y * 12 + x] = 32 * c > (2 * BAYER4[(y & 3) * 4 + (x & 3)] + 1) * 25 ? 1 : 0; }
   EIGHTH_TABLE[m9e] = f; return f; }
+
+// The one soft mask of a window of world tiles: far[w × h] in (1 far: veiled, beyond sight, unexplored, darker), its eighths out. `kept`, the mask made before, comes back as it is while the bits stand,
+// so the eighths are opened once per change. A window may cover several cells: an edge then runs on across their borders.
+export function edgeMask(far, w, h, kept = null) {
+  if (kept && kept.w === w && kept.h === h && kept.far.every((v, i) => v === far[i])) return kept;
+  return { w, h, far, grid: eighthGrid(far, w, h) };
+}
+// The far state of eighth (ex, ey) of a mask (bit 8) and of its 8 neighbours (bits 0–7, NB9's order): 0 all near, 511 all far, else coverE's key. Past the mask's side an eighth reads as the
+// nearest one, so an edge stays whole to the border instead of dithering into clear.
+export function maskAt(m, ex, ey) {
+  const EW = 4 * m.w, EH = 4 * m.h, at = (x, y) => m.grid[Math.min(EH - 1, Math.max(0, y)) * EW + Math.min(EW - 1, Math.max(0, x))];
+  let v = at(ex, ey) ? 256 : 0;
+  for (let b = 0; b < 8; b++) if (at(ex + NB9[b][0], ey + NB9[b][1])) v |= 1 << b;
+  return v;
+}
+// One tile of a mask, for a view that draws tile by tile: null when no edge crosses it (the tile is all near or all far, as its own bit says), else { key, far(x, y, n) }: whether pixel (x, y) of the tile,
+// drawn n px wide, is far.
+export function tileEdge(m, tx, ty) {
+  const ms = []; let lo = 511, hi = 0;
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const v = maskAt(m, 4 * tx + i, 4 * ty + j); ms.push(v); if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (hi === 0 || lo === 511) return null;
+  const cov = ms.map(coverE);
+  return { key: ms.join('.'), far: (x, y, n) => { const e = n >> 2; return cov[((y / e) | 0) * 4 + ((x / e) | 0)][(((y % e) * 12 / e) | 0) * 12 + (((x % e) * 12 / e) | 0)]; } };
+}
 
 // The 6 px step beside the approaching storm's band at 48: `d` is the pixel's distance from the lit tile's side next to the band (0–47); the pixel takes
 // the storm table when d < 6 and BAYER·7 < (6 − d)·16.
@@ -80,28 +107,8 @@ export function fogVeilKeep(px, py, e) {
   const d = fogDepth(px, py, e);
   return d <= 0 || (d < FOG_BAND_PX && BAYER4[((py + 2) & 3) * 4 + ((px + 2) & 3)] * FOG_BAND_PX >= d * 16); }
 
-// Light edges are autotiled like shores: a tile that borders a darker light level gets a pre-dithered variant (this level fading into the next one), chosen from the 4 sides and 4 corners where the neighbour is darker.
-// Every builder works on the tile's own size, n = pb.w (32 today), and caches by (mask, n); the fade stays 16 px wide.
-const FADE_W = 16;
-const EDGE_FADE = new Map();
-export function edgeFade(mask, n) { // per pixel: how far (0..1) toward the darker level, strongest at the borders
-  const fk = mask + '|' + n; let f = EDGE_FADE.get(fk); if (f) return f; f = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let t = 0;
-    const sides = [[1, y + .5], [2, n - x - .5], [4, n - y - .5], [8, x + .5]];
-    for (const [bit, d] of sides) if (mask & bit) t = Math.max(t, 1 - d / FADE_W);
-    const corners = [[16, x + .5, y + .5], [32, n - x - .5, y + .5], [64, n - x - .5, n - y - .5], [128, x + .5, n - y - .5]];
-    for (const [bit, dx, dy] of corners) if (mask & bit) t = Math.max(t, 1 - Math.hypot(dx, dy) / FADE_W);
-    f[y * n + x] = t; }
-  EDGE_FADE.set(fk, f); return f;
-}
-// The fog bank's edge: a seen tile beside fogged ones fades into the fog table over the whole tile (n px). Cached per side mask and size.
-const FOG_FADE = new Map();
-export function fogFade(mask, n) { const fk = mask + '|' + n; let f = FOG_FADE.get(fk); if (f) return f; f = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let t = 0;
-    for (const [bit, d] of [[1, y + .5], [2, n - x - .5], [4, n - y - .5], [8, x + .5]]) if (mask & bit) t = Math.max(t, 1 - d / n);
-    for (const [bit, dx, dy] of [[16, x + .5, y + .5], [32, n - x - .5, y + .5], [64, n - x - .5, n - y - .5], [128, x + .5, n - y - .5]]) if (mask & bit) t = Math.max(t, 1 - Math.hypot(dx, dy) / n);
-    f[y * n + x] = t * .9; }
-  FOG_FADE.set(fk, f); return f; }
-
-// The far-side picker of a tile's 16 eighths: ms are their masks (row-major), the result is (x, y) in the tile's 48 px -> 1 far.
-export const pickE = ms => { const cv = ms.map(coverE); return (x, y) => cv[((y / 12) | 0) * 4 + ((x / 12) | 0)][(y % 12) * 12 + x % 12]; };
+// The night beyond the lamp: e = { cx, cy, r, band } in world pixels (the lamp, its reach, one tile). Inside r − band the ground is as it is; past it the dark's dither grows from nothing over the band
+// to 62 % (10 of 16), round by pixel, no rim line.
+export function lampHit(px, py, e) {
+  const dx = px + .5 - e.cx, dy = py + .5 - e.cy, d2 = dx * dx + dy * dy, r0 = e.r - e.band;
+  return d2 > r0 * r0 && BAYER4[(py & 3) * 4 + (px & 3)] < Math.min(1, (Math.sqrt(d2) - r0) / e.band) * 10; }
