@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wantOf, bakePackage } from "../src/package-baker.mjs";
+import { wantOf, bakePackage } from "../../exploration/src/store/package-baker.mjs";
 import * as store from "../../exploration/src/store/package-store.mjs";
 import { memKv } from "../../exploration/src/store/package-store.mjs";
 import * as W7 from "../../exploration/src/gen7/world7.mjs";
