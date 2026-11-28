@@ -13,23 +13,32 @@ export function wantOf(sv, biomeVersion = biomeV) {
 }
 
 // Bakes one package. deps: { kv, kit: { ctx, tag }, makeWorker(): worker, realm(seed): Promise (the realm is in the generator when it resolves), world: { genWorld7, realm7 (the made realm), decorSites, madeBanks },
-// order: package-store's functions, onProgress(header), limit (cells: a test's floor) }. Returns { header, whole }.
-export async function bakePackage(want, deps) {
-  const P = deps.store, { kv, kit } = deps, meta = { seed: want.seed, slot: want.slot, v: want.v, tag: kit.tag };
-  if (!deps.limit) { const had = await P.findPackage(kv, meta); if (had && had.whole) return { header: had, whole: true, how: 'current' }; }
+// store: package-store's functions, lock(name, run): runs `run` while no other page holds `name` (the browser's Web Locks), onProgress(header), onStage(cell, n): a real stage of a cell finished,
+// hurry(ask): given ask(cells) once the worker bakes: the cells go ahead of the order, limit (cells: a test's floor) }. Returns { header, whole }.
+// One writer: the Station and the Companion both come here for the same package, and the lock lets one bake at a time; the one that waited finds it whole.
+export function bakePackage(want, deps) {
+  const P = deps.store, meta = { seed: want.seed, slot: want.slot, v: want.v, tag: deps.kit.tag };
+  return deps.lock('mb-package:' + P.packageId(meta), () => bakeLocked(want, deps, meta));
+}
+async function bakeLocked(want, deps, meta) {
+  const P = deps.store, { kv, kit } = deps;
+  if (!deps.limit) { const had = await P.findPackage(kv, meta); if (had && P.isWhole(had)) return { header: had, whole: true, how: 'current' }; }
   const T = (name, f) => { const t = deps.now(), r = f(); if (deps.mark) deps.mark(name, Math.round(deps.now() - t)); return r; };   // the caller's own thread work, by step
   { const t = deps.now(); await deps.realm(want.seed); if (deps.mark) deps.mark('realm (wait, worker)', Math.round(deps.now() - t)); }
   const W = deps.world, G = T('genWorld7', () => W.genWorld7(want.seed, want.slot)), from = want.exp ? { pos: want.exp.pos, reach: want.exp.reach } : { start: G.spawns[0], tier: want.tier };
   const order = T('bakeOrder', () => P.bakeOrder(G, from)), h = await P.openPackage(kv, meta, order, deps.now);
   const todo = deps.limit ? h.todo.filter(c => order.cells.indexOf(c) < deps.limit) : h.todo;
   if (todo.length) await new Promise((resolve, reject) => {
-    const w = deps.makeWorker(); let left = todo.length, chain = Promise.resolve(), failed = 0;
+    const w = deps.makeWorker(), got = new Set(); let left = todo.length, chain = Promise.resolve();
     const end = () => { try { w.terminate(); } catch { /* gone */ } };
     const fin = () => chain.then(() => { end(); resolve(); }, e => { end(); reject(e); });
     w.onerror = e => { end(); reject(new Error((e && e.message) || 'the places worker failed')); };
     w.onmessage = e => {
-      const m = e.data || {}; if (m.op !== 'baked') return;
-      if (!m.ir) { failed++; console.warn('a place was not made for the package', m.cell, m.error); if (--left === 0) fin(); return; }
+      const m = e.data || {};
+      if (m.op === 'stage' && deps.onStage) deps.onStage(m.cell, m.n);
+      if (m.op !== 'baked' || got.has(m.cell)) return;   // (a cell hurried while it was being made answers twice)
+      got.add(m.cell);
+      if (!m.ir) { console.warn('a place was not made for the package', m.cell, m.error); if (--left === 0) fin(); return; }
       chain = chain.then(async () => {
         const bytes = P.bytesOfCell(want.seed, m.cell, m.ir, m.place), sha = await P.shaOfBytes(bytes);   // the .mbplace bytes (format 2); the header's sha is theirs
         await P.putCell(h, m.cell, await P.deflateCell(bytes), sha);   // kept deflated; the sha is of the bytes
@@ -42,7 +51,9 @@ export async function bakePackage(want, deps) {
     };
     w.postMessage({ op: 'init', ctx: kit.ctx });
     w.postMessage(T('seed message', () => ({ op: 'seed', seed: want.seed, realm: W.realm7(want.seed), sites: W.decorSites(want.seed), banks: W.madeBanks(want.seed) })));
-    w.postMessage({ op: 'bake', seed: want.seed, slot: want.slot, v: want.v, cells: todo, first: false });
+    const bake = (cells, first) => w.postMessage({ op: 'bake', seed: want.seed, slot: want.slot, v: want.v, cells, first });
+    bake(todo, false);
+    if (deps.hurry) deps.hurry(cells => { const c = cells.filter(x => todo.includes(x) && !got.has(x)); if (c.length) bake(c, true); });   // cells somebody waits for go ahead of the order (the worker makes none twice)
   });
   const whole = deps.limit ? false : await P.finishPackage(h);
   return { header: h.header, whole, how: 'baked' };

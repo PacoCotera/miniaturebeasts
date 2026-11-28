@@ -53,11 +53,11 @@ const MOMENT_DIR = new URL("../art/moment/", import.meta.url);
 export const MOMENT_ART = Object.fromEntries(readdirSync(MOMENT_DIR).filter((f) => f.endsWith(".png")).map((f) => [f.slice(0, -4), decodePNG(readFileSync(new URL(f, MOMENT_DIR)))]));
 
 // The stand-in package: a test double of the region's baked package (src/store/package-store.mjs) with every cell aboard. A cell is baked the first time the page reads it, by the game's own
-// bakedCell, and kept for the test process. The page reads it through the place store's three names, as it reads a whole package in the browser. `__noPackage` on a ctx leaves it out.
+// bakedCell, and kept for the test process. The page reads it through the place store's names, as it reads a whole package in the browser: opened at once, nothing to make, nothing to wait for.
 const STAND_IN = new Map();
 function standInPackage(kit) {
   const bake = MODS["gen7/world7"].bakedCell, k = (seed, slot, v, cell) => seed + "|" + slot + "|" + v + "|" + cell;
-  return { packageState: () => "whole", placeAboard: () => true,
+  return { packageUse: async () => "whole", packageState: () => "whole", placeAboard: () => true, bakedWhen: async () => {},
     bakedGet: (seed, slot, v, cell) => STAND_IN.get(k(seed, slot, v, cell)) || (STAND_IN.set(k(seed, slot, v, cell), bake(kit.ctx, seed, slot, cell, v)), STAND_IN.get(k(seed, slot, v, cell))) };
 }
 
@@ -65,7 +65,7 @@ function standInPackage(kit) {
 export function loadPage(ctx, script = SCRIPT) {
   ctx.window = ctx; if (ctx.__places === undefined) ctx.__places = PLACES; if (ctx.__walkArt === undefined) ctx.__walkArt = WALK_ART; if (ctx.__lookArt === undefined) ctx.__lookArt = LOOK_ART; if (ctx.__propArt === undefined) ctx.__propArt = PROP_ART; if (ctx.__openArt === undefined) ctx.__openArt = OPEN_ART; if (ctx.__momentArt === undefined) ctx.__momentArt = MOMENT_ART;
   for (const [mod, from, to] of BINDINGS) ctx[to] = MODS[mod][from];
-  if (!ctx.__noPackage) Object.assign(ctx, standInPackage(ctx.__places || PLACES));
+  Object.assign(ctx, standInPackage(ctx.__places || PLACES));
   vm.createContext(ctx); const run = src => vm.runInContext(src, ctx); ctx.__run = run; vm.runInContext(script, ctx);
   // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
   ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
@@ -111,9 +111,7 @@ export function paletteLook(P, paint) {
 //   raf      what requestAnimationFrame returns: 0 (default), 1, or "count" (1, 2, 3 … ; p.raf.n counts the calls)
 //   canvas   true: document.createElement("canvas") gives a fakeCanvas, so a drawing can be read back (p.run("scr").px())
 //   paint    true (with canvas): the painted props' off-palette colours are kept on the fake canvas (see paletteLook; p.rgbTable() for a still)
-//   date     a number: the page's Date stands still at that many ms (new Date() and Date.now()); default is the real clock
-//   package  false: no stand-in package (the two tests of the worker's own queue)
-// Returns { run, ctx, store, clock, els, writes, errors, raf, KEY, S, pass(ms), key(k, n), sv(), writeSt(st) }.
+//   date     a number: the page's Date stands still at that many ms (new Date() and Date.now()); default is the real clock// Returns { run, ctx, store, clock, els, writes, errors, raf, KEY, S, pass(ms), key(k, n), sv(), writeSt(st) }.
 // Timers wait on the clock: pass(ms) runs the ones that fall due, in order.
 export function makePage(opts = {}) {
   const store = opts.store || {};
@@ -130,7 +128,7 @@ export function makePage(opts = {}) {
   const silent = { log() {}, warn() {}, error() {} };
   const cons = opts.console === "silent" ? silent : opts.console === "collect" ? { ...silent, error: e => errors.push(e) } : console;
   const D = opts.date == null ? Date : class extends Date { constructor(...a) { super(...(a.length ? a : [opts.date])); } static now() { return opts.date; } };
-  const ctx = { __noPackage: opts.package === false, console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
+  const ctx = { console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
     matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }), addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, innerWidth: 450, innerHeight: 600,
     requestAnimationFrame: () => opts.raf === "count" ? ++raf.n : (++raf.n, opts.raf || 0),
     performance: { now: () => clock.t }, setTimeout: (f, ms) => { clock.timers.push({ f, at: clock.t + (ms || 0) }); return clock.timers.length; }, clearTimeout: () => {},
