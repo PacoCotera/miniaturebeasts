@@ -3,7 +3,7 @@
 // (the caller rounds the tween; division is Math.floor on integers); the storm, fog and puff shapes further down are not.
 import { PW, PH } from '../logic/world.mjs';
 
-export const TS = 48, SPR = 32;                                    // the place tile; today's sprite box
+export const TS = 48; const SPR = 32;                                 // the place tile; today's sprite box
 export const ON_SCREEN = { x0: 17, y0: 49, x1: 433, y1: 547 };     // a 32 px creature centred in its cell shows whole
 export function viewOf(ts, x, y, w, h, tw = PW, th = PH) {         // the page passes 0, VIEW_Y, SCR_W, VIEW_H (0, 32, 450, 532) and the place's own width and height in tiles
   return { ts, x, y, w, h, pw: tw * ts, ph: th * ts };

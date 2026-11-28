@@ -30,7 +30,7 @@ function stepK(G, a, k) {
   return kind === EDGE.OPEN || kind === EDGE.RAMP;
 }
 function firstDraw(a) { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-export const STRANDED_MAX_PCT = 6;   // the most a region's dry land that no stair with a way up reaches (a pocket across a river that ends on a north-facing wall), in percent
+const STRANDED_MAX_PCT = 6;   // the most a region's dry land that no stair with a way up reaches (a pocket across a river that ends on a north-facing wall), in percent
 const SIDES = [['up', 0, -1], ['right', 1, 0], ['down', 0, 1], ['left', -1, 0]];
 const inRegion = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
 const inner = c => { const x = c % MW, y = (c / MW) | 0; return x >= 1 && y >= 1 && x < MW - 1 && y < MH - 1; };   // pieces that change land stay off the border cells, so neighbours never see them
@@ -235,7 +235,7 @@ export function regionAt(realm, ax, ay, pt = 0) {
 // region draws its pieces again by the trail: start 0 stays by the gate, starts 1-4 on the trail first, then within 3 places of it on their level, then anywhere (a start off the trail gets a
 // branch of 8 places or less); outposts at the ends of branches and spurs and at forks first, preferring a sheltered cove, a confluence, a fork on open low ground (mapgen-study R10); beacons
 // twice as likely by the trail. A region that cannot make a full set from the trail keeps its baseline.
-export function roadInput(out) {
+function roadInput(out) {
   const { realm, regions } = out, NR = RW * RH, r3 = v => Math.round(v * 1000);
   const walk = new Uint8Array(NR), ford = new Uint8Array(NR), land = new Uint8Array(NR), level = new Uint8Array(NR), comp = new Uint8Array(NR), e = new Int16Array(NR), stair = new Uint8Array(NR), coast = new Uint8Array(NR);
   for (const G of regions) {
@@ -339,7 +339,7 @@ const LAND_SHAPE = ['walk', 'ways', 'compShare', 'share'];
 // The raised land never ends in a straight cut along the shore: a plateau cell in the first TAPER cells inside the ring is lowered to the low ground, so the drop to the shore happens inland and
 // follows the shapes of cells. How many cells (1 to TAPER) varies along each side by value noise of the seed, three cells to a knot, so the plateau's edge wanders in broad steps and a strip
 // of raised land never stands alone between lowered cells. A cell's rank only ever falls, and the cells further in keep theirs, so no saddle is made by the taper itself (fixSaddles is the guard).
-export const TAPER = 3, TAPER_KNOT = 1;
+const TAPER = 3, TAPER_KNOT = 1;
 function taperCoast(realm) {
   const { seed, level } = realm, knot = (side, i) => (hash(seed, 'gen7', 'taper', side, i) % 1024) / 1024;
   for (let y = 1; y < RH - 1; y++) for (let x = 1; x < RW - 1; x++) {
@@ -381,14 +381,14 @@ export function featureInput(out) {
     acc: Int32Array.from(raw.acc, v => Math.round(v)), down: raw.down, cuts: realm.cuts };
 }
 // The realm's named features (features.mjs). They only read the realm: its land, levels and every other output are as they were.
-export function addFeatures(out) {
+function addFeatures(out) {
   const F = realmFeatures(featureInput(out));
   out.realm.features = F.list; out.realm.destinations = F.dest; out.realm.featureStats = F.stats;
   return F;
 }
 // The realm's one trail network (roads.mjs), laid on the realm once the features are known; then every region draws its pieces by it (piecesOf). Bridges and the destinations the trails add (far
 // shores, bridges, the land's own spots in holes) join the realm's features and destinations.
-export function addRoads(out, F) {
+function addRoads(out, F) {
   const t0 = Date.now(), I = roadInput(out), realm = out.realm;
   const extraHubs = F.dest.filter(d => d.kind === 'pass' || d.kind === 'ravine').map(d => d.c);
   // the edge probe: the land's height field (levels.mjs, before any pass), read only on the edges a trail or a bridge bank uses; the realm still reads no tile land (S1)
@@ -404,7 +404,7 @@ export function addRoads(out, F) {
   realm.roads.stats.msRoads = t1 - t0; realm.roads.stats.msPieces = Date.now() - t1;   // the time of the network and of the piece pass (reported by the checks)
   return I;
 }
-export const ROUNDS = 64;   // was 24: with stairs only where a south-facing face exists, two marsh regions of seeds 1-200 (62 and 173) needed more draws
+const ROUNDS = 64;   // was 24: with stairs only where a south-facing face exists, two marsh regions of seeds 1-200 (62 and 173) needed more draws
 const cache = new Map();
 // The realm made elsewhere (a Web Worker, or the page's store) is put in the cache, so the page never makes it on its own thread. REALM_REV names this generator's output: it changes with any
 // change that moves a realm (a stored realm of another revision is never used).

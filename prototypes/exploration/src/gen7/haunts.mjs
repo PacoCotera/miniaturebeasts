@@ -7,7 +7,7 @@
 import { hash, rnd } from '../logic/world.mjs';
 
 export const HAUNT_KINDS = ['reed', 'shore', 'sweep', 'grove', 'outcrop'];
-export const HOLLOW_KIND = 'tree-hollow';
+const HOLLOW_KIND = 'tree-hollow';
 
 // The wild Loika's open doings pools, as its frame states them (species/frames/language/species-S01.json: appearance.attitude, movement.cycle-rate, energy.action-efficiency). A test holds this to the frame.
 export const LOIKA_POOL = Object.freeze({
@@ -69,12 +69,12 @@ export function doingsOf(seed, id) {
   return { wary: 1 - curious / 2, drive: r2(drive), late: r2(1 - (eff - LOIKA_POOL.efficiency.low) / (LOIKA_POOL.efficiency.high - LOIKA_POOL.efficiency.low)) };
 }
 export const isLate = d => d.late >= .5;
-export const isRestless = d => d.drive >= 1;
+const isRestless = d => d.drive >= 1;
 export const isWary = d => d.wary >= .5;
 
 const byKind = (sites, ...ks) => sites.filter(s => ks.includes(s.k));
 // #145 (design f1cf4262ae): haunts whose tiles lie within 2 tiles of each other are one haunt: a Loika's day moves, so her four stand at least 3 tiles apart.
-export const HAUNT_GAP = 3;
+const HAUNT_GAP = 3;
 const gap = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const clear = (s, others) => others.every(o => !o || gap(s, o) >= HAUNT_GAP);
 export const hauntsApart = hs => !hs || (a => a.every((x, i) => a.every((y, j) => i >= j || !x || !y || gap(x, y) >= HAUNT_GAP)))([hs.water, hs.grass, hs.third, hs.bed]);

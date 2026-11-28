@@ -58,23 +58,18 @@ export function noiseField(seed, tag, freq, fractal = 'FBm', octaves = 4) {
 }
 // The fields as one function of a world position: { height, temperature, humidity, wildness, rockiness }, each 0..1. The region samples it at cell
 // centres; the place layer (G2) samples the very same function at every tile.
-// The shape passes (shape.mjs) can each be switched off for the before-and-after measures (setShape); the game runs them all.
-let SHAPE_ON = { erode: true, wind: true, spine: true };
-export const shapeOn = () => SHAPE_ON;
-export function setShape(over) { SHAPE_ON = { ...SHAPE_ON, ...over }; rawCache.clear(); windCache.clear(); }
 const windCache = new Map();
-// rain with the wind (world-f3a R3): half the humidity is today's noise, half a sweep of moisture across the realm's height from the west
+// rain with the wind: half the humidity is the noise, half a sweep of moisture across the realm's height from the west
 function windOf(seed, core) {
-  const key = seed + ':' + (SHAPE_ON.wind ? 1 : 0); let g = windCache.get(key); if (g) return g;
+  let g = windCache.get(seed); if (g) return g;
   const E = new Float64Array(NR), M0 = new Float64Array(NR);
   for (let Y = 0; Y < RH; Y++) for (let X = 0; X < RW; X++) { const f = core(X, Y, undefined); E[Y * RW + X] = f.height; M0[Y * RW + X] = f.humidity; }
   g = windGrid(spined(seed, E), M0, RW, RH);   // the wind meets the ranges where they are drawn
   if (windCache.size > 8) windCache.clear();
-  windCache.set(key, g); return g;
+  windCache.set(seed, g); return g;
 }
 // the height with its ranges drawn as spines (world-f3a R2); the raising height is estimated from the biomes' level shares
 function spined(seed, E) {
-  if (!SHAPE_ON.spine) return E;
   const tgt = slotBiomes(seed).map(biomeTargets), q = new Float64Array(tgt.length);
   for (let s = 0; s < tgt.length; s++) q[s] = quantile(slotCells(s).map(c => E[c]).sort((a, b) => a - b), clamp(tgt[s].lv[0] / 100, 0.04, 0.9));
   return spineRanges(E, blend(q), new Uint8Array(NR), RW, RH);
@@ -96,7 +91,7 @@ export function fieldsAt(seed) {
     const wildness = clamp(0.55 * humidity + 0.45 * (0.5 + 0.5 * wild(X, Y)) - 0.4 * Math.max(0, height - 0.72) - 0.25 * Math.max(0, 0.4 - temperature), 0, 1);
     return { height, temperature, humidity, wildness, rockiness: clamp((0.5 + 0.5 * r) * (height > 0.5 ? 1 : 0.55), 0, 1) };
   };
-  return (X, Y) => { if (wind === null) wind = SHAPE_ON.wind ? windOf(seed, core) : false; return core(X, Y, wind ? gridAt(wind, RW, RH, X, Y) : undefined); };
+  return (X, Y) => { if (wind === null) wind = windOf(seed, core); return core(X, Y, gridAt(wind, RW, RH, X, Y)); };
 }
 
 // ---- the biomes' targets ----
@@ -143,7 +138,7 @@ const BL = (() => {   // per realm cell: the four slot indices and their weights
 const blend = vals => { const out = new Float64Array(NR);
   for (let c = 0; c < NR; c++) { const k = 4 * c; out[c] = vals[BL.i[k]] * BL.w[k] + vals[BL.i[k + 1]] * BL.w[k + 1] + vals[BL.i[k + 2]] * BL.w[k + 2] + vals[BL.i[k + 3]] * BL.w[k + 3]; }
   return out; };
-export const slotOfCell = (X, Y) => ((Y / MH) | 0) * ATLAS + ((X / MW) | 0);
+const slotOfCell = (X, Y) => ((Y / MH) | 0) * ATLAS + ((X / MW) | 0);
 const slotCells = s => { const ax = s % ATLAS, ay = (s / ATLAS) | 0, o = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) o.push((ay * MH + y) * RW + ax * MW + x); return o; };
 
 // ---- the raw realm: fields, filled height, flow (depends on the seed only) ----
@@ -169,7 +164,7 @@ export function rawRealm(seed) {
   // water wears the land (world-f3a R1): a light stream-power pass on the height; the levels are cut from this, the water and the flow above stay as the noise made them
   // ranges first drawn as spines (world-f3a R2) on the noise height, where the raising height is estimated from the biomes' level shares; then the water wears the result
   const Es = spined(seed, E);
-  const wetW = Float64Array.from(M, v => 0.4 + v), Ee = SHAPE_ON.erode ? erodeHeight(Es, wetW, RW, RH) : Es;
+  const wetW = Float64Array.from(M, v => 0.4 + v), Ee = erodeHeight(Es, wetW, RW, RH);
   const raw = { seed, E, Ee, M, T, F, K, Z, acc, down };
   if (rawCache.size > 8) rawCache.clear();
   rawCache.set(seed, raw); return raw;
@@ -291,7 +286,7 @@ const jit = (seed, s, t, tag) => t ? ((hash(seed, 'gen7', 'try', tag, s, t) / 21
 // can be re-drawn. Only the slot's own parameters change, and they blend into the neighbours' border cells by position, so borders keep agreeing.
 // The e0 pass (world-topdown-spec-1 2.1 step 3): every level the realm decides is written into its raising height. A cell whose level is not the sign of the height at its centre
 // (water, its ring, closures, joins, the coast's taper) gets e0 one EDIT past the height, so the tile land rule (levels.mjs) agrees with the realm by construction. Water is always low.
-export const EDIT = 0.16, EDIT_CUT = 0.9;
+export const EDIT = 0.16; const EDIT_CUT = 0.9;
 export function editE0(realm) {
   const { land, level, E, e0 } = realm;
   for (let c = 0; c < e0.length; c++) { const want = land[c] === L.WATER ? 0 : level[c], have = E[c] >= e0[c] ? 1 : 0; if (have !== want) e0[c] = want ? E[c] - EDIT : E[c] + EDIT; }

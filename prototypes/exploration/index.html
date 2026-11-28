@@ -240,7 +240,7 @@ html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the scre
 "use strict";
 import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, ROSTER, HERD, groundName, genLife as genLifeIn, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genWorld, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
 import { genWorld7, layout7 as layout7In, bakedCell as bakedCell7, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
-import { nightTable } from "./src/render/night.mjs";
+import { nightTable } from "../places/src/lighttables.mjs";
 import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
 import { duskTable, duskLitRgb } from "./src/render/dusk.mjs";
@@ -275,10 +275,10 @@ import { mapHooks } from "./src/render/mapkinds.mjs";
 import { HABITS, BEATS, SAMPLE, SATCHEL, stacks as sampleStacks, stackRoom, capStacks, rangeOf as habRange, tellOf, clearAir as habClear, givesAt, rainEndsIn, calmWindow, sleepPart, sleeperGives, isSleeper, record as habRecord, noteIn as habNote, wantOf, sampleId, PARTS as DAY_PARTS, leftHaunts, readKey } from "./src/logic/habits.mjs";
 import { treeSprites, shadeMossLut } from "./src/render/trees48.mjs";
 import { FIELD, settlesAt, noticeRange, creepRange, fleeTiles, stepFrames, CALL_R_PLACE, CALL_R_FOG_PLACE, CALL_R_FOG_GLOW, WALK_R, WALK_R_HIGH, FOG_NOT_BEEN, FOG_BEEN, routineBase, wariness1 } from "./src/data/walk-data.mjs";
-import { PLAYTEST, playtestOn } from "./src/data/playtest.mjs";
+import { PLAYTEST, playtestOn } from "../play/src/playtest.mjs";
 // the rules the Station's map room shares (map-room build): reach, where a start may go, the marks
 import { TIER, tierOf, reachCellsIn, reachWaterIn, firstPlacementOf, placeValidIn, SIGN_ORDER, signBook } from "./src/logic/map-rules.mjs";
-import { readOptions } from "./src/store/options.mjs";
+import { readOptions } from "../play/src/options.mjs";
 import { SOUNDS, tallyTick, playNotes, soundOff } from "./src/sound/blips.mjs";
 import { PALETTE, DARK_OF, LIGHT_OF } from "./src/data/palette.mjs";
 import { SHELTER_ROWS, OPEN_TEXT, HUD_NAMES, DIR_ABBR, OPEN_COLOURS, OPEN_FRAMES, OPEN_VARIANTS, OPEN_TILE, OPEN_FILES, MOMENT_KINDS } from "./src/data/screens.mjs";
@@ -289,17 +289,8 @@ import { rimRefuses } from "./src/logic/rim.mjs";
 import { nearestHole, seekPace, whereWord } from "./src/logic/creatures.mjs";
 const OPT = readOptions();   // the Options panel's settings (play/src/options.mjs): playtest, Developer tools, the Companion slot
 soundOff(OPT.mute);
-/* =====================================================================
-   Miniature Beasts · Companion Field Test (exploration rough playable)
-   An honest simulation of the Companion panel: everything is drawn into an
-   offscreen 450×600 frame at 1:1 device pixels, from the fixed palette (src/data/palette.mjs),
-   with tile maps, small sprites and a bitmap font. The frame is then blitted to
-   the page and scaled without smoothing.
-   Rules are separate from rendering. All world randomness is seeded.
-   Sections: 1 constants · 2 RNG · 3 world · 4 patch layouts
-   5 state & persistence · 6 map rules · 7 patch rules · 8 creatures & partner
-   9 End expedition, the sealed bay & world turn · 10+ rendering, input, page
-   ===================================================================== */
+// The Companion. Everything is drawn into an offscreen 450×600 frame at 1:1 device pixels from the fixed palette (src/data/palette.mjs), then blitted to the page
+// and scaled without smoothing. All world randomness is seeded. The layers this script is being taken apart into: src/layers.json.
 
 // ===================== 1. Constants =====================
 import { SCR_W, SCR_H, HUD_H, HUD_T, LINE_H, VIEW_Y, VIEW_H, CELL, MAP_X, MAP_Y } from "./src/data/screen.mjs";
@@ -1491,8 +1482,6 @@ function inRegion(id, fn) {
   const was = S.here; mountRegion(id);
   try { return fn(); } finally { mountRegion(was); }
 }
-// Crates and the expedition under way name their region; none means region 1, so a realm of one region writes nothing new.
-const rgField = () => S.here === 'g1' ? {} : { rg: S.here };
 // What a write would replace: the Station's part of the stored save if it belongs to this world ({ st }), or why the stored bytes are not this page's to write over
 // ({ held: 'newer' }, a newer build's save; { held: 'broken' }, bytes that are no save). Nothing stored, or storage that cannot be read: { st: null }, and the write itself says if it fails.
 function storedSave() {
@@ -1538,8 +1527,6 @@ function load() {
       if (!keepPre10(localStorage, own, old)) return 'broken';
       RESET_CARRY = { resetFrom: plan.from }; return false;
     }
-    const s = JSON.parse(raw);
-    if (!s || typeof s !== 'object' || Array.isArray(s)) return 'broken';
     const plan = resetPlan(raw, SAVE_V, OLD_GENS);   // what to do with what is found: play it, reset it (an older save, or a realm only of generators no longer played), keep it read-only (newer, unreadable)
     if (plan.action === 'newer') return 'newer';   // a newer page's save: kept as stored, never overwritten, nothing removed
     if (plan.action === 'reset') {   // the old bytes are copied once to <key>.pre10 (never read by play), then a new realm starts; no copy, no reset: the save opens read-only
@@ -1548,6 +1535,7 @@ function load() {
       RESET_CARRY = { resetFrom: plan.from }; return false;
     }
     if (plan.action !== 'play') return 'broken';
+    const s = JSON.parse(raw);
     // a realm of regions; the one in use is mounted on S. A Station-only save (no regions yet: the Station reset first) starts a new world, and its world id and its part stay
     if (s.regions == null && s.seed == null && s.st && typeof s.st === 'object') { RESET_CARRY = { resetFrom: s.resetFrom ?? null, wid: s.wid ?? null }; return false; }
     const rs = realmStatus(s, GENS); if (rs !== 'ok') return rs;   // 'newer': a region of a generator this page does not know, kept as stored
@@ -1682,7 +1670,6 @@ function chooseWarm(ex) {
 }
 function stoneCharge(key, f) { const ch = stormCharge(key, f); return ch > 0 ? ch : stoneWarm(key, f); }
 function bushFull(key, f) { return f.tree ? !!fs(key, f.id).ripe : !fs(key, f.id).bare; }   // a fruit tree starts bare and ripens at a bloom; a bush starts full
-function podTag(sp) { return S.known.includes(sp) ? spOf(sp).name : 'unknown species'; }
 function addPin(c, k) { if (!S.pins.some(p => p.c === c && p.k === k)) { S.pins.push({ c, k }); logEv('Pin · ' + PIN_TEXT[k]); return true; } return false; }
 function ownPin(c) { return S.pins.find(p => p.c === c && p.k === 'own') || null; }
 
@@ -1889,9 +1876,8 @@ function reachBehind() {
   return { soft: canSure() ? 0 : n(RT.behind.soft), bank: canBank() ? 0 : n(RT.behind.bank) };
 }
 function reachCounts() { if (!S.exp) return Object.assign(cellCounts([]), { gated: 0, soft: 0, bank: 0 }); const cells = S.exp.reach.filter(c => !gatedCell(c)); return Object.assign(cellCounts(cells), { gated: S.exp.reach.length - cells.length }, reachBehind()); }
-const gatedTail = rc => rc.gated ? ' · ' + rc.gated + ' gated' : '';
 const behindTail = rc => (rc.soft ? ' · ' + rc.soft + (rc.soft === 1 ? ' needs a rambler' : ' need a rambler') : '') + (rc.bank ? ' · ' + rc.bank + (rc.bank === 1 ? ' needs a digger' : ' need a digger') : '');
-function reachLine() { const rc = reachCounts(), tail = gatedTail(rc) + behindTail(rc); return WORDS.reachLine(rc.found, rc.total, tail); }
+function reachLine() { const rc = reachCounts(), tail = (rc.gated ? ' · ' + rc.gated + ' gated' : '') + behindTail(rc); return WORDS.reachLine(rc.found, rc.total, tail); }
 // A place is done when it is explored and no pod lies buried in it.
 const placeDone = c => explored(c) && !S.pods.some(p => p.k === String(c) && p.h);
 // A found place with nothing to take: ← leaves in one press (unless a Tuikis is settling and Wait matters).
@@ -1985,7 +1971,7 @@ function startExpeditionNow(type, cell, firstPodList, dry) {   // firstPodList: 
   const fogOn = type === 'deep' || R.chance(.45);
   const pm = type === 'deep' ? digger() : partnerMibi(), rd = pm ? null : carriedMibis()[0] || null;   // Deep ground: the grown digger with you goes (S.lead is left alone). No partner: the first mibi with you rides in the Companion (always a juvenile)
   const storm = stormOn && !TEST.calm ? stormAt() : null;   // the one storm the opening showed, the first one two columns later (so a new player can drain a stone first)
-  S.exp = { type, ...rgField(), n: S.expN, actions: 0, shield: S.shield != null ? clamp(S.shield, 1, tier.shield) : tier.shield, smax: tier.shield, range: tier.range + (pm && spOf(pm.sp).ab === 'sure' ? 1 : 0), dug: [], hold: tier.hold, start: cell, pos: cell, lastDir: null, face: 'down', trail: [cell],
+  S.exp = { type, ...(S.here === 'g1' ? {} : { rg: S.here }), n: S.expN, actions: 0, shield: S.shield != null ? clamp(S.shield, 1, tier.shield) : tier.shield, smax: tier.shield, range: tier.range + (pm && spOf(pm.sp).ab === 'sure' ? 1 : 0), dug: [], hold: tier.hold, start: cell, pos: cell, lastDir: null, face: 'down', trail: [cell],
     cargo: S.hold ? { e: S.hold.e | 0, d: S.hold.d | 0, s: S.hold.s | 0, pods: (S.hold.pods || []).slice(0, tier.hold), samples: capStacks(S.hold.samples) } : { e: 0, d: 0, s: 0, pods: [], samples: [] }, carry: null, storm,
     fog: fogOn ? { x: 2.5 + R.int(11), y: 3.5 + R.int(13), r: 2.4, dx: (R.f() - .5) * .16, dy: (R.f() - .5) * .16, at: type === 'deep' ? 0 : 14 + R.int(16) } : null,
     stormCells: {}, mstrike: null, stray: null, live: {}, patch: null,
@@ -2047,7 +2033,7 @@ function advance(scope, info) {
   if (ex.shield <= 0 && !ex.dark) goDark(ex);   // the break ends nothing (an expedition ends only when the player says so): the Probe goes dark where you stand
   if (S.day.spent >= DAY.light && !ex.ending) nightPasses();   // the night does not end the walk: the world turns, a new day starts where the explorer stands
   else if (!ex.ending) { const part1 = dayPart();   // dusk and night are news, never a threat: once each, when the clock crosses into them
-    if (part1 !== part0 && part1 === 'dusk') { const fed = fedNames(); if (!cardShow('dusk') && !fed.length) fxMsg(DAY_TEXT.duskNews(untilNext()), 3); if (fed.length) fxMsg(DAY_TEXT.duskFed(fed), 3); }   // on a fed day the dusk line names her (two fed: the first and a count)
+    if (part1 !== part0 && part1 === 'dusk') { const fed = fedIds().map(id => S.named && S.named[id]).filter(Boolean); if (!cardShow('dusk') && !fed.length) fxMsg(DAY_TEXT.duskNews(untilNext()), 3); if (fed.length) fxMsg(DAY_TEXT.duskFed(fed), 3); }   // on a fed day the dusk line names her (two fed: the first and a count)
     else if (part1 !== part0 && part1 === 'night') { const r = closeSleepers(); if (!cardShow('night') && !r.fed) fxMsg(DAY_TEXT.nightNews(untilNext()), 3);
       if (r.closed.length === 1) fxMsg(DAY_TEXT.nightFed(r.closed[0]), 3); else if (r.closed.length > 1) fxMsg(DAY_TEXT.nightFedMore(r.closed[0], r.closed.length - 1), 3);
       for (const n of r.woken) fxMsg(DAY_TEXT.nightWoken(n), 3); } }
@@ -2067,7 +2053,6 @@ function drawDuskCard() { const k = FX.card && FX.card.k, c = k && CARD_ART[k]; 
 // Her record in S.cr says where she is: w.slept = 1 while she is a pod (off the place's creatures), w.home = 1 once she has gone home with a sealed crate (the realm never spawns her again, whatever REALM_REV is).
 // Her pod is a pod in S.pods (how: 'night'; isNightPod and nightOf, src/logic/wild-rules.mjs), and the same record rides in the Case and the crate.
 const fedIds = () => !S.day ? [] : Object.keys(habDay()).filter(k => k.startsWith('fed:')).map(k => k.slice(4));
-const fedNames = () => fedIds().map(id => S.named && S.named[id]).filter(Boolean);
 // at nightfall: fed today and a sleeper at ease at her bed → her token gives way to her pod on that tile. { closed: names, woken: names (fed, but no pod tonight), fed: how many were fed in this place }
 function closeSleepers() {
   const ex = S.exp, out = { closed: [], woken: [], fed: 0 }; if (!ex) return out;
@@ -2169,7 +2154,7 @@ function mapStep(dir, viaTiles) {   // viaTiles: a step out of a place that cros
     save(); return; }   // land you can't stand on, or a steep edge between
   const ei = edgeIndex(ex.pos, dir);
   if (canBank() && G.banks && G.banks[ei] && !canStepIn(G, ex.pos, dir, { bank: new Set(ex.dug || []) })) { if (!digBank(ei, ex.pos, c)) return; }   // an earth bank: the first crossing of a walk is the dig
-  noteSure(ex.pos, dir);
+  sureCrossed(softKind(ex.pos, dir));
   if (canSure() && cheb(cxy(c), cxy(ex.start)) === ex.range) ex.abUsed = 1;   // Tuliko's first step into its one extra ring is its ability used
   if (G.level && G.level[c] < G.level[ex.pos] && (edgeKind(ex.pos, dir) === EDGE.RAMP || softKind(ex.pos, dir) === 'scree')) fieldHabit('hop-down');   // a step down across a stair or a scree edge
   ex.pos = c; ex.lastDir = dir; markBeen(S.seen, c); if (ex.trail[ex.trail.length - 1] !== c) ex.trail.push(c);
@@ -2187,7 +2172,7 @@ function callMap() { if (darkRefuse()) return;
 
 // ===================== 7. Patch rules =====================
 import { NOSTAND, OPPOSITE, stepCell, frontOf, faceDirOf, alongOf, awayFrom, bankTile, crossingAt, pressOn } from "./src/logic/place-rules.mjs";
-import { habKey, sleepKey, stillKey, isWary, nextHaunt, calmRadius, calmedBy, printFree, printMark, dewDir } from "./src/logic/wild-rules.mjs";
+import { habKey, sleepKey, stillKey, isWary, nextHaunt, calmedBy, printFree, printMark, dewDir } from "./src/logic/wild-rules.mjs";
 import { MAT, HABIT_LINE, HOW_SHORT, ROUTINE, ROUTINE_ANY, VERB, calmWhy } from "./src/data/walk-lines.mjs";
 import { GONE_SAFE, GONE_REST, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS, BEAT_REST, BEAT_NEAR, BEAT_STEP_MS, PLANT_DECAL, BEAT_LOOK_MS, BEAT_GROOM, BEAT_GROOM_SAD, BEAT_DIP } from "./src/data/wild-tuning.mjs";
 import { NAMES as LOIKA_NAMES } from "./src/gen7/haunts.mjs";
@@ -2852,7 +2837,7 @@ function patchStepRun(dir, mode) {
     if (lc) { STEP_WHY = 'line:' + lc.kind; if (mode === 'walk') stopRepeat(); FX.bumpAt = NOW; fxMsg(lc.text); return; } }
   if (rim()) return;
   let o = occupant(key, x, y, 'player');
-  if (o && o.type === 'tile' && softTileOpen(layout(key), o.t, x, y)) { noteSureTile(o.t); STEP_WHY = 'soft'; o = live.pt && live.pt.x === x && live.pt.y === y ? { type: 'pt' } : null; }   // mud, scree or a dug bank, for the partner that crosses it (it may be standing there: you trade places)
+  if (o && o.type === 'tile' && softTileOpen(layout(key), o.t, x, y)) { sureCrossed(o.t === T.WADE ? 'wade' : o.t === T.SCREE ? 'scree' : null); STEP_WHY = 'soft'; o = live.pt && live.pt.x === x && live.pt.y === y ? { type: 'pt' } : null; }   // mud, scree or a dug bank, for the partner that crosses it (it may be standing there: you trade places)
   if (stepsOver(key, o, x, y)) { o = null; STEP_WHY = 'over'; }   // small things (a cup, a tuft, a fruit, a strike mark) are walked onto; standing on one offers its action
   if (o && o.type === 'pt') { live.pt.x = P.x; live.pt.y = P.y; }
   else if (o) {
@@ -2999,7 +2984,6 @@ function softPin(a, dir) {
 }
 // Tuliko's first crossing of mud or scree in a walk is logged once, in the mibi's own name.
 function sureCrossed(sk) { const ex = S.exp; if (!canSure() || ex.softSaid || (sk !== 'wade' && sk !== 'scree')) return; ex.softSaid = 1; ex.abUsed = 1; logEv(ex.pt.name + ' crosses the ' + (sk === 'wade' ? 'mud' : 'scree') + ', sure-footed'); }
-function noteSure(a, dir) { sureCrossed(softKind(a, dir)); }
 // Rupar digs an earth bank at the first crossing of it in a walk: one extra action (an elder two), then it crosses at a normal step for the rest of the walk (ex.dug, edge indices).
 // Returns false while an elder is still digging (the press spent its action and the step waits for the next).
 function digBank(ei, a, c) {
@@ -3116,7 +3100,6 @@ function softBump(t) {
   fxMsg((t === T.WADE ? WADE_BUMP : t === T.SCREE ? SCREE_BUMP : BANK_BUMP) + (fresh ? ' · pinned' : ''));
   FX.bumpAt = NOW; save();
 }
-function noteSureTile(t) { sureCrossed(t === T.WADE ? 'wade' : t === T.SCREE ? 'scree' : null); }
 // Rupar facing a bank tile in a place: the dig, then the same two tiles cross.
 function digBankHere() {
   const ex = S.exp, P = ex.patch, lay = layout(P.key), f = frontOf(P), q = crossingAt(lay, f.x, f.y); if (!q) return;
@@ -3428,7 +3411,7 @@ function takePod(p, leave) { if (darkRefuse()) return;
   if (out) { S.pods.push({ id: out.id, k: key, x: p.x, y: p.y, sp: out.sp, ...(out.species ? { species: out.species } : {}), h: 0, g: out.g, how: out.how, bur: out.bur, out: 1, gs: out.gs, ...(out.dv ? { dv: out.dv } : {}), ...shedOf(out), ...nightOf(out), ...whyOf(out) }); FX.podFlash = { i: leave, at: NOW }; fxMsg('Swapped · ' + podName(out) + ' left here', 4); }   // alone: a held line or a sign comes on a later action, never joined to it
   else FX.podFlash = { i: ex.cargo.pods.length - 1, at: NOW };
   fxFloat(p.x, p.y, out ? 'swap' : '', 'pod'); fxJuice('pod', p.x, p.y, out ? 0 : 1);
-  logEv((out ? 'Swapped for a pod · ' : 'Took a pod · ') + podTag(p.sp) + (p.how && p.how !== 'ground' ? ' (' + p.how + ')' : ''));
+  logEv((out ? 'Swapped for a pod · ' : 'Took a pod · ') + (S.known.includes(p.sp) ? spOf(p.sp).name : 'unknown species') + (p.how && p.how !== 'ground' ? ' (' + p.how + ')' : ''));
   if (!out && ex.cargo.pods.length >= ex.hold) fxSign('full');   // ("Pods open at the Station" is gone: the goal line says it)
   advance('patch', { noise: 'act' });
 }
@@ -3439,7 +3422,7 @@ function ptCtx() { const ex = S.exp, live = curLive(); return { pt: live.pt, ptA
 // limits it. With the hold full the act still works (the creature eats) and its line says the hold is full.
 const ACT_DATA = 1;
 const actDone = (ex, c, kind) => !!(ex.momented && ex.momented[c.id + ':' + kind]);
-function awardMoment(c, kind, X) {
+function awardMoment(c, kind) {
   const ex = S.exp; if (actDone(ex, c, kind)) return; ex.momented[c.id + ':' + kind] = 1;
   if (kind === 'eat' && c.ind) {   // feeding a named Loika sets "fed" for the day and gives no Data; she is fed once a day and tonight she sleeps in her pod
     if (!habDay()['fed:' + c.id]) bookEv('fed', c, WORDS.fruit.log(habName(c)));   // the Log keeps one line a day, under her name
@@ -3469,7 +3452,7 @@ function offer(c) { if (darkRefuse()) return;
   if (herTakes(c)) {   // a named Loika grazing with the stay left takes it; no heard step and no crowding, so her ease, quiet count and stay are as they were
     const e = c.ease, q = c.quiet, w = c.crowd;
     ex.carry = null; c.st = 'eat'; c.eat = 2; c.t = 0; ex.stats.handFeeds++;
-    awardMoment(c, 'eat', X);
+    awardMoment(c, 'eat');
     advance('patch', { noise: 'act' });
     c.ease = e; c.quiet = q; c.crowd = w;
     return;
@@ -3478,7 +3461,7 @@ function offer(c) { if (darkRefuse()) return;
   if (c.b > .55 || calmedBy(c, X) || fog || c.st === 'approach' || c.st === 'seek') {
     if (!(c.b > .55) && !fog && calmedBy(c, X)) ex.abUsed = 1;   // the partner's calm made this possible: a skill notch when the expedition ends
     ex.carry = null; c.st = 'eat'; c.eat = 2; c.t = 0; ex.stats.handFeeds++;
-    awardMoment(c, 'eat', X); fxJuice('feed', c.x, c.y, 0);
+    awardMoment(c, 'eat'); fxJuice('feed', c.x, c.y, 0);
   } else { c.st = 'alert'; c.t = 1; c.go = 1; fxSign('bubbleNotice'); }
   advance('patch', { noise: 'act' });
 }
@@ -3979,7 +3962,7 @@ function creatureTick(c, X) {
   const threat = !c.ind && X.moved && c.st !== 'eat' && (walking ? d <= notice : (!X.fog && d <= creepRange(sp) && !calm && !curious));
   const sheltered = !!X.lay.shelter[c.y * X.lay.w + c.x];
   if (c.st === 'shake' || c.st === 'full' || c.st === 'glow') {
-    if (c.st === 'glow' && sp.settle) awardMoment(c, 'settle', X);
+    if (c.st === 'glow' && sp.settle) awardMoment(c, 'settle');
     if (shedAllowed(c, X)) shedPod(c, X); c.st = 'idle'; c.wet = 0; c.calm = 0; c.warm = 0; c.grab = 0; return; }
   if (c.st === 'curl' && !X.raining && !sheltered) { c.st = 'idle'; c.curl = 0; }
   // Sudden things: a strike, a loud act nearby, your Call.
@@ -4034,7 +4017,7 @@ function creatureTick(c, X) {
       if (cheb(c, f) <= 1) { X.live.fr = X.live.fr.filter(q => q !== f); c.st = 'eat'; c.eat = 2; if (f.x !== c.x) c.face = Math.sign(f.x - c.x);
         S.exp.stats.putFeeds++;
         fxMsg(X.away(c) ? 'Something ate the fruit ' + whereWord(X, c.x, c.y) : c.grab ? 'All at once, the ' + spName(c.sp) + ' grabs the fruit' : 'The ' + spName(c.sp) + ' is eating the fruit', 1);
-        awardMoment(c, 'eat', X); }
+        awardMoment(c, 'eat'); }
       else stepToward(X, c, f, seekPace(c, f));
       break; }
     default: {
@@ -5373,7 +5356,7 @@ function buildMapPBCells() {
   return pb;
 }
 // Fog: one continuous cloud layer for the whole map (dithered noise), shown only over unseen cells.
-function buildFogPB(seed) {   // the unknown: NAMED EMPTY SLOT paper-grain-32 (the paper hatch, art desk to paint); one flat fill of the palette colour nearest #fff8e6 (bone), no hatch drawn in code
+function buildFogPB() {   // the unknown: NAMED EMPTY SLOT paper-grain-32 (the paper hatch, art desk to paint); one flat fill of the palette colour nearest #fff8e6 (bone), no hatch drawn in code
   return new PB(MW * CELL, MH * CELL).rect(0, 0, MW * CELL, MH * CELL, C.bone);
 }
 function fogEdgeArt(m) { return art('fe' + m, () => { const pb = new PB(CELL, CELL);
@@ -5420,7 +5403,7 @@ const RT = { sleepLock: false, key: null, ts: 32, remap: REMAP, pl: null, cr: ne
 let mapCv = null, mapCvFade = null, fogCv = null, fogCvDark = null, mapSeed = null, mapPB = null;
 // The map's fog: NAMED EMPTY SLOT paper-grain-32 (the paper hatch, art desk to paint); until the signed file is in, the fog is the flat paper fill of buildFogPB (its night copy through the night table).
 function fogGrainCanvas(fp, rm) { return fp.canvas(rm); }
-function ensureMap() { const mk = G.seed + ':' + (S.gen || 1); if (!mapCv || mapSeed !== mk) { const pb = buildMapPB(), fp = buildFogPB(G.seed); mapPB = pb; mapCv = pb.canvas(0); mapCvFade = pb.canvas(4); fogCv = fogGrainCanvas(fp, 0); fogCvDark = fogGrainCanvas(fp, 1); mapSeed = mk; } }   // keyed by generator too
+function ensureMap() { const mk = G.seed + ':' + (S.gen || 1); if (!mapCv || mapSeed !== mk) { const pb = buildMapPB(), fp = buildFogPB(); mapPB = pb; mapCv = pb.canvas(0); mapCvFade = pb.canvas(4); fogCv = fogGrainCanvas(fp, 0); fogCvDark = fogGrainCanvas(fp, 1); mapSeed = mk; } }   // keyed by generator too
 // What one start glint promises: a sign genuinely in its 3x3 (slow beat, tracks). Where a glint has
 // more than one, it shows the one the other glints show least, so the starts read differently.
 const spawnSignCache = new Map();
@@ -6468,7 +6451,6 @@ function drawCounter(x, key, icon, value) {
   return x + counterW(st.v);
 }
 function drawCounters(x, c, pre) { x = drawCounter(x, pre + 'e', 'energy', c.e) + 4; x = drawCounter(x, pre + 'd', 'data', c.d) + 4; return drawCounter(x, pre + 's', 'essence', c.s); }
-const countersW = c => counterW(c.e) + counterW(c.d) + counterW(c.s) + 8;
 function drawHUD() {
   const ex = S.exp; R(0, 0, SCR_W, HUD_H, C.ink); R(0, HUD_H - 1, SCR_W, 1, C.night);
   if (!ex) return;
@@ -6485,7 +6467,7 @@ function drawHUD() {
   x += 4;
   // right of the partner's token: the three counters, battery and radio (the storm and the fog bank are on the bottom line)
   let rx = drawStatus(SCR_W - 6) - 2;
-  rx -= countersW(ex.cargo); drawCounters(rx, ex.cargo, 'x'); rx -= 6;
+  rx -= counterW(ex.cargo.e) + counterW(ex.cargo.d) + counterW(ex.cargo.s) + 8; drawCounters(rx, ex.cargo, 'x'); rx -= 6;
   // docked mid-expedition: the chip after the pods and crate count (the crate count gives way when it would not fit); the partner moves after it
   const chipW = fieldFrozen() ? textW(DOCK_TEXT.chip, 2) + 16 : 0, crateW = S.bay.length ? 19 + textW(String(S.bay.length), 2) + 6 : 0;
   if (S.bay.length && !(chipW && x + crateW + chipW > rx - 4)) x = drawCrateCount(x);
@@ -8505,7 +8487,7 @@ function actReadOnly(k) {
   try { raw = localStorage.getItem(SAVE_KEY); if (raw != null) { let at = Date.now(); while (localStorage.getItem(KEPT_KEY + '-' + at) != null) at++;   // one key per move: an older kept save is never replaced
       localStorage.setItem(KEPT_KEY + '-' + at, raw); if (localStorage.getItem(KEPT_KEY + '-' + at) !== raw) throw new Error('not kept');
       localStorage.removeItem(SAVE_KEY); } }   // kept whole: the slot is empty for the new world (save() never writes over bytes it cannot read)
-  catch (e) { RT.armNew = 0; FX.bumpAt = NOW; return; }   // it cannot be kept: nothing changes
+  catch (e) { console.warn('the unreadable save could not be kept aside: nothing changes', e); RT.armNew = 0; FX.bumpAt = NOW; return; }
   RT.readOnly = false; RT.broken = false; RT.armNew = 0; document.getElementById('resetNote').hidden = true;
   newWorldLive(false);
 }
@@ -8534,7 +8516,7 @@ if (ld === true && S.exp && S.exp.caveDue) setTimeout(() => { if (!RT.readOnly) 
   const back = () => { ask.hidden = true; btn.blur(); yes.blur(); no.blur(); };   // keys go back to the game
   btn.addEventListener('click', () => { ask.hidden = false; yes.focus(); });
   no.addEventListener('click', back);
-  yes.addEventListener('click', () => { try { for (const k of [SAVE_KEY, SAVE_KEY + '.pre9', SAVE_KEY + '.pre10', V7_KEY]) localStorage.removeItem(k); } catch (e) { }
+  yes.addEventListener('click', () => { try { for (const k of [SAVE_KEY, SAVE_KEY + '.pre9', SAVE_KEY + '.pre10', V7_KEY]) localStorage.removeItem(k); } catch (e) { console.warn('the save could not be erased: the page reloads with it', e); }
     window.__mbResetting = true; location.reload(); }); }
 // The Station page wrote the shared save: take its part (dock, accepted crates, mibis, the Probe) and keep ours.
 // A reset there (the save erased) reloads this page too.
@@ -8554,7 +8536,7 @@ SLEEP.holdAtBoot();   // a sleep still pending keeps this page from writing
 RT.bootHold = false; save();
 if (!RT.readOnly) SLEEP.start().catch(e => { console.warn('the sleeper did not start', e); });   // the key at the first boot (and its pub), and a committed sleep finished
 let observer = OPT.dev || new URLSearchParams(location.search).has('observer');   // the Developer tools option opens the Observer, the page's developer panel
-try { if (localStorage.getItem('mb-observer') === '1') observer = true; } catch (e) { /* storage blocked: there is no kept choice to read */ }
+try { if (localStorage.getItem('mb-observer') === '1') observer = true; } catch (e) { console.warn('the Observer switch was not read', e); }
 if (observer) setObserver(true);
 fit();
 requestAnimationFrame(frame);

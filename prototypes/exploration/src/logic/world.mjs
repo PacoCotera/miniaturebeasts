@@ -150,7 +150,7 @@ export function genWorld(seed, gen = 1, biome = 'mixed') {
   return G;
 }
 
-export const FEAT_MIX = {
+const FEAT_MIX = {
   [L.MEADOW]: { b: [2, 3], h: .13, u: [0, 1], k: [1, 2], s: [1, 1], n: [0, 1] },
   [L.POND]: { b: [1, 2], h: .09, u: [2, 3], k: [1, 1], s: [0, 1], n: [0, 1] },
   [L.ROCK]: { b: [0, 1], h: .25, u: [0, 1], k: [2, 3], s: [1, 2], n: [1, 2] },
@@ -890,7 +890,7 @@ function g2Check(G, fallback) {
   return [...new Set(bad)];
 }
 
-export function genWorld2(seed) {
+function genWorld2(seed) {
   for (let t = 0; t < G2.TRIES; t++) { const G = g2Attempt(seed, t); if (G && !g2Check(G, false).length) return G; }
   const G = g2Attempt(seed, G2.TRIES);
   if (G && !g2Check(G, true).length) return G;
@@ -1246,7 +1246,7 @@ export function genPatch2(G, seed, cell) {
   return finishLayout2(lay, spawnPt);
 }
 
-export function genCave2(seed, cell) {
+function genCave2(seed, cell) {
   const R = makeRng(hash(seed, 'cave', cell)), ns = hash(seed, 'cn', cell);
   const tiles = new Uint8Array(PW * PH).fill(T.CWALL), shelter = new Uint8Array(PW * PH).fill(1), feats = [], occ = new Uint8Array(PW * PH);
   const I = (x, y) => y * PW + x, setT = (x, y, t) => { if (x >= 0 && y >= 0 && x < PW && y < PH) tiles[I(x, y)] = t; };
@@ -1324,7 +1324,7 @@ function genLife12(G, seed, roster) {
 // ids or its pods. Each species draws its herds over its own habitat; then the floor tops it up to at least HERD.FLOOR herds of
 // HERD.SIZE or more on the reachable component, placed by construction, never rerolled: herd k comes from hash(seed, 'herd', species, k).
 export const HERD = { SIZE: 3, FLOOR: 2, PODS: 2 };   // a herd is 3 or more in one cell (the sweep's tracks threshold); 2 buried pods a species
-export function genLife3(G, seed, roster, biome) {
+function genLife3(G, seed, roster, biome) {
   const N = MW * MH, pct = (...a) => hash(seed, ...a) % 100, cr = [], pods = [];
   roster.forEach((r, sp) => {
     const live = c => passableIn(G, c) && G.land[c] !== L.WATER && r.hab.includes(G.land[c]), n = new Array(N).fill(0);

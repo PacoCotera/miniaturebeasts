@@ -9,7 +9,7 @@ import { hash } from '../logic/world.mjs';
 import { CW, CH, RW, RH } from './world.mjs';
 
 export const SHORE_A = 8;          // tiles the line may stand off the cell seam, each way
-export const SHORE_SAND = 3;       // the widest strip of sand beside the water, in tiles (2 or 3 by the seed's noise)
+const SHORE_SAND = 3;       // the widest strip of sand beside the water, in tiles (2 or 3 by the seed's noise)
 export const SHORE_SHALLOW = 5;    // tiles of shallows along the line: the place, the peek and the map all lay this width (once, here)
 export const SHORE_BEACH = 3;      // tiles of beach on the land side of the line
 

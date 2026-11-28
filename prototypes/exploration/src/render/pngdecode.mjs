@@ -5,7 +5,7 @@ import { fetchOk, loadImg } from './fetchretry.mjs';
 
 const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
 const unsupported = why => { const e = new Error('png: ' + why); e.code = 'png-unsupported'; return e; };
-export const canInflate = () => typeof DecompressionStream !== 'undefined';
+const canInflate = () => typeof DecompressionStream !== 'undefined';
 
 async function inflate(bytes) {
   const ds = new DecompressionStream('deflate'), w = ds.writable.getWriter();

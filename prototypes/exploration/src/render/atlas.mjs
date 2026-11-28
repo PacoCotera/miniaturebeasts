@@ -95,7 +95,7 @@ export function coreSet(cat) { return coreMissing(cat).length === 0; }
 // which the place view alone draws through. Returns the core-true tables (rgb, dark, light, dark2, fog, fade, the page's own values
 // at 0–50) plus the place tables placeFog, placeFade and placeStorm (the file's values everywhere), all of length N; or { errors }.
 export const PALETTE_MAX = 256;
-export const TABLE_FIELDS = ['dark', 'light', 'dark2', 'fog', 'fade'];
+const TABLE_FIELDS = ['dark', 'light', 'dark2', 'fog', 'fade'];
 export const PLACE_OVERRIDES = ['fog', 'fade', 'storm'];
 const PLACE_KEY = { fog: 'placeFog', fade: 'placeFade', storm: 'placeStorm' };
 export function paletteTable(coreRGB, coreTables, file) {

@@ -19,7 +19,7 @@ import STAMPS from './stamps.json' with { type: 'json' };
 
 const TV = { DEEP: 1, WATER: 2, SAND: 3, PATH: 5, GRASS: 6, CLIFF: 8, THICKET: 9, SCRUB: 10, LITTER: 11, DRY: 12, TURF: 13, SCREE: 14 };
 const WALKT = new Uint8Array(32); for (const t of [TV.SAND, TV.PATH, TV.GRASS, TV.LITTER, TV.DRY, TV.TURF, TV.SCREE, TV.SCRUB, TV.CLIFF, 20, 21]) WALKT[t] = 1;   // 20, 21: the ford and the bridge (F6)
-export const ZM = 4;                         // the zone's margin round the frame, tiles
+const ZM = 4;                         // the zone's margin round the frame, tiles
 export const QUIET = 3;                      // no tall scenery within this many tiles of a spot
 const EDGE = QUIET + 2;                      // a spot keeps this far in from the frame's edge (the frame's first and last tile are the apron): its quiet ring (QUIET) stays inside its own cell, and the spot itself stays out of the band a neighbour's cell shows of this one (the apron and two tiles more), so a cell's decor never needs a neighbour's plan
 const SIGHT = 16, GAP = 2;                   // a heart is seen from a way in within SIGHT tiles; GAP clear tiles between two spots
@@ -27,14 +27,14 @@ const SIDES8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.41], [1, 
 const unit = (seed, X, Y, ...k) => (hash(seed, 'gen7', 'places', X, Y, ...k) % 100000) / 100000;
 
 // ---- the stamps ----
-export const stampById = Object.fromEntries(STAMPS.stamps.map(s => [s.id, s]));
+const stampById = Object.fromEntries(STAMPS.stamps.map(s => [s.id, s]));
 const stampsOfKind = (kind, land) => STAMPS.stamps.filter(s => s.kind === kind && s.lands.includes(land));
 const flipped = (s, f) => (f ? { ...s, rows: s.rows.map(r => [...r].reverse().join('')), anchor: [s.w - 1 - s.anchor[0], s.anchor[1]] } : s);
-export const LAND_WORD = land => groundName(land, false);
+const LAND_WORD = land => groundName(land, false);
 
 // ---- the cell's own tile classes (the decor's `flags`, from the cell's own terrain and the raised land it carries beyond its apron), so a plan reads no neighbour cell ----
 // flags: 1 solid (water, thicket, cliff ring, face or flank), 2 trail, 4 lip, as decor.mjs; read for the tiles of the cell's frame only
-export function frameFlags(ct, wayups) {
+function frameFlags(ct, wayups) {
   const { x0, y0, w, h, terrain, land } = ct, M = land.m, lw = land.w, lh = land.h;
   const rz = (x, y) => { const lx = x - x0 + M, ly = y - y0 + M; return lx >= 0 && ly >= 0 && lx < lw && ly < lh && land.raised[ly * lw + lx] === 1; };
   const wayCell = new Set(); for (const a of wayups) for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) wayCell.add((a.y + j) * 65536 + a.x + i);

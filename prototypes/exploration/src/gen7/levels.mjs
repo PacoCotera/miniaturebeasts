@@ -18,7 +18,7 @@ export const BORDER_X = CW, BORDER_Y = CH;                 // the border ring is
 // The border line WANDERS (owner #141, #178: "water is so blocky, very long straight shores"): along each side it stands off the straight cell line by o(along) tiles, -COAST_IN..COAST_OUT (positive: the sea reaches
 // into the land), laid in stretches of 3 tiles, each differing from the one before by 1 or 2 (a step of 3 would put deep water beside sand in one block, which the ground passes refuse), so no stretch of coast runs straight for more than 3 tiles. One function of the world tile alone (no seed: every realm has the
 // same border), so every place, the map and the sector read the same line. Every coast number (COAST_REACH, RAISE_OFF, WET_REACH, the ramp) is measured from this line.
-export const COAST_IN = 3, COAST_OUT = 8;
+const COAST_IN = 3, COAST_OUT = 8;
 const coastMix = (a, b, s) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + s, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
 const COAST_TB = [];
 function coastTable(side, n) {
@@ -158,18 +158,18 @@ function qMacro(L, gx, gy) {   // q without its detail term (the fbm), leaving t
   return macro + coastQ16(L.seed, gx, gy);
 }
 let _wx = 0, _wy = 0, _sd = null;
-export function qTile(L, gx, gy) {
+function qTile(L, gx, gy) {
   const m = qMacro(L, gx, gy);
   return m + shr(fbmQ(_wx, _wy, 5, _sd.det) * L.rule.detail, 16);
 }
 // whether q (the tile's) reaches the threshold th: the same answer as qTile(L, gx, gy) >= th. The detail term is a fbm (a weighted mean of gradient noise, each under 2 in Q16: dot of a
 // (+-1, +-1) gradient with an offset under 1 on each axis), so it lies within +-2D: where the macro and the coast are further than that from th the detail is not read.
-export function qAtLeast(L, gx, gy, th) {
+function qAtLeast(L, gx, gy, th) {
   const d = qMacro(L, gx, gy) - th, B = 2 * L.rule.detail + 1;
   if (d > B) return true; if (d < -B) return false;
   return d + shr(fbmQ(_wx, _wy, 5, _sd.det) * L.rule.detail, 16) >= 0;
 }
-export function wetTile(L, gx, gy) {   // one tile's wet flag (the same as wetCell's), without making the cell
+function wetTile(L, gx, gy) {   // one tile's wet flag (the same as wetCell's), without making the cell
   if (inlandOf(gx, gy) < WET_REACH) return 0;
   const S = seedCtx(L.seed), wc = wetCells(L); if (!S.nW) S.nW = noiseField(L.seed, 't-wet', 1 / 12, 'FBm', 2);
   const u = (gx + 0.5) / CW - 0.5, v = (gy + 0.5) / CH - 0.5, X0 = Math.floor(u), Y0 = Math.floor(v), a = u - X0, b = v - Y0;
@@ -297,15 +297,12 @@ const hasLip = (r, W, H, x, y) => { const xx = x < 0 ? 0 : x >= W ? W - 1 : x, y
 // below runs down the next column in. The set draws it as the wall leaning over by one column (the pieces lean-e, lean-w), not as a face one column wide, so the land keeps it. i = y * W + x, clear of the rim
 // (rows y - 1 .. y + 4, columns x - 1 .. x + 1 read). Raised on the east (the wall's outside is west): (x - 1, y - 1) and (x - 1, y) low, (x, y - 1) raised, (x + 1, y .. y + 4) raised (the next column's
 // lip 4 or more rows lower: a wall, not a steep run's step of 1 to 3 rows), (x, y + 2) low; or mirrored.
-let LEAN_ON = true;
-export const setLeans = (on) => { LEAN_ON = !!on; GEN++; };
 function leanAt(r, W, i) {
   if (i < W || i + 4 * W + 4 >= r.length || i < 4 || r[i] !== 1 || r[i + W] !== 0 || r[i - W] !== 1 || r[i + 2 * W]) return false;
   // and the land behind the lower wall at least 4 wide on its first two rows (no neck under the minimum feature: two leans facing each other leave none narrower)
   for (const d of [-1, 1]) if (!r[i + d] && !r[i + d - W] && r[i - d] && r[i - d + W] && r[i - d + 2 * W] && r[i - d + 3 * W] && r[i - d + 4 * W] && r[i - 2 * d + W] && r[i - 3 * d + W] && r[i - 4 * d + W] && r[i - 2 * d + 2 * W] && r[i - 3 * d + 2 * W] && r[i - 4 * d + 2 * W]) return true;
   return false;
 }
-export const leanAtRaster = leanAt;
 
 // Low rows kept under a south lip:the faceRows rock rows (they block), the foot row L + faceRows + 1 and one walkable row more (a channel under a face is at least 2 walkable tiles)
 const footRoom = fr => fr + 2;
@@ -334,13 +331,13 @@ function fixPatterns(r0, W, H, faceRows, from = null, lk = null) {
     if (r[i] !== 1 || r[i + W] !== 0) return 0;
     if ((r[i - 1] === 1 && r[i - 1 + W] === 0) || (r[i + 1] === 1 && r[i + 1 + W] === 0)) return 0;
     if ((r[i - 1 - W] === 1 && r[i - 1] === 0) || (r[i + 1 - W] === 1 && r[i + 1] === 0) || (r[i - 1 + W] === 1 && r[i - 1 + 2 * W] === 0) || (r[i + 1 + W] === 1 && r[i + 1 + 2 * W] === 0)) return 0;
-    if (LEAN_ON && leanAt(r, W, i)) return 0;   // cliff-contour-1: a side wall's one-column jog is kept (the set draws it as the wall leaning over by a column), never filled down into a straight wall
+    if (leanAt(r, W, i)) return 0;   // cliff-contour-1: a side wall's one-column jog is kept (the set draws it as the wall leaning over by a column), never filled down into a straight wall
     r[i + W] = 1; mark(x, y + 1); return 1;
   };
   const t6 = (x, y) => {
     const i = y * W + x;
     if (r[i] !== 1 || r[i + W] !== 0) return 0;
-    if (LEAN_ON && x > 0 && x + 1 < W && y > 0 && leanAt(r, W, i)) return 0;   // cliff-contour-1: a lean has no face under it (the rows under its lip are the wall below's flank): no foot room
+    if (x > 0 && x + 1 < W && y > 0 && leanAt(r, W, i)) return 0;   // cliff-contour-1: a lean has no face under it (the rows under its lip are the wall below's flank): no foot room
     for (let k = 2; k <= fRoom; k++) if (r[i + k * W]) { for (let j = 1; j < k; j++) { r[i + j * W] = 1; mark(x, y + j); } return 1; }
     return 0;
   };
@@ -471,28 +468,27 @@ function recleanNear(r, snap, W, H, rule, lk) {
 }
 
 // ---- the local checks, for an edit: the same shapes land-measure counts (lone face, pinch, square corner, 1-tile sliver, foot room) at one tile ----
-const DBGV = []; export const dbgV = DBGV;
 function violAt(r, W, H, x, y, fr) {
   if (x >= 1 && y >= 2 && x < W - 1 && y + footRoom(fr) < H) {   // (land-time-1) clear of the raster's edge every tile read lies inside it: the same checks straight on the array, no closures
     const i = y * W + x, v = r[i]; let n = 0;
     const l = r[i - 1], rr = r[i + 1], u = r[i - W], d = r[i + W];
-    if (!((r[i - W - 1] === v && u === v && l === v) || (u === v && r[i - W + 1] === v && rr === v) || (l === v && r[i + W - 1] === v && d === v) || (rr === v && d === v && r[i + W + 1] === v))) { n++; DBGV.push("sliver"); }
-    { const c = v * 8 + rr * 4 + d * 2 + r[i + W + 1]; if (c === 6 || c === 9) { n++; DBGV.push("pinch"); } }
+    if (!((r[i - W - 1] === v && u === v && l === v) || (u === v && r[i - W + 1] === v && rr === v) || (l === v && r[i + W - 1] === v && d === v) || (rr === v && d === v && r[i + W + 1] === v))) n++;
+    { const c = v * 8 + rr * 4 + d * 2 + r[i + W + 1]; if (c === 6 || c === 9) n++; }
     if (v === 1 && d === 0) {
       const lipL = l === 1 && r[i - 1 + W] === 0, lipR = rr === 1 && r[i + 1 + W] === 0;
-      if (!lipL && !lipR && !((r[i - W - 1] === 1 && l === 0) || (r[i - W + 1] === 1 && rr === 0) || (r[i + W - 1] === 1 && r[i + 2 * W - 1] === 0) || (r[i + W + 1] === 1 && r[i + 2 * W + 1] === 0)) && !(LEAN_ON && leanAt(r, W, i))) { n++; DBGV.push("lone"); }
-      if (!(LEAN_ON && leanAt(r, W, i))) for (let k = 2; k <= footRoom(fr); k++) if (r[i + k * W]) { n++; DBGV.push("foot"); break; }
+      if (!lipL && !lipR && !((r[i - W - 1] === 1 && l === 0) || (r[i - W + 1] === 1 && rr === 0) || (r[i + W - 1] === 1 && r[i + 2 * W - 1] === 0) || (r[i + W + 1] === 1 && r[i + 2 * W + 1] === 0)) && !leanAt(r, W, i)) n++;
+      if (!leanAt(r, W, i)) for (let k = 2; k <= footRoom(fr); k++) if (r[i + k * W]) { n++; break; }
     }
     return n;
   }
   const R =(a, b) => (a < 0 || b < 0 || a >= W || b >= H ? 0 : r[b * W + a]), lip = (a, b) => R(a, b) === 1 && R(a, b + 1) === 0; let n = 0;
   const v = R(x, y); let ok = false;
   for (let oy = -1; oy <= 0 && !ok; oy++) for (let ox = -1; ox <= 0 && !ok; ox++) ok = R(x + ox, y + oy) === v && R(x + ox + 1, y + oy) === v && R(x + ox, y + oy + 1) === v && R(x + ox + 1, y + oy + 1) === v;
-  if (!ok) { n++; DBGV.push("sliver"); }
-  { const c = R(x, y) * 8 + R(x + 1, y) * 4 + R(x, y + 1) * 2 + R(x + 1, y + 1); if (c === 6 || c === 9) { n++; DBGV.push("pinch"); } }
+  if (!ok) n++;
+  { const c = R(x, y) * 8 + R(x + 1, y) * 4 + R(x, y + 1) * 2 + R(x + 1, y + 1); if (c === 6 || c === 9) n++; }
   if (lip(x, y)) {
-    if (!lip(x - 1, y) && !lip(x + 1, y) && !(lip(x - 1, y - 1) || lip(x + 1, y - 1) || lip(x - 1, y + 1) || lip(x + 1, y + 1))) { n++; DBGV.push("lone"); }
-    for (let k = 2; k <= footRoom(fr); k++) if (R(x, y + k)) { n++; DBGV.push("foot"); break; }
+    if (!lip(x - 1, y) && !lip(x + 1, y) && !(lip(x - 1, y - 1) || lip(x + 1, y - 1) || lip(x - 1, y + 1) || lip(x + 1, y + 1))) n++;
+    for (let k = 2; k <= footRoom(fr); k++) if (R(x, y + k)) { n++; break; }
   }
   return n;
 }
@@ -511,7 +507,7 @@ function blockedAt(r, W, H, x, y) {
       const li = L * W + x; if (r[li]) continue;
       for (let d = -1; d <= 1; d += 2) {
         const xi = li + d; if (!r[xi] || r[xi + W]) continue;
-        if (LEAN_ON && leanAt(r, W, xi)) continue;   // a lean has no end piece (relief.mjs endAt)
+        if (leanAt(r, W, xi)) continue;   // a lean has no end piece (relief.mjs endAt)
         let k = 0; while (k < 3 && !r[li - k * W]) k++;
         if (y >= (k >= 3 ? L - 2 : k === 2 ? L - 1 : L) && y <= L + FACE3) return true;
       }
@@ -528,7 +524,7 @@ function blockedEdge(r, W, H, x, y) {
     if (R(x, L)) continue;
     for (const xl of [x - 1, x + 1]) {
       if (!R(xl, L) || R(xl, L + 1)) continue;
-      if (LEAN_ON && xl >= 1 && xl < W - 1 && L >= 1 && leanAt(r, W, L * W + xl)) continue;
+      if (xl >= 1 && xl < W - 1 && L >= 1 && leanAt(r, W, L * W + xl)) continue;
       let k = 0; while (k < 3 && !R(x, L - k)) k++;
       if (y >= (k >= 3 ? L - 2 : k === 2 ? L - 1 : L) && y <= L + FACE3) return true;
     }
@@ -563,7 +559,6 @@ function fixGaps(r, W, H, rule, lk, noRaise) {
       let g0 = -1, v0 = 0; const bx = [x - 6, y - 6, x + 6, y + 6];   // (land-time-1) the box's counts before an edit are the same for every set tried here (each is put back), so counted once
       for (const s of sets) {
         if (s.some(([a, c]) => a < 3 || c < 3 || a >= W - 3 || c >= H - 3 || (lk && lk[c * W + a]) || (!r[c * W + a] && noRaise[c * W + a]))) continue;
-        DBGV.length = 0;
         if (g0 < 0) { g0 = gapsBox(r, W, H, ...bx); v0 = violBox(r, W, H, ...bx, rule.faceRows); }
         for (const [a, c] of s) r[c * W + a] ^= 1;
         if (gapsBox(r, W, H, ...bx) < g0 && violBox(r, W, H, ...bx, rule.faceRows) <= v0) { fixed++; hit = true; again(s); break; }
@@ -579,15 +574,12 @@ function fixGaps(r, W, H, rule, lk, noRaise) {
 // straight edge and comes back (the tile beyond it and the tiles before and after it along the edge are the other level, the tiles behind it its own) is cut (a bump) or filled (a notch), so the edge runs
 // straight past it. Its two one-tile turns would draw as a lean and a lean back (a face one tile wide). An edit is kept when it makes no shape check fail that did not, leaves no straight run over its cap,
 // and touches no held tile (and raises none the rule keeps low). Found in raster order (the world's order in every window). Returns the number of edits.
-export const BUMP_MAX = 4, BUMP_READ = 8, BUMP_WHY = { done: 0, held: 0, viol: 0, cap: 0 };   // BUMP_WHY: the tools' count of what the pass did and why it left a strip
-let BUMPS_ON = true;
-export const setBumps = (on) => { BUMPS_ON = !!on; GEN++; };   // the tools: the land with the pass off (before / after counts)
+const BUMP_MAX = 4;
 // Every strip is judged on the land as the pass found it (a snapshot), never on another strip's edit, so no chain of edits carries a difference in from a window's ring (the seam); the edits are then made
 // together, and one whose box fails more shape checks than the snapshot's did (two edits side by side) is undone.
 // Every read a decision makes lies inside one cell (the cell's tiles are the same in every window that shows it at or next to its middle; a window's outer ring of cells may differ from the true land,
 // even a few tiles from the cells it shares: the seam), so a strip whose reads would cross a cell edge is left.
 function flattenBumps(rOut, W, H, rule, lk, noRaise, gx0, gy0) {
-  if (!BUMPS_ON) return 0;
   const r = rOut.slice(), R = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : r[y * W + x]), acc = [], fr = footRoom(rule.faceRows); let n = 0;
   let cx0 = 0, cy0 = 0, cx1 = 0, cy1 = 0;   // the cell the current strip's reads must stay in (window tiles)
   const inCell = (x, y) => x >= cx0 && x <= cx1 && y >= cy0 && y <= cy1;
@@ -612,36 +604,32 @@ function flattenBumps(rOut, W, H, rule, lk, noRaise, gx0, gy0) {
     let ok = true; for (let j = -1; j <= k && ok; j++) if (R(x + j * ax - ox, y + j * ay - oy) !== v) ok = false;
     if (!ok) continue;
     { const X = Math.floor((gx0 + x) / CW), Y = Math.floor((gy0 + y) / CH); cx0 = X * CW - gx0; cy0 = Y * CH - gy0; cx1 = cx0 + CW - 1; cy1 = cy0 + CH - 1; }
-    if (!inCell(x - ax - Math.abs(ox), y - ay - Math.abs(oy)) || !inCell(x + k * ax + Math.abs(ox), y + k * ay + Math.abs(oy))) { BUMP_WHY.edge = (BUMP_WHY.edge || 0) + 1; continue; }
+    if (!inCell(x - ax - Math.abs(ox), y - ay - Math.abs(oy)) || !inCell(x + k * ax + Math.abs(ox), y + k * ay + Math.abs(oy))) continue;
     // the edits tried, in order: the strip turned to the other level (a bump cut, a notch filled: the edge runs straight past it), else the strip carried on along the edge, forward then back, by 1 to
     // BUMP_MAX tiles of its own level (it then meets the next turn, a corner or another step, and its out-and-back becomes one step)
     const strip = []; for (let j = 0; j < k; j++) strip.push([(y + j * ay) * W + x + j * ax, 1 - v]);
     const tries = [strip];
     for (const dir of [1, -1]) for (let m = 1; m <= BUMP_MAX; m++) { const t = []; for (let j = 0; j < m; j++) { const jj = dir > 0 ? k + j : -1 - j; t.push([(y + jj * ay) * W + x + jj * ax, v]); } tries.push(t); }
-    let done = false, why = null;
     for (const t of tries) {
-      if (t.some(([i, to]) => i < 0 || i >= W * H || (lk && lk[i]) || (to === 1 && noRaise[i]) || r[i] === to)) { why = why || 'held'; continue; }
-      const box = boxOf(t); if (!box) { why = why || 'edge'; continue; }
-      DBGV.length = 0; const before = count(r, box);
+      if (t.some(([i, to]) => i < 0 || i >= W * H || (lk && lk[i]) || (to === 1 && noRaise[i]) || r[i] === to)) continue;
+      const box = boxOf(t); if (!box) continue;
+      const before = count(r, box);
       for (const [i, to] of t) r[i] = to;
       // the edge a cut or fill leaves: a bump cut leaves the tiles behind it facing out; a notch filled leaves the strip itself facing back (a carried strip makes no longer run than was there)
       const ex = v ? x - ox : x, ey = v ? y - oy : y, fx = v ? ox : -ox, fy = v ? oy : -oy;
-      DBGV.length = 0;
       // a carried strip must end the out-and-back: past its new end the edge turns (a corner or a step), it does not come back to the line (that would only be a longer bump)
       let back = false; if (t !== strip) { const dir = t[0][0] === (y + k * ay) * W + x + k * ax ? 1 : -1; let j = dir > 0 ? k : -1;
         while (inCell(x + j * ax + ox, y + j * ay + oy) && inCell(x + j * ax - ox, y + j * ay - oy) && R(x + j * ax, y + j * ay) === v && R(x + j * ax + ox, y + j * ay + oy) === 1 - v) j += dir;
         back = !inCell(x + j * ax + ox, y + j * ay + oy) || !inCell(x + j * ax - ox, y + j * ay - oy) || (R(x + j * ax, y + j * ay) === 1 - v && R(x + j * ax - ox, y + j * ay - oy) === v); }
       const vb = count(r, box) > before, cp = back || (t === strip && runAt(ex, ey, fx, fy) > capOf(fx, fy));
       for (const [i, to] of t) r[i] = 1 - to;
-      if (!vb && !cp) { done = true; acc.push({ t, box, before }); break; }
-      if (!why || why === 'held') why = vb ? 'viol' : 'cap';
+      if (!vb && !cp) { acc.push({ t, box, before }); break; }
     }
-    if (!done) BUMP_WHY[why || 'held']++;
   } }
   // the edits made together (in raster order; one whose tiles another has changed already is passed over), then each checked on the result
   const made = [];
-  for (const e of acc) { if (e.t.some(([i]) => rOut[i] !== r[i])) { BUMP_WHY.clash = (BUMP_WHY.clash || 0) + 1; continue; } for (const [i, to] of e.t) rOut[i] = to; made.push(e); }
-  for (const e of made) { DBGV.length = 0; if (count(rOut, e.box) > e.before) { for (const [i, to] of e.t) rOut[i] = 1 - to; BUMP_WHY.undone = (BUMP_WHY.undone || 0) + 1; } else { n++; BUMP_WHY.done++; } }
+  for (const e of acc) { if (e.t.some(([i]) => rOut[i] !== r[i])) continue; for (const [i, to] of e.t) rOut[i] = to; made.push(e); }
+  for (const e of made) { if (count(rOut, e.box) > e.before) for (const [i, to] of e.t) rOut[i] = 1 - to; else n++; }
   return n;
 }
 // what the held sites, the jogs and the pockets leave at their edges (a sliver, a pinch, a lone face, a short foot): a tile is flipped (never a held one) when that leaves fewer failing checks round it; at most 8 rounds
@@ -654,15 +642,15 @@ function fixLeft(r, W, H, rule, lk, noRaise) {
       let done = false;
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
         const a = x + dx, b = y + dy, i = b * W + a; if (a < 1 || b < 1 || a >= W - 1 || b >= H - 1 || (lk && lk[i]) || (!r[i] && noRaise[i])) continue;
-        DBGV.length = 0; const before = violBox(r, W, H, a, b, a, b, rule.faceRows); r[i] = 1 - r[i];
+        const before = violBox(r, W, H, a, b, a, b, rule.faceRows); r[i] = 1 - r[i];
         if (violBox(r, W, H, a, b, a, b, rule.faceRows) < before) { done = true; hit++; fixed++; break; } r[i] = 1 - r[i];
       }
       // none alone: two or three tiles flipped together within 2 tiles (a one-tile wall, a jog beside a held site): the set that leaves the fewest failing checks in the box round the tile, smallest and first in a fixed order
       // on a tie, kept only when it is fewer than before
       if (!done) {
         const cs = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const a = x + dx, b = y + dy; if (a >= 1 && b >= 1 && a < W - 1 && b < H - 1 && !(lk && lk[b * W + a]) && (r[b * W + a] || !noRaise[b * W + a])) cs.push(b * W + a); }
-        const bx = [x - 3, y - 3, x + 3, y + 3]; DBGV.length = 0; const before = violBox(r, W, H, ...bx, rule.faceRows); let best = before, pick = null;
-        const tryset = s => { for (const i of s) r[i] ^= 1; DBGV.length = 0; const v = violBox(r, W, H, ...bx, rule.faceRows); for (const i of s) r[i] ^= 1; if (v < best) { best = v; pick = s; } return v === 0; };
+        const bx = [x - 3, y - 3, x + 3, y + 3]; const before = violBox(r, W, H, ...bx, rule.faceRows); let best = before, pick = null;
+        const tryset = s => { for (const i of s) r[i] ^= 1; const v = violBox(r, W, H, ...bx, rule.faceRows); for (const i of s) r[i] ^= 1; if (v < best) { best = v; pick = s; } return v === 0; };
         // a lip with a raised tile too near below it (a short foot) first has the low tiles between raised, whatever their number (what the foot-room pass P6 does), when none is held or kept low
         // (or, where one of them may not be raised, the raised tile itself lowered)
         const fill = []; let near = -1; if (r[y * W + x] && !r[(y + 1) * W + x]) for (let k = 2; k <= footRoom(rule.faceRows); k++) if (r[(y + k) * W + x]) { for (let j = 1; j < k; j++) fill.push((y + j) * W + x); near = (y + k) * W + x; break; }
@@ -698,7 +686,7 @@ function walkParts(R, W, H, way, wblock) {
     if (R[i]) wk[i] = r(x + 1, y) && r(x - 1, y) && r(x, y + 1) && r(x, y - 1) ? 1 : 0;
     else wk[i] = wblock[i] || rockUnder(R, W, way, x, y) || r(x - 1, y) || r(x + 1, y) ? 0 : 1;
   }
-  for (let y = 0; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (R[y * W + x] && !R[(y + 1) * W + x] && !(LEAN_ON && y >= 1 && leanAt(R, W, y * W + x)))   // the cell beyond a south run's end: rows L - 2 .. L + 3 are the end piece's (a lean has none)
+  for (let y = 0; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (R[y * W + x] && !R[(y + 1) * W + x] && !(y >= 1 && leanAt(R, W, y * W + x)))   // the cell beyond a south run's end: rows L - 2 .. L + 3 are the end piece's (a lean has none)
     for (const dx of [-1, 1]) if (!R[y * W + x + dx]) for (let j = -2; j <= FACE3; j++) if (y + j >= 0 && y + j < H && !R[(y + j) * W + x + dx] && !way[(y + j) * W + x + dx]) wk[(y + j) * W + x + dx] = 0;
   return wk;
 }
@@ -824,7 +812,7 @@ function siteOf(L, st) {   // the site's first column and lip row, in world tile
   return st;
 }
 // land-reach-1: the natural site of a stair on the edge (st.X, st.Y)-(st.X, st.Y + 1), or null: [x0, lip] in world tiles (see siteOf). The field is the terraced one (rfAt), the first raster windowLevels cuts.
-export const NAT_FOOT = 3, NAT_PART = 200, NAT_DEEP = 20;   // NAT_DEEP: the lip row may lie this many rows into the lower cell (a basin whose tip starts low in it)   // walkable low rows under the foot row; the field part a way up must climb from and to (tiles, or the search box's rim)
+const NAT_FOOT = 3, NAT_PART = 200, NAT_DEEP = 20;   // NAT_DEEP: the lip row may lie this many rows into the lower cell (a basin whose tip starts low in it)   // walkable low rows under the foot row; the field part a way up must climb from and to (tiles, or the search box's rim)
 function natSite(L, st, wet, clearAt) {
   const rad = L.rule.smooth | 0, foot = footRoom(L.rule.faceRows), up = SITE_UP + 2, down = foot + NAT_FOOT - 1;   // footRoom counts the foot row and one walkable row
   const xa = (st.X - 1) * CW + 2, xb = (st.X + 2) * CW - SITE_W - 2, ya = st.Y * CH + 10, yb = (st.Y + 1) * CH + NAT_DEEP;
@@ -876,7 +864,7 @@ function stairSeenBy(gx0, gy0, W, foot, WR) {
 // own field (the smoothed q the threshold draws, water held low) by flooding each raised part whole (the same part from any tile of it), so every window that shows the site holds the same six columns straight
 // and the seam is untouched. A part has a way up when a realm stair's site stands on it, or when a window could cut a pocket stair on one of its south faces (the pocket rule's own seen-whole geometry, applied
 // to the part's box): those parts are left to the old rules. A part flooding past BANK_FLOOD tiles is the land's own (a plateau with its ways up).
-export const BANK_PART = 200, BANK_FLOOD = 12000;
+export const BANK_PART = 200; const BANK_FLOOD = 12000;
 let BANKS_SKIP = false;   // a window made with no banks (the verdict on a part asks what the plain rules leave of it)
 const BK_KEY = (gx, gy) => gy * 8192 + gx;
 // rupar-banks-speed-2: the part labels of the tiles, a Map's get/set/clear/size over one array per cell (a flood reads and writes some tens of thousands of tiles; the cell last used is kept)
@@ -899,7 +887,7 @@ const SB = 20, BMIN = 4, BMAX = 7, COMPS = [];
 // map-levels-build-2: no straight run past JOG_RUN (12) tiles. Side walls: the block columns of a band of JOG_RUN rows are shifted 0, or 1-2 columns in every other band (a jog of 1-2 after at most 12 rows).
 // South runs: block k of a super-block of n blocks reads the field SY rows higher (SY = 0 for the first, 1-2 for odd k, 0 for even k, but 1-2 for a last even k), so neighbouring blocks never share an edge row
 // and a run of equal rows is one block (7 tiles) at most; across super-blocks the last block's shift is never 0 and the next super-block starts at 0.
-export const JOG_RUN = 9;   // the band height; the land's cleanup joins a short bump to its band, so the longest run on the ten test seeds is 15 and 12 for all but a few
+const JOG_RUN = 9;   // the band height; the land's cleanup joins a short bump to its band, so the longest run on the ten test seeds is 15 and 12 for all but a few
 function blockOf0(seed, gx) {   // [first column, end column, row shift] of the block holding world column gx (the shift is the south jog)
   const o = hash2(7, 11, subSeed(seed, 'terrace-o')) % SB, j = Math.floor((gx + o) / SB), parts = COMPS[hash2(j, 3, subSeed(seed, 'terrace')) % COMPS.length], n = parts.length, js = subSeed(seed, 'jog-s');
   let x = j * SB - o;
@@ -911,9 +899,9 @@ function blockOf0(seed, gx) {   // [first column, end column, row shift] of the 
     x += parts[k];
   }
 }
-export const JOG_X = 3;
-export function jogX(seed, gy) { const ro = hash2(5, 13, subSeed(seed, 'jog-r')) % JOG_RUN; return Math.floor((gy + ro) / JOG_RUN) % 2 ? JOG_X : 0; }   // the columns the field is read over in this row (a side wall jogs by this at every band edge)
-export const blockOf = blockOf0;
+const JOG_X = 3;
+function jogX(seed, gy) { const ro = hash2(5, 13, subSeed(seed, 'jog-r')) % JOG_RUN; return Math.floor((gy + ro) / JOG_RUN) % 2 ? JOG_X : 0; }   // the columns the field is read over in this row (a side wall jogs by this at every band edge)
+const blockOf = blockOf0;
 // then a raised part of the terraced field under PART_MIN tiles (flooded whole over the world's raster, so the same from every window) is lowered: a hill too small to hold a way up is not made
 export const PART_MIN = 200;
 function rfCell(L, X, Y) {
@@ -1237,9 +1225,9 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
           // (land-b3f-foot-1) a neck is made only where it leaves no shape check failing that did not fail before (a held low neck cannot be raised again: a lip over it with a raised tile within the foot room below would stay short); else the part is handled as a mesa below
           if (ok) {
             let nx0 = W, ny0 = H, nx1 = -1, ny1 = -1; for (const i of T) { const x = i % W, y = (i / W) | 0; if (x < nx0) nx0 = x; if (x > nx1) nx1 = x; if (y < ny0) ny0 = y; if (y > ny1) ny1 = y; }
-            DBGV.length = 0; const before = violBox(r, W, H, nx0, ny0, nx1, ny1, L.rule.faceRows);
+            const before = violBox(r, W, H, nx0, ny0, nx1, ny1, L.rule.faceRows);
             for (const i of T) r[i] = 0;
-            DBGV.length = 0; if (violBox(r, W, H, nx0, ny0, nx1, ny1, L.rule.faceRows) > before) { for (const i of T) r[i] = 1; ok = false; }
+            if (violBox(r, W, H, nx0, ny0, nx1, ny1, L.rule.faceRows) > before) { for (const i of T) r[i] = 1; ok = false; }
             else { for (const i of T) lk[i] = 2; (info.necks || (info.necks = [])).push(c.n); changed = true; continue; }
           }
         }
@@ -1302,14 +1290,6 @@ export function levelCell(L, X, Y) {
   if (L.cells.size > 4000) L.cells.clear();
   L.cells.set(key, out); return out;
 }
-// the cell's level as the map and the region read it: the level of q at the cell's centre tile. One sample, no passes
-export function cellSummary(L, X, Y) {
-  if (!inRealm(X, Y)) return 0;
-  const q = qCell(L, X, Y)[(CH >> 1) * CW + (CW >> 1)]; let n = 0;
-  for (const t of L.rule.levels) if (q >= t) n++;
-  return n;
-}
-
 // a world tile's level (0 at and beyond the realm's rim)
 export function tileLevel(L, gx, gy) {
   if (gx < 0 || gy < 0 || gx >= WTW || gy >= WTH) return 0;

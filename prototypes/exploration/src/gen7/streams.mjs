@@ -10,7 +10,7 @@ import { RW, CW, CH } from './world.mjs';
 import { portAt, route } from './region.mjs';
 
 export const G = { DEEP: 1, WATER: 2, GRASS: 6, CLIFF: 8, THICKET: 9, FORD: 20, BRIDGE: 21 };
-export const WANDER = 2.2, WANDER_SLOPE = 0.15;   // the A* wander of a stream on open ground (R16: drawn length over straight distance 1.1-1.4 on flat ground)
+export const WANDER = 2.2; const WANDER_SLOPE = 0.15;   // the A* wander of a stream on open ground (R16: drawn length over straight distance 1.1-1.4 on flat ground)
 
 // the width classes: the flow terciles of the realm's streams (R5). The cache on the realm is plain data ({ t1, t2 }): the realm crosses to the places worker as it is (structured clone), so nothing
 // on it may be a function; the width of a cell is flowWidth, a pure function of the realm and the terciles.
@@ -22,7 +22,7 @@ export function flowClasses(re) {
   const t1 = a.length ? a[Math.floor(a.length / 3)] : 0, t2 = a.length ? a[Math.floor(2 * a.length / 3)] : 0;
   return (re.flowClasses = { t1, t2 });
 }
-export const flowWidth = (re, fc, c) => (re.acc[c] < fc.t1 ? 2 : re.acc[c] < fc.t2 ? 3 : 4);
+const flowWidth = (re, fc, c) => (re.acc[c] < fc.t1 ? 2 : re.acc[c] < fc.t2 ? 3 : 4);
 
 // the port of the edge between two world cells as seen from `cur`: the side of cur it lies on and its offset along the edge (the realm's port, the same tile row or column from both places)
 function portOf(seed, cur, o) {

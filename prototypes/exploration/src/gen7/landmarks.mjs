@@ -15,9 +15,9 @@ import { LANDMARK_NAMES } from './landmark-names.mjs';
 // Each region has one landmark kind of its own (LM_SIGNATURE: a lattice over the regions, so neighbours differ, turned by the seed): it holds as many as the share and the spacing allow; of every
 // other kind it has a cell for it holds one. The cells this frees are the land's: spots and destinations.
 export const LM_SPACING = 3;       // Chebyshev distance between two landmarks of different kinds, at least
-export const LM_KIND_SPACING = 6;  // between two of one kind: more than the widest reach (5 places each way)
-export const LM_KIND_EDGE = 3;     // cells in from the region's edge a landmark (not the Hollow Tree) stands: two regions' landmarks of one kind are then 7 apart at least
-export const LM_SHARE = 1 / 40;    // the target share of land cells a region's own kind takes (was 1/8) [tune]; the spacing, not the share, is what limits it today (1/15 gave the same count)
+const LM_KIND_SPACING = 6;  // between two of one kind: more than the widest reach (5 places each way)
+const LM_KIND_EDGE = 3;     // cells in from the region's edge a landmark (not the Hollow Tree) stands: two regions' landmarks of one kind are then 7 apart at least
+const LM_SHARE = 1 / 40;    // the target share of land cells a region's own kind takes (was 1/8) [tune]; the spacing, not the share, is what limits it today (1/15 gave the same count)
 // a name that promises a find is left out (editorial's own rule, 11-09): the list has "Fruitfall"
 const PROMISES = /fruit|pearl|dew|pod|stone fruit/i;
 const NAMES = Object.fromEntries(Object.entries(LANDMARK_NAMES).map(([k, v]) => [k, v.filter(n => !PROMISES.test(n))]));
