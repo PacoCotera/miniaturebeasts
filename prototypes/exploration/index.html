@@ -241,7 +241,7 @@ html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the scre
 import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, ROSTER, HERD, groundName, genLife as genLifeIn, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genWorld, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
 import { genWorld7, layout7 as layout7In, bakedCell as bakedCell7, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
 import { nightTable } from "../places/src/lighttables.mjs";
-import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask, levelAt } from "./src/logic/seen.mjs";
+import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
 import { duskTable, duskLitRgb } from "./src/render/dusk.mjs";
 import { cutName, kindId, CUT_DIR } from "./src/data/riding-cut.mjs";
@@ -252,12 +252,10 @@ import { waitPips, fracPips, startPlaceWait, placeWaitPips, PIPS } from "./src/l
 import { placesTag, placesTagSet, placesOn, placesWorker, warmPlaces, placesReset, placesWatch, readyPlaces, bakedGet, packageUse, packageState, stageOf, bakedPut, bakedWhen, readyBanks, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
 import { paintLand } from "./src/render/landpaint.mjs";
 import { fogEdgeRead, fogEdges, FOG_EDGE_FILES } from "./src/render/fogedge.mjs";
-import { shoreValue, SHORE_SHALLOW, SHORE_BEACH } from "./src/gen7/shore7.mjs";
-import { isSeaCell } from "./src/gen7/sea.mjs";
 import { drawWindow } from "./src/render/window.mjs";
 import { makeMapPaint, markSizeFor } from "./src/render/map-paint.mjs";
 import { makeMapSigns } from "./src/render/map-signs.mjs";
-import { NB9, eighthGrid, coverE, stormStep, stormBandHit, fogBandHit, fogVeilKeep, FOG_BAND_PX, edgeFade, fogFade, pickE } from "./src/render/edge.mjs";
+import { edgeMask, tileEdge, stormBandHit, fogBandHit } from "./src/render/edge.mjs";
 import { viewOf, camAt, visTiles, sprOff, BAYER4, puffSize, puffShare, PUFF_TONE, stormCols48, tileOnScreen, edgePoint, ON_SCREEN } from "./src/render/view.mjs";
 import { fetchOk, loadImg } from "./src/render/fetchretry.mjs";
 import { TAB, TAG, findTabY, rectsMeet, tabPointer, tabRect } from "./src/render/cues.mjs";
@@ -279,7 +277,7 @@ import { treeSprites, shadeMossLut } from "./src/render/trees48.mjs";
 import { FIELD, settlesAt, noticeRange, creepRange, fleeTiles, stepFrames, CALL_R_PLACE, CALL_R_FOG_PLACE, CALL_R_FOG_GLOW, WALK_R, WALK_R_HIGH, FOG_NOT_BEEN, FOG_BEEN, routineBase, wariness1 } from "./src/data/walk-data.mjs";
 import { PLAYTEST, playtestOn } from "../play/src/playtest.mjs";
 // the rules the Station's map room shares (map-room build): reach, where a start may go, the marks
-import { TIER, tierOf, reachCellsIn, firstPlacementOf, placeValidIn, SIGN_ORDER, signBook } from "./src/logic/map-rules.mjs";
+import { TIER, tierOf, reachCellsIn, reachWaterIn, firstPlacementOf, placeValidIn, SIGN_ORDER, signBook } from "./src/logic/map-rules.mjs";
 import { readOptions } from "../play/src/options.mjs";
 import { SOUNDS, tallyTick, playNotes, soundOff } from "./src/sound/blips.mjs";
 import { PALETTE, DARK_OF, LIGHT_OF } from "./src/data/palette.mjs";
@@ -398,7 +396,7 @@ const layoutCache = new Map();
 // Generator 7's tile set and pieces (loaded once at boot; the tests give them at once as window.__places).
 // PL.ctx is what a cell is baked with in the page (src/gen7/bake7.mjs: the tile set, the terrain table, the dual grid's layer descriptors); PL.View draws one baked cell (a page without it draws the layout's tiles).
 // A cell's view is made on first use and kept in a small LRU (PL_VIEWS_MAX), so memory stays flat however far the walk goes.
-const PL = { ready: false, ts: null, terrains: null, desc: null, ctx: null, View: null, mk: null, views: new Map(), veil: null, veilMod: null };
+const PL = { ready: false, ts: null, terrains: null, desc: null, ctx: null, View: null, mk: null, views: new Map(), mapVeil: null };
 const PL_VIEWS_MAX = 8, SET7 = 'ninja-test';
 // The release number (build.json, never cached) rides on every fetch of game data and every image, so a new release never reads an older release's files from the browser's cache. One helper, no player option.
 const REL = { v: '' };
@@ -415,7 +413,7 @@ const setArrived = () => { if (WART.src) walkRead(WART.src); else extendWithSet(
 async function loadPlaces() {
   try {
     if (window.__places) { Object.assign(PL, window.__places); PL.ready = true; setArrived(); landOnLoad(); return; }
-    fileOwe(3);   // the tile set, the terrain table, the layer descriptors (the veil's files are owed when its kit starts)
+    fileOwe(3);   // the tile set, the terrain table, the layer descriptors (the map veil's files are owed when its loader starts)
     const base = new URL('../places/', location.href).href, bytes = async u => { const b = new Uint8Array(await (await fetchOk(vurl(u))).arrayBuffer()); fileGot(); return b; };
     const pm = await import(vurl(base + 'src/page.mjs')), rd = await import(vurl(base + 'src/format/read.mjs'));
     const tsB = await bytes(base + 'baked/' + SET7 + '.mbtiles'), terB = await bytes(base + 'baked/terrain.json'), layB = await bytes(new URL('./art/gen7/layers.json', location.href).href);
@@ -426,22 +424,20 @@ async function loadPlaces() {
     PL.ctx = { ts: PL.ts, terrains: PL.terrains, desc: PL.desc };
     PL.View = pm.BakedView; PL.mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     PL.ring = new pm.FrameRing(16);   // the views keep the ground's animation frames in one ring of 16 (about 14 MB at most)
-    await loadVeilKit(base);
+    await loadMapVeil(base);
     if (S && S.regions && S.regions[0] && typeof S.regions[0].seed === 'number' && hereRegion() && hereRegion().gen === 7) await packageUse(S.regions[0].seed, hereRegion().slot, biomeVersion(S));   // the Station's baked package for this region: read before the first frame, so its places are here at once
     PL.ready = true; layoutCache.clear(); RT.key = null; landOnLoad();
   } catch (e) { console.warn('the places did not load', e); artWhy('places', e); } finally { ART_DONE.places = true; }
 }
-// The art desk's edge veil (places/veil/, SOURCE.md there): the straight strip, the band end and the two corners, day and night. Built once into canvases and handed to every place view (PL.veil);
-// a view without it draws no veil.
-async function loadVeilKit(base) {
+// The art desk's map veil (places/veil/, SOURCE.md there): the strip along a map side that faces a region not yet opened, day and night, and its painter (places/src/veil.mjs). A map without it draws no veil.
+async function loadMapVeil(base) {
   if (typeof Image === 'undefined') return;
   try {
-    const vm = await import(vurl(base + 'src/veil.mjs')), dir = base + 'veil/', kit = { day: {}, night: {} };
-    fileOwe(2 * vm.VEIL_KINDS.length + 2);
-    await Promise.all(['day', 'night'].flatMap(t => vm.VEIL_KINDS.map(k => loadImg(vurl(dir + vm.veilFileName(k, t === 'night') + '.png')).then(im => { const c = PL.mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); kit[t][k] = c; fileGot(); }))));
-    PL.mapVeil = {}; await Promise.all(['day', 'night'].map(t => loadImg(vurl(dir + 'map-edge-veil-' + t + '.png')).then(im => { const c = PL.mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); PL.mapVeil[t] = c; fileGot(); })));
-    PL.veil = kit; PL.veilMod = vm;
-  } catch (e) { console.warn('the edge veil did not load', e); artWhy('veil', e); }
+    const vm = await import(vurl(base + 'src/veil.mjs')), mv = { paint: vm.paintMapVeil };
+    fileOwe(2);
+    await Promise.all(['day', 'night'].map(t => loadImg(vurl(base + 'veil/map-edge-veil-' + t + '.png')).then(im => { const c = PL.mk(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); mv[t] = c; fileGot(); })));
+    PL.mapVeil = mv;
+  } catch (e) { console.warn('the map veil did not load', e); artWhy('veil', e); }
 }
 // The art desk's quartz stone family (art/stone/, SOURCE.md there) and the look view's three stone marks (art/look/). The stones' colours are not all on the
 // core palette (the quartz ramp, the warm glow): each file is kept as a canvas the page blits as it blits a sprite (dx, dy put a 48 px stone's foot where a 32 px sprite's foot stood), and its colours
@@ -577,7 +573,7 @@ function bakedView(lay) {
   if (!lay || !lay.baked) return null;
   let v = PL.views.get(lay.baked.id);
   if (v) { PL.views.delete(lay.baked.id); PL.views.set(lay.baked.id, v); }
-  else if (PL.View) { v = new PL.View(PL.ts, lay.baked.place, { core: RGB.slice(0, 48), night: C.night, ox: lay.baked.ox, oy: lay.baked.oy, mkCanvas: PL.mk, ring: PL.ring || null, veil: PL.veil }); PL.views.set(lay.baked.id, v);
+  else if (PL.View) { v = new PL.View(PL.ts, lay.baked.place, { core: RGB.slice(0, 48), night: C.night, ox: lay.baked.ox, oy: lay.baked.oy, mkCanvas: PL.mk, ring: PL.ring || null }); PL.views.set(lay.baked.id, v);
     while (PL.views.size > PL_VIEWS_MAX) PL.views.delete(PL.views.keys().next().value); }
   if (v && lay.banks) bankDecalsOn(v, lay, (S.exp && S.exp.dug) || []);
   return v || null;
@@ -650,6 +646,7 @@ function layout(key) {   // a land cell's layout from the generator (cached); a 
     let b = bakedGet(seed, slot, v, +key);   // the cell as the places worker made it; only a page without a worker (or a cell asked for past the reach) bakes it here, with the same function
     if (!b) { b = bakedCell7(PL.ctx, seed, slot, +key, v); bakedPut(seed, slot, v, +key, b); PLACES.inline++; }
     lay = layout7In(PL.ctx, G, seed, slot, key, side => !!S.exp && !!crossReason(+key, SIDE_DIR[side], true), v, b); lay.shutSig = shutSig(key); addStrikeFeats(lay); layoutCache.set(key, lay);
+    if (S.exp && S.exp.patch && S.exp.patch.key === key) applyLines(lay);   // the place he stands in carries its lines however its layout came to be made: a reload resumes in it without entering it (owner #157)
     for (const dir of ['up', 'down', 'left', 'right']) { const n = stepCell(+key, dir); if (n >= 0 && layoutCache.has(String(n))) tileSide(+key, dir); } }   // a side is worked out when the second of its two cells has a layout
   if (!lay) { lay = genPlace(G, S.seed, key); if (G.biome === 'fells') { lay.fells = true; lay.scree = G.land[lay.cell] === L.ROCK; } placeTrees(G, S.seed, lay); lay.shade = !lay.cave && !!(G.shade && G.shade[lay.cell]); layoutCache.set(key, lay); }   // generator 4's Fells: a rock place has grey scree for its ground, and the stairs climb
   return lay;
@@ -659,46 +656,37 @@ function layout(key) {   // a land cell's layout from the generator (cached); a 
 // a small step at a time (never more than one step when the page is busy); a cell entered before it is warm is finished a step a frame behind the transition, the controls live, its paper sketch
 // stands meanwhile, and past WARM_SIGN_MS a calm line says the land is coming. The pictures live in the place's view (one per template, at most PL_VIEWS_MAX), so memory stays flat however far the walk goes.
 const WARM_SIGN_MS = 1500, WARM_DONE = 3, RIM_STEP_MS = 3, WARM_EAGER_MS = 10;
-const WARM = { queue: [], first: null, firstDir: null, sig: '', cb: 0, cold: null, steps: 0, hit: 0, miss: 0 };   // hit, miss: the arrival pictures found warm, and built on the spot
+const WARM = { queue: [], first: null, firstDir: null, sig: '', cb: 0, cold: null, steps: 0 };
 const warmOf = bk => bk.warm || (bk.warm = { st: 0, kinds: null, i: 0 });
 function warmReady(key) {   // nothing left to build for this cell (a generated place, a cave and the test pages have no baked view to warm)
   const lay = layout(key); if (!lay.baked || lay.cave) return true;
   const bk = PL.views.get(lay.baked.id); return PL.View ? !!bk && warmOf(bk).st >= WARM_DONE && !(lay.rim && ART48.ready && !lay.rimWarm) : true;
 }
-// The arrival look's picture of a place (the whole place at its veil, as a canvas): kept by place and veil in a small LRU, so the warmed one is drawn at once and a new one is built once.
-const WARM_WHOLE_MAX = 6, WHOLE = new Map();
-const wholeKeyOf = (lay, veil) => lay.key + (lay.rim && ART48.ready ? '+' : '') + '|' + veil.join('');   // a picture made before the 48 px art was in has no edges on it: it is not the one to keep
-function wholePut(key, cv) { WHOLE.set(key, cv); while (WHOLE.size > WARM_WHOLE_MAX) WHOLE.delete(WHOLE.keys().next().value); }
-// The world's edges over a baked place (lay.rim: the tiles the cell's cliff lips, faces, stairs, water bands and crossings stand on; src/logic/world.mjs edgeLayer through places/src/edges.mjs):
-// the same 48 px pieces a generated place is built from, laid over the baked ground. The baked ground stays under the pieces (the tile's own lawn layer is left out). null until the 48 px art is in.
-function rimTile(lay, i, fr) {
-  if (!ART48.ready || !layers48(lay, WET48(lay.tiles[i]) ? fr : 0).ok) return null;
-  return tile48(lay, i, fr, false, true);   // the baked ground stays under the piece: a lawn layer of the tile is left out
+// The world's mud and scree (lay.rim: the wade and scree tiles of a cell, src/gen7/adapt7.mjs) are part of the cell's ground: the art desk's 48 px pieces (tile48) are written into the ground's
+// buffer before the light pass, at the size the ground is drawn, so every view of the cell lights them as it lights the ground (BakedView.drawGround's rim; indexOf gives a screen colour's
+// place in the buffer's palette). null until the 48 px art is in, or when the cell has none.
+function rimOf(lay) {
+  if (!lay.rim || !lay.rim.length || !ART48.ready) return null;
+  if (lay.rimGround && lay.rimGround.ver === ART48.ver) return lay.rimGround;
+  const frame = clockMs => Math.floor(clockMs / 500) % 2, { ox, oy } = lay.baked, idx = new Map();   // the walk's two water frames
+  return lay.rimGround = { ver: ART48.ver, id: 'rim' + lay.key + '.' + ART48.ver + '|', key: clockMs => frame(clockMs) + (lay.bankDug ? 'd' : ''),
+    paint(buf, win, clockMs, size, indexOf) {
+      const fr = frame(clockMs), k = 48 / size, o = k >> 1, at = c => { let i = idx.get(c); if (i === undefined) idx.set(c, i = indexOf(RGB[c])); return i; };
+      for (const i of lay.rim) {
+        const f = WET48(lay.tiles[i]) ? fr : 0; if (!layers48(lay, f).ok) continue;
+        const pb = tile48(lay, i, f, false, true), x0 = ((i % lay.w) - ox) * size - win.x, y0 = (((i / lay.w) | 0) - oy) * size - win.y;   // the baked ground stays under the piece: a lawn layer of the tile is left out
+        for (let y = 0; y < size; y++) { const Y = y0 + y; if (Y < 0 || Y >= win.h) continue;
+          for (let x = 0; x < size; x++) { const X = x0 + x, c = pb.p[(y * k + o) * 48 + x * k + o]; if (X >= 0 && X < win.w && c >= 0) buf[Y * win.w + X] = at(c); } }
+      }
+    } };
 }
-// The rim's tiles drawn once for the light and veil they stand in (a small LRU of pictures, a place's size each): a frame is one blit of the part on screen, not a hundred tiles.
-const RIM_CV = new Map(), RIM_CV_MAX = 4;
-function rimCanvas(lay, fr, lightOf, veilOf) {
-  let sig = ''; for (const i of lay.rim) { const x = i % lay.w, y = (i / lay.w) | 0, L0 = lightOf(x, y); sig += L0 === 3 ? '3' : L0 + (veilOf(x, y) ? 0 : 4); }   // 4: veiled
-  const key = lay.key + '|' + fr + '|' + (lay.bankDug ? 'd' : '') + sig; let cv = RIM_CV.get(key);
-  if (cv) { RIM_CV.delete(key); RIM_CV.set(key, cv); return cv; }
-  cv = document.createElement('canvas'); cv.width = lay.w * 48; cv.height = lay.h * 48; const cg = cv.getContext('2d');
-  for (const i of lay.rim) { const x = i % lay.w, y = (i / lay.w) | 0, pb = rimTile(lay, i, fr); if (!pb) continue; const L0 = lightOf(x, y);
-    cg.drawImage(pb.canvas(L0, false, false, L0 !== 3 && !veilOf(x, y)), x * 48, y * 48); }
-  RIM_CV.set(key, cv); while (RIM_CV.size > RIM_CV_MAX) RIM_CV.delete(RIM_CV.keys().next().value); return cv;
-}
-// A whole-place picture (24 or 16 px a tile) as a canvas, the rim's tiles laid over it at its scale (veil: the place's veiled cells, or null).
-function wholeCanvas(lay, bk, buf, veil) {
-  const T = bk.wholeSize(), cv = bk.bufCanvas(buf, bk.place.w * T, bk.place.h * T);
-  if (lay.rim && lay.rim.length && ART48.ready) { const cg = cv.getContext('2d'); cg.imageSmoothingEnabled = false;
-    for (const i of lay.rim) { const pb = rimTile(lay, i, 0); if (pb) cg.drawImage(pb.canvas(0, false, false, !!(veil && veil[i])), (i % lay.w) * T, ((i / lay.w) | 0) * T, T, T); }
-    const rs = lay.rimSet || (lay.rimSet = new Set(lay.rim)), k = T / 48;   // the reeds on the rim's shore
-    for (const s2 of layers48(lay, 0).sprites) { const pc = rs.has(s2.ty * lay.w + s2.tx) && ART48.pieces.get(s2.id); if (pc) cg.drawImage(art('p48|' + s2.id, () => { const pb = new PB(pc.w, pc.h); pb.p.set(pc.px); return pb; }).canvas(0), Math.round(s2.x * k), Math.round(s2.y * k), Math.round(pc.w * k), Math.round(pc.h * k)); } }
-  return cv;
-}
-function wholeFor(lay, bk) {
-  const veil = veilMask(S.seen, lay, bk.place.w, bk.place.h, bk.ox, bk.oy), key = wholeKeyOf(lay, veil); let cv = WHOLE.get(key);
-  if (cv) { WHOLE.delete(key); WHOLE.set(key, cv); WARM.hit++; return cv; }
-  WARM.miss++; cv = wholeCanvas(lay, bk, bk.overviewBuf(veil, 0), veil); wholePut(key, cv); return cv;
+// The reeds on a rim's shore: pictures a cell draws with its props, at its own 48 px pixels (the walking view sorts the place's own with the creatures).
+function rimReeds(lay) {
+  if (!lay.rim || !lay.rim.length || !ART48.ready) return [];
+  if (lay.reeds && lay.reeds.ver === ART48.ver) return lay.reeds.list;
+  const rs = lay.rimSet || (lay.rimSet = new Set(lay.rim)), list = [];
+  for (const s2 of layers48(lay, 0).sprites) { const pc = rs.has(s2.ty * lay.w + s2.tx) && ART48.pieces.get(s2.id); if (pc) list.push({ sortY: s2.sortY, x: s2.x, y: s2.y, cv: art('p48|' + s2.id, () => { const pb = new PB(pc.w, pc.h); pb.p.set(pc.px); return pb; }).canvas(0) }); }
+  lay.reeds = { ver: ART48.ver, list }; return list;
 }
 const LIT = new Map();   // cell -> the veil its light state was last warmed for
 function warmLightLevel(lay) {   // the one clear-light level the whole place takes (1 under a storm cover, else 0), or null when the frame must work it out (fog bank, a storm's edge)
@@ -714,10 +702,10 @@ function primeWindow(lay, bk, key, dir) {
   const lvl = warmLightLevel(lay); if (lvl == null) return false;
   const e = entryPoint(lay, key, dir, true); if (!e) return false;
   const rows = rowsCopy(S.seen, key, lay.h); liftFlood(lay, rows, e.x, e.y, WALK_R);
-  const un = (x, y) => unveiledRows(lay, rows, x, y);
+  const un = (x, y) => x < 0 || y < 0 || x >= lay.w || y >= lay.h ? isSeen(key, x, y) : unveiledRows(lay, rows, x, y);
   const cam = bk.camera(newCamFor(bk, key), { w: SCR_W, h: VIEW_H }, e, NOW, motion(), null);
   const g = PL.mk(SCR_W, VIEW_H).getContext('2d'); warmOf(bk).fk = bk.cache.frameKey(motion() ? NOW : 0);
-  bk.drawGround(g, 0, 0, { x: cam.x - bk.ox * 48, y: cam.y - bk.oy * 48, w: SCR_W, h: VIEW_H }, motion() ? NOW : 0, bk.lightFor({ veiled: (x, y) => !un(x, y), foggedFar: () => false, level: () => lvl }, key));
+  bk.drawGround(g, 0, 0, { x: cam.x - bk.ox * 48, y: cam.y - bk.oy * 48, w: SCR_W, h: VIEW_H }, motion() ? NOW : 0, bk.lightFor({ veiled: (x, y) => !un(x, y), foggedFar: () => false, level: () => lvl, edge: edgeOf(placeEdge(lay, un), lay, bk) }, key), rimOf(lay));
   return true;
 }
 function warmStep(key, dir) {   // one small step on a cell's pictures; true while more remain. dir: the way the pawn will come in (the arrival picture is warmed too)
@@ -727,7 +715,7 @@ function warmStep(key, dir) {   // one small step on a cell's pictures; true whi
   if (lay.rim && ART48.ready && !lay.rimWarm) {
     if (lay.rimAt == null) { layers48(lay, 0); layers48(lay, 1); lay.rimAt = 0; return true; }   // the place's layers for both water frames (the first walking frame asks for whichever frame it lands on; placeLayers is a few ms at 4x)
     const i0 = lay.rimAt || 0, end = performance.now() + RIM_STEP_MS; let n = i0;   // this cell's edges (the stair, lips, shore and crossings): their pieces composed ahead, about RIM_STEP_MS of tiles a step (at least one), so a cold landing's 8 ms frame is not carried past by twelve tiles at once
-    while (n < lay.rim.length && (n === i0 || performance.now() < end)) { for (const f of WET48(lay.tiles[lay.rim[n]]) ? [0, 1] : [0]) rimTile(lay, lay.rim[n], f); n++; }
+    while (n < lay.rim.length && (n === i0 || performance.now() < end)) { for (const f of WET48(lay.tiles[lay.rim[n]]) ? [0, 1] : [0]) if (layers48(lay, f).ok) tile48(lay, lay.rim[n], f, false, true); n++; }
     lay.rimAt = n; if (n >= lay.rim.length) lay.rimWarm = 1; return true; }
   if (w.st === 0 && placesWorker() && !w.gone) {   // the ground is rendered in the worker (every animation frame, and the whole-place picture's): it is put in the view when it comes
     const g = groundTake(lay.baked.id);
@@ -746,7 +734,7 @@ function warmStep(key, dir) {   // one small step on a cell's pictures; true whi
     if (w.i >= w.kinds.length) w.st = WARM_DONE; return true; }
   const vs = S.seen.into[lay.cell] && S.seen.tile[key] ? S.seen.tile[key].join() : '';   // a place walked before: its light state and the grids it opens, as its first walking frame will ask for them (a fog bank or a storm's edge is left to the frame)
   if (vs && LIT.get(key) !== vs) { LIT.delete(key); LIT.set(key, vs); while (LIT.size > 12) LIT.delete(LIT.keys().next().value);
-    const lvl = warmLightLevel(lay); if (lvl != null) { bk.prepareLight(bk.lightFor({ veiled: (x, y) => !isSeen(key, x, y), foggedFar: () => false, level: () => lvl }, key)); return true; } }
+    const lvl = warmLightLevel(lay); if (lvl != null) { const seen = (x, y) => isSeen(key, x, y); bk.lightFor({ veiled: (x, y) => !seen(x, y), foggedFar: () => false, level: () => lvl, edge: edgeOf(placeEdge(lay, seen), lay, bk) }, key); return true; } }   // placeEdge opens the mask
   if (dir === undefined) return false;
   if (vs && WARM.first === key && w.win !== key + '|' + dir) { w.win = key + '|' + dir; if (primeWindow(lay, bk, key, dir)) return true; }   // a place walked before opens on its walking view (no arrival look): its ground window is drawn ahead
   return false;
@@ -1684,7 +1672,13 @@ function revealCell(c) { if (seenReveal(S.seen, c) && S.exp) S.exp.stats.rev++; 
 // pods, drops and stones on a veiled tile are not shown and can't be acted on. Tiles no Call could ever reach (veilable) and cliff faces are never veiled and show plainly. The cave has no veil (its own dark).
 const CALL_MS = 300;
 const inCall = (P, x, y, r) => (x - P.x) ** 2 + (y - P.y) ** 2 <= (r + .5) ** 2;
-function isSeen(key, x, y) { return key[0] === 'c' || tileBit(S.seen, key, x, y) || seenUnveiled(S.seen, layout(key), x, y); }   // the page's one read of "seen" (a tile of a place)
+// The page's reads of the one seen record, by world tile. liftedAt: what was lifted at tile (x, y) of a place, or past the place's edge at the neighbour's tile there (the cells of a region are one size):
+// what a picture of a cell shows. isSeen: that, and inside the place the tiles no Call could reach, which show plainly (logic/seen.mjs): what the walk reads.
+function liftedAt(lay, x, y) {
+  const dx = x < 0 ? -1 : x >= lay.w ? 1 : 0, dy = y < 0 ? -1 : y >= lay.h ? 1 : 0, X = lay.cell % MW + dx, Y = ((lay.cell / MW) | 0) + dy;
+  return !dx && !dy ? tileBit(S.seen, lay.key, x, y) : X >= 0 && Y >= 0 && X < MW && Y < MH && tileBit(S.seen, String(Y * MW + X), x - dx * lay.w, y - dy * lay.h);
+}
+function isSeen(key, x, y) { if (key[0] === 'c') return true; const lay = layout(key); return liftedAt(lay, x, y) || (x >= 0 && y >= 0 && x < lay.w && y < lay.h && seenUnveiled(S.seen, lay, x, y)); }
 const callLift = (key, cx, cy, r) => liftRound(S.seen, layout(key), cx, cy, r);
 const lightningLift = (key, cx, cy, r) => liftSquare(S.seen, layout(key), cx, cy, r);
 // A named Loika he has met starts her tell within ten tiles: the veil lifts on her tile and on the tiles in a line between them, as the Call lifts it (tell-seen-fix-1).
@@ -2925,53 +2919,6 @@ function applyLines(lay) {
   if (held.length) { lay.lineFeats = held; lay.feats = lay.feats.filter(f => !held.includes(f)); }
 }
 const LINE_FEATS = 'kqujbs';   // the stones, strike marks, cups, bushes, beacon and slabs of a place: the things a press can act on
-// The edge veil's depth on a range side (the art desk's veil, places/veil/): past the Probe's range the whole side, LINE_DEPTH cells deep, is veiled. It stands still and never moves toward the player.
-// When the reach grows the side counts as veiled while its depth is 3, 2, 1 (HAZE_STEP_MS a step) and is gone before its cells open; when it shrinks it lays the same way; reduced motion is a cut.
-const HAZE_STEP_MS = 200;
-function hazeDepth(lay, side) {
-  const a = lay.hazeAnim && lay.hazeAnim[side]; if (!a) return LINE_DEPTH;
-  const n = Math.floor((NOW - a.t0) / HAZE_STEP_MS); return a.dir < 0 ? Math.max(0, LINE_DEPTH - n) : Math.min(LINE_DEPTH, n);
-}
-function hazeSync(lay) {
-  if (!lay.lines && lay.baked && !lay.cave) applyLines(lay);   // a place the game resumed in (a reload) never went through enterPatch: its blocks stood nowhere, so the hero crossed the reach line and was stopped only at the place's edge
-  if (!lay.lines || !lay.baked) return;
-  const anim = lay.hazeAnim || (lay.hazeAnim = {});
-  for (const [side, a] of Object.entries(anim)) if (NOW - a.t0 >= LINE_DEPTH * HAZE_STEP_MS) { delete anim[side]; if (a.dir < 0) applyLines(lay); }   // the drawn-back side opens
-}
-// The edge veil (places/src/veil.mjs): over the coast's deep water and along each region side past the Probe's reach (drawn back the way the old wash was). The veiled land past a corner decides the
-// corner: both sides veiled, an outer corner; neither, but the land past it veiled, an inner corner; a band that meets open land ends in a taper. Off the map the band runs on.
-function diagVeiled(cell) {
-  const out = {}, p = cxy(cell);
-  for (const [k, dx, dy] of [['NW', -1, -1], ['NE', 1, -1], ['SW', -1, 1], ['SE', 1, 1]]) {
-    const X = p.x + dx, Y = p.y + dy;
-    out[k] = X < 0 || Y < 0 || X >= MW || Y >= MH ? null : !!(G.coast && G.coast[Y * MW + X]) || !inRange(Y * MW + X);
-  }
-  return out;
-}
-function veilPlanOf(lay) {
-  if (!lay.baked || lay.cave || !PL.veilMod) return null;
-  const cell = lay.cell, sides = { N: false, E: false, S: false, W: false };
-  if (!lay.veilCoast) lay.veilCoast = Object.fromEntries(['N', 'E', 'S', 'W'].map(side => [side, crossReason(cell, SIDE_DIR[side]) === SHORE_TEXT]));
-  // a side whose neighbour a Call has lifted (the one seen record, read only) is no veiled coast: the lifted ground next door is drawn there, and a veil band over its seam would be a straight-edged tint box (render-window-1b-fix-1)
-  const lifted = {}, cp = cxy(cell);
-  for (const side of ['N', 'E', 'S', 'W']) { const d = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[side], X = cp.x + d[0], Y = cp.y + d[1]; lifted[side] = X >= 0 && Y >= 0 && X < MW && Y < MH && anySeen(S.seen, String(Y * MW + X)); sides[side] = lay.veilCoast[side] && !lifted[side]; }
-  const diag = diagVeiled(cell);
-  // water at a place edge that is not veiled above (a lake or a river meeting an inland side): the same veil along each run of water cells, never over land (veil.mjs waterVeilPlan)
-  if (!lay.veilWater) {
-    const pl = lay.baked.place, w = pl.w, h = pl.h, wet = (x, y) => pl.terrain[y * w + x] === 1 || pl.terrain[y * w + x] === 2;   // TV.DEEP, TV.WATER (a ford or bridge is walkable ground)
-    const edge = { N: Array.from({ length: w }, (_, x) => wet(x, 0)), S: Array.from({ length: w }, (_, x) => wet(x, h - 1)), W: Array.from({ length: h }, (_, y) => wet(0, y)), E: Array.from({ length: h }, (_, y) => wet(w - 1, y)) };
-    lay.veilWater = { edge, id: 'NSWE'.split('').map(k => edge[k].map(b => (b ? 1 : 0)).join('')).join('|') };
-  }
-  const wedge = Object.fromEntries(['N', 'E', 'S', 'W'].map(k => [k, lifted[k] ? lay.veilWater.edge[k].map(() => false) : lay.veilWater.edge[k]]));   // a lifted side has no water veil either
-  const anyWater = ['N', 'E', 'S', 'W'].some(k => !sides[k] && wedge[k].includes(true));
-  if (!Object.values(sides).includes(true) && !Object.values(diag).includes(true) && !anyWater) return null;
-  const id = ['N', 'E', 'S', 'W'].map(k => (sides[k] ? 1 : lifted[k] ? 2 : 0)).join('') + ['NW', 'NE', 'SW', 'SE'].map(k => String(diag[k])[0]).join('') + (anyWater ? lay.veilWater.id : '');
-  if (lay.veilMade && lay.veilMade.id === id) return lay.veilMade.out;
-  let plan = PL.veilMod.veilPlan(lay.baked.w, lay.baked.h, sides, diag);
-  if (anyWater) plan = PL.veilMod.waterVeilPlan(lay.baked.w, lay.baked.h, wedge, sides, plan);
-  const out = plan.runs.length || plan.pieces.length ? { id: lay.baked.id + id, plan } : null;
-  lay.veilMade = { id, out }; return out;
-}
 // Within 2 tiles of a range line the Probe's words show on the band, once per approach.
 function lineWords(lay, P) {
   if (!lay.lines || !lay.lines.ops.length) return;
@@ -3480,19 +3427,20 @@ function offer(c) { if (darkRefuse()) return;
 // The Call is not cut at the place's edge: the finds of the places next door (the eight round this one) that lie inside the Call's circle, drawn in this place's tile
 // coordinates, are lit too, but only in a place the Probe's reach holds. A pod is read from the pod list (no place is built for it); a feature (stone, crack) only where that place's
 // layout is already made, so the Call never generates a place. cue entries carry nk (the neighbour's key) and ax, ay (the find's own tile there).
-// The Call also lifts the part of its circle inside a place next door held by the Probe's reach (owner #49: "explore the adjacent place"). It writes the same record a walk writes
-// (S.seen.tile[key]); "been here" is its own flag and a Call never sets it. Needs no layout: a place not made yet is taken to be this place's size, as nextDoorFinds does.
+// The Call also lifts the part of its circle inside a cell next door that the Probe's reach names (owner #49: "explore the adjacent place"), land or water by one rule (owner 11-28: "water reveals
+// just like any other terrain"): the reach's own cells and the water it names beside them (logic/map-rules.mjs reachWaterIn: cut by a cliff and by the range, as land is). It writes the same record a walk writes (S.seen.tile[key]);
+// "been here" is its own flag and a Call never sets it. Needs no layout: a place not made yet is taken to be this place's size, as nextDoorFinds does.
 function callNextDoor(P, lay, reach) {
   const ex = S.exp; if (!ex || !ex.reach || lay.cave) return false;
-  const c = cxy(lay.cell); let reached = false;   // returns whether the circle lifted anything next door (the message line says so)
+  const c = cxy(lay.cell), named = new Set([...ex.reach, ...reachWaterIn(G, ex.reach, ex.start, ex.range)]); let reached = false;   // returns whether the circle lifted anything in a place next door (the message line says so)
   for (const [dx, dy] of PEEK_DIRS) {
     const X = c.x + dx, Y = c.y + dy; if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;
     const nc = Y * MW + X;
     const atSide = (dx < 0 ? P.x === 0 : dx > 0 ? P.x === lay.w - 1 : true) && (dy < 0 ? P.y === 0 : dy > 0 ? P.y === lay.h - 1 : true);   // standing at that edge: the Call lifts the strip next door even outside the reach (owner #91)
-    if (!atSide && !ex.reach.includes(nc)) continue;
+    if (!atSide && !named.has(nc)) continue;
     const nk = String(nc), nl = layoutCache.get(nk); if (nl && nl.cave) continue;
     const w = nl ? nl.w : lay.w, h = nl ? nl.h : lay.h, ox = dx * (dx < 0 ? w : lay.w), oy = dy * (dy < 0 ? h : lay.h);
-    if (liftWhere(S.seen, nk, w, h, ox, oy, (x, y) => inCall(P, x, y, reach))) { revealCell(nc); reached = true; }   // the lifted cells show only on a revealed map cell (the hold view draws an unrevealed one as fog): reveal it (owner #97)
+    if (liftWhere(S.seen, nk, w, h, ox, oy, (x, y) => inCall(P, x, y, reach))) { revealCell(nc); if (G.land[nc] !== L.WATER || passable(nc)) reached = true; }   // the lifted cells show only on a revealed map cell (the look-around draws an unrevealed one as the dark): reveal it (owner #97). The line says "the land next door": it is not said for open water, where nothing waits to be found
   }
   return reached;
 }
@@ -5210,7 +5158,7 @@ function atlasInstall(list, table, levelTone) {
   buildShadeWash(); buildNight();   // the wash and the night table over every colour now in play
   ART48.pieces = new Map(list.map(p => [p.name, p])); ART48.cat = catalogue(list, levelTone); ART48.ready = coreSet(ART48.cat); ART48.ver++;
   for (const k of [...ART.keys()]) if (k.startsWith('g48|') || k.startsWith('p48|')) ART.delete(k); ART48.g48 = 0;
-  EDGE_TILE.clear();   // the edge canvases repeat their keys when a layer signature repeats; the place set (set.id 1) is fixed for the page's life, so a reinstall starts clean
+  SHADED.clear();   // the edge canvases repeat their keys when a layer signature repeats; the place set (set.id 1) is fixed for the page's life, so a reinstall starts clean
 }
 // A place's layers at 48, per water frame, cached on the layout for the catalogue in effect.
 function layers48(lay, fr) {
@@ -5376,7 +5324,7 @@ import { makeFrame } from "./src/render/frame.mjs";
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = () => !RM.matches;
 // The frame's canvas and what every screen draws on it with (src/render/frame.mjs), given the pixel core above, the effects' record and the frame's time.
-const { scr, g, resetCanvas, R, blit, glintBlit, circ, pline, ditherFill, lampCircle, clipView, shakeOff, hitFrame, tween, viewBg } = makeFrame({ document, HEX, C, PB, art, ditherArt, FX, now: () => NOW, motion });
+const { scr, g, resetCanvas, R, blit, glintBlit, circ, pline, ditherFill, clipView, shakeOff, hitFrame, tween, viewBg } = makeFrame({ document, HEX, C, PB, art, ditherArt, FX, now: () => NOW, motion });
 const vis = document.getElementById('screen'), vctx = vis.getContext('2d'); vctx.imageSmoothingEnabled = false;
 // Text, panels and brackets are still the page's: the tests replace these three by name to read what a screen says.
 function text(str, x, y, col, s, align, tight) {   // tight: the glyphs sit 1 px apart (textWT)
@@ -5761,7 +5709,7 @@ function drawMap(mode, t) {
     if (m) blit(fogEdgeArt(m), px, py);
   }
   // the map's edge veil (art desk, places/veil/): over the deep water of the coast and the sides that face land not opened yet; still
-  if (PL.mapVeil && PL.mapVeil.day && PL.mapVeil.night) PL.veilMod.paintMapVeil(g, PL.mapVeil[ex && ex.storm ? 'night' : 'day'], ox, oy, MW * CELL, MH * CELL, Object.fromEntries(['N', 'E', 'S', 'W'].map(side => [side, !seamRegion(SIDE_DIR[side])])));
+  if (PL.mapVeil) PL.mapVeil.paint(g, PL.mapVeil[ex && ex.storm ? 'night' : 'day'], ox, oy, MW * CELL, MH * CELL, Object.fromEntries(['N', 'E', 'S', 'W'].map(side => [side, !seamRegion(SIDE_DIR[side])])));
   // signs: last seen this turn (bright) or last turn (faded); older ones are gone
   const signs = mapSigns();
   // the edge marks at 26 px, after the fog, before the signs; each cell in the light it is drawn in
@@ -5842,58 +5790,29 @@ function caveLight(lay, live, P) {
     if (f.kind === 'x') src.push({ x: f.x, y: f.y, a: 3, b: 4.5 }); if (f.kind === 'm') src.push({ x: f.x, y: f.y, a: 1.2, b: 2.4 }); }
   return (x, y) => { let lv = 2; for (const s of src) { const d = Math.hypot(x - s.x, y - s.y); if (d <= s.a) return 0; if (d <= s.b) lv = 1; } return lv; };
 }
-// Light edges are autotiled like shores: a tile that borders a darker light level gets a pre-dithered variant
-// (this level fading into the next one), chosen from the 4 sides and 4 corners where the neighbour is darker.
-// The 4x4 Bayer pattern is baked into the variant through the same LUTs; variants are built on first use and cached.
-// Every builder works on the tile's own size, n = pb.w (32 today), and caches by (mask, n); the fade stays 16 px wide.
-const EDGE_TILE = new Map();
-const STORM_K = { 32: 2.4, 48: 1.4 };   // 48 is the ratio 7/5, taken as stormCols48 in integers;   // the approaching storm's dark columns per column of gap still to close, per tile size (the gap is fractional)
-// The seen land's lookup at light level lv: at dusk (6) the one lit-land map (DUSKLIT), whichever way the tile is drawn (dusk-mesh-fix-4); else the level's table.
-const litLut = lv => lv === 6 && RT.remap[6] === DUSK ? DUSKLIT : RT.remap[lv];
-function edgeTile(pbKey, pb, L, mask) {
-  const n = pb.w, key = pbKey + '|' + L + '|' + mask + '|' + n + '|' + RT.remap.id; let cv = EDGE_TILE.get(key); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const cg = cv.getContext('2d'), id = cg.createImageData(n, n), u = new Uint32Array(id.data.buffer), f = edgeFade(mask, n);
-  const pk = lv => RGB.map((_, c) => { const q = lv === 6 && litLut(6) === DUSKLIT ? DUSKLIT_RGB[c] : RGB[RT.remap[lv] ? RT.remap[lv][c] : c]; return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }), a = pk(L), b = pk(L + 1);
+// The one soft mask of a place's window (src/render/edge.mjs edgeMask): the place's tiles and EDGE_M round them, the neighbours' by the same read (seenAt(x, y), in the place's tiles), so the
+// veil's edge runs on across the place's borders. Kept on the layout while the bits stand. A view's light takes it with the tile where its own picture starts (edgeOf: the cell (dx, dy) cells away).
+const EDGE_M = 8;   // tiles round the place in the walking view: the held arrow shows up to six of the neighbour's, and the mask's disc reaches two more (the look-around takes the whole neighbours)
+function placeEdge(lay, seenAt, mx = EDGE_M, my = EDGE_M) {
+  const mw = lay.w + 2 * mx, mh = lay.h + 2 * my, far = new Uint8Array(mw * mh);
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (!seenAt(x - mx, y - my)) far[y * mw + x] = 1;
+  return lay.seenEdge = Object.assign(edgeMask(far, mw, mh, lay.seenEdge), { mx, my });
+}
+const edgeOf = (mask, lay, bk, dx = 0, dy = 0) => ({ mask, x0: mask.mx + dx * lay.w + bk.ox, y0: mask.my + dy * lay.h + bk.oy });
+// The lamp (page pixels of the place) in the pixels of a view's own picture, the cell (dx, dy) cells away.
+const lampOf = (lamp, lay, bk, dx = 0, dy = 0) => lamp && { ...lamp, cx: lamp.cx - (dx * lay.w + bk.ox) * 48, cy: lamp.cy - (dy * lay.h + bk.oy) * 48 };
+// A tile whose light changes across it (the cave's light, drawn tile by tile): each pixel through the table of its own level, level(x, y) read off the shaper's masks (src/render/edge.mjs tileEdge).
+// Made on first use and kept by key; the keys repeat as the light moves, so the kept ones are dropped at 600.
+const SHADED = new Map();
+const STORM_K = { 32: 2.4, 48: 1.4 };   // the approaching storm's dark columns per column of gap still to close, per tile size (the gap is fractional; 48 is the ratio 7/5, taken as stormCols48 in integers)
+function shadedTile(key, pb, level) {
+  key += '|' + RT.remap.id; let cv = SHADED.get(key); if (cv) return cv;
+  const n = pb.w; cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const cg = cv.getContext('2d'), id = cg.createImageData(n, n), u = new Uint32Array(id.data.buffer);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const o = y * n + x, c = pb.p[o]; if (c < 0) continue;
-    u[o] = (f[o] > (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16 ? b : a)[c]; }
-  cg.putImageData(id, 0, 0); EDGE_TILE.set(key, cv); return cv;
+    const lut = RT.remap[level(x, y)], q = RGB[lut ? lut[c] : c]; u[o] = ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }
+  cg.putImageData(id, 0, 0); if (SHADED.size >= 600) SHADED.clear(); SHADED.set(key, cv); return cv;
 }
-// The fog bank's edge tile: a seen tile beside fogged ones fades into the fog table over the whole tile (n px), dithered,
-// so the boundary is soft and round-ish like the cave light. Cached per tile, light level and side mask (the fade tables: render/edge.mjs).
-function fogEdgeTile(pbKey, pb, L, mask, veil) {
-  const n = pb.w, key = 'f' + pbKey + '|' + L + '|' + mask + (veil ? 'v' : '') + '|' + n + '|' + RT.remap.id; let cv = EDGE_TILE.get(key); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const cg = cv.getContext('2d'), id = cg.createImageData(n, n), u = new Uint32Array(id.data.buffer), f = fogFade(mask, n), lut = RT.remap[L], lit = litLut(L), fogT = RT.remap[3];
-  const pk = c => { const q = typeof c === 'number' ? RGB[c] : c; return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; };
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const o = y * n + x, c = pb.p[o]; if (c < 0) continue;
-    const b = BAYER[(y & 3) * 4 + (x & 3)], lc = lut ? lut[c] : c;
-    u[o] = pk(f[o] > (b + .5) / 16 ? fogT[c] : veil ? (b < 4 ? C.night : DARK[lc]) : (lit === DUSKLIT ? DUSKLIT_RGB[c] : lc)); }
-  cg.putImageData(id, 0, 0); EDGE_TILE.set(key, cv); return cv;
-}
-// The same for the veil: a seen tile beside veiled ones fades into the veil's dots at the shared sides.
-function veilEdgeTile(pbKey, pb, L, mask) {
-  const n = pb.w, key = 'v' + pbKey + '|' + L + '|' + mask + '|' + n + '|' + RT.remap.id; let cv = EDGE_TILE.get(key); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const cg = cv.getContext('2d'), id = cg.createImageData(n, n), u = new Uint32Array(id.data.buffer), f = edgeFade(mask, n), lut = RT.remap[L], lit = litLut(L);
-  const pk = c => { const q = typeof c === 'number' ? RGB[c] : c; return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; };
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const o = y * n + x; let c = pb.p[o]; if (c < 0) continue; const nc = lit === DUSKLIT ? DUSKLIT_RGB[c] : lit ? lit[c] : c; if (lut) c = lut[c];
-    const b = BAYER[(y & 3) * 4 + (x & 3)]; u[o] = pk(f[o] > (b + .5) / 16 ? (b < 4 ? C.night : DARK[c]) : nc); }
-  cg.putImageData(id, 0, 0); EDGE_TILE.set(key, cv); return cv;
-}
-// At 48 px the veil and fog edges are drawn in eighths (12 px): eighthGrid opens the per-tile rule by a disc of 2 tiles (cut-only), and a pixel takes the far
-// side by coverE, the 5 × 5 samples (±6 px) over its eighth and the 8 around it. Bit 8 of an eighth's mask is its own state, bits 0–7 its neighbours (N, NE, E,
-// SE, S, SW, W, NW).
-// A 48 px edge canvas: each opaque pixel through near(c, x, y) or far(c, x, y), by the coverage of mask m9 (or by pick for the storm step).
-// a fog-band tile moves with the hero: made by edge48, drawn, then dropped from its cache so a long walk keeps nothing
-function fogBandTile(key, pb, pick, near, far) { const cv = edge48(key, pb, pick, near, far); EDGE_TILE.delete(key + '|' + RT.remap.id); return cv; }
-function edge48(key, pb, pick, near, far) { const k = key + '|' + RT.remap.id; let cv = EDGE_TILE.get(k); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = cv.height = 48;
-  const cg = cv.getContext('2d'), id = cg.createImageData(48, 48), u = new Uint32Array(id.data.buffer);
-  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const o = y * 48 + x, c = pb.p[o]; if (c < 0) continue;
-    const v = pick(x, y) ? far(c, x, y) : near(c, x, y), q = typeof v === 'number' ? RGB[v] : v; u[o] = ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }
-  cg.putImageData(id, 0, 0); EDGE_TILE.set(k, cv); return cv; }
-const veilPx = (c, x, y, rm) => rm === 6 ? DARK[c] : BAYER[(y & 3) * 4 + (x & 3)] < 4 ? C.night : DARK[c];
 // The place camera: today's centred camera for a generated place; for a baked place the half-screen steps of places/src/camera.mjs (page pixels).
 // live (drawPatch only) steps the kept state RT.ca on the explorer's tile; every other caller reads what the view would be (a copy of the state),
 // at (px, py) in place pixels. At the reveal's spot the view also holds the heart.
@@ -5904,306 +5823,71 @@ function camPos(v, px, py, live) { const lay = RT.key != null && S.exp && S.exp.
   const st = live ? RT.ca.s : Object.assign({}, RT.ca.s), tile = live ? { x: P.x, y: P.y } : { x: Math.round(px / ts), y: Math.round(py / ts) };
   return bk.camera(st, { w: v.w, h: v.h }, tile, NOW, motion(), null);
 }
-// The peek's neighbours (call-zoom-wide-1): the eight cells round the place, each at the same tile size as the place (Tp), half of each showing in the view. A neighbour whose place
-// is built is its whole-place picture at its own veil; land not yet seen is the map's fog, land seen with no place to draw (water, cliff, or its place not here yet) the map's own cell.
-// Nothing is built on the page thread in one go: a neighbour's picture is made in steps (overviewSteps), PEEK_NB_MS of steps a frame, the nearest first, and shows when it is done.
-// A cell the places worker still owes is never asked of layout() (rule: PR 316); it stays under the map's fog until it is here.
-const PEEK_NB_MS = 6, PEEK_DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
-function drawPeekNeighbours(v, lay, ox, oy, W, H, Tp) {
-  // The cells meet cell to cell (call-zoom-wide-2): a neighbour is drawn as its own cell only, never with its apron (the ground beyond the cell that a place picture carries lit, as the
-  // walking view does), or each border would show a doubled green strip. Only the current place keeps its apron, drawn over the meeting. Land that is not drawn is the veil's dark, never the map's paper.
-  // (call-zoom-wide-4) a picture's x is the cell's x minus the view's ox (page.mjs: px = x + ox), so the cell stands -ox tiles into it (the apron is the ox = -1 tile before it)
-  const bkc = bakedView(lay), cw = lay.w * Tp, ch = lay.h * Tp, cx0 = ox - bkc.ox * Tp, cy0 = oy - bkc.oy * Tp;
-  ensureMap(); const nb = v.nb || (v.nb = new Map()), cx = lay.cell % MW, cy = (lay.cell / MW) | 0, end = performance.now() + PEEK_NB_MS; let asked = 0, owed = false;
-  // (call-zoom-wide-4) the backdrop is the map's fog all the way to the view's sides, past the realm's edge too: no empty band, no black, no flat block anywhere. What the cells draw lies over it.
-  peekFog(0, VIEW_Y, SCR_W, VIEW_H);
-  const darkSlots = v.dark = new Set();   // the slots drawn as the dark this frame (owner #178 / #141: their edge is the signed soft one, peekFogEdges)
-  for (const [dx, dy] of PEEK_DIRS) {
-    const X = cx + dx, Y = cy + dy; let w = cw, h = ch;
-    const rect = (nw, nh) => ({ x: dx < 0 ? cx0 - nw : dx > 0 ? cx0 + cw : cx0 + ((cw - nw) >> 1), y: dy < 0 ? cy0 - nh : dy > 0 ? cy0 + ch : cy0 + ((ch - nh) >> 1), w: nw, h: nh });
-    if (X < 0 || Y < 0 || X >= MW || Y >= MH) { darkSlots.add(dx + ',' + dy); continue; }   // past the realm's edge: the fog stands
-    const c = Y * MW + X, key = String(c); let nl = null, e = nb.get(key);
-    if (S.seen.rev[c] && passable(c) && G.gen === 7 && !placeHave(key) && S.seen.tile[key]) {   // a Call lifted land there and its place is not here: ask for it now, once for this view, and say so (owner #136); never layout()
-      owed = true; if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(S.regions[0].seed, hereRegion().slot, biomeVersion(S), [c], { ctx: PL.ctx, first: true }); } }
-    if (S.seen.rev[c] && passable(c) && G.gen === 7 && PL.ready && placeHave(key)) {
-      nl = layoutCache.get(key); if (!nl && asked < 1) { asked++; nl = layout(key); }   // made at most one a frame, and only from a place that is here
-      if (nl && !(nl.baked && !nl.cave)) nl = null;
+// The window round a place: the cells its views show, picked one way for the walking view (the eight neighbours of a place at a border) and for the look-around (the place and its eight
+// neighbours) and drawn by the one drawer (src/render/window.mjs) at the view's tile, land and sea alike: each cell its own tiles, laid cell to cell. A cell is drawn when something of it is
+// seen in the one record and its place is here. A cell whose place the worker still owes is asked for once (readyPlaces, first: owner #136) and is never laid out or baked on the page (PR 316);
+// all else (nothing of it seen, past the realm's edge, a cliff with no place of its own) is the window's dark.
+// o: { T, x0, y0: where the place's own tile (0, 0) stands on the screen, mask: the window's soft mask (placeEdge), lamp, level(lay): a cell's light }
+const PEEK_DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+function windowCells(v, lay, dirs, o) {
+  ensureMap(); const cx = lay.cell % MW, cy = (lay.cell / MW) | 0, cells = [], dark = new Set(); let asked = 0, owed = false;
+  for (const [dx, dy] of dirs) {
+    const X = cx + dx, Y = cy + dy, c = Y * MW + X, key = String(c); let nl = !dx && !dy ? lay : null;
+    if (!nl && X >= 0 && Y >= 0 && X < MW && Y < MH && G.gen === 7 && S.seen.rev[c] && anySeen(S.seen, key) && (passable(c) || G.land[c] === L.WATER)) {
+      if (!placeHave(key)) { owed = owed || passable(c); if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(S.regions[0].seed, hereRegion().slot, biomeVersion(S), [c], { ctx: PL.ctx, first: true }); } }
+      else if (PL.ready) { nl = layoutCache.get(key); if (!nl && asked < 1) { asked++; nl = layout(key); }   // made at most one a frame, and only from a place that is here
+        if (nl && !(nl.baked && !nl.cave && nl.w === lay.w && nl.h === lay.h)) nl = null; }
     }
-    if (nl && !anySeen(S.seen, key)) nl = null;   // nothing of it seen in the one record: the dark, with the soft edge (render-seen-2)
-    const nbk = nl && bakedView(nl);
-    if (nbk) { w = nl.w * Tp; h = nl.h * Tp; }
-    const r = rect(w, h); g.imageSmoothingEnabled = false;
-    if (nbk) {
-      const veil = veilMask(S.seen, nl, nl.baked.place.w, nl.baked.place.h, nl.baked.ox, nl.baked.oy);   // the one record: a place he has not been in shows only the tiles lifted there (a Call from next door writes the same rows a walk does)
-      // a place never walked is wholly veiled, save the strip a Call lifted there, its unreachable border band too (that band is lit in a place's own view and would draw a grid of green strips between the cells)
-      const wk = wholeKeyOf(nl, veil); let cvn = WHOLE.get(wk) || (e && e.wk === wk ? e.cv : null);
-      if (!cvn) {
-        if (!e || e.wk !== wk) { e = { wk, it: nbk.overviewSteps(veil, 0), cv: null }; nb.set(key, e); }
-        for (let n = 0; n < 40 && !e.cv && performance.now() < end; n++) { const s = e.it.next(); if (s.done) { e.cv = wholeCanvas(nl, nbk, s.value, veil); break; } }   // [tune] one step at least a frame
-        cvn = e.cv;
-      }
-      if (cvn) { const T2 = nbk.wholeSize(); g.drawImage(cvn, -nbk.ox * T2, -nbk.oy * T2, nl.w * T2, nl.h * T2, r.x, r.y, r.w, r.h); peekFruit(key, nl, (x, y) => ({ x: r.x + x * Tp, y: r.y + y * Tp }), Tp); continue; }   // its cell out of the picture (the cell stands -ox tiles into it)
-    }
-    // (call-zoom-wide-4) land not seen, or a place not made yet (or made without a picture to show): the map's fog, as the map draws unseen land; never a flat block of the map's colour.
-    // Wide water and cliff that is seen has no place to borrow from: the map's own land for it (landPatchPB, a pixel texture, not the 26 px cell blown up), under the veil of a place not walked.
-    if (!S.seen.rev[c] || passable(c)) { peekFog(r.x, r.y, r.w, r.h); darkSlots.add(dx + ',' + dy); continue; }
-    const cs = Math.max(r.w, r.h), shaped = G.gen === 7 && G.land[c] === L.WATER; g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); g.drawImage(landPatchPB(c, cs, 0).canvas(0), r.x, r.y); if (shaped) peekShore(r, X, Y, Tp, lay, bkc); g.restore();   // owner #141, #178: a sea cell's coast is the one line the places lay (shore7.mjs), not the cell's edge
-    g.save(); g.globalAlpha = .55; R(r.x, r.y, r.w, r.h, C.night); g.restore();
-    if (!shaped && G.land[c] === L.WATER && !dx !== !dy) { const ap = dx > 0 ? bkc.place.w + bkc.ox - lay.w : dx < 0 ? -bkc.ox : dy > 0 ? bkc.place.h + bkc.oy - lay.h : -bkc.oy; g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); peekWaterFront(r, dx, dy, Tp, key, Math.max(0, ap), lay, bkc, ox, oy); g.restore(); }   // water-edge-5: the seeded front with the signed pieces as its lip; water-edge-6: its shallows are the place's own
+    const bk = nl && bakedView(nl); if (!bk) { dark.add(dx + ',' + dy); continue; }
+    const pw = bk.place.w, vm = veilMask(S.seen, nl, pw, bk.place.h, bk.ox, bk.oy);   // a picture of a cell shows what was lifted there (logic/seen.mjs)
+    cells.push({ key, lay: nl, bk, at: { x: o.x0 + dx * lay.w * o.T, y: o.y0 + dy * lay.h * o.T }, rim: rimOf(nl), extras: rimReeds(nl), veiled: (x, y) => !!vm[(y - bk.oy) * pw + x - bk.ox], level: () => o.level(nl), edge: edgeOf(o.mask, lay, bk, dx, dy), lamp: lampOf(o.lamp, lay, bk, dx, dy) });
   }
-  return owed;   // some neighbour holds a Call's lift and its place is still owed: the caller says the land is coming
+  return { cells, dark, owed };   // owed: a Call's lift on land next door still waits for its place (the caller says the land is coming)
 }
-// The walking view's neighbours at a border (render-window-1b-2): each neighbour a baked place is drawn at 48 px by the one drawer (src/render/window.mjs), land and sea alike; what is seen is
-// the seen record's reads (veilMask / levelAt), never written. A sea cell (isSeaCell: wide water no reach names) is asked of the worker once (readyPlaces, after the reach) and stays under the
-// map's fog until it is here; the page never bakes it and never calls layout() for a cell the worker still owes (PR 316). drawPeekNeighbours stays for the look-around only (1c replaces it).
-function drawWalkNeighbours(v, lay, ox, oy, W, H, Tp) {
-  const bkc = bakedView(lay), cw = lay.w * Tp, ch = lay.h * Tp, cx0 = ox - bkc.ox * Tp, cy0 = oy - bkc.oy * Tp;
-  ensureMap(); const cx = lay.cell % MW, cy = (lay.cell / MW) | 0, seed = S.regions[0].seed, slot = hereRegion().slot, ver = biomeVersion(S); let asked = 0;
-  peekFog(0, VIEW_Y, SCR_W, VIEW_H);
-  const cells = [], later = [];
-  for (const [dx, dy] of PEEK_DIRS) {
-    const X = cx + dx, Y = cy + dy;
-    if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;   // past the realm's edge: the fog stands
-    const c = Y * MW + X, key = String(c), seen = !!S.seen.rev[c], sea = G.gen === 7 && seen && G.land[c] === L.WATER && !G.ford[c] && isSeaCell(seed, slot[0] * MW + X, slot[1] * MH + Y), land = seen && !sea && G.gen === 7 && (passable(c) || G.land[c] === L.WATER);   // a ford or a wade a Tuliko crosses is a land place like any other (cellIR), though the step is shut without him
-    let nl = null;
-    if ((land && S.seen.tile[key]) || sea) {
-      if (!placeHave(key)) { if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(seed, slot, ver, [c], { ctx: PL.ctx, first: !sea }); } }   // a land cell a Call lifted: now (owner #136); a sea cell: the same path, after the reach
-    }
-    if ((land || sea) && PL.ready && placeHave(key)) { nl = layoutCache.get(key); if (!nl && asked < 1) { asked++; nl = layout(key); } if (nl && !(nl.baked && !nl.cave)) nl = null; }
-    if (nl && !sea && !anySeen(S.seen, key)) nl = null;   // nothing of it seen in the one record: the dark
-    const nbk = nl && bakedView(nl), rect = { x: dx < 0 ? cx0 - cw : dx > 0 ? cx0 + cw : cx0, y: dy < 0 ? cy0 - ch : dy > 0 ? cy0 + ch : cy0, w: cw, h: ch };   // a cell is its own tiles only, laid cell to cell
-    if (nbk && nl.w === lay.w && nl.h === lay.h) {
-      const pw = nl.baked.place.w, mask = veilMask(S.seen, nl, pw, nl.baked.place.h, nl.baked.ox, nl.baked.oy);
-      cells.push({ bk: nbk, lay: nl, rect, veiled: (px, py) => !!mask[(py - nbk.oy) * pw + (px - nbk.ox)], level: () => clockLevel(nl) }); continue; }
-    later.push({ c, X, Y, dx, dy, rect, land, sea });
-  }
-  drawWindow(g, cells, { clockMs: motion() ? NOW : 0, mk: PL.mk });
-  for (const q of later) {   // not here yet, or nothing to draw: land and owed sea stay under the map's fog; cliff and a wade the map's own land, under the veil
-    const r = q.rect, c = q.c; if (!S.seen.rev[c] || q.land || q.sea) continue;
-    g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); g.drawImage(landPatchPB(c, Math.max(r.w, r.h), 0).canvas(0), r.x, r.y); g.restore();   // water here is always land or sea (skipped above): no shore branch (rule 16d)
-    g.save(); g.globalAlpha = .55; R(r.x, r.y, r.w, r.h, C.night); g.restore(); }
-}
-// owner #141 / #178 ("water is so blocky, very long straight shores"): a wide-water cell seen beside the place is drawn tile by tile from shoreValue (src/shore7.mjs), the same line the places lay: where it says land
-// (a point the land reaches out into the sea cell) a beach strip of 3 tiles then meadow, along the line the place's own shallow tile for SHORE_SHALLOW tiles, and the cell's plain sea beyond. Drawn under the veil of the cell.
-function peekShore(r, X, Y, Tp, lay, bk) {
-  const R0 = hereRegion(), slot = R0 && R0.slot; if (!slot) return;
-  const seed = S.regions[0].seed, rx = slot[0] * MW, ry = slot[1] * MH, cl = (cx, cy) => Math.min(MH - 1, Math.max(0, cy - ry)) * MW + Math.min(MW - 1, Math.max(0, cx - rx));
-  const cells = { wide: (cx, cy) => { const k = cl(cx, cy); return G.land[k] === L.WATER && !G.ford[k]; }, water: (cx, cy) => G.land[cl(cx, cy)] === L.WATER };
-  const src = frontSources(lay, bk, Tp), x0 = (rx + X) * lay.w, y0 = (ry + Y) * lay.h;
-  g.imageSmoothingEnabled = false;
-  for (let j = 0; j < lay.h; j++) for (let i = 0; i < lay.w; i++) {
-    const sv = shoreValue(seed, cells, x0 + i, y0 + j); if (sv === null) continue;
-    const px = r.x + i * Tp, py = r.y + j * Tp;
-    if (sv > 0) { if (sv <= SHORE_SHALLOW && src.water.length) g.drawImage(src.water[hash('shoreS', x0 + i, y0 + j) % src.water.length], px, py); }
-    else R(px, py, Tp, Tp, sv > -SHORE_BEACH ? C.sand : C.grass);
-  }
-  // the AD's ruling (#178, bus 5d0ed7 / f8ac5c): the signed water-edge pieces (peekWaterFront's) are the lip where the shallows meet the deep sea, laid along this line: on each shallow tile with deep sea beside it
-  const B = WATER_EDGE.b; if (!B.run_a || !B.run_b || !B.inner || !B.outer) return;
-  const deep = (i, j) => { const v = shoreValue(seed, cells, x0 + i, y0 + j); return v !== null && v > SHORE_SHALLOW; }, shal = (i, j) => { const v = shoreValue(seed, cells, x0 + i, y0 + j); return v !== null && v > 0 && v <= SHORE_SHALLOW; };
-  const off = s => s > 0 ? Math.round(5 * Tp / 12) : s < 0 ? -Math.round(5 * Tp / 12) : 0, pc = (name, fx, fy, tr, x, y) => g.drawImage(weOriented('b', name, fx, fy, tr), x, y, Tp, Tp);
-  for (let j = 0; j < lay.h; j++) for (let i = 0; i < lay.w; i++) {
-    if (!shal(i, j)) continue;
-    const E = deep(i + 1, j), W = deep(i - 1, j), S = deep(i, j + 1), N = deep(i, j - 1), n = +E + +W + +S + +N, px = r.x + i * Tp, py = r.y + j * Tp, mix = hash('wedge', x0 + i, y0 + j) % 2 ? 'run_b' : 'run_a';
-    const hx = E ? 1 : W ? -1 : 0, vy = S ? 1 : N ? -1 : 0;
-    if (n >= 2 && hx && vy) pc('outer', hx < 0, vy < 0, false, px + off(hx), py + off(vy));   // the shallows only in the corner, deep round two sides
-    else if (n >= 1) { if (hx) pc(mix, hx < 0, false, false, px + off(hx), py); else pc(mix, false, vy < 0, true, px, py + off(vy)); }   // a straight stretch facing the deep
-    else for (const [ax, ay] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (deep(i + ax, j + ay)) { pc('inner', ax < 0, ay < 0, false, px + off(ax), py + off(ay)); break; }   // deep only past the corner
-  }
-}
-// water-edge-4 (owner #110: "that transition between shallow water and deep water needs improvement"): where the place's shallows meet wide water beside it, the art director's four signed 12 px edge pieces
-// (art/water-edge/, mibi-art ledger 6d4259b3f1 run_a, 82c8c57c63 run_b, 5487091ba2 inner, 9197e178fe outer; byte for byte) lie ON the place's last shallow column, 12 screen px at a time at the signed mock's offset
-// (7 px inside the place, 5 over the block): run_a / run_b mixed by seed, the corner pieces where the edge turns. Only the pieces' flat shallow body (#1f9d8f) is left clear, so the place's own water shows under them,
-// and their deep (#142650) over the block, so the block's own water shows there. Nothing else on the water changes.
-const WATER_EDGE_FILES = ['run_a', 'run_b', 'inner', 'outer'], WATER_EDGE = { a: {}, b: {} }, WATER_EDGE_ORI = new Map();
-async function loadWaterEdgeArt() {
-  try {
-    if (typeof Image === 'undefined') return;
-    await Promise.all(WATER_EDGE_FILES.map(n => pixelsOf(vurl(new URL('./art/water-edge/', location.href).href + n + '.png')).then(async px => {
-      for (const v of ['b']) {
-        const d = new Uint8ClampedArray(px.data);
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] === 0x1f && d[i + 1] === 0x9d && d[i + 2] === 0x8f) d[i + 3] = 0;   // the flat shallow body: the place's water shows
-          else if (v === 'b' && d[i] === 0x14 && d[i + 1] === 0x26 && d[i + 2] === 0x50) d[i + 3] = 0;   // the deep, where it lies over the block: the block's water shows
-        }
-        const c = document.createElement('canvas'); c.width = px.width; c.height = px.height;
-        c.getContext('2d').drawImage(await createImageBitmap(new ImageData(d, px.width, px.height), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), 0, 0);
-        WATER_EDGE[v][n] = c;
-      } })));
-  } catch (e) { console.warn('the water edge pieces did not load', e); }
-}
-// a piece turned for its side: the files have the shallows west, the deep east; tr swaps x and y, fx / fy mirror (whole pixels)
-function weOriented(v, name, fx, fy, tr) {
-  const k = v + name + (fx ? 'x' : '') + (fy ? 'y' : '') + (tr ? 't' : ''); let c = WATER_EDGE_ORI.get(k);
-  if (!c) { const src = WATER_EDGE[v][name], n = src.width; c = document.createElement('canvas'); c.width = c.height = n;
-    const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(fx ? n : 0, fy ? n : 0); q.scale(fx ? -1 : 1, fy ? -1 : 1); if (tr) q.transform(0, 1, 1, 0, 0, 0); q.drawImage(src, 0, 0);
-    WATER_EDGE_ORI.set(k, c); }
-  return c;
-}
-// water-edge-5 (owner #110, AD: "big wander from the front, soft lip from the pieces"): the wide water beside the place begins with a seeded front. Row by row (one row = one tile of the view) the place's shallow water
-// tile runs 1 to 3 tiles in over the block (a seeded walk of the cell's key, at most one tile change between rows), and the signed pieces are its lip: run_a / run_b on the straight stretches, inner and outer
-// corners where the front steps. The pieces are laid on a 12 px grid whatever the view's tile (48 walking pan, 12 Call peek, 8 large-place peek), 7 px inside the shallows and 5 over the deep, as in the signed mock.
-// The land strip's straight cut at the same block ends in the same front: the front starts at the picture's edge whatever lies there. Nothing else on the water changes.
-const PEEK_FRONT = new Map();
-function peekFrontDepths(key, n) {   // n rows: depth 1..3 tiles, one tile at most from the row before
-  const d = []; let cur = 1 + hash('peekfront', key, 0) % 3;
-  for (let k = 0; k < n; k++) { const s = hash('peekfront', key, k + 1) % 3; cur = Math.max(1, Math.min(3, cur + (s === 0 ? -1 : s === 1 ? 0 : 1))); d.push(cur); }
-  return d;
-}
-// water-edge-6 (AD: "draw the front's shallows with the place's own shallow-water tile; end the land strip with the place's own shore lip"): the front's shallows are the place's own ground,
-// drawn by its own view (bk.drawGround, the same light table as the place: none by day, the clear light's table under a storm cover) from a shallow cell of the place with shallow all round it;
-// the land strip ends in the place's own shore lip: a south-facing lip window cut from the same ground (land above, water below), turned to face this side. Nothing is drawn in code.
-function frontSources(lay, bk, Tp) {
-  const clock = motion() ? NOW : 0, wl = warmLightLevel(lay), cl = clockLevel(lay), lvl = wl ? stormGrade(cl) : cl, ck = ['pf6', lay.key, Tp, bk.cache.frameKey(clock), lvl].join('|');
-  let s = PEEK_FRONT.get(ck); if (s) return s;
-  const at = (x, y) => x < 0 || y < 0 || x >= lay.w || y >= lay.h ? -1 : lay.tiles[y * lay.w + x], wat = (x, y) => at(x, y) === T.WATER, wet = t => t === T.WATER || t === T.DEEP || t === T.STEP || t === T.WADE || t === -1;
-  const keepLast = bk.last, keepState = bk.state, light = bk.lightFor({ veiled: () => false, foggedFar: () => false, level: () => lvl }, 'front|' + lay.key), lightV = bk.lightFor({ veiled: () => true, foggedFar: () => false, level: () => lvl }, 'frontV|' + lay.key); bk.state = keepState;   // lightV: where the place's own edge is still under the survey veil, the front takes the veil too
-  const cut = (wx, wy, veil) => { const c = document.createElement('canvas'), tmp = document.createElement('canvas'); c.width = c.height = Tp; tmp.width = tmp.height = 48;
-    bk.drawGround(tmp.getContext('2d'), 0, 0, { x: wx, y: wy, w: 48, h: 48 }, clock, veil ? lightV : light); bk.last = keepLast;
-    const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(tmp, 0, 0, 48, 48, 0, 0, Tp, Tp); return c; };
-  s = { water: [], waterV: [], lip: null, ck };
-  for (let y = 1; y < lay.h - 1 && s.water.length < 4; y++) for (let x = 1; x < lay.w - 1 && s.water.length < 4; x++) {
-    let all = true; for (let j = -1; j <= 1 && all; j++) for (let i = -1; i <= 1; i++) if (!wat(x + i, y + j)) { all = false; break; }
-    if (all && (x + 2 * y) % 3 === 0) { s.water.push(cut((x - bk.ox) * 48, (y - bk.oy) * 48)); s.waterV.push(cut((x - bk.ox) * 48, (y - bk.oy) * 48, true)); } }
-  for (let y = 1; y < lay.h - 1 && !s.lip; y++) for (let x = 1; x < lay.w - 1 && !s.lip; x++) {
-    if (!wet(at(x, y)) && !wet(at(x - 1, y)) && !wet(at(x, y - 1)) && !wet(at(x - 1, y - 1)) && wat(x, y + 1) && wat(x - 1, y + 1)) s.lip = cut((x - bk.ox) * 48 - 24, (y + 1 - bk.oy) * 48 - 24); }
-  PEEK_FRONT.set(ck, s); return s;
-}
-// water-edge-7 (AD / lead: "the veil's dither and the cloud shadows stop on a straight line at the old place edge"): in the walking view the front's shallows carry the place's own veil on: the place's last 3 tiles
-// beside the front, taken as its own view draws them, are turned about the picture's edge. Where the place's ground is under the survey veil (its light with the veil and without it differ) the front's
-// veiled shallow tile (same picture pixel grid, so the dither dots continue) shows; the edge veil's cloud shadow (the place's own veil picture) is laid over the same band. Only the shallows; nothing is drawn in code.
-function frontVeil(lay, bk, dx, dy, src, pox, poy, x0, y0) {
-  const F = RT.frontFns; if (!F || F.key !== lay.key || !src.water.length) return null;
-  const keepState = bk.state, keepLast = bk.last, real = bk.lightFor(F, lay.key), side = (dx ? 'x' : 'y') + (dx > 0 || dy > 0 ? 'p' : 'n');
-  const B = 144, PW = bk.place.w * 48, PH = bk.place.h * 48, east = dx > 0, south = dy > 0;
-  const win = dx ? { x: east ? PW - B : 0, y: 0, w: B, h: PH } : { x: 0, y: south ? PH - B : 0, w: PW, h: B };
-  const flip = q => { if (dx) { q.translate(B, 0); q.scale(-1, 1); } else { q.translate(0, B); q.scale(1, -1); } };
-  const mk = () => { const c = document.createElement('canvas'); c.width = win.w; c.height = win.h; return c; };
-  const lc = real.we7 || (real.we7 = {});
-  let M = lc['m' + side];
-  if (!M) {
-    const clr = bk.lightFor(Object.assign({}, F, { veiled: () => false }), 'frontC|' + lay.key); bk.state = keepState;
-    const ca = mk(), cc = mk(), qa = ca.getContext('2d'), qc = cc.getContext('2d');
-    bk.drawGround(qa, 0, 0, win, 0, real); bk.drawGround(qc, 0, 0, win, 0, clr); bk.last = keepLast;
-    const da = qa.getImageData(0, 0, win.w, win.h), dc = qc.getImageData(0, 0, win.w, win.h), a = da.data, c = dc.data;
-    M = mk(); const qm = M.getContext('2d');   // the mask: the ground's own (opaque) pixels wherever the veil changed it, copied in runs along each row; only its alpha is used
-    for (let y = 0; y < win.h; y++) for (let x = 0, run = -1; x <= win.w; x++) {
-      const i = (y * win.w + x) * 4, d = x < win.w && (a[i] !== c[i] || a[i + 1] !== c[i + 1] || a[i + 2] !== c[i + 2]);
-      if (d && run < 0) run = x; else if (!d && run >= 0) { qm.drawImage(ca, run, y, x - run, 1, run, y, x - run, 1); run = -1; } }
-    lc['m' + side] = M;
-  }
-  const ok = ['o', side, src.ck, bk.veilKey || ''].join('|'); let O = lc[ok];
-  if (!O) {
-    const ox_ = dx ? (east ? x0 : x0 - B) : pox, oy_ = dx ? poy : (south ? y0 : y0 - B), cv = mk(), q = cv.getContext('2d'); q.imageSmoothingEnabled = false;
-    for (let ty = Math.floor((oy_ - poy) / 48); ty * 48 + poy < oy_ + win.h; ty++) for (let tx = Math.floor((ox_ - pox) / 48); tx * 48 + pox < ox_ + win.w; tx++) q.drawImage(src.waterV[hash('wfront', lay.key, tx, ty) % src.water.length], pox + tx * 48 - ox_, poy + ty * 48 - oy_);
-    q.globalCompositeOperation = 'destination-in'; q.save(); flip(q); q.drawImage(M, 0, 0); q.restore();
-    q.globalCompositeOperation = 'source-over';
-    if (bk.veilPlan && bk.veilCv && bk.veilKey) { q.save(); flip(q); q.drawImage(bk.veilCv, win.x, win.y, win.w, win.h, 0, 0, win.w, win.h); q.restore(); }
-    O = lc[ok] = { cv, x: ox_, y: oy_ };
-  }
-  return O;
-}
-// r: the water cell's rectangle in the view, (dx, dy): which side of the place it lies, Tp: the view's tile, ap: tiles of the place's picture past its cell on this side (the apron), lay / bk: the place and its view, (pox, poy): the picture's top-left in the view
-function peekWaterFront(r, dx, dy, Tp, key, ap, lay, bk, pox, poy) {
-  const B = WATER_EDGE.b; if (!B.run_a || !B.run_b || !B.inner || !B.outer) return;
-  const U = 12, along = dx ? r.h : r.w, n = Math.ceil(along / Tp), nv = Math.ceil(along / U), dep = peekFrontDepths(key, n);
-  // water-edge-9 (AD #115: "step the front on the signed pieces' 12 px grid, at most one piece per row; the mean line drifts 1-4 tiles off the place edge"): the depth in 12 px units is a seeded walk of
-  // one row = one unit, at most one unit in or out between rows, kept between 1 and 4 tiles; a slow target (one per 3 tiles, from the tile depths of the cell's key) leads it, so the mean line drifts along the run.
-  const lo = Math.max(1, Math.round(Tp / U)), hi = Math.max(lo + 1, Math.round(4 * Tp / U)), D = []; let cur = Math.round(dep[0] * Tp / U);
-  for (let v = 0; v < nv; v++) {
-    const tgt = Math.max(lo, Math.min(hi, Math.round((1 + (dep[Math.min(n - 1, Math.floor(v * U / Tp / 3) * 3)] - 1) * 1.5) * Tp / U)));   // a target of 1, 2.5 or 4 tiles
-    const r = hash('wfront9', key, v) % 4, s = cur < tgt ? (r === 0 ? 0 : 1) : cur > tgt ? (r === 0 ? 0 : -1) : (r === 0 ? 1 : r === 1 ? -1 : 0);
-    cur = Math.max(lo, Math.min(hi, cur + s)); D.push(cur);
-  }
-  const dAt = v => D[Math.max(0, Math.min(nv - 1, v))];
-  const src = frontSources(lay, bk, Tp); if (!src.water.length) return;
-  // the front's start: the place picture's edge on this side (u = 0), growing away from the place
-  const sx = Math.sign(dx), sy = Math.sign(dy), x0 = dx > 0 ? r.x + ap * Tp : dx < 0 ? r.x + r.w - ap * Tp : r.x, y0 = dy > 0 ? r.y + ap * Tp : dy < 0 ? r.y + r.h - ap * Tp : r.y;
-  const cellAt = (u, v) => ({ x: dx > 0 ? x0 + u * U : dx < 0 ? x0 - (u + 1) * U : x0 + v * U, y: dy > 0 ? y0 + u * U : dy < 0 ? y0 - (u + 1) * U : y0 + v * U });
-  g.imageSmoothingEnabled = false;
-  const VL = Tp === 48 ? frontVeil(lay, bk, dx, dy, src, pox, poy, x0, y0) : null;   // the walking view: the place's own veil and cloud shadow carried over the shallows (the peeks keep the tile's veil)
-  for (let v = 0; v < nv; v++) {   // the shallows: the tile, laid to the front's depth in this row
-    const a = cellAt(0, v), w = D[v] * U, bx = dx > 0 ? a.x : dx < 0 ? a.x + U - w : a.x, by = dy > 0 ? a.y : dy < 0 ? a.y + U - w : a.y;
-    g.save(); g.beginPath(); g.rect(bx, by, dx ? w : U, dy ? w : U); g.clip();
-    const ex = dx ? w : U, ey = dy ? w : U;
-    for (let ty = Math.floor((by - poy) / Tp); ty * Tp + poy < by + ey; ty++) for (let tx = Math.floor((bx - pox) / Tp); tx * Tp + pox < bx + ex; tx++) { const t = dx ? ty : tx, ex = dx > 0 ? bk.place.w - 1 : 0, ey = dy > 0 ? bk.place.h - 1 : 0, lx = Math.max(0, Math.min(lay.w - 1, (dx ? ex : t) + bk.ox)), ly = Math.max(0, Math.min(lay.h - 1, (dy ? ey : t) + bk.oy));
-      g.drawImage((!VL && !isSeen(lay.key, lx, ly) ? src.waterV : src.water)[hash('wfront', lay.key, tx, ty) % src.water.length], pox + tx * Tp, poy + ty * Tp); }   // the place's own shallow tile, on the picture's tile grid; under the survey veil where the place's own edge is
-    if (VL) g.drawImage(VL.cv, VL.x, VL.y);
-    g.restore();
-  }
-  if (src.lip) {   // the land strip's end: where the place's own edge cell is land, its shore lip (turned to face this side) ends it, a tile along the strip
-    const nA = dx ? bk.place.h : bk.place.w, landAt = t => { const ex = dx > 0 ? bk.place.w - 1 : 0, ey = dy > 0 ? bk.place.h - 1 : 0;
-      const lx = Math.max(0, Math.min(lay.w - 1, (dx ? ex : t) + bk.ox)), ly = Math.max(0, Math.min(lay.h - 1, (dy ? ey : t) + bk.oy)), tt = lay.tiles[ly * lay.w + lx]; return !(tt === T.WATER || tt === T.DEEP || tt === T.STEP || tt === T.WADE); };
-    const o = document.createElement('canvas'); o.width = o.height = Tp; const q = o.getContext('2d'); q.imageSmoothingEnabled = false;
-    if (dy < 0) { q.translate(0, Tp); q.scale(1, -1); } else if (dx) { if (dx < 0) { q.translate(Tp, 0); q.scale(-1, 1); } q.transform(0, 1, 1, 0, 0, 0); }
-    q.drawImage(src.lip, 0, 0);
-    for (let t = 0; t < nA; t++) if (landAt(t)) g.drawImage(o, dx > 0 ? x0 : dx < 0 ? x0 - Tp : pox + t * Tp, dy > 0 ? y0 : dy < 0 ? y0 - Tp : poy + t * Tp);
-  }
-  const place = (name, fx, fy, tr, x, y) => g.drawImage(weOriented('b', name, fx, fy, tr), x, y);
-  for (let v = 0; v < nv; v++) for (let u = 0; u < D[v]; u++) {   // the lip: the pieces on the front's last cells, by which of the cell's sides lie in the deep
-    const eU = u + 1 >= D[v], lo = u >= dAt(v - 1), hi = u >= dAt(v + 1), dgLo = u + 1 >= dAt(v - 1), dgHi = u + 1 >= dAt(v + 1);
-    if (!eU && !lo && !hi && !dgLo && !dgHi) continue;
-    const a = cellAt(u, v), mix = hash('wedge', key, v) % 2 ? 'run_b' : 'run_a', side = lo ? -1 : 1;   // side: toward lower or higher rows along the front
-    const vx = dy ? side : 0, vy = dx ? side : 0;   // the deep's direction when it lies to the side, as a vector in the view
-    const off = (s) => s > 0 ? 5 : s < 0 ? -5 : 0;
-    if (eU && (lo || hi)) place('outer', (dx ? sx : vx) < 0, (dx ? vy : sy) < 0, false, a.x + off(dx ? sx : vx), a.y + off(dx ? vy : sy));   // the shallows only in the corner, deep round the other two sides
-    else if (eU) place(mix, sx < 0, sy < 0, !!dy, a.x + off(sx), a.y + off(sy));   // a straight stretch facing the deep: the files as they are, mirrored, or turned
-    else if (lo || hi) place(mix, vx < 0, vy < 0, !!dx, a.x + off(vx), a.y + off(vy));   // the front's step: a run along it
-    else { const dgs = dgLo ? -1 : 1; place('inner', (dx ? sx : dgs) < 0, (dx ? dgs : sy) < 0, false, a.x + off(dx ? sx : dgs), a.y + off(dx ? dgs : sy)); }   // deep only past the corner
-  }
-}
-// The map's unseen land (src/render/landpaint.mjs): ink under sparse night dots, the Bayer matrix on the screen's pixels, so cells of unlike sizes join with no seam.
-function peekFog(x, y, w, h) { R(x, y, w, h, C.ink); ditherFill(x, y, w, h, 'night', 3); }
-// owner #178 / #141: the dark of the look-around (the slots peekFog fills: land not seen, a place not here yet, past the realm's edge, and all beyond the nine cells) meets the seen land on the signed soft edge, not the slot's
-// straight line: the look-around's runs along the sides, the map's rounded corners at the corners (src/render/fogedge.mjs), laid on the seen side, over the picture and under the marks. The slots are the place's cell size; (0,0) is the place.
+// The window's dark: the map's unseen land (src/render/landpaint.mjs), ink under sparse night dots, the Bayer matrix on the screen's pixels, so cells of unlike sizes join with no seam.
+// night: the walking view at night, where all beyond the lamp is the dark's dither: the palette's darkest under the ink that shows through it, so the fog is no lighter than the ground beside it.
+function peekFog(x, y, w, h, night) { R(x, y, w, h, night ? C.void : C.ink); ditherFill(x, y, w, h, night ? 'ink' : 'night', night ? 6 : 3); }
+// owner #178 / #141: in the look-around a dark cell (v.dark: nothing of it seen, a place not here yet, past the realm's edge, and all beyond the nine cells) meets the seen land on the signed soft edge, not the
+// cell's straight side: the look-around's runs along the sides, the map's rounded corners at the corners (src/render/fogedge.mjs), laid on the seen side, over the picture and under the marks. A piece is the
+// window's dark itself (peekFog's ink and night dots, on the screen's Bayer grid: baked per phase of where it lies), so it shows only where it covers seen land. The slots are the place's cell size; (0,0) is the place.
 const FE_PB = new WeakMap(); let feId = 0;
-function fogPiece(it) {
+function fogPiece(it, sx, sy) {
   let e = FE_PB.get(it.m); if (!e) { e = { id: feId++ }; FE_PB.set(it.m, e); }
-  return art('fe3|' + e.id + ':' + it.cw + 'x' + it.ch, () => { const pb = new PB(it.cw, it.ch); for (let y = 0; y < it.ch; y++) for (let x = 0; x < it.cw; x++) { const q = it.m[y * it.w + x]; if (q) pb.set(x, y, C.night); } return pb; });   // the look-around's dark is flat night: the map corners' ink dots take it too
-}
-// pr701-fix-1 (the AD's floating scraps): where the dark lies beside the place, the place picture's apron past its cell is not drawn (the dark's edge sits on the cell's side and eats the rim), so no bits of it hang in the dark.
-function peekApronCut(v, ox, oy, W, H, cx0, cy0, cw, ch) {
-  if (!FOGEDGE || !v.dark) return;
-  const d = k => v.dark.has(k);
-  if (d('0,-1') && cy0 > oy) R(ox, oy, W, cy0 - oy, C.night);
-  if (d('0,1') && cy0 + ch < oy + H) R(ox, cy0 + ch, W, oy + H - cy0 - ch, C.night);
-  if (d('-1,0') && cx0 > ox) R(ox, oy, cx0 - ox, H, C.night);
-  if (d('1,0') && cx0 + cw < ox + W) R(cx0 + cw, oy, ox + W - cx0 - cw, H, C.night);
+  const ax = sx & 3, ay = sy & 3;
+  return art('fe4|' + e.id + ':' + it.cw + 'x' + it.ch + '@' + ax + ay, () => { const pb = new PB(it.cw, it.ch); for (let y = 0; y < it.ch; y++) for (let x = 0; x < it.cw; x++) if (it.m[y * it.w + x]) pb.set(x, y, BAYER[((y + ay) & 3) * 4 + ((x + ax) & 3)] < 3 ? C.night : C.ink); return pb; });
 }
 function peekFogEdges(v, cx0, cy0, cw, ch) {
   if (!FOGEDGE || !v.dark) return;
   for (const it of fogEdges({ dark: (i, j) => i < -1 || i > 1 || j < -1 || j > 1 || v.dark.has(i + ',' + j), I0: -1, I1: 1, J0: -1, J1: 1, csx: cw, csy: ch, runs: FOGEDGE.peek.runs, outer: FOGEDGE.map.outer, inner: FOGEDGE.map.inner })) {
-    blit(fogPiece(it), cx0 + it.x, cy0 + it.y);
+    blit(fogPiece(it, cx0 + it.x, cy0 + it.y), cx0 + it.x, cy0 + it.y);
   }
 }
-// The whole place at 24 px (RT.view: 'look' as seen so far, 'peek' while Call is held). A find draws no whole view: its spot and card stand over the walking view (drawPatch).
-function drawWhole(t) {
+// The look-around (RT.view: 'look' from the menu, 'peek' while Call is held): the place and half of each neighbour (#168), one window of cells at half the whole picture's tile (8 px for a place
+// larger than 18 x 22, else 12), centred on the place's own cell, under the day's clear light. Its dark is one dark, the map's fog: it shows wherever nothing is drawn (a cell not seen, a tile
+// not lifted). A find draws no look-around: its spot and card stand over the walking view (drawPatch).
+function drawLookAround() {
   const v = RT.view, P = S.exp && S.exp.patch;
   if (!P || P.key !== v.key || (v.until && performance.now() >= v.until)) { RT.view = null; return; }
   const lay = layout(v.key), bk = bakedView(lay), live = curLive();
   if (!bk) { RT.view = null; return; }
-  const T = bk.wholeSize();   // 16 for a place larger than 18 x 22 (the kit's own pixel), 24 for today's places
-  // The peek (call-zoom-wide-1) shows the place at half the whole picture's tile (12 or 8 px: a 2:1 step of the 24 / 16 px picture, no smoothing), so it and half of each
-  // neighbour fill the view: twice the place in each direction. Look keeps the whole place at T.
-  const wide = v.kind === 'peek' || v.kind === 'look', Tp = wide ? T >> 1 : T;   // (#168) Look around frames the place and half of each neighbour, as the hold does
-  // (call-zoom-wide-3) the peek centres on the CELL (lay.w x lay.h), not on the picture with its apron, so half of each neighbour shows on all four sides
-  const el = TEST.at != null ? TEST.at : NOW - v.at, W = bk.place.w * Tp, H = bk.place.h * Tp,
-    ox = wide ? Math.round(SCR_W / 2 - (lay.w / 2 - bk.ox) * Tp) : (SCR_W - W) >> 1, oy = wide ? VIEW_Y + Math.round(VIEW_H / 2 - (lay.h / 2 - bk.oy) * Tp) : VIEW_Y + ((VIEW_H - H) >> 1);   // (call-zoom-wide-4) the cell's middle stands (w/2 - ox) tiles into the picture, ox being the apron's -1
-  const tp = (x, y) => ({ x: ox + (x - bk.ox) * Tp + Tp / 2, y: oy + (y - bk.oy) * Tp + Tp / 2 });
-  R(0, VIEW_Y, SCR_W, VIEW_H, C.ink);
-  v.cv = v.cv || wholeFor(lay, bk); const cv = v.cv;
-  if (wide) { clipView(); try { const owed = drawPeekNeighbours(v, lay, ox, oy, W, H, Tp); g.imageSmoothingEnabled = false; g.drawImage(cv, ox, oy, W, H); peekApronCut(v, ox, oy, W, H, ox - bk.ox * Tp, oy - bk.oy * Tp, lay.w * Tp, lay.h * Tp); peekFogEdges(v, ox - bk.ox * Tp, oy - bk.oy * Tp, lay.w * Tp, lay.h * Tp); if (owed) text(landLine(), SCR_W / 2, VIEW_Y + (VIEW_H >> 1) - 7, C.bone, 2, 'center'); } finally { g.restore(); } }
-  else g.drawImage(cv, ox, oy);
+  const Tp = bk.wholeSize() >> 1, x0 = Math.round(SCR_W / 2 - lay.w / 2 * Tp), y0 = VIEW_Y + Math.round(VIEW_H / 2 - lay.h / 2 * Tp);
+  const tp = (x, y) => ({ x: x0 + x * Tp + Tp / 2, y: y0 + y * Tp + Tp / 2 });
+  clipView();
+  try {
+    const r = windowCells(v, lay, [[0, 0], ...PEEK_DIRS], { T: Tp, x0, y0, mask: placeEdge(lay, (x, y) => liftedAt(lay, x, y), lay.w, lay.h), lamp: null, level: () => 0 });
+    drawWindow(g, r.cells, { T: Tp, clockMs: 0, mk: PL.mk, make: 2, dark: () => peekFog(0, VIEW_Y, SCR_W, VIEW_H) });
+    for (const c of r.cells) if (c.lay !== lay) peekFruit(c.key, c.lay, (x, y) => ({ x: c.at.x + x * Tp, y: c.at.y + y * Tp }), Tp);
+    v.dark = r.dark; peekFogEdges(v, x0, y0, lay.w * Tp, lay.h * Tp);
+    if (r.owed) text(landLine(), SCR_W / 2, VIEW_Y + (VIEW_H >> 1) - 7, C.bone, 2, 'center');
+  } finally { g.restore(); }
   const found = walkedCell(lay.cell);
   // the marks, drawn in this order: what is still there to take, then the partner as its kind, then you on top (the desk's look-view art)
-  const marks = () => {
-    if (v.kind === 'peek') { clipView(); try { peekFruit(lay.cell, lay, (x, y) => { const r = tp(x, y); return { x: r.x - Tp / 2, y: r.y - Tp / 2 }; }, Tp); } finally { g.restore(); } }   // (call-probe-marks-1) the Probe's reach line, then the bushes with fruit and the fruit on the ground the walk shows, at this view's tile
-    if ((v.kind === 'look' && found) || v.kind === 'peek') for (const it of (v.kind === 'peek' ? leftItemsAll(lay.cell).filter(i => FINDS.includes(i.k) || i.k === 'fruit') : leftItems(lay.cell)).sort((a, b) => a.y - b.y)) { if (it.cave) continue; const r = tp(it.x, it.y), f = motion() ? String(1 + Math.floor(NOW / 300) % 2) : 'still';
-      if (it.k === 'strike') { const pc = propPiece('strike-mark-unread-' + (f === '2' ? 2 : 1)); if (pc.w > 1) blit(pc, Math.round(r.x - pc.w / 2), Math.round(r.y - pc.h / 2), 0, hash(it.x, it.y, 9) % 2 === 1); continue; }   // the same piece the walk draws (the desk's look-take-strike picture is a slot)
-      lookMark(`look-take-${it.k}-${f}`, 'take', r.x, r.y, Tp); }
-    if (live && live.pt && S.exp.pt) { const m = tp(live.pt.x, live.pt.y), pm = mibiById(S.exp.pt.id); lookMark(partnerMark(S.exp.pt.sp, !!pm && !isAdult(pm)), 'partner', m.x, m.y, Tp); }   // the partner as its kind, under the you-mark
-    { const e = tp(P.x, P.y); lookMark(motion() ? 'you-here-pulse-' + (1 + Math.floor(NOW / 400) % 2) : 'you-here-still', 'you', e.x, e.y, Tp); }
-  };
-  marks();
+  if (v.kind === 'peek') { clipView(); try { peekFruit(lay.cell, lay, (x, y) => { const r = tp(x, y); return { x: r.x - Tp / 2, y: r.y - Tp / 2 }; }, Tp); } finally { g.restore(); } }   // (call-probe-marks-1) the bushes with fruit and the fruit on the ground the walk shows, at this view's tile
+  if ((v.kind === 'look' && found) || v.kind === 'peek') for (const it of (v.kind === 'peek' ? leftItemsAll(lay.cell).filter(i => FINDS.includes(i.k) || i.k === 'fruit') : leftItems(lay.cell)).sort((a, b) => a.y - b.y)) { if (it.cave) continue; const r = tp(it.x, it.y), f = motion() ? String(1 + Math.floor(NOW / 300) % 2) : 'still';
+    if (it.k === 'strike') { const pc = propPiece('strike-mark-unread-' + (f === '2' ? 2 : 1)); if (pc.w > 1) blit(pc, Math.round(r.x - pc.w / 2), Math.round(r.y - pc.h / 2), 0, hash(it.x, it.y, 9) % 2 === 1); continue; }   // the same piece the walk draws (the desk's look-take-strike picture is a slot)
+    lookMark(`look-take-${it.k}-${f}`, 'take', r.x, r.y, Tp); }
+  if (live && live.pt && S.exp.pt) { const m = tp(live.pt.x, live.pt.y), pm = mibiById(S.exp.pt.id); lookMark(partnerMark(S.exp.pt.sp, !!pm && !isAdult(pm)), 'partner', m.x, m.y, Tp); }   // the partner as its kind, under the you-mark
+  { const e = tp(P.x, P.y); lookMark(motion() ? 'you-here-pulse-' + (1 + Math.floor(NOW / 400) % 2) : 'you-here-still', 'you', e.x, e.y, Tp); }
 }
 // (call-probe-marks-1, owner #55) The walk's own pieces, a bush with fruit and a fruit on the ground, drawn in the held view at its tile size Tp (nearest-pixel, as the whole view is) wherever the
 // ground is seen. at(x, y): the tile's top-left on the screen. Never under the veil: a place never walked has none seen, and a tile still veiled shows nothing.
@@ -6237,7 +5921,7 @@ function drawPatchBody(t) {
   const W = (x) => x - camX, H = (y) => VIEW_Y + y - camY;   // tile origins and code overlays
   const SX = (x) => W(x) + o.x, SY = (y) => H(y) + o.y;       // 32 px sprites: bottom-aligned and centred in the cell
   const PX = q => (ts === 48 ? q.rx : q.x), PY = q => (ts === 48 ? q.ry : q.y);   // at 48 every reader takes the whole-pixel position; at 32 main's
-  const tileFor = (i, sl) => ts === 48 ? tile48(lay, i, fr, sl) : tilePB(lay, i, fr), keyFor = (i) => ts === 48 ? tile48Key(lay, i, fr) : tileKey(lay, i, fr);
+  const tileFor = (i, sl) => ts === 48 ? tile48(lay, i, fr, sl) : tilePB(lay, i, fr);
   RT.plScr = { x: W(PX(RT.pl)) + (ts >> 1), y: H(PY(RT.pl)) + (ts >> 1) };
   RT.gridScr = { x: W(0), y: H(0) };   // where the page's tile (0, 0) corner sits on the screen, from the camera: edge props follow the ground, not the sliding pawn
   RT.softScr = []; for (let i = 0; i < lay.w * lay.h; i++) { const tt = lay.tiles[i]; if (tt === T.WADE || tt === T.SCREE || tt === T.BANK) RT.softScr.push({ x: W((i % lay.w) * ts), y: H(((i / lay.w) | 0) * ts), w: ts, h: ts }); }   // the crossing tiles: the message box keeps off them
@@ -6248,9 +5932,8 @@ function drawPatchBody(t) {
   const lightAt = lay.cave ? caveLight(lay, live, P) : null;
   // fog bank: sight is 4 tiles (6 with a glowing partner); beyond it the land takes the fog table and nothing else shows
   const sight = sightR(lay), inS = (x, y) => sight >= 99 || Math.hypot(x - P.x, y - P.y) <= sight + .5;
-  const lampDark = !lay.cave && nightNow();   // night step 4: beyond the lamp the ground takes the night veil (the cave light's method outdoors: the veil's 4x4 dither edge)
   const pu = FX.pulse && FX.pulse.key === P.key && FX.pulse.lifted && motion() && NOW - FX.pulse.at < CALL_MS ? FX.pulse : null, puR = pu ? pu.r * (NOW - pu.at) / CALL_MS : 0;
-  const shown = (x, y) => isSeen(P.key, x, y) && !(pu && pu.lifted.has(y * lay.w + x) && (x - pu.x) ** 2 + (y - pu.y) ** 2 > (puR + .5) ** 2);
+  const shown = (x, y) => isSeen(P.key, x, y) && !(pu && x >= 0 && x < lay.w && pu.lifted.has(y * lay.w + x) && (x - pu.x) ** 2 + (y - pu.y) ** 2 > (puR + .5) ** 2);
   const see = (x, y) => inS(x, y) && shown(x, y);   // the veil hides what stands on a tile until a Call
   // a tile's light without the fog: 1 under the storm or inside the approaching band's columns, else 0 (the fog edge's clear side takes this)
   const clockLv = clockLevel(lay);
@@ -6272,70 +5955,30 @@ function drawPatchBody(t) {
   // tile map
   const r = visTiles(v, cam);
   const sgGrid = new Map(), inSG = (x, y) => { const k = y * lay.w + x; let v = sgGrid.get(k); if (v === undefined) { v = inS(x, y); sgGrid.set(k, v); } return v; };
-  // seen, per tile, read once per frame (off the place counts as seen, so edges never fade into the border)
-  const uvGrid = new Map(), uvAt = (x, y) => { if (x < 0 || y < 0 || x >= lay.w || y >= lay.h) return true; const k = y * lay.w + x; let v = uvGrid.get(k); if (v === undefined) { v = shown(x, y); uvGrid.set(k, v); } return v; };
+  // seen, per tile, read once per frame (a tile past the place's edge is the neighbour's, by the same read; a place with no baked view has no apron, and its edge tiles never fade into the border)
+  const uvGrid = new Map(), uvAt = (x, y) => { if (!fogBk && (x < 0 || y < 0 || x >= lay.w || y >= lay.h)) return true; const k = (y + 16) * 128 + x + 16; let v = uvGrid.get(k); if (v === undefined) { v = shown(x, y); uvGrid.set(k, v); } return v; };
   const lvGrid = new Map(), lvAt = (x, y) => { const k = (y + 2) * 64 + x + 2; let v = lvGrid.get(k); if (v === undefined) { v = lightAt(x, y); lvGrid.set(k, v); } return v; };
-  // eighth grids (48 px only): the place's tile far bits opened by eighthGrid, rebuilt only when the bits change, kept on the layout. Drawing only: built from
-  // the rule's per-tile result, never fed back. For a tile, blockE gives its edge canvas key and the 16 masks of its eighths, or null when its 6 × 6 block is all near or all far.
-  const eighths = (which, farT) => { const bits = new Uint8Array(lay.w * lay.h); for (let y = 0; y < lay.h; y++) for (let x = 0; x < lay.w; x++) bits[y * lay.w + x] = farT(x, y) ? 1 : 0;
-    const kept = lay.eg || (lay.eg = {}), e = kept[which]; if (e && e.bits.every((v, k) => v === bits[k])) return e.grid;
-    const grid = eighthGrid(bits, lay.w, lay.h); kept[which] = { bits, grid }; return grid; };
-  const blockE = (grid, tx, ty) => { const EW = 4 * lay.w, EH = 4 * lay.h, b = new Uint8Array(36); let ones = 0, own = 0, ring = 0, no = 0, nr = 0;
-    for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const ex = 4 * tx - 1 + i, ey = 4 * ty - 1 + j, v = ex >= 0 && ey >= 0 && ex < EW && ey < EH ? grid[ey * EW + ex] : 0; b[j * 6 + i] = v; ones += v;
-      if (i >= 1 && i <= 4 && j >= 1 && j <= 4) own |= v << no++; else ring |= v << nr++; }
-    if (ones === 0 || ones === 36) return null;
-    const ms = []; for (let j = 1; j <= 4; j++) for (let i = 1; i <= 4; i++) { let m = b[j * 6 + i] ? 256 : 0; NB9.forEach(([dx, dy], k) => { if (b[(j + dy) * 6 + i + dx]) m |= 1 << k; }); ms.push(m); }
-    return { key: own.toString(36) + '.' + ring.toString(36), ms }; };
   const bk = bakedView(lay), bandOn = !!bk && ts === 48 && darkW > 0, bclk = motion() ? NOW : 0, bOrg = bk ? { x: bk.ox * 48 - camX, y: VIEW_Y + bk.oy * 48 - camY } : null;   // a baked place: the ground, props and canopy come from places/src/page.mjs
-  const fogE = ts === 48 && fogged && !bk ? eighths('F', (x, y) => !inSG(x, y)) : null, veilE = ts === 48 && !bk ? eighths('V', (x, y) => !uvAt(x, y)) : null;
-  if (bk) { hazeSync(lay); const vp = veilPlanOf(lay); bk.setVeil(vp && vp.plan, vp ? vp.id : ''); }   // the edge veil: the coast and the sides past the Probe's reach
-  if (bk) { const lfns = { veiled: (x, y) => !uvAt(x, y), foggedFar: (x, y) => fogged && !inSG(x, y), level: (x, y) => bandOn ? clockLv : clearLight(x, y) }; RT.frontFns = Object.assign({ key: lay.key }, lfns);   // water-edge-7: the front beside the place takes this same light (its veil dither) and the edge veil's cloud shadow
-    const ls = bk.lightFor(lfns, lay.key); ls.storm = bandOn ? { darkW, left: darkLeft, seed: stormSeed, level: stormGrade(clockLv) } : null; ls.fogEdge = fogEdge;   // the soft edge: per pixel, in the ground's light pass
-    bk.drawGround(g, 0, VIEW_Y, { x: camX - bk.ox * 48, y: camY - bk.oy * 48, w: SCR_W, h: VIEW_H }, bclk, ls); }
-  if (bk && lay.rim && lay.rim.length && ART48.ready) {   // the world's edges over the baked ground: lips, faces, stairs, water bands, crossings (rimTile), lit as the props are; one blit of the cached picture
-    const cv = rimCanvas(lay, fr, tileLight, uvAt), x0 = Math.max(0, r.tx0), y0 = Math.max(0, r.ty0), x1 = Math.min(lay.w - 1, r.tx1), y1 = Math.min(lay.h - 1, r.ty1);
-    if (x1 >= x0 && y1 >= y0) g.drawImage(cv, x0 * 48, y0 * 48, (x1 - x0 + 1) * 48, (y1 - y0 + 1) * 48, W(x0 * 48), H(y0 * 48), (x1 - x0 + 1) * 48, (y1 - y0 + 1) * 48); }
-  if (bk) bk.drawVeil(g, 0, VIEW_Y, { x: camX - bk.ox * 48, y: camY - bk.oy * 48, w: SCR_W, h: VIEW_H }, bclk, overcast);
-  // the edge peek (bug #58): the neighbours, as the call-hold draws them (veiled as they stand), on the view outside the place's picture. The ground is put with putImageData, which writes
-  // transparent over anything under it, so the neighbours go after it and are clipped to outside the picture; the place, its props and the pawn slide with the same camera.
-  if (bk && (po.x || po.y)) { g.save(); g.beginPath(); g.rect(0, VIEW_Y, SCR_W, VIEW_H); g.rect(bOrg.x, bOrg.y, bk.place.w * 48, bk.place.h * 48); g.clip('evenodd');
-    try { drawWalkNeighbours(RT.pkv && RT.pkv.key === P.key ? RT.pkv : (RT.pkv = { key: P.key, nb: new Map() }), lay, bOrg.x, bOrg.y, lay.w * 48, lay.h * 48, 48); } finally { g.restore(); } }
-  if (!bk) for (let ty = r.ty0; ty <= r.ty1; ty++) for (let tx = r.tx0; tx <= r.tx1; tx++) {
-    if (tx < 0 || ty < 0 || tx >= lay.w || ty >= lay.h) { R(W(tx * ts), H(ty * ts), ts, ts, C.void); continue; }
-    if (lightAt) { const i = ty * lay.w + tx, L = lvAt(tx, ty);
-      let m = 0; if (L < 2) { const dk = (x, y) => lvAt(x, y) > L, u = dk(tx, ty - 1), r = dk(tx + 1, ty), d = dk(tx, ty + 1), l = dk(tx - 1, ty);
-        m = (u ? 1 : 0) | (r ? 2 : 0) | (d ? 4 : 0) | (l ? 8 : 0);
-        if (!u && !l && dk(tx - 1, ty - 1)) m |= 16; if (!u && !r && dk(tx + 1, ty - 1)) m |= 32; if (!d && !r && dk(tx + 1, ty + 1)) m |= 64; if (!d && !l && dk(tx - 1, ty + 1)) m |= 128; }
-      g.drawImage(m ? edgeTile(tileKey(lay, i, fr), tilePB(lay, i, fr), L, m) : tileCanvas(lay, i, L, fr), W(tx * ts), H(ty * ts));
-      continue; }
-    const L0 = tileLight(tx, ty), i = ty * lay.w + tx, uv = uvAt(tx, ty);
-    if (ts === 48) {   // coverage fades for the fog and the veil, the 6 px storm step beside the band
-      const pb = tileFor(i), key = keyFor(i), set = RT.remap;
-      if (fogEdge) { const dc = Math.hypot((tx - fogOx) * 48 + 24 - fogEdge.cx, (ty - fogOy) * 48 + 24 - fogEdge.cy);   // the fog sight's soft edge (#153): per world pixel, no cache (it moves with the hero)
-        if (dc + 34 >= fogEdge.r && dc - 34 <= fogEdge.r + 48 + FOG_BAND_PX) { const nl = clearLight(tx, ty), lcm = set[nl];
-          g.drawImage(fogBandTile('G' + tx + ',' + ty, pb, (x, y) => fogBandHit((tx - fogOx) * 48 + x, (ty - fogOy) * 48 + y, fogEdge), (c, x, y) => { const lc = lcm ? lcm[c] : c; return uv || !fogVeilKeep((tx - fogOx) * 48 + x, (ty - fogOy) * 48 + y, fogEdge) ? lc : veilPx(lc, x, y); }, c => set[3][c]), W(tx * ts), H(ty * ts)); continue; } }   // the band mixes the clear and fog tables; the veil thins out with the clear ground
-      if (fogged && !fogEdge) { const fb = blockE(fogE, tx, ty);
-        if (fb) { const nl = clearLight(tx, ty), f = pickE(fb.ms);
-          g.drawImage(edge48('F' + key + '|' + fb.key + '|' + nl + (uv ? '' : 'v'), pb, f, (c, x, y) => { const lc = set[nl] ? set[nl][c] : c; return uv ? (nl === 6 && litLut(6) === DUSKLIT ? DUSKLIT_RGB[c] : lc) : veilPx(lc, x, y); }, c => set[3][c]), W(tx * ts), H(ty * ts)); continue; } }
-      if (L0 !== 3) { const vb = blockE(veilE, tx, ty);
-        if (vb) { const f = pickE(vb.ms), lut = set[L0], lit = litLut(L0);
-          g.drawImage(edge48('V' + key + '|' + vb.key + '|' + L0, pb, f, c => lit === DUSKLIT ? DUSKLIT_RGB[c] : lut ? lut[c] : c, (c, x, y) => veilPx(lut ? lut[c] : c, x, y, L0)), W(tx * ts), H(ty * ts)); continue; } }
-      if (darkW && L0 === 0) { const side = tileLight(tx - 1, ty) === 1 ? 'W' : tileLight(tx + 1, ty) === 1 ? 'E' : null;
-        if (side) { g.drawImage(edge48('S' + key + '|' + side + (uv ? '' : 'v'), pb, (x, y) => stormStep(side === 'W' ? x : 47 - x, x, y),
-          (c, x, y) => uv ? c : veilPx(c, x, y), (c, x, y) => uv ? set[1][c] : veilPx(set[1][c], x, y)), W(tx * ts), H(ty * ts)); continue; } }
-      g.drawImage((L0 === 3 ? tileFor(i, true) : pb).canvas(L0, false, false, L0 !== 3 && !uv), W(tx * ts), H(ty * ts)); continue;
-    }
-    if (fogged && L0 !== 3) { const fk = (x, y) => x >= 0 && y >= 0 && x < lay.w && y < lay.h && !inSG(x, y), u = fk(tx, ty - 1), r = fk(tx + 1, ty), d = fk(tx, ty + 1), l = fk(tx - 1, ty);
-      let m = (u ? 1 : 0) | (r ? 2 : 0) | (d ? 4 : 0) | (l ? 8 : 0);
-      if (!u && !l && fk(tx - 1, ty - 1)) m |= 16; if (!u && !r && fk(tx + 1, ty - 1)) m |= 32; if (!d && !r && fk(tx + 1, ty + 1)) m |= 64; if (!d && !l && fk(tx - 1, ty + 1)) m |= 128;
-      if (m) { g.drawImage(fogEdgeTile(keyFor(i), tileFor(i), L0, m, !uv), W(tx * ts), H(ty * ts)); continue; } }
-    if (L0 !== 3 && uv) { const vk = (x, y) => !uvAt(x, y), u = vk(tx, ty - 1), r = vk(tx + 1, ty), d = vk(tx, ty + 1), l = vk(tx - 1, ty);
-      let m = (u ? 1 : 0) | (r ? 2 : 0) | (d ? 4 : 0) | (l ? 8 : 0);
-      if (!u && !l && vk(tx - 1, ty - 1)) m |= 16; if (!u && !r && vk(tx + 1, ty - 1)) m |= 32; if (!d && !r && vk(tx + 1, ty + 1)) m |= 64; if (!d && !l && vk(tx - 1, ty + 1)) m |= 128;
-      if (m) { g.drawImage(veilEdgeTile(keyFor(i), tileFor(i), L0, m), W(tx * ts), H(ty * ts)); continue; } }
-    g.drawImage(tileFor(i, L0 === 3).canvas(L0, false, false, L0 !== 3 && !uv), W(tx * ts), H(ty * ts));
+  // The place and, while a held arrow slides the view past a border (the edge peek, bug #58), its eight neighbours: one window of cells through the one drawer (src/render/window.mjs). Each cell's light is the
+  // ground's one draw: the veil by the window's one soft mask, the storm's band, the fog's sight, and at night the dark beyond the lamp (night step 4), a round edge in the page's pixels.
+  if (bk) {
+    const mask = placeEdge(lay, uvAt), lamp = nightNow() ? { cx: RT.pl.rx + 24, cy: RT.pl.ry + 24, r: Math.round((SIGHT_NIGHT + .5) * 48), band: 48 } : null, at = { x: -camX, y: VIEW_Y - camY };
+    const round = po.x || po.y ? windowCells(RT.pkv && RT.pkv.key === P.key ? RT.pkv : (RT.pkv = { key: P.key }), lay, PEEK_DIRS, { T: 48, x0: at.x, y0: at.y, mask, lamp, level: clockLevel }).cells : [];
+    drawWindow(g, [{ lay, bk, at, view: { x: 0, y: VIEW_Y, w: SCR_W, h: VIEW_H }, rim: rimOf(lay), veiled: (x, y) => !uvAt(x, y), fogged: (x, y) => fogged && !inSG(x, y), level: (x, y) => bandOn ? clockLv : clearLight(x, y),
+      edge: edgeOf(mask, lay, bk), storm: bandOn ? { darkW, left: darkLeft, seed: stormSeed, level: stormGrade(clockLv) } : null, fogEdge, lamp: lampOf(lamp, lay, bk) }, ...round],
+      { T: 48, clockMs: bclk, mk: PL.mk, dark: () => peekFog(0, VIEW_Y, SCR_W, VIEW_H, !!lamp) });
   }
-  if (lampDark) lampCircle(RT.plScr.x, RT.plScr.y, (SIGHT_NIGHT + .5) * ts, ts);   // the lamp's circle over the ground, before the creatures
+  if (!bk) {   // a place with no baked view (a cave; a generated stand-in until the tile set is in), tile by tile. The cave's light falls in two steps: each is one soft mask of the shaper, kept on the layout while the light stands
+    const steps = lightAt ? [1, 2].map(n => (lay.lightEdge || (lay.lightEdge = []))[n] = edgeMask(Uint8Array.from({ length: lay.w * lay.h }, (_, i) => lvAt(i % lay.w, (i / lay.w) | 0) >= n ? 1 : 0), lay.w, lay.h, lay.lightEdge[n])) : null;
+    for (let ty = r.ty0; ty <= r.ty1; ty++) for (let tx = r.tx0; tx <= r.tx1; tx++) {
+      if (tx < 0 || ty < 0 || tx >= lay.w || ty >= lay.h) { R(W(tx * ts), H(ty * ts), ts, ts, C.void); continue; }
+      const i = ty * lay.w + tx;
+      if (lightAt) { const L = lvAt(tx, ty), e = steps.map(m => tileEdge(m, tx, ty));
+        g.drawImage(e[0] || e[1] ? shadedTile(tileKey(lay, i, fr) + '|' + L + '|' + (e[0] ? e[0].key : '') + '|' + (e[1] ? e[1].key : ''), tilePB(lay, i, fr), (x, y) => (e[1] ? e[1].far(x, y, ts) : L >= 2) ? 2 : (e[0] ? e[0].far(x, y, ts) : L >= 1) ? 1 : 0) : tileCanvas(lay, i, L, fr), W(tx * ts), H(ty * ts)); continue; }
+      const L0 = tileLight(tx, ty);
+      g.drawImage(tileFor(i, L0 === 3).canvas(L0, false, false, L0 !== 3 && !uvAt(tx, ty)), W(tx * ts), H(ty * ts));
+    }
+  }
   const vis2 = (x, y) => x > camX - 96 && x < camX + SCR_W + 96 && y > camY - 96 && y < camY + VIEW_H + 96;
   // ground decals
   for (const f of lay.feats) {
@@ -6416,7 +6059,7 @@ function drawPatchBody(t) {
   items.push({ y: RT.pl.y + 5, hero: true, d: RT.heroLater ? () => {} : heroDraw });
   if (bk && ts === 48) { const fi = bk.feetItem(g, bOrg, bclk, { x: P.x, y: P.y }, (x, y) => tileLight(x, y), RT.pl.y + 5, RT.pl.ry + 46); if (fi) items.push(fi); }   // standing in a plant: its lower part over the explorer's feet (his feet are 46 px down his tile; a plant whose base is well above them is behind him: owner #54)
   if (TEST.boom === 1) items.push({ y: -1e9, d: () => { throw new Error('test: a sprite throws'); } });   // test hook only: an item that throws before everything else
-  if (bk) items.push(...bk.propItems(g, bOrg, bclk, (x, y) => see(x, y), (x, y) => tileLight(x, y), lay.cut));
+  if (bk) items.push(...bk.propItems(g, bOrg, bclk, (x, y) => see(x, y), (x, y) => tileLight(x, y)));
   if (ts === 48 && bk && lay.rim && ART48.ready) { const rs = lay.rimSet || (lay.rimSet = new Set(lay.rim)); for (const s2 of layers48(lay, fr).sprites) if (rs.has(s2.ty * lay.w + s2.tx) && vis2(s2.x, s2.y)) items.push({ y: s2.sortY, d: () => blit48(s2.id, W(s2.x), H(s2.y), spriteRm(s2.tx, s2.ty)) }); }   // the rim's reeds, as a generated place's
   if (ts === 48 && !bk) for (const s2 of layers48(lay, fr).sprites) if (vis2(s2.x, s2.y)) items.push({ y: s2.sortY, d: () => blit48(s2.id, W(s2.x), H(s2.y), spriteRm(s2.tx, s2.ty)) });   // the reeds
   RT.tag = null; let heroDrawn = false;
@@ -8252,7 +7895,7 @@ function renderFrame(t) {
       if (!deep) blit(ICON.bolt('mist'), rx - textW(note, 2) - 16, 8); break; }   // the type is said by the screen: Weather's storm band (its bolt before the note), Deep ground's cave cells
     case 'map': drawReachView(t); drawHUD(); break;
     case 'patch': if (WARM.cold && warmLanding()) { drawHUD(); drawSwap(); break; }   // entered before the land was warm: built a step a frame, the controls live
-      if (RT.view) drawWhole(t); if (!RT.view) { drawPatch(t); drawEdgeCues(); keepEdgeView(); drawHeroLater(); drawInkIn(); drawSlide(); } drawHUD(); drawSwap(); break;   // a view over the place (Look, the peek) has the whole view
+      if (RT.view) drawLookAround(); if (!RT.view) { drawPatch(t); drawEdgeCues(); keepEdgeView(); drawHeroLater(); drawInkIn(); drawSlide(); } drawHUD(); drawSwap(); break;   // a view over the place (Look, the peek) has the whole view
     case 'menu': drawMenu(t); if (S.exp) drawHUD(); else drawTop(TITLE_TEXT.menu); break;
     case 'log': drawLog(); break;
     case 'her': drawHer(); break;
@@ -8804,7 +8447,6 @@ const startLoads = () => {
   loadOpenArt(walkArtLoaded);   // the art desk's opening mist and pod
   loadMomentArt();   // the art desk's painted stands for the care moments
   loadCareArt();   // the pixel desk's painted hearts for the bond
-  loadWaterEdgeArt();   // the art director's signed shallow-to-deep edge pieces
   loadLogSketch();
   loadDayArt();   // the six part-of-day pictures for the top bar
   loadCardArt(u => pixelsOf(vurl(u)));   // the dusk, night and dawn cards
@@ -8853,7 +8495,7 @@ else { const saved = savedRealmSeed(k => localStorage.getItem(k), COMPANION.slot
   showWait();
   realmOffPage(seed).then(yieldTurn).then(() => { RT.making = false; RT.makeMs = performance.now() - RT.makingAt; boot(saved == null ? seed : null); }); }
 // Test hooks (read-only views plus a raw capture of the offscreen frame).
-window.__mb = { onScreen, openHer,herInSight, herNamed, lineCtx, openLog, openMenu, offer, habRecord, metOrder, printAge, PAWS_AGED, HUD, HUD_ART, carryRing, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, CURLED_LOIKA, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, readPrints, noteHabit, inSight, wildCtx, watchKey, cardKey, watchHer, habCard, habWant, waitTick, lightningLift, stormRain, windAt, WORDS, WIND_MARK, lineWx, indInSight, windNowWord, easeEnvNow, hearLineOf, keepStill, easeEnvOf, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, PANPEEK_WAIT, PANPEEK_MS, PLACES, placeHave, press, release, startExpedition, endExpedition, takePod, openCase, caseThing, caseSel, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, PEEK_MS, enterPatch, leavePatch, drawSketch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, WHOLE, WARM_WHOLE_MAX, PL, warmReady, warmStep, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get COMPANION() { return COMPANION; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
+window.__mb = { onScreen, openHer,herInSight, herNamed, lineCtx, openLog, openMenu, offer, habRecord, metOrder, printAge, PAWS_AGED, HUD, HUD_ART, carryRing, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, CURLED_LOIKA, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, readPrints, noteHabit, inSight, wildCtx, watchKey, cardKey, watchHer, habCard, habWant, waitTick, lightningLift, stormRain, windAt, WORDS, WIND_MARK, lineWx, indInSight, windNowWord, easeEnvNow, hearLineOf, keepStill, easeEnvOf, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, PANPEEK_WAIT, PANPEEK_MS, PLACES, placeHave, press, release, startExpedition, endExpedition, takePod, openCase, caseThing, caseSel, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, PEEK_MS, enterPatch, leavePatch, drawSketch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, warmStep, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get COMPANION() { return COMPANION; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
   CARD_ART, act: (k, mode) => { FX.lockUntil = 0; act(k, mode); }, menuItems, leftCounts, leftPhrase, reachCounts, isSeen, veilable, signsAt, stormLevel, inFog,
   sealPreview, syncStation, isDocked, canWalk, walk, startBlock, placeTier, walkTier, walkYield, dataLadder, STRIKE_DATA, PLACE_TIER, CAVE_TIER, TIER_NAME, passable, mapCounts, heartText, reachLine, energyText, stoneWarm, stormCharge, stoneCharge, sightR, seenFromPlayer, bubbleOf, explored, get CALL_R() { return CALL_R; }, get CALL_R_FOG() { return CALL_R_FOG; }, crossReason, canStep, edgeKind, stepCell, softKind, EDGE, stairsNear, cliffMapWords, tileSide, tileSideApplies, crossLanding, patchStep, inRange, TEST,
   placeMark, cellMark, MARK_SIZES, L, C, RGB, landImage, reachGeom, fogEdgeReady: () => !!FOGEDGE, capture: () => scr.toDataURL("image/png"), camNow: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts); }, MAP_X, MAP_Y, CELL, camStep: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts, true); }, startView, endView, FOGV, cellFog, get msg() { return FX.msg; }, partnerRow, partnerCtx, rosterList, setLead, liveMibis, worldLineRows, carriedMibis, partnerMibi, canSend, depotCells, depotShelter, nearestSend, slabPushable, gatedCell, doneEmpty, shownMibi, ridingAct, ridingRow, openRiding, ownCutName, RIDE, energyInReach, mapSigns,

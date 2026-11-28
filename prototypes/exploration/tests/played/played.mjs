@@ -1755,13 +1755,12 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
 }
 
 // OWNER #178 (11-27 17:54 UTC): "I dont like that the water is so blocky, very long straight shores, and deep water is just full map cells. needs to be more naturally shaped". His replay.save (saves/178.save, seed 20, cell 186 with the sea cell
-// east of it), at his size 412x915, by presses: walk east to the place's coast, then hold Call for the look-around. The verdict is the pixels: the coast is a line that wanders, never a ruler line a cell long (28 tiles).
-// In the place the sand's edge, in the look-around the deep water's edge, row by row: how many different columns it stands on, and how long it keeps one (within a pixel or two). Each strip is also set against a crop of it
+// east of it), at his size 412x915, by presses: walk east to the place's coast, the Call there, then hold Call for the look-around. The verdict is the pixels: the coast is a line that wanders, never a ruler line a cell long (28 tiles).
+// In the place the sand's edge, in the look-around the outer edge of the sea the Call lifted (the sea next door shows where it was lifted, as land does: owner 11-28), row by row: how many different columns it stands on, and how long it keeps one (within a pixel or two). Each strip is also set against a crop of it
 // (refs/s36-*.png, cut from the shipped build by PLAYED_MAKE_REFS=1); two shots of the look-around a moment apart must match first, so the crop is not asked to hold a moving picture.
 {
   const size = { w: 412, h: 915, dpr: 2.625 };
   const SAND = ([r, gg, b]) => r > 215 && gg > 185 && b < 150 && r - b > 80;   // the beach tile (231,205,134)
-  const DEEP = ([r, gg, b]) => Math.abs(r - 36) < 14 && Math.abs(gg - 56) < 14 && Math.abs(b - 99) < 14;   // the sea beyond the shallows (36,56,99)
   // for each row of the box the first column (from the left) where `is` holds three pixels in a row; then how many different columns, and the longest run of rows whose column is within `tol` of the row above
   const edgeRuns = (im, b, is, tol) => {
     const e = [];
@@ -1784,15 +1783,23 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
       assert.ok(pr.found > pr.rows / 2, `the case is reached: the coast's sand is in view (${pr.found}/${pr.rows} rows)`);
       assert.ok(pr.distinct >= 4, `the sand's edge wanders in the place (${pr.distinct} different columns)`);
       assert.ok(pr.longest < 8 * tileP, `no ruler line in the place: the sand's edge keeps one column for ${(pr.longest / tileP).toFixed(1)} tiles (8 allowed)`);
+      // OWNER 2026-11-28 ("water reveals just like any other terrain"): the sea next door shows where a Call lifted it, as land does, so the look-around's coast is read after a Call from the coast column
+      await g.press("call", 100, 2500);
       await g.hold("call"); await wait(3000);
+      await g.page.waitForFunction(() => { try { return window.__play.frames.companion.contentWindow.__mb.placeHave("187"); } catch { return false; } }, null, { timeout: 90000 }); await wait(1500); await stable(g.page, 20000);   // the sea cell's place is made (the case is reached)
       const peekA = await g.shot("s36-peek"); await wait(700); const peekB = await g.shot("s36-peek-b");
       await g.release(); await wait(1000);
       const peekBox = { x: r.x + 644, y: r.y + 64, w: 255, h: 1060 };   // the sea east of the place in the look-around, down the whole view
-      const lr = edgeRuns(peekA, peekBox, DEEP, 1);
-      console.log(`# s36 look-around: ${lr.found}/${lr.rows} rows have deep water, ${lr.distinct} different edge columns, longest straight run ${(lr.longest / tileL).toFixed(1)} tiles`);
-      assert.ok(lr.found > lr.rows * 0.9, `the case is reached: the deep water is in view down the look-around (${lr.found}/${lr.rows} rows)`);
-      assert.ok(lr.distinct >= 8, `the deep water's edge wanders in the look-around (${lr.distinct} different columns)`);
-      assert.ok(lr.longest < 8 * tileL, `no ruler line in the look-around: the deep water's edge keeps one column for ${(lr.longest / tileL).toFixed(1)} tiles (8 allowed; a cell is 28)`);
+      const SEA = ([R, G, B]) => B > 110 && G > 110 && R < 130 && B > R + 20;   // the lifted water, shallow or deep
+      const lr = (() => {   // per row of the box, the last column (from the left) that is lifted water: the lit sea's outer edge
+        const e = []; for (let y = peekBox.y; y < peekBox.y + peekBox.h; y++) { let c = -1; for (let x = peekBox.x + peekBox.w - 1; x >= peekBox.x; x--) if (SEA(px(peekA, x, y)) && SEA(px(peekA, x - 2, y))) { c = x; break; } e.push(c); }
+        let best = 1, run = 1; for (let i = 1; i < e.length; i++) { if (e[i] >= 0 && e[i - 1] >= 0 && Math.abs(e[i] - e[i - 1]) <= 1) { run++; if (run > best) best = run; } else run = 1; }
+        return { rows: e.length, found: e.filter((c) => c >= 0).length, distinct: new Set(e.filter((c) => c >= 0)).size, longest: best };
+      })();
+      console.log(`# s36 look-around: ${lr.found}/${lr.rows} rows have lifted sea east of the place, ${lr.distinct} different edge columns, longest straight run ${(lr.longest / tileL).toFixed(1)} tiles`);
+      assert.ok(lr.found > lr.rows * 0.12, `the case is reached: the sea the Call lifted is in view east of the place in the look-around (${lr.found}/${lr.rows} rows)`);
+      assert.ok(lr.distinct >= 8, `the lifted sea's edge wanders in the look-around (${lr.distinct} different columns)`);
+      assert.ok(lr.longest < 8 * tileL, `no ruler line in the look-around: the lifted sea's edge keeps one column for ${(lr.longest / tileL).toFixed(1)} tiles (8 allowed; a cell is 28)`);
       const selfSame = changed(peekA, peekB, peekBox);
       assert.ok(selfSame.frac < 0.02, `two shots of the look-around alike, so a crop can judge it (${selfSame.frac.toFixed(3)} differ)`);
       const cp = againstRef(place, placeBox, "s36-place-east"), cl = againstRef(peekA, peekBox, "s36-peek-east");
@@ -1803,13 +1810,13 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
 }
 
 // OWNER #178 / #141 (fog-edge-1): the unexplored dark has a soft, irregular edge, not the cell's straight line ("I dont like that the water is so blocky, very long straight shores, and deep water is just full map cells. needs to be more naturally shaped";
-// 11-27 15:4x "ok, queue water fix then"). The dark is flat night (#29253a, in the reach view ink under night dots); where it meets seen land the edge is the art desk's signed pieces, laid by the build (src/render/fogedge.mjs).
+// 11-27 15:4x "ok, queue water fix then"). The dark is the map's fog in both views (ink under night dots); where it meets what he has seen the edge is the light pass's soft mask, and along a dark cell's side the art desk's signed pieces (src/render/fogedge.mjs).
+// The sea next door shows where it was lifted, as land does (owner 11-28), so the look-around's strips are the edges of what his save holds seen.
 // His 178.save (seed 20, cell 186) and his 141.save (seed 64, place 172), at his size 412x915, by presses: hold Call for the look-around; for 178 also ← then Leave this place for the map (the reach view). The verdict is the pixels:
 // along each strip where seen land meets the dark, per row (or column) the first pixel that is not dark: how many different positions, and how long it keeps one (within 2 device px): a straight cell-long cut keeps one for the whole strip (a cell is
 // 384 device px in the look-around). Each strip is also set against a crop of it (refs/s39-*.png, cut from the shipped build by PLAYED_MAKE_REFS=1 PLAYED_WRITE_CROPS=1); two shots a moment apart must match first.
 {
   const size = { w: 412, h: 915, dpr: 2.625 };
-  const NIGHT = ([r, gg, b]) => Math.abs(r - 41) < 4 && Math.abs(gg - 37) < 4 && Math.abs(b - 58) < 4;   // the look-around's dark: #29253a
   const INKISH = ([r, gg, b]) => (Math.abs(r - 41) < 8 && Math.abs(gg - 37) < 8 && Math.abs(b - 58) < 8) || (Math.abs(r - 26) < 8 && Math.abs(gg - 23) < 8 && Math.abs(b - 37) < 8);   // the map's dark: ink under night dots
   // dir x+ / x-: for each row of the box the first column, scanning right / left, where three pixels in a row are not dark; y+ / y-: for each column the first row, scanning down / up
   const softEdge = (im, b, dark, dir) => {
@@ -1827,12 +1834,12 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
   // each strip: its name, the box (device px from the game screen's top-left), the dark's test, the scan direction, and the allowed longest straight run (device px)
   const STRIPS = {
     "178": [
-      { name: "ne", box: { x: 600, y: 70, w: 120, h: 270 }, dark: NIGHT, dir: "x+", why: "the sea's west edge against the dark, above the place" },
-      { name: "se", box: { x: 600, y: 850, w: 120, h: 260 }, dark: NIGHT, dir: "x+", why: "the sea's west edge against the dark, below the place" },
+      { name: "sea-southeast", box: { x: 650, y: 700, w: 90, h: 100 }, dark: INKISH, dir: "y-", why: "the seen sea's south-east edge against the dark" },
+      { name: "land-west", box: { x: 250, y: 520, w: 110, h: 160 }, dark: INKISH, dir: "x+", why: "the seen land's west edge against the dark" },
     ],
     "141": [
-      { name: "top", box: { x: 10, y: 330, w: 140, h: 130 }, dark: NIGHT, dir: "y+", why: "the water's top edge against the dark" },
-      { name: "bottom", box: { x: 10, y: 740, w: 140, h: 130 }, dark: NIGHT, dir: "y-", why: "the water's bottom edge against the dark" },
+      { name: "top", box: { x: 220, y: 130, w: 140, h: 130 }, dark: INKISH, dir: "y+", why: "the seen land's top edge against the dark" },
+      { name: "bottom", box: { x: 330, y: 760, w: 140, h: 130 }, dark: INKISH, dir: "y-", why: "the seen land's bottom edge against the dark" },
     ],
   };
   for (const save of ["178", "141"]) it(`s39 the unexplored dark's edge wanders in the look-around (#${save}, his save: no straight cell-long cut) [412x915]`, async () => {
@@ -1841,6 +1848,10 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
       assert.ok(await g.page.evaluate(() => window.__play.frames.companion.contentWindow.__mb.fogEdgeReady()), "the case is reached: the signed edge pieces are in");
       const r = await g.region();
       await g.hold("call"); await wait(3000);
+      // the case is reached: every cell next door that holds something seen has its place here (the Station's package or the worker makes it), so the picture is the save's whole seen ground
+      await g.page.waitForFunction(() => { try { const m = window.__play.frames.companion.contentWindow.__mb, c = +m.S.exp.patch.key, sn = m.S.seen;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = c % m.MW + dx, Y = ((c / m.MW) | 0) + dy, k = Y * m.MW + X; if ((dx || dy) && X >= 0 && Y >= 0 && X < m.MW && Y < m.MH && sn.rev[k] && (sn.tile[k] || []).some((r) => r) && !m.placeHave(String(k))) return false; }
+        return true; } catch { return false; } }, null, { timeout: 120000 }); await wait(1500);
       const a = await g.shot(`s39-${save}-look`); await wait(700); const b2 = await g.shot(`s39-${save}-look-b`);
       await g.release(); await wait(1000);
       for (const s of STRIPS[save]) {
@@ -2507,6 +2518,8 @@ for (const c of SEAM_CASES) (c.skip ? it.skip : it)(`s47 the walking view at a b
     }
     assert.ok(border, "the case is reached: he is held at a border of his place, in his place, the arrow held");
     const [dx, dy] = WALK_DIRS[border.dir];
+    // the neighbour's place is made (the worker's time is the machine's, not the drawer's): waited for, as the look-around cases wait; what was reached is asserted below
+    await g.page.waitForFunction(([dx, dy, key]) => { try { const m = window.__play.frames.companion.contentWindow.__mb, X = +key % m.MW + dx, Y = ((+key / m.MW) | 0) + dy; return X < 0 || Y < 0 || X >= m.MW || Y >= m.MH || m.placeHave(String(Y * m.MW + X)); } catch { return false; } }, [dx, dy, place], { timeout: 90000 }).catch(() => {}); await wait(1500);
     const pg = await g.page.evaluate(([dx, dy, key]) => {
       const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, R = S.regions.find((r) => r.id === S.here), MW = m.MW, MH = m.MH;
       const cx = +key % MW, cy = (+key / MW) | 0, X = cx + dx, Y = cy + dy, nk = String(Y * MW + X);
@@ -2555,6 +2568,39 @@ it(`s48 the lifted neighbour at the south-east corner of 186 joins the seam: no 
     const e = longestEdge(im, east, 30);   // a tint box is a soft jump (about 40 over its sum of channels), so a lower jump than the default
     console.log(`# s48: the lifted neighbour: longest straight edge ${e.n} device px (${e.dir} ${e.at})`);
     assert.ok(e.n < 100, `the lifted neighbour joins the seam: no straight-edged tint box (${e.n} device pixels along ${e.dir} ${e.at})`);
+  } finally { await g.ctx.close(); }
+});
+
+// OWNER 2026-11-28 11:4x (his #178; the east shore of 234): "that's not acceptable. water reveals just like any other terrain". The seen record is read by world tile on both sides of a border,
+// and the Call's circle goes on into a sea cell as it goes on into land. His 178 save, by presses at 412x915: the walk 186 > 202 > 201 > 217 > 233 > 234, east to the shore (x=21, y=0), the Call, then the arrow held east.
+// State only asserts the case is reached (his tile; the sea cell's place is made). The verdict is the pixels: the lifted sea goes on past the place's edge (the water right of the seam is lit, not the veil's dots),
+// and no straight edge runs down the water there (it ran the whole height of the view).
+it(`s49 a Call lifts the water next door as it lifts land: the lit sea runs on past the edge of 234, no straight edge down the water (his 178 save) [${SIZES[0].w}x${SIZES[0].h}]`, async () => {
+  const g = await open(SIZES[0], "178");
+  try {
+    const walk = async (dir, done) => { for (let t = 0; t < 14; t++) { const w = await g.where(); if (done(w)) return w; await g.hold(dir); let last = null; for (let i = 0; i < 30; i++) { await wait(300); const q = await g.where(); if (done(q) || (last && q.key === last.key && q.x === last.x && q.y === last.y && i > 2)) break; last = q; } await g.release(); await wait(500); } return g.where(); };
+    let w = await walk("down", (q) => q.key !== "186"); w = await walk("up", (q) => q.y <= 2); w = await walk("left", (q) => q.key !== "202");
+    if (w.key === "201") w = await walk("down", (q) => q.key !== "201");
+    if (w.key === "217") w = await walk("down", (q) => q.key !== "217");
+    if (w.key === "233") w = await walk("right", (q) => q.key !== "233");
+    assert.equal(w.key, "234", "the case is reached: he stands in 234 " + JSON.stringify(w));
+    await wait(1500);
+    w = await walk("right", (q) => q.key !== "234" || q.x >= 23);
+    for (let i = w.y; i > 0; i--) await g.press("up", 100, 700);
+    w = await walk("right", (q) => q.key !== "234" || q.x >= 23);
+    assert.ok(w.key === "234" && w.x === 21 && w.y === 0, `the case is reached: he stands on the east shore of 234 (${JSON.stringify(w)})`);
+    await g.press("call", 100, 2500);
+    await g.hold("right"); await wait(3500);
+    await g.page.waitForFunction(() => { try { return window.__play.frames.companion.contentWindow.__mb.placeHave("235"); } catch { return false; } }, null, { timeout: 90000 }); await wait(1500);   // the sea cell's place is made (the case is reached)
+    const r = await g.region(), im = await g.shot("s49-234-east-after-call"), k = r.w / 450;
+    await g.release();
+    const sea = { x: r.x + Math.round(290 * k), y: r.y + Math.round(90 * k), w: Math.round(140 * k), h: Math.round(200 * k) }, LIT = ([R, G, B]) => G > 130 && B > 120 && R < 120;   // right of the seam, beside him: the shallows' teal
+    let lit = 0; for (let y = sea.y; y < sea.y + sea.h; y++) for (let x = sea.x; x < sea.x + sea.w; x++) if (LIT(px(im, x, y))) lit++;
+    console.log(`# s49: lit water right of the seam ${(lit / (sea.w * sea.h)).toFixed(3)}`);
+    assert.ok(lit / (sea.w * sea.h) > 0.8, `the Call lifted the water next door: ${(lit / (sea.w * sea.h)).toFixed(3)} of the sea beside him, past the place's edge, is lit (it was the veil's dots)`);
+    const e = longestEdge(im, { x: r.x + Math.round(r.w * 0.45), w: Math.round(r.w * 0.55), y: r.y, h: r.h }, 30);
+    console.log(`# s49: longest straight edge east of him ${e.n} device px (${e.dir} ${e.at})`);
+    assert.ok(e.dir !== "vertical" || e.n < 200, `no straight edge down the water: ${e.n} device pixels along ${e.dir} ${e.at} (it ran the whole view)`);
   } finally { await g.ctx.close(); }
 });
 });

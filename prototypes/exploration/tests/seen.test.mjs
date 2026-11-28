@@ -23,7 +23,7 @@ test("a save's map folds on mount; the old fields are gone; a second mount chang
   const region = R.regionRecord({ n: 1, slot: [2, 2], seed: 1, gen: 7, opened: 1, map });
   const S = { here: "g1", regions: [region], veilPre: { 8: [2] } };
   R.mount(S, "g1");
-  assert.ok(SN.isRecord(S.seen)); assert.equal(S.revealed, undefined); assert.equal(S.veil, undefined); assert.equal(S.veilPre, undefined);
+  assert.ok(SN.isRecord(S.seen)); for (const k of ["revealed", "visited", "called", "veil", "veilPre"]) assert.equal(k in S, false, "the old field " + k + " is gone");
   assert.deepEqual(S.seen.tile[8], [2]); assert.equal(S.seen.been[7], 1); assert.equal(S.seen.into[7], 1); assert.equal(S.seen.rev[7], 1);
   const o = JSON.parse(JSON.stringify(R.serialize(S))), back = JSON.parse(JSON.stringify(o)); R.mount(back, "g1");
   assert.deepEqual(back.seen, S.seen, "save and load: the same ground seen");
