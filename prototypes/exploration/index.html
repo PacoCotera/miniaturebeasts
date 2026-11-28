@@ -3008,7 +3008,9 @@ function veilPlanOf(lay) {
   if (!lay.baked || lay.cave || !PL.veilMod) return null;
   const cell = lay.cell, sides = { N: false, E: false, S: false, W: false };
   if (!lay.veilCoast) lay.veilCoast = Object.fromEntries(['N', 'E', 'S', 'W'].map(side => [side, crossReason(cell, SIDE_DIR[side]) === SHORE_TEXT]));
-  for (const side of ['N', 'E', 'S', 'W']) sides[side] = lay.veilCoast[side];
+  // a side whose neighbour a Call has lifted (the one seen record, read only) is no veiled coast: the lifted ground next door is drawn there, and a veil band over its seam would be a straight-edged tint box (render-window-1b-fix-1)
+  const lifted = {}, cp = cxy(cell);
+  for (const side of ['N', 'E', 'S', 'W']) { const d = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[side], X = cp.x + d[0], Y = cp.y + d[1]; lifted[side] = X >= 0 && Y >= 0 && X < MW && Y < MH && anySeen(S.seen, String(Y * MW + X)); sides[side] = lay.veilCoast[side] && !lifted[side]; }
   const diag = diagVeiled(cell);
   // water at a place edge that is not veiled above (a lake or a river meeting an inland side): the same veil along each run of water cells, never over land (veil.mjs waterVeilPlan)
   if (!lay.veilWater) {
@@ -3016,12 +3018,13 @@ function veilPlanOf(lay) {
     const edge = { N: Array.from({ length: w }, (_, x) => wet(x, 0)), S: Array.from({ length: w }, (_, x) => wet(x, h - 1)), W: Array.from({ length: h }, (_, y) => wet(0, y)), E: Array.from({ length: h }, (_, y) => wet(w - 1, y)) };
     lay.veilWater = { edge, id: 'NSWE'.split('').map(k => edge[k].map(b => (b ? 1 : 0)).join('')).join('|') };
   }
-  const anyWater = ['N', 'E', 'S', 'W'].some(k => !sides[k] && lay.veilWater.edge[k].includes(true));
+  const wedge = Object.fromEntries(['N', 'E', 'S', 'W'].map(k => [k, lifted[k] ? lay.veilWater.edge[k].map(() => false) : lay.veilWater.edge[k]]));   // a lifted side has no water veil either
+  const anyWater = ['N', 'E', 'S', 'W'].some(k => !sides[k] && wedge[k].includes(true));
   if (!Object.values(sides).includes(true) && !Object.values(diag).includes(true) && !anyWater) return null;
-  const id = ['N', 'E', 'S', 'W'].map(k => (sides[k] ? 1 : 0)).join('') + ['NW', 'NE', 'SW', 'SE'].map(k => String(diag[k])[0]).join('') + (anyWater ? lay.veilWater.id : '');
+  const id = ['N', 'E', 'S', 'W'].map(k => (sides[k] ? 1 : lifted[k] ? 2 : 0)).join('') + ['NW', 'NE', 'SW', 'SE'].map(k => String(diag[k])[0]).join('') + (anyWater ? lay.veilWater.id : '');
   if (lay.veilMade && lay.veilMade.id === id) return lay.veilMade.out;
   let plan = PL.veilMod.veilPlan(lay.baked.w, lay.baked.h, sides, diag);
-  if (anyWater) plan = PL.veilMod.waterVeilPlan(lay.baked.w, lay.baked.h, lay.veilWater.edge, sides, plan);
+  if (anyWater) plan = PL.veilMod.waterVeilPlan(lay.baked.w, lay.baked.h, wedge, sides, plan);
   const out = plan.runs.length || plan.pieces.length ? { id: lay.baked.id + id, plan } : null;
   lay.veilMade = { id, out }; return out;
 }
