@@ -2507,6 +2507,8 @@ for (const c of SEAM_CASES) (c.skip ? it.skip : it)(`s47 the walking view at a b
     }
     assert.ok(border, "the case is reached: he is held at a border of his place, in his place, the arrow held");
     const [dx, dy] = WALK_DIRS[border.dir];
+    // the neighbour's place is made (the worker's time is the machine's, not the drawer's): waited for, as the look-around cases wait; what was reached is asserted below
+    await g.page.waitForFunction(([dx, dy, key]) => { try { const m = window.__play.frames.companion.contentWindow.__mb, X = +key % m.MW + dx, Y = ((+key / m.MW) | 0) + dy; return X < 0 || Y < 0 || X >= m.MW || Y >= m.MH || m.placeHave(String(Y * m.MW + X)); } catch { return false; } }, [dx, dy, place], { timeout: 90000 }).catch(() => {}); await wait(1500);
     const pg = await g.page.evaluate(([dx, dy, key]) => {
       const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, R = S.regions.find((r) => r.id === S.here), MW = m.MW, MH = m.MH;
       const cx = +key % MW, cy = (+key / MW) | 0, X = cx + dx, Y = cy + dy, nk = String(Y * MW + X);
