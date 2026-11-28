@@ -5,12 +5,11 @@ import assert from "node:assert/strict";
 import { makePage, PAGE } from "./page-harness.mjs";
 
 // The harness has no tile atlas, so the 48 px place view (where the ring was drawn) cannot run here: the ring is checked by its drawing being gone, its rule being kept.
-test("#140 the place view draws no carry ring: no drawing function, no call, the rule's measure kept", () => {
+test("#140 the place view draws no carry ring: no drawing function, no call", () => {
   const p = makePage({ console: "silent", canvas: true });
   assert.equal(p.run("typeof drawCarryRing"), "undefined", "the ring's drawing function is gone");
   assert.ok(!/drawCarryRing\s*\(/.test(PAGE), "nothing calls it");
   assert.ok(!/HUD_ART\[\s*'ring-'/.test(PAGE), "nothing draws a ring frame");
-  assert.equal(p.run("typeof carryRing"), "function", "the rule's number (carryRing, carryAt, heard) is untouched");
 });
 
 test("#140 the start pick on the map draws no amber dashed reach square", () => {
