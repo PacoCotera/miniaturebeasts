@@ -81,7 +81,7 @@ function veilPixels(p, size) {   // night-coloured pixels in the view of a fresh
 test("B6: the veil draws in a fresh generated place at 32 px and at 48 px, before any Call", () => {
   for (const [label, setup] of [["32 px", "newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch();"],
     ["48 px", "newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.fog = null; S.exp.storm = null; enterPatch();"]]) {
-    const p = makePage({ console: "silent", els: true, raf: 1, canvas: true }); p.run("TEST.calm = true;"); p.run(setup);
+    const p = makePage({ console: "silent", els: true, raf: 1, canvas: true }); p.run(setup); p.run("S.exp.storm = null; S.exp.hadStorm = false;");
     assert.equal(p.run("S.found.includes('callintro') || FX.pulse != null"), false, label + ": no Call yet");
     const lay = plain(p.run("(() => { const k = S.exp.patch.key, lay = layout(k); let veiled = 0; for (let i = 0; i < lay.w * lay.h; i++) if (lay.reach[i] && !isSeen(k, i % lay.w, (i / lay.w) | 0)) veiled++; return { veiled }; })()"));
     assert.ok(lay.veiled > 20, label + ": most of the place is under the veil: " + lay.veiled);

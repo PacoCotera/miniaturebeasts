@@ -53,7 +53,7 @@ for (const seed of [7, 13, 42]) {
     for (const dir of ['up', 'down', 'left', 'right']) { const [fx, fy] = DIRS[dir], x = c.x - fx * ${d}, y = c.y - fy * ${d}; let ok = x >= 1 && y >= 1 && x < lay.w - 1 && y < lay.h - 1;
       for (let k = 0; ok && k <= ${d}; k++) { const tx = c.x - fx * k, ty = c.y - fy * k; if (!lay.reach[ty * lay.w + tx] || T_BLOCK[lay.tiles[ty * lay.w + tx]]) ok = false; }
       if (ok) { P.x = x; P.y = y; P.dir = dir; lightningLift(P.key, P.x, P.y, 12); return true; } } return false; })()`);
-  const start = p => { p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`); const pick = JSON.parse(p.run(find)); assert.ok(pick, "a Loika in a mounted place"); return pick; };
+  const start = p => { p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`); const pick = JSON.parse(p.run(find)); assert.ok(pick, "a Loika in a mounted place"); return pick; };
 
   test("seed " + seed + ": by night a sleeper's first heard step stirs her, the second wakes her, the third sends her from that bed to her dawn haunt, and the next morning she is there", () => {
     const p = page(), pick = start(p); setup(p, pick, nightAt);

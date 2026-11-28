@@ -102,10 +102,10 @@ for (const sc of SCENES) {
   page.on("pageerror", e => console.log("pageerror", sc.name, e.message));
   await page.goto("http://127.0.0.1:" + port + "/prototypes/exploration/index.html?test"); await page.waitForFunction(() => window.__mb && window.__mb.ART48.ready, null, { timeout: 30000 });
   const setup = (s, ts32) => page.evaluate(({ s, ts32 }) => { const run = window.__run;
-    return run(`(() => { const s = ${JSON.stringify(s)}; TEST.calm = true;
+    return run(`(() => { const s = ${JSON.stringify(s)}; 
       if (s.gen === 1) { layoutCache.clear(); RT.reachSet = null; RT.reachKey = null; G = genWorld(s.seed, 1); S = worldFields(s.seed, 1); const life = genLife(s.seed); S.cr = life.cr; S.pods = life.pods; indexCreatures(); }
       else newWorld(s.seed);
-      startExpedition('weather', s.cell); const ex = S.exp; ex.fog = null; ex.range = 6; ex.storm = null; FX.lockUntil = 0; ex.pos = s.cell; enterPatch();
+      startExpedition('weather', s.cell); S.exp.storm = null; S.exp.hadStorm = false; const ex = S.exp; ex.fog = null; ex.range = 6; ex.storm = null; FX.lockUntil = 0; ex.pos = s.cell; enterPatch();
       const P = ex.patch, key = P.key, lay = layout(key); P.x = s.x; P.y = s.y; P.dir = s.dir || 'down';
       S.seen.tile[key] = new Array(PH).fill(0); if (s.light !== 'veil') S.seen.tile[key] = new Array(PH).fill(0x0fffffff); else callLift(key, s.x, s.y, 4);
       const col = s.cell % MW;

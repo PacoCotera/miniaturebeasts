@@ -85,9 +85,9 @@ export function checkSeed(seed, { regions = 5, trip: playTrip = true } = {}) {  
   const trip = playTrip ? firstTrip(seed) : { ok: true };
   row.trip = { ok: trip.ok, why: trip.why, pods: trip.pods, data: trip.data, energy: trip.energy, actions: trip.actions };
   const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(${seed}); TEST.calm = true;`);
+  p.run(`newWorld(${seed}); `);
   const ids = ["g1", ...RING1.map((s) => p.openRegion(s))].slice(0, regions);
-  p.run(`startExpedition('weather', G.spawns[0]);`);
+  p.run(`startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const reach = { regions: [], fail: null };
   for (const id of ids) {
     const r = p.run(`inRegion(${JSON.stringify(id)}, ${SCAN})`);

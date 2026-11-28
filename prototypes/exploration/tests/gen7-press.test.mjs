@@ -10,7 +10,7 @@ import { makeWalker } from "../tools/walker.mjs";
 function setup() {
   const p = makePage({ gen: 7, console: "silent", els: true, raf: 1 });
   p.run("newWorld(7)");
-  p.run("TEST.calm = true; startExpedition('weather', G.spawns[0]); enterPatch();");
+  p.run("startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch();");
   const spots = JSON.parse(p.run(`JSON.stringify((() => { const P = S.exp.patch, lay = layout(P.key), out = [], dist = new Map([[P.y * lay.w + P.x, 0]]), q = [[P.x, P.y]];
     for (let h = 0; h < q.length; h++) { const [cx, cy] = q[h]; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const X = cx + dx, Y = cy + dy, i = Y * lay.w + X;
       if (X < 0 || Y < 0 || X >= lay.w || Y >= lay.h || dist.has(i) || occupant(P.key, X, Y, 'player')) continue; dist.set(i, dist.get(cy * lay.w + cx) + 1); q.push([X, Y]); } }
@@ -110,10 +110,10 @@ test("a mark fades twelve world turns after the strike", () => {
 });
 
 test("the world turns when the walk entered a place, and waits when it entered none", () => {
-  const a = makePage({ gen: 7, console: "silent", els: true, raf: 1 }); a.run("newWorld(7)"); a.run("TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const a = makePage({ gen: 7, console: "silent", els: true, raf: 1 }); a.run("newWorld(7)"); a.run("startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const turn = a.run("S.turn"); a.run("endExpedition('send')");
   assert.equal(a.run("S.turn"), turn, "no place entered: the world waits"); assert.equal(a.run("S.report.waited"), true);
-  const b = makePage({ gen: 7, console: "silent", els: true, raf: 1 }); b.run("newWorld(7)"); b.run("TEST.calm = true; startExpedition('weather', G.spawns[0]); enterPatch(); leavePatch();");
+  const b = makePage({ gen: 7, console: "silent", els: true, raf: 1 }); b.run("newWorld(7)"); b.run("startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); leavePatch();");
   b.run("endExpedition('send')");
   assert.equal(b.run("S.turn"), turn + 1, "a place entered: the world turns"); assert.equal(b.run("S.report.waited"), false);
 });

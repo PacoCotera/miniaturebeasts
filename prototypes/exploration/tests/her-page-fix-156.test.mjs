@@ -10,7 +10,7 @@ const start = () => {
   const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
   p.run(`atlasInstall(${JSON.stringify(SYN)}.map(q => { const px = new Int16Array(q.w * q.h).fill(q.fill);
     for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) if (!x || !y || x === q.w - 1 || y === q.h - 1) px[y * q.w + x] = C.ink; return Object.assign(q, { px }); }), null, ${JSON.stringify(SYNTH_TONE)})`);
-  p.run("newWorld(13); TEST.calm = true; startExpedition('weather', G.spawns[0]); HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];");
+  p.run("newWorld(13); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];");
   p.run("{ for (const c of curLive().cr) c.hide = 1; S.named = {}; S.metIds = []; S.book = []; S.pages = {}; }");
   return p;
 };

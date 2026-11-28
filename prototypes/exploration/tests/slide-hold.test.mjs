@@ -58,9 +58,9 @@ test("a border step ends in the new place and a tap in the slide is held", { ski
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" })).newPage();
     const errors = []; page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${url}?seed=7`); await page.waitForTimeout(800);
-    await page.evaluate(() => { window.__mb.TEST.calm = true; });
     for (let i = 0; i < 12 && !(await page.evaluate(() => !!window.__mb.S.exp)); i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(500); }   // confirm through setup and the place's view until the expedition stands
     await page.waitForTimeout(800);
+    await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
     const r = await page.evaluate(`(${CROSS})()`);
     assert.deepEqual(errors, []);
     assert.ok(r && !r.noSlide, "a crossing with a slide was found: " + JSON.stringify(r));

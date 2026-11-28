@@ -34,8 +34,8 @@ for (const [w, h] of [[412, 915], [522, 935]]) {
       const page = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(`${url}?seed=7`); await page.waitForTimeout(1200);
-      await page.evaluate(() => { window.__mb.TEST.calm = true; });
       for (let i = 0; i < 60 && (await page.evaluate(() => window.__mb.S.phase)) !== "map"; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(1000); }
+      await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
       assert.equal(await page.evaluate(() => window.__mb.S.phase), "map");
       assert.equal(await page.evaluate(() => Object.keys(window.__mb.CARD_ART).sort().join()), "dawn,dusk,night", "the three real pictures loaded");
       const cardNow = () => page.evaluate(() => window.__mb.FX.card && window.__mb.FX.card.k);

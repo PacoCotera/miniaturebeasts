@@ -34,8 +34,8 @@ test("Look around shows the whole place and half of each neighbour (owner #168)"
     const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: "reduce" })).newPage();
     const errors = []; page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${url}?seed=7`); await page.waitForTimeout(1200);
-    await page.evaluate(() => { window.__mb.TEST.calm = true; });
     for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
+    await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
     await page.evaluate(() => { const m = window.__mb; m.startView("look", m.curLay()); });
     await page.waitForTimeout(900);
     assert.equal(await page.evaluate(() => window.__mb.RT.view && window.__mb.RT.view.kind), "look");

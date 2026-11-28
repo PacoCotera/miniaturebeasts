@@ -838,7 +838,7 @@ test("X1 7: a returned S05 pod keeps its species and genome seed through every r
   assert.deepEqual(plain(back()), [{ sp: -1, species: "S05", gs: 12345 }, { sp: 0 }], "the field pod is the same individual; an older record keeps today's bytes (no species, no gs)");
   assert.ok(ST.dockKey(st, p.sv()).lifted); p.putSt(st); p.run("save()");
   p.run("S.phase = 'setup'"); p.key("confirm"); p.key("confirm"); assert.ok(p.S.exp); p.key("confirm"); assert.equal(p.S.phase, "patch");
-  p.run("TEST.exploreHere()"); p.pass(2000);   // the heart is found: the place counts as explored, so the expedition seals a crate
+  p.run("exploreHere()"); p.pass(2000);   // the heart is found: the place counts as explored, so the expedition seals a crate
   const pod = "S.pods.find(q => q.species === 'S05')", held = () => p.run("S.exp.cargo.pods.map(q => ({ id: q.id, species: q.species, gs: q.gs }))");
   // take
   p.run(`takePod(${pod})`); assert.deepEqual(plain(held()).map(q => [q.species, q.gs]), [["S05", 12345]], "take");
@@ -982,7 +982,7 @@ test("X26 §5.5: one set-out message names the rider, once per expedition; no Di
 });
 
 test("X26 §5.6: endExpedition gives the rider +1 outing and its mem, no notch; the trip's partner is null and carried holds Dot", () => {
-  const p = X26.world([dot({ bonded: true })], [1]); p.setOut(); p.key("confirm"); p.run("TEST.exploreHere()"); p.pass(2000);
+  const p = X26.world([dot({ bonded: true })], [1]); p.setOut(); p.key("confirm"); p.run("exploreHere()"); p.pass(2000);
   p.run("S.exp.abUsed = 1; endExpedition('sent');");
   const m = p.S.mibis[0]; assert.equal(m.outings, 1); assert.ok(m.mem, "its memory: " + m.mem); assert.equal(m.notches, 0, "no notch");
   const tr = p.S.trips.at(-1); assert.equal(tr.partner, null); assert.deepEqual(plain(tr.carried), [1]);

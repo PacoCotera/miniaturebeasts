@@ -20,7 +20,7 @@ const LOADS = `(n) => { S.exp.n = n; S.exp.live = {}; const out = [];
 test("1. plain chance: over 2,000 seeded loads of known species, each species is ready 0.1 ± 0.02", () => {
   const n = [0, 0, 0], ready = [0, 0, 0];
   for (let s = 1; n.some(k => k < 2000) && s < 400; s++) {
-    const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0])`);
+    const run = page(); run(`newWorld(${s}); S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const loads = run("(" + LOADS + ")");
     for (let e = 3; e <= 6; e++) for (const [sp, r] of plain(loads(e))) { if (sp < 0 || sp > 2) continue; n[sp]++; if (r) ready[sp]++; }
   }
@@ -34,7 +34,7 @@ test("1. plain chance: over 2,000 seeded loads of known species, each species is
 test("2. never seen: a creature of a species not in S.known is always ready, a known one mostly not", () => {
   let unknown = 0, known = 0, knownReady = 0;
   for (const s of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0]; startExpedition('weather', G.spawns[0])`);
+    const run = page(); run(`newWorld(${s}); S.known = [0]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const loads = run("(" + LOADS + ")");
     for (let e = 3; e <= 5; e++) for (const [sp, r] of plain(loads(e))) {
       if (sp === 1 || sp === 2) { unknown++; assert.equal(r, true, `seed ${s}: a never-seen ${sp} is ready`); }
@@ -47,7 +47,7 @@ test("2. never seen: a creature of a species not in S.known is always ready, a k
 
 // Inside the first place: the creatures as the page loads them, an X for creatureTick, a creature put at its moment ('full' sheds as a meal).
 function inPlace(s, setup = "") {
-  const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0, 1, 2]; ${setup} startExpedition('weather', G.spawns[0]); enterPatch(); S.exp.n = 5;`);
+  const run = page(); run(`newWorld(${s}); S.known = [0, 1, 2]; ${setup} startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.exp.n = 5;`);
   run(`globalThis.__X = () => ({ lay: curLay(), live: curLive(), key: S.exp.patch.key, P: S.exp.patch, raining: false, fog: false, strike: null, ring: null, pulse: false, reach: 7, moved: false, noise: 'act', carry: null, ptName: null, away: () => false, pt: null, ptAb: null, ptSp: -1, ptElder: false });
     globalThis.__moment = (c) => { const before = S.exp.stats.sheds; c.st = 'full'; creatureTick(c, __X()); return S.exp.stats.sheds > before; };`);
   return run;

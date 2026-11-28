@@ -36,7 +36,7 @@ test("it does not take long: the walk's 90th percentile is within 450 actions an
 test("no anonymous pod: a new world's first expedition lies on no buried pod, and the world turn makes none", () => {
   for (const seed of [1, 7, 13, 42]) {
     const p = makePage({ gen: 7, console: "silent" });
-    p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+    p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     assert.equal(p.run(`S.pods.filter(q => q.how === 'ground').length`), 0, `seed ${seed}: a buried pod lies in the world`);
     assert.equal(p.run(`S.pods.length`), 0, `seed ${seed}: a pod lies in the world`);
   }
@@ -47,7 +47,7 @@ test("no anonymous pod: a new world's first expedition lies on no buried pod, an
 // and each spell opens with a warned strike (passWarned set on its first action), as a real pass does.
 function standStill(seed, plates, level) {
   const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(1); TEST.calm = true; startExpedition('weather', G.spawns[0]); S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = ${plates};
+  p.run(`newWorld(1); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = ${plates};
     stormLevel = () => ${level}; stormRain = () => S.exp.actions % 25 < 20; sheltered = () => false; inFog = () => false; depotShelter = () => false;`);
   const hits = []; let brokeAt = null;
   for (let a = 1; a <= 300 && brokeAt === null; a++) {
@@ -78,7 +78,7 @@ test("storm nerf, seeds 1-8: standing still in the open, strikes are 24+ actions
 test("storm nerf: a stray aimed at the Probe's cell misses after one step, and hits if it stays", () => {
   for (const seed of [1, 2, 3]) {
     const p = makePage({ gen: 7, console: "silent" });
-    p.run(`newWorld(1); TEST.calm = true; startExpedition('weather', G.spawns[0]); S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = 3;
+    p.run(`newWorld(1); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.n = ${seed + 1}; S.exp.storm = null; S.exp.shield = 3;
       stormLevel = () => 2; stormRain = () => true; sheltered = () => false; inFog = () => false; depotShelter = () => false; rnd = () => 0; S.exp.passWarned = 1; S.exp.hitAt = -99;`);
     p.run("advance('map')");
     assert.ok(p.run("!!S.exp.stray && S.exp.stray.cell === S.exp.pos && S.exp.stray.scope === 'map'"), "the stray is aimed at the Probe's own cell");

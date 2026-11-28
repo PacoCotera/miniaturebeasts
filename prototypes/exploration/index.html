@@ -267,7 +267,7 @@ import { readPixels } from "./src/render/pngdecode.mjs";
 const canvasPx = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const cg = c.getContext('2d'); cg.drawImage(im, 0, 0); return { width: im.width, height: im.height, data: cg.getImageData(0, 0, im.width, im.height).data }; };   // the fallback only: no DecompressionStream
 const pixelsOf = url => readPixels(url, { canvas: canvasPx });
 import { catalogue, coreSet, decodeExact, paletteTable, placeLayers } from "./src/render/atlas.mjs";
-import { migrate8, mount, unmount, serialize, realmStatus, resetPlan, keepPre10, keepGen, oldGenOf, regionKinds, biomeVersion, KIND_INFO, prefixPods, regionById, REALM_BIOME_V, regionName, ATLAS } from "./src/logic/regions.mjs";
+import { migrate8, mount, unmount, serialize, realmStatus, resetPlan, keepPre10, keepGen, oldGenOf, regionKinds, biomeVersion, KIND_INFO, regionById, REALM_BIOME_V, regionName, ATLAS } from "./src/logic/regions.mjs";
 import { makeSleeper } from "./src/store/sleeper.mjs";
 import { GLYPHS, glyphOf, textW, textWT, wrapText, clipText, cutLine } from "./src/render/font.mjs";
 import { SPECIES_ART, JUVENILE_ART, STEP_ART, SADDLED_ART, WILD_BEAT, HOPPER_SP } from "./src/data/tokens.mjs";
@@ -297,7 +297,7 @@ soundOff(OPT.mute);
 // ===================== 1. Constants =====================
 import { SCR_W, SCR_H, HUD_H, HUD_T, LINE_H, VIEW_Y, VIEW_H, CELL, MAP_X, MAP_Y } from "./src/data/screen.mjs";
 import { BAY, CAP, STRIKE_DATA, PLACE_TIER, CAVE_TIER, PRICE, SAFE_AFTER_HIT, STRAY, WARM_MIN, WARM_MAX, WARM_NEAR, SHED_BOND, SHED_MAX, POD_SHELL } from "./src/data/tuning.mjs";
-import { LAND_NAME, TIER_NAME, DEPOT_NAME, WHY_WORD, WHY_SETTLE, PIN_TEXT, SIGN_NAME, PRESS_TEXT } from "./src/data/field-words.mjs";
+import { LAND_NAME, TIER_NAME, DEPOT_NAME, PIN_TEXT, SIGN_NAME, PRESS_TEXT } from "./src/data/field-words.mjs";
 import { placeTier, noteTier, walkTier, walkYield, dataLadder } from "./src/logic/tiers.mjs";
 import { SPECIES, spOf } from "./src/logic/species.mjs";
 import { REALM_SAVE_V as SAVE_V } from "./src/logic/regions.mjs";
@@ -339,12 +339,10 @@ const abCardOf = (sp, short) => { const s = spOf(sp); return (short ? s.abCardSh
 
 // ===================== 3. World generation =====================
 import { sideReady, sideOf, landingOf } from "./src/logic/tile-sides.mjs";
-import { podSite, shedCell, shedKnown, shedOf } from "./src/logic/pod-sites.mjs";
-// Test hooks only. calm: expeditions start without a storm, for measuring calm Energy; at: the reveal's clock held at this many ms (null: the real one), so its frames can be still pictures; clock: the page's clock held the same way.
-const TEST = { calm: false, at: null, clock: null,
-  paint: (x, y) => { resetCanvas(); g.fillStyle = '#ff00ff'; g.fillRect(x, y, 4, 4); },   // a magenta mark on a clean canvas, which the next whole frame must paint over
-  // test hook only: the place is walked: its veil is lifted everywhere and it counts as explored (what walking most of it does)
-  exploreHere() { const P = S.exp.patch, lay = layout(P.key); liftAll(S.seen, lay); checkWalked(); return walkedCell(lay.cell); } };
+import { shedCell, shedKnown, shedOf } from "./src/logic/pod-sites.mjs";
+// Test hooks only. at: the reveal's clock held at this many ms (null: the real one), so its frames can be still pictures; clock: the page's clock held the same way.
+const TEST = { at: null, clock: null,
+  paint: (x, y) => { resetCanvas(); g.fillStyle = '#ff00ff'; g.fillRect(x, y, 4, 4); } };   // a magenta mark on a clean canvas, which the next whole frame must paint over
 let G = null;     // static world generated from the seed (never saved)
 let S = null;     // everything that changes (saved)
 
@@ -383,36 +381,10 @@ function crossLanding(dir, scree) {
 }
 function edgeKind(a, dir) { return edgeKindIn(G, a, dir); }
 
-// The world's creatures and buried pods: src/logic/world.mjs, by the world's generator (the herd floor is generator 3's).
+// The world's creatures: src/logic/world.mjs, by the world's generator. A pod has a known parent (a wild one's own young, a returned mibi's line, the land's slab and deep finds): the land holds no buried pod of its own.
 const hereRegion = () => S.regions.find(r => r.id === S.here);   // the region mounted on S
 const hereKinds = (R = hereRegion()) => regionKinds(R, biomeVersion(S));   // its kinds: the home region's three starters, any other region's land by the realm's kind version (src/logic/regions.mjs)
 function genLife(seed, region) { return genLifeIn(G, seed, G.gen >= 5 ? hereKinds(region) : ROSTER); }
-// A pod has a known parent: it comes from a wild one's own young, a returned mibi's line, or the land's slab and deep finds. The world's buried ground pods, the first expedition's two and
-// the night's arrivals are not made. ANON_PODS = true brings that old route back, for the tests that still exercise it (the harness's anonPods).
-let ANON_PODS = false;
-const noAnon = pods => ANON_PODS ? pods : pods.filter(p => p.how !== 'ground');
-// The old route's first expedition: two buried pods in tier 1 reach of the start glint (design/world-and-exploration.md, Pods, "The first expedition finds pods"): pod A, a Loika's, at distance 1
-// unless a buried Loika pod is already there; pod B, a Tuikis's, at the reach's edge while the reach holds fewer than 2. Reads G, never S, and never changes `pods`; its own seed, so genLife's
-// seven world pods stay where they are. startExpedition adds them on the first placement only.
-function firstPods(seed, cell, pods) {
-  if (!ANON_PODS) return [];
-  const R =makeRng(hash(seed, 'firstPods', cell)), s0 = cxy(cell), reach = reachCells(cell, TIER[1].range).sort((a, b) => a - b), out = [];
-  const buried = () => [...pods, ...out].filter(p => p.h === 1 && p.bur === 1), dist = c => cheb(cxy(c), s0);
-  const ok = c => podSite(G, c, buried());
-  // a first pod lies in a place that holds a pod slot (the find mix gives most places one, not every place): a few picks are tried, one place's layout each
-  const hasSlot = c => { if (firstPods.need && !placeHave(String(c))) throw { needCell: c }; return !(PL.ready && G.gen === 7) || (layout(String(c)).podSlots || []).length > 0; };   // need: the set-out asks for exactly the places this reads (startExpedition), never baking one on the page
-  const pick = (pools, id, sp) => { let pool = pools.find(a => a.length); for (let n = 0; pool && n < 6; n++) { const c = R.pick(pool); if (!hasSlot(c) && pool.length > 1) { pool = pool.filter(q => q !== c); continue; } out.push({ id, k: String(c), x: -1, y: -1, sp, h: 1, bur: 1, g: groundName(G.land[c], false), how: 'ground' }); break; } };
-  const d1 = reach.filter(c => dist(c) === 1);
-  // pod A lies in the start's own place when it holds a pod slot (the generator gives every start one: hold.mjs, "a start's guarantees"), so the first Call there can lift it; else at distance 1 as before
-  const here = PL.ready && G.gen === 7 ? layout(String(cell)) : null;
-  if (here && (here.podSlots || []).length && !buried().some(p => p.sp === 0 && +p.k === cell)) out.push({ id: 'fa', k: String(cell), x: -1, y: -1, sp: 0, h: 1, bur: 1, g: groundName(G.land[cell], false), how: 'ground' });
-  else if (!buried().some(p => p.sp === 0 && d1.includes(+p.k))) { const e = d1.filter(ok);
-    pick([e.filter(c => G.land[c] === L.MEADOW || G.land[c] === L.POND), e.filter(c => !G.glow.includes(c)), e], 'fa', 0); }
-  if (buried().filter(p => reach.includes(+p.k)).length < 2) { const e = reach.filter(c => dist(c) === 2 && ok(c));
-    pick([e.filter(c => G.land[c] === L.ROCK || G.land[c] === L.WOOD), e], 'fb', 1); }
-  return out;
-}
-
 // A line's shed pod is due once its record says so, its turn has come and no pod of the Companion carries it yet (src/logic/pod-sites.mjs).
 function shedsDue() { return ((stPart() || {}).sheds || []).filter(r => r.state === 'due' && S.turn >= r.due && !shedKnown(S, r.id)); }
 
@@ -1449,7 +1421,7 @@ function newRealm(seed, gen = NEW_GEN, wid, keep) {   // a new realm takes the n
   const carry = RESET_CARRY; RESET_CARRY = null;   // a realm that follows the release's reset: it says where it came from, and takes the world id the Station wrote if the Station reset first
   S = worldFields(seed, gen, wid ?? (carry && carry.wid) ?? undefined);
   if (carry && carry.resetFrom != null) S.resetFrom = carry.resetFrom;
-  const life = genLife(seed, { n: 1, biome: 'mixed' }); S.cr = life.cr; S.pods = noAnon(life.pods);   // region 1, the Meadows: the three starters
+  const life = genLife(seed, { n: 1, biome: 'mixed' }); S.cr = life.cr; S.pods = [];   // region 1, the Meadows: the three starters
   if (keep) {   // the game stays: its fields over the new world's, its world id and the Station's part with it; a pod of the new land never takes the id of a kept one
     const taken = idsIn(keep); Object.assign(S, keep); S.wid = keep.wid || S.wid;
     for (const p of S.pods) if (taken.has(p.id)) p.id = 'r' + (S.nextId++);
@@ -1557,14 +1529,10 @@ function load() {
     S = s; if (!Array.isArray(S.bay)) S.bay = []; if (!S.wid) S.wid = 'w' + (S.seed >>> 0).toString(36); if (!Array.isArray(S.retSeen)) S.retSeen = []; if (!Array.isArray(S.trips)) S.trips = [];
     migrateCarried(S); normalizeCare(S);
     // every field a new world has and the save lacks, from the new world's own values; a field present is kept as it is,
-    // whatever it holds, and `gen` is never filled (it is the mounted region's). A missing pods is the world's life,
-    // regenerated below without any pod the save already holds (as itself, or as the Station's crate id + ':' + pod id),
-    // and a missing or invalid nextId is counted from the pod ids the save holds.
-    const noPods = !Object.hasOwn(S, 'pods'), badNext = !(Number.isInteger(S.nextId) && S.nextId > 0), ids = [...idsIn(S)];
-    const held = id => ids.some(x => x === id || x.endsWith(':' + id));
+    // whatever it holds, and `gen` is never filled (it is the mounted region's). A missing or invalid nextId is counted from the pod ids the save holds.
+    const badNext = !(Number.isInteger(S.nextId) && S.nextId > 0);
     const nw = worldFields(S.seed, gen); delete nw.gen; for (const k of Object.keys(nw)) if (!Object.hasOwn(S, k)) S[k] = nw[k];
     layoutCache.clear(); G = worldOfRegion(hereRegion()); try { wantSector(hereRegion()); } catch (e) { console.error('the sector was not asked for', e); }   // the mounted region's kind; its sector is asked of the worker (a failure here only leaves the maps on the cell labels, never the save unread)
-    if (noPods) S.pods = noAnon(prefixPods(genLife(S.seed).pods, hereRegion().n)).filter(p => !held(p.id));
     if (badNext) S.nextId = 1 + [...idsIn(S)].reduce((a, id) => { const m = /^[rpbn](\d+)$/.exec(id); return m ? Math.max(a, +m[1]) : a; }, 0);
     if (typeof S.realmRev !== 'number') S.realmRev = REALM_REV;   // a save from before the land freeze: the land of REALM_REV 9 is the one it was made on (the generator's output did not change)
     noteSet('landChanged', S.realmRev !== REALM_REV);   // a save made on another land than this build makes: it keeps the number it was made on, and the page says so (WORDS.notice.landChanged)
@@ -1963,12 +1931,11 @@ function ensureCharge(ex) {
   stones.sort((a, b) => (a.w > 12) - (b.w > 12) || a.d - b.d || a.w - b.w || a.c - b.c);
   if (stones.length) { const o = stones[0]; setFS(o.key, o.f.id, { ws: S.turn }); ex.stats.preCharged = 1; }
 }
-function startExpeditionNow(type, cell, firstPodList, dry) {   // firstPodList: the first pods, already worked out by startExpedition (it waited for the places they read)
+function startExpeditionNow(type, cell, dry) {
   // a set-out in the night's light (a camp made late in the day) would end seconds in: the night's end runs first, at the Station (dry set-out, then the end), and the lift is at dawn
-  if (!dry && S.day.camp != null && partOfDay(S.day.spent) === DAY.parts[DAY.parts.length - 1][0]) { startExpeditionNow(type, cell, firstPodList, true); endExpedition("night"); startExpeditionNow(type, cell, firstPodList); fxMsg(DAY_TEXT.newDay, 4); return; }
+  if (!dry && S.day.camp != null && partOfDay(S.day.spent) === DAY.parts[DAY.parts.length - 1][0]) { startExpeditionNow(type, cell, true); endExpedition("night"); startExpeditionNow(type, cell); fxMsg(DAY_TEXT.newDay, 4); return; }
   if (!dry) flushRipe();
   const R = makeRng(hash(S.seed, 'exp', S.expN)), tier = tierOf(S.tier);
-  if (!dry && firstPlacement()) S.pods.push(...(firstPodList || firstPods(S.seed, cell, S.pods)));   // a new world's first expedition: two pods in reach
   const sr = dry ? null : shedsDue()[0];   // one shed pod an expedition; the rest wait for the next
   if (sr) { const c = shedCell(G, cell, tier.range, S.pods, sr.g, abOpts());
     if (c != null) S.pods.push({ id: 's' + sr.id, k: String(c), x: -1, y: -1, sp: sr.sp, h: 0, bur: 0, g: sr.g, how: 'shed', shed: sr.id, of: sr.name, genome: sr.genome }); }
@@ -1976,7 +1943,7 @@ function startExpeditionNow(type, cell, firstPodList, dry) {   // firstPodList: 
   const stormOn = type === 'weather' || R.chance(.3);
   const fogOn = type === 'deep' || R.chance(.45);
   const pm = type === 'deep' ? digger() : partnerMibi(), rd = pm ? null : carriedMibis()[0] || null;   // Deep ground: the grown digger with you goes (S.lead is left alone). No partner: the first mibi with you rides in the Companion (always a juvenile)
-  const storm = stormOn && !TEST.calm ? stormAt() : null;   // the one storm the opening showed, the first one two columns later (so a new player can drain a stone first)
+  const storm = stormOn ? stormAt() : null;   // the one storm the opening showed, the first one two columns later (so a new player can drain a stone first)
   S.exp = { type, ...(S.here === 'g1' ? {} : { rg: S.here }), n: S.expN, actions: 0, shield: S.shield != null ? clamp(S.shield, 1, tier.shield) : tier.shield, smax: tier.shield, range: tier.range + (pm && spOf(pm.sp).ab === 'sure' ? 1 : 0), dug: [], hold: tier.hold, start: cell, pos: cell, lastDir: null, face: 'down', trail: [cell],
     cargo: S.hold ? { e: S.hold.e | 0, d: S.hold.d | 0, s: S.hold.s | 0, pods: (S.hold.pods || []).slice(0, tier.hold), samples: capStacks(S.hold.samples) } : { e: 0, d: 0, s: 0, pods: [], samples: [] }, carry: null, storm,
     fog: fogOn ? { x: 2.5 + R.int(11), y: 3.5 + R.int(13), r: 2.4, dx: (R.f() - .5) * .16, dy: (R.f() - .5) * .16, at: type === 'deep' ? 0 : 14 + R.int(16) } : null,
@@ -2706,16 +2673,8 @@ function startExpedition(type, cell) {
   beginPlaceWait(seed, R.slot, v, cells, true).then(async () => {
     let t0 = performance.now();
     for (const c of cells) { try { layout(String(c)); } catch (e) { console.warn('place ' + c + ' was not laid out ahead of the set-out, which meets it again', e); } RT.placeWait.laid++; if (performance.now() - t0 > 12) { await yieldTurn(); t0 = performance.now(); } }   // no turn holds the page for more than about a frame
-    // a new world's first pods are picked among the reach, and read the place of each pick: those places (a few) are waited for, one pick at a time, so the pods are the same ones as with the whole reach made
-    let pods = null;
-    if (S && S.wid === saveId && !S.exp && S.phase === 'place' && firstPlacement()) {
-      for (let n = 0; n < 40 && !pods; n++) {
-        firstPods.need = true;
-        try { pods = firstPods(S.seed, cell, S.pods); } catch (e) { if (!e || e.needCell == null) throw e; await beginPlaceWait(seed, R.slot, v, [e.needCell], false); try { layout(String(e.needCell)); } catch (x) { console.warn('place ' + e.needCell + ' was not laid out for the first pods, which ask for it again', x); } } finally { firstPods.need = false; }
-      }
-    }
     RT.making = false; RT.placeWait = null;
-    if (S && S.wid === saveId && !S.exp && S.phase === 'place') startExpeditionNow(type, cell, pods || undefined);
+    if (S && S.wid === saveId && !S.exp && S.phase === 'place') startExpeditionNow(type, cell);
   });
 }
 // A place that takes long to build freezes the page; key presses made meanwhile queue in the browser and would all run in a rush afterwards. They are dropped (STALL: the window they were made in).
@@ -3953,17 +3912,13 @@ function shedPod(c, X) {
   if (how === 'warm') (X.live.moShed = X.live.moShed || {})[c.sp] = 1;
   const p = freeAround(X.key, c.x, c.y, null) || { x: c.x, y: c.y };
   const id = 'p' + (S.nextId++);
-  const why = !S.known.includes(c.sp) ? 'new' : bonded(c) ? 'bond' : null;
-  if (ANON_PODS) S.pods.push({ id, k: X.key, x: p.x, y: p.y, sp: c.sp, h: 0, g: groundName(X.lay.land, X.lay.cave), how, ...(why ? { why } : {}) });
-  else if (!X.live.tf.some(q => q.x === p.x && q.y === p.y)) X.live.tf.push({ id: X.live.fid++, x: p.x, y: p.y });   // the moment leaves a tuft, not an anonymous pod: one tuft per tile at most
+  if (!X.live.tf.some(q => q.x === p.x && q.y === p.y)) X.live.tf.push({ id: X.live.fid++, x: p.x, y: p.y });   // the moment leaves a tuft, not an anonymous pod: one tuft per tile at most
   if (how === 'dig') (X.live.holes = X.live.holes || []).push({ x: p.x, y: p.y, g: groundName(X.lay.land, X.lay.cave), at: NOW });   // the Rupar's fresh hole stays for the expedition
   const w = crById.get(c.id) || c.stub; if (w) w.s = S.exp.n;
   S.exp.stats.sheds++; logEv((S.known.includes(c.sp) ? cap(aAn(spOf(c.sp).name)) : 'A creature') + ' shed a pod (' + how + ')');
   fxGlint(p.x, p.y, 200);
   const verb = { shake: 'shook dry', calm: 'settled', fog: 'settled', still: 'settled', curl: 'curled up out of the rain', meal: 'finished its meal', grab: 'grabbed a falling fruit', warm: 'settled by a warm stone', dig: 'dug a fresh hole', air: 'aired its scales' }[how];
-  if (!ANON_PODS) { if (X.away(p)) fxMsg(WORDS.w5.shedAway + ' ' + whereWord(X, p.x, p.y), 1); else fxMsg('The ' + spName(c.sp) + ' ' + verb + WORDS.w5.shedTuft(), 1); return; }
-  if (X.away(p)) fxMsg('Something dropped a pod ' + whereWord(X, p.x, p.y), 1);
-  else fxMsg('The ' + spName(c.sp) + ' ' + verb + ' · a pod rolled loose' + (why && !(how === 'grab' && why === 'bond') ? ' · ' + (why === 'bond' && !actDone(S.exp, c, 'eat') ? WHY_SETTLE : WHY_WORD[why]) : ''), 1);
+  if (X.away(p)) fxMsg(WORDS.w5.shedAway + ' ' + whereWord(X, p.x, p.y), 1); else fxMsg('The ' + spName(c.sp) + ' ' + verb + WORDS.w5.shedTuft(), 1);
 }
 // The four bubbles: ! startled · ? curious · fruit (it eats what you carry) · … settling. One at a time, in that order.
 // Each bubble's sign, the first time it shows in view; 'fs' is the fruit bubble of a creature going for fruit (drawn as 'f').
@@ -4208,8 +4163,8 @@ const isDark = () => !!(S && S.exp && S.exp.dark);
 function darkRefuse() { if (!isDark()) return false; FX.bumpAt = NOW; fxMsg(DARK_TEXT.refuse, 3); return true; }
 // What the day's trips left for the night's turn: the camps' trails and charged stones wait in the day and join this trip's.
 const turnPending = ex => ({ trail: [...new Set([...S.day.pend.trail, ...ex.trail])], storm: [...new Set([...S.day.pend.storm, ...Object.keys(ex.stormCells).map(Number)])] });
-// The cells a turn left something new on: where pods and young arrived, the bloom's centre, the stones the storm charged.
-const newsCells = a => [...new Set([...a.pods, ...a.young, ...(a.bloom >= 0 ? [a.bloom] : []), ...a.charged])];
+// The cells a turn left something new on: where young arrived, the bloom's centre, the stones the storm charged.
+const newsCells = a => [...new Set([...a.young, ...(a.bloom >= 0 ? [a.bloom] : []), ...a.charged])];
 function endExpedition(reason) {
   const ex = S.exp;
   if (ex.dark && reason !== 'night') reason = 'break';   // a dark Probe's end is the break's card at the flag
@@ -4246,7 +4201,7 @@ function endExpedition(reason) {
   S.expN++;   // the number counts expeditions (an outing that explored or dug, at a camp or at night), not world turns: the next set-out is one more
   S.lastEntered = (ex.entered || []).slice(); S.lastTrail = { cells: ex.trail.slice(), turn: S.turn + 1 };
   if (explored || dug) S.trips = tripsWith(S.trips, tripRecord(ex, S.carried));   // this expedition is a trip for the Station
-  let turned = { lines: [], ev: [], arrived: { pods: [], young: [], bloom: -1, charged: [] } };   // a camp: the day waits, the world does not turn
+  let turned = { lines: [], ev: [], arrived: { young: [], bloom: -1, charged: [] } };   // a camp: the day waits, the world does not turn
   if (night) {   // the night's end: the world turns, once for the day's light; the pawn wakes at the last camp and the next day starts at dawn
     turned = worldTurnQuick(pending);
     if (S.day.camp != null) S.ui.lastPos = S.day.camp;
@@ -4327,12 +4282,6 @@ function walk(m) {
   const did = evs.length > 1 ? CARE_TEXT.played(evs.map(e => e.m.name)) : young ? CARE_TEXT.playedYoung(m.name, m.mem) : [m.name + ' sniffs along the ' + (m.mem || 'path') + ' and calms a wary Loika', m.name + ' digs a little burrow in the ' + (m.mem || 'soft ground'), m.name + ' sniffs out where pods lie in the ' + (m.mem || 'grass')][m.sp] ?? CARE_TEXT.playedOther(m.name, m.mem);
   careLines(did, evs, WALK_MS);
 }
-function regionWord(cells) {
-  let sx = 0, sy = 0; for (const c of cells) { const p = cxy(c); sx += p.x; sy += p.y; }
-  const x = sx / cells.length, y = sy / cells.length;
-  const ns = y < MH / 3 ? 'north' : y > MH * 2 / 3 ? 'south' : '', ew = x < MW / 3 ? 'west' : x > MW * 2 / 3 ? 'east' : '';
-  return ns && ew ? 'the ' + ns + '-' + ew : ns || ew ? 'the ' + (ns || ew) : 'the middle of the map';
-}
 // The land kind the words choose for some cells: near a cliff or stair, by the river, else the land most of them lie on.
 function placeKind(cells) {
   let sx = 0, sy = 0; for (const c of cells) { const p = cxy(c); sx += p.x; sy += p.y; }
@@ -4384,7 +4333,7 @@ function regionTurn(R, t, pending, farFromPlayer, ripe = ripenBloom) {
   if (R.id !== S.here) throw new Error('regionTurn: region ' + R.id + ' is not mounted');
   const rng = makeRng(hash(R.seed, 'turn', t));
   const mv = SPECIES.map(() => ({ dx: 0, dy: 0, n: 0 })), kinds = hereKinds(R).map(k => k.sp);   // the mounted region's kinds
-  let charged = [], bushes = 0, bloom = -1; const newPods = [], young = [];
+  let charged = [], bushes = 0, bloom = -1; const young = [];
   // Creatures roam within their habitat.
   for (const w of S.cr) {
     if (w.cv) { if (rng.chance(.12)) w.cv = 0; continue; }
@@ -4417,20 +4366,18 @@ function regionTurn(R, t, pending, farFromPlayer, ripe = ripenBloom) {
     ripe(ctr); }
   // New arrivals, away from where the player just was.
   const occupied = [...new Set(S.cr.filter(w => !w.cv && G.comp[w.c] && farFromPlayer(w.c)).map(w => w.c))];
-  const nPods = 2 + rng.int(2);   // the draws stay (the turn's other draws keep their place); no anonymous pod is made
+  const nPods = 2 + rng.int(2);   // the draws and the ids of the ground pods the land once made: kept so the turn's later draws fall where they did
   for (let i = 0; i < nPods && occupied.length; i++) { const c = rng.pick(occupied), here = S.cr.filter(w => w.c === c && !w.cv);
-    const pod = { id: 'n' + (S.nextId++), k: String(c), x: -1, y: -1, sp: rng.pick(here).sp, h: 1, bur: 1, g: groundName(G.land[c], false), how: 'ground' };
-    if (ANON_PODS) { S.pods.push(pod); newPods.push(c); } }
+    S.nextId++; rng.pick(here); }
   const families = occupied.filter(c => kinds.some(sp => S.cr.filter(w => w.c === c && w.sp === sp && !w.cv).length >= 2));
   const nYoung = 1 + rng.int(2);
   let nextCr = S.cr.reduce((m, w) => Math.max(m, w.id), 0) + 1;
   for (let i = 0; i < nYoung && families.length; i++) { const c = rng.pick(families), here = S.cr.filter(w => w.c === c && !w.cv);
     const counts = kinds.map(sp => here.filter(w => w.sp === sp).length), sp = kinds[counts.indexOf(Math.max(...counts))];
     S.cr.push({ id: nextCr, sp, c, cv: 0, b: Math.round(rnd(S.seed, 'bold', nextCr) * 100) / 100, s: 0, young: 1 }); nextCr++; young.push({ sp, c }); }
-  for (const c of newPods) if (S.seen.rev[c]) recordSigns(c, t + 1);   // a sign carries the turn that has just been made
   surfaceMissing(R, t, farFromPlayer);
   indexCreatures();
-  return { mv, charged, bushes, bloom, newPods, young };
+  return { mv, charged, bushes, bloom, young };
 }
 // A species with no creature in this region at all (an old save from before every realm held every species, or a species released since) surfaces as one
 // herd of three or more on the reachable ground of its habitat, away from where the player last walked, and nothing is said. It draws on a stream of its own,
@@ -4448,7 +4395,7 @@ function surfaceMissing(R, t, farFromPlayer) {
 }
 // The turn of the realm: the counters, the mibi clock, the outposts and the lines a player cares about. It runs with the region the Companion is in mounted.
 function realmTurn(turned, pending) {
-  const { mv, charged, bushes, bloom, newPods, young } = turned;
+  const { mv, charged, bushes, bloom, young } = turned;
   S.turn++;
   const grown = liveMibis().filter(grownNow), aged = liveMibis().filter(agedNow);   // the clock: elder from grownTurn when it has one
   // Two or three plain lines a player would care about, each beside the record of what happened (specs/world-events.md): [kind, place, who, n]. The Companion decides which; the Station draws them.
@@ -4474,11 +4421,10 @@ function realmTurn(turned, pending) {
   else if (stormWhere && stormWhere !== S.lastStorm) say('The storm reached stones ' + stormWhere + '.', ['storm', stormKind, null, 1]);
   if (stormWhere || !pending.storm.length) S.lastStorm = stormWhere;   // a stormy turn that charged nothing keeps the memory
   if (bushes) say('Fruit is back on ' + (bushes === 1 ? 'one bush.' : numWord(bushes) + ' bushes.'), ['fruit', mainLand([bloom]), null, bushes]);
-  if (lines.length < 3 && newPods.length) say('Something new is stirring in ' + regionWord(newPods) + '.', ['stirring', mainLand(newPods), null, newPods.length]);
   if (lines.length < 3 && young.length) { const y0 = young[0]; say('Young ' + (S.known.includes(y0.sp) ? spOf(y0.sp).plural : 'creatures') + ' appeared ' + PLACE_PHRASE[placeKind([y0.c])] + '.', ['young', PLACE_KIND[G.land[y0.c]], S.known.includes(y0.sp) ? y0.sp : -1, 0]); }
   if (!lines.length) say('A quiet turn. Little changed.', ['quiet', null, null, 0]);
   logEv('World turn ' + wTurn());
-  return { lines: lines.slice(0, 3), ev: ev.slice(0, 3), arrived: { pods: newPods, young: young.map(y => y.c), bloom, charged } };   // the same three, in the same order; `arrived` names the cells the guard placed things in, and the cells the storm charged
+  return { lines: lines.slice(0, 3), ev: ev.slice(0, 3), arrived: { young: young.map(y => y.c), bloom, charged } };   // the same three, in the same order; `arrived` names the cells the guard placed things in, and the cells the storm charged
 }
 
 // ===================== 10. Pixel graphics core =====================

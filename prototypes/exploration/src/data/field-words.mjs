@@ -2,9 +2,6 @@
 export const LAND_NAME = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];   // [copy] a place is named by its ground, never "rock" alone; [4] is a walkable water cell: a ford (a wade is "muddy water" where it is named)
 export const TIER_NAME = ['', 'starter', 'early', 'mid', 'late'];
 export const DEPOT_NAME = 'outpost';   // the one place to rename it
-// Why a shed pod is special, as the Companion's line says it (the pod carries the key as `why`; a plain pod carries none).
-// A bond pod names its act: fed, or settled with you (a Tuikis does not eat).
-export const WHY_WORD = { new: 'a new species', bond: 'you fed it' }, WHY_SETTLE = 'it settled with you';
 export const PIN_TEXT = { burrow: 'too narrow', water: 'needs a swimmer', soft: 'needs a rambler', bank: 'needs a digger', deep: 'needs Probe tier 2', own: 'your pin' };
 // [copy] What the controls answer when a press is refused or wants a second press, and the shield patch's two lines.
 export const PRESS_TEXT = {

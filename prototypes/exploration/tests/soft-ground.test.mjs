@@ -105,7 +105,7 @@ test("banks: 3 to 5 per world (fewer only where no candidate qualifies), each op
 const mibi = (id, sp, o = {}) => ({ id, name: "Fig", sp, born: 0, outings: 0, notches: 0, bonded: false, plays: 0, grownTurn: null, ...o });
 const walk = (seed, sp, { tier = 1, rider = false, elder = false } = {}) => {
   const p = makePage({}), run = p.run;
-  run(`newWorld(${seed}); TEST.calm = true; S.turn = ${elder ? 25 : 5}; S.tier = ${tier}; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp, rider ? { born: 5 } : elder ? { born: 0 } : {}))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0])`);
+  run(`newWorld(${seed}); S.turn = ${elder ? 25 : 5}; S.tier = ${tier}; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp, rider ? { born: 5 } : elder ? { born: 0 } : {}))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   return p;
 };
 const J = (p, src) => JSON.parse(p.run(`JSON.stringify(${src})`));
@@ -122,7 +122,7 @@ test("Tuliko as the partner: range is the tier's + 1 at tier 1 and tier 2, the r
 
 test("a rider Tuliko or Rupar changes nothing: range and reach are the same as with no partner", () => {
   for (const sp of [19, 7]) for (const seed of [7, 19]) {
-    const none = makePage({}), run = none.run; run(`newWorld(${seed}); TEST.calm = true; S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0])`);
+    const none = makePage({}), run = none.run; run(`newWorld(${seed}); S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const rid = walk(seed, sp, { rider: true }); assert.equal(J(rid, "S.exp.pt"), null);
     assert.equal(J(rid, "S.exp.range"), J(none, "S.exp.range")); assert.deepEqual(J(rid, "S.exp.reach"), J(none, "S.exp.reach"));
   }
@@ -227,7 +227,7 @@ test("a walk that dug a bank but explored nothing still turns the world and says
 // Seed 78 holds one in its home region on the merged land (land-line-merge-1; seed 35 held 1042,1233 on the land line alone): site 953,1224, in cell 55 (region cell 7,3), lip row 20, columns 19 and 20 of the cell.
 test("a generator 7 earth bank blocks; a grown Rupar digs it and the two columns walk up; a Loika is refused; the dug bank stays dug for the walk", () => {
   const g7 = sp => { const p = makePage({ gen: 7, console: "silent" });
-    p.run(`newWorld(78); TEST.calm = true; S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.start = 55; S.exp.pos = 55; S.exp.range = 4; enterPatch();`);
+    p.run(`newWorld(78); S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 55; S.exp.pos = 55; S.exp.range = 4; enterPatch();`);
     p.run("{ const P = S.exp.patch, lay = curLay(); ensureLive(P.key); P.x = 19; P.y = 24; P.dir = 'up'; for (let y = 0; y < lay.h; y++) lightningLift(P.key, 19, y, 3); }"); return p; };
   const p = g7(7), bank = J(p, "curLay().banks");
   assert.equal(bank.length, 1, "the cell holds the bank"); assert.deepEqual([bank[0].x, bank[0].y, bank[0].w, bank[0].h], [19, 20, 2, 4]);
@@ -245,7 +245,7 @@ test("Tuliko's ring is drawn on the reach view; the message box keeps off the so
   const tul = walk(7, 19, { tier: 1 }); tul.run("S.exp.pos = S.exp.start; render(0)");
   assert.ok(J(tul, "canSure()") && J(tul, "S.exp.range") === 3);
   { const goldOf = (sp) => { const q = makePage({ canvas: true });   // the ring's gold dots on the reach view the player walks on: more gold with Tuliko than with a Loika
-      q.run(`newWorld(7); TEST.calm = true; S.turn = 5; S.tier = 1; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0])`);
+      q.run(`newWorld(7); S.turn = 5; S.tier = 1; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
       q.run("for (let c = 0; c < MW * MH; c++) S.seen.rev[c] = 1; S.phase = 'map'; S.ui.mapFull = false; RT.key = null; render(0)");
       return q.run("(() => { let n = 0; for (const v of scr.px()) if (v === C.gold) n++; return n; })()"); };
     assert.ok(goldOf(19) > goldOf(0) + 100, "the ring's gold dots are drawn on the reach view"); }

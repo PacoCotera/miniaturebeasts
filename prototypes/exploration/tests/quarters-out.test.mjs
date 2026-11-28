@@ -40,7 +40,7 @@ test("the reach line counts places explored, and the world turn never veils a pl
   assert.match(run("reachLine()"), /^Explored 0 of \d+/);
   assert.doesNotMatch(run("reachLine()"), /urvey|found/i);
   // lift a whole place, walk it, and see the count and the dot move
-  run("S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff); TEST.exploreHere();");
+  run("S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff); exploreHere();");
   assert.ok(run("explored(S.exp.pos)"), "the heart is found: the dot fills");
   assert.match(run("reachLine()"), /^Explored 1 of \d+/);
   // a world turn with a storm everywhere and new arrivals: every lifted veil stays lifted

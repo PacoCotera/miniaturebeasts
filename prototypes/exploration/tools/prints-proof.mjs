@@ -29,7 +29,7 @@ await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploratio
 await page.waitForFunction(() => window.__mb && window.__mb.newWorld, null, { timeout: 60000 }).catch(() => console.log("no __mb"));
 if (errors.length) console.log("page errors:", errors.join(" | "));
 const pick = await page.evaluate((seed) => {
-  const m = window.__mb; m.newWorld(seed); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]);
+  const m = window.__mb; m.newWorld(seed); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false;
   for (const c of [...new Set(m.S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!m.G.comp[c] || m.G.land[c] === m.L.WATER) continue; const key = String(c), live = m.ensureLive(key);
     for (const q of live.cr) if (q.sp === 0 && q.ind && q.ind.hs && q.ind.hs.bed) return { key, id: q.id }; delete m.S.exp.live[key]; } return null; }, seed);
 const shot = async (name) => { await page.waitForTimeout(350); const d = await page.evaluate(() => window.__mb.capture()); writeFileSync(path.join(out, name + ".png"), Buffer.from(d.split(",")[1], "base64")); };

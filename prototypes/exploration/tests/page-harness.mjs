@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import * as regions from "../src/logic/regions.mjs";
+import { liftAll } from "../src/logic/seen.mjs";
 
 export const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 export const MODULE = PAGE.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
@@ -124,7 +125,7 @@ export function makePage(opts = {}) {
     requestAnimationFrame: () => opts.raf === "count" ? ++raf.n : (++raf.n, opts.raf || 0),
     performance: { now: () => clock.t }, setTimeout: (f, ms) => { clock.timers.push({ f, at: clock.t + (ms || 0) }); return clock.timers.length; }, clearTimeout: () => {},
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { writes.push(k); store[k] = String(v); if (opts.onSet) opts.onSet(k); }, removeItem: k => { writes.push(k); delete store[k]; } } };
-  run = loadPage(ctx); if (opts.anonPods) run("ANON_PODS = true");   // W5: the tests of the old buried-pod route switch it back on
+  run = loadPage(ctx);
   let KEY; try { KEY = run("SAVE_KEY"); } catch { KEY = undefined; }
   const p = { run, ctx, store, clock, els, writes, errors, raf, KEY,
     get S() { return run("S"); },
@@ -134,6 +135,8 @@ export function makePage(opts = {}) {
     // one key press, after any input lock has run out
     key(k, n = 1) { for (let i = 0; i < n; i++) { p.pass(400); run("act(" + JSON.stringify(k) + ")"); } },
     sv: () => JSON.parse(store[KEY]),
+    // the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does. Also `exploreHere()` inside run().
+    exploreHere() { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); },
     storageEvent(key) { for (const f of listeners.storage || []) f({ key }); },   // the other tab wrote `key`
     // the Station writes its part of the shared save, and the Companion reads it (the page's storage event calls save())
     writeSt(st) { const o = JSON.parse(store[KEY]); o.st = JSON.parse(JSON.stringify(st)); store[KEY] = JSON.stringify(o); run("save()"); },
@@ -145,5 +148,6 @@ export function makePage(opts = {}) {
       return rec.id;
     },
   };
+  ctx.exploreHere = p.exploreHere;
   return p;
 }

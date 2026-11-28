@@ -12,8 +12,9 @@ for (const seed of [7, 13, 42]) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }), page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   await page.goto(`http://127.0.0.1:${port}/prototypes/exploration/index.html?seed=${seed}`); await page.waitForTimeout(800);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: arg("cpu", 4) });
-  await page.evaluate(() => { window.__mb.TEST.calm = true; }); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(300);
+  await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(300);
   await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(1800);
+  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   await page.evaluate(() => { if (window.__mb.RT.view) window.__mb.endView(); }); await page.waitForTimeout(1500);
   out.push(await page.evaluate((ms) => new Promise((res) => { let n = 0, worst = 0, last = performance.now(); const t0 = last; const f = () => { const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; if (t - t0 < ms) requestAnimationFrame(f); else res({ fps: n / ((t - t0) / 1000), worst }); }; requestAnimationFrame(f); }), arg("ms", 4000)));
   await ctx.close();

@@ -30,9 +30,9 @@ async function enter(browser, url, motion) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: motion ? "no-preference" : "reduce" })).newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${url}?seed=7`); await page.waitForTimeout(1200);
-  await page.evaluate(() => { window.__mb.TEST.calm = true; });
   for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
   await page.waitForTimeout(700);
+  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   return { page, errors };
 }
 // Walk one way until a press is refused (the peek is armed by that press); the key is then "held": HELD says so, as the key handler does.

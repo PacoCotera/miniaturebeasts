@@ -29,8 +29,8 @@ test("held up and held left: the slide offset is whole pixels at every point of 
     await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=20`);
     await page.waitForFunction(() => window.__mb && window.__mb.TEST, null, { timeout: 60000 }); await page.waitForTimeout(1500);
     await page.evaluate(() => {
-      const m = window.__mb; m.TEST.calm = true;
-      m.newWorld(20); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.fog = null; m.S.exp.storm = null;
+      const m = window.__mb; 
+      m.newWorld(20); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.S.exp.fog = null; m.S.exp.storm = null;
       m.S.exp.pos = 7 * m.MW + 10; m.enterPatch(); if (m.RT.view) m.endView();
       m.S.exp.patch.x = 18; m.S.exp.patch.y = 16;
     });

@@ -37,7 +37,7 @@ const settle = (page, ms = 900) => page.waitForTimeout(ms);
 
 // ---- the world: seed, a calm expedition from the first start ----
 const page = await open();
-await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]); m.enterPatch(); }, seed);
+await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.enterPatch(); }, seed);
 await settle(page, 2500);
 await page.evaluate(() => { const m = window.__mb; if (m.RT.view) m.endView(); });
 await settle(page); await save(page, "1-first-trip-start-cell.png");

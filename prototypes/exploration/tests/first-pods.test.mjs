@@ -123,7 +123,7 @@ const added = p => plain(p.S.pods.filter(q => q.id === "fa" || q.id === "fb").ma
 test("5. it runs once: the first placement adds the pods, a second expedition and a loaded save add nothing", () => {
   for (const s of [1, 7, 42]) {
     const store = {}, p = page(store);
-    p.run(`newWorld(${s}); TEST.calm = true; startExpedition('weather', G.spawns[0])`);
+    p.run(`newWorld(${s}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const want = first(s, p.run("G.spawns[0]"), life5(s).pods).map(q => q.id);
     assert.ok(want.length >= 1);
     assert.deepEqual(added(p), want, "the first placement adds them");
@@ -214,7 +214,7 @@ const KNOWN = "Well fed, Untuvas may drop pods";
 const UNKNOWN = "Well fed, these may drop pods";
 function withUntuva(known) {
   const p = page();
-  p.run(`newWorld(3); TEST.calm = true; ${known ? "S.known.push(2);" : ""} startExpedition('weather', G.spawns[0]); enterPatch(); S.found.push('callintro', 'backplace');`);
+  p.run(`newWorld(3); ${known ? "S.known.push(2);" : ""} startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.found.push('callintro', 'backplace');`);
   const put = () => p.run(`(() => { const P = S.exp.patch, live = curLive(); live.cr = live.cr.filter(c => c.sp !== 2);
     for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]]) if (!occupant(P.key, P.x + dx, P.y + dy, 'player')) {
       live.cr.push({ id: 9999, sp: 2, x: P.x + dx, y: P.y + dy, st: 'idle', t: 0, wet: 0, calm: 0, curl: 0, hide: 0, b: .5, face: 1, ready: false }); return true; } return false; })()`);
@@ -332,7 +332,7 @@ test("the Probe's storm tile leads with the exact odds in words derived from STR
 test("the Call sign: after every hazard sign; only on entering a place or a Call press in one; never from a step, a take or a wait", () => {
   assert.equal(page().run("SIGN_RANK.slice(0, 6).join()"), "shield,bank,shelter,warn,storm,call");
   assert.ok(page().run("SIGN_RANK.indexOf('call') > SIGN_RANK.indexOf('storm')"));
-  const enter = () => { const p = page(); p.run("newWorld(3); TEST.calm = true; startExpedition('weather', G.spawns[0]); FX.notes = []; FX.sign = null; FX.msg = ''; S.found.push('mapintro');"); return p; };
+  const enter = () => { const p = page(); p.run("newWorld(3); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; FX.notes = []; FX.sign = null; FX.msg = ''; S.found.push('mapintro');"); return p; };
   // entering with no hazard: the card is the Call sign and it is spent
   let p = enter(); p.run("enterPatch(); settleOnce();");
   assert.equal(p.run("FX.sign && FX.sign.sign"), "call"); assert.ok(p.S.found.includes("callintro"));
@@ -411,7 +411,7 @@ test("an empty pod slot is a dashed outline; the fruit is at 2x; the Case betwee
 
 test("S5: the card shows the lit tile as the view draws it (a stone only where the view draws one), never covers it, and fires only in view; the Probe tile has no stone", () => {
   const p = page();
-  p.run("newWorld(3); TEST.calm = true; startExpedition('weather', G.spawns[0]); enterPatch(); globalThis.__s = 0; globalThis.__tp = 0; const s0 = stoneArt; stoneArt = function () { __s++; return s0.apply(this, arguments); }; const t0 = tilePB; tilePB = function () { __tp++; return t0.apply(this, arguments); };");
+  p.run("newWorld(3); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); globalThis.__s = 0; globalThis.__tp = 0; const s0 = stoneArt; stoneArt = function () { __s++; return s0.apply(this, arguments); }; const t0 = tilePB; tilePB = function () { __tp++; return t0.apply(this, arguments); };");
   const k = p.run("(() => { const P = S.exp.patch, lay = layout(P.key); let f = lay.feats.find(q => q.kind === 'k'); if (!f) { f = { kind: 'k', id: 'zz', x: P.x + 1, y: P.y, ch: 0 }; lay.feats.push(f); } return { key: P.key, x: f.x, y: f.y }; })()");
   assert.ok(k, "a stone in the place");
   const draw = a => p.run(`__s = 0; __tp = 0; PIC.warn(0, 0, ${JSON.stringify(a)}); [__s, __tp].join()`);
@@ -439,7 +439,7 @@ test("the lost plate flashes the core red for 700 ms in the HUD, and no digit ba
 
 test("the 'Swapped ·' box shows alone; a pending sign or held line comes on the next action as its own box, spent only when drawn", () => {
   const p = page();
-  p.run("newWorld(3); TEST.calm = true; startExpedition('weather', G.spawns[0]); enterPatch(); S.found.push('callintro', 'backplace', 'mapintro'); S.exp.storm = { x: 0, w: 3, dir: 1, v: .25, t: 0 }; stormLevel = () => 1; FX.notes = []; FX.sign = null; FX.msg = '';");
+  p.run("newWorld(3); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.found.push('callintro', 'backplace', 'mapintro'); S.exp.storm = { x: 0, w: 3, dir: 1, v: .25, t: 0 }; stormLevel = () => 1; FX.notes = []; FX.sign = null; FX.msg = '';");
   p.run("fxSign('storm', 1); fxOnce('rider', 'Pip rides along until it’s grown', 2, true); fxMsg('Swapped · Unknown pod left here', 4); settleOnce();");
   assert.equal(p.run("FX.msg"), "Swapped · Unknown pod left here", "exactly the Swapped text");
   assert.equal(p.run("FX.sign"), null); assert.ok(!p.S.found.includes("hudstorm"), "the sign is not spent"); assert.ok(!p.run("S.exp.once && S.exp.once.rider"), "nor the held line");
@@ -451,7 +451,7 @@ test("the 'Swapped ·' box shows alone; a pending sign or held line comes on the
 // ---- S5: the card's tile takes the view's light (fog, the storm's dark columns) and shows what still stands on it ----
 function litPlace(onGen5) {
   const p = onGen5 ? makePage({ store: {}, anonPods: true }) : page();
-  p.run("newWorld(3); TEST.calm = true; startExpedition('weather', G.spawns[0]); enterPatch(); globalThis.__rm = []; globalThis.__n = { stone: 0, bush: 0, canopy: [] };"
+  p.run("newWorld(3); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); globalThis.__rm = []; globalThis.__n = { stone: 0, bush: 0, canopy: [] };"
     + "const c0 = PB.prototype.canvas; PB.prototype.canvas = function (rm) { __rm.push(rm); return c0.apply(this, arguments); };"
     + "const s0 = stoneArt; stoneArt = function () { __n.stone++; return s0.apply(this, arguments); }; const b0 = bushArt; bushArt = function () { __n.bush++; return b0.apply(this, arguments); };"
     + "isSeen = () => true;");
@@ -494,11 +494,11 @@ const REC = (o = {}) => ({ id: 7, name: "Dot", sp: 1, species: "S02", g: "rock",
 // A new world with the Station's part holding the given records, the Companion at the given turn.
 function shedWorld(seed, recs, turn) {
   const p = page();
-  p.run(`newWorld(${seed}); TEST.calm = true; S.st = { wid: S.wid, sheds: ${JSON.stringify(recs)} }; S.turn = ${turn}; localStorage.setItem(SAVE_KEY, JSON.stringify(S));`);   // stored, so save() keeps the Station's part as the Station wrote it
+  p.run(`newWorld(${seed}); S.st = { wid: S.wid, sheds: ${JSON.stringify(recs)} }; S.turn = ${turn}; localStorage.setItem(SAVE_KEY, JSON.stringify(S));`);   // stored, so save() keeps the Station's part as the Station wrote it
   return p;
 }
 const shedPods = p => plain(p.S.pods.filter(q => q.how === "shed"));
-const nextExpedition = (p, turn) => { p.run(`mapStep('right'); mapStep('left'); endExpedition('home'); S.turn = ${turn};`); p.run("startExpedition('weather', G.spawns[0])"); };
+const nextExpedition = (p, turn) => { p.run(`mapStep('right'); mapStep('left'); endExpedition('home'); S.turn = ${turn};`); p.run("startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); };
 
 test("R2.1 a due record places exactly one shed pod on the first expedition at or after its due turn, and none before", () => {
   const p = shedWorld(7, [REC()], 4);
@@ -553,13 +553,13 @@ test("R2.4 the pod reaches the crate with its genome, shed and of, through take,
 });
 
 // ---- the first ten minutes, the walk side (design-first-ten B2 to B5): in this file, not a new suite ----
-const unhomed = () => { const p = makePage({ store: {}, gen: 6 }); p.run("newWorld(3); TEST.calm = true;"); return p; };
+const unhomed = () => { const p = makePage({ store: {}, gen: 6 }); p.run("newWorld(3); "); return p; };
 test("the first walk: one teaching line per deed, signs and hints held unspent, the goal line F1 to F3; home, the signs show and the Station's goal takes the line", () => {
   const p = unhomed();
   assert.equal(p.run("firstWalk()"), true);
   assert.equal(p.run("teachStep()"), "Press ✓ to set out");
   assert.equal(p.run("goalLine()"), "Find a Loika · feed her", "F1: no named Loika met yet");
-  p.run("startExpedition('weather', G.spawns[0]); enterPatch();");
+  p.run("startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch();");
   assert.equal(p.run("typeof callFirst"), "undefined", "the Call lesson is gone: Call stays a key");
   assert.doesNotMatch(p.run("teachStep()") + p.run("patchAction().label"), /Call|pod/i, "no Call lesson and no pod line on the first walk");
   p.run("S.named = { 5: 'Bramble', 9: 'Fern' }; S.metIds = ['5', '9']; S.habits = { 5: { shake: { ranges: { far: 1 }, got: {} } }, 9: {} };");

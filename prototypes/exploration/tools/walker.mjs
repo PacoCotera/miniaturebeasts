@@ -25,10 +25,11 @@ const NEAR_STEP = `(x, y) => { const P = S.exp.patch, lay = layout(P.key), D = {
   if (best === P.y * lay.w + P.x) return 'here';
   let j = best, st = null; while (seen.get(j)) { st = seen.get(j)[1]; j = seen.get(j)[0]; } return st; }`;
 
-// A fresh page at generator 7 (or `gen`), a new world of `seed`.
+// A fresh page at generator 7 (or `gen`), a new world of `seed`. calm: every set-out a key makes is calm: the storm it wrote is taken out of the state before anything acts on it.
 export function newPage(seed, { gen = 7, calm = false } = {}) {
   const p = makePage({ console: "silent", date: FIXED_DATE, gen });
-  p.run(`newWorld(${seed}); ${calm ? "TEST.calm = true;" : ""}`);
+  p.run(`newWorld(${seed});`);
+  if (calm) { const press = p.key; p.key = (k, n) => { press(k, n); p.run("if (S.exp && !S.exp.actions) { S.exp.storm = null; S.exp.hadStorm = false; }"); }; }
   return p;
 }
 

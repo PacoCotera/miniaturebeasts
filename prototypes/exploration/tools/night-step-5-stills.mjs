@@ -30,7 +30,7 @@ try {
     if (!f) { console.log("no frame"); continue; }
     await page.waitForTimeout(1500);
     // the world, an expedition in a place with a named Loika (the first with a named one on a plain Meadow place)
-    await f.evaluate((s) => { const m = window.__mb; m.TEST.calm = true; m.newWorld(s); m.startExpedition("weather", location.pathname.includes("/play/") ? 13 * m.MW + 9 : m.G.spawns[0]); m.S.exp.fog = null; m.S.exp.storm = null; }, seed);
+    await f.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.startExpedition("weather", location.pathname.includes("/play/") ? 13 * m.MW + 9 : m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.S.exp.fog = null; m.S.exp.storm = null; }, seed);
     const search = () => f.evaluate(() => { const m = window.__mb; window.__n = 0; window.__w = 0; window.__i = 0;
       for (const c of [...new Set(m.S.cr.filter((q) => q.sp === 0).map((q) => q.c))]) { window.__n = (window.__n || 0) + 1; if (!m.G.comp[c] || m.G.land[c] === m.L.WATER) continue; try { const key = String(c), lay = m.layout(key), live = m.ensureLive(key); window.__w = (window.__w || 0) + 1; window.__i = (window.__i || 0) + live.cr.filter((x) => x.sp === 0 && x.ind).length; const q = live.cr.find((x) => x.sp === 0 && x.ind && x.ind.hs && x.ind.hs.bed); if (q && !lay.cave) { m.S.exp.pos = key; m.enterPatch(key); return { key, id: q.id }; } delete m.S.exp.live[key]; } catch (e) { (window.__errs = window.__errs || []).push(String(e).slice(0, 120)); } }
       return { errs: window.__errs || [], cells: window.__n, tried: window.__w, withInd: window.__i, n: m.S.cr.filter((q) => q.sp === 0).length }; });

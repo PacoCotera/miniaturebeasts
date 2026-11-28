@@ -6,7 +6,7 @@ import { makePage } from "./page-harness.mjs";
 import { DAY, WORDS, restTarget } from "../src/data/words.mjs";
 import { holdRun } from "../src/logic/ease.mjs";
 
-const start = () => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);"); return p; };
+const start = () => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
 const rest = p => { p.run("menuWait('map')"); p.pass(5000); };   // a hold at camp runs in slices over timers
 const at = (p, spent) => p.run(`S.day.spent = ${spent}`);
 const snap = p => p.run("JSON.stringify({ spent: S.day.spent, actions: S.exp.actions, total: S.totalActions, shield: S.exp.shield, pos: S.exp.pos, turn: S.turn, waits: S.exp.stats.waits })");
@@ -56,7 +56,7 @@ test("the stops: a tell, a warned strike, a lost plate, the part turning", () =>
   p.run("S.exp.mstrike = { c: S.exp.pos, at: S.exp.actions + 50 }");
   const s0 = p.run("S.day.spent"); rest(p);
   assert.ok(p.run("S.day.spent") - s0 <= 1, "a warned strike stops it at once");
-  const q = start(); at(q, 60); q.run("S.exp.pos = S.exp.start; S.exp.shield = 3; S.exp.stray = { at: S.exp.actions + 50, scope: 'map', cell: S.exp.pos, x: 0, y: 0 }; TEST.calm = false");
+  const q = start(); at(q, 60); q.run("S.exp.pos = S.exp.start; S.exp.shield = 3; S.exp.stray = { at: S.exp.actions + 50, scope: 'map', cell: S.exp.pos, x: 0, y: 0 }");
   const s1 = q.run("S.day.spent"); rest(q);
   assert.ok(q.run("S.day.spent") - s1 <= 1, "a stray stops it");
   const r = start(); at(r, 190); r.run("S.exp.pos = S.exp.start"); rest(r);

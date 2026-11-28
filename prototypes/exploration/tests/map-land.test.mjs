@@ -27,9 +27,9 @@ async function enter(browser, url, seed) {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: "reduce" })).newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${url}?seed=${seed}`); await page.waitForTimeout(1200);
-  await page.evaluate(() => { window.__mb.TEST.calm = true; });
   for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
   await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(300);
+  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   return { page, errors };
 }
 
@@ -38,7 +38,7 @@ test("the painted land: found has no night, never been in is darker, not seen is
   const { server, url } = await serve();
   try {
     const { page, errors } = await enter(browser, url, 6);
-    await page.evaluate(() => { const m = window.__mb; m.TEST.exploreHere(); m.RT.view && m.endView(); m.RT.spot = null; m.leavePatch(); });
+    await page.evaluate(async () => { const m = window.__mb, seen = await import("./src/logic/seen.mjs"), lay = m.layout(m.S.exp.patch.key); seen.liftAll(m.S.seen, lay); seen.markWalked(m.S.seen, lay.cell); m.RT.view && m.endView(); m.RT.spot = null; m.leavePatch(); });
     await page.waitForTimeout(500);
     const r = await page.evaluate(() => {
       const m = window.__mb, q = m.reachGeom(), spec = { X0: q.s0.x - q.r, Y0: q.s0.y - q.r, w: q.size, h: q.size, cs: q.cs }, ex = m.S.exp;
