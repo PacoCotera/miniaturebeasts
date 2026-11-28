@@ -20,7 +20,7 @@
 import { mulberry32 } from "../../../core/base/random.mjs";
 
 export const KINDS = ['fruit', 'hollow', 'shade', 'round', 'broad'];
-export const CANOPY = { w: 88, h: 76, dx: -20, dy: -26 }, TRUNK = { w: 32, h: 32, dx: 8, dy: 16 };
+const CANOPY = { w: 88, h: 76, dx: -20, dy: -26 }; export const TRUNK = { w: 32, h: 32, dx: 8, dy: 16 };
 
 const TW = 88, TH = 76, FX = 44, FY = 69;               // the whole tree's box is the canopy box; the foot sits at tile (24, 43)
 const BX = TRUNK.dx - CANOPY.dx, BY = TRUNK.dy - CANOPY.dy;   // the trunk box inside it: (28, 42) to (60, 74)

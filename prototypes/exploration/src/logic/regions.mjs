@@ -47,7 +47,7 @@ export const REALM_BIOME_V = 3;
 export const biomeVersion = realm => realm && realm.biomeV != null ? realm.biomeV : 1;
 // Common 6: Meadows, Woods, Hills, Cliffs, Marsh. Uncommon 3: Thickets, Tallwood, Highpools, Lakes.
 export const BIOME_WEIGHT = { mixed: 6, woods: 6, downs: 6, fells: 6, marsh: 6, thickets: 3, tallwood: 3, tarns: 3, meres: 3 };
-export const ATLAS = 5, CENTER = [2, 2], MAX_HOME = 25, REGION_EVERY = 140;
+export const ATLAS = 5, CENTER = [2, 2]; const MAX_HOME = 25, REGION_EVERY = 140;
 const GOOD_CLOCK = Date.UTC(2026, 0, 1);   // a time before this is a clock that was never set
 
 export const regionId = n => "g" + n;

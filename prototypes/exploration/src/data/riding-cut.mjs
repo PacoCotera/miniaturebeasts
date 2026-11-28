@@ -4,7 +4,7 @@
 // The picker follows the Station's coatMaster order (stands.mjs): the coat with its marking, else the coat alone, else the kind's painted stand. It only chooses a name from the cuts that exist (index.json),
 // so a kind with one painted stand gets that stand's cut, as the game draws it today. `coat` is the Station's coatOf(species, ownLooks(frame, mibi)): "<tint>-<shade>", "<tint>-<shade>+<lay picture>", or null.
 export const CUT_DIR = "../ui/assets/masters/cuts/";
-export const CUT_SIZE = { big: "228x234", row: "96x88" };
+const CUT_SIZE = { big: "228x234", row: "96x88" };
 
 // the Station's kind id of a mibi: the one the Station wrote, else the game's species index (0 Loika, 1 Tuikis, 2 Untuva, ...) through `order` (regions.mjs KIND_INFO, in the game's order)
 export const kindId = (m, order = null) => (m && m.species) || (m && Number.isInteger(m.sp) && order && order[m.sp] ? order[m.sp].id : null);

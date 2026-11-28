@@ -82,7 +82,7 @@ export function fogVeilKeep(px, py, e) {
 
 // Light edges are autotiled like shores: a tile that borders a darker light level gets a pre-dithered variant (this level fading into the next one), chosen from the 4 sides and 4 corners where the neighbour is darker.
 // Every builder works on the tile's own size, n = pb.w (32 today), and caches by (mask, n); the fade stays 16 px wide.
-export const FADE_W = 16;
+const FADE_W = 16;
 const EDGE_FADE = new Map();
 export function edgeFade(mask, n) { // per pixel: how far (0..1) toward the darker level, strongest at the borders
   const fk = mask + '|' + n; let f = EDGE_FADE.get(fk); if (f) return f; f = new Float32Array(n * n);

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as W from "../src/logic/world.mjs";
 import { makePage } from "./page-harness.mjs";
+import { calmRadius } from "../src/logic/wild-rules.mjs";
 
 const { MW, MH, L, EDGE, DIRS } = W, NC = MW * MH;
 const SEEDS = Array.from({ length: 24 }, (_, i) => i * 37 + 5);
@@ -297,7 +298,7 @@ test("notches: only a bonded leader carries them into the walk (3 at most); calm
   p.run("S.mibis[0].bonded = true; S.mibis[0].notches = 5; startExpedition('weather', G.spawns[0])"); assert.equal(J(p, "S.exp.pt.n"), 3, "capped at three");
   p.run("S.mibis[0].notches = 2; startExpedition('weather', G.spawns[0])"); assert.equal(J(p, "S.exp.pt.n"), 2);
   p.run("S.mibis[0].bonded = false; startExpedition('weather', G.spawns[0])"); assert.equal(J(p, "S.exp.pt.n"), 0, "an unbonded leader gains nothing from its notches");
-  for (const n of [0, 1, 2, 3]) { assert.equal(J(p, `calmRadius({ ptElder: false, ptN: ${n} })`), 4 + n); assert.equal(J(p, `calmRadius({ ptElder: true, ptN: ${n} })`), 8 + n); }
+  for (const n of [0, 1, 2, 3]) { assert.equal(calmRadius({ ptElder: false, ptN: n }), 4 + n); assert.equal(calmRadius({ ptElder: true, ptN: n }), 8 + n); }
 });
 
 test("notches: an Untuva with a notch sniffs a pod 6 tiles off; with none it does not", () => {

@@ -102,4 +102,4 @@ Each step is one or more pull requests that move code without changing what the 
 
 - A module that moves keeps its exports; the page imports them by name until its own turn comes.
 - Drawing code that moves takes its rows in `art/draws.json` with it in the same commit: the count of drawing calls never grows by a move.
-- The tests run the page through `tests/page-harness.mjs`, which binds every name the page imports from `src/`, folders included. A test of a rule imports the rule's module; only a test of the screen runs the page.
+- The tests run the page through `tests/page-harness.mjs`, which binds every name the page imports, from `src/` or from a module shared with another page (`../play/src/options.mjs`); no file exists only to pass an import on. A test of a rule imports the rule's module; only a test of the screen runs the page.
