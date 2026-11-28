@@ -4,10 +4,10 @@
 import { readPlace, readTileSet } from './format/read.mjs';
 import { PlaceGroundCache, GroundCache, duskOf, duskLitOf, applyLight, lightState, tablesOf, LEVELS, renderHalfView, renderViewSteps, wholeScale } from './ground.mjs';
 import { BAYER4 } from '../../exploration/src/render/view.mjs';
+import { lampHit } from '../../exploration/src/render/edge.mjs';
 import { cutOut, scaleTo, walkFrame } from './sprites.mjs';
 import { blitRle } from './blit.mjs';
 import { stepCamera, newCam, TILE } from './camera.mjs';
-import { paintVeil } from './veil.mjs';
 
 export { FrameRing } from './ground.mjs';
 
@@ -23,12 +23,12 @@ const NIGHT_LEVEL = LEVELS.indexOf('night'), CROWN_NIGHT_LEVEL = LEVELS.indexOf(
 const FEET_REACH = 8;   // a plant's base more than this above the explorer's feet is behind him (feetItem)
 const FEET_MIN_H48 = 12, FEET_SHARE = 0.5;   // a plant 12 px tall or more (the sprites are in screen pixels) covers the explorer's feet: its lower half is drawn again over them
 const same = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const sameEdge = (a, b) => a === b || (!!a && !!b && a.mask === b.mask && a.x0 === b.x0 && a.y0 === b.y0);
 
 // core: the page's core colours [[r, g, b]] for indices 0..47 (the set's own colours come from the tile set); night: the veil dots' colour index.
 export class BakedView {
-  constructor(ts, place, { core, night = 2, ox = 0, oy = 0, mkCanvas, ring = null, veil = null }) {   // ring: a FrameRing shared by the page's views (the ground's animation frames kept, across all of them, up to its bound); veil: the edge veil kit { day, night }
+  constructor(ts, place, { core, night = 2, ox = 0, oy = 0, mkCanvas, ring = null }) {   // ring: a FrameRing shared by the page's views (the ground's animation frames kept, across all of them, up to its bound)
     Object.assign(this, { ts, place, ox, oy, night, mkCanvas });
-    this.veilKit = veil; this.veilPlan = null; this.veilId = ''; this.veilCv = null; this.veilKey = '';
     this.size = 48;
     this.cache = new PlaceGroundCache(ts, place, 48, ring);
     this.half = new GroundCache(ts, place, wholeScale(place));   // the whole-place picture's ground (clock 0, no veil): made once for the place, whatever the veil, so each arrival look and Look pays only the light and the sprites
@@ -40,7 +40,9 @@ export class BakedView {
     ts.duskMap = duskOf(Array.from(this.lut, (v, i) => (i && v ? [v & 255, (v >> 8) & 255, (v >> 16) & 255] : undefined)), tablesOf(ts).dark);   // the dusk table over the page's colours
     const litExtra = [];
     ts.duskLitMap = duskLitOf(rgbOf, ts.duskMap, tablesOf(ts).dark, litExtra);   // the seen land at dusk: one colour-to-colour map, each colour its own new colour (dusk-mesh-fix-4)
-    for (const e of litExtra) this.lut[e.index] = rgb(...e.rgb);    this.colours = [...new Set(this.lut.slice(1))].filter((v) => v).map((v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255]);
+    for (const e of litExtra) this.lut[e.index] = rgb(...e.rgb);
+    this.dark = rgb(...core[0]);   // the night beyond the lamp: the palette's darkest, core colour 0, which no buffer index carries (0 is transparent, the other 255 are taken)
+    this.colours = [...new Set(this.lut.slice(1))].filter((v) => v).map((v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255]);
     this.state = null; this.states = new Map(); this.last = null; this.sprites = new Map(); this.scratch = null;
     this.landmarks = new Set(place.landmarks.map((l) => l.y * place.w + l.x));
   }
@@ -55,8 +57,8 @@ export class BakedView {
   }
 
   // ---- light: page cells in, one lightState out (kept while the bits stand, so the eighth grids are not rebuilt) ----
-  // fns: { veiled(x, y), foggedFar(x, y), level(x, y) } in the page's cell coordinates.
-  // slot: whose light it is (the page passes the cell's key), so cells that share this view each keep their own state and its grids; at most eight are kept.
+  // fns: { veiled(x, y), foggedFar(x, y), level(x, y) } in the page's cell coordinates; edge (optional): the window's one soft mask and where this picture lies in it (ground.mjs lightState).
+  // slot: whose light it is (the page passes the cell's key), so cells that share this view each keep their own state and its masks; at most eight are kept.
   lightFor(fns, slot = '') {
     const { w, h } = this.place, n = w * h, veil = new Uint8Array(n), fog = new Uint8Array(n), level = new Uint8Array(n);
     let anyV = 0, anyF = 0, anyL = 0;
@@ -67,39 +69,19 @@ export class BakedView {
       const l = fns.level(px, py);
       if (l) { level[i] = l; anyL = 1; }
     }
-    const s = this.states.get(slot);
-    if (s && same(s.veil || new Uint8Array(n), veil) && same(s.fog || new Uint8Array(n), fog) && same(s.level || new Uint8Array(n), level)) return s;
-    const st = lightState(this.place, { veil: anyV ? veil : null, fog: anyF ? fog : null, level: anyL ? level : null });
+    const s = this.states.get(slot), edge = fns.edge || null;
+    if (s && sameEdge(s.edge, edge) && same(s.veil || new Uint8Array(n), veil) && same(s.fog || new Uint8Array(n), fog) && same(s.level || new Uint8Array(n), level)) return s;
+    const st = lightState(this.place, { veil: anyV ? veil : null, fog: anyF ? fog : null, level: anyL ? level : null, edge });
     this.states.delete(slot); this.states.set(slot, st); while (this.states.size > 8) this.states.delete(this.states.keys().next().value);
     return (this.state = st);
   }
-  // Opens a light state's eighth grids now (they are otherwise made by the first draw that uses it): the page does this in idle time for a cell it is about to enter.
-  prepareLight(st) { if (st) applyLight(new Uint8Array(1), { x: 0, y: 0, w: 1, h: 1 }, 48, this.ts, st, { nightIndex: this.night }); }
-
   // ---- pass 1 and 2 to the screen ----
   // win: the place pixels the view covers { x, y, w, h }; (sx, sy): where the view's top-left goes on the page's canvas.
   // Ground patches: whole 48 px cells of the ground replaced by the ground of another cell of the same place (the set's own pixels), for a stop-gap look such as a
   // closed opening's path drawn as grass. list: [{ x, y, from: { x, y } }] in place cells; id names the list (the cache key).
   setPatches(list, id = '') { this.patches = list || []; this.patchId = this.patches.length ? id : ''; }
-  // The edge veil: plan = veilPlan(...) of the place's veiled sides (or null for none); id names it (the cache key).
-  setVeil(plan, id = '') {
-    if (!this.veilKit || !plan) { this.veilPlan = null; this.veilId = ''; return; }
-    if (id !== this.veilId) { this.veilPlan = plan; this.veilId = id; this.veilKey = ''; }
-  }
-  // Draws the veil over the ground (one blit of a cached picture, made again only when the plan or the time of day changes). night: the night copies. Call it before the creatures and the explorer.
-  drawVeil(g, sx, sy, win, clockMs, night = false) {
-    if (!this.veilPlan) return;
-    const W = this.place.w * 48, H = this.place.h * 48, key = `${this.veilId}|${night ? 1 : 0}`;
-    if (this.veilKey !== key) {
-      if (!this.veilCv || this.veilCv.width !== W || this.veilCv.height !== H) this.veilCv = this.mkCanvas(W, H);
-      const vg = this.veilCv.getContext('2d'); vg.setTransform(1, 0, 0, 1, 0, 0); vg.clearRect(0, 0, W, H);
-      paintVeil(vg, night ? this.veilKit.night : this.veilKit.day, this.veilPlan, W, H); this.veilKey = key;
-    }
-    const x0 = Math.max(0, win.x), y0 = Math.max(0, win.y), x1 = Math.min(W, win.x + win.w), y1 = Math.min(H, win.y + win.h);
-    if (x1 > x0 && y1 > y0) g.drawImage(this.veilCv, x0, y0, x1 - x0, y1 - y0, sx + x0 - win.x, sy + y0 - win.y, x1 - x0, y1 - y0);
-  }
   drawGround(g, sx, sy, win, clockMs, light) {
-    const key = `${win.x},${win.y},${win.w},${win.h}|${this.cache.frameKey(clockMs)}|${light ? light.id ?? (light.id = (this.nextId = (this.nextId || 0) + 1)) : 0}|${this.patchId || ''}|${light && light.storm ? `${light.storm.darkW},${light.storm.left},${light.storm.seed},${light.storm.level}` : ''}|${light && light.fogEdge ? `${light.fogEdge.cx},${light.fogEdge.cy},${light.fogEdge.r},${light.fogEdge.seed}` : ''}`;
+    const key = `${win.x},${win.y},${win.w},${win.h}|${this.cache.frameKey(clockMs)}|${light ? light.id ?? (light.id = (this.nextId = (this.nextId || 0) + 1)) : 0}|${this.patchId || ''}|${light && light.storm ? `${light.storm.darkW},${light.storm.left},${light.storm.seed},${light.storm.level}` : ''}|${light && light.fogEdge ? `${light.fogEdge.cx},${light.fogEdge.cy},${light.fogEdge.r},${light.fogEdge.seed}` : ''}|${light && light.lamp ? `${light.lamp.cx},${light.lamp.cy},${light.lamp.r}` : ''}`;
     if (!this.last || this.last.key !== key) {
       const buf = this.cache.get(win, clockMs);   // a fresh copy of the window, so the light can be applied in place
       for (const p of this.patches || []) {
@@ -110,8 +92,9 @@ export class BakedView {
         }
       }
       if (light) applyLight(buf, win, 48, this.ts, light, { nightIndex: this.night });
-      const img = g.createImageData(win.w, win.h), u = new Uint32Array(img.data.buffer);
+      const img = g.createImageData(win.w, win.h), u = new Uint32Array(img.data.buffer), lamp = light && light.lamp;
       for (let i = 0; i < buf.length; i++) u[i] = buf[i] ? this.lut[buf[i]] : 0;
+      if (lamp) for (let y = 0, i = 0; y < win.h; y++) for (let x = 0; x < win.w; x++, i++) if (u[i] && lampHit(win.x + x, win.y + y, lamp)) u[i] = this.dark;   // the light's last step: the dark's dither beyond the lamp (render/edge.mjs), over whatever the ground is there
       this.last = { key, img };
     }
     g.putImageData(this.last.img, sx, sy);

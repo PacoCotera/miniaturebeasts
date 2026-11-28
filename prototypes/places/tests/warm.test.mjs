@@ -53,8 +53,14 @@ test('a view keeps a light state per cell, rebuilt only when that cell\'s bits c
   assert.notEqual(v.lightFor(fns(new Set([0])), 'a'), a, 'its bits changed: a new state');
   for (let i = 0; i < 12; i++) v.lightFor(fns(new Set([i])), 'k' + i);
   assert.ok(v.states.size <= 8, 'bounded: ' + v.states.size);
-  const st = v.lightFor(fns(new Set([3, 4])), 'x'); assert.ok(!st.eg.veil, 'the grids are not made until used');
-  v.prepareLight(st); assert.ok(st.eg.veil, 'prepareLight opens them ahead');
+  // the window's mask is part of what a state is: the same bits under another mask, or at another place in it, are another state
+  const m1 = { w: 1, h: 1, far: new Uint8Array(1), grid: new Uint8Array(16) }, m2 = { ...m1 }, withEdge = (edge) => ({ ...fns(new Set([3, 4])), edge });
+  const e1 = v.lightFor(withEdge({ mask: m1, x0: 0, y0: 0 }), 'x');
+  assert.equal(e1.edge.mask, m1, 'the state carries the mask it was asked with');
+  assert.equal(v.lightFor(withEdge({ mask: m1, x0: 0, y0: 0 }), 'x'), e1, 'the same mask at the same place: the same state');
+  const e2 = v.lightFor(withEdge({ mask: m2, x0: 0, y0: 0 }), 'x');
+  assert.notEqual(e2, e1, 'another mask: a new state');
+  assert.notEqual(v.lightFor(withEdge({ mask: m2, x0: 1, y0: 0 }), 'x'), e2, 'the mask at another place: a new state');
 });
 
 test('the half-scale ground cache is the ground at its scale', () => {

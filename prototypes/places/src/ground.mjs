@@ -6,7 +6,7 @@ import { sixteenOf } from './sixteen.mjs';
 import { blitPlaced, propItems, sortItems, drawItems, canopyPass, walkFrame } from './sprites.mjs';
 import { duskTable, duskLitRgb } from '../../exploration/src/render/dusk.mjs';
 import { BAYER4 } from '../../exploration/src/render/view.mjs';
-import { NB9, eighthGrid, coverE, stormStep, stormBandHit, fogBandHit, fogVeilKeep, FOG_BAND_PX } from '../../exploration/src/render/edge.mjs';
+import { edgeMask, maskAt, coverE, stormStep, stormBandHit, fogBandHit, fogVeilKeep, FOG_BAND_PX } from '../../exploration/src/render/edge.mjs';
 
 // Light levels per cell, as the page numbers them (REMAP_PLACE): 0 clear, 1 storm, 2 dark2, 3 fog, 4 fade, 5 night (the clock's night: the page gives the set its nightMap; none given, it is dark2), 6 dark (the clock's dusk, the one-step table).
 export const LEVELS = [null, 'storm', 'dark2', 'fog', 'fade', 'night', 'dusk'];
@@ -77,40 +77,27 @@ export function addDecals(buf, ts, place, size, win, clockMs = 0) {
   return buf;
 }
 
-// ---- pass 2: light and veil on 12 px blocks (eighths of a tile; 6 px at 24) ----
-// state = lightState(place, { veil, fog, level }):  veil[cell] 1 = hidden by the survey veil; fog[cell] 1 = beyond sight in a fog bank;
-// level[cell] = 0..4 the cell's clear light (storm under overcast, fade, ...). Any of the three may be null.
-export function lightState(place, { veil = null, fog = null, level = null } = {}) {
-  return { w: place.w, h: place.h, veil, fog, level, eg: {} };
+// ---- pass 2: the one light pass, on eighths of a tile (12 px at 48) ----
+// state = lightState(place, { veil, fog, level, edge }):  veil[cell] 1 = hidden by the survey veil; fog[cell] 1 = beyond sight in a fog bank;
+// level[cell] = 0..6 the cell's clear light (storm under overcast, fade, ...). Any of the three may be null.
+// edge: { mask, x0, y0 }, the window's one soft mask (render/edge.mjs edgeMask) and the tile of it where this place's tile (0, 0) lies: the veil's edge then runs on across the place's
+// borders, one edge for every cell of the window. None given, the place's own veil bits are its mask.
+export function lightState(place, { veil = null, fog = null, level = null, edge = null } = {}) {
+  return { w: place.w, h: place.h, veil, fog, level, edge };
 }
-function gridOf(state, which) {
-  if (!state[which]) return null;
-  return state.eg[which] || (state.eg[which] = eighthGrid(state[which], state.w, state.h)); // opened by a disc of 2 tiles, cut-only; kept while the bits stand
-}
-// The far state of an eighth (bit 8) and its 8 neighbours (bits 0-7, NB9's order). Past the place's edge an eighth reads as the nearest edge
-// eighth (clamp, as the dual grid does), so a veiled or fogged edge stays whole to the border instead of dithering into clear.
-function m9(grid, EW, EH, ex, ey) {
-  let m = grid[ey * EW + ex] ? 256 : 0;
-  for (let b = 0; b < 8; b++) {
-    const x = Math.min(EW - 1, Math.max(0, ex + NB9[b][0])), y = Math.min(EH - 1, Math.max(0, ey + NB9[b][1]));
-    if (grid[y * EW + x]) m |= 1 << b;
-  }
-  return m;
-}
-
-// The veil's pixel: the dither dots (night) and the dark table, as the page draws it (veilPx).
-const veilPx = (c, x, y, dark, night) => (BAYER4[(y & 3) * 4 + (x & 3)] < 4 ? night : dark[c]);
 
 // Applies the light in place to a ground buffer covering win. opts.nightIndex: the core palette's night colour (2).
-// Per pixel: beyond fog sight -> the fog table; else the cell's clear light; the 6 px storm step beside a storm column; the veil's dots where veiled.
+// Per pixel: beyond fog sight -> the fog table; else the cell's clear light; the 6 px storm step beside a storm column; the veil (the night's dots over the dark table) where the mask says far.
 export function applyLight(buf, win, size, ts, state, opts = {}) {
-  const fe = state.fogEdge || null, gV = gridOf(state, 'veil'), gF = fe ? null : gridOf(state, 'fog'), lvl = state.level;   // fe: the fog sight's soft edge (state.fogEdge = { cx, cy, r, seed }), drawn per pixel instead of the fog grid
-  if (!gV && !gF && !fe && !lvl && !state.storm) return buf;
+  const fe = state.fogEdge || null, lvl = state.level;   // fe: the fog sight's soft edge (state.fogEdge = { cx, cy, r, seed }), drawn per pixel instead of the fog mask
+  const V = state.edge || (state.veil ? state.own || (state.own = { mask: edgeMask(state.veil, state.w, state.h), x0: 0, y0: 0 }) : null);
+  const F = !fe && state.fog ? state.fogMask || (state.fogMask = edgeMask(state.fog, state.w, state.h)) : null;
+  if (!V && !F && !fe && !lvl && !state.storm) return buf;
   const T = tablesOf(ts), night = opts.nightIndex ?? 2, eb = size >> 2, pw = state.w, EW = 4 * state.w, EH = 4 * state.h;
   const ebx0 = Math.floor(win.x / eb), ebx1 = Math.floor((win.x + win.w - 1) / eb), eby0 = Math.floor(win.y / eb), eby1 = Math.floor((win.y + win.h - 1) / eb);
   for (let ey = Math.max(0, eby0); ey <= Math.min(EH - 1, eby1); ey++) for (let ex = Math.max(0, ebx0); ex <= Math.min(EW - 1, ebx1); ex++) {
     const cx = ex >> 2, cy = ey >> 2, L = lvl ? lvl[cy * pw + cx] : 0;
-    const mV = gV ? m9(gV, EW, EH, ex, ey) : 0, mF = gF ? m9(gF, EW, EH, ex, ey) : 0;
+    const mV = V ? maskAt(V.mask, ex + 4 * V.x0, ey + 4 * V.y0) : 0, mF = F ? maskAt(F, ex, ey) : 0;
     let side = null;
     if (lvl && L === 0) side = cx > 0 && lvl[cy * pw + cx - 1] === 1 ? 'W' : cx < pw - 1 && lvl[cy * pw + cx + 1] === 1 ? 'E' : null;
     // the approaching storm's soft edge (state.storm = { darkW, left, seed, level }): per pixel, screen-side distance, world-anchored dither
@@ -136,7 +123,7 @@ export function applyLight(buf, win, size, ts, state, opts = {}) {
       if (sb) { const sx = px - win.x; if (stormBandHit(sb.left ? sx : win.w - 1 - sx, py, px, sb.darkW, sb.seed)) base = tS[c]; }
       // in the fog band the veil thins out with the clear ground (a second Bayer test at the band's share), gone where the fog takes over
       // dusk (6): the veil is a flat tone shift, no dither dots over the land and sea (dusk-mesh-fix-1)
-      buf[o] = (mV === 511 || (cV && cV[k])) && (fc !== 2 || fogVeilKeep(px, py, fe)) ? (L === 6 ? T.dark[T.dusk[c]] : veilPx(base, px, py, T.dark, night)) : base;
+      buf[o] = (mV === 511 || (cV && cV[k])) && (fc !== 2 || fogVeilKeep(px, py, fe)) ? (L === 6 ? T.dark[T.dusk[c]] : BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? night : T.dark[base]) : base;
     }
   }
   return buf;
