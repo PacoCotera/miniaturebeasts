@@ -1,5 +1,5 @@
 // The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database
-// (never the place store's LRU, PLACE_KEEP never touches it). The Station makes it (station/src/package-baker.mjs); the Companion plays from it (place-store.mjs packageUse).
+// (never the place store's LRU, PLACE_KEEP never touches it). The Station makes it (package-baker.mjs, wired by station/src/package-baker.mjs); the Companion plays from it (place-store.mjs packageUse).
 //   header   { format, id, seed, slot, v, realmRev, placeRev, tag, order: [cells in bake order], floor: n, done, whole, sha: { cell: sha256 hex }, ms: { floor, whole } }
 //   a cell   the .mbplace bytes DEFLATED (a zlib stream; deflateCell / inflateCell below; the header's sha is of the inflated bytes) (a Uint8Array, place format 2: the place and the bake's hold outputs, places/src/format/baked.mjs). The Station writes them; the Companion reads them through readBaked into the
 //            { ir, place } object that layout() (adapt7.mjs) reads (place-store.mjs packageRead), the one read path. The header's sha256 of a cell is the bytes' own.
