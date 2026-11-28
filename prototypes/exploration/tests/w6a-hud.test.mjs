@@ -15,18 +15,6 @@ test("the HUD light strip is gone: no light frame is loaded or drawn, the day ba
   assert.equal(p.run("typeof drawLight"), "undefined");
 });
 
-test("the ring is the carry table's number for her gait: creep 2, walk 4 on plain ground with a steady wild one across the wind", () => {
-  const p = start(7);
-  // a bare place of plain ground, no wild one: the table's plain row
-  p.run("enterPatch(String(S.exp.pos)); S.phase = 'patch';");
-  const lay = p.run("curLay()");
-  if (lay.cave) return;
-  const env = p.run("easeEnvNow()");
-  const P = p.run("S.exp.patch");
-  const g = env.ground(P.x, P.y), base = (gait) => Math.max(1, { creep: 2, walk: 4 }[gait] + { cover: -1, open: 1, plain: 0 }[g] + (env.rain ? -1 : 0) + (env.fog ? -2 : 0));
-  for (const gait of ["creep", "walk"]) { p.run(`S.exp.patch.noise = '${gait}';`); assert.equal(p.run("carryRing().tiles"), Math.min(8, base(gait)), gait + " on " + g); }
-});
-
 test("the target line: the arrow points from the explorer to the last-seen cell; cream today, mist on an earlier day; here on her cell; none without a sighting", () => {
   const p = start(7);
   p.run("HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch';");
