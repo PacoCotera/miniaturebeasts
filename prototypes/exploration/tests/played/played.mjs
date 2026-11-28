@@ -2533,4 +2533,28 @@ for (const c of SEAM_CASES) (c.skip ? it.skip : it)(`s47 the walking view at a b
     assert.ok(e.n < 120, `the seam lines up: no straight box edge across it (${e.n} device pixels along ${e.dir} ${e.at})`);
   } finally { await g.ctx.close(); }
 });
+
+// OWNER 2026-11-27 23:3x / 23:4x (his #178), render-window-1b-fix-1: QA found, on his 178 save at the south-east corner of place 186 (x=23, y=25), after a Call and a hold down, a squared blue-grey tinted box with
+// straight edges where the lifted east neighbour is drawn. By presses at 412x915 (arrows to the corner, the Call, the arrow held): State only asserts the case is reached (the corner of 186). The verdict is the pixels:
+// the lifted neighbour (the upper right of the picture) has no straight-edged box: no long straight edge where the colour jumps there.
+it(`s48 the lifted neighbour at the south-east corner of 186 joins the seam: no straight-edged tint box (his 178 save) [${SIZES[0].w}x${SIZES[0].h}]`, async () => {
+  const g = await open(SIZES[0], "178");
+  try {
+    const at0 = await g.where();
+    assert.deepEqual([at0.phase, at0.key], ["patch", "186"], "the case is reached: he stands in 186");
+    const walk = async (dir, done) => { for (let t = 0; t < 12; t++) { const w = await g.where(); if (done(w)) return w; await g.hold(dir); let last = null; for (let i = 0; i < 30; i++) { await wait(300); const q = await g.where(); if (done(q) || (last && q.x === last.x && q.y === last.y && i > 2)) break; last = q; } await g.release(); await wait(500); } return g.where(); };
+    let w = await walk("right", (q) => q.x >= 23); w = await walk("down", (q) => q.y >= 25); w = await walk("right", (q) => q.x >= 23); w = await walk("down", (q) => q.y >= 25);
+    console.log(`# s48: at ${JSON.stringify(w)}`);
+    assert.ok(w.key === "186" && w.x === 23 && w.y === 25, `the case is reached: he stands at the south-east corner of 186 (${JSON.stringify(w)})`);
+    await g.shot("s48-corner-before-call");
+    await g.press("call", 100, 2500);   // the Call at the corner lifts the neighbours' strips there
+    await g.hold("down"); await wait(3500);   // a fresh press at the border, held
+    const r = await g.region(), im = await g.shot("s48-corner-held");
+    await g.release();
+    const east = { x: r.x + Math.round(r.w * 0.55), y: r.y + Math.round(r.h * 0.06), w: Math.round(r.w * 0.45), h: Math.round(r.h * 0.55) };   // the right of the picture, under the HUD and above the south-east corner's dark slab: the lifted east neighbour's seam
+    const e = longestEdge(im, east, 30);   // a tint box is a soft jump (about 40 over its sum of channels), so a lower jump than the default
+    console.log(`# s48: the lifted neighbour: longest straight edge ${e.n} device px (${e.dir} ${e.at})`);
+    assert.ok(e.n < 100, `the lifted neighbour joins the seam: no straight-edged tint box (${e.n} device pixels along ${e.dir} ${e.at})`);
+  } finally { await g.ctx.close(); }
+});
 });
