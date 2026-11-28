@@ -17,7 +17,7 @@ const lcg = seed => { let x = seed >>> 0; return n => { x = (Math.imul(x, 166452
 // 1,000 world turns, spread over 10 worlds of 100: each turn the last expedition walked a random trail (a random walk of 3 to 60
 // map cells from a random land cell) and entered some of its cells; the turn must place nothing within 4 steps of the trail.
 test("1. over 1,000 turns, nothing new arrives within 4 steps of any cell the last expedition walked", () => {
-  let turns = 0, pods = 0, young = 0, blooms = 0;
+  let turns = 0, young = 0, blooms = 0;
   for (let w = 0; w < 10; w++) {
     const p = page(), rnd = lcg(1000 + w);
     p(`newWorld(${100 + w})`);
@@ -28,22 +28,22 @@ test("1. over 1,000 turns, nothing new arrives within 4 steps of any cell the la
         if (x >= 0 && y >= 0 && x < 16 && y < 20 && land.includes(y * 16 + x)) { at = y * 16 + x; trail.push(at); } }
       const walked = [...new Set(trail)], entered = walked.filter(() => rnd(3) === 0);
       const r = plain(p(`S.lastEntered = ${JSON.stringify(entered)}; S.lastTrail = { cells: ${JSON.stringify(trail)}, turn: S.turn + 1 }; worldTurn({ trail: ${JSON.stringify(walked)}, storm: [] })`));
-      const cells = [...r.arrived.pods, ...r.arrived.young, ...(r.arrived.bloom >= 0 ? [r.arrived.bloom] : [])];
-      pods += r.arrived.pods.length; young += r.arrived.young.length; blooms += r.arrived.bloom >= 0 ? 1 : 0;
+      const cells = [...r.arrived.young, ...(r.arrived.bloom >= 0 ? [r.arrived.bloom] : [])];
+      young +=r.arrived.young.length; blooms += r.arrived.bloom >= 0 ? 1 : 0;
       for (const c of cells) for (const q of walked) assert.ok(man(c, q) > 4, `world ${100 + w} turn ${t}: arrival in ${c} is ${man(c, q)} from walked ${q}`);
       turns++;
     }
   }
   assert.equal(turns, 1000);
-  assert.ok(pods > 1000 && young > 500 && blooms > 900, `the test saw arrivals: ${pods} pods, ${young} young, ${blooms} blooms`);
+  assert.ok(young > 500 && blooms > 900, `the test saw arrivals: ${young} young, ${blooms} blooms`);
 });
 
-test("2. the pods and young a turn adds to the save are the ones the guard placed", () => {
+test("2. a turn adds no pod to the save, and the young it adds are the ones the guard placed", () => {
   const p = page(); p("newWorld(7)");
   const r = plain(p(`(() => { const before = new Set(S.pods.map(q => q.id)), nc = S.cr.length;
     const out = worldTurn({ trail: [0, 1, 2], storm: [] });
     return { out, added: S.pods.filter(q => !before.has(q.id)).map(q => +q.k), young: S.cr.slice(nc).filter(w => w.young).map(w => w.c) }; })()`));
-  assert.deepEqual(r.added, r.out.arrived.pods); assert.deepEqual(r.young, r.out.arrived.young);
+  assert.deepEqual(r.added, []); assert.deepEqual(r.young, r.out.arrived.young);
 });
 
 test("3. warm stones skip every place the last expedition entered, through the same helper", () => {
