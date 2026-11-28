@@ -144,7 +144,7 @@ export function makePage(opts = {}) {
     // its life made with that region mounted, as a new realm makes region 1's; the region in hand is put back. Returns its id.
     openRegion(slot) {
       const rec = regions.openHome(run("S"), slot);
-      run(`S.regions.push(${JSON.stringify(rec)}); inRegion(${JSON.stringify(rec.id)}, () => { const life = genLife(S.seed); S.cr = life.cr; S.pods = prefixPods(life.pods, ${rec.n}).filter(p => p.how !== 'ground'); indexCreatures(); })`);
+      run(`S.regions.push(${JSON.stringify(rec)}); inRegion(${JSON.stringify(rec.id)}, () => { S.cr = genLife(S.seed).cr; S.pods = []; indexCreatures(); })`);
       return rec.id;
     },
   };

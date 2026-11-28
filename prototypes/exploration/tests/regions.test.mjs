@@ -309,23 +309,11 @@ test("10. regionName: the Meadows, then the side and the biome; Far for the seco
   assert.equal(nm([1, 1], "woods"), null); assert.equal(nm([4, 4], "fells"), null);
 });
 
-test("11. seeds and ids: region 1 keeps the realm's seed and its pod ids; region n has a seed and pod ids of its own", () => {
+test("11. seeds and ids: region 1 keeps the realm's seed; region n has a seed of its own", () => {
   assert.equal(R.regionSeed(7, 1), 7);
   const seeds = new Set([2, 3, 4, 5, 6].map(n => R.regionSeed(7, n))); assert.equal(seeds.size, 5); assert.ok(!seeds.has(7));
   assert.equal(R.regionSeed(7, 2), W.hash(7, "region", 2)); assert.notEqual(R.regionSeed(8, 2), R.regionSeed(7, 2));
   assert.equal(R.regionId(12), "g12");
-  // every life pod is renamed, whatever its id: generators 1 and 2 name them w0 … w6 and cv, generator 3 names them w<species>p<n> and cv
-  for (const gen of [2, 3]) {
-    const seed2 = R.regionSeed(7, 2), raw = s => W.genLife(W.genWorld(s, gen), s, W.ROSTER).pods;
-    const l1 = R.prefixPods(raw(7), 1), l2 = R.prefixPods(raw(seed2), 2), r2 = raw(seed2);
-    assert.deepEqual(l1.map(p => p.id), raw(7).map(p => p.id), "region 1 keeps its ids");
-    assert.ok(l2.length > 4 && l2.every((p, i) => p.id === "g2." + r2[i].id), "region 2: g2. in front of each");
-    assert.ok(l2.some(p => p.id === "g2.cv"));
-    assert.equal(new Set([...l1, ...l2].map(p => p.id)).size, l1.length + l2.length, `gen ${gen}: no id twice across the two regions`);
-    assert.ok(r2.some(p => l1.some(q => q.id === p.id)), "(without the prefix they would collide)");
-    assert.deepEqual(raw(seed2).map(p => p.id), r2.map(p => p.id), "the input is not renamed");
-    assert.deepEqual(l2.map(({ id, ...p }) => p), r2.map(({ id, ...p }) => p), "only the id changes");
-  }
 });
 
 test("11b. generators: 3 is the herd floor, 4 is the biomes, 5 is life by land, 6 is the composed places, 7 is the generated land; new realms take 7 and the page plays only 7", () => {

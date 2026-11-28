@@ -28,10 +28,10 @@ async function enter(browser, url) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" })).newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${url}?seed=7`); await page.waitForTimeout(1200);
+  await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); });   // calm set-outs: the storm a set-out writes is taken out of the state before anything acts on it
   for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
   await page.waitForTimeout(700);
   for (let i = 0; i < 60 && !(await page.evaluate(() => !!(window.__mb.S.exp && window.__mb.S.exp.patch && window.__mb.S.phase === "patch"))); i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(500); }   // a slow machine: wait for the place
-  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   return { page, errors };
 }
 // Stand the pawn at (x, y) (y = "edge": row 0; y = "mid": the middle of the place), open the menu (and Wait if asked), hold the frame.

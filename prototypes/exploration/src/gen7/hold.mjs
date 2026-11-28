@@ -230,7 +230,7 @@ function holdOn(a, pick) {
     const k = (plan.length ? plan.shift() : roulette(kindWts(), U('kind', 100 + guard))?.k); if (!k) break;
     take(k, 'f' + guard);
   }
-  // a start's guarantees: a stone in reach and a pod (the page's ensureCharge and firstPods read them)
+  // a start's guarantees: a stone in reach and a pod (the page's ensureCharge reads the stone; findSlotFor lays a pod that comes to the cell on the pod slot)
   if (isStartCell(seed, X, Y)) for (const k of ['stone', 'pod']) if (!out.finds.some(f => f.kinds[0] === k)) {
     const f = take(k, 'start-' + k); if (f) f.forced = true; else { const t = roulette(tiles.map(([x, y]) => ({ x, y, wt: 1 })).filter(q => apart(q.x, q.y, 1)), U('start', k)); if (t) { const g = { x: t.x, y: t.y, kinds: [k], chance: 1, forced: true }; chosen.push(g); out.finds.push(g); } }
   }

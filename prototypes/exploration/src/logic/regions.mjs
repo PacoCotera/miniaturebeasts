@@ -78,11 +78,6 @@ export function regionRecord(o) {
     exploredN: o.exploredN ?? exploredCount(map), seenN: o.seenN ?? seenCount(map), map };
 }
 
-// Pod ids in region n >= 2 carry the region ("g2.w0"), so two regions never hold the same id. Region 1 keeps its ids. The input is not changed.
-export function prefixPods(pods, n) {
-  return n === 1 ? pods.slice() : pods.map(p => ({ ...p, id: "g" + n + "." + p.id }));
-}
-
 // ---- the atlas: 5 x 5 slots, region 1 at the centre ----
 const NEIGHBOURS = [[2, 1], [3, 2], [2, 3], [1, 2]];   // north, east, south, west of region 1
 // The groups, and which groups touch: a slot draws from its inner neighbours' groups and the groups that border them. Green borders both;

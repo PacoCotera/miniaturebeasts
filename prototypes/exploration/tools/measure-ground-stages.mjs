@@ -16,8 +16,7 @@ await page.evaluate(async () => {
   const wrap = (obj, name, tag) => { const f = obj[name]; obj[name] = function (...a) { const t0 = performance.now(); try { return f.apply(this, a); } finally { window.__t[tag] = (window.__t[tag] || 0) + performance.now() - t0; } }; };
   for (const name of ["drawGround", "lightFor", "overviewBuf", "bufCanvas", "drawCanopy", "propItems"]) wrap(P, name, name);
   const gm = await import("/prototypes/places/src/ground.mjs"), C = gm.PlaceGroundCache.prototype, get = C.get; C.get = function (...a) { const t0 = performance.now(), r0 = this.redone; try { return get.apply(this, a); } finally { const d = performance.now() - t0; window.__t.cacheGet = (window.__t.cacheGet || 0) + d; if (this.redone !== r0) window.__t.fullRender = (window.__t.fullRender || 0) + d; } }; });
-await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(600);
-await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
+await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); }); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(600);
 const out = await page.evaluate(async ({ CELLS, PRESS }) => {
   const m = window.__mb, ex = m.S.exp, raf = () => new Promise((q) => requestAnimationFrame(q)), rows = [];
   const one = async (label) => { window.__t = {}; const t0 = performance.now(); m.act("confirm"); let last = t0, i = 0; const frames = [];

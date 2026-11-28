@@ -33,8 +33,8 @@ async function open(browser, url, reduced) {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: reduced ? "reduce" : "no-preference" })).newPage();
   await page.goto(`${url}?seed=7`);
   await page.waitForTimeout(1200);
+  await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); });   // calm set-outs: the storm a set-out writes is taken out of the state before anything acts on it
   for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
-  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   await page.evaluate(() => { const m = window.__mb; if (m.RT.view) m.endView(); });
   await page.waitForTimeout(250);
   const spots = await page.evaluate(() => { const m = window.__mb, lay = m.layout(m.S.exp.patch.key), out = { open: [], crown: [] };

@@ -30,8 +30,8 @@ async function enter(browser, url, seed, motion) {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: motion ? "no-preference" : "reduce" })).newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${url}?seed=${seed}`); await page.waitForTimeout(1200);
+  await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); });   // calm set-outs: the storm a set-out writes is taken out of the state before anything acts on it
   for (let i = 0; i < 3; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
-  await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
   for (const k of ["confirm", "up", "call"]) { await page.evaluate((k) => window.__mb.act(k), k); await page.waitForTimeout(350); }
   await page.waitForTimeout(700);
   return { page, errors };

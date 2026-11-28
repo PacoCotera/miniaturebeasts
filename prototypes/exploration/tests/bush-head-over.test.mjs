@@ -54,8 +54,8 @@ async function stand(args) {
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" })).newPage();
     const errors = []; page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${url}?seed=183`); await page.waitForTimeout(1000);
+    await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); });   // calm set-outs: the storm a set-out writes is taken out of the state before anything acts on it
     await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(800);
-    await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
     const r = await page.evaluate(`(${STAND})(${JSON.stringify(args)})`);
     assert.deepEqual(errors, []);
     return r;

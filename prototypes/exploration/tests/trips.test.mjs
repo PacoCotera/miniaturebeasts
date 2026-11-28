@@ -11,7 +11,7 @@ import { holdEmpty, exploredAny, TRIP_KINDS, tripPlace, tripRecord, tripsWith } 
 import { MAT } from "../src/data/walk-lines.mjs";
 import { PRESS_TEXT } from "../src/data/field-words.mjs";
 const RULES = { holdEmpty, exploredAny, tripPlace, tripRecord, tripsWith, MAT, sendSleepersHome: () => {}, leaveSleepers: () => {} };   // what endExpedition takes from the modules; no Loika sleeps in these holds
-const REGIONS = { migrate8: R.migrate8, mount: R.mount, unmount: R.unmount, serialize: R.serialize, realmStatus: R.realmStatus, resetPlan: R.resetPlan, keepPre10: R.keepPre10, regionKinds: R.regionKinds, KIND_INFO: R.KIND_INFO, prefixPods: R.prefixPods, RESET_CARRY: null };   // what the page imports from regions.mjs
+const REGIONS = { migrate8: R.migrate8, mount: R.mount, unmount: R.unmount, serialize: R.serialize, realmStatus: R.realmStatus, resetPlan: R.resetPlan, keepPre10: R.keepPre10, regionKinds: R.regionKinds, KIND_INFO: R.KIND_INFO, RESET_CARRY: null };   // what the page imports from regions.mjs
 
 const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 

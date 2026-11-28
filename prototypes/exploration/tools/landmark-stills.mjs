@@ -38,8 +38,8 @@ const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" })).newPage();
 const errors = []; page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(url); await page.waitForTimeout(1500);
+await page.evaluate(() => { const m = window.__mb, calm = () => { const ex = m.S && m.S.exp; if (ex && !ex.actions && ex.storm) { ex.storm = null; ex.hadStorm = false; } requestAnimationFrame(calm); }; calm(); });   // calm set-outs: the storm a set-out writes is taken out of the state before anything acts on it
 for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(350); }
-await page.evaluate(() => { const ex = window.__mb.S.exp; ex.storm = null; ex.hadStorm = false; });   // a calm set-out: the storm it wrote is taken out
 await page.evaluate(() => { const m = window.__mb; if (m.RT.view) m.endView(); });
 // to the map, on the cell asked, its neighbourhood revealed
 await page.evaluate(([c, f]) => { const m = window.__mb, ex = m.S.exp; if (ex.patch) m.leavePatch(); ex.pos = c; ex.start = c; ex.lastDir = null; ex.face = f;

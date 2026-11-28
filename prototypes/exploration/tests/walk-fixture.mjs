@@ -24,7 +24,7 @@ function __add(sp, x, y, o) {
 `;
 
 export function fixture({ partner = null, rider = null, seed = 3, canvas = false, paint = false, known = ALL_KNOWN, gate = false } = {}) {
-  const p = makePage({ console: "silent", els: true, raf: 1, canvas, paint, anonPods: true });
+  const p = makePage({ console: "silent", els: true, raf: 1, canvas, paint });
   const run = p.run;
   run(`newWorld(${seed}); S.known = ${JSON.stringify(known)};`);
   if (partner != null) run(`S.mibis = [${JSON.stringify(mibi(1, "Pip", partner))}]; S.carried = [1]; S.lead = 1;`);
@@ -47,7 +47,7 @@ export function fixture({ partner = null, rider = null, seed = 3, canvas = false
     ticks: (n, info) => { for (let i = 0; i < n; i++) f.tick(info); },
     msgs: () => plain(run("__msgs")),
     clearMsgs: () => run("__msgs.length = 0"),
-    pods: () => plain(run("S.pods.filter(q => /^p\\d/.test(q.id))")),
+    sheds: () => plain(run("S.log.map(l => /shed a pod \\((\\w+)\\)$/.exec(l)).filter(Boolean).map(m => ({ how: m[1] }))")),   // the moments that ended in a shed, in order, by their kind: read off the walk's own log
     // the whole place in a fog bank, or not
     fog: on => run(on ? "(() => { const p = cxy(curLay().cell); S.exp.fog = { x: p.x + .5, y: p.y + .5, r: 30, dx: 0, dy: 0, at: 0 }; })()" : "S.exp.fog = null"),
   };
