@@ -1,7 +1,6 @@
 // The bottom line's words and the top bar's titles (content): the ✓ and ← labels, the middle words each screen has of its own,
 // the start pick, the map's middle part, a faced creature's diet. Lookups only.
 // [copy] placeholders for the copywriter, all in these tables (a change of wording never touches code).
-import { DEPOT_NAME } from "./field-words.mjs";
 import { PRICE } from "./tuning.mjs";
 
 const plural = n => n === 1 ? '' : 's';
@@ -33,7 +32,7 @@ export const START_TEXT = {
 // the two views over the map, the two control hints.
 export const MAP_TEXT = {
   ford: 'ford', wade: 'muddy water', fastWater: 'fast water', wideWater: 'wide water', underCliff: ' under the cliff', byIsland: ' by the island',
-  depotLit: n => DEPOT_NAME + ' · lit ' + n + ' turn' + plural(n), depotDark: DEPOT_NAME + ' (dark)', beaconLit: 'beacon (lit)', beaconUnlit: 'beacon (unlit)',
+  beaconLit: 'beacon (lit)', beaconUnlit: 'beacon (unlit)',
   narrow: 'burrow too narrow', caveNarrow: 'cave · burrow too narrow', toTake: n => n + ' to take',
   scree: 'loose scree', dugUp: 'dug way up', dugDown: 'dug way down', bank: 'earth bank', cliff: 'cliff', stairsUp: 'stairs up', stairsDown: 'stairs down',
   moreLand: 'more land', highCliffs: 'high cliffs', shore: 'shore', rangeEdge: 'edge of range', fog: 'fog', ahead: 'Ahead: ',
