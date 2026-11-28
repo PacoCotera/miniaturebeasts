@@ -9,7 +9,7 @@ test("a cell the worker owes is not baked on the page by its sign; its sign is r
   const sent = [];
   globalThis.Worker = class { constructor() { this.onmessage = null; } postMessage(m) { sent.push(m); } terminate() {} };
   try {
-    const p = makePage({ gen: 7, console: "silent", els: true, raf: 1 }), r = p.run;
+    const p = makePage({ console: "silent", els: true, raf: 1 }), r = p.run;
     r("newWorld(3);");
     assert.equal(r("G.gen"), 7);
     assert.equal(r("placesOn(true)"), true, "the worker is on (a stand-in that makes nothing)");

@@ -3,7 +3,7 @@
 import { makePage } from '../tests/page-harness.mjs';
 const [seed, cell] = process.argv.slice(2).map(Number);
 const mibi = { id: 1, name: 'Fig', sp: 7, born: 0, outings: 0, notches: 0, bonded: false, plays: 0, grownTurn: null };
-const p = makePage({ gen: 7, console: 'silent' });
+const p = makePage({ console: 'silent' });
 p.run(`newWorld(${seed}); S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi)}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = ${cell}; S.exp.pos = ${cell}; S.exp.range = 4; enterPatch();`);
 console.log(p.run('JSON.stringify({ banks: curLay().banks, w: curLay().w, h: curLay().h, pw: PW })'));
 const rows = JSON.parse(p.run(`JSON.stringify((() => { const lay = curLay(), b = (lay.banks || [])[0]; if (!b) return null; const out = [];

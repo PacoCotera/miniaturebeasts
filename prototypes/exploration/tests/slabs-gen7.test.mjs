@@ -8,7 +8,7 @@ import { makePage } from "./page-harness.mjs";
 const CELLS = { 211: "pod", 200: "mat", 163: "find" };
 
 test("seed 1: slabs stand pushable with something under, and a push takes what lies under", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run("newWorld(1);");
   for (const [cell, under] of Object.entries(CELLS)) {
     const r = JSON.parse(p.run(`(() => { const lay = layout('${cell}'), s = lay.feats.filter(q => q.kind === 's');
@@ -22,7 +22,7 @@ test("seed 1: slabs stand pushable with something under, and a push takes what l
 
 // slabs-gen7-build-5: seed 16 cell 167 once laid its slab on a tile that cut 1 walked tile off from the ways in; the slab tile shut, every walked tile is still reached
 test("seed 16 cell 167: the slab tile solid leaves the walk whole from the ways in", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run("newWorld(16);");
   const r = JSON.parse(p.run(`(() => { const lay = layout7In(PL.ctx, G, 16, G.slot, '167', () => false, biomeVersion(S)), f = lay.feats.find(q => q.kind === 's'), w = lay.w, h = lay.h, slabI = f.y * w + f.x, RB = { '0,-1': 1, '0,1': 2, '-1,0': 4, '1,0': 8 };
     const seen = new Uint8Array(w * h), st = [], walk = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !T_BLOCK[lay.tiles[y * w + x]] && y * w + x !== slabI;
@@ -37,7 +37,7 @@ test("seed 16 cell 167: the slab tile solid leaves the walk whole from the ways 
 
 // the Companion's path: a cell { ir, place } as the package holds it lays the same slab as the generator, and no strike tile is a slab's
 test("seed 1: the baked cell the Companion reads gives the same slab as the generator, and a slab never takes a strike's tile", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run("newWorld(1);");
   for (const [cell, under] of Object.entries(CELLS)) {
     const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), slab = l => (l.feats || []).filter(q => q.kind === 's').map(q => [q.x, q.y, q.under]);

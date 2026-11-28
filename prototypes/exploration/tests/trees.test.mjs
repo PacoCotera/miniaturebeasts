@@ -62,7 +62,7 @@ const page = () => makePage({ console: "silent", els: true, raf: 1 });
 // a place of a generator 4 world (biome b) holding the kind: an expedition standing in it
 function inPlace(biome, seed, kind) {
   const p = page();
-  p.run(`newWorld(${seed}, 4); G = genWorld(${seed}, 4, '${biome}'); layoutCache.clear();`);
+  p.run(`newWorld(${seed}); G = genWorld(${seed}, 4, '${biome}'); layoutCache.clear();`);
   const r = JSON.parse(p.run(`(() => { for (let c = 0; c < MW * MH; c++) { if (!G.comp[c]) continue; const lay = layout(String(c)), t = Object.values(lay.trees).find(t => t.kind === '${kind}' && t.fid);
     if (t) { startExpedition('weather', c); const ex = S.exp; ex.fog = null; ex.storm = null; ex.pos = c; ensureLive(lay.key); enterPatch(); return JSON.stringify({ key: lay.key, fid: t.fid }); } } return 'null'; })()`));
   assert.ok(r, "a place with a " + kind);
@@ -91,7 +91,7 @@ test("a fruit tree is bare until a bloom, then shakes like a bush, and is bare a
 });
 
 test("a bloom ripens the fruit trees in its reach", () => {
-  const p = page(); p.run("newWorld(9, 4)");
+  const p = page(); p.run("newWorld(9)");
   const r = JSON.parse(p.run(`(() => { const trees = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c]) for (const f of layout(String(c)).feats) if (f.tree === 'fruit') trees.push([c, f.id]);
     const bloom = regionTurn(regionById(S, S.here), 3, { trail: [], storm: [] }, () => true).bloom;
     const ripe = trees.filter(([c, id]) => fs(String(c), id).ripe).map(([c]) => c), near = trees.filter(([c]) => cdist(c, bloom) <= 3).map(([c]) => c);
@@ -117,7 +117,7 @@ test("a shy one dives into a hollow trunk and hides there", () => {
 });
 
 test("the Shade place: its ground goes through the moss table, its fog table is the wash, with an id of its own", () => {
-  const p = page(); p.run("newWorld(4, 4); G = genWorld(4, 4, 'woods'); layoutCache.clear();");
+  const p = page(); p.run("newWorld(4); G = genWorld(4, 4, 'woods'); layoutCache.clear();");
   const r = JSON.parse(p.run(`(() => { let sh = -1, pl = -1; for (let c = 0; c < MW * MH; c++) { if (!G.comp[c]) continue; if (G.shade[c] && sh < 0) sh = c; if (!G.shade[c] && G.land[c] === L.WOOD && pl < 0) pl = c; }
     const a = layout(String(sh)), b = layout(String(pl)); return JSON.stringify({ a: a.shade, b: b.shade, same: REMAP_SHADE[3] === SHADE_WASH, plain: REMAP_PLACE[3] === PLACE_FOG, ids: [REMAP_PLACE.id, REMAP_SHADE.id], ka: treeSig(a, 0, false), kb: treeSig(b, 0, false) }); })()`));
   assert.equal(r.a, true); assert.equal(r.b, false); assert.ok(r.same && r.plain); assert.notEqual(r.ids[0], r.ids[1]);
@@ -129,7 +129,7 @@ test("the Shade place: its ground goes through the moss table, its fog table is 
 });
 
 test("every kind draws, asleep and woken, to a trunk of 32 x 32 and a canopy of 88 x 76, on the page's own colours only", () => {
-  const p = page(); p.run("newWorld(4, 4)");
+  const p = page(); p.run("newWorld(4)");
   const r = JSON.parse(p.run(`(() => { const out = []; for (const kind of ['round', 'fruit', 'broad', 'hollow', 'shade']) for (const crop of ['bare', 'fruit']) for (const sl of [false, true]) {
     const s = treeSet({ kind, seed: 2 }, crop, sl), n = (pb) => pb.p.filter(v => v >= 0).length, off = (pb) => pb.p.filter(v => v >= RGB.length || v < -1).length;
     out.push([kind, crop, sl, s.trunk.w, s.trunk.h, n(s.trunk) > 100, n(s.canopy[0]) > 1500, n(s.canopy[1]) < n(s.canopy[0]), off(s.trunk) + off(s.canopy[0])]); } return JSON.stringify(out); })()`));
@@ -137,7 +137,7 @@ test("every kind draws, asleep and woken, to a trunk of 32 x 32 and a canopy of 
 });
 
 test("the map: a Meadows map draws to the bit as before; the Woods get hollow trunks, the Shade its teal columns and no level tint", () => {
-  const p = page(); p.run("newWorld(4, 4)");
+  const p = page(); p.run("newWorld(4)");
   const px = (biome, hooks) => JSON.parse(p.run(`(() => { G = genWorld(4, 4, '${biome}'); const keep = Object.assign({}, MAPK);
     if (!${hooks}) { MAPK.cell = () => false; MAPK.ownsShade = () => false; MAPK.foam = () => null; MAPK.post = () => {}; }
     const pb = buildMapPB(); Object.assign(MAPK, keep); const shade = G.shade ? Array.from(G.shade) : [], teal = [C.teal, C.tealD];

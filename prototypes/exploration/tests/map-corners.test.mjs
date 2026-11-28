@@ -32,11 +32,11 @@ function check(G, label) {
 
 for (const biome of W.BIOMES) test(`${biome}: the full map cuts a 7 px quarter disc with 2 px foam on every outward water corner, and changes nothing else`, () => {
   let corners = 0, cutN = 0;
-  for (const seed of [7, 42, 1000]) { p.run(`newWorld(${seed}, 4); G = genWorld(${seed}, 4, '${biome}');`); const r = check(W.genWorld(seed, 4, biome), `seed ${seed}`); corners += r.corners; cutN += r.cutN; }
+  for (const seed of [7, 42, 1000]) { p.run(`newWorld(${seed}); G = genWorld(${seed}, 4, '${biome}');`); const r = check(W.genWorld(seed, 4, biome), `seed ${seed}`); corners += r.corners; cutN += r.cutN; }
   assert.ok(corners > 20 && cutN > 0, `${biome}: ${corners} corners`);
 });
 
 test("generations 1 to 3 draw the full map with the same cut: a round corner where the foam had a square one, and nothing else changed", () => {
-  for (const gen of [1, 2, 3]) { p.run(`newWorld(7, ${gen})`); const r = check(W.genWorld(7, gen), `gen ${gen}`); assert.ok(r.corners > 5 && r.cutN > 0, `gen ${gen}: ${r.corners} corners`); }
+  for (const gen of [1, 2, 3]) { p.run(`newWorld(7)`); const r = check(W.genWorld(7, gen), `gen ${gen}`); assert.ok(r.corners > 5 && r.cutN > 0, `gen ${gen}: ${r.corners} corners`); }
 });
 

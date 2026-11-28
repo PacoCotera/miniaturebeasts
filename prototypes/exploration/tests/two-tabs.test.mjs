@@ -7,7 +7,7 @@ import { makePage } from "./page-harness.mjs";
 
 test("two tabs on one save: after one step the writes stop (no write answers a storage event)", () => {
   const store = {}, queue = [], pages = [];
-  const mk = (i) => makePage({ gen: 7, store, console: "collect", els: true, canvas: true, raf: "count", onSet: (k) => { for (let j = 0; j < pages.length; j++) if (j !== i) queue.push([j, k]); } });
+  const mk = (i) => makePage({ store, console: "collect", els: true, canvas: true, raf: "count", onSet: (k) => { for (let j = 0; j < pages.length; j++) if (j !== i) queue.push([j, k]); } });
   pages.push(mk(0)); pages[0].run("newWorld(7); save();");
   pages.push(mk(1));
   const drain = () => { let n = 0; while (queue.length && n < 2000) { const [j, k] = queue.shift(); pages[j].storageEvent(k); n++; } return n; };

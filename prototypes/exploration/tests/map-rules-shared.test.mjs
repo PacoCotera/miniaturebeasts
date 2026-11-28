@@ -9,7 +9,7 @@ import { SIGN_ORDER, signBook, pickSigns } from "../src/logic/map-rules.mjs";
 const SEEDS = [3, 17, 41];
 
 test("three seeds: the Station's reach for a cell equals the Companion's, at both tiers, and every start it accepts is one the place screen accepts", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   for (const seed of SEEDS) {
     p.run(`newWorld(${seed})`);
@@ -32,7 +32,7 @@ test("three seeds: the Station's reach for a cell equals the Companion's, at bot
 });
 
 test("a new world: no cell is known, so the room's valid starts are the lights alone", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   p.run(`newWorld(5)`);
   const sv = JSON.parse(JSON.stringify(p.run(`serialize(S)`))), m = mapOf(sv), lights = p.run(`startPlaces().slice()`);
@@ -41,7 +41,7 @@ test("a new world: no cell is known, so the room's valid starts are the lights a
 });
 
 test("the last start crosses the save as the region's map.lastPos", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   p.run(`newWorld(9)`);
   p.run(`S.seen.rev[G.spawns[0]] = 1; S.ui.lastPos = G.spawns[0]`);
@@ -50,7 +50,7 @@ test("the last start crosses the save as the region's map.lastPos", async () => 
 });
 
 test("the place screen's cursor rests as built: the last start, even when a save still holds an old plan field", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   p.run(`newWorld(9)`);
   p.run(`(() => { const s = cxy(G.spawns[0]); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (Math.abs(x - s.x) <= 4 && Math.abs(y - s.y) <= 4) S.seen.rev[y * MW + x] = 1; S.ui.sel = 0; })()`);

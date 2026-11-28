@@ -148,7 +148,7 @@ const TRAVEL = key => `(() => { const ex = S.exp, goal = +${JSON.stringify(key)}
   return JSON.stringify({ from, goal, steps: way.length, light: S.day.spent, at: S.exp ? S.exp.pos : null, phase: S.phase }); })()`;
 const results = [];
 for (let seed = FROM; seed <= TO; seed++) {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   const row = { seed, days: [] };
   try {
     // speed only (as the design job did, checked day for day against the unchanged bot): a cell the lightning lights on the MAP records its signs, which builds that whole place; they play no part in her place

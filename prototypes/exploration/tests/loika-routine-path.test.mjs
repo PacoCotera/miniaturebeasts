@@ -8,7 +8,7 @@ import { makePage } from "./page-harness.mjs";
 const me = p => JSON.parse(p.run(`JSON.stringify(curLive().cr.filter(c => c.id === 165).map(c => [c.x, c.y, c.ind.go && c.ind.go.t ? c.ind.go.t.x + ',' + c.ind.go.t.y : null]))`))[0];
 
 test("seed 4 place 274: Loika 165 walks round to her routine spot", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run(`newWorld(4); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   p.run(`S.exp.live = {}; S.day.spent = 0; S.exp.pos = "274"; enterPatch();`);
   let stuck = 0, last = null, reached = 0, trace = [];

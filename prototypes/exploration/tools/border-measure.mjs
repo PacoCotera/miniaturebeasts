@@ -7,7 +7,7 @@ import { makePage } from "../tests/page-harness.mjs";
 const first = +process.argv[2] || 1, count = +process.argv[3] || 50;
 const tot = { cliffSides: 0, cliffOpen: 0, openSides: 0, openBlocked: 0 };
 for (let seed = first; seed < first + count; seed++) {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const r = p.run(`(() => {
     const out = { cliffSides: 0, cliffOpen: 0, openSides: 0, openBlocked: 0 }, cache = new Map();

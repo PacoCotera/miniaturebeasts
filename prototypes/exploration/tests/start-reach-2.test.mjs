@@ -23,7 +23,7 @@ const E8 = sp => `(() => {
 })()`;
 
 test("each offered start has a Loika with three haunts and bed within 3 places; the marked pick reads the first offered start", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   assert.equal(p.run("PL.ready"), true);
   let starts = 0, changed = 0;

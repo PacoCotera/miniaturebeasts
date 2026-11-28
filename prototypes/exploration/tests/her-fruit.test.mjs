@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 const start = () => {
-  const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" });
   p.run(`newWorld(13); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];
     for (const c of curLive().cr) c.hide = 1; S.named = {}; S.metIds = []; S.book = []; S.pages = {};`);
   return p;
@@ -60,7 +60,7 @@ test("in her habit with fruit in hand: ✓ stays Keep still (the note); the frui
 });
 
 test("asleep with fruit in hand: ✓ stays Keep still; the fruit is not offered", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run("newWorld(13); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const nightAt = 5 + p.run("DAY.parts.slice(0, -1).reduce((a, q) => a + q[1], 0)");
   const pick = JSON.parse(p.run(`(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), live = ensureLive(key);

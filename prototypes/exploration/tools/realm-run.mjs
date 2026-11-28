@@ -31,7 +31,7 @@ export function runBot({ seed = 7, gen = 7, expeditions = 20, mibis = 0, dock = 
   const p = makePage({ console: "silent", date: FIXED_DATE, gen });
   let x = (seed * 2654435761 + gen * 40503) >>> 0;
   const rng = n => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return (x >>> 8) % n; };   // the bot's own: it never touches the page's draws
-  p.run(`newWorld(${seed}, ${gen})`);
+  p.run(`newWorld(${seed})`);
   for (let i = 1; i <= mibis; i++) p.run(`S.mibis.push({ id: ${i}, name: 'Mibi${i}', sp: ${(i - 1) % 3}, born: -9, outings: 0, notches: 0, bonded: false, care: 0, tends: 0, tendDay: null, grownTurn: null }); S.carried.push(${i}); S.nextId = Math.max(S.nextId || 1, ${i + 1}); save();`);
   const S = () => p.S, pos = () => p.run("S.exp ? S.exp.pos : -1"), phase = () => p.S.phase;
   let presses = 0;

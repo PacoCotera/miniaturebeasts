@@ -42,7 +42,7 @@ test("#41 the layout knows the tiles a prop is drawn over (bush, boulder, crown)
 
 test("#41 a fruit that drops lands on the nearest clear tile, never a covered one", () => {
   const p = makePage({ console: "silent", canvas: true });
-  p.run("newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch();");
+  p.run("newWorld(7); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch();");
   // cover a block of ground round a bush's tile, as a big crown would, and drop from its middle
   const r = JSON.parse(p.run(`(() => { const key = S.exp.patch.key, lay = layout(key), w = lay.w;
     let c = null; for (let y = 4; y < lay.h - 4 && !c; y++) for (let x = 4; x < w - 4 && !c; x++) if (lay.reach[y * w + x] && !occupant(key, x, y)) c = { x, y };
@@ -57,7 +57,7 @@ test("#41 a fruit that drops lands on the nearest clear tile, never a covered on
 // #77: the plain map of a walk does not draw the dotted reach square (#140: nor does the start pick); the held Call view does
 test("#77 the reach square is not drawn on the map of a walk or the start pick, and is on the held Call view", () => {
   const p = makePage({ console: "silent", canvas: true });
-  p.run("newWorld(7, 2); ensureMap();");
+  p.run("newWorld(7); ensureMap();");
   const amber = p.run("HEX.indexOf(HEX[C.amber])");
   const countAmber = () => Array.from(p.run("scr").px()).filter(v => v === amber).length;
   const cell = p.run("[...Array(MW * MH).keys()].find(c => { const q = cxy(c); return q.x >= 3 && q.y >= 3 && q.x < MW - 3 && q.y < MH - 3; })");

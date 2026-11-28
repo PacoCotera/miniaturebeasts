@@ -91,7 +91,7 @@ test("bug #37: the cell across the edge is taken by something: the nearest walka
 });
 
 test("bug #37: a real step off the edge, up, down, left and right, lands on the matching cell of the next place (or the nearest free one along the edge)", () => {
-  const p = makePage({ gen: 7, console: "silent", els: true, raf: 1 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch();");
   const a = p.run("S.exp.pos"), cross = (dir, k) => plain(p.run(`(() => { if (S.exp.patch) leavePatch(); S.exp.pos = ${a}; enterPatch(); if (RT.view) endView(); S.exp.actions = 0;
     const lay = layout(String(${a})), P = S.exp.patch, c = stepCell(${a}, '${dir}'); P.x = '${dir}' === 'right' ? lay.w - 1 : '${dir}' === 'left' ? 0 : ${k}; P.y = '${dir}' === 'down' ? lay.h - 1 : '${dir}' === 'up' ? 0 : ${k}; P.dir = '${dir}';

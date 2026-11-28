@@ -79,7 +79,7 @@ test("a sample answers a chapter: whisker Face, shed claw Legs & Tail; a shake g
   for (const k of HABITS) assert.ok(WORDS.habit.name[k] && WORDS.habit.tell[k] && WORDS.habit.beat[k].length === 4, "[copy] words for " + k);
 });
 
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
   for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
 

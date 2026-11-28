@@ -9,7 +9,7 @@ import { makePage } from "./page-harness.mjs";
 
 const raw = readFileSync(new URL("./fixtures/owner-note-145-hazel.save.json", import.meta.url), "utf8");
 test("his save: Hazel stands on land, can step off, and is at her next haunt once the part of day turns", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
   const me = () => JSON.parse(p.run(`JSON.stringify((c => ({ part: dayPart(), x: c.x, y: c.y, gone: !!c.gone, tile: curLay().tiles[c.y * curLay().w + c.x] === T.GRASS,
     free: [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => hauntFree(curLay(), S.exp.patch.key, c)(c.x + dx, c.y + dy)).length,
     want: (h => h && hauntStand(h, hauntFree(curLay(), S.exp.patch.key, c)))(hauntAt(c.ind.hs, c.ind.doings, dayPart())) }))(curLive().cr.find(c => c.ind && c.ind.name === 'Hazel')))`));
@@ -26,7 +26,7 @@ test("his save: Hazel stands on land, can step off, and is at her next haunt onc
 
 // Follow-up (#145, 2): the gone ends at the FIRST part-of-day turn after the bolt, not one part later.
 const hazel = p => JSON.parse(p.run(`JSON.stringify((c => ({ part: dayPart(), x: c.x, y: c.y, gone: !!c.gone, gp: c.gone ? c.gone.part : null }))(curLive().cr.find(c => c.ind && c.ind.name === 'Hazel')))`));
-const load = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
+const load = () => makePage({ console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
 const setGone = (p, part) => p.run(`curLive().cr.find(c => c.ind && c.ind.name === 'Hazel').gone = { t: { x: 15, y: 2 }, night: null${part ? `, part: '${part}'` : ""} }`);
 const upTo = (p, part) => { let h = hazel(p); for (let s = 182; h.part !== part && s < 420; s += 5) { p.run(`S.day.spent = ${s}; advance('patch', { noise: 'act' })`); p.pass(1200); h = hazel(p); } return h; };
 test("his save (a gone with no part) is released at the midday turn", () => {

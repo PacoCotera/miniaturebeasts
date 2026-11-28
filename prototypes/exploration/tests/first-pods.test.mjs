@@ -281,7 +281,7 @@ test("S5 shows what is still on the lit tile: a bush only when the view draws it
   p.run("isSeen = () => true;");
 });
 test("the opening screen: no strip and no counts (no turn, tier, fog, 'of 320' or Seen), even with a plate lost and a sealed crate in the bay", () => {
-  const p = makePage({ store: {}, gen: 6, canvas: true }); p.run("RT.caddy = { podHome: true }");   // the opening paints its land onto a canvas of its own size: a real (fake) canvas, not the bare stub
+  const p = makePage({ store: {}, canvas: true }); p.run("RT.caddy = { podHome: true }");   // the opening paints its land onto a canvas of its own size: a real (fake) canvas, not the bare stub
   p.run("newWorld(3); S.phase = 'setup'; S.bay = [{ id: 1, n: 1, pods: [], e: 0, d: 0, s: 0 }]; S.shield = 1; globalThis.__t = []; text = (o => function (s, ...a) { __t.push(String(s)); return o.call(this, s, ...a); })(text);");
   const said = () => { p.run("__t = []; drawSetup(0);"); return p.run("__t.join('|')"); };
   const t = said(); assert.ok(!/Probe tier|World ·|fog|of \d+ places|Seen|Shield \d|\d+\/\d+|crate|sealed/.test(t), t);
@@ -353,7 +353,7 @@ test("R2.4 the pod reaches the crate with its genome, shed and of, through take,
 });
 
 // ---- the first ten minutes, the walk side (design-first-ten B2 to B5): in this file, not a new suite ----
-const unhomed = () => { const p = makePage({ store: {}, gen: 6 }); p.run("newWorld(3); "); return p; };
+const unhomed = () => { const p = makePage({ store: {} }); p.run("newWorld(3); "); return p; };
 test("the first walk: one teaching line per deed, signs and hints held unspent, the goal line F1 to F3; home, the signs show and the Station's goal takes the line", () => {
   const p = unhomed();
   assert.equal(p.run("firstWalk()"), true);
