@@ -33,6 +33,7 @@ export const placesWorker = () => PW_ON;
 export function placesReset() { packageDrop(); BAKED.clear(); STAGES.clear(); ASKED.clear(); for (const s of Object.values(MADE.ground)) s.clear(); PW_SEED = null; wake(); }
 export const stageOf = (seed, slot, v, cell) => BAKED.has(memKey(seed, slot, v, cell)) ? BAKE_STAGES : STAGES.get(memKey(seed, slot, v, cell)) || 0;   // the real stages of a place done (waitpips.mjs placeWaitPips)
 export const bakedGet = (seed, slot, v, cell) => BAKED.get(memKey(seed, slot, v, cell)) || null;
+export const placeAboard = (seed, slot, v, cell) => BAKED.has(memKey(seed, slot, v, cell));   // the one answer to "is this cell's place here"
 
 // The baked package (package-store.mjs, made by the Station): the Companion reads its region's places from it and bakes nothing. State of the region it is on:
 //   'none' no package: today's path (the worker bakes, IndexedDB's place list keeps)   'part' the Station is still baking it: a cell not in it is "not on the Companion yet", never asked of a worker   'whole' every cell is in
