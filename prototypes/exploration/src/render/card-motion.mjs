@@ -1,6 +1,6 @@
-// The dusk, night and dawn cards move a little (#175, "minimalistic animation"). No new art: every frame is the signed card with
+// The dusk, night and dawn cards move a little ("minimalistic animation"). No new art: every frame is the signed card with
 // pixels it already has moved or re-toned back to its own palette. One motion a card, a gentle loop of 4 steps, one rhythm:
-//   night: the fireflies blink and drift a pixel;  dusk: the sun's soft halo breathes wider by up to 10%;  dawn: the mist slides up to 8 grid px (#175 round 5: seen within 2 s at 412).
+// night: the fireflies blink and drift a pixel; dusk: the sun's soft halo breathes wider by up to 10%; dawn: the mist slides up to 8 grid px (seen within 2 s at 412).
 // Pure: grids are Uint8Array RGB on the card's 225 x 300 grid (the 450 x 600 file is 2x nearest).
 import { BAYER4 } from "./view.mjs";
 export const CARD_W = 225, CARD_H = 300;

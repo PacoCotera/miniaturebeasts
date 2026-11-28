@@ -1,4 +1,4 @@
-// Water is not a box (owner #141: "water bodies are not squared neither align perfectly with our places borders"; rule 47a): the shore of a wide-water cell is a line that wanders across the seam.
+// Water is not a box ("water bodies are not squared neither align perfectly with our places borders"; rule 47a): the shore of a wide-water cell is a line that wanders across the seam.
 // One pure function of the world tile, the realm's wide-water cells and the seed, so the place, its neighbour, the held view, the peek and the map all lay the same line: water reaches into the land
 // cells in bays, land reaches into the water cell in points. No page state; the caller says which cells are wide water (a map cell of water that is no ford).
 //

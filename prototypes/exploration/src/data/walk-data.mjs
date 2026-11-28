@@ -28,7 +28,7 @@ export const WALK = Object.freeze({
 export const FIELD = Object.freeze({ 0: 'calm', 1: 'dig', 3: 'tiptoe', 4: 'stone-sense', 7: 'bank-dig', 11: 'dew-find', 16: 'beacon-sit', 19: 'hop-down' });
 
 // The routine base per kind (walk W2, by species index): a kind with a row keeps individuals with haunts, a bed and a routine by part of day (src/gen7/haunts.mjs); pace: tiles it walks an action to its haunt.
-// Loikas first; each further kind is its own release (walk-design-1, "more kinds").
+// Loikas first; each further kind is its own release ("more kinds").
 const ROUTINE_BASE = Object.freeze({ 0: Object.freeze({ haunts: 3, bed: true, pace: 2 }) });
 export const routineBase = sp => ROUTINE_BASE[sp] || null;
 
@@ -64,7 +64,7 @@ export const WALK_R = 4, WALK_R_HIGH = 6;   // [tune]
 // Chosen at 1x on a lime meadow cell and a dark wood cell (6/3 greyed the land; 3/1 left not-been and been 11 luma apart on lime): 4/1 keeps lime olive-green and the three states about 22 luma apart.
 export const FOG_NOT_BEEN = 0, FOG_BEEN = 2;   // night-dot levels of 16: never been into is drawn one step darker (the dark table) with no dots; been in, light dots
 
-// ---------- W3: the carry table (G1's numbers as round 4 tested them; every number *greybox*, the designer's to tune) ----------
+// ---------- the carry table (G1's numbers as round 4 tested them; every number *greybox*, the designer's to tune) ----------
 // What a step carries, in tiles: how far a wild one hears it. Cover takes a tile off (the ground row); never below 1 tile.
 export const CARRY = Object.freeze({
   gait: Object.freeze({ creep: 2, walk: 4 }),

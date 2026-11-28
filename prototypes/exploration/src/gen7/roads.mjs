@@ -1,4 +1,4 @@
-// Generator 7, F4: the realm's one trail network (roads-spec-1 steps 2-3 with world-topdown-spec-1 2.5, and mapgen-study-1 R8-R10, R14). Pure, whole numbers, no imports but the core's
+// Generator 7, F4: the realm's one trail network (roads-spec-1 steps 2-3 with world-topdown-spec-1 2.5, and mapgen-study-1 R8-R10). Pure, whole numbers, no imports but the core's
 // whole-number noise, so it runs in Node and on the small engine. It reads the realm's arrays and the realm's features (destinations, streams, bodies) and writes `realm.roads`.
 //
 // Layers: bridges (rare, straight, over 1-2 cells of deep water) -> hubs (3 a region, plus passes, through-ravines, bridges) -> one multi-source Dijkstra over the cost field (each cell learns
@@ -28,7 +28,7 @@ export const P = {
   LOOP_GAP: 3,      // cells between the middles of two loops, at least
   SHORE: 16,        // + this on the three rings of land inside the coast (no road runs round the realm's shore)
   SHORE_IN: 4,      // a hub stands this many cells in from the realm's rim, at least
-  WATERSIDE: 70,    // R8: + this on a cell beside deep water (a trail steps back from the water except where it crosses)
+  WATERSIDE: 70,    // + this on a cell beside deep water (a trail steps back from the water except where it crosses)
   RUN_MAX: 12,      // places of trail without a fork, at most (spurs)
   SPUR: 4,          // places a spur is long, at most
   DEST_REACH: 6,    // a destination within this many places on its own level gets a branch to the trail
@@ -36,10 +36,10 @@ export const P = {
   BR_GAP: 8,        // cells between two bridges, at least
   BR_SPAN: 2,       // water cells a bridge crosses, at most
   BR_RATIO: 3,      // a bridge only where the way round is this many times the bridge's own road
-  REACH: 6,         // R14: places' walk from a destination, at most
-  REACH_FILL: 7,    // R14: a hole is filled while a walkable place is farther than this (6 would fill 171 holes a realm; 7 leaves 2% of places over 6 and none over 8)
+  REACH: 6,         // places' walk from a destination, at most
+  REACH_FILL: 7,    // a hole is filled while a walkable place is farther than this (6 would fill 171 holes a realm; 7 leaves 2% of places over 6 and none over 8)
   DEST_GAP: 3,      // cells (Chebyshev) between two destinations, at least
-  TRAIL_RUN: 7,     // R1: places of trail with no destination within one place, at most (a longer stretch gets a spot at its middle)
+  TRAIL_RUN: 7,     // places of trail with no destination within one place, at most (a longer stretch gets a spot at its middle)
 };
 
 // a small binary heap of (priority, id), ties by id: deterministic on every engine
@@ -74,7 +74,7 @@ export function realmRoads(I) {
   const deepWater = c => land[c] === 4 && !ford[c];
   const wander = new Uint8Array(NR);
   for (let c = 0; c < NR; c++) { const v = fbm(256 * X(c) + 128, 256 * Y(c) + 128, 2, 2, ns); wander[c] = Math.max(0, Math.min(P.WANDER, ((v + 65536) * (P.WANDER + 1)) >> 17)); }
-  const side = new Uint8Array(NR);   // R8: a cell beside deep water
+  const side = new Uint8Array(NR);   // a cell beside deep water
   for (let c = 0; c < NR; c++) if (walk[c] && nb4(c).some(deepWater)) side[c] = 1;
   const stats = {}, T0 = Date.now(), tick = n => { stats['t_' + n] = Date.now() - T0; };   // the milliseconds at the end of each stage (the checks report them)
 
@@ -227,7 +227,7 @@ export function realmRoads(I) {
   for (const d of dest) joinDest(d);
 
   tick('branches');
-  // ---- R14: every walkable place within REACH places' walk of a destination; a hole gets the land's own best spot as a destination ----
+  // ---- every walkable place within REACH places' walk of a destination; a hole gets the land's own best spot as a destination ----
   const stairUp = new Uint8Array(NR); for (let c = 0; c < NR; c++) if (stair[c] && level[c] && c + RW < NR && !level[c + RW]) stairUp[c] = 1;
   const can = (u, n) => walk[n] && !deepWater(n) && (level[n] === level[u] || (n === u + RW && stairUp[u]) || (n === u - RW && stairUp[n]));
   // places' walk from the nearest destination, kept as destinations are added: a new one only relaxes the cells it is nearer to
@@ -301,7 +301,7 @@ export function realmRoads(I) {
     for (let i = start; i < Math.min(run.length, start + P.RUN_MAX + 1); i++) for (const n of nb4(run[i])) { if (!walk[n] && land[n] === 4) water++; else if (level[n] !== level[run[i]]) cliff++; else if (land[n] === 3) wood++; }
     return water >= cliff ? (water ? 'water' : 'narrow land') : 'cliff'; }
   tick('spurs');
-  // ---- R1 (map-making-research-1): something beside the trail. Walking the trail, no stretch of TRAIL_RUN + 1 places goes by with no destination within one place of the path. A stretch that does gets
+  // ---- something beside the trail. Walking the trail, no stretch of TRAIL_RUN + 1 places goes by with no destination within one place of the path. A stretch that does gets
   // one of the land's own spots at its middle, on the trail or one cell beside it (a short branch joins it): the spot the land gives a reason for first (a pond edge, a stream bend, a cove shore, a
   // hollow, the foot of a cliff), the open ground only where it gives none. ----
   { const cov = new Uint8Array(NR);   // a destination here or within one cell (Chebyshev): "beside the trail"

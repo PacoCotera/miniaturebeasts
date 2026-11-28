@@ -14,7 +14,7 @@ export const P = {
   STREAM_MIN: 4,    // cells: shorter streams are dropped
   RAV_MAX: 6,       // cells a stream ravine cuts back into raised land, at most (the first cell is always cut)
   RAV_K: 40,        // x 1000: the water cuts on while the raised land is under this many thousandths of height over the raise line per root of the flow (so a bigger stream cuts further)
-  RANGE_LIFT: 100,  // height above the raising height (x 1000) of a range's cells: about the top 15% of the raised land (map-levels-build-1: the raise line moved to the 70% quantile, so the lift is less; was 320)
+  RANGE_LIFT: 100,  // height above the raising height (x 1000) of a range's cells: about the top 15% of the raised land (the raise line moved to the 70% quantile, so the lift is less; was 320)
   RANGE_MIN: 12,    // cells: a range (smaller crest patches are not named)
   PASS_LIFT: 100,  // a pass stands on raised land at least this high (x 1000)
   PASS_VALLEY: 4,   // cells down each low side of a pass within which a stream-sized flow is a valley head
@@ -24,9 +24,9 @@ export const P = {
   ESC_MIN: 4,       // south-face edges: an escarpment
   LAKE_MIN: 5,      // water cells: a lake (under it a pond)
   DEST_GAP: 3,      // cells (Chebyshev) between two destinations, at least
-  SPRING_MIN: 8,    // W4: an escarpment of this many south faces or more has water at its foot (else a spring is made)
-  SPRING_NEAR: 2,   // W4: water coming out within this many cells (Chebyshev) of its foot counts
-  SPRING_RUN: 8,    // W4: a long foot (SPRING_MIN+ faces) with a dry stretch of this many faces gets another spring in the stretch (second try; the first, one spring a dry foot, left 33% of faces with water)
+  SPRING_MIN: 8,    // an escarpment of this many south faces or more has water at its foot (else a spring is made)
+  SPRING_NEAR: 2,   // water coming out within this many cells (Chebyshev) of its foot counts
+  SPRING_RUN: 8,    // a long foot (SPRING_MIN+ faces) with a dry stretch of this many faces gets another spring in the stretch (second try; the first, one spring a dry foot, left 33% of faces with water)
 };
 const WATER = 4;    // world.mjs L.WATER
 
@@ -233,7 +233,7 @@ export function realmFeatures(J) {
   dest.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.c - b.c);
   for (const d of dest) if (kept.every(k => Math.max(Math.abs(X(k.c) - X(d.c)), Math.abs(Y(k.c) - Y(d.c))) >= P.DEST_GAP)) kept.push(d);
   stats.destDropped = dest.length - kept.length;
-  // ---- W4 (map-making-research-1): water comes out along the cliff foot. An escarpment of SPRING_MIN+ faces with no water coming out within 2 of its foot gets a spring at its lowest foot cell ----
+  // ---- water comes out along the cliff foot. An escarpment of SPRING_MIN+ faces with no water coming out within 2 of its foot gets a spring at its lowest foot cell ----
   // Water coming out is what the map measures: a falls' foot, the cell a stream comes out of the raised land, a ravine's head, a spring. The spring asks for the sleepers' bed, as the others do.
   const emerge = [];
   for (const f of falls) emerge.push(f.foot);

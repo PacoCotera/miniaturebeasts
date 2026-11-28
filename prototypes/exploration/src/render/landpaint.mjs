@@ -26,7 +26,7 @@ function landCellOf(cs, straight) {
 // Returns the ABGR pixels, N x NH.
 export function paintLand(inp) {
   const { X0, Y0, N, NH, cs, sec, land, seen, fog, stormCol, stormOn, mist, mistTile, tiles, tcs, pal, DARK, LIGHT, WOOD_DARK, K, FOGV, BAYER } = inp, k = cs / 72;
-  // owner #141, #178 (water is not a box): the sector's blocks are 6 x 7 tiles, so a sea cell beside land met it on a ruler line a cell long. Where a wide-water cell (no ford) has a land cell beside it, the coast is the one line
+  // (water is not a box): the sector's blocks are 6 x 7 tiles, so a sea cell beside land met it on a ruler line a cell long. Where a wide-water cell (no ford) has a land cell beside it, the coast is the one line
   // the places lay (shore7.mjs shoreValue, read at the pixel's tile): sea one side, beach the other, shallows along it; away from land the block's own ground and deep sea stand.
   const sh = sec && inp.shore ? inp.shore : null; let shoreCells = null, seamC = null;
   if (sh) {
@@ -36,7 +36,7 @@ export function paintLand(inp) {
     for (let Y = 0; Y < MH; Y++) for (let X = 0; X < MW; X++) { const w0 = shoreCells.wide(rx + X, ry + Y); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (shoreCells.wide(rx + X + i, ry + Y + j) !== w0) seamC[Y * MW + X] = 1; }
   }
   const u = new Uint32Array(N * NH), cellOf = landCellOf(cs, !!sec);
-  // owner #178 / #141: where the cells are straight (the sector is here) the dark's edge is the art desk's signed soft one, laid on the seen side (src/render/fogedge.mjs), not the cell's straight line
+  // where the cells are straight (the sector is here) the dark's edge is the art desk's signed soft one, laid on the seen side (src/render/fogedge.mjs), not the cell's straight line
   const fe = inp.fogEdge, softEdge = !!(fe && sec && !mist);
   const tile = (n, wx, wy) => { const t = tiles[n]; return t ? t.p[(((wy % t.h) + t.h) % t.h) * t.w + (((wx % t.w) + t.w) % t.w)] : K.ink; };   // no art yet: a named empty slot (ink)
   const landOf = c => c < 0 ? -1 : land[c];

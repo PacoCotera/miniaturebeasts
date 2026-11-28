@@ -1,4 +1,4 @@
-// Generator 7, the realm's big shapes (world-f3a-realm-shape-1): water wears the height, rain comes with the wind, ranges are spines.
+// Generator 7, the realm's big shapes: water wears the height, rain comes with the wind, ranges are spines.
 // Pure, whole realm, no clock or Math.random; the same file runs in Node and on the small engine. It reads the height and humidity fields of world.mjs and returns new arrays.
 //   erodeHeight   a light stream-power pass (the published method of Braun and Willett 2013, written from its equation): every cell moves toward the cell its water runs to, more where more water gathers
 //   windRain      moisture is picked up over water and dropped where the ground rises, wind from the west (the idea of a rainfall pass over a height map, in our own form)

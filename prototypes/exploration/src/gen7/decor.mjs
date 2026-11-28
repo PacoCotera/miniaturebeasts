@@ -100,7 +100,7 @@ export function createDecor(seed, land, rules = RULES, presetSites = null) {
     if (cls.size > 600000) cls.clear();
     cls.set(k, f); return f;
   };
-  // a plain tile: it and its eight neighbours are one terrain, so no edge, shore or lip is drawn on it or beside it (the art director, 2026-11-09: props keep one full cell clear of every lip, shore and
+  // a plain tile: it and its eight neighbours are one terrain, so no edge, shore or lip is drawn on it or beside it (props keep one full cell clear of every lip, shore and
   // edge; tufts sit wholly inside a plain cell; only decor made for an edge, the shore pebbles and the reed banks, sits on one)
   const plainMemo = new Map();
   const kindAt = (x, y) => { const t = T(x, y); return t === CLIFF ? 100 + G(x, y) : t; };   // a raised tile is told by its top, so a plain tile has one ground under it
@@ -544,7 +544,7 @@ export function createDecor(seed, land, rules = RULES, presetSites = null) {
     for (const p of propsIn(x0 - 4, y0 - 4, x1 + 4, y1 + 5)) { for (const [a, b] of footprint(p)) occ.add(key(a, b)); const r = spriteRect(SPRITES.props[p.kind], p.x * 48 + 24, p.y * 48 + 47); if (r) walls.push(r); }
     const tileOk = (x, y) => inMap(x, y) && G(x, y) === GRASS && grassTile(x, y) && !occ.has(key(x, y));
     const out = scatterIn(x0, y0, x1, y1, tileOk, MD.noOverlap ? walls : []);
-    // the turf's rocks lie as a loose cluster, never three on one line (art director 11-11 23:48: on seed 13 three sat in a straight row): of any three rocks within 8 tiles whose feet lie on one line
+    // the turf's rocks lie as a loose cluster, never three on one line (on seed 13 three sat in a straight row): of any three rocks within 8 tiles whose feet lie on one line
     // (the middle one's foot within 8 px of the line through the outer two) the one with the highest hash is left out. A rock's fate depends only on rocks within 8 tiles, so a cell and its neighbour agree.
     const ROCK = /^rock-turf/, rockFoot = (x, y) => { const k = SPRITES.decals[groundAt(x, y).kinds[H(seed, TAG.GROUND + 2, x, y) % groundAt(x, y).kinds.length]]; return k ? [x * 48 + k.anchor[0] + 1 + H(seed, TAG.GROUND + 3, x, y) % Math.max(1, 46 - k.rect[2] + 1), y * 48 + k.anchor[1] + 1 + H(seed, TAG.GROUND + 4, x, y) % Math.max(1, 46 - k.rect[3] + 1)] : null; };
     const rockCache = new Map(), rocksNear = (x, y) => {

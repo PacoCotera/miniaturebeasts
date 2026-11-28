@@ -40,7 +40,7 @@ export function edgePoint(box, ax, ay, bx, by) {
 export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];   // the 4 × 4 ordered-dither matrix, row-major (equal to the page's BAYER)
 // The edge shapers that draw with it (the eighths, the storm step and the fog and storm band hits) live in render/edge.mjs.
 
-// The storm's soft edge in the place view (#149). The storm side keeps its reach `darkW` px from the screen side it comes from; its leading edge is a band
+// The storm's soft edge in the place view. The storm side keeps its reach `darkW` px from the screen side it comes from; its leading edge is a band
 // BAND_PX (3 tiles) wide. Per WORLD pixel (px, py are the place's pixel coordinates, never snapped per tile, so nothing crawls with the camera) the pixel's own
 // depth inside the band (0 at the day side, BAND_PX at the storm side) is compared with the house 4 x 4 Bayer matrix: the storm share falls evenly 100 > 75 > 50 > 25 > 0
 // with no step lines. The edge is not a straight line: it moves per pixel row by a smooth seeded noise of 1 to 2 tiles (two octaves, periods 5 and 2 tiles), a function of
@@ -53,7 +53,7 @@ export function stormWobble(py, seed) { return Math.round(vnoise(py, 240, seed) 
 // px the pixel stands inside the leading edge: <= 0 day, >= BAND_PX full storm. ds: the pixel's distance in px from the screen side the storm comes from.
 export function stormBandDepth(ds, py, darkW, seed) { return darkW + stormWobble(py, seed) - ds; }
 
-// The fog sight's soft edge (#153). Fog sight stays the round rule (sightR, per tile); only the DRAWING of its edge changes: the fog table comes in over FOG_BAND_PX
+// The fog sight's soft edge. Fog sight stays the round rule (sightR, per tile); only the DRAWING of its edge changes: the fog table comes in over FOG_BAND_PX
 // (2.5 tiles at 48) past a start radius at the sight radius (every in-sight tile centre stays clear), by the same per-world-pixel 4 x 4 Bayer step as the storm band (25/50/75 percent fog).
 // The start radius wobbles with the angle round the hero, 0 to 1 tile, by a seeded sum of three sines (periodic, so there is no seam), a function of angle and seed only.
 export function fogWobble(theta, seed) {
@@ -63,7 +63,7 @@ export function fogWobble(theta, seed) {
 // depth in px past the start radius; fog = 1 when the pixel takes the fog table. e = { cx, cy, r, seed } in the drawn size's place pixels (48 here).
 export function fogDepth(px, py, e) { const dx = px - e.cx, dy = py - e.cy; return Math.hypot(dx, dy) - e.r - fogWobble(Math.atan2(dy, dx), e.seed); }
 
-// The fog's drifting puffs (#154): a seeded irregular blob, 2 to 4 tiles wide and 1 to 2 tall (at 48), no straight sides, dense at the centre and thinning to nothing at the rim
+// The fog's drifting puffs: a seeded irregular blob, 2 to 4 tiles wide and 1 to 2 tall (at 48), no straight sides, dense at the centre and thinning to nothing at the rim
 // by the same 4 x 4 Bayer as the fog band, on SCREEN pixels: the dots stay where they are while the puff's outline drifts over them. Colour: the fog table's lightest tone (bone, never white).
 export const PUFF_TONE = 'bone';
 export function puffSize(seed) { const w = 96 + 48 * (Math.abs(lat(1, seed)) * 2.99 | 0); return { w, h: Math.min(96, w / 2 + (lat(2, seed) > 0 ? 24 : 0)) }; }

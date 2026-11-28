@@ -1,4 +1,4 @@
-// The haunt walk, in one module (haunt-walk-module-1; moved out of index.html, not copied; no behaviour change):
+// The haunt walk, in one module (moved out of index.html, not copied; no behaviour change):
 // hauntView (the view of a mounted place), placeReach (the ground walked from the place's ways in), hauntStandable, hauntSitesOf (the sites a place offers, kept on the layout),
 // staticShut and pathField (the walking distance field to a target, with PATH_FIELDS its cache).
 // The page's runtime state is not owned here: the page hands it in once as `env`, getters and functions read each time, never copied:
@@ -34,9 +34,9 @@ export function makeHauntWalk(env) {
   // a site stands only where the pawn can come to it: its tile or the one beside it is reached from the place's ways in, with a front and a side spot 3 to 5 tiles off (E8)
   const hauntStandable = (lay, key) => { const r = placeReach(lay, key); return (x, y) => r.at(x, y) && !r.solid(x, y); };
 
-  // Routine walks (bug #121): a short path search inside the place. The walking distance to the target is found once per place and target (BFS over the walkable tiles, rims respected, one step costs one) and each turn takes the neighbour that is nearer by it, so a wall or a bay in the way no longer holds her. A creature on the way: the search is run again with the tiles creatures stand on closed (a way round); with none she waits, and after 3 waits stepToward's sidestep and back-step take over (as in PR 532).
+  // Routine walks: a short path search inside the place. The walking distance to the target is found once per place and target (BFS over the walkable tiles, rims respected, one step costs one) and each turn takes the neighbour that is nearer by it, so a wall or a bay in the way no longer holds her. A creature on the way: the search is run again with the tiles creatures stand on closed (a way round); with none she waits, and after 3 waits stepToward's sidestep and back-step take over (as in PR 532).
   const PATH_FIELDS = new WeakMap();
-  // A tile nothing walks onto whatever stands there (a trunk, a rock, a stone or other feature): the same ones canStand refuses by occupant(), so the field and the step agree (bug #121: the field ran through a trunk, step one followed it and step two, on the creature-shut field, turned back).
+  // A tile nothing walks onto whatever stands there (a trunk, a rock, a stone or other feature): the same ones canStand refuses by occupant(), so the field and the step agree (the field ran through a trunk, step one followed it and step two, on the creature-shut field, turned back).
   const staticShut = (lay, key, x, y) => T_BLOCK[env.bankTile(lay, x, y) ? T.BANK : lay.tiles[y * lay.w + x]] || !!env.featAt(lay, key, x, y);
   function pathField(lay, t, shut, key) {   // shut(x, y): a tile closed for this run only (never cached); key: the place, for its features
     let m = PATH_FIELDS.get(lay); if (!m) { m = new Map(); PATH_FIELDS.set(lay, m); }
@@ -52,12 +52,12 @@ export function makeHauntWalk(env) {
     return d;
   }
   const hauntSitesOf = lay => lay.haunts || (lay.haunts = (() => { const v = lay.cave ? null : hauntView(lay); if (!v) return []; const ok = hauntStandable(lay, lay.key);
-    // a spare land site (#145) must lie on the walkable ground she walks (a path from it reaches most of the place), never in a pocket she could not leave
+    // a spare land site must lie on the walkable ground she walks (a path from it reaches most of the place), never in a pocket she could not leave
     let reachN = 0; for (let i = 0; i < lay.reach.length; i++) if (lay.reach[i]) reachN++;
     const roomy = s => { if (s.k !== 'land') return true; const d = pathField(lay, s, null, lay.key); let n = 0; for (let i = 0; i < d.length; i++) if (d[i] >= 0 && lay.reach[i]) n++; return n >= .6 * reachN; };
     return hauntSites(v).filter(s => roomy(s) && (ok(s.x, s.y) || ok(s.x + 1, s.y) || ok(s.x - 1, s.y) || ok(s.x, s.y + 1) || ok(s.x, s.y - 1)) &&(sp => sp.front && sp.side)(hauntSpots(s, ok))); })());
 
-  // The sites a Loika may choose her haunts from: the largest set that are all walkable from each other (wild-beats-fix-4; a path from each to every other, rims respected), so the haunts of her four parts of day are always a walk apart, never across a shut rim.
+  // The sites a Loika may choose her haunts from: the largest set that are all walkable from each other (a path from each to every other, rims respected), so the haunts of her four parts of day are always a walk apart, never across a shut rim.
   // A site is reached when its own tile or one beside it has a walking distance in the other site's field.
   const hauntSitesWalkable = lay => lay.hauntsW || (lay.hauntsW = (() => { const all = hauntSitesOf(lay); if (all.length < 2) return all;
     const near = (d, s) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const x = s.x + dx, y = s.y + dy; return x >= 0 && y >= 0 && x < lay.w && y < lay.h && d[y * lay.w + x] >= 0; });

@@ -1,4 +1,4 @@
-// W6b: the watch view's pure rules (plan v6 S3 Release B). The page keeps the state (c.hb on the live creature); nothing is stored here.
+// the watch view's pure rules (plan v6 S3 Release B). The page keeps the state (c.hb on the live creature); nothing is stored here.
 // The pose of her picture follows the beat of the play; the chip says the range, the tiles and what this range gives now (the range rule: it gives by range only).
 import { BEATS } from './habits.mjs';
 import { WORDS } from '../data/words.mjs';
@@ -24,6 +24,6 @@ export function chipOf({ range, tiles, gives, left }) {
   const W = WORDS.watch, t = W.tiles(tiles), gw = giveWords(gives), st = left == null ? '' : WORDS.ease.stayShort(left);
   return { tag: range, tiles: t, gives: gw, stay: st, text: [range, t, gw, st].filter(Boolean).join(' · ') };
 }
-// design 2026-11-24 12:03: the eye never hands over what the range withholds. At far, and whenever the air is not clear (rain, fog), the view draws her shape
+// the eye never hands over what the range withholds. At far, and whenever the air is not clear (rain, fog), the view draws her shape
 // (the strip's silhouette from the cut's mask, 1x); mid and near, in clear air, draw the signed cut.
 export const drawsCut = (range, clear) => range !== 'far' && !!clear;
