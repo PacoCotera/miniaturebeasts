@@ -1,4 +1,4 @@
-// Scratch probe: after the Confirm into a new cell, every frame for 2.4 s with the baked view's stage timers (view made, lightFor, ground cache, drawGround, overviewBuf, bufCanvas, canopy), at a throttle.
+// Scratch probe: after the Confirm into a new cell, every frame for 2.4 s with the baked view's stage timers (view made, lightFor, ground cache, drawGround, small, bufCanvas, canopy), at a throttle.
 //   node prototypes/exploration/tools/measure-ground-stages.mjs [--cpu=4] [--cells=6] [--press]     --press: a key press ends the arrival look at once (as a player does)
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { readFileSync, existsSync, statSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url); const { chromium } = require(process.env.PW_DIR ? path.join(process.env.PW_DIR, "node_modules/playwright") : "playwright");
@@ -14,7 +14,7 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
 await page.evaluate(async () => {
   const pm = await import("/prototypes/places/src/page.mjs"), P = pm.BakedView.prototype; window.__t = {};
   const wrap = (obj, name, tag) => { const f = obj[name]; obj[name] = function (...a) { const t0 = performance.now(); try { return f.apply(this, a); } finally { window.__t[tag] = (window.__t[tag] || 0) + performance.now() - t0; } }; };
-  for (const name of ["drawGround", "lightFor", "overviewBuf", "bufCanvas", "drawCanopy", "propItems"]) wrap(P, name, name);
+  for (const name of ["drawGround", "lightFor", "small", "bufCanvas", "drawCanopy", "propItems"]) wrap(P, name, name);
   const gm = await import("/prototypes/places/src/ground.mjs"), C = gm.PlaceGroundCache.prototype, get = C.get; C.get = function (...a) { const t0 = performance.now(), r0 = this.redone; try { return get.apply(this, a); } finally { const d = performance.now() - t0; window.__t.cacheGet = (window.__t.cacheGet || 0) + d; if (this.redone !== r0) window.__t.fullRender = (window.__t.fullRender || 0) + d; } }; });
 await page.evaluate(() => { window.__mb.TEST.calm = true; }); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(150); await page.evaluate(() => window.__mb.act("confirm")); await page.waitForTimeout(600);
 const out = await page.evaluate(async ({ CELLS, PRESS }) => {

@@ -2,7 +2,6 @@
 // The pixel core is still the page's: it hands in once, as `env`, the document that makes the canvases, the palette (HEX, C), the picture class
 // and its cache (PB, art), the dither pictures, the effects' record (FX; read for hitAt, when the shield was last hit), and two readers
 // of the moment: now() (the frame's time, ms) and motion() (false when the player asked for reduced motion).
-import { BAYER4 } from "./view.mjs";
 import { clamp } from "../logic/world.mjs";
 import { SCR_W, SCR_H, VIEW_Y, VIEW_H } from "../data/screen.mjs";
 
@@ -44,24 +43,6 @@ export function makeFrame(env) {
     for (let ty = Math.floor(y / 64) * 64; ty < y + h; ty += 64) for (let tx = Math.floor(x / 64) * 64; tx < x + w; tx += 64) g.drawImage(cv, tx, ty);
     g.restore();
   }
-  // The lamp's circle: the night ground as it is inside; outside, the same ground under a 62% void dither (the palette's darkest, so darker than the
-  // ground; its shapes still there), round by pixel, the dither growing from nothing over one tile at the rim (no rim line). cx, cy: the lamp on the
-  // screen; r: its reach; band: one tile. The overlay is the dither's ink pixels only, kept until the lamp moves.
-  let lamp = null;
-  function lampCircle(cx, cy, r, band) {
-    const w = SCR_W, h = VIEW_H, key = Math.round(cx) + ',' + Math.round(cy) + ',' + r + ',' + band;
-    if (!lamp || lamp.key !== key) {
-      const cv = lamp ? lamp.cv : document.createElement('canvas'); cv.width = w; cv.height = h;
-      const c2 = cv.getContext('2d'), img = c2.createImageData(w, h), u = new Uint32Array(img.data.buffer), hex = HEX[C.void], ink = (255 << 24) | (parseInt(hex.slice(5, 7), 16) << 16) | (parseInt(hex.slice(3, 5), 16) << 8) | parseInt(hex.slice(1, 3), 16);
-      const lx = Math.round(cx), ly = Math.round(cy) - VIEW_Y;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const t = clamp((Math.hypot(x + .5 - lx, y + .5 - ly) - (r - band)) / band, 0, 1);
-        if (t > 0 && BAYER4[(y & 3) * 4 + (x & 3)] < t * 10) u[y * w + x] = ink;
-      }
-      c2.putImageData(img, 0, 0); lamp = { key, cv };
-    }
-    g.drawImage(lamp.cv, 0, VIEW_Y);
-  }
   function clipView() { g.save(); g.beginPath(); g.rect(0, VIEW_Y, SCR_W, VIEW_H); g.clip(); }
   // A shield hit: the view shakes for 260 ms (not when motion is reduced) …
   function shakeOff() {
@@ -89,5 +70,5 @@ export function makeFrame(env) {
     const cv = art('bg', () => { const pb = new PB(64, 64); pb.rect(0, 0, 64, 64, C.night); for (let i = 0; i < 64; i += 8) for (let j = 0; j < 64; j += 8) if (((i + j) / 8) % 2 === 0) pb.set(i + 3, j + 3, C.slate); return pb; }).canvas();
     for (let y = VIEW_Y; y < VIEW_Y + VIEW_H; y += 64) for (let x = 0; x < SCR_W; x += 64) g.drawImage(cv, x, y);
   }
-  return { scr, g, resetCanvas, R, blit, glintBlit, circ, pline, ditherFill, lampCircle, clipView, shakeOff, hitFrame, tween, viewBg };
+  return { scr, g, resetCanvas, R, blit, glintBlit, circ, pline, ditherFill, clipView, shakeOff, hitFrame, tween, viewBg };
 }
