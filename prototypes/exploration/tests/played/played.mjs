@@ -2319,6 +2319,7 @@ it(`s46 a first place with no bush near the way in has one now (PR 722, seed 3):
     for (let x = b.x; x < b.x + b.w; x++) { let n = 0; for (let y = b.y; y < b.y + b.h; y++) if (NAVY(px(im, x, y))) n++; if (n >= share * b.h) { run++; if (run > best) best = run; } else run = 0; }
     return best;
   };
+  const navyShare = (im, b) => { let n = 0; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (NAVY(px(im, x, y))) n++; return n / (b.w * b.h); };   // render-window-1c-2: the strip is lit by the night (dark green), not flat night
   const darkShare = (im, b) => { let n = 0; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (DARKISH(px(im, x, y))) n++; return n / (b.w * b.h); };
   const edgesReady = (g) => g.page.waitForFunction(() => { try { return window.__play.frames.companion.contentWindow.__mb.fogEdgeReady(); } catch { return false; } }, null, { timeout: 40000 });   // the signed edge pieces are in: the look-around is then the same picture every time
   const differ = (a, b, bx, tol = 24) => { let n = 0; for (let y = bx.y; y < bx.y + bx.h; y++) for (let x = bx.x; x < bx.x + bx.w; x++) { const p = px(a, x, y), q = px(b, x, y); if (Math.abs(p[0] - q[0]) > tol || Math.abs(p[1] - q[1]) > tol || Math.abs(p[2] - q[2]) > tol) n++; } return { n, of: bx.w * bx.h, frac: n / (bx.w * bx.h) }; };
@@ -2336,7 +2337,7 @@ it(`s46 a first place with no bush near the way in has one now (PR 722, seed 3):
       const r = await g.region();
       const [a, b2] = await lookAround(g, "s44a-look", ["129", "130", "145"]);
       const seam = { x: r.x + 235, y: r.y + 390, w: 45, h: 110 };   // across the west edge of the place, where the strip a Call lifted in 145 meets the place's own lit ground
-      assert.ok(darkShare(a, { x: r.x + 212, y: r.y + 385, w: 26, h: 130 }) < 0.5, "the case is reached: the neighbour's lifted strip is drawn west of the seam");
+      assert.ok(navyShare(a, { x: r.x + 212, y: r.y + 385, w: 26, h: 130 }) < 0.5, "the case is reached: the neighbour's lifted strip is drawn west of the seam");
       const cols = navyColumns(a, seam, 0.8);
       console.log(`# s44a: the widest run of columns of the seam box that are flat night: ${cols} device px`);
       assert.ok(cols < 4, `no navy column between the place and its neighbour: ${cols} device px of the seam are flat night (4 allowed)`);
@@ -2533,4 +2534,39 @@ for (const c of SEAM_CASES) (c.skip ? it.skip : it)(`s47 the walking view at a b
     assert.ok(e.n < 120, `the seam lines up: no straight box edge across it (${e.n} device pixels along ${e.dir} ${e.at})`);
   } finally { await g.ctx.close(); }
 });
+
+// render-window-1c-2 (his #178 "very long straight shores", #141; owner 2026-11-27 23:3x "separation of concerns"): the look-around draws the place and its neighbours by the one window drawer
+// (src/render/window.mjs), land and sea alike, through the one light pass; the old neighbour pictures, the code-drawn shores and the map's land patches are gone. By presses at 412x915, his saves, the Call
+// held. State only asserts the case is reached; the verdict is the pixels.
+{
+  const size = SIZES[0];
+  const near = ([r, gg, b], [r0, g0, b0], tol) => Math.abs(r - r0) <= tol && Math.abs(gg - g0) <= tol && Math.abs(b - b0) <= tol;
+  const count = (im, box, test) => { let n = 0; for (let y = box.y; y < box.y + box.h; y += 2) for (let x = box.x; x < box.x + box.w; x += 2) if (test(px(im, x, y))) n++; return n; };
+  const hold = async (g, keys) => { await g.hold("call"); await wait(3000); if (keys.length) await g.page.waitForFunction((ks) => { try { const m = window.__play.frames.companion.contentWindow.__mb; return ks.every((k) => m.placeHave(k)); } catch { return false; } }, keys, { timeout: 120000 });
+    await wait(2500); const a = await g.shot("s48-" + keys.join("-")); await wait(700); const b = await g.shot("s48-" + keys.join("-") + "-b"); await g.release(); await wait(800); return [a, b]; };
+  it("s48a his 180 save, Call held: the place is lit as the walking view lights it, by day and by night, one picture with its neighbours [412x915]", async () => {
+    const lit = async (save) => { const g = await open(size, save); try { assert.equal((await g.where()).key, "146", "the case is reached: he stands in place 146"); const r = await g.region(), [a, b] = await hold(g, []);
+      const f = { x: r.x, y: r.y + Math.round(r.h * 0.12), w: r.w, h: Math.round(r.h * 0.72) }; 
+      return { grass: count(a, f, ([rr, gg, bb]) => gg > 150 && gg > rr && gg > bb), dark: count(a, f, ([rr, gg, bb]) => gg < 70 && gg > rr && gg > bb) }; } finally { await g.ctx.close(); } };
+    const day = await lit("180"), night = await lit("180-night");
+    console.log(`# s48a day ${JSON.stringify(day)} night ${JSON.stringify(night)}`);
+    assert.ok(day.grass > 1500, `the place is drawn lit by day (${day.grass} bright green samples)`);
+    assert.ok(night.grass < day.grass / 10 && night.dark > 1500, `by night the place takes the night's light, as the walking view does, not the day's (day ${day.grass}, night ${night.grass} bright, ${night.dark} dark green)`);
+  });
+  it("s48b his 178 save, place 186, Call held: the sea next door is drawn by the drawer, no staircase of flat tiles and no brown wash of the map's land [412x915]", async () => {
+    const g = await open(size, "178");
+    try {
+      assert.equal((await g.where()).key, "186", "the case is reached: he stands in place 186");
+      const sea = await g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, MW = m.MW, c = +S.exp.patch.key; return { east: c + 1, diag: c + MW + 1, seen: !!S.seen.rev[c + 1] && !!S.seen.rev[c + MW + 1] }; });
+      assert.ok(sea.seen, "the case is reached: the cells east and south-east are seen");
+      const r = await g.region(), [a, b] = await hold(g, [String(sea.east), String(sea.diag)]);
+      const f = { x: r.x, y: r.y + Math.round(r.h * 0.12), w: r.w, h: Math.round(r.h * 0.72) };
+      const brown = count(a, f, (p) => near(p, [127, 111, 95], 8)), teal = count(a, f, ([rr, gg, bb]) => rr < 100 && gg > 140 && bb > 130);
+      console.log(`# s48b brown wash ${brown}, shallows ${teal}`);
+      
+      assert.ok(brown < 40, `no brown wash of the map's land patch next door (${brown} samples)`);
+      assert.ok(teal > 300, `the sea next door shows the shallows of the strip a Call lifted, from the baked sea cell (${teal} samples)`);
+    } finally { await g.ctx.close(); }
+  });
+}
 });

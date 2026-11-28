@@ -98,8 +98,10 @@ export class BakedView {
     const x0 = Math.max(0, win.x), y0 = Math.max(0, win.y), x1 = Math.min(W, win.x + win.w), y1 = Math.min(H, win.y + win.h);
     if (x1 > x0 && y1 > y0) g.drawImage(this.veilCv, x0, y0, x1 - x0, y1 - y0, sx + x0 - win.x, sy + y0 - win.y, x1 - x0, y1 - y0);
   }
-  drawGround(g, sx, sy, win, clockMs, light) {
-    const key = `${win.x},${win.y},${win.w},${win.h}|${this.cache.frameKey(clockMs)}|${light ? light.id ?? (light.id = (this.nextId = (this.nextId || 0) + 1)) : 0}|${this.patchId || ''}|${light && light.storm ? `${light.storm.darkW},${light.storm.left},${light.storm.seed},${light.storm.level}` : ''}|${light && light.fogEdge ? `${light.fogEdge.cx},${light.fogEdge.cy},${light.fogEdge.r},${light.fogEdge.seed}` : ''}`;
+  // rim (optional, the page's): the world's mud and scree tiles of this cell, baked into the ground before the light so every view of the cell lights them as the ground (render-window-1c-2):
+  // { key(clockMs): the frame it paints, paint(buf, win, clockMs, view): writes the tiles' palette indices into the window's ground buffer }.
+  drawGround(g, sx, sy, win, clockMs, light, rim = null) {
+    const key = `${win.x},${win.y},${win.w},${win.h}|${this.cache.frameKey(clockMs)}|${light ? light.id ?? (light.id = (this.nextId = (this.nextId || 0) + 1)) : 0}|${this.patchId || ''}|${rim ? rim.id + rim.key(clockMs) : ''}|${light && light.storm ? `${light.storm.darkW},${light.storm.left},${light.storm.seed},${light.storm.level}` : ''}|${light && light.fogEdge ? `${light.fogEdge.cx},${light.fogEdge.cy},${light.fogEdge.r},${light.fogEdge.seed}` : ''}`;
     if (!this.last || this.last.key !== key) {
       const buf = this.cache.get(win, clockMs);   // a fresh copy of the window, so the light can be applied in place
       for (const p of this.patches || []) {
@@ -109,6 +111,7 @@ export class BakedView {
           if (X >= 0 && Y >= 0 && X < win.w && Y < win.h) buf[Y * win.w + X] = donor[j * 48 + i];
         }
       }
+      if (rim) rim.paint(buf, win, clockMs, this);
       if (light) applyLight(buf, win, 48, this.ts, light, { nightIndex: this.night });
       const img = g.createImageData(win.w, win.h), u = new Uint32Array(img.data.buffer);
       for (let i = 0; i < buf.length; i++) u[i] = buf[i] ? this.lut[buf[i]] : 0;
