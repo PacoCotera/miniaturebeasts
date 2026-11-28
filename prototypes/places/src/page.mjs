@@ -166,9 +166,10 @@ export class BakedView {
   // The props as sorted-list items { y, d } for the page's y-sort: y is on the page's scale (a creature in a tile sorts at tile top + 4).
   // org: { x, y } the screen position of the place's pixel (0, 0). visible(px, py) and level(px, py) take the page's cells.
   propItems(g, org, clockMs, visible, level, cut = null) {
-    const items = [], { w } = this.place;
+    const items = [], { w, h } = this.place;
     for (const p of cut ? cut.props : this.place.props) {
       const cx = Math.floor(p.x / 48), cy = Math.floor(p.y / 48), px = cx + this.ox, py = cy + this.oy;
+      if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;   // a prop that stands off the picture is the next cell's to draw
       if (!this.landmarks.has(cy * w + cx) && !visible(px, py)) continue;
       const s = this.ts.sprites[p.kind], frame = walkFrame(s, clockMs), l0 = level(px, py);
       // owner bug #120 round 2 (AD): a tree's trunk draws through the same dark2 level as its crown at night (one object, one light); other props keep the night table
@@ -197,7 +198,7 @@ export class BakedView {
     const local = pawns.map((q) => ({ x: q.x - this.ox * 48, y: q.y - this.oy * 48 }));
     const cutAt = cutOut(48, local), draw = (kind, x, y) => {
       const cx = Math.floor(x / 48), cy = Math.floor(y / 48), px = cx + this.ox, py = cy + this.oy;
-      if (!visible(px, py)) return;
+      if (cx < 0 || cy < 0 || cx >= this.place.w || cy >= this.place.h || !visible(px, py)) return;
       // owner bug #120: the night table sends every crown green to the night grass, so a crown drawn through it vanishes into the ground; at night a crown takes dark2 (level 2: two steps down, its own greens kept), the ground and the trunks keep the night table
       const s = this.ts.sprites[kind], frame = walkFrame(s, clockMs), lv = level(px, py) === NIGHT_LEVEL ? CROWN_NIGHT_LEVEL : level(px, py);
       const left = x - s.anchor48[0], top = y - s.anchor48[1];

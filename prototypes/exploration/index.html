@@ -751,7 +751,7 @@ function primeWindow(lay, bk, key, dir) {
   const lvl = warmLightLevel(lay); if (lvl == null) return false;
   const e = entryPoint(lay, key, dir, true); if (!e) return false;
   const rows = rowsCopy(S.seen, key, lay.h); liftFlood(lay, rows, e.x, e.y, WALK_R);
-  const un = (x, y) => unveiledRows(lay, rows, x, y);
+  const un = (x, y) => x < 0 || y < 0 || x >= lay.w || y >= lay.h ? isSeen(key, x, y) : unveiledRows(lay, rows, x, y);
   const cam = bk.camera(newCamFor(bk, key), { w: SCR_W, h: VIEW_H }, e, NOW, motion(), null);
   const g = PL.mk(SCR_W, VIEW_H).getContext('2d'); warmOf(bk).fk = bk.cache.frameKey(motion() ? NOW : 0);
   bk.drawGround(g, 0, 0, { x: cam.x - bk.ox * 48, y: cam.y - bk.oy * 48, w: SCR_W, h: VIEW_H }, motion() ? NOW : 0, bk.lightFor({ veiled: (x, y) => !un(x, y), foggedFar: () => false, level: () => lvl }, key));
@@ -1729,7 +1729,14 @@ function revealCell(c) { if (seenReveal(S.seen, c) && S.exp) S.exp.stats.rev++; 
 // pods, drops and stones on a veiled tile are not shown and can't be acted on. Tiles no Call could ever reach (veilable) and cliff faces are never veiled and show plainly. The cave has no veil (its own dark).
 const CALL_MS = 300;
 const inCall = (P, x, y, r) => (x - P.x) ** 2 + (y - P.y) ** 2 <= (r + .5) ** 2;
-function isSeen(key, x, y) { return key[0] === 'c' || tileBit(S.seen, key, x, y) || seenUnveiled(S.seen, layout(key), x, y); }   // the page's one read of "seen" (a tile of a place)
+// The page's one read of "seen", by world tile: a tile of a place, or past the place's edge the neighbour's tile there, read from the same record (what was lifted there; the cells of a region are one size).
+function isSeen(key, x, y) {
+  if (key[0] === 'c') return true;
+  const lay = layout(key), dx = x < 0 ? -1 : x >= lay.w ? 1 : 0, dy = y < 0 ? -1 : y >= lay.h ? 1 : 0;
+  if (!dx && !dy) return tileBit(S.seen, key, x, y) || seenUnveiled(S.seen, lay, x, y);
+  const X = lay.cell % MW + dx, Y = ((lay.cell / MW) | 0) + dy;
+  return X >= 0 && Y >= 0 && X < MW && Y < MH && tileBit(S.seen, String(Y * MW + X), x - dx * lay.w, y - dy * lay.h);
+}
 const callLift = (key, cx, cy, r) => liftRound(S.seen, layout(key), cx, cy, r);
 const lightningLift = (key, cx, cy, r) => liftSquare(S.seen, layout(key), cx, cy, r);
 // A named Loika he has met starts her tell within ten tiles: the veil lifts on her tile and on the tiles in a line between them, as the Call lifts it (tell-seen-fix-1).
@@ -3540,6 +3547,8 @@ function offer(c) { if (darkRefuse()) return;
 // layout is already made, so the Call never generates a place. cue entries carry nk (the neighbour's key) and ax, ay (the find's own tile there).
 // The Call also lifts the part of its circle inside a place next door held by the Probe's reach (owner #49: "explore the adjacent place"). It writes the same record a walk writes
 // (S.seen.tile[key]); "been here" is its own flag and a Call never sets it. Needs no layout: a place not made yet is taken to be this place's size, as nextDoorFinds does.
+// A sea cell (src/gen7/sea.mjs: wide water no step enters) is a cell like any other: it has a baked ground, and the Call lifts its tiles as it lifts land.
+const seaCell = c => G.gen === 7 && G.land[c] === L.WATER && !G.ford[c] && isSeaCell(S.regions[0].seed, hereRegion().slot[0] * MW + c % MW, hereRegion().slot[1] * MH + ((c / MW) | 0));
 function callNextDoor(P, lay, reach) {
   const ex = S.exp; if (!ex || !ex.reach || lay.cave) return false;
   const c = cxy(lay.cell); let reached = false;   // returns whether the circle lifted anything next door (the message line says so)
@@ -3547,10 +3556,10 @@ function callNextDoor(P, lay, reach) {
     const X = c.x + dx, Y = c.y + dy; if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;
     const nc = Y * MW + X;
     const atSide = (dx < 0 ? P.x === 0 : dx > 0 ? P.x === lay.w - 1 : true) && (dy < 0 ? P.y === 0 : dy > 0 ? P.y === lay.h - 1 : true);   // standing at that edge: the Call lifts the strip next door even outside the reach (owner #91)
-    if (!atSide && !ex.reach.includes(nc)) continue;
+    const sea = seaCell(nc); if (!atSide && !(sea ? inRange(nc) : ex.reach.includes(nc))) continue;   // no step enters a sea cell, so no reach names it: the Probe's range cuts the circle there (owner 11-28: "water reveals just like any other terrain")
     const nk = String(nc), nl = layoutCache.get(nk); if (nl && nl.cave) continue;
     const w = nl ? nl.w : lay.w, h = nl ? nl.h : lay.h, ox = dx * (dx < 0 ? w : lay.w), oy = dy * (dy < 0 ? h : lay.h);
-    if (liftWhere(S.seen, nk, w, h, ox, oy, (x, y) => inCall(P, x, y, reach))) { revealCell(nc); reached = true; }   // the lifted cells show only on a revealed map cell (the hold view draws an unrevealed one as fog): reveal it (owner #97)
+    if (liftWhere(S.seen, nk, w, h, ox, oy, (x, y) => inCall(P, x, y, reach))) { revealCell(nc); if (!sea) reached = true; }   // the lifted cells show only on a revealed map cell (the hold view draws an unrevealed one as fog): reveal it (owner #97); the sea holds nothing to find, so the place's own report stands
   }
   return reached;
 }
@@ -6035,7 +6044,7 @@ function drawWalkNeighbours(v, lay, ox, oy, W, H, Tp) {
   for (const [dx, dy] of PEEK_DIRS) {
     const X = cx + dx, Y = cy + dy;
     if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;   // past the realm's edge: the fog stands
-    const c = Y * MW + X, key = String(c), seen = !!S.seen.rev[c], sea = G.gen === 7 && seen && G.land[c] === L.WATER && !G.ford[c] && isSeaCell(seed, slot[0] * MW + X, slot[1] * MH + Y), land = seen && !sea && G.gen === 7 && (passable(c) || G.land[c] === L.WATER);   // a ford or a wade a Tuliko crosses is a land place like any other (cellIR), though the step is shut without him
+    const c = Y * MW + X, key = String(c), seen = !!S.seen.rev[c], sea = seen && seaCell(c), land = seen && !sea && G.gen === 7 && (passable(c) || G.land[c] === L.WATER);   // a ford or a wade a Tuliko crosses is a land place like any other (cellIR), though the step is shut without him
     let nl = null;
     if ((land && S.seen.tile[key]) || sea) {
       if (!placeHave(key)) { if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(seed, slot, ver, [c], { ctx: PL.ctx, first: !sea }); } }   // a land cell a Call lifted: now (owner #136); a sea cell: the same path, after the reach
@@ -6321,7 +6330,7 @@ function drawPatchBody(t) {
   const sight = sightR(lay), inS = (x, y) => sight >= 99 || Math.hypot(x - P.x, y - P.y) <= sight + .5;
   const lampDark = !lay.cave && nightNow();   // night step 4: beyond the lamp the ground takes the night veil (the cave light's method outdoors: the veil's 4x4 dither edge)
   const pu = FX.pulse && FX.pulse.key === P.key && FX.pulse.lifted && motion() && NOW - FX.pulse.at < CALL_MS ? FX.pulse : null, puR = pu ? pu.r * (NOW - pu.at) / CALL_MS : 0;
-  const shown = (x, y) => isSeen(P.key, x, y) && !(pu && pu.lifted.has(y * lay.w + x) && (x - pu.x) ** 2 + (y - pu.y) ** 2 > (puR + .5) ** 2);
+  const shown = (x, y) => isSeen(P.key, x, y) && !(pu && x >= 0 && x < lay.w && pu.lifted.has(y * lay.w + x) && (x - pu.x) ** 2 + (y - pu.y) ** 2 > (puR + .5) ** 2);
   const see = (x, y) => inS(x, y) && shown(x, y);   // the veil hides what stands on a tile until a Call
   // a tile's light without the fog: 1 under the storm or inside the approaching band's columns, else 0 (the fog edge's clear side takes this)
   const clockLv = clockLevel(lay);
@@ -6343,8 +6352,8 @@ function drawPatchBody(t) {
   // tile map
   const r = visTiles(v, cam);
   const sgGrid = new Map(), inSG = (x, y) => { const k = y * lay.w + x; let v = sgGrid.get(k); if (v === undefined) { v = inS(x, y); sgGrid.set(k, v); } return v; };
-  // seen, per tile, read once per frame (off the place counts as seen, so edges never fade into the border)
-  const uvGrid = new Map(), uvAt = (x, y) => { if (x < 0 || y < 0 || x >= lay.w || y >= lay.h) return true; const k = y * lay.w + x; let v = uvGrid.get(k); if (v === undefined) { v = shown(x, y); uvGrid.set(k, v); } return v; };
+  // seen, per tile, read once per frame (a tile past the place's edge is the neighbour's: the picture's apron is seen where that tile was lifted; a place with no baked view has no apron, and its edge tiles never fade into the border)
+  const uvGrid = new Map(), uvAt = (x, y) => { if (!fogBk && (x < 0 || y < 0 || x >= lay.w || y >= lay.h)) return true; const k = (y + 2) * 64 + x + 2; let v = uvGrid.get(k); if (v === undefined) { v = shown(x, y); uvGrid.set(k, v); } return v; };
   const lvGrid = new Map(), lvAt = (x, y) => { const k = (y + 2) * 64 + x + 2; let v = lvGrid.get(k); if (v === undefined) { v = lightAt(x, y); lvGrid.set(k, v); } return v; };
   // eighth grids (48 px only): the place's tile far bits opened by eighthGrid, rebuilt only when the bits change, kept on the layout. Drawing only: built from
   // the rule's per-tile result, never fed back. For a tile, blockE gives its edge canvas key and the 16 masks of its eighths, or null when its 6 × 6 block is all near or all far.
