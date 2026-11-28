@@ -60,6 +60,8 @@ export function loadPage(ctx, script = SCRIPT) {
   // `gen: 7` (makePage) or `__gen7: true` (a ctx given to loadPage) is the page as played; any other is that page with generator 5 played too and new worlds of generator 5.
   if (!ctx.__gen7) { ctx.NEW_GEN = 5; ctx.GENS = [...new Set([...MODS["logic/world"].GENS, 5])]; }
   vm.createContext(ctx); const run = src => vm.runInContext(src, ctx); ctx.__run = run; vm.runInContext(script, ctx);
+  // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
+  ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
   return run;
 }
 
@@ -135,8 +137,7 @@ export function makePage(opts = {}) {
     // one key press, after any input lock has run out
     key(k, n = 1) { for (let i = 0; i < n; i++) { p.pass(400); run("act(" + JSON.stringify(k) + ")"); } },
     sv: () => JSON.parse(store[KEY]),
-    // the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does. Also `exploreHere()` inside run().
-    exploreHere() { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); },
+    exploreHere: () => ctx.exploreHere(),   // loadPage's fixture: the place he stands in is walked
     storageEvent(key) { for (const f of listeners.storage || []) f({ key }); },   // the other tab wrote `key`
     // the Station writes its part of the shared save, and the Companion reads it (the page's storage event calls save())
     writeSt(st) { const o = JSON.parse(store[KEY]); o.st = JSON.parse(JSON.stringify(st)); store[KEY] = JSON.stringify(o); run("save()"); },
@@ -148,6 +149,5 @@ export function makePage(opts = {}) {
       return rec.id;
     },
   };
-  ctx.exploreHere = p.exploreHere;
   return p;
 }
