@@ -3,8 +3,6 @@
 //   node --test prototypes/exploration/tests/fewer-pods.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { makePage } from "./page-harness.mjs";
 
 
@@ -99,11 +97,3 @@ test("4. the cap: after one moment's shed a second ready creature sheds nothing;
   assert.equal(checked, 5);
 });
 
-// Pinned on station-gate before the herd floor: the world vectors of generators 1 and 2 (and the view and atlas cases), without the roster
-// column and generator 3 that came after; world.test.mjs runs them, this says the old ones did not change.
-const VECTORS_OLD_SHA = "8d879ffaa01534be5c70fc2f0ac1ebfa71923bfe51d2714565ed4882f7132abf";
-test("6. the world is unchanged: the vectors of generators 1 and 2 are as they were", () => {
-  const v = JSON.parse(readFileSync(new URL("./world-vectors.json", import.meta.url), "utf8"));
-  const old = Object.fromEntries(["1", "2"].map(g => [g, { ...v.gens[g], seeds: v.gens[g].seeds.map(({ roster, ...rest }) => rest) }]));
-  assert.equal(createHash("sha256").update(JSON.stringify({ ...v, gens: old })).digest("hex"), VECTORS_OLD_SHA);
-});

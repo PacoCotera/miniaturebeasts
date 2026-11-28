@@ -1,7 +1,7 @@
 // The views audit (owner, 2026-11-08: "the map generation is not consistent across its different zoom levels"): the world has ONE truth for each edge of a cell
 // (open, stair, cliff, scree or bank, water, the map's end) and the map, the reach view and the cell itself must all show it. This compares the world's edge with what a cell holds, for every cell of a
-// world, and counts the mismatches by kind. Generator 7 (the page's): auditGen7, on the cell's IR; the generated places of the frozen generators 2 and 5: auditGenerated.
-//   node prototypes/exploration/tools/views-audit-run.mjs [seedFrom seedTo] [--gens 7,2]       the table (a sweep of seeds 1-200 builds 200 realms: allow an hour, or run it in shards)
+// world, and counts the mismatches by kind. auditGen7 reads the cell's IR.
+//   node prototypes/exploration/tools/views-audit-run.mjs [seedFrom seedTo]       the table (a sweep of seeds 1-200 builds 200 realms: allow an hour, or run it in shards)
 import { MW, MH, T, T_BLOCK, L, TERR, sideKind } from "../src/logic/world.mjs";
 
 export const SIDES = ["up", "down", "left", "right"];
@@ -93,17 +93,6 @@ export function auditGen7(seed, t, { realm7, cellIR, softGround, bankEdges, ATLA
     }
   }
 }
-
-// Generator 2 and 5 on the world alone (their places are generated).
-export function auditGenerated(G, seed, biome, t) {
-  for (const c of placeCells(G)) {
-    const lay = genPlaceOf(G, seed, c);
-    t.cells++;
-    for (const dir of SIDES) tally(t, sideMismatches(G, lay, c, dir), "generated", `seed ${seed} ${biome} gen ${G.gen} cell ${c} ${dir}`);
-  }
-}
-let genPlaceOf = null;
-export function setGenPlace(f) { genPlaceOf = f; }
 
 export function report(t, title) {
   const lines = [`${title}: ${t.cells} cells, ${t.sides} sides, ${t.bad} mismatches`];
