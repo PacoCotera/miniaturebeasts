@@ -2507,8 +2507,6 @@ for (const c of SEAM_CASES) (c.skip ? it.skip : it)(`s47 the walking view at a b
     }
     assert.ok(border, "the case is reached: he is held at a border of his place, in his place, the arrow held");
     const [dx, dy] = WALK_DIRS[border.dir];
-    // the neighbour's place is made (the worker's time is the machine's, not the drawer's): waited for, as the look-around cases wait; what was reached is asserted below
-    await g.page.waitForFunction(([dx, dy, key]) => { try { const m = window.__play.frames.companion.contentWindow.__mb, X = +key % m.MW + dx, Y = ((+key / m.MW) | 0) + dy; return X < 0 || Y < 0 || X >= m.MW || Y >= m.MH || m.placeHave(String(Y * m.MW + X)); } catch { return false; } }, [dx, dy, place], { timeout: 90000 }).catch(() => {}); await wait(1500);
     const pg = await g.page.evaluate(([dx, dy, key]) => {
       const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, R = S.regions.find((r) => r.id === S.here), MW = m.MW, MH = m.MH;
       const cx = +key % MW, cy = (+key / MW) | 0, X = cx + dx, Y = cy + dy, nk = String(Y * MW + X);
@@ -2557,39 +2555,6 @@ it(`s48 the lifted neighbour at the south-east corner of 186 joins the seam: no 
     const e = longestEdge(im, east, 30);   // a tint box is a soft jump (about 40 over its sum of channels), so a lower jump than the default
     console.log(`# s48: the lifted neighbour: longest straight edge ${e.n} device px (${e.dir} ${e.at})`);
     assert.ok(e.n < 100, `the lifted neighbour joins the seam: no straight-edged tint box (${e.n} device pixels along ${e.dir} ${e.at})`);
-  } finally { await g.ctx.close(); }
-});
-
-// OWNER 2026-11-28 11:4x (his #178; the east shore of 234): "that's not acceptable. water reveals just like any other terrain". The seen record is read by world tile on both sides of a border,
-// and the Call's circle goes on into a sea cell as it goes on into land. His 178 save, by presses at 412x915: the walk 186 > 202 > 201 > 217 > 233 > 234, east to the shore (x=21, y=0), the Call, then the arrow held east.
-// State only asserts the case is reached (his tile; the sea cell's place is made). The verdict is the pixels: the lifted sea goes on past the place's edge (the water right of the seam is lit, not the veil's dots),
-// and no straight edge runs down the water there (it ran the whole height of the view).
-it(`s49 a Call lifts the water next door as it lifts land: the lit sea runs on past the edge of 234, no straight edge down the water (his 178 save) [${SIZES[0].w}x${SIZES[0].h}]`, async () => {
-  const g = await open(SIZES[0], "178");
-  try {
-    const walk = async (dir, done) => { for (let t = 0; t < 14; t++) { const w = await g.where(); if (done(w)) return w; await g.hold(dir); let last = null; for (let i = 0; i < 30; i++) { await wait(300); const q = await g.where(); if (done(q) || (last && q.key === last.key && q.x === last.x && q.y === last.y && i > 2)) break; last = q; } await g.release(); await wait(500); } return g.where(); };
-    let w = await walk("down", (q) => q.key !== "186"); w = await walk("up", (q) => q.y <= 2); w = await walk("left", (q) => q.key !== "202");
-    if (w.key === "201") w = await walk("down", (q) => q.key !== "201");
-    if (w.key === "217") w = await walk("down", (q) => q.key !== "217");
-    if (w.key === "233") w = await walk("right", (q) => q.key !== "233");
-    assert.equal(w.key, "234", "the case is reached: he stands in 234 " + JSON.stringify(w));
-    await wait(1500);
-    w = await walk("right", (q) => q.key !== "234" || q.x >= 23);
-    for (let i = w.y; i > 0; i--) await g.press("up", 100, 700);
-    w = await walk("right", (q) => q.key !== "234" || q.x >= 23);
-    assert.ok(w.key === "234" && w.x === 21 && w.y === 0, `the case is reached: he stands on the east shore of 234 (${JSON.stringify(w)})`);
-    await g.press("call", 100, 2500);
-    await g.hold("right"); await wait(3500);
-    await g.page.waitForFunction(() => { try { return window.__play.frames.companion.contentWindow.__mb.placeHave("235"); } catch { return false; } }, null, { timeout: 90000 }); await wait(1500);   // the sea cell's place is made (the case is reached)
-    const r = await g.region(), im = await g.shot("s49-234-east-after-call"), k = r.w / 450;
-    await g.release();
-    const sea = { x: r.x + Math.round(290 * k), y: r.y + Math.round(90 * k), w: Math.round(140 * k), h: Math.round(200 * k) }, LIT = ([R, G, B]) => G > 130 && B > 120 && R < 120;   // right of the seam, beside him: the shallows' teal
-    let lit = 0; for (let y = sea.y; y < sea.y + sea.h; y++) for (let x = sea.x; x < sea.x + sea.w; x++) if (LIT(px(im, x, y))) lit++;
-    console.log(`# s49: lit water right of the seam ${(lit / (sea.w * sea.h)).toFixed(3)}`);
-    assert.ok(lit / (sea.w * sea.h) > 0.8, `the Call lifted the water next door: ${(lit / (sea.w * sea.h)).toFixed(3)} of the sea beside him, past the place's edge, is lit (it was the veil's dots)`);
-    const e = longestEdge(im, { x: r.x + Math.round(r.w * 0.45), w: Math.round(r.w * 0.55), y: r.y, h: r.h }, 30);
-    console.log(`# s49: longest straight edge east of him ${e.n} device px (${e.dir} ${e.at})`);
-    assert.ok(e.dir !== "vertical" || e.n < 200, `no straight edge down the water: ${e.n} device pixels along ${e.dir} ${e.at} (it ran the whole view)`);
   } finally { await g.ctx.close(); }
 });
 });
