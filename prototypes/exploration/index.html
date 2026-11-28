@@ -6044,7 +6044,7 @@ function drawWalkNeighbours(v, lay, ox, oy, W, H, Tp) {
   for (const [dx, dy] of PEEK_DIRS) {
     const X = cx + dx, Y = cy + dy;
     if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;   // past the realm's edge: the fog stands
-    const c = Y * MW + X, key = String(c), seen = !!S.seen.rev[c], sea = G.gen === 7 && seen && G.land[c] === L.WATER && !G.ford[c] && isSeaCell(seed, slot[0] * MW + X, slot[1] * MH + Y), land = seen && !sea && G.gen === 7 && (passable(c) || G.land[c] === L.WATER);   // a ford or a wade a Tuliko crosses is a land place like any other (cellIR), though the step is shut without him
+    const c = Y * MW + X, key = String(c), seen = !!S.seen.rev[c], sea = seen && seaCell(c), land = seen && !sea && G.gen === 7 && (passable(c) || G.land[c] === L.WATER);   // a ford or a wade a Tuliko crosses is a land place like any other (cellIR), though the step is shut without him
     let nl = null;
     if ((land && S.seen.tile[key]) || sea) {
       if (!placeHave(key)) { if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(seed, slot, ver, [c], { ctx: PL.ctx, first: !sea }); } }   // a land cell a Call lifted: now (owner #136); a sea cell: the same path, after the reach
