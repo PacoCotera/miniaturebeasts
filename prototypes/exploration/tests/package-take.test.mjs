@@ -29,7 +29,7 @@ test("the offer is the newest package of the Companion's region only", async () 
 });
 
 test("a held package of another rev or tag is not played; the page's own package is", async (t) => {
-  t.after(() => store.placesReset());
+  t.after(() => store.packageClose());
   const kv = memKv(); await bake(kv, otherTag, "old"); const old = await offerOf(kv, region);
   await takePackage(kv, old);   // held, but baked at another tag than this page's
   await new Promise((r) => setTimeout(r, 5)); await bake(kv, sameMeta, "new");   // the Station's package of this page's revs
@@ -38,7 +38,7 @@ test("a held package of another rev or tag is not played; the page's own package
   assert.equal(await store.packageUse(seed, slot, v, kv, 0), "whole");
   assert.deepEqual(store.bakedGet(seed, slot, v, 89), expectOf(89, "new"), "a held package of another tag is not played");
   assert.deepEqual(asked, [], "it baked nothing itself");
-  store.placesReset(); const o2 = await offerOf(kv, region); await takePackage(kv, o2);
+  store.packageClose(); const o2 = await offerOf(kv, region); await takePackage(kv, o2);
   assert.equal(await store.packageUse(seed, slot, v, kv, 0), "whole");
   assert.deepEqual(store.bakedGet(seed, slot, v, 89), expectOf(89, "new"), "a held package of the page's revs is played");
   assert.deepEqual(asked, [], "still nothing baked on the Companion");
