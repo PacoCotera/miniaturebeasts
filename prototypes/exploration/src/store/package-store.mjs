@@ -1,17 +1,18 @@
-// The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database
-// (never the place store's LRU, PLACE_KEEP never touches it). The Station makes it (package-baker.mjs, wired by station/src/package-baker.mjs); the Companion plays from it (place-store.mjs packageUse).
+// The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database. It is the one source of a region's places: the Station makes it
+// (package-baker.mjs, wired by station/src/package-baker.mjs) and, where it is not whole, so does the Companion (place-store.mjs packageMake), which plays from it (packageUse).
 //   header   { format, id, seed, slot, v, realmRev, placeRev, tag, order: [cells in bake order], floor: n, done, whole, water (the order names the water beside the land too), sha: { cell: sha256 hex }, ms: { floor, whole } }
 //   a cell   the .mbplace bytes DEFLATED (a zlib stream; deflateCell / inflateCell below; the header's sha is of the inflated bytes) (a Uint8Array, place format 2: the place and the bake's hold outputs, places/src/format/baked.mjs). The Station writes them; the Companion reads them through readBaked into the
 //            { ir, place } object that layout() (adapt7.mjs) reads (place-store.mjs packageRead), the one read path. The header's sha256 of a cell is the bytes' own.
 //   region   { sites, banks }: the Hollow Tree sites and earth banks the worker sends with its cells
 // The unit is the REGION: the cells are written in bake order as they land (a package is usable while it grows: `done` of `order`), and a package of another rev or tile set is another id, removed once the new one is whole.
 import { REALM_REV } from '../gen7/region.mjs';
-import { PLACE_REV } from './place-store.mjs';
 import { MW, MH, L, cxy, cheb, passableIn } from '../logic/world.mjs';
 import { reachCellsIn, tierOf } from '../logic/map-rules.mjs';
 import { writeBaked, readBaked } from '../../../places/src/format/baked.mjs';
 import { PACKAGE_FORMAT, PKG, heldOf } from './package-dock.mjs';
 export { PACKAGE_FORMAT, heldOf, idbKv, shaOfBytes } from './package-dock.mjs';   // the dock record's page side, the browser's store and the sha (no imports there, so the play shell can read it)
+// PLACE_REV names the generator's place output: bump it with any change to src/gen7, src/gen7/bake7.mjs or the tile set. It is part of a package's id, so a package of another rev is another package.
+export const PLACE_REV = 6;
 export const cellOfBytes = readBaked;   // the one read path: the bytes to the { ir, place } layout() reads
 export const packageId = ({ seed, slot, v, tag = '' }) => `${PKG}f${PACKAGE_FORMAT}.${REALM_REV}.${PLACE_REV}${tag ? '.' + tag : ''}:${seed}:${slot[0]},${slot[1]}:${v}`;   // the format is in the id: a package of another format is another package
 const headKey = id => id + '#head', regionKey = id => id + '#region', cellKey = (id, c) => id + '#c' + c;
