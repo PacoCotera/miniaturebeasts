@@ -95,4 +95,4 @@ export function unpackRealm(bytes, { digest = null } = {}) {
   return out;
 }
 
-export function loadRealm(bytes, opts) { const R = unpackRealm(bytes, opts); setRealm7(R.seed, R); return R; }
+function loadRealm(bytes, opts) { const R = unpackRealm(bytes, opts); setRealm7(R.seed, R); return R; }

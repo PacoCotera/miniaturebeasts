@@ -22,15 +22,15 @@ import { cliffInfo } from '../../../places/src/bake/openedges.mjs';
 
 const TV = { DEEP: 1, WATER: 2, SAND: 3, MUD: 4, PATH: 5, GRASS: 6, EARTH: 7, CLIFF: 8, THICKET: 9, SCRUB: 10, LITTER: 11, DRY: 12, TURF: 13, SCREE: 14 };
 const WALKT = new Uint8Array(32); for (const t of [TV.SAND, TV.PATH, TV.GRASS, TV.LITTER, TV.DRY, TV.TURF, TV.SCREE, TV.SCRUB, 20, 21]) WALKT[t] = 1;   // 20, 21: the ford and the bridge (F6)
-export const FIND_MEAN = 5.5;                                            // finds a place, the realm's average (today's templates)
+const FIND_MEAN = 5.5;                                            // finds a place, the realm's average (today's templates)
 const KIND_SHARE = { pod: 1.35, fruit: 0.9, dew: 1.1, stone: 1.1, material: 0.35 };   // today's template mix, with 0.7 cups a cell from the spring's budget added to dew below
 const SPRING_CUPS = 0.7;
 const MIX_FIX = { pod: 1.14, fruit: 0.84, dew: 1.18, stone: 1.04, material: 1.15 };   // the last trim of each kind's mean to today's (tools/gen7-places-check.mjs)
 const SUPPLY_FULL = { pod: 4.5, fruit: 2.7, dew: 1.5, stone: 4.5, material: 2 };   // a kind's pool weight at which its draw is at full share (6 for all before the set pieces; the scenery they keep clear leaves less supply, this keeps each kind's mean what it was: tools/gen7-places-check.mjs)
-export const STRIKE_PER_CELL = 0.28;                                     // marks a land cell, on average
+const STRIKE_PER_CELL = 0.28;                                     // marks a land cell, on average
 const STRIKE_BIOME = { fells: 1.8, tarns: 1.8, woods: 0.45, tallwood: 0.35, thickets: 0.7, marsh: 0.6, meres: 0.7, mixed: 1, downs: 1.1 };
-export const STRIKE_GLASS_PCT = 12;                                      // of the marks on sand, a few hold storm glass
-export const STRIKE_START_AGE = 3;                                       // marks of a new land are 0 .. 2 turns old
+const STRIKE_GLASS_PCT = 12;                                      // of the marks on sand, a few hold storm glass
+const STRIKE_START_AGE = 3;                                       // marks of a new land are 0 .. 2 turns old
 
 // ---- life: genLife5 on each region, with a seed of the slot ----
 const LIFE = new Map();
@@ -74,7 +74,7 @@ function hostOf(seed, st, bareOf) {
   if (HOSTS.size > 5000) HOSTS.clear();
   HOSTS.set(key, best); return best;
 }
-export const hostsStrike = (seed, X, Y, bareOf) => {
+const hostsStrike = (seed, X, Y, bareOf) => {
   const by = startsOf(seed);
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const st = by.get((X + dx) * 1000 + Y + dy); if (st) { const h = hostOf(seed, st, bareOf); if (h[0] === X && h[1] === Y) return st; } }
   return null;
@@ -290,7 +290,7 @@ function findCount(seed, X, Y, land, biome, walkable, supply, H) {
   const v = FIND_MEAN + FIND_OFFSET + 3.6 * z + 1.3 * rich + lean + room;
   return Math.max(2, Math.min(9, Math.round(v), Math.floor(walkable / 8)));
 }
-export const FIND_OFFSET = -1.1;
+const FIND_OFFSET = -1.1;
 
 // ---- soft ground (tuliko-soft-7-1): the tiles the Tuliko crosses, laid on the ground the place already draws where softGround (world.mjs) names the cell or edge ----
 // ir.soft = { wade: [[x, y] ...] }: IR tiles (the cell's own are 1 .. 24 by 1 .. 28). A wade cell is water with land on its west and east: a two-row crossing at the narrowest stretch of water

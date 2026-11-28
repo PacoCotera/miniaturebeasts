@@ -148,7 +148,6 @@ function tileField(S, land, X, Y, tx, ty, wild, rockiness) {
 // a world tile's level (0 at the map's end: the closing band and a tile beyond it keep to the low ground)
 export const levelAt = (seed, gx, gy) => tileLevel(levelsOf(ctxOf(seed).re), gx, gy);
 export const raisedAt = (seed, gx, gy) => raisedTile(levelsOf(ctxOf(seed).re), gx, gy);
-export const loweredTileAt = (seed, gx, gy) => loweredAt(levelsOf(ctxOf(seed).re), gx, gy);   // land-reach-2: the tools count the lowered parts by their ground
 
 // ---- ways up: on the straight south-facing face the region chose the stair for (levels.mjs `findWayup`, the one face test), nearest the stair's port ----
 // Every stair is on an edge between a cell A (north, the higher) and the cell south of it, and the region only chose it where a face exists: no way up is ever carved. The east,
@@ -172,7 +171,7 @@ function stairsOf(S) {
 }
 export const stairsInfo = seed => stairsOf(ctxOf(seed));
 // the feet of the trail's ways up the places made so far, by 'x,y' of the way up: 'trail' (the trail's path reaches it), 'spur' (a spur joins it), else why neither does (the tools list them)
-export const footSpurs = seed => ctxOf(seed).spurs || new Map();
+const footSpurs = seed => ctxOf(seed).spurs || new Map();
 
 // ---- trails: the realm's one network (roads.mjs), drawn through each cell's ports with a 2 x 2 brush ----
 // Each list of world cells is a stretch of trail; a cell's drawing joins every neighbour any list takes it to (a bend between two ports, a fork between more).
@@ -1049,7 +1048,7 @@ function windowOf(S, X, Y) {
 // Tops take flat grounds only; water, deep, mud, path and thicket stay on the low ground (a raised tile that would hold one is grass). The cliff sheets have an open top, so the top ground shows right up to the
 // lip. Then every 2 x 2 block of the ground (a raised tile counted as its top) holds at most three terrains and every two are a pair the set draws (blockOk), the lesser top giving way to grass.
 const TOPS = new Set([TV.GRASS, TV.LITTER, TV.DRY, TV.TURF, TV.SCREE, TV.SAND, TV.SCRUB]);
-export function topsOf(t, recipe, W, H, pathTop = null) {
+function topsOf(t, recipe, W, H, pathTop = null) {
   const top = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (t[i] === TV.CLIFF && recipe[i] !== TV.GRASS && TOPS.has(recipe[i])) top[i] = recipe[i];
@@ -1081,7 +1080,7 @@ export function topsOf(t, recipe, W, H, pathTop = null) {
 // ---- a cell with its apron ----
 // The terrain of cell (X, Y) and one tile round it: (24 + 2) x (28 + 2) values, the first at world tile (24 X - 1, 28 Y - 1). A border dual tile reads the true neighbour terrain.
 const CELLS = new Map();
-export const LAND_M = 6;   // tiles of raised/low land a place carries beyond its own window for the cliff rules (spec 4.1 rule 6)
+const LAND_M = 6;   // tiles of raised/low land a place carries beyond its own window for the cliff rules (spec 4.1 rule 6)
 export function cellTerrain(seed, X, Y) {
   const key = seed + ':' + X + ',' + Y, hit = CELLS.get(key); if (hit) return hit;
   const S = ctxOf(seed), win = windowOf(S, X, Y), w = CW + 2, h = CH + 2, terrain = new Uint8Array(w * h), top = new Uint8Array(w * h), ox = HX * CW - 1, oy = HY * CH - 1;
@@ -1251,8 +1250,7 @@ const SEC_BX = 6, SEC_BY = 7, SEC_NX = CW / SEC_BX, SEC_NY = CH / SEC_BY;
 const SEC_CLS = []; SEC_CLS[TV.WATER] = 5; SEC_CLS[TV.DEEP] = 5; SEC_CLS[TV.SAND] = 4; SEC_CLS[TV.THICKET] = 2; SEC_CLS[TV.SCRUB] = 2; SEC_CLS[TV.LITTER] = 1; SEC_CLS[TV.SCREE] = 3;
 // the numbers, from the confusion matrix of the sector against the built place (450 places, seeds 1-15): per class the least tiles of a block's 42 that claim it (wood 19, thicket 36, rock 20, water 6 of its
 // core); thicket also needs 24 tiles of true thicket (not scrub); water is claimed whole at 27 tiles; the trail lane is 5 tiles from the line
-let SEC_MIN = [0, 19, 36, 20, 0, 6], SEC_LANE = 5, SEC_WT = 27, SEC_TH = 24, SEC_STEP = 2;
-export const setSecForTune = (min, lane, wt, th, step) => { SEC_MIN = min; SEC_LANE = lane; SEC_WT = wt; SEC_TH = th; SEC_STEP = step; for (const S of CTX.values()) S.secC.clear(); };   // for tools/tune only; the numbers above are the game's
+const SEC_MIN = [0, 19, 36, 20, 0, 6], SEC_LANE = 5, SEC_WT = 27, SEC_TH = 24, SEC_STEP = 2;
 // Only every SEC_STEP-th tile in each direction is read (the tiles 1, 3, 5, ... of the cell): the sector is a picture of 6 x 7 blocks, so a sparse sample of the ground says as much, at a fraction of the noise.
 // The counts are scaled back to the block's 42 tiles, so the numbers above mean the same at any step.
 function secCount(S, X, Y) {   // per block, the count of its tiles' pre-pass ground by class (6 a block) and of deep-sea tiles
@@ -1372,26 +1370,5 @@ export function sectorOf(seed, X, Y) {
   for (const st of re.stairs || []) if (st.X === X && st.Y === Y) ramps.push({ dir: 's', x: X * CW + st.port + 0.5, y: (Y + 1) * CH, hiA: S.lvC[c0] > S.lvC[cellIdx(X, Y + 1)] });   // the stair's port (the place seats the way up beside it)
   return { cls, lv, lines, marks, dest, ramps };
 }
-// ---- the overview of a region: one byte a world tile, the one land every map view is shrunk from ----
-// The region's 16 x 20 cells as (16 * 24) x (20 * 28) tiles, row by row: the low three bits are the ground class (OV below), bit 3 says the tile is raised land. It reads the settled world tiles
-// (worldTiles / worldGround), the very land the walk draws, so a map pixel is the class of the tile under it and no map view needs the cell labels for land.
-export const OV = { GRASS: 0, SAND: 1, WATER: 2, DEEP: 3, WOOD: 4, THICKET: 5, ROCK: 6, PATH: 7, RAISED: 8 };
-const OV_OF = []; OV_OF[TV.SAND] = OV.SAND; OV_OF[TV.WATER] = OV.WATER; OV_OF[TV.DEEP] = OV.DEEP; OV_OF[TV.LITTER] = OV.WOOD; OV_OF[TV.THICKET] = OV.THICKET; OV_OF[TV.SCREE] = OV.ROCK; OV_OF[TV.PATH] = OV.PATH;   // a path on a raised top is not a class of the overview (the map shows the top as grass)
-export const OVW = MW * CW, OVH = MH * CH;
-const OVERVIEWS = new Map();
-export function overviewOf(seed, ax, ay) {
-  const key = seed + ':' + ax + ',' + ay, hit = OVERVIEWS.get(key); if (hit) return hit;
-  const T = worldTiles(seed), Gd = worldGround(seed), out = new Uint8Array(OVW * OVH), x0 = ax * OVW, y0 = ay * OVH;
-  for (let y = 0; y < OVH; y++) for (let x = 0; x < OVW; x++) {
-    const gx = x0 + x, gy = y0 + y, raisedTile = T(gx, gy) === TV.CLIFF;
-    out[y * OVW + x] = (OV_OF[Gd(gx, gy)] || OV.GRASS) | (raisedTile ? OV.RAISED : 0);
-  }
-  if (OVERVIEWS.size > 6) OVERVIEWS.clear();
-  OVERVIEWS.set(key, out); return out;
-}
-// an overview made elsewhere (the realm worker, or the page's store) is put in the cache
-export const presetOverview = (seed, ax, ay, bytes) => { if (OVERVIEWS.size > 6) OVERVIEWS.clear(); OVERVIEWS.set(seed + ':' + ax + ',' + ay, bytes); };
-export const hasOverview = (seed, ax, ay) => OVERVIEWS.has(seed + ':' + ax + ',' + ay);
 export const windowGaps = (seed, X, Y) => windowOf(ctxOf(seed), X, Y);   // the settled window with its gap tiles (`gaps`), for the gap measure (tools/place-walk-gaps.mjs)
 export { CW, CH, RW, RH };
-export { minFeature as __minFeature };

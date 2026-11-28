@@ -9,7 +9,7 @@ const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // Priority-Flood from the rim: the filled height Z, the receiver of each cell (lowest filled 4-neighbour, -1 on the rim and in flats) and the order cells leave the queue (outlets first)
-export function drainage(h, W, H) {
+function drainage(h, W, H) {
   const N = W * H, Z = new Float64Array(N), done = new Uint8Array(N), order = new Int32Array(N), q = new FlatQueue(); let k = 0;
   for (let c = 0; c < N; c++) { const x = c % W, y = (c / W) | 0; if (x === 0 || y === 0 || x === W - 1 || y === H - 1) { Z[c] = h[c]; done[c] = 1; q.push(c, h[c]); } }
   while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; order[k++] = c;
@@ -26,7 +26,7 @@ export function accumulate(order, down, wet) {
 }
 
 // iters rounds of: flow on the current height, then each cell moves toward its receiver by f = K * sqrt(flow) (implicit, outlets first); the flow is read again every `every` rounds
-export const ERODE = { ITERS: 20, K: 0.02, EVERY: 5 };
+const ERODE = { ITERS: 20, K: 0.02, EVERY: 5 };
 export function erodeHeight(E, wet, W, H, iters = ERODE.ITERS, K = ERODE.K, every = ERODE.EVERY) {
   const h = Float64Array.from(E); let Z, down, order, A;
   for (let it = 0; it < iters; it++) {
@@ -44,7 +44,7 @@ export function erodeHeight(E, wet, W, H, iters = ERODE.ITERS, K = ERODE.K, ever
 
 // wind from the west: each cell takes the mean humidity of its three upwind cells; water adds moisture; air rising over high ground rains out what it cannot hold
 export const WIND = { RAIN: 0.9, SHADOW: 0.25, CAP: 1.3, EVAP: 0.5, MIX: 0.5, GAIN: 1.35, WATER_ACC: 100, WATER_DEPTH: 0.2 };
-export function windRain(E, water, W, H) {
+function windRain(E, water, W, H) {
   const hum = new Float64Array(W * H), rain = new Float64Array(W * H);
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
     const c = y * W + x; let s = 0, n = 0;

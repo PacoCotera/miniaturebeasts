@@ -5,8 +5,8 @@ import { carryOf, windRow, WIND_DIRS, partnerCost } from '../data/walk-data.mjs'
 import { DAY, partOfDay } from '../data/words.mjs';
 import { cheb } from './world.mjs';
 
-export const STAY = 10;   // light a still explorer may stay within 2 tiles, less twice the creeping carry there
-export const STAY_NEAR = 2;
+const STAY = 10;   // light a still explorer may stay within 2 tiles, less twice the creeping carry there
+const STAY_NEAR = 2;
 export const HOLD_MAX = 10;
 
 // a straight line between two tiles' centres is blocked by a prop or a raised edge on a tile between them (never the two ends)

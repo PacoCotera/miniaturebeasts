@@ -40,24 +40,23 @@ const DISP = 7;   // tiles beyond its reach a tree or bush may stand when a ring
 export const expectedPer100 = (biome, fam) => { const P = TABLE[biome][fam]; if (!P) return 0; const m = P.size ? (P.size[0] + P.size[1]) / 2 : 1; return 100 * P.used * m / (P.B * P.B); };
 
 // the sweeps of tall grass are still pictures now: the signed tufts-2 and tufts-3, each as it is and mirrored (art director: mirrored at random, no new paint)
-export const SWEEPS = ['tall-grass', 'tall-grass-b', 'tall-grass-m', 'tall-grass-bm'];
+const SWEEPS = ['tall-grass', 'tall-grass-b', 'tall-grass-m', 'tall-grass-bm'];
 // the boulder shapes and their mirrors: an outcrop's rocks each take a shape by the rule's shares (props.groves.rockShapes) and a mirror by hash
 const ROCK_SHAPES = Object.keys(RULES.props.groves.rockShapes);   // boulders only (the small stones are ground decals, stepped over; art/places/map-rules.json)
 const KINDS = { broad: 'tree-broad', autumn: 'tree-autumn', bushes: ['bush-big', 'bush-round', 'bush-small'], stump: 'stump', hollow: 'tree-hollow' };
 export const TREE_KINDS = [KINDS.broad, KINDS.autumn];
 export const ROCK_KINDS = ROCK_SHAPES.flatMap(s => [s, `${s}-m`]);
-export const BUSH_KINDS = KINDS.bushes;
 export const HOLLOW = 'tree-hollow';
 // the meadow scatter's plants (the art director's quiet-ground rule, art/places/map-rules.json meadow.scatter): a kind of the rule is one or more slots of the set, each drawn in three sizes (young, middle, grown) and mirrored;
 // the set's names are sc-<slot>[-young|-grown][-m]; the six grass flecks keep their own names (fleck-0 .. fleck-5, mirrored fleck-0m ..), one size
-export const SCATTER_SLOTS = {
+const SCATTER_SLOTS = {
   'flower-pink': ['flowers-1'], 'flower-white': ['flowers-2'], 'flower-yellow': ['flowers-3'], 'flower-blue': ['flowers-blue-pair'],
   tuft: ['tufts-1', 'tufts-2', 'tufts-3'], clump: ['clump-tall', 'clump-tall-s'], shrub: ['shrub-1', 'shrub-2', 'shrub-3', 'shrub-4'], bush: ['bush-round'],
 };
 export const isScatterPlant = kind => kind.startsWith('sc-') || /^fleck-\d/.test(kind);
 // the scrub shrubs (the desk's shrub-1..4, mibi-art 34a8dc49c): on the inside of a scrub patch only, never on neighbouring tiles (a shrub is 15 px in a 16 px tile, so two in a row would touch); at this raw rate about
 // one in three of the scrub tiles a shrub may stand on holds one (one in two is a checkerboard, a lattice)
-export const SHRUBS = ['shrub-1', 'shrub-2', 'shrub-3', 'shrub-4'];
+const SHRUBS = ['shrub-1', 'shrub-2', 'shrub-3', 'shrub-4'];
 // the grass flecks (art director signed: single blades, pale pairs, 2-blade flicks; mibi-art 633e4d641, out/scatter-rule.md): tiny texture on open grass, about one tile in 2.5, one a tile, in its tile with a pixel's margin
 // All the numbers of the rules above (the table, the raw rates of tufts, flowers, clumps and flecks, the neighbourhood sizes, the hollow tree's clearing) are in art/places/map-rules.json.
 

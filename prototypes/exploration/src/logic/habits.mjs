@@ -30,7 +30,7 @@ export function capStacks(samples) {   // a save's samples: like kinds merged in
 
 // far: more than 5 tiles; mid: 3 to 5; near: 2 or closer
 export const rangeOf = d => d > 5 ? 'far' : d >= 3 ? 'mid' : 'near';
-export const RANK = Object.freeze({ far: 0, mid: 1, near: 2 });
+const RANK = Object.freeze({ far: 0, mid: 1, near: 2 });
 // the tell comes a few actions before the habit; its length is the individual's: 2 to 4 (a wary one waits longer, a steady one is slower to start)
 export const tellOf = doings => 2 + (doings && doings.wary >= .5 ? 1 : 0) + (doings && doings.drive < 1 ? 1 : 0);
 // clear air is weather only: no rain, no fog; the hour is tested apart (givesAt's byDay)

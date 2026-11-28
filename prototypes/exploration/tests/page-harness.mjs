@@ -1,6 +1,6 @@
 // The one harness for the Companion page: its module script runs in a vm sandbox with the browser stubbed, and every
-// `import { … } from "./src/<module>.mjs"` line of the page is bound to that module's real exports. The imports are read from the
-// page itself, so a new ./src/ module the page imports, in a layer's folder or not (STRUCTURE.md), needs no change here or in any test.
+// `import { … } from "<relative path>.mjs"` line of the page is bound to that module's real exports. The imports are read from the
+// page itself, so a new module the page imports needs no change here or in any test.
 //   import { loadPage, makePage, PAGE, MODULE, SCRIPT } from "./page-harness.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
@@ -8,12 +8,12 @@ import * as regions from "../src/logic/regions.mjs";
 
 export const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 export const MODULE = PAGE.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
-export const IMPORT_RE = /^import \{([^}]*)\} from "\.\/src\/([\w/-]+)\.mjs";$/gm;
-// [module, exported name, name on the page] for every imported name
-export const BINDINGS = [...MODULE.matchAll(IMPORT_RE)].flatMap(m => m[1].split(",").map(s => s.trim().split(/\s+as\s+/)).map(([f, t = f]) => [m[2], f, t]));
+export const IMPORT_RE = /^import \{([^}]*)\} from "(\.\.?\/[\w/.-]+)\.mjs";$/gm;
+// [module, exported name, name on the page] for every imported name; a module under ./src/ goes by its path there ("logic/world"), any other by its path from the page ("../play/src/options")
+export const BINDINGS = [...MODULE.matchAll(IMPORT_RE)].flatMap(m => m[1].split(",").map(s => s.trim().split(/\s+as\s+/)).map(([f, t = f]) => [m[2].replace(/^\.\/src\//, ""), f, t]));
 export const SCRIPT = MODULE.replace(IMPORT_RE, "");
 export const MODS = {};
-for (const name of new Set(BINDINGS.map(b => b[0]))) MODS[name] = await import(new URL(`../src/${name}.mjs`, import.meta.url));
+for (const name of new Set(BINDINGS.map(b => b[0]))) MODS[name] = await import(new URL(name.startsWith("../") ? `../${name}.mjs` : `../src/${name}.mjs`, import.meta.url));
 
 // Generator 7's tile set, terrain table and pair descriptors, given to the page at once (a browser loads them at boot). No BakedView: the page then draws a baked layout from its tiles,
 // as it does a generated one.

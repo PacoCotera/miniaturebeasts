@@ -17,7 +17,7 @@ const fnvText = (h, s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCode
 // the tile digest of a place: its terrain and top layers (the cell and one tile of apron), its ways up and falls
 export function placeDigest(c) { let h = fnvBytes(H0, c.terrain); h = fnvBytes(h, c.top); return fnvText(h, JSON.stringify([c.x0, c.y0, c.w, c.h, c.wayups, c.falls])); }
 // the digest of a sector: its blocks and lines
-export function sectorDigest(s) { let h = fnvBytes(H0, s.cls); h = fnvBytes(h, s.lv); return fnvText(h, JSON.stringify([s.lines, s.marks, s.dest, s.ramps])); }
+function sectorDigest(s) { let h = fnvBytes(H0, s.cls); h = fnvBytes(h, s.lv); return fnvText(h, JSON.stringify([s.lines, s.marks, s.dest, s.ramps])); }
 
 const SLICE = {
   p: { make: (seed, X, Y) => cellTerrain(seed, X, Y), digest: placeDigest },
