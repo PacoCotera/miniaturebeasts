@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
+import { bytesOfCell, cellOfBytes } from "../src/store/package-store.mjs";
 
 // seed 1: the cells that lay a slab of each kind (found by the scan of 200 seeds, runs/slabs-gen7-build-1)
 const CELLS = { 211: "pod", 200: "mat", 163: "find" };
@@ -24,7 +25,7 @@ test("seed 1: slabs stand pushable with something under, and a push takes what l
 test("seed 16 cell 167: the slab tile solid leaves the walk whole from the ways in", () => {
   const p = makePage({ gen: 7, console: "silent" });
   p.run("newWorld(16);");
-  const r = JSON.parse(p.run(`(() => { const lay = layout7In(PL.ctx, G, 16, G.slot, '167', () => false, biomeVersion(S)), f = lay.feats.find(q => q.kind === 's'), w = lay.w, h = lay.h, slabI = f.y * w + f.x, RB = { '0,-1': 1, '0,1': 2, '-1,0': 4, '1,0': 8 };
+  const r = JSON.parse(p.run(`(() => { const lay = layout7In(PL.ctx, G, 16, G.slot, '167', () => false, biomeVersion(S), bakedGet(16, G.slot, biomeVersion(S), 167)), f = lay.feats.find(q => q.kind === 's'), w = lay.w, h = lay.h, slabI = f.y * w + f.x, RB = { '0,-1': 1, '0,1': 2, '-1,0': 4, '1,0': 8 };
     const seen = new Uint8Array(w * h), st = [], walk = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !T_BLOCK[lay.tiles[y * w + x]] && y * w + x !== slabI;
     const starts = [lay.spawnPt]; for (const op of lay.openings) for (let k = op.from - 1; k <= op.to - 1; k++) starts.push(op.side === 'N' ? { x: k, y: 0 } : op.side === 'S' ? { x: k, y: h - 1 } : op.side === 'W' ? { x: 0, y: k } : { x: w - 1, y: k });
     for (const s of starts) if (walk(s.x, s.y) && !seen[s.y * w + s.x]) { seen[s.y * w + s.x] = 1; st.push(s.y * w + s.x); }
@@ -38,11 +39,11 @@ test("seed 16 cell 167: the slab tile solid leaves the walk whole from the ways 
 // the Companion's path: a cell { ir, place } as the package holds it lays the same slab as the generator, and no strike tile is a slab's
 test("seed 1: the baked cell the Companion reads gives the same slab as the generator, and a slab never takes a strike's tile", () => {
   const p = makePage({ gen: 7, console: "silent" });
-  p.run("newWorld(1);");
+  p.run("newWorld(1);"); p.ctx.throughBytes = (seed, cell, b) => cellOfBytes(bytesOfCell(seed, cell, b.ir, b.place));
   for (const [cell, under] of Object.entries(CELLS)) {
     const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), slab = l => (l.feats || []).filter(q => q.kind === 's').map(q => [q.x, q.y, q.under]);
-      const fresh = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v), b = bakedGet(1, G.slot, v, ${cell}),
-        held = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v, b);
+      const b = bakedGet(1, G.slot, v, ${cell}), fresh = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v, b),
+        held = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v, throughBytes(1, ${cell}, b));   // as the Companion reads it: out of the package's bytes
       const onStrike = slab(held).some(([x, y]) => b.ir.strikes.some(m => m.x - 1 === x && m.y - 1 === y));
       return JSON.stringify({ a: slab(fresh), b: slab(held), onStrike }); })()`));
     assert.equal(r.a.length, 1);
