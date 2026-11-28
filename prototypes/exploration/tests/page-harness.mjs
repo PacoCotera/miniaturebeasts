@@ -52,11 +52,22 @@ export const OPEN_ART = Object.fromEntries(readdirSync(OPEN_DIR).filter((f) => f
 const MOMENT_DIR = new URL("../art/moment/", import.meta.url);
 export const MOMENT_ART = Object.fromEntries(readdirSync(MOMENT_DIR).filter((f) => f.endsWith(".png")).map((f) => [f.slice(0, -4), decodePNG(readFileSync(new URL(f, MOMENT_DIR)))]));
 
-// Binds the imports into ctx, runs the page script (or a variant of it) there, and returns run(src), which evaluates in the page.
+// The game's state is one module (src/logic/state.mjs), and Node gives every page a test loads the same copy of it, where a browser gives each page its own. So each loaded page
+// keeps its own S and G here while another page has the module: enter() puts this page's back before the page runs anything.
+const STATE = MODS["logic/state"];
+let HOLDER = null;
+function stateOf() {
+  const mine = { S: null, G: null };
+  return () => { if (HOLDER === mine) return; if (HOLDER) { HOLDER.S = STATE.S; HOLDER.G = STATE.G; } HOLDER = mine; STATE.setS(mine.S); STATE.setG(mine.G); };
+}
+
+// Binds the imports into ctx, runs the page script (or a variant of it) there, and returns run(src), which evaluates in the page. The state module's S and G change as the
+// game runs, so the page reads them from the module each time; every other import is bound once. ctx.__enter is called before anything of the page runs outside run().
 export function loadPage(ctx, script = SCRIPT) {
   ctx.window = ctx; if (ctx.__places === undefined) ctx.__places = PLACES; if (ctx.__walkArt === undefined) ctx.__walkArt = WALK_ART; if (ctx.__lookArt === undefined) ctx.__lookArt = LOOK_ART; if (ctx.__propArt === undefined) ctx.__propArt = PROP_ART; if (ctx.__openArt === undefined) ctx.__openArt = OPEN_ART; if (ctx.__momentArt === undefined) ctx.__momentArt = MOMENT_ART;
-  for (const [mod, from, to] of BINDINGS) ctx[to] = MODS[mod][from];
-  vm.createContext(ctx); const run = src => vm.runInContext(src, ctx); ctx.__run = run; vm.runInContext(script, ctx);
+  for (const [mod, from, to] of BINDINGS) { if (MODS[mod] === STATE && (from === "S" || from === "G")) Object.defineProperty(ctx, to, { get: () => STATE[from], enumerable: true }); else ctx[to] = MODS[mod][from]; }
+  const enter = ctx.__enter = stateOf();
+  vm.createContext(ctx); const run = src => { enter(); return vm.runInContext(src, ctx); }; ctx.__run = run; run(script);
   // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
   ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
   return run;
@@ -130,12 +141,12 @@ export function makePage(opts = {}) {
     get S() { return run("S"); },
     rgbTable,
     // real time passes: the timers due run in order
-    pass(ms) { const end = clock.t + ms; for (;;) { clock.timers.sort((a, b) => a.at - b.at); const n = clock.timers[0]; if (!n || n.at > end) break; clock.timers.shift(); clock.t = n.at; n.f(); } clock.t = end; },
+    pass(ms) { const end = clock.t + ms; for (;;) { clock.timers.sort((a, b) => a.at - b.at); const n = clock.timers[0]; if (!n || n.at > end) break; clock.timers.shift(); clock.t = n.at; ctx.__enter(); n.f(); } clock.t = end; },
     // one key press, after any input lock has run out
     key(k, n = 1) { for (let i = 0; i < n; i++) { p.pass(400); run("act(" + JSON.stringify(k) + ")"); } },
     sv: () => JSON.parse(store[KEY]),
     exploreHere: () => ctx.exploreHere(),   // loadPage's fixture: the place he stands in is walked
-    storageEvent(key) { for (const f of listeners.storage || []) f({ key }); },   // the other tab wrote `key`
+    storageEvent(key) { ctx.__enter(); for (const f of listeners.storage || []) f({ key }); },   // the other tab wrote `key`
     // the Station writes its part of the shared save, and the Companion reads it (the page's storage event calls save())
     writeSt(st) { const o = JSON.parse(store[KEY]); o.st = JSON.parse(JSON.stringify(st)); store[KEY] = JSON.stringify(o); run("save()"); },
     // A second home region in a free slot, for the tests and tools that need one (the game opens none yet): its record by the realm's own rule (src/logic/regions.mjs openHome),

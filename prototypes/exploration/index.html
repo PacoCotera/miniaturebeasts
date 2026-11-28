@@ -323,7 +323,7 @@ function keepCompanion() {
     else keepCompanionAs(localStorage, COMPANION); } catch (e) { console.error('the Companion could not be kept: the next page load starts as a new one', e); }
 }
 const PLAYTEST_ON = playtestOn(OPT);   // the Playtest waits option: the playtest preset (play/src/playtest.mjs), the one place of the shortened waits
-const JUVENILE_TURNS = PLAYTEST_ON ? PLAYTEST.settings.adultTurns : 2, ELDER_TURNS = PLAYTEST_ON ? PLAYTEST.settings.elderTurns : 16;     // young for 2 world turns; elder after 16 more as an adult (an elder at turn 18); the preset: 1 and 4
+setAges(PLAYTEST_ON ? PLAYTEST.settings.adultTurns : 2, PLAYTEST_ON ? PLAYTEST.settings.elderTurns : 16);   // young for 2 world turns; elder after 16 more as an adult (an elder at turn 18); the preset: 1 and 4
 // Call lifts the veil CALL_R tiles around you (CALL_R_FOG in a fog bank).
 const CALL_R = CALL_R_PLACE, CALL_R_FOG = CALL_R_FOG_PLACE,   // the Call's range in a place: a round 7 tiles (4 in a fog bank, 6 with a glowing partner); its ring IS what it lifts
       CALL_R_CAVE = 11;   // the cave behind the burrow keeps today's Call
@@ -343,8 +343,9 @@ import { shedCell, shedKnown, shedOf } from "./src/logic/pod-sites.mjs";
 // Test hooks only. at: the reveal's clock held at this many ms (null: the real one), so its frames can be still pictures; clock: the page's clock held the same way.
 const TEST = { at: null, clock: null,
   paint: (x, y) => { resetCanvas(); g.fillStyle = '#ff00ff'; g.fillRect(x, y, 4, 4); } };   // a magenta mark on a clean canvas, which the next whole frame must paint over
-let G = null;     // static world generated from the seed (never saved)
-let S = null;     // everything that changes (saved)
+import { S, G, setS, setG, wTurn, logEv, stPart, isDocked } from "./src/logic/state.mjs";
+import { CARE_TEXT, CARE_ASSETS, PLATE } from "./src/data/care-lines.mjs";
+import { setAges, CARRY_MAX, BOND_PLAYS, mibiById, mibiStage, isAdult, isCarried, carriedMibis, liveMibis, homeMibis, partnerMibi, setLead, grownNow, agedNow, rosterList, canSwap, releasedIds, takeMibi, leaveMibi, migrateCarried, normalizeCare, carryApply, canWalk, playWouldBond, walkAll, playsLeftLines } from "./src/logic/care.mjs";
 
 // The world of a region with its overlays: soft ground (wades, scree) and earth banks, pure functions of the world and its seed, attached here and never by the generator (the goldens stay).
 // A region is the realm's land at its slot, so it is made from the realm's seed (region 1's), not the region's own.
@@ -823,9 +824,6 @@ const everLit = c => { const cs = S.cells[String(c)]; if (!cs) return false; for
 function depotOf(c) { if (!passable(c) || G.gen === 7) return null; const key = String(c); return depotCells(S.seed).has(c) ? layout(key).feats.find(f => f.kind === 'h') || null : null; }   // generator 7's places hold no outpost feature (the region marks the cell: depotCells; traces are drawn on the place), so no place is made to say so; generator 4's place carries it
 // An outpost's light: lit for 3 world turns per lighting (this expedition and the next two); it changes only at the world turn.
 const OUTPOST_TURNS = 3;
-// World turns are shown counting from 1 (turn 1 = the first expedition's world); S.turn keeps counting from 0 inside,
-// so the world's random draws and every save stay as they were and no save needs migrating.
-const wTurn = () => S.turn + 1;
 // The realm's day: light spent since dawn (the day's 600 actions), the camps made in it, what the trips of the day left for the night's turn (their trails and charged stones), and where the last camp is.
 // A save from before the day has none: its day starts at dawn.
 const freshDay = () => ({ spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null, hab: {} });   // hab: what each named Loika's habits did today ('played' | 'lost' | 'missed') and the sightings paid
@@ -1205,10 +1203,6 @@ function transition() { FX.transAt = NOW; lockInput(160); stopRepeat(); } // a h
 
 let crById = new Map();
 function indexCreatures() { crById = new Map(S.cr.map(w => [w.id, w])); }
-function logEv(text) {
-  if (!S) return; const tag = S.exp ? 'E' + S.exp.n : 'T' + wTurn();
-  S.log.push(tag + ' · ' + text); if (S.log.length > 40) S.log.splice(0, S.log.length - 40);
-}
 // ---- The Log: S.book keeps a record for each thing that happened on a walk, written by the same calls that write S.log, at the moment it happens. ----
 // { d: the day (the expedition's number), part: the part of day, place: the place's name, from: where from the flag, id/who: the wild one it is about (or none), kind, text, item }
 // kinds: prints (read), met (met and named), habit (a habit noted, far or mid), near (crept to two steps), find (a find taken). The last 3 days are kept; S.log's 40 lines stay for the observer panel. An old save has no S.book: nothing is shown.
@@ -1228,177 +1222,6 @@ function bookEv(kind, c, text, item) {
 }
 // Where and when a thing in the hold was taken: day, part of day and place name (the Log's own), written by the calls that add it; the crate keeps it. A thing from an old save has none.
 function gotNow() { const ex = S && S.exp; return ex && ex.patch && S.day ? { got: { d: ex.n, part: dayPart(), place: placeName(curLay()) } } : {}; }
-function mibiById(id) { return S.mibis.find(m => m.id === id) || null; }
-// ---- Care and the carried set ----
-// The Companion carries up to three mibis (S.carried, in the order they were taken). Care happens here and nowhere else:
-// Play together, once a world turn for all of them together. Three plays earn the bond; every young mibi grows up on the
-// clock. The Companion owns plays, bonded, grownTurn, notches and outings; the Station only mirrors them at the dock.
-// The words: one table, the final strings of companion-screens.md "Care and the carried set" (the copywriter's). A function
-// takes the mibi's name (or the mibi, or the names).
-const CARE_TEXT = {
-  playLabel: names => names.length === 1 ? 'Play with ' + names[0] : 'Play together', playOnce: 'once a turn', playBond: 'a bond is for good', playDocked: 'docked · lift to play', playAfter: 'after the expedition',
-  playMidExp: 'Play together when the expedition is over', playedTurn: 'again after the next expedition', playedRefused: 'You played this turn · again after the next expedition', playDockedRefused: 'Lift the Companion to play',
-  playsLeft: (names, left) => listWords(names) + ' · play ' + (left === 1 ? 'once' : 'twice') + ' more to bond',
-  played: names => listWords(names) + ' play together',
-  bonded: n => n + ' is bonded with you',
-  grownLeads: n => n + ' is grown · it leads the Probe now', grownCanLead: n => n + ' is grown · it can lead the Probe',
-  clockGrownHome: n => n + ' is grown · at home',
-  notch: (n, ab, k) => n + ' gains a skill notch' + (({ calm: ' · calms from farther', nose: ' · sniffs from farther', dig: ' · finds the burrow from farther' })[ab] || (ab === 'bank' ? (k > 1 ? ' · finds banks from farther' : ' · shows you earth banks') : ab === 'sure' ? (k > 1 ? ' · finds mud and scree from farther' : ' · shows you mud and scree') : '')),   // what got better, by kind (the copywriter finalises)
-  takeLabel: n => 'Take ' + n, takeCtx: 'goes with you now', took: n => n + ' is with you',
-  full: 'the Companion is full', fullRefused: n => n + ' stays home: the Companion is full · leave one at home first',
-  leaveLabel: n => 'Leave ' + n + ' at home', leaveCtx: 'comes home now', left: n => n + ' stays home',
-  visitLabel: n => 'Visit ' + n, visitCtx: 'with you', withYouThisExp: 'with you for this expedition',
-  stLeads: 'with you · leads the Probe', stCanLead: 'with you · can lead the Probe', stTooYoung: 'with you · too young for the Probe',
-  stHome: 'at home',
-  noOneWith: 'no one with you', noOneGrown: 'no one grown yet',
-  // the care screens (companion-screens.md: Mibis, the Lead card, the active mibi screen, the partner card)
-  leadLabel: n => 'Let ' + n + ' lead', leads: n => n + ' leads the Probe', leadCtx: 'joins the Probe', onlyGrown: 'the only grown one', leadsThisExp: 'leads this expedition',
-  partnerCap: 'Partner', noPartner: 'No partner', noOneWithT: 'No one with you', takeOne: 'dock to take one along',
-  youngTime: 'young · grows up in time', leadsChip: 'leads',
-  withYouCap: 'With you', atHomeCap: 'At home', othersHome: 'the others are at home',
-  takeAlong: 'take mibis along', whenDocked: 'when docked',
-  // a mibi of a species the Companion has no entry for: the copywriter's signed strings
-  spOther: 'a Station species', abOther: 'no field ability yet',
-  playedOther: (n, mem) => mem === 'mud' ? n + ' crosses the mud' : n + ' plays · ' + (mem ? 'it remembers the ' + mem : 'it hasn’t been out yet'),
-  // the juvenile that rides in the Companion on an expedition: the copywriter's signed strings
-  riderTime: 'grows up in time, riding along',
-  riderSetOut: n => n + ' rides along until it’s grown', riderMenu: n => n + ' rides along',
-  playedYoung: (n, mem) => CARE_TEXT.playedOther(n, mem), onceGrown: ' once grown',
-};
-// Assets the care screens name that have no master yet: registered here, and drawn only as a labelled placeholder (a flat
-// plate at the asset's exact size, outlined, with its name where it fits), never as code-drawn art. A master replaces it by id.
-// The signed entries (status 'signed') are the art desk's pieces, in the game. The stand-ins (status 'stand-in') are built code-drawn pieces that play until their masters land: the care moments, and
-// generator 2's place pieces, each under its TERR name.
-const CARE_ASSETS = [
-  { id: 'c-heart-24', what: 'the bond’s heart: the active mibi’s name row, and at 2× in the bond event (art/companion-48/care/c-heart-24.png; its plate until the file is in)', until: 'the pixel desk’s painted heart; the art director signs it in context', w: 24, h: 24, status: 'master' },
-  { id: 'c-heart-16', what: 'the bond’s heart, small: roster rows, the Lead card, the expedition choice’s partner card (art/companion-48/care/c-heart-16.png; its plate until the file is in)', until: 'the pixel desk’s painted heart; the art director signs it in context', w: 16, h: 16, status: 'master' },
-  { id: 'c-face-24', what: 'the mibi’s HUD ring face: the partner card’s faces, the notch row on Expedition ended (its ring is drawn as the partner’s marker)', until: 'the derived face from the Station', w: 24, h: 24, status: 'placeholder' },
-  { id: 'c-token-48', what: 'the mibi’s 48 px field token: roster rows, the Walk on the active mibi screen', until: 'the derived token from the Station', w: 48, h: 48, status: 'placeholder' },
-  { id: 'c-sprite-other-32', what: 'a mibi of a species the Companion has no art for: the field partner (1×), the partner card and the Lead card (2×), the active mibi stage (8×)', until: 'the species’ HiBit sprite from the art director (X6, one look)', w: 32, h: 32, status: 'placeholder' },
-  { id: 'c-mini-other-12', what: 'the 12 px partner mini of such a mibi: the HUD and the field marker', until: 'the species’ HiBit mini from the art director', w: 12, h: 12, status: 'placeholder' },
-  { id: 'c-moment-tend-S01-280x300', what: 'the Loika moment on the stage (Play together): the desk’s painted adult stand (art/moment/stand-S01-280x300.png), its foot on the token’s; the code effects play over it', until: 'signed by the art desk, 2026-11-09 (ad sweep, art-swap-signed)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-tend-S02-280x300', what: 'the Untuva moment on the stage (Play together): the desk’s painted adult stand (art/moment/stand-S02-280x300.png), its foot on the token’s; the code effects play over it', until: 'signed by the art desk, 2026-11-09 (mb-2c call, art-swap-signed-2)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-tend-S03-280x300', what: 'the Tuikis moment on the stage (Play together): the desk’s painted adult stand (art/moment/stand-S03-280x300.png), its foot on the token’s; the code effects play over it', until: 'signed by the art desk, 2026-11-09 (ad sweep, art-swap-signed)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-walk-S01-280x300', what: 'the Loika walk moment on the stage: the same painted adult stand', until: 'signed by the art desk, 2026-11-09 (ad sweep, art-swap-signed)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-walk-S02-280x300', what: 'the Untuva walk moment on the stage: the same painted adult stand', until: 'signed by the art desk, 2026-11-09 (mb-2c call, art-swap-signed-2)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-walk-S03-280x300', what: 'the Tuikis walk moment on the stage: the same painted adult stand', until: 'signed by the art desk, 2026-11-09 (ad sweep, art-swap-signed)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-young-S01-280x300', what: 'the Loika young moment on the stage (Play together): the desk’s painted young stand (art/moment/stand-S01j-280x300.png), its foot on the young token’s', until: 'signed by the art desk, 2026-11-09 (art-swap-signed-4)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-young-S02-280x300', what: 'the Untuva young moment on the stage (Play together): the desk’s painted adult stand at the young scale, 0.737 (art/moment/stand-S02j-280x300.png), its foot on the young token’s', until: 'signed by the art desk, 2026-11-09 (art-swap-signed-4)', w: 280, h: 300, status: 'signed' },
-  { id: 'c-moment-young-S03-280x300', what: 'the Tuikis young moment on the stage (Play together): the desk’s painted young stand (art/moment/stand-S03j-280x300.png), its foot on the young token’s', until: 'signed by the art desk, 2026-11-09 (art-swap-signed-4)', w: 280, h: 300, status: 'signed' },
-  { id: 'LIP', what: 'the rim of the higher ground at a steep edge in a generator 2 place, by its 8-neighbour mask (lip/<47-blob index>)', until: 'the phase 6 atlas, meadow/lip (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'FACE', what: 'the south face, two rows under the higher ground, with its foot, ends and inner corners (face/face3x2, face2x2, face1x2, corner-out-sw/-se, corner-in-w/-e)', until: 'the phase 6 atlas, meadow/face (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'SIDE', what: 'the east or west side face, one column, with its ends; the side tail beside a south face’s outer end uses it too (face/side-e, face/side-w)', until: 'the phase 6 atlas, meadow/face (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'SHADOW', what: 'the low ground under a north-facing rim, walkable (lip/shadow-n)', until: 'the phase 6 atlas, meadow/lip (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'STAIR', what: 'the stair down a steep edge: south and north 2 wide, east and west 2×2 (stair/wide2x1, top2x1, side2x2-e, side2x2-w)', until: 'the phase 6 atlas, meadow/stair (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'LANDING', what: 'the landing above a stair, on the higher ground (stair/landing)', until: 'the phase 6 atlas, meadow/stair (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'FOOT', what: 'the foot below a stair, on the lower ground (stair/foot)', until: 'the phase 6 atlas, meadow/stair (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'APRON_TOP', what: 'the tile inside a north-facing stair top (stair/apron-top)', until: 'the phase 6 atlas, meadow/stair (the built code-drawn 32 px piece stands in)', w: 32, h: 32, status: 'stand-in' },
-  { id: 'c-creature-32', what: 'a creature in a 48 px place: today’s code-drawn 32 px sprite, 1:1, bottom-aligned and centred in its cell (feet on rows 44–45)', until: 'each species’ 48 × 48 frames', w: 32, h: 32, status: 'stand-in' },
-  { id: 'c-pawn-32', what: 'the pawn in a 48 px place: today’s code-drawn 32 px sprite, 1:1, bottom-aligned and centred in its cell', until: 'the 48 px pawn', w: 32, h: 32, status: 'stand-in' },
-  { id: 'c-trunk-32', what: 'a tree trunk in a 48 px place: the built code-drawn 32 px trunk, with its canopy over it', until: 'the meadow tree prop', w: 32, h: 32, status: 'stand-in' },
-  { id: 'c-step-32', what: 'a stepping stone in a 48 px place: the built code-drawn 32 px stone on the water’s quarters', until: 'the ford pieces', w: 32, h: 32, status: 'stand-in' },
-  { id: 'c-wade-32', what: 'a wade in a place (T.WADE): wet dark-brown mud with a pale sheen and a few water puddles, one piece flipped by the tile’s x and y parity, its north and south edges ragged so the river shows through (closed against land and other mud), the sheen and glints moving with the 2 frames (art/walk/wade-mud-f0, -f1: josehzz Mud&Water CC0, re-cut; 32 px at the fallback size keeps the signed brown cloud)', until: 'signed by the art desk, 2026-11-07 (mibi-art ce746450)', w: 32, h: 32, status: 'signed' },
-  { id: 'c-scree-32', what: 'loose scree on a steep edge in a place (T.SCREE): stones heaped over the edge, wider downhill; the desk’s piece, apart from the Fells’ walkable scree ground', until: 'signed by the art desk, 2026-11-07 (mibi-art ce746450)', w: 32, h: 32, status: 'signed' },
-  { id: 'c-bank-32', what: 'an earth bank in a place (T.BANK): its face, side and lip in earth, no rock hatching; dug footholds once Rupar has dug it; the desk’s piece', until: 'signed by the art desk, 2026-11-07 (mibi-art ce746450)', w: 32, h: 32, status: 'signed' },
-  { id: 'c-map-soft-26', what: 'the map’s and the reach view’s wade (muddy water), scree edge (heaped stones), bank (earth face or lip), dug bank (footholds), their signs and pins, and Tuliko’s extra range ring (a gold lattice)', until: 'signed by the art desk, 2026-11-07 (mibi-art ce746450)', w: 26, h: 26, status: 'signed' },
-  { id: 'c-canopy-88x76', what: 'a tree canopy over its trunk, in a place at 32 or 48 px', until: 'the meadow tree prop', w: 88, h: 76, status: 'stand-in' },
-  { id: 'c-roof-104x22', what: 'the roof on an outcrop, 104 px wide on the 144 px outcrop of a 48 px place', until: 'the meadow outcrop piece', w: 104, h: 22, status: 'stand-in' },
-  { id: 'c-open-night', what: 'the opening screen’s night mist under the land of a first-time player: one painted seamless 192 px tile (a only), two 900 ms frames and a still; four colours of its own', until: 'signed by the art desk, 2026-11-09 (mibi-art 668876d3e)', w: 192, h: 192, status: 'signed' },
-  { id: 'c-open-pod-96', what: 'the opening screen’s pod where the partner would stand: 96 px (3× a 32 px master), foot at (48, 92) on the partner ring, two 1200 ms glow frames and a still', until: 'signed by the art desk, 2026-11-09 (mibi-art a23ee74f6)', w: 96, h: 96, status: 'signed' },
-];
-const PLATE = { 'c-heart-24': ['red', ['heart', 'h']], 'c-heart-16': ['red', ['heart', 'h']], 'c-face-24': ['stone', ['face', 'f'], 'mini'], 'c-token-48': ['stone', ['token', 't'], 'sprite'],
-  'c-sprite-other-32': ['stone', ['mibi', 'm']], 'c-mini-other-12': ['stone', ['m']] };   // each placeholder's plate colour and labels (longest first), and the mibi's own built art it carries ('mini' 12 px, 'sprite' 32 px)
-const CARRY_MAX = 3, BOND_PLAYS = 3;   // the carry cap; the bond: three plays together
-function listWords(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-// One definition of a mibi's stage on both pages (the Station's copy is the same text; a parity test proves it).
-function stageAt(m, turn, j, e) {
-  if (m.grownTurn != null) return turn >= m.grownTurn + e ? 'elder' : 'adult';
-  const age = turn - (m.born || 0), young = m.growAt > 0 ? Date.now() < m.growAt : age < j; return young ? 'juvenile' : m.growAt > 0 || age < j + e ? 'adult' : 'elder';   // a hatched mibi grows up on the real clock (growAt, ms); one without it, on turns
-}
-function mibiStage(m) { return stageAt(m, S.turn, JUVENILE_TURNS, ELDER_TURNS); }
-function isAdult(m) { return !!m && mibiStage(m) !== 'juvenile'; }
-const isCarried = m => !!m && S.carried.includes(m.id);
-function carriedMibis() { return S.carried.map(mibiById).filter(Boolean); }
-// A mibi the Station has released (read at the dock, between expeditions: `released` on the Companion's copy) is never
-// shown, named or counted: not a row, a page, a dot, a face or a line.
-function liveMibis() { return S.mibis.filter(m => !m.released); }
-function homeMibis() { return S.mibis.filter(m => !m.released && !S.carried.includes(m.id)); }
-// The partner: the lead if carried and grown; else the first grown mibi with you; else none.
-function partnerMibi() { const c = carriedMibis(), l = c.find(m => m.id === S.lead); return isAdult(l) ? l : c.find(isAdult) || null; }
-// The lead, set on the Lead card: a grown mibi with you, between expeditions only.
-function setLead(m) { if (!m || S.exp || !isCarried(m) || !isAdult(m)) return false; S.lead = m.id; logEv(m.name + ' leads the Probe'); return true; }
-// A juvenile grown on the clock this turn: never one with grownTurn.
-function grownNow(m) { return m.grownTurn == null && (m.growAt > 0 ? Date.now() >= m.growAt : S.turn - (m.born || 0) === JUVENILE_TURNS); }
-function agedNow(m) { return m.grownTurn != null ? S.turn === m.grownTurn + ELDER_TURNS : S.turn - (m.born || 0) === JUVENILE_TURNS + ELDER_TURNS; }
-// The roster's order: the mibis with you in carried order, then (docked, between expeditions) the others as they hatched.
-// Undocked or mid-expedition, a mibi at home is never shown.
-function rosterList() { const c = carriedMibis(); return S.exp || !isDocked() ? c : c.concat(homeMibis()); }
-// Take and Leave, docked and between expeditions only. Take is refused when three are with you.
-function canSwap() { return !S.exp && isDocked(); }
-// A mibi the Station has released (its copy in the Station's part) is never taken.
-function releasedIds() { const st = stPart(); return new Set(((st && st.mibis) || []).filter(q => q.released).map(q => q.id)); }
-function takeMibi(m) {
-  if (!m || !canSwap()) return { ok: false, why: 'swap' };
-  if (isCarried(m)) return { ok: false, why: 'carried' };
-  if (m.released || releasedIds().has(m.id)) return { ok: false, why: 'released' };
-  if (S.carried.length >= CARRY_MAX) return { ok: false, why: 'full' };
-  S.carried.push(m.id); logEv(m.name + ' is with you'); return { ok: true };
-}
-function leaveMibi(m) {
-  if (!m || !canSwap() || !isCarried(m)) return { ok: false };
-  S.carried = S.carried.filter(id => id !== m.id); if (S.lead === m.id) S.lead = null; logEv(m.name + ' stays home'); return { ok: true };
-}
-// The bond, after a play together only: three plays. A mibi already adult by the clock keeps its adulthood:
-// grownTurn = born + JUVENILE_TURNS (the constant, never a developer setting).
-function bondCheck(m) {
-  if (!m || m.bonded || (m.plays || 0) < BOND_PLAYS) return false;
-  m.bonded = true;
-  if (m.grownTurn == null && (m.growAt > 0 ? Date.now() >= m.growAt : S.turn - (m.born || 0) >= JUVENILE_TURNS)) m.grownTurn = m.growAt > 0 ? S.turn : (m.born || 0) + JUVENILE_TURNS;
-  logEv(m.name + ' is bonded with you'); return true;
-}
-// The save: S.with (one slot) becomes S.carried, once. withSeen stays, frozen: the Station's care step reads it.
-function migrateCarried(S) {
-  if (Array.isArray(S.carried)) return S;
-  S.carried = S.with != null && S.mibis.some(m => m.id === S.with) ? [S.with] : []; S.lead = S.with ?? null;
-  S.carrySeen = 0; delete S.with; return S;
-}
-// Every load and after every dock read: defaults for the additive fields, idempotent; old Vivarium bonds back-filled once.
-// A carried id the Companion does not know is dropped; one the Station has released (`released`, the ids released in st)
-// only when passed, which syncStation does under the dock gate, between expeditions.
-function normalizeCare(S, released) {
-  if (!Array.isArray(S.carried)) S.carried = [];
-  const ids = new Set(S.mibis.map(m => m.id)), gone = released || new Set();
-  S.carried = [...new Set(S.carried)].filter(id => ids.has(id) && !gone.has(id)).slice(0, CARRY_MAX);
-  for (const m of S.mibis) if (gone.has(m.id)) m.released = true;   // from this read on the Companion treats it as gone
-  if (S.lead != null && gone.has(S.lead)) S.lead = null;            // the lead clears; the partner is found again
-  if (S.lead === undefined) S.lead = null; if (typeof S.carrySeen !== 'number') S.carrySeen = 0; if (!Array.isArray(S.carryRefused)) S.carryRefused = [];
-  for (const m of S.mibis) {
-    for (const k of ['outings', 'notches']) if (typeof m[k] !== 'number') m[k] = 0;
-    if (typeof m.plays !== 'number') m.plays = typeof m.tends === 'number' ? m.tends : 0;   // once: tends already given count as plays; the old care fields stay in old saves, never read again
-    if (!Array.isArray(m.habitsDone)) m.habitsDone = [];   // the field habits it did on walks: a set, never cleared (the Station records each once at the dock)
-    if (m.grownTurn === undefined) m.grownTurn = null;  }
-  return S;
-}
-// The Station's carry requests (st.carryReqs), at the dock and between expeditions only, in seq order, each once.
-// An add is refused when the mibi is unknown, released, already carried or the Companion is full; a refusal is kept
-// (the last three) so the Station can say "stayed home". A home is a no-op when the mibi is not carried.
-function carryApply(S, st) {
-  const done = []; if (!st || S.exp) return done;
-  const reqs = (Array.isArray(st.carryReqs) ? st.carryReqs : []).filter(r => r && r.seq > (S.carrySeen || 0)).sort((a, b) => a.seq - b.seq);
-  for (const r of reqs) {
-    S.carrySeen = r.seq;
-    const m = S.mibis.find(x => x.id === r.id), q = (st.mibis || []).find(x => x.id === r.id);
-    if (r.op === 'add') {
-      const why = !m ? 'unknown' : q && q.released ? 'released' : S.carried.includes(r.id) ? 'carried' : S.carried.length >= CARRY_MAX ? 'full' : null;
-      if (why) { S.carryRefused = (Array.isArray(S.carryRefused) ? S.carryRefused : []).concat([{ seq: r.seq, id: r.id, why }]).slice(-3); done.push({ op: 'add', id: r.id, ok: false, why }); }
-      else { S.carried.push(r.id); done.push({ op: 'add', id: r.id, ok: true }); }
-    } else if (r.op === 'home' && S.carried.includes(r.id)) {
-      S.carried = S.carried.filter(id => id !== r.id); if (S.lead === r.id) S.lead = null; done.push({ op: 'home', id: r.id, ok: true });
-    }
-  }
-  return done;
-}
-
 function urlSeed() { const v = new URLSearchParams(location.search).get('seed'); return v && /^\d+$/.test(v) ? (+v >>> 0) : null; }
 // A new world's fields, before its life is placed: newRealm starts from them, and load() fills from them what a save lacks.
 // They are the fields as the page uses them, with the region in use mounted on S (src/logic/regions.mjs); the save on disk keeps each region's map in regions[].map.
@@ -1417,9 +1240,9 @@ function noteSet(kind, on) { on = !!on; if (!!NOTE.flags[kind] === on) return; N
 function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given its wid; `keep` is the game that stays (keepOfGame)
   if (seed == null) seed = randomSeed();
   layoutCache.clear(); RT.reachSet = null; RT.reachKey = null;
-  G = worldOf(seed);
+  setG(worldOf(seed));
   const carry = RESET_CARRY; RESET_CARRY = null;   // a realm that follows the release's reset: it says where it came from, and takes the world id the Station wrote if the Station reset first
-  S = worldFields(seed, NEW_GEN, wid ?? (carry && carry.wid) ?? undefined);
+  setS(worldFields(seed, NEW_GEN, wid ?? (carry && carry.wid) ?? undefined));
   if (carry && carry.resetFrom != null) S.resetFrom = carry.resetFrom;
   const life = genLife(seed, { n: 1, biome: 'mixed' }); S.cr = life.cr; S.pods = [];   // region 1, the Meadows: the three starters
   if (keep) {   // the game stays: its fields over the new world's, its world id and the Station's part with it; a pod of the new land never takes the id of a kept one
@@ -1427,7 +1250,7 @@ function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given 
     for (const p of S.pods) if (taken.has(p.id)) p.id = 'r' + (S.nextId++);
     if (S.hold === undefined) S.hold = null;
   }
-  S = realmOf(S); S.biomeV = REALM_BIOME_V; S.realmRev = REALM_REV; noteSet('landChanged', false);   // a new realm draws the newest kinds (a save without biomeV is version 1) and records the land it was made on: with the seed, the save always names the same land
+  setS(realmOf(S)); S.biomeV = REALM_BIOME_V; S.realmRev = REALM_REV; noteSet('landChanged', false);   // a new realm draws the newest kinds (a save without biomeV is version 1) and records the land it was made on: with the seed, the save always names the same land
   indexCreatures(); logEv('New world · seed ' + seed); save();
 }
 const newWorld = newRealm;   // the name the tests and the page's buttons call
@@ -1437,7 +1260,7 @@ const newWorld = newRealm;   // the name the tests and the page's buttons call
 function mountRegion(id) {
   unmount(S); const R = mount(S, id);
   layoutCache.clear(); RT.reachSet = null; RT.reachKey = null; RT.mp = null; RT.key = null; mapCv = null;
-  G = worldOfRegion(R); indexCreatures();   // the region's own kind
+  setG(worldOfRegion(R)); indexCreatures();   // the region's own kind
   catchUp(R); wantSector(R);
 }
 // The region's sector (4 x 4 blocks of ground and level a place, and the realm's lines; made from the realm alone, so no place is built) is made off the page and every map is painted from it once it is there;
@@ -1527,26 +1350,24 @@ function load() {
     mount(s, s.here);
     if (typeof s.seed !== 'number' || !Array.isArray(s.cr) || !Array.isArray(s.mibis)) return 'broken';
     const gen = s.gen;
-    S = s; if (!Array.isArray(S.bay)) S.bay = []; if (!S.wid) S.wid = 'w' + (S.seed >>> 0).toString(36); if (!Array.isArray(S.retSeen)) S.retSeen = []; if (!Array.isArray(S.trips)) S.trips = [];
+    setS(s); if (!Array.isArray(S.bay)) S.bay = []; if (!S.wid) S.wid = 'w' + (S.seed >>> 0).toString(36); if (!Array.isArray(S.retSeen)) S.retSeen = []; if (!Array.isArray(S.trips)) S.trips = [];
     migrateCarried(S); normalizeCare(S);
     // every field a new world has and the save lacks, from the new world's own values; a field present is kept as it is,
     // whatever it holds, and `gen` is never filled (it is the mounted region's). A missing or invalid nextId is counted from the pod ids the save holds.
     const badNext = !(Number.isInteger(S.nextId) && S.nextId > 0);
     const nw = worldFields(S.seed, gen); delete nw.gen; for (const k of Object.keys(nw)) if (!Object.hasOwn(S, k)) S[k] = nw[k];
-    layoutCache.clear(); G = worldOfRegion(hereRegion()); try { wantSector(hereRegion()); } catch (e) { console.error('the sector was not asked for', e); }   // the mounted region's kind; its sector is asked of the worker (a failure here only leaves the maps on the cell labels, never the save unread)
+    layoutCache.clear(); setG(worldOfRegion(hereRegion())); try { wantSector(hereRegion()); } catch (e) { console.error('the sector was not asked for', e); }   // the mounted region's kind; its sector is asked of the worker (a failure here only leaves the maps on the cell labels, never the save unread)
     if (badNext) S.nextId = 1 + [...idsIn(S)].reduce((a, id) => { const m = /^[rpbn](\d+)$/.exec(id); return m ? Math.max(a, +m[1]) : a; }, 0);
     if (typeof S.realmRev !== 'number') S.realmRev = REALM_REV;   // a save from before the land freeze: the land of REALM_REV 9 is the one it was made on (the generator's output did not change)
     noteSet('landChanged', S.realmRev !== REALM_REV);   // a save made on another land than this build makes: it keeps the number it was made on, and the page says so (WORDS.notice.landChanged)
     indexCreatures(); return true;
-  } catch (e) { console.error('the save would not load', e); S = null; return 'broken'; }   // it would not load: kept as it is; the cause is logged so the next failure shows it
+  } catch (e) { console.error('the save would not load', e); setS(null); return 'broken'; }   // it would not load: kept as it is; the cause is logged so the next failure shows it
   })();
   if (SAVE_KEY === LEGACY_KEY && r === true) legacyTo = own;   // loaded: its first write goes under this Companion's key and the old key goes (a read-only save is never moved)
   else if (SAVE_KEY === LEGACY_KEY && r === false) SAVE_KEY = own;   // nothing it could play: the new world is this Companion's own
   return r;
 }
 // ---- The Station, as the Companion sees it: only through the shared save, and only what the dock carries ----
-const stPart = () => S && S.st && S.st.wid === S.wid ? S.st : null;
-function isDocked() { const st = stPart(); return !!(st && st.dock && st.dock.docked); }
 // Docked mid-expedition the field is frozen: nothing that reaches advance(), moves you or spends is taken, and the
 // expedition resumes at Lift as it was (game designer's dock-freeze ruling). Field input only; views still open.
 const fieldFrozen = () => !!(S && S.exp) && isDocked();
@@ -4220,22 +4041,6 @@ function emptyLead(flag) {
   if (!r && !first) { const beats = []; for (let c = 0; c < MW * MH; c++) if (S.seen.rev[c] && signsAt(c).includes('b')) beats.push(c); r = beats.length ? pick(beats, true) : null; }
   if (!r) { const rock = []; for (let c = 0; c < MW * MH; c++) if (S.seen.rev[c] && (G.land[c] === L.WOOD || G.land[c] === L.ROCK)) rock.push(c); r = rock.length ? pick(rock, false) : null; }
   return r;
-}
-// Play together: once per world turn, undocked, between expeditions, with every mibi with you together.
-const canWalk = () => !S.exp && S.carried.length > 0 && !isDocked() && S.walkTurn !== S.turn;
-// The press that would bond at least one carried mibi says so first: a carried, unbonded mibi with two plays.
-const playWouldBond = () => carriedMibis().some(m => !m.bonded && (m.plays || 0) + 1 >= BOND_PLAYS);
-// The group play, state only: every mibi with you, in carried order, +1 outing and +1 play, then the bond on the third.
-function walkAll() {
-  if (!canWalk()) return null; S.walkTurn = S.turn; const out = [];
-  for (const q of carriedMibis()) { q.outings = (q.outings || 0) + 1; q.plays = (q.plays || 0) + 1; out.push({ m: q, bonded: bondCheck(q), grown: false }); }
-  logEv('Played together · ' + listWords(out.map(o => o.m.name))); return out;
-}
-// The "plays left" lines, after a play: the unbonded mibis with one or two to go, one line per count, in carried order.
-function playsLeftLines(evs) {
-  const out = [];
-  for (const left of [2, 1]) { const names = evs.filter(e => !e.m.bonded && BOND_PLAYS - (e.m.plays || 0) === left).map(e => e.m.name); if (names.length) out.push(CARE_TEXT.playsLeft(names, left)); }
-  return out;
 }
 // The lines after a play: the action's own, the plays left, then bond lines, then grow-up lines, in carried order. After the
 // action's moment (dur ms) the bond plays on its mibi's page (input held to its end); a grown mibi's page takes the view.

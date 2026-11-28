@@ -451,7 +451,7 @@ test("a save that throws while it loads leaves every stored key untouched", () =
   if (p.run("RT.broken")) { assert.deepEqual(writes, [], "boot wrote and removed nothing"); for (const k of Object.keys(init)) assert.equal(p.store[k], init[k], k); }
   // force the throw: a save that parses and has the shape, then fails inside the loader
   const w2 = [], s2 = new Proxy({ ...init }, { set: (o, k, v) => { w2.push("set:" + k); o[k] = v; return true; }, deleteProperty: (o, k) => { w2.push("rm:" + k); delete o[k]; return true; } });
-  const q = page(s2); w2.length = 0; for (const k of Object.keys(init)) q.store[k] = init[k]; w2.length = 0; q.run("S = null; RT.readOnly = false; RT.broken = false; migrateCarried = () => { throw new Error('no'); }; globalThis.__r = load();");
+  const q = page(s2); w2.length = 0; for (const k of Object.keys(init)) q.store[k] = init[k]; w2.length = 0; q.run("setS(null); RT.readOnly = false; RT.broken = false; migrateCarried = () => { throw new Error('no'); }; globalThis.__r = load();");
   assert.equal(q.run("__r"), "broken"); assert.deepEqual(w2, [], "nothing written or removed on the way to the broken screen");
 });
 

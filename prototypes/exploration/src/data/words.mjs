@@ -1,5 +1,6 @@
 // The player's words for finds, taking, readings and where you are (copywriter rounds cw-g4b and cw-finds-peek, 10 Nov 2026). One table, so the copywriter and editorial can change a word without
 // touching the page. Pure data and small pure functions. "Heart" is never player text; dew is never water and never refills; a storm is never a gift or a danger.
+import { listWords } from "./text.mjs";
 export const WORDS = {
   // where you are (bottom line, Call report, band, map line, Probe tile)
   callNextDoor: n => n === 0 ? 'The Call lifted the land next door · no finds' : 'The Call lifted the land next door · ' + n + (n === 1 ? ' find' : ' finds'),   // design b699da, editorial 365ae9: never 'nothing there' when land was lifted
@@ -210,7 +211,7 @@ WORDS.case = {
   crateHas: b => { const p = (b.pods || []).length, bits = [p ? p + ' pod' + (p === 1 ? '' : 's') : '', b.e ? b.e + ' Energy' : '', b.d ? b.d + ' Data' : '', b.s ? b.s + ' Essence' : ''].filter(Boolean); return bits.join(' · '); },
   // [copy] a slot with no picture shows the kind's short word; a stack's line is 'Shed claws · 9' and 'from Old, Elm and 7 more'
   slotWord: { tuft: 'tuft', whisker: 'whisker', claw: 'claw' }, stackName: { tuft: 'Tufts', whisker: 'Whiskers', claw: 'Shed claws' },
-  stackFrom: names => 'from ' + (names.length <= 3 ? (names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]) : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more'),
+  stackFrom: names => 'from ' + (names.length <= 3 ? listWords(names) : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more'),
   cradleFree: 'Empty cradle', cradleFreeHow: 'room for a pod', placeFree: 'Empty place', placeFreeHow: 'nothing here yet',
 };
 // Riding: the Companion's third face, who is with you. [copy] WORKING WORDS: the copywriter's job replaces every string here.

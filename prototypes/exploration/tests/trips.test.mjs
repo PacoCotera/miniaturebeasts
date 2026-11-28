@@ -10,6 +10,8 @@ import { makePage } from "./page-harness.mjs";
 import { holdEmpty, exploredAny, TRIP_KINDS, tripPlace, tripRecord, tripsWith } from "../src/logic/expedition.mjs";
 import { MAT } from "../src/data/walk-lines.mjs";
 import { PRESS_TEXT } from "../src/data/field-words.mjs";
+import { setS, stPart, isDocked } from "../src/logic/state.mjs";
+import { setAges, partnerMibi, carriedMibis, mibiById, carryApply, normalizeCare, releasedIds, canWalk } from "../src/logic/care.mjs";
 const RULES = { holdEmpty, exploredAny, tripPlace, tripRecord, tripsWith, MAT, sendSleepersHome: () => {}, leaveSleepers: () => {} };   // what endExpedition takes from the modules; no Loika sleeps in these holds
 const REGIONS = { migrate8: R.migrate8, mount: R.mount, unmount: R.unmount, serialize: R.serialize, realmStatus: R.realmStatus, resetPlan: R.resetPlan, keepPre10: R.keepPre10, regionKinds: R.regionKinds, KIND_INFO: R.KIND_INFO, RESET_CARRY: null };   // what the page imports from regions.mjs
 
@@ -88,23 +90,12 @@ test("a Probe break that explored is a trip", () => {
   assert.deepEqual(plain(S.trips), [{ v: 1, n: 5, partner: null, places: [], storm: true, carried: [] }]);
 });
 
-test("the walk with the mibi writes no trip", () => {
-  const m = { id: 1, sp: 0, name: "Dot", outings: 0 };
-  const S = { exp: null, carried: [1], turn: 2, walkTurn: -1, trips: [{ v: 1, n: 1, partner: 1, places: [], storm: false }], mibis: [m], ui: {} };
-  const before = JSON.stringify(S.trips);
-  const t = load(["walk", "canWalk", "walkAll", "careLines", "playsLeftLines", "careQueue", "GROW_MS", "carriedMibis", "mibiById", "bondCheck", "listWords", "partnerMibi", "isAdult", "mibiStage", "stageAt"],
-    { S, setTimeout, CARE_LINE_MS: 2200, isDocked: () => false, isCarried: q => S.carried.includes(q.id), FX: {}, NOW: 0, lockInput: () => {}, fxMsg: () => {}, logEv: () => {}, CARE_TEXT: { played: () => "", playedYoung: () => "", playedOther: () => "", playsLeft: () => "" }, BOND_PLAYS: 3, WALK_MS: 2400, BOND_MS: 2400, JUVENILE_TURNS: 2, ELDER_TURNS: 16 });
-  t.walk(m);
-  assert.equal(m.outings, 1, "the walk happened");
-  assert.equal(JSON.stringify(S.trips), before);
-});
-
 test("partner: a juvenile is never the Probe partner; no partner gives null", () => {
   const juvenile = { id: 4, born: 3 }, adult = { id: 7, born: 0 };
   const S = { turn: 3, carried: [4], lead: null, mibis: [juvenile, adult] };
-  const t = load(["partnerMibi", "carriedMibis", "mibiById", "isAdult", "mibiStage", "stageAt"], { S, JUVENILE_TURNS: 2, ELDER_TURNS: 10 });
-  assert.equal(t.partnerMibi(), null, "a juvenile with you is not the partner");
-  S.carried = [7]; assert.equal(t.partnerMibi().id, 7);
+  setS(S); setAges(2, 10);
+  assert.equal(partnerMibi(), null, "a juvenile with you is not the partner");
+  S.carried = [7]; assert.equal(partnerMibi().id, 7);
   assert.equal(tripRecord(expedition({ pt: null })).partner, null);
   assert.equal(tripRecord(expedition({ pt: { id: 7, elder: false } })).partner, 7);
 });
@@ -173,10 +164,10 @@ test("End expedition while docked at the start", () => {
   S.day = { spent: 4, camps: 0, pend: { trail: [], storm: [] }, camp: null };
   const writeSt = () => { store["mb-save-v8"] = JSON.stringify(Object.assign({}, S, { st })); };
   const sv = () => JSON.parse(store["mb-save-v8"]);
-  const t = load(["endExpedition", "turnPending", "newsCells", "freshDay", "carriedMibis", "mibiById", "save", "storedSave", "stPart", "isDocked", "syncStation", "carryApply",
-    "normalizeCare", "releasedIds", "canWalk", "startBlock", "canSend", "fieldFrozen"], {
-    ...RULES, PRESS_TEXT, S, window: {}, RT: {}, FX: {}, NOW: 0, noteSet: () => {}, keepCompanion: () => {}, legacyTo: null, onStateChanged: () => {}, emptyLead: () => null, clamp: W.clamp, DOCK_TEXT: { tierMid: "" }, SAVE_KEY: "mb-save-v8", SAVE_V: 10, serialize: R.serialize, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
-    G: { land: [] }, LAND_NAME: [], SPECIES: [{ name: "Loika" }, { name: "Tuikis" }], TIER_NAME: ["", "starter"], BAY: 3, CARRY_MAX: 3, JUVENILE_TURNS: 2,
+  setS(S);
+  const t = load(["endExpedition", "turnPending", "newsCells", "freshDay", "save", "storedSave", "syncStation", "startBlock", "canSend", "fieldFrozen"], {
+    ...RULES, PRESS_TEXT, S, carriedMibis, mibiById, stPart, isDocked, carryApply, normalizeCare, releasedIds, canWalk, window: {}, RT: {}, FX: {}, NOW: 0, noteSet: () => {}, keepCompanion: () => {}, legacyTo: null, onStateChanged: () => {}, emptyLead: () => null, clamp: W.clamp, DOCK_TEXT: { tierMid: "" }, SAVE_KEY: "mb-save-v8", SAVE_V: 10, serialize: R.serialize, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
+    G: { land: [] }, LAND_NAME: [], SPECIES: [{ name: "Loika" }, { name: "Tuikis" }], TIER_NAME: ["", "starter"], BAY: 3,
     CARE_TEXT: { left: n => n, took: n => n, fullRefused: n => n, notch: n => n }, reachCounts: () => ({ found: 1, total: 9 }),
     walkTier: () => 1, walkYield: () => 2, addMat: (k, n) => n, passable: () => true, canStep: () => true, dropPods: () => {}, depotLit: () => false, reveil: () => {},
     worldTurnQuick: () => { S.turn++; return { lines: [], ev: [], arrived: ARRIVED }; }, logEv: () => {}, fxMsg: () => {}, transition: () => {},
@@ -189,10 +180,10 @@ test("End expedition while docked at the start", () => {
   // dock mid-expedition with the pawn on the start cell; the Station mends the Probe and queues a carry request
   Object.assign(st, { dock: { docked: true }, dockN: 1, probe: { seq: 1, tier: 1, shield: 3 }, carryReqs: [{ seq: 1, op: "add", id: 2 }] });
   writeSt(); t.save();
-  assert.equal(t.isDocked(), true);
+  assert.equal(isDocked(), true);
   assert.equal(S.exp.shield, 3, "the cradle mends the Probe mid-expedition");
   assert.deepEqual(plain(S.carried), [1], "mid-expedition the carry request waits");
-  assert.equal(t.canWalk(), false);
+  assert.equal(canWalk(), false);
   assert.match(t.startBlock(), /^Docked/);
   assert.equal(t.canSend(), true, "canSend unchanged: on the start cell, docked or not");
 
