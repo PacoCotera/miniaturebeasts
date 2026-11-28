@@ -9,7 +9,7 @@ test("a page loaded into an expedition: the worker gets the bake of its place an
   const sent = [];
   globalThis.Worker = class { postMessage(m) { sent.push(m); } terminate() {} };
   try {
-    const p = makePage({ gen: 7, console: "silent", els: true, raf: 1 }), r = p.run;
+    const p = makePage({ gen: 7, console: "silent", els: true, raf: 1, package: false }), r = p.run;
     r("newWorld(3);");
     assert.equal(r("placesOn(true)"), true, "the worker is on (a stand-in that makes nothing)");
     const cells = r("(() => { const out = []; for (let c = 0; c < MW * MH && out.length < 5; c++) if (passable(c)) out.push(c); return out; })()"), [pos, a, b, been] = cells;

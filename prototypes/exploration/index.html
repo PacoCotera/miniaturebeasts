@@ -249,7 +249,7 @@ import { beatOf, poseOf, stripPoses, chipOf, drawsCut } from "./src/logic/watch.
 import { PLAYTEST_SEEDS } from "./src/data/playtest-seeds.mjs";
 import { readyRealm, readySector } from "./src/store/realm-store.mjs";
 import { waitPips, fracPips, startPlaceWait, placeWaitPips, PIPS } from "./src/logic/waitpips.mjs";
-import { placesTag, placesTagSet, placesOn, placesWorker, warmPlaces, placesReset, placesWatch, readyPlaces, bakedGet, packageUse, packageState, stageOf, bakedPut, bakedWhen, readyBanks, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
+import { placesTag, placesTagSet, placesOn, placesWorker, warmPlaces, placesReset, placesWatch, readyPlaces, bakedGet, placeAboard, packageUse, packageState, stageOf, bakedPut, bakedWhen, readyBanks, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
 import { paintLand } from "./src/render/landpaint.mjs";
 import { fogEdgeRead, fogEdges, FOG_EDGE_FILES } from "./src/render/fogedge.mjs";
 import { drawWindow } from "./src/render/window.mjs";
@@ -620,7 +620,7 @@ function freshLayout(key) {
 const PLACES = { inline: 0, seed: null, sig: '', epoch: 0 };
 placesWatch(() => { PLACES.epoch++; });
 const pkgOf = () => S && S.regions && hereRegion() ? packageState(S.regions[0].seed, hereRegion().slot, biomeVersion(S)) : 'none';   // the baked package of this region (place-store.mjs packageUse): 'none' | 'part' (the Station is still baking) | 'whole'
-const placeHave = key => key[0] === 'c' || !G || G.gen !== 7 || !PL.ready || (!placesWorker() && pkgOf() === 'none') || !!bakedGet(S.regions[0].seed, hereRegion().slot, biomeVersion(S), +key);   // nothing owed for this cell: its baked place is here (or the page makes it); with a package, only what is in it
+const placeHave = key => key[0] === 'c' || !G || G.gen !== 7 || !PL.ready || (!placesWorker() && pkgOf() === 'none') || placeAboard(S.regions[0].seed, hereRegion().slot, biomeVersion(S), +key);   // nothing owed for this cell: its baked place is here (or the page makes it); with a package, only what is in it
 const landLine = () => pkgOf() === 'part' ? NOT_ON_COMPANION : LAND_COMING;   // what the page says of land it is waiting for: not in the package yet (editorial), or the Probe reading it (no package)
 const SIGNS_OWED = new Map();   // cell -> the turn its sign was read at, for a cell whose place the worker still owes (cellSigns)
 function signsOwe(c) {
