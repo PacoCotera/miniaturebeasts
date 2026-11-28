@@ -8,7 +8,8 @@ import { CARE_TEXT } from "../data/care-lines.mjs";
 // Young for 2 world turns; an elder after 16 more as an adult (an elder at turn 18). The page sets them once at boot: the playtest preset shortens both.
 let JUVENILE_TURNS = 2, ELDER_TURNS = 16;
 export function setAges(juvenile, elder) { JUVENILE_TURNS = juvenile; ELDER_TURNS = elder; }
-export const CARRY_MAX = 3, BOND_PLAYS = 3;   // the carry cap; the bond: three plays together
+export const CARRY_MAX = 3;   // the carry cap
+const BOND_PLAYS = 3;   // the bond: three plays together
 export function mibiById(id) { return S.mibis.find(m => m.id === id) || null; }
 // One definition of a mibi's stage on both pages (the Station's copy is the same text; a parity test proves it).
 export function stageAt(m, turn, j, e) {

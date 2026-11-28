@@ -343,7 +343,7 @@ const TEST = { at: null, clock: null,
   paint: (x, y) => { resetCanvas(); g.fillStyle = '#ff00ff'; g.fillRect(x, y, 4, 4); } };   // a magenta mark on a clean canvas, which the next whole frame must paint over
 import { S, G, setS, setG, wTurn, logEv, stPart, isDocked } from "./src/logic/state.mjs";
 import { CARE_TEXT, CARE_ASSETS, PLATE } from "./src/data/care-lines.mjs";
-import { setAges, CARRY_MAX, BOND_PLAYS, mibiById, mibiStage, isAdult, isCarried, carriedMibis, liveMibis, homeMibis, partnerMibi, setLead, grownNow, agedNow, rosterList, canSwap, releasedIds, takeMibi, leaveMibi, migrateCarried, normalizeCare, carryApply, canWalk, playWouldBond, walkAll, playsLeftLines } from "./src/logic/care.mjs";
+import { setAges, CARRY_MAX, mibiById, mibiStage, isAdult, isCarried, carriedMibis, liveMibis, homeMibis, partnerMibi, setLead, grownNow, agedNow, rosterList, canSwap, releasedIds, takeMibi, leaveMibi, migrateCarried, normalizeCare, carryApply, canWalk, playWouldBond, walkAll, playsLeftLines } from "./src/logic/care.mjs";
 
 // The world of a region with its overlays: soft ground (wades, scree) and earth banks, pure functions of the world and its seed, attached here and never by the generator (the goldens stay).
 // A region is the realm's land at its slot, so it is made from the realm's seed (region 1's), not the region's own.
