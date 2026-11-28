@@ -170,7 +170,7 @@ export function regionName(region, realm) {
 
 // ---- mount and unmount ----
 export const regionById = (S, id) => { const r = S.regions.find(x => x.id === id); if (!r) throw new Error("no region " + id); return r; };
-// An old save keeps what he had seen in revealed, visited, called, veil (and S.veilPre beside them): read once into the seen record (src/logic/seen.mjs seenFromOld), the old fields dropped.
+// An old save keeps what he had seen in revealed, visited, called, veil (and a veilPre beside them): read once into the seen record (src/logic/seen.mjs seenFromOld), the old fields dropped.
 // holder: a region's map or a flat save; pre: the object that may hold veilPre (S, for the region in use).
 const OLD_SEEN_KEYS = ["revealed", "visited", "called", "veil"];
 function foldOldSeen(holder, pre) {
