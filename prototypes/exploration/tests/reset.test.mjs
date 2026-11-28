@@ -108,7 +108,7 @@ test("4. a v11 save: read-only, untouched (a newer page's save is never reset)",
 });
 
 // ---- the generator 7 reset: a v10 save of an older generator meets the new world ----
-const p7 = (init = {}) => makePage({ store: init, gen: 7, console: "collect", els: true, raf: "count" });
+const p7 = (init = {}) => makePage({ store: init, console: "collect", els: true, raf: "count" });
 const v10gen5 = () => ({ ...migrate8({ ...fixture("played-g2"), gen: 5 }, { now: NOW }), seed: 4242 });   // a played realm of generator 5, version 10
 const v10gen6 = () => { const o = v10gen5(); o.regions = o.regions.map((r) => ({ ...r, gen: 6 })); return o; };   // the same realm as generator 6 played it
 const v10gen7 = () => { const o = v10gen5(); o.regions = o.regions.map((r) => ({ ...r, gen: 7 })); return o; };
@@ -136,7 +136,7 @@ test("5. the generator 7 reset: a v10 realm of generator 6 is copied whole to <k
 
 test("5b. a generator 6 copy that cannot be made: the save opens read-only and is kept; an earlier .pre10 does not stand in for it", () => {
   const raw = JSON.stringify(v10gen6()), back = new Proxy({ "mb-save-v8": raw }, { set: (t, k, v) => { if (!String(k).endsWith(".gen6")) t[k] = v; return true; } });
-  const p = makePage({ store: back, gen: 7, console: "collect", els: true, raf: "count" });
+  const p = makePage({ store: back, console: "collect", els: true, raf: "count" });
   assert.equal(p.run("RT.readOnly"), true); assert.equal(back["mb-save-v8"], raw);
   const own = "mb-save-v8@cgensixreset1", withPre = { "mb-companion-A": JSON.stringify({ id: "cgensixreset1", name: "Companion A", slot: "A", at: 1 }), [own]: raw, [own + ".pre10"]: "the v9 bytes of the earlier reset" }, q = p7(withPre);
   assert.equal(q.KEY, own);

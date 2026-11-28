@@ -4,7 +4,7 @@
 export const OPEN_TEXT = {
   stormFromEast: 'Storm in the east · moving west ◀', stormFromWest: 'Storm in the west · moving east ▶', stormFromEastShort: 'From the east ◀', stormFromWestShort: 'From the west ▶', chargeStones: 'storms charge stones',   // the Weather tab's line: where the storm is, then which way it moves (the short forms beside Deep ground)
   digs: n => n + ' digs', needsTuikis: 'needs a Tuikis',   // the Deep ground tab's line
-  flat: 'Flat world · New world has stairs', docked: 'Docked · ready to go out',   // a generator 1 world's line; the docked band
+  docked: 'Docked · ready to go out',   // the docked band
   setOut: 'Set out', needsLabel: 'Needs a Tuikis', deepLeads: n => 'Deep ground · ' + n + ' leads',   // the ✓ labels and the bottom line's middle on the opening
 };
 

@@ -7,7 +7,7 @@ import { freshSt } from "../../station/src/state.mjs";
 import { PLAYTEST_SEEDS } from "../src/data/playtest-seeds.mjs";
 
 const J = (p, src) => JSON.parse(p.run("JSON.stringify(" + src + ")"));
-const page = (store = {}) => makePage({ gen: 7, store, console: "collect", els: true, canvas: true, raf: "count" });
+const page = (store = {}) => makePage({ store, console: "collect", els: true, canvas: true, raf: "count" });
 
 // A game with something in every place the player keeps things. Its land is of a seed New world never picks (the pick is random, from the playtest list), so the seed after New world is always another.
 const OLD_SEED = 5;

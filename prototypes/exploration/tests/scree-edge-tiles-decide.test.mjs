@@ -6,7 +6,7 @@ import { makePage } from "./page-harness.mjs";
 import { MW, MH } from "../src/logic/world.mjs";
 
 const mibi = (id, sp) => ({ id, name: "Fig", sp, born: 0, outings: 0, notches: 2, bonded: false, care: 0, tends: 0, tendDay: null, grownTurn: null });
-const walk7 = (seed, sp) => { const p = makePage({ gen: 7, console: "silent" });
+const walk7 = (seed, sp) => { const p = makePage({ console: "silent" });
   p.run(`newWorld(${seed}); S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`); return p; };
 const J = (p, src) => JSON.parse(p.run(`JSON.stringify(${src})`));
 

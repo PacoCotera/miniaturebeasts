@@ -5,7 +5,7 @@ const wt = process.argv[2], a = +process.argv[3], b = +process.argv[4], N = +(pr
 const { makePage } = await import(pathToFileURL(wt + "/prototypes/exploration/tests/page-harness.mjs").href);
 let places = 0, loikas = 0, stuckLoikas = 0, pairs = 0; const rows = [];
 for (let seed = a; seed <= b; seed++) {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const keys = JSON.parse(p.run(`JSON.stringify([...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))].filter(c => G.comp[c] && G.land[c] !== L.WATER).map(String))`));
   for (const key of keys) {

@@ -226,7 +226,7 @@ test("a walk that dug a bank but explored nothing still turns the world and says
 // rupar-banks-7-1: a generator 7 earth bank is a tile site in a place (lay.banks, from the land's own field): rock to everyone until a grown Rupar digs it; dug, the same two columns walk up onto the land above.
 // Seed 78 holds one in its home region on the merged land (land-line-merge-1; seed 35 held 1042,1233 on the land line alone): site 953,1224, in cell 55 (region cell 7,3), lip row 20, columns 19 and 20 of the cell.
 test("a generator 7 earth bank blocks; a grown Rupar digs it and the two columns walk up; a Loika is refused; the dug bank stays dug for the walk", () => {
-  const g7 = sp => { const p = makePage({ gen: 7, console: "silent" });
+  const g7 = sp => { const p = makePage({ console: "silent" });
     p.run(`newWorld(78); S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 55; S.exp.pos = 55; S.exp.range = 4; enterPatch();`);
     p.run("{ const P = S.exp.patch, lay = curLay(); ensureLive(P.key); P.x = 19; P.y = 24; P.dir = 'up'; for (let y = 0; y < lay.h; y++) lightningLift(P.key, 19, y, 3); }"); return p; };
   const p = g7(7), bank = J(p, "curLay().banks");

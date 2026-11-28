@@ -11,9 +11,9 @@ const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));   // "toward" in tiles of reach: a stir step never closes the gap (a sidestep keeps it)
 
 test("his save: ten walk steps, the Loikas in sight stir within one tile, never toward him", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.store[p.KEY] = raw;
-  const q = makePage({ gen: 7, store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
+  const q = makePage({ store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
   assert.ok(q.run("!!(S.exp && S.exp.patch)"), "his save opens in the place");
   // round 3: on his save every Loika in sight has already heard him (ease 3), and a heard one holds her tile; the walk is read with them unaware (grazing), as at a fresh meeting
   q.run(`curLive().cr.forEach(c => { if (c.sp === 0 && Math.max(Math.abs(c.x - S.exp.patch.x), Math.abs(c.y - S.exp.patch.y)) >= 5) { c.ease = 0; c.quiet = 0; c.crowd = 0; } })`);   // the far ones only: the near ones keep the hearing and routine moves of the old rules
@@ -39,9 +39,9 @@ test("his save: ten walk steps, the Loikas in sight stir within one tile, never 
 
 // 138-6 (QA verify-live-110: 20 of 76 stir moves ended nearer): 200 walk steps on his save; every stir is checked where he stands after his step.
 test("200 walk steps: no stir ends nearer to him, none ends within ring+3", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.store[p.KEY] = raw;
-  const q = makePage({ gen: 7, store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
+  const q = makePage({ store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
   q.run(`curLive().cr.forEach(c => { if (c.sp === 0) { c.ease = 0; c.quiet = 0; c.crowd = 0; } }); window.__stirs = []; const __orig = stirStep;
     stirStep = function (c, X, bx, by) { const was = { x: c.x, y: c.y }; __orig(c, X, bx, by);
       if (c.x !== was.x || c.y !== was.y) { const hr = easeCarryAt(X.ease, c, X.P.x, X.P.y, X.noise === 'walk' ? 'walk' : 'creep', c.wary || 0).v + 3;
@@ -57,9 +57,9 @@ test("200 walk steps: no stir ends nearer to him, none ends within ring+3", () =
 
 // Round 3 (designer, bus 431735): she stirs only while unaware: once heard (ease up) or while the stay counts, she holds her tile.
 test("heard, or the stay counting: no stir", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.store[p.KEY] = raw;
-  const q = makePage({ gen: 7, store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
+  const q = makePage({ store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
   // ctl: 0 unaware, 1 heard (ease 1), 2 stay counting (crowd 3); returns how many of 90 actions stirred some Loika in sight (P moved to the far side of the ring so the ring never blocks)
   const run = ctl => q.run(`(() => { const ex = S.exp, live = curLive(), P = ex.patch; let n = 0;
     const X = Object.assign({ lay: curLay(), live, key: P.key, P, carry: ex.carry, ease: easeEnvOf(curLay(), false, false), noise: 'act', moved: true, away: () => false }, ptCtx());
@@ -75,9 +75,9 @@ test("heard, or the stay counting: no stir", () => {
 
 // Round 4 (designer, bus 07b13c410b): she stirs only while more than three tiles outside the real hearing ring, at ease 0; ease 3 (gone) never stirs.
 test("ring+3 and ease 3: no stir inside ring+3, stir beyond it, gone never", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.store[p.KEY] = raw;
-  const q = makePage({ gen: 7, store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
+  const q = makePage({ store: { ...p.store }, console: "collect", els: true, canvas: true, raf: "count" });
   // off: the explorer's distance from her; ease: her ease; returns how many of 90 actions stirred some Loika in sight
   const run = (off, ease) => q.run(`(() => { const ex = S.exp, live = curLive(), P = ex.patch; let n = 0;
     const X = Object.assign({ lay: curLay(), live, key: P.key, P, carry: ex.carry, ease: easeEnvOf(curLay(), false, false), noise: 'walk', moved: true, away: () => false }, ptCtx());

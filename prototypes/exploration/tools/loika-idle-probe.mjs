@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 const [wt, seed, key, id] = [process.argv[2], +process.argv[3], process.argv[4], +process.argv[5]];
 const turns = +(process.argv[6] || 40);
 const { makePage } = await import(pathToFileURL(wt + "/prototypes/exploration/tests/page-harness.mjs").href);
-const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
 p.run(`S.exp.live = {}; S.day.spent = 0; S.exp.pos = ${JSON.stringify(key)}; enterPatch();`);
 p.run(`globalThis.PROBE = []; (function () { const o = pathStepToward; pathStepToward = function (X, who, tgt, n) {

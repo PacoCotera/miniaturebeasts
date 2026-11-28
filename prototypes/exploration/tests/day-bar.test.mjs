@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { DAY, partOfDay } from "../src/data/words.mjs";
 
-const p0 = () => makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
-const start = () => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
+const p0 = () => makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" });
+const start = () => { const p = makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
 
 test("the segments are the DAY table at 1 px per light: the segment under the marker is dayPart() at every light 0-199", () => {
   assert.deepEqual(DAY.parts.map(p => p[1]), [50, 150, 150, 150, 50, 50]);   // day-pace-build-1: 600 light, drawn at 1 px per 3 light (the 200 px loop)

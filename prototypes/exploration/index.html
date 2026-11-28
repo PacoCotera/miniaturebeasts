@@ -238,7 +238,7 @@ html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the scre
 </script>
 <script type="module">
 "use strict";
-import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, ROSTER, HERD, groundName, genLife as genLifeIn, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genWorld, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
+import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, HERD, groundName, genLife5, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
 import { genWorld7, layout7 as layout7In, bakedCell as bakedCell7, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
 import { nightTable } from "../places/src/lighttables.mjs";
 import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask, levelAt } from "./src/logic/seen.mjs";
@@ -346,10 +346,10 @@ const TEST = { at: null, clock: null,
 let G = null;     // static world generated from the seed (never saved)
 let S = null;     // everything that changes (saved)
 
-// The world with its overlays: soft ground (wades, scree) and earth banks, pure functions of the world and its seed, attached here and never by genWorld (the goldens stay).
-function worldOf(seed, gen, biome, slot) { const g = gen === 7 ? genWorld7(seed, slot || [2, 2]) : genWorld(seed, gen, biome); g.soft = softGround(g, seed); g.banks = bankEdges(g, seed); return g; }
-// A generator 7 region is the realm's land at its slot, so it is made from the realm's seed (region 1's), not the region's own.
-const worldOfRegion = R => worldOf(R.gen === 7 ? S.regions[0].seed : R.seed, R.gen, R.biome, R.slot);
+// The world of a region with its overlays: soft ground (wades, scree) and earth banks, pure functions of the world and its seed, attached here and never by the generator (the goldens stay).
+// A region is the realm's land at its slot, so it is made from the realm's seed (region 1's), not the region's own.
+function worldOf(seed, slot = [2, 2]) { const g = genWorld7(seed, slot); g.soft = softGround(g, seed); g.banks = bankEdges(g, seed); return g; }
+const worldOfRegion = R => worldOf(S.regions[0].seed, R.slot);
 // What the partner can cross (the partner only: a rider has no ability). Tuliko: mud and scree, and a ring more reach; Rupar: earth banks, dug at the first crossing of a walk.
 function abIs(ab) { const pt = S && S.exp && S.exp.pt; return !!pt && spOf(pt.sp).ab === ab; }
 function canSure() { return abIs('sure'); }
@@ -360,7 +360,7 @@ function canStep(a, dir) { const ts = tileSide(a, dir); return ts ? ts.open : ca
 // A side between two land cells (summary open or a plain cliff; scree, a bank or a wade keep their own rules) is decided by its tiles (src/logic/tile-sides.mjs): worked out from both cells' layouts
 // when asked, kept per world (G.tileSides), the same from either cell.
 function tileSideApplies(a, dir, scree) {   // scree: a step from a tile that is not one of the two scree crossing tiles: the tiles decide that edge too; a bank edge keeps its own rule
-  if (G.gen !== 7 || !S.exp || !PL.ready) return false;
+  if (!S.exp || !PL.ready) return false;
   const n = stepCell(a, dir); if (n < 0) return false;
   const k = edgeKind(a, dir); if (k === EDGE.CLIFF && softEdge(edgeIndex(a, dir)) && !(scree && softKind(a, dir) === 'scree')) return false;   // a stair edge is tile-decided too: a generator 7 place lists no stairs of its own (adapt7 stairs: []), and a stair-only crossing would refuse the whole side over open grass
   return passable(a) && passable(n) && !G.island[a] && !G.island[n] && G.land[a] !== L.WATER && G.land[n] !== L.WATER;
@@ -384,7 +384,7 @@ function edgeKind(a, dir) { return edgeKindIn(G, a, dir); }
 // The world's creatures: src/logic/world.mjs, by the world's generator. A pod has a known parent (a wild one's own young, a returned mibi's line, the land's slab and deep finds): the land holds no buried pod of its own.
 const hereRegion = () => S.regions.find(r => r.id === S.here);   // the region mounted on S
 const hereKinds = (R = hereRegion()) => regionKinds(R, biomeVersion(S));   // its kinds: the home region's three starters, any other region's land by the realm's kind version (src/logic/regions.mjs)
-function genLife(seed, region) { return genLifeIn(G, seed, G.gen >= 5 ? hereKinds(region) : ROSTER); }
+function genLife(seed, region) { return genLife5(G, seed, hereKinds(region)); }
 // A line's shed pod is due once its record says so, its turn has come and no pod of the Companion carries it yet (src/logic/pod-sites.mjs).
 function shedsDue() { return ((stPart() || {}).sheds || []).filter(r => r.state === 'due' && S.turn >= r.due && !shedKnown(S, r.id)); }
 
@@ -427,7 +427,7 @@ async function loadPlaces() {
     PL.View = pm.BakedView; PL.mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     PL.ring = new pm.FrameRing(16);   // the views keep the ground's animation frames in one ring of 16 (about 14 MB at most)
     await loadVeilKit(base);
-    if (S && S.regions && S.regions[0] && typeof S.regions[0].seed === 'number' && hereRegion() && hereRegion().gen === 7) await packageUse(S.regions[0].seed, hereRegion().slot, biomeVersion(S));   // the Station's baked package for this region: read before the first frame, so its places are here at once
+    if (S && S.regions && S.regions[0] && typeof S.regions[0].seed === 'number' && hereRegion()) await packageUse(S.regions[0].seed, hereRegion().slot, biomeVersion(S));   // the Station's baked package for this region: read before the first frame, so its places are here at once
     PL.ready = true; layoutCache.clear(); RT.key = null; landOnLoad();
   } catch (e) { console.warn('the places did not load', e); artWhy('places', e); } finally { ART_DONE.places = true; }
 }
@@ -596,7 +596,7 @@ function freshLayout(key) {
 const PLACES = { inline: 0, seed: null, sig: '', epoch: 0 };
 placesWatch(() => { PLACES.epoch++; });
 const pkgOf = () => S && S.regions && hereRegion() ? packageState(S.regions[0].seed, hereRegion().slot, biomeVersion(S)) : 'none';   // the baked package of this region (place-store.mjs packageUse): 'none' | 'part' (the Station is still baking) | 'whole'
-const placeHave = key => key[0] === 'c' || !G || G.gen !== 7 || !PL.ready || (!placesWorker() && pkgOf() === 'none') || !!bakedGet(S.regions[0].seed, hereRegion().slot, biomeVersion(S), +key);   // nothing owed for this cell: its baked place is here (or the page makes it); with a package, only what is in it
+const placeHave = key => key[0] === 'c' || !G || !PL.ready || (!placesWorker() && pkgOf() === 'none') || !!bakedGet(S.regions[0].seed, hereRegion().slot, biomeVersion(S), +key);   // nothing owed for this cell: its baked place is here (or the page makes it); with a package, only what is in it
 const landLine = () => pkgOf() === 'part' ? NOT_ON_COMPANION : LAND_COMING;   // what the page says of land it is waiting for: not in the package yet (editorial), or the Probe reading it (no package)
 const SIGNS_OWED = new Map();   // cell -> the turn its sign was read at, for a cell whose place the worker still owes (cellSigns)
 function signsOwe(c) {
@@ -619,7 +619,7 @@ function signsPay() {   // each frame: a cell owed its sign whose place has come
   for (const [c, turn] of SIGNS_OWED) { if (!placeHave(String(c))) continue; SIGNS_OWED.delete(c); recordSigns(c, turn); return; }
 }
 function wantPlaces() {   // each frame: if the reach, the region or the walked cells changed, the places not yet made are asked of the worker, the nearest first
-  if (!PL.ready || !S || RT.readOnly || RT.making || !G || G.gen !== 7 || !placesWorker()) return;
+  if (!PL.ready || !S || RT.readOnly || RT.making || !G || !placesWorker()) return;
   if (SIGNS_OWED.size) signsPay();
   const R = hereRegion(); if (!R) return;
   if (PLACES.warmSeed !== S.regions[0].seed) {
@@ -645,7 +645,7 @@ function wantBanks(seed, slot, cells) {
 }
 function layout(key) {   // a land cell's layout from the generator (cached); a stand-in while the tile set loads
   let lay = layoutCache.get(key);
-  if (!lay && G.gen === 7 && key[0] !== 'c' && PL.ready) {
+  if (!lay && key[0] !== 'c' && PL.ready) {
     const seed = S.regions[0].seed, slot = hereRegion().slot, v = biomeVersion(S);
     let b = bakedGet(seed, slot, v, +key);   // the cell as the places worker made it; only a page without a worker (or a cell asked for past the reach) bakes it here, with the same function
     if (!b) { b = bakedCell7(PL.ctx, seed, slot, +key, v); bakedPut(seed, slot, v, +key, b); PLACES.inline++; }
@@ -1414,12 +1414,12 @@ function realmOf(flat) { const r = migrate8({ ...flat, v: 8 }, { now: Date.now()
 // The notice line (play/src/footer.mjs mountNotice; the words are WORDS.notice's [copy] slots): what holds now is kept here, and drawn once the line is mounted.
 const NOTE = { flags: {}, ui: null };
 function noteSet(kind, on) { on = !!on; if (!!NOTE.flags[kind] === on) return; NOTE.flags[kind] = on; if (NOTE.ui) NOTE.ui.set(kind, on); }
-function newRealm(seed, gen = NEW_GEN, wid, keep) {   // a new realm takes the newest generator (a test may ask for an older one); a realm that follows a sleep is given its wid; `keep` is the game that stays (keepOfGame)
+function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given its wid; `keep` is the game that stays (keepOfGame)
   if (seed == null) seed = randomSeed();
   layoutCache.clear(); RT.reachSet = null; RT.reachKey = null;
-  G = worldOf(seed, gen);
+  G = worldOf(seed);
   const carry = RESET_CARRY; RESET_CARRY = null;   // a realm that follows the release's reset: it says where it came from, and takes the world id the Station wrote if the Station reset first
-  S = worldFields(seed, gen, wid ?? (carry && carry.wid) ?? undefined);
+  S = worldFields(seed, NEW_GEN, wid ?? (carry && carry.wid) ?? undefined);
   if (carry && carry.resetFrom != null) S.resetFrom = carry.resetFrom;
   const life = genLife(seed, { n: 1, biome: 'mixed' }); S.cr = life.cr; S.pods = [];   // region 1, the Meadows: the three starters
   if (keep) {   // the game stays: its fields over the new world's, its world id and the Station's part with it; a pod of the new land never takes the id of a kept one
@@ -1443,7 +1443,7 @@ function mountRegion(id) {
 // until then the maps keep to the cell labels. A page without a worker makes it on the spot when a map first asks (sectorHere).
 const SECTOR_ASKED = new Set();
 function wantSector(R) {
-  if (!R || R.gen !== 7 || !R.slot || !S.regions[0]) return;
+  if (!R || !R.slot || !S.regions[0]) return;
   const seed = S.regions[0].seed, key = seed + ':' + R.slot.join(','); if (SECTOR_ASKED.has(key)) return; SECTOR_ASKED.add(key);
   const again = () => { if (hereRegion() === R) { landReset(); mapCv = null; } };
   // the places in view first (the Probe's reach and every cell already seen), then the rest of the region, both in the worker
@@ -1760,7 +1760,7 @@ function callReport(lay, P) {
   return left ? cap(left) : '';   // nothing in sight: no line (the ✓ word, "Face the …", points on)
 }
 // The fog over a place on the map: 2 you have never been into it, 1 you have been in and not found it, 0 found, not a place, or not seen.
-const cellFog = c => seenFog(S.seen, c, passable(c) && G.land[c] !== L.WATER && !(G.gen && !G.comp[c]));
+const cellFog = c => seenFog(S.seen, c, passable(c) && G.land[c] !== L.WATER && !!G.comp[c]);
 // A reach-view cell's light table: a place never been into is one step darker (the dark table, solid: dots over the level tint's pale greens read grey on a phone);
 // been in is full colour under light dots; found is clear; unvisited ground with no place (open water, cliff) keeps the fade; the storm's dark table over all.
 const reachRm = c => (!S.seen.been[c] && !passable(c)) ? 4 : ((S.exp && S.exp.storm && stormCovers(c % MW)) || cellFog(c) === 2) ? 1 : 0;
@@ -2488,7 +2488,7 @@ function startPlaces() {
   const ok = G.spawns.filter(s => { const reach = new Set(reachCells(s, TIER[1].range, {}).map(String)); return wild.some(q => reach.has(String(q.c)) && namedAt(q)); });
   // the FIRST glint is a named Loika's own place whose morning haunt is not her dawn one (she comes there from light 20), within tier 1's reach of a spawn; chosen from the seed. None such: the list as it was.
   const inReach = new Set(); for (const s of G.spawns) for (const k of reachCells(s, TIER[1].range, {})) inReach.add(+k);
-  const homes = [...new Set(wild.filter(q => inReach.has(+q.c) && passable(+q.c) && !G.island[+q.c] && (!G.gen || !!G.comp[+q.c]) && (() => { try { if (!placeHave(String(q.c))) { OWED_AT.add(+q.c); return false; } const ind = individualOf(q, layout(String(q.c))); if (!ind) return false; const d = hauntAt(ind.hs, ind.doings, 'dawn'), m = hauntAt(ind.hs, ind.doings, 'morning'); return !!m && (!d || d.x !== m.x || d.y !== m.y); } catch (e) { if (RT.err++ < 3) console.error(e); return false; } })()).map(q => +q.c))].sort((x, y) => x - y);
+  const homes = [...new Set(wild.filter(q => inReach.has(+q.c) && passable(+q.c) && !G.island[+q.c] && !!G.comp[+q.c] && (() => { try { if (!placeHave(String(q.c))) { OWED_AT.add(+q.c); return false; } const ind = individualOf(q, layout(String(q.c))); if (!ind) return false; const d = hauntAt(ind.hs, ind.doings, 'dawn'), m = hauntAt(ind.hs, ind.doings, 'morning'); return !!m && (!d || d.x !== m.x || d.y !== m.y); } catch (e) { if (RT.err++ < 3) console.error(e); return false; } })()).map(q => +q.c))].sort((x, y) => x - y);
   for (const k of [...layoutCache.keys()]) if (!had.has(k)) layoutCache.delete(k);
   if (OWED_AT.size) { askOwedAt(); STARTS.owedKey = key; STARTS.owedEp = PLACES.epoch; return G.spawns.slice(); }   // places still owed: all of G.spawns for now (not kept), made again when they come
   const home = homes.length ? homes[Math.abs(S.seed | 0) % homes.length] : null, base = ok.length ? ok : G.spawns.slice();
@@ -2618,7 +2618,7 @@ function entryPoint(lay, key, dir, guess) {   // guess: where the pawn will most
     if (cf >= 0 && edgeKind(cf, dir) === EDGE.CLIFF) { const q = lay.cross.find(r => r.dir === OPPOSITE[dir]); if (q) { const e = onLine(q.entry, q.s); if (!occ(e.x, e.y)) return { x: e.x, y: e.y }; } } }
   const vert = dir === 'up' || dir === 'down', clampK = (k, n) => Math.max(0, Math.min(n - 1, k));   // the kept line, clamped to this place
   const tx = dir === 'right' ? 0 : dir === 'left' ? lay.w - 1 : keep != null ? clampK(keep, lay.w) : lay.w / 2, ty = dir === 'down' ? 0 : dir === 'up' ? lay.h - 1 : keep != null ? clampK(keep, lay.h) : dir ? lay.h / 2 : lay.h - 3;
-  let best = null, bd = 1e9; const sq = !!G.gen;   // generator 2 places: squared distance, ties by tile index
+  let best = null, bd = 1e9;   // squared distance, ties by tile index
   // a baked place has the tiles no crown hangs over (lay.clear): the explorer arrives on one of them, the nearest to the way in, never hidden under a canopy; with none, any
   const want = lay.compOfSide ? (dir ? lay.compOfSide[{ up: 'S', down: 'N', left: 'E', right: 'W' }[dir]] : null) ?? lay.mainComp : 0;   // a generator 7 cell: you start on the ground the way you came in by leads to
   // the cell across the edge being taken (an animal, a boulder, a tree or a pod stands on it): the nearest walkable cell ALONG the edge first, then the nearest one anywhere
@@ -2626,7 +2626,7 @@ function entryPoint(lay, key, dir, guess) {   // guess: where the pawn will most
     for (let pass = lay.clear ? 0 : 1; pass < 2 && !best; pass++)
       for (let y = 0; y < lay.h; y++) for (let x = 0; x < lay.w; x++) {
         if (!lay.reach[y * lay.w + x] || occ(x, y) || (pass === 0 && !lay.clear[y * lay.w + x]) || (want && lay.compId[y * lay.w + x] !== want) || (edgeOnly && (vert ? y !== ty : x !== tx))) continue;
-        const d = sq ? (x - tx) ** 2 + (y - ty) ** 2 : Math.hypot(x - tx, y - ty); if (d < bd) { bd = d; best = { x, y }; }
+        const d = (x - tx) ** 2 + (y - ty) ** 2; if (d < bd) { bd = d; best = { x, y }; }
       }
     if (best) break;
   }
@@ -2654,7 +2654,7 @@ function waitForPlace(key, more = []) {   // more: further cells the entry needs
 // each, which locked the browser for as long as the reach took. So the reach's places are asked of the worker first, the loading line counts them as they come, and each is laid out in its own turn; the set-out then
 // finds every one made. A page without the worker (the tests) sets out at once, as it always did.
 function startExpedition(type, cell) {
-  const live = G.gen === 7 && PL.ready && placesWorker() && !RT.making && !RT.readOnly;
+  const live = PL.ready && placesWorker() && !RT.making && !RT.readOnly;
   const cells = live ? [...new Set([cell, ...[-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => { const p = cxy(cell); const x = p.x + dx, y = p.y + dy; return x >= 0 && y >= 0 && x < MW && y < MH ? y * MW + x : -1; }))])].filter(c => c >= 0 && passable(c)) : [];   // the place the hero starts in and the ones next to it: the map opens on these; the rest of the reach is made after, nearest first (wantPlaces), the warm stones chosen when they are here (warmPay)
   const seed = S && S.regions && S.regions[0].seed, R = live && hereRegion();
   if (!cells.length || !R) { startExpeditionNow(type, cell); return; }
@@ -2670,8 +2670,8 @@ function startExpedition(type, cell) {
 const STALL_MS = 120, STALL = { from: 0, to: 0 }, RESUME_GRACE_MS = 80;   // the grace: the key-ups the freeze held back arrive before a held direction walks on
 const nowMs = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
 function enterPatch() {
-  if (G.gen === 7 && S.exp && S.exp.warmOwed) { const ex = S.exp, p = cxy(ex.pos); waitForPlace(String(ex.pos), ex.reach.filter(c => c !== ex.pos && passable(c) && G.land[c] !== L.WATER && !placeHave(String(c))).sort((a, b) => cheb(cxy(a), p) - cheb(cxy(b), p))); return; }   // walked into a place before the set-out's far reach is made: the warm stones are chosen over all of it first, as they were (the reading look, a moment)
-  if (G.gen === 7 && S.exp && !placeHave(String(S.exp.pos))) { waitForPlace(String(S.exp.pos)); return; }   // the worker has not sent this place yet: the page says the Probe is reading the land, and goes down when it is here
+  if (S.exp && S.exp.warmOwed) { const ex = S.exp, p = cxy(ex.pos); waitForPlace(String(ex.pos), ex.reach.filter(c => c !== ex.pos && passable(c) && G.land[c] !== L.WATER && !placeHave(String(c))).sort((a, b) => cheb(cxy(a), p) - cheb(cxy(b), p))); return; }   // walked into a place before the set-out's far reach is made: the warm stones are chosen over all of it first, as they were (the reading look, a moment)
+  if (S.exp && !placeHave(String(S.exp.pos))) { waitForPlace(String(S.exp.pos)); return; }   // the worker has not sent this place yet: the page says the Probe is reading the land, and goes down when it is here
   const t0 = nowMs(); try { enterPatchBuilt(); } finally { const t1 = nowMs(); if (t1 - t0 >= STALL_MS) { STALL.from = t0; STALL.to = t1; FX.resume = true; FX.resumeAt = t1 + RESUME_GRACE_MS; } }
 }
 function enterPatchBuilt() {
@@ -2858,8 +2858,8 @@ function peekWorld(R) { const k = S.regions[0].seed + ':' + R.id + ':' + R.gen; 
 // Walking off a region side into a region already open: { id, cell } where you stand on the far side, or null where the way is shut (no region open there, wide water or a cliff
 // edge on the far side, the realm's coast). One expedition goes on across it.
 function seamCross(a, dir) {
-  if (stepCell(a, dir) >= 0 || G.gen !== 7) return null;
-  const R = seamRegion(dir); if (!R || R.gen !== 7) return null;
+  if (stepCell(a, dir) >= 0) return null;
+  const R = seamRegion(dir); if (!R) return null;
   const p = cxy(a), [dx, dy] = DIRS[dir], c2 = ((p.y + dy + MH) % MH) * MW + (p.x + dx + MW) % MW, g = peekWorld(R);
   if (!passableIn(g, c2) || g.island[c2] || (g.coast && g.coast[c2]) || (g.level && G.level && g.level[c2] !== G.level[a])) return null;
   return { id: R.id, cell: c2 };
@@ -3072,7 +3072,7 @@ function crossEdge(dir) {
   if (v.sw) { crossRegion(dir, v.sw); return; }
   if (v.why) { FX.bumpAt = NOW; if (v.full) { if (c >= 0 && v.why !== RANGE_TEXT()) revealCell(c); fxMsg(v.why + softPin(ex.pos, dir)); save(); } else fxMsg(v.why); return; }
   const land = v.land;
-  if (G.gen === 7 && c >= 0 && !placeHave(String(c)) && motion() && !FX.crossRetry) {   // the next place is not built yet: the old place stays on the screen, nothing has moved; the crossing is made when it is here
+  if (c >= 0 && !placeHave(String(c)) && motion() && !FX.crossRetry) {   // the next place is not built yet: the old place stays on the screen, nothing has moved; the crossing is made when it is here
     if (FX.crossWait) return;
     const key = String(c), seed = S.regions[0].seed, R = hereRegion(), v = biomeVersion(S), at = ex.patch;
     FX.crossWait = { key, dir };
@@ -4304,7 +4304,7 @@ function worldTurnQuick(pending) {
 // places (a quarter second each when cold), so a turn a press waits on only queues the centre (RIPE_PENDING); ripeLoop then ripens a place at a time
 // between frames, and the next set-out takes the centres still waiting (flushRipe). Only generators 4 to 6 make fruit trees.
 const RIPE_CELLS = [];   // the places of the bloom the background steps are on, still to ripen
-function bloomPlaces(ctr) { const keys = []; if ((G.gen || 1) >= 4) for (let c = 0; c < MW * MH; c++) if (G.comp[c] && cdist(c, ctr) <= 3) keys.push(String(c)); return keys; }
+function bloomPlaces(ctr) { const keys = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && cdist(c, ctr) <= 3) keys.push(String(c)); return keys; }
 function ripenPlace(key) { for (const f of layout(key).feats) if (f.tree === 'fruit') setFS(key, f.id, { ripe: 1 }); }
 function ripenBloom(ctr) { bloomPlaces(ctr).forEach(ripenPlace); }
 function ripeStep() {
@@ -4345,7 +4345,7 @@ function regionTurn(R, t, pending, farFromPlayer, ripe = ripenBloom) {
       if (f.kind === 'u') setFS(key, f.id, { full: true });
     }
     if (hit) charged.push(c);
-    if (G.gen === 7) freshStrike(key, lay, t, rng);   // the strike leaves its mark on the ground (it fades STRIKE_FADE turns on)
+    freshStrike(key, lay, t, rng);   // the strike leaves its mark on the ground (it fades STRIKE_FADE turns on)
   }
   // A bloom passes through somewhere the player wasn't; bare bushes bear fruit again.
   const far = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && farFromPlayer(c)) far.push(c);
@@ -7176,7 +7176,7 @@ function drawOpenWay(q, t, fr) {
 }
 // The land in the frame: the built painting cropped to it, the place marks, the signs, the start flag, the lights of a first walk, the lost plates and the docked band. Drawn only: nothing here reveals a cell.
 function drawOpenLand(t, fr) {
-  const ready = !(G.gen >= 6) || PL.ready, q = openFrame(), { WX, WY, WW, WH, cs } = q, inF = (x, y, w, h) => x >= WX && y >= WY && x + w <= WX + WW && y + h <= WY + WH;
+  const ready = PL.ready, q = openFrame(), { WX, WY, WW, WH, cs } = q, inF = (x, y, w, h) => x >= WX && y >= WY && x + w <= WX + WW && y + h <= WY + WH;
   if (!(ART_DONE.walk && ART_DONE.open)) return;   // one paint, once the art has settled (a painting costs hundreds of ms: never once per arriving file)
   const cv = openPainting({ X0: q.X0, Y0: q.Y0, w: WW + cs, h: WH + cs, cs, glimpse: q.glimpse, mist: q.first && OPEN_ART.ready ? (motion() ? Math.floor(t / 0.9) % 2 : 2) : null }); if (!cv) return;   // made over a few frames: the screen shows its panel until then
   g.drawImage(cv, WX - q.ox, WY - q.oy, WW, WH, WX, WY, WW, WH);
@@ -7211,7 +7211,7 @@ function drawSetup(t) {
   // 1. the land you know
   panel(F.x, F.y, F.w, F.h, C.ink, C.night); drawOpenLand(t, fr);
   // 2. one line under the land: the world turn's first line (the Station's dock line takes the message box); a generator 1 world's hint; on a first save the one line that teaches the key (the goal is already in the top bar)
-  { const rl = S.report && S.report.lines && S.report.lines[0], flat = !rl && S.phase === 'setup' && !S.exp && (S.gen == null ? 1 : S.gen) === 1, teach = alone && !rl && !flat ? teachStep() : '', line = rl || (flat ? OPEN_TEXT.flat : '') || teach, ly = F.y + F.h + 7;
+  { const rl = S.report && S.report.lines && S.report.lines[0], teach = alone && !rl ? teachStep() : '', line = rl || teach, ly = F.y + F.h + 7;
     if (line) { R(14, ly + 6, 6, 6, C.bone); text(clipText(line, 410, 2), 28, ly, flat ? C.sand : C.bone); } }
   // 3. the way out: tabs under the land (Weather alone and full width until Deep ground is met); one focus style: the focused tab is paper in an orange frame, the others ink with fog and mist words
   const dig = digger(), showDeep = deepShown(), sel = S.ui.sel === 1 && !showDeep ? 0 : S.ui.sel, storm = S.ui.lastPos != null ? stormAt() : null, TY = alone ? 502 : 392;
@@ -8057,7 +8057,7 @@ function placeReason(c) {
   if (firstPlacement()) return START_TEXT.pickGlint;
   if (!S.seen.rev[c]) return START_TEXT.unseen;
   if (G.island[c]) return START_TEXT.island;
-  if (G.gen && passable(c) && !G.comp[c]) return START_TEXT.sealed;   // a plateau with no stairs out
+  if (passable(c) && !G.comp[c]) return START_TEXT.sealed;   // a plateau with no stairs out
   return G.land[c] === L.CLIFF ? START_TEXT.cliff : START_TEXT.water;
 }
 function signWords(c) { const e = mapSigns().find(q => q.c === c), list = e ? e.list : [];
@@ -8066,7 +8066,7 @@ function signWords(c) { const e = mapSigns().find(q => q.c === c), list = e ? e.
 const placeName = lay => lay.landmark && S.seen.into[lay.cell] ? lay.landmark.name : G.soft && G.soft.wade[lay.cell] ? MAP_TEXT.wade : LAND_NAME[lay.land];
 function landWord(c) {
   if (G.land[c] === L.WATER) return G.ford[c] ? MAP_TEXT.ford : G.soft && G.soft.wade[c] ? MAP_TEXT.wade : nextToIsland(c) ? MAP_TEXT.fastWater : MAP_TEXT.wideWater;
-  if (G.gen === 7 && S.seen.into[c] && passable(c) && PL.ready && placeHave(String(c))) { const nm = layout(String(c)).landmark; if (nm) return nm.name; }
+  if (S.seen.into[c] && passable(c) && PL.ready && placeHave(String(c))) { const nm = layout(String(c)).landmark; if (nm) return nm.name; }
   return LAND_NAME[G.land[c]] + (c === G.gate ? MAP_TEXT.underCliff : c === G.swim ? MAP_TEXT.byIsland : ''); }
 function cellWords(c) { const w = signWords(c); return landWord(c) + (w.length ? ' · ' + w.join(', ') : ''); }
 function aheadCell() { const ex = S.exp, p = cxy(ex.pos), [dx, dy] = DIRS[ex.face || 'down'], x = p.x + dx, y = p.y + dy; return x < 0 || y < 0 || x >= MW || y >= MH ? -1 : y * MW + x; }
@@ -8565,7 +8565,7 @@ let shellSeat = 0, shellSilent = false, shellSaid = '', shellLost = false;
 let KEY_STORE = null;   // a test hands in a store for the key pairs here; the page uses IndexedDB
 const LS = { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v), removeItem: k => localStorage.removeItem(k) };   // storage is reached at each call, never as the page loads: a browser that blocks it throws on reaching it
 const SLEEP = makeSleeper({ store: LS, rt: RT, keyStore: () => KEY_STORE, companion: () => COMPANION, wid: () => S.wid, saveKey: () => SAVE_KEY, save,
-  newRealm: (seed, wid) => { newRealm(seed, NEW_GEN, wid); RT.mp = null; RT.key = null; mapCv = null; transition(); },
+  newRealm: (seed, wid) => { newRealm(seed, wid); RT.mp = null; RT.key = null; mapCv = null; transition(); },
   onPub: pub => { if (COMPANION.pub !== pub) { COMPANION = { ...COMPANION, pub }; tellShell(true); } } });
 // Every message to the shell leaves here. One that cannot be sent says why once: the beat below would say it four times a second.
 function toShell(m) {
@@ -8757,7 +8757,7 @@ function realmOffPage(seed) {
 }
 function newWorldLive(keepGame = true) {   // the menu's New world keeps the game (only the map is new); a save that could not be read starts whole (keepGame false)
   const seed = urlSeed() ?? randomSeed();
-  const done = () => { const kept = keepGame && S && S.regions ? S : null; RT.making = false; newRealm(seed, NEW_GEN, kept ? kept.wid : undefined, kept ? keepOfGame(kept) : undefined); RT.mp = null; RT.key = null; mapCv = null; transition(); };
+  const done = () => { const kept = keepGame && S && S.regions ? S : null; RT.making = false; newRealm(seed, kept ? kept.wid : undefined, kept ? keepOfGame(kept) : undefined); RT.mp = null; RT.key = null; mapCv = null; transition(); };
   if (!OFF_PAGE) { done(); return; }
   RT.making = true; RT.wait = null; RT.pips = 0;   // a new world's wait starts empty, whatever the first load reached
   realmOffPage(seed).then(() => { RT.makeMs = performance.now() - RT.makingAt; done(); });

@@ -6,7 +6,7 @@ import { makePage } from "./page-harness.mjs";
 import { DAY, WORDS, restTarget } from "../src/data/words.mjs";
 import { holdRun } from "../src/logic/ease.mjs";
 
-const start = () => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
+const start = () => { const p = makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
 const rest = p => { p.run("menuWait('map')"); p.pass(5000); };   // a hold at camp runs in slices over timers
 const at = (p, spent) => p.run(`S.day.spent = ${spent}`);
 const snap = p => p.run("JSON.stringify({ spent: S.day.spent, actions: S.exp.actions, total: S.totalActions, shield: S.exp.shield, pos: S.exp.pos, turn: S.turn, waits: S.exp.stats.waits })");

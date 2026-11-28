@@ -12,7 +12,7 @@ import { reachCellsIn, TIER } from "../src/logic/map-rules.mjs";
 const ctx = PLACES.ctx, v = 3;
 // seeds 13 and 7, and the seed of his 178 save (seed 20, region 2,2)
 function borders(seed) {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed});`); const slot = JSON.parse(p.run("JSON.stringify(G.slot)")), G = genWorld7(seed, slot), out = [];
+  const p = makePage({ console: "silent" }); p.run(`newWorld(${seed});`); const slot = JSON.parse(p.run("JSON.stringify(G.slot)")), G = genWorld7(seed, slot), out = [];
   for (let c = 0; c < MW * MH; c++) {
     const [X, Y] = cellWorldXY(slot, c); if (!isSeaCell(seed, X, Y)) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -64,7 +64,7 @@ test("a sea cell bakes: shallows along the line, deep beyond it, deep never besi
 const wadesNamed = {};
 for (const seed of [13, 7, 20]) {
   test(`seed ${seed}: no reach list names a sea cell, with no partner or with a swimmer; the swimmer's wide-water wades keep their place`, () => {
-    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed});`); const slot = JSON.parse(p.run("JSON.stringify(G.slot)")), G = genWorld7(seed, slot), seen = new Set();
+    const p = makePage({ console: "silent" }); p.run(`newWorld(${seed});`); const slot = JSON.parse(p.run("JSON.stringify(G.slot)")), G = genWorld7(seed, slot), seen = new Set();
     // opts {} (no partner), and the opts the page passes with a swimmer riding (abOpts: sure + bank 'all', over the soft ground and banks the page attaches in worldOf)
     G.soft = softGround(G, seed); G.banks = bankEdges(G, seed);
     const wide = contextOf(seed).wideAt, wades = new Set(), keysOf = opts => { const out = new Set(); for (const s of G.spawns) for (const t of [1, 2]) for (const c of reachCellsIn(G, s, TIER[t].range, opts)) { seen.add(c); const [X, Y] = cellWorldXY(slot, c); if (isSeaCell(seed, X, Y)) out.add(c); else if (wide(X, Y)) wades.add(c); } return [...out]; };

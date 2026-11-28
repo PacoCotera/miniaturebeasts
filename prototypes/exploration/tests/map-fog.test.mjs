@@ -79,7 +79,7 @@ function veilPixels(p, size) {   // night-coloured pixels in the view of a fresh
   return k;
 }
 test("B6: the veil draws in a fresh generated place at 32 px and at 48 px, before any Call", () => {
-  for (const [label, setup] of [["32 px", "newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch();"],
+  for (const [label, setup] of [["32 px", "newWorld(7); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch();"],
     ["48 px", "newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.fog = null; S.exp.storm = null; enterPatch();"]]) {
     const p = makePage({ console: "silent", els: true, raf: 1, canvas: true }); p.run(setup); p.run("S.exp.storm = null; S.exp.hadStorm = false;");
     assert.equal(p.run("S.found.includes('callintro') || FX.pulse != null"), false, label + ": no Call yet");

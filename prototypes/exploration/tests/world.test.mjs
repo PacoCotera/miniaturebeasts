@@ -119,7 +119,7 @@ test("a new world writes gen 5, and its ground and first place are generator 4's
 
 test("a world of generator 2 (asked for by a test; players have them in saves) writes gen 2, and its world and first place match generator 2's vectors", () => {
   const p = page();
-  p.run("newWorld(42, 2)");
+  p.run("newWorld(42)");
   assert.equal(p.run("S.gen"), 2);
   assert.equal(JSON.parse(p.store[p.KEY]).regions[0].gen, 2);
   const want = VECTORS.gens["2"].seeds.find(s => s.seed === 42), G = (({ soft, banks, ...w }) => w)(p.run("G"));
@@ -591,7 +591,7 @@ test("canStepIn on hand-built worlds", () => {
 // A new (generator 2) world on a vector seed, calm, with an expedition set out at `cell` (map in view).
 function g2At(seed, cell) {
   const p = page();
-  p.run(`newWorld(${seed}, 2); startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.range = 4; FX.lockUntil = 0;`);
+  p.run(`newWorld(${seed}); startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.range = 4; FX.lockUntil = 0;`);
   assert.equal(p.run("S.gen"), 2, "generator 2 play");
   return p;
 }
@@ -768,7 +768,7 @@ let G1P = null, G2P = null;
 // A test page may open the generators the page no longer plays (1 to 4: every save since the release is generator 5, and the page reads an earlier one as newer, read-only): the list is widened while the page boots and put back.
 const withOldGens = fn => { const was = [...W.GENS]; W.GENS.splice(0, W.GENS.length, 1, 2, 3, 4, ...was); try { return fn(); } finally { W.GENS.splice(0, W.GENS.length, ...was); } };
 const g1Page = () => G1P || (G1P = withOldGens(() => page(g1Save(), undefined, { canvas: true })));
-const g2Page = () => { if (!G2P) { G2P = page({}, undefined, { canvas: true }); G2P.run("newWorld(1, 2)"); } return G2P; };
+const g2Page = () => { if (!G2P) { G2P = page({}, undefined, { canvas: true }); G2P.run("newWorld(1)"); } return G2P; };
 const g1Map = () => { const p = g1Page();
   p.run("S.exp = null; S.phase = 'setup'; S.pins = []; S.opened = {}; S.pods = []; S.cr = []; S.signs = {}; S.skulls = {}; for (let c = 0; c < MW * MH; c++) { S.seen.rev[c] = 1; S.seen.been[c] = c === G.gate || c === G.mouth ? 1 : 0; } mapCv = null; scr.px().fill(-1); drawMap('view', 0);");
   return p; };
@@ -863,7 +863,7 @@ function synthFill(q) {
   return px;
 }
 function page48(seed = 7, levelTone = ["dark", "none", "light"], over, paint = false) {
-  const p = page({}, undefined, { canvas: true, paint }); p.run("newWorld(" + seed + ", 2)");
+  const p = page({}, undefined, { canvas: true, paint }); p.run("newWorld(" + seed + ")");
   const RGB = p.run("RGB.slice(0, 51)"), core = p.run("({ names: PALETTE.slice(0, 51).map(q => q[0]), dark: DARK.slice(0, 51), light: LIGHT.slice(0, 51), dark2: DARK2.slice(0, 51), fog: FOGLUT.slice(0, 51), fade: FADE.slice(0, 51) })");
   const table = A.paletteTable(RGB, core, synthPalette(p, over)); assert.equal(table.errors, undefined, String(table.errors));
   p.ctx.__syn = { list: VECTORS.atlas.catalogue.map(q => Object.assign({}, q, { px: synthFill(q) })), table, levelTone };
@@ -1050,8 +1050,8 @@ function place48g1(seed, cell, x, y, paint = false) {
 test("golden frames: 32 px stays byte-identical to main (the cave, a place with no atlas, the reach view)", () => {
   const frame = (p, setup) => { p.run(setup); for (let i = 0; i < 3; i++) { p.clock.t += 16; p.run(`scr.px().fill(-1); RT.key = null; render(${p.clock.t})`); } return fnv(p.run("scr").px()); };
   const p = page({}, undefined, { canvas: true, paint: true });
-  const got = {}; got.cave = frame(p, "newWorld(7, 2); startExpedition('weather', G.gate); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = G.gate; enterCave();"); assert.equal(p.run("RT.ts"), 32);
-  got.place32 = frame(p, "newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14;"); assert.equal(p.run("RT.ts"), 32);
+  const got = {}; got.cave = frame(p, "newWorld(7); startExpedition('weather', G.gate); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = G.gate; enterCave();"); assert.equal(p.run("RT.ts"), 32);
+  got.place32 = frame(p, "newWorld(7); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14;"); assert.equal(p.run("RT.ts"), 32);
   got.map = frame(p, "S.exp.patch = null; S.phase = 'map';"); assert.deepEqual(got, MAIN_FRAMES, "the cave, a place with no atlas, the reach view");
 });
 test("golden frames at 48: a place with a south face and a stair, a generator 1 place, the pawn in a place corner", () => {

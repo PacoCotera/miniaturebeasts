@@ -21,7 +21,7 @@ test("the audit: the generated places of the frozen generators 2 and 5 agree wit
 });
 
 test("a layout is one thing however it was got: built cold, from the cache, or again after the cache is cleared", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run("newWorld(7)");
   const keys = p.run("(() => { const out = []; for (let c = 0; c < MW * MH; c += 7) if (G.comp[c] && G.land[c] !== L.WATER) out.push(String(c)); return out; })()");
   const sig = (k) => p.run(`(() => { const l = layout('${k}'); return [l.tiles.join(), JSON.stringify(l.openings), JSON.stringify(l.feats), l.name, l.spawnPt.x + ',' + l.spawnPt.y, l.compId.join()].join('|'); })()`);

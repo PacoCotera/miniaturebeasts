@@ -14,7 +14,7 @@ test("#140 the place view draws no carry ring: no drawing function, no call", ()
 
 test("#140 the start pick on the map draws no amber dashed reach square", () => {
   const p = makePage({ console: "silent", canvas: true });
-  p.run("newWorld(7, 2); ensureMap();");
+  p.run("newWorld(7); ensureMap();");
   const cells = p.run("[...Array(MW * MH).keys()].filter(c => { const q = cxy(c); return q.x >= 3 && q.y >= 3 && q.x < MW - 3 && q.y < MH - 3; }).slice(0, 40)");
   p.run(`S.ui.cur = ${cells[0]}; S.ui.type = 'weather'; scr.px().fill(-1); drawMap('place', 0);`);
   const g = p.run("(() => { const s0 = cxy(S.ui.cur), r = TIER[S.tier].range; return { x0: MAP_X + (s0.x - r) * CELL, y0: MAP_Y + (s0.y - r) * CELL, x1: MAP_X + (s0.x + r + 1) * CELL - 2, y1: MAP_Y + (s0.y + r + 1) * CELL - 2 }; })()");

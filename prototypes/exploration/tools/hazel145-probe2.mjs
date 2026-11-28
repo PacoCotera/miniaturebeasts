@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { makePage } from "../tests/page-harness.mjs";
 const raw = readFileSync(process.argv[2], "utf8");
-const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
+const p = makePage({ console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
 const out = p.run(`(() => {
   const lay = curLay(), KEY = S.exp.patch.key, c = curLive().cr.find(c => c.ind && c.ind.name === 'Hazel'), free = hauntFree(lay, KEY, c);
   const names = Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k]));

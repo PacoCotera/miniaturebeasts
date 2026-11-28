@@ -25,7 +25,7 @@ const SETUP = (seed) => `(() => {
 test("#107: over 500 ticks on 20 seeds no wild mibi steps across a rim line", () => {
   let places = 0, crossings = 0, steps = 0, first = null;
   for (let seed = 1; seed <= 20; seed++) {
-    const p = makePage({ gen: 7, console: "silent" });
+    const p = makePage({ console: "silent" });
     const n = p.run(SETUP(seed)); if (!n) continue; places++;
     for (let t = 0; t < 500; t++) {
       const before = JSON.parse(p.run(`JSON.stringify(curLive().cr.map(c => [c.x, c.y, c.hide]))`));

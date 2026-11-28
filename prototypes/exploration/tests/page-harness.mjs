@@ -56,9 +56,6 @@ export const MOMENT_ART = Object.fromEntries(readdirSync(MOMENT_DIR).filter((f) 
 export function loadPage(ctx, script = SCRIPT) {
   ctx.window = ctx; if (ctx.__places === undefined) ctx.__places = PLACES; if (ctx.__walkArt === undefined) ctx.__walkArt = WALK_ART; if (ctx.__lookArt === undefined) ctx.__lookArt = LOOK_ART; if (ctx.__propArt === undefined) ctx.__propArt = PROP_ART; if (ctx.__openArt === undefined) ctx.__openArt = OPEN_ART; if (ctx.__momentArt === undefined) ctx.__momentArt = MOMENT_ART;
   for (const [mod, from, to] of BINDINGS) ctx[to] = MODS[mod][from];
-  // The page plays generator 7 only (GENS = [7]). The suites written for generator 5's generated places run on generator 5, which stays frozen in world.mjs: a page opened with
-  // `gen: 7` (makePage) or `__gen7: true` (a ctx given to loadPage) is the page as played; any other is that page with generator 5 played too and new worlds of generator 5.
-  if (!ctx.__gen7) { ctx.NEW_GEN = 5; ctx.GENS = [...new Set([...MODS["logic/world"].GENS, 5])]; }
   vm.createContext(ctx); const run = src => vm.runInContext(src, ctx); ctx.__run = run; vm.runInContext(script, ctx);
   // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
   ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
@@ -122,7 +119,7 @@ export function makePage(opts = {}) {
   const silent = { log() {}, warn() {}, error() {} };
   const cons = opts.console === "silent" ? silent : opts.console === "collect" ? { ...silent, error: e => errors.push(e) } : console;
   const D = opts.date == null ? Date : class extends Date { constructor(...a) { super(...(a.length ? a : [opts.date])); } static now() { return opts.date; } };
-  const ctx = { __gen7: true, console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
+  const ctx = { console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
     matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }), addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, innerWidth: 450, innerHeight: 600,
     requestAnimationFrame: () => opts.raf === "count" ? ++raf.n : (++raf.n, opts.raf || 0),
     performance: { now: () => clock.t }, setTimeout: (f, ms) => { clock.timers.push({ f, at: clock.t + (ms || 0) }); return clock.timers.length; }, clearTimeout: () => {},

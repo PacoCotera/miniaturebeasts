@@ -88,7 +88,7 @@ test("44 names, none repeated until the 45th Loika, none a book name, and a real
 test("the Loika is the kind with a routine base", () => { assert.equal(routineBase(0).haunts, 3); assert.equal(routineBase(1), null); });
 
 // ---------- the page ----------
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const dist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 test("on the page a Loika is at its routine's haunt at dawn and somewhere else at dusk, and moves there", () => {

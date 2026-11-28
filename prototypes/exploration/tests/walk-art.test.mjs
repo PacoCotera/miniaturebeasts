@@ -59,7 +59,7 @@ test("the page draws the desk's pieces as they are: marks and the bubble", () =>
 });
 
 test("a cliff on the full map runs on the sector's block contour: a one-pixel ink line on the block's border row and no grey face block under it (bug #61); a stair is the ramp piece at its port", () => {
-  const p = makePage({ gen: 7, console: "silent", els: true, canvas: true, raf: 1 });
+  const p = makePage({ console: "silent", els: true, canvas: true, raf: 1 });
   p.run("newWorld(14); startExpedition('weather', G.gate); S.exp.fog = null; S.exp.storm = null; for (let c = 0; c < MW * MH; c++) S.seen.rev[c] = 1;");
   // a horizontal block edge inside one place (never on a place edge): the block above raised, the block below low
   const e = p.run(`(() => { const sec = sectorHere(); for (let c = 0; c < MW * MH; c++) for (let by = 0; by < 3; by++) for (let bx = 0; bx < 4; bx++) { if (sec.lv[c * 16 + by * 4 + bx] === 1 && sec.lv[c * 16 + (by + 1) * 4 + bx] === 0) return [c, bx, by]; } return null; })()`);

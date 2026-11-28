@@ -39,7 +39,7 @@ test("a sleeper: at her bed from dusk, her bedding-down over (played, missed or 
 });
 
 for (const seed of [7, 13, 42]) {
-  const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
     for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
   // a Loika asleep at her bed (her routine says bed at that part), a clear place, no storm; the explorer stands where the test says
@@ -118,7 +118,7 @@ for (const seed of [7, 13, 42]) {
 
 test("[copy] and [art]: the new words are working words; her curled token slot holds the signed round 4 frames", () => {
   assert.ok(WORDS.ease.stirred && WORDS.habit.asleep && WORDS.habit.asleepStirred);
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   const c = JSON.parse(p.run("JSON.stringify(CURLED_LOIKA)"));
   assert.ok(c.file && c.plain.length === 2 && c.saddled.length === 2);   // signed round 4: two breathing frames, plain and saddled
 });

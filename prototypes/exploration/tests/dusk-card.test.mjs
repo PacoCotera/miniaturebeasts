@@ -30,7 +30,7 @@ test("the slots: all three point at their files; a card whose picture is not loa
 });
 
 test("the card shows once at dusk, a press passes it and is spent on it", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run(start);
   p.run(`S.day.spent = ${duskAt - 1}; advance('map', null);`);
   assert.equal(p.run("dayPart()"), "dusk");
@@ -47,7 +47,7 @@ test("the card shows once at dusk, a press passes it and is spent on it", () => 
 });
 
 test("the card shows once at night, a press passes it and is spent on it", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run(start);
   p.run(`S.day.spent = ${nightAt - 1}; advance('map', null);`);
   assert.equal(p.run("dayPart()"), "night");
@@ -65,7 +65,7 @@ test("the card shows once at night, a press passes it and is spent on it", () =>
 });
 
 test("the card shows once at dawn, when the night passes; a press passes it", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
   p.run(start);
   p.run(`S.day.spent = ${DAY.light}; advance('map', null);`);
   assert.equal(p.run("S.day.spent < " + DAY.light), true, "a fresh day started");
