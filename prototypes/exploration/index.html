@@ -1420,7 +1420,8 @@ function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given 
 }
 const newWorld = newRealm;   // the name the tests and the page's buttons call
 // The region in use, put on S (its map, its seed and generator), with the page's caches for the old one cleared. A region other than the one in hand is
-// reached through inRegion, which puts the hand back.
+// reached through inRegion, which puts the hand back. No door opens a second region yet (the owner's rule: new regions are opened by exploring alone, 140 x n cells,
+// and waits for its screen), so a realm holds one region today; this code, inRegion and seamRegion are the rule's half that is built.
 function mountRegion(id) {
   unmount(S); const R = mount(S, id);
   layoutCache.clear(); RT.reachSet = null; RT.reachKey = null; RT.mp = null; RT.key = null; mapCv = null;
