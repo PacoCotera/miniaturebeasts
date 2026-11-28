@@ -7,7 +7,7 @@
 // The unit is the REGION: the cells are written in bake order as they land (a package is usable while it grows: `done` of `order`), and a package of another rev or tile set is another id, removed once the new one is whole.
 import { REALM_REV } from '../gen7/region.mjs';
 import { PLACE_REV } from './place-store.mjs';
-import { MW, MH, cxy, cheb, passableIn } from '../logic/world.mjs';
+import { MW, MH, L, cxy, cheb, passableIn } from '../logic/world.mjs';
 import { reachCellsIn, tierOf } from '../logic/map-rules.mjs';
 import { writeBaked, readBaked } from '../../../places/src/format/baked.mjs';
 import { PACKAGE_FORMAT, PKG, heldOf } from './package-dock.mjs';
@@ -17,17 +17,21 @@ export const packageId = ({ seed, slot, v, tag = '' }) => `${PKG}f${PACKAGE_FORM
 const headKey = id => id + '#head', regionKey = id => id + '#region', cellKey = (id, c) => id + '#c' + c;
 const regionPrefix = ({ seed, slot }) => `:${seed}:${slot[0]},${slot[1]}:`;   // the part of an id that names the region, whatever its revs
 
-// The order the cells are baked in: the start place (the Companion's current place when it is out), its reach, the ring of cells next to the reach, then the rest of the region's passable cells nearest first.
+// The order the cells are baked in: the start place (the Companion's current place when it is out), its reach, the ring of cells next to the reach, then the rest of the region's cells nearest first.
+// A cell of the package is one a view can show: a place he can walk into, or the water beside one (the sea has a baked ground like the land, gen7/sea.mjs, and a Call lifts it from the shore:
+// a package without it left the Companion asking for a cell that was never made).
 // G: the region's world (world7.mjs genWorld7). from: { pos, reach } of an expedition, or { start, tier } of a world at rest (its first start, the reach counted at its tier's range).
 // Returns { cells, floor, head, reach, ring, rest }: the floor is the first `floor` cells (what a walk and an edge Call can touch from the start).
 export function bakeOrder(G, from) {
   const pass = c => passableIn(G, c), head = from.pos != null ? from.pos : from.start;
   const dist = c => cheb(cxy(c), cxy(head)), byNear = (a, b) => dist(a) - dist(b) || a - b;
+  const round = c => { const p = cxy(c), out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = p.x + dx, y = p.y + dy; if ((dx || dy) && x >= 0 && y >= 0 && x < MW && y < MH) out.push(y * MW + x); } return out; };
+  const shown = c => pass(c) || (G.land[c] === L.WATER && round(c).some(pass));
   const reachList = (from.pos != null && Array.isArray(from.reach) ? from.reach : reachCellsIn(G, head, tierOf(from.tier).range)).filter(c => c !== head && pass(c));
   const reach = [...new Set(reachList)].sort(byNear), inFloor = new Set([head, ...reach]), ring = new Set();
-  for (const c of inFloor) { const p = cxy(c); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = p.x + dx, y = p.y + dy; if (x < 0 || y < 0 || x >= MW || y >= MH) continue; const d = y * MW + x; if (!inFloor.has(d) && pass(d)) ring.add(d); } }
+  for (const c of inFloor) for (const d of round(c)) if (!inFloor.has(d) && shown(d)) ring.add(d);
   const ringL = [...ring].sort(byNear), taken = new Set([...inFloor, ...ring]), rest = [];
-  for (let c = 0; c < MW * MH; c++) if (pass(c) && !taken.has(c)) rest.push(c);
+  for (let c = 0; c < MW * MH; c++) if (shown(c) && !taken.has(c)) rest.push(c);
   rest.sort(byNear);
   return { cells: [head, ...reach, ...ringL, ...rest], floor: 1 + reach.length + ringL.length, head, reach, ring: ringL, rest };
 }

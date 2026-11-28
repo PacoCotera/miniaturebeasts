@@ -3,26 +3,33 @@
 //   a view keeps a light state per cell, and its grids can be opened ahead.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderHalfView, renderGround, PlaceGroundCache, FrameRing, lightState, GroundCache, wholeScale } from '../src/ground.mjs';
+import { renderHalfView, renderSmall, renderGround, PlaceGroundCache, FrameRing, lightState, GroundCache, wholeScale } from '../src/ground.mjs';
 import { BakedView } from '../src/page.mjs';
 import { ts, place } from './render-helpers.mjs';
 
 const core = Array.from({ length: 48 }, (_, i) => [i, i, i]);
 const mk = (w, h) => ({ width: w, height: h, getContext: () => ({ createImageData: (a, b) => ({ data: new Uint8ClampedArray(a * b * 4) }), putImageData() {} }) });
 const view = (ring = null) => new BakedView(ts, place, { core, night: 2, ox: 0, oy: 0, mkCanvas: mk, ring });
-const veilOf = (...cells) => { const v = new Uint8Array(place.w * place.h); for (const i of cells) v[i] = 1; return v; };
 
-test('the whole-place picture built in steps is the picture built at once (the cached half ground changes nothing)', () => {
-  const v = view();
-  for (const veil of [null, veilOf(0, 1, 2, place.w + 1, place.w * 5 + 3)]) {
-    const it = v.overviewSteps(veil, 0); let n = 0, r;
-    do { r = it.next(); n++; } while (!r.done);
-    assert.ok(n >= 3, 'ground, light, sprites and canopy are separate steps');
-    const light = veil ? lightState(place, { veil }) : null;
-    assert.deepEqual(Buffer.from(r.value), Buffer.from(renderHalfView(ts, place, { clockMs: 0, light, nightIndex: 2 })), 'same pixels');
-    assert.deepEqual(Buffer.from(v.overviewBuf(veil, 0)), Buffer.from(r.value), 'overviewBuf is the same picture');
-  }
-  assert.equal(v.half.redone, 1, 'the half-scale ground was rendered once for the place, whatever the veil');
+test('the place drawn small is the whole view with every second pixel kept; the veil leaves its pixels out; a view keeps the picture while its light stands', () => {
+  const s = wholeScale(place), t = s / 2, w = place.w * t, h = place.h * t, W = place.w * s;
+  const whole = renderHalfView(ts, place, { clockMs: 0 }), small = renderSmall(ts, place, s, 2, {});
+  let off = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (small[y * w + x] !== whole[(y * 2 + 1) * W + x * 2 + 1]) off++;
+  assert.equal(off, 0, 'unlit: pixel (x, y) of the small picture is pixel (2x + 1, 2y + 1) of the whole view');
+  // the west half veiled: four tiles in from the veil's edge its pixels are left out (a landmark may still stand there), and four tiles past it the picture is as it was
+  const half = place.w >> 1, veil = new Uint8Array(place.w * place.h); for (let y = 0; y < place.h; y++) for (let x = 0; x < half; x++) veil[y * place.w + x] = 1;
+  const lit = renderSmall(ts, place, s, 2, { light: lightState(place, { veil }), nightIndex: 2 });
+  let out = 0, of = 0, kept = 0, seen = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const tx = (x / t) | 0;
+    if (tx < half - 4) { of++; if (lit[y * w + x] === 0) out++; }
+    if (tx >= half + 4) { seen++; if (lit[y * w + x] === small[y * w + x]) kept++; } }
+  assert.ok(out > of * 0.97, `the veiled side is left out (${out} of ${of} pixels)`);
+  assert.equal(kept, seen, 'the seen side, away from the edge, is the unlit picture');
+  const v = view(), st = v.lightFor({ veiled: (x) => x < half, foggedFar: () => false, level: () => 0 }, 'a');
+  assert.equal(v.hasSmall(t, st), false); const cv = v.small(t, st);
+  assert.equal(v.small(t, st), cv, 'the same light: the same picture, not made again'); assert.equal(v.hasSmall(t, st), true);
+  assert.notEqual(v.small(t, v.lightFor({ veiled: () => false, foggedFar: () => false, level: () => 0 }, 'a')), cv, 'another light: another picture');
+  assert.equal(v.half.redone, 1, 'the whole-place ground was rendered once for the place, whatever the light');
 });
 
 test('the ground ring keeps each animation frame once, serves a repeat without a render, and holds to its bound', () => {
@@ -53,8 +60,14 @@ test('a view keeps a light state per cell, rebuilt only when that cell\'s bits c
   assert.notEqual(v.lightFor(fns(new Set([0])), 'a'), a, 'its bits changed: a new state');
   for (let i = 0; i < 12; i++) v.lightFor(fns(new Set([i])), 'k' + i);
   assert.ok(v.states.size <= 8, 'bounded: ' + v.states.size);
-  const st = v.lightFor(fns(new Set([3, 4])), 'x'); assert.ok(!st.eg.veil, 'the grids are not made until used');
-  v.prepareLight(st); assert.ok(st.eg.veil, 'prepareLight opens them ahead');
+  // the window's mask is part of what a state is: the same bits under another mask, or at another place in it, are another state
+  const m1 = { w: 1, h: 1, far: new Uint8Array(1), grid: new Uint8Array(16) }, m2 = { ...m1 }, withEdge = (edge) => ({ ...fns(new Set([3, 4])), edge });
+  const e1 = v.lightFor(withEdge({ mask: m1, x0: 0, y0: 0 }), 'x');
+  assert.equal(e1.edge.mask, m1, 'the state carries the mask it was asked with');
+  assert.equal(v.lightFor(withEdge({ mask: m1, x0: 0, y0: 0 }), 'x'), e1, 'the same mask at the same place: the same state');
+  const e2 = v.lightFor(withEdge({ mask: m2, x0: 0, y0: 0 }), 'x');
+  assert.notEqual(e2, e1, 'another mask: a new state');
+  assert.notEqual(v.lightFor(withEdge({ mask: m2, x0: 1, y0: 0 }), 'x'), e2, 'the mask at another place: a new state');
 });
 
 test('the half-scale ground cache is the ground at its scale', () => {
