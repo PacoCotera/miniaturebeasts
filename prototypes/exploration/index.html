@@ -931,7 +931,13 @@ function whereTeach(P) {
   if (!firstWalk() || !S.exp.patch || S.phase !== 'patch') return '';
   const W = WORDS.teachWalk, lay = curLay(); if (lay.cave) return '';
   const list = namedCells(), here = +P.key;
-  if (list.includes(here)) return !indInSight() && !curLive().cr.some(q => q.ind && (q.gone || (q.ease | 0) >= 3)) ? W.herePlace : '';
+  if (list.includes(here)) {
+    if (indInSight() || curLive().cr.some(q => q.ind && (q.gone || (q.ease | 0) >= 3))) return '';
+    // a Loika already stands in this place but too far to be met (nameSeen's reach): say which way she is, never "wait" (nobody comes to a player who keeps still)
+    let far = null; for (const q of curLive().cr) { if (!q.ind || q.hide || !awayFrom(q, P)) continue; const d = Math.max(Math.abs(q.x - P.x), Math.abs(q.y - P.y)); if (!far || d < far.d) far = { d, dx: q.x - P.x, dy: q.y - P.y }; }
+    const fd = far && dirWord(far.dx, far.dy, Math.hypot(far.dx, far.dy));
+    return fd ? W.where(LAND_NAME[G.land[here]], fd) : W.herePlace;
+  }
   const h = cxy(here); let best = null;
   for (const c of list) { const q = cxy(c), d = Math.max(Math.abs(q.x - h.x), Math.abs(q.y - h.y)); if (!best || d < best.d) best = { d, c, dx: q.x - h.x, dy: q.y - h.y }; }
   const dir = best && dirWord(best.dx, best.dy, Math.hypot(best.dx, best.dy));
