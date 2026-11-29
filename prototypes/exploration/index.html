@@ -3314,8 +3314,8 @@ function freeName(c) {
   for (let k = 0; k < LOIKA_NAMES.length; k++) { const n = loikaName(S.seed, rank + k); if (!used.has(n)) return n; }
   S.nameFull = 1; return c.ind.name;
 }
-// The one name of a Loika (rule 16d): her record in S.named, or the free name she takes at first sight; never her seeded c.ind.name read raw (it can be another's).
-function nameNow(c) { return (S.named && S.named[c.id]) || (c.ind ? freeName(c) : undefined); }
+// The one name of a Loika (rule 16d): her record in S.named, shown only once she is met; before that undefined (the words read it as "a Loika"). Never her seeded c.ind.name read raw (it can be another's).
+function nameNow(c) { return (S.named && S.named[c.id]) || undefined; }
 // A save that holds one name twice: the one met later takes the next free name, once at load, with no Log line.
 function dedupeNamed() {
   const nm = S.named; if (!nm) return;
@@ -5790,7 +5790,8 @@ function drawPatchBody(t) {
     const crown = ts === 48 && treeCanopy(lay, i, under ? 1 : 0, !lightAt && tileLight(x, y) === 3); if (crown) overlay(crown, W(x * ts + o.x + 16 - 44), H(y * ts + o.y + 16 - 58), x, y);
   }
   aboveCrowns.sort((a, b) => a.y - b.y).forEach(it => { try { it.d(); } catch (e) { frameFault(e); } });
-  for (const tg of [RT.tag, RT.tagW]) if (tg) drawTag(tagSpot(tg, { W, H, o, ts, inS, see, PX, PY }));   // the name tags, the partner's then the wild one's: the first clear of positions 1–5 (creatures, the pawn, finds, the message box and the edge tabs refused); after the crowns so a tree never hides one
+  RT.tagDrawn = [];   // what the frame drew, for the played case (#183)
+  for (const tg of [RT.tag, RT.tagW]) if (tg) { const s = tagSpot(tg, { W, H, o, ts, inS, see, PX, PY }); if (s) RT.tagDrawn.push({ name: s.name, wild: s.wild, ptr: s.ptr, panel: s.panel, ts }); drawTag(s); }   // the name tags, the partner's then the wild one's: the first clear of positions 1–5 (creatures, the pawn, finds, the message box and the edge tabs refused); after the crowns so a tree never hides one
   // pods sit above the canopy layer so they can't hide under a tree
   for (const p of S.pods) if (p.k === P.key && !p.h && p.x >= 0) { const x = p.x * ts, y = p.y * ts; if (!vis2(x, y) || !see(p.x, p.y)) continue;
     // a find your Call or partner turned up stays outlined until you take it
