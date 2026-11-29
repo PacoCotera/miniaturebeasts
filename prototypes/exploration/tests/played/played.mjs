@@ -2603,4 +2603,23 @@ it(`s49 a Call lifts the water next door as it lifts land: the lit sea runs on p
     assert.ok(e.dir !== "vertical" || e.n < 200, `no straight edge down the water: ${e.n} device pixels along ${e.dir} ${e.at} (it ran the whole view)`);
   } finally { await g.ctx.close(); }
 });
+
+// OWNER 2026-11-24/25, #180: "the probe borders are all wrong. long call and see." Design 2026-11-29 (route 1): the rims of the litter and scrub patches wander (up to 2 tiles, no straight run over 4 tiles), colours and places as they were.
+// His 180.save (seed 24, place 146): by presses, hold Call for the look-around. State only asserts the case is reached; the verdict is the still (PLAYED_SHOTS=<dir> keeps s45-<size>-call.png), looked at beside his shot-1.
+for (const size of SIZES) {
+  const tag = `${size.w}x${size.h}`;
+  it(`s45 the litter and scrub patches' rims wander in the look-around (#180, his save) [${tag}]`, async () => {
+    const g = await open(size, "180");
+    try {
+      assert.equal((await g.where()).phase, "patch", "the case is reached: his save stands in a place");
+      await g.hold("call"); await wait(3000);
+      await g.page.waitForFunction(() => { try { const m = window.__play.frames.companion.contentWindow.__mb; return ["129", "130", "145"].every((k) => m.placeHave(k)); } catch { return false; } }, null, { timeout: 90000 });
+      await wait(2500); await stable(g.page, 25000);
+      const im = await g.shot(`s45-${tag}-call`);
+      assert.ok(im.width > 0, "the still is taken");
+      await g.release(); await wait(4000); await stable(g.page, 25000);
+      await g.shot(`s45-${tag}-after`);
+    } finally { await g.ctx.close(); }
+  });
+}
 });
