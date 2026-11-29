@@ -3,15 +3,13 @@
 //   { op: 'sector', seed, slot, realm, cells? }  that region's sector (4 x 4 blocks of ground and level a place, and the realm's lines: world7.mjs sectorOfRegion), made from the realm alone, so no place is built; with cells, only those cells (the places in view), answered at once;
 //   { op: 'init', ctx }            the places kit (tile set, terrain table, layer descriptors) the cells are baked with: kept for the worker's life;
 //   { op: 'seed', seed, realm, sites, banks }  the realm this worker bakes cells of, and the sites and bank lists the page has made (the page has them already);
-//   { op: 'warm', seed }           the seed's decor, built ahead of its first place;
-//   { op: 'banks', seed, slots }   the Rupar's earth banks of these regions [[ra, rb], ...], answered { op: 'banks', banks } with the lists not yet sent;
 //   { op: 'bake', seed, slot, v, cells, first }  each cell's IR and baked place (world7.mjs bakedCell), one reply a cell, in the order asked;
 //   { op: 'ground', id, place }    a baked place's ground, rendered: its 48 px frames (one a clock step) and the whole-place picture's (places/src/ground.mjs), the pixel work the page would do a frame at a time;
 //   { op: 'land', id, inp }        the painted land of the maps (src/render/landpaint.mjs paintLand): the pixels of one painting.
 // A ground or a land that fails is answered { op, id, error }, so the page stops waiting for it and makes it itself.
 import { paintLand } from './render/landpaint.mjs';
 import { realm7, setRealm7 } from './gen7/region.mjs';
-import { decorOf, presetHollowSites, banksOfRegion, madeBanks, presetBanks } from './gen7/place.mjs';
+import { decorOf, presetHollowSites, madeBanks, presetBanks } from './gen7/place.mjs';
 import { bakedCell, sectorOfRegion } from './gen7/world7.mjs';
 import { BAKE_STAGES, WINDOW_STAGES } from './logic/waitpips.mjs';
 import { renderGround, PlaceGroundCache, wholeScale } from '../../places/src/ground.mjs';
@@ -52,12 +50,8 @@ const onmessage = e => {
       for (const r of m.banks) SENT.add(bankKey(seed, r));
       SEEDED = seed; return;
     }
-    // The slow work (warm, banks, bake) is a queue, one cell or slice a turn, so a message that arrives meanwhile is read at once: a bake with first: true (the set-out's reach, which the player waits for) goes
-    // ahead of everything queued, and the same cell asked earlier in the background list is not made twice. The rest keeps its order (the nearest cells are never held behind a slice).
-    if (m.op === 'warm') { enqueue(seed, [{ run: () => { decorOf(seed); } }]); return; }
-    if (m.op === 'banks') {
-      enqueue(seed, [{ run: () => { for (const [ra, rb] of m.slots) banksOfRegion(seed, ra, rb); post({ op: 'banks', seed, banks: newBanks(seed) }); } }]); return;
-    }
+    // The bake is a queue, one cell a turn, so a message that arrives meanwhile is read at once: a bake with first: true (the places somebody waits for) goes ahead of everything queued,
+    // and the same cell asked earlier in the order is not made twice. The rest keeps its order.
     if (m.op === 'bake') {
       enqueue(seed, m.cells.map(cell => ({ key: seed + '|' + slot + '|' + m.v + '|' + cell, run: () => {
         // each real stage but the last (the baked reply is that) is told to the page, for the wait's pips: the terrain window's own labelled stages (place.mjs F6_STAGE, a window already made tells none), then the IR
