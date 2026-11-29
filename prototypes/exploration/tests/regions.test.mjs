@@ -49,7 +49,7 @@ for (const name of FIXTURES) {
     for (const k of ["pods", "cr", "mibis", "known", "found", "met", "bay", "hold", "exp", "revealed", "visited"]) assert.deepEqual(live[k], before[k], k);
     if (before.st) for (const k of ["e", "d", "s", "tray"]) assert.deepEqual(live.st[k], before.st[k], "st." + k);
     // and the page, given that S, draws the same full map
-    p.ctx.__live = live; p.run("S = __live; layoutCache.clear(); indexCreatures();");
+    p.ctx.__live = live; p.run("setS(__live); layoutCache.clear(); indexCreatures();");
     assert.deepEqual(picture(p), pic0, "the full map, pixel for pixel");
   });
 

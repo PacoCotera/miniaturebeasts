@@ -43,7 +43,7 @@ Logic imports nothing above it. The table is `src/layers.json`; the check below 
 
 ## How the layers meet without importing upward
 
-- **State.** One module, `src/logic/state.mjs`, holds the game: the saved game `S`, the mounted region `G`, the expedition. Rules change it; every other layer only reads it. A drawing or a screen that writes game state is a defect: the write moves into a rule.
+- **State.** One module, `src/logic/state.mjs`, holds the game: the saved game `S` (the expedition is `S.exp`) and the mounted region's land `G`. They are replaced only through `setS` and `setG` (a new realm, a load, a region mount); every module imports `S` and `G` and reads them as they are now. Rules change what they hold; every other layer only reads it. A drawing or a screen that writes game state is a defect: the write moves into a rule. The first rules to stand on it are care and the carried set (`src/logic/care.mjs`).
 - **Events.** A rule never plays a sound, starts an effect, writes the save or sets a timer. It reports what happened as an event (today's `FX` notes, `fxJuice`, `fxSign` and `logEv` are this seam, half built). After each action main hands the events on: sound plays them, rendering starts their effects, persistence saves once.
 - **Time.** A rule never reads the clock. Main passes the time in (`NOW`) with each action and each frame.
 - **Screens and keys.** Interaction asks the UI which screen is open and moves its focus, and calls the rule for the action; it never draws. The frame loop in main draws after it.
@@ -104,4 +104,4 @@ Each step is one or more pull requests that move code without changing what the 
 
 - A module that moves keeps its exports; the page imports them by name until its own turn comes.
 - Drawing code that moves takes its rows in `art/draws.json` with it in the same commit: the count of drawing calls never grows by a move.
-- The tests run the page through `tests/page-harness.mjs`, which binds every name the page imports, from `src/` or from a module shared with another page (`../play/src/options.mjs`); no file exists only to pass an import on. A test of a rule imports the rule's module; only a test of the screen runs the page.
+- The tests run the page through `tests/page-harness.mjs`, which binds every name the page imports, from `src/` or from a module shared with another page (`../play/src/options.mjs`); no file exists only to pass an import on. A test of a rule imports the rule's module and gives it a save with `setS`; only a test of the screen runs the page. Node gives every page a test loads the same copy of the state module, so the harness keeps each page's `S` and `G` and puts them back before that page runs.

@@ -4,13 +4,12 @@
 //   node --test prototypes/station/tests/playtest-preset.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { playJourney, MIN, WALK_MS } from "../tools/headless.mjs";
 import * as S from "../src/state.mjs";
 import * as T from "../src/sitting.mjs";
 import { PLAYTEST, playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
-
-const PAGE = readFileSync(new URL("../../exploration/index.html", import.meta.url), "utf8");
+import { S as CS, setS } from "../../exploration/src/logic/state.mjs";
+import { setAges, mibiStage, canWalk, walkAll } from "../../exploration/src/logic/care.mjs";
 
 test("the preset is one object: the Station's settings, each a cut of a wait the game keeps in play", () => {
   const s = PLAYTEST.settings;
@@ -25,31 +24,17 @@ test("the game's own defaults are untouched, and the preset turns on from the Op
   assert.deepEqual([D.sittingWait, D.budScale, D.adultTurns, D.elderTurns, D.watchMs, D.mockDelay, D.playtest], ["hours", 1, 2, 16, 60000, 20, undefined]);
   assert.equal(playtestOn({ playtest: true }), true); assert.equal(playtestOn({ dev: true }), false); assert.equal(playtestOn({}), false); assert.equal(playtestOn(), false, "no page, no preset");
   assert.deepEqual(withPlaytest(D, false), D); assert.equal(withPlaytest(D, true).sittingWait, "minute"); assert.equal(D.sittingWait, "hours", "a copy: the defaults are not changed");
-  assert.match(PAGE, /const JUVENILE_TURNS = PLAYTEST_ON \? PLAYTEST\.settings\.adultTurns : 2, ELDER_TURNS = PLAYTEST_ON \? PLAYTEST\.settings\.elderTurns : 16;/, "the Companion keeps the game's 2 and 16 and reads the preset's under the playtest option");
-  assert.ok(!/careDay|careDayMs/.test(PAGE), "the Companion has no care day");
+  setS({ turn: 1 }); setAges(2, 16); assert.equal(mibiStage({ born: 0 }), "juvenile", "the Companion keeps the game's 2 and 16"); setAges(PLAYTEST.settings.adultTurns, PLAYTEST.settings.elderTurns); assert.equal(mibiStage({ born: 0 }), "adult", "and takes the preset's ages under the playtest option"); setAges(2, 16);
 });
 
-// the Companion's care under the preset: its own functions read out of index.html (as exploration/tests/care.test.mjs does) and run on a driven clock
-import vm from "node:vm";
-function source(name) {
-  const i = PAGE.search(new RegExp("^function " + name + "\\(", "m")); let j = PAGE.indexOf("{", i), depth = 0, q = null;
-  for (; j < PAGE.length; j++) { const c = PAGE[j]; if (q) { if (c === "\\") j++; else if (c === q) q = null; continue; } if (c === "'" || c === '"' || c === "`") q = c; else if (c === "/" && PAGE[j + 1] === "/") j = PAGE.indexOf("\n", j); else if (c === "{") depth++; else if (c === "}" && --depth === 0) return PAGE.slice(i, j + 1); }
-  throw new Error("not found: " + name);
-}
-function care(on, startMs) {
-  const clock = { t: startMs }, RealDate = Date;
-  class D extends RealDate { constructor(...a) { super(...(a.length ? a : [clock.t])); } static now() { return clock.t; } }
-  const S0 = { exp: null, turn: 5, carried: [1], mibis: [] }, log = [];
-  const names = ["bondCheck", "carriedMibis", "mibiById", "listWords", "walkAll"], canWalk = PAGE.match(/^const canWalk = .*$/m)[0];
-  const ctx = vm.createContext({ S: S0, Date: D, JUVENILE_TURNS: 1, BOND_PLAYS: 3, PLAYTEST_ON: on, PLAYTEST, logEv: (t) => log.push(t), isDocked: () => false });
-  const api = vm.runInContext(canWalk + "\n" + names.map(source).join("\n") + "\n;({ canWalk, " + names.join(", ") + " })", ctx);
-  return { ...api, S: S0, clock, log };
-}
-test("care under the preset: Play together is once a world turn, with no clock; the third bonds, after three expeditions with it carried, in play and under the preset alike", () => {
+// the Companion's care under the preset: its own rules (exploration/src/logic/care.mjs) with the preset's ages, on a driven clock
+test("care under the preset: Play together is once a world turn, with no clock; the third bonds, after three expeditions with it carried, in play and under the preset alike", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 10, 8, 12, 0, 10) });
   for (const on of [true, false]) {
-    const w = care(on, Date.UTC(2026, 10, 8, 12, 0, 10)), m = { id: 1, born: 4, plays: 0, grownTurn: null, bonded: false }; w.S.mibis.push(m);
-    assert.ok(w.walkAll()); assert.equal(w.walkAll(), null, "the second play waits for a world turn, not for a clock"); w.clock.t += 7 * 24 * 3600000; assert.equal(w.canWalk(), false, "days pass: still the same turn");
-    for (let n = 2; n <= 3; n++) { w.S.turn++; assert.ok(w.walkAll()); }
+    const m = { id: 1, name: "Dot", born: 4, plays: 0, grownTurn: null, bonded: false };
+    setS({ exp: null, turn: 5, carried: [1], mibis: [m], log: [] }); setAges(on ? PLAYTEST.settings.adultTurns : 2, on ? PLAYTEST.settings.elderTurns : 16);
+    assert.ok(walkAll()); assert.equal(walkAll(), null, "the second play waits for a world turn, not for a clock"); t.mock.timers.tick(7 * 24 * 3600000); assert.equal(canWalk(), false, "days pass: still the same turn");
+    for (let n = 2; n <= 3; n++) { CS.turn++; assert.ok(walkAll()); }
     assert.equal(m.bonded, true, "three plays bond (preset " + on + ")");
   }
 });
