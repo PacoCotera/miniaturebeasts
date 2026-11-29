@@ -901,7 +901,7 @@ function teachStep() {
   if (!ex.cargo.pods.length) { if (podShown(P.key)) return T.pod;   // her own pod, in sight
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
-  if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f))) return T.stone;
+  if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f) && onScreen(f.x, f.y))) return T.stone;   // only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
   { const wl = whereTeach(P); if (wl) return wl; }   // where she comes, in a place with none
   if (!ex.cargo.pods.length) return '';   // nothing to take home yet: no line asks for the end
   return T.end;
@@ -931,7 +931,13 @@ function whereTeach(P) {
   if (!firstWalk() || !S.exp.patch || S.phase !== 'patch') return '';
   const W = WORDS.teachWalk, lay = curLay(); if (lay.cave) return '';
   const list = namedCells(), here = +P.key;
-  if (list.includes(here)) return !indInSight() && !curLive().cr.some(q => q.ind && (q.gone || (q.ease | 0) >= 3)) ? W.herePlace : '';
+  if (list.includes(here)) {
+    if (indInSight() || curLive().cr.some(q => q.ind && (q.gone || (q.ease | 0) >= 3))) return '';
+    // a Loika already stands in this place but too far to be met (nameSeen's reach): say which way she is, never "wait" (nobody comes to a player who keeps still)
+    let far = null; for (const q of curLive().cr) { if (!q.ind || q.hide || !awayFrom(q, P)) continue; const d = Math.max(Math.abs(q.x - P.x), Math.abs(q.y - P.y)); if (!far || d < far.d) far = { d, dx: q.x - P.x, dy: q.y - P.y }; }
+    const fd = far && dirWord(far.dx, far.dy, Math.hypot(far.dx, far.dy));
+    return fd ? W.where(LAND_NAME[G.land[here]], fd) : W.herePlace;
+  }
   const h = cxy(here); let best = null;
   for (const c of list) { const q = cxy(c), d = Math.max(Math.abs(q.x - h.x), Math.abs(q.y - h.y)); if (!best || d < best.d) best = { d, c, dx: q.x - h.x, dy: q.y - h.y }; }
   const dir = best && dirWord(best.dx, best.dy, Math.hypot(best.dx, best.dy));
@@ -1904,7 +1910,7 @@ function callMap() { if (darkRefuse()) return;
 import { NOSTAND, OPPOSITE, stepCell, frontOf, faceDirOf, alongOf, awayFrom, bankTile, crossingAt, pressOn } from "./src/logic/place-rules.mjs";
 import { habKey, sleepKey, stillKey, isWary, nextHaunt, calmedBy, printFree, printMark, dewDir } from "./src/logic/wild-rules.mjs";
 import { MAT, HABIT_LINE, HOW_SHORT, ROUTINE, ROUTINE_ANY, VERB, calmWhy } from "./src/data/walk-lines.mjs";
-import { GONE_SAFE, GONE_REST, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS, BEAT_REST, BEAT_NEAR, BEAT_STEP_MS, PLANT_DECAL, BEAT_LOOK_MS, BEAT_GROOM, BEAT_GROOM_SAD, BEAT_DIP } from "./src/data/wild-tuning.mjs";
+import { GONE_SAFE, GONE_REST, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS, BEAT_REST, BEAT_NEAR, BEAT_STEP_MS, PLANT_DECAL, BEAT_LOOK_MS, BEAT_GROOM, BEAT_GROOM_SAD, BEAT_DIP, BEAT_GAP_MS, BEAT_GAP_SPAN_MS } from "./src/data/wild-tuning.mjs";
 import { NAMES as LOIKA_NAMES } from "./src/gen7/haunts.mjs";
 function curLay() { return layout(S.exp.patch.key); }
 function curLayOr() { return S.exp && S.exp.patch ? curLay() : { w: PW, h: PH }; }   // the cues and the view test may ask with no place open: the standard size
@@ -2310,11 +2316,13 @@ function hauntStep(X, c) {   // true when the routine has the creature's action
   if (!offering && (c.x !== t.x || c.y !== t.y)) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }
   return true;
 }
-// Haunts a save holds that break the 3-tile rule are chosen again by the same seeded walk (hers only; the others stand)
+// Haunts a save holds that break the 3-tile rule, or that are not all on the one ground of her place (the sites she can walk between), are chosen again by the same seeded walk (hers only; the others stand)
 function keepHaunts(live, key) {
-  for (const c of live.cr) { if (!c.ind || !c.ind.hs || hauntsApart(c.ind.hs) || c.ind.hsTried === S.turn) continue;
+  for (const c of live.cr) { if (!c.ind || !c.ind.hs || c.ind.hsTried === S.turn) continue;
+    const sites = hauntSitesWalkable(layout(key)), onGround = hs => ['water', 'grass', 'third', 'bed'].every(k => !hs[k] || sites.some(s => s.k === hs[k].k && s.x === hs[k].x && s.y === hs[k].y));
+    if (hauntsApart(c.ind.hs) && (!sites.length || onGround(c.ind.hs))) continue;
     c.ind.hsTried = S.turn; // one try a night per creature, kept or not (a small place may not fit 3 apart)
-    const sites = hauntSitesWalkable(layout(key)), hs = sites.length ? hauntsKept(S.seed, c.id, sites, c.ind.doings, S.turn, c.ind.hs) : c.ind.hs;
+    const hs = sites.length ? hauntsKept(S.seed, c.id, sites, c.ind.doings, S.turn, c.ind.hs, onGround) : c.ind.hs;
     if (hs !== c.ind.hs) { c.ind.hs = hs; delete c.ind.go; } }
 }
 function ensureLive(key) {
@@ -2845,7 +2853,7 @@ function patchAction() {
   const hn = ex.carry !== 'fruit' && live.cr.find(c => c.ind && !c.hide && (c.ease | 0) < 3 && inSight(c.x, c.y) && ((c.hb && onScreen(c.x, c.y)) || cheb(c, P) <= 2)) || null;
   if (!o) { const pr = printsReadNear(); if (pr && hn) return hers(hn); if (pr) { ACT_AT = { x: pr.mark.x, y: pr.mark.y };
     const tf = live.tf.find(q => q.x === pr.mark.x && q.y === pr.mark.y); if (tf) return { label: 'Pick up the tuft', run: () => takeTuft(tf) };   // she left a tuft here; once read, ✓ on the print picks it up through the Essence pickup (a full hold says why, takes no turn)
-    return { label: WORDS.prints.read, ctx: WORDS.prints.readCtx, run: () => { fxMsg(printsLine(pr), 3); waitTick('patch', true); } }; } }   // a print already read shows its line again, no new read; it spends the one light like any press, so time moves and ✓ is never a dead key
+    return { label: WORDS.prints.read, ctx: WORDS.prints.readCtx, run: () => fxMsg(printsLine(pr), 3) }; } }   // a print already read shows its line again, free
   const nm = sp => S.known.includes(sp) ? ' · ' + spOf(sp).name : '';
   const fruit = ex.carry === 'fruit';
   // a veiled tile: you can walk the ground you see, but what stands on it is unknown until a Call
@@ -3436,23 +3444,36 @@ function beatSay(c, b) {   // the line: queued; settleOnce puts it in only when 
   if (!S.named[c.id]) return;   // every beat says its line
   FX.beatLine = { text: WORDS.beat[b.k](S.named[c.id], b.tgt && b.tgt.cls), key };
 }
-function idleBeat(c, X, bx, by) {
+function idleBeat(c, X, bx, by, timed) {
   const ex = S.exp, live = X.live, bt = live.bt || (live.bt = {}), n = ex.actions, cur = FX.beats && FX.beats[c.id];
   if (cur) {   // an act in hand: she keeps it while she is at ease where she is; over, or lost, she rests at least 5 of his actions
     if (beatCalm(c, X) && c.x === cur.x && c.y === cur.y && beatPhase(c)) return;
-    delete FX.beats[c.id]; bt[c.id] = n + BEAT_REST + Math.floor(rnd(S.seed, c.id, n, 'beatrest') * 3);
+    delete FX.beats[c.id]; bt[c.id] = n + BEAT_REST + Math.floor(rnd(S.seed, c.id, n, 'beatrest') * 3); beatDueSet(c, n);
   }
   if (!beatCalm(c, X) || c.x !== bx || c.y !== by || !(S.named && S.named[c.id])) return;   // only a Loika he has named acts: the box names the one the tag sits on
   if (c.ind) { const hs = routineSpot(c, X.lay, X.key); if (!hs || man(hs, c) > 1) return; }   // at her haunt
-  if (bt[c.id] == null) { bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, 'beat0') * 3); return; }
-  if (n < bt[c.id]) return;
+  const due = FX.beatDue || (FX.beatDue = {});
+  if (timed) { if (due[c.id] == null) { beatDueSet(c, n); return; } if (NOW < due[c.id]) return; }   // by the clock (loop-fix-alive-1): he need not act for her to look alive
+  else { if (bt[c.id] == null) { bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, 'beat0') * 3); return; }
+    if (n < bt[c.id]) return; }
+  beatDueSet(c, n);
   bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, n, 'beatgap') * 3);   // the next try, 3 to 5 actions on (an act's end sets its rest instead)
   const near = cheb(c, X.P) <= 6, tg = beatTarget(c, X);
   const kinds = (tg ? ['groom', 'sniff', 'graze'] : []).concat(near ? ['look'] : []); if (!kinds.length) return;
-  const k = kinds[Math.floor(rnd(S.seed, c.id, n, 'beatkind') * kinds.length)], at = k !== 'look';
+  const k = kinds[Math.floor(rnd(S.seed, c.id, n, 'beatkind', (FX.beatCnt && FX.beatCnt[c.id]) | 0) * kinds.length)], at = k !== 'look';
   const b = (FX.beats || (FX.beats = {}))[c.id] = { k, at: NOW, x: c.x, y: c.y, act: n, G: at ? BEAT_STEP_MS * man(tg.stand, c) : 0, tgt: at ? tg.tgt : null, stand: at ? tg.stand : null, endAt: null };
   if (!at && X.P.x !== c.x) b.faceP = Math.sign(X.P.x - c.x);
-  beatSay(c, b);
+  if (!timed) beatSay(c, b);   // a beat the clock started is picture only: no action ends to settle a line, and a line left waiting would show in the next action's place
+}
+// the clock's next try for her: 4 to 7 s on (a beat's own hold is 2.5 s), a pure hash of the seed, her id and her count
+function beatDueSet(c, n) { const d = FX.beatDue || (FX.beatDue = {}), k = (FX.beatCnt = FX.beatCnt || {})[c.id] = ((FX.beatCnt || {})[c.id] | 0) + 1; d[c.id] = NOW + BEAT_GAP_MS + Math.floor(rnd(S.seed, c.id, n, 'beatdue', k) * BEAT_GAP_SPAN_MS); }
+// Each frame (twice a second): the wild ones of the place in view get their idle beat by the clock as well, so a place he only watches is alive every few seconds without a prompt (owner 11-29: "complete the loop"; walkthrough c-4)
+function wildLifeTick() {
+  if (S.phase !== 'patch' || RT.readOnly || RT.view || !S.exp || !S.exp.patch || (S.ui && S.ui.swap) || NOW - (RT.wlAt || -1e9) < 500) return;
+  RT.wlAt = NOW;
+  const ex = S.exp, P = ex.patch, live = ex.live && ex.live[P.key]; if (!live || !live.cr) return;
+  const X = { lay: layout(P.key), live, key: P.key, P, away: o => awayFrom(o, P) };
+  for (const c of live.cr) idleBeat(c, X, c.x, c.y, true);
 }
 // The picture a beat gives her now (a token row), or null for her idle: while she goes and comes back, before and after the hold, if she has moved, or for the beats with no picture.
 function beatTok(c, sad) {
@@ -7588,7 +7609,7 @@ function frame(t) {
   if (TEST.clock != null) t = TEST.clock;   // test hook: the page's clock held, so a frame is a still picture
   NOW = t;
   try { render(t / 1000); } catch (e) { frameFault(e); }
-  if (!(RT.making || (RT.artHold && artHeld()))) for (const tick of [warmTick, resumeHeld, panTick, placeNameExpire]) { try { tick(); } catch (e) { frameFault(e); } }   // nothing ticks under the wait screen: the places are not in
+  if (!(RT.making || (RT.artHold && artHeld()))) for (const tick of [warmTick, resumeHeld, panTick, placeNameExpire, wildLifeTick]) { try { tick(); } catch (e) { frameFault(e); } }   // nothing ticks under the wait screen: the places are not in
   expireEffects(FX, NOW, JUICE_BURST_MS, CALL_MS + 400);
   requestAnimationFrame(frame);
 }
@@ -8163,7 +8184,7 @@ else { const saved = savedRealmSeed(k => localStorage.getItem(k), COMPANION.slot
   showWait();
   realmOffPage(seed).then(yieldTurn).then(() => { RT.making = false; RT.makeMs = performance.now() - RT.makingAt; boot(saved == null ? seed : null); }); }
 // Test hooks (read-only views plus a raw capture of the offscreen frame).
-window.__mb = { onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
+window.__mb = { hauntSitesWalkable, onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
   CARD_ART, act: (k, mode) => { FX.lockUntil = 0; act(k, mode); }, menuItems, leftCounts, leftPhrase, reachCounts, stormLevel, inFog,
   syncStation, isDocked, canWalk, walk, startBlock, walkTier, walkYield, TIER_NAME, passable, stoneWarm, stormCharge, stoneCharge, explored, crossReason, canStep, edgeKind, stepCell, EDGE, borderOf, gridDecides, crossVerdict, patchStep, inRange, TEST,
   placeMark, cellMark, MARK_SIZES, L, C, RGB, landImage, reachGeom, fogEdgeReady: () => !!FOGEDGE, capture: () => scr.toDataURL("image/png"), camNow: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts); }, camStep: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts, true); }, startView, endView, FOGV, cellFog, get msg() { return FX.msg; }, carriedMibis, partnerMibi, canSend, energyInReach, 

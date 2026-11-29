@@ -153,9 +153,9 @@ for (const seed of [7, 13]) {
     assert.ok(!out.none, "at midday she has left a haunt of the morning");
     assert.equal(out.label, WORDS.prints.read, JSON.stringify(out));
     assert.equal(out.prints.length, 1, "one read for each haunt each day: a second run of the action leaves the one read");
-    assert.equal(out.again.prints, 0, "the second run adds no read"); assert.equal(out.again.light, 1, "the second run spends the one light like any press (time moves): " + JSON.stringify(out));
+    assert.equal(out.again.prints, 0, "the second run adds no read"); assert.equal(out.again.light, 0, "the second run spends no light: " + JSON.stringify(out));
     assert.ok(out.pages && Object.keys(out.pages).includes(out.part), "her page gains that haunt at that part of day");
-    assert.equal(out.dData, 0); assert.equal(out.dSamples, 0, "habits-out-build-1: the prints give no keepsake"); assert.equal(out.dTufts, 0, "no tuft is left"); assert.ok(out.line.endsWith(" · her page has it"), out.line); assert.equal(out.dNotes, 0, "not a habit note"); assert.equal(out.light, 2, "the read and its re-view: one light each");
+    assert.equal(out.dData, 0); assert.equal(out.dSamples, 0, "habits-out-build-1: the prints give no keepsake"); assert.equal(out.dTufts, 0, "no tuft is left"); assert.ok(out.line.endsWith(" · her page has it"), out.line); assert.equal(out.dNotes, 0, "not a habit note"); assert.equal(out.light, 1, "one action");
     assert.deepEqual(p.errors, []);
   });
 }
