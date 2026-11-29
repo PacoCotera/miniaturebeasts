@@ -6,7 +6,7 @@
 // PACKAGE_FORMAT 2: a package cell is the .mbplace bytes (place format 2). Format 1 (the object record { ir, place }) is another id, never read as bytes: it is rebaked at the Station and taken at the next seat.
 export const PACKAGE_FORMAT = 2, PKG = 'pkg7:';
 
-// The browser's store, for the Station, the Companion and the play shell alike: its own IndexedDB database ('mb-packages', store 'kv'). { get, set, del, keys }; tests give a Map-backed one.
+// The browser's store, for the Station, the Companion and the play shell alike: its own IndexedDB database ('mb-packages', store 'kv'), so nothing of the place store's list can evict it. { get, set, del, keys }; tests give a Map-backed one.
 export async function idbKv() {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('mb-packages'); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
   const run = (mode, f) => new Promise((ok, no) => { const tx = db.transaction('kv', mode), r = f(tx.objectStore('kv')); tx.oncomplete = () => ok(r.result); tx.onerror = tx.onabort = () => no(tx.error); });

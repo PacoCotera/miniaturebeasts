@@ -1,23 +1,26 @@
-// The package's id carries a hash of the tile set files: places baked before a tile-set change are another package, never read after it (owner bugs #127-#129).
+// The cached places' key carries a hash of the tile set files: a cache written before a tile-set change is never read after it (owner bugs #127-#129).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placesTag } from '../src/store/place-store.mjs';
-import { packageId } from '../src/store/package-store.mjs';
+import { placesTag, placesTagSet, storeKey } from '../src/store/place-store.mjs';
 
 const ts = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]), ter = new Uint8Array([9, 9, 9]), lay = new Uint8Array([7, 7]);
-const id = tag => packageId({ seed: 12345, slot: [2, 3], v: 4, tag });
+const args = [12345, [2, 3], 4, 17];
 
-test('a changed tile set changes the id: the old package is not found, the region is baked again', () => {
-  const kept = new Map();                                    // stands in for the browser's store
-  kept.set(id(''), 'baked with no hash');
-  assert.equal(kept.get(id(placesTag(ts, ter, lay))), undefined, 'a package from before the hash is not reused');
+test('a changed tile set changes the key: the old cache is not found, the place is baked again', () => {
+  const cache = new Map();                                   // stands in for IndexedDB
+  placesTagSet('');                                          // a cache from before the hash existed (as before PR 514)
+  cache.set(storeKey(...args), { ir: 1, place: 1 });
+  placesTagSet(placesTag(ts, ter, lay));
+  assert.equal(cache.get(storeKey(...args)), undefined, 'old-key cache is not reused');
   const tweaked = ts.slice(); tweaked[3] ^= 1;               // one changed byte in one tile
-  kept.set(id(placesTag(ts, ter, lay)), 'baked with this tile set');
-  assert.equal(kept.get(id(placesTag(tweaked, ter, lay))), undefined, 'a modified tile set does not meet the older package');
+  cache.set(storeKey(...args), { ir: 2, place: 2 });
+  placesTagSet(placesTag(tweaked, ter, lay));
+  assert.equal(cache.get(storeKey(...args)), undefined, 'a modified tile set does not meet the older cache');
 });
 
-test('the same tile set gives the same id: a normal load finds its package', () => {
-  assert.equal(id(placesTag(ts.slice(), ter.slice(), lay.slice())), id(placesTag(ts, ter, lay)));
+test('the same tile set gives the same key: a normal load reuses its cache', () => {
+  placesTagSet(placesTag(ts, ter, lay)); const a = storeKey(...args);
+  placesTagSet(placesTag(ts.slice(), ter.slice(), lay.slice())); assert.equal(storeKey(...args), a);
 });
 
 test('each file counts, and where one ends and the next begins', () => {
