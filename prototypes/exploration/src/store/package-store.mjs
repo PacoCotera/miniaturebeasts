@@ -12,7 +12,7 @@ import { writeBaked, readBaked } from '../../../places/src/format/baked.mjs';
 import { PACKAGE_FORMAT, PKG, heldOf } from './package-dock.mjs';
 export { PACKAGE_FORMAT, heldOf, idbKv, shaOfBytes } from './package-dock.mjs';   // the dock record's page side, the browser's store and the sha (no imports there, so the play shell can read it)
 // PLACE_REV names the generator's place output: bump it with any change to src/gen7, src/gen7/bake7.mjs or the tile set. It is part of a package's id, so a package of another rev is another package.
-export const PLACE_REV = 6;
+export const PLACE_REV = 7;
 export const cellOfBytes = readBaked;   // the one read path: the bytes to the { ir, place } layout() reads
 export const packageId = ({ seed, slot, v, tag = '' }) => `${PKG}f${PACKAGE_FORMAT}.${REALM_REV}.${PLACE_REV}${tag ? '.' + tag : ''}:${seed}:${slot[0]},${slot[1]}:${v}`;   // the format is in the id: a package of another format is another package
 const headKey = id => id + '#head', regionKey = id => id + '#region', cellKey = (id, c) => id + '#c' + c;
