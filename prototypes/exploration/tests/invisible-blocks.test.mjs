@@ -31,7 +31,7 @@ test("a step refused because a tree or stone stands on the neighbour's first row
   p.run("newWorld(2668471853); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   // cell 3,1 east edge tile 23,8: the next cell's first column holds a blocking prop at row 8
   p.run("S.exp.pos = 1 * 16 + 3; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 23; S.exp.patch.y = 8;");
-  assert.equal(p.run("crossLanding('right')"), null, "the step across is refused");
+  assert.ok(p.run("crossVerdict('right').why"), "the step across is refused");
   const said = String(p.run("crossBlockWords('right')"));
   assert.ok(!/Cliff/.test(said) && /in the way|Steep rock|Water/.test(said), said);
 });
@@ -39,6 +39,6 @@ test("a step refused because a tree or stone stands on the neighbour's first row
 test("a level change at a border with no cliff drawn is a slope and walks (design 2026-11-18; seed 9 cell 1,7 east edge tile 23,21)", () => {
   const p = makePage({ console: "silent" });
   p.run("newWorld(9); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
-  const r = p.run("(() => { const a = layout('113'), b = layout('114'); return { raised: [!!a.raisedFn(23, 21), !!b.raisedFn(0, 21)], free: !T_BLOCK[a.tiles[21 * a.w + 23]] && !T_BLOCK[b.tiles[21 * b.w]], lands: landingOf(a, b, 'right', 23, 21), open: tileSide(113, 'right').mask[21] }; })()");
+  const r = p.run("(() => { const a = layout('113'), b = layout('114'); return { raised: [!!a.raisedFn(23, 21), !!b.raisedFn(0, 21)], free: !T_BLOCK[a.tiles[21 * a.w + 23]] && !T_BLOCK[b.tiles[21 * b.w]], lands: landingOf(a, b, 'right', 23, 21), open: borderOf(113, 'right').mask[21] }; })()");
   assert.equal(JSON.stringify(r), JSON.stringify({ raised: [false, true], free: true, lands: { x: 0, y: 21 }, open: 1 }));
 });
