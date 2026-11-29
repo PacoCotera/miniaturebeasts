@@ -1,17 +1,18 @@
-// The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database
-// (never the place store's LRU, PLACE_KEEP never touches it). The Station makes it (station/src/package-baker.mjs); the Companion plays from it (place-store.mjs packageUse).
-//   header   { format, id, seed, slot, v, realmRev, placeRev, tag, order: [cells in bake order], floor: n, done, whole, sha: { cell: sha256 hex }, ms: { floor, whole } }
+// The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database. It is the one source of a region's places: the Station makes it
+// (package-baker.mjs, wired by station/src/package-baker.mjs) and, where it is not whole, so does the Companion (place-store.mjs packageMake), which plays from it (packageUse).
+//   header   { format, id, seed, slot, v, realmRev, placeRev, tag, order: [cells in bake order], floor: n, done, whole, water (the order names the water beside the land too), sha: { cell: sha256 hex }, ms: { floor, whole } }
 //   a cell   the .mbplace bytes DEFLATED (a zlib stream; deflateCell / inflateCell below; the header's sha is of the inflated bytes) (a Uint8Array, place format 2: the place and the bake's hold outputs, places/src/format/baked.mjs). The Station writes them; the Companion reads them through readBaked into the
 //            { ir, place } object that layout() (adapt7.mjs) reads (place-store.mjs packageRead), the one read path. The header's sha256 of a cell is the bytes' own.
 //   region   { sites, banks }: the Hollow Tree sites and earth banks the worker sends with its cells
 // The unit is the REGION: the cells are written in bake order as they land (a package is usable while it grows: `done` of `order`), and a package of another rev or tile set is another id, removed once the new one is whole.
 import { REALM_REV } from '../gen7/region.mjs';
-import { PLACE_REV } from './place-store.mjs';
 import { MW, MH, L, cxy, cheb, passableIn } from '../logic/world.mjs';
 import { reachCellsIn, tierOf } from '../logic/map-rules.mjs';
 import { writeBaked, readBaked } from '../../../places/src/format/baked.mjs';
 import { PACKAGE_FORMAT, PKG, heldOf } from './package-dock.mjs';
 export { PACKAGE_FORMAT, heldOf, idbKv, shaOfBytes } from './package-dock.mjs';   // the dock record's page side, the browser's store and the sha (no imports there, so the play shell can read it)
+// PLACE_REV names the generator's place output: bump it with any change to src/gen7, src/gen7/bake7.mjs or the tile set. It is part of a package's id, so a package of another rev is another package.
+export const PLACE_REV = 7;
 export const cellOfBytes = readBaked;   // the one read path: the bytes to the { ir, place } layout() reads
 export const packageId = ({ seed, slot, v, tag = '' }) => `${PKG}f${PACKAGE_FORMAT}.${REALM_REV}.${PLACE_REV}${tag ? '.' + tag : ''}:${seed}:${slot[0]},${slot[1]}:${v}`;   // the format is in the id: a package of another format is another package
 const headKey = id => id + '#head', regionKey = id => id + '#region', cellKey = (id, c) => id + '#c' + c;
@@ -54,13 +55,15 @@ export const readRegion = (kv, id) => kv.get(regionKey(id));
 
 // The package for this region at these revs: its header (whole or not), or null. A header of another format is not it.
 export async function findPackage(kv, meta) { const h = await readHeader(kv, packageId(meta)); return h && h.format === PACKAGE_FORMAT ? h : null; }
+// Every cell of the region's order is in. A header written before the order named the water (no `water`) is not whole: its land cells are kept and the water is added (openPackage).
+export const isWhole = h => !!h.whole && !!h.water && h.done >= h.order.length;
 
 // Starts (or goes on with) a package: a header already there for the id keeps the cells it has (a cell is the same wherever it stands in the order), and takes this order; else a new one is written.
 // Returns the handle the writers take; `todo` is the cells of the order not yet in, in order.
 export async function openPackage(kv, meta, order, now = () => performance.now()) {
   const id = packageId(meta), had = await readHeader(kv, id), keep = had && had.format === PACKAGE_FORMAT && Object.keys(had.sha).every(c => order.cells.includes(+c));
-  const header = keep ? { ...had, order: order.cells, floor: order.floor, done: order.cells.filter(c => c in had.sha).length, whole: false }
-    : { format: PACKAGE_FORMAT, id, seed: meta.seed, slot: meta.slot, v: meta.v, realmRev: REALM_REV, placeRev: PLACE_REV, tag: meta.tag || '', order: order.cells, floor: order.floor, done: 0, whole: false, sha: {}, ms: {}, at: Date.now() };
+  const header = keep ? { ...had, order: order.cells, floor: order.floor, done: order.cells.filter(c => c in had.sha).length, whole: false, water: true }
+    : { format: PACKAGE_FORMAT, id, seed: meta.seed, slot: meta.slot, v: meta.v, realmRev: REALM_REV, placeRev: PLACE_REV, tag: meta.tag || '', order: order.cells, floor: order.floor, done: 0, whole: false, water: true, sha: {}, ms: {}, at: Date.now() };
   if (!keep) for (const k of await kv.keys()) if (typeof k === 'string' && k.startsWith(id + '#c')) await kv.del(k);
   delete header.ms.whole;
   await kv.set(headKey(id), header);

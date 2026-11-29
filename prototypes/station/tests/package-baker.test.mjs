@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wantOf, bakePackage } from "../src/package-baker.mjs";
+import { wantOf, bakePackage } from "../../exploration/src/store/package-baker.mjs";
 import * as store from "../../exploration/src/store/package-store.mjs";
 import { memKv } from "../../exploration/src/store/package-store.mjs";
 import * as W7 from "../../exploration/src/gen7/world7.mjs";
@@ -13,6 +13,7 @@ import { realm7 } from "../../exploration/src/gen7/region.mjs";
 import { decorSites, madeBanks } from "../../exploration/src/gen7/place.mjs";
 import { placesTag } from "../../exploration/src/store/place-store.mjs";
 import { readTileSet } from "../../places/src/format/read.mjs";
+import { L } from "../../exploration/src/logic/world.mjs";
 
 const R = new URL("../../", import.meta.url), bytes = (p) => new Uint8Array(readFileSync(new URL(p, R)));
 const tsB = bytes("places/baked/ninja-test.mbtiles"), terB = bytes("places/baked/terrain.json"), layB = bytes("exploration/art/gen7/layers.json");
@@ -23,7 +24,7 @@ const SELF = { postMessage: (m) => setImmediate(() => cur && cur.onmessage && cu
 globalThis.self = SELF; await import("../../exploration/src/worker.mjs");
 let cur = null;
 const makeWorker = () => (cur = { onmessage: null, onerror: null, postMessage: (m) => setImmediate(() => SELF.onmessage({ data: m })), terminate() { cur = null; } });
-const deps = (kv, extra = {}) => ({ store, kv, kit, makeWorker, now: () => performance.now(), realm: async (seed) => { realm7(seed); }, world: { genWorld7: W7.genWorld7, realm7, decorSites, madeBanks }, ...extra });
+const deps = (kv, extra = {}) => ({ store, kv, kit, makeWorker, lock: (name, run) => run(), now: () => performance.now(), realm: async (seed) => { realm7(seed); }, world: { genWorld7: W7.genWorld7, realm7, decorSites, madeBanks }, ...extra });
 
 const saves = {
   "seed 36 (his #136 save, out at 89)": JSON.parse(readFileSync(new URL("./fixtures/package-save-136.json", import.meta.url), "utf8")),
@@ -40,6 +41,7 @@ for (const [name, sv] of Object.entries(saves)) {
     assert.deepEqual(order.cells.slice(1, 1 + order.reach.length), order.reach);
     assert.deepEqual(order.cells.slice(1 + order.reach.length, order.floor), order.ring);
     assert.deepEqual(order.cells.slice(order.floor), order.rest);
+    assert.ok(order.cells.every((c) => G.land[c] !== L.CLIFF), "a cliff cell has no place");
     if (want.exp) assert.deepEqual([...order.reach].sort((a, b) => a - b), want.exp.reach.filter((c) => c !== order.head).sort((a, b) => a - b), "the expedition's own reach");
     assert.ok(order.ring.length > 0 && order.ring.every((c) => !order.reach.includes(c) && c !== order.head));
     const d = (c) => Math.max(Math.abs((c % 16) - (order.head % 16)), Math.abs(((c / 16) | 0) - ((order.head / 16) | 0)));
@@ -77,6 +79,30 @@ test("the package is written as the cells land, resumes where it was, and the ol
   assert.equal((await store.findPackage(kv, { seed: want.seed, slot: want.slot, v: want.v, tag: kit.tag })).whole, true);
   assert.equal(await store.findPackage(kv, { ...oldMeta, tag: "other" }), null, "a changed tile set is a package of its own");
   assert.equal(old.v, want.v);
+});
+
+test("a package made whole before the order named the water is not whole: its land cells stay and the water is added", async () => {
+  const kv = memKv(), want = wantOf(saves["a fresh world (seed 7, at rest)"], biomeVersion), meta = { seed: want.seed, slot: want.slot, v: want.v, tag: kit.tag }, id = store.packageId(meta);
+  realm7(want.seed);
+  const G = W7.genWorld7(want.seed, want.slot), order = store.bakeOrder(G, { start: G.spawns[0], tier: 1 }), wet = (c) => G.land[c] === L.WATER && !G.ford[c], land = order.cells.filter((c) => !wet(c)), water = order.cells.filter(wet);
+  assert.ok(water.length > 0, "the region has water beside its land");
+  const h = await store.openPackage(kv, meta, { cells: land, floor: order.floor });
+  for (const c of land) await store.putCell(h, c, new Uint8Array([1]), "x");
+  assert.equal(await store.finishPackage(h), true);
+  const old = await store.findPackage(kv, meta); delete old.water; await kv.set(id + "#head", old);   // the header as an earlier build left it
+  assert.equal(store.isWhole(old), false);
+  const r = await bakePackage(want, deps(kv));
+  assert.equal(r.how, "baked"); assert.equal(r.whole, true); assert.equal(store.isWhole(r.header), true); assert.equal(r.header.done, order.cells.length);
+  for (const c of land.slice(0, 4)) assert.deepEqual(await store.readCell(kv, id, c), new Uint8Array([1]), "land cell " + c + " is the one it had");
+  for (const c of water) assert.ok((await store.readCell(kv, id, c)).length > 1, "water cell " + c + " is baked");
+  assert.equal((await bakePackage(want, deps(kv))).how, "current", "a second ask bakes nothing");
+});
+
+test("the baker runs under the package's lock, one name a package", async () => {
+  const kv = memKv(), want = wantOf(saves["a fresh world (seed 7, at rest)"], biomeVersion), names = []; let inside = 0;
+  realm7(want.seed);
+  await bakePackage(want, deps(kv, { limit: 1, lock: async (name, run) => { names.push(name); inside++; try { return await run(); } finally { inside--; } } }));
+  assert.deepEqual(names, ["mb-package:" + store.packageId({ seed: want.seed, slot: want.slot, v: want.v, tag: kit.tag })]); assert.equal(inside, 0);
 });
 
 test("wantOf reads the region from the save; no generator 7 world, no package", () => {

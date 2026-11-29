@@ -33402,7 +33402,7 @@ function DockScreen({ api }) {
   api.setS = setS;
   api.openIt = (on = true) => setOpen(on);
   api.paintTo = (src) => {
-    for (const cv of [mini.current, big.current]) if (cv && src) {
+    for (const cv of [big.current]) if (cv && src) {
       const g2 = cv.getContext("2d");
       g2.imageSmoothingEnabled = true;
       g2.drawImage(src, 0, 0, cv.width, cv.height);
@@ -33415,7 +33415,13 @@ function DockScreen({ api }) {
     api.onOpenChange && api.onOpenChange(v);
   }, children: [
     /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(dist_exports4.Trigger, { id: "dockScreenBtn", className: "ctl" + (box2 ? "" : " hidden"), style, "aria-label": NAME2, title: NAME2, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("canvas", { ref: mini, width: 184, height: 66, className: "dsmini" }),
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("span", { className: "dsmini", "data-docked": s2.docked ? "1" : "0", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("svg", { className: "dsglyph", width: "14", height: "18", viewBox: "0 0 14 18", "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("rect", { x: "1", y: "1", width: "12", height: "16", rx: "1.5", fill: "none", stroke: "currentColor", strokeWidth: "1.5" }),
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("path", { d: "M4 6.5h6M4 10.5h6", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "dsword", children: s2.docked ? "Docked" : "Out" })
+      ] }),
       s2.hand ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "swdot dsdot", "aria-hidden": "true" }) : null
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(dist_exports4.Portal, { children: [
