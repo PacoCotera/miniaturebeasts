@@ -591,7 +591,7 @@ test("canStepIn on hand-built worlds", () => {
 // A new (generator 2) world on a vector seed, calm, with an expedition set out at `cell` (map in view).
 function g2At(seed, cell) {
   const p = page();
-  p.run(`TEST.calm = true; newWorld(${seed}, 2); startExpedition('weather', ${cell}); S.exp.fog = null; S.exp.range = 4; FX.lockUntil = 0;`);
+  p.run(`newWorld(${seed}, 2); startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.range = 4; FX.lockUntil = 0;`);
   assert.equal(p.run("S.gen"), 2, "generator 2 play");
   return p;
 }
@@ -993,7 +993,7 @@ test("the wood place's T.DARK lawn receives the cast shadow, darkened after it",
 // ---- 48 px places on the page: anchor, camera, palette, edges, overrides ----
 function place48(seed, cell, x, y, setup = "", over, paint = false) {
   const p = page48(seed, undefined, over, paint);
-  p.run(`TEST.calm = true; startExpedition('weather', ${cell}); S.exp.fog = null; S.exp.storm = null; FX.lockUntil = 0; S.exp.pos = ${cell}; enterPatch(); S.exp.patch.x = ${x}; S.exp.patch.y = ${y};
+  p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; FX.lockUntil = 0; S.exp.pos = ${cell}; enterPatch(); S.exp.patch.x = ${x}; S.exp.patch.y = ${y};
     S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff); ${setup}`);
   return p;
 }
@@ -1044,14 +1044,14 @@ const GOLDEN48 = { faceStair: 1210323685, gen1: 3991414949, corner: 1880541008 }
 function place48g1(seed, cell, x, y, paint = false) {
   const p = page48(seed, undefined, undefined, paint);
   p.run(`layoutCache.clear(); RT.reachSet = null; RT.reachKey = null; G = genWorld(${seed}, 1); S = worldFields(${seed}, 1); const life = genLife(${seed}); S.cr = life.cr; S.pods = life.pods; indexCreatures();
-    TEST.calm = true; startExpedition('weather', ${cell}); S.exp.fog = null; S.exp.storm = null; FX.lockUntil = 0; S.exp.pos = ${cell}; enterPatch(); S.exp.patch.x = ${x}; S.exp.patch.y = ${y}; S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff);`);
+    startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; FX.lockUntil = 0; S.exp.pos = ${cell}; enterPatch(); S.exp.patch.x = ${x}; S.exp.patch.y = ${y}; S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff);`);
   return p;
 }
 test("golden frames: 32 px stays byte-identical to main (the cave, a place with no atlas, the reach view)", () => {
   const frame = (p, setup) => { p.run(setup); for (let i = 0; i < 3; i++) { p.clock.t += 16; p.run(`scr.px().fill(-1); RT.key = null; render(${p.clock.t})`); } return fnv(p.run("scr").px()); };
   const p = page({}, undefined, { canvas: true, paint: true });
-  const got = {}; got.cave = frame(p, "TEST.calm = true; newWorld(7, 2); startExpedition('weather', G.gate); S.exp.fog = null; S.exp.storm = null; S.exp.pos = G.gate; enterCave();"); assert.equal(p.run("RT.ts"), 32);
-  got.place32 = frame(p, "TEST.calm = true; newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14;"); assert.equal(p.run("RT.ts"), 32);
+  const got = {}; got.cave = frame(p, "newWorld(7, 2); startExpedition('weather', G.gate); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = G.gate; enterCave();"); assert.equal(p.run("RT.ts"), 32);
+  got.place32 = frame(p, "newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14;"); assert.equal(p.run("RT.ts"), 32);
   got.map = frame(p, "S.exp.patch = null; S.phase = 'map';"); assert.deepEqual(got, MAIN_FRAMES, "the cave, a place with no atlas, the reach view");
 });
 test("golden frames at 48: a place with a south face and a stair, a generator 1 place, the pawn in a place corner", () => {
@@ -1452,7 +1452,7 @@ test("start-pick header at T10: 'Expedition N' and the note, unclipped up to Exp
 
 test("bottom line in a place: the place's state leads the middle and is never dropped; the place name goes before the take kinds; after a Call it stays with Wait · Leave", () => {
   const p = inPlace(); p.run("FX.hintNote = null;");   // the first-place control hint would lead the middle; this test is about the usual words
-  p.run("TEST.exploreHere(); leftItems = () => [{ k: 'charge', x: S.exp.patch.x + 4, y: S.exp.patch.y }, { k: 'warm', x: S.exp.patch.x + 6, y: S.exp.patch.y }];");   // the place is walked; two takeables, a charge the nearer
+  p.run("exploreHere(); leftItems = () => [{ k: 'charge', x: S.exp.patch.x + 4, y: S.exp.patch.y }, { k: 'warm', x: S.exp.patch.x + 6, y: S.exp.patch.y }];");   // the place is walked; two takeables, a charge the nearer
   const land = p.run("LAND_NAME[curLay().land]"), L = p.run("lineFor()");
   assert.match(L.ok, /^(Face the |Way back|Keep still)/, "facing nothing the ✓ word turns toward the next thing or keeps still, never Wait"); assert.equal(L.back, "Leave");
   const sv = p.run("placeLine(curLay(), S.exp.patch)"), svN = p.run("placeLine(curLay(), S.exp.patch, true)"), short = p.run("placeState(curLay())");
@@ -1463,7 +1463,7 @@ test("bottom line in a place: the place's state leads the middle and is never dr
   // before the place is walked: only what is there to take, and "nothing in sight to take" when nothing is
   p.run("S.seen.walked = {}; S.seen.tile[curLay().key] = new Array(curLay().h).fill(0);"); const L0 = p.run("lineFor()");
   for (const c of JSON.parse(JSON.stringify(L0.ctx))) assert.doesNotMatch(c, /explored/, c);
-  p.run("TEST.exploreHere();");
+  p.run("exploreHere();");
   // after a Call, drawn: the name and the count stay (the kinds drop first when they do not fit)
   p.key("call"); p.run("S.phase = 'patch'; FX.msg = '';");
   const L2 = p.run("lineFor()"); assert.match(L2.ok, /^(Face the |Way back|Keep still)/);
@@ -1548,7 +1548,7 @@ test("the Call sign never joins another message; it is spent only when it is dra
 });
 
 test("walk B2: after the find the band names the nearest takeable and its way, then how many more (1, 2 and 4 takeables); nothing left says so", () => {
-  const p = inPlace(); p.run("FX.hintNote = null; TEST.exploreHere();");
+  const p = inPlace(); p.run("FX.hintNote = null; exploreHere();");
   const items = n => `leftItems = () => [${[0, 1, 2, 3].slice(0, n).map(k => `{ k: ['dew', 'pod', 'tuft', 'charge'][${k}], x: S.exp.patch.x - 4 - ${k}, y: S.exp.patch.y }`).join(", ")}];`;
   p.run(items(1)); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west");
   p.run(items(2)); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west · 1 more to take");
@@ -1592,7 +1592,7 @@ test("fruit in hand: ✓ presses only on a stone, a rock or a tree; anything els
 });
 
 test("finds: fruit and an unlit beacon are not takes; a place with a full cup reads 1 to take, and is done once the cup is taken", () => {
-  const p = inPlace(); p.run("FX.hintNote = null; TEST.exploreHere(); S.pods = S.pods.filter(q => q.k !== S.exp.patch.key);");
+  const p = inPlace(); p.run("FX.hintNote = null; exploreHere(); S.pods = S.pods.filter(q => q.k !== S.exp.patch.key);");
   const at = (k, dx) => `{ k: '${k}', x: S.exp.patch.x - ${dx}, y: S.exp.patch.y }`;
   p.run(`leftItemsAll = () => [${at('fruit', 3)}, ${at('fruit', 4)}, ${at('beacon', 5)}, ${at('dew', 6)}];`);
   assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west", "only the cup counts");

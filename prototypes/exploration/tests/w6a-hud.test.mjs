@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makePage } from "./page-harness.mjs";
 
-const start = (seed = 13) => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`); return p; };
+const start = (seed = 13) => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`); return p; };
 
 test("the HUD light strip is gone: no light frame is loaded or drawn, the day bar is the clock", () => {
   const src = readFileSync(new URL("../index.html", import.meta.url), "utf8");

@@ -314,7 +314,6 @@ New pods hatch as juveniles (at home until taken, too young for the Probe), grow
 - Wait's report looks at the creatures in view, the storm, the fog bank and dew cups; it says at most two creature changes.
 - Abilities come from species, not traits. Creatures are the signed species tokens (see below), not drawn in code. The island across the fast water can't be reached.
 - Buried pods lie 3–6 tiles from where you first enter a place.
-- `__mb.TEST.calm` (test hook only) starts expeditions without a storm, to measure calm expeditions.
 
 ## Measured with scripted play (seeds 7, 13, 42): history, before quarters went out (C10); the walk-to-the-heart bot is "Pacing and the first trip" above
 
@@ -335,7 +334,7 @@ The reach holds 15, 18 and 25 cells on the three seeds; a scout spends about 33�
 
 - **Warm supply** *(the earlier range; now 6–8, see below)*: 3–5 warm stones in reach every expedition (30 of 30: twelve with 3, ten with 4, eight with 5), none visible on arrival without a Call.
 - **Energy at the expedition's end per calm expedition** (no storm; 30 expeditions, five in a row per world, median 226 actions): mean 2.4, median 2, range 0–6; 2 of 30 brought none. The bot drew a median of 1 warm stone; the rest is charge left by earlier storms. Before the pick leaned toward the start, the same supply gave a median of 1.
-**Warm stones 6 to 8 ([research economy](../../design/proposals/research-economy.md) §9).** The scripted bot that took the numbers above is not in the repository, so the new supply was measured on the page itself: 30 fresh worlds, the first calm expedition of each (`__mb.TEST.calm`), the warm stones the expedition stores (`S.exp.warm`) against its reach. The draw is modelled the way the bot's walks went (6 or 7 of the reach's cells entered, 200 random choices per expedition, 6,000 in all); the model is checked first on the old range, where it gives a median of 1 warm stone drawn (mean 1.4), the same as the bot's measured median of 1.
+**Warm stones 6 to 8 ([research economy](../../design/proposals/research-economy.md) §9).** The scripted bot that took the numbers above is not in the repository, so the new supply was measured on the page itself: 30 fresh worlds, the first expedition of each with its storm taken out of the state at set-out, the warm stones the expedition stores (`S.exp.warm`) against its reach. The draw is modelled the way the bot's walks went (6 or 7 of the reach's cells entered, 200 random choices per expedition, 6,000 in all); the model is checked first on the old range, where it gives a median of 1 warm stone drawn (mean 1.4), the same as the bot's measured median of 1.
 
 | | Warm in reach | Warm drawn (6 or 7 cells entered) | Never none | Two or more | Three or more |
 | --- | --- | --- | --- | --- | --- |

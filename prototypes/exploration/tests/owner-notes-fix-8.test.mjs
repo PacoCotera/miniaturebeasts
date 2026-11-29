@@ -5,12 +5,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const SETUP = "TEST.calm = true; newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
+const SETUP = "newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
 
 test("#90 a Call at the edge lifts tiles in the next place, and the held view draws exactly those lit; with no Call the neighbour stays wholly veiled", () => {
   const p = makePage({ console: "silent", canvas: true });
   p.run(SETUP);
-  assert.equal(p.run("TEST.exploreHere()"), true);
+  assert.equal(p.run("exploreHere()"), true);
   p.run("{ const P = S.exp.patch, lay = layout(P.key); P.x = lay.w - 2; P.y = lay.h >> 1; RT.pl = null; }");
   const nk = p.run("String(S.exp.patch.key * 1 + 1)");   // the place to the east
   p.run(`S.exp.reach = S.exp.reach.filter(c => c !== ${nk}); S.exp.reach.push(${nk}); delete S.seen.tile['${nk}']; S.seen.into[${nk}] = 0;`);

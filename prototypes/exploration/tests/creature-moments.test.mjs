@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fixture, plain } from "./walk-fixture.mjs";
 
-const podsHow = f => f.pods().map(q => q.how);
+const shedsHow = f => f.sheds().map(q => q.how);
 const said = (f, re) => f.msgs().some(m => re.test(m));
 
 test("a Wickle settles anywhere in a place: eight quiet actions, the pips, the act, then it may shed (how 'still', the verb 'settled')", () => {
@@ -15,8 +15,8 @@ test("a Wickle settles anywhere in a place: eight quiet actions, the pips, the a
   assert.equal(f.run(`S.exp.moments.length`), 0, "the act is paid when the settle is finished");
   f.tick();
   assert.equal(f.run(`S.exp.moments.map(m => m.sp + m.kind).join()`), "16settle", "a finished settle pays the settle act");
-  assert.deepEqual(podsHow(f), ["still"]);
-  assert.ok(said(f, /^The Wickle settled · a pod rolled loose/), f.msgs().join(" | "));
+  assert.deepEqual(shedsHow(f), ["still"]);
+  assert.ok(said(f, /^The Wickle settled/), f.msgs().join(" | "));
 });
 
 test("a Wickle that is walked up to, or called, stops settling", () => {
@@ -30,13 +30,13 @@ test("a Wickle that is walked up to, or called, stops settling", () => {
 
 test("a Peplos settles only while the place is in a fog bank, and the fog drifting off stops it", () => {
   const f = fixture({ partner: null }), at = f.spot(4, 5), id = f.add(11, at.x, at.y);
-  f.ticks(10); assert.equal(f.cr(id).calm, 0, "no fog: no settle"); assert.deepEqual(f.pods(), []);
+  f.ticks(10); assert.equal(f.cr(id).calm, 0, "no fog: no settle"); assert.deepEqual(f.sheds(), []);
   f.set(id, { x: at.x, y: at.y });   // it wandered; back where it was
   f.fog(true); f.ticks(4); assert.equal(f.cr(id).calm, 4, "in the fog");
   assert.equal(f.run(`bubbleOf(curLive().cr[0], null)`), "…");
   f.fog(false); f.tick(); assert.equal(f.cr(id).calm, 0, "the fog drifted off");
   f.fog(true); f.ticks(9);
-  assert.deepEqual(podsHow(f), ["fog"]); assert.ok(said(f, /^The Peplos settled · a pod rolled loose/), f.msgs().join(" | "));
+  assert.deepEqual(shedsHow(f), ["fog"]); assert.ok(said(f, /^The Peplos settled/), f.msgs().join(" | "));
   assert.equal(f.run(`S.exp.moments.map(m => m.sp + m.kind).join()`), "11settle");
 });
 
@@ -46,7 +46,7 @@ test("the Tuikis settles only in the cave or by a hole, as before", () => {
   f.ticks(10); assert.equal(f.cr(id).calm, 0, "in the open it does not settle");
   f.run(`curLay().feats.push({ kind: 'n', id: 'hx', x: ${at.x}, y: ${at.y} })`);
   f.ticks(8); assert.equal(f.cr(id).st, "glow", "by a hole it does");
-  f.tick(); assert.deepEqual(podsHow(f), ["calm"]); assert.ok(said(f, /^The Tuikis settled · a pod rolled loose/));
+  f.tick(); assert.deepEqual(shedsHow(f), ["calm"]); assert.ok(said(f, /^The Tuikis settled/));
 });
 
 test("Hiljan: a shaken bush drops a fruit and a wild Hiljan within 4 tiles goes for it at once, ignoring the back-off; it eats it, then may shed", () => {
@@ -56,9 +56,9 @@ test("Hiljan: a shaken bush drops a fruit and a wild Hiljan within 4 tiles goes 
   f.run("shakeBush(F)");
   assert.ok(f.run("curLive().fr.length") === 1, "the fruit dropped");
   const c = f.cr(id); assert.ok(["seek", "eat"].includes(c.st) && c.grab, "it goes for it: " + JSON.stringify(c));
-  for (let i = 0; i < 8 && !f.pods().length; i++) f.tick();
+  for (let i = 0; i < 8 && !f.sheds().length; i++) f.tick();
   assert.ok(said(f, /^All at once, the Hiljan grabs the fruit$/), f.msgs().join(" | "));
-  assert.deepEqual(podsHow(f), ["grab"]); assert.ok(said(f, /^The Hiljan grabbed a falling fruit · a pod rolled loose/), f.msgs().join(" | "));
+  assert.deepEqual(shedsHow(f), ["grab"]); assert.ok(said(f, /^The Hiljan grabbed a falling fruit/), f.msgs().join(" | "));
 });
 
 test("Hiljan: a Hiljan out of reach, fleeing, hidden or eating does not grab; a fruit you put down is eaten as any eater does", () => {
@@ -73,7 +73,7 @@ test("Hiljan: a Hiljan out of reach, fleeing, hidden or eating does not grab; a 
   const id = g.add(3, hp.x, hp.y); g.run(`curLive().fr.push({ id: 5, x: ${fp.x}, y: ${fp.y}, put: 1 })`);
   g.tick(); assert.equal(g.cr(id).st, "seek"); assert.ok(!g.cr(id).grab);
   g.ticks(6); assert.ok(g.msgs().some(m => m === "The Hiljan is eating the fruit"), g.msgs().join(" | "));
-  g.ticks(2); assert.deepEqual(g.pods(), [], "no grab, no shed from a fruit put down");
+  g.ticks(2); assert.deepEqual(g.sheds(), [], "no grab, no shed from a fruit put down");
 });
 
 test("Tepor: within a tile of a warm stone for three quiet actions it settles there, then may shed (by a warm stone); once a place", () => {
@@ -82,12 +82,12 @@ test("Tepor: within a tile of a warm stone for three quiet actions it settles th
   const t = f.spot(1, 1, s), id = f.add(4, t.x, t.y);
   f.ticks(2); assert.equal(f.cr(id).warm, 2); assert.deepEqual([f.cr(id).x, f.cr(id).y], [t.x, t.y], "it stays on the stone");
   f.tick(); assert.equal(f.cr(id).st, "glow");
-  f.tick(); assert.deepEqual(podsHow(f), ["warm"]); assert.ok(said(f, /^The Tepor settled by a warm stone · a pod rolled loose/), f.msgs().join(" | "));
+  f.tick(); assert.deepEqual(shedsHow(f), ["warm"]); assert.ok(said(f, /^The Tepor settled by a warm stone/), f.msgs().join(" | "));
   assert.equal(f.run(`momentTaken(curLive().cr[0], { live: curLive() })`), true, "taken for this place");
   assert.equal(f.run("S.exp.moments.length"), 0, "a warm settle pays no settle act (the Tepor eats)");
   // a second Tepor, the cap lifted: the place's moment is spent
   const u = f.spot(1, 1, s, 1), id2 = f.add(4, u.x, u.y); f.run("S.exp.stats.sheds = 0"); f.ticks(5);
-  assert.equal(f.pods().length, 1, "once per place per walk");
+  assert.equal(f.sheds().length, 1, "once per place per walk");
   assert.ok(!f.cr(id2).warm || f.cr(id2).st !== "glow");
 });
 
@@ -98,7 +98,7 @@ test("Tepor: you walking within 3 tiles, a Call reaching it, or no warm stone: i
   assert.ok(Math.max(Math.abs(t.x - P.x), Math.abs(t.y - P.y)) <= 3, "you are within 3 tiles");
   f.ticks(3, { noise: "walk", moved: true }); assert.equal(f.cr(id).warm || 0, 0); assert.notEqual(f.cr(id).st, "glow");
   f.tick({ noise: "act", pulse: true, reach: 11, call: true }); assert.equal(f.cr(id).warm || 0, 0, "a Call reaching it");
-  const g = fixture({ partner: null }), far = g.spot(6, 8), id2 = g.add(4, far.x, far.y); g.ticks(6); assert.equal(g.cr(id2).warm || 0, 0, "no stone"); assert.deepEqual(g.pods(), []);
+  const g = fixture({ partner: null }), far = g.spot(6, 8), id2 = g.add(4, far.x, far.y); g.ticks(6); assert.equal(g.cr(id2).warm || 0, 0, "no stone"); assert.deepEqual(g.sheds(), []);
   // a charged stone is not the warm stone: it is not warm
   const h = fixture({ partner: null }), hs = h.spot(6, 8);
   h.run(`curLay().feats.push({ kind: 'k', id: 'kx', x: ${hs.x}, y: ${hs.y} }); S.exp.warm.push(curLay().key + ':kx'); setFS(curLay().key, 'kx', { ch: 2 })`);
@@ -106,24 +106,24 @@ test("Tepor: you walking within 3 tiles, a Call reaching it, or no warm stone: i
 });
 
 test("Rupar: after a meal it goes full as the Untuva does and may shed in a fresh hole; the Untuva keeps its meal; a Loika's meal sheds nothing", () => {
-  for (const [sp, how, re] of [[7, "dig", /^The Rupar dug a fresh hole · a pod rolled loose/], [2, "meal", /^The Untuva finished its meal · a pod rolled loose/]]) {
+  for (const [sp, how, re] of [[7, "dig", /^The Rupar dug a fresh hole/], [2, "meal", /^The Untuva finished its meal/]]) {
     const f = fixture({ partner: null }), at = f.spot(4, 6), id = f.add(sp, at.x, at.y, { st: "eat", eat: 1 });
     f.tick(); assert.equal(f.cr(id).st, "full", "sp " + sp); f.tick();
-    assert.deepEqual(podsHow(f), [how]); assert.ok(said(f, re), f.msgs().join(" | "));
+    assert.deepEqual(shedsHow(f), [how]); assert.ok(said(f, re), f.msgs().join(" | "));
   }
   const f = fixture({ partner: null }), at = f.spot(4, 6), id = f.add(0, at.x, at.y, { st: "eat", eat: 1 });
-  f.ticks(3); assert.deepEqual(f.pods(), []); assert.equal(f.cr(id).st, "idle");
+  f.ticks(3); assert.deepEqual(f.sheds(), []); assert.equal(f.cr(id).st, "idle");
 });
 
 test("Tuliko: after rain it airs its scales through the Loika's shake path, no tuft; once a place per storm; the Loika's shake leaves no tuft (habits-out-build-1)", () => {
   const f = fixture({ partner: null }), at = f.spot(4, 6), id = f.add(19, at.x, at.y, { wet: 1 });
   f.tick(); assert.equal(f.cr(id).st, "shake");
-  f.tick(); assert.deepEqual(podsHow(f), ["air"]); assert.ok(said(f, /^The Tuliko aired its scales · a pod rolled loose/), f.msgs().join(" | "));
+  f.tick(); assert.deepEqual(shedsHow(f), ["air"]); assert.ok(said(f, /^The Tuliko aired its scales/), f.msgs().join(" | "));
   assert.equal(f.run("curLive().tf.length"), 0, "no tuft");
   const u = f.spot(4, 6, null, 3), id2 = f.add(19, u.x, u.y, { wet: 1 }); f.run("S.exp.stats.sheds = 0"); f.ticks(3);
-  assert.equal(f.pods().length, 1, "the storm's moment for the Tuliko is spent in this place"); assert.equal(f.cr(id2).st, "idle");
+  assert.equal(f.sheds().length, 1, "the storm's moment for the Tuliko is spent in this place"); assert.equal(f.cr(id2).st, "idle");
   const g = fixture({ partner: null }), lp = g.spot(4, 6), lid = g.add(0, lp.x, lp.y, { wet: 1 });
-  g.tick(); assert.equal(g.cr(lid).st, "shake"); g.tick(); assert.deepEqual(podsHow(g), ["shake"]); assert.equal(g.run("curLive().tf.length"), 0, "the Loika's shake leaves no tuft");
+  g.tick(); assert.equal(g.cr(lid).st, "shake"); g.tick(); assert.deepEqual(shedsHow(g), ["shake"]); assert.equal(g.run("curLive().tf.length"), 0, "the Loika's shake leaves no tuft");
 });
 
 test("Tuliko: still wet under the rain it stays in the shelter's path, and only the rain ending sends it to shake", () => {

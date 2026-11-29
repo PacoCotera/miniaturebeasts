@@ -13,7 +13,7 @@ const page = (store = {}) => makePage({ gen: 7, store, console: "collect", els: 
 const OLD_SEED = 5;
 assert.ok(!PLAYTEST_SEEDS.includes(OLD_SEED), "the old land's seed is not on the list New world picks from");
 function game() {
-  const p = page(); p.run(`newWorld(${OLD_SEED}); TEST.calm = true;`);
+  const p = page(); p.run(`newWorld(${OLD_SEED});`);
   p.run(`S.mibis.push({ id: 1, name: 'Dot', sp: 0, born: -9, outings: 3, notches: 2, bonded: true, plays: 3, grownTurn: -9 }, { id: 2, name: 'Tam', sp: 1, born: -5, outings: 1, notches: 1, bonded: false, plays: 1, grownTurn: null });
     S.carried = [1]; S.lead = 1; S.turn = 40; S.known = [0, 1, 2]; S.found = ['freeid']; S.tier = 2; S.nextId = 30;
     S.hold = { e: 3, d: 4, s: 2, pods: [{ id: 'w0', k: '5', sp: 0, h: 1, bur: 1, g: 'meadow', how: 'ground' }] };
@@ -68,7 +68,7 @@ test("New world: no two pods share an id, and the new land is played on", () => 
 
 test("New world mid-expedition: the cargo goes to the hold, the expedition ends with the land", () => {
   const { p } = game();
-  p.run("S.hold = null; S.bay = []; startExpedition('weather', G.spawns[0]); S.exp.cargo.e = 2; S.exp.cargo.d = 3; S.carried = [1];");
+  p.run("S.hold = null; S.bay = []; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.cargo.e = 2; S.exp.cargo.d = 3; S.carried = [1];");
   p.run("newWorldLive()");
   assert.equal(p.run("S.exp"), null, "no expedition on the new land");
   assert.equal(p.run("S.hold && (S.hold.e + ',' + S.hold.d)"), "2,3", "the cargo is held, not lost");

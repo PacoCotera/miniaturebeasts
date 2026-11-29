@@ -7,7 +7,7 @@ import { nightTable } from "../../places/src/lighttables.mjs";
 
 const lum = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
 const page = () => { const p = makePage({ gen: 7, console: "silent", canvas: true });
-  p.run("TEST.calm = true; newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14; drawPatch(1);"); return p; };
+  p.run("newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14; drawPatch(1);"); return p; };
 const get = (p, e) => JSON.parse(p.run(`JSON.stringify(${e})`));
 
 test("night table: the page's REMAP_PLACE carries it at 5, one entry per colour, dark2 left as it was", () => {

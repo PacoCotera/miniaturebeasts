@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const SETUP = "TEST.calm = true; newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
+const SETUP = "newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
 const BURY = "S.exp.callsAt = { [layout(S.exp.patch.key).cell]: 1 }; S.pods = S.pods.filter(q => q.h || q.k !== S.exp.patch.key); S.pods.forEach(q => { q.h = 1; q.k = '0'; }); RT.lead = null;";
 const beats = p => { p.run("scr.px().fill(-1); render(5)"); return JSON.parse(p.run("JSON.stringify(edgeTabs().filter(t => t.id === \"beat\").length)")); };
 

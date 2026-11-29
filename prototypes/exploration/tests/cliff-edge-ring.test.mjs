@@ -13,7 +13,7 @@ function step(p, x, y, dir) {
 
 test("#146 (seed 64, patch 12,6): the hero does not leave through the cliff's side line at the west edge", () => {
   const p = makePage({ gen: 7, console: "silent" });
-  p.run("newWorld(64); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.start = 108; S.exp.range = 4;");
+  p.run("newWorld(64); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 108; S.exp.range = 4;");
   for (const y of [7, 8]) assert.equal(step(p, 0, y, "left"), "108/0," + y, "tile 0," + y + " west stops at the drawn line");
   assert.equal(step(p, 1, 7, "left"), "108/0,7", "he walks up to the line from the grass beside it");
   for (const y of [3, 10]) assert.equal(step(p, 0, y, "left"), "107/23," + y, "tile 0," + y + " has no line: it crosses");

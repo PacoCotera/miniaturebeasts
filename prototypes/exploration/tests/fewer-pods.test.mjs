@@ -1,6 +1,5 @@
 // Fewer shed pods: a plain creature of a known species is ready 1 in 10, one of a species not yet known
-// always, a fed or settled one sheds 1 in 2 at its moment, at most one moment pod an expedition (a returned line's pod apart), and the pod's why
-// rides into the hold and the crate. The page script runs in a sandbox with the browser stubbed (first-pods.test.mjs's harness).
+// always, a fed or settled one sheds 1 in 2 at its moment, at most one shed an expedition (a returned line's pod apart). The page script runs in a sandbox with the browser stubbed (first-pods.test.mjs's harness).
 //   node --test prototypes/exploration/tests/fewer-pods.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +8,7 @@ import { createHash } from "node:crypto";
 import { makePage } from "./page-harness.mjs";
 
 
-const page = (store = {}) => makePage({ store, anonPods: true }).run;
+const page = (store = {}) => makePage({ store }).run;
 const plain = x => JSON.parse(JSON.stringify(x));
 
 // The creatures each open place loads on expedition n, as (species, ready): the expedition's live places are dropped between loads, so each load rolls afresh.
@@ -20,7 +19,7 @@ const LOADS = `(n) => { S.exp.n = n; S.exp.live = {}; const out = [];
 test("1. plain chance: over 2,000 seeded loads of known species, each species is ready 0.1 ± 0.02", () => {
   const n = [0, 0, 0], ready = [0, 0, 0];
   for (let s = 1; n.some(k => k < 2000) && s < 400; s++) {
-    const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0])`);
+    const run = page(); run(`newWorld(${s}); S.known = [0, 1, 2]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const loads = run("(" + LOADS + ")");
     for (let e = 3; e <= 6; e++) for (const [sp, r] of plain(loads(e))) { if (sp < 0 || sp > 2) continue; n[sp]++; if (r) ready[sp]++; }
   }
@@ -34,7 +33,7 @@ test("1. plain chance: over 2,000 seeded loads of known species, each species is
 test("2. never seen: a creature of a species not in S.known is always ready, a known one mostly not", () => {
   let unknown = 0, known = 0, knownReady = 0;
   for (const s of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0]; startExpedition('weather', G.spawns[0])`);
+    const run = page(); run(`newWorld(${s}); S.known = [0]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const loads = run("(" + LOADS + ")");
     for (let e = 3; e <= 5; e++) for (const [sp, r] of plain(loads(e))) {
       if (sp === 1 || sp === 2) { unknown++; assert.equal(r, true, `seed ${s}: a never-seen ${sp} is ready`); }
@@ -47,7 +46,7 @@ test("2. never seen: a creature of a species not in S.known is always ready, a k
 
 // Inside the first place: the creatures as the page loads them, an X for creatureTick, a creature put at its moment ('full' sheds as a meal).
 function inPlace(s, setup = "") {
-  const run = page(); run(`newWorld(${s}); TEST.calm = true; S.known = [0, 1, 2]; ${setup} startExpedition('weather', G.spawns[0]); enterPatch(); S.exp.n = 5;`);
+  const run = page(); run(`newWorld(${s}); S.known = [0, 1, 2]; ${setup} startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.exp.n = 5;`);
   run(`globalThis.__X = () => ({ lay: curLay(), live: curLive(), key: S.exp.patch.key, P: S.exp.patch, raining: false, fog: false, strike: null, ring: null, pulse: false, reach: 7, moved: false, noise: 'act', carry: null, ptName: null, away: () => false, pt: null, ptAb: null, ptSp: -1, ptElder: false });
     globalThis.__moment = (c) => { const before = S.exp.stats.sheds; c.st = 'full'; creatureTick(c, __X()); return S.exp.stats.sheds > before; };`);
   return run;
@@ -73,18 +72,18 @@ test("3. bond: a fed or settled creature sheds at its moment about half the time
   // a bond sheds when ready (0.1) or on its 1 in 2 roll: about 0.55
   assert.ok(pb >= 0.47 && pb <= 0.63, `bond ${pb}`);
   assert.ok(pp >= 0.07 && pp <= 0.13, `plain ${pp}`);
-  // end to end: a fed creature at its moment drops a pod that says why
+  // end to end: a fed creature at its moment sheds, and the line says what it left
   let shown = 0;
   for (let s = 1; s <= 40 && !shown; s++) {
     const run = inPlace(s);
     const got = run(`(() => { for (const c of curLive().cr) { if (c.sp < 0 || c.sp > 2) continue; c.ready = false; S.exp.momented[c.id + ':eat'] = 1;
-      if (__moment(c)) return { pod: S.pods.at(-1), msg: FX.notes.map(x => x.text).join(' | ') }; } return null; })()`);
-    if (got) { shown++; assert.equal(got.pod.why, "bond"); assert.match(got.msg, /a pod rolled loose · you fed it|Something dropped a pod/); }
+      if (__moment(c)) return { msg: FX.notes.map(x => x.text).join(' | ') }; } return null; })()`);
+    if (got) { shown++; assert.match(got.msg, /left a tuft/); }
   }
   assert.equal(shown, 1, "a fed creature shed in play");
 });
 
-test("4. the cap: after one moment pod a second ready creature sheds nothing; the returned line's pod still arrives", () => {
+test("4. the cap: after one moment's shed a second ready creature sheds nothing; the returned line's pod still arrives", () => {
   let checked = 0;
   for (let s = 1; s <= 40 && checked < 5; s++) {
     // a mibi's line pod is due: the Station's record (its part of the save) says so
@@ -92,33 +91,12 @@ test("4. the cap: after one moment pod a second ready creature sheds nothing; th
     const r = plain(run(`(() => { const cr = curLive().cr.filter(c => c.sp >= 0 && c.sp <= 2); if (cr.length < 2) return null;
       for (const c of cr) c.ready = true;
       const first = __moment(cr[0]), second = __moment(cr[1]);
-      return { first, second, sheds: S.exp.stats.sheds, line: S.pods.filter(p => p.shed === 77).length, moment: S.pods.filter(p => /^p\\d/.test(p.id)).length }; })()`));
+      return { first, second, sheds: S.exp.stats.sheds, line: S.pods.filter(p => p.shed === 77).length, moment: S.log.filter(l => /shed a pod \\(/.test(l)).length }; })()`));
     if (!r) continue;
     checked++;
     assert.deepEqual(r, { first: true, second: false, sheds: 1, line: 1, moment: 1 }, `seed ${s}`);
   }
   assert.equal(checked, 5);
-});
-
-test("5. why: the pod carries 'new' or 'bond' (or nothing) into the hold and the crate", () => {
-  let n = 0;
-  for (let s = 1; s <= 40 && n < 3; s++) {
-    const run = inPlace(s, "S.known = [0];");
-    const r = plain(run(`(() => { const c = curLive().cr.find(c => c.sp === 1 || c.sp === 2); if (!c) return null;
-      if (!__moment(c)) return 'no shed';
-      const p = S.pods.at(-1), plainPod = { id: 'zz', k: S.exp.patch.key, x: p.x, y: p.y, sp: 0, h: 0, g: 'meadow', how: 'shake' };
-      S.pods.push(plainPod); takePod(p); takePod(plainPod);
-      const held = S.exp.cargo.pods.map(q => [q.id, q.why ?? null]);
-      endExpedition('home'); const box = S.bay.length ? S.bay.at(-1).pods : S.hold.pods;
-      return { why: p.why, held, crate: box.map(q => [q.id, q.why ?? null]) }; })()`));
-    if (r == null) continue;
-    assert.notEqual(r, "no shed", `seed ${s}: a never-seen species sheds at its moment`);
-    n++;
-    assert.equal(r.why, "new");
-    assert.deepEqual(r.held.map(x => x[1]), ["new", null], "the hold keeps the why, a plain pod has none");
-    assert.deepEqual(r.crate, r.held, "the crate keeps it");
-  }
-  assert.equal(n, 3);
 });
 
 // Pinned on station-gate before the herd floor: the world vectors of generators 1 and 2 (and the view and atlas cases), without the roster

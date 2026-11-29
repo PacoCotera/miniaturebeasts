@@ -6,7 +6,7 @@ import { makePage } from "./page-harness.mjs";
 
 function world() {
   const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(44); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.start = 41; S.exp.range = 4; S.exp.pos = 27; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 3; S.exp.patch.y = 21;`);
+  p.run(`newWorld(44); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 41; S.exp.range = 4; S.exp.pos = 27; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 3; S.exp.patch.y = 21;`);
   return p;
 }
 const tile = (p) => p.run("S.exp.patch.x + ',' + S.exp.patch.y");

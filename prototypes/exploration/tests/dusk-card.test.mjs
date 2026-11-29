@@ -10,7 +10,7 @@ import { NIGHT_CARDS } from "../src/render/night-cards.mjs";
 const upTo = (n) => DAY.parts.slice(0, n).reduce((a, q) => a + q[1], 0);   // the light spent when part n begins
 const duskAt = upTo(4);
 const nightAt = upTo(5);
-const start = "newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]); for (const k of ['dusk', 'night', 'dawn']) CARD_ART[k] = document.createElement('canvas'); S.exp.fog = null;";
+const start = "newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; for (const k of ['dusk', 'night', 'dawn']) CARD_ART[k] = document.createElement('canvas'); S.exp.fog = null;";
 
 for (const [k, sha] of [["dusk", "53624a5e73b7"], ["night", "9454ad7228bf"], ["dawn", "af6e535dac7b"]]) {
   test(`the ${k} card file is the AD's signed cut`, () => {

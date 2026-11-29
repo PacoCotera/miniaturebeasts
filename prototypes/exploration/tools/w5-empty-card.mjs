@@ -22,7 +22,7 @@ const browser = await chromium.launch(), log = {};
 for (const [w, h] of [[390, 844], [522, 935]]) for (const met of [false, true]) {
   const page = await (await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" })).newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=${seed}`); await page.waitForTimeout(1500);
-  await page.evaluate(({ seed, met }) => { const m = window.__mb; m.newWorld(seed); const S = m.S; m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]); m.enterPatch(String(m.S.exp.start)); m.leavePatch();
+  await page.evaluate(({ seed, met }) => { const m = window.__mb; m.newWorld(seed); const S = m.S; m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.enterPatch(String(m.S.exp.start)); m.leavePatch();
     if (met) { S.named = { 1: "Juniper" }; S.metIds = ["1"]; S.habits = { 1: { shake: { ranges: { far: 1 }, got: {}, best: "far" } } }; }
     m.endExpedition("end"); }, { seed, met });
   await page.waitForTimeout(1500);

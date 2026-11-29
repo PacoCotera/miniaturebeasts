@@ -23,7 +23,7 @@ const setup = async (page) => {
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${base}/play/?test&seed=7`); await page.waitForTimeout(4000);
   const f = comp(page); if (!f) throw new Error("no companion frame");
-  await f.evaluate(() => { const m = window.__mb; m.TEST.calm = true; m.PL.ready = false; m.startExpedition("weather", m.G.spawns[0]); m.PL.ready = true; if (m.S.exp) { m.S.exp.fog = null; m.S.exp.storm = null; } else console.log("no expedition", m.S.phase); });
+  await f.evaluate(() => { const m = window.__mb; m.PL.ready = false; m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.PL.ready = true; if (m.S.exp) { m.S.exp.fog = null; m.S.exp.storm = null; } else console.log("no expedition", m.S.phase); });
   await f.waitForFunction(() => window.__mb.S.exp, null, { timeout: 60000 });
   await f.evaluate(() => { const e = window.__mb.S.exp; e.fog = null; e.storm = null; e.pt = { id: "p1", name: "Wickleberry", sp: 1, elder: false, n: 0, mk: 0 };
   }); await page.waitForTimeout(1500);

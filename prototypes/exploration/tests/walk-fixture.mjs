@@ -24,12 +24,12 @@ function __add(sp, x, y, o) {
 `;
 
 export function fixture({ partner = null, rider = null, seed = 3, canvas = false, paint = false, known = ALL_KNOWN, gate = false } = {}) {
-  const p = makePage({ console: "silent", els: true, raf: 1, canvas, paint, anonPods: true });
+  const p = makePage({ console: "silent", els: true, raf: 1, canvas, paint });
   const run = p.run;
-  run(`newWorld(${seed}); TEST.calm = true; S.known = ${JSON.stringify(known)};`);
+  run(`newWorld(${seed}); S.known = ${JSON.stringify(known)};`);
   if (partner != null) run(`S.mibis = [${JSON.stringify(mibi(1, "Pip", partner))}]; S.carried = [1]; S.lead = 1;`);
   if (rider != null) run(`S.mibis = [${JSON.stringify({ ...mibi(1, "Pip", rider), grownTurn: null })}]; S.carried = [1]; S.lead = 1;`);   // a juvenile: it rides, it is no partner
-  run(`startExpedition('weather', ${gate ? "G.gate" : "G.spawns[0]"}); enterPatch(); S.exp.n = 5; S.exp.fog = null; S.exp.storm = null; S.exp.stats.sheds = 0;`);
+  run(`startExpedition('weather', ${gate ? "G.gate" : "G.spawns[0]"}); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.exp.n = 5; S.exp.fog = null; S.exp.storm = null; S.exp.stats.sheds = 0;`);
   run("curLive().cr.length = 0; S.cr.length = 0; indexCreatures();");
   run(HELPERS);
   const f = {
@@ -47,7 +47,7 @@ export function fixture({ partner = null, rider = null, seed = 3, canvas = false
     ticks: (n, info) => { for (let i = 0; i < n; i++) f.tick(info); },
     msgs: () => plain(run("__msgs")),
     clearMsgs: () => run("__msgs.length = 0"),
-    pods: () => plain(run("S.pods.filter(q => /^p\\d/.test(q.id))")),
+    sheds: () => plain(run("S.log.map(l => /shed a pod \\((\\w+)\\)$/.exec(l)).filter(Boolean).map(m => ({ how: m[1] }))")),   // the moments that ended in a shed, in order, by their kind: read off the walk's own log
     // the whole place in a fog bank, or not
     fog: on => run(on ? "(() => { const p = cxy(curLay().cell); S.exp.fog = { x: p.x + .5, y: p.y + .5, r: 30, dx: 0, dy: 0, at: 0 }; })()" : "S.exp.fog = null"),
   };

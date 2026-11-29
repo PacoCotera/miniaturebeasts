@@ -21,7 +21,7 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=7`); await page.waitForTimeout(3000);
   page.on("console", (c) => console.log("page:", c.text())); const res = await page.evaluate(async () => {
-    const m = window.__mb; m.TEST.calm = true; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]);
+    const m = window.__mb; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false;
     const e = m.S.exp; e.fog = null; e.storm = null; e.pt = { id: "p1", name: "Wickleberry", sp: 1, elder: false, n: 0, mk: 0 }; m.S.day.spent = 140;
     const t0 = window.text, dc = window.drawCounters, room = {};
     window.text = function (s, x, ...r) { if (s === e.pt.name) room.nameX = x; return t0.call(this, s, x, ...r); };

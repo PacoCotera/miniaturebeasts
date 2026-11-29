@@ -9,7 +9,7 @@ import { makePage } from "./page-harness.mjs";
 
 function world(seed, start, range) {
   const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(${seed}); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.start = ${start}; S.exp.range = ${range};`);
+  p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = ${start}; S.exp.range = ${range};`);
   return p;
 }
 function at(p, cell, x, y, dir) {

@@ -49,7 +49,7 @@ export function runBot({ seed = 7, gen = 7, expeditions = 20, mibis = 0, dock = 
   // in a place: a Call, some steps and presses on what is faced, a second Call, then Leave
   const inPlace = () => {
     key("call");
-    p.run("TEST.exploreHere()");   // a Call does not count a place explored, walking most of it does: the bot walks a few steps and Calls, so the place is counted walked here (it is what makes the walk turn the world)
+    p.run("exploreHere()");   // a Call does not count a place explored, walking most of it does: the bot walks a few steps and Calls, so the place is counted walked here (it is what makes the walk turn the world)
     for (let i = 0, n = 5 + rng(6); i < n && phase() === "patch"; i++) { key(DIRS[rng(4)]); if (rng(3) === 0 && phase() === "patch") key("confirm"); }
     if (phase() === "patch") key("call");
     for (let guard = 0; phase() === "patch" && guard < 6; guard++) {

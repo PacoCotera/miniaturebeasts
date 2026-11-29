@@ -11,7 +11,7 @@ const DIR = { N: "up", S: "down", W: "left", E: "right" };
 test("on every land cell of three worlds no opening stands on a side the land refuses, and the way in is never on one", () => {
   let cells = 0, shut = 0;
   for (const seed of [7, 13, 42]) {
-    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed}); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]);`);
+    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const G = p.run("G");
     const keys = p.run("(() => { const out = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && G.land[c] !== L.WATER) out.push(c); return out; })()");
     for (const c of keys) {
@@ -32,7 +32,7 @@ test("on every land cell of three worlds no opening stands on a side the land re
 
 // Owner 2026-11-11 17:41: within an expedition a place keeps the same wild mibis at the spots they had when you left, across a trip to the map and back; they change only when a world turn passes.
 test("leaving a place and coming back in the same turn gives the same mibis, the same kinds at the same spots", () => {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(7); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]);`);
+  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(7); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const cell = p.run(`(() => { for (let c = 0; c < MW * MH; c++) { if (!G.comp[c] || G.land[c] === L.WATER || !S.cr.some(w => w.c === c)) continue; S.exp.pos = c; enterPatch(); if (RT.view) endView(); if (ensureLive(String(c)).cr.length) return c; leavePatch(); } return -1; })()`);
   assert.ok(cell >= 0, "a place with wild mibis");
   const snap = () => p.run(`JSON.stringify(ensureLive('${cell}').cr.map(c => [c.id, c.sp, c.x, c.y]))`);
@@ -47,9 +47,9 @@ test("leaving a place and coming back in the same turn gives the same mibis, the
 // Owner 2026-11-11 16:2x: walking off a region side into a region already open carries straight on in the same expedition; the hold, the clock and the mibis kept per place stay.
 // Where the far side cannot be crossed the side says which region lies there; a side facing land not yet open says more land opens as you explore.
 test("walking off a region side into an open neighbour goes on in the same expedition and back again: the hold, the clock and the place's mibis stay", () => {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(13); TEST.calm = true; S.tier = 2;`);
+  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(13); S.tier = 2;`);
   const id = p.openRegion([3, 2]);   // the region east of region 1
-  p.run(`startExpedition('weather', G.spawns[0]);`);
+  p.run(`startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const cell = p.run(`(() => { for (let y = 0; y < MH; y++) { const c = y * MW + MW - 1; if (!G.comp[c] || G.land[c] === L.WATER || G.island[c] || !seamCross(c, 'right')) continue;
     S.exp.pos = c; enterPatch(); if (RT.view) endView(); const ok = layout(String(c)).openings.some(o => o.side === 'E'); leavePatch(); if (ok) return c; } return -1; })()`);
   assert.ok(cell >= 0, "an east-edge cell that can be crossed");
@@ -87,9 +87,9 @@ test("walking off a region side into an open neighbour goes on in the same exped
 
 // The coast: from the beach or the shallows a step into the deep water is refused, row after row; the explorer never stands in water.
 test("on the coast a step from the beach or the shallows into the deep water is refused: every row ends on the shore, never in the water", () => {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(13); TEST.calm = true; S.tier = 2;`);
+  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(13); S.tier = 2;`);
   const id = p.openRegion([0, 2]); p.run(`mountRegion(${JSON.stringify(id)})`);
-  p.run(`S.seen.rev.fill(1); startExpedition('weather', 1); S.exp.range = 12; S.exp.reach = reachCells(1, 12); S.exp.pos = 1; enterPatch(); if (RT.view) endView();`);
+  p.run(`S.seen.rev.fill(1); startExpedition('weather', 1); S.exp.storm = null; S.exp.hadStorm = false; S.exp.range = 12; S.exp.reach = reachCells(1, 12); S.exp.pos = 1; enterPatch(); if (RT.view) endView();`);
   const r = p.run(`(() => { const lay = layout('1'), W = lay.w, P = S.exp.patch, wet = t => t === T.WATER || t === T.DEEP || t === T.ISLE, out = { rows: 0, wetStood: 0, refused: 0 };
     for (let y = 2; y < lay.h - 2; y++) {
       let x0 = -1; for (let x = 12; x >= 5; x--) if (!T_BLOCK[lay.tiles[y * W + x]] && !wet(lay.tiles[y * W + x]) && lay.tiles[y * W + x - 1] !== undefined && !wet(lay.tiles[y * W + x])) { x0 = x; break; }
@@ -150,7 +150,7 @@ test("over 200 places nothing to act on lies where it cannot be walked to, no bu
   let places = 0; const bad = [];
   for (const seed of [7, 13, 42, 5]) {
     if (places >= 200) break;
-    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed}); TEST.calm = true; S.tier = 1; startExpedition('weather', G.spawns[0]);`);
+    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed}); S.tier = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const cells = p.run("(() => { const out = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && G.land[c] !== L.WATER && !G.island[c]) out.push(c); return out; })()");
     for (const c of cells) {
       if (places >= 200) break;
@@ -164,7 +164,7 @@ test("over 200 places nothing to act on lies where it cannot be walked to, no bu
 
 // Land shape B1 (crossing-2): the tiles decide a side between two land cells, not the cell summary. A cliff side open on part of its length is crossable there and refused at its cliff part.
 test("a side open on part of its length is crossable there and refused at its cliff part, in a place and on the map; the cache answers the same from either cell", () => {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(7); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]);`);
+  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(7); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const found = p.run(`(() => { let closed = null;
     for (let c = 0; c < MW * MH; c++) for (const dir of ['right', 'down']) {
       const n = stepCell(c, dir); if (n < 0 || !inRange(c) || !inRange(n) || edgeKind(c, dir) !== EDGE.CLIFF || !tileSideApplies(c, dir)) continue;

@@ -25,7 +25,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=${seed}`);
   await page.waitForFunction(() => window.__mb && window.__mb.TEST && window.__mb.WILD.ok, null, { timeout: 60000 }); await page.waitForTimeout(2500);
   const pick = await page.evaluate(async (seed) => {
-    const m = window.__mb; m.newWorld(seed); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]);
+    const m = window.__mb; m.newWorld(seed); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false;
     const g = await import("/prototypes/station/src/genome.mjs");
     const id = g.markedLoika(m.S.seed, m.markedCandidates()), q = m.S.cr.find((w) => w.id === id);
     const lay = m.layout(String(q.c)), ind = m.individualOf(q, lay);

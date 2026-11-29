@@ -9,7 +9,7 @@ import { bakedCell, layout7 } from "../src/gen7/world7.mjs";
 
 const mibi = (id, sp) => ({ id, name: "Fig", sp, born: 0, outings: 0, notches: 2, bonded: false, care: 0, tends: 0, tendDay: null, grownTurn: null });
 const walk7 = (seed, sp) => { const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(${seed}); TEST.calm = true; S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0])`); return p; };
+  p.run(`newWorld(${seed}); S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [${JSON.stringify(mibi(1, sp))}]; S.carried = [1]; S.lead = 1; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`); return p; };
 const J = (p, src) => JSON.parse(p.run(`JSON.stringify(${src})`));
 const standX = "{ key: S.exp.patch.key, lay: curLay(), live: curLive(), P: S.exp.patch }";
 

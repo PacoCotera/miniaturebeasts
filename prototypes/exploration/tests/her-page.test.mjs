@@ -7,7 +7,7 @@ import { makePage } from "./page-harness.mjs";
 // seed 13's first meadow holds six named Loikas; seed 7's first place holds none
 const start = (seed = 13) => {
   const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
-  p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]); HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];
+  p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];
     globalThis.DRAWN = []; { const t0 = text; text = (s, x, y, col, sc, al) => { DRAWN.push({ s: String(s), x, y, sc: sc || 2, al }); return t0(s, x, y, col, sc, al); }; }`);
   // since #591 a wild one in sight is named at once: these tests start with none named or in sight (every wild one hidden, as in a place with none), then meet() brings one back
   p.run("{ for (const c of curLive().cr) c.hide = 1; S.named = {}; S.metIds = []; S.book = []; S.pages = {}; }");
@@ -157,7 +157,7 @@ test("the worst case fits 450 x 600: three ways, her pod, four haunt lines, no c
 
 test("named on arrival has a met record: a wild one named at once on entering the place has S.pages[id].met with the turn", () => {
   const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
-  p.run("newWorld(13); TEST.calm = true; startExpedition('weather', G.spawns[0]); HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];");
+  p.run("newWorld(13); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; HUD.ok = true; enterPatch(String(S.exp.pos)); S.phase = 'patch'; S.known = [0];");
   const ids = p.run("Object.keys(S.named || {})");
   assert.ok(ids.length > 0, "someone is named on arrival");
   for (const id of ids) { const m = p.run(`S.pages && S.pages[${JSON.stringify(id)}] && S.pages[${JSON.stringify(id)}].met`); assert.ok(m && m.d != null && m.place && m.t != null, "met record for " + id + ": " + JSON.stringify(m)); }

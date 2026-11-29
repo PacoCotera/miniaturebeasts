@@ -10,7 +10,7 @@ const at = p => JSON.parse(p.run(`JSON.stringify(curLive().cr.filter(c => c.id =
 
 test("seed 14 place 220: Loika 152, held 3 turns by 153, turns round and the pair unsticks", () => {
   const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
-  p.run(`newWorld(14); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+  p.run(`newWorld(14); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   p.run(`S.exp.live = {}; S.day.spent = 0; S.exp.pos = "220"; enterPatch();`);
   assert.deepEqual(at(p).map(r => r.slice(0, 3)), [[152, 8, 24], [153, 7, 24]], "the start of the case");
   let maxHeld = 0, moved = null;

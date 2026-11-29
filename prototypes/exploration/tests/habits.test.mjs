@@ -85,7 +85,7 @@ const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).
 
 for (const seed of [7, 13, 42]) {
   test("on the page, seed " + seed + ": her nose lifts before the rain stops, the shake plays with no prompt and no tuft, keeping still beside her is the note", () => {
-    const p = page(); p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+    const p = page(); p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const pick = JSON.parse(p.run(find)); assert.ok(pick, "a Loika in a mounted place");
     const out = JSON.parse(p.run(`(() => {
       const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const lay = curLay(), live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch, col = lay.cell % MW;
@@ -132,7 +132,7 @@ for (const seed of [7, 13, 42]) {
 
 for (const seed of [7, 13]) {
   test("on the page, seed " + seed + ": her prints at a haunt she has left are read with one action, once a day, with no Data and no habit note, and the empty haunt's drop (W5)", () => {
-    const p = page(); p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+    const p = page(); p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const pick = JSON.parse(p.run(find)); assert.ok(pick, "a Loika in a mounted place");
     const out = JSON.parse(p.run(`(() => {
       const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const lay = curLay(), live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;

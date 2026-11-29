@@ -27,7 +27,7 @@ const open = async (w, h) => {
   return page;
 };
 const shot = async (page, name) => { await page.waitForTimeout(350); await page.screenshot({ path: path.join(out, name + ".png") }); };
-const setup = (page) => page.evaluate((seed) => { const m = window.__mb; m.newWorld(seed); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]); return m.S.exp.start; }, seed);
+const setup = (page) => page.evaluate((seed) => { const m = window.__mb; m.newWorld(seed); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; return m.S.exp.start; }, seed);
 // a place with a named Loika (a kind with a routine), the player a few tiles from her
 const toLoika = (page, name) => page.evaluate(({ seed, name }) => {
   const m = window.__mb, S = m.S;

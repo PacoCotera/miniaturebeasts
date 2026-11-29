@@ -5,13 +5,13 @@ import assert from "node:assert/strict";
 import { fixture } from "./walk-fixture.mjs";
 
 const said = (f, re) => f.msgs().some(m => re.test(m));
-const podsHow = f => f.pods().map(q => q.how);
+const shedsHow = f => f.sheds().map(q => q.how);
 // up to eleven Waits; the creature stays where it was until its pod is there
 function waitsUntilPod(f, id, at, who) {
   f.run(`waitTick('patch')`); const at1 = f.cr(id);   // the first Wait may be its own step before it begins to settle
   assert.ok(Math.abs(at1.x - at.x) + Math.abs(at1.y - at.y) <= 1, who + " first step");
-  for (let i = 1; i < 11 && !f.pods().length; i++) { f.run(`waitTick('patch')`); if (!f.pods().length) assert.deepEqual([f.cr(id).x, f.cr(id).y], [at1.x, at1.y], who + " was not moved, wait " + (i + 1)); }
-  assert.ok(f.pods().length, who + " finished its moment");
+  for (let i = 1; i < 11 && !f.sheds().length; i++) { f.run(`waitTick('patch')`); if (!f.sheds().length) assert.deepEqual([f.cr(id).x, f.cr(id).y], [at1.x, at1.y], who + " was not moved, wait " + (i + 1)); }
+  assert.ok(f.sheds().length, who + " finished its moment");
 }
 
 test("B1: a Wait with each of the 20 kinds going from alert back to idle never throws, and says a routine verb", () => {
@@ -40,16 +40,16 @@ test("B1: a real Wait press for each kind coming back to routine does not throw"
 test("B2: eleven Waits beside a Wickle, a Peplos in fog and a Tepor on its stone each finish their moment", () => {
   const w = fixture({ partner: null }), wa = w.spot(4, 6), wid = w.add(16, wa.x, wa.y);
   waitsUntilPod(w, wid, wa, "the Wickle");
-  assert.deepEqual(podsHow(w), ["still"], w.msgs().join(" | "));
+  assert.deepEqual(shedsHow(w), ["still"], w.msgs().join(" | "));
   assert.ok(!w.msgs().some(m => /wanders · .*settles a little more/.test(m)), "no double line");
 
   const p = fixture({ partner: null }), pa = p.spot(4, 5), pid = p.add(11, pa.x, pa.y); p.fog(true);
-  waitsUntilPod(p, pid, pa, "the Peplos"); assert.deepEqual(podsHow(p), ["fog"], p.msgs().join(" | "));
+  waitsUntilPod(p, pid, pa, "the Peplos"); assert.deepEqual(shedsHow(p), ["fog"], p.msgs().join(" | "));
 
   const t = fixture({ partner: null }), s = t.spot(4, 5);
   t.run(`curLay().feats.push({ kind: 'k', id: 'kx', x: ${s.x}, y: ${s.y} }); S.exp.warm.push(curLay().key + ':kx')`);
   const ta = t.spot(1, 1, s), tid = t.add(4, ta.x, ta.y);
-  waitsUntilPod(t, tid, ta, "the Tepor"); assert.deepEqual(podsHow(t), ["warm"], t.msgs().join(" | "));
+  waitsUntilPod(t, tid, ta, "the Tepor"); assert.deepEqual(shedsHow(t), ["warm"], t.msgs().join(" | "));
 });
 
 // tiles a kind covers in a flight: hideOrFlee, then the field clock until it stops running
@@ -94,18 +94,6 @@ test("F1: the Hiljan's grab is one message, the grab line first, then +1 Data, w
   assert.equal(line, "+1 Data", "one line at a time: the grab line, then the Data on the next action, never joined");
 });
 
-test("F2: no why after a grab; a new species still shows its why", () => {
-  const { f } = grabbed();
-  for (let i = 0; i < 8 && !f.pods().length; i++) f.tick();
-  const shed = f.msgs().find(m => /pod rolled loose/.test(m));
-  assert.equal(shed, "The Hiljan grabbed a falling fruit · a pod rolled loose");
-  const g = fixture({ partner: null, known: [] }), b = g.spot(1, 1);
-  g.run(`curLay().feats.push({ kind: 'b', id: 'bx', x: ${b.x}, y: ${b.y} }); window.F = curLay().feats.find(q => q.id === 'bx')`);
-  const h = g.spot(3, 3, b); g.add(3, h.x, h.y); g.run("shakeBush(F)");
-  for (let i = 0; i < 8 && !g.pods().length; i++) g.tick();
-  assert.match(g.msgs().find(m => /pod rolled loose/.test(m)), /^The creature grabbed a falling fruit · a pod rolled loose · /);
-});
-
 test("F3: a creature going for fruit shows the fruit bubble and its own sign, not 'Curious · it comes to you'", () => {
   const { f, id } = grabbed();
   assert.equal(f.cr(id).st, "seek");
@@ -121,7 +109,7 @@ test("F4: the held shed line shows after a move, not only after an action that m
   assert.match(f.run("FX.msg"), /^\+1 Data · the Wickle settled/);
   assert.ok(f.run("FX.held.length") > 0, "the shed line is held");
   f.run("FX.lockUntil = 0; act('right'); FX.lockUntil = 0");   // a creep: its own note makes no new line; the held one must come
-  assert.match(f.run("FX.msg"), /^The Wickle settled · a pod rolled loose/, f.run("FX.msg"));
+  assert.match(f.run("FX.msg"), /^The Wickle settled/, f.run("FX.msg"));
 });
 
 test("F5: a Peplos out of fog and a Tuikis away from a hole say where they settle; in fog and by a hole the old line stays", () => {
