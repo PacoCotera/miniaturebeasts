@@ -14,15 +14,18 @@ const EP_W = 808, EP_H = 288;
 function Lamp({ l }) { return <img className="dslamp" alt="" width={8} height={8} src={l.src} data-lamp={l.colour || "off"} style={{ opacity: l.opacity || undefined, filter: l.filter || undefined }} />; }
 
 function DockScreen({ api }) {
-  const [open, setOpen] = useState(false), [s, setS] = useState(api.state), mini = useRef(null), big = useRef(null);
+  const [open, setOpen] = useState(false), [s, setS] = useState(api.state), mini = useRef(null), big = useRef(null);   // the button shows a glyph and one word ("Out" / "Docked"), not a miniature of the face (bug 151)
   api.setS = setS; api.openIt = (on = true) => setOpen(on);
-  api.paintTo = (src) => { for (const cv of [mini.current, big.current]) if (cv && src) { const g = cv.getContext("2d"); g.imageSmoothingEnabled = true; g.drawImage(src, 0, 0, cv.width, cv.height); } };
+  api.paintTo = (src) => { for (const cv of [big.current]) if (cv && src) { const g = cv.getContext("2d"); g.imageSmoothingEnabled = true; g.drawImage(src, 0, 0, cv.width, cv.height); } };
   const box = s.box, style = box ? { left: px(box[0]), top: px(box[1]), width: px(box[2]), height: px(box[3]) } : undefined, laptop = s.laptop;
   const ew = Math.min(s.sheetW || 358, 464), eh = Math.round((ew * EP_H) / EP_W);
   return (
     <Dialog.Root modal={!laptop} open={open} onOpenChange={(v) => { setOpen(v); api.onOpenChange && api.onOpenChange(v); }}>
       <Dialog.Trigger id="dockScreenBtn" className={"ctl" + (box ? "" : " hidden")} style={style} aria-label={NAME} title={NAME}>
-        <canvas ref={mini} width={184} height={66} className="dsmini" />
+        <span className="dsmini" data-docked={s.docked ? "1" : "0"}>
+          <svg className="dsglyph" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="1" width="12" height="16" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M4 6.5h6M4 10.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+          <span className="dsword">{s.docked ? "Docked" : "Out"}</span>
+        </span>
         {s.hand ? <span className="swdot dsdot" aria-hidden="true" /> : null}
       </Dialog.Trigger>
       <Dialog.Portal>

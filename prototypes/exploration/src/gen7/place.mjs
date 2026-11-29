@@ -59,7 +59,9 @@ export function blockOk(values) {
   return true;
 }
 
-const LITTER_NONE = 1.5;               // a litterAt at or above this lays no leaf litter
+// bug 180: the wander of a litter or scrub patch's rim, -2..2 tiles, one value per row (axis 1) or column (axis 2) of the world: a function of the world tile alone
+const wanderOf = (seed, axis, n) => { let h = Math.imul(n | 0, 0x9E3779B1) ^ Math.imul((seed | 0) + axis, 0x85EBCA6B); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); h ^= h >>> 13; return ((h >>> 0) % 5) - 2; };
+const LITTER_NONE = 1.5;             // a litterAt at or above this lays no leaf litter
 // The coast: the realm's border ring of cells is wide water, and the first tiles inside it are a shore laid whole in windowOf, from the border line (levels.mjs inlandOf) inwards:
 // deep water 1-2 tiles, water to a waterline 4-6 tiles in, beach 2-3 tiles, then a strip of grass 4 tiles; no thicket, scrub, litter or raised land in the band (raised land begins at RAISE_OFF)
 export const COAST_REACH = 14;
@@ -1039,6 +1041,17 @@ function windowOf(S, X, Y) {
   // the lip between a trail's top and its gap: a raised tile with a trail top on one side and low path on the other is laid as the trail's top too, so the dirt runs from the top into the gap
   { const lips = []; for (let y = 1; y + 1 < H; y++) for (let x = 1; x + 1 < W; x++) { const k = y * W + x; if (t[k] !== TV.CLIFF || pathTop[k]) continue; const n4 = [k - W, k + W, k - 1, k + 1]; if (n4.some(c => pathTop[c] && t[c] === TV.CLIFF) && n4.some(c => t[c] === TV.PATH)) lips.push(k); }
     for (const k of lips) pathTop[k] = 1; }
+  // bug 180 (design ruling 2026-11-29): a litter or scrub patch's rim wanders, up to 2 tiles, so no side runs straight over 4 tiles. Run last, after every pass that shaves small features. A ground tile (grass, dry, turf, litter, scrub) takes the ground of the tile a few steps off (a per-row and per-column wander of the world); a patch gives way to what lies there, scrub never lies on dry or turf, a change that would leave a 2 x 2 block the set cannot draw is not made, and nothing else (water, path, cliff, thicket, sand) moves.
+  { const src = t.slice(), GR = v => v === TV.GRASS || v === TV.DRY || v === TV.TURF || v === TV.LITTER || v === TV.SCRUB;
+    const okAt = k => { const x = k % W, y = (k / W) | 0; for (let oy = -1; oy <= 0; oy++) for (let ox = -1; ox <= 0; ox++) { const a = x + ox, b = y + oy; if (a < 0 || b < 0 || a + 1 >= W || b + 1 >= H) continue; const j = b * W + a; if (!blockOk([t[j], t[j + 1], t[j + W], t[j + W + 1]])) return false; } return true; };
+    for (let i = 0; i < N; i++) {
+      const v = src[i]; if (!GR(v) || t[i] !== v) continue;
+      const gx = gx0 + (i % W), gy = gy0 + ((i / W) | 0), jx = clamp((i % W) + wanderOf(seed, 1, gy), 0, W - 1), jy = clamp(((i / W) | 0) + wanderOf(seed, 2, gx), 0, H - 1), s = src[jy * W + jx];
+      if (s === v) continue;
+      const to = (GR(s) && !(s === TV.SCRUB && (v === TV.DRY || v === TV.TURF))) ? s : (v === TV.LITTER || v === TV.SCRUB) ? TV.GRASS : v;
+      if (to === v) continue;
+      t[i] = to; if (!okAt(i)) t[i] = v;
+    } }
   const topLayer = topsOf(t, recipe, W, H, pathTop); if (stg) stg('tops');
   return { t, W, H, gx0, gy0, wayups, gaps, falls: fallsSlots, banks, top: topLayer };
 }

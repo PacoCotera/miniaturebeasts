@@ -62,7 +62,9 @@ Reads every module under `src/`, takes its layer from its folder, and fails with
 | --- | --- |
 | logic | all of `gen7/` |
 
-The stores start the places worker (`src/worker.mjs`) by its address, never by an import.
+The stores start the places worker (`src/worker.mjs`) by its address, never by an import. A page that cannot start workers (one served from the source tree) hands the store the worker's module, and the same work runs on the page's thread (`onPage`).
+
+A region's places have one source, its baked package (`store/package-store.mjs`): the Station makes it and, where it is not whole, the Companion makes it too, with the one baker (`store/package-baker.mjs`) under a lock so only one bakes at a time. `store/place-store.mjs` holds the cells read from it and answers "is this place aboard"; nothing else makes a place, and the tests hold a stand-in package of their own (`tests/page-harness.mjs`).
 
 Moved out of the root: generator 7's page entry, bake, layout and shore line are in `src/gen7/` (`world7`, `bake7`, `adapt7`, `shore7`); the retired generators 1 to 5 with the grid's constants and the seeded hash are `src/logic/world.mjs`; `walk-data` is in `src/data/`; `atlas`, `trees48` and `pngdecode` are in `src/render/`. `src/gen7/` itself is still logic by `notMoved`: its move to `src/logic/gen7/` is one folder rename.
 
