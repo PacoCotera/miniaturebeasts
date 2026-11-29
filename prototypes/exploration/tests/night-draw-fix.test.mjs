@@ -24,7 +24,9 @@ test("at night she draws through the dusk table (one step), not the night table"
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(!/heroRm === 2/.test(src), "no dark2 exception for the explorer");
-  assert.match(src, /heroRm = heroRm0 === 5 \? 6 : heroRm0/);
+  const { LEVEL } = await import("../src/data/light-levels.mjs");
+  assert.equal(LEVEL.NIGHT, 5); assert.equal(LEVEL.DUSK, 6);   // the numbers stay pinned
+  assert.match(src, /heroRm = heroRm0 === LEVEL\.NIGHT \? LEVEL\.DUSK : heroRm0/);
   assert.match(src, /playerArt\(P\.dir, pose, f2\)[^\n]*, heroRm\);/);
 });
 
