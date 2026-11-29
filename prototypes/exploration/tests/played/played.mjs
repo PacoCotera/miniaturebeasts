@@ -5,7 +5,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { writeFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { appendFileSync, writeFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -2097,7 +2097,31 @@ const offerCase = (tag, saveName, who, size) => async () => {
   } finally { await g.ctx.close(); }
 };
 it(`s38 facing Nut with fruit in hand, ✓ Offer fruit and she eats from it (#179, his save) [412x915]`, offerCase("s38", "179", "Nut", { w: 412, h: 915, dpr: 2.625 }));
-it(`s51 facing Dunnock with fruit in hand, ✓ Offer fruit and she eats from it (#182, his save) [522x935]`, offerCase("s51", "182", "Dunnock", { w: 522, h: 935, dpr: 2.625 }));
+it(`s51 facing Dunnock with fruit in hand, ✓ Offer fruit and she eats from it (#182, his save) [522x935]`, offerCase("s51", "182", "Dunnock", SCALE_SIZES.find((s) => s.w === 522)));
+// OWNER 2026-11-29 12:42 UTC (#182), the floor half. Design ruling 309cd2: a fruit he puts down in her sight waits for her; once her bolt ends (5+ tiles off for 6 actions) her first act at ease 0 is to walk to it and eat it.
+// His saves/182.save (Dunnock bolted, ease 3). By presses: step up, ✓ puts the fruit down, walk off, ✓ (Wait) until her bolt ends. State only asserts the case is reached and the outcome.
+it(`s52 the fruit he puts down on the floor: once her bolt ends she walks to it and eats it (#182, his save) [522x935]`, async () => {
+  const g = await open(SCALE_SIZES.find((s) => s.w === 522), "182");
+  const mbq = (fn, arg) => g.page.evaluate(([src, a]) => (0, eval)("(" + src + ")")(window.__play.frames.companion.contentWindow.__mb, a), [fn.toString(), arg]);
+  const st = () => mbq((m) => { const P = m.S.exp.patch, n = m.curLive().cr.find((c) => c.ind && c.ind.name === "Dunnock"); let a = null; try { a = m.patchAction(); } catch (e) {} return { x: P.x, y: P.y, spent: m.S.day.spent, carry: m.S.exp.carry, fr: m.curLive().fr.map((f) => f.x + "," + f.y).join(" "), her: n && { x: n.x, y: n.y, ease: n.ease | 0, st: n.st, gone: !!n.gone, rest: n.gone && n.gone.rest, fed: !!m.habDay()["fed:" + n.id] }, label: a && a.label }; });
+  const sig = () => g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, P = S.exp && S.exp.patch, n = m.curLive().cr.find((c) => c.ind && c.ind.name === "Dunnock"); return [S.phase, P && P.key, P && P.x, P && P.y, S.day && S.day.spent, S.exp && S.exp.carry, m.curLive().fr.length, n && n.x, n && n.y, n && n.ease].join("|"); });
+  const step = async (l) => { const before = await sig(); await g.press(l, 100, 0); let now = before; for (let t = 0; t < 30 && now === before; t++) { await wait(100); now = await sig(); } for (let same = 0, t = 0; same < 4 && t < 100; t++) { await wait(100); const n2 = await sig(); same = n2 === now ? same + 1 : 0; now = n2; } };
+  const trace = async (t) => { const s = await st(); if (process.env.PLAYED_TRACE) appendFileSync(process.env.PLAYED_TRACE, `# s52 ${t} him ${s.x},${s.y} Dunnock ${JSON.stringify(s.her)} fruit on floor [${s.fr}] carry ${s.carry} "${s.label}" spent ${s.spent}\n`); return s; };
+  try {
+    let s = await trace("start");
+    assert.equal(s.carry, "fruit", "the case is reached: he holds fruit");
+    await step("up"); await trace("up");
+    await step("confirm"); s = await trace("put down");
+    assert.equal(s.carry, null, "the case is reached: the fruit is on the floor");
+    for (const d of ["right", "right", "up", "up", "up", "up"]) { await step(d); await trace(d); }
+    await g.shot("s52-away"); s = await trace("away");
+    assert.ok(Math.max(Math.abs(s.x - s.her.x), Math.abs(s.y - s.her.y)) > 4, `the case is reached: he is more than 4 tiles off her (${s.x},${s.y} against ${s.her.x},${s.her.y})`);
+    for (let i = 0; i < 14 && s.fr; i++) { await step("confirm"); s = await trace("wait " + (i + 1)); }
+    await g.shot("s52-eating");
+    assert.equal(s.fr, "", "she ate the fruit he put down once her bolt ended");
+    assert.equal(s.her.ease, 0, `she is at ease (${s.her.ease})`);
+  } finally { await g.ctx.close(); }
+});
 // OWNER 2026-11-25 22:02 UTC (#174): "I'm facing a loika and there's no habit." Build desk bus c0efeb259c (PR 705): the played case on his own save.
 // His replay.save (saves/174.save: patch, tile 1,18, Dunnock beside him at ease 3). By presses: the d-pad left once (he faces her). State only asserts the case is reached (her ease, his facing, the bar's reach).
 // The verdict is the pixels: the bar's middle against a crop of her word "ears up" (saves/s41-ears-up-word.png, cut once from this shot; PLAYED_WRITE_CROPS=1 rewrites it).
