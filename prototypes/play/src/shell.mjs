@@ -156,7 +156,7 @@ function layout() {
   const P = PLAN[owner];
   // the dock: the Dock key and the dock's-screen button, one row (upright) or the right column's foot; on both devices, so a docked Companion can be lifted from either
   layoutDock(arr(P.dock));
-  dockScreen.update({ box: arr(P.epaper).map((v, i) => (i < 2 ? S(v) : Zc(v))), hand: lampOf.c === "amber", laptop: form === "laptop", sheetW: Math.min(CW, 480) - 32, lampC: lampView.c, lampS: lampView.s });
+  dockScreen.update({ box: arr(P.epaper).map((v, i) => (i < 2 ? S(v) : Zc(v))), hand: lampOf.c === "amber", docked: !!caddy.docked, laptop: form === "laptop", sheetW: Math.min(CW, 480) - 32, lampC: lampView.c, lampS: lampView.s });
   // the asleep note (the Station's): above its panel; on its side, in the build line's place in the bar
   const sleepingShown = owner === "station" && !podHome;
   const inBar = sleepingShown && !P.note && !!bp.stamp;
