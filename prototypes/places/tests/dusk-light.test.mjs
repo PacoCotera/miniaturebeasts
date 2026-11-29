@@ -87,7 +87,7 @@ test('night (level 5) and the lamp circle are as they were: night dots in the ve
     if (!ring && !core) continue;
     for (let y = cy * size; y < cy * size + size; y++) for (let x = cx * size; x < cx * size + size; x++) {
       const c = ground[y * W + x]; if (!c) continue;
-      const base = T.night[c];
+      const base = T.dark2[c];
       assert.equal(buf[y * W + x], ring ? (BAYER4[(y & 3) * 4 + (x & 3)] < 4 ? NIGHT : T.dark[base]) : base, `${cx},${cy}`);
     }
   }

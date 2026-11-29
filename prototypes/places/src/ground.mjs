@@ -8,7 +8,7 @@ import { duskTable, duskLitRgb } from '../../exploration/src/render/dusk.mjs';
 import { BAYER4 } from '../../exploration/src/render/view.mjs';
 import { edgeMask, maskAt, coverE, stormStep, stormBandHit, fogBandHit, fogVeilKeep, FOG_BAND_PX } from '../../exploration/src/render/edge.mjs';
 
-// Light levels per cell: the page's numbering, src/data/light-levels.mjs (night: the page gives the set its nightMap; none given, it is dark2).
+// Light levels per cell: the page's numbering, src/data/light-levels.mjs (night draws through the set's dark2, the one night table).
 import { LEVEL, LEVELS } from '../../exploration/src/data/light-levels.mjs';
 
 // The dusk tables (level 6) come from the one shared source, exploration/src/render/dusk.mjs (the page's buildDusk reads it too): the lean (10%), the lit step (20%) and the palette rule are stated there.
@@ -35,15 +35,10 @@ export function duskLitOf(rgb, dusk, dark, extra = []) {
 }
 
 const tableCache = new WeakMap();
-// The tile set's light tables by name: { dark, light, dark2, fog, fade, storm, veil, night } -> Uint8Array(256).
+// The tile set's light tables by name: { dark, light, dark2, fog, fade, storm, veil } -> Uint8Array(256).
 export function tablesOf(ts) {
   let t = tableCache.get(ts);
-  if (!t || t.nm !== ts.nightMap) {
-    t = Object.fromEntries(ts.lightTables.map((r) => [r.name, Uint8Array.from(r.map)]));
-    if (!t.night) t.night = ts.nightMap ? Uint8Array.from(ts.nightMap) : t.dark2;
-    Object.defineProperty(t, 'nm', { value: ts.nightMap, enumerable: false });
-    tableCache.set(ts, t);
-  }
+  if (!t) { t = Object.fromEntries(ts.lightTables.map((r) => [r.name, Uint8Array.from(r.map)])); tableCache.set(ts, t); }
   t.dusk = ts.duskMap || t.dark;   // set by the view from the page's colours (BakedView); until then the one-step dark
   t.duskLit = ts.duskLitMap || t.dusk;
   return t;

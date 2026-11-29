@@ -237,7 +237,6 @@ html.embed #screen{visibility:visible; position:fixed; left:0; top:0; width:450p
 "use strict";
 import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, HERD, groundName, genLife5, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genPlace, placeTrees } from "./src/logic/world.mjs";
 import { genWorld7, layout7 as layout7In, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
-import { nightTable } from "../places/src/lighttables.mjs";
 import { newSeen, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
 import { duskTable, duskLitRgb } from "./src/render/dusk.mjs";
@@ -443,8 +442,7 @@ const STONE_COLOURS = [], STONE_PIECES = new Map();
 const PLACE_LEVELS = LEVELS.map((n, i) => i === LEVEL.DUSK ? 'dark' : n), PT = { ts: null, rgb: null, tabs: null };
 function placeTables() {
   const ts = PL.ts; if (!ts) return null;
-  if (PT.ts !== ts) { PT.ts = ts; PT.rgb = RGB.slice(0, 48).map(c => c.slice()); ts.palette.forEach(c => PT.rgb.push([(c >> 16) & 255, (c >> 8) & 255, c & 255])); PT.tabs = Object.fromEntries(ts.lightTables.map(r => [r.name, r.map]));
-    const nm = nightTable(PT.rgb); while (nm.length < 256) nm.push(nm.length); PT.tabs.night = nm; ts.nightMap = nm; }   // the night's own colour table (places/src/lighttables.mjs nightTable), for the props and the baked places' ground
+  if (PT.ts !== ts) { PT.ts = ts; PT.rgb = RGB.slice(0, 48).map(c => c.slice()); ts.palette.forEach(c => PT.rgb.push([(c >> 16) & 255, (c >> 8) & 255, c & 255])); PT.tabs = Object.fromEntries(ts.lightTables.map(r => [r.name, r.map])); }
   return PT;
 }
 const STONE_LOOK = new Set([...['charge', 'warm'].flatMap(k => ['1', '2', 'still'].map(s => `look-take-${k}-${s}`))]);
@@ -509,7 +507,7 @@ function walkPB(name, w = 1, h = 1) {
 // ONE palette source for the map and walk art: the game set palette (PL.ts.palette), joined onto the page's own colour arrays. Called again by atlasInstall,
 // which rebuilds the arrays and so the entries (the art is then read again from WART.src).
 function extendWithSet() {   // the joining is src/render/land-palette.mjs; the tables this page builds over every colour are built again when a colour came in
-  if (setColoursIn(PAL, PL.ts)) { buildShadeWash(); buildNight(); SHADE_MOSS = null; }
+  if (setColoursIn(PAL, PL.ts)) { buildShadeWash(); buildDusk(); SHADE_MOSS = null; }
 }
 function walkRead(files) {   // { name: { width, height, data (RGBA) } } to palette-index buffers (the reading is src/render/land-tiles.mjs walkReader)
   WART.src = Object.assign(WART.src || {}, files); extendWithSet();   // every file read so far (the walk's, then the look's), for a later re-read
@@ -4096,21 +4094,19 @@ function buildShadeWash() {
 }
 buildShadeWash();
 // Lookup tables a frame may use: 0 none, 1 dark (storm, dim cave), 2 darker (dark cave), 3 fog, 4 faded sign.
-const NIGHT = [];   // the night table, over every colour in play: rebuilt with them (buildNight)
 const DUSK = [];   // the clock's dusk (6): the one-step dark table with a flat warm lean, each colour a palette colour already (buildDusk)
-const REMAP = levelSet({ storm: DARK, dark2: DARK2, fog: FOGLUT, fade: FADE, night: NIGHT, dusk: DUSK });   // 5: the clock's night, the night table; 6: the clock's dusk, the one-step dark table. Dusk is a level of its own: at 48 px the place's storm table steps the greens as far as dark2, so dusk through it drew the same land as night
+const REMAP = levelSet({ storm: DARK, dark2: DARK2, fog: FOGLUT, fade: FADE, dusk: DUSK });   // 5: the clock's night, through dark2, the one night table; 6: the clock's dusk, the one-step dark table. Dusk is a level of its own: at 48 px the place's storm table steps the greens as far as dark2, so dusk through it drew the same land as night
 const stormGrade = lv => lv === LEVEL.DUSK ? 1 : Math.max(1, lv);   // under a storm the land takes the storm table, a dusk or night clock never lighter than it
 // The place view's own set at 48 px: a biome palette may override the storm, fog and fade tables (they default to the core's).
-const REMAP_PLACE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: PLACE_FOG, fade: PLACE_FADE, night: NIGHT, dusk: DUSK });
+const REMAP_PLACE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: PLACE_FOG, fade: PLACE_FADE, dusk: DUSK });
 // The Shade place's set: the same, with its own fog table (the wash) and its own id, so no canvas cache mixes the two.
-const REMAP_SHADE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: SHADE_WASH, fade: PLACE_FADE, night: NIGHT, dusk: DUSK });
-const buildNight = () => { NIGHT.length = 0; NIGHT.push(...nightTable(RGB)); PT.ts = null; buildDusk(); };   // (PT.ts null: the props' set-space table is read again)
+const REMAP_SHADE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: SHADE_WASH, fade: PLACE_FADE, dusk: DUSK });
 // The dusk table and the seen land's map: one source, ./src/render/dusk.mjs (the places view reads the same file): the unseen land is each colour's one-step dark leaned 10% toward the amber's dark, snapped to the nearest palette colour (flat, no dither); the seen land (DUSKLIT_RGB) is each colour itself darkened 20% and leaned the same, an exact colour, never snapped.
 const DUSKLIT = [], DUSKLIT_RGB = [];   // DUSKLIT_RGB: the exact colour the seen land is drawn with; DUSKLIT: its nearest palette index, only a flag and a fallback
 function buildDusk() { DUSK.length = 0; DUSKLIT.length = 0; DUSKLIT_RGB.length = 0; const w = RGB[DARK[C.amber]], lim = i => i < FIRST_N ? FIRST_N : RGB.length;
   DUSK.push(...duskTable(RGB.length, DARK, i => RGB[i], w, (i, c) => nearestPal(c[0], c[1], c[2], lim(i))));
   for (let i = 0; i < RGB.length; i++) { const e = duskLitRgb(RGB[i], w); DUSKLIT_RGB.push(e); DUSKLIT.push(nearestPal(e[0], e[1], e[2], lim(i))); } }
-buildNight();
+buildDusk();
 REMAP.id = 0; REMAP_PLACE.id = 1; REMAP_SHADE.id = 11;
 const shade = (c, n) => { for (let i = 0; i < (n || 1); i++) c = DARK[c]; return c; };
 
@@ -4839,7 +4835,7 @@ function atlasInstall(list, table, levelTone) {
   for (let i = 0; i < RGB.length; i++) { PLACE_STORM[i] = table && table.placeStorm ? table.placeStorm[i] : DARK[i]; PLACE_FOG[i] = table && table.placeFog ? table.placeFog[i] : FOGLUT[i]; PLACE_FADE[i] = table && table.placeFade ? table.placeFade[i] : FADE[i]; }
   PLACE_STORM.length = PLACE_FOG.length = PLACE_FADE.length = RGB.length;
   extendWithSet(); if (WART.src) walkRead(WART.src);   // the set's colours go back on after the atlas' own, and the walk art is read again on the new entries
-  buildShadeWash(); buildNight();   // the wash and the night table over every colour now in play
+  buildShadeWash(); buildDusk();   // the wash and the dusk tables over every colour now in play
   ART48.pieces = new Map(list.map(p => [p.name, p])); ART48.cat = catalogue(list, levelTone); ART48.ready = coreSet(ART48.cat); ART48.ver++;
   for (const k of [...ART.keys()]) if (k.startsWith('g48|') || k.startsWith('p48|')) ART.delete(k); ART48.g48 = 0;
   SHADED.clear();   // the edge canvases repeat their keys when a layer signature repeats; the place set (set.id 1) is fixed for the page's life, so a reinstall starts clean
@@ -5952,7 +5948,7 @@ async function loadDayArt() {
     await Promise.all(DAY_PARTS.map(n => pixelsOf(vurl(new URL('../../art/day-dial/frames/', location.href).href + 'day-' + n + '.png')).then(async px => {
       if (px.width !== 14 || px.height !== 14) throw new Error('day art ' + n);
       const c = await canvasOf(px), dd = new Uint8ClampedArray(px.data);   // the pictures that are not the current part: the same picture through the place's night table, colour by colour (dimmer, still palette)
-      for (let i = 0; i < dd.length; i += 4) if (dd[i + 3]) { const k = nearestPal(dd[i], dd[i + 1], dd[i + 2]), q = RGB[NIGHT[k] != null ? NIGHT[k] : k]; dd[i] = q[0]; dd[i + 1] = q[1]; dd[i + 2] = q[2]; }
+      for (let i = 0; i < dd.length; i += 4) if (dd[i + 3]) { const k = nearestPal(dd[i], dd[i + 1], dd[i + 2]), q = RGB[DARK2[k] != null ? DARK2[k] : k]; dd[i] = q[0]; dd[i + 1] = q[1]; dd[i + 2] = q[2]; }
       DAY_DIM[n] = await canvasOf({ width: 14, height: 14, data: dd }); DAY_ART[n] = c; fileGot(); })));
   } catch (e) { for (const n of DAY_PARTS) { delete DAY_ART[n]; delete DAY_DIM[n]; } console.warn('the part-of-day pictures did not load; the sun stands', e); }
 }
