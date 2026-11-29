@@ -889,6 +889,10 @@ function leadWay(P, lay) {
   }
   RT.lead = { sig, way }; RT.leadPin = way ? { key: P.key, calls: ex.stats.calls, pods: S.pods.length, held: ex.cargo.pods.length, way } : null; return way;
 }
+// The nearest unread strike mark, and the nearest charged stone, on the screen: { x, y, d } or null. Whichever is nearer names the teaching line and the Face hint.
+const nearBy = (P, a) => a.map(f => ({ x: f.x, y: f.y, d: Math.abs(f.x - P.x) + Math.abs(f.y - P.y) })).sort((p, q) => p.d - q.d)[0] || null;
+const nearStrike = (P, lay) => nearBy(P, lay.feats.filter(f => f.kind === 'q' && !strikeFaded(f) && !strikeIsRead(P.key, f) && strikeGain(S.exp, lay, f) > 0 && isSeen(P.key, f.x, f.y) && onScreen(f.x, f.y)));
+const nearStone = (P, lay) => nearBy(P, lay.feats.filter(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f) && onScreen(f.x, f.y)));
 // The one teaching line due now on the first walk, or '' (each line waits for its deed; the Station's goal takes over once the pod is home).
 function teachStep() {
   const T = FIRST_TEXT.teach, ex = S.exp;
@@ -901,7 +905,8 @@ function teachStep() {
   if (!ex.cargo.pods.length) { if (podShown(P.key)) return T.pod;   // her own pod, in sight
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
-  if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f) && onScreen(f.x, f.y))) return T.stone;   // only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
+  { const sk = nearStrike(P, layout(P.key)), st = !ex.cargo.e ? nearStone(P, layout(P.key)) : null; if (sk && (!st || sk.d <= st.d)) return WORDS.strike.tile; }   // a strike mark nearer than any charged stone: the line names the mark and its Data, never the stone (design 11-29)
+  if (!ex.cargo.e && nearStone(P, layout(P.key))) return T.stone;   // only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
   { const wl = whereTeach(P); if (wl) return wl; }   // where she comes, in a place with none
   if (!ex.cargo.pods.length) return '';   // nothing to take home yet: no line asks for the end
   return T.end;
@@ -2824,7 +2829,9 @@ function nextThing(P, lay) {
     if (seen) return seen;
     if (firstWalk()) { const w = beatWay(P); if (w) return { kind: 'beat', x: P.x + w.vx * 60, y: P.y + w.vy * 60, d: 60, virt: 1, dir: w.dir }; }
     else if (signsAt(lay.cell).includes('b')) { const b = nearest(pods.filter(p => p.h).map(p => ({ kind: 'beat', ...at(p.x, p.y) }))); if (b) return b; } }
-  if (!ex.cargo.e && !(firstWalk() && ex.cargo.pods.length)) { const st = nearest(lay.feats.filter(f => f.kind === 'k' && stoneCharge(key, f) > 0 && stoneSeen(key, f)).map(f => ({ kind: 'stone', ...at(f.x, f.y) }))); if (st) return st; }   // the pod is in hand and the goal is home: a stone is not the next thing to face
+  const sk = nearStrike(P, lay), st0 = !ex.cargo.e && !(firstWalk() && ex.cargo.pods.length) ? nearStone(P, lay) : null;   // the pod is in hand and the goal is home: a stone is not the next thing to face
+  if (sk && (!st0 || sk.d <= st0.d)) return { kind: 'strike', ...sk };   // a strike mark nearer than the stone: face the mark
+  if (st0) return { kind: 'stone', ...st0 };
   { const w = leadWay(P, lay); if (w) return { kind: 'beat', x: P.x + w.vx * 60, y: P.y + w.vy * 60, d: 60, virt: 1, dir: w.dir }; }   // after a Call with nothing in sight: turn toward the nearest thing to take or explore
   if (!canSend()) { const b = nearestSend(), p = cxy(ex.pos), q = cxy(b.c), dx = q.x - p.x, dy = q.y - p.y; if (dx || dy) return { kind: 'flag', x: P.x + dx, y: P.y + dy, d: 0 }; }
   return null;
