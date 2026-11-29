@@ -167,9 +167,9 @@ test("a side open on part of its length is crossable there and refused at its cl
   const p = makePage({ console: "silent" }); p.run(`newWorld(7); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const found = p.run(`(() => { let closed = null;
     for (let c = 0; c < MW * MH; c++) for (const dir of ['right', 'down']) {
-      const n = stepCell(c, dir); if (n < 0 || !inRange(c) || !inRange(n) || edgeKind(c, dir) !== EDGE.CLIFF || !gridDecides(c, dir)) continue;
-      const ts = borderOf(c, dir); if (!ts) continue;
-      const back = borderOf(n, dir === 'right' ? 'left' : 'up');
+      const n = stepCell(c, dir); if (n < 0 || !inRange(c) || !inRange(n) || edgeKind(c, dir) !== EDGE.CLIFF || !tileSideApplies(c, dir)) continue;
+      const ts = tileSide(c, dir); if (!ts) continue;
+      const back = tileSide(n, dir === 'right' ? 'left' : 'up');
       if (!ts.open) { closed = closed || { c, dir }; continue; }
       const k = ts.mask.indexOf(1), kc = ts.mask.indexOf(0); if (kc < 0) continue;
       return { c, dir, n, k, kc, same: back === ts, closed: closed && closed.c, closedDir: closed && closed.dir }; }
@@ -179,10 +179,10 @@ test("a side open on part of its length is crossable there and refused at its cl
   assert.equal(p.run(`canStep(${found.c}, '${found.dir}')`), true, "on the map the open side is crossable");
   assert.equal(p.run(`crossReason(${found.c}, '${found.dir}')`), null);
   if (found.closed != null) assert.equal(p.run(`canStep(${found.closed}, '${found.closedDir}')`), false, "a side with no open run stays refused on the map");
-  const stand = (k) => `(() => { const lay = layout('${found.c}'), P = S.exp.patch; P.x = '${found.dir}' === 'right' ? lay.w - 1 : ${k}; P.y = '${found.dir}' === 'right' ? ${k} : lay.h - 1; P.dir = '${found.dir}'; return crossVerdict('${found.dir}').land; })()`;
+  const stand = (k) => `(() => { const lay = layout('${found.c}'), P = S.exp.patch; P.x = '${found.dir}' === 'right' ? lay.w - 1 : ${k}; P.y = '${found.dir}' === 'right' ? ${k} : lay.h - 1; P.dir = '${found.dir}'; return crossLanding('${found.dir}'); })()`;
   const enter = `S.exp.pos = ${found.c}; enterPatch(); if (RT.view) endView();`;
   p.run(enter);
-  const len = p.run(`borderOf(${found.c}, '${found.dir}').len`), ways = [], walls = [];
+  const len = p.run(`tileSide(${found.c}, '${found.dir}').len`), ways = [], walls = [];
   for (let k = 0; k < len; k++) (p.run(stand(k)) ? ways : walls).push(k);
   assert.ok(ways.length > 0 && walls.length > 0, "along the side some tiles let you cross and some do not");
   // the cliff part: refused in the place, the pawn stays

@@ -239,7 +239,7 @@ html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the scre
 <script type="module">
 "use strict";
 import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, HERD, groundName, genLife5, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
-import { genWorld7, layout7 as layout7In, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
+import { genWorld7, layout7 as layout7In, bakedCell as bakedCell7, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
 import { nightTable } from "../places/src/lighttables.mjs";
 import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
@@ -248,9 +248,8 @@ import { cutName, kindId, CUT_DIR } from "./src/data/riding-cut.mjs";
 import { beatOf, poseOf, stripPoses, chipOf, drawsCut } from "./src/logic/watch.mjs";
 import { PLAYTEST_SEEDS } from "./src/data/playtest-seeds.mjs";
 import { readyRealm, readySector } from "./src/store/realm-store.mjs";
-import { wantOf as packageWant } from "./src/store/package-baker.mjs";
-import { waitPips, fracPips, placeWaitPips, PIPS } from "./src/logic/waitpips.mjs";
-import { placesTag, placesTagSet, placesOn, placesWorker, placesEpoch, bakedGet, placeAboard, packageUse, packageMake, packageState, stageOf, bakedWhen, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
+import { waitPips, fracPips, startPlaceWait, placeWaitPips, PIPS } from "./src/logic/waitpips.mjs";
+import { placesTag, placesTagSet, placesOn, placesWorker, warmPlaces, placesReset, placesWatch, readyPlaces, bakedGet, packageUse, packageState, stageOf, bakedPut, bakedWhen, readyBanks, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
 import { paintLand } from "./src/render/landpaint.mjs";
 import { fogEdgeRead, fogEdges, FOG_EDGE_FILES } from "./src/render/fogedge.mjs";
 import { drawWindow } from "./src/render/window.mjs";
@@ -337,7 +336,7 @@ const abTextOf = sp => spOf(sp).abText ?? CARE_TEXT.abOther;
 const abCardOf = (sp, short) => { const s = spOf(sp); return (short ? s.abCardShort : null) ?? s.abCard ?? abTextOf(sp); };
 
 // ===================== 3. World generation =====================
-import { sideOf, landingOf } from "./src/logic/tile-sides.mjs";
+import { sideReady, sideOf, landingOf } from "./src/logic/tile-sides.mjs";
 import { shedCell, shedKnown, shedOf } from "./src/logic/pod-sites.mjs";
 // Test hooks only. at: the reveal's clock held at this many ms (null: the real one), so its frames can be still pictures; clock: the page's clock held the same way.
 const TEST = { at: null, clock: null,
@@ -355,20 +354,28 @@ function canSure() { return abIs('sure'); }
 function canBank() { return abIs('bank'); }
 const abOpts = () => ({ sure: canSure(), bank: canBank() ? 'all' : undefined });
 function passable(c) { return passableIn(G, c); }
-function canStep(a, dir) { const sd = borderOf(a, dir); return sd ? sd.open : canStepIn(G, a, dir, abOpts()); }   // a step from cell a toward dir: the target has land and the edge between is open (or, for the partner that can, scree, an earth bank, a wade); between two land cells the walk grids decide (borderOf)
-// A side between two land cells is decided by the walk grids of its two places (src/logic/tile-sides.mjs): worked out from both layouts when asked, kept per world (G.borders), the same from
-// either cell. An earth bank keeps the Rupar's rule, and a scree's two crossing tiles the rambler's (scree: the step is from a tile that is not one of them, so the grids decide that side too).
-function gridDecides(a, dir, scree) {
+function canStep(a, dir) { const ts = tileSide(a, dir); return ts ? ts.open : canStepIn(G, a, dir, abOpts()); }   // a step from cell a toward dir: the target has land and the edge between is open or a stair (or, for the partner that can, scree, an earth bank, a wade); between two land cells the tiles decide (tileSide)
+// A side between two land cells (summary open or a plain cliff; scree, a bank or a wade keep their own rules) is decided by its tiles (src/logic/tile-sides.mjs): worked out from both cells' layouts
+// when asked, kept per world (G.tileSides), the same from either cell.
+function tileSideApplies(a, dir, scree) {   // scree: a step from a tile that is not one of the two scree crossing tiles: the tiles decide that edge too; a bank edge keeps its own rule
   if (!S.exp || !PL.ready) return false;
   const n = stepCell(a, dir); if (n < 0) return false;
-  const k = edgeKind(a, dir); if (k === EDGE.CLIFF && softEdge(edgeIndex(a, dir)) && !(scree && softKind(a, dir) === 'scree')) return false;
+  const k = edgeKind(a, dir); if (k === EDGE.CLIFF && softEdge(edgeIndex(a, dir)) && !(scree && softKind(a, dir) === 'scree')) return false;   // a stair edge is tile-decided too: a generator 7 place lists no stairs of its own (adapt7 stairs: []), and a stair-only crossing would refuse the whole side over open grass
   return passable(a) && passable(n) && !G.island[a] && !G.island[n] && G.land[a] !== L.WATER && G.land[n] !== L.WATER;
 }
-function borderOf(a, dir) {
-  if (!gridDecides(a, dir)) return null;
-  const n = stepCell(a, dir), lo = Math.min(a, n), hi = Math.max(a, n), sides = G.borders || (G.borders = new Map()), known = sides.get(lo * 4096 + hi); if (known) return known;
-  if (!placeHave(String(a)) || !placeHave(String(n))) return null;   // a place not aboard yet: not known; asked again when it has come (placesEpoch())
-  const st = sideOf(layout(String(lo)), layout(String(hi)), hi - lo === 1); sides.set(lo * 4096 + hi, st); return st;
+function tileSide(a, dir) {
+  if (!tileSideApplies(a, dir)) return null;
+  const n = stepCell(a, dir), lo = Math.min(a, n), hi = Math.max(a, n), sides = G.tileSides || (G.tileSides = new Map()), known = sides.get(lo * 4096 + hi); if (known) return known;
+  if (!placeHave(String(a)) || !placeHave(String(n))) return null;   // a place the worker still owes: not known yet (never baked on the page: a cold decor is seconds of one task); asked again when it has come (PLACES.epoch)
+  const la = layout(String(lo)), lb = layout(String(hi)); if (!sideReady(la, lb)) return null;
+  const st = sideOf(la, lb, hi - lo === 1); sides.set(lo * 4096 + hi, st); return st;
+}
+// A step out of a place over a side the tiles decide: the landing tile, null where the tile you stand on and the tile beyond do not walk on the same level, undefined where the tiles do not decide this side (or the place beyond is not here yet).
+function crossLanding(dir, scree) {
+  const ex = S.exp, P = ex.patch, c = stepCell(ex.pos, dir); if (c < 0 || !tileSideApplies(ex.pos, dir, scree)) return undefined;
+  if (!placeHave(String(c))) return undefined;   // the place beyond is still owed by the worker: crossEdge waits for it, then asks again
+  const la = layout(P.key), lb = layout(String(c)); if (!sideReady(la, lb)) return undefined;
+  return landingOf(la, lb, dir, P.x, P.y);
 }
 function edgeKind(a, dir) { return edgeKindIn(G, a, dir); }
 
@@ -382,6 +389,7 @@ function shedsDue() { return ((stPart() || {}).sheds || []).filter(r => r.state 
 // ===================== 4. Patch layouts =====================
 import { STONE_FILES, STONE_DIM, PROP_DY, PROP_FILES, LM_PIECE, PROP_SIZE, WALK_TEX, WALK_CS, WALK_FILES } from "./src/data/walk-art.mjs";
 import { LAND_COMING, NOT_ON_COMPANION } from "./src/data/walk-lines.mjs";
+import { bankRegions } from "./src/logic/bank-regions.mjs";
 import { routinePart, beforeDusk, clockLight } from "./src/logic/day.mjs";
 import { bankDecalsOn } from "./src/render/bank-decals.mjs";
 const layoutCache = new Map();
@@ -417,7 +425,7 @@ async function loadPlaces() {
     PL.View = pm.BakedView; PL.mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     PL.ring = new pm.FrameRing(16);   // the views keep the ground's animation frames in one ring of 16 (about 14 MB at most)
     await loadMapVeil(base);
-    await usePackage();   // the region's package: read (or its baker started) before the first frame, a save out on an expedition waiting for the place it stands in
+    if (S && S.regions && S.regions[0] && typeof S.regions[0].seed === 'number' && hereRegion()) await packageUse(S.regions[0].seed, hereRegion().slot, biomeVersion(S));   // the Station's baked package for this region: read before the first frame, so its places are here at once
     PL.ready = true; layoutCache.clear(); RT.key = null; landOnLoad();
   } catch (e) { console.warn('the places did not load', e); artWhy('places', e); } finally { ART_DONE.places = true; }
 }
@@ -579,38 +587,67 @@ function freshLayout(key) {
   if (lay && lay.shutSig != null && !lay.cave && lay.shutSig !== shutSig(key)) layoutCache.delete(key);
   return layout(key);
 }
-// The places of a region come from one source, its baked package (src/store/package-store.mjs): the Station makes it and, where it is not whole, so does this page, with the same baker
-// (src/store/package-baker.mjs) in the places worker. layout(key) below reads a cell that is aboard and fits it to the sides shut now; a cell not aboard yet is waited for or left out, never made on the spot.
-const hereSeed = () => S.regions[0].seed;
-const pkgOf = () => S && S.regions && hereRegion() ? packageState(hereSeed(), hereRegion().slot, biomeVersion(S)) : 'none';   // the region's package (place-store.mjs): 'part' (another page is baking it) | 'making' (this page is) | 'whole'
-const placeHave = key => key[0] === 'c' || !G || placeAboard(hereSeed(), hereRegion().slot, biomeVersion(S), +key);   // a cave, or a place of the package that is aboard
-const landLine = () => pkgOf() === 'part' ? NOT_ON_COMPANION : LAND_COMING;   // what the page says of land it is waiting for: another page is baking it (editorial), or the Probe is reading it here
-// The package of the world in hand: opened and read; when it is not whole its baker is started here and bakes on while the page plays on what has landed (a place somebody waits for goes
-// ahead of its order). The place an expedition stands in is waited for, with the places a night due at boot reads: the boot's corrections and the first draw read them. Called when the places kit is in and whenever the world in hand
-// changes; the asks run one after another, and an ask a later one has overtaken is skipped.
-const PKG_USE = { key: '', run: Promise.resolve() };
-function usePackage() {
-  const want = PL.ctx && S && S.regions && !RT.readOnly ? packageWant(S, biomeVersion) : null; if (!want) return PKG_USE.run;
-  const key = want.seed + '|' + want.slot + '|' + want.v; if (key === PKG_USE.key) return PKG_USE.run;
-  PKG_USE.key = key;
-  return PKG_USE.run = PKG_USE.run.then(async () => {
-    if (key !== PKG_USE.key) return;
-    if (await packageUse(want.seed, want.slot, want.v) !== 'whole') packageMake(want, { ctx: PL.ctx }, OFF_PAGE ? {} : { onPage: () => import('./src/worker.mjs') })
-      .then(r => { if (!r.whole) throw new Error('some places of the region could not be made'); }).catch(e => { console.error('the region was not made whole', e); artWhy('places', e); });
-    if (!want.exp || !S.exp) return;
-    const owed = S.exp.warmOwed ? want.exp.reach.filter(c => passable(c) && G.land[c] !== L.WATER) : [];   // a save from before the set-out waited for its reach: its warm stones are chosen at boot, over all of it
-    const night = S.day.spent >= DAY.light ? turnPlaces(S.exp) : [];   // the night passes at boot: its turn reads the places the storm marked
-    await Promise.all([want.exp.pos, ...owed, ...night].map(c => bakedWhen(want.seed, want.slot, want.v, c)));
-  }).catch(e => { console.error('the region’s package could not be opened', e); artWhy('places', e); });
+// The places of the reach are made in a worker (src/store/place-store.mjs) at set-out, the nearest first, and kept in IndexedDB beside the realm: layout(key) below only looks one up and adapts it to the sides
+// shut now. A page without a worker (the test sandbox, a page served from the source tree) bakes the cell itself, on the spot, with the same function; `inline` counts the cells the page baked.
+const PLACES = { inline: 0, seed: null, sig: '', epoch: 0 };
+placesWatch(() => { PLACES.epoch++; });
+const pkgOf = () => S && S.regions && hereRegion() ? packageState(S.regions[0].seed, hereRegion().slot, biomeVersion(S)) : 'none';   // the baked package of this region (place-store.mjs packageUse): 'none' | 'part' (the Station is still baking) | 'whole'
+const placeHave = key => key[0] === 'c' || !G || !PL.ready || (!placesWorker() && pkgOf() === 'none') || !!bakedGet(S.regions[0].seed, hereRegion().slot, biomeVersion(S), +key);   // nothing owed for this cell: its baked place is here (or the page makes it); with a package, only what is in it
+const landLine = () => pkgOf() === 'part' ? NOT_ON_COMPANION : LAND_COMING;   // what the page says of land it is waiting for: not in the package yet (editorial), or the Probe reading it (no package)
+const SIGNS_OWED = new Map();   // cell -> the turn its sign was read at, for a cell whose place the worker still owes (cellSigns)
+function signsOwe(c) {
+  if (SIGNS_OWED.has(c)) return; SIGNS_OWED.set(c, S.turn);
+  readyPlaces(S.regions[0].seed, hereRegion().slot, biomeVersion(S), [c], { ctx: PL.ctx });
 }
-function layout(key) {   // a cell's layout (cached): a baked place of the package fitted to the sides shut now; a cave's, from its generator
+const reachHere = ex => ex.reach.every(c => !passable(c) || G.land[c] === L.WATER || placeHave(String(c)));   // every place chooseWarm and ensureCharge read is here
+let WARM_PAYING = null;
+function warmPay() {   // each frame: the warm stones the set-out owed (its far places were not made yet) are chosen once every place of the reach is here, over the same cells and the same seeds as at set-out. Returns the promise of the payment, or null
+  const ex = S && S.exp; if (!ex || !ex.warmOwed || !reachHere(ex)) return null;
+  if (WARM_PAYING) return WARM_PAYING;
+  const saveId = S.wid;
+  return WARM_PAYING = (async () => {   // each place is laid out in its own turn (no turn holds the page for more than about a frame), then the choice is made at once
+    let t0 = performance.now();
+    for (const c of ex.reach) { if (!passable(c) || G.land[c] === L.WATER) continue; try { layout(String(c)); } catch (e) { console.warn('place ' + c + ' was not laid out ahead of the warm stones, which make it again', e); } if (performance.now() - t0 > 12) { await yieldTurn(); t0 = performance.now(); } }
+    if (S && S.wid === saveId && S.exp === ex && ex.warmOwed) { delete ex.warmOwed; chooseWarm(ex); ensureCharge(ex); save(); }
+  })().finally(() => { WARM_PAYING = null; });
+}
+function signsPay() {   // each frame: a cell owed its sign whose place has come is read now (one a frame), at the turn it was reached
+  for (const [c, turn] of SIGNS_OWED) { if (!placeHave(String(c))) continue; SIGNS_OWED.delete(c); recordSigns(c, turn); return; }
+}
+function wantPlaces() {   // each frame: if the reach, the region or the walked cells changed, the places not yet made are asked of the worker, the nearest first
+  if (!PL.ready || !S || RT.readOnly || RT.making || !G || !placesWorker()) return;
+  if (SIGNS_OWED.size) signsPay();
+  const R = hereRegion(); if (!R) return;
+  if (PLACES.warmSeed !== S.regions[0].seed) {
+    PLACES.warmSeed = S.regions[0].seed; const wseed = PLACES.warmSeed, warm = () => warmPlaces(wseed, { ctx: PL.ctx });   // the worker builds the world's decor while the player is on the Station's screens
+    if (S.exp) readyPlaces(wseed, R.slot, biomeVersion(S), [S.exp.pos, ...S.exp.reach].filter(c => passable(c)), { ctx: PL.ctx, first: true }).catch(e => { console.warn('the reach was not asked for ahead of the decor', e); }).then(warm);   // a page loaded straight into an expedition: the place and its reach are baked ahead of the decor warm (the neighbours' strips need them)
+    else warm();
+  }
+  const seed = S.regions[0].seed, ex = S.exp, v = biomeVersion(S), visited = [...Object.keys(S.seen.been || {}), ...Object.keys(S.cells || {})].map(Number);   // (a cell with state of its own is asked too: the map's beacon signs read its place)
+  const sig = seed + '|' + R.id + '|' + v + '|' + (ex ? ex.pos + ':' + ex.reach.length : '-') + '|' + visited.length;
+  if (sig === PLACES.sig) return; PLACES.sig = sig;
+  if (PLACES.seed !== seed) { if (PLACES.seed != null) { placesReset(); SIGNS_OWED.clear(); } PLACES.seed = seed; }
+  const here = ex ? cxy(ex.pos) : null, near = c => here ? cheb(cxy(c), here) : 0;
+  const list = [...new Set([...(ex ? [ex.pos, ...ex.reach] : []), ...visited])].filter(c => passable(c)).sort((a, b) => near(a) - near(b));
+  readyPlaces(seed, R.slot, v, list, { ctx: PL.ctx });
+  wantBanks(seed, R.slot, list);   // after the places (the worker takes its messages in order, so the nearest cells are never held behind a slice)
+}
+// The Rupar's earth banks are made a region at a time (levels.mjs regionBanks); a place's window reads the lists of the regions it touches (src/logic/bank-regions.mjs). Each region the reach's windows touch is asked of the worker once, the
+// nearest first; the lists come back through presetBanks (place-store.mjs), so a place made after them (or by the page itself) finds them made, and the place's banks (lay.banks) are in its baked layout either way.
+function wantBanks(seed, slot, cells) {
+  if (PLACES.bankSeed !== seed) { PLACES.bankSeed = seed; PLACES.banked = new Set(); }
+  const todo = bankRegions(slot, cells).filter(r => !PLACES.banked.has(r[0] * 100 + r[1]));
+  if (todo.length && readyBanks(seed, todo, { ctx: PL.ctx })) for (const r of todo) PLACES.banked.add(r[0] * 100 + r[1]);
+}
+function layout(key) {   // a land cell's layout from the generator (cached); a stand-in while the tile set loads
   let lay = layoutCache.get(key);
-  if (!lay && key[0] !== 'c') {
-    const seed = hereSeed(), slot = hereRegion().slot, v = biomeVersion(S), b = bakedGet(seed, slot, v, +key);
-    if (!b) throw new Error('place ' + key + ' is not aboard');   // every reader asks placeHave first, or reads a place he is in
+  if (!lay && key[0] !== 'c' && PL.ready) {
+    const seed = S.regions[0].seed, slot = hereRegion().slot, v = biomeVersion(S);
+    let b = bakedGet(seed, slot, v, +key);   // the cell as the places worker made it; only a page without a worker (or a cell asked for past the reach) bakes it here, with the same function
+    if (!b) { b = bakedCell7(PL.ctx, seed, slot, +key, v); bakedPut(seed, slot, v, +key, b); PLACES.inline++; }
     lay = layout7In(PL.ctx, G, seed, slot, key, side => !!S.exp && !!crossReason(+key, SIDE_DIR[side], true), v, b); lay.shutSig = shutSig(key); addStrikeFeats(lay); layoutCache.set(key, lay);
     if (S.exp && S.exp.patch && S.exp.patch.key === key) applyLines(lay);   // the place he stands in carries its lines however its layout came to be made: a reload resumes in it without entering it (owner #157)
-    for (const dir of ['up', 'down', 'left', 'right']) { const n = stepCell(+key, dir); if (n >= 0 && layoutCache.has(String(n))) borderOf(+key, dir); } }   // a side is worked out when the second of its two cells has a layout
+    for (const dir of ['up', 'down', 'left', 'right']) { const n = stepCell(+key, dir); if (n >= 0 && layoutCache.has(String(n))) tileSide(+key, dir); } }   // a side is worked out when the second of its two cells has a layout
   if (!lay) { lay = genPlace(G, S.seed, key); if (G.biome === 'fells') { lay.fells = true; lay.scree = G.land[lay.cell] === L.ROCK; } placeTrees(G, S.seed, lay); lay.shade = !lay.cave && !!(G.shade && G.shade[lay.cell]); layoutCache.set(key, lay); }   // generator 4's Fells: a rock place has grey scree for its ground, and the stairs climb
   return lay;
 }
@@ -711,7 +748,7 @@ function warmTargets() {
   const edge = d => !lay ? 0 : d === 'up' ? P.y : d === 'down' ? lay.h - 1 - P.y : d === 'left' ? P.x : lay.w - 1 - P.x, face = (P && P.dir) || ex.face || ex.lastDir;
   const way = d => !!lay && !!lay.openings && lay.openings.some(o => SIDE_DIR[o.side] === d && openingKind(lay, o).kind === 'open');   // a visible way through: its neighbour is warmed before the rest
   for (const d of Object.keys(DIRS).sort((a, b) => way(b) - way(a) || (b === face) - (a === face) || edge(a) - edge(b))) {
-    const c = stepCell(ex.pos, d); if (c < 0 || !inRange(c) || !placeHave(String(c)) || !canStep(ex.pos, d)) continue; out.push({ key: String(c), dir: d }); }   // a cell not aboard yet is warmed when it arrives (placesEpoch())
+    const c = stepCell(ex.pos, d); if (c < 0 || !inRange(c) || !placeHave(String(c)) || !canStep(ex.pos, d)) continue; out.push({ key: String(c), dir: d }); }   // a cell the worker still owes is warmed when it arrives (PLACES.epoch)
   return out;
 }
 const warmIdle = f => typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(() => f({ timeRemaining: () => 4, didTimeout: true }), 120);
@@ -725,7 +762,7 @@ function warmRun(dl) {   // an idle slot: steps while the slot has time, and exa
 }
 function warmTick() {   // each frame: if where the walk stands changed, the list of cells to warm is made again; the work itself runs in idle slots
   if (!S || !S.exp || RT.readOnly) return;
-  const ex = S.exp, P = ex.patch, sig = S.phase + '|' + ex.pos + '|' + (P ? P.key + P.dir : ex.face || '') + '|' + placesEpoch();
+  const ex = S.exp, P = ex.patch, sig = S.phase + '|' + ex.pos + '|' + (P ? P.key + P.dir : ex.face || '') + '|' + PLACES.epoch;
   if (sig !== WARM.sig) { WARM.sig = sig; WARM.queue = warmTargets(); WARM.first = S.phase === 'map' && WARM.queue.length ? WARM.queue[0].key : null; WARM.firstDir = WARM.first != null ? WARM.queue[0].dir : null; }   // first: the cell the next Confirm goes down into (the only one whose ground window is drawn ahead: a view keeps one window)
   if (S.phase === 'map' && WARM.first != null && !document.hidden) {   // the ground's animation frame moves on: the window drawn ahead is drawn again for the frame now showing, so the step finds the one it will ask for
     const lay = layout(WARM.first), bk = lay.baked && !lay.cave ? bakedView(lay) : null, w = bk && warmOf(bk);
@@ -937,7 +974,7 @@ function teachStep() {
 }
 // The cells of the reach that hold a named Loika (made places only; layouts built for the check are dropped again), kept per reach and place count
 function namedCells() {
-  // not keyed on placesEpoch() (it climbs with every place the worker delivers); keyed on the reach and on how many of the Loika's reach cells have their place, and a cell is checked once (memo) when its place arrives
+  // not keyed on PLACES.epoch (it climbs with every place the worker delivers); keyed on the reach and on how many of the Loika's reach cells have their place, and a cell is checked once (memo) when its place arrives
   const ex = S.exp, reach = new Set(ex.reach.map(Number)), cand = [];
   for (const q of S.cr) { if (q.sp !== 0 || q.cv || q.home || !reach.has(+q.c) || cand.some(x => x.c === +q.c)) continue; cand.push({ c: +q.c, q }); }
   const have = cand.filter(x => placeHave(String(x.c))).length, key = S.seed + '|' + S.cr.length + '|' + ex.reach.length + '|' + have;
@@ -1151,10 +1188,7 @@ function drawSlide() {
   g.restore();
 }
 // A cell the storm struck: the world turn at the expedition's end reads its place (stones, strike mark), and a cold layout takes a quarter second to build, so it is built now, a moment after the flash, in the walk's idle time and not all at once when End expedition is pressed.
-function stormMark(ex, c) {   // the turn reads the marked cell's place: one not aboard yet goes ahead in the baker's order now, and a place that is aboard is laid out ahead of the turn
-  ex.stormCells[c] = 1; if (G.gen === 7 && passable(c) && !placeHave(String(c))) bakedWhen(hereSeed(), hereRegion().slot, biomeVersion(S), c);
-  setTimeout(() => { if (S && S.exp === ex && !layoutCache.has(String(c)) && placeHave(String(c))) layout(String(c)); }, 600);
-}
+function stormMark(ex, c) { ex.stormCells[c] = 1; setTimeout(() => { if (S && S.exp === ex && !layoutCache.has(String(c)) && placeHave(String(c))) layout(String(c)); }, 600); }
 function transition() { FX.transAt = NOW; lockInput(160); stopRepeat(); } // a held direction never carries across scales
 
 let crById = new Map();
@@ -1382,7 +1416,7 @@ function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given 
     if (S.hold === undefined) S.hold = null;
   }
   S = realmOf(S); S.biomeV = REALM_BIOME_V; S.realmRev = REALM_REV; noteSet('landChanged', false);   // a new realm draws the newest kinds (a save without biomeV is version 1) and records the land it was made on: with the seed, the save always names the same land
-  indexCreatures(); logEv('New world · seed ' + seed); save(); usePackage();
+  indexCreatures(); logEv('New world · seed ' + seed); save();
 }
 const newWorld = newRealm;   // the name the tests and the page's buttons call
 // The region in use, put on S (its map, its seed and generator), with the page's caches for the old one cleared. A region other than the one in hand is
@@ -1392,7 +1426,7 @@ function mountRegion(id) {
   unmount(S); const R = mount(S, id);
   layoutCache.clear(); RT.reachSet = null; RT.reachKey = null; RT.mp = null; RT.key = null; mapCv = null;
   G = worldOfRegion(R); indexCreatures();   // the region's own kind
-  catchUp(R); wantSector(R); usePackage();
+  catchUp(R); wantSector(R);
 }
 // The region's sector (4 x 4 blocks of ground and level a place, and the realm's lines; made from the realm alone, so no place is built) is made off the page and every map is painted from it once it is there;
 // until then the maps keep to the cell labels. A page without a worker makes it on the spot when a map first asks (sectorHere).
@@ -1623,7 +1657,8 @@ function cellSigns(c) {
   let pd = 0;   // a beat means a pod not found yet; one already located shows as a pod
   for (const p of S.pods) if (p.k === key) { if (p.h || p.x < 0) b = 1; else pd = 1; }
   if (passable(c)) {   // warm stones give no sign
-    if (placeHave(key)) { const lay = layout(key); for (const f of lay.feats) if (f.kind === 'k' && stormCharge(key, f) > 0) k = 1; }   // a place not aboard yet gives no stone sign: the cell's signs are read again each time it is swept
+    if (placeHave(key)) { const lay = layout(key); for (const f of lay.feats) if (f.kind === 'k' && stormCharge(key, f) > 0) k = 1; }
+    else signsOwe(c);   // a cell the worker still owes (past the reach, a bump at an edge reads it): baking it here took seconds of one turn; its stone sign is recorded when it arrives
   }
   const gt = c === G.gate && !burrowOpen() && S.pods.some(p => p.k === 'c' + c) ? 1 : 0;   // the cave below holds a pod
   return { tr, b, k, pd, d: c === G.deep && !S.deepRead ? 1 : 0, g: gt };
@@ -1891,11 +1926,6 @@ function ensureCharge(ex) {
   stones.sort((a, b) => (a.w > 12) - (b.w > 12) || a.d - b.d || a.w - b.w || a.c - b.c);
   if (stones.length) { const o = stones[0]; setFS(o.key, o.f.id, { ws: S.turn }); ex.stats.preCharged = 1; }
 }
-// What a set-out of this type from this cell opens, worked out before the expedition exists (so its places can be aboard when it starts): the partner that goes, the range, the reach.
-function setOutReach(type, cell) {
-  const pm = type === 'deep' ? digger() : partnerMibi(), ab = pm ? spOf(pm.sp).ab : null, range = tierOf(S.tier).range + (ab === 'sure' ? 1 : 0);   // Deep ground: the grown digger with you goes (S.lead is left alone)
-  return { pm, range, reach: reachCells(cell, range, { sure: ab === 'sure', bank: ab === 'bank' ? 'all' : undefined }) };
-}
 function startExpeditionNow(type, cell, dry) {
   // a set-out in the night's light (a camp made late in the day) would end seconds in: the night's end runs first, at the Station (dry set-out, then the end), and the lift is at dawn
   if (!dry && S.day.camp != null && partOfDay(S.day.spent) === DAY.parts[DAY.parts.length - 1][0]) { startExpeditionNow(type, cell, true); endExpedition("night"); startExpeditionNow(type, cell); fxMsg(DAY_TEXT.newDay, 4); return; }
@@ -1907,9 +1937,9 @@ function startExpeditionNow(type, cell, dry) {
   if (S.report) S.report.news = null;   // the opening's pips on last turn's cells end with the set-out
   const stormOn = type === 'weather' || R.chance(.3);
   const fogOn = type === 'deep' || R.chance(.45);
-  const { pm, range, reach } = setOutReach(type, cell), rd = pm ? null : carriedMibis()[0] || null;   // no partner: the first mibi with you rides in the Companion (always a juvenile)
+  const pm = type === 'deep' ? digger() : partnerMibi(), rd = pm ? null : carriedMibis()[0] || null;   // Deep ground: the grown digger with you goes (S.lead is left alone). No partner: the first mibi with you rides in the Companion (always a juvenile)
   const storm = stormOn ? stormAt() : null;   // the one storm the opening showed, the first one two columns later (so a new player can drain a stone first)
-  S.exp = { type, ...(S.here === 'g1' ? {} : { rg: S.here }), n: S.expN, actions: 0, shield: S.shield != null ? clamp(S.shield, 1, tier.shield) : tier.shield, smax: tier.shield, range, dug: [], hold: tier.hold, start: cell, pos: cell, lastDir: null, face: 'down', trail: [cell],
+  S.exp = { type, ...(S.here === 'g1' ? {} : { rg: S.here }), n: S.expN, actions: 0, shield: S.shield != null ? clamp(S.shield, 1, tier.shield) : tier.shield, smax: tier.shield, range: tier.range + (pm && spOf(pm.sp).ab === 'sure' ? 1 : 0), dug: [], hold: tier.hold, start: cell, pos: cell, lastDir: null, face: 'down', trail: [cell],
     cargo: S.hold ? { e: S.hold.e | 0, d: S.hold.d | 0, s: S.hold.s | 0, pods: (S.hold.pods || []).slice(0, tier.hold), samples: capStacks(S.hold.samples) } : { e: 0, d: 0, s: 0, pods: [], samples: [] }, carry: null, storm,
     fog: fogOn ? { x: 2.5 + R.int(11), y: 3.5 + R.int(13), r: 2.4, dx: (R.f() - .5) * .16, dy: (R.f() - .5) * .16, at: type === 'deep' ? 0 : 14 + R.int(16) } : null,
     stormCells: {}, mstrike: null, stray: null, live: {}, patch: null,
@@ -1920,8 +1950,8 @@ function startExpeditionNow(type, cell, dry) {
   const ex = S.exp; ex.hadStorm = !!storm; S.hold = null;   // unsealed finds ride along in the hold
   if (dry) return;   // only the carrier of the night's end (see the top)
   revealAround(cell, 1); markBeen(S.seen, cell);
-  ex.reach = reach;
-  chooseWarm(ex); ensureCharge(ex);
+  ex.reach = reachCells(cell, ex.range);
+  if (reachHere(ex)) { chooseWarm(ex); ensureCharge(ex); } else { ex.warm = []; ex.warmOwed = true; }   // the places of the far reach are still being made: the warm stones are chosen over all of them when they are here (warmPay), as they always were
   const p = cxy(cell);
   logEv('Set out · ' + (type === 'deep' ? 'Deep ground' : 'Weather') + ' at ' + p.x + ',' + p.y + (pm ? ' with ' + pm.name : rd ? ' · ' + CARE_TEXT.riderMenu(rd.name) : '') + ' · tier ' + S.tier + (ex.range > tier.range ? ' · one ring further' : ''));
   meet('flag');   // the map's cell line says "End expedition here" with its flag: no card, the flag joins the Probe
@@ -2081,7 +2111,7 @@ function mapStrikeTick() {
   }
 }
 function nextToIsland(c) { const p = cxy(c); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = p.x + dx, y = p.y + dy; if (x >= 0 && y >= 0 && x < MW && y < MH && G.island[y * MW + x]) return true; } return false; }
-function mapStep(dir, viaTiles) {   // viaTiles: a step out of a place that the walk grids allowed (crossVerdict's landing, so the side's own state is not asked again)
+function mapStep(dir, viaTiles) {   // viaTiles: a step out of a place that crossLanding allowed (the tiles decided, so the side's own state is not asked again)
   const ex = S.exp, [dx, dy] = DIRS[dir], p = cxy(ex.pos), x = p.x + dx, y = p.y + dy;
   ex.face = dir;
   if (x < 0 || y < 0 || x >= MW || y >= MH) { FX.bumpAt = NOW; return; }
@@ -2435,12 +2465,18 @@ let MARKED = { key: '', ids: [] };
 // The start places offered on the first set-out: each has a named Loika (a place with haunt sites) in tier 1's reach. A glint without one is not offered
 // (none qualify in a realm: all are offered as before). The places are not in yet: all of G.spawns.
 let STARTS = { key: '', list: [] };
-let OWED_AT = new Set();   // cells a check below needed whose place is not aboard yet: the check is made again when they come (placesEpoch())
+let OWED_AT = new Set();   // boot-bake-1: cells a check below needed whose place the worker still owes (never baked on the page: one place is seconds of one task); asked of the worker, the check is made again when they come (PLACES.epoch)
 const namedAt = q => { try { const k = String(q.c); if (!placeHave(k)) { OWED_AT.add(+q.c); return false; } return !!individualOf(q, layout(k)); } catch (e) { frameFault(e); return false; } };
+function askOwedAt() {   // the owed cells go to the worker, ahead of the background list; false when none is owed
+  if (!OWED_AT.size) return false;
+  const cells = [...OWED_AT]; OWED_AT = new Set();
+  readyPlaces(S.regions[0].seed, hereRegion().slot, biomeVersion(S), cells, { ctx: PL.ctx, first: true });
+  return true;
+}
 function startPlaces() {
   if (!PL.ready || !G || !G.spawns) return G ? G.spawns : [];
   const key = S.seed + '|' + S.cr.length + '|' + G.spawns.join(','); if (STARTS.key === key) return STARTS.list;
-  if (STARTS.owedKey === key && STARTS.owedEp === placesEpoch()) return G.spawns.slice();   // asked, nothing new has come
+  if (STARTS.owedKey === key && STARTS.owedEp === PLACES.epoch) return G.spawns.slice();   // asked, nothing new has come
   const wild = S.cr.filter(q => q.sp === 0 && !q.cv);
   const had = new Set(layoutCache.keys());   // a layout is cached with what the expedition shuts at that moment: the places built here for the check are dropped again
   OWED_AT = new Set();
@@ -2449,7 +2485,7 @@ function startPlaces() {
   const inReach = new Set(); for (const s of G.spawns) for (const k of reachCells(s, TIER[1].range, {})) inReach.add(+k);
   const homes = [...new Set(wild.filter(q => inReach.has(+q.c) && passable(+q.c) && !G.island[+q.c] && !!G.comp[+q.c] && (() => { try { if (!placeHave(String(q.c))) { OWED_AT.add(+q.c); return false; } const ind = individualOf(q, layout(String(q.c))); if (!ind) return false; const d = hauntAt(ind.hs, ind.doings, 'dawn'), m = hauntAt(ind.hs, ind.doings, 'morning'); return !!m && (!d || d.x !== m.x || d.y !== m.y); } catch (e) { frameFault(e); return false; } })()).map(q => +q.c))].sort((x, y) => x - y);
   for (const k of [...layoutCache.keys()]) if (!had.has(k)) layoutCache.delete(k);
-  if (OWED_AT.size) { STARTS.owedKey = key; STARTS.owedEp = placesEpoch(); return G.spawns.slice(); }   // places not aboard yet: all of G.spawns for now (not kept), made again when they come
+  if (OWED_AT.size) { askOwedAt(); STARTS.owedKey = key; STARTS.owedEp = PLACES.epoch; return G.spawns.slice(); }   // places still owed: all of G.spawns for now (not kept), made again when they come
   const home = homes.length ? homes[Math.abs(S.seed | 0) % homes.length] : null, base = ok.length ? ok : G.spawns.slice();
   STARTS = { key, home, list: home == null ? base : [home, ...base.filter(c => c !== home)] }; return STARTS.list;
 }
@@ -2459,12 +2495,12 @@ function markedCandidates() {
   if (!PL.ready) return all.map(q => q.id);   // the places are not in yet: not kept
   const sp0 = startPlaces()[0];   // the first OFFERED start, not G.spawns[0] (a dropped glint has no Loika in reach)
   const key = S.seed + '|' + S.cr.length + '|' + sp0; if (MARKED.key === key) return MARKED.ids;
-  if (MARKED.owedKey === key && MARKED.owedEp === placesEpoch()) return all.map(q => q.id);   // asked, nothing new has come
+  if (MARKED.owedKey === key && MARKED.owedEp === PLACES.epoch) return all.map(q => q.id);   // asked, nothing new has come
   OWED_AT = new Set();
   for (const t of [1, 2]) { if (ids.length || sp0 == null) break;   // tier 1's reach (days 1-2), then tier 2's if the first holds no named Loika
     const reach = new Set(reachCells(sp0, TIER[t].range, {}).map(String));
     ids = all.filter(q => { if (!reach.has(String(q.c))) return false; return namedAt(q); }).map(q => q.id); }
-  if (OWED_AT.size) { MARKED.owedKey = key; MARKED.owedEp = placesEpoch(); return all.map(q => q.id); }   // places not aboard yet: all for now (not kept), made again when they come
+  if (OWED_AT.size) { askOwedAt(); MARKED.owedKey = key; MARKED.owedEp = PLACES.epoch; return all.map(q => q.id); }   // places still owed: all for now (not kept), made again when they come
   MARKED = { key, ids: ids.length ? ids : all.map(q => q.id) }; return MARKED.ids;
 }
 function wildMarked(c) {
@@ -2561,7 +2597,18 @@ function entryPoint(lay, key, dir, guess) {   // guess: where the pawn will most
   if (LAND && LAND.key === key && !occ(LAND.x, LAND.y)) return { x: LAND.x, y: LAND.y };
   // the pawn keeps its line of the map: the row (a sideways step) or column (up or down) it left on, over the edge shared with the place it came from
   const keep = !dir ? null : guess ? (S.exp && S.exp.patch ? alongOf(dir, S.exp.patch) : null) : ALONG && ALONG.key === key ? ALONG.k : null;
-  const onLine = (e, s) => keep == null || (keep !== s && keep !== s + 1) ? e : dir === 'up' || dir === 'down' ? { x: keep, y: e.y } : { x: e.x, y: keep };   // a two-tile crossing (scree, bank): the tile of the pair the pawn crossed on
+  const onLine = (e, s) => keep == null || (keep !== s && keep !== s + 1) ? e : dir === 'up' || dir === 'down' ? { x: keep, y: e.y } : { x: e.x, y: keep };   // a two-tile crossing (stair, scree, bank): the tile of the pair the pawn crossed on
+  // Up or down a stair (the edge just crossed is a ramp): its entry tile, or the nearest free tile that is not the stair itself.
+  const from = lay.stairs && lay.stairs.length && dir ? stepCell(lay.cell, OPPOSITE[dir]) : -1;
+  if (from >= 0 && edgeKind(from, dir) === EDGE.RAMP) {
+    const st = lay.stairs.find(q => q.dir === OPPOSITE[dir]);
+    if (st) { const e = onLine(st.entry, st.s); if (!occ(e.x, e.y)) return { x: e.x, y: e.y };
+      let best = null, bd = 1e9;
+      for (let y = 0; y < lay.h; y++) for (let x = 0; x < lay.w; x++) { const i = y * lay.w + x;
+        if (!lay.reach[i] || lay.tiles[i] === T.STAIR || T_BLOCK[lay.tiles[i]] || occ(x, y)) continue;
+        const d = (x - e.x) ** 2 + (y - e.y) ** 2; if (d < bd) { bd = d; best = { x, y }; } }   // ties keep the lower tile index
+      if (best) return best; }
+  }
   { const cf = lay.cross && dir ? stepCell(lay.cell, OPPOSITE[dir]) : -1;   // came over scree or a bank: the tile just inside its crossing
     if (cf >= 0 && edgeKind(cf, dir) === EDGE.CLIFF) { const q = lay.cross.find(r => r.dir === OPPOSITE[dir]); if (q) { const e = onLine(q.entry, q.s); if (!occ(e.x, e.y)) return { x: e.x, y: e.y }; } } }
   const vert = dir === 'up' || dir === 'down', clampK = (k, n) => Math.max(0, Math.min(n - 1, k));   // the kept line, clamped to this place
@@ -2587,30 +2634,39 @@ function placePartnerNear(key, P) {
     const x = P.x + dx, y = P.y + dy; if (!occupant(key, x, y)) { live.pt = { x, y, st: 'follow', face: 1 }; return; }
   }
 }
-// The wait for places not aboard yet (a set-out's reach, a cell entered before its place has landed): the page stays live and the loading line's pips count the places that are here (RT.placeWait; waitPipsNow).
+// The wait for places made in the worker (the set-out's reach, a cell entered before its place is here): the page stays live and the loading line's pips count the places that are here (RT.placeWait; waitPipsNow).
 const yieldTurn = () => new Promise(res => setTimeout(res, 0));
-function beginPlaceWait(seed, slot, v, cells) {
-  Object.assign(RT, { making: true, makingAt: performance.now(), wait: null, pips: 0, placeWait: { seed, slot, v, cells } });   // a new wait starts empty, whatever the last one reached
+function beginPlaceWait(seed, slot, v, cells, laying) {
+  startPlaceWait(RT, { seed, slot, v, cells, laying, laid: 0 }, performance.now());   // a new wait starts empty, whatever the last one reached; one asked inside a set-out's wait goes on under its pips
+  readyPlaces(seed, slot, v, cells, { ctx: PL.ctx, first: true });   // first: ahead of the background list in the worker
   return Promise.all(cells.map(c => bakedWhen(seed, slot, v, c)));
 }
-function waitForPlace(key) {
-  beginPlaceWait(hereSeed(), hereRegion().slot, biomeVersion(S), [+key]).then(() => { RT.making = false; RT.placeWait = null; if (S && S.exp && String(S.exp.pos) === key && !S.exp.patch) enterPatch(); });
+function waitForPlace(key, more = []) {   // more: further cells the entry needs (the far reach, while the set-out's warm stones are owed), nearest first after the place itself
+  const seed = S.regions[0].seed, R = hereRegion(), v = biomeVersion(S);
+  beginPlaceWait(seed, R.slot, v, [+key, ...more], false).then(() => warmPay()).then(() => { RT.making = false; RT.placeWait = null; if (S && S.exp && String(S.exp.pos) === key && !S.exp.patch) enterPatch(); });
 }
-// The set-out reads the place of every land cell of its reach (the warm stones, the stone charged ahead, the signs round the start) and of the blooms still to ripen, and the map opens on
-// the cells beside the start: all of them are aboard before the expedition starts. With the package whole that is at once; while it is being made the loading line counts them in.
+// The set-out reads the layout of every cell of the reach (the first pods, the warm stones, the signs of the 3 x 3 round the start): a cell the worker has not made is baked on the page, a few hundred milliseconds
+// each, which locked the browser for as long as the reach took. So the reach's places are asked of the worker first, the loading line counts them as they come, and each is laid out in its own turn; the set-out then
+// finds every one made. A page without the worker (the tests) sets out at once, as it always did.
 function startExpedition(type, cell) {
-  if (RT.making || RT.readOnly) { startExpeditionNow(type, cell); return; }
-  const p = cxy(cell), beside = [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => { const x = p.x + dx, y = p.y + dy; return x >= 0 && y >= 0 && x < MW && y < MH ? y * MW + x : -1; })).filter(c => c >= 0 && passable(c));
-  const need = [...new Set([cell, ...beside, ...setOutReach(type, cell).reach.filter(c => passable(c) && G.land[c] !== L.WATER), ...ripePlaces()])].filter(c => !placeHave(String(c))).sort((a, b) => cheb(cxy(a), p) - cheb(cxy(b), p));
-  if (!need.length) { startExpeditionNow(type, cell); return; }
-  const saveId = S.wid;
-  beginPlaceWait(hereSeed(), hereRegion().slot, biomeVersion(S), need).then(() => { RT.making = false; RT.placeWait = null; if (S && S.wid === saveId && !S.exp && S.phase === 'place') startExpeditionNow(type, cell); });
+  const live = PL.ready && placesWorker() && !RT.making && !RT.readOnly;
+  const cells = live ? [...new Set([cell, ...[-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => { const p = cxy(cell); const x = p.x + dx, y = p.y + dy; return x >= 0 && y >= 0 && x < MW && y < MH ? y * MW + x : -1; }))])].filter(c => c >= 0 && passable(c)) : [];   // the place the hero starts in and the ones next to it: the map opens on these; the rest of the reach is made after, nearest first (wantPlaces), the warm stones chosen when they are here (warmPay)
+  const seed = S && S.regions && S.regions[0].seed, R = live && hereRegion();
+  if (!cells.length || !R) { startExpeditionNow(type, cell); return; }
+  const v = biomeVersion(S), saveId = S.wid;
+  beginPlaceWait(seed, R.slot, v, cells, true).then(async () => {
+    let t0 = performance.now();
+    for (const c of cells) { try { layout(String(c)); } catch (e) { console.warn('place ' + c + ' was not laid out ahead of the set-out, which meets it again', e); } RT.placeWait.laid++; if (performance.now() - t0 > 12) { await yieldTurn(); t0 = performance.now(); } }   // no turn holds the page for more than about a frame
+    RT.making = false; RT.placeWait = null;
+    if (S && S.wid === saveId && !S.exp && S.phase === 'place') startExpeditionNow(type, cell);
+  });
 }
 // A place that takes long to build freezes the page; key presses made meanwhile queue in the browser and would all run in a rush afterwards. They are dropped (STALL: the window they were made in).
 const STALL_MS = 120, STALL = { from: 0, to: 0 }, RESUME_GRACE_MS = 80;   // the grace: the key-ups the freeze held back arrive before a held direction walks on
 const nowMs = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
 function enterPatch() {
-  if (S.exp && !placeHave(String(S.exp.pos))) { waitForPlace(String(S.exp.pos)); return; }   // this place is not aboard yet: the page says so, and goes down when it is here
+  if (S.exp && S.exp.warmOwed) { const ex = S.exp, p = cxy(ex.pos); waitForPlace(String(ex.pos), ex.reach.filter(c => c !== ex.pos && passable(c) && G.land[c] !== L.WATER && !placeHave(String(c))).sort((a, b) => cheb(cxy(a), p) - cheb(cxy(b), p))); return; }   // walked into a place before the set-out's far reach is made: the warm stones are chosen over all of it first, as they were (the reading look, a moment)
+  if (S.exp && !placeHave(String(S.exp.pos))) { waitForPlace(String(S.exp.pos)); return; }   // the worker has not sent this place yet: the page says the Probe is reading the land, and goes down when it is here
   const t0 = nowMs(); try { enterPatchBuilt(); } finally { const t1 = nowMs(); if (t1 - t0 >= STALL_MS) { STALL.from = t0; STALL.to = t1; FX.resume = true; FX.resumeAt = t1 + RESUME_GRACE_MS; } }
 }
 function enterPatchBuilt() {
@@ -2770,8 +2826,14 @@ function cliffMapWords(a, dir) {
   const p = cxy(a), q = cxy(s.cur), dx = q.x - p.x, dy = q.y - p.y, way = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north');
   return CLIFF_TOO_STEEP + ' · stairs ' + s.n + (s.n === 1 ? ' cell ' : ' cells ') + way;
 }
-// In a place the words say the edge you face has no way over (a generator 7 place has no stairs of its own: where the land walks across, the walk grids let you).
-const CLIFF_NO_WAY = CLIFF_TOO_STEEP + ' · no stairs this way';
+// In a place the same words count tiles along the edge you face, to your left or right; with no stairs on that edge, "no stairs this way".
+function cliffPlaceWords(dir) {
+  const ex = S.exp, P = ex.patch, st = edgeKind(ex.pos, dir) === EDGE.RAMP && (layout(P.key).stairs || []).find(q => q.dir === dir);
+  if (!st) return CLIFF_TOO_STEEP + ' · no stairs this way';
+  const k = dir === 'up' || dir === 'down' ? P.x : P.y, d = k < st.s ? st.s - k : k - (st.s + 1), up = k < st.s;   // up: the stairs lie at a higher x or y than you
+  const right =dir === 'up' ? up : dir === 'down' ? !up : dir === 'left' ? !up : up;
+  return CLIFF_TOO_STEEP + ' · stairs ' + d + (d === 1 ? ' tile ' : ' tiles ') + 'to your ' + (right ? 'right' : 'left');
+}
 const RANGE_UPGRADE = 'the Probe upgrade goes further';
 const RANGE_TEXT = () => { const who = canSure() ? S.exp.pt.name + '’s' : 'The Probe’s'; return S.tier < 2 ? who + ' reach ends here · ' + RANGE_UPGRADE : who + ' reach ends here'; };   // with a rambler the extra ring is its own
 // The world's outer border: a coast of wide water, or on a cliff cell a wall of high cliffs.
@@ -2798,15 +2860,15 @@ function seamCross(a, dir) {
   return { id: R.id, cell: c2 };
 }
 // Why the Probe can't step from cell a toward dir, or null if it can.
-function crossReason(a, dir, base, tiles) {   // base: the side's own kind only, never the tiles (a layout is made against this; the tiles need the layouts); tiles: a scree edge stepped from open ground, which the walk grids decide
+function crossReason(a, dir, base, tiles) {   // base: the side's own kind only, never the tiles (a layout is made against this; the tiles need the layouts); tiles: a scree edge stepped from open ground, which crossLanding decides
   const c = stepCell(a, dir);
   if (c < 0) return seamSlot(dir) ? (seamCross(a, dir) ? null : seamWords(dir)) : borderCliff(a) ? 'High cliffs · no way past' : SHORE_TEXT;
   if (G.coast && G.coast[c]) return SHORE_TEXT;   // the realm's border ring: wide water, nobody crosses
   if (!inRange(c)) return RANGE_TEXT();
   const sk = softKind(a, dir);
-  if (edgeKind(a, dir) === EDGE.CLIFF) return sk === 'scree' ? (canSure() || tiles ? null : SCREE_BUMP) : sk === 'bank' ? (canBank() ? null : BANK_BUMP) : !gridDecides(a, dir) ? cliffMapWords(a, dir) : base ? null : (borderOf(a, dir) || {}).open ? null : cliffMapWords(a, dir);   // between two land cells the walk grids decide
+  if (edgeKind(a, dir) === EDGE.CLIFF) return sk === 'scree' ? (canSure() || tiles ? null : SCREE_BUMP) : sk === 'bank' ? (canBank() ? null : BANK_BUMP) : !tileSideApplies(a, dir) ? cliffMapWords(a, dir) : base ? null : (tileSide(a, dir) || {}).open ? null : cliffMapWords(a, dir);   // between two land cells the tiles decide
   if (!passable(c) || G.island[c]) return G.land[c] === L.CLIFF ? 'Cliff · too steep to climb' : sk === 'wade' ? (canSure() ? null : WADE_BUMP) : nextToIsland(c) ? 'Fast water · needs a swimmer' : 'Wide water · too deep to cross';
-  if (!base) { const sd = borderOf(a, dir); if (sd && !sd.open) return cliffMapWords(a, dir); }
+  if (!base) { const ts = tileSide(a, dir); if (ts && !ts.open) return cliffMapWords(a, dir); }
   return null;
 }
 // an opening never promises a way that is closed. At entry each opening of a baked place is one of four kinds, from crossReason for that side:
@@ -2919,9 +2981,9 @@ function crossRegion(dir, sw) {
 // Why the tile across a place's border is refused: a cliff (the two sides differ in level, or the tile beyond is steep rock) says "Cliff · too steep"; a tree, stone or water on the tile beyond says that
 // (a trunk on the neighbour's first row is not worded as a cliff).
 function crossBlockWords(dir) {
-  const P = S.exp.patch, c = stepCell(S.exp.pos, dir), lb = c >= 0 && placeHave(String(c)) ? layout(String(c)) : null; if (!lb || !lb.tiles) return CLIFF_NO_WAY;
+  const P = S.exp.patch, c = stepCell(S.exp.pos, dir), lb = c >= 0 ? layout(String(c)) : null; if (!lb || !lb.tiles) return cliffPlaceWords(dir);
   const x = dir === 'right' ? 0 : dir === 'left' ? lb.w - 1 : P.x, y = dir === 'down' ? 0 : dir === 'up' ? lb.h - 1 : P.y, i = y * lb.w + x;
-  if (!T_BLOCK[lb.tiles[i]] || (lb.steep && lb.steep[i]) || ![T.TRUNK, T.WATER, T.DEEP, T.ROCK].includes(lb.tiles[i])) return CLIFF_NO_WAY;
+  if (!T_BLOCK[lb.tiles[i]] || (lb.steep && lb.steep[i]) || ![T.TRUNK, T.WATER, T.DEEP, T.ROCK].includes(lb.tiles[i])) return cliffPlaceWords(dir);
   return blockWords(lb, x, y, { type: 'tile', t: lb.tiles[i] });
 }
 function screeOpen(dir) {   // true: stepping dir over a scree edge from a tile that is not one of its two crossing tiles
@@ -2930,19 +2992,20 @@ function screeOpen(dir) {   // true: stepping dir over a scree edge from a tile 
   return !(q && !q.bank && q.dir === dir);
 }
 // What a step off the place's edge would do, asked and never acted on (crossEdge acts on it; the bottom line reads it before the step):
-// { sw } a step into another region, { why, full } a refusal (full: the cell is revealed and the soft-tile pin added), { land } a crossing (land: the tile it lands on where the walk grids decide the side;
-// undefined where they do not, or the place beyond is not aboard yet: crossEdge waits for it, then asks again).
+// { sw } a step into another region, { why, full } a refusal (full: the cell is revealed and the soft-tile pin added), { land } a crossing (land undefined: the tiles do not decide it).
 function crossVerdict(dir) {
   const ex = S.exp, c = stepCell(ex.pos, dir);
   { const sw = seamCross(ex.pos, dir); if (sw) return { sw }; }
   const scr = screeOpen(dir);   // on a scree edge, off its two crossing tiles, the tiles decide: open ground both sides crosses
-  let why = crossReason(ex.pos, dir, true, scr);   // the side's own kind; between two land cells the walk grids are asked next, never the cell summary
-  if (why && why.startsWith(CLIFF_TOO_STEEP) && c >= 0 && edgeKind(ex.pos, dir) === EDGE.CLIFF) why = CLIFF_NO_WAY;   // in a place the words count tiles along this edge
-  const P = ex.patch, grids = !why && c >= 0 && gridDecides(ex.pos, dir, scr), land = grids && placeHave(String(c)) ? landingOf(layout(P.key), layout(String(c)), dir, P.x, P.y) : undefined;
-  if (land === null) why = crossBlockWords(dir);   // the grids refuse the step: the tile beyond does not walk, or a line is drawn between
+  let why = crossReason(ex.pos, dir, true, scr);   // the side's own kind; between two land cells the tiles are asked next (crossLanding), never the cell summary
+  if (why && why.startsWith(CLIFF_TOO_STEEP) && c >= 0 && edgeKind(ex.pos, dir) === EDGE.CLIFF) why = cliffPlaceWords(dir);   // in a place the words count tiles along this edge
+  const land = why ? undefined : crossLanding(dir, scr);   // undefined: not a tile-decided side; null: the tile beyond is not walkable on your level
+  if (land === null) why = crossBlockWords(dir);
   if (why) return { why, full: true };
-  if (!grids && !scr && edgeKind(ex.pos, dir) === EDGE.CLIFF) { const q = (layout(P.key).cross || []).find(r => r.dir === dir), k = dir === 'up' || dir === 'down' ? P.x : P.y;   // scree or a bank: only its two tiles cross
-    if (!q || (k !== q.s && k !== q.s + 1)) return { why: CLIFF_NO_WAY, full: false }; }
+  if (land === undefined && !scr && edgeKind(ex.pos, dir) === EDGE.CLIFF) { const P = ex.patch, q = (layout(P.key).cross || []).find(r => r.dir === dir), k = dir === 'up' || dir === 'down' ? P.x : P.y;   // scree or a bank: only its two tiles cross
+    if (!q || (k !== q.s && k !== q.s + 1)) return { why: cliffPlaceWords(dir), full: false }; }
+  if (land === undefined && edgeKind(ex.pos, dir) === EDGE.RAMP) { const P = ex.patch, st = (layout(P.key).stairs || []).find(q => q.dir === dir), k = dir === 'up' || dir === 'down' ? P.x : P.y;
+    if (!st || (k !== st.s && k !== st.s + 1)) return { why: cliffPlaceWords(dir), full: false }; }
   return { land };
 }
 // True while the pawn stands on the place's edge tile facing out and the step would cross into the next place (patchStepRun's own tests, never acted on).
@@ -2959,11 +3022,12 @@ function crossEdge(dir) {
   const land = v.land;
   if (c >= 0 && !placeHave(String(c)) && motion() && !FX.crossRetry) {   // the next place is not built yet: the old place stays on the screen, nothing has moved; the crossing is made when it is here
     if (FX.crossWait) return;
-    const key = String(c), at = ex.patch;
+    const key = String(c), seed = S.regions[0].seed, R = hereRegion(), v = biomeVersion(S), at = ex.patch;
     FX.crossWait = { key, dir };
-    if (pkgOf() === 'part') fxMsg(NOT_ON_COMPANION, 4);   // another page is still baking that place: said once, the crossing is made when it is in
+    if (pkgOf() === 'part') fxMsg(NOT_ON_COMPANION, 4);   // the package does not hold that place yet: said once, the crossing is made when it is in
     const go = ok => { FX.crossWait = null; if (!ok || !S || !S.exp || S.exp.patch !== at || S.phase !== 'patch') return; FX.crossRetry = true; try { crossEdge(dir); } finally { FX.crossRetry = false; } };   // one retry: a place that still is not here falls to the plain wait of enterPatch
-    bakedWhen(hereSeed(), hereRegion().slot, biomeVersion(S), +key).then(() => go(true), () => go(false));
+    readyPlaces(seed, R.slot, v, [+key], { ctx: PL.ctx, first: true });   // the player waits for it: ahead of the background list
+    bakedWhen(seed, R.slot, v, +key).then(() => go(true), () => go(false));
     return;
   }
   const out = slideOut(), from = ex.pos;
@@ -4036,7 +4100,6 @@ const isDark = () => !!(S && S.exp && S.exp.dark);
 // A dark Probe refuses what needs it: says so, spends nothing. True when refused.
 function darkRefuse() { if (!isDark()) return false; FX.bumpAt = NOW; fxMsg(DARK_TEXT.refuse, 3); return true; }
 // What the day's trips left for the night's turn: the camps' trails and charged stones wait in the day and join this trip's.
-const turnPlaces = ex => turnPending(ex).storm.filter(c => passable(c) && G.land[c] !== L.WATER);   // the places a world turn reads: where the storm left its marks
 const turnPending = ex => ({ trail: [...new Set([...S.day.pend.trail, ...ex.trail])], storm: [...new Set([...S.day.pend.storm, ...Object.keys(ex.stormCells).map(Number)])] });
 // The cells a turn left something new on: where young arrived, the bloom's centre, the stones the storm charged.
 const newsCells = a => [...new Set([...a.young, ...(a.bloom >= 0 ? [a.bloom] : []), ...a.charged])];
@@ -4190,14 +4253,13 @@ function worldTurnQuick(pending) {
 // places (a quarter second each when cold), so a turn a press waits on only queues the centre (RIPE_PENDING); ripeLoop then ripens a place at a time
 // between frames, and the next set-out takes the centres still waiting (flushRipe). Only generators 4 to 6 make fruit trees.
 const RIPE_CELLS = [];   // the places of the bloom the background steps are on, still to ripen
-const ripePlaces = () => [...RIPE_CELLS, ...RIPE_PENDING.flatMap(bloomPlaces)].map(Number);   // every place a set-out's flushRipe reads
 function bloomPlaces(ctr) { const keys = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && cdist(c, ctr) <= 3) keys.push(String(c)); return keys; }
 function ripenPlace(key) { for (const f of layout(key).feats) if (f.tree === 'fruit') setFS(key, f.id, { ripe: 1 }); }
 function ripenBloom(ctr) { bloomPlaces(ctr).forEach(ripenPlace); }
 function ripeStep() {
   if (!RIPE_CELLS.length && RIPE_PENDING.length) RIPE_CELLS.push(...bloomPlaces(RIPE_PENDING.shift()));
   const t0 = performance.now();
-  while (RIPE_CELLS.length && performance.now() - t0 < 8) { const k = RIPE_CELLS.shift(); if (placeHave(k)) ripenPlace(k); else { RIPE_CELLS.push(k); break; } }   // a place not aboard yet goes to the back and is tried again on the next step
+  while (RIPE_CELLS.length && performance.now() - t0 < 8) ripenPlace(RIPE_CELLS.shift());
   return RIPE_CELLS.length > 0 || RIPE_PENDING.length > 0;
 }
 function ripeLoop() { if (!RIPE_PENDING.length && !RIPE_CELLS.length) return; if (ripeStep()) setTimeout(ripeLoop, 40); else save(); }
@@ -4225,8 +4287,7 @@ function regionTurn(R, t, pending, farFromPlayer, ripe = ripenBloom) {
   // The storm leaves marks: struck stones hold charge, rain fills leaf cups.
   for (const c of pending.storm) {
     if (!passable(c) || G.land[c] === L.WATER) continue;
-    const key = String(c); if (!placeHave(key)) { console.warn('the storm left no mark on place ' + key + ': it is not aboard yet'); continue; }   // only while another page is still baking the package (a marked cell is asked for when it is marked: stormMark)
-    const lay = layout(key); let hit = false;
+    const key = String(c), lay = layout(key); let hit = false;
     for (const f of lay.feats) {
       // fresh charge just glints: the veil is never put back
       if (f.kind === 'k' && rng.chance(.6)) { setFS(key, f.id, { ch: Math.max(2, stormCharge(key, f)) }); hit = true; }
@@ -5314,7 +5375,7 @@ function mapSigns() {
   if (gatedCell(G.gate)) add(G.gate, 'burrow', 10);
   for (const k in (S.skulls || {})) add(+k, 'skull', 11);   // where the Probe broke; the pods lie there until you come back
   for (const c of depotCells(S.seed)) { if (!S.seen.been[c]) continue; const f = depotOf(c); if (f && isSeen(String(c), f.x, f.y)) add(c, 'depot', 10, { lit: outpostLeft(String(c), f) }); }
-  for (let c = 0; c < MW * MH; c++) { if (!S.seen.rev[c] || !passable(c) || !(S.seen.been[c] || S.cells[c])) continue; const k = String(c); if (!placeHave(k)) continue; const j = layout(k).feats.find(f => f.kind === 'j'); if (!j) continue;   /* a place not aboard yet has no beacon sign: it is signed when it comes (every frame draws this) */ if (fs(k, j.id).up) add(c, 'beacon', 10, { lit: 1 }); else if (S.seen.been[c] && isSeen(k, j.x, j.y)) add(c, 'beacon', 9, { lit: 0 }); }   // a lit beacon, for good   // a gated cell shows its gate
+  for (let c = 0; c < MW * MH; c++) { if (!S.seen.rev[c] || !passable(c) || !(S.seen.been[c] || S.cells[c])) continue; const k = String(c); if (!placeHave(k)) continue; const j = layout(k).feats.find(f => f.kind === 'j'); if (!j) continue;   /* a place the worker has not made yet is not baked here for its beacon: it is signed when it comes (every frame draws this) */ if (fs(k, j.id).up) add(c, 'beacon', 10, { lit: 1 }); else if (S.seen.been[c] && isSeen(k, j.x, j.y)) add(c, 'beacon', 9, { lit: 0 }); }   // a lit beacon, for good   // a gated cell shows its gate
   // Energy the Probe has found stays marked until drawn, found place or not: solid bolt for storm charge, hollow for warm
   if (S.exp) for (const c of S.exp.reach) { if (!placeHave(String(c))) continue; const f = foundEnergy(c); if (f.charge) add(c, 'k', 9); else if (f.warm) add(c, 'kw', 9);
     if (S.seen.been[c] && passable(c) && leftItems(c).some(i => i.k === 'pod' && !i.cave)) add(c, 'pod', 9); }   // a pod you saw and left behind
@@ -5343,10 +5404,9 @@ function reachGeom() {
 // Generator 2: one step lighter per level (TINT, LEVEL_LIGHT held at lime), on the map and the reach view; places are not tinted.
 function landPatch(c, cs, rm, fr) { return landPatchPB(c, cs, fr).canvas(rm); }
 function landPatchPB(c, cs, fr) {
-  const here = passable(c) && placeHave(String(c));
-  return art('rv' + c + ':' + cs + ':' + fr + ':' + S.seed + ':' + (S.gen || 1) + (here ? '' : ':n'), () => {
+  return art('rv' + c + ':' + cs + ':' + fr + ':' + S.seed + ':' + (S.gen || 1), () => {
     const pb = new PB(cs, cs);
-    if (!here) {   // wide water or cliff, or a place not aboard yet: no place to borrow tiles from
+    if (!passable(c)) {   // wide water or cliff: no place to borrow tiles from
       const water = G.land[c] === L.WATER, base = water ? C.sea : C.slate, hi = water ? C.river : C.stone;
       for (let y = 0; y < cs; y++) for (let x = 0; x < cs; x++) pb.set(x, y, (water ? ((x + y * 3) % 17 === 0 || (y % 12 === 4 && (x + y) % 9 < 5)) : ((x * 7 + y * 13) % 23 === 0)) ? hi : base);
       return pb; }
@@ -5755,7 +5815,7 @@ function camPos(v, px, py, live) { const lay = RT.key != null && S.exp && S.exp.
 }
 // The window round a place: the cells its views show, picked one way for the walking view (the eight neighbours of a place at a border) and for the look-around (the place and its eight
 // neighbours) and drawn by the one drawer (src/render/window.mjs) at the view's tile, land and sea alike: each cell its own tiles, laid cell to cell. A cell is drawn when something of it is
-// seen in the one record and its place is aboard. A cell whose place is not aboard yet is never laid out; the look-around says the land is coming (owner #136);
+// seen in the one record and its place is here. A cell whose place the worker still owes is asked for once (readyPlaces, first: owner #136) and is never laid out or baked on the page (PR 316);
 // all else (nothing of it seen, past the realm's edge, a cliff with no place of its own) is the window's dark.
 // o: { T, x0, y0: where the place's own tile (0, 0) stands on the screen, mask: the window's soft mask (placeEdge), lamp, level(lay): a cell's light }
 const PEEK_DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
@@ -5764,8 +5824,8 @@ function windowCells(v, lay, dirs, o) {
   for (const [dx, dy] of dirs) {
     const X = cx + dx, Y = cy + dy, c = Y * MW + X, key = String(c); let nl = !dx && !dy ? lay : null;
     if (!nl && X >= 0 && Y >= 0 && X < MW && Y < MH && G.gen === 7 && S.seen.rev[c] && anySeen(S.seen, key) && (passable(c) || G.land[c] === L.WATER)) {
-      if (!placeHave(key)) owed = owed || passable(c);
-      else { nl = layoutCache.get(key); if (!nl && asked < 1) { asked++; nl = layout(key); }   // made at most one a frame, and only from a place that is here
+      if (!placeHave(key)) { owed = owed || passable(c); if (!v.owedAsked) v.owedAsked = new Set(); if (!v.owedAsked.has(key)) { v.owedAsked.add(key); readyPlaces(S.regions[0].seed, hereRegion().slot, biomeVersion(S), [c], { ctx: PL.ctx, first: true }); } }
+      else if (PL.ready) { nl = layoutCache.get(key); if (!nl && asked < 1) { asked++; nl = layout(key); }   // made at most one a frame, and only from a place that is here
         if (nl && !(nl.baked && !nl.cave && nl.w === lay.w && nl.h === lay.h)) nl = null; }
     }
     const bk = nl && bakedView(nl); if (!bk) { dark.add(dx + ',' + dy); continue; }
@@ -6402,7 +6462,7 @@ function windMarkImg(dir) {
   if (!(dir in WIND_MARK.img)) { WIND_MARK.img[dir] = null; loadImg(vurl('./art/ui/wind-' + dir + '.png')).then(im => { WIND_MARK.img[dir] = im; }).catch(e => { WIND_MARK.img[dir] = false; console.warn('the wind mark did not load; the slot says the wind in words', dir, e); }); }
   return WIND_MARK.img[dir] || null;
 }
-const windNowWord = () => { const ex = S && S.exp; if (!ex || S.phase !== 'patch' || !ex.patch || !placeHave(ex.patch.key)) return null; const lay = layout(ex.patch.key); return lay.cave ? null : windAt(S.seed, lay.cell, S.day.spent); };
+const windNowWord = () => { const ex = S && S.exp; if (!ex || S.phase !== 'patch' || !ex.patch) return null; const lay = layout(ex.patch.key); return lay.cave ? null : windAt(S.seed, lay.cell, S.day.spent); };
 function lineWx() {
   const ex = S && S.exp; if (!ex || (S.phase !== 'map' && S.phase !== 'patch')) return null;
   const lvl = stormLevel(), fog = fogNear(), wind = windNowWord(); if (!lvl && !fog && !wind) return null;   // the wind of the land joins the conditions slot, in [copy] words until the art director signs a mark (rule 18)
@@ -7650,7 +7710,7 @@ function signWords(c) { const e = mapSigns().find(q => q.c === c), list = e ? e.
 const placeName = lay => lay.landmark && S.seen.into[lay.cell] ? lay.landmark.name : G.soft && G.soft.wade[lay.cell] ? MAP_TEXT.wade : LAND_NAME[lay.land];
 function landWord(c) {
   if (G.land[c] === L.WATER) return G.ford[c] ? MAP_TEXT.ford : G.soft && G.soft.wade[c] ? MAP_TEXT.wade : nextToIsland(c) ? MAP_TEXT.fastWater : MAP_TEXT.wideWater;
-  if (S.seen.into[c] && passable(c) && placeHave(String(c))) { const nm = layout(String(c)).landmark; if (nm) return nm.name; }
+  if (S.seen.into[c] && passable(c) && PL.ready && placeHave(String(c))) { const nm = layout(String(c)).landmark; if (nm) return nm.name; }
   return LAND_NAME[G.land[c]] + (c === G.gate ? MAP_TEXT.underCliff : c === G.swim ? MAP_TEXT.byIsland : ''); }
 function cellWords(c) { const w = signWords(c); return landWord(c) + (w.length ? ' · ' + w.join(', ') : ''); }
 function aheadCell() { const ex = S.exp, p = cxy(ex.pos), [dx, dy] = DIRS[ex.face || 'down'], x = p.x + dx, y = p.y + dy; return x < 0 || y < 0 || x >= MW || y >= MH ? -1 : y * MW + x; }
@@ -7853,7 +7913,7 @@ function frame(t) {
   if (TEST.clock != null) t = TEST.clock;   // test hook: the page's clock held, so a frame is a still picture
   NOW = t;
   try { render(t / 1000); } catch (e) { frameFault(e); }
-  if (!(RT.making || (RT.artHold && artHeld()))) for (const tick of [warmTick, resumeHeld, panTick, placeNameExpire]) { try { tick(); } catch (e) { frameFault(e); } }   // nothing ticks under the wait screen: the places are not in
+  for (const tick of [wantPlaces, warmPay, warmTick, resumeHeld, panTick, placeNameExpire]) { try { tick(); } catch (e) { frameFault(e); } }
   expireEffects(FX, NOW, JUICE_BURST_MS, CALL_MS + 400);
   requestAnimationFrame(frame);
 }
@@ -8252,7 +8312,7 @@ function heartText() {
 function energyText() {
   const ex = S.exp; if (!ex) return '–';
   let w = 0, wf = 0, k = 0, kf = 0;
-  for (const c of ex.reach) { if (!passable(c) || G.land[c] === L.WATER || !placeHave(String(c))) continue; const key = String(c);
+  for (const c of ex.reach) { if (!passable(c) || G.land[c] === L.WATER) continue; const key = String(c);
     for (const f of layout(key).feats) if (f.kind === 'k') { if (stormCharge(key, f) > 0) { k++; if (isSeen(key, f.x, f.y)) kf++; } else if (stoneWarm(key, f)) { w++; if (isSeen(key, f.x, f.y)) wf++; } } }
   return 'in reach: ' + w + ' warm stones (' + wf + ' seen) · ' + k + ' storm-charged (' + kf + ' seen) · drawn from warm this expedition ' + (ex.stats.warm || 0);
 }
@@ -8322,17 +8382,17 @@ const randomSeed = () => PLAYTEST_SEEDS[Math.floor(Math.random() * PLAYTEST_SEED
 // makes the realm on its own thread as it always did.
 const OFF_PAGE = typeof Worker !== 'undefined' && !(document.querySelector && document.querySelector('script[type="importmap"]'));
 placesOn(OFF_PAGE);   // the same page that has the realm's worker has the places' workers
-// The wait's pips fill from the real steps and never go back. While places are waited for they count those places' stages, nothing else.
+// The wait's pips fill from the real steps and never go back. While places are being made in the worker they count those places' stages (and, at the set-out, the places laid out), nothing else.
 // Otherwise they count the realm worker's stages (RT.wait; with no realm being made that part is whole) and, only while the art is coming in, the loaders' files (FILES): a new world's wait has no
 // files owed. The bar is never full while the wait is on: the screen goes away when the land is ready.
 function waitPipsNow() {
   const pw = RT.placeWait, r = RT.wait || (RT.making ? { done: 0, of: 1 } : { done: 1, of: 1 });
-  const now = pw ? placeWaitPips(pw.cells.map(c => stageOf(pw.seed, pw.slot, pw.v, c)))
+  const now = pw ? placeWaitPips(pw.cells.map(c => stageOf(pw.seed, pw.slot, pw.v, c)), pw.laid, pw.laying)
     : Math.min(PIPS - 1, (RT.artHold ? artHeld() : RT.filesFollow) ? waitPips(r.done, r.of, FILES.done, FILES.of) : fracPips(r.done, r.of));
   RT.pips = Math.max(RT.pips || 0, now);
   return RT.pips;
 }
-function drawMaking() { drawWait(RT.placeWait ? landLine() : LAND_COMING, waitPipsNow()); }
+function drawMaking() { drawWait(RT.placeWait && pkgOf() === 'part' ? NOT_ON_COMPANION : LAND_COMING, waitPipsNow()); }
 const waitStep = (done, of) => { RT.wait = { done, of }; };   // the realm worker's real stages, for the wait's pips (waitPipsNow)
 // The realm made (or read back) off the page. How it came (RT.makeHow) and what each step took (RT.makeTimes) are kept for the measuring tools; if it could not be, the page makes the realm itself and the cause is logged.
 function realmOffPage(seed) {
@@ -8381,10 +8441,12 @@ const startLoads = () => {
   loadDayArt();   // the six part-of-day pictures for the top bar
   loadCardArt(u => pixelsOf(vurl(u)));   // the dusk, night and dawn cards
   loadHudArt();   // the light, the carry ring and the target line's signed frames
-  return loadPlaces();   // the places kit (the tile set, the terrain layers and the edge veil that generator 7's cells are drawn with) and the region's package
+  loadPlaces();   // the places kit: the tile set, the terrain layers and the edge veil that generator 7's cells are drawn with
 };
-const placesIn = RT.artHold ? REL.ready.then(startLoads) : startLoads();   // in the page the release number is read first, so every fetch carries it
-RT.bootHold = true;   // nothing is written until the places are in and a loaded save has drawn once (below)
+if (RT.artHold) REL.ready.then(startLoads); else startLoads();   // in the page the release number is read first, so every fetch carries it
+RT.bootHold = true;   // nothing is written until a loaded save has drawn once (below)
+if (ld === true && S.exp && S.exp.beaconView) setTimeout(() => { if (!RT.readOnly) beaconDone(); }, 0);   // reloaded mid-sweep: back beside the beacon
+if (ld === true && S.exp && S.exp.caveDue) setTimeout(() => { if (!RT.readOnly) digDone(); }, 0);   // reloaded before the dug burrow's entry: into the cave
 // Reset game (page chrome, not a device control): ask once, then erase every save version and start a new world.
 { const btn = document.getElementById('resetGame'), ask = document.getElementById('resetAsk'), yes = document.getElementById('resetYes'), no = document.getElementById('resetNo');
   const back = () => { ask.hidden = true; btn.blur(); yes.blur(); no.blur(); };   // keys go back to the game
@@ -8401,22 +8463,14 @@ window.addEventListener('storage', e => {
   if (!raw) { window.__mbResetting = true; location.reload(); return; }
   save({ noWrite: true });   // takes the Station's part and syncs, and writes nothing: a write here would wake the other tab's handler, and two tabs would rewrite the save without end (audit A5)
 });
-// A loaded save's boot corrections, one draw of its screen and the first write wait for its places (the kit, and the place an expedition stands in): the corrections read them, and
-// what they correct is saved. If any of them throws, the save opens read-only and is never written. The tests hand the places over at once, so there this runs before boot returns.
-const opened = () => {
-  if (!PL.ready) return;   // the places did not load: the page says so and offers the reload; nothing is written
-  if (ld === true && S.exp && S.exp.beaconView) setTimeout(() => { if (!RT.readOnly) beaconDone(); }, 0);   // reloaded mid-sweep: back beside the beacon
-  if (ld === true && S.exp && S.exp.caveDue) setTimeout(() => { if (!RT.readOnly) digDone(); }, 0);   // reloaded before the dug burrow's entry: into the cave
-  if (ld === true) { try { if (S.exp && S.exp.shield <= 0 && !S.exp.dark) goDark(S.exp);   // an old save with no plates opens in the realm, dark, never on the ended card
-    if (S.exp && S.exp.warmOwed) { delete S.exp.warmOwed; chooseWarm(S.exp); ensureCharge(S.exp); }   // a save from before the set-out waited for its reach: its warm stones are chosen now that the reach is aboard
-    if (S.exp && S.day.spent >= DAY.light) nightPasses();
-    if (S.phase === 'patch' && (!S.exp || !S.exp.patch)) S.phase = S.exp ? 'map' : 'setup'; render(NOW / 1000); }
-    catch (e) { console.error(e); readOnlyBroken(); } }
-  SLEEP.holdAtBoot();   // a sleep still pending keeps this page from writing
-  RT.bootHold = false; save();
-  if (!RT.readOnly) SLEEP.start().catch(e => { console.warn('the sleeper did not start', e); });   // the key at the first boot (and its pub), and a committed sleep finished
-};
-if (PL.ready) opened(); else placesIn.then(opened);
+// A loaded save's boot corrections and one draw of its screen: if any of them throws, the save opens read-only and is never written.
+if (ld === true) { try { if (S.exp && S.exp.shield <= 0 && !S.exp.dark) goDark(S.exp);   // an old save with no plates opens in the realm, dark, never on the ended card
+  if (S.exp && S.day.spent >= DAY.light) nightPasses();
+  if (S.phase === 'patch' && (!S.exp || !S.exp.patch)) S.phase = S.exp ? 'map' : 'setup'; render(NOW / 1000); }
+  catch (e) { console.error(e); readOnlyBroken(); } }
+SLEEP.holdAtBoot();   // a sleep still pending keeps this page from writing
+RT.bootHold = false; save();
+if (!RT.readOnly) SLEEP.start().catch(e => { console.warn('the sleeper did not start', e); });   // the key at the first boot (and its pub), and a committed sleep finished
 let observer = OPT.dev || new URLSearchParams(location.search).has('observer');   // the Developer tools option opens the Observer, the page's developer panel
 try { if (localStorage.getItem('mb-observer') === '1') observer = true; } catch (e) { console.warn('the Observer switch was not read', e); }
 if (observer) setObserver(true);
@@ -8431,9 +8485,9 @@ else { const saved = savedRealmSeed(k => localStorage.getItem(k), COMPANION.slot
   showWait();
   realmOffPage(seed).then(yieldTurn).then(() => { RT.making = false; RT.makeMs = performance.now() - RT.makingAt; boot(saved == null ? seed : null); }); }
 // Test hooks (read-only views plus a raw capture of the offscreen frame).
-window.__mb = { onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
+window.__mb = { onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, PLACES, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
   CARD_ART, act: (k, mode) => { FX.lockUntil = 0; act(k, mode); }, menuItems, leftCounts, leftPhrase, reachCounts, stormLevel, inFog,
-  syncStation, isDocked, canWalk, walk, startBlock, walkTier, walkYield, TIER_NAME, passable, stoneWarm, stormCharge, stoneCharge, explored, crossReason, canStep, edgeKind, stepCell, EDGE, borderOf, gridDecides, crossVerdict, patchStep, inRange, TEST,
+  syncStation, isDocked, canWalk, walk, startBlock, walkTier, walkYield, TIER_NAME, passable, stoneWarm, stormCharge, stoneCharge, explored, crossReason, canStep, edgeKind, stepCell, EDGE, tileSide, tileSideApplies, crossLanding, patchStep, inRange, TEST,
   placeMark, cellMark, MARK_SIZES, L, C, RGB, landImage, reachGeom, fogEdgeReady: () => !!FOGEDGE, capture: () => scr.toDataURL("image/png"), camNow: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts); }, camStep: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts, true); }, startView, endView, FOGV, cellFog, get msg() { return FX.msg; }, carriedMibis, partnerMibi, canSend, energyInReach, 
   
   offPalette: () => { const d = g.getImageData(0, 0, SCR_W, SCR_H).data, ok = new Set(RGB.slice(0, S && S.exp && S.exp.patch && RT.ts === 48 ? RGB.length : CORE_N).concat(bakedColours()).map(([r, g2, b]) => (r << 16) | (g2 << 8) | b)), bad = new Map();   // the table in effect: the biome's entries only while a 48 px place is on screen (under a menu or Cargo too)

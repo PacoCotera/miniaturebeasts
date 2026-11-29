@@ -37,11 +37,11 @@ await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.S.tier = 2;
 // borders: summary cliff, tiles open on part of the side; in range, both cells land
 const picks = await page.evaluate(() => { const m = window.__mb, out = [], used = new Set();
   for (let c = 0; c < m.MW * m.MH && out.length < 3; c++) for (const dir of ["right", "down"]) {
-    const n = m.stepCell(c, dir); if (n < 0 || used.has(c) || used.has(n) || !m.inRange(c) || !m.inRange(n) || m.edgeKind(c, dir) !== m.EDGE.CLIFF || !m.gridDecides(c, dir)) continue;
-    const ts = m.borderOf(c, dir); if (!ts || !ts.open || !ts.mask.includes(0)) continue;
+    const n = m.stepCell(c, dir); if (n < 0 || used.has(c) || used.has(n) || !m.inRange(c) || !m.inRange(n) || m.edgeKind(c, dir) !== m.EDGE.CLIFF || !m.tileSideApplies(c, dir)) continue;
+    const ts = m.tileSide(c, dir); if (!ts || !ts.open || !ts.mask.includes(0)) continue;
     m.S.exp.pos = c; m.enterPatch(); if (m.RT.view) m.endView();
     const lay = m.layout(String(c)), P = m.S.exp.patch, ways = [], walls = [];
-    for (let k = 0; k < ts.len; k++) { P.x = dir === "right" ? lay.w - 1 : k; P.y = dir === "right" ? k : lay.h - 1; (m.crossVerdict(dir).land ? ways : walls).push(k); }
+    for (let k = 0; k < ts.len; k++) { P.x = dir === "right" ? lay.w - 1 : k; P.y = dir === "right" ? k : lay.h - 1; (m.crossLanding(dir) ? ways : walls).push(k); }
     m.leavePatch();
     if (!ways.length || !walls.length) continue;
     const k = ways[ways.length >> 1], wall = walls.reduce((b, q) => (Math.abs(q - k) < Math.abs(b - k) ? q : b), walls[0]);
