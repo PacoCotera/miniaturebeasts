@@ -1221,9 +1221,8 @@ function newRealm(seed, wid, keep) {   // a realm that follows a sleep is given 
   setS(worldFields(seed, NEW_GEN, wid ?? (carry && carry.wid) ?? undefined));
   if (carry && carry.resetFrom != null) S.resetFrom = carry.resetFrom;
   const life = genLife(seed, { n: 1, biome: 'mixed' }); S.cr = life.cr; S.pods = [];   // region 1, the Meadows: the three starters
-  if (keep) {   // the game stays: its fields over the new world's, its world id and the Station's part with it; a pod of the new land never takes the id of a kept one
-    const taken = idsIn(keep); Object.assign(S, keep); S.wid = keep.wid || S.wid;
-    for (const p of S.pods) if (taken.has(p.id)) p.id = 'r' + (S.nextId++);
+  if (keep) {   // the game stays: its fields over the new world's, its world id and the Station's part with it
+    Object.assign(S, keep); S.wid = keep.wid || S.wid;
     if (S.hold === undefined) S.hold = null;
   }
   setS(realmOf(S)); S.biomeV = REALM_BIOME_V; S.realmRev = REALM_REV; noteSet('landChanged', false);   // a new realm draws the newest kinds (a save without biomeV is version 1) and records the land it was made on: with the seed, the save always names the same land
@@ -3501,7 +3500,7 @@ function idleBeat(c, X, bx, by) {
     if (beatCalm(c, X) && c.x === cur.x && c.y === cur.y && beatPhase(c)) return;
     delete FX.beats[c.id]; bt[c.id] = n + BEAT_REST + Math.floor(rnd(S.seed, c.id, n, 'beatrest') * 3);
   }
-  if (!beatCalm(c, X) || c.x !== bx || c.y !== by || !S.named[c.id]) return;   // only a Loika he has named acts: the box names the one the tag sits on
+  if (!beatCalm(c, X) || c.x !== bx || c.y !== by || !(S.named && S.named[c.id])) return;   // only a Loika he has named acts: the box names the one the tag sits on
   if (c.ind) { const hs = routineSpot(c, X.lay, X.key); if (!hs || man(hs, c) > 1) return; }   // at her haunt
   if (bt[c.id] == null) { bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, 'beat0') * 3); return; }
   if (n < bt[c.id]) return;
@@ -6324,6 +6323,8 @@ function drawMessage() {
 // ---------- The signs' pictures: the thing's own built art, centred in a 32×32 slot (2× when both its sides are 16 px or less) ----------
 const cen = (pb, x, y) => blit(pb, x + ((32 - pb.w) >> 1), y + ((32 - pb.h) >> 1));
 const cen2 = (key, pb, x, y) => cen(upArt('sg' + key, pb, 2), x, y);
+// A signed picture on a Probe tile, at 2× in the tile's middle. A loaded picture has no pixel list (upArt would throw on it), so it is drawn at 2× straight; its named empty slot (a pixel list) goes through cen2.
+const cenPic2 = (key, t, x, y) => { if (t.p) cen2(key, t, x, y); else g.drawImage(t.canvas(), x + 16 - t.w, y + 16 - t.h, t.w * 2, t.h * 2); };
 const onGrass = (x, y, f) => { R(x, y, 32, 32, C.grass); f(); };
 const SHELTER = () => art('sg-shelter', () => { const pb = new PB(32, 32); SHELTER_ROWS.forEach((r, y) => { for (let x = 0; x < 32; x++) if (r[x] !== '.') pb.set(x, y, r.charCodeAt(x) - 48); }); return pb; });
 const PAWS = () => art('sg-paws', () => { const pb = new PB(16, 15); pb.blit(ICON.paw('bone'), 0, 6); pb.blit(ICON.paw('bone'), 7, 0); return pb; });
@@ -6405,12 +6406,12 @@ const PIC = {
   shelter: (x, y) => cen(SHELTER(), x, y),
   pod: (x, y, p) => cen(podPic(p, 1, 'small'), x, y),
   full: (x, y, ps) => { podSlot(x, y + 6, (ps && ps[0]) || { g: 'meadow' }); podSlot(x + 16, y + 6, (ps && ps[1]) || { g: 'pond' }); },
-  bank: (x, y) => cen2('crate', crateArt(), x, y),
+  bank: (x, y) => cenPic2('crate', crateArt(), x, y),
   fog: (x, y) => ditherFill(x, y, 32, 32, 'fog', 8),
   fruit: (x, y) => cen(FRUIT2(), x, y),
   'bub!': (x, y) => cen2('bub!', bubbleArt('!'), x, y), 'bub?': (x, y) => cen2('bub?', bubbleArt('?'), x, y),
   bubf: (x, y) => cen2('bubf', bubbleArt('f'), x, y), 'bub…': (x, y) => cen2('bub…', bubbleArt('…'), x, y),
-  tuft: (x, y) => { const t = ICON.tuft(); if (t.p) cen2('tuft', t, x, y); else g.drawImage(t.canvas(), x + 16 - t.w, y + 16 - t.h, t.w * 2, t.h * 2); },   // the signed tuft is a loaded picture (no pixel list): drawn at 2× straight (upArt would throw on it)
+  tuft: (x, y) => cenPic2('tuft', ICON.tuft(), x, y),
   drop: (x, y) => cen2('drop', DROP(), x, y),
   untuva: (x, y, known) => cen(known ? creatureArt(2, 'idle', 0) : silhouette(2), x, y),
   partner: (x, y, sp) => cen(creatureArt(sgSp(sp), 'idle', 0), x, y),

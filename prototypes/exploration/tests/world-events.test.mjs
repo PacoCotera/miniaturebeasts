@@ -9,7 +9,7 @@ import * as W from "../src/logic/world.mjs";
 // The page in a sandbox: every DOM and canvas call lands on an inert stub; localStorage is `store`.
 const page = (store = {}) => makePage({ store });
 
-const KINDS = ["grown", "elder", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
+const KINDS = ["grown", "elder", "shift", "herd", "storm", "fruit", "young", "quiet"];
 const PLACES = ["meadow", "pond", "rock", "wood", "shallows", "cliff"];
 const SEED = 7;
 const fresh = (turn, setup = "") => { const p = page(); p.run(`newWorld(${SEED}); S.turn = ${turn}; S.cr = S.cr.slice(0, 0); ${setup}`); return p; };   // no creatures: nothing roams, arrives or is born unless a test says so
@@ -44,7 +44,7 @@ test("herd: the species index (−1 when unfamiliar) and the direction code 1 to
   assert.ok(seen && unfamiliar && known, `moved ${seen}, unfamiliar ${unfamiliar}, known ${known}, spread ${spread}`);
 });
 
-test("storm: the main land of the charged cells, n 1 when the storm reached a new place and 0 for the first; fruit: the bloom's land and the bush count; stirring and young: their lands", () => {
+test("storm: the main land of the charged cells, n 1 when the storm reached a new place and 0 for the first; fruit: the bloom's land and the bush count; young: its land", () => {
   const stones = JSON.parse(fresh(turnN).run("JSON.stringify((() => { const out = []; for (let c = 0; c < MW * MH && out.length < 24; c++) if (passable(c) && G.land[c] !== L.WATER && layout(String(c)).feats.some(f => f.kind === 'k')) out.push(c); return out; })())"));
   assert.ok(stones.length >= 6, "the world has struck-stone cells: " + stones.length);
   let first = null, moved = null;
@@ -57,11 +57,11 @@ test("storm: the main land of the charged cells, n 1 when the storm reached a ne
   const f = turnOf(fresh(turnN, bare)).ev.find(e => e[0] === "fruit"); assert.ok(f && PLACES.includes(f[1]) && f[2] === null && f[3] > 0, JSON.stringify(f));
   const q = fresh(turnN, bare), line = turnOf(q).lines.find(l => /^Fruit is back/.test(l)); assert.equal(line, "Fruit is back on " + (f[3] === 1 ? "one bush." : q.run(`numWord(${f[3]})`) + " bushes."), "the count is the line's");
   const r = JSON.parse(page().run(`newWorld(${SEED}); S.turn = 3; JSON.stringify(worldTurn({ trail: [], storm: [] }))`));
-  const st = r.ev.find(e => e[0] === "stirring"), yg = r.ev.find(e => e[0] === "young"); assert.ok(st && PLACES.includes(st[1]) && st[3] >= 2 && st[3] <= 3, JSON.stringify(st)); assert.ok(yg && PLACES.includes(yg[1]) && yg[2] === -1 && yg[3] === 0, JSON.stringify(yg));
+  const yg = r.ev.find(e => e[0] === "young"); assert.ok(yg && PLACES.includes(yg[1]) && yg[2] === -1 && yg[3] === 0, JSON.stringify(yg));
 });
 
 test("every turn: at most three events, valid shapes, one for each line and in the lines' order; the Companion's own lines stay as they were", () => {
-  const LINE = [["grown", /is grown/], ["elder", /is an elder now/], ["shift", /^The ground shifted, and the /], ["herd", /(moved [a-z-]+|spread out)\.$/], ["storm", /storm (charged|reached) stones/], ["fruit", /^Fruit is back/], ["stirring", /^Something new is stirring/], ["young", /^Young /], ["quiet", /^A quiet turn/]];
+  const LINE = [["grown", /is grown/], ["elder", /is an elder now/], ["shift", /^The ground shifted, and the /], ["herd", /(moved [a-z-]+|spread out)\.$/], ["storm", /storm (charged|reached) stones/], ["fruit", /^Fruit is back/], ["young", /^Young /], ["quiet", /^A quiet turn/]];
   const seen = new Set(); let capped = false;
   for (let t = 0; t < 80; t++) {
     const p = page(); p.run(`newWorld(${SEED}); S.turn = ${t}; S.mibis = ${JSON.stringify([1, 2, 3, 4].slice(0, [0, 1, 2, 4][t % 4]).map(i => mibi(i, { born: t + 1 - 2 })))};`); const r = turnOf(p);   // none, one, two, or four growing up at once: more events than the three kept
@@ -69,7 +69,7 @@ test("every turn: at most three events, valid shapes, one for each line and in t
     assert.ok(r.ev.length <= 3 && r.ev.length === r.lines.length && r.lines.length >= 1, `turn ${t}: ${r.ev.length} events, ${r.lines.length} lines`);
     r.ev.forEach((e, i) => { assert.ok(valid(e), JSON.stringify(e)); assert.ok(LINE.find(([k]) => k === e[0])[1].test(r.lines[i]), `turn ${t}, event ${i} ${e[0]} against "${r.lines[i]}"`); seen.add(e[0]); });
   }
-  assert.ok(seen.has("grown") && seen.has("stirring") && seen.has("young") && seen.has("herd"), [...seen].join(" ")); assert.ok(capped, "a turn with more than three things to say keeps the first three");
+  assert.ok(seen.has("grown") && seen.has("young") && seen.has("herd"), [...seen].join(" ")); assert.ok(capped, "a turn with more than three things to say keeps the first three");
 });
 
 test("the crate carries world { v: 1, turn, ev } beside its lines, and the Companion's own report keeps its lines", () => {

@@ -129,7 +129,7 @@ test("end to end: the Wickle sits by a lit beacon on a walk; End expedition; the
   run("var __habLines = []; (() => { const real = fxMsg; fxMsg = (t, p) => { __habLines.push(t); return real(t, p); }; })();");
   const s = JSON.parse(run("JSON.stringify(curLay().spawnPt)")), P = plain(run("S.exp.patch"));
   const spot = JSON.parse(run(`(() => { const lay = curLay(), key = S.exp.patch.key; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const x = S.exp.patch.x + dx, y = S.exp.patch.y + dy;
-    if ((dx || dy) && x > 0 && y > 0 && x < PW - 1 && y < PH - 1 && lay.reach[y * PW + x] && !NOSTAND(lay.tiles[y * PW + x]) && !occupant(key, x, y)) return JSON.stringify({ x, y }); } return 'null'; })()`));
+    if ((dx || dy) && x > 0 && y > 0 && x < lay.w - 1 && y < lay.h - 1 && lay.reach[y * lay.w + x] && !NOSTAND(lay.tiles[y * lay.w + x]) && !occupant(key, x, y)) return JSON.stringify({ x, y }); } return 'null'; })()`));
   run(`curLay().feats.push({ kind: 'j', id: 'jx', x: ${spot.x}, y: ${spot.y} }); setFS(curLay().key, 'jx', { up: 1 })`);
   run("advance('patch', { noise: 'wait' })");
   assert.deepEqual(plain(run("S.mibis[0].habitsDone")), ["beacon-sit"], "the Companion's mibi did it");

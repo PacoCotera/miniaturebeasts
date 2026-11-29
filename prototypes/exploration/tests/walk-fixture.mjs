@@ -13,7 +13,7 @@ var __msgs = []; (() => { const real = fxMsg; fxMsg = (t, p) => { __msgs.push(t)
 var __nid = 9000;
 function __free(minD, maxD, from, skip) {
   const lay = curLay(), key = S.exp.patch.key, out = [];
-  for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) { const i = y * PW + x, d = cheb({ x, y }, from);
+  for (let y = 1; y < lay.h - 1; y++) for (let x = 1; x < lay.w - 1; x++) { const i = y * lay.w + x, d = cheb({ x, y }, from);
     if (d < minD || d > maxD || !lay.reach[i] || NOSTAND(lay.tiles[i]) || occupant(key, x, y) || podAt(key, x, y, true)) continue;
     if (skip && skip.some(s => s.x === x && s.y === y)) continue; out.push({ x, y }); }
   out.sort((a, b) => cheb(a, from) - cheb(b, from) || a.y - b.y || a.x - b.x); return out; }

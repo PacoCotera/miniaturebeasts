@@ -41,11 +41,11 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 // every text() call of one render
 const said = (p) => { p.run("var __said = []; { const t0 = text; text = (s, ...a) => { __said.push(s); return t0(s, ...a); }; render(0); text = t0; }"); return plain(p.run("__said")); };
 
-test("1. a v9 save: after load the old bytes are in <key>.pre10, the save is v10 with resetFrom 9, no mibi, no crate, a new generator 5 world; the notice shows once and not after a reload", () => {
+test("1. a v9 save: after load the old bytes are in <key>.pre10, the save is v10 with resetFrom 9, no mibi, no crate, a new world of this build's generator; the notice shows once and not after a reload", () => {
   const old = v9Obj(), raw = JSON.stringify(old), init = { "mb-save-v8": raw }, p = page(init);
   assert.equal(p.store[p.KEY + ".pre10"], raw, "the old bytes, untouched, in the copy");
   const now = JSON.parse(p.store[p.KEY]);
-  assert.equal(now.v, 10); assert.equal(now.resetFrom, 9); assert.deepEqual(now.mibis, []); assert.deepEqual(now.bay, []); assert.equal(now.regions.length, 1); assert.equal(now.regions[0].gen, 5);
+  assert.equal(now.v, 10); assert.equal(now.resetFrom, 9); assert.deepEqual(now.mibis, []); assert.deepEqual(now.bay, []); assert.equal(now.regions.length, 1); assert.equal(now.regions[0].gen, 7);
   assert.notEqual(now.seed, old.seed, "a new world"); assert.equal(old.mibis.length, 2, "(the old one had mibis)");
   assert.equal(p.store["mb-save-v8"], undefined, "the shared key is not left behind to be reset again");
   assert.equal(p.run("RT.notice"), true, "the notice is up");
@@ -60,7 +60,7 @@ test("1. a v9 save: after load the old bytes are in <key>.pre10, the save is v10
 test("1b. a v8 save: the same, resetFrom 8", () => {
   const raw = v8Raw(), p = page({ "mb-save-v8": raw });
   assert.equal(p.store[p.KEY + ".pre10"], raw); const now = JSON.parse(p.store[p.KEY]);
-  assert.equal(now.v, 10); assert.equal(now.resetFrom, 8); assert.deepEqual(now.mibis, []); assert.equal(now.regions[0].gen, 5); assert.equal(p.run("RT.notice"), true);
+  assert.equal(now.v, 10); assert.equal(now.resetFrom, 8); assert.deepEqual(now.mibis, []); assert.equal(now.regions[0].gen, 7); assert.equal(p.run("RT.notice"), true);
 });
 
 test("1c. a save from before v8, under its own key: the same reset, resetFrom 7; the copy is its bytes exactly, they stay where they were, and the new world plays", () => {
@@ -160,7 +160,7 @@ test("2. the Station opens first: it keeps the v9 bytes and writes a fresh v10 s
   assert.equal(p.KEY, KEY);
   const now = JSON.parse(box[KEY]);
   assert.equal(now.v, 10); assert.equal(now.wid, sv.wid, "the realm takes the world id the Station wrote"); assert.equal(now.st.wid, sv.wid, "and the Station's part stays"); assert.equal(now.st.resetSeen, true);
-  assert.equal(now.resetFrom, 9); assert.deepEqual(now.mibis, []); assert.equal(now.regions[0].gen, 5); assert.equal(box[KEY + ".pre10"], raw, "one copy, the old bytes");
+  assert.equal(now.resetFrom, 9); assert.deepEqual(now.mibis, []); assert.equal(now.regions[0].gen, 7); assert.equal(box[KEY + ".pre10"], raw, "one copy, the old bytes");
   assert.equal(p.run("RT.notice"), true, "the Companion's own notice"); p.key("confirm"); assert.equal(p.run("RT.notice"), false);
   game.UI.panel = null; game.load();   // the Station again: nothing to show
   assert.equal(game.UI.panel, null, "the Station's notice is not shown again"); assert.equal(game.G.sv.wid, sv.wid);

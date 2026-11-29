@@ -81,7 +81,7 @@ test("1. freeze hash in a place: a creature in sight, the Waiting strip, Wait, a
   const { p, st } = begin();
   assert.ok(intoPlaceWithCreature(p), "a place with a creature in sight");
   p.run("S.exp.cargo.e = Math.max(S.exp.cargo.e, 3); S.exp.shield = 1;");   // the Probe's patch would be possible
-  p.key("back"); p.run("S.ui.menuSel = menuItems().findIndex(i => i.id === 'wait');"); p.key("confirm");   // Wait once, undocked: the strip is open
+  p.key("back"); p.run("S.ui.menuSel = menuItems().findIndex(i => i.id === 'wait');"); p.key("confirm"); p.pass(1500);   // Wait once, undocked: the strip is open (the wait runs in timed slices: it is let finish before the dock)
   assert.equal(p.S.ui.waiting, 1);
   dock(p, st);
   const h = field(p), acts = p.S.exp.actions;
@@ -369,7 +369,7 @@ test("docked: no one-time hint shows or is spent; after Lift a step shows no Cal
   assert.equal(p.S.found.includes("callintro"), true, "and spends it");
 });
 
-// ---- C2a: rendering changes nothing (the scenes at 32 px; the 48 px place and the cues join with the atlas and the tabs) ----
+// ---- C2a: rendering changes nothing (the scenes that draw no place; the place, drawn at 48 px with its tile set, is the case after) ----
 // 600 frames in each scene, 16 ms apart, with no pass(): no input timer runs, so only render() and frame() could write.
 function frozenBy(p, name) {
   p.run("save()"); const snap = p.run("JSON.stringify(S)") + p.store[p.KEY]; let t = p.clock.t;
@@ -377,9 +377,8 @@ function frozenBy(p, name) {
   assert.equal(p.run("JSON.stringify(S)") + p.store[p.KEY], snap, name + ": S and the save as they were");
   assert.equal(p.run("RT.err"), 0, name + ": no render error");
 }
-test("C2a: rendering changes nothing: 600 frames in the reach view, a place, the beacon sweep and the active screen with a cut due", () => {
+test("C2a: rendering changes nothing: 600 frames in the reach view, the beacon sweep and the active screen with a cut due", () => {
   { const { p } = begin(); frozenBy(p, "the reach view"); }
-  { const { p } = begin(); assert.ok(intoPlaceWithCreature(p), "a creature in sight"); assert.ok(p.run("!!(curLive().pt && S.exp.pt)"), "the partner along"); frozenBy(p, "a place with a creature and the partner"); }
   { const { p } = begin();
     assert.ok(p.run(`(() => { for (let c = 0; c < MW * MH; c++) { const lay = layout(String(c)); if (lay.cave) continue; const f = lay.feats.find(f => f.kind === 'j'); if (!f) continue;
       S.exp.pos = c; S.exp.patch = { key: String(c), x: f.x, y: f.y + 1, dir: 'up', noise: 'creep' }; ensureLive(String(c)); S.phase = 'patch'; S.exp.cargo.e = 9; lightBeacon(f); return !!S.exp.beaconView; } return false; })()`), "the sweep runs");
