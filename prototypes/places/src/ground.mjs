@@ -8,8 +8,8 @@ import { duskTable, duskLitRgb } from '../../exploration/src/render/dusk.mjs';
 import { BAYER4 } from '../../exploration/src/render/view.mjs';
 import { edgeMask, maskAt, coverE, stormStep, stormBandHit, fogBandHit, fogVeilKeep, FOG_BAND_PX } from '../../exploration/src/render/edge.mjs';
 
-// Light levels per cell, as the page numbers them (REMAP_PLACE): 0 clear, 1 storm, 2 dark2, 3 fog, 4 fade, 5 night (the clock's night: the page gives the set its nightMap; none given, it is dark2), 6 dark (the clock's dusk, the one-step table).
-export const LEVELS = [null, 'storm', 'dark2', 'fog', 'fade', 'night', 'dusk'];
+// Light levels per cell: the page's numbering, src/data/light-levels.mjs (night: the page gives the set its nightMap; none given, it is dark2).
+import { LEVEL, LEVELS } from '../../exploration/src/data/light-levels.mjs';
 
 // The dusk tables (level 6) come from the one shared source, exploration/src/render/dusk.mjs (the page's buildDusk reads it too): the lean (10%), the lit step (20%) and the palette rule are stated there.
 // duskOf: the unseen land's table over the set's palette, each colour snapped to the nearest colour of the set (rgb[i] = [r, g, b] of palette index i: core 1..47, then the set's, or undefined).
@@ -116,7 +116,7 @@ export function applyLight(buf, win, size, ts, state, opts = {}) {
       if (c === 0) continue;
       const k = (((py - ey * eb) * 12 / eb) | 0) * 12 + (((px - ex * eb) * 12 / eb) | 0);
       if (mF === 511 || (cF && cF[k]) || fc === 1 || (fc === 2 && fogBandHit(px, py, fe))) { buf[o] = T.fog[c]; continue; }
-      let base = L === 6 ? T.duskLit[c] : tL ? tL[c] : c;
+      let base = L === LEVEL.DUSK ? T.duskLit[c] : tL ? tL[c] : c;
       if (side) {
         const lx = (px - cx * size) * (48 / size);
         if (stormStep(side === 'W' ? lx : 47 - lx, px, py)) base = T.storm[c];
@@ -124,7 +124,7 @@ export function applyLight(buf, win, size, ts, state, opts = {}) {
       if (sb) { const sx = px - win.x; if (stormBandHit(sb.left ? sx : win.w - 1 - sx, py, px, sb.darkW, sb.seed)) base = tS[c]; }
       // in the fog band the veil thins out with the clear ground (a second Bayer test at the band's share), gone where the fog takes over
       // dusk (6): the veil is a flat tone shift, no dither dots over the land and sea (dusk-mesh-fix-1)
-      buf[o] = (mV === 511 || (cV && cV[k])) && (fc !== 2 || fogVeilKeep(px, py, fe)) ? (opts.veilOut ? 0 : L === 6 ? T.dark[T.dusk[c]] : BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? night : T.dark[base]) : base;
+      buf[o] = (mV === 511 || (cV && cV[k])) && (fc !== 2 || fogVeilKeep(px, py, fe)) ? (opts.veilOut ? 0 : L === LEVEL.DUSK ? T.dark[T.dusk[c]] : BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? night : T.dark[base]) : base;
     }
   }
   return buf;

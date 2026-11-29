@@ -2,7 +2,8 @@
 // ImageData through the page's palette, props and canopy as cached canvases (the page's usual sprite path), and the camera.
 // The page owns the creatures, the partner, the explorer and the overlays; this module never draws them.
 import { readPlace, readTileSet } from './format/read.mjs';
-import { PlaceGroundCache, GroundCache, duskOf, duskLitOf, applyLight, lightState, tablesOf, LEVELS, renderSmall, wholeScale } from './ground.mjs';
+import { PlaceGroundCache, GroundCache, duskOf, duskLitOf, applyLight, lightState, tablesOf, renderSmall, wholeScale } from './ground.mjs';
+import { LEVEL, LEVELS } from '../../exploration/src/data/light-levels.mjs';
 import { lampHit } from '../../exploration/src/render/edge.mjs';
 import { cutOut, walkFrame } from './sprites.mjs';
 import { blitRle } from './blit.mjs';
@@ -18,7 +19,7 @@ export async function loadBaked(fetchBytes, base, id) {
 }
 
 const PLANT_PIECE = /^(sc-|shrub|bush|clump|tuft|flower|dry-tufts)/;   // the set's plant pieces (decals and props): walked through, at any height
-const NIGHT_LEVEL = LEVELS.indexOf('night'), CROWN_NIGHT_LEVEL = LEVELS.indexOf('dark2');   // the clock's night (5) and dark2 (2)
+const NIGHT_LEVEL = LEVEL.NIGHT, CROWN_NIGHT_LEVEL = LEVEL.DARK2;   // the clock's night (5) and dark2 (2)
 const FEET_REACH = 8;   // a plant's base more than this above the explorer's feet is behind him (feetItem)
 const FEET_MIN_H48 = 12, FEET_SHARE = 0.5;   // a plant 12 px tall or more (the sprites are in screen pixels) covers the explorer's feet: its lower half is drawn again over them
 const same = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
