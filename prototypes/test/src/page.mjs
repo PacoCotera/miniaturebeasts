@@ -1,4 +1,4 @@
-// The test page: the Station and the Companion as two same-origin frames (the standalone pages' screens, `?embed&raw`), one shown at a time, with the page's own keys, switch, Dock control, menu
+// The test page: the Station and the Companion as two same-origin frames (the standalone pages' screens: the Station's `?embed&raw`, the Companion's `?embed`, which never scales itself), one shown at a time, with the page's own keys, switch, Dock control, menu
 // and footer. The page draws no screen. It never reads or writes the save: the devices cross it by the storage event, as between two tabs, and the Station answers the Dock by postMessage
 // (`mb-dock`, `mb-caddy`). Where everything goes is src/layout.mjs; this file applies it.
 import { layout, hardware, menuLayout, classify, SIZES, snap, render } from "./layout.mjs";
@@ -33,7 +33,7 @@ let cur = null;   // the last applied layout, for the hooks
 // ---- the frames ----
 const frameUrl = {
   station: "../station/?embed&raw" + (DEV ? "&dev" : "") + (TEST ? "&test" : ""),
-  companion: "../exploration/?embed&raw" + (SEED != null ? "&seed=" + encodeURIComponent(SEED) : "") + (DEV ? "&dev=1" : "") + (TEST ? "&test" : ""),
+  companion: "../exploration/?embed" +(SEED != null ? "&seed=" + encodeURIComponent(SEED) : "") + (DEV ? "&dev=1" : "") + (TEST ? "&test" : ""),
 };
 frames.station.src = frameUrl.station; frames.companion.src = frameUrl.companion;
 const win = (d) => { try { return frames[d].contentWindow; } catch { return null; } };
