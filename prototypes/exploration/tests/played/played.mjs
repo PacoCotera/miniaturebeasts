@@ -206,6 +206,12 @@ for (const size of SCALE_SIZES) {
       const d = drawnX(base, r, r.y + Math.round(r.h * 0.3), r.y + Math.round(r.h * 0.7));
       console.log(`# s4 ${tag}: layout screen.w ${plan.screen.w.toFixed(2)} css px; drawn ${(d.w / size.dpr).toFixed(2)} css px (${d.lo}..${d.hi} device px); frame ${(r.w / size.dpr).toFixed(2)}`);
       assert.ok(Math.abs(d.w / size.dpr - plan.screen.w) <= 1, `the screen is drawn ${(d.w / size.dpr).toFixed(2)} CSS px wide on screen; layout.mjs says ${plan.screen.w.toFixed(2)}`);
+      // one scale: the frame is the screen's own 450 wide, the one scale on it is layout.mjs's, and the page inside has none of its own
+      const n = await g.page.evaluate(() => { const fe = window.__play.frames.companion, sc = fe.contentWindow.document.getElementById("screen"); return { frame: fe.getBoundingClientRect().width / fe.offsetWidth, own: fe.offsetWidth, inner: sc.getBoundingClientRect().width / 450 }; });
+      console.log(`# s4 ${tag}: layout scale ${plan.scale}; the frame's scale ${n.frame} on ${n.own} CSS px; the page's own scale ${n.inner}`);
+      assert.equal(n.own, 450, "the Companion's frame is the screen's own 450 CSS px");
+      assert.equal(n.inner, 1, "the Companion's page does not scale its screen again");
+      assert.ok(Math.abs(n.frame - plan.scale) < 1e-6, `the frame's scale ${n.frame} is layout.mjs's ${plan.scale}`);
     } finally { await g.ctx.close(); }
   });
   it(`s5 Station Home (QA verify-live-155): the window shows Home whole, no word cut at its left or right edge [${tag}]`, { todo: "red on the CI runner, left edge 9-12 light px, right 3, fresh Home, 412/522/390; cause not known: home-cut-s5b-1 logs pan x, the focused target and Home's leftmost word box on the runner; CI run 45644342749" }, async () => {

@@ -198,15 +198,16 @@ test("End expedition while docked at the start", () => {
   assert.deepEqual(sv().carried, [1, 2]);
 });
 
-// ?embed (the play page's frame): the screen alone, as wide as its frame. The size is decided once, in play/src/layout.mjs; the page only fills the frame it is given.
-test("?embed shows the screen alone, fit() stands aside and the screen fills its frame", () => {
+// ?embed (the play page's frame): the screen alone, at its own 450 px. The size is decided once, in play/src/layout.mjs, and the shell scales the frame; the page never scales its screen (code-audit step 6; owner #123, #134, #135).
+test("?embed shows the screen alone at its own size: fit() stands aside and the page has no scale of its own", () => {
   assert.ok(PAGE.includes('<script>if (new URLSearchParams(location.search).has("embed")) { document.documentElement.classList.add("embed"); document.addEventListener("contextmenu", e => e.preventDefault()); }</script>'));
   for (const rule of [
     "html.embed, html.embed body{background:none; min-height:0; overflow:hidden; margin:0}",
     "html.embed body{visibility:hidden}",
-    "html.embed #screen{visibility:visible; position:fixed; left:0; top:0; width:450px; height:auto; max-width:none; border-radius:0; transform:scale(var(--embed-s,1)); transform-origin:0 0}",
-  ]) assert.ok(PAGE.includes(rule + "\n"), rule);
+    "html.embed #screen{visibility:visible; position:fixed; left:0; top:0; width:450px; height:auto; max-width:none; border-radius:0}",
+  ]) assert.ok(PAGE.includes(rule), rule);
   assert.ok(PAGE.indexOf("html.embed #screen") < PAGE.indexOf("</style>"));
+  for (const gone of ["--embed-s", "setEmbedS", "html.embed.raw", "k / dpr >= s * .85"]) assert.ok(!PAGE.includes(gone), "the page keeps no scale or snap rule of its own: " + gone);
 
   // the page itself, run: the harness's document answers yes to every class, so this page reads itself as embedded
   const p = makePage({ console: "silent" });
@@ -216,12 +217,4 @@ test("?embed shows the screen alone, fit() stands aside and the screen fills its
   p.run("fit()");
   assert.equal(scaled, 0, "fit() leaves the standalone page's scale alone under embed");
   assert.deepEqual(set, {}, "and sets nothing");
-  // the frame the shell gives is 450 x k / dpr CSS px wide (300 at dpr 1.5, 409 at 2.2, 390 on a narrow phone): the screen is scaled to that width, nothing else
-  for (const [w, h, want] of [[450, 600, "1"], [300, 400, String(300 / 450)], [409, 545, String(409 / 450)], [390, 844, String(390 / 450)], [900, 1200, "2"], [844, 390, String(844 / 450)]]) {
-    set = {}; p.ctx.innerWidth = w; p.ctx.innerHeight = h;
-    p.run("setEmbedS(); setEmbedS()");
-    assert.deepEqual(set, { "--embed-s": want }, w + "x" + h);
-  }
-  set = {}; p.ctx.innerWidth = 0; p.run("setEmbedS()");
-  assert.deepEqual(set, { "--embed-s": "1" }, "a frame with no width yet: the screen at its own size");
 });

@@ -6,16 +6,14 @@
 <title>Miniature Beasts · Companion</title>
 <script type="importmap">{"imports":{"fastnoise-lite":"./node_modules/fastnoise-lite/FastNoiseLite.js","flatqueue":"./node_modules/flatqueue/index.js","idb-keyval":"./node_modules/idb-keyval/dist/index.js"}}</script>
 <script>if (new URLSearchParams(location.search).has("embed")) { document.documentElement.classList.add("embed"); document.addEventListener("contextmenu", e => e.preventDefault()); }</script>
-<script>if (new URLSearchParams(location.search).has("raw")) document.documentElement.classList.add("raw");</script>
 <script>
-// The device's scale, known before the first paint: the head sets --device-s from the viewport (the CSS below sizes the device from it), and the page's fit() (section 17) reads the same function on every resize. Never an unscaled device while the modules load.
+// The standalone developer page's fit to its window (the game's size on /play is play/src/layout.mjs's alone; under ?embed this sizes nothing): the head sets --device-s from the viewport before the first paint, and fit() (section 17) reads the same function on every resize. A plain fit, no snap rule.
 window.__mbDeviceScale = function () {
-  var W = 522, H = 832, de = document.documentElement, vw = de.clientWidth, vh = window.innerHeight, dpr = window.devicePixelRatio || 1;
+  var W = 522, H = 832, de = document.documentElement, vw = de.clientWidth, vh = window.innerHeight;
   var desktop = vw >= 900 && window.matchMedia && matchMedia('(pointer: fine)').matches;
   var s = Math.min(1, (vw - 32) / W);
   if (!desktop) s = Math.min(s, (vh - 40) / H);
   s = Math.max(.3, s);
-  var k = Math.floor(s * dpr + 1e-6); if (k >= 1 && k / dpr >= s * .85) s = k / dpr;
   de.style.setProperty('--device-s', String(s));
   return s;
 };
@@ -163,8 +161,7 @@ html.embed, html.embed body{background:none; min-height:0; overflow:hidden; marg
 html.embed body{visibility:hidden}
 html.embed{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none}   /* the play page's screen is never selectable text */
 html.embed .device{transform:none}   /* the frame's screen is position:fixed: a transformed ancestor would hold it (the head's --device-s is for the standalone page) */
-html.embed #screen{visibility:visible; position:fixed; left:0; top:0; width:450px; height:auto; max-width:none; border-radius:0; transform:scale(var(--embed-s,1)); transform-origin:0 0}
-html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the screen at its own size and the host scales the frame (the test page) */
+html.embed #screen{visibility:visible; position:fixed; left:0; top:0; width:450px; height:auto; max-width:none; border-radius:0}   /* the frame holds the screen at its own size; the host scales the frame (play/src/layout.mjs is the one scale) */
 </style>
 </head>
 <body>
@@ -7917,11 +7914,7 @@ if (SHELL) {
 // ---- The page's size. Standalone, the device follows the window: the head's function is the one formula (it ran before the first paint) and the styles size the device from --device-s.
 function fit() { if (!EMBED) window.__mbDeviceScale(); }
 window.addEventListener('resize', fit);
-// ?embed: the size of the Companion on /play is decided once, in play/src/layout.mjs (plan().screen); the shell gives this page a frame 450 x k0 / dpr CSS px wide
-// and scales the frame by k / k0 as a whole. The screen here fills the frame exactly: scale = the frame's width over the screen's, no snapping, no min.
-// A dpr change makes the shell resize the frame, so the resize event is the only trigger.
-const setEmbedS = () => { document.documentElement.style.setProperty('--embed-s', String((window.innerWidth || SCR_W) / SCR_W)); };
-if (EMBED) { setEmbedS(); window.addEventListener('resize', setEmbedS); }
+// ?embed: the size of the Companion on /play is decided once, in play/src/layout.mjs (plan().scale). The shell gives this page a frame of the screen's own 450 x 600 and scales the frame; this page does not scale.
 
 // ---- The riders' coats and the wild Loika's marking, from the Station's modules and the species' frames. A failed load leaves every token plain and the walk goes on;
 // a frame that fails leaves that kind on its painted cut.

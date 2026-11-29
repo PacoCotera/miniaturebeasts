@@ -26,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 
 // ---- the pixel rule ----
 // The faces keep the pixel rule: one lp is f = k / devicePixelRatio CSS px; k is device px per lp (a whole number wherever one fits, a smooth step on a phone: src/layout.mjs), nearest-neighbour. The page chrome (keys, bar, panels, gaps)
-// is in CSS px, snapped to whole physical pixels. k0 is the faces' own scale (each device draws its screen at max(1, floor(dpr)) device px per CSS px); the shell scales a frame by k / k0 as a whole, so a face pixel stays a k × k block.
+// is in CSS px, snapped to whole physical pixels. k0 is the Station face's own scale (it draws its screen at max(1, floor(dpr)) device px per CSS px); the shell scales its frame by k / k0 as a whole, so a face pixel stays a k × k block. The Companion's page draws its screen at one lp per CSS px and the shell scales its frame by layout.mjs's scale alone.
 const Z_KEY = "mb-play-z";
 const loadZ = () => { try { const v = localStorage.getItem(Z_KEY); return v == null ? null : clampZ(v); } catch { return null; } };
 const saveZ = (v) => { try { if (v == null) localStorage.removeItem(Z_KEY); else localStorage.setItem(Z_KEY, String(v)); } catch { /* no storage: the choice lasts the visit */ } };
@@ -47,11 +47,12 @@ const placeC = (el, x, y, w, h, tf) => { const s = el.style;
   if (tf) { s.left = "0px"; s.top = "0px"; s.transform = "translate(" + S(x) + "px," + S(y) + "px)"; } else { s.left = S(x) + "px"; s.top = S(y) + "px"; }
   if (w != null) s.width = Zc(w) + "px"; if (h != null) s.height = Zc(h) + "px"; };
 const placeBox = (el, b, tf) => placeC(el, b[0], b[1], b[2], b[3], tf);
-// a frame inside its panel at CSS px, scaled by k / k0 from its top left (k0 device px per CSS px is what the face draws at)
-function placeFrameC(el, xc, yc, w, h, kk = k) {
-  const s = el.style, sc = kk / k0;
+// a frame inside its panel at CSS px, scaled by kk / own from its top left. own: device px per CSS px the frame's page draws its screen at.
+// The Station's page draws at k0. The Companion's page does not scale itself (code-audit step 6, owner #123/#134/#135): its frame is the screen's own w x h and the one scale on it is layout.mjs's (own = dpr, so kk / own = plan().scale).
+function placeFrameC(el, xc, yc, w, h, kk = k, own = k0) {
+  const s = el.style, sc = kk / own, len = (v) => (own === dpr ? v : Math.ceil(Math.round(v * own) / dpr * 64) / 64);
   s.left = "0px"; s.top = "0px"; s.transform = "translate(" + S(xc) + "px," + S(yc) + "px)" + (sc !== 1 ? " scale(" + sc + ")" : ""); s.transformOrigin = sc !== 1 ? "0 0" : "";
-  s.width = Math.ceil(Math.round(w * k0) / dpr * 64) / 64 + "px"; s.height = Math.ceil(Math.round(h * k0) / dpr * 64) / 64 + "px";
+  s.width = len(w) + "px"; s.height = len(h) + "px";
 }
 
 // ---- state ----
@@ -146,7 +147,7 @@ function layout() {
   for (const dv of ["station", "companion"]) {
     const p = PLAN[dv], st = dv === "station", fw = st ? 1024 : 450, shell = shells[dv], tray = trayEl[dv], on = owner === dv;
     placeC(shell, p.panel.x, p.panel.y, p.panel.w, p.panel.h, true);
-    if (st) { placeStation(p); tellNarrow(); } else placeFrameC(frames[dv], p.screen.x - p.panel.x, p.screen.y - p.panel.y, fw, 600, kOf[dv]);
+    if (st) { placeStation(p); tellNarrow(); } else placeFrameC(frames[dv], p.screen.x - p.panel.x, p.screen.y - p.panel.y, fw, 600, kOf[dv], dpr);
     placeBox(tray, p.tray.box, true); drawTray(dv, p.tray.plan);
     for (const el of [shell, tray]) { el.style.visibility = on ? "visible" : "hidden"; el.style.pointerEvents = on ? "" : "none"; }
     tray.style.pointerEvents = "none";   // the tray is a transparent box over the panel: only its keys take a touch
