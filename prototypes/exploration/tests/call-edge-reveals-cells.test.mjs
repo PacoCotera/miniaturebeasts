@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 const CELL = 50;   // patch 2,3
-const SETUP = `TEST.calm = true; newWorld(7, 2); startExpedition('weather', ${CELL}); S.exp.fog = null; S.exp.storm = null; S.exp.pos = ${CELL}; enterPatch(); RT.caddy = { podHome: true };`;
+const SETUP = `newWorld(7); startExpedition('weather', ${CELL}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = ${CELL}; enterPatch(); RT.caddy = { podHome: true };`;
 
 function setup(x, y) {
   const p = makePage({ console: "silent", canvas: true });

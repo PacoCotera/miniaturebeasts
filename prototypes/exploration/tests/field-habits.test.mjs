@@ -78,7 +78,7 @@ test("beacon-sit (Wickle): you end an action within 2 tiles of a lit beacon in a
 
 test("hop-down (Tuliko): a map step down across a stair or a scree edge; not up, not across level ground", () => {
   const p = makePage({ console: "silent", els: true, raf: 1 });
-  const found = JSON.parse(p.run(`(() => { newWorld(5, 4); const out = { ramp: null, scree: null, up: null };
+  const found = JSON.parse(p.run(`(() => { newWorld(5); const out = { ramp: null, scree: null, up: null };
     for (let c = 0; c < MW * MH; c++) { if (!G.comp[c]) continue; for (const dir of Object.keys(DIRS)) { const n = stepCell(c, dir); if (n < 0 || !G.comp[n] || G.island[n]) continue;
       const k = edgeKind(c, dir), sk = softKind(c, dir);
       if (k === EDGE.RAMP && G.level[n] < G.level[c] && !out.ramp) out.ramp = [c, dir];
@@ -112,7 +112,7 @@ const ST = await import("../../station/src/state.mjs");
 
 test("end to end: the Wickle sits by a lit beacon on a walk; End expedition; the Station's dock records beacon-sit on its mibi, with the plate's log line", async () => {
   const p = makePage({ console: "silent", els: true, raf: 1 }), run = p.run;
-  run("newWorld(3, 4); TEST.calm = true; save();");
+  run("newWorld(3); save();");
   const st = ST.normalize(ST.freshSt(p.S.wid, p.S.turn));
   const made = ST.seedAdults(st, "S17", 3, 1); assert.ok(made.ok, made.msg);
   const wk = st.mibis[0]; assert.equal(wk.sp, 16); assert.ok(!wk.habits || !wk.habits.includes("beacon-sit"));
@@ -124,7 +124,7 @@ test("end to end: the Wickle sits by a lit beacon on a walk; End expedition; the
   assert.equal(run("partnerMibi().id"), 1);
   assert.ok(ST.dockKey(st, p.sv()).lifted, "lifted"); p.writeSt(st);
   // the walk
-  run("S.known = [16]; startExpedition('weather', G.spawns[0]); enterPatch(); S.exp.fog = null; S.exp.storm = null; S.exp.stats.hearts = 1;");
+  run("S.known = [16]; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; enterPatch(); S.exp.fog = null; S.exp.storm = null; S.exp.stats.hearts = 1;");
   assert.equal(run("S.exp.pt.sp"), 16);
   run("var __habLines = []; (() => { const real = fxMsg; fxMsg = (t, p) => { __habLines.push(t); return real(t, p); }; })();");
   const s = JSON.parse(run("JSON.stringify(curLay().spawnPt)")), P = plain(run("S.exp.patch"));

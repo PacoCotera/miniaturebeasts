@@ -88,11 +88,11 @@ test("44 names, none repeated until the 45th Loika, none a book name, and a real
 test("the Loika is the kind with a routine base", () => { assert.equal(routineBase(0).haunts, 3); assert.equal(routineBase(1), null); });
 
 // ---------- the page ----------
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const dist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 test("on the page a Loika is at its routine's haunt at dawn and somewhere else at dusk, and moves there", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   // the first place with a Loika whose dawn and dusk haunts lie well apart
   const pick = JSON.parse(p.run(`(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
       for (const q of live.cr) if (q.sp === 0 && q.ind) { const a = hauntAt(q.ind.hs, q.ind.doings, 'dawn'), b = hauntAt(q.ind.hs, q.ind.doings, 'dusk'); if (Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) >= 5) return JSON.stringify({ key, id: q.id, name: q.ind.name }); }
@@ -115,7 +115,7 @@ test("on the page a Loika is at its routine's haunt at dawn and somewhere else a
 });
 
 test("facing a Loika in sight, the bottom line names it and says where it keeps this part of day; before it is met it has no name", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const r = JSON.parse(p.run(`(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c); layout(key); S.exp.pos = key; enterPatch(key);
       const live = curLive(), q = live.cr.find(z => z.sp === 0 && z.ind); if (!q) { S.exp.live = {}; continue; }
       const P = S.exp.patch, f = frontOf(P); q.x = f.x; q.y = f.y; q.hide = 0; S.known = [0, ...S.known.filter(k => k !== 0)];

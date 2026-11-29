@@ -8,7 +8,7 @@ const part = (done, of) => (of > 0 ? Math.max(0, Math.min(1, done / of)) : 0);
 // never full before the land is ready), and never a guess: an `of` of 0 owed is no progress.
 export const fracPips = (done, of) => Math.min(PIPS - 1, Math.floor(part(done, of) * PIPS + 1e-9));
 // A place is made in BAKE_STAGES real stages in the worker: the terrain window's WINDOW_STAGES (place.mjs windowOf's own labelled stages), its IR, its bake. The worker tells each (op 'stage') as it finishes and the pips
-// count them (#104: the first place took ~8 s of a 12 s wait and told nothing). The first place of a wait does the one-time work (the seed's terrain context, land and decor), the rest are cached after it: it is
+// count them (the first place took ~8 s of a 12 s wait and told nothing). The first place of a wait does the one-time work (the seed's terrain context, land and decor), the rest are cached after it: it is
 // FIRST_SHARE of the bar when there are others (measured, seed 45 set out at 5,14: ~8 s of 12.4 s; a later build may re-measure), the whole bar when it is the only place.
 // placeWaitPips(stages): stages = the stages done of each cell waited for, in the order asked (0..BAKE_STAGES).
 export const WINDOW_STAGES = 15, BAKE_STAGES = WINDOW_STAGES + 2; const FIRST_SHARE = 0.6;

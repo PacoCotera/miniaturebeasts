@@ -32,7 +32,7 @@ const settle = (page, ms = 900) => page.waitForTimeout(ms);
 const choice = cellsFile ? JSON.parse(readFileSync(cellsFile, 'utf8')) : {};
 const page = await open();
 for (const seed of seeds) {
-  await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.TEST.calm = true; m.startExpedition('weather', m.G.spawns[0]); m.enterPatch(); }, seed);
+  await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.startExpedition('weather', m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.enterPatch(); }, seed);
   await settle(page, 1500);
   const home = await page.evaluate(() => { const m = window.__mb; return { slot: m.G.slot, MW: m.MW, MH: m.MH }; });
   if (!choice[seed]) {   // pick four places of the home region: one with an overhang, one with the Split Stone's ground, then places with a heart and a smaller spot, of different lands

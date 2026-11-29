@@ -26,7 +26,7 @@ try {
   await page.waitForFunction(() => window.__mb && window.__mb.TEST, null, { timeout: 60000 }); await page.waitForTimeout(2500);
   // every real wild Loika of the world, sorted by what her marking is
   const cls = await page.evaluate(async () => {
-    const m = window.__mb; m.newWorld(7); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]);
+    const m = window.__mb; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false;
     const g = await import("/prototypes/station/src/genome.mjs"), L = await import("/prototypes/station/src/looks.mjs");
     const fr = await (await fetch("/prototypes/species/frames/language/species-S01.json")).json(); g.setFrames([fr]);
     const o = { saddle: [], other: [] };

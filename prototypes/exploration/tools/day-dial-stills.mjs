@@ -25,7 +25,7 @@ try {
     const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (c) => { if (c.type() === "error") errors.push(c.text()); }); page.on("requestfailed", (r) => errors.push("failed " + r.url()));
     await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=7`);
     await page.waitForTimeout(3000); if (errors.length) console.log("page errors", errors);
-    await page.evaluate(() => { const m = window.__mb; m.TEST.calm = true; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.fog = null; m.S.exp.storm = null; });
+    await page.evaluate(() => { const m = window.__mb; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.S.exp.fog = null; m.S.exp.storm = null; });
     for (const [name, spent] of [["1-dawn", 5], ["2-morning", 40], ["3-midday", 90], ["4-afternoon", 130], ["5-dusk", 160], ["6-night", 185]]) {
       await page.evaluate((s) => { window.__mb.S.day.spent = s; }, spent);
       await page.waitForTimeout(700);

@@ -8,8 +8,8 @@ import { makePage } from "./page-harness.mjs";
 const me = p => JSON.parse(p.run(`JSON.stringify(curLive().cr.filter(c => c.id === 165).map(c => [c.x, c.y, c.ind.go && c.ind.go.t ? c.ind.go.t.x + ',' + c.ind.go.t.y : null]))`))[0];
 
 test("seed 3 place 284: Loika 165 reaches her morning spot past the trunk", () => {
-  const p = makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
-  p.run(`newWorld(3); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+  const p = makePage({ console: "collect", els: true, canvas: true, raf: "count" });
+  p.run(`newWorld(3); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   p.run(`S.exp.live = {}; S.day.spent = 0; S.exp.pos = "284"; enterPatch();`);
   assert.equal(p.run(`pathField(curLay(), { x: 10, y: 2 }, null, curLive().key)[2 * curLay().w + 11]`), -1, "the trunk at 11,2 is closed in the field");
   let reached = false, trace = [];

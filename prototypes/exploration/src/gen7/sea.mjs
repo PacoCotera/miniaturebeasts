@@ -1,4 +1,4 @@
-// A wide-water cell's ground (render-window-1a; owner 2026-11-27 "separation of concerns. logic, ui, interaction, rendering, sound, etc", #178 "very long straight shores", #141).
+// A wide-water cell's ground.
 // A land place lays its coast from shoreValue (src/shore7.mjs), the one coast line, through the generator's passes (cellTerrain). A sea cell is laid from the same terrain, so the coast is the
 // same tiles on both sides of a border: sand strip (2 or 3) then meadow on the land side of the line, shallows along it. The one thing added is the deep sea: the shallows are SHORE_SHALLOW tiles
 // wide along the line (the same width the map paints, landpaint.mjs) and the water beyond is deep. Deep is by distance from the line (a tile with no land within SHORE_SHALLOW tiles of it), not by

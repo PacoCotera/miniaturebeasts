@@ -33,7 +33,7 @@ const settle = (ms = 900) => page.waitForTimeout(ms);
 const clear = () => page.evaluate(() => { const m = window.__mb; if (m.RT.view) m.endView(); });
 const quiet = () => page.evaluate(() => { const m = window.__mb; { m.FX.notes.length = 0; m.FX.msg = null; } });   // the last line said is not part of the picture (the refusal still is: it is said after this)
 
-await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.TEST.calm = true; m.S.tier = 2; m.startExpedition("weather", m.G.spawns[0]); }, seed);
+await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.S.tier = 2; m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; }, seed);
 // borders: summary cliff, tiles open on part of the side; in range, both cells land
 const picks = await page.evaluate(() => { const m = window.__mb, out = [], used = new Set();
   for (let c = 0; c < m.MW * m.MH && out.length < 3; c++) for (const dir of ["right", "down"]) {

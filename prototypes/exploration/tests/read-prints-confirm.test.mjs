@@ -4,12 +4,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
   for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
 
 for (const blocked of [false, true]) test("✓ on Read her prints runs it (facing " + (blocked ? "a blocked tile" : "open ground") + "): read, in the Log, its line shows", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => {
     const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;

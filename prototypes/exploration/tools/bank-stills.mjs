@@ -77,9 +77,9 @@ const shot = async (name) => {
 // the save: a grown Rupar (species 7, born turn 0, turn 5) bonded and leading, tier 2, seed 35 in generator 7; the expedition's start is cell 75, the place with the bank
 await page.evaluate(() => {
   const m = window.__mb;
-  m.newWorld(35); m.TEST.calm = true; m.S.turn = 5; m.S.tier = 2; m.S.known = [0, 1, 2];
+  m.newWorld(35); m.S.turn = 5; m.S.tier = 2; m.S.known = [0, 1, 2];
   m.S.mibis = [{ id: 1, name: "Fig", sp: 7, born: 0, outings: 0, notches: 0, bonded: true, care: 0, tends: 0, tendDay: null, grownTurn: 3 }]; m.S.carried = [1]; m.S.lead = 1;
-  m.startExpedition("weather", m.G.spawns[0]); m.S.exp.start = 75; m.S.exp.pos = 75; m.S.exp.range = 4; m.enterPatch();
+  m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.S.exp.start = 75; m.S.exp.pos = 75; m.S.exp.range = 4; m.enterPatch();
 });
 await settle(2500);
 const info = await page.evaluate(() => { const m = window.__mb, lay = m.layout(m.S.exp.patch.key); return { gen: m.G.gen ?? null, banks: lay.banks, w: lay.w, h: lay.h, partner: !!m.partnerMibi() }; });

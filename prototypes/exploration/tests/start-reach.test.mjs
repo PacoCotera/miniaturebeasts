@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 test("200 seeds: each offered start place reaches a named Loika in tier 1; dropped glints counted; no seed left with none", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, anonPods: true, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   assert.equal(p.run("PL.ready"), true);
   let dropped = 0, total = 0, none = [], droppedSeeds = 0, homes = 0;

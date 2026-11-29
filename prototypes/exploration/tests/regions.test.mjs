@@ -309,36 +309,13 @@ test("10. regionName: the Meadows, then the side and the biome; Far for the seco
   assert.equal(nm([1, 1], "woods"), null); assert.equal(nm([4, 4], "fells"), null);
 });
 
-test("11. seeds and ids: region 1 keeps the realm's seed and its pod ids; region n has a seed and pod ids of its own", () => {
+test("11. seeds and ids: region 1 keeps the realm's seed; region n has a seed of its own", () => {
   assert.equal(R.regionSeed(7, 1), 7);
   const seeds = new Set([2, 3, 4, 5, 6].map(n => R.regionSeed(7, n))); assert.equal(seeds.size, 5); assert.ok(!seeds.has(7));
   assert.equal(R.regionSeed(7, 2), W.hash(7, "region", 2)); assert.notEqual(R.regionSeed(8, 2), R.regionSeed(7, 2));
   assert.equal(R.regionId(12), "g12");
-  // every life pod is renamed, whatever its id: generators 1 and 2 name them w0 … w6 and cv, generator 3 names them w<species>p<n> and cv
-  for (const gen of [2, 3]) {
-    const seed2 = R.regionSeed(7, 2), raw = s => W.genLife(W.genWorld(s, gen), s, W.ROSTER).pods;
-    const l1 = R.prefixPods(raw(7), 1), l2 = R.prefixPods(raw(seed2), 2), r2 = raw(seed2);
-    assert.deepEqual(l1.map(p => p.id), raw(7).map(p => p.id), "region 1 keeps its ids");
-    assert.ok(l2.length > 4 && l2.every((p, i) => p.id === "g2." + r2[i].id), "region 2: g2. in front of each");
-    assert.ok(l2.some(p => p.id === "g2.cv"));
-    assert.equal(new Set([...l1, ...l2].map(p => p.id)).size, l1.length + l2.length, `gen ${gen}: no id twice across the two regions`);
-    assert.ok(r2.some(p => l1.some(q => q.id === p.id)), "(without the prefix they would collide)");
-    assert.deepEqual(raw(seed2).map(p => p.id), r2.map(p => p.id), "the input is not renamed");
-    assert.deepEqual(l2.map(({ id, ...p }) => p), r2.map(({ id, ...p }) => p), "only the id changes");
-  }
 });
 
-test("11b. generators: 3 is the herd floor, 4 is the biomes, 5 is life by land, 6 is the composed places, 7 is the generated land; new realms take 7 and the page plays only 7", () => {
-  assert.equal(W.NEW_GEN, 7); assert.deepEqual(W.GENS, [7]);
-  assert.equal(W.genWorld(7, 3).gen, 3, "generator 3 is the herd floor on generator 2's ground");
-  assert.ok(W.GENS.includes(7), "the page knows the one generator it plays");
-  const second = R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: 9, gen: 7, opened: 1 });
-  assert.notEqual(R.realmStatus({ v: 10, regions: [second] }), "newer", "a realm that holds a generator 7 region is playable");
-  const later = R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: 9, gen: 8, opened: 1 });
-  assert.equal(R.realmStatus({ v: 10, regions: [later] }), "newer", "a generator the page does not know (and any earlier one) is read-only");
-  const old = R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: 9, gen: 5, opened: 1 });
-  assert.equal(R.realmStatus({ v: 10, regions: [old] }), "newer", "generators 1 to 5 are not played any more");
-});
 
 test("12. regionRecord and blankMap: the shape of a record, and a new region's map is a new world's", () => {
   const p = makePage({ console: "silent", date: NOW }), wf = plain(p.run("worldFields(7, 3)"));
@@ -374,20 +351,3 @@ test("0. a new realm is written as version 3 (biomeV 3); a loaded old save stays
   assert.equal(q.run("S.biomeV"), undefined);
 });
 
-test("0b. a biomeV 2 realm's life is today's, byte for byte; version 3 adds the Loika last on its starter grounds and moves no other kind", () => {
-  for (const biome of R.BIOMES) {
-    const today = R.BIOME_KINDS_V2[biome].map(id => { const sp = R.SP_ORDER.indexOf(id), k = R.KIND_INFO[sp]; return { id, sp, hab: k.hab, ...(sp === 1 ? { nest: true } : {}) }; });
-    assert.deepEqual(R.regionKinds({ n: 2, biome }, 2), today, biome + ": version 2 reads the frozen lists, the Loika on the trotter's grounds");
-    assert.deepEqual(R.regionKinds({ n: 2, biome }), today, biome + ": no version reads the same");
-    const v3 = R.regionKinds({ n: 2, biome }, 3), loika = v3[v3.length - 1];
-    assert.equal(loika.id, "S01", biome + ": the Loika is last"); assert.equal(loika.hab, W.ROSTER[0].hab);
-    assert.deepEqual(v3.filter(k => k.id !== "S01"), today.filter(k => k.id !== "S01"), biome + ": every other kind as it was");
-    assert.deepEqual(R.regionKinds({ n: 1, biome }, 3), R.regionKinds({ n: 1, biome }, 2), "the home region is unchanged");
-  }
-  for (const biome of ["tarns", "mixed", "fells"]) for (const seed of [7, 1234]) {
-    const G = W.genWorld5(seed, biome), a = W.genLife5(G, seed, R.regionKinds({ n: 2, biome }, 2)), b = W.genLife5(G, seed, R.regionKinds({ n: 2, biome }, 3));
-    const noLoika = L => JSON.stringify(L.cr.filter(c => c.sp !== 0));
-    assert.equal(noLoika(a), noLoika(b), `${biome} ${seed}: the other kinds' creatures keep their bytes`);
-    assert.ok(b.cr.some(c => c.sp === 0), `${biome} ${seed}: Loikas live in it`);
-  }
-});

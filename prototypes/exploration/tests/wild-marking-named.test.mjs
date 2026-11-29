@@ -11,7 +11,7 @@ const FR = JSON.parse(readFileSync(new URL("../../species/frames/language/specie
 setFrames([FR]);
 
 test("200 seeds: every realm has a marked Loika that is named, reachable on day 1-2 and saddled, the same one each time; the rest keep the 0.35 draw", async () => {
-  const p = makePage({ console: "silent", els: true, raf: 1, anonPods: true, gen: 7 });
+  const p = makePage({ console: "silent", els: true, raf: 1 });
   await new Promise(r => setTimeout(r, 200));
   assert.equal(p.run("PL.ready"), true);
   let others = 0, shown = 0, none = 0, day12 = 0;

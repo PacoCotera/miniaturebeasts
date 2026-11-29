@@ -30,7 +30,7 @@ const page = await ctx.newPage(); page.on("pageerror", (e) => errors.push(e.mess
 await page.goto(url); await page.waitForFunction(() => window.__mb && window.__mb.PL && window.__mb.PL.ready, null, { timeout: 120000 });
 const shot = async (name) => { await page.screenshot({ path: path.join(out, name) }); console.log(name); };
 const settle = (ms = 900) => page.waitForTimeout(ms);
-await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.TEST.calm = true; m.S.tier = 2; m.startExpedition("weather", m.G.spawns[0]); }, seed);
+await page.evaluate((s) => { const m = window.__mb; m.newWorld(s); m.S.tier = 2; m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; }, seed);
 const log = [];
 for (const [id, cx, cy, tx, ty] of SPOTS) {
   const cell = cy * 16 + cx;

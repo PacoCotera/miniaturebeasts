@@ -10,8 +10,8 @@ function at(p, x, y, dir) {
   return p.run("S.exp.patch.x + ',' + S.exp.patch.y");
 }
 test("seed 20 patch 8,5: he walks up to the drawn rim line and stops at it", () => {
-  const p = makePage({ gen: 7, console: "silent" });
-  p.run(`newWorld(20); TEST.calm = true; S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.start = ${CELL}; S.exp.range = 3;`);
+  const p = makePage({ console: "silent" });
+  p.run(`newWorld(20); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = ${CELL}; S.exp.range = 3;`);
   assert.equal(at(p, 4, 0, "down"), "4,1", "#99: tile 4,0 down walks onto the ring cell");
   assert.equal(at(p, 5, 1, "left"), "4,1", "#100: tile 5,1 left walks onto the ring cell");
   assert.equal(at(p, 4, 1, "left"), "4,1", "a drawn face on the cell beside it (3,1 under the lip) still blocks");

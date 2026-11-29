@@ -45,7 +45,7 @@ export const genWorld7 = (seed, slot) => genRegion7(seed, slot[0], slot[1]);
 export const cellWorldXY = (slot, cell) => [slot[0] * MW + (cell % MW), slot[1] * MH + ((cell / MW) | 0)];
 // the IR of a cell and the baked place it makes
 // stage(n): told as stage n of BAKE_STAGES (src/logic/waitpips.mjs) of the place finishes: the terrain window's own stages 1..WINDOW_STAGES (the worker counts them, place.mjs F6_STAGE), then its IR (decor, holds), then its bake.
-// The wait's pips count them (#104).
+// The wait's pips count them.
 export function bakedCell(ctx, seed, slot, cell, v, stage = null) {   // v: the realm's kind version (biomeVersion), which lists its creatures come from
   const [X, Y] = cellWorldXY(slot, cell), ir = isSeaCell(seed, X, Y) ? seaIR(seed, X, Y) : cellIR(seed, X, Y, v); if (stage) stage(WINDOW_STAGES + 1);
   const place = bakeCell(ir, ctx); if (stage) stage(BAKE_STAGES);
@@ -57,8 +57,8 @@ export function layout7(ctx, G, seed, slot, key, shut, v, baked) {   // shut(sid
   const [X, Y] = cellWorldXY(slot, cell);
   lay.coastWater = (x, y) => inlandOf(X * CW + x, Y * CH + y) < COAST_REACH;   // water within the coast band is the coast's: wide water, no way across
   lay.raisedFn =(x, y) => raisedAt(seed, X * CW + x, Y * CH + y);   // is this tile raised land (height lets you see further)
-  // is a cliff drawn on this tile (cliff terrain, or a cliff piece box over it)? A level change at a border with none drawn is a slope and walks (design 2026-11-18, cliff-rules 4;
-  // bugs #45 #67: nothing the player cannot see may stop a step). Used on both sides of a border (src/logic/tile-sides.mjs).
+  // is a cliff drawn on this tile (cliff terrain, or a cliff piece box over it)? A level change at a border with none drawn is a slope and walks (cliff-rules 4;
+  // nothing the player cannot see may stop a step). Used on both sides of a border (src/logic/tile-sides.mjs).
   const cliffV = (ctx.terrains.find(t => t.id === 'cliff') || {}).value, pl = lay.baked.place, PW = pl.w, PH = pl.h;
   const cliffBoxes = pl.decals.map(d => { const s = ctx.ts.sprites[d.kind]; return /^cliff-|^way-up|^lip|^stair/.test(s.kind) ? [d.x - s.anchor48[0], d.y - s.anchor48[1], s.w48, s.h48] : null; }).filter(Boolean);
   lay.cliffShown = (x, y) => {

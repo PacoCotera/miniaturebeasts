@@ -123,13 +123,13 @@ test("keeping still as one act stops on each of its four stops", () => {
 });
 
 // ---------- the page ----------
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
   for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
 
 for (const seed of SEEDS) {
   test("on the page, seed " + seed + ": a named Loika hears the first step at the table's distance, a second heard step sends her to her next haunt for the day, E5 counters are written", () => {
-    const p = page(); p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`);
+    const p = page(); p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const pick = JSON.parse(p.run(find)); assert.ok(pick, "a Loika in a mounted place");
     // a clear straight line south of her: bare grass or the ground under test, no blocker, no storm, no fog; her routine pinned where she stands
     const setup = (ground, side) => JSON.parse(p.run(`(() => { const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const lay = curLay(), live = curLive(), c = live.cr.find(q => q.id === ${pick.id});
@@ -180,7 +180,7 @@ for (const seed of SEEDS) {
 }
 
 test("on the page, facing a named Loika, ✓ keeps still and runs Waits until a stop; the wind shows in the bottom line's conditions slot", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => { const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); S.exp.storm = null; const live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch, lay = curLay();
     S.known = [0, ...S.known.filter(k => k !== 0)];
@@ -198,7 +198,7 @@ test("on the page, facing a named Loika, ✓ keeps still and runs Waits until a 
 });
 
 test("owner note 111: a named wild one of an unidentified kind reads Keep still and 'Name · a wild Loika'; an unnamed one stays Unknown creature", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => { const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); S.exp.storm = null; const live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;
     S.known = S.known.filter(k => k !== c.sp); S.named = S.named || {}; S.named[c.id] = 'Kestrel';
@@ -215,7 +215,7 @@ test("owner note 111: a named wild one of an unidentified kind reads Keep still 
 });
 
 test("owner note 156: a named wild one never reads 'Unknown creature' beside her name (any ease); before she is met her prints and bump say 'a Loika'", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => { const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); S.exp.storm = null; const live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;
     S.known = S.known.filter(k => k !== c.sp); S.named = S.named || {}; S.named[c.id] = 'Drizzle';
@@ -235,7 +235,7 @@ test("owner note 156: a named wild one never reads 'Unknown creature' beside her
 });
 
 test("owner note 156-2: a named one in view is named at once, on drawing the view, with no action", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => { const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); S.exp.storm = null; const live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;
     c.quiet = 0; c.hide = 0; const f = frontOf(P); c.x = f.x; c.y = f.y; S.named = {}; S.metIds = [];

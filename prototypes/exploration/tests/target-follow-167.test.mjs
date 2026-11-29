@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const start = (seed = 13) => { const p = makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run(`newWorld(${seed}); TEST.calm = true; startExpedition('weather', G.spawns[0]);`); return p; };
+const start = (seed = 13) => { const p = makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" }); p.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`); return p; };
 
 test("QA's fresh-game case: Maple met first, then Juniper newly seen: the line still names Maple; facing Juniper moves it", () => {
   const p = start(7);

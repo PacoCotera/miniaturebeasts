@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 test("FADE: river and sea fade to sea blue, never to the faded rock colour", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   const [river, sea, rock] = ["river", "sea", "rock"].map(n => p.run(`C.${n}`));
   const fade = Array.from(p.run("FADE.slice()"));
   assert.notEqual(fade[river], fade[rock]);
@@ -15,7 +15,7 @@ test("FADE: river and sea fade to sea blue, never to the faded rock colour", () 
 });
 
 test("the start pick on seed 183: the faded wide-water cell 20 shows sea blue, not the faded rock colour", () => {
-  const p = makePage({ gen: 7, console: "silent", canvas: true });
+  const p = makePage({ console: "silent", canvas: true });
   p.run("newWorld(183); ensureMap();");
   const W = p.run("MW * CELL"), CELL = p.run("CELL"), cell = 20;
   const x0 = (cell % p.run("MW")) * CELL, y0 = Math.floor(cell / p.run("MW")) * CELL;

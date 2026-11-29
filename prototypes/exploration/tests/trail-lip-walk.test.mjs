@@ -28,7 +28,7 @@ test("the lip rule leaves the walkable terrain of seed 64 unchanged (only `top` 
 });
 
 test("#148 his lip (cell 19,6, lip (8,15) of the apron): the step from the trail drawn on the lip into the gap path is allowed both ways", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run("newWorld(64);");
   // seed 64's realm cell 19,6 is slot [1,0] cell 99 (6 * MW + 3); the walk is the page's own: layout7 > adaptCell (tiles, reach, rimSteps) and rimRefuses
   const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), b = bakedGet(64, [1, 0], v, 99), lay = layout7In(PL.ctx, G, 64, [1, 0], '99', () => false, v, b), pl = b.place, W = pl.w;

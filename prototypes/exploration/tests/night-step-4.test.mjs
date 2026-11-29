@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { DAY } from "../src/data/words.mjs";
 
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
   for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
 const nightAt = DAY.parts.slice(0, -1).reduce((a, q) => a + q[1], 0) + 5;   // five light into the night
 
 test("at night a wild one 4 tiles off is not in sight and one 3 off is; by day both are", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => {
     const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const lay = curLay(), P = S.exp.patch; S.exp.fog = null;
@@ -25,9 +25,9 @@ test("at night a wild one 4 tiles off is not in sight and one 3 off is; by day b
 
 test("the night map shows only your own cell, the flag and lit outposts; by day every cell shows", () => {
   const p = makePage({ console: "silent", canvas: true });
-  p.run("TEST.calm = true; newWorld(7, 2); ensureMap();");
+  p.run("newWorld(7); ensureMap();");
   const cell = p.run("[...Array(MW * MH).keys()].find(c => { const q = cxy(c); return q.x >= 3 && q.y >= 3 && q.x < MW - 3 && q.y < MH - 3; })");
-  p.run(`startExpedition('weather', ${cell}); S.exp.fog = null;`);
+  p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null;`);
   const night = p.run("HEX.indexOf(HEX[C.night])");
   const solid = (c) => p.run(`(() => { const q = cxy(${c}), px = scr.px(), W = scr.width; let n = 0; for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) if (px[(MAP_Y + q.y * CELL + y) * W + MAP_X + q.x * CELL + x] === ${night}) n++; return n; })()`);
   const other = p.run(`[...Array(MW * MH).keys()].find(c => c !== ${cell} && c !== S.exp.pos && !depotCells(S.seed).has(c))`);
@@ -39,7 +39,7 @@ test("the night map shows only your own cell, the flag and lit outposts; by day 
 });
 
 test("read at her bed in the morning, her prints give sleep-curled's third line, and point; by dry day they do not", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => {
     const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); const lay = curLay(), live = curLive(), c = live.cr.find(q => q.id === ${pick.id}), P = S.exp.patch;
@@ -63,7 +63,7 @@ test("read at her bed in the morning, her prints give sleep-curled's third line,
 });
 
 test("at dusk the prints at her afternoon haunt point to her bed", () => {
-  const p = page(); p.run("newWorld(7); TEST.calm = true; startExpedition('weather', G.spawns[0]);");
+  const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   const pick = JSON.parse(p.run(find)); assert.ok(pick);
   const out = JSON.parse(p.run(`(() => {
     const key = ${JSON.stringify(pick.key)}; S.exp.pos = key; enterPatch(key); S.exp.fog = null;

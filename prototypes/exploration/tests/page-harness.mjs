@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import * as regions from "../src/logic/regions.mjs";
+import { liftAll } from "../src/logic/seen.mjs";
 
 export const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 export const MODULE = PAGE.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
@@ -65,10 +66,9 @@ export function loadPage(ctx, script = SCRIPT) {
   ctx.window = ctx; if (ctx.__places === undefined) ctx.__places = PLACES; if (ctx.__walkArt === undefined) ctx.__walkArt = WALK_ART; if (ctx.__lookArt === undefined) ctx.__lookArt = LOOK_ART; if (ctx.__propArt === undefined) ctx.__propArt = PROP_ART; if (ctx.__openArt === undefined) ctx.__openArt = OPEN_ART; if (ctx.__momentArt === undefined) ctx.__momentArt = MOMENT_ART;
   for (const [mod, from, to] of BINDINGS) ctx[to] = MODS[mod][from];
   Object.assign(ctx, standInPackage(ctx.__places || PLACES));
-  // The page plays generator 7 only (GENS = [7]). The suites written for generator 5's generated places run on generator 5, which stays frozen in world.mjs: a page opened with
-  // `gen: 7` (makePage) or `__gen7: true` (a ctx given to loadPage) is the page as played; any other is that page with generator 5 played too and new worlds of generator 5.
-  if (!ctx.__gen7) { ctx.NEW_GEN = 5; ctx.GENS = [...new Set([...MODS["logic/world"].GENS, 5])]; }
   vm.createContext(ctx); const run = src => vm.runInContext(src, ctx); ctx.__run = run; vm.runInContext(script, ctx);
+  // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
+  ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
   return run;
 }
 
@@ -128,12 +128,12 @@ export function makePage(opts = {}) {
   const silent = { log() {}, warn() {}, error() {} };
   const cons = opts.console === "silent" ? silent : opts.console === "collect" ? { ...silent, error: e => errors.push(e) } : console;
   const D = opts.date == null ? Date : class extends Date { constructor(...a) { super(...(a.length ? a : [opts.date])); } static now() { return opts.date; } };
-  const ctx = { __gen7: true, console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
+  const ctx = { console: cons, URLSearchParams, Date: D, fetch: () => new Promise(() => {}), document, location: any, navigator: any,
     matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }), addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, innerWidth: 450, innerHeight: 600,
     requestAnimationFrame: () => opts.raf === "count" ? ++raf.n : (++raf.n, opts.raf || 0),
     performance: { now: () => clock.t }, setTimeout: (f, ms) => { clock.timers.push({ f, at: clock.t + (ms || 0) }); return clock.timers.length; }, clearTimeout: () => {},
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { writes.push(k); store[k] = String(v); if (opts.onSet) opts.onSet(k); }, removeItem: k => { writes.push(k); delete store[k]; } } };
-  run = loadPage(ctx); if (opts.anonPods) run("ANON_PODS = true");   // W5: the tests of the old buried-pod route switch it back on
+  run = loadPage(ctx);
   let KEY; try { KEY = run("SAVE_KEY"); } catch { KEY = undefined; }
   const p = { run, ctx, store, clock, els, writes, errors, raf, KEY,
     get S() { return run("S"); },
@@ -143,6 +143,7 @@ export function makePage(opts = {}) {
     // one key press, after any input lock has run out
     key(k, n = 1) { for (let i = 0; i < n; i++) { p.pass(400); run("act(" + JSON.stringify(k) + ")"); } },
     sv: () => JSON.parse(store[KEY]),
+    exploreHere: () => ctx.exploreHere(),   // loadPage's fixture: the place he stands in is walked
     storageEvent(key) { for (const f of listeners.storage || []) f({ key }); },   // the other tab wrote `key`
     // the Station writes its part of the shared save, and the Companion reads it (the page's storage event calls save())
     writeSt(st) { const o = JSON.parse(store[KEY]); o.st = JSON.parse(JSON.stringify(st)); store[KEY] = JSON.stringify(o); run("save()"); },
@@ -150,7 +151,7 @@ export function makePage(opts = {}) {
     // its life made with that region mounted, as a new realm makes region 1's; the region in hand is put back. Returns its id.
     openRegion(slot) {
       const rec = regions.openHome(run("S"), slot);
-      run(`S.regions.push(${JSON.stringify(rec)}); inRegion(${JSON.stringify(rec.id)}, () => { const life = genLife(S.seed); S.cr = life.cr; S.pods = prefixPods(life.pods, ${rec.n}).filter(p => p.how !== 'ground'); indexCreatures(); })`);
+      run(`S.regions.push(${JSON.stringify(rec)}); inRegion(${JSON.stringify(rec.id)}, () => { S.cr = genLife(S.seed).cr; S.pods = []; indexCreatures(); })`);
       return rec.id;
     },
   };

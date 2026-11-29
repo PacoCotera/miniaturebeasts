@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const SETUP = "TEST.calm = true; newWorld(7, 2); startExpedition('weather', 176); S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
+const SETUP = "newWorld(7); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); RT.caddy = { podHome: true };";
 
 test("#83 a young mibi stays young while its two hours run, however many turns pass; it grows when they are over", () => {
   const p = makePage({ console: "silent", canvas: true });
@@ -43,7 +43,7 @@ test("#84 walking into an open edge crosses on the first press, held or tapped; 
 test("#85 a Call at a corner of an explored place lifts the strips next door, and the held view draws them lit in a place never walked", () => {
   const p = makePage({ console: "silent", canvas: true });
   p.run(SETUP);
-  assert.equal(p.run("TEST.exploreHere()"), true);
+  assert.equal(p.run("exploreHere()"), true);
   p.run("{ const P = S.exp.patch; P.x = 0; P.y = 1; RT.pl = null; }");
   p.run("callPlace();");
   const nk = p.run("String(S.exp.patch.key * 1 - 16)");   // the place above

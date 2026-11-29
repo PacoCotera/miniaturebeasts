@@ -6,7 +6,7 @@ import { makePage } from "./page-harness.mjs";
 
 // the first cell in reach of the start whose place has rim lines; wild mibis put on and beside those cells; the page stands still (a wait) for the ticks
 const SETUP = (seed) => `(() => {
-  newWorld(${seed}); TEST.calm = true; S.known = [0, 1, 2, 3, 4, 7, 11, 16, 19]; S.tier = 2; startExpedition('weather', G.spawns[0]);
+  newWorld(${seed}); S.known = [0, 1, 2, 3, 4, 7, 11, 16, 19]; S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;
   const st = S.exp.start, sx = st % MW, sy = (st / MW) | 0;
   for (let cy = Math.max(0, sy - 4); cy <= Math.min(MH - 1, sy + 4); cy++) for (let cx = Math.max(0, sx - 4); cx <= Math.min(MW - 1, sx + 4); cx++) {
     S.exp.pos = cy * MW + cx; enterPatch(); if (RT.view) endView();
@@ -25,7 +25,7 @@ const SETUP = (seed) => `(() => {
 test("#107: over 500 ticks on 20 seeds no wild mibi steps across a rim line", () => {
   let places = 0, crossings = 0, steps = 0, first = null;
   for (let seed = 1; seed <= 20; seed++) {
-    const p = makePage({ gen: 7, console: "silent" });
+    const p = makePage({ console: "silent" });
     const n = p.run(SETUP(seed)); if (!n) continue; places++;
     for (let t = 0; t < 500; t++) {
       const before = JSON.parse(p.run(`JSON.stringify(curLive().cr.map(c => [c.x, c.y, c.hide]))`));

@@ -10,7 +10,7 @@ import { ringDist } from './roads.mjs';
 import { RW, RH } from './world.mjs';
 import { LANDMARK_NAMES } from './landmark-names.mjs';
 
-// R3 (map-making-research-1): a landmark is the only one of its kind in view. Two of one kind stand at least LM_KIND_SPACING apart (more than the 11 x 11 reach: Chebyshev 6 or more), and the
+// a landmark is the only one of its kind in view. Two of one kind stand at least LM_KIND_SPACING apart (more than the 11 x 11 reach: Chebyshev 6 or more), and the
 // other kinds' landmarks keep LM_SPACING from it. Across a region's edge the same holds because a landmark stands LM_KIND_EDGE or more cells in from its region's edge (3 + 3 + 1 = 7 apart at least).
 // Each region has one landmark kind of its own (LM_SIGNATURE: a lattice over the regions, so neighbours differ, turned by the seed): it holds as many as the share and the spacing allow; of every
 // other kind it has a cell for it holds one. The cells this frees are the land's: spots and destinations.
@@ -18,7 +18,7 @@ export const LM_SPACING = 3;       // Chebyshev distance between two landmarks o
 const LM_KIND_SPACING = 6;  // between two of one kind: more than the widest reach (5 places each way)
 const LM_KIND_EDGE = 3;     // cells in from the region's edge a landmark (not the Hollow Tree) stands: two regions' landmarks of one kind are then 7 apart at least
 const LM_SHARE = 1 / 40;    // the target share of land cells a region's own kind takes (was 1/8) [tune]; the spacing, not the share, is what limits it today (1/15 gave the same count)
-// a name that promises a find is left out (editorial's own rule, 11-09): the list has "Fruitfall"
+// a name that promises a find is left out (editorial's own rule): the list has "Fruitfall"
 const PROMISES = /fruit|pearl|dew|pod|stone fruit/i;
 const NAMES = Object.fromEntries(Object.entries(LANDMARK_NAMES).map(([k, v]) => [k, v.filter(n => !PROMISES.test(n))]));
 export const LM_PROP = { 'hollow-tree': 'tree-hollow', windstep: null, 'split-stone': null, reedpool: null };   // the prop that has signed art; the others are named empty slots for the art desk

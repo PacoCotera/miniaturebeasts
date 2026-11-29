@@ -31,7 +31,7 @@ test("the wide water beside a place meets the place's shallows in an irregular f
     await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=7`);
     await page.waitForFunction(() => window.__mb && window.__mb.newWorld, null, { timeout: 60000 }); await page.waitForTimeout(1500);
     const at = await page.evaluate(() => {   // seed 7, cell 27: the east neighbour is inland wide water ("Wide water · too deep to cross"); the pawn on the last land tile of the east edge
-      const m = window.__mb; m.newWorld(7); m.TEST.calm = true; m.startExpedition("weather", m.G.spawns[0]); const S = m.S;
+      const m = window.__mb; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; const S = m.S;
       const c = 27; S.exp.pos = String(c); m.enterPatch(String(c)); const lay = m.curLay(), P = S.exp.patch, T = m.T;
       const wet = (t) => t === T.WATER || t === T.DEEP || t === T.STEP || t === T.WADE;
       let best = null; for (let y = 0; y < lay.h; y++) for (let x = 0; x < lay.w; x++) if (m.passable(x, y) && !wet(lay.tiles[y * lay.w + x]) && (!best || x > best.x)) best = { x, y };

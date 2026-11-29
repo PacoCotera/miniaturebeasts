@@ -28,9 +28,9 @@ await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploratio
 await page.waitForFunction(() => window.__mb && window.__mb.PL.ready, null, { timeout: 120000 });
 // a Tuliko leads; the walk starts at the home cell, then the place asked is entered from the side the pawn comes in by
 const found = await page.evaluate(([seed, kind, nth]) => { const m = window.__mb;
-  m.newWorld(seed); m.TEST.calm = true; const S = m.S, G = m.G;
+  m.newWorld(seed); const S = m.S, G = m.G;
   S.turn = 5; S.tier = 2; S.known = [0, 1, 2]; S.mibis = [{ id: 1, name: "Fig", sp: 19, born: 0, outings: 0, notches: 2, bonded: false, care: 0, tends: 0, tendDay: null, grownTurn: null }]; S.carried = [1]; S.lead = 1;
-  m.startExpedition("weather", G.spawns[0]);
+  m.startExpedition("weather", G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false;
   const cells = [];
   for (let c = 0; c < m.MW * m.MH; c++) { const lay = m.layout(String(c)), tl = lay.tiles; const T = m.T, want = kind === "wade" ? T.WADE : T.SCREE; if (tl.some((t) => t === want)) cells.push(c); }
   return cells; }, [seed, kind, nth]);

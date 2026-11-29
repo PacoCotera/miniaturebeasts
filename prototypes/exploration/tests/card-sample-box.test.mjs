@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const p = makePage({ store: {}, gen: 6, anonPods: true });
+const p = makePage({ store: {} });
 p.run("globalThis.DRAWN = []; text = (s, x, y, col, sc) => { DRAWN.push({ s: String(s), x, y, col, sc: sc || 2 }); }; panel = () => {}; drawPoseAt = () => {}");
 const draw = card => p.run(`DRAWN.length = 0; S.ui = { card: ${JSON.stringify(card)} }; drawCard(); DRAWN.filter(d => d.y >= 452).map(d => ({ ...d, w: textW(d.s, d.sc || 2) }))`);
 const base = { k: "loika", range: "near", entry: { who: "Loika", text: "x" }, data: false, pose: 0, saddled: false, clear: true };

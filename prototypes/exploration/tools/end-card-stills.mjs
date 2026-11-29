@@ -31,7 +31,7 @@ try {
     const errors = []; page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/prototypes/exploration/index.html?seed=7`);
     await page.waitForFunction(() => window.__mb && window.__mb.TEST, null, { timeout: 60000 }); await page.waitForTimeout(1500);
-    await page.evaluate(() => { const m = window.__mb; m.TEST.calm = true; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.fog = null; m.S.exp.storm = null; });
+    await page.evaluate(() => { const m = window.__mb; m.newWorld(7); m.startExpedition("weather", m.G.spawns[0]); m.S.exp.storm = null; m.S.exp.hadStorm = false; m.S.exp.fog = null; m.S.exp.storm = null; });
     await page.waitForTimeout(500);
     await page.evaluate(setup); await page.waitForTimeout(300);
     await page.evaluate(() => { const m = window.__mb; m.endExpedition("sent"); });
