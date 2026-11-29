@@ -2892,7 +2892,8 @@ function patchAction() {
   if (o && o.type === 'feat') {
     const ft = o.f;
     switch (ft.kind) {
-      case 'b': if (bushFull(key, ft)) return { label: ft.tree ? 'Shake the tree' : 'Shake the bush', run: () => shakeBush(ft) }; break;
+      case 'b': if (bushFull(key, ft) && !ft.tree) return fruit ? { label: 'Hands full', run: null } : { label: 'Pick up the fruit', run: () => pickBush(ft) };   // design 11-29: a bush that shows fruit gives one into his hand, one at a time; it shows none until the next bloom
+        if (bushFull(key, ft)) return { label: ft.tree ? 'Shake the tree' : 'Shake the bush', run: () => shakeBush(ft) }; break;
       case 's': return { label: 'Push the slab', run: () => pushSlab(ft) };
       case 'u': if (cupFull(key, ft)) return { label: lay.cave ? 'Collect drip water' : WORDS.takeDew, run: () => takeDew(ft) }; break;
       case 'k': if (stoneCharge(key, ft) > 0 && stoneSeen(key, ft)) return { label: 'Take the charge', run: () => takeCharge(ft) }; break;
@@ -2979,6 +2980,11 @@ function shakeBush(f) { if (darkRefuse()) return;
   const key = S.exp.patch.key, live = curLive(); setFS(key, f.id, f.tree ? { ripe: 0 } : { bare: 1 });
   const p = freeAround(key, f.x, f.y, S.exp.patch, true); if (p) live.fr.push({ id: live.fid++, x: p.x, y: p.y });   // a shake drops one fruit
   if (p) { fxMsg('A fruit drops · ' + eatersHere(live), 2); grabFruit(live, live.fr[live.fr.length - 1]); }
+  advance('patch', { noise: 'act', ring: { x: f.x, y: f.y, r: 2 } });
+}
+function pickBush(f) { if (darkRefuse()) return;
+  setFS(S.exp.patch.key, f.id, { bare: 1 }); S.exp.carry = 'fruit';
+  fxJuice('fruit', f.x, f.y, 1); fxSign('fruit');
   advance('patch', { noise: 'act', ring: { x: f.x, y: f.y, r: 2 } });
 }
 function pickUp(fr) { if (darkRefuse()) return;
