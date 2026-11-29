@@ -2298,8 +2298,8 @@ const FPBOX = { line: [0.02, 0.86, 0.96, 0.12], call: [0.02, 0.1, 0.96, 0.35], f
 // By presses: ✓ to set out; the bush shaken, its fruit picked up; out east to Dunnock's place; at the first moment she is named and in sight the fruit is put down, so no fruit is in hand (the teach line); the Call; the fruit picked up again; the Case (the Fruit slot);
 // she is fed; ✓ keeping still to nightfall; her pod is taken up; the Case holds it. State only says the case is reached; every verdict is pixels of what changed, against a shot from the same case:
 // the box with the teach line against the box with fruit in hand, the Call's report against the screen before it, the Case with the Fruit slot, and the pod's cradle in the hold at the end.
-async function fpPlay(TEACH) {   // TEACH: the teach line, the Call and the Case's Fruit slot (ends once she is fed); not TEACH: feed her at once and keep still to nightfall, her pod in the hold
-  const size = { w: 412, h: 915, dpr: 2.625 }, g = await open(size, { seed: 7 }), K = fpKit(g), { st, step, go, mbq } = K;
+async function fpPlay(TEACH, size = { w: 412, h: 915, dpr: 2.625 }) {   // TEACH: the teach line, the Call and the Case's Fruit slot (ends once she is fed); not TEACH: feed her at once and keep still to nightfall, her pod in the hold
+  const g = await open(size, { seed: 7 }), K = fpKit(g), { st, step, go, mbq } = K;
   const trace = (t, s) => console.log(`# s45 ${t}: ${s.key} ${s.x},${s.y} carry ${s.carry} "${s.label}" spent ${s.spent} lk ${JSON.stringify(s.lk)}`);
   const stable = async () => { await wait(1200); };
   try {
@@ -2310,11 +2310,11 @@ async function fpPlay(TEACH) {   // TEACH: the teach line, the Call and the Case
     // fruit: shake the bush beside, pick up what drops
     for (let n = 0; n < 40 && s.carry !== "fruit"; n++) {
       if (s.fruit.length) { const f = s.fruit[0]; if (s.x === f.x && s.y === f.y) await step("confirm"); else { s = await go({ beside: f }, (q) => q.label === "Pick up the fruit", "s45 fruit"); await step("confirm"); } }
-      else { assert.ok(s.bushes.length, "the case is reached: a bush stands in the first place"); s = await go({ beside: s.bushes[0] }, (q) => q.label === "Shake the bush", "s45 bush"); await step("confirm"); }
+      else { assert.ok(s.bushes.length, "the case is reached: a bush stands in the first place"); s = await go({ beside: s.bushes[0] }, (q) => q.label === "Pick up the fruit", "s45 bush"); assert.equal(s.label, "Pick up the fruit", `✓ facing the bush that shows fruit reads Pick up the fruit (${s.label})`); await step("confirm"); s = await st(); assert.equal(s.carry, "fruit", "one ✓ at the bush puts one fruit into his hand"); }
       s = await st();
     }
     assert.equal(s.carry, "fruit", "the case is reached: fruit in his hand"); trace("fruit", s);
-    // out east, then toward Dunnock's place until she is named and in sight
+    await stable(); await g.shot(`s60-${size.w}-2-fruit-in-hand`);    // out east, then toward Dunnock's place until she is named and in sight
     const key0 = s.key;
     s = await go({ edge: "E" }, (q) => q.key !== key0, "s45 east");
     if (s.key === key0) { await step("right"); s = await st(); }
@@ -2362,7 +2362,8 @@ async function fpPlay(TEACH) {   // TEACH: the teach line, the Call and the Case
       await step(r2.dir);
     }
     assert.equal(s.label, "Offer fruit", `the case is reached: beside her, ✓ reads Offer fruit (${s.label})`);
-    await step("confirm"); s = await st(); trace("offered", s);
+    await g.shot(`s60-${size.w}-3-beside-her`);
+    await step("confirm"); s = await st(); trace("offered", s); await wait(1500); await g.shot(`s60-${size.w}-4-she-eats`);
     assert.ok(s.taught, "the case is reached: she took the fruit (the teaching is spent)");
     if (!TEACH) {   // pod-ease-fix-2: fed, her bottom line never counts the stay (it never fires for a fed one)
       const cands = await mbq((m) => { const c = m.curLive().cr.find((q) => q.ind && q.ind.name === "Dunnock"); return c ? m.wildCtx(c, "Dunnock") : null; });
@@ -2426,10 +2427,10 @@ it(`s46 a first place with no bush near the way in has one now (PR 722, seed 3):
     let bad = 0; for (let y = 0; y < box.h; y++) for (let x = 0; x < box.w; x++) { const p = px(im, box.x + x, box.y + y), j = (y * box.w + x) * 4; if (Math.abs(p[0] - ref.data[j]) + Math.abs(p[1] - ref.data[j + 1]) + Math.abs(p[2] - ref.data[j + 2]) > 30) bad++; }
     console.log(`# s46: the three tiles round the bush differ from the accepted crop by ${bad} of ${box.w * box.h} pixels`);
     assert.ok(bad < box.w * box.h * 0.03, `the new bush is drawn there, as the crop (${bad} pixels differ)`);
-    s = await go({ beside: b }, (q) => q.label === "Shake the bush", "s46 bush");
-    assert.equal(s.label, "Shake the bush", `✓ beside it reads Shake the bush (${s.label})`);
+    s = await go({ beside: b }, (q) => q.label === "Pick up the fruit", "s46 bush");
+    assert.equal(s.label, "Pick up the fruit", `✓ beside it reads Pick up the fruit (${s.label})`);
     await step("confirm"); s = await st();
-    assert.ok(s.fruit.length === 1 || s.carry === "fruit", "the bush gave a fruit");
+    assert.ok(s.carry === "fruit", "the bush gave a fruit");
   } finally { await g.ctx.close(); }
 });
 
@@ -2740,4 +2741,7 @@ for (const size of SIZES) {
     } finally { await g.ctx.close(); }
   });
 }
+// loop-fix-bush-1 (OWNER 2026-11-29 14:2x "test the game, and make sure it's playable. complete the loop."; design 11-29: a bush that shows fruit gives ✓ "Pick up the fruit", one fruit into his hand, then ✓ facing her is "Offer fruit").
+// A fresh game on seed 7 at both of his sizes, presses only: ✓ at the bush (label Pick up the fruit), the fruit in his hand (the Case's Fruit slot), out east to her, ✓ Offer fruit, she eats. fpPlay shots s60-<w>-2/3/4 under PLAYED_SHOTS.
+for (const sz of SIZES) it(`s60 a fresh game: ✓ at a fruit bush picks up one fruit, then she eats from his hand (loop-fix-bush-1) [${sz.w}x${sz.h}]`, { timeout: 3600 * 1000 }, () => fpPlay(false, sz));
 });
