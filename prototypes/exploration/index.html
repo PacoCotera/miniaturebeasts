@@ -1904,7 +1904,7 @@ function callMap() { if (darkRefuse()) return;
 import { NOSTAND, OPPOSITE, stepCell, frontOf, faceDirOf, alongOf, awayFrom, bankTile, crossingAt, pressOn } from "./src/logic/place-rules.mjs";
 import { habKey, sleepKey, stillKey, isWary, nextHaunt, calmedBy, printFree, printMark, dewDir } from "./src/logic/wild-rules.mjs";
 import { MAT, HABIT_LINE, HOW_SHORT, ROUTINE, ROUTINE_ANY, VERB, calmWhy } from "./src/data/walk-lines.mjs";
-import { GONE_SAFE, GONE_REST, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS, BEAT_REST, BEAT_NEAR, BEAT_STEP_MS, PLANT_DECAL, BEAT_LOOK_MS, BEAT_GROOM, BEAT_GROOM_SAD, BEAT_DIP } from "./src/data/wild-tuning.mjs";
+import { GONE_SAFE, GONE_REST, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS, BEAT_REST, BEAT_NEAR, BEAT_STEP_MS, PLANT_DECAL, BEAT_LOOK_MS, BEAT_GROOM, BEAT_GROOM_SAD, BEAT_DIP, BEAT_GAP_MS, BEAT_GAP_SPAN_MS } from "./src/data/wild-tuning.mjs";
 import { NAMES as LOIKA_NAMES } from "./src/gen7/haunts.mjs";
 function curLay() { return layout(S.exp.patch.key); }
 function curLayOr() { return S.exp && S.exp.patch ? curLay() : { w: PW, h: PH }; }   // the cues and the view test may ask with no place open: the standard size
@@ -3436,23 +3436,36 @@ function beatSay(c, b) {   // the line: queued; settleOnce puts it in only when 
   if (!S.named[c.id]) return;   // every beat says its line
   FX.beatLine = { text: WORDS.beat[b.k](S.named[c.id], b.tgt && b.tgt.cls), key };
 }
-function idleBeat(c, X, bx, by) {
+function idleBeat(c, X, bx, by, timed) {
   const ex = S.exp, live = X.live, bt = live.bt || (live.bt = {}), n = ex.actions, cur = FX.beats && FX.beats[c.id];
   if (cur) {   // an act in hand: she keeps it while she is at ease where she is; over, or lost, she rests at least 5 of his actions
     if (beatCalm(c, X) && c.x === cur.x && c.y === cur.y && beatPhase(c)) return;
-    delete FX.beats[c.id]; bt[c.id] = n + BEAT_REST + Math.floor(rnd(S.seed, c.id, n, 'beatrest') * 3);
+    delete FX.beats[c.id]; bt[c.id] = n + BEAT_REST + Math.floor(rnd(S.seed, c.id, n, 'beatrest') * 3); beatDueSet(c, n);
   }
   if (!beatCalm(c, X) || c.x !== bx || c.y !== by || !(S.named && S.named[c.id])) return;   // only a Loika he has named acts: the box names the one the tag sits on
   if (c.ind) { const hs = routineSpot(c, X.lay, X.key); if (!hs || man(hs, c) > 1) return; }   // at her haunt
-  if (bt[c.id] == null) { bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, 'beat0') * 3); return; }
-  if (n < bt[c.id]) return;
+  const due = FX.beatDue || (FX.beatDue = {});
+  if (timed) { if (due[c.id] == null) { beatDueSet(c, n); return; } if (NOW < due[c.id]) return; }   // by the clock (loop-fix-alive-1): he need not act for her to look alive
+  else { if (bt[c.id] == null) { bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, 'beat0') * 3); return; }
+    if (n < bt[c.id]) return; }
+  beatDueSet(c, n);
   bt[c.id] = n + 3 + Math.floor(rnd(S.seed, c.id, n, 'beatgap') * 3);   // the next try, 3 to 5 actions on (an act's end sets its rest instead)
   const near = cheb(c, X.P) <= 6, tg = beatTarget(c, X);
   const kinds = (tg ? ['groom', 'sniff', 'graze'] : []).concat(near ? ['look'] : []); if (!kinds.length) return;
-  const k = kinds[Math.floor(rnd(S.seed, c.id, n, 'beatkind') * kinds.length)], at = k !== 'look';
+  const k = kinds[Math.floor(rnd(S.seed, c.id, n, 'beatkind', (FX.beatCnt && FX.beatCnt[c.id]) | 0) * kinds.length)], at = k !== 'look';
   const b = (FX.beats || (FX.beats = {}))[c.id] = { k, at: NOW, x: c.x, y: c.y, act: n, G: at ? BEAT_STEP_MS * man(tg.stand, c) : 0, tgt: at ? tg.tgt : null, stand: at ? tg.stand : null, endAt: null };
   if (!at && X.P.x !== c.x) b.faceP = Math.sign(X.P.x - c.x);
-  beatSay(c, b);
+  if (!timed) beatSay(c, b);   // a beat the clock started is picture only: no action ends to settle a line, and a line left waiting would show in the next action's place
+}
+// the clock's next try for her: 4 to 7 s on (a beat's own hold is 2.5 s), a pure hash of the seed, her id and her count
+function beatDueSet(c, n) { const d = FX.beatDue || (FX.beatDue = {}), k = (FX.beatCnt = FX.beatCnt || {})[c.id] = ((FX.beatCnt || {})[c.id] | 0) + 1; d[c.id] = NOW + BEAT_GAP_MS + Math.floor(rnd(S.seed, c.id, n, 'beatdue', k) * BEAT_GAP_SPAN_MS); }
+// Each frame (twice a second): the wild ones of the place in view get their idle beat by the clock as well, so a place he only watches is alive every few seconds without a prompt (owner 11-29: "complete the loop"; walkthrough c-4)
+function wildLifeTick() {
+  if (S.phase !== 'patch' || RT.readOnly || RT.view || !S.exp || !S.exp.patch || (S.ui && S.ui.swap) || NOW - (RT.wlAt || -1e9) < 500) return;
+  RT.wlAt = NOW;
+  const ex = S.exp, P = ex.patch, live = ex.live && ex.live[P.key]; if (!live || !live.cr) return;
+  const X = { lay: layout(P.key), live, key: P.key, P, away: o => awayFrom(o, P) };
+  for (const c of live.cr) idleBeat(c, X, c.x, c.y, true);
 }
 // The picture a beat gives her now (a token row), or null for her idle: while she goes and comes back, before and after the hold, if she has moved, or for the beats with no picture.
 function beatTok(c, sad) {
@@ -7588,7 +7601,7 @@ function frame(t) {
   if (TEST.clock != null) t = TEST.clock;   // test hook: the page's clock held, so a frame is a still picture
   NOW = t;
   try { render(t / 1000); } catch (e) { frameFault(e); }
-  if (!(RT.making || (RT.artHold && artHeld()))) for (const tick of [warmTick, resumeHeld, panTick, placeNameExpire]) { try { tick(); } catch (e) { frameFault(e); } }   // nothing ticks under the wait screen: the places are not in
+  if (!(RT.making || (RT.artHold && artHeld()))) for (const tick of [warmTick, resumeHeld, panTick, placeNameExpire, wildLifeTick]) { try { tick(); } catch (e) { frameFault(e); } }   // nothing ticks under the wait screen: the places are not in
   expireEffects(FX, NOW, JUICE_BURST_MS, CALL_MS + 400);
   requestAnimationFrame(frame);
 }
