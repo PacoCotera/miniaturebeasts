@@ -17,12 +17,12 @@ export function makeBootScreens(env) {
     okLine(RESET_TEXT.button);
   }
   // The wait: its line, and ten pips (14 × 8, 4 apart, centred 32 under the line's centre), `lit` of them mint and the rest ink with a 2 px slate edge.
-  function drawWait(line, lit) {
+  function drawWait(line, lit, ok = '') {
     ground();
     text(line, 225, 289, C.bone, 2, 'center');
     const w = 14, h = 8, gap = 4, x0 = Math.round(225 - (PIPS * w + (PIPS - 1) * gap) / 2), y0 = 289 + 32 - h / 2;
     for (let i = 0; i < PIPS; i++) { const x = x0 + i * (w + gap); if (i < lit) R(x, y0, w, h, C.mint); else { R(x, y0, w, h, C.slate); R(x + 2, y0 + 2, w - 4, h - 4, C.ink); } }
-    okLine('');
+    okLine(ok);
   }
   // A save kept as stored. `broken`: it cannot be shown, and the line carries the build; `armed`: the first ✓ towards a new world was pressed; `dx`: the refused press's shake.
   function drawKept({ broken, armed, dx, build }) {
