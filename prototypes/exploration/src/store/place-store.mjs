@@ -82,11 +82,25 @@ export async function packageUse(seed, slot, v, kv = null, pollMs = 2000) {
 // (packageRead): one read path, whoever baked. Another page baking the same package holds its lock; this one waits its turn and finds it made.
 // want: package-baker's wantOf(save); kit: { ctx }; opts.onPage: on a page that cannot start workers, a function giving worker.mjs's module (its onPage runs the worker's work on this thread);
 // opts.limit: a test's floor (the baker's own).
+const LOCK_WAIT_MS = 3000;   // how long the baker waits for the bake lock another page may hold
 export async function packageMake(want, kit, opts = {}) {
   const P = PKG.mod, key = PKG.key, mine = () => PKG.key === key, { seed, slot, v } = want;
   const page = opts.onPage ? await opts.onPage() : null;
   const attempt = page => bakePackage(want, { store: P, kv: PKG.kv, kit: { ctx: kit.ctx, tag: TAG }, now: () => performance.now(), limit: opts.limit,
-    lock: (name, run) => navigator.locks.request(name, () => { if (mine()) { PKG.making = true; PKG.state = 'making'; } return run().finally(() => { if (mine()) { PKG.making = false; PKG.hurry = null; } }); }),
+    lock: (name, run) => {
+      const go = () => { if (mine()) { PKG.making = true; PKG.state = 'making'; } return run().finally(() => { if (mine()) { PKG.making = false; PKG.hurry = null; } }); };
+      // Another page (an asleep tab) may hold this lock for good: not granted within LOCK_WAIT_MS, this page stops waiting and bakes on its own (two pages baking twice beats a dead game; owner 2026-11-29 01:16)
+      let granted = false, enter; const entered = new Promise(res => { enter = res; });
+      const ac = new AbortController();
+      const held = navigator.locks.request(name, { signal: ac.signal }, () => { granted = true; enter(true); return go(); });
+      held.catch(() => {});
+      return Promise.race([entered, new Promise(res => setTimeout(res, opts.lockWaitMs ?? LOCK_WAIT_MS, false))]).then(got => {
+        if (got || granted) return held;
+        console.warn('the package bake lock is held by another page: this page bakes without it');
+        ac.abort();
+        return go();
+      });
+    },
     hurry: ask => { if (mine()) PKG.hurry = ask; },
     makeWorker: () => page ? page.onPage() : new Worker(new URL('../worker.mjs', import.meta.url), { type: 'module' }),
     realm: async () => { realm7(seed); }, world: { genWorld7, realm7, decorSites, madeBanks },
