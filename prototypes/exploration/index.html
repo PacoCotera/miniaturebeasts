@@ -7208,8 +7208,8 @@ function ridingAct(m) {
   if (!m) return S.exp ? null : { k: 'next', label: 'Next expedition' };
   if (isCarried(m)) {
     if (S.exp) return null;
+    if (isAdult(m) && m !== ridingLead()) return { k: 'lead', label: CARE_TEXT.leadLabel(m.name) };   // docked or not, a grown rider who is not the lead is let lead (47a: one key by who is shown)
     if (canSwap()) return { k: 'leave', label: CARE_TEXT.leaveLabel(m.name) };
-    if (isAdult(m) && m !== ridingLead()) return { k: 'lead', label: CARE_TEXT.leadLabel(m.name) };
     return { k: 'play', label: CARE_TEXT.playLabel(carriedMibis().map(q => q.name)), dim: !canWalk() };
   }
   return { k: 'take', label: CARE_TEXT.takeLabel(m.name), dim: !canSwap() || S.carried.length >= CARRY_MAX };
