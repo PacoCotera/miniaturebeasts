@@ -900,6 +900,7 @@ function teachStep() {
   { const np = S.pods.find(p => isNightPod(p) && p.k === P.key && !p.h && isSeen(P.key, p.x, p.y)); if (np && !ex.cargo.pods.some(isNightPod) && !S.found.includes('teach:nightpod')) return WORDS.pod.podTeach(np.nm); }   // her pod in sight: the line names her, never the built line for a pod (once per save: spent when she is taken up)
   if (!ex.cargo.pods.length) { if (podShown(P.key)) return T.pod;   // her own pod, in sight
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
+    const fw = fruitTeachLine(); if (fw) return fw;   // a fresh game carries no pod yet: the fruit line is asked here, not after the "nothing to take home" return below
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
   if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f))) return T.stone;
   { const wl = whereTeach(P); if (wl) return wl; }   // where she comes, in a place with none
@@ -971,9 +972,14 @@ const ownPodLying = () => S.pods.find(p => p.how === 'own' && !p.h) || null;
 function loikaTeach() {
   const pr = printsToRead(); if (pr) return habName(pr.c) + ' · ' + WORDS.prints.read;
   const c = indInSight(), ap = c && firstWalk() ? approachTeach(c) : null; if (ap) { RT.approachUp = ap; return ap.t; }
-  const ct = c || indInSight(true);   // before her first feed her kind is not known yet, so indInSight() is null; the teach asks for any named Loika in sight (not bolted)
-  if (ct && (ct.ease | 0) < 3 && firstWalk() && S.exp.carry !== 'fruit' && S.named && S.named[ct.id] && spOf(ct.sp).eats && !S.found.includes('teach:eats')) { const n = S.named[ct.id], long = WORDS.pod.fruitTeach(n); return long.length <= 44 ? long : WORDS.pod.fruitTeachShort(n); }   // a named Loika met, no fruit in hand: where the food comes from (spent at her first feed); the editor's words
+  const fw = fruitTeachLine(c); if (fw) return fw;
   const cd = c && habCardNext(c); return cd ? habName(c) + ' · ' + cd : '';
+}
+// A named Loika met, no fruit in hand: where the food comes from (spent at her first feed); the editor's words.
+function fruitTeachLine(c) {
+  const ct = c || indInSight(true);   // before her first feed her kind is not known yet, so indInSight() is null; the teach asks for any named Loika in sight (not bolted)
+  if (!(ct && (ct.ease | 0) < 3 && firstWalk() && S.exp.carry !== 'fruit' && S.named && S.named[ct.id] && spOf(ct.sp).eats && !S.found.includes('teach:eats'))) return '';
+  const n = S.named[ct.id], long = WORDS.pod.fruitTeach(n); return long.length <= 44 ? long : WORDS.pod.fruitTeachShort(n);
 }
 const waysLine = b => b ? FIRST_TEXT.goal.feed(b.name) : FIRST_TEXT.goal.find;
 const dockHasPod = () => S.bay.some(c => (c.pods || []).length) || !!(S.report && S.report.sealed && (S.report.sealed.pods || []).length) || !!(S.hold && (S.hold.pods || []).length);

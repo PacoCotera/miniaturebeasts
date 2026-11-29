@@ -91,3 +91,10 @@ test("a nameless creature writes no Log entry of its own kind", () => {
   assert.ok(p.run("patchAction().label") !== "Back off and keep still");
   assert.equal(p.run("S.book.filter(r => r.kind === 'fed').length"), 0);
 });
+
+test("a fresh game (no pod in the case), a named Loika in sight, no fruit in hand: the teach line says the fruit comes from a bush (loop-fix-fruit-1)", () => {
+  const p = start(); setup(p); p.run("S.exp.carry = null; S.exp.cargo.pods = []; S.found = S.found.filter(f => f !== 'teach:eats');");
+  const t = p.run("teachStep()");
+  assert.match(t, /bush/, "the line names the bush: " + t);
+  assert.equal(p.errors.length, 0, String(p.errors));
+});
