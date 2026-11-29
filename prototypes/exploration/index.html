@@ -2316,11 +2316,13 @@ function hauntStep(X, c) {   // true when the routine has the creature's action
   if (!offering && (c.x !== t.x || c.y !== t.y)) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }
   return true;
 }
-// Haunts a save holds that break the 3-tile rule are chosen again by the same seeded walk (hers only; the others stand)
+// Haunts a save holds that break the 3-tile rule, or that are not all on the one ground of her place (the sites she can walk between), are chosen again by the same seeded walk (hers only; the others stand)
 function keepHaunts(live, key) {
-  for (const c of live.cr) { if (!c.ind || !c.ind.hs || hauntsApart(c.ind.hs) || c.ind.hsTried === S.turn) continue;
+  for (const c of live.cr) { if (!c.ind || !c.ind.hs || c.ind.hsTried === S.turn) continue;
+    const sites = hauntSitesWalkable(layout(key)), onGround = hs => ['water', 'grass', 'third', 'bed'].every(k => !hs[k] || sites.some(s => s.k === hs[k].k && s.x === hs[k].x && s.y === hs[k].y));
+    if (hauntsApart(c.ind.hs) && (!sites.length || onGround(c.ind.hs))) continue;
     c.ind.hsTried = S.turn; // one try a night per creature, kept or not (a small place may not fit 3 apart)
-    const sites = hauntSitesWalkable(layout(key)), hs = sites.length ? hauntsKept(S.seed, c.id, sites, c.ind.doings, S.turn, c.ind.hs) : c.ind.hs;
+    const hs = sites.length ? hauntsKept(S.seed, c.id, sites, c.ind.doings, S.turn, c.ind.hs, onGround) : c.ind.hs;
     if (hs !== c.ind.hs) { c.ind.hs = hs; delete c.ind.go; } }
 }
 function ensureLive(key) {
@@ -8182,7 +8184,7 @@ else { const saved = savedRealmSeed(k => localStorage.getItem(k), COMPANION.slot
   showWait();
   realmOffPage(seed).then(yieldTurn).then(() => { RT.making = false; RT.makeMs = performance.now() - RT.makingAt; boot(saved == null ? seed : null); }); }
 // Test hooks (read-only views plus a raw capture of the offscreen frame).
-window.__mb = { onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
+window.__mb = { hauntSitesWalkable, onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
   CARD_ART, act: (k, mode) => { FX.lockUntil = 0; act(k, mode); }, menuItems, leftCounts, leftPhrase, reachCounts, stormLevel, inFog,
   syncStation, isDocked, canWalk, walk, startBlock, walkTier, walkYield, TIER_NAME, passable, stoneWarm, stormCharge, stoneCharge, explored, crossReason, canStep, edgeKind, stepCell, EDGE, borderOf, gridDecides, crossVerdict, patchStep, inRange, TEST,
   placeMark, cellMark, MARK_SIZES, L, C, RGB, landImage, reachGeom, fogEdgeReady: () => !!FOGEDGE, capture: () => scr.toDataURL("image/png"), camNow: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts); }, camStep: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts, true); }, startView, endView, FOGV, cellFog, get msg() { return FX.msg; }, carriedMibis, partnerMibi, canSend, energyInReach, 
