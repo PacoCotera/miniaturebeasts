@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { DAY } from "../src/data/words.mjs";
 
-const page = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ console: "collect", els: true, canvas: true, raf: "count" });
 const find = `(() => { for (const c of [...new Set(S.cr.filter(q => q.sp === 0).map(q => q.c))]) { if (!G.comp[c] || G.land[c] === L.WATER) continue; const key = String(c), lay = layout(key), live = ensureLive(key);
   for (const q of live.cr) if (q.sp === 0 && q.ind) return JSON.stringify({ key, id: q.id }); delete S.exp.live[key]; } return 'null'; })()`;
 const nightAt = DAY.parts.slice(0, -1).reduce((a, q) => a + q[1], 0) + 5;   // five light into the night
@@ -25,7 +25,7 @@ test("at night a wild one 4 tiles off is not in sight and one 3 off is; by day b
 
 test("the night map shows only your own cell, the flag and lit outposts; by day every cell shows", () => {
   const p = makePage({ console: "silent", canvas: true });
-  p.run("newWorld(7, 2); ensureMap();");
+  p.run("newWorld(7); ensureMap();");
   const cell = p.run("[...Array(MW * MH).keys()].find(c => { const q = cxy(c); return q.x >= 3 && q.y >= 3 && q.x < MW - 3 && q.y < MH - 3; })");
   p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null;`);
   const night = p.run("HEX.indexOf(HEX[C.night])");

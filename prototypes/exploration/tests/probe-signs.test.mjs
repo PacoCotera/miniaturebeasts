@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 test("every sign in the Probe's grid draws its picture, and the Probe draws with all of them met", () => {
-  const p = makePage({ store: {}, gen: 6 });
+  const p = makePage({ store: {} });
   const bad = p.run(`(() => { const out = [];
     for (const t of TILES) { try { drawTile(t, 0, 0); } catch (e) { out.push(t.id + ': ' + e.message); } }
     return out; })()`);

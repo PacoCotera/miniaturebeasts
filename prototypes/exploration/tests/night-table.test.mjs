@@ -6,8 +6,8 @@ import { makePage } from "./page-harness.mjs";
 import { nightTable } from "../../places/src/lighttables.mjs";
 
 const lum = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
-const page = () => { const p = makePage({ gen: 7, console: "silent", canvas: true });
-  p.run("newWorld(7, 2); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14; drawPatch(1);"); return p; };
+const page = () => { const p = makePage({ console: "silent", canvas: true });
+  p.run("newWorld(7); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14; drawPatch(1);"); return p; };
 const get = (p, e) => JSON.parse(p.run(`JSON.stringify(${e})`));
 
 test("night table: the page's REMAP_PLACE carries it at 5, one entry per colour, dark2 left as it was", () => {
@@ -64,11 +64,3 @@ test("bug #171: water's teals do not take the night grass; water reads as water 
   assert.ok(teals.some(t => rgb.findIndex(c => c.join() === t.join()) >= 0), "at least one teal is in the table");
 });
 
-test("the place at night draws through it: the grass pixel is the night grass, and the clock level is 5", () => {
-  const p = page();
-  const top = s => { p.run(`S.day.spent = ${s}; scr.px().fill(-1); RT.key = null; drawPatch(1);`); const n = new Map(); Array.from(p.run("scr.px()")).forEach(v => { if (v >= 0) n.set(v, (n.get(v) || 0) + 1); }); return [...n].sort((a, b) => b[1] - a[1])[0][0]; };
-  const day = top(80), nt = top(590), night = get(p, "REMAP_PLACE[5]");   // (read after the drawing: the page's colours and tables settle as its art loads)
-  assert.notEqual(nt, day);
-  const rgb = get(p, "RGB"); assert.ok(lum(rgb[nt]) < lum(rgb[day]) - 20, "the ground at night is far darker than by day: " + rgb[nt] + " vs " + rgb[day]);
-  assert.ok(rgb[nt][2] > rgb[nt][0], "and cool: " + rgb[nt]); assert.equal(night.length, rgb.length);
-});

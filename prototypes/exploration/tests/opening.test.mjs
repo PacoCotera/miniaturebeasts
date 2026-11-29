@@ -14,7 +14,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 const mib = (id, name, sp, o = {}) => Object.assign({ id, name, sp, born: 0, outings: 0, notches: 0, bonded: false, plays: 0, grownTurn: 0, mem: null, habitsDone: [] }, o);
 // The page between expeditions with a canvas to read back; reduced motion, so every frame is the first.
 function opening(seed = 14, { carried = [], known = [] } = {}) {
-  const p = makePage({ console: "silent", els: true, raf: 1, canvas: true, gen: 6 });
+  const p = makePage({ console: "silent", els: true, raf: 1, canvas: true });
   p.run(`newWorld(${seed}); RM.matches = true; S.known = ${JSON.stringify(known)};`);
   p.run(`S.mibis = ${JSON.stringify(carried)}; S.carried = ${JSON.stringify(carried.map(m => m.id))}; S.lead = ${carried.length ? carried[0].id : null}; S.phase = 'setup'; S.ui.sel = 0;`);
   return p;

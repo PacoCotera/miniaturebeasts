@@ -9,7 +9,7 @@ import { DRAWN_PIECES } from "../src/gen7/adapt7.mjs";
 test("on every land cell of every playtest world, every placed set piece has a drawn picture (no invisible block)", () => {
   let cells = 0, pieces = 0;
   for (const seed of PLAYTEST_SEEDS.filter((_, i) => i % 22 === 0)) {   // every 22nd playtest seed (the 66 take over an hour)
-    const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
+    const p = makePage({ console: "silent" }); p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
     const keys = p.run("(() => { const out = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && G.land[c] !== L.WATER) out.push(c); return out; })()");
     for (const c of keys) {
       const ps = p.run(`layout('${c}').pieces.map(q => q.piece)`);
@@ -22,7 +22,7 @@ test("on every land cell of every playtest world, every placed set piece has a d
 });
 
 test("the owner's place (seed 2668471853, cell 195, the slab was at 10,13): the pawn walks down through the tile", () => {
-  const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(2668471853); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.pos = 195; enterPatch(); if (RT.view) endView();`);
+  const p = makePage({ console: "silent" }); p.run(`newWorld(2668471853); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.pos = 195; enterPatch(); if (RT.view) endView();`);
   p.run(`S.exp.patch.x = 10; S.exp.patch.y = 12; FX.notes = []; patchStep('down', 'creep');`);
   assert.equal(p.run("S.exp.patch.x + ',' + S.exp.patch.y"), "10,13","the pawn steps onto the tile the invisible slab held");
 });

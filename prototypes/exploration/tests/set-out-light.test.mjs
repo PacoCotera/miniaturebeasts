@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
-const page = () => makePage({ gen: 7, store: {}, console: "collect", els: true, canvas: true, raf: "count" });
+const page = () => makePage({ store: {}, console: "collect", els: true, canvas: true, raf: "count" });
 const start = () => { const p = page(); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
 const spend = (p, n) => { for (let i = 0; i < n && p.run("!!S.exp"); i++) { p.run("advance('map')"); p.pass(1200); } };
 // actions the new set-out gets before the night's end ends it

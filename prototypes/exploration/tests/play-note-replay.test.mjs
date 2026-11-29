@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 function world() {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run(`newWorld(44); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 41; S.exp.range = 4; S.exp.pos = 27; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 3; S.exp.patch.y = 21;`);
   return p;
 }

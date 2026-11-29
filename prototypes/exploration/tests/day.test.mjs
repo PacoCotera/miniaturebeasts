@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { DAY, DAY_TEXT, partOfDay, clockToNext } from "../src/data/words.mjs";
 
-const page = store => makePage({ gen: 7, store, console: "collect", els: true, canvas: true, raf: "count" });
+const page = store => makePage({ store, console: "collect", els: true, canvas: true, raf: "count" });
 const start = () => { const p = page({}); p.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;"); return p; };
 const spend = (p, n) => { for (let i = 0; i < n; i++) { p.run("advance('map')"); p.pass(1200); } };
 

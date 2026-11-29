@@ -7,7 +7,7 @@ import { makePage } from "./page-harness.mjs";
 import { hauntsApart, haunts0, hauntsOn, sitesOf, doingsOf } from "../src/gen7/haunts.mjs";
 
 const raw = readFileSync(new URL("./fixtures/owner-note-145-hazel.save.json", import.meta.url), "utf8");
-const load = () => makePage({ gen: 7, console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
+const load = () => makePage({ console: "collect", els: true, canvas: true, raf: "count", store: { "mb-save-v8": raw } });
 const hz = `curLive().cr.find(c => c.ind && c.ind.name === 'Hazel')`;
 const four = hs => ["water", "grass", "third", "bed"].map(k => ({ k: hs[k].k, x: hs[k].x, y: hs[k].y }));
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));

@@ -9,7 +9,7 @@ const sprites = PLACES.ts.sprites, CLIFFISH = /^cliff-|^way-up|^lip|^stair/;
 const cliffV = PLACES.terrains.find(t => t.id === "cliff").value;
 
 export function sweepSeed(seed) {
-  const p = makePage({ gen: 7, console: "silent" }), total = {}, bad = [];
+  const p = makePage({ console: "silent" }), total = {}, bad = [];
   p.run(`newWorld(${seed}); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;`);
   const keys = p.run("(() => { const out = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && G.land[c] !== L.WATER) out.push(c); return out; })()");
   const count = k => { total[k] = (total[k] || 0) + 1; };

@@ -11,7 +11,7 @@ import { MW, MH } from "../src/logic/world.mjs";
 
 const ctx = PLACES.ctx, v = 3;
 const slots = {};   // the region a new world of the seed starts in, as the page makes it
-const slotOf = (seed) => slots[seed] || (slots[seed] = (() => { const p = makePage({ gen: 7, console: "silent" }); p.run(`newWorld(${seed});`); return JSON.parse(p.run("JSON.stringify(G.slot)")); })());
+const slotOf = (seed) => slots[seed] || (slots[seed] = (() => { const p = makePage({ console: "silent" }); p.run(`newWorld(${seed});`); return JSON.parse(p.run("JSON.stringify(G.slot)")); })());
 const plain = (o) => JSON.parse(JSON.stringify(o, (k, x) => (typeof x === "function" ? undefined : ArrayBuffer.isView(x) ? { t: x.constructor.name, a: Array.from(x) } : x)));   // functions go; typed arrays are compared by contents
 
 function same(seed, cell, at) {

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 
 test("seed 59 cell 17, north side: the grass gaps cross, the drawn cliff faces still block", () => {
-  const p = makePage({ gen: 7, console: "silent" });
+  const p = makePage({ console: "silent" });
   p.run(`newWorld(59); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false; S.exp.start = 17; S.exp.range = 3;`);
   const to = (x) => { p.run(`S.exp.pos = 17; enterPatch(); if (RT.view) endView(); S.exp.patch.x = ${x}; S.exp.patch.y = 0; patchStep('up', 'tap');`); return p.run("S.exp.pos"); };
   assert.equal(p.run("edgeKind(17, 'up')"), 2, "the side is a stair side");

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { savedRealmSeed } from "../src/store/saved-realm.mjs";
 
-const page = store => makePage({ gen: 7, store, console: "collect", els: true, canvas: true, raf: "count" });
+const page = store => makePage({ store, console: "collect", els: true, canvas: true, raf: "count" });
 
 test("a save made mid-expedition reloads, plays on, and is not read-only", () => {
   const a = page({}); a.run("newWorld(7); startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
