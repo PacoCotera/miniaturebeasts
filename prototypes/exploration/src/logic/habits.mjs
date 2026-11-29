@@ -1,4 +1,4 @@
-// W4: the wild Loika's habits that play, the note a habit gives by range, the card line, the sample (walk-design-1 W4; plan v6 S3 Release A; canon: the editorial page on her habits).
+// the wild Loika's habits that play, the note a habit gives by range, the card line, the sample (plan v6 S3 Release A; canon: the editorial page on her habits).
 // Pure: everything here is a function of its arguments; the page keeps the state (c.hb on the live creature, S.habits per named Loika, S.day.hab per day).
 // The range rule is G1's as round 4 tested it (the range rule 3 A and B); every number is *greybox* (the designer's to tune).
 //   a habit: shake (after rain, the moment it stops), calm (a wary one comes near her), sleep (curled at her bed, from dusk)
@@ -13,7 +13,7 @@ export const BEATS = 4;
 export const SAMPLE = Object.freeze({ calm: Object.freeze({ item: 'whisker', chapter: 'face' }), sleep: Object.freeze({ item: 'claw', chapter: 'legs-tail' }) });
 const WANTS = Object.freeze(['coat', 'face', 'place']);   // the three things a note can give (the range rule 2), in the order the card asks for them: her coat, her face, where she goes
 export const SATCHEL = 8;                                         // satchel slots for samples, drops, packs, materials and food (the walk design, section 8)
-export const STACK = 9;                                           // one slot holds one kind, up to 9 (owner 2026-11-25: you fill up your inventory too fast)
+export const STACK = 9;                                           // one slot holds one kind, up to 9 (you fill up your inventory too fast)
 // the satchel's slots: like kinds share one slot, in the order each kind first came; each stack keeps its things whole (name, find, day)
 export function stacks(samples) {
   const out = [], by = new Map();
@@ -42,7 +42,7 @@ export function givesAt(range, clear, byDay = true) {
   if (range === 'mid') return ['coat'];
   return ['face'];
 }
-// night step 5: what a note on a SLEEPER (curled at her bed, from dusk through the night) gives (w4-kill-lines-design-1 section 5, slip N3 and N4). The habit is always noted (it counts once a day for each Loika).
+// what a note on a SLEEPER (curled at her bed, from dusk through the night) gives (w4-kill-lines-design-1 section 5, slip N3 and N4). The habit is always noted (it counts once a day for each Loika).
 // Never her face (her nose is under her tail); her coat from mid while it is still dusk, never by night (lamplight takes the colour); never "where she sleeps" as the card's line (her bed goes on her page from any sighting).
 // The keepsake from near (2 tiles or closer), by dusk and by night; not while she is stirred (N4: near is not the easy range). part: 'dusk' | 'night'; stirred: her ease is ears up.
 export function sleeperGives(range, part, stirred = false) {

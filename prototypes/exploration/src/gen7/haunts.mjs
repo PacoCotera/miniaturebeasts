@@ -1,4 +1,4 @@
-// Haunts and routines of the wild Loika (walk-design-1 W2; canon: the book's page on the wild Loika's routines, taken as given). Pure: everything here is a function of the realm seed, a place's
+// Haunts and routines of the wild Loika (canon: the book's page on the wild Loika's routines, taken as given). Pure: everything here is a function of the realm seed, a place's
 // layout (as a plain view) and the ids given; nothing is stored and nothing is drawn. The land freeze holds: this is an overlay read after a place is mounted, it never touches the land's own lists.
 //
 //   a view of a place (what the page builds from its layout): { w, h, props: [{ fam, kind, x, y }] (tiles of the layout), reeds: [{ x, y, w, h }], water(x, y), land(x, y) }
@@ -43,7 +43,7 @@ export function sitesOf(view) {
     if (nearReed(x, y) || (n++ % 5)) continue;
     out.push({ k: 'shore', x, y });
   }
-  // plain land (#145): a spare site every third tile on land that is not water, for a place whose own sites run out; haunts take one only when no site of a kind has room (k 'land', last in the order)
+  // plain land: a spare site every third tile on land that is not water, for a place whose own sites run out; haunts take one only when no site of a kind has room (k 'land', last in the order)
   for (let y = 2; y < h - 2; y += 3) for (let x = 2; x < w - 2; x += 3) if (view.land(x, y) && !view.water(x, y) && !out.some(s => Math.abs(s.x - x) <= 1 && Math.abs(s.y - y) <= 1)) out.push({ k: 'land', x, y });
   return out.map((s, i) => ({ ...s, i }));
 }
@@ -73,7 +73,7 @@ const isRestless = d => d.drive >= 1;
 export const isWary = d => d.wary >= .5;
 
 const byKind = (sites, ...ks) => sites.filter(s => ks.includes(s.k));
-// #145 (design f1cf4262ae): haunts whose tiles lie within 2 tiles of each other are one haunt: a Loika's day moves, so her four stand at least 3 tiles apart.
+// (design f1cf4262ae): haunts whose tiles lie within 2 tiles of each other are one haunt: a Loika's day moves, so her four stand at least 3 tiles apart.
 const HAUNT_GAP = 3;
 const gap = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const clear = (s, others) => others.every(o => !o || gap(s, o) >= HAUNT_GAP);
@@ -140,7 +140,7 @@ export function hauntsKept(seed, id, sites, doings, night, stored) {
 // Never the same haunt at the same part for the two (night: both at their own beds).
 export const ROUTINE = Object.freeze({
   early: Object.freeze({ dawn: 'W', morning: 'G', midday: 'S', afternoon: 'G', dusk: 'B', dusk2: 'B', night: 'B' }),
-  late:  Object.freeze({ dawn: 'B', morning: 'W', midday: 'B', afternoon: 'S', dusk: 'W', dusk2: 'B', night: 'B' }),   // dusk2: the last 20 light of dusk, a late one beds down at her bed (sleep-dusk-build-1)
+  late:  Object.freeze({ dawn: 'B', morning: 'W', midday: 'B', afternoon: 'S', dusk: 'W', dusk2: 'B', night: 'B' }),   // dusk2: the last 20 light of dusk, a late one beds down at her bed
 });
 const SLOT = { W: 'water', G: 'grass', S: 'third', B: 'bed' };
 export const routineOf = d => ROUTINE[isLate(d) ? 'late' : 'early'];

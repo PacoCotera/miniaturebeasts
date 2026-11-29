@@ -1,4 +1,4 @@
-// Riding's pictures (companion-riding-build-2): which cut of a signed master a home mibi is drawn from.
+// Riding's pictures: which cut of a signed master a home mibi is drawn from.
 // The cuts are made by tools/companion-cut.py into prototypes/ui/assets/masters/cuts/ (228x234 for the large rider, 96x88 for the row) and named like their masters:
 //   cut-<adult|juvenile>-<SNN>[-<tint>-<shade>][-lay-<marking>]-<228x234|96x88>.png
 // The picker follows the Station's coatMaster order (stands.mjs): the coat with its marking, else the coat alone, else the kind's painted stand. It only chooses a name from the cuts that exist (index.json),

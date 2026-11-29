@@ -261,7 +261,7 @@ import { fetchOk, loadImg } from "./src/render/fetchretry.mjs";
 import { TAB, TAG, findTabY, rectsMeet, tabPointer, tabRect } from "./src/render/cues.mjs";
 import { POSE, CR_MOVING } from "./src/render/creature-poses.mjs";
 import { readPixels } from "./src/render/pngdecode.mjs";
-// Every exact-colour read of a picture goes through the file's own bytes (src/render/pngdecode.mjs), never a canvas read-back a browser may colour-manage or farble (bug 68).
+// Every exact-colour read of a picture goes through the file's own bytes (src/render/pngdecode.mjs), never a canvas read-back a browser may colour-manage or farble.
 const canvasPx = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const cg = c.getContext('2d'); cg.drawImage(im, 0, 0); return { width: im.width, height: im.height, data: cg.getImageData(0, 0, im.width, im.height).data }; };   // the fallback only: no DecompressionStream
 const pixelsOf = url => readPixels(url, { canvas: canvasPx });
 import { catalogue, coreSet, decodeExact, paletteTable, placeLayers } from "./src/render/atlas.mjs";
@@ -1755,7 +1755,7 @@ function callReport(lay, P) {
 }
 // The fog over a place on the map: 2 you have never been into it, 1 you have been in and not found it, 0 found, not a place, or not seen.
 const cellFog = c => seenFog(S.seen, c, passable(c) && G.land[c] !== L.WATER && !(G.gen && !G.comp[c]));
-// A reach-view cell's light table: a place never been into is one step darker (the dark table, solid: dots over the level tint's pale greens read grey on a phone, lead 2026-11-08);
+// A reach-view cell's light table: a place never been into is one step darker (the dark table, solid: dots over the level tint's pale greens read grey on a phone);
 // been in is full colour under light dots; found is clear; unvisited ground with no place (open water, cliff) keeps the fade; the storm's dark table over all.
 const reachRm = c => (!S.seen.been[c] && !passable(c)) ? 4 : ((S.exp && S.exp.storm && stormCovers(c % MW)) || cellFog(c) === 2) ? 1 : 0;
 const FOGV = { n: FOG_NOT_BEEN, b: FOG_BEEN };   // the dot levels, a plain object so a still can try other values
@@ -1787,7 +1787,7 @@ function leftItemsAll(c) {
 function leftCounts(c) { const n = Object.fromEntries(FINDS.map(k => [k, 0])); for (const it of leftItems(c)) n[it.k]++; return n; }
 function leftTotal(c) { return leftItems(c).length; }
 // What is left, each kind with the way to its nearest one from where you stand: "a pod east, a warm stone north-west".
-const LEFT_WORDS = { pod: ['a pod', 'pods'], charge: ['a charged stone', 'charged stones'], warm: ['a warm stone', 'warm stones'], dew: ['a full cup', 'full cups'], tuft: ['a tuft', 'tufts'], strike: WORDS.strike.left, slab: ['a pushed slab', 'pushed slabs'], fruit: ['fruit', 'fruit'], slabU: ['a slab to push', 'slabs to push'] };   // [copy] slab: editorial, bus 3d8754; fruit, slabUnpushed: editorial, bus 2dd0bb (first-pod-fix-1)
+const LEFT_WORDS = { pod: ['a pod', 'pods'], charge: ['a charged stone', 'charged stones'], warm: ['a warm stone', 'warm stones'], dew: ['a full cup', 'full cups'], tuft: ['a tuft', 'tufts'], strike: WORDS.strike.left, slab: ['a pushed slab', 'pushed slabs'], fruit: ['fruit', 'fruit'], slabU: ['a slab to push', 'slabs to push'] };   // [copy] slab: editorial, bus 3d8754; fruit, slabUnpushed: editorial, bus 2dd0bb
 // The way to one takeable from where you stand: " close by", " west", " in the cave".
 function wayTo(near, P) { const dx = near.x - P.x, dy = near.y - P.y;
   return near.cave ? ' in the cave' : cheb(near, P) <= 2 ? ' close by' : ' ' + (dirWord(dx, dy, Math.max(Math.abs(dx), Math.abs(dy))) || 'close by'); }
@@ -1796,7 +1796,7 @@ function nearestTake(c, P) {
   const its = leftItems(c); if (!its.length || !P) return null;
   const near = its.reduce((a, b) => cheb(a, P) <= cheb(b, P) ? a : b); return LEFT_WORDS[near.k][0] + wayTo(near, P);
 }
-// first-pod-fix-1 (3): the Call's report also lists the fruit in sight (a full bush, fruit on the ground) and a slab not yet pushed; the pips and counts stay the finds'
+// the Call's report also lists the fruit in sight (a full bush, fruit on the ground) and a slab not yet pushed; the pips and counts stay the finds'
 function callExtras(c) {
   const key = String(c), lay0 = layout(key), out = leftItemsAll(c).filter(i => i.k === 'fruit'); if (!passable(c)) return out;
   for (const f of lay0.feats) if (f.kind === 's' && !fs(key, f.id).moved && fs(key, f.id).left == null && isSeen(key, f.x, f.y) && (lay0.cave || reachableTile(lay0, f.x, f.y))) out.push({ k: 'slabU', x: f.x, y: f.y });
@@ -2684,7 +2684,7 @@ function enterPatchBuilt() {
   ex.entered = ex.entered || []; const firstIn = !ex.entered.includes(ex.pos); if (firstIn) ex.entered.push(ex.pos); tripPlace(ex, groundName(G.land[ex.pos], false));
   noteTier(ex, lay); clearSkull(key);
   RT.view = null;
-  const back = spotBack(lay, key), e = back || entryPoint(lay, key, ex.lastDir); LAND = null; ALONG = null; delete ex.spot;   // owner #176: back into the place he left for the map, he stands where he stood
+  const back = spotBack(lay, key), e = back || entryPoint(lay, key, ex.lastDir); LAND = null; ALONG = null; delete ex.spot;   // back into the place he left for the map, he stands where he stood
   ex.patch = { key, x: e.x, y: e.y, dir: back ? back.dir : ex.lastDir || 'up', noise: 'creep' }; walkSeen(); S.ui.swap = null; ex.ptTagUntil = ex.actions + 3;
   placePartnerNear(key, ex.patch);
   S.phase = 'patch'; recordSigns(ex.pos); transition();
@@ -2807,7 +2807,7 @@ function patchStepRun(dir, mode) {
     else if (o.type === 'tile' && (o.t === T.WADE || o.t === T.SCREE)) softBump(o.t);
     else if (o.type === 'tile' && o.t === T.BANK && !canBank()) softBump(o.t);
     else if (o.type !== 'tile' && o.type !== 'cr' && !isSeen(key, x, y)) fxMsg('Something is there under the veil · ))) Call to see');
-    else fxMsg(blockWords(layout(key), x, y, o));   // every other refusal says why too (bug #14: a slab with no art yet blocked with no word)
+    else fxMsg(blockWords(layout(key), x, y, o));   // every other refusal says why too (a slab with no art yet blocked with no word)
     return;
   }
   const prevP = { x: P.x, y: P.y }; P.x = x; P.y = y; walkSeen(); lineWords(layout(key), P);
@@ -2881,7 +2881,7 @@ function crossReason(a, dir, base, tiles) {   // base: the side's own kind only,
   if (!base) { const ts = tileSide(a, dir); if (ts && !ts.open) return cliffMapWords(a, dir); }
   return null;
 }
-// Walk B3: an opening never promises a way that is closed. At entry each opening of a baked place is one of four kinds, from crossReason for that side:
+// an opening never promises a way that is closed. At entry each opening of a baked place is one of four kinds, from crossReason for that side:
 // open (nothing), range (past the Probe's reach: the map's dashes and a fade, the tiles past the line not walked), gate (mud, scree, a bank: a partner crosses, as before),
 // closed (wide water, a cliff, the map's edge: the adapter draws the opening's closed look, a thicket, and never arrives there (closedSidesOf); a closed opening that reaches
 // this list anyway still blocks its tiles). The range follows ex.range, so the
@@ -2910,7 +2910,7 @@ function applyLines(lay) {
   for (const [i, t] of lay.lineSaved || []) lay.tiles[i] = t;   // the last visit's blocks come off
   lay.lineSaved = []; lay.lines = { cells: new Map(), ops: [] };
   for (const o of lay.openings || []) {
-    const k = openingKind(lay, o); if (k.kind !== 'closed') continue;   // (reach-build-1) a range side blocks nothing: a place of the square is open to its own edges; the refusal is the step across
+    const k = openingKind(lay, o); if (k.kind !== 'closed') continue;   // a range side blocks nothing: a place of the square is open to its own edges; the refusal is the step across
     lay.lines.ops.push({ ...o, ...k }); blockLine(lay, lineCells(lay, o, false), k);
   }
   // Nothing to take, strike or read lies in the wash or past a band (owner walk notes 14, 26-28): such a thing waits out of the place's list while its tile is under a line, and comes back when the line draws back.
@@ -3130,7 +3130,7 @@ function patchAction() {
   const fruit = ex.carry === 'fruit';
   // a veiled tile: you can walk the ground you see, but what stands on it is unknown until a Call
   if (o && o.type !== 'tile' && o.type !== 'pt' && o.type !== 'cr' && !(o.type === 'fruit' && o.fr.put) && !isSeen(key, f.x, f.y))
-    return { label: edgeStepCrosses() ? '' : 'Veiled · Call to see', run: null };   // edge-cost-line-fix-3: facing the edge, the front is the next place the edge line already names; this ✓ does nothing, so its label yields to the line (UI 04:28: 'Call to see' alone still left no room at 390)
+    return { label: edgeStepCrosses() ? '' : 'Veiled · Call to see', run: null };   // facing the edge, the front is the next place the edge line already names; this ✓ does nothing, so its label yields to the line (UI 04:28: 'Call to see' alone still left no room at 390)
   if (o && o.type === 'cr') {
     // before identification one neutral label, whatever it eats: no diet leaks, and nothing is offered
     if (!S.known.includes(o.c.sp) && !o.c.ind) return !fruit && inSight(f.x, f.y) && (o.c.ease | 0) < 3 ? { label: campLabel(WORDS.ease.keep, WORDS.ease.keepTo), run: () => keepStill(o.c) } : { label: 'Unknown creature', run: null };   // beside one he has not met and that is no individual, ✓ keeps still as beside a Loika (keepStill reads no ind), never a ✓ that does nothing
@@ -3424,7 +3424,7 @@ function offer(c) { if (darkRefuse()) return;
   } else { c.st = 'alert'; c.t = 1; c.go = 1; fxSign('bubbleNotice'); }
   advance('patch', { noise: 'act' });
 }
-// The Call is not cut at the place's edge (owner 11-17, #49): the finds of the places next door (the eight round this one) that lie inside the Call's circle, drawn in this place's tile
+// The Call is not cut at the place's edge: the finds of the places next door (the eight round this one) that lie inside the Call's circle, drawn in this place's tile
 // coordinates, are lit too, but only in a place the Probe's reach holds. A pod is read from the pod list (no place is built for it); a feature (stone, crack) only where that place's
 // layout is already made, so the Call never generates a place. cue entries carry nk (the neighbour's key) and ax, ay (the find's own tile there).
 // The Call also lifts the part of its circle inside a cell next door that the Probe's reach names (owner #49: "explore the adjacent place"), land or water by one rule (owner 11-28: "water reveals
@@ -3474,7 +3474,7 @@ function callPlace() { if (darkRefuse()) return;
   }
   let nextDoor = false, nextFound = 0;
   if (!lay.cave) nextDoor = callNextDoor(P, lay, reach);   // and lifts the veil of the strip it covers there (the finds below read it)
-  if (!lay.cave) { nextFound = nextDoorFinds(P, lay, reach, cue); found += nextFound; }   // the wave goes on past the place's edge, cut only by the Probe's reach (owner #49)
+  if (!lay.cave) { nextFound = nextDoorFinds(P, lay, reach, cue); found += nextFound; }   // the wave goes on past the place's edge, cut only by the Probe's reach
   let lifted = null;
   if (!lay.cave) { lifted = callLift(key, P.x, P.y, reach); checkWalked(); }
   FX.pulse = { x: P.x, y: P.y, at: NOW, r: reach, key, lifted };   // the ring sweeps out over 300 ms and the veil lifts as it passes
@@ -3491,7 +3491,7 @@ function callPlace() { if (darkRefuse()) return;
     const lp = S.pods.find(q => q.k === key && !q.h && q.x >= 0 && isSeen(key, q.x, q.y));
     if (lp && !found) { lp.out = 1; fxGlint(lp.x, lp.y, 350); cue.push({ x: lp.x, y: lp.y }); }   // a pod still lying here glints again, so a beat always leads somewhere
     for (const q of S.pods) if (q.k === key && !q.h && q.x >= 0 && isSeen(key, q.x, q.y)) q.out = 1;   // announced pods keep the dotted outline until taken
-    { const rep = nextDoor ? WORDS.callNextDoor(nextFound) : callReport(lay, P); if (rep) fxMsg(rep, found ? 1 : 2); }   // a Call that reached next door says so (editor 11-24, #143)
+    { const rep = nextDoor ? WORDS.callNextDoor(nextFound) : callReport(lay, P); if (rep) fxMsg(rep, found ? 1 : 2); }   // a Call that reached next door says so
   }
   if (digNow && !ex.ending) dig();
 }
@@ -5314,7 +5314,7 @@ function fogEdgeArt(m) { return art('fe' + m, () => { const pb = new PB(CELL, CE
 const BAYER = BAYER4;
 function ditherArt(w, h, col, level) { return art('dz' + w + 'x' + h + col + level, () => { const pb = new PB(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (BAYER[(y & 3) * 4 + (x & 3)] < level) pb.set(x, y, C[col]); return pb; }); }
-// A fog puff (#154): a seeded blob of the fog table's lightest tone (PUFF_TONE), its dots on the SCREEN's Bayer grid: baked per phase of its origin (px & 3, py & 3), so the dots stay put as the outline drifts.
+// A fog puff: a seeded blob of the fog table's lightest tone (PUFF_TONE), its dots on the SCREEN's Bayer grid: baked per phase of its origin (px & 3, py & 3), so the dots stay put as the outline drifts.
 function puffArt(i, px, py) { const ax = px & 3, ay = py & 3; return art('puff' + i + '_' + ax + ay, () => { const { w, h } = puffSize(i), pb = new PB(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (BAYER[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puffShare(i, x, y)) pb.set(x, y, C[PUFF_TONE]);
   return pb; }); }
@@ -6371,7 +6371,7 @@ function drawReachGrid(x0) {
     const X = s0.x - r + i, Y = s0.y - r + j; if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue; const c = Y * MW + X; if (!reach.has(c)) continue;
     const px = x0 + i * pitch, py = y0 + j * pitch;
     if (c === ex.pos) R(px - 1, py - 1, d + 2, d + 2, C.amber);
-    if (c === ex.pos) R(px, py, d, d, C.orange);   // you are here: the player's orange, drawn last so no state fill covers it (owner 11-17, #39 #53)
+    if (c === ex.pos) R(px, py, d, d, C.orange);   // you are here: the player's orange, drawn last so no state fill covers it
     else if (gatedCell(c)) { R(px, py, d, d, C.stone); if (big) R(px + 1, py + 1, 1, 1, C.ink); R(px + (big ? 1 : 0), py, 1, 1, C.ink); }   // hollow with a notch: behind a gate
     else if (explored(c)) R(px, py, d, d, C.mint);
     else if (big) { R(px, py, 3, 3, C.stone); R(px + 1, py + 1, 1, 1, C.ink); }
@@ -6475,7 +6475,7 @@ function windMarkImg(dir) {
 const windNowWord = () => { const ex = S && S.exp; if (!ex || S.phase !== 'patch' || !ex.patch) return null; const lay = layout(ex.patch.key); return lay.cave ? null : windAt(S.seed, lay.cell, S.day.spent); };
 function lineWx() {
   const ex = S && S.exp; if (!ex || (S.phase !== 'map' && S.phase !== 'patch')) return null;
-  const lvl = stormLevel(), fog = fogNear(), wind = windNowWord(); if (!lvl && !fog && !wind) return null;   // walk W3: the wind of the land joins the conditions slot, in [copy] words until the art director signs a mark (rule 18)
+  const lvl = stormLevel(), fog = fogNear(), wind = windNowWord(); if (!lvl && !fog && !wind) return null;   // the wind of the land joins the conditions slot, in [copy] words until the art director signs a mark (rule 18)
   return { lvl, dir: ex.storm ? ex.storm.dir : 0, fog, fdir: fog ? ex.fog.dx : 0, wind };
 }
 function drawWx(w, x, y, word) {
@@ -7342,7 +7342,7 @@ function caseCells() {
   for (let i = 0; i < np; i++) cells.push({ k: 'pod', i, x: 40 + i * (2 * r + 12), y: 228 - r, w: 2 * r, h: 2 * r, r });
   ['e', 'd', 's'].forEach((s, i) => cells.push({ k: 'sup', s, x: 222 + i * 66, y: 198, w: 56, h: 60 }));
   for (let i = 0; i < SATCHEL; i++) cells.push({ k: 'smp', i, x: 36 + (i % 4) * 96, y: 270 + Math.floor(i / 4) * 68, w: 88, h: 60 });
-  if (S.exp) cells.push({ k: 'fru', i: 0, x: 36, y: 506, w: 88, h: 30 });   // first-pod-fix-1 (5): the Fruit slot, on a walk
+  if (S.exp) cells.push({ k: 'fru', i: 0, x: 36, y: 506, w: 88, h: 30 });   // the Fruit slot, on a walk
   return cells;
 }
 const caseKeyOf = c => c.k + ':' + (c.k === 'sup' ? c.s : c.i);
@@ -7662,7 +7662,7 @@ function drawSealed() {
   else if (r.sealed) { text(clipText('Sealed', 410, 3), 22, y, C.bone, 3); y += 34; L('Expedition ' + r.n + ' · ' + sealedWords(r.sealed, ' and ', 'supplies'), C.fog); if (r.yield) L(yieldLine(r.yield), C.fog); else y += 2; }
   else if (r.kept) { text(clipText('Bay full', 410, 3), 22, y, C.amber, 3); y += 34; L('Your finds stay in the hold, unsealed.', C.fog); if (r.yield) L(yieldLine(r.yield), C.fog); L('A break would lose them.', C.fog); y += 10; }
   else { const E = FIRST_TEXT.empty, ld = r.lead;   // an empty walk: one headline and one line that point on, never "nothing"
-    if (firstWalk()) {   // W5: until the first pod is home the card points at her, never at a pod that is not there
+    if (firstWalk()) {   // until the first pod is home the card points at her, never at a pod that is not there
       const op = ownPodLying(); text(clipText(op ? FIRST_TEXT.goal.pod(op.of) : waysLine(metBest()), 410, 3), 22, y, C.bone, 3); y += 34;
       if (op && ld && ld.pod) L(E.where(ld.land, ld.dir), C.fog); }
     else {
@@ -8092,8 +8092,8 @@ function peekStart() {
   peek.on = true; RT.view = { kind: 'peek', key: S.exp.patch.key, at: performance.now() };
 }
 function peekEnd() { clearTimeout(peek.timer); peek.timer = null; if (peek.on && RT.view && RT.view.kind === 'peek') RT.view = null; peek.on = false; }
-// A quick press of Call is the Call only; the whole-place view opens only on a long press (owner 2026-11-20: "if i quick press C, it takes me to the zoomed out map, that should only happen with a long press").
-// No exception: a short Call is ALWAYS a Call, on every tile, edge or not (owner #143: "hero position has nothing to do with the behavior of a call"); the zoom-out is the long press, always.
+// A quick press of Call is the Call only; the whole-place view opens only on a long press.
+// No exception: a short Call is ALWAYS a Call, on every tile, edge or not; the zoom-out is the long press, always.
 // The edge peek (bug #58): an arrow held PANPEEK_WAIT ms against a step that is refused slides the view that way, as far as the call-hold view reaches (the place and half of the
 // neighbour), holds while the key is held, and eases back on release. Free: nothing in S changes, no turn passes, the pawn stays on its tile, the veil is never lifted
 // (the neighbours draw as the call-hold draws them, veiled as they stand). Another key ends it, then acts as usual. Reduced motion: a cut out and a cut back.
@@ -8120,15 +8120,15 @@ function panTick() {   // each frame: the wait is over and the key still down: t
   else if (!PAN.rel && !HELD.includes(PAN.dir)) panEnd();   // the key came up unseen (a blur, a lost pointer)
 }
 // How far the view may slide, in page pixels from the camera c0: its edge ends half a place beyond the place's edge, as the call-hold view's does.
-const PAN_MARGIN = 72;   // [tune] the pawn keeps this many px (1.5 tiles) clear of the view's edge on the far side of the slide (owner note, 11-19: "you lose sight of the hero")
+const PAN_MARGIN = 72;   // [tune] the pawn keeps this many px (1.5 tiles) clear of the view's edge on the far side of the slide
 function panOffset(lay, c0, hero) {
   const f = panFrac(); if (!f) return { x: 0, y: 0 };
-  const d = PAN.dir, whole = (o) => ({ x: Math.round(o.x) + 0, y: Math.round(o.y) + 0 });   // whole pixels: the ground cache cuts its window by row (sy * W + x), and a fractional camera y shears the picture sideways (owner notes 11-19, 11-20)
+  const d = PAN.dir, whole = (o) => ({ x: Math.round(o.x) + 0, y: Math.round(o.y) + 0 });   // whole pixels: the ground cache cuts its window by row (sy * W + x), and a fractional camera y shears the picture sideways
   return whole(panRaw(lay, c0, hero, f, d));
 }
 function panRaw(lay, c0, hero, f, d) {
   // full reach: the place's edge in the held direction sits across the middle of the view, so half is your place and half the neighbour
-  // (the designer's "your place plus half the neighbour", UI desk 11-18); an edge already in the near half needs no slide.
+  // (the designer's "your place plus half the neighbour"); an edge already in the near half needs no slide.
   // The slide stops short of the reach when it would carry the pawn (hero: its centre in view px) out of the view: it keeps PAN_MARGIN in.
   const cap = (reach, room) => Math.max(0, Math.min(reach, room));
   if (d === 'up') return { x: 0, y: -f * cap(c0.y + VIEW_H / 2, VIEW_H - PAN_MARGIN - hero.y) };
@@ -8450,7 +8450,7 @@ const startLoads = () => {
   loadLogSketch();
   loadDayArt();   // the six part-of-day pictures for the top bar
   loadCardArt(u => pixelsOf(vurl(u)));   // the dusk, night and dawn cards
-  loadHudArt();   // W6a: the light, the carry ring and the target line's signed frames
+  loadHudArt();   // the light, the carry ring and the target line's signed frames
   loadPlaces();   // the places kit: the tile set, the terrain layers and the edge veil that generator 7's cells are drawn with
 };
 if (RT.artHold) REL.ready.then(startLoads); else startLoads();   // in the page the release number is read first, so every fetch carries it

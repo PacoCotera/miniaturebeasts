@@ -2,7 +2,7 @@
 // touching the page. Pure data and small pure functions. "Heart" is never player text; dew is never water and never refills; a storm is never a gift or a danger.
 export const WORDS = {
   // where you are (bottom line, Call report, band, map line, Probe tile)
-  callNextDoor: n => n === 0 ? 'The Call lifted the land next door · no finds' : 'The Call lifted the land next door · ' + n + (n === 1 ? ' find' : ' finds'),   // design b699da, editorial 365ae9 (owner #136): never 'nothing there' when land was lifted
+  callNextDoor: n => n === 0 ? 'The Call lifted the land next door · no finds' : 'The Call lifted the land next door · ' + n + (n === 1 ? ' find' : ' finds'),   // design b699da, editorial 365ae9: never 'nothing there' when land was lifted
   explored: 'explored', left: 'nothing left to take', leftN: n => n + ' to take', moreN: n => n + ' more to take',
   nothingSeen: 'nothing in sight to take',
   band: { unexplored: 'not explored yet', podWaits: n => n === 1 ? '1 pod waits there' : n + ' pods wait there' },
@@ -12,18 +12,18 @@ export const WORDS = {
   slabTake: { mat: 'Pick up the Essence', find: 'Pick up the find' },   // [copy] editorial (bus b3562f, row slab.take): ✓ on the old tile of a pushed slab, what lay under it; 19 characters max
   // refusals and counts against the cap (the thing stays where it is, nothing is spent)
   refuse: {
-    dew: cap => 'Your Essence is full (' + cap + ' of ' + cap + ') · the cup keeps its dew', charge: cap => 'Your Energy is full (' + cap + ' of ' + cap + ') · the stone keeps its charge',   // [copy] owner notes #75 #76: the 20 is his hold, not the stone's
+    dew: cap => 'Your Essence is full (' + cap + ' of ' + cap + ') · the cup keeps its dew', charge: cap => 'Your Energy is full (' + cap + ' of ' + cap + ') · the stone keeps its charge',   // [copy] the 20 is his hold, not the stone's
     tuft: cap => 'Your Essence is full (' + cap + ' of ' + cap + ') · the tuft stays where it is',
   },
   pressNoRoom: (n, cap) => 'Essence ' + n + ' of ' + cap + ' · no room to press the fruit',
-  pressLost: cap => 'Essence full (' + cap + ' of ' + cap + ') · the rest is lost',   // [copy] owner note #15: a press with room for 1 fills to the cap
+  pressLost: cap => 'Essence full (' + cap + ' of ' + cap + ') · the rest is lost',   // [copy] a press with room for 1 fills to the cap
   stoneKeeps: 'the stone keeps the rest',
-  full: (supply, cap, keeps) => 'Your ' + supply + ' is full (' + cap + ' of ' + cap + ') · ' + (keeps || 'the Probe holds no more'),   // [copy] owner note #75: said the same way as the refusal
+  full: (supply, cap, keeps) => 'Your ' + supply + ' is full (' + cap + ' of ' + cap + ') · ' + (keeps || 'the Probe holds no more'),   // [copy] said the same way as the refusal
   // pressing fruit (✓ labels and the bump line)
   press: { stone: 'Press fruit on the stone', tree: 'Press fruit on the tree', dim: 'Press on a stone or tree', bump: 'Press fruit on a stone or tree · or put it down' },
-  // [copy] the HUD line when a step in a place is refused and nothing else says why (placeholders say the meaning only; bug #14)
+  // [copy] the HUD line when a step in a place is refused and nothing else says why (placeholders say the meaning only)
   block: { stone: 'Stone · in the way', tree: 'Tree · in the way', water: 'Water · no way across', rock: 'Steep rock · no way over', slab: 'A slab · in the way', thing: 'In the way', mibi: 'A mibi is there', partner: 'Your partner is there', pod: 'A pod is there' },
-  // [copy] the notice line (lock-playtest-world, owner 2026-11-10 20:18), three slots left empty for the copywriter: saveFailed is shown while a save cannot be written (storage full, a private window, blocked)
+  // [copy] the notice line, three slots left empty for the copywriter: saveFailed is shown while a save cannot be written (storage full, a private window, blocked)
   // until a save works again; landChanged while the save names a land (REALM_REV) other than the one this build makes; pageBroke when the page breaks, given the build number from build.json (an empty slot still shows it).
   notice: { saveFailed: "Can't save · leaving loses your game", landChanged: '', pageBroke: build => '' },
   startMorning: 'A Loika comes here in the morning',   // [copy] the first glint of the first set-out: a named Loika's own place (w5-day1-start-1)
@@ -49,9 +49,9 @@ export const WORDS = {
 // [copy] The wild Loika's haunts, in the bottom line beside its name (walk W2; the book's page on the Loika's routines: a friend on the walk, never a claim past the sight)
 WORDS.haunt = { reed: 'at the reeds', shore: 'at the water', sweep: 'in the tall grass', grove: 'in the shade', outcrop: 'on the lookout' };
 
-// [copy] W3, ease and the carry (walk-design-1 W3): every line is a working word for the copywriter (placeholders say the meaning only).
+// [copy] ease and the carry: every line is a working word for the copywriter (placeholders say the meaning only).
 WORDS.ease = {
-  fed: 'fed',   // her stage word once he has fed her today (habits-out-build-1)
+  fed: 'fed',   // her stage word once he has fed her today
   stage: ['grazing', 'ears up', 'watching', 'gone'],   // her four stages, said under her name
   stirred: 'She stirred · ears up, still curled',   // [copy] night step 5: a sleeper's first heard step only stirs her
   heard: n => n ? n + ' heard that · she is watching' : 'It heard that · it is watching', heardTwice: n => n ? n + ' heard that again · she is going' : 'It heard that again · it is going', gone: n => n ? n + ' has gone from here for the day' : 'It has gone from here for the day', settled: n => n ? n + ' settles again' : 'It settles again',
@@ -68,9 +68,9 @@ WORDS.ease = {
   keepTo: part => 'Keep still · until ' + part,   // [copy] at camp by day a hold runs to the next part of day
   waitTo: part => 'Wait · until ' + part,   // [copy] the menu's Wait at camp by day
   ctx: 'keep still, and see what it does',
-  wildKind: kind => 'a wild ' + kind,   // owner note #111: a named wild one, her kind not yet identified: the bar says what the name is
+  wildKind: kind => 'a wild ' + kind,   // a named wild one, her kind not yet identified: the bar says what the name is
 };
-// [copy] wild-life-build-3: the one line when a wild Loika's act starts (graze, sniff, groom, look up); the plant is what she is at. Working words for editorial; no prompt, no counter.
+// [copy] the one line when a wild Loika's act starts (graze, sniff, groom, look up); the plant is what she is at. Working words for editorial; no prompt, no counter.
 const PLANT_THE = { flowers: 'the flowers', tufts: 'the clover', clump: 'the tall grass', shrub: 'the shrub', bush: 'the bush' };
 WORDS.beat = {
   graze: (n, cls) => n + ' nibbles ' + (PLANT_THE[cls] || 'the clover'),
@@ -78,13 +78,13 @@ WORDS.beat = {
   groom: n => n + ' grooms her tail',
   look: n => n + ' looks up at you',
 };
-// [copy] W4, habits that play and the notes they give (walk-design-1 W4; the range rule 3A and 3B): working words for the copywriter; the voice is a friend on the walk, never a claim past the sight.
+// [copy] habits that play and the notes they give (the range rule 3A and 3B): working words for the copywriter; the voice is a friend on the walk, never a claim past the sight.
 WORDS.habit = {
-  name: { shake: 'shaking dry', calm: 'calming a wary one', sleep: 'curling up to sleep', still: 'keeping still' },   // still [copy]: a note of her with no habit in play (habits-out-build-1); editorial's wording to confirm
+  name: { shake: 'shaking dry', calm: 'calming a wary one', sleep: 'curling up to sleep', still: 'keeping still' },   // still [copy]: a note of her with no habit in play; editorial's wording to confirm
   // the tell, then the four beats (editorial's page the editorial page on her habits section 1)
   tell: { shake: 'her nose lifts · the rain is thinning', calm: 'she stops · ears up, her head turns', sleep: 'she walks a small circle' },
   beat: {
-    shake: ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],   // [copy] last beat: no tuft is left (habits-out-build-1); editorial's wording to confirm
+    shake: ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],   // [copy] last beat: no tuft is left; editorial's wording to confirm
     calm: ['she stops and looks', 'she sits a little lower', 'the wary one\'s startle drops', 'it comes closer'],
     sleep: ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows'],
   },
@@ -103,7 +103,7 @@ WORDS.habit = {
   range: { far: 'from far', mid: 'from mid range', near: 'from near' },
   sampleName: { tuft: 'tuft', whisker: 'whisker', claw: 'shed claw' },
 };
-// [copy] signed 11-24 (the editor, bus 20c7828214): the watch view and the field card (picture 04 and 05, the rule gives by range).
+// [copy] the watch view and the field card (picture 04 and 05, the rule gives by range).
 WORDS.watch = {
   head: name => 'Watching ' + name,
   tiles: n => n + (n === 1 ? ' tile' : ' tiles'),
@@ -112,10 +112,10 @@ WORDS.watch = {
   note: 'Note', leave: 'leave',   // the bottom line: ✓ Note, ← leave
   card: 'Field note', keep: 'Keep', back: 'back to her', data: '+1 Data',
   sampleTaken: item => 'You took a ' + item + ' · it goes home in the Case', sampleNone: 'No sample', sampleCome: 'get within 2 tiles for a sample',
-  onPage: name => 'on ' + name + '’s page',   // the field card's line, back now her page exists (her-page-ui-1; withheld by owner bug #118 until then)
+  onPage: name => 'on ' + name + '’s page',   // the field card's line
   cardLine: 'Kept in the Log',
 };
-// [copy] her page (her-page-ui-1): the editor's final strings, her-page-canon-1 section 2. Every row shows only what he has been shown.
+// [copy] her page: the editor's final strings, her-page-canon-1 section 2. Every row shows only what he has been shown.
 WORDS.her = {
   row: name => name + ' · her page', logOk: 'Her page', open: 'Her page',
   watchLine: ['▲▼ closer · ▶ her page', '▶ her page'], others: '◀▶ others met', backTo: 'back',
@@ -125,7 +125,7 @@ WORDS.her = {
   inCase: 'in the Case', home: 'gone home', pod: where => 'Her young · a pod ' + where, podBed: 'at her bed',
   keeps: 'Where she keeps', bed: 'her bed',
 };
-// [copy] W4 round 2: her prints at a haunt she has left (walk-design-1 3A): working words for the copywriter. The message says when she was there; the label is the ✓ at the prints.
+// [copy] her prints at a haunt she has left (walk-design-1 3A): working words for the copywriter. The message says when she was there; the label is the ✓ at the prints.
 WORDS.prints = {
   read: 'Read her prints', readCtx: 'read the prints she left',
   when: { dawn: 'at first light', morning: 'this morning', midday: 'at midday', afternoon: 'this afternoon', dusk: 'at dusk', night: 'in the night' },
@@ -138,7 +138,7 @@ WORDS.prints = {
   leftAt: { dawn: 'at first light', morning: 'in the morning', midday: 'at midday', afternoon: 'in the afternoon', dusk: 'at dusk', night: 'at nightfall' },
   page: ' · her page has it',   // editorial's key (approved still p-5b): the read is on her page
 };
-// [copy] W5 (walk-design-1): an empty haunt's drop, a wild one's own pod, the end of anonymous pods: working words for the copywriter.
+// [copy] an empty haunt's drop, a wild one's own pod, the end of anonymous pods: working words for the copywriter.
 WORDS.w5 = {
   ownTag: name => name + "'s young",
   shedTuft: verb => ' · it left a tuft',
@@ -146,7 +146,7 @@ WORDS.w5 = {
 };
 // [copy] the wind of the land, said in the bottom line's conditions slot until the art director signs a mark (rule 18): it blows toward the named way
 WORDS.windShort = { N: 'wind N', E: 'wind E', S: 'wind S', W: 'wind W' };
-// [copy] EDITORIAL (#147, bus 08:35 MX): the target line in the walk's top row. dir is dirWord's full word ('west', 'north-west') or 'here'; fits(str) says whether a string fits the band.
+// [copy] EDITORIAL (bus 08:35 MX): the target line in the walk's top row. dir is dirWord's full word ('west', 'north-west') or 'here'; fits(str) says whether a string fits the band.
 // Full: 'Sorrel · last seen west, in the meadow'; short (when the full does not fit, or no place): 'Sorrel · last seen west'; 'here': 'Sorrel · last seen here'; no dir: 'Sorrel · last seen in the meadow'.
 WORDS.target = { line: (name, where, dir, fits) => {
   const seen = name + ' · last seen';
@@ -155,15 +155,15 @@ WORDS.target = { line: (name, where, dir, fits) => {
   const short = seen + ' ' + dir, full = where ? short + ', in the ' + where : short;
   return !where || (fits && !fits(full)) ? short : full;
 } };
-// [copy] WORKING WORDS (edge-cost-line-fix-1, owner 2026-11-25 "ok"): the bottom line while the next step crosses into the next place; n is DAY.mapStep. The editor's final string replaces it.
+// [copy] WORKING WORDS: the bottom line while the next step crosses into the next place; n is DAY.mapStep. The editor's final string replaces it.
 WORDS.edgeStep = n => n + ' light to the next place';
-// [copy] WORKING WORDS (reveal-build-1): the line when a map step's new ring ends on a find; editorial's reveal.find. The editor's final string replaces it.
+// [copy] WORKING WORDS: the line when a map step's new ring ends on a find; editorial's reveal.find. The editor's final string replaces it.
 WORDS.reveal = { find: 'the ring ends on a find' };
 
-// The realm's day (walk-design-1 W1, owner 2026-11-19 16:2x): light counted in actions, six parts of day (*greybox* numbers, the owner's to tune). The world turns only at the night's end.
+// The realm's day: light counted in actions, six parts of day (*greybox* numbers, the owner's to tune). The world turns only at the night's end.
 // Pure: the page and the bots read the same table.
 export const DAY = {
-  light: 600,   // day-pace-build-1 (owner 2026-11-23: "yes on the 600 action day"; night shorter than the rest): a whole place is walked in one long part
+  light: 600,   // ("yes on the 600 action day"; night shorter than the rest): a whole place is walked in one long part
   mapStep: 10,   // *greybox*: a step across the map moves the clock this far (a step in a place, a Wait and keeping still move it 1)
   parts: [['dawn', 50], ['morning', 150], ['midday', 150], ['afternoon', 150], ['dusk', 50], ['night', 50]],   // lengths in light; they add up to `light`
 };
@@ -184,10 +184,10 @@ export function clockToNext(spent) {
   const s = Math.max(0, spent | 0), nightAt = DAY.light - DAY.parts[DAY.parts.length - 1][1];
   return s < nightAt ? nightAt - s : Math.max(0, DAY.light - s);
 }
-// [copy] her-fruit-build-1 (editorial's canon-her-page strings): the fruit from the hand of a named wild Loika
-// [copy] working words (bug179-hand-fruit-5): the dim line says what to do.
+// [copy] (editorial's canon-her-page strings): the fruit from the hand of a named wild Loika
+// [copy] working words: the dim line says what to do.
 WORDS.fruit = { offer: 'Offer fruit', refuse: 'Back off and keep still', log: name => name + ' took fruit from your hand.' };
-// The Log (companion-device-build-1): the Companion's notebook. [copy] WORKING WORDS: the copywriter's job replaces every string here.
+// The Log: the Companion's notebook. [copy] WORKING WORDS: the copywriter's job replaces every string here.
 WORDS.book = {
   title: 'Log', day: n => 'Day ' + n, earlier: 'earlier pages', field: 'field', moves: '▲▼', empty: 'Nothing written yet.',
   atFlag: 'at the flag', fromFlag: dir => dir + ' of the flag', place: p => 'the ' + p,
@@ -198,7 +198,7 @@ WORDS.book = {
   near: name => 'Crept to two steps from ' + name + '.',
   find: (name, item) => name + ' left a ' + item + '. In the case.',
 };
-// The Case (companion-case-build-1): the Companion's second face. [copy] WORKING WORDS: the copywriter's job replaces every string here.
+// The Case: the Companion's second face. [copy] WORKING WORDS: the copywriter's job replaces every string here.
 // A label tells only what the player was shown: a pod's species when known, never a trait value; "at the Station" names only the chapter the sample is for.
 WORDS.case = {
   title: 'Case', sealed: 'Sealed for home', tally: { title: 'Brought home', pods: 'pods', finds: 'finds', pages: 'pages' }, goesHome: ['It all goes home', 'when you dock'], page: 'Its page in the Log', field: 'field', pages: ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'], end: 'End expedition',
@@ -208,16 +208,16 @@ WORDS.case = {
   forStation: { coat: 'her coat', face: 'her face', 'legs-tail': 'her legs and tail' }, atStation: w => 'reads ' + w + ' at home', podAt: 'goes to the nursery',
   crateFree: 'A free place', crateFreeHow: 'End expedition seals a crate here', crateName: n => 'Crate ' + n, crateWhen: n => 'sealed · day ' + n,
   crateHas: b => { const p = (b.pods || []).length, bits = [p ? p + ' pod' + (p === 1 ? '' : 's') : '', b.e ? b.e + ' Energy' : '', b.d ? b.d + ' Data' : '', b.s ? b.s + ' Essence' : ''].filter(Boolean); return bits.join(' · '); },
-  // [copy] editorial 11-26 (PR 668): a slot with no picture shows the kind's short word; a stack's line is 'Shed claws · 9' and 'from Old, Elm and 7 more'
+  // [copy] a slot with no picture shows the kind's short word; a stack's line is 'Shed claws · 9' and 'from Old, Elm and 7 more'
   slotWord: { tuft: 'tuft', whisker: 'whisker', claw: 'claw' }, stackName: { tuft: 'Tufts', whisker: 'Whiskers', claw: 'Shed claws' },
   stackFrom: names => 'from ' + (names.length <= 3 ? (names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]) : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more'),
   cradleFree: 'Empty cradle', cradleFreeHow: 'room for a pod', placeFree: 'Empty place', placeFreeHow: 'nothing here yet',
 };
-// Riding (companion-riding-build-2): the Companion's third face, who is with you. [copy] WORKING WORDS: the copywriter's job replaces every string here.
-// Her kind, stage and what she does are the game's own words (CARE_TEXT, SPECIES); no trait value, range or hidden trait is said here. No word for tiredness (owner 2026-11-22).
+// Riding: the Companion's third face, who is with you. [copy] WORKING WORDS: the copywriter's job replaces every string here.
+// Her kind, stage and what she does are the game's own words (CARE_TEXT, SPECIES); no trait value, range or hidden trait is said here. No word for tiredness.
 WORDS.riding = {
   title: 'Riding', also: 'also riding', leads: 'leads the Probe', who: 'who rides', pages: '◀ ▶ pages', field: 'field', more: n => '+' + n,
-  rested: 'rested · she slept at camp',   // a fact, shown only when it happened (night-step-6-1); absent until then
+  rested: 'rested · she slept at camp',   // a fact, shown only when it happened; absent until then
   empty: 'No one rides', emptyHow: 'A mibi rides with you once it is home.',
 };
 // night step 4 [copy]: the three cards' words (the art director's paintings carry them when signed; until then the message-box lines stay)
@@ -246,7 +246,7 @@ WORDS.pod = {
   bayFull: n => 'Bay full · ' + n + ' wakes here at first light · dock to empty the bay',
   wokeSet: n => n + ' woke where her pod lay',   // the dawn message where she lay; none at her bed
   wokeNursery: n => n + ' woke in the nursery',
-  fruitTeach: n => 'Fruit from a bush · ' + n + ' eats from your hand', fruitTeachShort: n => n + ' eats fruit · pick it from a bush',   // [copy] editorial, bus 2dd0bb (first-pod-fix-1): a named wild Loika met, no fruit in hand
+  fruitTeach: n => 'Fruit from a bush · ' + n + ' eats from your hand', fruitTeachShort: n => n + ' eats fruit · pick it from a bush',   // [copy] editorial, bus 2dd0bb: a named wild Loika met, no fruit in hand
   eatsTeach: n => n + ' eats fruit · creep beside her while she grazes', podTeach: n => n + ' · asleep in her pod · ✓ takes her up',   // [copy] put together from canon's strings
   fed: 'Fed today', asleepPage: 'asleep in her pod', inCase: 'in the Case', goneHome: d => 'Gone home · day ' + d, goneBack: d => 'Gone back · day ' + d,
 };

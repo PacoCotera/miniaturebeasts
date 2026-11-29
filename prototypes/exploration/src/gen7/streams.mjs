@@ -1,4 +1,4 @@
-// Generator 7, F6: streams, fords and bridges in the place (world-topdown-spec-1 2.6, 4 and 8; mapgen-study-1 R5, R12, R16). The realm's stream features (features.mjs) are lists of cells; here each cell's
+// Generator 7, F6: streams, fords and bridges in the place (world-topdown-spec-1 2.6, 4 and 8). The realm's stream features (features.mjs) are lists of cells; here each cell's
 // stretch is drawn like the trail: port to port through the cell's bend point, by the same A*, on the window's tiles. Pure: it reads the realm and writes into the window's arrays it is given.
 //   flow classes   the width of a stream, 2, 3 or 4 tiles, by its flow's terciles over the realm's streams (R5); never narrower downstream, so the main stem of a joined pair is the wider
 //   pieces         per world cell, each stretch of a stream: its port in and out (side and offset along the edge, the realm's own port), width at each, its bend point
@@ -67,7 +67,7 @@ export function drawStream(t, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, f
   if (pts.length < 2) return null;
   const GH = CH + up, g = pts.map(([x, y]) => [x, y + up]), wmax = Math.max(piece.wIn, piece.wOut), rn = (x, y) => ((oy - up + y) * W + ox + x);
   const near = (x, y, m) => { for (let dy = -m; dy <= m; dy++) for (let dx = -m; dx <= m; dx++) { const X = ox + x + dx, Y = oy - up + y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && raised[Y * W + X]) return true; } return false; };
-  const wander = near(piece.bend[0], piece.bend[1] + up, 8) ? WANDER_SLOPE : WANDER;   // R16: on a slope (raised land within 8 tiles of the bend) the stream runs straighter
+  const wander = near(piece.bend[0], piece.bend[1] + up, 8) ? WANDER_SLOPE : WANDER;   // on a slope (raised land within 8 tiles of the bend) the stream runs straighter
   let all = null;
   for (const margin of [(wmax >> 1) + 2, 1, 0]) {
     all = [];

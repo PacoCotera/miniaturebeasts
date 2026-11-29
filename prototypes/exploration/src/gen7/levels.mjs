@@ -15,7 +15,7 @@ export { CW, CH };
 export const WTW = RW * CW, WTH = RH * CH;                // the realm in tiles
 export const RAISE_OFF = 12;                               // the coast: raised land begins at least twelve tiles in from the border line (the inner face of the realm's outer ring of cells, which is water)
 export const BORDER_X = CW, BORDER_Y = CH;                 // the border ring is one cell deep: its width in tiles on the west and east, its height on the north and south
-// The border line WANDERS (owner #141, #178: "water is so blocky, very long straight shores"): along each side it stands off the straight cell line by o(along) tiles, -COAST_IN..COAST_OUT (positive: the sea reaches
+// The border line WANDERS: along each side it stands off the straight cell line by o(along) tiles, -COAST_IN..COAST_OUT (positive: the sea reaches
 // into the land), laid in stretches of 3 tiles, each differing from the one before by 1 or 2 (a step of 3 would put deep water beside sand in one block, which the ground passes refuse), so no stretch of coast runs straight for more than 3 tiles. One function of the world tile alone (no seed: every realm has the
 // same border), so every place, the map and the sector read the same line. Every coast number (COAST_REACH, RAISE_OFF, WET_REACH, the ramp) is measured from this line.
 const COAST_IN = 3, COAST_OUT = 8;
@@ -210,7 +210,7 @@ export function wetCell(L, X, Y) {   // one cell's 24 x 28 wet flags (1 = water)
 
 // ---- passes on a binary raster ----
 const at = (r, W, H, x, y) => r[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)];
-// the element: a w x h rectangle (map-levels-build-1: 4 x 4, so a terrace's square corner stays), anchored at its top-left. The bit-packed passes take it as two rectangles (here the same one twice): an erosion is the
+// the element: a w x h rectangle (4 x 4, so a terrace's square corner stays), anchored at its top-left. The bit-packed passes take it as two rectangles (here the same one twice): an erosion is the
 // intersection of the two rectangles' erosions and a dilation the union of their dilations, each rectangle done one axis at a time (the raster's rim is read as itself, replicated).
 const ELEMS = new Map();
 function elemOf(m) {
@@ -293,7 +293,7 @@ function openClose(r, W, H, E, lk) {
 const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 const hasLip = (r, W, H, x, y) => { const xx = x < 0 ? 0 : x >= W ? W - 1 : x, ya = y < 0 ? 0 : y >= H ? H - 1 : y, yb = y + 1 < 0 ? 0 : y + 1 >= H ? H - 1 : y + 1; return r[ya * W + xx] === 1 && r[yb * W + xx] === 0; };   // the raster's rim read as itself, no call per tile
 
-// cliff-contour-1: a lean. A side wall that moves one column in toward the raised land going south leaves one south lip tile alone in its row (x, y): the wall above it runs down its outer side and the wall
+// a lean. A side wall that moves one column in toward the raised land going south leaves one south lip tile alone in its row (x, y): the wall above it runs down its outer side and the wall
 // below runs down the next column in. The set draws it as the wall leaning over by one column (the pieces lean-e, lean-w), not as a face one column wide, so the land keeps it. i = y * W + x, clear of the rim
 // (rows y - 1 .. y + 4, columns x - 1 .. x + 1 read). Raised on the east (the wall's outside is west): (x - 1, y - 1) and (x - 1, y) low, (x, y - 1) raised, (x + 1, y .. y + 4) raised (the next column's
 // lip 4 or more rows lower: a wall, not a steep run's step of 1 to 3 rows), (x, y + 2) low; or mirrored.
@@ -315,7 +315,7 @@ function fixPatterns(r0, W, H, faceRows, from = null, lk = null) {
   // `from`: a raster known to be a fixed point of the three passes except at the held tiles `lk` (the last fixPatterns result, relocked): the tiles that read a tile of `r0` that differs from it, or a held tile, are the
   // first round's, and no other tile can be edited by it, so the first round too looks at those only.
   const D4 = new Uint8Array(W * H), D5 = new Uint8Array(W * H), D6 = new Uint8Array(W * H), F4 = new Uint8Array(H), F5 = new Uint8Array(H), F6 = new Uint8Array(H);
-  // cliff-contour-1: P5 and P6 also read the lean test (x - 1 .. x + 1, y - 1 .. y + 4), so an edit marks the tiles that read it there too
+  // P5 and P6 also read the lean test (x - 1 .. x + 1, y - 1 .. y + 4), so an edit marks the tiles that read it there too
   const mark = (ex, ey) => {   // P4 reads a tile's x..x+1, y..y+1; P5 x-1..x+1, y-1..y+4; P6 its column, y..y+fRoom, and x-1..x+1, y-1..y+4
     for (let y = Math.max(0, ey - 1); y <= ey; y++) { F4[y] = 1; for (let x = Math.max(0, ex - 1); x <= ex; x++) D4[y * W + x] = 1; }
     for (let y = Math.max(0, ey - 4); y <= ey + 1 && y < H; y++) { F5[y] = 1; for (let x = Math.max(0, ex - 1); x <= ex + 1 && x < W; x++) D5[y * W + x] = 1; }
@@ -331,13 +331,13 @@ function fixPatterns(r0, W, H, faceRows, from = null, lk = null) {
     if (r[i] !== 1 || r[i + W] !== 0) return 0;
     if ((r[i - 1] === 1 && r[i - 1 + W] === 0) || (r[i + 1] === 1 && r[i + 1 + W] === 0)) return 0;
     if ((r[i - 1 - W] === 1 && r[i - 1] === 0) || (r[i + 1 - W] === 1 && r[i + 1] === 0) || (r[i - 1 + W] === 1 && r[i - 1 + 2 * W] === 0) || (r[i + 1 + W] === 1 && r[i + 1 + 2 * W] === 0)) return 0;
-    if (leanAt(r, W, i)) return 0;   // cliff-contour-1: a side wall's one-column jog is kept (the set draws it as the wall leaning over by a column), never filled down into a straight wall
+    if (leanAt(r, W, i)) return 0;   // a side wall's one-column jog is kept (the set draws it as the wall leaning over by a column), never filled down into a straight wall
     r[i + W] = 1; mark(x, y + 1); return 1;
   };
   const t6 = (x, y) => {
     const i = y * W + x;
     if (r[i] !== 1 || r[i + W] !== 0) return 0;
-    if (x > 0 && x + 1 < W && y > 0 && leanAt(r, W, i)) return 0;   // cliff-contour-1: a lean has no face under it (the rows under its lip are the wall below's flank): no foot room
+    if (x > 0 && x + 1 < W && y > 0 && leanAt(r, W, i)) return 0;   // a lean has no face under it (the rows under its lip are the wall below's flank): no foot room
     for (let k = 2; k <= fRoom; k++) if (r[i + k * W]) { for (let j = 1; j < k; j++) { r[i + j * W] = 1; mark(x, y + j); } return 1; }
     return 0;
   };
@@ -417,7 +417,7 @@ function openCloseNear(r, prev, co, W, H, E, lk) {
   }
   return out;
 }
-let CLEAN_SINK = null;   // cliff-contour-1: the tools' sink for the cleanup's own steps (the first cleanup of a window only)
+let CLEAN_SINK = null;   // the tools' sink for the cleanup's own steps (the first cleanup of a window only)
 function cleanup(r0, W, H, rule, lk) {
   // (land-time-1) `known`: the raster the last fix made when that was a fixed point (see fixPatterns): the next fix of a raster that differs from it in a few tiles looks only at the tiles that read them
   const E = elemOf(rule.minFeature); let known = null;
@@ -570,7 +570,7 @@ function fixGaps(r, W, H, rule, lk, noRaise) {
   return fixed;
 }
 
-// land-reach-1 (cliff-rules 6, designer 2026-11-16: no bump or notch under 2 tiles): a strip of raised land (a bump) or low land (a notch) one tile thick and 1 to BUMP_MAX tiles long that stands out of a
+// No bump or notch under 2 tiles (cliff-rules 6): a strip of raised land (a bump) or low land (a notch) one tile thick and 1 to BUMP_MAX tiles long that stands out of a
 // straight edge and comes back (the tile beyond it and the tiles before and after it along the edge are the other level, the tiles behind it its own) is cut (a bump) or filled (a notch), so the edge runs
 // straight past it. Its two one-tile turns would draw as a lean and a lean back (a face one tile wide). An edit is kept when it makes no shape check fail that did not, leaves no straight run over its cap,
 // and touches no held tile (and raises none the rule keeps low). Found in raster order (the world's order in every window). Returns the number of edits.
@@ -761,7 +761,7 @@ function windowLevelsMake(L, X, Y) {
     noRaise[i] = held[i] || inl < RAISE_OFF + 1 ? 1 : 0;
     wblock[i] = wr[i] && !(inRealm(Math.floor(gx / CW), Math.floor(gy / CH)) && L.realm.ford[cellIdx(Math.floor(gx / CW), Math.floor(gy / CH))]) ? 1 : 0;
     edge[i] = x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || inl < 6 ? 1 : 0; }
-  // map-levels-build-1: the window's first raster is the terraced field's own (rfCell: the smoothed field read per block row, water held low, parts under PART_MIN lowered), cell by cell, so every window
+  // the window's first raster is the terraced field's own (rfCell: the smoothed field read per block row, water held low, parts under PART_MIN lowered), cell by cell, so every window
   // holds the same raster where it shows the same land (stationary); the window's own smoothing is gone
   // one raster per boundary (level above k), each cleaned on its own; a higher level lies inside the lower one
   const out = new Uint8Array(W * H); let below = null; const info = { sites: [], filled: [], pockets: [], pocketStairs: [], dbg: !!globalThis.B3C_DBG };
@@ -795,7 +795,7 @@ function siteOf(L, st) {   // the site's first column and lip row, in world tile
   const clearAt = (x0, lip) => { for (let y = lip - SITE_UP; y <= lip; y++) for (let x = x0 - 1; x < x0 + SITE_W + 1; x++) if (held(x, y)) return false;
     for (let y = lip + 1; y <= lip + footRoom(L.rule.faceRows); y++) for (let x = x0 + 1; x < x0 + SITE_W - 1; x++) if (wet(x, y)) return false; return true; };
   const clear = x0 => clearAt(x0, st.lip);
-  // land-reach-1: first a site on the land's own contour, read on the smoothed field the threshold draws (the rule's `smooth`), anywhere along the edge from the cell west to the cell east, nearest the port:
+  // first a site on the land's own contour, read on the smoothed field the threshold draws (the rule's `smooth`), anywhere along the edge from the cell west to the cell east, nearest the port:
   // the 4 middle columns raised from the lip row up SITE_UP + 2 rows and low from the row under the lip down past the foot and 3 walkable rows more, the outer two columns raised on the lip row and low under it
   // (a straight lip), and no water at the foot. A way up there joins the top it climbs from to the low land it meets (the old choice could cut a pit into raised land, or heap a mesa on low land: 48 of
   // seed 7's 188 ways up led into a pit or onto a mesa). From the field only, so every window finds the same site. None: the choice below.
@@ -811,7 +811,7 @@ function siteOf(L, st) {   // the site's first column and lip row, in world tile
   for (const needRoom of [true, false]) for (const strict of [true, false]) for (let d = 0; d <= 11; d++) for (const s of d ? [1, -1] : [1]) { const x0 = base + s * d; if (x0 < lo || x0 > hi) continue; if ((!strict || nat(x0)) && clear(x0) && (!needRoom || room(x0))) { st.x0 = x0; st.ok = true; st.room = needRoom; return st; } }   // a site with room first; none: the old choice (a stair the realm planned keeps its way up: dropping it left whole regions unreached, 16-20 stairs a seed)
   return st;
 }
-// land-reach-1: the natural site of a stair on the edge (st.X, st.Y)-(st.X, st.Y + 1), or null: [x0, lip] in world tiles (see siteOf). The field is the terraced one (rfAt), the first raster windowLevels cuts.
+// the natural site of a stair on the edge (st.X, st.Y)-(st.X, st.Y + 1), or null: [x0, lip] in world tiles (see siteOf). The field is the terraced one (rfAt), the first raster windowLevels cuts.
 const NAT_FOOT = 3, NAT_PART = 200, NAT_DEEP = 20;   // NAT_DEEP: the lip row may lie this many rows into the lower cell (a basin whose tip starts low in it)   // walkable low rows under the foot row; the field part a way up must climb from and to (tiles, or the search box's rim)
 function natSite(L, st, wet, clearAt) {
   const rad = L.rule.smooth | 0, foot = footRoom(L.rule.faceRows), up = SITE_UP + 2, down = foot + NAT_FOOT - 1;   // footRoom counts the foot row and one walkable row
@@ -819,10 +819,10 @@ function natSite(L, st, wet, clearAt) {
   const M = 16, bx0 = xa - rad - M, by0 = ya - up - rad - M, bw = xb + SITE_W + rad + M - bx0, bh = yb + down + 1 + rad + M - by0;   // M: room for the part floods (wide)
   const S = new Int8Array(bw * bh).fill(-1);   // 1 raised, 0 low, -1 not read
   const up1 = (gx, gy) => { const x = gx - bx0, y = gy - by0, k = y * bw + x; if (S[k] >= 0) return S[k];
-    return (S[k] = rfAt(L, gx, gy)); };   // map-levels-build-1: the terraced field's own raster
+    return (S[k] = rfAt(L, gx, gy)); };   // the terraced field's own raster
   const ok = (x0, ly, loose = false) => {
     // the way up's 2 columns: the contour on the lip row; the other 4: within a row of it (the held site makes the 6 straight), so the land above and below is 6 wide (over the minimum feature: the cleanup
-    // keeps it). `loose` (map-levels-build-1, a terrace face of 4 or 5 tiles): the other 4 columns as the field has them, whatever that is; the lock makes the six straight.
+    // keeps it). `loose` (a terrace face of 4 or 5 tiles): the other 4 columns as the field has them, whatever that is; the lock makes the six straight.
     for (let c = x0; c < x0 + SITE_W; c++) { const way = c === x0 + 2 || c === x0 + 3, e = way ? 0 : 1; if (loose && !way) continue;
       for (let r = ly - up; r <= ly - e; r++) if (!up1(c, r)) return false; for (let r = ly + 1 + e; r <= ly + down; r++) if (up1(c, r)) return false; }
     for (let r = ly + 1; r <= ly + down; r++) for (let c = x0 - 1; c <= x0 + SITE_W; c++) if (wet(c, r)) return false;
@@ -842,11 +842,11 @@ function natSite(L, st, wet, clearAt) {
 }
 // a pocket stair's site is made only where every tile it holds raised may be raised (none is held low by water or the coast): else its lip would stand alone beside tiles the rule keeps low
 const siteRaisable = (noRaise, W, lx, ly) => { for (let y = ly - SITE_UP; y <= ly; y++) for (let x = lx; x < lx + SITE_W; x++) if (noRaise[y * W + x]) return false; return true; };
-// cliff-contour-2 (seam-safe pocket stairs, GD 11-16): a pocket stair changes the land round its site (its held rows and what the cleanup does near them), so it is cut only where every window the seam
+// Seam-safe pocket stairs: a pocket stair changes the land round its site (its held rows and what the cleanup does near them), so it is cut only where every window the seam
 // check compares on those cells (the windows centred on them and on their 4-neighbours) sees the whole pocket, with its 6-tile footprint, at least STAIR_RIM tiles in from that window's rim: then each of
 // them finds the same shut pocket and cuts the same stair. Else the pocket is left (listed as deferred), as a pocket too large for its cells is. Two seed 13 cases under land-rule smooth broke this: a low pocket
 // closing on one window's last raster row (open there) and a coast plateau reaching one window's rim ring; the other window cut a stair whose held rows reshaped tiles in the shared cell.
-const FILL_UNDER = 200;   // land-reach-1 (designer 2026-11-16): a closed part under this many walkable tiles is filled to its neighbours' level; this many or more takes a way up
+const FILL_UNDER = 200;   // a closed part under this many walkable tiles is filled to its neighbours' level; this many or more takes a way up
 const STAIR_RIM = 2, STAIR_REACH = 4;   // the window's edge band (2 tiles); how far the cleanup carries a held tile's change
 function stairSeenBy(gx0, gy0, W, foot, WR) {
   // edit: the window tiles the edit sets [ex0, ey0, ex1, ey1] (a stair: its site; a fill: the pocket and its ring), or null for the stair at (lx, ly)
@@ -859,7 +859,7 @@ function stairSeenBy(gx0, gy0, W, foot, WR) {
     return fx0 >= (cx1 + 1 - WR) * CW + STAIR_RIM && fx1 <= (cx0 + WR) * CW - 1 - STAIR_RIM && fy0 >= (cy1 + 1 - WR) * CH + STAIR_RIM && fy1 <= (cy0 + WR) * CH - 1 - STAIR_RIM;
   };
 }
-// ---- rupar-banks-7-1: the Rupar's earth bank (cliff-rules 8; designer 2026-11-16) ----
+// ---- the Rupar's earth bank (cliff-rules 8) ----
 // Raised land of BANK_PART tiles or more that has no way up gets one way-up site, undug: an earth bank that blocks until a Rupar digs it. The decision is the world's, never a window's: it is made on the land's
 // own field (the smoothed q the threshold draws, water held low) by flooding each raised part whole (the same part from any tile of it), so every window that shows the site holds the same six columns straight
 // and the seam is untouched. A part has a way up when a realm stair's site stands on it, or when a window could cut a pocket stair on one of its south faces (the pocket rule's own seen-whole geometry, applied
@@ -878,13 +878,13 @@ class TileLab {
 function bkOf(L) { return L.bkd || (L.bkd = { rf: new Map(), lab: new TileLab(), parts: [], banks: new Map(), land: new Map(), why: {} }); }
 const landWet = (L, gx, gy) => { const X = Math.floor(gx / CW), Y = Math.floor(gy / CH); return L.rule.holdWater !== 0 && inlandOf(gx, gy) >= WET_REACH && wetCell(L, X, Y)[(gy - Y * CH) * CW + gx - X * CW] === 1; };
 const heldTile = (L, gx, gy) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (landWet(L, gx + dx, gy + dy)) return true; return inlandOf(gx, gy) < RAISE_OFF + 1; };
-// map-levels-build-1: the field's raised tiles of one cell (1 raised), windowLevels' own first raster, cell by cell: the terrace lattice. Columns of the world are cut into blocks of 4 to 7 tiles (super-blocks of
+// the field's raised tiles of one cell (1 raised), windowLevels' own first raster, cell by cell: the terrace lattice. Columns of the world are cut into blocks of 4 to 7 tiles (super-blocks of
 // SB tiles from a seed offset, each split by its hash into one of the compositions of SB into parts 4..7). Every row of a block takes one value (the block's mean of the smoothed field against the threshold), so every
 // raised run in every row, and every south face, is whole blocks: 4 tiles or more. A pure function of the world column and the seed: every window reads the same blocks (stationary). A block row holding a tile held
 // low (water and its ring) or the coast's band is low whole.
 const SB = 20, BMIN = 4, BMAX = 7, COMPS = [];
 (function comps(left, acc) { if (!left) { COMPS.push(acc); return; } for (let p = BMIN; p <= Math.min(BMAX, left); p++) if (left - p === 0 || left - p >= BMIN) comps(left - p, [...acc, p]); })(SB, []);
-// map-levels-build-2: no straight run past JOG_RUN (12) tiles. Side walls: the block columns of a band of JOG_RUN rows are shifted 0, or 1-2 columns in every other band (a jog of 1-2 after at most 12 rows).
+// no straight run past JOG_RUN (12) tiles. Side walls: the block columns of a band of JOG_RUN rows are shifted 0, or 1-2 columns in every other band (a jog of 1-2 after at most 12 rows).
 // South runs: block k of a super-block of n blocks reads the field SY rows higher (SY = 0 for the first, 1-2 for odd k, 0 for even k, but 1-2 for a last even k), so neighbouring blocks never share an edge row
 // and a run of equal rows is one block (7 tiles) at most; across super-blocks the last block's shift is never 0 and the next super-block starts at 0.
 const JOG_RUN = 9;   // the band height; the land's cleanup joins a short bump to its band, so the longest run on the ten test seeds is 15 and 12 for all but a few
@@ -1113,7 +1113,7 @@ export function regionBanks(L, ra, rb) {
 // the regions' lists made so far (the worker sends them to the page) and a list made elsewhere, taken as it is
 export const madeRegionBanks = L => { const B = bkOf(L), out = []; if (B.reg) for (const [k, banks] of B.reg) out.push({ ra: Math.floor(k / 100), rb: k % 100, banks: banks.map(b => ({ ...b })) }); return out; };
 export const presetRegionBanks = (L, lists) => { const B = bkOf(L); if (!B.reg) B.reg = new Map(); for (const r of lists || []) { const k = r.ra * 100 + r.rb; if (!B.reg.has(k)) B.reg.set(k, r.banks.map(b => ({ ...b }))); } };
-// map-levels-build-1: one way up per raised piece per place. A piece is a 4-connected part of the terraced field (rfCell) inside one place; a piece that holds no realm stair's way gets a site on its own south
+// one way up per raised piece per place. A piece is a 4-connected part of the terraced field (rfCell) inside one place; a piece that holds no realm stair's way gets a site on its own south
 // face (6 columns lipped on one row, the rows above raised, the foot rows low and dry), the way's two columns inside the place; the site is held straight like a stair's, so the face need not be straight in the
 // field. Where the piece reaches the place's south edge and the part goes on across it, a site within STRADDLE rows below the edge comes first (as realm stairs already straddle), so the piece north of the edge is
 // served. Read from the field only: the same in every window.
@@ -1168,7 +1168,7 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
   const WR = L.rule.window, fr = L.rule.faceRows, foot = footRoom(fr), extra = [], stairSeen = stairSeenBy(gx0, gy0, W, foot, WR);
   const sites = [];   // { lx, ly (window tiles), real }
   for (const st of L.stairs.values()) {
-    if (st.X < X - WR - 2 || st.X > X + WR + 2 || st.Y < Y - WR - 1 || st.Y > Y + WR) continue;   // land-reach-1: a site may lie in the cell east or west of its stair's (siteOf)
+    if (st.X < X - WR - 2 || st.X > X + WR + 2 || st.Y < Y - WR - 1 || st.Y > Y + WR) continue;   // a site may lie in the cell east or west of its stair's (siteOf)
     const s = siteOf(L, st), lx = s.x0 - gx0, ly = s.lip - gy0;
     if (lx >= 1 && lx + SITE_W < W && ly - SITE_UP >= 1 && ly + foot < H - 1) sites.push({ lx, ly, real: true });
   }
@@ -1176,7 +1176,7 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
     const lx = b.x0 - gx0, ly = b.lip - gy0;
     if (lx >= 1 && lx + SITE_W < W && ly - SITE_UP >= 1 && ly + foot < H - 1) sites.push({ lx, ly, real: true, piece: true });
   }
-  if (L.rule.banks !== 0 && !BANKS_SKIP) for (const b of banksIn(L, X, Y)) {   // rupar-banks-7-1: a held-straight site that stays blocked (no way[]), the part's one bank
+  if (L.rule.banks !== 0 && !BANKS_SKIP) for (const b of banksIn(L, X, Y)) {   // a held-straight site that stays blocked (no way[]), the part's one bank
     const lx = b.x0 - gx0, ly = b.lip - gy0;
     if (lx >= 1 && lx + SITE_W < W && ly - SITE_UP >= 1 && ly + foot < H - 1) sites.push({ lx, ly, real: true, bank: true });
   }
@@ -1186,7 +1186,7 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
     for (const s of all) for (let x = s.lx; x < s.lx + SITE_W; x++) for (let y = s.ly - SITE_UP; y <= s.ly; y++) if (!noRaise[y * W + x]) lk[y * W + x] = 1;
     for (const s of all) for (let x = s.lx; x < s.lx + SITE_W; x++) for (let y = s.ly + 1; y <= s.ly + foot; y++) lk[y * W + x] = 2;   // the low rows win where two sites meet
     const way = new Uint8Array(W * H); for (const s of all) { if (s.bank) continue; way[s.ly * W + s.lx + 2] = 1; way[s.ly * W + s.lx + 3] = 1; }   // a bank is no way: it blocks until dug
-    if (globalThis.LAND_STAGES) info.stages = { threshold: relock(base.slice(), lk) };   // cliff-contour-1: the tools read the raster after each stage (where the straightness comes from)
+    if (globalThis.LAND_STAGES) info.stages = { threshold: relock(base.slice(), lk) };   // the tools read the raster after each stage (where the straightness comes from)
     CLEAN_SINK = info.stages || null;
     r = cleanup(base, W, H, L.rule, lk);
     CLEAN_SINK = null;
@@ -1207,7 +1207,7 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
         const isRaised = r[c.tiles[0]] === 1;
         // a pocket is handled only where every window that shows one of the cells it touches shows all of it: its footprint (its box and 6 tiles round) lies within one cell round each cell it touches; a larger
         // one is left (listed), since a neighbour's window could not tell it from land that goes on, and a cell must be the same from every window (the seam)
-        // land-reach-1: a part that does not fit is no longer left at once: a stair may still be cut where every window the seam compares on the stair's cells sees the whole part (stairSeen, below)
+        // a part that does not fit is no longer left at once: a stair may still be cut where every window the seam compares on the stair's cells sees the whole part (stairSeen, below)
         let fits = true;
         { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (const i of c.tiles) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
           const fx0 = gx0 + x0 - 6, fx1 = gx0 + x1 + 6, fy0 = gy0 + y0 - 6, fy1 = gy0 + y1 + 6;
@@ -1242,8 +1242,8 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
             blob = [...s]; if (blob.some(i => noRaise[i] || wblock[i] || edge[i])) { if (info.dbg) (info.why || (info.why = [])).push(`pit ${c.n}: nr ${blob.filter(i => noRaise[i]).length} wb ${blob.filter(i => wblock[i]).length} ed ${blob.filter(i => edge[i]).length}`); blob = null; } }
           if (blob && blob.every(i => !lk[i])) { for (const i of blob) r[i] = isRaised ? 0 : 1; info.filled.push(c.n); changed = true; continue; }
         }
-        // land-reach-1 (designer 2026-11-16): a closed part under FILL_UNDER walkable tiles is filled to its neighbours' level (a low pocket raised, raised land lowered), where every window the seam compares on the
-        // cells the fill sets sees it whole (cliff-contour-2's test for its 60-160 low pockets); a larger one, or one that cannot be filled, takes a stair
+        // a closed part under FILL_UNDER walkable tiles is filled to its neighbours' level (a low pocket raised, raised land lowered), where every window the seam compares on the
+        // cells the fill sets sees it whole (tested on the 60-160 low pockets); a larger one, or one that cannot be filled, takes a stair
         if (fits && c.n >= 60 && c.n < FILL_UNDER) {
           let blob = null;
           if (isRaised) { let bx0 = 1e9, by0 = 1e9, bx1 = -1, by1 = -1; for (const i of c.tiles) { const x = i % W, y = (i / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
@@ -1256,7 +1256,7 @@ function landPipeline(L, X, Y, base, noRaise, wblock, edge, W, H, gx0, gy0, info
             if (blob.every(i => !lk[i]) && stairSeen(c.tiles, 0, 0, [bx0, by0, bx1, by1])) { for (const i of blob) r[i] = isRaised ? 0 : 1; info.filled.push(c.n); changed = true; continue; } }
           if (info.dbg) (info.why || (info.why = [])).push(`pocket ${c.n}: not filled`);
         }
-        // a stair on one of its south faces, held straight (the second pass over the window carries it): the longest first; land-reach-1: the next longest when a face's site is not seen whole by every window
+        // a stair on one of its south faces, held straight (the second pass over the window carries it): the longest first; the next longest when a face's site is not seen whole by every window
         // the seam compares there, or meets another site
         const cset = new Set(c.tiles), runs = [];
         for (let y = 4; y < H - foot - 2; y++) { let n = 0, from = 0;
@@ -1296,7 +1296,7 @@ export function tileLevel(L, gx, gy) {
   const X = Math.floor(gx / CW), Y = Math.floor(gy / CH);
   return levelCell(L, X, Y)[(gy - Y * CH) * CW + gx - X * CW];
 }
-// land-reach-2: a tile the field puts on a level above the lowest that the passes left low (a mesa the fill lowered, a bump cut). Read from the world tile alone (its q and its final level), so every window agrees.
+// a tile the field puts on a level above the lowest that the passes left low (a mesa the fill lowered, a bump cut). Read from the world tile alone (its q and its final level), so every window agrees.
 export function loweredAt(L, gx, gy) {
   if (gx < 0 || gy < 0 || gx >= WTW || gy >= WTH || inlandOf(gx, gy) < RAISE_OFF) return false;
   const X = Math.floor(gx / CW), Y = Math.floor(gy / CH), k = (gy - Y * CH) * CW + gx - X * CW;

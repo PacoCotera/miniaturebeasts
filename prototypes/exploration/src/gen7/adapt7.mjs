@@ -30,7 +30,7 @@ export function adaptCell(place, ir, ts, terrains, o) {
     const b = P(x, y); if (!((place.blockMask[b >> 3] >> (b & 7)) & 1)) continue;
     if (place.terrain[b] === cliffV) { tiles[I(x, y)] = T.ROCK; press[I(x, y)] = 1; steep[I(x, y)] = 1; } else if (!T_BLOCK[tiles[I(x, y)]]) { tiles[I(x, y)] = T.ROCK; steep[I(x, y)] = 1; }
   }
-  const rimBits = new Uint8Array(NP);   // the steps a rim line refuses (openedges.rimSteps, the bits of logic/rim.mjs RIM_BIT): a ring cell walks, the step across its drawn line does not (bugs #99, #100)
+  const rimBits = new Uint8Array(NP);   // the steps a rim line refuses (openedges.rimSteps, the bits of logic/rim.mjs RIM_BIT): a ring cell walks, the step across its drawn line does not
   if (place.rimSteps) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) rimBits[I(x, y)] = place.rimSteps[P(x, y)];
   const propFoot = new Uint8Array(NP);   // the tiles a prop stands on (a steep tile under a prop shows the prop)
   for (const p of place.props) {
@@ -58,7 +58,7 @@ export function adaptCell(place, ir, ts, terrains, o) {
   const rim = []; for (let i = 0; i < NP; i++) if (tiles[i] === T.WADE || tiles[i] === T.SCREE) rim.push(i);
   // the set pieces drawn by the page (the slab of a sleepers' bed): their tile blocks like a rock; shelter tiles (under an overhang) keep strikes off whoever stands on them
   const shelter = new Uint8Array(NP), pieces = [];
-  // a piece with no signed picture is not placed and does not block (bugs #14, #35, #40, #78: the heart slab blocked the pawn while drawing nothing); it is placed once its art is in DRAWN_PIECES
+  // a piece with no signed picture is not placed and does not block (the heart slab blocked the pawn while drawing nothing); it is placed once its art is in DRAWN_PIECES
   for (const p of ir.pieces || []) { if (!DRAWN_PIECES.has(p.piece)) continue; const x = p.x - 1, y = p.y - 1, pw = p.w || 1; if (x >= 0 && y >= 0 && x < w && y < h) { for (let i = 0; i < pw && x + i < w; i++) tiles[I(x + i, y)] = T.ROCK; pieces.push({ piece: p.piece, x, y, w: pw }); } }
   for (const [sx, sy] of ir.shelter || []) { const x = sx - 1, y = sy - 1; if (x >= 0 && y >= 0 && x < w && y < h && !T_BLOCK[tiles[I(x, y)]]) shelter[I(x, y)] = 1; }
   // the tiles no crown hangs over: a crown's box at 48 px, a tile's pawn as its centre and a margin round it
@@ -69,7 +69,7 @@ export function adaptCell(place, ir, ts, terrains, o) {
     const s = ts.sprites[k], left = fx - s.anchor48[0] - 48, top = fy - s.anchor48[1] - 48;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const px = x * 48 + 24, py = y * 48 + 28; if (px > left - CROWN_MARGIN && px < left + s.w48 + CROWN_MARGIN && py > top - CROWN_MARGIN && py < top + s.h48 + CROWN_MARGIN) clear[I(x, y)] = 0; }
   }
-  // owner note #41: the tiles a prop's picture is drawn over (a bush, a boulder, a crown, a trunk's foot): a fruit that drops is never laid on one. A tile is covered when a prop's box meets the tile's box, 4 px in from its edge
+  // the tiles a prop's picture is drawn over (a bush, a boulder, a crown, a trunk's foot): a fruit that drops is never laid on one. A tile is covered when a prop's box meets the tile's box, 4 px in from its edge
   // (tall grass is walked through and draws no cover)
   const covered = new Uint8Array(NP);
   for (const p of place.props) {
@@ -147,9 +147,9 @@ export function adaptCell(place, ir, ts, terrains, o) {
     if (f.hollow != null) e.hollow = f.hollow;
     feats.push(e);
   });
-  // first-pod-fix-1 (2): a place the first walk can start in (one of the region's spawn places) always holds a fruit bush within a few tiles of the way in, so a new player has fruit to bring to a Loika.
+  // a place the first walk can start in (one of the region's spawn places) always holds a fruit bush within a few tiles of the way in, so a new player has fruit to bring to a Loika.
   // Nothing is added when a bush already stands there. The lead named this land change (the freeze exception for this one rule).
-  // pr722-fix-1: the way in of a first walk is not spawnPt: the page (entryPoint, no side) stands him on the clear tile of the main ground nearest (w/2, h-3), so the bush is measured from that tile.
+  // the way in of a first walk is not spawnPt: the page (entryPoint, no side) stands him on the clear tile of the main ground nearest (w/2, h-3), so the bush is measured from that tile.
   let startPt = null; { let sd = 1e9; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = I(x, y); if (!reach[i] || !clear[i] || compId[i] !== mainComp) continue; const d = (x - w / 2) ** 2 + (y - (h - 3)) ** 2; if (d < sd) { sd = d; startPt = { x, y }; } } if (!startPt) startPt = spawnPt; }
   if (o.G && o.G.spawns && o.G.spawns.includes(o.cell) && !feats.some(f => f.kind === 'b' && Math.abs(f.x - startPt.x) + Math.abs(f.y - startPt.y) <= 7)) {
     let bestB = null, bsc = -1;
@@ -169,17 +169,17 @@ export function adaptCell(place, ir, ts, terrains, o) {
     if (best) { feats.push({ ...s, ...best }); taken.add(best.y * w + best.x); }
   }
   for (const s of specials) { const f = feats.find(q => q.id === s.id); if (f) used.add(I(f.x, f.y)); }
-  // slabs-gen7-build-1: about one place in five lays one pushable slab (feat kind 's'), under the old rule (world.mjs finishLayout): a free tile beyond, a tile to stand on, water or cliff on at most one side.
+  // about one place in five lays one pushable slab (feat kind 's'), under the old rule (world.mjs finishLayout): a free tile beyond, a tile to stand on, water or cliff on at most one side.
   // What lies under is seeded by the land and never empty: a pod about one time in three, else a material (Essence) or a find (Data). The page's pushSlab says it.
   if (hash(o.seed, 'slab7', o.cell) % SLAB_EVERY === 0) {
     const wetT = t => t === T.WATER || t === T.DEEP || t === T.CLIFF || t === T.CWALL || t === T.ISLE || t === T.WADE;
     const free = (x, y) => x >= 1 && y >= 1 && x < w - 1 && y < h - 1 && !T_BLOCK[tiles[I(x, y)]] && tiles[I(x, y)] !== T.STEP && !taken.has(I(x, y)) && !podSlots.some(q => q.x === x && q.y === y);
     const standOn = (x, y) => x >= 0 && y >= 0 && x < w && y < h && ground[I(x, y)] && reach[I(x, y)] && !T_BLOCK[tiles[I(x, y)]] && !taken.has(I(x, y));
-    const strikeAt = new Set(ir.strikes.map(m => I(m.x - 1, m.y - 1)));   // a strike's tile is never a slab's: no strike or meteor mark moves (design 11-26)
+    const strikeAt = new Set(ir.strikes.map(m => I(m.x - 1, m.y - 1)));   // a strike's tile is never a slab's: no strike or meteor mark moves
     const fits = (x, y) => x >= 2 && y >= 2 && x < w - 2 && y < h - 2 && okAt(x, y, true) && !strikeAt.has(I(x, y)) &&Math.abs(x - spawnPt.x) + Math.abs(y - spawnPt.y) >= 4
       && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => wetT(tiles[I(x + dx, y + dy)])).length <= 1
       && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => free(x + dx, y + dy) && standOn(x - dx, y - dy));
-    // slabs-gen7-build-5: fits() also needs "the slab tile solid leaves compId's reach whole" (a slab in a one-wide way would split the walk from a way in): the same flood as compId's, the slab tile shut.
+    // fits() also needs "the slab tile solid leaves compId's reach whole" (a slab in a one-wide way would split the walk from a way in): the same flood as compId's, the slab tile shut.
     const wholeWith = (sx, sy) => {
       const seen = new Uint8Array(NP), shut = I(sx, sy);
       flood(seen, 1, [spawnPt, ...openings.flatMap(runPts)].filter(pt => I(pt.x, pt.y) !== shut), j => j === shut, true);
@@ -215,7 +215,7 @@ export function adaptCell(place, ir, ts, terrains, o) {
   // decor keeps a one-tile gap round a find, and none stands on the foot of one below it that its picture would cover (notes 8, 25, 32)
   const gap = [...finds.filter(f => f.what !== 'pearl'), ...strikes].map(f => [f.x, f.y]);
   const keepDecal = d => { const dx = Math.floor(d.x / 48) - 1, dy = Math.floor(d.y / 48) - 1; return !gap.some(([gx, gy]) => Math.abs(dx - gx) <= 1 && dy - gy >= -1 && dy - gy <= 2); };
-  // the cliff's own pieces (faces, corners, ends, sides, fill, foot) are the rock, not decor: they stay whatever lies beside them (bug #44: a stone or strike mark on the top took the face pieces under it, leaving the step bare while its cells still blocked)
+  // the cliff's own pieces (faces, corners, ends, sides, fill, foot) are the rock, not decor: they stay whatever lies beside them (a stone or strike mark on the top took the face pieces under it, leaving the step bare while its cells still blocked)
   const isCliffPiece = d => /^cliff-|^way-up/.test(ts.sprites[d.kind].kind), kept = place.decals.filter(keepDecal);
   place.decals = place.decals.filter(d => isCliffPiece(d) || keepDecal(d));
   const decalNear = (x, y) => kept.some(d => Math.abs(Math.floor(d.x / 48) - 1 - x) <= 1 && Math.floor(d.y / 48) - 1 - y >= -1 && Math.floor(d.y / 48) - 1 - y <= 2);   // a tile (a fruit about to fall) whose picture some decor would cover
@@ -228,14 +228,14 @@ export function adaptCell(place, ir, ts, terrains, o) {
   const lay = {
     key: o.key, cell: o.cell, cave: false, land: o.land, base: T.GRASS, tiles, shelter, pieces, stamps: ir.stamps || [], feats, terr: new Uint8Array(NP), tmask: new Uint8Array(NP), stairs: [], reach, spawnPt,
     sdist, trees: {}, shade: false, w, h, openings, clear, compId, compOfSide, mainComp, findSlots: finds.map(f => ({ x: f.x, y: f.y, kinds: [f.what], chance: 1 })),
-    baked: { id: place.id, ox: -1, oy: -1, w: place.w, h: place.h, place }, rimSteps: rimBits, press, steep: steep.map((v, i) => v && !propFoot[i] ? 1 : 0), heart: null,   // steep: the cliff and the rock under its lip (drawn as the cliff, worded as steep rock, never "Stone": bugs #45, #67)
+    baked: { id: place.id, ox: -1, oy: -1, w: place.w, h: place.h, place }, rimSteps: rimBits, press, steep: steep.map((v, i) => v && !propFoot[i] ? 1 : 0), heart: null,   // steep: the cliff and the rock under its lip (drawn as the cliff, worded as steep rock, never "Stone")
     name: lm ? lm.name : (ir.names[0] || ''), landmark: lm ? { kind: lm.kind, name: lm.name, slot: lm.slot, x: lm.x - 1, y: lm.y - 1 } : null,
     podSlots, spawns: ir.spawns.map(s => ({ x: s.x - 1, y: s.y - 1, w: s.w, h: s.h, species: s.species, count: s.count })),
     strikes, decalNear, coverAt,...(cross.length ? { cross } : {}), ...(rim.length ? { rim } : {}),
     signs: ir.signs, traces: ir.traces.map(t => ({ kind: t.kind, x: t.x - 1, y: t.y - 1 })),
   };
   if (G && G.land[o.cell] === L.WOOD) lay.base = T.DARK; else if (G && G.land[o.cell] === L.ROCK) lay.base = T.SAND;
-  // rupar-banks-7-1: the earth banks of the cell: the two columns of a way up and the four rows (lip and the three face rows) under its top, in the cell's tiles, blocked rock until a Rupar digs them. The id comes from the
+  // the earth banks of the cell: the two columns of a way up and the four rows (lip and the three face rows) under its top, in the cell's tiles, blocked rock until a Rupar digs them. The id comes from the
   // site's world tile (the same in both cells a bank spans) and lies above every cell-edge index, so the page's dug list (edge indices) holds it beside them.
   const banks = (ir.banks || []).map(a => ({ x: a.x - 1, y: a.y - 1, w: a.w, h: BANK_ROWS, ei: BANK_EI + (ir.origin.y + a.y) * 4096 + ir.origin.x + a.x })).filter(b => b.x + b.w > 0 && b.x < w && b.y + b.h > 0 && b.y < h);
   if (banks.length) lay.banks = banks;

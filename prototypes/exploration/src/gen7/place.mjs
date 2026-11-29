@@ -39,7 +39,7 @@ const CLIFF_LOWERS = new Set(SET.groundPairs.filter(p => p.includes('cliff')).ma
 // who gives way to grass when a 2 x 2 block breaks the table: the lesser first; raised land is never cut (round 4), the others yield to it
 const KEEP = { 8: 10, 2: 9, 9: 7, 5: 6, 15: 6, 11: 5, 3: 4, 14: 4, 10: 3, 12: 2, 13: 2, 6: 0, 20: 8, 21: 11 };
 export const pairOk = (a, b) => PAIRS.has(a < b ? a + '|' + b : b + '|' + a);
-// The land rule's two shapes of a tile in no 2 x 2 block of its own (Rule 1.9 as the land of the land round is; land-rules-2), in a grid `t` of row length W (k has its four neighbours):
+// The land rule's two shapes of a tile in no 2 x 2 block of its own (Rule 1.9 as the land of the land round is), in a grid `t` of row length W (k has its four neighbours):
 // a diagonal step (its own terrain beside it in its row and in its column: a contour's staircase, which the corner pieces draw as a diagonal), and the one-tile grass buffer
 // (Rule 1.3, "where two terrains that may not meet come near each other, grass goes between them": grass joined to grass on a side, with two terrains among its eight neighbours that are no pair of
 // each other, such as raised land and a stream's water, or a ford and scree: the narrowest bank there is)
@@ -72,7 +72,7 @@ function ctxOf(seed) {
   let S = CTX.get(seed); if (S) return S;
   const R = realm7(seed), re = R.realm, N = RW * RH;
   S = { seed, R, re, at: fieldsAt(seed), forestC: new Float32Array(N), wetC: new Float32Array(N), rockC: new Float32Array(N), lvC: new Int8Array(N), landC: new Uint8Array(N), fordC: new Uint8Array(N), chunks: new Map(), secC: new Map(), cells: new Map(), stairs: null, trails: null };
-  S.wideC = new Uint8Array(N); S.nearC = new Uint8Array(N); S.wetL = null;   // owner #141: wide water (a map cell of water that is no ford), the cells within one of it, the wet field with the wide cells given their land neighbours' value (shore7.mjs)
+  S.wideC = new Uint8Array(N); S.nearC = new Uint8Array(N); S.wetL = null;   // wide water (a map cell of water that is no ford), the cells within one of it, the wet field with the wide cells given their land neighbours' value (shore7.mjs)
   S.wideAt = (cx, cy) => S.wideC[clamp(cy, 0, RH - 1) * RW + clamp(cx, 0, RW - 1)] === 1;
   S.waterAt = (cx, cy) => S.landC[clamp(cy, 0, RH - 1) * RW + clamp(cx, 0, RW - 1)] === L.WATER;   // any water cell, ford or not: the shore stands where water meets land (shore7.mjs)
   S.shoreCells = { wide: S.wideAt, water: S.waterAt };
@@ -131,10 +131,10 @@ function tileField(S, land, X, Y, tx, ty, wild, rockiness) {
   const bil = (A) => A[i00] * (1 - a) * (1 - b) + A[i10] * a * (1 - b) + A[i01] * (1 - a) * b + A[i11] * a * b;
   const fr = Math.fround;   // each field is the single-precision value chunk() has always stored
   let forest = fr(0.55 * wild + 0.45 * bil(S.forestC) + 0.12 * S.nF(gx, gy)), rock = fr(0.3 * rockiness + 0.7 * bil(S.rockC) + 0.12 * S.nR(gx, gy)), wet = fr(bil(S.wetC) + 0.22 * S.nW(gx, gy)), push = 0;
-  if (S.nearC[cellIdx(Math.floor(gx / CW), Math.floor(gy / CH))] && !S.fordC[cellIdx(Math.floor(gx / CW), Math.floor(gy / CH))]) {   // owner #141: beside wide water the shore is the wandering line of shore7.mjs, never the bilinear blend of the cell labels along the seam
+  if (S.nearC[cellIdx(Math.floor(gx / CW), Math.floor(gy / CH))] && !S.fordC[cellIdx(Math.floor(gx / CW), Math.floor(gy / CH))]) {   // beside wide water the shore is the wandering line of shore7.mjs, never the bilinear blend of the cell labels along the seam
     const sv = shoreValue(S.seed, S.shoreCells, gx, gy), bl = (A) => A[i00] * (1 - a) * (1 - b) + A[i10] * a * (1 - b) + A[i01] * (1 - a) * b + A[i11] * a * b;
     wet = fr((sv !== null && sv > 0 ? 1.05 : bl(S.wetL)) + 0.22 * S.nW(gx, gy));
-    // design's seam rule (#141): a pond cell's wet field is the larger of its own pond's field (the pond's body at its centre, a bump that falls to nothing before the cell's edge) and the wide water's field fading in from the seam (the shape above)
+    // design's seam rule: a pond cell's wet field is the larger of its own pond's field (the pond's body at its centre, a bump that falls to nothing before the cell's edge) and the wide water's field fading in from the seam (the shape above)
     if (land === L.POND) wet = Math.max(wet, fr(bl(S.wetL) + 0.22 * S.nW(gx, gy) + 0.3 * Math.max(0, 1 - Math.hypot((tx - (CW - 1) / 2) / 9, (ty - (CH - 1) / 2) / 10)))); }
   const scrub = fr(S.nS(gx, gy));
   // the map's land kind shows at the cell's middle whatever its neighbours are: a rock cell is stony and a wood cell has its floor there (a bump that falls to nothing before the cell's edge, so no seam)
@@ -281,7 +281,7 @@ function minFeature(a, W, H, skip = () => false, never = () => false, passes = 8
     if (!changed) break;
   }
 }
-// owner #141 (rule 47a): no bank of the sea runs straight for more than 3 tiles. Where the ground passes leave one (two stretches of the line merged, or a corner where two seams meet), the run is cut into stretches of
+// (rule 47a): no bank of the sea runs straight for more than 3 tiles. Where the ground passes leave one (two stretches of the line merged, or a corner where two seams meet), the run is cut into stretches of
 // 2 or 3 tiles and every second stretch stands one tile further out into the land: water only ever takes plain ground. `sea(i)` says the tile at index i is of the wandering line's sea (shore7.mjs), so a stream or a pond is no bank of it.
 function breakBanks(t, W, H, sea) {
   const conv = v => v === TV.GRASS || v === TV.SAND || v === TV.LITTER || v === TV.DRY || v === TV.TURF || v === TV.SCRUB || v === TV.SCREE, wat = v => v === TV.WATER || v === TV.DEEP;
@@ -390,7 +390,7 @@ function openGates(S, t, W, H, gx0, gy0, X, Y, fordMask = null) {   // fordMask:
     for (const [dx, dy] of [[1, 0], [0, 1]]) {
       const nx = cx + dx, ny = cy + dy, G = cellRegion(cx, cy);
       if (!G || G !== cellRegion(nx, ny)) continue;
-      if (S.wideAt(cx, cy) || S.wideAt(nx, ny)) continue;   // owner #141: wide water (no ford) is no ground to walk: its shore wanders (shore7.mjs), so no gate is cut across it
+      if (S.wideAt(cx, cy) || S.wideAt(nx, ny)) continue;   // wide water (no ford) is no ground to walk: its shore wanders (shore7.mjs), so no gate is cut across it
       const a = (cy % MH) * MW + (cx % MW), b = (ny % MH) * MW + (nx % MW);
       G.soft = G.soft || softGround(G, S.seed); G.banks = G.banks || bankEdges(G, S.seed);
       const goes = k => k === 'open' || k === 'stair';   // a stair's border is crossed on the low ground like an open one
@@ -437,7 +437,7 @@ function pondCauseways(S, t, W, H, gx0, gy0, X, Y, walkAt, put, cellRegion) {
     const c = (cy % MH) * MW + (cx % MW); if (G.land[c] !== L.POND) continue;
     const sides = [];   // the cell's open edges: the neighbour's step
     for (const [dir, opp, ex, ey] of [['right', 'left', 1, 0], ['left', 'right', -1, 0], ['down', 'up', 0, 1], ['up', 'down', 0, -1]]) {
-      const mx = cx + ex, my = cy + ey; if (cellRegion(mx, my) !== G || S.wideAt(mx, my)) continue;   // wide water (no ford) is no edge to cross (owner #141)
+      const mx = cx + ex, my = cy + ey; if (cellRegion(mx, my) !== G || S.wideAt(mx, my)) continue;   // wide water (no ford) is no edge to cross
       const m = (my % MH) * MW + (mx % MW), goes = k => k === 'open' || k === 'stair';
       if (goes(sideKind(G, c, dir)) || goes(sideKind(G, m, opp))) sides.push([ex, ey]);
     }
@@ -604,10 +604,10 @@ function windowOf(S, X, Y) {
   const slotAt = (a, b) => S.re.slotBiome[clamp(b, 0, ATLAS - 1) * ATLAS + clamp(a, 0, ATLAS - 1)], shoreOf = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     const gx = gx0 + (i % W), gy = gy0 + ((i / W) | 0), r = recipeAt(slotAt, ATLAS, MW * CW, MH * CH, gx, gy);
-    if (rock[i] + r.rockAdd > SAND_AT && !loweredAt(LVL0, gx, gy)) t[i] = TV.SCREE;   // land-reach-2: a part the land lowered takes its neighbours' recipe ground, not scree
+    if (rock[i] + r.rockAdd > SAND_AT && !loweredAt(LVL0, gx, gy)) t[i] = TV.SCREE;   // a part the land lowered takes its neighbours' recipe ground, not scree
     else if (r.litterAt < LITTER_NONE && forest[i] + 0.35 * S.nE(gx, gy) + push[i] > r.litterAt) t[i] = TV.LITTER;
     else if (r.dry > 0 || r.turf > 0) { const u = 0.5 + 0.5 * S.nD(gx, gy); if (u < r.dry) t[i] = TV.DRY; else if (1 - u < r.turf) t[i] = TV.TURF; }
-    if (forest[i] > r.scrubAt && forest[i] <= r.thicketAt && scrub[i] > r.scrubNoise && t[i] !== TV.DRY && t[i] !== TV.TURF) t[i] = TV.SCRUB;   // a scrub patch is darker than dry grass and turf and would read as a hole on them: none lies on them (art director 2026-11-10)
+    if (forest[i] > r.scrubAt && forest[i] <= r.thicketAt && scrub[i] > r.scrubNoise && t[i] !== TV.DRY && t[i] !== TV.TURF) t[i] = TV.SCRUB;   // a scrub patch is darker than dry grass and turf and would read as a hole on them: none lies on them
     if (forest[i] > r.thicketAt) t[i] = TV.THICKET;
     if (wet[i] > r.waterAt || (r.chan > 0.005 && Math.abs(S.nC(gx, gy)) < r.chan && S.nM(gx, gy) > r.mask)) t[i] = TV.WATER;
     shoreOf[i] = r.shore;
@@ -626,7 +626,7 @@ function windowOf(S, X, Y) {
       const wide = Math.max(1, Math.min(3, Math.round(shoreOf[i] * (0.45 + 0.55 * (0.5 + 0.5 * S.nS(gx0 + (i % W), gy0 + ((i / W) | 0)))))));
       if (dist[i] <= wide && (t[i] === TV.GRASS || t[i] === TV.LITTER || t[i] === TV.DRY || t[i] === TV.TURF || t[i] === TV.SCREE)) t[i] = TV.SAND; } }
   if (stg) stg('shore');
-  // owner #141 (rule 47a): beside wide water (a map cell of water that is no ford) the shore is the wandering line of shore7.mjs, laid in the fields (tileField): water reaches into the place in bays, land into the water cell
+  // (rule 47a): beside wide water (a map cell of water that is no ford) the shore is the wandering line of shore7.mjs, laid in the fields (tileField): water reaches into the place in bays, land into the water cell
   // in points. The sand strip follows that line, 2 or 3 tiles of plain land (what walks stays what walks: sand walks as grass does). A function of the world tile alone, so every view lays the same land;
   // a place with no wide-water cell near it is untouched.
   { const PLAIN = new Set([TV.GRASS, TV.LITTER, TV.DRY, TV.TURF, TV.SCRUB, TV.SCREE]);
@@ -689,7 +689,7 @@ function windowOf(S, X, Y) {
         const site = fallsSite(raised, W, H, i * CW, j * CH, i * CW + p.in.off + (p.wIn >> 1), wayups, gx0, gy0);
         if (site) { foot = [site.x - i * CW, site.lip + 2 - j * CH]; up = 8; fallsSlots.push({ x: gx0 + site.x, y: gy0 + site.lip, w: 2, h: 1, held: site.held, run: site.run }); }
       }
-      // R13: a spring (a stream that rises on low ground, not out of a face or a ravine) rises in a hollow: the nearest tile within 7 of its bend with raised land on 3 of 4 sides within 2 tiles; none: it stays at its bend (counted)
+      // a spring (a stream that rises on low ground, not out of a face or a ravine) rises in a hollow: the nearest tile within 7 of its bend with raised land on 3 of 4 sides within 2 tiles; none: it stays at its bend (counted)
       if (!foot && p.source && !p.in && !p.drop) {
         const ox = i * CW, oy = j * CH, hollow = (x, y) => { let n = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let r = 1; r <= 2; r++) { const X2 = ox + x + dx * r, Y2 = oy + y + dy * r; if (X2 >= 0 && Y2 >= 0 && X2 < W && Y2 < H && raised[Y2 * W + X2]) { n++; break; } } return n >= 3; };
         const [bx, by] = p.bend; let hit = null;
@@ -720,7 +720,7 @@ function windowOf(S, X, Y) {
     // F6 try 2: the water of a stream within PORT_HOLD tiles of a place edge is held (its port rows): no pass shaves it, so a stream never stops at the seam
     for (let k = 0; k < N; k++) if (streamMask[k]) { const mx = (gx0 + (k % W)) % CW, my = (gy0 + ((k / W) | 0)) % CH; if (mx < PORT_HOLD || mx >= CW - PORT_HOLD || my < PORT_HOLD || my >= CH - PORT_HOLD) portHold[k] = 1; }
     snap('streams'); if (stg) stg('streams'); }
-  // rupar-banks-7-1: the earth banks (levels.mjs bankWayups): their site is a straight south face that no one walks until a Rupar digs it, so they are not ways up here; the page blocks them and opens a dug one
+  // the earth banks (levels.mjs bankWayups): their site is a straight south face that no one walks until a Rupar digs it, so they are not ways up here; the page blocks them and opens a dug one
   const banks = [];
   for (let j = 0; j < WIN_Y; j++) for (let i = 0; i < WIN_X; i++) for (const wu of bankWayups(LVL, X - HX + i, Y - HY + j)) {
     if (wu.x - 1 < gx0 || wu.x + 3 > gx0 + W || wu.y - 3 < gy0 || wu.y + 3 > gy0 + H || banks.some(a => a.x === wu.x && a.y === wu.y)) continue;
@@ -961,7 +961,7 @@ function windowOf(S, X, Y) {
   }
   // one more ford (F6): in the middle of every stretch of a stream that runs through a place, the stream's water across 2 or 3 tiles of its run becomes ford ground (the stream's whole width across), laid last, on the
   // settled land. What stands beside it that is no pair of the ford (sand, scree, thicket, scrub, litter, dry grass, turf) is grass, so both banks walk and no block is illegal. Only what a stream drew, never the water of a river.
-  // land-rules-2 (the stream band's tidy; land-rules-fix-1 began it for the fords): streams and fords are laid after the passes, on the settled land, so their rims can leave a tile in no 2 x 2 block of its own (Rule 1.9):
+  // the stream band's tidy: streams and fords are laid after the passes, on the settled land, so their rims can leave a tile in no 2 x 2 block of its own (Rule 1.9):
   // a one-tile notch of water in a bank, a ford tile at a staircase end, a grass or scree spike. Within 2 tiles of a stream's water or a ford, each such tile that the land rule does not keep (lonePlainAt: a diagonal step,
   // or the one-tile grass buffer between two terrains that are no pair) takes the terrain of most of its four neighbours that gives it a 2 x 2 block of its own (or makes it one of those two shapes) and keeps every
   // block round it a pair of the set; where one tile cannot, it and a neighbour of its own terrain change together (a ford that stops a row short of the stream's far bank takes the two water tiles under it);
@@ -975,7 +975,7 @@ function windowOf(S, X, Y) {
     const joined = k => { let runs = 0; for (let i = 0; i < 8; i++) { if (!wet(t[k + RING[i]]) || wet(t[k + RING[(i + 7) % 8]])) continue; let orth = false; for (let j = i; j < i + 8 && wet(t[k + RING[j % 8]]); j++) if (j % 2 === 0) orth = true; if (orth) runs++; }
       return runs <= 1 || RING.every(d => wet(t[k + d])); };   // the wet tiles beside k are one run round it (k drying cuts nothing)
     const inner = k => { const x = k % W, y = (k / W) | 0; return x >= 1 && y >= 1 && x < W - 1 && y < H - 1; };
-    // a ford sits across running water (land-rules-3): the stream's water beside a ford (within 1 tile) is never dried, so the stream carries on up and down stream of the crossing
+    // a ford sits across running water: the stream's water beside a ford (within 1 tile) is never dried, so the stream carries on up and down stream of the crossing
     // (only where the water lies in line with the ford: a ford tile on one side, more wet tiles straight on the other)
     const nearFord = new Uint8Array(N);
     for (let k = W + 1; k < N - W - 1; k++) if (t[k] === TV.WATER && streamMask[k]) for (const d of [1, -1, W, -W]) if (t[k + d] === TV.FORD && wet(t[k - d]) && wet(t[k - 2 * d]) && wet(t[k - d + (Math.abs(d) === 1 ? W : 1)]) && wet(t[k - d - (Math.abs(d) === 1 ? W : 1)])) nearFord[k] = 1;
@@ -1013,7 +1013,7 @@ function windowOf(S, X, Y) {
         for (let h = 0; h < q.length; h++) { const i = q[h], ix = i % W, iy = (i / W) | 0; for (const d of DIRS) { const j = i + d, jx = ix + (d === 1 ? 1 : d === -1 ? -1 : 0), jy = iy + (d === W ? 1 : d === -W ? -1 : 0); if (!own(jx, jy) || lab[j] >= 0 || !WALKV.has(t[j])) continue; lab[j] = id; q.push(j); } }
         sizes.push(q.length); }
       return { lab, sizes }; };
-    const wetStream = k => t[k] === TV.WATER && streamMask[k] && !(S.anyNear && seaNear(k));   // owner #141: the stream water that runs into wide water is no ford's to cut (the same rule as the strip above)
+    const wetStream = k => t[k] === TV.WATER && streamMask[k] && !(S.anyNear && seaNear(k));   // the stream water that runs into wide water is no ford's to cut (the same rule as the strip above)
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]], bad = new Set();
     for (let round = 0; round < 6; round++) {
       const { lab, sizes } = comps(); const big = sizes.map((n, id) => [n, id]).filter(([n, id]) => n >= 10 && !bad.has(id)).sort((a, b) => a[0] - b[0]);
@@ -1036,7 +1036,7 @@ function windowOf(S, X, Y) {
     } }
   tidyStreams();
   if (stg) stg('gaps+spurs');
-  // the lip between a trail's top and its gap (owner bug #148): a raised tile with a trail top on one side and low path on the other is laid as the trail's top too, so the dirt runs from the top into the gap
+  // the lip between a trail's top and its gap: a raised tile with a trail top on one side and low path on the other is laid as the trail's top too, so the dirt runs from the top into the gap
   { const lips = []; for (let y = 1; y + 1 < H; y++) for (let x = 1; x + 1 < W; x++) { const k = y * W + x; if (t[k] !== TV.CLIFF || pathTop[k]) continue; const n4 = [k - W, k + W, k - 1, k + 1]; if (n4.some(c => pathTop[c] && t[c] === TV.CLIFF) && n4.some(c => t[c] === TV.PATH)) lips.push(k); }
     for (const k of lips) pathTop[k] = 1; }
   const topLayer = topsOf(t, recipe, W, H, pathTop); if (stg) stg('tops');

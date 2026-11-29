@@ -17,7 +17,7 @@ import { realm7, route, NC } from './region.mjs';
 import { CW, CH } from './world.mjs';
 import { landmarksOf, LM_PROP, LM_SLOT } from './landmarks.mjs';
 import { planOf, contentOf } from './places.mjs';
-import SPRITES from '../../../../art/places/sets/ninja-test/set.json' with { type: 'json' };   // the props' sizes and feet: a stone or strike mark never lies under a prop's picture (bug #17)
+import SPRITES from '../../../../art/places/sets/ninja-test/set.json' with { type: 'json' };   // the props' sizes and feet: a stone or strike mark never lies under a prop's picture
 import { cliffInfo } from '../../../places/src/bake/openedges.mjs';
 
 const TV = { DEEP: 1, WATER: 2, SAND: 3, MUD: 4, PATH: 5, GRASS: 6, EARTH: 7, CLIFF: 8, THICKET: 9, SCRUB: 10, LITTER: 11, DRY: 12, TURF: 13, SCREE: 14 };
@@ -110,14 +110,14 @@ function holdOn(a, pick) {
     const q = { x: p.tx - x0, y: p.ty - y0 };
     if (p.fam === 'trees') trees.push(q); else if (p.fam === 'rocks') rocks.push(q); else if (p.fam === 'bushes') bushes.push(q); else if (p.fam === 'landmark') hollowT.push(q);
   }
-  // the tiles a prop's picture covers (a crown reaches over the tiles beside its trunk): a stone or a strike mark placed there would be drawn under it (bug #17). A tile is covered when a prop's
+  // the tiles a prop's picture covers (a crown reaches over the tiles beside its trunk): a stone or a strike mark placed there would be drawn under it. A tile is covered when a prop's
   // sprite rectangle meets the tile's own rectangle, 4 px in from its edge.
   const pics = [];
   for (const p of props) { const s = SPRITES.props[p.kind]; if (s) pics.push([p.tx * 48 + 24 - s.anchor[0], p.ty * 48 + 47 - s.anchor[1], s.rect[2], s.rect[3]]); }
   const covered = (lx, ly) => { const l = (x0 + lx) * 48 + 4, t = (y0 + ly) * 48 + 4; return pics.some(r => r[0] < l + 40 && l < r[0] + r[2] && r[1] < t + 40 && t < r[1] + r[3]); };
   // what the place's set pieces stand on (places.mjs): their walls are rocks, and they and the slab and the Split Stone take their tiles
   const content = contentOf(planOf(seed, X, Y), seed);
-  // owner note #34: no wall stone or stump on a road tile or the tile beside it (a way stone or a sign belongs on the road; a wall boulder does not)
+  // no wall stone or stump on a road tile or the tile beside it (a way stone or a sign belongs on the road; a wall boulder does not)
   const roadNear = (lx, ly) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (tt(lx + dx, ly + dy) === TV.PATH) return true; return false; };
   // (only the drawn prop goes: the tile stays taken below, so no find, pod or mark moves and the digests move props only)
   const drawnSetProps = content.setProps.filter(p => p.fam === 'landmark' || !roadNear(p.x, p.y));

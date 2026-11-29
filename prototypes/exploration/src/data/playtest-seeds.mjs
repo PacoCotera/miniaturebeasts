@@ -1,5 +1,5 @@
-// The playtest worlds (tools/playtest-world-check.mjs, lock-playtest-world; owner 2026-11-10 20:18: "new worlds only from seeds the bots have walked").
-// Rewritten for W5 (walk-design-1) from the check: the seeds of 1-75 that passed on the land of REALM_REV 12 and REALM_BIOME_V 3 (the first walk pays the first Grow's Energy and the Data, every find reached from its place's
+// The playtest worlds (tools/playtest-world-check.mjs; "new worlds only from seeds the bots have walked").
+// Rewritten for W5 from the check: the seeds of 1-75 that passed on the land of REALM_REV 12 and REALM_BIOME_V 3 (the first walk pays the first Grow's Energy and the Data, every find reached from its place's
 // way in, every place able to reach "0 to take") and on which the realm bot's first day (tools/w4-bot.mjs --read-all, days in a row) ends with at least one habit noted and one sample (a note at near range or a drop at an empty haunt).
 // A new world picks its seed from PLAYTEST_SEEDS and nowhere else; when the land changes this file is made again.
 export const PLAYTEST_REALM_REV = 12;
