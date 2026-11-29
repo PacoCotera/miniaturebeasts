@@ -26,6 +26,13 @@ test("a strike mark nearer than the stone: the line and the hint name the mark",
   assert.equal(FIRST_TEXT.face.strike, "Face the " + WORDS.strike.take);
 });
 
+test("a seen charged stone off the screen still turns the Face hint toward it (main's scope)", () => {
+  const run = setup();
+  run("(() => { const P = S.exp.patch, lay = layout(P.key); lay.feats.splice(lay.feats.indexOf(T.q), 1); const f = T.f; P.x = f.x < lay.w / 2 ? lay.w - 1 : 0; P.y = f.y < lay.h / 2 ? lay.h - 1 : 0; })()");   // the far corner
+  assert.ok(run("stoneSeen(T.key, T.f) && !onScreen(T.f.x, T.f.y)"), "seen but off the screen");
+  assert.equal(run("nextThing(S.exp.patch, layout(S.exp.patch.key)).kind"), "stone");
+});
+
 test("the stone nearer than the mark keeps its own line", () => {
   const run = setup();
   run("(() => { const P = S.exp.patch; P.x = T.f.x; P.y = T.f.y + 1; })()");
