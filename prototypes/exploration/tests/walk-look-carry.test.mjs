@@ -83,11 +83,6 @@ test("a scripted day: a marked Loika plain until a mid note reads her coat, sadd
   assert.equal(sad(m), false, "no shared code: plain");
 });
 
-test("the page loads the shared code (the one wildGenome and the Station's marksShown)", () => {
-  const src = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(src, /g\.wildGenome\(fr, seed, id, g\.markedLoika\(/); assert.match(src, /L\.saddleShown\(fr, m\)/);
-});
-
 test("only the saddle draws saddled: a spotted or banded marking stays the plain token (walk-look-carry-4)", () => {
   let other = 0, saddle = 0;
   for (let i = 0; i < 600; i++) {

@@ -17,8 +17,8 @@ const plain = x => JSON.parse(JSON.stringify(x));
 const fnv = a => { let h = 2166136261; for (const v of a) { h ^= v & 0xffff; h = Math.imul(h, 16777619) >>> 0; } return h; };
 
 // the page with a fixture loaded as the page loads it (the fill of what a save lacks included)
-// (a flat v8 save is reset, not read: each fixture is read here as the same realm of generator 5, the only generator a page plays now, as the v10 save the page writes)
-const loaded = name => { const o = JSON.parse(FIX(name)); o.gen = 5; const p = makePage({ console: "silent", canvas: true, date: NOW }); p.store[p.KEY] = JSON.stringify(R.migrate8(o, { now: NOW })); assert.equal(p.run("load()"), true, name + " loads"); return p; };
+// (a flat v8 save is reset, not read: each fixture is read here as the same realm of the generator a page plays now, as the v10 save the page writes)
+const loaded = name => { const o = JSON.parse(FIX(name)); o.gen = W.NEW_GEN; const p = makePage({ console: "silent", canvas: true, date: NOW }); p.store[p.KEY] = JSON.stringify(R.migrate8(o, { now: NOW })); assert.equal(p.run("load()"), true, name + " loads"); return p; };
 // the full map, drawn from S as it stands: the baked map and the frame (the map's own drawing, as the full-map view runs it)
 const picture = p => { p.run("mapCv = null; ensureMap(); scr.px().fill(-1); drawMap('view', 0);"); const frame = Int16Array.from(p.run("scr").px()), baked = Int16Array.from(p.run("mapCv").px());
   assert.ok(frame.some(v => v >= 0), "something is drawn"); return { frame: fnv(frame), baked: fnv(baked) }; };
@@ -31,7 +31,7 @@ for (const name of FIXTURES) {
     const p = loaded(name), before = flat(p), pic0 = picture(p);
     const v8 = plain(before), v9 = R.migrate8(v8, { now: NOW });
     assert.deepEqual(v8, before, "migrate8 leaves its input alone");
-    assert.equal(R.realmStatus(v9, [5, 6]), "ok");   // (the fixtures are generator 5 realms: the page that plays generator 6 only reads them as old)
+    assert.equal(R.realmStatus(v9), "ok");
     assert.equal(v9.v, 10); assert.equal(v9.here, "g1"); assert.equal(v9.regions.length, 1);
     for (const k of R.MAP_KEYS) assert.ok(!(k in v9), k + " is in the region, not at the top");
     assert.ok(!("gen" in v9), "gen is the region's"); assert.ok(!v9.ui || !("lastPos" in v9.ui), "and so is the last start");
@@ -62,7 +62,7 @@ for (const name of FIXTURES) {
     for (const k of R.MAP_KEYS) assert.ok(!(k in o), k); assert.ok(!("gen" in o)); assert.equal(o.seed, o.regions[0].seed);
     const again = JSON.parse(text1); R.mount(again, "g1");
     assert.equal(JSON.stringify(R.serialize(again)), text1, "load, serialize: the same bytes");
-    assert.equal(R.realmStatus(o, [5, 6]), "ok");
+    assert.equal(R.realmStatus(o), "ok");
     // S is left as it was
     assert.ok(Array.isArray(live.seen.been) && live.seed === o.regions[0].seed);
   });
@@ -92,12 +92,12 @@ test("3. migrate8: what it does with the rest of the save", () => {
 
 test("4. realmStatus: a newer save or a generator this page does not know makes the realm read-only", () => {
   const v9 = R.migrate8(flat(loaded("played-g1")), { now: NOW });
-  assert.equal(R.realmStatus(v9, [5, 6]), "ok");
-  assert.equal(R.realmStatus(v9), "newer", "the page plays generator 6 only: a generator 5 realm is not played (the page resets it)");
+  assert.equal(R.realmStatus(v9), "ok");
+  const old = plain(v9); old.regions[0].gen = 5; assert.equal(R.realmStatus(old), "newer", "a realm of a generator the page no longer plays is not played (the page resets it)");
   assert.equal(R.realmStatus({ ...v9, v: 11 }), "newer");
   const odd = plain(v9); odd.regions[0].gen = 99; assert.equal(R.realmStatus(odd), "newer");
   const second = plain(v9); second.regions.push(R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: 9, gen: 99, opened: NOW })); assert.equal(R.realmStatus(second), "newer", "any region");
-  assert.equal(R.realmStatus(second, [5, 6, 99]), "ok", "a page that knows it");
+  assert.equal(R.realmStatus(second, [W.NEW_GEN, 99]), "ok", "a page that knows it");
   assert.equal(R.realmStatus({ ...v9, v: 8 }), "broken"); assert.equal(R.realmStatus(null), "broken"); assert.equal(R.realmStatus([]), "broken");
   assert.equal(R.realmStatus({ ...v9, regions: [] }), "broken");
 });
@@ -105,7 +105,7 @@ test("4. realmStatus: a newer save or a generator this page does not know makes 
 // ---- mount and unmount ----
 const realm2 = () => {
   const v9 = R.migrate8(flat(loaded("played-g2")), { now: NOW }), S = plain(v9);
-  const g2 = R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: R.regionSeed(S.seed, 2), gen: 5, opened: NOW + 1000, openedTurn: S.turn, turnSeen: S.turn });
+  const g2 = R.regionRecord({ n: 2, slot: [2, 1], biome: "woods", seed: R.regionSeed(S.seed, 2), gen: W.NEW_GEN, opened: NOW + 1000, openedTurn: S.turn, turnSeen: S.turn });
   S.regions.push(g2); R.mount(S, "g1");
   return S;
 };
@@ -117,7 +117,7 @@ test("6. two regions: each keeps its own map, a reassigned array is caught, S fo
   const g1 = S.regions[0];
   assert.equal(g1.map.pods.length, g1Pods - 1, "the reassigned list is in g1"); assert.equal(g1.map.lastPos, 33); assert.equal(g1.seenN, g1Seen);
   const R2 = R.mount(S, "g2");
-  assert.equal(R2.id, "g2"); assert.equal(S.here, "g2"); assert.equal(S.seed, R2.seed); assert.equal(S.gen, 5); assert.notEqual(S.seed, seed1);
+  assert.equal(R2.id, "g2"); assert.equal(S.here, "g2"); assert.equal(S.seed, R2.seed); assert.equal(S.gen, W.NEW_GEN); assert.notEqual(S.seed, seed1);
   assert.equal(S.pods.length, 0, "a new region starts with its own"); assert.equal(S.seen.rev.filter(Boolean).length, 0); assert.ok(S.ui.lastPos === undefined, "no last start there yet");
   S.seen.rev[5] = 1; S.seen.rev[6] = 1; S.seen.been[5] = 1; S.seen.walked[5] = 1; S.pods.push({ id: "g2.w0", k: "5" });
   R.unmount(S);
@@ -125,7 +125,7 @@ test("6. two regions: each keeps its own map, a reassigned array is caught, S fo
   assert.equal(S.regions[1].map.pods.length, 1);
   R.mount(S, "g1");
   assert.equal(S.seed, seed1); assert.equal(S.pods.length, g1Pods - 1, "g1 is as it was left"); assert.equal(S.ui.lastPos, 33); assert.equal(S.seen.rev.filter(Boolean).length, g1Seen);
-  assert.equal(S.regions[0].map.revealed, S.seen.rev, "held by reference: what the page does to S is done to the region");
+  assert.equal(S.regions[0].map.seen, S.seen, "held by reference: what the page does to S is done to the region");
 });
 test("6b. mount takes a key the region lacks off S, and unmount drops a key S has lost", () => {
   const S = realm2(); S.svyF = { 3: 1 }; R.unmount(S); assert.deepEqual(S.regions[0].map.svyF, { 3: 1 });
@@ -140,7 +140,7 @@ test("6c. serialize with the second region mounted: the realm's seed, every map 
   assert.equal(o.seed, seed1, "the realm seed, not the mounted region's"); assert.ok(!("gen" in o)); assert.equal(o.here, "g2");
   for (const k of R.MAP_KEYS) assert.ok(!(k in o), k);
   assert.equal(o.regions[1].map.seen.been[7], 1); assert.equal(o.regions[1].exploredN, 1);
-  assert.equal(R.realmStatus(o, [5, 6]), "ok");
+  assert.equal(R.realmStatus(o), "ok");
   const back = JSON.parse(JSON.stringify(o)); R.mount(back, back.here);
   assert.equal(back.seen.been[7], 1); assert.equal(back.seed, S.regions[1].seed);
   assert.equal(JSON.stringify(R.serialize(back)), JSON.stringify(o));
@@ -195,7 +195,7 @@ test("7b. realm version 2: ring 1 is as in version 1; every kind turns up; a slo
   }
   assert.equal(R.biomeVersion({}), 1); assert.equal(R.biomeVersion({ biomeV: 2 }), 2); assert.equal(R.biomeVersion(null), 1);
   assert.deepEqual(R.BIOME_NAME, { mixed: "Meadows", woods: "Woods", fells: "Cliffs", marsh: "Marsh", downs: "Hills", thickets: "Thickets", tallwood: "Tallwood", tarns: "Highpools", meres: "Lakes" });
-  assert.equal(R.realmStatus({ v: 10, biomeV: 4, regions: [{ map: {}, gen: 5 }] }), "newer");
+  assert.equal(R.realmStatus({ v: 10, biomeV: 4, regions: [{ map: {}, gen: W.NEW_GEN }] }), "newer");
 });
 
 test("7b2. version 2 draws the group first: over seeds 1-200, rings 2-4 are about half Green, Highlands and Waters each at least 20 %, no ring 60 % Green", () => {

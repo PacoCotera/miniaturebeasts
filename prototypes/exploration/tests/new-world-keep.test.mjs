@@ -56,13 +56,12 @@ test("New world: every kept thing is still there, the carried mibi is home, the 
   assert.deepEqual(p.errors, []);
 });
 
-test("New world: no two pods share an id, and the new land is played on", () => {
+test("New world: the new land holds no pod of its own, the kept pods keep their ids, and the new land is played on", () => {
   const { p } = game();
-  p.run("S.pods.length");   // the old land
+  const kept = p.run("JSON.stringify([...S.bay.flatMap(c => c.pods.map(q => q.id)), ...S.hold.pods.map(q => q.id)])");
   p.run("newWorldLive()");
-  const ids = p.run("[...S.pods.map(q => q.id), ...S.bay.flatMap(c => c.pods.map(q => q.id)), ...S.hold.pods.map(q => q.id)]");
-  assert.equal(new Set(ids).size, ids.length, "ids are unique across the land, the crates and the hold");
-  assert.ok(p.run("S.pods.length") > 0, "the new land has its pods");
+  assert.equal(p.run("S.pods.length"), 0, "the land holds no pod of its own");
+  assert.equal(p.run("JSON.stringify([...S.bay.flatMap(c => c.pods.map(q => q.id)), ...S.hold.pods.map(q => q.id)])"), kept, "the crates' and the hold's pods as they were");
   assert.doesNotThrow(() => p.run("render(0)"), "the screen draws");
 });
 

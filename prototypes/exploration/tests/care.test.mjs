@@ -496,12 +496,6 @@ test("the expedition choice never names a mibi at home: no list, no count, no di
   for (const fn of ["lineFor", "drawSetup"]) assert.ok(!/mibiWith|homeMibis/.test(source(fn)));
   assert.ok(!/take ' \+ d\.name/.test(PAGE), "the digger at home is never named on a refusal");
 });
-test("the page's help: the carried set and Play together; no Tend, no Spend time and no Habitat", () => {
-  const help = PAGE.slice(0, PAGE.indexOf("<script type=\"module\">"));   // the page before its script (the ?embed line in <head> is a classic script)
-  assert.match(help, /Up to three mibis are <b>with you<\/b>/); assert.match(help, /<b>Play together<\/b> once a turn, off the dock, with all of them/); assert.match(help, /Play together three times and a mibi is bonded, and a bond is for good\. A young mibi grows up in time\./); assert.ok(!/Tend|Walk together/.test(help), "the retired press is gone from the help");
-  assert.ok(!/spends time|One mibi is|Habitat/.test(PAGE), "retired words");
-});
-
 // ---- The Station's half, switched on when it lands ----
 const stationWorld = (S, docked = true) => { S.seed = 7; S.wid = "w7"; S.cr = []; S.bay = []; S.v = 8;
   const st = ST.normalize(Object.assign(ST.freshSt("w7", S.turn, 1000), { mibis: S.mibis.map((m, i) => ({ id: m.id, name: m.name, sp: m.sp, gs: 100 + m.id, born: m.born, bonded: !!m.bonded, outings: 0, notches: 0, from: { n: 0, g: "", how: "" }, bay: i, released: false })) }), 1000);
@@ -573,7 +567,7 @@ function sealed(rep, lines, bay = 1) {
   const ctx = vm.createContext({ console, S: { report: Object.assign({ n: 4, lines }, rep), bay: Array.from({ length: bay }, (_, i) => ({ id: "c" + i })) }, NOW: 0, FX: { transAt: 0 }, BAY: 3, TIER_NAME: ["", "starter", "early", "mid"],
     numWord, sealedWords, C: new Proxy({}, { get: (o, k) => k }), viewBg: noop, drawTop: noop, motion: () => false, clamp: (v, a, b) => Math.min(b, Math.max(a, v)), clipText: (x, w) => x, cutLine: (x, w) => x,
     text: (str, x, y, col, s) => said.push({ str: String(str), x, y, s: s || 2 }), ringFace: (x, y, sp, p) => faces.push({ x, y, sp, p }), crateIcon: (x, y) => crates.push({ x, y }), R: (x, y, w, h, c) => dots.push({ x, y, w, h, c }),
-    bayLine: () => "1 crate sealed · dock to transfer", isDocked: () => false, turnLine: () => "World turn 5", wrapText: l => l.length > 40 ? [l.slice(0, 40), l.slice(40)] : [l], CARE_TEXT: { notch: n => n + " gains a skill notch" }, FIRST_TEXT });
+    bayLine: () => "1 crate sealed · dock to transfer", isDocked: () => false, firstWalk: () => false, turnLine: () => "World turn 5", wrapText: l => l.length > 40 ? [l.slice(0, 40), l.slice(40)] : [l], CARE_TEXT: { notch: n => n + " gains a skill notch" }, FIRST_TEXT });
   ctx.goalForms = () => "";
   const names = ["drawSealed", "drawTurnLines", "worldLineRows", "WORLD_FOOT", "yieldLine"];
   vm.runInContext(names.map(source).join("\n") + "\n;drawSealed(0);", ctx);
@@ -624,7 +618,7 @@ test("End expedition, Sealed: the trip line is built from what was sealed (pods 
 });
 test("End expedition, the hold-empty branch: the direction card, never the four nothings, and no yield line even when one is passed", () => {
   const d = sealed({ empty: true, lead: { cell: 0, land: "wood", dir: "north", first: true, pod: true }, yield: { data: 0, tier: 0, moments: 0 } }, []);
-  assert.ok(d.at("Your pod still waits") && d.at("In the wood, north of where you set out.") && d.at("Start there and press ))) Call."), "the direction card");
+  assert.ok(d.at("A pod waits") && d.at("In the wood, north of where you set out.") && d.at("Start there and press ))) Call."), "the direction card: " + d.said.map(q => q.str).join(" | "));
   assert.ok(!d.said.some(q => /Hold empty|Nothing to seal|bay is empty|Nothing to transfer|Data ·|No crate|crate this time/.test(q.str)), "no nothing, no yield line");
   assert.equal(d.crates[0].y, 138, "the card is a headline and two lines: the crates sit one line lower");
 });

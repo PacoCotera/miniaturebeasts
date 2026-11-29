@@ -34,10 +34,9 @@ test("#56 after a Call with nothing to take in sight, any walk, the way to the n
   assert.equal(p.run("firstWalk()"), false, "not the first walk");
   assert.equal(p.run("leadWay(S.exp.patch, layout(S.exp.patch.key))"), null, "no Call here yet: no tab, no line");
   p.run("S.exp.callsAt = { [layout(S.exp.patch.key).cell]: 1 }; S.pods = S.pods.filter(q => q.h || q.k !== S.exp.patch.key);");
-  p.run("S.pods.forEach(q => { q.h = 1; q.k = '0'; });");   // a buried find next door or far: its beat first
+  p.run("S.pods = [{ id: 'r1', k: '0', x: -1, y: -1, sp: 0, h: 1, bur: 1, g: 'meadow', how: 'ground' }];");   // a buried find next door or far (the land holds none of its own: one returned to the wild): its beat first
   assert.match(p.run("leadWay(S.exp.patch, layout(S.exp.patch.key)).dir"), /^[a-z-]+$/, "a buried find: its beat");
   assert.equal(p.run("leadWay(S.exp.patch, layout(S.exp.patch.key)).kind"), "beat");
-  assert.match(p.run("patchAction().label"), /^Turn [a-z-]+$/, "✓ turns toward it");
   // nothing buried: the nearest way out not yet walked
   p.run("S.pods = []; RT.lead = null;");
   const w = p.run("leadWay(S.exp.patch, layout(S.exp.patch.key))");

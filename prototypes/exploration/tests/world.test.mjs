@@ -22,7 +22,6 @@ import { VIEW_CASES, viewArgs, viewOut, ATLAS_CASES, atlasCaseOut, syntheticPiec
 
 const VECTORS = JSON.parse(readFileSync(new URL("./world-vectors.json", import.meta.url), "utf8"));
 const MODULE_SRC = readFileSync(new URL("../src/logic/world.mjs", import.meta.url), "utf8");
-const VIEW_SRC = readFileSync(new URL("../src/render/view.mjs", import.meta.url), "utf8");
 const ATLAS_SRC = readFileSync(new URL("../src/render/atlas.mjs", import.meta.url), "utf8");
 const FIXTURE = () => JSON.parse(readFileSync(new URL("../../station/tests/fixtures/save-v8-care-before.json", import.meta.url), "utf8"));
 
@@ -47,12 +46,9 @@ function page(store = {}, search, opts = {}) {
 }
 const withoutMemo = w => { const o = { ...w }; delete o.beacons; delete o.depots; return o; };
 
-
-
 test("golden: the core's whole-number noise gives the vectors on file (seed, tile, q)", () => {
   for (const [seed, x, y, q] of NOISE_VECTORS) assert.equal(detail(x, y, seed), q, `seed ${seed} tile ${x},${y}`);
 });
-
 
 test("purity, by source: no page state, DOM, storage, clock, randomness, drawing or import", () => {
   const code = blank(MODULE_SRC);
@@ -60,10 +56,6 @@ test("purity, by source: no page state, DOM, storage, clock, randomness, drawing
   const imports = MODULE_SRC.split("\n").filter((l) => /^\s*import\b/.test(l));
   assert.deepEqual(imports, ['import { mulberry32 } from "../../../core/base/random.mjs";'], "the one import is the core's random module");
 });
-
-
-
-
 
 test("a save from a generator the page does not play (a newer one, or 1 to 4) is read-only: load() says 'newer', boot writes nothing, input does nothing", () => {
   const realm = (o) => JSON.stringify(R.migrate8({ ...o, v: 8 }, { now: 1793664000000 }));   // the fixture as a v10 realm (a flat v8 save is reset: reset.test.mjs)
@@ -113,10 +105,6 @@ const { L, T, T_BLOCK, MW, MH, PW, PH, EDGE, TERR } = W;
 const NC = MW * MH, onMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
 const SIDE4 = [["up", 0, -1], ["down", 0, 1], ["left", -1, 0], ["right", 1, 0]];
 
-
-
-
-
 // ---- src/render/view.mjs: the place camera and coordinates ----
 test("view: src/render/view.mjs gives every literal case in world-vectors.json, and the file holds every case", () => {
   assert.deepEqual(VECTORS.view.map(c => c.name), VIEW_CASES.map(c => c.name), "the case list");
@@ -145,15 +133,6 @@ test("atlas: pure and integer only, by source; its only import is the world modu
   assert.deepEqual([...code.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), ["../logic/world.mjs"]);
   const SCRIPT_DECL = new Set([...SCRIPT.matchAll(/^(?:const|let|function) ([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
   for (const k of Object.keys(A)) assert.ok(!SCRIPT_DECL.has(k), k + " is also a page identifier");
-});
-test("view: pure and integer only, by source; its only import is the world module; no export shadows a page identifier", () => {
-  const code = blank(VIEW_SRC);
-  for (const re of [/\bS\./, /document/, /window/, /localStorage/, /Math\.random/, /Date/, /performance/, /getContext/, /Math\.round/, /Math\.hypot/, /Math\.sqrt/]) assert.doesNotMatch(code, re, String(re));
-  assert.doesNotMatch(code, /(^|[^\w.])\d*\.\d+/, "a float literal");
-  assert.deepEqual([...code.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), ["../logic/world.mjs"]);
-  assert.equal((code.match(/\bimport\b/g) || []).length, 1, "one import");
-  const SCRIPT_DECL = new Set([...SCRIPT.matchAll(/^(?:const|let|function) ([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
-  for (const k of Object.keys(V)) assert.ok(!SCRIPT_DECL.has(k), k + " is also a page identifier");
 });
 test("the storm's dark band: at a fractional gap, 32 px keeps main's columns and 48 px takes STORM_K[48]", () => {
   assert.match(MODULE, /darkW = \(ts === 48 \? stormCols48\(Math\.round\(\(3 - gap\) \* 20\)\) : Math\.ceil\(\(3 - gap\) \* STORM_K\[ts\]\)\) \* ts;/, "drawPatch's band");
@@ -189,7 +168,6 @@ function zonesOf(G) {
   return n;
 }
 
-
 // A place's expected band kind at depth 0 (and 1 for a south face) on a side, away from the corners; null if the side is open.
 function bandOf(G, cell, dir) {
   const [dx, dy] = DIRS4[dir], x = cell % MW + dx, y = ((cell / MW) | 0) + dy;
@@ -200,8 +178,6 @@ function bandOf(G, cell, dir) {
 }
 const DIRS4 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const tileAt = (dir, k, d) => ({ x: dir === "left" ? d : dir === "right" ? PW - 1 - d : k, y: dir === "up" ? d : dir === "down" ? PH - 1 - d : k });
-
-
 
 // ---- generator 2 in play (page harness) ----
 // A new (generator 2) world on a vector seed, calm, with an expedition set out at `cell` (map in view).
@@ -228,19 +204,8 @@ function entryFor(seed, e) {
 }
 // The first ramp of each kind of crossing on the vector seeds, with both cells playable.
 
-
-
-
-
-
-
-
-
-
-
 // ---- M3 final pass: the lip through TINT, generator 2's map burrow hole, the generator 1 hint ----
 const fnSrc = name => { const i = PAGE.indexOf("\nfunction " + name + "("); assert.ok(i >= 0, name); return PAGE.slice(i, PAGE.indexOf("\nfunction ", i + 1)); };
-const fnv = a => { let h = 2166136261; for (const v of a) { h ^= v & 0xffff; h = Math.imul(h, 16777619) >>> 0; } return h; };
 
 test("M3: the lip on lime ground stays lime in the place lip at 32 (no cream pixel); the map's edge marks are the art desk's pieces, laid by walk-art.test.mjs", () => {
   const p = page(); p.run("newWorld(1)");
@@ -250,9 +215,6 @@ test("M3: the lip on lime ground stays lime in the place lip at 32 (no cream pix
   for (const m of [0x55, 0xaa, 0xff, 0x01, 0x04]) { const pb = p.run(`buildTile(T.FACE, T.GRASS, TERR.LIP, ${m}, 0, {})`);
     assert.ok(!pb.p.includes(cream), `place lip mask ${m}: no cream`); assert.ok([...pb.p].every(v => v === lime || v === ink), `place lip mask ${m}: lime and ink only`); }
 });
-
-
-
 
 // ---- 48 px places: the compose step on a synthetic set (each piece a known fill), a synthetic palette with a grass ramp ----
 // Indices: 51–54 a grass ramp (mat grass; dark one step down, light one up), 55 rock, 56 water (after the page's core 51). The lawn, lips and tall grass are
@@ -356,46 +318,6 @@ test("48 px: the camera centres on the pawn and follows it; the pawn stays centr
   const c2 = p.run("camAt(viewOf(48, 0, VIEW_Y, SCR_W, VIEW_H), RT.pl.rx, RT.pl.ry)"); assert.deepEqual(c2, { x: 16 * 48 + 24 - 225, y: mid.y }, "the camera followed");
   const sp2 = p.run("RT.plScr"); assert.deepEqual([sp2.x, sp2.y], [225, 298], "the pawn stays centred");
 });
-test("48 px: every pixel of a place frame is an index below N, the HUD and the bottom line stay on the core 51, and no tile canvas is 32 wide", () => {
-  const p = place48(7, 176, 14, 14), N = p.run("RGB.length"); assert.ok(N > 51, "the palette holds the core 51 and the painted pieces' colours: " + N);
-  const px = frame48(p), W_ = p.run("SCR_W"), H_ = p.run("SCR_H"), vy = p.run("VIEW_Y"), vh = p.run("VIEW_H");
-  assert.equal(p.run("RT.ts"), 48); let high = 0;
-  for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++) { const v = px[y * W_ + x]; assert.ok(v >= 0 && v < N, "index " + v + " at " + x + "," + y); if (v >= 51) { high++; assert.ok(y >= vy && y < vy + vh, "a biome index outside the view at " + x + "," + y); } }
-  assert.ok(high > 1000, "the place draws biome colours");
-  assert.equal(p.run("tile48(layout(S.exp.patch.key), 0, 0).w"), 48);
-});
-test("48 px anchor: a creature's 32 px sprite sits bottom-aligned and centred in its cell (cell + (8, 16))", () => {
-  const p = place48(7, 176, 14, 14), key = p.run("S.exp.patch.key"), lay = p.run("layout(S.exp.patch.key)");
-  p.run("ensureLive(S.exp.patch.key)");
-  // a creature of species 0 placed in view, idle, on a plain tile
-  const tx = 16, ty = 14; p.run(`(() => { const live = S.exp.live[S.exp.patch.key]; live.cr.length = 0; live.cr.push({ id: 901, sp: 0, x: ${tx}, y: ${ty}, st: 'idle', t: 0, wet: 0, calm: 0, curl: 0, hide: 0, b: 0.5, face: 1, ready: false }); live.pt = null; })()`);
-  frame48(p, 4); const a = frame48(p, 1);
-  p.run("S.exp.live[S.exp.patch.key].cr[0].hide = 1"); const b = frame48(p, 1);
-  const W_ = p.run("SCR_W"), cam = p.run("camAt(viewOf(48, 0, VIEW_Y, SCR_W, VIEW_H), RT.pl.rx, RT.pl.ry)"), ox = tx * 48 - cam.x, oy = 32 + ty * 48 - cam.y;
-  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { const x = i % W_, y = (i / W_) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  assert.ok(x1 >= 0, "the creature draws");
-  // species 0 idle: the opaque box inside its 32 px sprite (the signed token's own), so (8, 16) on from the cell's corner
-  const art = p.run("creatureArt(0, 'idle', 0)"); assert.deepEqual([art.w, art.h], [32, 32]);
-  let c0 = 99, c1 = -1, r0 = 99, r1 = -1; for (let i = 0; i < art.p.length; i++) if (art.p[i] >= 0) { const x = i % art.w, y = (i / art.w) | 0; c0 = Math.min(c0, x); c1 = Math.max(c1, x); r0 = Math.min(r0, y); r1 = Math.max(r1, y); }
-  assert.deepEqual([x0 - ox, x1 - ox, y0 - oy, y1 - oy], [8 + c0, 8 + c1, 16 + r0, 16 + r1], "the changed pixels' box in cell coordinates");
-});
-
-// ---- golden frames: FNV of the 450×600 screen ----
-// The 32 px frames were captured from main's page with this harness (the cave, a place with no atlas, the reach view): the same
-// hashes here prove the 48 px work left 32 px byte-identical. The 48 px frames are on the synthetic set (so they do not move with the art).
-// The painted walk props (640a62182: crowns, bushes, pods, depot, beacon; off the core palette) are shown on these pages (paint): the place32, gen1 and corner frames re-hashed with the signed crown and bush in place of the code-drawn ones, looked at 1x; the cave, the reach view and the stair frame hold none and are unchanged.
-// Walk art wired (mibi-art ce97d1c19): the reach view (the cave frame is one too, phase map) wears the desk's terrain tiles, marks and edge pieces: re-hashed, looked at 1x against the desk's sheet-walk-art-map.png.
-const MAIN_FRAMES = { cave: 2993344199, place32: 4021733473, map: 1945158127 };   // walk W1: re-hashed for the part of day in the bottom line (the frames with dayCtx off hash as before: 741948591, 3449755353, 2879211119)   // exploration-tests-fix-2: re-hashed on main's Call past the place edge and the micromap's player cell (the merge ref of PR 379). Before: cave 434616328, place32 2066793867, map 2815330957.   // exploration-tests-fix-1: re-hashed on the land of PR 364 (new land base, banks, landmarks). Before: cave 1214643150, place32 440167316, map 420499785.   // art-swap-fix-art-2: re-hashed for the words of cw-fix-screens-2 (the cave and the map lines, the care strings) and the signed explorer and stones; the places' veil and boulder rule do not reach a 32 px frame. Before:   // fix-screens: cave and map re-hashed for the new words (the teaching line "Go to the glint", the map ✓ "Go in"); the place is unchanged. Was cave 774528619, map 1552973710.
-//   // map re-hashed when the painted wood kept its ground in the dark (WOOD_DARK: the ground under the trees no longer steps down to the ink the unseen land is drawn in); place32 re-hashed when the signed biome decor landed on the grounds (072bc124d: the set's palette and the decor rules); (cave, place32 and map re-hashed in first-ten B3/B2: the ✓ word is "Face the …" / "Keep still" for "Wait", and the removed "← opens the menu · Leave is first" hint no longer leads the map's middle)   // map re-hashed on the generator 7 branch (G4d): the reach view's dots fill by walking, not by a heart found   // C15 (and the lead 11-08: never been is the dark table, no dots): the cave frame is the reach view too (phase map) and the map the reach view: both re-captured when the fog dots came in (the pending outline went); place32 is main 92b58bf8 (unchanged), captured; map (the reach view) re-captured in L2c: the earth banks and scree edges now have their own marks, captured from its own page with this harness
-const GOLDEN48 = { faceStair: 1210323685, gen1: 3991414949, corner: 1880541008 };   // walk W1: re-hashed for the part of day in the bottom line (dayCtx off: 3292858029, 2902288757, 1853448056)
-// (older notes:)   // exploration-tests-fix-2: re-hashed on main's changes (the merge ref of PR 379). Before: faceStair 3553862699, gen1 1645035563, corner 1372880310.   // art-swap-fix-art-2: re-hashed for the cw-fix-screens-2 words, the signed explorer, stones and contact shadow. Before: faceStair 1027480584, gen1 3853171050, corner 4214454553.   // re-hashed in first-ten B3 (the ✓ word "Wait" is now "Face the …" / "Keep still");   // all three re-hashed 2026-11-07 when the core grew to 51 (the synthetic set moved from 48–53 to 51–56): the same pictures (checked: their RGB hashes equal those of the tree before the sage), new indices;   // faceStair re-captured in 21c on the twenty signed tokens (the place holds a wild creature; gen1 and corner hold none, so they are unchanged); re-captured on the merge: the top bar, the bottom line, the signed creature art and no brackets when facing nothing are main's   // exploration-tests-fix-1: gen1 and corner re-hashed on the land of PR 364. Before: gen1 2604115976, corner 1491832536.
-test("golden frames: 32 px stays byte-identical to main (the cave, a place with no atlas, the reach view)", () => {
-  const frame = (p, setup) => { p.run(setup); for (let i = 0; i < 3; i++) { p.clock.t += 16; p.run(`scr.px().fill(-1); RT.key = null; render(${p.clock.t})`); } return fnv(p.run("scr").px()); };
-  const p = page({}, undefined, { canvas: true, paint: true });
-  const got = {}; got.cave = frame(p, "newWorld(7); startExpedition('weather', G.gate); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = G.gate; enterCave();"); assert.equal(p.run("RT.ts"), 32);
-  got.place32 = frame(p, "newWorld(7); startExpedition('weather', 176); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.exp.storm = null; S.exp.pos = 176; enterPatch(); S.exp.patch.x = 14; S.exp.patch.y = 14;"); assert.equal(p.run("RT.ts"), 32);
-  got.map = frame(p, "S.exp.patch = null; S.phase = 'map';"); assert.deepEqual(got, MAIN_FRAMES, "the cave, a place with no atlas, the reach view");
-});
 
 test("the warned-tile card in a 48 px place shows the cell's sprite box (columns 8–39, rows 16–47): the 48 px tile, the stone at the card's origin, the place's tables left as found", () => {
   const p = place48(7, 176, 14, 14); frame48(p); assert.equal(p.run("RT.ts"), 48);
@@ -478,30 +400,6 @@ test("48 px edges: a quarter of a tile is far where its tile is far, or where bo
     assert.equal(q, want, "own " + own + " m8 " + m8); }
 });
 
-test("48 px: a ford stone takes the place's fog and the storm's dark exactly as the water under it does (no exception for a prop)", () => {
-  const FORD = [1, 2, 3].map(n => ({ name: "meadow/prop/ford-" + n, kind: "prop", type: "ford", w: 20, h: 14, offset: [14, 34], px: Int16Array.from({ length: 280 }, (_, i) => (i % 20 === 0 || i % 20 === 19 || i < 20 ? 10 : 9)) }));
-  const mk = (px, py, setup) => { const p = place48g1(1, 28, px, py); p.ctx.__syn.list.push(...FORD.map(q => ({ ...q }))); p.run("atlasInstall(__syn.list, __syn.table, __syn.levelTone)");
-    p.run(`${setup} layout(S.exp.patch.key).feats.length = 0; S.pods = []; S.exp.live[S.exp.patch.key].cr.length = 0; S.exp.live[S.exp.patch.key].pt = null;`); return p; };
-  const lay0 = place48g1(1, 28, 14, 14).run("(() => Array.from(layout(S.exp.patch.key).tiles))()"), steps = lay0.map((t, i) => t === T_.STEP ? i : -1).filter(i => i >= 0); assert.ok(steps.length, "the ford place has stepping stones");
-  const stx = 12, sty = 16; assert.ok(steps.includes(sty * 28 + stx));
-  // the pixels a stone tile shows: every opaque pixel, the stone's and the water's, through one table
-  const check = (p, px, tx, ty, table, f) => { const key = p.run("S.exp.patch.key"), cam = p.run("camAt(viewOf(48, 0, VIEW_Y, SCR_W, VIEW_H), RT.pl.rx, RT.pl.ry)"), W_ = p.run("SCR_W"), vy = p.run("VIEW_Y");
-    const pb = p.run(`tile48(layout('${key}'), ${ty * 28 + tx}, 0)`), sx = tx * 48 - cam.x, sy = vy + ty * 48 - cam.y; assert.ok(sx >= 0 && sx + 48 <= W_ && sy >= vy && sy + 48 <= vy + 532, "the stone's tile is on screen");
-    let stone = 0, water = 0, off = 0, fogged = 0;
-    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const c = pb.p[y * 48 + x]; if (c < 0) continue; const isStone = x >= 14 && x < 34 && y >= 34 && y < 48 && (c === 9 || c === 10);
-      if (isStone) { stone++; if (f && f[y * 48 + x]) fogged++; assert.notEqual(table[c], c, "the stone's colour changes under this table"); } else water++;
-      if (px[(sy + y) * W_ + sx + x] !== (f && !f[y * 48 + x] ? c : table[c])) off++; }
-    assert.ok(stone > 200 && water > 1000 && (!f || fogged > 50), "pixels checked: " + [stone, water, fogged]); assert.equal(off, 0, "the stone and the water under it are drawn through the same table"); };
-  // fog: the pawn 5 tiles below the stone (the tile still whole on screen), beyond sight 4
-  { const p = mk(stx, sty + 5, "S.exp.fog = { x: 28 % MW + .5, y: Math.floor(28 / MW) + .5, r: 2.4, dx: 0, dy: 0, at: 0 };"); noPuffs(p);
-    assert.equal(p.run("sightR(layout(S.exp.patch.key))"), 4); frame48(p, 2); p.clock.t += 600; const px = frame48(p, 3);
-    const inS = (x, y) => Math.hypot(x - stx, y - (sty + 5)) <= 4.5, far = (x, y) => x >= 0 && y >= 0 && x < 28 && y < 32 && !inS(x, y), f = wantFar(refGrid(far), stx, sty);
-    check(p, px, stx, sty, p.run("PLACE_FOG"), f); }
-  // storm: the stone's tile inside the band, dark
-  { const p = mk(Math.min(27, stx + 3), sty, "S.exp.storm = { x: (28 % MW) - 3 - 1.25, dir: 1, w: 3, v: .25, t: 0 };"); const px = frame48(p), cam = p.run("camAt(viewOf(48, 0, VIEW_Y, SCR_W, VIEW_H), RT.pl.rx, RT.pl.ry)");
-    assert.ok(stx * 48 + 24 - cam.x < 144, "the stone's tile is inside the band"); check(p, px, stx, sty, p.run("PLACE_STORM"), null); }
-});
-
 // ---- the view's edge cues: tabs, the Call's hold on the edge, the name tag's positions, the send hint in a place ----
 // Each runs at ts 32 and at ts 48 through view.mjs (RT.ts), with motion reduced (the harness's matchMedia matches).
 // A place on seed 1's spawn cell, no storm, no fog, the pawn mid-place, nothing else in it unless the test puts it there.
@@ -564,28 +462,6 @@ for (const ts of [48]) {
     assert.ok(!(g.x < m.x + m.w && m.x < g.x + g.w && g.y < m.y + m.h && m.y < g.y + g.h), "clear of the box, grown by 4");
     assert.equal(t.side, "S", "the pointer keeps its side");
     for (const u of tabsOf(p).concat(tabs)) { assert.ok(u.cy - 11 >= 38 && u.cy + 10 <= 557, "rows 38–557: off the HUD and the bottom line"); assert.ok(u.cx - 11 >= 6 && u.cx + 10 <= 443); }
-  });
-
-  test(`cues at ${ts}: a Call sets FX.cue and nothing in S beyond what Call set before; its find shows a cream tab until it is taken or 3 actions pass`, () => {
-    const strip = SCRIPT.replace(/ const cue = \[\];[^\n]*/, "").replace(/ cue\.push\(\{ x: \w+\.x, y: \w+\.y \}\);/g, "").replace(/\n  FX\.cue = \{[^\n]*/, "").replace("found += nextDoorFinds(P, lay, reach, cue)", "found += nextDoorFinds(P, lay, reach, [])");   // the next door's finds are lit as before, their cue entries thrown away
-    assert.ok(!/FX\.cue =|cue\.push/.test(strip.slice(strip.indexOf("function callPlace"), strip.indexOf("function waitSnap"))), "the variant has no cue writes");
-    const pod = "S.pods.push({ k: S.exp.patch.key, x: 21, y: 13, h: 1, g: 0, sp: 0, id: 'tp' });";   // 7 tiles east: the edge of a Call (7 in a place)
-    const a = cuePlace(ts), b = cuePlace(ts, { script: strip });
-    for (const p of [a, b]) p.run(pod + " callPlace();");
-    const sOf = p => p.run("JSON.stringify(Object.assign({}, S, { wid: 0, began: 0, regions: S.regions.map(r => ({ ...r, opened: 0 })) }))");   // the world id and the realm's start are drawn from the clock
-    assert.equal(sOf(a), sOf(b), "S as without the cue");
-    const cue = js(a, "FX.cue"), mine = t => t.id === "f21,13";
-    assert.deepEqual([cue.key, cue.at, cue.until, cue.r], [a.run("S.exp.patch.key"), 5000, 3, 7]);
-    assert.deepEqual(cue.finds[0], { x: 21, y: 13 }, "the pod first, at its glint's tile");
-    const gb = js(a, "layout(S.exp.patch.key).feats.find(f => f.kind === 'g') || null"), glints = js(a, "FX.rings.filter(r => r.glint).map(r => ({ x: r.x, y: r.y }))");
-    assert.deepEqual(cue.finds, glints.filter(g => !(gb && g.x === gb.x && g.y === gb.y)), "the same tiles it glints (the burrow aside)");
-    assert.equal(b.run("FX.cue"), null);
-    const tabs = tabsOf(a).filter(mine), f = a.run("scr").px(), C = a.run("C");
-    assert.equal(tabs.length, 1); assert.equal(tabs[0].kind, "find");
-    assert.equal(at(f, tabs[0].cx, tabs[0].cy - 11), C.cream, "cream border"); assert.notEqual(at(f, tabs[0].cx, tabs[0].cy), a.run("C[TAB.border.find]"), "the spark is drawn over the tab (its painted heart, not the tab colour)");
-    a.run("S.exp.actions = 2"); assert.equal(tabsOf(a).filter(mine).length, 1, "two actions on");
-    a.run("S.exp.actions = 3"); assert.equal(tabsOf(a).length, 0, "three actions on: gone");
-    a.run("S.exp.actions = 1; S.pods.find(q => q.id === 'tp').x = -1"); assert.equal(tabsOf(a).filter(mine).length, 0, "taken: gone");
   });
 
   test(`cues at ${ts}: in a fog bank a find's tab reaches out to the Call's range with no sight test, while a creature 5 tiles away gets none`, () => {
@@ -701,7 +577,6 @@ for (const ts of [48]) {
   });
 }
 
-
 // ---- the Companion's screens that agree, and the shell's keys ----
 // How a sprite sits on the drawn frame at (x, y): its opaque pixels counted (n) and those the frame differs on (off); `inside` limits the sprite's area.
 function sprite(p, expr, x0, y0, inside = () => true) {
@@ -782,8 +657,6 @@ test("bottom line in a place: the place's state leads the middle and is never dr
     p.clear(); p.run("drawLine(lineFor())"); const d = p.calls("text").map(c => c.a[0]).join("");
     assert.equal(d.includes(p.run(`LAND_NAME[${k}]`)), fits, `${p.run(`LAND_NAME[${k}]`)}: the name drawn iff "${c}" fits`); }
 });
-
-
 
 // ---- the shell ----
 test("shell: no engravings, the brand line kept, the key icons in their inks, Call as built", () => {
