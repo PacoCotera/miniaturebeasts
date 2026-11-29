@@ -2122,6 +2122,26 @@ it(`s52 the fruit he puts down on the floor: once her bolt ends she walks to it 
     assert.equal(s.her.ease, 0, `she is at ease (${s.her.ease})`);
   } finally { await g.ctx.close(); }
 });
+// OWNER 2026-11-29 16:06 UTC (#183): "you named two loikas Reed, and they are standing next to each other". Design 10:16: the tag sits under its own Loika (dodges downward only, never sideways toward a neighbour).
+// His saves/183.save (a patch with Burr, Reed and Linnet in it; the wild one the bottom line names is Reed). By presses: none needed after the load beyond the d-pad's wait; State only asserts the case is reached; the verdict is the tag drawn: one, Reed's, under her.
+it(`s53 two Loikas side by side: one Reed tag, under Reed's own Loika; Burr and Linnet carry none (#183, his save) [522x935]`, async () => {
+  const g = await open(SCALE_SIZES.find((s) => s.w === 522), "183");
+  const mbq = (fn, arg) => g.page.evaluate(([src, a]) => (0, eval)("(" + src + ")")(window.__play.frames.companion.contentWindow.__mb, a), [fn.toString(), arg]);
+  try {
+    const s = await mbq((m) => ({ phase: m.S.phase, named: m.S.named, tagW: m.RT.tagW, drawn: m.RT.tagDrawn }));
+    console.log("# s53 " + JSON.stringify(s));
+    await g.shot("s53-tags");
+    assert.equal(s.phase, "patch", "the case is reached: he is in the place");
+    assert.ok(s.tagW && s.tagW.name === "Reed", "the case is reached: the bottom line names the wild Reed");
+    assert.equal(Object.values(s.named).filter((n) => n === "Reed").length, 1, "one Loika is named Reed");
+    assert.equal(s.drawn.length, 1, "one tag is drawn");
+    const t = s.drawn[0];
+    assert.equal(t.name, "Reed", "and it reads Reed (Burr and Linnet carry none)");
+    assert.ok(t.panel.y > s.tagW.y, "under her, not above");
+    assert.ok(Math.abs(t.ptr.x + 1 - s.tagW.x) <= 2, "its pointer is on her own sprite's middle");
+    assert.ok(Math.abs(t.panel.x + (t.panel.w >> 1) - s.tagW.x) <= 8, "the tag is centred on her within the 8 px slide, not moved toward a neighbour");
+  } finally { await g.ctx.close(); }
+});
 // OWNER 2026-11-25 22:02 UTC (#174): "I'm facing a loika and there's no habit." Build desk bus c0efeb259c (PR 705): the played case on his own save.
 // His replay.save (saves/174.save: patch, tile 1,18, Dunnock beside him at ease 3). By presses: the d-pad left once (he faces her). State only asserts the case is reached (her ease, his facing, the bar's reach).
 // The verdict is the pixels: the bar's middle against a crop of her word "ears up" (saves/s41-ears-up-word.png, cut once from this shot; PLAYED_WRITE_CROPS=1 rewrites it).

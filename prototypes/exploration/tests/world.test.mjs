@@ -490,7 +490,8 @@ for (const ts of [48]) {
     p.run("FX.pulse = null");
   });
 
-  test(`cues at ${ts}: the name tag takes position 1 below, then right, then left, refusing creatures, the warned cell and the tabs`, () => {
+  // design 10:16 (#183): "the tag sits under its own Loika (dodges downward only, never sideways toward a neighbour)": below centred, then down 4..20 with at most an 8 px slide, last above, none clear = no tag
+  test(`cues at ${ts}: the name tag sits below centred, then moves down (4..20 px, a slide of 8 px at most), last above; never right or left of its creature`, () => {
     const p = cuePlace(ts, { partner: true });
     p.run("var SPOT = 'none'; const __dt = drawTag; drawTag = s => { SPOT = s; __dt(s); }; curLive().pt = { x: 14, y: 16, st: 'idle', face: 1 }; RT.pt = null; S.exp.ptTagUntil = 9;");
     const o = js(p, `sprOff(${ts})`), spot = () => { frameOf(p); return js(p, "SPOT"); };
@@ -502,19 +503,27 @@ for (const ts of [48]) {
     if (ts === 48) assert.deepEqual([s.ptr.y - c.y, s.ptr.y - c.y + 4], [54, 58]);
     const f = p.run("scr").px(), C = p.run("C");
     assert.equal(at(f, s.ptr.x, s.ptr.y), C.aqua); assert.equal(at(f, s.panel.x + 2, s.panel.y), C.aqua); assert.equal(at(f, s.panel.x + 3, s.panel.y + 10), C.ink);
-    // a creature on the cell below: right
+    assert.equal(s.panel.x - c.x, h2 - (w >> 1), "centred under her own cell");
+    // the cell below refused (a creature on it, or the warned cell): no sideways spot; it goes above, from the species' highest row
+    const H = o.y + p.run("tagTop(0)");
     p.run(crt(1, 14, 17, "idle")); s = spot(); c = cell();
-    assert.equal(s.panel.x - c.x, zx1 + 6, ts === 48 ? "right: panel's left edge at col 57" : "right"); assert.deepEqual(s.ptr, { x: c.x + zx1 + 1, y: c.y + h2 - 1, w: 5, h: 2 });
-    // the warned cell below and a creature to the right: left
-    p.run(`curLive().cr = []; curLive().strike = { x: 14, y: 17 }; ${crt(2, 16, 16, "idle")}`); s = spot(); c = cell();
-    assert.equal(s.panel.x + w - 1 - c.x, -10, "left: panel's right edge at col −10"); assert.deepEqual(s.ptr, { x: c.x - 9, y: c.y + h2 - 1, w: 5, h: 2 });
-    // and creatures left too: above, from the species' highest row
-    p.run(crt(3, 12, 16, "idle")); s = spot(); c = cell(); const H = o.y + p.run("tagTop(0)");
-    assert.deepEqual([s.ptr.y - c.y, s.panel.y - c.y, s.panel.y + 19 - c.y], [H - 9, H - 29, H - 10], "above");
-    // no tag pixel in the 4 px margin around the partner's pixels or on the ring's foot rows, in any of these
-    // edge tabs refuse: a tab over position 1 sends the tag right
-    p.run("curLive().cr = []; curLive().strike = null; const __et = edgeTabs; edgeTabs = () => { const s = RT.plScr; return [{ kind: '!', cx: s.x, cy: s.y + 3 * " + ts + " + " + (zy1 + 12) + " - " + h2 + ", side: 'S', id: 'x' }]; };");
-    s = spot(); c = cell(); assert.equal(s.panel.x - c.x, zx1 + 6, "a tab over position 1: right");
+    assert.deepEqual([s.ptr.y - c.y, s.panel.y - c.y, s.panel.y + 19 - c.y], [H - 9, H - 29, H - 10], "a creature below: above");
+    assert.equal(s.panel.x - c.x, h2 - (w >> 1), "above is centred too");
+    p.run("curLive().cr = []; curLive().strike = { x: 14, y: 17 };"); s = spot(); c = cell();
+    assert.deepEqual([s.ptr.y - c.y, s.panel.y - c.y], [H - 9, H - 29], "the warned cell below: above");
+    // creatures right and left (their zones graze the centred spot): never beside her; down by 4..20 with a slide of 8 px at most, or above
+    p.run(`curLive().strike = null; ${crt(2, 16, 16, "idle")} ${crt(3, 12, 16, "idle")}`); s = spot(); c = cell();
+    assert.ok(s, "a tag is still drawn");
+    { const d = s.panel.x - (c.x + h2 - (s.panel.w >> 1)), dy = s.panel.y - c.y - (zy1 + 6), above = s.panel.y - c.y < 0;
+      assert.ok(above || (Math.abs(d) <= 8 && dy >= 0 && dy <= 20 && d % 4 === 0 && dy % 4 === 0), "a slide of 8 px at most and a drop of 4..20, or above; never to a neighbour's side");
+      assert.ok(Math.abs(s.panel.x + (s.panel.w >> 1) - (c.x + h2)) <= 8, "still centred on her own sprite within 8 px"); }
+    // an edge tab over position 1 moves it down (4..20 px) or slides it 8 px at most, never to a side
+    p.run("curLive().cr = []; curLive().strike = null; const __et = edgeTabs; edgeTabs = () => { const s = RT.plScr; return [{ kind: '!', cx: s.x, cy: s.y + 3 * " + ts + " + " + (zy1 - 3) + " - " + h2 + ", side: 'S', id: 'x' }]; };");   // its foot grazes position 1's top rows
+    s = spot(); c = cell();
+    { const dy = s.panel.y - c.y - (zy1 + 6), d = s.panel.x - (c.x + h2 - (s.panel.w >> 1)); assert.ok(dy >= 0 && dy <= 20 && Math.abs(d) <= 8 && (dy > 0 || d !== 0), `a tab over position 1: down by 4..20 or slid by 8 px at most (dy ${dy}, d ${d})`); }
+    // a tab that covers all of position 1 and the drops below it: above
+    p.run("edgeTabs = () => { const s = RT.plScr; return [{ kind: '!', cx: s.x, cy: s.y + 3 * " + ts + " + " + (zy1 + 12) + " - " + h2 + ", side: 'S', id: 'x' }]; };");
+    s = spot(); c = cell(); assert.ok(s.panel.y - c.y < 0, "a tab over every place below: above");
   });
 
   test(`cues at ${ts}: the name tag never covers its own margin or ring rows, and slides below when 1–4 are refused, or is not drawn`, () => {
@@ -553,18 +562,18 @@ for (const ts of [48]) {
     const finds = [];   // [dx, dy] of each find relative to the partner's cell
     const sameWithoutTag = (s) => { const c = cell(), f = Int16Array.from(p.run("scr").px()); p.run("S.exp.ptTagUntil = 0;"); frameOf(p); const g = Int16Array.from(p.run("scr").px()); p.run("S.exp.ptTagUntil = 9;");
       for (const [dx, dy] of finds) assert.deepEqual(cellPx(f, c, dx, dy), cellPx(g, c, dx, dy), "find at " + dx + "," + dy + ": its pixels do not change with the tag"); };
-    // 1: a pod on the cell below (outlined, as a Call or the partner's nose leaves it): the tag goes right
+    // 1: a pod on the cell below (outlined, as a Call or the partner's nose leaves it): below is refused, and so is every drop of 4..20 px (the tag never goes beside her): above
     p.run(pod(14, 17, true)); finds.push([0, 1]); let s = spot(), c = cell();
-    assert.equal(s.panel.x - c.x, zx1 + 6, "a pod below: right, the panel's left edge at col " + (zx1 + 6)); assert.deepEqual(s.ptr, { x: c.x + zx1 + 1, y: c.y + h2 - 1, w: 5, h: 2 }); sameWithoutTag(s);
-    // 2: and a creature right, a stone left: above
+    assert.deepEqual([s.ptr.y - c.y, s.panel.y - c.y], [H - 9, H - 29], "a pod below: above, centred"); assert.equal(s.panel.x - c.x, h2 - (s.panel.w >> 1)); sameWithoutTag(s);
+    // 2: and a creature right, a stone left: still above
     p.run(crt(1, 15, 16, "idle") + stone(13, 16)); finds.push([-1, 0]); s = spot(); c = cell();
     if (ts === 48) assert.deepEqual([s.ptr.y - c.y, s.panel.y - c.y], [H - 9, H - 29], "a pod below, a creature right, a stone left: above");
     else assert.equal(s, null, "at 32 the creature's zone also meets the panel above");   // a 40 px name is wider than the 32 px cell
     sameWithoutTag(s);
-    // 3: a tab over position 1 and a pod on the cell to the right: left
+    // 3: a tab over position 1 and a pod on the cell to the right: down (4..20 px) or a slide of 8 px at most, never to the pod's side
     p.run("curLive().cr = []; S.pods = []; layout(S.exp.patch.key).feats.length = 0;"); finds.length = 0;
-    p.run(`edgeTabs = () => [{ kind: '!', cx: RT.plScr.x, cy: RT.plScr.y + 3 * ${ts} + ${Math.max(ts - 1, o.y + 33) + 4 + 12} - ${h2}, side: 'S', id: 'x' }];` + pod(15, 16, false)); finds.push([1, 0]);
-    s = spot(); c = cell(); assert.equal(s.panel.x + s.panel.w - 1 - c.x, -10, "a tab below and a pod right: left"); sameWithoutTag(s);
+    p.run(`edgeTabs = () => [{ kind: '!', cx: RT.plScr.x, cy: RT.plScr.y + 3 * ${ts} + ${Math.max(ts - 1, o.y + 33) + 4 - 3} - ${h2}, side: 'S', id: 'x' }];` + pod(15, 16, false)); finds.push([1, 0]);
+    s = spot(); c = cell(); { const dy = s.panel.y - c.y - (Math.max(ts - 1, o.y + 33) + 4 + 6), d = s.panel.x - (c.x + h2 - (s.panel.w >> 1)); assert.ok(dy >= 0 && dy <= 20 && Math.abs(d) <= 8 && (dy > 0 || d !== 0), "a tab below and a pod right: down by 4..20 or slid by 8 px at most"); } sameWithoutTag(s);
     // 4: a fruit on the cell above as well as the rest: no tag
     p.run("edgeTabs = () => [];" + pod(14, 17, true) + crt(1, 15, 16, "idle") + stone(13, 16) + "curLive().fr.push({ x: 14, y: 15, put: 1 });"); finds.push([0, 1], [-1, 0], [0, -1]);
     assert.equal(spot(), null, "all five refused: no tag"); sameWithoutTag(null);
@@ -576,6 +585,21 @@ for (const ts of [48]) {
       assert.notEqual(s.panel.y - c.y, Math.max(ts - 1, o.y + 33) + 4 + 6, "a wide name: not below over the diagonal find"); }
   });
 }
+
+// ---- #183: a save that holds one name twice, and a wild one's name before she is met ----
+test("dedupeNamed: two ids with one name; the one met later takes the next free name, the first keeps it, no Log line, and a second load changes nothing (#183)", () => {
+  const p = page({}, undefined, { canvas: true });
+  p.run("newWorld(1); S.cr = [{ id: 7, sp: 0 }, { id: 9, sp: 0 }]; S.named = { 7: 'Reed', 9: 'Reed' }; S.metIds = ['9', '7']; S.log = ['a line'];");   // 7 was listed first but 9 was met first
+  p.run("dedupeNamed()");
+  const after = js(p, "({ named: S.named, log: S.log, metIds: S.metIds })");
+  assert.equal(after.named[9], "Reed", "the one met first keeps it");
+  assert.notEqual(after.named[7], "Reed", "the one met later takes another"); assert.ok(after.named[7], "a name, not blank");
+  assert.deepEqual(after.log, ["a line"], "no Log line"); assert.deepEqual(after.metIds, ["9", "7"]);
+  p.run("dedupeNamed()");
+  assert.deepEqual(js(p, "S.named"), after.named, "a second load changes nothing");
+  assert.equal(p.run("nameNow({ id: 11, sp: 0, ind: { name: 'Reed' } })"), undefined, "before she is met: no name (a Loika)");
+  assert.equal(p.run("nameNow({ id: 9, sp: 0, ind: { name: 'Reed' } })"), "Reed", "once met: her name");
+});
 
 // ---- the Companion's screens that agree, and the shell's keys ----
 // How a sprite sits on the drawn frame at (x, y): its opaque pixels counted (n) and those the frame differs on (off); `inside` limits the sprite's area.
