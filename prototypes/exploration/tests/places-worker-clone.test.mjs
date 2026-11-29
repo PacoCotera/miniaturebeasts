@@ -1,13 +1,13 @@
 // places-worker-clone-1 (live, 2026-11-16: "the places worker did not run DataCloneError ... i=>t[i]<o?2:t[i]<s?3:4 could not be cloned"): everything the page posts to the places worker
-// (src/store/place-store.mjs) is plain data, so it crosses by structured clone, and a place made in the worker is the place the page would make, tile for tile.
+// (the Companion's baker, src/store/place-store.mjs packageMake) is plain data, so it crosses by structured clone, and a place made in the worker is the place the page would make, tile for tile.
 // The real worker module runs in a node worker thread (tests/places-worker-shim.mjs); the page thread makes places of the seed first, which is what leaves caches on the realm.
 //   node --test prototypes/exploration/tests/places-worker-clone.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Worker as NodeWorker } from "node:worker_threads";
 import { PLACES } from "./page-harness.mjs";
-import { MW, MH } from "../src/logic/world.mjs";
-import { bakedCell, realm7 } from "../src/gen7/world7.mjs";
+import { bakedCell, genWorld7, realm7 } from "../src/gen7/world7.mjs";
+import { memKv, bakeOrder, bytesOfCell, cellOfBytes } from "../src/store/package-store.mjs";
 
 const SHIM = new URL("./places-worker-shim.mjs", import.meta.url), threads = [], posted = [];
 class FakeWorker {
@@ -20,6 +20,7 @@ class FakeWorker {
   terminate() { return this.w.terminate(); }
 }
 globalThis.Worker = FakeWorker;
+Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, run) => run() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
 const store = await import("../src/store/place-store.mjs");
 
 // a canonical digest (FNV-1a 32 bits): keys sorted, typed arrays by their bytes, Maps and Sets by their entries; a function anywhere is refused
@@ -42,21 +43,22 @@ const within = (p, ms, what) => { let id; return Promise.race([p, new Promise((_
 const until = async (ok, what, ms = 90000) => { const t0 = Date.now(); while (!ok()) { if (Date.now() - t0 > ms) throw new Error("timed out: " + what); await new Promise((r) => setTimeout(r, 20)); } };
 
 test("what the page posts to the places worker crosses by structured clone, and the worker's places equal the page's, tile for tile, on three seeds", async (t) => {
-  t.after(() => { for (const w of threads) w.terminate(); });
-  assert.equal(store.placesOn(true), true, "the places worker is on");
-  const kit = { ctx: PLACES.ctx }, slot = [2, 2], v = 1, mid = (MW * MH) >> 1, cells = [0, 1, 2, 3, 4, 5].map((i) => mid + i);
+  t.after(() => { for (const w of threads) w.terminate(); store.packageClose(); });
+  assert.equal(store.placesOn(true), true, "the workers are on");
+  const kit = { ctx: PLACES.ctx }, slot = [2, 2], v = 1;
   let withCache = 0;
   for (const seed of [7, 13, 42]) {
+    realm7(seed); const G = genWorld7(seed, slot), cells = bakeOrder(G, { start: G.spawns[0], tier: 1 }).cells.slice(0, 6);   // the first six of the baker's order
     const here = cells.map((c) => bakedCell(PLACES.ctx, seed, slot, c, v));   // made on the page thread first: this is what leaves caches on the realm
     if ("flowClasses" in realm7(seed).realm) withCache++;
     assert.doesNotThrow(() => structuredClone(realm7(seed)), `seed ${seed}: the realm, as the page holds it after making places, crosses to a worker`);
-    await store.readyPlaces(seed, slot, v, cells, kit);
-    for (const c of cells) await within(store.bakedWhen(seed, slot, v, c), 90000, "cell " + c + " of seed " + seed);   // resolves when it arrives, or when no worker is left to owe it
+    assert.equal(await store.packageUse(seed, slot, v, memKv(), 0), "part");
+    await within(store.packageMake({ seed, slot, v, exp: null, tier: 1 }, kit, { limit: 6 }), 180000, "the six cells of seed " + seed);
     cells.forEach((c, i) => {
-      const w = store.bakedGet(seed, slot, v, c);
-      assert.ok(w, `seed ${seed} cell ${c}: the worker made it (a worker that did not run leaves it to the page)`);
-      assert.equal(digest(w.ir), digest(here[i].ir), `seed ${seed} cell ${c}: the IR is the page's, tile for tile`);
-      assert.equal(digest(w.place), digest(here[i].place), `seed ${seed} cell ${c}: the baked place is the page's, tile for tile`);
+      const w = store.bakedGet(seed, slot, v, c), mine = cellOfBytes(bytesOfCell(seed, c, here[i].ir, here[i].place));   // the page's own cell, through the package's bytes as the worker's came
+      assert.ok(w, `seed ${seed} cell ${c}: the worker made it`);
+      assert.equal(digest(w.ir), digest(mine.ir), `seed ${seed} cell ${c}: the IR is the page's, tile for tile`);
+      assert.equal(digest(w.place), digest(mine.place), `seed ${seed} cell ${c}: the baked place is the page's, tile for tile`);
     });
     const id = store.bakedGet(seed, slot, v, cells[0]).place.id;
     assert.equal(store.groundAsk(id, store.bakedGet(seed, slot, v, cells[0]).place, kit), true, `seed ${seed}: a ground is accepted`);
