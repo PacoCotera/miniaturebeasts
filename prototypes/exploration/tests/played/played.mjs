@@ -61,17 +61,18 @@ before(async () => { site = await serve(assemble()); browser = await chromium.la
 after(async () => { if (browser) await browser.close(); if (site) site.close(); });
 
 // ---- one played game: his save loaded as the live page loads it (the companion's id, then mb-save-v8@<id>), buttons only
-const ready = () => { try { return !!window.__play.frames.companion.contentWindow.__mb.S; } catch { return false; } };
-async function open(size, saveName) {
+const ready = () => { try { const m = window.__play.frames.companion.contentWindow.__mb; return !!m.S && !m.RT.bootHold; } catch { return false; } };   // the save is read and its places are in (the page may write)
+// arrange(save): a change made to his save before the page loads it (the case's own arrangement, said in its comment). The game's page errors are kept on g.errors.
+async function open(size, saveName, arrange = null) {
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: size.dpr, hasTouch: true, isMobile: true });
   const fresh = typeof saveName === "object" && saveName !== null;   // { seed }: a fresh game on that seed through the page's own ?seed= (a test-harness flag); no save is loaded
-  const raw = fresh ? "" : readFileSync(path.join(savesDir, saveName + ".save"), "utf8");
+  const raw0 = fresh ? "" : readFileSync(path.join(savesDir, saveName + ".save"), "utf8"), raw = arrange ? JSON.stringify(arrange(JSON.parse(raw0))) : raw0;
   const p1 = fresh ? null : await ctx.newPage();
   if (!fresh) { await p1.goto(site.url); await p1.waitForFunction(ready, null, { timeout: 60000 }); await wait(2000); }
   const id = fresh ? null : await p1.evaluate(() => JSON.parse(localStorage.getItem("mb-companion-A")).id);
   if (p1) await p1.close();
   if (!fresh) await ctx.addInitScript(([i, s, tab]) => { localStorage.setItem("mb-save-v8@" + i, s); if (tab) localStorage.setItem("mb-play-tab", tab); }, [id, raw, process.env.PLAYED_START || ""]);   // PLAYED_START=station: a cold start where the page opens on the Station (test-harness only)
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(), errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(fresh ? site.url + "?seed=" + saveName.seed : site.url); await page.waitForFunction(ready, null, { timeout: 60000 }); await wait(8000);
   // the page may open on the Station: press the 'Companion' tab as a player would, then assert the Companion is the device in view and not docked, before any shot is read
   console.log(`# opened on the ${await page.evaluate(() => window.__play.owner)} (${size.w}x${size.h})`);
@@ -114,7 +115,7 @@ async function open(size, saveName) {
   // the menu's selected row and the day's light spent: read only to assert the case is reached
   const menuRow = () => page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, it = m.menuItems()[m.S.ui.menuSel]; return it && it.id; });
   const spent = () => page.evaluate(() => window.__play.frames.companion.contentWindow.__mb.S.day.spent);
-  return { ctx, page, press, hold, release, region, shot, clip, quick, record, where, menuRow, spent };
+  return { ctx, page, errors, press, hold, release, region, shot, clip, quick, record, where, menuRow, spent };
 }
 
 // the Station in view (a pod home, the page kept on the Station tab, as a player who came back to it): its frame's box, in device pixels, for the screenshot
@@ -432,7 +433,8 @@ for (const size of SIZES) {
   });
 
   // OWNER #136 (11-24): "cross-place call broke again, i'm calling at this edge and is not revealing in the place above."
-  it(`s2 the Call next door (#136, his save, patch 9,5 tile 9,0): a Call at the edge turns the strip of the place above from veiled to seen [${tag}]`, async () => {
+  // The place above is aboard with his own (one source of places), so the lift his save holds there shows as soon as the view is held; before, it showed only once the place had been made.
+  it(`s2 the Call next door (#136, his save, patch 9,5 tile 9,0): the strip of the place above that his Call at the edge lifted is seen in the held view within 3 s [${tag}]`, async () => {
     const g = await open(size, "136");
     try {
       const at = await g.where();
@@ -442,21 +444,19 @@ for (const size of SIZES) {
       const strip = { x: r.x, y: r.y + Math.round(r.h * 0.10), w: r.w, h: Math.round(r.h * 0.16) };
       const seen = (im) => colour(im, strip, ([R, G, B]) => G > 140 && G > B + 30).n;
       const top = [0, 0.10, 1, 0.16];
-      // the reference strip is taken BEFORE the Call: the held view with the place above still veiled, then released
-      await g.hold("call"); await wait(1500);
-      const before = await g.shot(`s2-${tag}-before`);
-      await g.release(); await wait(900);
-      const veiled = seen(before), share = veiled / (strip.w * strip.h);
-      console.log(`# s2 ${tag}: reference strip ${veiled} land pixels (${(share * 100).toFixed(2)}% of the strip)`);
-      assert.ok(share < 0.005, `the case is not reached: the reference strip is already mostly seen before the Call (${veiled} land pixels, ${(share * 100).toFixed(2)}% of the strip; it must be under 0.50%)`);
-      await g.press("call", 100, 1200);                     // the Call at the edge
-      await g.hold("call"); await wait(1500);               // the held view again; the land next door is asked for ("The Probe is reading the land") and drawn when it comes
-      let after = await g.shot(), waited = 1.5, t0 = Date.now();
-      for (let i = 0; i < 40 && seen(after) < seen(before) + 3000; i++) { await wait(1000); after = await g.shot(); waited = (Date.now() - t0) / 1000 + 1.5; }
-      console.log(`# s2 ${tag}: the strip was seen after ${waited.toFixed(1)} s held`);
-      after = await g.shot(`s2-${tag}-after`);
+      // his save holds the lift of the Call he made at this edge (the place above, its bottom rows). The place above is aboard with his own, so the first held view shows the lift: one shot,
+      // 1.5 s into the hold (the ledger's line: the lift drawn within 3 s). No wait for the land, no "reading the land" line.
+      // A busy machine can take over a second to hand a screenshot back: the hold is made again (three tries) until a shot comes back within 3 s of its hold, and that shot is the one judged.
+      let before = null, took = 0;
+      for (let n = 0; n < 3 && !(before && took <= 3); n++) { const t0 = Date.now(); await g.hold("call"); await wait(1500); before = await g.shot(`s2-${tag}-before`); took = (Date.now() - t0) / 1000; await g.release(); await wait(900); }
+      console.log(`# s2 ${tag}: the strip holds ${seen(before)} land pixels (${(100 * seen(before) / (strip.w * strip.h)).toFixed(2)}% of it) ${took.toFixed(1)} s after the hold began`);
+      assert.ok(took <= 3, `the case is not reached: no screenshot came back within 3 s of its hold on this machine (${took.toFixed(1)} s)`);
+      assert.ok(seen(before) >= 3000, `the lift his save holds in the place above is drawn in the held view (${seen(before)} land pixels in the strip, ${took.toFixed(1)} s after the hold began)`);
+      await g.press("call", 100, 1200);                     // the Call at the edge, again
+      await g.hold("call"); await wait(1500);               // the held view again: the strip is still the lifted land
+      const after = await g.shot(`s2-${tag}-after`);
       await g.release();
-      assert.ok(seen(after) >= seen(before) + 3000, `the Call turned the strip of the place above from veiled to seen (after ${waited.toFixed(1)} s held; land pixels in the strip: ${seen(before)} before, ${seen(after)} after; ${changed(before, after, r, top).n} pixels changed)`);
+      assert.ok(seen(after) >= seen(before) - 200, `the strip of the place above is still seen after a Call (land pixels in the strip: ${seen(before)} before, ${seen(after)} after; ${changed(before, after, r, top).n} pixels changed)`);
     } finally { await g.ctx.close(); }
   });
 
@@ -1609,6 +1609,35 @@ it(`s34 his #166 save loads him on land and he walks (GD 11-27): the d-pad moves
     }
     console.log(`# s34: ${JSON.stringify(moved)}`);
     assert.ok(moved, "a press of the d-pad moves him (up, left, right or down)");
+  } finally { await g.ctx.close(); }
+});
+
+// One source of places (the package): his #166 save reloaded when the day's light is spent (the save arranged: day.spent set to the day's whole light, nothing else). The night passes at boot once
+// his place is aboard, never before, and the first write follows it. State asserts the reach (one night counted, the new day's light unspent, the stored save says the same, his place aboard); the
+// verdict is the screen: the dawn card is up, a press passes it, his figure stands on land in his place, a press of the d-pad moves him; and the page threw nothing.
+it(`s49 his #166 save reloaded at night: the dawn card, then his own place, and he walks (the night passes once its places are in) [${SIZES[0].w}x${SIZES[0].h}]`, async () => {
+  const g = await open(SIZES[0], "166", (s) => { s.day.spent = 600; return s; });
+  try {
+    const s0 = await g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, st = JSON.parse(localStorage.getItem(m.SAVE_KEY)); return { card: m.FX.card && m.FX.card.k, nights: S.exp.nights, spent: S.day.spent, stored: [st.exp.nights, st.day.spent], here: m.placeHave(S.exp.patch.key), key: S.exp.patch.key }; });
+    console.log(`# s49: ${JSON.stringify(s0)}`);
+    assert.deepEqual([s0.key, s0.nights, s0.spent < 50, s0.card, s0.here], ["186", 3, true, "dawn", true], "the case is reached: in his place, one night passed at boot, the dawn card up, the place aboard");
+    assert.deepEqual([s0.stored[0], s0.stored[1] < 50], [3, true], "the case is reached: the stored save holds the new day");
+    const r = await g.region(), field = { x: r.x, y: r.y + Math.round(r.h * 0.12), w: r.w, h: Math.round(r.h * 0.72) };
+    const card = await g.shot("s49-card"); await g.press("confirm", 100, 1500);
+    const base = await g.shot("s49-place"), gone = changed(card, base, r), hero = blobs(base, field, HERO)[0];
+    assert.ok(gone.n / gone.of > 0.3, `the card gave way to the place (${(100 * gone.n / gone.of).toFixed(0)}% of the screen changed)`);
+    assert.ok(hero && hero.n > 150, `his figure is on the screen (${hero ? hero.n : 0} pixels)`);
+    const feet = { x: hero.box.x - 4, y: hero.box.y + hero.box.h, w: hero.box.w + 8, h: 10 }, wet = colour(base, r, WATER, feet).n / (feet.w * feet.h);
+    assert.ok(wet < 0.5, `he does not stand in water (${(wet * 100).toFixed(0)}% water pixels at his feet)`);
+    const at = await g.where(); let moved = null;
+    for (const dir of ["up", "left", "right", "down"]) {
+      await g.press(dir, 100, 900);
+      const now = blobs(await g.shot(`s49-${dir}`), field, HERO)[0], after = await g.where();
+      if (after.x !== at.x || after.y !== at.y) { moved = { dir, from: [at.x, at.y], to: [after.x, after.y], figure: now && now.box }; break; }
+    }
+    console.log(`# s49: ${JSON.stringify(moved)}`);
+    assert.ok(moved, "a press of the d-pad moves him (up, left, right or down)");
+    assert.deepEqual(g.errors.filter((e) => !/Unexpected end of JSON input/.test(e)), [], "the page threw nothing (the one error left out is the test site's own: it serves no build.json)");
   } finally { await g.ctx.close(); }
 });
 
