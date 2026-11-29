@@ -1761,6 +1761,51 @@ it(`s34 a wild Loika that bolted plays her beat once he keeps off (wild-beats-fi
   } finally { await g.ctx.close(); }
 });
 
+// OWNER 2026-11-25 06:4x (design-loop-review-1 walkthrough, fix 2: "ok"): her day stays on ground she and he can walk. haunts-one-ground-fix-1 (rule 16a).
+// Seed 33, a fresh game, 390x844, presses only: the route of s34 names Osier (the first Loika of the review's walk: bed on a raised strip, her three day haunts on the low ground); he keeps off her and keeps still (✓) through day 1.
+// State only asserts the reach: she is named, and her four haunts lie on the one ground the place's sites give (each is a site of hauntSitesWalkable, the sites she can walk between). The verdict is the screen:
+// every time she stands at one of her three day haunts a shot is kept (PLAYED_SHOTS), and the pictures are looked at: the figure at the haunt on the low ground, the explorer's own view of it. The count of her three day haunts she came to is printed.
+it(`hg1 seed 33, day 1: Osier walks to her day haunts, none across a raised edge (haunts-one-ground-fix-1) [390x844]`, async () => {
+  const size = { w: 390, h: 844, dpr: 3 };
+  const g = await open(size, { seed: 33 });
+  const st = () => g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, P = S.exp && S.exp.patch; const c = P && m.curLive().cr.find((q) => q.ind && q.ind.name === "Osier"); const hs = c && c.ind.hs, lay = P && m.layout(P.key);
+    return { phase: S.phase, key: P && P.key, x: P && P.x, y: P && P.y, spent: S.day && S.day.spent, named: !!(c && S.named && S.named[c.id]), cx: c && c.x, cy: c && c.y, gone: !!(c && c.gone), ease: c && c.ease, sight: !!(c && m.onScreen(c.x, c.y)), stairs: lay && (lay.stairs || []).length,
+      hs: hs && ["water", "grass", "third", "bed"].map((k) => ({ k, x: hs[k].x, y: hs[k].y })) }; });
+  const sig = () => g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb; if (!m || !m.S) return "loading"; const S = m.S, P = S.exp && S.exp.patch; return [S.phase, P && P.key, P && P.x, P && P.y, S.day && S.day.spent, S.ui && S.ui.menuSel].join("|"); });   // "loading": the frame is between pages
+  const step = async (l) => { const before = await sig(); await g.press(l, 100, 0); let now = before; for (let t = 0; t < 30 && now === before; t++) { await wait(100); now = await sig(); } for (let same = 0, t = 0; same < 4 && t < 100; t++) { await wait(100); const n2 = await sig(); same = n2 === now ? same + 1 : 0; now = n2; } };
+  const dist = (s) => Math.max(Math.abs(s.cx - s.x), Math.abs(s.cy - s.y));
+  try {
+    for (let t = 0; t < 300 && (await sig()) === "loading"; t++) await wait(100);
+    let s = await st();
+    for (let i = 0; i < 40 && !s.key; i++) { await step("confirm"); s = await st(); }
+    for (let t = 0; t < 1500 && !s.key; t++) { await wait(100); s = await st(); }   // the place draws (a loaded machine takes a minute or more)
+    assert.ok(s.key, `set out: he is in the first place (${JSON.stringify(s)})`);
+    for (const [d, n] of [["right", 24], ["up", 12], ["right", 12], ["down", 12]]) for (let i = 0; i < n && !s.named; i++) { await step(d); s = await st(); }
+    const toward = async () => { const dx = s.cx - s.x, dy = s.cy - s.y, h = dx > 0 ? "right" : "left", v = dy > 0 ? "down" : "up", pri = Math.abs(dx) >= Math.abs(dy) ? [h, v] : [v, h], at = s.x + "," + s.y; for (const d of pri.concat(["up", "down", "left", "right"])) { await step(d); s = await st(); if (s.x + "," + s.y !== at || s.named) return; } };
+    for (let i = 0; i < 90 && !s.named && s.key === "31"; i++) { await toward(); }
+    assert.ok(s.named, `the case is reached: Osier is named (${JSON.stringify(s)})`);
+    const walk = async (away) => { const dx = s.cx - s.x, dy = s.cy - s.y, sg = away ? -1 : 1, h = dx * sg > 0 ? "right" : "left", v = dy * sg > 0 ? "down" : "up", pri = away ? [v, h] : Math.abs(dx) >= Math.abs(dy) ? [h, v] : [v, h]; const at = s.x + "," + s.y;
+      for (const d of pri.concat(["up", "down", "left", "right"])) { await step(d); s = await st(); if (s.x + "," + s.y !== at || (!away && s.gone)) return; } };
+    for (let i = 0; i < 30 && dist(s) <= 4; i++) await walk(true);
+    // her four haunts all lie on the one ground of her place
+    const onGround = await g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, P = m.S.exp.patch, c = m.curLive().cr.find((q) => q.ind && q.ind.name === "Osier"), hs = c.ind.hs, sites = m.hauntSitesWalkable(m.layout(P.key));
+      return ["water", "grass", "third", "bed"].every((k) => sites.some((q) => q.k === hs[k].k && q.x === hs[k].x && q.y === hs[k].y)); });
+    assert.ok(onGround, `her four haunts are all sites she can walk between (${JSON.stringify(s.hs)})`);
+    // he keeps still through the day (✓); when she stands at one of her three day haunts he walks toward her until she is in sight, and that picture is kept
+    const came = new Set(), seen = new Set(); let moved = 0;
+    for (let i = 0; i < 600 && seen.size < 3 && s.spent < 540; i++) {
+      const at = s.cx != null && s.hs.slice(0, 3).find((h) => Math.max(Math.abs(s.cx - h.x), Math.abs(s.cy - h.y)) <= 2);
+      if (at) came.add(at.k);
+      if (at && !seen.has(at.k) && !s.sight && s.key === "31") { await toward(); moved++; s = await st(); }
+      else { await step("confirm"); s = await st(); }
+      if (at && !seen.has(at.k) && s.sight) { seen.add(at.k); await g.shot("hg1-" + at.k); }
+    }
+    console.log(`# hg1: she came to ${[...came]} of her three day haunts and he saw her at ${[...seen]} by light ${s.spent} (${moved} presses toward her); haunts ${JSON.stringify(s.hs)}; stairs in her place ${s.stairs}`);
+    assert.ok(came.size >= 3, `she walks to all three of her day haunts (came to ${[...came]} by light ${s.spent})`);
+    assert.ok(seen.size >= 2, `he stood in sight of her at her haunts (${[...seen]})`);
+  } finally { await g.ctx.close(); }
+});
+
 // OWNER #137 (11-24): "is the field guide selectable? how? or what does it mean?" The pad never reaches the Field guide, so its entries must not wear the framed box the pad-selected sign tiles wear.
 // His replay.save (saves/137.save): the Probe page, one species identified (Untuva). The verdict is the screenshot: along the entry's top edge no frame pixels differ from the background just above it;
 // the same test on the first sign tile above shows its frame.

@@ -130,8 +130,8 @@ export function hauntsOn(seed, id, sites, doings, night) {
 }
 
 // A stored set of haunts (a save) that breaks the rule is chosen again by the same seeded walk; one that keeps it is returned as it is.
-export function hauntsKept(seed, id, sites, doings, night, stored) {
-  if (stored && hauntsApart(stored)) return stored;
+export function hauntsKept(seed, id, sites, doings, night, stored, onGround) {
+  if (stored && hauntsApart(stored) && (!onGround || onGround(stored))) return stored;
   return hauntsOn(seed, id, sites, doings, night) || stored;
 }
 
