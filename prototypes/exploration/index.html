@@ -604,7 +604,7 @@ function usePackage() {
   PKG_USE.key = key;
   return PKG_USE.run = PKG_USE.run.then(async () => {
     if (key !== PKG_USE.key) return;
-    if (await packageUse(want.seed, want.slot, want.v) !== 'whole') packageMake(want, { ctx: PL.ctx }, OFF_PAGE ? {} : { onPage: () => import('./src/worker.mjs') })
+    if (await packageUse(want.seed, want.slot, want.v) !== 'whole') packageMake(want, { ctx: PL.ctx }, OFF_PAGE ? { pageWorker: () => import('./src/worker.mjs') } : { onPage: () => import('./src/worker.mjs'), pageWorker: () => import('./src/worker.mjs') })
       .then(r => { if (!r.whole) throw new Error('some places of the region could not be made'); }).catch(e => { console.error('the region was not made whole', e); artWhy('places', e); });
     if (!want.exp || !S.exp) return;
     const owed = S.exp.warmOwed ? want.exp.reach.filter(c => passable(c) && G.land[c] !== L.WATER) : [];   // a save from before the set-out waited for its reach: its warm stones are chosen at boot, over all of it
