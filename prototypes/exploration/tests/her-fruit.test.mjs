@@ -38,16 +38,27 @@ test("her kind not yet identified: the named one still takes fruit", () => {
   assert.equal(p.run("patchAction().label"), "Offer fruit");
 });
 
-test("ears up, or watching: ✓ is dimmed with the refusal, and pressing spends no light, no fruit, no ease", () => {
+test("ears up, or watching, in sight: ✓ is Offer fruit; it holds still, her ease falls, and at ease 0 she takes the fruit from his hand", () => {
   for (const ease of [1, 2]) {
     const p = start(); setup(p); p.run(`curLive().cr.find(q => q.id === 36).ease = ${ease}`);
     const a = p.run("(() => { const a = patchAction(); return { label: a.label, dim: !!a.dim }; })()");
-    assert.equal(a.label, "Back off and keep still"); assert.equal(a.dim, true);
-    const spent = p.run("S.day.spent"), before = state(p);
+    assert.equal(a.label, "Offer fruit"); assert.equal(a.dim, false);
     p.run("patchAction().run()");
-    assert.equal(p.run("S.day.spent"), spent); assert.equal(p.run("S.exp.carry"), "fruit"); assert.equal(state(p), before);
-    assert.equal(p.run("S.book.filter(r => r.kind === 'fed').length"), 0);
+    assert.equal(p.run("curLive().cr.find(q => q.id === 36).ease | 0"), 0);
+    assert.equal(p.run("S.exp.carry"), null, "she took it");
+    assert.equal(p.run("!!habDay()['fed:36']"), true);
+    assert.equal(p.run("S.exp.offerHold"), null);
+    assert.equal(p.errors.length, 0, String(p.errors));
   }
+});
+
+test("bolted (ease 3) in sight with fruit in hand: ✓ is Offer fruit too; the hold counts the bolt's end and she takes it", () => {
+  const p = start(); setup(p); p.run("{ const c = curLive().cr.find(q => q.id === 36); c.ease = 3; c.st = 'watch'; c.gone = { t: { x: c.x, y: c.y }, night: null, part: dayPart() }; }");
+  assert.equal(p.run("patchAction().label"), "Offer fruit"); assert.equal(!!p.run("patchAction().dim"), false);
+  p.run("patchAction().run()");
+  assert.equal(p.run("curLive().cr.find(q => q.id === 36).ease | 0"), 0);
+  assert.equal(p.run("S.exp.carry"), null);
+  assert.equal(p.errors.length, 0, String(p.errors));
 });
 
 test("in her habit with fruit in hand: ✓ stays Keep still (the note); the fruit is not offered, not spent", () => {

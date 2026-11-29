@@ -271,7 +271,7 @@ import { makeSleeper } from "./src/store/sleeper.mjs";
 import { GLYPHS, glyphOf, textW, textWT, wrapText, clipText, cutLine } from "./src/render/font.mjs";
 import { SPECIES_ART, JUVENILE_ART, STEP_ART, SADDLED_ART, WILD_BEAT, HOPPER_SP } from "./src/data/tokens.mjs";
 import { WORDS, DAY, DAY_TEXT, CARD_TEXT, partOfDay, clockToNext, restTarget } from "./src/data/words.mjs";
-import { heardAt as easeHeardAt, carryAt as easeCarryAt, easeTick, stayTick, stayLeft, windAt, holdRun, los as easeLos } from "./src/logic/ease.mjs";
+import { heardAt as easeHeardAt, carryAt as easeCarryAt, easeTick, stayTick, stayLeft, windAt, holdRun, HOLD_MAX, los as easeLos } from "./src/logic/ease.mjs";
 import { mapHooks } from "./src/render/mapkinds.mjs";
 import { HABITS, BEATS, SAMPLE, SATCHEL, stacks as sampleStacks, stackRoom, capStacks, rangeOf as habRange, tellOf, clearAir as habClear, givesAt, rainEndsIn, calmWindow, sleepPart, sleeperGives, isSleeper, record as habRecord, noteIn as habNote, wantOf, sampleId, PARTS as DAY_PARTS, leftHaunts, readKey } from "./src/logic/habits.mjs";
 import { treeSprites, shadeMossLut } from "./src/render/trees48.mjs";
@@ -2196,9 +2196,10 @@ function easeLoika(c, X) {
   c.wary = w; c.ease |= 0; if (c.ease >= 3) return [];
   const P = X.P, env = X.ease; let heard = false;
   // holding her own food, his walking (creep) steps toward a named Loika at ease 0 are not heard; running (walk gait), a Call and any other noise still count
-  const fruitSteps = S.exp.carry === 'fruit' && c.ease === 0 && X.noise === 'creep' && X.prevP && cheb(P, c) <= cheb(X.prevP, c);
+  const fruitSteps = S.exp.carry === 'fruit' && X.noise === 'creep' && X.prevP && cheb(P, c) <= cheb(X.prevP, c);
+  const offering = S.exp.offerHold === c.id;   // Offer fruit is a keep-still hold: his presence does not raise her ease, and it falls as when he is away
   if (X.moved && c.st !== 'eat' && !fruitSteps) heard = easeHeardAt(env, c, P.x, P.y, X.noise === 'walk' ? 'walk' : 'creep', w);
-  if (!heard && !fruitSteps && !fedToday(c) && stayTick(env, c, P)) { heard = true; e5.crowded++; }
+  if (!heard && !fruitSteps && !offering && !fedToday(c) && stayTick(env, c, P)) { heard = true; e5.crowded++; }
   else if (heard && cheb(P, c) > 2) c.crowd = 0;
   if (heard) RT.ringHeard = NOW;   // the carry ring turns to its heard frame for a beat
   // the circle and the back-off of E5: a step made with her in sight within 5 tiles that keeps the distance round her, or lengthens it
@@ -2506,15 +2507,16 @@ function noteHabit(c) {
 }
 function backToRoutine(c) { c.gone = null; c.ease = 0; c.quiet = 0; c.crowd = 0; c.st = 'idle'; c.t = 0; c.go = 0; c.ind.go = null; }   // at ease again, wherever the part of day has her
 function hauntStep(X, c) {   // true when the routine has the creature's action
+  const offering = S.exp.offerHold === c.id;   // while he offers her fruit he keeps still, so the bolt-end count runs whatever the distance, and she stays where she is
   if (c.gone && c.gone.night != null && c.gone.night !== S.turn) backToRoutine(c);   // gone from her bed at night, she is at her dawn haunt next morning and the day is not lost
   if (c.gone && c.gone.night == null && (c.gone.part == null || c.gone.part !== dayPart())) backToRoutine(c);   // a day-time gone lasts to the next part of day, then her routine has her again
   if (c.gone) { const t = c.gone.t; if (!t) return false;
-    if (c.gone.night == null) { c.gone.rest = cheb(c, X.P) > GONE_SAFE ? (c.gone.rest | 0) + 1 : 0; if (c.gone.rest >= GONE_REST) { backToRoutine(c); return true; } }   // a daytime bolt ends once he has stayed more than GONE_SAFE tiles off for GONE_REST actions
-    if (c.x !== t.x || c.y !== t.y) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }   // gone: its next haunt for the rest of the day
+    if (c.gone.night == null) { c.gone.rest = offering || cheb(c, X.P) > GONE_SAFE ? (c.gone.rest | 0) + 1 : 0; if (c.gone.rest >= GONE_REST) { backToRoutine(c); return true; } }   // a daytime bolt ends once he has stayed more than GONE_SAFE tiles off for GONE_REST actions
+    if (!offering && (c.x !== t.x || c.y !== t.y)) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }   // gone: its next haunt for the rest of the day
     return true; }
   const part = hpart(); if (!c.ind.go || c.ind.go.part !== part) c.ind.go = { part, t: routineSpot(c, X.lay, X.key) };
   const t = c.ind.go.t; if (!t) return false;
-  if (c.x !== t.x || c.y !== t.y) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }
+  if (!offering && (c.x !== t.x || c.y !== t.y)) { pathStepToward(X, c, t, routineBase(c.sp).pace); if (t.x !== c.x) c.face = Math.sign(t.x - c.x) || c.face; }
   return true;
 }
 // Haunts a save holds that break the 3-tile rule are chosen again by the same seeded walk (hers only; the others stand)
@@ -3065,7 +3067,7 @@ function patchAction() {
     if (!fruit && o.c.ind && inSight(f.x, f.y) && (o.c.ease | 0) < 3) return { label: campLabel(WORDS.ease.keep, WORDS.ease.keepTo), run: () => keepStill(o.c) };
     // fruit for a named Loika does not wait for her kind to be identified; she takes it grazing, with the stay left, and never with her ears up or in her habit
     // a named Loika that has bolted (ease 3) is in sight with fruit in hand: ✓ says why, dimmed, never a ✓ that does nothing
-    if (fruit && o.c.ind && !o.c.hide && inSight(f.x, f.y) && spOf(o.c.sp).eats) return (o.c.ease | 0) < 3 ? herFruitAction(o.c) : { label: WORDS.fruit.refuse, dim: true, run: () => { FX.bumpAt = NOW; } };
+    if (fruit && o.c.ind && !o.c.hide && inSight(f.x, f.y) && spOf(o.c.sp).eats) return herFruitAction(o.c);   // whatever her ease: Offer fruit (herFruitAction)
     if (!S.known.includes(o.c.sp)) { const nmd = S.named && S.named[o.c.id]; return { label: nmd ? nameKind(nmd, o.c.sp) : 'Unknown creature', run: null }; }   // a named one is never "Unknown creature"; a named one of a kind not yet identified, with no keep still open: still no diet leak
     // never offered to a non-eater: the label says so and pressing spends nothing
     if (!spOf(o.c.sp).eats) return { label: fruit ? 'Doesn’t eat fruit' : 'Watch, or Call', dim: fruit, run: () => { FX.bumpAt = NOW;
@@ -3329,7 +3331,15 @@ const herTakes = c => !!c.ind && (c.ease | 0) === 0 && !c.hb && !sleeperOf(c) &&
 function herFruitAction(c) {
   if (c.hb || sleeperOf(c) || fedToday(c)) return { label: campLabel(WORDS.ease.keep, WORDS.ease.keepTo), run: () => keepStill(c) };   // fed today there is nothing to offer: ✓ keeps still
   if (herTakes(c)) return { label: WORDS.fruit.offer, run: () => offer(c) };
+  if (inSight(c.x, c.y)) return { label: WORDS.fruit.offer, run: () => offerHold(c) };   // ears up or watching: Offer fruit holds still until she is at ease, then she takes it
   return { label: WORDS.fruit.refuse, dim: true, run: () => { FX.bumpAt = NOW; } };   // nothing is spent: no light, no fruit
+}
+function offerHold(c) {   // facing a named Loika who is not yet at ease with her food in hand: keep still (keepStill's hold) until she is at ease, then she takes it from his hand; ends at holdRun's own ends
+  const ex = S.exp; if (darkRefuse()) return;
+  ex.offerHold = c.id;
+  try { for (let used = 0; used < HOLD_MAX;) { const r = holdStill(c); used += r.n || 1; if (!S.exp || r.why !== 'ease' || (c.ease | 0) === 0) break; } }
+  finally { if (S.exp) S.exp.offerHold = null; }
+  if (S.exp && S.exp.carry === 'fruit' && (c.ease | 0) === 0 && herTakes(c)) offer(c);
 }
 function offer(c) { if (darkRefuse()) return;
   const ex = S.exp, X = ptCtx(), lay = curLay();
