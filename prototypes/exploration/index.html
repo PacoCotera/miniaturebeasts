@@ -252,6 +252,9 @@ import { wantOf as packageWant } from "./src/store/package-baker.mjs";
 import { waitPips, fracPips, placeWaitPips, PIPS } from "./src/logic/waitpips.mjs";
 import { placesTag, placesTagSet, placesOn, placesWorker, placesEpoch, bakedGet, placeAboard, packageUse, packageMake, packageState, stageOf, bakedWhen, groundAsk, groundPending, groundTake, landAsk, landPending, landTake } from "./src/store/place-store.mjs";
 import { paintLand } from "./src/render/landpaint.mjs";
+import { landState, landInputs } from "./src/render/land-state.mjs";
+import { basePalette, extendWithSet as setColoursIn, nearestIn, FIRST_N } from "./src/render/land-palette.mjs";
+import { walkReader } from "./src/render/land-tiles.mjs";
 import { fogEdgeRead, fogEdges, FOG_EDGE_FILES } from "./src/render/fogedge.mjs";
 import { drawWindow } from "./src/render/window.mjs";
 import { makeMapPaint, markSizeFor } from "./src/render/map-paint.mjs";
@@ -281,7 +284,7 @@ import { PLAYTEST, playtestOn } from "../play/src/playtest.mjs";
 import { TIER, tierOf, reachCellsIn, reachWaterIn, firstPlacementOf, placeValidIn, SIGN_ORDER, signBook } from "./src/logic/map-rules.mjs";
 import { readOptions } from "../play/src/options.mjs";
 import { SOUNDS, tallyTick, playNotes, soundOff } from "./src/sound/blips.mjs";
-import { PALETTE, DARK_OF, LIGHT_OF } from "./src/data/palette.mjs";
+import { PALETTE } from "./src/data/palette.mjs";
 import { SHELTER_ROWS, OPEN_TEXT, HUD_NAMES, DIR_ABBR, OPEN_COLOURS, OPEN_FRAMES, OPEN_VARIANTS, OPEN_TILE, OPEN_FILES, MOMENT_KINDS } from "./src/data/screens.mjs";
 import { canvasOf, addColours, footSpan } from "./src/render/pictures.mjs";
 import { makePieces } from "./src/ui/pieces.mjs";
@@ -381,7 +384,7 @@ function genLife(seed, region) { return genLife5(G, seed, hereKinds(region)); }
 function shedsDue() { return ((stPart() || {}).sheds || []).filter(r => r.state === 'due' && S.turn >= r.due && !shedKnown(S, r.id)); }
 
 // ===================== 4. Patch layouts =====================
-import { STONE_FILES, STONE_DIM, PROP_DY, PROP_FILES, LM_PIECE, PROP_SIZE, WALK_TEX, WALK_CS, WALK_FILES } from "./src/data/walk-art.mjs";
+import { STONE_FILES, STONE_DIM, PROP_DY, PROP_FILES, LM_PIECE, PROP_SIZE, WALK_FILES } from "./src/data/walk-art.mjs";
 import { LAND_COMING, NOT_ON_COMPANION } from "./src/data/walk-lines.mjs";
 import { LOAD_FAILED } from "./src/data/boot-words.mjs";
 import { routinePart, beforeDusk, clockLight } from "./src/logic/day.mjs";
@@ -505,36 +508,18 @@ function walkPB(name, w = 1, h = 1) {
   const pb = WART.pb.get(name); if (pb) return pb;
   const key = w + 'x' + h; let e = WART.empty.get(key); if (!e) { e = new PB(w, h); WART.empty.set(key, e); } return e;   // a named empty slot until the art is in: nothing is drawn
 }
-// ONE palette source for the map and walk art: the game set palette (art/places/sets/ninja-test/palette.json, baked into the set the places load: PL.ts.palette; the core 48 first, then the set's colours),
-// the same colours the walk view and the bake use. The page's own colour arrays (RGB, DARK, LIGHT ...) take each set colour they do not already hold as one more entry, its tables read off the set's own
-// tables by index (dark, light, dark2, fog, fade, storm), so a set colour steps in the dark, the fog and the storm as the set says and a colour both hold keeps the page's own entry. Called again by atlasInstall,
+// ONE palette source for the map and walk art: the game set palette (PL.ts.palette), joined onto the page's own colour arrays. Called again by atlasInstall,
 // which rebuilds the arrays and so the entries (the art is then read again from WART.src).
-function extendWithSet() {
-  const ts = PL.ts; if (!ts || !ts.palette) return;
-  const tab = n => { const t = ts.lightTables.find(r => r.name === n); return t ? t.map : null; };
-  const sets = ts.palette.map(c => [(c >> 16) & 255, (c >> 8) & 255, c & 255]), key = c => c[0] << 16 | c[1] << 8 | c[2];
-  const has = new Map(); RGB.forEach((c, i) => { if (!has.has(key(c))) has.set(key(c), i); });
-  const pageOf = i => i < 48 ? i : pageAt[i - 48], pageAt = [], fresh = [];
-  sets.forEach((c, k) => { let p = has.get(key(c)); if (p == null) { p = RGB.length; RGB.push(c.slice()); HEX.push('#' + c.map(v => v.toString(16).padStart(2, '0')).join('')); has.set(key(c), p); fresh.push([p, 48 + k]);
-    for (const a of [DARK, LIGHT, DARK2, FOGLUT, FADE, TINT, LEVEL_LIGHT, LIGHT_GRASS, DARK_GRASS, PLACE_STORM, PLACE_FOG, PLACE_FADE]) a[p] = p; } pageAt.push(p); });
-  if (!fresh.length) return;
-  const dk = tab('dark'), lt = tab('light'), d2 = tab('dark2'), fg = tab('fog'), fd = tab('fade'), st = tab('storm');
-  for (const [p, s] of fresh) { const at = t => t ? (t[s] > 0 ? pageOf(t[s]) : p) : p;
-    DARK[p] = at(dk); LIGHT[p] = at(lt); DARK2[p] = at(d2); FOGLUT[p] = at(fg); FADE[p] = at(fd); PLACE_STORM[p] = at(st); PLACE_FOG[p] = FOGLUT[p]; PLACE_FADE[p] = FADE[p]; }
-  buildShadeWash(); buildNight(); SHADE_MOSS = null;
+function extendWithSet() {   // the joining is src/render/land-palette.mjs; the tables this page builds over every colour are built again when a colour came in
+  if (setColoursIn(PAL, PL.ts)) { buildShadeWash(); buildNight(); SHADE_MOSS = null; }
 }
-// The page's old core 51 is no art palette now. Its first 48 are the set's own core; its sage three (48-50) stay for the creatures' fog and wash (not art), and the one art exception is the split stone's found marks
-// (mark-splitstone-*) and the partner marks of the sage kinds (look-partner-*), which still hold the three sage tones: the art desk repaints those on the set, and the exception goes with them.
-function walkRead(files) {   // { name: { width, height, data (RGBA) } } to palette-index buffers
+function walkRead(files) {   // { name: { width, height, data (RGBA) } } to palette-index buffers (the reading is src/render/land-tiles.mjs walkReader)
   WART.src = Object.assign(WART.src || {}, files); extendWithSet();   // every file read so far (the walk's, then the look's), for a later re-read
-  const setOk = !!PL.ts, inSet = new Set(setOk ? PL.ts.palette : []), at = new Map(), sage = new Map();   // read against the page's first 48 and the set's colours (the sage three and the atlas' own entries are not the set)
-  RGB.forEach((c, i) => { const k = c[0] << 16 | c[1] << 8 | c[2]; if (i < 48 || inSet.has(k)) { if (!at.has(k)) at.set(k, i); } else if (i < CORE_N) sage.set(k, i); });
+  const read = walkReader(RGB, PL.ts, CORE_N);
   for (const [name, f] of Object.entries(files)) {
     if (STONE_LOOK.has(name)) { stonePut(name, f, true); continue; }   // the quartz stone marks are off the core palette: kept as pictures
-    const pb = new PB(f.width, f.height), sageOk = name.startsWith('mark-splitstone-') || name.startsWith('look-partner-'); let off = false;
-    for (let i = 0; i < f.width * f.height; i++) { const o = i * 4; if (f.data[o + 3] < 128) continue; const k = f.data[o] << 16 | f.data[o + 1] << 8 | f.data[o + 2], v = at.get(k) ?? (sageOk ? sage.get(k) : undefined);
-      if (v == null) { if (!setOk) { off = true; break; } throw new Error('walk art off the set palette: ' + name); } pb.p[i] = v; }
-    if (!off) WART.pb.set(name, pb);   // before the set is in, a piece with a colour the set holds waits (a named empty slot); walkRead runs again when the set arrives
+    const pb = new PB(f.width, f.height);
+    if (read(name, f, pb.p)) WART.pb.set(name, pb);   // before the set is in, a piece with a colour the set holds waits (a named empty slot); walkRead runs again when the set arrives
   }
   WART.ready = true; ART.clear(); landReset();
 }
@@ -4086,26 +4071,11 @@ function realmTurn(turned, pending) {
 // ===================== 10. Pixel graphics core =====================
 // Everything below draws only palette colours at integer device pixels. Art is built once into
 // indexed buffers (like a sprite/tile atlas baked into flash) and then blitted 1:1.
-const C = {}; PALETTE.forEach(([n], i) => { C[n] = i; });
-const HEX = PALETTE.map(p => p[1]);
-const RGB = HEX.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const DARK = PALETTE.map(([n]) => C[DARK_OF[n]]);
-const LIGHT = PALETTE.map(([n]) => C[LIGHT_OF[n]]);
-const LEVEL_LIGHT = LIGHT.map((l, c) => [C.orange, C.amber, C.white].includes(l) ? c : l);   // one step lighter, never into the reserved orange, amber or white
-const DARK2 = DARK.map(i => DARK[i]);
-const LIGHT_GRASS = PALETTE.map((_, i) => i), DARK_GRASS = PALETTE.map((_, i) => i);   // the level tone's grass-only steps: identity until a biome palette marks its grass
-const TINT = LEVEL_LIGHT.map((l, c) => c === C.lime ? c : l);   // the level tint's step: LEVEL_LIGHT capped at lime, so green never steps on to cream
-const WOOD_DARK = DARK.slice(); WOOD_DARK[C.pine] = C.pine; WOOD_DARK[C.forest] = C.forest; WOOD_DARK[C.soil] = C.soil;   // the painted wood's dark on the map: its ground (pine) and trunk stubs (soil) would step down to ink, the colour of the unseen land and of the fog's hatch, so the ground, the stubs and the crown's base keep their colours and only the highlights step down
+// The page's colour arrays and their step tables (src/render/land-palette.mjs: the screen's 51, then the set's colours as they join): this page's own set of them.
+const PAL = basePalette(), { C, HEX, RGB, DARK, LIGHT, LEVEL_LIGHT, DARK2, LIGHT_GRASS, DARK_GRASS, TINT, WOOD_DARK, FOGLUT, FADE, PLACE_STORM, PLACE_FOG, PLACE_FADE } = PAL;
 const SHADE_LUT = DARK.slice(); SHADE_LUT[C.pine] = C.pine;   // the Shade's step: one value darker, the tuft bases stay pine so the green never goes black
 function tintLevel(pb, x0, y0, w, h, lv) { for (let k = 0; k < lv; k++) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const v = pb.get(x, y); if (v >= 0) pb.set(x, y, TINT[v]); } }
-// The sage three (48-50) joined the first 48 later: a mixed colour of the first 48 still lands on the first 48 (so no fog, fade or wash table
-// of an older colour changed when the sage came in), while a sage colour may land on any of the 51 (Hiljan and Tuliko fog to pale sage).
-const FIRST_N = 48;
-function nearestPal(r, g, b, n = RGB.length) { let best = 0, bd = 1e9; for (let i = 0; i < n; i++) { const [R, G2, B] = RGB[i], d = (R - r) ** 2 * 3 + (G2 - g) ** 2 * 4 + (B - b) ** 2 * 2; if (d < bd) { bd = d; best = i; } } return best; }
-function mixLUT(target, t) { const [tr, tg, tb] = RGB[C[target]]; return RGB.map(([r, g, b], k) => nearestPal(r + (tr - r) * t, g + (tg - g) * t, b + (tb - b) * t, k < FIRST_N ? FIRST_N : RGB.length)); }
-const FOGLUT = mixLUT('bone', .62),   // fog whitens and washes out: pale, low contrast
-     FADE = mixLUT('stone', .5); FADE[C.river] = FADE[C.sea] = C.sea;   // faded water stays sea blue: stone's mix sent it to the same grey-purple as faded rock
-FOGLUT[C.sprout] = C.fog; FOGLUT[C.lime] = C.fog;   // the lightest grass fogs to fog, as grass does: it never grows brighter asleep than woken (the palette's place fog says the same)
+function nearestPal(r, g, b, n = RGB.length) { return nearestIn(RGB, r, g, b, n); }
 // The Shade's asleep wash, one table: every colour mixed .48 toward bone, then the nearest of the core colours (the first 48 for the first 48, as the fog and fade tables); a cool colour that lands there
 // (sky, ice, river, aqua, mint) becomes mist, so a glow cap or water never shines through the Shade. The Shade place and its teal trees draw through it (REMAP_SHADE),
 // over the Shade's moss ground: on the plain green floor the wash would turn it to sprout.
@@ -4121,7 +4091,6 @@ const DUSK = [];   // the clock's dusk (6): the one-step dark table with a flat 
 const REMAP = [null, DARK, DARK2, FOGLUT, FADE, NIGHT, DUSK];   // 5: the clock's night, the night table; 6: the clock's dusk, the one-step dark table. Dusk is a level of its own: at 48 px the place's storm table steps the greens as far as dark2, so dusk through it drew the same land as night
 const stormGrade = lv => lv === 6 ? 1 : Math.max(1, lv);   // under a storm the land takes the storm table, a dusk or night clock never lighter than it
 // The place view's own set at 48 px: a biome palette may override the storm, fog and fade tables (they default to the core's).
-const PLACE_STORM = DARK.slice(), PLACE_FOG = FOGLUT.slice(), PLACE_FADE = FADE.slice();
 const REMAP_PLACE = [null, PLACE_STORM, DARK2, PLACE_FOG, PLACE_FADE, NIGHT, DUSK];
 // The Shade place's set: the same, with its own fog table (the wash) and its own id, so no canvas cache mixes the two.
 const REMAP_SHADE = [null, PLACE_STORM, DARK2, SHADE_WASH, PLACE_FADE, NIGHT, DUSK];
@@ -5145,43 +5114,22 @@ function sectorHere() {
   if (sec && sec.have) { for (let c = 0; c < MW * MH; c++) if (S.seen.rev[c] && !sec.have[c]) return null; }   // the places in view only, so far: it serves while every seen cell is in it
   return sec;
 }
-// spec: { X0, Y0 (the top-left cell), w, h (pixels), cs (the cell's size) }
-// The ground is the art desk's seamless tiles (art/walk/, map-tex-*), each pixel taking its tile at (wx mod w, wy mod h) in world pixels, from the set for the cell size (72, 48, 26).
 const LAND_CACHE = { key: null, cv: null, more: new Map(), last: null, stand: null };   // the last painting, and up to four more by key (the opening's mist frames flip between two without a repaint); last: the newest one made, for the stand-in
 const landReset = () => { LAND_CACHE.key = null; LAND_CACHE.more.clear(); LAND_CACHE.last = null; LAND_CACHE.stand = null; };
-// What a painting is made from: the cells it shows (seen, in fog, under a storm) and its key (a change in any of them is a new painting).
-function landState(spec) {
-  const { X0, Y0, w: N, h: NH, cs } = spec, ex = S.exp;
-  // spec.glimpse: cells drawn as seen and never been in (the opening's five lights before the first walk); drawn only, S.seen.rev is never touched
-  const glimpse = spec.glimpse ? new Set(spec.glimpse) : null, seen = c => !!S.seen.rev[c] || (glimpse !== null && glimpse.has(c)), fogOf = c => S.seen.rev[c] ? cellFog(c) : glimpse !== null && glimpse.has(c) && passable(c) && G.land[c] !== L.WATER ? 2 : 0;
-  const nx = Math.ceil(N / cs), ny = Math.ceil(NH / cs); let st = '';
-  for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) { const X = X0 + i, Y = Y0 + j; if (X < 0 || Y < 0 || X >= MW || Y >= MH) { st += 'x'; continue; } const c = Y * MW + X; st += !seen(c) ? 'n' : (fogOf(c) + (ex && ex.storm && stormCovers(X) ? 4 : 0)); }
-  const mist = spec.mist != null && OPEN_ART.ready ? OPEN_ART.night : null;   // the opening's night mist: unseen pixels take the desk's tiles (frame 0, 1 or 2 = still), a variant per 96 px block of world pixels
-  let sec = sectorHere(); if (sec && sec.have) for (let c = 0; c < MW * MH; c++) if (seen(c) && !sec.have[c]) { sec = null; break; }   // the glimpse's cells too
-  const key = [X0, Y0, N, NH, cs, FOGV.n, FOGV.b, S.seed, st, glimpse ? 'g' : '', mist ? 'm' + spec.mist : '', sec ? 's' : '', FOGEDGE ? 'f' : ''].join('|');
-  return { key, spec, seen, fogOf, mist, sec };
-}
-function landInputs(L0) {   // plain data for paintLand
-  const { X0, Y0, w: N, h: NH, cs } = L0.spec, ex = S.exp, NC = MW * MH, seen = new Uint8Array(NC), fog = new Uint8Array(NC), stormCol = new Uint8Array(MW), tiles = {};
-  for (let c = 0; c < NC; c++) { if (L0.seen(c)) { seen[c] = 1; fog[c] = L0.fogOf(c); } }
-  for (let x = 0; x < MW; x++) stormCol[x] = ex && ex.storm && stormCovers(x) ? 1 : 0;
-  const tcs = WALK_CS.reduce((a, b) => Math.abs(b - cs) < Math.abs(a - cs) ? b : a);   // the desk's terrain set nearest the cell size (72, 48 or 26)
-  for (const n of WALK_TEX) tiles[n] = WART.pb.get(`map-tex-${n}-${tcs}`) || null;
-  return { X0, Y0, N, NH, cs, fogEdge: FOGEDGE, sec: L0.sec ? { cls: L0.sec.cls, lv: L0.sec.lv } : null, land: Uint8Array.from(G.land), seen, fog, stormCol, stormOn: !!(ex && ex.storm), mist: L0.mist ? L0.mist[0][L0.spec.mist] : null, mistTile: OPEN_TILE,
-    tiles: Object.fromEntries(Object.entries(tiles).map(([n, t]) => [n, t ? { p: t.p, w: t.w, h: t.h } : null])), tcs, pal: Uint32Array.from(RGB, q => (255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]),
-    DARK, LIGHT, WOOD_DARK, K: { ink: C.ink, night: C.night, void: C.void, deep: C.deep, stone: C.stone, slate: C.slate }, FOGV: { n: FOGV.n, b: FOGV.b }, BAYER,
-    shore: L0.sec && hereRegion() && hereRegion().slot ? { seed: S.regions[0].seed, slot: hereRegion().slot, ford: Uint8Array.from(G.ford) } : null };
-}
+// What this page knows, as landState and landInputs take it (src/render/land-state.mjs: what a painting is made from, and its key).
+const landWorld = () => ({ rev: S.seen.rev, seed: S.seed, storm: S.exp && S.exp.storm, stormCovers, land: G.land, ford: G.ford, passable, cellFog, sec: sectorHere(),
+  shore: () => { const R = hereRegion(); return R && R.slot ? { seed: S.regions[0].seed, slot: R.slot } : null; }, FOGV, fogEdge: FOGEDGE,
+  mist: OPEN_ART.ready ? OPEN_ART.night : null, mistTile: OPEN_TILE, tile: n => WART.pb.get(n), pal: PAL, BAYER });
 const LAND_WAIT = new Set();   // keys asked of the worker, not yet in
 // The painting for this state if it is here; else it is asked of the worker (once) and null comes back. Without a worker it is painted on the spot.
 function landTry(spec) {
-  const L0 = landState(spec), key = L0.key; for (const k of LAND_WAIT) if (!landPending(k)) LAND_WAIT.delete(k);
+  const W = landWorld(), L0 = landState(spec, W), key = L0.key; for (const k of LAND_WAIT) if (!landPending(k)) LAND_WAIT.delete(k);
   if (LAND_CACHE.key === key) return LAND_CACHE.cv;
   { const hit = LAND_CACHE.more.get(key); if (hit) { LAND_CACHE.key = key; LAND_CACHE.cv = hit; return hit; } }
   let u = placesWorker() ? landTake(key) : null;
   if (!u) {
-    if (placesWorker() && (landPending(key) || landAsk(key, landInputs(L0), { ctx: PL.ctx || null }))) { LAND_WAIT.add(key); return null; }
-    u = paintLand(landInputs(L0));   // no worker (or it failed): painted here
+    if (placesWorker() && (landPending(key) || landAsk(key, landInputs(L0, W), { ctx: PL.ctx || null }))) { LAND_WAIT.add(key); return null; }
+    u = paintLand(landInputs(L0, W));   // no worker (or it failed): painted here
   }
   const { X0, Y0, w: N, h: NH, cs } = spec, cv = document.createElement('canvas'); cv.width = N; cv.height = NH;
   landPixels(cv, u);

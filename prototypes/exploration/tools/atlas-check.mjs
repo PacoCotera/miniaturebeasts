@@ -18,24 +18,18 @@
 //   stand-in, and the statuses. Exit 1 on any refusal or missing core key. Reads files only; writes nothing.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import { decodeExact, catalogue, coreMissing, paletteTable, overrideCounts, stormOnGrass, PLACE_OVERRIDES, QUADS, LIP_STATES } from "../src/render/atlas.mjs";
-import { PALETTE, DARK_OF, LIGHT_OF } from "../src/data/palette.mjs";
+import { PALETTE } from "../src/data/palette.mjs";
+import { basePalette } from "../src/render/land-palette.mjs";
 
-// The page's palette as RGB: the palette module's colours through the page's own HEX and RGB declarations.
-export function pageRGB() {
-  const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const hex = page.match(/^const HEX = .*$/m)[0], rgb = page.match(/^const RGB = .*$/m)[0];
-  return vm.runInContext(hex + "\n" + rgb + "\n;RGB.map(c => c.slice())", vm.createContext({ PALETTE }));
-}
-// The page's five lookup tables over the core 48 (DARK, LIGHT, DARK2, FOGLUT, FADE): the palette module's tables through the page's own declarations, run.
+// The page's palette as RGB: the arrays the page itself starts from (src/render/land-palette.mjs basePalette).
+export function pageRGB() { return basePalette().RGB.map(c => c.slice()); }
+// The page's five lookup tables over its core colours (DARK, LIGHT, DARK2, FOGLUT, FADE), from the same arrays.
 export function pageTables() {
-  const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const a = page.indexOf("const C = {}; PALETTE.forEach("), b = page.indexOf("\n", page.indexOf("     FADE = mixLUT("));
-  const core = page.slice(a, b);
-  return vm.runInContext([core, ";({ names: PALETTE.map(p => p[0]), dark: DARK.slice(), light: LIGHT.slice(), dark2: DARK2.slice(), fog: FOGLUT.slice(), fade: FADE.slice() })"].join("\n"), vm.createContext({ PALETTE, DARK_OF, LIGHT_OF }));
+  const P = basePalette();
+  return { names: PALETTE.map(p => p[0]), dark: P.DARK.slice(), light: P.LIGHT.slice(), dark2: P.DARK2.slice(), fog: P.FOGLUT.slice(), fade: P.FADE.slice() };
 }
 // The palette file a manifest names, read from that manifest's own folder: absent or "core48" is the page's 48 (no file); any other
 // name is <name>-palette.json beside the manifest. Returns { name, file, json } or { name, file, unread } when it cannot be read.
