@@ -5946,11 +5946,12 @@ function tagSpot(tg, k) {
   const X = tg.x - 16 - o.x, Y = tg.y - o.y;   // the partner's cell on screen
   const zx1 = Math.max(ts - 1, o.x + 29) + M, zy1 = Math.max(ts - 1, o.y + 33) + M;   // the zone's far column and row (the ring is 28×11 at sprite + (2, 23))
   const at = (px, py, pw, ph, nx, ny) => ({ ptr: { x: X + px, y: Y + py, w: pw, h: ph }, panel: { x: X + nx, y: Y + ny, w, h: TAG.h } });
-  const below = d => at(h2 - 1, zy1 + 1, 2, n, h2 - (w >> 1) + d, zy1 + 1 + n), H0 = o.y + tagTop(tg.sp != null ? tg.sp : ex.pt.sp);
-  const spots = [below(0), at(zx1 + 1, h2 - 1, n, 2, zx1 + 1 + n, h2 - (TAG.h >> 1)), at(-M - n, h2 - 1, n, 2, -M - n - w, h2 - (TAG.h >> 1)),
-    at(h2 - 1, H0 - M - n, 2, n, h2 - (w >> 1), H0 - M - n - TAG.h)];
-  if (tg.wild && TAG.view.x1 - (X + zx1) < w + n + M) spots.splice(1, 2, spots[2], spots[1]);   // a wild one's tag within a tag's width of the right edge stands on her left first, so it never clips
-  for (let d = TAG.slide; d <= (w >> 1) - TAG.slideIn; d += TAG.slide) spots.push(below(d), below(-d));
+  const below = (dy, d = 0) => at(h2 - 1, zy1 + 1 + dy, 2, n, h2 - (w >> 1) + d, zy1 + 1 + n + dy), H0 = o.y + tagTop(tg.sp != null ? tg.sp : ex.pt.sp);
+  // under its own creature's feet, centred; a prop or another tag in the way moves it further down, never sideways toward a neighbour; above only when no place below is clear (#183)
+  const spots = [];
+  const tries = []; for (let dy = 0; dy <= 5 * TAG.slide; dy += TAG.slide) for (const d of [0, TAG.slide, -TAG.slide, 2 * TAG.slide, -2 * TAG.slide]) tries.push([dy, d]);
+  tries.sort((a, b) => a[0] + Math.abs(a[1]) - b[0] - Math.abs(b[1])); for (const [dy, d] of tries) spots.push(below(dy, d));   // nearest first; a slide of 8 px at most, still under her own sprite
+  spots.push(at(h2 - 1, H0 - M - n, 2, n, h2 - (w >> 1), H0 - M - n - TAG.h));
   // what a tag may not cover: other creatures' and the pawn's clear zones, the finds' zones, the warned cell, the message box, the edge tabs
   const zone = (cx, cy, x0, y0, x1, y1) => ({ x: cx + Math.min(0, x0) - M, y: cy + Math.min(0, y0) - M, w: Math.max(ts, x1) - Math.min(0, x0) + 2 * M, h: Math.max(ts, y1) - Math.min(0, y0) + 2 * M });
   const block = [];

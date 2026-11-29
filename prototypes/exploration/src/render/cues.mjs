@@ -17,5 +17,5 @@ export function tabRect(t) { const r = { x: t.cx - 11, y: t.cy - 11, w: 22, h: 2
 
 // The name tag: a 20 px ink panel with a border and a 2×5 (5×2 sideways) pointer on the side facing its creature.
 // Its clear zone is the cell, the ring's foot rows below it, and a 4 px margin that stays empty; the pointer sits just outside the margin.
-// Positions in order: below, right, left, above (from the species' highest row), below slid by ±4, ±8 …; none clear, no tag.
+// Positions in order: below its creature's feet, centred, then the same moved down by 4, 8 … 20; last above (from the species' highest row); none clear, no tag. Never sideways (#183).
 export const TAG = { h: 20, ptr: 5, margin: 4, view: { x0: 6, y0: 38, x1: 444, y1: 558 }, slide: 4, slideIn: 6 };
