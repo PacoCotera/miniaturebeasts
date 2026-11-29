@@ -10,7 +10,7 @@ import { wantOf } from "../src/store/package-baker.mjs";
 
 const asked = [];
 globalThis.Worker = class { constructor() { asked.push("worker made"); } postMessage(m) { asked.push(m.op); } terminate() {} };
-Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, run) => run() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
+Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, a, b) => (b || a)() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
 const store = await import("../src/store/place-store.mjs");
 const seed = 36, slot = [2, 2], v = 3, meta = { seed, slot, v, tag: "" }, REAL = new Map(), real = (c) => REAL.get(c) || (REAL.set(c, bakedCell(PLACES.ctx, seed, slot, c, v)), REAL.get(c));
 const cellOf = (c) => bytesOfCell(seed, c, real(c).ir, real(c).place), expectOf = (c) => cellOfBytes(cellOf(c));   // a package cell is .mbplace bytes (baked-package-8)
