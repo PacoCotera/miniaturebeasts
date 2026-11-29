@@ -89,18 +89,6 @@ test("nextId: missing, it is 1 + the highest r/p/b/n pod id held anywhere in the
   assert.equal(at(Object.assign({}, o, { pods: [], exp: null, bay: [] })), 1, "no pod ids: 1");
 });
 
-test("pods: missing, the world's life is regenerated, minus any id the save already holds; a present list, even empty, is kept", () => {
-  const p = page(), o = flat(); delete o.pods;
-  o.bay[0].pods.push({ id: "w0p0", sp: 0, g: "meadow", how: "ground", gs: 5 });   // a world pod already taken
-  p.store[p.KEY] = real(o); assert.equal(p.run("load()"), true);
-  const life = plain(p.run("genLife(123456).pods")), got = plain(p.run("S.pods"));
-  assert.ok(life.some(q => q.id === "w0p0"));
-  assert.deepEqual(got, life.filter(q => q.id !== "w0p0"));
-  assert.equal(p.run("S.nextId"), 1, "generated ids are not r/p/b/n: nextId 1");
-  p.store[p.KEY] = SCHEMA; assert.equal(p.run("load()"), true);
-  assert.deepEqual(plain(p.run("S.pods")), [], "the fixture's empty pods is kept");
-});
-
 test("a loaded save whose break throws (endExpedition) opens read-only, is byte-identical, and the frames still run", () => {
   const o = flat(); o.exp = { shield: 0, n: 1 }; const raw = real(o);
   const p = page({ "mb-save-v8": raw });
@@ -125,11 +113,13 @@ test("the read-only line: a broken save says it is kept untouched, with the page
   const ok = page({ "mb-save-v8": SCHEMA }); assert.notEqual(ok.els.resetNote && ok.els.resetNote.hidden, false, "none for a save that draws");
 });
 
-test("pods: a world pod the save already holds, as itself (w1p0 in the cargo) or in the Station's crate form (c9:w0p1 in st.pods), is not regenerated", () => {
-  const p = page(), o = flat(); delete o.pods;
+test("pods: a save's pods are kept exactly as saved (a player's pod is never dropped), and the pods held in the cargo and the Station's crates stay as they were", () => {
+  const p = page(), o = flat();
+  o.pods = [{ id: "w0p0", k: "4", x: -1, y: -1, sp: 0, h: 1, bur: 1, g: "meadow", how: "ground" }, { id: "p5", k: "4", x: -1, y: -1, sp: 1, h: 1, bur: 1, g: "meadow", how: "ground" }];
   o.exp = { cargo: { pods: [{ id: "w1p0", sp: 0 }] } }; o.st.pods = [{ id: "c9:w0p1", sp: 1 }];
+  const want = plain({ pods: o.pods, cargo: o.exp.cargo.pods, crate: o.st.pods });
   p.store[p.KEY] = real(o); assert.equal(p.run("load()"), true);
-  const life = plain(p.run("genLife(123456).pods")), got = plain(p.run("S.pods"));
-  assert.ok(life.some(q => q.id === "w1p0") && life.some(q => q.id === "w0p1"));
-  assert.deepEqual(got, life.filter(q => q.id !== "w1p0" && q.id !== "w0p1"));
+  assert.deepEqual(plain(p.run("S.pods")), want.pods, "S.pods is exactly the saved list");
+  assert.deepEqual(plain(p.run("S.exp.cargo.pods")), want.cargo, "the cargo's pods are as saved");
+  assert.deepEqual(plain(p.run("S.st.pods")), want.crate, "the crate pods are as saved");
 });
