@@ -1085,11 +1085,11 @@ function fxGlint(x, y, delay) { FX.rings.push({ x, y, at: NOW + (delay || 0), gl
 // HUD counter's bracket belong to a counter changing, so addMat does them (a counter changes the same way whatever act changed it).
 const JUICE_BURST_MS = 320;   // 4 frames of 80 ms
 // x, y: the tile of the thing (patch coordinates); n: how much it moved, for the line.
-function fxJuice(act, x, y, n) {
+function fxJuice(act, x, y, n, nm) {
   const row = JUICE[act]; if (!row) return;
   if (x != null && motion()) FX.bursts.push({ x, y, at: NOW });
   playNotes(SOUNDS[act]);
-  if (row.line && n !== 0) fxMsg(row.line(n), 2);
+  if (row.line && n !== 0) fxMsg(row.line(n, nm), 2);
 }
 const LOCK_MAX = 2500;   // no hold on the keys lasts longer than this, whatever asked for it: input never locks for good
 function lockInput(ms) { FX.lockUntil = Math.max(FX.lockUntil, NOW + Math.min(ms, LOCK_MAX)); }
@@ -2824,7 +2824,7 @@ function nextThing(P, lay) {
     if (seen) return seen;
     if (firstWalk()) { const w = beatWay(P); if (w) return { kind: 'beat', x: P.x + w.vx * 60, y: P.y + w.vy * 60, d: 60, virt: 1, dir: w.dir }; }
     else if (signsAt(lay.cell).includes('b')) { const b = nearest(pods.filter(p => p.h).map(p => ({ kind: 'beat', ...at(p.x, p.y) }))); if (b) return b; } }
-  if (!ex.cargo.e) { const st = nearest(lay.feats.filter(f => f.kind === 'k' && stoneCharge(key, f) > 0 && stoneSeen(key, f)).map(f => ({ kind: 'stone', ...at(f.x, f.y) }))); if (st) return st; }
+  if (!ex.cargo.e && !(firstWalk() && ex.cargo.pods.length)) { const st = nearest(lay.feats.filter(f => f.kind === 'k' && stoneCharge(key, f) > 0 && stoneSeen(key, f)).map(f => ({ kind: 'stone', ...at(f.x, f.y) }))); if (st) return st; }   // the pod is in hand and the goal is home: a stone is not the next thing to face
   { const w = leadWay(P, lay); if (w) return { kind: 'beat', x: P.x + w.vx * 60, y: P.y + w.vy * 60, d: 60, virt: 1, dir: w.dir }; }   // after a Call with nothing in sight: turn toward the nearest thing to take or explore
   if (!canSend()) { const b = nearestSend(), p = cxy(ex.pos), q = cxy(b.c), dx = q.x - p.x, dy = q.y - p.y; if (dx || dy) return { kind: 'flag', x: P.x + dx, y: P.y + dy, d: 0 }; }
   return null;
@@ -3076,7 +3076,7 @@ function takePod(p, leave) { if (darkRefuse()) return;
   if (isNightPod(p) && !S.found.includes('teach:nightpod')) S.found.push('teach:nightpod');
   if (out) { S.pods.push({ id: out.id, k: key, x: p.x, y: p.y, sp: out.sp, ...(out.species ? { species: out.species } : {}), h: 0, g: out.g, how: out.how, bur: out.bur, out: 1, gs: out.gs, ...(out.dv ? { dv: out.dv } : {}), ...shedOf(out), ...nightOf(out), ...whyOf(out) }); FX.podFlash = { i: leave, at: NOW }; fxMsg('Swapped · ' + podName(out) + ' left here', 4); }   // alone: a held line or a sign comes on a later action, never joined to it
   else FX.podFlash = { i: ex.cargo.pods.length - 1, at: NOW };
-  fxFloat(p.x, p.y, out ? 'swap' : '', 'pod'); fxJuice('pod', p.x, p.y, out ? 0 : 1);
+  fxFloat(p.x, p.y, out ? 'swap' : '', 'pod'); fxJuice('pod', p.x, p.y, out ? 0 : 1, isNightPod(p) ? p.nm : null);
   logEv((out ? 'Swapped for a pod · ' : 'Took a pod · ') + (S.known.includes(p.sp) ? spOf(p.sp).name : 'unknown species') + (p.how && p.how !== 'ground' ? ' (' + p.how + ')' : ''));
   if (!out && ex.cargo.pods.length >= ex.hold) fxSign('full');   // ("Pods open at the Station" is gone: the goal line says it)
   advance('patch', { noise: 'act' });
@@ -7112,7 +7112,7 @@ function drawCargo() {
     // "Brought home": pods, finds, pages count up; the walk's seal line stays small beneath
     const TW = W.tally, tot = tallyTotals(), e = tallyElapsed(), shown = tallyShown(tot, e); tallySounds(shown, e);
     text(TW.title, 50, 415, C.bark);
-    [[TW.pods, 0], [TW.finds, 1], [TW.pages, 2]].forEach(([lab, i]) => { const x = 50 + i * 120, rose = tot[i] > 0 && e > TALLY_SEG[i][0] && e < TALLY_SEG[i][1] + 200;
+    [0, 1, 2].forEach(i => { const lab = TW.word(i, shown[i]), x = 50 + i * 120, rose = tot[i] > 0 && e > TALLY_SEG[i][0] && e < TALLY_SEG[i][1] + 200;
       text(String(shown[i]), x, 438, C.soil, 3); text(lab, x + textW(String(shown[i]), 3) + 8, 446, C.bark);
       if (rose) brackets(x - 4, 434, textW(String(shown[i]), 3) + 8, 28, C.orange); });
     text(clipText(sealPreview()[0] || '', 350, 2), 50, 478, C.bark);

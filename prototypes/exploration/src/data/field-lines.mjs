@@ -37,7 +37,7 @@ export const JUICE = {
   tuft:    { line: n => '+' + n + ' Essence · it feeds the Station' },       // a tuft on the ground
   press:   { line: n => '+' + n + ' Essence · it feeds the Station' },       // fruit pressed at a stone
   fruit:   { line: () => '+1 fruit · in your hand for her' },               // fruit picked up
-  pod:     { line: () => 'A pod · it goes home in the crate' },
+  pod:     { line: (n, nm) => (nm ? nm + "'s pod" : 'A pod') + ' · it goes home in the crate' },   // a named Loika's sealed pod names her
   slab:    { line: null },    // the push's own lines say what lay under it
   prints:  { line: null },    // her prints line stays
   note:    { line: null },    // the note's own line stays
