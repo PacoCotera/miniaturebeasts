@@ -1893,6 +1893,18 @@ for (const size of SCALE_SIZES.filter((s) => s.w === 412 || s.w === 390)) {
         const c = againstRef(a, box, `s39-${save}-${s.name}`);
         assert.ok(c.frac < 0.03, `${s.why} is as its crop (${c.frac.toFixed(3)} differ)`);
       }
+      if (save === "178") {   // one dark: above the island the window's dark is one value from side to side (each 64 px column of the band, eight turns of the dither, has the same mean)
+        const band = { x: r.x + 20, y: r.y + 80, w: 832, h: 352 }, bins = [];
+        for (let x0 = band.x; x0 < band.x + band.w; x0 += 64) {
+          let sum = 0, n = 0;
+          for (let y = band.y; y < band.y + band.h; y++) for (let x = x0; x < x0 + 64; x++) { const p = px(a, x, y); if (INKISH(p)) { sum += p[0] + p[1] + p[2]; n++; } }
+          assert.ok(n > 64 * band.h * 0.98, `the case is reached: the band above the island is the dark (${n} of ${64 * band.h} pixels at x ${x0 - r.x})`);
+          bins.push(sum / n / 3);
+        }
+        const spread = Math.max(...bins) - Math.min(...bins);
+        console.log(`# s39 178 one dark: ${bins.length} columns, means ${Math.min(...bins).toFixed(2)} to ${Math.max(...bins).toFixed(2)}`);
+        assert.ok(spread < 0.5, `the dark is one value across the window: its columns' means differ by ${spread.toFixed(2)} (a lighter column reads 1.8 more)`);
+      }
       if (save === "178") {   // the map: the sea's east edge against the dark beyond the reach view
         await leaveToMap(g);
         const m = await g.shot("s39-178-map"), box = { x: r.x + 780, y: r.y + 115, w: 50, h: 670 }, e = softEdge(m, box, INKISH, "x-");
