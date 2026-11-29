@@ -91,7 +91,7 @@ test("B4: realmTurn hands back the charged cells; the bone pip is drawn on a cha
   const p = returning(); p.run("S.shield = null;");
   const c = p.run("(() => { const q = cxy(S.ui.lastPos); return (q.y * MW + q.x + 1); })()");
   const r = plain(p.run(`realmTurn({ mv: SPECIES.map(() => ({ dx: 0, dy: 0, n: 0 })), charged: [${c}], bushes: 0, bloom: -1, newPods: [], young: [] }, { storm: [${c}], trail: [] }).arrived`));
-  assert.deepEqual(r, { pods: [], young: [], bloom: -1, charged: [c] });
+  assert.deepEqual(r, { young: [], bloom: -1, charged: [c] });
   p.run(`S.report = { lines: ['A storm charged stones in the wood.'], n: 4, news: { cells: [${c}] } };`);
   const pip = () => { draw(p); const a = p.run(`openFrame().at(${c})`), px = p.run("scr").px(), W = p.run("SCR_W"), o = p.run("C.bone"), k = p.run("C.ink"), x = a.x + 52 - 11, y = a.y + 5;
     let n = 0; for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) if (px[(y + j) * W + x + i] === o) n++; return { n, rim: px[(y - 1) * W + x - 1] === k }; };

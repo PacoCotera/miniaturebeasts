@@ -38,6 +38,19 @@ test("a full new-world save is byte-unchanged by the fill", () => {
   assert.equal(p.run("JSON.stringify(serialize(S))"), raw);
 });
 
+test("a save missing several fields gains exactly the new world's values for them, and nothing else changes", () => {
+  const raw = newSave(), o = JSON.parse(raw);
+  const gone = ["ui", "phase", "revealed", "visited", "signs", "pins", "cells", "veil", "firsts", "opened", "log", "hist", "exp", "report", "nextId", "totalActions", "lastStorm", "deepRead", "probeSeen"];
+  o.ui.sel = 1; o.turn = 3; o.expN = 4;   // present fields that differ from a new world's
+  const kept = Object.assign({}, o); for (const k of gone) delete o[k];
+  const p = page({ "mb-save-v8": JSON.stringify(o) });
+  assert.equal(p.run("RT.readOnly"), undefined);
+  const S = plain(p.run("S")), nw = plain(p.run("worldFields(7, 7)"));
+  for (const k of gone) assert.deepEqual(S[k], nw[k], k + " is the new world's");
+  for (const k of Object.keys(kept)) if (!gone.includes(k)) assert.deepEqual(S[k], kept[k], k + " is kept as saved");
+  assert.equal(S.seen.rev.length, p.run("MW * MH")); assert.ok(S.seen.rev.every(v => v === 0) && S.seen.been.every(v => v === 0));
+  assert.doesNotThrow(() => p.run("drawSetup(0)"));
+});
 
 test("a v10 save with a region of a generator this page does not know, and a v11 save, open read-only and are never written", () => {
   for (const mod of [o => { o.regions[0].gen = 99; }, o => { o.v = 11; }]) {

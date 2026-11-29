@@ -44,7 +44,7 @@ function load(names, stubs) {
 const plain = x => JSON.parse(JSON.stringify(x));
 
 // endExpedition with the world stubbed: `explored` decides the branch, the night's turn moves the counter as the page does.
-const ARRIVED = { pods: [], young: [], bloom: -1, charged: [] };   // what worldTurn hands back for the opening's pips
+const ARRIVED = { young: [], bloom: -1, charged: [] };   // what worldTurn hands back for the opening's pips
 function ending({ explored, trips, ex, world = { lines: [], ev: [], arrived: ARRIVED } }) {
   ex = { cargo: { e: 0, d: 0, s: 0, pods: [] }, ...ex };
   const S = { exp: ex, expN: ex.n, turn: 3, trips, shield: 3, hist: [], bay: [], hold: null, ui: {}, seen: { been: {} }, mibis: [], carried: [], day: { spent: 9, camps: 0, pend: { trail: [], storm: [] }, camp: null } };
@@ -53,7 +53,7 @@ function ending({ explored, trips, ex, world = { lines: [], ev: [], arrived: ARR
     ...RULES, S, FX: { msg: "", sign: null }, G: { land: [] }, LAND_NAME: [], TIER_NAME: ["", "starter"], BAY: 3, emptyLead: () => null,
     carriedMibis: () => [], exploredAny: () => explored, reachCounts: () => ({ found: explored ? 1 : 0, total: 9 }),
     walkTier: () => 1, walkYield: () => 2, addMat: (k, n) => n, passable: () => true, canStep: () => true, dropPods: () => {},
-    worldTurnQuick: () => { turned.push(S.expN); S.turn++; return { arrived: { pods: [], young: [], bloom: -1, charged: [] }, ...world }; },
+    worldTurnQuick: () => { turned.push(S.expN); S.turn++; return { arrived: { young: [], bloom: -1, charged: [] }, ...world }; },
     logEv: () => {}, transition: () => {}, save: () => {},
   });
   t.endExpedition(ex.reason || "night");   // the world turns only at the night's end (walk W1); any other end is a camp
