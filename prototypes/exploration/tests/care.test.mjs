@@ -998,6 +998,19 @@ test("X26 copy: the copywriter's signed strings, within their widths", () => {
   assert.equal(line(2), "calms wary creatures");
 });
 
+test("47a Riding: ridingAct, one key by who is shown, docked or not: the lead leaves docked and plays undocked; a grown rider who is not the lead is let lead; a young rider docked leaves", () => {
+  const p = X26.world([dot(), pip(), X26.mib(3, "Bean", 1, { grownTurn: 0 })], [1, 2, 3]);
+  p.run("S.lead = 2; S.exp = null;");
+  const act = (id, docked) => { p.run(`S.st = { wid: S.wid, dock: { docked: ${docked} } };`); return plain(p.run(`(() => { const a = ridingAct(mibiById(${id})); return { k: a.k, label: a.label }; })()`)); };
+  const T = p.run("CARE_TEXT"), play = T.playLabel(["Dot", "Pip", "Bean"]);
+  assert.equal(p.run("isDocked()"), false);
+  assert.deepEqual(act(2, true), { k: "leave", label: T.leaveLabel("Pip") }, "docked lead: leave");
+  assert.deepEqual(act(3, true), { k: "lead", label: T.leadLabel("Bean") }, "docked grown other: lead");
+  assert.deepEqual(act(1, true), { k: "leave", label: T.leaveLabel("Dot") }, "docked young non-lead: leave");
+  assert.deepEqual(act(2, false), { k: "play", label: play }, "undocked lead: play");
+  assert.deepEqual(act(3, false), { k: "lead", label: T.leadLabel("Bean") }, "undocked grown other: lead");
+});
+
 test("X26 placeholder plates: no label unless the observer panel is open; a mibi's face and token plates carry its own mini and sprite", () => {
   const p = X26.world([dot(), X26.mib(3, "Bean", -1)], [1, 3]);
   p.run("var __obs = { hidden: true }; (() => { const d = document; globalThis.document = new Proxy({}, { get: (t, k) => k === 'getElementById' ? (id => id === 'obs' ? __obs : d.getElementById(id)) : d[k] }); })();");
