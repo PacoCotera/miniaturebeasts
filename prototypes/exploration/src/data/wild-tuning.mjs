@@ -12,3 +12,5 @@ export const PLANT_DECAL = /^sc-(flowers|tufts|clump|shrub|bush)/;
 export const BEAT_LOOK_MS = 140, BEAT_GROOM = [250, 200, 1200, 200], BEAT_GROOM_SAD = [250, 1200, 200];
 // Sniff and graze have no picture: her signed idle sinks BEAT_DIP px (the nose to the plant) and holds still, for the whole hold. 0 turns it off.
 export const BEAT_DIP = 2;
+// By the clock too (loop-fix-alive-1): a calm named Loika he only watches tries a beat every BEAT_GAP_MS to BEAT_GAP_MS + BEAT_GAP_SPAN_MS; picture only, no line.
+export const BEAT_GAP_MS = 4000, BEAT_GAP_SPAN_MS = 3000;

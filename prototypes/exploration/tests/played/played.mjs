@@ -1695,6 +1695,34 @@ it(`s33 a glint stays on its find while he walks to it (#160, his save): dim bet
   } finally { await g.ctx.close(); }
 });
 
+// OWNER 2026-11-29 14:2x: "test the game, and make sure it's playable. complete the loop." Walkthrough c-4: "Wild ones visibly alive: grooming, sniffing, looking up at him, every few seconds without a prompt." (loop-fix-alive-1)
+// Seed 1, a fresh game, 412x915, presses only: ✓ to set out, two steps down (a named Loika, Mallow, is in view 4 tiles off and calm), then NO press for up to 10 s.
+// State only asserts the reach (she is named, on screen, calm). The verdict is the pixels: the game screen changes while he presses nothing (a beat runs: her idle sinks or her token acts).
+it(`s60 a calm wild Loika in view acts by the clock: with no press, her picture changes within 10 s (loop-fix-alive-1, seed 1) [412x915]`, async () => {
+  const g = await open(SIZES[0], { seed: 1 });
+  const st = () => g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb, S = m.S, P = S.exp && S.exp.patch, live = P && m.curLive(), c = live && live.cr.find((q) => q.sp === 0 && m.onScreen(q.x, q.y)); return { key: P && P.key, named: !!(c && S.named && S.named[c.id]), calm: !!(c && c.st === "idle" && !c.ease && !c.crowd), act: S.exp && S.exp.actions }; });
+  try {
+    let s = await st();
+    for (let i = 0; i < 12 && !s.key; i++) { await g.press("confirm", 100, 1500); s = await st(); }
+    for (let t = 0; t < 300 && !s.key; t++) { await wait(100); s = await st(); }
+    await g.press("down", 100, 900); await g.press("down", 100, 900);
+    s = await st();
+    assert.ok(s.key && s.named && s.calm, `the case is reached: a named Loika is in view and calm (${JSON.stringify(s)})`);
+    // her place on the screen (the game screen is 450 x 600): the box round her tile, where the tag sits; read only to find where to look
+    const tg = await g.page.evaluate(() => { const t = window.__play.frames.companion.contentWindow.__mb.RT.tagW; return t && { x: t.x, y: t.y }; });
+    assert.ok(tg, "the case is reached: her tag is on the screen");
+    const box = [(tg.x - 20) / 450, (tg.y - 8) / 600, 40 / 450, 44 / 600];
+    await wait(2500);   // the screen settles after his last step (her tag, the line)
+    // her idle has a small motion of its own now and then, so the verdict is the box changing from the settled picture AT A SHOT WHERE HER BEAT IS RUNNING (read from FX.beats beside the shot)
+    const beating = () => g.page.evaluate(() => { const m = window.__play.frames.companion.contentWindow.__mb; return Object.keys(m.FX.beats || {}).length > 0; });
+    const act0 = s.act, r = await g.region(); let base = await g.shot(), got = 0; const seen = [];
+    for (let i = 0; i < 20 && !got; i++) { await wait(500); const im = await g.shot(), b = await beating(), n = changed(base, im, r, box).n; seen.push(n + (b ? "b" : "")); if (b && n > 6) got = n; }
+    console.log(`# s60 changes ${seen.join(",")}`);
+    s = await st();
+    assert.equal(s.act, act0, "he pressed nothing");
+    assert.ok(got, `with no press her beat ran and her picture changed within 10 s (${seen.join(",")})`);
+  } finally { await g.ctx.close(); }
+});
 // OWNER 2026-11-25 16:3x: "watching mibis in the wild is fun too, but they don't do much." (OWNER 11-27 08:5x "ok both"); lead ruling 11-27 12:02: one played case of the bolt-then-beat route. wild-beats-fix-2 (PR 693, rule 16a).
 // Seed 33, a fresh game, 390x844, presses only: ✓ to set out, the route that names Osier, then he walks toward her until she bolts (gone), walks off until he is more than 4 tiles from her, and keeps still (✓) until her beat is on the screen.
 // State only asserts the reach (she is named, she bolted, he is more than 4 tiles off, her beat is running). The verdict is the pixels: her act line in the message box, above the target line, against a crop of that box (saves/wild-beat-line.png;
