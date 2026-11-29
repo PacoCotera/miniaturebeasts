@@ -61,12 +61,22 @@ function stateOf() {
   return () => { if (HOLDER === mine) return; if (HOLDER) { HOLDER.S = STATE.S; HOLDER.G = STATE.G; } HOLDER = mine; STATE.setS(mine.S); STATE.setG(mine.G); };
 }
 
+// The stand-in package: a test double of the region's baked package (src/store/package-store.mjs) with every cell aboard. A cell is baked the first time the page reads it, by the game's own
+// bakedCell, and kept for the test process. The page reads it through the place store's names, as it reads a whole package in the browser: opened at once, nothing to make, nothing to wait for.
+const STAND_IN = new Map();
+function standInPackage(kit) {
+  const bake = MODS["gen7/world7"].bakedCell, k = (seed, slot, v, cell) => seed + "|" + slot + "|" + v + "|" + cell;
+  return { packageUse: async () => "whole", packageState: () => "whole", placeAboard: () => true, bakedWhen: async () => {},
+    bakedGet: (seed, slot, v, cell) => STAND_IN.get(k(seed, slot, v, cell)) || (STAND_IN.set(k(seed, slot, v, cell), bake(kit.ctx, seed, slot, cell, v)), STAND_IN.get(k(seed, slot, v, cell))) };
+}
+
 // Binds the imports into ctx, runs the page script (or a variant of it) there, and returns run(src), which evaluates in the page. The state module's S and G change as the
 // game runs, so the page reads them from the module each time; every other import is bound once. ctx.__enter is called before anything of the page runs outside run().
 export function loadPage(ctx, script = SCRIPT) {
   ctx.window = ctx; if (ctx.__places === undefined) ctx.__places = PLACES; if (ctx.__walkArt === undefined) ctx.__walkArt = WALK_ART; if (ctx.__lookArt === undefined) ctx.__lookArt = LOOK_ART; if (ctx.__propArt === undefined) ctx.__propArt = PROP_ART; if (ctx.__openArt === undefined) ctx.__openArt = OPEN_ART; if (ctx.__momentArt === undefined) ctx.__momentArt = MOMENT_ART;
   for (const [mod, from, to] of BINDINGS) { if (MODS[mod] === STATE && (from === "S" || from === "G")) Object.defineProperty(ctx, to, { get: () => STATE[from], enumerable: true }); else ctx[to] = MODS[mod][from]; }
   const enter = ctx.__enter = stateOf();
+  Object.assign(ctx, standInPackage(ctx.__places || PLACES));
   vm.createContext(ctx); const run = src => { enter(); return vm.runInContext(src, ctx); }; ctx.__run = run; run(script);
   // A fixture every page has, as `exploreHere()` inside run(): the place the explorer stands in is walked: its veil is lifted everywhere (the seen record's own liftAll) and the page's check counts it explored, as walking most of it does.
   ctx.exploreHere = () => { const lay = run("layout(S.exp.patch.key)"); liftAll(run("S").seen, lay); run("checkWalked()"); return run(`walkedCell(${lay.cell})`); };
@@ -112,8 +122,7 @@ export function paletteLook(P, paint) {
 //   raf      what requestAnimationFrame returns: 0 (default), 1, or "count" (1, 2, 3 … ; p.raf.n counts the calls)
 //   canvas   true: document.createElement("canvas") gives a fakeCanvas, so a drawing can be read back (p.run("scr").px())
 //   paint    true (with canvas): the painted props' off-palette colours are kept on the fake canvas (see paletteLook; p.rgbTable() for a still)
-//   date     a number: the page's Date stands still at that many ms (new Date() and Date.now()); default is the real clock
-// Returns { run, ctx, store, clock, els, writes, errors, raf, KEY, S, pass(ms), key(k, n), sv(), writeSt(st) }.
+//   date     a number: the page's Date stands still at that many ms (new Date() and Date.now()); default is the real clock// Returns { run, ctx, store, clock, els, writes, errors, raf, KEY, S, pass(ms), key(k, n), sv(), writeSt(st) }.
 // Timers wait on the clock: pass(ms) runs the ones that fall due, in order.
 export function makePage(opts = {}) {
   const store = opts.store || {};

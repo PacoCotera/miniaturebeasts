@@ -1,7 +1,7 @@
 // Generator 7 for the page: the region as the page's world, and a cell as the page's layout.
 //   genWorld7(seed, slot)        the region of slot [ax, ay] of the realm of `seed` (src/gen7/region.mjs), the page's G
 //   cellWorldXY(slot, cell)      the realm cell [X, Y] of a region cell
-//   layout7(ctx, G, seed, slot, key)   the page's layout of a land cell: its IR, baked in the page, adapted. ctx: { ts, terrains, desc }
+//   layout7(ctx, G, seed, slot, key, shut, v, baked)   the page's layout of a cell: its baked place fitted to the sides that are shut. ctx: { ts, terrains, desc }
 import { genRegion7, realm7, REALM_REV } from './region.mjs';
 import { WINDOW_STAGES, BAKE_STAGES } from '../logic/waitpips.mjs';
 import { cellIR, raisedAt, CW, CH, COAST_REACH, sectorOf } from './place.mjs';
@@ -51,20 +51,11 @@ export function bakedCell(ctx, seed, slot, cell, v, stage = null) {   // v: the 
   const place = bakeCell(ir, ctx); if (stage) stage(BAKE_STAGES);
   return { ir, place };
 }
-// baked: the cell's { ir, place } as the places worker made it (src/store/place-store.mjs); without it the cell is baked here. The sides that are shut are applied here, on the page, to the baked cell.
-export function layout7(ctx, G, seed, slot, key, shut, v, baked = null) {   // shut(side): the side is past the Probe's range or closed, so its band is not walked (the page's crossReason)
-  const cell = +key, { ir, place: stored } = baked || bakedCell(ctx, seed, slot, cell, v), place = { ...stored }, lay = adaptCell(place, ir, ctx.ts, ctx.terrains, { key, cell, land: G.land[cell], G, seed, shut });
+// baked: the cell's { ir, place } as its package holds it (src/store/place-store.mjs bakedGet). The sides that are shut are applied here, on the page, to the baked cell.
+export function layout7(ctx, G, seed, slot, key, shut, v, baked) {   // shut(side): the side is past the Probe's range or closed, so its band is not walked (the page's crossReason)
+  const cell = +key, { ir, place: stored } = baked, place = { ...stored }, lay = adaptCell(place, ir, ctx.ts, ctx.terrains, { key, cell, land: G.land[cell], G, seed, shut });
   const [X, Y] = cellWorldXY(slot, cell);
   lay.coastWater = (x, y) => inlandOf(X * CW + x, Y * CH + y) < COAST_REACH;   // water within the coast band is the coast's: wide water, no way across
   lay.raisedFn =(x, y) => raisedAt(seed, X * CW + x, Y * CH + y);   // is this tile raised land (height lets you see further)
-  // is a cliff drawn on this tile (cliff terrain, or a cliff piece box over it)? A level change at a border with none drawn is a slope and walks (cliff-rules 4;
-  // nothing the player cannot see may stop a step). Used on both sides of a border (src/logic/tile-sides.mjs).
-  const cliffV = (ctx.terrains.find(t => t.id === 'cliff') || {}).value, pl = lay.baked.place, PW = pl.w, PH = pl.h;
-  const cliffBoxes = pl.decals.map(d => { const s = ctx.ts.sprites[d.kind]; return /^cliff-|^way-up|^lip|^stair/.test(s.kind) ? [d.x - s.anchor48[0], d.y - s.anchor48[1], s.w48, s.h48] : null; }).filter(Boolean);
-  lay.cliffShown = (x, y) => {
-    const qx = x + 1, qy = y + 1; if (qx < 0 || qy < 0 || qx >= PW || qy >= PH) return false;
-    if (pl.terrain[qy * PW + qx] === cliffV) return true;
-    const px = qx * 48 + 24, py = qy * 48 + 24; return cliffBoxes.some(([l, t, w, h]) => px >= l && px < l + w && py >= t && py < t + h);
-  };
   return lay;
 }
