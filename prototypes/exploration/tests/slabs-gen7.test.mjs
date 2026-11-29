@@ -41,7 +41,7 @@ test("seed 1: the baked cell the Companion reads gives the same slab as the gene
   p.run("newWorld(1);");
   for (const [cell, under] of Object.entries(CELLS)) {
     const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), slab = l => (l.feats || []).filter(q => q.kind === 's').map(q => [q.x, q.y, q.under]);
-      const fresh = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v), b = bakedCell7(PL.ctx, 1, G.slot, ${cell}, v),
+      const fresh = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v), b = bakedGet(1, G.slot, v, ${cell}),
         held = layout7In(PL.ctx, G, 1, G.slot, '${cell}', () => false, v, b);
       const onStrike = slab(held).some(([x, y]) => b.ir.strikes.some(m => m.x - 1 === x && m.y - 1 === y));
       return JSON.stringify({ a: slab(fresh), b: slab(held), onStrike }); })()`));

@@ -31,7 +31,7 @@ test("#148 his lip (cell 19,6, lip (8,15) of the apron): the step from the trail
   const p = makePage({ console: "silent" });
   p.run("newWorld(64);");
   // seed 64's realm cell 19,6 is slot [1,0] cell 99 (6 * MW + 3); the walk is the page's own: layout7 > adaptCell (tiles, reach, rimSteps) and rimRefuses
-  const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), b = bakedCell7(PL.ctx, 64, [1, 0], 99, v), lay = layout7In(PL.ctx, G, 64, [1, 0], '99', () => false, v, b), pl = b.place, W = pl.w;
+  const r = JSON.parse(p.run(`(() => { const v = biomeVersion(S), b = bakedGet(64, [1, 0], v, 99), lay = layout7In(PL.ctx, G, 64, [1, 0], '99', () => false, v, b), pl = b.place, W = pl.w;
     const at = (x, y) => (y + 1) * W + x + 1;   // the apron's index of an inner tile
     const lip = { x: 7, y: 14 }, up = { x: 7, y: 13 }, down = { x: 7, y: 15 };
     const ok = (a, c) => !!lay.reach[c.y * lay.w + c.x] && !T_BLOCK[lay.tiles[c.y * lay.w + c.x]] && !rimRefuses(lay, a.x, a.y, c.x, c.y);
