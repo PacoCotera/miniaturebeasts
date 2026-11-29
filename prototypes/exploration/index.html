@@ -390,6 +390,7 @@ function shedsDue() { return ((stPart() || {}).sheds || []).filter(r => r.state 
 // ===================== 4. Patch layouts =====================
 import { STONE_FILES, STONE_DIM, PROP_DY, PROP_FILES, LM_PIECE, PROP_SIZE, WALK_TEX, WALK_CS, WALK_FILES } from "./src/data/walk-art.mjs";
 import { LAND_COMING, NOT_ON_COMPANION } from "./src/data/walk-lines.mjs";
+import { LOAD_FAILED } from "./src/data/boot-words.mjs";
 import { routinePart, beforeDusk, clockLight } from "./src/logic/day.mjs";
 import { bankDecalsOn } from "./src/render/bank-decals.mjs";
 const layoutCache = new Map();
@@ -7937,7 +7938,7 @@ function refuseFrozen() {
 }
 function act(k, mode) {
   if (RT.artHold && artFailed()) { if (k === 'confirm') location.reload(); return; }   // the art did not load: ✓ reloads
-  if (RT.making || (RT.artHold && artHeld())) return;   // a world is being made off the page, or the art is coming in: the page says so and waits
+  if (RT.making || (RT.artHold && artHeld())) { if (k === 'confirm' && waitedLong()) location.reload(); return; }   // a world is being made off the page, or the art is coming in: the page says so and waits; after a long wait ✓ retries
   if (RT.readOnly) { actReadOnly(k); return; }   // a save that cannot be shown: the one way out is a new world, the old save kept
   if (RT.notice) { actNotice(k); return; }
   const refused = frozenRefuses(k);
@@ -8360,7 +8361,9 @@ function waitPipsNow() {
   RT.pips = Math.max(RT.pips || 0, now);
   return RT.pips;
 }
-function drawMaking() { drawWait(RT.placeWait ? landLine() : LAND_COMING, waitPipsNow()); }
+// A wait that has gone on a while still answers: ✓ reloads (the retry), and the line says so. A missing package (a worker that never answers, another page that holds its lock and sleeps) never leaves a dead page.
+const WAIT_LONG_MS = 10000, waitedLong = () => performance.now() - (RT.making && RT.makingAt || 0) > WAIT_LONG_MS;
+function drawMaking() { drawWait(RT.placeWait ? landLine() : LAND_COMING, waitPipsNow(), waitedLong() ? LOAD_FAILED.button : ''); }
 const waitStep = (done, of) => { RT.wait = { done, of }; };   // the realm worker's real stages, for the wait's pips (waitPipsNow)
 // The realm made (or read back) off the page. How it came (RT.makeHow) and what each step took (RT.makeTimes) are kept for the measuring tools; if it could not be, the page makes the realm itself and the cause is logged.
 function realmOffPage(seed) {

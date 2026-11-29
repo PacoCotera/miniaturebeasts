@@ -85,7 +85,7 @@ export async function packageUse(seed, slot, v, kv = null, pollMs = 2000) {
 export async function packageMake(want, kit, opts = {}) {
   const P = PKG.mod, key = PKG.key, mine = () => PKG.key === key, { seed, slot, v } = want;
   const page = opts.onPage ? await opts.onPage() : null;
-  const r = await bakePackage(want, { store: P, kv: PKG.kv, kit: { ctx: kit.ctx, tag: TAG }, now: () => performance.now(), limit: opts.limit,
+  const attempt = page => bakePackage(want, { store: P, kv: PKG.kv, kit: { ctx: kit.ctx, tag: TAG }, now: () => performance.now(), limit: opts.limit,
     lock: (name, run) => navigator.locks.request(name, () => { if (mine()) { PKG.making = true; PKG.state = 'making'; } return run().finally(() => { if (mine()) { PKG.making = false; PKG.hurry = null; } }); }),
     hurry: ask => { if (mine()) PKG.hurry = ask; },
     makeWorker: () => page ? page.onPage() : new Worker(new URL('../worker.mjs', import.meta.url), { type: 'module' }),
@@ -93,6 +93,13 @@ export async function packageMake(want, kit, opts = {}) {
     onStage: (cell, n) => { const k = memKey(seed, slot, v, cell); if (n > (STAGES.get(k) || 0)) { STAGES.set(k, n); wake(); } },
     onProgress: () => { if (mine()) packageRead(); },
     yieldTurn: () => new Promise(res => setTimeout(res, 0)) });   // a turn between cells: the page's frames and keys are read before the next one is written
+  let r;
+  try { r = await attempt(page); if (!r.whole && !page) throw new Error('the places worker left the package part made'); }
+  catch (e) {   // a worker that cannot start or fails (a slow or dropped chunk, a browser that refuses it) never leaves the player without land: the same baker runs on this page's thread, a turn between cells
+    if (page || !mine()) throw e;
+    console.warn('the places worker could not make the package: it is made on the page', e);
+    r = await attempt(await import('../worker.mjs'));
+  }
   if (mine()) await packageRead();
   return r;
 }
