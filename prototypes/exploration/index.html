@@ -901,7 +901,7 @@ function teachStep() {
   if (!ex.cargo.pods.length) { if (podShown(P.key)) return T.pod;   // her own pod, in sight
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
-  if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f))) return T.stone;
+  if (!ex.cargo.e && layout(P.key).feats.some(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f) && onScreen(f.x, f.y))) return T.stone;   // only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
   { const wl = whereTeach(P); if (wl) return wl; }   // where she comes, in a place with none
   if (!ex.cargo.pods.length) return '';   // nothing to take home yet: no line asks for the end
   return T.end;
