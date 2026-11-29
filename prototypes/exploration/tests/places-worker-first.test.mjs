@@ -19,7 +19,7 @@ class FakeWorker {
   terminate() { return this.w.terminate(); }
 }
 globalThis.Worker = FakeWorker;
-Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, run) => run() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
+Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, a, b) => (b || a)() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
 const store = await import("../src/store/place-store.mjs");
 
 test("the places somebody waits for are made ahead of the baker's order, and no cell is made twice", async (t) => {

@@ -110,12 +110,9 @@ describe("input answers while the land's package is late, failing or its bake is
     await ctx.close();
   });
 
-  it("another page holds the package's bake for good: the wait says so and ✓ retries, it is never dead", { timeout: 120000 }, async () => {
+  it("another page holds the package's bake lock for good: not granted within 3 s, this page bakes on its own and the menu answers within about 10 s (touch and arrow keys)", { timeout: 120000 }, async () => {
     const { ctx, page } = await open(() => { const r = navigator.locks.request.bind(navigator.locks); navigator.locks.request = (n, ...a) => (/^mb-package:/.test(n) ? new Promise(() => {}) : r(n, ...a)); });
-    await page.evaluate(() => { window.__play.frames.companion.contentWindow.__mark = 1; });   // the Companion's own frame: a reload of it drops the mark
-    await wait(12000);   // the wait has gone on a while
-    await tap(page, "confirm");
-    await page.waitForFunction(() => { try { return window.__play.frames.companion.contentWindow.__mark === undefined; } catch { return true; } }, null, { timeout: 15000 }).catch(() => assert.fail("✓ after a long wait for the land did not retry (the page did not reload)"));
+    await answers(page, 10000);
     await ctx.close();
   });
 });
