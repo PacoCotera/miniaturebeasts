@@ -238,10 +238,10 @@ html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the scre
 </script>
 <script type="module">
 "use strict";
-import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, HERD, groundName, genLife5, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genPlace, placeTrees, depotCells as depotCellsIn } from "./src/logic/world.mjs";
+import { MW, MH, PW, PH, DIRS, L, T, T_BLOCK, hash, rnd, makeRng, clamp, cheb, man, cxy, cdist, DECOR, NEW_GEN, GENS, HERD, groundName, genLife5, passableIn, canStepIn, edgeKindIn, edgeIndex, softGround, bankEdges, EDGE, TERR, genPlace, placeTrees } from "./src/logic/world.mjs";
 import { genWorld7, layout7 as layout7In, reviveLayers, BANK_EI, realm7, sectorReady, sectorNow as sectorMake, CW as OCW, CH as OCH, REALM_REV, hauntsOn, hauntsKept, hauntsApart, doingsOf, hauntAt, hauntStand, loikaName, routineOf, makeHauntWalk } from "./src/gen7/world7.mjs";
 import { nightTable } from "../places/src/lighttables.mjs";
-import { newSeen, seenFromOld, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, liftAll, veilMask } from "./src/logic/seen.mjs";
+import { newSeen, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
 import { duskTable, duskLitRgb } from "./src/render/dusk.mjs";
 import { cutName, kindId, CUT_DIR } from "./src/data/riding-cut.mjs";
@@ -296,7 +296,7 @@ soundOff(OPT.mute);
 // ===================== 1. Constants =====================
 import { SCR_W, SCR_H, HUD_H, HUD_T, LINE_H, VIEW_Y, VIEW_H, CELL, MAP_X, MAP_Y } from "./src/data/screen.mjs";
 import { BAY, CAP, STRIKE_DATA, PRICE, SAFE_AFTER_HIT, STRAY, WARM_MIN, WARM_MAX, WARM_NEAR, SHED_BOND, SHED_MAX, POD_SHELL } from "./src/data/tuning.mjs";
-import { LAND_NAME, TIER_NAME, DEPOT_NAME, PIN_TEXT, SIGN_NAME, PRESS_TEXT } from "./src/data/field-words.mjs";
+import { LAND_NAME, TIER_NAME, PIN_TEXT, SIGN_NAME, PRESS_TEXT } from "./src/data/field-words.mjs";
 import { placeTier, noteTier, walkTier, walkYield, dataLadder } from "./src/logic/tiers.mjs";
 import { SPECIES, spOf } from "./src/logic/species.mjs";
 import { REALM_SAVE_V as SAVE_V } from "./src/logic/regions.mjs";
@@ -468,7 +468,7 @@ function stonePut(name, f, look, dy) {   // f: { width, height, data (RGBA) }; l
         const rgb = pt.rgb[c]; im.data[p] = rgb[0]; im.data[p + 1] = rgb[1]; im.data[p + 2] = rgb[2]; im.data[p + 3] = 255; }
       tg.putImageData(im, 0, 0); tinted.set(tk, tc); return tc; } }); };
   for (let i = 0; i < f.width * f.height; i++) { const o = i * 4; if (f.data[o + 3] && !seen.has(f.data[o] + ',' + f.data[o + 1] + ',' + f.data[o + 2])) { seen.add(f.data[o] + ',' + f.data[o + 1] + ',' + f.data[o + 2]); STONE_COLOURS.push([f.data[o], f.data[o + 1], f.data[o + 2]]); } }
-  const bush = look && (name.startsWith('bush-') || name.startsWith('walk-depot-') || name.startsWith('walk-beacon-'));  // a bush's foot is its file's bottom centre (the manifest's anchor), set on the tile's bottom centre (16, 31): the file's own size decides, so a resize needs no code change
+  const bush = look && (name.startsWith('bush-') || name.startsWith('walk-beacon-'));  // a bush's foot is its file's bottom centre (the manifest's anchor), set on the tile's bottom centre (16, 31): the file's own size decides, so a resize needs no code change
   const podBox = look && name.startsWith('pod-walk-'), pdx = podBox ? (16 - f.width) >> 1 : 0, pdy = podBox ? 20 - f.height : 0;   // a pod (signed 1x, 12 x 14) stands at the foot of the 16 x 20 box every pod slot and draw was laid out in: centred, its foot on the box's bottom row
   keep(f.width, f.height, f.data, bush ? 16 - (f.width >> 1) : look ? pdx : (32 - f.width) >> 1, bush ? 32 - f.height : look ? pdy + (dy || 0) : 32 - f.height, name);
   const ups = (name.startsWith('stone-small-') && name.endsWith('@16')) || name === 'prop-fruit' || name.startsWith('icon-') ? [2] : name.startsWith('pod-walk-') ? [2, 3] : name.startsWith('way-through-') ? [3] : [];   // doubled (and tripled), for a sign, a card or a tray: each pixel a whole block
@@ -771,11 +771,6 @@ function drawInkIn() {
   g.save(); g.globalAlpha = 1 - (NOW - k.at) / INK_IN_MS; g.drawImage(sketchCanvas(), 0, VIEW_Y); g.restore();   // a flat alpha fade of the sketch over the ready place
 }
 
-function depotCells(seed) { return depotCellsIn(G, seed); }
-const everLit = c => { const cs = S.cells[String(c)]; if (!cs) return false; for (const id in cs) if (cs[id].lightT) return true; return false; };   // a depot lit once keeps its state in the cell; one never lit needs no place built to say so (a cold place takes a quarter second)
-function depotOf(c) { if (!passable(c) || G.gen === 7) return null; const key = String(c); return depotCells(S.seed).has(c) ? layout(key).feats.find(f => f.kind === 'h') || null : null; }   // generator 7's places hold no outpost feature (the region marks the cell: depotCells; traces are drawn on the place), so no place is made to say so; generator 4's place carries it
-// An outpost's light: lit for 3 world turns per lighting (this expedition and the next two); it changes only at the world turn.
-const OUTPOST_TURNS = 3;
 // The realm's day: light spent since dawn (the day's 600 actions), the camps made in it, what the trips of the day left for the night's turn (their trails and charged stones), and where the last camp is.
 // A save from before the day has none: its day starts at dawn.
 const freshDay = () => ({ spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null, hab: {} });   // hab: what each named Loika's habits did today ('played' | 'lost' | 'missed') and the sightings paid
@@ -788,21 +783,15 @@ const byDay = () => beforeDusk(dayPart());
 const nightNow = () => !!S.exp && !!S.day && dayPart() === 'night';
 const clockLevel = lay => lay.cave || !S.day ? 0 : clockLight(S.day.spent);   // the place's light from the clock (a cave keeps its own light)
 const untilNext = () => clockToNext(S.day ? S.day.spent : 0);
-const outpostLeft = (key, f) => { const st = fs(key, f.id); return st.lightT ? Math.max(0, st.lightT - S.turn) : 0; };
-const depotLit = c => { const f = depotOf(c); return !!f && outpostLeft(String(c), f) > 0; };
-// Send points: the expedition's start, or a lit depot in reach. "Start · 2 cells" names the nearest one.
-function canSend() { const ex = S.exp; return !!ex && (ex.pos === ex.start || depotLit(ex.pos)); }
-function nearestSend() { const ex = S.exp, p = cxy(ex.pos), d = c => { const q = cxy(c); return Math.abs(p.x - q.x) + Math.abs(p.y - q.y); };
-  let best = { c: ex.start, n: d(ex.start), name: 'Start' };
-  for (const c of ex.reach) if (depotLit(c) && d(c) < best.n) best = { c, n: d(c), name: cap(DEPOT_NAME) };
-  return best; }
+// The send point is the expedition's start. "Start · 2 cells" names it.
+function canSend() { const ex = S.exp; return !!ex && ex.pos === ex.start; }
+function nearestSend() { const ex = S.exp, p = cxy(ex.pos), q = cxy(ex.start); return { c: ex.start, n: Math.abs(p.x - q.x) + Math.abs(p.y - q.y), name: 'Start' }; }
 // In a place (S.exp.patch set, a cave included, whatever screen is open over it) a send-point string names the way, never a count:
 // no flag is drawn there. Over the reach view it keeps the count beside the flag. One helper, so the two forms cannot drift apart.
 const SEND_TXT = {
   hint: (b, dir) => dir ? b.name + ' · ' + dir : b.name + ' · about ' + b.n + ' cell' + (b.n === 1 ? '' : 's'),
   way: dir => dir ? 'Way back: ' + dir : 'Way back',   // [copy] the ✓ word on the walk when nothing is in front and you are away from a send point
-  back: (b, dir) => dir ? 'head back ' + dir + ' to the ' + (b.name === 'Start' ? 'start' : DEPOT_NAME)
-    : 'head back to the ' + (b.name === 'Start' ? 'start' : DEPOT_NAME) + ' (about ' + b.n + ' cell' + (b.n === 1 ? '' : 's') + ')',
+  back: (b, dir) => dir ? 'head back ' + dir + ' to the start' : 'head back to the start (about ' + b.n + ' cell' + (b.n === 1 ? '' : 's') + ')',
 };
 function sendWay() { const ex = S.exp, b = nearestSend(); if (!ex.patch) return { b, dir: null };
   const p = cxy(ex.pos), q = cxy(b.c), dx = q.x - p.x, dy = q.y - p.y; return { b, dir: dx || dy ? dirWord(dx, dy, Math.hypot(dx, dy)) : null }; }
@@ -1022,8 +1011,8 @@ function goalLine() {
 // Priority is the old once-line's (a merged sign takes the highest of its lines; every hazard sign is 3, so the hazard order decides). Then the order below.
 // the first sighting of each map sign: its Probe name (the line on the card is the same one)
 const SIGN_NAME_LINE = { pod: 'Pod · found, not taken', t: 'Tracks · creatures here', b: 'Slow beat · often a pod', k: 'Bolt · a charged stone', kw: 'Hollow bolt · warm stone',
-  beacon: 'Beacon · light it to see', skull: 'Skull · lost pods lie here', depot: () => cap(DEPOT_NAME) + ' · lit, end here', burrow: 'Narrow burrow · a Tuikis digs it out', water: 'Fast water · a swimmer', soft: 'Mud or scree · needs a rambler', bank: 'Earth bank · needs a digger', deep: 'Deep ? · the Probe upgrade reads it' };
-const SIGN_TILE_OF = { pod: 'pod', t: 'tracks', b: 'beat', k: 'bolt', kw: 'hollow', beacon: 'beacon', skull: 'skull', depot: 'outpost', burrow: 'gate', water: 'gate', soft: 'gate', bank: 'gate', deep: 'gate' };
+  beacon: 'Beacon · light it to see', skull: 'Skull · lost pods lie here', burrow: 'Narrow burrow · a Tuikis digs it out', water: 'Fast water · a swimmer', soft: 'Mud or scree · needs a rambler', bank: 'Earth bank · needs a digger', deep: 'Deep ? · the Probe upgrade reads it' };
+const SIGN_TILE_OF = { pod: 'pod', t: 'tracks', b: 'beat', k: 'bolt', kw: 'hollow', beacon: 'beacon', skull: 'skull', burrow: 'gate', water: 'gate', soft: 'gate', bank: 'gate', deep: 'gate' };
 const SIGN = {};
 { const add = (id, key, pri, tile, pic, line, o) => { SIGN[id] = Object.assign({ id, key, also: [], pri, tile, pic, line: typeof line === 'function' ? line : () => line }, o); };
   add('shield', 'shield', 3, 'shield', 'shield', SIGN_LINE.shield);
@@ -1049,7 +1038,7 @@ const SIGN = {};
   add('dew', 'fogdew', 1, 'dew', 'drop', SIGN_LINE.dew);
   add('untuva', 'cmp.hint.untuvaMeal', 2, 'untuva', 'untuva', SIGN_LINE.untuva);
   add('calmkeep', 'calmkeep', 2, 'partner', 'partner', SIGN_LINE.calmkeep);
-  for (const k of ['pod', 't', 'b', 'k', 'kw', 'beacon', 'skull', 'depot', 'burrow', 'water', 'soft', 'bank', 'deep']) add('m:' + k, 'sign:' + k, k === 'depot' || k === 'beacon' ? 3 : 1, SIGN_TILE_OF[k], 'm:' + k, SIGN_NAME_LINE[k]); }
+  for (const k of ['pod', 't', 'b', 'k', 'kw', 'beacon', 'skull', 'burrow', 'water', 'soft', 'bank', 'deep']) add('m:' + k, 'sign:' + k, k === 'beacon' ? 3 : 1, SIGN_TILE_OF[k], 'm:' + k, SIGN_NAME_LINE[k]); }
 const SIGN_RANK = Object.keys(SIGN);   // table order, hazards first
 const signRank = id => SIGN_RANK.indexOf(id);
 // The Probe's tiles: the line on focus (name · gist, then the name alone), the picture, and the flags that mean it was met.
@@ -1063,7 +1052,6 @@ const TILES = [
   ['pin', 'Pin · your mark', 'Pin', 'm:pin', ['sign:pin']],
   ['beacon', 'Beacon · light it to see', 'Beacon', 'm:beacon', ['sign:beacon']],
   ['flag', 'Flag · your start', 'Flag', 'flag', ['mapintro']],
-  ['outpost', () => cap(DEPOT_NAME) + ' · lit, end here', () => cap(DEPOT_NAME), 'm:depot', ['sign:depot']],
   ['skull', 'Skull · lost pods lie here', 'Skull', 'm:skull', ['sign:skull']],
   ['gate', 'Gate · partner or tier 2', 'Gate', 'm:burrow', ['sign:burrow', 'sign:water', 'sign:deep']],
   ['fogbank', 'Fog bank · calm inside', 'Fog bank', 'fog', []],
@@ -1671,7 +1659,7 @@ function stormAt() {
 }
 function fogActive() { const f = S.exp && S.exp.fog; return !!f && S.exp.actions >= f.at; }
 function inFog(c) { if (!fogActive()) return false; const f = S.exp.fog, p = cxy(c); return Math.hypot(p.x + .5 - f.x, p.y + .5 - f.y) < f.r; }
-// Shelter from strikes: an overhang or a cave in a place (a lit outpost is depotShelter). Trees are not shelter,
+// Shelter from strikes: an overhang or a cave in a place. Trees are not shelter,
 // and nothing on the map is.
 function sheltered() {
   const ex = S.exp; if (!ex.patch || S.phase === 'map') return false;
@@ -1759,7 +1747,7 @@ function advance(scope, info) {
   // It was marked on the Probe's tile or cell: it hits only if the Probe still stands there, in the open, under rain; otherwise it lands on the empty tile.
   if (ex.stray && ex.stray.at <= ex.actions) { const sk = ex.stray; ex.stray = null;
     const there = sk.scope === scope && sk.cell === ex.pos && (scope !== 'patch' || (ex.patch && ex.patch.x === sk.x && ex.patch.y === sk.y));
-    if (there && !ex.dark && stormRain(col) && !sheltered() && !depotShelter() && !inFog(ex.pos)) strayHit(scope);
+    if (there && !ex.dark && stormRain(col) && !sheltered() && !inFog(ex.pos)) strayHit(scope);
     else strayMiss(sk); }
   if (!stormRain(col)) ex.passWarned = 0;   // a new pass over you starts with a warned strike before any stray
   if (ex.storm) {
@@ -1783,7 +1771,7 @@ function advance(scope, info) {
   const lvl = stormLevel(); ex.stats.maxLvl = Math.max(ex.stats.maxLvl, lvl);
   if (lvl >= 2) { ex.stats.stormActs++; if (!sheltered()) ex.stats.openStormActs++; }
   // Roll the next action's stray strike now, so a keen partner can feel it coming. The first walk of a world takes one stray strike at most (the plates are met, the Probe never breaks before it has a pod).
-  if (!ex.stray && !ex.dark && lvl >= 2 && !inFog(ex.pos) && !depotShelter() && ex.passWarned && ex.actions - ex.hitAt >= SAFE_AFTER_HIT && (ex.n !== 1 || ex.stats.hits < 1) && rnd(S.seed, 'stray', ex.n, ex.actions) < (lvl === 3 ? STRAY.peak : STRAY.strong)) {
+  if (!ex.stray && !ex.dark && lvl >= 2 && !inFog(ex.pos) && ex.passWarned && ex.actions - ex.hitAt >= SAFE_AFTER_HIT && (ex.n !== 1 || ex.stats.hits < 1) && rnd(S.seed, 'stray', ex.n, ex.actions) < (lvl === 3 ? STRAY.peak : STRAY.strong)) {
     const inPatch = scope === 'patch' && ex.patch;
     ex.stray = { at: ex.actions + 1, scope: inPatch ? 'patch' : 'map', cell: ex.pos, x: inPatch ? ex.patch.x : 0, y: inPatch ? ex.patch.y : 0 };   // aimed at the Probe's own tile (place) or cell (map), shown one action ahead
     fxSign('warn', inPatch ? { key: ex.patch.key, x: ex.patch.x, y: ex.patch.y } : { c: ex.pos });
@@ -2076,7 +2064,7 @@ function holdStill(c) {
   if (S.exp) fxMsg(WORDS.ease.hold[r.why], 2);
   return r;
 }
-// Rest at camp: at the flag or a lit outpost, from dawn through the afternoon, a hold runs to the next part's first light; { name, left } or null (dusk, night and away from camp: ten as built)
+// Rest at camp: at the flag, from dawn through the afternoon, a hold runs to the next part's first light; { name, left } or null (dusk, night and away from camp: ten as built)
 function campRest() { return S.exp && !S.exp.ending && canSend() ? restTarget(S.day.spent) : null; }
 const campLabel = (plain, to) => { const c = campRest(); return c ? to(c.name) : plain; };   // the label at camp by day names where the hold runs to
 // a strike warned in the place or on the map cell (marked an action ahead)
@@ -2919,14 +2907,6 @@ function patchAction() {
       case 'k': if (stoneCharge(key, ft) > 0 && stoneSeen(key, ft)) return { label: 'Take the charge', run: () => takeCharge(ft) }; break;
       case 'q': if (!strikeFaded(ft) && !strikeIsRead(key, ft)) { const g = strikeGain(ex, lay, ft);   // the press says what it adds before it is made; with the hold full no press is offered, the line says so
           return g ? { label: WORDS.strike.read, ctx: [WORDS.strike.ctx(g), WORDS.strike.ctxShort(g)], run: () => readStrike(ft) } : { label: WORDS.strike.holdFull, run: null }; } break;
-      case 'h': { const st = fs(key, ft.id), left = outpostLeft(key, ft), relight = !!st.lightT;
-        if (!left) { const lbl = relight ? (S.ui.depotArm ? 'Confirm: light, 1 Energy' : 'Relight · 1 Energy') : 'Light ' + DEPOT_NAME + ' · 1 Energy', ctx = relight ? cap(DEPOT_NAME) + ' · dark' : 'end here, mend and shelter';
-          return ex.cargo.e >= PRICE.depot ? { label: lbl, ctx, run: () => lightDepot(ft, relight) }
-            : { label: lbl, ctx: (relight ? cap(DEPOT_NAME) + ' · dark · ' : '') + 'you have 0 Energy', dim: true, run: () => { fxMsg('Lighting the ' + DEPOT_NAME + ' costs 1 Energy · you have 0'); FX.bumpAt = NOW; } }; }
-        const litCtx = cap(DEPOT_NAME) + ' · lit ' + left + ' more turn' + (left === 1 ? '' : 's');
-        if (ex.shield < ex.smax) return ex.cargo.e >= PRICE.depotMend ? { label: S.ui.depotArm ? 'Confirm: mend, 1 Energy' : 'Mend a bar · 1 Energy', ctx: litCtx, run: () => depotMend() }
-          : { label: 'Mend a bar · 1 Energy', ctx: litCtx + ' · you have 0 Energy', dim: true, run: () => { fxMsg('Mending costs 1 Energy a bar · you have 0'); FX.bumpAt = NOW; } };
-        return { label: 'End expedition here', ctx: litCtx, run: () => { S.ui.from = 'patch'; openCase(true); } }; }
       case 'j': if (!fs(key, ft.id).up) return ex.cargo.e >= PRICE.beacon ? { label: 'Light beacon · 1 Energy', ctx: 'reveals the land around', run: () => lightBeacon(ft) }
         : { label: 'Light beacon · 1 Energy', ctx: 'you have 0 Energy', dim: true, run: () => { fxMsg('Lighting the beacon costs 1 Energy · you have 0'); FX.bumpAt = NOW; } }; break;
       case 'g':
@@ -3072,20 +3052,6 @@ function takeCharge(f) { if (darkRefuse()) return;
   if (storm > 0) setFS(key, f.id, { ch: ch - got, wt: S.turn }); else { setFS(key, f.id, { wt: S.turn }); ex.stats.warm = (ex.stats.warm || 0) + got; fxSign('warm'); }
   advance('patch', { noise: 'act' });
 }
-function lightDepot(f, relight) { if (darkRefuse()) return;
-  if (relight && !S.ui.depotArm) { S.ui.depotArm = 1; fxMsg('Relight the ' + DEPOT_NAME + ' · 1 Energy · ✓ again to confirm', 3); return; }   // relighting takes two presses
-  const ex = S.exp, key = ex.patch.key; S.ui.depotArm = 0; ex.cargo.e -= PRICE.depot; setFS(key, f.id, { lightT: S.turn + OUTPOST_TURNS }); fxFloat(f.x, f.y, '-' + PRICE.depot, 'energy');
-  logEv((relight ? 'Relit' : 'Lit') + ' the ' + DEPOT_NAME + ' · −1 Energy · lit ' + OUTPOST_TURNS + ' turns');
-  fxMsg('The ' + DEPOT_NAME + ' is lit for ' + numWord(OUTPOST_TURNS) + ' turns · end an expedition, mend and shelter here', 3); advance('patch', { noise: 'act' });
-}
-// Mending at a lit depot: 1 Energy a bar, two presses (the first arms it).
-function depotMend() { if (darkRefuse()) return;
-  const ex = S.exp; if (!S.ui.depotArm) { S.ui.depotArm = 1; fxMsg('Mend one bar · 1 Energy · ✓ again to confirm', 3); return; }
-  S.ui.depotArm = 0; ex.cargo.e -= PRICE.depotMend; ex.shield = Math.min(ex.smax, ex.shield + 1); logEv('Mended at the ' + DEPOT_NAME + ' · −1 Energy');
-  fxMsg('Plate mended at the outpost', 3); advance('patch', { noise: 'act' });
-}
-// Shelter: within 3 tiles of a lit depot in its place, no stray strikes.
-function depotShelter() { const ex = S.exp, P = ex && ex.patch; if (!P || P.key[0] === 'c') return false; const f = depotOf(+P.key); return !!f && outpostLeft(P.key, f) > 0 && cheb(f, P) <= 3; }
 function lightBeacon(f) { if (darkRefuse()) return;
   const ex = S.exp, key = ex.patch.key, cell = layout(key).cell, before = ex.stats.rev; setFS(key, f.id, { up: 1 });
   ex.cargo.e -= PRICE.beacon; fxFloat(f.x, f.y, '-' + PRICE.beacon, 'energy');
@@ -4086,7 +4052,7 @@ function surfaceMissing(R, t, farFromPlayer) {
     for (let i = 0; i < n; i++, id++) S.cr.push({ id, sp, c, cv: 0, b: Math.round(rnd(R.seed, 'bold', id) * 100) / 100, s: 0 });
   });
 }
-// The turn of the realm: the counters, the mibi clock, the outposts and the lines a player cares about. It runs with the region the Companion is in mounted.
+// The turn of the realm: the counters, the mibi clock and the lines a player cares about. It runs with the region the Companion is in mounted.
 function realmTurn(turned, pending) {
   const { mv, charged, bushes, bloom, young } = turned;
   S.turn++;
@@ -4096,8 +4062,6 @@ function realmTurn(turned, pending) {
   for (const m of grown) say((!isCarried(m) ? CARE_TEXT.clockGrownHome : partnerMibi() === m ? CARE_TEXT.grownLeads : CARE_TEXT.grownCanLead)(m.name), ['grown', null, m.id, !isCarried(m) ? 0 : partnerMibi() === m ? 1 : 2]);
   for (const m of grown) if (m.growAt > 0) Object.assign(m, { grownTurn: S.turn });   // grown on the real clock: its adult turns count from here
   for (const m of aged) say(m.name + ' is an elder now · slower, with keener senses.', ['elder', null, m.id, 0]);
-  for (const c of depotCells(S.seed)) { if (!everLit(c)) continue; const f = depotOf(c); if (!f || !fs(String(c), f.id).lightT) continue; const left = outpostLeft(String(c), f), where = LAND_NAME[G.land[c]];
-    if (left === 1) say('The ' + DEPOT_NAME + ' in the ' + where + ' burns low.', ['lampLow', PLACE_KIND[G.land[c]], null, 0]); else if (left === 0 && fs(String(c), f.id).lightT === S.turn) say('The ' + DEPOT_NAME + ' in the ' + where + ' has gone out.', ['lampOut', PLACE_KIND[G.land[c]], null, 0]); }
   // What the walk dug (a bank, or the burrow) shifts back with the turn: said as the world's, crediting the mibi that dug it (or not naming it, if it has left the Companion). One partner a walk, so one line.
   { const ex = S.exp, bankN = ex && ex.dug ? ex.dug.length : 0, burrow = !!(ex && ex.burrowDug), dm = ex && ex.pt && (bankN || burrow) ? carriedMibis().find(m => m.id === ex.pt.id) : null;
     if (bankN || burrow) { const kind = PLACE_KIND[G.land[burrow ? G.gate : ex.dug[0] >= BANK_EI ? ex.pos : ex.dug[0] >> 1]], who = dm ? dm.name : null;
@@ -4300,8 +4264,7 @@ function podArt(shell, s) { const n = 'pod-walk-' + shell; return propPiece((s |
 const FRUIT = () => propPiece('prop-fruit'), FRUIT2 = () => propPiece('prop-fruitx2');
 function bushArt(full, f) { return propPiece((full ? 'bush-full' : 'bush-bare') + (hash('bush', f.id) % 2 ? '-m' : '')); }   // plain or mirrored copy by the feature's id: the same one full and bare
 const SLAB = () => propPiece('prop-slab');
-// Depot and beacon are the art desk's painted files (art/props/walk-depot-*, walk-beacon-*, signed in mibi-art e48cee90a); no hut or post is drawn in code.
-function depotArt(lit) { return propPiece('walk-depot-' + ['dark', 'ember', 'half', 'full'][lit | 0]); }   // lit: turns of light left (0 dark, 1 ember, 2 half, 3 full); one picture per state, no flicker frames
+// The beacon is the art desk's painted file (art/props/walk-beacon-*); no post is drawn in code.
 function beaconArt(lit) { return propPiece(lit ? 'walk-beacon-lit' : 'walk-beacon-unlit'); }
 // The cups, the cave crystals, the mushroom ring and the burrow are the art desk's painted files (art/props/, signed in mibi-art f66de6a16): no cup, crystal, ring or burrow is drawn in code.
 function cupArt(full, cave) { return propPiece('cup-' + (cave ? 'cave' : 'surface') + '-' + (full ? 'full' : 'empty')); }
@@ -4685,8 +4648,6 @@ const ICON = {
   pin: () => art('i-pin', () => { const pb = new PB(16, 22); pb.rect(2, 1, 2, 20, C.bone); pb.poly([[4, 1], [15, 5.5], [4, 10]], C.orange); pb.poly([[4, 6], [15, 5.5], [4, 10]], C.rust); pb.ell(3, 20, 3, 1.5, C.slate); pb.outline(() => C.void); return pb; }),
   flag: () => art('i-flag', () => { const pb = new PB(13, 20); pb.rect(1, 1, 2, 19, C.bone); pb.poly([[3, 1], [12, 4.5], [3, 8]], C.orange); pb.rect(3, 2, 6, 1, C.amber); pb.outline(); return pb; }),
   skull: () => art('i-skull', () => { const pb = new PB(14, 14); pb.ell(7, 6, 6, 5.5, C.bone); pb.rect(4, 10, 6, 3, C.bone); pb.ell(4.5, 6, 1.6, 1.8, C.void); pb.ell(9.5, 6, 1.6, 1.8, C.void); pb.rect(6, 9, 2, 1, C.void); pb.rect(5, 12, 1, 1, C.void); pb.rect(8, 12, 1, 1, C.void); pb.outline(); return pb; }),
-  // An outpost: a hut with a lamp post beside it; the lamp dark until lit, then a flame whose size is the light left.
-  depot: lit => propPiece('icon-depot-' + ['dark', 'ember', 'half', 'full'][lit | 0]),   // the art desk's painted map icon (20 x 22, mibi-art e48cee90a), four states
   arrow: (dir) => art('i-arr' + dir, () => { const pb = new PB(9, 13); pb.poly([[0, 0], [9, 6.5], [0, 13]], C.yellow); pb.outline(() => C.rust); return dir < 0 ? flipPB(pb) : pb; }),
   // the map's signs and pins for the soft ground (16 x 12)
   mud: () => art('i-mud', () => { const pb = new PB(16, 12);   // a puddle of muddy water: a mud rim, brown water with the blue showing through, a ripple
@@ -5119,7 +5080,7 @@ function spawnSign(c) {
   return spawnSignCache.get(k);
 }
 const SIGN_WORD = { b: 'slow beat', t: 'tracks' };
-// The map's signs, a list per cell. Pins, gates, where the Probe broke, outposts, beacons, found Energy and pods left behind always show;
+// The map's signs, a list per cell. Pins, gates, where the Probe broke, beacons, found Energy and pods left behind always show;
 // then beats, charge and tracks seen this turn or the one before (faded), up to about 40% of revealed cells, never on a found place or inside a fog bank.
 function mapSigns() {
   const book = signBook(), out = book.out, add = book.add;   // the book, the merge of kinds and the cap are src/logic/map-rules.mjs
@@ -5129,7 +5090,6 @@ function mapSigns() {
   for (const p of S.pins) add(p.c, p.k === 'own' ? 'pin' : p.k, 10);
   if (gatedCell(G.gate)) add(G.gate, 'burrow', 10);
   for (const k in (S.skulls || {})) add(+k, 'skull', 11);   // where the Probe broke; the pods lie there until you come back
-  for (const c of depotCells(S.seed)) { if (!S.seen.been[c]) continue; const f = depotOf(c); if (f && isSeen(String(c), f.x, f.y)) add(c, 'depot', 10, { lit: outpostLeft(String(c), f) }); }
   for (let c = 0; c < MW * MH; c++) { if (!S.seen.rev[c] || !passable(c) || !(S.seen.been[c] || S.cells[c])) continue; const k = String(c); if (!placeHave(k)) continue; const j = layout(k).feats.find(f => f.kind === 'j'); if (!j) continue;   /* a place not aboard yet has no beacon sign: it is signed when it comes (every frame draws this) */ if (fs(k, j.id).up) add(c, 'beacon', 10, { lit: 1 }); else if (S.seen.been[c] && isSeen(k, j.x, j.y)) add(c, 'beacon', 9, { lit: 0 }); }   // a lit beacon, for good   // a gated cell shows its gate
   // Energy the Probe has found stays marked until drawn, found place or not: solid bolt for storm charge, hollow for warm
   if (S.exp) for (const c of S.exp.reach) { if (!placeHave(String(c))) continue; const f = foundEnergy(c); if (f.charge) add(c, 'k', 9); else if (f.warm) add(c, 'kw', 9);
@@ -5271,9 +5231,9 @@ function drawReachView(t) {
     if (X < 0 || Y < 0 || X >= MW || Y >= MH) continue;
     const c = Y * MW + X; if (!S.seen.rev[c]) continue;
     const list = (signs.get(c) || []).slice().sort((a, b) => SIGN_ORDER.indexOf(a.kind) - SIGN_ORDER.indexOf(b.kind));
-    const small = q.big && c === ex.pos;   // on the pawn's own cell at tier 1 the outpost and the burrow sign draw at 1×, clear of the pawn
+    const small = q.big && c === ex.pos;   // on the pawn's own cell at tier 1 the burrow sign draws at 1×, clear of the pawn
     let n = 0; for (const sg of list.slice(0, 4)) { 
-      const a = signSprite(sg.kind, sg, fr, q.big && !(small && (sg.kind === 'depot' || sg.kind === 'burrow'))); if (!a) continue;
+      const a = signSprite(sg.kind, sg, fr, q.big && !(small && sg.kind === 'burrow')); if (!a) continue;
       const p = passable(c) && G.land[c] !== L.WATER ? cellSignAt(c, x, y, q.cs, a.w, a.h, n) : { x: x + ((q.cs - a.w) >> 1) + n * 6, y: y + ((q.cs - a.h) >> 1) }; blit(a, p.x, p.y, sg.rm || 0); n++; }
     if (c === ex.start) { const a = q.big ? up2('flag', ICON.flag()) : ICON.flag(), onOwn = c === ex.pos, pad = 2;
       blit(a, Math.round(x + (onOwn ? pad + 2 : (q.cs - a.w) / 2)), Math.round(y + (onOwn ? pad + 2 : (q.cs - a.h) / 2 + 2))); }
@@ -5419,7 +5379,6 @@ function drawInset(x, y, t, u) {
   if (ex.storm) { const a = Math.round(x + ex.storm.x * u), b = Math.round(x + (ex.storm.x + ex.storm.w) * u);
     for (const sx of [a, b]) if (sx > x && sx < x + W) for (let yy = y; yy < y + H; yy += 3) R(sx, yy, 1, 2, C.mist); }
   for (const pin of S.pins) R(x + (pin.c % MW) * u + o, y + ((pin.c / MW) | 0) * u + o, 2, 2, C.orange);
-  for (const c of depotCells(S.seed)) { if (!S.seen.been[c]) continue; const f = depotOf(c); if (f && isSeen(String(c), f.x, f.y)) R(x + (c % MW) * u + o, y + ((c / MW) | 0) * u + o, d, d, outpostLeft(String(c), f) ? C.amber : C.bark); }
   for (const k in (S.skulls || {})) R(x + (k % MW) * u + o, y + ((k / MW) | 0) * u + o, d, d, C.bone);
   const s0 = cxy(ex.start), r = ex.range, rx0 = x + Math.max(0, s0.x - r) * u, ry0 = y + Math.max(0, s0.y - r) * u, rx1 = x + Math.min(MW, s0.x + r + 1) * u, ry1 = y + Math.min(MH, s0.y + r + 1) * u;
   R(rx0, ry0, rx1 - rx0, 1, C.amber); R(rx0, ry1 - 1, rx1 - rx0, 1, C.amber); R(rx0, ry0, 1, ry1 - ry0, C.amber); R(rx1 - 1, ry0, 1, ry1 - ry0, C.amber);
@@ -5500,10 +5459,10 @@ function drawMap(mode, t) {
     // the trail is not drawn (its data stays for the world turn); the start shows a flag
     const s0 = cxy(ex.start); blit(ICON.flag(), ox + s0.x * CELL + 7, oy + s0.y * CELL + 2);
   }
-  // on the map at night only your own cell, the flag and the lit outposts show (the night veil over every other cell), a lamp dot for the flag and each lit outpost; nothing new is found from afar
-  if (ex && nightNow()) { const lamps = new Set([ex.start, ...[...depotCells(S.seed)].filter(depotLit)]), keep = new Set([ex.pos, ...lamps]);
-    for (let c = 0; c < MW * MH; c++) { if (keep.has(c)) continue; const p = cxy(c); R(ox + p.x * CELL, oy + p.y * CELL, CELL, CELL, C.night); }
-    for (const c of lamps) { const p = cxy(c); R(ox + p.x * CELL + CELL - 8, oy + p.y * CELL + 3, 4, 4, C.yellow); } }
+  // on the map at night only your own cell and the flag show (the night veil over every other cell), a lamp dot for the flag; nothing new is found from afar
+  if (ex && nightNow()) {
+    for (let c = 0; c < MW * MH; c++) { if (c === ex.pos || c === ex.start) continue; const p = cxy(c); R(ox + p.x * CELL, oy + p.y * CELL, CELL, CELL, C.night); }
+    const p = cxy(ex.start); R(ox + p.x * CELL + CELL - 8, oy + p.y * CELL + 3, 4, 4, C.yellow); }
   for (const pin of S.pins) if (pin.k === 'own') { const p = cxy(pin.c); blit(ICON.pin(), ox + p.x * CELL + 5, oy + p.y * CELL - 2); }
   if (mode === 'place') {
     if (firstPlacement()) for (const c of startPlaces()) { const p = cxy(c), big = motion() ? (Math.floor(t * 3 + c) % 2) : 1, a = sparkArt(big), px = ox + p.x * CELL, py = oy + p.y * CELL;
@@ -5751,9 +5710,9 @@ function drawPatchBody(t) {
   const items = [], aboveCrowns = [];
   for (const f of lay.feats) if (f.tree === 'hollow' && see(f.x, f.y) && live.cr.some(c => c.hide && c.x === f.x && c.y === f.y && c.sp === 1))   // a shy one in a hollow trunk: the hole's one glint, in the trunk's opening
     items.push({ y: f.y * ts + 2, d: () => blit(art('hglint', () => { const pb = new PB(2, 2); pb.rect(0, 0, 2, 2, C.yellow); return pb; }), SX(f.x * ts) + 15, SY(f.y * ts) + 22, spriteRm(f.x, f.y)) });
-  for (const f of lay.feats) { if (f.tree || !'bsukjh'.includes(f.kind)) continue; const p = featPos(P.key, f), x = p.x * ts, y = p.y * ts; if (!vis2(x, y) || !see(p.x, p.y)) continue;
+  for (const f of lay.feats) { if (f.tree || !'bsukj'.includes(f.kind)) continue; const p = featPos(P.key, f), x = p.x * ts, y = p.y * ts; if (!vis2(x, y) || !see(p.x, p.y)) continue;
     const rm = findRm(p.x, p.y); let a;
-    if (f.kind === 'b') a = bushArt(bushFull(P.key, f), f); else if (f.kind === 's') a = SLAB(); else if (f.kind === 'j') a = beaconArt(fs(P.key, f.id).up ? 1 : 0, fr); else if (f.kind === 'h') a = depotArt(outpostLeft(P.key, f), fr);
+    if (f.kind === 'b') a = bushArt(bushFull(P.key, f), f); else if (f.kind === 's') a = SLAB(); else if (f.kind === 'j') a = beaconArt(fs(P.key, f.id).up ? 1 : 0, fr);
     else if (f.kind === 'u') a = cupArt(cupFull(P.key, f), lay.cave);
     else { const wm = !lay.cave && stormCharge(P.key, f) <= 0 && stoneWarm(P.key, f), blinkFr = wm && fs(P.key, f.id).wseen !== S.turn && motion() ? Math.floor(t * 1.2) % 2 : 0;
       a = lay.cave ? stoneArt(stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f), true, fr) : wm ? stoneArt(0, false, motion() ? blinkFr : -1, 1, 0, f.id === 'kh', stoneBody(P.key, f)) : stoneArt(stormCharge(P.key, f) > 0, false, motion() ? Math.floor(NOW / 300) % 2 : 0, 0, 0, f.id === 'kh', stoneBody(P.key, f)); }   // the heart's stone is the tall one, a field stone the small one
@@ -6363,9 +6322,9 @@ function warnPicPlace(x0, y0, a) {
     else if (f.kind === 'i') { if (inS(f.x, f.y)) blit(podArt('lime'), x0 + 9, y0 + 8, L); }
     else if (f.kind === 's' && fs(a.key, f.id).moved) { g.fillStyle = HEX[C.bark]; for (let k = 0; k < 8; k++) g.fillRect(x0 + 8 + (k % 4) * 5, y0 + 18 + (k >> 2) * 4, 3, 1); } }
   for (const h of live.holes || []) if (here(h.x, h.y)) blit(freshHoleArt(1, HOLE_BARE[h.g]), x0 + HOLE_DX, y0);   // the Rupar's fresh hole
-  for (const f of lay.feats) { if (f.tree || !'bsukjh'.includes(f.kind)) continue; const p = featPos(a.key, f); if (!here(p.x, p.y) || !see(p.x, p.y)) continue;   // props and still finds
+  for (const f of lay.feats) { if (f.tree || !'bsukj'.includes(f.kind)) continue; const p = featPos(a.key, f); if (!here(p.x, p.y) || !see(p.x, p.y)) continue;   // props and still finds
     let art;
-    if (f.kind === 'b') art = bushArt(bushFull(a.key, f), f); else if (f.kind === 's') art = SLAB(); else if (f.kind === 'j') art = beaconArt(fs(a.key, f.id).up ? 1 : 0, 0); else if (f.kind === 'h') art = depotArt(outpostLeft(a.key, f), 0);
+    if (f.kind === 'b') art = bushArt(bushFull(a.key, f), f); else if (f.kind === 's') art = SLAB(); else if (f.kind === 'j') art = beaconArt(fs(a.key, f.id).up ? 1 : 0, 0);
     else if (f.kind === 'u') art = cupArt(cupFull(a.key, f), lay.cave);
     else { const wm = !lay.cave && stormCharge(a.key, f) <= 0 && stoneWarm(a.key, f); art = wm ? stoneArt(0, false, -1, 1, 1, false, stoneBody(a.key, f)) : stoneArt(stormCharge(a.key, f) > 0, false, 0, 0, 1, false, stoneBody(a.key, f)); }
     blit(art, x0, y0); }
@@ -6409,7 +6368,7 @@ const PIC = {
   'm:t': (x, y) => cen2('paws', PAWS(), x, y), 'm:b': (x, y) => cen(ICON.beat(0), x, y), 'm:k': (x, y) => cen2('bolt', ICON.bolt(), x, y), 'm:kw': (x, y) => cen2('boltH', ICON.boltHollow(), x, y),
   'm:pin': (x, y) => cen(ICON.pin(), x, y),   // 1×: at 2× it is 44 px high
   'm:beacon': (x, y) => { blit(ICON.beacon(0), x + 3, y + 5); blit(ICON.beacon(1, 0), x + 17, y + 5); },
-  'm:depot': (x, y) => cen(ICON.depot(3, 0), x, y), 'm:skull': (x, y) => cen2('skull', ICON.skull(), x, y),
+  'm:skull': (x, y) => cen2('skull', ICON.skull(), x, y),
   'm:burrow': (x, y) => { blit(ICON.burrow(0), x, y + 9); blit(BADGE(), x + 14, y + 7); },
   'm:water': (x, y) => cen2('wave', ICON.wave(), x, y), 'm:deep': (x, y) => cen(BADGE(), x, y),
 };
@@ -7445,8 +7404,7 @@ function drawTurnLines(r, y) {
   text(clipText('Meanwhile, the world turned', 410, 2), 22, y, C.stone); text(clipText(turnLine(), 410, 2), 22, y + 22, C.mist); y += 48;
   for (const row of worldLineRows(r.lines, y, l => wrapText(l, 390, 2))) { R(26, row.y + 6, 4, 4, C.orange); row.parts.forEach((s2, i) => text(clipText(s2, 392, 2), 40, row.y + i * 20, C.bone)); }
 }
-function outpostLights() { const out = []; for (const c of depotCells(S.seed)) { if (!everLit(c)) continue; const f = depotOf(c); if (f && fs(String(c), f.id).lightT) out.push(outpostLeft(String(c), f)); } return out; }
-function turnLine() { const l = outpostLights(); return 'World turn ' + wTurn() + (l.length ? ' · ' + DEPOT_NAME + ' lights: ' + l.join(', ') : ''); }
+const turnLine = () => 'World turn ' + wTurn();
 
 // ===================== 15. Screen dispatch =====================
 import { LINE_OK, LINE_BACK, LINE_MID, START_TEXT, MAP_TEXT, DIET_TEXT, TITLE_TEXT } from "./src/data/line-words.mjs";
@@ -7461,7 +7419,7 @@ function placeReason(c) {
   return G.land[c] === L.CLIFF ? START_TEXT.cliff : START_TEXT.water;
 }
 function signWords(c) { const e = mapSigns().find(q => q.c === c), list = e ? e.list : [];
-  return SIGN_ORDER.map(k => list.find(q => q.kind === k)).filter(Boolean).map(q => q.kind === 'depot' ? (q.lit ? MAP_TEXT.depotLit(q.lit) : MAP_TEXT.depotDark) : q.kind === 'beacon' ? (q.lit ? MAP_TEXT.beaconLit : MAP_TEXT.beaconUnlit) : SIGN_NAME[q.kind]); }
+  return SIGN_ORDER.map(k => list.find(q => q.kind === k)).filter(Boolean).map(q => q.kind === 'beacon' ? (q.lit ? MAP_TEXT.beaconLit : MAP_TEXT.beaconUnlit) : SIGN_NAME[q.kind]); }
 // A place's name: its landmark's, as editorial wrote it, once you have been in; else the land's words (the IR's pond is the pond edge, its rock the rock field).
 const placeName = lay => lay.landmark && S.seen.into[lay.cell] ? lay.landmark.name : G.soft && G.soft.wade[lay.cell] ? MAP_TEXT.wade : LAND_NAME[lay.land];
 function landWord(c) {
@@ -7498,7 +7456,7 @@ function noteHud() {
 // Signs that follow the state after an action: open ground under a strong storm, and a hold at risk with one bar left.
 function noteState() {
   const ex = S.exp; if (!ex || (S.phase !== 'map' && S.phase !== 'patch')) return;
-  if (stormLevel() >= 2 && !sheltered() && !depotShelter()) fxSign('shelter');
+  if (stormLevel() >= 2 && !sheltered()) fxSign('shelter');
   if (ex.shield === 1 && !canSend() && (ex.cargo.pods.length || ex.cargo.e + ex.cargo.d + ex.cargo.s > 0)) fxSign('bank');
 }
 // Stones are met the first time they are in view in a place: plain, warm (the ring) and charged.
@@ -7520,7 +7478,7 @@ function noteMapMarks() {
 function noteSigns() {
   noteStones(); noteMapMarks();
   if (S.phase === 'patch' && S.exp && S.exp.patch && S.exp.patch.key[0] !== 'c') { const P = S.exp.patch;   // the hut or the beacon in sight in a place
-    for (const f of layout(P.key).feats) if ((f.kind === 'h' || f.kind === 'j') && isSeen(P.key, f.x, f.y) && cheb(f, P) <= 6) fxSign('m:' + (f.kind === 'h' ? 'depot' : 'beacon')); }
+    for (const f of layout(P.key).feats) if (f.kind === 'j' && isSeen(P.key, f.x, f.y) && cheb(f, P) <= 6) fxSign('m:beacon'); }
   if (S.phase !== 'map' || !S.exp) return; const a = aheadCell();
   const kinds = new Set(signsAt(S.exp.pos).concat(a >= 0 && S.seen.rev[a] && inRange(a) ? signsAt(a) : []));
   for (const k of SIGN_ORDER) if (kinds.has(k) && k !== 'pin') fxSign('m:' + k);   // a pin teaches itself: it is yours
@@ -7729,7 +7687,6 @@ function act(k, mode) {
   if (RT.readOnly) { actReadOnly(k); return; }   // a save that cannot be shown: the one way out is a new world, the old save kept
   if (RT.notice) { actNotice(k); return; }
   const refused = frozenRefuses(k);
-  if (k !== 'confirm' && !refused) S.ui.depotArm = 0;
   NOW = performance.now(); if (FX.lockUntil - NOW > LOCK_MAX) FX.lockUntil = NOW + LOCK_MAX;
   if (NOW < FX.lockUntil) return;
   if (S.exp && S.exp.caveDue) digDone();   // a dug burrow's entry still due completes before the press (a press inside the lock is ignored)

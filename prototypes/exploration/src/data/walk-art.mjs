@@ -13,8 +13,8 @@ export const PROP_DY = { 'find-glint-1': 0, 'find-tuft-1': 0, 'way-through-mark-
   'night-pod-loika-24x14': 0, 'NIGHT_POD_LOIKA-tile-32x32': -1, 'night-pod-loika-case-32x18': 0,
   // the walk cups (surface and cave, empty and full), the cave crystals (dim, lit), the mushroom ring and the burrow (open, closed), 32 x 32
   'cup-surface-empty': 0, 'cup-surface-full': 0, 'cup-cave-empty': 0, 'cup-cave-full': 0, 'crystals-dim': 1, 'crystals-lit': 1, 'mushroom-ring': -1, 'burrow-open-dark': 0, 'burrow-closed-dark': 0,
-  // the depot and beacon (32 x 32), their 20 x 22 and 12 x 22 map icons and the six walk pods (12 x 14)
-  ...Object.fromEntries(['walk-depot-dark', 'walk-depot-ember', 'walk-depot-half', 'walk-depot-full', 'walk-beacon-unlit', 'walk-beacon-lit', 'icon-depot-dark', 'icon-depot-ember', 'icon-depot-half', 'icon-depot-full', 'icon-beacon-unlit', 'icon-beacon-lit',
+  // the beacon (20 x 44), its 12 x 22 map icon and the six walk pods (12 x 14)
+  ...Object.fromEntries(['walk-beacon-unlit', 'walk-beacon-lit', 'icon-beacon-unlit', 'icon-beacon-lit',
     'pod-walk-bone', 'pod-walk-lime', 'pod-walk-ice', 'pod-walk-sand', 'pod-walk-sprout', 'pod-walk-lavender',
     // the explorer: nine 32 x 32 frames, feet on row 30, blitted at the cell's top-left
     ...['down-0', 'down-1', 'up-0', 'up-1', 'left-0', 'left-1', 'creep-down', 'creep-up', 'creep-left'].map(n => 'pawn-' + n)].map(n => [n, 0])) };
@@ -23,9 +23,9 @@ export const PROP_FILES = Object.keys(PROP_DY);
 export const LM_PIECE = { windstep: 'landmark-windstep-tree', reedpool: 'landmark-reedpool-island-stone' };
 // Prop sizes by name (32 x 32 when not named here): the size of the named empty slot that stands until the file is in.
 export const PROP_SIZE = { 'night-pod-loika-24x14': [24, 14], 'NIGHT_POD_LOIKA-tile-32x32': [32, 32], 'night-pod-loika-case-32x18': [32, 18], 'heart-slab': [32, 20], 'strike-mark-read': [16, 16], 'strike-mark-unread-1': [16, 16], 'strike-mark-unread-2': [16, 16], 'prop-fruit': [12, 12], 'crate-sealed-lid': [48, 36], 'crate-sealed-icon': [16, 14], 'prop-fruitx2': [24, 24], 'prop-hole-fresh': [40, 32], 'prop-hole-fresh-f2': [40, 32], 'prop-hole-fresh-bare': [40, 32],
-  ...Object.fromEntries(['dark', 'ember', 'half', 'full'].map(s => ['icon-depot-' + s, [20, 22]])), ...Object.fromEntries(['unlit', 'lit'].map(s => ['icon-beacon-' + s, [12, 22]])),
+  ...Object.fromEntries(['unlit', 'lit'].map(s => ['icon-beacon-' + s, [12, 22]])),
   ...Object.fromEntries(['bone', 'lime', 'ice', 'sand', 'sprout', 'lavender'].map(s => ['pod-walk-' + s, [12, 14]])), 'pod-walk-bone': [15, 16],
-  ...Object.fromEntries(['dark', 'ember', 'half', 'full'].map(s => ['walk-depot-' + s, [43, 47]])), ...Object.fromEntries(['unlit', 'lit'].map(s => ['walk-beacon-' + s, [20, 44]])) };
+  ...Object.fromEntries(['unlit', 'lit'].map(s => ['walk-beacon-' + s, [20, 44]])) };
 
 // The walk art (art/walk/, SOURCE.md there): place marks, map terrain tiles at the map's three cell sizes, cliff and ramp marks, the place wade's two frames and the Curious bubble.
 const WALK_KINDS = ['windstep', 'reedpool', 'splitstone', 'hollowtree'];

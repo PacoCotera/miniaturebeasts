@@ -1,4 +1,4 @@
-// Rest at camp (rest-at-camp-1): at the flag or a lit outpost, by day, keeping still and the menu's Wait run to the next part of day.
+// Rest at camp (rest-at-camp-1): at the flag, by day, keeping still and the menu's Wait run to the next part of day.
 //   node --test prototypes/exploration/tests/rest-at-camp.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -44,7 +44,7 @@ test("a hold away from the flag is ten light, at dusk and at night too", () => {
   const p = start();
   at(p, 60); p.run("S.exp.pos = S.exp.start"); assert.ok(p.run("!!campRest()"));
   // one cell away from the flag (not lit)
-  const nb = p.run("(() => { const s = S.exp.start, c = [s + 1, s - 1, s + MW, s - MW].find(q => q >= 0 && q < MW * MH && !depotLit(q) && q !== s); return c; })()");
+  const nb = p.run("(() => { const s = S.exp.start, c = [s + 1, s - 1, s + MW, s - MW].find(q => q >= 0 && q < MW * MH && q !== s); return c; })()");
   p.run(`S.exp.pos = ${nb}`); assert.equal(p.run("campRest()"), null, "away from camp");
   assert.equal(p.run("campLabel('Wait', WORDS.ease.waitTo)"), "Wait");
   const s0 = p.run("S.day.spent"); rest(p); assert.equal(p.run("S.day.spent"), s0 + 1, "away: the menu Wait is one light");

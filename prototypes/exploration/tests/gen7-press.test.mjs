@@ -96,7 +96,7 @@ test("a mark that does not fit whole is read in part: with 17 held a worth-4 mar
   p.run("curLay().land = " + land);
 });
 
-test("End expedition builds no cold place for depots that were never lit: one press ends it at once", () => {
+test("End expedition builds no place: one press ends it at once", () => {
   const { p } = setup();
   p.run("globalThis.__built = 0; const o = layoutCache.set.bind(layoutCache); layoutCache.set = (k, v) => { globalThis.__built++; return o(k, v); }");
   p.run("endExpedition('sent')");
