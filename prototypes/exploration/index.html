@@ -241,6 +241,7 @@ import { nightTable } from "../places/src/lighttables.mjs";
 import { newSeen, reveal as seenReveal, markWalked, markBeen, walkedCell as seenWalked, fogState as seenFog, veilable, anySeen, tileBit, unveiled as seenUnveiled, unveiledRows, rowsCopy, liftRound, liftSquare, liftLine, liftFlood, walkLift as seenWalkLift, liftWhere, seenShare, veilMask } from "./src/logic/seen.mjs";
 import { cardStep } from "./src/render/card-motion.mjs";
 import { duskTable, duskLitRgb } from "./src/render/dusk.mjs";
+import { LEVEL, LEVELS, levelSet } from "./src/data/light-levels.mjs";
 import { cutName, kindId, CUT_DIR } from "./src/data/riding-cut.mjs";
 import { beatOf, poseOf, stripPoses, chipOf, drawsCut } from "./src/logic/watch.mjs";
 import { PLAYTEST_SEEDS } from "./src/data/playtest-seeds.mjs";
@@ -439,7 +440,7 @@ async function loadMapVeil(base) {
 const STONE_COLOURS = [], STONE_PIECES = new Map();
 // The places' light tables, the one set the walk's props read (a prop in a dark, stormy or foggy place goes through the table its place's ground goes through, so the walk and the places never disagree):
 // the screen colour at each index (the core 47 from the page, then the set's own) and the tile set's tables by name (storm, dark2, fog, fade, dark). Null until the places have loaded.
-const PLACE_LEVELS = [null, 'storm', 'dark2', 'fog', 'fade', 'night', 'dark'], PT = { ts: null, rgb: null, tabs: null };
+const PLACE_LEVELS = LEVELS.map((n, i) => i === LEVEL.DUSK ? 'dark' : n), PT = { ts: null, rgb: null, tabs: null };
 function placeTables() {
   const ts = PL.ts; if (!ts) return null;
   if (PT.ts !== ts) { PT.ts = ts; PT.rgb = RGB.slice(0, 48).map(c => c.slice()); ts.palette.forEach(c => PT.rgb.push([(c >> 16) & 255, (c >> 8) & 255, c & 255])); PT.tabs = Object.fromEntries(ts.lightTables.map(r => [r.name, r.map]));
@@ -461,7 +462,7 @@ function stonePut(name, f, look, dy) {   // f: { width, height, data (RGBA) }; l
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + (flip ? w - 1 - x : x)) * 4, p = (y * w + x) * 4; if (!data[o + 3] || (chk && (x + y) % 2)) continue;
         if (!lut && !(veil && pt)) { im.data[p] = data[o]; im.data[p + 1] = data[o + 1]; im.data[p + 2] = data[o + 2]; im.data[p + 3] = 255; continue; }   // a thinned picture with no table keeps its own colours
         const k = data[o] << 16 | data[o + 1] << 8 | data[o + 2]; let n = near.get(k);
-        const dim = lut && !veil && (rm === 1 || rm === 2 || rm === 5 || rm === 6) ? STONE_DIM.get(k) : null;   // the storm's and the night's own colour for a stone's warm top and amber veins
+        const dim = lut && !veil && (rm === LEVEL.STORM || rm === LEVEL.DARK2 || rm === LEVEL.NIGHT || rm === LEVEL.DUSK) ? STONE_DIM.get(k) : null;   // the storm's and the night's own colour for a stone's warm top and amber veins
         if (dim) { im.data[p] = dim >> 16; im.data[p + 1] = dim >> 8 & 255; im.data[p + 2] = dim & 255; im.data[p + 3] = 255; continue; }
         if (n === undefined) { let bd = 1e9; n = 0; for (let j = 1; j < pt.rgb.length; j++) { const q = pt.rgb[j], d = (q[0] - data[o]) ** 2 + (q[1] - data[o + 1]) ** 2 + (q[2] - data[o + 2]) ** 2; if (d < bd) { bd = d; n = j; } } near.set(k, n); }
         let c = lut ? lut[n] : n; if (veil) c = BAYER[(y & 3) * 4 + (x & 3)] < 4 ? C.night : pt.tabs.dark[c];
@@ -4097,12 +4098,12 @@ buildShadeWash();
 // Lookup tables a frame may use: 0 none, 1 dark (storm, dim cave), 2 darker (dark cave), 3 fog, 4 faded sign.
 const NIGHT = [];   // the night table, over every colour in play: rebuilt with them (buildNight)
 const DUSK = [];   // the clock's dusk (6): the one-step dark table with a flat warm lean, each colour a palette colour already (buildDusk)
-const REMAP = [null, DARK, DARK2, FOGLUT, FADE, NIGHT, DUSK];   // 5: the clock's night, the night table; 6: the clock's dusk, the one-step dark table. Dusk is a level of its own: at 48 px the place's storm table steps the greens as far as dark2, so dusk through it drew the same land as night
-const stormGrade = lv => lv === 6 ? 1 : Math.max(1, lv);   // under a storm the land takes the storm table, a dusk or night clock never lighter than it
+const REMAP = levelSet({ storm: DARK, dark2: DARK2, fog: FOGLUT, fade: FADE, night: NIGHT, dusk: DUSK });   // 5: the clock's night, the night table; 6: the clock's dusk, the one-step dark table. Dusk is a level of its own: at 48 px the place's storm table steps the greens as far as dark2, so dusk through it drew the same land as night
+const stormGrade = lv => lv === LEVEL.DUSK ? 1 : Math.max(1, lv);   // under a storm the land takes the storm table, a dusk or night clock never lighter than it
 // The place view's own set at 48 px: a biome palette may override the storm, fog and fade tables (they default to the core's).
-const REMAP_PLACE = [null, PLACE_STORM, DARK2, PLACE_FOG, PLACE_FADE, NIGHT, DUSK];
+const REMAP_PLACE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: PLACE_FOG, fade: PLACE_FADE, night: NIGHT, dusk: DUSK });
 // The Shade place's set: the same, with its own fog table (the wash) and its own id, so no canvas cache mixes the two.
-const REMAP_SHADE = [null, PLACE_STORM, DARK2, SHADE_WASH, PLACE_FADE, NIGHT, DUSK];
+const REMAP_SHADE = levelSet({ storm: PLACE_STORM, dark2: DARK2, fog: SHADE_WASH, fade: PLACE_FADE, night: NIGHT, dusk: DUSK });
 const buildNight = () => { NIGHT.length = 0; NIGHT.push(...nightTable(RGB)); PT.ts = null; buildDusk(); };   // (PT.ts null: the props' set-space table is read again)
 // The dusk table and the seen land's map: one source, ./src/render/dusk.mjs (the places view reads the same file): the unseen land is each colour's one-step dark leaned 10% toward the amber's dark, snapped to the nearest palette colour (flat, no dither); the seen land (DUSKLIT_RGB) is each colour itself darkened 20% and leaned the same, an exact colour, never snapped.
 const DUSKLIT = [], DUSKLIT_RGB = [];   // DUSKLIT_RGB: the exact colour the seen land is drawn with; DUSKLIT: its nearest palette index, only a flag and a fallback
@@ -4169,11 +4170,11 @@ class PB {
     const set = RT.remap, key = (rm || 0) * 4 + (flip ? 2 : 0) + (chk ? 1 : 0) + (veil ? 100 : 0) + set.id * 1000; let cv = this.cache.get(key);
     if (cv) return cv;
     cv = document.createElement('canvas'); cv.width = this.w; cv.height = this.h;
-    const g = cv.getContext('2d'), id = g.createImageData(this.w, this.h), litl = rm === 6 && !veil && set[6] === DUSK, lut = litl ? DUSKLIT : set[rm || 0];   // the seen land at dusk: its own step, the veil keeps DUSK (dusk-mesh-fix-3)
+    const g = cv.getContext('2d'), id = g.createImageData(this.w, this.h), litl = rm === LEVEL.DUSK && !veil && set[LEVEL.DUSK] === DUSK, lut = litl ? DUSKLIT : set[rm || 0];   // the seen land at dusk: its own step, the veil keeps DUSK (dusk-mesh-fix-3)
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
       let c = this.p[y * this.w + (flip ? this.w - 1 - x : x)]; if (c < 0 || (chk && (x + y) % 2)) continue;
       const c0 = c; if (lut) c = lut[c];
-      if (veil) c = rm === 6 ? DARK[c] : BAYER[(y & 3) * 4 + (x & 3)] < 4 ? C.night : DARK[c];   // dusk (6): the veil is a flat tone shift, no dither dots (dusk-mesh-fix-1)
+      if (veil) c = rm === LEVEL.DUSK ? DARK[c] : BAYER[(y & 3) * 4 + (x & 3)] < 4 ? C.night : DARK[c];   // dusk (6): the veil is a flat tone shift, no dither dots (dusk-mesh-fix-1)
       const rgb = litl ? DUSKLIT_RGB[c0] : RGB[c], o = (y * this.w + x) * 4; id.data[o] = rgb[0]; id.data[o + 1] = rgb[1]; id.data[o + 2] = rgb[2]; id.data[o + 3] = 255;
     }
     g.putImageData(id, 0, 0); this.cache.set(key, cv); return cv;
@@ -5712,7 +5713,7 @@ function drawPatchBody(t) {
   const heroDraw = (ox = 0, oy = 0) => {
     RT.heroN = (RT.heroN || 0) + 1;   // the pawn's draws this frame (read by the slide test)
     const pose = P.noise === 'creep' ? 'creep' : 'stand', f2 = stepping ? (Math.floor((NOW - RT.pl.at) / 75) % 2) : 0;
-    const heroRm0 = spriteRm(P.x, P.y), heroRm = heroRm0 === 5 ? 6 : heroRm0;   // at night she draws through the dusk table (one step), not the night table, so she does not vanish; beasts and props stay on night
+    const heroRm0 = spriteRm(P.x, P.y), heroRm = heroRm0 === LEVEL.NIGHT ? LEVEL.DUSK : heroRm0;   // at night she draws through the dusk table (one step), not the night table, so she does not vanish; beasts and props stay on night
     blit(playerArt(P.dir, pose, f2), SX(PX(RT.pl)) + bx + ox, SY(PY(RT.pl)) + oy, heroRm);
     if (ex.carry) blit(FRUIT(), SX(PX(RT.pl) + 10) + bx + ox, SY(PY(RT.pl) - 6) + oy); };
   // Near a place's edge, and through a crossing slide, the pawn is kept out of the place's picture: the slide layers are pictures of the place, so a pawn in them would show twice. It is drawn once on top instead (after the picture is kept, or by drawSlide riding between its two spots).
