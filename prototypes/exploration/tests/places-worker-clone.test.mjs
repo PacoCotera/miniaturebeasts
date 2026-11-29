@@ -20,7 +20,7 @@ class FakeWorker {
   terminate() { return this.w.terminate(); }
 }
 globalThis.Worker = FakeWorker;
-Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, run) => run() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
+Object.defineProperty(globalThis, "navigator", { value: { locks: { request: (name, a, b) => (b || a)() } }, configurable: true });   // node has no Web Locks: one page here, so the lock is a plain call
 const store = await import("../src/store/place-store.mjs");
 
 // a canonical digest (FNV-1a 32 bits): keys sorted, typed arrays by their bytes, Maps and Sets by their entries; a function anywhere is refused
