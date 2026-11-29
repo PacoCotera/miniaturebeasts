@@ -2401,6 +2401,7 @@ function waitForPlace(key) {
 // The set-out reads the place of every land cell of its reach (the warm stones, the stone charged ahead, the signs round the start) and of the blooms still to ripen, and the map opens on
 // the cells beside the start: all of them are aboard before the expedition starts. With the package whole that is at once; while it is being made the loading line counts them in.
 function startExpedition(type, cell) {
+  if (RT.placeWait) return;   // a set-out is already waiting for its places ("the Probe is reading the land"): a second ✓ does not set out before they are aboard
   if (RT.making || RT.readOnly) { startExpeditionNow(type, cell); return; }
   const p = cxy(cell), beside = [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => { const x = p.x + dx, y = p.y + dy; return x >= 0 && y >= 0 && x < MW && y < MH ? y * MW + x : -1; })).filter(c => c >= 0 && passable(c));
   const need = [...new Set([cell, ...beside, ...setOutReach(type, cell).reach.filter(c => passable(c) && G.land[c] !== L.WATER), ...ripePlaces()])].filter(c => !placeHave(String(c))).sort((a, b) => cheb(cxy(a), p) - cheb(cxy(b), p));
