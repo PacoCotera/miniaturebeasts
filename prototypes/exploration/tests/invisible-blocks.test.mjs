@@ -4,8 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makePage } from "./page-harness.mjs";
 import { sweepSeed } from "../tools/invisible-blocks.mjs";
-import { landingOf, sideOf } from "../src/logic/tile-sides.mjs";
-import { RIM_BIT } from "../src/logic/rim.mjs";
+import { gridStep, sideOf, RIM_BIT } from "../src/logic/walk-grid.mjs";
 
 for (const seed of [2668471853, 7]) {
   test(`seed ${seed}: every blocking tile has a picture, and every refused border step has its cause drawn`, () => {
@@ -32,22 +31,22 @@ test("a step refused because a tree or stone stands on the neighbour's first row
   const p = makePage({ console: "silent" });
   p.run("newWorld(2668471853); S.tier = 2; startExpedition('weather', G.spawns[0]); S.exp.storm = null; S.exp.hadStorm = false;");
   // cell 6,4 (70) east edge tile 23,23: the next cell's first column holds a tree at row 23 (the spot of the first writing, cell 3,1 row 8, is open ground since the land was regenerated)
-  p.run("S.exp.pos = 4 * 16 + 6; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 23; S.exp.patch.y = 23;");
+  p.run("S.exp.pos = 4 * 16 + 6; S.exp.start = S.exp.pos; S.exp.range = 4; enterPatch(); if (RT.view) endView(); S.exp.patch.x = 23; S.exp.patch.y = 23;");
   assert.ok(p.run("crossVerdict('right').why"), "the step across is refused");
-  const said = String(p.run("crossBlockWords('right')"));
+  const said = String(p.run("crossVerdict('right').why"));
   assert.ok(!/Cliff/.test(said) && /in the way|Steep rock|Water/.test(said), said);
 });
 
 // The land was regenerated since this was written on seed 9 (cell 1,7 east edge tile 23,21): the bake now draws a rim wherever a border changes level, so no seed-9 border is a level change with no line.
-// The rule is the pure one of src/logic/tile-sides.mjs, tested on two small places: a level change with no line drawn walks and the side is open; the same change with a rim drawn is refused from both sides.
+// The rule is the pure one of src/logic/walk-grid.mjs, tested on two small places: a level change with no line drawn walks and the side is open; the same change with a rim drawn is refused from both sides.
 test("a level change at a border with no cliff drawn is a slope and walks; a drawn rim is never crossed (design 2026-11-18)", () => {
   const w = 24, h = 24, place = (rim) => ({ w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), raisedFn: (x) => x >= rim });   // all walkable ground; the east place stands one level up
   const a = place(99), b = place(0);
   assert.deepEqual([!!a.raisedFn(23, 21), !!b.raisedFn(0, 21)], [false, true]);
-  assert.deepEqual(landingOf(a, b, "right", 23, 21), { x: 0, y: 21 });
+  assert.deepEqual(gridStep(a, 23, 21, "right", b), { x: 0, y: 21, out: true, rim: false });
   assert.equal(sideOf(a, b, true).mask[21], 1);
   a.rimSteps[21 * w + 23] |= RIM_BIT.right;
-  assert.equal(landingOf(a, b, "right", 23, 21), null);
+  assert.equal(gridStep(a, 23, 21, "right", b).rim, true);
   a.rimSteps[21 * w + 23] = 0; b.rimSteps[21 * w] |= RIM_BIT.left;
-  assert.equal(landingOf(a, b, "right", 23, 21), null);
+  assert.equal(gridStep(a, 23, 21, "right", b).rim, true);
 });

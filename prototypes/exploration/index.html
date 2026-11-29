@@ -289,7 +289,7 @@ import { SHELTER_ROWS, OPEN_TEXT, HUD_NAMES, DIR_ABBR, OPEN_COLOURS, OPEN_FRAMES
 import { canvasOf, addColours, footSpan } from "./src/render/pictures.mjs";
 import { makePieces } from "./src/ui/pieces.mjs";
 import { NUM_WORD, numWord, cap } from "./src/data/text.mjs";
-import { rimRefuses } from "./src/logic/rim.mjs";
+import { gridStep, rimRefuses, sideOf } from "./src/logic/walk-grid.mjs";
 import { nearestHole, seekPace, whereWord } from "./src/logic/creatures.mjs";
 const OPT = readOptions();   // the Options panel's settings (play/src/options.mjs): playtest, Developer tools, the Companion slot
 soundOff(OPT.mute);
@@ -340,7 +340,6 @@ const abTextOf = sp => spOf(sp).abText ?? CARE_TEXT.abOther;
 const abCardOf = (sp, short) => { const s = spOf(sp); return (short ? s.abCardShort : null) ?? s.abCard ?? abTextOf(sp); };
 
 // ===================== 3. World generation =====================
-import { sideOf, landingOf } from "./src/logic/tile-sides.mjs";
 import { shedCell, shedKnown, shedOf } from "./src/logic/pod-sites.mjs";
 // Test hooks only. at: the reveal's clock held at this many ms (null: the real one), so its frames can be still pictures; clock: the page's clock held the same way.
 const TEST = { at: null, clock: null,
@@ -360,14 +359,15 @@ function canBank() { return abIs('bank'); }
 const abOpts = () => ({ sure: canSure(), bank: canBank() ? 'all' : undefined });
 function passable(c) { return passableIn(G, c); }
 function canStep(a, dir) { const sd = borderOf(a, dir); return sd ? sd.open : canStepIn(G, a, dir, abOpts()); }   // a step from cell a toward dir: the target has land and the edge between is open (or, for the partner that can, scree, an earth bank, a wade); between two land cells the walk grids decide (borderOf)
-// A side between two land cells is decided by the walk grids of its two places (src/logic/tile-sides.mjs): worked out from both layouts when asked, kept per world (G.borders), the same from
-// either cell. An earth bank keeps the Rupar's rule, and a scree's two crossing tiles the rambler's (scree: the step is from a tile that is not one of them, so the grids decide that side too).
-function gridDecides(a, dir, scree) {
+// Two land cells side by side: each is a place with a walk grid (src/logic/walk-grid.mjs), and a step out of one into the other asks the grids alone (crossVerdict).
+function landBoth(a, dir) {
   if (!S.exp || !PL.ready) return false;
   const n = stepCell(a, dir); if (n < 0) return false;
-  const k = edgeKind(a, dir); if (k === EDGE.CLIFF && softEdge(edgeIndex(a, dir)) && !(scree && softKind(a, dir) === 'scree')) return false;
   return passable(a) && passable(n) && !G.island[a] && !G.island[n] && G.land[a] !== L.WATER && G.land[n] !== L.WATER;
 }
+// The map's summary of such a side (borderOf: open where a run of its tiles walks), worked out from both layouts when asked, kept per world (G.borders), the same from either cell.
+// On the map a scree or bank edge keeps the partner's rule (canStepIn).
+function gridDecides(a, dir) { return landBoth(a, dir) && !(edgeKind(a, dir) === EDGE.CLIFF && softEdge(edgeIndex(a, dir))); }
 function borderOf(a, dir) {
   if (!gridDecides(a, dir)) return null;
   const n = stepCell(a, dir), lo = Math.min(a, n), hi = Math.max(a, n), sides = G.borders || (G.borders = new Map()), known = sides.get(lo * 4096 + hi); if (known) return known;
@@ -1885,7 +1885,7 @@ function mapStep(dir, viaTiles) {   // viaTiles: a step out of a place that the 
     if (why.startsWith(CLIFF_TOO_STEEP) && edgeKind(ex.pos, dir) === EDGE.CLIFF) { const s = stairsNear(ex.pos, dir); FX.stairBlink = s ? { ei: s.ei, at: NOW } : null; }   // the stair mark the words name blinks twice
     save(); return; }   // land you can't stand on, or a steep edge between
   const ei = edgeIndex(ex.pos, dir);
-  if (canBank() && G.banks && G.banks[ei] && !canStepIn(G, ex.pos, dir, { bank: new Set(ex.dug || []) })) { if (!digBank(ei, ex.pos, c)) return; }   // an earth bank: the first crossing of a walk is the dig
+  if (!viaTiles && canBank() && G.banks && G.banks[ei] && !canStepIn(G, ex.pos, dir, { bank: new Set(ex.dug || []) })) { if (!digBank(ei, ex.pos, c)) return; }   // an earth bank: the first crossing of a walk is the dig
   sureCrossed(softKind(ex.pos, dir));
   if (canSure() && cheb(cxy(c), cxy(ex.start)) === ex.range) ex.abUsed = 1;   // Tuliko's first step into its one extra ring is its ability used
   if (G.level && G.level[c] < G.level[ex.pos] && (edgeKind(ex.pos, dir) === EDGE.RAMP || softKind(ex.pos, dir) === 'scree')) fieldHabit('hop-down');   // a step down across a stair or a scree edge
@@ -2353,7 +2353,7 @@ let CAMKEEP = null;   // the view's rest along the edge a step out of a place cr
 const newCamFor = (bk, key) => { const s = bk.newCam(); if (CAMKEEP && CAMKEEP.key === String(key)) s[CAMKEEP.axis] = CAMKEEP.i; return s; };
 let ALONG = null;   // where along the edge a step out of a place left from (crossEdge): the row for a sideways step, the column for an up or down one. The next place's way in keeps it: the pawn lands on the cell across the shared edge, on the same line of the map
 function entryPoint(lay, key, dir, guess) {   // guess: where the pawn will most likely arrive, asked before the place is live (nothing stands anywhere yet)
-  const occ = (x, y) => !guess && occupant(key, x, y, 'player');
+  const occ = (x, y) => { const o = !guess && occupant(key, x, y, 'player'); return !!o && !(o.type === 'tile' && softTileOpen(lay, o.t, x, y)); };   // scree the partner crosses is stood on
   if (LAND && LAND.key === key && !occ(LAND.x, LAND.y)) return { x: LAND.x, y: LAND.y };
   // the pawn keeps its line of the map: the row (a sideways step) or column (up or down) it left on, over the edge shared with the place it came from
   const keep = !dir ? null : guess ? (S.exp && S.exp.patch ? alongOf(dir, S.exp.patch) : null) : ALONG && ALONG.key === key ? ALONG.k : null;
@@ -2512,19 +2512,16 @@ function patchStep(dir, mode) {
   }
 }
 function patchStepRun(dir, mode) {
-  const ex = S.exp, P = ex.patch, key = P.key, live = curLive(), [dx, dy] = DIRS[dir];
+  const ex = S.exp, P = ex.patch, key = P.key, live = curLive(), { x, y, out, rim } = gridStep(layout(key), P.x, P.y, dir);
   P.dir = dir; P.noise = mode;
-  const rim = () => { if (!rimRefuses(layout(key), P.x, P.y, P.x + dx, P.y + dy)) return false; STEP_WHY = 'rim'; if (mode === 'walk') stopRepeat(); FX.bumpAt = NOW; fxMsg(WORDS.block.rock); return true; };   // a step across a drawn rim line is refused (a ring cell walks up to it), off the place's edge as inside it
-  const x = P.x + dx, y = P.y + dy;
-  if (x < 0 || y < 0 || x >= layout(key).w || y >= layout(key).h) {
+  if (out) {   // off the place's edge: the step into the next place, by the same grid (crossVerdict)
     STEP_WHY = 'edge'; if (layout(key).cave) { if (mode === 'walk') stopRepeat(); return; }
-    if (rim()) return;
-    const bump0 = FX.bumpAt; crossEdge(dir);   // an open edge crosses on the first press, held or tapped: no "tap again"; a refused one (cliff, water) bumps and keeps the peek
+    const bump0 = FX.bumpAt; crossEdge(dir);   // an open edge crosses on the first press, held or tapped: no "tap again"; a refused one (a rim line, cliff, water) bumps and keeps the peek
     if (mode === 'walk' && FX.bumpAt !== bump0) stopRepeat();
     return; }
   { const lay = layout(key), lc = lay.lines && lay.lines.cells.get(y * lay.w + x);   // past a range line or into a closed opening: the reason, nothing spent
     if (lc) { STEP_WHY = 'line:' + lc.kind; if (mode === 'walk') stopRepeat(); FX.bumpAt = NOW; fxMsg(lc.text); return; } }
-  if (rim()) return;
+  if (rim) { STEP_WHY = 'rim'; if (mode === 'walk') stopRepeat(); FX.bumpAt = NOW; fxMsg(WORDS.block.rock); return; }   // a step across a drawn rim line is refused (a ring cell walks up to it)
   let o = occupant(key, x, y, 'player');
   if (o && o.type === 'tile' && softTileOpen(layout(key), o.t, x, y)) { sureCrossed(o.t === T.WADE ? 'wade' : o.t === T.SCREE ? 'scree' : null); STEP_WHY = 'soft'; o = live.pt && live.pt.x === x && live.pt.y === y ? { type: 'pt' } : null; }   // mud, scree or a dug bank, for the partner that crosses it (it may be standing there: you trade places)
   if (stepsOver(key, o, x, y)) { o = null; STEP_WHY = 'over'; }   // small things (a cup, a tuft, a fruit, a strike mark) are walked onto; standing on one offers its action
@@ -2594,13 +2591,17 @@ function seamCross(a, dir) {
   return { id: R.id, cell: c2 };
 }
 // Why the Probe can't step from cell a toward dir, or null if it can.
-function crossReason(a, dir, base, tiles) {   // base: the side's own kind only, never the tiles (a layout is made against this; the tiles need the layouts); tiles: a scree edge stepped from open ground, which the walk grids decide
+// The reasons that are not the land's tiles: the region's end, the coast, the Probe's reach.
+function sideShut(a, dir) {
   const c = stepCell(a, dir);
   if (c < 0) return seamSlot(dir) ? (seamCross(a, dir) ? null : seamWords(dir)) : borderCliff(a) ? 'High cliffs · no way past' : SHORE_TEXT;
   if (G.coast && G.coast[c]) return SHORE_TEXT;   // the realm's border ring: wide water, nobody crosses
-  if (!inRange(c)) return RANGE_TEXT();
+  return inRange(c) ? null : RANGE_TEXT();
+}
+function crossReason(a, dir, base) {   // base: the side's own kind only, never the tiles (a layout is made against this; the tiles need the layouts)
+  const c = stepCell(a, dir), shut = sideShut(a, dir); if (shut || c < 0) return shut;
   const sk = softKind(a, dir);
-  if (edgeKind(a, dir) === EDGE.CLIFF) return sk === 'scree' ? (canSure() || tiles ? null : SCREE_BUMP) : sk === 'bank' ? (canBank() ? null : BANK_BUMP) : !gridDecides(a, dir) ? cliffMapWords(a, dir) : base ? null : (borderOf(a, dir) || {}).open ? null : cliffMapWords(a, dir);   // between two land cells the walk grids decide
+  if (edgeKind(a, dir) === EDGE.CLIFF) return sk === 'scree' ? (canSure() ? null : SCREE_BUMP) : sk === 'bank' ? (canBank() ? null : BANK_BUMP) : !gridDecides(a, dir) ? cliffMapWords(a, dir) : base ? null : (borderOf(a, dir) || {}).open ? null : cliffMapWords(a, dir);   // between two land cells the walk grids decide
   if (!passable(c) || G.island[c]) return G.land[c] === L.CLIFF ? 'Cliff · too steep to climb' : sk === 'wade' ? (canSure() ? null : WADE_BUMP) : nextToIsland(c) ? 'Fast water · needs a swimmer' : 'Wide water · too deep to cross';
   if (!base) { const sd = borderOf(a, dir); if (sd && !sd.open) return cliffMapWords(a, dir); }
   return null;
@@ -2712,46 +2713,43 @@ function crossRegion(dir, sw) {
   FX.transAt = -1e9; FX.resume = true;   // no fade: the slide covers the change
   if (out) { FX.slide = { at: NOW, dx: DIRS[dir][0], dy: DIRS[dir][1], ...out }; lockInput(SLIDE_MS); }
 }
-// Why the tile across a place's border is refused: a cliff (the two sides differ in level, or the tile beyond is steep rock) says "Cliff · too steep"; a tree, stone or water on the tile beyond says that
-// (a trunk on the neighbour's first row is not worded as a cliff).
-function crossBlockWords(dir) {
-  const P = S.exp.patch, c = stepCell(S.exp.pos, dir), lb = c >= 0 && placeHave(String(c)) ? layout(String(c)) : null; if (!lb || !lb.tiles) return CLIFF_NO_WAY;
-  const x = dir === 'right' ? 0 : dir === 'left' ? lb.w - 1 : P.x, y = dir === 'down' ? 0 : dir === 'up' ? lb.h - 1 : P.y, i = y * lb.w + x;
-  if (!T_BLOCK[lb.tiles[i]] || (lb.steep && lb.steep[i]) || ![T.TRUNK, T.WATER, T.DEEP, T.ROCK].includes(lb.tiles[i])) return CLIFF_NO_WAY;
-  return blockWords(lb, x, y, { type: 'tile', t: lb.tiles[i] });
-}
-function screeOpen(dir) {   // true: stepping dir over a scree edge from a tile that is not one of its two crossing tiles
-  const ex = S.exp, P = ex.patch; if (!P || softKind(ex.pos, dir) !== 'scree') return false;
-  const lay = layout(P.key), q = lay && crossingAt(lay, P.x, P.y);
-  return !(q && !q.bank && q.dir === dir);
+// Why the walk grid refuses the tile across a place's border (tile x, y of lb, kind t): loose scree, mud or an earth bank says the partner it needs; a tree, stone or water on the tile says that
+// (a trunk on the neighbour's first row is not worded as a cliff); steep rock, or anything else, is the cliff.
+function crossBlockWords(dir, lb, x, y, t) {
+  if (t === T.SCREE) return SCREE_BUMP; if (t === T.WADE) return WADE_BUMP; if (t === T.BANK && !canBank()) return BANK_BUMP;
+  if ((lb.steep && lb.steep[y * lb.w + x]) || ![T.TRUNK, T.WATER, T.DEEP, T.ROCK].includes(t)) return softKind(S.exp.pos, dir) === 'bank' && !canBank() ? BANK_BUMP : CLIFF_NO_WAY;   // a bank edge names its digger
+  return blockWords(lb, x, y, { type: 'tile', t });
 }
 // What a step off the place's edge would do, asked and never acted on (crossEdge acts on it; the bottom line reads it before the step):
-// { sw } a step into another region, { why, full } a refusal (full: the cell is revealed and the soft-tile pin added), { land } a crossing (land: the tile it lands on where the walk grids decide the side;
-// undefined where they do not, or the place beyond is not aboard yet: crossEdge waits for it, then asks again).
+// { sw } a step into another region, { why, full } a refusal (full: the cell is revealed and the soft-tile pin added; rim: a drawn rim line), { land } a crossing (land: the tile it lands on,
+// from the two places' walk grids; undefined where the place beyond is no land cell, or is not aboard yet: crossEdge waits for it, then asks again).
+// Between two land cells the walk grids alone decide the step (src/logic/walk-grid.mjs gridStep), as they do inside a place: a rim line, then the tile landed on, for the partner along.
 function crossVerdict(dir) {
-  const ex = S.exp, c = stepCell(ex.pos, dir);
+  const ex = S.exp, P = ex.patch, c = stepCell(ex.pos, dir), la = layout(P.key);
+  if (gridStep(la, P.x, P.y, dir).rim) return { why: WORDS.block.rock, rim: true };
   { const sw = seamCross(ex.pos, dir); if (sw) return { sw }; }
-  const scr = screeOpen(dir);   // on a scree edge, off its two crossing tiles, the tiles decide: open ground both sides crosses
-  let why = crossReason(ex.pos, dir, true, scr);   // the side's own kind; between two land cells the walk grids are asked next, never the cell summary
+  const grids = c >= 0 && landBoth(ex.pos, dir);
+  let why = grids ? sideShut(ex.pos, dir) : crossReason(ex.pos, dir, true);   // the region's end, the coast, the reach; beside water or a cliff cell, the side's own kind
   if (why && why.startsWith(CLIFF_TOO_STEEP) && c >= 0 && edgeKind(ex.pos, dir) === EDGE.CLIFF) why = CLIFF_NO_WAY;   // in a place the words count tiles along this edge
-  const P = ex.patch, grids = !why && c >= 0 && gridDecides(ex.pos, dir, scr), land = grids && placeHave(String(c)) ? landingOf(layout(P.key), layout(String(c)), dir, P.x, P.y) : undefined;
-  if (land === null) why = crossBlockWords(dir);   // the grids refuse the step: the tile beyond does not walk, or a line is drawn between
   if (why) return { why, full: true };
-  if (!grids && !scr && edgeKind(ex.pos, dir) === EDGE.CLIFF) { const q = (layout(P.key).cross || []).find(r => r.dir === dir), k = dir === 'up' || dir === 'down' ? P.x : P.y;   // scree or a bank: only its two tiles cross
-    if (!q || (k !== q.s && k !== q.s + 1)) return { why: CLIFF_NO_WAY, full: false }; }
-  return { land };
+  if (!grids || !placeHave(String(c))) return {};
+  const lb = layout(String(c)), st = gridStep(la, P.x, P.y, dir, lb);
+  if (st.rim) return { why: WORDS.block.rock, rim: true };   // the line as the place beyond draws it
+  const t = bankTile(lb, st.x, st.y) ? T.BANK : lb.tiles[st.y * lb.w + st.x], own = bankTile(la, P.x, P.y) ? T.BANK : la.tiles[P.y * la.w + P.x];
+  if (T_BLOCK[own] && !softTileOpen(la, own, P.x, P.y)) return { why: CLIFF_NO_WAY, full: true };   // no step starts on a tile that is not stood on
+  if (T_BLOCK[t] && !softTileOpen(lb, t, st.x, st.y)) return { why: crossBlockWords(dir, lb, st.x, st.y, t), full: true };
+  return { land: { x: st.x, y: st.y } };
 }
-// True while the pawn stands on the place's edge tile facing out and the step would cross into the next place (patchStepRun's own tests, never acted on).
+// True while the pawn stands on the place's edge tile facing out and the step would cross into the next place (crossVerdict, never acted on).
 function edgeStepCrosses() {
   const ex = S.exp, P = ex && ex.patch; if (!P || S.phase !== 'patch') return false;
-  const lay = layout(P.key), f = frontOf(P); if (f.x >= 0 && f.y >= 0 && f.x < lay.w && f.y < lay.h) return false;
-  if (lay.cave || rimRefuses(lay, P.x, P.y, f.x, f.y)) return false;
+  const lay = layout(P.key); if (lay.cave || !gridStep(lay, P.x, P.y, P.dir).out) return false;
   const v = crossVerdict(P.dir); return !!(v.sw || !v.why);
 }
 function crossEdge(dir) {
   const ex = S.exp, c =stepCell(ex.pos, dir), v = crossVerdict(dir);
   if (v.sw) { crossRegion(dir, v.sw); return; }
-  if (v.why) { FX.bumpAt = NOW; if (v.full) { if (c >= 0 && v.why !== RANGE_TEXT()) revealCell(c); fxMsg(v.why + softPin(ex.pos, dir)); save(); } else fxMsg(v.why); return; }
+  if (v.why) { FX.bumpAt = NOW; if (v.rim) STEP_WHY = 'rim'; if (v.full) { if (c >= 0 && v.why !== RANGE_TEXT()) revealCell(c); fxMsg(v.why + softPin(ex.pos, dir)); save(); } else fxMsg(v.why); return; }
   const land = v.land;
   if (c >= 0 && !placeHave(String(c)) && motion() && !FX.crossRetry) {   // the next place is not built yet: the old place stays on the screen, nothing has moved; the crossing is made when it is here
     if (FX.crossWait) return;

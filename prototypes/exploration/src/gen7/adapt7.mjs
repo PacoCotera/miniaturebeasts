@@ -3,7 +3,7 @@
 // Everything the cell holds comes from the IR (src/gen7/hold.mjs): finds, spawns, the ways in, the landmark and its name, the signs and the strike marks. There is no heart: nothing in a
 // cell is picked by the page, and no world edge is laid over the ground (the terrain at the cell's border already is the neighbour's).
 import { T, T_BLOCK, L, hash } from '../logic/world.mjs';
-import { RIM_BIT } from '../logic/rim.mjs';
+import { RIM_BIT } from '../logic/walk-grid.mjs';
 
 export const DRAWN_PIECES = new Set();   // the set pieces the page draws with a signed picture (index.html propPiece): none yet; 'heart-slab' is a named empty slot (art/props has no picture for it)
 const INNER ={ w: 24, h: 28 };
@@ -30,7 +30,7 @@ export function adaptCell(place, ir, ts, terrains, o) {
     const b = P(x, y); if (!((place.blockMask[b >> 3] >> (b & 7)) & 1)) continue;
     if (place.terrain[b] === cliffV) { tiles[I(x, y)] = T.ROCK; press[I(x, y)] = 1; steep[I(x, y)] = 1; } else if (!T_BLOCK[tiles[I(x, y)]]) { tiles[I(x, y)] = T.ROCK; steep[I(x, y)] = 1; }
   }
-  const rimBits = new Uint8Array(NP);   // the steps a rim line refuses (openedges.rimSteps, the bits of logic/rim.mjs RIM_BIT): a ring cell walks, the step across its drawn line does not
+  const rimBits = new Uint8Array(NP);   // the steps a rim line refuses (openedges.rimSteps, the bits of logic/walk-grid.mjs RIM_BIT): a ring cell walks, the step across its drawn line does not
   if (place.rimSteps) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) rimBits[I(x, y)] = place.rimSteps[P(x, y)];
   const propFoot = new Uint8Array(NP);   // the tiles a prop stands on (a steep tile under a prop shows the prop)
   for (const p of place.props) {
