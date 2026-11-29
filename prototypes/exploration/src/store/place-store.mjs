@@ -81,6 +81,7 @@ export async function packageUse(seed, slot, v, kv = null, pollMs = 2000) {
 // Makes the opened region's package on this page, with the Station's baker (package-baker.mjs), when it is not whole. The cells land in the package's store and are read from there as each lands
 // (packageRead): one read path, whoever baked. Another page baking the same package holds its lock; this one waits its turn and finds it made.
 // want: package-baker's wantOf(save); kit: { ctx }; opts.onPage: on a page that cannot start workers, a function giving worker.mjs's module (its onPage runs the worker's work on this thread);
+// opts.pageWorker: always given by the page, a function giving worker.mjs's module for the fallback when the worker fails (the store may not import it itself);
 // opts.limit: a test's floor (the baker's own).
 const LOCK_WAIT_MS = 3000;   // how long the baker waits for the bake lock another page may hold
 export async function packageMake(want, kit, opts = {}) {
@@ -108,11 +109,11 @@ export async function packageMake(want, kit, opts = {}) {
     onProgress: () => { if (mine()) packageRead(); },
     yieldTurn: () => new Promise(res => setTimeout(res, 0)) });   // a turn between cells: the page's frames and keys are read before the next one is written
   let r;
-  try { r = await attempt(page); if (!r.whole && !page) throw new Error('the places worker left the package part made'); }
+  try { r = await attempt(page); if (!r.whole && !page && !opts.limit) throw new Error('the places worker left the package part made'); }
   catch (e) {   // a worker that cannot start or fails (a slow or dropped chunk, a browser that refuses it) never leaves the player without land: the same baker runs on this page's thread, a turn between cells
-    if (page || !mine()) throw e;
+    if (page || !mine() || !opts.pageWorker) throw e;
     console.warn('the places worker could not make the package: it is made on the page', e);
-    r = await attempt(await import('../worker.mjs'));
+    r = await attempt(await opts.pageWorker());
   }
   if (mine()) await packageRead();
   return r;
