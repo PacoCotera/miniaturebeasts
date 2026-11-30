@@ -1540,7 +1540,7 @@ function bandCell() {
   if (gatedCell(c) || !S.seen.been[c] || !passable(c)) return name;
   if (walkedCell(c)) { const n = leftTotal(c), pods = leftCounts(c).pod;
     return name + ' · ' + WORDS.explored + (pods ? ' · ' + B.podWaits(pods) : n ? ' · ' + WORDS.leftN(n) : ''); }
-  return name + ' · ' + B.unexplored;
+  return name + ' · ' + B.part;   // been in, not yet past EXPLORED_SHARE: part explored ('not explored yet' is for a place never entered, which the band does not name)
 }
 // What can still be taken in a place, counting only what you can see (seen): the pips on the map and
 // the tail of a Call's report ("1 dew, 1 fruit left").
@@ -7362,7 +7362,7 @@ function drawSealed() {
   let y = 46, last = 46;
   const L = (s, col) => { text(clipText(s, 410, 2), 22, y, col); last = y; y += 24; };
   if (r.reason === 'sent') { L(WHY_ENDED, C.mist);   // why it ended: his choice; then what the days gave   [copy]
-    const g = []; if (r.days) g.push(r.days + (r.days === 1 ? ' day' : ' days')); if (r.places) g.push(r.places + (r.places === 1 ? ' place' : ' places')); if (r.habits) g.push(r.habits + (r.habits === 1 ? ' habit noted' : ' habits noted'));
+    const g = []; if (r.days) g.push(r.days + (r.days === 1 ? ' day' : ' days')); if (r.places) g.push(r.places + (r.places === 1 ? ' place walked' : ' places walked')); if (r.habits) g.push(r.habits + (r.habits === 1 ? ' habit noted' : ' habits noted'));
     if (g.length) L(g.join(' · '), C.mist); y += 4; }
   if (r.reason === 'break') { text(clipText('The Probe broke', 410, 3), 22, y, C.coral, 3); y += 34;
     L(r.dropped ? numWord(r.dropped).replace(/^./, c => c.toUpperCase()) + ' pod' + (r.dropped === 1 ? ' lies' : 's lie') + ' where it broke.' : 'Nothing was in the hold.', C.bone);
