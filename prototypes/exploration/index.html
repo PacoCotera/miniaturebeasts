@@ -991,6 +991,8 @@ function loikaTeach() {
 }
 // her pod in sight (the pod of a Loika who sleeps here, in this place and on screen): the goal and target line name her, not the one he was following
 const podInSightOf = () => { const P = S && S.exp && S.phase === 'patch' ? S.exp.patch : null, p = P && S.pods.find(q => q.how === 'night' && !q.h && q.loika && String(q.k) === String(P.key) && inSight(q.x, q.y)); return p && S.named && S.named[p.loika] ? { id: String(p.loika), name: S.named[p.loika] } : null; };
+// The Loika the header names: her pod in sight, else the named Loika in sight now (the one he is dealing with), else the one he follows (metBest). A Loika met once never holds the header while another stands in view.
+const headLoika = () => { const pod = podInSightOf(); if (pod) return pod; const ex = S && S.exp, c = ex && ex.patch && S.phase === 'patch' && placeHave(ex.patch.key) && !curLay().cave ? indInSight(true) : null; return c && S.named && S.named[c.id] ? { id: String(c.id), name: S.named[c.id] } : metBest(); };
 const herFed = b => { const w = S.cr.find(q => String(q.id) === String(b.id)); return !!w && fedToday({ ind: 1, id: b.id, sp: w.sp }); };   // fed today: the line stops asking to feed her
 const waysLine = b => b ? (herFed(b) ? b.name : FIRST_TEXT.goal.feed(b.name)) : FIRST_TEXT.goal.find;
 const dockHasPod = () => S.bay.some(c => (c.pods || []).length) || !!(S.report && S.report.sealed && (S.report.sealed.pods || []).length) || !!(S.hold && (S.hold.pods || []).length);
@@ -1001,7 +1003,7 @@ function goalLine() {
     if (!ex && (S.bay.length || (S.phase === 'sealed' && S.report && S.report.sealed))) return dockHasPod() ? G1.dock : G1.dockFinds;
     if (ex && ex.cargo.pods.length) return G1.home;
     const op = ownPodLying(); if (op) return G1.pod(op.of);
-    return waysLine(podInSightOf() || metBest()); }
+    return waysLine(headLoika()); }
   // after the first expedition only the Station's Companion part shows; a Station step gives no line, and no band
   const g = RT.caddy && RT.caddy.goal; if (!g) return ''; if (typeof g === 'string') return g; return g.companion ? g.companion.text || '' : '';
 }
@@ -6148,7 +6150,7 @@ const TARGET_TEXT_W = SCR_W - 28 - 8 - 9 - 4;   // the goal band's text width: w
 function targetLine() {
   if (!HUD.ok || !S || !S.exp || RT.readOnly || !firstWalk()) return null;
   const ex = S.exp; if (ex.cargo.pods.length || ownPodLying() || podInSightOf()) return null;   // her pod in sight counts as her in sight: the goal's name line stands
-  const b = metBest(), rec = b && S.seenAt && S.seenAt[String(b.id)]; if (!rec) return null;
+  const b = headLoika(), rec = b && S.seenAt && S.seenAt[String(b.id)]; if (!rec) return null;
   const numeric = k => /^\d+$/.test(String(k)), P = S.phase === 'patch' ? ex.patch : null;
   if (P && placeHave(P.key)) { const lv = ex.live[P.key], c = lv && lv.cr.find(q => String(q.id) === String(b.id)); if (c && !c.hide && !awayFrom(c, P) && inSight(c.x, c.y)) return null; }   // she is in sight now: "last seen" is only for one out of sight, so the row keeps the goal's own words
   let dx = null, dy = null;
