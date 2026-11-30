@@ -6,7 +6,7 @@ export const WORDS = {
   callNextDoor: n => n === 0 ? 'The Call lifted the land next door · no finds' : 'The Call lifted the land next door · ' + n + (n === 1 ? ' find' : ' finds'),   // design b699da, editorial 365ae9: never 'nothing there' when land was lifted
   explored: 'explored', left: 'nothing left to take', leftN: n => n + ' to take', moreN: n => n + ' more to take',
   nothingSeen: 'nothing in sight to take',
-  band: { unexplored: 'not explored yet', podWaits: n => n === 1 ? '1 pod waits there' : n + ' pods wait there' },
+  band: { unexplored: 'not explored yet', part: 'part explored',podWaits: n => n === 1 ? '1 pod waits there' : n + ' pods wait there' },
   reachLine: (n, total, tail) => 'Explored ' + n + ' of ' + total + (tail || ' in reach'),
   // taking things (✓ labels, at most 24 characters)
   takeDew: 'Take the dew',
