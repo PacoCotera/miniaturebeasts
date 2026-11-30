@@ -13,7 +13,7 @@ const living = (st) => st.mibis.filter((m) => !m.released);
 export function originKey(p) {
   if (Array.isArray(p.parents) && p.parents.length === 2) return "pair:" + p.parents.map((q) => q?.id ?? q).sort().join("+");
   if (p.shed != null) return "line:" + (p.of ?? p.shed);
-  return "wild:" + S.speciesOf(p) + ":" + (p.g ?? "") + ":" + (p.n ?? 0);
+  return "wild:" + S.speciesOf(p) + ":" + (p.g ?? "") + ":" + (p.n ?? 0) + (p.nm ? ":" + p.nm : "");   // a pod sealed from a named night-pod Loika stands in her own row, under her name
 }
 // What is known of the parent, as the two kinds of look the pod can say: { word, trait, kind } for a set's look the parent shows, or a scale's end it stands near. Roughly (the Companion saw it from afar);
 // greybox: read from the pod's own record until the Companion records what it saw (a [named gap] for the field, listed in the report). At most two, body traits first, in the kind's order.
@@ -42,15 +42,15 @@ export function shelfRows(st, order = "newest", only = null) {   // only: the ro
   const by = new Map();
   st.tray.forEach((p, i) => {
     const key = originKey(p); let r = by.get(key);
-    if (!r) by.set(key, r = { key, kind: key.split(":")[0], species: S.speciesOf(p), place: p.g ?? "", count: 0, ids: [], newest: -1, of: p.of ?? null, parents: [], pod: p });
+    if (!r) by.set(key, r = { key, kind: key.split(":")[0], species: S.speciesOf(p), place: p.g ?? "", count: 0, ids: [], newest: -1, of: p.of ?? null, nm: p.nm ?? null, parents: [], pod: p });
     r.count++; r.ids.push(p.id); r.newest = i;
   });
   const rows = [...by.values()].map((r) => {
     const words = knownWords(r.pod).map((w) => ({ ...w, isNew: newToYou(st, r.pod, w) }));
     const parents = r.kind === "pair" ? r.pod.parents.map((q) => { const m = S.mibiById(st, q?.id ?? q); return { id: q?.id ?? q, name: m?.name ?? q?.name ?? "" }; }) : [];
     const kind = S.cap(S.spName(r.pod));
-    const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
-    return { key: r.key, kind: r.kind, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest, words, parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id };
+    const title = r.kind === "pair" ? parents.map((q) => S.cap(q.name)).join(" + ") : r.kind === "line" ? "Of " + S.cap(r.of ?? "a returned mibi") + "'s line" : r.nm ? S.cap(r.nm) + "'s pod" : kind + " · " + (S.PLACE_WORD[r.place] ?? "the wild");
+    return { key: r.key, kind: r.kind, nm: r.nm, species: r.species, place: r.place, count: r.count, ids: r.ids, newest: r.newest, words, parents, isNew: words.some((w) => w.isNew), title, sample: r.pod.id };
   });
   const by2 = order === "parents" ? (a, b) => a.title.localeCompare(b.title) || b.newest - a.newest : (a, b) => b.newest - a.newest;
   return rows.filter((r) => !only || only.includes(r.key)).sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || by2(a, b));
