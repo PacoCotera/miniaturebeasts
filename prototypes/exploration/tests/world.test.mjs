@@ -796,6 +796,14 @@ test("finds: fruit and an unlit beacon are not takes; a place with a full cup re
   assert.equal(p.run("leftTotal(curLay().cell)"), 0);
   assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · nothing left to take");
   assert.equal(p.run("doneEmpty()"), true);
+  // #287 "the bar counts what ✓ takes": ✓ takes the fruit of a bush that shows it (803), so that bush counts in the bar; ground fruit and an unlit beacon still do not, and a bush with no fruit is not listed at all
+  const bush = dx => `{ k: 'fruit', bush: true, x: S.exp.patch.x - ${dx}, y: S.exp.patch.y }`;
+  p.run(`leftItemsAll = () => [${at('fruit', 3)}, ${at('beacon', 5)}, ${bush(4)}];`);
+  assert.equal(p.run("barItems(curLay().cell).length"), 1, "the fruiting bush counts, the ground fruit and the beacon do not");
+  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · fruit west", "the bar reads the bush as one to take");
+  assert.equal(p.run("leftTotal(curLay().cell)"), 0, "the finds' own count is unchanged");
+  p.run(`leftItemsAll = () => [${at('fruit', 3)}, ${at('beacon', 5)}];`);   // a bush with no fruit is not in the list (bushFull is false)
+  assert.equal(p.run("barItems(curLay().cell).length"), 0);
 });
 
 // lock-playtest-world (owner 2026-11-10 20:18): the playtest seed list, the land version on the save, the three notice slots.
