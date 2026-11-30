@@ -2832,7 +2832,7 @@ const NOTHING = { label: FIRST_TEXT.face.still, run: () => waitTick('patch') };
 function nextThing(P, lay) {
   const ex = S.exp, key = P.key, at = (x, y) => ({ x, y, d: Math.abs(x - P.x) + Math.abs(y - P.y) }), nearest = a => a.sort((p, q) => p.d - q.d)[0] || null;
   if (!ex.cargo.pods.length) {   // finding a pod: the one in view, else the beat (a buried pod, shown by the first walk or by the map's slow beat)
-    const pods = S.pods.filter(p => p.k === key && p.x >= 0), seen = nearest(pods.filter(p => !p.h && isSeen(key, p.x, p.y)).map(p => ({ kind: 'pod', ...at(p.x, p.y) })));
+    const pods = S.pods.filter(p => p.k === key && p.x >= 0), seen = nearest(pods.filter(p => !p.h && !isNightPod(p) && isSeen(key, p.x, p.y)).map(p => ({ kind: 'pod', ...at(p.x, p.y) })));
     if (seen) return seen;
     if (firstWalk()) { const w = beatWay(P); if (w) return { kind: 'beat', x: P.x + w.vx * 60, y: P.y + w.vy * 60, d: 60, virt: 1, dir: w.dir }; }
     else if (signsAt(lay.cell).includes('b')) { const b = nearest(pods.filter(p => p.h).map(p => ({ kind: 'beat', ...at(p.x, p.y) }))); if (b) return b; } }
