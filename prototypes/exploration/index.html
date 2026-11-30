@@ -7365,11 +7365,11 @@ function drawSealed() {
   else if (r.sealed) { text(clipText('Sealed', 410, 3), 22, y, C.bone, 3); y += 34; L('Expedition ' + r.n + ' · ' + sealedWords(r.sealed, ' and ', 'supplies'), C.fog); if (r.yield) L(yieldLine(r.yield), C.fog); else y += 2; }
   else if (r.kept) { text(clipText('Bay full', 410, 3), 22, y, C.amber, 3); y += 34; L('Your finds stay in the hold, unsealed.', C.fog); if (r.yield) L(yieldLine(r.yield), C.fog); L('A break would lose them.', C.fog); y += 10; }
   else { const E = FIRST_TEXT.empty, ld = r.lead;   // an empty walk: one headline and one line that point on, never "nothing"
+    text(clipText(E.crate, 410, 3), 22, y, C.bone, 3); y += 34;   // the headline names the crate, never the goal (design 11-29; the goal stays in the top bar)
     if (firstWalk()) {   // until the first pod is home the card points at her, never at a pod that is not there
-      const op = ownPodLying(); text(clipText(op ? FIRST_TEXT.goal.pod(op.of) : waysLine(metBest()), 410, 3), 22, y, C.bone, 3); y += 34;
+      const op = ownPodLying();
       if (op && ld && ld.pod) L(E.where(ld.land, ld.dir), C.fog); }
     else {
-    text(clipText(!ld ? E.look : ld.pod ? E.later : E.rock, 410, 3), 22, y, C.bone, 3); y += 34;
     if (ld) { L(E.where(ld.land, ld.dir), C.fog); if (ld.pod) L(E.start, C.fog); } else L(E.rock + '.', C.fog); }
     y += 10; }
   // the skill notch: a row of the outcome block, directly under its last 2× line, never a world line; it moves the rest down 28 px
