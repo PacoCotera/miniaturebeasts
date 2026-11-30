@@ -1,6 +1,6 @@
 // loop-fix-bushcount-1 (break 3 of loop-playthrough-3): a fruit bush in plain view, the bar said "nothing in sight to take"; at the bush it said "1 to take".
 // His save (522x935, fresh game, the set-out place, seed 23, bush at 15,22). The bush shows fruit again (the save is after the pick) and the place's one warm stone is put out,
-// so the bush is all there is. The count in the bar includes a bush that shows fruit once it is in sight, as it does for a stone; ground fruit still does not count.
+// so the bush is all there is. The count in the bar includes a bush that shows fruit once it is in sight, as it does for a stone; ground fruit counts too (✓ takes it; design a21637).
 //   node --test prototypes/exploration/tests/loop-bushcount.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";

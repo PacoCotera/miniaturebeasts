@@ -1555,7 +1555,7 @@ function leftItemsAll(c) {
 }
 function leftCounts(c) { const n = Object.fromEntries(FINDS.map(k => [k, 0])); for (const it of leftItems(c)) n[it.k]++; return n; }
 function leftTotal(c) { return leftItems(c).length; }
-function barItems(c) { return [...leftItems(c), ...leftItemsAll(c).filter(i => i.bush)]; }   // what the bottom line counts: the finds, and a bush in sight that shows fruit (ground fruit is not counted)
+function barItems(c) { return [...leftItems(c), ...leftItemsAll(c).filter(i => i.k === 'fruit')]; }   // what the bottom line counts: what ✓ takes: the finds, and fruit in sight (a bush that shows it, or on the ground; design 4bc143, a21637)
 // What is left, each kind with the way to its nearest one from where you stand: "a pod east, a warm stone north-west".
 const LEFT_WORDS = { pod: ['a pod', 'pods'], charge: ['a charged stone', 'charged stones'], warm: ['a warm stone', 'warm stones'], dew: ['a full cup', 'full cups'], tuft: ['a tuft', 'tufts'], strike: WORDS.strike.left, slab: ['a pushed slab', 'pushed slabs'], fruit: ['fruit', 'fruit'], slabU: ['a slab to push', 'slabs to push'] };   // [copy] slab: editorial, bus 3d8754; fruit, slabUnpushed: editorial, bus 2dd0bb
 // The way to one takeable from where you stand: " close by", " west", " in the cave".
