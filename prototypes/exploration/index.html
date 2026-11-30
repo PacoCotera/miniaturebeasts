@@ -1509,7 +1509,7 @@ function placeMark(land, state, size = 26) { return walkPB(`mark-${MARK_OF[land]
 // The place's part of the bottom line, after its name: "a pod north · 2 more to take", "3 to take", "explored · a pod north · 2 more to take", "explored · nothing left to take", and when nothing is in sight,
 // "nothing in sight to take". Nothing is promised that the land does not show. The words are src/data/words.mjs's.
 function placeLine(lay, P, noKinds) {
-  const c = lay.cell, n = leftTotal(c), done = walkedCell(c);
+  const c = lay.cell, n = barItems(c).length, done = walkedCell(c);   // the bar counts a bush that shows fruit as one to take, like a stone (loop-playthrough-3 break 3)
   if (!n) return done ? WORDS.explored + ' · ' + WORDS.left : WORDS.nothingSeen;
   const near = noKinds ? null : nearestTake(c, P), take = near ? near + (n > 1 ? ' · ' + WORDS.moreN(n - 1) : '') : WORDS.leftN(n);   // the full form names the nearest takeable and its way, then how many more
   return done ? WORDS.explored + ' · ' + take : take;
@@ -1549,12 +1549,13 @@ function leftItemsAll(c) {
     if (f.kind === 'k') { if (stormCharge(key, f) > 0) out.push({ k: 'charge', x: f.x, y: f.y }); else if (stoneWarm(key, f)) out.push({ k: 'warm', x: f.x, y: f.y }); }
     if (f.kind === 'q' && !strikeFaded(f) && !strikeIsRead(key, f) && S.exp && strikeGain(S.exp, lay0, f) > 0) out.push({ k: 'strike', x: f.x, y: f.y });   // counted only while a press can read it now: none once its whole worth no longer fits the hold
     if (f.kind === 's' && fs(key, f.id).left > 0) out.push({ k: 'slab', x: f.x, y: f.y });   // what lay under a pushed slab stays a takeable on its old tile until taken
-    if (f.kind === 'u' && cupFull(key, f)) out.push({ k: 'dew', x: f.x, y: f.y }); if (f.kind === 'b' && bushFull(key, f)) out.push({ k: 'fruit', x: f.x, y: f.y }); if (f.kind === 'j' && !fs(key, f.id).up) out.push({ k: 'beacon', x: f.x, y: f.y }); }
+    if (f.kind === 'u' && cupFull(key, f)) out.push({ k: 'dew', x: f.x, y: f.y }); if (f.kind === 'b' && bushFull(key, f)) out.push({ k: 'fruit', x: f.x, y: f.y, bush: true }); if (f.kind === 'j' && !fs(key, f.id).up) out.push({ k: 'beacon', x: f.x, y: f.y }); }
   if (live) { for (const q of live.fr) if (see(q.x, q.y) || q.put) out.push({ k: 'fruit', x: q.x, y: q.y }); for (const q of live.tf) if (see(q.x, q.y)) out.push({ k: 'tuft', x: q.x, y: q.y }); }
   return out;
 }
 function leftCounts(c) { const n = Object.fromEntries(FINDS.map(k => [k, 0])); for (const it of leftItems(c)) n[it.k]++; return n; }
 function leftTotal(c) { return leftItems(c).length; }
+function barItems(c) { return [...leftItems(c), ...leftItemsAll(c).filter(i => i.k === 'fruit')]; }   // what the bottom line counts: what ✓ takes: the finds, and fruit in sight (a bush that shows it, or on the ground; design 4bc143, a21637)
 // What is left, each kind with the way to its nearest one from where you stand: "a pod east, a warm stone north-west".
 const LEFT_WORDS = { pod: ['a pod', 'pods'], charge: ['a charged stone', 'charged stones'], warm: ['a warm stone', 'warm stones'], dew: ['a full cup', 'full cups'], tuft: ['a tuft', 'tufts'], strike: WORDS.strike.left, slab: ['a pushed slab', 'pushed slabs'], fruit: ['fruit', 'fruit'], slabU: ['a slab to push', 'slabs to push'] };   // [copy] slab: editorial, bus 3d8754; fruit, slabUnpushed: editorial, bus 2dd0bb
 // The way to one takeable from where you stand: " close by", " west", " in the cave".
@@ -1562,7 +1563,7 @@ function wayTo(near, P) { const dx = near.x - P.x, dy = near.y - P.y;
   return near.cave ? ' in the cave' : cheb(near, P) <= 2 ? ' close by' : ' ' + (dirWord(dx, dy, Math.max(Math.abs(dx), Math.abs(dy))) || 'close by'); }
 // The nearest takeable in a place with its way ("a charge west"), or null.
 function nearestTake(c, P) {
-  const its = leftItems(c); if (!its.length || !P) return null;
+  const its = barItems(c); if (!its.length || !P) return null;
   const near = its.reduce((a, b) => cheb(a, P) <= cheb(b, P) ? a : b); return LEFT_WORDS[near.k][0] + wayTo(near, P);
 }
 // the Call's report also lists the fruit in sight (a full bush, fruit on the ground) and a slab not yet pushed; the pips and counts stay the finds'

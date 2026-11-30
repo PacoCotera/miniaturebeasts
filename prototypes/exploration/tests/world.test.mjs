@@ -743,12 +743,12 @@ test("the Call sign never joins another message; it is spent only when it is dra
 
 test("walk B2: after the find the band names the nearest takeable and its way, then how many more (1, 2 and 4 takeables); nothing left says so", () => {
   const p = inPlace(); p.run("FX.hintNote = null; exploreHere();");
-  const items = n => `leftItems = () => [${[0, 1, 2, 3].slice(0, n).map(k => `{ k: ['dew', 'pod', 'tuft', 'charge'][${k}], x: S.exp.patch.x - 4 - ${k}, y: S.exp.patch.y }`).join(", ")}];`;
+  const items = n => { const l = `[${[0, 1, 2, 3].slice(0, n).map(k => `{ k: ['dew', 'pod', 'tuft', 'charge'][${k}], x: S.exp.patch.x - 4 - ${k}, y: S.exp.patch.y }`).join(", ")}]`; return `leftItems = () => ${l}; leftItemsAll = () => ${l};`; };   // the bar reads leftItemsAll too: stub both so it counts only its own items
   p.run(items(1)); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west");
   p.run(items(2)); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west · 1 more to take");
   p.run(items(4)); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west · 3 more to take");
   assert.equal(p.run("placeLine(curLay(), S.exp.patch, true)"), "explored · 4 to take", "the short form keeps the count");
-  p.run("leftItems = () => [];"); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · nothing left to take");
+  p.run("leftItems = () => []; leftItemsAll = () => [];"); assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · nothing left to take");
 });
 
 test("fruit in hand: ✓ presses only on a stone, a rock or a tree; anything else that blocks is dimmed and spends nothing; a free tile puts it down", () => {
@@ -785,17 +785,27 @@ test("fruit in hand: ✓ presses only on a stone, a rock or a tree; anything els
   assert.equal(act().label, "Press fruit on the tree");
 });
 
-test("finds: fruit and an unlit beacon are not takes; a place with a full cup reads 1 to take, and is done once the cup is taken", () => {
+test("finds: an unlit beacon is not a take; a place with a full cup and fruit reads what ✓ takes (the bar counts fruit, bush or ground), and is done once the finds are taken", () => {
   const p = inPlace(); p.run("FX.hintNote = null; exploreHere(); S.pods = S.pods.filter(q => q.k !== S.exp.patch.key);");
   const at = (k, dx) => `{ k: '${k}', x: S.exp.patch.x - ${dx}, y: S.exp.patch.y }`;
+  const bush = dx => `{ k: 'fruit', bush: true, x: S.exp.patch.x - ${dx}, y: S.exp.patch.y }`;
+  // #287 "the bar counts what ✓ takes" (design 4bc143, a21637): ✓ picks up ground fruit and takes the fruit of a bush that shows it, so both count, one count for both; an unlit beacon does not
   p.run(`leftItemsAll = () => [${at('fruit', 3)}, ${at('fruit', 4)}, ${at('beacon', 5)}, ${at('dew', 6)}];`);
-  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · a full cup west", "only the cup counts");
-  assert.equal(p.run("leftTotal(curLay().cell)"), 1);
+  assert.equal(p.run("barItems(curLay().cell).length"), 3, "two ground fruit and the cup count, the beacon does not");
+  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · fruit west · 2 more to take");
+  assert.equal(p.run("leftTotal(curLay().cell)"), 1, "the finds' own count is unchanged");
   assert.equal(p.run("doneEmpty()"), false);
   p.run(`leftItemsAll = () => [${at('fruit', 3)}, ${at('beacon', 5)}];`);
+  assert.equal(p.run("barItems(curLay().cell).length"), 1, "ground fruit counts, the beacon does not");
+  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · fruit west");
   assert.equal(p.run("leftTotal(curLay().cell)"), 0);
-  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · nothing left to take");
   assert.equal(p.run("doneEmpty()"), true);
+  p.run(`leftItemsAll = () => [${bush(4)}, ${at('beacon', 5)}];`);
+  assert.equal(p.run("barItems(curLay().cell).length"), 1, "a fruiting bush counts the same, the beacon does not");
+  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · fruit west", "the bar reads the bush as one to take");
+  p.run(`leftItemsAll = () => [${at('beacon', 5)}];`);   // a bush with no fruit is not in the list (bushFull is false)
+  assert.equal(p.run("barItems(curLay().cell).length"), 0, "an unlit beacon and a bare bush count nothing");
+  assert.equal(p.run("placeLine(curLay(), S.exp.patch)"), "explored · nothing left to take");
 });
 
 // lock-playtest-world (owner 2026-11-10 20:18): the playtest seed list, the land version on the save, the three notice slots.
