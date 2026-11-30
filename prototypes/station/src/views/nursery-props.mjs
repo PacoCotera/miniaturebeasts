@@ -59,7 +59,7 @@ export function nurseryView(view, m, spec, req) {
   if (!rows.length) text(Sg.empty, Sh.empty.x, Sh.empty.baseline, Sh.empty.role, "l");
   const shown = rows.slice(first, first + Sh.visible), rowPics = shown.map((row, j) => {
     const k = first + j, g = rowGeometry(req, spec, Z, row, k, first, ring, { st }), y = g.y, kind = frameOf(row.species)?.species.name ?? "", fx = g.faces.length ? Sh.faces.x + g.faces.length * (Sh.faces.d + Sh.faces.gap) + 2 : Sh.title.x;
-    const title = row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
+    const title = row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
     text(title, fx, y + Sh.title.baseline, Sh.title.role, "l");
     const fit = (list) => { let l = list; while (l.length > 1 && row.kind === "pair" && fill(Sg.canLand, { words: words(l) }).length * 7.6 > Sh.pods.x - fx - 6) l = l.slice(0, -1); return l; }, ws = words(fit(row.words));   // the green words end before the pod picture (station step 8-5)
     text(row.kind === "pair" ? fill(Sg.canLand, { words: ws }) : ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, row.kind === "pair" ? Sh.known.greenRole : Sh.known.role, "l");
