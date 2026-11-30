@@ -19,7 +19,8 @@ test("the band's words: part explored for a place walked in, explored past the s
 
 test("the reach count stays the 60% count", () => {
   assert.match(html, /const EXPLORED_SHARE = \.6;/);
-  assert.equal(WORDS.reachLine(1, 23), "Explored 1 of 23 in reach");
+  assert.equal(WORDS.reachLine(1, 23), "Walked 1 of 23 in reach");   // loop-fix-menucount-1: the menu counts places walked, as the tally does
+  assert.match(html, /WORDS\.reachLine\(S\.exp \? \(S\.exp\.entered \|\| \[\]\)\.length : 0/);
 });
 
 test("the end tally counts places walked", () => {

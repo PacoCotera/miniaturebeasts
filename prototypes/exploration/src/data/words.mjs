@@ -7,7 +7,7 @@ export const WORDS = {
   explored: 'explored', left: 'nothing left to take', leftN: n => n + ' to take', moreN: n => n + ' more to take',
   nothingSeen: 'nothing in sight to take',
   band: { unexplored: 'not explored yet', part: 'part explored',podWaits: n => n === 1 ? '1 pod waits there' : n + ' pods wait there' },
-  reachLine: (n, total, tail) => 'Explored ' + n + ' of ' + total + (tail || ' in reach'),
+  reachLine: (n, total, tail) => 'Walked ' + n + ' of ' + total + (tail || ' in reach'),
   // taking things (✓ labels, at most 24 characters)
   takeDew: 'Take the dew',
   slabTake: { mat: 'Pick up the Essence', find: 'Pick up the find' },   // [copy] editorial (bus b3562f, row slab.take): ✓ on the old tile of a pushed slab, what lay under it; 19 characters max
