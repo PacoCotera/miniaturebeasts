@@ -37,12 +37,15 @@ test("no quarter is drawn on the reach view or the full map, whatever the veil l
 
 test("the reach line counts places explored, and the world turn never veils a place again", () => {
   const f = fixture(), run = f.run;
-  assert.match(run("reachLine()"), /^Explored 0 of \d+/);
+  assert.match(run("reachLine()"), /^Walked 1 of \d+/, "the start place is walked, as the tally counts it");
   assert.doesNotMatch(run("reachLine()"), /urvey|found/i);
   // lift a whole place, walk it, and see the count and the dot move
   run("S.seen.tile[S.exp.patch.key] = new Array(PH).fill(0x0fffffff); exploreHere();");
   assert.ok(run("explored(S.exp.pos)"), "the heart is found: the dot fills");
-  assert.match(run("reachLine()"), /^Explored 1 of \d+/);
+  assert.match(run("reachLine()"), /^Walked 1 of \d+/, "found is not walked: the line counts places walked, as the tally does");
+  run("S.exp.entered = S.exp.reach.slice(0, 3)");
+  assert.match(run("reachLine()"), /^Walked 3 of \d+/);
+  assert.equal(run("(S.exp.entered || []).length"), 3, "the end tally reads the same list");
   // a world turn with a storm everywhere and new arrivals: every lifted veil stays lifted
   const key = run("S.exp.patch.key"), before = JSON.stringify(plain(run("S.seen.tile")));
   run("worldTurn({ trail: [], storm: Array.from(G.comp).map((v, c) => v ? c : -1).filter(c => c >= 0) })");

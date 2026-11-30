@@ -1621,7 +1621,7 @@ function reachBehind() {
 }
 function reachCounts() { if (!S.exp) return Object.assign(cellCounts([]), { gated: 0, soft: 0, bank: 0 }); const cells = S.exp.reach.filter(c => !gatedCell(c)); return Object.assign(cellCounts(cells), { gated: S.exp.reach.length - cells.length }, reachBehind()); }
 const behindTail = rc => (rc.soft ? ' · ' + rc.soft + (rc.soft === 1 ? ' needs a rambler' : ' need a rambler') : '') + (rc.bank ? ' · ' + rc.bank + (rc.bank === 1 ? ' needs a digger' : ' need a digger') : '');
-function reachLine() { const rc = reachCounts(), tail = (rc.gated ? ' · ' + rc.gated + ' gated' : '') + behindTail(rc); return WORDS.reachLine(rc.found, rc.total, tail); }
+function reachLine() { const rc = reachCounts(), tail = (rc.gated ? ' · ' + rc.gated + ' gated' : '') + behindTail(rc); return WORDS.reachLine(S.exp ? (S.exp.entered || []).length : 0, rc.total, tail); }   // places walked: the same count the end tally reads (ex.entered), not the 60% count
 // A place is done when it is explored and no pod lies buried in it.
 const placeDone = c => explored(c) && !S.pods.some(p => p.k === String(c) && p.h);
 // A found place with nothing to take: ← leaves in one press (unless a Tuikis is settling and Wait matters).
