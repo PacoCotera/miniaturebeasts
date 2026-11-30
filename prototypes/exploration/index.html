@@ -7089,8 +7089,8 @@ function caseKey(k) {
   if (k === 'back') { if (end || !S.ui.from) S.phase = end ? 'menu' : 'setup'; else S.phase = S.ui.from; transition(); }
   else if (k === 'up' || k === 'down' || k === 'left' || k === 'right') caseMove(k);
   else if (k === 'confirm') {
-    if (end && canSend() && sealsCrate(S.exp) && tallyElapsed() < TALLY_MS) { S.ui.tally.at = NOW - TALLY_MS; S.ui.tally.seen = tallyTotals(); }   // ✓ while it counts: skip to the end of the tally (the settle chord sounds on the next frame); the next ✓ ends the expedition
-    else if (end) { if (canSend()) { S.ui.lastPos = S.exp.pos; endExpedition('sent'); } else { fxMsg(PRESS_TEXT.endFar(sendHint()), 3); FX.bumpAt = NOW; } }
+    // ✓ on the End card ends at once, also while the count-up runs (design 11-29: the first ✓ ends; it skips the count and ends)
+    if (end) { if (canSend()) { S.ui.lastPos = S.exp.pos; endExpedition('sent'); } else { fxMsg(PRESS_TEXT.endFar(sendHint()), 3); FX.bumpAt = NOW; } }
     else { const t = caseThing(caseSel(caseCells())), en = caseEntry(t.thing); if (en) { S.ui.logDay = en.di; S.ui.logTop = en.ri; S.ui.logMark = null; S.phase = 'log'; transition(); } }   // its page in the Log, opened on that entry
   }
 }

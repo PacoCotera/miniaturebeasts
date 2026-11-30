@@ -1431,9 +1431,19 @@ for (const size of SIZES) {
     const g2 = await open(size, "end-tally-172");
     try {
       await toCase(g2);
-      await g2.press("confirm", 100, 300);                  // one ✓ while it counts: skips to the end, does not end the expedition
-      assert.equal((await g2.where()).phase, "cargo", "one ✓ during the count leaves the Case open");
+      await g2.press("confirm", 100, 300);                  // one ✓ while it counts: ends the expedition at once (design 11-29, loop-playthrough-4 break 8)
+      assert.notEqual((await g2.where()).phase, "cargo", "one ✓ during the count ends the expedition: the Case is gone");
     } finally { await g2.ctx.close(); }
+  });
+  // OWNER 2026-11-29 14:2x ("test the game, and make sure it's playable. complete the loop."), design's ruling 11-29 20:23: a ✓ on the End card that shows nothing is a bug; the first ✓ ends at once.
+  // Save end-confirm-522 (loop-playthrough-4, 522x935 fresh, standing on the End card). Played: one ✓; the card is gone (the expedition ended), at both phone sizes.
+  it(`end-confirm: the first ✓ on the End card ends the expedition [${tag}]`, async () => {
+    const g = await open(size, "end-confirm-522");
+    try {
+      assert.equal((await g.where()).phase, "cargo", "the case is reached: he stands on the End card");
+      await g.press("confirm", 100, 300);
+      assert.notEqual((await g.where()).phase, "cargo", "the first ✓ ended the expedition");
+    } finally { await g.ctx.close(); }
   });
 }
 
