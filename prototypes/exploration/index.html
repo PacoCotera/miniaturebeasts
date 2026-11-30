@@ -6142,6 +6142,7 @@ function targetLine() {
   const ex = S.exp; if (ex.cargo.pods.length || ownPodLying()) return null;
   const b = metBest(), rec = b && S.seenAt && S.seenAt[String(b.id)]; if (!rec) return null;
   const numeric = k => /^\d+$/.test(String(k)), P = S.phase === 'patch' ? ex.patch : null;
+  if (P && placeHave(P.key)) { const lv = ex.live[P.key], c = lv && lv.cr.find(q => String(q.id) === String(b.id)); if (c && !c.hide && !awayFrom(c, P) && inSight(c.x, c.y)) return null; }   // she is in sight now: "last seen" is only for one out of sight, so the row keeps the goal's own words
   let dx = null, dy = null;
   if (P && rec.k === P.key) { dx = rec.x - P.x; dy = rec.y - P.y; }
   else if (numeric(rec.k) && (P ? numeric(P.key) : true)) { const a = cxy(+rec.k), c = cxy(P ? +P.key : ex.pos); dx = a.x - c.x; dy = a.y - c.y; }
