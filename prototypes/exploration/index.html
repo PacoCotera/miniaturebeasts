@@ -903,7 +903,7 @@ function teachStep() {
   if (S.phase === 'place') return T.place;
   if (S.phase === 'map') return ex.cargo.pods.length && ex.pos === ex.start ? T.endHere : T.go;
   const P = S.phase === 'patch' ? ex.patch : null; if (!P) return '';
-  { const np = S.pods.find(p => isNightPod(p) && p.k === P.key && !p.h && isSeen(P.key, p.x, p.y)); if (np && !ex.cargo.pods.some(isNightPod) && !S.found.includes('teach:nightpod')) return WORDS.pod.podTeach(np.nm); }   // her pod in sight: the line names her, never the built line for a pod (once per save: spent when she is taken up)
+  { const np = S.pods.find(p => isNightPod(p) && p.k === P.key && !p.h && isSeen(P.key, p.x, p.y)); if (np && !ex.cargo.pods.some(isNightPod) && !S.found.includes('teach:nightpod')) { const f = frontOf(P), o = occupant(P.key, f.x, f.y, 'player'); return o && o.type === 'pod' && isNightPod(o.p) ? WORDS.pod.podTeach(np.nm) : WORDS.pod.line(np.nm); } }   // "✓ takes her up" only while her pod is the tile in front (where ✓ reads Take her up); from afar ✓ is Face the pod, so the line is just hers (loop-fix-takeup-1)   // her pod in sight: the line names her, never the built line for a pod (once per save: spent when she is taken up)
   if (!ex.cargo.pods.length) { if (podShown(P.key)) return T.pod;   // her own pod, in sight
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
