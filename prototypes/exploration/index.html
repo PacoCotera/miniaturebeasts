@@ -6125,7 +6125,7 @@ function drawHUD() {
 function drawTop(title, right) {
   R(0, 0, SCR_W, HUD_H, C.ink); R(0, HUD_H - 1, SCR_W, 1, C.night);
   text(title, 10, 9, C.bone); const rx = drawStatus(SCR_W - 6);
-  if (right) { const room = rx - 30 - textW(title), r = Array.isArray(right) ? right.find(s => textW(s, 2) <= room) || right[right.length - 1] : right; text(clipText(r, room, 2), rx, 9, C.mist, 2, 'right'); }
+  if (right) { const room = rx - 12 - textW(title), r = Array.isArray(right) ? right.find(s => textW(s, 2) <= room) || right[right.length - 1] : right; text(clipText(r, room, 2), rx, 9, C.mist, 2, 'right'); }
   return rx;
 }
 // The goal line: the Companion's top band, on the walk screens before the first pod is home, then the Station's goal. On the opening and the ended-card it
@@ -7128,7 +7128,7 @@ function drawCargo() {
     [0, 1, 2].forEach(i => { const lab = TW.word(i, shown[i]), x = 50 + i * 120, rose = tot[i] > 0 && e > TALLY_SEG[i][0] && e < TALLY_SEG[i][1] + 200;
       text(String(shown[i]), x, 438, C.soil, 3); text(lab, x + textW(String(shown[i]), 3) + 8, 446, C.bark);
       if (rose) brackets(x - 4, 434, textW(String(shown[i]), 3) + 8, 28, C.orange); });
-    text(clipText(sealPreview()[0] || '', 350, 2), 50, 478, C.bark);
+    wrapText(sealPreview()[0] || '', 350, 2).slice(0, 2).forEach((l, i) => text(l, 50, 466 + i * 18, C.bark));   // the seal line wraps inside the panel (it grows with her name), never cut at the edge
     return; }
   const th = caseThing(cur); if (cur.k !== 'crate') caseString(30, cur.y + cur.h / 2, 30, 432, C.soil);
   caseString(30, 432, 50, 432, C.soil);
