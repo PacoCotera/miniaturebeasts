@@ -66,6 +66,7 @@ WORDS.ease = {
   stayHeard: n => n ? n + ' looked up · you stayed too long' : 'It looked up · you stayed too long',
   keep: 'Keep still',   // the ✓ label that holds
   hold: { habit: 'Kept still · one beat', ten: 'Kept still · ten light gone', ease: 'Kept still · its ease changed', tell: 'Kept still · something is starting', weather: 'Kept still · the weather turned', part: 'Kept still · the day turned', over: 'Kept still · the day ends', warn: 'Kept still · lightning is warned', plate: 'Kept still · a plate was lost' },
+  stormWhy: name => name + ' shelters from the storm',   // [copy] the ✓ line while a named Loika plays her shake-off habit in a storm (design 11-29 bus 455a12); editorial's wording to confirm
   keepTo: part => 'Keep still · until ' + part,   // [copy] at camp by day a hold runs to the next part of day
   waitTo: part => 'Wait · until ' + part,   // [copy] the menu's Wait at camp by day
   ctx: 'keep still, and see what it does',
