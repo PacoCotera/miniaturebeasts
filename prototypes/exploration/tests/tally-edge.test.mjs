@@ -37,4 +37,5 @@ test("the tally's seal line wraps inside the panel, whole", () => {
     assert.equal(ls.join(" "), line, "every word is kept");
   }
   assert.ok(/wrapText\(sealPreview\(\)\[0\]/.test(PAGE), "the tally draws it wrapped");
+  assert.ok(/text\(l, 50, 463 \+ i \* 16, C\.bark\)/.test(PAGE), "the two lines sit at y 463 / 479, clear of the panel's bottom rule");
 });
