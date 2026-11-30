@@ -3121,6 +3121,7 @@ function awardMoment(c, kind) {
 const fedToday = c => !!c.ind && !!S.day && !!spOf(c.sp).eats && !!habDay()['fed:' + c.id];
 const herTakes = c => !!c.ind && (c.ease | 0) === 0 && !c.hb && !sleeperOf(c) && (hearLineOf(c) || {}).left > 0;
 function herFruitAction(c) {
+  if (c.hb && c.hb.k === 'shake' && nameNow(c) && S.exp && stormRain(cxy(S.exp.pos).x)) return { label: WORDS.ease.stormWhy(nameNow(c)), run: () => keepStill(c) };   // in a storm her habit is sheltering: ✓ stays keep still, and the line says why she takes no food
   if (c.hb || sleeperOf(c) || fedToday(c)) return { label: campLabel(WORDS.ease.keep, WORDS.ease.keepTo), run: () => keepStill(c) };   // fed today there is nothing to offer: ✓ keeps still
   if (herTakes(c)) return { label: WORDS.fruit.offer, run: () => offer(c) };
   if (inSight(c.x, c.y)) return { label: WORDS.fruit.offer, run: () => offerHold(c) };   // ears up or watching: Offer fruit holds still until she is at ease, then she takes it
