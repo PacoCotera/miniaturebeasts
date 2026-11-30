@@ -643,6 +643,22 @@ for (const size of SIZES) {
       assert.ok(m2.r >= 0.8, `the Case's cradle shows the signed 32x18 cut (correlation ${m2.r.toFixed(3)})`);
     } finally { await g.ctx.close(); }
   });
+  // loop-fix-nightpod-1 (OWNER 11-29 14:2x "complete the loop"; DESIGN rule since pod-sleep-fix: a Loika fed today closes into her pod at nightfall wherever she stands, he need not be at her bed; only he wakes her).
+  // pod-night-far-dusk is loop-playthrough-3's 522x935-b-dusk save: Ash fed on day 1 in the meadow's east pocket, the hero 13 to 18 tiles from her, dusk. Held ✓ (keeping still) to nightfall: her pod is closed.
+  if (size.w === 522) it(`s22c fed Loika far from the hero, not at her bed: her pod is closed at nightfall [${tag}]`, async () => {
+    const g = await open(size, "pod-night-far-dusk");
+    try {
+      let s = await podState(g);
+      console.log("# s22c start " + JSON.stringify(s));
+      await g.shot("s22c-start");
+      assert.ok(s.pods === 0 && s.slept === 0, "the case is reached: dusk, fed, nothing asleep yet " + JSON.stringify(s));
+      const t0 = s.spent;
+      s = await holdUntil(g, (q) => q.spent >= 560 || q.pods >= 1);
+      console.log("# s22c night " + JSON.stringify(s) + " from " + t0);
+      await g.shot("s22c-night");
+      assert.ok(s.pods === 1 && s.slept === 1, "nightfall: her pod is on the ground, she was not 'woken · no pod tonight' " + JSON.stringify(s));
+    } finally { await g.ctx.close(); }
+  });
   if (size.w === 412) it(`s23 first light with her pod on the ground (OWNER 11-24): she wakes up on her bed, her pod gone from its tile [${tag}]`, async () => {
     const g = await open(size, "pod-sleep-night-b");   // made by presses on the same chain: night, her pod on the ground, the hero two tiles below it (✓ here would be the keep-still, not the take-up), light 596
     try {

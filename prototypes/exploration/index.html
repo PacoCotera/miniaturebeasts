@@ -1801,7 +1801,7 @@ function closeSleepers() {
     const w = S.cr.find(q => String(q.id) === id); if (!w || w.slept || w.home || !S.named || !S.named[id] || !fedToday({ ind: 1, id, sp: w.sp })) continue;
     const key = w.cv ? 'c' + w.c : String(w.c), live = ex.live[key], lay = layout(key), c = live && live.cr.find(q => String(q.id) === id); out.fed++;
     let at;
-    if (c) { if (!sleeperOf(c) || (c.ease | 0) >= 1) { out.woken.push(S.named[id]); continue; } at = { x: c.x, y: c.y }; }
+    if (c) { if ((c.ease | 0) >= 1) { out.woken.push(S.named[id]); continue; } at = { x: c.x, y: c.y }; }   // only he wakes her (ease: running, a Call in her hearing); not being at her bed is no cause (loop-fix-nightpod-1): her pod closes where she stands
     else { const ind = individualOf(w, lay), bed = ind && hauntStand(ind.hs.bed, hauntFree(lay, key, null)); if (!bed) continue; at = bed; }
     if (podAt(key, at.x, at.y, true)) at = freeAround(key, at.x, at.y, null) || at;   // her young's pod may lie at her bed: hers goes beside it
     S.pods.push({ id: 'n' + id, k: key, x: at.x, y: at.y, sp: w.sp, h: 0, g: groundName(lay.land, lay.cave), how: 'night', loika: String(id), nm: S.named[id], bx: at.x, by: at.y });   // bx, by: the tile of her bed, where she is "at her bed" at first light
