@@ -7126,8 +7126,8 @@ function drawCargo() {
     const TW = W.tally, tot = tallyTotals(), e = tallyElapsed(), shown = tallyShown(tot, e); tallySounds(shown, e);
     text(TW.title, 50, 415, C.bark);
     [0, 1, 2].forEach(i => { const lab = TW.word(i, shown[i]), x = 50 + i * 120, rose = tot[i] > 0 && e > TALLY_SEG[i][0] && e < TALLY_SEG[i][1] + 200;
-      text(String(shown[i]), x, 438, C.soil, 3); text(lab, x + textW(String(shown[i]), 3) + 8, 446, C.bark);
-      if (rose) brackets(x - 4, 434, textW(String(shown[i]), 3) + 8, 28, C.orange); });
+      text(String(shown[i]), x, 435, C.soil, 3); text(lab, x + textW(String(shown[i]), 3) + 8, 443, C.bark);
+      if (rose) brackets(x - 4, 431,textW(String(shown[i]), 3) + 8, 28, C.orange); });
     wrapText(sealPreview()[0] || '', 350, 2).slice(0, 2).forEach((l, i) => text(l, 50, 463 + i * 16, C.bark));   // the seal line wraps inside the panel (it grows with her name), never cut at the edge
     return; }
   const th = caseThing(cur); if (cur.k !== 'crate') caseString(30, cur.y + cur.h / 2, 30, 432, C.soil);
