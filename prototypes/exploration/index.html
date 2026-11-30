@@ -3732,7 +3732,8 @@ function creatureTick(c, X) {
     case 'seek': {
       const f = X.live.fr.find(q => q.id === c.fid);
       if (!f || (!c.grab && cheb(P, f) < keep - 1)) { c.st = 'idle'; c.grab = 0; break; }   // you came too close: it gives up for now (a Hiljan going for a shaken fruit ignores the back-off)
-      if (cheb(c, f) <= 1) { X.live.fr = X.live.fr.filter(q => q !== f); c.st = 'eat'; c.eat = 2; if (f.x !== c.x) c.face = Math.sign(f.x - c.x);
+      if (cheb(c, f) <= 1) { X.live.fr = X.live.fr.filter(q => q !== f); for (const o of X.live.cr) if (o !== c && o.st === 'seek' && o.fid === f.id) { o.st = 'idle'; o.grab = 0; }   // the others going for this fruit lose it now, not at their next turn: no fruit mark over a Loika that did not eat
+        c.st = 'eat'; c.eat = 2; if (f.x !== c.x) c.face = Math.sign(f.x - c.x);
         S.exp.stats.putFeeds++;
         fxMsg(X.away(c) ? 'Something ate the fruit ' + whereWord(X, c.x, c.y) : c.grab ? 'All at once, the ' + spName(c.sp) + ' grabs the fruit' : 'The ' + spName(c.sp) + ' is eating the fruit', 1);
         awardMoment(c, 'eat'); }
