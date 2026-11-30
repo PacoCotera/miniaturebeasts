@@ -893,6 +893,8 @@ function leadWay(P, lay) {
 const nearBy = (P, a) => a.map(f => ({ x: f.x, y: f.y, d: Math.abs(f.x - P.x) + Math.abs(f.y - P.y) })).sort((p, q) => p.d - q.d)[0] || null;
 const nearStrike = (P, lay) => nearBy(P, lay.feats.filter(f => f.kind === 'q' && !strikeFaded(f) && !strikeIsRead(P.key, f) && strikeGain(S.exp, lay, f) > 0 && isSeen(P.key, f.x, f.y) && onScreen(f.x, f.y)));
 const nearStone = (P, lay, any) => nearBy(P, lay.feats.filter(f => f.kind === 'k' && stoneCharge(P.key, f) > 0 && stoneSeen(P.key, f) && (any || onScreen(f.x, f.y))));   // any: the Face hint keeps main's scope, the nearest seen charged stone anywhere in the place
+// True when ✓ is the stone take now (patchAction reads and sets ACT_AT; it is put back).
+function stoneIsCheck() { const at = ACT_AT; try { const a = patchAction(); return !!a && a.label === 'Take the charge'; } finally { ACT_AT = at; } }
 // The one teaching line due now on the first walk, or '' (each line waits for its deed; the Station's goal takes over once the pod is home).
 function teachStep() {
   const T = FIRST_TEXT.teach, ex = S.exp;
@@ -906,7 +908,7 @@ function teachStep() {
     let c0 = ex.carry === 'fruit' ? indInSight() : null; if (c0 && !onScreen(c0.x, c0.y)) c0 = null; if (c0 && S.named && S.named[c0.id] && !S.found.includes('teach:eats')) return WORDS.pod.eatsTeach(S.named[c0.id]);   // fruit in hand, a named Loika in sight: once per save (spent at the feed)
     const w = loikaTeach(); if (w) return w; }   // the next deed with a named Loika, in her card's words
   { const sk = nearStrike(P, layout(P.key)), st = !ex.cargo.e ? nearStone(P, layout(P.key)) : null; if (sk && (!st || sk.d <= st.d)) return WORDS.strike.tile; }   // a strike mark nearer than any charged stone: the line names the mark and its Data, never the stone (design 11-29)
-  if (!ex.cargo.e && nearStone(P, layout(P.key))) return T.stone;   // only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
+  if (!ex.cargo.e && nearStone(P, layout(P.key)) && stoneIsCheck()) return T.stone;   // only while ✓ takes the stone, and a charged stone is on the screen: the line follows what ✓ does (not Offer fruit / Put down the fruit); only while a charged stone is on the screen: the line follows what is there, not a stone elsewhere in the place
   { const wl = whereTeach(P); if (wl) return wl; }   // where she comes, in a place with none
   if (!ex.cargo.pods.length) return '';   // nothing to take home yet: no line asks for the end
   return T.end;
