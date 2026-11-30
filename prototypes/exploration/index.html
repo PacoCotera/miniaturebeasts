@@ -3910,7 +3910,7 @@ function endExpedition(reason) {
   if (!explored && !dug && !night && !ex.nights) {   // nothing explored (and no night passed: a night turned the world): nothing sealed, and the finds stay in the hold (a break loses them); only the night's end turns the world
     rep.waited = true; S.hold = broke || holdEmpty(ex.cargo) ? null : ex.cargo; logEv('Expedition ended · nothing explored · the world waits');
     sealedScreen(); return; }
-  S.expN++;   // the number counts expeditions (an outing that explored or dug, at a camp or at night), not world turns: the next set-out is one more
+  if (!(night && !explored && !dug && holdEmpty(ex.cargo))) S.expN++;   // the number counts expeditions (an outing that explored or dug, at a camp or at night), not world turns: the next set-out is one more. The night's end that a late set-out runs first at the Station (dry set-out, then the end) is no expedition: it explored nothing and carries nothing, so it does not count (loop-playtest-8 break 1: 1, 3, 5)
   S.lastEntered = (ex.entered || []).slice(); S.lastTrail = { cells: ex.trail.slice(), turn: S.turn + 1 };
   if (explored || dug) S.trips = tripsWith(S.trips, tripRecord(ex, S.carried));   // this expedition is a trip for the Station
   let turned = { lines: [], ev: [], arrived: { young: [], bloom: -1, charged: [] } };   // a camp: the day waits, the world does not turn
