@@ -45,32 +45,35 @@ const cr = (id, sp = 0) => ({ id, sp, x: 1, y: 1 });
 
 test("an act pays 1 Data for certain, with the Data shown in the message; no first-time bonus", () => {
   const t = trip();
-  t.awardMoment(cr(1, 0), "eat"); t.awardMoment(cr(2, 1), "settle");
-  assert.equal(t.ctx.S.exp.cargo.d, 2);
-  assert.deepEqual(plain(t.notes), ["+1 Data · the Loika ate your fruit", "+1 Data · the Tuikis settled"]);
+  t.awardMoment(cr(2, 1), "settle");
+  assert.equal(t.ctx.S.exp.cargo.d, 1);
+  assert.deepEqual(plain(t.notes), ["+1 Data · the Tuikis settled"]);
+  t.awardMoment(cr(1, 0), "eat");   // loop-fix-nonloika-1: eating the fruit pays no Data (walkthrough p-2a)
+  assert.equal(t.ctx.S.exp.cargo.d, 1, "eating pays nothing");
+  assert.equal(t.notes.at(-1), "The Loika ate your fruit");
   assert.ok(!/first time/.test(source("awardMoment")), "the +2 first-time rule is gone");
 });
 
 test("once per creature per act per expedition: a repeat pays nothing, a different act or creature pays", () => {
   const t = trip();
-  t.awardMoment(cr(1), "eat"); t.awardMoment(cr(1), "eat");
+  t.awardMoment(cr(1), "settle"); t.awardMoment(cr(1), "settle");
   assert.equal(t.ctx.S.exp.cargo.d, 1, "the same creature, the same act");
-  t.awardMoment(cr(1), "settle"); assert.equal(t.ctx.S.exp.cargo.d, 2, "another act on it");
-  t.awardMoment(cr(2), "eat"); assert.equal(t.ctx.S.exp.cargo.d, 3, "another creature");
+  t.awardMoment(cr(1), "eat"); assert.equal(t.ctx.S.exp.cargo.d, 1, "eating pays none");
+  t.awardMoment(cr(2), "settle"); assert.equal(t.ctx.S.exp.cargo.d, 2, "another creature");
   assert.equal(t.ctx.S.exp.moments.length, 3);
 });
 
 test("no trip ceiling: ten acts on a trip pay ten; with the hold full an act pays 0 and the line says so", () => {
   const t = trip();
-  for (let i = 1; i <= 10; i++) t.awardMoment(cr(i), "eat");
+  for (let i = 1; i <= 10; i++) t.awardMoment(cr(i), "settle");
   assert.equal(t.ctx.S.exp.cargo.d, 10, "no ceiling of 8");
   assert.equal(t.ctx.S.exp.dAct, 10);
-  for (let i = 11; i <= 20; i++) t.awardMoment(cr(i), "eat");
+  for (let i = 11; i <= 20; i++) t.awardMoment(cr(i), "settle");
   assert.equal(t.ctx.S.exp.cargo.d, 20, "the hold takes 20");
-  t.awardMoment(cr(99), "eat");
+  t.awardMoment(cr(99), "settle");
   assert.equal(t.ctx.S.exp.cargo.d, 20, "nothing paid with the hold full");
-  assert.equal(t.notes.at(-1), "The Loika ate your fruit · " + WORDS.creature.holdFull, "the act works; the line says the hold is full");
-  assert.ok(t.ctx.S.exp.momented["99:eat"], "the act counts as done");
+  assert.equal(t.notes.at(-1), "The Loika settled · " + WORDS.creature.holdFull, "the act works; the line says the hold is full");
+  assert.ok(t.ctx.S.exp.momented["99:settle"], "the act counts as done");
 });
 
 test("nothing is left to chance: the act code reads no random source", () => {
@@ -80,10 +83,10 @@ test("nothing is left to chance: the act code reads no random source", () => {
 test("the Data is shown in advance on the creature's line: open, full, paid, and nothing for an unknown creature", () => {
   const t = trip({ S: { known: [0, 1], exp: { cargo: { e: 0, d: 0, s: 0, pods: [] }, moments: [], momented: {} } }, spOf: sp => ({ eats: sp === 0, settle: sp === 1 ? "burrow" : null }) });   // L2b: a settler is a kind with a `settle` rule (the Tuikis's is its burrow)
   const names = ["actTag"], tag = vm.runInContext(source("actTag") + ";actTag", t.ctx);
-  assert.equal(tag(cr(1, 0)), " · +1 Data", "an eater: the feed is open");
+  assert.equal(tag(cr(1, 0)), "", "an eater: eating pays no Data, so nothing is promised");
   assert.equal(tag(cr(2, 1)), " · +1 Data", "a Tuikis: the settle is open");
   assert.equal(tag(cr(3, 2)), "", "an unidentified species leaks nothing");
-  t.awardMoment(cr(1, 0), "eat"); assert.equal(tag(cr(1, 0)), "", "paid: nothing more is promised");
-  t.ctx.S.exp.cargo.d = 20; assert.equal(tag(cr(4, 0)), " · " + WORDS.creature.holdFull, "the hold full: the line says so");
+  t.awardMoment(cr(2, 1), "settle"); assert.equal(tag(cr(2, 1)), "", "paid: nothing more is promised");
+  t.ctx.S.exp.cargo.d = 20; assert.equal(tag(cr(4, 1)), " · " + WORDS.creature.holdFull, "the hold full: the line says so");
   assert.match(PAGE, /ctx = \[dietLine\(o\.c\.sp, true\) \+ actTag\(o\.c\)/, "the facing line carries it");
 });

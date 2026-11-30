@@ -3114,6 +3114,10 @@ function awardMoment(c, kind) {
   if (kind === 'eat' && c.ind) {   // feeding a named Loika sets "fed" for the day and gives no Data; she is fed once a day and tonight she sleeps in her pod
     if (!habDay()['fed:' + c.id]) bookEv('fed', c, WORDS.fruit.log(habName(c)));   // the Log keeps one line a day, under her name
     habDay()['fed:' + c.id] = 1; if (!S.found.includes('teach:eats')) S.found.push('teach:eats'); ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + habName(c) + ' fed'); fxMsg(WORDS.habit.fed(habName(c)), 3); return; }
+  if (kind === 'eat') {   // walkthrough p-2a "No Data for it" and "Goes: Data for feeding": any creature may eat the fruit, none pays Data (loop-playtest-10 break 1)
+    ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + spName(c.sp) + ' eat');
+    if (!c.grab) fxMsg(cap('the ' + spName(c.sp) + ' ate your fruit'), 2);   // [copy] no Data in it; the grab line already says it for a grab
+    return; }
   const got = ex.cargo.d < CAP ? addMat('d', ACT_DATA, c.x, c.y) : 0;   // a full hold takes nothing; the line below says so
   ex.dAct = (ex.dAct || 0) + got;   // counts, for the end report
   ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + spName(c.sp) + ' ' + kind + ' · +' + got + ' Data' + (got ? '' : ' (hold full)'));
@@ -7496,7 +7500,7 @@ function noteSigns() {
 // when it is full, nothing once the act is paid. An unidentified creature says nothing (no act leaks).
 function actTag(c) {
   const ex = S.exp, sp = c.sp, kind = !S.known.includes(sp) || !ex ? null : spOf(sp).eats ? 'eat' : spOf(sp).settle ? 'settle' : null;
-  if (!kind || actDone(ex, c, kind)) return '';
+  if (!kind || kind === 'eat' || actDone(ex, c, kind)) return '';   // eating pays no Data (walkthrough p-2a)
   return ex.cargo.d < CAP ? ' · +' + ACT_DATA + ' Data' : ' · ' + WORDS.creature.holdFull;
 }
 function dietLine(sp, long) {
