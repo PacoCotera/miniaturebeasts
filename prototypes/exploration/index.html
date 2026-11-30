@@ -1472,19 +1472,17 @@ function walkSeen() {
 }
 const walkRadius = (lay, x, y) => lay.raisedFn && lay.raisedFn(x, y) ? WALK_R_HIGH : WALK_R;   // height lets you see further: plain seeing, six tiles on raised land (the arrival picture warmed ahead lifts the same)
 function stoneSeen(key, f) { return key[0] === 'c' ? !!fs(key, f.id).sn : isSeen(key, f.x, f.y); }
-// A place is explored when you have walked most of it (checkWalked): the reach dot fills then.
+// A place is explored when you have walked in it (checkWalked): the reach dot fills then.
 function explored(c) { return !!S.seen.been[c] && walkedCell(c); }
 // ---------- Explored places (generator 7: nothing in a place is picked by the page; the land holds what it holds) ----------
-// A place is explored when you have walked most of it: its veil is lifted over EXPLORED_SHARE of its walkable ground (S.seen.walked keeps that mark). The reach dot fills quietly then:
+// A place is explored once you have walked in it: its veil is lifted where you stand (S.seen.walked keeps that mark). The reach dot fills quietly then:
 // no card, no sound, nothing paid. Checked after every lift (walkSeen, the Call).
-const EXPLORED_SHARE = .6;   // [tune]
 const walkedCell = c => seenWalked(S.seen, c);
 const placeLand = lay => cap(placeName(lay));
 function checkWalked() {
   const ex = S.exp, P = ex && ex.patch; if (!P || P.key[0] === 'c') return;
   const lay = layout(P.key), c = lay.cell; if (walkedCell(c)) return;
-  if (!S.seen.tile[P.key]) return;
-  if (seenShare(S.seen, lay) < EXPLORED_SHARE) return;
+  if (!S.seen.tile[P.key]) return;   // a place walked into counts as explored once he has walked in it, as the end tally's "1 place" says (loop-playthrough-5 break 5)
   markWalked(S.seen, c); ex.stats.explored = (ex.stats.explored || 0) + 1; logEv('Explored a place');
 }
 // ---------- Seeing the place (walk slice W§4): the arrival look and Look over the place ----------
