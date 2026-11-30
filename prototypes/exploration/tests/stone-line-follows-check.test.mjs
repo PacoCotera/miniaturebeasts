@@ -14,6 +14,23 @@ function setup() {
   return run;
 }
 
+test("no fruit, a charged stone on the screen, not facing it (✓ 'Face the stone'): the line still leads to the stone", () => {
+  const run = setup();
+  const res = run(`(() => { const P = S.exp.patch, out = []; S.exp.carry = null;
+    const spots = [[T.f.x - 1, T.f.y, 'down'], [T.f.x - 1, T.f.y, 'left'], [T.f.x + 1, T.f.y, 'right'], [T.f.x, T.f.y + 2, 'down']];
+    for (const [x, y, d] of spots) { P.x = x; P.y = y; P.dir = d; if (!passable(0) && false) continue; out.push([x, y, d, onScreen(T.f.x, T.f.y), patchAction().label, teachStep()]); } return out; })()`);
+  let n = 0;
+  for (const [, , , on, label, line] of res) { if (!on || label !== "Face the stone") continue; n++; assert.equal(line, FIRST_TEXT.teach.stone, "not facing, no fruit: the stone's line"); }
+  assert.ok(n >= 1, "at least one not-facing spot read 'Face the stone': " + JSON.stringify(res));
+});
+
+test("fruit in hand, facing the stone: ✓ takes the charge and the line stays", () => {
+  const run = setup();
+  run("S.exp.carry = 'fruit'");
+  assert.equal(run("patchAction().label"), "Take the charge");
+  assert.equal(run("teachStep()"), FIRST_TEXT.teach.stone);
+});
+
 test("fruit in hand, a charged stone on the screen: the line is not the stone's while ✓ is the fruit's", () => {
   const run = setup();
   assert.equal(run("patchAction().label"), "Take the charge", "facing the stone ✓ takes it");
