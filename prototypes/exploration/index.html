@@ -986,7 +986,10 @@ function loikaTeach() {
   if (ct && (ct.ease | 0) < 3 && firstWalk() && S.exp.carry !== 'fruit' && S.named && S.named[ct.id] && spOf(ct.sp).eats && !S.found.includes('teach:eats')) { const n = S.named[ct.id], long = WORDS.pod.fruitTeach(n); return long.length <= 44 ? long : WORDS.pod.fruitTeachShort(n); }   // a named Loika met, no fruit in hand: where the food comes from (spent at her first feed); the editor's words
   const cd = c && habCardNext(c); return cd ? habName(c) + ' · ' + cd : '';
 }
-const waysLine = b => b ? FIRST_TEXT.goal.feed(b.name) : FIRST_TEXT.goal.find;
+// her pod in sight (the pod of a Loika who sleeps here, in this place and on screen): the goal and target line name her, not the one he was following
+const podInSightOf = () => { const P = S && S.exp && S.phase === 'patch' ? S.exp.patch : null, p = P && S.pods.find(q => q.how === 'night' && !q.h && q.loika && String(q.k) === String(P.key) && inSight(q.x, q.y)); return p && S.named && S.named[p.loika] ? { id: String(p.loika), name: S.named[p.loika] } : null; };
+const herFed = b => { const w = S.cr.find(q => String(q.id) === String(b.id)); return !!w && fedToday({ ind: 1, id: b.id, sp: w.sp }); };   // fed today: the line stops asking to feed her
+const waysLine = b => b ? (herFed(b) ? b.name : FIRST_TEXT.goal.feed(b.name)) : FIRST_TEXT.goal.find;
 const dockHasPod = () => S.bay.some(c => (c.pods || []).length) || !!(S.report && S.report.sealed && (S.report.sealed.pods || []).length) || !!(S.hold && (S.hold.pods || []).length);
 // The goal line: the first walk's own before the first pod is home, then the Station's goal as the dock state carries it. '' when there is none to show.
 function goalLine() {
@@ -995,7 +998,7 @@ function goalLine() {
     if (!ex && (S.bay.length || (S.phase === 'sealed' && S.report && S.report.sealed))) return dockHasPod() ? G1.dock : G1.dockFinds;
     if (ex && ex.cargo.pods.length) return G1.home;
     const op = ownPodLying(); if (op) return G1.pod(op.of);
-    return waysLine(metBest()); }
+    return waysLine(podInSightOf() || metBest()); }
   // after the first expedition only the Station's Companion part shows; a Station step gives no line, and no band
   const g = RT.caddy && RT.caddy.goal; if (!g) return ''; if (typeof g === 'string') return g; return g.companion ? g.companion.text || '' : '';
 }
@@ -6140,7 +6143,7 @@ const goalBandOn = () => !!S && (S.phase === 'map' || (S.phase === 'patch' && !S
 const TARGET_TEXT_W = SCR_W - 28 - 8 - 9 - 4;   // the goal band's text width: words at x 28, the arrow's 9 px and its margins at the right; drawGoalBand clips to it and targetLine's fits() reads it
 function targetLine() {
   if (!HUD.ok || !S || !S.exp || RT.readOnly || !firstWalk()) return null;
-  const ex = S.exp; if (ex.cargo.pods.length || ownPodLying()) return null;
+  const ex = S.exp; if (ex.cargo.pods.length || ownPodLying() || podInSightOf()) return null;   // her pod in sight counts as her in sight: the goal's name line stands
   const b = metBest(), rec = b && S.seenAt && S.seenAt[String(b.id)]; if (!rec) return null;
   const numeric = k => /^\d+$/.test(String(k)), P = S.phase === 'patch' ? ex.patch : null;
   if (P && placeHave(P.key)) { const lv = ex.live[P.key], c = lv && lv.cr.find(q => String(q.id) === String(b.id)); if (c && !c.hide && !awayFrom(c, P) && inSight(c.x, c.y)) return null; }   // she is in sight now: "last seen" is only for one out of sight, so the row keeps the goal's own words
