@@ -2007,7 +2007,8 @@ function easeLoika(c, X) {
   // holding her own food, his walking (creep) steps toward a named Loika at ease 0 are not heard; running (walk gait), a Call and any other noise still count
   const fruitSteps = S.exp.carry === 'fruit' && X.noise === 'creep' && X.prevP && cheb(P, c) <= cheb(X.prevP, c);
   const offering = S.exp.offerHold === c.id;   // Offer fruit is a keep-still hold: his presence does not raise her ease, and it falls as when he is away
-  if (X.moved && c.st !== 'eat' && !fruitSteps) heard = easeHeardAt(env, c, P.x, P.y, X.noise === 'walk' ? 'walk' : 'creep', w);
+  const fedCreep = fedToday(c) && X.noise === 'creep';   // fed today (loop-fix-nopod-1): his creeping steps never wake her, near or far, so her pod closes at nightfall; running (walk gait) and a Call still count
+  if (X.moved && c.st !== 'eat' && !fruitSteps && !fedCreep) heard = easeHeardAt(env, c, P.x, P.y, X.noise === 'walk' ? 'walk' : 'creep', w);
   if (!heard && !fruitSteps && !offering && !fedToday(c) && stayTick(env, c, P)) { heard = true; e5.crowded++; }
   else if (heard && cheb(P, c) > 2) c.crowd = 0;
   if (heard) RT.ringHeard = NOW;   // the carry ring turns to its heard frame for a beat
