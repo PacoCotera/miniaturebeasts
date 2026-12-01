@@ -1,0 +1,116 @@
+// The words of step 7, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
+// strings out, no LVGL call, so the parity check reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint); the words are data/end-words.mjs's.
+import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, MSG_END_FAR } from '../data/end.mjs';
+import { BAY } from '../data/cargo.mjs';
+import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
+import {
+  WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
+  WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_HABITS, WORD_SEALED, WORD_EXPEDITION,
+  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
+} from '../data/end-words.mjs';
+
+// "Start · north" in a place, "Start · about 3 cells" on the reach view (way 0): where the flag lies.
+export function end_lines_hint(way, cells) {
+  if (way > 0) return WORD_START + ' · ' + WORD_WAYS[way];
+  return WORD_START + WORD_ABOUT + cells + (cells === 1 ? WORD_CELL_ONE : WORD_CELL_MANY);
+}
+
+// The message box when End is pressed away from the start.
+export function end_lines_far(st) {
+  return st.msg_kind === MSG_END_FAR ? WORD_FAR + end_lines_hint(st.msg_a, st.msg_b) : '';
+}
+
+// What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so the pods-only form is never shown.
+export function end_lines_hold(pods, join, alone) {
+  if (pods === 0) return alone;
+  return WORD_NUM_SMALL[pods] + (pods === 1 ? WORD_POD_ONE : WORD_POD_MANY) + join + WORD_SUPPLIES;
+}
+
+// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in the Bay.
+export function end_lines_preview(branch, pods, bay_n, out) {
+  out.length = 0;
+  if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
+  if (branch === END_FULL) { out.push(WORD_FULL_BAY[0], WORD_FULL_BAY[1]); return; }
+  if (branch === END_EMPTY) return;
+  out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY, WORD_SEALS_TAIL);
+}
+
+// The tally's word for a count: one pod, two pods.
+export function end_lines_tally_word(i, n) {
+  return n === 1 ? WORD_TALLY_ONE[i] : WORD_TALLY_MANY[i];
+}
+
+// The sealed screen's top bar: "Expedition 1 ended".
+export function end_lines_title(n) {
+  return WORD_ENDED[0] + n + WORD_ENDED[1];
+}
+
+function plural(n, words) {
+  return n + (n === 1 ? words[0] : words[1]);
+}
+
+// "2 days · 3 places walked · 1 habit noted": what the days gave (a part that is none is left out).
+export function end_lines_gave(rep) {
+  let s = '';
+  if (rep.days > 0) s = plural(rep.days, WORD_DAYS);
+  if (rep.places > 0) s += (s === '' ? '' : ' · ') + plural(rep.places, WORD_PLACES);
+  if (rep.habits > 0) s += (s === '' ? '' : ' · ') + plural(rep.habits, WORD_HABITS);
+  return s;
+}
+
+// "+0 Data · starter place · 0 creature acts".
+export function end_lines_yield(rep) {
+  return WORD_YIELD[0] + rep.data + WORD_YIELD[1] + WORD_TIER[rep.tier] + WORD_YIELD[2] + rep.acts + WORD_YIELD[3] + (rep.acts === 1 ? '' : 's');
+}
+
+// The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns nothing. pods: the pods in the sealed crate (0 when none).
+export function end_lines_outcome(rep, pods, out) {
+  out.lines.length = 0;
+  out.head = '';
+  out.gave = end_lines_gave(rep);
+  if (rep.kind === REP_WAITED) {
+    out.head = WORD_NOTHING_EXPLORED;
+    out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
+  } else if (rep.kind === REP_SEALED) {
+    out.head = WORD_SEALED;
+    out.lines.push(WORD_EXPEDITION + rep.n + ' · ' + end_lines_hold(pods, WORD_AND, WORD_SUPPLIES));
+    if (rep.places > 0) out.lines.push(end_lines_yield(rep));
+  } else if (rep.kind === REP_KEPT) {
+    out.head = WORD_BAY_FULL[0];
+    out.lines.push(WORD_BAY_FULL[1]);
+    if (rep.places > 0) out.lines.push(end_lines_yield(rep));
+    out.lines.push(WORD_BAY_FULL[2]);
+  } else if (rep.kind === REP_EMPTY) {
+    out.head = WORD_EMPTY_CRATE;
+  }
+}
+
+// Under the crates: "2 crates sealed · dock to transfer", then what the Station does.
+export function end_lines_bay(bay_n) {
+  return bay_n + (bay_n === 1 ? WORD_CRATES_SEALED[0] : WORD_CRATES_SEALED[1]) + WORD_CRATES_SEALED[2];
+}
+
+export function end_lines_station() {
+  return WORD_STATION_TAKES;
+}
+
+// What a crate holds, as the Case's label says it: "2 pods · 3 Energy · 1 Data" (the pods first, then each supply that is not none).
+export function end_lines_crate_has(b, at) {
+  let s = '';
+  const pods = b.pod_n[at];
+  if (pods > 0) s = pods + (pods === 1 ? WORD_CRATE_HAS[0] : WORD_CRATE_HAS[1]);
+  const mats = [MAT_E, MAT_D, MAT_S];
+  for (let i = 0; i < 3; i++) {
+    const n = b.mat[at * 3 + mats[i]];
+    if (n > 0) s += (s === '' ? '' : ' · ') + n + WORD_CRATE_HAS[2 + i];
+  }
+  return s;
+}
+
+export function end_lines_crate_name(b, at) {
+  return WORD_CRATE_NAME + b.num[at];
+}
+
+export function end_lines_crate_when(b, at) {
+  return WORD_CRATE_WHEN + b.num[at];
+}

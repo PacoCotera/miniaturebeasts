@@ -6,10 +6,16 @@ import { NOTE_MAX } from '../data/day.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new, slab_new, podw_new } from './hold.mjs';
 import { night_new } from './night.mjs';
+import { bay_new, report_new } from './bay.mjs';
 
 export function game_new() {
   const g = {
     night: night_new(),           // step 6: who is named, who is fed, who stands eating (state/night.mjs holds its writers)
+    bay: bay_new(),               // step 7: the crates sealed for home (state/bay.mjs holds its writers)
+    report: report_new(),         // step 7: what the sealed screen says of the expedition that ended
+    exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
+    habits: 0,                    // writer: none yet (the habits an expedition notes come with step 10's creature acts). The sealed screen counts them.
+    pages: 0,                     // writer: none yet (the pages the walk wrote in the Log come with step 11). The tally counts them.
     hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
     slab: null,                   // step 4: what has become of each slab of the place he is in (the slot's record in slab_of; set below)
     pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
@@ -92,6 +98,11 @@ export function game_new() {
   g.pod = g.pod_of[0];
   game_cr_swap(g, -1, 0);
   return g;
+}
+
+// An expedition that explored or dug has ended: the next one is one more.
+export function game_count_exp(g) {
+  g.exp_n += 1;
 }
 
 export function game_set_pos(g, x, y) {

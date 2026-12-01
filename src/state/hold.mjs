@@ -15,7 +15,7 @@ export function hold_new() {
     pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Step 6: whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
     pod_bx: new Uint8Array(POD_MAX),        // writer: hold_pod_put_her. The tile of her bed.
     pod_by: new Uint8Array(POD_MAX),
-    sample_n: 0,                            // writer: hold_sample_put
+    sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id, step 5's).
   };
@@ -46,6 +46,13 @@ export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
   h.pod_bx[at] = bx;
   h.pod_by[at] = by;
   h.pod_n += 1;
+}
+
+// The hold goes into a sealed crate: nothing is carried any more (the reference's S.hold = null).
+export function hold_clear(h) {
+  h.mat.fill(0);
+  h.pod_n = 0;
+  h.sample_n = 0;
 }
 
 

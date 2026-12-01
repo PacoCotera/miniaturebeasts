@@ -1,0 +1,122 @@
+// Unit tests of the end of an expedition: where it may be ended, what it does with the hold, the tally's count-up, the way back said, and the crate sealed into the Bay. Run: node --test src/rules/end.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { end_can_send, end_branch, end_tally, end_tally_shown, end_far, end_run } from './end.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
+import { hold_set_mat, hold_pod_put, hold_sample_put } from '../state/hold.mjs';
+import { bay_seal } from '../state/bay.mjs';
+import { world_new, world_add } from '../store/world.mjs';
+import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
+import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
+import { PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, MSG_END_FAR, WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/end.mjs';
+import { level_make } from '../store/level.mjs';
+
+// A world of one place standing in realm cell 100, and a game set out from cell 100.
+function started() {
+  const grid = { w: 2, h: 2, tiles: new Uint8Array(4), rimSteps: new Uint8Array(4), reach: new Uint8Array(4).fill(1), steep: new Uint8Array(4), press: new Uint8Array(4), feats: [], name: 'rock' };
+  const w = world_new({ start_n: 0, start_cell: new Int16Array(8), reach: new Int16Array(200), reach_n: new Uint8Array(8) });
+  world_add(w, 100, level_make(grid, Uint8Array.from([0, 1])), 'rock');
+  const g = game_new();
+  game_set_out(g, 100);
+  game_set_cell(g, 100, 0);
+  game_set_phase(g, PHASE_PLACE);
+  return { g, w };
+}
+
+test('End works only where the expedition was set out from', () => {
+  const { g } = started();
+  assert.equal(end_can_send(g), 1);
+  game_set_cell(g, 101, 0);
+  assert.equal(end_can_send(g), 0);
+  game_set_cell(g, 100, 0);
+  game_set_phase(g, PHASE_MAP);
+  assert.equal(end_can_send(g), 1);
+});
+
+test('the branch follows what was explored, what is held and how full the Bay is', () => {
+  const { g } = started();
+  assert.equal(end_branch(g), END_NOTHING);
+  game_set_entered(g, 0);
+  assert.equal(end_branch(g), END_EMPTY);
+  hold_set_mat(g.hold, 0, 1);
+  assert.equal(end_branch(g), END_SEAL);
+  hold_pod_put(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  g.hold.pod_night[0] = 1;
+  assert.equal(end_branch(g), END_NIGHT);
+  for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, i + 1, 0, 0);
+  assert.equal(end_branch(g), END_FULL);
+});
+
+test('the tally counts pods, finds and pages, each in its own stretch of the two seconds', () => {
+  const { g } = started();
+  hold_pod_put(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  hold_sample_put(g.hold, ITEM_TUFT, 0);
+  hold_sample_put(g.hold, ITEM_TUFT, 0);
+  const tot = new Int16Array(3);
+  end_tally(g, tot);
+  assert.deepEqual(Array.from(tot), [1, 2, 0]);
+  const shown = new Int16Array(3);
+  end_tally_shown(tot, 0, shown);
+  assert.deepEqual(Array.from(shown), [0, 0, 0]);
+  end_tally_shown(tot, 300, shown);
+  assert.deepEqual(Array.from(shown), [1, 0, 0]);
+  end_tally_shown(tot, 900, shown);
+  assert.deepEqual(Array.from(shown), [1, 1, 0]);
+  end_tally_shown(tot, 2000, shown);
+  assert.deepEqual(Array.from(shown), [1, 2, 0]);
+});
+
+test('away from the start the message says the way, by the reference\'s dirWord, and on the map the cells', () => {
+  const { g } = started();
+  const way = (cell) => { game_set_cell(g, cell, 0); end_far(g); return g.msg_kind === MSG_END_FAR ? g.msg_a : -1; };
+  assert.equal(way(100 + MAP_W), WAY_N);       // the start lies north of a cell below it
+  assert.equal(way(100 - MAP_W), WAY_S);
+  assert.equal(way(101), WAY_W);
+  assert.equal(way(99), WAY_E);
+  assert.equal(way(100 + MAP_W + 1), WAY_NW);
+  assert.equal(way(100 - MAP_W - 1), WAY_SE);
+  game_set_phase(g, PHASE_MAP);
+  game_set_cell(g, 100 + 2 * MAP_W + 1, 0);
+  end_far(g);
+  assert.deepEqual([g.msg_a, g.msg_b], [0, 3]);
+});
+
+
+test('End seals the hold into a crate and empties it; nothing explored seals nothing; a full Bay keeps the finds', () => {
+  const { g, w } = started();
+  hold_set_mat(g.hold, 1, 4);
+  assert.equal(end_run(g, w), END_NOTHING);
+  assert.equal(g.phase, PHASE_SEALED);
+  assert.equal(g.report.kind, REP_WAITED);
+  assert.equal(g.bay.n, 0);
+  assert.equal(g.hold.mat[1], 4);
+  assert.equal(g.exp_n, 1);
+
+  const b = started();
+  game_set_entered(b.g, 0);
+  assert.equal(end_run(b.g, b.w), END_EMPTY);
+  assert.equal(b.g.report.kind, REP_EMPTY);
+  assert.equal(b.g.exp_n, 2);
+
+  const c = started();
+  game_set_entered(c.g, 0);
+  hold_set_mat(c.g.hold, 1, 4);
+  hold_pod_put(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  end_run(c.g, c.w);
+  assert.equal(c.g.report.kind, REP_SEALED);
+  assert.equal(c.g.report.sealed, 0);
+  assert.equal(c.g.bay.n, 1);
+  assert.equal(c.g.bay.mat[1], 4);
+  assert.equal(c.g.bay.pod_n[0], 1);
+  assert.equal(c.g.hold.pod_n, 0);
+  assert.equal(c.g.hold.mat[1], 0);
+
+  const d = started();
+  game_set_entered(d.g, 0);
+  for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, i + 1, 0, 0);
+  hold_set_mat(d.g.hold, 0, 2);
+  end_run(d.g, d.w);
+  assert.equal(d.g.report.kind, REP_KEPT);
+  assert.equal(d.g.bay.n, 3);
+  assert.equal(d.g.hold.mat[0], 2);
+});

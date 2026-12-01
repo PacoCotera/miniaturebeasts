@@ -16,6 +16,7 @@ import { lines_map_check, lines_map_edge, lines_map_message } from './lines-map.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { hold_check, hold_left_phrase, hold_message } from './hold-lines.mjs';
 import { night_check, night_message } from './night-lines.mjs';
+import { end_lines_far } from './end-lines.mjs';   // step 7
 
 const MID = ' · ';
 
@@ -89,7 +90,7 @@ export function lines_message(st, land) {
   if (kind === MSG_BLOCK_THING) return WORD_BLOCK_THING;
   if (kind === MSG_BLOCK_VEILED) return WORD_BLOCK_VEILED;
   if (kind === MSG_BLOCK_LOIKA) return WORD_BLOCK_LOIKA;
-  return lines_map_message(st, land) || lines_day_message(st);
+  return end_lines_far(st) || lines_map_message(st, land) || lines_day_message(st);
 }
 
 // The font the screens have (LVGL's built-in pixel font) draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces (a baked font is a later step, DECISIONS.md).
