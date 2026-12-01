@@ -11,6 +11,8 @@ import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new } from './game.mjs';
+import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
+import { podw_put_her, podw_set_night, hold_pod_put_her } from './hold.mjs';
 import { restore_write } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 import { expedition_press } from '../rules/expedition.mjs';
@@ -30,6 +32,7 @@ function snapshot(g, w) {
   }
   out.hold = JSON.parse(JSON.stringify(g.hold, (key, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
   const plain = (o) => JSON.parse(JSON.stringify(o, (key, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
+  out.night = plain(g.night);
   out.slab_of = plain(g.slab_of.slice(0, w.n));
   out.pod_of = plain(g.pod_of.slice(0, w.n));
   out.cr = [];
@@ -96,6 +99,30 @@ test('the written record keeps what the page does not model, as it was read', ()
   assert.equal(back.rec.mibi_name[0], 'Pip');
   assert.equal(back.rec.found[0], 'a thing');
   assert.equal(back.rec.play_on, 1);
+});
+
+test('who is named and fed, who stands eating, her pods and the confirm that waits read back (step 6)', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  night_met_add(g.night, 94);
+  night_met_add(g.night, 91);
+  night_fed_add(g.night, 94);
+  night_eat_set(g.night, 94, 2);
+  night_woke_set(g.night, 91);
+  night_set_confirm(g.night, 0);
+  podw_put_her(g.pod, 5, 6, 0, 2, 94, 5, 6);
+  podw_set_night(g.pod, 0, 3);
+  hold_pod_put_her(g.hold, 0, 1, 2, 1, 93, 7, 8);
+  const back = through_bytes(rec, g, w);
+  assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
+  assert.equal(back.g.night.met_id[0], 94);
+  assert.equal(back.g.pod.loika[0], 94);
+  assert.equal(back.g.hold.pod_loika[0], 93);
 });
 
 test('the codec refuses what it cannot read, and a trimmed list reads back whole', () => {

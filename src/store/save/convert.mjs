@@ -7,13 +7,14 @@ import { chain_run } from './chain.mjs';
 import { save_new } from './record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
 import { map_seen, map_creatures, map_cells } from './convert_map.mjs';
+import { ID_MAX, MET_MAX } from '../../data/night.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions'];
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -54,6 +55,19 @@ function conv_region(sc, rec, s) {
   map_creatures(sc, rec, m.cr);
   map_cells(sc, rec, m.cells || {});
   scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells']);
+}
+
+// Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
+function conv_named(sc, rec, s) {
+  const named = s.named && typeof s.named === 'object' && !Array.isArray(s.named) ? s.named : {};
+  const order = Array.isArray(s.metIds) ? s.metIds.map(String) : [];
+  const keys = order.filter((k) => named[k]).concat(Object.keys(named).filter((k) => named[k] && !order.includes(k)));
+  for (let i = 0; i < keys.length; i++) {
+    if (!/^[0-9]+$/.test(keys[i]) || +keys[i] >= ID_MAX) { scan_add(sc, 'named{} (an id past the rewrite\'s table)', 1); continue; }
+    if (rec.named_count >= MET_MAX) { scan_add(sc, 'named{} (more than the rewrite names)', 1); continue; }
+    rec.named_id[rec.named_count] = +keys[i];
+    rec.named_count += 1;
+  }
 }
 
 // known and met: species numbers; found: the finds' names; carried: mibi ids. A list over its maximum is refused, never cut.
@@ -184,6 +198,7 @@ export function save_convert(old, now) {
   const s = run.save, rec = save_new(), sc = scan_new();
   conv_realm(sc, rec, s);
   conv_lists(sc, rec, s);
+  conv_named(sc, rec, s);
   conv_mibis(sc, rec, s);
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);

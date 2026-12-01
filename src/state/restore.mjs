@@ -50,6 +50,10 @@ function load_place(rec, g, k, s) {
     g.pod_of[s].ground[i] = rec.pl_pod_ground[p + i];
     g.pod_of[s].how[i] = rec.pl_pod_how[p + i];
     g.pod_of[s].out[i] = rec.pl_pod_out[p + i];
+    g.pod_of[s].loika[i] = rec.pl_pod_loika[p + i];
+    g.pod_of[s].bx[i] = rec.pl_pod_bx[p + i];
+    g.pod_of[s].by[i] = rec.pl_pod_by[p + i];
+    g.pod_of[s].night[i] = rec.pl_pod_night[p + i];
   }
 }
 
@@ -74,11 +78,32 @@ function load_hold(rec, g) {
     h.pod_ground[i] = rec.hold_pod_ground[i];
     h.pod_how[i] = rec.hold_pod_how[i];
     h.pod_day[i] = rec.hold_pod_day[i];
+    h.pod_loika[i] = rec.hold_pod_loika[i];
+    h.pod_bx[i] = rec.hold_pod_bx[i];
+    h.pod_by[i] = rec.hold_pod_by[i];
   }
   for (let i = 0; i < SAMPLE_MAX; i++) {
     h.sample_item[i] = rec.hold_sample_item[i];
     h.sample_from[i] = rec.hold_sample_from[i];
   }
+}
+
+// Step 6: who is named (in the order met), who is fed today, who stands eating, whose pod opened this press, and the confirm that waits.
+function load_night(rec, g) {
+  const n = g.night;
+  n.met_n = rec.named_count;
+  for (let i = 0; i < rec.named_count; i++) {
+    n.met_id[i] = rec.named_id[i];
+    n.named[rec.named_id[i]] = 1;
+  }
+  n.fed_n = rec.night_fed_count;
+  for (let i = 0; i < rec.night_fed_count; i++) {
+    n.fed_id[i] = rec.night_fed_id[i];
+    n.fed[rec.night_fed_id[i]] = 1;
+  }
+  n.eat.set(rec.night_eat);
+  n.woke.set(rec.night_woke);
+  n.confirm = rec.night_confirm;
 }
 
 function load_held(rec, g) {
@@ -142,6 +167,7 @@ export function restore_load(rec, g, w) {
   load_bare(rec, g, w);
   load_hold(rec, g);
   load_held(rec, g);
+  load_night(rec, g);
   g.spent = rec.day_spent;
   g.days = rec.exp_nights;
   g.carry = rec.exp_carry === CARRY_FRUIT ? 1 : 0;
@@ -206,6 +232,10 @@ function write_place(rec, g, k, s) {
     rec.pl_pod_ground[p + i] = g.pod_of[s].ground[i];
     rec.pl_pod_how[p + i] = g.pod_of[s].how[i];
     rec.pl_pod_out[p + i] = g.pod_of[s].out[i];
+    rec.pl_pod_loika[p + i] = g.pod_of[s].loika[i];
+    rec.pl_pod_bx[p + i] = g.pod_of[s].bx[i];
+    rec.pl_pod_by[p + i] = g.pod_of[s].by[i];
+    rec.pl_pod_night[p + i] = g.pod_of[s].night[i];
   }
 }
 
@@ -263,6 +293,9 @@ function write_hold(rec, g) {
     rec.hold_pod_ground[i] = h.pod_ground[i];
     rec.hold_pod_how[i] = h.pod_how[i];
     rec.hold_pod_day[i] = h.pod_day[i];
+    rec.hold_pod_loika[i] = h.pod_loika[i];
+    rec.hold_pod_bx[i] = h.pod_bx[i];
+    rec.hold_pod_by[i] = h.pod_by[i];
   }
   for (let i = 0; i < SAMPLE_MAX; i++) {
     rec.hold_sample_item[i] = h.sample_item[i];
@@ -278,6 +311,19 @@ function write_hold(rec, g) {
   }
 }
 
+function write_night(rec, g) {
+  const n = g.night;
+  rec.named_id.fill(0);
+  rec.night_fed_id.fill(0);
+  rec.named_count = n.met_n;
+  for (let i = 0; i < n.met_n; i++) rec.named_id[i] = n.met_id[i];
+  rec.night_fed_count = n.fed_n;
+  for (let i = 0; i < n.fed_n; i++) rec.night_fed_id[i] = n.fed_id[i];
+  rec.night_eat.set(n.eat);
+  rec.night_woke.set(n.woke);
+  rec.night_confirm = n.confirm;
+}
+
 // g into rec, in place: only what the game models. The places of w are the ones it holds; the flags and entries of other cells in rec stay as they are.
 export function restore_write(rec, g, w) {
   rec.rev.set(g.rev);
@@ -285,6 +331,7 @@ export function restore_write(rec, g, w) {
   write_rows(rec, g);
   write_bare(rec, g, w);
   write_hold(rec, g);
+  write_night(rec, g);
   rec.pl_count = w.n;
   for (let s = 0; s < w.n && s < PLACES_MAX; s++) {
     rec.pl_cell[s] = w.cell[s];

@@ -5,6 +5,7 @@ import { PLACES_MAX } from '../../data/expedition.mjs';
 import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
 import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
+import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from './limits.mjs';
 
@@ -145,6 +146,18 @@ export function save_new() {
     held_b: new Int16Array(NOTE_MAX),
     held_pri: new Uint8Array(NOTE_MAX),
     held_age: new Uint8Array(NOTE_MAX),
+    // Step 6: who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating, whose pod opened in the press, the pod a confirm waits on,
+    // and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places (pl_pod_*, below).
+    named_count: 0,
+    named_id: new Int16Array(MET_MAX),
+    night_fed_count: 0,
+    night_fed_id: new Int16Array(FED_MAX),
+    night_eat: new Uint8Array(ID_MAX),
+    night_woke: new Uint8Array(ID_MAX),
+    night_confirm: -1,
+    hold_pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),
+    hold_pod_bx: new Uint8Array(POD_MAX),
+    hold_pod_by: new Uint8Array(POD_MAX),
     // Each place the game holds keeps its own part, by the place's cell: pl_cell[k] is the cell, the other arrays have room for PLACES_MAX places, a place's part at k * the size of one.
     pl_count: 0,
     pl_cell: new Int16Array(PLACES_MAX),
@@ -173,5 +186,9 @@ export function save_new() {
     pl_pod_ground: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
     pl_pod_how: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
     pl_pod_out: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_loika: new Int16Array(PLACES_MAX * WORLD_POD_MAX).fill(NO_LOIKA),
+    pl_pod_bx: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_by: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_night: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
   };
 }
