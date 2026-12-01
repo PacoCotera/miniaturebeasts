@@ -1,7 +1,7 @@
 // The Cargo screen (the Case): the screen's own state (open or shut, which place is chosen), the model of its places, the words on LVGL labels, and the picture painted into the view (render/cargo.mjs).
 // It reads the hold and writes nothing in the game, as the reference's Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
 import { lv, font_get } from '../lvgl/lv.mjs';
-import { FONT_SMALL, FONT_PIXEL } from '../lvgl/gen/consts.mjs';
+import { FONT_PIXEL } from '../lvgl/gen/consts.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HOLD_PODS, MAT_COUNT, SATCHEL } from '../data/hold.mjs';
 import {

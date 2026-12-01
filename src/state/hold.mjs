@@ -7,7 +7,7 @@ import { FEAT_MAX } from '../data/walk.mjs';
 export function hold_new() {
   return {
     mat: new Uint8Array(MAT_COUNT),         // writer: hold_set_mat. Energy, Data, Essence, each at most CAP.
-    pod_n: 0,                               // writer: hold_pod_put, hold_pod_drop
+    pod_n: 0,                               // writer: hold_pod_put
     pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put. The ground it lay on (its shell).
     pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put. How it came: HOW_*.
     pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put. The expedition it was taken on.
@@ -33,14 +33,6 @@ export function hold_pod_put(h, at, ground, how, day) {
   h.pod_n += 1;
 }
 
-export function hold_pod_drop(h, at) {
-  for (let i = at; i < h.pod_n - 1; i++) {
-    h.pod_ground[i] = h.pod_ground[i + 1];
-    h.pod_how[i] = h.pod_how[i + 1];
-    h.pod_day[i] = h.pod_day[i + 1];
-  }
-  h.pod_n -= 1;
-}
 
 // A sample joins the end of its kind's run, or the end of the list when its kind is new.
 export function hold_sample_put(h, item, from) {

@@ -58,13 +58,14 @@ for (const path of replays) {
   hold_set_mat(g.hold, 1, doc.start.hold.d);
   hold_set_mat(g.hold, 2, doc.start.hold.s);
   walk_arrive(g, lv);
-  const tally = { tile: 0, seen: 0, fruit: 0, label: 0, middle: 0, message: 0, hold: 0, slabs: 0, pods: 0 };
+  const tally = { tile: 0, seen: 0, fruit: 0, label: 0, middle: 0, message: 0, hold: 0, slabs: 0, pods: 0, light: 0 };
   const skipped = { edge: 0, door: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   status_fill(st, g, lv);
   if (!doc.start.rows.every((r, y) => (r >>> 0) === g.seen[y])) said('start seen rows', -1, 'start', doc.start.rows, Array.from(g.seen));
   doc.steps.forEach((s, i) => {
     const label_before = lines_check(st);
+    const spent_before = g.spent;
     press_action(g, lv, keys_action(KEYS[s.key]));
     status_fill(st, g, lv);
     const walking = s.key !== 'call' && s.key !== 'confirm';
@@ -86,6 +87,8 @@ for (const path of replays) {
     else if (message === s.msg) tally.message += 1;
     else if (message === '' && s.msg !== '' && !acted && s.key !== 'call' && !(walking && g.last_why === WHY_BLOCKED)) tally.message += 1;
     else said('message', i, s.key, s.msg, message);
+    // the light the press spent: one for a step, a Call, a pick, a push or a take; a refused press spends none (an edge press is step 3's)
+    if (s.why === 'edge' || g.spent - spent_before === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - spent_before);
     // the hold
     const pods_held = [];
     for (let p = 0; p < g.hold.pod_n; p++) pods_held.push({ g: WORD_GROUND[g.hold.pod_ground[p]], how: g.hold.pod_how[p] === HOW_SLAB ? 'slab' : 'ground' });
@@ -101,6 +104,6 @@ for (const path of replays) {
   });
   const n = doc.steps.length;
   const all = Object.values(tally).every((v) => v === n);
-  console.log(`${path}: of ${n} presses, matching the reference on tile ${tally.tile}, seen rows ${tally.seen}, fruit ${tally.fruit}, check label ${tally.label}, bottom line ${tally.middle}, message ${tally.message}, hold ${tally.hold}, slabs ${tally.slabs}, pods ${tally.pods}${all ? '  ALL' : ''}   (not compared, step 3's: ${skipped.edge} edge lines, ${skipped.door} next-door Call lines)`);
+  console.log(`${path}: of ${n} presses, matching the reference on tile ${tally.tile}, seen rows ${tally.seen}, fruit ${tally.fruit}, check label ${tally.label}, bottom line ${tally.middle}, message ${tally.message}, hold ${tally.hold}, slabs ${tally.slabs}, pods ${tally.pods}, light ${tally.light}${all ? '  ALL' : ''}   (not compared, step 3's: ${skipped.edge} edge lines, ${skipped.door} next-door Call lines)`);
 }
 process.exit(failed);

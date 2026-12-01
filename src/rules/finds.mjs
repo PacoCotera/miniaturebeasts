@@ -48,7 +48,7 @@ function finds_confirm_step4(g, lv, action) {
 export function finds_confirm(g, lv) {
   const action = finds_action(g, lv);
   if (action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD) {
-    finds_confirm_step4(g, lv, action);
+    if (finds_confirm_step4(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
     return;
   }
   if (action !== CHECK_PICK) return;

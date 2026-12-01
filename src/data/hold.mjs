@@ -39,24 +39,24 @@ export const WORLD_POD_MAX = 4;
 export const NOSTAND = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1];
 
 // What the check button does in front of a slab, a pod, or the old tile of a pushed slab with something left on it.
-export const CHECK_PUSH = 20;        // "Push the slab"
-export const CHECK_TAKE_MAT = 21;    // "Pick up the Essence": what did not fit when the slab was pushed
-export const CHECK_TAKE_FIND = 22;   // "Pick up the find"
-export const CHECK_POD = 23;         // "Take the pod"
+export const CHECK_PUSH = 100;        // "Push the slab"
+export const CHECK_TAKE_MAT = 101;    // "Pick up the Essence": what did not fit when the slab was pushed
+export const CHECK_TAKE_FIND = 102;   // "Pick up the find"
+export const CHECK_POD = 103;         // "Take the pod"
 
-// Events and messages (a high range: the other steps number theirs below it).
-export const EV_PUSHED = 60;         // a = the slab's place in the list, b = what lay under it
-export const EV_TOOK_POD = 61;       // a = the pod's ground
-export const EV_TOOK_LEFT = 62;      // a = the supply, b = how much
-export const MSG_BLOCK_SLAB = 60;
-export const MSG_BLOCK_POD = 61;
-export const MSG_SLAB_BUDGE = 62;
-export const MSG_PUSH_POD = 63;
-export const MSG_PUSH_MAT = 64;      // a = Essence taken
-export const MSG_PUSH_FIND = 65;     // a = Data taken
-export const MSG_FULL = 66;          // a = the supply that is full (MAT_*)
-export const MSG_TOOK_POD = 68;
-export const MSG_CALL_LEFT = 67;     // the Call's list of what is in sight: see rules/left.mjs for how a and b carry the ways and the counts
+// Events and messages (100 and up: the other steps number theirs below it).
+export const EV_PUSHED = 100;         // a = the slab's place in the list, b = what lay under it
+export const EV_TOOK_POD = 101;       // a = the pod's ground
+export const EV_TOOK_LEFT = 102;      // a = the supply, b = how much
+export const MSG_BLOCK_SLAB = 100;
+export const MSG_BLOCK_POD = 101;
+export const MSG_SLAB_BUDGE = 102;
+export const MSG_PUSH_POD = 103;
+export const MSG_PUSH_MAT = 104;      // a = Essence taken
+export const MSG_PUSH_FIND = 105;     // a = Data taken
+export const MSG_FULL = 106;          // a = the supply that is full (MAT_*)
+export const MSG_TOOK_POD = 108;
+export const MSG_CALL_LEFT = 107;     // the Call's list of what is in sight: see rules/left.mjs for how a and b carry the ways and the counts
 
 // What is "left to take in sight" is counted by kind, in the order the reference lists them (LEFT_WORDS).
 export const LEFT_POD = 0;

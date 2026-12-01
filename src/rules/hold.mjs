@@ -1,7 +1,7 @@
 // The hold: what the explorer carries. Three supplies capped at CAP each, the pods in the case (HOLD_PODS on tier 1) and the satchel: SATCHEL places, each holding one kind of sample, up to STACK of them.
 // As the reference's addMat (tuning.mjs CAP) and habits.mjs stacks / stackRoom. Writes only through state/hold.mjs, which also holds the read-only queries of the stacks.
 import { CAP, HOLD_PODS, SATCHEL, STACK, SAMPLE_MAX } from '../data/hold.mjs';
-import { hold_set_mat, hold_pod_put, hold_pod_drop, hold_sample_put, hold_stack_count, hold_stack_size } from '../state/hold.mjs';
+import { hold_set_mat, hold_pod_put, hold_sample_put, hold_stack_count, hold_stack_size } from '../state/hold.mjs';
 
 // How much more of supply k fits.
 export function hold_mat_room(g, k) {
@@ -26,9 +26,6 @@ export function hold_pod_add(g, ground, how, day) {
   hold_pod_put(g.hold, g.hold.pod_n, ground, how, day);
 }
 
-export function hold_pod_leave(g, at) {
-  hold_pod_drop(g.hold, at);
-}
 
 // Whether one more sample of this kind fits: its stack is under STACK, or there is a free place for a new kind.
 export function hold_sample_room(g, item) {

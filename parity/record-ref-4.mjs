@@ -24,7 +24,7 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const rows = (S.seen.tile[P.key] || []).slice();
   const bush = lay.feats.find((f) => f.kind === 'b');
   return { key: P.key, x: P.x, y: P.y, dir: P.dir, why: STEP_WHY, rows, walked: !!S.seen.walked[lay.cell], carry: ex.carry || '', bare: bush ? !!fs(P.key, bush.id).bare : null,
-    ok: L.ok, mid: first(L.ctx), back: L.back, msg: FX.msg || '', calls: ex.stats.calls || 0,
+    ok: L.ok, mid: first(L.ctx), back: L.back, msg: FX.msg || '', calls: ex.stats.calls || 0, spent: S.day.spent,
     hold: { e: ex.cargo.e, d: ex.cargo.d, s: ex.cargo.s, pods: ex.cargo.pods.map((q) => ({ g: q.g, how: q.how })) },
     slabs: lay.feats.filter((f) => f.kind === 's').map((f) => { const st = fs(P.key, f.id); return { id: f.id, under: f.under, moved: st.moved ? 1 : 0, x: st.moved ? st.x : f.x, y: st.moved ? st.y : f.y, left: st.left == null ? -1 : st.left }; }),
     pods: S.pods.filter((q) => q.k === P.key).map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, h: q.h ? 1 : 0, out: q.out ? 1 : 0 })),
@@ -85,7 +85,8 @@ const parts = keys_arg.split('+');
 const steps = [];
 let before = start;
 const press = (key) => {
-  p.run('S.day.spent = DAY.parts[0][1] + 1;');   // the day is step 2's: each press starts in the clear morning
+  p.run('S.day.spent = DAY.parts[0][1] + 1;');   // the day's light is step 2's: each press starts in the clear morning, and the light it spends is recorded as its cost
+  before.spent_pinned = JSON.parse(p.run('S.day.spent'));
   const snap = p.run('JSON.stringify(S.seen)');
   p.key(key);
   let s = look();
@@ -93,7 +94,7 @@ const press = (key) => {
     p.run(`S.seen = JSON.parse(${JSON.stringify(snap)}); S.exp.pos = ${before.key}; enterPatch(); S.exp.patch.x = ${before.x}; S.exp.patch.y = ${before.y}; S.exp.patch.dir = ${JSON.stringify(before.dir)}; S.exp.fog = null; S.exp.storm = null; ${FIXTURE} S.seen = JSON.parse(${JSON.stringify(snap)});`);
     s = { ...look(), why: 'edge' };
   }
-  steps.push({ key, x: s.x, y: s.y, dir: s.dir, why: s.why, rows: s.rows, walked: s.walked, carry: s.carry, bare: s.bare, ok: s.ok, mid: s.mid, back: s.back, msg: s.msg, calls: s.calls, hold: s.hold, slabs: s.slabs, pods: s.pods, others: s.others });
+  steps.push({ cost: s.spent - before.spent_pinned, key, x: s.x, y: s.y, dir: s.dir, why: s.why, rows: s.rows, walked: s.walked, carry: s.carry, bare: s.bare, ok: s.ok, mid: s.mid, back: s.back, msg: s.msg, calls: s.calls, hold: s.hold, slabs: s.slabs, pods: s.pods, others: s.others });
   before = s;
 };
 for (const part of parts) {
