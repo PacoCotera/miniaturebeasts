@@ -4060,9 +4060,10 @@ function regionTurn(R, t, pending, farFromPlayer, ripe = ripenBloom) {
   // A bloom passes through somewhere the player wasn't; bare bushes bear fruit again.
   const far = []; for (let c = 0; c < MW * MH; c++) if (G.comp[c] && farFromPlayer(c)) far.push(c);
   if (far.length) { const ctr = rng.pick(far); bloom = ctr;
-    for (let c = 0; c < MW * MH; c++) { if (cdist(c, ctr) > 3) continue; const key = String(c), cs = S.cells[key]; if (!cs) continue;
-      for (const id in cs) if (cs[id].bare) { delete cs[id].bare; bushes++; } }
     ripe(ctr); }
+  // Every picked bush bears again by the next day, wherever it stands (a picked bush used to wait for a bloom within three cells of a random far place, so one picked on day 1 was still bare, and read as nothing, on day 3: loop-playtest-8 break 3).
+  for (let c = 0; c < MW * MH; c++) { const cs = S.cells[String(c)]; if (!cs) continue;
+    for (const id in cs) if (cs[id].bare) { delete cs[id].bare; bushes++; } }
   // New arrivals, away from where the player just was.
   const occupied = [...new Set(S.cr.filter(w => !w.cv && G.comp[w.c] && farFromPlayer(w.c)).map(w => w.c))];
   const nPods = 2 + rng.int(2);   // the draws and the ids of the ground pods the land once made: kept so the turn's later draws fall where they did
