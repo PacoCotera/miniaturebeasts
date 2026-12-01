@@ -10,7 +10,9 @@ import {
 import {
   game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
+import { COST_STEP } from '../data/day.mjs';
 import { level_feat_at } from '../store/level.mjs';
+import { day_spend } from './day.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
@@ -58,6 +60,7 @@ export function walk_press(g, lv, dir) {
     game_step_to(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir]);
     walk_arrive(g, lv);
     game_emit(g, EV_MOVED, g.x, g.y);
+    day_spend(g, lv, COST_STEP);
     return;
   }
   game_emit(g, EV_REFUSED, why, dir);

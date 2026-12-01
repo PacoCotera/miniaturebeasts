@@ -8,7 +8,9 @@ import {
   WORD_CHECK_PICK, WORD_CHECK_VEILED, WORD_CHECK_FULL, WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_TOOK_FRUIT,
   WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WAY,
   WORD_BLOCK_WATER, WORD_BLOCK_TREE, WORD_BLOCK_STONE, WORD_BLOCK_ROCK, WORD_BLOCK_THING, WORD_BLOCK_VEILED,
+  WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED, WORD_TURN_FRUIT, WORD_TURN_QUIET, WORD_NUM,
 } from '../data/words.mjs';
+import { MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/day.mjs';
 
 const MID = ' · ';
 
@@ -48,6 +50,16 @@ export function lines_middle(st, land) {
   return [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
 }
 
+// The day's notes of the message box (step 2): dusk and night say how far the next change is; a new day says the part it starts in.
+function lines_day_message(st) {
+  if (st.msg_kind === MSG_DUSK) return WORD_DUSK_NEWS[0] + st.msg_a + WORD_DUSK_NEWS[1];
+  if (st.msg_kind === MSG_NIGHT) return WORD_NIGHT_NEWS[0] + st.msg_a + WORD_NIGHT_NEWS[1];
+  if (st.msg_kind === MSG_NEW_DAY) return WORD_NIGHT_PASSED[0] + WORD_PARTS[st.msg_a] + WORD_NIGHT_PASSED[1];
+  if (st.msg_kind === MSG_TURN_QUIET) return WORD_TURN_QUIET;
+  if (st.msg_kind === MSG_TURN_FRUIT) return st.msg_a === 1 ? WORD_TURN_FRUIT[0] : WORD_TURN_FRUIT[1] + (WORD_NUM[st.msg_a] || String(st.msg_a)) + WORD_TURN_FRUIT[2];
+  return '';
+}
+
 // The message box: one thing the last press made, or empty.
 export function lines_message(st, land) {
   const kind = st.msg_kind;
@@ -63,7 +75,7 @@ export function lines_message(st, land) {
   if (kind === MSG_BLOCK_ROCK) return WORD_BLOCK_ROCK;
   if (kind === MSG_BLOCK_THING) return WORD_BLOCK_THING;
   if (kind === MSG_BLOCK_VEILED) return WORD_BLOCK_VEILED;
-  return '';
+  return lines_day_message(st);
 }
 
 // The font the screens have (LVGL's built-in pixel font) draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces (a baked font is a later step, DECISIONS.md).

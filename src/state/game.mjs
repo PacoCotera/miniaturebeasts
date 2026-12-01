@@ -1,6 +1,7 @@
 // The one game record: where the explorer stands and faces, what he has seen of the place, what he carries, what each bush holds, and what the last press made (events and one message).
 // Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it through the setters.
 import { EVENT_MAX, DIR_DOWN, EV_NONE, PLACE_MAX_H, FEAT_MAX, MSG_NONE } from '../data/walk.mjs';
+import { NOTE_MAX } from '../data/day.mjs';
 
 export function game_new() {
   return {
@@ -22,6 +23,23 @@ export function game_new() {
     ev_a: new Int16Array(EVENT_MAX),
     ev_b: new Int16Array(EVENT_MAX),
     ev_count: 0,
+    // ---- step 2: the day ----
+    spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to 599.
+    days: 0,                      // writer: game_day_turn. The nights that have passed.
+    // The message box takes one note a press, the loudest; the others wait for the next press (two presses at most). note_*: the notes of this press (those that waited, then the day's); held_*: the ones that wait.
+    note_kind: new Uint8Array(NOTE_MAX),    // writer: game_note_add, game_notes_reset
+    note_a: new Int16Array(NOTE_MAX),
+    note_b: new Int16Array(NOTE_MAX),
+    note_pri: new Uint8Array(NOTE_MAX),
+    note_age: new Uint8Array(NOTE_MAX),
+    note_n: 0,
+    held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
+    held_a: new Int16Array(NOTE_MAX),
+    held_b: new Int16Array(NOTE_MAX),
+    held_pri: new Uint8Array(NOTE_MAX),
+    held_age: new Uint8Array(NOTE_MAX),
+    held_n: 0,
+    told_fruit: 0,                // writer: game_set_told_fruit. 1 once the first pick has said "+1 fruit": the line is said once.
   };
 }
 
@@ -94,6 +112,51 @@ export function game_emit(g, kind, a, b) {
   g.ev_a[g.ev_count] = a;
   g.ev_b[g.ev_count] = b;
   g.ev_count += 1;
+}
+
+// ---- step 2: the day ----
+export function game_light_spend(g, n) {
+  g.spent += n;
+}
+
+// The night passes: a new day starts at dawn, with the light back at none spent.
+export function game_day_turn(g) {
+  g.spent = 0;
+  g.days += 1;
+}
+
+// A note joins this press's notes (a full list drops the new one: a press makes a handful at most).
+export function game_note_add(g, kind, a, b, pri, age) {
+  if (g.note_n >= NOTE_MAX) return;
+  g.note_kind[g.note_n] = kind;
+  g.note_a[g.note_n] = a;
+  g.note_b[g.note_n] = b;
+  g.note_pri[g.note_n] = pri;
+  g.note_age[g.note_n] = age;
+  g.note_n += 1;
+}
+
+export function game_notes_reset(g) {
+  g.note_n = 0;
+}
+
+// A note waits for the next press.
+export function game_held_set(g, kind, a, b, pri, age) {
+  if (g.held_n >= NOTE_MAX) return;
+  g.held_kind[g.held_n] = kind;
+  g.held_a[g.held_n] = a;
+  g.held_b[g.held_n] = b;
+  g.held_pri[g.held_n] = pri;
+  g.held_age[g.held_n] = age;
+  g.held_n += 1;
+}
+
+export function game_held_clear(g) {
+  g.held_n = 0;
+}
+
+export function game_set_told_fruit(g, told) {
+  g.told_fruit = told;
 }
 
 // Queries: read-only.

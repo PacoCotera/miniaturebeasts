@@ -2,7 +2,7 @@
 // and the thin gaps just outside it. Whatever is lifted stays lifted. As the reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots.
 // Writes only through state/ (game_seen_lift, game_set_walked); reads the level record of store/level.mjs.
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_D2, CALL_GAP_MIN_D2, CALL_GAP_MAX_D2, CALL_GAP_DEEP, WALK_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked } from '../state/game.mjs';
 
@@ -76,20 +76,24 @@ function gap_has_land_behind(g, grid, x, y, cx, cy) {
 }
 
 // A Call from (cx, cy): the round, then the gaps just past it that have seen land right behind them (judged on the round alone, lifted together). Returns the tiles newly lifted.
-export function seen_call_lift(g, lv, cx, cy) {
+// r is the Call's reach in tiles (CALL_R by day; the night's is shorter, step 2): a tile lifts when its squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
+export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   const grid = lv.grid;
   let lifted = 0;
-  for (let y = Math.max(0, cy - CALL_R); y <= Math.min(grid.h - 1, cy + CALL_R); y++) {
-    for (let x = Math.max(0, cx - CALL_R); x <= Math.min(grid.w - 1, cx + CALL_R); x++) {
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= CALL_D2) lifted += game_seen_lift(g, x, y);
+  const round_d2 = r * r + r;
+  for (let y = Math.max(0, cy - r); y <= Math.min(grid.h - 1, cy + r); y++) {
+    for (let x = Math.max(0, cx - r); x <= Math.min(grid.w - 1, cx + r); x++) {
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= round_d2) lifted += game_seen_lift(g, x, y);
     }
   }
   marked.fill(0);
-  const reach = CALL_R + 3;
+  const reach = r + 3;
+  const gap_min = round_d2 + 1;
+  const gap_max = r * r + 7 * r + 12;
   for (let y = Math.max(0, cy - reach); y <= Math.min(grid.h - 1, cy + reach); y++) {
     for (let x = Math.max(0, cx - reach); x <= Math.min(grid.w - 1, cx + reach); x++) {
       const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-      if (d2 < CALL_GAP_MIN_D2 || d2 > CALL_GAP_MAX_D2 || game_seen_at(g, x, y)) continue;
+      if (d2 < gap_min || d2 > gap_max || game_seen_at(g, x, y)) continue;
       if (gap_has_land_behind(g, grid, x, y, cx, cy)) marked[y * grid.w + x] = 1;
     }
   }

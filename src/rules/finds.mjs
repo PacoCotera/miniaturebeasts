@@ -7,7 +7,9 @@ import {
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit,
 } from '../state/game.mjs';
+import { COST_TAKE } from '../data/day.mjs';
 import { level_feat_at } from '../store/level.mjs';
+import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
@@ -35,6 +37,7 @@ export function finds_confirm(g, lv) {
   game_set_carry(g, 1);
   game_set_msg(g, MSG_TOOK_FRUIT, 0, 0);
   game_emit(g, EV_TOOK, FEAT_BUSH, slot);
+  day_spend(g, lv, COST_TAKE);
 }
 
 // The reference's reachableTile: the tile, or one beside it, is ground the explorer can reach.

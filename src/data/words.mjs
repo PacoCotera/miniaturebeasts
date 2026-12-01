@@ -26,3 +26,13 @@ export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call 
 
 // The compass words, in the order of the WAY_* codes (data/walk.mjs).
 export const WORD_WAY = ['close by', 'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+
+// ---- step 2: the day. The editor's words from the reference (DAY_TEXT, DAY.parts); none are new. ----
+export const WORD_PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
+export const WORD_DUSK_NEWS = ['Dusk. Night in ', '.'];
+export const WORD_NIGHT_NEWS = ['Night. Dawn in ', '.'];
+export const WORD_NIGHT_PASSED = ['Night passed. A new day: ', '.'];
+
+export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
+export const WORD_NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
