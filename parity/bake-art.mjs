@@ -2,9 +2,9 @@
 // which the set's sprites use both of) and the explorer's nine frames (stand and step per view, then the three creeps), the art desk's signed files, each colour put on that palette.
 // The pawn's own colours that the palette lacks go to the palette numbers nothing else uses, so the pawn is the signed file's exactly; the bush and fruit still take the nearest colour.
 // usage: node parity/bake-art.mjs <seed> <out.json>      (the palette is the page's, so it needs a page; the seed only makes one)
-import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
-import { COLOUR_AMBER } from '../src/data/walk.mjs';
+import { writeFileSync } from 'node:fs';
 import { plain_page, PROP_ART } from './ref-plain.mjs';
+import { free_slots } from './palette-free.mjs';
 
 const out = process.argv[3] || 'baked/walk-art.json';
 const page = plain_page(Number(process.argv[2] || 1), 29);
@@ -15,47 +15,6 @@ const ts = page.ctx.__places.ts;
 const packed = (c) => (c ? (c[0] << 16) | (c[1] << 8) | c[2] : 0);
 const palette = Array.from({ length: 256 }, (_, i) => (i < 48 ? packed(RGB[i]) : i - 48 < ts.palette.length ? ts.palette[i - 48] : 0));
 const rgbOf = (i) => [(palette[i] >> 16) & 255, (palette[i] >> 8) & 255, palette[i] & 255];
-
-// Marks the palette numbers a tile set's sprite holds, in every frame: its rows are records [skip, n, n numbers] ended by [0, 0].
-function sprite_mark(used, rle, s) {
-  for (const offset of s.frames48) {
-    let p = offset;
-    for (let row = 0; row < s.h48; row++) {
-      for (;;) {
-        const skip = rle[p++], n = rle[p++];
-        if (skip === 0 && n === 0) break;
-        for (let k = 0; k < n; k++) used[rle[p + k]] = 1;
-        p += n;
-      }
-    }
-  }
-}
-
-// The palette numbers no baked place can put on the view: not in any frame of a tile or sprite its ground, decals, props and crowns use, not the amber of the marks round the faced tile, and not
-// where a light table sends such a number. Those are free for the pawn's own colours, which the 256 do not hold exactly. Baking another place can use one: run this again after it.
-function free_slots() {
-  const tiles = new URL('../baked/tiles/', import.meta.url);
-  const set = JSON.parse(readFileSync(new URL('ninja-test.json', tiles), 'utf8'));
-  const atlas = readFileSync(new URL('ninja-test.atlas48.bin', tiles));
-  const sprite_atlas = readFileSync(new URL('ninja-test.sprites48.bin', tiles));
-  const used = new Uint8Array(256);
-  used[COLOUR_AMBER] = 1;
-  const kinds = new Set();
-  const places = new URL('../baked/places/', import.meta.url);
-  for (const f of readdirSync(places)) {
-    const place = JSON.parse(readFileSync(new URL(f, places), 'utf8')).place;
-    for (const layer of place.ground) for (const id of layer.tiles) if (id !== 0xffff) for (const fr of set.tiles[id].frames) for (let i = 0; i < 2304; i++) used[atlas[fr * 2304 + i]] = 1;
-    for (const d of place.decals) kinds.add(d.kind);
-    for (const p of place.props) { kinds.add(p.kind); if (set.sprites[p.kind].canopy >= 0) kinds.add(set.sprites[p.kind].canopy); }
-    for (const c of place.canopy) kinds.add(c.kind);
-  }
-  for (const k of kinds) sprite_mark(used, sprite_atlas, set.sprites[k]);
-  const drawn = used.slice();
-  for (const t of set.lightTables) { const map = t.map || t; for (let i = 0; i < 256; i++) if (drawn[i] && map[i] !== undefined) used[map[i]] = 1; }
-  const free = [];
-  for (let i = 1; i < 256; i++) if (!used[i]) free.push(i);
-  return free;
-}
 
 const exact = new Map(); palette.forEach((c, i) => { if (i && !exact.has(c)) exact.set(c, i); });
 const nearest = (r, g, b) => {

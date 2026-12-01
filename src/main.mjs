@@ -6,7 +6,7 @@ import { HUD_PIECES } from './data/hud.mjs';
 import { level_make } from './store/level.mjs';
 import { realm_load, REALM_OK } from './store/realm.mjs';
 import { world_new, world_add } from './store/world.mjs';
-import { game_new, game_light_spend } from './state/game.mjs';
+import { game_new, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
 import { expedition_start, expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
@@ -24,6 +24,8 @@ import { veil_new, veil_make } from './render/veil.mjs';
 import { light_load, LIGHT_OK } from './store/light.mjs';   // step 2: the day's light tables
 import { light_new, light_set } from './render/light.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
+import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // step 5: the wild Loikas
+import { creatures_load, CREATURES_OK } from './store/creatures.mjs';
 import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
@@ -139,6 +141,15 @@ async function load_files() {
   scene.hold_art = hold_art.art;
   loaded.set = tiles.set;
   loaded.art = art.art;
+  const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);   // step 5: the wild Loika's pictures (and the colour the palette lacked)
+  if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
+  loaded.art.loika = cr_art.art.loika;
+  const cr_rec = await platform_fetch_json(BAKED + 'creatures.json');
+  for (let i = 0; i < loaded.places.length; i++) {   // who lives in each place, and what the haunt rules read of it
+    const made = creatures_load(loaded.places[i], tiles.set.sprites, cr_rec);
+    if (made.err !== CREATURES_OK) throw new Error('the creatures of ' + PLACE_IDS[i] + ' are not whole (code ' + made.err + ')');
+    held.lv[i].cw = made.cw;
+  }
   const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
   if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
   scene.light = light_new(light.tables);
@@ -168,7 +179,12 @@ async function boot() {
     pods: Array.from({ length: game.pod.n }, (_, i) => [game.pod.x[i], game.pod.y[i], game.pod.out[i]]),
     slabs: game.slot < 0 ? [] : Array.from({ length: held.lv[game.slot].feat_n }, (_, s) => (held.lv[game.slot].feat_kind[s] === FEAT_SLAB ? [slab_x_now(game.slab, s, held.lv[game.slot].feat_x[s]), slab_y_now(game.slab, s, held.lv[game.slot].feat_y[s]), game.slab.left[s]] : null)).filter((q) => q !== null),
     phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
-  }), { spend: (n) => { game_light_spend(game, n); view_redraw(); } });   // step 2, for the stills: the day's light passes without an act
+    cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),   // step 5: the wild Loikas of the place
+  }), {
+    spend: (n) => { game_light_spend(game, n); view_redraw(); },   // step 2, for the stills: the day's light passes without an act
+    // step 5, for the stills: the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions
+    stand: (list) => { game_cr_clear(game); for (const c of list) game_cr_face(game, game_cr_add(game, c[0], c[1], c[2], 0, 0, 0), c[3]); view_redraw(); },
+  });
   document.body.dataset.ready = '1';
 }
 

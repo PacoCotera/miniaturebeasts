@@ -7,6 +7,7 @@ import {
   CUT_RADIUS, CUT_THRESHOLD, BAYER4, DIR_UP, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
+import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
 import { ground_make } from './ground.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
@@ -148,11 +149,33 @@ function pawn_draw(view, art, g, cam, lut) {
   if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
 
+// step 5: a wild Loika is in the picture when the lamp reaches her (by day always: she shows under the veil too, as the page draws her), drawn like the pawn, centred on her tile, turned to the left when she faces left.
+const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
+
+function creature_seen(sc, x, y) {
+  if (sc.light.lamp === 0) return 1;
+  const dx = x - sc.g.x;
+  const dy = y - sc.g.y;
+  return dx * dx + dy * dy <= NIGHT_SIGHT_D2 ? 1 : 0;
+}
+
+function creature_draw(view, art, g, i, cam, lut) {
+  const bx = (g.cr_x[i] + APRON) * TILE + PAWN_DX;
+  const by = (g.cr_y[i] + APRON) * TILE + PAWN_DY;
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[LOIKA_FRAME_IDLE], 0, LOIKA_SIZE, LOIKA_SIZE, g.cr_face[i] < 0, null, lut);
+}
+
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop whose foot is at or below theirs.
 function sprites_draw(view, w, set, art, cam, sc) {
   const lv = sc.lv;
   const extra_sort = [g_sort(sc.g)];
   const extra_slot = [-1];
+  // step 5: the wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under the veil too; at night only within the lamp.
+  for (let i = 0; i < sc.g.cr_n; i++) {
+    if (!creature_seen(sc, sc.g.cr_x[i], sc.g.cr_y[i])) continue;
+    extra_sort.push(sc.g.cr_y[i] * TILE + LOIKA_SORT);
+    extra_slot.push(CREATURE_SLOT - i);
+  }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_BUSH || !sc.g.bare[s] || !bush_seen(sc, s)) continue;
     extra_sort.push(lv.feat_y[s] * TILE + BUSH_SORT);
@@ -168,7 +191,8 @@ function sprites_draw(view, w, set, art, cam, sc) {
   const flush = (limit) => {
     while (next < todo.length && extra_sort[todo[next]] <= limit) {
       const e = todo[next++];
-      if (extra_slot[e] < 0) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
+      if (extra_slot[e] === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
+      else if (extra_slot[e] <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - extra_slot[e], cam, sc.light.prop);
       else if (lv.feat_kind[extra_slot[e]] === FEAT_SLAB) slab_draw(view, sc.hold_art, cam, slab_x_now(sc.g.slab, extra_slot[e], lv.feat_x[extra_slot[e]]), slab_y_now(sc.g.slab, extra_slot[e], lv.feat_y[extra_slot[e]]), sc.light.prop);
       else bush_draw(view, art, lv, sc.g, extra_slot[e], cam, sc.light.art);
     }

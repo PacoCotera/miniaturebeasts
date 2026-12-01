@@ -7,7 +7,7 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
-import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act } from '../state/game.mjs';
+import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made } from '../state/game.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
@@ -96,6 +96,13 @@ export function creatures_enter(g, lv) {
     if (i < 0) continue;
     for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
   }
+}
+
+// The explorer comes into a place: the first time, its wild Loikas are made and placed; after that they are where he left them (the reference keeps a place's creatures for the whole expedition).
+export function creatures_arrive(g, lv) {
+  if (!lv.cw || g.slot_cr_made[g.slot]) return;
+  creatures_enter(g, lv);
+  game_cr_made(g, g.slot);
 }
 
 // ---------- the walk ----------

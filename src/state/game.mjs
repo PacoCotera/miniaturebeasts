@@ -13,7 +13,7 @@ export function game_new() {
     pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
     slab_of: Array.from({ length: PLACES_MAX }, slab_new),   // step 4: each place keeps its own slabs and pods when he crosses into another
     pod_of: Array.from({ length: PLACES_MAX }, podw_new),
-    x: 0,                         // writer: game_set_pos, game_step_to
+    x: 0,                        // writer: game_set_pos, game_step_to
     y: 0,                         // writer: game_set_pos, game_step_to
     facing: DIR_DOWN,             // writer: game_set_facing
     presses: 0,                   // writer: game_count_press
@@ -62,25 +62,33 @@ export function game_new() {
     cell_seen: new Uint32Array(MAP_CELLS * PLACE_MAX_H),   // writer: game_seen_lift, game_cell_lift. The veil rows of every cell of the realm; seen is the one of the place he is in.
     slot_walked: new Uint8Array(PLACES_MAX),
     slot_bare: new Uint8Array(PLACES_MAX * FEAT_MAX),
-    // ---- step 5: the wild Loikas of the place ----
-    cr_n: 0,                      // writer: game_cr_add, game_cr_clear
-    cr_id: new Int16Array(CR_MAX),     // writer: game_cr_add. The realm's id of each.
-    cr_x: new Uint8Array(CR_MAX),      // writer: game_cr_add, game_cr_move
-    cr_y: new Uint8Array(CR_MAX),      // writer: game_cr_add, game_cr_move
-    cr_px: new Int16Array(CR_MAX),     // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
-    cr_py: new Int16Array(CR_MAX),
-    cr_face: new Int8Array(CR_MAX),    // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
-    cr_held: new Uint8Array(CR_MAX),   // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
-    cr_go_part: new Int8Array(CR_MAX), // writer: game_cr_go. The part of day her target was made for (-1 none).
-    cr_go_tile: new Int16Array(CR_MAX),     // writer: game_cr_go. Her target tile, y * TILE_KEY + x (-1 none).
-    cr_wary: new Uint8Array(CR_MAX),   // writer: game_cr_add. Her doings in whole percent.
-    cr_drive: new Uint8Array(CR_MAX),
-    cr_late: new Uint8Array(CR_MAX),
-    cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
+    // ---- step 5: the wild Loikas of each place. Each place keeps its own (they stay where he left them); cr_* are the views of the place he is in, as `seen` is of the cell's rows. ----
+    slot_cr_n: new Uint8Array(PLACES_MAX),     // writer: game_cr_swap. How many Loikas each place holds.
+    slot_cr_made: new Uint8Array(PLACES_MAX),  // writer: game_cr_made. 1 once the place's Loikas have been made (the first time he is in it).
+    slot_cr: {                                 // the places' lists, CR_MAX each; the views below are the current place's part
+      id: new Int16Array(PLACES_MAX * CR_MAX), x: new Uint8Array(PLACES_MAX * CR_MAX), y: new Uint8Array(PLACES_MAX * CR_MAX), px: new Int16Array(PLACES_MAX * CR_MAX), py: new Int16Array(PLACES_MAX * CR_MAX),
+      face: new Int8Array(PLACES_MAX * CR_MAX), held: new Uint8Array(PLACES_MAX * CR_MAX), go_part: new Int8Array(PLACES_MAX * CR_MAX), go_tile: new Int16Array(PLACES_MAX * CR_MAX),
+      wary: new Uint8Array(PLACES_MAX * CR_MAX), drive: new Uint8Array(PLACES_MAX * CR_MAX), late: new Uint8Array(PLACES_MAX * CR_MAX), hs: new Int16Array(PLACES_MAX * CR_MAX * SLOT_N),
+    },
+    cr_n: 0,                      // writer: game_cr_add, game_cr_clear, game_cr_swap
+    cr_id: null,                  // writer: game_cr_add. The realm's id of each.
+    cr_x: null,                   // writer: game_cr_add, game_cr_move
+    cr_y: null,                   // writer: game_cr_add, game_cr_move
+    cr_px: null,                  // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
+    cr_py: null,
+    cr_face: null,                // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
+    cr_held: null,                // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
+    cr_go_part: null,             // writer: game_cr_go. The part of day her target was made for (-1 none).
+    cr_go_tile: null,             // writer: game_cr_go. Her target tile, y * TILE_KEY + x (-1 none).
+    cr_wary: null,                // writer: game_cr_add. Her doings in whole percent.
+    cr_drive: null,
+    cr_late: null,
+    cr_hs: null,                  // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
     cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the reference's expedition actions).
   };
   g.slab = g.slab_of[0];
   g.pod = g.pod_of[0];
+  game_cr_swap(g, -1, 0);
   return g;
 }
 
@@ -211,6 +219,7 @@ export function game_set_entered(g, slot) {
 // The explored flag and the bushes' state of the place he is in go under its slot, those of the slot he goes to come up, and `seen` becomes the veil rows of the realm cell that slot stands in (the rows
 // of every cell are kept, so a Call can lift land next door). A slot never entered is a place with nothing lifted.
 export function game_slot_swap(g, from, to, cell) {
+  game_cr_swap(g, from, to);   // step 5: the place's wild Loikas go with it
   if (from >= 0) {
     g.slot_walked[from] = g.walked;
     g.slot_bare.set(g.bare, from * FEAT_MAX);
@@ -268,6 +277,32 @@ export function game_set_told_fruit(g, told) {
 // ---- step 5: the wild Loikas ----
 export function game_cr_clear(g) {
   g.cr_n = 0;
+}
+
+// The Loikas of the place he leaves go under its slot (their count is kept), those of the slot he goes to come up: the cr_* arrays become the views of that place's part of the lists.
+export function game_cr_swap(g, from, to) {
+  if (from >= 0) g.slot_cr_n[from] = g.cr_n;
+  const a = to * CR_MAX;
+  const b = a + CR_MAX;
+  const s = g.slot_cr;
+  g.cr_id = s.id.subarray(a, b);
+  g.cr_x = s.x.subarray(a, b);
+  g.cr_y = s.y.subarray(a, b);
+  g.cr_px = s.px.subarray(a, b);
+  g.cr_py = s.py.subarray(a, b);
+  g.cr_face = s.face.subarray(a, b);
+  g.cr_held = s.held.subarray(a, b);
+  g.cr_go_part = s.go_part.subarray(a, b);
+  g.cr_go_tile = s.go_tile.subarray(a, b);
+  g.cr_wary = s.wary.subarray(a, b);
+  g.cr_drive = s.drive.subarray(a, b);
+  g.cr_late = s.late.subarray(a, b);
+  g.cr_hs = s.hs.subarray(a * SLOT_N, b * SLOT_N);
+  g.cr_n = g.slot_cr_n[to];
+}
+
+export function game_cr_made(g, slot) {
+  g.slot_cr_made[slot] = 1;
 }
 
 // A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.

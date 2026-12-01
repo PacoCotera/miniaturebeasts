@@ -97,6 +97,12 @@ export const T_BANK = 21;
 export const T_WATER_K = 5;
 export const T_DEEP_K = 13;
 
+// The wild Loika's pictures: 32 x 32, idle then the two step frames; drawn on the tile as the pawn is (centred, its feet on the tile's foot).
+export const LOIKA_FRAMES = 3;
+export const LOIKA_SIZE = 32;
+export const LOIKA_FRAME_IDLE = 0;
+export const LOIKA_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
+
 // What the message box says when a wild Loika stands in the way (words: data/words.mjs; her name once she is met is a later step's).
 export const MSG_BLOCK_LOIKA = 60;
 

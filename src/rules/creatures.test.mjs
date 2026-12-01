@@ -8,7 +8,7 @@ import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from 
 import { sites_walkable } from './sites.mjs';
 import { creatures_enter, creatures_tick, creatures_rt_part, creatures_stand_at } from './creatures.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend } from '../state/game.mjs';
+import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, game_slot_swap } from '../state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK, sites_new } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
@@ -137,6 +137,24 @@ test('a wild Loika stops the explorer\'s step, and the box says a Loika is there
   assert.equal(g.msg_kind, MSG_BLOCK_LOIKA);
   assert.deepEqual([g.x, g.y, g.spent], [13, 24, spent]);
   assert.notEqual(MSG_BLOCK_LOIKA, MSG_NONE);
+});
+
+test('each place keeps its own Loikas: leaving puts them under the slot, coming back finds them where they were', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_pos(g, 12, 25);
+  g.slot = 0;
+  creatures_enter(g, lv);
+  const stood = [0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]);
+  game_slot_swap(g, 0, 1, 0);   // into another place: it holds none yet
+  assert.equal(g.cr_n, 0);
+  game_cr_add(g, 7, 3, 3, 0, 100, 0);
+  game_slot_swap(g, 1, 0, 0);   // back: the first place's four stand as they stood
+  assert.equal(g.cr_n, 4);
+  assert.deepEqual([0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]), stood);
+  game_slot_swap(g, 0, 1, 0);
+  assert.equal(g.cr_n, 1);
+  assert.deepEqual([g.cr_id[0], g.cr_x[0], g.cr_y[0]], [7, 3, 3]);
 });
 
 test('a Loika walks round another that stands in her way, and waits when there is no way round', () => {
