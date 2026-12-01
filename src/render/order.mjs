@@ -1,6 +1,7 @@
 // An order of drawing by insertion: no list is made and no comparator is passed, so the same lines are the C twin's.
 
-// Puts order[0..n) (indices into key) in the order of key, smallest first; indices with equal keys stand in index order, or in the reverse of it when later_first is 1.
+// Puts order[0..n) (indices into key) in the order of key, smallest first; indices with equal keys stand in index order, or in the reverse
+// of it when later_first is 1.
 export function order_sort(order, n, key, later_first) {
   for (let i = 1; i < n; i++) {
     const v = order[i];

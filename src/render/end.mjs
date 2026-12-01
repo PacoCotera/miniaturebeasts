@@ -1,6 +1,9 @@
-// The faces of step 7 painted into the view's picture of palette numbers: the field menu's box, the marks that rise round the tally's counts, the sealed screen's ground and its crates. As the reference's drawMenu,
-// crateIcon and drawSealed (commit f901589), in whole numbers; the words are the screens' (ui/end.mjs, ui/menu.mjs set them on LVGL labels). What is code-drawn here is UI (panels, rims, dashes, marks), as the
-// owner allowed; the pods in a crate are the art desk's signed pictures (store/holdart.mjs). Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
+// The faces of the end of the expedition painted into the view's picture of palette numbers: the field menu's box, the marks that rise round the tally's
+// counts, the sealed screen's ground and its crates. As the reference's drawMenu,
+// crateIcon and drawSealed (commit f901589), in whole numbers; the words are the screens' (ui/end.mjs, ui/menu.mjs set them on LVGL
+// labels). What is code-drawn here is UI (panels, rims, dashes, marks), as the
+// owner allowed; the pods in a crate are the art desk's signed pictures (store/holdart.mjs). Coordinates are the page's own, 450 x 600: the
+// view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H } from '../data/walk.mjs';
 import { fill, panel, dashed, brackets } from './cargo.mjs';
 import { blit_raw } from './blit.mjs';
@@ -20,7 +23,8 @@ export const MENU_ROW_H = 44;
 export const CRATE_W = 130;
 export const CRATE_H = 66;
 
-// The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a 28 x 28 picture). n rows; the box's corner (x, y) in page coordinates, w wide.
+// The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
+// 28 x 28 picture). n rows; the box's corner (x, y) in page coordinates, w wide.
 export function menu_draw(view, n, sel, x, y, w, icons) {
   const h = n * MENU_ROW_H + 20;
   panel(view, x, y + 4, w, h, VOID, -1);
@@ -32,7 +36,8 @@ export function menu_draw(view, n, sel, x, y, w, icons) {
   }
   for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
     const p = icons[i];
-    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, x + 24, y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 28) >> 1), p.pixels, 0, p.w, p.h, false, null);
+    const icon_y = y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 28) >> 1);
+    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, x + 24, icon_y, p.pixels, 0, p.w, p.h, false, null);
   }
 }
 
@@ -51,7 +56,8 @@ export function crate_free_draw(view, x, y) {
   dashed(view, x, y, CRATE_W, CRATE_H, SLATE);
 }
 
-// A crate: its shadow, the clay box with a bark rim and its ruled lines; a crate that holds something has a red tag and its pods (up to three, one picture each at 1x) in a row. grounds: the pods' ground numbers.
+// A crate: its shadow, the clay box with a bark rim and its ruled lines; a crate that holds something has a red tag and its pods (up to
+// three, one picture each at 1x) in a row. grounds: the pods' ground numbers.
 // The words and the supplies' numbers are the screen's. pod_one: the pods' pictures at 1x (store/holdart.mjs).
 export function crate_draw(view, x, y, pod_one, grounds, pods, holds) {
   panel(view, x, y + 3, CRATE_W, CRATE_H, VOID, -1);

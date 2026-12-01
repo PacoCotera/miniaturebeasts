@@ -1,6 +1,8 @@
-// The maps, drawn into the one 450 x 532 view picture of palette numbers: the start map (the whole realm, 26 px a cell, the cursor on the places a first start offers) and the reach view (the square of
-// cells the Probe reaches, 72 px a cell, the pawn and the start). The land is the reference's own, read from the realm's baked blocks: each pixel of a cell takes the colour of the 4 x 4 block under it,
-// as the page's buildMapPB paints it. Fog has the page's three states (not shown: its night dither; shown, never been: the faded table; been: plain). Our own blitter, no LVGL call. Whole numbers only.
+// The maps, drawn into the one 450 x 532 view picture of palette numbers: the start map (the whole realm, 26 px a cell, the cursor on the
+// places a first start offers) and the reach view (the square of cells the Probe reaches, 72 px a cell, the pawn and the start). The land
+// is the reference's own, read from the realm's baked blocks: each pixel of a cell takes the colour of the 4 x 4 block under it, as the
+// page's buildMapPB paints it. Fog has the page's three states (not shown: its night dither; shown, never been: the faded table; been:
+// plain). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { MAP_W, MAP_H, MAP_CELL_PX, MAP_X, MAP_Y, REACH_CELL_PX, PHASE_START } from '../data/expedition.mjs';
 import { blit_raw } from './blit.mjs';
@@ -82,14 +84,16 @@ function start_draw(view, realm, g) {
   brackets_draw(view, x - 7, y - 7, MAP_CELL_PX + 14, MAP_CELL_PX + 14, 8, realm.col_amber);
 }
 
-// The pawn's frame for a way he faces (the same as the world view's): down, left and up are baked, right is left turned round. dir -1 is down.
+// The pawn's frame for a way he faces (the same as the world view's): down, left and up are baked, right is left turned round. dir -1 is
+// down.
 function pawn_index(dir) {
   if (dir === DIR_UP) return 4;
   if (dir === DIR_LEFT || dir === DIR_RIGHT) return 2;
   return 0;
 }
 
-// The reach view: the square of cells round the start, each pixel by the fog state of its cell, the start's marks, the pawn on his cell inside orange corner marks.
+// The reach view: the square of cells round the start, each pixel by the fog state of its cell, the start's marks, the pawn on his cell
+// inside orange corner marks.
 function reach_draw(view, realm, g, art) {
   const n = realm.range * 2 + 1;
   const cs = REACH_CELL_PX;
@@ -121,7 +125,10 @@ function reach_draw(view, realm, g, art) {
   rect_fill(view, mx + 6, my + 6, 8, 8, realm.col_cream);
   const px = dx + ((g.cell % MAP_W) - sx) * cs;
   const py = dy + (((g.cell / MAP_W) | 0) - sy) * cs;
-  blit_raw(view, VIEW_W, VIEW_H, 0, 0, px + ((cs - PAWN_SIZE) >> 1), py + ((cs - PAWN_SIZE) >> 1), art.pawn[pawn_index(g.last_dir)], 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
+  const pawn_dx = px + ((cs - PAWN_SIZE) >> 1);
+  const pawn_dy = py + ((cs - PAWN_SIZE) >> 1);
+  const pawn = art.pawn[pawn_index(g.last_dir)];
+  blit_raw(view, VIEW_W, VIEW_H, 0, 0, pawn_dx, pawn_dy, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
   brackets_draw(view, px, py, cs, cs, 9, realm.col_orange);
 }
 

@@ -1,6 +1,7 @@
-// What step 4 draws in the world view: the slabs (32 x 32 pictures standing on their tiles, sorted among the props by their tile's top) and the pods lying in the place (over the crowns, 8 px in from the
-// tile's corner, outlined with cream dots once a Call has shown them). Whole numbers; pictures are palette numbers (store/holdart.mjs) and go through the light's table when there is one. world.mjs says
-// which are on lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
+// What the world view draws of the hold: the slabs (32 x 32 pictures standing on their tiles, sorted among the props by their tile's top) and
+// the pods lying in the place (over the crowns, 8 px in from the tile's corner, outlined with cream dots once a Call has shown them). Whole
+// numbers; pictures are palette numbers (store/holdart.mjs) and go through the light's table when there is one. world.mjs says which are on
+// lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { blit_raw } from './blit.mjs';
@@ -8,7 +9,9 @@ import { blit_raw } from './blit.mjs';
 // One slab: its picture on the tile it lies on now.
 export function slab_draw(view, hart, cam, x, y, lut) {
   const s = hart.slab;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (x + APRON) * TILE + s.dx, (y + APRON) * TILE + s.dy, s.pixels, 0, s.w, s.h, false, null, lut);
+  const bx = (x + APRON) * TILE + s.dx;
+  const by = (y + APRON) * TILE + s.dy;
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, s.pixels, 0, s.w, s.h, false, null, lut);
 }
 
 // One 2 x 2 square of the outline with its top-left corner at (x, y) of the picture, where it lies in the view.

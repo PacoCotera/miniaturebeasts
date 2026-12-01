@@ -1,6 +1,8 @@
-// The world view: one 450 x 532 picture of palette numbers, written from the baked place. Our own blitter, no LVGL call: LVGL shows the picture (ui/).
-// Order, as the reference draws a baked place by day: the ground (with its decals) cut at the camera, the veil over it, the props, the bare bushes and the pawn sorted by their feet, then the crowns over
-// everything, dithered away in a disc round the pawn, then a bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a sprite is "nothing". Whole numbers only.
+// The world view: one 450 x 532 picture of palette numbers, written from the baked place. Our own blitter, no LVGL call: LVGL shows the
+// picture (ui/). Order, as the reference draws a baked place by day: the ground (with its decals) cut at the camera, the veil over it, the
+// props, the bare bushes and the pawn sorted by their feet, then the crowns over everything, dithered away in a disc round the pawn, then a
+// bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a sprite is
+// "nothing". Whole numbers only.
 import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
@@ -37,7 +39,8 @@ function dark_find(set) {
 export function world_new() {
   return {
     place: null, pic_w: 0, pic_h: 0, dark: null,
-    prop_n: 0, prop_kind: new Int32Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX), prop_sort: new Int32Array(PROP_MAX), prop_order: new Int32Array(PROP_MAX),
+    prop_n: 0, prop_kind: new Int32Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
+    prop_sort: new Int32Array(PROP_MAX), prop_order: new Int32Array(PROP_MAX),
     crown_n: 0, crown_kind: new Int32Array(CROWN_MAX), crown_x: new Int32Array(CROWN_MAX), crown_y: new Int32Array(CROWN_MAX),
   };
 }
@@ -48,15 +51,9 @@ export function world_make(place, set) {
   return w;
 }
 
-// What a place is drawn from, made when he comes into it: the place itself (its ground is drawn from its tiles at each frame), its "dark" light table, and its props and crowns as lists (a kind of the
-// tile set's sprite table, a place on the picture).
-export function world_fill(w, place, set) {
-  w.place = place;
-  w.pic_w = place.w * TILE;
-  w.pic_h = place.h * TILE;
-  w.dark = dark_find(set);
+// The place's props that stand on its grid, in the order of their feet's y, then the place's own order.
+function props_fill(w, place) {
   w.prop_n = 0;
-  w.crown_n = 0;
   for (let i = 0; i < place.props.length; i++) {
     const p = place.props[i];
     if (!pixel_inside(place, p.x, p.y) || w.prop_n >= PROP_MAX) continue;
@@ -67,28 +64,45 @@ export function world_fill(w, place, set) {
     w.prop_n += 1;
   }
   for (let i = 0; i < w.prop_n; i++) w.prop_order[i] = i;
-  order_sort(w.prop_order, w.prop_n, w.prop_sort, 0);   // the feet's y, then the place's own order
-  // the crowns: each prop's own (the sprite table names it), then the place's free ones
+  order_sort(w.prop_order, w.prop_n, w.prop_sort, 0);
+}
+
+// One crown of sprite `kind` at (x, y) of the picture, while the list has room.
+function crown_add(w, kind, x, y) {
+  if (w.crown_n >= CROWN_MAX) return;
+  w.crown_kind[w.crown_n] = kind;
+  w.crown_x[w.crown_n] = x;
+  w.crown_y[w.crown_n] = y;
+  w.crown_n += 1;
+}
+
+// The crowns: each prop's own (the sprite table names it), then the place's free ones.
+function crowns_fill(w, place, set) {
+  w.crown_n = 0;
   for (let i = 0; i < place.props.length; i++) {
     const p = place.props[i];
     const crown = set.sprites[p.kind].canopy;
-    if (crown < 0 || !pixel_inside(place, p.x, p.y) || w.crown_n >= CROWN_MAX) continue;
-    w.crown_kind[w.crown_n] = crown;
-    w.crown_x[w.crown_n] = p.x;
-    w.crown_y[w.crown_n] = p.y;
-    w.crown_n += 1;
+    if (crown >= 0 && pixel_inside(place, p.x, p.y)) crown_add(w, crown, p.x, p.y);
   }
   for (let i = 0; i < place.canopy.length; i++) {
     const c = place.canopy[i];
-    if (!pixel_inside(place, c.x, c.y) || w.crown_n >= CROWN_MAX) continue;
-    w.crown_kind[w.crown_n] = c.kind;
-    w.crown_x[w.crown_n] = c.x;
-    w.crown_y[w.crown_n] = c.y;
-    w.crown_n += 1;
+    if (pixel_inside(place, c.x, c.y)) crown_add(w, c.kind, c.x, c.y);
   }
 }
 
-// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror). Every press of this page is a tap, which the reference answers with the creep frames (its stand and step frames are for a held key).
+// What a place is drawn from, made when he comes into it: the place itself (its ground is drawn from its tiles at each frame), its "dark"
+// light table, and its props and crowns as lists (a kind of the tile set's sprite table, a place on the picture).
+export function world_fill(w, place, set) {
+  w.place = place;
+  w.pic_w = place.w * TILE;
+  w.pic_h = place.h * TILE;
+  w.dark = dark_find(set);
+  props_fill(w, place);
+  crowns_fill(w, place, set);
+}
+
+// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror). Every press of this page is a tap, which the
+// reference answers with the creep frames (its stand and step frames are for a held key).
 function pawn_frame(facing) {
   if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
   if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
@@ -98,7 +112,9 @@ function pawn_frame(facing) {
 // A sprite of the tile set, its anchor on (x, y) of the world picture.
 function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
   const s = set.sprites[kind];
-  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, x - s.anchor48[0], y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, cut, lut);
+  const left = x - s.anchor48[0];
+  const top = y - s.anchor48[1];
+  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, left, top, set.sprite_atlas, s.frames48[0], s.w48, s.h48, cut, lut);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -114,7 +130,8 @@ function bush_draw(view, art, lv, g, slot, cam, lut) {
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x, y, bush_picture(art, lv, g, slot), 0, BUSH_W, BUSH_H, false, null, lut);
 }
 
-// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half (squared, 12 whole tiles).
+// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half
+// (squared, 12 whole tiles).
 function tile_seen(sc, tx, ty) {
   if (veil_hidden(sc.veil, tx, ty)) return 0;
   if (sc.light.lamp === 0) return 1;
@@ -152,11 +169,13 @@ function brackets_draw(view, cam, tile_x, tile_y) {
 function pawn_draw(view, art, g, cam, lut) {
   const bx = (g.x + APRON) * TILE + PAWN_DX;
   const by = (g.y + APRON) * TILE + PAWN_DY;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.pawn[pawn_frame(g.facing)], 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, lut);
+  const pawn = art.pawn[pawn_frame(g.facing)];
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, lut);
   if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
 
-// step 5: a wild Loika is in the picture when the lamp reaches her (by day always: she shows under the veil too, as the page draws her), drawn like the pawn, centred on her tile, turned to the left when she faces left.
+// A wild Loika is in the picture when the lamp reaches her (by day always: she shows under the veil too, as the page draws her),
+// drawn like the pawn, centred on her tile, turned to the left when she faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
 
 function creature_seen(sc, x, y) {
@@ -179,8 +198,9 @@ function creature_draw(view, art, g, i, cam, lut) {
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[LOIKA_FRAME_IDLE], 0, LOIKA_SIZE, LOIKA_SIZE, g.cr_face[i] < 0, null, lut);
 }
 
-// The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a slab's number in the place's list, or -1 for the pawn,
-// or CREATURE_SLOT - i for creature i. At most the pawn, every creature and one item for each of the place's slots.
+// The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
+// slab's number in the place's list, or -1 for the pawn, or CREATURE_SLOT - i for creature i. At most the pawn, every creature and one item
+// for each of the place's slots.
 const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX;
 const extra = { n: 0, next: 0, sort: new Int32Array(EXTRA_MAX), slot: new Int32Array(EXTRA_MAX), order: new Int32Array(EXTRA_MAX) };
 
@@ -190,25 +210,31 @@ function extra_add(sort, slot) {
   extra.n += 1;
 }
 
-// The list of extras of this frame, in the order of their feet.
-function extra_fill(sc) {
+// The bare bushes in sight, then the slabs where they lie now, after the bushes as the page pushes them.
+function extra_feats(sc) {
   const lv = sc.lv;
-  extra.n = 0;
-  extra.next = 0;
-  extra_add(sc.g.y * TILE + PAWN_SORT, -1);
-  // step 5: the wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under the veil too; at night only within the lamp.
-  for (let i = 0; i < sc.g.cr_n; i++) {
-    if (creature_seen(sc, sc.g.cr_x[i], sc.g.cr_y[i])) extra_add(sc.g.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
-  }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] === FEAT_BUSH && sc.g.bare[s] && bush_seen(sc, s)) extra_add(lv.feat_y[s] * TILE + BUSH_SORT, s);
   }
-  for (let s = 0; s < lv.feat_n; s++) {   // the slabs, where they lie now (step 4), after the bushes as the page pushes them
+  for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_SLAB) continue;
     const x = slab_x_now(sc.g.slab, s, lv.feat_x[s]);
     const y = slab_y_now(sc.g.slab, s, lv.feat_y[s]);
     if (tile_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, s);
   }
+}
+
+// The list of extras of this frame, in the order of their feet.
+function extra_fill(sc) {
+  extra.n = 0;
+  extra.next = 0;
+  extra_add(sc.g.y * TILE + PAWN_SORT, -1);
+  // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
+  // the veil too; at night only within the lamp.
+  for (let i = 0; i < sc.g.cr_n; i++) {
+    if (creature_seen(sc, sc.g.cr_x[i], sc.g.cr_y[i])) extra_add(sc.g.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
+  }
+  extra_feats(sc);
   for (let i = 0; i < extra.n; i++) extra.order[i] = i;
   order_sort(extra.order, extra.n, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
@@ -217,8 +243,15 @@ function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
-  else if (lv.feat_kind[slot] === FEAT_SLAB) slab_draw(view, sc.hold_art, cam, slab_x_now(sc.g.slab, slot, lv.feat_x[slot]), slab_y_now(sc.g.slab, slot, lv.feat_y[slot]), sc.light.prop);
+  else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
   else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);
+}
+
+// Slab `slot` of the place's list, where it lies now.
+function slab_here_draw(view, cam, sc, slot) {
+  const x = slab_x_now(sc.g.slab, slot, sc.lv.feat_x[slot]);
+  const y = slab_y_now(sc.g.slab, slot, sc.lv.feat_y[slot]);
+  slab_draw(view, sc.hold_art, cam, x, y, sc.light.prop);
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
@@ -229,21 +262,54 @@ function extra_flush(view, art, cam, sc, limit) {
   }
 }
 
-// The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop whose foot is at or below theirs.
+// Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
+function prop_draw(view, w, set, cam, sc, k) {
+  if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) return;
+  const lut = set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop;
+  set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, lut);
+}
+
+// The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop
+// whose foot is at or below theirs.
 function sprites_draw(view, w, set, art, cam, sc) {
   extra_fill(sc);
   for (let n = 0; n < w.prop_n; n++) {
     const k = w.prop_order[n];
     extra_flush(view, art, cam, sc, w.prop_sort[k]);
-    if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) continue;
-    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop);   // a tree's trunk and its crown are one object, one light
+    prop_draw(view, w, set, cam, sc, k);
   }
   extra_flush(view, art, cam, sc, 1 << 30);
 }
 
 const cut = cut_new();   // the dither disc round the pawn, set for each frame
 
-// Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and the veil's mask.
+// The crowns over everything, dithered away in the disc round the pawn.
+function crowns_draw(view, w, set, cam, sc) {
+  for (let i = 0; i < w.crown_n; i++) {
+    // the crowns, seen in the dark too: the reference tests the veil alone
+    if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;
+    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, sc.light.crown);
+  }
+}
+
+// What lies over the crowns: the bushes with fruit, the pods, then the marks round the faced bush and the tile the check button acts on.
+function over_draw(view, art, cam, sc) {
+  const lv = sc.lv;
+  const g = sc.g;
+  for (let s = 0; s < lv.feat_n; s++) {
+    if (lv.feat_kind[s] === FEAT_BUSH && !g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, lv, g, s, cam, sc.light.art);
+  }
+  // the pods lie over the crowns, after the bushes with fruit, as the page draws them
+  for (let i = 0; i < g.pod.n; i++) {
+    if (tile_seen(sc, g.pod.x[i] + APRON, g.pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, sc.light.art);
+  }
+  if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
+  // a slab, a pod or a slab's leftovers the check button acts on
+  if (sc.st.mark_x >= 0) brackets_draw(view, cam, sc.st.mark_x, sc.st.mark_y);
+}
+
+// Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and the
+// veil's mask.
 export function world_draw(view, w, set, art, cam, sc) {
   const L = sc.light;
   cut.cx = (sc.g.x + APRON) * TILE + (TILE >> 1);
@@ -252,12 +318,6 @@ export function world_draw(view, w, set, art, cam, sc) {
   veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots);
   light_lamp(view, L, cam.x, cam.y, cut.cx, cut.cy);
   sprites_draw(view, w, set, art, cam, sc);
-  for (let i = 0; i < w.crown_n; i++) {
-    if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;   // the crowns, seen in the dark too: the reference tests the veil alone
-    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, L.crown);
-  }
-  for (let s = 0; s < sc.lv.feat_n; s++) if (sc.lv.feat_kind[s] === FEAT_BUSH && !sc.g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, sc.lv, sc.g, s, cam, L.art);
-  for (let i = 0; i < sc.g.pod.n; i++) if (tile_seen(sc, sc.g.pod.x[i] + APRON, sc.g.pod.y[i] + APRON)) pod_draw(view, sc.hold_art, sc.g, i, cam, L.art);   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
-  if (sc.st.front >= 0) brackets_draw(view, cam, sc.lv.feat_x[sc.st.front], sc.lv.feat_y[sc.st.front]);
-  if (sc.st.mark_x >= 0) brackets_draw(view, cam, sc.st.mark_x, sc.st.mark_y);   // a slab, a pod or a slab's leftovers the check button acts on
+  crowns_draw(view, w, set, cam, sc);
+  over_draw(view, art, cam, sc);
 }

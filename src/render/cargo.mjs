@@ -1,7 +1,9 @@
-// The Case's face (the Cargo screen) painted into the view's picture of palette numbers: the paper page, the lid with the crates' places, the tray with the pod cradles, the supplies' hollows, the satchel's
-// eight places, the Fruit place on a walk, the brackets over the chosen one and the panel under the tray. As the reference's drawCargo and src/ui/pieces.mjs (commit f901589), in whole numbers.
-// What is code-drawn here is UI (wood, brass, hollows, dashes, brackets), as the owner allowed; the pods and the fruit are the art desk's signed pictures (store/holdart.mjs, store/walkart.mjs).
-// The words are the screen's (ui/cargo.mjs sets them on LVGL labels). Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
+// The Case's face (the Cargo screen) painted into the view's picture of palette numbers: the paper page, the lid with the crates' places,
+// the tray with the pod cradles, the supplies' hollows, the satchel's eight places, the Fruit place on a walk, the brackets over the chosen
+// one and the panel under the tray. As the reference's drawCargo and src/ui/pieces.mjs (commit f901589), in whole numbers. What is
+// code-drawn here is UI (wood, brass, hollows, dashes, brackets), as the owner allowed; the pods and the fruit are the art desk's signed
+// pictures (store/holdart.mjs, store/walkart.mjs). The words are the screen's (ui/cargo.mjs sets them on LVGL labels). Coordinates are the
+// page's own, 450 x 600: the view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H, FRUIT_W, FRUIT_H, BAYER4 } from '../data/walk.mjs';
 import { CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT } from '../data/cargo.mjs';
 import { blit_raw } from './blit.mjs';
@@ -139,43 +141,51 @@ function blit_double(view, x, y, src, w, h) {
   }
 }
 
-// cv: the screen's model (ui/cargo.mjs): the places (kind, index, box), the chosen one, what is in each, and whether a fruit is in the hand. hart: the pods' pictures; art: the fruit's.
-export function cargo_draw(view, hart, art, cv) {
-  fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
-  panel(view, 12, 36, 92, 30, PAPER, -1);   // the Case's tab (its word is the screen's)
-  panel(view, 6, 62, 438, 496, PAPER, -1);
-  fill(view, 6, 66, 2, 488, SAND);
-  half(view, 16, 72, 418, 100);   // the lid: the crates sealed for home
+const CORNER_X = [16, 422, 16, 422];   // the four brass corners of the Case
+const CORNER_Y = [72, 72, 538, 538];
+
+// The crates of the lid: a dashed place for an empty one, the sealed picture for a full one.
+function lid_draw(view, hart, cv) {
+  const lid = hart.crate_lid;
   for (let i = 0; i < cv.n; i++) {
     if (cv.kind[i] !== CELL_CRATE) continue;
     if (cv.what[i] < 0) dashed(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i], BARK);
-    else blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cv.x[i], cv.y[i], hart.crate_lid.pixels, 0, hart.crate_lid.w, hart.crate_lid.h, false, null);   // step 7: a crate sealed for home
+    else blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cv.x[i], cv.y[i], lid.pixels, 0, lid.w, lid.h, false, null);
   }
-  half(view, 16, 180, 418, 370);   // the tray, the hinges between them, the corners, the clasp
+}
+
+// The tray, the hinges between it and the lid, the corners, the clasp.
+function tray_draw(view) {
+  half(view, 16, 180, 418, 370);
   brass(view, 70, 166, 40, 20); fill(view, 70, 175, 40, 2, RUST);
   brass(view, 340, 166, 40, 20); fill(view, 340, 175, 40, 2, RUST);
-  const corners = [[16, 72], [422, 72], [16, 538], [422, 538]];
-  for (let i = 0; i < 4; i++) { brass(view, corners[i][0], corners[i][1], 12, 12); fill(view, corners[i][0] + 5, corners[i][1] + 5, 2, 2, SOIL); }
+  for (let i = 0; i < 4; i++) { brass(view, CORNER_X[i], CORNER_Y[i], 12, 12); fill(view, CORNER_X[i] + 5, CORNER_Y[i] + 5, 2, 2, SOIL); }
   brass(view, 209, 542, 32, 12); fill(view, 221, 546, 8, 4, SOIL);
-  for (let i = 0; i < cv.n; i++) {
-    const kind = cv.kind[i];
-    if (kind === CELL_POD) {
-      const cx = cv.x[i] + cv.r[i];
-      const cy = cv.y[i] + cv.r[i];
-      cradle(view, cx, cy, cv.r[i]);
-      if (cv.what[i] >= 0) {
-        const p = hart.pod_two[cv.what[i]];
-        blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cx - 15 + p.dx, cy - 16 + p.dy, p.pixels, 0, p.w, p.h, false, null);
-      }
-    } else if (kind === CELL_SUPPLY || kind === CELL_SAMPLE || kind === CELL_FRUIT) {
-      hollow(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i]);
-      if (kind === CELL_FRUIT && cv.carry) blit_double(view, cv.x[i] + cv.w[i] - 30, cv.y[i] + 6, art.fruit, FRUIT_W, FRUIT_H);
-    }
+}
+
+// A pod's cradle with the pod in it, or the hollow of a supply, a sample or the fruit.
+function cell_draw(view, hart, art, cv, i) {
+  const kind = cv.kind[i];
+  if (kind === CELL_POD) {
+    const cx = cv.x[i] + cv.r[i];
+    const cy = cv.y[i] + cv.r[i];
+    cradle(view, cx, cy, cv.r[i]);
+    if (cv.what[i] < 0) return;
+    const p = hart.pod_two[cv.what[i]];
+    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cx - 15 + p.dx, cy - 16 + p.dy, p.pixels, 0, p.w, p.h, false, null);
+  } else if (kind === CELL_SUPPLY || kind === CELL_SAMPLE || kind === CELL_FRUIT) {
+    hollow(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i]);
+    if (kind === CELL_FRUIT && cv.carry) blit_double(view, cv.x[i] + cv.w[i] - 30, cv.y[i] + 6, art.fruit, FRUIT_W, FRUIT_H);
   }
+}
+
+// The label's panel under the chosen place, with the string that ties it to the place (from End expedition the tally takes the panel and no
+// string ties it to a place).
+function label_draw(view, cv) {
   const sel = cv.sel;
-  brackets(view, cv.x[sel] - 4, cv.y[sel] - 4, cv.w[sel] + 8, cv.h[sel] + 8, ORANGE);
-  if (!cv.end) {   // from End expedition the tally takes the panel and no string ties it to a place
-    if (cv.kind[sel] !== CELL_CRATE) string(view, 30, cv.y[sel] + (cv.h[sel] >> 1), 30, 432, SOIL);   // the label of the chosen place, tied to it by its string
+  if (!cv.end) {
+    // the label of the chosen place, tied to it by its string
+    if (cv.kind[sel] !== CELL_CRATE) string(view, 30, cv.y[sel] + (cv.h[sel] >> 1), 30, 432, SOIL);
     string(view, 30, 432, 50, 432, SOIL);
   }
   panel(view, 36, 412, 378, 88, BONE, CLAY);
@@ -183,4 +193,20 @@ export function cargo_draw(view, hart, art, cv) {
     fill(view, 46, 428, 8, 8, CLAY);
     fill(view, 48, 430, 4, 4, SAND);
   }
+}
+
+// cv: the screen's model (ui/cargo.mjs): the places (kind, index, box), the chosen one, what is in each, and whether a fruit is in the
+// hand. hart: the pods' pictures; art: the fruit's.
+export function cargo_draw(view, hart, art, cv) {
+  fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
+  panel(view, 12, 36, 92, 30, PAPER, -1);   // the Case's tab (its word is the screen's)
+  panel(view, 6, 62, 438, 496, PAPER, -1);
+  fill(view, 6, 66, 2, 488, SAND);
+  half(view, 16, 72, 418, 100);   // the lid: the crates sealed for home
+  lid_draw(view, hart, cv);
+  tray_draw(view);
+  for (let i = 0; i < cv.n; i++) cell_draw(view, hart, art, cv, i);
+  const sel = cv.sel;
+  brackets(view, cv.x[sel] - 4, cv.y[sel] - 4, cv.w[sel] + 8, cv.h[sel] + 8, ORANGE);
+  label_draw(view, cv);
 }

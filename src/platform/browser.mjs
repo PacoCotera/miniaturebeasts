@@ -10,7 +10,8 @@ export async function platform_load() {
   return module;
 }
 
-// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue, green, red, alpha).
+// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue, green,
+// red, alpha).
 export function platform_view(module, view_w, view_h) {
   const heap = module.HEAPU8.buffer;
   return {
@@ -20,8 +21,9 @@ export function platform_view(module, view_w, view_h) {
   };
 }
 
-// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory as an LVGL image descriptor, for the screens to show: returns the descriptor's handle.
-// The descriptor is 28 bytes: the header (magic and colour format, then width and height, then the row's bytes), the data's size, its address and two reserved words. It lives as long as the page.
+// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory as an LVGL image descriptor, for the screens
+// to show: returns the descriptor's handle. The descriptor is 28 bytes: the header (magic and colour format, then width and height, then
+// the row's bytes), the data's size, its address and two reserved words. It lives as long as the page.
 const IMAGE_MAGIC = 0x19;          // LV_IMAGE_HEADER_MAGIC
 const IMAGE_ARGB8888 = 0x10;       // LV_COLOR_FORMAT_ARGB8888
 export function platform_image(module, w, h, bgra) {
@@ -95,8 +97,8 @@ const NAME_OF_KEY = {
   c: 'call', Enter: 'confirm', ' ': 'confirm', i: 'case', m: 'back', Escape: 'back', Backspace: 'back',
 };
 
-// The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left, right, call, confirm } as the game numbers them.
-// A held key repeats at the keyboard's own rate.
+// The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
+// right, call, confirm } as the game numbers them. A held key repeats at the keyboard's own rate.
 export function platform_keys(pad, on_key, codes) {
   window.addEventListener('keydown', (e) => {
     const name = NAME_OF_KEY[e.key];
@@ -120,7 +122,8 @@ export function platform_now() {
   return performance.now();
 }
 
-// The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full disk) answers null / 0 and the game goes on unsaved.
+// The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full
+// disk) answers null / 0 and the game goes on unsaved.
 export function platform_store_get(key) {
   try { return window.localStorage.getItem(key); } catch (e) { return null; }
 }
@@ -138,7 +141,8 @@ export function platform_say(id, text) {
   document.getElementById(id).textContent = text;
 }
 
-// The file chooser `input`: each file he picks is read as text and handed to on_text(text); the chooser is emptied so the same file can be picked again. The file is only read, never written.
+// The file chooser `input`: each file he picks is read as text and handed to on_text(text); the chooser is emptied so the same file can be
+// picked again. The file is only read, never written.
 export function platform_file_text(input, on_text) {
   input.addEventListener('change', async () => {
     const file = input.files && input.files[0];

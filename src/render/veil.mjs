@@ -1,9 +1,10 @@
-// The survey veil on the ground, as the reference draws it (render/edge.mjs and places/src/ground.mjs applyLight, at clear light): a soft mask over the place and EDGE_M tiles round it,
-// opened in eighths of a tile by a disc of two tiles (cut only, so the edge rounds and never shows more than the rule), then dithered per pixel on the 4 x 4 ordered matrix: where the mask says far a pixel
-// takes the "dark" light table, or the night colour on a quarter of the matrix. Whole numbers only. Writes palette numbers into the view picture; no LVGL call.
+// The survey veil on the ground, as the reference draws it (render/edge.mjs and places/src/ground.mjs applyLight, at clear light): a soft
+// mask over the place and EDGE_M tiles round it, opened in eighths of a tile by a disc of two tiles (cut only, so the edge rounds and never
+// shows more than the rule), then dithered per pixel on the 4 x 4 ordered matrix: where the mask says far a pixel takes the "dark" light
+// table, or the night colour on a quarter of the matrix. Whole numbers only. Writes palette numbers into the view picture; no LVGL call.
 // The dither of an eighth is a table read from baked/veil-cover.bin (render/veil-cover.mjs makes it for the baker).
 import { VIEW_W, VIEW_H, TILE, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { EIGHTH, COVER_BYTES } from './veil-cover.mjs';
+import { EIGHTH, COVER_BYTES, NB_X, NB_Y } from './veil-cover.mjs';
 
 export const VEIL_OK = 0;
 export const VEIL_ERR_COVER = 1;   // the cover table is not the size the baker writes
@@ -12,8 +13,6 @@ const MASK_W = PLACE_MAX_W + 2 * EDGE_M;
 const MASK_H = PLACE_MAX_H + 2 * EDGE_M;
 const EIGHTH_CELLS = EIGHTH * EIGHTH;
 const DISC = 8;                           // the opening disc: 8 eighths, squared 64
-const NB_X = [0, 1, 1, 1, 0, -1, -1, -1];   // N, NE, E, SE, S, SW, W, NW
-const NB_Y = [-1, -1, 0, 1, 1, 1, 0, -1];
 const TILE_OFF = EDGE_M - APRON;          // the picture's tile 0 is this many tiles into the mask
 
 let cover = null;   // the dither of each state of an eighth, EIGHTH_CELLS numbers a state (1 far); read from the file, never made here
@@ -32,7 +31,8 @@ export function veil_new() {
   };
 }
 
-// A tile's four quarters as bits (nw 1, ne 2, sw 4, se 8) from its 8-neighbour far bits: a quarter is far when both sides meeting at its corner are, unless all four orthogonal neighbours are far.
+// A tile's four quarters as bits (nw 1, ne 2, sw 4, se 8) from its 8-neighbour far bits: a quarter is far when both sides meeting at its
+// corner are, unless all four orthogonal neighbours are far.
 function quarter_far(m8) {
   if ((m8 & 0x55) === 0x55) return 0;
   const n = m8 & 1;
@@ -74,13 +74,23 @@ function tile_far(m, ex, ey) {
   return m.far[(ey >> 2) * m.w + (ex >> 2)];
 }
 
-// The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of the mask lies within the disc.
+// The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of the mask lies
+// within the disc.
 function grid_open(m, ew, eh) {
   for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(m, x, y);
   row_dist(m.core, m.hf, ew, eh);
-  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(m, x, y) === 0 && disc_hit(m.hf, ew, eh, x, y) === 0 ? 1 : 0;
+  grid_core(m, ew, eh);
   row_dist(m.core, m.hc, ew, eh);
-  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.grid[y * ew + x] = tile_far(m, x, y) === 1 || disc_hit(m.hc, ew, eh, x, y) === 0 ? 1 : 0;
+  for (let y = 0; y < eh; y++) {
+    for (let x = 0; x < ew; x++) m.grid[y * ew + x] = tile_far(m, x, y) === 1 || disc_hit(m.hc, ew, eh, x, y) === 0 ? 1 : 0;
+  }
+}
+
+// The near core: the eighths of near tiles with no far eighth within the disc (hf holds the row distances to the far ones).
+function grid_core(m, ew, eh) {
+  for (let y = 0; y < eh; y++) {
+    for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(m, x, y) === 0 && disc_hit(m.hf, ew, eh, x, y) === 0 ? 1 : 0;
+  }
 }
 
 // Whether all sixteen eighths of the near tile (tx, ty) came out far.
@@ -100,7 +110,8 @@ function tile_m8(m, tx, ty) {
   return m8;
 }
 
-// The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile or a narrow lift never vanishes.
+// The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile or a
+// narrow lift never vanishes.
 function eighth_grid(m) {
   const ew = 4 * m.w;
   const eh = 4 * m.h;
@@ -142,8 +153,9 @@ function mask_at(m, ex, ey) {
   return v;
 }
 
-// One eighth of the view's picture (pixels px0..px1 by py0..py1, in picture pixels) under state mv: a pixel the cover says is far takes dark[c] (or the night colour on a quarter of the matrix when
-// dots is 1); the others, and a pixel of nothing, take the day's table lut when there is one. The view holds the ground's own colours until here.
+// One eighth of the view's picture (pixels px0..px1 by py0..py1, in picture pixels) under state mv: a pixel the cover says is far takes
+// dark[c] (or the night colour on a quarter of the matrix when dots is 1); the others, and a pixel of nothing, take the day's table lut
+// when there is one. The view holds the ground's own colours until here.
 function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
   const base = mv * EIGHTH_CELLS;
   for (let py = bounds[1]; py < bounds[3]; py++) {
@@ -161,9 +173,10 @@ function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
 
 const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y1 in picture pixels, cut to the view
 
-// Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it, showing the picture from (cam_x, cam_y); pic_w, pic_h the
-// picture's size in pixels (the ground past it is left as it is); lut: the day's table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the
-// night's or dusk's table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
+// Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it,
+// showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels (the ground past it is left as it is); lut: the day's
+// table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's
+// table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
 export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots) {
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;

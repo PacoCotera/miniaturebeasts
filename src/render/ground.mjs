@@ -1,6 +1,7 @@
-// The ground pass: the part of a place's ground the view shows, drawn from the baked place and tile set at each frame (no picture of the whole place is kept).
-// As the reference's renderGround at clock 0: each ground layer's tiles laid half a tile up and left of their grid point, then the decals. Index 0 is "nothing" and leaves what lies under it.
-// What is written is the ground's own colour: the veil reads it, and the day's light table is applied after (render/veil.mjs).
+// The ground pass: the part of a place's ground the view shows, drawn from the baked place and tile set at each frame (no picture of the
+// whole place is kept). As the reference's renderGround at clock 0: each ground layer's tiles laid half a tile up and left of their grid
+// point, then the decals. Index 0 is "nothing" and leaves what lies under it. What is written is the ground's own colour: the veil reads
+// it, and the day's light table is applied after (render/veil.mjs).
 import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 
@@ -8,7 +9,8 @@ const TILE_BYTES = TILE * TILE;
 const EMPTY = 0xffff;
 const HALF = TILE >> 1;
 
-// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is 0. place: from baked_place_load; set: from baked_tiles_load.
+// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
+// 0. place: from baked_place_load; set: from baked_tiles_load.
 export function ground_draw(view, place, set, cam_x, cam_y) {
   const cols = place.w + 1;
   const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
@@ -22,7 +24,8 @@ export function ground_draw(view, place, set, cam_x, cam_y) {
       for (let i = i0; i <= i1; i++) {
         const id = layer[j * cols + i];
         if (id === EMPTY) continue;
-        blit_raw(view, VIEW_W, VIEW_H, cam_x, cam_y, i * TILE - HALF, j * TILE - HALF, set.atlas, set.tiles[id].frames[0] * TILE_BYTES, TILE, TILE, false, null);
+        const from = set.tiles[id].frames[0] * TILE_BYTES;
+        blit_raw(view, VIEW_W, VIEW_H, cam_x, cam_y, i * TILE - HALF, j * TILE - HALF, set.atlas, from, TILE, TILE, false, null);
       }
     }
   }

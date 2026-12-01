@@ -1,6 +1,7 @@
-// The place camera, as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread evenly over its travel,
-// no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of ground would show beyond the explorer's tile.
-// Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the slide between rests is a later step's.
+// The place camera, as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread
+// evenly over its travel, no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of
+// ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the slide
+// between rests is a later step's.
 import { TILE, CAM_MARGIN, VIEW_W, VIEW_H } from '../data/walk.mjs';
 
 const ANCHOR_MAX = 8;
@@ -41,7 +42,8 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   cam.ny = anchors_make(cam.ay, pic_h - VIEW_H, VIEW_H);
   const x0 = tx * TILE;
   const y0 = ty * TILE;
-  if (cam.ix < 0 || cam.iy < 0 || cam.ix >= cam.nx || cam.iy >= cam.ny) {   // the first look in this place: the rest nearest the explorer, then the rule
+  // the first look in this place: the rest nearest the explorer, then the rule
+  if (cam.ix < 0 || cam.iy < 0 || cam.ix >= cam.nx || cam.iy >= cam.ny) {
     cam.ix = axis_rest(cam.ax, cam.nx, nearest_rest(cam.ax, cam.nx, x0 + (TILE >> 1), VIEW_W), x0, x0 + TILE, VIEW_W);
     cam.iy = axis_rest(cam.ay, cam.ny, nearest_rest(cam.ay, cam.ny, y0 + (TILE >> 1), VIEW_H), y0, y0 + TILE, VIEW_H);
   } else {
