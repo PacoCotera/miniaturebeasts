@@ -3,7 +3,7 @@
 // everything, dithered away in a disc round the pawn, then a bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a sprite is "nothing". Whole numbers only.
 import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS,
-  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE,
+  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
   CUT_RADIUS, CUT_THRESHOLD, BAYER4, DIR_UP, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
@@ -62,12 +62,12 @@ function ground_copy(view, w, cam_x, cam_y) {
   }
 }
 
-// The pawn's frame: down, left and up are baked, right is left turned round. Frame 0 of each is the stand.
+// The pawn's frame: down, left and up are baked, right is left turned round. Every press of this page is a tap, which the reference answers with the creep frames (its stand and step frames are for a held key).
 function pawn_frame(facing) {
-  if (facing === DIR_UP) return { index: 4, mirror: false };
-  if (facing === DIR_LEFT) return { index: 2, mirror: false };
-  if (facing === DIR_RIGHT) return { index: 2, mirror: true };
-  return { index: 0, mirror: false };
+  if (facing === DIR_UP) return { index: PAWN_FRAME_CREEP_UP, mirror: false };
+  if (facing === DIR_LEFT) return { index: PAWN_FRAME_CREEP_LEFT, mirror: false };
+  if (facing === DIR_RIGHT) return { index: PAWN_FRAME_CREEP_LEFT, mirror: true };
+  return { index: PAWN_FRAME_CREEP_DOWN, mirror: false };
 }
 
 // The dither disc: a pixel within CUT_RADIUS of the pawn's centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.

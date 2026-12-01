@@ -16,7 +16,11 @@ export const PLACE_MAX_H = 32;
 export const APRON = 1;
 export const PROP_MAX = 512;
 export const CROWN_MAX = 512;
-export const PAWN_FRAMES = 6;
+export const PAWN_FRAMES = 9;
+// The pawn's frames in baked/walk-art.json: stand and step (0, 1) of down, left, up; then the creep of down, left, up. The reference draws the creep after a tapped step (a held key is a walk, which it draws standing).
+export const PAWN_FRAME_CREEP_DOWN = 6;
+export const PAWN_FRAME_CREEP_LEFT = 7;
+export const PAWN_FRAME_CREEP_UP = 8;
 export const PAWN_SIZE = 32;
 
 // A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43 px (places/src/page.mjs propItems).

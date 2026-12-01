@@ -6,7 +6,7 @@ import {
 } from '../data/walk.mjs';
 import {
   WORD_CHECK_PICK, WORD_CHECK_VEILED, WORD_CHECK_FULL, WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_TOOK_FRUIT,
-  WORD_FRUIT_HELD, WORD_FRUIT_NONE, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WAY,
+  WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WAY,
   WORD_BLOCK_WATER, WORD_BLOCK_TREE, WORD_BLOCK_STONE, WORD_BLOCK_ROCK, WORD_BLOCK_THING, WORD_BLOCK_VEILED,
 } from '../data/words.mjs';
 
@@ -46,15 +46,6 @@ function place_line(st, short) {
 export function lines_middle(st, land) {
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   return [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-}
-
-// The top bar's two words: the place's name (capitalised) and what is in the hand.
-export function lines_top_left(land) {
-  return lines_cap(land);
-}
-
-export function lines_top_right(st) {
-  return st.carry ? WORD_FRUIT_HELD : WORD_FRUIT_NONE;
 }
 
 // The message box: one thing the last press made, or empty.

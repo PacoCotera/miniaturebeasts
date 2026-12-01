@@ -10,8 +10,6 @@ export const WORD_NOTHING_LEFT = 'nothing left to take';
 export const WORD_FRUIT = 'fruit';
 export const WORD_CLOSE_BY = 'close by';
 export const WORD_TOOK_FRUIT = '+1 fruit · in your hand for her';
-export const WORD_FRUIT_HELD = 'Fruit · in your hand for her';
-export const WORD_FRUIT_NONE = 'Fruit · none · a bush has some';
 export const WORD_PLACE_MEADOW = 'Meadow';
 
 // "n to take", for the bottom line's short form.

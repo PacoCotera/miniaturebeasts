@@ -1,6 +1,8 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. Step 1c: walk one baked place, make the Call, take one find.
 import { baked_place_load, baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
+import { hudart_load, HUDART_OK } from './store/hudart.mjs';
+import { HUD_PIECES } from './data/hud.mjs';
 import { level_make } from './store/level.mjs';
 import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
 import { walk_arrive } from './rules/walk.mjs';
@@ -13,7 +15,7 @@ import { world_make, world_draw } from './render/world.mjs';
 import { veil_new, veil_make } from './render/veil.mjs';
 import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
-  platform_load, platform_view, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
+  platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
 } from './platform/browser.mjs';
 import {
   APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING, EDGE_M, PLACE_MAX_W, PLACE_MAX_H,
@@ -25,7 +27,7 @@ const PLACE_ID = 'g7-45-41';   // seed 1, cell 29: the first start the reference
 const game = game_new();
 const status = status_new();
 const cam = camera_new();
-const loaded = { place: null, set: null, art: null, world: null, level: null };
+const loaded = { place: null, set: null, art: null, world: null, level: null, hud: null };
 const scene = { g: game, lv: null, st: status, veil: veil_new() };
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
@@ -60,6 +62,13 @@ function on_key(key) {
   view_redraw();
 }
 
+// polish 1: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
+function hud_images(module) {
+  const out = [];
+  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, loaded.hud.w[i], loaded.hud.h[i], loaded.hud.bgra[i]), w: loaded.hud.w[i], h: loaded.hud.h[i] });
+  return out;
+}
+
 function check(err, what) {
   if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
 }
@@ -74,6 +83,9 @@ async function load_files() {
   check(tiles.err, 'the tile set');
   const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
   if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
+  const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
+  if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
+  loaded.hud = hud;
   loaded.place = place.place;
   loaded.level = level_make(place.place.grid, walk.blocked);
   scene.lv = loaded.level;
@@ -90,7 +102,7 @@ async function boot() {
   game_set_pos(game, WALK_START_X, WALK_START_Y);
   game_set_facing(game, WALK_START_FACING);
   walk_arrive(game, loaded.level);
-  screen_build(view.image);
+  screen_build(view.image, hud_images(module));
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
   platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM });

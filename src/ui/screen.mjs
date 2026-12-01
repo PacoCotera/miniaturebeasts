@@ -1,14 +1,19 @@
-// The Companion's screen on LVGL: a top bar (the place, what is in the hand), the world view (the one 450 x 532 indexed picture the platform's module holds), a bottom line (what the check button does, and the place's
-// words) and the message box laid over the view. Only LVGL's own calls, from api.json. The words come from ui/lines.mjs; the font is LVGL's built-in 8 x 8 pixel font (FONT_SMALL), 8 px a letter, so widths are counted in letters.
+// The Companion's screen on LVGL: a top bar (the reference's own pieces: the reach grid, shield bars, pod slots, counters, battery and radio), the world view (the one 450 x 532 indexed picture the platform's module holds),
+// a bottom line (what the check button does, the way out and the place's words) and the message box laid over the view. Only LVGL's own calls, from api.json. The words come from ui/lines.mjs; their font is LVGL's
+// built-in 8 x 8 pixel font (FONT_SMALL), 8 px a letter, so widths are counted in letters. The pieces are pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1.
 import { lv, font_get } from '../lvgl/lv.mjs';
 import { FONT_SMALL } from '../lvgl/gen/consts.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { lines_check, lines_middle, lines_message, lines_top_left, lines_top_right, lines_ascii } from './lines.mjs';
+import {
+  HUD_TOP, HUD_CHECK, HUD_LEAVE, HUD_LINE_CHECK_Y, HUD_LINE_LEAVE_Y, HUD_CHECK_GAP, HUD_DOT_GAP, HUD_DOT_SIZE, HUD_DOT_Y, HUD_DIVIDER_Y, HUD_DIVIDER_H, HUD_DIVIDER_GAP,
+} from '../data/hud.mjs';
+import { lines_check, lines_middle, lines_message, lines_ascii } from './lines.mjs';
 
 const COL_BACK = 0x1a1725;      // the reference's ink
-const COL_TEXT = 0xf4f0ea;
+const COL_NIGHT = 0x29253a;     // the 1 px line at the bar's edge facing the view
+const COL_SLATE = 0x3d3954;     // the dot and the divider of the bottom line
+const COL_TEXT = 0xf1ebdf;
 const COL_DIM = 0xa09cb8;
-const COL_CHECK = 0xf2671b;     // the check mark's orange
 const COL_AMBER = 0xffa83f;     // the message box's rim
 
 const LETTER_W = 8;
@@ -20,9 +25,9 @@ const GAP = 12;
 
 const ui = {
   screen: 0, view: 0,
-  top_left: 0, top_right: 0,
-  check_mark: 0, check_word: 0, middle: 0,
+  check_img: 0, check_word: 0, dot: 0, leave_img: 0, divider: 0, middle: 0,
   msg_box: 0, msg_text: 0,
+  check_w: 0, leave_w: 0,
 };
 
 function bar_make(parent, y, h) {
@@ -35,6 +40,26 @@ function bar_make(parent, y, h) {
   lv.obj_set_style_radius(bar, 0, 0);
   lv.obj_set_style_border_width(bar, 0, 0);
   return bar;
+}
+
+// A plain filled rectangle: a line, a dot, a divider.
+function rect_make(parent, x, y, w, h, colour) {
+  const r = lv.obj_create(parent);
+  lv.obj_set_scrollable(r, 0);
+  lv.obj_set_pos(r, x, y);
+  lv.obj_set_size(r, w, h);
+  lv.obj_set_style_bg_color(r, lv.color_hex(colour), 0);
+  lv.obj_set_style_bg_opa(r, lv.OPA_COVER, 0);
+  lv.obj_set_style_radius(r, 0, 0);
+  lv.obj_set_style_border_width(r, 0, 0);
+  return r;
+}
+
+function image_make(parent, dsc, x, y) {
+  const img = lv.image_create(parent);
+  lv.image_set_src(img, dsc);
+  lv.obj_set_pos(img, x, y);
+  return img;
 }
 
 function label_make(parent, colour) {
@@ -50,21 +75,27 @@ function label_at(label, x) {
   lv.obj_set_pos(label, x, (LINE_H - LETTER_H) >> 1);
 }
 
-// image: the module's view picture (an LVGL image descriptor handle).
-export function screen_build(image) {
+// image: the module's view picture (an LVGL image descriptor handle). hud: one { dsc, w, h } a piece of data/hud.mjs, dsc an LVGL image descriptor handle.
+export function screen_build(image, hud) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
   lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_BACK), 0);
   lv.obj_set_style_bg_opa(ui.screen, lv.OPA_COVER, 0);
   const top = bar_make(ui.screen, 0, BAR_H);
-  ui.top_left = label_make(top, COL_TEXT);
-  ui.top_right = label_make(top, COL_DIM);
+  for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
+  rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
   const line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
-  ui.check_mark = label_make(line, COL_CHECK);
+  rect_make(line, 0, 0, SCREEN_W, 1, COL_NIGHT);
+  ui.check_w = hud[HUD_CHECK].w;
+  ui.leave_w = hud[HUD_LEAVE].w;
+  ui.check_img = image_make(line, hud[HUD_CHECK].dsc, 0, SCREEN_H);
   ui.check_word = label_make(line, COL_TEXT);
+  ui.dot = rect_make(line, 0, SCREEN_H, HUD_DOT_SIZE, HUD_DOT_SIZE, COL_SLATE);
+  ui.leave_img = image_make(line, hud[HUD_LEAVE].dsc, 0, HUD_LINE_LEAVE_Y);
+  ui.divider = rect_make(line, 0, HUD_DIVIDER_Y, 1, HUD_DIVIDER_H, COL_SLATE);
   ui.middle = label_make(line, COL_DIM);
   ui.msg_box = lv.obj_create(ui.screen);
   lv.obj_set_scrollable(ui.msg_box, 0);
@@ -86,21 +117,32 @@ function middle_pick(forms, room) {
   return lines_ascii(forms[forms.length - 1]).slice(0, fit);
 }
 
-// Says what the status record (rules/status.mjs) holds, in the three places. land: the place's word, lower case.
-export function screen_show(st, land) {
-  lv.label_set_text(ui.top_left, lines_ascii(lines_top_left(land)));
-  const right = lines_ascii(lines_top_right(st));
-  lv.label_set_text(ui.top_right, right);
-  lv.obj_set_pos(ui.top_right, SCREEN_W - PAD - right.length * LETTER_W, ((BAR_H - LETTER_H) >> 1));
-  lv.obj_set_pos(ui.top_left, PAD, (BAR_H - LETTER_H) >> 1);
+// The bottom line as the reference lays it out (drawLine): [check mark, its words, dot, arrow and Leave] divider [the place's words]. With no words for the check button, the arrow stands first.
+// Returns where the place's words start. A piece with nothing to show is moved below the screen.
+function line_place(word) {
+  let x = PAD;
+  if (word.length > 0) {
+    lv.obj_set_pos(ui.check_img, PAD, HUD_LINE_CHECK_Y);
+    label_at(ui.check_word, PAD + ui.check_w + HUD_CHECK_GAP);
+    x = PAD + ui.check_w + HUD_CHECK_GAP + word.length * LETTER_W + HUD_DOT_GAP;
+    lv.obj_set_pos(ui.dot, x, HUD_DOT_Y);
+    x += HUD_DOT_SIZE + HUD_DOT_GAP;
+  } else {
+    lv.obj_set_pos(ui.check_img, 0, SCREEN_H);
+    lv.obj_set_pos(ui.dot, 0, SCREEN_H);
+  }
+  lv.obj_set_pos(ui.leave_img, x, HUD_LINE_LEAVE_Y);
+  x += ui.leave_w;
+  lv.obj_set_pos(ui.divider, x + HUD_DIVIDER_GAP, HUD_DIVIDER_Y);
+  return x + HUD_DIVIDER_GAP + 1 + HUD_DIVIDER_GAP;
+}
 
+// Says what the status record (rules/status.mjs) holds, in the bottom line and the message box. land: the place's word, lower case. (The top bar's pieces are fixed for now: the day, the counters and the
+// shields are later steps'.)
+export function screen_show(st, land) {
   const word = lines_ascii(lines_check(st));
-  lv.label_set_text(ui.check_mark, word.length > 0 ? 'OK' : '');
   lv.label_set_text(ui.check_word, word);
-  const word_x = PAD + 3 * LETTER_W;
-  label_at(ui.check_mark, PAD);
-  label_at(ui.check_word, word_x);
-  const mid_x = word.length > 0 ? word_x + word.length * LETTER_W + GAP : PAD;
+  const mid_x = line_place(word);
   lv.label_set_text(ui.middle, middle_pick(lines_middle(st, land), SCREEN_W - PAD - mid_x));
   label_at(ui.middle, mid_x);
 
