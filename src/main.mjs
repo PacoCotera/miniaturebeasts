@@ -19,7 +19,7 @@ import {
   APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING, EDGE_M, PLACE_MAX_W, PLACE_MAX_H,
 } from './data/walk.mjs';
 
-const BAKED = '../baked/';
+const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const PLACE_ID = 'g7-45-41';   // seed 1, cell 29: the first start the reference offers on seed 1 (step 1a's baked place)
 
 const game = game_new();
