@@ -1,7 +1,7 @@
 // The message box's notes, as the reference's fxMsg and composeMsg keep them: a press makes notes (its own, the day's), the box shows the loudest one, and the others wait for the next press, and the one after,
 // then are dropped. A note that says the same as the one shown is dropped. The fruit's line is a sign: it is said once ever, stands alone, and gives way to a louder note without being spent.
 // Writes only through state/. press_action calls notes_begin before the rule and notes_end after it.
-import { MSG_NONE, MSG_TOOK_FRUIT } from '../data/walk.mjs';
+import { MSG_NONE, MSG_TOOK_FRUIT } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_HOLD_PRESSES } from '../data/day.mjs';
 import {
   game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg, game_set_told_fruit,
@@ -27,6 +27,13 @@ function notes_order(g, order) {
   }
 }
 
+// The priority of the loudest note the press made (0 when it made none): the box shows that one. Read after notes_end, while the notes of the press are still in the list.
+export function notes_loudest(g) {
+  let loudest = 0;
+  for (let i = 0; i < g.note_n; i++) if (g.note_pri[i] > loudest) loudest = g.note_pri[i];
+  return loudest;
+}
+
 function notes_same(g, i, kind, a, b) {
   return g.note_kind[i] === kind && g.note_a[i] === a && g.note_b[i] === b;
 }
@@ -42,9 +49,7 @@ export function notes_end(g) {
   game_held_clear(g);   // what waited is in the list now; what still waits after this press is set again below
   if (own_kind !== MSG_NONE && own_kind !== MSG_TOOK_FRUIT) game_note_add(g, own_kind, own_a, own_b, NOTE_PRI_PLAIN, 0);
   notes_order(g, order);
-  let loudest = 0;
-  for (let i = 0; i < g.note_n; i++) if (g.note_pri[i] > loudest) loudest = g.note_pri[i];
-  if (sign && loudest <= NOTE_PRI_PLAIN) {
+  if (sign && notes_loudest(g) <= NOTE_PRI_PLAIN) {
     game_set_msg(g, own_kind, own_a, own_b);
     game_set_told_fruit(g, 1);
     for (let k = 0; k < g.note_n; k++) game_held_set(g, g.note_kind[order[k]], g.note_a[order[k]], g.note_b[order[k]], g.note_pri[order[k]], g.note_age[order[k]]);

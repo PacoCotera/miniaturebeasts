@@ -6,12 +6,14 @@ import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import {
-  DAY_LIGHT, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
-  EV_PART, EV_DAY_TURNED, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET, COST_STEP, CALL_R_NIGHT,
+  DAY_LIGHT, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, COST_STEP,
+  CALL_R_NIGHT,
 } from '../data/day.mjs';
 import {
-  DIR_UP, WHY_BLOCKED, FEAT_BUSH, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM,
-} from '../data/walk.mjs';
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_PART, EV_DAY_TURNED, MSG_NONE, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
+  MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET,
+} from '../data/codes.mjs';
+import { DIR_UP, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, walls, feats) {

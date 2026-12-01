@@ -1,6 +1,6 @@
 // The words of the end of an expedition, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
 // strings out, no LVGL call, so the parity check reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint); the words are data/end-words.mjs's.
-import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, MSG_END_FAR } from '../data/end.mjs';
+import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../data/end.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
@@ -17,7 +17,7 @@ export function end_lines_hint(way, cells) {
 
 // The message box when End is pressed away from the start.
 export function end_lines_far(st) {
-  return st.msg_kind === MSG_END_FAR ? WORD_FAR + end_lines_hint(st.msg_a, st.msg_b) : '';
+  return WORD_FAR + end_lines_hint(st.msg_a, st.msg_b);
 }
 
 // What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so the pods-only form is never shown.

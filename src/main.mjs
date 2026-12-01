@@ -24,7 +24,8 @@ import { leftout_line } from './store/save/leftout.mjs';
 import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './store/save/limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
-import { ACT_CASE, FEAT_SLAB } from './data/hold.mjs';
+import { FEAT_SLAB } from './data/hold.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK } from './data/codes.mjs';
 import {
   cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key,
 } from './ui/cargo.mjs';
@@ -34,7 +35,7 @@ import {
   end_build, end_case_show, end_case_hide, end_tally_open, end_tally_skip, end_tally_running, end_tally_set, sealed_show, sealed_hide,
 } from './ui/end.mjs';
 import { end_can_send, end_seals, end_far, end_run } from './rules/end.mjs';
-import { PHASE_SEALED, ACT_BACK, ROW_END, ROW_CASE } from './data/end.mjs';
+import { PHASE_SEALED, ROW_END, ROW_CASE } from './data/end.mjs';
 import { slab_x_now, slab_y_now } from './state/hold.mjs';
 import { game_msg_clear } from './state/game.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
@@ -49,9 +50,7 @@ import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
 } from './platform/browser.mjs';
-import {
-  APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, ACT_CONFIRM,
-} from './data/walk.mjs';
+import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE } from './data/walk.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others

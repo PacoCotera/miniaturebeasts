@@ -11,11 +11,12 @@ import { game_new, game_set_pos, game_set_facing, game_slot_swap } from '../stat
 import { hold_set_mat, podw_put } from '../state/hold.mjs';
 import { call_press } from './call.mjs';
 import { level_make } from '../store/level.mjs';
-import { DIR_UP, DIR_RIGHT, WHY_BLOCKED, CHECK_VEILED } from '../data/walk.mjs';
+import { DIR_UP, DIR_RIGHT, WHY_BLOCKED } from '../data/walk.mjs';
 import {
-  CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, CHECK_PUSH, CHECK_POD, CHECK_TAKE_MAT,
-  MSG_SLAB_BUDGE, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_PUSH_POD, MSG_FULL, MSG_BLOCK_SLAB, MSG_TOOK_POD, HOW_SLAB,
-} from '../data/hold.mjs';
+  CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
+  MSG_NONE, MSG_FULL, MSG_TOOK_POD,
+} from '../data/codes.mjs';
+import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, HOW_SLAB } from '../data/hold.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with the given walls (kind 1) and slabs: { x, y, under }.
@@ -116,7 +117,7 @@ test('a slab does not go onto a pod, another slab or the explorer', () => {
   assert.equal(finds_action(g, lv), CHECK_POD);      // the pod lies in front
   finds_confirm(g, lv);
   finds_confirm(g, lv);                              // the pod is in the case now: facing the empty tile does nothing
-  assert.equal(g.msg_kind === MSG_TOOK_POD || g.msg_kind === 0, true);
+  assert.equal(g.msg_kind === MSG_TOOK_POD || g.msg_kind === MSG_NONE, true);
   game_set_pos(g, 4, 4);
   finds_confirm(g, lv);                              // slab 0 at y 3 would go to y 2 where slab 1 lies
   assert.equal(g.msg_kind, MSG_SLAB_BUDGE);

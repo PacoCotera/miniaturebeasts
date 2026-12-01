@@ -1,6 +1,7 @@
 // The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The reference's revealAround and sweep (what a set-out and a step lift),
 // inRange, and mapStep. Writes only through state/; reads the realm and the world of store/.
-import { MAP_W, MAP_H, EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/expedition.mjs';
+import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_reveal, game_map_been, game_set_cursor,
 } from '../state/game.mjs';

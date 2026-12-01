@@ -42,17 +42,7 @@ export const WHY_LINE = 2;      // past a range line or into a closed opening
 export const WHY_RIM = 3;       // across a drawn rim line
 export const WHY_BLOCKED = 4;   // water, rock, a trunk, a prop: the tile does not take him
 
-// What the player can ask for, as input hands it on.
-export const ACT_NONE = 0;
-export const ACT_UP = 1;
-export const ACT_DOWN = 2;
-export const ACT_LEFT = 3;
-export const ACT_RIGHT = 4;
-
 // Events: a fixed queue of small records { kind, a, b }.
-export const EV_NONE = 0;
-export const EV_MOVED = 1;     // a = the new tile x, b = the new tile y
-export const EV_REFUSED = 2;   // a = the reason, b = the direction
 export const EVENT_MAX = 16;
 
 // The pawn is drawn 8 px right of and 16 px below its tile's corner (32 x 32 in the 48 px tile, feet at the bottom).
@@ -85,32 +75,6 @@ export const EDGE_M = 8;              // tiles round the place in the veil's sof
 // A find kind is a number (0 is none); only the bush's fruit is in it. FEAT_MAX bounds the place's list.
 export const FEAT_BUSH = 1;
 export const FEAT_MAX = 16;
-
-// Actions the keys make (input/keys.mjs): the Call and the check button.
-export const ACT_CALL = 5;
-export const ACT_CONFIRM = 6;
-
-// What the check button does with the tile in front, as the bottom line says it (rules/finds.mjs finds_action).
-export const CHECK_NONE = 0;       // nothing: the label stays empty
-export const CHECK_PICK = 1;       // a bush with fruit, hands free: "Pick up the fruit"
-export const CHECK_VEILED = 2;     // something stands under the veil: "Veiled · Call to see", nothing is spent
-export const CHECK_FULL = 3;       // fruit in the hand and a bush with fruit in front: "Hands full"
-
-// More events and what each carries.
-export const EV_CALLED = 3;        // a = tiles lifted, b = finds in sight to take
-export const EV_TOOK = 4;          // a = the find kind, b = its place in the list
-
-// The message box says one thing a press made, or nothing. A code and two numbers; the words are data/words.mjs's.
-export const MSG_NONE = 0;
-export const MSG_CALL_FRUIT = 1;      // a = the way code (WAY_*), b = 1 when the place is explored
-export const MSG_CALL_NONE = 2;       // b = 1 when the place is explored: "Meadow · explored · nothing left to take"; unexplored says nothing
-export const MSG_TOOK_FRUIT = 3;
-export const MSG_BLOCK_WATER = 4;
-export const MSG_BLOCK_TREE = 5;
-export const MSG_BLOCK_STONE = 6;
-export const MSG_BLOCK_ROCK = 7;
-export const MSG_BLOCK_THING = 8;
-export const MSG_BLOCK_VEILED = 9;
 
 // The way to a find from where the explorer stands, as the reference's dirWord names it.
 export const WAY_CLOSE = 0;

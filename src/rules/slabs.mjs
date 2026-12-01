@@ -2,9 +2,8 @@
 // what does not fit in a hold that is nearly full stays on the old tile to take later. As the reference's pushSlab, takeSlabLeft and occupant (index.html, commit f901589).
 // Writes only through state/ (state/hold.mjs, state/game.mjs); reads the level record.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import {
-  FEAT_SLAB, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP, HOW_SLAB, NOSTAND, EV_PUSHED, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, EV_TOOK_LEFT,
-} from '../data/hold.mjs';
+import { FEAT_SLAB, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP, HOW_SLAB, NOSTAND } from '../data/hold.mjs';
+import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit } from '../state/game.mjs';
 import { slab_move, slab_set_left, slab_x_now, slab_y_now, podw_put, podw_at } from '../state/hold.mjs';
 import { level_feat_at } from '../store/level.mjs';

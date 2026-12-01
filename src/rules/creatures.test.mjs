@@ -12,12 +12,12 @@ import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, 
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK, sites_new } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
-import { DIR_UP, WHY_BLOCKED, MSG_NONE } from '../data/walk.mjs';
+import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
+import { MSG_NONE, MSG_BLOCK_LOIKA } from '../data/codes.mjs';
 import {
-  SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, MSG_BLOCK_LOIKA,
-  RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, SITE_REED,
+  SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK,
+  RT_DUSK2, RT_NIGHT, SITE_REED,
 } from '../data/creatures.mjs';
-
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 

@@ -32,23 +32,12 @@ export const CALL_R_NIGHT = 4;
 export const LAMP_R = 168;
 export const LAMP_BAND = 48;
 
-// Events the day makes (the codes are high so a step's own never meet them).
-export const EV_PART = 40;          // a = the new part, b = the light spent
-export const EV_DAY_TURNED = 41;    // a = the number of days passed (nights)
-
-// What the message box says for the day: a code and the light to the next change. The words are data/words.mjs's.
-export const MSG_DUSK = 40;         // a = light to the night
-export const MSG_NIGHT = 41;        // a = light to the dawn
-export const MSG_NEW_DAY = 42;      // a = the part the new day starts in
-
 // The message box's notes: what a press says and what waits for the next one (the reference's FX.notes and FX.held). A note's loudness is its priority; a held note comes back for two presses.
 export const NOTE_MAX = 8;
 export const NOTE_PRI_PLAIN = 2;     // the Call's report, a refusal: fxMsg's default
 export const NOTE_PRI_DAY = 3;       // dusk, night and the turn's lines
 export const NOTE_PRI_NEW_DAY = 4;   // "Night passed. A new day"
 export const NOTE_HOLD_PRESSES = 2;
-export const MSG_TURN_FRUIT = 43;    // a = how many bushes bear fruit again: "Fruit is back on one bush."
-export const MSG_TURN_QUIET = 44;    // "A quiet turn. Little changed."
 
 // The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each three light (the reference's DB: K = 200 / DAY_LIGHT). The strip's picture holds three loops of 200 px; the glass shows
 // the middle one's light at its centre. Where the reference lays them out in its top bar at the start of a walk: the frame's corner, the glass inside it, and the world turn's "T" and number beside it.

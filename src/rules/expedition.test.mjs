@@ -10,12 +10,12 @@ import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../store/world.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
+import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';
 import {
-  ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, MSG_BLOCK_WATER,
-} from '../data/walk.mjs';
-import {
-  MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_CROSS_STEEP, EV_CROSSED, EV_SET_OUT,
-} from '../data/expedition.mjs';
+  ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR,
+} from '../data/codes.mjs';
+import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { WORD_RANGE } from '../data/words.mjs';
 

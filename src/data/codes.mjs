@@ -1,0 +1,96 @@
+// Every code the rules, the state and the screen share: the actions (ACT_), the events (EV_), the check button's labels (CHECK_) and the messages (MSG_), each family one dense list from 0.
+// One file, so no two codes of a family can share a number (data/codes.test.mjs reads this file's own exports); a new code is the next number and a COUNT line moves. In C each list is an enum.
+// The words of a code are the editor's, by code (data/words.mjs and its siblings, joined to the codes by ui/lines.mjs); the notes' priorities are data/day.mjs's.
+
+// ---- Actions: what a key means to the game
+export const ACT_NONE = 0;
+export const ACT_UP = 1;
+export const ACT_DOWN = 2;
+export const ACT_LEFT = 3;
+export const ACT_RIGHT = 4;
+export const ACT_CALL = 5;
+export const ACT_CONFIRM = 6;
+export const ACT_CASE = 7;        // open or shut the Case (the Cargo screen)
+export const ACT_BACK = 8;        // leave the Case, the sealed screen
+export const ACT_COUNT = 9;
+
+// ---- Events: what a press made, read by tests and by the screen
+export const EV_NONE = 0;
+export const EV_MOVED = 1;        // a = the new tile x, b = the new tile y
+export const EV_REFUSED = 2;      // a = the reason, b = the direction
+export const EV_CALLED = 3;       // a = tiles lifted, b = finds in sight to take
+export const EV_TOOK = 4;         // a = the find kind, b = its place in the list
+export const EV_PART = 5;         // a = the new part, b = the light spent
+export const EV_DAY_TURNED = 6;   // a = the number of days passed (nights)
+export const EV_SET_OUT = 7;      // a = the start cell
+export const EV_ENTERED = 8;      // a = the cell, b = 1 the first time he is in it
+export const EV_CROSSED = 9;      // a = the cell he left, b = the cell he is in
+export const EV_MAP_STEP = 10;    // a = the cell he left, b = the cell he is in
+export const EV_PUSHED = 11;      // a = the slab's place in the list, b = what lay under it
+export const EV_TOOK_POD = 12;    // a = the pod's ground
+export const EV_TOOK_LEFT = 13;   // a = the supply, b = how much
+export const EV_ENDED = 14;       // a = the branch (END_*), b = the crate's place in the Bay, or -1
+export const EV_FED = 15;         // a = the Loika's id
+export const EV_CLOSED = 16;      // a = the Loika's id: her token gave way to her pod
+export const EV_WOKE = 17;        // a = the Loika's id: her pod opened at first light
+export const EV_TOOK_HER = 18;    // a = the Loika's id: her pod went into the case
+export const EV_COUNT = 19;
+
+// ---- Check button labels: what the check button says in front of what he faces
+export const CHECK_NONE = 0;          // nothing: the label stays empty
+export const CHECK_PICK = 1;          // a bush with fruit, hands free: "Pick up the fruit"
+export const CHECK_VEILED = 2;        // something stands under the veil: "Veiled · Call to see", nothing is spent
+export const CHECK_FULL = 3;          // fruit in the hand and a bush with fruit in front: "Hands full"
+export const CHECK_SET_OUT = 4;       // on a start place: set out
+export const CHECK_ENTER = 5;         // on the reach view: go into the place
+export const CHECK_PUSH = 6;          // "Push the slab"
+export const CHECK_TAKE_MAT = 7;      // "Pick up the Essence": what did not fit when the slab was pushed
+export const CHECK_TAKE_FIND = 8;     // "Pick up the find"
+export const CHECK_POD = 9;           // "Take the pod"
+export const CHECK_OFFER = 10;        // "Offer fruit"
+export const CHECK_TAKE_HER = 11;     // "Take her up"
+export const CHECK_ONE_SLEEPER = 12;  // "One sleeper only" (dim: the Case holds one sleeper)
+export const CHECK_COUNT = 13;
+
+// ---- Messages: what the message box says (a and b carry what the line needs)
+export const MSG_NONE = 0;
+export const MSG_CALL_FRUIT = 1;      // a = the way code (WAY_*), b = 1 when the place is explored
+export const MSG_CALL_NONE = 2;       // b = 1 when the place is explored: "Meadow · explored · nothing left to take"; unexplored says nothing
+export const MSG_TOOK_FRUIT = 3;
+export const MSG_BLOCK_WATER = 4;
+export const MSG_BLOCK_TREE = 5;
+export const MSG_BLOCK_STONE = 6;
+export const MSG_BLOCK_ROCK = 7;
+export const MSG_BLOCK_THING = 8;
+export const MSG_BLOCK_VEILED = 9;
+export const MSG_BLOCK_LOIKA = 10;
+export const MSG_DUSK = 11;           // a = light to the night
+export const MSG_NIGHT = 12;          // a = light to the dawn
+export const MSG_NEW_DAY = 13;        // a = the part the new day starts in
+export const MSG_TURN_FRUIT = 14;     // a = how many bushes bear fruit again: "Fruit is back on one bush."
+export const MSG_TURN_QUIET = 15;     // "A quiet turn. Little changed."
+export const MSG_RANGE = 16;          // past the Probe's reach
+export const MSG_NOT_ABOARD = 17;     // land the rewrite does not hold yet
+export const MSG_CROSS_STEEP = 18;    // the tile across the edge does not walk and is not one a word names: "Cliff · too steep · no stairs this way"
+export const MSG_PLACE_NAMED = 19;    // the place's name, the first time he is in it
+export const MSG_SHORE = 20;          // the realm's border
+export const MSG_NEXT_DOOR = 21;      // the Call's round reached into a cell next door
+export const MSG_BLOCK_SLAB = 22;
+export const MSG_BLOCK_POD = 23;
+export const MSG_SLAB_BUDGE = 24;
+export const MSG_PUSH_POD = 25;
+export const MSG_PUSH_MAT = 26;       // a = Essence taken
+export const MSG_PUSH_FIND = 27;      // a = Data taken
+export const MSG_FULL = 28;           // a = the supply that is full (MAT_*)
+export const MSG_TOOK_POD = 29;
+export const MSG_CALL_LEFT = 30;      // the Call's list of what is in sight: see rules/left.mjs for how a and b carry the ways and the counts
+export const MSG_END_FAR = 31;        // "End it only at the start or a lit outpost: Start · north": a = the way (1 to 8, 0 none), b = the cells away on the reach view (0 in a place)
+export const MSG_FED = 32;            // a = the Loika's id: "Gale takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace."
+export const MSG_DUSK_FED = 33;       // a = the first Loika fed (id), b = how many were fed
+export const MSG_NIGHT_FED = 34;      // a = id: "Night. Gale sleeps in her pod"
+export const MSG_NIGHT_FED_MORE = 35; // a = id of the first, b = how many others
+export const MSG_NIGHT_WOKEN = 36;    // a = id: "Night. Gale was woken · no pod tonight"
+export const MSG_WOKE_SET = 37;       // a = id: "Gale woke where her pod lay"
+export const MSG_TOOK_HER = 38;       // a = id: "Gale's pod · it goes home in the crate"
+export const MSG_ONE_SLEEPER = 39;    // a = id of the sleeper already in the case: "The Case holds one sleeper · Gale is in it"
+export const MSG_COUNT = 40;

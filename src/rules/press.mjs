@@ -1,6 +1,7 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here.
 // Around the rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
-import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { walk_press } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm } from './finds.mjs';

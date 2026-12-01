@@ -27,9 +27,6 @@ export const TALLY_TO = [600, 1200, 1700];
 // The place tiers by ground (the reference's PLACE_TIER, CAVE_TIER): meadow and pond edge 1, rock field and wood 3, a cave 4. The sealed screen names the highest entered.
 export const GROUND_TIER = [1, 1, 3, 3, 4];
 
-// The key that goes back: opens the menu in the field, closes what is open.
-export const ACT_BACK = 31;
-
 // The ways, as the reference's dirWord says them (data/end-words.mjs WORD_WAYS by number).
 export const WAY_N = 1;
 export const WAY_NE = 2;
@@ -44,7 +41,3 @@ export const WAY_NW = 8;
 export const ROW_END = 0;
 export const ROW_CASE = 1;
 export const ROW_MAX = 2;
-
-// Events and messages (110 and up).
-export const EV_ENDED = 110;          // a = the branch (END_*), b = the crate's place in the Bay, or -1
-export const MSG_END_FAR = 110;       // "End it only at the start or a lit outpost: Start · north": a = the way (1 to 8, 0 none), b = the cells away on the reach view (0 in a place)

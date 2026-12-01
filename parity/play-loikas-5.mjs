@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { MSG_BLOCK_LOIKA } from '../src/data/codes.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -19,7 +20,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const doc = JSON.parse(readFileSync(replay_path, 'utf8'));
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter' };
 const WHY = { open: 0, edge: 1, rim: 3, blocked: 4 };   // the page's reason codes (data/walk.mjs WHY_*)
-const MSG_BLOCK_LOIKA = 50;   // data/creatures.mjs MSG_BLOCK_LOIKA (this file reads the page, so it holds its own copy of the number)
 
 const server = url ? null : await serve(root, 0);
 const browser = await chromium.launch();

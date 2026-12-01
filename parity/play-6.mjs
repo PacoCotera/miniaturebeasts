@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { CHECK_OFFER, CHECK_TAKE_HER } from '../src/data/codes.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -21,7 +22,6 @@ const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'Arrow
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const RIM_BIT = { up: 0, down: 1, left: 2, right: 3 };
 const FACE_OF = { up: 0, down: 1, left: 2, right: 3 };
-const CHECK_OFFER = 140, CHECK_TAKE_HER = 141;
 
 const walk = JSON.parse(readFileSync(join(root, 'baked/walk.json'), 'utf8'));
 const grid = JSON.parse(readFileSync(join(root, 'baked/places/g7-36-52.json'), 'utf8')).grid;   // cell 196's place

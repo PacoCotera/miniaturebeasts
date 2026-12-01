@@ -1,11 +1,11 @@
 // The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the next one and back. One press goes to one of them by the screen the
 // explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
+import { CALL_R, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, ACT_CALL, CALL_R, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE, EV_REFUSED,
-} from '../data/walk.mjs';
-import {
-  PHASE_START, PHASE_MAP, PHASE_PLACE, EV_SET_OUT, EV_ENTERED, EV_CROSSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, CHECK_SET_OUT, CHECK_ENTER,
-} from '../data/expedition.mjs';
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE,
+} from '../data/codes.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
@@ -84,7 +84,7 @@ function arrive(g, w, x, y, dir) {
   night_arrive(g, w.lv[slot]);       // a pod of hers that lay here through a night he was away opens
   feed_name_sight(g);                // a Loika in sight on arrival is named at once
   game_emit(g, EV_ENTERED, g.cell, first);
-  if (first && g.msg_kind === 0) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
+  if (first && g.msg_kind === MSG_NONE) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
 }
 
 // The check button on the start map: set out from the cell the cursor is on, if the game holds its place.

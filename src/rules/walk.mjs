@@ -3,10 +3,12 @@
 // What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
 // A step that lands lifts the veil round the explorer; a refusal says why in the message box.
 import {
-  DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, EV_MOVED, EV_REFUSED,
-  T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE,
-  MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED,
+  DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE,
 } from '../data/walk.mjs';
+import {
+  EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED,
+  MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD,
+} from '../data/codes.mjs';
 import {
   game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
@@ -14,9 +16,7 @@ import { COST_STEP } from '../data/day.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { day_spend } from './day.mjs';
 import { creatures_stand_at } from './creatures.mjs';
-import { MSG_BLOCK_LOIKA } from '../data/creatures.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
-import { MSG_BLOCK_SLAB, MSG_BLOCK_POD } from '../data/hold.mjs';
 import { front_new, front_at, FRONT_NONE, FRONT_SLAB, FRONT_POD } from './front.mjs';
 
 const front = front_new();

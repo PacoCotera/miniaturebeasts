@@ -1,25 +1,12 @@
-// The words the hold adds to the top bar, the bottom line and the message box: the check button's labels for a slab and a pod, the push and full lines, and the list of what is in sight to take.
-// Pure: strings in, strings out. Called from ui/lines.mjs, which holds the rest of the lines.
+// The words the hold adds to the message box: the push and full lines, and the list of what is in sight to take. Each composer takes (st, land): the status record and the place's word in lower case.
+// Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import { WAY_CLOSE } from '../data/walk.mjs';
-import {
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, MSG_CALL_LEFT, MSG_TOOK_POD, LEFT_KINDS,
-} from '../data/hold.mjs';
-import {
-  WORD_CHECK_PUSH, WORD_CHECK_TAKE_MAT, WORD_CHECK_TAKE_FIND, WORD_CHECK_POD, WORD_BLOCK_SLAB, WORD_BLOCK_POD, WORD_SLAB_BUDGE, WORD_PUSHED_POD, WORD_PUSHED_MAT, WORD_PUSHED_FIND, WORD_TOOK_POD,
-  WORD_MATS, WORD_FULL, WORD_LEFT_ONE, WORD_LEFT_MANY,
-} from '../data/hold-words.mjs';
+import { LEFT_KINDS } from '../data/hold.mjs';
+import { WORD_PUSHED_MAT, WORD_PUSHED_FIND, WORD_MATS, WORD_FULL, WORD_LEFT_ONE, WORD_LEFT_MANY } from '../data/hold-words.mjs';
 import { WORD_CLOSE_BY, WORD_WAY, WORD_EXPLORED } from '../data/words.mjs';
+import { MID, text_cap } from './text.mjs';
 
-const MID = ' · ';
 const LIST_ROOM = 44;   // the reference's leftPhrase room: a list stops adding kinds once it is longer than this
-
-export function hold_check(code) {
-  if (code === CHECK_PUSH) return WORD_CHECK_PUSH;
-  if (code === CHECK_TAKE_MAT) return WORD_CHECK_TAKE_MAT;
-  if (code === CHECK_TAKE_FIND) return WORD_CHECK_TAKE_FIND;
-  if (code === CHECK_POD) return WORD_CHECK_POD;
-  return '';
-}
 
 // "a pod north", "2 pushed slabs close by", "fruit north": one kind with its count and the way to its nearest.
 export function hold_left_phrase(kind, count, way) {
@@ -41,20 +28,19 @@ function call_list(st) {
   return out;
 }
 
-// The message box's line for the hold's codes, or '' when the code is not one of them. cap: the first letter capitalised; land: the place's word.
-export function hold_message(st, land, cap) {
-  const kind = st.msg_kind;
-  if (kind === MSG_BLOCK_SLAB) return WORD_BLOCK_SLAB;
-  if (kind === MSG_BLOCK_POD) return WORD_BLOCK_POD;
-  if (kind === MSG_SLAB_BUDGE) return WORD_SLAB_BUDGE;
-  if (kind === MSG_PUSH_POD) return WORD_PUSHED_POD;
-  if (kind === MSG_TOOK_POD) return WORD_TOOK_POD;
-  if (kind === MSG_PUSH_MAT) return WORD_PUSHED_MAT[0] + st.msg_a + WORD_PUSHED_MAT[1];
-  if (kind === MSG_PUSH_FIND) return WORD_PUSHED_FIND[0] + st.msg_a + WORD_PUSHED_FIND[1];
-  if (kind === MSG_FULL) return WORD_FULL[0] + WORD_MATS[st.msg_a] + WORD_FULL[1];
-  if (kind === MSG_CALL_LEFT) {
-    const list = call_list(st);
-    return (st.msg_b & 1) ? cap(land) + MID + WORD_EXPLORED + MID + list : cap(list);
-  }
-  return '';
+export function hold_call_left(st, land) {
+  const list = call_list(st);
+  return (st.msg_b & 1) ? text_cap(land) + MID + WORD_EXPLORED + MID + list : text_cap(list);
+}
+
+export function hold_push_mat(st) {
+  return WORD_PUSHED_MAT[0] + st.msg_a + WORD_PUSHED_MAT[1];
+}
+
+export function hold_push_find(st) {
+  return WORD_PUSHED_FIND[0] + st.msg_a + WORD_PUSHED_FIND[1];
+}
+
+export function hold_full(st) {
+  return WORD_FULL[0] + WORD_MATS[st.msg_a] + WORD_FULL[1];
 }

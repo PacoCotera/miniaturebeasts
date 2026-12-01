@@ -3,7 +3,7 @@
 // Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
-import { ACT_UP, ACT_DOWN } from '../data/walk.mjs';
+import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import { ROW_END, ROW_CASE, ROW_MAX } from '../data/end.mjs';
 import { WORD_END } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';

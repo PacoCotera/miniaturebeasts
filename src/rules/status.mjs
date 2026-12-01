@@ -1,11 +1,11 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui never calls a rule; it reads this.
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { LEFT_FRUIT, LEFT_KINDS, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD } from '../data/hold.mjs';
+import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { day_part, day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
-import { CHECK_TAKE_HER } from '../data/night.mjs';
 
 const scan = left_new();
 const faced = front_new();

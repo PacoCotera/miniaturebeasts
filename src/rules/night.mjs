@@ -2,11 +2,12 @@
 // that tile, and she is out of the place's creatures. At first light a pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end.
 // Her pod is one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/; events and notes out.
 // Not here, later steps': her ease (running or a Call in her hearing wakes her: here she is never woken), and the bedding-down habit before it.
+import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import {
-  HOW_NIGHT, NO_LOIKA, EV_CLOSED, EV_WOKE, EV_TOOK_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER,
-} from '../data/night.mjs';
-import { MSG_DUSK, MSG_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
-import { CHECK_NONE } from '../data/walk.mjs';
+  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
+  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
+} from '../data/codes.mjs';
+import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { HOLD_PODS } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACES_MAX } from '../data/expedition.mjs';

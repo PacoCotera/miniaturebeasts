@@ -4,10 +4,8 @@ import assert from 'node:assert/strict';
 import { walk_check, walk_press, walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
-import {
-  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
-  WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, EV_MOVED, EV_REFUSED, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WATER, MSG_NONE,
-} from '../data/walk.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
+import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED } from '../data/codes.mjs';
 
 // 3 x 3 tiles, kinds 0 (open) and 1 (blocks); the middle tile blocks; the top-left tile refuses a step up (a rim line on the place's edge); the left-middle tile refuses a step right.
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, 1]);   // kind 1 blocks; kind 5 is water (T_WATER)

@@ -1,10 +1,7 @@
 // What two places say about the side they share: whether it opens at all (a run of two or more tile pairs that both walk) and where a step across it lands (the same row or column continued).
 // Pure reads of two level records, the reference's logic/tile-sides.mjs sideOf and landingOf in whole numbers. The same answer from either place.
-import {
-  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE,
-  MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
-} from '../data/walk.mjs';
-import { MSG_CROSS_STEEP } from '../data/expedition.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
+import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 function tiles_walk(la, a, lb, b) {
   return la.blocked[la.grid.tiles[a]] === 0 && lb.blocked[lb.grid.tiles[b]] === 0 ? 1 : 0;

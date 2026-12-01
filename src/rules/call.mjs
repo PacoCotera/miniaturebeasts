@@ -2,12 +2,13 @@
 // left to take in sight, as the reference's callReport: the fruit with its way before the place is explored, the place's name and "explored" after; nothing to say before it is explored says nothing;
 // and spends one light (the day's own note, dusk or night or a new day, outranks the report).
 // Writes only through state/; events out: EV_CALLED (tiles lifted, fruits in sight).
-import { EV_CALLED, MSG_CALL_FRUIT, MSG_CALL_NONE, CALL_R } from '../data/walk.mjs';
+import { CALL_R } from '../data/walk.mjs';
+import { EV_CALLED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_CALL_LEFT } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit } from '../state/game.mjs';
 import { COST_CALL, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { seen_call_lift, seen_check_walked } from './seen.mjs';
-import { LEFT_FRUIT, MSG_CALL_LEFT } from '../data/hold.mjs';
+import { LEFT_FRUIT } from '../data/hold.mjs';
 import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts } from './left.mjs';
 import { pods_call_mark } from './pods.mjs';
 

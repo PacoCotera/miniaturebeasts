@@ -1,19 +1,20 @@
 // The find: the fruit of a bush. What the check button does with the tile in front (a query the bottom line reads), taking the fruit, and what is left to take in sight.
 // Writes only through state/. A bush starts full; picking it leaves it bare and puts one fruit in the hand; a hand with fruit takes no second (the reference's "Hands full").
+import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import {
-  DIR_DX, DIR_DY, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, FEAT_BUSH, EV_TOOK, MSG_TOOK_FRUIT,
-  WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
-} from '../data/walk.mjs';
+  EV_TOOK, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER,
+  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
+} from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit,
 } from '../state/game.mjs';
 import { COST_TAKE } from '../data/day.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, UNDER_MAT } from '../data/hold.mjs';
+import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA } from './front.mjs';
-import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 import { feed_check, feed_offer } from './feed.mjs';
 import { night_her_check, night_her_confirm } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';

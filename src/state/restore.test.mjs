@@ -20,7 +20,8 @@ import { MAT_D } from '../data/hold.mjs';
 import { restore_write } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 import { expedition_press } from '../rules/expedition.mjs';
-import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, DIR_UP } from '../data/walk.mjs';
+import { DIR_UP } from '../data/walk.mjs';
+import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);

@@ -1,8 +1,8 @@
 // Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at first sight; with fruit in the hand and a named Loika in front of him at ease,
 // the check button reads "Offer fruit": she takes it from his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs).
 // Writes only through state/. Not here, later steps': her ease and hearing (a heard step raises it, and the check button then offers fruit that she takes once she is at ease again), her habits, and "Keep still" in front of her.
-import { CHECK_NONE } from '../data/walk.mjs';
-import { CHECK_OFFER, EAT_ACTIONS, EV_FED, MSG_FED, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.mjs';
+import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
+import { EAT_ACTIONS, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';

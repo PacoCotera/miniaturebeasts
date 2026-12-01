@@ -1,6 +1,7 @@
 // The one game record: where the explorer stands and faces, what he has seen of the place, what he carries, what each bush holds, and what the last press made (events and one message).
 // Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it through the setters.
-import { EVENT_MAX, DIR_DOWN, EV_NONE, PLACE_MAX_H, FEAT_MAX, MSG_NONE } from '../data/walk.mjs';
+import { EVENT_MAX, DIR_DOWN, PLACE_MAX_H, FEAT_MAX } from '../data/walk.mjs';
+import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACES_MAX, PHASE_START } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';

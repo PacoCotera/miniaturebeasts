@@ -8,11 +8,10 @@ import { left_new, left_fill } from './left.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_at } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
+import { CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
 import {
-  CALL_D2, DIR_UP, DIR_RIGHT, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_TOOK_FRUIT, MSG_CALL_NONE, EV_CALLED, EV_TOOK,
-  WAY_N, WAY_CLOSE,
-} from '../data/walk.mjs';
-
+  EV_CALLED, EV_TOOK, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
+} from '../data/codes.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field of kind 0 with the given tiles of kind 1 (blocking) and bushes.
 function field(w, h, walls, feats) {

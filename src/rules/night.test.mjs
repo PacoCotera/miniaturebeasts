@@ -16,9 +16,11 @@ import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs'
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { ACT_CONFIRM, ACT_LEFT, DIR_RIGHT, CHECK_NONE } from '../data/walk.mjs';
-import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
-import { MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET } from '../data/night.mjs';
+import { DIR_RIGHT } from '../data/walk.mjs';
+import {
+  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET,
+} from '../data/codes.mjs';
+import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;

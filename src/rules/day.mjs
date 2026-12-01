@@ -2,9 +2,9 @@
 // An act spends its cost through day_spend: crossing into dusk or night says so once, and the 600th light ends the day (the night passes, a new day starts at dawn, every picked bush bears again).
 // Writes only through state/; events out: EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
-  DAY_LIGHT, DAY_PART_N, PART_DAWN, PART_DUSK, PART_NIGHT, PART_FROM, PART_LEN, DAWN_DUSK_UNTIL,
-  LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, EV_PART,
+  DAY_LIGHT, DAY_PART_N, PART_DAWN, PART_DUSK, PART_NIGHT, PART_FROM, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
+import { EV_PART } from '../data/codes.mjs';
 import { game_light_spend, game_emit } from '../state/game.mjs';
 import { night_dusk, night_fall } from './night.mjs';
 import { turn_pass } from './turn.mjs';

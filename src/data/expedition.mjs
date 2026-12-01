@@ -27,22 +27,3 @@ export const PHASE_MAP = 1;
 export const PHASE_PLACE = 2;
 
 // A step out of a place across its edge, or from cell to cell on the reach view, costs the day's COST_MAP_STEP (data/day.mjs, 10 light, the reference's DAY.mapStep).
-
-// Events.
-export const EV_SET_OUT = 60;       // a = the start cell
-export const EV_ENTERED = 61;       // a = the cell, b = 1 the first time he is in it
-export const EV_CROSSED = 62;       // a = the cell he left, b = the cell he is in
-export const EV_MAP_STEP = 63;      // a = the cell he left, b = the cell he is in
-
-// What the message box says about an edge or the map. A code, with the numbers in msg_a and msg_b where it has any.
-export const MSG_RANGE = 60;       // past the Probe's reach
-export const MSG_NOT_ABOARD = 61;  // land the rewrite does not hold yet
-export const MSG_CROSS_STEEP = 62; // the tile across the edge does not walk and is not one a word names: "Cliff · too steep · no stairs this way"
-export const MSG_PLACE_NAMED = 63; // the place's name, the first time he is in it
-export const MSG_SHORE = 65;       // the realm's border
-export const MSG_NEXT_DOOR = 66;   // the Call's round reached into a cell next door
-
-// The check button's label on the maps.
-export const CHECK_SET_OUT = 20;    // on a start place: set out
-export const CHECK_ENTER = 21;      // on the reach view: go into the place
-

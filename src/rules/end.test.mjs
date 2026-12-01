@@ -8,7 +8,11 @@ import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../store/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
-import { PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, MSG_END_FAR, WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/end.mjs';
+import {
+  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, WAY_N, WAY_E, WAY_S,
+  WAY_W, WAY_NW, WAY_SE,
+} from '../data/end.mjs';
+import { MSG_END_FAR } from '../data/codes.mjs';
 import { level_make } from '../store/level.mjs';
 
 // A world of one place standing in realm cell 100, and a game set out from cell 100.

@@ -3,9 +3,10 @@
 import { PHASE_MAP, PHASE_PLACE, PLACES_MAX, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, GROUND_TIER, EV_ENDED, MSG_END_FAR,
-  WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
+  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS,
+  TALLY_FROM, TALLY_TO, GROUND_TIER, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/end.mjs';
+import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp } from '../state/game.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_night } from '../state/hold.mjs';

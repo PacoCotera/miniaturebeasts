@@ -1,8 +1,11 @@
 // The Call does not stop at the place's edge: its round also lifts the veil of the cells next door that the Probe's reach names (and of any neighbour he stands at the edge of), and the message box
 // says so. The reference's callNextDoor, in whole numbers: a neighbour's tile lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r.
 // Writes only through state/ (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
-import { MAP_W, MAP_H, NAMED_MAX, MSG_NEXT_DOOR } from '../data/expedition.mjs';
+import { MAP_W, MAP_H, NAMED_MAX } from '../data/expedition.mjs';
+import { MSG_NEXT_DOOR } from '../data/codes.mjs';
+import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { game_cell_lift, game_map_reveal, game_set_msg } from '../state/game.mjs';
+import { notes_loudest } from './notes.mjs';
 import { realm_start_index } from '../store/realm.mjs';
 
 // The eight neighbours, as the reference's PEEK_DIRS.
@@ -32,7 +35,7 @@ function lift_neighbour(g, grid, cell, dx, dy, r) {
   return within;
 }
 
-// w: the world; r: the Call's reach in tiles. Sets the message when the round reached next door (the day's own notes, code 40 and up, outrank it).
+// w: the world; r: the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks it, as the reference's fxMsg does).
 export function call_next_door(g, w, r) {
   const realm = w.realm;
   const grid = w.lv[g.slot].grid;
@@ -52,6 +55,6 @@ export function call_next_door(g, w, r) {
     game_map_reveal(g, cell);
     if (!realm.water[cell] || realm.pass[cell]) reached = 1;
   }
-  if (reached && g.msg_kind < 40) game_set_msg(g, MSG_NEXT_DOOR, 0, 0);
+  if (reached && notes_loudest(g) <= NOTE_PRI_PLAIN) game_set_msg(g, MSG_NEXT_DOOR, 0, 0);
   return reached;
 }

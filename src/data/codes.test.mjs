@@ -1,33 +1,33 @@
-// No two codes of a family are equal: the message codes (MSG_), the event codes (EV_), the check-label codes (CHECK_) and the action codes (ACT_), across every file of data/.
-// Each step picked its own range by hand and two messages met on 60 (review 1, item 1); this reads the files' own exports, so a new code is covered with no line added here.
+// The codes are one file, each family one dense list from 0: no two codes of a family are equal, none is skipped, and the COUNT line is the next number.
 // Run: node --test src/data/codes.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import * as codes from './codes.mjs';
 
-const FAMILIES = ['MSG_', 'EV_', 'CHECK_', 'ACT_'];
-const here = new URL('./', import.meta.url);
+const FAMILIES = ['ACT', 'EV', 'CHECK', 'MSG'];
 
-async function codes_of(family) {
-  const seen = new Map();   // value -> 'NAME (file)'
-  const clashes = [];
-  for (const file of readdirSync(here).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).sort()) {
-    const mod = await import(new URL(file, here));
-    for (const name of Object.keys(mod)) {
-      if (!name.startsWith(family) || typeof mod[name] !== 'number') continue;
-      const value = mod[name];
-      const mine = name + ' (' + file + ')';
-      if (seen.has(value)) clashes.push(value + ': ' + seen.get(value) + ' and ' + mine);
-      else seen.set(value, mine);
-    }
-  }
-  return { count: seen.size, clashes };
+function family_of(family) {
+  const names = Object.keys(codes).filter((n) => n.startsWith(family + '_') && n !== family + '_COUNT');
+  return names.map((n) => ({ name: n, value: codes[n] }));
 }
 
 for (const family of FAMILIES) {
-  test('no two ' + family + ' codes are equal', async () => {
-    const found = await codes_of(family);
-    assert.ok(found.count > 0, 'no ' + family + ' codes found: the test reads nothing');
-    assert.deepEqual(found.clashes, []);
+  test('the ' + family + '_ codes are 0 up with no gap and no two equal', () => {
+    const list = family_of(family);
+    assert.ok(list.length > 0, 'no ' + family + '_ codes found: the test reads nothing');
+    const values = list.map((c) => c.value).sort((a, b) => a - b);
+    assert.deepEqual(values, list.map((_, i) => i));
+    assert.equal(codes[family + '_COUNT'], list.length);
   });
 }
+
+test('no other file of data/ defines a code of the four families', () => {
+  const here = new URL('./', import.meta.url);
+  const clashes = [];
+  for (const file of readdirSync(here).filter((f) => f.endsWith('.mjs') && f !== 'codes.mjs' && !f.endsWith('.test.mjs'))) {
+    const text = readFileSync(new URL(file, here), 'utf8');
+    for (const m of text.matchAll(/^export const ((?:ACT|EV|CHECK|MSG)_[A-Z0-9_]+) =/gm)) clashes.push(m[1] + ' (' + file + ')');
+  }
+  assert.deepEqual(clashes, []);
+});

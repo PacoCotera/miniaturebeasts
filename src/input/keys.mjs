@@ -1,9 +1,5 @@
 // Keys to actions. The platform turns what the browser or the device gives into these small key codes; the rest of the game knows only the action.
-import {
-  ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM,
-} from '../data/walk.mjs';
-import { ACT_CASE } from '../data/hold.mjs';
-import { ACT_BACK } from '../data/end.mjs';
+import { ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_CASE, ACT_BACK } from '../data/codes.mjs';
 
 export const KEY_UP = 1;
 export const KEY_DOWN = 2;

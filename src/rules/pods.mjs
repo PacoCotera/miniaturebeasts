@@ -1,6 +1,6 @@
 // Pods lying in a place: taking one into the case, and marking the ones a Call has shown. As the reference's takePod (a free cradle only: the full case's swap is a later step) and callPlace's `out`.
 // Writes only through state/.
-import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/hold.mjs';
+import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg } from '../state/game.mjs';
 import { podw_at, podw_remove, podw_set_out } from '../state/hold.mjs';
 import { hold_pod_add, hold_pod_room } from './hold.mjs';
