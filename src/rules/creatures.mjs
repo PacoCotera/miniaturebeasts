@@ -20,6 +20,11 @@ const DETOUR_MAX = 4;         // a way round the others is taken when it is at m
 const DX = [0, 0, -1, 1];     // up, down, left, right
 const DY = [-1, 1, 0, 0];
 
+// Scratch, fixed as C statics would be: her doings and haunts while she is made or sent, and the record haunts_stand hands to haunt_free.
+const DOINGS = doings_new();
+const HAUNTS = new Int16Array(SLOT_N);
+const FREE_CTX = { g: null, lv: null, self: -1 };
+
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the reference's routinePart; its placement at arrival reads the clock's part).
 export function creatures_rt_part(spent, late_dusk) {
   const part = day_part(spent);
@@ -63,19 +68,21 @@ function haunt_free(ctx, x, y) {
   return 1;
 }
 
-function doings_of(g, i) {
-  const d = doings_new();
+function doings_of(g, i, d) {
   d.wary = g.cr_wary[i];
   d.drive = g.cr_drive[i];
   d.late = g.cr_late[i];
-  return d;
 }
 
 // The tile her routine has her at in the routine part rt: the stand tile of the haunt she keeps then, or -1.
 function routine_spot(g, lv, cw, i, rt) {
-  const slot = haunts_slot(doings_of(g, i), rt);
+  doings_of(g, i, DOINGS);
+  const slot = haunts_slot(DOINGS, rt);
   const site = g.cr_hs[i * SLOT_N + slot];
-  return haunts_stand(cw.sites, site, haunt_free, { g, lv, self: i });
+  FREE_CTX.g = g;
+  FREE_CTX.lv = lv;
+  FREE_CTX.self = i;
+  return haunts_stand(cw.sites, site, haunt_free, FREE_CTX);
 }
 
 // ---------- arrival ----------
@@ -88,12 +95,15 @@ export function creatures_enter(g, lv) {
   for (let n = 0; n < cw.loika_n; n++) {
     const id = cw.loika_id[n];
     if (night_asleep(g, id)) continue;   // step 6: she is a pod, on the ground or in the case
-    const d = doings_new();
+    const d = DOINGS;
     haunts_doings(cw.seed, id, d);
-    const hs = new Int16Array(SLOT_N).fill(NO_SITE);
+    const hs = HAUNTS.fill(NO_SITE);
     if (!haunts_on(cw.seed, id, cw.sites, d, g.days, hs)) continue;
     const slot = haunts_slot(d, rt);
-    const at = haunts_stand(cw.sites, hs[slot], haunt_free, { g, lv, self: -1 });
+    FREE_CTX.g = g;
+    FREE_CTX.lv = lv;
+    FREE_CTX.self = -1;
+    const at = haunts_stand(cw.sites, hs[slot], haunt_free, FREE_CTX);
     if (at < 0) continue;
     const i = game_cr_add(g, id, at % TILE_KEY, (at / TILE_KEY) | 0, d.wary, d.drive, d.late);
     if (i < 0) continue;
@@ -110,16 +120,17 @@ export function creatures_arrive(g, lv) {
 
 // ---------- the walk ----------
 // The walking distance to a target tile, kept for the next time (open ground only); the way round the others is made for the one step.
+// The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is dropped whole (field_n back to 0).
 function field_for(cw, lv, tx, ty) {
   const key = ty * TILE_KEY + tx;
   for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
-  if (cw.field_n >= FIELD_CACHE_MAX) { cw.field_n = 0; cw.field.length = 0; }
-  const d = new Int16Array(lv.grid.w * lv.grid.h);
-  sites_field(lv, tx, ty, null, d);
-  cw.field_key[cw.field_n] = key;
-  cw.field[cw.field_n] = d;
+  if (cw.field_n >= FIELD_CACHE_MAX) cw.field_n = 0;
+  const k = cw.field_n;
+  if (cw.field[k] === undefined) cw.field[k] = new Int16Array(lv.grid.w * lv.grid.h);
+  sites_field(lv, tx, ty, null, cw.field[k]);
+  cw.field_key[k] = key;
   cw.field_n += 1;
-  return d;
+  return cw.field[k];
 }
 
 function manhattan(ax, ay, bx, by) {

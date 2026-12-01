@@ -7,16 +7,57 @@ import {
   DOING_COPIES, DRIVE_LOW, DRIVE_HIGH, EFF_LOW, EFF_HIGH, CURIOUS_BELOW, HALF_DRAW, WARY_AT, RESTLESS_AT, LATE_AT,
   NIGHT_TWO_BELOW, BED_CHANGE_BELOW, ROUTINE_EARLY, ROUTINE_LATE, STAND_RING, TILE_KEY,
 } from '../data/creatures.mjs';
-import { dice_draw_isisi, dice_draw_isis, dice_draw_isii, dice_draw_isiis, dice_pick_index } from './dice.mjs';
+import { dice_draw_isisi, dice_draw_isis, dice_draw_isib, dice_draw_isii, dice_draw_isiis, dice_pick_index } from './dice.mjs';
 
-const BIT = (k) => 1 << k;
-const KINDS_WATER = BIT(SITE_REED) | BIT(SITE_SHORE);
-const KINDS_REED = BIT(SITE_REED);
-const KINDS_SWEEP = BIT(SITE_SWEEP);
-const KINDS_GROVE = BIT(SITE_GROVE);
-const KINDS_OUTCROP = BIT(SITE_OUTCROP);
-const KINDS_BED = BIT(SITE_GROVE) | BIT(SITE_SWEEP);
-const KINDS_REAL = BIT(SITE_REED) | BIT(SITE_SHORE) | BIT(SITE_SWEEP) | BIT(SITE_GROVE) | BIT(SITE_OUTCROP);
+function bit(k) {
+  return 1 << k;
+}
+const KINDS_WATER = bit(SITE_REED) | bit(SITE_SHORE);
+const KINDS_REED = bit(SITE_REED);
+const KINDS_SWEEP = bit(SITE_SWEEP);
+const KINDS_GROVE = bit(SITE_GROVE);
+const KINDS_OUTCROP = bit(SITE_OUTCROP);
+const KINDS_BED = bit(SITE_GROVE) | bit(SITE_SWEEP);
+const KINDS_REAL = bit(SITE_REED) | bit(SITE_SHORE) | bit(SITE_SWEEP) | bit(SITE_GROVE) | bit(SITE_OUTCROP);
+
+// Scratch lists, fixed in size as C statics would be: a list is made, used and left behind within one call, and a count says how much of it is meant.
+const ORDER_LIST = new Int16Array(SITE_MAX);   // farthest_of
+const ROOM_LIST = new Int16Array(SITE_MAX);   // room_slot
+const BED_STRICT = new Int16Array(SITE_MAX);   // bed_pick
+const BED_POOL = new Int16Array(SITE_MAX);
+const BED_HOLLOW = new Int16Array(SITE_MAX);
+const BED_REST = new Int16Array(SITE_MAX);
+const FIRST_REAL = new Int16Array(SITE_MAX);   // haunts_first
+const FIRST_REEDS = new Int16Array(SITE_MAX);
+const FIRST_WATER = new Int16Array(SITE_MAX);
+const FIRST_CHOSEN = new Int16Array(SLOT_N);
+const FIRST_NOT = new Int16Array(SLOT_N);
+const NIGHT_OUT = new Int16Array(SLOT_N);   // haunts_night
+const NIGHT_ORDER = new Int16Array(3);
+const NIGHT_KEY = new Uint32Array(3);
+const NIGHT_CANDS = new Int16Array(SITE_MAX);
+const NIGHT_OTHERS = new Int16Array(SLOT_N);
+const NIGHT_USED = new Int16Array(SLOT_N);
+const NIGHT_APART = new Int16Array(SLOT_N);
+const NIGHT_HOLLOW = new Int16Array(SITE_MAX);
+
+// A night's pick is tagged with a prefix, the night's number and a word ('n' + night + 'water'), written as character codes into one fixed buffer.
+const TAG_MAX = 24;
+const TAG = new Uint8Array(TAG_MAX);
+function tag_make(prefix, night, word) {
+  let n = 0;
+  for (let i = 0; i < prefix.length; i++) TAG[n++] = prefix.charCodeAt(i);
+  let digits = 1;
+  for (let v = night; v >= 10; v = (v / 10) | 0) digits += 1;
+  let v = night;
+  for (let i = digits - 1; i >= 0; i--) {
+    TAG[n + i] = 48 + (v % 10);
+    v = (v / 10) | 0;
+  }
+  n += digits;
+  for (let i = 0; i < word.length; i++) TAG[n++] = word.charCodeAt(i);
+  return n;
+}
 
 // ---------- an individual: her doings, in whole percent ----------
 export function doings_new() {
@@ -68,7 +109,7 @@ function is_in(list, n, s) {
 function list_make(sites, mask, not, not_n, chosen, chosen_n, room, out) {
   let n = 0;
   for (let s = 0; s < sites.n; s++) {
-    if ((mask & BIT(sites.k[s])) === 0) continue;
+    if ((mask & bit(sites.k[s])) === 0) continue;
     if (is_in(not, not_n, s)) continue;
     if (room && !is_clear(sites, s, chosen, chosen_n)) continue;
     out[n++] = s;
@@ -82,18 +123,29 @@ function pick_of(list, n, seed, id, tag) {
   return list[dice_pick_index(dice_draw_isis(seed, 'pick', id, tag), n)];
 }
 
+// The same pick with the tag held in the TAG buffer (its first tag_n characters).
+function pick_of_tag(list, n, seed, id, tag_n) {
+  if (n === 0) return NO_SITE;
+  return list[dice_pick_index(dice_draw_isib(seed, 'pick', id, TAG, tag_n), n)];
+}
+
+function dist2(sites, s, from) {
+  const dx = sites.x[s] - sites.x[from];
+  const dy = sites.y[s] - sites.y[from];
+  return dx * dx + dy * dy;
+}
+
 // farthest: a restless one takes the far ones, a homebody the near ones: the list ordered by squared distance from `from` (then the site's own number), the first half (rounded up) picked from.
 function farthest_of(sites, list, n, from, restless, seed, id, tag) {
   if (n === 0) return NO_SITE;
-  const order = new Int16Array(n);
+  const order = ORDER_LIST;
   for (let i = 0; i < n; i++) order[i] = list[i];
-  const dist = (s) => (sites.x[s] - sites.x[from]) * (sites.x[s] - sites.x[from]) + (sites.y[s] - sites.y[from]) * (sites.y[s] - sites.y[from]);
   for (let i = 1; i < n; i++) {   // insertion sort: a total order, so stable or not is the same
     const v = order[i];
     let j = i - 1;
     while (j >= 0) {
-      const dv = dist(v);
-      const dj = dist(order[j]);
+      const dv = dist2(sites, v, from);
+      const dj = dist2(sites, order[j], from);
       const before = (restless ? dj - dv : dv - dj) || sites.id[v] - sites.id[order[j]];
       if (before >= 0) break;
       order[j + 1] = order[j];
@@ -108,27 +160,27 @@ function farthest_of(sites, list, n, from, restless, seed, id, tag) {
 // ---------- three haunts and a bed, on day 0 ----------
 // A slot takes a site of its kinds with room round it, else any site with room, else plain land with room: the farthest or the nearest of them by her drive.
 function room_slot(sites, d, seed, id, kinds, not, not_n, tag, from, chosen, chosen_n) {
-  const list = new Int16Array(SITE_MAX);
+  const list = ROOM_LIST;
   let n = list_make(sites, kinds, not, not_n, chosen, chosen_n, 1, list);
   if (n === 0) n = list_make(sites, KINDS_REAL, not, not_n, chosen, chosen_n, 1, list);
-  if (n === 0) n = list_make(sites, BIT(SITE_LAND), not, not_n, chosen, chosen_n, 1, list);
+  if (n === 0) n = list_make(sites, bit(SITE_LAND), not, not_n, chosen, chosen_n, 1, list);
   return farthest_of(sites, list, n, from, is_restless(d), seed, id, tag);
 }
 
 function count_kinds(sites, mask) {
   let n = 0;
-  for (let s = 0; s < sites.n; s++) if (mask & BIT(sites.k[s])) n += 1;
+  for (let s = 0; s < sites.n; s++) if (mask & bit(sites.k[s])) n += 1;
   return n;
 }
 
 // The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be.
 function bed_pick(sites, seed, id, w, g, third, chosen) {
-  const strict = new Int16Array(SITE_MAX);
+  const strict = BED_STRICT;
   let strict_n = 0;
   for (let s = 0; s < sites.n; s++) {
-    if ((KINDS_BED & BIT(sites.k[s])) !== 0 && s !== third && s !== w && s !== g) strict[strict_n++] = s;
+    if ((KINDS_BED & bit(sites.k[s])) !== 0 && s !== third && s !== w && s !== g) strict[strict_n++] = s;
   }
-  const pool = new Int16Array(SITE_MAX);
+  const pool = BED_POOL;
   let pool_n = 0;
   for (let i = 0; i < strict_n; i++) if (is_clear(sites, strict[i], chosen, 3)) pool[pool_n++] = strict[i];
   if (pool_n === 0) {
@@ -138,14 +190,14 @@ function bed_pick(sites, seed, id, w, g, third, chosen) {
     for (let i = 0; i < strict_n; i++) pool[pool_n++] = strict[i];
   }
   if (pool_n === 0) {
-    for (let s = 0; s < sites.n; s++) if ((KINDS_BED & BIT(sites.k[s])) !== 0 && s !== third && s !== w) pool[pool_n++] = s;
+    for (let s = 0; s < sites.n; s++) if ((KINDS_BED & bit(sites.k[s])) !== 0 && s !== third && s !== w) pool[pool_n++] = s;
   }
-  const hol = new Int16Array(SITE_MAX);
+  const hol = BED_HOLLOW;
   let hol_n = 0;
   for (let i = 0; i < pool_n; i++) if (sites.hollow[pool[i]]) hol[hol_n++] = pool[i];
   let bed = hol_n > 0 ? pick_of(hol, hol_n, seed, id, 'bed') : pick_of(pool, pool_n, seed, id, 'bed');
   if (bed === NO_SITE) {
-    const rest = new Int16Array(SITE_MAX);
+    const rest = BED_REST;
     let rest_n = 0;
     for (let s = 0; s < sites.n; s++) if (sites.k[s] !== SITE_LAND && s !== third) rest[rest_n++] = s;
     bed = pick_of(rest, rest_n, seed, id, 'bed');
@@ -155,18 +207,18 @@ function bed_pick(sites, seed, id, w, g, third, chosen) {
 
 // Her haunts on day 0 into hs (four places in the list). Returns 0 when the place has no site of her kind to start from.
 export function haunts_first(seed, id, sites, d, hs) {
-  const real = new Int16Array(SITE_MAX);
+  const real = FIRST_REAL;
   const real_n = list_make(sites, KINDS_REAL, real, 0, real, 0, 0, real);
-  const reeds = new Int16Array(SITE_MAX);
+  const reeds = FIRST_REEDS;
   const reed_n = list_make(sites, KINDS_REED, reeds, 0, reeds, 0, 0, reeds);
-  const water = new Int16Array(SITE_MAX);
+  const water = FIRST_WATER;
   const water_n = list_make(sites, KINDS_WATER, water, 0, water, 0, 0, water);
   let w = reed_n > 0 ? pick_of(reeds, reed_n, seed, id, 'water') : pick_of(water, water_n, seed, id, 'water');
   if (w === NO_SITE) w = pick_of(real, real_n, seed, id, 'water');
   if (w === NO_SITE) return 0;
-  const chosen = new Int16Array(4).fill(NO_SITE);
+  const chosen = FIRST_CHOSEN.fill(NO_SITE);
   chosen[0] = w;
-  const not = new Int16Array(3);
+  const not = FIRST_NOT;
   not[0] = w;
   let g = room_slot(sites, d, seed, id, KINDS_SWEEP, not, 1, 'grass', w, chosen, 1);
   if (g === NO_SITE) g = w;
@@ -201,11 +253,14 @@ function slot_kinds(sites, hs, slot) {
 }
 
 export function haunts_night(seed, id, hs, sites, night) {
-  const out = new Int16Array(SLOT_N);
+  const out = NIGHT_OUT;
   for (let i = 0; i < SLOT_N; i++) out[i] = hs[i];
   const n_change = 1 + (dice_draw_isii(seed, 'nchg', id, night) < NIGHT_TWO_BELOW ? 1 : 0);
-  const order = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD];
-  const key = [0, 0, 0];
+  const order = NIGHT_ORDER;
+  const key = NIGHT_KEY;
+  order[0] = SLOT_WATER;
+  order[1] = SLOT_GRASS;
+  order[2] = SLOT_THIRD;
   for (let i = 0; i < 3; i++) key[i] = dice_draw_isiis(seed, 'ord', id, night, SLOT_TAG[order[i]]);
   for (let i = 1; i < 3; i++) {   // insertion sort on the draws, stable
     const v = order[i];
@@ -219,28 +274,29 @@ export function haunts_night(seed, id, hs, sites, night) {
     order[j + 1] = v;
     key[j + 1] = kv;
   }
-  const cands = new Int16Array(SITE_MAX);
+  const cands = NIGHT_CANDS;
   for (let o = 0; o < n_change; o++) {
     const slot = order[o];
-    const others = new Int16Array(3);
+    const others = NIGHT_OTHERS;
     let others_n = 0;
     for (let s = 0; s < SLOT_N; s++) if (s !== slot) others[others_n++] = out[s];
-    const used = new Int16Array(4);
+    const used = NIGHT_USED;
     for (let s = 0; s < SLOT_N; s++) used[s] = out[s];
     const n = list_make(sites, slot_kinds(sites, hs, slot), used, 4, others, others_n, 1, cands);
-    const c = pick_of(cands, n, seed, id, 'n' + night + SLOT_TAG[slot]);
+    const c = pick_of_tag(cands, n, seed, id, tag_make('n', night, SLOT_TAG[slot]));
     if (c !== NO_SITE) out[slot] = c;
   }
   if (dice_draw_isii(seed, 'bedchg', id, night) < BED_CHANGE_BELOW) {
-    const used = new Int16Array(4);
+    const used = NIGHT_USED;
     for (let s = 0; s < SLOT_N; s++) used[s] = out[s];
-    const apart = new Int16Array(3);
+    const apart = NIGHT_APART;
     for (let s = 0; s < 3; s++) apart[s] = out[s];
     const n = list_make(sites, KINDS_BED, used, 4, apart, 3, 1, cands);
-    const hol = new Int16Array(SITE_MAX);
+    const hol = NIGHT_HOLLOW;
     let hol_n = 0;
     for (let i = 0; i < n; i++) if (sites.hollow[cands[i]]) hol[hol_n++] = cands[i];
-    const c = hol_n > 0 ? pick_of(hol, hol_n, seed, id, 'nb' + night) : pick_of(cands, n, seed, id, 'nb' + night);
+    const tag_n = tag_make('nb', night, '');
+    const c = hol_n > 0 ? pick_of_tag(hol, hol_n, seed, id, tag_n) : pick_of_tag(cands, n, seed, id, tag_n);
     if (c !== NO_SITE) out[SLOT_BED] = c;
   }
   for (let i = 0; i < SLOT_N; i++) hs[i] = out[i];

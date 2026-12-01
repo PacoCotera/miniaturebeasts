@@ -7,10 +7,28 @@ import {
   SHORE_EVERY, LAND_STEP, SPOT_MIN, SPOT_MAX, ROOMY_NUM, ROOMY_DEN,
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { sites_new } from '../store/creatures.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
+
+// Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used and left behind within one call.
+const PLACE_N = PLACE_MAX_W * PLACE_MAX_H;
+const QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
+const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in
+const SITE_FIELD = new Int16Array(PLACE_N);   // sites_walkable: the walking distance from one site
+const SITES_ALL = sites_new();   // sites_walkable: the sites of the place, then the ones kept
+const SITES_KEEP = sites_new();
+const REACH_TABLE = new Uint8Array(SITE_MAX * SITE_MAX);   // sites_walkable: REACH_TABLE[i * SITE_MAX + j] = 1 when the walk from site i comes to the tile beside site j
+const BIN_KEY = new Int16Array(BIN_MAX);   // sites_of: the bins of a prop family
+const BIN_FIRST = new Int16Array(BIN_MAX);
+const BIN_COUNT = new Int16Array(BIN_MAX);
+const BIN_HOLLOW = new Int16Array(BIN_MAX);
+const REACH_DX = [1, -1, 0, 0];
+const REACH_DY = [0, 0, 1, -1];
+const NEAR_DX = [0, 1, -1, 0, 0];   // a tile and its four neighbours
+const NEAR_DY = [0, 0, 0, 1, -1];
 
 // The reference's NOSTAND: a tile kind that is walked over by the partner, never stood on.
 export function sites_no_stand(t) {
@@ -42,7 +60,7 @@ function site_add(out, kind, x, y, hollow) {
 
 // The props of a family inside the place (not on its outer ring), binned by 4 x 4 tiles in the order a bin is first met: the first prop of each bin, how many it holds, its first hollow trunk.
 function bins_make(cw, w, h, fam, first, count, hollow) {
-  const key = new Int16Array(BIN_MAX);
+  const key = BIN_KEY;
   let n = 0;
   for (let i = 0; i < cw.prop_n; i++) {
     const x = cw.prop_x[i];
@@ -78,9 +96,9 @@ export function sites_of(cw, lv, out) {
   out.n = 0;
   const w = lv.grid.w;
   const h = lv.grid.h;
-  const first = new Int16Array(BIN_MAX);
-  const count = new Int16Array(BIN_MAX);
-  const hollow = new Int16Array(BIN_MAX);
+  const first = BIN_FIRST;
+  const count = BIN_COUNT;
+  const hollow = BIN_HOLLOW;
   let bins = bins_make(cw, w, h, FAM_REEDS, first, count, hollow);
   for (let b = 0; b < bins; b++) {
     const p = first[b];
@@ -131,7 +149,7 @@ function is_solid(lv, x, y) {
 export function sites_reach(cw, lv, reached) {
   const w = lv.grid.w;
   const h = lv.grid.h;
-  const q = new Int16Array(w * h);
+  const q = QUEUE;
   let qn = 0;
   reached.fill(0);
   for (let i = 0; i < cw.start_n; i++) {
@@ -141,14 +159,12 @@ export function sites_reach(cw, lv, reached) {
     reached[y * w + x] = 1;
     q[qn++] = y * w + x;
   }
-  const dx = [1, -1, 0, 0];
-  const dy = [0, 0, 1, -1];
   for (let k = 0; k < qn; k++) {
     const cx = q[k] % w;
     const cy = (q[k] / w) | 0;
     for (let d = 0; d < 4; d++) {
-      const x = cx + dx[d];
-      const y = cy + dy[d];
+      const x = cx + REACH_DX[d];
+      const y = cy + REACH_DY[d];
       if (x < 0 || y < 0 || x >= w || y >= h || reached[y * w + x] || is_solid(lv, x, y)) continue;
       reached[y * w + x] = 1;
       q[qn++] = y * w + x;
@@ -174,7 +190,7 @@ export function sites_field(lv, tx, ty, shut, d) {
   const h = lv.grid.h;
   d.fill(-1);
   if (tx < 0 || ty < 0 || tx >= w || ty >= h) return;
-  const q = new Int16Array(w * h);
+  const q = QUEUE;
   let qn = 0;
   q[qn++] = ty * w + tx;
   d[ty * w + tx] = 0;
@@ -214,11 +230,9 @@ function has_spots(lv, reached, sx, sy) {
 
 function near_reached(lv, d, x, y) {
   const w = lv.grid.w;
-  const ox = [0, 1, -1, 0, 0];
-  const oy = [0, 0, 0, 1, -1];
   for (let k = 0; k < 5; k++) {
-    const nx = x + ox[k];
-    const ny = y + oy[k];
+    const nx = x + NEAR_DX[k];
+    const ny = y + NEAR_DY[k];
     if (nx >= 0 && ny >= 0 && nx < w && ny < lv.grid.h && d[ny * w + nx] >= 0) return 1;
   }
   return 0;
@@ -229,14 +243,15 @@ function near_reached(lv, d, x, y) {
 export function sites_walkable(cw, lv) {
   const w = lv.grid.w;
   const h = lv.grid.h;
-  const all = sites_new();
+  const all = SITES_ALL;
   sites_of(cw, lv, all);
-  const reached = new Uint8Array(w * h);
+  const reached = REACHED;
   sites_reach(cw, lv, reached);
   let reach_n = 0;
   for (let i = 0; i < w * h; i++) if (lv.grid.reach[i]) reach_n += 1;
-  const keep = sites_new();
-  const field = new Int16Array(w * h);
+  const keep = SITES_KEEP;
+  keep.n = 0;
+  const field = SITE_FIELD;
   for (let s = 0; s < all.n; s++) {
     const x = all.x[s];
     const y = all.y[s];
@@ -262,23 +277,21 @@ export function sites_walkable(cw, lv) {
     for (let s = 0; s < keep.n; s++) site_copy(out, keep, s);
     return;
   }
-  const fields = [];
-  for (let s = 0; s < keep.n; s++) {
-    const f = new Int16Array(w * h);
-    sites_field(lv, keep.x[s], keep.y[s], null, f);
-    fields.push(f);
+  for (let i = 0; i < keep.n; i++) {
+    sites_field(lv, keep.x[i], keep.y[i], null, field);
+    for (let j = 0; j < keep.n; j++) REACH_TABLE[i * SITE_MAX + j] = near_reached(lv, field, keep.x[j], keep.y[j]);
   }
   let best = 0;
   let best_i = 0;
   for (let i = 0; i < keep.n; i++) {
     let n = 0;
     for (let j = 0; j < keep.n; j++) {
-      if (j === i || (near_reached(lv, fields[i], keep.x[j], keep.y[j]) && near_reached(lv, fields[j], keep.x[i], keep.y[i]))) n += 1;
+      if (j === i || (REACH_TABLE[i * SITE_MAX + j] && REACH_TABLE[j * SITE_MAX + i])) n += 1;
     }
     if (n > best) { best = n; best_i = i; }
   }
   for (let j = 0; j < keep.n; j++) {
-    if (j === best_i || (near_reached(lv, fields[best_i], keep.x[j], keep.y[j]) && near_reached(lv, fields[j], keep.x[best_i], keep.y[best_i]))) site_copy(out, keep, j);
+    if (j === best_i || (REACH_TABLE[best_i * SITE_MAX + j] && REACH_TABLE[j * SITE_MAX + best_i])) site_copy(out, keep, j);
   }
 }
 
