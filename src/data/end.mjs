@@ -1,4 +1,4 @@
-// Constants of step 7: the end of an expedition (the menu's End expedition, the tally, the crate sealed into the Bay, the sealed screen). Plain numbers only, so each line has a C twin.
+// Constants of the end of an expedition (the menu's End expedition, the tally, the crate sealed into the Bay, the sealed screen). Plain numbers only, so each line has a C twin.
 // The numbers are the reference's (index.html section 9 and drawCargo, commit f901589).
 
 // The screen after the end: the expedition is over and its report is on view. (The reference's phase 'sealed'.)

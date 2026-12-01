@@ -1,4 +1,4 @@
-// The words step 4 adds to the top bar, the bottom line and the message box: the check button's labels for a slab and a pod, the push and full lines, and the list of what is in sight to take.
+// The words the hold adds to the top bar, the bottom line and the message box: the check button's labels for a slab and a pod, the push and full lines, and the list of what is in sight to take.
 // Pure: strings in, strings out. Called from ui/lines.mjs, which holds the rest of the lines.
 import { WAY_CLOSE } from '../data/walk.mjs';
 import {
@@ -41,7 +41,7 @@ function call_list(st) {
   return out;
 }
 
-// The message box's line for step 4's codes, or '' when the code is not one of them. cap: the first letter capitalised; land: the place's word.
+// The message box's line for the hold's codes, or '' when the code is not one of them. cap: the first letter capitalised; land: the place's word.
 export function hold_message(st, land, cap) {
   const kind = st.msg_kind;
   if (kind === MSG_BLOCK_SLAB) return WORD_BLOCK_SLAB;

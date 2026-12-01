@@ -1,4 +1,4 @@
-// The words of step 7, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case and WORDS.waits, field-words.mjs PRESS_TEXT.endFar and TIER_NAME, field-lines.mjs
+// The words of the end of an expedition, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case and WORDS.waits, field-words.mjs PRESS_TEXT.endFar and TIER_NAME, field-lines.mjs
 // FIRST_TEXT.empty, index.html drawSealed and sealPreview, commit f901589). None is new. A screen looks a word up by code; a line with a number in it is its parts, the number between them.
 
 // The menu's row and the Case's bottom line.

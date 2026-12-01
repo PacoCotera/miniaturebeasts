@@ -10,7 +10,7 @@ Reference: the JS game at commit `f901589` (read-only, never changed).
 | `places/<id>.json` | One baked place. `<id>` is the reference's (`g7-<X>-<Y>`, the cell's world position). |
 | `tiles/ninja-test.json` | The tile set's tables: palette (208 colours as 0xRRGGBB), light tables, tiles (frames, frame time), pairs, sprites, cycles. |
 | `tiles/ninja-test.atlas48.bin` | The 48 px tile frames, one byte a pixel (an index into the palette), 2304 bytes a frame, back to back. |
-| `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), same layout. |
+| `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), run-length coded: each row is records of (skip, n, n palette numbers) ended by (0, 0), and a frame's start is its `frames48` offset (`src/render/blit.mjs` `blit_rle`). |
 | `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
 | `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
 

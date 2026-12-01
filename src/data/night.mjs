@@ -1,4 +1,4 @@
-// Constants of step 6: feeding a named wild Loika from the hand, her pod at nightfall, taking her up, and first light.
+// Constants of the night: feeding a named wild Loika from the hand, her pod at nightfall, taking her up, and first light.
 // Plain numbers only, so each line has a C twin. The numbers are the reference's (index.html closeSleepers / wakeSleepers / offer, data/words.mjs DAY_TEXT and WORDS.pod, commit f901589).
 // The checks, events and messages count from 140, so they never meet another step's.
 

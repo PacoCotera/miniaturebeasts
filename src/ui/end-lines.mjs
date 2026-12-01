@@ -1,4 +1,4 @@
-// The words of step 7, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
+// The words of the end of an expedition, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
 // strings out, no LVGL call, so the parity check reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint); the words are data/end-words.mjs's.
 import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, MSG_END_FAR } from '../data/end.mjs';
 import { BAY } from '../data/cargo.mjs';

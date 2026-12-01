@@ -1,4 +1,4 @@
-// The words of step 3 for the bars and the message box: the maps' check labels, the line that says what the next step across an edge costs, and the messages of an edge and of the map. Pure: strings in,
+// The words of the maps and the edge for the bars and the message box: the maps' check labels, the line that says what the next step across an edge costs, and the messages of an edge and of the map. Pure: strings in,
 // strings out, no LVGL call. The sentences are the editor's, by code (data/words.mjs).
 import {
   MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP, MSG_PLACE_NAMED, MSG_SHORE, MSG_NEXT_DOOR, CHECK_SET_OUT, CHECK_ENTER,

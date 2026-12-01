@@ -120,12 +120,7 @@ export function platform_now() {
   return performance.now();
 }
 
-// A value from the page's address, for a test harness (the played test and the stills): '' when it is not there. Not an option for a player.
-export function platform_query(name) {
-  return new URLSearchParams(window.location.search).get(name) || '';
-}
-
-// Step 8b: the browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full disk) answers null / 0 and the game goes on unsaved.
+// The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full disk) answers null / 0 and the game goes on unsaved.
 export function platform_store_get(key) {
   try { return window.localStorage.getItem(key); } catch (e) { return null; }
 }
@@ -155,5 +150,5 @@ export function platform_file_text(input, on_text) {
 
 // A read-only look at the game's numbers for the played test and the stills; nothing in the game reads it back.
 export function platform_expose(look, tools) {
-  window.__mbw = { look, ...tools };   // tools: what the played test and the stills may do besides look (step 2: pass some light)
+  window.__mbw = { look, ...tools };   // tools: what the played test and the stills may do besides look (pass some light)
 }

@@ -13,7 +13,7 @@ const faced = front_new();
 export function status_new() {
   return {
     check: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0, spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
-    near: LEFT_FRUIT,                          // step 4: the kind of the nearest thing in sight to take (pods, slab finds and fruit)
+    near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
     mark_x: -1, mark_y: -1,                    // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
@@ -38,7 +38,7 @@ export function status_fill(out, g, lv) {
   }
   out.walked = g.walked;
   out.carry = g.carry;
-  out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // step 6: the take-her-up confirm has the message box's place (the reference's chooser covers it)
+  out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // the take-her-up confirm has the message box's place (the reference's chooser covers it)
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
   out.spent = g.spent;

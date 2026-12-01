@@ -1,4 +1,4 @@
-// The find of step 1c: the fruit of a bush. What the check button does with the tile in front (a query the bottom line reads), taking the fruit, and what is left to take in sight.
+// The find: the fruit of a bush. What the check button does with the tile in front (a query the bottom line reads), taking the fruit, and what is left to take in sight.
 // Writes only through state/. A bush starts full; picking it leaves it bare and puts one fruit in the hand; a hand with fruit takes no second (the reference's "Hands full").
 import {
   DIR_DX, DIR_DY, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, FEAT_BUSH, EV_TOOK, MSG_TOOK_FRUIT,
@@ -26,23 +26,23 @@ export function finds_front(g, lv) {
 
 const front = front_new();
 
-// What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into a free hand; a slab is pushed (step 4),
+// What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into a free hand; a slab is pushed,
 // a pod is taken when a cradle is free, and what a pushed slab left is taken.
 export function finds_action(g, lv) {
   front_find(g, lv, front);
   if (front.kind === FRONT_NONE) return CHECK_NONE;
-  if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // step 6: a wild Loika is in sight whatever the veil is
+  if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
-  if (front.kind === FRONT_POD && g.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // step 6: her pod
+  if (front.kind === FRONT_POD && g.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (g.bare[front.slot]) return CHECK_NONE;
   return g.carry ? CHECK_FULL : CHECK_PICK;
 }
 
-// What the check button's act is and where it lands: step 4's takes are in rules/slabs.mjs and rules/pods.mjs. Returns 1 when something was spent, so the caller pays the day's light.
-function finds_confirm_step4(g, lv, action) {
+// What the check button's act is and where it lands: the takes of slabs and pods are in rules/slabs.mjs and rules/pods.mjs. Returns 1 when something was spent, so the caller pays the day's light.
+function finds_confirm_hold(g, lv, action) {
   if (action === CHECK_PUSH) return slabs_push(g, lv, front.slot);
   if (action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND) return slabs_take_left(g, lv, front.slot);
   if (action === CHECK_POD) return pods_take(g, front.slot, 1);
@@ -52,16 +52,16 @@ function finds_confirm_step4(g, lv, action) {
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
 export function finds_confirm(g, lv) {
   const action = finds_action(g, lv);
-  if (action === CHECK_OFFER) {   // step 6: fruit from the hand to a wild Loika
+  if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
     if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;
   }
-  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) {   // step 6: her pod: the first press opens the confirm, the second takes her up
+  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) {   // her pod: the first press opens the confirm, the second takes her up
     if (night_her_confirm(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;
   }
   if (action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD) {
-    if (finds_confirm_step4(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
+    if (finds_confirm_hold(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
     return;
   }
   if (action !== CHECK_PICK) return;
@@ -89,17 +89,6 @@ export function finds_fruit_in_sight(g, lv, slot) {
   return seen_is_seen(g, lv, lv.feat_x[slot], lv.feat_y[slot]) & finds_reachable_near(lv, lv.feat_x[slot], lv.feat_y[slot]);
 }
 
-// How many fruits are left to take in sight.
-export function finds_left_count(g, lv) {
-  let n = 0;
-  for (let s = 0; s < lv.feat_n; s++) n += finds_fruit_in_sight(g, lv, s);
-  return n;
-}
-
-function cheb(ax, ay, bx, by) {
-  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
-}
-
 // The reference's dirWord(dx, dy, n) with n the longer leg: a leg leans its way when it is more than 15 hundredths of n (3 / 20); one leg more than twice the other is said alone. WAY_CLOSE when it leans no way.
 export function finds_way_of(dx, dy) {
   const n = Math.max(Math.abs(dx), Math.abs(dy));
@@ -117,16 +106,4 @@ export function finds_way_of(dx, dy) {
   if (north) return WAY_N;
   if (south) return WAY_S;
   return east ? WAY_E : WAY_W;
-}
-
-// The way to the nearest fruit in sight from the explorer: within 2 tiles it is "close by", else the compass word. WAY_CLOSE when none is in sight.
-export function finds_nearest_way(g, lv) {
-  let best = -1;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (!finds_fruit_in_sight(g, lv, s)) continue;
-    if (best < 0 || cheb(lv.feat_x[s], lv.feat_y[s], g.x, g.y) < cheb(lv.feat_x[best], lv.feat_y[best], g.x, g.y)) best = s;
-  }
-  if (best < 0) return WAY_CLOSE;
-  if (cheb(lv.feat_x[best], lv.feat_y[best], g.x, g.y) <= 2) return WAY_CLOSE;
-  return finds_way_of(lv.feat_x[best] - g.x, lv.feat_y[best] - g.y);
 }

@@ -10,7 +10,7 @@ export const FRONT_BUSH = 1;
 export const FRONT_SLAB = 2;
 export const FRONT_POD = 3;
 export const FRONT_SLAB_LEFT = 4;
-export const FRONT_LOIKA = 5;      // step 6: a wild Loika; slot is her place in the creature list
+export const FRONT_LOIKA = 5;      // a wild Loika; slot is her place in the creature list
 
 export function front_new() {
   return { kind: FRONT_NONE, slot: -1, x: -1, y: -1 };

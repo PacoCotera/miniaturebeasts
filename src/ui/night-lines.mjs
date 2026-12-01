@@ -1,4 +1,4 @@
-// The words step 6 adds to the bottom line and the message box: the check button's labels in front of a Loika with fruit and in front of her pod, and the lines of feeding, dusk and night on a fed day, first light and
+// The words the night adds to the bottom line and the message box: the check button's labels in front of a Loika with fruit and in front of her pod, and the lines of feeding, dusk and night on a fed day, first light and
 // taking her up. Pure: strings in, strings out. Called from ui/lines.mjs, which holds the rest of the lines.
 import {
   CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
@@ -15,7 +15,7 @@ export function night_check(code) {
   return '';
 }
 
-// The message box's line for step 6's codes, or '' when the code is not one of them.
+// The message box's line for the night's codes, or '' when the code is not one of them.
 export function night_message(st) {
   const kind = st.msg_kind;
   if (kind === MSG_FED) return loika_name(st.msg_a) + WORD_FED;

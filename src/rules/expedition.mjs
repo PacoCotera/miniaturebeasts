@@ -80,9 +80,9 @@ function arrive(g, w, x, y, dir) {
   const first = g.entered[slot] === 0 ? 1 : 0;
   game_set_entered(g, slot);
   walk_arrive(g, w.lv[slot]);
-  creatures_arrive(g, w.lv[slot]);   // step 5: the place's wild Loikas, made the first time
-  night_arrive(g, w.lv[slot]);       // step 6: a pod of hers that lay here through a night he was away opens
-  feed_name_sight(g);                // step 6: a Loika in sight on arrival is named at once
+  creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
+  night_arrive(g, w.lv[slot]);       // a pod of hers that lay here through a night he was away opens
+  feed_name_sight(g);                // a Loika in sight on arrival is named at once
   game_emit(g, EV_ENTERED, g.cell, first);
   if (first && g.msg_kind === 0) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
 }
@@ -161,7 +161,7 @@ function cross_edge(g, w, dir) {
   game_emit(g, EV_CROSSED, from, g.cell);
 }
 
-// What the screens say of the screen he is on: in a place the place's record of step 1c plus whether the next step crosses; on the maps the one check label and the message.
+// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the one check label and the message.
 export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;

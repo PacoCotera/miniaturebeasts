@@ -8,7 +8,7 @@ import {
   HUD_TOP, HUD_CHECK, HUD_LEAVE, HUD_LINE_CHECK_Y, HUD_LINE_LEAVE_Y, HUD_CHECK_GAP, HUD_DOT_GAP, HUD_DOT_SIZE, HUD_DOT_Y, HUD_DIVIDER_Y, HUD_DIVIDER_H, HUD_DIVIDER_GAP,
 } from '../data/hud.mjs';
 import { lines_check, lines_middle, lines_message, lines_ascii } from './lines.mjs';
-import { daystrip_build, daystrip_show } from './daystrip.mjs';   // step 2: the day strip of the top bar
+import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 
 const COL_BACK = 0x1a1725;      // the reference's ink
 const COL_NIGHT = 0x29253a;     // the 1 px line at the bar's edge facing the view
@@ -140,8 +140,7 @@ function line_place(word) {
   return x + HUD_DIVIDER_GAP + 1 + HUD_DIVIDER_GAP;
 }
 
-// Says what the status record (rules/status.mjs) holds, in the bottom line and the message box. land: the place's word, lower case. (The top bar's pieces are fixed for now: the day, the counters and the
-// shields are later steps'.)
+// Says what the status record (rules/status.mjs) holds, in the bottom line and the message box. land: the place's word, lower case. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land) {
   daystrip_show(st);
   const word = lines_ascii(lines_check(st));
@@ -172,7 +171,7 @@ export function screen_check_w() {
   return ui.check_w;
 }
 
-// The screen object the other faces of the Companion (the Case, step 4) add their own objects to.
+// The screen object the other faces of the Companion (the Case) add their own objects to.
 export function screen_root() {
   return ui.screen;
 }

@@ -1,4 +1,4 @@
-// The words of step 4, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case, WORDS.block, WORDS.slabTake, walk-lines.mjs and index.html's slab lines, commit f901589).
+// The words of the hold, the Case and the slabs, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case, WORDS.block, WORDS.slabTake, walk-lines.mjs and index.html's slab lines, commit f901589).
 // None is new. A screen looks a word up by code; a line with a number in it is its two halves, the number between them.
 
 // The check button.

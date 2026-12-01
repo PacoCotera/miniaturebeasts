@@ -1,4 +1,4 @@
-// The records of step 6 inside the one game record (state/game.mjs holds it as g.night): which Loikas have been met and named, which were fed today, who stands eating, who woke this press, and the pod a
+// The records of the night inside the one game record (state/game.mjs holds it as g.night): which Loikas have been met and named, which were fed today, who stands eating, who woke this press, and the pod a
 // "take her up" waits on. Plain numbers in fixed arrays indexed by the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap).
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
 import { ID_MAX, FED_MAX, MET_MAX } from '../data/night.mjs';
@@ -13,7 +13,7 @@ export function night_new() {
     fed_id: new Int16Array(FED_MAX),        // writer: night_fed_add, night_fed_clear. The order they were fed.
     eat: new Uint8Array(ID_MAX),            // writer: night_eat_set, night_eat_tick. Actions she still stands eating.
     woke: new Uint8Array(ID_MAX),           // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
-    home: new Uint8Array(ID_MAX),           // writer: night_home_set. Step 7: 1 once her pod went home in a sealed crate: the realm never makes her again.
+    home: new Uint8Array(ID_MAX),           // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
     confirm: -1,                           // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
 }

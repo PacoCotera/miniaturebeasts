@@ -21,7 +21,7 @@ function in_sight(g, x, y) {
 export function feed_name_sight(g) {
   for (let i = 0; i < g.cr_n; i++) {
     if (g.night.named[g.cr_id[i]]) continue;
-    if (in_sight(g, g.cr_x[i], g.cr_y[i]) && night_met_add(g.night, g.cr_id[i])) game_count_page(g);   // step 7: naming her is the first page of her record, which the end's tally counts
+    if (in_sight(g, g.cr_x[i], g.cr_y[i]) && night_met_add(g.night, g.cr_id[i])) game_count_page(g);   // naming her is the first page of her record, which the end's tally counts
   }
 }
 
@@ -42,7 +42,7 @@ export function feed_offer(g, i) {
   game_set_carry(g, 0);
   night_eat_set(g.night, id, EAT_ACTIONS);
   night_fed_add(g.night, id);
-  game_count_moment(g);   // step 7: a hand-fed Loika is a moment of the walk, which the end's yield line counts
+  game_count_moment(g);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
   game_emit(g, EV_FED, id, 0);
   game_note_add(g, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
   return 1;

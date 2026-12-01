@@ -3,9 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seen_round_div_sqrt, seen_walk_lift, seen_call_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { call_press } from './call.mjs';
-import { finds_action, finds_confirm, finds_left_count, finds_nearest_way } from './finds.mjs';
+import { finds_action, finds_confirm } from './finds.mjs';
+import { left_new, left_fill } from './left.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_at } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
+import { LEFT_FRUIT } from '../data/hold.mjs';
 import {
   CALL_D2, DIR_UP, DIR_RIGHT, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_TOOK_FRUIT, MSG_CALL_NONE, EV_CALLED, EV_TOOK,
   WAY_N, WAY_CLOSE,
@@ -19,6 +21,10 @@ function field(w, h, walls, feats) {
   const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
   return level_make(grid, blocked);
 }
+// How many fruits are left to take in sight, and the way to the nearest (rules/left.mjs, the one place that counts them).
+const left = left_new();
+const fruit_count = (g, lv) => { left_fill(g, lv, left); return left.count[LEFT_FRUIT]; };
+const fruit_way = (g, lv) => { left_fill(g, lv, left); return left.way[LEFT_FRUIT]; };
 const count_seen = (g, lv) => { let n = 0; for (let y = 0; y < lv.grid.h; y++) for (let x = 0; x < lv.grid.w; x++) n += game_seen_at(g, x, y); return n; };
 
 test('the whole-number rounding is the reference\'s Math.round(a / d) for every leg and step the Call uses', () => {
@@ -85,11 +91,11 @@ test('the Call lifts the veil, reports the fruit it shows and its way, then the 
   const lv = field(30, 30, [], [{ id: 'b0', kind: 'b', x: 15, y: 10 }]);
   const g = game_new();
   game_set_pos(g, 15, 16);
-  assert.equal(finds_left_count(g, lv), 0);   // under the veil, nothing is in sight
+  assert.equal(fruit_count(g, lv), 0);   // under the veil, nothing is in sight
   call_press(g, lv);
   assert.equal(g.calls, 1);
-  assert.equal(finds_left_count(g, lv), 1);
-  assert.equal(finds_nearest_way(g, lv), WAY_N);
+  assert.equal(fruit_count(g, lv), 1);
+  assert.equal(fruit_way(g, lv), WAY_N);
   assert.deepEqual([g.msg_kind, g.msg_a, g.msg_b], [MSG_CALL_FRUIT, WAY_N, 2]);
   assert.equal(g.ev_kind[0], EV_CALLED);
   assert.equal(g.ev_b[0], 1);
@@ -138,5 +144,5 @@ test('within two tiles the nearest fruit is "close by"', () => {
   const g = game_new();
   game_set_pos(g, 15, 12);
   seen_walk_lift(g, lv, 15, 12);
-  assert.equal(finds_nearest_way(g, lv), WAY_CLOSE);
+  assert.equal(fruit_way(g, lv), WAY_CLOSE);
 });

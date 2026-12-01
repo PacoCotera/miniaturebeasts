@@ -78,7 +78,7 @@ function gap_has_land_behind(g, grid, x, y, cx, cy) {
 }
 
 // A Call from (cx, cy): the round, then the gaps just past it that have seen land right behind them (judged on the round alone, lifted together). Returns the tiles newly lifted.
-// r is the Call's reach in tiles (CALL_R by day; the night's is shorter, step 2): a tile lifts when its squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
+// r is the Call's reach in tiles (CALL_R by day; the night's is shorter): a tile lifts when its squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
 export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   const grid = lv.grid;
   let lifted = 0;

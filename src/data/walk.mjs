@@ -26,11 +26,6 @@ export const PAWN_SIZE = 32;
 // A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43 px (places/src/page.mjs propItems).
 export const PROP_SORT_BIAS = 43;
 
-// Where the explorer stands on arriving in the test place (seed 1, cell 29): the tile the reference's own entry gives. The entry rule itself is step 3's.
-export const WALK_START_X = 12;
-export const WALK_START_Y = 25;
-export const WALK_START_FACING = 0;   // up (DIR_UP)
-
 // Directions, in the order the baked rim bits are written.
 export const DIR_UP = 0;
 export const DIR_DOWN = 1;
@@ -42,7 +37,7 @@ export const DIR_DY = [-1, 1, 0, 0];
 
 // Why a press did not move the pawn. The codes are the replay's words for it.
 export const WHY_OPEN = 0;      // it moved
-export const WHY_EDGE = 1;      // it is the place's edge: crossing it is step 3's, here the pawn stays
+export const WHY_EDGE = 1;      // it is the place's edge: the pawn stays and the expedition's crossing takes it from here
 export const WHY_LINE = 2;      // past a range line or into a closed opening
 export const WHY_RIM = 3;       // across a drawn rim line
 export const WHY_BLOCKED = 4;   // water, rock, a trunk, a prop: the tile does not take him
@@ -74,14 +69,12 @@ export const CUT_RADIUS = 22;
 export const CUT_THRESHOLD = 8;
 export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-// ---- step 1c: the veil, the Call, one find ----
+// ---- the veil, the Call, one find ----
 
 // Veil radii in whole numbers (the reference's CALL_R_PLACE 7 and WALK_R 4): a tile is lifted when its squared distance is within the limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a
 // walk; for whole squared distances that is r * r + r and, for r = 4, 18 (floor of 18.49).
 export const CALL_R = 7;
 export const CALL_D2 = 56;
-export const CALL_GAP_MIN_D2 = 57;    // the ring's smoothing gaps: tiles past the ring (d > r + .5) and up to d <= r + 3.5 (squared 110)
-export const CALL_GAP_MAX_D2 = 110;
 export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
 export const WALK_R = 4;
 export const WALK_D2 = 18;
@@ -89,8 +82,7 @@ export const WALK_D2_HIGH = 39;            // raised land: WALK_R_HIGH 6, the li
 export const EXPLORED_PERCENT = 60;   // a place is explored when this share of its walkable ground is seen
 export const EDGE_M = 8;              // tiles round the place in the veil's soft mask (the reference's EDGE_M)
 
-// The finds of step 1c. A find kind is a number; only the bush's fruit is in it. FEAT_MAX bounds the place's list.
-export const FEAT_NONE = 0;
+// A find kind is a number (0 is none); only the bush's fruit is in it. FEAT_MAX bounds the place's list.
 export const FEAT_BUSH = 1;
 export const FEAT_MAX = 16;
 

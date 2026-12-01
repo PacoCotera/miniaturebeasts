@@ -1,4 +1,4 @@
-// A record taken up as a game (step 8b): the state is restored from it, then what the rules make of a place the first time he is in it is made for the places an old save has been in: their wild
+// A record taken up as a game: the state is restored from it, then what the rules make of a place the first time he is in it is made for the places an old save has been in: their wild
 // Loikas, standing where the save has them (the reference keeps a place's creatures for the whole expedition, so a place he has been in holds exactly the ones the save lists, maybe none).
 // A record the page wrote has them already. Whatever the record's screen was, the game goes on from it.
 import { PHASE_START } from '../data/expedition.mjs';

@@ -1,5 +1,5 @@
 // The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines). A Loika fed from the hand today is, at nightfall, a pod where she stands: her token gives way to her pod on
-// that tile, and she is out of the place's creatures. At first light a pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end (step 7).
+// that tile, and she is out of the place's creatures. At first light a pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end.
 // Her pod is one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/; events and notes out.
 // Not here, later steps': her ease (running or a Call in her hearing wakes her: here she is never woken), and the bedding-down habit before it.
 import {
@@ -21,7 +21,7 @@ import { slabs_at, slabs_left_at } from './slabs.mjs';
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 
-// Is Loika `id` a pod now: on the ground of any place, or in the case? (Step 7: or gone home in a sealed crate: the realm never makes her again.)
+// Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(g, id) {
   if (g.night.home[id]) return 1;
   for (let s = 0; s < PLACES_MAX; s++) {

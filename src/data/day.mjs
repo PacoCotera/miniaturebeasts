@@ -1,4 +1,4 @@
-// Constants of the day (step 2): the light the day holds, its six parts, what an act costs, the light levels the parts give a place, and the codes the day's events and messages carry.
+// Constants of the day: the light the day holds, its six parts, what an act costs, the light levels the parts give a place, and the codes the day's events and messages carry.
 // Plain numbers only, so each line has a C twin (#define or enum). The numbers are the reference's DAY table (greybox, the owner's to tune).
 
 // The day's light: 600, counted in acts. Six parts, their lengths adding up to it.
@@ -13,7 +13,7 @@ export const PART_NIGHT = 5;
 export const PART_LEN = [50, 150, 150, 150, 50, 50];
 export const PART_FROM = [0, 50, 200, 350, 500, 550];   // the light spent when each part starts
 
-// What an act costs. A step in a place, the Call and a take cost one; a step across the map costs ten (step 3).
+// What an act costs. A step in a place, the Call and a take cost one; a step across the map costs ten.
 export const COST_STEP = 1;
 export const COST_CALL = 1;
 export const COST_TAKE = 1;
@@ -21,7 +21,6 @@ export const COST_MAP_STEP = 10;
 
 // The light levels a place takes from the clock (the reference's light-levels.mjs): 0 clear, 5 night, 6 dusk. The first half of the dawn is dusk's light, so the night does not jump to full day.
 export const LEVEL_CLEAR = 0;
-export const LEVEL_DARK2 = 2;
 export const LEVEL_NIGHT = 5;
 export const LEVEL_DUSK = 6;
 export const DAWN_DUSK_UNTIL = 25;

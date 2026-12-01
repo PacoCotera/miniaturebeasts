@@ -1,4 +1,4 @@
-// The records of step 4 inside the one game record (state/game.mjs holds them as g.hold, g.slab and g.pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
+// The records of the hold inside the one game record (state/game.mjs holds them as g.hold, g.slab and g.pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
 import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
@@ -12,12 +12,12 @@ export function hold_new() {
     pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put. The ground it lay on (its shell).
     pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put. How it came: HOW_*.
     pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put. The expedition it was taken on.
-    pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Step 6: whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
+    pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
     pod_bx: new Uint8Array(POD_MAX),        // writer: hold_pod_put_her. The tile of her bed.
     pod_by: new Uint8Array(POD_MAX),
     sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
-    sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id, step 5's).
+    sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id).
   };
 }
 
@@ -113,7 +113,7 @@ export function podw_new() {
     ground: new Uint8Array(WORLD_POD_MAX),
     how: new Uint8Array(WORLD_POD_MAX),
     out: new Uint8Array(WORLD_POD_MAX),     // writer: podw_set_out. 1 once a Call has shown it: it stays outlined until taken.
-    loika: new Int16Array(WORLD_POD_MAX).fill(NO_LOIKA),   // writer: podw_put_her, podw_put, podw_remove. Step 6: whose pod it is, or NO_LOIKA.
+    loika: new Int16Array(WORLD_POD_MAX).fill(NO_LOIKA),   // writer: podw_put_her, podw_put, podw_remove. Whose pod it is, or NO_LOIKA.
     bx: new Uint8Array(WORLD_POD_MAX),      // writer: podw_put_her, podw_remove. The tile of her bed.
     by: new Uint8Array(WORLD_POD_MAX),
     night: new Uint8Array(WORLD_POD_MAX),   // writer: podw_set_night, podw_remove. The night (days passed) her pod closed in: it opens at the first light after it, here or when he comes back.

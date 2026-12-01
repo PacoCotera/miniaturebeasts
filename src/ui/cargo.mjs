@@ -19,7 +19,7 @@ import { cargo_draw } from '../render/cargo.mjs';
 import { bar_make, label_make, screen_root, screen_hide_message } from './screen.mjs';
 import { lines_ascii } from './lines.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
-import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // step 7: a sealed crate's label
+import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
 
@@ -38,7 +38,7 @@ const cv = {
   kind: new Uint8Array(CELL_MAX), idx: new Uint8Array(CELL_MAX), x: new Int16Array(CELL_MAX), y: new Int16Array(CELL_MAX), w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
-const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition (step 7): the tally takes its panel
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition: the tally takes its panel
 const obj = {
   top: 0, top_title: 0, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, line_back: 0,
   supply_name: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], fruit_word: 0,
@@ -56,7 +56,7 @@ function cells_fill(g) {
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
   for (let i = 0; i < BAY; i++) {
     cell_add(CELL_CRATE, i, CRATE_X + i * CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, 0);
-    cv.what[cv.n - 1] = i < g.bay.n ? 1 : -1;   // step 7: a crate sealed for home
+    cv.what[cv.n - 1] = i < g.bay.n ? 1 : -1;   // a crate sealed for home
   }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, CRADLE_X + i * (2 * radius + CRADLE_GAP), CRADLE_BASE - radius, 2 * radius, 2 * radius, radius);
@@ -64,7 +64,7 @@ function cells_fill(g) {
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, SUPPLY_X + i * SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, 0);
   for (let i = 0; i < SATCHEL; i++) cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
-  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);   // step 7: the Fruit place is for a walk; after the end there is none
+  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);   // the Fruit place is for a walk; after the end there is none
   cv.carry = g.carry;
   cv.end = state.end;
 }
@@ -99,7 +99,7 @@ function sel_move(action) {
   return 1;
 }
 
-// The Case's own bottom line, for the words of the faces that open from it (step 7).
+// The Case's own bottom line, for the words of the faces that open from it.
 export function cargo_line() {
   return obj.line;
 }
@@ -196,7 +196,7 @@ function thing_fill(g) {
   const idx = cv.idx[cv.sel];
   thing.name = ''; thing.how = ''; thing.took = '';
   if (kind === CELL_CRATE) {
-    if (idx < g.bay.n) {   // step 7: a crate sealed for home: its number, the day, what it holds
+    if (idx < g.bay.n) {   // a crate sealed for home: its number, the day, what it holds
       thing.name = end_lines_crate_name(g.bay, idx);
       thing.how = end_lines_crate_when(g.bay, idx);
       thing.took = end_lines_crate_has(g.bay, idx);
@@ -207,7 +207,7 @@ function thing_fill(g) {
   }
   if (kind === CELL_POD) {
     if (idx >= g.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
-    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.hold.pod_loika[idx]) : WORD_CASE_POD;   // step 6: a sleeper's pod is hers, by her name
+    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.hold.pod_loika[idx]) : WORD_CASE_POD;   // a sleeper's pod is hers, by her name
     thing.how = (g.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] + WORD_LAND_OF_GROUND[g.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + g.hold.pod_day[idx];
     thing.took = WORD_CASE_POD_AT;
     return;

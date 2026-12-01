@@ -1,6 +1,6 @@
 // The world turn at the day's end (the reference's nightPasses and worldTurn, as far as the places held here reach): the light is spent, the night passes, a new day starts at dawn where the explorer stands.
 // Every picked bush bears again; nobody is fed in the new day; a pod of a Loika's on the ground opens (rules/night.mjs) and her day goes on; "Night passed" and the turn's line are the notes of the press.
-// Writes only through state/. Not here: the creatures roaming between places, a bloom, young arriving, the storm's marks and the herd lines they make: nothing outside the places held exists to roam in (DECISIONS.md, step 6).
+// Writes only through state/. Not here: the creatures roaming between places, a bloom, young arriving, the storm's marks and the herd lines they make: nothing outside the places held exists to roam in (see DECISIONS.md).
 import {
   PART_DAWN, EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY,
 } from '../data/day.mjs';

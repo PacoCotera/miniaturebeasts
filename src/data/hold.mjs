@@ -1,4 +1,4 @@
-// Constants of step 4: the hold (supplies, pods, the satchel), the slabs and what lies under them, what is left to take in sight, and the codes of the checks, events and messages they make.
+// Constants of the hold (supplies, pods, the satchel), the slabs and what lies under them, what is left to take in sight, and the codes of the checks, events and messages they make.
 // Plain numbers only, so each line has a C twin (#define or enum). The numbers are the reference's (tuning.mjs CAP, habits.mjs SATCHEL and STACK, map-rules.mjs TIER).
 
 // The place's second feature kind: the slab (the reference's feat 's'). What lies under it is a code.
@@ -19,7 +19,6 @@ export const HOLD_PODS = 2;     // tier 1
 export const SATCHEL = 8;
 export const STACK = 9;
 export const SAMPLE_MAX = 72;   // SATCHEL * STACK
-export const ITEM_NONE = 0;
 export const ITEM_TUFT = 1;
 export const ITEM_WHISKER = 2;
 export const ITEM_CLAW = 3;
@@ -71,7 +70,6 @@ export const SLAB_W = 32;
 export const SLAB_H = 32;
 export const POD_DX = 8;
 export const POD_DY = 8;
-export const POD_SORT = 1;
 export const SLAB_SORT = 1;
 export const ACT_CASE = 30;      // open or shut the Case (the Cargo screen)
 export const POD_SHELL_COUNT = 5;

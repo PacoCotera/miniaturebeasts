@@ -1,4 +1,4 @@
-// Constants of the wild Loikas (step 5): where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
+// Constants of the wild Loikas: where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
 // Plain numbers only, so each line has a C twin. The numbers are the reference's (gen7/haunts.mjs, data/walk-data.mjs ROUTINE_BASE, logic/day.mjs).
 
 // Limits: every list has a maximum, the C record is fixed.
@@ -69,7 +69,6 @@ export const RT_AFTERNOON = 3;
 export const RT_DUSK = 4;
 export const RT_DUSK2 = 5;
 export const RT_NIGHT = 6;
-export const RT_N = 7;
 export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED];
 export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
 export const BED_LIGHT = 20;    // the last light of the dusk a late one beds down in
@@ -105,6 +104,3 @@ export const LOIKA_SORT = 4;   // a creature is sorted by its tile's top plus 4 
 
 // What the message box says when a wild Loika stands in the way (words: data/words.mjs; her name once she is met is a later step's).
 export const MSG_BLOCK_LOIKA = 50;   // not 60: that is MSG_RANGE's (data/expedition.mjs); data/codes.test.mjs refuses two codes of a family that are equal
-
-// Events a creature makes (the codes are high so another step's never meet them).
-export const EV_CR_MOVED = 50;   // a = its place in the list, b = the new tile (y * 32 + x)

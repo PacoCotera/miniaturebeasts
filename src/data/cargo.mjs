@@ -37,7 +37,5 @@ export const FRUIT_Y = 506;
 export const FRUIT_PLACE_W = 88;
 export const FRUIT_PLACE_H = 30;
 
-// The label's panel under the tray and the reach of a move between places (the page's: a place must lie more than 4 px along the way, and across counts double).
-export const LABEL_X = 36;
-export const LABEL_Y = 412;
+// The reach of a move between places (the page's: a place must lie more than 4 px along the way, and across counts double).
 export const MOVE_MIN = 4;

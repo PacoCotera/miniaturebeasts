@@ -1,4 +1,4 @@
-// The records of step 7 inside the one game record (state/game.mjs holds them as g.bay and g.report): the Companion's sealed Bay, three crates at most, one for each expedition that brought something home,
+// The records of the Bay inside the one game record (state/game.mjs holds them as g.bay and g.report): the Companion's sealed Bay, three crates at most, one for each expedition that brought something home,
 // and the report of the expedition that has just ended. Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's S.bay and S.report).
 import { BAY } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
@@ -17,7 +17,7 @@ export function bay_new() {
     pod_ground: new Uint8Array(BAY * POD_MAX),          // writer: bay_seal
     pod_how: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
     pod_day: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
-    pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),   // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate (step 6).
+    pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),   // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate.
     sample_n: new Uint8Array(BAY),                      // writer: bay_seal
     sample_item: new Uint8Array(BAY * SAMPLE_MAX),      // writer: bay_seal
     sample_from: new Int16Array(BAY * SAMPLE_MAX),      // writer: bay_seal

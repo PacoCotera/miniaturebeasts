@@ -16,7 +16,7 @@ import { lines_map_check, lines_map_edge, lines_map_message } from './lines-map.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { hold_check, hold_left_phrase, hold_message } from './hold-lines.mjs';
 import { night_check, night_message } from './night-lines.mjs';
-import { end_lines_far } from './end-lines.mjs';   // step 7
+import { end_lines_far } from './end-lines.mjs';
 
 const MID = ' · ';
 
@@ -39,7 +39,7 @@ function fruit_phrase(count, way) {
   return (count === 1 ? WORD_FRUIT : count + ' ' + WORD_FRUIT) + ' ' + (way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[way]);
 }
 
-// The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (step 4: "a pod north", "a pushed slab close by").
+// The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (or "a pod north", "a pushed slab close by").
 function fruit_nearest(st) {
   const near = hold_left_phrase(st.near, 1, st.way);
   return st.left > 1 ? near + MID + (st.left - 1) + WORD_MORE_TO_TAKE : near;
@@ -60,7 +60,7 @@ export function lines_middle(st, land) {
   return [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
 }
 
-// The day's notes of the message box (step 2): dusk and night say how far the next change is; a new day says the part it starts in.
+// The day's notes of the message box: dusk and night say how far the next change is; a new day says the part it starts in.
 function lines_day_message(st) {
   if (st.msg_kind === MSG_DUSK) return WORD_DUSK_NEWS[0] + st.msg_a + WORD_DUSK_NEWS[1];
   if (st.msg_kind === MSG_NIGHT) return WORD_NIGHT_NEWS[0] + st.msg_a + WORD_NIGHT_NEWS[1];

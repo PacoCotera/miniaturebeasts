@@ -10,17 +10,17 @@ import { bay_new, report_new } from './bay.mjs';
 
 export function game_new() {
   const g = {
-    night: night_new(),           // step 6: who is named, who is fed, who stands eating (state/night.mjs holds its writers)
-    bay: bay_new(),               // step 7: the crates sealed for home (state/bay.mjs holds its writers)
-    report: report_new(),         // step 7: what the sealed screen says of the expedition that ended
+    night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
+    bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
+    report: report_new(),         // what the sealed screen says of the expedition that ended
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".
-    habits: 0,                    // writer: none yet (the habits an expedition notes come with step 10's creature acts). The sealed screen counts them.
+    habits: 0,                    // writer: none yet (the habits an expedition notes come with the creatures' acts). The sealed screen counts them.
     pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named. Her bed and her haunts' parts (the bedding-down habit's) are a later step's. The tally counts them.
-    hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
-    slab: null,                   // step 4: what has become of each slab of the place he is in (the slot's record in slab_of; set below)
-    pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
-    slab_of: Array.from({ length: PLACES_MAX }, slab_new),   // step 4: each place keeps its own slabs and pods when he crosses into another
+    hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
+    slab: null,                   // what has become of each slab of the place he is in (the slot's record in slab_of; set below)
+    pod: null,                    // the pods lying in the place he is in (the slot's record in pod_of)
+    slab_of: Array.from({ length: PLACES_MAX }, slab_new),   // each place keeps its own slabs and pods when he crosses into another
     pod_of: Array.from({ length: PLACES_MAX }, podw_new),
     x: 0,                        // writer: game_set_pos, game_step_to
     y: 0,                         // writer: game_set_pos, game_step_to
@@ -40,7 +40,7 @@ export function game_new() {
     ev_a: new Int16Array(EVENT_MAX),
     ev_b: new Int16Array(EVENT_MAX),
     ev_count: 0,
-    // ---- step 2: the day ----
+    // ---- the day ----
     spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to 599.
     days: 0,                      // writer: game_day_turn. The nights that have passed.
     // The message box takes one note a press, the loudest; the others wait for the next press (two presses at most). note_*: the notes of this press (those that waited, then the day's); held_*: the ones that wait.
@@ -57,7 +57,7 @@ export function game_new() {
     held_age: new Uint8Array(NOTE_MAX),
     held_n: 0,
     told_fruit: 0,                // writer: game_set_told_fruit. 1 once the first pick has said "+1 fruit": the line is said once.
-    // ---- step 3: set out, the map, crossing into the next place. The fields above are the place the explorer is in; these say which place that is and keep the others'.
+    // ---- set out, the map, crossing into the next place. The fields above are the place the explorer is in; these say which place that is and keep the others'.
     phase: PHASE_START,           // writer: game_set_phase
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
@@ -71,7 +71,7 @@ export function game_new() {
     cell_seen: new Uint32Array(MAP_CELLS * PLACE_MAX_H),   // writer: game_seen_lift, game_cell_lift. The veil rows of every cell of the realm; seen is the one of the place he is in.
     slot_walked: new Uint8Array(PLACES_MAX),
     slot_bare: new Uint8Array(PLACES_MAX * FEAT_MAX),
-    // ---- step 5: the wild Loikas of each place. Each place keeps its own (they stay where he left them); cr_* are the views of the place he is in, as `seen` is of the cell's rows. ----
+    // ---- the wild Loikas of each place. Each place keeps its own (they stay where he left them); cr_* are the views of the place he is in, as `seen` is of the cell's rows. ----
     slot_cr_n: new Uint8Array(PLACES_MAX),     // writer: game_cr_swap. How many Loikas each place holds.
     slot_cr_made: new Uint8Array(PLACES_MAX),  // writer: game_cr_made. 1 once the place's Loikas have been made (the first time he is in it).
     slot_cr: {                                 // the places' lists, CR_MAX each; the views below are the current place's part
@@ -187,7 +187,7 @@ export function game_emit(g, kind, a, b) {
   g.ev_count += 1;
 }
 
-// ---- step 2: the day ----
+// ---- the day ----
 export function game_light_spend(g, n) {
   g.spent += n;
 }
@@ -198,7 +198,7 @@ export function game_day_turn(g) {
   g.days += 1;
 }
 
-// ---- step 3: set out, the map, crossing into the next place ----
+// ---- set out, the map, crossing into the next place ----
 export function game_set_phase(g, phase) {
   g.phase = phase;
 }
@@ -243,12 +243,12 @@ export function game_set_entered(g, slot) {
 // The explored flag and the bushes' state of the place he is in go under its slot, those of the slot he goes to come up, and `seen` becomes the veil rows of the realm cell that slot stands in (the rows
 // of every cell are kept, so a Call can lift land next door). A slot never entered is a place with nothing lifted.
 export function game_slot_swap(g, from, to, cell) {
-  game_cr_swap(g, from, to);   // step 5: the place's wild Loikas go with it
+  game_cr_swap(g, from, to);   // the place's wild Loikas go with it
   if (from >= 0) {
     g.slot_walked[from] = g.walked;
     g.slot_bare.set(g.bare, from * FEAT_MAX);
   }
-  g.slab = g.slab_of[to];   // step 4: the place he goes to keeps what became of its slabs and pods
+  g.slab = g.slab_of[to];   // the place he goes to keeps what became of its slabs and pods
   g.pod = g.pod_of[to];
   g.seen = g.cell_seen.subarray(cell * PLACE_MAX_H, (cell + 1) * PLACE_MAX_H);
   g.walked = g.slot_walked[to];
@@ -298,7 +298,7 @@ export function game_set_told_fruit(g, told) {
   g.told_fruit = told;
 }
 
-// ---- step 5: the wild Loikas ----
+// ---- the wild Loikas ----
 export function game_cr_clear(g) {
   g.cr_n = 0;
 }
@@ -380,7 +380,7 @@ export function game_cr_act(g) {
   g.cr_acts += 1;
 }
 
-// ---- step 6: a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
+// ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
 // She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
 export function game_cr_remove(g, i) {
   for (let k = i; k < g.cr_n - 1; k++) {

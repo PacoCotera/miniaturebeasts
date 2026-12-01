@@ -1,5 +1,5 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here.
-// Around the rule, the message box's notes (step 2): what waited comes back first, and what the press and the day said is made into the one line the box shows.
+// Around the rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { walk_press } from './walk.mjs';
 import { call_press } from './call.mjs';
@@ -10,9 +10,9 @@ import { feed_name_sight } from './feed.mjs';
 
 export function press_action(g, lv, action) {
   const before = g.presses;
-  const spent_before = g.spent;   // step 5: an action that spends light turns the creatures' world
+  const spent_before = g.spent;   // an action that spends light turns the creatures' world
   const days_before = g.days;
-  if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // step 6: a "take her up" waits on its confirm: only the check button answers it
+  if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   notes_begin(g);
   if (action === ACT_UP) walk_press(g, lv, DIR_UP);
   else if (action === ACT_DOWN) walk_press(g, lv, DIR_DOWN);
@@ -21,8 +21,8 @@ export function press_action(g, lv, action) {
   else if (action === ACT_CALL) call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv);
   if (lv.cw && (g.spent !== spent_before || g.days !== days_before)) {
-    creatures_tick(g, lv, g.days !== days_before ? 1 : 0);   // step 5
-    feed_name_sight(g);   // step 6: a Loika in sight after her step is named
+    creatures_tick(g, lv, g.days !== days_before ? 1 : 0);
+    feed_name_sight(g);   // a Loika in sight after her step is named
   }
   if (g.presses !== before) notes_end(g);
 }

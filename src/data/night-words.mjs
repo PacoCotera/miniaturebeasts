@@ -1,4 +1,4 @@
-// The words of step 6, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs DAY_TEXT, WORDS.pod, WORDS.habit.fed and data/field-lines.mjs, commit f901589). None is new.
+// The words of feeding, the night pod and first light, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs DAY_TEXT, WORDS.pod, WORDS.habit.fed and data/field-lines.mjs, commit f901589). None is new.
 // A line with a name in it is its halves, the name between them; the name is the Loika's (data/loika-names.mjs), looked up by her id.
 
 // The check button.

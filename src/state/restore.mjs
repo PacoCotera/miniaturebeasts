@@ -1,4 +1,4 @@
-// A game set down in a record and taken up again (step 8b): restore_load puts a save record into a new game record, restore_write puts the game into the save record. The record is the one of
+// A game set down in a record and taken up again: restore_load puts a save record into a new game record, restore_write puts the game into the save record. The record is the one of
 // store/save/record.mjs, which the converter of an old save also fills; a record from an old save has no play block (play_on 0), so what only the page keeps starts as a new game's.
 // Writer rule: like state/hold.mjs, this module assigns to the game record's fields (the one place outside game.mjs that does); it assigns only what the record holds and goes through no rule.
 // What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, finds, tokens of the places it does not hold) whole.
@@ -89,7 +89,7 @@ function load_hold(rec, g) {
   }
 }
 
-// Step 6: who is named (in the order met), who is fed today, who stands eating, whose pod opened this press, and the confirm that waits.
+// Who is named (in the order met), who is fed today, who stands eating, whose pod opened this press, and the confirm that waits.
 function load_night(rec, g) {
   const n = g.night;
   n.met_n = rec.named_count;
@@ -126,7 +126,7 @@ function load_rows(rec, g) {
   }
 }
 
-// Step 7: the Bay's crates and the report of the expedition that ended.
+// The Bay's crates and the report of the expedition that ended.
 function load_bay(rec, g) {
   const b = g.bay;
   b.n = rec.bay_n;

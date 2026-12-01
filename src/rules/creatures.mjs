@@ -94,7 +94,7 @@ export function creatures_enter(g, lv) {
   const rt = creatures_rt_part(g.spent, 0);
   for (let n = 0; n < cw.loika_n; n++) {
     const id = cw.loika_id[n];
-    if (night_asleep(g, id)) continue;   // step 6: she is a pod, on the ground or in the case
+    if (night_asleep(g, id)) continue;   // she is a pod, on the ground or in the case
     const d = DOINGS;
     haunts_doings(cw.seed, id, d);
     const hs = HAUNTS.fill(NO_SITE);
@@ -224,8 +224,8 @@ export function creatures_tick(g, lv, turned) {
   game_cr_act(g);
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
   for (let i = 0; i < g.cr_n; i++) {
-    if (night_woke_take(g.night, g.cr_id[i])) continue;   // step 6: her pod opened in this press: her routine starts with the next action
-    if (g.night.eat[g.cr_id[i]] > 0) { night_eat_tick(g.night, g.cr_id[i]); continue; }   // step 6: she stands eating
+    if (night_woke_take(g.night, g.cr_id[i])) continue;   // her pod opened in this press: her routine starts with the next action
+    if (g.night.eat[g.cr_id[i]] > 0) { night_eat_tick(g.night, g.cr_id[i]); continue; }   // she stands eating
     if (g.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
     const t = g.cr_go_tile[i];
     if (t < 0) continue;

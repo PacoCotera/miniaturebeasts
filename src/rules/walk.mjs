@@ -1,6 +1,6 @@
 // The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events out.
 // The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then what is on the tile (its kind, then a bush).
-// What it reads is step 1a's baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
+// What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
 // A step that lands lifts the veil round the explorer; a refusal says why in the message box.
 import {
   DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, EV_MOVED, EV_REFUSED,
@@ -22,7 +22,7 @@ import { front_new, front_at, FRONT_NONE, FRONT_SLAB, FRONT_POD } from './front.
 const front = front_new();
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
-// A range line (WHY_LINE) shuts the tiles past an opening the Probe does not reach: that is step 3's, and no place of step 1c has one.
+// No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
 export function walk_check(lv, x, y, dir) {
   const grid = lv.grid;
   const tx = x + DIR_DX[dir];
@@ -37,7 +37,7 @@ export function walk_check(lv, x, y, dir) {
 
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is "In the way"; a tile by its kind.
 function block_message(g, lv, tx, ty) {
-  if (creatures_stand_at(g, tx, ty)) return MSG_BLOCK_LOIKA;   // step 5: a wild Loika there, seen or not
+  if (creatures_stand_at(g, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
   const grid = lv.grid;
   const i = ty * grid.w + tx;
   front_at(g, lv, tx, ty, front);
@@ -67,8 +67,8 @@ export function walk_press(g, lv, dir) {
   game_count_press(g);
   game_set_facing(g, dir);
   let why = walk_check(lv, g.x, g.y, dir);
-  if (why === WHY_OPEN && creatures_stand_at(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // step 5: a wild Loika stops the step as any set piece does
-  if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left (step 4)
+  if (why === WHY_OPEN && creatures_stand_at(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
+  if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left
     front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
     if (front.kind !== FRONT_NONE) why = WHY_BLOCKED;
   }

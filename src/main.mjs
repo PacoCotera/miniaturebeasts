@@ -1,5 +1,5 @@
-// Boot, the frame loop and one press: input, then one rule, then what it made to the view. Step 1c: walk one baked place, make the Call, take one find. Step 8b: the game is written after every action,
-// taken up again when the page loads, and an old save of his can be opened from a file.
+// Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after every action, taken up again when the page loads,
+// and an old save of his can be opened from a file.
 import { baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { hudart_load, HUDART_OK } from './store/hudart.mjs';
@@ -10,7 +10,7 @@ import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { night_her_cancel } from './rules/night.mjs';   // step 6
+import { night_her_cancel } from './rules/night.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { PHASE_PLACE, PLACES_MAX } from './data/expedition.mjs';
@@ -23,10 +23,10 @@ import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './store/save/leftout.mjs';
 import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './store/save/limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
-import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // step 4: the slab and the pods
+import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
 import { ACT_CASE, FEAT_SLAB } from './data/hold.mjs';
 import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key } from './ui/cargo.mjs';
-import { menu_build, menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_show, menu_hide } from './ui/menu.mjs';   // step 7: the field menu, the end of the expedition
+import { menu_build, menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_show, menu_hide } from './ui/menu.mjs';   // the field menu, the end of the expedition
 import { end_build, end_case_show, end_case_hide, end_tally_open, end_tally_skip, end_tally_running, end_tally_set, sealed_show, sealed_hide } from './ui/end.mjs';
 import { end_can_send, end_seals, end_far, end_run } from './rules/end.mjs';
 import { PHASE_SEALED, ACT_BACK, ROW_END, ROW_CASE } from './data/end.mjs';
@@ -35,10 +35,10 @@ import { game_msg_clear } from './state/game.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
 import { veil_new, veil_make, veil_cover_load, VEIL_OK } from './render/veil.mjs';
-import { light_load, LIGHT_OK } from './store/light.mjs';   // step 2: the day's light tables
+import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light tables
 import { light_new, light_set } from './render/light.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
-import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // step 5: the wild Loikas
+import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
 import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose, platform_now,
@@ -90,7 +90,7 @@ function place_redraw() {
   const world = world_get(game.slot);
   const cam = cams[game.slot];
   scene.lv = lv;
-  light_set(scene.light, status.level);   // step 2: the clock's light for this picture
+  light_set(scene.light, status.level);   // the clock's light for this picture
   seen_far_fill(game, lv, far);
   veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
@@ -105,7 +105,7 @@ function pawn_right() {
 
 function view_redraw() {
   expedition_status(status, game, held);
-  if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // step 7: the expedition has ended: its report, the crates of the Bay
+  if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
     cargo_hide();
     end_case_hide();
     sealed_show(view.pixels, scene.hold_art, game);
@@ -114,9 +114,9 @@ function view_redraw() {
     return;
   }
   sealed_hide();
-  if (cargo_is_open()) {   // step 4: the Case lies over the world: its face is painted into the same picture, its words on its own labels
+  if (cargo_is_open()) {   // the Case lies over the world: its face is painted into the same picture, its words on its own labels
     cargo_show(view.pixels, scene.hold_art, loaded.art, game);
-    if (cargo_is_end()) end_case_show(view.pixels, game, platform_now(), end_can_send(game) === 1);   // step 7: from End expedition the tally takes the panel
+    if (cargo_is_end()) end_case_show(view.pixels, game, platform_now(), end_can_send(game) === 1);   // from End expedition the tally takes the panel
     else end_case_hide();
     menu_hide();
     screen_view_changed();
@@ -131,7 +131,7 @@ function view_redraw() {
   screen_view_changed();
 }
 
-// Step 8b: the game as it stands is written into the page's storage, after every key.
+// The game as it stands is written into the page's storage, after every key.
 function game_save() {
   restore_write(rec, game, held);
   platform_store_set(STORE_KEY, codec_write(rec));
@@ -162,7 +162,7 @@ function end_case_press(action) {
   } else cargo_key(game, action);
 }
 
-// One press: the key is an action, the rule answers, what it made goes to the view. The Case (step 4) opens and shuts without spending anything; open, the pad moves its brackets. Step 7: back opens the menu
+// One press: the key is an action, the rule answers, what it made goes to the view. The Case opens and shuts without spending anything; open, the pad moves its brackets. Back opens the menu
 // (End expedition, the Case), and closes whatever is open.
 function on_key(key) {
   const action = keys_action(key);
@@ -186,7 +186,7 @@ function hud_images(module) {
   return out;
 }
 
-// step 2: the day strip's pictures as images in the module's memory (image descriptor handles).
+// the day strip's pictures as images in the module's memory (image descriptor handles).
 function day_images(module) {
   const make = (p) => platform_image(module, p.w, p.h, p.bgra);
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
@@ -209,17 +209,17 @@ async function load_files() {
   const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
-  const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // step 4: the slab and the pods
+  const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
   scene.hold_art = hold_art.art;
   loaded.set = tiles.set;
   loaded.art = art.art;
-  const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);   // step 5: the wild Loika's pictures (and the colour the palette lacked)
+  const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);   // the wild Loika's pictures (and the colour the palette lacked)
   if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
   loaded.art.loika = cr_art.art.loika;
   loaded.art.loika_dusk = cr_art.art.dusk;
   loaded.art.loika_night = cr_art.art.night;
-  const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
+  const light = light_load(await platform_fetch_json(BAKED + 'light.json'));
   if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
   scene.light = light_new(light.tables);
   if (veil_cover_load(await platform_fetch(BAKED + 'veil-cover.bin')) !== VEIL_OK) throw new Error('the veil table is not whole');
@@ -320,20 +320,20 @@ async function boot() {
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, game.slot >= 0 ? held.lv[game.slot].feat_n : 0)), calls: game.calls,
     check: status.check, msg: status.msg_kind,
-    hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,   // step 4
+    hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,
     pods: Array.from({ length: game.pod.n }, (_, i) => [game.pod.x[i], game.pod.y[i], game.pod.out[i]]),
     slabs: game.slot < 0 ? [] : Array.from({ length: held.lv[game.slot].feat_n }, (_, s) => (held.lv[game.slot].feat_kind[s] === FEAT_SLAB ? [slab_x_now(game.slab, s, held.lv[game.slot].feat_x[s]), slab_y_now(game.slab, s, held.lv[game.slot].feat_y[s]), game.slab.left[s]] : null)).filter((q) => q !== null),
     bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), end_case: cargo_is_end(), hold_pods: game.hold.pod_n,
     phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
-    cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),   // step 5: the wild Loikas of the place
-    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]), fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),   // step 6: who is named, who is fed today
+    cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),   // the wild Loikas of the place
+    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]), fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),   // who is named, who is fed today
     hers: Array.from({ length: game.pod.n }, (_, i) => [game.pod.loika[i], game.pod.x[i], game.pod.y[i], game.pod.bx[i], game.pod.by[i]]).filter((q) => q[0] >= 0),   // her pods lying in the place
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,   // her pod in the case; a take-her-up confirm waiting
-    seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,   // step 8b
+    seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,
   }), {
-    tally: (ms) => { end_tally_set(ms); view_redraw(); },   // step 7, for the stills: the tally stands at ms into its count
-    spend: (n) => { game_light_spend(game, n); view_redraw(); },   // step 2, for the stills: the day's light passes without an act
-    // step 5, for the stills: the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions
+    tally: (ms) => { end_tally_set(ms); view_redraw(); },   // for the stills: the tally stands at ms into its count
+    spend: (n) => { game_light_spend(game, n); view_redraw(); },   // for the stills: the day's light passes without an act
+    // for the stills: the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions
     stand: (list) => { game_cr_clear(game); for (const c of list) game_cr_face(game, game_cr_add(game, c[0], c[1], c[2], 0, 0, 0), c[3]); view_redraw(); },
   });
   document.body.dataset.ready = '1';

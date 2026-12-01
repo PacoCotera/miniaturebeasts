@@ -48,7 +48,7 @@ function slabs_can_go(g, lv, tx, ty) {
   const kind = grid.tiles[ty * grid.w + tx];
   if (lv.blocked[kind] || NOSTAND[kind]) return 0;
   if (level_feat_at(lv, tx, ty) >= 0 || slabs_at(g, lv, tx, ty) >= 0 || slabs_left_at(g, lv, tx, ty) >= 0) return 0;
-  if (podw_at(g.pod, tx, ty) >= 0 || creatures_stand_at(g, tx, ty)) return 0;   // a wild Loika (step 5) is in the way as a pod is
+  if (podw_at(g.pod, tx, ty) >= 0 || creatures_stand_at(g, tx, ty)) return 0;   // a wild Loika is in the way as a pod is
   return g.x === tx && g.y === ty ? 0 : 1;
 }
 

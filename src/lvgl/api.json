@@ -1,5 +1,5 @@
 {
-  "about": "The thin screen API: the only LVGL calls screen code may make. A JS call lv.NAME(args) is the C call lv_NAME(args), same arguments, same order. Argument kinds: p = pointer or handle, i = integer, s = string, c = colour 0xRRGGBB (lv_color_t), f = event callback, v = nothing. tools/gen.mjs reads this file and writes the export list, the constants program and web/gen/api.mjs.",
+  "about": "The thin screen API: the only LVGL calls screen code may make. A JS call lv.NAME(args) is the C call lv_NAME(args), same arguments, same order. Argument kinds: p = pointer or handle, i = integer, s = string, c = colour 0xRRGGBB (lv_color_t), f = event callback, v = nothing. spike/tools/gen.mjs reads this file and writes the export list, the constants program and spike/web/gen/api.mjs; src/lvgl/gen/api.mjs is that table, copied by hand.",
   "functions": {
     "obj_create": "p:p",
     "obj_delete": "v:p",

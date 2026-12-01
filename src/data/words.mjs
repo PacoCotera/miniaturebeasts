@@ -10,7 +10,6 @@ export const WORD_NOTHING_LEFT = 'nothing left to take';
 export const WORD_FRUIT = 'fruit';
 export const WORD_CLOSE_BY = 'close by';
 export const WORD_TOOK_FRUIT = '+1 fruit · in your hand for her';
-export const WORD_PLACE_MEADOW = 'Meadow';
 
 // "n to take", for the bottom line's short form.
 export const WORD_TO_TAKE = ' to take';
@@ -23,18 +22,18 @@ export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
 export const WORD_BLOCK_THING = 'In the way';
 export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call to see';
-export const WORD_BLOCK_LOIKA = 'A Loika is there';   // step 5: a wild Loika not yet met by name
+export const WORD_BLOCK_LOIKA = 'A Loika is there';   // a wild Loika not yet met by name
 
 // The compass words, in the order of the WAY_* codes (data/walk.mjs).
 export const WORD_WAY = ['close by', 'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 
-// ---- step 2: the day. The editor's words from the reference (DAY_TEXT, DAY.parts); none are new. ----
+// ---- the day. The editor's words from the reference (DAY_TEXT, DAY.parts); none are new. ----
 export const WORD_PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 export const WORD_DUSK_NEWS = ['Dusk. Night in ', '.'];
 export const WORD_NIGHT_NEWS = ['Night. Dawn in ', '.'];
 export const WORD_NIGHT_PASSED = ['Night passed. A new day: ', '.'];
 
-// ---- step 3: the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION, RANGE_TEXT, CLIFF_NO_WAY, SHORE_TEXT); none are new. ----
+// ---- the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION, RANGE_TEXT, CLIFF_NO_WAY, SHORE_TEXT); none are new. ----
 export const WORD_EDGE_COST = ' light to the next place';
 export const WORD_CHECK_START = 'Start here';
 export const WORD_CHECK_GO_IN = 'Go in';
