@@ -9,6 +9,7 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game
 import { slab_move, slab_set_left, slab_x_now, slab_y_now, podw_put, podw_at } from '../state/hold.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { hold_mat_add } from './hold.mjs';
+import { creatures_stand_at } from './creatures.mjs';
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
 export function slabs_x(g, lv, slot) {
@@ -47,7 +48,7 @@ function slabs_can_go(g, lv, tx, ty) {
   const kind = grid.tiles[ty * grid.w + tx];
   if (lv.blocked[kind] || NOSTAND[kind]) return 0;
   if (level_feat_at(lv, tx, ty) >= 0 || slabs_at(g, lv, tx, ty) >= 0 || slabs_left_at(g, lv, tx, ty) >= 0) return 0;
-  if (podw_at(g.pod, tx, ty) >= 0) return 0;
+  if (podw_at(g.pod, tx, ty) >= 0 || creatures_stand_at(g, tx, ty)) return 0;   // a wild Loika (step 5) is in the way as a pod is
   return g.x === tx && g.y === ty ? 0 : 1;
 }
 
