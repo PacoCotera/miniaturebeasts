@@ -116,5 +116,7 @@
    and one 1-bit pixel font, so both text paths are drawn. */
 #define LV_FONT_MONTSERRAT_14 1
 #define LV_FONT_UNSCII_16 1
+/* Step 1c: the 8 x 8 pixel font, 8 px a letter like the Companion's bitmap type, for the bars and the message box until the baked font is made. */
+#define LV_FONT_UNSCII_8 1
 #define LV_FONT_DEFAULT &lv_font_montserrat_14
 #endif

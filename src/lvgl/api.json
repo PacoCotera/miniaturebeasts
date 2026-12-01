@@ -39,6 +39,7 @@
   "ids": [
     "FONT_BODY",
     "FONT_PIXEL",
+    "FONT_SMALL",
     "ASSET_LOIKA_CURL"
   ],
   "platform": [

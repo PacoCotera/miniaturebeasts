@@ -9,6 +9,7 @@ function feats_make(grid, lv) {
     const f = grid.feats[i];
     if (f.kind !== 'b') continue;
     lv.feat_kind[n] = FEAT_BUSH;
+    lv.feat_id[n] = Number(f.id.slice(1));
     lv.feat_x[n] = f.x;
     lv.feat_y[n] = f.y;
     lv.feat_at[f.y * grid.w + f.x] = n + 1;
@@ -38,7 +39,7 @@ function veilable_make(grid, lv) {
 export function level_make(grid, blocked) {
   const lv = {
     grid: grid, blocked: blocked,
-    feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX), feat_y: new Uint8Array(FEAT_MAX),
+    feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_id: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX), feat_y: new Uint8Array(FEAT_MAX),
     feat_at: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H),   // the list place + 1 of the bush on a tile, 0 for none
     veilable: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), walk_n: 0,
   };

@@ -2,7 +2,7 @@
 // and the thin gaps just outside it. Whatever is lifted stays lifted. As the reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots.
 // Writes only through state/ (game_seen_lift, game_set_walked); reads the level record of store/level.mjs.
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_D2, CALL_GAP_MIN_D2, CALL_GAP_MAX_D2, CALL_GAP_DEEP, WALK_D2, EXPLORED_PERCENT, DIR_DX, DIR_DY, DIR_COUNT,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_D2, CALL_GAP_MIN_D2, CALL_GAP_MAX_D2, CALL_GAP_DEEP, WALK_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked } from '../state/game.mjs';
 
@@ -95,6 +95,15 @@ export function seen_call_lift(g, lv, cx, cy) {
   }
   for (let i = 0; i < grid.w * grid.h; i++) if (marked[i]) lifted += game_seen_lift(g, i % grid.w, (i / grid.w) | 0);
   return lifted;
+}
+
+// The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place is always under it). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
+export function seen_far_fill(g, lv, far) {
+  const mw = lv.grid.w + 2 * EDGE_M;
+  const mh = lv.grid.h + 2 * EDGE_M;
+  for (let y = 0; y < mh; y++) {
+    for (let x = 0; x < mw; x++) far[y * mw + x] = seen_is_seen(g, lv, x - EDGE_M, y - EDGE_M) ^ 1;
+  }
 }
 
 // The place is explored once EXPLORED_PERCENT of its walkable ground is seen. Checked after every lift; once set it stays.

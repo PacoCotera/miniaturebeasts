@@ -73,9 +73,10 @@ export function platform_screen(module, canvas, screen_w, screen_h) {
 const NAME_OF_KEY = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   w: 'up', s: 'down', a: 'left', d: 'right',
+  c: 'call', Enter: 'confirm', ' ': 'confirm',
 };
 
-// The keyboard and the pad's four buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left, right } as the game numbers them.
+// The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left, right, call, confirm } as the game numbers them.
 // A held key repeats at the keyboard's own rate.
 export function platform_keys(pad, on_key, codes) {
   window.addEventListener('keydown', (e) => {

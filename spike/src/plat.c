@@ -144,6 +144,7 @@ uint8_t * plat_view_palette(void)
 const lv_font_t * font_get(int32_t id)
 {
     if(id == FONT_PIXEL) return &lv_font_unscii_16;
+    if(id == FONT_SMALL) return &lv_font_unscii_8;
     return &lv_font_montserrat_14;
 }
 

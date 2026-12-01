@@ -1,13 +1,14 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui never calls a rule; it reads this.
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { finds_action, finds_left_count, finds_nearest_way } from './finds.mjs';
+import { finds_action, finds_front, finds_left_count, finds_nearest_way } from './finds.mjs';
 
 export function status_new() {
-  return { check: 0, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0 };
+  return { check: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0 };
 }
 
 export function status_fill(out, g, lv) {
   out.check = finds_action(g, lv);
+  out.front = finds_front(g, lv);
   out.left = finds_left_count(g, lv);
   out.way = finds_nearest_way(g, lv);
   out.walked = g.walked;

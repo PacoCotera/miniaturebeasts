@@ -1,23 +1,33 @@
-// Boot, the frame loop and one press: input, then one rule, then its events to the view. Step 1b: walk one baked place.
+// Boot, the frame loop and one press: input, then one rule, then what it made to the view. Step 1c: walk one baked place, make the Call, take one find.
 import { baked_place_load, baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
+import { level_make } from './store/level.mjs';
 import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
-import { walk_press } from './rules/walk.mjs';
-import { keys_action, action_dir, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT } from './input/keys.mjs';
+import { walk_arrive } from './rules/walk.mjs';
+import { press_action } from './rules/press.mjs';
+import { seen_far_fill } from './rules/seen.mjs';
+import { status_new, status_fill } from './rules/status.mjs';
+import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from './input/keys.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_make, world_draw } from './render/world.mjs';
-import { screen_build, screen_view_changed } from './ui/screen.mjs';
+import { veil_new, veil_make } from './render/veil.mjs';
+import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
 } from './platform/browser.mjs';
-import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING } from './data/walk.mjs';
+import {
+  APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING, EDGE_M, PLACE_MAX_W, PLACE_MAX_H,
+} from './data/walk.mjs';
 
 const BAKED = '../baked/';
 const PLACE_ID = 'g7-45-41';   // seed 1, cell 29: the first start the reference offers on seed 1 (step 1a's baked place)
 
 const game = game_new();
+const status = status_new();
 const cam = camera_new();
-const loaded = { place: null, set: null, blocked: null, art: null, world: null };
+const loaded = { place: null, set: null, art: null, world: null, level: null };
+const scene = { g: game, lv: null, st: status, veil: veil_new() };
+const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
 
 // The palette of the place, written where LVGL reads it: blue, green, red, opaque.
@@ -30,17 +40,23 @@ function palette_set(rgb) {
   }
 }
 
+// What a press changed goes to the picture and to the words.
 function view_redraw() {
+  const grid = loaded.level.grid;
+  seen_far_fill(game, loaded.level, far);
+  veil_make(scene.veil, far, grid.w + 2 * EDGE_M, grid.h + 2 * EDGE_M);
+  status_fill(status, game, loaded.level);
   camera_follow(cam, loaded.world.pic_w, loaded.world.pic_h, game.x + APRON, game.y + APRON);
-  world_draw(view.pixels, loaded.world, loaded.set, loaded.art, cam, game.x, game.y, game.facing);
+  world_draw(view.pixels, loaded.world, loaded.set, loaded.art, cam, scene);
+  screen_show(status, loaded.place.type);
   screen_view_changed();
 }
 
 // One press: the key is an action, the rule answers, what it made goes to the view.
 function on_key(key) {
-  const dir = action_dir(keys_action(key));
-  if (dir < 0 || loaded.world === null) return;
-  walk_press(game, loaded.place.grid, loaded.blocked, dir);
+  const action = keys_action(key);
+  if (action === 0 || loaded.world === null) return;
+  press_action(game, loaded.level, action);
   view_redraw();
 }
 
@@ -59,7 +75,8 @@ async function load_files() {
   const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
   if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
   loaded.place = place.place;
-  loaded.blocked = walk.blocked;
+  loaded.level = level_make(place.place.grid, walk.blocked);
+  scene.lv = loaded.level;
   loaded.set = tiles.set;
   loaded.art = art.art;
 }
@@ -72,12 +89,17 @@ async function boot() {
   palette_set(loaded.art.palette);
   game_set_pos(game, WALK_START_X, WALK_START_Y);
   game_set_facing(game, WALK_START_FACING);
+  walk_arrive(game, loaded.level);
   screen_build(view.image);
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT });
+  platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM });
   platform_frames(frame);
-  platform_expose(() => ({ x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves }));
+  platform_expose(() => ({
+    x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
+    seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, loaded.level.feat_n)), calls: game.calls,
+    check: status.check, msg: status.msg_kind,
+  }));
   document.body.dataset.ready = '1';
 }
 

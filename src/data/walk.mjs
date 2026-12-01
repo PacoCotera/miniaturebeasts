@@ -126,6 +126,20 @@ export const WAY_SW = 6;
 export const WAY_W = 7;
 export const WAY_NW = 8;
 
+// The bush is drawn 25 x 18, centred in its tile and standing on the tile's foot; the fruit carried is 12 x 12, 10 px right of and 6 px above the pawn's picture. The faced tile's corner marks are amber,
+// 8 px legs 2 px thick, palette number 40 (the reference's own amber); the veil's dots are the night colour, palette number 2.
+export const BUSH_W = 25;
+export const BUSH_H = 18;
+export const FRUIT_W = 12;
+export const FRUIT_H = 12;
+export const FRUIT_DX = 10;
+export const FRUIT_DY = -6;
+export const BRACKET_LEG = 8;
+export const BRACKET_THICK = 2;
+export const COLOUR_AMBER = 40;
+export const COLOUR_NIGHT = 2;
+export const BUSH_SORT = 1;           // a bush sorts among the props 1 px below its tile's top
+
 // Tile kinds the block words need (the reference's T, baked/walk.json), and grid.press values.
 export const T_WATER = 5;
 export const T_ROCK = 7;
