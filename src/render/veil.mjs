@@ -133,8 +133,10 @@ function cover_e(m9e) {
   return f;
 }
 
-// Applies the veil to the view (VIEW_W x VIEW_H palette numbers) showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels; dark: the tile set's "dark" light table.
-export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, dark) {
+// Applies the veil to the view (VIEW_W x VIEW_H palette numbers) showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels; picture: the ground as it was made (the veil reads
+// the colour before the day's light table); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's table at those hours); dots: 1 for the night
+// colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
+export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, picture, dark, dots) {
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;
   const ex0 = Math.max(0, Math.floor(cam_x / EIGHTH));
@@ -153,10 +155,10 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, dark) {
       for (let py = py0; py < py1; py++) {
         for (let px = px0; px < px1; px++) {
           const o = (py - cam_y) * VIEW_W + (px - cam_x);
-          const c = view[o];
+          const c = picture[py * pic_w + px];
           if (c === 0) continue;
           if (cover !== null && cover[(py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] === 0) continue;
-          view[o] = BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : dark[c];
+          view[o] = dots === 1 && BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : dark[c];
         }
       }
     }

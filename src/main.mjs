@@ -6,7 +6,7 @@ import { HUD_PIECES } from './data/hud.mjs';
 import { level_make } from './store/level.mjs';
 import { realm_load, REALM_OK } from './store/realm.mjs';
 import { world_new, world_add } from './store/world.mjs';
-import { game_new } from './state/game.mjs';
+import { game_new, game_light_spend } from './state/game.mjs';
 import { expedition_start, expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
@@ -17,6 +17,9 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_make, world_draw } from './render/world.mjs';
 import { veil_new, veil_make } from './render/veil.mjs';
+import { light_load, LIGHT_OK } from './store/light.mjs';   // step 2: the day's light tables
+import { light_new, light_set } from './render/light.mjs';
+import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
@@ -32,7 +35,7 @@ const PLACE_IDS = ['g7-35-52', 'g7-36-52', 'g7-37-52'];
 const game = game_new();
 const status = status_new();
 const cams = [camera_new(), camera_new(), camera_new(), camera_new()];   // a camera for each place's slot
-const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null };
+const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null, strip: null };
 const held = world_new(null);   // the places the rules read (store/world.mjs)
 const scene = { g: game, lv: null, st: status, veil: veil_new() };
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
@@ -54,6 +57,7 @@ function place_redraw() {
   const world = loaded.worlds[game.slot];
   const cam = cams[game.slot];
   scene.lv = lv;
+  light_set(scene.light, status.level);   // step 2: the clock's light for this picture
   seen_far_fill(game, lv, far);
   veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
@@ -83,6 +87,12 @@ function hud_images(module) {
   return out;
 }
 
+// step 2: the day strip's pictures as images in the module's memory (image descriptor handles).
+function day_images(module) {
+  const make = (p) => platform_image(module, p.w, p.h, p.bgra);
+  return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
+}
+
 function check(err, what) {
   if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
 }
@@ -110,6 +120,12 @@ async function load_files() {
   loaded.hud = hud;
   loaded.set = tiles.set;
   loaded.art = art.art;
+  const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
+  if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
+  scene.light = light_new(light.tables);
+  const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
+  if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
+  loaded.strip = strip;
 }
 
 async function boot() {
@@ -119,7 +135,7 @@ async function boot() {
   for (let i = 0; i < loaded.places.length; i++) loaded.worlds.push(world_make(loaded.places[i], loaded.set));
   palette_set(loaded.art.palette);
   expedition_start(game, held);
-  screen_build(view.image, hud_images(module));
+  screen_build(view.image, hud_images(module), day_images(module));
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
   platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM });
@@ -128,8 +144,8 @@ async function boot() {
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, game.slot >= 0 ? held.lv[game.slot].feat_n : 0)), calls: game.calls,
     check: status.check, msg: status.msg_kind,
-    phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
-  }));
+    phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
+  }), { spend: (n) => { game_light_spend(game, n); view_redraw(); } });   // step 2, for the stills: the day's light passes without an act
   document.body.dataset.ready = '1';
 }
 

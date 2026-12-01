@@ -116,6 +116,6 @@ export function platform_frames(on_frame) {
 }
 
 // A read-only look at the game's numbers for the played test and the stills; nothing in the game reads it back.
-export function platform_expose(look) {
-  window.__mbw = { look };
+export function platform_expose(look, tools) {
+  window.__mbw = { look, ...tools };   // tools: what the played test and the stills may do besides look (step 2: pass some light)
 }

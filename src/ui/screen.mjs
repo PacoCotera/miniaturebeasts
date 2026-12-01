@@ -8,6 +8,7 @@ import {
   HUD_TOP, HUD_CHECK, HUD_LEAVE, HUD_LINE_CHECK_Y, HUD_LINE_LEAVE_Y, HUD_CHECK_GAP, HUD_DOT_GAP, HUD_DOT_SIZE, HUD_DOT_Y, HUD_DIVIDER_Y, HUD_DIVIDER_H, HUD_DIVIDER_GAP,
 } from '../data/hud.mjs';
 import { lines_check, lines_middle, lines_message, lines_ascii } from './lines.mjs';
+import { daystrip_build, daystrip_show } from './daystrip.mjs';   // step 2: the day strip of the top bar
 
 const COL_BACK = 0x1a1725;      // the reference's ink
 const COL_NIGHT = 0x29253a;     // the 1 px line at the bar's edge facing the view
@@ -76,7 +77,7 @@ function label_at(label, x) {
 }
 
 // image: the module's view picture (an LVGL image descriptor handle). hud: one { dsc, w, h } a piece of data/hud.mjs, dsc an LVGL image descriptor handle.
-export function screen_build(image, hud) {
+export function screen_build(image, hud, day) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
   lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_BACK), 0);
@@ -84,6 +85,7 @@ export function screen_build(image, hud) {
   const top = bar_make(ui.screen, 0, BAR_H);
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  daystrip_build(top, day);
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
@@ -140,6 +142,7 @@ function line_place(word) {
 // Says what the status record (rules/status.mjs) holds, in the bottom line and the message box. land: the place's word, lower case. (The top bar's pieces are fixed for now: the day, the counters and the
 // shields are later steps'.)
 export function screen_show(st, land) {
+  daystrip_show(st);
   const word = lines_ascii(lines_check(st));
   lv.label_set_text(ui.check_word, word);
   const mid_x = line_place(word);

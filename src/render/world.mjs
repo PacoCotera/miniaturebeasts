@@ -10,6 +10,9 @@ import {
 import { ground_make } from './ground.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
+import { light_lamp } from './light.mjs';
+
+const NIGHT_SIGHT_D2 = 12;   // the lamp's three tiles and a half, squared and floored: hypot <= 3.5 for whole steps
 
 // What a place is drawn from, made once at load: its picture, its "dark" light table, and its props and crowns as lists (a kind of the tile set's sprite table, a place on the picture).
 export function world_make(place, set) {
@@ -53,12 +56,15 @@ export function world_make(place, set) {
   return w;
 }
 
-function ground_copy(view, w, cam_x, cam_y) {
+// The ground cut at the camera, through the day's table when the light gives it one.
+function ground_copy(view, w, cam_x, cam_y, lut) {
   for (let y = 0; y < VIEW_H; y++) {
     const sy = cam_y + y;
     const row = y * VIEW_W;
     if (sy < 0 || sy >= w.pic_h) { view.fill(0, row, row + VIEW_W); continue; }
-    view.set(w.picture.subarray(sy * w.pic_w + cam_x, sy * w.pic_w + cam_x + VIEW_W), row);
+    const from = sy * w.pic_w + cam_x;
+    if (lut === null) { view.set(w.picture.subarray(from, from + VIEW_W), row); continue; }
+    for (let x = 0; x < VIEW_W; x++) view[row + x] = lut[w.picture[from + x]];
   }
 }
 
@@ -80,9 +86,9 @@ function cut_make(cx, cy) {
 }
 
 // A sprite of the tile set, its anchor on (x, y) of the world picture.
-function set_sprite_blit(view, set, kind, x, y, cam, cut) {
+function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
   const s = set.sprites[kind];
-  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, x - s.anchor48[0], y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, cut);
+  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, x - s.anchor48[0], y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, cut, lut);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -92,14 +98,23 @@ function bush_picture(art, lv, g, slot) {
   return m ? art.bush_full_m : art.bush_full;
 }
 
-function bush_draw(view, art, lv, g, slot, cam) {
+function bush_draw(view, art, lv, g, slot, cam, lut) {
   const x = (lv.feat_x[slot] + APRON) * TILE + ((TILE - BUSH_W) >> 1);
   const y = (lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x, y, bush_picture(art, lv, g, slot), 0, BUSH_W, BUSH_H, false, null);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x, y, bush_picture(art, lv, g, slot), 0, BUSH_W, BUSH_H, false, null, lut);
+}
+
+// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half (squared, 12 whole tiles).
+function tile_seen(sc, tx, ty) {
+  if (veil_hidden(sc.veil, tx, ty)) return 0;
+  if (sc.light.lamp === 0) return 1;
+  const dx = tx - (sc.g.x + APRON);
+  const dy = ty - (sc.g.y + APRON);
+  return dx * dx + dy * dy <= NIGHT_SIGHT_D2 ? 1 : 0;
 }
 
 function bush_seen(sc, slot) {
-  return veil_hidden(sc.veil, sc.lv.feat_x[slot] + APRON, sc.lv.feat_y[slot] + APRON) === 0;
+  return tile_seen(sc, sc.lv.feat_x[slot] + APRON, sc.lv.feat_y[slot] + APRON);
 }
 
 // The four corner marks round the faced tile: BRACKET_LEG long, BRACKET_THICK thick, inside the tile.
@@ -122,12 +137,12 @@ function brackets_draw(view, cam, tile_x, tile_y) {
 }
 
 // The pawn, and the fruit over its head while one is carried.
-function pawn_draw(view, art, g, cam) {
+function pawn_draw(view, art, g, cam, lut) {
   const frame = pawn_frame(g.facing);
   const bx = (g.x + APRON) * TILE + PAWN_DX;
   const by = (g.y + APRON) * TILE + PAWN_DY;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.pawn[frame.index], 0, PAWN_SIZE, PAWN_SIZE, frame.mirror, null);
-  if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.pawn[frame.index], 0, PAWN_SIZE, PAWN_SIZE, frame.mirror, null, lut);
+  if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop whose foot is at or below theirs.
@@ -145,15 +160,15 @@ function sprites_draw(view, w, set, art, cam, sc) {
   const flush = (limit) => {
     while (next < todo.length && extra_sort[todo[next]] <= limit) {
       const e = todo[next++];
-      if (extra_slot[e] < 0) pawn_draw(view, art, sc.g, cam);
-      else bush_draw(view, art, lv, sc.g, extra_slot[e], cam);
+      if (extra_slot[e] < 0) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
+      else bush_draw(view, art, lv, sc.g, extra_slot[e], cam, sc.light.art);
     }
   };
   for (let n = 0; n < w.prop_n; n++) {
     const k = w.prop_order[n];
     flush(w.prop_sort[k]);
-    if (veil_hidden(sc.veil, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) continue;
-    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null);
+    if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) continue;
+    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop);   // a tree's trunk and its crown are one object, one light
   }
   flush(1 << 30);
 }
@@ -164,14 +179,18 @@ function g_sort(g) {
 
 // Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and the veil's mask.
 export function world_draw(view, w, set, art, cam, sc) {
-  ground_copy(view, w, cam.x, cam.y);
-  veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, w.dark);
+  const L = sc.light;
+  const cx = (sc.g.x + APRON) * TILE + (TILE >> 1);
+  const cy = (sc.g.y + APRON) * TILE + (TILE >> 1);
+  ground_copy(view, w, cam.x, cam.y, L.ground);
+  veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, w.picture, L.veil, L.dots);
+  light_lamp(view, L, cam.x, cam.y, cx, cy);
   sprites_draw(view, w, set, art, cam, sc);
-  const cut = cut_make((sc.g.x + APRON) * TILE + (TILE >> 1), (sc.g.y + APRON) * TILE + (TILE >> 1));
+  const cut = cut_make(cx, cy);
   for (let i = 0; i < w.crown_n; i++) {
-    if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;
-    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut);
+    if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;   // the crowns, seen in the dark too: the reference tests the veil alone
+    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, L.crown);
   }
-  for (let s = 0; s < sc.lv.feat_n; s++) if (!sc.g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, sc.lv, sc.g, s, cam);
+  for (let s = 0; s < sc.lv.feat_n; s++) if (!sc.g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, sc.lv, sc.g, s, cam, L.art);
   if (sc.st.front >= 0) brackets_draw(view, cam, sc.lv.feat_x[sc.st.front], sc.lv.feat_y[sc.st.front]);
 }

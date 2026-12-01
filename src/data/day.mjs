@@ -51,6 +51,13 @@ export const NOTE_HOLD_PRESSES = 2;
 export const MSG_TURN_FRUIT = 43;    // a = how many bushes bear fruit again: "Fruit is back on one bush."
 export const MSG_TURN_QUIET = 44;    // "A quiet turn. Little changed."
 
-// The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each three light (the reference's DB: K = 200 / DAY_LIGHT).
+// The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each three light (the reference's DB: K = 200 / DAY_LIGHT). The strip's picture holds three loops of 200 px; the glass shows
+// the middle one's light at its centre. Where the reference lays them out in its top bar at the start of a walk: the frame's corner, the glass inside it, and the world turn's "T" and number beside it.
 export const STRIP_GLASS_W = 64;
+export const STRIP_GLASS_H = 15;
 export const STRIP_LOOP_PX = 200;
+export const STRIP_FRAME_X = 320;
+export const STRIP_FRAME_Y = 5;
+export const STRIP_GLASS_X = 321;
+export const STRIP_GLASS_Y = 8;
+export const STRIP_TURN_X = 390;
