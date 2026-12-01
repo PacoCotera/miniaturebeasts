@@ -138,6 +138,9 @@
 	handle /caddy-api/* {
 		reverse_proxy localhost:8787
 	}
+	# the Companion rewrite (/rewrite/, its own repo and release) puts its routes in /etc/caddy/rewrite.caddy; a glob import is fine when no file matches
+	# (keep it ahead of the catch-all below)
+	import /etc/caddy/rewrite*.caddy
 	handle {
 		root * {$MB_ROOT}/current
 		encode zstd gzip
