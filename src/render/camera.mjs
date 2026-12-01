@@ -1,0 +1,53 @@
+// The place camera, as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread evenly over its travel,
+// no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of ground would show beyond the explorer's tile.
+// Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the slide between rests is a later step's.
+import { TILE, CAM_MARGIN, VIEW_W, VIEW_H } from '../data/walk.mjs';
+
+const ANCHOR_MAX = 8;
+
+export function camera_new() {
+  return { ix: -1, iy: -1, x: 0, y: 0, ax: new Int32Array(ANCHOR_MAX), nx: 0, ay: new Int32Array(ANCHOR_MAX), ny: 0 };
+}
+
+// The rests along one axis: travel T = the place's size minus the view's, view size V. Writes them to out and returns how many.
+function anchors_make(out, travel, view) {
+  if (travel <= 0) { out[0] = Math.trunc(travel / 2); return 1; }
+  const n = Math.ceil(travel / (view / 2)) + 1;
+  for (let k = 0; k < n; k++) out[k] = Math.round(k * travel / (n - 1));
+  return n;
+}
+
+function nearest_rest(a, n, centre, view) {
+  let best = 0;
+  for (let i = 1; i < n; i++) {
+    if (Math.abs(a[i] + (view >> 1) - centre) < Math.abs(a[best] + (view >> 1) - centre)) best = i;
+  }
+  return best;
+}
+
+// The rest index once the explorer's tile [lo, hi) is considered, from rest i: moves one rest at a time until stable.
+function axis_rest(a, n, i, lo, hi, view) {
+  for (let k = 0; k < n; k++) {
+    if (lo - a[i] < CAM_MARGIN && i > 0) { i -= 1; continue; }
+    if (a[i] + view - hi < CAM_MARGIN && i < n - 1) { i += 1; continue; }
+    break;
+  }
+  return i;
+}
+
+// Follows the explorer on tile (tx, ty) of the picture (apron included). Sets cam.x and cam.y, the view's top-left in picture pixels.
+export function camera_follow(cam, pic_w, pic_h, tx, ty) {
+  cam.nx = anchors_make(cam.ax, pic_w - VIEW_W, VIEW_W);
+  cam.ny = anchors_make(cam.ay, pic_h - VIEW_H, VIEW_H);
+  const x0 = tx * TILE;
+  const y0 = ty * TILE;
+  if (cam.ix < 0 || cam.iy < 0 || cam.ix >= cam.nx || cam.iy >= cam.ny) {   // the first look in this place: the rest nearest the explorer, then the rule
+    cam.ix = axis_rest(cam.ax, cam.nx, nearest_rest(cam.ax, cam.nx, x0 + (TILE >> 1), VIEW_W), x0, x0 + TILE, VIEW_W);
+    cam.iy = axis_rest(cam.ay, cam.ny, nearest_rest(cam.ay, cam.ny, y0 + (TILE >> 1), VIEW_H), y0, y0 + TILE, VIEW_H);
+  } else {
+    cam.ix = axis_rest(cam.ax, cam.nx, cam.ix, x0, x0 + TILE, VIEW_W);
+    cam.iy = axis_rest(cam.ay, cam.ny, cam.iy, y0, y0 + TILE, VIEW_H);
+  }
+  cam.x = cam.ax[cam.ix];
+  cam.y = cam.ay[cam.iy];
+}

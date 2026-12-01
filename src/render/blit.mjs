@@ -1,0 +1,46 @@
+// The two sprite blitters of the world view, over a picture of palette numbers (dst, dw x dh). Index 0 is "nothing" and leaves what lies under it.
+// A sprite's top-left is at (x, y) in world-picture pixels; the destination's own origin is (ox, oy) in the same pixels (the camera), so a sprite is clipped to the picture and
+// cut(wx, wy), when given, is asked in world-picture pixels and drops the pixel where it says true.
+
+// A picture stored plainly: w x h numbers from src at base. mirror turns it round its middle.
+export function blit_raw(dst, dw, dh, ox, oy, x, y, src, base, w, h, mirror, cut) {
+  for (let j = 0; j < h; j++) {
+    const dy = y + j - oy;
+    if (dy < 0 || dy >= dh) continue;
+    for (let i = 0; i < w; i++) {
+      const dx = x + i - ox;
+      if (dx < 0 || dx >= dw) continue;
+      const c = src[base + j * w + (mirror ? w - 1 - i : i)];
+      if (c === 0) continue;
+      if (cut && cut(x + i, y + j)) continue;
+      dst[dy * dw + dx] = c;
+    }
+  }
+}
+
+// A picture stored as the tile set stores sprites: for each row, records [skip, n, n numbers] ended by [0, 0] (skip and n are 0..255; trailing nothing is not stored).
+// The sprite's data starts at offset in rle.
+export function blit_rle(dst, dw, dh, ox, oy, x, y, rle, offset, w, h, cut) {
+  let p = offset;
+  for (let row = 0; row < h; row++) {
+    const dy = y + row - oy;
+    const live = dy >= 0 && dy < dh;
+    let cx = 0;
+    for (;;) {
+      const skip = rle[p++];
+      const n = rle[p++];
+      if (skip === 0 && n === 0) break;
+      cx += skip;
+      if (live) {
+        for (let k = 0; k < n; k++) {
+          const dx = x + cx + k - ox;
+          if (dx < 0 || dx >= dw) continue;
+          if (cut && cut(x + cx + k, y + row)) continue;
+          dst[dy * dw + dx] = rle[p + k];
+        }
+      }
+      p += n;
+      cx += n;
+    }
+  }
+}
