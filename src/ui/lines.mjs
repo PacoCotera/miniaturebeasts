@@ -11,6 +11,8 @@ import {
   WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED, WORD_TURN_FRUIT, WORD_TURN_QUIET, WORD_NUM,
 } from '../data/words.mjs';
 import { MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/day.mjs';
+import { lines_map_check, lines_map_edge, lines_map_message } from './lines-map.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const MID = ' · ';
 
@@ -23,6 +25,7 @@ export function lines_check(st) {
   if (st.check === CHECK_PICK) return WORD_CHECK_PICK;
   if (st.check === CHECK_VEILED) return WORD_CHECK_VEILED;
   if (st.check === CHECK_FULL) return WORD_CHECK_FULL;
+  if (lines_map_check(st) !== '') return lines_map_check(st);
   return '';
 }
 
@@ -46,6 +49,8 @@ function place_line(st, short) {
 
 // The middle of the bottom line, longest form first; the screen takes the first that fits. land: the place's word, lower case ("meadow").
 export function lines_middle(st, land) {
+  if (st.phase !== PHASE_PLACE) return [land];
+  if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   return [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
 }
@@ -75,7 +80,7 @@ export function lines_message(st, land) {
   if (kind === MSG_BLOCK_ROCK) return WORD_BLOCK_ROCK;
   if (kind === MSG_BLOCK_THING) return WORD_BLOCK_THING;
   if (kind === MSG_BLOCK_VEILED) return WORD_BLOCK_VEILED;
-  return lines_day_message(st);
+  return lines_map_message(st, land) || lines_day_message(st);
 }
 
 // The font the screens have (LVGL's built-in pixel font) draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces (a baked font is a later step, DECISIONS.md).

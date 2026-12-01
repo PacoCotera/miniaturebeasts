@@ -1,0 +1,98 @@
+// Records a step 3 replay on the reference: a fresh game on a seed, set out from one start cell (the map's placing cursor on it, the check button), then the keys pressed through the page's own act():
+// the check button on the map (into the place), walks, Calls and the check button inside a place, the arrows on the reach view, and the edge steps that cross into the next place.
+// The fixture is step 1c's: no creatures, no pods, only the bushes of each place's finds (every place is made so when the page enters it), and the day is put back to the start of the morning before
+// each press so the light a press cost is what it took. After each press it records what the page holds: the screen (map or place), the realm cell, the tile, the reason, the seen rows of the place,
+// the light the press cost, the realm cells revealed, and the lines.
+// The keys: up, down, left, right, call, confirm; edge:<dir> walks to the nearest tile that crosses toward <dir> and presses <dir>; random:<n>:<rng> is n presses of walks, Calls and now and then an edge walk.
+// usage: node parity/record-ref-3.mjs <seed> <start cell> <keys: comma separated> <chain: comma separated cells the rewrite has> <out.json>
+import { writeFileSync } from 'node:fs';
+import { makePage } from './ref-plain.mjs';
+
+const [seed_arg, start_arg, keys_arg, chain_arg, out] = process.argv.slice(2);
+const seed = Number(seed_arg);
+const start = Number(start_arg);
+const chain = chain_arg.split(',').map(Number);
+const DIRS = ['up', 'down', 'left', 'right'];
+
+const p = makePage({ console: 'silent' });
+// the fixture: every place the page makes keeps only its bushes
+p.run(`{ const fresh = freshLayout; freshLayout = (k) => { const l = fresh(k); l.feats = l.feats.filter((f) => f.kind === 'b'); return l; }; }`);
+p.run(`newWorld(${seed}); S.pods.length = 0; S.cr.length = 0; indexCreatures();`);
+p.run(`S.phase = 'place'; S.ui.type = 'weather'; S.ui.cur = ${start}; S.day.spent = DAY.parts[0][1] + 1;`);
+p.run(`startExpedition('weather', ${start}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.pods.length = 0; S.cr.length = 0; indexCreatures();`);
+
+const look = () => JSON.parse(p.run(`JSON.stringify((() => {
+  const ex = S.exp, P = ex.patch, L = P ? lineFor() : null;
+  const first = (c) => String(Array.isArray(c) ? c[0] : c || '').replace(/\\x01/g, '');
+  const lay = P ? layout(P.key) : null;
+  const bushes = lay ? lay.feats.filter((f) => f.kind === 'b') : [];
+  return { phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : ex.face, why: STEP_WHY, face: ex.face || '',
+    rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', bare: bushes.map((f) => !!fs(P.key, f.id).bare),
+    ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', spent: S.day.spent, rev: S.seen.rev.reduce((n, v, i) => n + (v ? 1 : 0), 0), revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0),
+    been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0 };
+})())`));
+
+// the route from where he stands to the tile that crosses toward dir (the nearest by steps), as the page walks it: tiles that walk, no bush in the way, no rim line
+const route = (dir) => JSON.parse(p.run(`JSON.stringify((() => {
+  const P = S.exp.patch, lay = layout(P.key), dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, names = Object.keys(dirs);
+  const bush = new Set(lay.feats.filter((f) => f.kind === 'b').map((f) => f.y * lay.w + f.x));
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < lay.w && y < lay.h && !T_BLOCK[lay.tiles[y * lay.w + x]] && !bush.has(y * lay.w + x);
+  const at = (x, y) => y * lay.w + x, seen = new Map([[at(P.x, P.y), null]]), queue = [[P.x, P.y]];
+  const [ex, ey] = dirs[${JSON.stringify(dir)}];
+  while (queue.length) { const [x, y] = queue.shift(); const nx = x + ex, ny = y + ey;
+    if (nx < 0 || ny < 0 || nx >= lay.w || ny >= lay.h) { const path = []; let c = at(x, y); while (seen.get(c)) { path.push(seen.get(c)[1]); c = seen.get(c)[0]; } return path.reverse(); }
+    for (const n of names) { const [dx, dy] = dirs[n], X = x + dx, Y = y + dy; if (!walkable(X, Y) || seen.has(at(X, Y)) || rimRefuses(lay, x, y, X, Y)) continue; seen.set(at(X, Y), [at(x, y), n]); queue.push([X, Y]); } }
+  return null; })())`));
+
+function make_keys(spec) {
+  if (spec.includes(',')) return spec.split(',').flatMap((t) => make_keys(t));
+  if (!spec.startsWith('random:')) return spec.split(',');
+  const [, n, rng0] = spec.split(':');
+  let rng = Number(rng0) >>> 0;
+  const next = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
+  const keys = []; let d = 0;
+  while (keys.length < Number(n)) {
+    const r = next();
+    if (r < 0.04) keys.push('call');
+    else if (r < 0.1) keys.push('edge:' + DIRS[Math.floor(next() * 4)]);
+    else { if (next() < 0.3) d = Math.floor(next() * 4); keys.push(DIRS[d]); }
+  }
+  return keys;
+}
+
+const steps = [];
+let before = look();
+const start_look = before;
+let skipped = 0;
+// a press the rewrite cannot follow: toward a cell beyond the places it holds, from the map or from a place's edge
+const leaves = (key) => {
+  if (!DIRS.includes(key)) return false;
+  if (before.phase === 'map') return !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`)));
+  if (before.phase !== 'patch') return false;
+  const out = JSON.parse(p.run(`JSON.stringify((() => { const P = S.exp.patch, lay = layout(P.key), d = DIRS[${JSON.stringify(key)}]; const x = P.x + d[0], y = P.y + d[1]; return x < 0 || y < 0 || x >= lay.w || y >= lay.h; })())`));
+  return out && !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`)));
+};
+const press = (key) => {
+  if (leaves(key)) { skipped++; return; }
+  p.run('S.day.spent = DAY.parts[0][1] + 1;');
+  const spent0 = p.run('S.day.spent');
+  p.run(`STEP_WHY = '';`);
+  p.key(key);
+  const s = look();
+  steps.push({ key, ...s, cost: s.spent - Number(spent0), before: { phase: before.phase, pos: before.pos, x: before.x, y: before.y } });
+  before = s;
+};
+const list = make_keys(keys_arg);
+let pressed = 0;
+for (const key of list) {
+  if (key.startsWith('edge:')) {
+    if (before.phase !== 'patch') continue;
+    const path = route(key.slice(5));
+    if (!path) continue;
+    for (const k of path) { press(k); pressed++; if (before.phase !== 'patch') break; }
+    if (before.phase === 'patch') { press(key.slice(5)); pressed++; }
+  } else { press(key); pressed++; }
+}
+const doc = { about: 'a step 3 replay recorded on the reference game (commit f901589fb) through its own act()', seed, start, chain, presses: steps.length, skipped_leaving_the_places: skipped, first: start_look, steps };
+writeFileSync(out, JSON.stringify(doc));
+console.log(JSON.stringify({ out, presses: steps.length, skipped, final: steps.length ? [steps[steps.length - 1].pos, steps[steps.length - 1].x, steps[steps.length - 1].y] : null }));

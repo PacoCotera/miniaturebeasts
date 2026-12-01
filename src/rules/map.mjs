@@ -1,0 +1,66 @@
+// The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The reference's revealAround and sweep (what a set-out and a step lift),
+// inRange, and mapStep. Writes only through state/; reads the realm and the world of store/.
+import { MAP_W, MAP_H, EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/expedition.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_reveal, game_map_been, game_set_cursor,
+} from '../state/game.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
+import { day_spend } from './day.mjs';
+import { edge_side_open } from './edge.mjs';
+import { realm_neighbour, realm_cheb, realm_start_index } from '../store/realm.mjs';
+import { world_slot } from '../store/world.mjs';
+
+// The map shows the cells within r of `cell`, as a square. Returns how many were new.
+export function map_reveal_square(g, cell, r) {
+  const cx = cell % MAP_W;
+  const cy = (cell / MAP_W) | 0;
+  let fresh = 0;
+  for (let y = cy - r; y <= cy + r; y++) {
+    for (let x = cx - r; x <= cx + r; x++) {
+      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += game_map_reveal(g, y * MAP_W + x);
+    }
+  }
+  return fresh;
+}
+
+// A step lifts the 5 x 5 square round the cell it ends on (the reference's sweep).
+export function map_sweep(g, cell) {
+  map_reveal_square(g, cell, 2);
+}
+
+// Is the cell within the Probe's range of the cell he set out from?
+export function map_in_range(g, realm, cell) {
+  return realm_cheb(cell, g.start_cell) <= realm.range ? 1 : 0;
+}
+
+// The start map's cursor: the places a first start offers are the only ones it rests on; right and down go to the next, left and up to the one before.
+export function map_cursor_move(g, realm, dir) {
+  const at = realm_start_index(realm, g.cursor);
+  const step = dir === 1 || dir === 3 ? 1 : -1;   // down and right
+  const to = (at + step + realm.start_n) % realm.start_n;
+  game_set_cursor(g, realm.start_cell[to]);
+}
+
+// One arrow on the reach view: from cell to cell. A step past the Probe's reach, onto land the game does not hold, or across a side that does not open is refused with its words; a step that goes costs
+// the map step's light, lifts the square round the new cell and marks it been.
+export function map_step(g, w, dir) {
+  const realm = w.realm;
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_facing(g, dir);
+  const to = realm_neighbour(realm, g.cell, dir);
+  if (to < 0) return;
+  if (!map_in_range(g, realm, to)) { game_set_msg(g, MSG_RANGE, 0, 0); return; }
+  const slot = world_slot(w, to);
+  if (slot < 0) { game_map_reveal(g, to); game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
+  const here = world_slot(w, g.cell);
+  if (here < 0 || !edge_side_open(w.lv[here], w.lv[slot], dir)) { game_map_reveal(g, to); game_set_msg(g, MSG_CROSS_STEEP, 0, 0); return; }
+  const from = g.cell;
+  game_set_last_dir(g, dir);
+  game_set_cell(g, to, g.slot);   // the veil rows loaded stay those of the place he was last in; the slot follows when he goes into the place
+  game_map_been(g, to);
+  day_spend(g, w.lv[here], COST_MAP_STEP);
+  map_sweep(g, to);
+  game_emit(g, EV_MAP_STEP, from, to);
+}

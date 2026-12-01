@@ -1,0 +1,253 @@
+// Unit tests of the expedition: the set-out, the way into a place, a step across a place's edge and back, the sides two places share, and the Call's reach next door, on made-up places in a made-up realm.
+// Run: node --test src/rules/expedition.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { expedition_start, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
+import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
+import { map_in_range } from './map.mjs';
+import { game_new, game_set_cursor, game_seen_at } from '../state/game.mjs';
+import { level_make } from '../store/level.mjs';
+import { world_new, world_add, world_slot } from '../store/world.mjs';
+import { status_new } from './status.mjs';
+import { lines_middle, lines_message } from '../ui/lines.mjs';
+import {
+  ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, MSG_BLOCK_WATER,
+} from '../data/walk.mjs';
+import {
+  MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_CROSS_STEEP, EV_CROSSED, EV_SET_OUT,
+} from '../data/expedition.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
+
+const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
+
+// An open w x h place; walls: tiles of kind 1; water: tiles of kind 5; rim: [x, y, bit] rim steps.
+function place(w, h, walls, water, rim) {
+  const tiles = new Uint8Array(w * h);
+  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
+  for (const [x, y] of water || []) tiles[y * w + x] = T_WATER;
+  const rimSteps = new Uint8Array(w * h);
+  for (const [x, y, dir] of rim || []) rimSteps[y * w + x] |= 1 << dir;
+  const grid = {
+    w, h, tiles, rimSteps, reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h),
+    feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
+  };
+  return level_make(grid, blocked);
+}
+
+// A realm of the real size where every cell can be stood in, set out from cell 5 (x 5, y 0), range 2; cells 5, 6 and 7 are held (a row), 8 is not.
+function realm_make() {
+  const named = new Int16Array(64).fill(-1);
+  for (let k = 0; k < 6; k++) named[k] = 4 + k;
+  return {
+    land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), island: new Uint8Array(MAP_CELLS), water: new Uint8Array(MAP_CELLS), blocks: new Uint8Array(MAP_CELLS * 16), fade: new Uint8Array(48),
+    range: 2, start_n: 1, start_cell: Int16Array.from([5, -1, -1, -1, -1, -1, -1, -1]), reach: new Int16Array(8 * 25).fill(-1), reach_n: new Uint8Array(8), named, named_n: Uint8Array.from([6, 0, 0, 0, 0, 0, 0, 0]),
+    col_ink: 1, col_night: 2, col_void: 0, col_sea: 21, col_slate: 3, col_bone: 7, col_orange: 39, col_amber: 40, col_cream: 43, col_white: 8, col_stone: 4,
+  };
+}
+
+function world_made(places) {
+  const w = world_new(realm_make());
+  for (let i = 0; i < places.length; i++) world_add(w, places[i][0], places[i][1], 'meadow');
+  return w;
+}
+
+// Sets out from cell 5 and goes in; the explorer stands where the way in puts him.
+function started(w) {
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  return g;
+}
+
+test('the game starts on the start map, its cursor on a place the game holds; the check button sets out', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.cursor, 5);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_MAP);
+  assert.equal(g.cell, 5);
+  assert.equal(g.start_cell, 5);
+  assert.equal(g.ev_kind[0], EV_SET_OUT);
+  // the map shows the square of one round the start (cells 4 to 6 of its row, and the rows below)
+  assert.equal(g.rev[4] + g.rev[5] + g.rev[6] + g.rev[MAP_W + 4] + g.rev[MAP_W + 5] + g.rev[MAP_W + 6], 6);
+  assert.equal(g.rev[3], 0);
+});
+
+test('a start whose place the game does not hold says so and stays on the start map', () => {
+  const w = world_made([[6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+});
+
+test('going in puts him on the way in: the foot of the place on a first walk, the side he came by after a step on the map', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  assert.equal(g.phase, PHASE_PLACE);
+  assert.deepEqual([g.x, g.y], [6, 7]);   // the middle of the foot: h - 3
+  assert.equal(g.msg_kind, MSG_PLACE_NAMED);
+  assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), 'Meadow');
+});
+
+test('a step on the reach view goes to the next place for the map step\'s light and lifts the square round it; a step toward land the game does not hold is refused', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  g.spent = 100;
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  assert.equal(g.spent - 100, COST_MAP_STEP);
+  assert.equal(g.rev[8], 1);   // the 5 x 5 square round cell 6 reaches cell 8
+  assert.equal(g.been[6], 1);
+  g.spent = 100;
+  expedition_press(g, w, ACT_RIGHT);   // cell 7 is within range but not held
+  assert.equal(g.cell, 6);
+  assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  assert.equal(g.spent, 100);
+});
+
+test('a step on the reach view past the Probe\'s range is refused with the range line and costs nothing', () => {
+  const places = [];
+  for (let c = 5; c <= 8; c++) places.push([c, place(12, 10)]);
+  const w = world_made(places);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_RIGHT);
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 7);
+  g.spent = 0;
+  expedition_press(g, w, ACT_RIGHT);   // cell 8 is three from the start
+  assert.equal(g.cell, 7);
+  assert.equal(g.msg_kind, MSG_RANGE);
+  assert.equal(g.spent, 0);
+  assert.equal(map_in_range(g, w.realm, 8), 0);
+});
+
+test('a step off the place\'s edge crosses into the next place on the same row for the map step\'s light, and back', () => {
+  const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
+  const g = started(w);
+  // walk to the right edge of place 5 along its foot row
+  g.spent = 0;
+  let guard = 0;
+  while (g.x < 7 && guard++ < 20) expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.x, 7);
+  const row = g.y;
+  const walked = g.spent;
+  assert.equal(expedition_edge_crosses(g, w), 1);
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  assert.deepEqual([g.x, g.y], [0, row]);
+  assert.equal(g.spent - walked, COST_MAP_STEP);
+  assert.equal(g.last_why, WHY_EDGE);
+  assert.equal(g.crossings, 1);
+  assert.equal(g.phase, PHASE_PLACE);
+  assert.equal(g.msg_kind, MSG_PLACE_NAMED);
+  assert.ok(Array.from(g.ev_kind.subarray(0, g.ev_count)).includes(EV_CROSSED));
+  assert.equal(world_slot(w, g.cell), g.slot);
+  // and back: the other side's edge, no name this time
+  expedition_press(g, w, ACT_LEFT);
+  assert.equal(g.cell, 5);
+  assert.deepEqual([g.x, g.y], [7, row]);
+  assert.equal(g.crossings, 2);
+  assert.notEqual(g.msg_kind, MSG_PLACE_NAMED);
+});
+
+test('each place keeps its own veil: what was lifted in the place he left is still lifted when he comes back', () => {
+  const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
+  const g = started(w);
+  while (g.x < 7) expedition_press(g, w, ACT_RIGHT);
+  const here = Array.from(g.seen);
+  assert.ok(here.some((r) => r !== 0));
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(game_seen_at(g, 7, g.y), 0);   // place 6 has only the lift of the way in round (0, y)
+  assert.equal(game_seen_at(g, 0, g.y), 1);
+  expedition_press(g, w, ACT_LEFT);
+  for (let y = 0; y < 8; y++) assert.equal((g.seen[y] & here[y]) >>> 0, here[y] >>> 0);   // everything lifted before still is
+});
+
+test('a step off the edge toward a cell the game does not hold, or past the range, is refused with its words and costs nothing', () => {
+  const w = world_made([[5, place(8, 8)]]);
+  const g = started(w);
+  g.spent = 0;
+  while (g.x < 7) expedition_press(g, w, ACT_RIGHT);
+  const before = g.spent;
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 5);
+  assert.equal(g.spent, before);
+  assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  assert.equal(g.last_why, WHY_EDGE);
+  assert.equal(expedition_edge_crosses(g, w), 0);
+});
+
+test('a step across the edge onto a tile that does not walk is refused with that tile\'s words; a rim line across the side refuses it too', () => {
+  const a = place(8, 8);
+  const b = place(8, 8, [], [[0, 4]]);   // water at the first column of place 6, row 4
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 7, 4), -1);
+  assert.equal(edge_refusal_message(b, DIR_RIGHT, 7, 4), MSG_BLOCK_WATER);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 7, 3), 3 * 256);
+  const c = place(8, 8, [], [], [[7, 2, DIR_RIGHT]]);   // a rim line leaving place c's right edge on row 2
+  assert.equal(edge_landing(c, a, DIR_RIGHT, 7, 2), -1);
+  assert.equal(edge_refusal_message(a, DIR_RIGHT, 7, 2), MSG_CROSS_STEEP);   // the tile across is open ground: the cliff's words
+  const d = place(8, 8, [[0, 5]]);
+  assert.equal(edge_landing(a, d, DIR_RIGHT, 7, 5), -1);
+});
+
+test('a side opens only where two or more neighbouring pairs of tiles walk on both sides', () => {
+  const a = place(8, 8);
+  const lone = place(8, 8, [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]]);   // only row 7 of its first column walks: one pair
+  assert.equal(edge_side_open(a, lone, DIR_RIGHT), 0);
+  const two = place(8, 8, [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]);   // rows 6 and 7 walk: a run of two
+  assert.equal(edge_side_open(a, two, DIR_RIGHT), 1);
+  assert.equal(edge_side_open(two, a, DIR_LEFT), 1);   // the same answer from the other place
+  const wall_a = place(8, 8, [[7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 7]]);
+  assert.equal(edge_side_open(wall_a, a, DIR_RIGHT), 0);
+});
+
+test('facing the edge, the bottom line says what the next step costs, and only where it would cross', () => {
+  const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
+  const g = started(w);
+  const st = status_new();
+  while (g.x < 7) expedition_press(g, w, ACT_RIGHT);
+  expedition_status(st, g, w);
+  assert.equal(st.edge, 1);
+  assert.deepEqual(lines_middle(st, 'meadow'), ['10 light to the next place']);
+  expedition_press(g, w, ACT_LEFT);
+  expedition_status(st, g, w);
+  assert.equal(st.edge, 0);
+});
+
+test('the Call at the edge lifts the veil of the cell next door and says so; a Call away from the edge does not reach it', () => {
+  const w = world_made([[5, place(14, 14)], [6, place(14, 14)]]);
+  const g = started(w);
+  while (g.x < 13) expedition_press(g, w, ACT_RIGHT);
+  const before = Array.from(g.cell_seen.subarray(6 * 32, 6 * 32 + 14));
+  assert.ok(before.every((r) => r === 0));
+  expedition_press(g, w, ACT_CALL);
+  assert.equal(g.msg_kind, MSG_NEXT_DOOR);
+  const lifted = Array.from(g.cell_seen.subarray(6 * 32, 6 * 32 + 14));
+  assert.ok(lifted.some((r) => r !== 0));
+  assert.equal((lifted[g.y] & 1) !== 0, true);   // the tile across the edge, on his row
+  assert.equal(g.rev[6], 1);
+  const g2 = started(world_made([[5, place(30, 14)], [6, place(30, 14)]]));
+  expedition_press(g2, world_made([[5, place(30, 14)], [6, place(30, 14)]]), ACT_CALL);
+  assert.notEqual(g2.msg_kind, MSG_NEXT_DOOR);
+});
+
+test('pressing an arrow in a place that is not at its edge walks as the place does; the check and the Call are the place\'s own', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  const x = g.x;
+  const y = g.y;
+  expedition_press(g, w, ACT_UP);
+  assert.deepEqual([g.x, g.y], [x, y - 1]);
+  expedition_press(g, w, ACT_CALL);
+  assert.equal(g.calls, 1);
+  assert.equal(g.phase, PHASE_PLACE);
+});

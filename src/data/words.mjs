@@ -33,6 +33,16 @@ export const WORD_DUSK_NEWS = ['Dusk. Night in ', '.'];
 export const WORD_NIGHT_NEWS = ['Night. Dawn in ', '.'];
 export const WORD_NIGHT_PASSED = ['Night passed. A new day: ', '.'];
 
+// ---- step 3: the map and the edge. The editor words from the reference (data/words.mjs WORDS.edgeStep, START_TEXT, LINE_OK, NOT_ON_COMPANION, RANGE_TEXT, CLIFF_NO_WAY, SHORE_TEXT); none are new. ----
+export const WORD_EDGE_COST = ' light to the next place';
+export const WORD_CHECK_START = 'Start here';
+export const WORD_CHECK_GO_IN = 'Go in';
+export const WORD_RANGE = 'The Probe’s reach ends here · the Probe upgrade goes further';
+export const WORD_NOT_ABOARD = 'This land is not on the Companion yet';
+export const WORD_CROSS_STEEP = 'Cliff · too steep · no stairs this way';
+export const WORD_SHORE = 'Wide water · no way across';
+export const WORD_NEXT_DOOR = ['The Call lifted the land next door · ', 'no finds', ' find', ' finds'];
+export const WORD_LAND_NAME = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
 export const WORD_NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';

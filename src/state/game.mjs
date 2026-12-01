@@ -1,6 +1,7 @@
 // The one game record: where the explorer stands and faces, what he has seen of the place, what he carries, what each bush holds, and what the last press made (events and one message).
 // Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it through the setters.
 import { EVENT_MAX, DIR_DOWN, EV_NONE, PLACE_MAX_H, FEAT_MAX, MSG_NONE } from '../data/walk.mjs';
+import { MAP_CELLS, PLACES_MAX, PHASE_START } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 
 export function game_new() {
@@ -40,6 +41,20 @@ export function game_new() {
     held_age: new Uint8Array(NOTE_MAX),
     held_n: 0,
     told_fruit: 0,                // writer: game_set_told_fruit. 1 once the first pick has said "+1 fruit": the line is said once.
+    // ---- step 3: set out, the map, crossing into the next place. The fields above are the place the explorer is in; these say which place that is and keep the others'.
+    phase: PHASE_START,           // writer: game_set_phase
+    cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
+    slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
+    start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
+    cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
+    crossings: 0,                 // writer: game_count_crossing
+    last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped from cell to cell (the reference's ex.lastDir); -1 before any.
+    rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
+    been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
+    entered: new Uint8Array(PLACES_MAX),   // writer: game_set_entered. 1 once he has been in the slot's place (the first time is named in the message box).
+    cell_seen: new Uint32Array(MAP_CELLS * PLACE_MAX_H),   // writer: game_seen_lift, game_cell_lift. The veil rows of every cell of the realm; seen is the one of the place he is in.
+    slot_walked: new Uint8Array(PLACES_MAX),
+    slot_bare: new Uint8Array(PLACES_MAX * FEAT_MAX),
   };
 }
 
@@ -123,6 +138,69 @@ export function game_light_spend(g, n) {
 export function game_day_turn(g) {
   g.spent = 0;
   g.days += 1;
+}
+
+// ---- step 3: set out, the map, crossing into the next place ----
+export function game_set_phase(g, phase) {
+  g.phase = phase;
+}
+
+// The realm cell he is in and the slot of its place (-1 for a cell the game does not hold).
+export function game_set_cell(g, cell, slot) {
+  g.cell = cell;
+  g.slot = slot;
+}
+
+export function game_set_out(g, cell) {
+  g.start_cell = cell;
+}
+
+export function game_set_cursor(g, cell) {
+  g.cursor = cell;
+}
+
+export function game_count_crossing(g) {
+  g.crossings += 1;
+}
+
+export function game_set_last_dir(g, dir) {
+  g.last_dir = dir;
+}
+
+// The map shows a cell: returns 1 when it was not shown yet.
+export function game_map_reveal(g, cell) {
+  if (g.rev[cell]) return 0;
+  g.rev[cell] = 1;
+  return 1;
+}
+
+export function game_map_been(g, cell) {
+  g.been[cell] = 1;
+}
+
+export function game_set_entered(g, slot) {
+  g.entered[slot] = 1;
+}
+
+// The explored flag and the bushes' state of the place he is in go under its slot, those of the slot he goes to come up, and `seen` becomes the veil rows of the realm cell that slot stands in (the rows
+// of every cell are kept, so a Call can lift land next door). A slot never entered is a place with nothing lifted.
+export function game_slot_swap(g, from, to, cell) {
+  if (from >= 0) {
+    g.slot_walked[from] = g.walked;
+    g.slot_bare.set(g.bare, from * FEAT_MAX);
+  }
+  g.seen = g.cell_seen.subarray(cell * PLACE_MAX_H, (cell + 1) * PLACE_MAX_H);
+  g.walked = g.slot_walked[to];
+  g.bare.set(g.slot_bare.subarray(to * FEAT_MAX, (to + 1) * FEAT_MAX));
+}
+
+// A Call that reaches into the cell next door lifts the tile (x, y) of its place; returns 1 when the tile was still under the veil.
+export function game_cell_lift(g, cell, x, y) {
+  const at = cell * PLACE_MAX_H + y;
+  const bit = 1 << x;
+  if ((g.cell_seen[at] & bit) !== 0) return 0;
+  g.cell_seen[at] = (g.cell_seen[at] | bit) >>> 0;
+  return 1;
 }
 
 // A note joins this press's notes (a full list drops the new one: a press makes a handful at most).

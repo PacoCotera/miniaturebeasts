@@ -1,0 +1,202 @@
+// The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the next one and back. One press goes to one of them by the screen the
+// explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
+import {
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, ACT_CALL, CALL_R, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE, EV_REFUSED,
+} from '../data/walk.mjs';
+import {
+  PHASE_START, PHASE_MAP, PHASE_PLACE, EV_SET_OUT, EV_ENTERED, EV_CROSSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, CHECK_SET_OUT, CHECK_ENTER,
+} from '../data/expedition.mjs';
+import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
+  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_slot_swap,
+} from '../state/game.mjs';
+import { realm_neighbour, realm_start_index } from '../store/realm.mjs';
+import { world_slot } from '../store/world.mjs';
+import { level_feat_at } from '../store/level.mjs';
+import { day_spend, day_part } from './day.mjs';
+import { press_action } from './press.mjs';
+import { status_fill } from './status.mjs';
+import { walk_check, walk_arrive } from './walk.mjs';
+import { edge_landing, edge_refusal_message } from './edge.mjs';
+import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { call_next_door } from './call-next.mjs';
+
+const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
+
+function dir_of(action) {
+  if (action === ACT_UP) return DIR_UP;
+  if (action === ACT_DOWN) return DIR_DOWN;
+  if (action === ACT_LEFT) return DIR_LEFT;
+  if (action === ACT_RIGHT) return DIR_RIGHT;
+  return -1;
+}
+
+// The game starts on the start map with its cursor on the first place a first start offers that the game holds.
+export function expedition_start(g, w) {
+  const realm = w.realm;
+  game_set_phase(g, PHASE_START);
+  let first = realm.start_cell[0];
+  for (let i = 0; i < realm.start_n; i++) {
+    if (world_slot(w, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
+  }
+  game_set_cursor(g, first);
+}
+
+// The reference's entryPoint for a way in from the map (or a first one): the walkable tile no crown hangs over, on the ground the way in leads to, nearest the middle of the side he came by (the foot of the
+// place when there was no side). Whole numbers: coordinates are doubled so half a tile counts. Returns y * 256 + x.
+function entry_point(lv, dir) {
+  const grid = lv.grid;
+  const tx2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.w - 1) : grid.w;
+  const ty2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.h - 1) : dir >= 0 ? grid.h : 2 * (grid.h - 3);
+  const want = dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0;
+  let best = -1;
+  let best_d = 1 << 30;
+  for (let pass = 0; pass < 2 && best < 0; pass++) {
+    for (let y = 0; y < grid.h; y++) {
+      for (let x = 0; x < grid.w; x++) {
+        const i = y * grid.w + x;
+        if (!grid.reach[i] || level_feat_at(lv, x, y) >= 0 || (pass === 0 && !grid.clear[i]) || (want && grid.compId[i] !== want)) continue;
+        const d = (2 * x - tx2) * (2 * x - tx2) + (2 * y - ty2) * (2 * y - ty2);
+        if (d < best_d) { best_d = d; best = y * 256 + x; }
+      }
+    }
+  }
+  return best >= 0 ? best : grid.spawn_y * 256 + grid.spawn_x;
+}
+
+// He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the place is named.
+function arrive(g, w, x, y, dir) {
+  const slot = world_slot(w, g.cell);
+  if (slot !== g.slot) game_slot_swap(g, g.slot, slot, g.cell);
+  game_set_cell(g, g.cell, slot);
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, x, y);
+  game_set_facing(g, dir);
+  game_map_been(g, g.cell);
+  const first = g.entered[slot] === 0 ? 1 : 0;
+  game_set_entered(g, slot);
+  walk_arrive(g, w.lv[slot]);
+  game_emit(g, EV_ENTERED, g.cell, first);
+  if (first && g.msg_kind === 0) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
+}
+
+// The check button on the start map: set out from the cell the cursor is on, if the game holds its place.
+function set_out(g, w) {
+  const realm = w.realm;
+  const cell = g.cursor;
+  if (realm_start_index(realm, cell) < 0 || world_slot(w, cell) < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
+  game_set_out(g, cell);
+  game_set_cell(g, cell, g.slot);
+  game_set_phase(g, PHASE_MAP);
+  map_reveal_square(g, cell, 1);
+  game_map_been(g, cell);
+  game_emit(g, EV_SET_OUT, cell, 0);
+}
+
+// The check button on the reach view: go into the place of the cell he stands in.
+function go_in(g, w) {
+  const slot = world_slot(w, g.cell);
+  if (slot < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
+  const at = entry_point(w.lv[slot], g.last_dir);
+  arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP);
+}
+
+// Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y * 256 + x) and `to` the cell across.
+const verdict = { why: 0, land: -1, to: -1, slot: -1 };
+
+function cross_verdict(g, w, dir) {
+  const realm = w.realm;
+  const here = w.lv[g.slot];
+  verdict.why = 0;
+  verdict.land = -1;
+  verdict.slot = -1;
+  verdict.to = realm_neighbour(realm, g.cell, dir);
+  if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
+  if (!map_in_range(g, realm, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  verdict.slot = world_slot(w, verdict.to);
+  if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
+  verdict.land = edge_landing(here, w.lv[verdict.slot], dir, g.x, g.y);
+  if (verdict.land < 0) verdict.why = edge_refusal_message(w.lv[verdict.slot], dir, g.x, g.y);
+}
+
+// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a place across which the grids open.
+export function expedition_edge_crosses(g, w) {
+  if (g.phase !== PHASE_PLACE) return 0;
+  const lv = w.lv[g.slot];
+  if (walk_check(lv, g.x, g.y, g.facing) !== WHY_EDGE) return 0;
+  cross_verdict(g, w, g.facing);
+  return verdict.why === 0 ? 1 : 0;
+}
+
+// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
+function cross_edge(g, w, dir) {
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_facing(g, dir);
+  game_set_why(g, WHY_EDGE);
+  cross_verdict(g, w, dir);
+  if (verdict.why !== 0) {
+    if (verdict.why !== MSG_RANGE && verdict.to >= 0) map_reveal_square(g, verdict.to, 0);
+    game_set_msg(g, verdict.why, 0, 0);
+    game_emit(g, EV_REFUSED, WHY_EDGE, dir);
+    return;
+  }
+  const from = g.cell;
+  const left = w.lv[g.slot];
+  game_count_crossing(g);
+  game_set_last_dir(g, dir);
+  game_set_cell(g, verdict.to, g.slot);
+  game_map_been(g, verdict.to);
+  day_spend(g, left, COST_MAP_STEP);
+  map_sweep(g, verdict.to);
+  arrive(g, w, verdict.land & 255, verdict.land >> 8, dir);
+  game_emit(g, EV_CROSSED, from, g.cell);
+}
+
+// What the screens say of the screen he is on: in a place the place's record of step 1c plus whether the next step crosses; on the maps the one check label and the message.
+export function expedition_status(out, g, w) {
+  out.phase = g.phase;
+  out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
+  if (g.phase === PHASE_PLACE) {
+    status_fill(out, g, w.lv[g.slot]);
+    out.phase = g.phase;
+    out.edge = expedition_edge_crosses(g, w);
+    return;
+  }
+  out.check = g.phase === PHASE_START ? CHECK_SET_OUT : CHECK_ENTER;
+  out.edge = 0;
+  out.front = -1;
+  out.msg_kind = g.msg_kind;
+  out.msg_a = g.msg_a;
+  out.msg_b = g.msg_b;
+}
+
+// One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell to cell or goes in; in a place a direction that meets
+// the edge crosses it, and anything else is the place's own (walk, Call, check).
+export function expedition_press(g, w, action) {
+  if (g.phase === PHASE_START) {
+    game_events_clear(g);
+    game_msg_clear(g);
+    game_count_press(g);
+    if (action === ACT_CONFIRM) set_out(g, w);
+    else if (dir_of(action) >= 0) map_cursor_move(g, w.realm, dir_of(action));
+    return;
+  }
+  if (g.phase === PHASE_MAP) {
+    const dir = dir_of(action);
+    if (dir >= 0) { map_step(g, w, dir); return; }
+    game_events_clear(g);
+    game_msg_clear(g);
+    game_count_press(g);
+    if (action === ACT_CONFIRM) go_in(g, w);
+    return;
+  }
+  const dir = dir_of(action);
+  const lv = w.lv[g.slot];
+  if (dir >= 0 && walk_check(lv, g.x, g.y, dir) === WHY_EDGE) { cross_edge(g, w, dir); return; }
+  const reach = day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R;
+  press_action(g, lv, action);
+  if (action === ACT_CALL) call_next_door(g, w, reach);
+}
