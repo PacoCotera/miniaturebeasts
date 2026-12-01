@@ -5,7 +5,7 @@ import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { game_seen_lift, game_seen_at, game_set_walked } from '../state/game.mjs';
+import { game_seen_lift, game_seen_at, game_set_walked, game_here } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
 const SCRATCH_N = PLACE_MAX_W * PLACE_MAX_H;
@@ -112,7 +112,7 @@ function seen_next_door(g, lv, x, y) {
   const nx = x - dx * lv.grid.w;
   const ny = y - dy * lv.grid.h;
   if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || nx < 0 || ny < 0 || nx >= PLACE_MAX_W || ny >= PLACE_MAX_H) return 0;
-  return (g.cell_seen[(cy * MAP_W + cx) * PLACE_MAX_H + ny] >>> nx) & 1;
+  return (g.place[cy * MAP_W + cx].seen[ny] >>> nx) & 1;
 }
 
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted only where the place next door has that tile lifted). far is
@@ -132,7 +132,7 @@ export function seen_far_fill(g, lv, far) {
 
 // The place is explored once EXPLORED_PERCENT of its walkable ground is seen. Checked after every lift; once set it stays.
 export function seen_check_walked(g, lv) {
-  if (g.walked) return;
+  if (game_here(g).walked) return;
   const grid = lv.grid;
   let n = 0;
   for (let i = 0; i < grid.w * grid.h; i++) if (grid.reach[i] && game_seen_at(g, i % grid.w, (i / grid.w) | 0)) n += 1;

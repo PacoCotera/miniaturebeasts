@@ -4,6 +4,7 @@
 import {
   FEAT_BUSH, WAY_CLOSE,
 } from '../data/walk.mjs';
+import { game_here } from '../state/game.mjs';
 import { FEAT_SLAB, LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS } from '../data/hold.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
@@ -61,11 +62,12 @@ export function left_pack_counts(out) {
 }
 
 export function left_fill(g, lv, out) {
+  const pl = game_here(g);
   out.count.fill(0);
   out.way.fill(WAY_CLOSE);
-  for (let i = 0; i < g.pod.n; i++) {
-    const x = g.pod.x[i];
-    const y = g.pod.y[i];
+  for (let i = 0; i < pl.pod.n; i++) {
+    const x = pl.pod.x[i];
+    const y = pl.pod.y[i];
     if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y)) left_item(g, out, LEFT_POD, x, y);
   }
   for (let s = 0; s < lv.feat_n; s++) {
@@ -73,8 +75,8 @@ export function left_fill(g, lv, out) {
     const y = lv.feat_y[s];
     if (lv.feat_kind[s] === FEAT_SLAB) {
       const seen = seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y);
-      if (seen && g.slab.left[s] > 0) left_item(g, out, LEFT_SLAB, x, y);
-      else if (seen && g.slab.moved[s] === 0 && g.slab.left[s] < 0) left_item(g, out, LEFT_SLAB_NEW, x, y);
+      if (seen && pl.slab.left[s] > 0) left_item(g, out, LEFT_SLAB, x, y);
+      else if (seen && pl.slab.moved[s] === 0 && pl.slab.left[s] < 0) left_item(g, out, LEFT_SLAB_NEW, x, y);
     } else if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) {
       left_item(g, out, LEFT_FRUIT, x, y);
     }

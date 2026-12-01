@@ -3,58 +3,57 @@
 // Writer rule: like state/hold.mjs, this module assigns to the game record's fields (the one place outside game.mjs that does); it assigns only what the record holds and goes through no rule.
 // What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, finds, tokens of the places it does not hold) whole.
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
-import { MAP_CELLS, PLACES_MAX, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { world_slot } from '../state/world.mjs';
-import { game_slot_swap } from './game.mjs';
 
 const BARE_BUSH = 98;   // the letter b: the old save's id of a bush
 
-// The slot's own part of the lists, by the place's cell.
-function load_place(rec, g, k, s) {
-  const c = k * CR_MAX;
-  const f = k * FEAT_MAX;
-  const p = k * WORLD_POD_MAX;
-  const cr = g.slot_cr;
-  g.slot_cr_n[s] = rec.pl_cr_n[k];
-  g.slot_cr_made[s] = rec.pl_made[k];
+// The place's own part of the record (at its cell) into its record. An old save has no play block: it was written at its own last night, so nothing is behind.
+function load_place(rec, g, cell) {
+  const c = cell * CR_MAX;
+  const f = cell * FEAT_MAX;
+  const p = cell * WORLD_POD_MAX;
+  const pl = g.place[cell];
+  pl.turned = rec.play_on ? rec.pl_turned[cell] : rec.exp_nights;
+  pl.cr_n = rec.pl_cr_n[cell];
+  pl.cr_made = rec.pl_made[cell];
   for (let i = 0; i < CR_MAX; i++) {
-    const to = s * CR_MAX + i;
-    cr.id[to] = rec.pl_cr_id[c + i];
-    cr.x[to] = rec.pl_cr_x[c + i];
-    cr.y[to] = rec.pl_cr_y[c + i];
-    cr.px[to] = rec.pl_cr_px[c + i];
-    cr.py[to] = rec.pl_cr_py[c + i];
-    cr.face[to] = rec.pl_cr_face[c + i];
-    cr.held[to] = rec.pl_cr_held[c + i];
-    cr.go_part[to] = rec.pl_cr_go_part[c + i];
-    cr.go_tile[to] = rec.pl_cr_go_tile[c + i];
-    cr.wary[to] = rec.pl_cr_wary[c + i];
-    cr.drive[to] = rec.pl_cr_drive[c + i];
-    cr.late[to] = rec.pl_cr_late[c + i];
-    for (let h = 0; h < SLOT_N; h++) cr.hs[to * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
+    pl.cr_id[i] = rec.pl_cr_id[c + i];
+    pl.cr_x[i] = rec.pl_cr_x[c + i];
+    pl.cr_y[i] = rec.pl_cr_y[c + i];
+    pl.cr_px[i] = rec.pl_cr_px[c + i];
+    pl.cr_py[i] = rec.pl_cr_py[c + i];
+    pl.cr_face[i] = rec.pl_cr_face[c + i];
+    pl.cr_held[i] = rec.pl_cr_held[c + i];
+    pl.cr_go_part[i] = rec.pl_cr_go_part[c + i];
+    pl.cr_go_tile[i] = rec.pl_cr_go_tile[c + i];
+    pl.cr_wary[i] = rec.pl_cr_wary[c + i];
+    pl.cr_drive[i] = rec.pl_cr_drive[c + i];
+    pl.cr_late[i] = rec.pl_cr_late[c + i];
+    for (let h = 0; h < SLOT_N; h++) pl.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
   }
   for (let i = 0; i < FEAT_MAX; i++) {
-    g.slab_of[s].moved[i] = rec.pl_slab_moved[f + i];
-    g.slab_of[s].x[i] = rec.pl_slab_x[f + i];
-    g.slab_of[s].y[i] = rec.pl_slab_y[f + i];
-    g.slab_of[s].left[i] = rec.pl_slab_left[f + i];
+    pl.slab.moved[i] = rec.pl_slab_moved[f + i];
+    pl.slab.x[i] = rec.pl_slab_x[f + i];
+    pl.slab.y[i] = rec.pl_slab_y[f + i];
+    pl.slab.left[i] = rec.pl_slab_left[f + i];
   }
-  g.pod_of[s].n = rec.pl_pod_n[k];
+  pl.pod.n = rec.pl_pod_n[cell];
   for (let i = 0; i < WORLD_POD_MAX; i++) {
-    g.pod_of[s].x[i] = rec.pl_pod_x[p + i];
-    g.pod_of[s].y[i] = rec.pl_pod_y[p + i];
-    g.pod_of[s].ground[i] = rec.pl_pod_ground[p + i];
-    g.pod_of[s].how[i] = rec.pl_pod_how[p + i];
-    g.pod_of[s].out[i] = rec.pl_pod_out[p + i];
-    g.pod_of[s].loika[i] = rec.pl_pod_loika[p + i];
-    g.pod_of[s].bx[i] = rec.pl_pod_bx[p + i];
-    g.pod_of[s].by[i] = rec.pl_pod_by[p + i];
-    g.pod_of[s].night[i] = rec.pl_pod_night[p + i];
+    pl.pod.x[i] = rec.pl_pod_x[p + i];
+    pl.pod.y[i] = rec.pl_pod_y[p + i];
+    pl.pod.ground[i] = rec.pl_pod_ground[p + i];
+    pl.pod.how[i] = rec.pl_pod_how[p + i];
+    pl.pod.out[i] = rec.pl_pod_out[p + i];
+    pl.pod.loika[i] = rec.pl_pod_loika[p + i];
+    pl.pod.bx[i] = rec.pl_pod_bx[p + i];
+    pl.pod.by[i] = rec.pl_pod_by[p + i];
+    pl.pod.night[i] = rec.pl_pod_night[p + i];
   }
 }
 
@@ -64,7 +63,7 @@ function load_bare(rec, g, w) {
     const s = world_slot(w, rec.bare_cell[i]);
     if (s < 0 || rec.bare_kind[i] !== BARE_BUSH) continue;
     const lv = w.lv[s];
-    for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH && lv.feat_id[f] === rec.bare_n[i]) g.slot_bare[s * FEAT_MAX + f] = 1;
+    for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH && lv.feat_id[f] === rec.bare_n[i]) g.place[s].bare[f] = 1;
   }
 }
 
@@ -121,8 +120,9 @@ function load_held(rec, g) {
 // The veil's rows of each place the record holds, by its cell.
 function load_rows(rec, g) {
   for (let t = 0; t < rec.tile_count; t++) {
-    const base = rec.tile_cell[t] * PLACE_MAX_H;
-    for (let y = 0; y < rec.tile_h[t] && y < PLACE_MAX_H; y++) g.cell_seen[base + y] = rec.tile_rows[t * PLACE_MAX_H + y];
+    const cell = rec.tile_cell[t];
+    if (cell < 0 || cell >= MAP_CELLS) continue;
+    for (let y = 0; y < rec.tile_h[t] && y < PLACE_MAX_H; y++) g.place[cell].seen[y] = rec.tile_rows[t * PLACE_MAX_H + y];
   }
 }
 
@@ -168,11 +168,10 @@ function load_screen(rec, g, w, phase) {
   g.cell = rec.exp_cell;
   g.start_cell = rec.exp_start;
   g.last_dir = rec.play_last_dir;
-  if (phase === PHASE_MAP) return SAVE_OK;
   const slot = world_slot(w, rec.exp_cell);
+  g.slot = slot;   // on the reach view too: the place he stands on is the one a night's turn reaches
+  if (phase === PHASE_MAP) return SAVE_OK;
   if (slot < 0) return SAVE_ERR_FIELD;
-  game_slot_swap(g, -1, slot, rec.exp_cell);
-  g.slot = slot;
   g.x = rec.exp_x;
   g.y = rec.exp_y;
   g.facing = rec.exp_facing;
@@ -191,13 +190,11 @@ export function restore_load(rec, g, w) {
   g.rev.set(rec.rev);
   g.been.set(rec.been);
   load_rows(rec, g);
-  for (let k = 0; k < rec.pl_count; k++) {
-    const s = world_slot(w, rec.pl_cell[k]);
-    if (s >= 0) load_place(rec, g, k, s);
-  }
-  for (let s = 0; s < w.n; s++) {
-    g.entered[s] = rec.into[w.cell[s]];
-    g.slot_walked[s] = rec.walked[w.cell[s]];
+  for (let k = 0; k < w.n; k++) {
+    const cell = w.cell[k];
+    load_place(rec, g, cell);
+    g.place[cell].entered = rec.into[cell];
+    g.place[cell].walked = rec.walked[cell];
   }
   load_bare(rec, g, w);
   load_hold(rec, g);
@@ -225,10 +222,11 @@ export function restore_tokens(rec, g, cell) {
   let n = 0;
   for (let t = 0; t < rec.lc_count; t++) {
     if (rec.lc_cell[t] !== cell ||rec.lc_x[t] < 0 || rec.lc_y[t] < 0) continue;
-    for (let i = 0; i < g.cr_n; i++) {
-      if (g.cr_id[i] !== rec.lc_id[t]) continue;
-      g.cr_x[i] = rec.lc_x[t];
-      g.cr_y[i] = rec.lc_y[t];
+    const pl = g.place[cell];
+    for (let i = 0; i < pl.cr_n; i++) {
+      if (pl.cr_id[i] !== rec.lc_id[t]) continue;
+      pl.cr_x[i] = rec.lc_x[t];
+      pl.cr_y[i] = rec.lc_y[t];
       n += 1;
     }
   }
@@ -236,46 +234,46 @@ export function restore_tokens(rec, g, cell) {
 }
 
 // ---------------------------------------------------------------- the other way
-function write_place(rec, g, k, s) {
-  const c = k * CR_MAX;
-  const f = k * FEAT_MAX;
-  const p = k * WORLD_POD_MAX;
-  const cr = g.slot_cr;
-  rec.pl_made[k] = g.slot_cr_made[s];
-  rec.pl_cr_n[k] = s === g.slot ? g.cr_n : g.slot_cr_n[s];
+function write_place(rec, g, cell) {
+  const c = cell * CR_MAX;
+  const f = cell * FEAT_MAX;
+  const p = cell * WORLD_POD_MAX;
+  const pl = g.place[cell];
+  rec.pl_turned[cell] = pl.turned;
+  rec.pl_made[cell] = pl.cr_made;
+  rec.pl_cr_n[cell] = pl.cr_n;
   for (let i = 0; i < CR_MAX; i++) {
-    const at = s * CR_MAX + i;
-    rec.pl_cr_id[c + i] = cr.id[at];
-    rec.pl_cr_x[c + i] = cr.x[at];
-    rec.pl_cr_y[c + i] = cr.y[at];
-    rec.pl_cr_px[c + i] = cr.px[at];
-    rec.pl_cr_py[c + i] = cr.py[at];
-    rec.pl_cr_face[c + i] = cr.face[at];
-    rec.pl_cr_held[c + i] = cr.held[at];
-    rec.pl_cr_go_part[c + i] = cr.go_part[at];
-    rec.pl_cr_go_tile[c + i] = cr.go_tile[at];
-    rec.pl_cr_wary[c + i] = cr.wary[at];
-    rec.pl_cr_drive[c + i] = cr.drive[at];
-    rec.pl_cr_late[c + i] = cr.late[at];
-    for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = cr.hs[at * SLOT_N + h];
+    rec.pl_cr_id[c + i] = pl.cr_id[i];
+    rec.pl_cr_x[c + i] = pl.cr_x[i];
+    rec.pl_cr_y[c + i] = pl.cr_y[i];
+    rec.pl_cr_px[c + i] = pl.cr_px[i];
+    rec.pl_cr_py[c + i] = pl.cr_py[i];
+    rec.pl_cr_face[c + i] = pl.cr_face[i];
+    rec.pl_cr_held[c + i] = pl.cr_held[i];
+    rec.pl_cr_go_part[c + i] = pl.cr_go_part[i];
+    rec.pl_cr_go_tile[c + i] = pl.cr_go_tile[i];
+    rec.pl_cr_wary[c + i] = pl.cr_wary[i];
+    rec.pl_cr_drive[c + i] = pl.cr_drive[i];
+    rec.pl_cr_late[c + i] = pl.cr_late[i];
+    for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = pl.cr_hs[i * SLOT_N + h];
   }
   for (let i = 0; i < FEAT_MAX; i++) {
-    rec.pl_slab_moved[f + i] = g.slab_of[s].moved[i];
-    rec.pl_slab_x[f + i] = g.slab_of[s].x[i];
-    rec.pl_slab_y[f + i] = g.slab_of[s].y[i];
-    rec.pl_slab_left[f + i] = g.slab_of[s].left[i];
+    rec.pl_slab_moved[f + i] = pl.slab.moved[i];
+    rec.pl_slab_x[f + i] = pl.slab.x[i];
+    rec.pl_slab_y[f + i] = pl.slab.y[i];
+    rec.pl_slab_left[f + i] = pl.slab.left[i];
   }
-  rec.pl_pod_n[k] = g.pod_of[s].n;
+  rec.pl_pod_n[cell] = pl.pod.n;
   for (let i = 0; i < WORLD_POD_MAX; i++) {
-    rec.pl_pod_x[p + i] = g.pod_of[s].x[i];
-    rec.pl_pod_y[p + i] = g.pod_of[s].y[i];
-    rec.pl_pod_ground[p + i] = g.pod_of[s].ground[i];
-    rec.pl_pod_how[p + i] = g.pod_of[s].how[i];
-    rec.pl_pod_out[p + i] = g.pod_of[s].out[i];
-    rec.pl_pod_loika[p + i] = g.pod_of[s].loika[i];
-    rec.pl_pod_bx[p + i] = g.pod_of[s].bx[i];
-    rec.pl_pod_by[p + i] = g.pod_of[s].by[i];
-    rec.pl_pod_night[p + i] = g.pod_of[s].night[i];
+    rec.pl_pod_x[p + i] = pl.pod.x[i];
+    rec.pl_pod_y[p + i] = pl.pod.y[i];
+    rec.pl_pod_ground[p + i] = pl.pod.ground[i];
+    rec.pl_pod_how[p + i] = pl.pod.how[i];
+    rec.pl_pod_out[p + i] = pl.pod.out[i];
+    rec.pl_pod_loika[p + i] = pl.pod.loika[i];
+    rec.pl_pod_bx[p + i] = pl.pod.bx[i];
+    rec.pl_pod_by[p + i] = pl.pod.by[i];
+    rec.pl_pod_night[p + i] = pl.pod.night[i];
   }
 }
 
@@ -290,12 +288,12 @@ function write_bare(rec, g, w) {
       n += 1;
     }
   }
-  for (let s = 0; s < w.n; s++) {
+  for (let k = 0; k < w.n; k++) {
+    const s = w.cell[k];
     const lv = w.lv[s];
     for (let f = 0; f < lv.feat_n && n < BARE_MAX; f++) {
-      const bare = s === g.slot ? g.bare[f] : g.slot_bare[s * FEAT_MAX + f];
-      if (lv.feat_kind[f] !== FEAT_BUSH || !bare) continue;
-      rec.bare_cell[n] = w.cell[s];
+      if (lv.feat_kind[f] !== FEAT_BUSH || !g.place[s].bare[f]) continue;
+      rec.bare_cell[n] = s;
       rec.bare_kind[n] = BARE_BUSH;
       rec.bare_n[n] = lv.feat_id[f];
       n += 1;
@@ -311,12 +309,13 @@ function write_rows(rec, g) {
   rec.tile_cell.fill(0);
   rec.tile_h.fill(0);
   for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const rows = g.place[cell].seen;
     let top = 0;
-    for (let y = 0; y < PLACE_MAX_H; y++) if (g.cell_seen[cell * PLACE_MAX_H + y] !== 0) top = y + 1;
+    for (let y = 0; y < PLACE_MAX_H; y++) if (rows[y] !== 0) top = y + 1;
     if (top === 0) continue;
     rec.tile_cell[t] = cell;
     rec.tile_h[t] = top;
-    for (let y = 0; y < top; y++) rec.tile_rows[t * PLACE_MAX_H + y] = g.cell_seen[cell * PLACE_MAX_H + y];
+    for (let y = 0; y < top; y++) rec.tile_rows[t * PLACE_MAX_H + y] = rows[y];
     t += 1;
   }
   rec.tile_count = t;
@@ -405,12 +404,11 @@ export function restore_write(rec, g, w) {
   write_bare(rec, g, w);
   write_hold(rec, g);
   write_night(rec, g);
-  rec.pl_count = w.n;
-  for (let s = 0; s < w.n && s < PLACES_MAX; s++) {
-    rec.pl_cell[s] = w.cell[s];
-    write_place(rec, g, s, s);
-    rec.into[w.cell[s]] = g.entered[s];
-    rec.walked[w.cell[s]] = s === g.slot ? g.walked : g.slot_walked[s];
+  for (let k = 0; k < w.n; k++) {
+    const cell = w.cell[k];
+    write_place(rec, g, cell);
+    rec.into[cell] = g.place[cell].entered;
+    rec.walked[cell] = g.place[cell].walked;
   }
   rec.exp_on = g.phase === PHASE_START ? 0 : 1;
   rec.afoot = g.phase === PHASE_PLACE ? AFOOT_YES : AFOOT_NO;

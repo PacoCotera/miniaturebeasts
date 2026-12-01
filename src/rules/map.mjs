@@ -59,7 +59,7 @@ export function map_step(g, w, dir) {
   if (here < 0 || !edge_side_open(w.lv[here], w.lv[slot], dir)) { game_map_reveal(g, to); game_set_msg(g, MSG_CROSS_STEEP, 0, 0); return; }
   const from = g.cell;
   game_set_last_dir(g, dir);
-  game_set_cell(g, to, g.slot);   // the veil rows loaded stay those of the place he was last in; the slot follows when he goes into the place
+  game_set_cell(g, to, slot);   // the place he stands on at the map is the one the turn of a night reaches
   game_map_been(g, to);
   day_spend(g, w.lv[here], COST_MAP_STEP);
   map_sweep(g, to);

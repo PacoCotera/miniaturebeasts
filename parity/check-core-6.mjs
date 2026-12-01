@@ -3,6 +3,7 @@
 // Where the reference has a Loika playing a habit (the bedding-down before night, a later step's) she is stood where it has her, as step 5's check does; the reference's idle and habit lines are not made here and are counted, not compared.
 // usage: node parity/check-core-6.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
@@ -55,6 +56,7 @@ for (const path of replays) {
   cw.loika_n = 0;   // the replay's place holds only the Loikas it names (the reference put the others out of the place)
   for (const id of everyone) if (doc.loikas.includes(id)) { cw.loika_id[cw.loika_n] = id; cw.loika_n += 1; }
   const g = game_new();
+  if (doc.end) game_set_cell(g, doc.cell, doc.cell);   // the end replays hold their pods in the place it is set out from
   const st = status_new();
   game_set_pos(g, doc.start.x, doc.start.y);
   game_set_facing(g, DIRS[doc.start.dir]);
@@ -63,10 +65,10 @@ for (const path of replays) {
   creatures_enter(g, lv);
   feed_name_sight(g);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
-  const index = (id) => { for (let i = 0; i < g.cr_n; i++) if (g.cr_id[i] === id) return i; return -1; };
+  const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
   const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
   const fed = () => { const out = []; for (let k = 0; k < g.night.fed_n; k++) out.push(String(g.night.fed_id[k])); return out.sort((a, b) => a - b); };
-  const ground = () => { const out = []; for (let i = 0; i < g.pod.n; i++) out.push({ x: g.pod.x[i], y: g.pod.y[i], how: g.pod.how[i] === HOW_NIGHT ? 'night' : 'other', loika: g.pod.loika[i], bx: g.pod.loika[i] >= 0 ? g.pod.bx[i] : -1, by: g.pod.loika[i] >= 0 ? g.pod.by[i] : -1 }); return out; };
+  const ground = () => { const out = []; for (let i = 0; i < game_here(g).pod.n; i++) out.push({ x: game_here(g).pod.x[i], y: game_here(g).pod.y[i], how: game_here(g).pod.how[i] === HOW_NIGHT ? 'night' : 'other', loika: game_here(g).pod.loika[i], bx: game_here(g).pod.loika[i] >= 0 ? game_here(g).pod.bx[i] : -1, by: game_here(g).pod.loika[i] >= 0 ? game_here(g).pod.by[i] : -1 }); return out; };
   const cargo = () => { const out = []; for (let i = 0; i < g.hold.pod_n; i++) out.push({ how: g.hold.pod_how[i] === HOW_NIGHT ? 'night' : 'other', loika: g.hold.pod_loika[i], bx: g.hold.pod_loika[i] >= 0 ? g.hold.pod_bx[i] : -1, by: g.hold.pod_loika[i] >= 0 ? g.hold.pod_by[i] : -1 }); return out; };
   const tally = { tile: 0, light: 0, days: 0, carry: 0, named: 0, fed: 0, pods: 0, cargo: 0, check: 0, who: 0, slept: 0, where: 0, where_all: 0, message: 0, message_n: 0, skipped: 0, busy: 0, closed: 0, woke: 0, took: 0, feeds: 0 };
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -92,7 +94,7 @@ for (const path of replays) {
     if (want === ours) tally.check += 1; else say('check button', n, s.key, s.label, st.check);
     // the Loikas in the place: who is there, and who sleeps
     const ids = s.cr.filter((c) => c.id < 1000000).map((c) => c.id);   // a creature that arrived at the turn (an id from a million) is a later step's
-    const mine = []; for (let i = 0; i < g.cr_n; i++) mine.push(g.cr_id[i]);
+    const mine = []; for (let i = 0; i < game_here(g).cr_n; i++) mine.push(game_here(g).cr_id[i]);
     if (eq(ids.slice().sort((a, b) => a - b), mine.slice().sort((a, b) => a - b))) tally.who += 1; else say('who stands in the place', n, s.key, ids, mine);
     const asleep = doc.loikas.filter((id) => night_asleep(g, id)).sort((a, b) => a - b);
     if (eq(s.slept.slice().sort((a, b) => a - b), asleep)) tally.slept += 1; else say('who sleeps', n, s.key, s.slept, asleep);
@@ -109,7 +111,7 @@ for (const path of replays) {
       if (i < 0) continue;
       if (c.hb || c.st === 'hab') busy = 1;
       tally.where_all += 1;
-      if (g.cr_x[i] === c.x && g.cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab') say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [g.cr_x[i], g.cr_y[i]]);
+      if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab') say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [game_here(g).cr_x[i], game_here(g).cr_y[i]]);
       game_cr_move(g, i, c.x, c.y, 0);
       game_cr_face(g, i, c.face);
       game_cr_held(g, i, 0);
@@ -125,9 +127,9 @@ for (const path of replays) {
     const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
     world_add(w, doc.cell, lv, loaded.place.type);
     game_set_out(g, doc.cell);
-    game_set_cell(g, doc.cell, 0);
+    game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);
-    game_set_entered(g, 0);
+    game_set_entered(g, doc.cell);
     bay_fill(g, doc.end.pre_bay);
     for (let k = 0; k < 3; k++) hold_set_mat(g.hold, k, g.hold.mat[k] + [doc.end.inject.e, doc.end.inject.d, doc.end.inject.s][k]);
     const counts = { ok: 0, all: 0 };

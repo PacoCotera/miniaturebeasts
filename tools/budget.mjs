@@ -17,7 +17,7 @@ import { veil_new } from '../src/render/veil.mjs';
 import { world_new } from '../src/render/world.mjs';
 import { camera_new } from '../src/render/camera.mjs';
 import { VIEW_W, VIEW_H } from '../src/data/walk.mjs';
-import { PLACES_MAX } from '../src/data/expedition.mjs';
+import { MAP_CELLS } from '../src/data/expedition.mjs';
 
 const BUDGET = 512 * 1024;
 const baked = (rel) => new URL('../baked/' + rel, import.meta.url).pathname;
@@ -65,8 +65,8 @@ const ram_rows = fields('game', game_new())
   .concat(fields('status', status_new()))
   .concat(fields('veil', veil_new()))
   .concat(fields('world (one place)', world_new()))
-  .concat([['cameras (' + PLACES_MAX + ')', PLACES_MAX * typed_bytes(camera_new(), new Set())], ['the view picture', VIEW_W * VIEW_H]]);
-for (let i = 0; i < set.world.lv.length; i++) ram_rows.push(['level of place ' + i, typed_bytes(set.world.lv[i], new Set())]);
+  .concat([['cameras (' + MAP_CELLS + ')', MAP_CELLS * typed_bytes(camera_new(), new Set())], ['the view picture', VIEW_W * VIEW_H]]);
+for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) ram_rows.push(['level of place ' + i, typed_bytes(set.world.lv[i], new Set())]);
 const ram = show('RAM', ram_rows);
 
 const rom_rows = [
@@ -74,7 +74,7 @@ const rom_rows = [
   ['the walk, hold and creature art', typed_bytes(art, new Set()) + typed_bytes(hold, new Set()) + typed_bytes(cr, new Set())],
   ['the realm', typed_bytes(set.world.realm, new Set())], ['the light tables', typed_bytes(light, new Set())],
 ];
-for (let i = 0; i < set.places.length; i++) rom_rows.push(['place ' + i + ' as read', typed_bytes(set.places[i], new Set())]);
+for (let i = 0; i < set.places.length; i++) if (set.places[i] !== null) rom_rows.push(['place ' + i + ' as read', typed_bytes(set.places[i], new Set())]);
 show('read-only (flash on the device)', rom_rows);
 
 const names = readdirSync(baked('places/'));

@@ -4,6 +4,7 @@
 export const MAP_W = 16;
 export const MAP_H = 20;
 export const MAP_CELLS = 320;
+export const PLACE_RECS = MAP_CELLS + 1;   // a record for each cell and one more for "no place" (state/place.mjs): what the game keeps before he is in a place
 export const MAP_CELL_PX = 26;
 export const MAP_X = 17;
 export const MAP_Y = 38;

@@ -4,7 +4,7 @@
 // Writes only through state/; events out: EV_CALLED (tiles lifted, fruits in sight).
 import { CALL_R } from '../data/walk.mjs';
 import { EV_CALLED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_CALL_LEFT } from '../data/codes.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit } from '../state/game.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { COST_CALL, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { seen_call_lift, seen_check_walked } from './seen.mjs';
@@ -15,6 +15,7 @@ import { pods_call_mark } from './pods.mjs';
 const scan = left_new();
 
 export function call_press(g, lv) {
+  const pl = game_here(g);
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
@@ -25,9 +26,10 @@ export function call_press(g, lv) {
   left_fill(g, lv, scan);
   const left = scan.count[LEFT_FRUIT];
   // msg_b carries the explored flag in bit 0 and how many fruits are in sight above it
-  if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(g, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], g.walked | (left << 1));
-  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan), g.walked | (left_pack_counts(scan) << 1));   // pods and slabs
-  else if (g.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
+  if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(g, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], pl.walked | (left << 1));
+  // what is left to take: pods and slabs
+  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan), pl.walked | (left_pack_counts(scan) << 1));
+  else if (pl.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
   game_emit(g, EV_CALLED, lifted, left);
   day_spend(g, lv, COST_CALL);
 }

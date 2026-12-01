@@ -7,7 +7,7 @@ import { slabs_take_left, slabs_x, slabs_y } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { walk_press, walk_arrive } from './walk.mjs';
-import { game_new, game_set_pos, game_set_facing, game_slot_swap } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
 import { hold_set_mat, podw_put } from '../state/hold.mjs';
 import { call_press } from './call.mjs';
 import { level_make } from '../store/level.mjs';
@@ -112,8 +112,8 @@ test('a slab does not go onto a pod, another slab or the explorer', () => {
   const g = at(lv, 4, 5, DIR_UP);
   finds_confirm(g, lv);                              // slab 0 goes to y 3 and shows a pod on y 4
   assert.equal(g.msg_kind, MSG_PUSH_POD);
-  assert.equal(g.pod.n, 1);
-  assert.equal(g.pod.x[0] + ',' + g.pod.y[0], '4,4');
+  assert.equal(game_here(g).pod.n, 1);
+  assert.equal(game_here(g).pod.x[0] + ',' + game_here(g).pod.y[0], '4,4');
   assert.equal(finds_action(g, lv), CHECK_POD);      // the pod lies in front
   finds_confirm(g, lv);
   finds_confirm(g, lv);                              // the pod is in the case now: facing the empty tile does nothing
@@ -129,14 +129,14 @@ test('a pod is taken into the case, and with the case full the check button offe
   finds_confirm(g, lv);
   assert.equal(finds_action(g, lv), CHECK_POD);
   finds_confirm(g, lv);
-  assert.equal(g.pod.n, 0);
+  assert.equal(game_here(g).pod.n, 0);
   assert.equal(g.hold.pod_n, 1);
   assert.equal(g.hold.pod_how[0], HOW_SLAB);
   assert.equal(g.msg_kind, MSG_TOOK_POD);
   const h = at(lv, 4, 5, DIR_UP);
   h.hold.pod_n = 2;
   finds_confirm(h, lv);                              // push: the pod shows
-  assert.equal(h.pod.n, 1);
+  assert.equal(game_here(h).pod.n, 1);
   assert.equal(finds_action(h, lv), 0);              // the swap with a held pod is a later step's
   assert.equal(pods_take(h, 0, 1), 0);
 });
@@ -149,17 +149,17 @@ test('what does not fit stays on the old tile, takes later, and a full supply sa
   assert.equal(g.msg_kind, MSG_FULL);
   assert.equal(g.msg_a, MAT_S);
   assert.equal(g.hold.mat[MAT_S], 20);
-  assert.equal(g.slab.left[0], 1);
+  assert.equal(game_here(g).slab.left[0], 1);
   assert.equal(finds_action(g, lv), CHECK_TAKE_MAT);   // the old tile (4, 4) lies in front: what is left can be taken
   const presses = g.presses;
   finds_confirm(g, lv);                              // the hold is full: nothing is taken
   assert.equal(g.msg_kind, MSG_FULL);
   assert.equal(g.presses, presses);
-  assert.equal(g.slab.left[0], 1);
+  assert.equal(game_here(g).slab.left[0], 1);
   hold_set_mat(g.hold, MAT_S, 15);
   finds_confirm(g, lv);
   assert.equal(g.hold.mat[MAT_S], 16);
-  assert.equal(g.slab.left[0], 0);
+  assert.equal(game_here(g).slab.left[0], 0);
   assert.equal(g.msg_kind, MSG_PUSH_MAT);
   assert.equal(finds_action(g, lv), 0);              // nothing left: the old tile is open
   assert.equal(slabs_take_left(g, lv, 0), 0);
@@ -169,37 +169,37 @@ test('a Call outlines the pods on the tiles it lifts and no others', () => {
   const lv = field(14, 14, []);
   lv.veilable.fill(1);
   const g = at(lv, 2, 8, DIR_RIGHT);
-  podw_put(g.pod, 6, 3, 0, HOW_SLAB);                // 41 squared tiles away: inside the Call's round of 56
-  podw_put(g.pod, 12, 1, 0, HOW_SLAB);               // 149: outside it
+  podw_put(game_here(g).pod, 6, 3, 0, HOW_SLAB);                // 41 squared tiles away: inside the Call's round of 56
+  podw_put(game_here(g).pod, 12, 1, 0, HOW_SLAB);               // 149: outside it
   pods_call_mark(g, lv);
-  assert.equal(g.pod.out[0] + g.pod.out[1], 0);      // nothing is lifted yet: no tile of the two is seen
+  assert.equal(game_here(g).pod.out[0] + game_here(g).pod.out[1], 0);      // nothing is lifted yet: no tile of the two is seen
   call_press(g, lv);
-  assert.equal(g.pod.out[0], 1);
-  assert.equal(g.pod.out[1], 0);
+  assert.equal(game_here(g).pod.out[0], 1);
+  assert.equal(game_here(g).pod.out[1], 0);
 });
 
 test('a pod in front under the veil reads Veiled and is not offered', () => {
   const lv = field(14, 14, []);
   lv.veilable.fill(1);
   const g = at(lv, 2, 8, DIR_UP);
-  podw_put(g.pod, 2, 7, 0, HOW_SLAB);
-  g.seen[7] = 0;                                     // the walk lifted the tile in front; put the veil back on it
+  podw_put(game_here(g).pod, 2, 7, 0, HOW_SLAB);
+  game_here(g).seen[7] = 0;                                     // the walk lifted the tile in front; put the veil back on it
   assert.equal(finds_action(g, lv), CHECK_VEILED);
 });
 
 test('each place keeps its own slabs and pods when he crosses into another and comes back', () => {
   const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }]);
   const g = at(lv, 4, 5, DIR_UP);
-  game_slot_swap(g, -1, 3, 0);                       // he is in the place of slot 3 (its veil rows are its own: the walk lifts them again)
+  game_set_cell(g, 3, 3);                            // he is in the place of cell 3 (its veil rows are its own: the walk lifts them again)
   walk_arrive(g, lv);
   finds_confirm(g, lv);                              // the slab moves and a pod shows
-  assert.equal(g.slab.moved[0], 1);
-  assert.equal(g.pod.n, 1);
-  game_slot_swap(g, 3, 0, 1);                        // across the edge into slot 0: nothing is pushed there
-  assert.equal(g.slab.moved[0], 0);
-  assert.equal(g.pod.n, 0);
-  game_slot_swap(g, 0, 3, 0);                        // and back
-  assert.equal(g.slab.moved[0], 1);
-  assert.equal(g.slab.y[0], 3);
-  assert.equal(g.pod.n, 1);
+  assert.equal(game_here(g).slab.moved[0], 1);
+  assert.equal(game_here(g).pod.n, 1);
+  game_set_cell(g, 0, 0);                            // across the edge into cell 0: nothing is pushed there
+  assert.equal(game_here(g).slab.moved[0], 0);
+  assert.equal(game_here(g).pod.n, 0);
+  game_set_cell(g, 3, 3);                            // and back
+  assert.equal(game_here(g).slab.moved[0], 1);
+  assert.equal(game_here(g).slab.y[0], 3);
+  assert.equal(game_here(g).pod.n, 1);
 });

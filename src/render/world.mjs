@@ -9,6 +9,7 @@ import {
   DIR_UP, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
+import { game_here } from '../state/game.mjs';
 import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
 import { ground_draw } from './ground.mjs';
 import { blit_raw, blit_rle, cut_new } from './blit.mjs';
@@ -120,7 +121,7 @@ function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
 function bush_picture(art, lv, g, slot) {
   const m = art.bush_mirror[lv.feat_id[slot]];
-  if (g.bare[slot]) return m ? art.bush_bare_m : art.bush_bare;
+  if (game_here(g).bare[slot]) return m ? art.bush_bare_m : art.bush_bare;
   return m ? art.bush_full_m : art.bush_full;
 }
 
@@ -193,9 +194,11 @@ function creature_lut(art, light) {
 }
 
 function creature_draw(view, art, g, i, cam, lut) {
-  const bx = (g.cr_x[i] + APRON) * TILE + PAWN_DX;
-  const by = (g.cr_y[i] + APRON) * TILE + PAWN_DY;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[LOIKA_FRAME_IDLE], 0, LOIKA_SIZE, LOIKA_SIZE, g.cr_face[i] < 0, null, lut);
+  const pl = game_here(g);
+  const bx = (pl.cr_x[i] + APRON) * TILE + PAWN_DX;
+  const by = (pl.cr_y[i] + APRON) * TILE + PAWN_DY;
+  const flip = pl.cr_face[i] < 0;
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[LOIKA_FRAME_IDLE], 0, LOIKA_SIZE, LOIKA_SIZE, flip, null, lut);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -214,12 +217,12 @@ function extra_add(sort, slot) {
 function extra_feats(sc) {
   const lv = sc.lv;
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_BUSH && sc.g.bare[s] && bush_seen(sc, s)) extra_add(lv.feat_y[s] * TILE + BUSH_SORT, s);
+    if (lv.feat_kind[s] === FEAT_BUSH && game_here(sc.g).bare[s] && bush_seen(sc, s)) extra_add(lv.feat_y[s] * TILE + BUSH_SORT, s);
   }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_SLAB) continue;
-    const x = slab_x_now(sc.g.slab, s, lv.feat_x[s]);
-    const y = slab_y_now(sc.g.slab, s, lv.feat_y[s]);
+    const x = slab_x_now(game_here(sc.g).slab, s, lv.feat_x[s]);
+    const y = slab_y_now(game_here(sc.g).slab, s, lv.feat_y[s]);
     if (tile_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, s);
   }
 }
@@ -231,8 +234,9 @@ function extra_fill(sc) {
   extra_add(sc.g.y * TILE + PAWN_SORT, -1);
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp.
-  for (let i = 0; i < sc.g.cr_n; i++) {
-    if (creature_seen(sc, sc.g.cr_x[i], sc.g.cr_y[i])) extra_add(sc.g.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
+  for (let i = 0; i < game_here(sc.g).cr_n; i++) {
+    const here = game_here(sc.g);
+    if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
   for (let i = 0; i < extra.n; i++) extra.order[i] = i;
@@ -249,8 +253,8 @@ function extra_draw(view, art, cam, sc, slot) {
 
 // Slab `slot` of the place's list, where it lies now.
 function slab_here_draw(view, cam, sc, slot) {
-  const x = slab_x_now(sc.g.slab, slot, sc.lv.feat_x[slot]);
-  const y = slab_y_now(sc.g.slab, slot, sc.lv.feat_y[slot]);
+  const x = slab_x_now(game_here(sc.g).slab, slot, sc.lv.feat_x[slot]);
+  const y = slab_y_now(game_here(sc.g).slab, slot, sc.lv.feat_y[slot]);
   slab_draw(view, sc.hold_art, cam, x, y, sc.light.prop);
 }
 
@@ -297,11 +301,11 @@ function over_draw(view, art, cam, sc) {
   const lv = sc.lv;
   const g = sc.g;
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_BUSH && !g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, lv, g, s, cam, sc.light.art);
+    if (lv.feat_kind[s] === FEAT_BUSH && !game_here(g).bare[s] && bush_seen(sc, s)) bush_draw(view, art, lv, g, s, cam, sc.light.art);
   }
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
-  for (let i = 0; i < g.pod.n; i++) {
-    if (tile_seen(sc, g.pod.x[i] + APRON, g.pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, sc.light.art);
+  for (let i = 0; i < game_here(g).pod.n; i++) {
+    if (tile_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, sc.light.art);
   }
   if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on

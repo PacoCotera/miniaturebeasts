@@ -5,7 +5,7 @@ import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { hudart_load, HUDART_OK } from './store/hudart.mjs';
 import { HUD_PIECES } from './data/hud.mjs';
 import { set_build, SET_OK } from './store/set.mjs';
-import { game_new, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
+import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { expedition_press, expedition_status } from './rules/expedition.mjs';
@@ -14,7 +14,7 @@ import { night_her_cancel } from './rules/night.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { peek_draw } from './render/peek.mjs';
-import { PHASE_PLACE, PLACES_MAX } from './data/expedition.mjs';
+import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
@@ -298,7 +298,7 @@ async function game_begin(seed, record) {
   loaded.realm = held.realm;
   loaded.places = set.places;
   world_slot = -1;
-  cams = Array.from({ length: PLACES_MAX }, camera_new);
+  cams = Array.from({ length: MAP_CELLS }, camera_new);
   return '';
 }
 
@@ -375,38 +375,39 @@ async function boot() {
 }
 
 // The slabs of the place in play as [x, y, what is left] each, where they lie now.
-function look_slabs() {
+function look_slabs(here) {
   if (game.slot < 0) return [];
   const lv = held.lv[game.slot];
   const out = [];
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_SLAB) continue;
-    out.push([slab_x_now(game.slab, s, lv.feat_x[s]), slab_y_now(game.slab, s, lv.feat_y[s]), game.slab.left[s]]);
+    out.push([slab_x_now(here.slab, s, lv.feat_x[s]), slab_y_now(here.slab, s, lv.feat_y[s]), here.slab.left[s]]);
   }
   return out;
 }
 
 // What the played tests read from the page: the game as it stands, as plain numbers and lists.
 function look_state() {
+  const here = game_here(game);
   const bare_n = game.slot >= 0 ? held.lv[game.slot].feat_n : 0;
   return {
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
-    seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, bare_n)), calls: game.calls,
+    seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
     check: status.check, msg: status.msg_kind,
     hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,
-    pods: Array.from({ length: game.pod.n }, (_, i) => [game.pod.x[i], game.pod.y[i], game.pod.out[i]]),
-    slabs: look_slabs(),
+    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
+    slabs: look_slabs(here),
     bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), end_case: cargo_is_end(),
     hold_pods: game.hold.pod_n,
     peek: peeking, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     // the wild Loikas of the place
-    cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),
+    cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
     // who is named, who is fed today
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
     // her pods lying in the place
-    hers: Array.from({ length: game.pod.n }, (_, i) => [game.pod.loika[i], game.pod.x[i], game.pod.y[i], game.pod.bx[i], game.pod.by[i]])
+    hers: Array.from({ length: here.pod.n }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
       .filter((q) => q[0] >= 0),
     // her pod in the case; a take-her-up confirm waiting
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,

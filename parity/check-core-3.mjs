@@ -3,6 +3,7 @@
 // middle and the message box.
 // usage: node parity/check-core-3.mjs <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
@@ -88,12 +89,12 @@ for (const path of process.argv.slice(2)) {
     if (tile_ok) tally.tile += 1; else said('tile', i, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (s.pre !== undefined || g.spent - PIN === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - PIN);   // the night's step ends in a new day: its light is the day's, compared by `nights`
     if (s.nights === undefined || g.days === s.nights) tally.nights += 1; else said('nights passed', i, s.key, s.nights, g.days);
-    const rows_ok = !in_place || s.rows.every((r, y) => (r >>> 0) === g.seen[y]);
-    if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(g.seen));
-    if (!in_place || !!g.walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, g.walked);
+    const rows_ok = !in_place || s.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y]);
+    if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(game_here(g).seen));
+    if (!in_place || !!game_here(g).walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, game_here(g).walked);
     const lv = in_place ? w.lv[g.slot] : null;
-    const bare_ok = !in_place || (s.bare.length === lv.feat_n && s.bare.every((b, k) => b === !!g.bare[k]) && (s.carry === 'fruit') === !!g.carry);
-    if (bare_ok) tally.bushes += 1; else said('bushes', i, s.key, [s.carry, s.bare], [g.carry, Array.from(g.bare.subarray(0, lv.feat_n))]);
+    const bare_ok = !in_place || (s.bare.length === lv.feat_n && s.bare.every((b, k) => b === !!game_here(g).bare[k]) && (s.carry === 'fruit') === !!g.carry);
+    if (bare_ok) tally.bushes += 1; else said('bushes', i, s.key, [s.carry, s.bare], [g.carry, Array.from(game_here(g).bare.subarray(0, lv.feat_n))]);
     if (s.revCells.join() === cells_of(g.rev).join()) tally.map += 1; else said('map cells', i, s.key, s.revCells, cells_of(g.rev));
     if (s.been.join() === cells_of(g.been).join()) tally.been += 1; else said('been', i, s.key, s.been, cells_of(g.been));
     if (g.crossings === s.crossings) tally.crossings += 1; else said('crossings', i, s.key, s.crossings, g.crossings);

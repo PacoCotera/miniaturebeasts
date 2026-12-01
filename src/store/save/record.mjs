@@ -1,7 +1,6 @@
 // The rewrite's save record: what a game is, as plain fields and fixed-size arrays (a list is a count and typed arrays, never a list of objects), so the same record is a C struct.
 // It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does
 // not model yet are not here; the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole game as it is written to disk.
-import { PLACES_MAX } from '../../data/expedition.mjs';
 import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
 import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
@@ -185,37 +184,36 @@ export function save_new() {
     bay_sample_n: new Uint8Array(BAY),
     bay_sample_item: new Uint8Array(BAY * SAMPLE_MAX),
     bay_sample_from: new Int16Array(BAY * SAMPLE_MAX),
-    // Each place the game holds keeps its own part, by the place's cell: pl_cell[k] is the cell, the other arrays have room for PLACES_MAX places, a place's part at k * the size of one.
-    pl_count: 0,
-    pl_cell: new Int16Array(PLACES_MAX),
-    pl_made: new Uint8Array(PLACES_MAX),               // the place's wild Loikas have been made
-    pl_cr_n: new Uint8Array(PLACES_MAX),
-    pl_cr_id: new Int16Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_x: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_y: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_px: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
-    pl_cr_py: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
-    pl_cr_face: new Int8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_held: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_go_part: new Int8Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
-    pl_cr_go_tile: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
-    pl_cr_wary: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_drive: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_late: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
-    pl_cr_hs: new Int16Array(PLACES_MAX * CR_PLACE_MAX * SLOT_N).fill(-1),
-    pl_slab_moved: new Uint8Array(PLACES_MAX * FEAT_MAX),
-    pl_slab_x: new Uint8Array(PLACES_MAX * FEAT_MAX),
-    pl_slab_y: new Uint8Array(PLACES_MAX * FEAT_MAX),
-    pl_slab_left: new Int8Array(PLACES_MAX * FEAT_MAX).fill(-1),
-    pl_pod_n: new Uint8Array(PLACES_MAX),
-    pl_pod_x: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_y: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_ground: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_how: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_out: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_loika: new Int16Array(PLACES_MAX * WORLD_POD_MAX).fill(NO_LOIKA),
-    pl_pod_bx: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_by: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
-    pl_pod_night: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    // Each place of the realm has its own part, at its cell: the arrays have room for MAP_CELLS places, the part of cell c at c * the size of one (what the game keeps in g.place[c]).
+    pl_turned: new Uint16Array(MAP_CELLS),             // the days that had passed when the place was last turned (bushes borne again, pods opened)
+    pl_made: new Uint8Array(MAP_CELLS),               // the place's wild Loikas have been made
+    pl_cr_n: new Uint8Array(MAP_CELLS),
+    pl_cr_id: new Int16Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_x: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_y: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_px: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
+    pl_cr_py: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
+    pl_cr_face: new Int8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_held: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_go_part: new Int8Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
+    pl_cr_go_tile: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
+    pl_cr_wary: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_drive: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_late: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_hs: new Int16Array(MAP_CELLS * CR_PLACE_MAX * SLOT_N).fill(-1),
+    pl_slab_moved: new Uint8Array(MAP_CELLS * FEAT_MAX),
+    pl_slab_x: new Uint8Array(MAP_CELLS * FEAT_MAX),
+    pl_slab_y: new Uint8Array(MAP_CELLS * FEAT_MAX),
+    pl_slab_left: new Int8Array(MAP_CELLS * FEAT_MAX).fill(-1),
+    pl_pod_n: new Uint8Array(MAP_CELLS),
+    pl_pod_x: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_y: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_ground: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_how: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_out: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_loika: new Int16Array(MAP_CELLS * WORLD_POD_MAX).fill(NO_LOIKA),
+    pl_pod_bx: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_by: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
+    pl_pod_night: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
   };
 }

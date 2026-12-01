@@ -10,7 +10,7 @@ import { leftout_line } from '../store/save/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_FORMAT } from '../data/save-limits.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
-import { game_new } from './game.mjs';
+import { game_new, game_here } from './game.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_night, hold_pod_put_her, hold_pod_put, hold_set_mat, hold_sample_put } from './hold.mjs';
 import { bay_seal, report_set } from './bay.mjs';
@@ -26,7 +26,7 @@ import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);
 
-// Everything the record is meant to hold of a game, in plain lists: the current place's part is read from where the game keeps it while he is in it.
+// Everything the record is meant to hold of a game, in plain lists: the game record's own fields, then each place the game holds by its cell.
 function snapshot(g, w) {
   const out = {};
   for (const k of Object.keys(g)) {
@@ -40,21 +40,7 @@ function snapshot(g, w) {
   out.night = plain(g.night);
   out.bay = plain(g.bay);
   out.report = plain(g.report);
-  out.slab_of = plain(g.slab_of.slice(0, w.n));
-  out.pod_of = plain(g.pod_of.slice(0, w.n));
-  out.cr = [];
-  for (let s = 0; s < w.n; s++) {
-    const n = s === g.slot ? g.cr_n : g.slot_cr_n[s];
-    const at = s * 12;
-    out.cr.push([n, g.slot_cr_made[s], ...['id', 'x', 'y', 'px', 'py', 'face', 'held', 'go_part', 'go_tile', 'wary', 'drive', 'late'].map((f) => Array.from(g.slot_cr[f].subarray(at, at + n)))]);
-  }
-  out.walked_all = Array.from({ length: w.n }, (_, s) => (s === g.slot ? g.walked : g.slot_walked[s]));
-  out.bare_all = Array.from({ length: w.n }, (_, s) => Array.from(s === g.slot ? g.bare : g.slot_bare.subarray(s * 16, s * 16 + 16)));
-  delete out.slot_walked;
-  delete out.slot_bare;
-  delete out.slot_cr_n;
-  delete out.walked;
-  delete out.bare;
+  out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
   return out;
 }
 
@@ -122,13 +108,13 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   night_eat_set(g.night, 94, 2);
   night_woke_set(g.night, 91);
   night_set_confirm(g.night, 0);
-  podw_put_her(g.pod, 5, 6, 0, 2, 94, 5, 6);
-  podw_set_night(g.pod, 0, 3);
+  podw_put_her(game_here(g).pod, 5, 6, 0, 2, 94, 5, 6);
+  podw_set_night(game_here(g).pod, 0, 3);
   hold_pod_put_her(g.hold, 0, 1, 2, 1, 93, 7, 8);
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.night.met_id[0], 94);
-  assert.equal(back.g.pod.loika[0], 94);
+  assert.equal(game_here(back.g).pod.loika[0], 94);
   assert.equal(back.g.hold.pod_loika[0], 93);
 });
 
@@ -172,9 +158,9 @@ test('the codec refuses what it cannot read, and a trimmed list reads back whole
   assert.equal(codec_read('[]').err, SAVE_ERR_BROKEN);
   assert.equal(codec_read('{"format":' + (SAVE_FORMAT + 1) + '}').err, SAVE_ERR_NEWER);
   assert.equal(codec_read('{"format":0}').err, SAVE_ERR_BROKEN);
-  assert.equal(codec_read('{"format":1,"rev":' + JSON.stringify(Array(321).fill(0)) + '}').err, SAVE_ERR_SIZE);
-  assert.equal(codec_read('{"format":1,"seed":"x"}').err, SAVE_ERR_FIELD);
-  assert.equal(codec_read('{"format":1,"rev":[1.5]}').err, SAVE_ERR_FIELD);
+  assert.equal(codec_read('{"format":' + SAVE_FORMAT + ',"rev":' + JSON.stringify(Array(321).fill(0)) + '}').err, SAVE_ERR_SIZE);
+  assert.equal(codec_read('{"format":' + SAVE_FORMAT + ',"seed":"x"}').err, SAVE_ERR_FIELD);
+  assert.equal(codec_read('{"format":' + SAVE_FORMAT + ',"rev":[1.5]}').err, SAVE_ERR_FIELD);
 });
 
 // The three saves of the plan, read from the handover pack (never copied into the repo; MB_SAVES overrides the folder).

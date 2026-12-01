@@ -3,6 +3,7 @@
 // each slab (moved, where it lies, what is left under it) and the pods lying in the place (where, their ground, how they came, whether a Call outlined them).
 // usage: node parity/check-core-4.mjs <baked place json> <replay.json> [more replays]      exit code 1 on a difference
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { game_new, game_set_pos, game_set_facing } from '../src/state/game.mjs';
@@ -62,7 +63,7 @@ for (const path of replays) {
   const skipped = { edge: 0, door: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   status_fill(st, g, lv);
-  if (!doc.start.rows.every((r, y) => (r >>> 0) === g.seen[y])) said('start seen rows', -1, 'start', doc.start.rows, Array.from(g.seen));
+  if (!doc.start.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y])) said('start seen rows', -1, 'start', doc.start.rows, Array.from(game_here(g).seen));
   doc.steps.forEach((s, i) => {
     const label_before = lines_check(st);
     const spent_before = g.spent;
@@ -71,8 +72,8 @@ for (const path of replays) {
     const walking = s.key !== 'call' && s.key !== 'confirm';
     const tile_ok = g.x === s.x && g.y === s.y && (!walking || g.last_why === why_code(s.why));
     if (tile_ok) tally.tile += 1; else said('tile', i, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
-    if (s.rows.every((r, y) => (r >>> 0) === g.seen[y]) && g.seen.length >= s.rows.length) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(g.seen));
-    if ((s.carry === 'fruit') === !!g.carry && (s.bare === null || s.bare === !!g.bare[0])) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, g.bare[0]]);
+    if (s.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y]) && game_here(g).seen.length >= s.rows.length) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(game_here(g).seen));
+    if ((s.carry === 'fruit') === !!g.carry && (s.bare === null || s.bare === !!game_here(g).bare[0])) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, game_here(g).bare[0]]);
     // the check label: the rewrite's, when it has one, is the reference's; and where the reference says one of step 4's, the rewrite says the same
     const label = lines_check(st);
     if ((label === '' && !OURS.includes(s.ok)) || label === s.ok) tally.label += 1; else said('check label', i, s.key, s.ok, label);
@@ -95,11 +96,11 @@ for (const path of replays) {
     const hold_ok = s.hold.e === g.hold.mat[0] && s.hold.d === g.hold.mat[1] && s.hold.s === g.hold.mat[2] && JSON.stringify(s.hold.pods) === JSON.stringify(pods_held);
     if (hold_ok) tally.hold += 1; else said('hold', i, s.key, s.hold, { e: g.hold.mat[0], d: g.hold.mat[1], s: g.hold.mat[2], pods: pods_held });
     // each slab
-    const slabs = slab_slots.map((slot, n) => ({ id: 's' + lv.feat_id[slot], moved: g.slab.moved[slot], x: g.slab.moved[slot] ? g.slab.x[slot] : lv.feat_x[slot], y: g.slab.moved[slot] ? g.slab.y[slot] : lv.feat_y[slot], left: g.slab.left[slot] }));
+    const slabs = slab_slots.map((slot, n) => ({ id: 's' + lv.feat_id[slot], moved: game_here(g).slab.moved[slot], x: game_here(g).slab.moved[slot] ? game_here(g).slab.x[slot] : lv.feat_x[slot], y: game_here(g).slab.moved[slot] ? game_here(g).slab.y[slot] : lv.feat_y[slot], left: game_here(g).slab.left[slot] }));
     if (JSON.stringify(s.slabs.map((q) => ({ id: q.id, moved: q.moved, x: q.x, y: q.y, left: q.left }))) === JSON.stringify(slabs)) tally.slabs += 1; else said('slabs', i, s.key, s.slabs, slabs);
     // the pods lying in the place
     const lying = [];
-    for (let p = 0; p < g.pod.n; p++) lying.push({ x: g.pod.x[p], y: g.pod.y[p], g: WORD_GROUND[g.pod.ground[p]], how: g.pod.how[p] === HOW_SLAB ? 'slab' : 'ground', out: g.pod.out[p] });
+    for (let p = 0; p < game_here(g).pod.n; p++) lying.push({ x: game_here(g).pod.x[p], y: game_here(g).pod.y[p], g: WORD_GROUND[game_here(g).pod.ground[p]], how: game_here(g).pod.how[p] === HOW_SLAB ? 'slab' : 'ground', out: game_here(g).pod.out[p] });
     if (JSON.stringify(s.pods.map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, out: q.out }))) === JSON.stringify(lying)) tally.pods += 1; else said('pods', i, s.key, s.pods, lying);
   });
   const n = doc.steps.length;

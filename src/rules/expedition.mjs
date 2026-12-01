@@ -9,7 +9,7 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
-  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_slot_swap,
+  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
 } from '../state/game.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -22,7 +22,7 @@ import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { creatures_arrive } from './creatures.mjs';
-import { night_arrive } from './night.mjs';
+import { turn_arrive } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
 
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
@@ -71,17 +71,16 @@ function entry_point(lv, dir) {
 // He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the place is named.
 function arrive(g, w, x, y, dir) {
   const slot = world_slot(w, g.cell);
-  if (slot !== g.slot) game_slot_swap(g, g.slot, slot, g.cell);
   game_set_cell(g, g.cell, slot);
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, x, y);
   game_set_facing(g, dir);
   game_map_been(g, g.cell);
-  const first = g.entered[slot] === 0 ? 1 : 0;
+  const first = g.place[slot].entered === 0 ? 1 : 0;
   game_set_entered(g, slot);
   walk_arrive(g, w.lv[slot]);
   creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
-  night_arrive(g, w.lv[slot]);       // a pod of hers that lay here through a night he was away opens
+  turn_arrive(g, w.lv[slot], slot);   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   feed_name_sight(g);                // a Loika in sight on arrival is named at once
   game_emit(g, EV_ENTERED, g.cell, first);
   if (first && g.msg_kind === MSG_NONE) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
@@ -93,7 +92,7 @@ function set_out(g, w) {
   const cell = g.cursor;
   if (realm_start_index(realm, cell) < 0 || world_slot(w, cell) < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
   game_set_out(g, cell);
-  game_set_cell(g, cell, g.slot);
+  game_set_cell(g, cell, world_slot(w, cell));
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
   game_map_been(g, cell);

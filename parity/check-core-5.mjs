@@ -4,6 +4,7 @@
 // The routine's own target tile is compared whenever both have one.
 // usage: node parity/check-core-5.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
@@ -46,16 +47,16 @@ for (const path of replays) {
   walk_arrive(g, lv);
   creatures_enter(g, lv);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
-  const index = (id) => { for (let i = 0; i < g.cr_n; i++) if (g.cr_id[i] === id) return i; return -1; };
+  const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
   const tally = { start: 0, start_all: 0, haunts: 0, haunts_all: 0, tile: 0, light: 0, days: 0, match: 0, compared: 0, target: 0, target_all: 0, quiet: 0, stir: 0, busy: 0, went: 0, went_all: 0, stirred_n: 0, parts: {} };
   // the arrival: who stands where, and her four haunts as tiles of the place's sites
   for (const c of doc.start.cr) {
     tally.start_all += 1;
     const i = index(c.id);
-    if (i >= 0 && g.cr_x[i] === c.x && g.cr_y[i] === c.y) tally.start += 1; else say('arrival', -1, 'start', [c.id, c.x, c.y], i < 0 ? 'not placed' : [c.id, g.cr_x[i], g.cr_y[i]]);
+    if (i >= 0 && game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.start += 1; else say('arrival', -1, 'start', [c.id, c.x, c.y], i < 0 ? 'not placed' : [c.id, game_here(g).cr_x[i], game_here(g).cr_y[i]]);
     tally.haunts_all += 1;
     const mine = [];
-    for (let s = 0; i >= 0 && s < SLOT_N; s++) { const site = g.cr_hs[i * SLOT_N + s]; mine.push(site < 0 ? null : [cw.sites.x[site], cw.sites.y[site]]); }
+    for (let s = 0; i >= 0 && s < SLOT_N; s++) { const site = game_here(g).cr_hs[i * SLOT_N + s]; mine.push(site < 0 ? null : [cw.sites.x[site], cw.sites.y[site]]); }
     if (JSON.stringify(mine) === JSON.stringify(c.hs)) tally.haunts += 1; else say('haunts', -1, 'start', c.hs, mine);
   }
   let prev = doc.start.cr;
@@ -75,11 +76,11 @@ for (const path of replays) {
         tally.compared += 1;
         const b = prev.find((q) => q.id === c.id);
         const went = b.x !== c.x || b.y !== c.y;
-        if (g.cr_x[i] === c.x && g.cr_y[i] === c.y) { tally.match += 1; if (went) { tally.went += 1; tally.went_all += 1; } tally.parts[s.part] = (tally.parts[s.part] || 0) + 1; } else mism.push(c);
+        if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) { tally.match += 1; if (went) { tally.went += 1; tally.went_all += 1; } tally.parts[s.part] = (tally.parts[s.part] || 0) + 1; } else mism.push(c);
         if (c.go && c.go.t) {
           tally.target_all += 1;
-          const t = g.cr_go_tile[i];
-          if (g.cr_go_part[i] === RT[c.go.part] && t === c.go.t[1] * TILE_KEY + c.go.t[0]) tally.target += 1; else say('target of ' + c.id, n, s.key, [c.go.part, c.go.t], [g.cr_go_part[i], t % TILE_KEY, (t / TILE_KEY) | 0]);
+          const t = game_here(g).cr_go_tile[i];
+          if (game_here(g).cr_go_part[i] === RT[c.go.part] && t === c.go.t[1] * TILE_KEY + c.go.t[0]) tally.target += 1; else say('target of ' + c.id, n, s.key, [c.go.part, c.go.t], [game_here(g).cr_go_part[i], t % TILE_KEY, (t / TILE_KEY) | 0]);
         }
       }
     }
@@ -91,7 +92,7 @@ for (const path of replays) {
     const wrong = mism.filter((c, k) => first_stir < 0 || (k < first_stir && !stirred(c)));
     const stir = mism.length > 0 && wrong.length === 0;
     for (const c of wrong) tally.went_all += 1;
-    for (const c of wrong) say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.go && c.go.part], [g.cr_x[index(c.id)], g.cr_y[index(c.id)], g.cr_go_part[index(c.id)]]);
+    for (const c of wrong) say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.go && c.go.part], [game_here(g).cr_x[index(c.id)], game_here(g).cr_y[index(c.id)], game_here(g).cr_go_part[index(c.id)]]);
     if (busy) tally.busy += 1; else if (stir) { tally.stir += 1; tally.compared -= mism.length; tally.stirred_n += mism.length; } else if (mism.length === 0) tally.quiet += 1;
     if (busy || mism.length > 0) {
       // the reference has them elsewhere than the routine alone gives: they are stood where it has them

@@ -22,7 +22,7 @@ function started() {
   world_add(w, 100, level_make(grid, Uint8Array.from([0, 1])), 'rock');
   const g = game_new();
   game_set_out(g, 100);
-  game_set_cell(g, 100, 0);
+  game_set_cell(g, 100, 100);
   game_set_phase(g, PHASE_PLACE);
   return { g, w };
 }
@@ -30,9 +30,9 @@ function started() {
 test('End works only where the expedition was set out from', () => {
   const { g } = started();
   assert.equal(end_can_send(g), 1);
-  game_set_cell(g, 101, 0);
+  game_set_cell(g, 101, -1);
   assert.equal(end_can_send(g), 0);
-  game_set_cell(g, 100, 0);
+  game_set_cell(g, 100, 100);
   game_set_phase(g, PHASE_MAP);
   assert.equal(end_can_send(g), 1);
 });
@@ -40,7 +40,7 @@ test('End works only where the expedition was set out from', () => {
 test('the branch follows what was explored, what is held and how full the Bay is', () => {
   const { g } = started();
   assert.equal(end_branch(g), END_NOTHING);
-  game_set_entered(g, 0);
+  game_set_entered(g, 100);
   assert.equal(end_branch(g), END_EMPTY);
   hold_set_mat(g.hold, 0, 1);
   assert.equal(end_branch(g), END_SEAL);
@@ -72,7 +72,7 @@ test('the tally counts pods, finds and pages, each in its own stretch of the two
 
 test('away from the start the message says the way, by the reference\'s dirWord, and on the map the cells', () => {
   const { g } = started();
-  const way = (cell) => { game_set_cell(g, cell, 0); end_far(g); return g.msg_kind === MSG_END_FAR ? g.msg_a : -1; };
+  const way = (cell) => { game_set_cell(g, cell, -1); end_far(g); return g.msg_kind === MSG_END_FAR ? g.msg_a : -1; };
   assert.equal(way(100 + MAP_W), WAY_N);       // the start lies north of a cell below it
   assert.equal(way(100 - MAP_W), WAY_S);
   assert.equal(way(101), WAY_W);
@@ -80,7 +80,7 @@ test('away from the start the message says the way, by the reference\'s dirWord,
   assert.equal(way(100 + MAP_W + 1), WAY_NW);
   assert.equal(way(100 - MAP_W - 1), WAY_SE);
   game_set_phase(g, PHASE_MAP);
-  game_set_cell(g, 100 + 2 * MAP_W + 1, 0);
+  game_set_cell(g, 100 + 2 * MAP_W + 1, -1);
   end_far(g);
   assert.deepEqual([g.msg_a, g.msg_b], [0, 3]);
 });
@@ -97,13 +97,13 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(g.exp_n, 1);
 
   const b = started();
-  game_set_entered(b.g, 0);
+  game_set_entered(b.g, 100);
   assert.equal(end_run(b.g, b.w), END_EMPTY);
   assert.equal(b.g.report.kind, REP_EMPTY);
   assert.equal(b.g.exp_n, 2);
 
   const c = started();
-  game_set_entered(c.g, 0);
+  game_set_entered(c.g, 100);
   hold_set_mat(c.g.hold, 1, 4);
   hold_pod_put(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
   end_run(c.g, c.w);
@@ -116,7 +116,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(c.g.hold.mat[1], 0);
 
   const d = started();
-  game_set_entered(d.g, 0);
+  game_set_entered(d.g, 100);
   for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, i + 1, 0, 0);
   hold_set_mat(d.g.hold, 0, 2);
   end_run(d.g, d.w);

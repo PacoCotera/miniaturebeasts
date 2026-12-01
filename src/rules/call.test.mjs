@@ -5,7 +5,7 @@ import { seen_round_div_sqrt, seen_walk_lift, seen_call_lift, seen_check_walked,
 import { call_press } from './call.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
-import { game_new, game_set_pos, game_set_facing, game_seen_at } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_seen_at, game_here } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
 import { CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
@@ -70,10 +70,10 @@ test('a place is explored once 60 in 100 of its walkable ground is seen, and sta
   const g = game_new();
   seen_walk_lift(g, lv, 7, 7);
   seen_check_walked(g, lv);
-  assert.equal(g.walked, 0);
+  assert.equal(game_here(g).walked, 0);
   seen_call_lift(g, lv, 7, 7);
   seen_check_walked(g, lv);
-  assert.equal(g.walked, 1);
+  assert.equal(game_here(g).walked, 1);
 });
 
 test('a tile no Call could reach is never under the veil', () => {
@@ -106,7 +106,7 @@ test('a Call that shows nothing says nothing before the place is explored', () =
   game_set_pos(g, 5, 5);
   call_press(g, lv);
   assert.equal(g.msg_kind, 0);
-  assert.equal(g.walked, 0);
+  assert.equal(game_here(g).walked, 0);
 });
 
 test('an explored place with nothing left says so', () => {
@@ -128,12 +128,12 @@ test('the check button picks the fruit once, then says the hand is full', () => 
   seen_walk_lift(g, lv, 15, 11);
   assert.equal(finds_action(g, lv), CHECK_PICK);
   finds_confirm(g, lv);
-  assert.deepEqual([g.carry, g.bare[0], g.msg_kind, g.ev_kind[0], g.ev_b[0]], [1, 1, MSG_TOOK_FRUIT, EV_TOOK, 0]);
+  assert.deepEqual([g.carry, game_here(g).bare[0], g.msg_kind, g.ev_kind[0], g.ev_b[0]], [1, 1, MSG_TOOK_FRUIT, EV_TOOK, 0]);
   assert.equal(finds_action(g, lv), CHECK_NONE);      // the bush is bare
   game_set_pos(g, 17, 11);
   assert.equal(finds_action(g, lv), CHECK_FULL);      // the other bush, with the hand full
   finds_confirm(g, lv);
-  assert.equal(g.bare[1], 0);
+  assert.equal(game_here(g).bare[1], 0);
   game_set_facing(g, DIR_RIGHT);
   assert.equal(finds_action(g, lv), CHECK_NONE);
 });

@@ -11,7 +11,7 @@ import { lines_message } from '../src/ui/lines.mjs';
 import { end_lines_preview, end_lines_outcome, end_lines_crate_has, end_lines_crate_name, end_lines_crate_when } from '../src/ui/end-lines.mjs';
 import { HOW_GROUND } from '../src/data/hold.mjs';
 import { HOW_NIGHT, NO_LOIKA, ID_MAX } from '../src/data/night.mjs';
-import { PLACES_MAX } from '../src/data/expedition.mjs';
+import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { TALLY_N, PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../src/data/end.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
@@ -82,7 +82,7 @@ export function check_end(e, g, w, check) {
     check('hold', { ...e.hold, pods: e.hold.pods.map((q) => ({ g: q.g, how: q.how, loika: q.loika })) }, { e: g.hold.mat[0], d: g.hold.mat[1], s: g.hold.mat[2], pods: held, samples: g.hold.sample_n });
     if (e.ground) {   // the sleeper set down when the Bay is full, and who went home in a crate
       const lying = [];
-      for (let s = 0; s < PLACES_MAX; s++) for (let i = 0; i < g.pod_of[s].n; i++) if (g.pod_of[s].loika[i] !== NO_LOIKA) lying.push(String(g.pod_of[s].loika[i]));
+      for (let s = 0; s < MAP_CELLS; s++) for (let i = 0; i < g.place[s].pod.n; i++) if (g.place[s].pod.loika[i] !== NO_LOIKA) lying.push(String(g.place[s].pod.loika[i]));
       check('ground', e.ground.map((q) => q.loika), lying);
       const home = [];
       for (let id = 0; id < ID_MAX; id++) if (g.night.home[id]) home.push(String(id));

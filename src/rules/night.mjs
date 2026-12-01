@@ -10,8 +10,8 @@ import {
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { HOLD_PODS } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
-import { PLACES_MAX } from '../data/expedition.mjs';
-import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
+import { PLACE_RECS } from '../data/expedition.mjs';
+import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
 import { podw_put_her, podw_set_night, podw_remove, podw_at, hold_pod_put_her } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
 import { level_feat_at } from '../state/level.mjs';
@@ -25,8 +25,8 @@ const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(g, id) {
   if (g.night.home[id]) return 1;
-  for (let s = 0; s < PLACES_MAX; s++) {
-    const p = g.pod_of[s];
+  for (let s = 0; s < PLACE_RECS; s++) {
+    const p = g.place[s].pod;
     for (let i = 0; i < p.n; i++) if (p.loika[i] === id) return 1;
   }
   for (let i = 0; i < g.hold.pod_n; i++) if (g.hold.pod_loika[i] === id) return 1;
@@ -35,16 +35,18 @@ export function night_asleep(g, id) {
 
 // The place in the creature list of Loika `id`, or -1.
 function creature_of(g, id) {
-  for (let i = 0; i < g.cr_n; i++) if (g.cr_id[i] === id) return i;
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
   return -1;
 }
 
 // What stands on a tile for the reference's occupant(): a bush or slab, a creature, the explorer, any pod, what a slab left.
 function tile_taken(g, lv, x, y) {
+  const pl = game_here(g);
   if (level_feat_at(lv, x, y) >= 0 || slabs_at(g, lv, x, y) >= 0 || slabs_left_at(g, lv, x, y) >= 0) return 1;
   if (g.x === x && g.y === y) return 1;
-  for (let i = 0; i < g.cr_n; i++) if (g.cr_x[i] === x && g.cr_y[i] === y) return 1;
-  return podw_at(g.pod, x, y) >= 0 ? 1 : 0;
+  for (let i = 0; i < pl.cr_n; i++) if (pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
+  return podw_at(pl.pod, x, y) >= 0 ? 1 : 0;
 }
 
 // A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
@@ -79,6 +81,7 @@ export function night_her_check(g, at) {
 // The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her pod's row moves from the ground to the case) and returns 1: the take spends its light.
 // A second sleeper is refused with a line and nothing spent.
 export function night_her_confirm(g, at) {
+  const pl = game_here(g);
   const check = night_her_check(g, at);
   if (check === CHECK_ONE_SLEEPER) {
     game_events_clear(g);
@@ -91,14 +94,14 @@ export function night_her_confirm(g, at) {
     night_set_confirm(g.night, at);
     return 0;
   }
-  const id = g.pod.loika[at];
-  const ground = g.pod.ground[at];
-  const bx = g.pod.bx[at];
-  const by = g.pod.by[at];
+  const id = pl.pod.loika[at];
+  const ground = pl.pod.ground[at];
+  const bx = pl.pod.bx[at];
+  const by = pl.pod.by[at];
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
-  podw_remove(g.pod, at);
+  podw_remove(pl.pod, at);
   hold_pod_put_her(g.hold, g.hold.pod_n, ground, HOW_NIGHT, 1, id, bx, by);
   night_set_confirm(g.night, -1);
   game_emit(g, EV_TOOK_HER, id, 0);
@@ -119,6 +122,7 @@ export function night_dusk(g, until) {
 
 // Nightfall: every Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not here to close (she is made when he comes to her place; a later step keeps places apart).
 export function night_fall(g, lv, until) {
+  const pl = game_here(g);
   let fed = 0;
   let closed = 0;
   let first = NO_LOIKA;
@@ -128,15 +132,15 @@ export function night_fall(g, lv, until) {
     fed += 1;
     const i = creature_of(g, id);
     if (i < 0) continue;
-    let at = g.cr_y[i] * 64 + g.cr_x[i];
-    if (podw_at(g.pod, g.cr_x[i], g.cr_y[i]) >= 0) {
-      const free = free_around(g, lv, g.cr_x[i], g.cr_y[i]);
+    let at = pl.cr_y[i] * 64 + pl.cr_x[i];
+    if (podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) {
+      const free = free_around(g, lv, pl.cr_x[i], pl.cr_y[i]);
       if (free >= 0) at = free;
     }
     const x = at % 64;
     const y = (at / 64) | 0;
-    podw_put_her(g.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
-    podw_set_night(g.pod, g.pod.n - 1, g.days);
+    podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
+    podw_set_night(pl.pod, pl.pod.n - 1, g.days);
     game_cr_remove(g, i);
     game_emit(g, EV_CLOSED, id, 0);
     if (closed === 0) first = id;
@@ -161,9 +165,10 @@ function wake_here(g, lv, id, x, y) {
   night_woke_set(g.night, id);
 }
 
-// A pod of hers on this place's ground opens: she stands on its tile; `say` adds the message box's line when that is not her bed.
-function wake_pods(g, lv, say) {
-  const p = g.pod;
+// First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground of the place he stands in open and she stands on its tile.
+// `say` adds the message box's line when that is not her bed (said at first light, not on the later arrival).
+export function night_wake(g, lv, say) {
+  const p = game_here(g).pod;
   for (let i = 0; i < p.n;) {
     if (p.loika[i] === NO_LOIKA || p.night[i] >= g.days) { i += 1; continue; }
     const id = p.loika[i];
@@ -175,14 +180,4 @@ function wake_pods(g, lv, say) {
     wake_here(g, lv, id, x, y);
     if (moved && say) game_note_add(g, MSG_WOKE_SET, id, 0, NOTE_PRI_DAY, 0);
   }
-}
-
-// First light, in the place he stands in: the pods of hers lying here open (the line says so where she woke off her bed). A pod in another place waits: she is made there when he comes to it (night_arrive).
-export function night_wake(g, lv) {
-  wake_pods(g, lv, 1);
-}
-
-// He comes into a place: a pod of hers that lay here through a night he was away opens now, without a line (it was said, or not, at the first light that had gone by).
-export function night_arrive(g, lv) {
-  wake_pods(g, lv, 0);
 }

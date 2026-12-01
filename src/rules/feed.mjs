@@ -4,7 +4,7 @@
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { EAT_ACTIONS, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment } from '../state/game.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { day_part } from './day.mjs';
 
@@ -19,23 +19,25 @@ function in_sight(g, x, y) {
 
 // Every Loika of the place in sight is named, if she is not yet: in the order of the place's list.
 export function feed_name_sight(g) {
-  for (let i = 0; i < g.cr_n; i++) {
-    if (g.night.named[g.cr_id[i]]) continue;
-    if (in_sight(g, g.cr_x[i], g.cr_y[i]) && night_met_add(g.night, g.cr_id[i])) game_count_page(g);   // naming her is the first page of her record, which the end's tally counts
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (g.night.named[pl.cr_id[i]]) continue;
+    if (in_sight(g, pl.cr_x[i], pl.cr_y[i]) && night_met_add(g.night, pl.cr_id[i])) game_count_page(g);   // naming her is the first page of her record, which the end's tally counts
   }
 }
 
 // The check button in front of the Loika at place `i` of the list: with fruit in the hand and nothing fed her today, "Offer fruit". Fed already, or no fruit: the reference's "Keep still", a hold (a later step's), is here no act.
 export function feed_check(g, i) {
+  const pl = game_here(g);
   if (!g.carry) return CHECK_NONE;
-  if (g.night.fed[g.cr_id[i]]) return CHECK_NONE;
-  if (!in_sight(g, g.cr_x[i], g.cr_y[i])) return CHECK_NONE;
+  if (g.night.fed[pl.cr_id[i]]) return CHECK_NONE;
+  if (!in_sight(g, pl.cr_x[i], pl.cr_y[i])) return CHECK_NONE;
   return CHECK_OFFER;
 }
 
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the caller pays it).
 export function feed_offer(g, i) {
-  const id = g.cr_id[i];
+  const id = game_here(g).cr_id[i];
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);

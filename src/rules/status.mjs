@@ -1,6 +1,7 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui never calls a rule; it reads this.
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { day_part, day_level } from './day.mjs';
@@ -51,7 +52,7 @@ export function status_fill(out, g, lv) {
     out.mark_x = faced.x;
     out.mark_y = faced.y;
   }
-  out.walked = g.walked;
+  out.walked = game_here(g).walked;
   out.carry = g.carry;
   out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // the take-her-up confirm has the message box's place (the reference's chooser covers it)
   out.msg_a = g.msg_a;

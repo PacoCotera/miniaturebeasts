@@ -3,6 +3,7 @@
 // Whole numbers; pictures are palette numbers (store/holdart.mjs) and go through the light's table when there is one. world.mjs says which
 // are on lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { game_here } from '../state/game.mjs';
 import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { blit_raw } from './blit.mjs';
 
@@ -35,9 +36,10 @@ function outline_draw(view, cam, x0, y0) {
 
 // Pod i of the place's list.
 export function pod_draw(view, hart, g, i, cam, lut) {
-  const x0 = (g.pod.x[i] + APRON) * TILE;
-  const y0 = (g.pod.y[i] + APRON) * TILE;
-  if (g.pod.out[i]) outline_draw(view, cam, x0, y0);
-  const p = hart.pod_one[g.pod.ground[i]];
+  const pl = game_here(g);
+  const x0 = (pl.pod.x[i] + APRON) * TILE;
+  const y0 = (pl.pod.y[i] + APRON) * TILE;
+  if (pl.pod.out[i]) outline_draw(view, cam, x0, y0);
+  const p = hart.pod_one[pl.pod.ground[i]];
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x0 + POD_DX + p.dx, y0 + POD_DY + p.dy, p.pixels, 0, p.w, p.h, false, null, lut);
 }

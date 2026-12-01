@@ -8,7 +8,7 @@ import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from 
 import { sites_walkable } from './sites.mjs';
 import { creatures_enter, creatures_tick, creatures_rt_part, creatures_stand_at } from './creatures.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, game_slot_swap } from '../state/game.mjs';
+import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -115,15 +115,15 @@ test('arriving, each Loika stands where the reference puts her at dawn; the next
   const g = game_new();
   game_set_pos(g, 12, 25);
   creatures_enter(g, lv);
-  assert.equal(g.cr_n, 4);
-  assert.deepEqual([0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]), [[8, 19, 24], [9, 3, 5], [10, 13, 23], [11, 12, 1]]);
+  assert.equal(game_here(g).cr_n, 4);
+  assert.deepEqual([0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]), [[8, 19, 24], [9, 3, 5], [10, 13, 23], [11, 12, 1]]);
   game_light_spend(g, 50);   // the morning
-  const before = [g.cr_x[0], g.cr_y[0]];
+  const before = [game_here(g).cr_x[0], game_here(g).cr_y[0]];
   creatures_tick(g, lv, 0);
-  assert.ok(Math.abs(g.cr_x[0] - before[0]) + Math.abs(g.cr_y[0] - before[1]) <= 2 && (g.cr_x[0] !== before[0] || g.cr_y[0] !== before[1]), 'she took up to two steps');
+  assert.ok(Math.abs(game_here(g).cr_x[0] - before[0]) + Math.abs(game_here(g).cr_y[0] - before[1]) <= 2 && (game_here(g).cr_x[0] !== before[0] || game_here(g).cr_y[0] !== before[1]), 'she took up to two steps');
   for (let i = 0; i < 60; i++) creatures_tick(g, lv, 0);
-  assert.deepEqual([g.cr_x[0], g.cr_y[0]], [1, 20], 'Heron keeps the grass in the morning');
-  assert.equal(g.cr_go_tile[0], 20 * TILE_KEY + 1);
+  assert.deepEqual([game_here(g).cr_x[0], game_here(g).cr_y[0]], [1, 20], 'Heron keeps the grass in the morning');
+  assert.equal(game_here(g).cr_go_tile[0], 20 * TILE_KEY + 1);
 });
 
 test('a wild Loika stops the explorer\'s step, and the box says a Loika is there; it spends nothing', () => {
@@ -140,22 +140,22 @@ test('a wild Loika stops the explorer\'s step, and the box says a Loika is there
   assert.notEqual(MSG_BLOCK_LOIKA, MSG_NONE);
 });
 
-test('each place keeps its own Loikas: leaving puts them under the slot, coming back finds them where they were', () => {
+test('each place keeps its own Loikas: leaving keeps them in the place, coming back finds them where they were', () => {
   const lv = place_world();
   const g = game_new();
   game_set_pos(g, 12, 25);
-  g.slot = 0;
+  game_set_cell(g, 0, 0);
   creatures_enter(g, lv);
-  const stood = [0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]);
-  game_slot_swap(g, 0, 1, 0);   // into another place: it holds none yet
-  assert.equal(g.cr_n, 0);
+  const stood = [0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]);
+  game_set_cell(g, 1, 1);   // into another place: it holds none yet
+  assert.equal(game_here(g).cr_n, 0);
   game_cr_add(g, 7, 3, 3, 0, 100, 0);
-  game_slot_swap(g, 1, 0, 0);   // back: the first place's four stand as they stood
-  assert.equal(g.cr_n, 4);
-  assert.deepEqual([0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]), stood);
-  game_slot_swap(g, 0, 1, 0);
-  assert.equal(g.cr_n, 1);
-  assert.deepEqual([g.cr_id[0], g.cr_x[0], g.cr_y[0]], [7, 3, 3]);
+  game_set_cell(g, 0, 0);   // back: the first place's four stand as they stood
+  assert.equal(game_here(g).cr_n, 4);
+  assert.deepEqual([0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]), stood);
+  game_set_cell(g, 1, 1);
+  assert.equal(game_here(g).cr_n, 1);
+  assert.deepEqual([game_here(g).cr_id[0], game_here(g).cr_x[0], game_here(g).cr_y[0]], [7, 3, 3]);
 });
 
 test('a Loika walks round another that stands in her way, and waits when there is no way round', () => {
@@ -178,9 +178,9 @@ test('a Loika walks round another that stands in her way, and waits when there i
   for (let i = 0; i < 4; i++) { game_cr_haunts(g, a, i, 0); game_cr_haunts(g, b, i, 0); }
   for (let i = 0; i < 12; i++) {
     creatures_tick(g, lv, 0);
-    assert.ok(g.cr_x[a] < g.cr_x[b], 'she never passes through her: tick ' + i);
+    assert.ok(game_here(g).cr_x[a] < game_here(g).cr_x[b], 'she never passes through her: tick ' + i);
   }
-  assert.equal(g.cr_x[b], 10, 'the one ahead is at the haunt');
-  assert.equal(g.cr_x[a], 9, 'and the one behind has the nearest free tile, beside her');
-  assert.equal(g.cr_y[a], 2);
+  assert.equal(game_here(g).cr_x[b], 10, 'the one ahead is at the haunt');
+  assert.equal(game_here(g).cr_x[a], 9, 'and the one behind has the nearest free tile, beside her');
+  assert.equal(game_here(g).cr_y[a], 2);
 });

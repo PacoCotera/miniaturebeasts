@@ -6,6 +6,7 @@
 import {
   VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, PEEK_MARK,
 } from '../data/walk.mjs';
+import { game_here } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { ground_draw } from './ground.mjs';
 import { blit_rle } from './blit.mjs';
@@ -46,7 +47,7 @@ function chunk_things(set, cx, cy) {
 // Is tile (x, y) of the place in realm cell `cell` lifted? In the place in play a tile no Call could ever reach is shown plainly too;
 // a place next door shows only what was lifted there.
 function tile_lifted(g, lv, cell, x, y) {
-  const lifted = (g.cell_seen[cell * PLACE_MAX_H + y] >>> x) & 1;
+  const lifted = (g.place[cell].seen[y] >>> x) & 1;
   return cell === g.cell ? lifted | (lv.veilable[y * lv.grid.w + x] ^ 1) : lifted;
 }
 
@@ -103,13 +104,14 @@ function take_mark(view, x0, y0, Tp, tx, ty, colour) {
 
 // What is still there to take in the place in play: a bush with fruit, a pod lying; each where its tile is lifted.
 function take_marks(view, g, lv, x0, y0, Tp, colour) {
+  const pl = game_here(g);
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_BUSH && !g.bare[s] && tile_lifted(g, lv, g.cell, lv.feat_x[s], lv.feat_y[s])) {
+    if (lv.feat_kind[s] === FEAT_BUSH && !pl.bare[s] && tile_lifted(g, lv, g.cell, lv.feat_x[s], lv.feat_y[s])) {
       take_mark(view, x0, y0, Tp, lv.feat_x[s], lv.feat_y[s], colour);
     }
   }
-  for (let i = 0; i < g.pod.n; i++) {
-    if (tile_lifted(g, lv, g.cell, g.pod.x[i], g.pod.y[i])) take_mark(view, x0, y0, Tp, g.pod.x[i], g.pod.y[i], colour);
+  for (let i = 0; i < pl.pod.n; i++) {
+    if (tile_lifted(g, lv, g.cell, pl.pod.x[i], pl.pod.y[i])) take_mark(view, x0, y0, Tp, pl.pod.x[i], pl.pod.y[i], colour);
   }
 }
 

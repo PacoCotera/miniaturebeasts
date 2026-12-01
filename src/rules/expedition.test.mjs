@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { expedition_start, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
-import { game_new, game_set_cursor, game_seen_at } from '../state/game.mjs';
+import { game_new, game_set_cursor, game_seen_at, game_here, game_set_bare, game_light_spend } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
@@ -13,16 +13,16 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { COST_MAP_STEP } from '../data/day.mjs';
+import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
 import { WORD_RANGE } from '../data/words.mjs';
 
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
 
-// An open w x h place; walls: tiles of kind 1; water: tiles of kind 5; rim: [x, y, bit] rim steps.
-function place(w, h, walls, water, rim) {
+// An open w x h place; walls: tiles of kind 1; water: tiles of kind 5; rim: [x, y, bit] rim steps; feats: the baked features ({ kind: 'b', id: 'b1', x, y } for a bush).
+function place(w, h, walls, water, rim, feats) {
   const tiles = new Uint8Array(w * h);
   for (const [x, y] of walls || []) tiles[y * w + x] = 1;
   for (const [x, y] of water || []) tiles[y * w + x] = T_WATER;
@@ -30,7 +30,7 @@ function place(w, h, walls, water, rim) {
   for (const [x, y, dir] of rim || []) rimSteps[y * w + x] |= 1 << dir;
   const grid = {
     w, h, tiles, rimSteps, reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h),
-    feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
+    feats: feats || [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
   };
   return level_make(grid, blocked);
 }
@@ -165,13 +165,13 @@ test('each place keeps its own veil: what was lifted in the place he left is sti
   const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
   const g = started(w);
   while (g.x < 7) expedition_press(g, w, ACT_RIGHT);
-  const here = Array.from(g.seen);
+  const here = Array.from(game_here(g).seen);
   assert.ok(here.some((r) => r !== 0));
   expedition_press(g, w, ACT_RIGHT);
   assert.equal(game_seen_at(g, 7, g.y), 0);   // place 6 has only the lift of the way in round (0, y)
   assert.equal(game_seen_at(g, 0, g.y), 1);
   expedition_press(g, w, ACT_LEFT);
-  for (let y = 0; y < 8; y++) assert.equal((g.seen[y] & here[y]) >>> 0, here[y] >>> 0);   // everything lifted before still is
+  for (let y = 0; y < 8; y++) assert.equal((game_here(g).seen[y] & here[y]) >>> 0, here[y] >>> 0);   // everything lifted before still is
 });
 
 test('a step off the edge toward a cell the game does not hold, or past the range, is refused with its words and costs nothing', () => {
@@ -229,11 +229,11 @@ test('the Call at the edge lifts the veil of the cell next door and says so; a C
   const w = world_made([[5, place(14, 14)], [6, place(14, 14)]]);
   const g = started(w);
   while (g.x < 13) expedition_press(g, w, ACT_RIGHT);
-  const before = Array.from(g.cell_seen.subarray(6 * 32, 6 * 32 + 14));
+  const before = Array.from(g.place[6].seen.subarray(0, 14));
   assert.ok(before.every((r) => r === 0));
   expedition_press(g, w, ACT_CALL);
   assert.equal(g.msg_kind, MSG_NEXT_DOOR);
-  const lifted = Array.from(g.cell_seen.subarray(6 * 32, 6 * 32 + 14));
+  const lifted = Array.from(g.place[6].seen.subarray(0, 14));
   assert.ok(lifted.some((r) => r !== 0));
   assert.equal((lifted[g.y] & 1) !== 0, true);   // the tile across the edge, on his row
   assert.equal(g.rev[6], 1);
@@ -252,4 +252,54 @@ test('pressing an arrow in a place that is not at its edge walks as the place do
   expedition_press(g, w, ACT_CALL);
   assert.equal(g.calls, 1);
   assert.equal(g.phase, PHASE_PLACE);
+});
+
+// Two places side by side, a bush low in the first one (a tile off the row he walks along).
+function bush_world() {
+  const bush = [{ kind: 'b', id: 'b1', x: 6, y: 12 }];
+  return world_made([[5, place(14, 14, [], [], [], bush)], [6, place(14, 14)]]);
+}
+
+// He walks along his row to the edge and across it (one press more), into the next place.
+function cross_over(g, w, act) {
+  const cell = g.cell;
+  for (let i = 0; i < 40 && g.cell === cell; i++) expedition_press(g, w, act);
+}
+
+test('a bush picked in one place bears again when a night passes while he is in another: the place is turned when he comes back', () => {
+  const w = bush_world();
+  const g = started(w);
+  assert.equal(g.cell, 5);
+  game_set_bare(g, g.slot, 0, 1);                        // the bush of the first place is picked
+  cross_over(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  game_light_spend(g, DAY_LIGHT - 1 - g.spent);
+  expedition_press(g, w, ACT_UP);                        // the night passes here, in the second place
+  assert.equal(g.days, 1);
+  assert.equal(g.msg_kind, MSG_NEW_DAY);
+  assert.equal(g.place[5].bare[0], 1);                   // the first place waits, as he left it
+  expedition_press(g, w, ACT_UP);
+  assert.equal(g.msg_kind, MSG_TURN_FRUIT);              // the turn's line counts the bush that bears again
+  assert.equal(g.msg_a, 1);
+  cross_over(g, w, ACT_LEFT);
+  assert.equal(g.cell, 5);
+  assert.equal(g.place[5].bare[0], 0);
+  assert.equal(g.place[5].turned, 1);
+});
+
+test('a bush picked in one place stays bare when he crosses and comes back the same day, and a place turned once is not turned again', () => {
+  const w = bush_world();
+  const g = started(w);
+  game_set_bare(g, g.slot, 0, 1);
+  cross_over(g, w, ACT_RIGHT);
+  cross_over(g, w, ACT_LEFT);
+  assert.equal(g.cell, 5);
+  assert.equal(g.place[5].bare[0], 1);                   // no night has passed: nothing bears
+  game_light_spend(g, DAY_LIGHT - 1 - g.spent);
+  expedition_press(g, w, ACT_UP);                        // the night passes in the first place itself
+  assert.equal(g.place[5].bare[0], 0);
+  game_set_bare(g, g.slot, 0, 1);                        // picked again on the new day
+  cross_over(g, w, ACT_RIGHT);
+  cross_over(g, w, ACT_LEFT);
+  assert.equal(g.place[5].bare[0], 1);                   // crossing back the same day does not turn it again
 });

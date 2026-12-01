@@ -1,6 +1,6 @@
 // The end of an expedition as rules: where it may be ended, what it will do with the hold, the tally "Brought home" and how it counts up, and the end itself: the hold sealed as one crate into the Bay, or why not.
 // The reference's canSend, sealBranch, tallyTotals, tallyShown and endExpedition('sent') (index.html sections 9 and the Case, commit f901589), in whole numbers. Writes only through state/; events out: EV_ENDED.
-import { PHASE_MAP, PHASE_PLACE, PLACES_MAX, REACH_MAX, MAP_W } from '../data/expedition.mjs';
+import { PHASE_MAP, PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
   PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS,
@@ -8,7 +8,7 @@ import {
 } from '../data/end.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
-import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp } from '../state/game.mjs';
+import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here } from '../state/game.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { free_around } from './night.mjs';
@@ -52,7 +52,7 @@ export function end_far(g) {
 // The places he has been in (the reference's ex.entered).
 export function end_places(g) {
   let n = 0;
-  for (let i = 0; i < PLACES_MAX; i++) n += g.entered[i];
+  for (let i = 0; i < MAP_CELLS; i++) n += g.place[i].entered;
   return n;
 }
 
@@ -117,15 +117,15 @@ function reach_counts(g, w, out) {
     const cell = realm.reach[at * REACH_MAX + k];
     const slot = world_slot(w, cell);
     if (slot < 0 || !g.been[cell]) continue;
-    if ((slot === g.slot ? g.walked : g.slot_walked[slot]) !== 0) out.found += 1;
+    if (g.place[slot].walked !== 0) out.found += 1;
   }
 }
 
 // The highest tier of the places he has been in (the reference's walkTier).
 function walk_tier(g, w) {
   let tier = 0;
-  for (let i = 0; i < PLACES_MAX; i++) {
-    if (g.entered[i] === 0) continue;
+  for (let i = 0; i < MAP_CELLS; i++) {
+    if (g.place[i].entered === 0) continue;
     const t = GROUND_TIER[w.lv[i].ground];
     if (t > tier) tier = t;
   }
@@ -139,7 +139,7 @@ function leave_sleeper(g, w) {
   const at = end_sleeper(g.hold);
   if (at < 0) return;
   const id = g.hold.pod_loika[at];
-  const p = g.pod_of[g.slot];
+  const p = game_here(g).pod;
   let x = g.hold.pod_bx[at];
   let y = g.hold.pod_by[at];
   if (g.phase === PHASE_PLACE) {

@@ -3,24 +3,25 @@
 // A record the page wrote has them already. Whatever the record's screen was, the game goes on from it.
 import { PHASE_START } from '../data/expedition.mjs';
 import { restore_load, restore_tokens } from '../state/restore.mjs';
-import { game_cr_swap, game_cr_made } from '../state/game.mjs';
+import { game_set_cell, game_cr_made } from '../state/game.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { creatures_enter } from './creatures.mjs';
 
-// The Loikas of every place the old save has been in, made and stood where its tokens say; the lists end up showing the place he is in (the first slot when he is on a map).
+// The Loikas of every place the old save has been in, made and stood where its tokens say. The creatures are made into the place the game stands in, so the game stands in each of them in turn
+// and ends where it began.
 function make_old_places(rec, g, w) {
-  const here = g.slot;
-  let at = here >= 0 ? here : 0;
-  for (let s = 0; s < w.n; s++) {
-    if (g.slot_cr_made[s] || !rec.into[w.cell[s]] || !w.lv[s].cw) continue;
-    game_cr_swap(g, at, s);
-    at = s;
+  const cell = g.cell;
+  const slot = g.slot;
+  for (let k = 0; k < w.n; k++) {
+    const s = w.cell[k];
+    if (g.place[s].cr_made || !rec.into[s] || !w.lv[s].cw) continue;
+    game_set_cell(g, s, s);
     creatures_enter(g, w.lv[s]);
     game_cr_made(g, s);
-    restore_tokens(rec, g, w.cell[s]);
+    restore_tokens(rec, g, s);
   }
-  game_cr_swap(g, at, here >= 0 ? here : 0);
+  game_set_cell(g, cell, slot);
 }
 
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.

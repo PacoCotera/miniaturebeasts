@@ -1,22 +1,51 @@
 // The world turn at the day's end (the reference's nightPasses and worldTurn, as far as the places held here reach): the light is spent, the night passes, a new day starts at dawn where the explorer stands.
 // Every picked bush bears again; nobody is fed in the new day; a pod of a Loika's on the ground opens (rules/night.mjs) and her day goes on; "Night passed" and the turn's line are the notes of the press.
-// Writes only through state/. Not here: the creatures roaming between places, a bloom, young arriving, the storm's marks and the herd lines they make: nothing outside the places held exists to roam in (see DECISIONS.md).
+// One scheme turns a place (turn_place): the place he stands in is turned when the night passes, and a place that was left behind is turned when he comes back to it, if its stamp (g.place[slot].turned)
+// is behind the days that have passed. Writes only through state/. Not here: the creatures roaming between places, a bloom, young arriving, the storm's marks and the herd lines they make: nothing outside the places held exists to roam in (see DECISIONS.md).
 import { PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
-import { game_day_turn, game_set_bare, game_note_add, game_emit } from '../state/game.mjs';
+import { game_day_turn, game_set_bare, game_place_turned, game_place, game_note_add, game_emit } from '../state/game.mjs';
+import { PLACE_RECS } from '../data/expedition.mjs';
+import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
 import { night_wake } from './night.mjs';
 
+// The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with the line where she woke off her bed). Returns how many of its bushes were bare.
+export function turn_place(g, lv, slot, say) {
+  const bare = game_place(g, slot).bare;
+  let borne = 0;
+  for (let f = 0; f < lv.feat_n; f++) {
+    borne += bare[f];
+    game_set_bare(g, slot, f, 0);
+  }
+  night_wake(g, lv, say);
+  game_place_turned(g, slot, g.days);
+  return borne;
+}
+
+// He comes into a place: if nights have passed since it was turned, it is turned now, without a line (it was said, or not, at the first light that had gone by).
+export function turn_arrive(g, lv, slot) {
+  if (game_place(g, slot).turned < g.days) turn_place(g, lv, slot, 0);
+}
+
+// The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left behind on an earlier day was counted by that night's line;
+// its bushes bear again when he comes back to it.
+function turn_borne(g) {
+  let borne = 0;
+  for (let c = 0; c < PLACE_RECS; c++) {
+    const p = g.place[c];
+    if (p.turned !== g.days) continue;
+    for (let f = 0; f < FEAT_MAX; f++) borne += p.bare[f];
+  }
+  return borne;
+}
+
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then the turn's line.
 export function turn_pass(g, lv) {
-  let borne = 0;
-  for (let s = 0; s < lv.feat_n; s++) {
-    borne += g.bare[s];
-    game_set_bare(g, s, 0);
-  }
+  const borne = turn_borne(g);
   game_day_turn(g);
   night_fed_clear(g.night);
-  night_wake(g, lv);
+  turn_place(g, lv, g.slot, 1);
   game_note_add(g, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
   if (borne > 0) game_note_add(g, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);   // the turn's line: the world turn says what changed, or that nothing did
   else game_note_add(g, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);

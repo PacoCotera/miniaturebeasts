@@ -3,6 +3,7 @@
 // notes in it) and the day's numbers: the light spent, the part of day, the light level the clock gives the place, the days passed.
 // usage: node parity/check-core-2.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
@@ -55,8 +56,8 @@ for (const path of replays) {
   // the first difference is reported; ALL=1 lists every one
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   status_fill(st, g, lv);
-  const start_seen = doc.start.rows.every((r, y) => (r >>> 0) === g.seen[y]);
-  if (!start_seen) said('start seen rows', -1, 'start', doc.start.rows, Array.from(g.seen));
+  const start_seen = doc.start.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y]);
+  if (!start_seen) said('start seen rows', -1, 'start', doc.start.rows, Array.from(game_here(g).seen));
   let since_edge = 0;
   doc.steps.forEach((s, i) => {
     press_action(g, lv, keys_action(KEYS[s.key]));
@@ -64,14 +65,14 @@ for (const path of replays) {
     const walking = s.key !== 'call' && s.key !== 'confirm';
     const tile_ok = g.x === s.x && g.y === s.y && (!walking || g.last_why === why_code(s.why));
     if (tile_ok) tally.tile += 1; else said('tile', i, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
-    const rows_ok = s.rows.every((r, y) => (r >>> 0) === g.seen[y]) && g.seen.length >= s.rows.length;
-    if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(g.seen));
+    const rows_ok = s.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y]) && game_here(g).seen.length >= s.rows.length;
+    if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(game_here(g).seen));
     if (g.spent === s.spent) tally.light += 1; else said('light spent', i, s.key, s.spent, g.spent);
     if (st.part === PARTS[s.part]) tally.part += 1; else said('part of day', i, s.key, s.part, st.part);
     if (st.level === s.level) tally.level += 1; else said('light level', i, s.key, s.level, st.level);
     if (g.days === s.days) tally.days += 1; else said('days passed', i, s.key, s.days, g.days);
-    if (!!g.walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, g.walked);
-    if ((s.carry === 'fruit') === !!g.carry && s.bare === !!g.bare[0]) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, g.bare[0]]);
+    if (!!game_here(g).walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, game_here(g).walked);
+    if ((s.carry === 'fruit') === !!g.carry && s.bare === !!game_here(g).bare[0]) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, game_here(g).bare[0]]);
     // the check label is compared where the rewrite has one: the reference's other labels (Keep still, Turn, Put down) are acts of later steps
     const label = lines_check(st);
     if (label === '' || label === s.ok) tally.label += 1; else said('check label', i, s.key, s.ok, label);

@@ -7,7 +7,7 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
-import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made } from '../state/game.mjs';
+import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made, game_here } from '../state/game.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
@@ -38,7 +38,8 @@ export function creatures_rt_part(spent, late_dusk) {
 
 // ---------- who stands where ----------
 function creature_at(g, x, y, self) {
-  for (let i = 0; i < g.cr_n; i++) if (i !== self && g.cr_x[i] === x && g.cr_y[i] === y) return 1;
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) if (i !== self && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
   return 0;
 }
 
@@ -49,9 +50,10 @@ export function creatures_stand_at(g, x, y) {
 
 // The reference's canStand for a Loika at place `self` (-1 for none yet): the tile is in the place, not blocked, no set piece, no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is crossed from where she is.
 function can_stand(g, lv, self, x, y) {
+  const pl = game_here(g);
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
-  if (self >= 0 && sites_rim_refuses(lv, g.cr_x[self], g.cr_y[self], x, y)) return 0;
+  if (self >= 0 && sites_rim_refuses(lv, pl.cr_x[self], pl.cr_y[self], x, y)) return 0;
   const t = grid.tiles[y * grid.w + x];
   if (lv.blocked[t] || level_feat_at(lv, x, y) >= 0 || creature_at(g, x, y, self) || (g.x === x && g.y === y)) return 0;
   return sites_no_stand(t) ? 0 : 1;
@@ -69,16 +71,17 @@ function haunt_free(ctx, x, y) {
 }
 
 function doings_of(g, i, d) {
-  d.wary = g.cr_wary[i];
-  d.drive = g.cr_drive[i];
-  d.late = g.cr_late[i];
+  const pl = game_here(g);
+  d.wary = pl.cr_wary[i];
+  d.drive = pl.cr_drive[i];
+  d.late = pl.cr_late[i];
 }
 
 // The tile her routine has her at in the routine part rt: the stand tile of the haunt she keeps then, or -1.
 function routine_spot(g, lv, cw, i, rt) {
   doings_of(g, i, DOINGS);
   const slot = haunts_slot(DOINGS, rt);
-  const site = g.cr_hs[i * SLOT_N + slot];
+  const site = game_here(g).cr_hs[i * SLOT_N + slot];
   FREE_CTX.g = g;
   FREE_CTX.lv = lv;
   FREE_CTX.self = i;
@@ -113,7 +116,7 @@ export function creatures_enter(g, lv) {
 
 // The explorer comes into a place: the first time, its wild Loikas are made and placed; after that they are where he left them (the reference keeps a place's creatures for the whole expedition).
 export function creatures_arrive(g, lv) {
-  if (!lv.cw || g.slot_cr_made[g.slot]) return;
+  if (!lv.cw || game_here(g).cr_made) return;
   creatures_enter(g, lv);
   game_cr_made(g, g.slot);
 }
@@ -143,39 +146,42 @@ function take_step(g, i, x, y, dx) {
 
 // A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way, never onto the tile just left until three waits have passed.
 function step_toward(g, lv, i, tx, ty) {
-  const here = manhattan(g.cr_x[i], g.cr_y[i], tx, ty);
-  const r = dice_draw_isiii(lv.cw.seed, 'st', g.cr_id[i], g.cr_acts, 0) % 4;
+  const pl = game_here(g);
+  const here = manhattan(pl.cr_x[i], pl.cr_y[i], tx, ty);
+  const r = dice_draw_isiii(lv.cw.seed, 'st', pl.cr_id[i], g.cr_acts, 0) % 4;
   let bx = -1;
   let by = -1;
   let bdx = 0;
   let bd = here;
   for (let k = 0; k < 4; k++) {
     const d = (k + r) % 4;
-    const x = g.cr_x[i] + DX[d];
-    const y = g.cr_y[i] + DY[d];
+    const x = pl.cr_x[i] + DX[d];
+    const y = pl.cr_y[i] + DY[d];
     const dist = manhattan(x, y, tx, ty);
     if (dist < bd && can_stand(g, lv, i, x, y)) { bd = dist; bx = x; by = y; bdx = DX[d]; }
   }
   for (let k = 0; k < 4 && bx < 0; k++) {
     const d = (k + r) % 4;
-    const x = g.cr_x[i] + DX[d];
-    const y = g.cr_y[i] + DY[d];
-    if (manhattan(x, y, tx, ty) <= here + 1 && can_stand(g, lv, i, x, y) && (!(g.cr_px[i] === x && g.cr_py[i] === y) || g.cr_held[i] >= HELD_GREEDY)) { bx = x; by = y; bdx = DX[d]; }
+    const x = pl.cr_x[i] + DX[d];
+    const y = pl.cr_y[i] + DY[d];
+    const back = pl.cr_px[i] === x && pl.cr_py[i] === y;   // the tile she left last
+    if (manhattan(x, y, tx, ty) <= here + 1 && can_stand(g, lv, i, x, y) && (!back || pl.cr_held[i] >= HELD_GREEDY)) { bx = x; by = y; bdx = DX[d]; }
   }
-  if (bx < 0) { game_cr_held(g, i, g.cr_held[i] + 1); return; }
+  if (bx < 0) { game_cr_held(g, i, pl.cr_held[i] + 1); return; }
   take_step(g, i, bx, by, bdx);
 }
 
 // The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
 function path_next(g, lv, i, f) {
+  const pl = game_here(g);
   const w = lv.grid.w;
-  const here = f[g.cr_y[i] * w + g.cr_x[i]];
+  const here = f[pl.cr_y[i] * w + pl.cr_x[i]];
   let best = -1;
   let bd = here;
   if (here > 0) {
     for (let k = 0; k < 4; k++) {
-      const x = g.cr_x[i] + DX[k];
-      const y = g.cr_y[i] + DY[k];
+      const x = pl.cr_x[i] + DX[k];
+      const y = pl.cr_y[i] + DY[k];
       if (x < 0 || y < 0 || x >= w || y >= lv.grid.h) continue;
       const v = f[y * w + x];
       if (v >= 0 && v < bd && can_stand(g, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
@@ -186,33 +192,34 @@ function path_next(g, lv, i, f) {
 
 // Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and she waits for what stands in the only way.
 function path_step_toward(g, lv, i, tx, ty, n) {
+  const pl = game_here(g);
   const w = lv.grid.w;
   const cw = lv.cw;
   for (let k = 0; k < n; k++) {
-    if (g.cr_x[i] === tx && g.cr_y[i] === ty) return;
+    if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
     const d = field_for(cw, lv, tx, ty);
-    const here = d[g.cr_y[i] * w + g.cr_x[i]];
+    const here = d[pl.cr_y[i] * w + pl.cr_x[i]];
     if (here < 0) { step_toward(g, lv, i, tx, ty); continue; }
     cw.shut.fill(0);
-    for (let j = 0; j < g.cr_n; j++) cw.shut[g.cr_y[j] * w + g.cr_x[j]] = 1;
+    for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * w + pl.cr_x[j]] = 1;
     cw.shut[g.y * w + g.x] = 1;
-    cw.shut[g.cr_y[i] * w + g.cr_x[i]] = 0;
+    cw.shut[pl.cr_y[i] * w + pl.cr_x[i]] = 0;
     cw.shut[ty * w + tx] = 0;
     let shut_n = 0;
     for (let j = 0; j < w * lv.grid.h; j++) shut_n += cw.shut[j];
     let f = d;
     if (shut_n > 0) {
       sites_field(lv, tx, ty, cw.shut, cw.scratch);
-      const there = cw.scratch[g.cr_y[i] * w + g.cr_x[i]];
+      const there = cw.scratch[pl.cr_y[i] * w + pl.cr_x[i]];
       if (there >= 0 && there <= here + DETOUR_MAX) f = cw.scratch;
     }
     const best = path_next(g, lv, i, f);
     if (best < 0) {
-      game_cr_held(g, i, g.cr_held[i] + 1);
-      if (g.cr_held[i] >= HELD_GREEDY) step_toward(g, lv, i, tx, ty);
+      game_cr_held(g, i, pl.cr_held[i] + 1);
+      if (pl.cr_held[i] >= HELD_GREEDY) step_toward(g, lv, i, tx, ty);
       return;
     }
-    take_step(g, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - g.cr_x[i]));
+    take_step(g, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
   }
 }
 
@@ -220,20 +227,21 @@ function path_step_toward(g, lv, i, tx, ty, n) {
 // Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is. Called after the clock has moved.
 // `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
 export function creatures_tick(g, lv, turned) {
+  const pl = game_here(g);
   const cw = lv.cw;
   game_cr_act(g);
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
-  for (let i = 0; i < g.cr_n; i++) {
-    if (night_woke_take(g.night, g.cr_id[i])) continue;   // her pod opened in this press: her routine starts with the next action
-    if (g.night.eat[g.cr_id[i]] > 0) { night_eat_tick(g.night, g.cr_id[i]); continue; }   // she stands eating
-    if (g.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
-    const t = g.cr_go_tile[i];
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (night_woke_take(g.night, pl.cr_id[i])) continue;   // her pod opened in this press: her routine starts with the next action
+    if (g.night.eat[pl.cr_id[i]] > 0) { night_eat_tick(g.night, pl.cr_id[i]); continue; }   // she stands eating
+    if (pl.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
+    const t = pl.cr_go_tile[i];
     if (t < 0) continue;
     const tx = t % TILE_KEY;
     const ty = (t / TILE_KEY) | 0;
-    if (g.cr_x[i] !== tx || g.cr_y[i] !== ty) {
+    if (pl.cr_x[i] !== tx || pl.cr_y[i] !== ty) {
       path_step_toward(g, lv, i, tx, ty, LOIKA_PACE);
-      if (tx !== g.cr_x[i]) game_cr_face(g, i, Math.sign(tx - g.cr_x[i]));
+      if (tx !== pl.cr_x[i]) game_cr_face(g, i, Math.sign(tx - pl.cr_x[i]));
     }
   }
 }

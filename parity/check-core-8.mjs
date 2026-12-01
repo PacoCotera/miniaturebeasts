@@ -5,6 +5,7 @@
 // at ease on her routine before and after it, as step 5's check does; the rest are counted apart. With RELOAD=1 the game is written to bytes and read back into a new game before every press.
 // usage: node parity/check-core-8.mjs <old save file> <replay.json>      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
+import { game_here } from '../src/state/game.mjs';
 import { save_convert } from '../src/store/save/convert.mjs';
 import { save_new } from '../src/store/save/record.mjs';
 import { codec_write, codec_read } from '../src/store/save/codec.mjs';
@@ -58,9 +59,9 @@ const same = (what, at, want, got) => { tally.fields += 1; if (JSON.stringify(wa
 function mine() {
   const lv = w.lv[g.slot];
   const bare = [];
-  for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH) bare.push(g.bare[f] === 1);
+  for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH) bare.push(game_here(g).bare[f] === 1);
   const cells = (list) => Array.from(list).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
-  return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(g.seen.subarray(0, lv.grid.h)), walked: g.walked === 1, carry: g.carry ? 'fruit' : '',
+  return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(game_here(g).seen.subarray(0, lv.grid.h)), walked: game_here(g).walked === 1, carry: g.carry ? 'fruit' : '',
     cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), actions: g.cr_acts };
 }
 
@@ -83,7 +84,7 @@ function compare(at, s, base) {
   same('the Calls', at, s.calls - base.calls, g.calls);
 }
 
-const index = (id) => { for (let i = 0; i < g.cr_n; i++) if (g.cr_id[i] === id) return i; return -1; };
+const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
 // the Loikas of the place stood where the reference has them (id, tile, facing, waiting)
 function stand(list) {
   for (const c of list) {
@@ -99,7 +100,7 @@ const loikas = (list) => list.filter((c) => c.sp === 0);   // the rewrite holds 
 const start = { ...doc.start, cr: loikas(doc.start.cr) };
 const base = { crossings: start.crossings, calls: start.calls };
 compare('start', start, base);
-for (const c of start.cr) { tally.creatures += 1; const i = index(c.id); if (i >= 0 && g.cr_x[i] === c.x && g.cr_y[i] === c.y) tally.creatures_ok += 1; }
+for (const c of start.cr) { tally.creatures += 1; const i = index(c.id); if (i >= 0 && game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.creatures_ok += 1; }
 let prev = start;
 let crossings0 = 0;
 doc.steps.forEach((s0, n) => {
@@ -115,7 +116,7 @@ doc.steps.forEach((s0, n) => {
   compare(at, s, base);
   const busy = s.cr.some((c) => { const b = prev.cr.find((q) => q.id === c.id); return !routine(c) || !b || !routine(b); });
   if (busy) tally.busy += 1; else tally.quiet += 1;
-  if (!busy && s.place === prev.place) for (const c of s.cr) { tally.creatures += 1; const i = index(c.id); if (i >= 0 && g.cr_x[i] === c.x && g.cr_y[i] === c.y) tally.creatures_ok += 1; }
+  if (!busy && s.place === prev.place) for (const c of s.cr) { tally.creatures += 1; const i = index(c.id); if (i >= 0 && game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.creatures_ok += 1; }
   prev = s;
 });
 const n = doc.steps.length;

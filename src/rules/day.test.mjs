@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { day_part, day_to_next, day_level, day_spend } from './day.mjs';
 import { press_action } from './press.mjs';
-import { game_new, game_set_pos, game_set_facing } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import {
   DAY_LIGHT, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, COST_STEP,
@@ -140,7 +140,7 @@ test('the fruit line is said once ever; a louder note keeps it unspent', () => {
   press_action(g, lv, ACT_DOWN);
   press_action(g, lv, ACT_DOWN);
   press_action(g, lv, ACT_DOWN);
-  assert.equal(g.bare[0], 1);
+  assert.equal(game_here(g).bare[0], 1);
   assert.equal(g.carry, 1);
 });
 
@@ -151,14 +151,14 @@ test('the 600th light ends the day: a new day at dawn, every picked bush bears a
   game_set_facing(g, DIR_UP);
   press_action(g, lv, ACT_CALL);
   press_action(g, lv, ACT_CONFIRM);
-  assert.equal(g.bare[0], 1);
+  assert.equal(game_here(g).bare[0], 1);
   assert.equal(g.carry, 1);
   assert.equal(g.msg_kind, MSG_TOOK_FRUIT);
   light(g, DAY_LIGHT - 1 - g.spent);
   press_action(g, lv, ACT_DOWN);
   assert.equal(g.spent, 0);
   assert.equal(g.days, 1);
-  assert.equal(g.bare[0], 0);
+  assert.equal(game_here(g).bare[0], 0);
   assert.equal(g.carry, 1);              // what is in the hand stays
   assert.equal(g.msg_kind, MSG_NEW_DAY);
   assert.equal(g.msg_a, PART_DAWN);
@@ -189,8 +189,8 @@ test('at night a Call reaches four tiles, not seven', () => {
   light(night, 560);
   press_action(day, lv, ACT_CALL);
   press_action(night, lv, ACT_CALL);
-  const count = (g) => g.seen.reduce((n, row) => n + row.toString(2).split('1').length - 1, 0);
+  const count = (g) => game_here(g).seen.reduce((n, row) => n + row.toString(2).split('1').length - 1, 0);
   assert.ok(count(night) < count(day));
-  assert.equal(night.seen[15 - CALL_R_NIGHT - 1] & (1 << 15), 0);
-  assert.notEqual(night.seen[15 - CALL_R_NIGHT] & (1 << 15), 0);
+  assert.equal(game_here(night).seen[15 - CALL_R_NIGHT - 1] & (1 << 15), 0);
+  assert.notEqual(game_here(night).seen[15 - CALL_R_NIGHT] & (1 << 15), 0);
 });

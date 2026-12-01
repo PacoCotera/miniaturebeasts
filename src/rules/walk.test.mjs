@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { walk_check, walk_press, walk_arrive } from './walk.mjs';
-import { game_new, game_set_pos } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
 import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED } from '../data/codes.mjs';
@@ -81,7 +81,7 @@ test('a bush blocks the step, and says so: "In the way" when seen, the veil line
   assert.equal(g.msg_kind, MSG_BLOCK_THING);
   const g2 = game_new();
   game_set_pos(g2, 1, 0);
-  g2.seen.fill(0);
+  game_here(g2).seen.fill(0);
   lv.veilable.fill(1);
   walk_press(g2, lv, DIR_RIGHT);   // a step is refused before any lift: the bush stands under the veil
   assert.equal(g2.msg_kind, MSG_BLOCK_VEILED);

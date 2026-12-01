@@ -6,8 +6,7 @@ import {
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit,
-} from '../state/game.mjs';
+  game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { COST_TAKE } from '../data/day.mjs';
 import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
@@ -30,15 +29,16 @@ const front = front_new();
 // What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into a free hand; a slab is pushed,
 // a pod is taken when a cradle is free, and what a pushed slab left is taken.
 export function finds_action(g, lv) {
+  const pl = game_here(g);
   front_find(g, lv, front);
   if (front.kind === FRONT_NONE) return CHECK_NONE;
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
-  if (front.kind === FRONT_POD && g.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
+  if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
-  if (g.bare[front.slot]) return CHECK_NONE;
+  if (pl.bare[front.slot]) return CHECK_NONE;
   return g.carry ? CHECK_FULL : CHECK_PICK;
 }
 
@@ -70,7 +70,7 @@ export function finds_confirm(g, lv) {
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
-  game_set_bare(g, slot, 1);
+  game_set_bare(g, g.slot, slot, 1);
   game_set_carry(g, 1);
   game_set_msg(g, MSG_TOOK_FRUIT, 0, 0);
   game_emit(g, EV_TOOK, FEAT_BUSH, slot);
@@ -86,7 +86,7 @@ export function finds_reachable_near(lv, x, y) {
 
 // Whether bush `slot` shows fruit that can be taken: full, seen, and ground to stand on beside it.
 export function finds_fruit_in_sight(g, lv, slot) {
-  if (lv.feat_kind[slot] !== FEAT_BUSH || g.bare[slot]) return 0;
+  if (lv.feat_kind[slot] !== FEAT_BUSH || game_here(g).bare[slot]) return 0;
   return seen_is_seen(g, lv, lv.feat_x[slot], lv.feat_y[slot]) & finds_reachable_near(lv, lv.feat_x[slot], lv.feat_y[slot]);
 }
 
