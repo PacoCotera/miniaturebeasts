@@ -1,0 +1,11 @@
+	# companion-lvgl: the Companion rewrite, static files from /srv/companion-lvgl/current, public like /play
+	# This file is installed by tools/deploy.sh as /etc/caddy/rewrite.caddy; the game's Caddyfile imports /etc/caddy/rewrite*.caddy ahead of its catch-all.
+	handle /rewrite {
+		redir * /rewrite/ 301
+	}
+	handle_path /rewrite/* {
+		root * /srv/companion-lvgl/current
+		header Cache-Control "no-cache"
+		encode zstd gzip
+		file_server
+	}

@@ -2,11 +2,11 @@
 # Puts the web build on the web host, by hand, from the dev machine:  tools/deploy.sh [web dir]     (default: spike/web)
 #   1. copies the build to /srv/companion-lvgl/releases/<commit> on the web host (the page, its scripts, the module; not the spike's measuring page or the 32-bit build)
 #   2. writes build.json beside it (the commit, the time, the first line of the commit)
-#   3. makes sure the web host's Caddy serves /rewrite/ from /srv/companion-lvgl/current (tools/caddy-route.py; a game release removes the route, running this again puts it back)
+#   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
 #   4. points `current` at the release, keeps the last five releases
 #   5. fetches build.json once from the public URL
 # Going back is pointing `current` at the release before:  ssh mbweb 'ln -sfn /srv/companion-lvgl/releases/<commit> /srv/companion-lvgl/current.new && mv -T /srv/companion-lvgl/current.new /srv/companion-lvgl/current'
-# The game's own folders, releases and config are never touched except the one block step 3 adds to /etc/caddy/Caddyfile.
+# The game's own folders, releases and config are never touched: /etc/caddy/Caddyfile is not edited, only /etc/caddy/rewrite.caddy is written.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,7 +29,8 @@ rsync -a --delete --exclude 'measure.*' --exclude 'dist32' "$web/" "$host:$root/
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
 ssh "$host" "chmod -R a+rX $root/releases/$commit.part && rm -rf $root/releases/$commit && mv -T $root/releases/$commit.part $root/releases/$commit"
 
-ssh "$host" 'sudo python3 -' < "$here/tools/caddy-route.py"
+rsync -a "$here/tools/rewrite.caddy" "$host:$root/rewrite.caddy.new"
+ssh "$host" "sudo bash -s -- $root/rewrite.caddy.new" < "$here/tools/install-route.sh"
 
 ssh "$host" "ln -sfn $root/releases/$commit $root/current.new && mv -T $root/current.new $root/current && ls -1dt $root/releases/* | tail -n +6 | xargs -r rm -rf"
 
