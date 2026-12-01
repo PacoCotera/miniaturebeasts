@@ -1,0 +1,159 @@
+// The migration chain: the old save, whatever shape the reference's loader accepted, brought to one shape (a v10 realm with its seen record folded, its carried list and its defaults filled).
+// One function per step, each pure (the input is never changed) and returning a new object; the old save is JSON, so it is copied with structuredClone. Nothing here throws on a bad save:
+// chain_check answers with a code first, and the steps run only on a save it let through.
+// The reference's own steps are ported as they are, with the file they come from: src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs (seenFromOld),
+// src/logic/care.mjs (migrateCarried), index.html (load, worldFields).
+import { MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_NOWORLD } from './limits.mjs';
+
+const BIOME_V_NEWEST = 3;              // regions.mjs REALM_BIOME_V
+const GOOD_CLOCK = Date.UTC(2026, 0, 1);   // a time before this is a clock that was never set (regions.mjs)
+const MAP_KEYS = ['seen', 'signs', 'pins', 'cells', 'pods', 'cr', 'svy', 'svyF', 'opened', 'skulls', 'lastStorm', 'lastEntered', 'lastTrail', 'lastPos'];
+const OLD_SEEN_KEYS = ['revealed', 'visited', 'called', 'veil'];
+const is_obj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
+
+// What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's (index.html load, reset.mjs resetPlan, regions.mjs realmStatus).
+export function chain_check(old) {
+  if (!is_obj(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
+  if (old.v > SAVE_V_PLAY) return SAVE_ERR_NEWER;
+  if (old.v >= SAVE_V_RESET_MIN && old.v <= SAVE_V_RESET_MAX && old.v !== SAVE_V_FLAT) return SAVE_ERR_RESET;
+  if (old.v === SAVE_V_FLAT) return chain_check_flat(old);
+  if (old.v !== SAVE_V_PLAY) return SAVE_ERR_BROKEN;
+  if (!Array.isArray(old.regions) && old.seed == null && is_obj(old.st)) return SAVE_ERR_NOWORLD;
+  if (typeof old.biomeV === 'number' && old.biomeV > BIOME_V_NEWEST) return SAVE_ERR_NEWER;
+  if (!Array.isArray(old.regions) || old.regions.length === 0) return SAVE_ERR_BROKEN;
+  for (let i = 0; i < old.regions.length; i++) if (!is_obj(old.regions[i]) || !is_obj(old.regions[i].map)) return SAVE_ERR_BROKEN;
+  for (let i = 0; i < old.regions.length; i++) if (old.regions[i].gen !== GEN_PLAYED) return SAVE_ERR_NEWER;
+  return chain_check_world(old, old.regions[0].map);
+}
+
+// The checks load() makes once a region is mounted: a seed, a creature list and a mibi list.
+function chain_check_world(old, map) {
+  if (typeof old.seed !== 'number' || !Array.isArray(map.cr) || !Array.isArray(old.mibis)) return SAVE_ERR_BROKEN;
+  return SAVE_OK;
+}
+
+function chain_check_flat(old) {
+  if (typeof old.seed !== 'number' || !Array.isArray(old.cr) || !Array.isArray(old.mibis)) return SAVE_ERR_BROKEN;
+  const gen = old.gen == null ? 1 : old.gen;
+  return gen === GEN_PLAYED ? SAVE_OK : SAVE_ERR_NEWER;
+}
+
+// An old save's seen fields (revealed, visited, called, veil, veilPre) in, the seen record out (seen.mjs seenFromOld). Every tile he had seen stays seen, nothing else opens.
+function seen_from_old(old) {
+  const sn = { f: 1, rev: new Array(MAP_CELLS).fill(0), been: new Array(MAP_CELLS).fill(0), into: new Array(MAP_CELLS).fill(0), walked: {}, tile: {} };
+  if (Array.isArray(old.revealed)) old.revealed.forEach((v, c) => { if (v) sn.rev[c] = 1; });
+  if (Array.isArray(old.visited)) old.visited.forEach((v, c) => { if (v) sn.been[c] = 1; });
+  const called = old.called || {};
+  for (const c of Object.keys(called)) if (called[c]) sn.walked[c] = 1;
+  const srcs = [old.veil, old.veilPre];
+  for (let i = 0; i < srcs.length; i++) seen_fold_rows(sn, srcs[i], i === 0);
+  return sn;
+}
+
+function seen_fold_rows(sn, src, is_veil) {
+  const keys = Object.keys(src || {});
+  for (let i = 0; i < keys.length; i++) {
+    const rows = src[keys[i]];
+    if (!Array.isArray(rows)) continue;
+    if (!sn.tile[keys[i]]) sn.tile[keys[i]] = new Array(rows.length).fill(0);
+    const t = sn.tile[keys[i]];
+    for (let y = 0; y < rows.length; y++) t[y] = ((t[y] || 0) | (rows[y] || 0)) >>> 0;
+    if (is_veil && keys[i][0] !== 'c' && !isNaN(+keys[i])) sn.into[+keys[i]] = 1;
+  }
+}
+
+// The old seen fields of a holder (a region's map, or a flat save) folded into its seen record, and dropped from it (regions.mjs foldOldSeen). pre: the object that may hold veilPre.
+function seen_fold(holder, pre) {
+  if (is_obj(holder.seen) && holder.seen.f === 1) { for (const k of OLD_SEEN_KEYS) delete holder[k]; return; }
+  let any = 0;
+  for (const k of OLD_SEEN_KEYS) if (Object.hasOwn(holder, k)) any = 1;
+  if (!any) return;
+  holder.seen = seen_from_old({ ...holder, veilPre: pre ? pre.veilPre : undefined });
+  for (const k of OLD_SEEN_KEYS) delete holder[k];
+  if (pre) delete pre.veilPre;
+}
+
+// The earliest real time the save holds (the Station's start, a mibi's `since`, a crate), else now (regions.mjs beganOf).
+function began_of(s, now) {
+  const t = [];
+  const add = (v) => { if (Number.isFinite(v) && v >= GOOD_CLOCK) t.push(v); };
+  if (is_obj(s.st)) { add(s.st.at); for (const m of s.st.mibis || []) add(m && m.since); }
+  for (const m of s.mibis || []) add(m && m.since);
+  for (const c of s.bay || []) add(c && c.at);
+  return t.length ? Math.min(...t) : now;
+}
+
+// Step v8 -> v10 (regions.mjs migrate8): a flat save of one map becomes a realm of one region, the Meadows, at the centre of the atlas.
+export function step_8_to_10(v8, now) {
+  const s = structuredClone(v8);
+  seen_fold(s, s);
+  const map = {};
+  for (const k of MAP_KEYS) if (k !== 'lastPos' && Object.hasOwn(s, k)) { map[k] = s[k]; delete s[k]; }
+  if (is_obj(s.ui) && Object.hasOwn(s.ui, 'lastPos')) { map.lastPos = s.ui.lastPos; delete s.ui.lastPos; }
+  const gen = s.gen == null ? 1 : s.gen;
+  delete s.gen;
+  const began = began_of(s, now);
+  const g1 = { id: 'g1', n: 1, kind: 'home', biome: 'mixed', slot: [2, 2], ev: null, name: null, seed: s.seed, gen: gen, opened: began, openedTurn: 0, turnSeen: s.turn || 0, closes: null, closed: false, exploredN: 0, seenN: 0, map: map };
+  return { ...s, v: SAVE_V_PLAY, began: began, here: 'g1', regions: [g1] };
+}
+
+// Step "seen folded": the realm's regions each hold the seen record; the old fields (revealed, visited, called, veil, veilPre) are read once into it. The reference does this at every mount, and
+// its own v10 saves of the owner (his 180) still hold the old fields because the shape changed while v stayed 10.
+export function step_fold_seen(o) {
+  const s = structuredClone(o);
+  for (let i = 0; i < s.regions.length; i++) seen_fold(s.regions[i].map, s.regions[i].id === s.here ? s : null);
+  return s;
+}
+
+// Step "carried": the one-slot `with` becomes the `carried` list (care.mjs migrateCarried), and the care fields get their defaults (normalizeCare, without the Station's released ids).
+export function step_carried(o) {
+  const s = structuredClone(o);
+  if (!Array.isArray(s.carried)) {
+    const w = s.with;
+    s.carried = w != null && s.mibis.some((m) => m.id === w) ? [w] : [];
+    s.lead = w ?? null;
+    s.carrySeen = 0;
+    delete s.with;
+  }
+  if (s.lead === undefined) s.lead = null;
+  if (typeof s.carrySeen !== 'number') s.carrySeen = 0;
+  if (!Array.isArray(s.carryRefused)) s.carryRefused = [];
+  return s;
+}
+
+// The fields a new world has, which a save that lacks one is given (index.html worldFields; the map fields are the region's). A field present is kept as it is, whatever it holds.
+function defaults() {
+  return { turn: 0, expN: 1, trips: [], habits: {}, looks: {}, pages: {}, day: { spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null, hab: {} }, known: [], found: [], met: [], firsts: {},
+    tier: 1, deepRead: 0, bay: [], hold: null, walkTurn: -1, probeSeen: 0, retSeen: [], phase: 'setup', ui: {}, exp: null, report: null, totalActions: 0, log: [], hist: [] };
+}
+
+// Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when it has none (load() does both).
+export function step_fill(o) {
+  const s = structuredClone(o);
+  const d = defaults();
+  for (const k of Object.keys(d)) if (!Object.hasOwn(s, k)) s[k] = d[k];
+  if (!(Number.isInteger(s.nextId) && s.nextId > 0)) s.nextId = 1 + ids_max(s, /^[rpbn](\d+)$/);
+  return s;
+}
+
+// The highest number in any string `id` of a save that the pattern matches, at any depth (index.html idsIn, nextId).
+function ids_max(o, re) {
+  let best = 0;
+  if (Array.isArray(o)) for (const v of o) best = Math.max(best, ids_max(v, re));
+  else if (is_obj(o)) {
+    if (typeof o.id === 'string') { const m = re.exec(o.id); if (m) best = Math.max(best, +m[1]); }
+    for (const k of Object.keys(o)) best = Math.max(best, ids_max(o[k], re));
+  }
+  return best;
+}
+
+// The whole chain: { err, save }. now is handed in (the date of v8's `began`); the clock is never read here.
+export function chain_run(old, now) {
+  const err = chain_check(old);
+  if (err !== SAVE_OK) return { err: err, save: null };
+  let s = old.v === SAVE_V_FLAT ? step_8_to_10(old, now) : old;
+  s = step_fold_seen(s);
+  s = step_carried(s);
+  s = step_fill(s);
+  return { err: SAVE_OK, save: s };
+}

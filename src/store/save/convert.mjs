@@ -1,0 +1,192 @@
+// The converter: the old save (parsed JSON, any version the reference's loader accepts, plus v8) to the rewrite's save record, and the list of every old field it did not carry.
+// Pure: no storage, no clock (`now` is handed in), no throw. The answer is { err, record, dropped }: err is a SAVE_* code, record is null unless it is SAVE_OK, and dropped is a list of
+// { field, count, step, why, listed } (scan.mjs): each field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and never
+// written back in the old shape (plan part (a)).
+import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, ENTERED_MAX, LIVE_CR_MAX, FRUIT_MAX, AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT } from './limits.mjs';
+import { chain_run } from './chain.mjs';
+import { save_new } from './record.mjs';
+import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
+import { map_seen, map_creatures, map_cells } from './convert_map.mjs';
+
+const U32 = 4294967295;
+const I32_MIN = -2147483648;
+const I32_MAX = 2147483647;
+const BIG = Number.MAX_SAFE_INTEGER;
+const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions'];
+
+// The realm's own numbers.
+function conv_realm(sc, rec, s) {
+  rec.seed = scan_int(sc, s.seed, 0, U32, 0);
+  rec.began = scan_int(sc, s.began, 0, BIG, 0);
+  rec.turn = scan_int(sc, s.turn, 0, I32_MAX, 0);
+  rec.exp_n = scan_int(sc, s.expN, 0, I32_MAX, 1);
+  rec.tier = scan_int(sc, s.tier, 0, 255, 1);
+  rec.deep_read = scan_int(sc, s.deepRead, 0, I32_MAX, 0);
+  rec.total_actions = scan_int(sc, s.totalActions, 0, BIG, 0);
+  rec.next_id = scan_int(sc, s.nextId, 1, I32_MAX, 1);
+  rec.realm_rev = scan_int(sc, s.realmRev, 0, I32_MAX, 0);
+  rec.biome_v = scan_int(sc, s.biomeV, 1, 255, 1);
+  rec.shield = scan_int(sc, s.shield, 0, 255, 0);
+  rec.walk_turn = scan_int(sc, s.walkTurn, -1, I32_MAX, -1);
+  rec.probe_seen = scan_int(sc, s.probeSeen, 0, I32_MAX, 0);
+  rec.carry_seen = scan_int(sc, s.carrySeen, 0, I32_MAX, 0);
+  rec.lead_id = scan_int(sc, s.lead, I32_MIN, I32_MAX, -1);
+  if (s.day && typeof s.day === 'object') {
+    rec.day_spent = scan_int(sc, s.day.spent, 0, I32_MAX, 0);
+    rec.day_camps = scan_int(sc, s.day.camps, 0, I32_MAX, 0);
+    scan_keys(sc, 'day', s.day, ['spent', 'camps']);
+  }
+}
+
+// The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked); a second region is dropped, counted.
+function conv_region(sc, rec, s) {
+  const R = s.regions[0];
+  if (R.seed !== s.seed) scan_fail(sc, SAVE_ERR_BROKEN);
+  rec.region_gen = scan_int(sc, R.gen, 0, 255, 7);
+  rec.region_slot_x = scan_int(sc, R.slot && R.slot[0], 0, 255, 2);
+  rec.region_slot_y = scan_int(sc, R.slot && R.slot[1], 0, 255, 2);
+  rec.region_turn_seen = scan_int(sc, R.turnSeen, 0, I32_MAX, 0);
+  scan_keys(sc, 'regions[]', R, ['gen', 'slot', 'turnSeen', 'map']);
+  if (s.regions.length > 1) scan_add(sc, 'regions[2..]', s.regions.length - 1);
+  const m = R.map;
+  map_seen(sc, rec, m.seen || { rev: [], been: [], into: [], walked: {}, tile: {} });
+  map_creatures(sc, rec, m.cr);
+  map_cells(sc, rec, m.cells || {});
+  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells']);
+}
+
+// known and met: species numbers; found: the finds' names; carried: mibi ids. A list over its maximum is refused, never cut.
+function conv_lists(sc, rec, s) {
+  rec.known_count = scan_len(sc, s.known, KNOWN_MAX);
+  for (let i = 0; i < rec.known_count; i++) rec.known[i] = scan_int(sc, s.known[i], 0, 255, 0);
+  rec.met_count = scan_len(sc, s.met, KNOWN_MAX);
+  for (let i = 0; i < rec.met_count; i++) rec.met[i] = scan_int(sc, s.met[i], 0, 255, 0);
+  rec.found_count = scan_len(sc, s.found, FOUND_MAX);
+  for (let i = 0; i < rec.found_count; i++) {
+    if (typeof s.found[i] === 'string') rec.found[i] = s.found[i];
+    else scan_fail(sc, SAVE_ERR_FIELD);
+  }
+  rec.carried_count = scan_len(sc, s.carried, CARRY_MAX);
+  for (let i = 0; i < rec.carried_count; i++) rec.carried_id[i] = scan_int(sc, s.carried[i], I32_MIN, I32_MAX, 0);
+}
+
+// The mibis: who they are. What each has done is step 6's, and is dropped by field name.
+function conv_mibis(sc, rec, s) {
+  const n = scan_len(sc, s.mibis, MIBI_MAX);
+  for (let i = 0; i < n; i++) {
+    const m = s.mibis[i];
+    rec.mibi_id[i] = scan_int(sc, m.id, I32_MIN, I32_MAX, 0);
+    rec.mibi_sp[i] = scan_int(sc, m.sp, 0, 255, 0);
+    rec.mibi_born[i] = scan_int(sc, m.born, 0, I32_MAX, 0);
+    rec.mibi_bonded[i] = m.bonded ? 1 : 0;
+    rec.mibi_name[i] = typeof m.name === 'string' ? m.name : '';
+  }
+  rec.mibi_count = n;
+  scan_elems(sc, 'mibis[]', s.mibis, ['id', 'sp', 'name', 'born', 'bonded']);
+}
+
+const FACES = { up: FACE_UP, down: FACE_DOWN, left: FACE_LEFT, right: FACE_RIGHT };
+
+// The creatures standing in the places of the expedition, and the fruit on the ground: place, id, kind, tile. The rest of a token is step 5's.
+function conv_live(sc, rec, live) {
+  const keys = Object.keys(live);
+  const toks = [];
+  const frs = [];
+  for (let i = 0; i < keys.length; i++) {
+    const cell = /^[0-9]+$/.test(keys[i]) && +keys[i] < MAP_CELLS ? +keys[i] : -1;
+    if (cell < 0) { scan_add(sc, 'exp.live{} (a key that is not a place cell)', 1); continue; }
+    for (const t of live[keys[i]].cr || []) toks.push([cell, t]);
+    for (const f of live[keys[i]].fr || []) frs.push([cell, f]);
+    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr']);
+  }
+  conv_tokens(sc, rec, toks);
+  conv_fruit(sc, rec, frs);
+}
+
+function conv_tokens(sc, rec, toks) {
+  const n = scan_len(sc, toks, LIVE_CR_MAX);
+  for (let i = 0; i < n; i++) {
+    const t = toks[i][1];
+    rec.lc_cell[i] = toks[i][0];
+    rec.lc_id[i] = scan_int(sc, t.id, I32_MIN, I32_MAX, 0);
+    rec.lc_sp[i] = scan_int(sc, t.sp, 0, 255, 0);
+    rec.lc_x[i] = scan_int(sc, t.x, -1, 255, 0);
+    rec.lc_y[i] = scan_int(sc, t.y, -1, 255, 0);
+  }
+  rec.lc_count = n;
+  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y']);
+}
+
+function conv_fruit(sc, rec, frs) {
+  const n = scan_len(sc, frs, FRUIT_MAX);
+  for (let i = 0; i < n; i++) {
+    const f = frs[i][1];
+    rec.fr_cell[i] = frs[i][0];
+    rec.fr_id[i] = scan_int(sc, f.id, I32_MIN, I32_MAX, 0);
+    rec.fr_x[i] = scan_int(sc, f.x, -1, 255, 0);
+    rec.fr_y[i] = scan_int(sc, f.y, -1, 255, 0);
+    rec.fr_put[i] = f.put ? 1 : 0;
+  }
+  rec.fr_count = n;
+  scan_elems(sc, 'exp.live{}.fr[]', frs.map((f) => f[1]), ['id', 'x', 'y', 'put']);
+}
+
+// The cell lists of an expedition: the places in reach and the places entered.
+function conv_cells(sc, rec, ex) {
+  rec.reach_count = scan_len(sc, ex.reach || [], REACH_MAX);
+  for (let i = 0; i < rec.reach_count; i++) rec.reach[i] = scan_int(sc, ex.reach[i], 0, MAP_CELLS - 1, 0);
+  rec.entered_count = scan_len(sc, ex.entered || [], ENTERED_MAX);
+  for (let i = 0; i < rec.entered_count; i++) rec.entered[i] = scan_int(sc, ex.entered[i], 0, MAP_CELLS - 1, 0);
+}
+
+// The expedition under way: where he stands and faces, what he holds, the light's Shield. exp_cell is the place he is in: patch.key when he is afoot, else the map's pos.
+function conv_exp(sc, rec, s) {
+  const ex = s.exp;
+  if (ex === null || ex === undefined) { rec.afoot = AFOOT_NO; return; }
+  const p = ex.patch && typeof ex.patch === 'object' ? ex.patch : null;
+  rec.exp_on = 1;
+  rec.afoot = p && s.phase === 'patch' ? AFOOT_YES : AFOOT_NO;
+  rec.exp_cell = scan_int(sc, p && /^[0-9]+$/.test(String(p.key)) ? +p.key : ex.pos, 0, MAP_CELLS - 1, 0);
+  rec.exp_start = scan_int(sc, ex.start, 0, MAP_CELLS - 1, 0);
+  rec.exp_x = scan_int(sc, p && p.x, 0, 255, 0);
+  rec.exp_y = scan_int(sc, p && p.y, 0, 255, 0);
+  rec.exp_facing = p && Object.hasOwn(FACES, p.dir) ? FACES[p.dir] : FACE_UP;
+  rec.exp_range = scan_int(sc, ex.range, 0, 255, 0);
+  rec.exp_hold = scan_int(sc, ex.hold, 0, 255, 0);
+  rec.exp_actions = scan_int(sc, ex.actions, 0, BIG, 0);
+  rec.exp_shield = scan_int(sc, ex.shield, 0, 255, 0);
+  rec.exp_smax = scan_int(sc, ex.smax, 0, 255, 0);
+  if (ex.carry === 'fruit') rec.exp_carry = CARRY_FRUIT;
+  else if (ex.carry === null || ex.carry === undefined) rec.exp_carry = CARRY_NONE;
+  else scan_fail(sc, SAVE_ERR_FIELD);
+  rec.exp_no = scan_int(sc, ex.n, 0, I32_MAX, 1);
+  conv_exp_more(sc, rec, ex, p);
+}
+
+function conv_exp_more(sc, rec, ex, p) {
+  const cg = ex.cargo && typeof ex.cargo === 'object' ? ex.cargo : {};
+  rec.cargo_d = scan_int(sc, cg.d, 0, I32_MAX, 0);
+  rec.cargo_e = scan_int(sc, cg.e, 0, I32_MAX, 0);
+  rec.cargo_s = scan_int(sc, cg.s, 0, I32_MAX, 0);
+  conv_cells(sc, rec, ex);
+  conv_live(sc, rec, ex.live || {});
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n']);
+  scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's']);
+  if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
+}
+
+// The whole conversion: the chain first (a code when the loader would not play the bytes), then each part of the record. now: the date handed in, used only by the v8 step.
+export function save_convert(old, now) {
+  const run = chain_run(old, now);
+  if (run.err !== SAVE_OK) return { err: run.err, record: null, dropped: [] };
+  const s = run.save, rec = save_new(), sc = scan_new();
+  conv_realm(sc, rec, s);
+  conv_lists(sc, rec, s);
+  conv_mibis(sc, rec, s);
+  conv_region(sc, rec, s);
+  conv_exp(sc, rec, s);
+  scan_keys(sc, '', s, TAKEN_TOP);
+  if (sc.err !== SAVE_OK) return { err: sc.err, record: null, dropped: [] };
+  return { err: SAVE_OK, record: rec, dropped: sc.list };
+}

@@ -1,0 +1,52 @@
+// The save's fixed sizes and result codes. Plain numbers only, so each line has a C twin (#define or enum).
+// The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
+
+export const SAVE_FORMAT = 1;          // the rewrite's own save version: the record of record.mjs
+
+// The reference's world map (world.mjs MW x MH cells); a cell is one place.
+export const MAP_W = 16;
+export const MAP_H = 20;
+export const MAP_CELLS = 320;
+export const ROWS_MAX = 32;            // seen rows of one place: the rewrite's PLACE_MAX_H
+
+// The old save's versions. The reference plays only SAVE_V_PLAY; it resets 7, 8 and 9 (play/src/realm/reset.mjs RESET_FROM) and keeps anything above as it is.
+export const SAVE_V_PLAY = 10;
+export const SAVE_V_FLAT = 8;          // the last flat (one map) version; src/logic/regions.mjs migrate8 makes a realm of it
+export const SAVE_V_RESET_MIN = 7;
+export const SAVE_V_RESET_MAX = 9;
+export const GEN_PLAYED = 7;           // the one land generator the reference plays (world.mjs GENS)
+
+// Fixed list sizes of the record.
+export const CR_MAX = 1024;            // wild creatures of the region (the saves hold 647 to 676)
+export const MIBI_MAX = 64;
+export const KNOWN_MAX = 32;           // species ids the player knows, has found or has met: lists of species numbers
+export const FOUND_MAX = 128;          // the finds list holds names (codes), not species (the largest of the 55 saves holds 51)
+export const REACH_MAX = 64;
+export const ENTERED_MAX = 320;
+export const BARE_MAX = 512;           // feature states the player changed (a bush emptied)
+export const LIVE_CR_MAX = 256;        // creatures standing in the places of the expedition
+export const FRUIT_MAX = 128;          // fruit lying on the ground
+export const CARRY_MAX = 3;            // the Companion's carry cap (care.mjs CARRY_MAX)
+
+// Results. A save is converted to { err, record, dropped }; err is one of these and the record is empty unless it is SAVE_OK.
+export const SAVE_OK = 0;
+export const SAVE_ERR_BROKEN = 1;      // bytes or a shape this reader cannot use
+export const SAVE_ERR_NEWER = 2;       // a version or a land generator newer than the reference plays: kept as stored
+export const SAVE_ERR_RESET = 3;       // a version the reference resets (7, 9); the converter does not carry it over
+export const SAVE_ERR_SIZE = 4;        // a list is longer than its maximum above
+export const SAVE_ERR_FIELD = 5;       // a field is of the wrong kind (a number that is not a whole number, a cell off the map)
+export const SAVE_ERR_NOWORLD = 6;     // a save with only the Station's part: the reference starts a new world and keeps the Station's part
+
+// How an expedition stands: the screen it was saved on is not kept, only whether the explorer is afoot in a place.
+export const AFOOT_NO = 0;
+export const AFOOT_YES = 1;
+
+// What the explorer's hand holds (the reference's exp.carry).
+export const CARRY_NONE = 0;
+export const CARRY_FRUIT = 1;
+
+// Facing, in the order of data/walk.mjs DIR_*.
+export const FACE_UP = 0;
+export const FACE_DOWN = 1;
+export const FACE_LEFT = 2;
+export const FACE_RIGHT = 3;
