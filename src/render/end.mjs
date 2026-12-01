@@ -7,6 +7,7 @@ import { blit_raw } from './blit.mjs';
 
 const VOID = 0;
 const INK = 1;
+const NIGHT = 2;
 const SLATE = 3;
 const PAPER = 9;
 const CLAY = 11;
@@ -40,9 +41,9 @@ export function tally_mark(view, x, w) {
   brackets(view, x - 4, 428, w + 8, 28, ORANGE);
 }
 
-// The sealed screen's ground (the reference's viewBg, a plain ink).
+// The sealed screen's ground (the reference's viewBg: the night colour).
 export function sealed_back(view) {
-  fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
+  fill(view, 0, BAR_H, VIEW_W, VIEW_H, NIGHT);
 }
 
 // A free place in the Bay: a dashed outline.
