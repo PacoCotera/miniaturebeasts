@@ -92,7 +92,7 @@ export function platform_screen(module, canvas, screen_w, screen_h) {
 const NAME_OF_KEY = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   w: 'up', s: 'down', a: 'left', d: 'right',
-  c: 'call', Enter: 'confirm', ' ': 'confirm', i: 'case', Escape: 'case', Backspace: 'case',
+  c: 'call', Enter: 'confirm', ' ': 'confirm', i: 'case', m: 'back', Escape: 'back', Backspace: 'back',
 };
 
 // The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left, right, call, confirm } as the game numbers them.
@@ -113,6 +113,11 @@ export function platform_keys(pad, on_key, codes) {
 export function platform_frames(on_frame) {
   const loop = (now) => { on_frame(now); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
+}
+
+// The clock in milliseconds, for what counts up on it (the end's tally).
+export function platform_now() {
+  return performance.now();
 }
 
 // A value from the page's address, for a test harness (the played test and the stills): '' when it is not there. Not an option for a player.

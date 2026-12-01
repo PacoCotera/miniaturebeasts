@@ -18,6 +18,7 @@ import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hol
 import { cargo_draw } from '../render/cargo.mjs';
 import { bar_make, label_make, screen_root, screen_hide_message } from './screen.mjs';
 import { lines_ascii } from './lines.mjs';
+import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // step 7: a sealed crate's label
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
 
@@ -32,11 +33,11 @@ const PIXEL_W = 16;   // the 16 px pixel font's advance
 
 // The model of the places (plain arrays) and the screen's own state.
 const cv = {
-  n: 0, sel: 0, carry: 0,
+  n: 0, sel: 0, carry: 0, end: 0,
   kind: new Uint8Array(CELL_MAX), idx: new Uint8Array(CELL_MAX), x: new Int16Array(CELL_MAX), y: new Int16Array(CELL_MAX), w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
-const state = { open: 0, sel_kind: -1, sel_idx: -1 };
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition (step 7): the tally takes its panel
 const obj = {
   top: 0, top_title: 0, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, line_back: 0,
   supply_name: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], fruit_word: 0,
@@ -52,7 +53,10 @@ function cell_add(kind, idx, x, y, w, h, r) {
 function cells_fill(g) {
   cv.n = 0;
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
-  for (let i = 0; i < BAY; i++) cell_add(CELL_CRATE, i, CRATE_X + i * CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, 0);
+  for (let i = 0; i < BAY; i++) {
+    cell_add(CELL_CRATE, i, CRATE_X + i * CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, 0);
+    cv.what[cv.n - 1] = i < g.bay.n ? 1 : -1;   // step 7: a crate sealed for home
+  }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, CRADLE_X + i * (2 * radius + CRADLE_GAP), CRADLE_BASE - radius, 2 * radius, 2 * radius, radius);
     cv.what[cv.n - 1] = i < g.hold.pod_n ? g.hold.pod_ground[i] : -1;
@@ -61,6 +65,7 @@ function cells_fill(g) {
   for (let i = 0; i < SATCHEL; i++) cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
   cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
   cv.carry = g.carry;
+  cv.end = state.end;
 }
 
 // The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else the first supply (the reference's caseSel).
@@ -93,18 +98,35 @@ function sel_move(action) {
   return 1;
 }
 
+// The Case's own bottom line, for the words of the faces that open from it (step 7).
+export function cargo_line() {
+  return obj.line;
+}
+
 export function cargo_is_open() {
   return state.open;
 }
 
+export function cargo_is_end() {
+  return state.open && state.end;
+}
+
+// The Case opened from End expedition: the tally and what End will do take the panel under the tray.
+export function cargo_open_end() {
+  cargo_open();
+  state.end = 1;
+}
+
 export function cargo_open() {
   state.open = 1;
+  state.end = 0;
   state.sel_kind = -1;
   state.sel_idx = -1;
 }
 
 export function cargo_close() {
   state.open = 0;
+  state.end = 0;
 }
 
 // The pad on the Case: it moves the brackets. g: the game record (read).
@@ -116,7 +138,7 @@ export function cargo_key(g, action) {
   if (action === ACT_UP || action === ACT_DOWN || action === ACT_LEFT || action === ACT_RIGHT) sel_move(action);
 }
 
-function label_pixel(parent, colour) {
+export function label_pixel(parent, colour) {
   const label = label_make(parent, colour);
   lv.obj_set_style_text_font(label, font_get(FONT_PIXEL), 0);
   return label;
@@ -142,18 +164,18 @@ export function cargo_build() {
   cargo_hide();
 }
 
-function put(label, text, x, y) {
+export function put(label, text, x, y) {
   lv.label_set_text(label, lines_ascii(text));
   lv.obj_set_pos(label, x, y);
 }
 
 // A label right-aligned or centred on x: a letter is LETTER_W wide.
-function put_right(label, text, x, y, lw) {
+export function put_right(label, text, x, y, lw) {
   const s = lines_ascii(text);
   put(label, s, x - s.length * lw, y);
 }
 
-function put_centre(label, text, x, y, lw) {
+export function put_centre(label, text, x, y, lw) {
   const s = lines_ascii(text);
   put(label, s, x - ((s.length * lw) >> 1), y);
 }
@@ -172,7 +194,16 @@ function thing_fill(g) {
   const kind = cv.kind[cv.sel];
   const idx = cv.idx[cv.sel];
   thing.name = ''; thing.how = ''; thing.took = '';
-  if (kind === CELL_CRATE) { thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW; return; }
+  if (kind === CELL_CRATE) {
+    if (idx < g.bay.n) {   // step 7: a crate sealed for home: its number, the day, what it holds
+      thing.name = end_lines_crate_name(g.bay, idx);
+      thing.how = end_lines_crate_when(g.bay, idx);
+      thing.took = end_lines_crate_has(g.bay, idx);
+      return;
+    }
+    thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW;
+    return;
+  }
   if (kind === CELL_POD) {
     if (idx >= g.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
     thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.hold.pod_loika[idx]) : WORD_CASE_POD;   // step 6: a sleeper's pod is hers, by her name
@@ -219,6 +250,7 @@ export function cargo_show(view, hart, art, g) {
     }
   }
   thing_fill(g);
+  if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
   put(obj.name, thing.name, 66, 422);
   put(obj.how, thing.how, 66, 456);
   put(obj.took, thing.took, 66, 478);

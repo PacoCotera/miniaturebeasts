@@ -20,7 +20,7 @@ const GOLD = 41;
 const YELLOW = 42;
 
 // A rectangle in the page's coordinates, clipped to the view.
-function fill(view, x, y, w, h, c) {
+export function fill(view, x, y, w, h, c) {
   for (let j = 0; j < h; j++) {
     const vy = y + j - BAR_H;
     if (vy < 0 || vy >= VIEW_H) continue;
@@ -32,13 +32,13 @@ function fill(view, x, y, w, h, c) {
 }
 
 // A panel with its corners cut: a border colour round a fill (the reference's panel).
-function cut(view, x, y, w, h, c) {
+export function cut(view, x, y, w, h, c) {
   fill(view, x + 2, y, w - 4, h, c);
   fill(view, x + 1, y + 1, w - 2, h - 2, c);
   fill(view, x, y + 2, w, h - 4, c);
 }
 
-function panel(view, x, y, w, h, body, border) {
+export function panel(view, x, y, w, h, body, border) {
   if (border >= 0) {
     cut(view, x, y, w, h, border);
     cut(view, x + 1, y + 1, w - 2, h - 2, body);
@@ -48,7 +48,7 @@ function panel(view, x, y, w, h, body, border) {
 }
 
 // An ordered-dither fill: `level` of the 16 pixels of each 4 x 4 take the colour (the page's Bayer matrix, anchored on the screen).
-function dither(view, x, y, w, h, c, level) {
+export function dither(view, x, y, w, h, c, level) {
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const vy = y + j - BAR_H;
@@ -60,7 +60,7 @@ function dither(view, x, y, w, h, c, level) {
 }
 
 // A free place: a 1 px dashed outline, dash 2 and 2.
-function dashed(view, x, y, w, h, c) {
+export function dashed(view, x, y, w, h, c) {
   for (let i = 0; i < w; i += 4) {
     const n = w - i < 2 ? w - i : 2;
     fill(view, x + i, y, n, 1, c);
@@ -121,7 +121,7 @@ function string(view, ax, ay, bx, by, c) {
 }
 
 // The corner marks over the chosen place.
-function brackets(view, x, y, w, h, c) {
+export function brackets(view, x, y, w, h, c) {
   const l = w / 3 < 8 ? (w / 3) | 0 : 8;
   fill(view, x, y, l, 2, c); fill(view, x, y, 2, l, c);
   fill(view, x + w - l, y, l, 2, c); fill(view, x + w - 2, y, 2, l, c);
@@ -146,7 +146,11 @@ export function cargo_draw(view, hart, art, cv) {
   panel(view, 6, 62, 438, 496, PAPER, -1);
   fill(view, 6, 66, 2, 488, SAND);
   half(view, 16, 72, 418, 100);   // the lid: the crates sealed for home
-  for (let i = 0; i < cv.n; i++) if (cv.kind[i] === CELL_CRATE) dashed(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i], BARK);
+  for (let i = 0; i < cv.n; i++) {
+    if (cv.kind[i] !== CELL_CRATE) continue;
+    if (cv.what[i] < 0) dashed(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i], BARK);
+    else blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cv.x[i], cv.y[i], hart.crate_lid.pixels, 0, hart.crate_lid.w, hart.crate_lid.h, false, null);   // step 7: a crate sealed for home
+  }
   half(view, 16, 180, 418, 370);   // the tray, the hinges between them, the corners, the clasp
   brass(view, 70, 166, 40, 20); fill(view, 70, 175, 40, 2, RUST);
   brass(view, 340, 166, 40, 20); fill(view, 340, 175, 40, 2, RUST);
@@ -170,9 +174,13 @@ export function cargo_draw(view, hart, art, cv) {
   }
   const sel = cv.sel;
   brackets(view, cv.x[sel] - 4, cv.y[sel] - 4, cv.w[sel] + 8, cv.h[sel] + 8, ORANGE);
-  if (cv.kind[sel] !== CELL_CRATE) string(view, 30, cv.y[sel] + (cv.h[sel] >> 1), 30, 432, SOIL);   // the label of the chosen place, tied to it by its string
-  string(view, 30, 432, 50, 432, SOIL);
+  if (!cv.end) {   // from End expedition the tally takes the panel and no string ties it to a place
+    if (cv.kind[sel] !== CELL_CRATE) string(view, 30, cv.y[sel] + (cv.h[sel] >> 1), 30, 432, SOIL);   // the label of the chosen place, tied to it by its string
+    string(view, 30, 432, 50, 432, SOIL);
+  }
   panel(view, 36, 412, 378, 88, BONE, CLAY);
-  fill(view, 46, 428, 8, 8, CLAY);
-  fill(view, 48, 430, 4, 4, SAND);
+  if (!cv.end) {
+    fill(view, 46, 428, 8, 8, CLAY);
+    fill(view, 48, 430, 4, 4, SAND);
+  }
 }

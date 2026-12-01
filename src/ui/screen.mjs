@@ -28,7 +28,7 @@ const ui = {
   screen: 0, view: 0,
   check_img: 0, check_word: 0, dot: 0, leave_img: 0, divider: 0, middle: 0,
   msg_box: 0, msg_text: 0,
-  check_w: 0, leave_w: 0,
+  check_w: 0, leave_w: 0, check_dsc: 0,
 };
 
 export function bar_make(parent, y, h) {
@@ -91,6 +91,7 @@ export function screen_build(image, hud, day) {
   lv.obj_set_pos(ui.view, 0, BAR_H);
   const line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   rect_make(line, 0, 0, SCREEN_W, 1, COL_NIGHT);
+  ui.check_dsc = hud[HUD_CHECK].dsc;
   ui.check_w = hud[HUD_CHECK].w;
   ui.leave_w = hud[HUD_LEAVE].w;
   ui.check_img = image_make(line, hud[HUD_CHECK].dsc, 0, SCREEN_H);
@@ -160,6 +161,15 @@ export function screen_show(st, land) {
   lv.obj_set_size(ui.msg_box, box_w, MSG_H);
   lv.obj_set_pos(ui.msg_box, (SCREEN_W - box_w) >> 1, MSG_Y);
   lv.obj_set_pos(ui.msg_text, GAP - 1, ((MSG_H - LETTER_H) >> 1) - 1);
+}
+
+// The orange check mark's picture (an LVGL image descriptor) and its width, for the bottom lines of the other faces.
+export function screen_check_dsc() {
+  return ui.check_dsc;
+}
+
+export function screen_check_w() {
+  return ui.check_w;
 }
 
 // The screen object the other faces of the Companion (the Case, step 4) add their own objects to.
