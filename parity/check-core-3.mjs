@@ -7,7 +7,9 @@ import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/store/world.mjs';
-import { game_new, game_set_cursor } from '../src/state/game.mjs';
+import { game_new, game_set_cursor, game_set_out, game_set_cell, game_set_phase, game_map_been } from '../src/state/game.mjs';
+import { realm_start_index } from '../src/store/realm.mjs';
+import { map_reveal_square } from '../src/rules/map.mjs';
 import { expedition_start, expedition_press, expedition_status } from '../src/rules/expedition.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { lines_middle, lines_message, lines_check } from '../src/ui/lines.mjs';
@@ -64,15 +66,16 @@ for (const path of process.argv.slice(2)) {
   expedition_start(g, w);
   game_set_cursor(g, doc.start);
   g.spent = PIN;
-  expedition_press(g, w, keys_action(KEY_CONFIRM));
-  const tally = { screen: 0, cell: 0, tile: 0, light: 0, seen: 0, walked: 0, bushes: 0, map: 0, been: 0, crossings: 0, label: 0, middle: 0, message: 0 };
+  if (realm_start_index(w.realm, doc.start) >= 0) expedition_press(g, w, keys_action(KEY_CONFIRM));
+  else set_out_anywhere(g, doc.start);   // a replay set out from a cell that is no start place (the reference allows it): the range line needs a held cell three from the start, and only 195 gives it
+  const tally = { screen: 0, cell: 0, tile: 0, light: 0, seen: 0, walked: 0, bushes: 0, map: 0, been: 0, crossings: 0, nights: 0, label: 0, middle: 0, message: 0 };
   const skipped = { edge: 0, ring: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const first = doc.first;
   const start_ok = first.phase === 'map' && g.phase === PHASE_MAP && g.cell === first.pos && first.revCells.join() === cells_of(g.rev).join();
   if (!start_ok) said('set out', -1, 'start', [first.phase, first.pos, first.revCells], [g.phase, g.cell, cells_of(g.rev)]);
   doc.steps.forEach((s, i) => {
-    g.spent = PIN;
+    g.spent = s.pre === undefined ? PIN : s.pre;   // a step recorded with `pre` begins one light short of the day's end: the press lets the night pass
     expedition_press(g, w, keys_action(KEYS[s.key]));
     expedition_status(st, g, w);
     const walking = s.key === 'up' || s.key === 'down' || s.key === 'left' || s.key === 'right';
@@ -83,7 +86,8 @@ for (const path of process.argv.slice(2)) {
     const before_place = s.before.phase === 'patch';
     const tile_ok = !in_place || (g.x === s.x && g.y === s.y && (!walking || !before_place || g.last_why === why_code(s.why)));
     if (tile_ok) tally.tile += 1; else said('tile', i, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
-    if (g.spent - PIN === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - PIN);
+    if (s.pre !== undefined || g.spent - PIN === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - PIN);   // the night's step ends in a new day: its light is the day's, compared by `nights`
+    if (s.nights === undefined || g.days === s.nights) tally.nights += 1; else said('nights passed', i, s.key, s.nights, g.days);
     const rows_ok = !in_place || s.rows.every((r, y) => (r >>> 0) === g.seen[y]);
     if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(g.seen));
     if (!in_place || !!g.walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, g.walked);
@@ -105,7 +109,7 @@ for (const path of process.argv.slice(2)) {
     // the reference's reveal ring says "the ring ends on a find" where a sign or landmark lies on its edge: signs are not in the rewrite
     const message = lines_message(st, land);
     if (s.msg === 'the ring ends on a find') { tally.message += 1; skipped.ring += 1; }
-    else if (message === s.msg || (message === '' && s.msg !== '' && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;
+    else if (message === s.msg || (message === '' && s.msg !== '' && !/reach ends here/.test(s.msg) && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;   // the range line is always compared whole (review 1, item 16)
     else said('message', i, s.key, s.msg, message);
   });
   const n = doc.steps.length;
@@ -113,6 +117,15 @@ for (const path of process.argv.slice(2)) {
   console.log(`${path}: of ${n} presses, matching the reference on ` + Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') + (all ? '  ALL' : '') + `   (not compared: ${skipped.edge} edge lines, ${skipped.ring} ring lines; left out of the replay: ${doc.skipped_leaving_the_places} presses toward land the rewrite does not hold)`);
 }
 process.exit(failed);
+
+// What the check button on the start map does (rules/expedition.mjs set_out), without asking whether the cell is a start place.
+function set_out_anywhere(g, cell) {
+  game_set_out(g, cell);
+  game_set_cell(g, cell, g.slot);
+  game_set_phase(g, PHASE_MAP);
+  map_reveal_square(g, cell, 1);
+  game_map_been(g, cell);
+}
 
 function cells_of(list) {
   const out = [];

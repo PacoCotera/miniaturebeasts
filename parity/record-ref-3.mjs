@@ -3,7 +3,7 @@
 // The fixture is step 1c's: no creatures, no pods, only the bushes of each place's finds (every place is made so when the page enters it), and the day is put back to the start of the morning before
 // each press so the light a press cost is what it took. After each press it records what the page holds: the screen (map or place), the realm cell, the tile, the reason, the seen rows of the place,
 // the light the press cost, the realm cells revealed, and the lines.
-// The keys: up, down, left, right, call, confirm; edge:<dir> walks to the nearest tile that crosses toward <dir> and presses <dir>; random:<n>:<rng> is n presses of walks, Calls and now and then an edge walk.
+// The keys: up, down, left, right, call, confirm; pick walks to the nearest bush that bears and picks it; night lets the night pass at the next press; edge:<dir> walks to the nearest tile that crosses toward <dir> and presses <dir>; random:<n>:<rng> is n presses of walks, Calls and now and then an edge walk.
 // usage: node parity/record-ref-3.mjs <seed> <start cell> <keys: comma separated> <chain: comma separated cells the rewrite has> <out.json>
 import { writeFileSync } from 'node:fs';
 import { makePage } from './ref-plain.mjs';
@@ -29,7 +29,7 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   return { phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : ex.face, why: STEP_WHY, face: ex.face || '',
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', spent: S.day.spent, rev: S.seen.rev.reduce((n, v, i) => n + (v ? 1 : 0), 0), revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0),
-    been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0 };
+    been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0, nights: ex.nights || 0 };
 })())`));
 
 // the route from where he stands to the tile that crosses toward dir (the nearest by steps), as the page walks it: tiles that walk, no bush in the way, no rim line
@@ -65,23 +65,41 @@ let before = look();
 const start_look = before;
 let skipped = 0;
 // a press the rewrite cannot follow: toward a cell beyond the places it holds, from the map or from a place's edge
+// A press toward a cell past the Probe's reach is kept: both games refuse it with the range line before they ask whether the land is held (review 1, item 16).
+const past_reach = (key) => JSON.parse(p.run(`JSON.stringify((() => { const c = stepCell(S.exp.pos, ${JSON.stringify(key)}); return c >= 0 && !inRange(c); })())`));
 const leaves = (key) => {
   if (!DIRS.includes(key)) return false;
-  if (before.phase === 'map') return !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`)));
+  if (before.phase === 'map') return !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`))) && !past_reach(key);
   if (before.phase !== 'patch') return false;
   const out = JSON.parse(p.run(`JSON.stringify((() => { const P = S.exp.patch, lay = layout(P.key), d = DIRS[${JSON.stringify(key)}]; const x = P.x + d[0], y = P.y + d[1]; return x < 0 || y < 0 || x >= lay.w || y >= lay.h; })())`));
-  return out && !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`)));
+  return out && !chain.includes(JSON.parse(p.run(`stepCell(S.exp.pos, ${JSON.stringify(key)})`))) && !past_reach(key);
 };
+// The key 'night' puts the day one light short of its end before the next press, which then spends that light and lets the night pass (the day's turn); the step records the spent it began from as `pre`.
+let pre_next = null;
 const press = (key) => {
   if (leaves(key)) { skipped++; return; }
-  p.run('S.day.spent = DAY.parts[0][1] + 1;');
+  const pre = pre_next;
+  pre_next = null;
+  p.run(`S.day.spent = ${pre === null ? 'DAY.parts[0][1] + 1' : pre};`);
   const spent0 = p.run('S.day.spent');
   p.run(`STEP_WHY = '';`);
   p.key(key);
   const s = look();
-  steps.push({ key, ...s, cost: s.spent - Number(spent0), before: { phase: before.phase, pos: before.pos, x: before.x, y: before.y } });
+  steps.push({ key, ...s, cost: s.spent - Number(spent0), ...(pre === null ? {} : { pre }), before: { phase: before.phase, pos: before.pos, x: before.x, y: before.y } });
   before = s;
 };
+
+// The way to a tile beside a bush that bears, and the way to face it from there (the page turns a pawn that is blocked), as the page walks it.
+const pick_route = () => JSON.parse(p.run(`JSON.stringify((() => {
+  const P = S.exp.patch, lay = layout(P.key), dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, names = Object.keys(dirs);
+  const bush = new Set(lay.feats.filter((f) => f.kind === 'b').map((f) => f.y * lay.w + f.x));
+  const fruit = new Set(lay.feats.filter((f) => f.kind === 'b' && !fs(P.key, f.id).bare).map((f) => f.y * lay.w + f.x));
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < lay.w && y < lay.h && !T_BLOCK[lay.tiles[y * lay.w + x]] && !bush.has(y * lay.w + x);
+  const at = (x, y) => y * lay.w + x, seen = new Map([[at(P.x, P.y), null]]), queue = [[P.x, P.y]];
+  while (queue.length) { const [x, y] = queue.shift();
+    for (const n of names) { const [dx, dy] = dirs[n]; if (fruit.has(at(x + dx, y + dy))) { const path = []; let c = at(x, y); while (seen.get(c)) { path.push(seen.get(c)[1]); c = seen.get(c)[0]; } return { path: path.reverse(), face: n }; } }
+    for (const n of names) { const [dx, dy] = dirs[n], X = x + dx, Y = y + dy; if (!walkable(X, Y) || seen.has(at(X, Y)) || rimRefuses(lay, x, y, X, Y)) continue; seen.set(at(X, Y), [at(x, y), n]); queue.push([X, Y]); } }
+  return null; })())`));
 const list = make_keys(keys_arg);
 let pressed = 0;
 for (const key of list) {
@@ -91,7 +109,14 @@ for (const key of list) {
     if (!path) continue;
     for (const k of path) { press(k); pressed++; if (before.phase !== 'patch') break; }
     if (before.phase === 'patch') { press(key.slice(5)); pressed++; }
-  } else { press(key); pressed++; }
+  } else if (key === 'pick') {   // walk to the nearest bush that bears, face it, press the check button
+    if (before.phase !== 'patch') continue;
+    const plan = pick_route();
+    if (!plan) continue;
+    for (const k of plan.path) { press(k); pressed++; }
+    press(plan.face); press('confirm'); pressed += 2;
+  } else if (key === 'night') pre_next = 599;
+  else { press(key); pressed++; }
 }
 const doc = { about: 'a step 3 replay recorded on the reference game (commit f901589fb) through its own act()', seed, start, chain, presses: steps.length, skipped_leaving_the_places: skipped, first: start_look, steps };
 writeFileSync(out, JSON.stringify(doc));
