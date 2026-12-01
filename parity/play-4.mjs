@@ -59,7 +59,8 @@ try {
   const look = () => page.evaluate(() => window.__mbw.look());
   const still = async (name) => { await page.waitForTimeout(200); await page.locator('#screen').screenshot({ path: join(out_dir, `play-${name}.png`) }); };
   const say = (what, ok, detail) => { if (!ok) failed = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? ' ' + detail : ''}`); };
-  const press = async (key) => { await page.keyboard.press(key); await page.waitForTimeout(40); return look(); };
+  const typed = [];   // every key and the cell it was pressed in, so the way in cell 211 can be replayed on the reference
+  const press = async (key) => { typed.push([key, (await look()).cell]); await page.keyboard.press(key); await page.waitForTimeout(40); return look(); };
 
   let r = await look();
   say('the page opens on the start map at cell 196', r.phase === 0 && r.cursor === 196, `(phase ${r.phase}, cursor ${r.cursor})`);
@@ -113,6 +114,9 @@ try {
   await still('7-shut');
   r = await press('Enter');
   say('with the pod in the case the check button has nothing here', r.pods_in_case === 1 && r.slabs[0][1] === slab.y - 1, '');
+  const NAME = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'confirm', c: 'call' };
+  const in211 = typed.filter(([, cell]) => cell === 211).map(([k]) => k);
+  console.log('keys in cell 211 up to the pod: ' + in211.slice(0, in211.indexOf('i')).map((k) => NAME[k]).join(','));
   say('no page error', errors.length === 0, JSON.stringify(errors));
 } catch (e) { failed = 1; console.log('FAIL ' + e.message); }
 finally { await browser.close(); if (server) server.close(); }

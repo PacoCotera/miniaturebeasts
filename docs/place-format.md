@@ -12,6 +12,7 @@ Reference: the JS game at commit `f901589` (read-only, never changed).
 | `tiles/ninja-test.atlas48.bin` | The 48 px tile frames, one byte a pixel (an index into the palette), 2304 bytes a frame, back to back. |
 | `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), same layout. |
 | `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
+| `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
 
 Written by `tools/bake-place.mjs`; read by `src/store/baked.mjs`. Every file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
 
@@ -49,3 +50,8 @@ Seed 1, a fresh game's first offered start (`startPlaces()[0]`) and the first sp
 | --- | --- | --- |
 | 29 | `g7-45-41` | The first start the page offers on seed 1. |
 | 196 | `g7-36-52` | `genWorld7`'s first spawn; four finds, two pods, a storm stone. |
+| 200 | `g7-40-52` | Step 4: a slab with 2 Essence under it (`"under":"mat"`); mostly raised land. |
+| 211 | `g7-35-53` | Step 4: a slab with a pod under it (`"under":"pod"`); on the page, south of cell 195. |
+| 163 | `g7-35-50` | Step 4: a slab with 1 Data under it (`"under":"find"`); mostly raised land. |
+
+A slab is a `grid.feats` record `{ id, kind: 's', x, y, under }`. `grid.raised` (added in step 4, one byte a tile, 1 on raised land) says where a walk lifts the veil six tiles round, not four; a place baked before has none and reads as all zeros.

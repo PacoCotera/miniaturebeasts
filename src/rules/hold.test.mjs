@@ -7,7 +7,7 @@ import { slabs_take_left, slabs_x, slabs_y } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { walk_press, walk_arrive } from './walk.mjs';
-import { game_new, game_set_pos, game_set_facing } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_slot_swap } from '../state/game.mjs';
 import { hold_set_mat, podw_put } from '../state/hold.mjs';
 import { call_press } from './call.mjs';
 import { level_make } from '../store/level.mjs';
@@ -184,4 +184,21 @@ test('a pod in front under the veil reads Veiled and is not offered', () => {
   podw_put(g.pod, 2, 7, 0, HOW_SLAB);
   g.seen[7] = 0;                                     // the walk lifted the tile in front; put the veil back on it
   assert.equal(finds_action(g, lv), CHECK_VEILED);
+});
+
+test('each place keeps its own slabs and pods when he crosses into another and comes back', () => {
+  const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }]);
+  const g = at(lv, 4, 5, DIR_UP);
+  game_slot_swap(g, -1, 3, 0);                       // he is in the place of slot 3 (its veil rows are its own: the walk lifts them again)
+  walk_arrive(g, lv);
+  finds_confirm(g, lv);                              // the slab moves and a pod shows
+  assert.equal(g.slab.moved[0], 1);
+  assert.equal(g.pod.n, 1);
+  game_slot_swap(g, 3, 0, 1);                        // across the edge into slot 0: nothing is pushed there
+  assert.equal(g.slab.moved[0], 0);
+  assert.equal(g.pod.n, 0);
+  game_slot_swap(g, 0, 3, 0);                        // and back
+  assert.equal(g.slab.moved[0], 1);
+  assert.equal(g.slab.y[0], 3);
+  assert.equal(g.pod.n, 1);
 });
