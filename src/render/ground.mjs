@@ -1,32 +1,51 @@
-// The ground pass: a place's whole picture of palette numbers, made once when the place is loaded, from step 1a's baked place and tile set.
+// The ground pass: the part of a place's ground the view shows, drawn from the baked place and tile set at each frame (no picture of the whole place is kept).
 // As the reference's renderGround at clock 0: each ground layer's tiles laid half a tile up and left of their grid point, then the decals. Index 0 is "nothing" and leaves what lies under it.
-import { TILE } from '../data/walk.mjs';
+// What is written is the ground's own colour: the veil reads it, and the day's light table is applied after (render/veil.mjs).
+import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 
 const TILE_BYTES = TILE * TILE;
 const EMPTY = 0xffff;
+const HALF = TILE >> 1;
 
-// place: from baked_place_load; set: from baked_tiles_load. Returns the picture, place.w * 48 by place.h * 48.
-export function ground_make(place, set) {
-  const pic_w = place.w * TILE;
-  const pic_h = place.h * TILE;
-  const pic = new Uint8Array(pic_w * pic_h);
+// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is 0. place: from baked_place_load; set: from baked_tiles_load.
+export function ground_draw(view, place, set, cam_x, cam_y) {
   const cols = place.w + 1;
-  const half = TILE >> 1;
+  const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
+  const i1 = Math.min(place.w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
+  const j0 = Math.max(0, Math.floor((cam_y - HALF) / TILE));
+  const j1 = Math.min(place.h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
+  view.fill(0);
   for (let l = 0; l < place.ground.length; l++) {
     const layer = place.ground[l];
-    for (let j = 0; j <= place.h; j++) {
-      for (let i = 0; i <= place.w; i++) {
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
         const id = layer[j * cols + i];
         if (id === EMPTY) continue;
-        blit_raw(pic, pic_w, pic_h, 0, 0, i * TILE - half, j * TILE - half, set.atlas, set.tiles[id].frames[0] * TILE_BYTES, TILE, TILE, false, null);
+        blit_raw(view, VIEW_W, VIEW_H, cam_x, cam_y, i * TILE - HALF, j * TILE - HALF, set.atlas, set.tiles[id].frames[0] * TILE_BYTES, TILE, TILE, false, null);
       }
     }
   }
   for (let d = 0; d < place.decals.length; d++) {
     const decal = place.decals[d];
     const s = set.sprites[decal.kind];
-    blit_rle(pic, pic_w, pic_h, 0, 0, decal.x - s.anchor48[0], decal.y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
+    const x = decal.x - s.anchor48[0];
+    const y = decal.y - s.anchor48[1];
+    if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + s.w48 <= cam_x || y + s.h48 <= cam_y) continue;
+    blit_rle(view, VIEW_W, VIEW_H, cam_x, cam_y, x, y, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
   }
-  return pic;
+  ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
+}
+
+// A tile at the place's right or lower edge reaches half a tile past it: what lies outside the picture is cleared.
+function ground_trim(view, pic_w, pic_h, cam_x, cam_y) {
+  const x_in = Math.max(0, Math.min(VIEW_W, -cam_x));
+  const x_out = Math.max(0, Math.min(VIEW_W, pic_w - cam_x));
+  for (let y = 0; y < VIEW_H; y++) {
+    const row = y * VIEW_W;
+    const sy = cam_y + y;
+    if (sy < 0 || sy >= pic_h) { view.fill(0, row, row + VIEW_W); continue; }
+    view.fill(0, row, row + x_in);
+    view.fill(0, row + x_out, row + VIEW_W);
+  }
 }

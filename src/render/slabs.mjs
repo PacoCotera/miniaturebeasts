@@ -11,20 +11,22 @@ export function slab_draw(view, hart, cam, x, y, lut) {
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (x + APRON) * TILE + s.dx, (y + APRON) * TILE + s.dy, s.pixels, 0, s.w, s.h, false, null, lut);
 }
 
+// One 2 x 2 square of the outline with its top-left corner at (x, y) of the picture, where it lies in the view.
+function outline_dot(view, cam, x, y) {
+  for (let j = 0; j < 2; j++) {
+    for (let i = 0; i < 2; i++) {
+      const vx = x + i - cam.x;
+      const vy = y + j - cam.y;
+      if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) view[vy * VIEW_W + vx] = COLOUR_CREAM;
+    }
+  }
+}
+
 // The dots round a pod a Call has shown: 2 x 2 squares every 4 px along the tile's edges, 1 px in.
 function outline_draw(view, cam, x0, y0) {
-  const dot = (x, y) => {
-    for (let j = 0; j < 2; j++) {
-      for (let i = 0; i < 2; i++) {
-        const vx = x + i - cam.x;
-        const vy = y + j - cam.y;
-        if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) view[vy * VIEW_W + vx] = COLOUR_CREAM;
-      }
-    }
-  };
   for (let k = 2; k < TILE - 2; k += 4) {
-    dot(x0 + k, y0 + 2); dot(x0 + k, y0 + TILE - 4);
-    dot(x0 + 2, y0 + k); dot(x0 + TILE - 4, y0 + k);
+    outline_dot(view, cam, x0 + k, y0 + 2); outline_dot(view, cam, x0 + k, y0 + TILE - 4);
+    outline_dot(view, cam, x0 + 2, y0 + k); outline_dot(view, cam, x0 + TILE - 4, y0 + k);
   }
 }
 

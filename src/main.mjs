@@ -33,8 +33,8 @@ import { PHASE_SEALED, ACT_BACK, ROW_END, ROW_CASE } from './data/end.mjs';
 import { slab_x_now, slab_y_now } from './state/hold.mjs';
 import { game_msg_clear } from './state/game.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
-import { world_make, world_draw } from './render/world.mjs';
-import { veil_new, veil_make } from './render/veil.mjs';
+import { world_new, world_fill, world_draw } from './render/world.mjs';
+import { veil_new, veil_make, veil_cover_load, VEIL_OK } from './render/veil.mjs';
 import { light_load, LIGHT_OK } from './store/light.mjs';   // step 2: the day's light tables
 import { light_new, light_set } from './render/light.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
@@ -55,7 +55,9 @@ const NOTE_KEY = 'mbrw-companion-leftout-1';
 let game = game_new();
 const status = status_new();
 let cams = [];
-const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null, strip: null, blocked: null, seeds: [] };
+const world = world_new();   // what the place in play is drawn from (render/world.mjs)
+let world_slot = -1;         // the place it holds, -1 for none
+const loaded = { places: [], set: null, art: null, hud: null, realm: null, strip: null, blocked: null, seeds: [] };
 let held = null;   // the places the rules read (store/set.mjs)
 let rec = null;    // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null };
@@ -73,10 +75,13 @@ function palette_set(rgb) {
   }
 }
 
-// The picture of a place is made the first time it is drawn.
+// The one place in play is drawn from one record, filled again when he comes into another place.
 function world_get(slot) {
-  if (!loaded.worlds[slot]) loaded.worlds[slot] = world_make(loaded.places[slot], loaded.set);
-  return loaded.worlds[slot];
+  if (world_slot !== slot) {
+    world_fill(world, loaded.places[slot], loaded.set);
+    world_slot = slot;
+  }
+  return world;
 }
 
 // What a press changed goes to the picture and to the words.
@@ -217,6 +222,7 @@ async function load_files() {
   const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
   if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
   scene.light = light_new(light.tables);
+  if (veil_cover_load(await platform_fetch(BAKED + 'veil-cover.bin')) !== VEIL_OK) throw new Error('the veil table is not whole');
   const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
   if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
   loaded.strip = strip;
@@ -246,7 +252,7 @@ async function game_begin(seed, record) {
   rec = record;
   loaded.realm = held.realm;
   loaded.places = set.places;
-  loaded.worlds = [];
+  world_slot = -1;
   cams = Array.from({ length: PLACES_MAX }, camera_new);
   return '';
 }

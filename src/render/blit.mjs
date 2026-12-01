@@ -1,6 +1,19 @@
 // The two sprite blitters of the world view, over a picture of palette numbers (dst, dw x dh). Index 0 is "nothing" and leaves what lies under it.
-// A sprite's top-left is at (x, y) in world-picture pixels; the destination's own origin is (ox, oy) in the same pixels (the camera), so a sprite is clipped to the picture and
-// cut(wx, wy), when given, is asked in world-picture pixels and drops the pixel where it says true. lut, when given, is a light table: a number is written as lut[number] (the day's dusk and night).
+// A sprite's top-left is at (x, y) in world-picture pixels; the destination's own origin is (ox, oy) in the same pixels (the camera), so a sprite is clipped to the picture.
+// cut, when given, is the dither disc { cx, cy } (its centre in world-picture pixels) and drops the pixels the disc covers. lut, when given, is a light table: a number is written as lut[number].
+import { CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
+
+const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
+
+export function cut_new() {
+  return { cx: 0, cy: 0 };
+}
+
+// The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
+function cut_hit(cut, px, py) {
+  if (BAYER4[(py & 3) * 4 + (px & 3)] >= CUT_THRESHOLD) return false;
+  return (px - cut.cx) * (px - cut.cx) + (py - cut.cy) * (py - cut.cy) < CUT_R2;
+}
 
 // A picture stored plainly: w x h numbers from src at base. mirror turns it round its middle.
 export function blit_raw(dst, dw, dh, ox, oy, x, y, src, base, w, h, mirror, cut, lut) {
@@ -12,7 +25,7 @@ export function blit_raw(dst, dw, dh, ox, oy, x, y, src, base, w, h, mirror, cut
       if (dx < 0 || dx >= dw) continue;
       const c = src[base + j * w + (mirror ? w - 1 - i : i)];
       if (c === 0) continue;
-      if (cut && cut(x + i, y + j)) continue;
+      if (cut && cut_hit(cut, x + i, y + j)) continue;
       dst[dy * dw + dx] = lut ? lut[c] : c;
     }
   }
@@ -35,7 +48,7 @@ export function blit_rle(dst, dw, dh, ox, oy, x, y, rle, offset, w, h, cut, lut)
         for (let k = 0; k < n; k++) {
           const dx = x + cx + k - ox;
           if (dx < 0 || dx >= dw) continue;
-          if (cut && cut(x + cx + k, y + row)) continue;
+          if (cut && cut_hit(cut, x + cx + k, y + row)) continue;
           dst[dy * dw + dx] = lut ? lut[rle[p + k]] : rle[p + k];
         }
       }

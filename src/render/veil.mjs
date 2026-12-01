@@ -1,15 +1,28 @@
-// The survey veil on the ground picture, as the reference draws it (render/edge.mjs and places/src/ground.mjs applyLight, at clear light): a soft mask over the place and EDGE_M tiles round it,
+// The survey veil on the ground, as the reference draws it (render/edge.mjs and places/src/ground.mjs applyLight, at clear light): a soft mask over the place and EDGE_M tiles round it,
 // opened in eighths of a tile by a disc of two tiles (cut only, so the edge rounds and never shows more than the rule), then dithered per pixel on the 4 x 4 ordered matrix: where the mask says far a pixel
 // takes the "dark" light table, or the night colour on a quarter of the matrix. Whole numbers only. Writes palette numbers into the view picture; no LVGL call.
+// The dither of an eighth is a table read from baked/veil-cover.bin (render/veil-cover.mjs makes it for the baker).
 import { VIEW_W, VIEW_H, TILE, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { EIGHTH, COVER_BYTES } from './veil-cover.mjs';
+
+export const VEIL_OK = 0;
+export const VEIL_ERR_COVER = 1;   // the cover table is not the size the baker writes
 
 const MASK_W = PLACE_MAX_W + 2 * EDGE_M;
 const MASK_H = PLACE_MAX_H + 2 * EDGE_M;
-const EIGHTH = TILE >> 2;                 // 12 px
+const EIGHTH_CELLS = EIGHTH * EIGHTH;
 const DISC = 8;                           // the opening disc: 8 eighths, squared 64
 const NB_X = [0, 1, 1, 1, 0, -1, -1, -1];   // N, NE, E, SE, S, SW, W, NW
 const NB_Y = [-1, -1, 0, 1, 1, 1, 0, -1];
 const TILE_OFF = EDGE_M - APRON;          // the picture's tile 0 is this many tiles into the mask
+
+let cover = null;   // the dither of each state of an eighth, EIGHTH_CELLS numbers a state (1 far); read from the file, never made here
+
+export function veil_cover_load(bytes) {
+  if (bytes.length !== COVER_BYTES) return VEIL_ERR_COVER;
+  cover = bytes;
+  return VEIL_OK;
+}
 
 export function veil_new() {
   const eighths = 16 * MASK_W * MASK_H;
@@ -56,32 +69,46 @@ function disc_hit(d, ew, eh, x, y) {
   return 0;
 }
 
+// The far bit of the tile that eighth (ex, ey) lies in.
+function tile_far(m, ex, ey) {
+  return m.far[(ey >> 2) * m.w + (ex >> 2)];
+}
+
+// The grid of the mask before the lone near tiles are looked at: an eighth is far when its tile is, or when no near core of the mask lies within the disc.
+function grid_open(m, ew, eh) {
+  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(m, x, y);
+  row_dist(m.core, m.hf, ew, eh);
+  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(m, x, y) === 0 && disc_hit(m.hf, ew, eh, x, y) === 0 ? 1 : 0;
+  row_dist(m.core, m.hc, ew, eh);
+  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.grid[y * ew + x] = tile_far(m, x, y) === 1 || disc_hit(m.hc, ew, eh, x, y) === 0 ? 1 : 0;
+}
+
+// Whether all sixteen eighths of the near tile (tx, ty) came out far.
+function tile_all_far(m, ew, tx, ty) {
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (m.grid[(4 * ty + j) * ew + 4 * tx + i] === 0) return 0;
+  return 1;
+}
+
+// The far bits of the tile's eight neighbours (bit b for the neighbour at NB_X[b], NB_Y[b]).
+function tile_m8(m, tx, ty) {
+  let m8 = 0;
+  for (let b = 0; b < 8; b++) {
+    const x = tx + NB_X[b];
+    const y = ty + NB_Y[b];
+    if (x >= 0 && y >= 0 && x < m.w && y < m.h && m.far[y * m.w + x]) m8 |= 1 << b;
+  }
+  return m8;
+}
+
 // The eighths of the mask: 1 far. A near tile whose sixteen eighths all came out far takes its quarter look, so a lone near tile or a narrow lift never vanishes.
 function eighth_grid(m) {
-  const w = m.w;
-  const h = m.h;
-  const ew = 4 * w;
-  const eh = 4 * h;
-  const tile_far = (ex, ey) => m.far[(ey >> 2) * w + (ex >> 2)];
-  const src = m.core;
-  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) src[y * ew + x] = tile_far(x, y);
-  row_dist(src, m.hf, ew, eh);
-  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.core[y * ew + x] = tile_far(x, y) === 0 && disc_hit(m.hf, ew, eh, x, y) === 0 ? 1 : 0;
-  row_dist(m.core, m.hc, ew, eh);
-  for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) m.grid[y * ew + x] = tile_far(x, y) === 1 || disc_hit(m.hc, ew, eh, x, y) === 0 ? 1 : 0;
-  for (let ty = 0; ty < h; ty++) {
-    for (let tx = 0; tx < w; tx++) {
-      if (m.far[ty * w + tx]) continue;
-      let any = 0;
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (m.grid[(4 * ty + j) * ew + 4 * tx + i] === 0) any = 1;
-      if (any) continue;
-      let m8 = 0;
-      for (let b = 0; b < 8; b++) {
-        const x = tx + NB_X[b];
-        const y = ty + NB_Y[b];
-        if (x >= 0 && y >= 0 && x < w && y < h && m.far[y * w + x]) m8 |= 1 << b;
-      }
-      const q = quarter_far(m8);
+  const ew = 4 * m.w;
+  const eh = 4 * m.h;
+  grid_open(m, ew, eh);
+  for (let ty = 0; ty < m.h; ty++) {
+    for (let tx = 0; tx < m.w; tx++) {
+      if (m.far[ty * m.w + tx] || tile_all_far(m, ew, tx, ty) === 0) continue;
+      const q = quarter_far(tile_m8(m, tx, ty));
       for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) m.grid[(4 * ty + j) * ew + 4 * tx + i] = (q >> ((j >> 1) * 2 + (i >> 1))) & 1;
     }
   }
@@ -101,42 +128,43 @@ export function veil_make(m, far, w, h) {
   return 1;
 }
 
-// The far state of eighth (ex, ey) (bit 8) and its 8 neighbours (bits 0 to 7): 0 all near, 511 all far. Past the mask's side an eighth reads as the nearest one.
-function mask_at(m, ex, ey) {
+// The far bit of eighth (x, y) of the grid; past the mask's side it reads as the nearest one.
+function grid_at(m, x, y) {
   const ew = 4 * m.w;
   const eh = 4 * m.h;
-  const at = (x, y) => m.grid[Math.min(eh - 1, Math.max(0, y)) * ew + Math.min(ew - 1, Math.max(0, x))];
-  let v = at(ex, ey) ? 256 : 0;
-  for (let b = 0; b < 8; b++) if (at(ex + NB_X[b], ey + NB_Y[b])) v |= 1 << b;
+  return m.grid[Math.min(eh - 1, Math.max(0, y)) * ew + Math.min(ew - 1, Math.max(0, x))];
+}
+
+// The far state of eighth (ex, ey) (bit 8) and its 8 neighbours (bits 0 to 7): 0 all near, 511 all far.
+function mask_at(m, ex, ey) {
+  let v = grid_at(m, ex, ey) ? 256 : 0;
+  for (let b = 0; b < 8; b++) if (grid_at(m, ex + NB_X[b], ey + NB_Y[b])) v |= 1 << b;
   return v;
 }
 
-// The dither of one eighth from its 9-bit far state: 12 x 12 numbers, 1 far. A pixel samples a 5 x 5 grid (6 px either way, 3 apart) and is far when 32 * c > (2 * bayer + 1) * 25 (c = samples on far eighths).
-const cover_cache = new Array(512).fill(null);
-function cover_e(m9e) {
-  let f = cover_cache[m9e];
-  if (f !== null) return f;
-  f = new Uint8Array(EIGHTH * EIGHTH);
-  const far_of = (dx, dy) => {
-    if (dx === 0 && dy === 0) return (m9e >> 8) & 1;
-    for (let b = 0; b < 8; b++) if (NB_X[b] === dx && NB_Y[b] === dy) return (m9e >> b) & 1;
-    return 0;
-  };
-  for (let y = 0; y < EIGHTH; y++) {
-    for (let x = 0; x < EIGHTH; x++) {
-      let c = 0;
-      for (let oy = -6; oy <= 6; oy += 3) for (let ox = -6; ox <= 6; ox += 3) c += far_of(Math.floor((x + ox + EIGHTH) / EIGHTH) - 1, Math.floor((y + oy + EIGHTH) / EIGHTH) - 1);
-      f[y * EIGHTH + x] = 32 * c > (2 * BAYER4[(y & 3) * 4 + (x & 3)] + 1) * 25 ? 1 : 0;
+// One eighth of the view's picture (pixels px0..px1 by py0..py1, in picture pixels) under state mv: a pixel the cover says is far takes dark[c] (or the night colour on a quarter of the matrix when
+// dots is 1); the others, and a pixel of nothing, take the day's table lut when there is one. The view holds the ground's own colours until here.
+function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
+  const base = mv * EIGHTH_CELLS;
+  for (let py = bounds[1]; py < bounds[3]; py++) {
+    for (let px = bounds[0]; px < bounds[2]; px++) {
+      const o = (py - cam_y) * VIEW_W + (px - cam_x);
+      const c = view[o];
+      if (c === 0 || (mv !== 511 && cover[base + (py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] === 0)) {
+        if (lut) view[o] = lut[c];
+        continue;
+      }
+      view[o] = dots === 1 && BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : dark[c];
     }
   }
-  cover_cache[m9e] = f;
-  return f;
 }
 
-// Applies the veil to the view (VIEW_W x VIEW_H palette numbers) showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels; picture: the ground as it was made (the veil reads
-// the colour before the day's light table); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's table at those hours); dots: 1 for the night
-// colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
-export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, picture, dark, dots) {
+const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y1 in picture pixels, cut to the view
+
+// Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it, showing the picture from (cam_x, cam_y); pic_w, pic_h the
+// picture's size in pixels (the ground past it is left as it is); lut: the day's table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the
+// night's or dusk's table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
+export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots) {
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;
   const ex0 = Math.max(0, Math.floor(cam_x / EIGHTH));
@@ -146,21 +174,12 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, picture, dark, d
   for (let ey = ey0; ey <= ey1; ey++) {
     for (let ex = ex0; ex <= ex1; ex++) {
       const mv = mask_at(m, ex + 4 * TILE_OFF, ey + 4 * TILE_OFF);
-      if (mv === 0) continue;
-      const cover = mv === 511 ? null : cover_e(mv);
-      const px0 = Math.max(ex * EIGHTH, cam_x);
-      const px1 = Math.min(ex * EIGHTH + EIGHTH, cam_x + VIEW_W);
-      const py0 = Math.max(ey * EIGHTH, cam_y);
-      const py1 = Math.min(ey * EIGHTH + EIGHTH, cam_y + VIEW_H);
-      for (let py = py0; py < py1; py++) {
-        for (let px = px0; px < px1; px++) {
-          const o = (py - cam_y) * VIEW_W + (px - cam_x);
-          const c = picture[py * pic_w + px];
-          if (c === 0) continue;
-          if (cover !== null && cover[(py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] === 0) continue;
-          view[o] = dots === 1 && BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : dark[c];
-        }
-      }
+      if (mv === 0 && lut === null) continue;
+      eighth_box[0] = Math.max(ex * EIGHTH, cam_x);
+      eighth_box[1] = Math.max(ey * EIGHTH, cam_y);
+      eighth_box[2] = Math.min(ex * EIGHTH + EIGHTH, cam_x + VIEW_W);
+      eighth_box[3] = Math.min(ey * EIGHTH + EIGHTH, cam_y + VIEW_H);
+      eighth_apply(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots);
     }
   }
 }
