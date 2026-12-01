@@ -10,6 +10,7 @@ export const FRONT_BUSH = 1;
 export const FRONT_SLAB = 2;
 export const FRONT_POD = 3;
 export const FRONT_SLAB_LEFT = 4;
+export const FRONT_LOIKA = 5;      // step 6: a wild Loika; slot is her place in the creature list
 
 export function front_new() {
   return { kind: FRONT_NONE, slot: -1, x: -1, y: -1 };
@@ -22,6 +23,9 @@ export function front_at(g, lv, x, y, out) {
   out.x = x;
   out.y = y;
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return;
+  for (let i = 0; i < g.cr_n; i++) {   // the reference's occupant() looks at the creatures before the place's finds
+    if (g.cr_x[i] === x && g.cr_y[i] === y) { out.kind = FRONT_LOIKA; out.slot = i; return; }
+  }
   let slot = level_feat_at(lv, x, y);
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
   slot = slabs_at(g, lv, x, y);

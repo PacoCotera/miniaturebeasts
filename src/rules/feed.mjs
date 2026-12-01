@@ -1,0 +1,48 @@
+// Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at first sight; with fruit in the hand and a named Loika in front of him at ease,
+// the check button reads "Offer fruit": she takes it from his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs).
+// Writes only through state/. Not here, later steps': her ease and hearing (a heard step raises it, and the check button then offers fruit that she takes once she is at ease again), her habits, and "Keep still" in front of her.
+import { CHECK_NONE } from '../data/walk.mjs';
+import { CHECK_OFFER, EAT_ACTIONS, EV_FED, MSG_FED, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.mjs';
+import { PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add } from '../state/game.mjs';
+import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
+import { day_part } from './day.mjs';
+
+// Is the tile (x, y) in the explorer's sight: inside the walk view's window, and at night within the lamp's three tiles and a half.
+function in_sight(g, x, y) {
+  const dx = x - g.x;
+  const dy = y - g.y;
+  if (Math.abs(dx) > WINDOW_X || Math.abs(dy) > WINDOW_Y) return 0;
+  if (day_part(g.spent) === PART_NIGHT && dx * dx + dy * dy > SIGHT_NIGHT_SQ) return 0;
+  return 1;
+}
+
+// Every Loika of the place in sight is named, if she is not yet: in the order of the place's list.
+export function feed_name_sight(g) {
+  for (let i = 0; i < g.cr_n; i++) {
+    if (g.night.named[g.cr_id[i]]) continue;
+    if (in_sight(g, g.cr_x[i], g.cr_y[i])) night_met_add(g.night, g.cr_id[i]);
+  }
+}
+
+// The check button in front of the Loika at place `i` of the list: with fruit in the hand and nothing fed her today, "Offer fruit". Fed already, or no fruit: the reference's "Keep still", a hold (a later step's), is here no act.
+export function feed_check(g, i) {
+  if (!g.carry) return CHECK_NONE;
+  if (g.night.fed[g.cr_id[i]]) return CHECK_NONE;
+  if (!in_sight(g, g.cr_x[i], g.cr_y[i])) return CHECK_NONE;
+  return CHECK_OFFER;
+}
+
+// The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the caller pays it).
+export function feed_offer(g, i) {
+  const id = g.cr_id[i];
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_carry(g, 0);
+  night_eat_set(g.night, id, EAT_ACTIONS);
+  night_fed_add(g.night, id);
+  game_emit(g, EV_FED, id, 0);
+  game_note_add(g, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
+  return 1;
+}

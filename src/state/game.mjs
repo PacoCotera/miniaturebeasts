@@ -5,9 +5,11 @@ import { MAP_CELLS, PLACES_MAX, PHASE_START } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new, slab_new, podw_new } from './hold.mjs';
+import { night_new } from './night.mjs';
 
 export function game_new() {
   const g = {
+    night: night_new(),           // step 6: who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
     slab: null,                   // step 4: what has become of each slab of the place he is in (the slot's record in slab_of; set below)
     pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
@@ -354,6 +356,27 @@ export function game_cr_go(g, i, part, tile) {
 
 export function game_cr_act(g) {
   g.cr_acts += 1;
+}
+
+// ---- step 6: a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
+// She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
+export function game_cr_remove(g, i) {
+  for (let k = i; k < g.cr_n - 1; k++) {
+    g.cr_id[k] = g.cr_id[k + 1];
+    g.cr_x[k] = g.cr_x[k + 1];
+    g.cr_y[k] = g.cr_y[k + 1];
+    g.cr_px[k] = g.cr_px[k + 1];
+    g.cr_py[k] = g.cr_py[k + 1];
+    g.cr_face[k] = g.cr_face[k + 1];
+    g.cr_held[k] = g.cr_held[k + 1];
+    g.cr_go_part[k] = g.cr_go_part[k + 1];
+    g.cr_go_tile[k] = g.cr_go_tile[k + 1];
+    g.cr_wary[k] = g.cr_wary[k + 1];
+    g.cr_drive[k] = g.cr_drive[k + 1];
+    g.cr_late[k] = g.cr_late[k + 1];
+    for (let s = 0; s < SLOT_N; s++) g.cr_hs[k * SLOT_N + s] = g.cr_hs[(k + 1) * SLOT_N + s];
+  }
+  g.cr_n -= 1;
 }
 
 // Queries: read-only.

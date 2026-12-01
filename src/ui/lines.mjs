@@ -15,6 +15,7 @@ import { MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from
 import { lines_map_check, lines_map_edge, lines_map_message } from './lines-map.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { hold_check, hold_left_phrase, hold_message } from './hold-lines.mjs';
+import { night_check, night_message } from './night-lines.mjs';
 
 const MID = ' · ';
 
@@ -28,6 +29,7 @@ export function lines_check(st) {
   if (st.check === CHECK_VEILED) return WORD_CHECK_VEILED;
   if (st.check === CHECK_FULL) return WORD_CHECK_FULL;
   if (lines_map_check(st) !== '') return lines_map_check(st);
+  if (night_check(st.check) !== '') return night_check(st.check);
   return hold_check(st.check);
 }
 
@@ -71,6 +73,8 @@ function lines_day_message(st) {
 export function lines_message(st, land) {
   const held = hold_message(st, land, lines_cap);
   if (held !== '') return held;
+  const night = night_message(st);
+  if (night !== '') return night;
   const kind = st.msg_kind;
   if (kind === MSG_CALL_FRUIT) {
     const phrase = fruit_phrase(st.msg_b >> 1, st.msg_a);

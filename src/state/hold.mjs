@@ -2,6 +2,7 @@
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
 import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 // What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each kind first came: the reference's capStacks).
 export function hold_new() {
@@ -11,6 +12,9 @@ export function hold_new() {
     pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put. The ground it lay on (its shell).
     pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put. How it came: HOW_*.
     pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put. The expedition it was taken on.
+    pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Step 6: whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
+    pod_bx: new Uint8Array(POD_MAX),        // writer: hold_pod_put_her. The tile of her bed.
+    pod_by: new Uint8Array(POD_MAX),
     sample_n: 0,                            // writer: hold_sample_put
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id, step 5's).
@@ -22,14 +26,25 @@ export function hold_set_mat(h, k, n) {
 }
 
 export function hold_pod_put(h, at, ground, how, day) {
+  hold_pod_put_her(h, at, ground, how, day, NO_LOIKA, 0, 0);
+}
+
+// A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed.
+export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
   for (let i = h.pod_n; i > at; i--) {
     h.pod_ground[i] = h.pod_ground[i - 1];
     h.pod_how[i] = h.pod_how[i - 1];
     h.pod_day[i] = h.pod_day[i - 1];
+    h.pod_loika[i] = h.pod_loika[i - 1];
+    h.pod_bx[i] = h.pod_bx[i - 1];
+    h.pod_by[i] = h.pod_by[i - 1];
   }
   h.pod_ground[at] = ground;
   h.pod_how[at] = how;
   h.pod_day[at] = day;
+  h.pod_loika[at] = loika;
+  h.pod_bx[at] = bx;
+  h.pod_by[at] = by;
   h.pod_n += 1;
 }
 
@@ -78,15 +93,26 @@ export function podw_new() {
     ground: new Uint8Array(WORLD_POD_MAX),
     how: new Uint8Array(WORLD_POD_MAX),
     out: new Uint8Array(WORLD_POD_MAX),     // writer: podw_set_out. 1 once a Call has shown it: it stays outlined until taken.
+    loika: new Int16Array(WORLD_POD_MAX).fill(NO_LOIKA),   // writer: podw_put_her, podw_put, podw_remove. Step 6: whose pod it is, or NO_LOIKA.
+    bx: new Uint8Array(WORLD_POD_MAX),      // writer: podw_put_her, podw_remove. The tile of her bed.
+    by: new Uint8Array(WORLD_POD_MAX),
   };
 }
 
 export function podw_put(p, x, y, ground, how) {
+  podw_put_her(p, x, y, ground, how, NO_LOIKA, 0, 0);
+}
+
+// A pod lies on tile (x, y); `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed.
+export function podw_put_her(p, x, y, ground, how, loika, bx, by) {
   p.x[p.n] = x;
   p.y[p.n] = y;
   p.ground[p.n] = ground;
   p.how[p.n] = how;
   p.out[p.n] = 0;
+  p.loika[p.n] = loika;
+  p.bx[p.n] = bx;
+  p.by[p.n] = by;
   p.n += 1;
 }
 
@@ -97,6 +123,9 @@ export function podw_remove(p, at) {
     p.ground[i] = p.ground[i + 1];
     p.how[i] = p.how[i + 1];
     p.out[i] = p.out[i + 1];
+    p.loika[i] = p.loika[i + 1];
+    p.bx[i] = p.bx[i + 1];
+    p.by[i] = p.by[i + 1];
   }
   p.n -= 1;
 }

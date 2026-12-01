@@ -3,10 +3,11 @@
 // Writes only through state/; events out: EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
   DAY_LIGHT, DAY_PART_N, PART_DAWN, PART_DUSK, PART_NIGHT, PART_FROM, PART_LEN, DAWN_DUSK_UNTIL,
-  LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, EV_PART, EV_DAY_TURNED, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET,
-  NOTE_PRI_DAY, NOTE_PRI_NEW_DAY,
+  LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, EV_PART,
 } from '../data/day.mjs';
-import { game_light_spend, game_day_turn, game_set_bare, game_note_add, game_emit } from '../state/game.mjs';
+import { game_light_spend, game_emit } from '../state/game.mjs';
+import { night_dusk, night_fall } from './night.mjs';
+import { turn_pass } from './turn.mjs';
 
 // The part of day after `spent` light is gone: 0 at dawn, the last light is night. Out of range reads as the nearest end.
 export function day_part(spent) {
@@ -31,31 +32,17 @@ export function day_level(spent) {
   return LEVEL_CLEAR;
 }
 
-// The night passes: a new day at dawn where the explorer stands. Every picked bush bears again by the next day (the reference's world turn); the rest of the world's turn (creatures, a bloom) is step 6's.
-function day_turn(g, lv) {
-  let borne = 0;
-  for (let s = 0; s < lv.feat_n; s++) {
-    borne += g.bare[s];
-    game_set_bare(g, s, 0);
-  }
-  game_day_turn(g);
-  game_note_add(g, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
-  if (borne > 0) game_note_add(g, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);   // the turn's line: the world turn says what changed, or that nothing did
-  else game_note_add(g, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);
-  game_emit(g, EV_DAY_TURNED, g.days, 0);
-}
-
-// An act spends n light. The day's own notes are the loudest line of the press.
+// An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and night say so, and on a fed day name her (rules/night.mjs).
 export function day_spend(g, lv, n) {
   const before = day_part(g.spent);
   game_light_spend(g, n);
   if (g.spent >= DAY_LIGHT) {
-    day_turn(g, lv);
+    turn_pass(g, lv);
     return;
   }
   const after = day_part(g.spent);
   if (after === before) return;
   game_emit(g, EV_PART, after, g.spent);
-  if (after === PART_DUSK) game_note_add(g, MSG_DUSK, day_to_next(g.spent), 0, NOTE_PRI_DAY, 0);
-  else if (after === PART_NIGHT) game_note_add(g, MSG_NIGHT, day_to_next(g.spent), 0, NOTE_PRI_DAY, 0);
+  if (after === PART_DUSK) night_dusk(g, day_to_next(g.spent));
+  else if (after === PART_NIGHT) night_fall(g, lv, day_to_next(g.spent));
 }

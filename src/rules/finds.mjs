@@ -12,7 +12,10 @@ import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, UNDER_MAT } fro
 import { level_feat_at } from '../store/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT } from './front.mjs';
+import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA } from './front.mjs';
+import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, NO_LOIKA } from '../data/night.mjs';
+import { feed_check, feed_offer } from './feed.mjs';
+import { night_her_check, night_her_confirm } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_can_take } from './pods.mjs';
 
@@ -28,8 +31,10 @@ const front = front_new();
 export function finds_action(g, lv) {
   front_find(g, lv, front);
   if (front.kind === FRONT_NONE) return CHECK_NONE;
+  if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // step 6: a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
+  if (front.kind === FRONT_POD && g.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // step 6: her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (g.bare[front.slot]) return CHECK_NONE;
@@ -47,6 +52,14 @@ function finds_confirm_step4(g, lv, action) {
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
 export function finds_confirm(g, lv) {
   const action = finds_action(g, lv);
+  if (action === CHECK_OFFER) {   // step 6: fruit from the hand to a wild Loika
+    if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    return;
+  }
+  if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) {   // step 6: her pod: the first press opens the confirm, the second takes her up
+    if (night_her_confirm(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    return;
+  }
   if (action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD) {
     if (finds_confirm_step4(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
     return;

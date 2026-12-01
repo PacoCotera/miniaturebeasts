@@ -1,0 +1,172 @@
+// Unit tests of step 6: a Loika named at first sight, fruit from the hand, her pod at nightfall, taking her up, first light, and the pod as one row that moves. On the baked place of seed 1 cell 29 (Loikas 8 to 11).
+// Run: node --test src/rules/night.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { creatures_enter } from './creatures.mjs';
+import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
+import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
+import { finds_action, finds_confirm } from './finds.mjs';
+import { press_action } from './press.mjs';
+import { day_spend } from './day.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift } from '../state/game.mjs';
+import { podw_put_her } from '../state/hold.mjs';
+import { night_fed_add } from '../state/night.mjs';
+import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { level_make } from '../store/level.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import { ACT_CONFIRM, ACT_LEFT, DIR_RIGHT, CHECK_NONE } from '../data/walk.mjs';
+import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
+import { MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET } from '../data/night.mjs';
+import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
+
+const here = (rel) => new URL(rel, import.meta.url).pathname;
+const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
+
+function world() {
+  const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
+  const walk = baked_walk_load(json('../../baked/walk.json'));
+  assert.equal(loaded.err, BAKED_OK);
+  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  assert.equal(made.err, CREATURES_OK);
+  const lv = level_make(loaded.place.grid, walk.blocked);
+  lv.cw = made.cw;
+  const g = game_new();
+  game_set_pos(g, 14, 14);
+  creatures_enter(g, lv);
+  return { g, lv };
+}
+
+// The explorer beside Loika `id` (to her left), facing her.
+function stand_beside(g, id) {
+  for (let i = 0; i < g.cr_n; i++) {
+    if (g.cr_id[i] === id) { game_set_pos(g, g.cr_x[i] - 1, g.cr_y[i]); game_set_facing(g, DIR_RIGHT); return i; }
+  }
+  return -1;
+}
+
+test('a Loika in sight is named at first sight, once, and her baked name is the reference\'s', () => {
+  const { g } = world();
+  game_set_pos(g, g.cr_x[0], g.cr_y[0]);
+  feed_name_sight(g);
+  assert.equal(g.night.named[g.cr_id[0]], 1);
+  assert.equal(g.night.met_n >= 1, true);
+  const n = g.night.met_n;
+  feed_name_sight(g);
+  assert.equal(g.night.met_n, n);
+  assert.equal(loika_name(94), 'Mallow');
+});
+
+test('fruit in the hand and a Loika in front: Offer fruit; she takes it, stands eating two actions, and is fed for the day', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, g.cr_id[0]);
+  assert.equal(feed_check(g, i), CHECK_NONE);          // nothing in the hand
+  game_set_carry(g, 1);
+  assert.equal(finds_action(g, lv), CHECK_OFFER);
+  finds_confirm(g, lv);
+  assert.equal(g.carry, 0);
+  assert.equal(g.night.fed[g.cr_id[i]], 1);
+  assert.equal(g.night.eat[g.cr_id[i]], EAT_ACTIONS);
+  assert.equal(g.spent, 1);                            // an offer costs one light
+  game_set_carry(g, 1);
+  assert.equal(finds_action(g, lv), CHECK_NONE);       // fed today: nothing more to offer her
+});
+
+test('dusk on a fed day names her; at nightfall her token gives way to her pod on her tile, one row on the ground', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, g.cr_id[0]);
+  const id = g.cr_id[i];
+  const x = g.cr_x[i];
+  const y = g.cr_y[i];
+  night_fed_add(g.night, id);
+  game_light_spend(g, PART_FROM[PART_DUSK] - 1);
+  day_spend(g, lv, 1);
+  assert.equal(g.note_kind[g.note_n - 1], MSG_DUSK_FED);
+  assert.equal(g.note_a[g.note_n - 1], id);
+  game_light_spend(g, PART_FROM[PART_NIGHT] - g.spent - 1);
+  const before = g.cr_n;
+  day_spend(g, lv, 1);
+  assert.equal(g.cr_n, before - 1);
+  assert.equal(night_asleep(g, id), 1);
+  assert.equal(g.pod.n, 1);
+  assert.deepEqual([g.pod.x[0], g.pod.y[0], g.pod.how[0], g.pod.loika[0], g.pod.bx[0], g.pod.by[0]], [x, y, HOW_NIGHT, id, x, y]);
+  assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
+});
+
+test('taking her up: the first press opens the confirm and spends nothing, the second moves her one row into the case; a second sleeper is refused', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  podw_put_her(g.pod, 6, 5, 0, HOW_NIGHT, 8, 6, 5);
+  podw_put_her(g.pod, 6, 6, 0, HOW_NIGHT, 9, 6, 6);
+  game_seen_lift(g, 6, 5);                             // the veil is up on her tile
+  assert.equal(finds_action(g, lv), CHECK_TAKE_HER);
+  assert.equal(night_her_confirm(g, 0), 0);
+  assert.equal(g.night.confirm, 0);
+  press_action(g, lv, ACT_LEFT);                       // while the confirm waits an arrow does nothing
+  assert.equal(g.x, 5);
+  night_her_cancel(g);
+  assert.equal(g.night.confirm, -1);
+  night_her_confirm(g, 0);
+  assert.equal(night_her_confirm(g, 0), 1);
+  assert.equal(g.pod.n, 1);
+  assert.equal(night_case_sleeper(g), 8);
+  assert.deepEqual([g.hold.pod_how[0], g.hold.pod_loika[0], g.hold.pod_bx[0], g.hold.pod_by[0]], [HOW_NIGHT, 8, 6, 5]);
+  assert.equal(night_asleep(g, 8), 1);
+  assert.equal(night_her_check(g, 0), CHECK_ONE_SLEEPER);
+  assert.equal(night_her_confirm(g, 0), 0);
+});
+
+test('a second pod at her bed: hers closes on the free tile beside it', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, g.cr_id[0]);
+  const id = g.cr_id[i];
+  podw_put_her(g.pod, g.cr_x[i], g.cr_y[i], 0, 0, NO_LOIKA, 0, 0);
+  night_fed_add(g.night, id);
+  night_fall(g, lv, 50);
+  assert.equal(g.pod.n, 2);
+  assert.notDeepEqual([g.pod.x[1], g.pod.y[1]], [g.pod.x[0], g.pod.y[0]]);
+  assert.deepEqual([g.pod.bx[1], g.pod.by[1]], [g.pod.x[1], g.pod.y[1]]);   // her bed is where her pod lies
+});
+
+test('first light: her pod on the ground opens and she stands on its tile; a pod moved off her bed says so; her routine starts with the next action', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, g.cr_id[0]);
+  const id = g.cr_id[i];
+  night_fed_add(g.night, id);
+  night_fall(g, lv, 50);
+  assert.equal(g.cr_n, 3);
+  g.pod.bx[0] += 1;                                    // her bed was a tile off: she woke where her pod lay
+  game_light_spend(g, DAY_LIGHT - g.spent - 1);
+  day_spend(g, lv, 1);
+  assert.equal(g.days, 1);
+  assert.equal(g.pod.n, 0);
+  assert.equal(g.night.fed_n, 0);                      // nobody is fed in the new day
+  const j = (() => { for (let k = 0; k < g.cr_n; k++) if (g.cr_id[k] === id) return k; return -1; })();
+  assert.equal(j >= 0, true);
+  let said = 0;
+  for (let k = 0; k < g.note_n; k++) if (g.note_kind[k] === MSG_WOKE_SET) said = 1;
+  assert.equal(said, 1);
+  night_wake(g, lv);                                   // nothing left to open
+  assert.equal(g.pod.n, 0);
+});
+
+test('a pod in the case stays asleep through the turn, and her routine does not place her in the place', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, g.cr_id[0]);
+  const id = g.cr_id[i];
+  night_fed_add(g.night, id);
+  night_fall(g, lv, 50);
+  game_set_pos(g, g.pod.x[0] - 1, g.pod.y[0]);
+  game_set_facing(g, DIR_RIGHT);
+  night_her_confirm(g, 0);
+  night_her_confirm(g, 0);
+  game_light_spend(g, DAY_LIGHT - g.spent - 1);
+  day_spend(g, lv, 1);
+  assert.equal(night_asleep(g, id), 1);
+  creatures_enter(g, lv);
+  for (let k = 0; k < g.cr_n; k++) assert.notEqual(g.cr_id[k], id);
+  assert.equal(finds_action(g, lv), CHECK_NONE);
+  press_action(g, lv, ACT_CONFIRM);
+});
