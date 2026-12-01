@@ -1,7 +1,7 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui never calls a rule; it reads this.
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_NONE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { day_part, day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
@@ -9,15 +9,11 @@ import { front_new, front_find } from './front.mjs';
 
 const scan = left_new();
 
-// The goal line (the reference's goalLine on the first walk, before a pod is home): the Case holds a pod, or the Loika he follows (the first he met that has not gone home) wants feeding, or none is met.
-// Sets out.goal (a GOAL_ code) and out.goal_id (her id). The reference's own-pod, her-pod-in-sight and last-seen forms are later steps'.
+// The goal line (the reference's goalLine on the first walk, which lasts until a pod is home: the Station's dock, a later step, so here the whole of every walk): the Case holds a pod, or the Loika he
+// follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id). The reference's own-pod, her-pod-in-sight and last-seen forms are later steps'.
 function goal_fill(out, g) {
-  let home_pods = 0;
-  for (let i = 0; i < g.bay.n; i++) home_pods += g.bay.pod_n[i];
-  out.goal = GOAL_NONE;
-  out.goal_id = 0;
-  if (home_pods > 0) return;
   out.goal = g.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
+  out.goal_id = 0;
   if (out.goal === GOAL_HOME) return;
   for (let i = 0; i < g.night.met_n; i++) {
     const id = g.night.met_id[i];

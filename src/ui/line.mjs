@@ -1,0 +1,96 @@
+// The bottom line as the reference lays it out (drawLine): [check mark, its words, dot, arrow and the way out] divider [the words of the place]. 36 px high, the words 12 px under its top, 8 px of padding;
+// the check part and the way out are never dropped, the middle shrinks first. Every screen of the Companion has this line, so each builds its own on a bar with line_make and sets it with line_show.
+// Only LVGL's own calls, from api.json. Words are given clean (ui/type.mjs type_clean).
+import { lv } from '../lvgl/lv.mjs';
+import { SCREEN_W, LINE_H } from '../data/walk.mjs';
+import { COL_NIGHT, COL_SLATE, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_ORANGE, rect_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_TIGHT } from './parts.mjs';
+import { MID } from './text.mjs';
+import { type_w } from './type.mjs';
+
+const PAD = 8;
+const TEXT_Y = 12;
+const OK_MAX = 29;       // a check label past this many letters is cut with an ellipsis
+
+// parent: a bar of the screen's width and LINE_H high. Returns the record of the line's objects.
+export function line_make(parent) {
+  rect_make(parent, 0, 0, SCREEN_W, 1, COL_NIGHT);
+  return {
+    check: type_label_make(parent, COL_ORANGE, TYPE_NORMAL),
+    ok: type_label_make(parent, COL_BONE, TYPE_TIGHT),
+    dot: type_label_make(parent, COL_SLATE, TYPE_NORMAL),
+    arrow: type_label_make(parent, COL_FOG, TYPE_NORMAL),
+    back: type_label_make(parent, COL_FOG, TYPE_TIGHT),
+    sep: rect_make(parent, 0, LINE_H, 1, LINE_H - 16, COL_SLATE),
+    mid_a: type_label_make(parent, COL_MIST, TYPE_TIGHT),
+    mid_b: type_label_make(parent, COL_FOG, TYPE_TIGHT),
+  };
+}
+
+// What the check button does, cut to 29 letters.
+export function line_ok_cut(ok) {
+  return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
+}
+
+// The middle's text, cut at its last " · " until it fits the room; "" when not even the first part does.
+function middle_cut(form, room) {
+  let r = form;
+  while (type_w(r, 1) > room && r.includes(MID)) r = r.slice(0, r.lastIndexOf(MID));
+  return type_w(r, 1) > room ? '' : r;
+}
+
+// The first of the forms that fits the room, else the last cut to it.
+function middle_pick(forms, room) {
+  for (let i = 0; i < forms.length; i++) if (type_w(forms[i], 1) <= room) return forms[i];
+  return middle_cut(forms[forms.length - 1], room);
+}
+
+// The left part: returns where the divider's side starts. With no words for the check button the arrow stands first. dim: the check words are stone, not bone (the reference's dimmed ✓).
+function line_left(rec, ok, back, dim) {
+  let x = PAD;
+  lv.label_set_text(rec.check, ok.length > 0 ? '✓' : '');
+  lv.label_set_text(rec.ok, ok);
+  label_colour(rec.ok, dim ? COL_STONE : COL_BONE);
+  lv.label_set_text(rec.dot, ok.length > 0 && back.length > 0 ? '·' : '');
+  if (ok.length > 0) {
+    lv.obj_set_pos(rec.check, x, TEXT_Y);
+    x += type_w('✓', 0) + 5;
+    lv.obj_set_pos(rec.ok, x, TEXT_Y);
+    x += type_w(ok, 1);
+    if (back.length > 0) {
+      x += 7;
+      lv.obj_set_pos(rec.dot, x, TEXT_Y);
+      x += type_w('·', 0) + 7;
+    }
+  }
+  lv.label_set_text(rec.arrow, back.length > 0 ? '←' : '');
+  lv.label_set_text(rec.back, back);
+  if (back.length > 0) {
+    lv.obj_set_pos(rec.arrow, x, TEXT_Y);
+    x += type_w('←', 0) + 2;
+    lv.obj_set_pos(rec.back, x, TEXT_Y);
+    x += type_w(back, 1);
+  }
+  return x;
+}
+
+// The whole line. ok, back: words ('' for none); forms: the middle's candidates, longest first (empty list: no middle, no divider); head: the first part of the middle that is mist while the rest is fog
+// ('' or null: the whole middle is mist). The divider is drawn only when the middle has words.
+export function line_show(rec, ok, back, dim, forms, head) {
+  const x_end = line_left(rec, line_ok_cut(ok), back, dim);
+  const mx = x_end + PAD + 1 + PAD;
+  const r = forms.length > 0 ? middle_pick(forms, SCREEN_W - PAD - mx) : '';
+  if (r.length === 0) {
+    lv.obj_set_pos(rec.sep, 0, LINE_H);
+    lv.label_set_text(rec.mid_a, '');
+    lv.label_set_text(rec.mid_b, '');
+    return;
+  }
+  const split = head !== null && head !== '';
+  const a = split ? (r.startsWith(head) ? head : '') : r;
+  const b = split ? r.slice(a.length) : '';
+  lv.obj_set_pos(rec.sep, x_end + PAD, 10);
+  lv.label_set_text(rec.mid_a, a);
+  lv.label_set_text(rec.mid_b, b);
+  lv.obj_set_pos(rec.mid_a, mx, TEXT_Y);
+  lv.obj_set_pos(rec.mid_b, mx + (a.length > 0 ? type_w(a, 1) + 2 : 0), TEXT_Y);
+}

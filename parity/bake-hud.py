@@ -22,6 +22,34 @@ PIECES = [
     ('leave', 118, 576, 60, 14),
 ]
 
+def crop(im, name, x, y, w, h):
+    """One piece: the still's pixels in the box, as a colour list and a colour number a pixel."""
+    colours, index, px = [], {}, []
+    for j in range(h):
+        for i in range(w):
+            c = im.getpixel((x + i, y + j))
+            k = (c[0] << 16) | (c[1] << 8) | c[2]
+            if k not in index:
+                index[k] = len(colours)
+                colours.append(k)
+            px.append(index[k])
+    return {'w': w, 'h': h, 'ref_x': x, 'ref_y': y, 'colours': colours, 'px': px}
+
+
+# usage 2: python3 parity/bake-hud.py --add <reference still, 450 x 600> <hud-art.json> <name> x y w h
+# adds (or replaces) one piece in an existing file from another still of the reference (the sun of the clock is on the sealed screen's bar, not the walk's)
+if sys.argv[1] == '--add':
+    still, path, name = sys.argv[2], sys.argv[3], sys.argv[4]
+    x, y, w, h = [int(v) for v in sys.argv[5:9]]
+    with open(path) as f:
+        doc = json.load(f)
+    doc['pieces'][name] = crop(Image.open(still).convert('RGB'), name, x, y, w, h)
+    with open(path, 'w') as f:
+        json.dump(doc, f, separators=(',', ':'))
+        f.write('\n')
+    print('piece %s (%dx%d) added to %s' % (name, w, h, path))
+    raise SystemExit(0)
+
 src, out = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert('RGB')
 if im.size != (450, 600):

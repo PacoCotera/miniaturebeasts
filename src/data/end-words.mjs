@@ -40,6 +40,15 @@ export const WORD_CRATE_WHEN = 'sealed · day ';
 export const WORD_CRATE_NONE = 'A crate with nothing in it';
 export const WORD_CRATE_HAS = [' pod', ' pods', ' Energy', ' Data', ' Essence'];
 
+// The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and the bottom line's check words there.
+export const WORD_GOAL_DOCK = 'Dock the Companion · the pod goes home';
+export const WORD_GOAL_DOCK_FINDS = 'Dock the Companion · your finds go home';
+export const WORD_TEACH_DOCK = 'Dock: the key below';
+export const WORD_NEXT = 'Next expedition';
+export const WORD_MENU = 'menu';
+export const WORD_OPEN = 'Open ';       // the menu's check words for a row that opens a face: "Open Case"
+export const WORD_CLOSE = 'close';      // the menu's way out
+
 // The sealed screen (drawSealed).
 export const WORD_ENDED = ['Expedition ', ' ended'];
 export const WORD_WHY_ENDED = 'You ended the expedition.';

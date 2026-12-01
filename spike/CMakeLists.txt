@@ -16,7 +16,7 @@ foreach(option_name CONFIG_LV_BUILD_DEMOS CONFIG_LV_BUILD_EXAMPLES CONFIG_LV_USE
 endforeach()
 add_subdirectory(../vendor/lvgl ${CMAKE_CURRENT_BINARY_DIR}/lvgl)
 
-set(SPIKE_SOURCES src/plat.c src/hello_screen.c src/ref_font.c src/ref_font_tight.c ${SPIKE_GEN}/assets_gen.c)
+set(SPIKE_SOURCES src/plat.c src/hello_screen.c src/ref_font.c src/ref_font_tight.c src/ref_font3.c ${SPIKE_GEN}/assets_gen.c)
 
 if(EMSCRIPTEN)
   # One ES module and its .wasm. The exports are the thin screen API (api.json) and the platform glue.

@@ -15,10 +15,10 @@ const need = createRequire(resolve(dirname(conv), '../../package.json'));
 const opentype = need('opentype.js');
 const { GLYPHS } = await import(pathToFileURL(resolve(refFont)).href);
 
-const S = 2;           // screen pixels a glyph pixel
-const ASC = 7 * S;     // the capitals' height; the descenders hang below
-const DESC = 2 * S;
-const EM = 20;
+let S = 2;             // screen pixels a glyph pixel (the reference draws its type at 2x, its headlines at 3x)
+let ASC = 7 * S;       // the capitals' height; the descenders hang below
+let DESC = 2 * S;
+let EM = 20;
 
 function glyph_path(rows) {
   const path = new opentype.Path();
@@ -74,7 +74,8 @@ function readAlias() {
 mkdirSync(work, { recursive: true });
 writeFileSync(resolve(widths_out), widths_file());
 mkdirSync(out, { recursive: true });
-for (const [name, tight] of [['ref_font', false], ['ref_font_tight', true]]) {
+for (const [name, tight, scale] of [['ref_font', false, 2], ['ref_font_tight', true, 2], ['ref_font3', false, 3]]) {
+  S = scale; ASC = 7 * S; DESC = 2 * S; EM = 10 * S;
   const { buf, codes } = make_ttf(tight);
   const ttf = resolve(work, name + '.ttf');
   writeFileSync(ttf, buf);
@@ -82,7 +83,7 @@ for (const [name, tight] of [['ref_font', false], ['ref_font_tight', true]]) {
   const c_file = resolve(out, name + '.c');
   execFileSync(conv, ['--font', ttf, '--size', String(EM), '--bpp', '1', '--no-compress', '--no-kerning', '--autohint-off', '--no-prefilter', '--format', 'lvgl', '--lv-include', 'lvgl.h', '--lv-font-name', name, '--range', sym, '-o', c_file]);
   // the converter writes its command line, with absolute paths, into a comment: name the source instead
-  const text = readFileSync(c_file, 'utf8').replace(/^ \* Opts: .*$/m, ' * Opts: lv_font_conv, the reference\'s glyph table (tools/bake-font.mjs), size 20, 1 bpp');
+  const text = readFileSync(c_file, 'utf8').replace(/^ \* Opts: .*$/m, ' * Opts: lv_font_conv, the reference\'s glyph table (tools/bake-font.mjs), size 10 x the scale, 1 bpp');
   writeFileSync(c_file, text);
   console.log(name, buf.length, 'bytes of outline,', codes.length, 'glyphs');
 }

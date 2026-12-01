@@ -9,10 +9,16 @@ export const HUD_DATA = 5;
 export const HUD_ESSENCE = 6;
 export const HUD_BATTERY = 7;
 export const HUD_RADIO = 8;
-export const HUD_CHECK = 9;        // the orange check mark before what the check button does
-export const HUD_LEAVE = 10;       // the arrow and the word "Leave"
-export const HUD_PIECES = 11;
-export const HUD_NAMES = ['grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave'];
+export const HUD_CHECK = 9;        // the orange check mark (the bottom line now sets it in the reference's type; the piece stays in the baked file)
+export const HUD_LEAVE = 10;       // the arrow and the word "Leave" (likewise)
+export const HUD_SUN = 11;         // the small sun of the clock on the bars with no day strip
+export const HUD_ENERGY2 = 12;      // the supplies' icons at 2x in the Case's tiles, as the reference draws them (the icon's own pixels doubled)
+export const HUD_DATA2 = 13;
+export const HUD_ESSENCE2 = 14;
+export const HUD_PIECES = 15;
+export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
+export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];          // where each stands in its tile (the reference centres the smaller icon)
+export const HUD_NAMES = ['grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2', 'essence2'];
 
 // The top bar, as the reference lays it out at the start of a walk: the partner's grid, three shield bars, two free pod slots, the three counters at 0, then the battery and the radio.
 // Each row: piece, x, y on the screen. The day dial and the turn count (x 320 to 407) are the day step's.
@@ -24,14 +30,3 @@ export const HUD_TOP = [
   [HUD_BATTERY, 417, 11], [HUD_RADIO, 435, 11],
 ];
 
-// The bottom line (the reference's drawLine): the check mark, then its words 5 px on, then 7 px, a 2 px dot, 7 px and the arrow with "Leave"; 8 px on, a 1 px divider, 8 px on, the place's words.
-// Offsets are from the line's top. With no check words the arrow stands first, at the line's left padding.
-export const HUD_LINE_CHECK_Y = 12;
-export const HUD_LINE_LEAVE_Y = 12;
-export const HUD_CHECK_GAP = 5;
-export const HUD_DOT_GAP = 7;
-export const HUD_DOT_SIZE = 2;
-export const HUD_DOT_Y = 20;
-export const HUD_DIVIDER_Y = 10;
-export const HUD_DIVIDER_H = 20;
-export const HUD_DIVIDER_GAP = 8;

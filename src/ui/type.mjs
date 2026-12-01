@@ -26,23 +26,24 @@ export function type_clean(text) {
 }
 
 // The width in screen pixels of text (already clean): (glyph + 1) glyph pixels a letter less the last gap, or in the tight setting the glyph and 1 screen pixel a letter less the last.
-export function type_w(text, tight) {
+export function type_w(text, tight, scale) {
+  const s = scale === 3 ? 3 : TYPE_SCALE;
   let w = 0;
   let n = 0;
   for (const ch of text) {
     const gw = TYPE_WIDTHS[code_index(ch.codePointAt(0))];
-    w += tight ? gw * TYPE_SCALE + 1 : (gw + 1) * TYPE_SCALE;
+    w += tight ? gw * s + 1 : (gw + 1) * s;
     n += 1;
   }
   if (n === 0) return 0;
-  return tight ? w - 1 : w - TYPE_SCALE;
+  return tight ? w - 1 : w - s;
 }
 
 // The text cut to the room: itself, or its first letters and an ellipsis.
-export function type_clip(text, room) {
-  if (type_w(text, false) <= room) return text;
+export function type_clip(text, room, scale) {
+  if (type_w(text, false, scale) <= room) return text;
   let s = text;
-  while (s.length > 1 && type_w(s + '…', false) > room) s = s.slice(0, -1);
+  while (s.length > 1 && type_w(s + "…", false, scale) > room) s = s.slice(0, -1);
   return s + '…';
 }
 

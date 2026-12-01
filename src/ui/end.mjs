@@ -1,57 +1,44 @@
 // The faces of the end of an expedition: the tally "Brought home" and what End will do, in the panel of the Case opened from End expedition, and the sealed screen after the end (what the days gave, the crate sealed
-// into the Bay or why not). The screens' own state (the tally's clock), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from ui/end-lines.mjs. Only LVGL's own
-// calls, from api.json. As the reference's drawCargo (the end part) and drawSealed, positions in the page's own 450 x 600.
+// into the Bay or why not). The screens' own state (the tally's clock), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from ui/end-lines.mjs, set in the
+// reference's type. Only LVGL's own calls, from api.json. As the reference's drawCargo (the end part) and drawSealed, positions in the page's own 450 x 600.
 import { lv } from '../lvgl/lv.mjs';
-import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
+import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../data/end.mjs';
-import { WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END } from '../data/end-words.mjs';
+import {
+  WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU,
+} from '../data/end-words.mjs';
 import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
+import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../rules/end.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head, end_lines_turn } from './end-lines.mjs';
+import {
+  end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head, end_lines_turn,
+} from './end-lines.mjs';
+import { lines_goal } from './lines.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
-import { bar_make, label_make, screen_root, screen_hide_message, screen_check_dsc, screen_check_w } from './screen.mjs';
-import { put, label_pixel, cargo_line } from './cargo.mjs';
+import { screen_root, screen_hide_message, message_show } from './screen.mjs';
+import {
+  bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
+} from './parts.mjs';
+import { topbar_make, topbar_put, topbar_sealed } from './topbar.mjs';
+import { line_make, line_show } from './line.mjs';
+import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
+import { put, cargo_line_set } from './cargo.mjs';
 
-const COL = {
-  bone: 0xf1ebdf, stone: 0x5d5974, mist: 0x8d8aa6, fog: 0xc6c4d8, amber: 0xffa83f, paper: 0xf5e6c4, sand: 0xe6c98c, soil: 0x4b3023, bark: 0x7d5435, dim: 0xa09cb8,
-};
-const LETTER_W = 8;
-const PIXEL_W = 16;
-const PAD = 8;
 const LINE_N = 10;
-const WRAP = 43;          // the panel's 350 px in letters
+const WRAP = 350;         // the panel's room for words, in pixels
+const SEALED_ROOM = 410;  // every line of the sealed screen is clipped at 410 px
 
 const tally = { at: 0, fixed: -1, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };
 const lines = [];         // the preview's lines, as strings
 const outcome = { head: '', gave: '', lines: [] };
 const obj = {
-  check: 0, ok: 0,
   panel_title: 0, count: [], word: [], seal: [], preview: [],
-  top: 0, top_title: 0, line: 0, line_back: 0, why: 0, gave: 0, head: 0, text: [], bay: 0, station: 0, turn_head: 0, turn: 0,
+  top: null, line: 0, row: null, why: 0, gave: 0, head: 0, text: [], bay: 0, station: 0, turn_head: 0, turn: 0,
   crate_name: [], crate_none: [], crate_num: [], crate_icon: [],
 };
-
-// The words of a long line split at a space into rows of at most `room` letters (the reference's wrapText); out receives the rows, at most `max`.
-function wrap(text, room, max, out) {
-  out.length = 0;
-  let row = '';
-  const words = text.split(' ');
-  for (let i = 0; i < words.length; i++) {
-    const next = row === '' ? words[i] : row + ' ' + words[i];
-    if (next.length > room && row !== '') { out.push(row); row = words[i]; } else row = next;
-  }
-  if (row !== '') out.push(row);
-  if (out.length > max) out.length = max;
-}
-
-const rows = [];
-
-function colour(label, c) {
-  lv.obj_set_style_text_color(label, lv.color_hex(c), 0);
-}
 
 function hide(label) {
   lv.obj_set_pos(label, 0, SCREEN_H);
@@ -60,37 +47,31 @@ function hide(label) {
 // Builds the objects: the tally's labels over the Case, and the sealed screen's own bars, lines and crate words. hud: the top bar's pieces ({ dsc, w, h } in the order of data/hud.mjs).
 export function end_build(hud) {
   const root = screen_root();
-  const line = cargo_line();
-  obj.check = lv.image_create(line);
-  lv.image_set_src(obj.check, screen_check_dsc());
-  obj.ok = label_make(line, 0xf1ebdf);
-  obj.panel_title = label_make(root, COL.bark);
+  const label = (colour, mode) => type_label_make(root, colour, mode);
+  obj.panel_title = label(COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < TALLY_N; i++) {
-    obj.count.push(label_pixel(root, COL.soil));
-    obj.word.push(label_make(root, COL.bark));
+    obj.count.push(label(COL_SOIL, TYPE_BIG));
+    obj.word.push(label(COL_BARK, TYPE_NORMAL));
   }
-  for (let i = 0; i < 2; i++) obj.seal.push(label_make(root, COL.bark));
-  for (let i = 0; i < 3; i++) obj.preview.push(label_make(root, COL.soil));
-  obj.top = bar_make(root, SCREEN_H, BAR_H);
-  obj.top_title = label_pixel(obj.top, COL.bone);
+  for (let i = 0; i < 2; i++) obj.seal.push(label(COL_BARK, TYPE_NORMAL));
+  for (let i = 0; i < 3; i++) obj.preview.push(label(COL_SOIL, TYPE_NORMAL));
+  obj.top = topbar_make(root, hud, SCREEN_H);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
-  obj.line_back = label_make(obj.line, COL.dim);
-  obj.why = label_make(root, COL.mist);
-  obj.gave = label_make(root, COL.mist);
-  obj.head = label_pixel(root, COL.bone);
-  for (let i = 0; i < LINE_N; i++) obj.text.push(label_make(root, COL.fog));
-  obj.bay = label_make(root, COL.amber);
-  obj.station = label_make(root, COL.mist);
-  obj.turn_head = label_make(root, COL.stone);
-  obj.turn = label_make(root, COL.mist);
+  obj.row = line_make(obj.line);
+  obj.why = label(COL_MIST, TYPE_NORMAL);
+  obj.gave = label(COL_MIST, TYPE_NORMAL);
+  obj.head = label(COL_BONE, TYPE_BIG);
+  for (let i = 0; i < LINE_N; i++) obj.text.push(label(COL_FOG, TYPE_NORMAL));
+  obj.bay = label(COL_AMBER, TYPE_NORMAL);
+  obj.station = label(COL_MIST, TYPE_NORMAL);
+  obj.turn_head = label(COL_STONE, TYPE_NORMAL);
+  obj.turn = label(COL_MIST, TYPE_NORMAL);
   for (let i = 0; i < BAY; i++) {
-    obj.crate_name.push(label_make(root, COL.paper));
-    obj.crate_none.push(label_make(root, COL.sand));
+    obj.crate_name.push(label(COL_PAPER, TYPE_NORMAL));
+    obj.crate_none.push(label(COL_SAND, TYPE_NORMAL));
     for (let k = 0; k < MAT_COUNT; k++) {
-      obj.crate_num.push(label_make(root, COL.paper));
-      const icon = lv.image_create(root);
-      lv.image_set_src(icon, hud[[HUD_ENERGY, HUD_DATA, HUD_ESSENCE][k]].dsc);
-      obj.crate_icon.push(icon);
+      obj.crate_num.push(label(COL_PAPER, TYPE_NORMAL));
+      obj.crate_icon.push(image_make(root, hud[[HUD_ENERGY, HUD_DATA, HUD_ESSENCE][k]].dsc, 0, SCREEN_H));
     }
   }
   end_case_hide();
@@ -127,12 +108,19 @@ export function end_tally_running(now) {
 }
 
 export function end_case_hide() {
-  hide(obj.check);
-  hide(obj.ok);
   hide(obj.panel_title);
   for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
   for (let i = 0; i < 2; i++) hide(obj.seal[i]);
   for (let i = 0; i < 3; i++) hide(obj.preview[i]);
+}
+
+// The preview's words in the panel under the tray: the lines joined, wrapped at the panel's room, at most three rows.
+function preview_show() {
+  const rows = type_wrap(type_clean(lines.slice(0, 2).join(MID)), WRAP, 3);
+  for (let i = 0; i < 3; i++) {
+    if (i < rows.length) put(obj.preview[i], rows[i], 50, 424 + i * 22);
+    else hide(obj.preview[i]);
+  }
 }
 
 // The panel under the tray, after the Case has been painted: where End seals a crate the tally ("Brought home", the counts rising in their own stretches, the seal's line small beneath); else what End will do
@@ -140,13 +128,7 @@ export function end_case_hide() {
 export function end_case_show(view, g, now, sendable) {
   const e = elapsed(now);
   const branch = end_branch(g);
-  if (sendable) {
-    put(obj.ok, WORD_END, PAD + screen_check_w() + 5, (LINE_H - 8) >> 1);
-    lv.obj_set_pos(obj.check, PAD, 12);
-  } else {
-    hide(obj.check);
-    hide(obj.ok);
-  }
+  cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(g.hold);
   end_lines_preview(branch, g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.hold.pod_loika[sleeper]) : '', lines);
   if (end_seals(g) === 0) {
@@ -154,11 +136,7 @@ export function end_case_show(view, g, now, sendable) {
     hide(obj.panel_title);
     hide(obj.seal[0]);
     hide(obj.seal[1]);
-    wrap(lines.slice(0, 2).join(' · '), WRAP, 3, rows);
-    for (let i = 0; i < 3; i++) {
-      if (i < rows.length) put(obj.preview[i], rows[i], 50, 424 + i * 22);
-      else hide(obj.preview[i]);
-    }
+    preview_show();
     return 0;
   }
   for (let i = 0; i < 3; i++) hide(obj.preview[i]);
@@ -168,13 +146,14 @@ export function end_case_show(view, g, now, sendable) {
   for (let i = 0; i < TALLY_N; i++) {
     const text = '' + tally.shown[i];
     const x = 50 + i * 120;
-    put(obj.count[i], text, x, 430);
-    put(obj.word[i], end_lines_tally_word(i, tally.shown[i]), x + text.length * PIXEL_W + 8, 440);
-    if (tally.tot[i] > 0 && e > TALLY_FROM[i] && e < TALLY_TO[i] + 200) tally_mark(view, x, text.length * PIXEL_W);
+    const w = type_w(text, 0, TYPE_BIG);
+    put(obj.count[i], text, x, 432);
+    put(obj.word[i], end_lines_tally_word(i, tally.shown[i]), x + w + 8, 440);
+    if (tally.tot[i] > 0 && e > TALLY_FROM[i] && e < TALLY_TO[i] + 200) tally_mark(view, x, w);
   }
-  wrap(lines[0], WRAP, 2, rows);
+  const seal = type_wrap(type_clean(lines[0]), WRAP, 2);
   for (let i = 0; i < 2; i++) {
-    if (i < rows.length) put(obj.seal[i], rows[i], 50, 459 + i * 16);
+    if (i < seal.length) put(obj.seal[i], seal[i], 50, 459 + i * 16);
     else hide(obj.seal[i]);
   }
   return 1;
@@ -182,7 +161,7 @@ export function end_case_show(view, g, now, sendable) {
 
 // ---------- the sealed screen ----------
 export function sealed_hide() {
-  hide(obj.top);
+  topbar_put(obj.top, SCREEN_H);
   hide(obj.line);
   hide(obj.why);
   hide(obj.gave);
@@ -197,6 +176,11 @@ export function sealed_hide() {
     hide(obj.crate_none[i]);
     for (let k = 0; k < MAT_COUNT; k++) { hide(obj.crate_num[i * MAT_COUNT + k]); hide(obj.crate_icon[i * MAT_COUNT + k]); }
   }
+}
+
+// A line of the sealed screen at x 22, clipped at 410 px.
+function say(label, text, y) {
+  put(label, type_clip(type_clean(text), SEALED_ROOM, 2), 22, y);
 }
 
 // One crate icon of the screen: crate `at` of the Bay (or the empty crate `none` of a walk that brought nothing, or a free place), at (x, y). hart: the pods' pictures.
@@ -217,30 +201,41 @@ function crate_show(view, hart, g, i, x, y, none) {
     const n = g.bay.mat[i * 3 + k];
     lv.obj_set_pos(obj.crate_icon[i * MAT_COUNT + k], mx, y + 32);
     put(obj.crate_num[i * MAT_COUNT + k], '' + n, mx + 16, y + 32);
-    mx += 16 + ('' + n).length * 9 + 6;
+    mx += 16 + type_w('' + n, 0) + 6;
   }
 }
 
-// Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line. Returns nothing; the words stand on the labels.
-export function sealed_show(view, hart, g) {
+// The goal in the top bar's room: the dock's once a crate lies in the Bay, else the first walk's own (st: the status record).
+function goal_forms(g, st) {
+  let pods = g.hold.pod_n > 0 ? 1 : 0;
+  for (let i = 0; i < g.bay.n; i++) if (g.bay.pod_n[i] > 0) pods = 1;
+  const full = g.bay.n > 0 ? (pods === 1 ? WORD_GOAL_DOCK : WORD_GOAL_DOCK_FINDS) : lines_goal(st);
+  if (full === '') return [];
+  return [type_clean(full), type_clean(full.split(MID)[0])];
+}
+
+// Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line over the bottom line. st: the status record (the goal, the turn).
+export function sealed_show(view, hart, g, st) {
   sealed_hide();
   sealed_back(view);
-  screen_hide_message();
   const rep = g.report;
-  lv.obj_set_pos(obj.top, 0, 0);
-  put(obj.top_title, end_lines_title(rep.n), PAD + 2, (BAR_H - 16) >> 1);
+  topbar_put(obj.top, 0);
+  topbar_sealed(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(g, st), g.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  put(obj.line_back, '<- menu', SCREEN_W - PAD - 7 * LETTER_W, (LINE_H - 8) >> 1);
+  const bay_words = g.bay.n > 0 ? type_clean(end_lines_bay(g.bay.n)) : '';
+  line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
+  if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), SCREEN_H, 0);
+  else screen_hide_message();
   end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome);
   let y = 46;
-  put(obj.why, WORD_WHY_ENDED, 22, y);
+  say(obj.why, WORD_WHY_ENDED, y);
   y += 24;
-  if (outcome.gave !== '') { put(obj.gave, outcome.gave, 22, y); y += 24; }
+  if (outcome.gave !== '') { say(obj.gave, outcome.gave, y); y += 24; }
   y += 4;
-  put(obj.head, outcome.head, 22, y - 2);
-  colour(obj.head, rep.kind === REP_KEPT ? COL.amber : COL.bone);
+  put(obj.head, type_clip(type_clean(outcome.head), SEALED_ROOM, 3), 22, y);
+  label_colour(obj.head, rep.kind === REP_KEPT ? COL_AMBER : COL_BONE);
   y += 34;
-  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) { put(obj.text[i], outcome.lines[i], 22, y); y += 24; }
+  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) { say(obj.text[i], outcome.lines[i], y); y += 24; }
   y += rep.kind === REP_SEALED && outcome.lines.length < 2 ? 2 : (rep.kind === REP_SEALED ? 0 : 10);
   const none = (rep.kind === REP_EMPTY || rep.kind === REP_WAITED) && g.bay.n < BAY;
   if (g.bay.n > 0 || none) {
@@ -248,14 +243,13 @@ export function sealed_show(view, hart, g) {
     y += 84;
   }
   if (g.bay.n > 0) {
-    put(obj.bay, end_lines_bay(g.bay.n), 22, y);
+    say(obj.bay, end_lines_bay(g.bay.n), y);
     y += 24;
-    put(obj.station, end_lines_station(), 22, y);
+    say(obj.station, end_lines_station(), y);
     y += 34;
   } else y += 10;
   if (rep.kind !== REP_WAITED) {   // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
-    put(obj.turn_head, end_lines_turn_head(), 22, y);
-    put(obj.turn, end_lines_turn(g.days), 22, y + 22);
+    say(obj.turn_head, end_lines_turn_head(), y);
+    say(obj.turn, end_lines_turn(g.days), y + 22);
   }
 }
-

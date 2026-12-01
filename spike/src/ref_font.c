@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 20 px
  * Bpp: 1
- * Opts: lv_font_conv, the reference's glyph table (tools/bake-font.mjs), size 20, 1 bpp
+ * Opts: lv_font_conv, the reference's glyph table (tools/bake-font.mjs), size 10 x the scale, 1 bpp
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE

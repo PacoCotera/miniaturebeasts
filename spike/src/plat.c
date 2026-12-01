@@ -6,6 +6,7 @@
 extern const lv_image_dsc_t asset_loika_curl;
 extern const lv_font_t ref_font;         /* the reference's own type from its glyph table, baked by tools/bake-font.mjs */
 extern const lv_font_t ref_font_tight;
+extern const lv_font_t ref_font3;
 
 static uint32_t fb_words[(PLAT_FB_BYTES + 3) / 4];   /* words, so the buffer is aligned for LVGL */
 static int32_t dirty[PLAT_MAX_DIRTY * 4];
@@ -163,6 +164,7 @@ const lv_font_t * font_get(int32_t id)
     if(id == FONT_SMALL) return &lv_font_unscii_8;
     if(id == FONT_REF) return &ref_font;
     if(id == FONT_REF_TIGHT) return &ref_font_tight;
+    if(id == FONT_REF3) return &ref_font3;
     return &lv_font_montserrat_14;
 }
 

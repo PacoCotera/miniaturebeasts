@@ -123,14 +123,14 @@ function view_redraw() {
   if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
     cargo_hide();
     end_case_hide();
-    sealed_show(view.pixels, scene.hold_art, game);
+    sealed_show(view.pixels, scene.hold_art, game, status);
     if (menu_is_open()) menu_show(view.pixels, 0, scene.hold_art); else menu_hide();
     screen_view_changed();
     return;
   }
   sealed_hide();
   if (cargo_is_open()) {   // the Case lies over the world: its face is painted into the same picture, its words on its own labels
-    cargo_show(view.pixels, scene.hold_art, loaded.art, game);
+    cargo_show(view.pixels, scene.hold_art, loaded.art, game, status.part);
     // from End expedition the tally takes the panel
     if (cargo_is_end()) end_case_show(view.pixels, game, platform_now(), end_can_send(game) === 1);
     else end_case_hide();
@@ -358,10 +358,11 @@ async function boot() {
   await load_files();
   await boot_game();
   palette_set(loaded.art.palette);
-  screen_build(view.image, hud_images(module), day_images(module));
-  cargo_build();
+  const hud = hud_images(module);
+  screen_build(view.image, hud, day_images(module));
+  cargo_build(hud);
   menu_build();
-  end_build(hud_images(module));
+  end_build(hud);
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
   platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set });
