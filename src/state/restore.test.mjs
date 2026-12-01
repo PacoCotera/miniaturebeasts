@@ -12,7 +12,11 @@ import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new } from './game.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
-import { podw_put_her, podw_set_night, hold_pod_put_her } from './hold.mjs';
+import { podw_put_her, podw_set_night, hold_pod_put_her, hold_pod_put, hold_set_mat, hold_sample_put } from './hold.mjs';
+import { bay_seal, report_set } from './bay.mjs';
+import { game_count_exp, game_count_moment, game_set_phase } from './game.mjs';
+import { PHASE_SEALED } from '../data/end.mjs';
+import { MAT_D } from '../data/hold.mjs';
 import { restore_write } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 import { expedition_press } from '../rules/expedition.mjs';
@@ -33,6 +37,8 @@ function snapshot(g, w) {
   out.hold = JSON.parse(JSON.stringify(g.hold, (key, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
   const plain = (o) => JSON.parse(JSON.stringify(o, (key, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
   out.night = plain(g.night);
+  out.bay = plain(g.bay);
+  out.report = plain(g.report);
   out.slab_of = plain(g.slab_of.slice(0, w.n));
   out.pod_of = plain(g.pod_of.slice(0, w.n));
   out.cr = [];
@@ -123,6 +129,30 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   assert.equal(back.g.night.met_id[0], 94);
   assert.equal(back.g.pod.loika[0], 94);
   assert.equal(back.g.hold.pod_loika[0], 93);
+});
+
+test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  hold_set_mat(g.hold, MAT_D, 5);
+  hold_pod_put(g.hold, 0, 1, 1, 2);
+  hold_sample_put(g.hold, 2, 94);
+  bay_seal(g.bay, g.hold, 1, 2, 3);
+  report_set(g.report, 2, 1, 1, 2, 0, 1, 0, 4, 0);
+  game_count_exp(g);
+  game_count_moment(g);
+  game_set_phase(g, PHASE_SEALED);
+  const back = through_bytes(rec, g, w);
+  assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
+  assert.equal(back.g.phase, PHASE_SEALED);
+  assert.equal(back.g.bay.n, 1);
+  assert.equal(back.g.bay.mat[MAT_D], 5);
+  assert.equal(back.g.exp_n, 2);
 });
 
 test('the codec refuses what it cannot read, and a trimmed list reads back whole', () => {

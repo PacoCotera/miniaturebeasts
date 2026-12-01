@@ -7,6 +7,7 @@ import { MAP_CELLS, PLACES_MAX, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../d
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../store/save/limits.mjs';
 import { world_slot } from '../store/world.mjs';
 import { game_slot_swap } from './game.mjs';
@@ -125,6 +126,40 @@ function load_rows(rec, g) {
   }
 }
 
+// Step 7: the Bay's crates and the report of the expedition that ended.
+function load_bay(rec, g) {
+  const b = g.bay;
+  b.n = rec.bay_n;
+  for (let i = 0; i < BAY; i++) {
+    b.num[i] = rec.bay_num[i];
+    b.explored[i] = rec.bay_explored[i];
+    b.of[i] = rec.bay_of[i];
+    b.pod_n[i] = rec.bay_pod_n[i];
+    b.sample_n[i] = rec.bay_sample_n[i];
+    for (let k = 0; k < 3; k++) b.mat[i * 3 + k] = rec.bay_mat[i * 3 + k];
+    for (let k = 0; k < POD_MAX; k++) {
+      b.pod_ground[i * POD_MAX + k] = rec.bay_pod_ground[i * POD_MAX + k];
+      b.pod_how[i * POD_MAX + k] = rec.bay_pod_how[i * POD_MAX + k];
+      b.pod_day[i * POD_MAX + k] = rec.bay_pod_day[i * POD_MAX + k];
+      b.pod_loika[i * POD_MAX + k] = rec.bay_pod_loika[i * POD_MAX + k];
+    }
+    for (let k = 0; k < SAMPLE_MAX; k++) {
+      b.sample_item[i * SAMPLE_MAX + k] = rec.bay_sample_item[i * SAMPLE_MAX + k];
+      b.sample_from[i * SAMPLE_MAX + k] = rec.bay_sample_from[i * SAMPLE_MAX + k];
+    }
+  }
+  const r = g.report;
+  r.kind = rec.rep_kind;
+  r.n = rec.rep_n;
+  r.days = rec.rep_days;
+  r.places = rec.rep_places;
+  r.habits = rec.rep_habits;
+  r.tier = rec.rep_tier;
+  r.data = rec.rep_data;
+  r.acts = rec.rep_acts;
+  r.sealed = rec.rep_sealed;
+}
+
 // The screen he was on: a place on foot, the reach view, or the start map. Returns SAVE_OK, or an error code when the record names a place the game does not hold.
 function load_screen(rec, g, w, phase) {
   g.cursor = rec.play_cursor;
@@ -177,6 +212,11 @@ export function restore_load(rec, g, w) {
   g.calls = rec.play_calls;
   g.crossings = rec.play_crossings;
   g.told_fruit = rec.play_told_fruit;
+  g.exp_n = rec.exp_n;
+  g.moments = rec.play_moments;
+  g.habits = rec.play_habits;
+  g.pages = rec.play_pages;
+  load_bay(rec, g);
   return load_screen(rec, g, w, phase_of(rec));
 }
 
@@ -324,6 +364,39 @@ function write_night(rec, g) {
   rec.night_confirm = n.confirm;
 }
 
+function write_bay(rec, g) {
+  const b = g.bay;
+  rec.bay_n = b.n;
+  for (let i = 0; i < BAY; i++) {
+    rec.bay_num[i] = b.num[i];
+    rec.bay_explored[i] = b.explored[i];
+    rec.bay_of[i] = b.of[i];
+    rec.bay_pod_n[i] = b.pod_n[i];
+    rec.bay_sample_n[i] = b.sample_n[i];
+    for (let k = 0; k < 3; k++) rec.bay_mat[i * 3 + k] = b.mat[i * 3 + k];
+    for (let k = 0; k < POD_MAX; k++) {
+      rec.bay_pod_ground[i * POD_MAX + k] = b.pod_ground[i * POD_MAX + k];
+      rec.bay_pod_how[i * POD_MAX + k] = b.pod_how[i * POD_MAX + k];
+      rec.bay_pod_day[i * POD_MAX + k] = b.pod_day[i * POD_MAX + k];
+      rec.bay_pod_loika[i * POD_MAX + k] = b.pod_loika[i * POD_MAX + k];
+    }
+    for (let k = 0; k < SAMPLE_MAX; k++) {
+      rec.bay_sample_item[i * SAMPLE_MAX + k] = b.sample_item[i * SAMPLE_MAX + k];
+      rec.bay_sample_from[i * SAMPLE_MAX + k] = b.sample_from[i * SAMPLE_MAX + k];
+    }
+  }
+  const r = g.report;
+  rec.rep_kind = r.kind;
+  rec.rep_n = r.n;
+  rec.rep_days = r.days;
+  rec.rep_places = r.places;
+  rec.rep_habits = r.habits;
+  rec.rep_tier = r.tier;
+  rec.rep_data = r.data;
+  rec.rep_acts = r.acts;
+  rec.rep_sealed = r.sealed;
+}
+
 // g into rec, in place: only what the game models. The places of w are the ones it holds; the flags and entries of other cells in rec stay as they are.
 export function restore_write(rec, g, w) {
   rec.rev.set(g.rev);
@@ -359,4 +432,9 @@ export function restore_write(rec, g, w) {
   rec.play_calls = g.calls;
   rec.play_crossings = g.crossings;
   rec.play_told_fruit = g.told_fruit;
+  rec.exp_n = g.exp_n;
+  rec.play_moments = g.moments;
+  rec.play_habits = g.habits;
+  rec.play_pages = g.pages;
+  write_bay(rec, g);
 }

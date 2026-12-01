@@ -6,6 +6,7 @@ import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
 import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
+import { BAY } from '../../data/cargo.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from './limits.mjs';
 
@@ -158,6 +159,32 @@ export function save_new() {
     hold_pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),
     hold_pod_bx: new Uint8Array(POD_MAX),
     hold_pod_by: new Uint8Array(POD_MAX),
+    // Step 7: the walk's counters, the report of the expedition that has just ended (the sealed screen) and the Bay's crates (an old save's `bay` is not converted: it is listed as left out).
+    play_moments: 0,
+    play_habits: 0,
+    play_pages: 0,
+    rep_kind: 0,
+    rep_n: 0,
+    rep_days: 0,
+    rep_places: 0,
+    rep_habits: 0,
+    rep_tier: 0,
+    rep_data: 0,
+    rep_acts: 0,
+    rep_sealed: -1,
+    bay_n: 0,
+    bay_num: new Uint16Array(BAY),
+    bay_mat: new Uint8Array(BAY * 3),
+    bay_explored: new Uint8Array(BAY),
+    bay_of: new Uint8Array(BAY),
+    bay_pod_n: new Uint8Array(BAY),
+    bay_pod_ground: new Uint8Array(BAY * POD_MAX),
+    bay_pod_how: new Uint8Array(BAY * POD_MAX),
+    bay_pod_day: new Uint8Array(BAY * POD_MAX),
+    bay_pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),
+    bay_sample_n: new Uint8Array(BAY),
+    bay_sample_item: new Uint8Array(BAY * SAMPLE_MAX),
+    bay_sample_from: new Int16Array(BAY * SAMPLE_MAX),
     // Each place the game holds keeps its own part, by the place's cell: pl_cell[k] is the cell, the other arrays have room for PLACES_MAX places, a place's part at k * the size of one.
     pl_count: 0,
     pl_cell: new Int16Array(PLACES_MAX),
