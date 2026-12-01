@@ -2,7 +2,7 @@
 // and the thin gaps just outside it. Whatever is lifted stays lifted. As the reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots.
 // Writes only through state/ (game_seen_lift, game_set_walked); reads the level record of store/level.mjs.
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked } from '../state/game.mjs';
 
@@ -21,6 +21,7 @@ export function seen_is_seen(g, lv, x, y) {
 // The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile expands whatever it is).
 export function seen_walk_lift(g, lv, px, py) {
   const grid = lv.grid;
+  const limit = grid.raised[py * grid.w + px] ? WALK_D2_HIGH : WALK_D2;   // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
   marked.fill(0);
   let head = 0;
   let tail = 0;
@@ -39,7 +40,7 @@ export function seen_walk_lift(g, lv, px, py) {
       const nx = x + DIR_DX[d];
       const ny = y + DIR_DY[d];
       if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h || marked[ny * grid.w + nx]) continue;
-      if ((nx - px) * (nx - px) + (ny - py) * (ny - py) > WALK_D2) continue;
+      if ((nx - px) * (nx - px) + (ny - py) * (ny - py) > limit) continue;
       marked[ny * grid.w + nx] = 1;
       queue_x[tail] = nx;
       queue_y[tail] = ny;

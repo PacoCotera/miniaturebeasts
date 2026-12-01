@@ -4,9 +4,13 @@ import { EVENT_MAX, DIR_DOWN, EV_NONE, PLACE_MAX_H, FEAT_MAX, MSG_NONE } from '.
 import { MAP_CELLS, PLACES_MAX, PHASE_START } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
+import { hold_new, slab_new, podw_new } from './hold.mjs';
 
 export function game_new() {
   return {
+    hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
+    slab: slab_new(),             // step 4: what has become of each slab
+    pod: podw_new(),              // step 4: the pods lying in the place
     x: 0,                         // writer: game_set_pos, game_step_to
     y: 0,                         // writer: game_set_pos, game_step_to
     facing: DIR_DOWN,             // writer: game_set_facing

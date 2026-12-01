@@ -1,0 +1,95 @@
+// What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes, and (for the Call's list only) slabs not yet pushed.
+// As the reference's leftItemsAll / barItems / callExtras (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind the count and the way
+// to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the record; nothing in the game changes.
+import {
+  FEAT_BUSH, WAY_CLOSE,
+} from '../data/walk.mjs';
+import { FEAT_SLAB, LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS } from '../data/hold.mjs';
+import { seen_is_seen } from './seen.mjs';
+import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
+
+export function left_new() {
+  return {
+    count: new Uint8Array(LEFT_KINDS), way: new Uint8Array(LEFT_KINDS),
+    bar_n: 0,          // what the bottom line counts: pods, left-over slab finds and fruit
+    near_kind: 0,      // the kind of the one nearest of them
+    near_way: WAY_CLOSE,
+    best_d: new Int16Array(LEFT_KINDS),
+  };
+}
+
+function cheb(ax, ay, bx, by) {
+  const dx = ax > bx ? ax - bx : bx - ax;
+  const dy = ay > by ? ay - by : by - ay;
+  return dx > dy ? dx : dy;
+}
+
+// The way to something at (x, y) from the explorer: within 2 tiles it is close by, else the compass word.
+function way_to(g, x, y) {
+  if (cheb(x, y, g.x, g.y) <= 2) return WAY_CLOSE;
+  return finds_way_of(x - g.x, y - g.y);
+}
+
+// Counts one item of `kind` at (x, y). The nearest of a kind is the first of the nearest in the order the items are met (the reference's reduce keeps the earlier on a tie).
+function left_item(g, out, kind, x, y) {
+  const d = cheb(x, y, g.x, g.y);
+  if (out.count[kind] === 0 || d < out.best_d[kind]) {
+    out.best_d[kind] = d;
+    out.way[kind] = way_to(g, x, y);
+  }
+  out.count[kind] += 1;
+}
+
+// Everything the Call lists, all four kinds.
+export function left_total(out) {
+  let n = 0;
+  for (let k = 0; k < LEFT_KINDS; k++) n += out.count[k];
+  return n;
+}
+
+// The Call's message carries the way to each kind's nearest (4 bits a kind) and each kind's count (4 bits a kind, at most 15), in two numbers.
+export function left_pack_ways(out) {
+  let v = 0;
+  for (let k = 0; k < LEFT_KINDS; k++) v |= out.way[k] << (4 * k);
+  return v;
+}
+
+export function left_pack_counts(out) {
+  let v = 0;
+  for (let k = 0; k < LEFT_KINDS; k++) v |= (out.count[k] > 15 ? 15 : out.count[k]) << (4 * k);
+  return v;
+}
+
+export function left_fill(g, lv, out) {
+  out.count.fill(0);
+  out.way.fill(WAY_CLOSE);
+  for (let i = 0; i < g.pod.n; i++) {
+    const x = g.pod.x[i];
+    const y = g.pod.y[i];
+    if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y)) left_item(g, out, LEFT_POD, x, y);
+  }
+  for (let s = 0; s < lv.feat_n; s++) {
+    const x = lv.feat_x[s];
+    const y = lv.feat_y[s];
+    if (lv.feat_kind[s] === FEAT_SLAB) {
+      const seen = seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y);
+      if (seen && g.slab.left[s] > 0) left_item(g, out, LEFT_SLAB, x, y);
+      else if (seen && g.slab.moved[s] === 0 && g.slab.left[s] < 0) left_item(g, out, LEFT_SLAB_NEW, x, y);
+    } else if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) {
+      left_item(g, out, LEFT_FRUIT, x, y);
+    }
+  }
+  // the bottom line counts the first three kinds, and names the nearest of all of them: the first in the order pods, slab finds, fruit when two are as near
+  out.bar_n = 0;
+  out.near_kind = LEFT_FRUIT;
+  out.near_way = WAY_CLOSE;
+  let best = -1;
+  for (let k = 0; k < LEFT_BAR_KINDS; k++) {
+    out.bar_n += out.count[k];
+    if (out.count[k] > 0 && (best < 0 || out.best_d[k] < best)) {
+      best = out.best_d[k];
+      out.near_kind = k;
+      out.near_way = out.way[k];
+    }
+  }
+}

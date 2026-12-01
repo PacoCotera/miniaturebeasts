@@ -76,6 +76,8 @@ function bakePlace(R, seed, cell) {
 function gridOf(lay) {
   const grid = {};
   for (const k of GRID_KEYS) grid[k] = plain(lay[k]);
+  // raised land (where a walk lifts the veil six tiles round, not four): the page asks a function; the file holds one byte a tile
+  grid.raised = Array.from({ length: lay.w * lay.h }, (_, i) => (lay.raisedFn && lay.raisedFn(i % lay.w, (i / lay.w) | 0) ? 1 : 0));
   return grid;
 }
 

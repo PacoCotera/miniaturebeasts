@@ -1,0 +1,120 @@
+// The records of step 4 inside the one game record (state/game.mjs holds them as g.hold, g.slab and g.pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
+// Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../data/hold.mjs';
+import { FEAT_MAX } from '../data/walk.mjs';
+
+// What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each kind first came: the reference's capStacks).
+export function hold_new() {
+  return {
+    mat: new Uint8Array(MAT_COUNT),         // writer: hold_set_mat. Energy, Data, Essence, each at most CAP.
+    pod_n: 0,                               // writer: hold_pod_put, hold_pod_drop
+    pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put. The ground it lay on (its shell).
+    pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put. How it came: HOW_*.
+    pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put. The expedition it was taken on.
+    sample_n: 0,                            // writer: hold_sample_put
+    sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
+    sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id, step 5's).
+  };
+}
+
+export function hold_set_mat(h, k, n) {
+  h.mat[k] = n;
+}
+
+export function hold_pod_put(h, at, ground, how, day) {
+  for (let i = h.pod_n; i > at; i--) {
+    h.pod_ground[i] = h.pod_ground[i - 1];
+    h.pod_how[i] = h.pod_how[i - 1];
+    h.pod_day[i] = h.pod_day[i - 1];
+  }
+  h.pod_ground[at] = ground;
+  h.pod_how[at] = how;
+  h.pod_day[at] = day;
+  h.pod_n += 1;
+}
+
+export function hold_pod_drop(h, at) {
+  for (let i = at; i < h.pod_n - 1; i++) {
+    h.pod_ground[i] = h.pod_ground[i + 1];
+    h.pod_how[i] = h.pod_how[i + 1];
+    h.pod_day[i] = h.pod_day[i + 1];
+  }
+  h.pod_n -= 1;
+}
+
+// A sample joins the end of its kind's run, or the end of the list when its kind is new.
+export function hold_sample_put(h, item, from) {
+  let at = h.sample_n;
+  for (let i = h.sample_n - 1; i >= 0; i--) {
+    if (h.sample_item[i] === item) { at = i + 1; break; }
+  }
+  for (let i = h.sample_n; i > at; i--) {
+    h.sample_item[i] = h.sample_item[i - 1];
+    h.sample_from[i] = h.sample_from[i - 1];
+  }
+  h.sample_item[at] = item;
+  h.sample_from[at] = from;
+  h.sample_n += 1;
+}
+
+// What has become of each slab of the place, by its place in the level's list: whether it moved and where it lies, and what is still on its old tile (-1 for nothing said yet).
+export function slab_new() {
+  return {
+    moved: new Uint8Array(FEAT_MAX),    // writer: slab_move
+    x: new Uint8Array(FEAT_MAX),        // writer: slab_move. Where it lies once moved.
+    y: new Uint8Array(FEAT_MAX),
+    left: new Int8Array(FEAT_MAX).fill(-1),   // writer: slab_set_left. What did not fit when it was pushed (Essence or Data); -1 until a push left something.
+  };
+}
+
+export function slab_move(s, slot, x, y) {
+  s.moved[slot] = 1;
+  s.x[slot] = x;
+  s.y[slot] = y;
+}
+
+export function slab_set_left(s, slot, n) {
+  s.left[slot] = n;
+}
+
+// The pods lying in the place.
+export function podw_new() {
+  return {
+    n: 0,                                   // writer: podw_put, podw_remove
+    x: new Uint8Array(WORLD_POD_MAX),       // writer: podw_put, podw_remove
+    y: new Uint8Array(WORLD_POD_MAX),
+    ground: new Uint8Array(WORLD_POD_MAX),
+    how: new Uint8Array(WORLD_POD_MAX),
+    out: new Uint8Array(WORLD_POD_MAX),     // writer: podw_set_out. 1 once a Call has shown it: it stays outlined until taken.
+  };
+}
+
+export function podw_put(p, x, y, ground, how) {
+  p.x[p.n] = x;
+  p.y[p.n] = y;
+  p.ground[p.n] = ground;
+  p.how[p.n] = how;
+  p.out[p.n] = 0;
+  p.n += 1;
+}
+
+export function podw_remove(p, at) {
+  for (let i = at; i < p.n - 1; i++) {
+    p.x[i] = p.x[i + 1];
+    p.y[i] = p.y[i + 1];
+    p.ground[i] = p.ground[i + 1];
+    p.how[i] = p.how[i + 1];
+    p.out[i] = p.out[i + 1];
+  }
+  p.n -= 1;
+}
+
+export function podw_set_out(p, at) {
+  p.out[at] = 1;
+}
+
+// Queries: read-only.
+export function podw_at(p, x, y) {
+  for (let i = 0; i < p.n; i++) if (p.x[i] === x && p.y[i] === y) return i;
+  return -1;
+}

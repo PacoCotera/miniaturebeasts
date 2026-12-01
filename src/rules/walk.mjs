@@ -16,6 +16,10 @@ import { day_spend } from './day.mjs';
 import { creatures_stand_at } from './creatures.mjs';
 import { MSG_BLOCK_LOIKA } from '../data/creatures.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
+import { MSG_BLOCK_SLAB, MSG_BLOCK_POD } from '../data/hold.mjs';
+import { front_new, front_at, FRONT_NONE, FRONT_SLAB, FRONT_POD } from './front.mjs';
+
+const front = front_new();
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
 // A range line (WHY_LINE) shuts the tiles past an opening the Probe does not reach: that is step 3's, and no place of step 1c has one.
@@ -36,7 +40,12 @@ function block_message(g, lv, tx, ty) {
   if (creatures_stand_at(g, tx, ty)) return MSG_BLOCK_LOIKA;   // step 5: a wild Loika there, seen or not
   const grid = lv.grid;
   const i = ty * grid.w + tx;
-  if (level_feat_at(lv, tx, ty) >= 0) return seen_is_seen(g, lv, tx, ty) ? MSG_BLOCK_THING : MSG_BLOCK_VEILED;
+  front_at(g, lv, tx, ty, front);
+  if (front.kind !== FRONT_NONE) {
+    if (!seen_is_seen(g, lv, tx, ty)) return MSG_BLOCK_VEILED;
+    if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
+    return front.kind === FRONT_POD ? MSG_BLOCK_POD : MSG_BLOCK_THING;
+  }
   const kind = grid.tiles[i];
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_TRUNK || grid.press[i] === PRESS_TREE) return MSG_BLOCK_TREE;
@@ -59,6 +68,10 @@ export function walk_press(g, lv, dir) {
   game_set_facing(g, dir);
   let why = walk_check(lv, g.x, g.y, dir);
   if (why === WHY_OPEN && creatures_stand_at(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // step 5: a wild Loika stops the step as any set piece does
+  if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left (step 4)
+    front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
+    if (front.kind !== FRONT_NONE) why = WHY_BLOCKED;
+  }
   game_set_why(g, why);
   if (why === WHY_OPEN) {
     game_step_to(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir]);

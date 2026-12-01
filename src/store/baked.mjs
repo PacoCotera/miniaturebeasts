@@ -32,10 +32,11 @@ export function baked_place_load(rec) {
   const layer_n = (p.w + 1) * (p.h + 1);
   for (let i = 0; i < p.ground.length; i++) if (p.ground[i].tiles.length !== layer_n) { out.err = BAKED_ERR_SIZE; return out; }
 
-  const grid = { w: g.w, h: g.h, spawn_x: g.spawnPt.x, spawn_y: g.spawnPt.y, main_comp: g.mainComp, openings: g.openings, spawns: g.spawns, feats: g.feats, stamps: g.stamps,
+  const grid = { w: g.w, h: g.h, name: g.name, spawn_x: g.spawnPt.x, spawn_y: g.spawnPt.y, main_comp: g.mainComp, openings: g.openings, spawns: g.spawns, feats: g.feats, stamps: g.stamps,
     strikes: g.strikes, signs: g.signs, traces: g.traces, find_slots: g.findSlots, pod_slots: g.podSlots,
     comp_side: Uint8Array.from([g.compOfSide.N ?? g.mainComp, g.compOfSide.S ?? g.mainComp, g.compOfSide.W ?? g.mainComp, g.compOfSide.E ?? g.mainComp]) };   // step 3: the ground a way in by each side leads to (north, south, west, east)
   for (let i = 0; i < GRID_BYTES.length; i++) grid[GRID_BYTES[i]] = bytes_of(g[GRID_BYTES[i]]);
+  grid.raised = g.raised && g.raised.length === n ? bytes_of(g.raised) : new Uint8Array(n);   // raised land: a place baked before step 4 has none
   const ground = [];
   for (let i = 0; i < p.ground.length; i++) ground.push(Uint16Array.from(p.ground[i].tiles));
   out.place = { id: rec.id, seed: rec.seed, cell: rec.cell, origin_x: rec.origin.x, origin_y: rec.origin.y, sha256: rec.mbplaceSha256,

@@ -85,6 +85,7 @@ export const CALL_GAP_MAX_D2 = 110;
 export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
 export const WALK_R = 4;
 export const WALK_D2 = 18;
+export const WALK_D2_HIGH = 39;            // raised land: WALK_R_HIGH 6, the limit (6 + .3) squared floored
 export const EXPLORED_PERCENT = 60;   // a place is explored when this share of its walkable ground is seen
 export const EDGE_M = 8;              // tiles round the place in the veil's soft mask (the reference's EDGE_M)
 

@@ -7,7 +7,11 @@ import { game_events_clear, game_msg_clear, game_count_press, game_count_call, g
 import { COST_CALL, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { seen_call_lift, seen_check_walked } from './seen.mjs';
-import { finds_left_count, finds_nearest_way } from './finds.mjs';
+import { LEFT_FRUIT, MSG_CALL_LEFT } from '../data/hold.mjs';
+import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts } from './left.mjs';
+import { pods_call_mark } from './pods.mjs';
+
+const scan = left_new();
 
 export function call_press(g, lv) {
   game_events_clear(g);
@@ -16,9 +20,12 @@ export function call_press(g, lv) {
   game_count_call(g);
   const lifted = seen_call_lift(g, lv, g.x, g.y, day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R);
   seen_check_walked(g, lv);
-  const left = finds_left_count(g, lv);
+  pods_call_mark(g, lv);
+  left_fill(g, lv, scan);
+  const left = scan.count[LEFT_FRUIT];
   // msg_b carries the explored flag in bit 0 and how many fruits are in sight above it
-  if (left > 0) game_set_msg(g, MSG_CALL_FRUIT, finds_nearest_way(g, lv), g.walked | (left << 1));
+  if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(g, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], g.walked | (left << 1));
+  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan), g.walked | (left_pack_counts(scan) << 1));   // pods, slabs: step 4's kinds
   else if (g.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
   game_emit(g, EV_CALLED, lifted, left);
   day_spend(g, lv, COST_CALL);

@@ -14,6 +14,7 @@ import {
 import { MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/day.mjs';
 import { lines_map_check, lines_map_edge, lines_map_message } from './lines-map.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
+import { hold_check, hold_left_phrase, hold_message } from './hold-lines.mjs';
 
 const MID = ' · ';
 
@@ -27,7 +28,7 @@ export function lines_check(st) {
   if (st.check === CHECK_VEILED) return WORD_CHECK_VEILED;
   if (st.check === CHECK_FULL) return WORD_CHECK_FULL;
   if (lines_map_check(st) !== '') return lines_map_check(st);
-  return '';
+  return hold_check(st.check);
 }
 
 // "fruit north", "2 fruit close by": what is in sight to take and which way the nearest lies.
@@ -35,9 +36,9 @@ function fruit_phrase(count, way) {
   return (count === 1 ? WORD_FRUIT : count + ' ' + WORD_FRUIT) + ' ' + (way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[way]);
 }
 
-// The full form names the nearest and then how many more there are: "fruit north · 1 more to take".
+// The full form names the nearest and then how many more there are: "fruit north · 1 more to take" (step 4: "a pod north", "a pushed slab close by").
 function fruit_nearest(st) {
-  const near = fruit_phrase(1, st.way);
+  const near = hold_left_phrase(st.near, 1, st.way);
   return st.left > 1 ? near + MID + (st.left - 1) + WORD_MORE_TO_TAKE : near;
 }
 
@@ -68,6 +69,8 @@ function lines_day_message(st) {
 
 // The message box: one thing the last press made, or empty.
 export function lines_message(st, land) {
+  const held = hold_message(st, land, lines_cap);
+  if (held !== '') return held;
   const kind = st.msg_kind;
   if (kind === MSG_CALL_FRUIT) {
     const phrase = fruit_phrase(st.msg_b >> 1, st.msg_a);
@@ -87,5 +90,5 @@ export function lines_message(st, land) {
 
 // The font the screens have (LVGL's built-in pixel font) draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces (a baked font is a later step, DECISIONS.md).
 export function lines_ascii(text) {
-  return text.replace(/ · /g, ' - ').replace(/·/g, '-').replace(/▶|▼|▲|◀/g, '');
+  return text.replace(/ · /g, ' - ').replace(/·/g, '-').replace(/▶|▼|▲|◀/g, '').replace(/’/g, '\'');
 }
