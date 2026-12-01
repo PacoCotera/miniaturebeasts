@@ -119,7 +119,7 @@ export function message_show(text, foot, band) {
 }
 
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word, lower case. foot: the screen y of the foot of the explorer's tile, or a
-// number past the screen when he is not in a place. goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
+// -1 when he is not in a place. goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
   daystrip_show(st);
   const band = band_show(st, goal_on);

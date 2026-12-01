@@ -111,9 +111,9 @@ function pawn_right() {
   return (game.x + APRON) * TILE + (TILE >> 1) - cams[game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
-// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; past the screen when he is not in a place.
+// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a place.
 function pawn_foot() {
-  if (game.phase !== PHASE_PLACE) return SCREEN_H;
+  if (game.phase !== PHASE_PLACE) return -1;
   return BAR_H + (game.y + APRON + 1) * TILE - cams[game.slot].y;
 }
 

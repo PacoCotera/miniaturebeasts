@@ -9,7 +9,7 @@ import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KE
 import {
   WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU,
 } from '../data/end-words.mjs';
-import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
+import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../rules/end.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -71,7 +71,7 @@ export function end_build(hud) {
     obj.crate_none.push(label(COL_SAND, TYPE_NORMAL));
     for (let k = 0; k < MAT_COUNT; k++) {
       obj.crate_num.push(label(COL_PAPER, TYPE_NORMAL));
-      obj.crate_icon.push(image_make(root, hud[[HUD_ENERGY, HUD_DATA, HUD_ESSENCE][k]].dsc, 0, SCREEN_H));
+      obj.crate_icon.push(image_make(root, hud[HUD_CRATE[k]].dsc, 0, SCREEN_H));
     }
   }
   end_case_hide();
@@ -224,7 +224,7 @@ export function sealed_show(view, hart, g, st) {
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   const bay_words = g.bay.n > 0 ? type_clean(end_lines_bay(g.bay.n)) : '';
   line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
-  if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), SCREEN_H, 0);
+  if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
   else screen_hide_message();
   end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome);
   let y = 46;
