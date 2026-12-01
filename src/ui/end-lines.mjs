@@ -6,7 +6,7 @@ import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
   WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
   WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_HABITS, WORD_SEALED, WORD_EXPEDITION,
-  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
+  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS, WORD_MEANWHILE, WORD_WORLD_TURN,
 } from '../data/end-words.mjs';
 
 // "Start · north" in a place, "Start · about 3 cells" on the reach view (way 0): where the flag lies.
@@ -124,4 +124,13 @@ export function end_lines_crate_name(b, at) {
 
 export function end_lines_crate_when(b, at) {
   return WORD_CRATE_WHEN + b.num[at];
+}
+
+// Under the Bay's lines, the world's turn: "Meanwhile, the world turned" and "World turn 1" (the reference's drawTurnLines; the world's own lines for a turn are the notes of the message box).
+export function end_lines_turn_head() {
+  return WORD_MEANWHILE;
+}
+
+export function end_lines_turn(days) {
+  return WORD_WORLD_TURN + (days + 1);
 }

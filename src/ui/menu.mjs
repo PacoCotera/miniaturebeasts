@@ -17,8 +17,8 @@ const COL_MIST = 0x8d8aa6;
 const LETTER_W = 8;
 const MENU_Y = BAR_H + 8;     // the view's top, 8 px on (the reference's VIEW_Y + 8)
 const MENU_X_GAP = 8;
-const TEXT_X = 24;
-const TEXT_PAD = 20;
+const TEXT_X = 64;       // the icon's column comes first (the reference's 64 px)
+const TEXT_PAD = 14;
 
 const st = { open: 0, n: 0, sel: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
 const label = [0, 0];
@@ -69,13 +69,15 @@ export function menu_hide() {
   for (let i = 0; i < ROW_MAX; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
 }
 
-// Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half).
-export function menu_show(view, left) {
+// Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
+export function menu_show(view, left, hart) {
   let widest = WORD_CASE_TITLE.length;
   if (st.n > 1 && WORD_END.length > widest) widest = WORD_END.length;
   const w = TEXT_X + widest * LETTER_W + TEXT_PAD;
   const x = left ? MENU_X_GAP : SCREEN_W - w - MENU_X_GAP;
-  menu_draw(view, st.n, st.sel, x, MENU_Y, w);
+  const icons = [];
+  for (let i = 0; i < st.n; i++) icons.push(st.row[i] === ROW_END ? hart.icon_send : hart.icon_cargo);
+  menu_draw(view, st.n, st.sel, x, MENU_Y, w, icons);
   for (let i = 0; i < ROW_MAX; i++) {
     if (i >= st.n) { lv.obj_set_pos(label[i], 0, SCREEN_H); continue; }
     put(label[i], st.row[i] === ROW_END ? WORD_END : WORD_CASE_TITLE, x + TEXT_X, MENU_Y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 8) >> 1));

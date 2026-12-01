@@ -10,13 +10,13 @@ import { WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END } from '../data/end-words.mj
 import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../rules/end.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station } from './end-lines.mjs';
+import { end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head, end_lines_turn } from './end-lines.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { bar_make, label_make, screen_root, screen_hide_message, screen_check_dsc, screen_check_w } from './screen.mjs';
 import { put, label_pixel, cargo_line } from './cargo.mjs';
 
 const COL = {
-  bone: 0xf1ebdf, mist: 0x8d8aa6, fog: 0xc6c4d8, amber: 0xffa83f, paper: 0xf5e6c4, sand: 0xe6c98c, soil: 0x4b3023, bark: 0x7d5435, dim: 0xa09cb8,
+  bone: 0xf1ebdf, stone: 0x5d5974, mist: 0x8d8aa6, fog: 0xc6c4d8, amber: 0xffa83f, paper: 0xf5e6c4, sand: 0xe6c98c, soil: 0x4b3023, bark: 0x7d5435, dim: 0xa09cb8,
 };
 const LETTER_W = 8;
 const PIXEL_W = 16;
@@ -30,7 +30,7 @@ const outcome = { head: '', gave: '', lines: [] };
 const obj = {
   check: 0, ok: 0,
   panel_title: 0, count: [], word: [], seal: [], preview: [],
-  top: 0, top_title: 0, line: 0, line_back: 0, why: 0, gave: 0, head: 0, text: [], bay: 0, station: 0,
+  top: 0, top_title: 0, line: 0, line_back: 0, why: 0, gave: 0, head: 0, text: [], bay: 0, station: 0, turn_head: 0, turn: 0,
   crate_name: [], crate_none: [], crate_num: [], crate_icon: [],
 };
 
@@ -81,6 +81,8 @@ export function end_build(hud) {
   for (let i = 0; i < LINE_N; i++) obj.text.push(label_make(root, COL.fog));
   obj.bay = label_make(root, COL.amber);
   obj.station = label_make(root, COL.mist);
+  obj.turn_head = label_make(root, COL.stone);
+  obj.turn = label_make(root, COL.mist);
   for (let i = 0; i < BAY; i++) {
     obj.crate_name.push(label_make(root, COL.paper));
     obj.crate_none.push(label_make(root, COL.sand));
@@ -188,6 +190,8 @@ export function sealed_hide() {
   for (let i = 0; i < LINE_N; i++) hide(obj.text[i]);
   hide(obj.bay);
   hide(obj.station);
+  hide(obj.turn_head);
+  hide(obj.turn);
   for (let i = 0; i < BAY; i++) {
     hide(obj.crate_name[i]);
     hide(obj.crate_none[i]);
@@ -247,6 +251,11 @@ export function sealed_show(view, hart, g) {
     put(obj.bay, end_lines_bay(g.bay.n), 22, y);
     y += 24;
     put(obj.station, end_lines_station(), 22, y);
+    y += 34;
+  } else y += 10;
+  if (rep.kind !== REP_WAITED) {   // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
+    put(obj.turn_head, end_lines_turn_head(), 22, y);
+    put(obj.turn, end_lines_turn(g.days), 22, y + 22);
   }
 }
 

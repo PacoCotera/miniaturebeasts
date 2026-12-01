@@ -30,8 +30,13 @@ export function holdart_load(rec) {
   const lid = rec.crates ? pic_load(rec.crates.lid) : null;   // step 7: the sealed crate's pictures
   const icon = rec.crates ? pic_load(rec.crates.icon) : null;
   if (!lid || !icon) { out.err = HOLDART_ERR_SIZE; return out; }
+  const send = rec.icons ? pic_load(rec.icons.send) : null;   // the field menu's icons
+  const cargo = rec.icons ? pic_load(rec.icons.cargo) : null;
+  if (!send || !cargo) { out.err = HOLDART_ERR_SIZE; return out; }
   art.crate_lid = lid;
   art.crate_icon = icon;
+  art.icon_send = send;
+  art.icon_cargo = cargo;
   out.art = art;
   return out;
 }

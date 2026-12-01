@@ -19,8 +19,8 @@ export const MENU_ROW_H = 44;
 export const CRATE_W = 130;
 export const CRATE_H = 66;
 
-// The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar. n rows; the box's corner (x, y) in page coordinates, w wide.
-export function menu_draw(view, n, sel, x, y, w) {
+// The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a 28 x 28 picture). n rows; the box's corner (x, y) in page coordinates, w wide.
+export function menu_draw(view, n, sel, x, y, w, icons) {
   const h = n * MENU_ROW_H + 20;
   panel(view, x, y + 4, w, h, VOID, -1);
   panel(view, x, y, w, h, PAPER, INK);
@@ -28,6 +28,10 @@ export function menu_draw(view, n, sel, x, y, w) {
     const row = y + 10 + sel * MENU_ROW_H;
     panel(view, x + 10, row + 3, w - 20, MENU_ROW_H - 6, BLUSH, -1);
     fill(view, x + 10, row + 7, 5, MENU_ROW_H - 14, ORANGE);
+  }
+  for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
+    const p = icons[i];
+    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, x + 24, y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 28) >> 1), p.pixels, 0, p.w, p.h, false, null);
   }
 }
 

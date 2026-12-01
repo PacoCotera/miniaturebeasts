@@ -57,3 +57,5 @@ export const WORD_TIER = ['', 'starter', 'early', 'mid', 'late'];
 export const WORD_CRATES_SEALED = [' crate', ' crates', ' sealed · dock to transfer'];
 export const WORD_STATION_TAKES = 'The Station takes them when you dock';
 export const WORD_CRATE_EMPTY = 'empty';
+export const WORD_MEANWHILE = 'Meanwhile, the world turned';
+export const WORD_WORLD_TURN = 'World turn ';   // the world's turn number is the nights passed, and one

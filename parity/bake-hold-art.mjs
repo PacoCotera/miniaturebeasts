@@ -3,7 +3,7 @@
 // at an offset in its box (dx, dy); those come with the pictures. Nothing is drawn here.
 // usage: REF_TREE=<tree> node parity/bake-hold-art.mjs [out.json]
 import { writeFileSync } from 'node:fs';
-import { plain_page, PROP_ART } from './ref-plain.mjs';
+import { plain_page, makePage, PROP_ART } from './ref-plain.mjs';
 
 const out = process.argv[2] || 'baked/hold-art.json';
 const page = plain_page(1, 29);
@@ -43,9 +43,19 @@ const pods = SHELLS.map((s) => {
   const dy = 20 - one.h;
   return { shell: s, one: { ...one, dx, dy }, two: { ...double(one), dx: dx * 2, dy: dy * 2 } };
 });
+// step 7: the field menu's two icons (End expedition, the Case), as the page's own menuIcon draws them on a canvas that keeps palette numbers; each 28 x 28
+function menu_icon(id) {
+  const q = makePage({ console: 'silent', canvas: true });
+  q.run('newWorld(1);');
+  q.run(`menuIcon('${id}', 0, 0)`);
+  const px = q.run('Array.from(scr.px())'), w = q.run('scr.width'), pixels = [];
+  for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const v = px[y * w + x]; pixels.push(v >= 1 && v < 48 ? v : 0); }
+  return { w: 28, h: 28, dx: 0, dy: 0, pixels };
+}
+const icons = { send: menu_icon('send'), cargo: menu_icon('cargo') };
 // step 7: the sealed crate's two pictures, the lid's (in the Case) and the little one (the top bar's count of crates), as the page lays them
 const crates = { lid: { ...piece('crate-sealed-lid'), dx: 0, dy: 0 }, icon: { ...piece('crate-sealed-icon'), dx: 0, dy: 0 } };
 const text = '{\n"format":1,\n"reference":"f901589",\n"about":"slab: the 32 x 32 picture of a pushable slab; pods: one painted picture a shell, in the order lime (meadow), ice (pond), sand (rock), sprout (wood), lavender (cave), bone, each at 1x as it lies in a place and 2x as it rests in the Case; pixels are palette numbers of baked/walk-art.json, 0 is nothing; dx, dy is where the page lays the piece in its box",\n'
-  + '"slab":' + JSON.stringify(slab) + ',\n"pods":[\n' + pods.map((q) => JSON.stringify(q)).join(',\n') + '\n],\n"crates":' + JSON.stringify(crates) + '\n}\n';
+  + '"slab":' + JSON.stringify(slab) + ',\n"pods":[\n' + pods.map((q) => JSON.stringify(q)).join(',\n') + '\n],\n"crates":' + JSON.stringify(crates) + ',\n"icons":' + JSON.stringify(icons) + '\n}\n';
 writeFileSync(out, text);
 console.log(JSON.stringify({ out, slab: [slab.w, slab.h, slab.dx, slab.dy], pods: pods.map((q) => [q.shell, q.one.w, q.one.h, q.one.dx, q.one.dy]), pixels_nearest_colour: off_palette }));

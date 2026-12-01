@@ -8,7 +8,7 @@ export function record_end(p) {
   const J = (src) => JSON.parse(p.run(`JSON.stringify(${src})`));
   const hold_now = () => J(`(() => { const h = caseHold(); return { e: h.e | 0, d: h.d | 0, s: h.s | 0, pods: (h.pods || []).map((q) => ({ g: q.g, how: q.how, loika: q.loika || null })), samples: (h.samples || []).length }; })()`);
   const can = J('canSend()');
-  const end = { can, from: J('S.phase'), pre_hold: hold_now(), pre_bay: J('S.bay.length'), pre_exp_n: J('S.expN') };
+  const end = { can, from: J('S.phase'), pre_hold: hold_now(), pre_bay: J('S.bay.length'), pre_exp_n: J('S.expN'), pre_pods: J('S.exp.cargo.pods') };   // pre_pods: the pods as the page holds them, for the stills' own states
   p.key('back');
   end.menu = J('menuItems().map((i) => i.id)');
   p.run(`S.ui.menuSel = menuItems().findIndex((i) => i.id === 'send')`);

@@ -88,7 +88,7 @@ function view_redraw() {
     cargo_hide();
     end_case_hide();
     sealed_show(view.pixels, scene.hold_art, game);
-    if (menu_is_open()) menu_show(view.pixels, 0); else menu_hide();
+    if (menu_is_open()) menu_show(view.pixels, 0, scene.hold_art); else menu_hide();
     screen_view_changed();
     return;
   }
@@ -106,7 +106,7 @@ function view_redraw() {
   if (game.phase === PHASE_PLACE) place_redraw();
   else map_draw(view.pixels, loaded.realm, game, loaded.art);
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]]);
-  if (menu_is_open()) menu_show(view.pixels, pawn_right()); else menu_hide();
+  if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
 }
 
