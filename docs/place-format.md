@@ -1,0 +1,51 @@
+# The baked place and its tiles (data format 1)
+
+The rewrite never makes land. A place is baked once, by the reference's own baker, and the rewrite reads the file. The same seed and cell are the same land by construction.
+Reference: the JS game at commit `f901589` (read-only, never changed).
+
+## Files (`baked/`)
+
+| File | What |
+| --- | --- |
+| `places/<id>.json` | One baked place. `<id>` is the reference's (`g7-<X>-<Y>`, the cell's world position). |
+| `tiles/ninja-test.json` | The tile set's tables: palette (208 colours as 0xRRGGBB), light tables, tiles (frames, frame time), pairs, sprites, cycles. |
+| `tiles/ninja-test.atlas48.bin` | The 48 px tile frames, one byte a pixel (an index into the palette), 2304 bytes a frame, back to back. |
+| `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), same layout. |
+| `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
+
+Written by `tools/bake-place.mjs`; read by `src/store/baked.mjs`. Every file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
+
+## A place file
+
+One top-level key to a line.
+
+- `id`, `seed`, `cell`, `slot` (the region's slot, `[2,2]` for a first world), `biomeV` (the realm's kind version, 3), `reference` (the commit).
+- `mbplaceSha256`, `mbplaceBytes`: the hash and size of the reference's own `.mbplace` bytes (format 2) of this cell, the file its package stores and the live game reads. The rest of this file is those bytes read out.
+- `origin`: `{x, y}` the place's first tile in the realm, in world tiles (the apron's corner).
+- `place`: what the `.mbplace` holds, as the reference's reader returns it. 26 x 30 tiles (`w`, `h`: 24 x 28 and a one-tile apron):
+  - `terrain` (w*h bytes, the terrain kind of each tile), `ground` (3 layers of (w+1)*(h+1) tile indexes into the tile set; 65535 is empty), `decals`, `props`, `canopy` (each `{kind, x, y, sortY}`; a decal's `kind` is a tile index, a prop's a sprite index; `x`, `y` in pixels of the 48 px grid as the reference stores them),
+  - `blockMask`, `rimSteps` (w*h), `top`, `heart`, `clues`, `finds`, `landmarks`, `openings` (the edge gaps), `spawns` (where the wild ones live), and the hold's outputs (`groundAt`, `pieces`, `shelter`, `strikes`, `signs`, `traces`, `stamps`, `banks`, `holdLandmark`, `seed`, `cell`).
+- `grid`: the walk grid, 24 x 28, the layout the live game lays from those bytes with a plain player (nothing shut, no creature in the way): `tiles` (the tile kind of each tile, an index into `walk.json` `T`), `reach` (1 where the pawn can get from the spawn), `clear`, `terr`, `shelter`, `press`, `steep`, `rimSteps`, `compId` (all w*h bytes), `mainComp`, `compOfSide`, `spawnPt`, `openings`, `spawns`, `feats` (the set pieces: `b` bush or tree, `k` stone), `stamps`, `strikes`, `signs`, `traces`, `findSlots`, `podSlots`.
+
+A step onto a tile is free when `reach` is 1, `walk.json` `T_BLOCK[tiles[i]]` is 0 and no set piece or creature stands there. The set pieces and creatures are the walk rules' own business.
+
+What the page adds at play time and the file does not hold: each strike becomes a stone among the set pieces (kind `q`, `born` = minus the strike's `age`); the occupants; the seen tiles. These come from the state.
+
+## Checks
+
+- `node tools/bake-place.mjs --ref <tree> --seed 1 --cell 29 --out baked --check`: bakes again and compares every file byte for byte, and compares the layout read from the `.mbplace` bytes with the layout of the cell as the generator made it.
+- `node tools/check-against-page.mjs --ref <tree> --place baked/places/g7-45-41.json`: starts a fresh game on the seed in the reference's own page harness and compares each key of `grid` with the page's layout of that cell.
+- `node --test src/store/baked.test.mjs`: the core test; loads the place, the tile set and the walk table, and checks sizes, the spawn tile, that the place names only tiles the set has, and that bad files are refused with their code.
+
+## The reference tree
+
+`--ref` is the game repo's commit `f901589` unpacked into scratch (`git archive f901589 prototypes art/places`, without the media files), plus the four packages its `prototypes/exploration/package.json` lists (`fastnoise-lite`, `flatqueue`, `idb-keyval`, `pureimage`) in `prototypes/exploration/node_modules`. The checks that start the page also need `prototypes/exploration/art/{walk,look,stone,props,open,moment}`. Nothing is written there.
+
+## Baked so far
+
+Seed 1, a fresh game's first offered start (`startPlaces()[0]`) and the first spawn:
+
+| Cell | Place | Why |
+| --- | --- | --- |
+| 29 | `g7-45-41` | The first start the page offers on seed 1. |
+| 196 | `g7-36-52` | `genWorld7`'s first spawn; four finds, two pods, a storm stone. |
