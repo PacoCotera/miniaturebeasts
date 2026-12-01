@@ -40,6 +40,7 @@ export const P = {
   REACH_FILL: 7,    // a hole is filled while a walkable place is farther than this (6 would fill 171 holes a realm; 7 leaves 2% of places over 6 and none over 8)
   DEST_GAP: 3,      // cells (Chebyshev) between two destinations, at least
   TRAIL_RUN: 7,     // places of trail with no destination within one place, at most (a longer stretch gets a spot at its middle)
+  ARM_MAX: 6,       // places a dead end is cut back at most, to a cell that shows something (a longer bare arm stays)
 };
 
 // a small binary heap of (priority, id), ties by id: deterministic on every engine
@@ -320,6 +321,29 @@ export function realmRoads(I) {
       const esc = b >= 38 && b < 40 ? faceOf.get(c) : undefined;   // the cell under a south face of a named escarpment: its cliff foot
       if (esc) return { ...s, spot: 'cliff foot', kind: 'cliff foot', feature: esc };
       return { ...s, spot: b >= 38 ? 'cliff foot' : b >= 36 ? 'hollow' : b >= 30 ? 'tree on a rise' : 'open ground', kind: 'reach', feature: 'land' }; };
+    // a trail never ends in open ground with nothing there: a dead end (a spur's, a branch's, a hub the tree stops at) is cut back to the last cell, within ARM_MAX cells of its tip, that shows something (a pond or
+    // a stream, a ford, the water's edge, a cliff foot, a stand of trees, a bridge, or a destination that is not the land's open ground); an arm that meets a fork first with nothing on it is dropped; a longer arm stays as it is
+    const destAt = new Map();
+    const shows = c => { const k = destAt.get(c); if (k && !(k.kind === 'reach' && k.spot === 'open ground')) return true; if (ford[c] || side[c] || bridgeAxis[c]) return true; return ['pond edge', 'stream bend', 'cove shore', 'cliff foot', 'tree on a rise'].includes(tspot(c).spot); };
+    const trimEnds = () => { destAt.clear(); for (const k of dest) destAt.set(k.c, k);
+      const g = roadGraph(NR, RW, lists), gone = new Set(), ends = []; let cut = 0, dropped = 0, left = 0;
+      for (const [v, a] of g.adj) if (a.length === 1) ends.push(v); ends.sort((p, q) => p - q);
+      for (const tip of ends) {
+        const arm = []; let prev = -1, v = tip, keep = -2;   // keep: the cell the arm is cut back to; -1 the arm is dropped to its fork; -2 it stays
+        for (let n = 0; n <= P.ARM_MAX; n++) {
+          if (n && g.adj.get(v).length >= 3) { keep = -1; break; }
+          if (shows(v)) { keep = v; break; }
+          arm.push(v); const nx = g.adj.get(v).filter(m => m !== prev); if (!nx.length) break;
+          prev = v; v = nx[0]; }
+        if (keep === -2) { left++; continue; }
+        if (keep >= 0 && !arm.length) continue;   // the tip itself shows something
+        for (const c of arm) gone.add(c);
+        if (keep >= 0) { cut++; if (!destAt.has(keep)) { const s = tspot(keep); if (s.kind !== 'reach') { const d = { kind: s.kind, c: keep, feature: s.feature, index: 0, heart: s.heart, spot: s.spot, along: true }; dest.push(d); destAt.set(keep, d); markDest(keep); covAdd(keep); reachAdd([keep]); } } } else dropped++; }
+      if (gone.size) { const nl = [], nk = [];
+        lists.forEach((l, i) => { let run = []; const flush = () => { if (run.length >= 2) { nl.push(run); nk.push(kinds[i]); } run = []; }; for (const c of l) { if (gone.has(c)) flush(); else run.push(c); } flush(); });
+        lists.length = 0; lists.push(...nl); kinds.length = 0; kinds.push(...nk); }
+      stats.endsCut = (stats.endsCut || 0) + cut; stats.endsDropped = (stats.endsDropped || 0) + dropped; stats.endsLeft = (stats.endsLeft || 0) + left; };
+    trimEnds();   // the network as the fork rule left it
     let added = 0, tied = 0, stuck = 0; const skip = new Set();
     for (let round = 0; round < 800; round++) {
       const g = roadGraph(NR, RW, lists), U = []; for (const c of g.adj.keys()) if (!cov[c] && !skip.has(c)) U.push(c); U.sort((p, q) => p - q);
@@ -347,6 +371,7 @@ export function realmRoads(I) {
       dest.push(d); markDest(d.c); covAdd(d.c); reachAdd([d.c]); added++; if (best.s.kind !== 'reach') tied++;
       if (best.br) { const b = best.br.slice().reverse(); lists.push(b); kinds.push('dest'); mark(b); d.branch = true; destBranches++; }
     }
+    trimEnds();   // a spot's own short branch ends at the spot: where that shows nothing the branch goes (the spot stays beside the trail)
     stats.trailSpots = added; stats.trailSpotsTied = tied; stats.trailGapsStuck = stuck; }
   tick('trailspots');
   // branch ends: the ends of destination branches too (a post yard stands at a branch's end)
