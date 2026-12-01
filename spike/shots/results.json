@@ -1,0 +1,320 @@
+{
+  "chromium": "141.0.7390.37",
+  "runs": [
+    {
+      "dist": "dist",
+      "native": {
+        "depth": 16,
+        "initial": "b84fcdc3",
+        "pressed": "2edc438b",
+        "clicked": "8ed7db18",
+        "mem_used": 5856,
+        "mem_max": 6880,
+        "full_redraw_ms": 0.024
+      },
+      "browser": {
+        "dist": "dist",
+        "depth": 16,
+        "wasm_memory_bytes": 16777216,
+        "build_ms": 1.2,
+        "build_calls": 55,
+        "initial": "b84fcdc3",
+        "pressed": "2edc438b",
+        "clicked": "8ed7db18",
+        "mem_used": 4100,
+        "mem_max": 4796,
+        "idle": {
+          "lvgl_ms": {
+            "mean": 0.001,
+            "p95": 0,
+            "max": 0.1
+          },
+          "canvas_ms": {
+            "mean": 0.001,
+            "p95": 0,
+            "max": 0.1
+          },
+          "pixels_a_frame": 0
+        },
+        "full_redraw": {
+          "lvgl_ms": {
+            "mean": 0.0773,
+            "p95": 0.2,
+            "max": 0.3
+          },
+          "canvas_ms": {
+            "mean": 0.231,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "pixels_a_frame": 270000
+        },
+        "label_change": {
+          "lvgl_ms": {
+            "mean": 0.019,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "canvas_ms": {
+            "mean": 0.015,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "pixels_a_frame": 12258
+        },
+        "build_js_ms": 0.0335,
+        "build_c_ms": 0.0195,
+        "view_redraw": {
+          "lvgl_ms": {
+            "mean": 0.2423,
+            "p95": 0.3,
+            "max": 0.5
+          },
+          "canvas_ms": {
+            "mean": 0.205,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "pixels_a_frame": 239502,
+          "fill_ms": {
+            "mean": 0.1087,
+            "p95": 0.2,
+            "max": 0.5
+          }
+        },
+        "view_mem_max": 6532
+      },
+      "browser_4x_slowdown": {
+        "dist": "dist",
+        "depth": 16,
+        "wasm_memory_bytes": 16777216,
+        "build_ms": 5.5,
+        "build_calls": 55,
+        "initial": "b84fcdc3",
+        "pressed": "2edc438b",
+        "clicked": "8ed7db18",
+        "mem_used": 4100,
+        "mem_max": 4796,
+        "idle": {
+          "lvgl_ms": {
+            "mean": 0.0013,
+            "p95": 0,
+            "max": 0.3
+          },
+          "canvas_ms": {
+            "mean": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "pixels_a_frame": 0
+        },
+        "full_redraw": {
+          "lvgl_ms": {
+            "mean": 0.2893,
+            "p95": 0.9,
+            "max": 1
+          },
+          "canvas_ms": {
+            "mean": 0.7043,
+            "p95": 1.2,
+            "max": 1.5
+          },
+          "pixels_a_frame": 270000
+        },
+        "label_change": {
+          "lvgl_ms": {
+            "mean": 0.115,
+            "p95": 0.7,
+            "max": 0.8
+          },
+          "canvas_ms": {
+            "mean": 0.044,
+            "p95": 0.3,
+            "max": 0.8
+          },
+          "pixels_a_frame": 12258
+        },
+        "build_js_ms": 0.144,
+        "build_c_ms": 0.0855,
+        "view_redraw": {
+          "lvgl_ms": {
+            "mean": 1.0273,
+            "p95": 1.5,
+            "max": 1.8
+          },
+          "canvas_ms": {
+            "mean": 0.8613,
+            "p95": 1.3,
+            "max": 1.5
+          },
+          "pixels_a_frame": 239502,
+          "fill_ms": {
+            "mean": 0.4453,
+            "p95": 1,
+            "max": 2
+          }
+        },
+        "view_mem_max": 6532
+      },
+      "js_screen_equals_c_screen": true
+    },
+    {
+      "dist": "dist32",
+      "native": {
+        "depth": 32,
+        "initial": "34e6d406",
+        "pressed": "43cc3b56",
+        "clicked": "1a41e71d",
+        "mem_used": 5856,
+        "mem_max": 6880,
+        "full_redraw_ms": 0.029
+      },
+      "browser": {
+        "dist": "dist32",
+        "depth": 32,
+        "wasm_memory_bytes": 16777216,
+        "build_ms": 1.2,
+        "build_calls": 55,
+        "initial": "34e6d406",
+        "pressed": "43cc3b56",
+        "clicked": "1a41e71d",
+        "mem_used": 4100,
+        "mem_max": 4796,
+        "idle": {
+          "lvgl_ms": {
+            "mean": 0.0007,
+            "p95": 0,
+            "max": 0.1
+          },
+          "canvas_ms": {
+            "mean": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "pixels_a_frame": 0
+        },
+        "full_redraw": {
+          "lvgl_ms": {
+            "mean": 0.0797,
+            "p95": 0.2,
+            "max": 0.4
+          },
+          "canvas_ms": {
+            "mean": 0.2503,
+            "p95": 0.4,
+            "max": 0.6
+          },
+          "pixels_a_frame": 270000
+        },
+        "label_change": {
+          "lvgl_ms": {
+            "mean": 0.0227,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "canvas_ms": {
+            "mean": 0.0113,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "pixels_a_frame": 12258
+        },
+        "build_js_ms": 0.0365,
+        "build_c_ms": 0.02,
+        "view_redraw": {
+          "lvgl_ms": {
+            "mean": 0.2403,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "canvas_ms": {
+            "mean": 0.2087,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "pixels_a_frame": 239502,
+          "fill_ms": {
+            "mean": 0.107,
+            "p95": 0.2,
+            "max": 0.6
+          }
+        },
+        "view_mem_max": 6532
+      },
+      "browser_4x_slowdown": {
+        "dist": "dist32",
+        "depth": 32,
+        "wasm_memory_bytes": 16777216,
+        "build_ms": 5.3,
+        "build_calls": 55,
+        "initial": "34e6d406",
+        "pressed": "43cc3b56",
+        "clicked": "1a41e71d",
+        "mem_used": 4100,
+        "mem_max": 4796,
+        "idle": {
+          "lvgl_ms": {
+            "mean": 0.0013,
+            "p95": 0,
+            "max": 0.3
+          },
+          "canvas_ms": {
+            "mean": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "pixels_a_frame": 0
+        },
+        "full_redraw": {
+          "lvgl_ms": {
+            "mean": 0.3763,
+            "p95": 0.9,
+            "max": 1.3
+          },
+          "canvas_ms": {
+            "mean": 0.8883,
+            "p95": 1.4,
+            "max": 1.7
+          },
+          "pixels_a_frame": 270000
+        },
+        "label_change": {
+          "lvgl_ms": {
+            "mean": 0.119,
+            "p95": 0.7,
+            "max": 0.9
+          },
+          "canvas_ms": {
+            "mean": 0.0537,
+            "p95": 0.4,
+            "max": 0.9
+          },
+          "pixels_a_frame": 12258
+        },
+        "build_js_ms": 0.1355,
+        "build_c_ms": 0.0805,
+        "view_redraw": {
+          "lvgl_ms": {
+            "mean": 1.011,
+            "p95": 1.5,
+            "max": 1.7
+          },
+          "canvas_ms": {
+            "mean": 0.8557,
+            "p95": 1.3,
+            "max": 1.6
+          },
+          "pixels_a_frame": 239502,
+          "fill_ms": {
+            "mean": 0.4777,
+            "p95": 0.9,
+            "max": 20
+          }
+        },
+        "view_mem_max": 6532
+      },
+      "js_screen_equals_c_screen": true
+    }
+  ],
+  "errors": []
+}
