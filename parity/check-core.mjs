@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { game_new, game_set_pos } from '../src/state/game.mjs';
 import { walk_press } from '../src/rules/walk.mjs';
+import { level_make } from '../src/store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -22,7 +23,8 @@ const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const loaded = baked_place_load(json(file));
 const walk = baked_walk_load(json(new URL('../baked/walk.json', import.meta.url).pathname));
 if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-const grid = loaded.place.grid;
+// the 1b replays were recorded on a plain place: the finds taken out
+const lv = level_make({ ...loaded.place.grid, feats: [] }, walk.blocked);
 
 let failed = 0;
 for (const path of replays) {
@@ -31,7 +33,7 @@ for (const path of replays) {
   game_set_pos(g, doc.start.x, doc.start.y);   // a replay is a start and a list of keys
   let match = 0;
   doc.steps.forEach((s, i) => {
-    walk_press(g, grid, walk.blocked, DIRS[s.key]);
+    walk_press(g, lv, DIRS[s.key]);
     const ok = g.x === s.x && g.y === s.y && g.last_why === why_code(s.why);
     if (ok) match += 1;
     else if (failed === 0) { failed = 1; console.error(`press ${i + 1} (${s.key}): reference (${s.x}, ${s.y}) ${s.why}; rewrite (${g.x}, ${g.y}) reason ${g.last_why}`); }

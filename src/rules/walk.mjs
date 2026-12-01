@@ -1,37 +1,66 @@
-// The walking rule: one press of a direction. The state and the walk grid in; the pawn moved or the refusal named, through state/, and events out.
-// The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then the tile itself.
-// What it reads is step 1a's baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction).
+// The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events out.
+// The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then what is on the tile (its kind, then a bush).
+// What it reads is step 1a's baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
+// A step that lands lifts the veil round the explorer; a refusal says why in the message box.
 import {
   DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, EV_MOVED, EV_REFUSED,
+  T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE,
+  MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED,
 } from '../data/walk.mjs';
 import {
-  game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit,
+  game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
+import { level_feat_at } from '../store/level.mjs';
+import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 
-// Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the grid.
-// A range line (WHY_LINE) shuts the tiles past an opening the Probe does not reach: that is step 3's, and no place of step 1b has one.
-export function walk_check(grid, blocked, x, y, dir) {
+// Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
+// A range line (WHY_LINE) shuts the tiles past an opening the Probe does not reach: that is step 3's, and no place of step 1c has one.
+export function walk_check(lv, x, y, dir) {
+  const grid = lv.grid;
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
   const rim = (grid.rimSteps[y * grid.w + x] >> dir) & 1;
   if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
-  if (blocked[grid.tiles[ty * grid.w + tx]]) return WHY_BLOCKED;
+  if (lv.blocked[grid.tiles[ty * grid.w + tx]]) return WHY_BLOCKED;
+  if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
   return WHY_OPEN;
 }
 
+// The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is "In the way"; a tile by its kind.
+function block_message(g, lv, tx, ty) {
+  const grid = lv.grid;
+  const i = ty * grid.w + tx;
+  if (level_feat_at(lv, tx, ty) >= 0) return seen_is_seen(g, lv, tx, ty) ? MSG_BLOCK_THING : MSG_BLOCK_VEILED;
+  const kind = grid.tiles[i];
+  if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
+  if (kind === T_TRUNK || grid.press[i] === PRESS_TREE) return MSG_BLOCK_TREE;
+  if (kind === T_ROCK && grid.press[i] === PRESS_STONE && !grid.steep[i]) return MSG_BLOCK_STONE;
+  return MSG_BLOCK_ROCK;
+}
+
+// The explorer arrives in the place: the veil lifts round him as it does after a step.
+export function walk_arrive(g, lv) {
+  seen_walk_lift(g, lv, g.x, g.y);
+  seen_check_walked(g, lv);
+}
+
 // One press. The pawn turns to the direction either way.
-export function walk_press(g, grid, blocked, dir) {
+export function walk_press(g, lv, dir) {
   if (dir < 0 || dir >= DIR_COUNT) return;
   game_events_clear(g);
+  game_msg_clear(g);
   game_count_press(g);
   game_set_facing(g, dir);
-  const why = walk_check(grid, blocked, g.x, g.y, dir);
+  const why = walk_check(lv, g.x, g.y, dir);
   game_set_why(g, why);
   if (why === WHY_OPEN) {
     game_step_to(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir]);
+    walk_arrive(g, lv);
     game_emit(g, EV_MOVED, g.x, g.y);
-  } else {
-    game_emit(g, EV_REFUSED, why, dir);
+    return;
   }
+  game_emit(g, EV_REFUSED, why, dir);
+  if (why === WHY_BLOCKED) game_set_msg(g, block_message(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir]), 0, 0);
+  else if (why === WHY_RIM) game_set_msg(g, MSG_BLOCK_ROCK, 0, 0);
 }

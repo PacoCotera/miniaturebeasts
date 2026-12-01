@@ -69,3 +69,67 @@ export const CAM_MARGIN = 72;
 export const CUT_RADIUS = 22;
 export const CUT_THRESHOLD = 8;
 export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+// ---- step 1c: the veil, the Call, one find ----
+
+// Veil radii in whole numbers (the reference's CALL_R_PLACE 7 and WALK_R 4): a tile is lifted when its squared distance is within the limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a
+// walk; for whole squared distances that is r * r + r and, for r = 4, 18 (floor of 18.49).
+export const CALL_R = 7;
+export const CALL_D2 = 56;
+export const CALL_GAP_MIN_D2 = 57;    // the ring's smoothing gaps: tiles past the ring (d > r + .5) and up to d <= r + 3.5 (squared 110)
+export const CALL_GAP_MAX_D2 = 110;
+export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
+export const WALK_R = 4;
+export const WALK_D2 = 18;
+export const EXPLORED_PERCENT = 60;   // a place is explored when this share of its walkable ground is seen
+export const EDGE_M = 8;              // tiles round the place in the veil's soft mask (the reference's EDGE_M)
+
+// The finds of step 1c. A find kind is a number; only the bush's fruit is in it. FEAT_MAX bounds the place's list.
+export const FEAT_NONE = 0;
+export const FEAT_BUSH = 1;
+export const FEAT_MAX = 16;
+
+// Actions the keys make (input/keys.mjs): the Call and the check button.
+export const ACT_CALL = 5;
+export const ACT_CONFIRM = 6;
+
+// What the check button does with the tile in front, as the bottom line says it (rules/finds.mjs finds_action).
+export const CHECK_NONE = 0;       // nothing: the label stays empty
+export const CHECK_PICK = 1;       // a bush with fruit, hands free: "Pick up the fruit"
+export const CHECK_VEILED = 2;     // something stands under the veil: "Veiled · Call to see", nothing is spent
+export const CHECK_FULL = 3;       // fruit in the hand and a bush with fruit in front: "Hands full"
+
+// More events and what each carries.
+export const EV_CALLED = 3;        // a = tiles lifted, b = finds in sight to take
+export const EV_TOOK = 4;          // a = the find kind, b = its place in the list
+
+// The message box says one thing a press made, or nothing. A code and two numbers; the words are data/words.mjs's.
+export const MSG_NONE = 0;
+export const MSG_CALL_FRUIT = 1;      // a = the way code (WAY_*), b = 1 when the place is explored
+export const MSG_CALL_NONE = 2;       // b = 1 when the place is explored: "Meadow · explored · nothing left to take"; unexplored says nothing
+export const MSG_TOOK_FRUIT = 3;
+export const MSG_BLOCK_WATER = 4;
+export const MSG_BLOCK_TREE = 5;
+export const MSG_BLOCK_STONE = 6;
+export const MSG_BLOCK_ROCK = 7;
+export const MSG_BLOCK_THING = 8;
+export const MSG_BLOCK_VEILED = 9;
+
+// The way to a find from where the explorer stands, as the reference's dirWord names it.
+export const WAY_CLOSE = 0;
+export const WAY_N = 1;
+export const WAY_NE = 2;
+export const WAY_E = 3;
+export const WAY_SE = 4;
+export const WAY_S = 5;
+export const WAY_SW = 6;
+export const WAY_W = 7;
+export const WAY_NW = 8;
+
+// Tile kinds the block words need (the reference's T, baked/walk.json), and grid.press values.
+export const T_WATER = 5;
+export const T_ROCK = 7;
+export const T_TRUNK = 8;
+export const T_DEEP = 13;
+export const PRESS_STONE = 1;
+export const PRESS_TREE = 2;
