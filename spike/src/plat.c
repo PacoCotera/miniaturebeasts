@@ -141,6 +141,20 @@ uint8_t * plat_view_palette(void)
     return view_map;
 }
 
+/* A picture of w x h pixels of 32 bits (blue, green, red, alpha a byte each) the caller put at bgra, shown by LVGL as it is: no copy is made, so the pixels live as long as the picture is used. */
+const lv_image_dsc_t * plat_image_make(uint32_t w, uint32_t h, const uint8_t * bgra)
+{
+    lv_image_dsc_t * dsc = lv_malloc_zeroed(sizeof(lv_image_dsc_t));
+    dsc->header.magic = LV_IMAGE_HEADER_MAGIC;
+    dsc->header.cf = LV_COLOR_FORMAT_ARGB8888;
+    dsc->header.w = w;
+    dsc->header.h = h;
+    dsc->header.stride = w * 4;
+    dsc->data_size = w * h * 4;
+    dsc->data = bgra;
+    return dsc;
+}
+
 const lv_font_t * font_get(int32_t id)
 {
     if(id == FONT_PIXEL) return &lv_font_unscii_16;

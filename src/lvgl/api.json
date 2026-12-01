@@ -57,6 +57,7 @@
     "plat_view_image",
     "plat_view_pixels",
     "plat_view_palette",
+    "plat_image_make",
     "hello_screen_build"
   ]
 }

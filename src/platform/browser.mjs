@@ -21,24 +21,12 @@ export function platform_view(module, view_w, view_h) {
   };
 }
 
-// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory as an LVGL image descriptor, for the screens
-// to show: returns the descriptor's handle. The descriptor is 28 bytes: the header (magic and colour format, then width and height, then
-// the row's bytes), the data's size, its address and two reserved words. It lives as long as the page.
-const IMAGE_MAGIC = 0x19;          // LV_IMAGE_HEADER_MAGIC
-const IMAGE_ARGB8888 = 0x10;       // LV_COLOR_FORMAT_ARGB8888
+// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by the
+// module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as long as the page.
 export function platform_image(module, w, h, bgra) {
   const data = module._malloc(bgra.length);
   module.HEAPU8.set(bgra, data);
-  const dsc = module._malloc(28);
-  const words = new DataView(module.HEAPU8.buffer, dsc, 28);
-  words.setUint32(0, IMAGE_MAGIC | (IMAGE_ARGB8888 << 8), true);
-  words.setUint32(4, w | (h << 16), true);
-  words.setUint32(8, w * 4, true);
-  words.setUint32(12, bgra.length, true);
-  words.setUint32(16, data, true);
-  words.setUint32(20, 0, true);
-  words.setUint32(24, 0, true);
-  return dsc;
+  return module._plat_image_make(w, h, data);
 }
 
 export async function platform_fetch(url) {
