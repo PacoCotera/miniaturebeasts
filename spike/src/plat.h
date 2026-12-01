@@ -9,7 +9,7 @@
 #define PLAT_MAX_DIRTY 64
 
 /* ids for the two helper calls every screen may use beside the lv_ calls */
-enum { FONT_BODY = 0, FONT_PIXEL = 1, FONT_SMALL = 2 };
+enum { FONT_BODY = 0, FONT_PIXEL = 1, FONT_SMALL = 2, FONT_REF = 3, FONT_REF_TIGHT = 4 };
 enum { ASSET_LOIKA_CURL = 0 };
 
 void plat_init(void);

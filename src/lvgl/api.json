@@ -40,6 +40,8 @@
     "FONT_BODY",
     "FONT_PIXEL",
     "FONT_SMALL",
+    "FONT_REF",
+    "FONT_REF_TIGHT",
     "ASSET_LOIKA_CURL"
   ],
   "platform": [

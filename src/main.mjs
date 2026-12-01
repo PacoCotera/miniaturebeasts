@@ -51,7 +51,7 @@ import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
 } from './platform/browser.mjs';
-import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS } from './data/walk.mjs';
+import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS } from './data/walk.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
@@ -111,8 +111,15 @@ function pawn_right() {
   return (game.x + APRON) * TILE + (TILE >> 1) - cams[game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
+// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; past the screen when he is not in a place.
+function pawn_foot() {
+  if (game.phase !== PHASE_PLACE) return SCREEN_H;
+  return BAR_H + (game.y + APRON + 1) * TILE - cams[game.slot].y;
+}
+
 function view_redraw() {
   expedition_status(status, game, held);
+  status.send = end_can_send(game);
   if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
     cargo_hide();
     end_case_hide();
@@ -136,7 +143,7 @@ function view_redraw() {
   if (game.phase === PHASE_PLACE && peeking) peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm);
   else if (game.phase === PHASE_PLACE) place_redraw();
   else map_draw(view.pixels, loaded.realm, game, loaded.art);
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]]);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() || peeking ? 0 : 1);
   if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
 }

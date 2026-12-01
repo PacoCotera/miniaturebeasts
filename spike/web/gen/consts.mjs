@@ -9,4 +9,6 @@ export const LV_EVENT_CLICKED = 10;
 export const FONT_BODY = 0;
 export const FONT_PIXEL = 1;
 export const FONT_SMALL = 2;
+export const FONT_REF = 3;
+export const FONT_REF_TIGHT = 4;
 export const ASSET_LOIKA_CURL = 0;

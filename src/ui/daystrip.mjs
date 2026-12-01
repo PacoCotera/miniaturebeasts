@@ -3,14 +3,15 @@
 // The pictures are baked (store/daystrip.mjs); one strip a part of day, so a change of part is a change of picture and a press is a move of the strip. The strip does not glide: it is at rest after each press
 // (the reference's reduced motion).
 import { lv, font_get } from '../lvgl/lv.mjs';
-import { FONT_SMALL } from '../lvgl/gen/consts.mjs';
-import { BAR_H } from '../data/walk.mjs';
+import { FONT_REF } from '../lvgl/gen/consts.mjs';
 import {
   STRIP_GLASS_W, STRIP_GLASS_H, STRIP_LOOP_PX, STRIP_FRAME_X, STRIP_FRAME_Y, STRIP_GLASS_X, STRIP_GLASS_Y, STRIP_TURN_X, DAY_LIGHT,
 } from '../data/day.mjs';
+import { type_w } from './type.mjs';
 
-const COL_FOG = 0xa09cb8;   // the turn's number, the reference's fog grey
-const LETTER_H = 8;
+const COL_FOG = 0xc6c4d8;   // the turn's number, the reference's fog
+const TURN_RIGHT = STRIP_TURN_X + 18;   // the right edge of "T1", where the reference's number ends (its width grows to the left)
+const TURN_Y = 9;
 
 const strip = { img: 0, label: 0, dsc: [], shown_part: -1, shown_days: -1, shown_x: 1 << 30 };
 
@@ -33,10 +34,16 @@ export function daystrip_build(parent, images) {
   lv.image_set_src(overlay, images.overlay);
   lv.obj_set_pos(overlay, STRIP_FRAME_X, STRIP_FRAME_Y);
   strip.label = lv.label_create(parent);
-  lv.obj_set_style_text_font(strip.label, font_get(FONT_SMALL), 0);
+  lv.obj_set_style_text_font(strip.label, font_get(FONT_REF), 0);
   lv.obj_set_style_text_color(strip.label, lv.color_hex(COL_FOG), 0);
-  lv.obj_set_pos(strip.label, STRIP_TURN_X, (BAR_H - LETTER_H) >> 1);
-  lv.label_set_text(strip.label, 'T1');
+  turn_set(1);
+}
+
+// The world turn's number ("T7"), set in the reference's type with its right edge where the reference's is (drawClock: x = right - width, 9 px down).
+function turn_set(n) {
+  const text = 'T' + n;
+  lv.label_set_text(strip.label, text);
+  lv.obj_set_pos(strip.label, TURN_RIGHT - type_w(text, 0), TURN_Y);
 }
 
 // Where the strip lies in its glass for `spent` light: the glass shows the light spent at its centre, in the strip's middle loop (the loop is DAY_LIGHT light, STRIP_LOOP_PX px).
@@ -57,7 +64,7 @@ export function daystrip_show(st) {
     strip.shown_x = x;
   }
   if (st.days !== strip.shown_days) {
-    lv.label_set_text(strip.label, 'T' + (st.days + 1));
+    turn_set(st.days + 1);
     strip.shown_days = st.days;
   }
 }

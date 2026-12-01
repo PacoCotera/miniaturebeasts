@@ -6,6 +6,18 @@ import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
+import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME } from '../data/words.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+
+// The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
+export function lines_goal(st) {
+  if (st.goal === GOAL_FIND) return WORD_GOAL_FIND;
+  if (st.goal === GOAL_FEED) return loika_name(st.goal_id) + WORD_GOAL_FEED;
+  if (st.goal === GOAL_FED) return loika_name(st.goal_id);
+  if (st.goal === GOAL_HOME) return WORD_GOAL_HOME;
+  return '';
+}
 
 // The check button's label ("✓ Pick up the fruit"), or empty when it does nothing.
 export function lines_check(st) {
@@ -39,7 +51,7 @@ export function lines_message(st, land) {
   return compose === null ? MSG_TEXT[st.msg_kind] : compose(st, land);
 }
 
-// The font the screens have (LVGL's built-in pixel font) draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces (a baked font is a later step, DECISIONS.md).
+// For the labels still set in LVGL's built-in pixel font (the Case's numbers), which draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces.
 export function lines_ascii(text) {
   return text.replace(/ · /g, ' - ').replace(/·/g, '-').replace(/▶|▼|▲|◀/g, '').replace(/’/g, '\'');
 }

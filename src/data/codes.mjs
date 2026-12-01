@@ -52,6 +52,14 @@ export const CHECK_TAKE_HER = 11;     // "Take her up"
 export const CHECK_ONE_SLEEPER = 12;  // "One sleeper only" (dim: the Case holds one sleeper)
 export const CHECK_COUNT = 13;
 
+// ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
+export const GOAL_NONE = 0;
+export const GOAL_FIND = 1;       // no Loika met yet: "Find a Loika · feed her"
+export const GOAL_FEED = 2;       // a = her id: "Mallow · feed her" (named, not fed today)
+export const GOAL_FED = 3;        // a = her id: "Mallow" (fed today)
+export const GOAL_HOME = 4;       // a pod is in the Case: "Bring it home · back to the start"
+export const GOAL_COUNT = 5;
+
 // ---- Messages: what the message box says (a and b carry what the line needs)
 export const MSG_NONE = 0;
 export const MSG_CALL_FRUIT = 1;      // a = the way code (WAY_*), b = 1 when the place is explored
