@@ -1,19 +1,27 @@
-// Boot, the frame loop and one press: input, then one rule, then what it made to the view. Step 1c: walk one baked place, make the Call, take one find.
-import { baked_place_load, baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
+// Boot, the frame loop and one press: input, then one rule, then what it made to the view. Step 1c: walk one baked place, make the Call, take one find. Step 8b: the game is written after every action,
+// taken up again when the page loads, and an old save of his can be opened from a file.
+import { baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { hudart_load, HUDART_OK } from './store/hudart.mjs';
 import { HUD_PIECES } from './data/hud.mjs';
-import { level_make } from './store/level.mjs';
-import { realm_load, REALM_OK } from './store/realm.mjs';
-import { world_new, world_add } from './store/world.mjs';
+import { set_build, SET_OK } from './store/set.mjs';
 import { game_new, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
-import { expedition_start, expedition_press, expedition_status } from './rules/expedition.mjs';
+import { restore_write } from './state/restore.mjs';
+import { resume_open } from './rules/resume.mjs';
+import { expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { night_her_cancel } from './rules/night.mjs';   // step 6
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
-import { PHASE_PLACE } from './data/expedition.mjs';
+import { PHASE_PLACE, PLACES_MAX } from './data/expedition.mjs';
+import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
+import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
+import { save_new } from './store/save/record.mjs';
+import { save_convert } from './store/save/convert.mjs';
+import { codec_write, codec_read } from './store/save/codec.mjs';
+import { leftout_line } from './store/save/leftout.mjs';
+import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './store/save/limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // step 4: the slab and the pods
 import { ACT_CASE, FEAT_SLAB } from './data/hold.mjs';
@@ -31,27 +39,29 @@ import { light_load, LIGHT_OK } from './store/light.mjs';   // step 2: the day's
 import { light_new, light_set } from './render/light.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // step 5: the wild Loikas
-import { creatures_load, CREATURES_OK } from './store/creatures.mjs';
 import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose, platform_now,
+  platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
 } from './platform/browser.mjs';
 import {
   APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, ACT_CONFIRM,
 } from './data/walk.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
-// Step 3: the places of seed 1 the game holds, a row of three the first start at cell 196 can cross between (cells 195, 196 and 197), and the realm they stand in.
-const PLACE_IDS = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53'];   // step 4: and a fourth, cell 211 south of cell 195, where a slab lies with a pod under it
+const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
+const NOTE_KEY = 'mbrw-companion-leftout-1';
 
-const game = game_new();
+let game = game_new();
 const status = status_new();
-const cams = [camera_new(), camera_new(), camera_new(), camera_new()];   // a camera for each place's slot
-const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null, strip: null };
-const held = world_new(null);   // the places the rules read (store/world.mjs)
+let cams = [];
+const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null, strip: null, blocked: null, seeds: [] };
+let held = null;   // the places the rules read (store/set.mjs)
+let rec = null;    // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null };
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
+let ready = false;
 
 // The palette of the place, written where LVGL reads it: blue, green, red, opaque.
 function palette_set(rgb) {
@@ -63,10 +73,16 @@ function palette_set(rgb) {
   }
 }
 
+// The picture of a place is made the first time it is drawn.
+function world_get(slot) {
+  if (!loaded.worlds[slot]) loaded.worlds[slot] = world_make(loaded.places[slot], loaded.set);
+  return loaded.worlds[slot];
+}
+
 // What a press changed goes to the picture and to the words.
 function place_redraw() {
   const lv = held.lv[game.slot];
-  const world = loaded.worlds[game.slot];
+  const world = world_get(game.slot);
   const cam = cams[game.slot];
   scene.lv = lv;
   light_set(scene.light, status.level);   // step 2: the clock's light for this picture
@@ -110,6 +126,12 @@ function view_redraw() {
   screen_view_changed();
 }
 
+// Step 8b: the game as it stands is written into the page's storage, after every key.
+function game_save() {
+  restore_write(rec, game, held);
+  platform_store_set(STORE_KEY, codec_write(rec));
+}
+
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away from it the message says where the start lies and the menu stays open.
 function menu_press(action) {
   if (action === ACT_BACK || action === ACT_CASE) {
@@ -139,7 +161,7 @@ function end_case_press(action) {
 // (End expedition, the Case), and closes whatever is open.
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || loaded.worlds.length === 0) return;
+  if (action === 0 || !ready) return;
   const sealed = game.phase === PHASE_SEALED;
   if (menu_is_open()) menu_press(action);
   else if (cargo_is_end()) end_case_press(action);
@@ -148,6 +170,7 @@ function on_key(key) {
   } else if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) menu_open(game, sealed ? 1 : 0);
   else if (!sealed) expedition_press(game, held, action);
+  game_save();
   view_redraw();
 }
 
@@ -168,19 +191,11 @@ function check(err, what) {
   if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
 }
 
+// What every game shares: the tile set, the art, the light. The places of a seed are loaded when a game starts (set_fetch).
 async function load_files() {
   const walk = baked_walk_load(await platform_fetch_json(BAKED + 'walk.json'));
   check(walk.err, 'the walk table');
-  const realm = realm_load(await platform_fetch_json(BAKED + 'realm.json'));
-  if (realm.err !== REALM_OK) throw new Error('the realm is not whole (code ' + realm.err + ')');
-  loaded.realm = realm.realm;
-  held.realm = realm.realm;
-  for (let i = 0; i < PLACE_IDS.length; i++) {
-    const place = baked_place_load(await platform_fetch_json(BAKED + 'places/' + PLACE_IDS[i] + '.json'));
-    check(place.err, 'the baked place ' + PLACE_IDS[i]);
-    loaded.places.push(place.place);
-    world_add(held, place.place.cell, level_make(place.place.grid, walk.blocked), place.place.type);
-  }
+  loaded.blocked = walk.blocked;
   const tiles = baked_tiles_load(await platform_fetch_json(BAKED + 'tiles/ninja-test.json'),
     await platform_fetch(BAKED + 'tiles/ninja-test.atlas48.bin'), await platform_fetch(BAKED + 'tiles/ninja-test.sprites48.bin'));
   check(tiles.err, 'the tile set');
@@ -199,27 +214,92 @@ async function load_files() {
   loaded.art.loika = cr_art.art.loika;
   loaded.art.loika_dusk = cr_art.art.dusk;
   loaded.art.loika_night = cr_art.art.night;
-  const cr_rec = await platform_fetch_json(BAKED + 'creatures.json');
-  for (let i = 0; i < loaded.places.length; i++) {   // who lives in each place, and what the haunt rules read of it
-    const made = creatures_load(loaded.places[i], tiles.set.sprites, cr_rec);
-    if (made.err !== CREATURES_OK) throw new Error('the creatures of ' + PLACE_IDS[i] + ' are not whole (code ' + made.err + ')');
-    held.lv[i].cw = made.cw;
-  }
   const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
   if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
   scene.light = light_new(light.tables);
   const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
   if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
   loaded.strip = strip;
+  try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }   // the seeds an old save can be opened on
+}
+
+// The places of a seed, as the rules read them: { err, world, places } from store/set.mjs. The new game's seed lives in baked/, the others in baked/seeds/<seed>/.
+async function set_fetch(seed) {
+  const dir = seed === SET_NEW_SEED ? BAKED : BAKED + 'seeds/' + seed + '/';
+  const ids = seed === SET_NEW_SEED ? SET_NEW_PLACES : (await platform_fetch_json(dir + 'index.json')).places;
+  const [realm, creatures, places] = await Promise.all([
+    platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), Promise.all(ids.map((id) => platform_fetch_json(dir + 'places/' + id + '.json'))),
+  ]);
+  return set_build({ realm, creatures, places, blocked: loaded.blocked, sprites: loaded.set.sprites });
+}
+
+// A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns '' when it is on, else the words of what stopped it, and nothing has changed.
+async function game_begin(seed, record) {
+  if (seed !== SET_NEW_SEED && !loaded.seeds.includes(seed)) return WORD_NOT_BAKED;
+  const set = await set_fetch(seed);
+  if (set.err !== SET_OK) return WORD_NOT_BAKED;
+  const next = game_new();
+  if (resume_open(record, next, set.world) !== SAVE_OK) return WORD_NOT_HELD;
+  game = next;
+  scene.g = game;
+  held = set.world;
+  rec = record;
+  loaded.realm = held.realm;
+  loaded.places = set.places;
+  loaded.worlds = [];
+  cams = Array.from({ length: PLACES_MAX }, camera_new);
+  return '';
+}
+
+function record_new(seed) {
+  const record = save_new();
+  record.seed = seed;
+  record.began = Date.now();
+  record.realm_rev = SAVE_REALM_REV;
+  record.biome_v = SAVE_BIOME_V;
+  return record;
+}
+
+// The page opens on what this browser kept of the last game, if it reads; else on a new game. A game that does not read is kept as it is, beside.
+async function boot_game() {
+  const text = platform_store_get(STORE_KEY);
+  if (text !== null) {
+    const back = codec_read(text);
+    if (back.err === SAVE_OK && await game_begin(back.record.seed, back.record) === '') {
+      const line = platform_store_get(NOTE_KEY);
+      platform_say('leftout', line === null ? '' : line);
+      return;
+    }
+    platform_store_set(STORE_KEY + '.unread', text);
+    platform_store_remove(NOTE_KEY);
+    platform_say('leftout', WORD_STORED_UNREAD);
+  }
+  const why = await game_begin(SET_NEW_SEED, record_new(SET_NEW_SEED));
+  if (why !== '') throw new Error('the new game does not start: ' + why);
+}
+
+// An old save of his, as the text of the file he picked: converted (read-only, the file is never written), the game started from it, kept as the page's own game, and one line says what was left out.
+async function open_old(text) {
+  let old = null;
+  try { old = JSON.parse(text); } catch (e) { old = null; }
+  if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
+  const out = save_convert(old, Date.now());
+  if (out.err !== SAVE_OK) { platform_say('leftout', SAVE_WORDS[out.err]); return; }
+  const why = await game_begin(out.record.seed, out.record);
+  if (why !== '') { platform_say('leftout', why); return; }
+  const line = leftout_line(out.record, out.dropped, held);
+  platform_say('leftout', WORD_OPENED + line);
+  platform_store_set(NOTE_KEY, WORD_OPENED + line);
+  game_save();
+  view_redraw();
 }
 
 async function boot() {
   const module = await platform_load();
   view = platform_view(module, VIEW_W, VIEW_H);
   await load_files();
-  for (let i = 0; i < loaded.places.length; i++) loaded.worlds.push(world_make(loaded.places[i], loaded.set));
+  await boot_game();
   palette_set(loaded.art.palette);
-  expedition_start(game, held);
   screen_build(view.image, hud_images(module), day_images(module));
   cargo_build();
   menu_build();
@@ -227,7 +307,9 @@ async function boot() {
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
   platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM, case: KEY_CASE, back: KEY_BACK });
+  platform_file_text(document.getElementById('open-save'), open_old);
   platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); frame(now); });   // the tally counts up on the clock
+  ready = true;
   platform_expose(() => ({
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, game.slot >= 0 ? held.lv[game.slot].feat_n : 0)), calls: game.calls,
@@ -241,6 +323,7 @@ async function boot() {
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]), fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),   // step 6: who is named, who is fed today
     hers: Array.from({ length: game.pod.n }, (_, i) => [game.pod.loika[i], game.pod.x[i], game.pod.y[i], game.pod.bx[i], game.pod.by[i]]).filter((q) => q[0] >= 0),   // her pods lying in the place
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,   // her pod in the case; a take-her-up confirm waiting
+    seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,   // step 8b
   }), {
     tally: (ms) => { end_tally_set(ms); view_redraw(); },   // step 7, for the stills: the tally stands at ms into its count
     spend: (n) => { game_light_spend(game, n); view_redraw(); },   // step 2, for the stills: the day's light passes without an act

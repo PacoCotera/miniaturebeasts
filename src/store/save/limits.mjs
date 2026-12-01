@@ -2,6 +2,8 @@
 // The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
 
 export const SAVE_FORMAT = 1;          // the rewrite's own save version: the record of record.mjs
+export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
+export const SAVE_BIOME_V = 3;
 
 // The reference's world map (world.mjs MW x MH cells); a cell is one place.
 export const MAP_W = 16;

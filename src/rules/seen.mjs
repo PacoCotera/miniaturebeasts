@@ -4,6 +4,7 @@
 import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
+import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
@@ -102,12 +103,30 @@ export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   return lifted;
 }
 
-// The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place is always under it). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
+// The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows), lifted when that place has it lifted. Off the map: under the veil.
+function seen_next_door(g, lv, x, y) {
+  const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;
+  const dy = y < 0 ? -1 : y >= lv.grid.h ? 1 : 0;
+  const cx = (g.cell % MAP_W) + dx;
+  const cy = ((g.cell / MAP_W) | 0) + dy;
+  const nx = x - dx * lv.grid.w;
+  const ny = y - dy * lv.grid.h;
+  if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || nx < 0 || ny < 0 || nx >= PLACE_MAX_W || ny >= PLACE_MAX_H) return 0;
+  return (g.cell_seen[(cy * MAP_W + cx) * PLACE_MAX_H + ny] >>> nx) & 1;
+}
+
+// The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted only where the place next door has that tile lifted). far is
+// (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(g, lv, far) {
   const mw = lv.grid.w + 2 * EDGE_M;
   const mh = lv.grid.h + 2 * EDGE_M;
   for (let y = 0; y < mh; y++) {
-    for (let x = 0; x < mw; x++) far[y * mw + x] = seen_is_seen(g, lv, x - EDGE_M, y - EDGE_M) ^ 1;
+    for (let x = 0; x < mw; x++) {
+      const tx = x - EDGE_M;
+      const ty = y - EDGE_M;
+      const off = tx < 0 || ty < 0 || tx >= lv.grid.w || ty >= lv.grid.h;
+      far[y * mw + x] = (off ? seen_next_door(g, lv, tx, ty) : seen_is_seen(g, lv, tx, ty)) ^ 1;
+    }
   }
 }
 

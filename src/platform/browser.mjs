@@ -125,6 +125,34 @@ export function platform_query(name) {
   return new URLSearchParams(window.location.search).get(name) || '';
 }
 
+// Step 8b: the browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full disk) answers null / 0 and the game goes on unsaved.
+export function platform_store_get(key) {
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+
+export function platform_store_set(key, text) {
+  try { window.localStorage.setItem(key, text); return 1; } catch (e) { return 0; }
+}
+
+export function platform_store_remove(key) {
+  try { window.localStorage.removeItem(key); } catch (e) { return; }
+}
+
+// The text of the page's element `id`.
+export function platform_say(id, text) {
+  document.getElementById(id).textContent = text;
+}
+
+// The file chooser `input`: each file he picks is read as text and handed to on_text(text); the chooser is emptied so the same file can be picked again. The file is only read, never written.
+export function platform_file_text(input, on_text) {
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    on_text(await file.text());
+  });
+}
+
 // A read-only look at the game's numbers for the played test and the stills; nothing in the game reads it back.
 export function platform_expose(look, tools) {
   window.__mbw = { look, ...tools };   // tools: what the played test and the stills may do besides look (step 2: pass some light)
