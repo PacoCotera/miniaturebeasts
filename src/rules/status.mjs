@@ -38,7 +38,7 @@ export function status_fill(out, g, lv) {
   }
   out.walked = g.walked;
   out.carry = g.carry;
-  out.msg_kind = g.msg_kind;
+  out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // step 6: the take-her-up confirm has the message box's place (the reference's chooser covers it)
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
   out.spent = g.spent;
