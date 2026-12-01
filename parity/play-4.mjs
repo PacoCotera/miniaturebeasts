@@ -27,9 +27,9 @@ const grids = {};
 const walk = JSON.parse(readFileSync(join(root, 'baked/walk.json'), 'utf8'));
 for (const cell of Object.keys(PLACE_FILE)) grids[cell] = JSON.parse(readFileSync(join(root, 'baked/places', PLACE_FILE[cell] + '.json'), 'utf8')).grid;
 
-function route(cell, from, to, slab) {   // breadth-first over the tiles a step can take, as key names; bushes and the slab (at `slab`) stand in the way
+function route(cell, from, to, slab, wild) {   // breadth-first over the tiles a step can take, as key names; bushes, the slab (at `slab`) and the wild Loikas now in the place (`wild`: [id, x, y, face] each, step 5) stand in the way
   const g = grids[cell], at = (x, y) => y * g.w + x, prev = new Map([[at(from.x, from.y), null]]), q = [from];
-  const walkable = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && !walk.T_BLOCK[g.tiles[at(x, y)]] && !g.feats.some((f) => (f.kind === 'b' || f.kind === 'k') && f.x === x && f.y === y) && !(slab && slab.x === x && slab.y === y);
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && !walk.T_BLOCK[g.tiles[at(x, y)]] && !g.feats.some((f) => (f.kind === 'b' || f.kind === 'k') && f.x === x && f.y === y) && !(slab && slab.x === x && slab.y === y) && !(wild || []).some((c) => c[1] === x && c[2] === y);
   while (q.length) {
     const c = q.shift();
     if (c.x === to.x && c.y === to.y) break;
@@ -72,7 +72,8 @@ try {
   // walk to a tile and press toward the border: the page crosses into the next place
   const walk_to = async (cell, tx, ty, slab) => {
     r = await look();
-    for (const name of route(cell, { x: r.x, y: r.y }, { x: tx, y: ty }, slab)) {
+    while (r.x !== tx || r.y !== ty) {   // the way is made again at each step: a wild Loika may stand in it (step 5), and moves by the day
+      const name = route(cell, { x: r.x, y: r.y }, { x: tx, y: ty }, slab, r.cr)[0];
       const before = r;
       r = await press(KEY[name]);
       if (r.cell !== cell || r.x === before.x && r.y === before.y) { say(`a step ${name} in cell ${cell} from ${before.x},${before.y}`, false, `(now cell ${r.cell} at ${r.x},${r.y})`); throw new Error('the route left the way'); }
