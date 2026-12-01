@@ -18,6 +18,7 @@ import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hol
 import { cargo_draw } from '../render/cargo.mjs';
 import { bar_make, label_make, screen_root, screen_hide_message } from './screen.mjs';
 import { lines_ascii } from './lines.mjs';
+import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // step 7: a sealed crate's label
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
@@ -63,7 +64,7 @@ function cells_fill(g) {
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, SUPPLY_X + i * SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, 0);
   for (let i = 0; i < SATCHEL; i++) cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
-  cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
+  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);   // step 7: the Fruit place is for a walk; after the end there is none
   cv.carry = g.carry;
   cv.end = state.end;
 }
@@ -224,6 +225,7 @@ export function cargo_show(view, hart, art, g) {
   cells_fill(g);
   cv.sel = sel_find(g);
   cargo_draw(view, hart, art, cv);
+  lv.obj_set_pos(obj.fruit_word, 0, SCREEN_H);   // the Fruit place's word is put back below if the place is there
   screen_hide_message();
   lv.obj_set_pos(obj.top, 0, 0);
   put(obj.top_title, WORD_CASE_TITLE, PAD, (BAR_H - 16) >> 1);
