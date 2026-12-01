@@ -1,8 +1,6 @@
 // Everything the browser gives the game: the WebAssembly module, the canvas, the keys and the pad's buttons, the frame clock, fetch.
 // Only this file touches the page. It knows nothing of the game's rules; keys leave it as the small codes of input/keys.mjs.
 import { lv_bind } from '../lvgl/lv.mjs';
-import { SCREEN_W, SCREEN_H, VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT } from '../input/keys.mjs';
 
 export async function platform_load() {
   const { default: create_lvgl } = await import('../lvgl/dist/lvgl.mjs');
@@ -12,12 +10,12 @@ export async function platform_load() {
   return module;
 }
 
-// The view picture the module holds: its descriptor handle, the 450 x 532 palette numbers and the 256-entry palette (blue, green, red, alpha).
-export function platform_view(module) {
+// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue, green, red, alpha).
+export function platform_view(module, view_w, view_h) {
   const heap = module.HEAPU8.buffer;
   return {
     image: module._plat_view_image(),
-    pixels: new Uint8Array(heap, module._plat_view_pixels(), VIEW_W * VIEW_H),
+    pixels: new Uint8Array(heap, module._plat_view_pixels(), view_w * view_h),
     palette: new Uint8Array(heap, module._plat_view_palette(), 256 * 4),
   };
 }
@@ -49,12 +47,12 @@ function lut565_make() {
   return lut;
 }
 
-// Returns frame(now_ms): runs LVGL for one frame and copies what it redrew to the canvas.
-export function platform_screen(module, canvas) {
+// Returns frame(now_ms): runs LVGL for one frame and copies what it redrew to the canvas (the screen is screen_w x screen_h).
+export function platform_screen(module, canvas, screen_w, screen_h) {
   const ctx = canvas.getContext('2d');
-  const image = ctx.createImageData(SCREEN_W, SCREEN_H);
+  const image = ctx.createImageData(screen_w, screen_h);
   const out = new Uint32Array(image.data.buffer);
-  const fb16 = new Uint16Array(module.HEAPU8.buffer, module._plat_fb(), SCREEN_W * SCREEN_H);
+  const fb16 = new Uint16Array(module.HEAPU8.buffer, module._plat_fb(), screen_w * screen_h);
   const dirty = new Int32Array(module.HEAPU8.buffer, module._plat_dirty(), 64 * 4);
   const lut = lut565_make();
   return function frame(now_ms) {
@@ -65,30 +63,30 @@ export function platform_screen(module, canvas) {
       const x2 = dirty[k * 4 + 2];
       const y2 = dirty[k * 4 + 3];
       for (let y = y1; y <= y2; y++) {
-        for (let i = y * SCREEN_W + x1; i <= y * SCREEN_W + x2; i++) out[i] = lut[fb16[i]];
+        for (let i = y * screen_w + x1; i <= y * screen_w + x2; i++) out[i] = lut[fb16[i]];
       }
       ctx.putImageData(image, 0, 0, x1, y1, x2 - x1 + 1, y2 - y1 + 1);
     }
   };
 }
 
-const KEY_OF_NAME = {
-  ArrowUp: KEY_UP, ArrowDown: KEY_DOWN, ArrowLeft: KEY_LEFT, ArrowRight: KEY_RIGHT,
-  w: KEY_UP, s: KEY_DOWN, a: KEY_LEFT, d: KEY_RIGHT,
+const NAME_OF_KEY = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', s: 'down', a: 'left', d: 'right',
 };
 
-// The keyboard and the pad's four buttons (the page's, outside the 450 x 600 frame) both give key codes. A held key repeats at the keyboard's own rate.
-export function platform_keys(pad, on_key) {
+// The keyboard and the pad's four buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left, right } as the game numbers them.
+// A held key repeats at the keyboard's own rate.
+export function platform_keys(pad, on_key, codes) {
   window.addEventListener('keydown', (e) => {
-    const key = KEY_OF_NAME[e.key];
-    if (key === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+    const name = NAME_OF_KEY[e.key];
+    if (name === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    on_key(key);
+    on_key(codes[name]);
   });
-  const pad_keys = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT };
-  for (const name of Object.keys(pad_keys)) {
+  for (const name of Object.keys(codes)) {
     const button = pad.querySelector('[data-key="' + name + '"]');
-    button.addEventListener('pointerdown', (e) => { e.preventDefault(); on_key(pad_keys[name]); });
+    button.addEventListener('pointerdown', (e) => { e.preventDefault(); on_key(codes[name]); });
   }
 }
 

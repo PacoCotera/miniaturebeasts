@@ -3,14 +3,14 @@ import { baked_place_load, baked_walk_load, baked_tiles_load, BAKED_OK } from '.
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
 import { walk_press } from './rules/walk.mjs';
-import { keys_action, action_dir } from './input/keys.mjs';
+import { keys_action, action_dir, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT } from './input/keys.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_make, world_draw } from './render/world.mjs';
 import { screen_build, screen_view_changed } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
 } from './platform/browser.mjs';
-import { APRON, WALK_START_X, WALK_START_Y, WALK_START_FACING } from './data/walk.mjs';
+import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING } from './data/walk.mjs';
 
 const BAKED = '../baked/';
 const PLACE_ID = 'g7-45-41';   // seed 1, cell 29: the first start the reference offers on seed 1 (step 1a's baked place)
@@ -66,7 +66,7 @@ async function load_files() {
 
 async function boot() {
   const module = await platform_load();
-  view = platform_view(module);
+  view = platform_view(module, VIEW_W, VIEW_H);
   await load_files();
   loaded.world = world_make(loaded.place, loaded.set);
   palette_set(loaded.art.palette);
@@ -74,8 +74,8 @@ async function boot() {
   game_set_facing(game, WALK_START_FACING);
   screen_build(view.image);
   view_redraw();
-  const frame = platform_screen(module, document.getElementById('screen'));
-  platform_keys(document.getElementById('pad'), on_key);
+  const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
+  platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT });
   platform_frames(frame);
   platform_expose(() => ({ x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves }));
   document.body.dataset.ready = '1';

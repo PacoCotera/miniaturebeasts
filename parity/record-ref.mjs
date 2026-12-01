@@ -2,7 +2,7 @@
 // The presses go through the page's own act(), as a button does. A press that crosses the place's edge is step 3's: the replay records it as an edge refusal
 // and puts the reference back on the tile it pressed from, in the same place, so the walk goes on there.
 // usage: node parity/record-ref.mjs <seed> <cell> <presses> <out.json> [rng-seed]
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { plain_page, where, DIR_NAME, CLEAR } from './ref-plain.mjs';
 
 const seed = Number(process.argv[2] || 1);
@@ -22,7 +22,12 @@ function make_keys(n) {
 const page = plain_page(seed, cell);
 const start = where(page);
 if (Number(start.key) !== cell) throw new Error('the page stands in place ' + start.key + ', not ' + cell);
-const keys = make_keys(count);
+// KEYS_FROM=<replay.json>:<n>:<tail> takes the first n keys of an earlier replay and then the tail (comma separated): a short walk to a chosen spot, for the stills.
+let keys;
+if (process.env.KEYS_FROM) {
+  const [path, n, tail] = process.env.KEYS_FROM.split(':');
+  keys = JSON.parse(readFileSync(path, 'utf8')).steps.slice(0, Number(n)).map((s) => s.key).concat(tail.split(','));
+} else keys = make_keys(count);
 const steps = [];
 for (const key of keys) {
   const before = where(page);
@@ -37,6 +42,6 @@ for (const key of keys) {
   steps.push({ key, x: after.x, y: after.y, why: after.why });
 }
 const tally = {}; for (const s of steps) tally[s.why] = (tally[s.why] || 0) + 1;
-const doc = { about: 'a replay recorded on the reference game (commit f901589fb) through its own act()', seed, cell: Number(start.key), start: { x: start.x, y: start.y, dir: DIR_NAME.indexOf(start.dir) }, presses: count, tally, steps };
+const doc = { about: 'a replay recorded on the reference game (commit f901589fb) through its own act()', seed, cell: Number(start.key), start: { x: start.x, y: start.y, dir: DIR_NAME.indexOf(start.dir) }, presses: keys.length, tally, steps };
 writeFileSync(out, JSON.stringify(doc));
-console.log(JSON.stringify({ out, seed, cell: start.key, presses: count, tally, final: [steps[steps.length - 1].x, steps[steps.length - 1].y] }));
+console.log(JSON.stringify({ out, seed, cell: start.key, presses: keys.length, tally, final: [steps[steps.length - 1].x, steps[steps.length - 1].y] }));
