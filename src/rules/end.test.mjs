@@ -5,7 +5,7 @@ import { end_can_send, end_branch, end_tally, end_tally_shown, end_far, end_run 
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal } from '../state/bay.mjs';
-import { world_new, world_add } from '../store/world.mjs';
+import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
 import {

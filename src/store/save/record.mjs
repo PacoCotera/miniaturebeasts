@@ -8,7 +8,7 @@ import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
-import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from './limits.mjs';
+import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from '../../data/save-limits.mjs';
 
 export function save_new() {
   return {

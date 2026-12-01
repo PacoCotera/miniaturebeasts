@@ -10,7 +10,7 @@ import {
 } from '../state/game.mjs';
 import { COST_TAKE } from '../data/day.mjs';
 import { UNDER_MAT } from '../data/hold.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA } from './front.mjs';

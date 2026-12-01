@@ -20,7 +20,7 @@ import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/codes.mjs';
 import { TILE_KEY } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
-import { world_new, world_add } from '../src/store/world.mjs';
+import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';

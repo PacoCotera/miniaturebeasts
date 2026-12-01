@@ -11,9 +11,9 @@ import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
   game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_slot_swap,
 } from '../state/game.mjs';
-import { realm_neighbour, realm_start_index } from '../store/realm.mjs';
-import { world_slot } from '../store/world.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
+import { world_slot } from '../state/world.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { press_action } from './press.mjs';
 import { status_fill } from './status.mjs';

@@ -1,7 +1,7 @@
 // The converter's account of what it did not carry: a plain record { list, err } the converter fills as it reads, and the helpers that read a field as a whole number of a fixed range.
 // A dropped entry is { field, count, step, why, listed }: the old save's field path, how many values it held (a list's length, an object's keys, 1 for a value, 0 for an empty one), the plan step
 // that will carry it (0: dropped on purpose), the reason, and whether dropped.mjs names the field. Nothing here throws; a field of the wrong kind sets `err` and the converter gives up with it.
-import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from './limits.mjs';
+import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { dropped_row } from './dropped.mjs';
 
 export function scan_new() {

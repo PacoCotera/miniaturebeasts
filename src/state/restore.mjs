@@ -8,8 +8,8 @@ import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { BAY } from '../data/cargo.mjs';
-import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../store/save/limits.mjs';
-import { world_slot } from '../store/world.mjs';
+import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
+import { world_slot } from '../state/world.mjs';
 import { game_slot_swap } from './game.mjs';
 
 const BARE_BUSH = 98;   // the letter b: the old save's id of a bush

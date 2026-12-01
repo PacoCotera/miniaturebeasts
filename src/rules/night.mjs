@@ -14,7 +14,7 @@ import { PLACES_MAX } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { podw_put_her, podw_set_night, podw_remove, podw_at, hold_pod_put_her } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
 import { slabs_at, slabs_left_at } from './slabs.mjs';

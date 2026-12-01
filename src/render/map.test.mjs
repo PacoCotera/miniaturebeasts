@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { realm_load, REALM_OK, REALM_ERR_FORMAT, REALM_ERR_SIZE, realm_neighbour, realm_cheb, realm_start_index } from '../store/realm.mjs';
+import { realm_load, REALM_OK, REALM_ERR_FORMAT, REALM_ERR_SIZE } from '../store/realm.mjs';
+import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
 import { map_picture, map_draw } from './map.mjs';
 import { game_new, game_set_cursor, game_set_out, game_set_cell, game_set_phase, game_map_reveal, game_map_been } from '../state/game.mjs';
 import { walkart_load } from '../store/walkart.mjs';

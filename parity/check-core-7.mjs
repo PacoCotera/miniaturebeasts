@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
-import { world_new, world_add } from '../src/store/world.mjs';
+import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new, game_set_cursor } from '../src/state/game.mjs';
 import { hold_set_mat, hold_sample_put } from '../src/state/hold.mjs';
 import { expedition_start, expedition_press } from '../src/rules/expedition.mjs';

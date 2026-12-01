@@ -10,7 +10,8 @@ import { creatures_enter, creatures_tick, creatures_rt_part, creatures_stand_at 
 import { walk_press } from './walk.mjs';
 import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, game_slot_swap } from '../state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
-import { creatures_load, CREATURES_OK, sites_new } from '../store/creatures.mjs';
+import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
 import { MSG_NONE, MSG_BLOCK_LOIKA } from '../data/codes.mjs';

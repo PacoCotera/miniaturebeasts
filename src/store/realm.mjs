@@ -1,7 +1,6 @@
 // The reader of baked/realm.json (parity/bake-realm.mjs): the realm of one seed as the map and the expedition rules read it. The bytes come in from the caller; a bad file comes back as an error code.
-// Plain records and typed arrays; the rules never change it.
+// Plain records and typed arrays; the rules never change it, and ask it through the queries of state/realm.mjs.
 import { MAP_W, MAP_H, MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 
 export const REALM_OK = 0;
 export const REALM_ERR_FORMAT = 1;
@@ -34,25 +33,4 @@ export function realm_load(rec) {
   }
   out.realm = r;
   return out;
-}
-
-// The cell one step from `cell` toward dir, or -1 past the realm's edge. The reference's stepCell.
-export function realm_neighbour(realm, cell, dir) {
-  const x = (cell % MAP_W) + DIR_DX[dir];
-  const y = ((cell / MAP_W) | 0) + DIR_DY[dir];
-  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return -1;
-  return y * MAP_W + x;
-}
-
-// The larger of the two distances along the map's axes (the reference's cheb).
-export function realm_cheb(a, b) {
-  const dx = Math.abs((a % MAP_W) - (b % MAP_W));
-  const dy = Math.abs(((a / MAP_W) | 0) - ((b / MAP_W) | 0));
-  return dx > dy ? dx : dy;
-}
-
-// The place of a first start's list a cell is, or -1.
-export function realm_start_index(realm, cell) {
-  for (let i = 0; i < realm.start_n; i++) if (realm.start_cell[i] === cell) return i;
-  return -1;
 }

@@ -21,7 +21,7 @@ import { save_new } from './store/save/record.mjs';
 import { save_convert } from './store/save/convert.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './store/save/leftout.mjs';
-import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './store/save/limits.mjs';
+import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
 import { FEAT_SLAB } from './data/hold.mjs';

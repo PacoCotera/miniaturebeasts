@@ -1,5 +1,5 @@
 // The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The reference's revealAround and sweep (what a set-out and a step lift),
-// inRange, and mapStep. Writes only through state/; reads the realm and the world of store/.
+// inRange, and mapStep. Writes only through state/; reads the realm and the world of state/.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import {
@@ -8,8 +8,8 @@ import {
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
 import { edge_side_open } from './edge.mjs';
-import { realm_neighbour, realm_cheb, realm_start_index } from '../store/realm.mjs';
-import { world_slot } from '../store/world.mjs';
+import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
+import { world_slot } from '../state/world.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
 export function map_reveal_square(g, cell, r) {

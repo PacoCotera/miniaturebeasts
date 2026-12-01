@@ -18,7 +18,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '..
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../src/data/walk.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
-import { SAVE_OK } from '../src/store/save/limits.mjs';
+import { SAVE_OK } from '../src/data/save-limits.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL };

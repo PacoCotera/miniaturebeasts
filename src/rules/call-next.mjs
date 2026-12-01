@@ -6,7 +6,7 @@ import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { game_cell_lift, game_map_reveal, game_set_msg } from '../state/game.mjs';
 import { notes_loudest } from './notes.mjs';
-import { realm_start_index } from '../store/realm.mjs';
+import { realm_start_index } from '../state/realm.mjs';
 
 // The eight neighbours, as the reference's PEEK_DIRS.
 const PEEK_DX = [0, 0, -1, 1, -1, 1, -1, 1];

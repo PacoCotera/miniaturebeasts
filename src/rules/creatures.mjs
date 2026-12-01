@@ -8,7 +8,7 @@ import {
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made } from '../state/game.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';

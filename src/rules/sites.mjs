@@ -8,8 +8,8 @@ import {
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { level_feat_at } from '../store/level.mjs';
-import { sites_new } from '../store/creatures.mjs';
+import { level_feat_at } from '../state/level.mjs';
+import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
 

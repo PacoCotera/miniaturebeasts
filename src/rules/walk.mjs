@@ -13,7 +13,7 @@ import {
   game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
 import { COST_STEP } from '../data/day.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { creatures_stand_at } from './creatures.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';

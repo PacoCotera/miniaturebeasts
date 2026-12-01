@@ -4,7 +4,7 @@
 import { PHASE_START } from '../data/expedition.mjs';
 import { restore_load, restore_tokens } from '../state/restore.mjs';
 import { game_cr_swap, game_cr_made } from '../state/game.mjs';
-import { SAVE_OK } from '../store/save/limits.mjs';
+import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { creatures_enter } from './creatures.mjs';
 

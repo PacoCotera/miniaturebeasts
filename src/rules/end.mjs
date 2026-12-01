@@ -13,8 +13,8 @@ import { hold_clear, hold_pod_take, podw_put_her, podw_set_night } from '../stat
 import { night_home_set } from '../state/night.mjs';
 import { free_around } from './night.mjs';
 import { bay_seal, report_set } from '../state/bay.mjs';
-import { realm_start_index } from '../store/realm.mjs';
-import { world_slot } from '../store/world.mjs';
+import { realm_start_index } from '../state/realm.mjs';
+import { world_slot } from '../state/world.mjs';
 
 // The expedition may be ended where it was set out from (the reference's ex.pos === ex.start): on the reach view at the start, or in the start's own place.
 export function end_can_send(g) {

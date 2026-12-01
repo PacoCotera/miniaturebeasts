@@ -6,7 +6,7 @@
 
 | File | Holds |
 | --- | --- |
-| `limits.mjs` | the fixed sizes of the record, the result codes (`SAVE_ERR_*`), the version numbers of the reference |
+| `../../data/save-limits.mjs` | the fixed sizes of the record, the result codes (`SAVE_ERR_*`), the version numbers of the reference |
 | `chain.mjs` | `chain_check` (what the reference's loader would do with the bytes) and one pure function per migration step: `step_8_to_10`, `step_fold_seen`, `step_carried`, `step_fill`; `chain_run` runs them |
 | `record.mjs` | `save_new()`: the save record, plain fields and fixed typed arrays (a C struct in waiting) |
 | `convert.mjs`, `convert_map.mjs` | `save_convert(old, now)` gives `{ err, record, dropped }` |

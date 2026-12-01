@@ -1,6 +1,6 @@
 // The map half of the converter: one region's map (what is seen, the wild creatures, what was changed in a place) written into the record. Each function reads one field group of the old
 // save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
-import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from './limits.mjs';
+import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_group } from './scan.mjs';
 
 const U32 = 4294967295;

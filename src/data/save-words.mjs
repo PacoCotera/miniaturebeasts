@@ -1,4 +1,4 @@
-// The words the page says about a save it was handed, by the converter's result code (store/save/limits.mjs SAVE_ERR_*) and by what stopped it opening. Plain text, one line each.
+// The words the page says about a save it was handed, by the converter's result code (data/save-limits.mjs SAVE_ERR_*) and by what stopped it opening. Plain text, one line each.
 export const SAVE_WORDS = {
   1: 'That is not a save this game can read.',
   2: 'That save is from a newer game than this one.',

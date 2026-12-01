@@ -1,4 +1,5 @@
-// The places the game holds: each slot is one baked place (its level record, the word for its ground) and the realm cell it stands in. Made once at load; the rules read it and never change it.
+// The places the game holds: each slot is one baked place (its level record, the word for its ground) and the realm cell it stands in.
+// Made once at load by store/set.mjs; the rules read it and never change it.
 import { PLACES_MAX } from '../data/expedition.mjs';
 
 export function world_new(realm) {

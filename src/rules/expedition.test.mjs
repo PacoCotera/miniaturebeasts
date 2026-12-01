@@ -7,7 +7,7 @@ import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
 import { game_new, game_set_cursor, game_seen_at } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
-import { world_new, world_add, world_slot } from '../store/world.mjs';
+import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';

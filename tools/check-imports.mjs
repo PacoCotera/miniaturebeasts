@@ -1,0 +1,53 @@
+// Lists every import of src/ that the layer table of docs/rewrite-plan-2.md (b) does not allow: a layer imports itself and the layers its row names, and nothing else.
+// Tests (*.test.mjs, src/store/save/test.mjs) are not read: a test builds its fixtures through the readers of store/ whatever folder it stands in.
+// usage: node tools/check-imports.mjs      prints the offenders and the counts; exit code 1 when there are any
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, resolve, relative } from 'node:path';
+
+const root = new URL('../src/', import.meta.url).pathname;
+const ALL = ['data', 'state', 'rules', 'store', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'main'];
+const MAY = {
+  data: [], state: ['data'], rules: ['data', 'state'], store: ['data', 'state'], lvgl: [],
+  render: ['data', 'state', 'lvgl'], ui: ['data', 'state', 'render', 'lvgl'], input: ['data'], sound: ['data'],
+  platform: ['lvgl'],   // the module loader (the table says nothing of the game; the review of 12-01 allows the loader)
+  main: ALL,
+};
+
+function files(dir, out) {
+  for (const name of readdirSync(dir)) {
+    const path = dir + name;
+    if (statSync(path).isDirectory()) {
+      if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen')) continue;
+      files(path + '/', out);
+    } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs') && !path.endsWith('/store/save/test.mjs')) out.push(path);
+  }
+  return out;
+}
+
+function layer_of(path) {
+  const rel = relative(root, path);
+  if (rel === 'main.mjs') return 'main';
+  return rel.split('/')[0];
+}
+
+let bad = 0;
+let seen = 0;
+const count = {};
+for (const path of files(root, [])) {
+  const from = layer_of(path);
+  if (!(from in MAY)) { console.log(`${relative(root, path)}: a folder the layer table does not name (${from})`); bad += 1; continue; }
+  const lines = readFileSync(path, 'utf8').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^(?:import|export)\b.*\bfrom '(\.[^']*)'/.exec(lines[i]);
+    if (!m) continue;
+    seen += 1;
+    const to = layer_of(resolve(dirname(path), m[1]));
+    if (to === from || MAY[from].includes(to)) continue;
+    bad += 1;
+    count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
+    console.log(`${relative(root, path)}:${i + 1}: ${from} imports ${to} (${m[1]})`);
+  }
+}
+for (const k of Object.keys(count).sort()) console.log(`${k}: ${count[k]}`);
+console.log(`${seen} imports read, ${bad} not allowed`);
+process.exit(bad ? 1 : 0);

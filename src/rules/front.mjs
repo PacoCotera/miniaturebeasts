@@ -1,7 +1,7 @@
 // What stands on the tile the explorer faces, in the order the reference's occupant() looks: a slab or a bush, then a pod, then the old tile of a slab that left something.
 // A pure read: it fills a small record the caller owns (kind, the place in the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { level_feat_at } from '../store/level.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { slabs_at, slabs_left_at } from './slabs.mjs';
 import { pods_at } from './pods.mjs';
 

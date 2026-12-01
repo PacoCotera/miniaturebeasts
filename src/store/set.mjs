@@ -3,7 +3,7 @@
 import { baked_place_load, BAKED_OK } from './baked.mjs';
 import { level_make } from './level.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
-import { world_new, world_add } from './world.mjs';
+import { world_new, world_add } from '../state/world.mjs';
 import { creatures_load, CREATURES_OK } from './creatures.mjs';
 import { PLACES_MAX } from '../data/expedition.mjs';
 
