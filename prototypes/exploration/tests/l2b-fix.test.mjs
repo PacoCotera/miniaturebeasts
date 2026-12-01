@@ -84,14 +84,14 @@ function grabbed() {
   return { f, id };
 }
 
-test("F1: the Hiljan's grab is one message, the grab line first, then +1 Data, with no repeated 'ate your fruit'", () => {
-  const { f } = grabbed(); let line = "";
-  for (let i = 0; i < 8 && !/\+1 Data/.test(line); i++) { newAction(f); f.tick(); line = f.run("FX.msg"); }
+test("F1: the Hiljan's grab is one message with no repeated 'ate your fruit' and no Data (walkthrough p-2a)", () => {
+  const { f } = grabbed();
+  for (let i = 0; i < 8; i++) { newAction(f); f.tick(); }
   const all = f.msgs().join(" | ");
   assert.ok(!/ate your fruit/.test(all), all);
-  const grab = f.msgs().findIndex(m => /^All at once, the Hiljan grabs the fruit$/.test(m)), data = f.msgs().findIndex(m => m === "+1 Data");
-  assert.ok(grab >= 0 && data > grab, all);
-  assert.equal(line, "+1 Data", "one line at a time: the grab line, then the Data on the next action, never joined");
+  assert.ok(f.msgs().some(m => /^All at once, the Hiljan grabs the fruit$/.test(m)), all);
+  assert.ok(!/Data/.test(all), all);
+  assert.equal(f.run("S.exp.cargo.d"), 0, "feeding pays no Data");
 });
 
 test("F3: a creature going for fruit shows the fruit bubble and its own sign, not 'Curious · it comes to you'", () => {

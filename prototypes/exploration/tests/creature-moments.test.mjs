@@ -147,7 +147,7 @@ test("the diet line says dew for a drinker, with the settle tail of its kind; an
   for (const sp of [1, 11, 16]) { const at = f.spot(4, 6), id = f.add(sp, at.x, at.y);
     assert.equal(f.run(`actTag(curLive().cr.find(q => q.id === ${id}))`), " · +1 Data", "sp " + sp + " settle act");
     f.run(`S.exp.momented[${id} + ':settle'] = 1`); assert.equal(f.run(`actTag(curLive().cr.find(q => q.id === ${id}))`), "", "paid"); }
-  const at = f.spot(4, 6), id = f.add(4, at.x, at.y); assert.equal(f.run(`actTag(curLive().cr.find(q => q.id === ${id}))`), " · +1 Data", "Tepor: the eat act");
+  const at = f.spot(4, 6), id = f.add(4, at.x, at.y); assert.equal(f.run(`actTag(curLive().cr.find(q => q.id === ${id}))`), "", "Tepor: eating pays no Data (walkthrough p-2a)");
   assert.equal(f.run(`SPECIES.map((s, i) => [i, s.settle]).filter(a => a[1]).map(a => a.join(':')).join()`), "1:burrow,11:fog,16:any");
 });
 
