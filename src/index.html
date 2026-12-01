@@ -15,6 +15,7 @@
   #pad [data-key="down"] { grid-column: 2; grid-row: 2; }
   #pad [data-key="right"] { grid-column: 3; grid-row: 2; }
   #pad [data-key="call"] { grid-column: 4; grid-row: 1; background: #0f6f6a; border-color: #44c2b8; font-size: 15px; }
+  #pad [data-key="case"] { grid-column: 4; grid-row: 2; background: #3a2a1c; border-color: #bf9157; color: #e6c98c; font-size: 15px; }
   #pad [data-key="confirm"] { grid-column: 5; grid-row: 1 / 3; background: #3a2a1c; border-color: #f2671b; color: #f2671b; font-size: 34px; }
   #note { max-width: 450px; font-size: 12px; opacity: .7; margin: 0 0 10px; text-align: center; }
 </style>
@@ -27,9 +28,10 @@
   <button data-key="down" aria-label="down">&#9660;</button>
   <button data-key="right" aria-label="right">&#9654;</button>
   <button data-key="call" aria-label="Call">Call</button>
+  <button data-key="case" aria-label="Case">Case</button>
   <button data-key="confirm" aria-label="check">&#10003;</button>
 </div>
-<p id="note">Keys: arrows or WASD walk, C is the Call, Enter or Space is the check button.</p>
+<p id="note">Keys: arrows or WASD walk, C is the Call, Enter or Space is the check button, I opens and shuts the Case.</p>
 <script type="module" src="./main.mjs"></script>
 </body>
 </html>

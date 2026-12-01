@@ -1,6 +1,6 @@
 // The records of step 4 inside the one game record (state/game.mjs holds them as g.hold, g.slab and g.pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 
 // What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each kind first came: the reference's capStacks).
@@ -114,6 +114,47 @@ export function podw_set_out(p, at) {
 }
 
 // Queries: read-only.
+// The satchel's stacks: the kinds in the order each first came (the flat list keeps a kind's samples together), each with how many it holds.
+export function hold_stack_count(h) {
+  const seen = new Uint8Array(ITEM_COUNT);
+  let n = 0;
+  for (let i = 0; i < h.sample_n; i++) {
+    const item = h.sample_item[i];
+    if (seen[item] === 0) { seen[item] = 1; n += 1; }
+  }
+  return n;
+}
+
+// The kind of the i-th stack, or 0 when there is none.
+export function hold_stack_item(h, index) {
+  const seen = new Uint8Array(ITEM_COUNT);
+  let n = 0;
+  for (let i = 0; i < h.sample_n; i++) {
+    const item = h.sample_item[i];
+    if (seen[item] === 0) {
+      if (n === index) return item;
+      seen[item] = 1;
+      n += 1;
+    }
+  }
+  return 0;
+}
+
+export function hold_stack_size(h, item) {
+  let n = 0;
+  for (let i = 0; i < h.sample_n; i++) if (h.sample_item[i] === item) n += 1;
+  return n;
+}
+
+// Where slab `slot` lies now: the tile it was baked on (home_x, home_y), or the one it was pushed to.
+export function slab_x_now(s, slot, home_x) {
+  return s.moved[slot] ? s.x[slot] : home_x;
+}
+
+export function slab_y_now(s, slot, home_y) {
+  return s.moved[slot] ? s.y[slot] : home_y;
+}
+
 export function podw_at(p, x, y) {
   for (let i = 0; i < p.n; i++) if (p.x[i] === x && p.y[i] === y) return i;
   return -1;

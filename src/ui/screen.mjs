@@ -31,7 +31,7 @@ const ui = {
   check_w: 0, leave_w: 0,
 };
 
-function bar_make(parent, y, h) {
+export function bar_make(parent, y, h) {
   const bar = lv.obj_create(parent);
   lv.obj_set_scrollable(bar, 0);
   lv.obj_set_pos(bar, 0, y);
@@ -63,7 +63,7 @@ function image_make(parent, dsc, x, y) {
   return img;
 }
 
-function label_make(parent, colour) {
+export function label_make(parent, colour) {
   const label = lv.label_create(parent);
   lv.obj_set_style_text_font(label, font_get(FONT_SMALL), 0);
   lv.obj_set_style_text_color(label, lv.color_hex(colour), 0);
@@ -160,6 +160,16 @@ export function screen_show(st, land) {
   lv.obj_set_size(ui.msg_box, box_w, MSG_H);
   lv.obj_set_pos(ui.msg_box, (SCREEN_W - box_w) >> 1, MSG_Y);
   lv.obj_set_pos(ui.msg_text, GAP - 1, ((MSG_H - LETTER_H) >> 1) - 1);
+}
+
+// The screen object the other faces of the Companion (the Case, step 4) add their own objects to.
+export function screen_root() {
+  return ui.screen;
+}
+
+// The message box goes below the screen (the Case shows none, as the reference's).
+export function screen_hide_message() {
+  lv.obj_set_pos(ui.msg_box, 0, SCREEN_H);
 }
 
 // The world view was rewritten: LVGL redraws it on the next frame.

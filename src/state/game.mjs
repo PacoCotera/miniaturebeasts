@@ -7,10 +7,12 @@ import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new, slab_new, podw_new } from './hold.mjs';
 
 export function game_new() {
-  return {
+  const g = {
     hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
-    slab: slab_new(),             // step 4: what has become of each slab
-    pod: podw_new(),              // step 4: the pods lying in the place
+    slab: null,                   // step 4: what has become of each slab of the place he is in (the slot's record in slab_of; set below)
+    pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
+    slab_of: Array.from({ length: PLACES_MAX }, slab_new),   // step 4: each place keeps its own slabs and pods when he crosses into another
+    pod_of: Array.from({ length: PLACES_MAX }, podw_new),
     x: 0,                         // writer: game_set_pos, game_step_to
     y: 0,                         // writer: game_set_pos, game_step_to
     facing: DIR_DOWN,             // writer: game_set_facing
@@ -77,6 +79,9 @@ export function game_new() {
     cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
     cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the reference's expedition actions).
   };
+  g.slab = g.slab_of[0];
+  g.pod = g.pod_of[0];
+  return g;
 }
 
 export function game_set_pos(g, x, y) {
@@ -210,6 +215,8 @@ export function game_slot_swap(g, from, to, cell) {
     g.slot_walked[from] = g.walked;
     g.slot_bare.set(g.bare, from * FEAT_MAX);
   }
+  g.slab = g.slab_of[to];   // step 4: the place he goes to keeps what became of its slabs and pods
+  g.pod = g.pod_of[to];
   g.seen = g.cell_seen.subarray(cell * PLACE_MAX_H, (cell + 1) * PLACE_MAX_H);
   g.walked = g.slot_walked[to];
   g.bare.set(g.slot_bare.subarray(to * FEAT_MAX, (to + 1) * FEAT_MAX));

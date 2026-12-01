@@ -6,17 +6,17 @@ import {
   FEAT_SLAB, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP, HOW_SLAB, NOSTAND, EV_PUSHED, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, EV_TOOK_LEFT,
 } from '../data/hold.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit } from '../state/game.mjs';
-import { slab_move, slab_set_left, podw_put, podw_at } from '../state/hold.mjs';
+import { slab_move, slab_set_left, slab_x_now, slab_y_now, podw_put, podw_at } from '../state/hold.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { hold_mat_add } from './hold.mjs';
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
 export function slabs_x(g, lv, slot) {
-  return g.slab.moved[slot] ? g.slab.x[slot] : lv.feat_x[slot];
+  return slab_x_now(g.slab, slot, lv.feat_x[slot]);
 }
 
 export function slabs_y(g, lv, slot) {
-  return g.slab.moved[slot] ? g.slab.y[slot] : lv.feat_y[slot];
+  return slab_y_now(g.slab, slot, lv.feat_y[slot]);
 }
 
 // The slab lying on tile (x, y) as its place in the list, or -1.

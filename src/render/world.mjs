@@ -11,6 +11,9 @@ import { ground_make } from './ground.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp } from './light.mjs';
+import { FEAT_SLAB, SLAB_SORT } from '../data/hold.mjs';
+import { slab_draw, pod_draw } from './slabs.mjs';
+import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 
 const NIGHT_SIGHT_D2 = 12;   // the lamp's three tiles and a half, squared and floored: hypot <= 3.5 for whole steps
 
@@ -155,12 +158,18 @@ function sprites_draw(view, w, set, art, cam, sc) {
     extra_sort.push(lv.feat_y[s] * TILE + BUSH_SORT);
     extra_slot.push(s);
   }
+  for (let s = 0; s < lv.feat_n; s++) {   // the slabs, where they lie now (step 4), after the bushes as the page pushes them
+    if (lv.feat_kind[s] !== FEAT_SLAB || !tile_seen(sc, slab_x_now(sc.g.slab, s, lv.feat_x[s]) + APRON, slab_y_now(sc.g.slab, s, lv.feat_y[s]) + APRON)) continue;
+    extra_sort.push(slab_y_now(sc.g.slab, s, lv.feat_y[s]) * TILE + SLAB_SORT);
+    extra_slot.push(s);
+  }
   const todo = extra_sort.map((v, i) => i).sort((a, b) => extra_sort[a] - extra_sort[b] || b - a);   // equal feet: the bush before the pawn, as the page pushes them
   let next = 0;
   const flush = (limit) => {
     while (next < todo.length && extra_sort[todo[next]] <= limit) {
       const e = todo[next++];
       if (extra_slot[e] < 0) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
+      else if (lv.feat_kind[extra_slot[e]] === FEAT_SLAB) slab_draw(view, sc.hold_art, cam, slab_x_now(sc.g.slab, extra_slot[e], lv.feat_x[extra_slot[e]]), slab_y_now(sc.g.slab, extra_slot[e], lv.feat_y[extra_slot[e]]), sc.light.prop);
       else bush_draw(view, art, lv, sc.g, extra_slot[e], cam, sc.light.art);
     }
   };
@@ -191,6 +200,8 @@ export function world_draw(view, w, set, art, cam, sc) {
     if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;   // the crowns, seen in the dark too: the reference tests the veil alone
     set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, L.crown);
   }
-  for (let s = 0; s < sc.lv.feat_n; s++) if (!sc.g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, sc.lv, sc.g, s, cam, L.art);
+  for (let s = 0; s < sc.lv.feat_n; s++) if (sc.lv.feat_kind[s] === FEAT_BUSH && !sc.g.bare[s] && bush_seen(sc, s)) bush_draw(view, art, sc.lv, sc.g, s, cam, L.art);
+  for (let i = 0; i < sc.g.pod.n; i++) if (tile_seen(sc, sc.g.pod.x[i] + APRON, sc.g.pod.y[i] + APRON)) pod_draw(view, sc.hold_art, sc.g, i, cam, L.art);   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   if (sc.st.front >= 0) brackets_draw(view, cam, sc.lv.feat_x[sc.st.front], sc.lv.feat_y[sc.st.front]);
+  if (sc.st.mark_x >= 0) brackets_draw(view, cam, sc.st.mark_x, sc.st.mark_y);   // a slab, a pod or a slab's leftovers the check button acts on
 }

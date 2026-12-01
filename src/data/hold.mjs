@@ -73,4 +73,6 @@ export const POD_DX = 8;
 export const POD_DY = 8;
 export const POD_SORT = 1;
 export const SLAB_SORT = 1;
+export const ACT_CASE = 30;      // open or shut the Case (the Cargo screen)
 export const POD_SHELL_COUNT = 5;
+export const COLOUR_CREAM = 43;   // the reference's own cream, palette number 43: the dots round a pod a Call showed

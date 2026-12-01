@@ -3,6 +3,7 @@ import {
   ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM,
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
 } from '../data/walk.mjs';
+import { ACT_CASE } from '../data/hold.mjs';
 
 export const KEY_NONE = 0;
 export const KEY_UP = 1;
@@ -11,6 +12,7 @@ export const KEY_LEFT = 3;
 export const KEY_RIGHT = 4;
 export const KEY_CALL = 5;
 export const KEY_CONFIRM = 6;
+export const KEY_CASE = 30;
 
 export function keys_action(key) {
   if (key === KEY_UP) return ACT_UP;
@@ -19,6 +21,7 @@ export function keys_action(key) {
   if (key === KEY_RIGHT) return ACT_RIGHT;
   if (key === KEY_CALL) return ACT_CALL;
   if (key === KEY_CONFIRM) return ACT_CONFIRM;
+  if (key === KEY_CASE) return ACT_CASE;
   return ACT_NONE;
 }
 

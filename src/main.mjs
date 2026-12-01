@@ -13,7 +13,11 @@ import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
-import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from './input/keys.mjs';
+import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE } from './input/keys.mjs';
+import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // step 4: the slab and the pods
+import { ACT_CASE, FEAT_SLAB } from './data/hold.mjs';
+import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_open, cargo_close, cargo_key } from './ui/cargo.mjs';
+import { slab_x_now, slab_y_now } from './state/hold.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_make, world_draw } from './render/world.mjs';
 import { veil_new, veil_make } from './render/veil.mjs';
@@ -30,14 +34,14 @@ import {
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 // Step 3: the places of seed 1 the game holds, a row of three the first start at cell 196 can cross between (cells 195, 196 and 197), and the realm they stand in.
-const PLACE_IDS = ['g7-35-52', 'g7-36-52', 'g7-37-52'];
+const PLACE_IDS = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53'];   // step 4: and a fourth, cell 211 south of cell 195, where a slab lies with a pod under it
 
 const game = game_new();
 const status = status_new();
 const cams = [camera_new(), camera_new(), camera_new(), camera_new()];   // a camera for each place's slot
 const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null, strip: null };
 const held = world_new(null);   // the places the rules read (store/world.mjs)
-const scene = { g: game, lv: null, st: status, veil: veil_new() };
+const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null };
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
 
@@ -66,17 +70,29 @@ function place_redraw() {
 
 function view_redraw() {
   expedition_status(status, game, held);
+  if (cargo_is_open()) {   // step 4: the Case lies over the world: its face is painted into the same picture, its words on its own labels
+    cargo_show(view.pixels, scene.hold_art, loaded.art, game);
+    screen_view_changed();
+    return;
+  }
+  cargo_hide();
   if (game.phase === PHASE_PLACE) place_redraw();
   else map_draw(view.pixels, loaded.realm, game, loaded.art);
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]]);
   screen_view_changed();
 }
 
-// One press: the key is an action, the rule answers, what it made goes to the view.
+// One press: the key is an action, the rule answers, what it made goes to the view. The Case (step 4) opens and shuts without spending anything; open, the pad moves its brackets.
 function on_key(key) {
   const action = keys_action(key);
   if (action === 0 || loaded.worlds.length === 0) return;
-  expedition_press(game, held, action);
+  if (action === ACT_CASE) {
+    if (cargo_is_open()) cargo_close(); else cargo_open();
+  } else if (cargo_is_open()) {
+    cargo_key(game, action);
+  } else {
+    expedition_press(game, held, action);
+  }
   view_redraw();
 }
 
@@ -118,6 +134,9 @@ async function load_files() {
   const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
+  const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // step 4: the slab and the pods
+  if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
+  scene.hold_art = hold_art.art;
   loaded.set = tiles.set;
   loaded.art = art.art;
   const light = light_load(await platform_fetch_json(BAKED + 'light.json'));   // step 2
@@ -136,14 +155,18 @@ async function boot() {
   palette_set(loaded.art.palette);
   expedition_start(game, held);
   screen_build(view.image, hud_images(module), day_images(module));
+  cargo_build();
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM });
+  platform_keys(document.getElementById('pad'), on_key, { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM, case: KEY_CASE });
   platform_frames(frame);
   platform_expose(() => ({
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, game.slot >= 0 ? held.lv[game.slot].feat_n : 0)), calls: game.calls,
     check: status.check, msg: status.msg_kind,
+    hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,   // step 4
+    pods: Array.from({ length: game.pod.n }, (_, i) => [game.pod.x[i], game.pod.y[i], game.pod.out[i]]),
+    slabs: game.slot < 0 ? [] : Array.from({ length: held.lv[game.slot].feat_n }, (_, s) => (held.lv[game.slot].feat_kind[s] === FEAT_SLAB ? [slab_x_now(game.slab, s, held.lv[game.slot].feat_x[s]), slab_y_now(game.slab, s, held.lv[game.slot].feat_y[s]), game.slab.left[s]] : null)).filter((q) => q !== null),
     phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
   }), { spend: (n) => { game_light_spend(game, n); view_redraw(); } });   // step 2, for the stills: the day's light passes without an act
   document.body.dataset.ready = '1';

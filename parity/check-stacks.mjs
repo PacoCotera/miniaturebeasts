@@ -5,7 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { REF_TREE } from './ref-plain.mjs';
 import { game_new } from '../src/state/game.mjs';
-import { hold_sample_add, hold_sample_room, hold_stack_count, hold_stack_item, hold_stack_size } from '../src/rules/hold.mjs';
+import { hold_sample_add, hold_sample_room } from '../src/rules/hold.mjs';
+import { hold_stack_count, hold_stack_item, hold_stack_size } from '../src/state/hold.mjs';
 import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW } from '../src/data/hold.mjs';
 
 const ref = await import(pathToFileURL(join(REF_TREE, 'prototypes/exploration/src/logic/habits.mjs')).href);
@@ -30,7 +31,7 @@ for (let r = 0; r < runs; r++) {
     if (room_ref) { samples = samples.concat([{ item: name }]); hold_sample_add(g, code, 0); }
     const want = ref.stacks(samples).map((s) => [s.item, s.list.length]);
     const got = [];
-    for (let i = 0; i < hold_stack_count(g); i++) { const item = hold_stack_item(g, i); got.push([NAME_OF.get(item), hold_stack_size(g, item)]); }
+    for (let i = 0; i < hold_stack_count(g.hold); i++) { const item = hold_stack_item(g.hold, i); got.push([NAME_OF.get(item), hold_stack_size(g.hold, item)]); }
     if (JSON.stringify(want) !== JSON.stringify(got)) { bad++; console.error(`run ${r} sample ${n}: stacks: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); }
     // capStacks of the flat list is the list itself when each kind's run is whole
     if (ref.capStacks(samples).length !== g.hold.sample_n) { bad++; console.error(`run ${r} sample ${n}: capStacks length ${ref.capStacks(samples).length}; rewrite ${g.hold.sample_n}`); }

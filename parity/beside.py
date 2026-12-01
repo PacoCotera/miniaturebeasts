@@ -6,7 +6,7 @@ from PIL import Image
 
 folder = sys.argv[1]
 for press in sys.argv[2:]:
-    n = '%03d' % int(press)
+    n = '%03d' % int(press) if press.isdigit() else press   # a name like 032c (step 4's Case stills) is used as it is
     ref = Image.open('%s/reference-%s.png' % (folder, n)).convert('RGB')
     new = Image.open('%s/rewrite-%s.png' % (folder, n)).convert('RGB')
     out = Image.new('RGB', (ref.width + 10 + new.width, max(ref.height, new.height)), (255, 0, 255))

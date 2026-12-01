@@ -1,7 +1,8 @@
 // Unit tests of the hold, the slabs and the pods on a small made-up level. Run: node --test src/rules/hold.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hold_mat_add, hold_pod_add, hold_pod_room, hold_sample_add, hold_sample_room, hold_stack_count, hold_stack_item, hold_stack_size } from './hold.mjs';
+import { hold_mat_add, hold_pod_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
+import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { slabs_take_left, slabs_x, slabs_y } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
@@ -57,13 +58,13 @@ test('the satchel: like kinds share a place in the order each first came, a stac
   assert.equal(hold_sample_add(g, ITEM_CLAW, 1), 1);
   assert.equal(hold_sample_add(g, ITEM_TUFT, 2), 1);
   assert.equal(hold_sample_add(g, ITEM_CLAW, 3), 1);
-  assert.equal(hold_stack_count(g), 2);
-  assert.equal(hold_stack_item(g, 0), ITEM_CLAW);
-  assert.equal(hold_stack_item(g, 1), ITEM_TUFT);
-  assert.equal(hold_stack_size(g, ITEM_CLAW), 2);
+  assert.equal(hold_stack_count(g.hold), 2);
+  assert.equal(hold_stack_item(g.hold, 0), ITEM_CLAW);
+  assert.equal(hold_stack_item(g.hold, 1), ITEM_TUFT);
+  assert.equal(hold_stack_size(g.hold, ITEM_CLAW), 2);
   assert.equal(g.hold.sample_from[1], 3);   // the second claw sits with the first
   for (let i = 0; i < STACK - 2; i++) hold_sample_add(g, ITEM_CLAW, 0);
-  assert.equal(hold_stack_size(g, ITEM_CLAW), STACK);
+  assert.equal(hold_stack_size(g.hold, ITEM_CLAW), STACK);
   assert.equal(hold_sample_room(g, ITEM_CLAW), 0);
   assert.equal(hold_sample_add(g, ITEM_CLAW, 0), 0);
   assert.equal(hold_sample_room(g, ITEM_WHISKER), 1);
