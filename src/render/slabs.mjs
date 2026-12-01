@@ -1,7 +1,7 @@
-// What the world view draws of the hold: the slabs (32 x 32 pictures standing on their tiles, sorted among the props by their tile's top) and
-// the pods lying in the place (over the crowns, 8 px in from the tile's corner, outlined with cream dots once a Call has shown them). Whole
-// numbers; pictures are palette numbers (store/holdart.mjs) and go through the light's table when there is one. world.mjs says which are on
-// lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
+// What the world view draws of the hold: the slabs (32 x 32 pictures standing on their tiles, sorted among the props by their tile's top)
+// and the pods lying in the place (over the crowns, 8 px in from the tile's corner, outlined with cream dots once a Call has shown them).
+// Whole numbers; pictures are palette numbers (store/holdart.mjs) and go through the light's table when there is one. world.mjs says which
+// are on lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { blit_raw } from './blit.mjs';
