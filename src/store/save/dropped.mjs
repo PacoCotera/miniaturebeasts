@@ -124,7 +124,6 @@ export const DROPPED = [
   ['exp.rider', 5, 'a creature riding with him: step 5'],
   ['exp.stray', 5, 'a creature that strayed: step 5'],
   ['exp.mstrike', 4, 'a mark being read: step 4'],
-  ['exp.nights', 6, 'nights spent: step 6'],
   ['exp.nightNews', 6, 'what the night changed, for the morning: step 6'],
   ['exp.placeTier', 3, 'the tier of the place: step 3'],
   ['exp.supAt', 3, 'where supplies were taken: step 3'],

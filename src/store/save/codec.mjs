@@ -1,0 +1,62 @@
+// The record as bytes and back (step 8b): JSON text of the record's fields, versioned by `format`. A list that ends in the start values is written without them (the record has them again on the way in),
+// so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
+import { SAVE_FORMAT, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from './limits.mjs';
+import { save_new } from './record.mjs';
+
+function is_list(v) {
+  return Array.isArray(v) || ArrayBuffer.isView(v);
+}
+
+// The list without the run of start values at its end.
+function trimmed(list, start) {
+  let n = list.length;
+  while (n > 0 && list[n - 1] === start[n - 1]) n -= 1;
+  const out = new Array(n);
+  for (let i = 0; i < n; i++) out[i] = list[i];
+  return out;
+}
+
+export function codec_write(rec) {
+  const start = save_new();
+  const doc = {};
+  for (const k of Object.keys(start)) doc[k] = is_list(start[k]) ? trimmed(rec[k], start[k]) : rec[k];
+  return JSON.stringify(doc);
+}
+
+function whole(v) {
+  return typeof v === 'number' && Number.isInteger(v);
+}
+
+// The list into the record's own list: whole numbers (or text, for a list of names) no more than it has room for.
+function list_in(to, from) {
+  if (!Array.isArray(from)) return SAVE_ERR_FIELD;
+  if (from.length > to.length) return SAVE_ERR_SIZE;
+  const text = typeof to[0] === 'string';
+  for (let i = 0; i < from.length; i++) {
+    if (text ? typeof from[i] !== 'string' : !whole(from[i])) return SAVE_ERR_FIELD;
+    to[i] = from[i];
+  }
+  return SAVE_OK;
+}
+
+// text: what codec_write made. Returns { err, record }.
+export function codec_read(text) {
+  const out = { err: SAVE_OK, record: null };
+  let doc = null;
+  try { doc = JSON.parse(text); } catch (e) { doc = null; }
+  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) { out.err = SAVE_ERR_BROKEN; return out; }
+  if (!whole(doc.format)) { out.err = SAVE_ERR_BROKEN; return out; }
+  if (doc.format > SAVE_FORMAT) { out.err = SAVE_ERR_NEWER; return out; }
+  if (doc.format < SAVE_FORMAT) { out.err = SAVE_ERR_BROKEN; return out; }
+  const rec = save_new();
+  for (const k of Object.keys(rec)) {
+    if (doc[k] === undefined) continue;
+    if (is_list(rec[k])) {
+      const err = list_in(rec[k], doc[k]);
+      if (err !== SAVE_OK) { out.err = err; return out; }
+    } else if (whole(doc[k]) && whole(rec[k])) rec[k] = doc[k];
+    else { out.err = SAVE_ERR_FIELD; return out; }
+  }
+  out.record = rec;
+  return out;
+}

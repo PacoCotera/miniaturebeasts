@@ -169,9 +169,10 @@ function conv_exp_more(sc, rec, ex, p) {
   rec.cargo_d = scan_int(sc, cg.d, 0, I32_MAX, 0);
   rec.cargo_e = scan_int(sc, cg.e, 0, I32_MAX, 0);
   rec.cargo_s = scan_int(sc, cg.s, 0, I32_MAX, 0);
+  rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // step 8b: the rewrite keeps the nights that passed (state `days`)
   conv_cells(sc, rec, ex);
   conv_live(sc, rec, ex.live || {});
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }

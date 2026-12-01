@@ -1,7 +1,12 @@
 // The rewrite's save record: what a game is, as plain fields and fixed-size arrays (a list is a count and typed arrays, never a list of objects), so the same record is a C struct.
 // It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does
 // not model yet are not here; the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole game as it is written to disk.
-import { SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from './limits.mjs';
+import { PLACES_MAX } from '../../data/expedition.mjs';
+import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
+import { NOTE_MAX } from '../../data/day.mjs';
+import { FEAT_MAX } from '../../data/walk.mjs';
+import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from './limits.mjs';
 
 export function save_new() {
   return {
@@ -115,5 +120,58 @@ export function save_new() {
     fr_x: new Int16Array(FRUIT_MAX),
     fr_y: new Int16Array(FRUIT_MAX),
     fr_put: new Uint8Array(FRUIT_MAX),    // 1 when he put it down (a find lying there is 0)
+
+    // ---- step 8b: what the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page writes it after every action. ----
+    exp_nights: 0,                // the nights that have passed in the expedition (state `days`)
+    play_on: 0,                   // 1 when the page wrote this record (the block below is its own)
+    play_phase: 0,                // the screen: the start map, the reach view or a place (an old save's is told by exp_on and afoot)
+    play_cursor: -1,              // the start map's cursor
+    play_last_dir: -1,            // the way he last stepped from cell to cell
+    play_presses: 0,
+    play_moves: 0,
+    play_calls: 0,
+    play_crossings: 0,
+    play_told_fruit: 0,
+    hold_pod_n: 0,
+    hold_pod_ground: new Uint8Array(POD_MAX),
+    hold_pod_how: new Uint8Array(POD_MAX),
+    hold_pod_day: new Uint8Array(POD_MAX),
+    hold_sample_n: 0,
+    hold_sample_item: new Uint8Array(SAMPLE_MAX),
+    hold_sample_from: new Int16Array(SAMPLE_MAX),
+    held_n: 0,                                         // the notes that wait for the next press
+    held_kind: new Uint8Array(NOTE_MAX),
+    held_a: new Int16Array(NOTE_MAX),
+    held_b: new Int16Array(NOTE_MAX),
+    held_pri: new Uint8Array(NOTE_MAX),
+    held_age: new Uint8Array(NOTE_MAX),
+    // Each place the game holds keeps its own part, by the place's cell: pl_cell[k] is the cell, the other arrays have room for PLACES_MAX places, a place's part at k * the size of one.
+    pl_count: 0,
+    pl_cell: new Int16Array(PLACES_MAX),
+    pl_made: new Uint8Array(PLACES_MAX),               // the place's wild Loikas have been made
+    pl_cr_n: new Uint8Array(PLACES_MAX),
+    pl_cr_id: new Int16Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_x: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_y: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_px: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
+    pl_cr_py: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
+    pl_cr_face: new Int8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_held: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_go_part: new Int8Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
+    pl_cr_go_tile: new Int16Array(PLACES_MAX * CR_PLACE_MAX).fill(-1),
+    pl_cr_wary: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_drive: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_late: new Uint8Array(PLACES_MAX * CR_PLACE_MAX),
+    pl_cr_hs: new Int16Array(PLACES_MAX * CR_PLACE_MAX * SLOT_N).fill(-1),
+    pl_slab_moved: new Uint8Array(PLACES_MAX * FEAT_MAX),
+    pl_slab_x: new Uint8Array(PLACES_MAX * FEAT_MAX),
+    pl_slab_y: new Uint8Array(PLACES_MAX * FEAT_MAX),
+    pl_slab_left: new Int8Array(PLACES_MAX * FEAT_MAX).fill(-1),
+    pl_pod_n: new Uint8Array(PLACES_MAX),
+    pl_pod_x: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_y: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_ground: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_how: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
+    pl_pod_out: new Uint8Array(PLACES_MAX * WORLD_POD_MAX),
   };
 }
