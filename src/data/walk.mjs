@@ -108,3 +108,12 @@ export const T_TRUNK = 8;
 export const T_DEEP = 13;
 export const PRESS_STONE = 1;
 export const PRESS_TREE = 2;
+
+// The peek (the reference's PEEK_MS and wholeScale): Call held this long shows the whole place on one screen for as long as it is held; a place wider than 18 or taller than 22 tiles (the baked place, apron
+// included) is drawn 8 px a tile, else 12. The marks on it are 4 px (what is still there to take) and a 2 px frame round the explorer's tile.
+export const PEEK_MS = 400;
+export const PEEK_TILE_BIG = 8;
+export const PEEK_TILE_SMALL = 12;
+export const PEEK_BIG_W = 18;
+export const PEEK_BIG_H = 22;
+export const PEEK_MARK = 4;

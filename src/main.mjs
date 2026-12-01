@@ -13,6 +13,7 @@ import { seen_far_fill } from './rules/seen.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
+import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, PLACES_MAX } from './data/expedition.mjs';
 import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
@@ -50,7 +51,7 @@ import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
 } from './platform/browser.mjs';
-import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE } from './data/walk.mjs';
+import { APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS } from './data/walk.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
@@ -69,6 +70,7 @@ const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null 
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
 let ready = false;
+let peeking = 0;   // Call is held long enough: the whole place is shown (render/peek.mjs) until it is let go
 
 // The palette of the place, written where LVGL reads it: blue, green, red, opaque.
 function palette_set(rgb) {
@@ -131,7 +133,8 @@ function view_redraw() {
   }
   cargo_hide();
   end_case_hide();
-  if (game.phase === PHASE_PLACE) place_redraw();
+  if (game.phase === PHASE_PLACE && peeking) peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm);
+  else if (game.phase === PHASE_PLACE) place_redraw();
   else map_draw(view.pixels, loaded.realm, game, loaded.art);
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]]);
   if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
@@ -175,12 +178,23 @@ function end_case_press(action) {
 // open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open.
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || !ready) return;
+  if (action === 0 || !ready || peeking) return;   // while the place is peeked at, the other keys are consumed
   if (menu_is_open()) menu_press(action);
   else if (cargo_is_end()) end_case_press(action);
   else if (cargo_is_open()) case_press(action);
   else field_press(action);
   game_save();
+  view_redraw();
+}
+
+// Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
+function hold_can() {
+  return ready && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !peeking ? 1 : 0;
+}
+
+// The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
+function hold_set(on) {
+  peeking = on === 1 && hold_can() === 1 ? 1 : 0;
   view_redraw();
 }
 
@@ -343,7 +357,7 @@ async function boot() {
   end_build(hud_images(module));
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS);
+  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set });
   platform_file_text(document.getElementById('open-save'), open_old);
   // the tally counts up on the clock
   platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); frame(now); });
@@ -376,7 +390,7 @@ function look_state() {
     slabs: look_slabs(),
     bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), end_case: cargo_is_end(),
     hold_pods: game.hold.pod_n,
-    phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
+    peek: peeking, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     // the wild Loikas of the place
     cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),

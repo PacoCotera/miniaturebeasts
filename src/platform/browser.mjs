@@ -85,19 +85,64 @@ const NAME_OF_KEY = {
   c: 'call', Enter: 'confirm', ' ': 'confirm', i: 'case', m: 'back', Escape: 'back', Backspace: 'back',
 };
 
-// The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
-// right, call, confirm } as the game numbers them. A held key repeats at the keyboard's own rate.
-export function platform_keys(pad, on_key, codes) {
-  window.addEventListener('keydown', (e) => {
-    const name = NAME_OF_KEY[e.key];
-    if (name === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+// The Call key as the reference has it: held for hold_ms it is a hold (on_hold(1) at the end of the time, on_hold(0) when it is let go);
+// let go sooner it is a press of the key, fired on its release. Where the game cannot hold (can_hold() is 0 when the key goes down) the
+// press is made at once. A key repeat, a second finger or the page losing its focus never starts a second hold.
+const call = { down: 0, on: 0, timer: null };
+
+function call_down(on_key, on_hold, can_hold, key, hold_ms) {
+  if (call.down) return;
+  if (!can_hold()) { on_key(key); return; }
+  call.down = 1;
+  call.on = 0;
+  call.timer = setTimeout(() => { call.timer = null; if (call.down) { call.on = 1; on_hold(1); } }, hold_ms);
+}
+
+function call_up(on_key, on_hold, key) {
+  if (!call.down) return;
+  clearTimeout(call.timer);
+  call.timer = null;
+  call.down = 0;
+  if (call.on) { call.on = 0; on_hold(0); } else on_key(key);
+}
+
+// A key goes down or comes up: only Call is a hold, every other key is a press at once.
+function key_down(name, on_key, codes, hold) {
+  if (name === 'call') call_down(on_key, hold.on_hold, hold.can_hold, codes.call, hold.ms); else on_key(codes[name]);
+}
+
+function key_up(name, on_key, codes, hold) {
+  if (name === 'call') call_up(on_key, hold.on_hold, codes.call);
+}
+
+// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt).
+function key_name(e) {
+  return e.ctrlKey || e.metaKey || e.altKey ? undefined : NAME_OF_KEY[e.key];
+}
+
+// One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
+function pad_bind(button, name, on_key, codes, hold) {
+  button.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    on_key(codes[name]);
+    try { button.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ }
+    key_down(name, on_key, codes, hold);
   });
-  for (const name of Object.keys(codes)) {
-    const button = pad.querySelector('[data-key="' + name + '"]');
-    button.addEventListener('pointerdown', (e) => { e.preventDefault(); on_key(codes[name]); });
-  }
+  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, () => key_up(name, on_key, codes, hold));
+}
+
+// The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
+// right, call, confirm } as the game numbers them. A held key repeats at the keyboard's own rate, but Call is the hold above
+// (hold = { ms, can_hold, on_hold }).
+export function platform_keys(pad, on_key, codes, hold) {
+  window.addEventListener('keydown', (e) => {
+    const name = key_name(e);
+    if (name === undefined) return;
+    e.preventDefault();
+    if (!(e.repeat && name === 'call')) key_down(name, on_key, codes, hold);
+  });
+  window.addEventListener('keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold); });
+  window.addEventListener('blur', () => key_up('call', on_key, codes, hold));
+  for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold);
 }
 
 export function platform_frames(on_frame) {
