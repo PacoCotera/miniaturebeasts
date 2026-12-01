@@ -42,12 +42,12 @@ async function shoot_reference() {
     }
     await page.evaluate(() => { const m = window.__mb; m.S.exp.storm = null; m.S.exp.hadStorm = false; m.enterPatch(); m.S.exp.fog = null; m.S.exp.storm = null; });
     await page.waitForTimeout(800);
-    await page.evaluate(() => {
+    await page.evaluate((keep) => {
       const m = window.__mb, lay = m.curLay();
       m.S.day.spent = 0;
-      lay.feats.splice(0, lay.feats.length, ...lay.feats.filter((f) => f.kind === 'b'));
+      if (!keep) lay.feats.splice(0, lay.feats.length, ...lay.feats.filter((f) => f.kind === 'b'));
       m.S.pods.length = 0; m.S.cr.length = 0; m.curLive().cr.length = 0; m.indexCreatures();
-    });
+    }, args.includes('--keep-feats'));
     await page.waitForTimeout(400);
     for (const k of walk) { await page.evaluate((key) => window.__mb.act(key), k); await page.waitForTimeout(300); }
     await page.evaluate(() => window.__mb.act('call'));

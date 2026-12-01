@@ -33,7 +33,7 @@ export function light_set(L, level) {
 
 // The reference's lampHit in whole numbers: a pixel past the lamp's inner radius goes dark where the 4 x 4 matrix reads under ten times the share of the band it has crossed. Squared: 100 d^2 > (10 r0 + band b)^2
 // for a matrix number b under 10, d from the pixel's centre to the lamp's centre (cx, cy), which doubling the coordinates keeps whole.
-function lamp_hit(px, py, cx, cy) {
+export function lamp_hit(px, py, cx, cy) {
   const b = BAYER4[(py & 3) * 4 + (px & 3)];
   if (b >= 10) return 0;
   const dx2 = 2 * px + 1 - 2 * cx;
