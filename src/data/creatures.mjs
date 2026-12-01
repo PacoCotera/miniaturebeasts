@@ -104,7 +104,7 @@ export const LOIKA_FRAME_IDLE = 0;
 export const LOIKA_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
 
 // What the message box says when a wild Loika stands in the way (words: data/words.mjs; her name once she is met is a later step's).
-export const MSG_BLOCK_LOIKA = 60;
+export const MSG_BLOCK_LOIKA = 50;   // not 60: that is MSG_RANGE's (data/expedition.mjs); data/codes.test.mjs refuses two codes of a family that are equal
 
 // Events a creature makes (the codes are high so another step's never meet them).
 export const EV_CR_MOVED = 50;   // a = its place in the list, b = the new tile (y * 32 + x)

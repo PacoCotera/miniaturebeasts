@@ -17,6 +17,7 @@ import {
   MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_CROSS_STEEP, EV_CROSSED, EV_SET_OUT,
 } from '../data/expedition.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
+import { WORD_RANGE } from '../data/words.mjs';
 
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
 
@@ -128,6 +129,7 @@ test('a step on the reach view past the Probe\'s range is refused with the range
   assert.equal(g.msg_kind, MSG_RANGE);
   assert.equal(g.spent, 0);
   assert.equal(map_in_range(g, w.realm, 8), 0);
+  assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), WORD_RANGE);   // review 1, item 1: the box said "A Loika is there"
 });
 
 test('a step off the place\'s edge crosses into the next place on the same row for the map step\'s light, and back', () => {
