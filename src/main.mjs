@@ -4,11 +4,15 @@ import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { hudart_load, HUDART_OK } from './store/hudart.mjs';
 import { HUD_PIECES } from './data/hud.mjs';
 import { level_make } from './store/level.mjs';
-import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
-import { walk_arrive } from './rules/walk.mjs';
-import { press_action } from './rules/press.mjs';
+import { realm_load, REALM_OK } from './store/realm.mjs';
+import { world_new, world_add } from './store/world.mjs';
+import { game_new } from './state/game.mjs';
+import { expedition_start, expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { status_new, status_fill } from './rules/status.mjs';
+import { status_new } from './rules/status.mjs';
+import { map_draw } from './render/map.mjs';
+import { PHASE_PLACE } from './data/expedition.mjs';
+import { WORD_LAND_NAME } from './data/words.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from './input/keys.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_make, world_draw } from './render/world.mjs';
@@ -18,16 +22,18 @@ import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames, platform_expose,
 } from './platform/browser.mjs';
 import {
-  APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, WALK_START_X, WALK_START_Y, WALK_START_FACING, EDGE_M, PLACE_MAX_W, PLACE_MAX_H,
+  APRON, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H,
 } from './data/walk.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
-const PLACE_ID = 'g7-45-41';   // seed 1, cell 29: the first start the reference offers on seed 1 (step 1a's baked place)
+// Step 3: the places of seed 1 the game holds, a row of three the first start at cell 196 can cross between (cells 195, 196 and 197), and the realm they stand in.
+const PLACE_IDS = ['g7-35-52', 'g7-36-52', 'g7-37-52'];
 
 const game = game_new();
 const status = status_new();
-const cam = camera_new();
-const loaded = { place: null, set: null, art: null, world: null, level: null, hud: null };
+const cams = [camera_new(), camera_new(), camera_new(), camera_new()];   // a camera for each place's slot
+const loaded = { places: [], worlds: [], set: null, art: null, hud: null, realm: null };
+const held = world_new(null);   // the places the rules read (store/world.mjs)
 const scene = { g: game, lv: null, st: status, veil: veil_new() };
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
@@ -43,22 +49,30 @@ function palette_set(rgb) {
 }
 
 // What a press changed goes to the picture and to the words.
+function place_redraw() {
+  const lv = held.lv[game.slot];
+  const world = loaded.worlds[game.slot];
+  const cam = cams[game.slot];
+  scene.lv = lv;
+  seen_far_fill(game, lv, far);
+  veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
+  camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
+  world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
+}
+
 function view_redraw() {
-  const grid = loaded.level.grid;
-  seen_far_fill(game, loaded.level, far);
-  veil_make(scene.veil, far, grid.w + 2 * EDGE_M, grid.h + 2 * EDGE_M);
-  status_fill(status, game, loaded.level);
-  camera_follow(cam, loaded.world.pic_w, loaded.world.pic_h, game.x + APRON, game.y + APRON);
-  world_draw(view.pixels, loaded.world, loaded.set, loaded.art, cam, scene);
-  screen_show(status, loaded.place.type);
+  expedition_status(status, game, held);
+  if (game.phase === PHASE_PLACE) place_redraw();
+  else map_draw(view.pixels, loaded.realm, game, loaded.art);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]]);
   screen_view_changed();
 }
 
 // One press: the key is an action, the rule answers, what it made goes to the view.
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || loaded.world === null) return;
-  press_action(game, loaded.level, action);
+  if (action === 0 || loaded.worlds.length === 0) return;
+  expedition_press(game, held, action);
   view_redraw();
 }
 
@@ -74,10 +88,18 @@ function check(err, what) {
 }
 
 async function load_files() {
-  const place = baked_place_load(await platform_fetch_json(BAKED + 'places/' + PLACE_ID + '.json'));
-  check(place.err, 'the baked place');
   const walk = baked_walk_load(await platform_fetch_json(BAKED + 'walk.json'));
   check(walk.err, 'the walk table');
+  const realm = realm_load(await platform_fetch_json(BAKED + 'realm.json'));
+  if (realm.err !== REALM_OK) throw new Error('the realm is not whole (code ' + realm.err + ')');
+  loaded.realm = realm.realm;
+  held.realm = realm.realm;
+  for (let i = 0; i < PLACE_IDS.length; i++) {
+    const place = baked_place_load(await platform_fetch_json(BAKED + 'places/' + PLACE_IDS[i] + '.json'));
+    check(place.err, 'the baked place ' + PLACE_IDS[i]);
+    loaded.places.push(place.place);
+    world_add(held, place.place.cell, level_make(place.place.grid, walk.blocked), place.place.type);
+  }
   const tiles = baked_tiles_load(await platform_fetch_json(BAKED + 'tiles/ninja-test.json'),
     await platform_fetch(BAKED + 'tiles/ninja-test.atlas48.bin'), await platform_fetch(BAKED + 'tiles/ninja-test.sprites48.bin'));
   check(tiles.err, 'the tile set');
@@ -86,9 +108,6 @@ async function load_files() {
   const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
-  loaded.place = place.place;
-  loaded.level = level_make(place.place.grid, walk.blocked);
-  scene.lv = loaded.level;
   loaded.set = tiles.set;
   loaded.art = art.art;
 }
@@ -97,11 +116,9 @@ async function boot() {
   const module = await platform_load();
   view = platform_view(module, VIEW_W, VIEW_H);
   await load_files();
-  loaded.world = world_make(loaded.place, loaded.set);
+  for (let i = 0; i < loaded.places.length; i++) loaded.worlds.push(world_make(loaded.places[i], loaded.set));
   palette_set(loaded.art.palette);
-  game_set_pos(game, WALK_START_X, WALK_START_Y);
-  game_set_facing(game, WALK_START_FACING);
-  walk_arrive(game, loaded.level);
+  expedition_start(game, held);
   screen_build(view.image, hud_images(module));
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
@@ -109,8 +126,9 @@ async function boot() {
   platform_frames(frame);
   platform_expose(() => ({
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
-    seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, loaded.level.feat_n)), calls: game.calls,
+    seen: Array.from(game.seen), walked: game.walked, carry: game.carry, bare: Array.from(game.bare.subarray(0, game.slot >= 0 ? held.lv[game.slot].feat_n : 0)), calls: game.calls,
     check: status.check, msg: status.msg_kind,
+    phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
   }));
   document.body.dataset.ready = '1';
 }
