@@ -3,6 +3,7 @@
 import { EVENT_MAX, DIR_DOWN, EV_NONE, PLACE_MAX_H, FEAT_MAX, MSG_NONE } from '../data/walk.mjs';
 import { MAP_CELLS, PLACES_MAX, PHASE_START } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 
 export function game_new() {
   return {
@@ -55,6 +56,22 @@ export function game_new() {
     cell_seen: new Uint32Array(MAP_CELLS * PLACE_MAX_H),   // writer: game_seen_lift, game_cell_lift. The veil rows of every cell of the realm; seen is the one of the place he is in.
     slot_walked: new Uint8Array(PLACES_MAX),
     slot_bare: new Uint8Array(PLACES_MAX * FEAT_MAX),
+    // ---- step 5: the wild Loikas of the place ----
+    cr_n: 0,                      // writer: game_cr_add, game_cr_clear
+    cr_id: new Int16Array(CR_MAX),     // writer: game_cr_add. The realm's id of each.
+    cr_x: new Uint8Array(CR_MAX),      // writer: game_cr_add, game_cr_move
+    cr_y: new Uint8Array(CR_MAX),      // writer: game_cr_add, game_cr_move
+    cr_px: new Int16Array(CR_MAX),     // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
+    cr_py: new Int16Array(CR_MAX),
+    cr_face: new Int8Array(CR_MAX),    // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
+    cr_held: new Uint8Array(CR_MAX),   // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
+    cr_go_part: new Int8Array(CR_MAX), // writer: game_cr_go. The part of day her target was made for (-1 none).
+    cr_go_tile: new Int16Array(CR_MAX),     // writer: game_cr_go. Her target tile, y * TILE_KEY + x (-1 none).
+    cr_wary: new Uint8Array(CR_MAX),   // writer: game_cr_add. Her doings in whole percent.
+    cr_drive: new Uint8Array(CR_MAX),
+    cr_late: new Uint8Array(CR_MAX),
+    cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
+    cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the reference's expedition actions).
   };
 }
 
@@ -235,6 +252,62 @@ export function game_held_clear(g) {
 
 export function game_set_told_fruit(g, told) {
   g.told_fruit = told;
+}
+
+// ---- step 5: the wild Loikas ----
+export function game_cr_clear(g) {
+  g.cr_n = 0;
+}
+
+// A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.
+export function game_cr_add(g, id, x, y, wary, drive, late) {
+  if (g.cr_n >= CR_MAX) return -1;
+  const i = g.cr_n;
+  g.cr_id[i] = id;
+  g.cr_x[i] = x;
+  g.cr_y[i] = y;
+  g.cr_px[i] = -1;
+  g.cr_py[i] = -1;
+  g.cr_face[i] = 1;
+  g.cr_held[i] = 0;
+  g.cr_go_part[i] = -1;
+  g.cr_go_tile[i] = -1;
+  g.cr_wary[i] = wary;
+  g.cr_drive[i] = drive;
+  g.cr_late[i] = late;
+  g.cr_n += 1;
+  return i;
+}
+
+export function game_cr_haunts(g, i, slot, site) {
+  g.cr_hs[i * SLOT_N + slot] = site;
+}
+
+// She takes a step: the tile she leaves is kept, and her waiting count starts again.
+export function game_cr_move(g, i, x, y, face) {
+  g.cr_px[i] = g.cr_x[i];
+  g.cr_py[i] = g.cr_y[i];
+  g.cr_x[i] = x;
+  g.cr_y[i] = y;
+  g.cr_held[i] = 0;
+  if (face !== 0) g.cr_face[i] = face;
+}
+
+export function game_cr_face(g, i, face) {
+  g.cr_face[i] = face;
+}
+
+export function game_cr_held(g, i, held) {
+  g.cr_held[i] = held;
+}
+
+export function game_cr_go(g, i, part, tile) {
+  g.cr_go_part[i] = part;
+  g.cr_go_tile[i] = tile;
+}
+
+export function game_cr_act(g) {
+  g.cr_acts += 1;
 }
 
 // Queries: read-only.

@@ -1,0 +1,167 @@
+// Unit tests of the wild Loikas (step 5): the dice against the reference's own hash, the haunts and the routine on the baked place of seed 1 cell 29, and the walk on a small made-up level.
+// Run: node --test src/rules/creatures.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dice_draw_isisi, dice_draw_isis, dice_draw_isii, dice_draw_isiis, dice_draw_isiii, dice_pick_index } from './dice.mjs';
+import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from './haunts.mjs';
+import { sites_walkable } from './sites.mjs';
+import { creatures_enter, creatures_tick, creatures_rt_part, creatures_stand_at } from './creatures.mjs';
+import { walk_press } from './walk.mjs';
+import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend } from '../state/game.mjs';
+import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { creatures_load, CREATURES_OK, sites_new } from '../store/creatures.mjs';
+import { level_make } from '../store/level.mjs';
+import { DIR_UP, WHY_BLOCKED, MSG_NONE } from '../data/walk.mjs';
+import {
+  SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, MSG_BLOCK_LOIKA,
+  RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, SITE_REED,
+} from '../data/creatures.mjs';
+
+const here = (rel) => new URL(rel, import.meta.url).pathname;
+const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
+
+test('the dice give the reference\'s own draws, whatever the shape of the call', () => {
+  assert.equal(dice_draw_isisi(1, 'loika', 8, 'attitude', 0), 2367802946);
+  assert.equal(dice_draw_isisi(1, 'loika', 94, 'efficiency', 1), 1664259942);
+  assert.equal(dice_draw_isis(1, 'pick', 10, 'water'), 2194939442);
+  assert.equal(dice_draw_isii(1, 'nchg', 11, 3), 2272590482);
+  assert.equal(dice_draw_isiis(7, 'ord', 9, 4, 'third'), 610289782);
+  assert.equal(dice_draw_isiii(1, 'st', 91, 209, 0), 575485016);
+  assert.equal(dice_draw_isis(1, 'pick', 8, 'n12water'), 654416102);
+});
+
+test('a pick is the whole-number share of the draw, never past the list', () => {
+  for (let n = 1; n <= 40; n++) {
+    assert.equal(dice_pick_index(0, n), 0);
+    assert.equal(dice_pick_index(4294967295, n), n - 1);
+  }
+  assert.equal(dice_pick_index(2147483648, 5), 2);
+});
+
+// The place of seed 1 cell 29 with its four wild Loikas (ids 8 to 11), as the page lays it.
+function place_world() {
+  const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
+  const walk = baked_walk_load(json('../../baked/walk.json'));
+  assert.equal(loaded.err, BAKED_OK);
+  assert.equal(walk.err, BAKED_OK);
+  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  assert.equal(made.err, CREATURES_OK);
+  const lv = level_make(loaded.place.grid, walk.blocked);
+  lv.cw = made.cw;
+  return lv;
+}
+
+test('the place offers the reference\'s 58 sites, in its order, and each Loika the reference\'s doings and haunts', () => {
+  const lv = place_world();
+  sites_walkable(lv.cw, lv);
+  assert.equal(lv.cw.sites.n, 58);
+  const at = (s) => [lv.cw.sites.x[s], lv.cw.sites.y[s]];
+  const d = doings_new();
+  haunts_doings(1, 8, d);
+  assert.deepEqual([d.wary, d.drive, d.late], [50, 60, 0]);
+  const hs = new Int16Array(SLOT_N);
+  assert.ok(haunts_on(1, 8, lv.cw.sites, d, 0, hs));
+  assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [11, 12], [16, 2]]);
+  assert.equal(lv.cw.sites.k[hs[SLOT_WATER]], SITE_REED);
+  assert.ok(haunts_apart(lv.cw.sites, hs));
+  haunts_doings(1, 9, d);
+  assert.deepEqual([d.wary, d.drive, d.late], [0, 60, 50]);
+  assert.ok(haunts_on(1, 9, lv.cw.sites, d, 0, hs));
+  assert.deepEqual([hs[SLOT_WATER], hs[SLOT_GRASS], hs[SLOT_THIRD], hs[SLOT_BED]].map(at), [[19, 24], [1, 20], [13, 1], [3, 5]]);
+});
+
+test('every night draws her haunts again from the same seed: three apart, and the same walk gives the same haunts', () => {
+  const lv = place_world();
+  sites_walkable(lv.cw, lv);
+  const d = doings_new();
+  for (let i = 0; i < lv.cw.loika_n; i++) {
+    haunts_doings(1, lv.cw.loika_id[i], d);
+    for (let night = 0; night <= 6; night++) {
+      const a = new Int16Array(SLOT_N).fill(NO_SITE);
+      const b = new Int16Array(SLOT_N).fill(NO_SITE);
+      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, a));
+      assert.ok(haunts_on(1, lv.cw.loika_id[i], lv.cw.sites, d, night, b));
+      assert.deepEqual(Array.from(a), Array.from(b));
+      for (let s = 0; s < SLOT_N; s++) assert.ok(a[s] >= 0 && a[s] < lv.cw.sites.n);
+    }
+  }
+});
+
+test('the routine: an early one is at water, grass, the third haunt, grass, then her bed; a late one wakes slow and beds in the dusk', () => {
+  const early = { wary: 0, drive: 100, late: 0 };
+  const late = { wary: 0, drive: 100, late: 50 };
+  assert.deepEqual([RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT].map((p) => haunts_slot(early, p)), [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED]);
+  assert.deepEqual([RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT].map((p) => haunts_slot(late, p)), [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED]);
+});
+
+test('the clock\'s part and the routine\'s: the last 20 light of the dusk is the late one\'s bed time', () => {
+  assert.equal(creatures_rt_part(0, 1), RT_DAWN);
+  assert.equal(creatures_rt_part(49, 1), RT_DAWN);
+  assert.equal(creatures_rt_part(50, 1), RT_MORNING);
+  assert.equal(creatures_rt_part(200, 1), RT_MIDDAY);
+  assert.equal(creatures_rt_part(350, 1), RT_AFTERNOON);
+  assert.equal(creatures_rt_part(500, 1), RT_DUSK);
+  assert.equal(creatures_rt_part(529, 1), RT_DUSK);
+  assert.equal(creatures_rt_part(530, 1), RT_DUSK2);
+  assert.equal(creatures_rt_part(530, 0), RT_DUSK);   // arriving reads the clock's part, not the routine's
+  assert.equal(creatures_rt_part(550, 1), RT_NIGHT);
+  assert.equal(creatures_rt_part(599, 1), RT_NIGHT);
+});
+
+test('arriving, each Loika stands where the reference puts her at dawn; the next morning she walks two tiles an action to her new haunt and stops there', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_pos(g, 12, 25);
+  creatures_enter(g, lv);
+  assert.equal(g.cr_n, 4);
+  assert.deepEqual([0, 1, 2, 3].map((i) => [g.cr_id[i], g.cr_x[i], g.cr_y[i]]), [[8, 19, 24], [9, 3, 5], [10, 13, 23], [11, 12, 1]]);
+  game_light_spend(g, 50);   // the morning
+  const before = [g.cr_x[0], g.cr_y[0]];
+  creatures_tick(g, lv, 0);
+  assert.ok(Math.abs(g.cr_x[0] - before[0]) + Math.abs(g.cr_y[0] - before[1]) <= 2 && (g.cr_x[0] !== before[0] || g.cr_y[0] !== before[1]), 'she took up to two steps');
+  for (let i = 0; i < 60; i++) creatures_tick(g, lv, 0);
+  assert.deepEqual([g.cr_x[0], g.cr_y[0]], [1, 20], 'Heron keeps the grass in the morning');
+  assert.equal(g.cr_go_tile[0], 20 * TILE_KEY + 1);
+});
+
+test('a wild Loika stops the explorer\'s step, and the box says a Loika is there; it spends nothing', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_pos(g, 13, 24);
+  creatures_enter(g, lv);
+  assert.ok(creatures_stand_at(g, 13, 23));
+  const spent = g.spent;
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.last_why, WHY_BLOCKED);
+  assert.equal(g.msg_kind, MSG_BLOCK_LOIKA);
+  assert.deepEqual([g.x, g.y, g.spent], [13, 24, spent]);
+  assert.notEqual(MSG_BLOCK_LOIKA, MSG_NONE);
+});
+
+test('a Loika walks round another that stands in her way, and waits when there is no way round', () => {
+  // an open field with a one-tile corridor: A walks from the left end to the right end; B stands in the corridor
+  const w = 12;
+  const h = 5;
+  const tiles = new Uint8Array(w * h).fill(1);   // kind 1 blocks
+  for (let x = 0; x < w; x++) tiles[2 * w + x] = 0;
+  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], spawn_x: 0, spawn_y: 2 };
+  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  lv.cw = { seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h), scratch: new Int16Array(w * h), loika_n: 0, loika_id: new Int16Array(12) };
+  lv.cw.sites.n = 1;
+  lv.cw.sites.k[0] = SITE_REED;
+  lv.cw.sites.x[0] = 10;
+  lv.cw.sites.y[0] = 2;
+  const g = game_new();
+  game_set_pos(g, 0, 0);
+  const a = game_cr_add(g, 1, 1, 2, 0, 100, 0);
+  const b = game_cr_add(g, 2, 5, 2, 0, 100, 0);
+  for (let i = 0; i < 4; i++) { game_cr_haunts(g, a, i, 0); game_cr_haunts(g, b, i, 0); }
+  for (let i = 0; i < 12; i++) {
+    creatures_tick(g, lv, 0);
+    assert.ok(g.cr_x[a] < g.cr_x[b], 'she never passes through her: tick ' + i);
+  }
+  assert.equal(g.cr_x[b], 10, 'the one ahead is at the haunt');
+  assert.equal(g.cr_x[a], 9, 'and the one behind has the nearest free tile, beside her');
+  assert.equal(g.cr_y[a], 2);
+});

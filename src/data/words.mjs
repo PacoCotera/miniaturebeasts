@@ -23,6 +23,7 @@ export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
 export const WORD_BLOCK_THING = 'In the way';
 export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call to see';
+export const WORD_BLOCK_LOIKA = 'A Loika is there';   // step 5: a wild Loika not yet met by name
 
 // The compass words, in the order of the WAY_* codes (data/walk.mjs).
 export const WORD_WAY = ['close by', 'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];

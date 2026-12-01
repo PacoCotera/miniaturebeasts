@@ -13,6 +13,8 @@ import {
 import { COST_STEP } from '../data/day.mjs';
 import { level_feat_at } from '../store/level.mjs';
 import { day_spend } from './day.mjs';
+import { creatures_stand_at } from './creatures.mjs';
+import { MSG_BLOCK_LOIKA } from '../data/creatures.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
@@ -31,6 +33,7 @@ export function walk_check(lv, x, y, dir) {
 
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is "In the way"; a tile by its kind.
 function block_message(g, lv, tx, ty) {
+  if (creatures_stand_at(g, tx, ty)) return MSG_BLOCK_LOIKA;   // step 5: a wild Loika there, seen or not
   const grid = lv.grid;
   const i = ty * grid.w + tx;
   if (level_feat_at(lv, tx, ty) >= 0) return seen_is_seen(g, lv, tx, ty) ? MSG_BLOCK_THING : MSG_BLOCK_VEILED;
@@ -54,7 +57,8 @@ export function walk_press(g, lv, dir) {
   game_msg_clear(g);
   game_count_press(g);
   game_set_facing(g, dir);
-  const why = walk_check(lv, g.x, g.y, dir);
+  let why = walk_check(lv, g.x, g.y, dir);
+  if (why === WHY_OPEN && creatures_stand_at(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // step 5: a wild Loika stops the step as any set piece does
   game_set_why(g, why);
   if (why === WHY_OPEN) {
     game_step_to(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir]);

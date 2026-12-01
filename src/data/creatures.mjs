@@ -1,0 +1,104 @@
+// Constants of the wild Loikas (step 5): where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
+// Plain numbers only, so each line has a C twin. The numbers are the reference's (gen7/haunts.mjs, data/walk-data.mjs ROUTINE_BASE, logic/day.mjs).
+
+// Limits: every list has a maximum, the C record is fixed.
+export const CR_MAX = 12;          // wild Loikas a place keeps (the reference's densest baked place holds six)
+export const SITE_MAX = 160;       // sites a place offers before the walk filter
+export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
+export const BIN_MAX = 128;        // 4 x 4 bins of a place holding a prop family
+
+// The families of prop the sites are made from (the reference's famOf of the sprite's kind name).
+export const FAM_NONE = 0;
+export const FAM_SWEEPS = 1;   // tall grass
+export const FAM_TREES = 2;
+export const FAM_ROCKS = 3;    // boulders
+export const FAM_REEDS = 4;
+
+// The kinds of site. LAND is the spare one: plain ground, taken only when no site of a kind has room.
+export const SITE_REED = 0;
+export const SITE_SHORE = 1;
+export const SITE_SWEEP = 2;
+export const SITE_GROVE = 3;
+export const SITE_OUTCROP = 4;
+export const SITE_LAND = 5;
+
+// The four haunts of one Loika, in the order the reference keeps them.
+export const SLOT_WATER = 0;
+export const SLOT_GRASS = 1;
+export const SLOT_THIRD = 2;
+export const SLOT_BED = 3;
+export const SLOT_N = 4;
+export const NO_SITE = -1;
+export const SLOT_TAG = ['water', 'grass', 'third', 'bed'];   // the words a night's draw is tagged with
+
+// Haunts within 2 tiles of each other are one haunt: her four stand at least 3 tiles apart (design f1cf4262ae).
+export const HAUNT_GAP = 3;
+// Where a Loika can be stood to be watched: 3 to 5 tiles off (E8).
+export const SPOT_MIN = 3;
+export const SPOT_MAX = 5;
+// A spare land site must lie on ground that reaches this share of the place's walkable ground (three fifths).
+export const ROOMY_NUM = 3;
+export const ROOMY_DEN = 5;
+// Every fifth shore tile is a site.
+export const SHORE_EVERY = 5;
+// Plain land: a spare site every third tile.
+export const LAND_STEP = 3;
+
+// The doings of a wild Loika, in whole percent (the frame's pools: species-S01.json). Two copies of each, drawn from the realm's seed and her id.
+export const DOING_COPIES = 2;
+export const DRIVE_LOW = 60;
+export const DRIVE_HIGH = 140;
+export const EFF_LOW = 60;
+export const EFF_HIGH = 100;
+// A copy of the attitude gene is curious when its draw is under 0.6325 / (0.3675 + 0.6325) of 2^32; the draw is under a half for the low drive and the low efficiency.
+export const CURIOUS_BELOW = 2716566815;
+export const HALF_DRAW = 2147483648;
+export const WARY_AT = 50;      // wary >= 50 percent: a curious pair is bold (0), one copy 50, a content pair 100
+export const RESTLESS_AT = 100; // drive >= 100 percent: bursts take the far haunts
+export const LATE_AT = 50;      // late >= 50 percent: a late one wakes slow and beds in the dusk
+
+// A night's change (canon 4): a draw under 0.4 of 2^32 changes two of the three haunts, else one; under a quarter, her bed too.
+export const NIGHT_TWO_BELOW = 1717986919;
+export const BED_CHANGE_BELOW = 1073741824;
+
+// The routine by part of day: the slot she keeps (W water, G grass, S the third, B her bed), early and late. The last 20 light of the dusk is a part of its own (dusk2).
+export const RT_DAWN = 0;
+export const RT_MORNING = 1;
+export const RT_MIDDAY = 2;
+export const RT_AFTERNOON = 3;
+export const RT_DUSK = 4;
+export const RT_DUSK2 = 5;
+export const RT_NIGHT = 6;
+export const RT_N = 7;
+export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED];
+export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
+export const BED_LIGHT = 20;    // the last light of the dusk a late one beds down in
+
+// How she walks: tiles an action toward her haunt (the reference's ROUTINE_BASE pace).
+export const LOIKA_PACE = 2;
+// After this many waits behind another creature the greedy step takes over.
+export const HELD_GREEDY = 3;
+
+// The ring round a haunt a stand is looked for in, when the haunt's own tile is taken.
+export const STAND_RING = 3;
+// Walking-distance fields kept for the next step; the cache is dropped whole when full (the reference's).
+export const FIELD_CACHE_MAX = 40;
+// A tile as one number: y * TILE_KEY + x (a place is at most 28 wide).
+export const TILE_KEY = 64;
+
+// Tile kinds that are not stood on (the reference's NOSTAND): a step, a stair, an apron, a wade, loose scree, a bank.
+export const T_STEP = 12;
+export const T_STAIR = 17;
+export const T_APRON = 18;
+export const T_WADE = 19;
+export const T_SCREE = 20;
+export const T_BANK = 21;
+// Water for a shore.
+export const T_WATER_K = 5;
+export const T_DEEP_K = 13;
+
+// What the message box says when a wild Loika stands in the way (words: data/words.mjs; her name once she is met is a later step's).
+export const MSG_BLOCK_LOIKA = 60;
+
+// Events a creature makes (the codes are high so another step's never meet them).
+export const EV_CR_MOVED = 50;   // a = its place in the list, b = the new tile (y * 32 + x)

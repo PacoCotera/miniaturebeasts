@@ -5,9 +5,12 @@ import { walk_press } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm } from './finds.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
+import { creatures_tick } from './creatures.mjs';
 
 export function press_action(g, lv, action) {
   const before = g.presses;
+  const spent_before = g.spent;   // step 5: an action that spends light turns the creatures' world
+  const days_before = g.days;
   notes_begin(g);
   if (action === ACT_UP) walk_press(g, lv, DIR_UP);
   else if (action === ACT_DOWN) walk_press(g, lv, DIR_DOWN);
@@ -15,5 +18,6 @@ export function press_action(g, lv, action) {
   else if (action === ACT_RIGHT) walk_press(g, lv, DIR_RIGHT);
   else if (action === ACT_CALL) call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv);
+  if (lv.cw && (g.spent !== spent_before || g.days !== days_before)) creatures_tick(g, lv, g.days !== days_before ? 1 : 0);   // step 5
   if (g.presses !== before) notes_end(g);
 }
