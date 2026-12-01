@@ -82,4 +82,5 @@ async function shoot_rewrite() {
   } finally { if (server) server.close(); }
 }
 
-try { await shoot_reference(); await shoot_rewrite(); } finally { await browser.close(); }
+const side = flag('--side') || 'both';   // 'new' keeps the reference's stills already taken
+try { if (side !== 'new') await shoot_reference(); await shoot_rewrite(); } finally { await browser.close(); }
