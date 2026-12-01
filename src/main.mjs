@@ -144,6 +144,8 @@ async function load_files() {
   const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);   // step 5: the wild Loika's pictures (and the colour the palette lacked)
   if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
   loaded.art.loika = cr_art.art.loika;
+  loaded.art.loika_dusk = cr_art.art.dusk;
+  loaded.art.loika_night = cr_art.art.night;
   const cr_rec = await platform_fetch_json(BAKED + 'creatures.json');
   for (let i = 0; i < loaded.places.length; i++) {   // who lives in each place, and what the haunt rules read of it
     const made = creatures_load(loaded.places[i], tiles.set.sprites, cr_rec);

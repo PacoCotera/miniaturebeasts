@@ -22,6 +22,7 @@ const stills = new Set(presses_arg.split(',').map(Number));
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter' };
 const last = Math.max(...stills);
+const light = flag('--light') ? Number(flag('--light')) : -1;   // pass the day's light on to this count just before each still, on both pages, so dusk and night can be looked at beside each other with the Loikas where they stand
 
 mkdirSync(out_dir, { recursive: true });
 const browser = await chromium.launch();
@@ -56,6 +57,7 @@ async function shoot_reference() {
     for (let i = 0; i < last; i++) {
       await page.evaluate((k) => window.__mb.act(k), doc.keys[i]);
       if (stills.has(i + 1)) {
+        if (light >= 0) await page.evaluate((v) => { window.__mb.S.day.spent = v; }, light);
         await page.evaluate(() => { window.__mb.FX.card = null; });   // the dusk, night and dawn cards are step 11's screens: the view under one is what is compared
         await page.waitForTimeout(700);
         const data = await page.evaluate(() => document.getElementById('screen').toDataURL('image/png'));
@@ -88,6 +90,7 @@ async function shoot_rewrite() {
       await page.keyboard.press(KEY[doc.keys[i]]);
       if (stills.has(i + 1)) {
         await stand(doc.steps[i].cr);
+        if (light >= 0) await page.evaluate((v) => { const o = window.__mbw.look(); if (v > o.spent) window.__mbw.spend(v - o.spent); }, light);
         await page.waitForTimeout(250);
         await page.locator('#screen').screenshot({ path: name('rewrite', i + 1) });
         console.log('rewrite press ' + (i + 1) + ': ' + JSON.stringify(await page.evaluate(() => { const o = window.__mbw.look(); return { pawn: [o.x, o.y], spent: o.spent, cr: o.cr }; })));

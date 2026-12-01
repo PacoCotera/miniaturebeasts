@@ -1,5 +1,5 @@
 // Bakes the wild Loika's pictures from the reference's own signed tokens (the art desk's: data/tokens.mjs SPECIES_ART[0] idle, STEP_ART[0] both step frames), put on the 256-colour palette
-// of baked/walk-art.json as they are: a colour the palette holds exactly keeps its number, none is added and nothing is redrawn. A colour with no exact number takes the nearest and is counted.
+// of baked/walk-art.json as they are: a colour the palette holds exactly keeps its number, a colour it lacks (hers, and the page's dusk-lit and night colours of hers) takes a free number, and nothing is redrawn.
 //   node tools/bake-creature-art.mjs --ref <reference tree> [--out baked]          write baked/creature-art.json
 //   node tools/bake-creature-art.mjs --ref <reference tree> [--out baked] --check bake again and compare with the file
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,45 +22,43 @@ const page = harness.makePage({ console: 'silent' });
 page.run('newWorld(1);');
 const walk = JSON.parse(readFileSync(join(a.out, 'walk-art.json'), 'utf8'));
 const palette = walk.palette;
-const rgbOf = (i) => [(palette[i] >> 16) & 255, (palette[i] >> 8) & 255, palette[i] & 255];
 const exact = new Map();
 palette.forEach((c, i) => { if (i && c && !exact.has(c)) exact.set(c, i); });
-const nearest = (r, g, b) => {
-  let best = 1;
-  let bd = Infinity;
-  for (let i = 1; i < 256; i++) {
-    if (!palette[i]) continue;
-    const c = rgbOf(i);
-    const d = 3 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 2 * (c[2] - b) ** 2;
-    if (d < bd) { bd = d; best = i; }
-  }
-  return best;
-};
-let off_palette = 0;
+const packed = (c) => (c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1);
 const POSES = [['idle', 0], ['step', 0], ['step', 1]];
+const page_index_of = new Map();
 const tokens = POSES.map(([pose, fr]) => {
-  const t = JSON.parse(page.run(`JSON.stringify((() => { const t = creatureArt(0, '${pose}', ${fr}, 1, false, false); return { w: t.w, h: t.h, rgb: Array.from(t.p).map((i) => (i >= 0 ? RGB[i] : null)) }; })())`));
+  const t = JSON.parse(page.run(`JSON.stringify((() => { const t = creatureArt(0, '${pose}', ${fr}, 1, false, false); return { w: t.w, h: t.h, page: Array.from(t.p), rgb: Array.from(t.p).map((i) => (i >= 0 ? RGB[i] : null)) }; })())`));
   if (t.w !== 32 || t.h !== 32) throw new Error('the Loika token is not 32 x 32');
-  return t.rgb;
+  t.rgb.forEach((c, i) => { if (c) page_index_of.set(packed(c), t.page[i]); });   // the page colour each of her colours is (two page colours can share one rgb: hers is the token's own)
+  return t.rgb.map(packed);
 });
-// The colours of the tokens the palette lacks go to palette numbers nothing can draw and the pawn has not taken (still the tile set's own colour there), so the Loika is the signed file's exactly.
+// What the page draws a wild one in: by day her own colours; at dusk the exact dusk-lit colour of each (DUSKLIT_RGB, the colour the seen land is drawn with, never snapped); at night the night table's (NIGHT, a page
+// colour). The rewrite's own tables are made for the tile set's colours, so hers are baked here, over her colours only.
+const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1), night: NIGHT, dusk_lit: DUSKLIT_RGB.map((c) => c ? (c[0] << 16) | (c[1] << 8) | c[2] : -1) })'));
+const own = new Set(tokens.flat().filter((k) => k >= 0));
+const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
+const night_of = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
+const wanted = new Set([...own, ...[...own].map(dusk_of), ...[...own].map(night_of)]);
+// The colours of hers the palette lacks go to palette numbers nothing can draw and the pawn has not taken (still the tile set's own colour there), so she is the signed file's exactly, and her dusk is the page's exactly.
 // They are written with the picture and put on the palette when it loads: { index, colour }.
 const set_palette = JSON.parse(readFileSync(join(a.out, 'tiles', 'ninja-test.json'), 'utf8')).palette;
-const open_slots = free_slots().filter((i) => i >= 48 && palette[i] === set_palette[i - 48]).reverse();
-const missing = new Set();
-for (const rgb of tokens) for (const c of rgb) if (c && !exact.has((c[0] << 16) | (c[1] << 8) | c[2])) missing.add((c[0] << 16) | (c[1] << 8) | c[2]);
-if (missing.size > open_slots.length) throw new Error('the Loika has ' + missing.size + ' colours the palette lacks and only ' + open_slots.length + ' numbers are free');
-const extra = [...missing].sort((x, y) => y - x).map((colour, n) => ({ index: open_slots[n], colour }));
+const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.get(k)));   // a number that holds one of her colours already (a free number can be one of her night colours)
+const open_slots = free_slots().filter((i) => i >= 48 && palette[i] === set_palette[i - 48] && !in_use.has(i)).reverse();
+const missing = [...wanted].filter((k) => !exact.has(k));
+if (missing.length > open_slots.length) throw new Error('the Loika has ' + missing.length + ' colours the palette lacks and only ' + open_slots.length + ' numbers are free');
+const extra = missing.sort((x, y) => y - x).map((colour, n) => ({ index: open_slots[n], colour }));
 extra.forEach((e) => exact.set(e.colour, e.index));
-const frames = tokens.map((rgb) => rgb.map((c) => {
-  if (!c) return 0;
-  const k = (c[0] << 16) | (c[1] << 8) | c[2];
-  if (exact.has(k)) return exact.get(k);
-  off_palette += 1;
-  return nearest(c[0], c[1], c[2]);
-}));
-const text = '{\n"format":' + FORMAT + ',\n"reference":"f901589",\n"about":"the wild Loika: 32 x 32 pictures of palette numbers of walk-art.json (0 is clear): idle, then the two step frames; the art desk\'s signed tokens, tokenOf(0, pose), put on the palette as they are",\n'
-  + '"palette_extra":' + JSON.stringify(extra) + ',\n'
+const frames = tokens.map((rgb) => rgb.map((k) => (k < 0 ? 0 : exact.get(k))));
+const colour_of_number = new Map([...exact].map(([k, n]) => [n, k]));
+function table_for(of) {   // each number her pictures use goes to the number of the colour the page draws it in
+  const t = Array.from({ length: 256 }, (_, i) => i);
+  for (const n of new Set(frames.flat().filter((v) => v))) t[n] = exact.get(of(colour_of_number.get(n)));
+  return t;
+}
+const tables = { dusk: table_for(dusk_of), night: table_for(night_of) };
+const text = '{\n"format":' + FORMAT + ',\n"reference":"f901589",\n"about":"the wild Loika: 32 x 32 pictures of palette numbers of walk-art.json (0 is clear): idle, then the two step frames; the art desk\'s signed tokens, tokenOf(0, pose), put on the palette as they are; tables: the numbers her pictures use, as the page draws them at dusk and at night",\n'
+  + '"palette_extra":' + JSON.stringify(extra) + ',\n"tables":' + JSON.stringify(tables) + ',\n'
   + '"loika":{"w":32,"h":32,"frames":[\n' + frames.map((f) => JSON.stringify(f)).join(',\n') + '\n]}\n}\n';
 const file = join(a.out, 'creature-art.json');
 if (a.check) {
@@ -69,4 +67,4 @@ if (a.check) {
   process.exit(same ? 0 : 1);
 }
 writeFileSync(file, text);
-console.log(JSON.stringify({ out: file, frames: frames.length, pixels_nearest_colour: off_palette }));
+console.log(JSON.stringify({ out: file, frames: frames.length, colours_given_a_free_number: extra.length }));

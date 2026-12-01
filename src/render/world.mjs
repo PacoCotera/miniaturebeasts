@@ -12,6 +12,7 @@ import { ground_make } from './ground.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp } from './light.mjs';
+import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
@@ -159,6 +160,13 @@ function creature_seen(sc, x, y) {
   return dx * dx + dy * dy <= NIGHT_SIGHT_D2 ? 1 : 0;
 }
 
+// The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with her pictures), none by day.
+function creature_lut(art, light) {
+  if (light.level === LEVEL_DUSK) return art.loika_dusk;
+  if (light.level === LEVEL_NIGHT) return art.loika_night;
+  return null;
+}
+
 function creature_draw(view, art, g, i, cam, lut) {
   const bx = (g.cr_x[i] + APRON) * TILE + PAWN_DX;
   const by = (g.cr_y[i] + APRON) * TILE + PAWN_DY;
@@ -192,7 +200,7 @@ function sprites_draw(view, w, set, art, cam, sc) {
     while (next < todo.length && extra_sort[todo[next]] <= limit) {
       const e = todo[next++];
       if (extra_slot[e] === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
-      else if (extra_slot[e] <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - extra_slot[e], cam, sc.light.prop);
+      else if (extra_slot[e] <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - extra_slot[e], cam, creature_lut(art, sc.light));
       else if (lv.feat_kind[extra_slot[e]] === FEAT_SLAB) slab_draw(view, sc.hold_art, cam, slab_x_now(sc.g.slab, extra_slot[e], lv.feat_x[extra_slot[e]]), slab_y_now(sc.g.slab, extra_slot[e], lv.feat_y[extra_slot[e]]), sc.light.prop);
       else bush_draw(view, art, lv, sc.g, extra_slot[e], cam, sc.light.art);
     }
