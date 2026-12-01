@@ -5,6 +5,7 @@ import { finds_action, finds_front } from './finds.mjs';
 import { day_part, day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
+import { CHECK_TAKE_HER } from '../data/night.mjs';
 
 const scan = left_new();
 const faced = front_new();
@@ -30,7 +31,7 @@ export function status_fill(out, g, lv) {
   out.lway.set(scan.way);
   out.mark_x = -1;
   out.mark_y = -1;
-  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD) {
+  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_TAKE_HER) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;

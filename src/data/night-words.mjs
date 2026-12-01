@@ -18,6 +18,9 @@ export const WORD_NIGHT_FED = ['Night. ', ' sleeps in her pod'];
 export const WORD_NIGHT_FED_MANY = ['Night. ', ' and ', ' other Loika', 's', ' sleep in their pods'];
 export const WORD_NIGHT_WOKEN = ['Night. ', ' was woken · no pod tonight'];
 
+// The Case's line for her pod in place of "picked up" (the reference's WORDS.pod.asleepPage).
+export const WORD_ASLEEP_IN_POD = 'asleep in her pod';
+
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';
 export const WORD_TOOK_HER = ["'s pod · it goes home in the crate"];

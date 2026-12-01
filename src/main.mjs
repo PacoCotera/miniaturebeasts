@@ -9,6 +9,7 @@ import { world_new, world_add } from './store/world.mjs';
 import { game_new, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
 import { expedition_start, expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
+import { night_her_cancel } from './rules/night.mjs';   // step 6
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
@@ -89,7 +90,8 @@ function on_key(key) {
   const action = keys_action(key);
   if (action === 0 || loaded.worlds.length === 0) return;
   if (action === ACT_CASE) {
-    if (cargo_is_open()) cargo_close(); else cargo_open();
+    if (game.night.confirm >= 0) night_her_cancel(game);   // step 6: the Case's key (or Escape) leaves her asleep when the take-her-up confirm is open
+    else if (cargo_is_open()) cargo_close(); else cargo_open();
   } else if (cargo_is_open()) {
     cargo_key(game, action);
   } else {
@@ -182,6 +184,9 @@ async function boot() {
     slabs: game.slot < 0 ? [] : Array.from({ length: held.lv[game.slot].feat_n }, (_, s) => (held.lv[game.slot].feat_kind[s] === FEAT_SLAB ? [slab_x_now(game.slab, s, held.lv[game.slot].feat_x[s]), slab_y_now(game.slab, s, held.lv[game.slot].feat_y[s]), game.slab.left[s]] : null)).filter((q) => q !== null),
     phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level, crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     cr: Array.from({ length: game.cr_n }, (_, i) => [game.cr_id[i], game.cr_x[i], game.cr_y[i], game.cr_face[i]]),   // step 5: the wild Loikas of the place
+    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]), fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),   // step 6: who is named, who is fed today
+    hers: Array.from({ length: game.pod.n }, (_, i) => [game.pod.loika[i], game.pod.x[i], game.pod.y[i], game.pod.bx[i], game.pod.by[i]]).filter((q) => q[0] >= 0),   // her pods lying in the place
+    case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,   // her pod in the case; a take-her-up confirm waiting
   }), {
     spend: (n) => { game_light_spend(game, n); view_redraw(); },   // step 2, for the stills: the day's light passes without an act
     // step 5, for the stills: the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions

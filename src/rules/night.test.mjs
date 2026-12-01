@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creatures_enter } from './creatures.mjs';
 import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
-import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
+import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake, night_arrive } from './night.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { day_spend } from './day.mjs';
@@ -150,6 +150,21 @@ test('first light: her pod on the ground opens and she stands on its tile; a pod
   assert.equal(said, 1);
   night_wake(g, lv);                                   // nothing left to open
   assert.equal(g.pod.n, 0);
+});
+
+test('a pod that lay in a place through a night he was away opens when he comes back, with no line; the same night it stays shut', () => {
+  const { g, lv } = world();
+  g.cr_n = 0;                                          // arrives in an empty place: nobody of hers is in its list
+  podw_put_her(g.pod, 6, 5, 0, HOW_NIGHT, 8, 6, 5);
+  night_arrive(g, lv);
+  assert.equal(g.pod.n, 1);                            // the night it closed in is not over: she sleeps on
+  game_light_spend(g, 0);
+  g.days = 1;                                          // a night has passed while he was elsewhere
+  night_arrive(g, lv);
+  assert.equal(g.pod.n, 0);
+  assert.equal(g.cr_n, 1);
+  assert.deepEqual([g.cr_id[0], g.cr_x[0], g.cr_y[0]], [8, 6, 5]);
+  assert.equal(g.note_n, 0);
 });
 
 test('a pod in the case stays asleep through the turn, and her routine does not place her in the place', () => {

@@ -22,6 +22,8 @@ import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { creatures_arrive } from './creatures.mjs';
+import { night_arrive } from './night.mjs';
+import { feed_name_sight } from './feed.mjs';
 
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
 
@@ -79,6 +81,8 @@ function arrive(g, w, x, y, dir) {
   game_set_entered(g, slot);
   walk_arrive(g, w.lv[slot]);
   creatures_arrive(g, w.lv[slot]);   // step 5: the place's wild Loikas, made the first time
+  night_arrive(g, w.lv[slot]);       // step 6: a pod of hers that lay here through a night he was away opens
+  feed_name_sight(g);                // step 6: a Loika in sight on arrival is named at once
   game_emit(g, EV_ENTERED, g.cell, first);
   if (first && g.msg_kind === 0) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);
 }

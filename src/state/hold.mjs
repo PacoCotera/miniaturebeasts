@@ -96,7 +96,12 @@ export function podw_new() {
     loika: new Int16Array(WORLD_POD_MAX).fill(NO_LOIKA),   // writer: podw_put_her, podw_put, podw_remove. Step 6: whose pod it is, or NO_LOIKA.
     bx: new Uint8Array(WORLD_POD_MAX),      // writer: podw_put_her, podw_remove. The tile of her bed.
     by: new Uint8Array(WORLD_POD_MAX),
+    night: new Uint8Array(WORLD_POD_MAX),   // writer: podw_set_night, podw_remove. The night (days passed) her pod closed in: it opens at the first light after it, here or when he comes back.
   };
+}
+
+export function podw_set_night(p, at, night) {
+  p.night[at] = night;
 }
 
 export function podw_put(p, x, y, ground, how) {
@@ -126,6 +131,7 @@ export function podw_remove(p, at) {
     p.loika[i] = p.loika[i + 1];
     p.bx[i] = p.bx[i + 1];
     p.by[i] = p.by[i + 1];
+    p.night[i] = p.night[i + 1];
   }
   p.n -= 1;
 }
