@@ -4,7 +4,7 @@
 import { CHECK_NONE } from '../data/walk.mjs';
 import { CHECK_OFFER, EAT_ACTIONS, EV_FED, MSG_FED, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add } from '../state/game.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { day_part } from './day.mjs';
 
@@ -21,7 +21,7 @@ function in_sight(g, x, y) {
 export function feed_name_sight(g) {
   for (let i = 0; i < g.cr_n; i++) {
     if (g.night.named[g.cr_id[i]]) continue;
-    if (in_sight(g, g.cr_x[i], g.cr_y[i])) night_met_add(g.night, g.cr_id[i]);
+    if (in_sight(g, g.cr_x[i], g.cr_y[i]) && night_met_add(g.night, g.cr_id[i])) game_count_page(g);   // step 7: naming her is the first page of her record, which the end's tally counts
   }
 }
 
@@ -42,6 +42,7 @@ export function feed_offer(g, i) {
   game_set_carry(g, 0);
   night_eat_set(g.night, id, EAT_ACTIONS);
   night_fed_add(g.night, id);
+  game_count_moment(g);   // step 7: a hand-fed Loika is a moment of the walk, which the end's yield line counts
   game_emit(g, EV_FED, id, 0);
   game_note_add(g, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
   return 1;

@@ -14,8 +14,9 @@ export function game_new() {
     bay: bay_new(),               // step 7: the crates sealed for home (state/bay.mjs holds its writers)
     report: report_new(),         // step 7: what the sealed screen says of the expedition that ended
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
+    moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".
     habits: 0,                    // writer: none yet (the habits an expedition notes come with step 10's creature acts). The sealed screen counts them.
-    pages: 0,                     // writer: none yet (the pages the walk wrote in the Log come with step 11). The tally counts them.
+    pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named. Her bed and her haunts' parts (the bedding-down habit's) are a later step's. The tally counts them.
     hold: hold_new(),             // step 4: what is carried (state/hold.mjs holds its writers)
     slab: null,                   // step 4: what has become of each slab of the place he is in (the slot's record in slab_of; set below)
     pod: null,                    // step 4: the pods lying in the place he is in (the slot's record in pod_of)
@@ -98,6 +99,16 @@ export function game_new() {
   g.pod = g.pod_of[0];
   game_cr_swap(g, -1, 0);
   return g;
+}
+
+// A moment of the walk: a Loika fed from the hand (the reference's ex.moments).
+export function game_count_moment(g) {
+  g.moments += 1;
+}
+
+// A page of a Loika's record is written (the reference's S.pages[id].met).
+export function game_count_page(g) {
+  g.pages += 1;
 }
 
 // An expedition that explored or dug has ended: the next one is one more.

@@ -4,7 +4,7 @@ import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP
 import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
-  WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
+  WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
   WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_HABITS, WORD_SEALED, WORD_EXPEDITION,
   WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
 } from '../data/end-words.mjs';
@@ -26,13 +26,24 @@ export function end_lines_hold(pods, join, alone) {
   return WORD_NUM_SMALL[pods] + (pods === 1 ? WORD_POD_ONE : WORD_POD_MANY) + join + WORD_SUPPLIES;
 }
 
-// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in the Bay.
-export function end_lines_preview(branch, pods, bay_n, out) {
+// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in the Bay, sleeper: the name of the Loika asleep in the case ('' when none).
+export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   out.length = 0;
   if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
-  if (branch === END_FULL) { out.push(WORD_FULL_BAY[0], WORD_FULL_BAY[1]); return; }
+  if (branch === END_FULL) {
+    if (sleeper !== '') out.push(WORD_SLEEP_BAY_FULL[0] + sleeper + WORD_SLEEP_BAY_FULL[1]);
+    else out.push(WORD_FULL_BAY[0], WORD_FULL_BAY[1]);
+    return;
+  }
   if (branch === END_EMPTY) return;
-  out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY, WORD_SEALS_TAIL);
+  const crate = WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY;
+  if (sleeper !== '') out.push(WORD_SLEEP_SEALS[0] + sleeper + WORD_SLEEP_SEALS[1] + end_lines_rest(pods - 1) + crate, WORD_SLEEP_TAIL);
+  else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
+}
+
+// What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it (the reference's sealedWords with 'supplies' alone).
+function end_lines_rest(others) {
+  return end_lines_hold(others, WORD_PLUS, WORD_SUPPLIES);
 }
 
 // The tally's word for a count: one pod, two pods.

@@ -48,6 +48,19 @@ export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
   h.pod_n += 1;
 }
 
+// The pod at place `at` leaves the case (the sleeper set down on the ground when the Bay is full); the pods after it move up.
+export function hold_pod_take(h, at) {
+  for (let i = at; i < h.pod_n - 1; i++) {
+    h.pod_ground[i] = h.pod_ground[i + 1];
+    h.pod_how[i] = h.pod_how[i + 1];
+    h.pod_day[i] = h.pod_day[i + 1];
+    h.pod_loika[i] = h.pod_loika[i + 1];
+    h.pod_bx[i] = h.pod_bx[i + 1];
+    h.pod_by[i] = h.pod_by[i + 1];
+  }
+  h.pod_n -= 1;
+}
+
 // The hold goes into a sealed crate: nothing is carried any more (the reference's S.hold = null).
 export function hold_clear(h) {
   h.mat.fill(0);

@@ -21,8 +21,9 @@ import { slabs_at, slabs_left_at } from './slabs.mjs';
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 
-// Is Loika `id` a pod now: on the ground of any place, or in the case?
+// Is Loika `id` a pod now: on the ground of any place, or in the case? (Step 7: or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(g, id) {
+  if (g.night.home[id]) return 1;
   for (let s = 0; s < PLACES_MAX; s++) {
     const p = g.pod_of[s];
     for (let i = 0; i < p.n; i++) if (p.loika[i] === id) return 1;
@@ -46,7 +47,7 @@ function tile_taken(g, lv, x, y) {
 }
 
 // A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
-function free_around(g, lv, x, y) {
+export function free_around(g, lv, x, y) {
   const grid = lv.grid;
   for (let k = 0; k < 8; k++) {
     const nx = x + NEXT_DX[k];

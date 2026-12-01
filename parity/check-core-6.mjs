@@ -18,6 +18,12 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, HOW_NIGHT } from '../src/data/night.mjs';
 import { TILE_KEY } from '../src/data/creatures.mjs';
+import { realm_load } from '../src/store/realm.mjs';
+import { world_new, world_add } from '../src/store/world.mjs';
+import { game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../src/state/game.mjs';
+import { hold_set_mat } from '../src/state/hold.mjs';
+import { PHASE_PLACE } from '../src/data/expedition.mjs';
+import { check_end, bay_fill } from './check-end.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -114,6 +120,19 @@ for (const path of replays) {
     if (g.night.fed_n > before_fed) tally.feeds += 1;
     if (ground().length < before_pods && cargo().length === before_cargo) tally.woke += 1;
   });
+  if (doc.end) {   // step 7: the walk ends where it began, by the page's own menu: the hold as the reference had it, then what End does with it
+    const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
+    world_add(w, doc.cell, lv, loaded.place.type);
+    game_set_out(g, doc.cell);
+    game_set_cell(g, doc.cell, 0);
+    game_set_phase(g, PHASE_PLACE);
+    game_set_entered(g, 0);
+    bay_fill(g, doc.end.pre_bay);
+    for (let k = 0; k < 3; k++) hold_set_mat(g.hold, k, g.hold.mat[k] + [doc.end.inject.e, doc.end.inject.d, doc.end.inject.s][k]);
+    const counts = { ok: 0, all: 0 };
+    check_end(doc.end, g, w, (what, want, got) => { counts.all += 1; if (eq(want, got)) counts.ok += 1; else say('the end: ' + what, -1, 'end', want, got); });
+    console.log(`${path}: the end of the walk: ${counts.ok} of ${counts.all} compared with the reference`);
+  }
   const n = doc.steps.length;
   const ok = tally.tile === n && tally.light === n && tally.days === n && tally.carry === n && tally.named === n && tally.fed === n && tally.pods === n && tally.cargo === n && tally.check === n && tally.who === n && tally.slept === n && failed === 0;
   console.log(`${path}: ${doc.presses} presses: pawn tile ${tally.tile}, light ${tally.light}, days ${tally.days}, fruit in the hand ${tally.carry}, named ${tally.named}, fed ${tally.fed}, pods on the ground ${tally.pods}, in the case ${tally.cargo}, check button ${tally.check}, who is in the place ${tally.who}, who sleeps ${tally.slept} of ${n}; `

@@ -13,7 +13,8 @@ export function night_new() {
     fed_id: new Int16Array(FED_MAX),        // writer: night_fed_add, night_fed_clear. The order they were fed.
     eat: new Uint8Array(ID_MAX),            // writer: night_eat_set, night_eat_tick. Actions she still stands eating.
     woke: new Uint8Array(ID_MAX),           // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
-    confirm: -1,                            // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
+    home: new Uint8Array(ID_MAX),           // writer: night_home_set. Step 7: 1 once her pod went home in a sealed crate: the realm never makes her again.
+    confirm: -1,                           // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
 }
 
@@ -58,6 +59,11 @@ export function night_woke_take(n, id) {
   const was = n.woke[id];
   n.woke[id] = 0;
   return was;
+}
+
+// Her pod went home in the crate sealed into the Bay (the reference's sendSleepersHome).
+export function night_home_set(n, id) {
+  n.home[id] = 1;
 }
 
 export function night_set_confirm(n, pod) {

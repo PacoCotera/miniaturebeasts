@@ -8,6 +8,7 @@
 // usage: node parity/record-ref-7.mjs <seed> <start cell> <keys: comma separated> <chain: comma separated cells the rewrite has> <out.json> [options]
 import { writeFileSync } from 'node:fs';
 import { makePage } from './ref-plain.mjs';
+import { record_end, inject_hold } from './ref-end.mjs';
 
 const [seed_arg, start_arg, keys_arg, chain_arg, out, opt_arg] = process.argv.slice(2);
 const seed = Number(seed_arg);
@@ -70,42 +71,11 @@ for (const token of keys_arg.split(',').filter(Boolean)) {
     for (const k of keys) press(k);
   } else press(token);
 }
-const walked = where();
 
-// what is put in the hold just before the end
+// what is put in the hold just before the end, then the end by the page's own menu
 const inject = { e: opts.e || 0, d: opts.d || 0, s: opts.s || 0, samples: opts.samples || 0 };
-p.run(`S.exp.cargo.e += ${inject.e}; S.exp.cargo.d += ${inject.d}; S.exp.cargo.s += ${inject.s};`);
-for (let i = 0; i < inject.samples; i++) p.run(`S.exp.cargo.samples.push({ item: 'tuft', name: 'Old', lo: 1, habit: 'calm', chapter: 'coat', got: { d: 1, place: ${start} } });`);
-
-// the end by the page's own menu
-const crateOf = (c) => c && { n: c.n, e: c.e, d: c.d, s: c.s, explored: c.explored, of: c.of, turn: c.turn, pods: (c.pods || []).map((q) => ({ g: q.g, how: q.how, d: q.got ? q.got.d : null })), samples: (c.samples || []).map((q) => q.item) };
-const holdNow = () => J(`(() => { const h = caseHold(); return { e: h.e | 0, d: h.d | 0, s: h.s | 0, pods: (h.pods || []).map((q) => ({ g: q.g, how: q.how })), samples: (h.samples || []).length }; })()`);
-const can = J('canSend()');
-const end = { can, from: walked.phase, pre_hold: holdNow(), pre_bay: J('S.bay.length'), pre_exp_n: J('S.expN') };
-press('back');
-end.menu = J('menuItems().map((i) => i.id)');
-p.run(`S.ui.menuSel = menuItems().findIndex((i) => i.id === 'send')`);
-p.key('confirm');
-if (!can) {
-  end.far = J('FX.msg');
-  end.after_phase = J('S.phase');
-} else {
-  end.case_phase = J('S.phase');
-  end.branch = J('sealBranch(S.exp)');
-  end.seals = J('sealsCrate(S.exp)');
-  end.preview = J('sealPreview()');
-  end.tally = J('tallyTotals()');
-  const shown = [];
-  for (let e = 0; e <= 2000; e += 25) shown.push([e, J(`tallyShown(${JSON.stringify(end.tally)}, ${e})`)]);
-  end.shown = shown;
-  p.key('confirm');
-  end.after_phase = J('S.phase');
-  end.exp_n = J('S.expN');
-  end.report = J(`(() => { const r = S.report; return { reason: r.reason, n: r.n, days: r.days, places: r.places, habits: r.habits, waited: !!r.waited, kept: !!r.kept, empty: !!r.empty, sealed: r.sealed ? (${crateOf.toString()})(r.sealed) : null,
-    yield: r.yield ? { tier: r.yield.tier, data: r.yield.data, moments: r.yield.moments } : null }; })()`);
-  end.bay = J(`S.bay.map(${crateOf.toString()})`);
-  end.hold = holdNow();
-}
+inject_hold(p, start, inject);
+const end = record_end(p);
 const doc = { about: 'a step 7 replay recorded on the reference game (commit f901589fb) through its own act()', seed, start, chain, options: opts, inject, keys: steps.map((s) => s.key), steps, end };
 writeFileSync(out, JSON.stringify(doc));
-console.log(JSON.stringify({ out, presses: steps.length, can, branch: end.branch, tally: end.tally, after: end.after_phase, bay: end.bay && end.bay.length, report: end.report && { n: end.report.n, places: end.report.places, days: end.report.days } }));
+console.log(JSON.stringify({ out, presses: steps.length, can: end.can, branch: end.branch, tally: end.tally, after: end.after_phase, bay: end.bay && end.bay.length, report: end.report && { n: end.report.n, places: end.report.places, days: end.report.days } }));

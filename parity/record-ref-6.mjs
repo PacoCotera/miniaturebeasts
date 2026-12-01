@@ -3,9 +3,10 @@
 // The place keeps its bushes and the Loikas named in LOIKAS (the realm's Loika list stays whole so names are the realm's; the others are put out of the place, in a cave, and out of the turn's roaming).
 // After each press it records the pawn and the clock, the message, what the check button says, who is named and fed, the pods lying in the place and in the case (and whose they are), and every Loika's tile and state.
 // usage: node parity/record-ref-6.mjs <seed> <cell> <loikas: id,id> <program> <out.json> [spent at the start]
-//   program: parts joined with +: keys:<comma list> | pick | feed:<id> | wait:<spent> | takeup:<id> | dawn:<presses> | shuttle:<n>
+//   program: parts joined with +: keys:<comma list> | pick | feed:<id> | wait:<spent> | takeup:<id> | dawn:<presses> | shuttle:<n> | end[:<e>:<d>:<s>] (step 7: ends the expedition by the page's menu, supplies put in the hold first; the BAY environment variable seals that many crates beforehand)
 import { writeFileSync } from 'node:fs';
 import { makePage } from './ref-plain.mjs';
+import { record_end, inject_hold } from './ref-end.mjs';
 
 const [seed_arg, cell_arg, loikas_arg, program, out, spent_arg] = process.argv.slice(2);
 const seed = Number(seed_arg);
@@ -14,7 +15,9 @@ const keep = loikas_arg.split(',').filter(Boolean).map(Number);
 const spent0 = Number(spent_arg || 0);
 
 const p = makePage({ console: 'silent' });
-p.run(`newWorld(${seed}); startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false;`);
+p.run(`newWorld(${seed});`);
+for (let k = 1; k <= Number(process.env.BAY || 0); k++) p.run(`S.bay.push({ id: 'pre${k}', n: ${k}, turn: 0, at: 0, e: ${k}, d: 0, s: 1, pods: [], met: [], explored: 0, of: 0, lines: [], world: { v: 1, turn: 0, ev: [] } }); S.expN = ${k + 1};`);
+p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false;`);
 p.run(`{ const lay = layout(String(${cell})); lay.feats.splice(0, lay.feats.length, ...lay.feats.filter((f) => f.kind === 'b')); S.pods.length = 0;
   for (const w of S.cr) if (w.c !== ${cell} || !${JSON.stringify(keep)}.includes(w.id)) w.cv = 1; indexCreatures(); }`);
 p.run(`S.day.spent = ${spent0}; enterPatch(); S.exp.fog = null; S.exp.storm = null;`);
@@ -110,6 +113,7 @@ function shuttle_until(done) {
   }
 }
 
+let end_rec = null;
 const parts = program.split('+');
 for (const part of parts) {
   if (part.startsWith('keys:')) for (const k of part.slice(5).split(',')) press(k);
@@ -142,10 +146,15 @@ for (const part of parts) {
   } else if (part.startsWith('shuttle:')) {
     const n = Number(part.slice(8)), base = steps.length;
     shuttle_until(() => steps.length >= base + n);
+  } else if (part === 'end' || part.startsWith('end:')) {
+    const [, e = 0, d = 0, s = 0] = part.split(':');
+    inject_hold(p, cell, { e: Number(e), d: Number(d), s: Number(s), samples: 0 });
+    end_rec = record_end(p);
+    end_rec.inject = { e: Number(e), d: Number(d), s: Number(s) };
   } else throw new Error('program part ' + part);
 }
 
-const doc = { about: 'a step 6 replay recorded on the reference game (commit f901589fb) through its own act(): a Loika fed from the hand, her pod at night, taking her up or leaving her, first light',
+const doc = { ...(end_rec ? { end: end_rec } : {}), about: 'a step 6 replay recorded on the reference game (commit f901589fb) through its own act(): a Loika fed from the hand, her pod at night, taking her up or leaving her, first light',
   seed, cell, loikas: keep, program, start: { x: start.x, y: start.y, dir: start.dir, spent: start.spent, named: start.named, fed: start.fed, pods: start.pods, cargo: start.cargo, hold: start.hold, cr: start.cr }, presses: steps.length, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];

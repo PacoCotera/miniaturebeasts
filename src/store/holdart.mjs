@@ -27,6 +27,11 @@ export function holdart_load(rec) {
     art.pod_one.push(one);
     art.pod_two.push(two);
   }
+  const lid = rec.crates ? pic_load(rec.crates.lid) : null;   // step 7: the sealed crate's pictures
+  const icon = rec.crates ? pic_load(rec.crates.icon) : null;
+  if (!lid || !icon) { out.err = HOLDART_ERR_SIZE; return out; }
+  art.crate_lid = lid;
+  art.crate_icon = icon;
   out.art = art;
   return out;
 }

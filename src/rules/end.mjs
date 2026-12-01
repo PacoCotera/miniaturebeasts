@@ -6,8 +6,11 @@ import {
   PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, GROUND_TIER, EV_ENDED, MSG_END_FAR,
   WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/end.mjs';
+import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp } from '../state/game.mjs';
-import { hold_clear } from '../state/hold.mjs';
+import { hold_clear, hold_pod_take, podw_put_her, podw_set_night } from '../state/hold.mjs';
+import { night_home_set } from '../state/night.mjs';
+import { free_around } from './night.mjs';
 import { bay_seal, report_set } from '../state/bay.mjs';
 import { realm_start_index } from '../store/realm.mjs';
 import { world_slot } from '../store/world.mjs';
@@ -56,9 +59,10 @@ export function end_hold_empty(h) {
   return h.mat[0] === 0 && h.mat[1] === 0 && h.mat[2] === 0 && h.pod_n === 0 && h.sample_n === 0 ? 1 : 0;
 }
 
-function night_pod(h) {
-  for (let i = 0; i < h.pod_n; i++) if (h.pod_night[i] !== 0) return 1;
-  return 0;
+// The place in the case of the sleeper's pod (the reference's isNightPod: a Loika's pod that slept through the night), or -1.
+export function end_sleeper(h) {
+  for (let i = 0; i < h.pod_n; i++) if (h.pod_loika[i] !== NO_LOIKA) return i;
+  return -1;
 }
 
 // What End does with the hold (the reference's sealBranch). Nothing has been dug yet (the burrows are a later step's), so only a walk into a place counts as exploring.
@@ -66,7 +70,7 @@ export function end_branch(g) {
   if (end_places(g) === 0) return END_NOTHING;
   if (end_hold_empty(g.hold)) return END_EMPTY;
   if (g.bay.n >= BAY) return END_FULL;
-  return night_pod(g.hold) ? END_NIGHT : END_SEAL;
+  return end_sleeper(g.hold) >= 0 ? END_NIGHT : END_SEAL;
 }
 
 // The tally draws only where End seals a crate.
@@ -129,8 +133,32 @@ function walk_tier(g, w) {
 
 const counts = { found: 0, total: 0 };
 
+// The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from the reach view at her bed. She wakes there at first light.
+function leave_sleeper(g, w) {
+  const at = end_sleeper(g.hold);
+  if (at < 0) return;
+  const id = g.hold.pod_loika[at];
+  const p = g.pod_of[g.slot];
+  let x = g.hold.pod_bx[at];
+  let y = g.hold.pod_by[at];
+  if (g.phase === PHASE_PLACE) {
+    const free = free_around(g, w.lv[g.slot], g.x, g.y);
+    x = free >= 0 ? free % 64 : g.x;
+    y = free >= 0 ? (free / 64) | 0 : g.y;
+  }
+  podw_put_her(p, x, y, g.hold.pod_ground[at], HOW_NIGHT, id, g.hold.pod_bx[at], g.hold.pod_by[at]);
+  podw_set_night(p, p.n - 1, g.days);
+  hold_pod_take(g.hold, at);
+}
+
+// The sleeper's pod goes home in the crate: the realm never makes her again (the reference's sendSleepersHome).
+function sleeper_home(g) {
+  const at = end_sleeper(g.hold);
+  if (at >= 0) night_home_set(g.night, g.hold.pod_loika[at]);
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an empty hold seals none; a full Bay keeps the finds in the hold; else the hold
-// goes into the next place of the Bay as one crate. The world's turn at the night's end and the pods that slept through it are step 6's: the hooks are the crate's pod_night and the branch END_NIGHT.
+// goes into the next place of the Bay as one crate. A Loika's pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
 export function end_run(g, w) {
   game_events_clear(g);
   game_msg_clear(g);
@@ -142,7 +170,7 @@ export function end_run(g, w) {
   const tier = walk_tier(g, w);
   game_set_phase(g, PHASE_SEALED);
   if (places === 0 && g.days === 0) {   // nothing explored and no night passed: the world waits, the finds stay in the hold, the expedition's number holds
-    report_set(g.report, REP_WAITED, n, days, places, g.habits, tier, 0, 0, -1);
+    report_set(g.report, REP_WAITED, n, days, places, g.habits, tier, 0, g.moments, -1);
     game_emit(g, EV_ENDED, branch, -1);
     return branch;
   }
@@ -150,14 +178,17 @@ export function end_run(g, w) {
   let kind = REP_EMPTY;
   let sealed = -1;
   if (end_hold_empty(g.hold)) kind = REP_EMPTY;
-  else if (g.bay.n >= BAY) kind = REP_KEPT;
-  else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
+  else if (g.bay.n >= BAY) {
+    kind = REP_KEPT;
+    leave_sleeper(g, w);
+  } else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
     reach_counts(g, w, counts);
+    sleeper_home(g);
     sealed = bay_seal(g.bay, g.hold, n, counts.found, counts.total);
     hold_clear(g.hold);
     kind = REP_SEALED;
   }
-  report_set(g.report, kind, n, days, places, g.habits, tier, 0, 0, sealed);
+  report_set(g.report, kind, n, days, places, g.habits, tier, 0, g.moments, sealed);
   game_emit(g, EV_ENDED, branch, sealed);
   return branch;
 }

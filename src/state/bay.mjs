@@ -3,6 +3,7 @@
 import { BAY } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { REP_NONE } from '../data/end.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 // The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, and how much of the reach the walk explored. Crate i holds pods at i * POD_MAX and samples at i * SAMPLE_MAX.
 export function bay_new() {
@@ -16,7 +17,7 @@ export function bay_new() {
     pod_ground: new Uint8Array(BAY * POD_MAX),          // writer: bay_seal
     pod_how: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
     pod_day: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
-    pod_night: new Uint8Array(BAY * POD_MAX),           // writer: bay_seal. The hook of step 6: the night pod's mark travels with its pod (0 until step 6 makes one).
+    pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),   // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate (step 6).
     sample_n: new Uint8Array(BAY),                      // writer: bay_seal
     sample_item: new Uint8Array(BAY * SAMPLE_MAX),      // writer: bay_seal
     sample_from: new Int16Array(BAY * SAMPLE_MAX),      // writer: bay_seal
@@ -35,7 +36,7 @@ export function bay_seal(b, h, num, explored, of) {
     b.pod_ground[at * POD_MAX + i] = h.pod_ground[i];
     b.pod_how[at * POD_MAX + i] = h.pod_how[i];
     b.pod_day[at * POD_MAX + i] = h.pod_day[i];
-    b.pod_night[at * POD_MAX + i] = h.pod_night[i];
+    b.pod_loika[at * POD_MAX + i] = h.pod_loika[i];
   }
   b.sample_n[at] = h.sample_n;
   for (let i = 0; i < h.sample_n; i++) {

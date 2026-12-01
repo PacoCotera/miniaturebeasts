@@ -41,7 +41,7 @@ test('the branch follows what was explored, what is held and how full the Bay is
   hold_set_mat(g.hold, 0, 1);
   assert.equal(end_branch(g), END_SEAL);
   hold_pod_put(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
-  g.hold.pod_night[0] = 1;
+  g.hold.pod_loika[0] = 5;
   assert.equal(end_branch(g), END_NIGHT);
   for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, i + 1, 0, 0);
   assert.equal(end_branch(g), END_FULL);
