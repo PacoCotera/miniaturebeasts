@@ -105,7 +105,7 @@ function back_words(st) {
 
 // The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts); every other line is mist throughout.
 function line_set(st, land) {
-  const in_place = st.phase === PHASE_PLACE && !st.edge;
+  const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
   line_show(ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '');
 }
 

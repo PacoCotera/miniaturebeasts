@@ -83,7 +83,7 @@ test('the window is six tiles to either side and seven up or down, edge included
   assert.equal(her_screen(g), 9);
 });
 
-test('the list\'s order decides between two named Loikas in sight', () => {
+test('the nearest decides between two named Loikas in sight (the reference screenLoika; the first of the list on a tie)', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_cell(g, 196, 196);
@@ -94,7 +94,7 @@ test('the list\'s order decides between two named Loikas in sight', () => {
   g.night.named[41] = 1;
   assert.equal(her_screen(g), 41);
   g.night.named[40] = 1;
-  assert.equal(her_screen(g), 40);                    // both named: the first of the list, not the nearest
+  assert.equal(her_screen(g), 41);                    // both named: the nearest, not the first of the list
 });
 
 test('at night only a Loika within the lamp (three tiles and a half) is in sight', () => {

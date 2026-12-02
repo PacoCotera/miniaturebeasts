@@ -2,6 +2,9 @@
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
+import { SP_LOIKA } from '../data/hold.mjs';
+import { dock_known_has } from '../state/dock.mjs';
+import { her_screen } from './her-screen.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
@@ -35,7 +38,8 @@ export function status_new() {
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
-    mark_x: -1, mark_y: -1,                    // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
+    wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
+    mark_x: -1, mark_y: -1,                  // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
   };
 }
 
@@ -67,4 +71,6 @@ export function status_fill(out, g, lv, w = null) {
   out.part = day_part(g.spent);
   out.level = day_level(g.spent);
   goal_fill(out, g);
+  const her = her_screen(g, lv);
+  out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;
 }

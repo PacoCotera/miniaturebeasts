@@ -5,6 +5,7 @@ export const WORD_CHECK_PICK = 'Pick up the fruit';
 export const WORD_CHECK_VEILED = 'Veiled · Call to see';
 export const WORD_CHECK_FULL = 'Hands full';
 export const WORD_NOTHING_SEEN = 'nothing in sight to take';
+export const WORD_WILD_KIND = 'a wild Loika';   // after a met Loika's name while her kind is not yet identified (the reference's WORDS.ease.wildKind)
 export const WORD_EXPLORED = 'explored';
 export const WORD_NOTHING_LEFT = 'nothing left to take';
 export const WORD_FRUIT = 'fruit';
