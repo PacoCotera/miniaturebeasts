@@ -14,6 +14,10 @@ import { veil_cover_load, VEIL_OK } from './render/veil.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
 import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { WIND_DIRS } from './data/wind.mjs';
+import { WIND_MARK_SIZE } from './data/look.mjs';
+
+const YELLOW_NO = 42;   // the bolt's yellow in the walk art's palette
 import { faceart_load, FACEART_OK } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
 import { cardart_load, CARDART_OK } from './store/cardart.mjs';   // the dusk, night and dawn cards
 import { CARD_NAMES } from './data/cards.mjs';
@@ -49,7 +53,11 @@ export function face_images(module, loaded) {
 // The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0 is nothing.
 export function pod_image(module, loaded, scene) {
   const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
-  const pal = loaded.art.palette;
+  return { dsc: palette_image(module, loaded.art.palette, pic), w: pic.w, h: pic.h };
+}
+
+// A picture of palette numbers as an image in the module's memory (0 is nothing): its image descriptor handle.
+function palette_image(module, pal, pic) {
   const bgra = new Uint8Array(pic.w * pic.h * 4);
   for (let k = 0; k < pic.w * pic.h; k++) {
     const c = pic.pixels[k];
@@ -59,7 +67,22 @@ export function pod_image(module, loaded, scene) {
     bgra[k * 4 + 2] = pal[c * 3];
     bgra[k * 4 + 3] = 255;
   }
-  return { dsc: platform_image(module, pic.w, pic.h, bgra), w: pic.w, h: pic.h };
+  return platform_image(module, pic.w, pic.h, bgra);
+}
+
+// The bottom line's conditions pictures: the bolt in yellow and cream, the fog's mark, the four wind marks (image descriptor handles) and the bolt's yellow as a colour number 0xRRGGBB.
+export function cond_images(module, loaded, scene) {
+  const pal = loaded.art.palette;
+  const wind = [];
+  for (let d = 0; d < WIND_DIRS; d++) wind.push(platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d]));
+  const yellow = (pal[YELLOW_NO * 3] << 16) | (pal[YELLOW_NO * 3 + 1] << 8) | pal[YELLOW_NO * 3 + 2];
+  return {
+    bolt: palette_image(module, pal, scene.wart.bolt_yellow),
+    cream: palette_image(module, pal, scene.wart.bolt_cream),
+    fog: palette_image(module, pal, scene.wart.fog_mark),
+    wind,
+    yellow,
+  };
 }
 
 function check(err, what) {

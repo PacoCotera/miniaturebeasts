@@ -44,6 +44,11 @@ function middle_pick(forms, room) {
   return middle_cut(forms[forms.length - 1], room);
 }
 
+// The middle that fits the room: '' with no forms.
+function middle_for(forms, room) {
+  return forms.length > 0 ? middle_pick(forms, room) : '';
+}
+
 // The left part: returns where the divider's side starts. With no words for the check button the arrow stands first. dim: the check words are stone, not bone (the reference's dimmed ✓).
 function line_left(rec, ok, back, dim) {
   let x = PAD;
@@ -75,15 +80,20 @@ function line_left(rec, ok, back, dim) {
 
 // The whole line. ok, back: words ('' for none); forms: the middle's candidates, longest first (empty list: no middle, no divider); head: the first part of the middle that is mist while the rest is fog
 // ('' or null: the whole middle is mist). The divider is drawn only when the middle has words.
-export function line_show(rec, ok, back, dim, forms, head) {
+// The conditions section at the right (ui/cond-line.mjs) takes the room from its divider: sep_a is where that divider stands with the wind's words, sep_b without them (SCREEN_W when no section stands). The
+// words stay only when the middle that fits is the same either way (the reference's lineCtx); returns 1 then, else 0.
+export function line_show(rec, ok, back, dim, forms, head, sep_a = SCREEN_W, sep_b = SCREEN_W) {
   const x_end = line_left(rec, line_ok_cut(ok), back, dim);
   const mx = x_end + PAD + 1 + PAD;
-  const r = forms.length > 0 ? middle_pick(forms, SCREEN_W - PAD - mx) : '';
+  const r_b = middle_for(forms, sep_b - PAD - mx);
+  const r_a = middle_for(forms, sep_a - PAD - mx);
+  const word = r_a === r_b ? 1 : 0;
+  const r = word === 1 ? r_a : r_b;
   if (r.length === 0) {
     lv.obj_set_pos(rec.sep, 0, LINE_H);
     lv.label_set_text(rec.mid_a, '');
     lv.label_set_text(rec.mid_b, '');
-    return;
+    return word;
   }
   const split = head !== null && head !== '';
   const a = split ? (r.startsWith(head) ? head : '') : r;
@@ -93,4 +103,5 @@ export function line_show(rec, ok, back, dim, forms, head) {
   lv.label_set_text(rec.mid_b, b);
   lv.obj_set_pos(rec.mid_a, mx, TEXT_Y);
   lv.obj_set_pos(rec.mid_b, mx + (a.length > 0 ? type_w(a, 1) + 2 : 0), TEXT_Y);
+  return word;
 }

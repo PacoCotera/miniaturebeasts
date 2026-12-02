@@ -13,8 +13,7 @@ import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
-import { peek_line_show } from './peek-line.mjs';
-import { WIND_NONE } from '../data/wind.mjs';
+import { cond_line_show, cond_line_sep } from './cond-line.mjs';
 import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
 } from './parts.mjs';
@@ -35,6 +34,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, band: 0, band_text: 0, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0,
+  sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
 
 // The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel it draws after the pods).
@@ -106,12 +106,15 @@ function back_words(st) {
 // The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts); every other line is mist throughout.
 function line_set(st, land) {
   const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
-  line_show(ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '');
+  ui.sep_a = cond_line_sep(st.wx, 1);
+  ui.sep_b = cond_line_sep(st.wx, 0);
+  const word = line_show(ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '', ui.sep_a, ui.sep_b);
+  cond_line_show(st.wx, word, 0, 0);
 }
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
 export function screen_line_set(ok, back, dim, forms) {
-  line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '');
+  line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '', ui.sep_a, ui.sep_b);   // the conditions the screen under it showed still stand
 }
 
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
@@ -153,20 +156,21 @@ export function message_show(text, foot, band) {
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word, lower case. foot: the screen y of the foot of the explorer's tile, or a
 // -1 when he is not in a place. goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
-  peek_line_show(WIND_NONE);
   daystrip_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
   message_show(type_clean(lines_message(st, land)), foot, band);
 }
 
-// The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the wind): the top bar as it stands; wind: the heading (data/wind.mjs).
-export function screen_peek(st, wind) {
+// The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the conditions): the top bar as it stands.
+export function screen_peek(st) {
   daystrip_show(st);
   band_show(st, 0);
-  line_show(ui.row, '', '', false, [], '');
+  ui.sep_a = cond_line_sep(st.wx, 1);
+  ui.sep_b = cond_line_sep(st.wx, 0);
+  const word = line_show(ui.row, '', '', false, [], '', ui.sep_a, ui.sep_b);
   message_show('', -1, 0);
-  peek_line_show(wind);
+  cond_line_show(st.wx, word, 0, 0);
 }
 
 // The screen object the other faces of the Companion (the Case) add their own objects to.

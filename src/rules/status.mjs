@@ -12,6 +12,7 @@ import { idle_way } from './idle.mjs';
 import { day_part, day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
+import { conditions_new } from './conditions.mjs';
 
 const scan = left_new();
 
@@ -39,7 +40,8 @@ export function status_new() {
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
     wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
-    mark_x: -1, mark_y: -1,                  // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
+    wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
+    mark_x: -1, mark_y: -1,                // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
   };
 }
 

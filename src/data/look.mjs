@@ -23,6 +23,15 @@ export const WIND_WORD_DX = 26;        // the words' left, from the section's co
 export const WIND_MARK_BOX = 22;       // the mark's room: its left and the mark (the reference's 22 + the word's 4 gap)
 export const WIND_WORD_GAP = 4;
 
+// The bottom line's conditions section (the reference's drawWx and lineCtx): bolts a step apart, each way arrow a gap after them, the fog's mark with its arrow, then the wind. Pixels of the section from its content edge.
+export const COND_BOLT_STEP = 13;      // one bolt's room
+export const COND_ARROW_STEP = 20;     // the band's arrow and the gap after it, where the bolts' part ends
+export const COND_ARROW_GAP = 8;       // the gap after an arrow and between the parts
+export const COND_BOLT_DY = 1;         // the bolts' top under the section's top (10 under the line's top)
+export const COND_FOG_DY = 3;          // the fog mark's top
+export const COND_FOG_ARROW_DX = 14;   // the fog arrow's left from the fog mark's left
+export const COND_BLINK_MS = 400;      // the peak's bolts turn cream every other 400 ms
+
 // The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike
 // mark is a ground decal, drawn before the sprites. The pictures' own offsets (a stone's foot on the tile's foot row) come with them (baked/pieces-art.json).
 export const PIECE_BOX_DX = 8;            // the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces below are measured from there

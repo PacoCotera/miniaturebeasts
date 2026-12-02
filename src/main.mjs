@@ -1,14 +1,14 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { SET_OK } from './store/set.mjs';
-import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read } from './main-load.mjs';
+import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images } from './main-load.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
 import { screen_press } from './main-keys.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { game_new } from './state/game.mjs';
+import { game_new, game_msg_clear } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { expedition_status } from './rules/expedition.mjs';
@@ -51,10 +51,8 @@ import { veil_new, veil_make } from './render/veil.mjs';
 import { light_set } from './render/light.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
-import { wind_at } from './rules/wind.mjs';
-import { peek_line_build } from './ui/peek-line.mjs';
-import { WIND_DIRS } from './data/wind.mjs';
-import { WIND_MARK_SIZE } from './data/look.mjs';
+import { conditions_fill } from './rules/conditions.mjs';
+import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import {
   platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
   platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -64,6 +62,7 @@ import {
   APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
 } from './data/walk.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
+import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { panview_draw } from './render/panview.mjs';
 import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil } from './main-fx.mjs';   // effects and sounds
 
@@ -87,6 +86,7 @@ const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null,
 scene.fx = fxs.fx;   // the effects' record (render/fx.mjs), its clock and motion are set before each draw
 scene.now = 0;
 scene.motion = 1;
+const name_timer = name_timer_new();   // the place's name in the message line runs out (input/name-timer.mjs)
 const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
@@ -148,7 +148,8 @@ function pawn_foot() {
 function peek_redraw() {
   peek_fill(peek_items, game, held.lv[game.slot]);
   peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items);
-  screen_peek(status, wind_at(rec.seed, game.cell, status.part));
+  conditions_fill(status.wx, game, rec.seed, status.part);
+  screen_peek(status);
 }
 
 // The walk or the map in the view, with the screen's words.
@@ -171,6 +172,7 @@ function view_redraw() {
 
 function view_paint() {
   expedition_status(status, game, held);
+  conditions_fill(status.wx, game, rec.seed, status.part);
   screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
   status.send = end_can_send(game);
   if (faces_show(game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
@@ -408,7 +410,8 @@ async function game_start() {
   const hud = hud_images(lvgl, loaded);
   screen_build(view.image, hud, day_images(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
-  peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(lvgl, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
+  const cond = cond_images(lvgl, loaded, scene);   // the bolts, the fog's mark, the wind's marks and the bolt's yellow, for the bottom line's right end
+  cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
   menu_build();
@@ -465,6 +468,11 @@ async function boot() {
       if (cargo_is_end() && end_tally_running(now) === 1) view_redraw();
       else if (fx_frame(game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
       pan_frame(now);
+      cond_line_blink(now, 1 - platform_reduced_motion());
+      if (name_timer_tick(name_timer, game.msg_kind, now) === 1) {
+        game_msg_clear(game);
+        view_redraw();
+      }
     } else boot_progress(load_prog);
     frame(now);
   });
