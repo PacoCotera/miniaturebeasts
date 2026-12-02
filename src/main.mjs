@@ -1,7 +1,10 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { SET_OK } from './store/set.mjs';
-import { hud_images, day_images, load_files, set_fetch } from './main-load.mjs';
+import { hud_images, day_images, load_files, set_fetch, build_read } from './main-load.mjs';
+import {
+  boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
+} from './main-boot.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
@@ -20,7 +23,7 @@ import { save_new } from './store/save/record.mjs';
 import { save_convert } from './store/save/convert.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './store/save/leftout.mjs';
-import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
+import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { FEAT_SLAB } from './data/hold.mjs';
 import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
@@ -205,7 +208,8 @@ function end_case_press(action) {
 // open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open.
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || !ready || peeking) return;   // while the place is peeked at, the other keys are consumed
+  if (action === 0 || boot_press(action) === 1) return;   // the wait, a failure or a notice takes the key (main-boot.mjs)
+  if (!ready || peeking) return;   // while the place is peeked at, the other keys are consumed
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return; }   // the page's Dock control: the seat, not a walk
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   if (menu_is_open()) menu_press(action);
@@ -224,7 +228,7 @@ function dock_changed() {
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !peeking ? 1 : 0;
+  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -237,6 +241,7 @@ function hold_set(on) {
 // A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may go on, 0 when it stops: the step was refused (the arrow held against it is the edge
 // peek, the view slides that way: input/pan.mjs), or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow as a press every time.
 function arrow_step(key, mode) {
+  if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!ready || peeking) return 0;
   const watch = hold_can();
   const cell = game.cell;
@@ -307,39 +312,57 @@ function record_new(seed) {
   return record;
 }
 
-// The page opens on what this browser kept of the last game, if it reads; else on a new game. A game that does not read is kept as it is,
-// beside.
+const OPEN_PLAY = 0;
+const OPEN_NEWER = 1;
+const OPEN_BROKEN = 2;
+
+// The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer page, or one that cannot be shown, is never touched: the failure screen says
+// so (main-boot.mjs) and a new world starts only when he has chosen it twice, the old save copied whole beside. Returns OPEN_*.
 async function boot_game() {
   const text = platform_store_get(STORE_KEY);
   if (text !== null) {
     const back = codec_read(text);
-    if (back.err === SAVE_OK && await game_begin(back.record.seed, back.record) === '') {
-      const line = platform_store_get(NOTE_KEY);
-      platform_say('leftout', line === null ? '' : line);
-      return;
-    }
-    platform_store_set(STORE_KEY + '.unread', text);
-    platform_store_remove(NOTE_KEY);
-    platform_say('leftout', WORD_STORED_UNREAD);
+    if (back.err === SAVE_ERR_NEWER) return OPEN_NEWER;
+    if (back.err !== SAVE_OK || await game_begin(back.record.seed, back.record) !== '') return OPEN_BROKEN;
+    const line = platform_store_get(NOTE_KEY);
+    platform_say('leftout', line === null ? '' : line);
+    return OPEN_PLAY;
   }
   const why = await game_begin(SET_NEW_SEED, record_new(SET_NEW_SEED));
   if (why !== '') throw new Error('the new game does not start: ' + why);
+  return OPEN_PLAY;
+}
+
+// A new game after a save was kept aside (the failure screen's second ✓).
+async function new_world() {
+  platform_store_remove(NOTE_KEY);
+  platform_say('leftout', WORD_STORED_UNREAD);
+  const why = await game_begin(SET_NEW_SEED, record_new(SET_NEW_SEED));
+  if (why !== '') throw new Error('the new game does not start: ' + why);
+  await game_start();
 }
 
 // An old save of his, as the text of the file he picked: converted (read-only, the file is never written), the game started from it, kept
 // as the page's own game, and one line says what was left out.
 async function open_old(text) {
+  if (!ready || boot_active() === 1) return;
   let old = null;
   try { old = JSON.parse(text); } catch (e) { old = null; }
   if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
   const out = save_convert(old, Date.now());
-  if (out.err !== SAVE_OK) { platform_say('leftout', SAVE_WORDS[out.err]); return; }
-  const why = await game_begin(out.record.seed, out.record);
+  if (out.err !== SAVE_OK) {
+    platform_say('leftout', SAVE_WORDS[out.err]);
+    if (out.err === SAVE_ERR_RESET) boot_reset_notice();   // a version the reference resets: its release notice comes up
+    return;
+  }
+  let why = '';
+  try { why = await game_begin(out.record.seed, out.record); } catch (e) { why = e.message; }
   if (why !== '') { platform_say('leftout', why); return; }
   const line = leftout_line(out.record, out.dropped, held);
   platform_say('leftout', WORD_OPENED + line);
   platform_store_set(NOTE_KEY, WORD_OPENED + line);
   dock_changed();
+  boot_say(WORD_OPENED + line);   // what was left out, where the reference puts its notice
 }
 
 // The pad's buttons and the codes they send.
@@ -347,29 +370,52 @@ const PAD_KEYS = {
   up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM, case: KEY_CASE, back: KEY_BACK,
 };
 
-async function boot() {
-  const module = await platform_load();
-  view = platform_view(module, VIEW_W, VIEW_H);
-  await load_files(loaded, scene);
-  await boot_game();
+let lvgl = null;   // the module, for the pictures the screens are made of
+const load_prog = { part: '', done: 0 };
+
+// The game is on: its screen, its pictures, the keys it takes. Called when a game stands in `game` and the files are read, at the start or after a save was kept aside.
+async function game_start() {
   palette_set(loaded.art.palette);
-  const hud = hud_images(module, loaded);
-  screen_build(view.image, hud, day_images(module, loaded));
-  peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
+  const hud = hud_images(lvgl, loaded);
+  screen_build(view.image, hud, day_images(lvgl, loaded));
+  peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(lvgl, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
   cargo_build(hud);
   menu_build();
   end_build(hud);
   view_redraw();
-  const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
-    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
-  platform_file_text(document.getElementById('open-save'), open_old);
-  // the tally counts up on the clock, the edge peek slides on it
-  platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); pan_frame(now); frame(now); });
+  boot_game_on();
   ready = true;
   await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
   platform_expose(look_state, test_tools());
   document.body.dataset.ready = '1';
+}
+
+// What follows the files: the game's own open (a failure screen when the save is not to be played).
+async function boot_after_files() {
+  let how = OPEN_PLAY;
+  try { how = await boot_game(); } catch (e) { boot_failed('places', e.message); return; }   // the places of the save's seed did not come
+  if (how === OPEN_NEWER) boot_newer();
+  else if (how === OPEN_BROKEN) boot_broken(STORE_KEY);
+  else await game_start();
+}
+
+async function boot() {
+  lvgl = await platform_load();
+  view = platform_view(lvgl, VIEW_W, VIEW_H);
+  boot_open(lvgl, { new_world });   // the wait is up before any file is read
+  const frame = platform_screen(lvgl, document.getElementById('screen'), SCREEN_W, SCREEN_H);
+  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
+    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
+  platform_file_text(document.getElementById('open-save'), open_old);
+  // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
+  platform_frames((now) => {
+    boot_frame(now);
+    if (ready) { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); pan_frame(now); } else boot_progress(load_prog);
+    frame(now);
+  });
+  boot_build_set(await build_read());
+  try { await load_files(loaded, scene, load_prog); } catch (e) { boot_failed(load_prog.part, e.message); return; }
+  await boot_after_files();
 }
 
 // The slabs of the place in play as [x, y, what is left] each, where they lie now.

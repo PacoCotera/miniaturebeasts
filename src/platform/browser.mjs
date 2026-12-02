@@ -29,16 +29,38 @@ export function platform_image(module, w, h, bgra) {
   return module._plat_image_make(w, h, data);
 }
 
+// The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch meadow.json"), the failure screen's detail line.
+async function reply_get(url) {
+  const file = url.slice(url.lastIndexOf('/') + 1);
+  let reply = null;
+  try { reply = await fetch(url); } catch (e) { throw new Error('Failed to fetch ' + file); }
+  if (!reply.ok) throw new Error('Failed to fetch ' + file + ' (' + reply.status + ')');
+  return reply;
+}
+
 export async function platform_fetch(url) {
-  const reply = await fetch(url);
-  if (!reply.ok) throw new Error('fetch ' + url + ': ' + reply.status);
+  const reply = await reply_get(url);
   return new Uint8Array(await reply.arrayBuffer());
 }
 
 export async function platform_fetch_json(url) {
-  const reply = await fetch(url);
-  if (!reply.ok) throw new Error('fetch ' + url + ': ' + reply.status);
+  const reply = await reply_get(url);
   return reply.json();
+}
+
+// The address of a file beside the page.
+export function platform_page_url(name) {
+  return new URL(name, document.baseURI).href;
+}
+
+// The page starts again (what ✓ does on a screen that says reload).
+export function platform_reload() {
+  window.location.reload();
+}
+
+// Which screen the page is on, for the played test and the stills: the element's data-stage.
+export function platform_stage(name) {
+  document.body.dataset.stage = name;
 }
 
 // 16-bit colour (5-6-5) to the canvas's RGBA, one table lookup a pixel.

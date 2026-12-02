@@ -13,7 +13,7 @@ import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
 import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
 import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
-import { platform_image, platform_fetch, platform_fetch_json } from './platform/browser.mjs';
+import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
 export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 
@@ -35,41 +35,64 @@ function check(err, what) {
   if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
 }
 
+// The wait's measure: the parts load_files takes one after another and the places of the seed after them. prog = { part, done }: the part being read (the failure screen names it) and how many are read.
+export const LOAD_STEPS = 11;
+function at(prog, part) {
+  if (prog.part !== '') prog.done += 1;
+  prog.part = part;
+}
+
+// The page's own build, as the failure screens tell it: { short } from the build.json beside the page, null where there is none (a page served from the tree).
+export async function build_read() {
+  try { return { short: String((await platform_fetch_json(platform_page_url('build.json'))).commit).slice(0, 7) }; } catch (e) { return null; }
+}
+
 // What every game shares: the tile set, the art, the light. The places of a seed are loaded when a game starts (set_fetch).
-export async function load_files(loaded, scene) {
+export async function load_files(loaded, scene, prog) {
+  at(prog, 'walk table');
   const walk = baked_walk_load(await platform_fetch_json(BAKED + 'walk.json'));
   check(walk.err, 'the walk table');
   loaded.blocked = walk.blocked;
+  at(prog, 'tile set');
   const tiles = baked_tiles_load(await platform_fetch_json(BAKED + 'tiles/ninja-test.json'),
     await platform_fetch(BAKED + 'tiles/ninja-test.atlas48.bin'), await platform_fetch(BAKED + 'tiles/ninja-test.sprites48.bin'));
   check(tiles.err, 'the tile set');
+  at(prog, 'walk art');
   const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
   if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
+  at(prog, 'HUD art');
   const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
+  at(prog, 'look art');
   const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
   if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
   loaded.look = look;
+  at(prog, 'hold art');
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
   scene.hold_art = hold_art.art;
   loaded.set = tiles.set;
   loaded.art = art.art;
   // the wild Loika's pictures (and the colour the palette lacked)
+  at(prog, 'creature art');
   const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);
   if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
   loaded.art.loika = cr_art.art.loika;
   loaded.art.loika_dusk = cr_art.art.dusk;
   loaded.art.loika_night = cr_art.art.night;
+  at(prog, 'light');
   const light = light_load(await platform_fetch_json(BAKED + 'light.json'));
   if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
   scene.light = light_new(light.tables);
+  at(prog, 'veil');
   if (veil_cover_load(await platform_fetch(BAKED + 'veil-cover.bin')) !== VEIL_OK) throw new Error('the veil table is not whole');
+  at(prog, 'day strip');
   const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
   if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
   loaded.strip = strip;
   // the seeds an old save can be opened on
+  at(prog, 'seeds');
   try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }
 }
 
