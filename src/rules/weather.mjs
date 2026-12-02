@@ -43,22 +43,28 @@ export function weather_set_out(g, seed, first) {
   bank_lay(g, seed);
 }
 
-// The flash of one action: a cell under the band, not in a lull. One in FLASH_MARK marks it for the world turn; one in FLASH_LIT lights it on the map if the map did not show it.
-function flash(g, seed) {
-  const w = g.weather;
-  if (weather_lull(w)) return;
-  let n = 0;
-  for (let x = 0; x < MAP_W; x++) if (weather_covers(w, x)) n += 1;
-  if (n === 0) return;
-  const k = dice_draw_isii(seed, 'sm', g.exp_n, g.cr_acts) % n;
+// The cell the action's flash falls on (-1 for none): one cell under the band, its column drawn among the columns the band covers and its row from the map's rows; none in a lull or with no band.
+// `n` is the expedition's number and `acts` the action it is.
+export function weather_flash_cell(w, seed, n, acts) {
+  if (w.band_on === 0 || weather_lull(w)) return -1;
+  let covered = 0;
+  for (let x = 0; x < MAP_W; x++) if (weather_covers(w, x)) covered += 1;
+  if (covered === 0) return -1;
+  const k = dice_draw_isii(seed, 'sm', n, acts) % covered;
   let col = 0;
   for (let seen = 0, x = 0; x < MAP_W; x++) {
     if (!weather_covers(w, x)) continue;
     if (seen === k) col = x;
     seen += 1;
   }
-  const row = dice_draw_isii(seed, 'smy', g.exp_n, g.cr_acts) % MAP_H;
-  const cell = row * MAP_W + col;
+  return (dice_draw_isii(seed, 'smy', n, acts) % MAP_H) * MAP_W + col;
+}
+
+// The flash of one action. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if the map did not show it.
+function flash(g, seed) {
+  const w = g.weather;
+  const cell = weather_flash_cell(w, seed, g.exp_n, g.cr_acts);
+  if (cell < 0) return;
   if (dice_draw_isii(seed, 'chg', g.exp_n, g.cr_acts) % FLASH_MARK === 0) weather_mark(w, cell);
   if (dice_draw_isii(seed, 'lit', g.exp_n, g.cr_acts) % FLASH_LIT === 0) game_map_reveal(g, cell);
 }

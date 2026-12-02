@@ -10,6 +10,7 @@ import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
 import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
+import { WD_N } from '../../data/weather.mjs';
 import {
   SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
   FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
@@ -411,6 +412,23 @@ function pending_new() {
   };
 }
 
+// Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the weather of the expedition (state/weather.mjs). wx_d is the doubles: the band's x,
+// then the bank's x, y, dx, dy (the one list the codec takes finite numbers for).
+function weather_new() {
+  return {
+    wx_d: new Float64Array(WD_N),
+    wx_band_on: 0,
+    wx_band_dir: 0,
+    wx_band_t: 0,
+    wx_bank_on: 0,
+    wx_bank_at: 0,
+    wx_marks: new Uint8Array(MAP_CELLS),
+    wx_trip: 0,
+    wx_had: 0,
+    wx_anchor: -1,
+  };
+}
+
 // The sub-records in the order the fields were always written, so a save's text is the same as before the split.
 export function save_new() {
   return {
@@ -418,6 +436,6 @@ export function save_new() {
     ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
-    ...dock_new(), ...pending_new(),
+    ...dock_new(), ...pending_new(), ...weather_new(),
   };
 }

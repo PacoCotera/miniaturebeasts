@@ -8,6 +8,7 @@ import { save_new } from '../store/save/record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
 import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
+import { conv_weather } from './convert_weather.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 
 const U32 = 4294967295;
@@ -37,7 +38,7 @@ function conv_realm(sc, rec, s) {
   if (s.day && typeof s.day === 'object') {
     rec.day_spent = scan_int(sc, s.day.spent, 0, I32_MAX, 0);
     rec.day_camps = scan_int(sc, s.day.camps, 0, I32_MAX, 0);
-    scan_keys(sc, 'day', s.day, ['spent', 'camps']);
+    scan_keys(sc, 'day', s.day, ['spent', 'camps', 'pend']);   // pend: its storm cells are conv_weather's, the rest of it is counted there
   }
 }
 
@@ -55,7 +56,7 @@ function conv_region(sc, rec, s) {
   map_seen(sc, rec, m.seen || { rev: [], been: [], into: [], walked: {}, tile: {} });
   map_creatures(sc, rec, m.cr);
   map_cells(sc, rec, m.cells || {});
-  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods']);
+  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos']);   // lastPos: the weather's anchor (convert_weather.mjs)
 }
 
 // Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
@@ -175,7 +176,7 @@ function conv_exp_more(sc, rec, ex, p) {
   conv_cells(sc, rec, ex);
   conv_live(sc, rec, ex.live || {});
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }
@@ -211,6 +212,7 @@ export function save_convert(old, now) {
   conv_mibis(sc, rec, s);
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);
+  conv_weather(sc, rec, s);
   conv_stock(sc, rec, s);
   scan_keys(sc, '', s, TAKEN_TOP);
   if (sc.err !== SAVE_OK) return { err: sc.err, record: null, dropped: [] };

@@ -16,7 +16,9 @@ import { status_new } from '../src/rules/status.mjs';
 import { lines_middle, lines_message, lines_check } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../src/data/walk.mjs';
-import { PHASE_PLACE } from '../src/data/expedition.mjs';
+import { PHASE_PLACE, MAP_W } from '../src/data/expedition.mjs';
+import { weather_level } from '../src/state/read-weather.mjs';
+import { weather_band_gone } from '../src/state/weather.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
@@ -36,6 +38,7 @@ const g = game_new();
 const opened = resume_open(converted.record, g, w);
 if (opened !== SAVE_OK) { console.log(JSON.stringify({ replay: replay_file.split('/').pop(), error: 'open ' + opened })); process.exit(2); }
 const st = status_new();
+if (!doc.start.wx) weather_band_gone(g.weather);   // a recording without the weather (WEATHER unset) has the reference's band switched off: the rewrite's is too, as before the weather was built
 
 const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb && !c.visit && !c.visitor;
 const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_EDGE : word === 'rim' ? WHY_RIM : word.startsWith('blocked') ? WHY_BLOCKED : -1);
@@ -87,12 +90,29 @@ function compare(at, s, base, key) {
   same('calls', at, s.calls - base.calls, g.calls);
   same('pods on the ground', at, s.pods, m.pods);
   same('pods carried', at, s.held, m.held);
+  if (s.wx) compare_wx(at, s);
   // the words
   expedition_status(st, g, w);
   const land = WORD_LAND_NAME[w.realm.land[g.cell]];
   same('check label', at, s.ok, lines_check(st));
   same('bottom line', at, strip_day(s.mid, land), lines_middle(st, land)[0]);
   same('message', at, s.msg, lines_message(st, land));
+}
+
+// The weather's own fields (a recording made with WEATHER=1 holds them as s.wx): kept apart from the fields above, so the weather-off counts do not move. For each, the first press it differs at.
+const wx_first = {};
+const wx_n = {};
+function same_wx(name, at, want, got) {
+  wx_n[name] = (wx_n[name] || 0) + 1;
+  if (JSON.stringify(want) !== JSON.stringify(got) && wx_first[name] === undefined) wx_first[name] = { press: at, reference: want, rewrite: got };
+}
+function compare_wx(at, s) {
+  const wk = g.weather;
+  same_wx('band', at, s.wx.band, wk.band_on ? [wk.d[0], wk.band_dir, wk.band_t] : null);
+  same_wx('level', at, s.wx.lvl, weather_level(wk, g.cell % MAP_W));
+  same_wx('bank', at, s.wx.bank, wk.bank_on ? [wk.d[1], wk.d[2], wk.bank_at] : null);
+  same_wx('marks', at, s.wx.marks, Array.from(wk.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0));
+  same_wx('trip', at, s.wx.trip, wk.trip);
 }
 
 const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
@@ -128,5 +148,10 @@ for (const s of doc.steps) keys[s.key] = (keys[s.key] || 0) + 1;
 const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
   places_needed: cells_needed(converted.record).size, places_held: w.n, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { n: v.n, ok: v.ok, first: v.first, pairs: v.pairs, presses: v.presses }])) };
+if (Object.keys(wx_n).length > 0) {   // judged up to the first press where the tile or the light differs: the weather's fields must be equal before it
+  const cut = Math.min(...[(fields.tile || { presses: [] }).presses[0], (fields.light || { presses: [] }).presses[0]].filter((v) => v !== undefined), Infinity);
+  summary.weather = { compared: wx_n, first_tile_or_light_press: cut === Infinity ? -1 : cut, first_differing: wx_first,
+    equal_up_to_it: Object.values(wx_first).every((d) => d.press >= cut), live_band_at_start: doc.start.wx && doc.start.wx.band ? 1 : 0, live_bank_at_start: doc.start.wx && doc.start.wx.bank ? 1 : 0 };
+}
 console.log(JSON.stringify(summary));
 process.exit(wrong_presses.size ? 1 : 0);

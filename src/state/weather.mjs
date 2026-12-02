@@ -19,7 +19,7 @@ export function weather_new() {
   };
 }
 
-// A new expedition: no band, no bank, nothing marked, no trip flag (the anchor stays).
+// A new expedition: no band, no bank, no trip flag. The anchor stays, and so do the marks: they wait for the world turn, which spends them (the reference keeps them in the day's pending list across expeditions).
 export function weather_clear(w) {
   w.d.fill(0);
   w.band_on = 0;
@@ -27,7 +27,6 @@ export function weather_clear(w) {
   w.band_t = 0;
   w.bank_on = 0;
   w.bank_at = 0;
-  w.marks.fill(0);
   w.trip = 0;
   w.had = 0;
 }

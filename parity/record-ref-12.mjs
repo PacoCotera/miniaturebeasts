@@ -23,14 +23,17 @@ const phase0 = p.run('S.phase');
 if (phase0 !== 'patch') { console.log(JSON.stringify({ out, presses: 0, not_on_foot: phase0 })); process.exit(3); }
 
 // Weather is plan step 12's second part and a save's storm is dropped on purpose: the reference's is switched off here (a flash of lightning reveals a far cell of the map).
-p.run('S.exp.storm = null; S.exp.hadStorm = true; S.exp.tripStorm = null;');
+// WEATHER=1 (weather part 1): the save's band and bank stay and each press also records them (wx), for parity/check-core-12.mjs to compare with the rewrite's.
+const weather_on = process.env.WEATHER === '1';
+if (!weather_on) p.run('S.exp.storm = null; S.exp.hadStorm = true; S.exp.tripStorm = null;');
+const wx_look = weather_on ? 'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, ex.storm.t || 0] : null, lvl: stormLevel(), bank: ex.fog ? [ex.fog.x, ex.fog.y, ex.fog.at] : null, marks: [...new Set([...Object.keys(ex.stormCells).map(Number), ...S.day.pend.storm])].sort((a, b) => a - b), trip: ex.tripStorm ? 1 : 0 },' : '';
 
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const ex = S.exp, P = ex.patch, lay = P ? layout(P.key) : null;
   const L = P ? lineFor() : null;
   const first = (c) => String(Array.isArray(c) ? c[0] : c || '').replace(/\\x01/g, '');
   const bushes = lay ? lay.feats.filter((f) => f.kind === 'b') : [];
-  return { phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
+  return { ${wx_look} phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
     ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length,

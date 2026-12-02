@@ -76,7 +76,7 @@ test('the bank is active from its action and a cell is in it by its centre', () 
   assert.equal(weather_bank_near(w, 14, 5 * 16 + 13), 0);
 });
 
-test('clear forgets the expedition but keeps the anchor; marks and the flag have their writers', () => {
+test('clear forgets the expedition but keeps the anchor and the marks (the turn spends them); the flag has its writer', () => {
   const w = weather_new();
   weather_band_set(w, 4, 1, 3);
   weather_bank_set(w, 5, 5, 0, 0, 20);
@@ -84,9 +84,10 @@ test('clear forgets the expedition but keeps the anchor; marks and the flag have
   weather_trip_set(w);
   weather_set_anchor(w, 99);
   assert.equal(w.marks[17], 1);
-  weather_marks_clear(w);
-  assert.equal(w.marks[17], 0);
   weather_clear(w);
   assert.equal(w.band_on + w.bank_on + w.trip + w.had, 0);
   assert.equal(w.anchor, 99);
+  assert.equal(w.marks[17], 1);
+  weather_marks_clear(w);
+  assert.equal(w.marks[17], 0);
 });

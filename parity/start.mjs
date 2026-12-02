@@ -8,6 +8,7 @@ import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
 import { trip_set_seed } from '../src/state/bay.mjs';
+import { weather_clear } from '../src/state/weather.mjs';
 import { walk_arrive } from '../src/rules/walk.mjs';
 import { names_order } from '../src/rules/loika-names.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../src/data/walk.mjs';
@@ -56,6 +57,12 @@ export function start_game(doc) {
   start_names(START_NAMES, doc.seed);
   trip_set_seed(g.trip, doc.seed);
   return g;
+}
+
+// The weather taken out after a set-out, as the reference's recorders do (parity/ref-play-lib.mjs and record-ref-7.mjs set storm and fog to null after startExpedition): the recordings were made without it.
+// A replay recorded with the weather on (parity/record-ref-12.mjs with WEATHER=1) does not call this. Through the state's own writer; no flag in the rules.
+export function start_no_weather(g) {
+  weather_clear(g.weather);
 }
 
 // Where the replay's walk begins in the place: the tile, the way he faces and the light already spent (a replay of a step before the day has none), then the arrival.

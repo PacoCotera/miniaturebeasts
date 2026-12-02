@@ -83,5 +83,10 @@ export function migrate_4_to_5(rec) {
 // Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A record of format 5 kept none of them: the reader has filled them with the
 // start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes but the version.
 export function migrate_5_to_6(rec) {
+  rec.format = 6;
+}
+
+// Format 6 to 7 (the weather): a record of format 6 kept no band, bank, marked cell or anchor (the reader has filled them at their start values: none, none, none, -1), so nothing changes but the version.
+export function migrate_6_to_7(rec) {
   rec.format = SAVE_FORMAT;
 }

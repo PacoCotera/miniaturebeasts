@@ -5,7 +5,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"; shift
 mkdir -p "$out"
 if [ "$#" -eq 0 ]; then
-  set -- $(ls "$here/.scratch/parity12/" | grep -E '^(bug|loop|owner)-[0-9]+\.json$' | sed 's/\.json$//')
+  set -- $(ls "${P12:-$here/.scratch/parity12}/" | grep -E '^(bug|loop|owner)-[0-9]+\.json$' | sed 's/\.json$//')
 fi
 printf '%s\n' "$@" | xargs -P 4 -n 1 bash "$here/parity/rerun-check-12.sh" "$out" > "$out/_log.txt" 2>&1
 echo "done: $(ls "$out"/*.line | wc -l) result lines in $out"

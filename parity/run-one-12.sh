@@ -5,11 +5,12 @@
 here="$(cd "$(dirname "$0")/.." && pwd)"
 label="$1"; file="$2"; n="${3:-150}"; rng="${4:-12}"
 export REF_TREE="${REF_TREE:-$here/.scratch/refx}"
-mkdir -p "$here/.scratch/parity12"
-rec="$here/.scratch/parity12/$label.json"
-line="$here/.scratch/parity12/$label.line"
+dir="${P12:-$here/.scratch/parity12}"   # the folder of the recordings: .scratch/parity12w for a pass with WEATHER=1
+mkdir -p "$dir"
+rec="$dir/$label.json"
+line="$dir/$label.line"
 rm -f "$rec" "$line"
 note=$(node "$here/parity/record-ref-12.mjs" "$file" "$n" "$rng" "$rec" 2>&1 | tail -1 | cut -c1-300)
 if [ ! -f "$rec" ]; then echo "$label NOT RUN: $note"; exit 0; fi
-node "$here/parity/check-core-12.mjs" "$file" "$rec" > "$line" 2> "$here/.scratch/parity12/$label.err"
+node "$here/parity/check-core-12.mjs" "$file" "$rec" > "$line" 2> "$dir/$label.err"
 echo "$label done: $(head -c 160 "$line")"

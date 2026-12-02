@@ -16,7 +16,7 @@ import { HOW_SLAB } from '../src/data/hold.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
-import { json, start_game, start_world } from './start.mjs';
+import { json, start_game, start_world, start_no_weather } from './start.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const FACING = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -50,6 +50,7 @@ for (const path of process.argv.slice(2)) {
   g.spent = PIN;
   if (realm_start_index(w.realm, doc.start) >= 0) expedition_press(g, w, keys_action(KEY_CONFIRM));
   else set_out_anywhere(g, doc.start);   // a replay set out from a cell that is no start place (the reference allows it): the range line needs a held cell three from the start, and only 195 gives it
+  start_no_weather(g);   // the recordings were made with the reference's weather taken out
   const tally = { screen: 0, cell: 0, tile: 0, light: 0, seen: 0, walked: 0, bushes: 0, map: 0, been: 0, crossings: 0, nights: 0, label: 0, facing: 0, middle: 0, message: 0 };
   const skipped = { edge: 0, ring: 0, warm: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };

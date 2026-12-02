@@ -15,7 +15,7 @@ for label in "$@"; do
     *) echo "$label unknown family"; continue ;;
   esac
   file=$(sed -n "${n}p" "$list")
-  rec="$here/.scratch/parity12/$label.json"
+  rec="${P12:-$here/.scratch/parity12}/$label.json"   # P12: the folder of the recordings (.scratch/parity12w for the weather's)
   if [ ! -f "$rec" ]; then echo "$label no recording"; continue; fi
   node "$here/parity/check-core-12.mjs" "$file" "$rec" > "$out/$label.line" 2> "$out/$label.err"
   echo "$label $(head -c 100 "$out/$label.line")"

@@ -1,0 +1,58 @@
+// Tests of the converter's weather (rewrite-weather-1): the band, the bank, the flags, the marks and the anchor of an old save, and what goes to the left-out list. Synthetic saves only.
+// Run: node --test src/convert/convert_weather.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { save_convert } from './convert.mjs';
+import { fix_v10_afoot } from './fixtures.mjs';
+import { SAVE_OK } from '../data/save-limits.mjs';
+
+const conv = (o) => save_convert(o, Date.UTC(2026, 11, 1));
+const unlisted = (out) => out.dropped.filter((d) => !d.listed).map((d) => d.field);
+
+function with_weather(extra) {
+  const s = fix_v10_afoot();
+  s.exp.storm = { x: 4.000000000000001, dir: 1, w: 3, v: 0.25, t: 7 };
+  s.exp.fog = { x: 5.5, y: 6.25, r: 2.4, dx: 0.0123, dy: -0.0456, at: 20 };
+  s.exp.hadStorm = true;
+  s.exp.tripStorm = true;
+  s.exp.stormCells = { 17: 1, 200: 1 };
+  s.day.pend.storm = [17, 33];
+  s.regions[0].map.lastPos = 236;
+  if (extra) extra(s);
+  return s;
+}
+
+test('the band, the bank, the flags, the marks and the anchor are carried, the doubles bit for bit', () => {
+  const out = conv(with_weather());
+  assert.equal(out.err, SAVE_OK);
+  const r = out.record;
+  assert.deepEqual([r.wx_band_on, r.wx_band_dir, r.wx_band_t, r.wx_bank_on, r.wx_bank_at, r.wx_had, r.wx_trip, r.wx_anchor], [1, 1, 7, 1, 20, 1, 1, 236]);
+  assert.deepEqual(Array.from(r.wx_d), [4.000000000000001, 5.5, 6.25, 0.0123, -0.0456]);
+  const marked = Array.from(r.wx_marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(marked, [17, 33, 200]);   // the expedition's marks and the day's pending ones are one list
+  assert.deepEqual(unlisted(out), []);
+  for (const f of ['exp.storm', 'exp.fog', 'exp.stormCells', 'exp.hadStorm', 'exp.tripStorm', 'day.pend', 'regions[].map.lastPos']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
+});
+
+test('no storm and no bank leave the record at its start values', () => {
+  const out = conv(with_weather((s) => { s.exp.storm = null; s.exp.fog = null; s.exp.stormCells = {}; s.day.pend.storm = []; delete s.regions[0].map.lastPos; }));
+  assert.equal(out.err, SAVE_OK);
+  const r = out.record;
+  assert.deepEqual([r.wx_band_on, r.wx_bank_on, r.wx_anchor], [0, 0, -1]);
+  assert.equal(r.wx_marks.some((v) => v), false);
+});
+
+test('a band of another width or speed and a bank of another radius go to the left-out list', () => {
+  const out = conv(with_weather((s) => { s.exp.storm.w = 4; s.exp.storm.v = 0.3; s.exp.fog.r = 3; }));
+  assert.equal(out.err, SAVE_OK);
+  for (const f of ['exp.storm.w', 'exp.storm.v', 'exp.fog.r']) assert.equal(out.dropped.some((d) => d.field === f && d.count === 1 && d.listed === 1), true, f);
+});
+
+test('the strikes the weather part 3 takes are listed with their true reason', () => {
+  const out = conv(with_weather((s) => { s.exp.stray = { at: 3, scope: 'map', cell: 5, x: 0, y: 0 }; s.exp.mstrike = { c: 5 }; }));
+  assert.equal(out.err, SAVE_OK);
+  for (const f of ['exp.stray', 'exp.mstrike']) {
+    const d = out.dropped.find((x) => x.field === f);
+    assert.ok(d && /strike/.test(d.why), f);
+  }
+});
