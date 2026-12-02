@@ -1,4 +1,4 @@
-// The page that frames both devices (step 9d), kept out of main.mjs: the switch between the Companion and the Station, the Dock control, the Station's frame and its keys, and what the Station says. The Dock
+// The page that frames both devices, kept out of main.mjs: the switch between the Companion and the Station, the Dock control, the Station's frame and its keys, and what the Station says. The Dock
 // control is the cradle's hall sensor of the device: a press is ACT_DOCK or ACT_LIFT to the game (input/keys.mjs), and main-dock.mjs does the hand-over. hooks: { game() the game now in play, ready() 1 once it
 // is, changed() the game changed: write it and draw it }.
 import { BAY } from './data/cargo.mjs';

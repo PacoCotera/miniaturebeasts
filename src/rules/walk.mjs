@@ -15,7 +15,7 @@ import {
 import { COST_STEP } from '../data/day.mjs';
 import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
-import { creatures_stand_at } from './creatures.mjs';
+import { stand_loika_out } from './stand.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, FRONT_NONE, FRONT_SLAB, FRONT_POD } from './front.mjs';
 
@@ -37,7 +37,7 @@ export function walk_check(lv, x, y, dir) {
 
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is "In the way"; a tile by its kind.
 function block_message(g, lv, tx, ty) {
-  if (creatures_stand_at(g, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
+  if (stand_loika_out(g, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
   const grid = lv.grid;
   const i = ty * grid.w + tx;
   front_at(g, lv, tx, ty, front);
@@ -70,7 +70,7 @@ export function walk_press(g, lv, dir) {
   game_count_press(g);
   game_set_facing(g, dir);
   let why = walk_check(lv, g.x, g.y, dir);
-  if (why === WHY_OPEN && creatures_stand_at(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
+  if (why === WHY_OPEN && stand_loika_out(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
   if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left
     front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
     if (front.kind !== FRONT_NONE) why = WHY_BLOCKED;

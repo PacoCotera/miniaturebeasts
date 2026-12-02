@@ -1,4 +1,4 @@
-// What her page keeps of when and where each Loika was met, kept beside the save in a store entry of its own, so the save's format stays as it is (a decision of step 11a: the save's next version takes it into
+// What her page keeps of when and where each Loika was met, kept beside the save in a store entry of its own, so the save's format stays as it is (a decision, DECISIONS.md: the save's next version takes it into
 // itself; DECISIONS.md). The entry is as old as the game it belongs to: it names the game by the time it began, and a game that began another time reads none of it. Text in, text out; the page's storage is
 // the caller's.
 import { ID_MAX } from '../data/night.mjs';

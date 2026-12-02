@@ -1,4 +1,4 @@
-// The Probe screen and her page (step 11a), kept out of main.mjs: their pictures read and made into LVGL images, their screens built, and one press or one redraw while either is open. The rules (rules/probe.mjs,
+// The Probe screen and her page, kept out of main.mjs: their pictures read and made into LVGL images, their screens built, and one press or one redraw while either is open. The rules (rules/probe.mjs,
 // rules/her.mjs) answer; the screens (ui/probe.mjs, ui/herpage.mjs) only show what their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { probeart_load, PROBEART_OK, probeicons_load, PROBEICONS_OK } from './store/probeart.mjs';
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';

@@ -1,4 +1,4 @@
-// The hand-over between the game and the old Station (step 9d): the Dock control's presses to the dock rules, dock_out to the adapter and the word to the Station's frame, and what the Station wrote back to
+// The hand-over between the game and the old Station: the Dock control's presses to the dock rules, dock_out to the adapter and the word to the Station's frame, and what the Station wrote back to
 // dock_take. main.mjs calls these and redraws; the rules know nothing of pages, the adapter nothing of rules (platform/station-old.mjs). One writer of the two records, here: dock_offer fills dock_out, dock_take reads dock_in.
 // The Station's part of the shared save is never written here (the adapter keeps it as stored).
 import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';

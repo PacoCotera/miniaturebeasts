@@ -38,7 +38,7 @@ export function day_images(module, loaded) {
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
 }
 
-// step 11b: the part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).
+// The part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).
 export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
   return { one: loaded.faces.one.map((b) => make(b, 14)), two: loaded.faces.two.map((b) => make(b, 28)), sketch: make(loaded.faces.sketch, 48) };
@@ -97,7 +97,7 @@ export async function load_files(loaded, scene, prog) {
   const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
   if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
   loaded.look = look;
-  const fxa = fxart_load(await platform_fetch_json(BAKED + 'fx-art.json'));   // step 10: the find glint and the supplies' icons for the effects
+  const fxa = fxart_load(await platform_fetch_json(BAKED + 'fx-art.json'));   // the find glint and the supplies' icons for the effects
   if (fxa.err !== FXART_OK) throw new Error('the effects art is not whole (code ' + fxa.err + ')');
   loaded.fxart = fxa;
   at(prog, 'hold art');
@@ -123,7 +123,7 @@ export async function load_files(loaded, scene, prog) {
   const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
   if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
   loaded.strip = strip;
-  const faces = faceart_load(await platform_fetch_json(BAKED + 'face-art.json'));   // step 11b: the Log's and the Case's faces
+  const faces = faceart_load(await platform_fetch_json(BAKED + 'face-art.json'));   // the Log's and the Case's faces
   if (faces.err !== FACEART_OK) throw new Error('the face art is not whole (code ' + faces.err + ')');
   loaded.faces = faces;
   const cards = cardart_load(await platform_fetch_json(BAKED + 'cards.json'), await Promise.all(CARD_NAMES.map((n) => platform_fetch(BAKED + 'cards/' + n + '.bin'))));

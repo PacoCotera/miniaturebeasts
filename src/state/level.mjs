@@ -12,13 +12,13 @@ export function fit_new() {
   };
 }
 
-// An empty level record for a grid. `ground` gives the shell of a pod lying in the place, `land_word` the place's name the lines say.
+// An empty level record for a grid. `ground` gives the shell of a pod lying in the place. The word for the place is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
 // The lists in force are feat_* (bush and slab), other (the reference's other set pieces, as the baked grid has them), find_slots, pod_slots and strikes: one writer, level_fit_put.
-export function level_new(grid, blocked, ground, land_word) {
+export function level_new(grid, blocked, ground) {
   const fit = [];
   for (let i = 0; i < FIT_MAX; i++) fit.push(fit_new());
   return {
-    grid: grid, blocked: blocked, ground: ground, land_word: land_word,
+    grid: grid, blocked: blocked, ground: ground,
     fit: fit, fit_n: 1, fit_by: new Uint8Array(FIT_SETS), fit_now: 0,   // the fits the baker made (store/level.mjs), the set of shut sides -> the fit, and the fit in force
     other: [], find_slots: [], pod_slots: [], strikes: [],
     feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_id: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX), feat_y: new Uint8Array(FEAT_MAX),
@@ -39,6 +39,11 @@ export function level_feat_at(lv, x, y) {
 // Does tile i of the grid walk? No for a kind that blocks and no for a tile under a line. The one place the rules ask.
 export function level_walks(lv, i) {
   return lv.line[i] === 0 && lv.blocked[lv.grid.tiles[i]] === 0 ? 1 : 0;
+}
+
+// Does tile (x, y) stop a step on its own: ground that blocks, or a bush.
+export function level_solid(lv, x, y) {
+  return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
 }
 
 // The kind of tile i as the page has it now: rock under a line, the baked kind elsewhere.

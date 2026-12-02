@@ -1,5 +1,5 @@
 // The rewrite's save record: what a game is, as plain fields and fixed-size arrays (a list is a count and typed arrays, never a list of
-// objects), so the same record is a C struct. It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen
+// objects), so the same record is a C struct. It holds the realm's numbers, the one region, what is seen
 // of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does not model yet are not here;
 // the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole
 // game as it is written to disk. save_new puts the sub-records together in the order the fields are written.
@@ -71,7 +71,7 @@ function wild_new() {
     cr_sp: new Uint8Array(CR_MAX),
     cr_cell: new Int16Array(CR_MAX),
     cr_b: new Int32Array(CR_MAX),     // the old b (a percent over 100, written with two decimals) in whole hundredths, 0 to 100
-    cr_s: new Int32Array(CR_MAX),     // s and cv as they are: step 5 gives each its name
+    cr_s: new Int32Array(CR_MAX),     // s and cv as they are, unnamed
     cr_cv: new Int32Array(CR_MAX),
     cr_young: new Uint8Array(CR_MAX),
   };
@@ -164,7 +164,7 @@ function live_new() {
   };
 }
 
-// Step 8b: what the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page
+// What the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page
 // writes it after every action.
 function play_new() {
   return {
@@ -200,7 +200,7 @@ function case_new() {
   };
 }
 
-// Step 6: who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
+// Who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
 // whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places
 // (pl_pod_*, below).
 function night_new() {
@@ -218,7 +218,7 @@ function night_new() {
   };
 }
 
-// Step 7: the walk's counters, the report of the expedition that has just ended (the sealed screen) and the Bay's crates (an old save's
+// The walk's counters, the report of the expedition that has just ended (the sealed screen) and the Bay's crates (an old save's
 // `bay` is not converted: it is listed as left out).
 function report_new() {
   return {
@@ -237,7 +237,7 @@ function report_new() {
   };
 }
 
-// The Bay's crates, step 7 part: what each holds.
+// The Bay's crates: what each holds.
 function bay_new() {
   return {
     bay_n: 0,
@@ -307,7 +307,7 @@ function place_things_new() {
   };
 }
 
-// Step 9a (format 3), the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
+// Format 3, the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
 // seed and, in the case and the crates, the place it was taken in; her pod keeps her name's number. A crate keeps which end of the day it
 // was, the world turn, the species met on the walk and the events of the turn at its end; a sample keeps its id. The walk's met species are
 // the expedition's. The world turn and the day's ends are the old save's `turn` and `day_camps` above (the converter reads them already).
@@ -329,7 +329,7 @@ function whole_case_new() {
   };
 }
 
-// Step 9a, the crates' part.
+// The crates' part.
 function whole_bay_new() {
   const p = BAY * POD_MAX;
   return {
@@ -357,7 +357,7 @@ function whole_bay_new() {
   };
 }
 
-// Step 9a, the places' pod ids.
+// The places' pod ids.
 function whole_place_new() {
   const p = MAP_CELLS * WORLD_POD_MAX;
   return {
@@ -370,7 +370,7 @@ function whole_place_new() {
   };
 }
 
-// Step 9b (format 4), the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
+// Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
 // carried set and the kinds known are the fields above; the dock adds whether the Companion sits in the cradle, the dock count taken, what
 // each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
 function dock_new() {
@@ -396,7 +396,7 @@ function dock_new() {
   };
 }
 
-// Step 9g, added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the
+// Added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the
 // Station returned that was taken in, and the ones waiting to be buried.
 function pending_new() {
   return {

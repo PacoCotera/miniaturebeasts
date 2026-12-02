@@ -12,7 +12,7 @@ import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/
 import { FEAT_SLAB, HOW_SLAB } from '../src/data/hold.mjs';
 import { label_ok } from './label-ok.mjs';
 import { json, DIRS, start_place, start_game, START_NAMES, start_walk } from './start.mjs';
-import { WORD_GROUND } from '../src/data/hold-words.mjs';
+import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../src/data/hold-words.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const OURS = ['Push the slab', 'Pick up the Essence', 'Pick up the find', 'Take the pod', 'Pick up the fruit', 'Veiled · Call to see', 'Hands full'];
@@ -34,7 +34,7 @@ function strip_day(mid) {
 
 const [file, ...replays] = process.argv.slice(2);
 const { lv } = start_place(file);
-const land = lv.land_word;
+const land = WORD_LAND_OF_GROUND[lv.ground];
 
 // The slabs of the level, in the reference's order (the baked list's order of the 's' features).
 const slab_slots = [];

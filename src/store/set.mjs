@@ -1,4 +1,4 @@
-// The places a game is played in (step 8b): the realm of one seed and the baked places of it, made into what the rules read (the world record, one level for each place, who lives in it).
+// The places a game is played in: the realm of one seed and the baked places of it, made into what the rules read (the world record, one level for each place, who lives in it).
 // The bytes come in as parsed JSON from the caller (the page fetches them, a script reads them from disk); a file that is not whole comes back as an error code and the place's name, never a throw.
 import { baked_place_load, BAKED_OK } from './baked.mjs';
 import { level_make } from './level.mjs';

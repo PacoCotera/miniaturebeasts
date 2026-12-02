@@ -1,4 +1,4 @@
-// What the rules read of a place's wild Loikas (step 5), made once when the place is loaded: the props that make sites (by family, on the tile they stand on), the tiles the ground is walked from,
+// What the rules read of a place's wild Loikas, made once when the place is loaded: the props that make sites (by family, on the tile they stand on), the tiles the ground is walked from,
 // and who lives there (their ids in the realm's order, from baked/creatures.json). Plain records and typed arrays; the haunt rules fill `sites` from them.
 import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS } from '../data/creatures.mjs';
 import { TILE, APRON } from '../data/walk.mjs';

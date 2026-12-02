@@ -49,5 +49,4 @@ export const WORD_CASE_TOOK = [' · the ', ' · day '];
 export const WORD_CASE_SLOT = ['', 'tuft', 'whisker', 'claw'];
 export const WORD_CASE_STACK = ['', 'Tufts', 'Whiskers', 'Shed claws'];
 export const WORD_GROUND = ['meadow', 'pond', 'rock', 'wood', 'cave'];
-export const WORD_LAND = { meadow: 'meadow', pond: 'pond edge', rock: 'rock field', wood: 'wood', cave: 'cave' };   // the place's name by its ground (the reference's LAND_NAME)
 export const WORD_LAND_OF_GROUND = ['meadow', 'pond edge', 'rock field', 'wood', 'cave'];   // the same by the ground's number: where a pod was taken, in the Case's line

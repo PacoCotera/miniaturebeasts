@@ -1,4 +1,4 @@
-// The Log's rows kept beside the save, in a store entry of their own, so the save's format stays as it is (a decision of step 11b: the save's next version takes the rows into itself; DECISIONS.md). The entry
+// The Log's rows kept beside the save, in a store entry of their own, so the save's format stays as it is (a decision: the save's next version takes the rows into itself; DECISIONS.md). The entry
 // is as old as the game it belongs to: it names the game by the time it began, and a game that began another time reads none of it. Text in, text out; the page's storage is the caller's.
 import { BOOK_MAX } from '../data/log.mjs';
 import { book_add, book_clear } from '../state/book.mjs';

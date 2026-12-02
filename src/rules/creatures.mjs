@@ -8,11 +8,11 @@ import {
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made, game_cr_doings, game_here } from '../state/game.mjs';
-import { level_feat_at, level_walks } from '../state/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
-import { sites_walkable, sites_field, sites_no_stand, sites_rim_refuses } from './sites.mjs';
+import { sites_walkable, sites_field, sites_rim_refuses } from './sites.mjs';
+import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN } from './stand.mjs';
 import { night_asleep } from './night.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 
@@ -37,39 +37,20 @@ export function creatures_rt_part(spent, late_dusk) {
 }
 
 // ---------- who stands where ----------
-function creature_at(g, x, y, self) {
-  const pl = game_here(g);
-  for (let i = 0; i < pl.cr_n; i++) if (i !== self && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
-  return 0;
-}
-
-// Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's, unless she is hiding (the reference's occupant skips a hiding creature).
-export function creatures_stand_at(g, x, y) {
-  const pl = game_here(g);
-  for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
-  return 0;
-}
-
 // The reference's canStand for a Loika at place `self` (-1 for none yet): the tile is in the place, not blocked, no set piece, no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is crossed from where she is.
 function can_stand(g, lv, self, x, y) {
   const pl = game_here(g);
-  const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
+  if (!stand_ground(lv, x, y)) return 0;
   if (self >= 0 && sites_rim_refuses(lv, pl.cr_x[self], pl.cr_y[self], x, y)) return 0;
-  const t = grid.tiles[y * grid.w + x];
-  if (!level_walks(lv, y * grid.w + x) || level_feat_at(lv, x, y) >= 0 || creature_at(g, x, y, self) || (g.x === x && g.y === y)) return 0;
-  return sites_no_stand(t) ? 0 : 1;
+  return stand_on(g, lv, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN) ? 0 : 1;
 }
 
 // A haunt's stand tile: ground she is let on (the place's reach, the inside of its ring) and nobody on it.
 function haunt_free(ctx, x, y) {
   const grid = ctx.lv.grid;
   if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
-  if (!grid.reach[y * grid.w + x]) return 0;
-  const t = grid.tiles[y * grid.w + x];
-  if (!level_walks(ctx.lv, y * grid.w + x) || sites_no_stand(t) || level_feat_at(ctx.lv, x, y) >= 0) return 0;
-  if (creature_at(ctx.g, x, y, ctx.self) || (ctx.g.x === x && ctx.g.y === y)) return 0;
-  return 1;
+  if (!grid.reach[y * grid.w + x] || !stand_ground(ctx.lv, x, y)) return 0;
+  return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN) ? 0 : 1;
 }
 
 function doings_of(g, i, d) {

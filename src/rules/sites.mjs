@@ -8,7 +8,7 @@ import {
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { level_feat_at, level_walks } from '../state/level.mjs';
+import { level_walks, level_solid } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
@@ -140,11 +140,6 @@ export function sites_of(cw, lv, out) {
 }
 
 // ---------- the ground walked from the place's ways in ----------
-// A tile the pawn is stopped by: blocked ground or a set piece. (The leaf cup and the strike mark, the small pieces, are stepped over; they come with the step that adds them.)
-function is_solid(lv, x, y) {
-  return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
-}
-
 // reached[y * w + x] = 1 for every tile walked from the place's own start and the open ways in, four-way over what is not solid.
 export function sites_reach(cw, lv, reached) {
   const w = lv.grid.w;
@@ -155,7 +150,7 @@ export function sites_reach(cw, lv, reached) {
   for (let i = 0; i < cw.start_n; i++) {
     const x = cw.start_x[i];
     const y = cw.start_y[i];
-    if (x < 0 || y < 0 || x >= w || y >= h || reached[y * w + x] || is_solid(lv, x, y)) continue;
+    if (x < 0 || y < 0 || x >= w || y >= h || reached[y * w + x] || level_solid(lv, x, y)) continue;
     reached[y * w + x] = 1;
     q[qn++] = y * w + x;
   }
@@ -165,7 +160,7 @@ export function sites_reach(cw, lv, reached) {
     for (let d = 0; d < 4; d++) {
       const x = cx + REACH_DX[d];
       const y = cy + REACH_DY[d];
-      if (x < 0 || y < 0 || x >= w || y >= h || reached[y * w + x] || is_solid(lv, x, y)) continue;
+      if (x < 0 || y < 0 || x >= w || y >= h || reached[y * w + x] || level_solid(lv, x, y)) continue;
       reached[y * w + x] = 1;
       q[qn++] = y * w + x;
     }
@@ -201,7 +196,7 @@ export function sites_field(lv, tx, ty, shut, d) {
       const ax = cx + FIELD_DX[k];
       const ay = cy + FIELD_DY[k];
       if (ax < 0 || ay < 0 || ax >= w || ay >= h || d[ay * w + ax] >= 0) continue;
-      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || rim_refuses(lv, ax, ay, cx, cy) || is_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
+      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || rim_refuses(lv, ax, ay, cx, cy) || level_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
       d[ay * w + ax] = d[q[i]] + 1;
       q[qn++] = ay * w + ax;
     }
@@ -211,7 +206,7 @@ export function sites_field(lv, tx, ty, shut, d) {
 // ---------- the sites a Loika may choose from ----------
 function can_stand_site(lv, reached, x, y) {
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
-  return reached[y * lv.grid.w + x] && !is_solid(lv, x, y) ? 1 : 0;
+  return reached[y * lv.grid.w + x] && !level_solid(lv, x, y) ? 1 : 0;
 }
 
 // Front: below the site within a tile either side; side: level with it, to its left or right; both 3 to 5 tiles off, on ground reached from the ways in.

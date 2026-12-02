@@ -1,4 +1,4 @@
-// The one version step of the rewrite's own save: a record of format 2 (before step 9a) brought to format 3 (the crate whole). Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
+// The one version step of the rewrite's own save: a record of format 2 (before the crate whole) brought to format 3 (the crate whole). Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
 // nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what this step does is give the
 // pods and samples that exist their identity:
 //  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up (it needs the seed's names);

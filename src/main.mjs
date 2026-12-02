@@ -29,7 +29,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
 import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
-// step 11b: the Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
+// The Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
 import { log_build, log_show, log_is_open } from './ui/log.mjs';
 import { tabs_build } from './ui/case-tabs.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
@@ -38,7 +38,7 @@ import { platform_image_live } from './platform/image-live.mjs';
 import { book_side_write, book_side_read } from './store/book-side.mjs';
 // the field menu, the end of the expedition
 import { menu_build, menu_is_open, menu_show, menu_hide } from './ui/menu.mjs';
-// step 11a: the Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
+// The Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
 import { faces_load, faces_build, faces_is_open, faces_show } from './main-faces.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { end_build, end_case_show, end_case_hide, end_tally_running, sealed_show, sealed_hide } from './ui/end.mjs';
@@ -64,7 +64,7 @@ import {
 } from './data/walk.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { panview_draw } from './render/panview.mjs';
-import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil } from './main-fx.mjs';   // step 10: effects and sounds
+import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil } from './main-fx.mjs';   // effects and sounds
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -406,15 +406,15 @@ async function game_start() {
   palette_set(loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
   screen_build(view.image, hud, day_images(lvgl, loaded));
-  fx_build(lvgl, loaded, scene, hud);   // step 10: the chips that float, the counters, the mute
+  fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(lvgl, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
-  const faces = face_images(lvgl, loaded);   // step 11b: the part-of-day pictures, the Log's sketch
+  const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
   menu_build();
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
-  faces_build(lvgl, loaded, scene, hud);   // step 11a: the Probe and her page
+  faces_build(lvgl, loaded, scene, hud);   // the Probe and her page
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
   card_build(card_live.dsc);   // built last: it lies over every other object
   view_redraw();

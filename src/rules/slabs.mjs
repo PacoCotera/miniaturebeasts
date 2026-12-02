@@ -2,54 +2,28 @@
 // what does not fit in a hold that is nearly full stays on the old tile to take later. As the reference's pushSlab, takeSlabLeft and occupant (index.html, commit f901589).
 // Writes only through state/ (state/hold.mjs, state/game.mjs); reads the level record.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { FEAT_SLAB, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP, NOSTAND } from '../data/hold.mjs';
+import { UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP } from '../data/hold.mjs';
 import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
-import { slab_move, slab_set_left, slab_x_now, slab_y_now, podw_at } from '../state/hold.mjs';
-import { level_feat_at, level_walks } from '../state/level.mjs';
+import { slab_move, slab_set_left } from '../state/hold.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { pods_put_slab } from './pods.mjs';
-import { creatures_stand_at } from './creatures.mjs';
+import { slabs_x, slabs_y, slabs_at, slabs_left_at, stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
-// Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
-export function slabs_x(g, lv, slot) {
-  return slab_x_now(game_here(g).slab, slot, lv.feat_x[slot]);
-}
-
-export function slabs_y(g, lv, slot) {
-  return slab_y_now(game_here(g).slab, slot, lv.feat_y[slot]);
-}
-
-// The slab lying on tile (x, y) as its place in the list, or -1.
-export function slabs_at(g, lv, x, y) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && slabs_x(g, lv, s) === x && slabs_y(g, lv, s) === y) return s;
-  }
-  return -1;
-}
-
-// The slab whose old tile this is and that left something on it, or -1.
-export function slabs_left_at(g, lv, x, y) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && lv.feat_x[s] === x && lv.feat_y[s] === y && game_here(g).slab.left[s] > 0) return s;
-  }
-  return -1;
-}
+// Where a slab lies is stand.mjs's, with the rest of what stands on a tile; the readers are named here for the rules that ask about slabs.
+export { slabs_x, slabs_y, slabs_at, slabs_left_at };
 
 // The supply a slab's find goes to: Essence under a "mat" slab, Data under a "find" one.
 function supply_of(lv, slot) {
   return lv.feat_under[slot] === UNDER_MAT ? MAT_S : MAT_D;
 }
 
-// Whether a slab may be pushed onto (tx, ty): inside the place's inner ring, a tile that does not block and that can be stood on, and nothing there (a bush, another slab, a pod, what a slab left, the explorer).
+// Whether a slab may be pushed onto (tx, ty): inside the place's inner ring, ground that can be stood on, and nothing there (a bush, another slab, a pod, what a slab left, a wild Loika in sight, the explorer).
 function slabs_can_go(g, lv, tx, ty) {
   const grid = lv.grid;
   if (tx < 1 || ty < 1 || tx >= grid.w - 1 || ty >= grid.h - 1) return 0;
-  const kind = grid.tiles[ty * grid.w + tx];
-  if (!level_walks(lv, ty * grid.w + tx) || NOSTAND[kind]) return 0;
-  if (level_feat_at(lv, tx, ty) >= 0 || slabs_at(g, lv, tx, ty) >= 0 || slabs_left_at(g, lv, tx, ty) >= 0) return 0;
-  if (podw_at(game_here(g).pod, tx, ty) >= 0 || creatures_stand_at(g, tx, ty)) return 0;   // a wild Loika is in the way as a pod is
-  return g.x === tx && g.y === ty ? 0 : 1;
+  if (!stand_ground(lv, tx, ty)) return 0;
+  return stand_on(g, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN) ? 0 : 1;
 }
 
 // The first push of a slab shows what lay under it.

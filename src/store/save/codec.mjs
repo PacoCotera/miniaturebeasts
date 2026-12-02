@@ -1,4 +1,4 @@
-// The record as bytes and back (step 8b): JSON text of the record's fields, versioned by `format`. A list that ends in the start values is written without them (the record has them again on the way in),
+// The record as bytes and back: JSON text of the record's fields, versioned by `format`. A list that ends in the start values is written without them (the record has them again on the way in),
 // so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';

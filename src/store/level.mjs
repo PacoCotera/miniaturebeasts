@@ -1,10 +1,9 @@
 // The reader that fills state/level.mjs's record from one baked place, once when it is loaded: the fits (the set pieces and lists of each set of shut sides, fit 0 in force) and the tiles no Call could ever reach.
 import { FEAT_MAX, FEAT_BUSH, CALL_R, CALL_D2 } from '../data/walk.mjs';
 import { level_new, level_fit_put } from '../state/level.mjs';
-import { WORD_LAND as LAND_WORD } from '../data/hold-words.mjs';
 import { FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
 
-// A bush ('b', step 1c) and a slab ('s', step 4) are the features the rules know; the reference's other set pieces (cups, stones, strike marks) come with the steps that take them.
+// A bush ('b') and a slab ('s') are the features the rules know; the reference's other set pieces (cups, stones, strike marks) are not held yet.
 // A bush stands on its tile for good and is in the tile map; a slab moves, so its tile is read from the game record (rules/slabs.mjs) and it is not in the map.
 const UNDER_OF = { pod: UNDER_POD, mat: UNDER_MAT, find: UNDER_FIND };
 function feats_make(feats, e) {
@@ -62,10 +61,10 @@ function veilable_make(grid, lv) {
   for (let i = 0; i < grid.w * grid.h; i++) if (grid.steep[i]) lv.veilable[i] = 0;
 }
 
-// grid: place.grid from baked_place_load; blocked: from baked_walk_load. Returns the level record; its ground gives the shell of a pod lying in the place, its land_word the place's name the lines say.
+// grid: place.grid from baked_place_load; blocked: from baked_walk_load. Returns the level record; its ground gives the shell of a pod lying in the place, the word for the place is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
 export function level_make(grid, blocked) {
-  const lv = level_new(grid, blocked, GROUND_OF[grid.name] === undefined ? GROUND_MEADOW : GROUND_OF[grid.name], LAND_WORD[grid.name] || LAND_WORD.meadow);
-  if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);   // a grid made without raised land (a test's, or a place baked before step 4) has none
+  const lv = level_new(grid, blocked, GROUND_OF[grid.name] === undefined ? GROUND_MEADOW : GROUND_OF[grid.name]);
+  if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);   // a grid made without raised land (a test's, or a place baked before raised land) has none
   fits_make(grid, lv);
   veilable_make(grid, lv);
   return lv;

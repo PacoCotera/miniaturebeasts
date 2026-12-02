@@ -12,7 +12,7 @@ import { creatures_arrive } from './creatures.mjs';
 import { pods_settle } from './pods.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_load } from './fit.mjs';
-import { tile_taken } from './night.mjs';
+import { stand_on } from './stand.mjs';
 import { names_order, names_replay } from './loika-names.mjs';
 
 
@@ -37,7 +37,7 @@ function nearest_stand(g, lv) {
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
       const i = y * grid.w + x;
-      if (!grid.reach[i] || !level_walks(lv, i) || tile_taken(g, lv, x, y)) continue;
+      if (!grid.reach[i] || !level_walks(lv, i) || stand_on(g, lv, x, y, -1)) continue;
       const d = (x - g.x) * (x - g.x) + (y - g.y) * (y - g.y);
       if (d < best_d) { best_d = d; best = y * 256 + x; }
     }

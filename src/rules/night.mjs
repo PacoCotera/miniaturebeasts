@@ -14,10 +14,9 @@ import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
-import { level_feat_at, level_walks } from '../state/level.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
-import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
-import { slabs_at, slabs_left_at } from './slabs.mjs';
+import { sites_rim_refuses } from './sites.mjs';
+import { stand_on, stand_ground } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
@@ -41,15 +40,6 @@ function creature_of(g, id) {
   return -1;
 }
 
-// What stands on a tile for the reference's occupant(): a bush or slab, a creature, the explorer, any pod, what a slab left.
-export function tile_taken(g, lv, x, y) {
-  const pl = game_here(g);
-  if (level_feat_at(lv, x, y) >= 0 || slabs_at(g, lv, x, y) >= 0 || slabs_left_at(g, lv, x, y) >= 0) return 1;
-  if (g.x === x && g.y === y) return 1;
-  for (let i = 0; i < pl.cr_n; i++) if (pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
-  return podw_at(pl.pod, x, y) >= 0 ? 1 : 0;
-}
-
 // A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
 export function free_around(g, lv, x, y) {
   const grid = lv.grid;
@@ -57,9 +47,8 @@ export function free_around(g, lv, x, y) {
     const nx = x + NEXT_DX[k];
     const ny = y + NEXT_DY[k];
     if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h) continue;
-    const t = grid.tiles[ny * grid.w + nx];
-    if (!level_walks(lv, ny * grid.w + nx) || sites_no_stand(t) || !grid.reach[ny * grid.w + nx]) continue;
-    if (tile_taken(g, lv, nx, ny) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
+    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.w + nx]) continue;
+    if (stand_on(g, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
     return ny * 64 + nx;
   }
   return -1;
