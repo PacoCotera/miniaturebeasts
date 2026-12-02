@@ -1,8 +1,8 @@
 {
- "total": 2516733,
+ "total": 2540741,
  "rows": {
   "the peek's veil over nine places": 524160,
-  "a place's facts x 321": 332556,
+  "a place's facts x 321": 355668,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
@@ -14,7 +14,7 @@
   "the game record, without its places": 33518,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 160146,
+ "internal": 161042,
  "raises": [
   {
    "before": 2496710,
@@ -57,6 +57,17 @@
    ],
    "why": "rewrite-her-sleep-tell-1: a Loika's sleep habit in each place's creature record (three bytes a creature: the habit, its count and the length of her tell, 12 x 321 x 3 = 11556 bytes) and the day's sleep record and her sleep card's learnt bits in the game record (two bytes a Loika id, 640 bytes); the save's record carries the same",
    "commit": "1dc88dd"
+  },
+  {
+   "before": 2516733,
+   "after": 2540741,
+   "rows": [
+    "the total: 2516733 -> 2540741",
+    "the internal rows: 160146 -> 161042",
+    "a place's facts x 321: 332556 -> 355668"
+   ],
+   "why": "rewrite-ease-record-1: her ease in the creature record: five fields a creature (cr_ease, cr_quiet, cr_crowd, cr_gone_key, cr_gone_rest, 6 bytes) x 12 creatures x 321 places = 23112 bytes in the places' facts (PSRAM), and one 896-byte scratch of the place's props for her hearing (internal)",
+   "commit": "d044769"
   }
  ]
 }

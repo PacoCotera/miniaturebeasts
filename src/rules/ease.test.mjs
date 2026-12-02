@@ -1,4 +1,5 @@
-// Unit tests of rules/ease.mjs: the carry table, sight, the stay, the ease's ticks, the writers called from creatures_tick (a creeping step, a walking step, a Call, a fed Loika, fruit in the hand), her bolt and
+// Unit tests of rules/ease.mjs: the carry table, sight, the stay, the ease's ticks, the writers called from creatures_tick (a creeping
+// step, a walking step, a Call, a fed Loika, fruit in the hand), her bolt and
 // its end, the sleeper, and the night's close. Made-up open places (no baked land). Run: node --test src/rules/ease.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

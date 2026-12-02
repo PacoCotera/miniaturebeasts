@@ -64,7 +64,7 @@ function press_new() {
     moves: 0,                     // writer: game_step_to
     last_why: 0,                  // writer: game_set_why
     carry: 0,                     // writer: game_set_carry. 1 while a fruit is in the hand.
-    gait: 0,                      // writer: game_set_gait. How the next step is made: 0 a tapped arrow creeps, 1 a held arrow's repeat walks (data/ease.mjs GAIT_*). Not saved: the page sets it with each arrow.
+    gait: 0,                      // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
     calls: 0,                     // writer: game_count_call
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,

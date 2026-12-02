@@ -488,6 +488,7 @@ export function save_new() {
     ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
-    ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(), ...habit_rec_new(), ...ease_rec_new(),
+    ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(),
+    ...habit_rec_new(), ...ease_rec_new(),
   };
 }

@@ -25,15 +25,16 @@ export function creature_new() {
     cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
     cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end. Her timer.
     cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
-    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted from her routine).
+    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted).
     cr_hab: new Uint8Array(CR_MAX),      // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
     cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
     cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
-    cr_ease: new Uint8Array(CR_MAX),     // writer: game_cr_ease_set, game_cr_back, game_cr_token_ease. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
-    cr_quiet: new Uint8Array(CR_MAX),    // writer: game_cr_ease_set, game_cr_back, game_cr_token_ease. Quiet actions in a row at this ease (it settles after two or three).
-    cr_crowd: new Uint8Array(CR_MAX),    // writer: game_cr_crowd_set, game_cr_back, game_cr_token_ease. Light he has stayed within 2 tiles of her: the stay's count.
-    cr_gone_key: new Int32Array(CR_MAX).fill(-1),   // writer: game_cr_bolt, game_cr_back, game_cr_token_ease. When her bolt ends: the part of day it was made in, or GONE_NIGHT_AT + the night's turn; -1 when none is kept.
-    cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest, game_cr_back, game_cr_token_ease. Actions he has stayed far off since a day's bolt.
+    // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease again) write all five.
+    cr_ease: new Uint8Array(CR_MAX),     // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
+    cr_quiet: new Uint8Array(CR_MAX),    // writer: game_cr_ease_set. Quiet actions in a row at this ease (it settles after two or three).
+    cr_crowd: new Uint8Array(CR_MAX),    // writer: game_cr_crowd_set. Light he has stayed within 2 tiles of her: the stay's count.
+    cr_gone_key: new Int16Array(CR_MAX).fill(-1),   // writer: game_cr_bolt. When her bolt ends: its part of day, or GONE_NIGHT_AT + the night; -1 none.
+    cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest. Actions he has stayed far off since a day's bolt.
   };
 }
 
@@ -188,7 +189,8 @@ export function game_cr_token_hab(g, cell, i, hab, n, tell) {
   p.cr_hab_tell[i] = tell;
 }
 
-// The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set for the one the place `cell` lists at i.
+// The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set
+// for the one the place `cell` lists at i.
 export function game_cr_token_ease(g, cell, i, ease, quiet, crowd, gone_key, gone_rest) {
   const p = g.place[cell];
   p.cr_ease[i] = ease;

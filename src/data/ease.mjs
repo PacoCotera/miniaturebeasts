@@ -1,4 +1,5 @@
-// A wild Loika's ease and hearing: the reference's carry table (data/walk-data.mjs CARRY, G1's numbers as round 4 tested them) and logic/ease.mjs's constants. Plain numbers only, so each line has a C twin.
+// A wild Loika's ease and hearing: the reference's carry table (data/walk-data.mjs CARRY, G1's numbers as round 4 tested them) and
+// logic/ease.mjs's constants. Plain numbers only, so each line has a C twin.
 
 // Her ease, as the record keeps it (cr_ease).
 export const EASE_GRAZE = 0;     // grazing
@@ -49,4 +50,5 @@ export const EASE_EV_STIRRED = 4;     // a sleeper's first heard step
 export const GONE_SAFE = 4;
 export const GONE_REST = 6;
 export const GONE_NONE = -1;     // cr_gone_key: no bolt kept
-export const GONE_NIGHT_AT = 16; // cr_gone_key: a night's bolt is GONE_NIGHT_AT + the night's turn, a day's is the part of day it was made in (0 to 5)
+export const GONE_NIGHT_AT = 16;   // cr_gone_key: a night's bolt is GONE_NIGHT_AT + the night, a day's is its part of day (0 to 5)
+export const GONE_NIGHT_MAX = 30000;   // the night is held at this in the key (an Int16)

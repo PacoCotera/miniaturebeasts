@@ -3,7 +3,7 @@
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
-import { EASE_GONE, GONE_NONE, GONE_NIGHT_AT } from '../data/ease.mjs';
+import { EASE_GONE, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
@@ -105,7 +105,8 @@ export function map_tokens(sc, rec, toks) {
     token_hs(sc, rec, i, t.ind);
   }
   rec.lc_count = n;
-  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb', 'ease', 'quiet', 'crowd']);
+  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb',
+    'ease', 'quiet', 'crowd']);
 }
 
 // The four haunts she keeps (`ind.hs`: { water, grass, third, bed }, each { k, x, y, i }) as their tiles: the reference keeps them as the save has them, drawn the night she was made, while the rewrite draws a place's
@@ -123,23 +124,27 @@ function token_hs(sc, rec, i, ind) {
 
 // Is she still gone when the save opens? Her bolt (`gone`: { t, night, part }) ends on her first action (the reference's easeLoika :2322-2323) when it was a day's bolt with no part of day, or when the part of day it
 // was made in has passed (a day's bolt), or the turn it was made in has passed (a night's bolt); the rewrite keeps only the flag, so a bolt that has ended by the save's own clock is not carried.
-// Its end is kept too (a night's bolt ends with the night the save is at, a day's with the part of day it was made in, and the count of actions he has stayed off): returned as the key of rec.lc_gone_key, GONE_NONE
+// Its end is kept too (a night's bolt ends with the night the save is at, a day's with the part of day it was made in, and the count of
+// actions he has stayed off): returned as the key of rec.lc_gone_key, GONE_NONE
 // when she is not gone.
 function token_gone(rec, gone) {
   if (!gone) return GONE_NONE;
-  if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? GONE_NIGHT_AT + rec.exp_nights : GONE_NONE;
+  if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? GONE_NIGHT_AT + Math.min(rec.exp_nights, GONE_NIGHT_MAX) : GONE_NONE;
   let part = 0;
   while (part + 1 < PART_FROM.length && rec.day_spent >= PART_FROM[part + 1]) part += 1;
   return gone.part === WORD_PARTS[part] ? part : GONE_NONE;
 }
 
-// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old save kept them.
+// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old save kept
+// them.
 function token_ease(sc, rec, i, t) {
   rec.lc_ease[i] = scan_int(sc, t.ease, 0, EASE_GONE, 0);
-  if (rec.lc_gone_key[i] === GONE_NONE && rec.lc_ease[i] === EASE_GONE) rec.lc_ease[i] = 0;   // a bolt that has ended by the save's clock sets her at ease on her first action (backToRoutine)
-  rec.lc_quiet[i] = scan_int(sc, t.quiet, 0, 255, 0);
-  rec.lc_crowd[i] = scan_int(sc, t.crowd, 0, 255, 0);
-  if (t.gone && typeof t.gone === 'object') rec.lc_gone_rest[i] = scan_int(sc, t.gone.rest, 0, 255, 0);
+  // a bolt that has ended by the save's clock sets her at ease on her first action (backToRoutine)
+  if (rec.lc_gone_key[i] === GONE_NONE && rec.lc_ease[i] === EASE_GONE) rec.lc_ease[i] = 0;
+  // the reference counts quiet actions without end while she grazes; only two or three are read
+  rec.lc_quiet[i] = Math.min(255, scan_int(sc, t.quiet, 0, I32_MAX, 0));
+  rec.lc_crowd[i] = Math.min(255, scan_int(sc, t.crowd, 0, I32_MAX, 0));
+  if (t.gone && typeof t.gone === 'object') rec.lc_gone_rest[i] = Math.min(255, scan_int(sc, t.gone.rest, 0, I32_MAX, 0));
 }
 
 // The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told by the count, and the sleep has no visitor); another habit (calm, shake) is

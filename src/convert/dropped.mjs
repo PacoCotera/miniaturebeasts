@@ -152,7 +152,8 @@ export const DROPPED = [
   ['exp.live{}.bt', 5, 'a bond timer: step 5'],
   ['exp.live{}.sa', 5, 'a creature\'s scent trail: step 5'],
 
-  // A creature's token in a place: the plan keeps one record of a creature (3.4); its place, tile, state, timer, hiding, facing, bolt, ease, quiet count and stay count are kept (convert_map.mjs map_tokens), its other ways are step 5's.
+  // A creature's token in a place: the plan keeps one record of a creature (3.4); its place, tile, state, timer, hiding, facing, bolt,
+  // ease, quiet count and stay count are kept (convert_map.mjs map_tokens), its other ways are step 5's.
   ['exp.live{}.cr[].b', 5, 'a creature\'s state: step 5'],
   ['exp.live{}.cr[].calm', 5, 'how calm a creature is: step 5'],
   ['exp.live{}.cr[].cue', 5, 'a creature\'s cue: step 5'],

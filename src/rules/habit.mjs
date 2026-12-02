@@ -28,11 +28,13 @@ export function habit_ease(g, i) {
   return game_here(g).cr_ease[i];
 }
 
-// Is she a sleeper at her bed (the reference's sleeperOf over isSleeper :1809 habits.mjs): at dusk or night, within 1 of the tile her routine has her at for `rt` and that part's haunt her bed, her sleep recorded today
+// Is she a sleeper at her bed (the reference's sleeperOf over isSleeper :1809 habits.mjs): at dusk or night, within 1 of the tile her
+// routine has her at for `rt` and that part's haunt her bed, her sleep recorded today
 // (played, lost or missed), no habit playing, not gone, her ease 1 at most. A sleeper's first heard step only stirs her.
 export function habit_asleep(g, i, rt, turned) {
   const pl = game_here(g);
-  if (sleep_part(g, turned) === 0 || pl.cr_hide[i] !== 0 || g.night.sleep[pl.cr_id[i]] === 0 || pl.cr_hab[i] !== HAB_NONE || pl.cr_gone[i] !== 0 || pl.cr_ease[i] > 1) return 0;
+  if (sleep_part(g, turned) === 0 || pl.cr_hide[i] !== 0 || g.night.sleep[pl.cr_id[i]] === 0) return 0;
+  if (pl.cr_hab[i] !== HAB_NONE || pl.cr_gone[i] !== 0 || pl.cr_ease[i] > 1) return 0;
   return habit_at_bed(g, i, rt);
 }
 
@@ -82,7 +84,8 @@ export function habit_due(g, lv, i, rt, turned) {
   return habit_at_bed(g, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
 }
 
-// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed (the reference's atBedNow)?
+// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed (the reference's
+// atBedNow)?
 function habit_at_bed(g, i, rt) {
   const pl = game_here(g);
   const t = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;

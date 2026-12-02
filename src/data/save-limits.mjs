@@ -1,7 +1,9 @@
 // The save's fixed sizes and result codes. Plain numbers only, so each line has a C twin (#define or enum).
 // The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
 
-// the rewrite's own save version: the record of record.mjs (15: a creature's ease, quiet count, stay count and the end of her bolt, pl_cr_ease* and pl_cr_gone_key, pl_cr_gone_rest; 14: a creature's habit that plays, pl_cr_hab*, and the day's sleep record and her sleep card's learnt bits, night_sleep, night_sleep_got; 13: the dark Probe, what it cost and the skulls, sk_dark* and
+// the rewrite's own save version: the record of record.mjs (15: a creature's ease, quiet count, stay count and the end of her bolt,
+// pl_cr_ease* and pl_cr_gone_key, pl_cr_gone_rest; 14: a creature's habit that plays, pl_cr_hab*, and the day's sleep record and her sleep
+// card's learnt bits, night_sleep, night_sleep_got; 13: the dark Probe, what it cost and the skulls, sk_dark* and
 // sk_skull; 12: the strikes, sk_* and ss_*; 11: the marked cells the day keeps, in order, wx_kept, wx_kept_n; 10: a pod keeps
 // whether it is hidden and buried, pl_pod_hid, pl_pod_bur, hold_pod_bur; 9: the state of stones, cups and strike marks, the fresh
 // marks, the tufts and the warm stones, pc_*, pf_*, tf_*, wm_*; 8: the next fruit id of each place, fr_next; 7: the weather's

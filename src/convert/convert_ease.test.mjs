@@ -1,4 +1,5 @@
-// Tests of the converter's ease half: a creature's ease, quiet count and stay count (`ease`, `quiet`, `crowd`) and the end of her bolt (`gone`), carried into the record and back out to the place's creatures.
+// Tests of the converter's ease half: a creature's ease, quiet count and stay count (`ease`, `quiet`, `crowd`) and the end of her bolt
+// (`gone`), carried into the record and back out to the place's creatures.
 // Synthetic saves only (fixtures.mjs). Run: node --test src/convert/convert_ease.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
