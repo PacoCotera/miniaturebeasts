@@ -1,4 +1,4 @@
-// What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes, and (for the Call's list only) slabs not yet pushed.
+// What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes and the fruit on the ground, and (for the Call's list only) slabs not yet pushed.
 // As the reference's leftItemsAll / barItems / callExtras (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind the count and the way
 // to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the record; nothing in the game changes.
 import {
@@ -80,6 +80,11 @@ export function left_fill(g, lv, out) {
     } else if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) {
       left_item(g, out, LEFT_FRUIT, x, y);
     }
+  }
+  for (let i = 0; i < pl.fruit.n; i++) {   // the fruit on the ground comes after the bushes' (the reference's live.fr): one he put down counts wherever it lies
+    const x = pl.fruit.x[i];
+    const y = pl.fruit.y[i];
+    if (pl.fruit.put[i] === 1 || (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y))) left_item(g, out, LEFT_FRUIT, x, y);
   }
   // the bottom line counts the first three kinds, and names the nearest of all of them: the first in the order pods, slab finds, fruit when two are as near
   out.bar_n = 0;

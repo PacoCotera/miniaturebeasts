@@ -33,6 +33,8 @@ export const GROUND_CAVE = 4;
 export const HOW_GROUND = 0;
 export const HOW_SLAB = 1;
 export const WORLD_POD_MAX = 4;
+// Fruit lying on the ground of one place: the 83 saves hold at most 2 in a place; the hand takes one fruit and a bush bears once a day, so 8 leaves room and a put-down with no room is not offered.
+export const FRUIT_PLACE_MAX = 8;
 
 // A pod's id, as the reference spells it, is made of a kind and two numbers (state/hold.mjs keeps the three; data/pod-id.mjs spells them): a slab's `s:<cell>:s<feature>`, her night pod's `n<her id>`, a pod of
 // the region `p<n>`, one laid back on the ground `b<n>` and one the Station returned `r<n>`. The kind is how the id is made, not how the pod came (HOW_*): a night pod set down again is still `n<her id>`.

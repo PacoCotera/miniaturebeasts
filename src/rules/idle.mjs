@@ -7,6 +7,7 @@ import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
+import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg } from '../state/game.mjs';
@@ -93,7 +94,7 @@ function fruit_check(g, lv, fx, fy) {
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
   const i = fy * grid.w + fx;
   if (!level_walks(lv, i)) return fruit_blocked(lv, i);
-  if (front_plain(g, lv, fx, fy)) return CHECK_PUT_DOWN;
+  if (front_plain(g, lv, fx, fy)) return game_here(g).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;   // a place holds so many fruit on its ground (data/hold.mjs)
   return CHECK_NONE;
 }
 

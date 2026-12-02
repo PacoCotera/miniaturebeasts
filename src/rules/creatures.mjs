@@ -12,7 +12,7 @@ import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable, sites_field, sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN } from './stand.mjs';
+import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { night_asleep } from './night.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 
@@ -42,7 +42,7 @@ function can_stand(g, lv, self, x, y) {
   const pl = game_here(g);
   if (!stand_ground(lv, x, y)) return 0;
   if (self >= 0 && sites_rim_refuses(lv, pl.cr_x[self], pl.cr_y[self], x, y)) return 0;
-  return stand_on(g, lv, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN) ? 0 : 1;
+  return stand_on(g, lv, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
 // A haunt's stand tile: ground she is let on (the place's reach, the inside of its ring) and nobody on it.
@@ -50,7 +50,7 @@ function haunt_free(ctx, x, y) {
   const grid = ctx.lv.grid;
   if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
   if (!grid.reach[y * grid.w + x] || !stand_ground(ctx.lv, x, y)) return 0;
-  return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN) ? 0 : 1;
+  return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
 function doings_of(g, i, d) {

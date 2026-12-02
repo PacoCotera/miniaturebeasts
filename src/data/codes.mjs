@@ -46,7 +46,9 @@ export const EV_CARRY_TOOK = 25;  // a = the mibi's id: with him now
 export const EV_CARRY_LEFT = 26;  // a = the mibi's id: stays home
 export const EV_CARRY_REFUSED = 27;   // a = the mibi's id, b = why (REFUSE_*)
 export const EV_POD_RETURNED = 28;    // a = the cell (step 9g)
-export const EV_COUNT = 29;
+export const EV_PUT_FRUIT = 29;       // a = the tile x, b = the tile y: the fruit from his hand onto the ground
+export const EV_TOOK_FRUIT = 30;      // a = the tile x, b = the tile y: a fruit of the ground into his hand
+export const EV_COUNT = 31;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -69,7 +71,7 @@ export const CHECK_WAY_BACK = 16;     // "Way back: north": toward the start, wh
 export const CHECK_LIFT = 17;         // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_NEEDS_RAMBLER = 18; // a mud or scree tile in front: "Needs a rambler", nothing is spent (no partner crosses it yet)
 export const CHECK_NEEDS_DIGGER = 19;  // an earth bank in front: "Needs a digger", nothing is spent
-export const CHECK_PUT_DOWN = 20;      // fruit in the hand, open ground in front: "Put down the fruit" (the label only: no fruit lies on the ground in the rewrite yet)
+export const CHECK_PUT_DOWN = 20;      // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
 export const CHECK_PRESS_DIM = 21;     // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
 export const CHECK_COUNT = 22;
 

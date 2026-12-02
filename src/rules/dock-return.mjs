@@ -10,7 +10,7 @@ import { game_emit, game_here } from '../state/game.mjs';
 import { dock_pend_put, dock_set_ret_seen, dock_pend_remove } from '../state/dock.mjs';
 import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
-import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
+import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
 
 const NEAR_MIN = 3;   // a buried pod lies this far from where he came in at least, and
 const NEAR_MAX = 6;   // this far at most (Chebyshev tiles)
@@ -42,7 +42,7 @@ export function dock_take_returned(g, inn) {
 // Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab left, and not where he stands.
 function tile_free(g, lv, x, y) {
   if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.w + x]) return 0;
-  return stand_on(g, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT) ? 0 : 1;
+  return stand_on(g, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ? 0 : 1;
 }
 
 function dist2(x, y, ex, ey) {

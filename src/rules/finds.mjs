@@ -2,7 +2,7 @@
 // Writes only through state/. A bush starts full; picking it leaves it bare and puts one fruit in the hand; a hand with fruit takes no second (the reference's "Hands full").
 import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import {
-  EV_TOOK, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER,
+  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER,
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
@@ -12,7 +12,8 @@ import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA } from './front.mjs';
+import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
+import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { feed_check, feed_offer } from './feed.mjs';
 import { night_her_check, night_her_confirm } from './night.mjs';
@@ -33,6 +34,8 @@ const front = front_new();
 export function finds_action(g, lv, w = null) {
   const pl = game_here(g);
   front_find(g, lv, front);
+  const ground = fruit_check(g, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
+  if (ground >= 0) return ground;
   if (front.kind === FRONT_NONE) return idle_check(g, w, lv, front.x, front.y);   // nothing in front: the idle words (rules/idle.mjs)
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
@@ -66,6 +69,14 @@ export function finds_confirm(g, lv, w = null) {
   }
   if (action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD) {
     if (finds_confirm_hold(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
+    return;
+  }
+  if (action === CHECK_PICK && front.kind === FRONT_FRUIT) {   // a fruit of the ground
+    if (fruit_pick_up(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    return;
+  }
+  if (action === CHECK_PUT_DOWN) {   // the fruit of the hand onto the tile in front
+    if (fruit_put_down(g, front.x, front.y)) day_spend(g, lv, COST_TAKE);
     return;
   }
   if (action !== CHECK_PICK) return;

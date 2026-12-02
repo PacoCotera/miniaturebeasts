@@ -2,7 +2,7 @@
 // Call's pulse, the pawn's bump, the floating +N chips (ui/fx-floats.mjs shows them), the counters' brackets (ui/counters.mjs) and the wild Loikas' slides. Drawn after the world into the same
 // picture of palette numbers (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows only in motion are not made.
 import {
-  EVENT_FLAGS, EVENT_AT, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA,
+  EVENT_FLAGS, EVENT_AT, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
   WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
 } from '../data/effects.mjs';
@@ -40,6 +40,7 @@ function pos_of(at, g, lv, a, b) {
   pos.ok = 1;
   if (at === AT_PAWN) { pos.x = g.x; pos.y = g.y; return; }
   if (at === AT_FRONT) { pos.x = g.x + DIR_DX[g.facing]; pos.y = g.y + DIR_DY[g.facing]; return; }
+  if (at === AT_TILE) { pos.x = a; pos.y = b; return; }
   if (at === AT_BUSH && b >= 0 && b < lv.feat_n) { pos.x = lv.feat_x[b]; pos.y = lv.feat_y[b]; return; }
   if (at === AT_SLAB && a >= 0 && a < lv.feat_n) { pos.x = slab_x_now(pl.slab, a, lv.feat_x[a]); pos.y = slab_y_now(pl.slab, a, lv.feat_y[a]); return; }
   if (at === AT_LOIKA) {

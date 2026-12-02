@@ -5,7 +5,7 @@ import {
 } from '../data/codes.mjs';
 import {
   EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_HZ, SND_MS, SND_NONE, SND_FRUIT, SND_POD, SND_SLAB, SND_FEED,
-  FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA,
+  FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA, AT_TILE,
 } from '../data/effects.mjs';
 import { sound_new, sound_event, sound_play, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound.mjs';
 
@@ -14,7 +14,7 @@ test('every event has its row, in the order of the codes, and no row names a sou
   for (let i = 0; i < EV_COUNT; i++) {
     assert.equal(EVENT_ROWS[i][0], i, 'row ' + i);
     assert.ok(EVENT_SOUND[i] < SND_COUNT);
-    assert.ok(EVENT_AT[i] <= AT_LOIKA);
+    assert.ok(EVENT_AT[i] <= AT_TILE);
   }
 });
 

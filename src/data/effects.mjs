@@ -6,7 +6,7 @@
 import {
   EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP, EV_PUSHED, EV_TOOK_POD,
   EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK,
-  EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED,
+  EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT,
 } from './codes.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
@@ -46,6 +46,7 @@ export const AT_FRONT = 2;          // the tile he faces
 export const AT_BUSH = 3;           // the bush of the place's list the event's b names
 export const AT_SLAB = 4;           // the slab of the place's list the event's a names, where it lies now
 export const AT_LOIKA = 5;          // the wild Loika the event's a names
+export const AT_TILE = 6;           // the tile (a, b) of the event
 
 export const BURST_MS = 320;
 export const BURST_FRAME_MS = 80;
@@ -105,6 +106,8 @@ export const EVENT_ROWS = [
   [EV_CARRY_LEFT, SND_NONE, 0, AT_NONE],
   [EV_CARRY_REFUSED, SND_NONE, 0, AT_NONE],
   [EV_POD_RETURNED, SND_NONE, 0, AT_NONE],
+  [EV_PUT_FRUIT, SND_NONE, 0, AT_NONE],       // fruit put down: the reference's putDown makes no burst and no sound (its once-only help note is the notes' own)
+  [EV_TOOK_FRUIT, SND_FRUIT, FXF_BURST, AT_TILE],   // a fruit of the ground into the hand: the bush's burst and sound at its tile (fxJuice 'fruit')
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).

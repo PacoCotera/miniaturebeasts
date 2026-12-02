@@ -7,7 +7,7 @@ import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
   PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
-  BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
+  BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
@@ -18,7 +18,7 @@ import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
-import { FEAT_SLAB, SLAB_SORT } from '../data/hold.mjs';
+import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 
@@ -138,6 +138,11 @@ function bush_draw(view, art, lv, g, slot, cam, lut) {
 // (squared, 12 whole tiles).
 function tile_seen(sc, tx, ty) {
   if (veil_hidden(sc.veil, tx, ty)) return 0;
+  return lamp_sees(sc, tx, ty);
+}
+
+// The lamp alone, without the veil: by day every tile, at night the three tiles and a half round the pawn.
+function lamp_sees(sc, tx, ty) {
   if (sc.light.lamp === 0) return 1;
   const dx = tx - (sc.g.x + APRON);
   const dy = ty - (sc.g.y + APRON);
@@ -214,7 +219,8 @@ function creature_draw(view, art, sc, i, cam, lut) {
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
 // slab's number in the place's list, or -1 for the pawn, or CREATURE_SLOT - i for creature i. At most the pawn, every creature and one item
 // for each of the place's slots.
-const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX;
+const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
+const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX;
 const extra = { n: 0, next: 0, sort: new Int32Array(EXTRA_MAX), slot: new Int32Array(EXTRA_MAX), order: new Int32Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
@@ -237,6 +243,15 @@ function extra_feats(sc) {
   }
 }
 
+// The fruit lying on the ground, after the slabs: a fruit he put down is drawn under the veil too (lamp permitting), one that fell only on a tile that is lifted. Its code is FRUIT_SLOT - its place in the list.
+function extra_fruit(sc) {
+  const f = game_here(sc.g).fruit;
+  for (let i = 0; i < f.n; i++) {
+    const sees = f.put[i] === 1 ? lamp_sees(sc, f.x[i] + APRON, f.y[i] + APRON) : tile_seen(sc, f.x[i] + APRON, f.y[i] + APRON);
+    if (sees) extra_add(f.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
+  }
+}
+
 // The list of extras of this frame, in the order of their feet.
 function extra_fill(sc) {
   extra.n = 0;
@@ -249,6 +264,7 @@ function extra_fill(sc) {
     if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
+  extra_fruit(sc);
   for (let i = 0; i < extra.n; i++) extra.order[i] = i;
   order_sort(extra.order, extra.n, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
@@ -256,9 +272,16 @@ function extra_fill(sc) {
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
+  else if (slot <= FRUIT_SLOT) fruit_draw(view, art, cam, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
   else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);
+}
+
+// Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and 14 px below its tile's corner.
+function fruit_draw(view, art, cam, sc, i) {
+  const f = game_here(sc.g).fruit;
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (f.x[i] + APRON) * TILE + FRUIT_GROUND_DX, (f.y[i] + APRON) * TILE + FRUIT_GROUND_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, sc.light.art);
 }
 
 // Slab `slot` of the place's list, where it lies now.

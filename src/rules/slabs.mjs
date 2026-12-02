@@ -8,7 +8,7 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game
 import { slab_move, slab_set_left } from '../state/hold.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { pods_put_slab } from './pods.mjs';
-import { slabs_x, slabs_y, slabs_at, slabs_left_at, stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
+import { slabs_x, slabs_y, slabs_at, slabs_left_at, stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
 
 // Where a slab lies is stand.mjs's, with the rest of what stands on a tile; the readers are named here for the rules that ask about slabs.
 export { slabs_x, slabs_y, slabs_at, slabs_left_at };
@@ -23,7 +23,7 @@ function slabs_can_go(g, lv, tx, ty) {
   const grid = lv.grid;
   if (tx < 1 || ty < 1 || tx >= grid.w - 1 || ty >= grid.h - 1) return 0;
   if (!stand_ground(lv, tx, ty)) return 0;
-  return stand_on(g, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN) ? 0 : 1;
+  return stand_on(g, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
 // The first push of a slab shows what lay under it.
