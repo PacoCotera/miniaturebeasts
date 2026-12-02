@@ -103,21 +103,27 @@ function allowed_groups(grid, ax, ay, allowed) {
     const y = ay + INNER_DY[k];
     if (x < 0 || y < 0 || x >= ATLAS || y >= ATLAS || ring_of(x, y) !== d - 1) continue;
     const g = BIOME_GROUP[grid[y * ATLAS + x]];
-    if (first) {
-      n = 0;
-      for (let t = 0; t < 3; t++) if (TOUCH[g * 3 + t] >= 0) allowed[n++] = TOUCH[g * 3 + t];
-      first = 0;
-      continue;
-    }
-    let m = 0;
-    for (let a = 0; a < n; a++) {
-      let keep = 0;
-      for (let t = 0; t < 3; t++) if (TOUCH[g * 3 + t] === allowed[a]) keep = 1;
-      if (keep) allowed[m++] = allowed[a];
-    }
-    n = m;
+    n = first ? touch_copy(g, allowed) : touch_keep(g, allowed, n);
+    first = 0;
   }
   return n;
+}
+
+function touch_copy(g, allowed) {
+  let n = 0;
+  for (let t = 0; t < 3; t++) if (TOUCH[g * 3 + t] >= 0) allowed[n++] = TOUCH[g * 3 + t];
+  return n;
+}
+
+// allowed[0..n-1] filtered to the groups group g allows, in place and in order
+function touch_keep(g, allowed, n) {
+  let m = 0;
+  for (let a = 0; a < n; a++) {
+    let keep = 0;
+    for (let t = 0; t < 3; t++) if (TOUCH[g * 3 + t] === allowed[a]) keep = 1;
+    if (keep) allowed[m++] = allowed[a];
+  }
+  return m;
 }
 
 function slot_outer(seed, grid, ax, ay) {

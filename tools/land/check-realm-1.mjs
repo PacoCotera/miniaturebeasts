@@ -1,9 +1,11 @@
-// The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
-//   node tools/land/check-realm-1.mjs [--all] [--part biome|raw|fields]    3 seeds by default, the 48 with --all
-// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). Nothing is added to it for this checker.
+// The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, shape.mjs's functions, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
+//   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    3 seeds by default, the 48 with --all; no --part runs biome and raw
+// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and windRain of gen7/shape.mjs and a tap line at the head
+// of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (bash parity/ref-unpack.sh /tmp/<id>/refx-land, then LAND_REF=that).
 import { pathToFileURL } from 'node:url';
 import { ref_root, seeds_of, run_module, diff_doubles, diff_ints } from './ref.mjs';
 import { land_slot_biome, land_slot_biomes, BIOME_WORDS } from '../../src/land/biome.mjs';
+import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_rain, shape_wind_grid, shape_grid_at, shape_spine } from '../../src/land/realm-shape.mjs';
 
 const VERSIONS = [1, 2, 3];
 const ATLAS = 5;
@@ -12,7 +14,8 @@ async function open_ref() {
   const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
   const regions = await import(pathToFileURL(P + 'logic/regions.mjs').href);
   const world = await import(pathToFileURL(P + 'gen7/world.mjs').href);
-  return { regions, world };
+  const shape = await import(pathToFileURL(P + 'gen7/shape.mjs').href);
+  return { regions, world, shape };
 }
 
 function biome_check(ref) {
@@ -32,9 +35,80 @@ function biome_check(ref) {
   };
 }
 
-const PARTS = {};
-export function register_part(name, make) {
-  PARTS[name] = make;
+// ---- shape.mjs, each function alone on the inputs the reference gave it ----
+
+function tapped_calls(ref, seed) {
+  const calls = [];
+  globalThis.LAND_TAP = (name, ...args) => calls.push({ name, args });
+  ref.world.rawRealm(seed);
+  globalThis.LAND_TAP = undefined;
+  return calls;
+}
+
+function named(key, d) {
+  return d ? { key: key + (d.key ? '.' + d.key : ''), index: d.index } : null;
+}
+
+function check_erode(ref, ws, args) {
+  const [E, wet, W, H] = args, out = new Float64Array(W * H);
+  shape_erode(ws, E, wet, W, H, out);
+  return named('erodeHeight', diff_doubles(ref.shape.erodeHeight(E, wet, W, H), out));
+}
+
+function check_drainage(ref, ws, E, W, H) {
+  const want = ref.shape.drainage(E, W, H);
+  shape_drainage(ws, E, W, H);
+  return named('drainage.Z', diff_doubles(want.Z, ws.z)) || named('drainage.down', diff_ints(want.down, ws.down)) || named('drainage.order', diff_ints(want.order, ws.order));
+}
+
+function check_accumulate(ref, ws, E, M0, W, H) {
+  const wet = Float64Array.from(M0, (v) => 0.4 + v), want = ref.shape.drainage(E, W, H), mine = new Float64Array(W * H);
+  shape_accumulate(want.order, want.down, wet, W * H, mine);
+  return named('accumulate', diff_doubles(ref.shape.accumulate(want.order, want.down, wet), mine));
+}
+
+function check_wind(ref, ws, args) {
+  const [E, M0, W, H] = args, N = W * H, g = new Float64Array(N);
+  shape_wind_grid(ws, E, M0, W, H, g);
+  const want = ref.shape.windGrid(E, M0, W, H);
+  const d = named('windGrid', diff_doubles(want, g));
+  if (d) return d;
+  const dr = ref.shape.drainage(E, W, H), A = ref.shape.accumulate(dr.order, dr.down, Float64Array.from(M0, (v) => 0.4 + v)), water = new Uint8Array(N);
+  for (let c = 0; c < N; c++) if (A[c] >= ref.shape.WIND.WATER_ACC || dr.Z[c] - E[c] >= ref.shape.WIND.WATER_DEPTH) water[c] = 1;
+  const rain = new Float64Array(N);
+  shape_wind_rain(ws, E, water, W, H, rain);
+  const dw = named('windRain', diff_doubles(ref.shape.windRain(E, water, W, H), rain));
+  return dw || check_grid_at(ref, want, W, H);
+}
+
+function check_grid_at(ref, g, W, H) {
+  for (let i = 0; i < 4000; i++) {
+    const X = i * 0.0197 - 1.3 + (i % 7) * 0.11, Y = i * 0.0263 - 1.7 + (i % 5) * 0.13;
+    if (!Object.is(ref.shape.gridAt(g, W, H, X, Y), shape_grid_at(g, W, H, X, Y))) return { key: 'gridAt', index: i };
+  }
+  return null;
+}
+
+function check_spine(ref, ws, args) {
+  const [E, e0, avoid, W, H] = args, out = new Float64Array(W * H);
+  shape_spine(ws, E, e0, avoid, W, H, out);
+  return named('spineRanges', diff_doubles(ref.shape.spineRanges(E, e0, avoid, W, H), out));
+}
+
+function shape_check(ref) {
+  return (seed) => {
+    const calls = tapped_calls(ref, seed);
+    if (calls.length === 0) return { key: 'no tap lines in the reference copy (see this file\'s head)', index: -1 };
+    const ws = shape_ws_new(calls[0].args[0].length);
+    for (const c of calls) {
+      let d = null;
+      if (c.name === 'erodeHeight') d = check_erode(ref, ws, c.args);
+      else if (c.name === 'spineRanges') d = check_spine(ref, ws, c.args);
+      else if (c.name === 'windGrid') d = check_wind(ref, ws, c.args) || check_drainage(ref, ws, c.args[0], c.args[2], c.args[3]) || check_accumulate(ref, ws, c.args[0], c.args[1], c.args[2], c.args[3]);
+      if (d) return d;
+    }
+    return null;
+  };
 }
 
 async function main() {
@@ -44,14 +118,13 @@ async function main() {
   const only = pi >= 0 ? args[pi + 1] : null;
   const ref = await open_ref();
   const seeds = seeds_of(all);
+  const parts = { biome: biome_check, shape: shape_check };
   let code = 0;
-  const parts = { biome: biome_check, ...PARTS };
   for (const name of Object.keys(parts)) {
-    if (only && only !== name) continue;
+    if (only ? only !== name : name === 'shape') continue;
     code |= await run_module('realm-1 ' + name, seeds, parts[name](ref));
   }
   process.exit(code);
 }
 
-export { diff_doubles, diff_ints };
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+await main();
