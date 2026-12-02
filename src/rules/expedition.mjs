@@ -25,6 +25,7 @@ import { dock_pods_place } from './dock-return.mjs';
 import { status_fill } from './status.mjs';
 import { walk_check, walk_arrive } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
+import { landing_of } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { creatures_arrive } from './creatures.mjs';
@@ -92,12 +93,19 @@ function entry_point(lv, dir) {
 }
 
 // He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the place is named.
-function arrive(g, w, x, y, dir) {
+function arrive(g, w, x, y, dir, along) {
   const slot = world_slot(w, g.cell);
   game_set_cell(g, g.cell, slot);
   fit_enter(g, w, slot);
   lines_apply(g, w, slot);
   game_set_phase(g, PHASE_PLACE);
+  if (along >= 0) {   // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves him to the nearest free one
+    game_set_pos(g, -1, -1);
+    creatures_arrive(g, w.lv[slot]);
+    const at = landing_of(g, w.lv[slot], dir, y * 256 + x, along);
+    x = at & 255;
+    y = at >> 8;
+  }
   game_set_pos(g, x, y);
   game_set_facing(g, dir);
   game_map_been(g, g.cell);
@@ -137,7 +145,7 @@ function go_in(g, w) {
   fit_enter(g, w, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(g, w, slot);
   const at = entry_point(w.lv[slot], g.last_dir);
-  arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP);
+  arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP, -1);
 }
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y * 256 + x) and `to` the cell across.
@@ -183,13 +191,14 @@ function cross_edge(g, w, dir) {
   }
   const from = g.cell;
   const left = w.lv[g.slot];
+  const along = dir === DIR_LEFT || dir === DIR_RIGHT ? g.y : g.x;   // the row or column he leaves on: the reference's alongOf
   game_count_crossing(g);
   game_set_last_dir(g, dir);
   game_set_cell(g, verdict.to, g.slot);
   game_map_been(g, verdict.to);
   day_spend(g, left, COST_MAP_STEP);
   map_sweep(g, verdict.to);
-  arrive(g, w, verdict.land & 255, verdict.land >> 8, dir);
+  arrive(g, w, verdict.land & 255, verdict.land >> 8, dir, along);
   game_emit(g, EV_CROSSED, from, g.cell);
 }
 
