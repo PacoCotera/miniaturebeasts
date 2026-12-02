@@ -30,6 +30,7 @@ test('the band, the bank, the flags, the marks and the anchor are carried, the d
   assert.deepEqual(Array.from(r.wx_d), [4.000000000000001, 5.5, 6.25, 0.0123, -0.0456]);
   const marked = Array.from(r.wx_marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   assert.deepEqual(marked, [17, 33, 200]);   // the expedition's marks and the day's pending ones are one list
+  assert.deepEqual([r.wx_kept_n, r.wx_kept[0], r.wx_kept[1]], [2, 17, 33]);   // the day's pending ones are also kept in their order: the turn visits them first
   assert.deepEqual(unlisted(out), []);
   for (const f of ['exp.storm', 'exp.fog', 'exp.stormCells', 'exp.hadStorm', 'exp.tripStorm', 'day.pend', 'regions[].map.lastPos']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
 });

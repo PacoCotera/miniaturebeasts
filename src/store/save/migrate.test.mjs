@@ -122,3 +122,20 @@ test('a record of format 9 is brought to format 10: a returned pod is buried and
   const again = codec_read(codec_write(r)).record;
   assert.deepEqual([again.pl_pod_hid[7 * 4 + 1], again.pl_pod_bur[7 * 4], again.hold_pod_bur[0]], [1, 1, 1]);
 });
+
+test('a record of format 10 is brought to format 11: no marked cell is kept apart; the kept cells survive a write and a read in their order', () => {
+  const rec = save_new();
+  const doc = JSON.parse(codec_write(rec));
+  delete doc.wx_kept;
+  delete doc.wx_kept_n;
+  doc.format = 10;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  assert.equal(back.record.format, SAVE_FORMAT);
+  assert.equal(back.record.wx_kept_n, 0);
+  back.record.wx_kept[0] = 9;
+  back.record.wx_kept[1] = 4;
+  back.record.wx_kept_n = 2;
+  const again = codec_read(codec_write(back.record)).record;
+  assert.deepEqual([again.wx_kept_n, again.wx_kept[0], again.wx_kept[1]], [2, 9, 4]);
+});

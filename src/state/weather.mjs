@@ -13,6 +13,8 @@ export function weather_new() {
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
+    kept: new Int16Array(MAP_CELLS),    // writer: weather_keep, weather_marks_clear, weather_kept_put. The cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm).
+    kept_n: 0,                      // writer: weather_keep, weather_marks_clear, weather_kept_put. How many of kept are in use.
     trip: 0,                        // writer: weather_trip_set, weather_clear. 1 once the band was over the Probe on an action.
     had: 0,                         // writer: weather_band_set, weather_clear. 1 when the expedition set out with a band.
     anchor: -1,                     // writer: weather_set_anchor. The cell the last expedition ended on, -1 before any.
@@ -71,6 +73,27 @@ export function weather_mark(w, cell) {
 
 export function weather_marks_clear(w) {
   w.marks.fill(0);
+  w.kept_n = 0;
+}
+
+// An expedition ends and the day goes on (the reference's endExpedition: day.pend.storm = the kept cells, then the expedition's own in rising cell order, each once): the marked cells not kept yet are added.
+export function weather_keep(w) {
+  for (let c = 0; c < MAP_CELLS; c++) {
+    if (w.marks[c] === 0) continue;
+    let at = 0;
+    while (at < w.kept_n && w.kept[at] !== c) at++;
+    if (at === w.kept_n) {
+      w.kept[at] = c;
+      w.kept_n += 1;
+    }
+  }
+}
+
+// A cell the save kept, in the save's order (a cell already kept is not put twice).
+export function weather_kept_put(w, cell) {
+  for (let i = 0; i < w.kept_n; i++) if (w.kept[i] === cell) return;
+  w.kept[w.kept_n] = cell;
+  w.kept_n += 1;
 }
 
 export function weather_trip_set(w) {

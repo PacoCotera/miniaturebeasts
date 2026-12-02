@@ -50,8 +50,21 @@ function conv_bank(sc, rec, f) {
 // A cell of a mark: a whole number in the map. Keys of an object (exp.stormCells) or a list (day.pend.storm).
 function mark_cell(sc, rec, v, field) {
   const c = typeof v === 'string' && /^[0-9]+$/.test(v) ? +v : v;
-  if (typeof c === 'number' && Number.isInteger(c) && c >= 0 && c < MAP_CELLS) rec.wx_marks[c] = 1;
-  else scan_add(sc, field, 1);
+  if (typeof c === 'number' && Number.isInteger(c) && c >= 0 && c < MAP_CELLS) {
+    rec.wx_marks[c] = 1;
+    return c;
+  }
+  scan_add(sc, field, 1);
+  return -1;
+}
+
+// A cell of the day's pending list: marked, and kept in the order the list has it (once).
+function kept_cell(sc, rec, v) {
+  const c = mark_cell(sc, rec, v, 'day.pend.storm (an entry that is not a cell)');
+  if (c < 0) return;
+  for (let i = 0; i < rec.wx_kept_n; i++) if (rec.wx_kept[i] === c) return;
+  rec.wx_kept[rec.wx_kept_n] = c;
+  rec.wx_kept_n += 1;
 }
 
 // The marks of the expedition's flashes and the day's pending list of them.
@@ -59,7 +72,7 @@ function conv_marks(sc, rec, ex, day) {
   if (ex && is_obj(ex.stormCells)) for (const k of Object.keys(ex.stormCells)) mark_cell(sc, rec, k, 'exp.stormCells (a key that is not a cell)');
   else if (ex && ex.stormCells !== undefined && ex.stormCells !== null) scan_fail(sc, SAVE_ERR_FIELD);
   const pend = day && is_obj(day.pend) ? day.pend : null;
-  if (pend && Array.isArray(pend.storm)) for (const c of pend.storm) mark_cell(sc, rec, c, 'day.pend.storm (an entry that is not a cell)');
+  if (pend && Array.isArray(pend.storm)) for (const c of pend.storm) kept_cell(sc, rec, c);
   else if (pend && pend.storm !== undefined && pend.storm !== null) scan_fail(sc, SAVE_ERR_FIELD);
   if (pend) scan_keys(sc, 'day.pend', pend, ['storm']);
 }

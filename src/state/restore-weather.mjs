@@ -12,6 +12,8 @@ export function load_weather(rec, g) {
   w.bank_on = rec.wx_bank_on;
   w.bank_at = rec.wx_bank_at;
   for (let c = 0; c < MAP_CELLS; c++) w.marks[c] = rec.wx_marks[c];
+  w.kept_n = rec.wx_kept_n;
+  for (let i = 0; i < w.kept_n; i++) w.kept[i] = rec.wx_kept[i];
   w.trip = rec.wx_trip;
   w.had = rec.wx_had;
   w.anchor = rec.wx_anchor;
@@ -26,6 +28,8 @@ export function write_weather(rec, g) {
   rec.wx_bank_on = w.bank_on;
   rec.wx_bank_at = w.bank_at;
   for (let c = 0; c < MAP_CELLS; c++) rec.wx_marks[c] = w.marks[c];
+  rec.wx_kept_n = w.kept_n;
+  for (let i = 0; i < w.kept_n; i++) rec.wx_kept[i] = w.kept[i];
   rec.wx_trip = w.trip;
   rec.wx_had = w.had;
   rec.wx_anchor = w.anchor;

@@ -3,6 +3,7 @@
 // built: the draws after the marks move nothing the rewrite holds (docs/differences.md).
 import { dice_draw_isi, dice_stream_new } from './dice.mjs';
 import { roam_turn } from './roam.mjs';
+import { turn_storm } from './turn-storm.mjs';
 
 const TURN_TAG = 'turn';
 
@@ -10,5 +11,7 @@ const TURN_TAG = 'turn';
 export function turn_stream_run(g) {
   if (g.world === null) return 0;
   const st = dice_stream_new(dice_draw_isi(g.trip.seed, TURN_TAG, g.trip.turn));
-  return roam_turn(g.roster, g.world.realm, st);
+  const moved = roam_turn(g.roster, g.world.realm, st);
+  turn_storm(g, st);
+  return moved;
 }

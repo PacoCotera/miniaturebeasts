@@ -425,6 +425,8 @@ function weather_new() {
     wx_bank_on: 0,
     wx_bank_at: 0,
     wx_marks: new Uint8Array(MAP_CELLS),
+    wx_kept: new Int16Array(MAP_CELLS),   // added in format 11: the cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm)
+    wx_kept_n: 0,
     wx_trip: 0,
     wx_had: 0,
     wx_anchor: -1,

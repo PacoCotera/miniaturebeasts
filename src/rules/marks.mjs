@@ -106,8 +106,4 @@ export function marks_near(g, lv, out) {
   return 1;
 }
 
-// The world turns (rules/turn.mjs turn_pass): the fade needs no call (a mark is faded by the turn it is read at, mark_faded). The fresh marks of the storm wait: freshStrike draws from the turn's own stream
-// (makeRng(hash(seed, 'turn', t)), :4036) after the roaming creatures' and the stones' draws, which the rewrite's turn does not make yet; a mark placed by another draw would differ from the reference's
-// (docs/weather.md, rewrite-turn-stream-1). Nothing changes here until that job ports the stream.
-export function marks_turn(g, lv) {
-}
+// The world turn needs no call here: a mark fades by the turn it is read at (mark_faded). The storm's fresh marks draw from the turn's own stream (rules/turn-storm.mjs: the pick is drawn, the tile is not placed yet).

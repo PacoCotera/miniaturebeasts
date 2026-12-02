@@ -49,7 +49,7 @@ export function warm_draw(seed, turn, cell, id) {
 }
 
 // The place in the held level's list of the stone with that number, or -1 (a place the game does not hold, or a fit that has not the stone).
-function held_slot(lv, id) {
+export function held_slot(lv, id) {
   if (lv === null) return -1;
   for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_STONE && lv.feat_id[s] === id) return s;
   return -1;
@@ -92,6 +92,13 @@ function fit_range(g, w, cell) {
   const fit = stones_fit_of(s, cell, fit_sides_of(w.realm, cell, KIND, g.start_cell, game_range(g)));
   fit_from = stones_first(s, cell, fit);
   fit_to = stones_end(s, cell, fit);
+}
+
+// The same for the world turn: where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive).
+export function stones_fit_range(g, w, cell, out) {
+  fit_range(g, w, cell);
+  out.from = fit_from;
+  out.to = fit_to;
 }
 
 // The most candidates the choice reads at once; a stone enters the top list in the order of its key, ties after the earlier.

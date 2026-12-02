@@ -2,7 +2,7 @@
 // Run: node --test src/rules/marks.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marks_check, marks_confirm, marks_left, marks_near, marks_turn, marks_check_a } from './marks.mjs';
+import { marks_check, marks_confirm, marks_left, marks_near, marks_check_a } from './marks.mjs';
 import { CHECK_NONE, CHECK_READ_MARK, CHECK_MARK_FULL, EV_READ_MARK, MSG_READ_MARK, MSG_MARK_FULL } from '../data/codes.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
 import { game_new, game_here, game_cell_lift } from '../state/game.mjs';
@@ -116,9 +116,3 @@ test('a fresh mark carries the turn the place kept', () => {
   assert.equal(marks_check(g, lv, s), CHECK_NONE);
 });
 
-test('the world turn changes nothing here until the turn\'s stream is ported', () => {
-  const { g, lv } = field();
-  const before = JSON.stringify(g);
-  marks_turn(g, lv);
-  assert.equal(JSON.stringify(g), before);
-});

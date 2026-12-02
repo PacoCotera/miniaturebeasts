@@ -2,7 +2,7 @@
 // Run: node --test src/rules/stones.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stones_check, stones_press_check, stones_press_confirm, stones_confirm, stones_left, stones_near, stones_turn, stones_act } from './stones.mjs';
+import { stones_check, stones_press_check, stones_press_confirm, stones_confirm, stones_left, stones_near, stones_act } from './stones.mjs';
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_PRESS_STONE, CHECK_PRESS_TREE, EV_TOOK_CHARGE, EV_PRESSED, MSG_TOOK_CHARGE, MSG_REFUSE_CHARGE, MSG_STONE_KEEPS, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_TOOK_ESSENCE,
 } from '../data/codes.mjs';
@@ -134,12 +134,5 @@ test('the ring of a warm stone within 3 tiles, seen, is seen at the end of an ac
   for (const [x, y] of [[3, 3], [8, 3], [2, 2], [2, 4]]) game_seen_lift(g, x, y);
   stones_act(g, lv);
   assert.deepEqual([p.wseen[0], p.wseen[1], p.wseen[2], p.wseen[3]], [4, -1, -1, -1]);
-});
-
-test('the world turn changes nothing yet (the storm\'s draws wait for the turn\'s stream)', () => {
-  const { g, lv } = field();
-  const before = JSON.stringify(g);
-  stones_turn(g, lv);
-  assert.equal(JSON.stringify(g), before);
 });
 

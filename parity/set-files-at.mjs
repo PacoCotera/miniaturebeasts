@@ -53,5 +53,6 @@ export function set_files_at(seed, root, only) {
     realm: json(dir + 'realm.json'), creatures: json(dir + 'creatures.json'), places,
     blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: tiles.sprites,
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,
+    stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // MB_LAND_ROOT=<a folder with land/<version>/seeds/<seed> linked to these> node tools/bake-stones.mjs <seed> writes it
   };
 }

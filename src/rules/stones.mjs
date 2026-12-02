@@ -134,11 +134,7 @@ export function stones_act(g, lv) {
   }
 }
 
-// The world turns (rules/turn.mjs turn_pass), before the turn's marks are cleared. The reference's turn charges the stones of the cells the storm marked (:4051-4058: 60 in 100 each, charge at least 2) from
-// the turn's own stream, makeRng(hash(seed, 'turn', t)), after the roaming creatures' and the storm cells' draws, which the rewrite's turn does not make yet: a stone charged by another draw would differ from
-// the reference's (docs/weather.md, rewrite-turn-stream-1). Nothing changes here until that job ports the stream. The warmth is not chosen again here: the reference chooses it at the set-out only.
-export function stones_turn(g, lv) {
-}
+// The world turn charges the stones of the cells the storm marked (:4051-4058) in rules/turn-storm.mjs, on the turn's own stream. The warmth is not chosen again in the turn: the reference chooses it at the set-out only.
 
 // An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are chosen (the reference's chooseWarm) into each place's warm list, and when no
 // stone of the reach gives anything the sun warms one near a way in (ensureCharge).

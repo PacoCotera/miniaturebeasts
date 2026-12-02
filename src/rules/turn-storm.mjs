@@ -1,0 +1,58 @@
+// The storm's half of the world turn (the reference's regionTurn :4051-4063): each cell the storm marked, in the order of turnPending (the cells an earlier end of the day kept first, in their order, then the
+// expedition's in rising cell order, each once), is passable land with a place: each stone of the place in its own order draws a share of 0.6 and takes a charge of at least 2; each cup fills (no draw;
+// rules/cups.mjs); then the cell's strike mark draws its tile (freshStrike: one pick). The draws are made whatever places the game holds: the stones of a place it does not hold are the seed's baked ones
+// (state/stones.mjs). A held place keeps the charge on its stone; a place not held keeps none (left: docs/differences.md). The strike mark's draw is made and its tile is not placed (left, the same).
+import { MAP_CELLS } from '../data/expedition.mjs';
+import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
+import { game_place } from '../state/game.mjs';
+import { piece_set_ch } from '../state/pieces.mjs';
+import { stone_charge } from '../state/read-pieces.mjs';
+import { dice_stream_chance, dice_stream_next } from './dice.mjs';
+import { held_slot, stones_fit_range } from './stones-warm.mjs';
+
+const ORDER = new Int16Array(MAP_CELLS);   // the cells to visit, in order
+const RANGE = { from: 0, to: 0 };
+
+// The cells of this turn in the reference's order; returns how many. g.weather.marks holds every marked cell; kept lists those an earlier end kept, in their order.
+function storm_order(w) {
+  let n = 0;
+  for (let i = 0; i < w.kept_n; i++) ORDER[n++] = w.kept[i];
+  for (let c = 0; c < MAP_CELLS; c++) {
+    if (w.marks[c] === 0) continue;
+    let at = 0;
+    while (at < w.kept_n && w.kept[at] !== c) at++;
+    if (at === w.kept_n) ORDER[n++] = c;
+  }
+  return n;
+}
+
+// The stones of the place of `cell` draw their share; a held place keeps the charge.
+function storm_stones(g, world, cell, st) {
+  const s = world.stones;
+  if (s.has[cell] === 0) return;
+  stones_fit_range(g, world, cell, RANGE);
+  const lv = world.lv[cell];
+  for (let i = RANGE.from; i < RANGE.to; i++) {
+    if (dice_stream_chance(st, TURN_STONE_CHARGES) === 0) continue;
+    const slot = held_slot(lv, s.id[i]);
+    if (slot < 0) continue;
+    const p = game_place(g, cell).piece;
+    const now = stone_charge(lv, p, slot);
+    piece_set_ch(p, slot, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
+  }
+}
+
+// The marked cells of the turn, on the turn's stream st. Returns how many cells were visited.
+export function turn_storm(g, st) {
+  const world = g.world;
+  const n = storm_order(g.weather);
+  let visited = 0;
+  for (let k = 0; k < n; k++) {
+    const cell = ORDER[k];
+    if (world.realm.pass[cell] === 0 || world.realm.water[cell] !== 0) continue;
+    storm_stones(g, world, cell, st);
+    dice_stream_next(st);   // the strike mark's pick of its tile
+    visited += 1;
+  }
+  return visited;
+}

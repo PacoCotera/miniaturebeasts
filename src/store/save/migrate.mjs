@@ -112,6 +112,12 @@ export function migrate_9_to_10(rec) {
     }
   }
   for (let i = 0; i < rec.hold_pod_n; i++) if (rec.hold_pod_idk[i] === IDK_RETURNED) rec.hold_pod_bur[i] = 1;
+  rec.format = 10;
+}
+
+// Format 10 to 11 (the turn's order of marked cells): a record of format 10 kept no list of the cells the day kept apart from the expedition's (the reader has filled it with none), so its marked cells are
+// visited in rising cell order at the next turn, as the reference does when nothing was kept. Nothing changes but the version.
+export function migrate_10_to_11(rec) {
   rec.format = SAVE_FORMAT;
 }
 
@@ -124,7 +130,8 @@ const STEPS = [
   [7, migrate_6_to_7],   // the weather starts with no band, no bank, nothing marked and no anchor
   [8, migrate_7_to_8],   // a place's next fruit id starts at 0
   [9, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
-  [SAVE_FORMAT, migrate_9_to_10],   // a returned pod is buried, none is hidden
+  [10, migrate_9_to_10],   // a returned pod is buried, none is hidden
+  [SAVE_FORMAT, migrate_10_to_11],   // the day keeps no marked cells apart
 ];
 
 export function migrate_up(format, rec) {
