@@ -78,7 +78,7 @@ Not in these parts, with the cause:
 | rewrite-stones-1 | A stone of a marked cell takes charge with a share of 0.6 (`:4056-4058`) | The marks yes, equal draws no | The share is drawn from the turn's own stream, `makeRng(hash(seed, 'turn', t))` (`:4036`), after the roaming creatures' draws (`:4037-4050`), which the rewrite's turn does not make. Until the turn's stream is ported, `stones_turn` cannot draw the same stones: it waits, and says so |
 | rewrite-marks-1 | A fresh strike mark in a marked cell (`freshStrike`, `:1380`, `:4062`) | No | The same stream, after the stones' draws of the same cell, and the far place's tiles |
 
-The order the turn visits the marked cells is the day's kept cells first, then this expedition's in rising cell order (`turnPending`, `:3882`). The rewrite's marks are a byte a cell and keep no order: the job that ports the turn's stream keeps the first list too, or proves the order never shows.
+The order the turn visits the marked cells is the day's kept cells first, then this expedition's in rising cell order (`turnPending`, `:3882`). The rewrite's marks are a byte a cell and keep no order: the job that ports the turn's stream keeps the first list too, or proves the order never shows. That job is `rewrite-turn-stream-1` (the realm's creatures roam between cells, then the storm's half of `stones_turn` and `marks_turn`); it starts after rewrite-stones-1 and rewrite-marks-1.
 
 ## How it is checked
 
