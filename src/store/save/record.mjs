@@ -465,6 +465,17 @@ function pieces_new() {
   };
 }
 
+// Added in format 10 (a record of format 9 reads them at their start values; store/save/migrate.mjs sets a returned pod buried): whether a pod lying in a place is hidden (a Call must find it) and buried (the check
+// button says "Dig up the pod"), and whether a pod in the case was buried (it keeps the word "from a hole"). The reference's `h` and `bur`.
+function buried_new() {
+  const p = MAP_CELLS * WORLD_POD_MAX;
+  return {
+    pl_pod_hid: new Uint8Array(p),
+    pl_pod_bur: new Uint8Array(p),
+    hold_pod_bur: new Uint8Array(POD_MAX),
+  };
+}
+
 // The sub-records in the order the fields were always written, so a save's text is the same as before the split.
 export function save_new() {
   return {
@@ -472,6 +483,6 @@ export function save_new() {
     ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
-    ...dock_new(), ...pending_new(), ...weather_new(), ...pieces_new(),
+    ...dock_new(), ...pending_new(), ...weather_new(), ...pieces_new(), ...buried_new(),
   };
 }

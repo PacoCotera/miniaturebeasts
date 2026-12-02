@@ -24,6 +24,7 @@ export function hold_new() {
     pod_name: new Uint16Array(POD_MAX),     // writer: hold_pod_set_id. Her name's number (data/loika-names.mjs), 0 for any other pod.
     pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // writer: hold_pod_put_her (none), hold_pod_set_got. The part of day it was taken in (PART_*), or GOT_NONE.
     pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),   // writer: hold_pod_put_her (none), hold_pod_set_got. The ground word of the place it was taken in (the ground's number), or GOT_NONE.
+    pod_bur: new Uint8Array(POD_MAX),       // writer: hold_pod_put_her (0), hold_pod_set_bur. 1 when it was dug up (the reference's `bur`): it says "from a hole".
     sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id).
@@ -56,6 +57,12 @@ function hold_pod_copy(h, to, from) {
   h.pod_name[to] = h.pod_name[from];
   h.pod_part[to] = h.pod_part[from];
   h.pod_land[to] = h.pod_land[from];
+  h.pod_bur[to] = h.pod_bur[from];
+}
+
+// The pod at `at` of the case was dug up (1) or lay on the ground (0).
+export function hold_pod_set_bur(h, at, bur) {
+  h.pod_bur[at] = bur;
 }
 
 // A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed. Its id and genome seed are set apart (hold_pod_set_id): until then it has none.
@@ -69,6 +76,7 @@ export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
   h.pod_by[at] = by;
   hold_pod_set_id(h, at, 0, 0, 0, 0, NO_CELL, 0, 0);
   hold_pod_set_got(h, at, GOT_NONE, GOT_NONE);
+  h.pod_bur[at] = 0;
   h.pod_n += 1;
 }
 
@@ -174,6 +182,8 @@ export function podw_new() {
     idb: new Uint16Array(WORLD_POD_MAX),    // writer: podw_set_id, podw_remove
     gs: new Uint32Array(WORLD_POD_MAX),     // writer: podw_set_id, podw_remove. The genome seed it carries: GS_NONE until a take fixes it (a pod set down again loses it, as the reference's).
     name: new Uint16Array(WORLD_POD_MAX),   // writer: podw_set_id, podw_remove. Her name's number, 0 for any other pod.
+    hid: new Uint8Array(WORLD_POD_MAX),     // writer: podw_put_her (0), podw_set_buried, podw_show, podw_remove. 1 while it lies hidden: a Call whose reach holds its tile finds it (the reference's `h`).
+    bur: new Uint8Array(WORLD_POD_MAX),     // writer: podw_put_her (0), podw_set_buried, podw_remove. 1 for a pod buried (the reference's `bur`): the check button says "Dig up the pod".
   };
 }
 
@@ -196,8 +206,22 @@ export function podw_put_her(p, x, y, ground, how, loika, bx, by) {
   p.bx[p.n] = bx;
   p.by[p.n] = by;
   p.night[p.n] = 0;
+  p.hid[p.n] = 0;
+  p.bur[p.n] = 0;
   podw_set_id(p, p.n, 0, 0, 0, 0, 0, 0);
   p.n += 1;
+}
+
+// The pod at `at` lies hidden or in sight (`hid`) and is buried or not (`bur`).
+export function podw_set_buried(p, at, hid, bur) {
+  p.hid[at] = hid;
+  p.bur[at] = bur;
+}
+
+// A Call found the hidden pod at `at`: it is in sight and stays outlined (the reference's `h = 0, out = 1`).
+export function podw_show(p, at) {
+  p.hid[at] = 0;
+  p.out[at] = 1;
 }
 
 // The pod at `at` of the list is the one of this id (data/pod-id.mjs), of species `sp`, with her name's number and its genome seed (podw_put_her leaves them all zero: a pod made without an id).
@@ -231,6 +255,8 @@ export function podw_remove(p, at) {
     p.idb[i] = p.idb[i + 1];
     p.gs[i] = p.gs[i + 1];
     p.name[i] = p.name[i + 1];
+    p.hid[i] = p.hid[i + 1];
+    p.bur[i] = p.bur[i + 1];
   }
   p.n -= 1;
 }
@@ -283,5 +309,11 @@ export function slab_y_now(s, slot, home_y) {
 
 export function podw_at(p, x, y) {
   for (let i = 0; i < p.n; i++) if (p.x[i] === x && p.y[i] === y) return i;
+  return -1;
+}
+
+// The pod in sight on tile (x, y): a hidden pod is nothing to act on or to stand on (the reference's `standers` and occupant count only `!p.h`).
+export function podw_shown_at(p, x, y) {
+  for (let i = 0; i < p.n; i++) if (p.hid[i] === 0 && p.x[i] === x && p.y[i] === y) return i;
   return -1;
 }

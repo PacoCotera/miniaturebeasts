@@ -32,7 +32,7 @@ export function peek_fill(out, g, lv) {
   const pl = game_here(g);
   out.n = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i]) && finds_reachable_near(lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
+    if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i]) && finds_reachable_near(lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
   }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) peek_add(out, LOOK_MARK_FRUIT, lv.feat_x[s], lv.feat_y[s]);

@@ -2,7 +2,7 @@
 // Writes only through state/. A bush starts full; picking it leaves it bare and puts one fruit in the hand; a hand with fruit takes no second (the reference's "Hands full").
 import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import {
-  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER,
+  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER,
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
@@ -52,21 +52,21 @@ export function finds_action(g, lv, w = null) {
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
   if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
-  if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
+  if (front.kind === FRONT_POD) return pods_can_take(g) ? (pl.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD) : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (pl.bare[front.slot]) return g.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on; with fruit in the hand the press is dimmed
   return g.carry ? CHECK_FULL : CHECK_PICK;
 }
 
 function hold_act(action) {
-  return action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD;
+  return action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD || action === CHECK_DIG_POD;
 }
 
 // What the check button's act is and where it lands: the takes of slabs and pods are in rules/slabs.mjs and rules/pods.mjs. Returns 1 when something was spent, so the caller pays the day's light.
 function finds_confirm_hold(g, lv, action) {
   if (action === CHECK_PUSH) return slabs_push(g, lv, front.slot);
   if (action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND) return slabs_take_left(g, lv, front.slot);
-  if (action === CHECK_POD) return pods_take(g, front.slot);
+  if (action === CHECK_POD || action === CHECK_DIG_POD) return pods_take(g, front.slot);
   return 0;
 }
 

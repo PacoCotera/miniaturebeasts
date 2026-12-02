@@ -4,7 +4,7 @@
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
 // "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_FACE_BEAT, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
@@ -16,6 +16,7 @@ import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 import { idle_lead } from './idle-lead.mjs';
+import { beat_first_walk, beat_here, beat_way } from './idle-beat.mjs';
 import { stones_near, stones_press_check } from './stones.mjs';
 import { marks_near } from './marks.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
@@ -26,6 +27,7 @@ const TARGET_LEAD = 2;
 const TARGET_FLAG = 3;
 const TARGET_STONE = 4;
 const TARGET_MARK = 5;
+const TARGET_BEAT = 6;
 
 // What the last check made of the tile in front, as the press that follows reads it: what he would turn toward (a tile, and the way for the words).
 const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
@@ -36,7 +38,7 @@ function target_pod(g, lv) {
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (!seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) continue;
+    if (pl.pod.hid[i] !== 0 || !seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) continue;
     const d = Math.abs(pl.pod.x[i] - g.x) + Math.abs(pl.pod.y[i] - g.y);
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
@@ -44,6 +46,27 @@ function target_pod(g, lv) {
   target.kind = TARGET_POD;
   target.x = pl.pod.x[best];
   target.y = pl.pod.y[best];
+  return 1;
+}
+
+const beat_tile = { x: 0, y: 0 };
+
+// With no pod in view and none carried: on the first walk the way toward the nearest hidden pod ("Turn <way>", a way and no tile), after it the nearest hidden pod of this place when the place's sign is the beat
+// ("Face the beat"): rules/idle-beat.mjs.
+function target_beat(g, w) {
+  if (beat_first_walk(g)) {
+    const way = beat_way(g, w);
+    if (way === 0) return 0;
+    target.kind = TARGET_LEAD;
+    target.way = way;
+    target.x = g.x + 60 * idle_way_vx(way);
+    target.y = g.y + 60 * idle_way_vy(way);
+    return 1;
+  }
+  if (!beat_here(g, beat_tile)) return 0;
+  target.kind = TARGET_BEAT;
+  target.x = beat_tile.x;
+  target.y = beat_tile.y;
   return 1;
 }
 
@@ -66,7 +89,7 @@ function target_stone_mark(g, lv) {
 function target_next(g, w, lv) {
   target.kind = TARGET_NONE;
   target.way = 0;
-  if (g.hold.pod_n === 0 && target_pod(g, lv)) return;
+  if (g.hold.pod_n === 0 && (target_pod(g, lv) || target_beat(g, w))) return;
   if (target_stone_mark(g, lv)) return;
   const lead = idle_lead(g, w, lv);
   if (lead !== 0) {
@@ -152,6 +175,7 @@ function target_check() {
   if (target.kind === TARGET_POD) return CHECK_FACE_POD;
   if (target.kind === TARGET_STONE) return CHECK_FACE_STONE;
   if (target.kind === TARGET_MARK) return CHECK_FACE_MARK;
+  if (target.kind === TARGET_BEAT) return CHECK_FACE_BEAT;
   return target.kind === TARGET_LEAD ? CHECK_TURN : CHECK_WAY_BACK;
 }
 
@@ -182,7 +206,7 @@ function idle_face(g) {
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
 export function idle_confirm(g, lv, action) {
   if (action === CHECK_STILL) idle_still(g, lv);
-  else if (action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
+  else if (action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
   else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(g, lv);
   else if (action === CHECK_PRESS_DIM) idle_press_bump(g);
   else return 0;

@@ -6,7 +6,7 @@
 //  - a crate's world turn was not kept: it is the record's turn;
 //  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle), which is where the hash lives, as the reference does for a crate sealed without one.
 // Pure: it changes the record it is given and reads no clock.
-import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID } from '../../data/hold.mjs';
+import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MAP_CELLS, SAVE_FORMAT } from '../../data/save-limits.mjs';
@@ -99,6 +99,19 @@ export function migrate_7_to_8(rec) {
 // Format 8 to 9 (the stone family's ground): a record of format 8 kept no state of a stone, a cup or a strike mark, no fresh mark, no tuft and no warm stone (the reader has filled them with none), which is what a
 // game of format 8 had, so nothing changes but the version.
 export function migrate_8_to_9(rec) {
+  rec.format = 9;
+}
+
+// Format 9 to 10 (buried pods): a record of format 9 kept no hidden or buried pod; the pods a returned mibi left (`r` ids) were buried in the reference, so they are buried again, in sight as they lay (never
+// hidden: the Call that finds them may already have been made).
+export function migrate_9_to_10(rec) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    for (let i = 0; i < rec.pl_pod_n[cell]; i++) {
+      const at = cell * WORLD_POD_MAX + i;
+      if (rec.pl_pod_idk[at] === IDK_RETURNED) rec.pl_pod_bur[at] = 1;
+    }
+  }
+  for (let i = 0; i < rec.hold_pod_n; i++) if (rec.hold_pod_idk[i] === IDK_RETURNED) rec.hold_pod_bur[i] = 1;
   rec.format = SAVE_FORMAT;
 }
 
@@ -110,7 +123,8 @@ const STEPS = [
   [6, migrate_5_to_6],   // a place's creatures start idle, none hidden or gone, and no place is kept as made from a save's list
   [7, migrate_6_to_7],   // the weather starts with no band, no bank, nothing marked and no anchor
   [8, migrate_7_to_8],   // a place's next fruit id starts at 0
-  [SAVE_FORMAT, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
+  [9, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
+  [SAVE_FORMAT, migrate_9_to_10],   // a returned pod is buried, none is hidden
 ];
 
 export function migrate_up(format, rec) {

@@ -8,7 +8,7 @@ const ON_PURPOSE = 0;
 // What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case, in a crate).
 const POD_LEFT = [
   ['nm', ON_PURPOSE, 'her name: made again from her id'],
-  ['bur', ON_PURPOSE, 'the dug-up flag: the rewrite\'s pods carry no buried state'],
+  ['bur', ON_PURPOSE, 'the dug-up flag of a pod in a crate: the pods lying in a place and in the case carry it (format 10), a crate\'s does not'],
   ['dv', ON_PURPOSE, 'the genome version: always POD_DV'],
   ['species', 5, 'a pod\'s species record beyond its number: step 5'],
   ['shed', 9, 'a returned pod\'s mibi number: the dock\'s own tables keep it'],
@@ -191,7 +191,7 @@ export const DROPPED = [
   ['mibis[].since', 9, 'the real time a mibi arrived, kept for the Station\'s care: step 9'],
 
   // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
-  ['regions[].map.pods (buried or hidden: no tile to lie on)', 4, 'a pod buried in the ground or hidden under a find: the rewrite has no pod without a tile (a slab\'s pod comes to light when the slab is pushed)'],
+  ['regions[].map.pods (no tile to lie on yet)', 4, 'a returned pod that waits for its first visit to the place (x -1): the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'],
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],
   ['pods[].loika (not an id of the rewrite\'s table)', 6, 'her pod of a Loika past the rewrite\'s table of ID_MAX (data/night.mjs): kept as an ordinary pod'],

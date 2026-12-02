@@ -8,7 +8,7 @@ import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { HOW_GROUND, IDK_RETURNED, NOSTAND, WORLD_POD_MAX } from '../data/hold.mjs';
 import { game_emit, game_here } from '../state/game.mjs';
 import { dock_pend_put, dock_set_ret_seen, dock_pend_remove } from '../state/dock.mjs';
-import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
+import { podw_put, podw_set_id, podw_set_buried, podw_at } from '../state/hold.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
 
@@ -103,6 +103,7 @@ export function dock_pods_place(g, lv, ex, ey) {
     if (at >= 0) {
       podw_put(p, at & 255, at >> 8, d.pend_ground[i], HOW_GROUND);
       podw_set_id(p, p.n - 1, d.pend_sp[i], IDK_RETURNED, d.pend_shed[i], d.pend_ret[i], 0, d.pend_gs[i]);
+      podw_set_buried(p, p.n - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
       buried += 1;
     }
     dock_pend_remove(d, i);

@@ -16,6 +16,8 @@ export function load_place_pods(rec, g, cell) {
     pod.idb[i] = rec.pl_pod_idb[p + i];
     pod.gs[i] = rec.pl_pod_gs[p + i];
     pod.name[i] = rec.pl_pod_name[p + i];
+    pod.hid[i] = rec.pl_pod_hid[p + i];
+    pod.bur[i] = rec.pl_pod_bur[p + i];
   }
 }
 
@@ -29,6 +31,8 @@ export function write_place_pods(rec, g, cell) {
     rec.pl_pod_idb[p + i] = pod.idb[i];
     rec.pl_pod_gs[p + i] = pod.gs[i];
     rec.pl_pod_name[p + i] = pod.name[i];
+    rec.pl_pod_hid[p + i] = pod.hid[i];
+    rec.pl_pod_bur[p + i] = pod.bur[i];
   }
 }
 
@@ -44,6 +48,7 @@ function load_hold_ids(rec, g) {
     h.pod_name[i] = rec.hold_pod_name[i];
     h.pod_part[i] = rec.hold_pod_part[i];
     h.pod_land[i] = rec.hold_pod_land[i];
+    h.pod_bur[i] = rec.hold_pod_bur[i];
   }
   for (let i = 0; i < SAMPLE_MAX; i++) h.sample_id[i] = rec.hold_sample_id[i];
 }
@@ -108,6 +113,7 @@ function write_hold_ids(rec, g) {
     rec.hold_pod_name[i] = h.pod_name[i];
     rec.hold_pod_part[i] = h.pod_part[i];
     rec.hold_pod_land[i] = h.pod_land[i];
+    rec.hold_pod_bur[i] = h.pod_bur[i];
   }
   for (let i = 0; i < SAMPLE_MAX; i++) rec.hold_sample_id[i] = h.sample_id[i];
 }

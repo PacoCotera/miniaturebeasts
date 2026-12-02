@@ -87,7 +87,9 @@ export const CHECK_PRESS_STONE = 27;  // fruit in the hand, a stone in front: "P
 export const CHECK_PRESS_TREE = 28;   // fruit in the hand, a tree in front: "Press fruit on the tree"
 export const CHECK_FACE_STONE = 29;   // "Face the stone": turns him toward the nearest stone to draw from; nothing is spent
 export const CHECK_FACE_MARK = 30;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
-export const CHECK_COUNT = 31;
+export const CHECK_DIG_POD = 31;      // a buried pod in front, a cradle free: "Dig up the pod"
+export const CHECK_FACE_BEAT = 32;    // "Face the beat": turns him toward the nearest hidden pod of a place whose map sign is a slow beat; nothing is spent
+export const CHECK_COUNT = 33;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;

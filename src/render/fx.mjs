@@ -85,7 +85,7 @@ function glint_pods(fx, g, now, reach) {
   for (let i = 0; i < pl.pod.n; i++) {
     const dx = pl.pod.x[i] - g.x;
     const dy = pl.pod.y[i] - g.y;
-    if (pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach) glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
+    if (pl.pod.hid[i] === 0 && pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach) glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
   }
 }
 

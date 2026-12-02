@@ -7,7 +7,7 @@ import { pod_id_spell } from '../data/pod-id.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
-import { podw_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_pod_set_name, hold_sample_set_id } from '../state/hold.mjs';
+import { podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show } from '../state/hold.mjs';
 import { day_part } from './day.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/bay.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
@@ -70,9 +70,9 @@ export function pods_settle(g) {
   }
 }
 
-// The pod lying on tile (x, y) as its place in the list, or -1.
+// The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).
 export function pods_at(g, x, y) {
-  return podw_at(game_here(g).pod, x, y);
+  return podw_shown_at(game_here(g).pod, x, y);
 }
 
 // Whether the case has a cradle free for the pod in front.
@@ -95,6 +95,7 @@ export function pods_to_case(g, at) {
   const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(g.trip.seed, g.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
   hold_pod_set_id(g.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], g.cell, p.name[at], gs);
   hold_pod_set_got(g.hold, to, day_part(g.spent), p.ground[at]);   // the reference's gotNow(): the part of day now and the place's ground word
+  hold_pod_set_bur(g.hold, to, p.bur[at]);   // a dug pod keeps it: "from a hole"
   podw_remove(p, at);
 }
 
@@ -113,10 +114,26 @@ export function pods_take(g, at) {
   return 1;
 }
 
-// A Call that shows a pod outlines it until it is taken: every pod on a lifted tile.
+// A Call that shows a pod outlines it until it is taken: every pod in sight on a lifted tile (a hidden one is not in sight).
 export function pods_call_mark(g, lv) {
   const pl = game_here(g);
   for (let i = 0; i < pl.pod.n; i++) {
-    if (seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) podw_set_out(pl.pod, i);
+    if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) podw_set_out(pl.pod, i);
   }
+}
+
+// A Call finds the hidden pods of the place `pl` that lie within its round (the reference's inCall: the squared distance from (cx, cy), the place's own tile coordinates, at most r * r + r): they show and stay
+// outlined. Returns how many were found; reads no veil, a pod on a tile not yet lifted is found as well.
+export function pods_call_find(pl, cx, cy, r) {
+  const limit = r * r + r;
+  let n = 0;
+  for (let i = 0; i < pl.pod.n; i++) {
+    if (pl.pod.hid[i] === 0) continue;
+    const dx = pl.pod.x[i] - cx;
+    const dy = pl.pod.y[i] - cy;
+    if (dx * dx + dy * dy > limit) continue;
+    podw_show(pl.pod, i);
+    n += 1;
+  }
+  return n;
 }

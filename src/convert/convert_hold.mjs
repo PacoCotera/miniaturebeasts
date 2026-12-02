@@ -1,6 +1,6 @@
 // The hold half of the converter (rewrite-d1-pods-1): what the old save carries of pods, samples, crates and trips, written into the record. Each function reads one field group, writes fixed fields
 // and accounts for what it leaves (scan.mjs). The record holds a pod as the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
-//  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part; a pod buried or hidden (no tile, or `h`) is not on any tile the rewrite has, so it is dropped, counted;
+//  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is dropped, counted;
 //  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`) when no expedition is under way;
 //  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`) is the suffix of its id;
 //  - the trips are the last TRIP_MAX of `trips`: the same rule as the trip a game makes (state/dock.mjs dock_trip_put drops the oldest when the list is full).
@@ -27,7 +27,7 @@ const POD_TAKEN = ['id', 'sp', 'g', 'how', 'gs', 'k', 'got', 'loika', 'bx', 'by'
 const SAMPLE_TAKEN = ['id', 'lo', 'item'];
 
 // One pod's columns, read from the old row and held until a writer puts them where they belong; one sample's the same.
-const row = { sp: 0, idk: 0, ida: 0, idb: 0, gs: 0, cell: NO_CELL, name: 0, part: GOT_NONE, land: GOT_NONE, ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0 };
+const row = { sp: 0, idk: 0, ida: 0, idb: 0, gs: 0, cell: NO_CELL, name: 0, part: GOT_NONE, land: GOT_NONE, ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0, bur: 0 };
 const smp = { item: 0, from: 0, id: 0 };
 
 // The cell a pod's `k` names, or NO_CELL for a cave's key (counted).
@@ -76,6 +76,7 @@ function pod_read(sc, rec, p, day) {
   row.cell = pod_cell(sc, p.k);
   row.loika = pod_loika(sc, p.loika);
   row.name = 0;   // her name's number is the game's to say, from the seed's names, when the record is taken up (rules/pods.mjs pods_settle)
+  row.bur = p.bur ? 1 : 0;
   row.bx = scan_int(sc, p.bx, 0, 255, 0);
   row.by = scan_int(sc, p.by, 0, 255, 0);
   row.day = scan_int(sc, got.d, 0, 255, day);
@@ -98,7 +99,7 @@ function sample_read(sc, s) {
 
 // ---------------------------------------------------------------- the pods lying in the places
 // One place's pods are at most WORLD_POD_MAX; more is a save too big for the record (never cut). A pod with no tile (-1, -1), or hidden (`h`), is not lying anywhere the rewrite shows: dropped, counted.
-function world_put(rec, cell, x, y, out) {
+function world_put(rec, cell, x, y, out, hid) {
   const at = cell * WORLD_POD_MAX + rec.pl_pod_n[cell];
   rec.pl_pod_x[at] = x;
   rec.pl_pod_y[at] = y;
@@ -115,6 +116,8 @@ function world_put(rec, cell, x, y, out) {
   rec.pl_pod_idb[at] = row.idb;
   rec.pl_pod_gs[at] = row.gs;
   rec.pl_pod_name[at] = row.name;
+  rec.pl_pod_hid[at] = hid;
+  rec.pl_pod_bur[at] = row.bur;
   rec.pl_pod_n[cell] += 1;
 }
 
@@ -125,12 +128,12 @@ export function conv_world_pods(sc, rec, pods) {
   for (let i = 0; i < n; i++) {
     const p = pods[i];
     if (!p || typeof p !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    if (p.h || !(p.x >= 0 && p.y >= 0)) { scan_add(sc, 'regions[].map.pods (buried or hidden: no tile to lie on)', 1); continue; }
+    if (!(p.x >= 0 && p.y >= 0)) { scan_add(sc, 'regions[].map.pods (no tile to lie on yet)', 1); continue; }
     if (!/^[0-9]+$/.test(String(p.k)) || +p.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); continue; }
     if (rec.pl_pod_n[+p.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); continue; }
     if (!pod_read(sc, rec, p, 0)) continue;
-    world_put(rec, +p.k, scan_int(sc, p.x, 0, 255, 0), scan_int(sc, p.y, 0, 255, 0), p.out ? 1 : 0);
-    scan_keys(sc, 'regions[].map.pods[]', p, POD_TAKEN.concat(['x', 'y', 'h', 'out']));
+    world_put(rec, +p.k, scan_int(sc, p.x, 0, 255, 0), scan_int(sc, p.y, 0, 255, 0), p.out ? 1 : 0, p.h ? 1 : 0);
+    scan_keys(sc, 'regions[].map.pods[]', p, POD_TAKEN.concat(['x', 'y', 'h', 'out', 'bur']));
   }
 }
 
@@ -151,6 +154,7 @@ function case_pod(rec, i) {
   rec.hold_pod_name[i] = row.name;
   rec.hold_pod_part[i] = row.part;
   rec.hold_pod_land[i] = row.land;
+  rec.hold_pod_bur[i] = row.bur;
 }
 
 // The case's pods and samples: `cg` is exp.cargo, or the hold an old save keeps between expeditions; `prefix` its path for the account of what is left. The pods' day is the expedition's number.
@@ -160,7 +164,7 @@ export function conv_case(sc, rec, cg, prefix) {
   for (let i = 0; i < np; i++) {
     if (!pod_read(sc, rec, pods[i], rec.exp_n)) continue;
     case_pod(rec, i);
-    scan_keys(sc, prefix + '.pods[]', pods[i], POD_TAKEN);
+    scan_keys(sc, prefix + '.pods[]', pods[i], POD_TAKEN.concat(['bur']));
   }
   rec.hold_pod_n = np;
   const samples = cg.samples || [];

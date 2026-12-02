@@ -2,7 +2,7 @@
 // stand tile, a pod's free tile, a slab's push, the explorer's step) keep the bits they care about. Whether the ground itself is stood on is stand_ground. Reads state/ and the level record, writes nothing.
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
-import { slab_x_now, slab_y_now, podw_at } from '../state/hold.mjs';
+import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/read-pieces.mjs';
 import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
@@ -67,7 +67,7 @@ export function stand_on(g, lv, x, y, self) {
   if (level_feat_at(lv, x, y) >= 0) m |= STAND_PIECE;
   if (level_piece_at(lv, x, y, 1) >= 0) m |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
   if (g.x === x && g.y === y) m |= STAND_PAWN;
-  if (podw_at(game_here(g).pod, x, y) >= 0) m |= STAND_POD;
+  if (podw_shown_at(game_here(g).pod, x, y) >= 0) m |= STAND_POD;
   if (slabs_at(g, lv, x, y) >= 0) m |= STAND_SLAB;
   if (slabs_left_at(g, lv, x, y) >= 0) m |= STAND_LEFT;
   if (fruit_at(game_here(g).fruit, x, y) >= 0) m |= STAND_FRUIT;

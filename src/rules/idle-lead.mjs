@@ -1,6 +1,6 @@
 // The Call's lead (the reference's leadWay, index.html f901589): after a Call here, with nothing to take in sight in this place, the check button points on, toward the nearest thing to take seen in a place
 // already walked in this reach, else toward the nearest side of this place that leads on to a cell of the reach not walked yet. A pure read: it answers a way (a WAY_ code, 0 for none) and writes nothing.
-// Not here, waiting for their things: the lead toward a buried pod (the first walk's beat: no pod lies buried in the rewrite).
+// A buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
@@ -9,6 +9,7 @@ import { realm_start_index } from '../state/realm.mjs';
 import { seen_is_seen_in } from './seen.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_way_of } from './idle-way.mjs';
+import { beat_way } from './idle-beat.mjs';
 
 // How many finds of the reference's FINDS list lie in sight in the place of `cell`: the pods on a lifted tile with ground to reach it, and what a pushed slab left on its old tile.
 function lead_finds(g, w, cell) {
@@ -16,7 +17,7 @@ function lead_finds(g, w, cell) {
   const pl = game_place(g, cell);
   let n = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (seen_is_seen_in(g, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i])) n += 1;
+    if (pl.pod.hid[i] === 0 && seen_is_seen_in(g, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i])) n += 1;
   }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_SLAB || pl.slab.left[s] <= 0) continue;
@@ -97,7 +98,8 @@ export function idle_lead(g, w, lv) {
   if (start < 0 || lead_finds(g, w, g.cell) > 0) return 0;
   const pods = lead_pods(g, w);
   if (g.lead_way !== 0 && g.lead_cell === g.cell && g.lead_calls === g.calls && g.lead_pods === pods && g.lead_held === g.hold.pod_n) return g.lead_way;
-  const take = lead_take(g, w, start);
+  const beat = beat_way(g, w);   // a buried pod's beat leads before anything else (the reference's leadWay puts it first)
+  const take = beat !== 0 ? beat : lead_take(g, w, start);
   const way = take !== 0 ? take : lead_out(g, w, lv, start);
   game_set_lead(g, g.cell, g.calls, pods, g.hold.pod_n, way);
   return way;

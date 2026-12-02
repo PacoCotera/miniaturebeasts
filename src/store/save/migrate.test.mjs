@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_FORMAT } from '../../data/save-limits.mjs';
-import { IDK_NIGHT, IDK_LAID, GS_NONE, GOT_NONE, NO_CELL, HOW_SLAB, ITEM_WHISKER } from '../../data/hold.mjs';
+import { IDK_NIGHT, IDK_LAID, IDK_RETURNED, GS_NONE, GOT_NONE, NO_CELL, HOW_SLAB, ITEM_WHISKER } from '../../data/hold.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../../data/night.mjs';
 import { set_build, SET_OK } from '../set.mjs';
 import { set_files } from '../../../parity/set-files.mjs';
@@ -101,4 +101,24 @@ test('a record of format 4 is brought to format 5: a pod has no part of day kept
 
 test('format 1 is still refused as broken', () => {
   assert.equal(codec_read('{"format":1}').err, SAVE_ERR_BROKEN);
+});
+
+test('a record of format 9 is brought to format 10: a returned pod is buried and in sight, a hidden or buried flag survives a write and a read', () => {
+  const rec = save_new();
+  rec.pl_pod_n[7] = 2;
+  rec.pl_pod_idk[7 * 4 + 0] = IDK_RETURNED;
+  rec.pl_pod_idk[7 * 4 + 1] = IDK_LAID;
+  rec.hold_pod_n = 1;
+  rec.hold_pod_idk[0] = IDK_RETURNED;
+  const doc = JSON.parse(codec_write(rec));
+  for (const k of Object.keys(doc)) if (/^(pl_pod_(hid|bur)|hold_pod_bur)$/.test(k)) delete doc[k];
+  doc.format = 9;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  const r = back.record;
+  assert.equal(r.format, SAVE_FORMAT);
+  assert.deepEqual([r.pl_pod_bur[7 * 4], r.pl_pod_bur[7 * 4 + 1], r.pl_pod_hid[7 * 4], r.hold_pod_bur[0]], [1, 0, 0, 1]);
+  r.pl_pod_hid[7 * 4 + 1] = 1;
+  const again = codec_read(codec_write(r)).record;
+  assert.deepEqual([again.pl_pod_hid[7 * 4 + 1], again.pl_pod_bur[7 * 4], again.hold_pod_bur[0]], [1, 1, 1]);
 });

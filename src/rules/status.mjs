@@ -6,7 +6,7 @@ import { SP_LOIKA } from '../data/hold.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
 import { game_here } from '../state/game.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
 import { day_part, day_level } from './day.mjs';
@@ -55,7 +55,7 @@ export function status_fill(out, g, lv, w = null) {
   out.lway.set(scan.way);
   out.mark_x = -1;
   out.mark_y = -1;
-  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_TAKE_HER) {
+  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_DIG_POD || out.check === CHECK_TAKE_HER) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;

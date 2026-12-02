@@ -29,8 +29,12 @@ test('a night pod lying in a place is kept with her id, her bed, the night it cl
   const dug = 247 * WORLD_POD_MAX;
   assert.equal(r.pl_pod_n[247], 1);
   assert.deepEqual([r.pl_pod_x[dug], r.pl_pod_y[dug], r.pl_pod_ground[dug], r.pl_pod_how[dug], r.pl_pod_loika[dug], r.pl_pod_out[dug], r.pl_pod_sp[dug], r.pl_pod_idk[dug]], [4, 6, 2, HOW_GROUND, NO_LOIKA, 1, 1, IDK_LAID]);
-  assert.equal(r.pl_pod_n[282], 0); assert.equal(r.pl_pod_n[105], 0);
-  assert.equal(count(out, 'regions[].map.pods (buried or hidden: no tile to lie on)'), 2);
+  assert.equal(r.pl_pod_n[282], 0);   // x -1: no tile yet, counted
+  const hid = 105 * WORLD_POD_MAX;
+  assert.equal(r.pl_pod_n[105], 1);   // hidden and buried, on its tile: kept so
+  assert.deepEqual([r.pl_pod_x[hid], r.pl_pod_y[hid], r.pl_pod_hid[hid], r.pl_pod_bur[hid], r.pl_pod_out[hid]], [3, 3, 1, 1, 0]);
+  assert.deepEqual([r.pl_pod_hid[at], r.pl_pod_bur[at], r.pl_pod_hid[dug], r.pl_pod_bur[dug]], [0, 0, 0, 1]);   // the dug one lies in sight and keeps its bur
+  assert.equal(count(out, 'regions[].map.pods (no tile to lie on yet)'), 1);
   assert.equal(count(out, 'regions[].map.pods (in a cave)'), 1);
 });
 

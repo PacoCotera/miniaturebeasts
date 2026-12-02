@@ -4,7 +4,8 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_cell_lift, game_map_reveal, game_set_msg, game_is_named } from '../state/game.mjs';
+import { game_cell_lift, game_map_reveal, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { pods_call_find } from './pods.mjs';
 import { notes_loudest } from './notes.mjs';
 // The eight neighbours, as the reference's PEEK_DIRS.
 const PEEK_DX = [0, 0, -1, 1, -1, 1, -1, 1];
@@ -44,6 +45,7 @@ export function call_next_door(g, w, r) {
     const at_y = PEEK_DY[k] < 0 ? g.y === 0 : PEEK_DY[k] > 0 ? g.y === grid.h - 1 : 1;
     if (!(at_x && at_y) && !game_is_named(g, cell)) continue;
     if (lift_neighbour(g, grid, cell, PEEK_DX[k], PEEK_DY[k], r) === 0) continue;
+    pods_call_find(game_place(g, cell), g.x - PEEK_DX[k] * grid.w, g.y - PEEK_DY[k] * grid.h, r);   // the wave goes on past the edge: a hidden pod of the neighbour in its round is found too (the reference's nextDoorFinds)
     game_map_reveal(g, cell);
     if (!realm.water[cell] || realm.pass[cell]) reached = 1;
   }

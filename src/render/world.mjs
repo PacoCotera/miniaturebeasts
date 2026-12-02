@@ -348,7 +348,7 @@ function over_draw(view, art, cam, sc) {
   }
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(g).pod.n; i++) {
-    if (find_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, lit(sc, cam, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON, sc.light.art));
+    if (game_here(g).pod.hid[i] === 0 && find_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, lit(sc, cam, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON, sc.light.art));
   }
   if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on

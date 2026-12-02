@@ -8,6 +8,7 @@ export const WORD_CHECK_PUSH = 'Push the slab';
 export const WORD_CHECK_TAKE_MAT = 'Pick up the Essence';
 export const WORD_CHECK_TAKE_FIND = 'Pick up the find';
 export const WORD_CHECK_POD = 'Take the pod';
+export const WORD_CHECK_DIG = 'Dig up the pod';   // the reference's label for a pod that is buried (index.html:2901)
 
 // The refusals of a step onto a slab or a pod, and of a push.
 export const WORD_BLOCK_SLAB = 'A slab · in the way';

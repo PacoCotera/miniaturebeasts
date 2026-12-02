@@ -104,7 +104,7 @@ export function left_fill(g, lv, out) {
   for (let i = 0; i < pl.pod.n; i++) {
     const x = pl.pod.x[i];
     const y = pl.pod.y[i];
-    if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y)) left_item(g, out, LEFT_POD, x, y);
+    if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y)) left_item(g, out, LEFT_POD, x, y);
   }
   for (let s = 0; s < lv.feat_n; s++) {
     const x = lv.feat_x[s];
