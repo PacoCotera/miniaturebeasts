@@ -5,17 +5,24 @@
 #   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
 #   4. points `current` at the release, keeps the last five releases
 #   5. fetches build.json once from the public URL
+# Without baked/land it stops; `tools/deploy.sh --no-land [web dir]` goes on and says the release has no land.
 # Going back is pointing `current` at the release before:  ssh mbweb 'ln -sfn /srv/companion-lvgl/releases/<commit> /srv/companion-lvgl/current.new && mv -T /srv/companion-lvgl/current.new /srv/companion-lvgl/current'
 # The game's own folders, releases and config are never touched: /etc/caddy/Caddyfile is not edited, only /etc/caddy/rewrite.caddy is written.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
+no_land=0
+if [ "${1:-}" = "--no-land" ]; then no_land=1; shift; fi
 web="${1:-$here/spike/web}"
 host="${MB_WEB_HOST:-mbweb}"
 root=/srv/companion-lvgl
 url="${REWRITE_URL:-https://miniaturebeasts.com/rewrite/}"
 
 if [ ! -f "$web/index.html" ]; then echo "deploy: no index.html in $web" >&2; exit 1; fi
+if [ ! -d "$here/baked/land" ] && [ "$no_land" != 1 ]; then
+  echo "deploy: STOP: baked/land is not there in $here: this release would have no land (no places to walk). Link it with: bash tools/worktree-ready.sh $here   or give --no-land as the first argument to go on without." >&2
+  exit 1
+fi
 commit="$(git -C "$here" rev-parse --short HEAD)"
 if [ -n "$(git -C "$here" status --porcelain -- "$web")" ]; then echo "deploy: $web has changes that are not committed; the build is named by a commit" >&2; exit 1; fi
 
@@ -37,6 +44,8 @@ if [ -d "$here/baked/land" ]; then
     rsync -az --delete --exclude '*.log' "$dir" "$host:$root/land/$(basename "$dir")/"
   done
   ssh "$host" "chmod -R a+rX $root/land && ln -sfn $root/land $root/releases/$commit.part/baked/land"
+else
+  echo "deploy: --no-land given: this release has NO LAND (baked/land is not there)" >&2
 fi
 ssh "$host" "chmod -R a+rX $root/releases/$commit.part && rm -rf $root/releases/$commit && mv -T $root/releases/$commit.part $root/releases/$commit"
 
