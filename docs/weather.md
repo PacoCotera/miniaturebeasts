@@ -1,6 +1,6 @@
 # Weather: what the reference does, and how the rewrite takes it (plan step 12, part 2)
 
-Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.html:<line>` below is `prototypes/exploration/index.html` of that commit (unpacked by `parity/ref-unpack.sh` to `.scratch/refx/`). Nothing here is built yet: the rewrite plays with the weather off, and the save replays switch the reference's off (`parity/record-ref-12.mjs:26`).
+Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.html:<line>` below is `prototypes/exploration/index.html` of that commit (unpacked by `parity/ref-unpack.sh` to `.scratch/refx/`). Part 1 is built (rewrite-weather-1, on main at `a7b2d1e`): the band and the bank move and are saved; nothing reads them yet but the trip's flag. The save replays are recorded twice: with the reference's weather switched off (`.scratch/parity12/`) and left on (`WEATHER=1`, `.scratch/parity12w/`). The parts table below was rewritten by rewrite-architect-4 the same day, when the briefs for parts 2 to 4 were written.
 
 ## In short
 
@@ -33,9 +33,10 @@ Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.
 
 ## What the rewrite has
 
-- No band, no bank. A trip's storm flag exists in the save and the dock's hand-over (`trip_storm`) and is never set.
+- The band and the bank as one record, `g.weather` (`state/weather.mjs`), set at set-out and moved once an action (`rules/weather.mjs`), read only through `state/read-weather.mjs` (`weather_covers`, `weather_lull`, `weather_rain`, `weather_peak`, `weather_level`, `weather_bank_active`, `weather_in_bank`, `weather_bank_near`); the flash's marked cells as a byte a cell, spent in the turn (`rules/turn.mjs` `turn_marks_spent`); the trip's flag set.
 - The Probe's plates exist as the dock's fields (`g.dock.exp_shield`, `exp_smax`); nothing takes one.
-- The expedition's action count exists as `g.cr_acts`, counted only when a place's creatures take their turn (`rules/press.mjs:24`), so not on the map.
+- One action count for the expedition, `g.cr_acts`, raised in `day_spend` (`rules/day.mjs`), on the map too. Its name still says creatures (rewrite-acts-name-1).
+- Nothing else: sight, the Call, the map's sweep, the light, the words and the plates do not know the weather.
 - The dice (`rules/dice.mjs`) is the reference's `hash`. The reference's `makeRng` (`prototypes/core/base/random.mjs`) is not ported.
 
 ## The decision on numbers: doubles for the band and the bank
@@ -53,11 +54,30 @@ The core keeps whole numbers wherever C would. Here C would not:
 | Part | Brief | Makes | Files (new unless said) | Beside |
 | --- | --- | --- | --- | --- |
 | 1 | `rewrite-weather-1` | The band and the bank: the record, set-out, one action, the flash's marks and the lit cell, the trip's flag, the save and the converter, the replays with the weather left on | `data/weather.mjs`, `state/weather.mjs`, `state/read-weather.mjs`, `state/restore-weather.mjs`, `rules/weather.mjs`, `convert/convert_weather.mjs`; edits `rules/day.mjs`, `rules/expedition.mjs`, `rules/turn.mjs`, `rules/dock.mjs`, the save's record and codec, `parity/` | The fruit and the stone jobs (they share only the save's record and the recorder: keep both sides) |
-| 2 | fog's effects | Sight 4 in the bank, the Call's reach 4, the map's sweep stops | `rules/seen.mjs`, `rules/call.mjs`, `rules/map.mjs` | After part 1; beside 3 and 4 |
-| 3 | lightning and the Shield | Warned and stray strikes, a plate lost, the Probe gone dark and its end | `rules/strike.mjs`, `state/weather.mjs`, `rules/end.mjs`, the top bar's plates | After part 1; the strike on a stone needs the stone job |
-| 4 | the look | The storm's light on the land, rain, bolts, the map's band and bank, the conditions slot, the wait's words | `render/`, `ui/line.mjs`, `data/words.mjs` | After part 1's first commit |
+| 2 | `rewrite-weather-fog-1` | Sight 4 in the bank, the Call's reach 4, the map's sweep shows only his cell; one sight query and one reach query for every caller | `state/read-sight.mjs`, `rules/sight.mjs`; edits `rules/feed.mjs`, `rules/her-screen.mjs`, `rules/call.mjs`, `rules/expedition.mjs`, `main-fx.mjs`, `rules/map.mjs`, the recorder (`FOG_HERE=1`) | Now. Not beside rewrite-buried-pods-1 (`rules/call.mjs`) |
+| 3a | `rewrite-weather-strikes-1` | Warned strikes on the map and in a place, the stray strike, a plate lost, the square of veil a strike lifts, the top bar's plates by count | `state/strike.mjs`, `state/read-strike.mjs`, `state/restore-strike.mjs`, `rules/strike.mjs`, `convert/convert_strike.mjs`; edits `rules/day.mjs`, `rules/map.mjs`, `rules/expedition.mjs`, `rules/press.mjs`, `rules/seen.mjs`, the level's shelter mask, the save, the recorder (`STORM_HERE=1`) | After rewrite-pieces-1 and rewrite-stones-1 (a strike lands on a stone and charges it). Never beside rewrite-creature-record-1 or rewrite-ram-places-1 |
+| 3b | `rewrite-weather-dark-1` | The last plate lost: the Probe goes dark, the pods fall where he stands, what needs the Probe is refused in one table, the break's end card, the skull | `rules/dark.mjs`; edits `state/strike.mjs`, `rules/press.mjs`, `rules/end.mjs`, `data/end.mjs`, `ui/end.mjs`, the save, the recorder (`ONE_PLATE=1`) | After 3a. Never beside rewrite-creature-record-1 or rewrite-ram-places-1 |
+| 4a | `rewrite-weather-look-1` | The storm's light on the land and its coming edge, rain, the fog's dark land and puffs, the map's band, bank and flash, the bottom line's bolts and fog mark; the strikes as drawn only if 3a has pushed | `parity/bake-weather-art.mjs`, `baked/weather-art.json`, `store/weatherart.mjs`, `render/weather.mjs`; edits `render/world.mjs`, `render/light.mjs`, `render/map.mjs`, `ui/line.mjs` | After part 2's `state/read-sight.mjs` is on main. Shares `render/world.mjs` with rewrite-pieces-look-1 in other lines |
+| 4b | `rewrite-weather-words-1` | What a wait says of the storm and the bank; "The rain eases for a moment" | `rules/wait-words.mjs`, `data/wait-words.mjs`; edits `rules/idle.mjs` (`idle_still`), one call in `rules/press.mjs` | Now; beside anything (no state, no save) |
 
-Not in these four: what Loikas do in rain (it needs their ease, which the rewrite has not), and the turn's charged stones and cups (the stone jobs read part 1's marks).
+Each brief that adds to the save takes the next free format number on main when it pushes its save item, as one commit.
+
+Not in these parts, with the cause:
+- **What Loikas do in rain or in the bank** (shake, curl, shed, shelter; her notice in fog): it needs her ease and her habits; only the sleep habit has a brief (rewrite-her-sleep-tell-1).
+- **The signs** ("fog", "muffled", "shield", "bank", "dew"): the reference's once-only line with its Probe tile (`fxSign`, `S.found`). The rewrite has only the flag's. One job when the Probe's tiles screen is next touched.
+- **The turn's line "A storm charged stones ..."** (`index.html:4121-4124`): the rewrite's turn says no lines yet (herd, bloom, young); it also needs the stones charged in the turn.
+- **The map's wait** and its fog line: the rewrite's field menu has no Wait row.
+
+## The stone family's weather reads (part 1 is on main: what each can take now)
+
+| Job | Read | Can it now | How |
+| --- | --- | --- | --- |
+| rewrite-cups-tufts-1 | A cup fills when the world turns over a marked cell (`index.html:4059`) | Yes | `cups_turn` reads `g.weather.marks` and must run before `turn_marks_spent` (`rules/turn.mjs:53`). No draw is made. A marked cell can be any cell of the map; the game holds a level only for places visited: say what is kept for a place not held |
+| rewrite-cups-tufts-1 | A cup fills under the bank, three actions after it was emptied (`:3366`) | Yes | `weather_in_bank(g.weather, g.cr_acts, g.cell)` and the cup's own 'emptied at' against `g.cr_acts`. It is asked every action in a place: one call in the place's tick of `rules/press.mjs`, which rewrite-pieces-1's brief does not name (it names the turn's call): the cups job adds it |
+| rewrite-stones-1 | A stone of a marked cell takes charge with a share of 0.6 (`:4056-4058`) | The marks yes, equal draws no | The share is drawn from the turn's own stream, `makeRng(hash(seed, 'turn', t))` (`:4036`), after the roaming creatures' draws (`:4037-4050`), which the rewrite's turn does not make. Until the turn's stream is ported, `stones_turn` cannot draw the same stones: it waits, and says so |
+| rewrite-marks-1 | A fresh strike mark in a marked cell (`freshStrike`, `:1380`, `:4062`) | No | The same stream, after the stones' draws of the same cell, and the far place's tiles |
+
+The order the turn visits the marked cells is the day's kept cells first, then this expedition's in rising cell order (`turnPending`, `:3882`). The rewrite's marks are a byte a cell and keep no order: the job that ports the turn's stream keeps the first list too, or proves the order never shows.
 
 ## How it is checked
 
