@@ -1,5 +1,7 @@
-// The one game record: where the explorer stands and faces, what he carries, the day, and what the last press made (events and one message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
-// Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it through the setters.
+// The one game record: where the explorer stands and faces, what he carries, the day, and what the last press made (events and one
+// message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
+// Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it
+// through the setters. game_new puts the record together from its sub-records, in the order the fields were always listed.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
@@ -13,21 +15,38 @@ import { dock_new } from './dock.mjs';
 import { book_new } from './book.mjs';
 import { her_new } from './her.mjs';
 
-export function game_new() {
-  const g = {
+// The parts that have their own module, each with its writers there.
+function parts_new() {
+  return {
     night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
-    trip: trip_new(),             // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs holds its writers)
-    dock: dock_new(),             // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs holds its writers)
-    her: her_new(),               // when and where each Loika was met, for her page (state/her.mjs holds its writer); kept beside the save (store/her-side.mjs)
+    // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs)
+    trip: trip_new(),
+    // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs)
+    dock: dock_new(),
+    // when and where each Loika was met, for her page (state/her.mjs holds its writer); kept beside the save (store/her-side.mjs)
+    her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
-    exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
-    moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".
-    habits: 0,                    // writer: none yet (the habits an expedition notes come with the creatures' acts). The sealed screen counts them.
-    pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named. Her bed and her haunts' parts (the bedding-down habit's) are a later step's. The tally counts them.
-    book: book_new(),             // the Log's rows (state/book.mjs holds its writers); kept beside the save, not in it (store/book-side.mjs)
+  };
+}
+
+// The expedition's counters.
+function counts_new() {
+  return {
+    exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
+    moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
+    habits: 0,                    // writer: none yet (habits come with the creatures' acts). The sealed screen counts them.
+    pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
+    book: book_new(),             // the Log's rows (state/book.mjs); kept beside the save, not in it (store/book-side.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
-    place: Array.from({ length: PLACE_RECS }, place_new),   // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
+    // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
+    place: Array.from({ length: PLACE_RECS }, place_new),
+  };
+}
+
+// Where he stands, the press and what the message box says.
+function press_new() {
+  return {
     x: 0,                      // writer: game_set_pos, game_step_to
     y: 0,                         // writer: game_set_pos, game_step_to
     facing: DIR_DOWN,             // writer: game_set_facing
@@ -43,10 +62,15 @@ export function game_new() {
     ev_a: new Int16Array(EVENT_MAX),
     ev_b: new Int16Array(EVENT_MAX),
     ev_count: 0,
-    // ---- the day ----
+  };
+}
+
+// The day, and the notes the message box takes one of a press, the loudest; the others wait for the next press (two presses at most).
+// note_*: the notes of this press (those that waited, then the day's); held_*: the ones that wait.
+function day_new() {
+  return {
     spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to 599.
     days: 0,                      // writer: game_day_turn. The nights that have passed.
-    // The message box takes one note a press, the loudest; the others wait for the next press (two presses at most). note_*: the notes of this press (those that waited, then the day's); held_*: the ones that wait.
     note_kind: new Uint8Array(NOTE_MAX),    // writer: game_note_add, game_notes_reset
     note_a: new Int16Array(NOTE_MAX),
     note_b: new Int16Array(NOTE_MAX),
@@ -60,28 +84,42 @@ export function game_new() {
     held_age: new Uint8Array(NOTE_MAX),
     held_n: 0,
     told_fruit: 0,                // writer: game_set_told_fruit. 1 once the first pick has said "+1 fruit": the line is said once.
-    // ---- set out, the map, crossing into the next place: which place the explorer is in. What each place keeps is g.place (state/place.mjs).
+  };
+}
+
+// Set out, the map, crossing into the next place: which place the explorer is in. What each place keeps is g.place (state/place.mjs).
+function map_new() {
+  return {
     phase: PHASE_START,           // writer: game_set_phase
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
-    range: 0,                     // writer: game_set_out, game_set_range. The Probe's range of this expedition in cells (the reference's ex.range); read through game_range.
-    named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the expedition's reach names, land and the water beside it: where a Call lifts the veil next door (the reference's ex.reach with reachWaterIn).
-    named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the expedition's reach is worked out.
+    range: 0,                     // writer: game_set_out, game_set_range. The Probe's range in cells (ex.range); read through game_range.
+    named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the reach names (ex.reach with reachWaterIn)
+    named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the reach is worked out.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
     crossings: 0,                 // writer: game_count_crossing
-    last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped from cell to cell (the reference's ex.lastDir); -1 before any.
+    last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
-    cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the reference's expedition actions).
-    // ---- the check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works it out again): the place, the Calls made, the pods lying and carried it was made for, and its way.
+    cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the expedition actions).
+  };
+}
+
+// The check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works it out again):
+// the place, the Calls made, the pods lying and carried it was made for, and its way.
+function lead_new() {
+  return {
     lead_cell: -1,                // writer: game_set_lead
     lead_calls: 0,                // writer: game_set_lead
     lead_pods: 0,                 // writer: game_set_lead
     lead_held: 0,                 // writer: game_set_lead
     lead_way: 0,                  // writer: game_set_lead. A WAY_ code, 0 for none pinned.
   };
-  return g;
+}
+
+export function game_new() {
+  return { ...parts_new(), ...counts_new(), ...press_new(), ...day_new(), ...map_new(), ...lead_new() };
 }
 
 // The record of the place he stands in: g.place[g.slot], or the "no place" record (the last) before he is in one.

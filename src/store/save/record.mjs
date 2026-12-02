@@ -1,6 +1,8 @@
-// The rewrite's save record: what a game is, as plain fields and fixed-size arrays (a list is a count and typed arrays, never a list of objects), so the same record is a C struct.
-// It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does
-// not model yet are not here; the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole game as it is written to disk.
+// The rewrite's save record: what a game is, as plain fields and fixed-size arrays (a list is a count and typed arrays, never a list of
+// objects), so the same record is a C struct. It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen
+// of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does not model yet are not here;
+// the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole
+// game as it is written to disk. save_new puts the sub-records together in the order the fields are written.
 import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
 import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
@@ -8,13 +10,15 @@ import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
 import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
-import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from '../../data/save-limits.mjs';
+import {
+  SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
+  FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
+} from '../../data/save-limits.mjs';
 
-export function save_new() {
+// The realm.
+function realm_new() {
   return {
     format: SAVE_FORMAT,
-
-    // The realm.
     seed: 0,
     began: 0,                     // the real time the game began (milliseconds since 1970); kept so the Station's care reads the same age
     turn: 0,                      // the world turn
@@ -30,53 +34,72 @@ export function save_new() {
     probe_seen: 0,
     carry_seen: 0,                // the Station's carry requests seen
     lead_id: -1,                  // the mibi that leads, or -1
+  };
+}
 
-    // Region 1, the only region (the Meadows, at the centre of the atlas).
+// Region 1, the only region (the Meadows, at the centre of the atlas).
+function region_new() {
+  return {
     region_gen: 7,
     region_slot_x: 2,
     region_slot_y: 2,
     region_turn_seen: 0,
+  };
+}
 
-    // What is seen: per map cell, a flag each. rev: the map shows the cell; been: crossed or entered; into: the explorer went into the place; walked: the place is explored.
+// What is seen: per map cell, a flag each. rev: the map shows the cell; been: crossed or entered; into: the explorer went into the place;
+// walked: the place is explored. And per place the veil's rows: one bit a tile, row y bit x, as state/game.mjs `seen`.
+// tile_cell[i] is the place, tile_h[i] its rows, tile_rows[i * ROWS_MAX + y] the row.
+function seen_new() {
+  return {
     rev: new Uint8Array(MAP_CELLS),
     been: new Uint8Array(MAP_CELLS),
     into: new Uint8Array(MAP_CELLS),
     walked: new Uint8Array(MAP_CELLS),
-    // And per place the veil's rows: one bit a tile, row y bit x, as state/game.mjs `seen`. tile_cell[i] is the place, tile_h[i] its rows, tile_rows[i * ROWS_MAX + y] the row.
     tile_count: 0,
     tile_cell: new Int16Array(MAP_CELLS),
     tile_h: new Uint8Array(MAP_CELLS),
     tile_rows: new Uint32Array(MAP_CELLS * ROWS_MAX),
+  };
+}
 
-    // The wild creatures of the region: one record each (the old save's second record of the same creature, its token, is not kept: plan 3.4).
+// The wild creatures of the region: one record each (the old save's second record of the same creature, its token, is not kept: plan 3.4).
+function wild_new() {
+  return {
     cr_count: 0,
     cr_id: new Int32Array(CR_MAX),
     cr_sp: new Uint8Array(CR_MAX),
     cr_cell: new Int16Array(CR_MAX),
-    cr_b: new Int32Array(CR_MAX),     // the old b (a percent over 100, written with two decimals) in whole hundredths, 0 to 100; s and cv as they are: step 5 gives each its name
-    cr_s: new Int32Array(CR_MAX),
+    cr_b: new Int32Array(CR_MAX),     // the old b (a percent over 100, written with two decimals) in whole hundredths, 0 to 100
+    cr_s: new Int32Array(CR_MAX),     // s and cv as they are: step 5 gives each its name
     cr_cv: new Int32Array(CR_MAX),
     cr_young: new Uint8Array(CR_MAX),
+  };
+}
 
-    // What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id (b: a bush), bare_n its number.
+// What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id (b: a bush), bare_n its
+// number.
+function bare_new() {
+  return {
     bare_count: 0,
     bare_cell: new Int16Array(BARE_MAX),
     bare_kind: new Uint8Array(BARE_MAX),
     bare_n: new Int32Array(BARE_MAX),
+  };
+}
 
-    // The day.
+// The day, what he knows and the mibis. known and met are species numbers (the game's SP_ORDER); found is the finds' names, as the old save
+// wrote them: the data layer gives them codes. The mibis are the Companion's copies; carried is who is carried.
+function known_new() {
+  return {
     day_spent: 0,                 // light spent today
     day_camps: 0,
-
-    // What he knows. known and met are species numbers (the game's SP_ORDER); found is the finds' names, as the old save wrote them: the data layer gives them codes.
     known_count: 0,
     known: new Uint8Array(KNOWN_MAX),
     met_count: 0,
     met: new Uint8Array(KNOWN_MAX),
     found_count: 0,
     found: new Array(FOUND_MAX).fill(''),
-
-    // The mibis (the Companion's copies) and who is carried.
     mibi_count: 0,
     mibi_id: new Int32Array(MIBI_MAX),
     mibi_sp: new Uint8Array(MIBI_MAX),
@@ -85,8 +108,12 @@ export function save_new() {
     mibi_name: new Array(MIBI_MAX).fill(''),   // text: the C record bounds it to a char array when the names are decided
     carried_count: 0,
     carried_id: new Int32Array(CARRY_MAX),
+  };
+}
 
-    // The expedition. exp_on: one is under way; afoot: the explorer was in a place on foot when the game was written.
+// The expedition. exp_on: one is under way; afoot: the explorer was in a place on foot when the game was written.
+function expedition_new() {
+  return {
     exp_on: 0,
     afoot: AFOOT_NO,
     exp_no: 1,                    // the expedition's own number (the old exp.n)
@@ -108,28 +135,39 @@ export function save_new() {
     reach: new Int16Array(REACH_MAX),
     entered_count: 0,
     entered: new Int16Array(ENTERED_MAX),
+  };
+}
 
-    // The creatures standing in the places of the expedition, and the fruit lying on the ground there.
+// The creatures standing in the places of the expedition, and the fruit lying on the ground there.
+function live_new() {
+  return {
     lc_count: 0,
     lc_cell: new Int16Array(LIVE_CR_MAX),
     lc_id: new Int32Array(LIVE_CR_MAX),
     lc_sp: new Uint8Array(LIVE_CR_MAX),
     lc_x: new Int16Array(LIVE_CR_MAX),
     lc_y: new Int16Array(LIVE_CR_MAX),
-    lc_st: new Uint8Array(LIVE_CR_MAX),     // format 6: what she is doing (data/creatures.mjs ST_*), her timer, whether she is hiding (and for how long), her facing (-1 left, 1 right) and whether she is gone (bolted)
+    // format 6: what she is doing (data/creatures.mjs ST_*), her timer, whether she is hiding (and for how long), her facing
+    // (-1 left, 1 right) and whether she is gone (bolted)
+    lc_st: new Uint8Array(LIVE_CR_MAX),
     lc_t: new Int16Array(LIVE_CR_MAX),
     lc_hide: new Uint8Array(LIVE_CR_MAX),
     lc_face: new Int8Array(LIVE_CR_MAX).fill(1),
     lc_gone: new Uint8Array(LIVE_CR_MAX),
-    lc_live: new Uint8Array(MAP_CELLS),     // format 6: 1 where the save holds a live entry for the place, so the place holds exactly the creatures listed (maybe none)
+    lc_live: new Uint8Array(MAP_CELLS),     // format 6: 1 where the save holds a live entry for the place, so it holds exactly those listed
     fr_count: 0,
     fr_cell: new Int16Array(FRUIT_MAX),
     fr_id: new Int32Array(FRUIT_MAX),
     fr_x: new Int16Array(FRUIT_MAX),
     fr_y: new Int16Array(FRUIT_MAX),
     fr_put: new Uint8Array(FRUIT_MAX),    // 1 when he put it down (a find lying there is 0)
+  };
+}
 
-    // ---- step 8b: what the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page writes it after every action. ----
+// Step 8b: what the page's own game keeps that the old save has no field for. An old save leaves all of it at its start values; the page
+// writes it after every action.
+function play_new() {
+  return {
     exp_nights: 0,                // the nights that have passed in the expedition (state `days`)
     play_on: 0,                   // 1 when the page wrote this record (the block below is its own)
     play_phase: 0,                // the screen: the start map, the reach view or a place (an old save's is told by exp_on and afoot)
@@ -140,6 +178,12 @@ export function save_new() {
     play_calls: 0,
     play_crossings: 0,
     play_told_fruit: 0,
+  };
+}
+
+// What the case carries (pods and samples) and the notes that wait for the next press.
+function case_new() {
+  return {
     hold_pod_n: 0,
     hold_pod_ground: new Uint8Array(POD_MAX),
     hold_pod_how: new Uint8Array(POD_MAX),
@@ -153,8 +197,14 @@ export function save_new() {
     held_b: new Int16Array(NOTE_MAX),
     held_pri: new Uint8Array(NOTE_MAX),
     held_age: new Uint8Array(NOTE_MAX),
-    // Step 6: who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating, whose pod opened in the press, the pod a confirm waits on,
-    // and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places (pl_pod_*, below).
+  };
+}
+
+// Step 6: who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
+// whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places
+// (pl_pod_*, below).
+function night_new() {
+  return {
     named_count: 0,
     named_id: new Int16Array(MET_MAX),
     night_fed_count: 0,
@@ -165,7 +215,13 @@ export function save_new() {
     hold_pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),
     hold_pod_bx: new Uint8Array(POD_MAX),
     hold_pod_by: new Uint8Array(POD_MAX),
-    // Step 7: the walk's counters, the report of the expedition that has just ended (the sealed screen) and the Bay's crates (an old save's `bay` is not converted: it is listed as left out).
+  };
+}
+
+// Step 7: the walk's counters, the report of the expedition that has just ended (the sealed screen) and the Bay's crates (an old save's
+// `bay` is not converted: it is listed as left out).
+function report_new() {
+  return {
     play_moments: 0,
     play_habits: 0,
     play_pages: 0,
@@ -178,6 +234,12 @@ export function save_new() {
     rep_data: 0,
     rep_acts: 0,
     rep_sealed: -1,
+  };
+}
+
+// The Bay's crates, step 7 part: what each holds.
+function bay_new() {
+  return {
     bay_n: 0,
     bay_num: new Uint16Array(BAY),
     bay_mat: new Uint8Array(BAY * 3),
@@ -191,45 +253,67 @@ export function save_new() {
     bay_sample_n: new Uint8Array(BAY),
     bay_sample_item: new Uint8Array(BAY * SAMPLE_MAX),
     bay_sample_from: new Int16Array(BAY * SAMPLE_MAX),
-    // Each place of the realm has its own part, at its cell: the arrays have room for MAP_CELLS places, the part of cell c at c * the size of one (what the game keeps in g.place[c]).
-    pl_turned: new Uint16Array(MAP_CELLS),             // the days that had passed when the place was last turned (bushes borne again, pods opened)
+  };
+}
+
+// Each place of the realm has its own part, at its cell: the arrays have room for MAP_CELLS places, the part of cell c at c * the size of
+// one (what the game keeps in g.place[c]). First the places' wild creatures.
+function place_creatures_new() {
+  const n = MAP_CELLS * CR_PLACE_MAX;
+  return {
+    pl_turned: new Uint16Array(MAP_CELLS),             // the days passed when the place was last turned (bushes borne again, pods opened)
     pl_made: new Uint8Array(MAP_CELLS),               // the place's wild Loikas have been made
     pl_cr_n: new Uint8Array(MAP_CELLS),
-    pl_cr_id: new Int16Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_x: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_y: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_px: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
-    pl_cr_py: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
-    pl_cr_face: new Int8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_held: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_go_part: new Int8Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
-    pl_cr_go_tile: new Int16Array(MAP_CELLS * CR_PLACE_MAX).fill(-1),
-    pl_cr_wary: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_drive: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_late: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_live: new Uint8Array(MAP_CELLS),               // format 6: the place's creatures are a save's list, kept until the place is first entered (then only their haunts are drawn)
-    pl_cr_st: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_t: new Int16Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_hide: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_gone: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
-    pl_cr_hs: new Int16Array(MAP_CELLS * CR_PLACE_MAX * SLOT_N).fill(-1),
+    pl_cr_id: new Int16Array(n),
+    pl_cr_x: new Uint8Array(n),
+    pl_cr_y: new Uint8Array(n),
+    pl_cr_px: new Int16Array(n).fill(-1),
+    pl_cr_py: new Int16Array(n).fill(-1),
+    pl_cr_face: new Int8Array(n),
+    pl_cr_held: new Uint8Array(n),
+    pl_cr_go_part: new Int8Array(n).fill(-1),
+    pl_cr_go_tile: new Int16Array(n).fill(-1),
+    pl_cr_wary: new Uint8Array(n),
+    pl_cr_drive: new Uint8Array(n),
+    pl_cr_late: new Uint8Array(n),
+    // format 6: the place's creatures are a save's list, kept until the place is first entered (then only their haunts are drawn)
+    pl_live: new Uint8Array(MAP_CELLS),
+    pl_cr_st: new Uint8Array(n),
+    pl_cr_t: new Int16Array(n),
+    pl_cr_hide: new Uint8Array(n),
+    pl_cr_gone: new Uint8Array(n),
+    pl_cr_hs: new Int16Array(n * SLOT_N).fill(-1),
+  };
+}
+
+// The places' slabs and pods.
+function place_things_new() {
+  const p = MAP_CELLS * WORLD_POD_MAX;
+  return {
     pl_slab_moved: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_x: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_y: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_left: new Int8Array(MAP_CELLS * FEAT_MAX).fill(-1),
     pl_pod_n: new Uint8Array(MAP_CELLS),
-    pl_pod_x: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_y: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_ground: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_how: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_out: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_loika: new Int16Array(MAP_CELLS * WORLD_POD_MAX).fill(NO_LOIKA),
-    pl_pod_bx: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_by: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_night: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    // Step 9a (format 3), the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome seed and, in the case and the crates, the place it was taken in; her pod
-    // keeps her name's number. A crate keeps which end of the day it was, the world turn, the species met on the walk and the events of the turn at its end; a sample keeps its id. The walk's met species are the expedition's.
-    // The world turn and the day's ends are the old save's `turn` and `day_camps` above (the converter reads them already).
+    pl_pod_x: new Uint8Array(p),
+    pl_pod_y: new Uint8Array(p),
+    pl_pod_ground: new Uint8Array(p),
+    pl_pod_how: new Uint8Array(p),
+    pl_pod_out: new Uint8Array(p),
+    pl_pod_loika: new Int16Array(p).fill(NO_LOIKA),
+    pl_pod_bx: new Uint8Array(p),
+    pl_pod_by: new Uint8Array(p),
+    pl_pod_night: new Uint8Array(p),
+  };
+}
+
+// Step 9a (format 3), the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
+// seed and, in the case and the crates, the place it was taken in; her pod keeps her name's number. A crate keeps which end of the day it
+// was, the world turn, the species met on the walk and the events of the turn at its end; a sample keeps its id. The walk's met species are
+// the expedition's. The world turn and the day's ends are the old save's `turn` and `day_camps` above (the converter reads them already).
+// First the expedition's and the case's part.
+function whole_case_new() {
+  return {
     exp_met_count: 0,
     exp_met: new Uint8Array(KNOWN_MAX),
     hold_pod_sp: new Uint8Array(POD_MAX),
@@ -242,19 +326,26 @@ export function save_new() {
     hold_pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // format 5: the part of day and the ground of the place a pod was taken in
     hold_pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
     hold_sample_id: new Uint32Array(SAMPLE_MAX),
+  };
+}
+
+// Step 9a, the crates' part.
+function whole_bay_new() {
+  const p = BAY * POD_MAX;
+  return {
     bay_trip: new Uint8Array(BAY),
     bay_turn: new Uint32Array(BAY),
-    bay_pod_bx: new Uint8Array(BAY * POD_MAX),
-    bay_pod_by: new Uint8Array(BAY * POD_MAX),
-    bay_pod_sp: new Uint8Array(BAY * POD_MAX),
-    bay_pod_idk: new Uint8Array(BAY * POD_MAX),
-    bay_pod_ida: new Int16Array(BAY * POD_MAX),
-    bay_pod_idb: new Uint16Array(BAY * POD_MAX),
-    bay_pod_gs: new Uint32Array(BAY * POD_MAX),
-    bay_pod_cell: new Int16Array(BAY * POD_MAX).fill(NO_CELL),
-    bay_pod_name: new Uint16Array(BAY * POD_MAX),
-    bay_pod_part: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),
-    bay_pod_land: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),
+    bay_pod_bx: new Uint8Array(p),
+    bay_pod_by: new Uint8Array(p),
+    bay_pod_sp: new Uint8Array(p),
+    bay_pod_idk: new Uint8Array(p),
+    bay_pod_ida: new Int16Array(p),
+    bay_pod_idb: new Uint16Array(p),
+    bay_pod_gs: new Uint32Array(p),
+    bay_pod_cell: new Int16Array(p).fill(NO_CELL),
+    bay_pod_name: new Uint16Array(p),
+    bay_pod_part: new Uint8Array(p).fill(GOT_NONE),
+    bay_pod_land: new Uint8Array(p).fill(GOT_NONE),
     bay_sample_id: new Uint32Array(BAY * SAMPLE_MAX),
     bay_met_n: new Uint8Array(BAY),
     bay_met: new Uint8Array(BAY * KNOWN_MAX),
@@ -263,14 +354,27 @@ export function save_new() {
     bay_ev_place: new Uint8Array(BAY * WEV_MAX),
     bay_ev_who: new Int16Array(BAY * WEV_MAX).fill(-1),
     bay_ev_amt: new Int16Array(BAY * WEV_MAX),
-    pl_pod_sp: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_idk: new Uint8Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_ida: new Int16Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_idb: new Uint16Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_gs: new Uint32Array(MAP_CELLS * WORLD_POD_MAX),
-    pl_pod_name: new Uint16Array(MAP_CELLS * WORLD_POD_MAX),
-    // Step 9b (format 4), the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the carried set and the kinds known are the fields above; the dock adds
-    // whether the Companion sits in the cradle, the dock count taken, what each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
+  };
+}
+
+// Step 9a, the places' pod ids.
+function whole_place_new() {
+  const p = MAP_CELLS * WORLD_POD_MAX;
+  return {
+    pl_pod_sp: new Uint8Array(p),
+    pl_pod_idk: new Uint8Array(p),
+    pl_pod_ida: new Int16Array(p),
+    pl_pod_idb: new Uint16Array(p),
+    pl_pod_gs: new Uint32Array(p),
+    pl_pod_name: new Uint16Array(p),
+  };
+}
+
+// Step 9b (format 4), the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
+// carried set and the kinds known are the fields above; the dock adds whether the Companion sits in the cradle, the dock count taken, what
+// each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
+function dock_new() {
+  return {
     dock_seated: 0,
     dock_seen: 0,
     mibi_grow_at: new Uint32Array(MIBI_MAX),           // real seconds, 0 none
@@ -289,7 +393,13 @@ export function save_new() {
     trip_storm: new Uint8Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
-    // Step 9g, added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the Station returned that was taken in, and the ones waiting to be buried.
+  };
+}
+
+// Step 9g, added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the
+// Station returned that was taken in, and the ones waiting to be buried.
+function pending_new() {
+  return {
     ret_seen: 0,
     pend_count: 0,
     pend_ret: new Uint16Array(RET_MAX),
@@ -298,5 +408,16 @@ export function save_new() {
     pend_gs: new Uint32Array(RET_MAX),
     pend_cell: new Int16Array(RET_MAX),
     pend_shed: new Uint16Array(RET_MAX),
+  };
+}
+
+// The sub-records in the order the fields were always written, so a save's text is the same as before the split.
+export function save_new() {
+  return {
+    ...realm_new(), ...region_new(), ...seen_new(), ...wild_new(), ...bare_new(), ...known_new(), ...expedition_new(), ...live_new(),
+    ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
+    ...place_creatures_new(), ...place_things_new(),
+    ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
+    ...dock_new(), ...pending_new(),
   };
 }
