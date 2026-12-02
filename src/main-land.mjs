@@ -20,9 +20,9 @@ export function land_begin(next, h) {
   held_key = 0;
 }
 
-function gap() {
+function gap(sides) {
   const g = hooks.game();
-  return land_missing(set.world, land_need(g, set.world.realm, set.ids));
+  return land_missing(set.world, land_need(g, set.world.realm, set.ids, sides));
 }
 
 function pull(mine) {
@@ -40,7 +40,7 @@ function settle(mine, err) {
     return;
   }
   if (waiting === 0) return;
-  if (gap().length > 0) { pull(mine); return; }
+  if (gap(1).length > 0) { pull(mine); return; }
   waiting = 0;
   boot_land_done();
   const key = held_key;
@@ -55,9 +55,10 @@ export function land_ahead() {
   pull(set);
 }
 
-// A key is about to be pressed: 1 when the place it may step into is not in yet (the key is held back and pressed again when it is), else 0.
-export function land_key_held(key) {
-  if (set === null || waiting === 1 || gap().length === 0) return waiting;
+// A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and pressed again when it is), else 0. Any key pressed while the wait
+// is up is spent on it.
+export function land_key_held(key, arrow) {
+  if (set === null || waiting === 1 || arrow === 0 || gap(1).length === 0) return waiting;
   waiting = 1;
   held_key = key;
   boot_land_wait();

@@ -132,20 +132,21 @@ async function walk_out(page, seed) {
       if (open_at(here, x, y, new Set()) && open_at(there, lx, ly, new Set())) goals.add(y * w + x);
     }
     const shut = new Set();
-    for (let tries = 0; tries < 40; tries++) {
+    for (let tries = 0; tries < 150; tries++) {
       const now = await look(page);
       if (now.cell !== start.cell) return now.cell;
       const path = route(here, now.x, now.y, goals, shut);
       if (path === null) break;
       if (path.length === 0) {   // on a goal tile: the step out
         await page.keyboard.press(DIRS[side].key);
-        const after = await wait_for(page, (r) => r.cell !== start.cell, 4000);
+        const after = await wait_for(page, (r) => r.cell !== start.cell, 8000);
         if (after.cell !== start.cell) return after.cell;
         goals.delete(now.y * w + now.x);
         continue;
       }
       const d = DIRS[path[0]];
       await page.keyboard.press(d.key);
+      await page.waitForFunction(() => document.body.dataset.stage === "game", null, { timeout: 10000 });   // a held key is pressed again once the wait is over
       const after = await look(page);
       if (after.x === now.x + d.dx && after.y === now.y + d.dy) continue;
       if (after.cell !== start.cell) return after.cell;
@@ -198,6 +199,29 @@ try {
     if (stills) await page.screenshot({ path: join(stills, `save-${name}-opened.png`) });
     await crossing(page, `save ${name}`, r.seed);
     if (stills) await page.screenshot({ path: join(stills, `save-${name}-after-crossing.png`) });
+    await page.context().close();
+  }
+  // ---- 3. a slow line: the place files come 2.5 s late, so the walk reaches the edge first: the wait comes up, the key is held, and it is pressed again when the place is in ----
+  {
+    const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('**/places/*.json', async (route) => { const r = route.request().url(); if (r.includes('/seeds/')) await new Promise((ok) => setTimeout(ok, 2500)); await route.continue(); });
+    await page.addInitScript(() => {
+      window.__stages = [];
+      const watch = () => new MutationObserver(() => window.__stages.push(document.body.dataset.stage)).observe(document.body, { attributes: true, attributeFilter: ['data-stage'] });
+      if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+    });
+    await page.goto(page_url);
+    await ready(page);
+    const r0 = await look(page);
+    const r = await into_place(page);
+    await page.evaluate(() => { window.__stages = []; });
+    const cell = r.phase === PHASE_PLACE ? await walk_out(page, r0.seed) : -1;
+    const stages = await page.evaluate(() => window.__stages);
+    const ok = cell >= 0 && cell !== r.cell && stages.includes('wait') && stages[stages.length - 1] === 'game';
+    if (!ok) say('slow line: the wait came up and the key was pressed again', 'wait then game', { cell, stages });
+    console.log(`slow line: seed ${r0.seed}, out of cell ${r.cell} into cell ${cell}, the screens seen: ${stages.join(' > ')}, held then walked on: ${ok}`);
+    if (stills) await page.screenshot({ path: join(stills, 'slow-line-after.png') });
     await page.context().close();
   }
   if (errors.length > 0) say('errors on the pages', 0, errors.slice(0, 5));

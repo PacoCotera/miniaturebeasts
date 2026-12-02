@@ -13,7 +13,8 @@ function want(manifest_ids, cell, out) {
 
 // The cells a game standing as `g` wants held: on the start map, every place a first start offers; anywhere else the cell it stands in and the eight round it (the sides it can cross by, the corners the
 // peek draws) that the Probe's reach covers. manifest_ids: the id of the place of each cell the seed has one for (undefined for the others). Returns a list of cells.
-export function land_need(g, realm, manifest_ids) {
+// With `sides` set, only the cell and the four it can step into (what an arrow needs at once); else the corners too.
+export function land_need(g, realm, manifest_ids, sides) {
   const out = [];
   if (g.phase === PHASE_START || g.cell < 0) {
     for (let i = 0; i < realm.start_n; i++) want(manifest_ids, realm.start_cell[i], out);
@@ -24,6 +25,7 @@ export function land_need(g, realm, manifest_ids) {
   const y = (g.cell / MAP_W) | 0;
   for (let ny = Math.max(0, y - 1); ny <= Math.min(MAP_H - 1, y + 1); ny++) {
     for (let nx = Math.max(0, x - 1); nx <= Math.min(MAP_W - 1, x + 1); nx++) {
+      if (sides === 1 && nx !== x && ny !== y) continue;
       if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= realm.range) want(manifest_ids, ny * MAP_W + nx, out);
     }
   }

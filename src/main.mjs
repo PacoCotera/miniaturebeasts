@@ -28,7 +28,7 @@ import { leftout_line } from './store/save/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { FEAT_SLAB } from './data/hold.mjs';
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
 import { expedition_next } from './rules/expedition.mjs';
 import {
@@ -265,7 +265,7 @@ function on_key(key) {
     if (action === ACT_CONFIRM) { card_pass(); view_redraw(); }
     return;
   }
-  if (land_key_held(key) === 1) return;   // the place this key may step into is not in yet: the key waits for it (main-land.mjs)
+  if (land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0) === 1) return;   // the place this arrow may step into is not in yet: the key waits for it (main-land.mjs)
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
