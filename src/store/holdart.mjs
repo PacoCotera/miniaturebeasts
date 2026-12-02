@@ -32,7 +32,9 @@ export function holdart_load(rec) {
   if (!lid || !icon) { out.err = HOLDART_ERR_SIZE; return out; }
   const send = rec.icons ? pic_load(rec.icons.send) : null;   // the field menu's icons
   const cargo = rec.icons ? pic_load(rec.icons.cargo) : null;
-  if (!send || !cargo) { out.err = HOLDART_ERR_SIZE; return out; }
+  const log = rec.icons ? pic_load(rec.icons.log) : null;   // step 11b: the Log's
+  if (!send || !cargo || !log) { out.err = HOLDART_ERR_SIZE; return out; }
+  art.icon_log = log;
   art.crate_lid = lid;
   art.crate_icon = icon;
   art.icon_send = send;

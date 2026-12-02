@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { SET_OK } from './store/set.mjs';
-import { hud_images, day_images, load_files, set_fetch, build_read } from './main-load.mjs';
+import { hud_images, day_images, face_images, load_files, set_fetch, build_read } from './main-load.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
@@ -30,15 +30,22 @@ import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/code
 import { dock_frozen } from './rules/dock.mjs';
 import { expedition_next } from './rules/expedition.mjs';
 import {
-  cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key,
+  cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG,
 } from './ui/cargo.mjs';
+// step 11b: the Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
+import { log_build, log_show, log_is_open, log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
+import { tabs_build } from './ui/case-tabs.mjs';
+import { card_build, card_show, card_is_up, card_note, card_pass, card_raise } from './ui/card.mjs';
+import { CARD_W, CARD_H, CARD_NAMES } from './data/cards.mjs';
+import { platform_image_live } from './platform/image-live.mjs';
+import { book_side_write, book_side_read } from './store/book-side.mjs';
 // the field menu, the end of the expedition
 import { menu_build, menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_show, menu_hide } from './ui/menu.mjs';
 import {
   end_build, end_case_show, end_case_hide, end_tally_open, end_tally_skip, end_tally_running, end_tally_set, sealed_show, sealed_hide,
 } from './ui/end.mjs';
 import { end_can_send, end_seals, end_far, end_run } from './rules/end.mjs';
-import { PHASE_SEALED, ROW_END, ROW_CASE } from './data/end.mjs';
+import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG } from './data/end.mjs';
 import { slab_x_now, slab_y_now } from './state/hold.mjs';
 import { game_msg_clear } from './state/game.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
@@ -62,13 +69,15 @@ import { panview_draw } from './render/panview.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
+const BOOK_KEY = 'mbrw-companion-book-1';   // the Log's rows, beside the save (store/book-side.mjs)
 
 let game = game_new();
 const status = status_new();
 let cams = [];
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
 let world_slot = -1;         // the place it holds, -1 for none
-const loaded = { places: [], set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [] };
+const loaded = { places: [], set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [], faces: null, cards: null };
+let card_live = null;   // the cards' one picture in the module (platform/image-live.mjs)
 const peek_items = peek_new();   // what the peek marks: the things still to take in the place in play
 let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
@@ -142,9 +151,23 @@ function world_redraw() {
 }
 
 function view_redraw() {
+  view_paint();
+  if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
+}
+
+function view_paint() {
   expedition_status(status, game, held);
   screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
   status.send = end_can_send(game);
+  if (log_is_open()) {   // the Log: its page is painted into the same picture, its words and pictures on its own objects
+    sealed_hide();
+    cargo_hide();
+    end_case_hide();
+    menu_hide();
+    log_show(view.pixels, game, loaded.realm.land);
+    screen_view_changed();
+    return;
+  }
   if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
     cargo_hide();
     end_case_hide();
@@ -175,6 +198,7 @@ function view_redraw() {
 function game_save() {
   restore_write(rec, game, held);
   platform_store_set(STORE_KEY, codec_write(rec));
+  platform_store_set(BOOK_KEY, book_side_write(game.book, rec.began));
 }
 
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
@@ -187,6 +211,7 @@ function menu_press(action) {
   }
   const row = menu_key(action, action === ACT_CONFIRM);
   if (row === ROW_CASE) { menu_close(); game_msg_clear(game); cargo_open(); }
+  else if (row === ROW_LOG) { menu_close(); game_msg_clear(game); log_open(game, loaded.realm.land); }
   else if (row === ROW_END && menu_far(ROW_END) === 0) { menu_close(); cargo_open_end(); end_tally_open(platform_now(), platform_reduced_motion()); }
   else if (row === ROW_END) end_far(game);
 }
@@ -201,7 +226,7 @@ function end_case_press(action) {
   } else if (action === ACT_BACK || action === ACT_CASE) {
     cargo_close();
     menu_open(game, 0);
-  } else cargo_key(game, action);
+  } else case_pad(action);
 }
 
 // One press: the key is an action, the rule answers, what it made goes to the view. The Case opens and shuts without spending anything;
@@ -211,11 +236,19 @@ function on_key(key) {
   if (action === 0 || boot_press(action) === 1) return;   // the wait, a failure or a notice takes the key (main-boot.mjs)
   if (!ready || peeking) return;   // while the place is peeked at, the other keys are consumed
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return; }   // the page's Dock control: the seat, not a walk
+  if (card_is_up() === 1) {   // a card is up (dusk, night, dawn): the check button passes it, every other key is spent on it
+    if (action === ACT_CONFIRM) { card_pass(); view_redraw(); }
+    return;
+  }
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
+  const spent = game.spent;
+  const days = game.days;
   if (menu_is_open()) menu_press(action);
+  else if (log_is_open()) log_press(action);
   else if (cargo_is_end()) end_case_press(action);
   else if (cargo_is_open()) case_press(action);
   else field_press(action);
+  if (!menu_is_open() && !log_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
   dock_changed();
 }
 
@@ -228,7 +261,7 @@ function dock_changed() {
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !peeking ? 1 : 0;
+  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !log_is_open() && !card_is_up() && !peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -249,6 +282,7 @@ function arrow_step(key, mode) {
   const y = game.y;
   if (watch === 1) scene.walk = mode;
   on_key(key);
+  if (card_is_up() === 1) return 0;   // a card came up: the held arrow stops
   if (watch === 0) return 1;
   if (game.phase !== PHASE_PLACE) return 0;
   if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }
@@ -272,7 +306,19 @@ function pan_frame(now) {
 
 // The Case, open over the world: its key shuts it, the pad moves its brackets.
 function case_press(action) {
-  if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else cargo_key(game, action);
+  if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(action);
+}
+
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log (the reference's caseMove). Riding, off the right edge, is not built.
+function case_pad(action) {
+  if (cargo_key(game, action) === CASE_LOG) { cargo_close(); log_open(game, loaded.realm.land); }
+}
+
+// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met is her page (a later screen's: nothing opens yet).
+function log_press(action) {
+  const out = log_key(game, loaded.realm.land, action);
+  if (out === LOG_BACK) log_close();
+  else if (out === LOG_CASE) { log_close(); cargo_open(); }
 }
 
 // No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".
@@ -296,6 +342,8 @@ async function game_begin(seed, record) {
   scene.g = game;
   held = set.world;
   rec = record;
+  const book_text = platform_store_get(BOOK_KEY);
+  if (book_text !== null) book_side_read(book_text, rec.began, game.book);   // the Log's rows of this game, kept beside the save
   loaded.realm = held.realm;
   loaded.places = set.places;
   world_slot = -1;
@@ -379,9 +427,14 @@ async function game_start() {
   const hud = hud_images(lvgl, loaded);
   screen_build(view.image, hud, day_images(lvgl, loaded));
   peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(lvgl, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
-  cargo_build(hud);
+  const faces = face_images(lvgl, loaded);   // step 11b: the part-of-day pictures, the Log's sketch
+  cargo_build(hud, faces.one);
   menu_build();
   end_build(hud);
+  tabs_build();
+  log_build(hud, faces);
+  card_live = platform_image_live(lvgl, CARD_W, CARD_H);
+  card_build(card_live.dsc);   // built last: it lies over every other object
   view_redraw();
   boot_game_on();
   ready = true;
@@ -442,6 +495,7 @@ function look_state() {
     pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
     slabs: look_slabs(here),
     bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), end_case: cargo_is_end(),
+    log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
     hold_pods: game.hold.pod_n,
     peek: peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
@@ -467,6 +521,8 @@ function test_tools() {
   return {
     // the tally stands at ms into its count
     tally: (ms) => { end_tally_set(ms); view_redraw(); },
+    // the dusk, night or dawn card is up, as a press that crosses into it raises it
+    card: (name) => { card_raise(CARD_NAMES.indexOf(name)); view_redraw(); },
     // the day's light passes without an act
     spend: (n) => { game_light_spend(game, n); view_redraw(); },
     // the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is

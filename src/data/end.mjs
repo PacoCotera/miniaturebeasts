@@ -40,4 +40,5 @@ export const WAY_NW = 8;
 // The field menu's rows (those of the rewrite so far; the reference's others are later steps').
 export const ROW_END = 0;
 export const ROW_CASE = 1;
-export const ROW_MAX = 2;
+export const ROW_LOG = 2;
+export const ROW_MAX = 3;

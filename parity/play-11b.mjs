@@ -1,0 +1,102 @@
+// The played test of step 11b, on the real page: the Log gets its entry when a Loika is named and keeps it across a reload; its keys (▶ the Case, ◀ back to the Log, ← the field, ▲▼); a press that crosses the
+// clock into dusk, into night and over the night raises its card, the pad and ← do nothing under a card, and ✓ passes it. Exits 1 on the first failure.
+// usage: node parity/play-11b.mjs [--url <page url>] [--stills <folder>]      PW_DIR names the folder with node_modules/playwright
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
+const args = process.argv.slice(2);
+const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+const url = flag('--url');
+const stills = flag('--stills');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+if (stills) mkdirSync(stills, { recursive: true });
+const server = url ? null : await serve(root, 0);
+const base = url || `http://127.0.0.1:${server.address().port}/src/index.html`;
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 450, height: 800 }, reducedMotion: 'reduce' });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+let fails = 0;
+const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) fails++; };
+const wait = (ms) => page.waitForTimeout(ms);
+const look = () => page.evaluate(() => window.__mbw.look());
+const press = async (k) => { await page.keyboard.press(k); await wait(250); };
+const still = async (name) => { if (stills) await page.locator('#screen').screenshot({ path: join(stills, name + '.png') }); };
+const boot = async () => { await page.goto(base); await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 }); };
+
+try {
+  await boot();
+  await press('Enter');
+  await wait(1200);
+  await press('Enter');
+  await wait(1200);
+  let s = await look();
+  ok(s.phase === 2, 'in the first place');
+  ok(s.log_rows === 1 && s.named.length === 1, 'Mallow is named and the Log has one row (rows ' + s.log_rows + ', named ' + s.named.length + ')');
+  await press('Escape');
+  await press('ArrowDown');
+  await press('ArrowDown');
+  await press('Enter');
+  s = await look();
+  ok(s.log_open === 1, 'the menu\'s third row opens the Log');
+  await still('log-entry');
+  await press('ArrowRight');
+  s = await look();
+  ok(s.log_open === 0 && s.case_open === 1, '▶ on the Log turns to the Case');
+  await still('case-from-log');
+  await press('ArrowLeft');
+  s = await look();
+  ok(s.case_open === 1, '◀ in the Case moves the brackets first (a place lies to the left)');
+  for (let i = 0; i < 4; i++) await press('ArrowLeft');
+  s = await look();
+  ok(s.log_open === 1 && s.case_open === 0, '◀ off the left edge of the Case turns back to the Log');
+  await press('Escape');
+  s = await look();
+  ok(s.log_open === 0 && s.case_open === 0 && s.phase === 2, '← on the Log is back on the field');
+
+  // reload: the game and the Log's row are read back
+  await boot();
+  s = await look();
+  ok(s.log_rows === 1, 'a reload keeps the Log\'s row (rows ' + s.log_rows + ')');
+
+  // the cards: a press that crosses into dusk (light 500), into night (550) and over the night (600)
+  const spendTo = async (n) => { const cur = (await look()).spent; await page.evaluate((k) => window.__mbw.spend(k), n - cur); };
+  await spendTo(498);
+  await press('ArrowUp'); await press('ArrowUp'); await press('ArrowUp');
+  s = await look();
+  ok(s.card_up === 1, 'a press into dusk raises a card (spent ' + s.spent + ')');
+  await still('card-dusk');
+  const before = s.spent;
+  await press('ArrowUp'); await press('Escape'); await press('ArrowLeft');
+  s = await look();
+  ok(s.card_up === 1 && s.spent === before, 'the pad and ← are spent on the card');
+  await press('Enter');
+  s = await look();
+  ok(s.card_up === 0, '✓ passes the card');
+  await spendTo(548);
+  await press('ArrowLeft'); await press('ArrowLeft'); await press('ArrowLeft');
+  s = await look();
+  ok(s.card_up === 1, 'a press into night raises a card (spent ' + s.spent + ')');
+  await press('Enter');
+  await spendTo(598);
+  const days = (await look()).days;
+  await press('ArrowRight'); await press('ArrowRight'); await press('ArrowRight');
+  s = await look();
+  ok(s.card_up === 1 && s.days === days + 1, 'a press over the night raises the dawn card (days ' + days + ' to ' + s.days + ')');
+  await still('card-dawn');
+  await press('Enter');
+  s = await look();
+  ok(s.card_up === 0, '✓ passes it');
+} finally {
+  await browser.close();
+  if (server) server.close();
+}
+ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
+console.log(fails === 0 ? 'ALL' : fails + ' failed');
+process.exit(fails === 0 ? 0 : 1);

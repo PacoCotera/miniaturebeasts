@@ -1,0 +1,65 @@
+// What the Companion's faces share (the reference's faceFrame): the tabs of the Log, the Case and Riding over the paper page, the open one raised on the paper, and in the top bar the part of day in mist with its
+// small picture. The tabs are painted into the view's picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type. Only LVGL's own calls, from api.json.
+import { lv } from '../lvgl/lv.mjs';
+import { SCREEN_H, BAR_H } from '../data/walk.mjs';
+import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
+import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
+import { fill, panel } from '../render/cargo.mjs';
+import { screen_root } from './screen.mjs';
+import { image_make, label_colour, type_label_make, TYPE_NORMAL, COL_SOIL, COL_MIST } from './parts.mjs';
+import { type_w } from './type.mjs';
+
+export const FACE_LOG = 0;
+export const FACE_CASE = 1;
+export const FACE_RIDING = 2;
+const FACE_N = 3;
+const FACE_WORDS = [WORD_LOG_TITLE, WORD_CASE_TITLE, WORD_RIDING_TITLE];
+const INK = 1;
+const NIGHT = 2;
+const PAPER = 9;
+const TAB_X = 12;
+const TAB_GAP = 6;
+const TAB_PAD = 26;
+const PART_RIGHT = 404;
+
+const label = [0, 0, 0];
+
+// The tabs' labels, on the screen; below its edge until a face shows them.
+export function tabs_build() {
+  for (let i = 0; i < FACE_N; i++) label[i] = type_label_make(screen_root(), COL_MIST, TYPE_NORMAL);
+  tabs_hide();
+}
+
+export function tabs_hide() {
+  for (let i = 0; i < FACE_N; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
+}
+
+// Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink) and sets their words. active: FACE_*.
+export function tabs_show(view, active) {
+  fill(view, 0, BAR_H, 450, 30, INK);
+  let x = TAB_X;
+  for (let i = 0; i < FACE_N; i++) {
+    const w = type_w(FACE_WORDS[i], 0) + TAB_PAD;
+    if (i === active) panel(view, x, 36, w, 30, PAPER, -1);
+    else panel(view, x, 40, w, 22, NIGHT, -1);
+    lv.label_set_text(label[i], FACE_WORDS[i]);
+    label_colour(label[i], i === active ? COL_SOIL : COL_MIST);
+    lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
+    x += w + TAB_GAP;
+  }
+}
+
+// The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures' descriptor handles, in the order of data/day.mjs.
+export function face_day_make(bar, dscs) {
+  return { img: image_make(bar, dscs[0], 0, BAR_H), dscs };
+}
+
+// Sets it 20 px left of the part's word, which ends at x 404. words: the word in the type (clean).
+export function face_day_show(rec, part, words) {
+  lv.image_set_src(rec.img, rec.dscs[part]);
+  lv.obj_set_pos(rec.img, PART_RIGHT - type_w(words, 0) - 20, 9);
+}
+
+export function face_day_hide(rec) {
+  lv.obj_set_pos(rec.img, 0, BAR_H);
+}

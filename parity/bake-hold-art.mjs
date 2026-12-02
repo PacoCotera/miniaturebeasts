@@ -52,7 +52,7 @@ function menu_icon(id) {
   for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const v = px[y * w + x]; pixels.push(v >= 1 && v < 48 ? v : 0); }
   return { w: 28, h: 28, dx: 0, dy: 0, pixels };
 }
-const icons = { send: menu_icon('send'), cargo: menu_icon('cargo') };
+const icons = { send: menu_icon('send'), cargo: menu_icon('cargo'), log: menu_icon('log') };   // step 11b added the Log's
 // step 7: the sealed crate's two pictures, the lid's (in the Case) and the little one (the top bar's count of crates), as the page lays them
 const crates = { lid: { ...piece('crate-sealed-lid'), dx: 0, dy: 0 }, icon: { ...piece('crate-sealed-icon'), dx: 0, dy: 0 } };
 const text = '{\n"format":1,\n"reference":"f901589",\n"about":"slab: the 32 x 32 picture of a pushable slab; pods: one painted picture a shell, in the order lime (meadow), ice (pond), sand (rock), sprout (wood), lavender (cave), bone, each at 1x as it lies in a place and 2x as it rests in the Case; pixels are palette numbers of baked/walk-art.json, 0 is nothing; dx, dy is where the page lays the piece in its box",\n'

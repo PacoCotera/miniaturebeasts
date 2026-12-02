@@ -12,6 +12,9 @@ import { veil_cover_load, VEIL_OK } from './render/veil.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
 import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { faceart_load, FACEART_OK } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
+import { cardart_load, CARDART_OK } from './store/cardart.mjs';   // the dusk, night and dawn cards
+import { CARD_NAMES } from './data/cards.mjs';
 import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
 import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
@@ -29,6 +32,12 @@ export function hud_images(module, loaded) {
 export function day_images(module, loaded) {
   const make = (p) => platform_image(module, p.w, p.h, p.bgra);
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
+}
+
+// step 11b: the part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).
+export function face_images(module, loaded) {
+  const make = (bgra, size) => platform_image(module, size, size, bgra);
+  return { one: loaded.faces.one.map((b) => make(b, 14)), two: loaded.faces.two.map((b) => make(b, 28)), sketch: make(loaded.faces.sketch, 48) };
 }
 
 function check(err, what) {
@@ -91,6 +100,12 @@ export async function load_files(loaded, scene, prog) {
   const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
   if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
   loaded.strip = strip;
+  const faces = faceart_load(await platform_fetch_json(BAKED + 'face-art.json'));   // step 11b: the Log's and the Case's faces
+  if (faces.err !== FACEART_OK) throw new Error('the face art is not whole (code ' + faces.err + ')');
+  loaded.faces = faces;
+  const cards = cardart_load(await platform_fetch_json(BAKED + 'cards.json'), await Promise.all(CARD_NAMES.map((n) => platform_fetch(BAKED + 'cards/' + n + '.bin'))));
+  if (cards.err !== CARDART_OK) throw new Error('the cards are not whole (code ' + cards.err + ')');
+  loaded.cards = cards;
   // the seeds an old save can be opened on
   at(prog, 'seeds');
   try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }

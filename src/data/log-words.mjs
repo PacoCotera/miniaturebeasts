@@ -1,0 +1,16 @@
+// The words of the Log and the tabs of the Companion's faces, as the reference's WORDS.book, WORDS.case, WORDS.riding and WORDS.her give them (commit f901589; parity/check-words-11b.mjs compares each with the
+// reference's own). Their order of joining is the reference's: the day heading "Day 1", an entry's head "T1 · dawn · the meadow", the met line "Met her. She is Mallow now.".
+export const WORD_LOG_TITLE = 'Log';
+export const WORD_LOG_EMPTY = 'Nothing written yet.';
+export const WORD_LOG_DAY = 'Day ';
+export const WORD_LOG_EARLIER = 'earlier pages';
+export const WORD_LOG_MOVES = '▲▼';
+export const WORD_LOG_AT_FLAG = 'at the flag';
+export const WORD_LOG_FROM_FLAG = ' of the flag';
+export const WORD_LOG_WAYS = ['north', 'east', 'south', 'west'];   // by FROM_NORTH .. FROM_WEST, less one
+export const WORD_LOG_THE = 'the ';
+export const WORD_LOG_MET = ['Met her. She is ', ' now.'];
+export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a marked entry about a wild one met
+export const WORD_RIDING_TITLE = 'Riding';
+export const WORD_CASE_PAGES = ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'];   // the Case's middle on its bottom line, the long form first
+export const WORD_NEXT_PAGE = '▶ ';                // the Log's way on to the Case

@@ -4,7 +4,8 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_MAX } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_MAX } from '../data/end.mjs';
+import { WORD_LOG_TITLE } from '../data/log-words.mjs';
 import { WORD_END, WORD_OPEN, WORD_CLOSE } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { end_can_send } from '../rules/end.mjs';
@@ -21,7 +22,7 @@ const TEXT_PAD = 14;
 const MENU_W_MAX = 250;
 
 const st = { open: 0, n: 0, sel: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
-const label = [0, 0];
+const label = [0, 0, 0];
 
 export function menu_build() {
   const root = screen_root();
@@ -44,6 +45,9 @@ export function menu_open(g, sealed) {
     st.n += 1;
   }
   st.row[st.n] = ROW_CASE;
+  st.far[st.n] = 0;
+  st.n += 1;
+  st.row[st.n] = ROW_LOG;
   st.far[st.n] = 0;
   st.n += 1;
 }
@@ -70,7 +74,13 @@ export function menu_hide() {
 }
 
 function row_words(row) {
-  return row === ROW_END ? WORD_END : WORD_CASE_TITLE;
+  if (row === ROW_END) return WORD_END;
+  return row === ROW_LOG ? WORD_LOG_TITLE : WORD_CASE_TITLE;
+}
+
+function row_icon(hart, row) {
+  if (row === ROW_END) return hart.icon_send;
+  return row === ROW_LOG ? hart.icon_log : hart.icon_cargo;
 }
 
 // Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
@@ -80,7 +90,7 @@ export function menu_show(view, left, hart) {
   const w = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
   const x = left ? MENU_X_GAP : SCREEN_W - w - MENU_X_GAP;
   const icons = [];
-  for (let i = 0; i < st.n; i++) icons.push(st.row[i] === ROW_END ? hart.icon_send : hart.icon_cargo);
+  for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
   menu_draw(view, st.n, st.sel, x, MENU_Y, w, icons);
   for (let i = 0; i < ROW_MAX; i++) {
     if (i >= st.n) { lv.obj_set_pos(label[i], 0, SCREEN_H); continue; }
@@ -88,5 +98,5 @@ export function menu_show(view, left, hart) {
     label_colour(label[i], st.far[i] ? COL_MIST : COL_INK);
   }
   const on = st.row[st.sel];
-  screen_line_set(on === ROW_END ? WORD_END : WORD_OPEN + WORD_CASE_TITLE, WORD_CLOSE, st.far[st.sel] === 1, []);
+  screen_line_set(on === ROW_END ? WORD_END : WORD_OPEN + row_words(on), WORD_CLOSE, st.far[st.sel] === 1, []);
 }

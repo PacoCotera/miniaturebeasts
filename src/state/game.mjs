@@ -10,6 +10,7 @@ import { place_new } from './place.mjs';
 import { night_new } from './night.mjs';
 import { bay_new, report_new, trip_new, trip_day_turn } from './bay.mjs';
 import { dock_new } from './dock.mjs';
+import { book_new } from './book.mjs';
 
 export function game_new() {
   const g = {
@@ -22,6 +23,7 @@ export function game_new() {
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".
     habits: 0,                    // writer: none yet (the habits an expedition notes come with the creatures' acts). The sealed screen counts them.
     pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named. Her bed and her haunts' parts (the bedding-down habit's) are a later step's. The tally counts them.
+    book: book_new(),             // the Log's rows (state/book.mjs holds its writers); kept beside the save, not in it (store/book-side.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
     place: Array.from({ length: PLACE_RECS }, place_new),   // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
     x: 0,                      // writer: game_set_pos, game_step_to

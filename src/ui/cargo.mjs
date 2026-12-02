@@ -22,6 +22,8 @@ import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
 import { HUD_SUPPLY2, HUD_SUPPLY2_AT } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
+import { WORD_CASE_PAGES } from '../data/log-words.mjs';
+import { tabs_show, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
@@ -97,9 +99,9 @@ function sel_move(action) {
   return 1;
 }
 
-// The words of the Case's bottom line: what ✓ does ('' for nothing), and the way back, "field". The reference also names the Log and Riding there ("◀ Log, her pages · ▶ Riding"); they are later steps'.
+// The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages · ▶ Riding", the shorter form when the long one does not fit).
 export function cargo_line_set(ok) {
-  line_show(obj.row, type_clean(ok), WORD_CASE_BACK, false, [], '');
+  line_show(obj.row, type_clean(ok), WORD_CASE_BACK, false, WORD_CASE_PAGES.map(type_clean), '');
 }
 
 export function cargo_is_open() {
@@ -128,13 +130,18 @@ export function cargo_close() {
   state.end = 0;
 }
 
-// The pad on the Case: it moves the brackets. g: the game record (read).
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the reference's caseMove). Returns CASE_* . g: the game record (read).
+export const CASE_STAY = 0;
+export const CASE_LOG = 1;
+export const CASE_RIDING = 2;
 export function cargo_key(g, action) {
   cells_fill(g);
   cv.sel = sel_find(g);
   state.sel_kind = cv.kind[cv.sel];
   state.sel_idx = cv.idx[cv.sel];
-  if (action === ACT_UP || action === ACT_DOWN || action === ACT_LEFT || action === ACT_RIGHT) sel_move(action);
+  if (action !== ACT_UP && action !== ACT_DOWN && action !== ACT_LEFT && action !== ACT_RIGHT) return CASE_STAY;
+  if (sel_move(action) === 1) return CASE_STAY;
+  return action === ACT_LEFT ? CASE_LOG : (action === ACT_RIGHT ? CASE_RIDING : CASE_STAY);
 }
 
 // A label in the reference's type, normal (2x) or big (3x).
@@ -144,12 +151,12 @@ export function label_type(parent, colour, big) {
 
 // Builds the objects the Case adds to the screen: its own top bar and bottom line over the world's, and the labels. All sit below the screen's edge until the Case is opened.
 // hud: the pieces of the top bar ({ dsc, w, h } in the order of data/hud.mjs).
-export function cargo_build(hud) {
+export function cargo_build(hud, day_dscs) {
   const root = screen_root();
   obj.top = topbar_make(root, hud, SCREEN_H);
+  obj.day = face_day_make(obj.top.bar, day_dscs);   // the part of day's small picture in the bar
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
-  obj.tab = label_type(root, COL_SOIL, 0);
   obj.sealed = label_type(root, COL_BARK, 0);
   obj.home_a = label_type(root, COL_BARK, 0);
   obj.home_b = label_type(root, COL_BARK, 0);
@@ -184,11 +191,12 @@ export function put_centre(label, text, x, y, scale) {
 
 // Every object of the Case below the screen's edge.
 export function cargo_hide() {
-  const all = [obj.line, obj.tab, obj.sealed, obj.home_a, obj.home_b, obj.name, obj.how, obj.took, obj.fruit_word];
+  const all = [obj.line, obj.sealed, obj.home_a, obj.home_b, obj.name, obj.how, obj.took, obj.fruit_word];
   for (let i = 0; i < MAT_COUNT; i++) all.push(obj.supply_icon[i], obj.supply_count[i]);
   for (let i = 0; i < SATCHEL; i++) all.push(obj.sample_word[i], obj.sample_count[i]);
   for (let i = 0; i < all.length; i++) lv.obj_set_pos(all[i], 0, SCREEN_H);
   topbar_put(obj.top, SCREEN_H);
+  lv.obj_set_pos(obj.day.img, 0, SCREEN_H);
 }
 
 // What lies under the brackets, in the reference's words: { name, how, took } as three lines (a line may be empty).
@@ -232,9 +240,10 @@ export function cargo_show(view, hart, art, g, part) {
   screen_hide_message();
   topbar_put(obj.top, 0);
   topbar_case(obj.top, WORD_CASE_TITLE, WORD_PARTS[part]);
+  face_day_show(obj.day, part, type_clean(WORD_PARTS[part]));
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   cargo_line_set('');
-  put(obj.tab, WORD_CASE_TITLE, 25, 43);
+  tabs_show(view, FACE_CASE);   // the tabs of the Log, the Case and Riding; the Case's raised
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112, 2);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134, 2);
