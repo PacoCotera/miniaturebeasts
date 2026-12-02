@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { json, DIRS, start_place, start_game, start_walk, BAKED } from '../../parity/start.mjs';
 import {
-  seen_is_seen, seen_is_seen_in, seen_walk_lift, seen_round_div_sqrt, seen_call_lift, seen_next_door, seen_far_fill, seen_check_walked,
+  seen_is_seen, seen_is_seen_in, seen_walk_lift, seen_round_div_sqrt, seen_call_lift, seen_next_door, seen_far_fill, seen_check_walked, seen_line_lift,
 } from './seen.mjs';
 import { walk_press } from './walk.mjs';
 import { game_new, game_set_cell, game_set_pos, game_here, game_place, game_cell_lift, game_set_out } from '../state/game.mjs';
@@ -278,4 +278,43 @@ test('explored: a place with no walkable ground is never explored', () => {
   lv.grid.reach.fill(0);
   seen_check_walked(g, lv);
   assert.equal(game_here(g).walked, 0);
+});
+
+// The reference's liftLine (src/logic/seen.mjs :99-102): the tile at step i is Math.round(a + (b - a) * i / n) on each axis, n the larger distance (1 for none).
+function reference_line(ax, ay, bx, by) {
+  const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  const out = [];
+  for (let i = 0; i <= n; i++) out.push(Math.round(ax + (bx - ax) * i / (n || 1)) + ',' + Math.round(ay + (by - ay) * i / (n || 1)));
+  return out;
+}
+
+test('line lift: the same tiles as the reference\'s liftLine for every pair of tiles of a 28 x 28 place within ten of each other (both orders)', () => {
+  const { g } = place(['.']);
+  const rows = game_here(g).seen;
+  let pairs = 0;
+  for (let ay = 0; ay < 28; ay++) {
+    for (let ax = 0; ax < 28; ax++) {
+      for (let by = Math.max(0, ay - 10); by <= Math.min(27, ay + 10); by++) {
+        for (let bx = Math.max(0, ax - 10); bx <= Math.min(27, ax + 10); bx++) {
+          rows.fill(0);
+          const lifted = seen_line_lift(g, ax, ay, bx, by);
+          const want = new Set(reference_line(ax, ay, bx, by));
+          const got = new Set();
+          for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) if ((rows[y] >>> x) & 1) got.add(x + ',' + y);
+          assert.deepEqual([...got].sort(), [...want].sort(), 'from ' + ax + ',' + ay + ' to ' + bx + ',' + by);
+          assert.equal(lifted, got.size, 'the count of the tiles newly lifted');
+          pairs += 1;
+        }
+      }
+    }
+  }
+  assert.ok(pairs > 200000, pairs + ' pairs tested');
+});
+
+test('line lift: one tile for the same two ends, both ends lifted, and a tile already lifted is not counted again', () => {
+  const { g } = place(['.']);
+  assert.equal(seen_line_lift(g, 3, 4, 3, 4), 1);
+  assert.equal(seen_line_lift(g, 3, 4, 3, 4), 0);
+  assert.equal(seen_line_lift(g, 3, 4, 6, 4), 3, 'x 4 to 6 are new');
+  assert.equal(seen_is_seen_in(g, g.slot, level_make({ w: 10, h: 10, tiles: new Uint8Array(100), rimSteps: new Uint8Array(100), reach: new Uint8Array(100), steep: new Uint8Array(100), press: new Uint8Array(100), feats: [] }, blocked), 6, 4), 1);
 });

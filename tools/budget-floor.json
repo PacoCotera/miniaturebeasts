@@ -1,8 +1,8 @@
 {
- "total": 2504537,
+ "total": 2516733,
  "rows": {
   "the peek's veil over nine places": 524160,
-  "a place's facts x 321": 321000,
+  "a place's facts x 321": 332556,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
@@ -11,10 +11,10 @@
   "the veil of the place in play": 137280,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 32878,
+  "the game record, without its places": 33518,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "internal": 159506,
+ "internal": 160146,
  "raises": [
   {
    "before": 2496710,
@@ -45,6 +45,18 @@
    ],
    "why": "rewrite-weather-dark-2: the dark Probe's record in the game: a skull bit per realm cell (41 bytes), the dark flag, the pods that fell and the three supplies lost (2 bytes more); the byte-per-cell form (323 bytes) was cut to a bit",
    "commit": "de80073"
+  },
+  {
+   "before": 2504537,
+   "after": 2516733,
+   "rows": [
+    "the total: 2504537 -> 2516733",
+    "the internal rows: 159506 -> 160146",
+    "a place's facts x 321: 321000 -> 332556",
+    "the game record, without its places: 32878 -> 33518"
+   ],
+   "why": "rewrite-her-sleep-tell-1: a Loika's sleep habit in each place's creature record (three bytes a creature: the habit, its count and the length of her tell, 12 x 321 x 3 = 11556 bytes) and the day's sleep record and her sleep card's learnt bits in the game record (two bytes a Loika id, 640 bytes); the save's record carries the same",
+   "commit": "1dc88dd"
   }
  ]
 }

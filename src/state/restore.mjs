@@ -4,7 +4,7 @@
 // What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, finds, tokens of the places it does not hold) whole.
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { CR_MAX } from '../data/creatures.mjs';
+import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
@@ -12,7 +12,7 @@ import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
-import { game_cr_token, game_cr_listed, game_set_world } from './game.mjs';
+import { game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_listed, game_set_world } from './game.mjs';
 import { creature_read, creature_write } from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
@@ -104,6 +104,8 @@ function load_night(rec, g) {
   }
   n.eat.set(rec.night_eat);
   n.woke.set(rec.night_woke);
+  n.sleep.set(rec.night_sleep);
+  n.sleep_got.set(rec.night_sleep_got);
   n.confirm = rec.night_confirm;
 }
 
@@ -240,7 +242,11 @@ export function restore_tokens(rec, g) {
   for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.lc_live[cell]) game_cr_listed(g, cell);
   for (let t = 0; t < rec.lc_count; t++) {
     if (rec.lc_sp[t] !== 0 || rec.lc_x[t] < 0 || rec.lc_y[t] < 0) continue;
-    if (game_cr_token(g, rec.lc_cell[t], rec.lc_id[t], rec.lc_x[t], rec.lc_y[t], rec.lc_st[t], rec.lc_t[t], rec.lc_hide[t], rec.lc_face[t], rec.lc_gone[t]) >= 0) n += 1;
+    const at = game_cr_token(g, rec.lc_cell[t], rec.lc_id[t], rec.lc_x[t], rec.lc_y[t], rec.lc_st[t], rec.lc_t[t], rec.lc_hide[t], rec.lc_face[t], rec.lc_gone[t]);
+    if (at < 0) continue;
+    game_cr_token_hab(g, rec.lc_cell[t], at, rec.lc_hab[t], rec.lc_hab_n[t], rec.lc_hab_tell[t]);
+    for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, rec.lc_cell[t], at, s, rec.lc_hs_at[t * SLOT_N + s]);
+    n += 1;
   }
   return n;
 }
@@ -360,6 +366,8 @@ function write_night(rec, g) {
   for (let i = 0; i < n.fed_n; i++) rec.night_fed_id[i] = n.fed_id[i];
   rec.night_eat.set(n.eat);
   rec.night_woke.set(n.woke);
+  rec.night_sleep.set(n.sleep);
+  rec.night_sleep_got.set(n.sleep_got);
   rec.night_confirm = n.confirm;
 }
 

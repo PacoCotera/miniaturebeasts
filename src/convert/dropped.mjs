@@ -83,7 +83,7 @@ export const DROPPED = [
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
 
   // The creatures' own record and their ways (step 5), and what the player learned about each kind.
-  ['habits', 5, 'what each named Loika\'s habits did: step 5'],
+  ['habits', 5, 'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
   ['pages', 5, 'the pages of her book: step 5 (the Companion\'s screens are step 11)'],
   ['seenAt', 5, 'where a kind was last seen: step 5'],
@@ -104,7 +104,7 @@ export const DROPPED = [
   ['mibis[].released', 9, 'a mibi the Station released: step 9'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
-  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys (carried, the night closes those Loikas): played, lost, missed and the sightings paid are dropped, step 6'],
+  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys and the sleep habit\'s (carried: the night closes the fed Loikas, the sleep record stops her habit): the calm and shake habits and the sightings paid are dropped, step 6'],
   ['day.pend.trail', 3, 'the trail waiting for the next turn (its storm cells are carried): step 3'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).
@@ -164,14 +164,15 @@ export const DROPPED = [
   ['exp.live{}.cr[].go', 5, 'a creature\'s goal: step 5'],
   ['exp.live{}.cr[].grab', 5, 'a creature grabbed: step 5'],
   ['exp.live{}.cr[].held', 5, 'a creature held: step 5'],
-  ['exp.live{}.cr[].ind', 5, 'a creature\'s individual traits: step 5'],
+  ['exp.live{}.cr[].ind', 5, 'a creature\'s individual traits but the tiles of her four haunts (carried): her doings and name are made again, her routine\'s target too: step 5'],
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
   ['exp.live{}.cr[].quiet', 5, 'a creature quiet: step 5'],
   ['exp.live{}.cr[].ready', 5, 'a creature ready: step 5'],
   ['exp.live{}.cr[].wary', 5, 'a creature wary: step 5'],
   ['exp.live{}.cr[].wet', ON_PURPOSE, 'weather (plan step 12)'],
-  ['exp.live{}.cr[].hb', 5, 'the habit a creature is doing (sleep, calm, play): step 5'],
+  ['exp.live{}.cr[].hb', 5, 'a creature playing the calm or the shake habit (the sleep habit is carried): step 5'],
+  ['exp.live{}.cr[].hb.notes', 5, 'the notes a creature playing the sleep habit holds (which ranges noted her): step 5'],
   ['exp.live{}.cr[].visitor', 5, 'the creature that visits her: step 5'],
   ['exp.live{}.cr[].visit', 5, 'a visit waiting on her: step 5'],
   ['exp.live{}.cr[].eat', 6, 'a creature eating from his hand: step 6 (feeding)'],

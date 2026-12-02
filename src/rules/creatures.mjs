@@ -1,6 +1,6 @@
 // The wild Loikas of the place keep their haunts and move by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch).
 // On arrival each stands at the haunt her routine keeps at this part of day; after every action that spends light each walks LOIKA_PACE tiles toward the haunt of the part of day it is now.
-// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Not here, later steps': her ease and hearing, her habits and bolts,
+// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Not here, later steps': her ease and hearing, her calm and shake habits, her bolts,
 // the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her by the place's spawn areas).
 import {
   CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, LOIKA_PACE, HELD_GREEDY, BED_LIGHT,
@@ -14,6 +14,7 @@ import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from 
 import { sites_walkable, sites_field, sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { night_asleep } from './night.mjs';
+import { habit_tick } from './habit.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
@@ -123,7 +124,23 @@ function creatures_take_list(g, lv) {
     game_cr_doings(g, i, d.wary, d.drive, d.late);
     const hs = HAUNTS.fill(NO_SITE);
     if (!haunts_on(cw.seed, pl.cr_id[i], cw.sites, d, g.days, hs)) hs.fill(NO_SITE);
+    haunts_saved(pl, cw.sites, i, hs);
     for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
+  }
+}
+
+// The haunts an old save gave her in place of the drawn ones: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 - tile (game_cr_token_hs). The reference keeps them as drawn the night she
+// was made, while the draw above is for the night the save is at. Each tile is the place's site at that tile (the first in the list); a haunt the save has none for is none. She has the drawn haunts when the save gave none.
+function haunts_saved(pl, sites, i, hs) {
+  let any = 0;
+  for (let s = 0; s < SLOT_N; s++) if (pl.cr_hs[i * SLOT_N + s] < NO_SITE) any = 1;
+  if (!any) return;
+  for (let s = 0; s < SLOT_N; s++) {
+    const saved = pl.cr_hs[i * SLOT_N + s];
+    hs[s] = NO_SITE;
+    for (let k = 0; k < sites.n && saved < NO_SITE; k++) {
+      if (sites.y[k] * TILE_KEY + sites.x[k] === -2 - saved) { hs[s] = k; break; }
+    }
   }
 }
 
@@ -238,6 +255,18 @@ function path_step_toward(g, lv, i, tx, ty, n) {
 }
 
 // ---------- one action ----------
+// Does something other than her routine have her action? Her pod opened in this press (her routine starts with the next action), she stands eating, or her sleep habit plays (the tell, then four beats: she holds
+// still, rules/habit.mjs).
+function creature_action_taken(g, lv, i, rt, turned) {
+  const id = game_here(g).cr_id[i];
+  if (night_woke_take(g.night, id)) return 1;
+  if (g.night.eat[id] > 0) {
+    night_eat_tick(g.night, id);
+    return 1;
+  }
+  return habit_tick(g, lv, i, rt, turned);
+}
+
 // Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is. Called after the clock has moved.
 // `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
 export function creatures_tick(g, lv, turned) {
@@ -245,8 +274,7 @@ export function creatures_tick(g, lv, turned) {
   const cw = lv.cw;
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (night_woke_take(g.night, pl.cr_id[i])) continue;   // her pod opened in this press: her routine starts with the next action
-    if (g.night.eat[pl.cr_id[i]] > 0) { night_eat_tick(g.night, pl.cr_id[i]); continue; }   // she stands eating
+    if (creature_action_taken(g, lv, i, rt, turned)) continue;
     if (pl.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
     const t = pl.cr_go_tile[i];
     if (t < 0) continue;

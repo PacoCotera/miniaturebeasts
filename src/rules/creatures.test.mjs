@@ -9,7 +9,7 @@ import { sites_walkable } from './sites.mjs';
 import { stand_loika_out as creatures_stand_at } from './stand.mjs';
 import { creatures_enter, creatures_arrive, creatures_tick, creatures_rt_part } from './creatures.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_listed, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -210,4 +210,22 @@ test('a place an old save lists holds exactly its list: none made, none left out
   creatures_arrive(g, lv);
   assert.equal(game_here(g).cr_n, 0, 'a place listed with none has none');
   assert.equal(game_here(g).cr_made, 1);
+});
+
+test('a place an old save lists takes up the haunts the save gave her (the tiles of her four), not the ones drawn for the night the save is at; a haunt with no site at its tile is none', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_cell(g, 29, 29);
+  const i = game_cr_token(g, 29, 8, 19, 24, 0, 0, 0, 1, 0);
+  const j = game_cr_token(g, 29, 9, 3, 5, 0, 0, 0, 1, 0);
+  const tiles = [24 * TILE_KEY + 19, 20 * TILE_KEY + 1, 12 * TILE_KEY + 11, 2 * TILE_KEY + 16];   // Heron's own four (19,24) (1,20) (11,12) (16,2)
+  for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, 29, i, s, tiles[s]);
+  game_cr_token_hs(g, 29, j, SLOT_BED, 5 * TILE_KEY + 3);   // the second has only her bed; (0, 0) is no site
+  game_cr_token_hs(g, 29, j, SLOT_WATER, 0);
+  creatures_arrive(g, lv);
+  const p = game_here(g);
+  const at = (c, s) => (p.cr_hs[c * SLOT_N + s] < 0 ? -1 : lv.cw.sites.y[p.cr_hs[c * SLOT_N + s]] * TILE_KEY + lv.cw.sites.x[p.cr_hs[c * SLOT_N + s]]);
+  assert.deepEqual([0, 1, 2, 3].map((s) => at(0, s)), tiles);
+  assert.deepEqual([0, 1, 2, 3].map((s) => at(1, s)), [-1, -1, -1, 5 * TILE_KEY + 3]);
+  assert.ok(Array.from(p.cr_hs.slice(0, 2 * SLOT_N)).every((v) => v >= NO_SITE), 'the saved tiles are made sites');
 });

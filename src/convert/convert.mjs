@@ -12,14 +12,14 @@ import { conv_weather } from './convert_weather.mjs';
 import { conv_strike, conv_skulls } from './convert_strike.mjs';
 import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
-import { conv_day_hab } from './convert_day.mjs';
+import { conv_day_hab, conv_habits } from './convert_day.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold'];
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -220,6 +220,7 @@ export function save_convert(old, now) {
   conv_realm(sc, rec, s);
   conv_lists(sc, rec, s);
   conv_named(sc, rec, s);
+  conv_habits(sc, rec, s.habits);
   conv_mibis(sc, rec, s);
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);

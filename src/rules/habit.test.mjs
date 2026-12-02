@@ -1,0 +1,211 @@
+// Unit tests of rules/habit.mjs: the tell's length, the card's want, when the sleep habit is due, what the tell lifts and says, the
+// four beats, the day's record, a habit lost, and the habit holding her action in
+// creatures_tick. Made-up open places (no baked land); the Loika's haunts are only her bed's slot, which is all the habit reads. Run:
+// node --test src/rules/habit.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { habit_tell, habit_want, habit_due, habit_tick, habit_ease } from './habit.mjs';
+import { creatures_tick } from './creatures.mjs';
+import {
+  game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, game_cr_haunts, game_cr_go, game_here, game_notes_reset, game_cr_hab_start,
+} from '../state/game.mjs';
+import { night_met_add, night_sleep_set, night_sleep_got_set } from '../state/night.mjs';
+import { level_make } from '../store/level.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import { SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_DUSK2, RT_NIGHT, RT_MORNING, ST_ALERT, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
+import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
+import { HAB_NONE, HAB_SLEEP, BEATS, DAY_NONE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_BEAT } from '../data/habit.mjs';
+import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
+import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+function field(w, h) {
+  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [] };
+  const lv = level_make(grid, blocked);
+  lv.veilable.fill(1);
+  return lv;
+}
+const ID = 8;
+
+// A named Loika (wary 50, drive 60: a tell of 4) at her bed (5, 5) with her routine's target there for the routine part rt, the
+// explorer at (px, 5), the clock at `spent`.
+function scene(spent, rt, px = 9, named = 1) {
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, px, 5);
+  game_light_spend(g, spent);
+  const i = game_cr_add(g, ID, 5, 5, 50, 60, 0);
+  for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, s === SLOT_BED ? 0 : NO_SITE);
+  game_cr_go(g, i, rt, 5 * TILE_KEY + 5);
+  if (named) night_met_add(g.night, ID, 1);
+  return { g, lv: field(20, 16), i };
+}
+const notes = (g) => Array.from({ length: g.note_n }, (_, k) => [g.note_kind[k], g.note_a[k], g.note_pri[k]]);
+function tick(s, turned = 0) {
+  game_notes_reset(s.g);
+  return habit_tick(s.g, s.lv, s.i, RT_DUSK, turned);
+}
+const lifted = (g) => Array.from(game_here(g).seen.subarray(0, 16)).map((row) => row.toString(2).split('1').length - 1);
+
+test('her tell is 2 actions, one more when she is wary (a half or more), one more when she is steady (drive under 1)', () => {
+  assert.equal(habit_tell(0, 140), 2);
+  assert.equal(habit_tell(0, 100), 2);
+  assert.equal(habit_tell(49, 140), 2);
+  assert.equal(habit_tell(50, 140), 3);
+  assert.equal(habit_tell(100, 140), 3);
+  assert.equal(habit_tell(0, 99), 3);
+  assert.equal(habit_tell(0, 60), 3);
+  assert.equal(habit_tell(50, 60), 4);
+  assert.equal(habit_tell(100, 60), 4);
+});
+
+test('the card asks her coat, then her face, then where she goes; all three given, it is learned', () => {
+  const g = game_new();
+  assert.equal(habit_want(g, ID), WANT_COAT);
+  night_sleep_got_set(g.night, ID, GOT_COAT);
+  assert.equal(habit_want(g, ID), WANT_FACE);
+  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_PLACE);
+  assert.equal(habit_want(g, ID), WANT_FACE);
+  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_FACE);
+  assert.equal(habit_want(g, ID), WANT_PLACE);
+  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_FACE | GOT_PLACE);
+  assert.equal(habit_want(g, ID), WANT_KNOWN);
+  assert.equal(habit_ease(g, 0), 0);
+});
+
+test('the sleep habit is due at dusk or night, at her bed, in the routine part her target was made for', () => {
+  const dusk = scene(500, RT_DUSK);
+  assert.equal(habit_due(dusk.g, dusk.lv, dusk.i, RT_DUSK, 0), HAB_SLEEP);
+  const night = scene(560, RT_NIGHT);
+  assert.equal(habit_due(night.g, night.lv, night.i, RT_NIGHT, 0), HAB_SLEEP);
+  const day = scene(100, RT_MORNING);
+  assert.equal(habit_due(day.g, day.lv, day.i, RT_MORNING, 0), HAB_NONE, 'not in the morning');
+  const turned = scene(100, RT_NIGHT);
+  assert.equal(habit_due(turned.g, turned.lv, turned.i, RT_NIGHT, 1), HAB_SLEEP, 'the press that turned the day is in the night that ends');
+  const made_for_dusk = scene(500, RT_DUSK);
+  assert.equal(habit_due(made_for_dusk.g, made_for_dusk.lv, made_for_dusk.i, RT_DUSK2, 0), HAB_NONE, 'her target is for another part');
+});
+
+test('not due: a cave, her sleep in the day\'s record, 2 tiles from her spot, her haunt that part not her bed, no bed', () => {
+  const cave = scene(500, RT_DUSK);
+  cave.lv.ground = GROUND_CAVE;
+  assert.equal(habit_due(cave.g, cave.lv, cave.i, RT_DUSK, 0), HAB_NONE);
+  const played = scene(500, RT_DUSK);
+  night_sleep_set(played.g.night, ID, DAY_LOST);
+  assert.equal(habit_due(played.g, played.lv, played.i, RT_DUSK, 0), HAB_NONE);
+  const far = scene(500, RT_DUSK);
+  game_cr_go(far.g, far.i, RT_DUSK, 5 * TILE_KEY + 8);
+  assert.equal(habit_due(far.g, far.lv, far.i, RT_DUSK, 0), HAB_NONE);
+  const near = scene(500, RT_DUSK);
+  game_cr_go(near.g, near.i, RT_DUSK, 6 * TILE_KEY + 6);
+  assert.equal(habit_due(near.g, near.lv, near.i, RT_DUSK, 0), HAB_SLEEP, 'within 1 of the spot, on the diagonal too');
+  const no_bed = scene(500, RT_DUSK);
+  game_cr_haunts(no_bed.g, no_bed.i, SLOT_BED, NO_SITE);
+  assert.equal(habit_due(no_bed.g, no_bed.lv, no_bed.i, RT_DUSK, 0), HAB_NONE);
+  const water = scene(500, RT_DUSK);
+  game_cr_haunts(water.g, water.i, SLOT_WATER, 1);
+  game_here(water.g).cr_late[water.i] = 50;   // a late one keeps her water haunt in the dusk, her bed in its last 20 light
+  assert.equal(habit_due(water.g, water.lv, water.i, RT_DUSK, 0), HAB_NONE);
+  assert.equal(habit_due(water.g, water.lv, water.i, RT_DUSK2, 0), HAB_NONE, 'her target is for the dusk');
+});
+
+test('the tell starts it: she stands still on the count 0 with a tell of 4; the line between him and her is lifted; the box says the tell and her card at priority 4', () => {
+  const s = scene(500, RT_DUSK);
+  assert.equal(tick(s), 1);
+  const p = game_here(s.g);
+  assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SLEEP, 0, 4, ST_HAB]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  const row = lifted(s.g)[5];
+  assert.equal(row, 5, 'x 5 to 9 of the row of both');
+  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 5);
+});
+
+test('a Loika he has not met is not told by the veil: her tell is said at priority 2 when she is in sight, and nothing is lifted', () => {
+  const s = scene(500, RT_DUSK, 9, 0);
+  assert.equal(tick(s), 1);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TELL]]);
+  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 0);
+});
+
+test('ten tiles off, past the view\'s window: named and within ten, the line is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {
+  const s = scene(500, RT_DUSK, 15);
+  assert.equal(tick(s), 1);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 11);
+  const far = scene(500, RT_DUSK, 16);
+  assert.equal(tick(far), 1, 'the habit starts all the same');
+  assert.equal(lifted(far.g).reduce((a, b) => a + b, 0), 0);
+  assert.deepEqual(notes(far.g), [], 'she is out of sight');
+});
+
+test('after the tell, four beats: the first turns her round, each is said in sight; after the fourth it has played, and the day\'s record says so', () => {
+  const s = scene(500, RT_DUSK);
+  const face = game_here(s.g).cr_face[s.i];
+  tick(s);
+  for (let k = 1; k <= 3; k++) {
+    assert.equal(tick(s), 1);
+    assert.deepEqual(notes(s.g), [], 'the tell\'s actions say nothing: ' + k);
+    assert.equal(game_here(s.g).cr_face[s.i], face);
+  }
+  for (let b = 0; b < BEATS; b++) {
+    assert.equal(tick(s), 1);
+    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b, PRI_BEAT]]);
+    assert.equal(game_here(s.g).cr_face[s.i], -face, 'turned at the first beat, and only then');
+  }
+  assert.equal(game_here(s.g).cr_hab[s.i], HAB_SLEEP);
+  assert.equal(tick(s), 0, 'the fourth beat is over: she is idle and her routine has the action');
+  const p = game_here(s.g);
+  assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i], s.g.night.sleep[ID]], [HAB_NONE, 0, 0, ST_IDLE, DAY_PLAYED]);
+  assert.equal(tick(s), 0, 'it plays once a day');
+  assert.deepEqual(notes(s.g), []);
+});
+
+test('gone while it plays: the record says lost and nothing is said (she is not in sight); it does not start again that day', () => {
+  const s = scene(500, RT_DUSK);
+  tick(s);
+  tick(s);
+  game_here(s.g).cr_gone[s.i] = 1;
+  assert.equal(tick(s), 0);
+  assert.equal(s.g.night.sleep[ID], DAY_LOST);
+  assert.equal(game_here(s.g).cr_hab[s.i], HAB_NONE);
+  assert.deepEqual(notes(s.g), []);
+  game_here(s.g).cr_gone[s.i] = 0;
+  assert.equal(tick(s), 0);
+});
+
+test('no habit starts while she is gone or fleeing, alert, approaching or watching', () => {
+  const gone = scene(500, RT_DUSK);
+  game_here(gone.g).cr_gone[gone.i] = 1;
+  assert.equal(tick(gone), 0);
+  const alert = scene(500, RT_DUSK);
+  game_here(alert.g).cr_st[alert.i] = ST_ALERT;
+  assert.equal(tick(alert), 0);
+  assert.equal(game_here(alert.g).cr_hab[alert.i], HAB_NONE);
+});
+
+test('the habit holds her action in creatures_tick: she does not walk her routine while it plays', () => {
+  const s = scene(500, RT_DUSK);
+  s.lv.cw = { seed: 1, sites: null, field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(256), scratch: new Int16Array(256), loika_n: 0, loika_id: new Int16Array(12) };
+  game_cr_hab_start(s.g, s.i, HAB_SLEEP, 0, 4);
+  game_here(s.g).cr_x[s.i] = 6;
+  game_notes_reset(s.g);
+  creatures_tick(s.g, s.lv, 0);
+  assert.equal(game_here(s.g).cr_x[s.i], 6, 'she stayed where she stood');
+  assert.equal(game_here(s.g).cr_hab_n[s.i], 1);
+  assert.equal(game_here(s.g).cr_go_part[s.i], RT_DUSK, 'her routine\'s target was not touched');
+});
+
+test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
+  const st = (a) => ({ msg_a: a, msg_b: 0 });
+  assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat');
+  assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face');
+  assert.equal(habit_tell_line(st(WANT_PLACE)), 'she walks a small circle · curling up to sleep · still to learn: where she goes at first light');
+  assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
+  assert.equal(habit_card(WANT_KNOWN), 'curling up to sleep · learned');
+  assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b))), ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows']);
+  assert.equal(habit_lost_line(), 'It heard you · the habit is lost');
+  assert.equal(MSG_COMPOSE[MSG_HAB_TELL], habit_tell_line);
+  assert.equal(MSG_COMPOSE[MSG_HAB_BEAT], habit_beat_line);
+  assert.equal(MSG_COMPOSE[MSG_HAB_LOST], habit_lost_line);
+  assert.equal(MSG_TEXT[MSG_HAB_LOST], '');
+});

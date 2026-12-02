@@ -131,6 +131,12 @@ export function migrate_11_to_12(rec) {
 // with their start values). A Probe it holds with no plates left on an expedition goes
 // dark as the game opens (rules/resume.mjs dark_open), as the reference does. Nothing changes but the version.
 export function migrate_12_to_13(rec) {
+  rec.format = 13;
+}
+
+// Format 13 to 14 (habits that play): a record of format 13 kept no habit that plays, no day's sleep record and nothing learnt on a sleep card (the reader has filled them with their start values), which is what
+// a game with no habit had. Nothing changes but the version.
+export function migrate_13_to_14(rec) {
   rec.format = SAVE_FORMAT;
 }
 
@@ -146,7 +152,8 @@ const STEPS = [
   [10, migrate_9_to_10],   // a returned pod is buried, none is hidden
   [11, migrate_10_to_11],   // the day keeps no marked cells apart
   [12, migrate_11_to_12],   // no strike waits, none has hit, no stone is struck
-  [SAVE_FORMAT, migrate_12_to_13],   // the Probe is not dark, nothing was lost, no skull lies on the map
+  [13, migrate_12_to_13],   // the Probe is not dark, nothing was lost, no skull lies on the map
+  [SAVE_FORMAT, migrate_13_to_14],   // no habit plays, none is recorded today, nothing is learnt on a sleep card
 ];
 
 export function migrate_up(format, rec) {

@@ -168,4 +168,7 @@ export const MSG_STRUCK_AGAIN = 60;       // a later plate lost: "Struck again �
 export const MSG_DARK_GOES = 61;      // "The Probe goes dark. Your pods fall here. Walk back to the flag."
 export const MSG_DARK_REFUSE = 62;    // "The Probe is dark · walk back to the flag": a take, a Call or an offer asked of a dark Probe
 export const MSG_SKULL_LIES = 63;     // "The pods you lost lie here": he came down into the place that holds the skull's pods
-export const MSG_COUNT = 64;
+export const MSG_HAB_TELL = 64;       // a named Loika's sleep habit starts: a = what the card still asks (data/habit.mjs WANT_*): "she walks a small circle · curling up to sleep · still to learn: her coat"
+export const MSG_HAB_BEAT = 65;       // a = the beat (0 to 3): "she goes round once"
+export const MSG_HAB_LOST = 66;       // "It heard you · the habit is lost"
+export const MSG_COUNT = 67;

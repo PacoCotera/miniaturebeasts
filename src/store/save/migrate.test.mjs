@@ -153,6 +153,29 @@ test('a record of format 12 is brought to format 13: not dark, nothing lost, no 
   assert.equal(r.sk_skull.every((v) => v === 0), true);
 });
 
+test('a record of format 13 is brought to format 14: no habit plays, none recorded today, nothing learnt', () => {
+  const doc = JSON.parse(codec_write(save_new()));
+  for (const k of Object.keys(doc)) if (k.startsWith('pl_cr_hab') || k.startsWith('lc_hab') || k === 'night_sleep' || k === 'night_sleep_got') delete doc[k];
+  doc.format = 13;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  const r = back.record;
+  assert.equal(r.format, SAVE_FORMAT);
+  assert.equal(r.pl_cr_hab.every((v) => v === 0) && r.pl_cr_hab_n.every((v) => v === 0) && r.pl_cr_hab_tell.every((v) => v === 0), true);
+  assert.equal(r.night_sleep.every((v) => v === 0) && r.night_sleep_got.every((v) => v === 0), true);
+});
+
+test('a habit that plays and the day\'s sleep record survive a write and a read', () => {
+  const rec = save_new();
+  rec.pl_cr_hab[3] = 1;
+  rec.pl_cr_hab_n[3] = 5;
+  rec.pl_cr_hab_tell[3] = 3;
+  rec.night_sleep[7] = 2;
+  rec.night_sleep_got[7] = 5;
+  const back = codec_read(codec_write(rec)).record;
+  assert.deepEqual([back.pl_cr_hab[3], back.pl_cr_hab_n[3], back.pl_cr_hab_tell[3], back.night_sleep[7], back.night_sleep_got[7]], [1, 5, 3, 2, 5]);
+});
+
 test('a record of format 11 is brought to format 12: nothing waits, no hit, the last hit at -99, no stone struck', () => {
   const doc = JSON.parse(codec_write(save_new()));
   for (const k of Object.keys(doc)) if (k.startsWith('sk_') || k.startsWith('ss_')) delete doc[k];

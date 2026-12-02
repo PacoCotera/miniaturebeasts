@@ -1,7 +1,10 @@
 // The map half of the converter: one region's map (what is seen, the wild creatures, what was changed in a place) written into the record. Each function reads one field group of the old
 // save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
-import { ST_WORDS, ST_IDLE } from '../data/creatures.mjs';
+import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
+import { HAB_SLEEP } from '../data/habit.mjs';
+import { PART_FROM } from '../data/day.mjs';
+import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
 import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
 
@@ -94,10 +97,47 @@ export function map_tokens(sc, rec, toks) {
     rec.lc_t[i] = scan_int(sc, t.t, 0, 32767, 0);
     rec.lc_hide[i] = scan_int(sc, t.hide, 0, 255, 0);
     rec.lc_face[i] = t.face < 0 ? -1 : 1;
-    rec.lc_gone[i] = t.gone ? 1 : 0;
+    rec.lc_gone[i] = token_gone(rec, t.gone);
+    token_hab(sc, rec, i, t.hb);
+    token_hs(sc, rec, i, t.ind);
   }
   rec.lc_count = n;
-  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone']);
+  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb']);
+}
+
+// The four haunts she keeps (`ind.hs`: { water, grass, third, bed }, each { k, x, y, i }) as their tiles: the reference keeps them as the save has them, drawn the night she was made, while the rewrite draws a place's
+// haunts again on its first entry for the night the save is at; the place takes the tiles up (rules/creatures.mjs creatures_take_list). The rest of `ind` (her doings, her name, her routine's target) is made again.
+function token_hs(sc, rec, i, ind) {
+  if (!ind || typeof ind !== 'object' || !ind.hs || typeof ind.hs !== 'object') return;
+  for (let s = 0; s < SLOT_N; s++) {
+    const h = ind.hs[SLOT_TAG[s]];
+    if (!h || typeof h !== 'object') continue;
+    const x = scan_int(sc, h.x, 0, TILE_KEY - 1, -1);
+    const y = scan_int(sc, h.y, 0, 255, -1);
+    if (x >= 0 && y >= 0) rec.lc_hs_at[i * SLOT_N + s] = y * TILE_KEY + x;
+  }
+}
+
+// Is she still gone when the save opens? Her bolt (`gone`: { t, night, part }) ends on her first action (the reference's easeLoika :2322-2323) when it was a day's bolt with no part of day, or when the part of day it
+// was made in has passed (a day's bolt), or the turn it was made in has passed (a night's bolt); the rewrite keeps only the flag, so a bolt that has ended by the save's own clock is not carried.
+function token_gone(rec, gone) {
+  if (!gone) return 0;
+  if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? 1 : 0;
+  let part = 0;
+  while (part + 1 < PART_FROM.length && rec.day_spent >= PART_FROM[part + 1]) part += 1;
+  return gone.part === WORD_PARTS[part] ? 1 : 0;
+}
+
+// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told by the count, and the sleep has no visitor); another habit (calm, shake) is
+// not built and is counted as left out, as are the notes a sleep habit holds.
+function token_hab(sc, rec, i, hb) {
+  if (hb === undefined || hb === null) return;
+  if (typeof hb !== 'object' || Array.isArray(hb)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  if (hb.k !== 'sleep') { scan_add(sc, 'exp.live{}.cr[].hb', 1); return; }
+  rec.lc_hab[i] = HAB_SLEEP;
+  rec.lc_hab_n[i] = scan_int(sc, hb.n, 0, 255, 0);
+  rec.lc_hab_tell[i] = scan_int(sc, hb.tell, 0, 255, 0);
+  if (hb.notes && typeof hb.notes === 'object' && Object.keys(hb.notes).length > 0) scan_add(sc, 'exp.live{}.cr[].hb.notes', 1);
 }
 
 // A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are kept; a bush emptied is a feature with `bare` set.

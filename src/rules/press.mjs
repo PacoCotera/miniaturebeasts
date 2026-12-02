@@ -14,6 +14,7 @@ import { day_part, day_night_close } from './day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { cups_fog } from './cups.mjs';
 import { stones_act } from './stones.mjs';
+import { night_sleep_clear } from '../state/night.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
 export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
@@ -50,6 +51,7 @@ function act_turn(g, lv, night, w, names, part_before) {
     creatures_tick(g, lv, night);
     if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
   }
+  if (night) night_sleep_clear(g.night);   // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does not start again in the night that ends
   stones_act(g, lv);   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
   strike_draw_place(g, lv);
   strike_roll(g, 1);

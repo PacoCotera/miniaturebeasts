@@ -10,7 +10,10 @@ import { leftout_line } from '../convert/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_FORMAT } from '../data/save-limits.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
-import { game_new, game_here } from './game.mjs';
+import { game_new, game_here, game_cr_add, game_cr_hab_start } from './game.mjs';
+import { night_sleep_set, night_sleep_got_set } from './night.mjs';
+import { HAB_SLEEP, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
+import { ST_HAB } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_put, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
@@ -126,6 +129,25 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   assert.equal(back.g.hold.pod_cell[0], 196);
   assert.equal(game_here(back.g).pod.name[0], g.night.name_no[94]);
   assert.equal(back.g.hold.pod_name[0], g.night.name_no[93]);
+});
+
+test('a habit that plays, the day\'s sleep record and what a sleep card has learnt read back (format 14)', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  const i = game_cr_add(g, 94, 4, 5, 50, 60, 0);
+  game_cr_hab_start(g, i, HAB_SLEEP, 2, 4);
+  night_sleep_set(g.night, 91, DAY_LOST);
+  night_sleep_got_set(g.night, 94, GOT_COAT | GOT_PLACE);
+  const back = through_bytes(rec, g, w);
+  assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
+  const p = game_here(back.g);
+  assert.deepEqual([p.cr_hab[i], p.cr_hab_n[i], p.cr_hab_tell[i], p.cr_st[i]], [HAB_SLEEP, 2, 4, ST_HAB]);
+  assert.deepEqual([back.g.night.sleep[91], back.g.night.sleep_got[94]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {

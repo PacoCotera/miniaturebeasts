@@ -1,7 +1,7 @@
 // The wild Loikas of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
 // The place's record (state/place.mjs) spreads creature_new(); the two adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added
 // is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here; state/game.mjs re-exports them (eighteen files import them from there).
-import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
+import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 export function creature_new() {
@@ -22,10 +22,13 @@ export function creature_new() {
     cr_late: new Uint8Array(CR_MAX),
     cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
     cr_live: 0,                          // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry (their doings and haunts are not drawn yet).
-    cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
-    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token. Her timer.
+    cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
+    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end. Her timer.
     cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
     cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. 1 while she is gone (bolted from her routine).
+    cr_hab: new Uint8Array(CR_MAX),      // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
+    cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
+    cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
   };
 }
 
@@ -47,6 +50,9 @@ function creature_set(p, i, id, x, y, face, wary, drive, late, st, t, hide, gone
   p.cr_t[i] = t;
   p.cr_hide[i] = hide;
   p.cr_gone[i] = gone;
+  p.cr_hab[i] = 0;
+  p.cr_hab_n[i] = 0;
+  p.cr_hab_tell[i] = 0;
   if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
 }
 
@@ -68,6 +74,9 @@ function creature_copy(p, to, from) {
   p.cr_t[to] = p.cr_t[from];
   p.cr_hide[to] = p.cr_hide[from];
   p.cr_gone[to] = p.cr_gone[from];
+  p.cr_hab[to] = p.cr_hab[from];
+  p.cr_hab_n[to] = p.cr_hab_n[from];
+  p.cr_hab_tell[to] = p.cr_hab_tell[from];
   for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
 }
 
@@ -89,6 +98,9 @@ export function creature_read(p, i, rec, c) {
   p.cr_t[i] = rec.pl_cr_t[c + i];
   p.cr_hide[i] = rec.pl_cr_hide[c + i];
   p.cr_gone[i] = rec.pl_cr_gone[c + i];
+  p.cr_hab[i] = rec.pl_cr_hab[c + i];
+  p.cr_hab_n[i] = rec.pl_cr_hab_n[c + i];
+  p.cr_hab_tell[i] = rec.pl_cr_hab_tell[c + i];
   for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
 }
 
@@ -110,6 +122,9 @@ export function creature_write(p, i, rec, c) {
   rec.pl_cr_t[c + i] = p.cr_t[i];
   rec.pl_cr_hide[c + i] = p.cr_hide[i];
   rec.pl_cr_gone[c + i] = p.cr_gone[i];
+  rec.pl_cr_hab[c + i] = p.cr_hab[i];
+  rec.pl_cr_hab_n[c + i] = p.cr_hab_n[i];
+  rec.pl_cr_hab_tell[c + i] = p.cr_hab_tell[i];
   for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
 }
 
@@ -138,6 +153,20 @@ export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
   p.cr_n += 1;
   p.cr_live = 1;
   return i;
+}
+
+// The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token), only the habit's three numbers are set here.
+export function game_cr_token_hab(g, cell, i, hab, n, tell) {
+  const p = g.place[cell];
+  p.cr_hab[i] = hab;
+  p.cr_hab_n[i] = n;
+  p.cr_hab_tell[i] = tell;
+}
+
+// A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a value under -1 is a tile not yet made a site) until the place is first entered
+// and takes it up (rules/creatures.mjs creatures_take_list, which sets the haunt to its site with game_cr_haunts).
+export function game_cr_token_hs(g, cell, i, slot, tile) {
+  g.place[cell].cr_hs[i * SLOT_N + slot] = tile < 0 ? -1 : -2 - tile;
 }
 
 // The place holds a save's list, even an empty one: the creatures are not drawn when it is first entered.
@@ -190,6 +219,30 @@ export function game_cr_go(g, i, part, tile) {
   const p = here(g);
   p.cr_go_part[i] = part;
   p.cr_go_tile[i] = tile;
+}
+
+// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the reference's c.st = 'hab').
+export function game_cr_hab_start(g, i, hab, n, tell) {
+  const p = here(g);
+  p.cr_st[i] = ST_HAB;
+  p.cr_hab[i] = hab;
+  p.cr_hab_n[i] = n;
+  p.cr_hab_tell[i] = tell;
+}
+
+// One more action of the habit has gone by.
+export function game_cr_hab_step(g, i) {
+  here(g).cr_hab_n[i] += 1;
+}
+
+// The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()).
+export function game_cr_hab_end(g, i) {
+  const p = here(g);
+  p.cr_st[i] = ST_IDLE;
+  p.cr_t[i] = 0;
+  p.cr_hab[i] = 0;
+  p.cr_hab_n[i] = 0;
+  p.cr_hab_tell[i] = 0;
 }
 
 export function game_cr_act(g) {

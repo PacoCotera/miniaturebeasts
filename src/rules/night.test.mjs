@@ -12,7 +12,8 @@ import { press_action } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
-import { night_fed_add, night_met_add } from '../state/night.mjs';
+import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
+import { DAY_PLAYED } from '../data/habit.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -224,6 +225,7 @@ test('a fed Loika who has no name is not closed at nightfall and not counted as 
 function bed_way(i0) {
   const { g, lv } = world();
   const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) night_sleep_set(g.night, pl.cr_id[i], DAY_PLAYED);   // her sleep habit would hold her within a tile of her bed: this is her walk alone
   game_light_spend(g, PART_FROM[PART_NIGHT]);
   const way = [[pl.cr_x[i0], pl.cr_y[i0]]];
   for (let k = 0; k < 40; k++) {

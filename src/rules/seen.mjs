@@ -119,6 +119,20 @@ export function seen_square_lift(g, lv, cx, cy, r) {
   return lifted;
 }
 
+// A named Loika's tell: the tiles on the line from (ax, ay) to (bx, by) are lifted (the reference's liftLine). n is the larger of the two distances; the tile at step i is each end's share rounded to the
+// nearest, a half upward: floor((2 * (a * n + (b - a) * i) + n) / (2 * n)) on each axis, the same tiles as the reference's Math.round for every pair. Both ends are tiles of the place. Returns the tiles newly lifted.
+export function seen_line_lift(g, ax, ay, bx, by) {
+  const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  if (n === 0) return game_seen_lift(g, ax, ay);
+  let lifted = 0;
+  for (let i = 0; i <= n; i++) {
+    const x = Math.floor((2 * (ax * n + (bx - ax) * i) + n) / (2 * n));
+    const y = Math.floor((2 * (ay * n + (by - ay) * i) + n) / (2 * n));
+    lifted += game_seen_lift(g, x, y);
+  }
+  return lifted;
+}
+
 // The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows), lifted when that place has it lifted. Off the map: under the veil.
 export function seen_next_door(g, lv, x, y) {
   const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;

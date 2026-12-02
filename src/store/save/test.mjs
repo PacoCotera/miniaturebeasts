@@ -53,7 +53,7 @@ test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the grou
 
 test('a creature token keeps what she is doing, her timer, hiding, facing and bolt; a place with a live entry is marked even with no creature', () => {
   const old = fix_v10_afoot();
-  old.exp.live['100'].cr = [{ id: 5, sp: 0, x: 3, y: 4, st: 'approach', t: 3, hide: 2, face: -1, gone: { t: null, night: null, part: 1 } }, { id: 6, sp: 0, x: 5, y: 5, st: 'flee', face: 1, gone: null }];
+  old.exp.live['100'].cr = [{ id: 5, sp: 0, x: 3, y: 4, st: 'approach', t: 3, hide: 2, face: -1, gone: { t: null, night: 3 } }, { id: 6, sp: 0, x: 5, y: 5, st: 'flee', face: 1, gone: null }];
   old.exp.live['101'] = { key: '101', cr: [], fr: [], fid: 1 };
   const out = conv(old);
   assert.equal(out.err, SAVE_OK);
@@ -216,7 +216,7 @@ function independent(old) {
   return { rows, bare, live, fr };
 }
 
-const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
+const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'habits', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {
   assert.ok(REAL.length >= 3, 'the pack\'s saves were not found at ' + PACK + ' (set MB_SAVES)');
