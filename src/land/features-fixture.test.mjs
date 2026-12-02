@@ -43,6 +43,21 @@ export function line(x, y, dx, dy, n) {
   return out;
 }
 
+// A realm with a river down column 12 (a ford at row 10), a lake, a pond, a raised block of 6 x 6 cells from (5, 5), a stream falling off the block's
+// south face down column 7 and a stream from the east edge into the river along row 3.
+export function scene() {
+  const J = realm();
+  rect(J.land, 12, 0, 12, 19, WATER);
+  rect(J.wkind, 12, 0, 12, 19, 1);
+  J.ford[at(12, 10)] = 1;
+  rect(J.land, 15, 12, 17, 14, WATER);
+  rect(J.land, 15, 16, 16, 17, WATER);
+  rect(J.level, 5, 5, 10, 10, 1);
+  flow(J, line(7, 7, 0, 1, 8), 30);
+  flow(J, line(18, 3, -1, 0, 6), 25, at(12, 3));
+  return J;
+}
+
 test('the builder makes a 20 x 20 realm with the rim on the coast', () => {
   const J = realm();
   assert.equal(J.level.length, NR);
