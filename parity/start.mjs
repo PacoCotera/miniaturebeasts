@@ -25,7 +25,7 @@ export const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 // The older replays were recorded on a reference whose fixture kept only the bushes and slabs (record-ref-*.mjs FIXTURE); the grid they are played on has the same, the stones, cups, marks and the cave's
 // pieces taken off. The pieces have their own replays (record-ref-12.mjs).
 export function recorded_grid(grid) {
-  return { ...grid, feats: grid.feats.filter((f) => f.kind === 'b' || f.kind === 's') };
+  return { ...grid, feats: grid.feats.filter((f) => f.kind === 'b' || f.kind === 's'), strikes: [] };
 }
 
 // The place of a baked file and the walk table: { place, walk, lv, land }. Exits 2 when a baked file is not whole (every checker did).

@@ -37,14 +37,17 @@ test('each kind is sent to its module, and with the stubs every answer is nothin
   const g = game_new();
   const lv = field();
   const f = front_new();
-  for (const kind of [FRONT_STONE, FRONT_CUP, FRONT_MARK, FRONT_TUFT]) {
+  for (const kind of [FRONT_STONE, FRONT_CUP, FRONT_TUFT]) {
     f.kind = kind;
     f.slot = 0;
     assert.equal(pieces_check(g, lv, f), CHECK_NONE, `kind ${kind}`);
   }
+  f.kind = FRONT_MARK;   // filled by rewrite-marks-1: the field's mark at slot 0 is unread and not faded
+  f.slot = 0;
+  assert.equal(pieces_check(g, lv, f), CHECK_READ_MARK);
   f.kind = FRONT_BUSH;
   assert.equal(pieces_check(g, lv, f), CHECK_NONE);
-  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE]) {
+  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE]) {   // the mark's two are marks.test.mjs's
     assert.equal(pieces_confirm(g, lv, a, f), 0, `code ${a}`);
   }
 });
