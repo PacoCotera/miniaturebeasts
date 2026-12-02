@@ -40,9 +40,22 @@ function land_files(seed, only) {
   };
 }
 
+// A save replay (`only` given) reads the land of the current version or stops: an older land (baked/seeds, .scratch/seeds, the first set) has no fits and other sides, so a replay run on it "differs" with no rule wrong.
+// LAND_FALLBACK=1 keeps the fallback for a deliberate control run and says so.
+// Only a missing land folder stops (the link is not there): a seed the 48 do not hold (36, say) is read from .scratch/seeds as before, with the land linked.
+export function land_dir(seed) { return BAKED + 'land/' + SET_LAND_VERSION + '/seeds/' + seed + '/'; }
+export function land_message(seed) {
+  return `parity: the land is not there: looked for ${land_dir(seed)}creatures.json (seed ${seed}) and the folder ${BAKED}land/${SET_LAND_VERSION}/seeds/; link it with: bash tools/worktree-ready.sh <this worktree>   (LAND_FALLBACK=1 reads the older land, for a control run only)`;
+}
+
 export function set_files_at(seed, root, only) {
   const land = only ? land_files(seed, only) : null;
   if (land) return land;
+  if (only) {
+    const linked = existsSync(BAKED + 'land/' + SET_LAND_VERSION + '/seeds/');
+    if (!linked && process.env.LAND_FALLBACK !== '1') { console.error(land_message(seed)); process.exit(1); }
+    if (process.env.LAND_FALLBACK === '1') console.error('parity: LAND_FALLBACK=1 is on: the older land is read for seed ' + seed);
+  }
   const base = root || SCRATCH_SEEDS;
   if (seed === 1 || existsSync(BAKED + 'seeds/' + seed + '/index.json') || !existsSync(base + seed + '/index.json')) return set_files(seed);
   const dir = base + seed + '/';
