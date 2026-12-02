@@ -3,6 +3,7 @@
 // show and takes what is pressed. Not C-shaped, never ported (the device has the cradle's sensor).
 const el = {};
 let tab = 'companion';
+let asleep = false;
 
 function pick(name, on_tab) {
   if (el[name].getAttribute('aria-disabled') === 'true' || name === tab) return;
@@ -11,12 +12,20 @@ function pick(name, on_tab) {
 
 // ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed.
 export function bar_open(on_tab, on_dock) {
-  for (const id of ['tab-companion', 'tab-station', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'frame-notice', 'companion-view', 'station-view']) el[id] = document.getElementById(id);
+  for (const id of ['tab-companion', 'tab-station', 'tab-station-word', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'frame-notice', 'companion-view', 'station-view', 'asleep', 'asleep-mark']) el[id] = document.getElementById(id);
   el.companion = el['tab-companion'];
   el.station = el['tab-station'];
   el.companion.addEventListener('click', () => pick('companion', on_tab));
   el.station.addEventListener('click', () => pick('station', on_tab));
   el['dock-key'].addEventListener('click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); });
+}
+
+// The page's face, Inter (the live page's own), from the Station's tree where there is one; the system face stands in where there is none.
+export function bar_font(root) {
+  if (root === '') return;
+  const style = document.createElement('style');
+  style.textContent = '@font-face{font-family:"Inter";font-weight:500;src:url("' + root + 'ui/fonts/inter/src/Inter-Medium-tnum.ttf") format("truetype");font-display:block}';
+  document.head.appendChild(style);
 }
 
 // The device in view: its half of the switch lit, its panel shown, the other's hidden (the other keeps running).
@@ -25,7 +34,17 @@ export function bar_tab_set(name) {
   for (const n of ['companion', 'station']) el[n].setAttribute('aria-selected', n === name ? 'true' : 'false');
   el['companion-view'].hidden = name !== 'companion';
   el['station-view'].hidden = name !== 'station';
+  el.asleep.hidden = !(name === 'station' && asleep);
   if (name === 'station') el['tab-dot'].hidden = true;
+}
+
+// The Station sleeps until its first pod is home (the reference's rule: its word `podHome`): its half of the switch says "Station · asleep" and its panel carries the note above it. mark: the note's picture, '' for none.
+export function bar_station_asleep(on, mark) {
+  asleep = on;
+  el['tab-station-word'].textContent = on ? 'Station · asleep' : 'Station';
+  el.asleep.hidden = !(on && tab === 'station');
+  if (mark !== '') el['asleep-mark'].src = mark;
+  el['asleep-mark'].hidden = mark === '';
 }
 
 export function bar_tab_get() {

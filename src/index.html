@@ -5,18 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="station-root" content="../station-ref/prototypes/">
 <title>Companion on LVGL</title>
+<!-- the whole-game reset (Options) is done here, before anything reads its storage: the flag was set by the page before it reloaded -->
+<script>
+try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbrw-fresh'); for (const k of Object.keys(localStorage)) if (k.startsWith('mbrw-')) localStorage.removeItem(k); } } catch (e) { /* no storage: nothing to erase */ }
+</script>
 <style>
-  :root { --bar: #23292f; --hairline: #3d434b; --bevel: #565c63; --ground: #1d232b; --panel: #2b3038; --bone: #f1ebdf; --mist: #8d8aa6; --stone: #5d5974; --amber: #ffa83f; --void: #0c0a12; --col-w: calc(min(450px, 100vw) - 48px); }
-  html, body { margin: 0; background: #0b0f0e; color: #e8dfc4; font-family: sans-serif; }
-  body { display: flex; flex-direction: column; align-items: center; }
-  /* the page's bar: the switch between the Companion and the Station, as the live play page has it (two equal halves, the one in view lit) */
-  #bar { box-sizing: border-box; width: 100%; height: 52px; flex: none; background: var(--bar); border-bottom: 1px solid var(--hairline); display: flex; justify-content: center; align-items: center; margin-bottom: 8px; }
-  #tabs { display: flex; width: calc(min(450px, 100vw) - 32px); height: 44px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 8px; overflow: hidden; }
-  #tabs button { flex: 1 1 0; min-width: 0; background: none; border: 0; border-radius: 8px; color: var(--mist); font: 500 14px/1 system-ui, sans-serif; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  :root { --bar: #23292f; --hairline: #3d434b; --bevel: #565c63; --ground: #1d232b; --panel: #2b3038; --bone: #f1ebdf; --fog: #c6c4d8; --mist: #8d8aa6; --stone: #5d5974; --amber: #ffa83f; --coral: #ff5f57; --focus: #ffe6ad; --void: #0c0a12; --col-w: calc(min(450px, 100vw) - 48px); }
+  html, body { margin: 0; background: #0b0f0e; color: #e8dfc4; font: 500 16px/1 "Inter", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box; }
+  /* the page's bar, as the live play page has it: the switch between the Companion and the Station (two equal halves, the one in view lit) and Options after it */
+  #bar { box-sizing: border-box; width: 100%; height: 52px; flex: none; background: var(--bar); border-bottom: 1px solid var(--hairline); display: flex; justify-content: center; align-items: center; }
+  #bar-in { display: flex; gap: 8px; width: calc(min(450px, 100vw) - 32px); height: 44px; }
+  #tabs { flex: 1 1 0; min-width: 0; display: flex; height: 44px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 8px; overflow: hidden; }
+  #tabs button { flex: 1 1 0; min-width: 0; background: none; border: 0; border-radius: 8px; color: var(--mist); font: inherit; font-size: 14px; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
   #tabs button[aria-selected="true"] { background: var(--panel); color: var(--bone); box-shadow: inset 0 0 0 1px var(--bevel); }
   #tabs button[aria-disabled="true"] { color: var(--stone); cursor: default; }
-  #tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  #tabs .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
   #tabs .dot[hidden] { display: none; }
+  /* the frame (the device in view and its dock row) stands in the free height between the bar and the foot, as the live page centres it */
+  #frame { display: flex; flex-direction: column; align-items: center; margin: auto 0; padding: 8px 0; }
+  /* a control of the bar and of the dock row (the live page's .ctl) */
+  .ctl { box-sizing: border-box; height: 44px; background: var(--ground); border: 1px solid var(--hairline); border-radius: 6px; color: var(--fog); font: inherit; font-size: 14px; padding: 0; cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .ctl:hover { border-color: var(--bevel); }
+  .ctl:active { background: var(--void); }
+  .ctl:focus-visible, .op-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #options-btn { flex: none; width: 92px; }
   canvas { display: block; width: 450px; height: 600px; max-width: 100vw; image-rendering: pixelated; touch-action: none; }
   #pad { display: grid; grid-template-columns: repeat(5, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; margin: 10px 0; touch-action: none; }
   #pad button { background: #1d2a26; color: #e8dfc4; border: 2px solid #3d6b5a; border-radius: 8px; font-size: 22px; }
@@ -33,32 +46,66 @@
   #st-window { position: relative; margin: 0 auto; overflow: hidden; background: var(--void); }
   #st-frame { position: absolute; left: 0; top: 0; border: 0; display: block; background: var(--void); image-rendering: pixelated; }
   #st-tray { position: relative; width: 364px; height: 232px; margin-top: 8px; }
-  /* the Dock control: one key under the panel, quiet, lit while a crate waits, amber while docked (the live play page's Dock key) */
-  #dockrow { width: var(--col-w); margin: 14px 0 6px; }
-  #dock-key { box-sizing: border-box; width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--ground); border: 1px solid var(--hairline); border-radius: 6px; color: #c6c4d8; font: 500 14px/1 system-ui, sans-serif; text-align: left; cursor: pointer; }
-  #dock-key:hover { border-color: var(--bevel); }
+  /* the asleep Station's note (the live page's #asleepStrip): the mark and one line above its panel */
+  #asleep { box-sizing: border-box; width: var(--col-w); height: 56px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--bar); border: 1px solid var(--hairline); border-radius: 8px; color: var(--mist); font-size: 12px; line-height: 16px; }
+  #asleep img { flex: none; width: 24px; height: 16px; image-rendering: pixelated; }
+  /* the dock row under the panel: the Dock key (quiet, lit while a crate waits, amber while docked) and the dock's screen button (live page: #dockKey, #dockScreenBtn) */
+  #dockrow { display: flex; gap: 8px; width: var(--col-w); margin: 16px 0 0; }
+  #dock-key { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; text-align: left; color: var(--mist); }
   #dock-key img { flex: none; width: 16px; height: 24px; image-rendering: pixelated; }
+  #dock-word { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
   #dock-key[aria-disabled="true"] { color: var(--stone); cursor: default; }
+  #dock-key[aria-disabled="true"]:hover { border-color: var(--hairline); }
   #dock-key.lit, #dock-key.docked { background: var(--amber); border-color: var(--amber); color: var(--void); }
   #dock-key.lit { animation: dockpulse 1.6s ease-in-out infinite; }
   @keyframes dockpulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,168,63,.55); } 50% { box-shadow: 0 0 0 6px rgba(255,168,63,0); } }
   @media (prefers-reduced-motion: reduce) { #dock-key.lit { animation: none; } }
-  #frame-notice { max-width: var(--col-w); margin: 4px 0; font-size: 13px; text-align: center; color: var(--mist); }
-  #frame-notice[hidden] { display: none; }
-  #saves { max-width: 450px; font-size: 13px; text-align: center; margin: 0 0 6px; }
+  #out-btn { flex: none; position: relative; width: 104px; display: flex; align-items: center; justify-content: center; }
+  .dsmini { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ece8dc; color: #1c1a16; width: 92px; height: 33px; margin: auto; font-size: 14px; line-height: 1; }
+  .dsmini svg { flex: none; }
+  #out-dot { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 2px var(--ground); }
+  #frame-notice { max-width: var(--col-w); margin: 8px 0 0; font-size: 13px; text-align: center; color: var(--mist); }
+  /* the old-save chooser stays below the frame */
+  #saves { max-width: 450px; font-size: 13px; text-align: center; margin: 12px 0 0; }
   #saves input { max-width: 220px; font-size: 12px; }
   #leftout { margin: 4px 0 0; font-size: 12px; opacity: .8; min-height: 1.2em; }
-  #note { max-width: 450px; font-size: 12px; opacity: .7; margin: 0 0 10px; text-align: center; }
+  /* the build line at the page's foot, right-aligned to the column (the live page's #stamp) */
+  #stamp { width: var(--col-w); margin: 0 0 16px; padding-top: 12px; text-align: right; color: var(--mist); font-size: 12px; line-height: 12px; white-space: nowrap; overflow: hidden; }
+  /* the Options panel and the dock's sheet (live page: options.css, .ds-sheet) */
+  dialog { box-sizing: border-box; background: var(--bar); border: 1px solid var(--hairline); border-radius: 8px; padding: 16px 24px; color: var(--fog); font: inherit; }
+  dialog::backdrop { background: rgba(12,10,18,.6); }
+  #options { width: min(520px, calc(100vw - 24px)); }
+  #fresh-1, #fresh-2 { width: min(360px, calc(100vw - 24px)); }
+  #dock-sheet { width: min(100vw, 480px); max-width: none; margin: auto auto 0; border-bottom: 0; border-radius: 12px 12px 0 0; padding: 16px; }
+  .op-title { margin: 0 0 8px; font-weight: 500; font-size: 16px; color: var(--bone); }
+  .op-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); }
+  .op-text { flex: 1 1 auto; min-width: 0; }
+  .op-label { font-size: 14px; line-height: 20px; color: var(--bone); }
+  .op-line { font-size: 12px; line-height: 16px; color: var(--mist); }
+  .op-btn { flex: none; min-width: 88px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; background: var(--ground); border: 1px solid var(--hairline); border-radius: 6px; color: var(--bone); font: inherit; font-size: 14px; cursor: pointer; }
+  .op-btn:hover { border-color: var(--bevel); }
+  .op-danger { background: var(--coral); color: var(--void); border-color: var(--coral); }
+  .op-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
+  #options .op-actions { border-top: 1px solid var(--hairline); }
+  #fresh-1 .op-line, #fresh-2 .op-line { font-size: 14px; line-height: 20px; color: var(--fog); }
+  .ds-lamps { display: flex; justify-content: center; gap: 24px; margin: 8px 0 16px; font-size: 12px; line-height: 16px; color: var(--mist); }
+  .ds-lamp { display: flex; align-items: center; gap: 8px; }
+  .ds-lamp img { width: 16px; height: 16px; image-rendering: pixelated; }
   [hidden] { display: none !important; }
+  @media (pointer: coarse) { .op-btn { height: 44px; } .op-row { min-height: 56px; } }
 </style>
 </head>
 <body>
 <div id="bar">
-  <div id="tabs" role="tablist" aria-label="Device">
-    <button type="button" role="tab" id="tab-companion" aria-selected="true">Companion</button>
-    <button type="button" role="tab" id="tab-station" aria-selected="false">Station<span class="dot" id="tab-dot" hidden></span></button>
+  <div id="bar-in">
+    <div id="tabs" role="tablist" aria-label="Device">
+      <button type="button" role="tab" id="tab-companion" aria-selected="true">Companion</button>
+      <button type="button" role="tab" id="tab-station" aria-selected="false"><span id="tab-station-word">Station</span><span class="dot" id="tab-dot" hidden></span></button>
+    </div>
+    <button type="button" class="ctl" id="options-btn" aria-haspopup="dialog">Options</button>
   </div>
 </div>
+<main id="frame">
 <div id="companion-view">
 <canvas id="screen" width="450" height="600"></canvas>
 <div id="pad">
@@ -72,17 +119,42 @@
   <button data-key="confirm" aria-label="check">&#10003;</button>
 </div>
 </div>
+<div id="asleep" role="status" hidden><img id="asleep-mark" alt="" hidden><span>It wakes when your first pod comes home.</span></div>
 <div id="station-view" hidden>
   <div id="st-window"><iframe id="st-frame" title="Station screen" allow="" loading="eager"></iframe></div>
   <div id="st-tray"></div>
 </div>
-<div id="dockrow"><button type="button" id="dock-key" aria-disabled="true"><img id="dock-mark" alt="" hidden><span id="dock-word">Dock the Companion</span></button></div>
+<div id="dockrow">
+  <button type="button" class="ctl" id="dock-key" aria-disabled="true"><img id="dock-mark" alt="" hidden><span id="dock-word">Dock the Companion</span></button>
+  <button type="button" class="ctl" id="out-btn" aria-label="The dock's screen" title="The dock's screen"><span class="dsmini" id="out-mini"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="1" width="12" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M4 6.5h6M4 10.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg><span id="out-word">Out</span></span><span id="out-dot" aria-hidden="true" hidden></span></button>
+</div>
 <p id="frame-notice" aria-live="polite" hidden></p>
+</main>
 <div id="saves">
   <label>Open an old save: <input type="file" id="open-save" accept=".save,.json,application/json,text/plain"></label>
   <p id="leftout" aria-live="polite"></p>
 </div>
-<p id="note">Keys: arrows or WASD walk, C is the Call, Enter or Space is the check button, I opens and shuts the Case, M or Escape opens the menu (End expedition) and goes back. The Dock key under the screen docks the Companion at the Station and lifts it again.</p>
+<div id="stamp">build local</div>
+<dialog id="options" aria-labelledby="options-title">
+  <h2 class="op-title" id="options-title">Options</h2>
+  <div class="op-row"><div class="op-text"><label class="op-label" for="op-mute">Mute sound</label><div class="op-line">The Companion's blips: a take, a push, a feeding, the tally.</div></div><input type="checkbox" id="op-mute"></div>
+  <div class="op-row"><div class="op-text"><div class="op-label">Reset the whole game</div><div class="op-line">Erases all your mibis, your Station and the map in this browser. The options stay.</div></div><button type="button" class="op-btn" id="options-fresh">Reset game</button></div>
+  <div class="op-actions"><button type="button" class="op-btn" id="options-done">Done</button></div>
+</dialog>
+<dialog id="fresh-1" aria-labelledby="fresh-1-title">
+  <h2 class="op-title" id="fresh-1-title">Reset the whole game?</h2>
+  <p class="op-line">This erases everything in this browser: all your mibis, the Station with its pods and Library, your Energy, Data and Essence, and the map.</p>
+  <div class="op-actions"><button type="button" class="op-btn" id="fresh-1-no" autofocus>Keep my game</button><button type="button" class="op-btn op-danger" id="fresh-1-yes">Reset the game</button></div>
+</dialog>
+<dialog id="fresh-2" aria-labelledby="fresh-2-title">
+  <h2 class="op-title" id="fresh-2-title">Erase everything for good?</h2>
+  <p class="op-line">All your mibis and everything you have found and made will be gone. This cannot be undone.</p>
+  <div class="op-actions"><button type="button" class="op-btn" id="fresh-2-no" autofocus>Keep my game</button><button type="button" class="op-btn op-danger" id="fresh-2-yes">Yes, erase everything</button></div>
+</dialog>
+<dialog id="dock-sheet" aria-label="The dock's screen">
+  <div class="ds-lamps"><span class="ds-lamp"><img id="lamp-companion" alt="" hidden>Companion cradle</span><span class="ds-lamp"><img id="lamp-station" alt="" hidden>Station cradle</span></div>
+  <div class="op-actions"><button type="button" class="op-btn" id="dock-sheet-done">Done</button></div>
+</dialog>
 <script type="module" src="./main.mjs"></script>
 </body>
 </html>

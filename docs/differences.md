@@ -16,3 +16,19 @@ One line each: what differs, why, and whether it is wanted. The reference is the
 - **Expedition 2 starts with the light of the end, not at dawn.** The reference sets out the next expedition at the start of a new day ("A new day · you set out at dawn", light 0); the rewrite keeps the day clock (562 at the end of the first). Already named by step 9d (per-expedition state carried over); `parity/play-9e.mjs` shows it on the first press after ✓ "Next expedition".
 - **The dusk, night and dawn cards are not built.** The reference shows each once a day and ✓ passes it; the rewrite puts the line in the message box. The replay of step 9e runs with the reference's cards switched off (the harness never had their pictures); a task for the render and ui jobs.
 - **The field menu has only End expedition and the Case.** The reference's first row is Leave this place (then End expedition, Wait, Probe, the Case, Riding, the Log): known from step 7; the player of step 9e leaves out the reference's two ↓ presses.
+
+## The page frame (rewrite-frame-1: tabs, Options, the dock row, the build line)
+
+Empty by design (the rewrite has not the thing the reference's page holds there):
+
+- **Options holds one row of the reference's panel: "Reset the whole game"** (its words and its two confirms, copied; the second confirm erases every `mbrw-` key of this browser at the next load, as the reference does at its own). Empty: "Send a note" (the play note), "Playtest waits", "Lab bench", "Developer tools" and the Observer row, "Companion" (A or B), "Name list", "One place everywhere", the foot line "Changes apply when you press Done...", and the release-number line (the rewrite's build.json has no version). The first confirm leaves out the reference's last sentence ("To change only the map, use New world on the Companion."): there is no New world. The mute row beside it was added by the sound job in its own words ("Mute sound" and a box); the reference's are "Mute sounds" and a switch.
+- **The "Out" / "Docked" button opens the dock's sheet without the dock's e-paper picture.** The reference draws it from the Caddy service's face (`caddy/face.mjs`); the rewrite has no Caddy, so the sheet holds the two cradle lamps with their words and Done. Dock and Lift stay on the Dock key (in the reference too: the "Out" button never docks or lifts).
+- **The Dock key's "⇧D" hint, and the Shift+D key itself.** Not built (a page key of the reference's; the rewrite's Dock control is the key under the screen).
+- **The reference's Keys ? panel and size control** (laptop forms only; a phone has neither). The keys paragraph of the first rewrite page is gone.
+- **The build line has no release name** (the rewrite's build.json has none): "build <short> · YYYY-MM-DD HH:MM Mexico City", from `builtAt`.
+
+Known gaps (not wanted):
+
+- **The Companion's panel and key tray.** The reference puts the Companion's screen in the same rounded panel with its round keys under it (as the Station's); the rewrite shows the canvas and a plain pad. Not in the lead's note of 12-01 22:23; named here for the next look.
+- **A kept tab.** The reference reopens on the tab last in view; the rewrite always opens on the Companion.
+- **The asleep Station's window.** The reference shortens the Station's window above the keys to make room for the note; the rewrite stacks the note above the whole panel (the page is a column, not the reference's fitted layout), so the dock row stands about 7 px higher at 412 x 915.
