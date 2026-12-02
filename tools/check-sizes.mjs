@@ -1,14 +1,20 @@
 // Counts what the size controls limit (docs/rewrite-plan-2.md and rewrite-ways.md, control 4): lines over 140 characters, files over 500 lines, functions over 60 lines.
 // Complexity is a text count of branches (if, for, while, case, &&, ||, ?) in a function, 10 at most. Generated files (src/lvgl/dist, src/lvgl/gen) and tests are not read.
-// usage: node tools/check-sizes.mjs [folder under src, default all]      prints the offenders and the counts; exit code 1 when there are any
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+// The ratchet: tools/sizes-floor.json keeps four numbers (lines over 140, functions over complexity 10, functions over 60 lines, files over 500 lines) and, for the last three, the offenders by file and
+// function name. The check fails when a number is above its kept one or an offender is not on the list (a new one fails even when another was fixed). Only the new ones are printed, then one line of totals.
+// A job that needs a raise says why in its report; the lead decides. --write-floor lowers the numbers and shortens the lists, never raises.
+// usage: node tools/check-sizes.mjs [folder under src] [--all] [--write-floor]     --all: every offender; exit code 1 when the ratchet fails
+import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 
 const LINE_MAX = 140;
 const FILE_MAX = 500;
 const FUNC_MAX = 60;
 const COMPLEXITY_MAX = 10;
 const root = new URL('../src/', import.meta.url).pathname;
-const only = process.argv[2] ? process.argv[2].replace(/\/?$/, '/') : '';
+const floor_file = new URL('./sizes-floor.json', import.meta.url).pathname;
+const args = process.argv.slice(2);
+const folder = args.find((a) => !a.startsWith('--'));
+const only = folder ? folder.replace(/\/?$/, '/') : '';
 
 function files(dir, out) {
   for (const name of readdirSync(dir)) {
@@ -36,18 +42,58 @@ function functions(lines) {
   return out;
 }
 
-let bad = 0;
+// What is held now: the long-line count, and the offender lists (key "file function" or "file").
+const held = { long_lines: 0, complexity: new Map(), long_functions: new Map(), long_files: new Map() };
 for (const path of files(root + only, [])) {
   const lines = readFileSync(path, 'utf8').split('\n');
   const rel = path.slice(root.length);
-  if (lines.length > FILE_MAX) { console.log(rel + ': ' + lines.length + ' lines'); bad++; }
-  const long = [];
-  for (let i = 0; i < lines.length; i++) if (lines[i].length > LINE_MAX) long.push(i + 1);
-  if (long.length > 0) { console.log(rel + ': ' + long.length + ' lines over ' + LINE_MAX + ' (first ' + long.slice(0, 5).join(', ') + ')'); bad += long.length; }
+  if (lines.length > FILE_MAX) held.long_files.set(rel, lines.length + ' lines');
+  for (const l of lines) if (l.length > LINE_MAX) held.long_lines++;
   for (const f of functions(lines)) {
-    if (f[2] - f[1] + 1 > FUNC_MAX) { console.log(rel + ':' + f[1] + ' ' + f[0] + ' is ' + (f[2] - f[1] + 1) + ' lines'); bad++; }
-    if (f[3] > COMPLEXITY_MAX) { console.log(rel + ':' + f[1] + ' ' + f[0] + ' has complexity ' + f[3]); bad++; }
+    const len = f[2] - f[1] + 1;
+    if (len > FUNC_MAX) held.long_functions.set(rel + ' ' + f[0], len + ' lines, line ' + f[1]);
+    if (f[3] > COMPLEXITY_MAX) held.complexity.set(rel + ' ' + f[0], 'complexity ' + f[3] + ', line ' + f[1]);
   }
 }
-console.log(bad + ' over');
-process.exit(bad === 0 ? 0 : 1);
+
+const LISTS = [['complexity', 'functions over complexity ' + COMPLEXITY_MAX], ['long_functions', 'functions over ' + FUNC_MAX + ' lines'], ['long_files', 'files over ' + FILE_MAX + ' lines']];
+const floor = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
+
+if (args.includes('--write-floor')) {
+  if (only !== '') { console.log('--write-floor reads all of src/, not a folder'); process.exit(1); }
+  const next = { long_lines: held.long_lines };
+  for (const [k] of LISTS) next[k] = { count: held[k].size, offenders: [...held[k].keys()].sort() };
+  if (floor) {
+    const raised = [];
+    if (next.long_lines > floor.long_lines) raised.push('lines over ' + LINE_MAX + ': ' + floor.long_lines + ' -> ' + next.long_lines);
+    for (const [k, label] of LISTS) {
+      if (next[k].count > floor[k].count) raised.push(label + ': ' + floor[k].count + ' -> ' + next[k].count);
+      for (const o of next[k].offenders) if (!floor[k].offenders.includes(o)) raised.push('new offender: ' + o);
+    }
+    if (raised.length > 0) {
+      console.log('REFUSED: the floor never rises; say why in the report and the lead decides:');
+      for (const r of raised) console.log('  ' + r);
+      process.exit(1);
+    }
+  }
+  writeFileSync(floor_file, JSON.stringify(next, null, 1) + '\n');
+  console.log('floor written: ' + floor_file);
+  process.exit(0);
+}
+
+if (floor === null) { console.log('no tools/sizes-floor.json yet (node tools/check-sizes.mjs --write-floor)'); process.exit(1); }
+
+let bad = 0;
+const totals = ['lines over ' + LINE_MAX + ': ' + held.long_lines + ' (floor ' + floor.long_lines + ')'];
+if (held.long_lines > floor.long_lines) { bad = 1; console.log('RATCHET: lines over ' + LINE_MAX + ' rose from ' + floor.long_lines + ' to ' + held.long_lines + ' (a new one is above the floor; shorten it)'); }
+for (const [k, label] of LISTS) {
+  const on_list = new Set(floor[k].offenders);
+  const fresh = [...held[k].keys()].filter((o) => !on_list.has(o));
+  for (const o of fresh) { bad = 1; console.log('NEW ' + label + ': ' + o + ' (' + held[k].get(o) + ')'); }
+  if (held[k].size > floor[k].count) { bad = 1; console.log('RATCHET: ' + label + ' rose from ' + floor[k].count + ' to ' + held[k].size); }
+  if (args.includes('--all')) for (const [o, why] of held[k]) console.log('  ' + label + ': ' + o + ' (' + why + ')');
+  totals.push(label + ': ' + held[k].size + ' (floor ' + floor[k].count + ')');
+}
+console.log('sizes: ' + totals.join('; ') + (bad === 0 ? ' -> ok' : ' -> FAILED'));
+if (bad === 0 && (held.long_lines < floor.long_lines || LISTS.some(([k]) => held[k].size < floor[k].count))) console.log('lower the floor with --write-floor in the same commit');
+process.exit(bad);
