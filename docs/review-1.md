@@ -174,3 +174,136 @@ Size: S under an hour, M a job, L more than one job. "Beside" says whether it ca
 - Complexity is a text count of `if`, loops, `case`, `&&`, `||` and `?:`, not a parser's.
 - Item 4's Loika-onto-a-slab and item 15's lost events are read from the code, not run.
 - Whether the reference's own world turn re-grows bushes in every place was not traced; its record of a bare bush is kept by place (`index.html:1416`, `:2996` of the pinned reference).
+
+---
+
+# Review 2: names-1 and everything since Review 1, against the controls
+
+Architect's review, 2026-12-02. Read at commit `3fbe98c` (main, after rewrite-names-1 and rewrite-d1-pods-1), on a clean checkout. Since Review 1 (`ec333e7`) the repo grew by 23,558 lines in 406 files: steps 7 to 11c, the six fix jobs, the 48-seed bake, the names and the converter's pods. No code was changed by this review. Every `file:line` is at `3fbe98c`.
+
+## In short
+
+1. **The fix jobs did what Review 1 asked.** Codes are one file with a test (item 1), a place's facts are one record (item 2), no rules or state file imports `store/` (item 3), `render/` has no closure or per-frame list (items 5, 6), the image record is made by the module (item 12), and three check scripts exist (`tools/check-imports.mjs`, `check-sizes.mjs`, `budget.mjs`).
+2. **One thing is broken on main and no job saw it:** 11 of the tracked night replays fail since the names commit `c7741b4`. The state is equal on every press; the words name every Loika "Alder" (item 1 below).
+3. **The save replays stand where rewrite-d1-pods-1 left them:** 62 of 83 whole on state, 10,870 of 12,533 presses. Replayed here on the clean checkout, same figures.
+4. **The layers hold in the core and leak at the top.** `rules/`, `state/`, `data/` are clean by the import check. Five `ui/` files call rules, and the `main` files read the page and the clock.
+5. **The sizes are drifting.** `main.mjs` is 599 lines (limit 500). Functions over complexity 10 went from 48 to 82. The RAM budget prints 660 KB against 512 KB.
+6. **Tests per rules module fell behind:** 20 of 39 rules modules have no test file of their own (4 at Review 1). All are replayed.
+
+## What was run
+
+| Check | Result |
+| --- | --- |
+| Unit tests, `node --test "src/**/*.test.mjs"` | 265 of 265 |
+| Save converter tests, `src/store/save/test.mjs` (the real saves) | 69 of 69 |
+| Tracked core replays (`parity/replays/`, each through its own checker) | 57 of 68 pass. The 11 that fail are the night replays: `night-s1-*` (5) and `end-night-s1-*` (6), on the words only (item 1) |
+| Save replays (`parity/rerun-all-12.sh`, the 83 recordings of parity 1) | 62 of 83 whole on state; 10,870 of 12,533 presses equal on state; 1,389 equal on state and words; 0 replays whole on words |
+| Names against the reference (`parity/check-names.mjs`) | all names equal |
+| `tools/check-imports.mjs` | 808 imports read, 5 not allowed (item 2) |
+| `tools/check-sizes.mjs` | 1,310 over (item 6) |
+| `tools/budget.mjs` | RAM 676,228 bytes against 524,288: over (item 5) |
+| Not run | The played tests and the two dock replays (they need the browser and the staged Station). rewrite-d1-pods-1 reports `parity/play-8.mjs` and `parity/play-arrows.mjs` failing before and after its change (item 9) |
+
+## The controls, one line each
+
+| Control | Holds? | Count |
+| --- | --- | --- |
+| 1. Layer map | Mostly | 0 imports of `store/` from rules or state (22 at Review 1); 5 imports of `rules/` from `ui/`; 0 screen-library calls outside `ui/` and the binding (249 in `ui/`); 14 page or clock reads in the `main` files; the import check does not read 51 imports written over several lines (none of them breaks the table) |
+| 2. C-shaped core | Mostly | `data/`, `state/`, `rules/`: 0 classes, 0 `try`, 0 throws, 1 closure (`rules/near.mjs:5`), 0 list methods, 0 dynamic keys. `store/` readers: 28 list methods, 2 `try`. The old-save converter is still inside `src/store/save/` and grew (1 more file, 299 lines) |
+| 3. One state record | Mostly | One record a place holds. The names' rank and order are kept twice (item 3). The Probe's range is read from the realm's baked figure, not from the expedition (item 4) |
+| 4. Sizes | No | 1 file over 500 lines (`main.mjs` 599); 2 functions over 60 lines (`save_new` 279, `game_new` 67); 82 functions over complexity 10; long lines in 186 files, most of them a file's first comment line |
+| 4. No copied blocks | `src/` yes, `parity/` no | `src/` outside tests: 3 copied runs, 22 lines. `parity/`: 57 copied runs, 545 lines (24 runs, 260 lines at Review 1) |
+| 5. Comments | Mostly | 0 excuse comments; 64 comment lines carry a step tag again (91 at Review 1, dropped by fix 3, grown back with steps 9 to 11) |
+| 6. Tests | Partly | 20 of 39 rules modules without their own test; 68 tracked replays and 83 save replays exist; 2 played tests reported failing |
+| Screen API one-to-one | Yes | Every `lv.` call is in `ui/` |
+
+## The list to fix, in order
+
+Size: S under an hour, M a job, L more than one job. "Beside" says whether it can run while another job works in the repo.
+
+### 1. The night replays fail on the Loika's name. S. Beside: yes (`parity/` only).
+- **Where:** `parity/check-core-6.mjs:45-69` builds its game by hand (`creatures_load`, `creatures_enter`, `feed_name_sight`) and never sets the names; the page sets them in `rules/resume.mjs:35-36`. `rules/loika-names.mjs:30` gives a Loika with no rank the first rank, so every one reads "Alder" (reference: "Mallow", "Poppy").
+- **Control:** tests (a parity replay per rules module must pass on main); a job ran only its own new checks.
+- **Smallest fix:** the checker sets the names as `resume_open` does (the realm's ranks from the tracked manifest, `names_order`, `night_names_set`). Then one `parity/start.mjs` that every `check-core-*.mjs` uses to make its game, so the next start-up fact is added once (this is also most of the 545 copied lines).
+- **For every job from now:** run the `parity/` replays of the modules it touched, not only its own new check. The repo has no script that runs all 68 (the one used here was scratch); `parity/start.mjs` should come with one.
+
+### 2. Five `ui/` files call rules. S to M. Beside: yes after the D2 jobs (`ui/`, `rules/end`, `rules/day`, `rules/book`).
+- **Where:** `ui/card.mjs:8` and `ui/log.mjs:16` (`day_part`), `ui/menu.mjs:14` (`end_can_send`), `ui/end.mjs:14` (`end_branch`, `end_seals`, `end_tally`, `end_tally_shown`, `end_sleeper`), `ui/log.mjs:15` (`book_from`).
+- **Control:** layer map (`ui/` may import data, state, render, lvgl); the spine "a screen never calls a rule".
+- **Smallest fix:** each of these is a read. Either it moves to `state/` as a read-only query, or `main` asks the rule and hands the answer to the screen in its status record, as the walk's lines do.
+
+### 3. The names' tables are kept twice. S. Beside: yes after rewrite-d4-creatures-1 (`rules/loika-names`, `state/night`, `rules/status`).
+- **Where:** `state/night.mjs:13-14`, `:26-28` copies the realm's `loika_rank` (`store/realm.mjs:18`) and the seeded order into the game's night record at every load; `rules/status.mjs:33`, `:61` copies all 320 name numbers into the status record on every press; `rules/loika-names.mjs:7` keeps 32-bit draws in a `Float64Array`.
+- **Control:** one state record, each fact in one place; C-shaped core (whole numbers).
+- **Smallest fix:** the order is a fact of the realm: keep it beside `loika_rank` in the realm record and have `names_free` read the realm. The screens read `g.night.name_no` (state, read-only) and the copy goes. `Uint32Array` for the draws.
+
+### 4. The Probe's range is the bake's, not the expedition's. S to M. Beside: no; it is part of the D2 fit job (`briefs/rewrite-d2-fit-1.md`).
+- **Where:** `rules/map.mjs:34`, `rules/probe.mjs:33`, `:45-46`, `render/map.mjs:98-104` and `store/land.mjs:29` read `realm.range`, which `parity/bake-realm.mjs:21` writes from a fresh game's tier. `store/save/convert.mjs:170` reads a save's own `exp.range` into the record and `store/save/leftout.mjs:29` then tells him it was left out.
+- **Control:** one state record (a fact of the expedition kept in a read-only record of the land).
+- **Smallest fix:** the range is a field of the game, written at set-out (from the tier) and at load (from the record), read through one query.
+
+### 5. RAM is over the plan's budget. M. Beside: yes after the D2 jobs (`state/game`, `render/veil`).
+- **Where:** `tools/budget.mjs` prints 676,228 bytes against 524,288: the view 239,400, `game.place` 187,464 (32 places of 5.9 KB each, `PLACES_MAX`), four veil grids of 33,792.
+- **Control:** C-shaped core (fixed sizes a device can take); the plan's "one place in memory plus its neighbours' border rows".
+- **Smallest fix:** decide where a place's facts live on the device: all places' facts in the save (flash), and in RAM the place he is in and its eight neighbours. That also answers parity 1's F1 (19 saves need more than 32 places). An architect's note before a job; nothing else waits for it.
+
+### 6. Sizes. S each. Beside: yes, by folder.
+- `main.mjs` is 599 lines (limit 500); `on_key` (`main.mjs:260`) has complexity 22. Move the test hooks (`main.mjs:577-599`, Review 1 item 14, still there and still used by played proofs) to a file only the played tests load, and the key handling by screen into the `main-*.mjs` files that already exist.
+- `save_new` is 279 lines (`store/save/record.mjs:13`), `game_new` 67 (`state/game.mjs:16`): split by sub-record, as Review 1 item 11 asked.
+- Complexity over 10: 82 functions. The worst: `sites_of` 34 (`rules/sites.mjs:95`), `sites_walkable` 29 (`:243`), `bed_pick` 28 (`rules/haunts.mjs:177`), `idle_way_of` 23 (`rules/idle-way.mjs:7`), `holdart_load` 23 (`store/holdart.mjs:17`), `on_key` 22. Split a function when a job next touches it; no job of its own.
+- Long lines: 186 files, nearly all the file's opening comment. Wrap them at 140 as files are touched, or have `tools/check-sizes.mjs:45` count code lines only; as it is, the figure of 1,310 hides the real offenders.
+
+### 7. The checks have gaps. S. Beside: yes (`tools/`).
+- `tools/check-imports.mjs:44` reads an import only when it is on one line; 51 imports are written over several lines (20 in `rules/`, 21 in `ui/`). None breaks the table today. Join the lines before matching.
+- The page and clock reads in the `main` files are not checked: `main.mjs:399`, `:440` (`Date.now`), `main.mjs:486`, `:502-505`, `main-page.mjs:23-25`, `:88-114`, `main-fx.mjs:29` (the page's elements). The table gives the browser to `platform/` alone: `main` should ask `platform/` for the time and hand it element ids, not elements.
+- No script lists the rules modules without a test (item 8) or runs the tracked replays in one go (item 1).
+
+### 8. Twenty rules modules have no test of their own. M. Beside: yes (new files only).
+- **Where:** `rules/call-next`, `edge`, `feed`, `finds`, `front`, `haunts`, `her-screen`, `idle-lead`, `idle-way`, `left`, `map`, `near`, `notes`, `press`, `resume`, `seen`, `sites`, `slabs`, `status`, `turn`. Some are tested inside another module's file (`idle.test.mjs`, `expedition.test.mjs`); `edge`, `seen`, `resume` and `sites` are the ones the D2, D3 and D5 work changes.
+- **Control:** tests (every rules module has unit tests).
+- **Smallest fix:** the D2 and D3 briefs ask for the tests of what they touch. The rest: one job, a test file a module, the cases taken from the replays.
+
+### 9. Two played tests are reported failing. S to M. Beside: yes (`parity/`).
+- **Where:** `parity/play-8.mjs` (its recordings are older than the later steps; the page asks for land the save needs and gets none) and `parity/play-arrows.mjs` (23 differences in held-arrow timing), by rewrite-d1-pods-1's report. Not run here.
+- **Control:** tests (one played test presses keys on the real page).
+- **Smallest fix:** record `play-8` again on today's main or retire it for `parity/play-bake-all.mjs`, which opens the same three saves; give `play-arrows` its timing from the page's own clock hook. A played test that fails for weeks tells nobody anything.
+
+### 10. The old-save converter is still in the core's folder, and larger. S to M. Beside: only after rewrite-d4-creatures-1 (it edits `convert_map.mjs`).
+- **Where:** `src/store/save/chain.mjs`, `convert.mjs`, `convert_map.mjs`, `convert_hold.mjs` (new, 299 lines), `scan.mjs`, `dropped.mjs`, `fixtures.mjs`, `leftout.mjs`: 11 closures, 28 dynamic-key or JSON uses, 27 list methods. Review 1 item 17.
+- **Control:** C-shaped core; it also hides whether `store/` itself is C-shaped.
+- **Smallest fix:** the page opens old saves, so it cannot go to `tools/`: give it its own folder `src/convert/` and its own row in the layer table (browser only, never ported; may import data, state and the save's record). `store/save/` keeps `record`, `codec`, `migrate`.
+- Also here: "an id of no known spelling takes the realm's next count as a laid pod" is written twice (`store/save/convert_hold.mjs:40`, `store/save/migrate.mjs:5`).
+
+### 11. Copied blocks. S each. Beside: yes.
+- `src/`: `data/end.mjs:31` = `data/walk.mjs:96` (8 lines), `store/hudart.mjs:12` = `store/lookart.mjs:31` (8), `state/dock.mjs:277` = `store/save/record.mjs:275` (6).
+- `parity/`: 57 runs, 545 lines. The recorders (`record-ref-3` = `record-ref-acts`, 27 + 21 + 15 lines; `record-ref-12` = `record-ref-8`, 18) and the checkers (`check-core-1c` = `check-core-2`, 26). One start (item 1) and one recorder library (`ref-play-lib.mjs` exists; the older recorders do not use it).
+
+### 12. Still open from Review 1, unchanged.
+- **Item 4** (what stands on a tile): `rules/creatures.mjs:58`, `:68`, `rules/sites.mjs:145`, `rules/night.mjs:61` and `rules/dock-return.mjs:54` each answer it themselves. The D3 job (`rewrite-d2-lines-1`) puts the blocked-tile read behind one query and should take these with it.
+- **Item 3, second part:** a player word in the level record (`store/level.mjs:4`, `:48`).
+- **Item 13** (baked files carry words and nested lists): `render/ground.mjs:16`, `:21` compare strings for every decal on every draw (`startsWith('cliff-')`, `'pearl'`). Before the C port, with place format 2.
+- **Item 10** (step tags): 64 lines again, 18 in `store/`, 14 in the `main` files. No new tag; drop them as files are touched.
+- **Item 7** (a creature as thirteen arrays) was not looked at again.
+
+## What holds, and should be kept
+
+- **The fix jobs were real fixes.** Each replaced what it fixed: no second codes file, no second per-place store, no leftover import.
+- **The core's shape.** 39 rules modules, 3,893 lines, with one closure, no list method, no exception and no dynamic key between them.
+- **names-1's rule is the reference's and is proved on all 48 seeds** (`parity/check-names.mjs`); no name is baked per seed; no save field was added.
+- **d1-pods-1 added no rule:** the pod in the way was already refused by `rules/walk.mjs`; the converter was the whole cause. Its before and after figures were reproduced here.
+- **The save replays are now the measure.** 83 saves, one command, a comparison script. Every D job below is judged on it.
+
+## Verdict
+
+- **Item 1 goes first and alone:** main has failing replays. It is an hour in `parity/`.
+- **Nothing here blocks the D2 and D3 jobs** (`docs/layout-fit.md`). Item 4 is inside them.
+- **Items 2, 3, 5, 6, 10 wait for the D jobs to land,** then run beside each other by folder: `ui/` (2), names (3), `main` (6, 7), the converter (10), `parity/` (1, 9, 11).
+- **If nothing is done:** the next job that adds a start-up fact breaks the replays again without seeing it, and `main.mjs` becomes the one-file page the plan dropped.
+
+## Not covered
+
+- The page was not played and no still was looked at.
+- `ui/`, `platform/` and the `main` files were counted and sampled, not read line by line; the new screens of steps 9 to 11 were not reviewed for how they are built.
+- Complexity and the C-shape counts are text counts.
+- Review 1 item 7 and item 15 (events) were not looked at again; step 10's effect table reads the events now.
+- The dock, the Station adapter and the save's migrations (steps 9a to 9h) were not reviewed.
