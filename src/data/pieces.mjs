@@ -27,3 +27,4 @@ export const PK_FRESH = 115;
 
 // A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
 export const TURN_NONE = -1;
+export const STRIKE_FADE = 12;    // world turns a mark stays on the land (the reference's STRIKE_FADE)
