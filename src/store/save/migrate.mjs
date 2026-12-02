@@ -88,5 +88,10 @@ export function migrate_5_to_6(rec) {
 
 // Format 6 to 7 (the weather): a record of format 6 kept no band, bank, marked cell or anchor (the reader has filled them at their start values: none, none, none, -1), so nothing changes but the version.
 export function migrate_6_to_7(rec) {
+  rec.format = 7;
+}
+
+// Format 7 to 8 (fruit on the ground): a record of format 7 kept no next fruit id for a place (the reader has filled them with 0), so the place goes on after its largest fruit id (state/restore-fruit.mjs): nothing changes but the version.
+export function migrate_7_to_8(rec) {
   rec.format = SAVE_FORMAT;
 }

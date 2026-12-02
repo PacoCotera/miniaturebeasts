@@ -36,7 +36,7 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   return { ${wx_look} phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
-    ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length,
+    ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
     cr: P ? curLive().cr.map((c) => ({ id: c.id, sp: c.sp, x: c.x, y: c.y, st: c.st, ease: c.ease | 0, hide: c.hide | 0, gone: c.gone ? 1 : 0, hb: c.hb ? 1 : 0, visit: c.visit ? 1 : 0, visitor: c.visitor ? 1 : 0, held: c.held | 0, face: c.face,
       go: c.ind && c.ind.go ? { part: c.ind.go.part, t: c.ind.go.t ? [c.ind.go.t.x, c.ind.go.t.y] : null } : null, hs: c.ind ? ['water', 'grass', 'third', 'bed'].map((k) => c.ind.hs[k] ? [c.ind.hs[k].x, c.ind.hs[k].y] : null) : null })) : [] };
 })())`));
@@ -58,7 +58,7 @@ function piece_at(x, y) {
 const BUILT_LABEL = /^(|Pick up the fruit|Keep still|Face the pod|Turn [a-z-]+|Way back: [a-z-]+|Veiled · Call to see|Hands full)$/;
 // The idle words ("Keep still", "Turn <way>") lead toward what the place still holds; in a place with a set piece the rewrite does not hold (a stone, a cup, a tuft, a strike mark) or a warm stone the lead
 // points elsewhere (docs/differences.md), and a press would again cost the one light the rewrite's other word does not: there only the labels of the fruit are pressed.
-const FRUIT_LABEL = /^(|Pick up the fruit|Veiled · Call to see|Hands full)$/;
+const FRUIT_LABEL = process.env.PUT_DOWN === '1' ? /^(|Pick up the fruit|Veiled · Call to see|Hands full|Put down the fruit)$/ : /^(|Pick up the fruit|Veiled · Call to see|Hands full)$/;   // PUT_DOWN=1: the check button is pressed on "Put down the fruit" too (rewrite-fruit-ground-1)
 const left_out = {};
 function place_has_unbuilt() {
   return p.run(`layout(S.exp.patch.key).feats.some((f) => f.kind !== 'b' && f.kind !== 's') || (S.exp.warm || []).some((e) => e.startsWith(S.exp.patch.key + ':'))`);

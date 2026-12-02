@@ -34,6 +34,10 @@ export function fruit_remove(f, at) {
     f.put[i] = f.put[i + 1];
   }
   f.n -= 1;
+  f.x[f.n] = 0;   // the vacated place is cleared, so two lists that hold the same fruit are the same bytes
+  f.y[f.n] = 0;
+  f.id[f.n] = 0;
+  f.put[f.n] = 0;
 }
 
 // A fruit taken up from a save keeps its own id (restore-fruit.mjs); the next id is set apart (fruit_set_next).

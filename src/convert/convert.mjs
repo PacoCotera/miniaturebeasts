@@ -117,7 +117,8 @@ function conv_live(sc, rec, live) {
     rec.lc_live[cell] = 1;   // a place with a live entry holds exactly its list, whatever it names (maybe none)
     for (const t of live[keys[i]].cr || []) toks.push([cell, t]);
     for (const f of live[keys[i]].fr || []) frs.push([cell, f]);
-    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr']);
+    rec.fr_next[cell] = scan_int(sc, live[keys[i]].fid, 0, I32_MAX, 0);   // the place's next fruit id
+    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid']);
   }
   map_tokens(sc, rec, toks);
   conv_fruit(sc, rec, frs);

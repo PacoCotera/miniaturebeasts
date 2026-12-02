@@ -64,8 +64,11 @@ function mine() {
   const cells = (list) => Array.from(list).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   const pods = [];
   for (let i = 0; i < game_here(g).pod.n; i++) pods.push([game_here(g).pod.x[i], game_here(g).pod.y[i]]);
+  const fr = [];
+  const f = game_here(g).fruit;
+  for (let i = 0; i < f.n; i++) fr.push([f.x[i], f.y[i], f.put[i]]);
   return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(game_here(g).seen.subarray(0, lv.grid.h)), walked: game_here(g).walked === 1, carry: g.carry ? 'fruit' : '',
-    cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), pods, held: g.hold.pod_n };
+    cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), pods, held: g.hold.pod_n, fr };
 }
 
 // the reference's middle leads with the day ("dawn · night in 544 · meadow · ..."): the day part is step 2's and compared from the place's word on
@@ -91,6 +94,7 @@ function compare(at, s, base, key) {
   same('pods on the ground', at, s.pods, m.pods);
   same('pods carried', at, s.held, m.held);
   if (s.wx) compare_wx(at, s);
+  if (s.fr) same('fruit on the ground', at, s.fr, m.fr);   // recorded since rewrite-fruit-ground-1: each fruit's tile and whether he put it down
   // the words
   expedition_status(st, g, w);
   const land = WORD_LAND_NAME[w.realm.land[g.cell]];

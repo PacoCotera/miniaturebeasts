@@ -150,7 +150,6 @@ export const DROPPED = [
   ['exp.pg0', 3, 'the first place of the expedition: step 3'],
   ['exp.tripPlaces', 7, 'the places of the trip, for the tally: step 7'],
   ['exp.live{}.key', ON_PURPOSE, 'the place\'s key: the cell kept in lc_cell'],
-  ['exp.live{}.fid', 4, 'the next fruit id of the place: step 4'],
   ['exp.live{}.tf', 4, 'fruit tree state: step 4'],
   ['exp.live{}.strike', 4, 'a strike mark of the place: step 4'],
   ['exp.live{}.struck', 4, 'strike marks struck: step 4'],

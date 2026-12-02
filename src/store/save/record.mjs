@@ -162,6 +162,7 @@ function live_new() {
     fr_x: new Int16Array(FRUIT_MAX),
     fr_y: new Int16Array(FRUIT_MAX),
     fr_put: new Uint8Array(FRUIT_MAX),    // 1 when he put it down (a find lying there is 0)
+    fr_next: new Int32Array(MAP_CELLS),   // format 8: the id the next fruit of the place gets (the reference's live.fid), by cell; 0 where none was kept
   };
 }
 
