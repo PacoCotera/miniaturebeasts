@@ -22,6 +22,8 @@ import { weather_band_gone, weather_bank_set } from '../src/state/weather.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
+import { mark_born } from '../src/state/read-pieces.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -96,6 +98,7 @@ function compare(at, s, base, key) {
   same('pods on the ground', at, s.pods, m.pods);
   same('pods carried', at, s.held, m.held);
   if (s.wx) compare_wx(at, s);
+  if (s.pcs) compare_pieces(at, s);   // recorded with PIECES=1 (rewrite-pieces-2)
   if (s.fr) same('fruit on the ground', at, s.fr, m.fr);   // recorded since rewrite-fruit-ground-1: each fruit's tile and whether he put it down
   // the words
   expedition_status(st, g, w);
@@ -103,6 +106,43 @@ function compare(at, s, base, key) {
   same('check label', at, s.ok, lines_check(st));
   same('bottom line', at, strip_day(s.mid, land), lines_middle(st, land)[0]);
   same('message', at, s.msg, lines_message(st, land));
+}
+
+// The stone family's own fields (a recording made with PIECES=1 holds them as s.pcs, s.tf and s.warm): what the place keeps of each stone, cup and strike mark, the tufts lying there and the stones warm this turn,
+// the reference's S.cells[key][id] against state/pieces.mjs. A piece is named by its kind and number (a fresh mark by the turn it came); an unset field is null on the reference's side and its start value on ours.
+// Each is its own field below, so the counts of the fields above do not move with the file's other recordings.
+const num = (v) => (v == null ? -1 : Number(v));
+const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
+const ref_name = (e) => (e[0].startsWith('sf') ? 'm.f' + e[0].slice(2) : (e[1] === 'q' || e[1] === 'm' ? 'm' : e[1]) + '.' + e[0].replace(/\D/g, ''));
+function mine_pieces() {
+  const lv = w.lv[g.slot];
+  const p = game_here(g).piece;
+  const out = { stones: {}, cups: {}, marks: {} };
+  for (let s = 0; s < lv.feat_n; s++) {
+    const k = lv.feat_kind[s];
+    if (k === FEAT_STONE) out.stones['k.' + lv.feat_id[s]] = [p.ch[s], p.wt[s], p.ws[s], p.wseen[s]];
+    else if (k === FEAT_CUP) out.cups['u.' + lv.feat_id[s]] = [p.full[s], p.at[s]];
+    else if (k === FEAT_MARK) out.marks[lv.feat_fresh[s] > 0 ? 'm.f' + mark_born(lv, p, s) : 'm.' + lv.feat_id[s]] = [p.took[s], p.read[s]];
+  }
+  const tufts = [];
+  for (let i = 0; i < p.tuft_n; i++) tufts.push([p.tuft_x[i], p.tuft_y[i]]);
+  const warm = [];
+  for (let i = 0; i < p.warm_n; i++) warm.push(p.warm_id[i]);
+  return { ...out, tufts, warm };
+}
+function compare_pieces(at, s) {
+  const m = mine_pieces();
+  const want = { stones: {}, cups: {}, marks: {} };
+  for (const e of s.pcs) {
+    if (e[1] === 'k') want.stones[ref_name(e)] = e.slice(2).map(num);
+    else if (e[1] === 'u') want.cups[ref_name(e)] = e.slice(2).map(num);
+    else want.marks[ref_name(e)] = [Math.max(0, num(e[2])), num(e[3])];   // an unset took is 0 here
+  }
+  same('stones', at, sorted(want.stones), sorted(m.stones));
+  same('cups', at, sorted(want.cups), sorted(m.cups));
+  same('strike marks', at, sorted(want.marks), sorted(m.marks));
+  same('tufts', at, s.tf.slice().sort(), m.tufts.sort());
+  same('warm stones', at, s.warm.map((id) => Number(id.replace(/\D/g, ''))).sort((a, b) => a - b), m.warm.sort((a, b) => a - b));
 }
 
 // The weather's own fields (a recording made with WEATHER=1 holds them as s.wx): kept apart from the fields above, so the weather-off counts do not move. For each, the first press it differs at.

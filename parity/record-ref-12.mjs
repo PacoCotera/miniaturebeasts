@@ -31,6 +31,14 @@ const fog_here = weather_on && process.env.FOG_HERE === '1';
 if (fog_here) p.run('(() => { const c = cxy(S.exp.pos); S.exp.fog = { x: c.x + .5, y: c.y + .5, r: 2.4, dx: 0, dy: 0, at: 0 }; })();');
 const wx_look = weather_on ? 'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, ex.storm.t || 0] : null, lvl: stormLevel(), bank: ex.fog ? [ex.fog.x, ex.fog.y, ex.fog.at] : null, marks: [...new Set([...Object.keys(ex.stormCells).map(Number), ...S.day.pend.storm])].sort((a, b) => a - b), trip: ex.tripStorm ? 1 : 0 },' : '';
 
+// PIECES=1 (rewrite-pieces-2): the stone family is recorded. The walk no longer steps round a stone, a cup or a strike mark (a cave's tiles and the other creatures are still avoided), the check button is pressed
+// on the labels of the stone family too, and each press records the pieces of the place the page holds: [id, kind, then the state it keeps: a stone's charge, warm turn, warm-seen turn and seen turn; a cup's full and
+// at; a mark's took and read] for each stone, cup and strike mark (the fresh marks of a storm among them), the tufts lying there as [x, y], and the warm stones of the place by id (the field `pcs`, `tf`, `warm`).
+// The checker (parity/check-core-12.mjs) compares them with the rewrite's.
+const pieces_on = process.env.PIECES === '1';
+const PIECE_KINDS = "['k', 'u', 'q', 'm']";
+const pieces_look = pieces_on ? `pcs: P ? lay.feats.filter((f) => ${PIECE_KINDS}.includes(f.kind)).map((f) => { const s = fs(P.key, f.id); return f.kind === 'k' ? [f.id, f.kind, s.ch == null ? null : s.ch, s.wt == null ? null : s.wt, s.ws == null ? null : s.ws, s.wseen == null ? null : s.wseen] : f.kind === 'u' ? [f.id, f.kind, s.full == null ? null : s.full, s.at == null ? null : s.at] : [f.id, f.kind, s.took == null ? null : s.took, s.read == null ? null : s.read]; }) : [], tf: P ? curLive().tf.map((q) => [q.x, q.y]) : [], warm: P ? (ex.warm || []).filter((e) => e.startsWith(P.key + ':')).map((e) => e.slice(P.key.length + 1)) : [], ` : '';
+
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const ex = S.exp, P = ex.patch, lay = P ? layout(P.key) : null;
   const L = P ? lineFor() : null;
@@ -39,7 +47,7 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   return { ${wx_look} phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
-    ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
+    ${pieces_look}ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
     cr: P ? curLive().cr.map((c) => ({ id: c.id, sp: c.sp, x: c.x, y: c.y, st: c.st, ease: c.ease | 0, hide: c.hide | 0, gone: c.gone ? 1 : 0, hb: c.hb ? 1 : 0, visit: c.visit ? 1 : 0, visitor: c.visitor ? 1 : 0, held: c.held | 0, face: c.face,
       go: c.ind && c.ind.go ? { part: c.ind.go.part, t: c.ind.go.t ? [c.ind.go.t.x, c.ind.go.t.y] : null } : null, hs: c.ind ? ['water', 'grass', 'third', 'bed'].map((k) => c.ind.hs[k] ? [c.ind.hs[k].x, c.ind.hs[k].y] : null) : null })) : [] };
 })())`));
@@ -50,7 +58,8 @@ let way = 'up';
 // A set piece the rewrite does not hold yet, or a wild creature of another kind than the Loika, stands in the way in the reference and not in the rewrite: the walk does not press onto its tile.
 let avoided = 0;
 function piece_at(x, y) {
-  const found = p.run(`layout(S.exp.patch.key).feats.some((f) => f.x === ${x} && f.y === ${y} && f.kind !== 'b' && f.kind !== 's') || curLive().cr.some((c) => c.sp !== 0 && c.x === ${x} && c.y === ${y})`);
+  const held = pieces_on ? "f.kind !== 'k' && f.kind !== 'u' && f.kind !== 'q' && f.kind !== 'm' && " : '';   // PIECES=1: the pieces of the stone family are stepped onto like any thing in the way
+  const found = p.run(`layout(S.exp.patch.key).feats.some((f) => f.x === ${x} && f.y === ${y} && ${held}f.kind !== 'b' && f.kind !== 's') || curLive().cr.some((c) => c.sp !== 0 && c.x === ${x} && c.y === ${y})`);
   if (found) avoided += 1;
   return found;
 }
@@ -61,16 +70,18 @@ function piece_at(x, y) {
 const BUILT_LABEL = /^(|Pick up the fruit|Keep still|Face the pod|Turn [a-z-]+|Way back: [a-z-]+|Veiled · Call to see|Hands full)$/;
 // The idle words ("Keep still", "Turn <way>") lead toward what the place still holds; in a place with a set piece the rewrite does not hold (a stone, a cup, a tuft, a strike mark) or a warm stone the lead
 // points elsewhere (docs/differences.md), and a press would again cost the one light the rewrite's other word does not: there only the labels of the fruit are pressed.
+const PIECES_LABEL = /^(Take the charge|Take the dew|Read the strike mark|Pick up the tuft|Press fruit on the stone|Press fruit on the tree|Face the stone|Face the strike mark)/;   // PIECES=1: the labels of the stone family, pressed too
 const FRUIT_LABEL = process.env.PUT_DOWN === '1' ? /^(|Pick up the fruit|Veiled · Call to see|Hands full|Put down the fruit)$/ : /^(|Pick up the fruit|Veiled · Call to see|Hands full)$/;   // PUT_DOWN=1: the check button is pressed on "Put down the fruit" too (rewrite-fruit-ground-1)
 const left_out = {};
 function place_has_unbuilt() {
+  if (pieces_on) return p.run(`layout(S.exp.patch.key).feats.some((f) => ['g', 'd', 'n'].includes(f.kind))`);   // PIECES=1: only a cave's pieces are not held
   return p.run(`layout(S.exp.patch.key).feats.some((f) => f.kind !== 'b' && f.kind !== 's') || (S.exp.warm || []).some((e) => e.startsWith(S.exp.patch.key + ':'))`);
 }
 function next_key(s) {
   const r = next();
   if (r < 0.04) return 'call';
   if (r < 0.1) {
-    if (FRUIT_LABEL.test(s.ok)) return 'confirm';
+    if (FRUIT_LABEL.test(s.ok) || (pieces_on && PIECES_LABEL.test(s.ok))) return 'confirm';
     if (!place_has_unbuilt() && process.env.IDLE_ACTS && BUILT_LABEL.test(s.ok)) return 'confirm';   // IDLE_ACTS=1: the idle acts too, where the place holds nothing unbuilt
     left_out[s.ok] = (left_out[s.ok] || 0) + 1;
     return 'call';
