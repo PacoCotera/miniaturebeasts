@@ -196,8 +196,8 @@ function case_new() {
     hold_sample_from: new Int16Array(SAMPLE_MAX),
     held_n: 0,                                         // the notes that wait for the next press
     held_kind: new Uint8Array(NOTE_MAX),
-    held_a: new Int16Array(NOTE_MAX),
-    held_b: new Int16Array(NOTE_MAX),
+    held_a: new Int32Array(NOTE_MAX),
+    held_b: new Int32Array(NOTE_MAX),
     held_pri: new Uint8Array(NOTE_MAX),
     held_age: new Uint8Array(NOTE_MAX),
   };

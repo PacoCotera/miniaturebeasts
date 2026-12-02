@@ -77,14 +77,14 @@ function day_new() {
     spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to 599.
     days: 0,                      // writer: game_day_turn. The nights that have passed.
     note_kind: new Uint8Array(NOTE_MAX),    // writer: game_note_add, game_notes_reset
-    note_a: new Int16Array(NOTE_MAX),
-    note_b: new Int16Array(NOTE_MAX),
+    note_a: new Int32Array(NOTE_MAX),
+    note_b: new Int32Array(NOTE_MAX),
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
-    held_a: new Int16Array(NOTE_MAX),
-    held_b: new Int16Array(NOTE_MAX),
+    held_a: new Int32Array(NOTE_MAX),
+    held_b: new Int32Array(NOTE_MAX),
     held_pri: new Uint8Array(NOTE_MAX),
     held_age: new Uint8Array(NOTE_MAX),
     held_n: 0,

@@ -28,7 +28,7 @@ export function call_press(g, lv) {
   // msg_b carries the explored flag in bit 0 and how many fruits are in sight above it
   if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(g, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], pl.walked | (left << 1));
   // what is left to take: pods and slabs
-  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan), pl.walked | (left_pack_counts(scan) << 1));
+  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan) * 2 + pl.walked, left_pack_counts(scan));
   else if (pl.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
   game_emit(g, EV_CALLED, lifted, left);
   day_spend(g, lv, COST_CALL);

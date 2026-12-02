@@ -5,7 +5,11 @@ import {
   FEAT_BUSH, WAY_CLOSE,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { FEAT_SLAB, LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS } from '../data/hold.mjs';
+import { FEAT_SLAB, LEFT_POD, LEFT_DEW, LEFT_STRIKE, LEFT_TUFT, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS, LEFT_WAY_BASE, LEFT_COUNT_BASE } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { stones_left } from './stones.mjs';
+import { cups_left, tufts_left } from './cups.mjs';
+import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 
@@ -41,23 +45,55 @@ function left_item(g, out, kind, x, y) {
   out.count[kind] += 1;
 }
 
-// Everything the Call lists, all four kinds.
+// Everything the Call lists, all the kinds.
 export function left_total(out) {
   let n = 0;
   for (let k = 0; k < LEFT_KINDS; k++) n += out.count[k];
   return n;
 }
 
-// The Call's message carries the way to each kind's nearest (4 bits a kind) and each kind's count (4 bits a kind, at most 15), in two numbers.
+// What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE for a mark.
+function piece_left_kind(g, lv, k, s) {
+  if (k === FEAT_STONE) return stones_left(g, lv, s);
+  if (k === FEAT_CUP) return cups_left(g, lv, s) !== 0 ? LEFT_DEW : 0;
+  return marks_left(g, lv, s) !== 0 ? LEFT_STRIKE : 0;
+}
+
+// The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it lies beside it (the reference's `see`); the modules of the stone
+// family say whether there is anything to take (each answers nothing until it is built).
+function left_piece(g, lv, out, s) {
+  const k = lv.feat_kind[s];
+  if (k !== FEAT_STONE && k !== FEAT_CUP && k !== FEAT_MARK) return;
+  const x = lv.feat_x[s];
+  const y = lv.feat_y[s];
+  if (!seen_is_seen(g, lv, x, y) || !finds_reachable_near(lv, x, y)) return;
+  const kind = piece_left_kind(g, lv, k, s);
+  if (kind !== 0) left_item(g, out, kind, x, y);
+}
+
+// The tufts lying in the place come after the fruit on the ground (the reference's live.tf).
+function left_tufts(g, lv, out) {
+  const p = game_here(g).piece;
+  for (let i = 0; i < p.tuft_n; i++) {
+    const x = p.tuft_x[i];
+    const y = p.tuft_y[i];
+    if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y) && tufts_left(g, lv, i) !== 0) left_item(g, out, LEFT_TUFT, x, y);
+  }
+}
+
+// The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and what is told at most: data/hold.mjs).
 export function left_pack_ways(out) {
   let v = 0;
-  for (let k = 0; k < LEFT_KINDS; k++) v |= out.way[k] << (4 * k);
+  for (let k = LEFT_KINDS - 1; k >= 0; k--) v = v * LEFT_WAY_BASE + out.way[k];
   return v;
 }
 
 export function left_pack_counts(out) {
   let v = 0;
-  for (let k = 0; k < LEFT_KINDS; k++) v |= (out.count[k] > 15 ? 15 : out.count[k]) << (4 * k);
+  for (let k = LEFT_KINDS - 1; k >= 0; k--) {
+    const top = LEFT_COUNT_BASE[k] - 1;
+    v = v * LEFT_COUNT_BASE[k] + (out.count[k] > top ? top : out.count[k]);
+  }
   return v;
 }
 
@@ -79,6 +115,8 @@ export function left_fill(g, lv, out) {
       else if (seen && pl.slab.moved[s] === 0 && pl.slab.left[s] < 0) left_item(g, out, LEFT_SLAB_NEW, x, y);
     } else if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) {
       left_item(g, out, LEFT_FRUIT, x, y);
+    } else {
+      left_piece(g, lv, out, s);
     }
   }
   for (let i = 0; i < pl.fruit.n; i++) {   // the fruit on the ground comes after the bushes' (the reference's live.fr): one he put down counts wherever it lies
@@ -86,6 +124,7 @@ export function left_fill(g, lv, out) {
     const y = pl.fruit.y[i];
     if (pl.fruit.put[i] === 1 || (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y))) left_item(g, out, LEFT_FRUIT, x, y);
   }
+  left_tufts(g, lv, out);
   // the bottom line counts the first three kinds, and names the nearest of all of them: the first in the order pods, slab finds, fruit when two are as near
   out.bar_n = 0;
   out.near_kind = LEFT_FRUIT;

@@ -2,11 +2,11 @@
 // Call's pulse, the pawn's bump, the floating +N chips (ui/fx-floats.mjs shows them), the counters' brackets (ui/counters.mjs) and the wild Loikas' slides. Drawn after the world into the same
 // picture of palette numbers (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows only in motion are not made.
 import {
-  EVENT_FLAGS, EVENT_AT, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
+  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
   WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
 } from '../data/effects.mjs';
-import { EV_TOOK_LEFT, EV_TOOK_POD, EV_TOOK_HER } from '../data/codes.mjs';
+import { EV_TOOK_POD, EV_TOOK_HER } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
@@ -98,7 +98,7 @@ function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
   if (flags & FXF_BURST && motion === 1) burst_add(fx, pos.x, pos.y, now);
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, now);
   if (flags & FXF_FLOAT) {
-    if (kind === EV_TOOK_LEFT && b > 0) { float_add(fx, pos.x, pos.y, a, b, now); fx.pop_at[a] = now; }
+    if (EVENT_TAKES[kind] === 1 && b > 0) { float_add(fx, pos.x, pos.y, a, b, now); fx.pop_at[a] = now; }
     else if (kind === EV_TOOK_POD || kind === EV_TOOK_HER) float_add(fx, pos.x, pos.y, FLOAT_POD, 0, now);
   }
   if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = g.x; fx.pulse_y = g.y; fx.pulse_r = reach; }

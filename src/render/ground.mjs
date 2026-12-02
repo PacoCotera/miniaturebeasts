@@ -14,6 +14,15 @@ const HALF = TILE >> 1;
 // above and two below, round every find (but a pearl) and every strike mark, so nothing stands on a find or hides one's foot. The cliff's own
 // pieces (cliff-, way-up) are the rock and stay. The tiles are the grid's, the picture's apron one tile in.
 // The find slots and strike marks are the level's, in force for the fit of the sides shut now (state/level.mjs), so the dropped decor follows the fit.
+// Does a baked strike mark (a fresh one is no mark of the layout; one held out under a line counts) lie where a decal at (tx, ty) would stand on it?
+function decal_on_mark(lv, tx, ty) {
+  for (let s = 0; s < lv.feat_n; s++) {
+    if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;
+    if (Math.abs(tx - lv.feat_x[s]) <= 1 && ty - lv.feat_y[s] >= -1 && ty - lv.feat_y[s] <= 2) return 1;
+  }
+  return 0;
+}
+
 function decal_dropped(lv, sprite, decal) {
   if (sprite.cliff === 1) return 0;
   const tx = Math.floor(decal.x / TILE) - 1;
@@ -22,11 +31,7 @@ function decal_dropped(lv, sprite, decal) {
     const f = lv.find_slots[i];
     if (f.pearl !== 1 && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
   }
-  for (let s = 0; s < lv.feat_n; s++) {   // the baked strike marks (a fresh one is no mark of the layout), also the ones held out under a line
-    if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;
-    if (Math.abs(tx - lv.feat_x[s]) <= 1 && ty - lv.feat_y[s] >= -1 && ty - lv.feat_y[s] <= 2) return 1;
-  }
-  return 0;
+  return decal_on_mark(lv, tx, ty);
 }
 
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is

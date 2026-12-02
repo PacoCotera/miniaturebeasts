@@ -2,7 +2,9 @@
 // A pure read: it fills a small record the caller owns (kind, the place in the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_piece_at } from '../state/level.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../data/pieces.mjs';
+import { tuft_at } from '../state/read-pieces.mjs';
 import { slabs_at, slabs_left_at } from './slabs.mjs';
 import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
@@ -14,6 +16,17 @@ export const FRONT_POD = 3;
 export const FRONT_SLAB_LEFT = 4;
 export const FRONT_LOIKA = 5;      // a wild Loika; slot is her place in the creature list
 export const FRONT_FRUIT = 6;      // a fruit lying on the ground; slot is its place in the place's fruit list
+
+export const FRONT_STONE = 7;      // a stone: slot is its place in the level's list
+export const FRONT_CUP = 8;        // a dew cup: slot is its place in the level's list
+export const FRONT_MARK = 9;       // a strike mark: slot is its place in the level's list
+export const FRONT_TUFT = 10;      // a tuft lying on the ground: slot is its place in the place's tuft list
+
+// Whether a thing of this kind stops a step onto its tile as the walk stands now: what was in front before the stone family. A stone's tile is refused by the ground, and a mark, a cup's and a tuft's tile are
+// walked as before (the reference refuses a mark and a cup: that is the pieces jobs' to make, with their other rules).
+export function front_stops(kind) {
+  return kind !== FRONT_NONE && kind < FRONT_STONE ? 1 : 0;
+}
 
 export function front_new() {
   return { kind: FRONT_NONE, slot: -1, x: -1, y: -1 };
@@ -34,12 +47,27 @@ export function front_at(g, lv, x, y, out) {
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
   slot = slabs_at(g, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB; out.slot = slot; return; }
-  slot = pods_at(g, x, y);
+  slot = level_piece_at(lv, x, y, 1);   // a stone, a cup or a mark, the reference's set pieces: after the bushes and slabs of its feats, before a pod
+  if (slot >= 0 && lv.feat_kind[slot] !== FEAT_CAVE) { out.kind = piece_front(lv.feat_kind[slot]); out.slot = slot; return; }
+  front_last(g, lv, x, y, out);
+}
+
+// The last of the occupants: a pod, what a slab left, a fruit of the ground, then a tuft.
+function front_last(g, lv, x, y, out) {
+  const pl = game_here(g);
+  let slot = pods_at(g, x, y);
   if (slot >= 0) { out.kind = FRONT_POD; out.slot = slot; return; }
   slot = slabs_left_at(g, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB_LEFT; out.slot = slot; return; }
   slot = fruit_at(pl.fruit, x, y);
-  if (slot >= 0) { out.kind = FRONT_FRUIT; out.slot = slot; }
+  if (slot >= 0) { out.kind = FRONT_FRUIT; out.slot = slot; return; }
+  slot = tuft_at(pl.piece, x, y);   // a tuft comes after the fruit
+  if (slot >= 0) { out.kind = FRONT_TUFT; out.slot = slot; }
+}
+
+// The front kind of a set piece of the level's list.
+function piece_front(feat_kind) {
+  return feat_kind === FEAT_STONE ? FRONT_STONE : feat_kind === FEAT_CUP ? FRONT_CUP : FRONT_MARK;
 }
 
 export function front_find(g, lv, out) {

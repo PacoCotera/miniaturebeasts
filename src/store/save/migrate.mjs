@@ -101,3 +101,20 @@ export function migrate_7_to_8(rec) {
 export function migrate_8_to_9(rec) {
   rec.format = SAVE_FORMAT;
 }
+
+// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each step is named by what it adds.
+const STEPS = [
+  [3, migrate_2_to_3],   // a format 2 record's pods get their ids
+  [4, migrate_3_to_4],   // the dock's part starts at its start values
+  [5, migrate_4_to_5],   // a pod's part of day starts unknown and its place is its ground
+  [6, migrate_5_to_6],   // a place's creatures start idle, none hidden or gone, and no place is kept as made from a save's list
+  [7, migrate_6_to_7],   // the weather starts with no band, no bank, nothing marked and no anchor
+  [8, migrate_7_to_8],   // a place's next fruit id starts at 0
+  [SAVE_FORMAT, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
+];
+
+export function migrate_up(format, rec) {
+  for (let i = 0; i < STEPS.length; i++) {
+    if (format < STEPS[i][0]) STEPS[i][1](rec);
+  }
+}

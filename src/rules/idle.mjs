@@ -4,7 +4,7 @@
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
 // "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
@@ -16,12 +16,16 @@ import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 import { idle_lead } from './idle-lead.mjs';
+import { stones_near, stones_press_check } from './stones.mjs';
+import { marks_near } from './marks.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
 
 const TARGET_NONE = 0;
 const TARGET_POD = 1;
 const TARGET_LEAD = 2;
 const TARGET_FLAG = 3;
+const TARGET_STONE = 4;
+const TARGET_MARK = 5;
 
 // What the last check made of the tile in front, as the press that follows reads it: what he would turn toward (a tile, and the way for the words).
 const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
@@ -43,11 +47,27 @@ function target_pod(g, lv) {
   return 1;
 }
 
-// The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none, then the lead, then the start.
+const near_stone = { x: 0, y: 0, d: 0 };
+const near_mark = { x: 0, y: 0, d: 0 };
+
+// The nearest strike mark or stone to face (the reference's nextThing: a mark nearer than the stone, or as near, wins): the modules answer where they are (rules/marks.mjs, rules/stones.mjs).
+function target_stone_mark(g, lv) {
+  const mark = marks_near(g, lv, near_mark);
+  const stone = stones_near(g, lv, near_stone);
+  if (mark === 0 && stone === 0) return 0;
+  const is_mark = mark !== 0 && (stone === 0 || near_mark.d <= near_stone.d);
+  target.kind = is_mark ? TARGET_MARK : TARGET_STONE;
+  target.x = is_mark ? near_mark.x : near_stone.x;
+  target.y = is_mark ? near_mark.y : near_stone.y;
+  return 1;
+}
+
+// The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none, then a strike mark or a stone, then the lead, then the start.
 function target_next(g, w, lv) {
   target.kind = TARGET_NONE;
   target.way = 0;
   if (g.hold.pod_n === 0 && target_pod(g, lv)) return;
+  if (target_stone_mark(g, lv)) return;
   const lead = idle_lead(g, w, lv);
   if (lead !== 0) {
     target.kind = TARGET_LEAD;
@@ -92,6 +112,8 @@ function fruit_check(g, lv, fx, fy) {
   const grid = lv.grid;
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
   const i = fy * grid.w + fx;
+  const press = stones_press_check(g, lv, fx, fy);   // fruit on a stone or a tree: the stones' words (rules/stones.mjs), nothing until they are filled
+  if (press !== CHECK_NONE) return press;
   if (!level_walks(lv, i)) return fruit_blocked(lv, i);
   if (front_plain(g, lv, fx, fy)) return game_here(g).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;   // a place holds so many fruit on its ground (data/hold.mjs)
   return CHECK_NONE;
@@ -120,10 +142,17 @@ export function idle_check(g, w, lv, fx, fy) {
   if (!front_plain(g, lv, fx, fy)) return CHECK_NONE;
   target_next(g, w, lv);
   if (target.kind !== TARGET_NONE && idle_face_of(g.x, g.y, target.x, target.y) !== g.facing) {
-    if (target.kind === TARGET_POD) return CHECK_FACE_POD;
-    return target.kind === TARGET_LEAD ? CHECK_TURN : CHECK_WAY_BACK;
+    return target_check();
   }
   return CHECK_STILL;
+}
+
+// The check of the thing the last target_next chose to face.
+function target_check() {
+  if (target.kind === TARGET_POD) return CHECK_FACE_POD;
+  if (target.kind === TARGET_STONE) return CHECK_FACE_STONE;
+  if (target.kind === TARGET_MARK) return CHECK_FACE_MARK;
+  return target.kind === TARGET_LEAD ? CHECK_TURN : CHECK_WAY_BACK;
 }
 
 // The way the words of the last check name (a WAY_ code), for the two checks that carry one.
@@ -153,7 +182,7 @@ function idle_face(g) {
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
 export function idle_confirm(g, lv, action) {
   if (action === CHECK_STILL) idle_still(g, lv);
-  else if (action === CHECK_FACE_POD || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
+  else if (action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
   else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(g, lv);
   else if (action === CHECK_PRESS_DIM) idle_press_bump(g);
   else return 0;

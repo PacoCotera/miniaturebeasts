@@ -6,13 +6,13 @@ import { CHECK_PICK, CHECK_FULL, CHECK_VEILED, EV_PUT_FRUIT, EV_TOOK_FRUIT, MSG_
 import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { fruit_add, fruit_remove, fruit_at } from '../state/fruit.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { FRONT_NONE, FRONT_FRUIT } from './front.mjs';
+import { FRONT_FRUIT, front_stops } from './front.mjs';
 
 // What the check button is when a fruit lies in front (or, with nothing in front and the hand free, under his feet), or -1 when it is no fruit's to say. `front` is the faced tile as front_find
 // filled it; with a fruit under his feet it is turned into that fruit.
 export function fruit_check(g, lv, front) {
   const pl = game_here(g);
-  if (front.kind === FRONT_NONE && !g.carry) {
+  if (!front_stops(front.kind) && !g.carry) {   // nothing in front, or a stone, cup, mark or tuft (their tiles are walked on, so a fruit may lie under his feet)
     const under = fruit_at(pl.fruit, g.x, g.y);
     if (under >= 0) {
       front.kind = FRONT_FRUIT;

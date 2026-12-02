@@ -14,6 +14,7 @@ import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
+import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { feed_check, feed_offer } from './feed.mjs';
 import { night_her_check, night_her_confirm } from './night.mjs';
@@ -29,6 +30,16 @@ export function finds_front(g, lv) {
 
 const front = front_new();
 
+function front_is_ground(front) {
+  return front.kind === FRONT_NONE || pieces_front(front) === 1;
+}
+
+// What the check button is with a stone, a cup, a mark or a tuft in front: the answer of its module, or, when it has none, what the button says for the ground there (the idle words).
+function pieces_check_or_idle(g, lv, w) {
+  const own = pieces_check(g, lv, front);
+  return own !== CHECK_NONE ? own : idle_check(g, w, lv, front.x, front.y);
+}
+
 // What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into a free hand; a slab is pushed,
 // a pod is taken when a cradle is free, and what a pushed slab left is taken.
 export function finds_action(g, lv, w = null) {
@@ -36,7 +47,7 @@ export function finds_action(g, lv, w = null) {
   front_find(g, lv, front);
   const ground = fruit_check(g, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
-  if (front.kind === FRONT_NONE) return idle_check(g, w, lv, front.x, front.y);   // nothing in front: the idle words (rules/idle.mjs)
+  if (front_is_ground(front)) return pieces_check_or_idle(g, lv, w);   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
@@ -45,6 +56,10 @@ export function finds_action(g, lv, w = null) {
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (pl.bare[front.slot]) return g.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on; with fruit in the hand the press is dimmed
   return g.carry ? CHECK_FULL : CHECK_PICK;
+}
+
+function hold_act(action) {
+  return action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD;
 }
 
 // What the check button's act is and where it lands: the takes of slabs and pods are in rules/slabs.mjs and rules/pods.mjs. Returns 1 when something was spent, so the caller pays the day's light.
@@ -67,8 +82,12 @@ export function finds_confirm(g, lv, w = null) {
     if (night_her_confirm(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;
   }
-  if (action === CHECK_PUSH || action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND || action === CHECK_POD) {
+  if (hold_act(action)) {
     if (finds_confirm_hold(g, lv, action)) day_spend(g, lv, COST_TAKE);   // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
+    return;
+  }
+  if (pieces_acts(action)) {   // a take, a read or a press of the stone family
+    if (pieces_confirm(g, lv, action, front)) day_spend(g, lv, COST_TAKE);
     return;
   }
   if (action === CHECK_PICK && front.kind === FRONT_FRUIT) {   // a fruit of the ground

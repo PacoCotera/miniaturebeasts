@@ -4,7 +4,8 @@ import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
-import { level_feat_at, level_walks } from '../state/level.mjs';
+import { tuft_at } from '../state/read-pieces.mjs';
+import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
 import { sites_no_stand } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
@@ -15,6 +16,8 @@ export const STAND_POD = 16;        // a pod lying on the ground
 export const STAND_SLAB = 32;       // a slab
 export const STAND_LEFT = 64;       // what a slab left on its old tile
 export const STAND_FRUIT = 128;     // a fruit lying on the ground (the explorer steps over it; nothing else stands on it)
+export const STAND_SET = 256;       // a stone, a dew cup, a strike mark (an unfaded one is a thing, the reference's featAt) or the cave's piece
+export const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
 export function slabs_x(g, lv, slot) {
@@ -62,11 +65,13 @@ function loika_mask(g, x, y, self) {
 export function stand_on(g, lv, x, y, self) {
   let m = loika_mask(g, x, y, self);
   if (level_feat_at(lv, x, y) >= 0) m |= STAND_PIECE;
+  if (level_piece_at(lv, x, y, 1) >= 0) m |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
   if (g.x === x && g.y === y) m |= STAND_PAWN;
   if (podw_at(game_here(g).pod, x, y) >= 0) m |= STAND_POD;
   if (slabs_at(g, lv, x, y) >= 0) m |= STAND_SLAB;
   if (slabs_left_at(g, lv, x, y) >= 0) m |= STAND_LEFT;
   if (fruit_at(game_here(g).fruit, x, y) >= 0) m |= STAND_FRUIT;
+  if (tuft_at(game_here(g).piece, x, y) >= 0) m |= STAND_TUFT;
   return m;
 }
 

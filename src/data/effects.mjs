@@ -6,7 +6,7 @@
 import {
   EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP, EV_PUSHED, EV_TOOK_POD,
   EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK,
-  EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT,
+  EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT, EV_PRESSED,
 } from './codes.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
@@ -17,13 +17,18 @@ export const SND_SLAB = 3;          // a slab pushed
 export const SND_FEED = 4;          // a Loika fed
 export const SND_TALLY_POD = 5;     // a pod counted in the end tally: a knock
 export const SND_TALLY_SETTLE = 6;  // the tally's count has settled
-export const SND_COUNT = 7;         // (the tally's ticks are made from the row and the count: sound/sound.mjs)
+export const SND_STONE = 7;         // a stone's charge drawn
+export const SND_CUP = 8;           // a cup of dew taken
+export const SND_TUFT = 9;          // a tuft picked up
+export const SND_PRESS = 10;        // fruit pressed on a stone or tree
+export const SND_STRIKE = 11;       // a strike mark read
+export const SND_COUNT = 12;        // (the tally's ticks are made from the row and the count: sound/sound.mjs)
 
 export const SND_NOTES_MAX = 3;
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10];   // the first note of each sound in SND_HZ and SND_MS
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3];
-export const SND_HZ = [500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659];
-export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150];
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21];   // the first note of each sound in SND_HZ and SND_MS
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2];
+export const SND_HZ = [500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659, 330, 660, 520, 660, 440, 550, 392, 588, 700, 900];
+export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150, 60, 90, 60, 70, 60, 70, 60, 90, 50, 80];
 export const SND_STEP_NUM = 4;      // a note starts 4 / 5 of the one before's length after it
 export const SND_STEP_DEN = 5;
 export const SND_GAIN = 4;          // the reference's gain, in hundredths, ramping to nothing over the note
@@ -108,6 +113,11 @@ export const EVENT_ROWS = [
   [EV_POD_RETURNED, SND_NONE, 0, AT_NONE],
   [EV_PUT_FRUIT, SND_NONE, 0, AT_NONE],       // fruit put down: the reference's putDown makes no burst and no sound (its once-only help note is the notes' own)
   [EV_TOOK_FRUIT, SND_FRUIT, FXF_BURST, AT_TILE],   // a fruit of the ground into the hand: the bush's burst and sound at its tile (fxJuice 'fruit')
+  [EV_TOOK_CHARGE, SND_STONE, FXF_BURST | FXF_FLOAT, AT_FRONT],   // a stone's charge: fxJuice('stone') and addMat's +N over the stone (a = the supply, b = how much)
+  [EV_TOOK_DEW, SND_CUP, FXF_BURST | FXF_FLOAT, AT_FRONT],       // a cup's dew: fxJuice('cup')
+  [EV_READ_MARK, SND_STRIKE, FXF_BURST | FXF_FLOAT, AT_FRONT],   // a strike mark read: fxJuice('strike')
+  [EV_TOOK_TUFT, SND_TUFT, FXF_BURST | FXF_FLOAT, AT_FRONT],     // a tuft picked up: fxJuice('tuft')
+  [EV_PRESSED, SND_PRESS, FXF_BURST | FXF_FLOAT, AT_FRONT],      // fruit pressed on a stone or tree: fxJuice('press'), the burst and the +N at the thing pressed on
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).
@@ -120,3 +130,7 @@ for (let i = 0; i < EVENT_ROWS.length; i++) {
   EVENT_FLAGS[r[0]] = r[2];
   EVENT_AT[r[0]] = r[3];
 }
+
+// The events whose a is a supply and b how much of it came in: the +N over the thing and the bracket round the counter that rose (render/fx.mjs).
+export const EVENT_TAKES = new Uint8Array(EV_COUNT);
+for (const kind of [EV_TOOK_LEFT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT, EV_PRESSED]) EVENT_TAKES[kind] = 1;

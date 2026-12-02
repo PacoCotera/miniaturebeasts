@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  front_new, front_at, front_find, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA,
+  front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA,
 } from './front.mjs';
 import { game_new, game_set_pos, game_set_facing, game_cr_add, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
@@ -151,7 +151,8 @@ test('every slab recording: where the reference says a slab, a left-over, a pod 
         assert.equal(out.kind, WORD_FRONT[s.ok], `${name} press ${i + 1}: "${s.ok}"`);
         seen[s.ok] = (seen[s.ok] || 0) + 1;
       } else if (s.ok === 'Keep still') {
-        assert.equal(out.kind, FRONT_NONE, `${name} press ${i + 1}`);
+        // these recordings are older than the stone family: a stone, cup, mark or tuft in front said "Keep still" then, so such a tile is allowed here
+        assert.ok(out.kind === FRONT_NONE || (out.kind >= FRONT_STONE && out.kind <= FRONT_TUFT), `${name} press ${i + 1}`);
         seen['Keep still'] = (seen['Keep still'] || 0) + 1;
       }
     });

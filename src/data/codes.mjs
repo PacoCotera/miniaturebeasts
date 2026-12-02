@@ -48,7 +48,12 @@ export const EV_CARRY_REFUSED = 27;   // a = the mibi's id, b = why (REFUSE_*)
 export const EV_POD_RETURNED = 28;    // a = the cell (step 9g)
 export const EV_PUT_FRUIT = 29;       // a = the tile x, b = the tile y: the fruit from his hand onto the ground
 export const EV_TOOK_FRUIT = 30;      // a = the tile x, b = the tile y: a fruit of the ground into his hand
-export const EV_COUNT = 31;
+export const EV_TOOK_CHARGE = 31;     // a = the supply (MAT_E), b = how much: a stone's charge into the hold
+export const EV_TOOK_DEW = 32;        // a = the supply (MAT_S), b = how much: a cup's dew
+export const EV_READ_MARK = 33;       // a = the supply (MAT_D), b = how much: a strike mark read
+export const EV_TOOK_TUFT = 34;       // a = the supply (MAT_S), b = how much: a tuft picked up
+export const EV_PRESSED = 35;         // a = the supply (MAT_S), b = how much: fruit pressed on a stone or tree
+export const EV_COUNT = 36;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -73,7 +78,16 @@ export const CHECK_NEEDS_RAMBLER = 18; // a mud or scree tile in front: "Needs a
 export const CHECK_NEEDS_DIGGER = 19;  // an earth bank in front: "Needs a digger", nothing is spent
 export const CHECK_PUT_DOWN = 20;      // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
 export const CHECK_PRESS_DIM = 21;     // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
-export const CHECK_COUNT = 22;
+export const CHECK_TAKE_CHARGE = 22;  // a stone with charge in sight in front: "Take the charge"
+export const CHECK_TAKE_DEW = 23;     // a full cup in front: "Take the dew"
+export const CHECK_READ_MARK = 24;    // an unread strike mark that fits the hold: "Read the strike mark" (its context forms: ui/pieces-lines.mjs, check_a the Data it adds)
+export const CHECK_MARK_FULL = 25;    // an unread strike mark and the hold full of Data: "Data full · mark stays", nothing is spent
+export const CHECK_TAKE_TUFT = 26;    // a tuft in front: "Pick up the tuft"
+export const CHECK_PRESS_STONE = 27;  // fruit in the hand, a stone in front: "Press fruit on the stone"
+export const CHECK_PRESS_TREE = 28;   // fruit in the hand, a tree in front: "Press fruit on the tree"
+export const CHECK_FACE_STONE = 29;   // "Face the stone": turns him toward the nearest stone to draw from; nothing is spent
+export const CHECK_FACE_MARK = 30;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
+export const CHECK_COUNT = 31;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -133,4 +147,14 @@ export const MSG_BLOCK_SCREE = 45;    // "Loose scree · needs a rambler"
 export const MSG_BLOCK_BANK = 46;     // "Earth bank · needs a digger"
 export const MSG_PRESS_BUMP = 47;     // "Press fruit on a stone or tree · or put it down"
 export const MSG_WAIT_WORDS = 48;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
-export const MSG_COUNT = 49;
+export const MSG_REFUSE_DEW = 49;     // a full hold of Essence: "Your Essence is full (20 of 20) · the cup keeps its dew"; nothing is spent
+export const MSG_REFUSE_CHARGE = 50;  // a full hold of Energy: "... the stone keeps its charge"
+export const MSG_REFUSE_TUFT = 51;    // a full hold of Essence: "... the tuft stays where it is"
+export const MSG_TOOK_CHARGE = 52;    // a = Energy taken: "+2 Energy · it goes home in the crate"
+export const MSG_TOOK_ESSENCE = 53;   // a = Essence taken: "+1 Essence · it feeds the Station" (a cup, a tuft or pressed fruit)
+export const MSG_READ_MARK = 54;      // a = Data taken: "+3 Data"
+export const MSG_MARK_FULL = 55;      // facing no press with the hold full of Data: "Data full · mark stays"
+export const MSG_PRESS_NO_ROOM = 56;  // a = the Essence held: "Essence 20 of 20 · no room to press the fruit"
+export const MSG_PRESS_LOST = 57;     // "Essence full (20 of 20) · the rest is lost"
+export const MSG_STONE_KEEPS = 58;    // a = the supply that took part (MAT_*): "Your Energy is full (20 of 20) · the stone keeps the rest"
+export const MSG_COUNT = 59;

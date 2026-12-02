@@ -56,13 +56,24 @@ export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one entry a tile kind of baked/walk.json.
 export const NOSTAND = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1];
 
-// What is "left to take in sight" is counted by kind, in the order the reference lists them (LEFT_WORDS).
+// What is "left to take in sight" is counted by kind, in the order the reference lists them (LEFT_WORDS: pod, charge, warm, dew, tuft, strike, slab, fruit, slabU). The Call's list and the bottom line's nearest
+// go by this order.
 export const LEFT_POD = 0;
-export const LEFT_SLAB = 1;          // what did not fit under a pushed slab, still on its old tile
-export const LEFT_FRUIT = 2;
-export const LEFT_SLAB_NEW = 3;      // a slab not yet pushed: the Call lists it, the bottom line does not count it
-export const LEFT_KINDS = 4;
-export const LEFT_BAR_KINDS = 3;     // the kinds the bottom line counts
+export const LEFT_CHARGE = 1;        // a stone with a storm charge left
+export const LEFT_WARM = 2;          // a stone the sun has warmed this turn
+export const LEFT_DEW = 3;           // a full dew cup
+export const LEFT_TUFT = 4;          // a tuft a Loika left
+export const LEFT_STRIKE = 5;        // a strike mark that can be read now
+export const LEFT_SLAB = 6;          // what did not fit under a pushed slab, still on its old tile
+export const LEFT_FRUIT = 7;
+export const LEFT_SLAB_NEW = 8;      // a slab not yet pushed: the Call lists it, the bottom line does not count it
+export const LEFT_KINDS = 9;
+// How the Call's message carries the list in its two numbers (32 bits each in a C port): the ways are a digit of base LEFT_WAY_BASE a kind (WAY_CLOSE and the eight compass words), kind 0 the lowest, in
+// msg_a with the explored flag as its lowest bit above (a = ways * 2 + walked); the counts are a digit a kind in msg_b, base LEFT_COUNT_BASE[kind], so a kind is told at most one less than its base
+// (the four older kinds at most 15, the five of the stone family at most 7). The bases multiply to 2 ** 31.
+export const LEFT_WAY_BASE = 9;
+export const LEFT_COUNT_BASE = [16, 8, 8, 8, 8, 8, 16, 16, 16];
+export const LEFT_BAR_KINDS = 8;    // the kinds the bottom line counts: all but the slab not yet pushed (the reference's barItems)
 
 // The slab is a 32 x 32 picture standing on its tile's foot (centred, bottom on the tile's bottom); the pod lies 8 px in from its tile's corner. Both sort among the props by their tile's top.
 export const SLAB_W = 32;

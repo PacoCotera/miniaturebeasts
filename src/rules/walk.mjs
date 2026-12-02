@@ -17,7 +17,7 @@ import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
-import { front_new, front_at, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_FRUIT } from './front.mjs';
+import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 
 const front = front_new();
@@ -42,7 +42,7 @@ function block_message(g, lv, tx, ty) {
   const grid = lv.grid;
   const i = ty * grid.w + tx;
   front_at(g, lv, tx, ty, front);
-  if (front.kind !== FRONT_NONE) {
+  if (front_stops(front.kind)) {
     if (!seen_is_seen(g, lv, tx, ty)) return MSG_BLOCK_VEILED;
     if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
     return front.kind === FRONT_POD ? MSG_BLOCK_POD : MSG_BLOCK_THING;
@@ -74,7 +74,7 @@ export function walk_press(g, lv, dir) {
   if (why === WHY_OPEN && stand_loika_out(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
   if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left
     front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
-    if (front.kind !== FRONT_NONE && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE)) why = WHY_BLOCKED;   // a fruit is stepped over, except in a cave (the reference's stepsOver)
+    if (front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE)) why = WHY_BLOCKED;   // a fruit is stepped over, except in a cave (the reference's stepsOver)
   }
   game_set_why(g, why);
   if (why === WHY_OPEN) {

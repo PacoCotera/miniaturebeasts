@@ -1,6 +1,8 @@
 // The words of the hold, the Case and the slabs, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case, WORDS.block, WORDS.slabTake, walk-lines.mjs and index.html's slab lines, commit f901589).
 // None is new. A screen looks a word up by code; a line with a number in it is its two halves, the number between them.
 
+import { WORD_LEFT_CHARGE, WORD_LEFT_WARM, WORD_LEFT_DEW, WORD_LEFT_TUFT, WORD_LEFT_STRIKE } from './pieces-words.mjs';
+
 // The check button.
 export const WORD_CHECK_PUSH = 'Push the slab';
 export const WORD_CHECK_TAKE_MAT = 'Pick up the Essence';
@@ -23,8 +25,8 @@ export const WORD_MATS = ['Energy', 'Data', 'Essence'];
 export const WORD_FULL = ['Your ', ' is full (20 of 20) · the Probe holds no more'];
 
 // What is left to take in sight, by kind (LEFT_* order): one, then many.
-export const WORD_LEFT_ONE = ['a pod', 'a pushed slab', 'fruit', 'a slab to push'];
-export const WORD_LEFT_MANY = ['pods', 'pushed slabs', 'fruit', 'slabs to push'];
+export const WORD_LEFT_ONE = ['a pod', WORD_LEFT_CHARGE[0], WORD_LEFT_WARM[0], WORD_LEFT_DEW[0], WORD_LEFT_TUFT[0], WORD_LEFT_STRIKE[0], 'a pushed slab', 'fruit', 'a slab to push'];
+export const WORD_LEFT_MANY = ['pods', WORD_LEFT_CHARGE[1], WORD_LEFT_WARM[1], WORD_LEFT_DEW[1], WORD_LEFT_TUFT[1], WORD_LEFT_STRIKE[1], 'pushed slabs', 'fruit', 'slabs to push'];
 
 // The Case (the Cargo screen). The reference's WORDS.case; the places of the pod's ground by its number.
 export const WORD_CASE_TITLE = 'Case';

@@ -38,18 +38,18 @@ test('a new record counts nothing and points nowhere', () => {
   assert.equal(left_pack_counts(out), 0);
 });
 
-test('the packed ways take 4 bits a kind and the packed counts 4 bits a kind, at most 15', () => {
+test('the packed ways take a base-9 digit a kind and the packed counts a digit a kind, at most 15 for the older kinds and 7 for the stone family', () => {
   const out = left_new();
   out.way[LEFT_POD] = WAY_N;
   out.way[LEFT_SLAB] = WAY_E;
   out.way[LEFT_FRUIT] = WAY_SW;
   out.way[LEFT_SLAB_NEW] = WAY_NW;
-  assert.equal(left_pack_ways(out), WAY_N | (WAY_E << 4) | (WAY_SW << 8) | (WAY_NW << 12));
+  assert.equal(left_pack_ways(out), WAY_N + WAY_E * 9 ** LEFT_SLAB + WAY_SW * 9 ** LEFT_FRUIT + WAY_NW * 9 ** LEFT_SLAB_NEW);
   out.count[LEFT_POD] = 1;
   out.count[LEFT_SLAB] = 2;
   out.count[LEFT_FRUIT] = 15;
   out.count[LEFT_SLAB_NEW] = 40;
-  assert.equal(left_pack_counts(out), 1 | (2 << 4) | (15 << 8) | (15 << 12));   // 40 is told as 15
+  assert.equal(left_pack_counts(out), 1 + 2 * 8 ** 5 * 16 + 15 * 8 ** 5 * 16 ** 2 + 15 * 8 ** 5 * 16 ** 3);   // 40 is told as 15
   assert.equal(left_total(out), 1 + 2 + 15 + 40);
 });
 
@@ -123,7 +123,7 @@ test('a pod lying in sight counts as a pod; a slab with something left counts; a
   pl.slab.left[0] = 3;   // slab 0 was pushed and left something on its old tile
   const out = left_new();
   left_fill(g, lv, out);
-  assert.deepEqual(Array.from(out.count), [1, 1, 0, 1]);   // pod, slab find, fruit, a slab not yet pushed (s1)
+  assert.deepEqual(Array.from(out.count), [1, 0, 0, 0, 0, 0, 1, 0, 1]);   // pod, the stone family's five (none here), slab find, fruit, a slab not yet pushed (s1)
   assert.equal(out.way[LEFT_POD], WAY_E);
   assert.equal(out.way[LEFT_SLAB], WAY_NW);
   assert.equal(out.way[LEFT_SLAB_NEW], WAY_SE);
