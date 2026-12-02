@@ -69,8 +69,48 @@ export function bakePlace(R, seed, cell) {
   const read = R.baked.readBaked(mbplace);
   const grid = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(c), () => false, BIOME_V, read));
   const made = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(c), () => false, BIOME_V, b));
+  grid.fits = fitsOf(R, G, seed, c, mbplace, grid);
   return { id: b.place.id, seed, cell: c, grid, place: plain(R.fmt.readPlace(mbplace)), origin: plain(read.ir.origin), mbplaceSha: sha(mbplace), mbplaceBytes: mbplace.length,
     layoutDiffers: differing(made, grid) };
+}
+
+// The reference lays a place against the sides shut at play time (index.html layout(): layout7In(..., side => crossReason(...))), which moves set pieces off the band along a shut side.
+// Only the shut sides that have a way in change the layout; each such set is laid by the reference's own layout7 from freshly read bytes, as bakePlace does (docs/layout-fit.md).
+// fits = { by, list }: by[set] (the set as bits, SHUT_BIT) is 0 where the grid's own lists hold, else 1 + the index of the fit in list; each fit is the four keys that change, whole.
+const SHUT_BIT = { N: 1, S: 2, W: 4, E: 8 };
+const FIT_KEYS = ['feats', 'findSlots', 'podSlots', 'strikes'];
+
+function fitsOf(R, G, seed, cell, mbplace, grid) {
+  const ways = new Set(grid.openings.map((o) => o.side));
+  let wayBits = 0;
+  for (const s of ways) wayBits |= SHUT_BIT[s];
+  const by = new Array(16).fill(0);
+  const list = [];
+  const index = new Map();   // canon of a fit -> its number in by
+  const own = canon(FIT_KEYS.map((k) => grid[k]));
+  const done = new Map();    // the set masked to the sides with a way in -> its number in by
+  for (let set = 1; set < 16; set++) {
+    const mask = set & wayBits;
+    if (mask === 0) continue;
+    if (!done.has(mask)) {
+      const read = R.baked.readBaked(mbplace);
+      const lay = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(cell), (side) => (mask & SHUT_BIT[side]) !== 0, BIOME_V, read));
+      for (const k of GRID_KEYS) {
+        if (FIT_KEYS.includes(k)) continue;
+        if (canon(lay[k]) !== canon(grid[k])) throw new Error('shut sides ' + mask + ' change the grid key ' + k);
+      }
+      if (canon(lay.raised) !== canon(grid.raised)) throw new Error('shut sides ' + mask + ' change the grid key raised');
+      const fit = FIT_KEYS.map((k) => lay[k]);
+      const text = canon(fit);
+      if (text === own) done.set(mask, 0);
+      else {
+        if (!index.has(text)) { index.set(text, list.length + 1); list.push(Object.fromEntries(FIT_KEYS.map((k, i) => [k, fit[i]]))); }
+        done.set(mask, index.get(text));
+      }
+    }
+    by[set] = done.get(mask);
+  }
+  return { by, list };
 }
 
 function gridOf(lay) {

@@ -9,7 +9,8 @@ import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 const ROOT = new URL('..', import.meta.url).pathname;
 const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds');
 const tree = createHash('sha256');
-const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589', seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0, notMade: [], perSeed: [] };
+const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589',   // fits: the places' grid.fits, summed (tools/bake-all.mjs)
+ seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0, fits: { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 }, notMade: [], perSeed: [] };
 let missing = 0;
 for (const seed of SET_SEEDS) {
   let st;
@@ -23,8 +24,9 @@ for (const seed of SET_SEEDS) {
   sum.baked += st.baked;
   sum.rawBytes += st.rawBytes;
   sum.gzipBytes += st.gzipBytes;
+  for (const k of Object.keys(sum.fits)) sum.fits[k] += st.fits[k];
   for (const f of st.failed) sum.notMade.push({ seed: seed, cell: f.cell, why: f.why });
-  sum.perSeed.push({ seed: seed, baked: st.baked, rawBytes: st.rawBytes, gzipBytes: st.gzipBytes, ms: st.ms });
+  sum.perSeed.push({ seed: seed, baked: st.baked, rawBytes: st.rawBytes, gzipBytes: st.gzipBytes, fits: st.fits, ms: st.ms });
 }
 sum.treeSha256 = tree.digest('hex');
 const file = join(ROOT, 'baked', 'land-summary.json');

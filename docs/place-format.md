@@ -28,6 +28,11 @@ One top-level key to a line.
   - `blockMask`, `rimSteps` (w*h), `top`, `heart`, `clues`, `finds`, `landmarks`, `openings` (the edge gaps), `spawns` (where the wild ones live), and the hold's outputs (`groundAt`, `pieces`, `shelter`, `strikes`, `signs`, `traces`, `stamps`, `banks`, `holdLandmark`, `seed`, `cell`).
 - `grid`: the walk grid, 24 x 28, the layout the live game lays from those bytes with a plain player (nothing shut, no creature in the way): `tiles` (the tile kind of each tile, an index into `walk.json` `T`), `reach` (1 where the pawn can get from the spawn), `clear`, `terr`, `shelter`, `press`, `steep`, `rimSteps`, `compId` (all w*h bytes), `mainComp`, `compOfSide`, `spawnPt`, `openings`, `spawns`, `feats` (the set pieces: `b` bush or tree, `k` stone), `stamps`, `strikes`, `signs`, `traces`, `findSlots`, `podSlots`.
 
+- `grid.fits` (land `f901589-2`, rewrite-d2-bake-1; the decision is `docs/layout-fit.md`): the layout fitted to the sides shut at play time. The reference lays a place against its shut sides (`index.html` `layout()`: `layout7In(..., side => crossReason(...))`), which moves set pieces and bushes off the two-tile band along a shut side that has a way in. `fits` is `{ by, list }`:
+  - `by`: sixteen numbers indexed by the set of shut sides as bits (N 1, S 2, W 4, E 8). `by[0]` is 0, and 0 means the grid's own lists (nothing shut). A number `n` above 0 means `list[n - 1]`.
+  - `list`: the distinct fits of this place, each `{ feats, findSlots, podSlots, strikes }`, whole: the only four grid keys that ever differ. A set that changes nothing is 0. A set holding a side with no way in counts as the set without it.
+  - Each fit is the reference's own `layout7` run from freshly read `.mbplace` bytes with `shut = side => the set holds it`; the bake fails a place where any other grid key differs between sets.
+
 A step onto a tile is free when `reach` is 1, `walk.json` `T_BLOCK[tiles[i]]` is 0 and no set piece or creature stands there. The set pieces and creatures are the walk rules' own business.
 
 What the page adds at play time and the file does not hold: each strike becomes a stone among the set pieces (kind `q`, `born` = minus the strike's `age`); the occupants; the seen tiles. These come from the state.
@@ -58,14 +63,31 @@ A slab is a `grid.feats` record `{ id, kind: 's', x, y, under }`. `grid.raised` 
 
 ## The land folder (every cell of every seed a new game can start on)
 
-A new game picks its seed from the reference's playtest list (`src/data/sets.mjs` `SET_SEEDS`, the 48 seeds of `prototypes/exploration/src/data/playtest-seeds.mjs` at `f901589`); his saves stand on seeds of that list. Every cell (16 x 20) of every one of them is baked by `tools/bake-all.sh <reference tree> [jobs]`, which runs `tools/bake-all.mjs` a seed at a time with the reference's own baker, into `baked/land/<version>/seeds/<seed>/` (version `f901589-1`: the reference commit and the format; `SET_LAND_VERSION`):
+A new game picks its seed from the reference's playtest list (`src/data/sets.mjs` `SET_SEEDS`, the 48 seeds of `prototypes/exploration/src/data/playtest-seeds.mjs` at `f901589`); his saves stand on seeds of that list. Every cell (16 x 20) of every one of them is baked by `tools/bake-all.sh <reference tree> [jobs]`, which runs `tools/bake-all.mjs` a seed at a time with the reference's own baker, into `baked/land/<version>/seeds/<seed>/` (version `f901589-2`: the reference commit and the format; `SET_LAND_VERSION`; `-2` added `grid.fits` and the manifest's `sides`, and `f901589-1` stays in the folder):
 
 | File | What |
 | --- | --- |
 | `realm.json` | The seed's realm, as `parity/bake-realm.mjs` writes it. |
-| `creatures.json` | The manifest: for each cell the reference makes a place of, `<id>: { cell, loika, ways }` (`tools/bake-creatures.mjs`). A cell not listed is a cell with no place; the page never asks for it. |
+| `creatures.json` | The manifest: for each cell the reference makes a place of, `<id>: { cell, loika, ways, sides }` (`tools/bake-creatures.mjs`). A cell not listed is a cell with no place; the page never asks for it. `sides` (land `f901589-2`): four codes, for N, S, W, E, of what the reference's own `crossReason(cell, dir, true)` answers on the page standing in the cell with every neighbour in range (`ex.range` raised) and no mibi along (table below). |
 | `places/<id>.json` | One baked place, as above. |
 | `stats.json` | The seed's cells baked, the cells the reference did not make (with why), bytes raw and gzip, the time. |
+
+The `sides` codes (`tools/bake-creatures.mjs` `SIDE_ANSWERS`; a bake stops on an answer with no code). The kind is the page's own `openingKind` for that answer:
+
+| Code | The page answers | Kind |
+| --- | --- | --- |
+| 0 | nothing (open) | open |
+| 1 | `More land · opens as you explore` (the map's edge with a region beyond) | range |
+| 2 | `Wide water · no way across` (the realm's coast) | closed |
+| 3 | `High cliffs · no way past` | closed |
+| 4 | `Cliff · too steep ...` (a cliff edge the walk grids do not cross; the tail, stairs seen, is play state and not kept) | closed |
+| 5 | `Fast water · needs a swimmer` | closed |
+| 6 | `Wide water · too deep to cross` | closed |
+| 7 | `Loose scree · needs a rambler` | gate (scree) |
+| 8 | `Earth bank · needs a digger` | gate (bank) |
+| 9 | `Muddy water · needs a rambler` | gate (mud) |
+
+Past the Probe's range is not a code: the bake raises the range, and the rewrite adds the range itself. Found on seed 64: codes 0, 1, 6, 7; the totals over the 48 seeds are in `runs/rewrite-d2-bake-1/final.md`.
 
 The land is not in git (about a gigabyte); `baked/land-summary.json` is (`node tools/land-summary.mjs`): seeds, cells, bytes, and one hash over every file, so `--check` tells a bake made again to be the same land. `tools/stage-web.sh` leaves `baked/land/` out of the staged page; `tools/deploy.sh` puts it on the host once in `/srv/companion-lvgl/land/<version>/` (rsync, compressed in transit, replaced whole per version) and each release's `baked/land` is a link to it, so the five releases kept do not carry five copies.
 

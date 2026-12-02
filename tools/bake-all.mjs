@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { openReference, bakePlace, placeFile } from './bake-place.mjs';
 import { open_harness, creatures_of, creatures_text } from './bake-creatures.mjs';
+import { SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const MAP_CELLS = 320;   // the realm is 16 x 20 cells (src/data/expedition.mjs)
@@ -21,7 +22,7 @@ function args(argv) {
     else throw new Error('unknown argument ' + argv[i]);
   }
   if (!a.ref || !(a.seed > 0)) throw new Error('--ref <reference tree> and --seed N are needed');
-  if (!a.out) a.out = join(ROOT, 'baked', 'land', 'f901589-1', 'seeds', String(a.seed));
+  if (!a.out) a.out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(a.seed));
   return a;
 }
 
@@ -36,6 +37,7 @@ const manifest = {};
 const failed = [];
 let raw = 0;
 let zipped = 0;
+const fit = { placesWithFit: 0, distinctFits: 0, rawBytes: 0, gzipBytes: 0 };   // what the fits (grid.fits) add: places with any fit, distinct fits, their bytes written whole
 for (let cell = 0; cell < MAP_CELLS; cell++) {
   let p;
   let text;
@@ -45,6 +47,13 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
     if (p.layoutDiffers.length) throw new Error('layout differs: ' + p.layoutDiffers.join(','));
     manifest[p.id] = creatures_of(page, a.seed, cell);
     text = placeFile(p);
+    if (p.grid.fits.list.length > 0) {
+      const f = JSON.stringify(p.grid.fits);
+      fit.placesWithFit += 1;
+      fit.distinctFits += p.grid.fits.list.length;
+      fit.rawBytes += Buffer.byteLength(f);
+      fit.gzipBytes += gzipSync(f).length;
+    }
   } catch (e) {
     failed.push({ cell: cell, why: String(e.message).slice(0, 120) });
     delete manifest[p ? p.id : ''];
@@ -56,5 +65,5 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
 }
 writeFileSync(join(a.out, 'creatures.json'), creatures_text(a.seed, manifest));
 const n = Object.keys(manifest).length;
-writeFileSync(join(a.out, 'stats.json'), JSON.stringify({ seed: a.seed, cells: MAP_CELLS, baked: n, failed: failed, rawBytes: raw, gzipBytes: zipped, ms: Date.now() - t0 }) + '\n');
+writeFileSync(join(a.out, 'stats.json'), JSON.stringify({ seed: a.seed, cells: MAP_CELLS, baked: n, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit, ms: Date.now() - t0 }) + '\n');
 console.log('seed ' + a.seed + ': ' + n + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms');
