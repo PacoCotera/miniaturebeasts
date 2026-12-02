@@ -15,6 +15,7 @@ export function piece_new() {
     at: new Int16Array(FEAT_MAX).fill(TURN_NONE),       // writer: piece_set_at. The action the cup was emptied at.
     took: new Int8Array(FEAT_MAX),                     // writer: piece_set_took. What was taken of a strike mark's Data.
     read: new Int16Array(FEAT_MAX).fill(TURN_NONE),     // writer: piece_set_read. The turn a strike mark was read whole.
+    struck: new Uint8Array(FEAT_MAX),                   // writer: piece_set_struck, piece_struck_clear. 1 for a stone a warned strike has charged on this expedition (the reference's live[key].struck).
     fresh_n: 0,                                         // writer: piece_fresh_add, piece_fresh_load. The fresh strike marks the place has kept, in the order they came.
     fresh_x: new Uint8Array(PIECE_FRESH_MAX),
     fresh_y: new Uint8Array(PIECE_FRESH_MAX),
@@ -36,6 +37,12 @@ export function piece_set_full(p, s, v) { p.full[s] = v; }
 export function piece_set_at(p, s, v) { p.at[s] = v; }
 export function piece_set_took(p, s, v) { p.took[s] = v; }
 export function piece_set_read(p, s, v) { p.read[s] = v; }
+export function piece_set_struck(p, s, v) { p.struck[s] = v; }
+
+// A new expedition: no stone of the place has been struck.
+export function piece_struck_clear(p) {
+  p.struck.fill(0);
+}
 
 // A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many as the list does (nothing changes).
 export function piece_fresh_add(p, x, y, born) {
@@ -108,6 +115,7 @@ const o_full = new Int8Array(FEAT_MAX);
 const o_at = new Int16Array(FEAT_MAX);
 const o_took = new Int8Array(FEAT_MAX);
 const o_read = new Int16Array(FEAT_MAX);
+const o_struck = new Uint8Array(FEAT_MAX);
 
 export function piece_old_keep(p) {
   o_ch.set(p.ch);
@@ -118,6 +126,7 @@ export function piece_old_keep(p) {
   o_at.set(p.at);
   o_took.set(p.took);
   o_read.set(p.read);
+  o_struck.set(p.struck);
 }
 
 // Place s of the new list takes the memory of place `from` of the old list, or the start values when `from` is -1.
@@ -130,4 +139,5 @@ export function piece_old_put(p, s, from) {
   p.at[s] = from >= 0 ? o_at[from] : TURN_NONE;
   p.took[s] = from >= 0 ? o_took[from] : 0;
   p.read[s] = from >= 0 ? o_read[from] : TURN_NONE;
+  p.struck[s] = from >= 0 ? o_struck[from] : 0;
 }

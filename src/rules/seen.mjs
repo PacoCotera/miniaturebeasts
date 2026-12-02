@@ -109,6 +109,16 @@ export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   return lifted;
 }
 
+// A strike's flash: the square of tiles within r of (cx, cy), lifted whole (the reference's liftSquare, index.html :1458). Returns the tiles newly lifted.
+export function seen_square_lift(g, lv, cx, cy, r) {
+  const grid = lv.grid;
+  let lifted = 0;
+  for (let y = Math.max(0, cy - r); y <= Math.min(grid.h - 1, cy + r); y++) {
+    for (let x = Math.max(0, cx - r); x <= Math.min(grid.w - 1, cx + r); x++) lifted += game_seen_lift(g, x, y);
+  }
+  return lifted;
+}
+
 // The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows), lifted when that place has it lifted. Off the map: under the veil.
 export function seen_next_door(g, lv, x, y) {
   const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;

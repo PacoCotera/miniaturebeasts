@@ -9,6 +9,7 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
+import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
 export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
@@ -17,15 +18,28 @@ export function press_action(g, lv, action, w = null, names = null) {   // w: th
   const days_before = g.days;
   if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   notes_begin(g);
+  action_run(g, lv, action, w);
+  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, names);
+  if (g.presses !== before) notes_end(g);
+}
+
+function action_run(g, lv, action, w) {
   if (action === ACT_UP) walk_press(g, lv, DIR_UP);
   else if (action === ACT_DOWN) walk_press(g, lv, DIR_DOWN);
   else if (action === ACT_LEFT) walk_press(g, lv, DIR_LEFT);
   else if (action === ACT_RIGHT) walk_press(g, lv, DIR_RIGHT);
   else if (action === ACT_CALL) call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
-  if (lv.cw && (g.spent !== spent_before || g.days !== days_before)) {
-    creatures_tick(g, lv, g.days !== days_before ? 1 : 0);
+}
+
+// An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that is due lands, the creatures turn, a new warned strike may be drawn,
+// the stray is rolled for the next action. `night` 1 when the day turned.
+function act_turn(g, lv, night, w, names) {
+  strike_land_place(g, lv);
+  if (lv.cw) {
+    creatures_tick(g, lv, night);
     if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
   }
-  if (g.presses !== before) notes_end(g);
+  strike_draw_place(g, lv);
+  strike_roll(g, 1);
 }

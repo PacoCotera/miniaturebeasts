@@ -4,6 +4,7 @@
 import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
 import { FIT_MAX, FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
 import { piece_old_keep, piece_old_put } from './pieces.mjs';
 
 // One fit of a place (docs/layout-fit.md): the set pieces as the level holds them (bushes and slabs first, then stones, cups and the cave's, then the strike marks), and the grid's other lists of that fit.
@@ -60,6 +61,12 @@ export function level_walks(lv, i) {
 // Does tile (x, y) stop a step on its own: ground that blocks, or a bush.
 export function level_solid(lv, x, y) {
   return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
+}
+
+// Is tile i sheltered from strikes (the reference's sheltered(): a cave, or the baked shelter mask: an overhang)? Trees are not. The mask is the baked grid's, read as `press` is; a fit of the place changes
+// the set pieces and their lists, never the grid's bytes, so it does not change the mask.
+export function level_sheltered(lv, i) {
+  return lv.ground === GROUND_CAVE || lv.grid.shelter[i] !== 0 ? 1 : 0;
 }
 
 // The kind of tile i as the page has it now: rock under a line, the baked kind elsewhere.

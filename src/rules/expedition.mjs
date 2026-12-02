@@ -18,6 +18,7 @@ import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
 import { weather_set_out } from './weather.mjs';
+import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { sight_call_reach } from '../state/read-sight.mjs';
 import { press_action } from './press.mjs';
@@ -109,6 +110,7 @@ function set_out(g, w) {
   game_set_cell(g, cell, world_slot(w, cell));
   game_cr_acts_clear(g);   // the expedition's action count starts at none
   weather_set_out(g, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
+  strike_set_out(g);   // no strike waits, no hit, no stone struck
   stones_set_out(g, w);   // the warm stones of the places in reach (rules/stones.mjs)
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
@@ -175,8 +177,10 @@ function cross_edge(g, w, dir) {
   game_set_last_dir(g, dir);
   game_set_cell(g, verdict.to, g.slot);
   game_map_been(g, verdict.to);
-  day_spend(g, left, COST_MAP_STEP);
+  day_spend(g, left, COST_MAP_STEP, 1);
+  strike_tick_map(g);
   map_sweep(g, verdict.to);
+  strike_roll(g, 0);
   arrive(g, w, verdict.land & 255, verdict.land >> 8, dir, along);
   game_emit(g, EV_CROSSED, from, g.cell);
 }

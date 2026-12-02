@@ -33,6 +33,10 @@ export const WORD_READ_MARK = ['+', ' Data'];
 export const WORD_PRESS_NO_ROOM = ['Essence ', ' of 20 · no room to press the fruit'];
 export const WORD_PRESS_LOST = 'Essence full (20 of 20) · the rest is lost';
 
+// A plate lost (index.html :1861-1862, and the 'shield' sign's line of src/data/field-lines.mjs): the first on an expedition says the sign's own line, a later one the second.
+export const WORD_PLATE_LOST_FIRST = 'Plate lost · lose them all and the Probe breaks';
+export const WORD_STRUCK_AGAIN = 'Struck again · a plate lost';
+
 // A take that did not fit whole, from a stone: the supply (data/hold-words.mjs WORD_MATS) between the halves.
 export const WORD_STONE_KEEPS = ['Your ', ' is full (20 of 20) · the stone keeps the rest'];
 

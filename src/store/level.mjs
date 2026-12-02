@@ -98,6 +98,7 @@ function veilable_make(grid, lv) {
 export function level_make(grid, blocked) {
   const lv = level_new(grid, blocked, GROUND_OF[grid.name] === undefined ? GROUND_MEADOW : GROUND_OF[grid.name]);
   if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);   // a grid made without raised land (a test's, or a place baked before raised land) has none
+  if (!grid.shelter) grid.shelter = new Uint8Array(grid.w * grid.h);   // a grid made by hand has no overhangs
   fits_make(grid, lv);
   veilable_make(grid, lv);
   return lv;

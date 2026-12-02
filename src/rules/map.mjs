@@ -7,6 +7,7 @@ import {
 } from '../state/game.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
+import { strike_tick_map, strike_roll } from './strike.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -63,7 +64,9 @@ export function map_step(g, w, dir) {
   game_set_last_dir(g, dir);
   game_set_cell(g, to, slot);   // the place he stands on at the map is the one the turn of a night reaches
   game_map_been(g, to);
-  day_spend(g, w.lv[here], COST_MAP_STEP);
+  day_spend(g, w.lv[here], COST_MAP_STEP, 1);
+  strike_tick_map(g);
   map_sweep(g, to);
+  strike_roll(g, 0);
   game_emit(g, EV_MAP_STEP, from, to);
 }

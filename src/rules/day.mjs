@@ -7,6 +7,7 @@ import {
 import { EV_PART } from '../data/codes.mjs';
 import { game_light_spend, game_emit, game_cr_act } from '../state/game.mjs';
 import { weather_act } from './weather.mjs';
+import { strike_land_stray } from './strike.mjs';
 import { night_dusk, night_fall } from './night.mjs';
 import { turn_pass } from './turn.mjs';
 import { day_part } from '../state/read-day.mjs';
@@ -30,10 +31,11 @@ export function day_level(spent) {
 }
 
 // An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and night say so, and on a fed day name her (rules/night.mjs).
-export function day_spend(g, lv, n) {
+export function day_spend(g, lv, n, on_map = 0) {   // on_map 1: a step of the map or a crossing (the reference's advance('map')), though `lv` is the place he left
   const before = day_part(g.spent);
   game_cr_act(g);   // the expedition's one action count (the reference's ex.actions++ in advance); the creatures' draws and the weather's read it
   game_light_spend(g, n);
+  strike_land_stray(g, lv, on_map);   // a stray rolled on the action before lands now, and no rain over him ends the pass's warning (:1748-1752)
   weather_act(g, g.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
   if (g.spent >= DAY_LIGHT) {
     turn_pass(g, lv);

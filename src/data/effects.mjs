@@ -7,6 +7,7 @@ import {
   EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP, EV_PUSHED, EV_TOOK_POD,
   EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT, EV_PRESSED,
+  EV_PLATE_LOST,
 } from './codes.mjs';
 
 // ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
@@ -118,6 +119,7 @@ export const EVENT_ROWS = [
   [EV_READ_MARK, SND_STRIKE, FXF_BURST | FXF_FLOAT, AT_FRONT],   // a strike mark read: fxJuice('strike')
   [EV_TOOK_TUFT, SND_TUFT, FXF_BURST | FXF_FLOAT, AT_FRONT],     // a tuft picked up: fxJuice('tuft')
   [EV_PRESSED, SND_PRESS, FXF_BURST | FXF_FLOAT, AT_FRONT],      // fruit pressed on a stone or tree: fxJuice('press'), the burst and the +N at the thing pressed on
+  [EV_PLATE_LOST, SND_NONE, 0, AT_NONE],      // a plate lost (shieldHit): no sound or burst of its own; the top bar blinks the plate's fill 700 ms (ui/screen.mjs) and the input stops a held walk and waits 250 ms (input/)
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).
