@@ -23,10 +23,11 @@ export function veil_cover_load(bytes) {
   return VEIL_OK;
 }
 
-export function veil_new() {
-  const eighths = 16 * MASK_W * MASK_H;
+// room_w, room_h: the most tiles the mask will hold (the walk's own size when none is given: the peek's window of nine places asks for more).
+export function veil_new(room_w = MASK_W, room_h = MASK_H) {
+  const eighths = 16 * room_w * room_h;
   return {
-    w: 0, h: 0, far: new Uint8Array(MASK_W * MASK_H), grid: new Uint8Array(eighths),
+    w: 0, h: 0, far: new Uint8Array(room_w * room_h), grid: new Uint8Array(eighths),
     hf: new Uint8Array(eighths), hc: new Uint8Array(eighths), core: new Uint8Array(eighths),
   };
 }
@@ -195,6 +196,19 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots)
       eighth_apply(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots);
     }
   }
+}
+
+// Whether pixel (u, v) of a picture drawn t px a tile (t a multiple of 4), whose corner is the mask's tile (0, 0), lies under the veil: the walk's eighths read at the size shown (the reference's applyLight
+// on a small picture: an eighth is t / 4 px and each of its pixels reads the cover table at the same share of the eighth).
+export function veil_far_small(m, t, u, v) {
+  const eb = t >> 2;
+  const ex = Math.floor(u / eb);
+  const ey = Math.floor(v / eb);
+  const mv = mask_at(m, ex, ey);
+  if (mv === 0) return 0;
+  if (mv === 511) return 1;
+  const k = Math.floor((v - ey * eb) * EIGHTH / eb) * EIGHTH + Math.floor((u - ex * eb) * EIGHTH / eb);
+  return cover[mv * EIGHTH_CELLS + k];
 }
 
 // Whether the tile (cx, cy) of the picture (the apron's tile 0 included) is under the veil: what stands on it is not drawn.

@@ -46,7 +46,13 @@ import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light t
 import { light_new, light_set } from './render/light.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
-import { screen_build, screen_show, screen_view_changed } from './ui/screen.mjs';
+import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root } from './ui/screen.mjs';
+import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { peek_new, peek_fill } from './rules/peek.mjs';
+import { wind_at } from './rules/wind.mjs';
+import { peek_line_build } from './ui/peek-line.mjs';
+import { WIND_DIRS } from './data/wind.mjs';
+import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -62,7 +68,8 @@ const status = status_new();
 let cams = [];
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
 let world_slot = -1;         // the place it holds, -1 for none
-const loaded = { places: [], set: null, art: null, hud: null, realm: null, strip: null, blocked: null, seeds: [] };
+const loaded = { places: [], set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [] };
+const peek_items = peek_new();   // what the peek marks: the things still to take in the place in play
 let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 let rec = null;
@@ -117,6 +124,20 @@ function pawn_foot() {
   return BAR_H + (game.y + APRON + 1) * TILE - cams[game.slot].y;
 }
 
+// The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
+function peek_redraw() {
+  peek_fill(peek_items, game, held.lv[game.slot]);
+  peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items);
+  screen_peek(status, wind_at(rec.seed, game.cell, status.part));
+}
+
+// The walk or the map in the view, with the screen's words.
+function world_redraw() {
+  if (game.phase === PHASE_PLACE) place_redraw();
+  else map_draw(view.pixels, loaded.realm, game, loaded.art);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() ? 0 : 1);
+}
+
 function view_redraw() {
   expedition_status(status, game, held);
   status.send = end_can_send(game);
@@ -140,10 +161,8 @@ function view_redraw() {
   }
   cargo_hide();
   end_case_hide();
-  if (game.phase === PHASE_PLACE && peeking) peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm);
-  else if (game.phase === PHASE_PLACE) place_redraw();
-  else map_draw(view.pixels, loaded.realm, game, loaded.art);
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() || peeking ? 0 : 1);
+  if (game.phase === PHASE_PLACE && peeking) peek_redraw();
+  else world_redraw();
   if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
 }
@@ -249,6 +268,9 @@ async function load_files() {
   const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
+  const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
+  if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
+  loaded.look = look;
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
   scene.hold_art = hold_art.art;
@@ -360,6 +382,7 @@ async function boot() {
   palette_set(loaded.art.palette);
   const hud = hud_images(module);
   screen_build(view.image, hud, day_images(module));
+  peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
   cargo_build(hud);
   menu_build();
   end_build(hud);

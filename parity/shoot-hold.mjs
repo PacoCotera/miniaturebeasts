@@ -17,7 +17,8 @@ const url = flag('--url');
 const name = flag('--name');
 const only = flag('--only');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const KEYS = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'c', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'c', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp'];
+const KEYS = flag('--keys') ? flag('--keys').split(',') : ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'c', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'c', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp'];
+const GAP = Number(flag('--gap') || 0);   // ms between keys on both pages (default: 250 on the rewrite, 420 on the reference); a longer gap keeps the reference's step animation from dropping a press
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const wait = (page, ms) => page.waitForTimeout(ms);
@@ -41,7 +42,12 @@ async function rewrite(base, label) {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
   await page.goto(base);
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
-  for (const k of ['Enter', 'Enter', ...KEYS]) { await page.keyboard.press(k); await wait(page, 250); }
+  for (const k of ['Enter', 'Enter', ...KEYS]) {
+    await page.keyboard.press(k); await wait(page, GAP || 250);
+    if (flag('--trace')) { const t = await page.evaluate(() => window.__mbw.look()); console.log(`rewrite ${k}: ${t.x},${t.y} why ${t.why} spent ${t.spent}`); }
+  }
+  const st = await page.evaluate(() => window.__mbw.look());
+  console.log(`rewrite: tile ${st.x},${st.y} seen ${st.seen.map((r) => r.toString(16)).join(' ')} calls ${st.calls} spent ${st.spent}`);
   await shoot(page, `${label}-walk.png`);
   await hold(page, `${label}-held.png`);
 }
@@ -57,7 +63,13 @@ async function reference(base, label) {
   }
   await page.evaluate(() => { const m = window.__mb; m.S.exp.storm = null; m.S.exp.hadStorm = false; m.enterPatch(); m.S.exp.fog = null; m.S.exp.storm = null; m.S.cr.length = 0; m.curLive().cr.length = 0; m.indexCreatures(); });
   await wait(page, 1200);
-  for (const k of KEYS) { await page.keyboard.press(k); await wait(page, 420); }
+  for (const k of KEYS) {
+    await page.keyboard.press(k); await wait(page, GAP || 420);
+    if (flag('--trace')) { const t = await page.evaluate(() => { const m = window.__mb, P = m.S.exp.patch; return { x: P.x, y: P.y, spent: m.S.day.spent }; }); console.log(`reference ${k}: ${t.x},${t.y} spent ${t.spent}`); }
+  }
+  const st = await page.evaluate(() => { const m = window.__mb, P = m.S.exp.patch; return { x: P.x, y: P.y, rows: (m.S.seen.tile[P.key] || []).slice(), calls: m.S.exp.stats.calls || 0, spent: m.S.day.spent, next: [-17, -16, -15, -1, 1, 15, 16, 17].map((d) => [196 + d, (m.S.seen.tile[String(196 + d)] || []).filter((r) => r).length]).filter((q) => q[1]) }; });
+  if (flag('--trace')) console.log('reference: neighbours with tiles lifted (cell, rows)', JSON.stringify(st.next));
+  console.log(`reference: tile ${st.x},${st.y} seen ${st.rows.map((r) => r.toString(16)).join(' ')} calls ${st.calls} spent ${st.spent}`);
   await shoot(page, `${label}-walk.png`);
   await hold(page, `${label}-held.png`);
 }

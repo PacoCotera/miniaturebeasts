@@ -11,6 +11,8 @@ import { MID } from './text.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
+import { peek_line_show } from './peek-line.mjs';
+import { WIND_NONE } from '../data/wind.mjs';
 import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
 } from './parts.mjs';
@@ -121,10 +123,20 @@ export function message_show(text, foot, band) {
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word, lower case. foot: the screen y of the foot of the explorer's tile, or a
 // -1 when he is not in a place. goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
+  peek_line_show(WIND_NONE);
   daystrip_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
   message_show(type_clean(lines_message(st, land)), foot, band);
+}
+
+// The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the wind): the top bar as it stands; wind: the heading (data/wind.mjs).
+export function screen_peek(st, wind) {
+  daystrip_show(st);
+  band_show(st, 0);
+  line_show(ui.row, '', '', false, [], '');
+  message_show('', -1, 0);
+  peek_line_show(wind);
 }
 
 // The screen object the other faces of the Companion (the Case) add their own objects to.
