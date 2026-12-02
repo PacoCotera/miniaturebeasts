@@ -10,6 +10,7 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
+import { day_part, day_night_close } from './day.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
 export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
@@ -17,10 +18,11 @@ export function press_action(g, lv, action, w = null, names = null) {   // w: th
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
   const days_before = g.days;
+  const part_before = day_part(g.spent);
   if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   notes_begin(g);
   action_run(g, lv, action, w);
-  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, names);
+  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, names, part_before);
   if (g.presses !== before) notes_end(g);
 }
 
@@ -36,8 +38,9 @@ function action_run(g, lv, action, w) {
 }
 
 // An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that is due lands, the creatures turn, a new warned strike may be drawn,
-// the stray is rolled for the next action. `night` 1 when the day turned.
-function act_turn(g, lv, night, w, names) {
+// the stray is rolled for the next action, the Probe goes dark, and last the clock: crossing into night closes the sleepers.
+// `night` 1 when the day turned.
+function act_turn(g, lv, night, w, names, part_before) {
   strike_land_place(g, lv);
   if (lv.cw) {
     creatures_tick(g, lv, night);
@@ -46,4 +49,5 @@ function act_turn(g, lv, night, w, names) {
   strike_draw_place(g, lv);
   strike_roll(g, 1);
   dark_check(g, lv, 0);   // no plates left at the end of the action: the Probe goes dark where he stands
+  day_night_close(g, lv, part_before);
 }

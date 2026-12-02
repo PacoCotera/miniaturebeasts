@@ -61,12 +61,19 @@ for (const path of replays) {
   const tally = { tile: 0, light: 0, days: 0, carry: 0, named: 0, fed: 0, pods: 0, cargo: 0, check: 0, who: 0, slept: 0, where: 0, where_all: 0, message: 0, message_n: 0, skipped: 0, busy: 0, closed: 0, woke: 0, took: 0, feeds: 0 };
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (!eq(named(), doc.start.named)) say('named at the start', -1, 'start', doc.start.named, named());
+  let habit = doc.start.cr.filter((c) => c.st === 'hab').map((c) => c.id);
   doc.steps.forEach((s, n) => {
     const before_pods = ground().length;
     const before_cargo = cargo().length;
     const before_fed = g.night.fed_n;
+    // a habit holds her still in the reference while it lasts through the press (or she closes in it); habits are a later step's,
+    // so the creatures' turn leaves her (the close comes after it, rewrite-night-order-1)
+    const held = habit.filter((id) => { const c = s.cr.find((q) => q.id === id); return !c || c.st === 'hab'; });
+    for (const id of held) g.night.eat[id] = 1;
     press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
-    const why = s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
+    for (const id of held) g.night.eat[id] = 0;
+    habit = s.cr.filter((c) => c.st === 'hab').map((c) => c.id);
+    const why =s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);
     if (g.days === s.days) tally.days += 1; else say('days passed', n, s.key, s.days, g.days);

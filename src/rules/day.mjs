@@ -45,5 +45,13 @@ export function day_spend(g, lv, n, on_map = 0) {   // on_map 1: a step of the m
   if (after === before) return;
   game_emit(g, EV_PART, after, g.spent);
   if (after === PART_DUSK) night_dusk(g, day_to_next(g.spent));
-  else if (after === PART_NIGHT) night_fall(g, lv, day_to_next(g.spent));
+  // a map action has no creatures' turn: the sleepers close at once; in a place the press closes them after it (day_night_close)
+  else if (after === PART_NIGHT && on_map) night_fall(g, lv, day_to_next(g.spent));
+}
+
+// The close of the sleepers on the action that crossed into night, after the place's creatures have turned (patchTick, then closeSleepers).
+// `part_before`: the part of the day before the action. Does nothing unless this action crossed into night without turning the day.
+export function day_night_close(g, lv, part_before) {
+  if (part_before === PART_NIGHT || g.spent >= DAY_LIGHT || day_part(g.spent) !== PART_NIGHT) return;
+  night_fall(g, lv, day_to_next(g.spent));
 }

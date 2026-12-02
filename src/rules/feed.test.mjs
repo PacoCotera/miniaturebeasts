@@ -187,9 +187,14 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
     const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
     const fed = () => { const out = []; for (let k = 0; k < g.night.fed_n; k++) out.push(String(g.night.fed_id[k])); return out.sort((a, b) => a - b); };
     assert.deepEqual(named(), doc.start.named, name + ' at the start');
+    let habit = doc.start.cr.filter((c) => c.st === 'hab').map((c) => c.id);
     doc.steps.forEach((s, n) => {
       const fed_before = g.night.fed_n;
+      // her bedding-down habit holds her still in the reference; habits are a later step's: the creatures' turn leaves her
+      for (const id of habit) g.night.eat[id] = 1;
       press_action(g, lv, keys_action(KEYS[s.key]), null, R);
+      for (const id of habit) g.night.eat[id] = 0;
+      habit = s.cr.filter((c) => c.st === 'hab').map((c) => c.id);
       const at = `${name} press ${n + 1} (${s.key})`;
       assert.deepEqual(named(), s.named, at + ': named');
       assert.deepEqual(fed(), s.fed, at + ': fed');

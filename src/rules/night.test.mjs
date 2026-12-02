@@ -3,13 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { creatures_enter } from './creatures.mjs';
+import { creatures_enter, creatures_tick } from './creatures.mjs';
 import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
 import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
-import { day_spend } from './day.mjs';
+import { day_spend, day_night_close } from './day.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
 import { night_fed_add, night_met_add } from '../state/night.mjs';
@@ -106,6 +106,8 @@ test('dusk on a fed day names her; at nightfall her token gives way to her pod o
   game_light_spend(g, PART_FROM[PART_NIGHT] - g.spent - 1);
   const before = game_here(g).cr_n;
   day_spend(g, lv, 1);
+  assert.equal(game_here(g).cr_n, before);              // in a place the press closes the sleepers, after the creatures' turn
+  day_night_close(g, lv, PART_DUSK);
   assert.equal(game_here(g).cr_n, before - 1);
   assert.equal(night_asleep(g, id), 1);
   assert.equal(game_here(g).pod.n, 1);
@@ -216,4 +218,55 @@ test('a fed Loika who has no name is not closed at nightfall and not counted as 
   night_fall(g, lv, 10);
   assert.equal(night_asleep(g, id), 1);
   assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
+});
+
+// The Loika's way to her bed at night: where she stands after each creatures' turn at light 550, from where `world()` puts her.
+function bed_way(i0) {
+  const { g, lv } = world();
+  const pl = game_here(g);
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  const way = [[pl.cr_x[i0], pl.cr_y[i0]]];
+  for (let k = 0; k < 40; k++) {
+    creatures_tick(g, lv, 0);
+    const p = [pl.cr_x[i0], pl.cr_y[i0]];
+    if (p[0] === way[way.length - 1][0] && p[1] === way[way.length - 1][1]) break;
+    way.push(p);
+  }
+  return way;
+}
+
+test('the action that crosses into night: her step to her bed comes first, then she closes, her pod on her bed', () => {
+  const way = bed_way(0);
+  assert.ok(way.length >= 2);
+  const bed = way[way.length - 1];
+  const { g, lv } = world();
+  const pl = game_here(g);
+  const id = pl.cr_id[0];
+  const from = way[way.length - 2];   // one step (two tiles) from her bed: closed first, she would lie there
+  pl.cr_x[0] = from[0];
+  pl.cr_y[0] = from[1];
+  fed(g, id);
+  game_set_pos(g, 2, 2);
+  game_light_spend(g, PART_FROM[PART_NIGHT] - 1);
+  press_action(g, lv, ACT_LEFT);
+  assert.equal(g.spent, PART_FROM[PART_NIGHT]);
+  assert.equal(night_asleep(g, id), 1);
+  assert.equal(pl.pod.n, 1);
+  assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
+});
+
+test('a Loika at her bed when the night comes closes where she stands, as before', () => {
+  const way = bed_way(0);
+  const bed = way[way.length - 1];
+  const { g, lv } = world();
+  const pl = game_here(g);
+  const id = pl.cr_id[0];
+  pl.cr_x[0] = bed[0];
+  pl.cr_y[0] = bed[1];
+  fed(g, id);
+  game_set_pos(g, 2, 2);
+  game_light_spend(g, PART_FROM[PART_NIGHT] - 1);
+  press_action(g, lv, ACT_LEFT);
+  assert.equal(night_asleep(g, id), 1);
+  assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
 });
