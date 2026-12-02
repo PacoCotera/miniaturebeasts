@@ -1,0 +1,51 @@
+// The Probe screen and her page: where each piece stands (the reference's drawProbe and drawHer, commit f901589, on its 450 x 600 screen) and the numbers they are built from. Plain numbers only.
+
+// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the rewrite does not play yet: its reach is the realm's).
+export const GROUND_TILE = 64;   // the view's ground is one 64 px tile laid over the view (the reference's viewBg)
+export const GRID_X = 160;
+export const GRID_Y = 66;
+export const GRID_DOT = 6;
+export const GRID_PITCH = 8;
+export const GRID_MAX = 9;
+export const DOT_HERE = 1;       // the cell he stands in (framed amber)
+export const DOT_EXPLORED = 2;   // explored: filled mint
+export const DOT_SHOWN = 4;      // the cell is in the reach and has a dot
+
+// The Shield: a plate is 24 x 40 at x = 24 + 30 i, y = 66, with a one pixel outline.
+export const PLATE_X = 24;
+export const PLATE_STEP = 30;
+export const PLATE_Y = 66;
+export const PLATE_W = 24;
+export const PLATE_H = 40;
+
+// The hold's slots and the Energy held.
+export const SLOT_X = 250;
+export const SLOT_STEP = 22;
+export const SLOT_Y = 76;
+export const ENERGY_X = 330;
+export const ENERGY_Y = 79;
+export const ENERGY_N_X = 350;
+export const ENERGY_N_Y = 77;
+
+// The signs met: 40 x 40 tiles, 46 apart, nine a row, four rows at most; the brackets stand 3 px outside the tile in focus.
+export const TILE_X0 = 21;
+export const TILE_Y0 = 230;
+export const TILE_PITCH = 46;
+export const TILE_COLS = 9;
+export const TILE_SHOWN = 36;
+export const TILE_SIZE = 40;
+
+// What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
+export const PRICE_TIER2_ENERGY = 12;
+export const PRICE_TIER2_DATA = 4;
+
+// The field guide's tokens stand 138 apart; three fit the screen.
+export const GUIDE_SHOWN = 3;
+export const GUIDE_STEP = 138;
+
+// The Probe's top bar: the free room ends where the day strip's frame begins less 8 (the reference's drawTop).
+export const PROBE_BAR_RIGHT = 312;
+
+// Her page: one page of the Log's frame for each Loika met.
+export const HER_NAME_X = 22;
+export const HER_NAME_Y = 74;

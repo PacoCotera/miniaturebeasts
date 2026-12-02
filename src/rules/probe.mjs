@@ -1,0 +1,89 @@
+// What the Probe screen says (the reference's drawProbe), as plain numbers: the Shield, the reach grid, the hold, the Energy, the price of the next tier, the signs met and the field guide. Reads the game and the
+// realm; writes only the caller's own record (made once with probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it.
+// Mid-expedition the Probe is as it set out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (rules/map.mjs reads the realm's range, the hold has two
+// places): the screen shows what the rewrite plays, and the tier word is the Station's.
+import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
+import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
+import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN } from '../data/probe.mjs';
+import { TILE_FLAG, TILE_COUNT } from '../data/probe-tiles.mjs';
+import { dock_on_exp } from './dock.mjs';
+import { realm_start_index } from '../state/realm.mjs';
+
+export function probe_new() {
+  return {
+    ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
+    side: 0, dot: new Uint8Array(GRID_MAX * GRID_MAX), total: 0, filled: 0,
+    sign_n: 0, sign: new Uint8Array(TILE_COUNT),
+    known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
+    tier_two: 0,
+  };
+}
+
+// The tier the expedition set out with, read from its Shield's plates; between expeditions the Station's.
+function tier_of(g) {
+  const d = g.dock;
+  if (dock_on_exp(g) === 0 || d.exp_smax === 0) return d.tier;
+  return d.exp_smax === TIER_SHIELD[TIER_MAX] ? TIER_MAX : 1;
+}
+
+// The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has explored (been there and walked a place there). With no expedition the whole
+// square is hollow.
+function grid_fill(out, g, realm, ex) {
+  const side = realm.range * 2 + 1;
+  out.side = side;
+  out.dot.fill(0);
+  out.total = 0;
+  out.filled = 0;
+  if (!ex) {
+    for (let i = 0; i < side * side; i++) out.dot[i] = DOT_SHOWN;
+    out.total = side * side;
+    return;
+  }
+  const at = realm_start_index(realm, g.start_cell);
+  if (at < 0) return;
+  const sx = (g.start_cell % MAP_W) - realm.range;
+  const sy = ((g.start_cell / MAP_W) | 0) - realm.range;
+  const base = at * REACH_MAX;
+  for (let k = 0; k < realm.reach_n[at]; k++) {
+    const cell = realm.reach[base + k];
+    const i = (cell % MAP_W) - sx;
+    const j = ((cell / MAP_W) | 0) - sy;
+    let bits = DOT_SHOWN;
+    if (cell === g.cell) bits |= DOT_HERE;
+    if (g.been[cell] !== 0 && g.place[cell].walked !== 0) { bits |= DOT_EXPLORED; out.filled += 1; }
+    out.dot[j * side + i] = bits;
+    out.total += 1;
+  }
+}
+
+// The signs he has met, in the order of the tile table. The rewrite meets the flag at set-out; the others come with the rules that show them.
+function signs_fill(out, g) {
+  out.sign_n = 0;
+  if (g.start_cell >= 0 && out.sign_n < TILE_SHOWN) { out.sign[out.sign_n] = TILE_FLAG; out.sign_n += 1; }
+}
+
+// g: the game; realm: state/realm.mjs's record. Fills out.
+export function probe_fill(out, g, realm) {
+  const d = g.dock;
+  const ex = dock_on_exp(g);
+  out.ex = ex;
+  out.tier = tier_of(g);
+  out.shield_max = ex && d.exp_smax > 0 ? d.exp_smax : TIER_SHIELD[out.tier];
+  out.shield = ex ? d.exp_shield : (d.probe_seen > 0 ? d.shield : out.shield_max);
+  out.hold = HOLD_PODS;
+  out.pod_n = g.hold.pod_n;
+  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = g.hold.pod_ground[i];
+  out.energy = g.hold.mat[MAT_E];
+  grid_fill(out, g, realm, ex);
+  signs_fill(out, g);
+  out.known_n = d.known_n < GUIDE_SHOWN ? d.known_n : GUIDE_SHOWN;
+  for (let i = 0; i < out.known_n; i++) out.known[i] = d.known[i];
+  out.tier_two = d.tier < TIER_MAX ? 1 : 0;
+}
+
+// The pad on the Probe: moves the focus over the signs in reading order (left and right one, up and down a row). Returns the new focus, or -1 when there is nowhere to go that way (the screen bumps).
+export function probe_focus_move(focus, count, per_row, dx, dy) {
+  const to = focus + dx + dy * per_row;
+  return to < 0 || to >= count ? -1 : to;
+}

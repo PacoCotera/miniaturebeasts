@@ -1,0 +1,179 @@
+// Her page (the reference's drawHer on faceFrame): one page of the Log's frame for each wild Loika met: the top bar with the face's title, the part of day and the battery, the tabs with the Log's open, the paper
+// page, her name and kind, her picture, when and where she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects are here; it reads the record
+// rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
+import { lv } from '../lvgl/lv.mjs';
+import { SCREEN_W, SCREEN_H, BAR_H, LINE_H } from '../data/walk.mjs';
+import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
+import { HUD_BATTERY } from '../data/hud.mjs';
+import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import {
+  FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
+  HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
+} from '../data/her.mjs';
+import {
+  WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
+  WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
+} from '../data/her-words.mjs';
+import { her_other } from '../rules/her.mjs';
+import { screen_root } from './screen.mjs';
+import {
+  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_BONE, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
+} from './parts.mjs';
+import { put, put_right } from './cargo.mjs';
+import { line_make, line_show } from './line.mjs';
+import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
+
+const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
+const TITLE_Y = 9;
+const PART_RIGHT = 404;
+const PART_PIC = 14;
+const KIND_ROOM = 430;
+const KIND_ROOM_MANY = 340;
+const POD_DOT = 14;
+
+const state = { open: 0, id: -1 };
+const ui = { root: 0, title: 0, part: 0, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, line: 0, row: null, art: null, part_pic: [], text: [], tab: [], tab_box: [] };
+
+// A panel as the reference's panel() cuts it: a filled box with its corners taken off.
+function panel_make(parent, x, y, w, h, colour) {
+  const box = rect_make(parent, x, y, w, h, colour);
+  lv.obj_set_style_radius(box, 2, 0);
+  return box;
+}
+
+// art: { day: [{ dsc }] by part, her: { dsc } } as images; hud: the top bar's pieces ({ dsc, w, h }).
+export function herpage_build(art, hud) {
+  const root = lv.obj_create(screen_root());
+  ui.root = root;
+  ui.art = art;
+  lv.obj_set_scrollable(root, 0);
+  lv.obj_set_size(root, SCREEN_W, SCREEN_H);
+  lv.obj_set_style_bg_color(root, lv.color_hex(COL_INK), 0);
+  lv.obj_set_style_bg_opa(root, lv.OPA_COVER, 0);
+  lv.obj_set_style_radius(root, 0, 0);
+  lv.obj_set_style_border_width(root, 0, 0);
+  lv.obj_set_style_pad_all(root, 0, 0);
+  rect_make(root, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
+  for (let i = 0; i < art.day.length; i++) ui.part_pic.push(image_make(root, art.day[i].dsc, 0, SCREEN_H));
+  image_make(root, hud[HUD_BATTERY].dsc, SCREEN_W - 6 - 27, 11);
+  let x = FACE_TAB_X;
+  for (let i = 0; i < TABS.length; i++) {
+    const w = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
+    ui.tab_box.push(panel_make(root, x, i === 0 ? 36 : 40, w, i === 0 ? 30 : 22, i === 0 ? COL_PAPER : COL_NIGHT));
+    const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
+    put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
+    ui.tab.push(label);
+    x += w + FACE_TAB_GAP;
+  }
+  panel_make(root, FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, COL_PAPER);
+  rect_make(root, FACE_PAGE_X, FACE_PAGE_Y + 4, 2, FACE_PAGE_H - 8, COL_SAND);
+  ui.name = type_label_make(root, COL_SOIL, TYPE_BIG);
+  ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
+  ui.rule = rect_make(root, 16, HER_RULE_Y, 418, 2, COL_CLAY);
+  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
+  for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
+  ui.dot = panel_make(root, 0, SCREEN_H, POD_DOT, POD_DOT, COL_CLAY);
+  lv.obj_set_style_radius(ui.dot, POD_DOT >> 1, 0);
+  ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
+  ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
+  ui.row = line_make(ui.line);
+  herpage_hide();
+}
+
+export function herpage_is_open() {
+  return state.open;
+}
+
+// Opens her page: the page of the Loika with this id (the reference's openHer).
+export function herpage_open(id) {
+  state.open = 1;
+  state.id = id;
+}
+
+export function herpage_close() {
+  state.open = 0;
+}
+
+export function herpage_id() {
+  return state.id;
+}
+
+// The pad on her page: ◀ ▶ turn to the other Loikas met (when more than one is). Returns 1 when the page turned.
+export function herpage_key(g, action) {
+  if (action !== ACT_LEFT && action !== ACT_RIGHT) return 0;
+  const to = her_other(g, state.id, action === ACT_RIGHT ? 1 : -1);
+  if (to === state.id) return 0;
+  state.id = to;
+  return 1;
+}
+
+export function herpage_hide() {
+  lv.obj_set_pos(ui.root, 0, SCREEN_H);
+}
+
+// Where from the flag, in the editor's words.
+function from_words(from) {
+  if (from === HER_FROM_FLAG) return WORD_HER_AT_FLAG;
+  const way = from === HER_FROM_NORTH ? 0 : from === HER_FROM_EAST ? 1 : from === HER_FROM_SOUTH ? 2 : 3;
+  return WORD_HER_WAYS[way] + WORD_HER_FROM_FLAG[0];
+}
+
+// The lines of her page that stand in the text column, in order: when she was met, where, her state.
+const lines = { n: 0, text: [] };
+function lines_fill(rec, land) {
+  lines.n = 0;
+  lines.text.length = 0;
+  if (rec.met === 1) {
+    lines.text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + (rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '') + WORD_PARTS[rec.part]);
+    lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[land[rec.cell]] + WORD_HER_MET[1] + from_words(rec.from));
+  }
+  if (rec.state === HER_STATE_FED) lines.text.push(WORD_HER_FED);
+  else if (rec.state === HER_STATE_ASLEEP) lines.text.push(WORD_HER_ASLEEP);
+  else if (rec.state === HER_STATE_CASE) lines.text.push(WORD_HER_IN_CASE);
+}
+
+function pod_words(pod) {
+  return WORD_HER_POD + (pod === HER_POD_BED ? WORD_HER_POD_BED : pod === HER_POD_CASE ? WORD_HER_IN_CASE : WORD_HER_HOME);
+}
+
+// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land; part: the part of day now (for the top bar).
+export function herpage_show(rec, land, part) {
+  lv.obj_set_pos(ui.root, 0, 0);
+  put(ui.title, WORD_FACE_LOG, 10, TITLE_Y);
+  const word = type_clean(WORD_PARTS[part]);
+  put(ui.part, word, PART_RIGHT - type_w(word, 0), TITLE_Y);
+  for (let i = 0; i < ui.part_pic.length; i++) lv.obj_set_pos(ui.part_pic[i], i === part ? PART_RIGHT - type_w(word, 0) - 20 : 0, i === part ? TITLE_Y : SCREEN_H);
+  const many = rec.n > 1;
+  const name = type_clean(loika_name(rec.id));
+  put(ui.name, type_clip(name, many ? HER_NAME_ROOM_MANY : HER_NAME_ROOM, 3), HER_NAME_X, HER_NAME_Y);
+  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', 430, many ? 80 : SCREEN_H, 2);
+  // her kind beside her name, or under it where the name is long
+  const kind = type_clean(WORD_HER_KIND);
+  const kx = HER_NAME_X + type_w(name, 0, 3) + 16;
+  const beside = kx + type_w(kind, 0) <= (many ? KIND_ROOM_MANY : KIND_ROOM);
+  let y = HER_TEXT_Y;
+  put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? 80 : y);
+  if (!beside) y += HER_LINE_H;
+  lines_fill(rec, land);
+  let k = 0;
+  for (let i = 0; i < lines.text.length; i++) {
+    const wrapped = type_wrap(type_clean(lines.text[i]), HER_TEXT_W, 3);
+    for (let j = 0; j < wrapped.length && k < HER_LINES_MAX; j++) { put(ui.text[k], wrapped[j], HER_TEXT_X, y); y += HER_LINE_H; k += 1; }
+  }
+  for (; k < HER_LINES_MAX; k++) put(ui.text[k], '', 0, SCREEN_H);
+  // her own pod, once she has made one: a clay dot and its line, below the picture
+  y = Math.max(214, y + 2);
+  if (rec.pod !== HER_POD_NONE) {
+    lv.obj_set_pos(ui.dot, 30 - (POD_DOT >> 1), y + 9 - (POD_DOT >> 1));
+    put(ui.pod, pod_words(rec.pod), 46, y);
+  } else {
+    lv.obj_set_pos(ui.dot, 0, SCREEN_H);
+    put(ui.pod, '', 0, SCREEN_H);
+  }
+  line_show(ui.row, '', type_clean(WORD_HER_BACK), false, many ? [type_clean(WORD_HER_OTHERS)] : [], '');
+}
+

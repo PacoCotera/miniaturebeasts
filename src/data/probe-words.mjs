@@ -1,0 +1,12 @@
+// The words of the Probe screen, as the reference writes them (index.html drawProbe, tuning.mjs PRICE; commit f901589). parity/check-probe-words.mjs finds each of them in the reference's text.
+export const WORD_PROBE = 'Probe';
+export const WORD_TIER = 'tier ';
+export const WORD_SHIELD = 'Shield';
+export const WORD_REACH = 'Reach';
+export const WORD_HOLD = 'Hold';
+export const WORD_EXPLORED = [' of ', ' explored'];                       // "<filled> of <total> explored"
+export const WORD_TIER_TWO = ['Tier 2 at the Station: ', ' Energy + ', ' Data'];   // with the two prices between
+export const WORD_SIGNS = 'Signs you’ve met';
+export const WORD_SIGNS_NONE = 'Signs you meet gather here';
+export const WORD_GUIDE = 'Field guide';
+export const WORD_GUIDE_NONE = 'No species identified yet';
