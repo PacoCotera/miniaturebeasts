@@ -179,7 +179,7 @@ Size: S under an hour, M a job, L more than one job. "Beside" says whether it ca
 
 # Review 2: names-1 and everything since Review 1, against the controls
 
-Architect's review, 2026-12-02. Read at commit `3fbe98c` (main, after rewrite-names-1 and rewrite-d1-pods-1), on a clean checkout. Since Review 1 (`ec333e7`) the repo grew by 23,558 lines in 406 files: steps 7 to 11c, the six fix jobs, the 48-seed bake, the names and the converter's pods. No code was changed by this review. Every `file:line` is at `3fbe98c`.
+Architect's review, 2026-12-02. Read at commit `3fbe98c` (main, after rewrite-names-1 and rewrite-d1-pods-1), on a clean checkout. Since Review 1 (`ec333e7`) the repo grew by 23,558 lines in 406 files: steps 7 to 11c, the six fix jobs, the 48-seed bake, the names and the converter's pods. No code was changed by this review. Every `file:line` is at `3fbe98c`. rewrite-d4-creatures-1 landed while this was read (`1a92b5f`; by its report 68 of 83 save replays whole, 11,287 presses): it is not reviewed here, and the figures below are from before it.
 
 ## In short
 
