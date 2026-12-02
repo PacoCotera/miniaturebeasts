@@ -1,5 +1,5 @@
 // Runs every tracked replay in parity/replays through the checker of its step, one process each, and prints a line a replay and the passes and fails.
-// usage: node parity/run-all.mjs [name-part ...]     only the replays whose file name holds one of the parts (none: all). Exit code 1 when any replay fails or has no checker.
+// usage: node parity/run-all.mjs [--played] [name-part ...]  (--played: then every played test, parity/run-played.mjs)   only the replays whose file name holds one of the parts (none: all). Exit code 1 when any replay fails or has no checker.
 // Other jobs: run it before every push, `node parity/run-all.mjs` (all) or with the parts of the replays of the module touched (`night`, `slab`, `loikas`, ...); a failure prints the checker's own words.
 // A replay a checker cannot play (the browser's) is listed under SKIPPED with its why, and is not counted.
 import { spawnSync } from 'node:child_process';
@@ -24,7 +24,8 @@ const BY_STEP = [
 // Replays the page plays, not a core checker: parity/play-9e.mjs (the staged Station) and the page's slab journey.
 const BROWSER = [['dock-', 'played in the browser by parity/play-9e.mjs'], ['slab-s1-c211-journey', 'the page plays it, no core checker']];
 
-const parts = process.argv.slice(2);
+const played = process.argv.includes('--played');   // after the replays, the played tests too (parity/run-played.mjs: headless Chromium, minutes)
+const parts = process.argv.slice(2).filter((a) => a !== '--played');
 const listed = spawnSync('git', ['-C', ROOT, 'ls-files', 'parity/replays'], { encoding: 'utf8' });
 const files = listed.stdout.split('\n').filter((f) => f.endsWith('.json') && (parts.length === 0 || parts.some((p) => f.includes(p)))).sort();
 
@@ -52,4 +53,6 @@ for (const rel of files) {
 for (const s of skipped) console.log(`SKIPPED ${s}`);
 console.log(`${pass} of ${pass + fail} replays pass, ${fail} fail, ${skipped.length} skipped`);
 if (failed.length > 0) console.log('failed: ' + failed.join(' '));
-process.exit(fail > 0 ? 1 : 0);
+let played_status = 0;
+if (played) played_status = spawnSync('node', ['parity/run-played.mjs'], { cwd: ROOT, stdio: 'inherit' }).status;
+process.exit(fail > 0 || played_status !== 0 ? 1 : 0);

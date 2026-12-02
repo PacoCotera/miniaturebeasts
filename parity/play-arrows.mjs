@@ -19,22 +19,22 @@ const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 
 const url = flag('--url');
 const stills = flag('--stills');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const wait = (page, ms) => page.waitForTimeout(ms);
+// The rewrite's page runs on Playwright's page clock (installed and paused once it is set up): its timers, frames and performance.now() move only when the test runs the clock, so the times the recorder reads
+// are the page's own, never the wall's. The reference's page runs on the wall (its own clock is not hooked), and is read only for what it steps on.
+const fake = new WeakSet();
+const wait = (page, ms) => (fake.has(page) ? page.clock.runFor(ms) : page.waitForTimeout(ms));
 const DIR = { ArrowUp: [0, -1, 0, 'up'], ArrowDown: [0, 1, 1, 'down'], ArrowLeft: [-1, 0, 2, 'left'], ArrowRight: [1, 0, 3, 'right'] };   // dx, dy, the rewrite's direction number, the reference's name
 const times = (n, k) => Array(n).fill(k);
-// cell 196 of seed 1, the start at tile (12, 25): the way is open up and left, and along the lines below; the prep keys are taps
-const OPEN = [
-  { key: 'ArrowUp', prep: [], from: [12, 25] },
-  { key: 'ArrowLeft', prep: [], from: [12, 25] },
-  { key: 'ArrowDown', prep: times(6, 'ArrowUp'), from: [12, 19] },
-  { key: 'ArrowRight', prep: times(6, 'ArrowLeft'), from: [6, 25] },
-];
-const BLOCKED = [   // the tile next to the one he stands on in the arrow's direction is blocked (a rock column, a bush, a rock bank, a rock)
-  { key: 'ArrowUp', prep: times(13, 'ArrowUp'), from: [12, 12] },
-  { key: 'ArrowRight', prep: times(2, 'ArrowRight'), from: [14, 25] },
-  { key: 'ArrowLeft', prep: [...times(8, 'ArrowUp'), ...times(6, 'ArrowLeft')], from: [6, 17] },
-  { key: 'ArrowDown', prep: ['ArrowDown', ...times(6, 'ArrowRight')], from: [18, 26] },
-];
+// The place: seed 1, cell 29, where the rewrite's new game starts (tile 12, 25) once the page's random is held at 0; the reference is set out on the same cell. The tiles the arrows are tried on are not fixed in
+// this file: plan() finds them on the rewrite by taps, as the page answers (why 0 open, 4 a tile that does not take him), and both pages are then held on the same ones. The prep keys are taps.
+const CELL = 29;
+const START = [12, 25];
+const WHY_OPEN = 0;
+const WHY_BLOCKED = 4;
+const OPEN = [];      // { key, prep, from }: four open tiles ahead
+const BLOCKED = [];   // { key, prep, from }: the tile next to the one he stands on in the arrow's direction does not take him
+const OPPOSITE = { ArrowUp: 'ArrowDown', ArrowDown: 'ArrowUp', ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
+let into_block = null;   // the up case's number of open tiles before its block, for the walk that ends in a peek
 const HOLD_OPEN_MS = 600;     // steps at 0, 230, 380 and 530 ms: four, the next at 680
 const HOLD_OPEN_REF_MS = 1200;   // the reference draws slowly in a headless browser, so each of its steps comes late: held longer, only the tiles it steps on are read (the same line, never past the open way)
 const HOLD_BLOCKED_MS = 1100; // refused at 0, waits 300, slides 250: out at 550
@@ -61,8 +61,12 @@ const RECORDER = `(read) => {
 async function openRewrite() {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { Math.random = () => 0; });   // the new game picks the first seed of its list (seed 1), and its start is CELL
+  await page.clock.install();
   await page.goto(base);
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
+  await page.clock.pauseAt(new Date(Date.now() + 1500));
+  fake.add(page);
   for (const k of ['Enter', 'Enter']) { await page.keyboard.press(k); await wait(page, 250); }
   await page.evaluate(() => window.__mbw.stand([]));   // her wild Loikas are not the matter here
   await page.evaluate(`(${RECORDER})(() => { const r = window.__mbw.look(); return [r.x, r.y, r.cell]; })`);
@@ -75,7 +79,7 @@ async function openReference() {
   await page.goto(`http://127.0.0.1:${refServer.address().port}/prototypes/exploration/index.html?seed=1`);
   await wait(page, 1500);
   for (let tries = 0; tries < 40; tries++) {
-    await page.evaluate(() => { window.__mb.startExpedition('weather', 196); });
+    await page.evaluate((cell) => { window.__mb.startExpedition('weather', cell); }, CELL);
     await wait(page, 1500);
     if (await page.evaluate(() => !!window.__mb.S.exp)) break;
   }
@@ -127,8 +131,8 @@ async function openCase(c) {
     await page.keyboard.up(c.key);
     await wait(page, 900);
   }));
-  const mineSteps = (await stepsOf(mine)).filter((r) => r[3] === 196);
-  const refSteps = (await stepsOf(ref)).filter((r) => r[3] === 196);
+  const mineSteps = (await stepsOf(mine)).filter((r) => r[3] === CELL);
+  const refSteps = (await stepsOf(ref)).filter((r) => r[3] === CELL);
   const line = (n) => Array.from({ length: n }, (_, i) => [c.from[0] + dx * (i + 1), c.from[1] + dy * (i + 1)]);
   same(`${c.key} open: the rewrite walks four tiles on, one step at once, then at 230 ms and every 150 ms`, line(4), mineSteps.map((r) => [r[1], r[2]]));
   const t = mineSteps.map((r) => r[0]);
@@ -172,18 +176,21 @@ async function padCase(c) {
   await wait(mine, HOLD_OPEN_MS);
   await mine.mouse.up();
   await wait(mine, 700);
-  const steps = (await stepsOf(mine)).filter((r) => r[3] === 196).map((r) => [r[1], r[2]]);
+  const steps = (await stepsOf(mine)).filter((r) => r[3] === CELL).map((r) => [r[1], r[2]]);
   same(`${c.key} on the pad: four tiles on while the button is down`, Array.from({ length: 4 }, (_, i) => [c.from[0] + dx * (i + 1), c.from[1] + dy * (i + 1)]), steps);
   await mine.context().close();
 }
 
 async function intoBlockCase() {
+  const up = BLOCKED.find((c) => c.key === 'ArrowUp');
+  if (!up) return;   // no refused tile up the column of this place: the case is not played, planned() says so
   const mine = await openRewrite();
+  for (const k of up.prep.filter((q) => q !== 'ArrowUp')) { await mine.keyboard.press(k); await wait(mine, 250); }   // to the lane of the case
   await rearm(mine);
   await mine.keyboard.down('ArrowUp');
-  await wait(mine, 3600);   // thirteen tiles up the open column take 0 + 230 + 12 x 150 = 2030 ms; then (12, 11) refuses it
+  await wait(mine, 230 + 150 * into_block + 1500);   // n tiles up the open column take 0 + 230 + (n - 1) x 150 ms; then the next refuses it
   const l = await mine.evaluate(() => window.__mbw.look());
-  same('up into a block: he walked on to the tile before it, and the view is slid up', [[12, 12], 0, 1024], [[l.x, l.y], l.pan_dir, l.pan]);
+  same('up into a block: he walked on to the tile before it, and the view is slid up', [up.from, 0, 1024], [[l.x, l.y], l.pan_dir, l.pan]);
   if (stills) await shoot(mine, 'rewrite-peek-up-from-walk.png');
   await mine.keyboard.up('ArrowUp');
   await wait(mine, 500);
@@ -191,7 +198,68 @@ async function intoBlockCase() {
   await mine.context().close();
 }
 
+// The taps of a key on a fresh rewrite page, as far as the way is open (at most max): how many steps it took, the tile it stands on and why the next tap was refused (the page's reason code).
+async function run(prep, key, max) {
+  const page = await openRewrite();
+  for (const k of prep) { await page.keyboard.press(k); await wait(page, 250); }
+  let n = 0;
+  let r = await page.evaluate(() => window.__mbw.look());
+  let at = [r.x, r.y];
+  const cell = r.cell;
+  let why = WHY_OPEN;
+  while (n < max) {
+    await page.keyboard.press(key);
+    await wait(page, 250);
+    r = await page.evaluate(() => window.__mbw.look());
+    if (r.cell !== cell) { why = 1; break; }   // out of the place: a crossing
+    why = r.why;
+    if (why !== WHY_OPEN) break;
+    n += 1;
+    at = [r.x, r.y];
+  }
+  const out = { n, at, why, cell };
+  await page.context().close();
+  return out;
+}
+
+// The cases of this place, found on the rewrite: for each arrow, the taps to the tile before the first one that is not open (a blocked case when that tile does not take him; a crossing out of the place is no peek),
+// and an open case where four tiles are open ahead (six before the block, or backed away from the start).
+async function plan() {
+  const notes = [];
+  for (const key of Object.keys(DIR)) {
+    const first = await run([], key, 40);
+    if (first.cell !== CELL) throw new Error(`the rewrite's new game is on cell ${first.cell}, not ${CELL}`);
+    if (first.why === WHY_BLOCKED) {
+      BLOCKED.push({ key, prep: times(first.n, key), from: first.at });
+      if (key === 'ArrowUp') into_block = first.n;
+    } else {   // along this line the way ends at the edge: try the lines beside it, a few tiles to each side
+      let found = null;
+      const sides = key === 'ArrowUp' || key === 'ArrowDown' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+      for (let off = 1; off <= 6 && !found; off++) {
+        for (const side of sides) {
+          const side_run = await run([], side, off);
+          if (side_run.n < off) continue;
+          const lane = await run(times(off, side), key, 40);
+          if (lane.why === WHY_BLOCKED && lane.n > 0) { found = { prep: [...times(off, side), ...times(lane.n, key)], from: lane.at }; break; }
+        }
+      }
+      if (found) BLOCKED.push({ key, ...found });
+      else notes.push(`${key}: ${first.n} open tiles, then ${first.why === 1 ? 'the edge' : 'reason ' + first.why}: no peek case in the lines beside it either`);
+      if (found && key === 'ArrowUp') into_block = found.prep.length - found.prep.filter((k) => k !== 'ArrowUp').length;
+    }
+    if (first.n >= 6) OPEN.push({ key, prep: times(first.n - 6, key), from: [first.at[0] - DIR[key][0] * 6, first.at[1] - DIR[key][1] * 6] });
+    else {
+      const back = await run([], OPPOSITE[key], 6);
+      if (back.n + first.n >= 4) OPEN.push({ key, prep: times(back.n, OPPOSITE[key]), from: back.at });
+      else notes.push(`${key}: no four open tiles ahead in this place: no open case`);
+    }
+  }
+  console.log(`planned on cell ${CELL}: open ${JSON.stringify(OPEN.map((c) => [c.key, c.from]))}; blocked ${JSON.stringify(BLOCKED.map((c) => [c.key, c.from]))}${notes.length ? '; ' + notes.join('; ') : ''}`);
+  check('the plan has at least one open case and one blocked case', OPEN.length > 0 && BLOCKED.length > 0, notes);
+}
+
 try {
+  await plan();
   for (const c of OPEN) await openCase(c);
   for (const c of BLOCKED) await blockedCase(c);
   for (const c of OPEN) await padCase(c);
