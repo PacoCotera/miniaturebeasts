@@ -1,0 +1,262 @@
+// Unit tests of rules/map.mjs on its own: the square the map lifts, the Probe's range, the start map's cursor and the step from cell to cell on the reach view. The cases are the first presses of the replay
+// parity/replays/expedition-s1-c196-map.json (recorded on the reference f901589) and the edges the module's code shows.
+// Run: node --test src/rules/map.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { edge_side_open } from './edge.mjs';
+import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
+import { world_new, world_add } from '../state/world.mjs';
+import { level_make } from '../store/level.mjs';
+import { json, start_world, start_game } from '../../parity/start.mjs';
+import { MAP_CELLS, MAP_W, MAP_H, PHASE_MAP } from '../data/expedition.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
+
+const REPLAY = new URL('../../parity/replays/expedition-s1-c196-map.json', import.meta.url).pathname;
+const KEY_DIR = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
+
+function cells_of(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) if (list[i]) out.push(i);
+  return out;
+}
+
+// The reference's set-out on cell `cell`: the game on the map there, the 3 x 3 square lifted, the cell been.
+function set_out(g, cell) {
+  game_set_out(g, cell);
+  game_set_cell(g, cell, g.slot);
+  game_set_phase(g, PHASE_MAP);
+  map_reveal_square(g, cell, 1);
+  game_map_been(g, cell);
+}
+
+const blocked = Uint8Array.from([0, 1]);
+function open_place(w, h) {
+  const grid = {
+    w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1),
+    steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
+  };
+  return level_make(grid, blocked);
+}
+
+// A small realm of the real size: every cell can be stood in, set out from cell 100, range 2.
+function realm_made() {
+  return {
+    land: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), island: new Uint8Array(MAP_CELLS), water: new Uint8Array(MAP_CELLS), blocks: new Uint8Array(MAP_CELLS * 16), fade: new Uint8Array(48),
+    range: 2, start_n: 3, start_cell: Int16Array.from([100, 101, 120, -1, -1, -1, -1, -1]), reach: new Int16Array(8 * 25).fill(-1), reach_n: new Uint8Array(8), named: new Int16Array(64).fill(-1), named_n: new Uint8Array(8),
+  };
+}
+
+test('replay: the first press right from the start (cell 196) goes to 197 for the map step\'s light, lifts the 5 x 5 square round it and marks it been', () => {
+  const doc = json(REPLAY);
+  const w = start_world(doc.chain);
+  const g = start_game(doc);
+  set_out(g, doc.start);
+  assert.deepEqual(cells_of(g.rev), doc.first.revCells);        // the set-out's square, as the reference lifted it
+  const s = doc.steps[0];
+  const spent = g.spent;
+  map_step(g, w, KEY_DIR[s.key]);
+  assert.equal(g.cell, s.pos);
+  assert.equal(g.spent - spent, s.cost);
+  assert.equal(s.cost, COST_MAP_STEP);
+  assert.deepEqual(cells_of(g.rev), s.revCells);
+  assert.deepEqual(cells_of(g.been), s.been);
+  assert.equal(g.facing, DIR_RIGHT);
+  assert.equal(g.last_dir, DIR_RIGHT);
+  assert.equal(g.ev_kind[0], EV_MAP_STEP);
+  assert.equal(g.ev_a[0], 196);
+  assert.equal(g.ev_b[0], 197);
+});
+
+test('replay: right, left, left walks 196 to 197, back to 196 and on to 195, each for the same light, the squares and the been cells as the reference', () => {
+  const doc = json(REPLAY);
+  const w = start_world(doc.chain);
+  const g = start_game(doc);
+  set_out(g, doc.start);
+  for (let i = 0; i < 3; i++) {
+    const s = doc.steps[i];
+    const spent = g.spent;
+    map_step(g, w, KEY_DIR[s.key]);
+    assert.equal(g.cell, s.pos, 'cell of press ' + (i + 1));
+    assert.equal(g.spent - spent, s.cost, 'light of press ' + (i + 1));
+    assert.deepEqual(cells_of(g.rev), s.revCells, 'square of press ' + (i + 1));
+    assert.deepEqual(cells_of(g.been), s.been, 'been of press ' + (i + 1));
+    assert.equal(g.msg_kind, 0, 'no words for press ' + (i + 1));
+  }
+});
+
+test('replay: a step the day would not give light for still goes, and every press counts', () => {
+  const doc = json(REPLAY);
+  const w = start_world(doc.chain);
+  const g = start_game(doc);
+  set_out(g, doc.start);
+  const presses = g.presses;
+  map_step(g, w, DIR_LEFT);
+  assert.equal(g.presses, presses + 1);
+  assert.equal(g.cell, 195);
+});
+
+test('a reveal lifts the square of radius r round a cell and says how many cells were new', () => {
+  const g = game_new();
+  const cell = 5 * MAP_W + 5;
+  assert.equal(map_reveal_square(g, cell, 1), 9);
+  assert.equal(map_reveal_square(g, cell, 1), 0);        // nothing new the second time
+  assert.equal(map_reveal_square(g, cell, 2), 16);       // the 5 x 5 square less the 3 x 3 already lifted
+  assert.equal(map_reveal_square(g, cell, 0), 0);        // a radius of none lifts only the cell, already lifted
+  assert.equal(cells_of(g.rev).length, 25);
+});
+
+test('a reveal at the map\'s corner and edges lifts only the cells the map has', () => {
+  const g = game_new();
+  assert.equal(map_reveal_square(g, 0, 2), 9);            // the top left corner: 3 x 3 of the 5 x 5
+  assert.equal(g.rev[0], 1);
+  assert.equal(g.rev[2 * MAP_W + 2], 1);
+  assert.equal(g.rev[3], 0);
+  const last = MAP_W * MAP_H - 1;
+  assert.equal(map_reveal_square(g, last, 1), 4);         // the bottom right corner
+  assert.equal(g.rev[last], 1);
+  assert.equal(g.rev[last - MAP_W - 1], 1);
+  const east = 10 * MAP_W + (MAP_W - 1);
+  assert.equal(map_reveal_square(g, east, 1), 6);         // the east edge does not wrap onto the next row
+  assert.equal(g.rev[10 * MAP_W], 0);
+  assert.equal(g.rev[11 * MAP_W], 0);
+});
+
+test('a sweep is the 5 x 5 square round the cell', () => {
+  const g = game_new();
+  map_sweep(g, 8 * MAP_W + 8);
+  assert.equal(cells_of(g.rev).length, 25);
+  assert.equal(g.rev[6 * MAP_W + 6], 1);
+  assert.equal(g.rev[10 * MAP_W + 10], 1);
+  assert.equal(g.rev[5 * MAP_W + 8], 0);
+  assert.equal(g.rev[8 * MAP_W + 11], 0);
+});
+
+test('in range: a cell within the range of the start, on the larger of the two distances, and not one cell past it', () => {
+  const g = game_new();
+  const realm = realm_made();
+  g.start_cell = 10 * MAP_W + 10;
+  assert.equal(map_in_range(g, realm, g.start_cell), 1);
+  assert.equal(map_in_range(g, realm, 12 * MAP_W + 12), 1);   // the corner of the square of two
+  assert.equal(map_in_range(g, realm, 8 * MAP_W + 9), 1);
+  assert.equal(map_in_range(g, realm, 10 * MAP_W + 13), 0);   // three along the row
+  assert.equal(map_in_range(g, realm, 13 * MAP_W + 10), 0);
+  assert.equal(map_in_range(g, realm, 13 * MAP_W + 13), 0);
+  realm.range = 0;
+  assert.equal(map_in_range(g, realm, g.start_cell), 1);
+  assert.equal(map_in_range(g, realm, g.start_cell + 1), 0);
+});
+
+test('the start map\'s cursor: right and down go to the next start, left and up to the one before, round the ends', () => {
+  const g = game_new();
+  const realm = realm_made();
+  game_set_cursor(g, 100);
+  map_cursor_move(g, realm, DIR_RIGHT);
+  assert.equal(g.cursor, 101);
+  map_cursor_move(g, realm, DIR_DOWN);
+  assert.equal(g.cursor, 120);
+  map_cursor_move(g, realm, DIR_RIGHT);                       // past the last: round to the first
+  assert.equal(g.cursor, 100);
+  map_cursor_move(g, realm, DIR_LEFT);                        // before the first: round to the last
+  assert.equal(g.cursor, 120);
+  map_cursor_move(g, realm, DIR_UP);
+  assert.equal(g.cursor, 101);
+});
+
+test('a cursor on a cell that is no start place (index -1, never made by the game) moves as index -1: right to the first start, left to the one before the last', () => {
+  const g = game_new();
+  const realm = realm_made();
+  game_set_cursor(g, 7);
+  map_cursor_move(g, realm, DIR_RIGHT);
+  assert.equal(g.cursor, 100);
+  game_set_cursor(g, 7);
+  map_cursor_move(g, realm, DIR_LEFT);
+  assert.equal(g.cursor, 101);
+});
+
+test('a step toward the map\'s edge costs nothing, says nothing and changes nothing but the press count and the facing', () => {
+  const w = world_new(realm_made());
+  world_add(w, 0, open_place(12, 10), 'meadow');
+  const g = game_new();
+  g.start_cell = 0;
+  set_out(g, 0);
+  const spent = g.spent;
+  const presses = g.presses;
+  map_step(g, w, DIR_UP);
+  assert.equal(g.cell, 0);
+  assert.equal(g.spent, spent);
+  assert.equal(g.presses, presses + 1);
+  assert.equal(g.facing, DIR_UP);
+  assert.equal(g.msg_kind, 0);
+  assert.equal(g.ev_kind[0], 0);
+  map_step(g, w, DIR_LEFT);
+  assert.equal(g.cell, 0);
+});
+
+test('a step past the Probe\'s range says the range line, costs nothing and lifts nothing', () => {
+  const w = world_new(realm_made());
+  for (const c of [100, 101, 102, 103]) world_add(w, c, open_place(12, 10), 'meadow');
+  const g = game_new();
+  g.start_cell = 100;
+  set_out(g, 100);
+  map_step(g, w, DIR_RIGHT);
+  map_step(g, w, DIR_RIGHT);
+  assert.equal(g.cell, 102);
+  const spent = g.spent;
+  const lifted = cells_of(g.rev).length;
+  map_step(g, w, DIR_RIGHT);
+  assert.equal(g.cell, 102);
+  assert.equal(g.msg_kind, MSG_RANGE);
+  assert.equal(g.spent, spent);
+  assert.equal(cells_of(g.rev).length, lifted);
+});
+
+test('a step onto land the game does not hold lifts that cell and says it is not aboard, for no light', () => {
+  const w = world_new(realm_made());
+  world_add(w, 100, open_place(12, 10), 'meadow');
+  const g = game_new();
+  g.start_cell = 100;
+  set_out(g, 100);
+  const spent = g.spent;
+  assert.equal(g.rev[101], 1);                                // the set-out's square already holds it: take a cell the square does not
+  map_step(g, w, DIR_DOWN);
+  assert.equal(g.cell, 100);
+  assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  assert.equal(g.rev[100 + MAP_W], 1);
+  assert.equal(g.spent, spent);
+  assert.equal(g.been[100 + MAP_W], 0);
+});
+
+test('a step across a side that does not open says the cross-steep line, lifts the cell next door and stays', () => {
+  const w = world_new(realm_made());
+  const closed = open_place(12, 10);
+  closed.grid.tiles.fill(1);                                  // every tile of kind 1 blocks: no side opens
+  world_add(w, 100, closed, 'meadow');
+  world_add(w, 101, open_place(12, 10), 'meadow');
+  const g = game_new();
+  g.start_cell = 100;
+  set_out(g, 100);
+  assert.equal(edge_side_open(closed, w.lv[101], DIR_RIGHT), 0);
+  const spent = g.spent;
+  map_step(g, w, DIR_RIGHT);
+  assert.equal(g.cell, 100);
+  assert.equal(g.msg_kind, MSG_CROSS_STEEP);
+  assert.equal(g.spent, spent);
+  assert.equal(g.rev[101], 1);
+});
+
+test('every step clears the last press\'s events and words first', () => {
+  const w = world_new(realm_made());
+  for (const c of [100, 101]) world_add(w, c, open_place(12, 10), 'meadow');
+  const g = game_new();
+  g.start_cell = 100;
+  set_out(g, 100);
+  map_step(g, w, DIR_DOWN);                                   // refused, words set
+  assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  map_step(g, w, DIR_RIGHT);                                  // goes: the words are gone
+  assert.equal(g.msg_kind, 0);
+  assert.equal(g.cell, 101);
+  assert.equal(g.ev_kind[0], EV_MAP_STEP);
+});
