@@ -44,7 +44,18 @@ const wanted = new Set([...own, ...[...own].map(dusk_of), ...[...own].map(night_
 // They are written with the picture and put on the palette when it loads: { index, colour }.
 const set_palette = JSON.parse(readFileSync(join(a.out, 'tiles', 'ninja-test.json'), 'utf8')).palette;
 const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.get(k)));   // a number that holds one of her colours already (a free number can be one of her night colours)
-const open_slots = free_slots().filter((i) => i >= 48 && palette[i] === set_palette[i - 48] && !in_use.has(i)).reverse();
+const candidates = free_slots().filter((i) => i >= 48 && palette[i] === set_palette[i - 48] && !in_use.has(i));
+// The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is such a target is on the view in the dark, so her colour must never take it.
+const light = JSON.parse(readFileSync(join(a.out, 'light.json'), 'utf8'));
+const is_candidate = new Set(candidates);
+const sent_to = new Set();
+for (let c = 1; c < 256; c++) {
+  if (is_candidate.has(c)) continue;
+  for (const name of ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2']) sent_to.add(light[name][c]);
+  sent_to.add(light.dark[light.night[c]]);
+  sent_to.add(light.dark[light.dusk[c]]);
+}
+const open_slots = candidates.filter((i) => !sent_to.has(i)).reverse();
 const missing = [...wanted].filter((k) => !exact.has(k));
 if (missing.length > open_slots.length) throw new Error('the Loika has ' + missing.length + ' colours the palette lacks and only ' + open_slots.length + ' numbers are free');
 const extra = missing.sort((x, y) => y - x).map((colour, n) => ({ index: open_slots[n], colour }));
