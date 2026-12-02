@@ -76,6 +76,8 @@ try {
   await rw.waitForTimeout(200);
   await rw.keyboard.press('Enter');
   await rw.waitForTimeout(400);
+  await rw.evaluate(() => window.__mbw.stand([]));   // the reference's still has no creatures (S.cr and the place's cr emptied above): the rewrite's has none either
+  await rw.waitForTimeout(2400);   // the place's name in the message line runs out after 2000 ms, as the reference's still is taken long after its entry
   const first = await rw.evaluate(() => window.__mbw.look());
   console.log('rewrite starts at cell', first.cell, 'tile', first.x, first.y, 'spent', first.spent);
   let spent = first.spent;
