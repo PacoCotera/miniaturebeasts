@@ -48,5 +48,11 @@ Built in rewrite-weather-fog-1 (weather part 2): in the fog bank he sees 4 tiles
 - **A Loika in the bank** (`:3161`, `:3673`, `:3684`, `:3691`, `:3720`: she takes fruit whatever her ease, a creeping step is not noticed): the rewrite has no ease yet. In the replays with the bank laid over him, bug-20 still differs from press 14 (a Loika's habit lifts tiles round her), as it does with no bank.
 - **Dew cups filling in the bank** (`:3366`): rewrite-cups-tufts-1.
 - **The map's signs hidden in the bank** (`:5117`): the rewrite's map shows none.
-- **The look and the wait's words** (the fog's dark land, the puffs, the map's bank, what a wait says of the fog): rewrite-weather-look-1.
+- **The look** (the fog's dark land, the puffs, the map's bank): rewrite-weather-look-1.
 - **A glowing partner** (sight 6, the Call's own reach): no partner walks along in the rewrite; left out.
+
+Built in rewrite-weather-words-1 (weather part 4, the words): a wait in a place says what the storm and the fog bank did (`rules/wait-words.mjs`, `data/wait-words.mjs`, `ui/wait-lines.mjs`): "The storm has passed", "The rain sets in", "The storm moves east|west", "The storm moves off east|west", "The rain eases", "The storm creeps east|west", "The fog bank rolls in", "The fog bank drifts off", the parts joined by " · ", and "Nothing is moving here" only when none of them applies and the action made no note. What is not said yet, each with its cause:
+- **"The rain eases for a moment"** (`:3363`): the reference keeps `live.rainOn` per place, set at each action in that place and kept while he is away; one action back in the band does not answer it (he may come back to a place after other actions elsewhere, and a new place starts at 0). It needs a kept byte in the place's record, so it waits for the save (after rewrite-creature-record-1 and rewrite-ram-places-1).
+- **The map's wait and the fog line on the map** ("the fog bank drifts <way>"): the map has no wait.
+- **The cups' part** ("dew gathers in a cup") and **the creatures' parts**: their jobs add codes to `data/wait-words.mjs` and call `wait_words_add` in `rules/wait-words.mjs`.
+- **The turn's "A storm charged stones ..."** (`:4121-4124`): waits for the turn's lines and rewrite-stones-1's charged stones. The signs are not built.

@@ -4,7 +4,7 @@
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
 // "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
@@ -14,6 +14,7 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, g
 import { level_kind, level_walks } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
+import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 import { idle_lead } from './idle-lead.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
 
@@ -139,8 +140,10 @@ function idle_still(g, lv) {
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
+  wait_words_before(g);
   day_spend(g, lv, COST_WAIT);
-  if (g.note_n === 0) game_note_add(g, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 0);   // notes that waited from the press before count: they are said first
+  if (wait_words_diff(g) > 0) game_note_add(g, MSG_WAIT_WORDS, wait_words_pack(0), wait_words_pack(1), NOTE_PRI_QUIET, 0);   // what changed is said whatever else waits
+  else if (g.note_n === 0) game_note_add(g, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 0);   // notes that waited from the press before count: they are said first
 }
 
 // Turning to face a thing: only his facing changes; no light is spent, and the box is cleared as after any act.

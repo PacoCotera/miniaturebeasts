@@ -132,4 +132,5 @@ export const MSG_BLOCK_WADE = 44;     // "Muddy water · needs a rambler"
 export const MSG_BLOCK_SCREE = 45;    // "Loose scree · needs a rambler"
 export const MSG_BLOCK_BANK = 46;     // "Earth bank · needs a digger"
 export const MSG_PRESS_BUMP = 47;     // "Press fruit on a stone or tree · or put it down"
-export const MSG_COUNT = 48;
+export const MSG_WAIT_WORDS = 48;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
+export const MSG_COUNT = 49;
