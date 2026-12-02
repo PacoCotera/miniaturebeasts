@@ -2,7 +2,7 @@
 // so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
-import { migrate_2_to_3, migrate_3_to_4, migrate_4_to_5, migrate_5_to_6, migrate_6_to_7, migrate_7_to_8 } from './migrate.mjs';
+import { migrate_2_to_3, migrate_3_to_4, migrate_4_to_5, migrate_5_to_6, migrate_6_to_7, migrate_7_to_8, migrate_8_to_9 } from './migrate.mjs';
 
 function is_list(v) {
   return Array.isArray(v) || ArrayBuffer.isView(v);
@@ -68,7 +68,8 @@ export function codec_read(text) {
   if (doc.format < 5) migrate_4_to_5(rec);   // a pod's part of day starts unknown and its place is its ground
   if (doc.format < 6) migrate_5_to_6(rec);   // a place's creatures start idle, none hidden or gone, and no place is kept as made from a save's list
   if (doc.format < 7) migrate_6_to_7(rec);   // the weather starts with no band, no bank, nothing marked and no anchor
-  if (doc.format < SAVE_FORMAT) migrate_7_to_8(rec);   // a place's next fruit id starts at 0: it goes on after the largest it holds
+  if (doc.format < 8) migrate_7_to_8(rec);   // a place's next fruit id starts at 0: it goes on after the largest it holds
+  if (doc.format < SAVE_FORMAT) migrate_8_to_9(rec);   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
   out.record = rec;
   return out;
 }

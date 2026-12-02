@@ -19,6 +19,7 @@ import { load_place_pods, write_place_pods, load_crate, write_crate } from './re
 import { load_dock, write_dock } from './restore-dock.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
 import { load_fruit, write_fruit } from './restore-fruit.mjs';
+import { load_pieces, write_pieces } from './restore-pieces.mjs';
 
 const BARE_BUSH = 98;   // the letter b: the old save's id of a bush
 
@@ -238,6 +239,7 @@ export function restore_load(rec, g, w) {
   load_dock(rec, g);
   load_weather(rec, g);
   load_fruit(rec, g);
+  load_pieces(rec, g, w);
   return load_screen(rec, g, w, phase_of(rec));
 }
 
@@ -467,4 +469,5 @@ export function restore_write(rec, g, w) {
   write_dock(rec, g);
   write_weather(rec, g);
   write_fruit(rec, g);
+  write_pieces(rec, g, w);
 }

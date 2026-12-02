@@ -2,7 +2,8 @@
 // save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE } from '../data/creatures.mjs';
-import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_group } from './scan.mjs';
+import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
+import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
@@ -118,7 +119,11 @@ export function map_cells(sc, rec, cells) {
     const cell = cell_of_key(places[i]);
     if (cell < 0) { scan_add(sc, 'cells{} (a key that is not a place cell)', 1); continue; }
     const feats = cells[places[i]], ids = Object.keys(feats);
-    for (let j = 0; j < ids.length; j++) if (feats[ids[j]] && feats[ids[j]].bare) map_bare_one(sc, rec, cell, ids[j]);
-    scan_group(sc, 'cells{}{}', feats, ['bare']);
+    for (let j = 0; j < ids.length; j++) {
+      const st = feats[ids[j]];
+      if (st && st.bare) map_bare_one(sc, rec, cell, ids[j]);
+      if (piece_id_kind(ids[j]) !== 0) pieces_entry(sc, rec, cell, ids[j], st);   // a stone's, a cup's or a mark's state (convert_pieces.mjs)
+      else if (st !== null && typeof st === 'object') scan_keys(sc, 'cells{}{}', st, ['bare']);
+    }
   }
 }

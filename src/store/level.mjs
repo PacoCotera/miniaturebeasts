@@ -18,12 +18,22 @@ function feat_put(e, n, kind, f) {
   e.feat_id[n] = id_number(f.id);
   e.feat_x[n] = f.x;
   e.feat_y[n] = f.y;
-  e.feat_under[n] = kind === FEAT_SLAB ? (UNDER_OF[f.under] || UNDER_NONE) : UNDER_NONE;
-  e.feat_ch[n] = kind === FEAT_STONE ? f.ch || 0 : 0;
-  e.feat_full[n] = kind === FEAT_CUP && f.full ? 1 : 0;
-  e.feat_hollow[n] = kind === FEAT_CUP && f.hollow ? 1 : 0;
-  e.feat_glass[n] = kind === FEAT_MARK && f.glass ? 1 : 0;
-  e.feat_age[n] = kind === FEAT_MARK ? f.age : 0;
+  if (kind === FEAT_SLAB) e.feat_under[n] = UNDER_OF[f.under] || UNDER_NONE;
+  else if (kind === FEAT_STONE) e.feat_ch[n] = f.ch || 0;
+  else if (kind === FEAT_CUP) cup_put(e, n, f);
+  else if (kind === FEAT_MARK) mark_put(e, n, f);
+}
+
+// What a cup was made as: full, and hollow (a baked cup may have no `hollow`).
+function cup_put(e, n, f) {
+  e.feat_full[n] = Number(Boolean(f.full));
+  e.feat_hollow[n] = Number(Boolean(f.hollow));
+}
+
+// What a baked strike mark was made as: its age in world turns, and whether it is glass.
+function mark_put(e, n, f) {
+  e.feat_glass[n] = Number(Boolean(f.glass));
+  e.feat_age[n] = f.age;
 }
 
 // The pieces of a fit in the order the lists keep: the bushes and slabs, then the stones, cups and the cave's, each in the baked order, then the strike marks. The bushes and slabs take the places they always took

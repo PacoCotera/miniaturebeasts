@@ -15,6 +15,7 @@ export const WARM_PLACE_MAX = 8;     // the stones of one place warm this turn: 
 
 // What a save keeps (store/save/record.mjs): the state entries of the places' pieces by cell, kind and number, the tufts, and the warm stones of the expedition (cell and number).
 export const PIECE_SAVE_MAX = 512;
+export const FRESH_SAVE_MAX = 128;   // fresh strike marks the places keep, all together (a place holds PIECE_FRESH_MAX)
 export const TUFT_SAVE_MAX = 64;
 export const WARM_MAX = 16;          // pairs of cell and number in the save (the reference holds 6 to 8)
 

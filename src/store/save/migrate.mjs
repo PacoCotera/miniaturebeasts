@@ -93,5 +93,11 @@ export function migrate_6_to_7(rec) {
 
 // Format 7 to 8 (fruit on the ground): a record of format 7 kept no next fruit id for a place (the reader has filled them with 0), so the place goes on after its largest fruit id (state/restore-fruit.mjs): nothing changes but the version.
 export function migrate_7_to_8(rec) {
+  rec.format = 8;
+}
+
+// Format 8 to 9 (the stone family's ground): a record of format 8 kept no state of a stone, a cup or a strike mark, no fresh mark, no tuft and no warm stone (the reader has filled them with none), which is what a
+// game of format 8 had, so nothing changes but the version.
+export function migrate_8_to_9(rec) {
   rec.format = SAVE_FORMAT;
 }

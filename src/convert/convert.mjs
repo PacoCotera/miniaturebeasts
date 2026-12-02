@@ -9,6 +9,7 @@ import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elem
 import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
+import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 import { conv_day_hab } from './convert_day.mjs';
 
@@ -111,17 +112,20 @@ function conv_live(sc, rec, live) {
   const keys = Object.keys(live);
   const toks = [];
   const frs = [];
+  const tfs = [];
   for (let i = 0; i < keys.length; i++) {
     const cell = /^[0-9]+$/.test(keys[i]) && +keys[i] < MAP_CELLS ? +keys[i] : -1;
     if (cell < 0) { scan_add(sc, 'exp.live{} (a key that is not a place cell)', 1); continue; }
     rec.lc_live[cell] = 1;   // a place with a live entry holds exactly its list, whatever it names (maybe none)
     for (const t of live[keys[i]].cr || []) toks.push([cell, t]);
     for (const f of live[keys[i]].fr || []) frs.push([cell, f]);
+    pieces_gather(tfs, cell, live[keys[i]]);
     rec.fr_next[cell] = scan_int(sc, live[keys[i]].fid, 0, I32_MAX, 0);   // the place's next fruit id
-    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid']);
+    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid', 'tf']);
   }
   map_tokens(sc, rec, toks);
   conv_fruit(sc, rec, frs);
+  pieces_tufts(sc, rec, tfs);
 }
 
 function conv_fruit(sc, rec, frs) {
@@ -178,8 +182,9 @@ function conv_exp_more(sc, rec, ex, p) {
   rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // step 8b: the rewrite keeps the nights that passed (state `days`)
   conv_cells(sc, rec, ex);
   conv_live(sc, rec, ex.live || {});
+  pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }

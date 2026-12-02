@@ -11,6 +11,7 @@ import { BAY, WEV_MAX } from '../../data/cargo.mjs';
 import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { WD_N } from '../../data/weather.mjs';
+import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
 import {
   SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
   FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
@@ -430,6 +431,40 @@ function weather_new() {
   };
 }
 
+// Added in format 9 (a record of format 8 reads them at their start values: nothing kept of a stone, a cup, a mark or a tuft, no warm stone): what the places keep of their stones, dew cups and strike marks
+// (state/pieces.mjs). pc_* is one entry for each piece whose state is not as made, by the place's cell, the kind letter of the piece's id (data/pieces.mjs PK_*) and its number; a field of an entry that was
+// never set is -1 (charge, full, turns), as the reference's absent field is. A fresh mark is told by its number, the turn it came. pf_* are the fresh marks of the places, tf_* the tufts (their ids are the
+// fruit's), wm_* the stones warm this turn (the reference's ex.warm).
+function pieces_new() {
+  return {
+    pc_count: 0,
+    pc_cell: new Int16Array(PIECE_SAVE_MAX),
+    pc_kind: new Uint8Array(PIECE_SAVE_MAX),
+    pc_n: new Int32Array(PIECE_SAVE_MAX),
+    pc_ch: new Int8Array(PIECE_SAVE_MAX).fill(-1),
+    pc_wt: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_ws: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_wseen: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_full: new Int8Array(PIECE_SAVE_MAX).fill(-1),
+    pc_at: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_took: new Int32Array(PIECE_SAVE_MAX),
+    pc_read: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pf_count: 0,
+    pf_cell: new Int16Array(FRESH_SAVE_MAX),
+    pf_x: new Uint8Array(FRESH_SAVE_MAX),
+    pf_y: new Uint8Array(FRESH_SAVE_MAX),
+    pf_born: new Int32Array(FRESH_SAVE_MAX),
+    tf_count: 0,
+    tf_cell: new Int16Array(TUFT_SAVE_MAX),
+    tf_id: new Int32Array(TUFT_SAVE_MAX),
+    tf_x: new Uint8Array(TUFT_SAVE_MAX),
+    tf_y: new Uint8Array(TUFT_SAVE_MAX),
+    wm_count: 0,
+    wm_cell: new Int16Array(WARM_MAX),
+    wm_id: new Int32Array(WARM_MAX),
+  };
+}
+
 // The sub-records in the order the fields were always written, so a save's text is the same as before the split.
 export function save_new() {
   return {
@@ -437,6 +472,6 @@ export function save_new() {
     ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
-    ...dock_new(), ...pending_new(), ...weather_new(),
+    ...dock_new(), ...pending_new(), ...weather_new(), ...pieces_new(),
   };
 }
