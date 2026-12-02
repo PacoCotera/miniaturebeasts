@@ -7,7 +7,9 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 if [ -n "$(git -C "$here" status --porcelain -- src baked)" ]; then echo "stage-web: src/ or baked/ has changes that are not committed" >&2; exit 1; fi
 
-out="$here/.scratch/web-stage"
+name="${1:-${STAGE:-}}"   # a name for the folder: two played tests at once each stage their own (.scratch/web-stage-<name>); none keeps .scratch/web-stage
+suffix="${name:+-$name}"
+out="$here/.scratch/web-stage$suffix"
 rm -rf "$out"
 mkdir -p "$out/src" "$out/baked"
 rsync -a --exclude '*.test.mjs' --exclude 'index.html' "$here/src/" "$out/src/"
@@ -16,7 +18,7 @@ rsync -a --exclude '/land' "$here/baked/" "$out/baked/"
 # The Station (step 9f, section 4.4 of the step-9 brief): the pin's Station as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/prototypes/
 # beside the page, so it is served at /rewrite/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
 if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
-  stage="$here/.scratch/station-stage"
+  stage="$here/.scratch/station-stage$suffix"
   "$here/tools/stage-station.sh" "$stage" >/dev/null
   mkdir -p "$out/station"
   rsync -a "$stage/station-ref/prototypes/" "$out/station/prototypes/"

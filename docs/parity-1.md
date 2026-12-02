@@ -82,3 +82,6 @@ bash parity/run-all-12.sh <family> <list of saves> 150 12 4 # recordings and res
 node parity/report-12.mjs <family>                          # the numbers; states-12.mjs, summary-12.mjs, first-12.mjs, at-12.mjs for causes
 ```
 `parity/probe-ref-12.mjs`, `probe-new-12.mjs`, `probe-cr-12.mjs`, `probe-fresh-12.mjs`, `probe-start-12.mjs`, `why-12.mjs` and `dropped-12.mjs` were the tools of the causes above; they print words and small differences, never a save's values.
+
+## The page a played test reads (rewrite-review3-small-1)
+`tools/stage-web.sh [name]` stages the page into `.scratch/web-stage-<name>` (the name is the first argument or the environment's `STAGE`; with none, `.scratch/web-stage` as before), and the Station beside it into `.scratch/station-stage-<name>`. `parity/play-7.mjs` reads the folder `STAGE` names, so two played tests started at once each stage and read their own: `STAGE=a tools/stage-web.sh; STAGE=a node parity/play-7.mjs <out>`. `tools/deploy.sh` takes the folder the script prints.

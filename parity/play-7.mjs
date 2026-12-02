@@ -24,7 +24,7 @@ const PHASE_SEALED = 3;
 const journey = JSON.parse(readFileSync(join(root, 'parity/replays/end-s1-c196-journey-pod.json'), 'utf8')).keys;
 
 mkdirSync(out_dir, { recursive: true });
-const server = url ? null : await serve(join(root, '.scratch/web-stage'), 0);
+const server = url ? null : await serve(join(root, '.scratch/web-stage' + (process.env.STAGE ? '-' + process.env.STAGE : '')), 0);   // STAGE names the folder tools/stage-web.sh staged (one a job)
 const browser = await chromium.launch();
 let failed = 0;
 try {
