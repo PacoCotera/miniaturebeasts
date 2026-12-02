@@ -34,7 +34,8 @@ export function start_place(file, plain) {
   const loaded = baked_place_load(json(file));
   const walk = baked_walk_load(json(BAKED + 'walk.json'));
   if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-  const lv = level_make(plain ? { ...loaded.place.grid, feats: [] } : recorded_grid(loaded.place.grid), walk.blocked);
+  const grid = plain === 'full' ? loaded.place.grid : plain ? { ...loaded.place.grid, feats: [] } : recorded_grid(loaded.place.grid);   // 'full': every find stays (the stone replays)
+  const lv = level_make(grid, walk.blocked);
   return { place: loaded.place, walk, lv, land: loaded.place.type };
 }
 

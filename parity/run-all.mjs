@@ -11,6 +11,7 @@ const PLACE = { 29: 'g7-45-41', 163: 'g7-35-50', 195: 'g7-35-52', 196: 'g7-36-52
 // The file name's start -> the checker, and whether it takes the baked place first.
 const BY_STEP = [
   ['walk-', 'check-core.mjs', 1],
+  ['stone-', 'check-core-stone.mjs', 1],
   ['call-', 'check-core-1c.mjs', 1],
   ['day-', 'check-core-2.mjs', 1],
   ['expedition-', 'check-core-3.mjs', 0],

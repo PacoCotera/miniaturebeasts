@@ -22,7 +22,7 @@ export const FRONT_CUP = 8;        // a dew cup: slot is its place in the level'
 export const FRONT_MARK = 9;       // a strike mark: slot is its place in the level's list
 export const FRONT_TUFT = 10;      // a tuft lying on the ground: slot is its place in the place's tuft list
 
-// Whether a thing of this kind stops a step onto its tile as the walk stands now: what was in front before the stone family. A stone's tile is refused by the ground, and a mark, a cup's and a tuft's tile are
+// Whether a thing of this kind stops a step onto its tile as the walk stands now: what was in front before the stone family. A stone stops the step too, but rules/walk.mjs asks for it by FRONT_STONE (a fruit's press reads this one); a mark, a cup's and a tuft's tile are
 // walked as before (the reference refuses a mark and a cup: that is the pieces jobs' to make, with their other rules).
 export function front_stops(kind) {
   return kind !== FRONT_NONE && kind < FRONT_STONE ? 1 : 0;
