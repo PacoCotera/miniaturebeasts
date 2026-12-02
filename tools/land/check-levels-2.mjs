@@ -1,6 +1,6 @@
 // The levels checker, second half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-2): gen7/levels.mjs lines 721-1374 beside
 // src/land/levels-window*, -sites*, -banks*, -cell and -probe, every number by its bits.
-//   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--part stages|cells|cache]
+//   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--shard i/n] [--part stages|cells|cache]
 // 3 seeds by default, the 48 with --all. --cells N checks every Nth cell of a seed (1: every cell; default 20 for 3 seeds, else 3);
 // --full K checks every cell of the first K seeds with --all (default 6); --probe N takes one edge in N for the probes (default 1).
 // The reference tree is LAND_REF: the private copy made by
@@ -57,7 +57,11 @@ async function main() {
     return banks_check(ref, o, stats) || cells_check(ref, o, cells_of(k < full ? 1 : step), stats) || wayups_check(ref, o, stats) ||
         probe_check(ref, o, every, stats);
   };
-  code |= await run_module('levels-2', seeds, check);
+  // --shard i/n: only the seeds at the places i, i + n, ... of the list (each seed's cells are chosen by its place in the whole list)
+  const at = args.indexOf('--shard');
+  const sh = at >= 0 ? args[at + 1].split('/').map(Number) : [0, 1];
+  const mine = seeds.filter((s, i) => i % sh[1] === sh[0]);
+  code |= await run_module('levels-2', mine, check);
   say(stats, t0);
   if (part === 'all') code |= await stages_check(ref, seeds.slice(0, 3));
   return code;
