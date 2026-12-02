@@ -42,7 +42,7 @@ export const DROPPED = [
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
   ['exp.trail', ON_PURPOSE, 'the walked trail, a drawing cache'],
-  ['exp.callsAt', ON_PURPOSE, 'a cache of where each Call was cast'],
+  ['exp.callsAt', ON_PURPOSE, 'how many times he Called in each place (the reference :3224): the check button\'s lead (leadWay :868) gives none in a place he has not Called in, and the heart line counts them (:8030); the rewrite keeps the count a place (state calls) but the converter does not carry it, so after an old save the lead is silent in a place until he Calls there again'],
   // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's constants cannot hold is listed:
   ['exp.storm.w', 12, 'a band of another width than the rewrite\'s: none is expected'],
   ['exp.storm.v', 12, 'a band of another speed than the rewrite\'s: none is expected'],
@@ -132,16 +132,16 @@ export const DROPPED = [
 
   // The expedition (steps 2 to 7).
   ['exp.dug', 4, 'tiles dug: step 4'],
-  ['exp.dField', 4, 'dig counters: step 4'],
+  ['exp.dField', 7, 'the Data taken from strike marks this expedition, for the report yield (:3899): step 7'],
   ['exp.rider', 5, 'a creature riding with him: step 5'],
   ['exp.stray', 12, 'a stray strike rolled one action ahead: weather part 3 (strikes)'],
   ['exp.mstrike', 12, 'a warned strike on the map: weather part 3 (strikes)'],
   ['exp.nightNews', 6, 'what the night changed, for the morning: step 6'],
   ['exp.placeTier', 3, 'the tier of the place: step 3'],
-  ['exp.supAt', 3, 'where supplies were taken: step 3'],
+  ['exp.supAt', ON_PURPOSE, 'the action each supply kind was last taken at: written at :2955 and read nowhere'],
   ['exp.met', 5, 'kinds met this expedition: step 5'],
   ['exp.newMet', 5, 'kinds first met this expedition: step 5'],
-  ['exp.pg0', 3, 'the first place of the expedition: step 3'],
+  ['exp.pg0', 7, 'the count of her book\'s pages at set-out, for the tally (:7046): step 7'],
   ['exp.tripPlaces', 7, 'the places of the trip, for the tally: step 7'],
   ['exp.live{}.key', ON_PURPOSE, 'the place\'s key: the cell kept in lc_cell'],
   ['exp.live{}.strike', 4, 'a strike mark of the place: step 4'],
