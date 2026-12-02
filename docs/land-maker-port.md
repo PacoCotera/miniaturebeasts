@@ -63,7 +63,7 @@ Where the numbers are doubles and where they are whole:
 | The old repo | A build dependency for good | Read only by the checkers, then by nothing |
 | The C port | The maker stays 8,800 lines in the style the plan dropped | One style; a C baker for the Station side is a translation, with the same checkers |
 | Equal to the reference | By construction | By proof, on every layer, for the 48 seeds |
-| Cost | Nothing now | 21 jobs; my estimate is 15,000 to 20,000 lines in 60 to 80 files (not measured: closures become records and named functions) |
+| Cost | Nothing now | 22 jobs; my estimate is 15,000 to 20,000 lines in 60 to 80 files (not measured: closures become records and named functions) |
 | Risk | The pin rots | Order: Map and Set iteration, sort ties, the heap's pops on equal keys, the order of additions. Each is caught by a checker at the function where it happens |
 
 **B is decided.** The owner asked for "a proper JS rewrite ... clean codebase, so we can then port to C"; with A the largest and densest part of the game is left outside it. The work suits the queue: each job has an exact oracle, so nothing is judged by eye. And it runs beside the save chain, on files nothing else opens.
@@ -112,17 +112,18 @@ Reference paths are under `prototypes/` of the unpacked tree; `gen7/` is `explor
 | 2 | `rewrite-land-bake-1` | `gen7/bake7.mjs`, `places/src/dualgrid.mjs`, `places/src/bake/openedges.mjs`, `relief.mjs`, `southruns.mjs`, `cliffrules.mjs`, `steps.mjs` (543 lines) | A cell's IR to its place | `bakeCell` | After 0 |
 | 3 | `rewrite-land-layout-1` | `gen7/adapt7.mjs` (243), `places/src/format/read.mjs`, `baked.mjs` (the shapes only) | A place to the walk grid and its sixteen fits | `layout7` for every set of shut sides | After 0 |
 | 4 | `rewrite-land-features-1` | `gen7/features.mjs` (262) | The realm's cuts and features | `planCuts`, `realmFeatures` | After 0 |
-| 5 | `rewrite-land-passes-1` | `gen7/place.mjs:28-66`, `:223-594` | The passes on a terrain window | each pass, on windows the reference made | After 0 |
+| 5 | `rewrite-land-passes-1` | `gen7/place.mjs:28-66`, `:223-377` | The terrain values, the pair rules, the six plain passes on a terrain window | each pass, on windows the reference made | After 0 |
+| 5b | `rewrite-land-passes-2` | `gen7/place.mjs:378-594` | The three passes that read the seed's context: gates, pond causeways, thicket gaps | `openGates`, `pondCauseways`, `cutThicketGaps` on windows the reference made | After 5 and 12 |
 | 6 | `rewrite-land-realm-1` | `gen7/world.mjs:59-172`, `gen7/shape.mjs` (112), `logic/regions.mjs` (the slots' biomes) | The fields and the raw realm | `fieldsAt`, `heightAt`, `rawRealm` | After 1 |
-| 7 | `rewrite-land-roads-1` | `gen7/roads.mjs` (367) | The realm's trails | `realmRoads`, `roadGraph`, `ringDist` | After 1 |
+| 7 | `rewrite-land-roads-1` | `gen7/roads.mjs` (367) | The realm's trails | `realmRoads`, `roadGraph`, `ringDist` | After 1 and 4 |
 | 8 | `rewrite-land-realm-2` | `gen7/world.mjs:173-353` | Water, land and levels closed over the realm | `buildRealm` | After 4 and 6 |
 | 9 | `rewrite-land-levels-1` | `gen7/levels.mjs:1-720` | Tile-scale fields, the coast, the raster passes | `tileFields`, `qCell`, `wetCell`, each pass | After 6; beside 8 |
 | 10 | `rewrite-land-levels-2` | `gen7/levels.mjs:721-1374` | A cell's levels, stair sites, earth banks, the edge probes | `levelCell`, `tileLevel`, `edgeRows`, `bankRows`, `regionBanks`, `findWayup` | After 8 and 9 |
 | 11 | `rewrite-land-region-1` | `gen7/region.mjs` (445), `logic/world.mjs:40-52`, `:92-203` | The region, the realm whole | `realm7`: every key of the 25 regions | After 7, 8 and 10 |
 | 12 | `rewrite-land-terrain-1` | `gen7/place.mjs:67-222`, `gen7/ground.mjs`, `shore7.mjs`, `streams.mjs` (262) | A seed's place context: fields, stairs, trails, ports, streams | `contextOf`, `stairsInfo`, `streamPieces`, `shoreValue` | After 11 |
-| 13 | `rewrite-land-terrain-2` | `gen7/place.mjs:595-1058` | A cell's settled window | `windowGaps` | After 5 and 12 |
+| 13 | `rewrite-land-terrain-2` | `gen7/place.mjs:595-1058` | A cell's settled window | `windowGaps` | After 5b |
 | 14 | `rewrite-land-terrain-3` | `gen7/place.mjs:1059-1192`, `gen7/sea.mjs:1-53` | The tops, a cell's terrain with its apron, the tone, the world readers, a sea cell | `cellTerrain`, `toneField`, `worldTiles`, `seaTerrain` | After 13 |
-| 15 | `rewrite-land-decor-1` | `gen7/decor.mjs` (628), `gen7/reeds.mjs` | Props, decals and crowns of a window | `decorOf(seed).decorIn` | After 12; its checker lays the reference's terrain into the port's cache until 14 lands |
+| 15 | `rewrite-land-decor-1` | `gen7/decor.mjs` (628), `gen7/reeds.mjs` | Props, decals and crowns of a window | `decorOf(seed).decorIn` | After 1, 2 and 5: it reads the world only through the five readers of the `land` record, which its checker fills with the reference's until 14 and 16 land |
 | 16 | `rewrite-land-hold-1` | `gen7/landmarks.mjs`, `landmark-names.mjs`, `gen7/places.mjs` (374), `gen7/hold.mjs:267-286` | Landmarks, a place's plan and content, the ways in | `landmarksOf`, `planOf`, `contentOf`, `openingsOf` | After 14 and 15 |
 | 17 | `rewrite-land-hold-2` | `gen7/hold.mjs` (the rest), `logic/world.mjs:593-658`, `logic/regions.mjs:21-45` | Finds, spawn areas, signs, strikes, soft ground | `holdOf` | After 16 |
 | 18 | `rewrite-land-ir-1` | `gen7/place.mjs:1194-1255`, `gen7/sea.mjs:54-59`, `gen7/world7.mjs:49-61` | A cell's IR | `cellIR`, `seaIR`, `raisedAt` | After 17 |
@@ -130,7 +131,7 @@ Reference paths are under `prototypes/` of the unpacked tree; `gen7/` is `explor
 | 20 | `rewrite-land-page-1` | `gen7/place.mjs:1256-1386`, the page's start places, reach, ways and sides | `realm.json` and `creatures.json` without the reference's page | The 48 seeds' two files | After 19 |
 
 - **Beside each other today:** 1, 2, 3, 4, 5 (after 0, which is short).
-- **The chain:** 1, 6, 8 (with 9 beside), 10, 11, 12, 13, 14, 16, 17, 18, 19, 20. Jobs 7 and 15 hang off it.
+- **The chain:** 1, 6, 8 (with 9 beside), 10, 11, 12, 5b, 13, 14, 16, 17, 18, 19, 20. Job 7 hangs off it (after 1 and 4); job 15 runs beside all of it from the second wave (after 1, 2 and 5).
 - A job that cannot reach equal in two tries says where it stopped; the architect cuts the module again. Nothing lands that is "nearly equal".
 
 ## The seams
@@ -159,4 +160,7 @@ What one layer hands the next. Each is plain data, so a checker can lay the refe
 - I read the outlines and the seams of `levels.mjs`, `place.mjs`, `decor.mjs` and `hold.mjs`, not every line: each brief asks its builder to say where the reference reaches across a seam this page does not name.
 - The line estimate is a guess. The timings are one seed on the dev machine.
 - Whether V8's `Math.hypot`, `sin` and `cos` written out give the same bits on every input was not tried; `rewrite-land-num-1` proves it on the inputs the 48 seeds make, or keeps the list of sites that differ.
-- The start places, the reach and the sides of `rewrite-land-page-1` are the page's play rules, not the maker's; some are already in `rules/`. That brief is the least certain of the 21.
+- The start places, the reach and the sides of `rewrite-land-page-1` are the page's play rules, not the maker's; some are already in `rules/`. That brief is the least certain of the 22.
+- The decor and the places' plans ask each other (the decor reads the plans' mask, a plan reads the decor); `rewrite-land-hold-1` keeps the reference's way of not going round and says what it is.
+- The generator's edge model and its life list (generator 5's) exist in `rules/` for play as well; the land's copies are checked against the reference, and `rewrite-land-region-1` and `rewrite-land-hold-2` list what now exists twice. Which stays is decided after the join.
+- `rewrite-land-join-1` is the one land job that does not run beside the save chain's running job: it edits one line of `store/baked.mjs` and moves the land version.
