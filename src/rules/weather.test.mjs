@@ -1,0 +1,108 @@
+// Unit test of the weather's rules. Run: node --test src/rules/weather.test.mjs
+// The recorded draws are the reference's own makeRng (prototypes/core/base/random.mjs) on the same seeds.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new, game_set_cell } from '../state/game.mjs';
+import { weather_set_out, weather_act, weather_band_lay } from './weather.mjs';
+import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
+import { day_spend } from './day.mjs';
+import { weather_covers } from '../state/read-weather.mjs';
+import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
+
+test('the stream gives the reference makeRng draws, whole numbers', () => {
+  const a = dice_stream_new(12345);
+  assert.equal(dice_stream_share(a), 0.9797282677609473);
+  assert.equal(dice_stream_below(a, 11), 3);
+  assert.equal(dice_stream_below(a, 13), 6);
+  assert.equal(dice_stream_share(a), 0.817934412509203);
+  assert.equal(dice_stream_share(a), 0.5094283693470061);
+  assert.equal(dice_stream_below(a, 16), 5);
+  const b = dice_stream_new(1811249909);   // hash(7, 'exp', 1)
+  assert.equal(dice_stream_share(b), 0.44251673109829426);
+  assert.equal(dice_stream_below(b, 11), 0);
+  assert.equal(dice_stream_below(b, 13), 9);
+  assert.ok(dice_stream_next(b) >= 0);
+});
+
+test('set-out: the band three columns upwind of the anchor, the first expedition two columns further', () => {
+  const g = game_new();
+  g.exp_n = 2;
+  weather_band_lay(g, 5 * 16 + 10);        // column 10, east half: from the west moving east
+  assert.equal(g.weather.d[0], 4);
+  assert.equal(g.weather.band_dir, 1);
+  weather_band_lay(g, 5 * 16 + 3);         // column 3: from the east moving west
+  assert.equal(g.weather.d[0], 7);
+  assert.equal(g.weather.band_dir, -1);
+  g.exp_n = 1;
+  weather_band_lay(g, 5 * 16 + 10);
+  assert.equal(g.weather.d[0], 2);
+  weather_band_lay(g, 5 * 16 + 3);
+  assert.equal(g.weather.d[0], 9);
+  assert.equal(g.weather.had, 1);
+});
+
+test('set-out: the bank comes from the expedition stream in the reference order, and the anchor wins over the first start', () => {
+  const g = game_new();
+  g.weather.anchor = 3 * 16 + 2;
+  weather_set_out(g, 7, 99);
+  assert.equal(g.weather.band_dir, -1);    // the anchor's column 2
+  assert.equal(g.weather.bank_on, 1);      // seed 7, expedition 1: the first draw 0.4425 is under 0.45 (the recorded draws above)
+  assert.equal(g.weather.d[1], 2.5);
+  assert.equal(g.weather.d[2], 12.5);
+  assert.equal(g.weather.d[3], (0.3568523288704455 - 0.5) * 0.16);
+  assert.equal(g.weather.d[4], (0.08095014747232199 - 0.5) * 0.16);
+  assert.equal(g.weather.bank_at, 25);
+});
+
+test('one action: a crawl while the band covers the Probe, the trip flag, the clock', () => {
+  const g = game_new();
+  game_set_cell(g, 5 * 16 + 5, 0);
+  weather_band_set(g.weather, 4, 1, 0);
+  g.cr_acts = 1;
+  weather_act(g, 7);
+  assert.equal(g.weather.d[0], 4.2);
+  assert.equal(g.weather.band_t, 1);
+  assert.equal(g.weather.trip, 1);
+  game_set_cell(g, 5 * 16 + 14, 0);
+  const g2 = game_new();
+  game_set_cell(g2, 5 * 16 + 14, 0);
+  weather_band_set(g2.weather, 4, 1, 0);
+  g2.cr_acts = 1;
+  weather_act(g2, 7);
+  assert.equal(g2.weather.d[0], 4.25);
+  assert.equal(g2.weather.trip, 0);
+});
+
+test('the band is gone past the map', () => {
+  const g = game_new();
+  weather_band_set(g.weather, 17, 1, 0);
+  g.cr_acts = 1;
+  weather_act(g, 7);
+  assert.equal(g.weather.band_on, 0);
+  weather_band_set(g.weather, -4.2, -1, 0);
+  weather_act(g, 7);
+  assert.equal(g.weather.band_on, 0);
+});
+
+test('the bank drifts only once started, kept inside the map', () => {
+  const g = game_new();
+  weather_bank_set(g.weather, 14.9, 1.05, 0.5, -0.5, 10);
+  g.cr_acts = 9;
+  weather_act(g, 7);
+  assert.equal(g.weather.d[1], 14.9);
+  g.cr_acts = 10;
+  weather_act(g, 7);
+  assert.equal(g.weather.d[1], 15);
+  assert.equal(g.weather.d[2], 1);
+});
+
+test('day_spend counts the action once and moves the weather', () => {
+  const g = game_new();
+  game_set_cell(g, 5 * 16 + 5, 0);
+  weather_band_set(g.weather, 3, 1, 0);
+  day_spend(g, null, 1);
+  day_spend(g, null, 1);
+  assert.equal(g.cr_acts, 2);
+  assert.equal(g.weather.band_t, 2);
+  assert.equal(weather_covers(g.weather, 5), true);
+});

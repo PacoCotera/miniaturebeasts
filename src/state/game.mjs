@@ -451,6 +451,11 @@ export function game_cr_act(g) {
   g.cr_acts += 1;
 }
 
+// A new expedition starts its action count at none (the reference's actions: 0 at set-out).
+export function game_cr_acts_clear(g) {
+  g.cr_acts = 0;
+}
+
 // ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
 // She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
 export function game_cr_remove(g, i) {

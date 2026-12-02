@@ -5,7 +5,8 @@ import {
   DAY_LIGHT, DAY_PART_N, PART_DAWN, PART_DUSK, PART_NIGHT, PART_FROM, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
 import { EV_PART } from '../data/codes.mjs';
-import { game_light_spend, game_emit } from '../state/game.mjs';
+import { game_light_spend, game_emit, game_cr_act } from '../state/game.mjs';
+import { weather_act } from './weather.mjs';
 import { night_dusk, night_fall } from './night.mjs';
 import { turn_pass } from './turn.mjs';
 import { day_part } from '../state/read-day.mjs';
@@ -31,7 +32,9 @@ export function day_level(spent) {
 // An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and night say so, and on a fed day name her (rules/night.mjs).
 export function day_spend(g, lv, n) {
   const before = day_part(g.spent);
+  game_cr_act(g);   // the expedition's one action count (the reference's ex.actions++ in advance); the creatures' draws and the weather's read it
   game_light_spend(g, n);
+  weather_act(g, g.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
   if (g.spent >= DAY_LIGHT) {
     turn_pass(g, lv);
     return;

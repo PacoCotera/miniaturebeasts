@@ -9,6 +9,7 @@ import { PLACE_RECS } from '../data/expedition.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
 import { night_wake } from './night.mjs';
+import { weather_marks_clear } from '../state/weather.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with the line where she woke off her bed). Returns how many of its bushes were bare.
 export function turn_place(g, lv, slot, say) {
@@ -40,9 +41,16 @@ function turn_borne(g) {
   return borne;
 }
 
+// The cells the flashes marked are spent in the turn (the reference's `ex.stormCells = {}` in nightPasses). The one place that reads g.weather.marks before they go: the stones the storm charged
+// take their charge here, ahead of this call (the stones job).
+function turn_marks_spent(g) {
+  weather_marks_clear(g.weather);
+}
+
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then the turn's line.
 export function turn_pass(g, lv) {
   const borne = turn_borne(g);
+  turn_marks_spent(g);
   game_day_turn(g);
   night_fed_clear(g.night);
   turn_place(g, lv, g.slot, 1);

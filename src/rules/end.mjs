@@ -18,6 +18,7 @@ import { end_can_send, end_places, end_hold_empty, end_sleeper, end_branch, end_
 
 export { end_can_send, end_places, end_hold_empty, end_sleeper, end_branch, end_seals, end_tally, end_tally_shown };
 import { dock_trip_note } from './dock.mjs';
+import { weather_set_anchor } from '../state/weather.mjs';
 import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../state/bay.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -123,6 +124,7 @@ export function end_run(g, w) {
   trip_camp(g.trip);
   const places = end_places(g);
   const branch = end_branch(g);
+  if (branch !== END_NIGHT || trip === 0) weather_set_anchor(g.weather, g.cell);   // the next band is laid from where he ended (S.ui.lastPos); a night's end that follows a camp keeps that camp's cell
   const days = g.days + 1;
   const tier = walk_tier(g, w);
   game_set_phase(g, PHASE_SEALED);

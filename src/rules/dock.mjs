@@ -95,7 +95,7 @@ export function dock_handed(g) {
 export function dock_trip_note(g, w, num) {
   let places = 0;
   for (let i = 0; i < MAP_CELLS; i++) if (g.place[i].entered !== 0) places |= 1 << w.lv[i].ground;
-  dock_trip_put(g.dock, num, places, 0);
+  dock_trip_put(g.dock, num, places, g.weather.trip);
 }
 
 // ---------------------------------------------------------------- what the Station says back

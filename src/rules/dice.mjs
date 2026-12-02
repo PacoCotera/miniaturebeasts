@@ -81,3 +81,29 @@ export function dice_draw_isiii(a, b, c, d, e) {
 export function dice_pick_index(draw, n) {
   return Math.floor((draw * n) / 4294967296);
 }
+
+// The reference's makeRng (prototypes/core/base/random.mjs mulberry32), a stream seeded once and drawn from in order: the set-out's draws. The stream is one whole number held in a one-entry Uint32Array.
+export function dice_stream_new(seed) {
+  const st = new Uint32Array(1);
+  st[0] = seed;
+  return st;
+}
+
+// The next draw, 32 bits.
+export function dice_stream_next(st) {
+  st[0] = (st[0] + 0x6d2b79f5) >>> 0;
+  let t = st[0];
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return (t ^ (t >>> 14)) >>> 0;
+}
+
+// A whole number below n (the reference's R.int): floor(draw * n / 2^32).
+export function dice_stream_below(st, n) {
+  return dice_pick_index(dice_stream_next(st), n);
+}
+
+// A draw as a share of one (the reference's R.f): the draw over 2^32, exact in a double.
+export function dice_stream_share(st) {
+  return dice_stream_next(st) / 4294967296;
+}

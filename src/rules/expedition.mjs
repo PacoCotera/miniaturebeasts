@@ -10,7 +10,7 @@ import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
-  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
+  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_cr_acts_clear,
 } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
@@ -18,6 +18,7 @@ import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend, day_part } from './day.mjs';
+import { weather_set_out } from './weather.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -120,6 +121,8 @@ function set_out(g, w) {
   game_set_out(g, cell, TIER_RANGE[g.dock.tier]);   // the range is the tier's (the reference's startExpedition)
   named_fill_start(g, realm);   // the cells the reach names, for a Call's wave next door
   game_set_cell(g, cell, world_slot(w, cell));
+  game_cr_acts_clear(g);   // the expedition's action count starts at none
+  weather_set_out(g, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
   game_map_been(g, cell);
