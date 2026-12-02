@@ -32,14 +32,15 @@ export function record_end(p) {
   end.report = J(`(() => { const r = S.report; return { reason: r.reason, n: r.n, days: r.days, places: r.places, habits: r.habits, waited: !!r.waited, kept: !!r.kept, empty: !!r.empty, sealed: r.sealed ? (${crate_of.toString()})(r.sealed) : null,
     yield: r.yield ? { tier: r.yield.tier, data: r.yield.data, moments: r.yield.moments } : null }; })()`);
   end.bay = J(`S.bay.map(${crate_of.toString()})`);
+  end.bay_whole = J(`S.bay.map((c) => ({ ...c, at: 0, lines: [] }))`);   // the whole of each crate as the page holds it (the real time and the words of the lines left out): step 9a compares every field the Station reads
   end.hold = hold_now();
   end.ground = J(`S.pods.filter((q) => q.loika).map((q) => ({ k: q.k, x: q.x, y: q.y, how: q.how, loika: q.loika }))`);
   end.home = J(`Object.keys(S.homeIds || {})`);
   return end;
 }
 
-// What is put in the hold just before the end: supplies and tufts.
+// What is put in the hold just before the end: supplies and whiskers (the calm habit's sample, Loika 1's, with the id the page makes for it).
 export function inject_hold(p, start, inject) {
   p.run(`S.exp.cargo.e += ${inject.e}; S.exp.cargo.d += ${inject.d}; S.exp.cargo.s += ${inject.s};`);
-  for (let i = 0; i < inject.samples; i++) p.run(`S.exp.cargo.samples.push({ item: 'tuft', name: 'Old', lo: 1, habit: 'calm', chapter: 'coat', got: { d: 1, place: ${start} } });`);
+  for (let i = 0; i < inject.samples; i++) p.run(`S.exp.cargo.samples.push({ id: sampleId(S.seed, 1, 'calm'), lo: 1, name: 'Old', sp: 0, habit: 'calm', item: 'whisker', chapter: 'face', turn: S.turn, got: { d: S.exp.n, place: ${start} } });`);
 }

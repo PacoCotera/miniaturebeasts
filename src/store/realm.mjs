@@ -13,6 +13,7 @@ export function realm_load(rec) {
   if (rec.mw !== MAP_W || rec.mh !== MAP_H || rec.land.length !== MAP_CELLS || rec.pass.length !== MAP_CELLS || rec.island.length !== MAP_CELLS || rec.water.length !== MAP_CELLS
     || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) { out.err = REALM_ERR_SIZE; return out; }
   const r = {
+    seed: rec.seed,
     land: Uint8Array.from(rec.land), pass: Uint8Array.from(rec.pass), island: Uint8Array.from(rec.island), water: Uint8Array.from(rec.water),
     blocks: Uint8Array.from(rec.blocks), fade: Uint8Array.from(rec.fade), range: rec.range,
     start_n: rec.start_places.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1), reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),

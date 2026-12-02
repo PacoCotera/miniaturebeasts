@@ -6,10 +6,12 @@ import { EAT_ACTIONS, WINDOW_X, WINDOW_Y, SIGHT_NIGHT_SQ } from '../data/night.m
 import { PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
+import { trip_met_add } from '../state/bay.mjs';
+import { SP_LOIKA } from '../data/hold.mjs';
 import { day_part } from './day.mjs';
 
 // Is the tile (x, y) in the explorer's sight: inside the walk view's window, and at night within the lamp's three tiles and a half.
-function in_sight(g, x, y) {
+export function feed_in_sight(g, x, y) {
   const dx = x - g.x;
   const dy = y - g.y;
   if (Math.abs(dx) > WINDOW_X || Math.abs(dy) > WINDOW_Y) return 0;
@@ -21,8 +23,9 @@ function in_sight(g, x, y) {
 export function feed_name_sight(g) {
   const pl = game_here(g);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (g.night.named[pl.cr_id[i]]) continue;
-    if (in_sight(g, pl.cr_x[i], pl.cr_y[i]) && night_met_add(g.night, pl.cr_id[i])) game_count_page(g);   // naming her is the first page of her record, which the end's tally counts
+    if (!feed_in_sight(g, pl.cr_x[i], pl.cr_y[i])) continue;
+    trip_met_add(g.trip, SP_LOIKA);   // the walk has met her kind (the crate says which kinds)
+    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i])) game_count_page(g);   // naming her is the first page of her record, which the end's tally counts
   }
 }
 
@@ -31,7 +34,7 @@ export function feed_check(g, i) {
   const pl = game_here(g);
   if (!g.carry) return CHECK_NONE;
   if (g.night.fed[pl.cr_id[i]]) return CHECK_NONE;
-  if (!in_sight(g, pl.cr_x[i], pl.cr_y[i])) return CHECK_NONE;
+  if (!feed_in_sight(g, pl.cr_x[i], pl.cr_y[i])) return CHECK_NONE;
   return CHECK_OFFER;
 }
 

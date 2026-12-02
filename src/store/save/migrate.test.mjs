@@ -1,0 +1,87 @@
+// Unit tests of the one version step of the rewrite's own save (step 9a): a game written before it (format 2: pods with no id, genome seed or place, samples with no id, crates with no day or world turn) is read, brought
+// to format 3 and taken up, and the written record of format 3 reads back whole. Run: node --test src/store/save/migrate.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { save_new } from './record.mjs';
+import { codec_write, codec_read } from './codec.mjs';
+import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_FORMAT } from '../../data/save-limits.mjs';
+import { IDK_NIGHT, IDK_LAID, GS_NONE, NO_CELL, HOW_SLAB, ITEM_WHISKER } from '../../data/hold.mjs';
+import { NO_LOIKA, HOW_NIGHT } from '../../data/night.mjs';
+import { set_build, SET_OK } from '../set.mjs';
+import { set_files } from '../../../parity/set-files.mjs';
+import { game_new } from '../../state/game.mjs';
+import { resume_open } from '../../rules/resume.mjs';
+import { pods_gs } from '../../rules/pods.mjs';
+import { hold_sample_id } from '../../rules/hold.mjs';
+
+// The fields format 3 added (the record before them is what a format 2 text holds).
+const NEW_FIELD = /^(exp_met|hold_pod_(sp|idk|ida|idb|gs|cell|name)|hold_sample_id|bay_(trip|turn|met|ev_|sample_id|pod_(bx|by|sp|idk|ida|idb|gs|cell|name))|pl_pod_(sp|idk|ida|idb|gs|name))/;
+
+// The text of a game of format 2: pods in the case (a slab's and hers), in a crate and on the ground (a slab's and hers), a sample in the satchel and in the crate.
+function format_2_text() {
+  const rec = save_new();
+  rec.seed = 1;
+  rec.turn = 4;
+  rec.next_id = 7;
+  rec.hold_pod_n = 2;
+  rec.hold_pod_how.set([HOW_SLAB, HOW_NIGHT]);
+  rec.hold_pod_loika.set([NO_LOIKA, 94]);
+  rec.hold_pod_day.set([2, 2]);
+  rec.hold_sample_n = 1;
+  rec.hold_sample_item[0] = ITEM_WHISKER;
+  rec.hold_sample_from[0] = 94;
+  rec.bay_n = 1;
+  rec.bay_num[0] = 1;
+  rec.bay_pod_n[0] = 2;
+  rec.bay_pod_how.set([HOW_SLAB, HOW_NIGHT]);
+  rec.bay_pod_loika.set([NO_LOIKA, 93]);
+  rec.bay_sample_n[0] = 1;
+  rec.bay_sample_item[0] = ITEM_WHISKER;
+  rec.bay_sample_from[0] = 93;
+  rec.pl_pod_n[196] = 2;
+  rec.pl_pod_how.set([HOW_SLAB, HOW_NIGHT], 196 * 4);
+  rec.pl_pod_loika.set([NO_LOIKA, 8], 196 * 4);
+  const doc = JSON.parse(codec_write(rec));
+  for (const k of Object.keys(doc)) if (NEW_FIELD.test(k)) delete doc[k];
+  doc.format = 2;
+  return JSON.stringify(doc);
+}
+
+test('a record of format 2 is read and brought to format 3: her pods are hers, the others take the next counts of the realm', () => {
+  const back = codec_read(format_2_text());
+  assert.equal(back.err, SAVE_OK);
+  const r = back.record;
+  assert.equal(r.format, SAVE_FORMAT);
+  assert.deepEqual([r.hold_pod_idk[0], r.hold_pod_idb[0], r.hold_pod_idk[1], r.hold_pod_ida[1], r.hold_pod_name[1]], [IDK_LAID, 7, IDK_NIGHT, 94, 8]);
+  assert.deepEqual([r.bay_pod_idk[0], r.bay_pod_idb[0], r.bay_pod_idk[1], r.bay_pod_ida[1], r.bay_pod_name[1]], [IDK_LAID, 8, IDK_NIGHT, 93, 7]);
+  assert.deepEqual([r.pl_pod_idk[196 * 4], r.pl_pod_idb[196 * 4], r.pl_pod_idk[196 * 4 + 1], r.pl_pod_ida[196 * 4 + 1]], [IDK_LAID, 9, IDK_NIGHT, 8]);
+  assert.equal(r.next_id, 10);
+  assert.equal(r.hold_pod_cell[0], NO_CELL, 'the place it was taken in was not kept');
+  assert.equal(r.hold_pod_gs[0], GS_NONE);
+});
+
+test('a game taken up from format 2 is settled: every pod in the case and the crate has a genome seed and every sample an id, as the reference makes them', () => {
+  const built = set_build(set_files(1));
+  assert.equal(built.err, SET_OK);
+  const g = game_new();
+  assert.equal(resume_open(codec_read(format_2_text()).record, g, built.world), SAVE_OK);
+  assert.equal(g.trip.turn, 4);
+  assert.equal(g.hold.pod_gs[0], pods_gs(1, 4, 0, IDK_LAID, 0, 7));
+  assert.equal(g.hold.pod_gs[1], pods_gs(1, 4, 0, IDK_NIGHT, 94, 0));
+  assert.equal(g.bay.pod_gs[1], pods_gs(1, 4, 0, IDK_NIGHT, 93, 0));
+  assert.equal(g.hold.sample_id[0], hold_sample_id(1, 94, ITEM_WHISKER));
+  assert.equal(g.bay.sample_id[0], hold_sample_id(1, 93, ITEM_WHISKER));
+});
+
+test('the migrated record is written as format 3 and reads back the same', () => {
+  const r = codec_read(format_2_text()).record;
+  const text = codec_write(r);
+  assert.equal(JSON.parse(text).format, SAVE_FORMAT);
+  const again = codec_read(text);
+  assert.equal(again.err, SAVE_OK);
+  assert.deepEqual(JSON.parse(codec_write(again.record)), JSON.parse(text));
+});
+
+test('format 1 is still refused as broken', () => {
+  assert.equal(codec_read('{"format":1}').err, SAVE_ERR_BROKEN);
+});

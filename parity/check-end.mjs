@@ -6,7 +6,8 @@ import { expedition_status } from '../src/rules/expedition.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { game_new } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
-import { bay_seal } from '../src/state/bay.mjs';
+import { bay_seal, evl_new } from '../src/state/bay.mjs';
+import { crate_of_reference, crate_of_rewrite } from './crate-whole.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { end_lines_preview, end_lines_outcome, end_lines_crate_has, end_lines_crate_name, end_lines_crate_when } from '../src/ui/end-lines.mjs';
 import { HOW_GROUND } from '../src/data/hold.mjs';
@@ -23,7 +24,7 @@ export function bay_fill(g, n) {
     hold_set_mat(g2.hold, 0, k);
     hold_set_mat(g2.hold, 1, 0);
     hold_set_mat(g2.hold, 2, 1);
-    bay_seal(g.bay, g2.hold, k, 0, 0);
+    bay_seal(g.bay, g2.hold, g2.trip, k, 0, 0, 0, evl_new());
   }
   g.exp_n = n + 1;
 }
@@ -34,14 +35,6 @@ const BRANCH = { nothing: END_NOTHING, empty: END_EMPTY, full: END_FULL, night: 
 // A pod as the reference's record has it: the ground's word, how it came, and whose it is (a Loika's id as a string, and her name).
 function pod_of(ground, how, loika) {
   return { g: WORD_GROUND[ground], how: how === HOW_GROUND ? 'ground' : how === HOW_NIGHT ? 'night' : 'slab', loika: loika === NO_LOIKA ? null : String(loika), nm: loika === NO_LOIKA ? null : loika_name(loika) };
-}
-
-// The crate of the Bay in the reference's record: its number, supplies, explored count, pods (ground, how, the day taken) and the kinds in the satchel.
-function crate_of(g, at) {
-  const b = g.bay;
-  const pods = [];
-  for (let i = 0; i < b.pod_n[at]; i++) pods.push(pod_of(b.pod_ground[at * 3 + i], b.pod_how[at * 3 + i], b.pod_loika[at * 3 + i]));
-  return { n: b.num[at], e: b.mat[at * 3], d: b.mat[at * 3 + 1], s: b.mat[at * 3 + 2], explored: b.explored[at], of: b.of[at], turn: 0, pods, samples: b.sample_n[at] };
 }
 
 // e: the reference's record (doc.end); g, w: the rewrite's game and world, with the hold as it was when the reference's end began; check(what, want, got): counts one comparison.
@@ -73,11 +66,7 @@ export function check_end(e, g, w, check) {
     check('report', { kind, n: r.n, days: r.days, places: r.places, habits: r.habits, yield: r.yield ? [r.yield.tier, r.yield.data, r.yield.moments] : null },
       { kind: g.report.kind, n: g.report.n, days: g.report.days, places: g.report.places, habits: g.report.habits, yield: g.report.places > 0 && g.report.kind !== REP_WAITED ? [g.report.tier, g.report.data, g.report.acts] : null });
     check('bay', e.bay.length, g.bay.n);
-    for (let at = 0; at < e.bay.length; at++) {
-      const want = e.bay[at];
-      const got = crate_of(g, at);
-      check('crate', { ...want, pods: want.pods.map((q) => ({ g: q.g, how: q.how, loika: q.loika, nm: q.nm })), samples: want.samples.length }, got);
-    }
+    for (let at = 0; at < e.bay.length; at++) check('crate', crate_of_reference(e.bay_whole[at]), crate_of_rewrite(g, at));   // the whole crate: every field the Station reads (parity/crate-whole.mjs)
     const held = Array.from({ length: g.hold.pod_n }, (_, i) => { const q = pod_of(g.hold.pod_ground[i], g.hold.pod_how[i], g.hold.pod_loika[i]); return { g: q.g, how: q.how, loika: q.loika }; });
     check('hold', { ...e.hold, pods: e.hold.pods.map((q) => ({ g: q.g, how: q.how, loika: q.loika })) }, { e: g.hold.mat[0], d: g.hold.mat[1], s: g.hold.mat[2], pods: held, samples: g.hold.sample_n });
     if (e.ground) {   // the sleeper set down when the Bay is full, and who went home in a crate

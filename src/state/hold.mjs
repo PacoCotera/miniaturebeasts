@@ -1,6 +1,6 @@
 // The records of the hold inside the one game record (state/game.mjs holds them as g.hold and, for each place, g.place[cell].slab and .pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
@@ -15,9 +15,17 @@ export function hold_new() {
     pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
     pod_bx: new Uint8Array(POD_MAX),        // writer: hold_pod_put_her. The tile of her bed.
     pod_by: new Uint8Array(POD_MAX),
+    pod_sp: new Uint8Array(POD_MAX),        // writer: hold_pod_set_id. The species (SP_*).
+    pod_idk: new Uint8Array(POD_MAX),       // writer: hold_pod_set_id. How its id is made (IDK_*); data/pod-id.mjs spells it.
+    pod_ida: new Int16Array(POD_MAX),       // writer: hold_pod_set_id. The id's first number: a slab's cell, or her id.
+    pod_idb: new Uint16Array(POD_MAX),      // writer: hold_pod_set_id. The id's second number: a slab's feature, or a count.
+    pod_gs: new Uint32Array(POD_MAX),       // writer: hold_pod_set_id. The genome seed, fixed when the pod was taken (GS_NONE before).
+    pod_cell: new Int16Array(POD_MAX).fill(NO_CELL),   // writer: hold_pod_set_id. The place it was taken in.
+    pod_name: new Uint16Array(POD_MAX),     // writer: hold_pod_set_id. Her name's number (data/loika-names.mjs), 0 for any other pod.
     sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id).
+    sample_id: new Uint32Array(SAMPLE_MAX),     // writer: hold_sample_put. The reference's hash(seed, 'sample', her id, habit), fixed at the find.
   };
 }
 
@@ -29,35 +37,60 @@ export function hold_pod_put(h, at, ground, how, day) {
   hold_pod_put_her(h, at, ground, how, day, NO_LOIKA, 0, 0);
 }
 
-// A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed.
+// One pod row of the case moves from place `from` to place `to`.
+function hold_pod_copy(h, to, from) {
+  h.pod_ground[to] = h.pod_ground[from];
+  h.pod_how[to] = h.pod_how[from];
+  h.pod_day[to] = h.pod_day[from];
+  h.pod_loika[to] = h.pod_loika[from];
+  h.pod_bx[to] = h.pod_bx[from];
+  h.pod_by[to] = h.pod_by[from];
+  h.pod_sp[to] = h.pod_sp[from];
+  h.pod_idk[to] = h.pod_idk[from];
+  h.pod_ida[to] = h.pod_ida[from];
+  h.pod_idb[to] = h.pod_idb[from];
+  h.pod_gs[to] = h.pod_gs[from];
+  h.pod_cell[to] = h.pod_cell[from];
+  h.pod_name[to] = h.pod_name[from];
+}
+
+// A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed. Its id and genome seed are set apart (hold_pod_set_id): until then it has none.
 export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
-  for (let i = h.pod_n; i > at; i--) {
-    h.pod_ground[i] = h.pod_ground[i - 1];
-    h.pod_how[i] = h.pod_how[i - 1];
-    h.pod_day[i] = h.pod_day[i - 1];
-    h.pod_loika[i] = h.pod_loika[i - 1];
-    h.pod_bx[i] = h.pod_bx[i - 1];
-    h.pod_by[i] = h.pod_by[i - 1];
-  }
+  for (let i = h.pod_n; i > at; i--) hold_pod_copy(h, i, i - 1);
   h.pod_ground[at] = ground;
   h.pod_how[at] = how;
   h.pod_day[at] = day;
   h.pod_loika[at] = loika;
   h.pod_bx[at] = bx;
   h.pod_by[at] = by;
+  hold_pod_set_id(h, at, 0, 0, 0, 0, NO_CELL, 0, 0);
   h.pod_n += 1;
+}
+
+// The pod at `at` is the one of this id (idk, ida, idb: data/pod-id.mjs), of species `sp`, taken in place `cell`, her name's number `name`, with the genome seed `gs`.
+export function hold_pod_set_id(h, at, sp, idk, ida, idb, cell, name, gs) {
+  h.pod_sp[at] = sp;
+  h.pod_idk[at] = idk;
+  h.pod_ida[at] = ida;
+  h.pod_idb[at] = idb;
+  h.pod_cell[at] = cell;
+  h.pod_name[at] = name;
+  h.pod_gs[at] = gs;
+}
+
+// A pod taken up from a record that kept no genome seed for it gets one (rules/pods.mjs pods_settle).
+export function hold_pod_set_gs(h, at, gs) {
+  h.pod_gs[at] = gs;
+}
+
+// The same for a sample that kept no id.
+export function hold_sample_set_id(h, at, id) {
+  h.sample_id[at] = id;
 }
 
 // The pod at place `at` leaves the case (the sleeper set down on the ground when the Bay is full); the pods after it move up.
 export function hold_pod_take(h, at) {
-  for (let i = at; i < h.pod_n - 1; i++) {
-    h.pod_ground[i] = h.pod_ground[i + 1];
-    h.pod_how[i] = h.pod_how[i + 1];
-    h.pod_day[i] = h.pod_day[i + 1];
-    h.pod_loika[i] = h.pod_loika[i + 1];
-    h.pod_bx[i] = h.pod_bx[i + 1];
-    h.pod_by[i] = h.pod_by[i + 1];
-  }
+  for (let i = at; i < h.pod_n - 1; i++) hold_pod_copy(h, i, i + 1);
   h.pod_n -= 1;
 }
 
@@ -69,8 +102,8 @@ export function hold_clear(h) {
 }
 
 
-// A sample joins the end of its kind's run, or the end of the list when its kind is new.
-export function hold_sample_put(h, item, from) {
+// A sample joins the end of its kind's run, or the end of the list when its kind is new. `id` is the reference's sample id, fixed at the find.
+export function hold_sample_put(h, item, from, id) {
   let at = h.sample_n;
   for (let i = h.sample_n - 1; i >= 0; i--) {
     if (h.sample_item[i] === item) { at = i + 1; break; }
@@ -78,9 +111,11 @@ export function hold_sample_put(h, item, from) {
   for (let i = h.sample_n; i > at; i--) {
     h.sample_item[i] = h.sample_item[i - 1];
     h.sample_from[i] = h.sample_from[i - 1];
+    h.sample_id[i] = h.sample_id[i - 1];
   }
   h.sample_item[at] = item;
   h.sample_from[at] = from;
+  h.sample_id[at] = id;
   h.sample_n += 1;
 }
 
@@ -117,6 +152,12 @@ export function podw_new() {
     bx: new Uint8Array(WORLD_POD_MAX),      // writer: podw_put_her, podw_remove. The tile of her bed.
     by: new Uint8Array(WORLD_POD_MAX),
     night: new Uint8Array(WORLD_POD_MAX),   // writer: podw_set_night, podw_remove. The night (days passed) her pod closed in: it opens at the first light after it, here or when he comes back.
+    sp: new Uint8Array(WORLD_POD_MAX),      // writer: podw_set_id, podw_remove. The species (SP_*).
+    idk: new Uint8Array(WORLD_POD_MAX),     // writer: podw_set_id, podw_remove. How its id is made (IDK_*).
+    ida: new Int16Array(WORLD_POD_MAX),     // writer: podw_set_id, podw_remove. The id's numbers, as in the case (pod_ida and pod_idb above).
+    idb: new Uint16Array(WORLD_POD_MAX),    // writer: podw_set_id, podw_remove
+    gs: new Uint32Array(WORLD_POD_MAX),     // writer: podw_set_id, podw_remove. The genome seed it carries: GS_NONE until a take fixes it (a pod set down again loses it, as the reference's).
+    name: new Uint16Array(WORLD_POD_MAX),   // writer: podw_set_id, podw_remove. Her name's number, 0 for any other pod.
   };
 }
 
@@ -138,7 +179,19 @@ export function podw_put_her(p, x, y, ground, how, loika, bx, by) {
   p.loika[p.n] = loika;
   p.bx[p.n] = bx;
   p.by[p.n] = by;
+  p.night[p.n] = 0;
+  podw_set_id(p, p.n, 0, 0, 0, 0, 0, 0);
   p.n += 1;
+}
+
+// The pod at `at` of the list is the one of this id (data/pod-id.mjs), of species `sp`, with her name's number and its genome seed (podw_put_her leaves them all zero: a pod made without an id).
+export function podw_set_id(p, at, sp, idk, ida, idb, name, gs) {
+  p.sp[at] = sp;
+  p.idk[at] = idk;
+  p.ida[at] = ida;
+  p.idb[at] = idb;
+  p.name[at] = name;
+  p.gs[at] = gs;
 }
 
 export function podw_remove(p, at) {
@@ -152,6 +205,12 @@ export function podw_remove(p, at) {
     p.bx[i] = p.bx[i + 1];
     p.by[i] = p.by[i + 1];
     p.night[i] = p.night[i + 1];
+    p.sp[i] = p.sp[i + 1];
+    p.idk[i] = p.idk[i + 1];
+    p.ida[i] = p.ida[i + 1];
+    p.idb[i] = p.idb[i + 1];
+    p.gs[i] = p.gs[i + 1];
+    p.name[i] = p.name[i + 1];
   }
   p.n -= 1;
 }

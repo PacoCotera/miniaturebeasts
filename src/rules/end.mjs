@@ -9,10 +9,11 @@ import {
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here } from '../state/game.mjs';
-import { hold_clear, hold_pod_take, podw_put_her, podw_set_night } from '../state/hold.mjs';
+import { GS_NONE } from '../data/hold.mjs';
+import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { free_around } from './night.mjs';
-import { bay_seal, report_set } from '../state/bay.mjs';
+import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../state/bay.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 
@@ -134,6 +135,10 @@ function walk_tier(g, w) {
 
 const counts = { found: 0, total: 0 };
 
+// The events the world turn at the end of a crate's day makes. The reference makes that turn only when the light itself ends the expedition (its reason 'night'); the End the player presses never does, so a crate
+// sealed here carries none. The night's end is a later step's (DECISIONS.md, step 9a).
+const no_events = evl_new();
+
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from the reach view at her bed. She wakes there at first light.
 function leave_sleeper(g, w) {
   const at = end_sleeper(g.hold);
@@ -148,6 +153,7 @@ function leave_sleeper(g, w) {
     y = free >= 0 ? (free / 64) | 0 : g.y;
   }
   podw_put_her(p, x, y, g.hold.pod_ground[at], HOW_NIGHT, id, g.hold.pod_bx[at], g.hold.pod_by[at]);
+  podw_set_id(p, p.n - 1, g.hold.pod_sp[at], g.hold.pod_idk[at], g.hold.pod_ida[at], g.hold.pod_idb[at], g.hold.pod_name[at], GS_NONE);   // the genome seed is lost, as the reference's leaveSleepers loses it
   podw_set_night(p, p.n - 1, g.days);
   hold_pod_take(g.hold, at);
 }
@@ -165,6 +171,8 @@ export function end_run(g, w) {
   game_msg_clear(g);
   game_set_carry(g, 0);   // the fruit in the hand is eaten or dropped at the end
   const n = g.exp_n;
+  const trip = g.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
+  trip_camp(g.trip);
   const places = end_places(g);
   const branch = end_branch(g);
   const days = g.days + 1;
@@ -172,6 +180,7 @@ export function end_run(g, w) {
   game_set_phase(g, PHASE_SEALED);
   if (places === 0 && g.days === 0) {   // nothing explored and no night passed: the world waits, the finds stay in the hold, the expedition's number holds
     report_set(g.report, REP_WAITED, n, days, places, g.habits, tier, 0, g.moments, -1);
+    trip_met_clear(g.trip);
     game_emit(g, EV_ENDED, branch, -1);
     return branch;
   }
@@ -185,10 +194,11 @@ export function end_run(g, w) {
   } else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
     reach_counts(g, w, counts);
     sleeper_home(g);
-    sealed = bay_seal(g.bay, g.hold, n, counts.found, counts.total);
+    sealed = bay_seal(g.bay, g.hold, g.trip, n, trip, counts.found, counts.total, no_events);
     hold_clear(g.hold);
     kind = REP_SEALED;
   }
+  trip_met_clear(g.trip);
   report_set(g.report, kind, n, days, places, g.habits, tier, 0, g.moments, sealed);
   game_emit(g, EV_ENDED, branch, sealed);
   return branch;

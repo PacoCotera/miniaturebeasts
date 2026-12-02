@@ -7,6 +7,7 @@ import { game_set_cell, game_cr_made } from '../state/game.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { creatures_enter } from './creatures.mjs';
+import { pods_settle } from './pods.mjs';
 
 // The Loikas of every place the old save has been in, made and stood where its tokens say. The creatures are made into the place the game stands in, so the game stands in each of them in turn
 // and ends where it began.
@@ -30,5 +31,6 @@ export function resume_open(rec, g, w) {
   if (err !== SAVE_OK) return err;
   if (g.phase === PHASE_START && g.cursor < 0) expedition_start(g, w);
   if (rec.play_on === 0) make_old_places(rec, g, w);
+  pods_settle(g);
   return SAVE_OK;
 }

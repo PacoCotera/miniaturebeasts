@@ -76,6 +76,14 @@ for (const token of keys_arg.split(',').filter(Boolean)) {
 const inject = { e: opts.e || 0, d: opts.d || 0, s: opts.s || 0, samples: opts.samples || 0 };
 inject_hold(p, start, inject);
 const end = record_end(p);
-const doc = { about: 'a step 7 replay recorded on the reference game (commit f901589fb) through its own act()', seed, start, chain, options: opts, inject, keys: steps.map((s) => s.key), steps, end };
+// again=1: a second expedition from the same start, in the same morning, ended at once: its crate says it was the day's second end (trip 1)
+let end2 = null;
+if (opts.again) {
+  p.run(`S.day.spent = DAY.parts[0][1] + 1; startExpedition('weather', ${start}); S.exp.storm = null; S.exp.hadStorm = false; S.exp.fog = null; S.pods.length = 0; S.cr.length = 0; indexCreatures(); enterPatch(); S.day.spent = DAY.parts[0][1] + 1;`);
+  inject_hold(p, start, { e: 1, d: 0, s: 0, samples: 0 });
+  end2 = record_end(p);
+  end2.inject = { e: 1, d: 0, s: 0 };
+}
+const doc = { ...(end2 ? { end2 } : {}), about: 'a step 7 replay recorded on the reference game (commit f901589fb) through its own act()', seed, start, chain, options: opts, inject, keys: steps.map((s) => s.key), steps, end };
 writeFileSync(out, JSON.stringify(doc));
 console.log(JSON.stringify({ out, presses: steps.length, can: end.can, branch: end.branch, tally: end.tally, after: end.after_phase, bay: end.bay && end.bay.length, report: end.report && { n: end.report.n, places: end.report.places, days: end.report.days } }));

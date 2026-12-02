@@ -1,0 +1,66 @@
+// The one version step of the rewrite's own save: a record of format 2 (before step 9a) brought to format 3 (the crate whole). Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
+// nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what this step does is give the
+// pods and samples that exist their identity:
+//  - her night pod (a Loika's id on it) is `n<her id>` with her name's number, the id the reference gave it;
+//  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground (`b<n>`), counted from next_id;
+//  - a crate's world turn was not kept: it is the record's turn;
+//  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle), which is where the hash lives, as the reference does for a crate sealed without one.
+// Pure: it changes the record it is given and reads no clock.
+import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID } from '../../data/hold.mjs';
+import { NO_LOIKA } from '../../data/night.mjs';
+import { BAY } from '../../data/cargo.mjs';
+import { MAP_CELLS, SAVE_FORMAT } from '../../data/save-limits.mjs';
+import { loika_name_no } from '../../data/loika-names.mjs';
+
+const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
+
+// The id of a pod that is hers (loika is her id) or none of hers: [kind, first number, second number, name number] into out.
+function migrate_ident(rec, loika, out) {
+  if (loika !== NO_LOIKA) {
+    out[0] = IDK_NIGHT;
+    out[1] = loika;
+    out[2] = 0;
+    out[3] = loika_name_no(loika);
+    return;
+  }
+  out[0] = IDK_LAID;
+  out[1] = 0;
+  out[2] = rec.next_id < ID_NUMBER_MAX ? rec.next_id : ID_NUMBER_MAX;
+  out[3] = 0;
+  rec.next_id += 1;
+}
+
+const ident = new Int32Array(4);
+
+// Format 2 to 3, in place.
+export function migrate_2_to_3(rec) {
+  for (let i = 0; i < rec.hold_pod_n; i++) {
+    migrate_ident(rec, rec.hold_pod_loika[i], ident);
+    rec.hold_pod_idk[i] = ident[0];
+    rec.hold_pod_ida[i] = ident[1];
+    rec.hold_pod_idb[i] = ident[2];
+    rec.hold_pod_name[i] = ident[3];
+  }
+  for (let c = 0; c < rec.bay_n; c++) rec.bay_turn[c] = rec.turn;   // the turn a crate was sealed in was not kept: the realm's turn now is the nearest it can say
+  for (let c = 0; c < BAY; c++) {
+    for (let i = 0; i < rec.bay_pod_n[c]; i++) {
+      const at = c * POD_MAX + i;
+      migrate_ident(rec, rec.bay_pod_loika[at], ident);
+      rec.bay_pod_idk[at] = ident[0];
+      rec.bay_pod_ida[at] = ident[1];
+      rec.bay_pod_idb[at] = ident[2];
+      rec.bay_pod_name[at] = ident[3];
+    }
+  }
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    for (let i = 0; i < rec.pl_pod_n[cell]; i++) {
+      const at = cell * WORLD_POD_MAX + i;
+      migrate_ident(rec, rec.pl_pod_loika[at], ident);
+      rec.pl_pod_idk[at] = ident[0];
+      rec.pl_pod_ida[at] = ident[1];
+      rec.pl_pod_idb[at] = ident[2];
+      rec.pl_pod_name[at] = ident[3];
+    }
+  }
+  rec.format = SAVE_FORMAT;
+}

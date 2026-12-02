@@ -10,6 +10,7 @@ import { NOTE_MAX } from '../data/day.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { world_slot } from '../state/world.mjs';
+import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 
 const BARE_BUSH = 98;   // the letter b: the old save's id of a bush
 
@@ -55,6 +56,7 @@ function load_place(rec, g, cell) {
     pl.pod.by[i] = rec.pl_pod_by[p + i];
     pl.pod.night[i] = rec.pl_pod_night[p + i];
   }
+  load_place_pods(rec, g, cell);
 }
 
 // The bushes emptied: the entry's cell and number say which bush of the place's level.
@@ -214,6 +216,7 @@ export function restore_load(rec, g, w) {
   g.habits = rec.play_habits;
   g.pages = rec.play_pages;
   load_bay(rec, g);
+  load_crate(rec, g);
   return load_screen(rec, g, w, phase_of(rec));
 }
 
@@ -275,6 +278,7 @@ function write_place(rec, g, cell) {
     rec.pl_pod_by[p + i] = pl.pod.by[i];
     rec.pl_pod_night[p + i] = pl.pod.night[i];
   }
+  write_place_pods(rec, g, cell);
 }
 
 // The bushes emptied in the places the game holds replace the record's own for those places; the entries of other places (and of other kinds of feature) stay.
@@ -435,4 +439,5 @@ export function restore_write(rec, g, w) {
   rec.play_habits = g.habits;
   rec.play_pages = g.pages;
   write_bay(rec, g);
+  write_crate(rec, g);
 }

@@ -11,6 +11,7 @@ import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
   game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
 } from '../state/game.mjs';
+import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_feat_at } from '../state/level.mjs';
@@ -38,6 +39,7 @@ function dir_of(action) {
 // The game starts on the start map with its cursor on the first place a first start offers that the game holds.
 export function expedition_start(g, w) {
   const realm = w.realm;
+  trip_set_seed(g.trip, realm.seed);
   game_set_phase(g, PHASE_START);
   let first = realm.start_cell[0];
   for (let i = 0; i < realm.start_n; i++) {

@@ -8,12 +8,13 @@ import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
 import { night_new } from './night.mjs';
-import { bay_new, report_new } from './bay.mjs';
+import { bay_new, report_new, trip_new, trip_day_turn } from './bay.mjs';
 
 export function game_new() {
   const g = {
     night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
+    trip: trip_new(),             // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs holds its writers)
     report: report_new(),         // what the sealed screen says of the expedition that ended
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".
@@ -176,6 +177,7 @@ export function game_light_spend(g, n) {
 export function game_day_turn(g) {
   g.spent = 0;
   g.days += 1;
+  trip_day_turn(g.trip);
 }
 
 // ---- set out, the map, crossing into the next place ----

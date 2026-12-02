@@ -114,6 +114,7 @@ function shuttle_until(done) {
 }
 
 let end_rec = null;
+let end2_rec = null;
 const parts = program.split('+');
 for (const part of parts) {
   if (part.startsWith('keys:')) for (const k of part.slice(5).split(',')) press(k);
@@ -151,10 +152,16 @@ for (const part of parts) {
     inject_hold(p, cell, { e: Number(e), d: Number(d), s: Number(s), samples: 0 });
     end_rec = record_end(p);
     end_rec.inject = { e: Number(e), d: Number(d), s: Number(s) };
+  } else if (part.startsWith('again:')) {   // a second expedition from the same place, in the same day, ended at once: its crate says it was the day's second end (trip 1)
+    const [, e = 0, d = 0, s = 0] = part.split(':');
+    p.run(`startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false; S.pods.length = 0; enterPatch(); S.exp.fog = null; S.exp.storm = null;`);
+    inject_hold(p, cell, { e: Number(e), d: Number(d), s: Number(s), samples: 0 });
+    end2_rec = record_end(p);
+    end2_rec.inject = { e: Number(e), d: Number(d), s: Number(s) };
   } else throw new Error('program part ' + part);
 }
 
-const doc = { ...(end_rec ? { end: end_rec } : {}), about: 'a step 6 replay recorded on the reference game (commit f901589fb) through its own act(): a Loika fed from the hand, her pod at night, taking her up or leaving her, first light',
+const doc = { ...(end_rec ? { end: end_rec } : {}), ...(end2_rec ? { end2: end2_rec } : {}), about: 'a step 6 replay recorded on the reference game (commit f901589fb) through its own act(): a Loika fed from the hand, her pod at night, taking her up or leaving her, first light',
   seed, cell, loikas: keep, program, start: { x: start.x, y: start.y, dir: start.dir, spent: start.spent, named: start.named, fed: start.fed, pods: start.pods, cargo: start.cargo, hold: start.hold, cr: start.cr }, presses: steps.length, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];

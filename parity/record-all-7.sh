@@ -19,6 +19,8 @@ rec full confirm bay=3,e=2
 rec full-pods confirm,edge:left,edge:down,slab:s0,confirm,edge:up,edge:right bay=3
 rec second confirm bay=1,d=2
 rec second-pods confirm,edge:left,edge:down,slab:s0,confirm,edge:up,edge:right bay=2,s=1
+# a second expedition in the same morning, ended at once: its crate is the day's second end (step 9a)
+rec twice confirm again=1
 # End pressed away from the start: in a place (the way back is said) and on the reach view (the cells away)
 rec away-195 confirm,edge:left
 rec away-197 confirm,edge:right

@@ -46,7 +46,7 @@ export function finds_action(g, lv) {
 function finds_confirm_hold(g, lv, action) {
   if (action === CHECK_PUSH) return slabs_push(g, lv, front.slot);
   if (action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND) return slabs_take_left(g, lv, front.slot);
-  if (action === CHECK_POD) return pods_take(g, front.slot, 1);
+  if (action === CHECK_POD) return pods_take(g, front.slot);
   return 0;
 }
 

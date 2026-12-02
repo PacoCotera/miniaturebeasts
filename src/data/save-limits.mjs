@@ -1,7 +1,8 @@
 // The save's fixed sizes and result codes. Plain numbers only, so each line has a C twin (#define or enum).
 // The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
 
-export const SAVE_FORMAT = 2;          // the rewrite's own save version: the record of record.mjs (2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
+export const SAVE_FORMAT = 3;          // the rewrite's own save version: the record of record.mjs (3: the crate whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
+export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;
 

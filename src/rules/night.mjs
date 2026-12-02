@@ -8,16 +8,18 @@ import {
   MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
-import { HOLD_PODS } from '../data/hold.mjs';
+import { HOLD_PODS, IDK_NIGHT, SP_LOIKA, GS_NONE } from '../data/hold.mjs';
+import { loika_name_no } from '../data/loika-names.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
-import { podw_put_her, podw_set_night, podw_remove, podw_at, hold_pod_put_her } from '../state/hold.mjs';
+import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
 import { slabs_at, slabs_left_at } from './slabs.mjs';
+import { pods_to_case } from './pods.mjs';
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
@@ -95,14 +97,10 @@ export function night_her_confirm(g, at) {
     return 0;
   }
   const id = pl.pod.loika[at];
-  const ground = pl.pod.ground[at];
-  const bx = pl.pod.bx[at];
-  const by = pl.pod.by[at];
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
-  podw_remove(pl.pod, at);
-  hold_pod_put_her(g.hold, g.hold.pod_n, ground, HOW_NIGHT, 1, id, bx, by);
+  pods_to_case(g, at);
   night_set_confirm(g.night, -1);
   game_emit(g, EV_TOOK_HER, id, 0);
   game_set_msg(g, MSG_TOOK_HER, id, 0);
@@ -140,6 +138,7 @@ export function night_fall(g, lv, until) {
     const x = at % 64;
     const y = (at / 64) | 0;
     podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
+    podw_set_id(pl.pod, pl.pod.n - 1, SP_LOIKA, IDK_NIGHT, id, 0, loika_name_no(id), GS_NONE);
     podw_set_night(pl.pod, pl.pod.n - 1, g.days);
     game_cr_remove(g, i);
     game_emit(g, EV_CLOSED, id, 0);

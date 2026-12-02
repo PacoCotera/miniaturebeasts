@@ -12,8 +12,10 @@ import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new, game_here } from './game.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
-import { podw_put_her, podw_set_night, hold_pod_put_her, hold_pod_put, hold_set_mat, hold_sample_put } from './hold.mjs';
-import { bay_seal, report_set } from './bay.mjs';
+import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_put, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
+import { bay_seal, report_set, evl_new, evl_put, trip_set_turn, trip_met_add } from './bay.mjs';
+import { SP_LOIKA, IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
+import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
 import { game_count_exp, game_count_moment, game_set_phase } from './game.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -39,6 +41,7 @@ function snapshot(g, w) {
   const plain = (o) => JSON.parse(JSON.stringify(o, (key, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
   out.night = plain(g.night);
   out.bay = plain(g.bay);
+  out.trip = plain(g.trip);
   out.report = plain(g.report);
   out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
   return out;
@@ -109,13 +112,18 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   night_woke_set(g.night, 91);
   night_set_confirm(g.night, 0);
   podw_put_her(game_here(g).pod, 5, 6, 0, 2, 94, 5, 6);
+  podw_set_id(game_here(g).pod, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 8, 0);
   podw_set_night(game_here(g).pod, 0, 3);
   hold_pod_put_her(g.hold, 0, 1, 2, 1, 93, 7, 8);
+  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 93, 0, 196, 7, 4000000001);
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.night.met_id[0], 94);
   assert.equal(game_here(back.g).pod.loika[0], 94);
   assert.equal(back.g.hold.pod_loika[0], 93);
+  assert.equal(back.g.hold.pod_gs[0], 4000000001);
+  assert.equal(back.g.hold.pod_cell[0], 196);
+  assert.equal(game_here(back.g).pod.name[0], 8);
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {
@@ -128,8 +136,14 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   expedition_press(g, w, ACT_CONFIRM);
   hold_set_mat(g.hold, MAT_D, 5);
   hold_pod_put(g.hold, 0, 1, 1, 2);
-  hold_sample_put(g.hold, 2, 94);
-  bay_seal(g.bay, g.hold, 1, 2, 3);
+  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 0, 211, 0, 960277674);
+  hold_sample_put(g.hold, 2, 94, 123456789);
+  trip_set_turn(g.trip, 7, 1);
+  trip_met_add(g.trip, SP_LOIKA);
+  const turned = evl_new();
+  evl_put(turned, WEV_FRUIT, 2, -1, 3);
+  evl_put(turned, WEV_QUIET, 0, -1, 0);
+  bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3, turned);
   report_set(g.report, 2, 1, 1, 2, 0, 1, 0, 4, 0);
   game_count_exp(g);
   game_count_moment(g);
@@ -140,6 +154,10 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   assert.equal(back.g.bay.n, 1);
   assert.equal(back.g.bay.mat[MAT_D], 5);
   assert.equal(back.g.exp_n, 2);
+  assert.deepEqual([back.g.bay.trip[0], back.g.bay.turn[0], back.g.bay.met_n[0], back.g.bay.met[0], back.g.bay.ev_n[0]], [1, 7, 1, SP_LOIKA, 2]);
+  assert.deepEqual([back.g.bay.ev_kind[1], back.g.bay.ev_place[0], back.g.bay.ev_amt[0]], [WEV_QUIET, 2, 3]);
+  assert.deepEqual([back.g.bay.pod_idk[0], back.g.bay.pod_ida[0], back.g.bay.pod_gs[0], back.g.bay.sample_id[0]], [IDK_SLAB, 211, 960277674, 123456789]);
+  assert.deepEqual([back.g.trip.seed, back.g.trip.turn, back.g.trip.camps], [1, 7, 1]);
 });
 
 test('the codec refuses what it cannot read, and a trimmed list reads back whole', () => {

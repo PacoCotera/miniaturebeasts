@@ -24,6 +24,7 @@ import { realm_load } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
+import { trip_set_seed } from '../src/state/bay.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
 
@@ -56,6 +57,8 @@ for (const path of replays) {
   cw.loika_n = 0;   // the replay's place holds only the Loikas it names (the reference put the others out of the place)
   for (const id of everyone) if (doc.loikas.includes(id)) { cw.loika_id[cw.loika_n] = id; cw.loika_n += 1; }
   const g = game_new();
+  trip_set_seed(g.trip, doc.seed);   // the genome seed of a pod taken in the walk is made from the realm's seed
+  if (doc.end) g.exp_n = doc.end.pre_bay + 1;   // the walk is the expedition after the crates already sealed: a pod says on which one it was taken
   if (doc.end) game_set_cell(g, doc.cell, doc.cell);   // the end replays hold their pods in the place it is set out from
   const st = status_new();
   game_set_pos(g, doc.start.x, doc.start.y);

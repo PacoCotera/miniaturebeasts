@@ -34,6 +34,22 @@ export const HOW_GROUND = 0;
 export const HOW_SLAB = 1;
 export const WORLD_POD_MAX = 4;
 
+// A pod's id, as the reference spells it, is made of a kind and two numbers (state/hold.mjs keeps the three; data/pod-id.mjs spells them): a slab's `s:<cell>:s<feature>`, her night pod's `n<her id>`, a pod of
+// the region `p<n>`, one laid back on the ground `b<n>` and one the Station returned `r<n>`. The kind is how the id is made, not how the pod came (HOW_*): a night pod set down again is still `n<her id>`.
+export const IDK_SLAB = 0;
+export const IDK_NIGHT = 1;
+export const IDK_GROUND = 2;
+export const IDK_LAID = 3;
+export const IDK_RETURNED = 4;
+export const POD_ID_MAX = 16;   // the longest spelling: `s:` + a cell of up to three digits + `:s` + a feature number of up to three
+export const SP_LOIKA = 0;      // a pod's species number: the rewrite knows the Loika only (step 9 section 8, item 6)
+export const GS_NONE = 0;       // a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is fixed again at the next take
+export const NO_CELL = -1;      // the place a pod was taken in, when the record does not know
+export const POD_DV = 2;        // the version of a pod's genome the reference writes at every take (`dv: 2`); the Station reads it
+
+// A sample's habit, by its item: the word the reference hashes into the sample's id (habits.mjs SAMPLE: a whisker is the calm habit's, a claw the sleep habit's; a tuft is the shake habit's, which leaves none yet).
+export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
+
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one entry a tile kind of baked/walk.json.
 export const NOSTAND = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1];
 

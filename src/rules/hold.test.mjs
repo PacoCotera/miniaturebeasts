@@ -1,8 +1,8 @@
 // Unit tests of the hold, the slabs and the pods on a small made-up level. Run: node --test src/rules/hold.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hold_mat_add, hold_pod_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
-import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
+import { hold_mat_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
+import { hold_stack_count, hold_stack_item, hold_stack_size, hold_pod_put } from '../state/hold.mjs';
 import { slabs_take_left, slabs_x, slabs_y } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
@@ -48,8 +48,8 @@ test('a supply takes what fits up to the cap, and says how much went in', () => 
 test('the case holds two pods on tier 1', () => {
   const g = game_new();
   assert.equal(hold_pod_room(g), 1);
-  hold_pod_add(g, 0, HOW_SLAB, 1);
-  hold_pod_add(g, 2, HOW_SLAB, 1);
+  hold_pod_put(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1);
+  hold_pod_put(g.hold, g.hold.pod_n, 2, HOW_SLAB, 1);
   assert.equal(hold_pod_room(g), 0);
   assert.equal(g.hold.pod_ground[1], 2);
 });
@@ -138,7 +138,7 @@ test('a pod is taken into the case, and with the case full the check button offe
   finds_confirm(h, lv);                              // push: the pod shows
   assert.equal(game_here(h).pod.n, 1);
   assert.equal(finds_action(h, lv), 0);              // the swap with a held pod is a later step's
-  assert.equal(pods_take(h, 0, 1), 0);
+  assert.equal(pods_take(h, 0), 0);
 });
 
 test('what does not fit stays on the old tile, takes later, and a full supply says so and spends nothing', () => {

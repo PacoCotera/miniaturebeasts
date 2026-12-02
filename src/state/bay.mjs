@@ -1,15 +1,20 @@
-// The records of the Bay inside the one game record (state/game.mjs holds them as g.bay and g.report): the Companion's sealed Bay, three crates at most, one for each expedition that brought something home,
-// and the report of the expedition that has just ended. Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's S.bay and S.report).
-import { BAY } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
+// The records of the Bay inside the one game record (state/game.mjs holds them as g.bay, g.trip and g.report): the Companion's sealed Bay, three crates at most, one for each expedition that brought something home,
+// the facts of the walk and of the realm's clock a crate carries (the trip), and the report of the expedition that has just ended. Each field has one writer, named beside it; nothing outside this file
+// assigns to them. Plain numbers in fixed arrays (the reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
+import { BAY, WEV_MAX } from '../data/cargo.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL } from '../data/hold.mjs';
+import { KNOWN_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
-// The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, and how much of the reach the walk explored. Crate i holds pods at i * POD_MAX and samples at i * SAMPLE_MAX.
+// The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, how much of the reach the walk explored, and what the day and the world were: which end of the day it was
+// (trip), the world turn, the species met on the walk and the events the world turn at its end made. Crate i holds pods at i * POD_MAX, samples at i * SAMPLE_MAX, met kinds at i * KNOWN_MAX and events at i * WEV_MAX.
 export function bay_new() {
   return {
     n: 0,                                               // writer: bay_seal. The crates in the Bay.
     num: new Uint16Array(BAY),                          // writer: bay_seal. The number of the expedition that sealed it.
+    trip: new Uint8Array(BAY),                          // writer: bay_seal. Which end of the day it was: 0 the first, one more for each end made since the day began (the reference's crate id suffix `c<trip>`).
+    turn: new Uint32Array(BAY),                         // writer: bay_seal. The world turn when it was sealed (the reference's S.turn).
     mat: new Uint8Array(BAY * 3),                       // writer: bay_seal. Energy, Data, Essence (data/hold.mjs MAT_*).
     explored: new Uint8Array(BAY),                      // writer: bay_seal. The places of the reach the walk explored.
     of: new Uint8Array(BAY),                            // writer: bay_seal. The places of the reach.
@@ -18,33 +23,149 @@ export function bay_new() {
     pod_how: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
     pod_day: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
     pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),   // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate.
+    pod_bx: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal. The tile of her bed.
+    pod_by: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal
+    pod_sp: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal. The pod rows keep what the case's did (state/hold.mjs): the species, the id's kind and numbers, the genome seed, the place taken in, her name's number.
+    pod_idk: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
+    pod_ida: new Int16Array(BAY * POD_MAX),             // writer: bay_seal
+    pod_idb: new Uint16Array(BAY * POD_MAX),            // writer: bay_seal
+    pod_gs: new Uint32Array(BAY * POD_MAX),             // writer: bay_seal
+    pod_cell: new Int16Array(BAY * POD_MAX).fill(NO_CELL),   // writer: bay_seal
+    pod_name: new Uint16Array(BAY * POD_MAX),           // writer: bay_seal
     sample_n: new Uint8Array(BAY),                      // writer: bay_seal
     sample_item: new Uint8Array(BAY * SAMPLE_MAX),      // writer: bay_seal
     sample_from: new Int16Array(BAY * SAMPLE_MAX),      // writer: bay_seal
+    sample_id: new Uint32Array(BAY * SAMPLE_MAX),       // writer: bay_seal
+    met_n: new Uint8Array(BAY),                         // writer: bay_seal. The species met on the walk, in the order met.
+    met: new Uint8Array(BAY * KNOWN_MAX),               // writer: bay_seal
+    ev_n: new Uint8Array(BAY),                          // writer: bay_seal. The events the world turn at its end made (at most WEV_MAX).
+    ev_kind: new Uint8Array(BAY * WEV_MAX),             // writer: bay_seal. WEV_*.
+    ev_place: new Uint8Array(BAY * WEV_MAX),            // writer: bay_seal. A kind of land, 0 for none.
+    ev_who: new Int16Array(BAY * WEV_MAX).fill(-1),     // writer: bay_seal. A creature or mibi id, -1 for none.
+    ev_amt: new Int16Array(BAY * WEV_MAX),              // writer: bay_seal. A count or a code.
   };
 }
 
-// The hold goes into the next place of the Bay as one crate; returns its place. h: the hold (state/hold.mjs), num: the expedition's number.
-export function bay_seal(b, h, num, explored, of) {
+// The hold goes into the next place of the Bay as one crate; returns its place. h: the hold (state/hold.mjs), t: the trip, num: the expedition's number, trip: which end of the day this is,
+// evl: the events of the world turn at its end (evl_new; empty when no world turn ended it).
+export function bay_seal(b, h, t, num, trip, explored, of, evl) {
   const at = b.n;
   b.num[at] = num;
+  b.trip[at] = trip;
+  b.turn[at] = t.turn;
   for (let k = 0; k < 3; k++) b.mat[at * 3 + k] = h.mat[k];
   b.explored[at] = explored;
   b.of[at] = of;
   b.pod_n[at] = h.pod_n;
-  for (let i = 0; i < h.pod_n; i++) {
-    b.pod_ground[at * POD_MAX + i] = h.pod_ground[i];
-    b.pod_how[at * POD_MAX + i] = h.pod_how[i];
-    b.pod_day[at * POD_MAX + i] = h.pod_day[i];
-    b.pod_loika[at * POD_MAX + i] = h.pod_loika[i];
-  }
+  for (let i = 0; i < h.pod_n; i++) bay_seal_pod(b, h, at * POD_MAX + i, i);
   b.sample_n[at] = h.sample_n;
   for (let i = 0; i < h.sample_n; i++) {
     b.sample_item[at * SAMPLE_MAX + i] = h.sample_item[i];
     b.sample_from[at * SAMPLE_MAX + i] = h.sample_from[i];
+    b.sample_id[at * SAMPLE_MAX + i] = h.sample_id[i];
+  }
+  b.met_n[at] = t.met_n;
+  for (let i = 0; i < t.met_n; i++) b.met[at * KNOWN_MAX + i] = t.met[i];
+  b.ev_n[at] = evl.n;
+  for (let i = 0; i < evl.n; i++) {
+    b.ev_kind[at * WEV_MAX + i] = evl.kind[i];
+    b.ev_place[at * WEV_MAX + i] = evl.place[i];
+    b.ev_who[at * WEV_MAX + i] = evl.who[i];
+    b.ev_amt[at * WEV_MAX + i] = evl.amt[i];
   }
   b.n += 1;
   return at;
+}
+
+// A pod or sample of a crate taken up from a record that kept no genome seed or id for it gets one (rules/pods.mjs pods_settle). `at` is the row of the crates' lists.
+export function bay_pod_set_gs(b, at, gs) {
+  b.pod_gs[at] = gs;
+}
+
+export function bay_sample_set_id(b, at, id) {
+  b.sample_id[at] = id;
+}
+
+// Pod `from` of the hold becomes row `to` of the crates' lists.
+function bay_seal_pod(b, h, to, from) {
+  b.pod_ground[to] = h.pod_ground[from];
+  b.pod_how[to] = h.pod_how[from];
+  b.pod_day[to] = h.pod_day[from];
+  b.pod_loika[to] = h.pod_loika[from];
+  b.pod_bx[to] = h.pod_bx[from];
+  b.pod_by[to] = h.pod_by[from];
+  b.pod_sp[to] = h.pod_sp[from];
+  b.pod_idk[to] = h.pod_idk[from];
+  b.pod_ida[to] = h.pod_ida[from];
+  b.pod_idb[to] = h.pod_idb[from];
+  b.pod_gs[to] = h.pod_gs[from];
+  b.pod_cell[to] = h.pod_cell[from];
+  b.pod_name[to] = h.pod_name[from];
+}
+
+// The events a world turn made, to go into the crate that ends the day (the reference's turned.ev).
+export function evl_new() {
+  return {
+    n: 0,                                               // writer: evl_put
+    kind: new Uint8Array(WEV_MAX),                      // writer: evl_put
+    place: new Uint8Array(WEV_MAX),                     // writer: evl_put
+    who: new Int16Array(WEV_MAX).fill(-1),              // writer: evl_put
+    amt: new Int16Array(WEV_MAX),                       // writer: evl_put
+  };
+}
+
+export function evl_put(e, kind, place, who, amt) {
+  if (e.n >= WEV_MAX) return;
+  e.kind[e.n] = kind;
+  e.place[e.n] = place;
+  e.who[e.n] = who;
+  e.amt[e.n] = amt;
+  e.n += 1;
+}
+
+// The facts of the walk and of the realm's clock that a crate carries.
+export function trip_new() {
+  return {
+    seed: 0,                                            // writer: trip_set_seed. The realm's seed (the genome seed and the sample id hash it).
+    turn: 0,                                            // writer: trip_set_turn, trip_day_turn. The world turns the realm has made (the reference's S.turn).
+    camps: 0,                                           // writer: trip_set_camps, trip_day_turn, trip_camp. The ends made since the day began (the reference's S.day.camps).
+    met_n: 0,                                           // writer: trip_met_add, trip_met_clear
+    met: new Uint8Array(KNOWN_MAX),                     // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
+  };
+}
+
+export function trip_set_seed(t, seed) {
+  t.seed = seed;
+}
+
+export function trip_set_turn(t, turn, camps) {
+  t.turn = turn;
+  t.camps = camps;
+}
+
+// The night passes: the realm's clock is one more and a new day begins with no end made in it.
+export function trip_day_turn(t) {
+  t.turn += 1;
+  t.camps = 0;
+}
+
+// An expedition ends (any end that is not the night's): one more end of the day.
+export function trip_camp(t) {
+  t.camps += 1;
+}
+
+// A species seen on the walk for the first time: returns 1 when it was new.
+export function trip_met_add(t, sp) {
+  for (let i = 0; i < t.met_n; i++) if (t.met[i] === sp) return 0;
+  if (t.met_n >= KNOWN_MAX) return 0;
+  t.met[t.met_n] = sp;
+  t.met_n += 1;
+  return 1;
+}
+
+// The walk is over: the next one meets its species afresh.
+export function trip_met_clear(t) {
+  t.met_n = 0;
 }
 
 // What the sealed screen says of the expedition that has ended.

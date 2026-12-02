@@ -10,6 +10,23 @@ export const CELL_MAX = 20;
 
 export const BAY = 3;            // the sealed bay holds three consignments
 
+// What the world turn at the end of an expedition leaves in its crate: up to WEV_MAX records [kind, place, who, n] (specs/world-events.md of the game), the kinds the Station draws. A kind is its place in this
+// list; `place` is a kind of land (0 none) and `who` a creature or mibi id (-1 none), `n` a count or a code. The rewrite's world turn makes the fruit and quiet kinds only (DECISIONS.md, step 9a).
+export const WEV_MAX = 8;
+export const WEV_GROWN = 0;
+export const WEV_ELDER = 1;
+export const WEV_LAMP_LOW = 2;
+export const WEV_LAMP_OUT = 3;
+export const WEV_SHIFT = 4;
+export const WEV_HERD = 5;
+export const WEV_STORM = 6;
+export const WEV_FRUIT = 7;
+export const WEV_STIRRING = 8;
+export const WEV_YOUNG = 9;
+export const WEV_QUIET = 10;
+export const WEV_KINDS = 11;
+export const WEV_NAME = ['grown', 'elder', 'lampLow', 'lampOut', 'shift', 'herd', 'storm', 'fruit', 'stirring', 'young', 'quiet'];   // the Station's own words for them, by number
+
 // Where the places lie: the crates along the lid, the cradles along the tray's left, the three supplies, the satchel's two rows of four, and the Fruit place at the foot.
 export const CRATE_X = 36;
 export const CRATE_STEP = 60;
