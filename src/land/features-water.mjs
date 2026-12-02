@@ -5,7 +5,7 @@
 import { P, WATER, SIZE, SOURCE_ROUNDS, KIND_RIVER, KIND_LAKE, KIND_POND, DROP_NONE } from './features-k.mjs';
 import { MOUTH_END, MOUTH_COAST, MOUTH_BODY, MOUTH_WATER, MOUTH_STREAM } from './features-k.mjs';
 import { nb_at } from './features-grid.mjs';
-import { stable_sort } from './features-sort.mjs';
+import { num_sort } from './num.mjs';
 
 export function water_make(g) {
   const nr = g.nr;
@@ -155,7 +155,7 @@ function drop_extra_sources(w, J) {
   return moved;
 }
 
-function cmp_source(J, a, b) {
+function cmp_source(a, b, J) {
   return J.acc[b] - J.acc[a] || a - b;
 }
 
@@ -164,7 +164,7 @@ function pick_sources(w, J) {
     collect_sources(w, J);
     if (!drop_extra_sources(w, J)) break;
   }
-  stable_sort(w.sources, w.nsources, w.tmp, J, cmp_source);
+  num_sort(w.sources, w.nsources, cmp_source, J, w.tmp);
 }
 
 // Where the walk down the flow stops at c: water or the coast (the body's kind), or a stream already made; 0 when it goes on.

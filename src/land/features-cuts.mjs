@@ -3,7 +3,7 @@
 // 1 where a stair could stand on the face under the cell (the reference's `seat(c)`).
 import { P, WATER, SIZE, WALK_FAR, AXIS_X, AXIS_Y } from './features-k.mjs';
 import { grid_make, gx, gy, in_grid, nb_at, cheb, nb_any } from './features-grid.mjs';
-import { stable_sort } from './features-sort.mjs';
+import { num_sort } from './num.mjs';
 import { water_make, water_run } from './features-water.mjs';
 
 const RAV_CUT_MAX = 8; // cells in one trial cut (RAV_MAX and PASS_MAX are both under it)
@@ -274,7 +274,7 @@ function neck_from(cw, J, c, axis) {
   }
 }
 
-function cmp_neck(cw, p, q) {
+function cmp_neck(p, q, cw) {
   return cw.neck_len[p] - cw.neck_len[q] || cw.neck_e[p] - cw.neck_e[q] || cw.neck_c0[p] - cw.neck_c0[q];
 }
 
@@ -286,7 +286,7 @@ function find_necks(cw, J) {
     neck_from(cw, J, c, AXIS_Y);
   }
   for (let i = 0; i < cw.necks; i++) cw.order[i] = i;
-  stable_sort(cw.order, cw.necks, cw.tmp, cw, cmp_neck);
+  num_sort(cw.order, cw.necks, cmp_neck, cw, cw.tmp);
 }
 
 function gap_near(cw, m) {
