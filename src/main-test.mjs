@@ -3,7 +3,8 @@
 import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
 import { game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
-import { slab_x_now, slab_y_now } from './state/hold.mjs';
+import { slab_x_now, slab_y_now, podw_put, podw_set_id, podw_set_buried } from './state/hold.mjs';
+import { IDK_RETURNED, SP_LOIKA, GS_NONE, HOW_GROUND } from './data/hold.mjs';
 import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
 import { hold_mat_add } from './rules/hold.mjs';
 import { lines_goal } from './ui/lines.mjs';
@@ -70,7 +71,7 @@ function look_state(ctx) {
     seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
     check: status.check, msg: status.msg_kind, goal: lines_goal(status),
     hold: Array.from(game.hold.mat),
-    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
+    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
     slabs: look_slabs(game, held, here),
     ...look_screens(game),
     peek: ctx.peeking(), pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell,
@@ -111,6 +112,16 @@ function weather_tool(ctx, w) {
   ctx.redraw();
 }
 
+// A returned pod lying hidden and buried on tile (x, y) of the place in play, as the first visit to its place leaves it (rules/dock-return.mjs): the played test of the buried pod puts one where a Call can reach it.
+function bury_tool(ctx, x, y) {
+  const { game } = ctx.live();
+  const p = game_here(game).pod;
+  podw_put(p, x, y, 0, HOW_GROUND);
+  podw_set_id(p, p.n - 1, SP_LOIKA, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_buried(p, p.n - 1, 1, 1);
+  ctx.redraw();
+}
+
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
@@ -121,6 +132,7 @@ function test_tools(ctx) {
     emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),
     stand: (list) => stand_tool(ctx, list),
     weather: (w) => weather_tool(ctx, w),
+    bury: (x, y) => bury_tool(ctx, x, y),
   };
 }
 
