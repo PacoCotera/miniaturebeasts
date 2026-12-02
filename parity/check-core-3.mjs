@@ -18,6 +18,13 @@ import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { json, start_game, start_world, start_no_weather } from './start.mjs';
 
+// The bushes and slabs of a level's list: they come first, before the stones, cups and marks the fixture of the replay takes off the page.
+function plain_n(lv) {
+  let n = 0;
+  for (let s = 0; s < lv.feat_n; s++) if ((lv.feat_kind[s] || lv.feat_held[s]) <= 2) n += 1;
+  return n;
+}
+
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const FACING = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 // Presses (1 based) of the older replays where cell 196's warm stone at (5,10) points the reference's lead; the acts replays (record-ref-acts.mjs) clear the warm stones, so none is listed there.
@@ -76,8 +83,8 @@ for (const path of process.argv.slice(2)) {
     if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(game_here(g).seen));
     if (!in_place || !!game_here(g).walked === s.walked) tally.walked += 1; else said('explored', i, s.key, s.walked, game_here(g).walked);
     const lv = in_place ? w.lv[g.slot] : null;
-    const bare_ok = !in_place || (s.bare.length === lv.feat_n && s.bare.every((b, k) => b === !!game_here(g).bare[k]) && (s.carry === 'fruit') === !!g.carry);
-    if (bare_ok) tally.bushes += 1; else said('bushes', i, s.key, [s.carry, s.bare], [g.carry, Array.from(game_here(g).bare.subarray(0, lv.feat_n))]);
+    const bare_ok = !in_place || (s.bare.length === plain_n(lv) && s.bare.every((b, k) => b === !!game_here(g).bare[k]) && (s.carry === 'fruit') === !!g.carry);
+    if (bare_ok) tally.bushes += 1; else said('bushes', i, s.key, [s.carry, s.bare], [g.carry, Array.from(game_here(g).bare.subarray(0, plain_n(lv)))]);
     if (s.revCells.join() === cells_of(g.rev).join()) tally.map += 1; else said('map cells', i, s.key, s.revCells, cells_of(g.rev));
     if (s.been.join() === cells_of(g.been).join()) tally.been += 1; else said('been', i, s.key, s.been, cells_of(g.been));
     if (g.crossings === s.crossings) tally.crossings += 1; else said('crossings', i, s.key, s.crossings, g.crossings);
