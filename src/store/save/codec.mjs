@@ -2,7 +2,7 @@
 // so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
-import { migrate_2_to_3 } from './migrate.mjs';
+import { migrate_2_to_3, migrate_3_to_4 } from './migrate.mjs';
 
 function is_list(v) {
   return Array.isArray(v) || ArrayBuffer.isView(v);
@@ -20,7 +20,11 @@ function trimmed(list, start) {
 export function codec_write(rec) {
   const start = save_new();
   const doc = {};
-  for (const k of Object.keys(start)) doc[k] = is_list(start[k]) ? trimmed(rec[k], start[k]) : rec[k];
+  for (const k of Object.keys(start)) {
+    if (!is_list(start[k])) { doc[k] = rec[k]; continue; }
+    const list = trimmed(rec[k], start[k]);
+    if (list.length > 0) doc[k] = list;   // a list at its start values is not written: the reader has it
+  }
   return JSON.stringify(doc);
 }
 
@@ -58,7 +62,8 @@ export function codec_read(text) {
     } else if (whole(doc[k]) && whole(rec[k])) rec[k] = doc[k];
     else { out.err = SAVE_ERR_FIELD; return out; }
   }
-  if (doc.format < SAVE_FORMAT) migrate_2_to_3(rec);   // the one older format the reader takes up: its pods get their ids
+  if (doc.format < 3) migrate_2_to_3(rec);   // a format 2 record's pods get their ids
+  if (doc.format < SAVE_FORMAT) migrate_3_to_4(rec);   // the dock's part starts at its start values
   out.record = rec;
   return out;
 }

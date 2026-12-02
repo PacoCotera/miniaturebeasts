@@ -12,7 +12,9 @@ export const ACT_CALL = 5;
 export const ACT_CONFIRM = 6;
 export const ACT_CASE = 7;        // open or shut the Case (the Cargo screen)
 export const ACT_BACK = 8;        // leave the Case, the sealed screen
-export const ACT_COUNT = 9;
+export const ACT_DOCK = 9;        // the page's Dock control: the Companion is seated at the Station (not a device key)
+export const ACT_LIFT = 10;       // the page's Dock control again: lifted out
+export const ACT_COUNT = 11;
 
 // ---- Events: what a press made, read by tests and by the screen
 export const EV_NONE = 0;
@@ -34,7 +36,17 @@ export const EV_FED = 15;         // a = the Loika's id
 export const EV_CLOSED = 16;      // a = the Loika's id: her token gave way to her pod
 export const EV_WOKE = 17;        // a = the Loika's id: her pod opened at first light
 export const EV_TOOK_HER = 18;    // a = the Loika's id: her pod went into the case
-export const EV_COUNT = 19;
+export const EV_DOCKED = 19;      // a = 1 when an expedition runs (the field freezes): the page hands the Station dock_out
+export const EV_LIFTED = 20;
+export const EV_CRATES_TAKEN = 21;   // a = the crates that left the Bay, b = the pods in them ("The Station has them")
+export const EV_PROBE_MENDED = 22;   // a = the Shield now
+export const EV_TIER_UP = 23;     // a = the new tier, b = 1 when it waits for the next expedition
+export const EV_MIBI_HOME = 24;   // a = the mibi's id: new at home, b = 1 when it came this dock
+export const EV_CARRY_TOOK = 25;  // a = the mibi's id: with him now
+export const EV_CARRY_LEFT = 26;  // a = the mibi's id: stays home
+export const EV_CARRY_REFUSED = 27;   // a = the mibi's id, b = why (REFUSE_*)
+export const EV_POD_RETURNED = 28;    // a = the cell (step 9g)
+export const EV_COUNT = 29;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -106,4 +118,5 @@ export const MSG_WOKE_SET = 37;       // a = id: "Gale woke where her pod lay"
 export const MSG_TOOK_HER = 38;       // a = id: "Gale's pod · it goes home in the crate"
 export const MSG_ONE_SLEEPER = 39;    // a = id of the sleeper already in the case: "The Case holds one sleeper · Gale is in it"
 export const MSG_NOTHING_MOVING = 40; // a wait in which nothing changed in sight: "Nothing is moving here · ← Leave"
-export const MSG_COUNT = 41;
+export const MSG_DOCKED = 41;         // a field press while docked, refused: a = DOCK_SAY_* (the first of a dock says why and what to do)
+export const MSG_COUNT = 42;

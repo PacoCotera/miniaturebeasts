@@ -8,8 +8,10 @@ import { finds_confirm } from './finds.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
+import { dock_refuses } from './dock.mjs';
 
 export function press_action(g, lv, action, w = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone)
+  if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
   const days_before = g.days;

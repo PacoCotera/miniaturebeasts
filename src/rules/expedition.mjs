@@ -17,6 +17,7 @@ import { world_slot } from '../state/world.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { press_action } from './press.mjs';
+import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { status_fill } from './status.mjs';
 import { walk_check, walk_arrive } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
@@ -94,6 +95,7 @@ function set_out(g, w) {
   const cell = g.cursor;
   if (realm_start_index(realm, cell) < 0 || world_slot(w, cell) < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
   game_set_out(g, cell);
+  dock_expedition_out(g);   // the Probe's plates and tier as they stand
   game_set_cell(g, cell, world_slot(w, cell));
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
@@ -183,6 +185,11 @@ export function expedition_status(out, g, w) {
 // One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell to cell or goes in; in a place a direction that meets
 // the edge crosses it, and anything else is the place's own (walk, Call, check).
 export function expedition_press(g, w, action) {
+  if (dock_refuses(g, action)) return;   // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
+  screen_press(g, w, action);
+}
+
+function screen_press(g, w, action) {
   if (g.phase === PHASE_START) {
     game_events_clear(g);
     game_msg_clear(g);

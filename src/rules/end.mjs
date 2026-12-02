@@ -13,6 +13,7 @@ import { GS_NONE } from '../data/hold.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { free_around } from './night.mjs';
+import { dock_trip_note } from './dock.mjs';
 import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../state/bay.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -185,6 +186,7 @@ export function end_run(g, w) {
     return branch;
   }
   game_count_exp(g);
+  if (places > 0) dock_trip_note(g, w, n);   // an expedition that explored is a trip for the Station
   let kind = REP_EMPTY;
   let sealed = -1;
   if (end_hold_empty(g.hold)) kind = REP_EMPTY;

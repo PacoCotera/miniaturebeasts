@@ -77,6 +77,61 @@ export function bay_seal(b, h, t, num, trip, explored, of, evl) {
   return at;
 }
 
+// A run of `size` rows of a crates' list moves from crate `from` of the list `src` to crate `to` of `dst`.
+function run_move(dst, src, size, to, from) {
+  for (let k = 0; k < size; k++) dst[to * size + k] = src[from * size + k];
+}
+
+// Crate `from` of the Bay `src` becomes crate `to` of the Bay `dst`, every field of it (the one list of a crate's fields: a new field of the crate is added here).
+function crate_move(dst, to, src, from) {
+  dst.num[to] = src.num[from];
+  dst.trip[to] = src.trip[from];
+  dst.turn[to] = src.turn[from];
+  dst.explored[to] = src.explored[from];
+  dst.of[to] = src.of[from];
+  dst.pod_n[to] = src.pod_n[from];
+  dst.sample_n[to] = src.sample_n[from];
+  dst.met_n[to] = src.met_n[from];
+  dst.ev_n[to] = src.ev_n[from];
+  run_move(dst.mat, src.mat, 3, to, from);
+  run_move(dst.pod_ground, src.pod_ground, POD_MAX, to, from);
+  run_move(dst.pod_how, src.pod_how, POD_MAX, to, from);
+  run_move(dst.pod_day, src.pod_day, POD_MAX, to, from);
+  run_move(dst.pod_loika, src.pod_loika, POD_MAX, to, from);
+  run_move(dst.pod_bx, src.pod_bx, POD_MAX, to, from);
+  run_move(dst.pod_by, src.pod_by, POD_MAX, to, from);
+  run_move(dst.pod_sp, src.pod_sp, POD_MAX, to, from);
+  run_move(dst.pod_idk, src.pod_idk, POD_MAX, to, from);
+  run_move(dst.pod_ida, src.pod_ida, POD_MAX, to, from);
+  run_move(dst.pod_idb, src.pod_idb, POD_MAX, to, from);
+  run_move(dst.pod_gs, src.pod_gs, POD_MAX, to, from);
+  run_move(dst.pod_cell, src.pod_cell, POD_MAX, to, from);
+  run_move(dst.pod_name, src.pod_name, POD_MAX, to, from);
+  run_move(dst.sample_item, src.sample_item, SAMPLE_MAX, to, from);
+  run_move(dst.sample_from, src.sample_from, SAMPLE_MAX, to, from);
+  run_move(dst.sample_id, src.sample_id, SAMPLE_MAX, to, from);
+  run_move(dst.met, src.met, KNOWN_MAX, to, from);
+  run_move(dst.ev_kind, src.ev_kind, WEV_MAX, to, from);
+  run_move(dst.ev_place, src.ev_place, WEV_MAX, to, from);
+  run_move(dst.ev_who, src.ev_who, WEV_MAX, to, from);
+  run_move(dst.ev_amt, src.ev_amt, WEV_MAX, to, from);
+}
+
+const EMPTY_BAY = bay_new();   // never written: the start values a vacated crate goes back to
+
+// The Station took crate `at` (writer of the crates leaving): the crates after it move up and the last place is empty again.
+export function bay_take(b, at) {
+  for (let i = at; i < b.n - 1; i++) crate_move(b, i, b, i + 1);
+  crate_move(b, b.n - 1, EMPTY_BAY, 0);
+  b.n -= 1;
+}
+
+// The Bay `from` copied whole into `to` (dock_out carries the crates as they stand).
+export function bay_copy(to, from) {
+  to.n = from.n;
+  for (let i = 0; i < BAY; i++) crate_move(to, i, from, i);
+}
+
 // A pod or sample of a crate taken up from a record that kept no genome seed or id for it gets one (rules/pods.mjs pods_settle). `at` is the row of the crates' lists.
 export function bay_pod_set_gs(b, at, gs) {
   b.pod_gs[at] = gs;
@@ -181,6 +236,11 @@ export function report_new() {
     acts: 0,            // writer: report_set. The creature acts the walk saw.
     sealed: -1,         // writer: report_set. The crate's place in the Bay when one was sealed, else -1.
   };
+}
+
+// The crate the report names left the Bay (-1), or the ones before it did and its place is one less (writer with report_set).
+export function report_set_sealed(r, sealed) {
+  r.sealed = sealed;
 }
 
 export function report_set(r, kind, n, days, places, habits, tier, data, acts, sealed) {

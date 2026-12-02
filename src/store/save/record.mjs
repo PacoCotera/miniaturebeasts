@@ -6,6 +6,7 @@ import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL } from '../../data/hold.mjs
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
+import { TRIP_MAX, REFUSED_MAX } from '../../data/dock.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from '../../data/save-limits.mjs';
 
@@ -253,5 +254,25 @@ export function save_new() {
     pl_pod_idb: new Uint16Array(MAP_CELLS * WORLD_POD_MAX),
     pl_pod_gs: new Uint32Array(MAP_CELLS * WORLD_POD_MAX),
     pl_pod_name: new Uint16Array(MAP_CELLS * WORLD_POD_MAX),
+    // Step 9b (format 4), the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the carried set and the kinds known are the fields above; the dock adds
+    // whether the Companion sits in the cradle, the dock count taken, what each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
+    dock_seated: 0,
+    dock_seen: 0,
+    mibi_grow_at: new Uint32Array(MIBI_MAX),           // real seconds, 0 none
+    mibi_since: new Uint32Array(MIBI_MAX),             // real seconds, 0 none
+    mibi_since_floor: new Uint8Array(MIBI_MAX),
+    mibi_from: new Uint16Array(MIBI_MAX),
+    mibi_released: new Uint8Array(MIBI_MAX),
+    refused_count: 0,
+    refused_seq: new Uint16Array(REFUSED_MAX),
+    refused_id: new Int32Array(REFUSED_MAX),
+    refused_why: new Uint8Array(REFUSED_MAX),
+    trip_count: 0,
+    trip_num: new Uint16Array(TRIP_MAX),
+    trip_partner: new Int32Array(TRIP_MAX).fill(-1),
+    trip_places: new Uint8Array(TRIP_MAX),
+    trip_storm: new Uint8Array(TRIP_MAX),
+    trip_carried_n: new Uint8Array(TRIP_MAX),
+    trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };
 }

@@ -7,7 +7,7 @@ import {
   MSG_COUNT, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP, MSG_PLACE_NAMED, MSG_SHORE, MSG_NEXT_DOOR,
   MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL, MSG_TOOK_POD, MSG_CALL_LEFT, MSG_END_FAR,
-  MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
+  MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER, MSG_DOCKED,
 } from '../data/codes.mjs';
 import {
   WORD_CHECK_PICK, WORD_CHECK_VEILED, WORD_CHECK_FULL, WORD_CHECK_START, WORD_CHECK_GO_IN, WORD_TOOK_FRUIT,
@@ -27,6 +27,7 @@ import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_night_woken, night_woke_set, night_took_her, night_one_sleeper,
 } from './night-lines.mjs';
+import { dock_say } from './dock-lines.mjs';
 import { end_lines_far } from './end-lines.mjs';
 
 // The check button's label by code ('' where the button says nothing).
@@ -92,3 +93,4 @@ MSG_COMPOSE[MSG_NIGHT_WOKEN] = night_night_woken;
 MSG_COMPOSE[MSG_WOKE_SET] = night_woke_set;
 MSG_COMPOSE[MSG_TOOK_HER] = night_took_her;
 MSG_COMPOSE[MSG_ONE_SLEEPER] = night_one_sleeper;
+MSG_COMPOSE[MSG_DOCKED] = dock_say;

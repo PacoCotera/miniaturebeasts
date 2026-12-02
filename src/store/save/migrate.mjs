@@ -62,5 +62,11 @@ export function migrate_2_to_3(rec) {
       rec.pl_pod_name[at] = ident[3];
     }
   }
+  rec.format = 3;
+}
+
+// Format 3 to 4 (step 9b, the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled it): not seated, no dock taken, the mibis' growing times and
+// arrival times unknown, no refusal kept, no trip waiting. The Probe's tier, Shield and numbers, the mibis' ids, kinds, births, bonds and names, the carried set and the kinds known were in format 3 already.
+export function migrate_3_to_4(rec) {
   rec.format = SAVE_FORMAT;
 }
