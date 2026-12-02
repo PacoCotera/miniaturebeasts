@@ -10,6 +10,7 @@ import {
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
+import { pawn_step_frame } from './pawnslide.mjs';
 import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
@@ -107,9 +108,11 @@ export function world_fill(w, place, set) {
 
 // The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror). Every press of this page is a tap, which the
 // reference answers with the creep frames (its stand and step frames are for a held key).
-// A step of a held arrow (walk = 1) is drawn standing, as the reference draws it.
-function pawn_frame(facing, walk) {
-  if (walk === 1) return facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT;
+// A step of a held arrow (walk = 1) is drawn standing, and stepping every 75 ms of its slide (step 0 or 1), as the reference draws it.
+function pawn_frame(facing, walk, step) {
+  if (walk === 1) {
+    return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
+  }
   if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
   if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
   return PAWN_FRAME_CREEP_DOWN;
@@ -191,10 +194,11 @@ function brackets_draw(view, cam, tile_x, tile_y) {
 }
 
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
-function pawn_draw(view, art, g, cam, lut, walk, hero_lut, jx) {
-  const bx = (g.x + APRON) * TILE + PAWN_DX + jx;
-  const by = (g.y + APRON) * TILE + PAWN_DY;
-  const pawn = art.pawn[pawn_frame(g.facing, walk)];
+function pawn_draw(view, art, sc, cam, lut, hero_lut, jx) {
+  const g = sc.g;
+  const bx = sc.fx.pl.x + PAWN_DX + jx;
+  const by = sc.fx.pl.y + PAWN_DY;
+  const pawn = art.pawn[pawn_frame(g.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, hero_lut);
   if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
@@ -309,7 +313,7 @@ function extra_fruit(sc) {
 function extra_fill(sc) {
   extra.n = 0;
   extra.next = 0;
-  extra_add(sc.g.y * TILE + PAWN_SORT, -1);
+  extra_add(sc.fx.pl.y - APRON * TILE + PAWN_SORT, -1);   // by his drawn feet while he slides
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp.
   for (let i = 0; i < game_here(sc.g).cr_n; i++) {
@@ -325,7 +329,7 @@ function extra_fill(sc) {
 
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
-  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
+  if (slot === -1) pawn_draw(view, art, sc, cam, sc.light.pawn, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
   else if (slot <= TUFT_SLOT) tuft_draw(view, sc.pieces_art, sc, cam, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(view, art, cam, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
@@ -425,8 +429,8 @@ export function neighbour_draw(view, w, set, cam, sc, tx, ty, lv) {
 // veil's mask.
 export function world_draw(view, w, set, art, cam, sc) {
   const L = sc.light;
-  cut.cx = (sc.g.x + APRON) * TILE + (TILE >> 1);
-  cut.cy = (sc.g.y + APRON) * TILE + (TILE >> 1);
+  cut.cx = sc.fx.pl.x + (TILE >> 1);
+  cut.cy = sc.fx.pl.y + (TILE >> 1);
   const wl = weather_light(sc);
   ground_draw(view, w.place, sc.lv, set, cam.x, cam.y);
   if (wl.overcast !== 0) veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, wl.storm, wl.veil_storm, 1, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);

@@ -11,6 +11,7 @@ import { MAT_COUNT } from '../data/hold.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
+import { pawn_slide_new } from './pawnslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 
 export const FLOAT_POD = -1;   // a float's supply when it shows a pod
@@ -27,6 +28,7 @@ export function fx_new() {
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
+    pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
     snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,   // the veil before the press (fx_snapshot)
   };
 }

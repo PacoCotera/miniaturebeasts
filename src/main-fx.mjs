@@ -1,5 +1,6 @@
 // What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard
 // (sound/sound.mjs); no rule calls either. The record of the effects lives here, the page's clock comes from main.
+import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep } from './render/fx.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
@@ -60,6 +61,7 @@ export function fx_before_draw(g, scene, now, motion) {
   scene.now = now;
   scene.motion = motion;
   wild_sync(fxs.fx, g, now, motion);
+  pawn_sync(fxs.fx.pl, g, now, motion, scene.walk);
 }
 
 // After the world: the effects painted into its picture.
@@ -81,7 +83,7 @@ export function fx_frame(g, now, motion, world) {
   let want = counters_busy(g.hold.mat, fx.pop_at, now);
   if (world === 1) {
     const beat = wild_beat(g, now, motion);
-    if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || beat !== fxs.beat || gone) want = 1;
+    if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
     fxs.beat = beat;
   }
   fxs.was_live = fx_live(fx, now);
