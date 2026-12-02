@@ -1,27 +1,29 @@
-// The Station's key tray on the page, drawn from the pin's own key look (ui/keys.css and its key pictures, served with the Station): the four room keys over the D-pad, Call, Back and the check button, laid out as the
-// play page's phone held upright lays them (play/src/keyplan.mjs). A key pressed is a keydown on the Station's frame and its release a keyup (station-frame.mjs). Page chrome: UI components by code, no art; the
-// four room pictures are the game's signed files at the pin. Not C-shaped, never ported.
-const ARM = 48;
+// The key trays on the page, drawn from the pin's own key look (ui/keys.css and its key pictures, served with the Station): the Station's four room keys over the D-pad, Call, Back and the check button, and the
+// Companion's D-pad row alone, laid out as the play page's phone held upright lays them (frame-plan.mjs; the live page's play/src/keyplan.mjs). A Station key pressed is a keydown on the Station's frame and its
+// release a keyup (station-frame.mjs); the Companion's are the game's pad buttons, put in the same look. Page chrome: UI components by code, no art; the four room pictures are the game's signed files at the pin.
+// Not C-shaped, never ported.
+import { tray_keys } from './frame-plan.mjs';
+
 const CODE = {
   up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', home: 'KeyH', research: 'KeyR', vivarium: 'KeyB', library: 'KeyL', call: 'KeyC', back: 'Escape', confirm: 'Enter',
 };
 const NAME = {
   up: 'Up', down: 'Down', left: 'Left', right: 'Right', home: 'Home', research: 'Pods', vivarium: 'Vivarium', library: 'Library', call: 'Call', back: 'Back', confirm: 'Confirm',
 };
-// Where each key stands in the 364 x 224 tray: [x, y, w, h].
-const BOX = {
-  home: [53, 0, 55, 55], research: [121, 0, 55, 55], vivarium: [189, 0, 55, 55], library: [257, 0, 55, 55],
-  up: [60, 70, ARM, ARM], left: [12, 118, ARM, ARM], right: [108, 118, ARM, ARM], down: [60, 166, ARM, ARM],
-  call: [205, 82, 56, 56], back: [205, 150, 56, 56], confirm: [272, 103, 80, 80],
-};
-const ROTATE = { up: 0, right: 90, down: 180, left: 270 };
-const GLYPH_ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" style="transform:rotate(%deg)"><path d="M12 6 L19 17 H5 Z"/></svg>';
-const GLYPH_CONFIRM = '<svg viewBox="0 0 48 48" width="46" height="46"><path d="M10 25 L20 35 L39 14"/></svg>';
-const GLYPH_BACK = '<svg viewBox="0 0 48 48" width="28" height="28"><path d="M27 12 L15 24 L27 36 M15 24 H37"/></svg>';
-const GLYPH_CALL = '<svg viewBox="0 0 28 28" width="26" height="26"><circle cx="6" cy="14" r="2.4" fill="#fff" stroke="none"/><path d="M11 9 A7 7 0 0 1 11 19 M16 5 A12 12 0 0 1 16 23 M21 2 A17 17 0 0 1 21 26"/></svg>';
+// The glyph's size on each key as a share of the key (the live page's: the D-pad's triangles 0.4, Call's wave 0.46, Back and the check half); the room marks stay 24.
+const GLYPH = { up: 0.4, down: 0.4, left: 0.4, right: 0.4, call: 0.46, back: 0.5, confirm: 0.5 };
+// The glyphs are the live page's own paths (play/options/src/keytray.jsx) for the arrows and Call; ← and ✓ are strokes standing in for the signed cap pictures (ui/exploration/shell/cap-*-10mm.png), which the
+// staged Station tree does not carry (differences.md).
+const ARROW = { left: 'M3 8l7-5v10z', up: 'M8 3l5 7H3z', down: 'M8 13L3 6h10z', right: 'M13 8L6 3v10z' };
+const GLYPH_CONFIRM = '<svg viewBox="-8 -8 64 64"><path stroke-width="6" d="M10 26 L20 36 L39 13"/></svg>';
+const GLYPH_BACK = '<svg viewBox="-8 -8 64 64" style="fill:none;stroke:var(--mb-bone);stroke-linecap:round;stroke-linejoin:round"><path stroke-width="4.5" d="M27 10 L13 24 L27 38 M13 24 H39"/></svg>';
+const GLYPH_CALL = '<svg viewBox="0 0 26 26"><path d="M7 8a7 7 0 0 1 0 10M11.5 5a11 11 0 0 1 0 16M16 2.5a14.5 14.5 0 0 1 0 21"/><circle cx="4" cy="13" r="1.6" fill="#fff" stroke="none"/></svg>';
 
 // The pin's key look: the page's own link tags, from the Station's tree (root: its address, ending in a slash).
+let styled = 0;
 export function station_keys_style(root) {
+  if (styled === 1) return;
+  styled = 1;
   for (const href of [root + 'ui/tokens/out/tokens.css', root + 'ui/keys.css']) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -30,34 +32,65 @@ export function station_keys_style(root) {
   }
 }
 
-function key_make(name, root) {
-  const b = BOX[name];
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.dataset.key = name;
-  el.setAttribute('aria-label', NAME[name]);
-  el.style.cssText = 'left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;--g:24px';
+// A key's picture and classes, in the pin's look. co: the Companion's tray (its own look for the D-pad and Back).
+function key_dress(el, name, root, co) {
   if (name === 'home' || name === 'research' || name === 'vivarium' || name === 'library') {
     el.className = 'fk room ' + name;
     el.innerHTML = '<img alt="" src="' + root + 'ui/assets/masters/shell/shell-key-' + (name === 'research' ? 'pods' : name) + '-24.png">';
   } else if (name === 'call' || name === 'back' || name === 'confirm') {
-    el.className = 'fk round ' + name;
+    el.className = 'fk round ' + (co && name === 'back' ? 'cback' : name);
     el.innerHTML = name === 'call' ? GLYPH_CALL : name === 'back' ? GLYPH_BACK : GLYPH_CONFIRM;
   } else {
-    el.className = 'fk arm pad ' + name;
-    el.innerHTML = GLYPH_ARROW.replace('%', ROTATE[name]);
+    el.className = 'fk arm ' + (co ? 'cpad ' : 'pad ') + name;
+    el.innerHTML = '<svg viewBox="0 0 16 16"><path d="' + ARROW[name] + '"/></svg>';
   }
+}
+
+// Every key of a tray put where the plan says (a = the D-pad's arm, w = the tray's width, snap = a length made whole device pixels: pos for a place, up for a size); the hub with it.
+export function keys_place(tray, station, a, w, snap) {
+  const plan = tray_keys(station, a, w);
+  tray.style.setProperty('--pk', a + 'px');
+  const hub = tray.querySelector('.hub');
+  if (hub !== null) hub.style.cssText = 'left:' + snap.pos(plan.hub[0]) + 'px;top:' + snap.pos(plan.hub[1]) + 'px;width:' + snap.up(a) + 'px;height:' + snap.up(a) + 'px';
+  for (const el of tray.querySelectorAll('button[data-key]')) {
+    const b = plan.keys[el.dataset.key];
+    if (b === undefined) continue;
+    const g = GLYPH[el.dataset.key] === undefined ? 24 : Math.round(snap.up(b[2]) * GLYPH[el.dataset.key]);
+    el.style.cssText = 'left:' + snap.pos(b[0]) + 'px;top:' + snap.pos(b[1]) + 'px;width:' + snap.up(b[2]) + 'px;height:' + snap.up(b[3]) + 'px;--g:' + g + 'px';
+  }
+}
+
+function key_make(name, root) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.dataset.key = name;
+  el.setAttribute('aria-label', NAME[name]);
+  key_dress(el, name, root, false);
   return el;
 }
 
-// Builds the tray into `tray` (an empty box 364 px wide): press(code, 1) on a key going down, press(code, 0) when it comes up (or the pointer is lost).
-export function station_keys_build(tray, root, press) {
-  tray.classList.add('fktray', 'st');
-  tray.style.setProperty('--pk', ARM + 'px');
+function hub_make(tray) {
   const hub = document.createElement('div');
   hub.className = 'hub';
-  hub.style.cssText = 'left:60px;top:118px;width:' + ARM + 'px;height:' + ARM + 'px';
   tray.appendChild(hub);
+}
+
+// The Companion's keys: the buttons the game's pad already binds (by data-key), put in the pin's look. A key held lights as the live page's does (the class `dn`); what it sends is the pad's own.
+export function companion_keys_dress(pad, root) {
+  pad.classList.add('fktray', 'co', 'dressed');
+  hub_make(pad);
+  for (const el of pad.querySelectorAll('button[data-key]')) {
+    if (el.hidden) continue;
+    key_dress(el, el.dataset.key, root, true);
+    el.addEventListener('pointerdown', () => el.classList.add('dn'));
+    for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(kind, () => el.classList.remove('dn'));
+  }
+}
+
+// Builds the Station's tray into `tray` (an empty box): press(code, 1) on a key going down, press(code, 0) when it comes up (or the pointer is lost). Where the keys stand is keys_place's.
+export function station_keys_build(tray, root, press) {
+  tray.classList.add('fktray', 'st');
+  hub_make(tray);
   for (const name of Object.keys(CODE)) {
     const el = key_make(name, root);
     const down = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ } el.classList.add('dn'); press(CODE[name], 1); };

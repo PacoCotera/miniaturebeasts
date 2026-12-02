@@ -2,13 +2,15 @@
 // keys. From the play page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is answered "not seated" so no request waits.
 // Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what to say and takes what the Station says. Not C-shaped, never ported (the
 // device has a link in its place).
-const WINDOW_LP = 530;       // the Station on a phone held upright: the screen at x0.6 in a window this wide (play/src/layout.mjs NARROW_W), the window panned to the focus ring
+import { fit_zoom, fit_on } from './frame-fit.mjs';
+const WINDOW_LP = 530;      // the Station on a phone held upright: the screen at x0.6 in a window this wide (play/src/layout.mjs NARROW_W), the window panned to the focus ring
 const FACE_W = 1024;
 const FACE_H = 600;
-const ZOOM = 0.6;
+let ZOOM = 0.6;              // snapped to whole device pixels at open (frame-fit.mjs), as the live page's
 const PAN_PAD = 12;
 
-const st = { frame: null, win: null, origin: '', on: null, pan: 0, focus: null, loaded: 0 };
+// view_h: how many face px of the screen's height the window shows (all of it where the window is as tall as the screen; less where the keys and the bar leave less room: the window pans over it)
+const st = { frame: null, win: null, origin: '', on: null, pan: 0, pan_y: 0, view_h: FACE_H, box: null, focus: null, loaded: 0 };
 
 function post(msg) {
   if (!st.frame || !st.frame.contentWindow) return;
@@ -25,32 +27,50 @@ function heard(e) {
   else if (m.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: m.nonce, op: m.op, ok: false, why: 'lifted' });   // nothing here puts a realm to sleep: the Station shows its own dimmed state
 }
 
-// Where the window's left edge goes (lp) to keep the focus ring's box whole with its padding, moving as little as it can from `at` (the reference's panFor, along the one axis the window has).
-function pan_for(box, at) {
-  const lo = box[0] - PAN_PAD;
-  const hi = box[0] + box[2] + PAN_PAD;
+// Where the window's edge goes along one axis (lp) to keep the focus ring's box whole with its padding, moving as little as it can from `at` (the reference's panFor): b0 and bl the box's start and length, vl
+// the window's length, fl the face's.
+function pan_axis(at, b0, bl, vl, fl) {
+  const lo = b0 - PAN_PAD;
+  const hi = b0 + bl + PAN_PAD;
   let p = at;
-  if (hi - lo > WINDOW_LP) p = lo;
-  else if (hi <= WINDOW_LP) p = 0;
+  if (hi - lo > vl) p = lo;
+  else if (hi <= vl) p = 0;
   else if (lo < p) p = lo;
-  else if (hi > p + WINDOW_LP) p = hi - WINDOW_LP;
-  return Math.max(0, Math.min(FACE_W - WINDOW_LP, Math.round(p)));
+  else if (hi > p + vl) p = hi - vl;
+  return Math.max(0, Math.min(Math.max(0, fl - vl), Math.round(p)));
+}
+
+function pan_set(box) {
+  st.box = box;
+  st.pan = box === null ? 0 : pan_axis(st.pan, box[0], box[2], WINDOW_LP, FACE_W);
+  st.pan_y = box === null ? 0 : pan_axis(st.pan_y, box[1], box[3], st.view_h, FACE_H);
 }
 
 function place() {
-  st.frame.style.transform = 'translate(' + (-st.pan * ZOOM) + 'px, 0) scale(' + ZOOM + ')';
+  st.frame.style.transform = 'translate(' + (-st.pan * ZOOM) + 'px, ' + (-st.pan_y * ZOOM) + 'px) scale(' + ZOOM + ')';
 }
 
 function frame_focus(m) {
-  const box = Array.isArray(m.box) && m.box.length === 4 ? m.box.map(Number) : null;
-  st.pan = box === null ? 0 : pan_for(box, st.pan);
+  pan_set(Array.isArray(m.box) && m.box.length === 4 ? m.box.map(Number) : null);
   place();
   st.on.focus(m);
 }
 
-// The Station's view told to it: the phone held upright, a window of the screen 530 lp wide at x0.6 (Home draws its narrow form).
+// The Station's view told to it: the phone held upright, a window of the screen 530 lp wide at x0.6 and as tall as the page leaves it (Home draws its narrow form).
 function view_tell() {
-  post({ t: 'mb-view', narrow: true, window: true, w: WINDOW_LP, h: FACE_H, smooth: false });
+  post({ t: 'mb-view', narrow: true, window: true, w: WINDOW_LP, h: st.view_h, smooth: false });
+}
+
+// The window the page has now (frame-fit.mjs): its height in face px; the pan is made again for it and the Station told.
+function window_set(f) {
+  ZOOM = f.zoom;
+  const changed = st.view_h !== f.view_h;
+  st.view_h = f.view_h;
+  if (changed) {
+    pan_set(st.box);
+    if (st.loaded === 1) view_tell();
+  }
+  if (st.frame !== null) place();
 }
 
 // Is the Station's page on this server? A HEAD for its address: the page offers the Station only where it answers.
@@ -64,8 +84,8 @@ export function frame_open(frame, win, url, on) {
   st.win = win;
   st.origin = window.location.origin;
   st.on = on;
-  win.style.width = Math.round(WINDOW_LP * ZOOM) + 'px';
-  win.style.height = Math.round(FACE_H * ZOOM) + 'px';
+  ZOOM = fit_zoom();
+  fit_on(window_set);
   frame.style.width = FACE_W + 'px';
   frame.style.height = FACE_H + 'px';
   frame.style.transformOrigin = '0 0';

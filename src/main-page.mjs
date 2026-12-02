@@ -5,16 +5,18 @@ import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
 import { platform_keys_gate, platform_store_get, platform_store_set, platform_store_remove } from './platform/browser.mjs';
-import { bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice } from './platform/dock-bar.mjs';
+import { bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice, bar_frame_keys } from './platform/dock-bar.mjs';
 import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { frame_present, frame_open, frame_focus_set, frame_on_storage, frame_key } from './platform/station-frame.mjs';
-import { station_keys_style, station_keys_build } from './platform/station-keys.mjs';
+import { station_keys_style, station_keys_build, companion_keys_dress } from './platform/station-keys.mjs';
+import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
 const HOME_KEY = 'mbrw-play-podhome';   // "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a pod is home the Station sleeps
 const page = { root: '', present: 0, hooks: null, notice: '', home: 0, woke: 0, mark: '' };
+fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
 // The Station's tree, where the page finds it (a path from the page, ending in a slash): the page's own <meta name="station-root">. Empty where the build carries no Station: the page then asks for none.
 function root_get() {
@@ -83,6 +85,14 @@ export async function page_boot(hooks) {
   page.root = root_get();
   bar_open(tab_set, () => hooks.key(hooks.game().dock.seated !== 0 ? KEY_LIFT : KEY_DOCK));
   bar_font(page.root);
+  const pad = document.getElementById('pad');
+  if (page.root !== '') {
+    station_keys_style(page.root);
+    companion_keys_dress(pad, page.root);
+    frame_fit();
+  } else {
+    pad.classList.add('plain');
+  }
   stamp_show(document.getElementById('stamp'));
   const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
   options_open(keys_back);
@@ -97,9 +107,12 @@ export async function page_boot(hooks) {
   if (page.present === 1) {
     station_keys_style(page.root);
     station_keys_build(document.getElementById('st-tray'), page.root, frame_key_press);
+    frame_fit();
     const key = link_open();
     frame_open(document.getElementById('st-frame'), document.getElementById('st-window'), url, { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } });
     frame_on_storage(key, station_read);
+    const st_frame = document.getElementById('st-frame');
+    st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));
   }
   page_sync();
 }

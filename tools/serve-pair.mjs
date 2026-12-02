@@ -17,12 +17,17 @@ const TYPES = {
 };
 const SAFE_MOUNT = '/station-ref/';
 
-async function send(res, base, rel) {
+// The page this server hands out is marked as a test harness's (data-harness on <html>): its Companion screen stays 450 x 600 on the page, one pixel to a pixel, as every still of `#screen` is compared
+// with the reference's. Players on the web build have no mark and see the frame as the live page draws it (platform/frame-fit.mjs). A look at the frame itself asks for `harness: false`.
+const MARK = (body) => Buffer.from(body.toString('utf8').replace('<html lang="en">', '<html lang="en" data-harness="1">'));
+
+async function send(res, base, rel, mark = false) {
   let file = join(base, normalize(rel));
   if (file !== base && !file.startsWith(base + '/')) { res.writeHead(403).end(); return; }
   try {
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (mark && rel.endsWith('/src/index.html')) body = MARK(body);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {
@@ -36,13 +41,13 @@ function listen(server, port) {
   return new Promise((done, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', () => done(server)); });
 }
 
-export async function servePair({ rewrite, station, portA = 0, portB = 0 }) {
+export async function servePair({ rewrite, station, portA = 0, portB = 0, harness = true }) {
   const rw = resolve(rewrite), st = resolve(station);
   const pathOf = (req) => decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const a = createServer((req, res) => {
     const path = pathOf(req);
     if (path.startsWith(SAFE_MOUNT)) send(res, st, path.slice(SAFE_MOUNT.length - 1));
-    else send(res, rw, path);
+    else send(res, rw, path, harness);
   });
   const b = createServer((req, res) => { send(res, st, pathOf(req)); });
   await listen(a, portA);
