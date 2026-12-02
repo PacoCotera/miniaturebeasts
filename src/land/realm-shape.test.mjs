@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_grid, shape_grid_at, shape_spine } from './realm-shape.mjs';
+import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_grid } from './realm-shape.mjs';
+import { shape_grid_at, shape_spine } from './realm-shape.mjs';
 
 // The expected values were printed once from the reference's shape.mjs (f901589) on these inputs.
 const W = 10;
@@ -90,7 +91,9 @@ test('a belt of raised cells is drawn as a spine with spurs', () => {
   const SH = 40;
   const SN = 1600;
   const E = new Float64Array(SN);
-  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) E[y * SW + x] = 0.5 + (x >= 10 && x < 30 && y >= 15 && y < 22 ? 0.4 : 0.02 * ((x * 3 + y) % 5));
+  for (let y = 0; y < SH; y++) {
+    for (let x = 0; x < SW; x++) E[y * SW + x] = 0.5 + (x >= 10 && x < 30 && y >= 15 && y < 22 ? 0.4 : 0.02 * ((x * 3 + y) % 5));
+  }
   const out = new Float64Array(SN);
   shape_spine(shape_ws_new(SN), E, new Float64Array(SN).fill(0.5), new Uint8Array(SN), SW, SH, out);
   assert.equal(fnv_doubles(out), 3846670392);

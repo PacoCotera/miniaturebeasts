@@ -1,6 +1,9 @@
-// The realm's big shapes in the reference's doubles (prototypes/exploration/src/gen7/shape.mjs): the Priority-Flood drainage, the accumulation, the stream-power erosion,
-// the wind's rain grid, the grid read at a position, and the ranges drawn as spines. Every operation is in the reference's order: a sum is added in the cell order the reference adds it in.
-// No library maths but Math.sqrt, floor, min, max and abs; Math.round is num_round. The reference makes new arrays each call; here a workspace holds them (shape_ws_new), made once for a realm.
+// The realm's big shapes in the reference's doubles (prototypes/exploration/src/gen7/shape.mjs): the Priority-Flood drainage, the
+// accumulation, the stream-power erosion,
+// the wind's rain grid, the grid read at a position, and the ranges drawn as spines. Every operation is in the reference's order: a sum
+// is added in the cell order the reference adds it in.
+// No library maths but Math.sqrt, floor, min, max and abs; Math.round is num_round. The reference makes new arrays each call; here a
+// workspace holds them (shape_ws_new), made once for a realm.
 //   workspace { n, z, down, order, acc, wet, water, hum, rain, heap, cells, seen, h }   (the reference's drainage answer is z, down, order)
 
 import { heap_new, heap_clear, heap_push, heap_pop } from './heap.mjs';
@@ -54,7 +57,8 @@ function clamp(v, a, b) {
   return v < a ? a : v > b ? b : v;
 }
 
-// The Priority-Flood from the rim into ws.z (the filled height), ws.order (the cells in the order they leave the queue) and ws.down (the receiver: the lowest filled 4-neighbour, -1 on the rim and in flats).
+// The Priority-Flood from the rim into ws.z (the filled height), ws.order (the cells in the order they leave the queue) and ws.down (the
+// receiver: the lowest filled 4-neighbour, -1 on the rim and in flats).
 export function shape_drainage(ws, h, W, H) {
   const z = ws.z;
   const done = ws.seen;
@@ -112,7 +116,8 @@ function shape_receivers(ws, W, H) {
   }
 }
 
-// The catchment of every cell into acc[0..n-1]: the cells outlets first reversed, each adds its own wet to itself and its total to its receiver.
+// The catchment of every cell into acc[0..n-1]: the cells outlets first reversed, each adds its own wet to itself and its total to its
+// receiver.
 export function shape_accumulate(order, down, wet, n, acc) {
   acc.fill(0, 0, n);
   for (let k = n - 1; k >= 0; k--) {
@@ -168,7 +173,8 @@ export function shape_erode(ws, E, wet, W, H, out) {
   erode_stretch(E, out, n);
 }
 
-// Wind from the west into rain[]: each cell takes the mean humidity of its three upwind cells; water adds moisture; rising ground rains out what the air cannot hold.
+// Wind from the west into rain[]: each cell takes the mean humidity of its three upwind cells; water adds moisture; rising ground rains
+// out what the air cannot hold.
 export function shape_wind_rain(ws, E, water, W, H, rain) {
   const hum = ws.hum;
   for (let x = 0; x < W; x++) {
@@ -245,7 +251,8 @@ export function shape_grid_at(g, W, H, X, Y) {
 
 // ---- ranges as spines with spurs ----
 
-// The 4-connected group of cells from s that are SPINE_LIFT or more over e0 and not avoided, into ws.cells in the reference's queue order; answers the count.
+// The 4-connected group of cells from s that are SPINE_LIFT or more over e0 and not avoided, into ws.cells in the reference's queue
+// order; answers the count.
 function spine_group(ws, E, e0, avoid, s, W, H) {
   const cells = ws.cells;
   const seen = ws.seen;
@@ -324,7 +331,8 @@ function spine_extent(cells, n, e0, W, b) {
   b.floor = e0[num_round(b.cy) * W + num_round(b.cx)] + SPINE_LIFT + 0.03;
 }
 
-// A ridge line from (px, py) along (dx, dy) for len cells: the crest `peak` at the start falls to the floor at the far end; across it the ground falls away steeply past SPINE_HALF.
+// A ridge line from (px, py) along (dx, dy) for len cells: the crest `peak` at the start falls to the floor at the far end; across it the
+// ground falls away steeply past SPINE_HALF.
 function spine_lay(out, b, W, H, px, py, dx, dy, len, peak, both) {
   const floor = b.floor;
   for (let t = both ? -len : 0; t <= len; t += 0.5) {
@@ -360,11 +368,13 @@ function spine_spurs(out, b, W, H) {
     const bx = b.cx + b.ax * b.half * f * 0.5;
     const by = b.cy + b.ay * b.half * f * 0.5;
     const sa = side * 0.8414709848078965;
-    spine_lay(out, b, W, H, bx, by, b.ax * ca - b.ay * sa, b.ax * sa + b.ay * ca, SPINE_SPUR_LEN, b.floor + (b.top - b.floor) * (1 - Math.abs(f)) * 0.8, false);
+    const peak = b.floor + (b.top - b.floor) * (1 - Math.abs(f)) * 0.8;
+    spine_lay(out, b, W, H, bx, by, b.ax * ca - b.ay * sa, b.ax * sa + b.ay * ca, SPINE_SPUR_LEN, peak, false);
   }
 }
 
-// The reference's spineRanges: out gets E with each range (a group of SPINE_MIN cells or more over the raising height e0) drawn in to a spine with spurs; avoid is a byte a cell.
+// The reference's spineRanges: out gets E with each range (a group of SPINE_MIN cells or more over the raising height e0) drawn in to a
+// spine with spurs; avoid is a byte a cell.
 export function shape_spine(ws, E, e0, avoid, W, H, out) {
   const N = W * H;
   const b = { mx: 0, my: 0, top: 0, ax: 0, ay: 0, half: 0, cx: 0, cy: 0, hw: 0, floor: 0 };

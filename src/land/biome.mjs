@@ -1,6 +1,9 @@
-// A slot's biome as a code (the reference's logic/regions.mjs:82-128: BIOME_WEIGHT, BIOME_GROUP, GROUP_TOUCH, pickWeighted, realmSlots, ring1, slotBiome).
-// The biomes are codes in the order of the reference's BIOMES; BIOME_WORDS is the one table of their words, written only by the baker. The hash is the realm's one hash (rules/dice.mjs).
-// The reference keeps the 25 slots of a seed in a Map; here a call fills a fixed array of 25 codes, and a caller that wants a cache keeps the array.
+// A slot's biome as a code (the reference's logic/regions.mjs:82-128: BIOME_WEIGHT, BIOME_GROUP, GROUP_TOUCH, pickWeighted, realmSlots,
+// ring1, slotBiome).
+// The biomes are codes in the order of the reference's BIOMES; BIOME_WORDS is the one table of their words, written only by the baker.
+// The hash is the realm's one hash (rules/dice.mjs).
+// The reference keeps the 25 slots of a seed in a Map; here a call fills a fixed array of 25 codes, and a caller that wants a cache keeps
+// the array.
 
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 
@@ -28,7 +31,9 @@ const GROUP_HIGHLANDS = 1;
 const GROUP_WATERS = 2;
 
 const BIOME_WEIGHT = [6, 6, 6, 6, 6, 3, 3, 3, 3];
-const BIOME_GROUP = [GROUP_GREEN, GROUP_GREEN, GROUP_HIGHLANDS, GROUP_WATERS, GROUP_GREEN, GROUP_GREEN, GROUP_GREEN, GROUP_HIGHLANDS, GROUP_WATERS];
+const BIOME_GROUP = [
+  GROUP_GREEN, GROUP_GREEN, GROUP_HIGHLANDS, GROUP_WATERS, GROUP_GREEN, GROUP_GREEN, GROUP_GREEN, GROUP_HIGHLANDS, GROUP_WATERS,
+];
 // GROUP_TOUCH: the groups a group allows, in the reference's order, three entries a group (-1 for none)
 const TOUCH = [GROUP_GREEN, GROUP_HIGHLANDS, GROUP_WATERS, GROUP_HIGHLANDS, GROUP_GREEN, -1, GROUP_WATERS, GROUP_GREEN, -1];
 const NEIGHBOUR_X = [2, 3, 2, 1];   // north, east, south, west of the centre
@@ -73,7 +78,8 @@ function pick_weighted(group, h) {
   return -1;
 }
 
-// the four slots around the centre hold woods, fells and marsh and one repeat of the three; order is the stable sort of 0..3 by hash then by index
+// the four slots around the centre hold woods, fells and marsh and one repeat of the three; order is the stable sort of 0..3 by hash then
+// by index
 function ring1(seed, ax, ay) {
   let i = 0;
   while (i < 4 && !(NEIGHBOUR_X[i] === ax && NEIGHBOUR_Y[i] === ay)) i++;
@@ -93,7 +99,8 @@ function ring1(seed, ax, ay) {
   return pick < 3 ? THREE[pick] : THREE[repeat];
 }
 
-// the groups every inner neighbour of the slot allows, in the first one's order, into allowed[0..]; answers the count (the reference: none allowed means green)
+// the groups every inner neighbour of the slot allows, in the first one's order, into allowed[0..]; answers the count (the reference:
+// none allowed means green)
 function allowed_groups(grid, ax, ay, allowed) {
   const d = ring_of(ax, ay);
   let n = 0;
@@ -133,7 +140,8 @@ function slot_outer(seed, grid, ax, ay) {
   return pick_weighted(group, hash_slot_kind(seed, ax, ay));
 }
 
-// The 25 slots of a realm of kind version 2 or later, row by row (the reference's slotBiomes), into out[0..24]; slots are made ring by ring from the centre, row by row inside a ring.
+// The 25 slots of a realm of kind version 2 or later, row by row (the reference's slotBiomes), into out[0..24]; slots are made ring by
+// ring from the centre, row by row inside a ring.
 export function land_slot_biomes(seed, out) {
   for (let d = 0; d <= 4; d++) {
     for (let ay = 0; ay < ATLAS; ay++) {

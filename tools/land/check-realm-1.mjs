@@ -3,7 +3,10 @@
 // The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and windRain of gen7/shape.mjs and a tap line at the head
 // of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (bash parity/ref-unpack.sh /tmp/<id>/refx-land, then LAND_REF=that).
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_doubles, diff_ints } from './ref.mjs';
+import { ref_root, seeds_of, run_module, diff_doubles, diff_ints, same_double } from './ref.mjs';
+import { RW, RH } from '../../src/land/realm-k.mjs';
+import { land_raw_new, land_raw } from '../../src/land/realm-raw.mjs';
+import { land_height_new, land_height, land_height_at, land_fields, land_fields_at } from '../../src/land/realm-fields.mjs';
 import { land_slot_biome, land_slot_biomes, BIOME_WORDS } from '../../src/land/biome.mjs';
 import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_rain, shape_wind_grid, shape_grid_at, shape_spine } from '../../src/land/realm-shape.mjs';
 
@@ -111,6 +114,62 @@ function shape_check(ref) {
   };
 }
 
+// ---- rawRealm, heightAt and fieldsAt ----
+
+const FIELD_KEYS = ['height', 'temperature', 'humidity', 'wildness', 'rockiness'];
+const RAW_DOUBLES = ['E', 'Ee', 'M', 'T', 'F', 'K', 'Z', 'acc'];
+
+// the positions the fields are read at: every cell's centre, then 4000 fractional ones (tiles) that run past the realm's edge
+function positions() {
+  const out = [];
+  for (let Y = 0; Y < RH; Y++) for (let X = 0; X < RW; X++) out.push(X, Y);
+  for (let i = 0; i < 4000; i++) out.push((i * 0.3711) % 85 - 2.3, (i * 0.5233) % 105 - 2.9);
+  return out;
+}
+
+function raw_check(ref) {
+  const pos = positions();
+  return (seed) => {
+    const want = ref.world.rawRealm(seed), mine = land_raw_new();
+    land_raw(mine, seed);
+    for (const k of RAW_DOUBLES) {
+      const d = diff_doubles(want[k], mine[k]);
+      if (d) return { key: 'rawRealm.' + k, index: d.index };
+    }
+    const dd = diff_ints(want.down, mine.down);
+    if (dd) return { key: 'rawRealm.down', index: dd.index };
+    return height_check(ref, seed, pos) || fields_check(ref, seed, pos, mine.f);
+  };
+}
+
+function height_check(ref, seed, pos) {
+  const want = ref.world.heightAt(seed), h = land_height_new();
+  land_height(h, seed);
+  for (let i = 0; i < pos.length; i += 2) if (!same_double(want(pos[i], pos[i + 1]), land_height_at(h, pos[i], pos[i + 1]))) return { key: 'heightAt', index: i / 2 };
+  return null;
+}
+
+function fields_check(ref, seed, pos, f) {
+  const want = ref.world.fieldsAt(seed), out = { height: 0, temperature: 0, humidity: 0, wildness: 0, rockiness: 0 };
+  land_fields(f, seed);
+  for (let i = 0; i < pos.length; i += 2) {
+    const w = want(pos[i], pos[i + 1]);
+    land_fields_at(f, pos[i], pos[i + 1], out);
+    for (const k of FIELD_KEYS) if (!same_double(w[k], out[k])) return { key: 'fieldsAt.' + k, index: i / 2 };
+  }
+  return null;
+}
+
+function first_diff(checks) {
+  return (seed) => {
+    for (const c of checks) {
+      const d = c(seed);
+      if (d) return d;
+    }
+    return null;
+  };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const all = args.includes('--all');
@@ -118,13 +177,9 @@ async function main() {
   const only = pi >= 0 ? args[pi + 1] : null;
   const ref = await open_ref();
   const seeds = seeds_of(all);
-  const parts = { biome: biome_check, shape: shape_check };
-  let code = 0;
-  for (const name of Object.keys(parts)) {
-    if (only ? only !== name : name === 'shape') continue;
-    code |= await run_module('realm-1 ' + name, seeds, parts[name](ref));
-  }
-  process.exit(code);
+  const parts = { biome: biome_check(ref), shape: shape_check(ref), raw: raw_check(ref) };
+  if (only) process.exit(await run_module('realm-1 ' + only, seeds, parts[only]));
+  process.exit(await run_module('realm-1', seeds, first_diff([parts.biome, parts.raw])));
 }
 
 await main();
