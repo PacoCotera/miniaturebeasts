@@ -1,9 +1,12 @@
 // Prints the build's memory budget: the bytes of every fixed array (typed array) the game holds, against the plan's budget (docs/rewrite-plan-2.md, "How the device's size and memory shape this").
-// RAM is what the game writes while it runs: the state records, the view picture, the veil's grids, the lists of the place in play and the levels the rules hold. Read-only is what is read from files and never
-// written: the veil's dither table, the tile set, the art, the realm, the places' ground, the light tables (flash or PSRAM on the device). Until a board is named the rewrite holds itself to the ESP32-S3's
-// 512 KB of RAM. Not counted: what LVGL holds (the module's plat_mem_max measures it in the browser) and what the file loaders keep as lists.
-// usage: node tools/budget.mjs      exit code 1 when RAM is over the budget
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+// RAM is what the game writes while it runs. Two figures: what ONE place in play holds (every module's own arrays, the records, one level with its distance fields at their most), and what GROWS with the
+// places kept (a level, a place's facts, a camera: bytes a place and how many the page may keep). The save's record is a peak, a line of its own. LVGL's heap is the played measure's (parity/play-mem.mjs,
+// tools/budget-lvgl.json) beside the heap's fixed size (spike/lv_conf.h). Read-only is what is read from files and never written (flash or PSRAM on the device).
+// Every `new <Type>Array` of src/ is found by reading the source (tools/budget-scan.mjs): at a module's top level it is counted by its own size; in a record maker it is counted through the record made;
+// a size the scan cannot work out is listed as not counted, never dropped.
+// The ratchet: tools/budget-floor.json holds the total and the largest rows; the exit code is 1 when the total or a row has grown past it (a job that cuts RAM lowers the file in its commit).
+// usage: node tools/budget.mjs [--all] [--write-floor]     --all: every row and every site; --write-floor: lowers tools/budget-floor.json to what is held now
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { set_files } from '../parity/set-files.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { baked_tiles_load } from '../src/store/baked.mjs';
@@ -12,17 +15,38 @@ import { holdart_load } from '../src/store/holdart.mjs';
 import { creatureart_load } from '../src/store/creatureart.mjs';
 import { light_load } from '../src/store/light.mjs';
 import { game_new } from '../src/state/game.mjs';
+import { place_new } from '../src/state/place.mjs';
 import { status_new } from '../src/rules/status.mjs';
+import { peek_new } from '../src/rules/peek.mjs';
+import { probe_new } from '../src/rules/probe.mjs';
+import { her_record_new } from '../src/rules/her.mjs';
+import { front_new } from '../src/rules/front.mjs';
+import { doings_new } from '../src/rules/haunts.mjs';
+import { left_new } from '../src/rules/left.mjs';
+import { pan_new } from '../src/input/pan.mjs';
+import { sound_new } from '../src/sound/sound.mjs';
+import { sites_new } from '../src/state/sites.mjs';
+import { evl_new } from '../src/state/bay.mjs';
+import { dock_out_new, dock_in_new } from '../src/state/dock.mjs';
 import { veil_new } from '../src/render/veil.mjs';
 import { world_new } from '../src/render/world.mjs';
 import { camera_new } from '../src/render/camera.mjs';
+import { fx_new } from '../src/render/fx.mjs';
+import { cut_new } from '../src/render/blit.mjs';
+import { light_new } from '../src/render/light.mjs';
+import { save_new } from '../src/store/save/record.mjs';
 import { VIEW_W, VIEW_H } from '../src/data/walk.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
+import { FIELD_CACHE_MAX } from '../src/data/creatures.mjs';
+import { scan } from './budget-scan.mjs';
 
 const BUDGET = 512 * 1024;
-const baked = (rel) => new URL('../baked/' + rel, import.meta.url).pathname;
+const here = (rel) => new URL(rel, import.meta.url).pathname;
+const baked = (rel) => here('../baked/' + rel);
 const json = (rel) => JSON.parse(readFileSync(baked(rel), 'utf8'));
 const bin = (rel) => new Uint8Array(readFileSync(baked(rel)));
+const args = process.argv.slice(2);
+const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 
 // The bytes of the typed arrays reachable from value, each counted once.
 function typed_bytes(value, seen) {
@@ -33,25 +57,7 @@ function typed_bytes(value, seen) {
   for (const k of Object.keys(value)) sum += typed_bytes(value[k], seen);
   return sum;
 }
-
-// The rows of one record, field by field.
-function fields(name, rec) {
-  const rows = [];
-  for (const k of Object.keys(rec)) {
-    const n = typed_bytes(rec[k], new Set());
-    if (n > 0) rows.push([name + '.' + k, n]);
-  }
-  return rows;
-}
-
-function show(title, rows) {
-  rows.sort((a, b) => b[1] - a[1]);
-  const total = rows.reduce((s, r) => s + r[1], 0);
-  console.log(title + ': ' + total + ' bytes (' + (total / 1024).toFixed(1) + ' KB)');
-  for (const r of rows.slice(0, 6)) console.log('  ' + r[0].padEnd(36) + String(r[1]).padStart(10));
-  if (rows.length > 6) console.log('  ' + ('(' + (rows.length - 6) + ' smaller)').padEnd(36) + String(rows.slice(6).reduce((s, r) => s + r[1], 0)).padStart(10));
-  return total;
-}
+const bytes_of = (v) => typed_bytes(v, new Set());
 
 const set = set_build(set_files(1));
 if (set.err !== 0) throw new Error('the set is not whole: ' + set.err);
@@ -61,23 +67,134 @@ const hold = holdart_load(json('hold-art.json')).art;
 const cr = creatureart_load(json('creature-art.json'), art.palette).art;
 const light = light_load(json('light.json')).tables;
 
-const ram_rows = fields('game', game_new())
-  .concat(fields('status', status_new()))
-  .concat(fields('veil', veil_new()))
-  .concat(fields('world (one place)', world_new()))
-  .concat([['cameras (' + MAP_CELLS + ')', MAP_CELLS * typed_bytes(camera_new(), new Set())], ['the view picture', VIEW_W * VIEW_H]]);
-for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) ram_rows.push(['level of place ' + i, typed_bytes(set.world.lv[i], new Set())]);
-const ram = show('RAM', ram_rows);
-
-const rom_rows = [
-  ['the veil\'s dither table', bin('veil-cover.bin').length], ['the tile set', typed_bytes(tiles, new Set())],
-  ['the walk, hold and creature art', typed_bytes(art, new Set()) + typed_bytes(hold, new Set()) + typed_bytes(cr, new Set())],
-  ['the realm', typed_bytes(set.world.realm, new Set())], ['the light tables', typed_bytes(light, new Set())],
+// What the game holds once, whatever the place: each record is made as the module that holds it makes it (the source named).
+const game = game_new();
+const place_n = game.place.length;
+const place_bytes = bytes_of(place_new());
+const records = [
+  ['the game record, without its places', 'main.mjs:74', bytes_of(game) - place_n * place_bytes],
+  ['the status', 'main.mjs:75', bytes_of(status_new())],
+  ['the drawing lists of the place in play', 'main.mjs:77', bytes_of(world_new())],
+  ['the things the peek marks', 'main.mjs:81', bytes_of(peek_new())],
+  ['the veil of the place in play', 'main.mjs:85', bytes_of(veil_new())],
+  ['the edge peek', 'main.mjs:89', bytes_of(pan_new())],
+  ['the effects', 'main-fx.mjs:23', bytes_of(fx_new())],
+  ['the sound queue', 'main-fx.mjs:23', bytes_of(sound_new())],
+  ['the probe\'s record', 'main-faces.mjs:19', bytes_of(probe_new())],
+  ['her page\'s record', 'main-faces.mjs:20', bytes_of(her_record_new())],
+  ['the dock link (out and in)', 'main-dock.mjs:20', bytes_of(dock_out_new()) + bytes_of(dock_in_new())],
+  ['the light of the scene', 'main-load.mjs:119', bytes_of(light_new(light))],
+  ['the walk\'s front', 'rules/walk.mjs:23, status.mjs:32, finds.mjs:30', 3 * bytes_of(front_new())],
+  ['the creatures\' doings', 'rules/creatures.mjs:24', bytes_of(doings_new())],
+  ['the left-to-take scans', 'rules/status.mjs:16, call.mjs:15', 2 * bytes_of(left_new())],
+  ['the sites of the walk (all, keep)', 'rules/sites.mjs:21-22', 2 * bytes_of(sites_new())],
+  ['the end\'s empty event list', 'rules/end.mjs:89', bytes_of(evl_new())],
+  ['the dither disc', 'render/world.mjs:321', bytes_of(cut_new())],
+  ['the panview\'s drawing lists', 'render/panview.mjs:12', bytes_of(world_new())],
+  ['the peek\'s drawing lists', 'render/peek.mjs:23', bytes_of(world_new())],
+  ['the peek\'s veil over nine places', 'render/peek.mjs:24', bytes_of(veil_new(3 * 28, 3 * 32))],
+  ['the view picture', 'main (VIEW_W x VIEW_H)', VIEW_W * VIEW_H],
+  ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null })],
 ];
-for (let i = 0; i < set.places.length; i++) if (set.places[i] !== null) rom_rows.push(['place ' + i + ' as read', typed_bytes(set.places[i], new Set())]);
-show('read-only (flash on the device)', rom_rows);
 
-const names = readdirSync(baked('places/'));
-console.log('files: ' + names.length + ' baked places, the first ' + statSync(baked('places/' + names[0])).size + ' bytes of JSON');
-console.log('RAM ' + ram + ' bytes (' + (ram / 1024).toFixed(1) + ' KB) against the budget of ' + BUDGET + ' (' + (BUDGET / 1024) + ' KB): ' + (ram <= BUDGET ? 'within' : 'OVER'));
-process.exit(ram <= BUDGET ? 0 : 1);
+// One level, as the set loads them: each of the loaded ones, and the distance fields of the creatures at their most on it.
+const levels = [];
+for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, bytes_of(set.world.lv[i]), set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
+const level_one = levels[0];
+const fields_max = FIELD_CACHE_MAX * level_one[2];
+const camera_bytes = bytes_of(camera_new());
+
+// The module-level arrays, found by reading the source.
+const sites = await scan();
+const READ_ONLY = (s) => s.file.startsWith('data/') || s.file === 'input/keys.mjs';
+const top = sites.filter((s) => s.fn === null && s.bytes !== null && s.bytes > 0);
+const module_ram = [];
+const name_count = {};
+for (const s of top.filter((x) => !READ_ONLY(x))) {
+  const base = s.file + ' ' + s.type + 'Array(' + s.arg + ')';   // no line number: the row keeps its name when the file is edited above it
+  name_count[base] = (name_count[base] || 0) + 1;
+  module_ram.push([base + (name_count[base] > 1 ? ' #' + name_count[base] : ''), s.bytes, s.file + ':' + s.line]);
+}
+const module_ro = top.filter(READ_ONLY).reduce((sum, s) => sum + s.bytes, 0);
+// What is made in a function that no record above is made by, and the module's own arrays its sizes could not be worked out for: listed, not counted.
+const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'evl_new',
+  'dock_out_new', 'dock_in_new', 'cut_new', 'pan_new', 'front_new', 'doings_new', 'place_new', 'level_new', 'fit_new']);
+const state_fn = (s) => s.file.startsWith('state/') && s.fn.endsWith('_new');
+const SAVE_FN = (s) => s.file === 'store/save/record.mjs';
+const made = sites.filter((s) => s.fn !== null);
+const through_record = made.filter((s) => MAKERS.has(s.fn) || state_fn(s));
+const not_counted = [];
+for (const s of sites) {
+  if (s.bytes === null && s.fn === null) not_counted.push([s, 'the size could not be worked out: ' + s.why]);
+}
+const elsewhere = made.filter((s) => !through_record.includes(s) && !SAVE_FN(s));
+for (const s of elsewhere) {
+  if (s.file === 'rules/creatures.mjs' && s.fn === 'field_for') continue;   // the distance fields, counted above
+  const size = s.bytes === null ? 'size set by the file read' : s.bytes + ' bytes';
+  let why = 'a call\'s own scratch, gone when it returns';
+  if (/^(store|ui\/boot)|^main-(load|faces)|^render\/veil-cover/.test(s.file)) why = 'read-only data a loader reads (art, tables, the level\'s parts counted in "one level"; flash on the device)';
+  if (s.file.startsWith('platform/')) why = 'browser only (a view onto the module\'s memory or a look-up table); the device has none of it';
+  not_counted.push([s, 'in ' + s.fn + '(): ' + why + '; ' + size]);
+}
+
+// The save's record: made whole each time a save is written (store/save/record.mjs save_new), a peak.
+const save_peak = bytes_of(save_new());
+
+// The rows of what one place in play holds.
+const play_rows = records.map((r) => ({ name: r[0], src: r[1], bytes: r[2] })).concat(module_ram.map((r) => ({ name: r[0], src: r[2], bytes: r[1] })));
+play_rows.push({ name: 'one level (place ' + level_one[0] + ')', src: 'state/level.mjs level_new', bytes: level_one[1] });
+play_rows.push({ name: 'the creatures\' walking-distance fields, ' + FIELD_CACHE_MAX + ' at most', src: 'rules/creatures.mjs:132', bytes: fields_max });
+const grow_rows = [
+  { name: 'a place\'s facts (g.place), ' + place_n + ' made', per: place_bytes, n: place_n, held: place_n },
+  { name: 'a camera, one a map cell', per: camera_bytes, n: MAP_CELLS, held: MAP_CELLS },
+  { name: 'a level (its walk grid, creatures\' part, fits, masks), the page keeps every one it fetched', per: Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length), n: MAP_CELLS, held: levels.length - 1 },
+  { name: 'a place\'s creature fields at their most', per: fields_max, n: MAP_CELLS, held: 0 },
+];
+const play = play_rows.reduce((s, r) => s + r.bytes, 0);
+const grown = grow_rows.reduce((s, r) => s + r.per * r.held, 0);
+const total = play + grown;
+const all_rows = play_rows.concat(grow_rows.map((g) => ({ name: g.name.replace(/[,(].*$/, '').trim() + ' x ' + g.held, src: '', bytes: g.per * g.held }))).sort((a, b) => b.bytes - a.bytes);
+
+const lvgl_file = here('budget-lvgl.json');
+const lvgl = existsSync(lvgl_file) ? JSON.parse(readFileSync(lvgl_file, 'utf8')) : null;
+const heap_fixed = Number(/LV_MEM_SIZE\s*\((\d+)\s*\*\s*(\d+)\)/.exec(readFileSync(here('../spike/lv_conf.h'), 'utf8')).slice(1).reduce((a, b) => a * b, 1));
+
+const row = (name, n) => '  ' + name.slice(0, 74).padEnd(74) + String(n).padStart(10);
+console.log('ONE PLACE IN PLAY: ' + play + ' bytes (' + kb(play) + ')');
+for (const r of play_rows.slice().sort((a, b) => b.bytes - a.bytes).slice(0, args.includes('--all') ? 999 : 25)) console.log(row(r.name, r.bytes));
+console.log('GROWS WITH THE PLACES KEPT (bytes a place, how many the page may keep, how many are held in this measure):');
+for (const g of grow_rows) console.log(row(g.name, g.per) + ' x ' + g.n + ' may be kept, ' + g.held + ' held = ' + g.per * g.held);
+console.log('  a place kept in full: ' + (levels.length ? Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) : 0) + ' + ' + place_bytes + ' + ' + camera_bytes + ' bytes; the whole map: ' + kb(MAP_CELLS * (Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) + camera_bytes) + place_n * place_bytes));
+console.log('THE SAVE\'S RECORD (a peak, made whole each time a save is written): ' + save_peak + ' bytes (' + kb(save_peak) + ')');
+console.log('LVGL: heap fixed ' + heap_fixed + ' bytes (' + kb(heap_fixed) + ', spike/lv_conf.h)' + (lvgl ? '; peak measured over the screens ' + lvgl.peak + ' bytes (' + kb(lvgl.peak) + ', tools/budget-lvgl.json), the page\'s whole module ' + lvgl.wasm_bytes + ' bytes' : '; no played measure yet (node parity/play-mem.mjs)'));
+console.log('ALL ROWS, largest first' + (args.includes('--all') ? '' : ' (top 40; --all for every one)') + ':');
+for (const r of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(r.name, r.bytes));
+console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes');
+console.log('NOT COUNTED: ' + not_counted.length + ' sites (' + not_counted.filter((n) => n[0].bytes === null && n[0].fn === null).length + ' module-level with no worked-out size); the full list with --all');
+for (const [s, why] of not_counted.filter((n) => n[0].fn === null || args.includes('--all'))) console.log('  ' + s.file + ':' + s.line + ' ' + s.type + 'Array(' + s.arg.slice(0, 40) + '): ' + why);
+const sum_lvgl = lvgl ? lvgl.peak : heap_fixed;
+console.log('TOTAL RAM: ' + total + ' bytes (' + kb(total) + ') without LVGL; with the heap as set ' + (total + heap_fixed) + ' (' + kb(total + heap_fixed) + '); with the heap at its measured peak ' + (total + sum_lvgl) + ' (' + kb(total + sum_lvgl) + ')');
+console.log('the plan\'s budget ' + BUDGET + ' (' + (BUDGET / 1024) + ' KB): ' + (total + heap_fixed <= BUDGET ? 'within' : 'OVER') + ' by ' + (total + heap_fixed - BUDGET) + ' bytes (the heap as set)');
+
+// The ratchet.
+const floor_file = here('budget-floor.json');
+const now = { total, rows: {} };
+for (const r of all_rows.slice(0, 12)) now.rows[r.name] = r.bytes;
+if (args.includes('--write-floor')) {
+  writeFileSync(floor_file, JSON.stringify(now, null, 1) + '\n');
+  console.log('floor written: ' + floor_file);
+  process.exit(0);
+}
+let bad = 0;
+if (existsSync(floor_file)) {
+  const floor = JSON.parse(readFileSync(floor_file, 'utf8'));
+  if (total > floor.total) { bad = 1; console.log('RATCHET: the total rose from ' + floor.total + ' to ' + total + ' bytes'); }
+  for (const name of Object.keys(floor.rows)) {
+    const was = floor.rows[name];
+    const is = all_rows.find((r) => r.name === name);
+    if (is && is.bytes > was) { bad = 1; console.log('RATCHET: row "' + name + '" grew from ' + was + ' to ' + is.bytes); }
+  }
+  for (const r of all_rows) if (!(r.name in floor.rows) && r.bytes >= 1024 && total > floor.total) console.log('RATCHET: (a row not in the floor: ' + r.name + ' ' + r.bytes + ')');
+  if (bad === 0) console.log('ratchet: at or under tools/budget-floor.json (' + floor.total + ' bytes)' + (total < floor.total ? '; lower it with --write-floor in the same commit' : ''));
+} else console.log('ratchet: no tools/budget-floor.json yet (node tools/budget.mjs --write-floor)');
+process.exit(bad);
