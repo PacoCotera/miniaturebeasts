@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts the web build on the web host, by hand, from the dev machine:  tools/deploy.sh [web dir]     (default: spike/web)
-#   1. copies the build to /srv/companion-lvgl/releases/<commit> on the web host (the page, its scripts, the module; not the spike's measuring page or the 32-bit build)
+#   1. copies the build to /srv/companion-lvgl/releases/<commit> on the web host (the page, its scripts, the module; not the spike's measuring page or the 32-bit build, both named at the top of the folder only: the Station's own ui/specs/measure.mjs goes)
 #   2. writes build.json beside it (the commit, the time, the first line of the commit)
 #   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
 #   4. points `current` at the release, keeps the last five releases
@@ -25,7 +25,7 @@ subject="$(git -C "$here" log -1 --format=%s | sed 's/"/\\"/g')"
 printf '{"build":"companion-lvgl","commit":"%s","builtAt":"%s","subject":"%s"}\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$subject" > "$stamp/build.json"
 
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
-rsync -a --delete --exclude 'measure.*' --exclude 'dist32' "$web/" "$host:$root/releases/$commit.part/"
+rsync -a --delete --exclude '/measure.*' --exclude '/dist32' "$web/" "$host:$root/releases/$commit.part/"
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
 # the staged Station (tools/stage-web.sh, 9f) reads ../../build.json from its page: that is station/build.json beside station/prototypes/
 if [ -d "$web/station" ]; then rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/station/build.json"; fi

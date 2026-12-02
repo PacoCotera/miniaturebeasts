@@ -49,13 +49,15 @@ const WATCH = (planted) => {
 };
 
 async function visit(browser, name, planted, run) {
-  const context = await browser.newContext({ viewport: { width: 450, height: 600 }, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 412, height: 915 }, reducedMotion: 'reduce' });
   const touched = [];
   await context.exposeFunction('__keylog', (what, key, path) => { touched.push({ what, key, path }); });
   await context.addInitScript(WATCH, planted);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  const missing = [];
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/no-caddy/')) missing.push(r.status() + ' ' + r.url().slice(origin.length)); });
   try { await run(page); } catch (e) { errors.push('run: ' + String(e.message).slice(0, 300)); }
   // what each frame holds at the end
   const held = { local: new Set(), session: new Set(), idb: new Set(), cookies: [] };
@@ -75,7 +77,7 @@ async function visit(browser, name, planted, run) {
     touched_cookie: keys((t) => t.what === 'cookie.set'),
     clears: touched.filter((t) => t.what.endsWith('.clear')).length,
     held_local: [...held.local].sort(), held_session: [...held.session].sort(), held_idb: [...held.idb].sort(), held_cookies: held.cookies.sort(),
-    errors, page, context,
+    errors, missing, page, context,
   };
   // read after the lists are made: this script's own read is not the page's
   result.canary = {};
@@ -161,7 +163,10 @@ for (const name of mine) {
   console.log('  localStorage held    : ' + JSON.stringify(r.held_local));
   console.log('  sessionStorage held  : ' + JSON.stringify(r.held_session));
   console.log('  IndexedDB held       : ' + JSON.stringify(r.held_idb) + '  cookies held: ' + JSON.stringify(r.held_cookies));
-  console.log('  clears: ' + r.clears + '  page errors: ' + JSON.stringify(r.errors));
+  console.log('  clears: ' + r.clears + '  page errors: ' + JSON.stringify(r.errors) + '  files that failed to load: ' + JSON.stringify(r.missing));
+  for (const m of r.missing) fail(`${name}: a file failed to load: ${m}`);
+  // a Station that ran has stored something of its own: a quiet page is a page that did not start
+  if (name.startsWith('Station') && r.touched_local.length === 0) fail(`${name}: the Station touched no key at all: it did not start`);
   for (const k of [...r.touched_local, ...r.touched_session, ...r.touched_idb, ...r.held_local, ...r.held_session, ...r.held_idb]) {
     all_rewrite.add(k);
     if (!k.startsWith('mbrw-')) fail(`${name}: key ${JSON.stringify(k)} does not start with mbrw-`);
