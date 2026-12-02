@@ -1,0 +1,85 @@
+// What the page loads before a game starts, kept out of main.mjs: the files every game shares (the tile set, the art, the light, the day strip), the places of a seed, and the pictures made into LVGL images in the
+// module's memory. `loaded` and `scene` are main's records; this fills them.
+import { baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
+import { walkart_load, WALKART_OK } from './store/walkart.mjs';
+import { hudart_load, HUDART_OK } from './store/hudart.mjs';
+import { HUD_PIECES } from './data/hud.mjs';
+import { set_build } from './store/set.mjs';
+import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
+import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light tables
+import { light_new } from './render/light.mjs';
+import { veil_cover_load, VEIL_OK } from './render/veil.mjs';
+import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
+import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
+import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
+import { platform_image, platform_fetch, platform_fetch_json } from './platform/browser.mjs';
+
+export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
+
+// polish 1: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
+export function hud_images(module, loaded) {
+  const out = [];
+  const hud = loaded.hud;
+  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.w[i], hud.h[i], hud.bgra[i]), w: hud.w[i], h: hud.h[i] });
+  return out;
+}
+
+// the day strip's pictures as images in the module's memory (image descriptor handles).
+export function day_images(module, loaded) {
+  const make = (p) => platform_image(module, p.w, p.h, p.bgra);
+  return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
+}
+
+function check(err, what) {
+  if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
+}
+
+// What every game shares: the tile set, the art, the light. The places of a seed are loaded when a game starts (set_fetch).
+export async function load_files(loaded, scene) {
+  const walk = baked_walk_load(await platform_fetch_json(BAKED + 'walk.json'));
+  check(walk.err, 'the walk table');
+  loaded.blocked = walk.blocked;
+  const tiles = baked_tiles_load(await platform_fetch_json(BAKED + 'tiles/ninja-test.json'),
+    await platform_fetch(BAKED + 'tiles/ninja-test.atlas48.bin'), await platform_fetch(BAKED + 'tiles/ninja-test.sprites48.bin'));
+  check(tiles.err, 'the tile set');
+  const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
+  if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
+  const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
+  if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
+  loaded.hud = hud;
+  const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
+  if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
+  loaded.look = look;
+  const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
+  if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
+  scene.hold_art = hold_art.art;
+  loaded.set = tiles.set;
+  loaded.art = art.art;
+  // the wild Loika's pictures (and the colour the palette lacked)
+  const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);
+  if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
+  loaded.art.loika = cr_art.art.loika;
+  loaded.art.loika_dusk = cr_art.art.dusk;
+  loaded.art.loika_night = cr_art.art.night;
+  const light = light_load(await platform_fetch_json(BAKED + 'light.json'));
+  if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
+  scene.light = light_new(light.tables);
+  if (veil_cover_load(await platform_fetch(BAKED + 'veil-cover.bin')) !== VEIL_OK) throw new Error('the veil table is not whole');
+  const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
+  if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
+  loaded.strip = strip;
+  // the seeds an old save can be opened on
+  try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }
+}
+
+// The places of a seed, as the rules read them: { err, world, places } from store/set.mjs. The new game's seed lives in baked/, the others in baked/seeds/<seed>/.
+export async function set_fetch(loaded, seed) {
+  const dir = seed === SET_NEW_SEED ? BAKED : BAKED + 'seeds/' + seed + '/';
+  const ids = seed === SET_NEW_SEED ? SET_NEW_PLACES : (await platform_fetch_json(dir + 'index.json')).places;
+  const [realm, creatures, places] = await Promise.all([
+    platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'),
+    Promise.all(ids.map((id) => platform_fetch_json(dir + 'places/' + id + '.json'))),
+  ]);
+  return set_build({ realm, creatures, places, blocked: loaded.blocked, sprites: loaded.set.sprites });
+}

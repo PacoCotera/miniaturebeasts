@@ -4,3 +4,13 @@ export const WORD_DOCK_SAY = [
   'Docked · lift to go on',
   'Docked · lift the Companion to explore',
 ];
+
+// What the Station says when it has taken the crates (the reference's syncStation line): "The Station has them · 2 pods", "· 1 pod", or "· the supplies" when the crates held none.
+export const WORD_STATION_HAS = 'The Station has them · ';
+export const WORD_STATION_HAS_PODS = [' pod', ' pods'];
+export const WORD_STATION_HAS_SUPPLIES = 'the supplies';
+
+// The chip in the top bar while the field is frozen (DOCK_TEXT.chip), and the sealed screen's check button and middle while docked (LINE_OK.lift, LINE_MID.dockedLift): the next expedition starts only undocked.
+export const WORD_DOCK_CHIP = 'Docked';
+export const WORD_LIFT_TO_EXPLORE = 'Lift to explore';
+export const WORD_DOCKED_LIFT = 'docked · lift to explore';

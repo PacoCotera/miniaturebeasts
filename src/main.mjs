@@ -1,10 +1,8 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
-import { baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
-import { walkart_load, WALKART_OK } from './store/walkart.mjs';
-import { hudart_load, HUDART_OK } from './store/hudart.mjs';
-import { HUD_PIECES } from './data/hud.mjs';
-import { set_build, SET_OK } from './store/set.mjs';
+import { SET_OK } from './store/set.mjs';
+import { hud_images, day_images, load_files, set_fetch } from './main-load.mjs';
+import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
@@ -15,7 +13,7 @@ import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
-import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
+import { SET_NEW_SEED } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import { save_new } from './store/save/record.mjs';
@@ -24,9 +22,10 @@ import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './store/save/leftout.mjs';
 import { SAVE_OK, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
-import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
 import { FEAT_SLAB } from './data/hold.mjs';
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
+import { dock_frozen } from './rules/dock.mjs';
+import { expedition_next } from './rules/expedition.mjs';
 import {
   cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key,
 } from './ui/cargo.mjs';
@@ -41,20 +40,16 @@ import { slab_x_now, slab_y_now } from './state/hold.mjs';
 import { game_msg_clear } from './state/game.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
-import { veil_new, veil_make, veil_cover_load, VEIL_OK } from './render/veil.mjs';
-import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light tables
-import { light_new, light_set } from './render/light.mjs';
-import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
-import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
-import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root } from './ui/screen.mjs';
-import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { veil_new, veil_make } from './render/veil.mjs';
+import { light_set } from './render/light.mjs';
+import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { wind_at } from './rules/wind.mjs';
 import { peek_line_build } from './ui/peek-line.mjs';
 import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
-  platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
+  platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
   platform_arrow_held,
 } from './platform/browser.mjs';
@@ -62,7 +57,6 @@ import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, 
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { panview_draw } from './render/panview.mjs';
 
-const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
 
@@ -146,6 +140,7 @@ function world_redraw() {
 
 function view_redraw() {
   expedition_status(status, game, held);
+  screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
   status.send = end_can_send(game);
   if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
     cargo_hide();
@@ -211,13 +206,20 @@ function end_case_press(action) {
 function on_key(key) {
   const action = keys_action(key);
   if (action === 0 || !ready || peeking) return;   // while the place is peeked at, the other keys are consumed
+  if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return; }   // the page's Dock control: the seat, not a walk
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   if (menu_is_open()) menu_press(action);
   else if (cargo_is_end()) end_case_press(action);
   else if (cargo_is_open()) case_press(action);
   else field_press(action);
+  dock_changed();
+}
+
+// The game changed: it is written, drawn, and the Dock control is set as it stands.
+function dock_changed() {
   game_save();
   view_redraw();
+  page_sync();
 }
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
@@ -268,87 +270,20 @@ function case_press(action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else cargo_key(game, action);
 }
 
-// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take.
+// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".
 function field_press(action) {
   const sealed = game.phase === PHASE_SEALED;
   if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) menu_open(game, sealed ? 1 : 0);
   else if (!sealed) expedition_press(game, held, action);
-}
-
-// polish 1: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
-function hud_images(module) {
-  const out = [];
-  const hud = loaded.hud;
-  for (let i = 0; i < HUD_PIECES; i++) out.push({ dsc: platform_image(module, hud.w[i], hud.h[i], hud.bgra[i]), w: hud.w[i], h: hud.h[i] });
-  return out;
-}
-
-// the day strip's pictures as images in the module's memory (image descriptor handles).
-function day_images(module) {
-  const make = (p) => platform_image(module, p.w, p.h, p.bgra);
-  return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
-}
-
-function check(err, what) {
-  if (err !== BAKED_OK) throw new Error(what + ' is not whole (code ' + err + ')');
-}
-
-// What every game shares: the tile set, the art, the light. The places of a seed are loaded when a game starts (set_fetch).
-async function load_files() {
-  const walk = baked_walk_load(await platform_fetch_json(BAKED + 'walk.json'));
-  check(walk.err, 'the walk table');
-  loaded.blocked = walk.blocked;
-  const tiles = baked_tiles_load(await platform_fetch_json(BAKED + 'tiles/ninja-test.json'),
-    await platform_fetch(BAKED + 'tiles/ninja-test.atlas48.bin'), await platform_fetch(BAKED + 'tiles/ninja-test.sprites48.bin'));
-  check(tiles.err, 'the tile set');
-  const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
-  if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
-  const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
-  if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
-  loaded.hud = hud;
-  const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
-  if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
-  loaded.look = look;
-  const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
-  if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
-  scene.hold_art = hold_art.art;
-  loaded.set = tiles.set;
-  loaded.art = art.art;
-  // the wild Loika's pictures (and the colour the palette lacked)
-  const cr_art = creatureart_load(await platform_fetch_json(BAKED + 'creature-art.json'), loaded.art.palette);
-  if (cr_art.err !== CREATUREART_OK) throw new Error('the creature art is not whole (code ' + cr_art.err + ')');
-  loaded.art.loika = cr_art.art.loika;
-  loaded.art.loika_dusk = cr_art.art.dusk;
-  loaded.art.loika_night = cr_art.art.night;
-  const light = light_load(await platform_fetch_json(BAKED + 'light.json'));
-  if (light.err !== LIGHT_OK) throw new Error('the light tables are not whole (code ' + light.err + ')');
-  scene.light = light_new(light.tables);
-  if (veil_cover_load(await platform_fetch(BAKED + 'veil-cover.bin')) !== VEIL_OK) throw new Error('the veil table is not whole');
-  const strip = daystrip_load(await platform_fetch_json(BAKED + 'day-strip.json'));
-  if (strip.err !== DAYSTRIP_OK) throw new Error('the day strip is not whole (code ' + strip.err + ')');
-  loaded.strip = strip;
-  // the seeds an old save can be opened on
-  try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }
-}
-
-// The places of a seed, as the rules read them: { err, world, places } from store/set.mjs. The new game's seed lives in baked/, the others
-// in baked/seeds/<seed>/.
-async function set_fetch(seed) {
-  const dir = seed === SET_NEW_SEED ? BAKED : BAKED + 'seeds/' + seed + '/';
-  const ids = seed === SET_NEW_SEED ? SET_NEW_PLACES : (await platform_fetch_json(dir + 'index.json')).places;
-  const [realm, creatures, places] = await Promise.all([
-    platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'),
-    Promise.all(ids.map((id) => platform_fetch_json(dir + 'places/' + id + '.json'))),
-  ]);
-  return set_build({ realm, creatures, places, blocked: loaded.blocked, sprites: loaded.set.sprites });
+  else if (action === ACT_CONFIRM) expedition_next(game, held);
 }
 
 // A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns '' when it is on, else the words of
 // what stopped it, and nothing has changed.
 async function game_begin(seed, record) {
   if (seed !== SET_NEW_SEED && !loaded.seeds.includes(seed)) return WORD_NOT_BAKED;
-  const set = await set_fetch(seed);
+  const set = await set_fetch(loaded, seed);
   if (set.err !== SET_OK) return WORD_NOT_BAKED;
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return WORD_NOT_HELD;
@@ -404,8 +339,7 @@ async function open_old(text) {
   const line = leftout_line(out.record, out.dropped, held);
   platform_say('leftout', WORD_OPENED + line);
   platform_store_set(NOTE_KEY, WORD_OPENED + line);
-  game_save();
-  view_redraw();
+  dock_changed();
 }
 
 // The pad's buttons and the codes they send.
@@ -416,11 +350,11 @@ const PAD_KEYS = {
 async function boot() {
   const module = await platform_load();
   view = platform_view(module, VIEW_W, VIEW_H);
-  await load_files();
+  await load_files(loaded, scene);
   await boot_game();
   palette_set(loaded.art.palette);
-  const hud = hud_images(module);
-  screen_build(view.image, hud, day_images(module));
+  const hud = hud_images(module, loaded);
+  screen_build(view.image, hud, day_images(module, loaded));
   peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
   cargo_build(hud);
   menu_build();
@@ -433,6 +367,7 @@ async function boot() {
   // the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); pan_frame(now); frame(now); });
   ready = true;
+  await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
   platform_expose(look_state, test_tools());
   document.body.dataset.ready = '1';
 }
@@ -475,6 +410,9 @@ function look_state() {
     // her pod in the case; a take-her-up confirm waiting
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,
     seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,
+    // the dock: seated, the Station's count taken, the Probe's plates between and in an expedition, the carried mibis
+    seated: game.dock.seated, dock_seen: game.dock.dock_seen, probe_seen: game.dock.probe_seen, shield: game.dock.shield, exp_shield: game.dock.exp_shield, exp_smax: game.dock.exp_smax,
+    crates: Array.from({ length: game.bay.n }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
   };
 }
 

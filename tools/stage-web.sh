@@ -12,5 +12,8 @@ rm -rf "$out"
 mkdir -p "$out/src" "$out/baked"
 rsync -a --exclude '*.test.mjs' --exclude 'index.html' "$here/src/" "$out/src/"
 rsync -a "$here/baked/" "$out/baked/"
-sed 's#\./main.mjs#./src/main.mjs#' "$here/src/index.html" > "$out/index.html"
+# index.html moves up a folder: its script is ./src/main.mjs. The Station's tree (the staged copy with its keys renamed, 9f) is station/prototypes/ beside it; a build that does not carry it names none, so the page asks for none
+root=""
+if [ -d "$out/station/prototypes" ]; then root="station/prototypes/"; fi
+sed -e 's#\./main.mjs#./src/main.mjs#' -e "s#content=\"\\.\\./station-ref/prototypes/\"#content=\"$root\"#" "$here/src/index.html" > "$out/index.html"
 echo "$out"

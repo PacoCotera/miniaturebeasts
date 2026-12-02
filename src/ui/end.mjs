@@ -16,7 +16,9 @@ import { loika_name } from '../data/loika-names.mjs';
 import {
   end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head, end_lines_turn,
 } from './end-lines.mjs';
-import { lines_goal } from './lines.mjs';
+import { lines_goal, lines_message } from './lines.mjs';
+import { MSG_NONE } from '../data/codes.mjs';
+import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT } from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
@@ -214,6 +216,17 @@ function goal_forms(g, st) {
   return [type_clean(full), type_clean(full.split(MID)[0])];
 }
 
+// The sealed screen's bottom line and message box. The check button is "Next expedition" (the next one starts only undocked: while docked it says to lift, as the reference's startBlock); under the crates the line
+// says how many wait; the box says what the dock last said ("The Station has them · 2 pods"), else points at the Dock key while a crate waits.
+function sealed_words(g, st) {
+  const bay_words = g.bay.n > 0 ? type_clean(end_lines_bay(g.bay.n)) : '';
+  if (g.dock.seated !== 0) line_show(obj.row, type_clean(WORD_LIFT_TO_EXPLORE), type_clean(WORD_MENU), true, [type_clean(WORD_DOCKED_LIFT)], '');
+  else line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
+  if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
+  else if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
+  else screen_hide_message();
+}
+
 // Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line over the bottom line. st: the status record (the goal, the turn).
 export function sealed_show(view, hart, g, st) {
   sealed_hide();
@@ -222,10 +235,7 @@ export function sealed_show(view, hart, g, st) {
   topbar_put(obj.top, 0);
   topbar_sealed(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(g, st), g.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  const bay_words = g.bay.n > 0 ? type_clean(end_lines_bay(g.bay.n)) : '';
-  line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
-  if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
-  else screen_hide_message();
+  sealed_words(g, st);
   end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome);
   let y = 46;
   say(obj.why, WORD_WHY_ENDED, y);

@@ -29,7 +29,7 @@ function files(dir, out) {
 
 function layer_of(path) {
   const rel = relative(root, path);
-  if (rel === 'main.mjs') return 'main';
+  if (!rel.includes('/')) return 'main';   // main.mjs and the files it splits into (main-load, main-page, main-dock): the composition root
   return rel.split('/')[0];
 }
 

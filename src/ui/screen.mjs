@@ -6,6 +6,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HUD_TOP } from '../data/hud.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
 import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
 import { MID } from './text.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
@@ -26,10 +27,36 @@ const MSG_ROOM = 400;
 const MSG_LINE = 20;
 const MSG_EDGE = 8;             // the box stands 8 px off the bottom line or the view's top
 
+const CHIP_X = 104;             // the top bar's free room after the shield bars and the pod slots
+const CHIP_Y = 6;
+const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
+
 const ui = {
   screen: 0, view: 0, band: 0, band_text: 0, line: 0, row: null,
-  msg_box: 0, msg_line: [0, 0, 0],
+  msg_box: 0, msg_line: [0, 0, 0], chip: 0,
 };
+
+// The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel it draws after the pods).
+function chip_make(parent) {
+  const w = type_w(WORD_DOCK_CHIP, 0) + 16;
+  ui.chip = lv.obj_create(parent);
+  lv.obj_set_scrollable(ui.chip, 0);
+  lv.obj_set_size(ui.chip, w, 22);
+  lv.obj_set_style_bg_color(ui.chip, lv.color_hex(COL_INK), 0);
+  lv.obj_set_style_bg_opa(ui.chip, lv.OPA_COVER, 0);
+  lv.obj_set_style_radius(ui.chip, 2, 0);
+  lv.obj_set_style_border_width(ui.chip, 1, 0);
+  lv.obj_set_style_border_color(ui.chip, lv.color_hex(COL_MINT), 0);
+  const text = type_label_make(ui.chip, COL_MINT, TYPE_NORMAL);
+  lv.label_set_text(text, type_clean(WORD_DOCK_CHIP));
+  lv.obj_set_pos(text, 7, 2);
+  lv.obj_set_pos(ui.chip, CHIP_X, SCREEN_H);
+}
+
+// The chip is on (1) while the field is frozen by the dock, off (0) otherwise.
+export function screen_chip(on) {
+  lv.obj_set_pos(ui.chip, CHIP_X, on === 1 ? CHIP_Y : SCREEN_H);
+}
 
 function message_box_make(parent) {
   const box = lv.obj_create(parent);
@@ -54,6 +81,7 @@ export function screen_build(image, hud, day) {
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
   daystrip_build(top, day);
+  chip_make(top);
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);

@@ -160,9 +160,15 @@ function key_up(name, on_key, codes, hold, arrows) {
   else if (ARROWS[name] === 1) arrow_up(codes[name], arrows);
 }
 
-// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt).
+// The page shows one device at a time: while the Station is in view the Companion's keys are not the keyboard's. The gate answers 1 while the Companion is the device in view.
+let keys_gate = () => 1;
+export function platform_keys_gate(gate) {
+  keys_gate = gate;
+}
+
+// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt, or the Companion not in view).
 function key_name(e) {
-  return e.ctrlKey || e.metaKey || e.altKey ? undefined : NAME_OF_KEY[e.key];
+  return e.ctrlKey || e.metaKey || e.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[e.key];
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
@@ -198,6 +204,15 @@ export function platform_frames(on_frame) {
 // The clock in milliseconds, for what counts up on it (the end's tally).
 export function platform_now() {
   return performance.now();
+}
+
+// The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to 1 (the Companion's id, made once).
+export function platform_wall() {
+  return Date.now();
+}
+
+export function platform_random() {
+  return Math.random();
 }
 
 // The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full

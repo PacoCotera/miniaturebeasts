@@ -2,10 +2,11 @@
 // explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
 import { CALL_R, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT,
-  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
@@ -47,6 +48,19 @@ export function expedition_start(g, w) {
     if (world_slot(w, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
   }
   game_set_cursor(g, first);
+}
+
+// ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell the last one set out from. Setting out from it is refused while docked
+// (dock_refuses), as the reference's startBlock. Returns 1 when the start map is up, 0 when the screen was not the sealed one.
+export function expedition_next(g, w) {
+  if (g.phase !== PHASE_SEALED) return 0;
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_set_phase(g, PHASE_START);
+  const kept = g.start_cell >= 0 && world_slot(w, g.start_cell) >= 0;
+  if (kept) game_set_cursor(g, g.start_cell);
+  else expedition_start(g, w);
+  return 1;
 }
 
 // The reference's entryPoint for a way in from the map (or a first one): the walkable tile no crown hangs over, on the ground the way in leads to, nearest the middle of the side he came by (the foot of the
@@ -174,10 +188,11 @@ export function expedition_status(out, g, w) {
     out.edge = expedition_edge_crosses(g, w);
     return;
   }
-  out.check = g.phase === PHASE_START ? CHECK_SET_OUT : CHECK_ENTER;
+  out.check = g.phase === PHASE_START ? (g.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;   // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
   out.edge = 0;
   out.front = -1;
-  out.msg_kind = g.msg_kind;
+  const teach = g.msg_kind === MSG_NONE && g.phase === PHASE_START && g.bay.n > 0 && g.dock.seated === 0;   // a crate waits and nothing else is said: the start map points at the Dock key (the reference's teachStep)
+  out.msg_kind = teach ? MSG_DOCK_TEACH : g.msg_kind;
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
 }

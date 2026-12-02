@@ -2,10 +2,12 @@
 // Run: node --test src/rules/expedition.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expedition_start, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
+import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
+import { dock_seat, dock_lift } from './dock.mjs';
+import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
-import { game_new, game_set_cursor, game_seen_at, game_here, game_set_bare, game_light_spend } from '../state/game.mjs';
+import { game_new, game_set_cursor, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
@@ -13,7 +15,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -302,4 +304,21 @@ test('a bush picked in one place stays bare when he crosses and comes back the s
   cross_over(g, w, ACT_RIGHT);
   cross_over(g, w, ACT_LEFT);
   assert.equal(g.place[5].bare[0], 1);                   // crossing back the same day does not turn it again
+});
+
+test('the check button on the sealed screen is "Next expedition": the start map again on the cell he set out from, and the next set-out is refused while docked', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  assert.equal(expedition_next(g, w), 0);                // not on the sealed screen: nothing
+  game_set_phase(g, PHASE_SEALED);
+  dock_seat(g);
+  assert.equal(expedition_next(g, w), 1);
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.cursor, 5);
+  expedition_press(g, w, ACT_CONFIRM);                   // seated: the set-out is refused, its line says why
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.msg_kind, MSG_DOCKED);
+  dock_lift(g);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_MAP);
 });
