@@ -9,6 +9,7 @@ import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elem
 import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
+import { conv_strike } from './convert_strike.mjs';
 import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 import { conv_day_hab } from './convert_day.mjs';
@@ -121,7 +122,7 @@ function conv_live(sc, rec, live) {
     for (const f of live[keys[i]].fr || []) frs.push([cell, f]);
     pieces_gather(tfs, cell, live[keys[i]]);
     rec.fr_next[cell] = scan_int(sc, live[keys[i]].fid, 0, I32_MAX, 0);   // the place's next fruit id
-    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid', 'tf']);
+    scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr', 'fid', 'tf', 'strike', 'struck']);
   }
   map_tokens(sc, rec, toks);
   conv_fruit(sc, rec, frs);
@@ -184,7 +185,7 @@ function conv_exp_more(sc, rec, ex, p) {
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }
@@ -221,6 +222,7 @@ export function save_convert(old, now) {
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);
   conv_weather(sc, rec, s);
+  conv_strike(sc, rec, s);
   conv_stock(sc, rec, s);
   scan_keys(sc, '', s, TAKEN_TOP);
   if (sc.err !== SAVE_OK) return { err: sc.err, record: null, dropped: [] };

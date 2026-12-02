@@ -6,7 +6,7 @@ import { world_slot } from '../state/world.mjs';
 const GROUPS = [
   ['exp.live', 'creature ways'], ['exp.met', 'creatures met'], ['exp.newMet', 'creatures met'], ['metIds', 'creatures met'], ['pages', 'creatures met'], ['named', 'creatures met'],
   ['seenAt', 'creatures met'], ['follow', 'creatures met'], ['habits', 'creature habits'], ['looks', 'creature looks'], ['cells{}', 'place pieces'], ['exp.dug', 'place pieces'],
-  ['exp.dField', 'place pieces'], ['exp.mstrike', 'strikes'], ['exp.stray', 'strikes'], ['regions[].map.signs', 'sign cards'], ['regions[].map.pins', 'map pins'], ['regions[].map.opened', 'map pins'],
+  ['exp.dField', 'place pieces'], ['regions[].map.signs', 'sign cards'], ['regions[].map.pins', 'map pins'], ['regions[].map.opened', 'map pins'],
   ['regions[].map.lastEntered', 'map pins'], ['day.', 'day notes'], ['exp.nightNews', 'the night'], ['exp.tripPlaces', 'trip notes'], ['exp.placeTier', 'trip notes'], ['exp.pg0', 'trip notes'],
   ['exp.supAt', 'trip notes'], ['exp.cargo', 'the hold'], ['exp.offerHold', 'the hold'], ['exp.lastHold', 'the hold'], ['hold', 'the hold'], ['bay', 'the Bay'], ['trips', 'trips'],
   ['wid', 'the Station link'], ['st', 'the Station link'], ['dockSeen', 'the Station link'], ['retSeen', 'the Station link'], ['carryRefused', 'the Station link'],

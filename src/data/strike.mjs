@@ -1,5 +1,7 @@
-// The strikes' numbers, each named once (the reference's STRAY and SAFE_AFTER_HIT of src/data/tuning.mjs, and the lines of advance, mapStrikeTick, patchTick and pickStrike of index.html f901589).
-// A share is a whole-number test of a 32-bit draw: the draw is under ceil(share * 2^32), which is the reference's `draw / 2^32 < share` exactly.
+// The strikes' numbers, each named once (the reference's STRAY and SAFE_AFTER_HIT of src/data/tuning.mjs, and the lines of advance,
+// mapStrikeTick, patchTick and pickStrike of index.html f901589).
+// A share is a whole-number test of a 32-bit draw: the draw is under ceil(share * 2^32), which is the reference's `draw / 2^32 < share`
+// exactly.
 
 // The stray strike, rolled one action ahead.
 export const STRAY_PEAK = 429496730;         // 1 in 10 at the peak (level 3): ceil(2^32 / 10)
@@ -25,7 +27,9 @@ export const STONE_LIFT_R = 1;               // the flash lifts a 3 x 3 round th
 export const SCOPE_MAP = 0;
 export const SCOPE_PLACE = 1;
 
-export const HIT_NEVER = -99;                // hitAt before any hit (the reference's `hitAt: -99` at set-out)
+// the stones struck on an expedition that a save holds (the stones of the places he has been in, each once)
+export const STRUCK_SAVE_MAX = 256;
+export const HIT_NEVER = -99;               // hitAt before any hit (the reference's `hitAt: -99` at set-out)
 export const PLATE_NONE = -1;                // no plate lost yet on this expedition
 export const PLATE_BLINK_MS = 700;           // the lost plate's fill blinks this long (the reference's :6123)
 export const HIT_LOCK_MS = 250;              // input waits this long after a hit (:1859)

@@ -1,4 +1,5 @@
-// Unit tests of the strikes' rules (rules/strike.mjs): the stray's landing and roll, the map's tick, a place's landing and draw. Run: node --test src/rules/strike.test.mjs
+// Unit tests of the strikes' rules (rules/strike.mjs): the stray's landing and roll, the map's tick, a place's landing and draw. Run: node
+// --test src/rules/strike.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_pos, game_seen_at } from '../state/game.mjs';
@@ -18,8 +19,8 @@ const CELL = 5 * 16 + 5;   // column 5
 
 function field(feats = [], shelter = []) {
   const grid = {
-    w: 24, h: 28, tiles: new Uint8Array(24 * 28), rimSteps: new Uint8Array(24 * 28), reach: new Uint8Array(24 * 28).fill(1), steep: new Uint8Array(24 * 28), press: new Uint8Array(24 * 28),
-    shelter: new Uint8Array(24 * 28), feats,
+    w: 24, h: 28, tiles: new Uint8Array(24 * 28), rimSteps: new Uint8Array(24 * 28), reach: new Uint8Array(24 * 28).fill(1),
+    steep: new Uint8Array(24 * 28), press: new Uint8Array(24 * 28), shelter: new Uint8Array(24 * 28), feats,
   };
   for (const i of shelter) grid.shelter[i] = 1;
   return level_make(grid, Uint8Array.from([0, 1]));
@@ -41,7 +42,7 @@ function acts(g, n) {
   for (let i = 0; i < n; i++) game_cr_act(g);
 }
 
-test('a stray strike lands on the tile it was aimed at, in the open under rain: a plate goes, the pass is spent, the cell is marked', () => {
+test('a stray lands on the tile it was aimed at, in the open under rain: a plate goes, the pass is spent, the cell is marked', () => {
   const g = stormy();
   const lv = field();
   assert.equal(weather_rain(g.weather, 5), true);
@@ -79,7 +80,7 @@ test('a later hit says "Struck again"; the last plate says nothing', () => {
   assert.equal(g.note_n, 0);
 });
 
-test('a stray finds nothing when he stepped off, took shelter, left the place, has no plates or is in the bank; the aimed cell is marked all the same', () => {
+test('a stray finds nothing when he stepped off, took shelter, left, has no plates or is in the bank; its cell is marked', () => {
   const lv = field([], [10 * 24 + 10]);
   const cases = [
     (g) => game_set_pos(g, 11, 10),                    // stepped off the tile
@@ -122,7 +123,7 @@ test('a stray that is not due waits; with no rain over his column the pass is no
   assert.equal(g.strike.pass_warned, 0);
 });
 
-test('the map: the warned strike lands marked and lit with the pass warned; one is drawn for the action after, on a neighbour cell inside the map', () => {
+test('the map: the warned strike lands marked and lit, the pass warned; one is drawn for the next action on a neighbour cell', () => {
   const g = stormy();
   acts(g, 30);
   strike_ms_set(g.strike, CELL + 1, g.cr_acts);
@@ -162,7 +163,7 @@ test('the map: none is drawn with none of the rain, and none while one waits; a 
   assert.deepEqual([...seen].sort((a, b) => a - b), [1, 16]);
 });
 
-test('the stray roll: needs the warned pass, no stray waiting, plates, the level, 24 actions since a hit, and expedition 1 no hit yet', () => {
+test('the stray roll needs the warned pass, no stray waiting, plates, the level, 24 quiet actions, and on expedition 1 no hit yet', () => {
   const rolled = (g, from, n) => {
     for (let i = 0; i < n; i++) {
       g.cr_acts = from + i;
@@ -207,7 +208,7 @@ test('the stray roll: needs the warned pass, no stray waiting, plates, the level
   assert.equal(g.strike.hit_at !== HIT_NEVER, true);
 });
 
-test('a place\'s warned strike charges the stone on its tile once, takes max(what it holds, 3 at the peak, else 2), lifts the 3 x 3 of a veiled tile and marks the cell', () => {
+test('a place\'s warned strike charges its stone once (max of its charge, 3 at the peak, else 2), lifts 3 x 3, marks the cell', () => {
   const g = stormy();
   const lv = field([{ id: 'k1', kind: 'k', x: 12, y: 10, ch: 0 }, { id: 'k2', kind: 'k', x: 14, y: 10, ch: 3 }]);
   acts(g, 30);
@@ -230,7 +231,7 @@ test('a place\'s warned strike charges the stone on its tile once, takes max(wha
   assert.equal(p.ch[0], 1);
 });
 
-test('a place\'s warned strike drawn aims at a stone within 8 not struck yet, else an open tile within 5 two or more away, and waits for the next action', () => {
+test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an open tile 2 to 5 away, for the next action', () => {
   const g = stormy();
   const lv = field([{ id: 'k1', kind: 'k', x: 12, y: 10, ch: 0 }]);
   let stone = 0;

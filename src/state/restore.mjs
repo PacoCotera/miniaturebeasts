@@ -19,6 +19,7 @@ import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
+import { load_strike, write_strike } from './restore-strike.mjs';
 import { roster_set, roster_write, roster_from_realm } from './roster.mjs';
 import { load_fruit, write_fruit } from './restore-fruit.mjs';
 import { load_pieces, write_pieces } from './restore-pieces.mjs';
@@ -227,6 +228,7 @@ export function restore_load(rec, g, w) {
   else roster_from_realm(g.roster, w.realm);
   load_fruit(rec, g);
   load_pieces(rec, g, w);
+  load_strike(rec, g, w);
   return load_screen(rec, g, w, phase_of(rec));
 }
 
@@ -440,4 +442,5 @@ export function restore_write(rec, g, w) {
   roster_write(rec, g.roster);
   write_fruit(rec, g);
   write_pieces(rec, g, w);
+  write_strike(rec, g, w);
 }

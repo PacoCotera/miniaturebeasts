@@ -1,0 +1,98 @@
+// Unit test of the strikes in the save: the stray, the two warned strikes, the hits and the struck stones go through the codec and back; a
+// save written, read and written again is the same bytes;
+// a record of format 11 reads with none; the entries of a place the game does not hold stay. Run: node --test
+// src/state/restore-strike.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new } from './game.mjs';
+import { world_new, world_add } from './world.mjs';
+import { level_make } from '../store/level.mjs';
+import {
+  strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set, strike_stray_clear, strike_ps_clear,
+} from './strike.mjs';
+import { piece_set_struck } from './pieces.mjs';
+import { load_strike, write_strike } from './restore-strike.mjs';
+import { save_new } from '../store/save/record.mjs';
+import { codec_write, codec_read } from '../store/save/codec.mjs';
+import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
+import { SCOPE_PLACE, HIT_NEVER, PLATE_NONE } from '../data/strike.mjs';
+
+const CELL = 196;
+const FEATS = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'k', id: 'k0', x: 1, y: 1, ch: 2 }, { kind: 'k', id: 'k3', x: 6, y: 6, ch: 0 }];
+
+function make_world(cell) {
+  const grid = {
+    w: 8, h: 8, tiles: new Uint8Array(64), reach: new Uint8Array(64).fill(1), steep: new Uint8Array(64), press: new Uint8Array(64),
+    feats: FEATS, find_slots: [], pod_slots: [], strikes: [], openings: [], name: 'meadow', fits: null,
+  };
+  const w = world_new({});
+  world_add(w, cell, level_make(grid, Uint8Array.from([0, 1])), 'meadow');
+  return w;
+}
+
+function struck_game() {
+  const g = game_new();
+  strike_stray_set(g.strike, 41, SCOPE_PLACE, CELL, 7, 3);
+  strike_ms_set(g.strike, 88, 40);
+  strike_ps_set(g.strike, CELL, 6, 6, 42, 1);
+  strike_pass_set(g.strike, 1);
+  strike_hit_set(g.strike, 30, 1, 77);
+  g.strike.hits = 2;
+  piece_set_struck(g.place[CELL].piece, 2, 1);   // the stone k3
+  return g;
+}
+
+test('the strikes go through the codec and back, and written again they are the same bytes', () => {
+  const w = make_world(CELL);
+  const g = struck_game();
+  const rec = save_new();
+  write_strike(rec, g, w);
+  const text = codec_write(rec);
+  const back = codec_read(text);
+  assert.equal(back.err, SAVE_OK);
+  const h = game_new();
+  load_strike(back.record, h, w);
+  assert.deepEqual(h.strike, g.strike);
+  assert.deepEqual([...h.place[CELL].piece.struck.slice(0, 4)], [0, 0, 1, 0]);
+  const rec2 = save_new();
+  write_strike(rec2, h, w);
+  assert.equal(codec_write(rec2), text);
+});
+
+test('a strike that no longer waits writes its start values, so a read and written save is the same bytes', () => {
+  const w = make_world(CELL);
+  const g = struck_game();
+  strike_stray_clear(g.strike);
+  strike_ps_clear(g.strike);
+  const rec = save_new();
+  write_strike(rec, g, w);
+  assert.equal(rec.sk_stray_at + rec.sk_stray_x + rec.sk_ps_x + rec.sk_ps_at, 0);
+  const h = game_new();
+  load_strike(codec_read(codec_write(rec)).record, h, w);
+  const rec2 = save_new();
+  write_strike(rec2, h, w);
+  assert.equal(codec_write(rec2), codec_write(rec));
+});
+
+test('a record of format 11 has no strike and no struck stone', () => {
+  const rec = save_new();
+  const back = codec_read(JSON.stringify({ ...JSON.parse(codec_write(rec)), format: 11 }));
+  assert.equal(back.err, SAVE_OK);
+  assert.equal(back.record.format, SAVE_FORMAT);
+  const g = game_new();
+  load_strike(back.record, g, make_world(CELL));
+  assert.equal(g.strike.stray_on + g.strike.ms_on + g.strike.ps_on + g.strike.pass_warned + g.strike.hits, 0);
+  assert.equal(g.strike.hit_at, HIT_NEVER);
+  assert.equal(g.strike.lost_i, PLATE_NONE);
+});
+
+test('the struck stones of a place the game does not hold stay in the record', () => {
+  const g = struck_game();
+  const rec = save_new();
+  write_strike(rec, g, make_world(CELL));
+  assert.equal(rec.ss_count, 1);
+  write_strike(rec, game_new(), make_world(5));   // another place held: the entry of CELL stays
+  assert.equal(rec.ss_count, 1);
+  assert.equal(rec.ss_cell[0], CELL);
+  assert.equal(rec.ss_n[0], 3);
+});

@@ -118,6 +118,12 @@ export function migrate_9_to_10(rec) {
 // Format 10 to 11 (the turn's order of marked cells): a record of format 10 kept no list of the cells the day kept apart from the expedition's (the reader has filled it with none), so its marked cells are
 // visited in rising cell order at the next turn, as the reference does when nothing was kept. Nothing changes but the version.
 export function migrate_10_to_11(rec) {
+  rec.format = 11;
+}
+
+// Format 11 to 12 (the strikes): a record of format 11 kept no waiting strike, no hit and no struck stone (the reader has filled them with
+// their start values), which is what a game with no strike had, so nothing changes but the version.
+export function migrate_11_to_12(rec) {
   rec.format = SAVE_FORMAT;
 }
 
@@ -131,7 +137,8 @@ const STEPS = [
   [8, migrate_7_to_8],   // a place's next fruit id starts at 0
   [9, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
   [10, migrate_9_to_10],   // a returned pod is buried, none is hidden
-  [SAVE_FORMAT, migrate_10_to_11],   // the day keeps no marked cells apart
+  [11, migrate_10_to_11],   // the day keeps no marked cells apart
+  [SAVE_FORMAT, migrate_11_to_12],   // no strike waits, none has hit, no stone is struck
 ];
 
 export function migrate_up(format, rec) {

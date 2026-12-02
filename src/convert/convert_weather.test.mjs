@@ -49,11 +49,9 @@ test('a band of another width or speed and a bank of another radius go to the le
   for (const f of ['exp.storm.w', 'exp.storm.v', 'exp.fog.r']) assert.equal(out.dropped.some((d) => d.field === f && d.count === 1 && d.listed === 1), true, f);
 });
 
-test('the strikes the weather part 3 takes are listed with their true reason', () => {
-  const out = conv(with_weather((s) => { s.exp.stray = { at: 3, scope: 'map', cell: 5, x: 0, y: 0 }; s.exp.mstrike = { c: 5 }; }));
+test('the strikes are carried now (convert_strike.mjs): none of their fields is listed as dropped', () => {
+  const out = conv(with_weather((s) => { s.exp.stray = { at: 3, scope: 'map', cell: 5, x: 0, y: 0 }; s.exp.mstrike = { c: 5, at: 4 }; }));
   assert.equal(out.err, SAVE_OK);
-  for (const f of ['exp.stray', 'exp.mstrike']) {
-    const d = out.dropped.find((x) => x.field === f);
-    assert.ok(d && /strike/.test(d.why), f);
-  }
+  for (const f of ['exp.stray', 'exp.mstrike']) assert.equal(out.dropped.some((d) => d.field.startsWith(f)), false, f);
+  assert.deepEqual(unlisted(out), []);
 });

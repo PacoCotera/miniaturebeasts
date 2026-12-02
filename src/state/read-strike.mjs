@@ -1,7 +1,9 @@
-// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates and the plate last lost (for the top bar). Nothing here writes.
+// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates and the plate
+// last lost (for the top bar). Nothing here writes.
 import { SCOPE_PLACE } from '../data/strike.mjs';
 
-// The tile of the place `cell` that a waiting strike is aimed at. A warned strike of the place first, else a stray aimed at his tile in it. Returns 0 for none, else 1 for a warned strike and 2 for a stray,
+// The tile of the place `cell` that a waiting strike is aimed at. A warned strike of the place first, else a stray aimed at his tile in it.
+// Returns 0 for none, else 1 for a warned strike and 2 for a stray,
 // with out.x and out.y filled.
 export function strike_tile_aimed(s, cell, out) {
   if (s.ps_on !== 0 && s.ps_cell === cell) {
@@ -17,7 +19,8 @@ export function strike_tile_aimed(s, cell, out) {
   return 0;
 }
 
-// The cell of the map that a waiting strike is aimed at: the map's warned strike, else a stray aimed at his cell on the map. Returns 0 for none, 1 for a warned strike, 2 for a stray, with out.cell filled.
+// The cell of the map that a waiting strike is aimed at: the map's warned strike, else a stray aimed at his cell on the map. Returns 0 for
+// none, 1 for a warned strike, 2 for a stray, with out.cell filled.
 export function strike_cell_aimed(s, out) {
   if (s.ms_on !== 0) {
     out.cell = s.ms_cell;

@@ -1,8 +1,8 @@
 {
- "total": 2496710,
+ "total": 2501934,
  "rows": {
   "the peek's veil over nine places": 524160,
-  "a place's facts x 321": 315864,
+  "a place's facts x 321": 321000,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
@@ -14,5 +14,16 @@
   "the game record, without its places": 30275,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
- "raises": []
+ "raises": [
+  {
+   "before": 2496710,
+   "after": 2501934,
+   "rows": [
+    "the total: 2496710 -> 2501934",
+    "a place's facts x 321: 315864 -> 321000"
+   ],
+   "why": "weather part 3: one byte a stone in each place's piece record (struck, 16 x 321 = 5136 bytes) and the strikes in the save record",
+   "commit": "8a2b7d0"
+  }
+ ]
 }

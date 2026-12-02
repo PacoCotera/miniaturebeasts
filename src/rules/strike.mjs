@@ -1,17 +1,20 @@
-// The strikes as rules (weather part 3, first half): the stray strike that lands one action after it was aimed, the warned strikes of the map and of a place, and the roll of the next stray. The reference's
-// advance (index.html f901589 :1748-1752 and :1774-1777), mapStrikeTick :1879, patchTick :3367-3400 and pickStrike :3521; the five moments are the five functions below, called in the reference's order:
-//   strike_land_stray   rules/day.mjs day_spend, after the count and the clock and before the band moves: a stray rolled on the action before lands; no rain over his column ends the pass's warning.
-//   strike_tick_map     after day_spend on the map (rules/map.mjs, a crossing): the map's warned strike lands, then one may be drawn for the next action.
+// The strikes as rules (weather part 3, first half): the stray strike that lands one action after it was aimed, the warned strikes of the
+// map and of a place, and the roll of the next stray. The reference's advance (index.html f901589 :1748-1752 and :1774-1777),
+// mapStrikeTick :1879, patchTick :3367-3400 and pickStrike :3521. The five moments are the five functions below, in the reference's order:
+//   strike_land_stray   rules/day.mjs day_spend, after the count and the clock and before the band moves: a stray rolled on the action
+//                       before lands; no rain over his column ends the pass's warning.
+//   strike_tick_map     after day_spend on the map (rules/map.mjs, a crossing): the map's warned strike lands, then one may be drawn.
 //   strike_land_place   rules/press.mjs, before the creatures' turn: a place's warned strike lands, charges a stone, lifts its square.
 //   strike_draw_place   rules/press.mjs, after the creatures' turn: under rain a warned strike may be drawn for the next action.
 //   strike_roll         last, on the map and in a place: the stray for the next action.
-// A Probe with no plates left reads as the reference's dark Probe (no strike lands on it, no stray is rolled): rewrite-weather-dark-1 gives it the dark itself. Whole numbers all the way: a share is the draw
-// under ceil(share * 2^32) (data/strike.mjs). Writes only through state/; marks through weather_mark, the lit cell through game_map_reveal.
+// A Probe with no plates left reads as the reference's dark Probe (no strike lands on it, no stray is rolled): rewrite-weather-dark-1 gives
+// it the dark itself. Whole numbers all the way: a share is the draw under ceil(share * 2^32) (data/strike.mjs). Writes only through
+// state/; marks through weather_mark, the lit cell through game_map_reveal.
 import { MAP_W, MAP_H, PLACE_RECS } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  STRAY_PEAK, STRAY_RAIN, SAFE_AFTER_HIT, STRAY_LEVEL_MIN, FIRST_EXP_HITS, MAP_SHARE, PLACE_SHARE, PLACE_STONE_SHARE, PLACE_STONE_RANGE, PLACE_TRIES, PLACE_TRY_SPAN, PLACE_TRY_FROM,
-  PLACE_TRY_MIN, STONE_CHARGE_PEAK, STONE_CHARGE_RAIN, STONE_LIFT_R, SCOPE_MAP, SCOPE_PLACE,
+  STRAY_PEAK, STRAY_RAIN, SAFE_AFTER_HIT, STRAY_LEVEL_MIN, FIRST_EXP_HITS, MAP_SHARE, PLACE_SHARE, PLACE_STONE_SHARE, PLACE_STONE_RANGE,
+  PLACE_TRIES, PLACE_TRY_SPAN, PLACE_TRY_FROM, PLACE_TRY_MIN, STONE_CHARGE_PEAK, STONE_CHARGE_RAIN, STONE_LIFT_R, SCOPE_MAP, SCOPE_PLACE,
 } from '../data/strike.mjs';
 import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
@@ -19,7 +22,8 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_emit, game_map_reveal, game_note_add, game_here, game_place } from '../state/game.mjs';
 import { dock_set_exp_shield } from '../state/dock.mjs';
 import {
-  strike_clear, strike_stray_set, strike_stray_clear, strike_ms_set, strike_ms_clear, strike_ps_set, strike_ps_clear, strike_pass_set, strike_hit_set,
+  strike_clear, strike_stray_set, strike_stray_clear, strike_ms_set, strike_ms_clear, strike_ps_set, strike_ps_clear, strike_pass_set,
+  strike_hit_set,
 } from '../state/strike.mjs';
 import { piece_set_ch, piece_set_struck, piece_struck_clear } from '../state/pieces.mjs';
 import { weather_mark } from '../state/weather.mjs';
@@ -41,7 +45,8 @@ function plates(g) {
   return g.dock.exp_shield;
 }
 
-// A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST; the page stops a held walk and waits 250 ms on it). The first loss of
+// A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST;
+// the page stops a held walk and waits 250 ms on it). The first loss of
 // the expedition says the sign's own line and a later one "Struck again · a plate lost"; the last plate says nothing.
 function shield_hit(g) {
   const left = plates(g) - 1;
@@ -54,21 +59,24 @@ function shield_hit(g) {
   else game_note_add(g, MSG_STRUCK_AGAIN, 0, 0, NOTE_PRI_NEW_DAY, 0);
 }
 
-// A stray rolled on the action before lands now (:1748-1751). It hits if he still stands where it was aimed (the same cell on the map, the same tile of the same place, the same of the two), has plates, it rains over
-// his column, he is not sheltered (a tile of the place; never on the map) and his cell is not in the bank; the cell is marked either way. Then, with no rain over his column, the pass's warning ends (:1752).
-// `lv` is the place he is in, `on_map` 1 for a step of the map (a crossing is one, though the place is still `lv`).
+// A stray rolled on the action before lands now (:1748-1751). It hits if he still stands where it was aimed (the same cell on the map, the
+// same tile of the same place, the same of the two), has plates, it rains over his column, he is not sheltered (a tile of the place; never
+// on the map) and his cell is not in the bank; the cell is marked either way. Then, with no rain over his column, the pass's warning ends
+// (:1752). `lv` is the place he is in, `on_map` 1 for a step of the map (a crossing is one, though the place is still `lv`).
 export function strike_land_stray(g, lv, on_map) {
   const s = g.strike;
   if (s.stray_on !== 0 && s.stray_at <= g.cr_acts) {
     const hit = stray_hits(g, lv, on_map);
+    const aimed = s.stray_cell;
     strike_stray_clear(s);
-    weather_mark(g.weather, hit !== 0 ? g.cell : s.stray_cell);
+    weather_mark(g.weather, hit !== 0 ? g.cell : aimed);
     if (hit !== 0) shield_hit(g);
   }
   if (!weather_rain(g.weather, g.cell % MAP_W)) strike_pass_set(s, 0);
 }
 
-// Does the stray that is due find him: where it was aimed (the same scope, cell and, in a place, tile), plates, rain over his column, the open (never on the map) and out of the bank.
+// Does the stray that is due find him: where it was aimed (the same scope, cell and, in a place, tile), plates, rain over his column, the
+// open (never on the map) and out of the bank.
 function stray_hits(g, lv, on_map) {
   const s = g.strike;
   const scope = on_map !== 0 ? SCOPE_MAP : SCOPE_PLACE;
@@ -99,7 +107,8 @@ function map_neighbours(cell) {
   return n;
 }
 
-// The map's tick (:1879-1892), after the action's light is spent: a warned strike that is due lands (its cell marked and shown on the map, the pass warned); then under rain and with none waiting one is drawn
+// The map's tick (:1879-1892), after the action's light is spent: a warned strike that is due lands (its cell marked and shown on the map,
+// the pass warned); then under rain and with none waiting one is drawn
 // with a share of 0.3 onto one of the neighbour cells inside the map, for the next action.
 export function strike_tick_map(g) {
   const s = g.strike;
@@ -134,7 +143,8 @@ function stone_at(lv, x, y) {
   return -1;
 }
 
-// A place's warned strike that is due lands (:3367-3375): the pass is warned; a stone on its tile not struck before on this expedition takes the charge max(what it holds, 3 at the peak else 2) and, if its tile
+// A place's warned strike that is due lands (:3367-3375): the pass is warned; a stone on its tile not struck before on this expedition
+// takes the charge max(what it holds, 3 at the peak else 2) and, if its tile
 // was veiled, the 3 x 3 round it lifts (:1458); the place's cell is marked.
 export function strike_land_place(g, lv) {
   if (place_due(g) === 0) return;
@@ -163,7 +173,8 @@ function aim_open(lv, x, y) {
   return level_sheltered(lv, i) === 0 && level_walks(lv, i) !== 0 ? 1 : 0;
 }
 
-// The stones within PLACE_STONE_RANGE of him that no warned strike has charged on this expedition, as their places in the list, into `out`; how many.
+// The stones within PLACE_STONE_RANGE of him that no warned strike has charged on this expedition, as their places in the list, into `out`;
+// how many.
 const aim_stones = new Uint8Array(64);
 
 function stones_near(g, lv, p) {
@@ -177,7 +188,8 @@ function stones_near(g, lv, p) {
 
 const aim = { x: 0, y: 0 };
 
-// The tile a warned strike is aimed at (the reference's pickStrike): with a share of 0.65 a stone within 8 not yet struck, picked by 'st2'; else up to ten tries ('zx', 'zy') for a tile within 5 that is open, not
+// The tile a warned strike is aimed at (the reference's pickStrike): with a share of 0.65 a stone within 8 not yet struck, picked by 'st2';
+// else up to ten tries ('zx', 'zy') for a tile within 5 that is open, not
 // sheltered and 2 or more from him. Returns 1 with aim.x and aim.y filled, or 0 for none.
 function pick_tile(g, lv, p) {
   const seed = g.trip.seed;
@@ -196,7 +208,8 @@ function pick_tile(g, lv, p) {
   return 0;
 }
 
-// After the creatures' turn (:3396-3400): under rain and with none waiting in this place, a warned strike is drawn with a share of 0.5 for the next action, keeping whether it is the peak; with no rain the one
+// After the creatures' turn (:3396-3400): under rain and with none waiting in this place, a warned strike is drawn with a share of 0.5 for
+// the next action, keeping whether it is the peak; with no rain the one
 // waiting here is dropped.
 export function strike_draw_place(g, lv) {
   const s = g.strike;
@@ -216,8 +229,10 @@ function roll_quiet(g) {
   return g.cr_acts - g.strike.hit_at < SAFE_AFTER_HIT || (g.exp_n === 1 && g.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
 }
 
-// The stray's roll for the next action (:1774-1777): none waiting, plates left, the level 2 or 3, his cell not in the bank, a warned strike landed on this pass, SAFE_AFTER_HIT actions or more since the last hit,
-// on expedition 1 no hit yet, and the draw under 1 in 10 at the peak or 1 in 20 in rain. It is aimed at his own tile (a place) or cell (the map). `in_place` 0 on the map and on a crossing.
+// The stray's roll for the next action (:1774-1777): none waiting, plates left, the level 2 or 3, his cell not in the bank, a warned strike
+// landed on this pass, SAFE_AFTER_HIT actions or more since the last hit,
+// on expedition 1 no hit yet, and the draw under 1 in 10 at the peak or 1 in 20 in rain. It is aimed at his own tile (a place) or cell (the
+// map). `in_place` 0 on the map and on a crossing.
 export function strike_roll(g, in_place) {
   const s = g.strike;
   if (s.stray_on !== 0 || plates(g) <= 0 || s.pass_warned === 0 || roll_quiet(g) !== 0) return;
