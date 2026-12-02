@@ -4,7 +4,7 @@
 // What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, finds, tokens of the places it does not hold) whole.
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
+import { CR_MAX } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
@@ -13,6 +13,7 @@ import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_E
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
 import { game_cr_token, game_cr_listed } from './game.mjs';
+import { creature_read, creature_write } from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
@@ -33,25 +34,7 @@ function load_place(rec, g, cell) {
   pl.cr_n = rec.pl_cr_n[cell];
   pl.cr_made = rec.pl_made[cell];
   pl.cr_live = rec.pl_live[cell];
-  for (let i = 0; i < CR_MAX; i++) {
-    pl.cr_id[i] = rec.pl_cr_id[c + i];
-    pl.cr_x[i] = rec.pl_cr_x[c + i];
-    pl.cr_y[i] = rec.pl_cr_y[c + i];
-    pl.cr_px[i] = rec.pl_cr_px[c + i];
-    pl.cr_py[i] = rec.pl_cr_py[c + i];
-    pl.cr_face[i] = rec.pl_cr_face[c + i];
-    pl.cr_held[i] = rec.pl_cr_held[c + i];
-    pl.cr_go_part[i] = rec.pl_cr_go_part[c + i];
-    pl.cr_go_tile[i] = rec.pl_cr_go_tile[c + i];
-    pl.cr_wary[i] = rec.pl_cr_wary[c + i];
-    pl.cr_drive[i] = rec.pl_cr_drive[c + i];
-    pl.cr_late[i] = rec.pl_cr_late[c + i];
-    pl.cr_st[i] = rec.pl_cr_st[c + i];
-    pl.cr_t[i] = rec.pl_cr_t[c + i];
-    pl.cr_hide[i] = rec.pl_cr_hide[c + i];
-    pl.cr_gone[i] = rec.pl_cr_gone[c + i];
-    for (let h = 0; h < SLOT_N; h++) pl.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
-  }
+  for (let i = 0; i < CR_MAX; i++) creature_read(pl, i, rec, c);
   for (let i = 0; i < FEAT_MAX; i++) {
     pl.slab.moved[i] = rec.pl_slab_moved[f + i];
     pl.slab.x[i] = rec.pl_slab_x[f + i];
@@ -266,25 +249,7 @@ function write_place(rec, g, cell) {
   rec.pl_made[cell] = pl.cr_made;
   rec.pl_live[cell] = pl.cr_live;
   rec.pl_cr_n[cell] = pl.cr_n;
-  for (let i = 0; i < CR_MAX; i++) {
-    rec.pl_cr_id[c + i] = pl.cr_id[i];
-    rec.pl_cr_x[c + i] = pl.cr_x[i];
-    rec.pl_cr_y[c + i] = pl.cr_y[i];
-    rec.pl_cr_px[c + i] = pl.cr_px[i];
-    rec.pl_cr_py[c + i] = pl.cr_py[i];
-    rec.pl_cr_face[c + i] = pl.cr_face[i];
-    rec.pl_cr_held[c + i] = pl.cr_held[i];
-    rec.pl_cr_go_part[c + i] = pl.cr_go_part[i];
-    rec.pl_cr_go_tile[c + i] = pl.cr_go_tile[i];
-    rec.pl_cr_wary[c + i] = pl.cr_wary[i];
-    rec.pl_cr_drive[c + i] = pl.cr_drive[i];
-    rec.pl_cr_late[c + i] = pl.cr_late[i];
-    rec.pl_cr_st[c + i] = pl.cr_st[i];
-    rec.pl_cr_t[c + i] = pl.cr_t[i];
-    rec.pl_cr_hide[c + i] = pl.cr_hide[i];
-    rec.pl_cr_gone[c + i] = pl.cr_gone[i];
-    for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = pl.cr_hs[i * SLOT_N + h];
-  }
+  for (let i = 0; i < CR_MAX; i++) creature_write(pl, i, rec, c);
   for (let i = 0; i < FEAT_MAX; i++) {
     rec.pl_slab_moved[f + i] = pl.slab.moved[i];
     rec.pl_slab_x[f + i] = pl.slab.x[i];

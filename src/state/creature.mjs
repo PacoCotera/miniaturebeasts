@@ -1,0 +1,210 @@
+// The wild Loikas of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
+// The place's record (state/place.mjs) spreads creature_new(); the two adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added
+// is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here; state/game.mjs re-exports them (eighteen files import them from there).
+import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
+
+export function creature_new() {
+  return {
+    cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild Loikas have been made (the first time he is in it).
+    cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many Loikas the place holds.
+    cr_id: new Int16Array(CR_MAX),       // writer: game_cr_add. The realm's id of each.
+    cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
+    cr_y: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
+    cr_px: new Int16Array(CR_MAX),       // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
+    cr_py: new Int16Array(CR_MAX),
+    cr_face: new Int8Array(CR_MAX),      // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
+    cr_held: new Uint8Array(CR_MAX),     // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
+    cr_go_part: new Int8Array(CR_MAX),   // writer: game_cr_go. The part of day her target was made for (-1 none).
+    cr_go_tile: new Int16Array(CR_MAX),  // writer: game_cr_go. Her target tile, y * TILE_KEY + x (-1 none).
+    cr_wary: new Uint8Array(CR_MAX),     // writer: game_cr_add. Her doings in whole percent.
+    cr_drive: new Uint8Array(CR_MAX),
+    cr_late: new Uint8Array(CR_MAX),
+    cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
+    cr_live: 0,                          // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry (their doings and haunts are not drawn yet).
+    cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
+    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token. Her timer.
+    cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
+    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. 1 while she is gone (bolted from her routine).
+  };
+}
+
+// Sets every field of slot i of the place p. Both adders call it: a save's token (haunts unset: clear_hs) and a Loika made for the place (her haunts are left as they are, game_cr_haunts sets them).
+function creature_set(p, i, id, x, y, face, wary, drive, late, st, t, hide, gone, clear_hs) {
+  p.cr_id[i] = id;
+  p.cr_x[i] = x;
+  p.cr_y[i] = y;
+  p.cr_px[i] = -1;
+  p.cr_py[i] = -1;
+  p.cr_face[i] = face;
+  p.cr_held[i] = 0;
+  p.cr_go_part[i] = -1;
+  p.cr_go_tile[i] = -1;
+  p.cr_wary[i] = wary;
+  p.cr_drive[i] = drive;
+  p.cr_late[i] = late;
+  p.cr_st[i] = st;
+  p.cr_t[i] = t;
+  p.cr_hide[i] = hide;
+  p.cr_gone[i] = gone;
+  if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
+}
+
+// Slot `from` of the place copied onto slot `to`, every field.
+function creature_copy(p, to, from) {
+  p.cr_id[to] = p.cr_id[from];
+  p.cr_x[to] = p.cr_x[from];
+  p.cr_y[to] = p.cr_y[from];
+  p.cr_px[to] = p.cr_px[from];
+  p.cr_py[to] = p.cr_py[from];
+  p.cr_face[to] = p.cr_face[from];
+  p.cr_held[to] = p.cr_held[from];
+  p.cr_go_part[to] = p.cr_go_part[from];
+  p.cr_go_tile[to] = p.cr_go_tile[from];
+  p.cr_wary[to] = p.cr_wary[from];
+  p.cr_drive[to] = p.cr_drive[from];
+  p.cr_late[to] = p.cr_late[from];
+  p.cr_st[to] = p.cr_st[from];
+  p.cr_t[to] = p.cr_t[from];
+  p.cr_hide[to] = p.cr_hide[from];
+  p.cr_gone[to] = p.cr_gone[from];
+  for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
+}
+
+// Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
+export function creature_read(p, i, rec, c) {
+  p.cr_id[i] = rec.pl_cr_id[c + i];
+  p.cr_x[i] = rec.pl_cr_x[c + i];
+  p.cr_y[i] = rec.pl_cr_y[c + i];
+  p.cr_px[i] = rec.pl_cr_px[c + i];
+  p.cr_py[i] = rec.pl_cr_py[c + i];
+  p.cr_face[i] = rec.pl_cr_face[c + i];
+  p.cr_held[i] = rec.pl_cr_held[c + i];
+  p.cr_go_part[i] = rec.pl_cr_go_part[c + i];
+  p.cr_go_tile[i] = rec.pl_cr_go_tile[c + i];
+  p.cr_wary[i] = rec.pl_cr_wary[c + i];
+  p.cr_drive[i] = rec.pl_cr_drive[c + i];
+  p.cr_late[i] = rec.pl_cr_late[c + i];
+  p.cr_st[i] = rec.pl_cr_st[c + i];
+  p.cr_t[i] = rec.pl_cr_t[c + i];
+  p.cr_hide[i] = rec.pl_cr_hide[c + i];
+  p.cr_gone[i] = rec.pl_cr_gone[c + i];
+  for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
+}
+
+// Slot i of the place p written into the save's record at c.
+export function creature_write(p, i, rec, c) {
+  rec.pl_cr_id[c + i] = p.cr_id[i];
+  rec.pl_cr_x[c + i] = p.cr_x[i];
+  rec.pl_cr_y[c + i] = p.cr_y[i];
+  rec.pl_cr_px[c + i] = p.cr_px[i];
+  rec.pl_cr_py[c + i] = p.cr_py[i];
+  rec.pl_cr_face[c + i] = p.cr_face[i];
+  rec.pl_cr_held[c + i] = p.cr_held[i];
+  rec.pl_cr_go_part[c + i] = p.cr_go_part[i];
+  rec.pl_cr_go_tile[c + i] = p.cr_go_tile[i];
+  rec.pl_cr_wary[c + i] = p.cr_wary[i];
+  rec.pl_cr_drive[c + i] = p.cr_drive[i];
+  rec.pl_cr_late[c + i] = p.cr_late[i];
+  rec.pl_cr_st[c + i] = p.cr_st[i];
+  rec.pl_cr_t[c + i] = p.cr_t[i];
+  rec.pl_cr_hide[c + i] = p.cr_hide[i];
+  rec.pl_cr_gone[c + i] = p.cr_gone[i];
+  for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
+}
+
+// ---- the wild Loikas of the place he is in (g.place[g.slot]: each place keeps its own, where he left them) ----
+// The record of the place he stands in, or the "no place" record (the last) before he is in one: the same as game_here in state/game.mjs, which this file cannot import.
+function here(g) {
+  return g.place[g.slot >= 0 ? g.slot : MAP_CELLS];
+}
+
+export function game_cr_clear(g) {
+  here(g).cr_n = 0;
+}
+
+export function game_cr_made(g, slot) {
+  g.place[slot].cr_made = 1;
+  g.place[slot].cr_live = 0;
+}
+
+// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has her: tile, what she is doing, timer, hiding, facing and bolt. Her doings and haunts are drawn
+// when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns her place in the list, or -1 when it is full.
+export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
+  const p = g.place[cell];
+  if (p.cr_n >= CR_MAX) return -1;
+  const i = p.cr_n;
+  creature_set(p, i, id, x, y, face, 0, 0, 0, st, t, hide, gone, 1);
+  p.cr_n += 1;
+  p.cr_live = 1;
+  return i;
+}
+
+// The place holds a save's list, even an empty one: the creatures are not drawn when it is first entered.
+export function game_cr_listed(g, cell) {
+  g.place[cell].cr_live = 1;
+}
+
+// Her doings, drawn when the place she is listed in is first entered.
+export function game_cr_doings(g, i, wary, drive, late) {
+  const p = here(g);
+  p.cr_wary[i] = wary;
+  p.cr_drive[i] = drive;
+  p.cr_late[i] = late;
+}
+
+// A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.
+export function game_cr_add(g, id, x, y, wary, drive, late) {
+  const p = here(g);
+  if (p.cr_n >= CR_MAX) return -1;
+  const i = p.cr_n;
+  creature_set(p, i, id, x, y, 1, wary, drive, late, 0, 0, 0, 0, 0);
+  p.cr_n += 1;
+  return i;
+}
+
+export function game_cr_haunts(g, i, slot, site) {
+  here(g).cr_hs[i * SLOT_N + slot] = site;
+}
+
+// She takes a step: the tile she leaves is kept, and her waiting count starts again.
+export function game_cr_move(g, i, x, y, face) {
+  const p = here(g);
+  p.cr_px[i] = p.cr_x[i];
+  p.cr_py[i] = p.cr_y[i];
+  p.cr_x[i] = x;
+  p.cr_y[i] = y;
+  p.cr_held[i] = 0;
+  if (face !== 0) p.cr_face[i] = face;
+}
+
+export function game_cr_face(g, i, face) {
+  here(g).cr_face[i] = face;
+}
+
+export function game_cr_held(g, i, held) {
+  here(g).cr_held[i] = held;
+}
+
+export function game_cr_go(g, i, part, tile) {
+  const p = here(g);
+  p.cr_go_part[i] = part;
+  p.cr_go_tile[i] = tile;
+}
+
+export function game_cr_act(g) {
+  g.cr_acts += 1;
+}
+
+// A new expedition starts its action count at none (the reference's actions: 0 at set-out).
+export function game_cr_acts_clear(g) {
+  g.cr_acts = 0;
+}
+
+// ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
+// She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
+export function game_cr_remove(g, i) {
+  const p = here(g);
+  for (let k = i; k < p.cr_n - 1; k++) creature_copy(p, k, k + 1);
+  p.cr_n -= 1;
+}

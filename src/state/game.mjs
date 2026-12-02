@@ -6,7 +6,6 @@ import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
-import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
 import { night_new } from './night.mjs';
@@ -17,6 +16,7 @@ import { her_new } from './her.mjs';
 import { lead_new } from './lead.mjs';
 import { weather_new } from './weather.mjs';
 
+export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_acts_clear, game_cr_remove } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
 export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
 
 // The parts that have their own module, each with its writers there.
@@ -340,146 +340,6 @@ export function game_held_clear(g) {
 
 export function game_set_told_fruit(g, told) {
   g.told_fruit = told;
-}
-
-// ---- the wild Loikas of the place he is in (game_here(g): each place keeps its own, where he left them) ----
-export function game_cr_clear(g) {
-  game_here(g).cr_n = 0;
-}
-
-export function game_cr_made(g, slot) {
-  g.place[slot].cr_made = 1;
-  g.place[slot].cr_live = 0;
-}
-
-// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has her: tile, what she is doing, timer, hiding, facing and bolt. Her doings and haunts are drawn
-// when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns her place in the list, or -1 when it is full.
-export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
-  const p = g.place[cell];
-  if (p.cr_n >= CR_MAX) return -1;
-  const i = p.cr_n;
-  p.cr_id[i] = id;
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
-  p.cr_px[i] = -1;
-  p.cr_py[i] = -1;
-  p.cr_face[i] = face;
-  p.cr_held[i] = 0;
-  p.cr_go_part[i] = -1;
-  p.cr_go_tile[i] = -1;
-  p.cr_wary[i] = 0;
-  p.cr_drive[i] = 0;
-  p.cr_late[i] = 0;
-  p.cr_st[i] = st;
-  p.cr_t[i] = t;
-  p.cr_hide[i] = hide;
-  p.cr_gone[i] = gone;
-  for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
-  p.cr_n += 1;
-  p.cr_live = 1;
-  return i;
-}
-
-// The place holds a save's list, even an empty one: the creatures are not drawn when it is first entered.
-export function game_cr_listed(g, cell) {
-  g.place[cell].cr_live = 1;
-}
-
-// Her doings, drawn when the place she is listed in is first entered.
-export function game_cr_doings(g, i, wary, drive, late) {
-  const p = game_here(g);
-  p.cr_wary[i] = wary;
-  p.cr_drive[i] = drive;
-  p.cr_late[i] = late;
-}
-
-// A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.
-export function game_cr_add(g, id, x, y, wary, drive, late) {
-  const p = game_here(g);
-  if (p.cr_n >= CR_MAX) return -1;
-  const i = p.cr_n;
-  p.cr_id[i] = id;
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
-  p.cr_px[i] = -1;
-  p.cr_py[i] = -1;
-  p.cr_face[i] = 1;
-  p.cr_held[i] = 0;
-  p.cr_go_part[i] = -1;
-  p.cr_go_tile[i] = -1;
-  p.cr_wary[i] = wary;
-  p.cr_drive[i] = drive;
-  p.cr_late[i] = late;
-  p.cr_st[i] = 0;
-  p.cr_t[i] = 0;
-  p.cr_hide[i] = 0;
-  p.cr_gone[i] = 0;
-  p.cr_n += 1;
-  return i;
-}
-
-export function game_cr_haunts(g, i, slot, site) {
-  game_here(g).cr_hs[i * SLOT_N + slot] = site;
-}
-
-// She takes a step: the tile she leaves is kept, and her waiting count starts again.
-export function game_cr_move(g, i, x, y, face) {
-  const p = game_here(g);
-  p.cr_px[i] = p.cr_x[i];
-  p.cr_py[i] = p.cr_y[i];
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
-  p.cr_held[i] = 0;
-  if (face !== 0) p.cr_face[i] = face;
-}
-
-export function game_cr_face(g, i, face) {
-  game_here(g).cr_face[i] = face;
-}
-
-export function game_cr_held(g, i, held) {
-  game_here(g).cr_held[i] = held;
-}
-
-export function game_cr_go(g, i, part, tile) {
-  const p = game_here(g);
-  p.cr_go_part[i] = part;
-  p.cr_go_tile[i] = tile;
-}
-
-export function game_cr_act(g) {
-  g.cr_acts += 1;
-}
-
-// A new expedition starts its action count at none (the reference's actions: 0 at set-out).
-export function game_cr_acts_clear(g) {
-  g.cr_acts = 0;
-}
-
-// ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
-// She leaves the list: the others keep their order (the reference splices her out of the place's creatures).
-export function game_cr_remove(g, i) {
-  const p = game_here(g);
-  for (let k = i; k < p.cr_n - 1; k++) {
-    p.cr_id[k] = p.cr_id[k + 1];
-    p.cr_x[k] = p.cr_x[k + 1];
-    p.cr_y[k] = p.cr_y[k + 1];
-    p.cr_px[k] = p.cr_px[k + 1];
-    p.cr_py[k] = p.cr_py[k + 1];
-    p.cr_face[k] = p.cr_face[k + 1];
-    p.cr_held[k] = p.cr_held[k + 1];
-    p.cr_go_part[k] = p.cr_go_part[k + 1];
-    p.cr_go_tile[k] = p.cr_go_tile[k + 1];
-    p.cr_wary[k] = p.cr_wary[k + 1];
-    p.cr_drive[k] = p.cr_drive[k + 1];
-    p.cr_late[k] = p.cr_late[k + 1];
-    p.cr_st[k] = p.cr_st[k + 1];
-    p.cr_t[k] = p.cr_t[k + 1];
-    p.cr_hide[k] = p.cr_hide[k + 1];
-    p.cr_gone[k] = p.cr_gone[k + 1];
-    for (let s = 0; s < SLOT_N; s++) p.cr_hs[k * SLOT_N + s] = p.cr_hs[(k + 1) * SLOT_N + s];
-  }
-  p.cr_n -= 1;
 }
 
 // Queries: read-only.
