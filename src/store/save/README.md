@@ -7,12 +7,11 @@
 | File | Holds |
 | --- | --- |
 | `../../data/save-limits.mjs` | the fixed sizes of the record, the result codes (`SAVE_ERR_*`), the version numbers of the reference |
-| `chain.mjs` | `chain_check` (what the reference's loader would do with the bytes) and one pure function per migration step: `step_8_to_10`, `step_fold_seen`, `step_carried`, `step_fill`; `chain_run` runs them |
 | `record.mjs` | `save_new()`: the save record, plain fields and fixed typed arrays (a C struct in waiting) |
-| `convert.mjs`, `convert_map.mjs` | `save_convert(old, now)` gives `{ err, record, dropped }` |
-| `scan.mjs` | the account of what is dropped and the readers of whole numbers; nothing throws |
-| `dropped.mjs` | one row for each old field the record has no place for: the plan step that takes it, and why |
-| `fixtures.mjs`, `test.mjs` | synthetic old saves and the tests |
+| `codec.mjs`, `migrate.mjs` | the record's own bytes, and the version step of the rewrite's own save |
+| `test.mjs` | the tests of the converter (the converter itself is `src/convert/`, below) |
+
+The converter of the old save (`chain.mjs`, `convert.mjs`, `convert_map.mjs`, `convert_hold.mjs`, `scan.mjs`, `dropped.mjs`, `fixtures.mjs`, `leftout.mjs`) moved to `src/convert/` (rewrite-convert-folder-1): browser only, never ported; it may import data, state and `store/save/record.mjs`. `save_convert(old, now)` gives `{ err, record, dropped }`.
 
 ## Decisions (step 8a, 2026-12-01)
 

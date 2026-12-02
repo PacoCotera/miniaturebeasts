@@ -1,7 +1,7 @@
 // What the converter and the loader make of a save's own tile and place: the record's cell, x, y and facing, and the game's after resume_open; for finding why the rewrite starts elsewhere than the reference.
 // usage: node parity/probe-start-12.mjs <save file>
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { game_new } from '../src/state/game.mjs';

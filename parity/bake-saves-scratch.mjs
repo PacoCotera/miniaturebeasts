@@ -5,7 +5,7 @@
 import { readFileSync, mkdirSync, copyFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const REV = 12;   // the land of the playtest seeds (tools/bake-save.mjs)

@@ -4,7 +4,7 @@
 import { readFileSync, mkdirSync, copyFileSync, existsSync, writeFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PLAYTEST_REALM_REV = 12;   // the reference's data/playtest-seeds.mjs: the land of the playtest seeds is the one a save written at this revision stands on

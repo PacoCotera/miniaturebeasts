@@ -201,7 +201,7 @@ export const DROPPED = [
   ['resetSeen', ON_PURPOSE, 'the release-reset notice was shown: screen state'],
   ['mibis[].since', 9, 'the real time a mibi arrived, kept for the Station\'s care: step 9'],
 
-  // What is left of the pods, samples, crates and trips the converter keeps (store/save/convert_hold.mjs).
+  // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
   ['regions[].map.pods (buried or hidden: no tile to lie on)', 4, 'a pod buried in the ground or hidden under a find: the rewrite has no pod without a tile (a slab\'s pod comes to light when the slab is pushed)'],
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],

@@ -2,7 +2,7 @@
 // Counts and ids only, no tile or other value of a save.
 // usage: node parity/probe-d4-12.mjs <save file> [cell]
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { game_new } from '../src/state/game.mjs';

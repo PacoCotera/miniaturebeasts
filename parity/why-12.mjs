@@ -3,7 +3,7 @@
 // usage: node parity/why-12.mjs <label> <save file> [<seeds root>] [<field: light|carry|facing>] [<how many presses>]
 import { readFileSync } from 'node:fs';
 import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';

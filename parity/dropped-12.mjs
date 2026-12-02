@@ -1,7 +1,7 @@
 // Lists the fields the converter left out of one or more old saves (field name, how many values, the plan step that takes it): names and counts only, summed over the saves.
 // usage: node parity/dropped-12.mjs <list file: one save path per line>
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 
 const paths = readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l);
 const sum = {};

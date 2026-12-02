@@ -7,7 +7,7 @@
 // usage: node parity/check-core-12.mjs <old save file> <replay.json> [<seeds root>]      exit code 1 when anything differs
 import { readFileSync } from 'node:fs';
 import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_build, SET_OK } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save, cells_needed } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';

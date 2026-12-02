@@ -5,11 +5,12 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 
 const root = new URL('../src/', import.meta.url).pathname;
-const ALL = ['data', 'state', 'rules', 'store', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'main'];
+const ALL = ['data', 'state', 'rules', 'store', 'convert', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'main'];
 const MAY = {
   data: [], state: ['data'], rules: ['data', 'state'], store: ['data', 'state'], lvgl: [],
   render: ['data', 'state', 'lvgl'], ui: ['data', 'state', 'render', 'lvgl'], input: ['data'], sound: ['data'],
   platform: ['lvgl'],   // the module loader (the table says nothing of the game; the review of 12-01 allows the loader)
+  convert: ['data', 'state', 'store'],   // the old-save converter (browser only, never ported): reads data, state and the save's record (store/save/record.mjs)
   main: ALL,
 };
 

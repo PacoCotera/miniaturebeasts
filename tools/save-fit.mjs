@@ -1,7 +1,7 @@
 // How the owner's saves fit what the page holds: counts and yes/no only, never a value of a save.
 // usage: node tools/save-fit.mjs <save file...>      (a file whose name matches --find lc=<n>,tiles=<n> is only listed when it has those counts)
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 
 const seeds = [];
 for (const f of process.argv.slice(2)) {

@@ -7,7 +7,7 @@
 import { writeFileSync } from 'node:fs';
 import { page_from_save } from './ref-from-save.mjs';
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 
 const [file, count_arg, rng_arg, out, root] = process.argv.slice(2);

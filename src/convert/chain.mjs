@@ -3,7 +3,7 @@
 // chain_check answers with a code first, and the steps run only on a save it let through.
 // The reference's own steps are ported as they are, with the file they come from: src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs (seenFromOld),
 // src/logic/care.mjs (migrateCarried), index.html (load, worldFields).
-import { MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_NOWORLD } from '../../data/save-limits.mjs';
+import { MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_NOWORLD } from '../data/save-limits.mjs';
 
 const BIOME_V_NEWEST = 3;              // regions.mjs REALM_BIOME_V
 const GOOD_CLOCK = Date.UTC(2026, 0, 1);   // a time before this is a clock that was never set (regions.mjs)

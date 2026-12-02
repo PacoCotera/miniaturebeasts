@@ -2,7 +2,7 @@
 // the loader take it. Prints counts and field names only, never a save's values (positions, names, counts of a game of his).
 // usage: node parity/survey-saves.mjs <list file: one save path per line>      prints one line per save: index, seed, phase, set, convert, open
 import { readFileSync, existsSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { set_build, SET_OK } from '../src/store/set.mjs';
 import { game_new } from '../src/state/game.mjs';
 import { resume_open } from '../src/rules/resume.mjs';

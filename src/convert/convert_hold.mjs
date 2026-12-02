@@ -4,14 +4,14 @@
 //  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`) when no expedition is under way;
 //  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`) is the suffix of its id;
 //  - the trips are the last TRIP_MAX of `trips`: the same rule as the trip a game makes (state/dock.mjs dock_trip_put drops the oldest when the list is full).
-// An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as store/save/migrate.mjs does for a pod of unknown origin.
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, HOW_GROUND, HOW_SLAB, IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, GS_NONE } from '../../data/hold.mjs';
-import { HOW_NIGHT, NO_LOIKA, ID_MAX } from '../../data/night.mjs';
-import { BAY, WEV_MAX, WEV_NAME } from '../../data/cargo.mjs';
-import { TRIP_MAX } from '../../data/dock.mjs';
-import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../../data/hold-words.mjs';
-import { WORD_PARTS, WORD_LAND_NAME } from '../../data/words.mjs';
-import { MAP_CELLS, KNOWN_MAX, CARRY_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
+// An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as store/save/migrate.mjs does (the rule is written there) for a pod of unknown origin.
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, HOW_GROUND, HOW_SLAB, IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, GS_NONE } from '../data/hold.mjs';
+import { HOW_NIGHT, NO_LOIKA, ID_MAX } from '../data/night.mjs';
+import { BAY, WEV_MAX, WEV_NAME } from '../data/cargo.mjs';
+import { TRIP_MAX } from '../data/dock.mjs';
+import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
+import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
+import { MAP_CELLS, KNOWN_MAX, CARRY_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { scan_int, scan_len, scan_fail, scan_add, scan_keys } from './scan.mjs';
 
 const U32 = 4294967295;
@@ -37,7 +37,7 @@ function pod_cell(sc, k) {
   return NO_CELL;
 }
 
-// The id text as kind and numbers into row; an id of no known spelling takes the realm's next count.
+// The id text as kind and numbers into row (the fallback is the rule named at the top of this file).
 function pod_ident(rec, text) {
   let m = /^s:([0-9]+):s([0-9]+)$/.exec(text);
   if (m && +m[1] < MAP_CELLS && +m[2] <= NUMBER_MAX) { row.idk = IDK_SLAB; row.ida = +m[1]; row.idb = +m[2]; return; }

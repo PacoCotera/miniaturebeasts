@@ -5,11 +5,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { save_convert } from './convert.mjs';
-import { chain_check, chain_run, step_8_to_10 } from './chain.mjs';
-import { DROPPED } from './dropped.mjs';
+import { save_convert } from '../../convert/convert.mjs';
+import { chain_check, chain_run, step_8_to_10 } from '../../convert/chain.mjs';
+import { DROPPED } from '../../convert/dropped.mjs';
 import { ST_WORDS } from '../../data/creatures.mjs';
-import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './fixtures.mjs';
+import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from '../../convert/fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT, CARRY_FRUIT, AFOOT_YES } from '../../data/save-limits.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);

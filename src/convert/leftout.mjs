@@ -1,6 +1,6 @@
 // The one line the page shows after it opens an old save (step 8b): what of the save the rewrite does not hold yet, so nothing is lost without a word. Names of kinds of thing only, never a value.
 // A field the converter dropped on purpose (the screen, logs, weather) is not listed: only what the plan carries in a later step, and what the record keeps but the page does not use yet.
-import { world_slot } from '../../state/world.mjs';
+import { world_slot } from '../state/world.mjs';
 
 // The words for the old save's fields, by the start of the field's path (the first row that matches).
 const GROUPS = [

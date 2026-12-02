@@ -1,19 +1,19 @@
 // Tests of the converter's hold half (rewrite-d1-pods-1): the pods lying, the pods and samples in the case, the Bay's crates and the trips of an old save, and the step a pod that lies in the way refuses.
-// Synthetic saves only (fixtures.mjs). Run: node --test src/store/save/convert_hold.test.mjs
+// Synthetic saves only (fixtures.mjs). Run: node --test src/convert/convert_hold.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
 import { fix_v10_stock, fix_v10_idle, fix_v10_afoot } from './fixtures.mjs';
-import { SAVE_OK, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
-import { IDK_NIGHT, IDK_GROUND, IDK_LAID, HOW_GROUND, GOT_NONE, WORLD_POD_MAX, POD_MAX } from '../../data/hold.mjs';
-import { NO_LOIKA, HOW_NIGHT } from '../../data/night.mjs';
-import { TRIP_MAX } from '../../data/dock.mjs';
-import { set_build, SET_OK } from '../set.mjs';
-import { set_files } from '../../../parity/set-files.mjs';
-import { game_new } from '../../state/game.mjs';
-import { resume_open } from '../../rules/resume.mjs';
-import { expedition_press } from '../../rules/expedition.mjs';
-import { ACT_CONFIRM, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, MSG_BLOCK_POD } from '../../data/codes.mjs';
+import { SAVE_OK, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
+import { IDK_NIGHT, IDK_GROUND, IDK_LAID, HOW_GROUND, GOT_NONE, WORLD_POD_MAX, POD_MAX } from '../data/hold.mjs';
+import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
+import { TRIP_MAX } from '../data/dock.mjs';
+import { set_build, SET_OK } from '../store/set.mjs';
+import { set_files } from '../../parity/set-files.mjs';
+import { game_new } from '../state/game.mjs';
+import { resume_open } from '../rules/resume.mjs';
+import { expedition_press } from '../rules/expedition.mjs';
+import { ACT_CONFIRM, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, MSG_BLOCK_POD } from '../data/codes.mjs';
 
 const conv = (o) => save_convert(o, Date.UTC(2026, 11, 1));
 const unlisted = (out) => out.dropped.filter((d) => !d.listed).map((d) => d.field);

@@ -6,7 +6,7 @@
 // usage: node parity/check-core-8.mjs <old save file> <replay.json>      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
 import { game_here } from '../src/state/game.mjs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 import { save_new } from '../src/store/save/record.mjs';
 import { codec_write, codec_read } from '../src/store/save/codec.mjs';
 import { set_build, SET_OK } from '../src/store/set.mjs';

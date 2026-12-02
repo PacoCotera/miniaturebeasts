@@ -1,7 +1,7 @@
 // Converts old saves and prints counts and field names only, never a value of a save (the owner's saves are private).
 // usage: node tools/convert-saves.mjs [--short] <file...>     --short: one line a save, then the largest counts and the dropped fields met (with how many saves held each)
 import { readFileSync } from 'node:fs';
-import { save_convert } from '../src/store/save/convert.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const args = process.argv.slice(2);
