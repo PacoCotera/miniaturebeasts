@@ -1,9 +1,15 @@
-// The realm's water and ground (gen7/world.mjs:98-119, 296-334, buildRealm's first half): the water score of a cell and its kind, the threshold of
-// a slot from its sorted scores and its cap, the blend over the borders, wood, rock and meadow by the slot's quantiles, the ponds and the fords.
-// biomeTargets of the reference is a record a slot; here it is nine small tables by biome code (the order of BIOME_WORDS in biome.mjs). Every biome's
-// raising share lv[0] is RAISE_LINE (realm-k.mjs), so no table holds it. The reference's `tries[s]` is an array of bytes a slot, 0 where none.
-// The sorts are of cells by a double (realm-level-slot.mjs): the reference sorts the doubles themselves, in the order of the cells, and so does this.
-// A tie is read only as a value (sc[k - 1], sc[k], the cut), and num_sort is stable, so equal values keep the reference's order as well.
+// The realm's water and ground (gen7/world.mjs:98-119, 296-334, buildRealm's first half): the water score of a cell and its kind, the
+// threshold of
+// a slot from its sorted scores and its cap, the blend over the borders, wood, rock and meadow by the slot's quantiles, the ponds and
+// the fords.
+// biomeTargets of the reference is a record a slot; here it is nine small tables by biome code (the order of BIOME_WORDS in
+// biome.mjs). Every biome's
+// raising share lv[0] is RAISE_LINE (realm-k.mjs), so no table holds it. The reference's `tries[s]` is an array of bytes a slot, 0
+// where none.
+// The sorts are of cells by a double (realm-level-slot.mjs): the reference sorts the doubles themselves, in the order of the cells,
+// and so does this.
+// A tie is read only as a value (sc[k - 1], sc[k], the cut), and num_sort is stable, so equal values keep the reference's order as
+// well.
 
 import { MW, MH, NR, RW, RH, SLOT_COUNT } from './realm-k.mjs';
 import { blend_new, blend_fill, blend_apply } from './realm-fields-spine.mjs';
@@ -26,11 +32,14 @@ const FORD_PCT = 28;
 const KIND_RIVER = 1;
 const KIND_LAKE = 2;
 
-// The work record of the water: per slot values, the blends of them (a double a cell), the score and kind of every cell, and scratch runs of a slot.
+// The work record of the water: per slot values, the blends of them (a double a cell), the score and kind of every cell, and scratch
+// runs of a slot.
 export function water_new() {
   const w = {
-    riv_s: new Float64Array(SLOT_COUNT), lake_s: new Float64Array(SLOT_COUNT), pool_s: new Float64Array(SLOT_COUNT), pond_s: new Float64Array(SLOT_COUNT),
-    th_s: new Float64Array(SLOT_COUNT), wt_s: new Float64Array(SLOT_COUNT), rt_s: new Float64Array(SLOT_COUNT), e0_s: new Float64Array(SLOT_COUNT),
+    riv_s: new Float64Array(SLOT_COUNT), lake_s: new Float64Array(SLOT_COUNT),
+    pool_s: new Float64Array(SLOT_COUNT), pond_s: new Float64Array(SLOT_COUNT),
+    th_s: new Float64Array(SLOT_COUNT), wt_s: new Float64Array(SLOT_COUNT),
+    rt_s: new Float64Array(SLOT_COUNT), e0_s: new Float64Array(SLOT_COUNT),
     rivc: new Float64Array(NR), lakec: new Float64Array(NR), poolc: new Float64Array(NR), pondc: new Float64Array(NR),
     thc: new Float64Array(NR), wtc: new Float64Array(NR), rtc: new Float64Array(NR), e0c: new Float64Array(NR),
     score: new Float64Array(NR), kind: new Uint8Array(NR),
@@ -41,7 +50,8 @@ export function water_new() {
   return w;
 }
 
-// The slot's rules, pulled by the attempt: river and lake are jittered by their tags, pool and pond are the biome's; each blended over the borders.
+// The slot's rules, pulled by the attempt: river and lake are jittered by their tags, pool and pond are the biome's; each blended over
+// the borders.
 export function water_pulls(w, seed, tries, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const b = sb[s];
@@ -56,7 +66,8 @@ export function water_pulls(w, seed, tries, sb) {
   blend_apply(w.bl, w.pond_s, w.pondc);
 }
 
-// A cell's water score is the largest of its ratios to the rules (the river's flow, the depth of the lake, the pool's moisture); its kind is 1 where
+// A cell's water score is the largest of its ratios to the rules (the river's flow, the depth of the lake, the pool's moisture); its
+// kind is 1 where
 // the river's ratio leads, else 2. raw holds acc, Z, E, M.
 export function water_scores(w, raw) {
   for (let c = 0; c < NR; c++) {
@@ -67,8 +78,10 @@ export function water_scores(w, raw) {
   }
 }
 
-// The threshold of each slot: the midpoint of the k-th and the (k+1)-th largest scores, where k is the slot's cap (a count of cells, widened by the
-// attempt), and never below 1; a slot with fewer cells than k takes 1. The cap is at least 16 cells (0.08 * 320 * 0.65), so k is at least 1.
+// The threshold of each slot: the midpoint of the k-th and the (k+1)-th largest scores, where k is the slot's cap (a count of cells,
+// widened by the
+// attempt), and never below 1; a slot with fewer cells than k takes 1. The cap is at least 16 cells (0.08 * 320 * 0.65), so k is at
+// least 1.
 export function water_thresholds(w, seed, tries, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const n = slot_cells(s, w.cells);
@@ -96,7 +109,8 @@ function slot_dry(w, s, land) {
   return nd;
 }
 
-// The wood threshold of a slot (the wildness that leaves its wood count above it among the dry cells) and the rock threshold (the rockiness that
+// The wood threshold of a slot (the wildness that leaves its wood count above it among the dry cells) and the rock threshold (the
+// rockiness that
 // leaves its rock count above it among the dry cells below the wood threshold).
 function slot_ground(w, s, F, K, b, nd) {
   for (let i = 0; i < nd; i++) w.run[i] = w.dry[i];
@@ -113,7 +127,8 @@ export function water_calibrate(w, F, K, land, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) slot_ground(w, s, F, K, sb[s], slot_dry(w, s, land));
 }
 
-// Wood where the wildness reaches the blended wood threshold, else rock where the rockiness reaches the rock one, else meadow: every dry cell.
+// Wood where the wildness reaches the blended wood threshold, else rock where the rockiness reaches the rock one, else meadow: every
+// dry cell.
 export function water_ground(w, F, K, land) {
   blend_apply(w.bl, w.wt_s, w.wtc);
   blend_apply(w.bl, w.rt_s, w.rtc);
@@ -133,8 +148,10 @@ function water_beside(land, x, y) {
   return false;
 }
 
-// Pond edge: meadow that touches water (a side) where the moisture reaches the blended pond rule. The reference collects these and then sets them;
-// a pond is read by no other cell's test (a test reads its own meadow and the water beside it), so setting in one pass gives the same cells.
+// Pond edge: meadow that touches water (a side) where the moisture reaches the blended pond rule. The reference collects these and
+// then sets them;
+// a pond is read by no other cell's test (a test reads its own meadow and the water beside it), so setting in one pass gives the same
+// cells.
 export function water_ponds(w, M, land) {
   for (let c = 0; c < NR; c++) {
     if (land[c] !== L_MEADOW || M[c] < w.pondc[c]) continue;

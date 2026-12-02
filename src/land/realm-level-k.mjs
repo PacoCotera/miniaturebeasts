@@ -1,5 +1,6 @@
 // The numbers the realm's water and levels read, copied from the reference at f901589 (prototypes/exploration/src/):
-//   logic/world.mjs:13    L = { MEADOW: 0, POND: 1, ROCK: 2, WOOD: 3, WATER: 4, CLIFF: 5 }: the land codes (CLIFF is not made by the realm)
+//   logic/world.mjs:13    L = { MEADOW: 0, POND: 1, ROCK: 2, WOOD: 3, WATER: 4, CLIFF: 5 }: the land codes (CLIFF is not made by the
+// realm)
 //   logic/world.mjs:68    G2.ZONE_MIN = 4, G2.SADDLE_SCANS = 64, G2.WOOD_N = 80, G2.ROCK_N = 48
 //   gen7/world.mjs:177    NB8, the eight neighbours, clockwise from north; SIDES, the four sides north, east, south, west
 //   gen7/world.mjs:239,215 the join's rounds (8) and the small zones' rounds (4)

@@ -1,7 +1,10 @@
-// What the realm's water and levels share about a slot (gen7/world.mjs:141-142, 278-282): the cells of a slot, the slot of a cell, the quantile
+// What the realm's water and levels share about a slot (gen7/world.mjs:141-142, 278-282): the cells of a slot, the slot of a cell, the
+// quantile
 // and the top-k cut of a sorted run, and the jitter of a slot's attempt.
-// The reference sorts arrays of values (`.sort((a, b) => b - a)`); here a run is cells sorted by the value they hold, with num_sort, which is stable
-// like the reference's sort and is given the cells in the reference's order: the same order of equal values, and the runs are only read as values.
+// The reference sorts arrays of values (`.sort((a, b) => b - a)`); here a run is cells sorted by the value they hold, with num_sort,
+// which is stable
+// like the reference's sort and is given the cells in the reference's order: the same order of equal values, and the runs are only
+// read as values.
 
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 import { num_sort } from './num.mjs';
@@ -48,7 +51,8 @@ export function run_cut_top(v, cells, n, k) {
   return (v[cells[k - 1]] + v[cells[k]]) / 2;
 }
 
-// jit(seed, s, t, tag): 0 on attempt 0, otherwise a stable hash of the slot and the attempt, -1..1, the swing widening with each attempt.
+// jit(seed, s, t, tag): 0 on attempt 0, otherwise a stable hash of the slot and the attempt, -1..1, the swing widening with each
+// attempt.
 export function realm_jit(seed, s, t, tag) {
   if (!t) return 0;
   let h = dice_str(dice_int(dice_start(), seed), 'gen7');
