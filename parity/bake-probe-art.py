@@ -1,7 +1,7 @@
 """Step 11a: the pictures of the Probe and her page, cut from the reference's own stills and signed files at 1:1, in the colours it drew them (nothing is redrawn or recoloured): the 36 sign tiles
 (the Probe's grid of the reference with every sign met, parity/shoot-probe-tiles.mjs: 40 x 40 each, the slate panel with its picture), the cut of her on her page (96 x 88, the plain coat, from a
 still of her page) and the six pictures of the part of day (the art desk's signed 14 x 14 files, on the top bar's ink). The same file format as baked/hud-art.json.
-usage: python3 parity/bake-probe-art.py <tiles still> <tile-ids.json> <her page still> <reference tree> <out.json>
+usage: python3 parity/bake-probe-art.py <tiles still> <tile-ids.json> <her page still> <probe still, the Probe on the map> <reference tree> <out.json>
 """
 import json
 import sys
@@ -11,6 +11,7 @@ INK = (0x1a, 0x17, 0x25)
 PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night']
 TILE_X, TILE_Y, TILE_STEP, TILE_COLS, TILE_SIZE = 21, 230, 46, 9, 40
 HER = (22, 114, 96, 88)
+ENERGY = (328, 77)
 
 
 def piece(im):
@@ -27,7 +28,7 @@ def piece(im):
     return {'w': im.width, 'h': im.height, 'colours': colours, 'px': px}
 
 
-tiles_path, ids_path, her_path, ref, out = sys.argv[1:6]
+tiles_path, ids_path, her_path, probe_path, ref, out = sys.argv[1:7]
 tiles = Image.open(tiles_path).convert('RGB')
 if tiles.size != (450, 600):
     raise SystemExit('the tiles still is %dx%d, not 450x600' % tiles.size)
@@ -63,6 +64,9 @@ def ground(x0, y0, w, h):
 
 
 pieces['bg'] = piece(ground(0, VIEW_Y, 64, 64))
+# the Energy icon beside the hold, with the ground behind it, as the reference drew it (16 x 16 round its 12 x 12): the bar's piece in baked/hud-art.json has the top bar's ink behind it
+probe = Image.open(probe_path).convert('RGB')
+pieces['energy'] = piece(probe.crop((ENERGY[0], ENERGY[1], ENERGY[0] + 16, ENERGY[1] + 16)))
 # a free place in the hold (the reference's dashedRect 16 x 20, dash 2 and 2) on that ground, for the three slots a tier holds
 for k in range(3):
     x0, y0 = 250 + 22 * k, 76

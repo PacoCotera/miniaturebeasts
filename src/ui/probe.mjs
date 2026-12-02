@@ -4,21 +4,19 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
-import { HUD_ENERGY } from '../data/hud.mjs';
 import { REACH_MAX } from '../data/expedition.mjs';
 import { POD_MAX } from '../data/hold.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
-  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP, PROBE_BAR_RIGHT, GROUND_TILE,
+  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP, PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
 import { TILE_NAME, TILE_SHORT, SPECIES_NAME } from '../data/probe-tiles.mjs';
 import {
   WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE, WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
-import { probe_focus_move } from '../rules/probe.mjs';
 import { screen_root } from './screen.mjs';
-import { bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER } from './parts.mjs';
+import { bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w } from './type.mjs';
@@ -31,7 +29,7 @@ const GUIDE_Y = 420;
 
 const state = { open: 0, focus: 0 };
 const ui = {
-  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, signs: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
+  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: [], dot_face: [], dot_notch: [],
   slot: [], slot_pod: [],
@@ -85,8 +83,8 @@ function ground_make(root, tile) {
   }
 }
 
-// art: { tile: [{ dsc }] by sign, bg: { dsc }, slot: [{ dsc }] by place, pods: [{ dsc, dx, dy }] by shell } as images; hud: the top bar's pieces ({ dsc, w, h }).
-export function probe_build(art, hud) {
+// art: { tile: [{ dsc }] by sign, bg: { dsc }, slot: [{ dsc }] by place, energy: { dsc }, pods: [{ dsc, dx, dy }] by shell } as images.
+export function probe_build(art) {
   const root = lv.obj_create(screen_root());
   ui.root = root;
   ui.art = art;
@@ -95,7 +93,6 @@ export function probe_build(art, hud) {
   lv.obj_set_style_bg_opa(root, 0, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
-  lv.obj_set_style_pad_all(root, 0, 0);
   rect_make(root, 0, 0, PROBE_BAR_RIGHT + 4, BAR_H - 1, COL_INK);
   ground_make(root, art.bg.dsc);
   ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
@@ -110,8 +107,10 @@ export function probe_build(art, hud) {
     ui.slot.push(image_make(root, art.slot[i].dsc, SLOT_X + SLOT_STEP * i, SCREEN_H));
     ui.slot_pod.push(image_make(root, art.pods[0].dsc, SLOT_X + SLOT_STEP * i, SCREEN_H));
   }
-  ui.energy = image_make(root, hud[HUD_ENERGY].dsc, ENERGY_X, ENERGY_Y);
+  ui.energy = image_make(root, art.energy.dsc, ENERGY_X, ENERGY_Y);
   ui.energy_n = type_label_make(root, COL_BONE, TYPE_NORMAL);
+  ui.price_box = rect_make(root, PRICE_X, SCREEN_H, PRICE_W, PRICE_H, COL_NIGHT);   // the reference's panel over the ground, which takes the dots off its band
+  lv.obj_set_style_radius(ui.price_box, 2, 0);
   ui.price = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.signs_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
@@ -137,6 +136,12 @@ export function probe_open() {
 
 export function probe_close() {
   state.open = 0;
+}
+
+// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1 when no sign lies that way.
+function probe_focus_move(focus, count, per_row, dx, dy) {
+  const to = focus + dx + dy * per_row;
+  return to < 0 || to >= count ? -1 : to;
 }
 
 // The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they are. pr: the record of rules/probe.mjs.
@@ -258,6 +263,7 @@ export function probe_show(pr) {
   plates_show(pr);
   dots_show(pr);
   hold_show(pr);
+  lv.obj_set_pos(ui.price_box, PRICE_X, pr.tier_two ? PRICE_Y : SCREEN_H);
   put(ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', 26, pr.tier_two ? 175 : SCREEN_H);
   const sign = signs_show(pr);
   guide_show(pr);

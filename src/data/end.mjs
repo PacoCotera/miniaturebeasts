@@ -41,4 +41,6 @@ export const WAY_NW = 8;
 export const ROW_END = 0;
 export const ROW_CASE = 1;
 export const ROW_LOG = 2;
-export const ROW_MAX = 3;
+export const ROW_PROBE = 3;   // step 11a: the Probe, and her page (the first row, when a Loika is met in sight)
+export const ROW_HER = 4;
+export const ROW_MAX = 5;

@@ -81,9 +81,3 @@ export function probe_fill(out, g, realm) {
   for (let i = 0; i < out.known_n; i++) out.known[i] = d.known[i];
   out.tier_two = d.tier < TIER_MAX ? 1 : 0;
 }
-
-// The pad on the Probe: moves the focus over the signs in reading order (left and right one, up and down a row). Returns the new focus, or -1 when there is nowhere to go that way (the screen bumps).
-export function probe_focus_move(focus, count, per_row, dx, dy) {
-  const to = focus + dx + dy * per_row;
-  return to < 0 || to >= count ? -1 : to;
-}

@@ -22,8 +22,8 @@ export const PLATE_H = 40;
 export const SLOT_X = 250;
 export const SLOT_STEP = 22;
 export const SLOT_Y = 76;
-export const ENERGY_X = 330;
-export const ENERGY_Y = 79;
+export const ENERGY_X = 328;   // the picture's own 16 x 16 box (parity/bake-probe-art.py), the icon 2 px in, at (330, 79)
+export const ENERGY_Y = 77;
 export const ENERGY_N_X = 350;
 export const ENERGY_N_Y = 77;
 
@@ -36,6 +36,10 @@ export const TILE_SHOWN = 36;
 export const TILE_SIZE = 40;
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
+export const PRICE_X = 18;   // the band the price stands on: a panel of the view's night, 414 x 26
+export const PRICE_Y = 170;
+export const PRICE_W = 414;
+export const PRICE_H = 26;
 export const PRICE_TIER2_ENERGY = 12;
 export const PRICE_TIER2_DATA = 4;
 

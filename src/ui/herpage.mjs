@@ -15,7 +15,6 @@ import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
 } from '../data/her-words.mjs';
-import { her_other } from '../rules/her.mjs';
 import { screen_root } from './screen.mjs';
 import {
   bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_BONE, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
@@ -53,7 +52,6 @@ export function herpage_build(art, hud) {
   lv.obj_set_style_bg_opa(root, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
-  lv.obj_set_style_pad_all(root, 0, 0);
   rect_make(root, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
   ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
   ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
@@ -102,10 +100,19 @@ export function herpage_id() {
   return state.id;
 }
 
+// The Loika met after (dir 1) or before (dir -1) this one, round; the same one when only she is met.
+function other(g, id, dir) {
+  const n = g.night.met_n;
+  let at = 0;
+  for (let i = 0; i < n; i++) if (g.night.met_id[i] === id) at = i;
+  if (n < 2) return id;
+  return g.night.met_id[(at + (dir > 0 ? 1 : n - 1)) % n];
+}
+
 // The pad on her page: ◀ ▶ turn to the other Loikas met (when more than one is). Returns 1 when the page turned.
 export function herpage_key(g, action) {
   if (action !== ACT_LEFT && action !== ACT_RIGHT) return 0;
-  const to = her_other(g, state.id, action === ACT_RIGHT ? 1 : -1);
+  const to = other(g, state.id, action === ACT_RIGHT ? 1 : -1);
   if (to === state.id) return 0;
   state.id = to;
   return 1;

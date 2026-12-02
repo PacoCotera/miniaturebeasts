@@ -4,10 +4,13 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_MAX } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAX } from '../data/end.mjs';
 import { WORD_LOG_TITLE } from '../data/log-words.mjs';
 import { WORD_END, WORD_OPEN, WORD_CLOSE } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
+import { WORD_PROBE } from '../data/probe-words.mjs';
+import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
+import { loika_name } from '../data/loika-names.mjs';
 import { end_can_send } from '../rules/end.mjs';
 import { menu_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_root, screen_line_set } from './screen.mjs';
@@ -21,8 +24,8 @@ const TEXT_X = 64;            // the icon's column comes first (the reference's 
 const TEXT_PAD = 14;
 const MENU_W_MAX = 250;
 
-const st = { open: 0, n: 0, sel: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
-const label = [0, 0, 0];
+const st = { open: 0, n: 0, sel: 0, her: -1, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
+const label = [0, 0, 0, 0, 0];
 
 export function menu_build() {
   const root = screen_root();
@@ -34,22 +37,33 @@ export function menu_is_open() {
   return st.open;
 }
 
-// Opens the menu: in the field End expedition first (dimmed away from the start), after the end the Case alone.
-export function menu_open(g, sealed) {
+// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then End expedition (dimmed away from the start), the Probe and the Case; after the end the Probe and the Case.
+export function menu_open(g, sealed, her) {
   st.open = 1;
   st.sel = 0;
   st.n = 0;
-  if (!sealed) {
-    st.row[st.n] = ROW_END;
-    st.far[st.n] = end_can_send(g) ? 0 : 1;
-    st.n += 1;
-  }
-  st.row[st.n] = ROW_CASE;
-  st.far[st.n] = 0;
+  st.her = her;
+  if (her >= 0 && !sealed) row_add(ROW_HER, 0);
+  if (!sealed) row_add(ROW_END, end_can_send(g) ? 0 : 1);
+  row_add(ROW_PROBE, 0);
+  row_add(ROW_CASE, 0);
+  row_add(ROW_LOG, 0);
+}
+
+function row_add(row, far) {
+  st.row[st.n] = row;
+  st.far[st.n] = far;
   st.n += 1;
-  st.row[st.n] = ROW_LOG;
-  st.far[st.n] = 0;
-  st.n += 1;
+}
+
+// The menu is up again as it was left (the Probe was opened from it and closed): the same rows, the same one chosen.
+export function menu_back() {
+  st.open = 1;
+}
+
+// The Loika whose page the first row opens.
+export function menu_her() {
+  return st.her;
 }
 
 export function menu_close() {
@@ -75,12 +89,22 @@ export function menu_hide() {
 
 function row_words(row) {
   if (row === ROW_END) return WORD_END;
-  return row === ROW_LOG ? WORD_LOG_TITLE : WORD_CASE_TITLE;
+  if (row === ROW_HER) return loika_name(st.her) + WORD_HER_ROW;
+  if (row === ROW_LOG) return WORD_LOG_TITLE;
+  return row === ROW_PROBE ? WORD_PROBE : WORD_CASE_TITLE;
 }
 
 function row_icon(hart, row) {
   if (row === ROW_END) return hart.icon_send;
-  return row === ROW_LOG ? hart.icon_log : hart.icon_cargo;
+  if (row === ROW_HER) return hart.icon_her;
+  if (row === ROW_LOG) return hart.icon_log;
+  return row === ROW_PROBE ? hart.icon_probe : hart.icon_cargo;
+}
+
+// What the check button says on the chosen row.
+function row_ok(row) {
+  if (row === ROW_END) return WORD_END;
+  return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + row_words(row);
 }
 
 // Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
@@ -98,5 +122,5 @@ export function menu_show(view, left, hart) {
     label_colour(label[i], st.far[i] ? COL_MIST : COL_INK);
   }
   const on = st.row[st.sel];
-  screen_line_set(on === ROW_END ? WORD_END : WORD_OPEN + row_words(on), WORD_CLOSE, st.far[st.sel] === 1, []);
+  screen_line_set(row_ok(on), WORD_CLOSE, st.far[st.sel] === 1, []);
 }

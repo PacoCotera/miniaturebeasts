@@ -11,6 +11,7 @@ import { night_new } from './night.mjs';
 import { bay_new, report_new, trip_new, trip_day_turn } from './bay.mjs';
 import { dock_new } from './dock.mjs';
 import { book_new } from './book.mjs';
+import { her_new } from './her.mjs';
 
 export function game_new() {
   const g = {
@@ -18,6 +19,7 @@ export function game_new() {
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
     trip: trip_new(),             // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs holds its writers)
     dock: dock_new(),             // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs holds its writers)
+    her: her_new(),               // when and where each Loika was met, for her page (state/her.mjs holds its writer); kept beside the save (store/her-side.mjs)
     report: report_new(),         // what the sealed screen says of the expedition that ended
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN): the next one is one more once this one has explored or dug.
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk (a Loika fed from the hand): the sealed screen's "creature acts".

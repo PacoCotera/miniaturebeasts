@@ -21,3 +21,22 @@ export function probeart_load(rec) {
   }
   return out;
 }
+
+// The field menu's two icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn): { err, probe, her }, each { w, h, dx, dy, pixels }.
+export const PROBEICONS_OK = 0;
+export const PROBEICONS_ERR = 1;
+
+function icon_load(rec) {
+  if (!rec || rec.w !== 28 || rec.h !== 28 || rec.pixels.length !== 784) return null;
+  return { w: rec.w, h: rec.h, dx: rec.dx, dy: rec.dy, pixels: Uint8Array.from(rec.pixels) };
+}
+
+export function probeicons_load(rec) {
+  const out = { err: PROBEICONS_OK, probe: null, her: null };
+  const probe = rec && rec.format === 1 && rec.icons ? icon_load(rec.icons.probe) : null;
+  const her = rec && rec.format === 1 && rec.icons ? icon_load(rec.icons.her) : null;
+  if (probe === null || her === null) { out.err = PROBEICONS_ERR; return out; }
+  out.probe = probe;
+  out.her = her;
+  return out;
+}
