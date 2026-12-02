@@ -4,13 +4,13 @@
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
 // "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, MSG_NOTHING_MOVING, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
-import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg } from '../state/game.mjs';
-import { level_kind } from '../state/level.mjs';
+import { level_kind, level_walks } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { idle_lead } from './idle-lead.mjs';
@@ -86,12 +86,40 @@ function soft_check(lv, fx, fy) {
   return t === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
 }
 
+// Fruit in the hand and nothing of its own in front (the reference's patchAction, last block): open ground is "Put down the fruit"; something that blocks and is no stone, tree or set piece the rewrite
+// does not hold is the dimmed "Press on a stone or tree". A stone or a tree trunk (the reference's "Press fruit on the stone / tree") and deep water stay CHECK_NONE: those words are other steps'.
+function fruit_check(g, lv, fx, fy) {
+  const grid = lv.grid;
+  if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
+  const i = fy * grid.w + fx;
+  if (!level_walks(lv, i)) return fruit_blocked(lv, i);
+  if (front_plain(g, lv, fx, fy)) return CHECK_PUT_DOWN;
+  return CHECK_NONE;
+}
+
+// The word for a tile that holds the fruit back: dim where it is no stone or tree, nothing where the word is another step's.
+function fruit_blocked(lv, i) {
+  for (let k = 0; k < lv.other.length; k++) {
+    if (lv.other[k].y * lv.grid.w + lv.other[k].x === i) return CHECK_NONE;
+  }
+  const kind = level_kind(lv, i);
+  if (kind === T_DEEP || kind === T_TRUNK || lv.grid.press[i] !== 0) return CHECK_NONE;
+  return CHECK_PRESS_DIM;
+}
+
+// A bush with no fruit in front, fruit in the hand: it is no tree (the press mask says a tree), so the press is dimmed; a tree is the reference's "Press fruit on the tree" (not built).
+export function idle_bare_check(lv, fx, fy) {
+  const i = fy * lv.grid.w + fx;
+  return lv.grid.press[i] === 0 && level_kind(lv, i) !== T_TRUNK ? CHECK_PRESS_DIM : CHECK_NONE;
+}
+
 // What the check button is on the tile (fx, fy) in front when nothing stands there to act on (or a bush with no fruit, or a blocked tile with no words of its own): a CHECK_ code, CHECK_NONE where the
 // reference's word is another step's. With fruit in the hand it is the fruit's ("Put down the fruit"), which is not built.
 export function idle_check(g, w, lv, fx, fy) {
   const soft = soft_check(lv, fx, fy);
   if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
-  if (g.carry || !front_plain(g, lv, fx, fy)) return CHECK_NONE;
+  if (g.carry) return fruit_check(g, lv, fx, fy);
+  if (!front_plain(g, lv, fx, fy)) return CHECK_NONE;
   target_next(g, w, lv);
   if (target.kind !== TARGET_NONE && idle_face_of(g.x, g.y, target.x, target.y) !== g.facing) {
     if (target.kind === TARGET_POD) return CHECK_FACE_POD;
@@ -127,8 +155,17 @@ export function idle_confirm(g, lv, action) {
   if (action === CHECK_STILL) idle_still(g, lv);
   else if (action === CHECK_FACE_POD || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
   else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(g, lv);
+  else if (action === CHECK_PRESS_DIM) idle_press_bump(g);
   else return 0;
   return 1;
+}
+
+// The dimmed press: the line says what the fruit wants, nothing is spent and the fruit stays in the hand.
+function idle_press_bump(g) {
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_msg(g, MSG_PRESS_BUMP, 0, 0);
 }
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.

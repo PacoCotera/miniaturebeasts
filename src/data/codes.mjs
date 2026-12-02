@@ -69,7 +69,9 @@ export const CHECK_WAY_BACK = 16;     // "Way back: north": toward the start, wh
 export const CHECK_LIFT = 17;         // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_NEEDS_RAMBLER = 18; // a mud or scree tile in front: "Needs a rambler", nothing is spent (no partner crosses it yet)
 export const CHECK_NEEDS_DIGGER = 19;  // an earth bank in front: "Needs a digger", nothing is spent
-export const CHECK_COUNT = 20;
+export const CHECK_PUT_DOWN = 20;      // fruit in the hand, open ground in front: "Put down the fruit" (the label only: no fruit lies on the ground in the rewrite yet)
+export const CHECK_PRESS_DIM = 21;     // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
+export const CHECK_COUNT = 22;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -127,4 +129,5 @@ export const MSG_DOCK_TEACH = 43;     // on the start map with a crate in the Ba
 export const MSG_BLOCK_WADE = 44;     // "Muddy water · needs a rambler"
 export const MSG_BLOCK_SCREE = 45;    // "Loose scree · needs a rambler"
 export const MSG_BLOCK_BANK = 46;     // "Earth bank · needs a digger"
-export const MSG_COUNT = 47;
+export const MSG_PRESS_BUMP = 47;     // "Press fruit on a stone or tree · or put it down"
+export const MSG_COUNT = 48;

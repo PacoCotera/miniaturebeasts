@@ -10,7 +10,7 @@ import { level_make } from '../store/level.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
 import { CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
 import {
-  EV_CALLED, EV_TOOK, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
+  EV_CALLED, EV_TOOK, CHECK_NONE, CHECK_PRESS_DIM, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field of kind 0 with the given tiles of kind 1 (blocking) and bushes.
@@ -129,13 +129,13 @@ test('the check button picks the fruit once, then says the hand is full', () => 
   assert.equal(finds_action(g, lv), CHECK_PICK);
   finds_confirm(g, lv);
   assert.deepEqual([g.carry, game_here(g).bare[0], g.msg_kind, g.ev_kind[0], g.ev_b[0]], [1, 1, MSG_TOOK_FRUIT, EV_TOOK, 0]);
-  assert.equal(finds_action(g, lv), CHECK_NONE);      // the bush is bare
+  assert.equal(finds_action(g, lv), CHECK_PRESS_DIM);      // the bush is bare, fruit in the hand: the dimmed press
   game_set_pos(g, 17, 11);
   assert.equal(finds_action(g, lv), CHECK_FULL);      // the other bush, with the hand full
   finds_confirm(g, lv);
   assert.equal(game_here(g).bare[1], 0);
   game_set_facing(g, DIR_RIGHT);
-  assert.equal(finds_action(g, lv), CHECK_NONE);
+  assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);   // open ground, fruit in the hand
 });
 
 test('within two tiles the nearest fruit is "close by"', () => {

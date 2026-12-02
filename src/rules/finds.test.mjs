@@ -17,7 +17,7 @@ import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE,WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/walk.mjs';
 import {
-  EV_TOOK, CHECK_NONE, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
+  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
@@ -93,7 +93,7 @@ test('finds_action: a bush with fruit and a free hand says pick; a full hand say
   game_here(g).bare[0] = 1;
   assert.equal(finds_action(g, lv), CHECK_STILL);   // a bare bush is nothing to act on: the idle word
   game_set_carry(g, 1);
-  assert.equal(finds_action(g, lv), CHECK_NONE);    // and with fruit in hand the idle word is none
+  assert.equal(finds_action(g, lv), CHECK_PRESS_DIM);    // and with fruit in hand the press is dimmed: no stone or tree
 });
 
 test('finds_action: a thing in front under the veil says veiled and spends nothing; the Call lifts it', () => {
@@ -200,13 +200,13 @@ test('(from call.test.mjs) the check button picks the fruit once, then says the 
   assert.equal(finds_action(g, lv), CHECK_PICK);
   finds_confirm(g, lv);
   assert.deepEqual([g.carry, game_here(g).bare[0], g.msg_kind, g.ev_kind[0], g.ev_b[0]], [1, 1, MSG_TOOK_FRUIT, EV_TOOK, 0]);
-  assert.equal(finds_action(g, lv), CHECK_NONE);      // the bush is bare
+  assert.equal(finds_action(g, lv), CHECK_PRESS_DIM);      // the bush is bare, fruit in the hand: the dimmed press
   game_set_pos(g, 17, 11);
   assert.equal(finds_action(g, lv), CHECK_FULL);      // the other bush, with the hand full
   finds_confirm(g, lv);
   assert.equal(game_here(g).bare[1], 0);
   game_set_facing(g, DIR_RIGHT);
-  assert.equal(finds_action(g, lv), CHECK_NONE);
+  assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);   // open ground, fruit in the hand
 });
 
 test('(from idle.test.mjs) nothing in front: Keep still and its one wait; a pod in view not faced: Face the pod, nothing spent; faced already, Keep still', () => {
@@ -242,7 +242,7 @@ test('(from idle.test.mjs) a dew cup, deep water or scree in front, or fruit in 
   game_set_facing(g, DIR_DOWN);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   game_set_carry(g, 1);
-  assert.equal(finds_action(g, lv), CHECK_NONE);    // "Put down the fruit" is another step's
+  assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);    // open ground, fruit in the hand
 });
 
 // -- the reference's recordings ---------------------------------------------------------------------------

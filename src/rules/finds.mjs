@@ -19,7 +19,7 @@ import { night_her_check, night_her_confirm } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_can_take } from './pods.mjs';
 import { near_reachable } from './near.mjs';
-import { idle_check, idle_confirm } from './idle.mjs';
+import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
 export function finds_front(g, lv) {
@@ -40,7 +40,7 @@ export function finds_action(g, lv, w = null) {
   if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
-  if (pl.bare[front.slot]) return idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on
+  if (pl.bare[front.slot]) return g.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on; with fruit in the hand the press is dimmed
   return g.carry ? CHECK_FULL : CHECK_PICK;
 }
 

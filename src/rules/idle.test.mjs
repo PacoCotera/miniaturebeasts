@@ -11,7 +11,7 @@ import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { COST_WAIT } from '../data/day.mjs';
-import { ACT_CONFIRM, CHECK_NONE, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
+import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
 } from '../data/walk.mjs';
@@ -90,5 +90,25 @@ test('fruit in the hand, or a tile in front with words of its own, gives the but
   game_set_facing(g, DIR_DOWN);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   game_set_carry(g, 1);
-  assert.equal(finds_action(g, lv), CHECK_NONE);    // "Put down the fruit" is another step's
+  assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);    // open ground, fruit in the hand
+});
+
+test('fruit in the hand: open ground says "Put down the fruit"; a blocked tile that is no stone or tree says the dimmed "Press on a stone or tree", and pressing it spends nothing and keeps the fruit', () => {
+  const lv = field(9, 9, [], [[5, 4, 1]]);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_carry(g, 1);
+  game_set_facing(g, DIR_DOWN);
+  assert.equal(finds_action(g, lv), CHECK_PUT_DOWN);
+  game_set_facing(g, DIR_RIGHT);
+  assert.equal(finds_action(g, lv), CHECK_PRESS_DIM);
+  const spent = g.spent;
+  const presses = g.presses;
+  press_action(g, lv, ACT_CONFIRM);
+  assert.equal(g.spent, spent);
+  assert.equal(g.presses, presses + 1);
+  assert.equal(g.carry, 1);
+  assert.equal(g.msg_kind, MSG_PRESS_BUMP);
+  lv.grid.press[4 * 9 + 5] = 2;   // a tree: its own word, not this one
+  assert.equal(finds_action(g, lv), CHECK_NONE);
 });
