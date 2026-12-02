@@ -198,7 +198,7 @@ Architect's review, 2026-12-02. Read at commit `3fbe98c` (main, after rewrite-na
 | Save converter tests, `src/store/save/test.mjs` (the real saves) | 69 of 69 |
 | Tracked core replays (`parity/replays/`, each through its own checker) | 57 of 68 pass. The 11 that fail are the night replays: `night-s1-*` (5) and `end-night-s1-*` (6), on the words only (item 1) |
 | Save replays (`parity/rerun-all-12.sh`, the 83 recordings of parity 1) | 62 of 83 whole on state; 10,870 of 12,533 presses equal on state; 1,389 equal on state and words; 0 replays whole on words |
-| Names against the reference (`parity/check-names.mjs`) | all names equal |
+| Names against the reference (`parity/check-names.mjs`, its ten default seeds) | all names equal |
 | `tools/check-imports.mjs` | 808 imports read, 5 not allowed (item 2) |
 | `tools/check-sizes.mjs` | 1,310 over (item 6) |
 | `tools/budget.mjs` | RAM 676,228 bytes against 524,288: over (item 5) |
@@ -289,7 +289,7 @@ Size: S under an hour, M a job, L more than one job. "Beside" says whether it ca
 
 - **The fix jobs were real fixes.** Each replaced what it fixed: no second codes file, no second per-place store, no leftover import.
 - **The core's shape.** 39 rules modules, 3,893 lines, with one closure, no list method, no exception and no dynamic key between them.
-- **names-1's rule is the reference's and is proved on all 48 seeds** (`parity/check-names.mjs`); no name is baked per seed; no save field was added.
+- **names-1's rule is the reference's:** equal on all 48 seeds by its report (`parity/check-names.mjs`; ten seeds run again here); no name is baked per seed; no save field was added.
 - **d1-pods-1 added no rule:** the pod in the way was already refused by `rules/walk.mjs`; the converter was the whole cause. Its before and after figures were reproduced here.
 - **The save replays are now the measure.** 83 saves, one command, a comparison script. Every D job below is judged on it.
 
