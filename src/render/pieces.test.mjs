@@ -1,0 +1,143 @@
+// What the view draws of the stones, cups, strike marks and tufts: node --test src/render/pieces.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { piecesart_load } from '../store/piecesart.mjs';
+import { level_new } from '../state/level.mjs';
+import { game_new } from '../state/game.mjs';
+import { piece_set_ch, piece_set_full, piece_set_wseen, piece_set_read } from '../state/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
+import { pagehash_start, pagehash_int, pagehash_str, pagehash_end } from './pagehash.mjs';
+
+const art = piecesart_load(JSON.parse(readFileSync(new URL('../../baked/pieces-art.json', import.meta.url), 'utf8'))).art;
+
+// The page's own hashes (parity/ref-hash-probe.mjs on the reference): a stone's body and a mark's mirror and shift
+test('the hash is the reference\'s for a stone\'s body and a mark\'s place', () => {
+  const body = (cell, id) => pagehash_end(pagehash_str(pagehash_str(pagehash_str(pagehash_start(), cell), id), 'stone-body'));
+  assert.equal(body('29', 'k0'), 1337728479);
+  assert.equal(body('29', 'k3'), 414037482);
+  assert.equal(body('196', 'k1'), 2468510271);
+  assert.equal(body('316', 'k6'), 2381785823);
+  const xy = (x, y, tag) => pagehash_end(pagehash_int(pagehash_int(pagehash_int(pagehash_start(), x), y), tag));
+  assert.equal(xy(3, 4, 9), 785549471);
+  assert.equal(xy(7, 9, 3), 2728492284);
+});
+
+// a place of one stone (k0 at 2, 2), a cup (3, 2), a strike mark (4, 2) and a tuft (5, 2), as the level and the place's record hold them
+function scene() {
+  const lv = level_new({ w: 8, h: 6 }, null, 0);
+  const kinds = [FEAT_STONE, FEAT_CUP, FEAT_MARK];
+  lv.feat_n = 3;
+  for (let i = 0; i < 3; i++) { lv.feat_kind[i] = kinds[i]; lv.feat_id[i] = i; lv.feat_x[i] = 2 + i; lv.feat_y[i] = 2; }
+  const g = game_new();
+  g.slot = 0;
+  g.cell = 29;
+  const p = g.place[0].piece;
+  p.tuft_n = 1; p.tuft_x[0] = 5; p.tuft_y[0] = 2;
+  return { lv, g, p, pz: pieces_new(), now: 0, motion: 0, wl: { fog: null } };
+}
+
+const cam = { x: 0, y: 0 };
+const fresh = () => new Uint8Array(VIEW_W * VIEW_H);
+const count = (v) => v.reduce((n, c) => n + (c ? 1 : 0), 0);
+
+test('a stone as made plain draws on its shadow, charged it draws more than plain and takes the crown-free order', () => {
+  const sc = scene();
+  assert.equal(piece_shown(sc, 0), 1);
+  assert.equal(piece_takeable(sc, 0), 0);
+  const plain = fresh();
+  piece_draw(plain, art, sc, cam, 0, null);
+  assert.ok(count(plain) > 300);
+  piece_set_ch(sc.p, 0, 2);
+  assert.equal(piece_takeable(sc, 0), 1);
+  const charged = fresh();
+  piece_draw(charged, art, sc, cam, 0, null);
+  assert.notDeepEqual(charged, plain);
+});
+
+test('a charged stone changes frame every 300 ms and holds still without motion', () => {
+  const sc = scene();
+  piece_set_ch(sc.p, 0, 2);
+  const at = (now, motion) => { sc.now = now; sc.motion = motion; const v = fresh(); piece_draw(v, art, sc, cam, 0, null); return v; };
+  assert.deepEqual(at(0, 1), at(299, 1));
+  assert.notDeepEqual(at(0, 1), at(300, 1));
+  assert.deepEqual(at(0, 1), at(600, 1));
+  assert.deepEqual(at(300, 0), at(0, 0));
+});
+
+test('a warm stone blinks until he has been near this turn, and the still shows under reduced motion', () => {
+  const sc = scene();
+  sc.p.ws[0] = 0;   // warmed by the sun this turn (turn 0)
+  const at = (now, motion) => { sc.now = now; sc.motion = motion; const v = fresh(); piece_draw(v, art, sc, cam, 0, null); return v; };
+  assert.notDeepEqual(at(0, 1), at(900, 1));
+  piece_set_wseen(sc.p, 0, 0);
+  assert.deepEqual(at(0, 1), at(900, 1));
+  const still = at(0, 0);
+  const plain = fresh();
+  sc.p.ws[0] = -1;
+  piece_draw(plain, art, sc, cam, 0, null);
+  assert.notDeepEqual(still, plain);
+});
+
+test('a cup is full or empty as made, and as the place kept it once something was taken', () => {
+  const sc = scene();
+  const empty = fresh();
+  piece_draw(empty, art, sc, cam, 1, null);
+  piece_set_full(sc.p, 1, 1);
+  assert.equal(piece_takeable(sc, 1), 1);
+  const full = fresh();
+  piece_draw(full, art, sc, cam, 1, null);
+  assert.notDeepEqual(full, empty);
+  assert.ok(count(full) > 50);
+});
+
+test('a strike mark on sand lies with its glass shard until it is read, and is not shown once faded', () => {
+  const sc = scene();
+  sc.lv.feat_glass[2] = 1;
+  const unread = fresh();
+  mark_draw(unread, art, sc, cam, 2, null);
+  assert.ok(count(unread) > 20);
+  piece_set_read(sc.p, 2, 0);
+  const read = fresh();
+  mark_draw(read, art, sc, cam, 2, null);
+  assert.ok(count(read) < count(unread));
+  assert.equal(piece_shown(sc, 2), 1);
+  sc.g.trip.turn = 40;   // far past the fade
+  assert.equal(piece_shown(sc, 2), 0);
+});
+
+test('nothing of the surface is drawn in a cave', () => {
+  const sc = scene();
+  sc.lv.ground = 4;
+  for (let s = 0; s < 3; s++) assert.equal(piece_shown(sc, s), 0);
+});
+
+test('a tuft is drawn 9 px right and 16 below its tile\'s corner, with no table over it', () => {
+  const sc = scene();
+  const v = fresh();
+  tuft_draw(v, art, sc, cam, 0);
+  let x0 = VIEW_W, y0 = VIEW_H;
+  for (let i = 0; i < v.length; i++) if (v[i]) { x0 = Math.min(x0, i % VIEW_W); y0 = Math.min(y0, Math.floor(i / VIEW_W)); }
+  assert.ok(x0 >= (5 + APRON) * TILE + 8 + 9 && x0 < (5 + APRON) * TILE + 8 + 9 + 14);   // 8 and 16: the sprite box (data/look.mjs PIECE_BOX_DX)
+  assert.ok(y0 >= (2 + APRON) * TILE + 16 + 16 && y0 < (2 + APRON) * TILE + 16 + 16 + 10);
+  const lut = new Uint8Array(256).fill(7);
+  const through = fresh();
+  tuft_draw(through, art, sc, cam, 0);
+  assert.deepEqual(through, v);
+});
+
+test('the shadow lays over the ground at two strengths, by day and in the night green when a light table is on', () => {
+  const sc = scene();
+  const ground = 5;
+  const day = new Uint8Array(VIEW_W * VIEW_H).fill(ground);
+  piece_draw(day, art, sc, cam, 0, null);
+  const night = new Uint8Array(VIEW_W * VIEW_H).fill(ground);
+  piece_draw(night, art, sc, cam, 0, new Uint8Array(256));
+  const s = art.shadow.blend;
+  const seen = (v) => new Set(Array.from(v).filter((c) => c !== ground));
+  assert.ok(seen(day).has(s[0][ground]) && seen(day).has(s[1][ground]));
+  assert.ok(seen(night).has(s[2][ground]) && seen(night).has(s[3][ground]));
+  assert.notEqual(s[0][ground], ground);
+});

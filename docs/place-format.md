@@ -13,6 +13,7 @@ Reference: the JS game at commit `f901589` (read-only, never changed).
 | `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), run-length coded: each row is records of (skip, n, n palette numbers) ended by (0, 0), and a frame's start is its `frames48` offset (`src/render/blit.mjs` `blit_rle`). |
 | `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
 | `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
+| `pieces-art.json` | The stone family's pictures, from the reference's signed files (art/stone, art/props) by `parity/bake-pieces-art.mjs`: the small stone (a, b) and the tall one in plain, charged and warm, the stone's ground shadow with the tables that blend it over the ground, the dew cups, the strike marks with the glass shard and the tuft, as palette numbers of `walk-art.json`; `sources` lists the hash of each source file. Read by `store/piecesart.mjs`, drawn by `render/pieces.mjs`. |
 
 Written by `tools/bake-place.mjs`; read by `src/store/baked.mjs`. Every file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
 

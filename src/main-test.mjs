@@ -2,10 +2,11 @@
 // web host never fetches it and exposes nothing. `ctx` is what main.mjs lends it: the game in play as functions, since main.mjs replaces its game when another is begun.
 import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
-import { game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
+import { game_here, game_set_pos, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
 import { slab_x_now, slab_y_now, podw_put, podw_set_id, podw_set_buried } from './state/hold.mjs';
 import { IDK_RETURNED, SP_LOIKA, GS_NONE, HOW_GROUND } from './data/hold.mjs';
 import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
+import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuft_add } from './state/pieces.mjs';
 import { hold_mat_add } from './rules/hold.mjs';
 import { lines_goal } from './ui/lines.mjs';
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
@@ -122,6 +123,32 @@ function bury_tool(ctx, x, y) {
   ctx.redraw();
 }
 
+// What a place keeps of its pieces, set from the lists of pieces_tool.
+function pieces_set(here, w) {
+  const each = (list, put) => { if (list) for (const c of list) put(c); };
+  each(w.ch, (c) => piece_set_ch(here.piece, c[0], c[1]));
+  each(w.full, (c) => piece_set_full(here.piece, c[0], c[1]));
+  each(w.read, (c) => piece_set_read(here.piece, c[0], c[1]));
+  each(w.warm, (id) => piece_warm_add(here.piece, id));
+  each(w.tuft, (c) => piece_tuft_add(here.piece, here.fruit, c[0], c[1]));
+}
+
+// The place's pieces set where a still wants them ({ lift: every tile lifted, calm: no weather, at: [x, y] the explorer's tile, ch: [[slot, charge]], full: [[slot, 0 | 1]], read: [[slot, turn]], warm: [stone numbers], tuft: [[x, y]] }), as the reference page's own state is set for the same still.
+function pieces_tool(ctx, w) {
+  const game = ctx.live().game;
+  const here = game_here(game);
+  if (w.lift) here.seen.fill(0xffffffff);
+  if (w.calm) weather_clear(game.weather);
+  if (w.at) {
+    game_set_pos(game, w.at[0], w.at[1]);
+    ctx.cam_first();
+  }
+  pieces_set(here, w);
+  ctx.redraw();
+  const lv = ctx.live().held.lv[game.slot];
+  return Array.from({ length: lv.feat_n }, (_, s) => [lv.feat_kind[s], lv.feat_id[s], lv.feat_x[s], lv.feat_y[s]]);   // the place's list, to say which slot is which piece
+}
+
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
@@ -133,6 +160,7 @@ function test_tools(ctx) {
     stand: (list) => stand_tool(ctx, list),
     weather: (w) => weather_tool(ctx, w),
     bury: (x, y) => bury_tool(ctx, x, y),
+    pieces: (w) => pieces_tool(ctx, w),
   };
 }
 

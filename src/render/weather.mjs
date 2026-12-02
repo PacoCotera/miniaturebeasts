@@ -8,6 +8,7 @@ import { BAND_W, WD_BAND_X } from '../data/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_covers, weather_rain, weather_in_bank } from '../state/read-weather.mjs';
 import { sight_d2 } from '../state/read-sight.mjs';
+import { pagehash_start, pagehash_int, pagehash_end } from './pagehash.mjs';
 
 const BAND_PX = 144;        // the storm band's soft edge, px (3 tiles)
 const FOG_BAND_PX = 120;    // the fog's soft edge, px (2.5 tiles)
@@ -141,18 +142,7 @@ export function wl_sprite_table(wl, tx, ty, cam_x, base) {
 
 // The page's hash of two whole numbers (rules/dice.mjs' FNV with its part mixes; render keeps its own, as render/peekedge.mjs does, since it may not read rules/).
 export function hash2(a, b) {
-  let h = 2166136261 | 0;
-  for (let p = 0; p < 2; p++) {
-    const n = p === 0 ? a : b;
-    for (let k = 0; k < 4; k++) h = Math.imul(h ^ ((n >>> (k * 8)) & 255), 16777619);
-    h = Math.imul(h ^ 0x5bd1e995, 16777619);
-  }
-  h ^= h >>> 16;
-  h = Math.imul(h, 0x85ebca6b);
-  h ^= h >>> 13;
-  h = Math.imul(h, 0xc2b2ae35);
-  h ^= h >>> 16;
-  return h >>> 0;
+  return pagehash_end(pagehash_int(pagehash_int(pagehash_start(), a), b));
 }
 
 // One streak of the weather's rain at (x, y) of the view (a picture of palette numbers, 0 nothing).

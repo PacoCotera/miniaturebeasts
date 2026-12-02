@@ -22,6 +22,9 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw } from './weather.mjs';
+import { piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
+import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's grid.
 function pixel_inside(place, x, y) {
@@ -229,8 +232,9 @@ function creature_draw(view, art, sc, i, cam, lut) {
 // slab's number in the place's list, or -1 for the pawn, or CREATURE_SLOT - i for creature i. At most the pawn, every creature and one item
 // for each of the place's slots.
 const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
-const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX;
-const extra = { n: 0, next: 0, sort: new Int32Array(EXTRA_MAX), slot: new Int32Array(EXTRA_MAX), order: new Int32Array(EXTRA_MAX) };
+const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
+const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX;
+const extra = { n: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
   extra.sort[extra.n] = sort;
@@ -249,6 +253,46 @@ function extra_feats(sc) {
     const x = slab_x_now(game_here(sc.g).slab, s, lv.feat_x[s]);
     const y = slab_y_now(game_here(sc.g).slab, s, lv.feat_y[s]);
     if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, s);
+  }
+}
+
+// Is piece `s` one to draw now, of the kind asked (a strike mark with `marks` 1, else a stone or a cup): shown by the place and standing on a tile in sight.
+function piece_in_sight(sc, s, marks) {
+  const k = sc.lv.feat_kind[s];
+  if (marks === 1 ? k !== FEAT_MARK : k !== FEAT_STONE && k !== FEAT_CUP) return 0;
+  return piece_shown(sc, s) === 1 && find_seen(sc, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON) === 1 ? 1 : 0;
+}
+
+// The stones and cups with nothing to take stand among the props (the ones with something to take are drawn over the crowns), then the tufts.
+function extra_pieces(sc) {
+  if (sc.pieces_art === null || sc.pieces_art === undefined) return;
+  for (let s = 0; s < sc.lv.feat_n; s++) {
+    if (piece_in_sight(sc, s, 0) === 1 && piece_takeable(sc, s) === 0) extra_add(sc.lv.feat_y[s] * TILE + PIECE_STONE_SORT, s);
+  }
+  const p = game_here(sc.g).piece;
+  for (let i = 0; i < p.tuft_n; i++) {
+    if (find_seen(sc, p.tuft_x[i] + APRON, p.tuft_y[i] + APRON)) extra_add(p.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
+  }
+}
+
+// The light table of piece `s`'s tile.
+function piece_lit(sc, cam, s) {
+  return lit(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON, sc.light.art);
+}
+
+// The strike marks, ground decals: after the ground and its light, before every sprite.
+function marks_draw(view, sc, cam) {
+  if (sc.pieces_art === null || sc.pieces_art === undefined) return;
+  for (let s = 0; s < sc.lv.feat_n; s++) {
+    if (piece_in_sight(sc, s, 1) === 1) mark_draw(view, sc.pieces_art, sc, cam, s, piece_lit(sc, cam, s));
+  }
+}
+
+// The cups that are full and the stones that hold a storm charge, over the crowns with the bushes that have fruit.
+function over_pieces(view, sc, cam) {
+  if (sc.pieces_art === null || sc.pieces_art === undefined) return;
+  for (let s = 0; s < sc.lv.feat_n; s++) {
+    if (piece_in_sight(sc, s, 0) === 1 && piece_takeable(sc, s) === 1) piece_draw(view, sc.pieces_art, sc, cam, s, piece_lit(sc, cam, s));
   }
 }
 
@@ -273,6 +317,7 @@ function extra_fill(sc) {
     if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
+  extra_pieces(sc);
   extra_fruit(sc);
   for (let i = 0; i < extra.n; i++) extra.order[i] = i;
   order_sort(extra.order, extra.n, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
@@ -281,9 +326,11 @@ function extra_fill(sc) {
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
+  else if (slot <= TUFT_SLOT) tuft_draw(view, sc.pieces_art, sc, cam, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(view, art, cam, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
+  else if (lv.feat_kind[slot] === FEAT_STONE || lv.feat_kind[slot] === FEAT_CUP) piece_draw(view, sc.pieces_art, sc, cam, slot, piece_lit(sc, cam, slot));
   else bush_draw(view, art, lv, sc.g, slot, cam, lit(sc, cam, lv.feat_x[slot] + APRON, lv.feat_y[slot] + APRON, sc.light.art));
 }
 
@@ -346,6 +393,7 @@ function over_draw(view, art, cam, sc) {
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] === FEAT_BUSH && !game_here(g).bare[s] && bush_seen(sc, s)) bush_draw(view, art, lv, g, s, cam, sc.light.art);
   }
+  over_pieces(view, sc, cam);
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(g).pod.n; i++) {
     if (game_here(g).pod.hid[i] === 0 && find_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, lit(sc, cam, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON, sc.light.art));
@@ -384,6 +432,7 @@ export function world_draw(view, w, set, art, cam, sc) {
   if (wl.overcast !== 0) veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, wl.storm, wl.veil_storm, 1, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);
   else veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);
   light_lamp(view, L, cam.x, cam.y, cut.cx, cut.cy);
+  marks_draw(view, sc, cam);
   sprites_draw(view, w, set, art, cam, sc);
   crowns_draw(view, w, set, cam, sc);
   over_draw(view, art, cam, sc);

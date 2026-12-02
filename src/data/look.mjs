@@ -22,3 +22,20 @@ export const WIND_MARK_DY = 11;        // and its top, from the line's top
 export const WIND_WORD_DX = 26;        // the words' left, from the section's content edge
 export const WIND_MARK_BOX = 22;       // the mark's room: its left and the mark (the reference's 22 + the word's 4 gap)
 export const WIND_WORD_GAP = 4;
+
+// The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike
+// mark is a ground decal, drawn before the sprites. The pictures' own offsets (a stone's foot on the tile's foot row) come with them (baked/pieces-art.json).
+export const PIECE_BOX_DX = 8;            // the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces below are measured from there
+export const PIECE_BOX_DY = 16;
+export const PIECE_STONE_SORT = 1;       // a stone and a cup stand on their tile's row + 1 among the props
+export const PIECE_TUFT_SORT = 2;         // a tuft on its tile's row + 2
+export const PIECE_TUFT_DX = 9;           // a tuft 9 px right of and 16 px below its tile's corner
+export const PIECE_TUFT_DY = 16;
+export const PIECE_SHADOW_DY = 3;         // a stone's ground shadow 3 rows below the file's own foot
+export const PIECE_MARK_SHARD_DY = 6;     // the glass shard 6 rows below the middle of its tile
+export const PIECE_CHARGED_MS = 300;      // a charged stone's frame time
+export const PIECE_BLINK_PER_5S = 6;      // a warm stone blinks 1.2 times a second: a frame every 5000 / 6 ms
+export const PIECE_MARK_MS = 500;         // an unread strike mark's frame time, each shifted by its own place
+export const PIECE_MARK_FLIP_TAG = 9;     // the hashes of a mark's place: the mirror, and the frame's shift
+export const PIECE_MARK_SHIFT_TAG = 3;
+export const PIECE_MARK_SHIFT_MOD = 1000;

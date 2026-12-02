@@ -7,6 +7,7 @@ import { HUD_PIECES } from './data/hud.mjs';
 import { set_build, set_add, SET_OK } from './store/set.mjs';
 import { land_missing, land_of_record } from './store/land.mjs';
 import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
+import { piecesart_load, PIECESART_OK } from './store/piecesart.mjs';   // the stones, cups, strike marks and tufts
 import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light tables
 import { light_new } from './render/light.mjs';
 import { veil_cover_load, VEIL_OK } from './render/veil.mjs';
@@ -108,6 +109,9 @@ export async function load_files(loaded, scene, prog) {
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
   scene.hold_art = hold_art.art;
+  const pieces_art = piecesart_load(await platform_fetch_json(BAKED + 'pieces-art.json'));   // the stones, cups, strike marks and tufts
+  if (pieces_art.err !== PIECESART_OK) throw new Error('the stones, cups and marks art is not whole (code ' + pieces_art.err + ')');
+  scene.pieces_art = pieces_art.art;
   loaded.set = tiles.set;
   loaded.art = art.art;
   // the wild Loika's pictures (and the colour the palette lacked)

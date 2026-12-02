@@ -46,6 +46,7 @@ import { end_can_send } from './rules/end.mjs';
 import { PHASE_SEALED } from './data/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
+import { pieces_new } from './render/pieces.mjs';
 import { veil_new, veil_make } from './render/veil.mjs';
 import { light_set } from './render/light.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -82,7 +83,7 @@ const peek_items = peek_new();   // what the peek marks: the things still to tak
 let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 let rec = null;
-const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null, walk: 0 };   // walk: 1 while the last step was one of a held arrow (the pawn is drawn standing)
+const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null, pieces_art: null, pz: pieces_new(), walk: 0 };   // walk: 1 while the last step was one of a held arrow (the pawn is drawn standing)
 scene.fx = fxs.fx;   // the effects' record (render/fx.mjs), its clock and motion are set before each draw
 scene.now = 0;
 scene.motion = 1;
@@ -434,6 +435,7 @@ async function tests_open() {
     live: () => ({ game, held, rec, status, scene, pan }),
     peeking: () => peeking,
     redraw: view_redraw,
+    cam_first: () => { cams[game.slot].ix = -1; },   // the next picture is the camera's first look in this place
     store_key: STORE_KEY,
   });
 }
