@@ -4,6 +4,7 @@
 // stones struck on this expedition) is g.place[cell].piece.struck
 // (state/pieces.mjs). Reads are state/read-strike.mjs. Each field has one writer, named beside it. Everything is whole numbers.
 import { HIT_NEVER, PLATE_NONE, SCOPE_MAP } from '../data/strike.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 
 export function strike_new() {
   return {
@@ -16,12 +17,11 @@ export function strike_new() {
     ms_on: 0,               // writer: strike_ms_set, strike_ms_clear. 1 while the map's warned strike waits.
     ms_cell: 0,             // writer: strike_ms_set. The cell it will land on.
     ms_at: 0,               // writer: strike_ms_set. The action it lands at.
-    ps_on: 0,               // writer: strike_ps_set, strike_ps_clear. 1 while a place's warned strike waits.
-    ps_cell: 0,             // writer: strike_ps_set. The realm cell of the place it is aimed in.
-    ps_x: 0,                // writer: strike_ps_set. The tile it is aimed at.
-    ps_y: 0,
-    ps_at: 0,               // writer: strike_ps_set. The action it lands at.
-    ps_peak: 0,             // writer: strike_ps_set. 1 when it was drawn at the peak of the storm.
+    ps_on: new Uint8Array(MAP_CELLS),     // writer: strike_ps_set, strike_ps_clear. By realm cell: 1 while the place holds a warned strike (the reference's live.strike:
+    ps_x: new Uint8Array(MAP_CELLS),      // writer: strike_ps_set. The tile it is aimed at.         it stays with the place until he is back and it lands).
+    ps_y: new Uint8Array(MAP_CELLS),
+    ps_at: new Int32Array(MAP_CELLS),     // writer: strike_ps_set. The action it lands at.
+    ps_peak: new Uint8Array(MAP_CELLS),   // writer: strike_ps_set. 1 when it was drawn at the peak of the storm.
     pass_warned: 0,         // writer: strike_pass_set. 1 once a warned strike has landed on this pass over him; a stray needs it.
     hit_at: HIT_NEVER,      // writer: strike_hit_set, strike_clear. The expedition action of the last hit.
     hits: 0,                // writer: strike_hit_set, strike_clear. The hits of this expedition.
@@ -34,7 +34,7 @@ export function strike_new() {
 export function strike_clear(s) {
   strike_stray_clear(s);
   strike_ms_clear(s);
-  strike_ps_clear(s);
+  for (let c = 0; c < MAP_CELLS; c++) strike_ps_clear(s, c);
   s.pass_warned = 0;
   s.hit_at = HIT_NEVER;
   s.hits = 0;
@@ -74,21 +74,19 @@ export function strike_ms_clear(s) {
 }
 
 export function strike_ps_set(s, cell, x, y, at, peak) {
-  s.ps_on = 1;
-  s.ps_cell = cell;
-  s.ps_x = x;
-  s.ps_y = y;
-  s.ps_at = at;
-  s.ps_peak = peak;
+  s.ps_on[cell] = 1;
+  s.ps_x[cell] = x;
+  s.ps_y[cell] = y;
+  s.ps_at[cell] = at;
+  s.ps_peak[cell] = peak;
 }
 
-export function strike_ps_clear(s) {
-  s.ps_on = 0;
-  s.ps_cell = 0;
-  s.ps_x = 0;
-  s.ps_y = 0;
-  s.ps_at = 0;
-  s.ps_peak = 0;
+export function strike_ps_clear(s, cell) {
+  s.ps_on[cell] = 0;
+  s.ps_x[cell] = 0;
+  s.ps_y[cell] = 0;
+  s.ps_at[cell] = 0;
+  s.ps_peak[cell] = 0;
 }
 
 export function strike_pass_set(s, v) {

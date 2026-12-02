@@ -6,8 +6,9 @@ import {
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
   WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
 } from '../data/effects.mjs';
-import { EV_TOOK_POD, EV_TOOK_HER } from '../data/codes.mjs';
+import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
+import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -24,6 +25,7 @@ export function fx_new() {
     glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
     bump_at: -1,
+    plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
@@ -110,7 +112,10 @@ function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
 
 // The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the player asks for less.
 export function fx_events(fx, g, lv, now, motion, reach) {
-  for (let e = 0; e < g.ev_count; e++) event_fx(fx, g, lv, g.ev_kind[e], g.ev_a[e], g.ev_b[e], now, motion, reach);
+  for (let e = 0; e < g.ev_count; e++) {
+    if (g.ev_kind[e] === EV_PLATE_LOST) { fx.plate_at = now; fx.plate_i = g.ev_a[e]; }
+    event_fx(fx, g, lv, g.ev_kind[e], g.ev_a[e], g.ev_b[e], now, motion, reach);
+  }
 }
 
 // ---------- the Call's sweep: the veil lifts behind the ring ----------
@@ -164,11 +169,12 @@ export function fx_expire(fx, now) {
   fx.glint_n = n;
   if (fx.pulse_at >= 0 && now - fx.pulse_at >= PULSE_MS) fx.pulse_at = -1;
   if (fx.bump_at >= 0 && now - fx.bump_at >= BUMP_MS) fx.bump_at = -1;
+  if (fx.plate_at >= 0 && now - fx.plate_at >= PLATE_BLINK_MS) fx.plate_at = -1;
 }
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
-  if (fx.burst_n > 0 || fx.float_n > 0 || fx.glint_n > 0 || fx.pulse_at >= 0 || fx.bump_at >= 0) return 1;
+  if (fx.burst_n > 0 || fx.float_n > 0 || fx.glint_n > 0 || fx.pulse_at >= 0 || fx.bump_at >= 0 || fx.plate_at >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;
 }

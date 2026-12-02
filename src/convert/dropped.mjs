@@ -141,7 +141,6 @@ export const DROPPED = [
   ['exp.tripPlaces', 7, 'the places of the trip, for the tally: step 7'],
   ['exp.live{}.key', ON_PURPOSE, 'the place\'s key: the cell kept in lc_cell'],
   // The strikes are carried (weather part 3, convert_strike.mjs). What of them the record cannot hold:
-  ['exp.live{}.strike (a second place\'s)', 12, 'the record holds one place\'s warned strike, the one he stands in (docs/differences.md)'],
   ['exp.live{}.struck (an id that is not a stone)', 12, 'a struck mark that is not a stone\'s id: none is expected'],
   ['exp.live{}.seen', 5, 'which creatures were seen in the place: step 5'],
   ['exp.live{}.pt', 5, 'a partner token: step 5'],

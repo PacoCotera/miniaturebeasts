@@ -215,7 +215,7 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
   strike_ps_set(g.strike, CELL, 12, 10, g.cr_acts, 1);
   const was = game_seen_at(g, 11, 9);
   strike_land_place(g, lv);
-  assert.equal(g.strike.ps_on, 0);
+  assert.equal(g.strike.ps_on[CELL], 0);
   assert.equal(g.strike.pass_warned, 1);
   assert.equal(g.weather.marks[CELL], 1);
   const p = g.place[CELL].piece;
@@ -238,16 +238,15 @@ test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an o
   let tile = 0;
   for (let n = 0; n < 300; n++) {
     game_cr_act(g);
-    g.strike.ps_on = 0;
+    g.strike.ps_on[CELL] = 0;
     strike_draw_place(g, lv);
-    if (g.strike.ps_on === 0) continue;
-    assert.equal(g.strike.ps_at, g.cr_acts + 1);
-    assert.equal(g.strike.ps_cell, CELL);
-    if (g.strike.ps_x === 12 && g.strike.ps_y === 10) stone += 1;
+    if (g.strike.ps_on[CELL] === 0) continue;
+    assert.equal(g.strike.ps_at[CELL], g.cr_acts + 1);
+    if (g.strike.ps_x[CELL] === 12 && g.strike.ps_y[CELL] === 10) stone += 1;
     else {
       tile += 1;
-      assert.ok(Math.max(Math.abs(g.strike.ps_x - 10), Math.abs(g.strike.ps_y - 10)) >= 2);
-      assert.ok(Math.max(Math.abs(g.strike.ps_x - 10), Math.abs(g.strike.ps_y - 10)) <= 5);
+      assert.ok(Math.max(Math.abs(g.strike.ps_x[CELL] - 10), Math.abs(g.strike.ps_y[CELL] - 10)) >= 2);
+      assert.ok(Math.max(Math.abs(g.strike.ps_x[CELL] - 10), Math.abs(g.strike.ps_y[CELL] - 10)) <= 5);
     }
   }
   assert.ok(stone > 0 && tile > 0);
@@ -256,9 +255,9 @@ test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an o
   let again = 0;
   for (let n = 0; n < 300; n++) {
     game_cr_act(g);
-    g.strike.ps_on = 0;
+    g.strike.ps_on[CELL] = 0;
     strike_draw_place(g, lv);
-    if (g.strike.ps_on !== 0 && g.strike.ps_x === 12 && g.strike.ps_y === 10) again += 1;   // only as one of the open tiles
+    if (g.strike.ps_on[CELL] !== 0 && g.strike.ps_x[CELL] === 12 && g.strike.ps_y[CELL] === 10) again += 1;   // only as one of the open tiles
   }
   assert.ok(again * 4 < stone);
 });
@@ -268,11 +267,11 @@ test('a place\'s warned strike is dropped when it no longer rains, and none is d
   const lv = field();
   strike_ps_set(g.strike, CELL, 3, 3, 999, 0);
   strike_draw_place(g, lv);
-  assert.equal(g.strike.ps_on, 1);
-  assert.equal(g.strike.ps_x, 3);
+  assert.equal(g.strike.ps_on[CELL], 1);
+  assert.equal(g.strike.ps_x[CELL], 3);
   g.weather.band_on = 0;
   strike_draw_place(g, lv);
-  assert.equal(g.strike.ps_on, 0);
+  assert.equal(g.strike.ps_on[CELL], 0);
 });
 
 test('a strike aimed in another place waits there: it does not land here and is kept', () => {
@@ -281,6 +280,16 @@ test('a strike aimed in another place waits there: it does not land here and is 
   acts(g, 30);
   strike_ps_set(g.strike, CELL + 1, 12, 10, g.cr_acts, 1);
   strike_land_place(g, lv);
-  assert.equal(g.strike.ps_on, 1);
+  assert.equal(g.strike.ps_on[CELL + 1], 1);
   assert.equal(g.weather.marks[CELL + 1], 0);
+});
+
+test('each place keeps its own warned strike: one drawn in another place leaves this one waiting', () => {
+  const g = stormy();
+  const lv = field();
+  strike_ps_set(g.strike, CELL + 1, 12, 10, 5, 0);
+  strike_ps_set(g.strike, CELL, 3, 3, 999, 0);
+  strike_draw_place(g, lv);
+  assert.equal(g.strike.ps_on[CELL + 1], 1);
+  assert.equal(g.strike.ps_x[CELL], 3);
 });

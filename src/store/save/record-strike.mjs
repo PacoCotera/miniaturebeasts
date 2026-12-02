@@ -1,7 +1,7 @@
-// The strikes' part of the save's record (format 12; a record of format 11 reads them at their start values: nothing waits, no hit, no stone
+// The strikes' part of the save's record (format 12; sk_ps_* hold the places' warned strikes, one entry each by the place's cell; a record of format 11 reads them at their start values: nothing waits, no hit, no stone
 // struck). sk_* are the scalars of state/strike.mjs in its order; ss_* are the stones a warned strike has charged on this expedition, one entry
 // each by the place's cell and the stone's number (state/pieces.mjs `struck`). record.mjs spreads it into save_new.
-import { HIT_NEVER, PLATE_NONE, STRUCK_SAVE_MAX } from '../../data/strike.mjs';
+import { HIT_NEVER, PLATE_NONE, STRUCK_SAVE_MAX, PS_SAVE_MAX } from '../../data/strike.mjs';
 
 export function strike_rec_new() {
   return {
@@ -14,12 +14,12 @@ export function strike_rec_new() {
     sk_ms_on: 0,
     sk_ms_cell: 0,
     sk_ms_at: 0,
-    sk_ps_on: 0,
-    sk_ps_cell: 0,
-    sk_ps_x: 0,
-    sk_ps_y: 0,
-    sk_ps_at: 0,
-    sk_ps_peak: 0,
+    sk_ps_count: 0,
+    sk_ps_cell: new Int16Array(PS_SAVE_MAX),
+    sk_ps_x: new Uint8Array(PS_SAVE_MAX),
+    sk_ps_y: new Uint8Array(PS_SAVE_MAX),
+    sk_ps_at: new Int32Array(PS_SAVE_MAX),
+    sk_ps_peak: new Uint8Array(PS_SAVE_MAX),
     sk_pass: 0,
     sk_hit_at: HIT_NEVER,
     sk_hits: 0,

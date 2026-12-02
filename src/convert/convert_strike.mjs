@@ -3,10 +3,8 @@
 // of the last hit (exp.hitAt, -99 before any), the hits of the expedition (exp.stats.hits), the place's warned strike (exp.live{}.strike: {
 // x, y, at, peak }) and the stones struck on this expedition
 // (exp.live{}.struck: { <stone id>: 1 }). Pure; no throw: what does not fit comes back as an error code or a dropped name through the scan.
-// The record holds one warned strike of a place (docs/differences.md): the one in the place he stands in, else the first by cell; the
-// others are listed.
 import { MAP_CELLS, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
-import { STRUCK_SAVE_MAX, SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
+import { STRUCK_SAVE_MAX, PS_SAVE_MAX, SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { scan_int, scan_add, scan_fail, scan_keys } from './scan.mjs';
 
 const I32_MAX = 2147483647;
@@ -53,15 +51,17 @@ function conv_struck(sc, rec, cell, struck) {
   }
 }
 
-// A place's warned strike { x, y, at, peak }: kept as the record's one.
+// A place's warned strike { x, y, at, peak }: one entry of the record's list, by the place's cell.
 function conv_place_strike(sc, rec, cell, st) {
   if (!is_obj(st)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  rec.sk_ps_on = 1;
-  rec.sk_ps_cell = cell;
-  rec.sk_ps_x = scan_int(sc, st.x, 0, 255, 0);
-  rec.sk_ps_y = scan_int(sc, st.y, 0, 255, 0);
-  rec.sk_ps_at = scan_int(sc, st.at, 0, I32_MAX, 0);
-  rec.sk_ps_peak = st.peak ? 1 : 0;
+  const n = rec.sk_ps_count;
+  if (n >= PS_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
+  rec.sk_ps_cell[n] = cell;
+  rec.sk_ps_x[n] = scan_int(sc, st.x, 0, 255, 0);
+  rec.sk_ps_y[n] = scan_int(sc, st.y, 0, 255, 0);
+  rec.sk_ps_at[n] = scan_int(sc, st.at, 0, I32_MAX, 0);
+  rec.sk_ps_peak[n] = st.peak ? 1 : 0;
+  rec.sk_ps_count = n + 1;
   scan_keys(sc, 'exp.live{}.strike', st, ['x', 'y', 'at', 'peak']);
 }
 
@@ -70,23 +70,14 @@ function live_cell(key) {
   return /^[0-9]+$/.test(key) && +key < MAP_CELLS ? +key : -1;
 }
 
-// The cell the place's strike of the record is kept for: the place he stands in (exp.patch.key), else the first pending one in key order.
-function strike_keys(live, here) {
-  const pending = (k) => live_cell(k) >= 0 && is_obj(live[k]) && live[k].strike !== undefined && live[k].strike !== null;
-  const keys = Object.keys(live).filter(pending);
-  if (here !== null && keys.includes(here)) return [here, keys.filter((k) => k !== here)];
-  return [keys.length > 0 ? keys[0] : null, keys.slice(1)];
-}
-
-function conv_live_strikes(sc, rec, live, here) {
-  for (const key of Object.keys(live)) {
+// Every place of exp.live holds its stones struck and its warned strike apart: all of them are taken, in the order of the cells.
+function conv_live_strikes(sc, rec, live) {
+  const keys = Object.keys(live).filter((k) => live_cell(k) >= 0 && is_obj(live[k])).sort((a, b) => +a - +b);
+  for (const key of keys) {
     const cell = live_cell(key);
-    if (cell < 0 || !is_obj(live[key])) continue;
     if (live[key].struck !== undefined && live[key].struck !== null) conv_struck(sc, rec, cell, live[key].struck);
+    if (live[key].strike !== undefined && live[key].strike !== null) conv_place_strike(sc, rec, cell, live[key].strike);
   }
-  const [keep, others] = strike_keys(live, here);
-  if (keep !== null) conv_place_strike(sc, rec, live_cell(keep), live[keep].strike);
-  if (others.length > 0) scan_add(sc, 'exp.live{}.strike (a second place\'s)', others.length);
 }
 
 // The pass's flag, the action of the last hit (-99 before any) and the hits of exp.stats; the other counters of exp.stats are left out.
@@ -107,6 +98,5 @@ export function conv_strike(sc, rec, s) {
   conv_stray(sc, rec, ex.stray);
   conv_mstrike(sc, rec, ex.mstrike);
   conv_hits(sc, rec, ex);
-  const here = is_obj(ex.patch) && ex.patch.key !== undefined ? String(ex.patch.key) : null;
-  conv_live_strikes(sc, rec, is_obj(ex.live) ? ex.live : {}, here);
+  conv_live_strikes(sc, rec, is_obj(ex.live) ? ex.live : {});
 }

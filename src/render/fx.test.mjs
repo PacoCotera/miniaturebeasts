@@ -7,8 +7,9 @@ import {
 import { fx_draw } from './fx-draw.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear, game_cr_clear, game_cr_add, game_cr_move } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
-import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER } from '../data/codes.mjs';
+import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
+import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
@@ -72,6 +73,19 @@ test('a step, a feeding without her in the place and the other events make nothi
   press(g, lv, fx, 300, 1, (gg) => game_emit(gg, EV_CALLED, 12, 0));
   assert.equal(fx.pulse_at, 300);
   assert.equal(fx.pulse_r, 7);
+});
+
+test('a plate lost starts its blink in the top bar (the same with less motion asked for) and it is dropped after 700 ms', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  const fx = fx_new();
+  press(g, lv, fx, 1000, 0, (gg) => game_emit(gg, EV_PLATE_LOST, 2, 3));
+  assert.deepEqual([fx.plate_at, fx.plate_i], [1000, 2]);
+  assert.equal(fx_live(fx, 1100), 1);
+  fx_expire(fx, 1000 + PLATE_BLINK_MS - 1);
+  assert.equal(fx.plate_at, 1000);
+  fx_expire(fx, 1000 + PLATE_BLINK_MS);
+  assert.equal(fx.plate_at, -1);
 });
 
 test('what has played out is dropped on its time', () => {

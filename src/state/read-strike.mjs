@@ -6,9 +6,9 @@ import { SCOPE_PLACE } from '../data/strike.mjs';
 // Returns 0 for none, else 1 for a warned strike and 2 for a stray,
 // with out.x and out.y filled.
 export function strike_tile_aimed(s, cell, out) {
-  if (s.ps_on !== 0 && s.ps_cell === cell) {
-    out.x = s.ps_x;
-    out.y = s.ps_y;
+  if (s.ps_on[cell] !== 0) {
+    out.x = s.ps_x[cell];
+    out.y = s.ps_y[cell];
     return 1;
   }
   if (s.stray_on !== 0 && s.stray_scope === SCOPE_PLACE && s.stray_cell === cell) {

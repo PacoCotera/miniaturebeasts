@@ -1,5 +1,5 @@
 {
- "total": 2501934,
+ "total": 2504494,
  "rows": {
   "the peek's veil over nine places": 524160,
   "a place's facts x 321": 321000,
@@ -11,7 +11,7 @@
   "the veil of the place in play": 137280,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 30275,
+  "the game record, without its places": 32835,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
  "raises": [
@@ -24,6 +24,16 @@
    ],
    "why": "weather part 3: one byte a stone in each place's piece record (struck, 16 x 321 = 5136 bytes) and the strikes in the save record",
    "commit": "8a2b7d0"
+  },
+  {
+   "before": 2501934,
+   "after": 2504494,
+   "rows": [
+    "the total: 2501934 -> 2504494",
+    "the game record, without its places: 30275 -> 32835"
+   ],
+   "why": "each place keeps its own warned strike until he is back (the reference's live.strike): 8 bytes a cell, 320 cells = 2560 bytes in the game record",
+   "commit": "b9e2c6d"
   }
  ]
 }

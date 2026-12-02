@@ -4,7 +4,8 @@
 // game record's fields through state/'s writers and goes through no rule.
 // A place the game does not hold keeps its entries in the record as they were.
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { STRUCK_SAVE_MAX } from '../data/strike.mjs';
+import { STRUCK_SAVE_MAX, PS_SAVE_MAX } from '../data/strike.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 import { world_slot } from './world.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from './strike.mjs';
 import { piece_set_struck } from './pieces.mjs';
@@ -18,7 +19,7 @@ function stone_place(lv, n) {
 function load_waiting(rec, s) {
   if (rec.sk_stray_on !== 0) strike_stray_set(s, rec.sk_stray_at, rec.sk_stray_scope, rec.sk_stray_cell, rec.sk_stray_x, rec.sk_stray_y);
   if (rec.sk_ms_on !== 0) strike_ms_set(s, rec.sk_ms_cell, rec.sk_ms_at);
-  if (rec.sk_ps_on !== 0) strike_ps_set(s, rec.sk_ps_cell, rec.sk_ps_x, rec.sk_ps_y, rec.sk_ps_at, rec.sk_ps_peak);
+  for (let i = 0; i < rec.sk_ps_count; i++) strike_ps_set(s, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
 }
 
 // rec into g, over the places of w.
@@ -79,18 +80,35 @@ function write_waiting(rec, s) {
   rec.sk_ms_on = s.ms_on;
   rec.sk_ms_cell = s.ms_cell;
   rec.sk_ms_at = s.ms_at;
-  rec.sk_ps_on = s.ps_on;
-  rec.sk_ps_cell = s.ps_cell;
-  rec.sk_ps_x = s.ps_x;
-  rec.sk_ps_y = s.ps_y;
-  rec.sk_ps_at = s.ps_at;
-  rec.sk_ps_peak = s.ps_peak;
+}
+
+// The places' warned strikes, in the order of their cells; the list is cleared past its count.
+function write_places(rec, s) {
+  let n = 0;
+  for (let c = 0; c < MAP_CELLS && n < PS_SAVE_MAX; c++) {
+    if (s.ps_on[c] === 0) continue;
+    rec.sk_ps_cell[n] = c;
+    rec.sk_ps_x[n] = s.ps_x[c];
+    rec.sk_ps_y[n] = s.ps_y[c];
+    rec.sk_ps_at[n] = s.ps_at[c];
+    rec.sk_ps_peak[n] = s.ps_peak[c];
+    n += 1;
+  }
+  rec.sk_ps_count = n;
+  for (let i = n; i < PS_SAVE_MAX; i++) {
+    rec.sk_ps_cell[i] = 0;
+    rec.sk_ps_x[i] = 0;
+    rec.sk_ps_y[i] = 0;
+    rec.sk_ps_at[i] = 0;
+    rec.sk_ps_peak[i] = 0;
+  }
 }
 
 // g into rec, in place. The list is cleared past its count, so two records of the same game are the same bytes.
 export function write_strike(rec, g, w) {
   const s = g.strike;
   write_waiting(rec, s);
+  write_places(rec, s);
   rec.sk_pass = s.pass_warned;
   rec.sk_hit_at = s.hit_at;
   rec.sk_hits = s.hits;

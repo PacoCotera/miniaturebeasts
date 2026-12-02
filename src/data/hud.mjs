@@ -24,12 +24,11 @@ export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by suppl
 export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];          // where each stands in its tile (the reference centres the smaller icon)
 export const HUD_NAMES = ['grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2', 'essence2', 'crate_energy', 'crate_data', 'crate_essence'];
 
-// The top bar, as the reference lays it out at the start of a walk: the partner's grid, three shield bars, two free pod slots, the three counters at 0, then the battery and the radio.
+// The top bar, as the reference lays it out at the start of a walk: the partner's grid, the shield bars, two free pod slots, the three counters at 0, then the battery and the radio.
 // Each row: piece, x, y on the screen. The day dial and the turn count (x 320 to 407) are the day step's.
 export const HUD_TOP = [
   [HUD_GRID, 5, 4],
-  [HUD_SHIELD, 31, 9], [HUD_SHIELD, 40, 9], [HUD_SHIELD, 49, 9],
-  [HUD_POD_EMPTY, 62, 6], [HUD_POD_EMPTY, 80, 6],
+  // the shield bars and the pod slots after them are ui/plates.mjs's: as many bars as the tier has plates, and the slots move after them
   // the three counters are ui/counters.mjs's: they climb as the hold fills
   [HUD_BATTERY, 417, 11], [HUD_RADIO, 435, 11],
 ];

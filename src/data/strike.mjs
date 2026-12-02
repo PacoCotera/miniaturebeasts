@@ -29,6 +29,7 @@ export const SCOPE_PLACE = 1;
 
 // the stones struck on an expedition that a save holds (the stones of the places he has been in, each once)
 export const STRUCK_SAVE_MAX = 256;
+export const PS_SAVE_MAX = 64;          // places that may hold a warned strike in a save (one each, by realm cell)
 export const HIT_NEVER = -99;               // hitAt before any hit (the reference's `hitAt: -99` at set-out)
 export const PLATE_NONE = -1;                // no plate lost yet on this expedition
 export const PLATE_BLINK_MS = 700;           // the lost plate's fill blinks this long (the reference's :6123)

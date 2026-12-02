@@ -64,7 +64,7 @@ import {
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { panview_draw } from './render/panview.mjs';
-import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil } from './main-fx.mjs';   // effects and sounds
+import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait } from './main-fx.mjs';   // effects and sounds
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -240,7 +240,7 @@ function key_taken(key, action) {
 // open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open (main-keys.mjs).
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || key_taken(key, action) === 1) return;
+  if (action === 0 || fx_keys_wait(platform_now()) === 1 || key_taken(key, action) === 1) return;   // a plate just lost: the keys wait 250 ms
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
@@ -275,14 +275,14 @@ function hold_set(on) {
 // peek, the view slides that way: input/pan.mjs), or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
-  if (!ready || peeking) return 0;
+  if (!ready || peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
   const watch = hold_can();
   const cell = game.cell;
   const x = game.x;
   const y = game.y;
   if (watch === 1) scene.walk = mode;
   on_key(key);
-  if (card_is_up() === 1) return 0;   // a card came up: the held arrow stops
+  if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
   if (watch === 0) return 1;
   if (game.phase !== PHASE_PLACE) return 0;
   if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }

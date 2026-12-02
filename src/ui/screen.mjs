@@ -13,6 +13,7 @@ import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
+import { plates_build } from './plates.mjs';
 import { cond_line_show, cond_line_sep } from './cond-line.mjs';
 import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
@@ -81,6 +82,7 @@ export function screen_build(image, hud, day) {
   const top = bar_make(ui.screen, 0, BAR_H);
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  plates_build(top, hud);
   daystrip_build(top, day);
   chip_make(top);
   counters_build(top, hud);

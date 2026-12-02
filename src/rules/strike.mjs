@@ -134,7 +134,7 @@ function place_rain(g, lv) {
 // A warned strike of the place is due (the reference's live.strike, kept for the one place it was aimed in).
 function place_due(g) {
   const s = g.strike;
-  return s.ps_on !== 0 && s.ps_cell === g.cell && s.ps_at <= g.cr_acts ? 1 : 0;
+  return s.ps_on[g.cell] !== 0 && s.ps_at[g.cell] <= g.cr_acts ? 1 : 0;
 }
 
 // The stone on tile (x, y) as its place in the level's list, or -1.
@@ -150,10 +150,10 @@ export function strike_land_place(g, lv) {
   if (place_due(g) === 0) return;
   const s = g.strike;
   const p = game_here(g).piece;
-  const x = s.ps_x;
-  const y = s.ps_y;
-  const peak = s.ps_peak;
-  strike_ps_clear(s);
+  const x = s.ps_x[g.cell];
+  const y = s.ps_y[g.cell];
+  const peak = s.ps_peak[g.cell];
+  strike_ps_clear(s, g.cell);
   strike_pass_set(s, 1);
   const st = stone_at(lv, x, y);
   if (st >= 0 && p.struck[st] === 0) {
@@ -213,9 +213,9 @@ function pick_tile(g, lv, p) {
 // waiting here is dropped.
 export function strike_draw_place(g, lv) {
   const s = g.strike;
-  const here = s.ps_on !== 0 && s.ps_cell === g.cell ? 1 : 0;
+  const here = s.ps_on[g.cell];
   if (place_rain(g, lv) === 0) {
-    if (here !== 0) strike_ps_clear(s);
+    if (here !== 0) strike_ps_clear(s, g.cell);
     return;
   }
   if (here !== 0 || dice_draw_isii(g.trip.seed, 'sk', g.exp_n, g.cr_acts) >= PLACE_SHARE) return;

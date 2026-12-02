@@ -35,6 +35,7 @@ function struck_game() {
   strike_stray_set(g.strike, 41, SCOPE_PLACE, CELL, 7, 3);
   strike_ms_set(g.strike, 88, 40);
   strike_ps_set(g.strike, CELL, 6, 6, 42, 1);
+  strike_ps_set(g.strike, 5, 2, 3, 9, 0);   // a place he left with its strike waiting
   strike_pass_set(g.strike, 1);
   strike_hit_set(g.strike, 30, 1, 77);
   g.strike.hits = 2;
@@ -63,10 +64,11 @@ test('a strike that no longer waits writes its start values, so a read and writt
   const w = make_world(CELL);
   const g = struck_game();
   strike_stray_clear(g.strike);
-  strike_ps_clear(g.strike);
+  strike_ps_clear(g.strike, CELL);
+  strike_ps_clear(g.strike, 5);
   const rec = save_new();
   write_strike(rec, g, w);
-  assert.equal(rec.sk_stray_at + rec.sk_stray_x + rec.sk_ps_x + rec.sk_ps_at, 0);
+  assert.equal(rec.sk_stray_at + rec.sk_stray_x + rec.sk_ps_count + rec.sk_ps_x[0] + rec.sk_ps_at[0], 0);
   const h = game_new();
   load_strike(codec_read(codec_write(rec)).record, h, w);
   const rec2 = save_new();
@@ -81,7 +83,7 @@ test('a record of format 11 has no strike and no struck stone', () => {
   assert.equal(back.record.format, SAVE_FORMAT);
   const g = game_new();
   load_strike(back.record, g, make_world(CELL));
-  assert.equal(g.strike.stray_on + g.strike.ms_on + g.strike.ps_on + g.strike.pass_warned + g.strike.hits, 0);
+  assert.equal(g.strike.stray_on + g.strike.ms_on + g.strike.ps_on[CELL] + g.strike.pass_warned + g.strike.hits, 0);
   assert.equal(g.strike.hit_at, HIT_NEVER);
   assert.equal(g.strike.lost_i, PLATE_NONE);
 });

@@ -31,7 +31,7 @@ test('the stray, the warned strikes, the pass, the last hit, the hits and the st
   assert.deepEqual([r.sk_stray_on, r.sk_stray_at, r.sk_stray_scope], [1, 41, SCOPE_PLACE]);
   assert.deepEqual([r.sk_stray_cell, r.sk_stray_x, r.sk_stray_y], [196, 7, 3]);
   assert.deepEqual([r.sk_ms_on, r.sk_ms_cell, r.sk_ms_at], [1, 88, 40]);
-  assert.deepEqual([r.sk_ps_on, r.sk_ps_cell, r.sk_ps_x, r.sk_ps_y, r.sk_ps_at, r.sk_ps_peak], [1, 196, 6, 6, 42, 1]);
+  assert.deepEqual([r.sk_ps_count, r.sk_ps_cell[0], r.sk_ps_x[0], r.sk_ps_y[0], r.sk_ps_at[0], r.sk_ps_peak[0]], [1, 196, 6, 6, 42, 1]);
   assert.deepEqual([r.sk_pass, r.sk_hit_at, r.sk_hits], [1, 30, 2]);
   assert.equal(r.ss_count, 2);
   assert.deepEqual([r.ss_cell[0], r.ss_n[0], r.ss_cell[1], r.ss_n[1]], [196, 3, 196, 0]);
@@ -54,19 +54,16 @@ test('an expedition with no strike leaves the record at its start values, the la
   const out = conv(s);
   assert.equal(out.err, SAVE_OK);
   const r = out.record;
-  assert.equal(r.sk_stray_on + r.sk_ms_on + r.sk_ps_on + r.sk_pass + r.sk_hits + r.ss_count, 0);
+  assert.equal(r.sk_stray_on + r.sk_ms_on + r.sk_ps_count + r.sk_pass + r.sk_hits + r.ss_count, 0);
   assert.equal(r.sk_hit_at, HIT_NEVER);
   assert.deepEqual(unlisted(out), []);
 });
 
-test('the place he stands in keeps its warned strike; another place\'s is listed as left out', () => {
-  const out = conv(with_strikes((s) => {
-    s.exp.live['5'] = { strike: { x: 1, y: 1, at: 9, peak: false } };
-    s.exp.patch = { ...s.exp.patch, key: '196' };
-  }));
+test('every place keeps its own warned strike, in the order of the cells', () => {
+  const out = conv(with_strikes((s) => { s.exp.live['5'] = { strike: { x: 1, y: 1, at: 9, peak: false } }; }));
   assert.equal(out.err, SAVE_OK);
-  assert.equal(out.record.sk_ps_cell, 196);
-  assert.equal(out.dropped.find((d) => d.field === 'exp.live{}.strike (a second place\'s)').count, 1);
+  assert.equal(out.record.sk_ps_count, 2);
+  assert.deepEqual([out.record.sk_ps_cell[0], out.record.sk_ps_at[0], out.record.sk_ps_cell[1], out.record.sk_ps_at[1]], [5, 9, 196, 42]);
   assert.deepEqual(unlisted(out), []);
 });
 

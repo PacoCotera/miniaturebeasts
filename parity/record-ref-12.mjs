@@ -29,7 +29,11 @@ if (!weather_on) p.run('S.exp.storm = null; S.exp.hadStorm = true; S.exp.tripSto
 // FOG_HERE=1 (with WEATHER=1; weather part 2): before the first press the bank sits over him, centred on his cell, standing still; the recording's head says so (fog_here) and the checker lays the same bank.
 const fog_here = weather_on && process.env.FOG_HERE === '1';
 if (fog_here) p.run('(() => { const c = cxy(S.exp.pos); S.exp.fog = { x: c.x + .5, y: c.y + .5, r: 2.4, dx: 0, dy: 0, at: 0 }; })();');
-const wx_look = weather_on ? 'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, ex.storm.t || 0] : null, lvl: stormLevel(), bank: ex.fog ? [ex.fog.x, ex.fog.y, ex.fog.at] : null, marks: [...new Set([...Object.keys(ex.stormCells).map(Number), ...S.day.pend.storm])].sort((a, b) => a - b), trip: ex.tripStorm ? 1 : 0 },' : '';
+// STORM_HERE=1 (with WEATHER=1; weather part 3, the strikes): before the first press the band stands over him (its west edge two and four tenths columns west of his column, going east, as the peak will pass over him), no
+// bank, and no hit yet; the recording's head says so (storm_here) and the checker lays the same band. The strikes' fields are recorded with the weather's (sk).
+const storm_here = weather_on && process.env.STORM_HERE === '1';
+if (storm_here) p.run('(() => { const c = cxy(S.exp.pos); S.exp.storm = { x: c.x - 2.4, dir: 1, w: 3, v: .25, t: 0 }; S.exp.fog = null; S.exp.hitAt = -99; })();');
+const wx_look = weather_on ? 'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, ex.storm.t || 0] : null, lvl: stormLevel(), bank: ex.fog ? [ex.fog.x, ex.fog.y, ex.fog.at] : null, marks: [...new Set([...Object.keys(ex.stormCells).map(Number), ...S.day.pend.storm])].sort((a, b) => a - b), trip: ex.tripStorm ? 1 : 0 }, sk: { plates: ex.shield, stray: ex.stray ? [ex.stray.at, ex.stray.scope, ex.stray.cell, ex.stray.x, ex.stray.y] : null, ms: ex.mstrike ? [ex.mstrike.c, ex.mstrike.at] : null, ps: P && curLive().strike ? [curLive().strike.x, curLive().strike.y, curLive().strike.at, curLive().strike.peak ? 1 : 0] : null, pass: ex.passWarned ? 1 : 0, hitAt: ex.hitAt, hits: ex.stats.hits },' : '';   // sk (rewrite-weather-strikes-2): the plates, the stray, the map\'s and the place\'s warned strikes, the pass\'s flag, the last hit and the hits
 
 // PIECES=1 (rewrite-pieces-2): the stone family is recorded. The walk no longer steps round a stone, a cup or a strike mark (a cave's tiles and the other creatures are still avoided), the check button is pressed
 // on the labels of the stone family too, and each press records the pieces of the place the page holds: [id, kind, then the state it keeps: a stone's charge, warm turn, warm-seen turn and seen turn; a cup's full and
@@ -96,7 +100,7 @@ function next_key(s) {
 }
 
 const { start, steps } = record_loop(p, count, next_key, look);
-const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, start, presses: steps.length, left_out_checks: left_out, steps };
+const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, storm_here: storm_here ? 1 : 0, start, presses: steps.length, left_out_checks: left_out, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];
 console.log(JSON.stringify({ out, presses: steps.length, left_the_place_screen: last.phase !== 'patch' ? last.phase : '', spent: last.spent, days: last.days, crossings: last.crossings, calls: last.calls, steps_avoided_onto_a_set_piece: avoided }));

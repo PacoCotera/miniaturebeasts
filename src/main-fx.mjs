@@ -5,11 +5,14 @@ import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_slidi
 import { fx_draw } from './render/fx-draw.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
+import { EV_PLATE_LOST } from './data/codes.mjs';
+import { HIT_LOCK_MS } from './data/strike.mjs';
 import { sight_call_reach } from './state/read-sight.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';
 import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
+import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { screen_root } from './ui/screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
@@ -19,7 +22,7 @@ import { platform_mute_bind } from './platform/mute.mjs';
 
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
-export const fxs = { fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N) };
+export const fxs = { lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N) };
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -51,7 +54,10 @@ export function fx_press(g, lv, now, motion) {
   fxs.motion = motion;
   const reach = sight_call_reach(g);
   if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, now, motion, reach);
-  for (let e = 0; e < g.ev_count; e++) sound_event(fxs.snd, g.ev_kind[e]);
+  for (let e = 0; e < g.ev_count; e++) {
+    sound_event(fxs.snd, g.ev_kind[e]);
+    if (g.ev_kind[e] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait, so the hit is seen (the reference's lockInput(250))
+  }
   sound_flush();
 }
 
@@ -72,15 +78,23 @@ export function fx_over(view, cam, art, now) {
 // The counters and the chips for the screen as it stands: world 1 when the field's view is the place alone.
 export function fx_screen(g, cam, now, motion, world) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
+  plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
   floats_show(fxs.fx, cam, now, motion, world);
+}
+
+// 1 while the keys wait on a plate lost (a held walk has stopped on it: main.mjs arrow_step).
+export function fx_keys_wait(now) {
+  return now < fxs.lock_until ? 1 : 0;
 }
 
 // Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
 export function fx_frame(g, now, motion, world) {
   const fx = fxs.fx;
+  const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(g.hold.mat, fx.pop_at, now);
+  if (plate === 1) want = 1;
   if (world === 1) {
     const beat = wild_beat(g, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
