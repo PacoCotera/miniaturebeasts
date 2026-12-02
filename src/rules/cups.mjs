@@ -1,39 +1,96 @@
-// The dew cups and the tufts: what the check button is and does for them in front, and what they have left to take. THIS FILE IS THE CUPS-AND-TUFTS JOB'S (rewrite-cups-tufts-1): every call into it is already made
-// (rules/pieces.mjs, rules/left.mjs, rules/turn.mjs), and each function answers "nothing" until it is filled, which is what the game did before there were cups. A cup is a place `slot` of the level's list
-// (lv.feat_kind[slot] === FEAT_CUP; what it was made as is lv.feat_full[slot], lv.feat_hollow[slot]); a tuft is a place `i` of the place's tuft list (g.place[...].piece.tuft_x, tuft_y, tuft_id). What the place
-// keeps is state/pieces.mjs (full, at; the tufts); its writers only write.
-import { CHECK_NONE } from '../data/codes.mjs';
+// The dew cups and the tufts: what the check button is and does for them in front, and what they have left to take (the reference's takeDew :3057, takeTuft :3021, cupFull :1355, the labels :2896 and :2914,
+// the refills :3366 and :4059, index.html f901589). Every call into it is made already (rules/pieces.mjs, rules/left.mjs, rules/turn.mjs). A cup is a place `slot` of the level's list (lv.feat_kind[slot] === FEAT_CUP;
+// what it was made as is lv.feat_full[slot]); a tuft is a place `i` of the place's tuft list (g.place[...].piece.tuft_x, tuft_y, tuft_id). What the place keeps is state/pieces.mjs; this file writes only through its writers.
+import {
+  CHECK_NONE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, EV_TOOK_DEW, EV_TOOK_TUFT, MSG_TOOK_ESSENCE, MSG_REFUSE_DEW, MSG_REFUSE_TUFT,
+} from '../data/codes.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
+import { MAT_S, CAP } from '../data/hold.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
+import { piece_set_full, piece_set_at, piece_tuft_remove } from '../state/pieces.mjs';
+import { cup_full } from '../state/read-pieces.mjs';
+import { weather_in_bank } from '../state/read-weather.mjs';
+import { hold_mat_add } from './hold.mjs';
 
-// What the check button is with a cup at place `slot` in front: CHECK_TAKE_DEW when it is full, else CHECK_NONE.
+// Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as never emptied, so does a cup that was not.
+const REFILL_ACTIONS = 3;
+const NEVER = -99;
+
+// What the check button is with a cup at place `slot` in front: CHECK_TAKE_DEW when it is full, else CHECK_NONE (an empty cup is nothing to act on).
 export function cups_check(g, lv, slot) {
-  return CHECK_NONE;
+  return cup_full(lv, game_here(g).piece, slot) ? CHECK_TAKE_DEW : CHECK_NONE;
 }
 
-// The check button pressed on that cup: takes the dew into the hold (EV_TOOK_DEW, MSG_TOOK_ESSENCE, MSG_REFUSE_DEW). Returns 1 when a turn was spent, else 0.
+// The check button pressed on that cup: a hold at its most of Essence refuses with its line and spends nothing (the cup keeps its dew); else the cup is empty, the action it was emptied at is kept, +1 Essence,
+// one action. Returns 1 when a turn was spent, else 0.
 export function cups_confirm(g, lv, slot) {
-  return 0;
+  const p = game_here(g).piece;
+  game_events_clear(g);
+  game_msg_clear(g);
+  if (!cup_full(lv, p, slot)) return 0;
+  if (g.hold.mat[MAT_S] >= CAP) {
+    game_set_msg(g, MSG_REFUSE_DEW, 0, 0);
+    return 0;
+  }
+  game_count_press(g);
+  piece_set_full(p, slot, 0);
+  piece_set_at(p, slot, g.cr_acts);
+  const got = hold_mat_add(g, MAT_S, 1);
+  game_emit(g, EV_TOOK_DEW, MAT_S, got);
+  game_set_msg(g, MSG_TOOK_ESSENCE, got, 0);
+  return 1;
 }
 
 // Whether the cup at place `slot` is full and can be taken: 1 or 0. The caller has checked that the tile is lifted and ground to reach it lies beside it.
 export function cups_left(g, lv, slot) {
-  return 0;
+  return cup_full(lv, game_here(g).piece, slot) ? 1 : 0;
 }
 
-// The world turns (rules/turn.mjs turn_pass): the cups refill as the reference's turn does.
+// The world turns (rules/turn.mjs turn_pass): when the storm marked the cell he stands in, its cups are full again (:4059). The places he is not in are not held, so their cups are not reached (see the report).
 export function cups_turn(g, lv) {
+  if (g.slot < 0 || g.weather.marks[g.slot] === 0) return;
+  const p = game_here(g).piece;
+  for (let s = 0; s < lv.feat_n; s++) {
+    if (lv.feat_kind[s] === FEAT_CUP) piece_set_full(p, s, 1);
+  }
 }
 
-// What the check button is with the tuft at place `i` of the place's list in front: CHECK_TAKE_TUFT, else CHECK_NONE.
+// Under the fog bank the cups of the place he stands in that were emptied three actions ago or more fill again (:3366). One call after each action of the place; the weather job's call site is not made yet.
+export function cups_fog(g, lv) {
+  if (g.slot < 0 || weather_in_bank(g.weather, g.cr_acts, g.slot) === 0) return;
+  const p = game_here(g).piece;
+  for (let s = 0; s < lv.feat_n; s++) {
+    if (lv.feat_kind[s] !== FEAT_CUP || cup_full(lv, p, s)) continue;
+    const at = p.at[s] > 0 ? p.at[s] : NEVER;
+    if (g.cr_acts - at >= REFILL_ACTIONS) piece_set_full(p, s, 1);
+  }
+}
+
+// What the check button is with the tuft at place `i` of the place's list in front or under his feet: "Pick up the tuft". In the reference a named Loika within two tiles makes the button hers (her ✓); the rewrite's
+// Loikas have no stay, so the tuft's label is always the one given.
 export function tufts_check(g, lv, i) {
-  return CHECK_NONE;
+  return i >= 0 && i < game_here(g).piece.tuft_n ? CHECK_TAKE_TUFT : CHECK_NONE;
 }
 
-// The check button pressed on that tuft: takes it into the hold (EV_TOOK_TUFT, MSG_TOOK_ESSENCE, MSG_REFUSE_TUFT). Returns 1 when a turn was spent, else 0.
+// The check button pressed on that tuft: it leaves the ground, +1 Essence, one action; a full hold says why and takes no turn. Returns 1 when a turn was spent, else 0.
 export function tufts_confirm(g, lv, i) {
-  return 0;
+  const p = game_here(g).piece;
+  game_events_clear(g);
+  game_msg_clear(g);
+  if (i < 0 || i >= p.tuft_n) return 0;
+  if (g.hold.mat[MAT_S] >= CAP) {
+    game_set_msg(g, MSG_REFUSE_TUFT, 0, 0);
+    return 0;
+  }
+  game_count_press(g);
+  piece_tuft_remove(p, i);
+  const got = hold_mat_add(g, MAT_S, 1);
+  game_emit(g, EV_TOOK_TUFT, MAT_S, got);
+  game_set_msg(g, MSG_TOOK_ESSENCE, got, 0);
+  return 1;
 }
 
 // Whether the tuft at place `i` can be taken: 1 or 0. The caller has checked that its tile is lifted and ground to reach it lies beside it.
 export function tufts_left(g, lv, i) {
-  return 0;
+  return i >= 0 && i < game_here(g).piece.tuft_n ? 1 : 0;
 }

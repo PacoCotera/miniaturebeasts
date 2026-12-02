@@ -22,13 +22,19 @@ const PLACE_FILES = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53', 'g7-45-41']
 
 export const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
+// The older replays were recorded on a reference whose fixture kept only the bushes and slabs (record-ref-*.mjs FIXTURE); the grid they are played on has the same, the stones, cups, marks and the cave's
+// pieces taken off. The pieces have their own replays (record-ref-12.mjs).
+export function recorded_grid(grid) {
+  return { ...grid, feats: grid.feats.filter((f) => f.kind === 'b' || f.kind === 's') };
+}
+
 // The place of a baked file and the walk table: { place, walk, lv, land }. Exits 2 when a baked file is not whole (every checker did).
 // plain: the finds taken out (the step 1b replays were recorded on a plain place).
 export function start_place(file, plain) {
   const loaded = baked_place_load(json(file));
   const walk = baked_walk_load(json(BAKED + 'walk.json'));
   if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-  const lv = level_make(plain ? { ...loaded.place.grid, feats: [] } : loaded.place.grid, walk.blocked);
+  const lv = level_make(plain ? { ...loaded.place.grid, feats: [] } : recorded_grid(loaded.place.grid), walk.blocked);
   return { place: loaded.place, walk, lv, land: loaded.place.type };
 }
 
@@ -85,7 +91,7 @@ export function start_world(chain) {
   for (const cell of chain) {
     const placed = baked_place_load(json(BAKED + 'places/' + place_of[cell] + '.json'));
     if (placed.err !== BAKED_OK) throw new Error('place ' + cell + ' is not whole');
-    world_add(w, cell, level_make(placed.place.grid, walk.blocked), placed.place.type);
+    world_add(w, cell, level_make(recorded_grid(placed.place.grid), walk.blocked), placed.place.type);
   }
   return w;
 }
