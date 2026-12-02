@@ -206,6 +206,11 @@ export function platform_now() {
   return performance.now();
 }
 
+// 1 when the player's system asks for less motion (the reference's `prefers-reduced-motion: reduce`), else 0.
+export function platform_reduced_motion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0;
+}
+
 // The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to 1 (the Companion's id, made once).
 export function platform_wall() {
   return Date.now();

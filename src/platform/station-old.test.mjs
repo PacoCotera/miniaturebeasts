@@ -11,7 +11,7 @@ import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
 import { bay_seal, evl_new, evl_put, trip_set_seed, trip_set_turn, trip_met_add } from '../state/bay.mjs';
-import { hold_pod_put, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
+import { hold_pod_put, hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
 import { IDK_SLAB, IDK_NIGHT, SP_LOIKA, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
@@ -49,6 +49,7 @@ function game_with_crates() {
   hold_set_mat(g.hold, MAT_S, 2);
   hold_pod_put(g.hold, 0, 1, HOW_SLAB, 1);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 4, 211, 0, 960277674);
+  hold_pod_set_got(g.hold, 0, 3, 1);   // taken in the afternoon, in a place of pond ground
   hold_pod_put_her(g.hold, 1, 3, 2, 1, 94, 5, 6);
   hold_pod_set_id(g.hold, 1, SP_LOIKA, IDK_NIGHT, 94, 0, 196, 7, 4000000001);
   g.hold.pod_n = 2;
@@ -99,6 +100,8 @@ test('the document has the fields of the reference Companion and a Station that 
   assert.equal(sv.wid, 'w' + SEED.toString(36));
   assert.match(sv.companionId, /^c[0-9a-z]{12}$/);
   assert.deepEqual(sv.bay.map((c) => c.id), ['x' + sv.wid + '-1', 'x' + sv.wid + '-2c1']);
+  assert.deepEqual(sv.bay[0].pods[0].got, { d: 1, part: 'afternoon', place: 'pond edge' }, 'the crate carries the part of day and the place a pod was taken in');
+  assert.deepEqual(sv.bay[0].pods[1].got, { d: 1 }, 'a pod with no part or place kept says only its expedition');
   assert.equal(pin.hasWorld(sv), true);
   const docked = station_acts(r, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   assert.equal(docked.ok, true);

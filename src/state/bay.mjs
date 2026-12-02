@@ -2,7 +2,7 @@
 // the facts of the walk and of the realm's clock a crate carries (the trip), and the report of the expedition that has just ended. Each field has one writer, named beside it; nothing outside this file
 // assigns to them. Plain numbers in fixed arrays (the reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL } from '../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE } from '../data/hold.mjs';
 import { KNOWN_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -22,6 +22,8 @@ export function bay_new() {
     pod_ground: new Uint8Array(BAY * POD_MAX),          // writer: bay_seal
     pod_how: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
     pod_day: new Uint8Array(BAY * POD_MAX),             // writer: bay_seal
+    pod_part: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),   // writer: bay_seal. The part of day and the ground of the place it was taken in (state/hold.mjs), or GOT_NONE.
+    pod_land: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),   // writer: bay_seal
     pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),   // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate.
     pod_bx: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal. The tile of her bed.
     pod_by: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal
@@ -97,6 +99,8 @@ function crate_move(dst, to, src, from) {
   run_move(dst.pod_ground, src.pod_ground, POD_MAX, to, from);
   run_move(dst.pod_how, src.pod_how, POD_MAX, to, from);
   run_move(dst.pod_day, src.pod_day, POD_MAX, to, from);
+  run_move(dst.pod_part, src.pod_part, POD_MAX, to, from);
+  run_move(dst.pod_land, src.pod_land, POD_MAX, to, from);
   run_move(dst.pod_loika, src.pod_loika, POD_MAX, to, from);
   run_move(dst.pod_bx, src.pod_bx, POD_MAX, to, from);
   run_move(dst.pod_by, src.pod_by, POD_MAX, to, from);
@@ -146,6 +150,8 @@ function bay_seal_pod(b, h, to, from) {
   b.pod_ground[to] = h.pod_ground[from];
   b.pod_how[to] = h.pod_how[from];
   b.pod_day[to] = h.pod_day[from];
+  b.pod_part[to] = h.pod_part[from];
+  b.pod_land[to] = h.pod_land[from];
   b.pod_loika[to] = h.pod_loika[from];
   b.pod_bx[to] = h.pod_bx[from];
   b.pod_by[to] = h.pod_by[from];

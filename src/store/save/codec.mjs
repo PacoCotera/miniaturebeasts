@@ -2,7 +2,7 @@
 // so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
-import { migrate_2_to_3, migrate_3_to_4 } from './migrate.mjs';
+import { migrate_2_to_3, migrate_3_to_4, migrate_4_to_5 } from './migrate.mjs';
 
 function is_list(v) {
   return Array.isArray(v) || ArrayBuffer.isView(v);
@@ -63,7 +63,8 @@ export function codec_read(text) {
     else { out.err = SAVE_ERR_FIELD; return out; }
   }
   if (doc.format < 3) migrate_2_to_3(rec);   // a format 2 record's pods get their ids
-  if (doc.format < SAVE_FORMAT) migrate_3_to_4(rec);   // the dock's part starts at its start values
+  if (doc.format < 4) migrate_3_to_4(rec);   // the dock's part starts at its start values
+  if (doc.format < SAVE_FORMAT) migrate_4_to_5(rec);   // a pod's part of day starts unknown and its place is its ground
   out.record = rec;
   return out;
 }

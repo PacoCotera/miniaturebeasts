@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_FORMAT } from '../../data/save-limits.mjs';
-import { IDK_NIGHT, IDK_LAID, GS_NONE, NO_CELL, HOW_SLAB, ITEM_WHISKER } from '../../data/hold.mjs';
+import { IDK_NIGHT, IDK_LAID, GS_NONE, GOT_NONE, NO_CELL, HOW_SLAB, ITEM_WHISKER } from '../../data/hold.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../../data/night.mjs';
 import { set_build, SET_OK } from '../set.mjs';
 import { set_files } from '../../../parity/set-files.mjs';
@@ -80,6 +80,23 @@ test('the migrated record is written as format 3 and reads back the same', () =>
   const again = codec_read(text);
   assert.equal(again.err, SAVE_OK);
   assert.deepEqual(JSON.parse(codec_write(again.record)), JSON.parse(text));
+});
+
+test('a record of format 4 is brought to format 5: a pod has no part of day kept and its place is its ground', () => {
+  const rec = save_new();
+  rec.hold_pod_n = 1;
+  rec.hold_pod_ground[0] = 3;
+  rec.bay_n = 1;
+  rec.bay_pod_n[0] = 1;
+  rec.bay_pod_ground[0] = 1;
+  const doc = JSON.parse(codec_write(rec));
+  for (const k of Object.keys(doc)) if (/^(hold|bay)_pod_(part|land)$/.test(k)) delete doc[k];
+  doc.format = 4;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  const r = back.record;
+  assert.equal(r.format, SAVE_FORMAT);
+  assert.deepEqual([r.hold_pod_part[0], r.hold_pod_land[0], r.bay_pod_part[0], r.bay_pod_land[0]], [GOT_NONE, 3, GOT_NONE, 1]);
 });
 
 test('format 1 is still refused as broken', () => {

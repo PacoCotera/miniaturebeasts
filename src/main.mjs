@@ -50,7 +50,7 @@ import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
   platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
-  platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
+  platform_expose, platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
   platform_arrow_held,
 } from './platform/browser.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS } from './data/walk.mjs';
@@ -184,7 +184,7 @@ function menu_press(action) {
   }
   const row = menu_key(action, action === ACT_CONFIRM);
   if (row === ROW_CASE) { menu_close(); game_msg_clear(game); cargo_open(); }
-  else if (row === ROW_END && menu_far(ROW_END) === 0) { menu_close(); cargo_open_end(); end_tally_open(platform_now()); }
+  else if (row === ROW_END && menu_far(ROW_END) === 0) { menu_close(); cargo_open_end(); end_tally_open(platform_now(), platform_reduced_motion()); }
   else if (row === ROW_END) end_far(game);
 }
 

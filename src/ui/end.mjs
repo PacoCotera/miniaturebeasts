@@ -81,8 +81,9 @@ export function end_build(hud) {
 }
 
 // ---------- the Case opened from End expedition ----------
-export function end_tally_open(now) {
-  tally.at = now;
+// `reduced` is 1 when the player asks for less motion: the count then stands at its end at once, as the reference's tallyElapsed gives TALLY_MS, and the first ✓ ends the expedition.
+export function end_tally_open(now, reduced) {
+  tally.at = reduced === 1 ? now - TALLY_MS : now;
   tally.fixed = -1;
 }
 

@@ -2,7 +2,7 @@
 // It holds what the plan's step 8 names: the realm's numbers, the one region, what is seen of each place, the wild creatures, what the explorer carries and where he stands. Fields the rewrite does
 // not model yet are not here; the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole game as it is written to disk.
 import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL } from '../../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
@@ -228,6 +228,8 @@ export function save_new() {
     hold_pod_gs: new Uint32Array(POD_MAX),
     hold_pod_cell: new Int16Array(POD_MAX).fill(NO_CELL),
     hold_pod_name: new Uint16Array(POD_MAX),
+    hold_pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // format 5: the part of day and the ground of the place a pod was taken in
+    hold_pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
     hold_sample_id: new Uint32Array(SAMPLE_MAX),
     bay_trip: new Uint8Array(BAY),
     bay_turn: new Uint32Array(BAY),
@@ -240,6 +242,8 @@ export function save_new() {
     bay_pod_gs: new Uint32Array(BAY * POD_MAX),
     bay_pod_cell: new Int16Array(BAY * POD_MAX).fill(NO_CELL),
     bay_pod_name: new Uint16Array(BAY * POD_MAX),
+    bay_pod_part: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),
+    bay_pod_land: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),
     bay_sample_id: new Uint32Array(BAY * SAMPLE_MAX),
     bay_met_n: new Uint8Array(BAY),
     bay_met: new Uint8Array(BAY * KNOWN_MAX),

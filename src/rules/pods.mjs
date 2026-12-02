@@ -5,7 +5,8 @@ import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, SP_LOIKA, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell } from '../data/pod-id.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
-import { podw_at, podw_put, podw_set_id, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_sample_set_id } from '../state/hold.mjs';
+import { podw_at, podw_put, podw_set_id, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_sample_set_id } from '../state/hold.mjs';
+import { day_part } from './day.mjs';
 import { bay_pod_set_gs, bay_sample_set_id } from '../state/bay.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
@@ -72,6 +73,7 @@ export function pods_to_case(g, at) {
   hold_pod_put_her(g.hold, to, p.ground[at], p.how[at], g.exp_n, p.loika[at], p.bx[at], p.by[at]);
   const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(g.trip.seed, g.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
   hold_pod_set_id(g.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], g.cell, p.name[at], gs);
+  hold_pod_set_got(g.hold, to, day_part(g.spent), p.ground[at]);   // the reference's gotNow(): the part of day now and the place's ground word
   podw_remove(p, at);
 }
 

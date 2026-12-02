@@ -1,9 +1,10 @@
 // The Companion's side of the old Station's file: dock_out (what the rewrite says at a dock) laid out as the fields the reference's Companion writes into the shared save (step 9 design, tables 2.1 and 5).
 // Pure: a plain object in, a plain object out, no storage. The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, POD_DV, SP_LOIKA, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, SP_LOIKA, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
-import { WORD_GROUND } from '../data/hold-words.mjs';
+import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
+import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
@@ -32,12 +33,20 @@ function crate_id(wid, num, trip) {
   return 'x' + wid + '-' + num + (trip > 0 ? 'c' + trip : '');
 }
 
+// The reference's `got` of a pod: the expedition (d), the part of day (part) and the place's ground word (place), as its gotNow() writes them. A part or place the record does not know is left out.
+function got_row(b, k) {
+  const got = { d: b.pod_day[k] };
+  if (b.pod_part[k] !== GOT_NONE) got.part = WORD_PARTS[b.pod_part[k]];
+  if (b.pod_land[k] !== GOT_NONE) got.place = WORD_LAND_OF_GROUND[b.pod_land[k]];
+  return got;
+}
+
 // `sheds` is the adapter's table of released mibis' lines (station-old-ret.mjs): a pod the Station returned carries its mibi's number in its id's first number, and its line comes back onto it here.
 function pod_row(b, k, sheds) {
   const loika = b.pod_loika[k];
   const row = {
     id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]],
-    gs: b.pod_gs[k], dv: POD_DV, k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), got: { d: b.pod_day[k] },
+    gs: b.pod_gs[k], dv: POD_DV, k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), got: got_row(b, k),
   };
   if (loika !== NO_LOIKA) { row.loika = String(loika); row.nm = loika_name(loika); row.bx = b.pod_bx[k]; row.by = b.pod_by[k]; }
   if (b.pod_idk[k] === IDK_RETURNED && b.pod_ida[k] > 0) {

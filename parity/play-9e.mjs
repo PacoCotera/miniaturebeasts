@@ -38,24 +38,16 @@ const station_doc = () => page.evaluate(() => { const k = Object.keys(localStora
 const until = async (fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); return true; } catch (e) { return false; } };
 const station_frame = () => page.frames().find((f) => f.url().includes('/station/'));
 
-const walk = { total: 0, same: 0, diffs: [], navs: 0, skips: 0 };
+const walk = { total: 0, same: 0, diffs: [], navs: 0 };
 const same_step = (s, r) => (s.phase === 'patch' ? r.phase === 2 && r.x === s.x && r.y === s.y && String(r.cell) === s.place : true) && r.spent === s.spent && r.days === s.days;
 
 // One recorded press: the wild Loika stood where she was before it, the key, the page's numbers beside the reference's
 async function press_step(i, s, prev) {
   if (s.nav) { walk.navs += 1; return null; }   // the menu's Leave row (the reference's first) is a later step's: the rewrite's End is the first row already
   await page.evaluate((list) => window.__mbw.stand(list), prev.cr.filter((q) => !q.hide).map((q) => [q.id, q.x, q.y, q.face]));
-  const r0 = await look();
-  if (s.key === 'confirm' && r0.end_case === 1) await page.evaluate(() => window.__mbw.tally(-1));   // the tally has counted up: the first ✓ would only skip it
-  await page.keyboard.press(KEY[s.key]);
+  await page.keyboard.press(KEY[s.key]);   // reduced motion: the tally stands at its end when the Case opens, as the reference's, so the first ✓ ends the expedition
   await page.waitForTimeout(45);
-  let r = await look();
-  if (s.key === 'confirm' && r0.end_case === 1 && r.end_case === 1) {   // the reference's page (reduced motion: its count is at its end at once) ends on this ✓; the rewrite's ✓ skips the count first
-    walk.skips += 1;
-    await page.keyboard.press(KEY.confirm);
-    await page.waitForTimeout(45);
-    r = await look();
-  }
+  const r = await look();
   if (process.env.TRACE && i >= Number(process.env.TRACE)) console.log('trace', i + 1, s.key, 'phase', r.phase, 'menu', r.menu, 'end_case', r.end_case, 'bay', r.bay, 'exp', r.exp_n, 'report', r.report, 'spent', r.spent);
   if (s.phase === 'patch' || s.phase === 'map') { walk.total += 1; if (same_step(s, r)) walk.same += 1; else if (walk.diffs.length < 12) walk.diffs.push({ press: i + 1, key: s.key, ref: [s.place, s.x, s.y, s.spent, s.days], page: [r.cell, r.x, r.y, r.spent, r.days] }); }
   return r;
@@ -101,7 +93,7 @@ const results = compare_lines(doc, facts);
 const summary = { walk, results, errors };
 if (flag('--report')) writeFileSync(flag('--report'), JSON.stringify(summary, null, 1));
 const matched = results.filter((r) => r.ok).length;
-console.log(`walk: ${walk.same} of ${walk.total} presses with the reference's tile, place, light and nights (${walk.navs} menu presses of the reference's Leave row left out; ${walk.skips} extra ✓ to skip the tally's count)`);
+console.log(`walk: ${walk.same} of ${walk.total} presses with the reference's tile, place, light and nights (${walk.navs} menu presses of the reference's Leave row left out)`);
 for (const d of walk.diffs.slice(0, 6)) console.log('  walk diff ' + JSON.stringify(d));
 for (const r of results) console.log(`${r.ok ? 'ok  ' : 'DIFF'} line ${r.line} ${r.what}${r.ok ? '' : ': reference ' + String(JSON.stringify(r.ref)).slice(0, 220) + '; rewrite ' + String(JSON.stringify(r.rew)).slice(0, 220)}`);
 console.log(`compared: ${matched} of ${results.length} match; page errors ${JSON.stringify(errors)}`);

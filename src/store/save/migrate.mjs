@@ -65,8 +65,18 @@ export function migrate_2_to_3(rec) {
   rec.format = 3;
 }
 
-// Format 3 to 4 (step 9b, the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled it): not seated, no dock taken, the mibis' growing times and
+// Format 3 to 4 (the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled it): not seated, no dock taken, the mibis' growing times and
 // arrival times unknown, no refusal kept, no trip waiting. The Probe's tier, Shield and numbers, the mibis' ids, kinds, births, bonds and names, the carried set and the kinds known were in format 3 already.
 export function migrate_3_to_4(rec) {
+  rec.format = 4;
+}
+
+// Format 4 to 5: a pod keeps the part of day and the place's ground word it was taken in. A record of format 4 kept neither: the part stays GOT_NONE (the reader has filled it) and the place's ground is the one
+// the pod's shell came from (the case's own line says the same), so the adapter has a word to give for it.
+export function migrate_4_to_5(rec) {
+  for (let i = 0; i < rec.hold_pod_n; i++) rec.hold_pod_land[i] = rec.hold_pod_ground[i];
+  for (let c = 0; c < BAY; c++) {
+    for (let i = 0; i < rec.bay_pod_n[c]; i++) rec.bay_pod_land[c * POD_MAX + i] = rec.bay_pod_ground[c * POD_MAX + i];
+  }
   rec.format = SAVE_FORMAT;
 }

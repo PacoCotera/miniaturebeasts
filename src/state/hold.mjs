@@ -1,6 +1,6 @@
 // The records of the hold inside the one game record (state/game.mjs holds them as g.hold and, for each place, g.place[cell].slab and .pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
@@ -22,6 +22,8 @@ export function hold_new() {
     pod_gs: new Uint32Array(POD_MAX),       // writer: hold_pod_set_id. The genome seed, fixed when the pod was taken (GS_NONE before).
     pod_cell: new Int16Array(POD_MAX).fill(NO_CELL),   // writer: hold_pod_set_id. The place it was taken in.
     pod_name: new Uint16Array(POD_MAX),     // writer: hold_pod_set_id. Her name's number (data/loika-names.mjs), 0 for any other pod.
+    pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // writer: hold_pod_put_her (none), hold_pod_set_got. The part of day it was taken in (PART_*), or GOT_NONE.
+    pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),   // writer: hold_pod_put_her (none), hold_pod_set_got. The ground word of the place it was taken in (the ground's number), or GOT_NONE.
     sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id).
@@ -52,6 +54,8 @@ function hold_pod_copy(h, to, from) {
   h.pod_gs[to] = h.pod_gs[from];
   h.pod_cell[to] = h.pod_cell[from];
   h.pod_name[to] = h.pod_name[from];
+  h.pod_part[to] = h.pod_part[from];
+  h.pod_land[to] = h.pod_land[from];
 }
 
 // A pod joins the case at place `at`; `loika` is the sleeper whose pod it is (NO_LOIKA for any other), bx and by the tile of her bed. Its id and genome seed are set apart (hold_pod_set_id): until then it has none.
@@ -64,7 +68,14 @@ export function hold_pod_put_her(h, at, ground, how, day, loika, bx, by) {
   h.pod_bx[at] = bx;
   h.pod_by[at] = by;
   hold_pod_set_id(h, at, 0, 0, 0, 0, NO_CELL, 0, 0);
+  hold_pod_set_got(h, at, GOT_NONE, GOT_NONE);
   h.pod_n += 1;
+}
+
+// The pod at `at` was taken in part of day `part` (PART_*) and in a place of ground `land` (the ground's number): the reference's `got.part` and `got.place`, the words the Station keeps with a crate's pods.
+export function hold_pod_set_got(h, at, part, land) {
+  h.pod_part[at] = part;
+  h.pod_land[at] = land;
 }
 
 // The pod at `at` is the one of this id (idk, ida, idb: data/pod-id.mjs), of species `sp`, taken in place `cell`, her name's number `name`, with the genome seed `gs`.
