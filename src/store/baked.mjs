@@ -64,6 +64,7 @@ export function baked_tiles_load(rec, atlas, sprite_atlas) {
   if (!rec || rec.format !== BAKED_FORMAT) { out.err = BAKED_ERR_FORMAT; return out; }
   if (!has_fields(rec, ['id', 'tile', 'palette', 'lightTables', 'tiles', 'pairs', 'sprites', 'cycles'])) { out.err = BAKED_ERR_FIELD; return out; }
   if (atlas.length !== rec.atlas48Bytes || sprite_atlas.length !== rec.spriteAtlas48Bytes) { out.err = BAKED_ERR_ATLAS; return out; }
+  for (const name in rec.sprites) rec.sprites[name].cliff = rec.sprites[name].kind.startsWith('cliff-') || rec.sprites[name].kind.startsWith('way-up') ? 1 : 0;   // the cliff's own pieces, told once: render/ground.mjs asks the number at every draw
   const light = [];
   for (let i = 0; i < rec.lightTables.length; i++) light.push({ name: rec.lightTables[i].name, map: bytes_of(rec.lightTables[i].map) });
   out.set = { id: rec.id, tile: rec.tile, palette: Uint32Array.from(rec.palette), light: light, tiles: rec.tiles, pairs: rec.pairs, sprites: rec.sprites, cycles: rec.cycles,

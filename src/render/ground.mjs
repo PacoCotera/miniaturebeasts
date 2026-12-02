@@ -15,12 +15,12 @@ const HALF = TILE >> 1;
 // pieces (cliff-, way-up) are the rock and stay. The tiles are the grid's, the picture's apron one tile in.
 // The find slots and strike marks are the level's, in force for the fit of the sides shut now (state/level.mjs), so the dropped decor follows the fit.
 function decal_dropped(lv, sprite, decal) {
-  if (sprite.kind.startsWith('cliff-') || sprite.kind.startsWith('way-up')) return 0;
+  if (sprite.cliff === 1) return 0;
   const tx = Math.floor(decal.x / TILE) - 1;
   const ty = Math.floor(decal.y / TILE) - 1;
   for (let i = 0; i < lv.find_slots.length; i++) {
     const f = lv.find_slots[i];
-    if (f.kinds[0] !== 'pearl' && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
+    if (f.pearl !== 1 && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
   }
   for (let s = 0; s < lv.feat_n; s++) {   // the baked strike marks (a fresh one is no mark of the layout), also the ones held out under a line
     if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;

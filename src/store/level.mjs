@@ -58,6 +58,7 @@ function feats_make(feats, strikes, e) {
 // One fit: the set pieces and the other two lists as the baker wrote them (the grid's own, or one of grid.fits.list).
 function fit_make(e, feats, find_slots, pod_slots, strikes) {
   feats_make(feats, strikes, e);
+  for (let i = 0; i < find_slots.length; i++) find_slots[i].pearl = find_slots[i].kinds[0] === 'pearl' ? 1 : 0;   // read once here: render/ground.mjs asks the number at every draw
   e.find_slots = find_slots;
   e.pod_slots = pod_slots;
 }
