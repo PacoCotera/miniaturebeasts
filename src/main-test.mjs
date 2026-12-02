@@ -4,6 +4,7 @@ import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
 import { game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
 import { slab_x_now, slab_y_now } from './state/hold.mjs';
+import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
 import { hold_mat_add } from './rules/hold.mjs';
 import { lines_goal } from './ui/lines.mjs';
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
@@ -100,6 +101,16 @@ function stand_tool(ctx, list) {
   ctx.redraw();
 }
 
+// The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], acts }; a missing part clears it), as the reference page's own state is set for the same still.
+function weather_tool(ctx, w) {
+  const { game } = ctx.live();
+  weather_clear(game.weather);
+  if (w.band) weather_band_set(game.weather, w.band[0], w.band[1], w.band[2]);
+  if (w.bank) weather_bank_set(game.weather, w.bank[0], w.bank[1], 0, 0, w.bank[2]);
+  game.cr_acts = w.acts || 0;
+  ctx.redraw();
+}
+
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
@@ -109,6 +120,7 @@ function test_tools(ctx) {
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),
     stand: (list) => stand_tool(ctx, list),
+    weather: (w) => weather_tool(ctx, w),
   };
 }
 

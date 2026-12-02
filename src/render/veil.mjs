@@ -5,6 +5,7 @@
 // The dither of an eighth is a table read from baked/veil-cover.bin (render/veil-cover.mjs makes it for the baker).
 import { VIEW_W, VIEW_H, TILE, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { EIGHTH, COVER_BYTES, NB_X, NB_Y } from './veil-cover.mjs';
+import { storm_wobble, band_hit, fog_hit } from './weather.mjs';
 
 export const VEIL_OK = 0;
 export const VEIL_ERR_COVER = 1;   // the cover table is not the size the baker writes
@@ -172,6 +173,31 @@ function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
   }
 }
 
+// The same with the weather's soft edges, per pixel (render/weather.mjs): a pixel the fog's edge takes is the fog table's colour and nothing else; one the storm band's edge takes is the storm table's colour
+// and, under the veil, the step over it (the dusk keeps its flat step: the reference's L === DUSK is the clock's level). The others as eighth_apply.
+function eighth_apply_wx(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots, wl) {
+  const base = mv * EIGHTH_CELLS;
+  const dusk = dots === 0 ? 1 : 0;
+  for (let py = bounds[1]; py < bounds[3]; py++) {
+    const wob = wl.band !== 0 ? storm_wobble(py, wl.band_seed) : 0;
+    for (let px = bounds[0]; px < bounds[2]; px++) {
+      const o = (py - cam_y) * VIEW_W + (px - cam_x);
+      const c = view[o];
+      if (c === 0) continue;
+      if (wl.fog_on !== 0 && fog_hit(wl, px, py)) { view[o] = wl.fog[c]; continue; }
+      let hit = 0;
+      if (wl.band !== 0) {
+        const sx = px - cam_x;
+        hit = band_hit(wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx, wob, wl.dark_w, py, px) ? 1 : 0;
+      }
+      const far = mv === 511 || cover[base + (py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] !== 0;
+      if (!far) { view[o] = hit ? wl.storm[c] : lut ? lut[c] : c; continue; }
+      if (dusk) view[o] = dark[c];
+      else view[o] = BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : hit ? wl.veil_storm[c] : dark[c];
+    }
+  }
+}
+
 const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y1 in picture pixels, cut to the view
 
 // Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it,
@@ -179,7 +205,7 @@ const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y
 // table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's
 // table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
 // A picture of the place next door (the edge peek) is read from the same mask, its tile 0 lying at_x, at_y tiles from the place's own.
-export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots, at_x = 0, at_y = 0) {
+export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots, at_x = 0, at_y = 0, wl = null) {
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;
   const ex0 = Math.max(0, Math.floor(cam_x / EIGHTH));
@@ -189,12 +215,13 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots,
   for (let ey = ey0; ey <= ey1; ey++) {
     for (let ex = ex0; ex <= ex1; ex++) {
       const mv = mask_at(m, ex + 4 * (TILE_OFF + at_x), ey + 4 * (TILE_OFF + at_y));
-      if (mv === 0 && lut === null) continue;
+      if (mv === 0 && lut === null && wl === null) continue;
       eighth_box[0] = Math.max(ex * EIGHTH, cam_x);
       eighth_box[1] = Math.max(ey * EIGHTH, cam_y);
       eighth_box[2] = Math.min(ex * EIGHTH + EIGHTH, cam_x + VIEW_W);
       eighth_box[3] = Math.min(ey * EIGHTH + EIGHTH, cam_y + VIEW_H);
-      eighth_apply(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots);
+      if (wl !== null) eighth_apply_wx(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots, wl);
+      else eighth_apply(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots);
     }
   }
 }

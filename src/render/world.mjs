@@ -21,8 +21,7 @@ import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-
-const NIGHT_SIGHT_D2 = 12;   // the lamp's three tiles and a half, squared and floored: hypot <= 3.5 for whole steps
+import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw } from './weather.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's grid.
 function pixel_inside(place, x, y) {
@@ -141,16 +140,26 @@ function tile_seen(sc, tx, ty) {
   return lamp_sees(sc, tx, ty);
 }
 
-// The lamp alone, without the veil: by day every tile, at night the three tiles and a half round the pawn.
+// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/read-sight.mjs sight_d2).
 function lamp_sees(sc, tx, ty) {
   if (sc.light.lamp === 0) return 1;
   const dx = tx - (sc.g.x + APRON);
   const dy = ty - (sc.g.y + APRON);
-  return dx * dx + dy * dy <= NIGHT_SIGHT_D2 ? 1 : 0;
+  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
+}
+
+// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the veil and the lamp as tile_seen).
+function find_seen(sc, tx, ty) {
+  return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
 function bush_seen(sc, slot) {
-  return tile_seen(sc, sc.lv.feat_x[slot] + APRON, sc.lv.feat_y[slot] + APRON);
+  return find_seen(sc, sc.lv.feat_x[slot] + APRON, sc.lv.feat_y[slot] + APRON);
+}
+
+// The table a thing on tile (tx, ty) is drawn through: the layer's own unless the storm or the fog takes the tile.
+function lit(sc, cam, tx, ty, base) {
+  return wl_sprite_table(sc.wl, tx, ty, cam.x, base);
 }
 
 // One pixel of a mark, picture pixels, if it lies in the view.
@@ -192,10 +201,10 @@ function pawn_draw(view, art, g, cam, lut, walk, hero_lut, jx) {
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
 
 function creature_seen(sc, x, y) {
-  if (sc.light.lamp === 0) return 1;
+  if (sc.wl.d2 === 0) return 1;
   const dx = x - sc.g.x;
   const dy = y - sc.g.y;
-  return dx * dx + dy * dy <= NIGHT_SIGHT_D2 ? 1 : 0;
+  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
 // The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with her pictures), none by day.
@@ -239,7 +248,7 @@ function extra_feats(sc) {
     if (lv.feat_kind[s] !== FEAT_SLAB) continue;
     const x = slab_x_now(game_here(sc.g).slab, s, lv.feat_x[s]);
     const y = slab_y_now(game_here(sc.g).slab, s, lv.feat_y[s]);
-    if (tile_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, s);
+    if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, s);
   }
 }
 
@@ -247,7 +256,7 @@ function extra_feats(sc) {
 function extra_fruit(sc) {
   const f = game_here(sc.g).fruit;
   for (let i = 0; i < f.n; i++) {
-    const sees = f.put[i] === 1 ? lamp_sees(sc, f.x[i] + APRON, f.y[i] + APRON) : tile_seen(sc, f.x[i] + APRON, f.y[i] + APRON);
+    const sees = f.put[i] === 1 ? lamp_sees(sc, f.x[i] + APRON, f.y[i] + APRON) && wl_sees(sc.wl, f.x[i] + APRON, f.y[i] + APRON) : find_seen(sc, f.x[i] + APRON, f.y[i] + APRON);
     if (sees) extra_add(f.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
   }
 }
@@ -275,20 +284,20 @@ function extra_draw(view, art, cam, sc, slot) {
   else if (slot <= FRUIT_SLOT) fruit_draw(view, art, cam, sc, FRUIT_SLOT - slot);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
-  else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);
+  else bush_draw(view, art, lv, sc.g, slot, cam, lit(sc, cam, lv.feat_x[slot] + APRON, lv.feat_y[slot] + APRON, sc.light.art));
 }
 
 // Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and 14 px below its tile's corner.
 function fruit_draw(view, art, cam, sc, i) {
   const f = game_here(sc.g).fruit;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (f.x[i] + APRON) * TILE + FRUIT_GROUND_DX, (f.y[i] + APRON) * TILE + FRUIT_GROUND_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, sc.light.art);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (f.x[i] + APRON) * TILE + FRUIT_GROUND_DX, (f.y[i] + APRON) * TILE + FRUIT_GROUND_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lit(sc, cam, f.x[i] + APRON, f.y[i] + APRON, sc.light.art));
 }
 
 // Slab `slot` of the place's list, where it lies now.
 function slab_here_draw(view, cam, sc, slot) {
   const x = slab_x_now(game_here(sc.g).slab, slot, sc.lv.feat_x[slot]);
   const y = slab_y_now(game_here(sc.g).slab, slot, sc.lv.feat_y[slot]);
-  slab_draw(view, sc.hold_art, cam, x, y, sc.light.prop);
+  slab_draw(view, sc.hold_art, cam, x, y, lit(sc, cam, x + APRON, y + APRON, sc.light.prop));
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
@@ -302,7 +311,8 @@ function extra_flush(view, art, cam, sc, limit) {
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(view, w, set, cam, sc, k) {
   if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) return;
-  const lut = set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop;
+  const base = set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop;
+  const lut = lit(sc, cam, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE), base);
   set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, lut);
 }
 
@@ -325,7 +335,7 @@ function crowns_draw(view, w, set, cam, sc) {
   for (let i = 0; i < w.crown_n; i++) {
     // the crowns, seen in the dark too: the reference tests the veil alone
     if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE))) continue;
-    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, sc.light.crown);
+    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, cut, lit(sc, cam, Math.floor(w.crown_x[i] / TILE), Math.floor(w.crown_y[i] / TILE), sc.light.crown));
   }
 }
 
@@ -338,7 +348,7 @@ function over_draw(view, art, cam, sc) {
   }
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(g).pod.n; i++) {
-    if (tile_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, sc.light.art);
+    if (find_seen(sc, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON)) pod_draw(view, sc.hold_art, g, i, cam, lit(sc, cam, game_here(g).pod.x[i] + APRON, game_here(g).pod.y[i] + APRON, sc.light.art));
   }
   if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
@@ -369,10 +379,27 @@ export function world_draw(view, w, set, art, cam, sc) {
   const L = sc.light;
   cut.cx = (sc.g.x + APRON) * TILE + (TILE >> 1);
   cut.cy = (sc.g.y + APRON) * TILE + (TILE >> 1);
+  const wl = weather_light(sc);
   ground_draw(view, w.place, sc.lv, set, cam.x, cam.y);
-  veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots);
+  if (wl.overcast !== 0) veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, wl.storm, wl.veil_storm, 1, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);
+  else veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);
   light_lamp(view, L, cam.x, cam.y, cut.cx, cut.cy);
   sprites_draw(view, w, set, art, cam, sc);
   crowns_draw(view, w, set, cam, sc);
   over_draw(view, art, cam, sc);
+  weather_over(view, sc, cam);
+}
+
+// The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
+function weather_light(sc) {
+  if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
+  wl_set(sc.wl, sc.g, sc.light.level);
+  return sc.wl;
+}
+
+// Over everything, in screen space: the rain, then the fog's puffs, as the page draws them last.
+function weather_over(view, sc, cam) {
+  if (sc.wart === undefined || sc.wart === null) return;
+  if (sc.wl.rain !== 0) rain_draw(view, sc.wart, sc.now, sc.motion);
+  if (sc.wl.puffs !== 0) puffs_draw(view, sc.wart, sc.wl, cut.cx - cam.x, cut.cy - cam.y, sc.now, sc.motion);
 }

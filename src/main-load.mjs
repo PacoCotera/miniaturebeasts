@@ -17,6 +17,7 @@ import { faceart_load, FACEART_OK } from './store/faceart.mjs';   // the part-of
 import { cardart_load, CARDART_OK } from './store/cardart.mjs';   // the dusk, night and dawn cards
 import { CARD_NAMES } from './data/cards.mjs';
 import { fxart_load, FXART_OK } from './store/fxart.mjs';   // the effects' glint and icons
+import { weatherart_load, WEATHERART_OK } from './store/weatherart.mjs';
 import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { SET_SEEDS, SET_LAND_DIR } from './data/sets.mjs';
 import { MAP_CELLS } from './data/expedition.mjs';
@@ -100,6 +101,9 @@ export async function load_files(loaded, scene, prog) {
   const fxa = fxart_load(await platform_fetch_json(BAKED + 'fx-art.json'));   // the find glint and the supplies' icons for the effects
   if (fxa.err !== FXART_OK) throw new Error('the effects art is not whole (code ' + fxa.err + ')');
   loaded.fxart = fxa;
+  const wart = weatherart_load(await platform_fetch_json(BAKED + 'weather-art.json'));   // the rain, the bolt, the fog's mark and the puffs
+  if (wart.err !== WEATHERART_OK) throw new Error('the weather art is not whole (code ' + wart.err + ')');
+  scene.wart = wart;
   at(prog, 'hold art');
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');
