@@ -8,6 +8,7 @@ import {
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
+import { dark_check } from './dark.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -68,5 +69,6 @@ export function map_step(g, w, dir) {
   strike_tick_map(g);
   map_sweep(g, to);
   strike_roll(g, 0);
+  dark_check(g, w.lv[slot], 1);   // the last plate lost on this step: the Probe goes dark where he now stands
   game_emit(g, EV_MAP_STEP, from, to);
 }

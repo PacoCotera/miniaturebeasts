@@ -86,7 +86,7 @@ test('a stray finds nothing when he stepped off, took shelter, left, has no plat
     (g) => game_set_pos(g, 11, 10),                    // stepped off the tile
     () => {},                                          // the sheltered tile (lv)
     (g) => { g.strike.stray_scope = SCOPE_MAP; },      // aimed at the map, now in a place
-    (g) => { g.dock.exp_shield = 0; },                 // no plates: the dark Probe
+    (g) => { g.dock.exp_shield = 0; g.strike.dark = 1; },   // no plates: the dark Probe
   ];
   for (let k = 0; k < cases.length; k++) {
     const g = stormy();
@@ -189,8 +189,10 @@ test('the stray roll needs the warned pass, no stray waiting, plates, the level,
   assert.equal(rolled(g, at + 24, 2000), -1);       // expedition 1 takes one hit at most
   g.exp_n = 2;
   g.dock.exp_shield = 0;
-  assert.equal(rolled(g, at + 24, 2000), -1);       // no plates
+  g.strike.dark = 1;
+  assert.equal(rolled(g, at + 24, 2000), -1);       // dark: no plates
   g.dock.exp_shield = 3;
+  g.strike.dark = 0;
   g.weather.band_on = 0;
   assert.equal(rolled(g, at + 24, 2000), -1);       // no storm
   weather_band_set(g.weather, 4, 1, 0);

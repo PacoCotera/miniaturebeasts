@@ -17,6 +17,7 @@ import {
   dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_trips_handed, dock_mibi_find, dock_carried_find, dock_known_has, dock_out_fill,
 } from '../state/dock.mjs';
 import { dock_take_returned } from './dock-return.mjs';
+import { dark_relight } from './dark.mjs';
 
 // An expedition is under way on the reach view or in a place (the reference's S.exp); the start map and the sealed screen have none.
 export function dock_on_exp(g) {
@@ -124,6 +125,7 @@ function probe_plates(g, inn) {
   let shield = d.exp_shield > inn.probe_shield ? d.exp_shield : inn.probe_shield;
   if (shield > smax) shield = smax;
   dock_set_exp_shield(d, shield);
+  dark_relight(g);   // docked mid-expedition the cradle mends the plates: a dark Probe lights again (its pods stay fallen)
   return shield;
 }
 

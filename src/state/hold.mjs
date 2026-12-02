@@ -126,6 +126,14 @@ export function hold_clear(h) {
 }
 
 
+// The Probe went dark: the three supplies and the pods in the case are gone (the pods fell, the supplies are lost); the satchel's
+// samples stay until the expedition ends (the reference's goDark clears
+// cargo.e, .d, .s and the pods, and only the end's `S.hold = null` takes the samples).
+export function hold_lose(h) {
+  h.mat.fill(0);
+  h.pod_n = 0;
+}
+
 // A sample joins the end of its kind's run, or the end of the list when its kind is new. `id` is the reference's sample id, fixed at the find.
 export function hold_sample_put(h, item, from, id) {
   let at = h.sample_n;

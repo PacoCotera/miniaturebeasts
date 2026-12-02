@@ -23,7 +23,7 @@ import { type_clean, type_clip, type_w } from './type.mjs';
 import { HUD_SUPPLY2, HUD_SUPPLY2_AT } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_PAGES } from '../data/log-words.mjs';
-import { tabs_show, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
+import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
@@ -195,6 +195,7 @@ export function cargo_hide() {
   for (let i = 0; i < MAT_COUNT; i++) all.push(obj.supply_icon[i], obj.supply_count[i]);
   for (let i = 0; i < SATCHEL; i++) all.push(obj.sample_word[i], obj.sample_count[i]);
   for (let i = 0; i < all.length; i++) lv.obj_set_pos(all[i], 0, SCREEN_H);
+  tabs_hide();
   topbar_put(obj.top, SCREEN_H);
   lv.obj_set_pos(obj.day.img, 0, SCREEN_H);
 }

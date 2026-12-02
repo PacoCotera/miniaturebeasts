@@ -42,6 +42,25 @@ export function strike_plates_max(g) {
   return g.dock.exp_smax;
 }
 
+// Is the Probe dark (its last plate is gone and no cradle has mended it)?
+export function strike_dark(s) {
+  return s.dark;
+}
+
+// What going dark cost: the pods that fell, and each supply lost by MAT_*.
+export function strike_cost_pods(s) {
+  return s.dark_pods;
+}
+
+export function strike_cost_mat(s, k) {
+  return s.dark_mat[k];
+}
+
+// Does the cell hold a skull: the pods that fell lie in its place?
+export function strike_skull_at(s, cell) {
+  return (s.skull[cell >> 3] >> (cell & 7)) & 1;
+}
+
 // The plate last lost: its place in the bar (-1 for none on this expedition) and the press count it went at.
 export function strike_plate_lost(s) {
   return s.lost_i;

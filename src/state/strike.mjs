@@ -5,6 +5,7 @@
 // (state/pieces.mjs). Reads are state/read-strike.mjs. Each field has one writer, named beside it. Everything is whole numbers.
 import { HIT_NEVER, PLATE_NONE, SCOPE_MAP } from '../data/strike.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAT_COUNT } from '../data/hold.mjs';
 
 export function strike_new() {
   return {
@@ -28,6 +29,17 @@ export function strike_new() {
     hits: 0,                // writer: strike_hit_set, strike_clear. The hits of this expedition.
     lost_i: PLATE_NONE,     // writer: strike_hit_set, strike_clear. The plate last lost (its place in the bar), -1 for none.
     lost_press: 0,          // writer: strike_hit_set. The press count when it was lost, for the top bar's blink.
+    // The Probe gone dark (the reference's ex.dark and ex.darkRep) and the skulls. They live here, with the hits, because the
+    // last plate lost is what makes both; the weather's marks are the storm's
+    // and the map's masks are what he has seen, and neither is where the Probe broke.
+    dark: 0,                // writer: strike_dark_set. 1 while the Probe is dark: it takes nothing, is struck by nothing and calls nothing.
+    // writer: strike_cost_set, strike_clear. The pods that fell where it went dark (the break card's "lies where it broke").
+    dark_pods: 0,        
+    // writer: strike_cost_set, strike_clear. The supplies lost, by MAT_*: the break card's "Lost: ...".
+    dark_mat: new Uint8Array(MAT_COUNT),
+    // writer: strike_skull_set, strike_skull_clear. 1 on a cell whose place holds the pods that fell; the map draws it, and the
+    // arrival there clears it.
+    skull: new Uint8Array((MAP_CELLS + 7) >> 3),   // one bit a cell (a byte a cell would cost 323 bytes of RAM, a bit 41)
   };
 }
 
@@ -41,6 +53,31 @@ export function strike_clear(s) {
   s.hits = 0;
   s.lost_i = PLATE_NONE;
   s.lost_press = 0;
+  s.dark = 0;
+  s.dark_pods = 0;
+  s.dark_mat.fill(0);
+}
+
+// The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's darkRep does: the pods
+// stay fallen.
+export function strike_dark_set(s, v) {
+  s.dark = v;
+}
+
+// What going dark cost: the pods that fell and the three supplies lost (e, d, s).
+export function strike_cost_set(s, pods, e, d, m) {
+  s.dark_pods = pods;
+  s.dark_mat[0] = e;
+  s.dark_mat[1] = d;
+  s.dark_mat[2] = m;
+}
+
+export function strike_skull_set(s, cell) {
+  s.skull[cell >> 3] |= 1 << (cell & 7);
+}
+
+export function strike_skull_clear(s, cell) {
+  s.skull[cell >> 3] &= ~(1 << (cell & 7));
 }
 
 export function strike_stray_set(s, at, scope, cell, x, y) {

@@ -7,8 +7,9 @@
 //   strike_land_place   rules/press.mjs, before the creatures' turn: a place's warned strike lands, charges a stone, lifts its square.
 //   strike_draw_place   rules/press.mjs, after the creatures' turn: under rain a warned strike may be drawn for the next action.
 //   strike_roll         last, on the map and in a place: the stray for the next action.
-// A Probe with no plates left reads as the reference's dark Probe (no strike lands on it, no stray is rolled): rewrite-weather-dark-1 gives
-// it the dark itself. Whole numbers all the way: a share is the draw under ceil(share * 2^32) (data/strike.mjs). Writes only through
+// A dark Probe (state/strike.mjs `dark`, set by rules/dark.mjs at the end of the action that took the last plate) is struck by no
+// stray and rolls none. Whole numbers all the way: a share is the draw under ceil(share * 2^32) (data/strike.mjs). Writes only
+// through
 // state/; marks through weather_mark, the lit cell through game_map_reveal.
 import { MAP_W, MAP_H, PLACE_RECS } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -40,7 +41,7 @@ export function strike_set_out(g) {
   for (let c = 0; c < PLACE_RECS; c++) piece_struck_clear(game_place(g, c).piece);
 }
 
-// The plates he has left; none reads as the reference's dark Probe.
+// The plates he has left.
 function plates(g) {
   return g.dock.exp_shield;
 }
@@ -80,7 +81,7 @@ export function strike_land_stray(g, lv, on_map) {
 function stray_hits(g, lv, on_map) {
   const s = g.strike;
   const scope = on_map !== 0 ? SCOPE_MAP : SCOPE_PLACE;
-  if (s.stray_scope !== scope || s.stray_cell !== g.cell || plates(g) <= 0) return 0;
+  if (s.stray_scope !== scope || s.stray_cell !== g.cell || s.dark !== 0) return 0;
   if (scope === SCOPE_PLACE && stray_tile_safe(g, lv) !== 0) return 0;
   return weather_rain(g.weather, g.cell % MAP_W) && weather_in_bank(g.weather, g.cr_acts, g.cell) === 0 ? 1 : 0;
 }
@@ -235,7 +236,7 @@ function roll_quiet(g) {
 // map). `in_place` 0 on the map and on a crossing.
 export function strike_roll(g, in_place) {
   const s = g.strike;
-  if (s.stray_on !== 0 || plates(g) <= 0 || s.pass_warned === 0 || roll_quiet(g) !== 0) return;
+  if (s.stray_on !== 0 || s.dark !== 0 || s.pass_warned === 0 || roll_quiet(g) !== 0) return;
   const lvl = weather_level(g.weather, g.cell % MAP_W);
   if (lvl < STRAY_LEVEL_MIN || weather_in_bank(g.weather, g.cr_acts, g.cell) !== 0) return;
   if (dice_draw_isii(g.trip.seed, 'stray', g.exp_n, g.cr_acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;

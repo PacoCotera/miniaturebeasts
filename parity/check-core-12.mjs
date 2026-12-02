@@ -16,10 +16,12 @@ import { status_new } from '../src/rules/status.mjs';
 import { lines_middle, lines_message, lines_check } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../src/data/walk.mjs';
-import { PHASE_PLACE, MAP_W } from '../src/data/expedition.mjs';
+import { PHASE_PLACE, MAP_W, MAP_CELLS } from '../src/data/expedition.mjs';
+import { strike_skull_at } from '../src/state/read-strike.mjs';
 import { weather_level } from '../src/state/read-weather.mjs';
 import { weather_band_gone, weather_bank_set, weather_band_set, weather_clear, weather_trip_set } from '../src/state/weather.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
+import { dock_set_exp_shield } from '../src/state/dock.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
@@ -51,6 +53,8 @@ if (doc.storm_here) {   // the recording's head says the band stands over him (S
   weather_band_set(g.weather, (g.cell % MAP_W) - 2.4, 1, 0);
   if (g.strike) g.strike.hit_at = -99;
 }
+if (doc.one_plate) dock_set_exp_shield(g.dock, 1);
+if (doc.no_plate) dock_set_exp_shield(g.dock, 0);   // NO_PLATE=1: none left at the start   // the recording's head says one plate was left at the start (ONE_PLATE=1)
 
 const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb && !c.visit && !c.visitor;
 const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_EDGE : word === 'rim' ? WHY_RIM : word.startsWith('blocked') ? WHY_BLOCKED : -1);
@@ -113,7 +117,7 @@ function compare(at, s, base, key) {
   expedition_status(st, g, w);
   const land = WORD_LAND_NAME[w.realm.land[g.cell]];
   same('check label', at, s.ok, lines_check(st));
-  same('bottom line', at, strip_day(s.mid, land), lines_middle(st, land)[0]);
+  same('bottom line', at, (s.sk && s.sk.dark ? 'Probe dark · ' : '') + strip_day(s.mid, land), lines_middle(st, land)[0]);   // a dark Probe's middle starts "Probe dark" (:6211); the recording holds the line before it
   same('message', at, s.msg, lines_message(st, land));
 }
 
@@ -181,6 +185,11 @@ function compare_sk(at, s) {
   same_wx('sk pass warned', at, s.sk.pass, k.pass_warned);
   same_wx('sk last hit', at, s.sk.hitAt, k.hit_at);
   same_wx('sk hits', at, s.sk.hits, k.hits);
+  if (s.sk.dark === undefined) return;   // recorded since rewrite-weather-dark-2
+  const MAT_WORD = [' Energy', ' Data', ' Essence'];
+  same_wx('sk dark', at, s.sk.dark, k.dark);
+  same_wx('sk cost', at, s.sk.rep, k.dark ? [k.dark_pods, [0, 1, 2].filter((i) => k.dark_mat[i] > 0).map((i) => k.dark_mat[i] + MAT_WORD[i])] : null);
+  same_wx('sk skulls', at, s.sk.skulls, Array.from({ length: MAP_CELLS }, (_, i) => (strike_skull_at(k, i) ? i : -1)).filter((i) => i >= 0));
 }
 
 const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };

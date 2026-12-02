@@ -121,6 +121,11 @@ export function dock_set_out(d, shield, smax) {
 }
 
 // The Station mended the expedition's Shield.
+// The expedition broke: the Probe has no plates between expeditions until the cradle mends it (the reference's `S.shield = 0`).
+export function dock_set_shield(d, shield) {
+  d.shield = shield;
+}
+
 export function dock_set_exp_shield(d, shield) {
   d.exp_shield = shield;
 }

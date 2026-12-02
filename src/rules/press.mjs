@@ -4,7 +4,8 @@ import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { walk_press } from './walk.mjs';
 import { call_press } from './call.mjs';
-import { finds_confirm } from './finds.mjs';
+import { finds_confirm, finds_action } from './finds.mjs';
+import { dark_check, dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
@@ -24,6 +25,8 @@ export function press_action(g, lv, action, w = null, names = null) {   // w: th
 }
 
 function action_run(g, lv, action, w) {
+  // a dark Probe: what needs it is refused here, once, whatever the rule
+  if (dark_refuses(g, action, action === ACT_CONFIRM ? finds_action(g, lv, w) : -1) !== 0) { dark_refuse(g, 0); return; }
   if (action === ACT_UP) walk_press(g, lv, DIR_UP);
   else if (action === ACT_DOWN) walk_press(g, lv, DIR_DOWN);
   else if (action === ACT_LEFT) walk_press(g, lv, DIR_LEFT);
@@ -42,4 +45,5 @@ function act_turn(g, lv, night, w, names) {
   }
   strike_draw_place(g, lv);
   strike_roll(g, 1);
+  dark_check(g, lv, 0);   // no plates left at the end of the action: the Probe goes dark where he stands
 }

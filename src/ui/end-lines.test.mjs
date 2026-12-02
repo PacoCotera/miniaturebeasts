@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { end_lines_hint, end_lines_preview, end_lines_gave, end_lines_outcome, end_lines_tally_word, end_lines_hold, end_lines_turn } from './end-lines.mjs';
-import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_WAITED } from '../data/end.mjs';
+import { END_NOTHING, END_FULL, END_EMPTY, END_SEAL, END_NIGHT, REP_SEALED, REP_WAITED, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
+
 
 test('where the start lies: by the way in a place, by the cells on the map', () => {
   assert.equal(end_lines_hint(3, 0), 'Start · east');
@@ -30,11 +31,21 @@ test('the sealed screen says what the days gave and what the crate holds', () =>
   assert.equal(end_lines_gave({ days: 1, places: 3, habits: 0 }), '1 day · 3 places walked');
   assert.equal(end_lines_gave({ days: 2, places: 1, habits: 1 }), '2 days · 1 place walked · 1 habit noted');
   const out = { head: '', gave: '', lines: [] };
-  end_lines_outcome({ kind: REP_SEALED, n: 1, days: 1, places: 1, habits: 0, tier: 1, data: 0, acts: 1 }, 1, out);
+  end_lines_outcome({ kind: REP_SEALED, n: 1, days: 1, places: 1, habits: 0, tier: 1, data: 0, acts: 1 }, 1, out, null);
   assert.equal(out.head, 'Sealed');
   assert.deepEqual(out.lines, ['Expedition 1 · one pod and supplies', '+0 Data · starter place · 1 creature act']);
-  end_lines_outcome({ kind: REP_WAITED, n: 1, days: 1, places: 0, habits: 0, tier: 0, data: 0, acts: 0 }, 0, out);
+  end_lines_outcome({ kind: REP_WAITED, n: 1, days: 1, places: 0, habits: 0, tier: 0, data: 0, acts: 0 }, 0, out, null);
   assert.equal(out.head, 'Nothing explored');
+  // the break's card, letter for letter (index.html :7375-7378)
+  const rep = { kind: REP_BREAK, n: 1, days: 1, places: 2, habits: 0, tier: 1, data: 0, acts: 0 };
+  end_lines_outcome(rep, 0, out, { dark_pods: 2, dark_mat: [3, 0, 2] });
+  assert.equal(out.head, 'The Probe broke');
+  assert.equal(out.gave, '');
+  assert.deepEqual(out.lines, ['Two pods lie where it broke.', 'Lost: 3 Energy, 2 Essence', 'Docking mends the Probe for free.']);
+  end_lines_outcome(rep, 0, out, { dark_pods: 1, dark_mat: [0, 0, 0] });
+  assert.deepEqual(out.lines, ['One pod lies where it broke.', 'Lost: nothing', 'Docking mends the Probe for free.']);
+  end_lines_outcome({ ...rep, kind: REP_BREAK_WAITED }, 0, out, { dark_pods: 0, dark_mat: [0, 1, 0] });
+  assert.deepEqual(out.lines, ['Nothing was in the hold.', 'Lost: 1 Data', 'Docking mends the Probe for free.']);
   assert.equal(end_lines_hold(0, ' and ', 'supplies'), 'supplies');
   assert.equal(end_lines_tally_word(0, 1), 'pod');
   assert.equal(end_lines_tally_word(2, 0), 'pages');

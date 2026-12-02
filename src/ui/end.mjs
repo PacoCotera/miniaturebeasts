@@ -5,7 +5,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
-import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../data/end.mjs';
+import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
 import {
   WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU,
 } from '../data/end-words.mjs';
@@ -22,7 +22,7 @@ import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT } from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
-  bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
+  bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_CORAL, COL_PEACH, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_sealed } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -30,6 +30,7 @@ import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { put, cargo_line_set } from './cargo.mjs';
 
 const LINE_N = 10;
+const BREAK_LINE = [COL_BONE, COL_PEACH, COL_AMBER];   // the break's lines: the pods, what was lost, what docking does
 const WRAP = 350;         // the panel's room for words, in pixels
 const SEALED_ROOM = 410;  // every line of the sealed screen is clipped at 410 px
 
@@ -245,18 +246,25 @@ export function sealed_show(view, hart, g, st) {
   topbar_sealed(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(g, st), g.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(g, st);
-  end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome);
+  end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome, g.strike);
+  const broke = rep.kind === REP_BREAK || rep.kind === REP_BREAK_WAITED;
   let y = 46;
-  say(obj.why, WORD_WHY_ENDED, y);
-  y += 24;
-  if (outcome.gave !== '') { say(obj.gave, outcome.gave, y); y += 24; }
-  y += 4;
+  if (!broke) {   // a break's card has neither "You ended the expedition." nor the days given
+    say(obj.why, WORD_WHY_ENDED, y);
+    y += 24;
+    if (outcome.gave !== '') { say(obj.gave, outcome.gave, y); y += 24; }
+    y += 4;
+  }
   put(obj.head, type_clip(type_clean(outcome.head), SEALED_ROOM, 3), 22, y);
-  label_colour(obj.head, rep.kind === REP_KEPT ? COL_AMBER : COL_BONE);
+  label_colour(obj.head, broke ? COL_CORAL : (rep.kind === REP_KEPT ? COL_AMBER : COL_BONE));
   y += 34;
-  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) { say(obj.text[i], outcome.lines[i], y); y += 24; }
+  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) {
+    say(obj.text[i], outcome.lines[i], y);
+    label_colour(obj.text[i], broke ? BREAK_LINE[i] : COL_FOG);   // the break's three lines are bone, peach and amber
+    y += 24;
+  }
   y += rep.kind === REP_SEALED && outcome.lines.length < 2 ? 2 : (rep.kind === REP_SEALED ? 0 : 10);
-  const none = (rep.kind === REP_EMPTY || rep.kind === REP_WAITED) && g.bay.n < BAY;
+  const none = (rep.kind === REP_EMPTY || rep.kind === REP_WAITED || rep.kind === REP_BREAK_WAITED) && g.bay.n < BAY;
   if (g.bay.n > 0 || none) {
     for (let i = 0; i < BAY; i++) crate_show(view, hart, g, i, 24 + i * 140, y, none && i === g.bay.n);
     y += 84;
@@ -267,7 +275,8 @@ export function sealed_show(view, hart, g, st) {
     say(obj.station, end_lines_station(), y);
     y += 34;
   } else y += 10;
-  if (rep.kind !== REP_WAITED) {   // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
+  // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
+  if (rep.kind !== REP_WAITED && rep.kind !== REP_BREAK_WAITED) {
     say(obj.turn_head, end_lines_turn_head(), y);
     say(obj.turn, end_lines_turn(g.days), y + 22);
   }

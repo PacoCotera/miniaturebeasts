@@ -140,6 +140,19 @@ test('a record of format 10 is brought to format 11: no marked cell is kept apar
   assert.deepEqual([again.wx_kept_n, again.wx_kept[0], again.wx_kept[1]], [2, 9, 4]);
 });
 
+test('a record of format 12 is brought to format 13: not dark, nothing lost, no skull', () => {
+  const doc = JSON.parse(codec_write(save_new()));
+  for (const k of Object.keys(doc)) if (k.startsWith('sk_dark') || k === 'sk_skull') delete doc[k];
+  doc.format = 12;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  assert.equal(back.record.format, SAVE_FORMAT);
+  const r = back.record;
+  assert.deepEqual([r.sk_dark, r.sk_dark_pods, r.sk_dark_e, r.sk_dark_d, r.sk_dark_s], [0, 0, 0, 0, 0]);
+  assert.ok(r.sk_skull.length > 0);
+  assert.equal(r.sk_skull.every((v) => v === 0), true);
+});
+
 test('a record of format 11 is brought to format 12: nothing waits, no hit, the last hit at -99, no stone struck', () => {
   const doc = JSON.parse(codec_write(save_new()));
   for (const k of Object.keys(doc)) if (k.startsWith('sk_') || k.startsWith('ss_')) delete doc[k];

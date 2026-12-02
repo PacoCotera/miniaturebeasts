@@ -10,6 +10,9 @@ export const END_EMPTY = 1;
 export const END_FULL = 2;
 export const END_NIGHT = 3;
 export const END_SEAL = 4;
+// a dark Probe's End (the reference's reason 'break'): nothing is sealed, the hold is emptied, the plates are 0, the card says
+// the Probe broke
+export const END_BREAK = 5;
 
 // What the sealed screen says it did (the report's kind).
 export const REP_NONE = 0;
@@ -17,6 +20,10 @@ export const REP_WAITED = 1;     // "Nothing explored": nothing sealed, the find
 export const REP_SEALED = 2;     // "Sealed": a crate went into the Bay
 export const REP_KEPT = 3;       // "Bay full": the finds stay in the hold, unsealed
 export const REP_EMPTY = 4;      // "An empty crate": an empty walk
+export const REP_BREAK = 5;      // "The Probe broke": a dark Probe's End; the pods lie where it broke, the supplies are lost
+// the same card when nothing was explored (the reference's `waited` with `reason` 'break': the empty crate is drawn, the world's
+// turn is not)
+export const REP_BREAK_WAITED = 6;
 
 // The tally "Brought home": pods, finds and pages count up from 0 in their own stretch of the two seconds (milliseconds; the settle lands at TALLY_MS).
 export const TALLY_N = 3;

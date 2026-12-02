@@ -20,7 +20,9 @@ import { day_spend } from './day.mjs';
 import { weather_set_out } from './weather.mjs';
 import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
+import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach } from '../state/read-sight.mjs';
+import { strike_dark } from '../state/read-strike.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -90,6 +92,7 @@ function arrive(g, w, x, y, dir, along) {
   game_map_been(g, g.cell);
   const first = g.place[slot].entered === 0 ? 1 : 0;
   game_set_entered(g, slot);
+  dark_arrive(g);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(g, w.lv[slot]);
   creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
   turn_arrive(g, w.lv[slot], slot);   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
@@ -181,6 +184,7 @@ function cross_edge(g, w, dir) {
   strike_tick_map(g);
   map_sweep(g, verdict.to);
   strike_roll(g, 0);
+  dark_check(g, w.lv[verdict.slot], 1);   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   arrive(g, w, verdict.land & 255, verdict.land >> 8, dir, along);
   game_emit(g, EV_CROSSED, from, g.cell);
 }
@@ -189,6 +193,7 @@ function cross_edge(g, w, dir) {
 export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
+  out.dark = g.phase === PHASE_MAP ? strike_dark(g.strike) : 0;   // the start map is before any expedition; a place's fill sets its own
   if (g.phase === PHASE_PLACE) {
     status_fill(out, g, w.lv[g.slot], w);
     out.phase = g.phase;
@@ -211,6 +216,15 @@ export function expedition_press(g, w, action) {
   screen_press(g, w, action);
 }
 
+// A press on the reach view that is not a step: a Call a dark Probe refuses, or the check button going into the place.
+function map_other(g, w, action) {
+  if (dark_refuses(g, action, -1) !== 0) { dark_refuse(g, 1); return; }
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  if (action === ACT_CONFIRM) go_in(g, w);
+}
+
 function screen_press(g, w, action) {
   if (g.phase === PHASE_START) {
     game_events_clear(g);
@@ -222,11 +236,8 @@ function screen_press(g, w, action) {
   }
   if (g.phase === PHASE_MAP) {
     const dir = dir_of(action);
-    if (dir >= 0) { map_step(g, w, dir); return; }
-    game_events_clear(g);
-    game_msg_clear(g);
-    game_count_press(g);
-    if (action === ACT_CONFIRM) go_in(g, w);
+    if (dir >= 0) map_step(g, w, dir);
+    else map_other(g, w, action);
     return;
   }
   const dir = dir_of(action);

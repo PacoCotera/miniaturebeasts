@@ -3,7 +3,7 @@
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS,
+  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, TALLY_N, TALLY_MS,
   TALLY_FROM, TALLY_TO, GROUND_TIER,
 } from '../data/end.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
@@ -13,6 +13,7 @@ import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_ph
 import { GS_NONE } from '../data/hold.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
+import { dock_set_shield } from '../state/dock.mjs';
 import { free_around } from './night.mjs';
 import { end_can_send, end_places, end_hold_empty, end_sleeper, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
 
@@ -113,6 +114,22 @@ function sleeper_home(g) {
   if (at >= 0) night_home_set(g.night, g.hold.pod_loika[at]);
 }
 
+// A dark Probe's End (the reference's endExpedition('break'), :3887-3905): what was in the hold was lost where it went dark (the
+// pods lie on the ground, the supplies are gone) and the samples go with the rest
+// of the hold; the plates between expeditions are 0 until the cradle mends the Probe.
+function break_end(g, branch) {
+  if (branch !== END_BREAK) return;
+  hold_clear(g.hold);
+  dock_set_shield(g.dock, 0);
+}
+
+// What the card says: for a dark Probe's End the break's (its waited form when nothing was explored), else the kind the hold gave
+// (`plain`: REP_WAITED, or REP_EMPTY for an empty walk).
+function report_kind(branch, plain) {
+  if (branch !== END_BREAK) return plain;
+  return plain === REP_WAITED ? REP_BREAK_WAITED : REP_BREAK;
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an empty hold seals none; a full Bay keeps the finds in the hold; else the hold
 // goes into the next place of the Bay as one crate. A Loika's pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
 export function end_run(g, w) {
@@ -129,8 +146,11 @@ export function end_run(g, w) {
   const days = g.days + 1;
   const tier = walk_tier(g, w);
   game_set_phase(g, PHASE_SEALED);
-  if (places === 0 && g.days === 0) {   // nothing explored and no night passed: the world waits, the finds stay in the hold, the expedition's number holds
-    report_set(g.report, REP_WAITED, n, days, places, g.habits, tier, 0, g.moments, -1);
+  break_end(g, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
+  // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's
+  // number holds
+  if (places === 0 && g.days === 0) {
+    report_set(g.report, report_kind(branch, REP_WAITED), n, days, places, g.habits, tier, 0, g.moments, -1);
     trip_met_clear(g.trip);
     game_emit(g, EV_ENDED, branch, -1);
     return branch;
@@ -139,7 +159,7 @@ export function end_run(g, w) {
   if (places > 0) dock_trip_note(g, w, n);   // an expedition that explored is a trip for the Station
   let kind = REP_EMPTY;
   let sealed = -1;
-  if (end_hold_empty(g.hold)) kind = REP_EMPTY;
+  if (end_hold_empty(g.hold)) kind = report_kind(branch, REP_EMPTY);   // after a break the hold is empty: the card is the break's
   else if (g.bay.n >= BAY) {
     kind = REP_KEPT;
     leave_sleeper(g, w);

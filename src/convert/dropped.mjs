@@ -116,7 +116,8 @@ export const DROPPED = [
   ['regions[].map.lastTrail', 3, 'the last trail on the map: step 3'],
   ['regions[].map.svy', 3, 'the survey record of the map: step 3'],
   ['regions[].map.svyF', 3, 'the survey record of the map: step 3'],
-  ['regions[].map.skulls', 12, 'cave marks: caves are left out of the first version'],
+  // a skull on a place of the map is carried (convert_strike.mjs conv_skulls)
+  ['regions[].map.skulls (a skull under a cave)', 12, 'caves are left out of the first version'],
   ['seen.tile{} (a key that is not a place cell)', 12, 'a tile row set of a place that is not a cell of the map (caves): left out of the first version'],
   ['seen.walked{} (a key that is not a place cell)', 12, 'a cave\'s explored flag: caves are left out of the first version'],
   ['cells{} (a key that is not a place cell)', 12, 'a cave\'s feature states: caves are left out of the first version'],

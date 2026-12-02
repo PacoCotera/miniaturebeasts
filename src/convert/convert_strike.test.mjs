@@ -67,6 +67,22 @@ test('every place keeps its own warned strike, in the order of the cells', () =>
   assert.deepEqual(unlisted(out), []);
 });
 
+test('the dark Probe, what it cost and the skulls are carried; a skull under a cave stays left out', () => {
+  const s = with_strikes((x) => {
+    x.exp.dark = 1;
+    x.exp.darkRep = { dropped: 2, lost: [{ k: 'e', text: '3 Energy' }, { k: 's', text: '2 Essence' }] };
+    x.regions[0].map.skulls = { 196: 1, 88: '88', 12: 'c:12' };
+  });
+  const out = conv(s);
+  assert.equal(out.err, SAVE_OK);
+  const r = out.record;
+  assert.deepEqual([r.sk_dark, r.sk_dark_pods, r.sk_dark_e, r.sk_dark_d, r.sk_dark_s], [1, 2, 3, 0, 2]);
+  assert.deepEqual([r.sk_skull[196], r.sk_skull[88], r.sk_skull[12]], [1, 1, 0]);
+  assert.deepEqual(unlisted(out), []);
+  for (const f of ['exp.dark', 'exp.darkRep', 'regions[].map.skulls']) assert.equal(out.dropped.some((d) => d.field === f), false, f);
+  assert.equal(out.dropped.some((d) => d.field === 'regions[].map.skulls (a skull under a cave)'), true);
+});
+
 test('a stray of a scope the reference does not have is an error', () => {
   assert.notEqual(conv(with_strikes((s) => { s.exp.stray.scope = 'sky'; })).err, SAVE_OK);
 });

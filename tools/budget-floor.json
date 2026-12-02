@@ -1,5 +1,5 @@
 {
- "total": 2504494,
+ "total": 2504537,
  "rows": {
   "the peek's veil over nine places": 524160,
   "a place's facts x 321": 321000,
@@ -11,7 +11,7 @@
   "the veil of the place in play": 137280,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 32835,
+  "the game record, without its places": 32878,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  },
  "raises": [
@@ -34,6 +34,16 @@
    ],
    "why": "each place keeps its own warned strike until he is back (the reference's live.strike): 8 bytes a cell, 320 cells = 2560 bytes in the game record",
    "commit": "b9e2c6d"
+  },
+  {
+   "before": 2504494,
+   "after": 2504537,
+   "rows": [
+    "the total: 2504494 -> 2504537",
+    "the game record, without its places: 32835 -> 32878"
+   ],
+   "why": "rewrite-weather-dark-2: the dark Probe's record in the game: a skull bit per realm cell (41 bytes), the dark flag, the pods that fell and the three supplies lost (2 bytes more); the byte-per-cell form (323 bytes) was cut to a bit",
+   "commit": "de80073"
   }
  ]
 }

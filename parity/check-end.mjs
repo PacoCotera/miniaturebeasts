@@ -78,7 +78,7 @@ export function check_end(e, g, w, check) {
       check('home', e.home, home);
     }
     const out = { head: '', gave: '', lines: [] };
-    end_lines_outcome(g.report, g.report.sealed >= 0 ? g.bay.pod_n[g.report.sealed] : 0, out);
+    end_lines_outcome(g.report, g.report.sealed >= 0 ? g.bay.pod_n[g.report.sealed] : 0, out, g.strike);
     check('words', true, out.head !== '' && out.gave !== '');
     for (let at = 0; at < g.bay.n; at++) {   // the Case's words for a crate: named and dated by its number, what it holds from the pods first
       check('words', ['Crate ' + e.bay[at].n, 'sealed · day ' + e.bay[at].n], [end_lines_crate_name(g.bay, at), end_lines_crate_when(g.bay, at)]);

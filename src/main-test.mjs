@@ -8,6 +8,10 @@ import { IDK_RETURNED, SP_LOIKA, GS_NONE, HOW_GROUND } from './data/hold.mjs';
 import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
 import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuft_add } from './state/pieces.mjs';
 import { hold_mat_add } from './rules/hold.mjs';
+import { MAP_W } from './data/expedition.mjs';
+import { SCOPE_PLACE } from './data/strike.mjs';
+import { dock_set_out } from './state/dock.mjs';
+import { strike_pass_set, strike_stray_set } from './state/strike.mjs';
 import { lines_goal } from './ui/lines.mjs';
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_is_open } from './ui/log.mjs';
@@ -123,6 +127,18 @@ function bury_tool(ctx, x, y) {
   ctx.redraw();
 }
 
+// One plate left, the band over his column, the pass warned and a stray aimed at his tile for the next action: the next press takes the last
+// plate (the played test of the dark Probe).
+function dark_tool(ctx) {
+  const { game } = ctx.live();
+  dock_set_out(game.dock, 1, 3);
+  weather_clear(game.weather);
+  weather_band_set(game.weather, (game.cell % MAP_W) - 1, 1, 0);
+  strike_pass_set(game.strike, 1);
+  strike_stray_set(game.strike, game.cr_acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
+  ctx.redraw();
+}
+
 // What a place keeps of its pieces, set from the lists of pieces_tool.
 function pieces_set(here, w) {
   const each = (list, put) => { if (list) for (const c of list) put(c); };
@@ -160,6 +176,7 @@ function test_tools(ctx) {
     stand: (list) => stand_tool(ctx, list),
     weather: (w) => weather_tool(ctx, w),
     bury: (x, y) => bury_tool(ctx, x, y),
+    dark: () => dark_tool(ctx),
     pieces: (w) => pieces_tool(ctx, w),
   };
 }

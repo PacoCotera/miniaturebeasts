@@ -9,6 +9,7 @@ import { MID } from './text.mjs';
 import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK } from '../data/codes.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
@@ -41,6 +42,15 @@ function place_line(st, short) {
 
 // The middle of the bottom line, longest form first; the screen takes the first that fits. land: the place's word, lower case ("meadow").
 export function lines_middle(st, land) {
+  const forms = middle_forms(st, land);
+  if (st.dark === 0) return forms;
+  // a dark Probe: "Probe dark · <what it said>", or alone when none of those fits (:6211)
+  const dark = forms.map((c) => WORD_DARK_LINE + (c === '' ? '' : MID + c));
+  dark.push(WORD_DARK_LINE);
+  return dark;
+}
+
+function middle_forms(st, land) {
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;

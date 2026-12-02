@@ -54,7 +54,10 @@ export const EV_READ_MARK = 33;       // a = the supply (MAT_D), b = how much: a
 export const EV_TOOK_TUFT = 34;       // a = the supply (MAT_S), b = how much: a tuft picked up
 export const EV_PRESSED = 35;         // a = the supply (MAT_S), b = how much: fruit pressed on a stone or tree
 export const EV_PLATE_LOST = 36;      // a = the plate that went (its place in the bar, the plates left), b = the most the Shield has: a stray strike hit him
-export const EV_COUNT = 37;
+// a = the pods that fell, b = the supplies lost (how many kinds): the last plate is gone, the Probe goes dark here
+export const EV_DARK = 37;         
+export const EV_DARK_REFUSED = 38;    // a dark Probe was asked for what needs it: the pawn bumps, nothing is spent
+export const EV_COUNT = 39;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -162,4 +165,7 @@ export const MSG_PRESS_LOST = 57;     // "Essence full (20 of 20) · the rest is
 export const MSG_STONE_KEEPS = 58;    // a = the supply that took part (MAT_*): "Your Energy is full (20 of 20) · the stone keeps the rest"
 export const MSG_PLATE_LOST_FIRST = 59;   // the first plate lost on the expedition: the 'shield' sign's own line, "Plate lost · lose them all and the Probe breaks"
 export const MSG_STRUCK_AGAIN = 60;       // a later plate lost: "Struck again · a plate lost"
-export const MSG_COUNT = 61;
+export const MSG_DARK_GOES = 61;      // "The Probe goes dark. Your pods fall here. Walk back to the flag."
+export const MSG_DARK_REFUSE = 62;    // "The Probe is dark · walk back to the flag": a take, a Call or an offer asked of a dark Probe
+export const MSG_SKULL_LIES = 63;     // "The pods you lost lie here": he came down into the place that holds the skull's pods
+export const MSG_COUNT = 64;

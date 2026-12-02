@@ -1,12 +1,12 @@
 // The words of the end of an expedition, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
 // strings out, no LVGL call, so the parity check reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint); the words are data/end-words.mjs's.
-import { END_NOTHING, END_EMPTY, END_FULL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../data/end.mjs';
+import { END_NOTHING, END_EMPTY, END_FULL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
   WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
   WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_HABITS, WORD_SEALED, WORD_EXPEDITION,
-  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS, WORD_MEANWHILE, WORD_WORLD_TURN,
+  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST, WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS, WORD_MEANWHILE, WORD_WORLD_TURN,
 } from '../data/end-words.mjs';
 
 // "Start · north" in a place, "Start · about 3 cells" on the reach view (way 0): where the flag lies.
@@ -35,7 +35,8 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
     else out.push(WORD_FULL_BAY[0], WORD_FULL_BAY[1]);
     return;
   }
-  if (branch === END_EMPTY) return;
+  // the reference's preview of a dark Probe says only "Docking mends the Shield", which is not built (docs/differences.md)
+  if (branch === END_EMPTY || branch === END_BREAK) return;
   const crate = WORD_SEALS[1] + (bay_n + 1) + WORD_SEALS[2] + BAY;
   if (sleeper !== '') out.push(WORD_SLEEP_SEALS[0] + sleeper + WORD_SLEEP_SEALS[1] + end_lines_rest(pods - 1) + crate, WORD_SLEEP_TAIL);
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
@@ -74,12 +75,33 @@ export function end_lines_yield(rep) {
   return WORD_YIELD[0] + rep.data + WORD_YIELD[1] + WORD_TIER[rep.tier] + WORD_YIELD[2] + rep.acts + WORD_YIELD[3] + (rep.acts === 1 ? '' : 's');
 }
 
-// The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns nothing. pods: the pods in the sealed crate (0 when none).
-export function end_lines_outcome(rep, pods, out) {
+// The break's card (:7375-7378): "The Probe broke", how many pods lie where it broke or that the hold was empty, what was lost
+// ("Lost: 3 Energy, 2 Essence", or "Lost: nothing"), and that docking mends it. `s` is the strike
+// record, which still holds what going dark cost. out.lines gets the three lines.
+function end_lines_break(s, out) {
+  out.head = WORD_BROKE;
+  const n = s.dark_pods;
+  if (n > 0) {
+    const num = WORD_NUM_SMALL[n];
+    out.lines.push(num.charAt(0).toUpperCase() + num.slice(1) + (n === 1 ? WORD_BROKE_PODS[0] : WORD_BROKE_PODS[1]));
+  } else out.lines.push(WORD_BROKE_EMPTY);
+  let lost = '';
+  for (let k = 0; k < 3; k++) {
+    if (s.dark_mat[k] > 0) lost += (lost === '' ? '' : WORD_BROKE_LOST[1]) + s.dark_mat[k] + WORD_CRATE_HAS[2 + k];
+  }
+  out.lines.push(WORD_BROKE_LOST[0] + (lost === '' ? WORD_BROKE_LOST[2] : lost), WORD_BROKE_MENDS);
+}
+
+// The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns
+// nothing. pods: the pods in the sealed crate (0 when none). s: the strike record (the break's cost).
+export function end_lines_outcome(rep, pods, out, s) {
   out.lines.length = 0;
   out.head = '';
   out.gave = end_lines_gave(rep);
-  if (rep.kind === REP_WAITED) {
+  if (rep.kind === REP_BREAK || rep.kind === REP_BREAK_WAITED) {
+    out.gave = '';   // the card of a break has no "You ended the expedition" and no days given: those belong to a sent end
+    end_lines_break(s, out);
+  } else if (rep.kind === REP_WAITED) {
     out.head = WORD_NOTHING_EXPLORED;
     out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
   } else if (rep.kind === REP_SEALED) {

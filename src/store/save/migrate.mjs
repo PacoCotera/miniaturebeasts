@@ -124,6 +124,13 @@ export function migrate_10_to_11(rec) {
 // Format 11 to 12 (the strikes): a record of format 11 kept no waiting strike, no hit and no struck stone (the reader has filled them with
 // their start values), which is what a game with no strike had, so nothing changes but the version.
 export function migrate_11_to_12(rec) {
+  rec.format = 12;
+}
+
+// Format 12 to 13 (the dark Probe): a record of format 12 kept no dark flag, no cost and no skull (the reader has filled them
+// with their start values). A Probe it holds with no plates left on an expedition goes
+// dark as the game opens (rules/resume.mjs dark_open), as the reference does. Nothing changes but the version.
+export function migrate_12_to_13(rec) {
   rec.format = SAVE_FORMAT;
 }
 
@@ -138,7 +145,8 @@ const STEPS = [
   [9, migrate_8_to_9],   // no stone, cup or mark has a state, no fresh mark, tuft or warm stone is kept
   [10, migrate_9_to_10],   // a returned pod is buried, none is hidden
   [11, migrate_10_to_11],   // the day keeps no marked cells apart
-  [SAVE_FORMAT, migrate_11_to_12],   // no strike waits, none has hit, no stone is struck
+  [12, migrate_11_to_12],   // no strike waits, none has hit, no stone is struck
+  [SAVE_FORMAT, migrate_12_to_13],   // the Probe is not dark, nothing was lost, no skull lies on the map
 ];
 
 export function migrate_up(format, rec) {

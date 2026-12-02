@@ -14,6 +14,7 @@ import { lines_apply } from './lines.mjs';
 import { fit_load } from './fit.mjs';
 import { stand_on } from './stand.mjs';
 import { names_order, names_replay } from './loika-names.mjs';
+import { dark_open } from './dark.mjs';
 
 
 // The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so the game stands in each of them in turn and ends where it began.
@@ -68,5 +69,6 @@ export function resume_open(rec, g, w) {
   if (rec.play_on === 0) make_old_places(g, w);
   pods_settle(g);
   resume_land(g, w);
+  dark_open(g, w);   // an expedition with no plates that is not dark goes dark as it opens (:8194)
   return SAVE_OK;
 }

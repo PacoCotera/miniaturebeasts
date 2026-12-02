@@ -61,6 +61,13 @@ export const WORD_NOTHING_EXPLORED = 'Nothing explored';
 export const WORD_WORLD_WAITS = ['The world waits · nothing is sealed.', 'Your finds stay in the hold.'];
 export const WORD_BAY_FULL = ['Bay full', 'Your finds stay in the hold, unsealed.', 'A break would lose them.'];
 export const WORD_EMPTY_CRATE = 'An empty crate';
+// The break's card (index.html :7375-7378): "One pod lies where it broke." / "Two pods lie where it broke.", or the empty hold;
+// "Lost: 3 Energy, 2 Essence" or "Lost: nothing".
+export const WORD_BROKE = 'The Probe broke';
+export const WORD_BROKE_PODS = [' pod lies where it broke.', ' pods lie where it broke.'];
+export const WORD_BROKE_EMPTY = 'Nothing was in the hold.';
+export const WORD_BROKE_LOST = ['Lost: ', ', ', 'nothing'];
+export const WORD_BROKE_MENDS = 'Docking mends the Probe for free.';
 export const WORD_YIELD = ['+', ' Data · ', ' place · ', ' creature act'];   // "+0 Data · starter place · 0 creature acts"
 export const WORD_TIER = ['', 'starter', 'early', 'mid', 'late'];
 export const WORD_CRATES_SEALED = [' crate', ' crates', ' sealed · dock to transfer'];

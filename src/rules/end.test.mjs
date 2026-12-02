@@ -1,7 +1,9 @@
 // Unit tests of the end of an expedition: where it may be ended, what it does with the hold, the tally's count-up, the way back said, and the crate sealed into the Bay. Run: node --test src/rules/end.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { end_can_send, end_branch, end_tally, end_tally_shown, end_far, end_run } from './end.mjs';
+import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown, end_far, end_run } from './end.mjs';
+import { dock_set_shield } from '../state/dock.mjs';
+import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal, evl_new } from '../state/bay.mjs';
@@ -9,7 +11,7 @@ import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
 import {
-  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY,
+  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
 } from '../data/end.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/walk.mjs';
 import { MSG_END_FAR } from '../data/codes.mjs';
@@ -123,4 +125,26 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(d.g.report.kind, REP_KEPT);
   assert.equal(d.g.bay.n, 3);
   assert.equal(d.g.hold.mat[0], 2);
+});
+
+test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (samples too), the plates 0, the card kind by what was explored', () => {
+  const a = started();
+  game_set_entered(a.g, 100);
+  hold_sample_put(a.g.hold, ITEM_TUFT, 0, 0);
+  dock_set_shield(a.g.dock, 3);
+  strike_dark_set(a.g.strike, 1);
+  assert.equal(end_branch(a.g), END_BREAK);
+  assert.equal(end_seals(a.g), 0);
+  end_run(a.g, a.w);
+  assert.equal(a.g.report.kind, REP_BREAK);
+  assert.equal(a.g.bay.n, 0);
+  assert.equal(a.g.hold.sample_n, 0);
+  assert.equal(a.g.dock.shield, 0);
+  assert.equal(a.g.phase, PHASE_SEALED);
+  const b = started();   // nothing explored: the same card, the world does not turn
+  strike_dark_set(b.g.strike, 1);
+  hold_set_mat(b.g.hold, 0, 2);
+  end_run(b.g, b.w);
+  assert.equal(b.g.report.kind, REP_BREAK_WAITED);
+  assert.equal(b.g.hold.mat[0], 0);
 });

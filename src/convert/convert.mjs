@@ -9,7 +9,7 @@ import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elem
 import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
-import { conv_strike } from './convert_strike.mjs';
+import { conv_strike, conv_skulls } from './convert_strike.mjs';
 import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 import { conv_day_hab } from './convert_day.mjs';
@@ -60,7 +60,9 @@ function conv_region(sc, rec, s) {
   map_seen(sc, rec, m.seen || { rev: [], been: [], into: [], walked: {}, tile: {} });
   map_creatures(sc, rec, m.cr);
   map_cells(sc, rec, m.cells || {});
-  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos']);   // lastPos: the weather's anchor (convert_weather.mjs)
+  conv_skulls(sc, rec, m.skulls);
+  // lastPos: the weather's anchor (convert_weather.mjs)
+  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls']);
 }
 
 // Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
@@ -185,7 +187,7 @@ function conv_exp_more(sc, rec, ex, p) {
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }

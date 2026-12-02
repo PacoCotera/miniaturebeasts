@@ -1,4 +1,5 @@
-// The strikes of the expedition in the record and out of it (format 12): the stray, the two warned strikes, the pass's flag, the hits and
+// The strikes of the expedition in the record and out of it (format 12; format 13 adds the dark Probe, what it cost and the
+// skulls, sk_dark*, sk_skull): the stray, the two warned strikes, the pass's flag, the hits and
 // the plate last lost (sk_*), and the stones a warned strike has
 // charged on this expedition (ss_*, one entry each by the place's cell and the stone's number). Like restore-weather.mjs it assigns to the
 // game record's fields through state/'s writers and goes through no rule.
@@ -7,8 +8,10 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { STRUCK_SAVE_MAX, PS_SAVE_MAX } from '../data/strike.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { world_slot } from './world.mjs';
-import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from './strike.mjs';
+import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set, strike_dark_set, strike_cost_set,
+  strike_skull_set } from './strike.mjs';
 import { piece_set_struck } from './pieces.mjs';
+import { strike_skull_at } from './read-strike.mjs';
 
 // The place in the level's list of the stone with the number n, or -1.
 function stone_place(lv, n) {
@@ -31,6 +34,9 @@ export function load_strike(rec, g, w) {
   strike_pass_set(s, rec.sk_pass);
   strike_hit_set(s, rec.sk_hit_at, rec.sk_lost_i, rec.sk_lost_press);
   s.hits = rec.sk_hits;   // strike_hit_set counts one: the saved count is the one kept
+  strike_dark_set(s, rec.sk_dark);
+  strike_cost_set(s, rec.sk_dark_pods, rec.sk_dark_e, rec.sk_dark_d, rec.sk_dark_s);
+  for (let c = 0; c < MAP_CELLS; c++) if (rec.sk_skull[c] !== 0) strike_skull_set(s, c);
   for (let i = 0; i < rec.ss_count; i++) {
     const cell = world_slot(w, rec.ss_cell[i]);
     if (cell < 0) continue;
@@ -116,6 +122,12 @@ export function write_strike(rec, g, w) {
   rec.sk_hits = s.hits;
   rec.sk_lost_i = s.lost_i;
   rec.sk_lost_press = s.lost_press;
+  rec.sk_dark = s.dark;
+  rec.sk_dark_pods = s.dark_pods;
+  rec.sk_dark_e = s.dark_mat[0];
+  rec.sk_dark_d = s.dark_mat[1];
+  rec.sk_dark_s = s.dark_mat[2];
+  for (let c = 0; c < MAP_CELLS; c++) rec.sk_skull[c] = strike_skull_at(s, c);
   keep_others(rec, w);
   write_struck(rec, g, w);
 }

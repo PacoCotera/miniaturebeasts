@@ -90,11 +90,48 @@ function conv_hits(sc, rec, ex) {
   if (others > 0) scan_add(sc, 'exp.stats (all but hits)', others);
 }
 
+const MAT_AT = { e: 0, d: 1, s: 2 };   // the reference's supply keys in the record's order (MAT_E, MAT_D, MAT_S)
+const MAT_FIELD = ['sk_dark_e', 'sk_dark_d', 'sk_dark_s'];
+
+// exp.dark (1 while the Probe is dark) and exp.darkRep ({ dropped, lost: [{ k, text: '<n> <supply>' }] }): the dark flag, the
+// pods that fell and each supply lost.
+function conv_dark(sc, rec, ex) {
+  rec.sk_dark = ex.dark ? 1 : 0;
+  if (ex.darkRep === undefined || ex.darkRep === null) return;
+  const d = ex.darkRep;
+  if (!is_obj(d) || !Array.isArray(d.lost)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  rec.sk_dark_pods = scan_int(sc, d.dropped, 0, 255, 0);
+  for (const l of d.lost) if (!conv_lost(sc, rec, l)) return;
+  scan_keys(sc, 'exp.darkRep', d, ['dropped', 'lost']);
+}
+
+// One supply lost: { k: 'e' | 'd' | 's', text: '<n> <supply>' }. Returns 0 when it is not one (the save is refused).
+function conv_lost(sc, rec, l) {
+  const m = is_obj(l) && typeof l.text === 'string' ? /^([0-9]+) /.exec(l.text) : null;
+  if (!is_obj(l) || MAT_AT[l.k] === undefined || m === null) { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
+  rec[MAT_FIELD[MAT_AT[l.k]]] = scan_int(sc, +m[1], 0, 255, 0);
+  return 1;
+}
+
+// regions[].map.skulls: { <cell>: <the key of the place that holds the pods> } (the key is the cell's own, or 1 in an old save; a
+// cave's key is its own): a skull on a cell whose place holds the pods is a byte on the cell.
+// A skull under a cave stays left out.
+export function conv_skulls(sc, rec, skulls) {
+  if (skulls === undefined || skulls === null) return;
+  if (!is_obj(skulls)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  for (const k of Object.keys(skulls)) {
+    const own = skulls[k] === 1 || String(skulls[k]) === k;
+    if (!/^[0-9]+$/.test(k) || +k >= MAP_CELLS || !own) { scan_add(sc, 'regions[].map.skulls (a skull under a cave)', 1); continue; }
+    rec.sk_skull[+k] = 1;
+  }
+}
+
 // s: the old save after the chain. The keys it takes are named in convert.mjs (exp.live's strike and struck, exp's stray, mstrike,
-// passWarned, hitAt and stats).
+// passWarned, hitAt, stats, dark and darkRep).
 export function conv_strike(sc, rec, s) {
   const ex = is_obj(s.exp) ? s.exp : null;
   if (ex === null) return;
+  conv_dark(sc, rec, ex);
   conv_stray(sc, rec, ex.stray);
   conv_mstrike(sc, rec, ex.mstrike);
   conv_hits(sc, rec, ex);
