@@ -2,7 +2,7 @@
 // Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it through the setters.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
-import { MAP_CELLS, PLACE_RECS, PHASE_START } from '../data/expedition.mjs';
+import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { hold_new } from './hold.mjs';
@@ -66,6 +66,8 @@ export function game_new() {
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
     range: 0,                     // writer: game_set_out, game_set_range. The Probe's range of this expedition in cells (the reference's ex.range); read through game_range.
+    named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the expedition's reach names, land and the water beside it: where a Call lifts the veil next door (the reference's ex.reach with reachWaterIn).
+    named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the expedition's reach is worked out.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
     crossings: 0,                 // writer: game_count_crossing
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped from cell to cell (the reference's ex.lastDir); -1 before any.
@@ -207,7 +209,26 @@ export function game_set_cell(g, cell, slot) {
 
 export function game_set_out(g, cell, range) {
   g.start_cell = cell;
+  g.named_n = 0;
   g.range = range;
+}
+
+export function game_named_clear(g) {
+  g.named_n = 0;
+}
+
+// A cell the reach names; a cell already named, or one past NAMED_MAX, is not added.
+export function game_named_add(g, cell) {
+  for (let k = 0; k < g.named_n; k++) if (g.named[k] === cell) return;
+  if (g.named_n >= NAMED_MAX) return;
+  g.named[g.named_n] = cell;
+  g.named_n += 1;
+}
+
+// Whether the expedition's reach names the cell.
+export function game_is_named(g, cell) {
+  for (let k = 0; k < g.named_n; k++) if (g.named[k] === cell) return 1;
+  return 0;
 }
 
 // The Probe's range as the record is read from a save (restore.mjs).

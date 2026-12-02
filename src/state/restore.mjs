@@ -14,6 +14,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
 import { game_cr_token, game_cr_listed } from './game.mjs';
 import { night_home_set } from './night.mjs';
+import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
 
@@ -181,6 +182,8 @@ function load_screen(rec, g, w, phase) {
   g.cell = rec.exp_cell;
   g.start_cell = rec.exp_start;
   g.range = rec.exp_range > 0 ? rec.exp_range : TIER_RANGE[1];   // a record that never had a range (an old one) plays at the first tier's
+  if (rec.reach_count > 0) named_fill(g, w.realm, rec.reach, rec.reach_count);   // the expedition's own reach, as the save has it; a record without one takes a first start's from the realm
+  else named_fill_start(g, w.realm);
   g.last_dir = rec.play_last_dir;
   const slot = world_slot(w, rec.exp_cell);
   g.slot = slot;   // on the reach view too: the place he stands on is the one a night's turn reaches

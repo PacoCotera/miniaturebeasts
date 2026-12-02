@@ -1,21 +1,14 @@
 // The Call does not stop at the place's edge: its round also lifts the veil of the cells next door that the Probe's reach names (and of any neighbour he stands at the edge of), and the message box
 // says so. The reference's callNextDoor, in whole numbers: a neighbour's tile lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r.
 // Writes only through state/ (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
-import { MAP_W, MAP_H, NAMED_MAX } from '../data/expedition.mjs';
+import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_cell_lift, game_map_reveal, game_set_msg } from '../state/game.mjs';
+import { game_cell_lift, game_map_reveal, game_set_msg, game_is_named } from '../state/game.mjs';
 import { notes_loudest } from './notes.mjs';
-import { realm_start_index } from '../state/realm.mjs';
-
 // The eight neighbours, as the reference's PEEK_DIRS.
 const PEEK_DX = [0, 0, -1, 1, -1, 1, -1, 1];
 const PEEK_DY = [-1, 1, 0, 0, -1, -1, 1, 1];
-
-function is_named(realm, start, cell) {
-  for (let k = 0; k < realm.named_n[start]; k++) if (realm.named[start * NAMED_MAX + k] === cell) return 1;
-  return 0;
-}
 
 // The tiles of the neighbour `cell` (placed dx, dy cells from the explorer's) that the round of radius r reaches; each is lifted. Returns how many tiles are within the round.
 function lift_neighbour(g, grid, cell, dx, dy, r) {
@@ -39,7 +32,6 @@ function lift_neighbour(g, grid, cell, dx, dy, r) {
 export function call_next_door(g, w, r) {
   const realm = w.realm;
   const grid = w.lv[g.slot].grid;
-  const start = realm_start_index(realm, g.start_cell);
   const cx = g.cell % MAP_W;
   const cy = (g.cell / MAP_W) | 0;
   let reached = 0;
@@ -50,7 +42,7 @@ export function call_next_door(g, w, r) {
     const cell = ny * MAP_W + nx;
     const at_x = PEEK_DX[k] < 0 ? g.x === 0 : PEEK_DX[k] > 0 ? g.x === grid.w - 1 : 1;
     const at_y = PEEK_DY[k] < 0 ? g.y === 0 : PEEK_DY[k] > 0 ? g.y === grid.h - 1 : 1;
-    if (!(at_x && at_y) && !is_named(realm, start, cell)) continue;
+    if (!(at_x && at_y) && !game_is_named(g, cell)) continue;
     if (lift_neighbour(g, grid, cell, PEEK_DX[k], PEEK_DY[k], r) === 0) continue;
     game_map_reveal(g, cell);
     if (!realm.water[cell] || realm.pass[cell]) reached = 1;

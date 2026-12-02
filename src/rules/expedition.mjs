@@ -14,6 +14,7 @@ import {
 } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
+import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend, day_part } from './day.mjs';
@@ -117,6 +118,7 @@ function set_out(g, w) {
   if (realm_start_index(realm, cell) < 0 || world_slot(w, cell) < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
   dock_expedition_out(g);   // the Probe's plates and tier as they stand
   game_set_out(g, cell, TIER_RANGE[g.dock.tier]);   // the range is the tier's (the reference's startExpedition)
+  named_fill_start(g, realm);   // the cells the reach names, for a Call's wave next door
   game_set_cell(g, cell, world_slot(w, cell));
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
