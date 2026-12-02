@@ -2,12 +2,7 @@
 // screen and cell, then at the end: whether End works from where he stands (and, away from the start, the words it says), what End will do with the hold and the words of its preview, what the tally counts and
 // how it counts up through the two seconds, and after the end the expedition's number, the report (days, places walked, the tier, the yield), the crate sealed into the Bay with what is in it, the hold left and the screen.
 // usage: node parity/check-core-7.mjs <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
-import { readFileSync } from 'node:fs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
-import { level_make } from '../src/store/level.mjs';
-import { realm_load, REALM_OK } from '../src/store/realm.mjs';
-import { world_new, world_add } from '../src/state/world.mjs';
-import { game_new, game_set_cursor } from '../src/state/game.mjs';
+import { game_set_cursor } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
 import { hold_sample_add } from '../src/rules/hold.mjs';
 import { expedition_start, expedition_press } from '../src/rules/expedition.mjs';
@@ -16,32 +11,15 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { ITEM_WHISKER } from '../src/data/hold.mjs';
+import { json, start_game, start_world } from './start.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const PIN = PART_FROM[1] + 1;   // the recorder puts the day back to the start of the morning before each press
-const ROOT = new URL('../baked/', import.meta.url).pathname;
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const PLACE_OF = {};
-for (const name of ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53']) PLACE_OF[json(ROOT + 'places/' + name + '.json').cell] = name;
-
-function world_load(chain) {
-  const realm = realm_load(json(ROOT + 'realm.json'));
-  const walk = baked_walk_load(json(ROOT + 'walk.json'));
-  if (realm.err !== REALM_OK || walk.err !== BAKED_OK) throw new Error('a baked file is not whole');
-  const w = world_new(realm.realm);
-  for (const cell of chain) {
-    const placed = baked_place_load(json(ROOT + 'places/' + PLACE_OF[cell] + '.json'));
-    if (placed.err !== BAKED_OK) throw new Error('place ' + cell + ' is not whole');
-    world_add(w, cell, level_make(placed.place.grid, walk.blocked), placed.place.type);
-  }
-  return w;
-}
-
 let failed = 0;
 for (const path of process.argv.slice(2)) {
   const doc = json(path);
-  const w = world_load(doc.chain);
-  const g = game_new();
+  const w = start_world(doc.chain);
+  const g = start_game(doc);
   const tally = { ground: 0, home: 0, walk: 0, can: 0, far: 0, branch: 0, preview: 0, tally: 0, count_up: 0, expn: 0, report: 0, crate: 0, bay: 0, hold: 0, screen: 0, words: 0 };
   const total = { ground: 0, home: 0, walk: 0, can: 0, far: 0, branch: 0, preview: 0, tally: 0, count_up: 0, expn: 0, report: 0, crate: 0, bay: 0, hold: 0, screen: 0, words: 0 };
   const said = (what, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`${path}: ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };

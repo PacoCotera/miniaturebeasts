@@ -2,13 +2,9 @@
 // and who is fed, the pod on the ground (whose, where, her bed) and in the case, who stands where, who sleeps, what the check button says in front of a Loika and her pod, and the message box where it is a line of this step's.
 // Where the reference has a Loika playing a habit (the bedding-down before night, a later step's) she is stood where it has her, as step 5's check does; the reference's idle and habit lines are not made here and are counted, not compared.
 // usage: node parity/check-core-6.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
-import { readFileSync } from 'node:fs';
 import { game_here } from '../src/state/game.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
-import { game_new, game_set_pos, game_set_facing, game_light_spend, game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
-import { walk_arrive } from '../src/rules/walk.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { creatures_enter } from '../src/rules/creatures.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
@@ -16,7 +12,6 @@ import { night_asleep } from '../src/rules/night.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/codes.mjs';
 import { TILE_KEY } from '../src/data/creatures.mjs';
@@ -24,12 +19,12 @@ import { realm_load } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
-import { trip_set_seed } from '../src/state/bay.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
+import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
+import { json, start_place, start_creatures, start_game, start_walk } from './start.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
-const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const LABELS = { 'Offer fruit': CHECK_OFFER, 'Take her up': CHECK_TAKE_HER, 'One sleeper only': CHECK_ONE_SLEEPER };
 const OURS = [CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER];
@@ -37,34 +32,24 @@ const OURS = [CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER];
 const MODELLED = /^(Dusk\. .* ate from your hand|Night\. |.* takes the fruit from your hand|.* woke where her pod lay|.*'s pod · it goes home|The Case holds one sleeper|Night passed|Fruit is back|A quiet turn)/;
 
 const [file, ...replays] = process.argv.slice(2);
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
-const loaded = baked_place_load(json(file));
-const walk = baked_walk_load(json(here('../baked/walk.json')));
-const tiles = json(here('../baked/tiles/ninja-test.json'));
-const made = loaded.err === BAKED_OK ? creatures_load(loaded.place, tiles.sprites, json(here('../baked/creatures.json'))) : { err: 1 };
-if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK || made.err !== CREATURES_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-const cw = made.cw;
-const everyone = Array.from(cw.loika_id.slice(0, cw.loika_n));
+const { place, walk, land } = start_place(file);
+const { cw, everyone } = start_creatures(place, file);
 
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const lv = level_make(loaded.place.grid, walk.blocked);
+  const lv = level_make(place.grid, walk.blocked);
   lv.cw = cw;
   cw.field_n = 0;
   cw.field.length = 0;
   cw.loika_n = 0;   // the replay's place holds only the Loikas it names (the reference put the others out of the place)
   for (const id of everyone) if (doc.loikas.includes(id)) { cw.loika_id[cw.loika_n] = id; cw.loika_n += 1; }
-  const g = game_new();
-  trip_set_seed(g.trip, doc.seed);   // the genome seed of a pod taken in the walk is made from the realm's seed
+  const g = start_game(doc);
   if (doc.end) g.exp_n = doc.end.pre_bay + 1;   // the walk is the expedition after the crates already sealed: a pod says on which one it was taken
   if (doc.end) game_set_cell(g, doc.cell, doc.cell);   // the end replays hold their pods in the place it is set out from
   const st = status_new();
-  game_set_pos(g, doc.start.x, doc.start.y);
-  game_set_facing(g, DIRS[doc.start.dir]);
-  game_light_spend(g, doc.start.spent);
-  walk_arrive(g, lv);
+  start_walk(g, doc, lv);
   creatures_enter(g, lv);
   feed_name_sight(g);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
@@ -102,7 +87,7 @@ for (const path of replays) {
     const asleep = doc.loikas.filter((id) => night_asleep(g, id)).sort((a, b) => a - b);
     if (eq(s.slept.slice().sort((a, b) => a - b), asleep)) tally.slept += 1; else say('who sleeps', n, s.key, s.slept, asleep);
     // the message box
-    const msg = lines_message(st, loaded.place.type);
+    const msg = lines_message(st, land);
     if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else say('message', n, s.key, s.msg, msg); }
     else if (msg !== '' && !MODELLED.test(msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else if (s.msg === '') tally.skipped += 0; else tally.skipped += 1; }
     else if (msg !== '') say('message the reference does not say', n, s.key, s.msg, msg);
@@ -128,7 +113,7 @@ for (const path of replays) {
   });
   if (doc.end) {   // step 7: the walk ends where it began, by the page's own menu: the hold as the reference had it, then what End does with it
     const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
-    world_add(w, doc.cell, lv, loaded.place.type);
+    world_add(w, doc.cell, lv, land);
     game_set_out(g, doc.cell);
     game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);

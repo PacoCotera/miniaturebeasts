@@ -3,32 +3,22 @@
 // (state idle, no ease, no habit, not gone, not hidden); a Loika the reference's hearing, habit or bolt has taken is not the routine's, so the rewrite is set to where the reference has her and she is counted as not compared.
 // The routine's own target tile is compared whenever both have one.
 // usage: node parity/check-core-5.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
-import { readFileSync } from 'node:fs';
 import { game_here } from '../src/state/game.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
-import { game_new, game_set_pos, game_set_facing, game_light_spend, game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
-import { walk_arrive } from '../src/rules/walk.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { creatures_enter } from '../src/rules/creatures.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '../src/input/keys.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
+import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { SLOT_N, TILE_KEY } from '../src/data/creatures.mjs';
+import { json, DIRS, start_place, start_creatures, start_game, start_walk } from './start.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
-const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL };
 
 const [file, ...replays] = process.argv.slice(2);
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const here = (rel) => new URL(rel, import.meta.url).pathname;
-const loaded = baked_place_load(json(file));
-const walk = baked_walk_load(json(here('../baked/walk.json')));
-const tiles = json(here('../baked/tiles/ninja-test.json'));
-const made = loaded.err === BAKED_OK ? creatures_load(loaded.place, tiles.sprites, json(here('../baked/creatures.json'))) : { err: 1 };
-if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK || made.err !== CREATURES_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-const cw = made.cw;
+const { place, walk } = start_place(file);
+const { cw } = start_creatures(place, file);
 
 // A Loika at ease on her routine: nothing but the day's part is moving her.
 const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb && !c.visit && !c.visitor;
@@ -36,15 +26,12 @@ const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const lv = level_make(loaded.place.grid, walk.blocked);
+  const lv = level_make(place.grid, walk.blocked);
   lv.cw = cw;
   cw.field_n = 0;
   cw.field.length = 0;
-  const g = game_new();
-  game_set_pos(g, doc.start.x, doc.start.y);
-  game_set_facing(g, DIRS[doc.start.dir]);
-  game_light_spend(g, doc.start.spent);
-  walk_arrive(g, lv);
+  const g = start_game(doc);
+  start_walk(g, doc, lv);
   creatures_enter(g, lv);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };

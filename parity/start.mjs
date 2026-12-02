@@ -1,0 +1,79 @@
+// How every core checker starts a game: the way the page does. A start-up fact (the realm's names, the seed of the genomes) is added here once, not in each check-core-*.mjs.
+// The page's start is rules/resume.mjs (names_order and night_names_set before anything is taken up); a replay has no save, so its start is the seed the replay names and the tracked manifest's ranks.
+import { readFileSync } from 'node:fs';
+import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
+import { level_make } from '../src/store/level.mjs';
+import { creatures_load, creatures_ranks, CREATURES_OK } from '../src/store/creatures.mjs';
+import { realm_load, REALM_OK } from '../src/store/realm.mjs';
+import { world_new, world_add } from '../src/state/world.mjs';
+import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
+import { night_names_set } from '../src/state/night.mjs';
+import { trip_set_seed } from '../src/state/bay.mjs';
+import { walk_arrive } from '../src/rules/walk.mjs';
+import { names_order } from '../src/rules/loika-names.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../src/data/walk.mjs';
+import { ID_MAX } from '../src/data/night.mjs';
+import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
+
+export const BAKED = new URL('../baked/', import.meta.url).pathname;
+export const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
+// The baked places a replay chain can hold, by the cell each says it is.
+const PLACE_FILES = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53', 'g7-45-41'];
+
+export const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+// The place of a baked file and the walk table: { place, walk, lv, land }. Exits 2 when a baked file is not whole (every checker did).
+// plain: the finds taken out (the step 1b replays were recorded on a plain place).
+export function start_place(file, plain) {
+  const loaded = baked_place_load(json(file));
+  const walk = baked_walk_load(json(BAKED + 'walk.json'));
+  if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
+  const lv = level_make(plain ? { ...loaded.place.grid, feats: [] } : loaded.place.grid, walk.blocked);
+  return { place: loaded.place, walk, lv, land: loaded.place.type };
+}
+
+// The wild Loikas of the place from the tracked manifest (baked/creatures.json): { cw, everyone }. Exits 2 when it is not whole.
+export function start_creatures(place, file) {
+  const tiles = json(BAKED + 'tiles/ninja-test.json');
+  const made = creatures_load(place, tiles.sprites, json(BAKED + 'creatures.json'));
+  if (made.err !== CREATURES_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
+  return { cw: made.cw, everyone: Array.from(made.cw.loika_id.slice(0, made.cw.loika_n)) };
+}
+
+// A new game for `doc`: the seed the genomes of a pod are made from, and the realm's Loika names as resume_open sets them (the ranks from the tracked manifest, the order from the seed).
+export function start_game(doc) {
+  const g = game_new();
+  const rank = new Int16Array(ID_MAX);
+  const order = new Uint8Array(LOIKA_NAME_COUNT);
+  const realm = json(new URL('fixtures/loika-ids-s1.json', import.meta.url).pathname);
+  if (doc.seed !== realm.seed) throw new Error('no list of the realm\'s Loikas for seed ' + doc.seed + ': parity/make-ranks-s1.mjs makes seed 1\'s');
+  creatures_ranks({ places: { all: { loika: realm.ids } } }, rank);   // the whole realm's ranks: the tracked baked/creatures.json holds only the baked places' ten
+  names_order(doc.seed, order);
+  night_names_set(g.night, rank, order);
+  trip_set_seed(g.trip, doc.seed);
+  return g;
+}
+
+// Where the replay's walk begins in the place: the tile, the way he faces and the light already spent (a replay of a step before the day has none), then the arrival.
+export function start_walk(g, doc, lv) {
+  game_set_pos(g, doc.start.x, doc.start.y);
+  if (doc.start.dir !== undefined && DIRS[doc.start.dir] !== undefined) game_set_facing(g, DIRS[doc.start.dir]);
+  if (doc.start.spent !== undefined) game_light_spend(g, doc.start.spent);
+  walk_arrive(g, lv);
+}
+
+// The world of a replay's chain of cells: the realm and each cell's baked place.
+export function start_world(chain) {
+  const realm = realm_load(json(BAKED + 'realm.json'));
+  const walk = baked_walk_load(json(BAKED + 'walk.json'));
+  if (realm.err !== REALM_OK || walk.err !== BAKED_OK) throw new Error('a baked file is not whole');
+  const place_of = {};
+  for (const name of PLACE_FILES) place_of[json(BAKED + 'places/' + name + '.json').cell] = name;
+  const w = world_new(realm.realm);
+  for (const cell of chain) {
+    const placed = baked_place_load(json(BAKED + 'places/' + place_of[cell] + '.json'));
+    if (placed.err !== BAKED_OK) throw new Error('place ' + cell + ' is not whole');
+    world_add(w, cell, level_make(placed.place.grid, walk.blocked), placed.place.type);
+  }
+  return w;
+}

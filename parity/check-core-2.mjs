@@ -2,22 +2,17 @@
 // what 1c compared (the tile and the reason, the seen rows, the explored flag, the fruit in the hand, the bush's fruit, the check label, the bottom line's middle and the message box, now with the day's
 // notes in it) and the day's numbers: the light spent, the part of day, the light level the clock gives the place, the days passed.
 // usage: node parity/check-core-2.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference
-import { readFileSync } from 'node:fs';
 import { game_here } from '../src/state/game.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
-import { level_make } from '../src/store/level.mjs';
-import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
 import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../src/data/day.mjs';
-import { walk_arrive } from '../src/rules/walk.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
+import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { label_ok } from './label-ok.mjs';
+import { json, DIRS, start_place, start_game, start_walk } from './start.mjs';
 
 const PARTS = { dawn: PART_DAWN, morning: PART_MORNING, midday: PART_MIDDAY, afternoon: PART_AFTERNOON, dusk: PART_DUSK, night: PART_NIGHT };
-const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 
 function why_code(word) {
@@ -36,22 +31,14 @@ function strip_day(mid) {
 }
 
 const [file, ...replays] = process.argv.slice(2);
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const loaded = baked_place_load(json(file));
-const walk = baked_walk_load(json(new URL('../baked/walk.json', import.meta.url).pathname));
-if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-const lv = level_make(loaded.place.grid, walk.blocked);
-const land = loaded.place.type;
+const { lv, land } = start_place(file);
 
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const g = game_new();
+  const g = start_game(doc);
   const st = status_new();
-  game_set_pos(g, doc.start.x, doc.start.y);
-  game_set_facing(g, DIRS[doc.start.dir]);
-  game_light_spend(g, doc.start.spent);
-  walk_arrive(g, lv);
+  start_walk(g, doc, lv);
   const tally = { tile: 0, seen: 0, walked: 0, fruit: 0, label: 0, middle: 0, message: 0, light: 0, part: 0, level: 0, days: 0 };
   const skipped = { edge: 0, door: 0, arrival: 0 };
   // the first difference is reported; ALL=1 lists every one

@@ -2,23 +2,18 @@
 // the tile and the reason, the seen rows, the fruit, the check label, the bottom line's middle and the message box, and step 4's own: the hold (Energy, Data, Essence and the pods in the case),
 // each slab (moved, where it lies, what is left under it) and the pods lying in the place (where, their ground, how they came, whether a Call outlined them).
 // usage: node parity/check-core-4.mjs <baked place json> <replay.json> [more replays]      exit code 1 on a difference
-import { readFileSync } from 'node:fs';
 import { game_here } from '../src/state/game.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
-import { level_make } from '../src/store/level.mjs';
-import { game_new, game_set_pos, game_set_facing } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
-import { walk_arrive } from '../src/rules/walk.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
+import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { FEAT_SLAB, HOW_SLAB } from '../src/data/hold.mjs';
 import { label_ok } from './label-ok.mjs';
+import { json, DIRS, start_place, start_game, start_walk } from './start.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
 
-const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const OURS = ['Push the slab', 'Pick up the Essence', 'Pick up the find', 'Take the pod', 'Pick up the fruit', 'Veiled · Call to see', 'Hands full'];
 
@@ -38,11 +33,7 @@ function strip_day(mid) {
 }
 
 const [file, ...replays] = process.argv.slice(2);
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const loaded = baked_place_load(json(file));
-const walk = baked_walk_load(json(new URL('../baked/walk.json', import.meta.url).pathname));
-if (loaded.err !== BAKED_OK || walk.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-const lv = level_make(loaded.place.grid, walk.blocked);
+const { lv } = start_place(file);
 const land = lv.land_word;
 
 // The slabs of the level, in the reference's order (the baked list's order of the 's' features).
@@ -52,14 +43,12 @@ for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_SLAB) slab_slot
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const g = game_new();
+  const g = start_game(doc);
   const st = status_new();
-  game_set_pos(g, doc.start.x, doc.start.y);
-  game_set_facing(g, DIRS[doc.start.dir]);
   hold_set_mat(g.hold, 0, doc.start.hold.e);
   hold_set_mat(g.hold, 1, doc.start.hold.d);
   hold_set_mat(g.hold, 2, doc.start.hold.s);
-  walk_arrive(g, lv);
+  start_walk(g, doc, lv);
   const tally = { tile: 0, seen: 0, fruit: 0, label: 0, middle: 0, message: 0, hold: 0, slabs: 0, pods: 0, light: 0 };
   const skipped = { edge: 0, door: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
