@@ -83,7 +83,7 @@ export function dock_expedition_out(g) {
 export function dock_offer(g, out) {
   const d = g.dock;
   const own = dock_on_exp(g) && d.exp_smax > 0;
-  dock_out_fill(out, d, g.bay, g.trip, g.exp_n, own ? d.exp_shield : d.shield);
+  dock_out_fill(out, d, g.bay, g.trip, g.exp_n, own ? d.exp_shield : d.shield, g.night.name_no);
 }
 
 // The trips went into the adapter's document: none waits for the next hand-over.

@@ -11,6 +11,7 @@ import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new, game_here } from './game.mjs';
+import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_put, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
 import { bay_seal, report_set, evl_new, evl_put, trip_set_turn, trip_met_add } from './bay.mjs';
@@ -106,17 +107,16 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   resume_open(rec, g, w);
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_CONFIRM);
-  night_met_add(g.night, 94);
-  night_met_add(g.night, 91);
+  for (const id of [94, 91, 93]) night_met_add(g.night, id, names_free(g.night, id, g.night.met_n));   // her pods carry her name's number
   night_fed_add(g.night, 94);
   night_eat_set(g.night, 94, 2);
   night_woke_set(g.night, 91);
   night_set_confirm(g.night, 0);
   podw_put_her(game_here(g).pod, 5, 6, 0, 2, 94, 5, 6);
-  podw_set_id(game_here(g).pod, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 8, 0);
+  podw_set_id(game_here(g).pod, 0, SP_LOIKA, IDK_NIGHT, 94, 0, g.night.name_no[94], 0);
   podw_set_night(game_here(g).pod, 0, 3);
   hold_pod_put_her(g.hold, 0, 1, 2, 1, 93, 7, 8);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 93, 0, 196, 7, 4000000001);
+  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 93, 0, 196, g.night.name_no[93], 4000000001);
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.night.met_id[0], 94);
@@ -124,7 +124,8 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   assert.equal(back.g.hold.pod_loika[0], 93);
   assert.equal(back.g.hold.pod_gs[0], 4000000001);
   assert.equal(back.g.hold.pod_cell[0], 196);
-  assert.equal(game_here(back.g).pod.name[0], 8);
+  assert.equal(game_here(back.g).pod.name[0], g.night.name_no[94]);
+  assert.equal(back.g.hold.pod_name[0], g.night.name_no[93]);
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {

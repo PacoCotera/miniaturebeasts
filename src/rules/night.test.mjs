@@ -12,9 +12,12 @@ import { press_action } from './press.mjs';
 import { day_spend } from './day.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
-import { night_fed_add } from '../state/night.mjs';
+import { night_fed_add, night_names_set } from '../state/night.mjs';
+import { names_order } from './loika-names.mjs';
+import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
-import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
+import { creatures_load, creatures_ranks, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
@@ -36,6 +39,11 @@ function world() {
   const lv = level_make(loaded.place.grid, walk.blocked);
   lv.cw = made.cw;
   const g = game_new();
+  const rank = new Int16Array(ID_MAX).fill(-1);
+  creatures_ranks(json('../../baked/land/f901589-1/seeds/1/creatures.json'), rank);
+  const order = new Uint8Array(LOIKA_NAME_COUNT);
+  names_order(1, order);
+  night_names_set(g.night, rank, order);
   game_set_pos(g, 14, 14);
   creatures_enter(g, lv);
   return { g, lv };
@@ -58,7 +66,10 @@ test('a Loika in sight is named at first sight, once, and her baked name is the 
   const n = g.night.met_n;
   feed_name_sight(g);
   assert.equal(g.night.met_n, n);
-  assert.equal(loika_name(94), 'Mallow');
+  const seed1 = { 8: 'Heron', 9: 'Poppy', 10: 'Reed', 11: 'Sedge', 91: 'Clover', 92: 'Gale', 93: 'Kestrel', 94: 'Mallow', 95: 'Drizzle', 96: 'Sorrel' };   // the names the reference gives seed 1's first ten
+  const id = game_here(g).cr_id[0];
+  assert.equal(loika_name(g.night.name_no, id), seed1[id]);
+  assert.equal(loika_name(g.night.name_no, 94), g.night.named[94] ? 'Mallow' : 'a Loika');
 });
 
 test('fruit in the hand and a Loika in front: Offer fruit; she takes it, stands eating two actions, and is fed for the day', () => {

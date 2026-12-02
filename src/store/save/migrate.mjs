@@ -1,7 +1,7 @@
 // The one version step of the rewrite's own save: a record of format 2 (before step 9a) brought to format 3 (the crate whole). Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
 // nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what this step does is give the
 // pods and samples that exist their identity:
-//  - her night pod (a Loika's id on it) is `n<her id>` with her name's number, the id the reference gave it;
+//  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up (it needs the seed's names);
 //  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground (`b<n>`), counted from next_id;
 //  - a crate's world turn was not kept: it is the record's turn;
 //  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle), which is where the hash lives, as the reference does for a crate sealed without one.
@@ -10,7 +10,6 @@ import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID } from '../../data/hold.mjs
 import { NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MAP_CELLS, SAVE_FORMAT } from '../../data/save-limits.mjs';
-import { loika_name_no } from '../../data/loika-names.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
 
@@ -20,7 +19,7 @@ function migrate_ident(rec, loika, out) {
     out[0] = IDK_NIGHT;
     out[1] = loika;
     out[2] = 0;
-    out[3] = loika_name_no(loika);
+    out[3] = 0;   // her name's number is the game's to say (it needs the seed's names): rules/pods.mjs pods_settle makes it when the record is taken up
     return;
   }
   out[0] = IDK_LAID;

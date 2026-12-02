@@ -114,7 +114,7 @@ function from_words(from) {
 
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 function row_text(g, i) {
-  return g.book.kind[i] === BOOK_MET ? WORD_LOG_MET[0] + loika_name(g.book.who[i]) + WORD_LOG_MET[1] : '';
+  return g.book.kind[i] === BOOK_MET ? WORD_LOG_MET[0] + loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_MET[1] : '';
 }
 
 // An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line when it fits, else the place wraps to the next.

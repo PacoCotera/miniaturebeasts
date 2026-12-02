@@ -217,7 +217,7 @@ function thing_fill(g) {
   }
   if (kind === CELL_POD) {
     if (idx >= g.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
-    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.hold.pod_loika[idx]) : WORD_CASE_POD;   // a sleeper's pod is hers, by her name
+    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[idx]) : WORD_CASE_POD;   // a sleeper's pod is hers, by her name
     thing.how = (g.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] + WORD_LAND_OF_GROUND[g.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + g.hold.pod_day[idx];
     thing.took = WORD_CASE_POD_AT;
     return;

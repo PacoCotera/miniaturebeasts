@@ -10,7 +10,7 @@ import { WORD_END, WORD_OPEN, WORD_CLOSE } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import { end_can_send } from '../rules/end.mjs';
 import { menu_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_root, screen_line_set } from './screen.mjs';
@@ -24,7 +24,7 @@ const TEXT_X = 64;            // the icon's column comes first (the reference's 
 const TEXT_PAD = 14;
 const MENU_W_MAX = 250;
 
-const st = { open: 0, n: 0, sel: 0, her: -1, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
+const st = { open: 0, n: 0, sel: 0, her: -1, her_no: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
 const label = [0, 0, 0, 0, 0];
 
 export function menu_build() {
@@ -43,6 +43,7 @@ export function menu_open(g, sealed, her) {
   st.sel = 0;
   st.n = 0;
   st.her = her;
+  st.her_no = her >= 0 ? g.night.name_no[her] : 0;
   if (her >= 0 && !sealed) row_add(ROW_HER, 0);
   if (!sealed) row_add(ROW_END, end_can_send(g) ? 0 : 1);
   row_add(ROW_PROBE, 0);
@@ -89,7 +90,7 @@ export function menu_hide() {
 
 function row_words(row) {
   if (row === ROW_END) return WORD_END;
-  if (row === ROW_HER) return loika_name(st.her) + WORD_HER_ROW;
+  if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_LOG) return WORD_LOG_TITLE;
   return row === ROW_PROBE ? WORD_PROBE : WORD_CASE_TITLE;
 }

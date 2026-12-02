@@ -141,6 +141,10 @@ export function bay_pod_set_gs(b, at, gs) {
   b.pod_gs[at] = gs;
 }
 
+export function bay_pod_set_name(b, at, name) {
+  b.pod_name[at] = name;
+}
+
 export function bay_sample_set_id(b, at, id) {
   b.sample_id[at] = id;
 }

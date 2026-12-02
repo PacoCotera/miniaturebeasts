@@ -13,8 +13,8 @@ import { loika_name } from '../data/loika-names.mjs';
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
   if (st.goal === GOAL_FIND) return WORD_GOAL_FIND;
-  if (st.goal === GOAL_FEED) return loika_name(st.goal_id) + WORD_GOAL_FEED;
-  if (st.goal === GOAL_FED) return loika_name(st.goal_id);
+  if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
+  if (st.goal === GOAL_FED) return loika_name(st.names, st.goal_id);
   if (st.goal === GOAL_HOME) return WORD_GOAL_HOME;
   return '';
 }

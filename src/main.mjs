@@ -14,6 +14,7 @@ import { resume_open } from './rules/resume.mjs';
 import { expedition_press, expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { night_her_cancel } from './rules/night.mjs';
+import { lines_goal } from './ui/lines.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { peek_draw } from './render/peek.mjs';
@@ -538,7 +539,7 @@ function look_state() {
   return {
     x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
     seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
-    check: status.check, msg: status.msg_kind,
+    check: status.check, msg: status.msg_kind, goal: lines_goal(status),
     hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,
     pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
     slabs: look_slabs(here),

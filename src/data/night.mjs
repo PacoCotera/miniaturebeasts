@@ -2,8 +2,8 @@
 // Plain numbers only, so each line has a C twin. The numbers are the reference's (index.html closeSleepers / wakeSleepers / offer, data/words.mjs DAY_TEXT and WORDS.pod, commit f901589).
 // The checks, events and messages count from 140, so they never meet another step's.
 
-// Loikas are told apart by the realm's id (a small whole number); a table by id has this many places.
-export const ID_MAX = 256;
+// Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up to id 276 (parity/check-names.mjs holds it).
+export const ID_MAX = 320;
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
 export const MET_MAX = 16;      // Loikas named so far, in the order they were met
 

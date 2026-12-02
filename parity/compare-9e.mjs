@@ -2,13 +2,11 @@
 // is one or more comparisons; each is { line, what, ok, ref, rew }. The Station's part is compared after the dock and after the crates open, with real times and the ids left out (parity/dock-facts.mjs).
 import { crate_of_reference, crate_of_rewrite } from './crate-whole.mjs';
 import { cargo_of_game, companion_of_game, scrub, diff } from './dock-facts.mjs';
-import { loika_name } from '../src/data/loika-names.mjs';
 import { REP_SEALED } from '../src/data/end.mjs';
 import { MSG_STATION_HAS } from '../src/data/codes.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const names = (ids) => ids.map((id) => loika_name(id));
 
 function entered_of(g) {
   let n = 0;

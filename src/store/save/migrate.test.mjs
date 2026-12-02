@@ -52,8 +52,8 @@ test('a record of format 2 is read and brought to format 3: her pods are hers, t
   assert.equal(back.err, SAVE_OK);
   const r = back.record;
   assert.equal(r.format, SAVE_FORMAT);
-  assert.deepEqual([r.hold_pod_idk[0], r.hold_pod_idb[0], r.hold_pod_idk[1], r.hold_pod_ida[1], r.hold_pod_name[1]], [IDK_LAID, 7, IDK_NIGHT, 94, 8]);
-  assert.deepEqual([r.bay_pod_idk[0], r.bay_pod_idb[0], r.bay_pod_idk[1], r.bay_pod_ida[1], r.bay_pod_name[1]], [IDK_LAID, 8, IDK_NIGHT, 93, 7]);
+  assert.deepEqual([r.hold_pod_idk[0], r.hold_pod_idb[0], r.hold_pod_idk[1], r.hold_pod_ida[1], r.hold_pod_name[1]], [IDK_LAID, 7, IDK_NIGHT, 94, 0]);
+  assert.deepEqual([r.bay_pod_idk[0], r.bay_pod_idb[0], r.bay_pod_idk[1], r.bay_pod_ida[1], r.bay_pod_name[1]], [IDK_LAID, 8, IDK_NIGHT, 93, 0]);
   assert.deepEqual([r.pl_pod_idk[196 * 4], r.pl_pod_idb[196 * 4], r.pl_pod_idk[196 * 4 + 1], r.pl_pod_ida[196 * 4 + 1]], [IDK_LAID, 9, IDK_NIGHT, 8]);
   assert.equal(r.next_id, 10);
   assert.equal(r.hold_pod_cell[0], NO_CELL, 'the place it was taken in was not kept');

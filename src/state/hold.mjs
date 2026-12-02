@@ -89,6 +89,11 @@ export function hold_pod_set_id(h, at, sp, idk, ida, idb, cell, name, gs) {
   h.pod_gs[at] = gs;
 }
 
+// A pod taken up from a record has her name's number made again from the game's names (rules/pods.mjs pods_settle).
+export function hold_pod_set_name(h, at, name) {
+  h.pod_name[at] = name;
+}
+
 // A pod taken up from a record that kept no genome seed for it gets one (rules/pods.mjs pods_settle).
 export function hold_pod_set_gs(h, at, gs) {
   h.pod_gs[at] = gs;
@@ -203,6 +208,10 @@ export function podw_set_id(p, at, sp, idk, ida, idb, name, gs) {
   p.idb[at] = idb;
   p.name[at] = name;
   p.gs[at] = gs;
+}
+
+export function podw_set_name(p, at, name) {
+  p.name[at] = name;
 }
 
 export function podw_remove(p, at) {

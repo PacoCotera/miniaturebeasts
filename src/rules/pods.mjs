@@ -4,10 +4,12 @@
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, SP_LOIKA, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell } from '../data/pod-id.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
-import { podw_at, podw_put, podw_set_id, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_sample_set_id } from '../state/hold.mjs';
+import { podw_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_pod_set_name, hold_sample_set_id } from '../state/hold.mjs';
 import { day_part } from './day.mjs';
-import { bay_pod_set_gs, bay_sample_set_id } from '../state/bay.mjs';
+import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/bay.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -25,12 +27,31 @@ export function pods_gs(seed, turn, sp, idk, ida, idb) {
   return dice_end(h);
 }
 
+// Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone), for every pod in the case, the crates and the places that is a Loika's.
+function pods_settle_names(g) {
+  const h = g.hold;
+  const b = g.bay;
+  const no = g.night.name_no;
+  for (let i = 0; i < h.pod_n; i++) if (h.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(h, i, no[h.pod_loika[i]]);
+  for (let c = 0; c < b.n; c++) {
+    for (let i = 0; i < b.pod_n[c]; i++) {
+      const at = c * POD_MAX + i;
+      if (b.pod_loika[at] !== NO_LOIKA) bay_pod_set_name(b, at, no[b.pod_loika[at]]);
+    }
+  }
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const p = g.place[cell].pod;
+    for (let i = 0; i < p.n; i++) if (p.loika[i] !== NO_LOIKA) podw_set_name(p, i, no[p.loika[i]]);
+  }
+}
+
 // A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the case and the crates gets the one the reference gives a crate sealed
 // without one, from the world turn now. A pod or sample that has its own is left as it is.
 export function pods_settle(g) {
   const h = g.hold;
   const b = g.bay;
   const seed = g.trip.seed;
+  pods_settle_names(g);
   for (let i = 0; i < h.pod_n; i++) {
     if (h.pod_gs[i] === GS_NONE) hold_pod_set_gs(h, i, pods_gs(seed, g.trip.turn, h.pod_sp[i], h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]));
   }

@@ -6,7 +6,7 @@ import { SCREEN_W, SCREEN_H, BAR_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { HUD_BATTERY } from '../data/hud.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import {
   FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
@@ -155,7 +155,7 @@ export function herpage_show(rec, land, part) {
   put(ui.part, word, PART_RIGHT - type_w(word, 0), TITLE_Y);
   for (let i = 0; i < ui.part_pic.length; i++) lv.obj_set_pos(ui.part_pic[i], i === part ? PART_RIGHT - type_w(word, 0) - 20 : 0, i === part ? TITLE_Y : SCREEN_H);
   const many = rec.n > 1;
-  const name = type_clean(loika_name(rec.id));
+  const name = type_clean(loika_name_of(rec.name_no));
   put(ui.name, type_clip(name, many ? HER_NAME_ROOM_MANY : HER_NAME_ROOM, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', 430, many ? 80 : SCREEN_H, 2);
   // her kind beside her name, or under it where the name is long

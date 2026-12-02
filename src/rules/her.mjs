@@ -24,7 +24,7 @@ export function her_met(g, id) {
 
 export function her_record_new() {
   return {
-    id: -1, n: 0, at: 0, others: new Int16Array(MET_MAX),
+    id: -1, name_no: 0, n: 0, at: 0, others: new Int16Array(MET_MAX),
     met: 0, day: 0, turn: 0, part: 0, cell: -1, from: 0,
     state: HER_STATE_NONE, pod: HER_POD_NONE,
   };
@@ -50,6 +50,7 @@ function state_of(g, id, pod) {
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, her state and her pod.
 export function her_fill(out, g, id) {
   out.id = id;
+  out.name_no = g.night.name_no[id];
   out.n = g.night.met_n;
   out.at = 1;
   for (let i = 0; i < g.night.met_n; i++) {

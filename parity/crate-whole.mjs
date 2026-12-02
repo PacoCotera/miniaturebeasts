@@ -7,7 +7,7 @@ import { NO_LOIKA } from '../src/data/night.mjs';
 import { WEV_NAME, WEV_MAX } from '../src/data/cargo.mjs';
 import { KNOWN_MAX } from '../src/data/save-limits.mjs';
 import { pod_id_text } from '../src/data/pod-id.mjs';
-import { loika_name } from '../src/data/loika-names.mjs';
+import { loika_name_of } from '../src/data/loika-names.mjs';
 
 const ITEM_WORD = ['', 'tuft', 'whisker', 'claw'];
 const HOW_WORD = ['ground', 'slab', 'night'];
@@ -34,7 +34,7 @@ export function crate_of_rewrite(g, at) {
     const k = at * POD_MAX + i;
     const loika = b.pod_loika[k];
     pods.push({ id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]], gs: b.pod_gs[k], dv: POD_DV,
-      k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), day: b.pod_day[k], loika: loika === NO_LOIKA ? null : String(loika), nm: loika === NO_LOIKA ? null : loika_name(loika),
+      k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), day: b.pod_day[k], loika: loika === NO_LOIKA ? null : String(loika), nm: loika === NO_LOIKA ? null : loika_name_of(b.pod_name[k]),
       bx: loika === NO_LOIKA ? null : b.pod_bx[k], by: loika === NO_LOIKA ? null : b.pod_by[k] });
   }
   const samples = [];

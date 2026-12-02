@@ -34,7 +34,7 @@ const BRANCH = { nothing: END_NOTHING, empty: END_EMPTY, full: END_FULL, night: 
 
 // A pod as the reference's record has it: the ground's word, how it came, and whose it is (a Loika's id as a string, and her name).
 function pod_of(ground, how, loika) {
-  return { g: WORD_GROUND[ground], how: how === HOW_GROUND ? 'ground' : how === HOW_NIGHT ? 'night' : 'slab', loika: loika === NO_LOIKA ? null : String(loika), nm: loika === NO_LOIKA ? null : loika_name(loika) };
+  return { g: WORD_GROUND[ground], how: how === HOW_GROUND ? 'ground' : how === HOW_NIGHT ? 'night' : 'slab', loika: loika === NO_LOIKA ? null : String(loika)};
 }
 
 // e: the reference's record (doc.end); g, w: the rewrite's game and world, with the hold as it was when the reference's end began; check(what, want, got): counts one comparison.
@@ -48,7 +48,7 @@ export function check_end(e, g, w, check) {
   } else {
     const lines = [];
     check('branch', [BRANCH[e.branch], e.seals === 1 || e.seals === true], [end_branch(g), end_seals(g) === 1]);
-    end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, end_sleeper(g.hold) >= 0 ? loika_name(g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
+    end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, end_sleeper(g.hold) >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[end_sleeper(g.hold)]) : '', lines);
     check('preview', e.preview, lines);
     const tot = new Int16Array(TALLY_N);
     end_tally(g, tot);

@@ -2,6 +2,7 @@
 // (the design: step 9 of the plan, sections 2.1 and 2.2). Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays, so each record is a C struct.
 // A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM } from '../data/dock.mjs';
 import { bay_new, bay_copy } from './bay.mjs';
@@ -245,6 +246,7 @@ export function dock_out_new() {
   return {
     ver: DOCK_VER,                // hello: the version of the record
     seed: 0,                      // the realm's seed
+    names: new Uint8Array(ID_MAX),// the name number of each Loika met, by id (the sample's `name` is hers)
     turn: 0,                      // the world turn
     exp_n: 0,                     // the expedition's number
     dock_seen: 0,
@@ -282,8 +284,9 @@ export function dock_out_new() {
 }
 
 // dock_out says what d, the bay b, the trip record t and the expedition's number n say now; `shield` is the Probe's plates as they stand (the expedition's own while one runs). The one writer of dock_out.
-export function dock_out_fill(out, d, b, t, exp_n, shield) {
+export function dock_out_fill(out, d, b, t, exp_n, shield, names) {
   out.ver = DOCK_VER;
+  out.names.set(names);
   out.seed = t.seed;
   out.turn = t.turn;
   out.exp_n = exp_n;

@@ -9,7 +9,6 @@ import {
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { HOLD_PODS, IDK_NIGHT, SP_LOIKA, GS_NONE } from '../data/hold.mjs';
-import { loika_name_no } from '../data/loika-names.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
@@ -138,7 +137,7 @@ export function night_fall(g, lv, until) {
     const x = at % 64;
     const y = (at / 64) | 0;
     podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
-    podw_set_id(pl.pod, pl.pod.n - 1, SP_LOIKA, IDK_NIGHT, id, 0, loika_name_no(id), GS_NONE);
+    podw_set_id(pl.pod, pl.pod.n - 1, SP_LOIKA, IDK_NIGHT, id, 0, g.night.name_no[id], GS_NONE);
     podw_set_night(pl.pod, pl.pod.n - 1, g.days);
     game_cr_remove(g, i);
     game_emit(g, EV_CLOSED, id, 0);

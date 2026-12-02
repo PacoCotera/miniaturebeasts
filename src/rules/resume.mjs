@@ -8,6 +8,11 @@ import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { creatures_enter } from './creatures.mjs';
 import { pods_settle } from './pods.mjs';
+import { names_order, names_replay } from './loika-names.mjs';
+import { night_names_set } from '../state/night.mjs';
+import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+
+const order = new Uint8Array(LOIKA_NAME_COUNT);
 
 // The Loikas of every place the old save has been in, made and stood where its tokens say. The creatures are made into the place the game stands in, so the game stands in each of them in turn
 // and ends where it began.
@@ -27,8 +32,11 @@ function make_old_places(rec, g, w) {
 
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.
 export function resume_open(rec, g, w) {
+  names_order(rec.seed, order);
+  night_names_set(g.night, w.realm.loika_rank, order);   // before the load: who was met is named again from the seed and the order met, as the reference's load does
   const err = restore_load(rec, g, w);
   if (err !== SAVE_OK) return err;
+  names_replay(g.night);
   if (g.phase === PHASE_START && g.cursor < 0) expedition_start(g, w);
   if (rec.play_on === 0) make_old_places(rec, g, w);
   pods_settle(g);

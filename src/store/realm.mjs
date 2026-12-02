@@ -1,6 +1,7 @@
 // The reader of baked/realm.json (parity/bake-realm.mjs): the realm of one seed as the map and the expedition rules read it. The bytes come in from the caller; a bad file comes back as an error code.
 // Plain records and typed arrays; the rules never change it, and ask it through the queries of state/realm.mjs.
 import { MAP_W, MAP_H, MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
+import { ID_MAX } from '../data/night.mjs';
 
 export const REALM_OK = 0;
 export const REALM_ERR_FORMAT = 1;
@@ -14,6 +15,7 @@ export function realm_load(rec) {
     || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) { out.err = REALM_ERR_SIZE; return out; }
   const r = {
     seed: rec.seed,
+    loika_rank: new Int16Array(ID_MAX).fill(-1),   // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     land: Uint8Array.from(rec.land), pass: Uint8Array.from(rec.pass), island: Uint8Array.from(rec.island), water: Uint8Array.from(rec.water),
     blocks: Uint8Array.from(rec.blocks), fade: Uint8Array.from(rec.fade), range: rec.range,
     start_n: rec.start_places.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1), reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),

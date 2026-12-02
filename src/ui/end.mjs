@@ -141,7 +141,7 @@ export function end_case_show(view, g, now, sendable) {
   const branch = end_branch(g);
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(g.hold);
-  end_lines_preview(branch, g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.hold.pod_loika[sleeper]) : '', lines);
+  end_lines_preview(branch, g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[sleeper]) : '', lines);
   if (end_seals(g) === 0) {
     for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
     hide(obj.panel_title);

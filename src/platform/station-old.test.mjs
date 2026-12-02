@@ -51,7 +51,7 @@ function game_with_crates() {
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 4, 211, 0, 960277674);
   hold_pod_set_got(g.hold, 0, 3, 1);   // taken in the afternoon, in a place of pond ground
   hold_pod_put_her(g.hold, 1, 3, 2, 1, 94, 5, 6);
-  hold_pod_set_id(g.hold, 1, SP_LOIKA, IDK_NIGHT, 94, 0, 196, 7, 4000000001);
+  hold_pod_set_id(g.hold, 1, SP_LOIKA, IDK_NIGHT, 94, 0, 196, 34, 4000000001);
   g.hold.pod_n = 2;
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 123456789);
   trip_met_add(g.trip, SP_LOIKA);

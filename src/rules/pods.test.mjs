@@ -10,7 +10,7 @@ import { end_run } from './end.mjs';
 import { walk_arrive } from './walk.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
 import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, SP_LOIKA, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL } from '../data/hold.mjs';
-import { loika_name_no } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_here } from '../state/game.mjs';
@@ -109,14 +109,15 @@ test('a sample added at a find has the id of her and her habit; the walk meets t
 test('the crate says which end of the day it was, the world turn, the species met and the pods\' identity', () => {
   const { g, w } = slab_world();
   hold_pod_put(g.hold, 0, 0, HOW_SLAB, 1);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 211, loika_name_no(94), 4242);
+  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 211, 34, 4242);   // 34: Mallow's number in the table of names
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 5151);
   trip_set_turn(g.trip, 4, 0);
   trip_met_add(g.trip, SP_LOIKA);
   end_run(g, w);
   const b = g.bay;
   assert.deepEqual([b.n, b.trip[0], b.turn[0], b.met_n[0], b.met[0], b.ev_n[0]], [1, 0, 4, 1, SP_LOIKA, 0]);
-  assert.deepEqual([b.pod_idk[0], b.pod_ida[0], b.pod_gs[0], b.pod_cell[0], b.pod_name[0], b.sample_id[0]], [IDK_NIGHT, 94, 4242, 211, 8, 5151]);
+  assert.deepEqual([b.pod_idk[0], b.pod_ida[0], b.pod_gs[0], b.pod_cell[0], b.pod_name[0], b.sample_id[0]], [IDK_NIGHT, 94, 4242, 211, 34, 5151]);
+  assert.equal(loika_name_of(b.pod_name[0]), 'Mallow');
   assert.equal(g.trip.met_n, 0, 'the next walk meets its species afresh');
   assert.equal(g.trip.camps, 1);
   trip_day_turn(g.trip);

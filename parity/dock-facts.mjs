@@ -14,7 +14,7 @@ import { POD_MAX, NO_CELL } from '../src/data/hold.mjs';
 import { NO_LOIKA } from '../src/data/night.mjs';
 import { pod_id_text } from '../src/data/pod-id.mjs';
 import { NAME_MAX } from '../src/data/dock.mjs';
-import { loika_name } from '../src/data/loika-names.mjs';
+import { loika_name_of } from '../src/data/loika-names.mjs';
 
 const ROOT = new URL('../baked/', import.meta.url).pathname;
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -50,7 +50,7 @@ export function cargo_of_game(g) {
   for (let i = 0; i < h.pod_n; i++) {
     const her = h.pod_loika[i] !== NO_LOIKA;
     out.push({ id: pod_id_text(h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]), how: HOW_WORD[h.pod_how[i]], g: WORD_GROUND[h.pod_ground[i]], gs: h.pod_gs[i], k: h.pod_cell[i] === NO_CELL ? null : String(h.pod_cell[i]), d: h.pod_day[i],
-      loika: her ? String(h.pod_loika[i]) : null, nm: her ? loika_name(h.pod_loika[i]) : null, bx: her ? h.pod_bx[i] : null, by: her ? h.pod_by[i] : null });
+      loika: her ? String(h.pod_loika[i]) : null, nm: her ? loika_name_of(h.pod_name[i]) : null, bx: her ? h.pod_bx[i] : null, by: her ? h.pod_by[i] : null });
   }
   return out;
 }

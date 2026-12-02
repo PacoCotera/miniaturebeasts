@@ -11,6 +11,7 @@ import { SP_LOIKA } from '../data/hold.mjs';
 import { day_part } from './day.mjs';
 import { book_met } from './book.mjs';
 import { her_met } from './her.mjs';
+import { names_free } from './loika-names.mjs';
 
 // Is the tile (x, y) in the explorer's sight: inside the walk view's window, and at night within the lamp's three tiles and a half.
 export function feed_in_sight(g, x, y) {
@@ -27,7 +28,7 @@ export function feed_name_sight(g) {
   for (let i = 0; i < pl.cr_n; i++) {
     if (!feed_in_sight(g, pl.cr_x[i], pl.cr_y[i])) continue;
     trip_met_add(g.trip, SP_LOIKA);   // the walk has met her kind (the crate says which kinds)
-    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i])) { game_count_page(g); book_met(g, pl.cr_id[i]); her_met(g, pl.cr_id[i]); }   // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
+    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(g.night, pl.cr_id[i], g.night.met_n))) { game_count_page(g); book_met(g, pl.cr_id[i]); her_met(g, pl.cr_id[i]); }   // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
   }
 }
 

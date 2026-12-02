@@ -57,6 +57,9 @@ export function dice_end(h) {
 export function dice_draw_isisi(a, b, c, d, e) {
   return dice_end(dice_int(dice_str(dice_int(dice_str(dice_int(dice_start(), a), b), c), d), e));
 }
+export function dice_draw_isi(a, b, c) {
+  return dice_end(dice_int(dice_str(dice_int(dice_start(), a), b), c));
+}
 export function dice_draw_isis(a, b, c, d) {
   return dice_end(dice_str(dice_int(dice_str(dice_int(dice_start(), a), b), c), d));
 }

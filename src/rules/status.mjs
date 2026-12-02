@@ -1,6 +1,7 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui never calls a rule; it reads this.
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
@@ -29,6 +30,7 @@ const faced = front_new();
 
 export function status_new() {
   return {
+    names: new Uint8Array(ID_MAX),             // the game's name numbers by Loika id (state/night.mjs name_no), read for her name; the record holds a copy
     check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0, spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
@@ -56,6 +58,7 @@ export function status_fill(out, g, lv, w = null) {
   }
   out.walked = game_here(g).walked;
   out.carry = g.carry;
+  out.names.set(g.night.name_no);
   out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // the take-her-up confirm has the message box's place (the reference's chooser covers it)
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;

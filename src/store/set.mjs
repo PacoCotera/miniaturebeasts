@@ -4,7 +4,7 @@ import { baked_place_load, BAKED_OK } from './baked.mjs';
 import { level_make } from './level.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { creatures_load, CREATURES_OK } from './creatures.mjs';
+import { creatures_load, creatures_ranks, CREATURES_OK } from './creatures.mjs';
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
 
 export const SET_OK = 0;
@@ -21,6 +21,7 @@ export function set_build(src) {
   if (realm.err !== REALM_OK) { out.err = SET_ERR_REALM; return out; }
   if (src.places.length > PLACES_MAX) { out.err = SET_ERR_SIZE; return out; }
   out.seed = src.realm.seed;
+  if (src.creatures && src.creatures.places) creatures_ranks(src.creatures, realm.realm.loika_rank);
   out.world = world_new(realm.realm);
   for (let i = 0; i < src.places.length; i++) {
     const err = set_add(out, src.places[i]);

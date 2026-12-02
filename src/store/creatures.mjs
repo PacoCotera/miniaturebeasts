@@ -36,6 +36,17 @@ function start_add(cw, x, y) {
   cw.start_n += 1;
 }
 
+// The realm's Loikas by id, from the seed's manifest (every place's list): rank[id] is how many of the realm's Loikas have a smaller id (the reference's rank, which her seeded name is read at), -1 for an id the
+// realm has none of. rank is an Int16Array of ID_MAX places; an id past it is left out. Returns how many Loikas the realm has.
+export function creatures_ranks(rec, rank) {
+  const ids = [];
+  for (const id of Object.keys(rec.places)) for (const loika of rec.places[id].loika) if (loika >= 0 && loika < rank.length) ids.push(loika);
+  ids.sort((a, b) => a - b);
+  rank.fill(-1);
+  for (let i = 0; i < ids.length; i++) rank[ids[i]] = i;
+  return ids.length;
+}
+
 // place: baked_place_load's place; sprites: the tile set's sprite table (each with the kind's name); rec: the parsed baked/creatures.json. { err, cw }.
 export function creatures_load(place, sprites, rec) {
   const out = { err: CREATURES_OK, cw: null };

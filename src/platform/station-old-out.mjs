@@ -8,7 +8,7 @@ import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name, loika_name_of } from '../data/loika-names.mjs';
 import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
 
 export const OLD_SAVE_V = 10;                                  // the save version the Station reads (state.mjs SAVE_V)
@@ -22,6 +22,7 @@ WHY_WORD[REFUSE_UNKNOWN] = 'unknown';
 const LAND_WORD = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];   // the reference's LAND_NAME: a care row's remembered ground and a world event's place (1 is the first; 0 is none)
 const HABIT_WORD = ['calm', 'tiptoe', 'stone-sense', 'slab-lift', 'break-through', 'bank-dig', 'high-look', 'ride-current', 'pod-carry', 'dew-find', 'find-hug', 'fog-lift', 'fog-wait', 'catch-strike', 'beacon-sit', 'wind-stream'];   // the bits of a care row's habits: the first sixteen of the Station's FIELD_ONLY_HABITS, in its order (the rewrite sends none yet)
 const TRIPS_KEPT = 40;                                         // the reference keeps the last 40 trips (tripsWith)
+const NO_NAMES = new Uint8Array(0);                             // a crate written with no table of names: every sample reads "a Loika"
 
 // The world's id, as the reference makes it from the seed (index.html: 'w' and the seed in base 36).
 export function station_wid(seed) {
@@ -48,7 +49,7 @@ function pod_row(b, k, sheds) {
     id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]],
     gs: b.pod_gs[k], dv: POD_DV, k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), got: got_row(b, k),
   };
-  if (loika !== NO_LOIKA) { row.loika = String(loika); row.nm = loika_name(loika); row.bx = b.pod_bx[k]; row.by = b.pod_by[k]; }
+  if (loika !== NO_LOIKA) { row.loika = String(loika); row.nm = loika_name_of(b.pod_name[k]); row.bx = b.pod_bx[k]; row.by = b.pod_by[k]; }
   if (b.pod_idk[k] === IDK_RETURNED && b.pod_ida[k] > 0) {
     const line = ret_shed_find(sheds, b.pod_ida[k]);
     row.shed = b.pod_ida[k];
@@ -57,9 +58,9 @@ function pod_row(b, k, sheds) {
   return row;
 }
 
-function sample_row(b, k) {
+function sample_row(b, k, names) {
   const item = b.sample_item[k];
-  return { id: 's' + b.sample_id[k].toString(36), lo: b.sample_from[k], name: loika_name(b.sample_from[k]), sp: SP_LOIKA, habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item], chapter: CHAPTER_WORD[item] };
+  return { id: 's' + b.sample_id[k].toString(36), lo: b.sample_from[k], name: loika_name(names, b.sample_from[k]), sp: SP_LOIKA, habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item], chapter: CHAPTER_WORD[item] };
 }
 
 function event_row(b, k) {
@@ -68,11 +69,11 @@ function event_row(b, k) {
 }
 
 // One crate of dock_out's Bay, as the reference's S.bay holds it. `at` is the real time of the dock (the Station never reads it).
-export function station_crate(b, i, wid, at, sheds = null) {
+export function station_crate(b, i, wid, at, sheds = null, names = NO_NAMES) {
   const pods = [];
   for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k, sheds));
   const samples = [];
-  for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(b, i * SAMPLE_MAX + k));
+  for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(b, i * SAMPLE_MAX + k, names));
   const met = [];
   for (let k = 0; k < b.met_n[i]; k++) met.push(b.met[i * KNOWN_MAX + k]);
   const ev = [];
@@ -144,7 +145,7 @@ export function station_doc_make(out, prev, id, at) {
   const st = station_part(prev, wid);
   const ret = ret_fields(prev && prev.wid === wid ? prev : null, st && Array.isArray(st.returned) ? st.returned : [], out.ret_seen);   // the numbers and lines of another world are not this one's
   const bay = [];
-  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out.bay, i, wid, at, ret.sheds));
+  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out.bay, i, wid, at, ret.sheds, out.names));
   const carried = [];
   for (let i = 0; i < out.carried_n; i++) carried.push(out.carried[i]);
   const doc = {
