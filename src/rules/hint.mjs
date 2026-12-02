@@ -1,0 +1,26 @@
+// The haunt hint under a wild one (the reference's hintWord with hauntAt, index.html, commit f901589):
+// the word of the haunt she keeps at this part of day, and at the dusk's last light, at her bed,
+// "her bed". Pure: returns a HINT_ code (data/diet.mjs); the ui looks the word up
+// (data/diet-words.mjs WORD_HINT). Reads the game and the place; writes nothing.
+import { HINT_NONE, HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
+import { SLOT_BED, SLOT_N, NO_SITE, RT_DUSK2 } from '../data/creatures.mjs';
+import { game_here } from '../state/game.mjs';
+import { doings_new, haunts_slot } from './haunts.mjs';
+import { creatures_rt_part } from './creatures.mjs';
+
+const DOINGS = doings_new();
+
+// The hint's form for her `i` of the place: none when she keeps no haunt now (or none the place has a
+// word for, plain land).
+export function hint_code(g, lv, i) {
+  const pl = game_here(g);
+  DOINGS.wary = pl.cr_wary[i];
+  DOINGS.drive = pl.cr_drive[i];
+  DOINGS.late = pl.cr_late[i];
+  const rt = creatures_rt_part(g.spent, 1);
+  const slot = haunts_slot(DOINGS, rt);
+  const site = pl.cr_hs[i * SLOT_N + slot];
+  if (site === NO_SITE || !lv.cw) return HINT_NONE;
+  if (rt === RT_DUSK2 && slot === SLOT_BED) return HINT_BED;
+  return HINT_OF_SITE[lv.cw.sites.k[site]];
+}

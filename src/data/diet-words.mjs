@@ -1,0 +1,24 @@
+// The words of the bottom line for an identified kind, copied letter for letter from the reference
+// (index.html dietLine and actTag; src/data/line-words.mjs DIET_TEXT; src/data/words.mjs WORDS.haunt,
+// WORDS.her.bed and WORDS.creature.holdFull; commit f901589). None is new.
+// parity/check-words-diet.mjs finds each in the reference.
+
+// After the kind's name, by DIET_* (data/diet.mjs); the first is the unknown line, which carries no name.
+export const WORD_DIET = [
+  'Unknown creature · watch what it does',
+  ' · eats fruit',
+  ' · drinks dew',
+  ' · doesn’t eat fruit',
+  ' · drinks dew · settles when you keep still',
+  ' · drinks dew · settles in fog when you keep still',
+  ' · doesn’t eat fruit · settles when you keep still',
+  ' · doesn’t eat fruit · settles in fog when you keep still',
+];
+
+// What a finished act adds, by ACT_* (the number of Data comes from ACT_PAYS): "· +1 Data", or the hold-full line.
+export const WORD_ACT = ['', ' · +1 Data', ' · Data full (20 of 20)'];
+
+// The haunt hint under a wild one, by HINT_*: the word of her haunt, or "her bed" at the dusk's end.
+export const WORD_HINT = [
+  '', ' · at the reeds', ' · at the water', ' · in the tall grass', ' · in the shade', ' · on the lookout', ' · her bed',
+];

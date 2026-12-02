@@ -1,0 +1,53 @@
+// Unit tests of the haunt hint (rules/hint.mjs). Run: node --test src/rules/hint.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { hint_code } from './hint.mjs';
+import { game_new, game_set_cell, game_light_spend, game_cr_add, game_cr_haunts } from '../state/game.mjs';
+import { sites_new } from '../state/sites.mjs';
+import { SLOT_N, SLOT_WATER, NO_SITE, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND } from '../data/creatures.mjs';
+import { HINT_NONE, HINT_REED, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
+
+// A place of six sites, one of each kind; her haunts: water the reed, grass the sweep, the third the
+// grove, her bed the outcrop. An early one (wary 0, drive 60).
+function scene(spent) {
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_light_spend(g, spent);
+  const i = game_cr_add(g, 8, 5, 5, 0, 60, 0);
+  const sites = sites_new();
+  sites.n = 6;
+  sites.k.set([SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND]);
+  const hs = [0, 2, 3, 4];
+  for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
+  return { g, lv: { cw: { sites } }, i };
+}
+
+test('the hint is the word of the haunt she keeps at this part of day', () => {
+  let s = scene(0);                          // dawn: her water, the reed
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_REED);
+  s = scene(60);                             // morning: her grass, the sweep
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_SWEEP);
+  s = scene(210);                            // midday: the third, the grove
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_GROVE);
+  s = scene(360);                            // afternoon: the grass again
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_SWEEP);
+});
+
+test('at the dusk\'s last light at her bed the hint says her bed; before it and at night, the bed\'s own kind of site', () => {
+  let s = scene(510);
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
+  s = scene(540);
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_BED);
+  s = scene(560);                            // night: the reference's routine part is night, not dusk2
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
+});
+
+test('a site of plain land, no haunt kept, or no place gives no hint', () => {
+  let s = scene(0);
+  game_cr_haunts(s.g, s.i, SLOT_WATER, 5);
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_NONE);
+  game_cr_haunts(s.g, s.i, SLOT_WATER, NO_SITE);
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_NONE);
+  s = scene(0);
+  assert.equal(hint_code(s.g, { cw: null }, s.i), HINT_NONE);
+});
