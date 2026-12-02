@@ -14,7 +14,7 @@ out="${1:-$here/.scratch/station-stage}"
 keep="$here/tools/station-face"
 tree="$out/station-ref"
 p="$tree/prototypes"
-work="${TMPDIR:-/tmp}/station-stage-work"
+work="${TMPDIR:-/tmp}/station-stage-work-$(basename "$out")"   # one a stage folder, so two stagers at once do not share it
 
 for f in face.mjs face.wasm metrics.json; do
   [ -f "$keep/$f" ] || { echo "stage-station: $keep/$f is missing: run tools/build-station-face.sh once" >&2; exit 2; }
