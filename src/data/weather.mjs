@@ -1,0 +1,53 @@
+// The weather's numbers, each named once (the reference's stormFor, stormRain, stormPeak, stormLevel, startExpeditionNow and advance; docs/weather.md). The band's and the bank's positions and speeds
+// are doubles, the reference's own values: whole numbers would not give the same game (DECISIONS.md, weather part 1).
+import { MAP_W, MAP_H } from './expedition.mjs';
+
+// The band: one storm crossing the map.
+export const BAND_W = 3;                    // columns wide
+export const BAND_SPEED = 0.25;             // columns an action, away from the Probe
+export const BAND_CRAWL = 0.2;              // columns an action while it covers the Probe's column
+export const BAND_FROM_WEST = MAP_W / 2;    // an anchor column this far east or beyond has the band start in the west, moving east
+export const BAND_LEAD = 3;                 // a start from the west: the west edge is this many columns plus the width upwind of the anchor's column
+export const BAND_LEAD_EAST = 4;            // a start from the east: the west edge is the anchor's column plus this
+export const BAND_FIRST_LATE = 2;           // the first expedition's band starts this many columns further off
+export const BAND_GONE_EAST = MAP_W + 1;    // west edge past this: gone
+export const BAND_GONE_WEST = -1;           // east edge before this: gone
+export const DIR_EAST = 1;
+export const DIR_WEST = -1;
+
+// Rain, the peak, the lull and the level at his column.
+export const RAIN_OFF = 1.5;                // rain while the column's centre is nearer than this to the band's centre
+export const PEAK_OFF = 0.65;               // the peak: nearer than this
+export const LULL_CLOCK = 12;               // the band's own clock goes round in this many actions ...
+export const LULL_FROM = 9;                 // ... and the last of them are a lull (three quiet out of twelve)
+export const LEVEL_NEAR = 4;                // level 1 while the band's leading edge is less than this many columns away
+export const LEVEL_PEAK = 3;                // the level at the peak
+export const LEVEL_RAIN = 2;                // the level in rain
+export const LEVEL_COVERED = 1;             // the level under the band's edge, in a lull or approaching
+
+// The flash: one cell under the band an action, not in a lull.
+export const FLASH_MARK = 4;                // one flash in this many marks the cell for the world turn
+export const FLASH_LIT = 7;                 // one in this many shows the cell on the map when it was not shown
+
+// The bank: one fog bank that drifts.
+export const BANK_SHARE = 0.45;             // the share of expeditions that have one
+export const BANK_X_FROM = 2.5;             // its centre x is this plus a draw below BANK_X_N
+export const BANK_X_N = 11;
+export const BANK_Y_FROM = 3.5;
+export const BANK_Y_N = 13;
+export const BANK_RADIUS = 2.4;
+export const BANK_DRIFT = 0.16;             // the drift on each axis is (a draw as a share less a half) times this
+export const BANK_AT_FROM = 14;             // the action it starts at is this plus a draw below BANK_AT_N
+export const BANK_AT_N = 16;
+export const BANK_NEAR = 2;                 // "near": any cell this far round the Probe is in the bank (a 5 x 5 square)
+export const BANK_EDGE = 1;                 // the bank's centre is kept this far from the map's edges
+export const BANK_X_MAX = MAP_W - BANK_EDGE;
+export const BANK_Y_MAX = MAP_H - BANK_EDGE;
+
+// The doubles of the record: where each sits in the one Float64Array.
+export const WD_BAND_X = 0;
+export const WD_BANK_X = 1;
+export const WD_BANK_Y = 2;
+export const WD_BANK_DX = 3;
+export const WD_BANK_DY = 4;
+export const WD_N = 5;

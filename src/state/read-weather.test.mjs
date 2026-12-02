@@ -1,0 +1,92 @@
+// Unit test of the weather record and its reads. Run: node --test src/state/read-weather.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new } from './game.mjs';
+import {
+  weather_new, weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_mark, weather_marks_clear, weather_trip_set, weather_set_anchor,
+} from './weather.mjs';
+import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './read-weather.mjs';
+
+test('the game record holds a weather record with no band and no bank', () => {
+  const g = game_new();
+  assert.equal(g.weather.band_on, 0);
+  assert.equal(g.weather.bank_on, 0);
+  assert.equal(g.weather.anchor, -1);
+  assert.equal(weather_level(g.weather, 5), 0);
+});
+
+test('the band covers a column by its edges, as the reference does', () => {
+  const w = weather_new();
+  weather_band_set(w, 4, 1, 0);
+  assert.equal(weather_covers(w, 2), false);
+  assert.equal(weather_covers(w, 3), false);   // 3 + 1 > 4 is not true: the band's west edge is the column's east edge
+  assert.equal(weather_covers(w, 4), true);
+  assert.equal(weather_covers(w, 6), true);    // 6 < 7
+  assert.equal(weather_covers(w, 7), false);
+  weather_band_gone(w);
+  assert.equal(weather_covers(w, 5), false);
+});
+
+test('the band keeps the reference doubles: five crawls from 3 are 4.000000000000001', () => {
+  const w = weather_new();
+  weather_band_set(w, 3, 1, 0);
+  for (let i = 0; i < 5; i++) weather_band_move(w, 0.2);
+  assert.equal(w.d[0], 4.000000000000001);
+  assert.equal(w.band_t, 5);
+});
+
+test('rain, peak, lull and the level at a column', () => {
+  const w = weather_new();
+  weather_band_set(w, 4, 1, 0);                // centre 5.5
+  assert.equal(weather_rain(w, 5), true);      // off 0
+  assert.equal(weather_peak(w, 5), true);
+  assert.equal(weather_level(w, 5), 3);
+  assert.equal(weather_level(w, 4), 2);        // off 1: rain, not the peak
+  assert.equal(weather_level(w, 6), 2);        // off 1: rain
+  assert.equal(weather_level(w, 3), 1);        // not covered, the band is the edge of the gap: approaching
+  assert.equal(weather_level(w, 9), 1);        // past the band moving east: the gap 9 - 7 = 2 is under four
+  assert.equal(weather_level(w, 12), 0);       // past it by more than four
+  w.band_t = 9;
+  assert.equal(weather_lull(w), true);
+  assert.equal(weather_rain(w, 5), false);
+  assert.equal(weather_level(w, 5), 1);
+  w.band_t = 21;
+  assert.equal(weather_lull(w), true);
+  w.band_t = 8;
+  assert.equal(weather_lull(w), false);
+});
+
+test('the level looks four columns ahead of a band moving west', () => {
+  const w = weather_new();
+  weather_band_set(w, 12, -1, 0);
+  assert.equal(weather_level(w, 7), 0);        // the gap is 12 - 8 = 4: not less than 4
+  assert.equal(weather_level(w, 8), 1);        // gap 3
+  assert.equal(weather_level(w, 6), 0);
+});
+
+test('the bank is active from its action and a cell is in it by its centre', () => {
+  const w = weather_new();
+  weather_bank_set(w, 5.5, 5.5, 0.01, -0.01, 14);
+  assert.equal(weather_bank_active(w, 13), false);
+  assert.equal(weather_bank_active(w, 14), true);
+  assert.equal(weather_in_bank(w, 13, 5 * 16 + 5), 0);
+  assert.equal(weather_in_bank(w, 14, 5 * 16 + 5), 1);
+  assert.equal(weather_in_bank(w, 14, 5 * 16 + 8), 0);   // 3 columns off: over the radius 2.4
+  assert.equal(weather_bank_near(w, 14, 5 * 16 + 8), 1); // a cell of the 5 x 5 round it is in the bank
+  assert.equal(weather_bank_near(w, 14, 5 * 16 + 13), 0);
+});
+
+test('clear forgets the expedition but keeps the anchor; marks and the flag have their writers', () => {
+  const w = weather_new();
+  weather_band_set(w, 4, 1, 3);
+  weather_bank_set(w, 5, 5, 0, 0, 20);
+  weather_mark(w, 17);
+  weather_trip_set(w);
+  weather_set_anchor(w, 99);
+  assert.equal(w.marks[17], 1);
+  weather_marks_clear(w);
+  assert.equal(w.marks[17], 0);
+  weather_clear(w);
+  assert.equal(w.band_on + w.bank_on + w.trip + w.had, 0);
+  assert.equal(w.anchor, 99);
+});

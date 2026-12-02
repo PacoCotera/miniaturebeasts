@@ -14,6 +14,10 @@ import { bay_new, report_new, trip_new, trip_day_turn } from './bay.mjs';
 import { dock_new } from './dock.mjs';
 import { book_new } from './book.mjs';
 import { her_new } from './her.mjs';
+import { lead_new } from './lead.mjs';
+import { weather_new } from './weather.mjs';
+
+export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
 
 // The parts that have their own module, each with its writers there.
 function parts_new() {
@@ -27,6 +31,7 @@ function parts_new() {
     // when and where each Loika was met, for her page (state/her.mjs holds its writer); kept beside the save (store/her-side.mjs)
     her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
+    weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
   };
 }
 
@@ -103,18 +108,6 @@ function map_new() {
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
     cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the expedition actions).
-  };
-}
-
-// The check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works it out again):
-// the place, the Calls made, the pods lying and carried it was made for, and its way.
-function lead_new() {
-  return {
-    lead_cell: -1,                // writer: game_set_lead
-    lead_calls: 0,                // writer: game_set_lead
-    lead_pods: 0,                 // writer: game_set_lead
-    lead_held: 0,                 // writer: game_set_lead
-    lead_way: 0,                  // writer: game_set_lead. A WAY_ code, 0 for none pinned.
   };
 }
 
@@ -277,15 +270,6 @@ export function game_set_range(g, range) {
 // The Probe's range of the expedition, in cells: the one query every rule, the map and the land fetch read.
 export function game_range(g) {
   return g.range;
-}
-
-// The lead pinned for the place `cell` after `calls` Calls, with `pods` lying in all places and `held` in the Case; way 0 lets go of it.
-export function game_set_lead(g, cell, calls, pods, held, way) {
-  g.lead_cell = cell;
-  g.lead_calls = calls;
-  g.lead_pods = pods;
-  g.lead_held = held;
-  g.lead_way = way;
 }
 
 export function game_set_cursor(g, cell) {
