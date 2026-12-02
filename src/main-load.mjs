@@ -15,6 +15,8 @@ import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's 
 import { faceart_load, FACEART_OK } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
 import { cardart_load, CARDART_OK } from './store/cardart.mjs';   // the dusk, night and dawn cards
 import { CARD_NAMES } from './data/cards.mjs';
+import { fxart_load, FXART_OK } from './store/fxart.mjs';   // the effects' glint and icons
+import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
 import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
@@ -38,6 +40,22 @@ export function day_images(module, loaded) {
 export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
   return { one: loaded.faces.one.map((b) => make(b, 14)), two: loaded.faces.two.map((b) => make(b, 28)), sketch: make(loaded.faces.sketch, 48) };
+}
+
+// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0 is nothing.
+export function pod_image(module, loaded, scene) {
+  const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
+  const pal = loaded.art.palette;
+  const bgra = new Uint8Array(pic.w * pic.h * 4);
+  for (let k = 0; k < pic.w * pic.h; k++) {
+    const c = pic.pixels[k];
+    if (c === 0) continue;
+    bgra[k * 4] = pal[c * 3 + 2];
+    bgra[k * 4 + 1] = pal[c * 3 + 1];
+    bgra[k * 4 + 2] = pal[c * 3];
+    bgra[k * 4 + 3] = 255;
+  }
+  return { dsc: platform_image(module, pic.w, pic.h, bgra), w: pic.w, h: pic.h };
 }
 
 function check(err, what) {
@@ -77,6 +95,9 @@ export async function load_files(loaded, scene, prog) {
   const look = lookart_load(await platform_fetch_json(BAKED + 'look-art.json'));   // the peek's marks and the wind's
   if (look.err !== LOOKART_OK) throw new Error('the look art is not whole (code ' + look.err + ')');
   loaded.look = look;
+  const fxa = fxart_load(await platform_fetch_json(BAKED + 'fx-art.json'));   // step 10: the find glint and the supplies' icons for the effects
+  if (fxa.err !== FXART_OK) throw new Error('the effects art is not whole (code ' + fxa.err + ')');
+  loaded.fxart = fxa;
   at(prog, 'hold art');
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');

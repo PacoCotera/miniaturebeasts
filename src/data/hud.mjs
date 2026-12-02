@@ -30,7 +30,7 @@ export const HUD_TOP = [
   [HUD_GRID, 5, 4],
   [HUD_SHIELD, 31, 9], [HUD_SHIELD, 40, 9], [HUD_SHIELD, 49, 9],
   [HUD_POD_EMPTY, 62, 6], [HUD_POD_EMPTY, 80, 6],
-  [HUD_ENERGY, 222, 10], [HUD_ZERO, 239, 9], [HUD_DATA, 252, 9], [HUD_ZERO, 270, 9], [HUD_ESSENCE, 283, 9], [HUD_ZERO, 301, 9],
+  // the three counters are ui/counters.mjs's: they climb as the hold fills
   [HUD_BATTERY, 417, 11], [HUD_RADIO, 435, 11],
 ];
 

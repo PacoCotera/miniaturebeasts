@@ -1,0 +1,125 @@
+// What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard
+// (sound/sound.mjs); no rule calls either. The record of the effects lives here, the page's clock comes from main.
+import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep } from './render/fx.mjs';
+import { fx_draw } from './render/fx-draw.mjs';
+import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
+import { SND_GAIN } from './data/effects.mjs';
+import { CALL_R } from './data/walk.mjs';
+import { CALL_R_NIGHT, PART_NIGHT } from './data/day.mjs';
+import { day_part } from './rules/day.mjs';
+import { game_events_clear } from './state/game.mjs';
+import { TALLY_N } from './data/end.mjs';
+import { MAT_COUNT } from './data/hold.mjs';
+import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
+import { floats_build, floats_show } from './ui/fx-floats.mjs';
+import { screen_root } from './ui/screen.mjs';
+import { end_tally_probe } from './ui/end.mjs';
+import { pod_image } from './main-load.mjs';
+import { platform_tones } from './platform/audio.mjs';
+import { platform_mute_bind } from './platform/mute.mjs';
+
+const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
+
+export const fxs = { fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N) };
+
+// The floats' chips over the screen, the mute from the Options panel.
+export function fx_build(lvgl, loaded, scene, hud) {
+  floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
+  counters_reset();
+  platform_mute_bind(document.getElementById('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
+}
+
+// The queue goes to the player.
+function sound_flush() {
+  const n = sound_take(fxs.snd);
+  platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, n, SND_GAIN);
+}
+
+// Before a key is read: what the last press left is not read again.
+// far: the veil as it was drawn, kept so the Call's ring can lift it behind itself.
+export function fx_before_press(g, far) {
+  if (g.slot >= 0) fx_snapshot(fxs.fx, g, far);
+  game_events_clear(g);
+}
+
+// The veil as the picture reads it, with the tiles the Call's ring has not yet reached put back under it.
+export function fx_veil(g, far, w, h, now) {
+  fx_sweep(fxs.fx, g, far, w, h, now);
+}
+
+// After a key: the events of its press, through the table. motion: 0 when the player asks for less motion.
+export function fx_press(g, lv, now, motion) {
+  fxs.motion = motion;
+  const reach = day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R;
+  if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, now, motion, reach);
+  for (let e = 0; e < g.ev_count; e++) sound_event(fxs.snd, g.ev_kind[e]);
+  sound_flush();
+}
+
+// The scene's clock and the wild ones' places for the draw about to be made.
+export function fx_before_draw(g, scene, now, motion) {
+  scene.fx = fxs.fx;
+  scene.now = now;
+  scene.motion = motion;
+  wild_sync(fxs.fx, g, now, motion);
+}
+
+// After the world: the effects painted into its picture.
+export function fx_over(view, cam, art, now) {
+  fx_draw(view, cam, fxs.fx, art, now);
+}
+
+// The counters and the chips for the screen as it stands: world 1 when the field's view is the place alone.
+export function fx_screen(g, cam, now, motion, world) {
+  counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
+  floats_show(fxs.fx, cam, now, motion, world);
+}
+
+// Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
+export function fx_frame(g, now, motion, world) {
+  const fx = fxs.fx;
+  fx_expire(fx, now);
+  const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
+  let want = counters_busy(g.hold.mat, fx.pop_at, now);
+  if (world === 1) {
+    const beat = wild_beat(g, now, motion);
+    if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || beat !== fxs.beat || gone) want = 1;
+    fxs.beat = beat;
+  }
+  fxs.was_live = fx_live(fx, now);
+  return want;
+}
+
+// The end tally while it is open: its counts make their sounds (only with motion, as the reference); a tally that has closed starts again from nothing when it next opens.
+export function fx_tally(g, now, motion, open) {
+  if (open === 0) { fxs.tally_on = 0; return; }
+  if (fxs.tally_on === 0) { fxs.tally_on = 1; sound_tally_open(fxs.snd); }
+  const e = end_tally_probe(g, now, fxs.shown);
+  if (motion === 1) sound_tally(fxs.snd, fxs.shown, e);
+  sound_flush();
+}
+
+// For the stills beside the reference's: every effect alive is made ms older, so a still is taken at a chosen frame of it.
+export function fx_age(ms) {
+  const fx = fxs.fx;
+  for (let i = 0; i < fx.burst_n; i++) fx.burst_at[i] -= ms;
+  for (let i = 0; i < fx.float_n; i++) fx.float_at[i] -= ms;
+  for (let i = 0; i < fx.glint_n; i++) fx.glint_at[i] -= ms;
+  if (fx.pulse_at >= 0) fx.pulse_at -= ms;
+  if (fx.bump_at >= 0) fx.bump_at -= ms;
+  for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0) fx.pop_at[k] -= ms;
+}
+
+// What the played tests read: the sounds asked and the effects alive.
+export function fx_look(now) {
+  const fx = fxs.fx;
+  const pops = [];
+  for (let k = 0; k < MAT_COUNT; k++) pops.push(fx.pop_at[k] >= 0 && now - fx.pop_at[k] < 1000 ? 1 : 0);
+  const floats = [];
+  for (let i = 0; i < fx.float_n; i++) floats.push([fx.float_x[i], fx.float_y[i], fx.float_k[i], fx.float_v[i]]);
+  return {
+    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n, pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, pops,
+    wild: fx.wild_n,
+  };
+}
+

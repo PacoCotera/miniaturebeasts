@@ -1,0 +1,96 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  EV_COUNT, EV_MOVED, EV_TOOK, EV_PUSHED, EV_TOOK_POD, EV_FED, EV_TOOK_LEFT, EV_TOOK_HER,
+} from '../data/codes.mjs';
+import {
+  EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_HZ, SND_MS, SND_NONE, SND_FRUIT, SND_POD, SND_SLAB, SND_FEED,
+  FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA,
+} from '../data/effects.mjs';
+import { sound_new, sound_event, sound_play, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound.mjs';
+
+test('every event has its row, in the order of the codes, and no row names a sound or a place that is not there', () => {
+  assert.equal(EVENT_ROWS.length, EV_COUNT);
+  for (let i = 0; i < EV_COUNT; i++) {
+    assert.equal(EVENT_ROWS[i][0], i, 'row ' + i);
+    assert.ok(EVENT_SOUND[i] < SND_COUNT);
+    assert.ok(EVENT_AT[i] <= AT_LOIKA);
+  }
+});
+
+test('the sound table is the reference blips.mjs, note for note', () => {
+  const ref = { [SND_FRUIT]: [[500, 70]], [SND_POD]: [[262, 80], [392, 80], [523, 110]], [SND_SLAB]: [[130, 110], [98, 90]], [SND_FEED]: [[500, 70], [700, 70]] };
+  for (const code of Object.keys(ref)) {
+    const got = [];
+    for (let i = 0; i < SND_LEN[code]; i++) got.push([SND_HZ[SND_FIRST[code] + i], SND_MS[SND_FIRST[code] + i]]);
+    assert.deepEqual(got, ref[code], 'sound ' + code);
+  }
+});
+
+test('the takes, the push and the feeding have the reference rows', () => {
+  assert.equal(EVENT_SOUND[EV_TOOK], SND_FRUIT);
+  assert.equal(EVENT_SOUND[EV_PUSHED], SND_SLAB);
+  assert.equal(EVENT_SOUND[EV_TOOK_POD], SND_POD);
+  assert.equal(EVENT_SOUND[EV_TOOK_HER], SND_POD);
+  assert.equal(EVENT_SOUND[EV_FED], SND_FEED);
+  assert.equal(EVENT_SOUND[EV_MOVED], SND_NONE);
+  assert.equal(EVENT_AT[EV_TOOK], AT_BUSH);
+  assert.equal(EVENT_AT[EV_PUSHED], AT_SLAB);
+  assert.equal(EVENT_AT[EV_TOOK_POD], AT_FRONT);
+  assert.equal(EVENT_AT[EV_FED], AT_LOIKA);
+  assert.ok(EVENT_FLAGS[EV_TOOK_POD] & FXF_BURST);
+  assert.ok(EVENT_FLAGS[EV_TOOK_POD] & FXF_FLOAT);
+  assert.ok(EVENT_FLAGS[EV_TOOK_LEFT] & FXF_FLOAT);
+});
+
+test('notes start at four fifths of the one before', () => {
+  const s = sound_new();
+  sound_event(s, EV_TOOK_POD);
+  assert.equal(s.n, 3);
+  assert.deepEqual(Array.from(s.at.subarray(0, 3)), [0, 64, 128]);
+  assert.deepEqual(Array.from(s.hz.subarray(0, 3)), [262, 392, 523]);
+  assert.equal(sound_take(s), 3);
+  assert.equal(s.n, 0);
+  assert.equal(s.played, 1);
+  assert.equal(s.last, SND_POD);
+});
+
+test('a silent event queues nothing and the mute queues nothing', () => {
+  const s = sound_new();
+  sound_event(s, EV_MOVED);
+  assert.equal(s.n, 0);
+  sound_set_on(s, 0);
+  sound_event(s, EV_TOOK);
+  assert.equal(s.n, 0);
+  assert.equal(s.played, 0);
+});
+
+test('the tally ticks once as each count rises, knocks for the pods and settles once', () => {
+  const s = sound_new();
+  sound_tally_open(s);
+  const shown = new Int16Array([0, 0, 0]);
+  sound_tally(s, shown, 0);
+  assert.equal(s.n, 0);
+  shown[0] = 1;
+  sound_tally(s, shown, 100);
+  assert.equal(s.n, 2);
+  assert.deepEqual(Array.from(s.hz.subarray(0, 2)), [110, 82]);
+  sound_tally(s, shown, 200);
+  assert.equal(s.n, 2, 'asked once');
+  sound_take(s);
+  shown[1] = 2;
+  sound_tally(s, shown, 700);
+  assert.equal(s.n, 1);
+  assert.equal(s.hz[0], 520 + 120 + 80);
+  assert.equal(s.ms[0], 40);
+  sound_take(s);
+  sound_tally(s, shown, 2000);
+  assert.equal(s.n, 3);
+  assert.deepEqual(Array.from(s.hz.subarray(0, 3)), [392, 523, 659]);
+  sound_take(s);
+  sound_tally(s, shown, 2000);
+  assert.equal(s.n, 0);
+  sound_tally_open(s);
+  sound_play(s, SND_NONE);
+  assert.equal(s.n, 0);
+});

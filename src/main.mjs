@@ -6,7 +6,8 @@ import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face } from './state/game.mjs';
+import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
+import { hold_mat_add } from './rules/hold.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { expedition_press, expedition_status } from './rules/expedition.mjs';
@@ -66,6 +67,7 @@ import {
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS } from './data/walk.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { panview_draw } from './render/panview.mjs';
+import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_look, fx_age, fx_veil } from './main-fx.mjs';   // step 10: effects and sounds
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -83,6 +85,9 @@ let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 let rec = null;
 const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null, walk: 0 };   // walk: 1 while the last step was one of a held arrow (the pawn is drawn standing)
+scene.fx = fxs.fx;   // the effects' record (render/fx.mjs), its clock and motion are set before each draw
+scene.now = 0;
+scene.motion = 1;
 const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
@@ -116,11 +121,15 @@ function place_redraw() {
   scene.lv = lv;
   light_set(scene.light, status.level);   // the clock's light for this picture
   seen_far_fill(game, lv, far);
+  fx_veil(game, far, lv.grid.w, lv.grid.h, platform_now());   // the Call's ring lifts the veil behind itself
   veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
-  if (out === 0) world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
-  else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, held, loaded.places, loaded.realm, game.slot);
+  fx_before_draw(game, scene, platform_now(), 1 - platform_reduced_motion());
+  if (out === 0) {
+    world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
+    fx_over(view.pixels, cam, loaded.fxart, platform_now());
+  } else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, held, loaded.places, loaded.realm, game.slot);
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
@@ -150,8 +159,14 @@ function world_redraw() {
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() ? 0 : 1);
 }
 
+// Is the field's view the place alone (no menu, Case, Log, peek or sealed report over it)?
+function fx_world() {
+  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !log_is_open() && !cargo_is_open() ? 1 : 0;
+}
+
 function view_redraw() {
   view_paint();
+  fx_screen(game, fx_world() === 1 ? cams[game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world());   // the counters, the chips over a thing taken
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
@@ -243,11 +258,13 @@ function on_key(key) {
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
+  fx_before_press(game, far);
   if (menu_is_open()) menu_press(action);
   else if (log_is_open()) log_press(action);
   else if (cargo_is_end()) end_case_press(action);
   else if (cargo_is_open()) case_press(action);
   else field_press(action);
+  fx_press(game, game.slot >= 0 ? held.lv[game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
   if (!menu_is_open() && !log_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
   dock_changed();
 }
@@ -426,6 +443,7 @@ async function game_start() {
   palette_set(loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
   screen_build(view.image, hud, day_images(lvgl, loaded));
+  fx_build(lvgl, loaded, scene, hud);   // step 10: the chips that float, the counters, the mute
   peek_line_build(screen_root(), Array.from({ length: WIND_DIRS }, (_, d) => platform_image(lvgl, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d])));
   const faces = face_images(lvgl, loaded);   // step 11b: the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
@@ -463,7 +481,12 @@ async function boot() {
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
     boot_frame(now);
-    if (ready) { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); pan_frame(now); } else boot_progress(load_prog);
+    if (ready) {
+      fx_tally(game, now, 1 - platform_reduced_motion(), cargo_is_end() ? 1 : 0);
+      if (cargo_is_end() && end_tally_running(now) === 1) view_redraw();
+      else if (fx_frame(game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
+      pan_frame(now);
+    } else boot_progress(load_prog);
     frame(now);
   });
   boot_build_set(await build_read());
@@ -511,6 +534,7 @@ function look_state() {
     case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,
     seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,
     // the dock: seated, the Station's count taken, the Probe's plates between and in an expedition, the carried mibis
+    fx: fx_look(platform_now()),
     seated: game.dock.seated, dock_seen: game.dock.dock_seen, probe_seen: game.dock.probe_seen, shield: game.dock.shield, exp_shield: game.dock.exp_shield, exp_smax: game.dock.exp_smax,
     crates: Array.from({ length: game.bay.n }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
   };
@@ -525,6 +549,16 @@ function test_tools() {
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); view_redraw(); },
     // the day's light passes without an act
     spend: (n) => { game_light_spend(game, n); view_redraw(); },
+    // step 10's stills: what is showing is made ms older
+    age: (ms) => { fx_age(ms); view_redraw(); },
+    // step 10's played test: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab left, a pod taken, a feeding)
+    emit: (kind, a, b, k, n) => {
+      if (n > 0) hold_mat_add(game, k, n);
+      game_events_clear(game);
+      game_emit(game, kind, a, b);
+      fx_press(game, held.lv[game.slot], platform_now(), 1 - platform_reduced_motion());
+      view_redraw();
+    },
     // the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is
     // drawn at the reference's own positions
     stand: (list) => {

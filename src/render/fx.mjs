@@ -1,0 +1,254 @@
+// The effects of the world view, on the frame clock: what a press's events make (the table is data/effects.mjs), and how long each lives. The record holds plain numbers: bursts, glints, the
+// Call's pulse, the pawn's bump, the floating +N chips (ui/fx-floats.mjs shows them), the counters' brackets (ui/counters.mjs) and the wild Loikas' slides. Drawn after the world into the same
+// picture of palette numbers (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows only in motion are not made.
+import {
+  EVENT_FLAGS, EVENT_AT, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA,
+  BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
+  WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
+} from '../data/effects.mjs';
+import { EV_TOOK_LEFT, EV_TOOK_POD, EV_TOOK_HER } from '../data/codes.mjs';
+import { MAT_COUNT } from '../data/hold.mjs';
+import { CR_MAX } from '../data/creatures.mjs';
+import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { game_here } from '../state/game.mjs';
+import { slab_x_now, slab_y_now } from '../state/hold.mjs';
+
+export const FLOAT_POD = -1;   // a float's supply when it shows a pod
+
+export function fx_new() {
+  return {
+    burst_n: 0, burst_x: new Int16Array(FX_BURST_MAX), burst_y: new Int16Array(FX_BURST_MAX), burst_at: new Int32Array(FX_BURST_MAX),
+    float_n: 0, float_x: new Int16Array(FX_FLOAT_MAX), float_y: new Int16Array(FX_FLOAT_MAX), float_at: new Int32Array(FX_FLOAT_MAX),
+    float_k: new Int8Array(FX_FLOAT_MAX), float_v: new Int16Array(FX_FLOAT_MAX),
+    glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
+    pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
+    bump_at: -1,
+    pop_at: new Int32Array(MAT_COUNT).fill(-1),
+    wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
+    wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
+    wild_cell: -1,
+    snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,   // the veil before the press (fx_snapshot)
+  };
+}
+
+// ---------- what an event makes ----------
+const pos = { x: 0, y: 0, ok: 0 };
+
+// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
+function pos_of(at, g, lv, a, b) {
+  const pl = game_here(g);
+  pos.ok = 1;
+  if (at === AT_PAWN) { pos.x = g.x; pos.y = g.y; return; }
+  if (at === AT_FRONT) { pos.x = g.x + DIR_DX[g.facing]; pos.y = g.y + DIR_DY[g.facing]; return; }
+  if (at === AT_BUSH && b >= 0 && b < lv.feat_n) { pos.x = lv.feat_x[b]; pos.y = lv.feat_y[b]; return; }
+  if (at === AT_SLAB && a >= 0 && a < lv.feat_n) { pos.x = slab_x_now(pl.slab, a, lv.feat_x[a]); pos.y = slab_y_now(pl.slab, a, lv.feat_y[a]); return; }
+  if (at === AT_LOIKA) {
+    for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === a) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; return; }
+  }
+  pos.ok = 0;
+}
+
+function burst_add(fx, x, y, now) {
+  if (fx.burst_n >= FX_BURST_MAX) return;
+  fx.burst_x[fx.burst_n] = x;
+  fx.burst_y[fx.burst_n] = y;
+  fx.burst_at[fx.burst_n] = now;
+  fx.burst_n += 1;
+}
+
+function glint_add(fx, x, y, at) {
+  if (fx.glint_n >= FX_GLINT_MAX) return;
+  fx.glint_x[fx.glint_n] = x;
+  fx.glint_y[fx.glint_n] = y;
+  fx.glint_at[fx.glint_n] = at;
+  fx.glint_n += 1;
+}
+
+// The oldest float goes first when the pool is full (the reference keeps the newest twenty).
+function float_add(fx, x, y, k, v, now) {
+  if (fx.float_n >= FX_FLOAT_MAX) {
+    for (let i = 1; i < fx.float_n; i++) {
+      fx.float_x[i - 1] = fx.float_x[i]; fx.float_y[i - 1] = fx.float_y[i]; fx.float_at[i - 1] = fx.float_at[i];
+      fx.float_k[i - 1] = fx.float_k[i]; fx.float_v[i - 1] = fx.float_v[i];
+    }
+    fx.float_n -= 1;
+  }
+  const i = fx.float_n;
+  fx.float_x[i] = x; fx.float_y[i] = y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = v;
+  fx.float_n += 1;
+}
+
+// The Call's glints: each pod in reach and out, a moment after the ring.
+function glint_pods(fx, g, now, reach) {
+  const pl = game_here(g);
+  for (let i = 0; i < pl.pod.n; i++) {
+    const dx = pl.pod.x[i] - g.x;
+    const dy = pl.pod.y[i] - g.y;
+    if (pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach) glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
+  }
+}
+
+// One event's row.
+function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
+  const flags = EVENT_FLAGS[kind];
+  if (flags === 0) return;
+  pos_of(EVENT_AT[kind], g, lv, a, b);
+  if (pos.ok === 0) return;
+  if (flags & FXF_BURST && motion === 1) burst_add(fx, pos.x, pos.y, now);
+  if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, now);
+  if (flags & FXF_FLOAT) {
+    if (kind === EV_TOOK_LEFT && b > 0) { float_add(fx, pos.x, pos.y, a, b, now); fx.pop_at[a] = now; }
+    else if (kind === EV_TOOK_POD || kind === EV_TOOK_HER) float_add(fx, pos.x, pos.y, FLOAT_POD, 0, now);
+  }
+  if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = g.x; fx.pulse_y = g.y; fx.pulse_r = reach; }
+  if (flags & FXF_BUMP && motion === 1) fx.bump_at = now;
+  if (flags & FXF_GLINT_PODS) glint_pods(fx, g, now, reach);
+}
+
+// The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the player asks for less.
+export function fx_events(fx, g, lv, now, motion, reach) {
+  for (let e = 0; e < g.ev_count; e++) event_fx(fx, g, lv, g.ev_kind[e], g.ev_a[e], g.ev_b[e], now, motion, reach);
+}
+
+// ---------- the Call's sweep: the veil lifts behind the ring ----------
+// Before a press the page keeps the veil as it was (far: 1 under the veil, the picture's source, with EDGE_M tiles of margin round the place). While the Call's ring is out, the tiles that Call lifted show only inside the ring
+// (the reference's pulse test: a lifted tile is seen once (dx^2 + dy^2) <= (ring + 1/2)^2, the ring being reach * age / 300 tiles), in whole numbers.
+export function fx_snapshot(fx, g, far) {
+  fx.snap.set(far);
+  fx.snap_slot = g.slot;
+}
+
+// far: the veil as the picture reads it (1 under the veil), w x h the place's tiles; the tiles this Call lifted that the ring has not reached are put back under it.
+export function fx_sweep(fx, g, far, w, h, now) {
+  const age = now - fx.pulse_at;
+  if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== g.slot) return;
+  const stride = w + 2 * EDGE_M;
+  const reach = 2 * fx.pulse_r * age + PULSE_MS;
+  const room = reach * reach;   // 4 * 90000 * (ring + 1/2)^2
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y + EDGE_M) * stride + x + EDGE_M;
+      if (far[i] !== 0 || fx.snap[i] !== 1) continue;
+      const dx = x - fx.pulse_x;
+      const dy = y - fx.pulse_y;
+      if (360000 * (dx * dx + dy * dy) > room) far[i] = 1;
+    }
+  }
+}
+
+// What has played out is dropped.
+export function fx_expire(fx, now) {
+  let n = 0;
+  for (let i = 0; i < fx.burst_n; i++) {
+    if (now - fx.burst_at[i] >= BURST_MS) continue;
+    fx.burst_x[n] = fx.burst_x[i]; fx.burst_y[n] = fx.burst_y[i]; fx.burst_at[n] = fx.burst_at[i];
+    n += 1;
+  }
+  fx.burst_n = n;
+  n = 0;
+  for (let i = 0; i < fx.float_n; i++) {
+    if (now - fx.float_at[i] >= FLOAT_MS) continue;
+    fx.float_x[n] = fx.float_x[i]; fx.float_y[n] = fx.float_y[i]; fx.float_at[n] = fx.float_at[i]; fx.float_k[n] = fx.float_k[i]; fx.float_v[n] = fx.float_v[i];
+    n += 1;
+  }
+  fx.float_n = n;
+  n = 0;
+  for (let i = 0; i < fx.glint_n; i++) {
+    if (now - fx.glint_at[i] >= GLINT_MS) continue;
+    fx.glint_x[n] = fx.glint_x[i]; fx.glint_y[n] = fx.glint_y[i]; fx.glint_at[n] = fx.glint_at[i];
+    n += 1;
+  }
+  fx.glint_n = n;
+  if (fx.pulse_at >= 0 && now - fx.pulse_at >= PULSE_MS) fx.pulse_at = -1;
+  if (fx.bump_at >= 0 && now - fx.bump_at >= BUMP_MS) fx.bump_at = -1;
+}
+
+// Whether anything shown is still moving (the page redraws each frame while it is).
+export function fx_live(fx, now) {
+  if (fx.burst_n > 0 || fx.float_n > 0 || fx.glint_n > 0 || fx.pulse_at >= 0 || fx.bump_at >= 0) return 1;
+  for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
+  return 0;
+}
+
+// The pawn's jitter after a refused press: a pixel left or right every 40 ms for 160.
+export function fx_bump_dx(fx, now) {
+  if (fx.bump_at < 0 || now - fx.bump_at >= BUMP_MS) return 0;
+  return Math.floor((now - fx.bump_at) / BUMP_STEP_MS) % 2 === 1 ? 1 : -1;
+}
+
+// ---------- the wild ones alive ----------
+function wild_find(fx, id) {
+  for (let i = 0; i < fx.wild_n; i++) if (fx.wild_id[i] === id) return i;
+  return -1;
+}
+
+// Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a creature); a new one stands where she is. With less
+// motion she does not slide. Called after each press and before each draw.
+export function wild_sync(fx, g, now, motion) {
+  const pl = game_here(g);
+  if (fx.wild_cell !== g.cell) { fx.wild_cell = g.cell; fx.wild_n = 0; }
+  for (let i = 0; i < pl.cr_n; i++) {
+    const tx = (pl.cr_x[i] + APRON) * TILE;
+    const ty = (pl.cr_y[i] + APRON) * TILE;
+    let w = wild_find(fx, pl.cr_id[i]);
+    if (w < 0) {
+      if (fx.wild_n >= CR_MAX) continue;
+      w = fx.wild_n;
+      fx.wild_n += 1;
+      fx.wild_id[w] = pl.cr_id[i];
+      fx.wild_from_x[w] = tx; fx.wild_from_y[w] = ty; fx.wild_to_x[w] = tx; fx.wild_to_y[w] = ty; fx.wild_at[w] = now - WILD_TWEEN_MS;
+    } else if (fx.wild_to_x[w] !== tx || fx.wild_to_y[w] !== ty) {
+      const was = wild_at(fx, w, now, motion);
+      fx.wild_from_x[w] = was.x; fx.wild_from_y[w] = was.y; fx.wild_to_x[w] = tx; fx.wild_to_y[w] = ty; fx.wild_at[w] = now;
+    }
+  }
+}
+
+const at_pos = { x: 0, y: 0 };
+
+// Where slot w stands now, in place pixels (the tile's corner).
+function wild_at(fx, w, now, motion) {
+  const e = now - fx.wild_at[w];
+  if (motion === 0 || e >= WILD_TWEEN_MS) { at_pos.x = fx.wild_to_x[w]; at_pos.y = fx.wild_to_y[w]; return at_pos; }
+  at_pos.x = fx.wild_from_x[w] + Math.round(((fx.wild_to_x[w] - fx.wild_from_x[w]) * e) / WILD_TWEEN_MS);
+  at_pos.y = fx.wild_from_y[w] + Math.round(((fx.wild_to_y[w] - fx.wild_from_y[w]) * e) / WILD_TWEEN_MS);
+  return at_pos;
+}
+
+// A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), frame 0 idle or 1 / 2 the step frames (first and second half of the slide), dy her idle bob.
+export const wild = { x: 0, y: 0, step: -1, dy: 0 };
+
+export function wild_pose(fx, g, i, now, motion) {
+  const pl = game_here(g);
+  const w = wild_find(fx, pl.cr_id[i]);
+  wild.x = (pl.cr_x[i] + APRON) * TILE;
+  wild.y = (pl.cr_y[i] + APRON) * TILE;
+  wild.step = -1;
+  wild.dy = 0;
+  if (w < 0 || motion === 0) return wild;
+  const p = wild_at(fx, w, now, motion);
+  wild.x = p.x;
+  wild.y = p.y;
+  const e = now - fx.wild_at[w];
+  const sliding = e < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w]);
+  if (sliding) wild.step = e * 2 >= WILD_TWEEN_MS ? 1 : 0;
+  else wild.dy = Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1;
+  return wild;
+}
+
+// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page redraws then and not every frame.
+export function wild_beat(g, now, motion) {
+  if (motion === 0) return 0;
+  const pl = game_here(g);
+  let key = 0;
+  for (let i = 0; i < pl.cr_n; i++) {
+    key |= (Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1) << i;
+  }
+  return key;
+}
+
+// Is a wild one still sliding to her tile?
+export function wild_sliding(fx, now) {
+  for (let w = 0; w < fx.wild_n; w++) if (now - fx.wild_at[w] < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w])) return 1;
+  return 0;
+}

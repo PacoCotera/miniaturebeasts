@@ -1,0 +1,201 @@
+// Unit tests of the effects: each event of the loop makes what its row says, where it says, and what has played out is dropped. Run: node --test src/render/fx.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
+} from './fx.mjs';
+import { fx_draw } from './fx-draw.mjs';
+import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear, game_cr_clear, game_cr_add, game_cr_move } from '../state/game.mjs';
+import { level_make } from '../store/level.mjs';
+import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER } from '../data/codes.mjs';
+import { MAT_S, MAT_D } from '../data/hold.mjs';
+import { DIR_RIGHT } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
+import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+function field(w, h, feats) {
+  const tiles = new Uint8Array(w * h);
+  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
+  return level_make(grid, blocked);
+}
+const ART = { glint: { w: 3, h: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_NOTHING, 43, 43, 43, FX_NOTHING, 43, FX_NOTHING]) } };
+
+function press(g, lv, fx, now, motion, make) {
+  game_events_clear(g);
+  make(g);
+  fx_events(fx, g, lv, now, motion, 7);
+}
+
+test('a take of fruit bursts at its bush; with less motion asked for nothing bursts', () => {
+  const lv = field(20, 20, [{ id: 'b0', kind: 'b', x: 6, y: 5 }]);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  const fx = fx_new();
+  press(g, lv, fx, 1000, 1, (gg) => game_emit(gg, EV_TOOK, 0, 0));
+  assert.equal(fx.burst_n, 1);
+  assert.deepEqual([fx.burst_x[0], fx.burst_y[0], fx.burst_at[0]], [6, 5, 1000]);
+  const still = fx_new();
+  press(g, lv, still, 1000, 0, (gg) => game_emit(gg, EV_TOOK, 0, 0));
+  assert.equal(still.burst_n, 0);
+});
+
+test('a pod taken bursts and floats a pod over the tile he faces; what a slab left floats its +N and rings its counter', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  const fx = fx_new();
+  press(g, lv, fx, 500, 1, (gg) => game_emit(gg, EV_TOOK_POD, 0, 0));
+  assert.deepEqual([fx.burst_x[0], fx.burst_y[0], fx.float_x[0], fx.float_y[0], fx.float_k[0]], [6, 5, 6, 5, FLOAT_POD]);
+  press(g, lv, fx, 600, 1, (gg) => game_emit(gg, EV_TOOK_LEFT, MAT_S, 3));
+  assert.equal(fx.float_n, 2);
+  assert.deepEqual([fx.float_k[1], fx.float_v[1]], [MAT_S, 3]);
+  assert.equal(fx.pop_at[MAT_S], 600);
+  assert.equal(fx.pop_at[MAT_D], -1);
+  press(g, lv, fx, 700, 1, (gg) => game_emit(gg, EV_TOOK_LEFT, MAT_D, 0));
+  assert.equal(fx.float_n, 2, 'nothing taken, nothing floats');
+  press(g, lv, fx, 800, 1, (gg) => game_emit(gg, EV_TOOK_HER, 4, 0));
+  assert.equal(fx.float_n, 3);
+});
+
+test('a step, a feeding without her in the place and the other events make nothing; a refusal bumps and the Call rings', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  const fx = fx_new();
+  press(g, lv, fx, 100, 1, (gg) => { game_emit(gg, EV_MOVED, 6, 5); game_emit(gg, EV_FED, 99, 0); });
+  assert.equal(fx_live(fx, 100), 0);
+  press(g, lv, fx, 200, 1, (gg) => game_emit(gg, EV_REFUSED, 1, 0));
+  assert.equal(fx.bump_at, 200);
+  assert.ok(fx_bump_dx(fx, 200) === -1 && fx_bump_dx(fx, 240) === 1 && fx_bump_dx(fx, 200 + BUMP_MS) === 0);
+  press(g, lv, fx, 300, 1, (gg) => game_emit(gg, EV_CALLED, 12, 0));
+  assert.equal(fx.pulse_at, 300);
+  assert.equal(fx.pulse_r, 7);
+});
+
+test('what has played out is dropped on its time', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  const fx = fx_new();
+  press(g, lv, fx, 0, 1, (gg) => { game_emit(gg, EV_TOOK_POD, 0, 0); game_emit(gg, EV_CALLED, 0, 0); });
+  fx_expire(fx, BURST_MS - 1);
+  assert.equal(fx.burst_n, 1);
+  fx_expire(fx, BURST_MS);
+  assert.equal(fx.burst_n, 0);
+  assert.equal(fx.pulse_at, -1, 'the pulse is 300 ms');
+  assert.equal(fx.float_n, 1);
+  fx_expire(fx, FLOAT_MS);
+  assert.equal(fx.float_n, 0);
+  assert.equal(fx_live(fx, FLOAT_MS), 0);
+  assert.ok(PULSE_MS < BURST_MS && GLINT_MS < FLOAT_MS);
+});
+
+test('a burst is four frames: a cream ring, then a dashed amber one, and it is painted inside the view', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  const fx = fx_new();
+  press(g, lv, fx, 0, 1, (gg) => game_emit(gg, EV_TOOK_POD, 0, 0));
+  const cam = { x: 0, y: 0 };
+  const a = new Uint8Array(VIEW_W * VIEW_H);
+  fx_draw(a, cam, fx, ART, 0);
+  const cx = (6 + APRON) * TILE + (TILE >> 1);
+  const cy = (5 + APRON) * TILE + (TILE >> 1);
+  assert.equal(a[cy * VIEW_W + cx + 8], 43, 'the first ring is cream at 8');
+  const b = new Uint8Array(VIEW_W * VIEW_H);
+  fx_draw(b, cam, fx, ART, 170);
+  assert.ok(b.some((v) => v === 40) && !b.some((v) => v === 43), 'the third frame is amber only');
+  const c = new Uint8Array(VIEW_W * VIEW_H);
+  fx_draw(c, cam, fx, ART, BURST_MS);
+  assert.equal(c.reduce((s, v) => s + v, 0), 0, 'nothing is left after its time');
+});
+
+test('a glint is the signed piece at the tile, after its delay', () => {
+  const lv = field(20, 20, [{ id: 'b0', kind: 'b', x: 3, y: 3 }]);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  const fx = fx_new();
+  press(g, lv, fx, 0, 1, () => {});
+  fx.glint_x[0] = 6; fx.glint_y[0] = 5; fx.glint_at[0] = 350; fx.glint_n = 1;
+  const a = new Uint8Array(VIEW_W * VIEW_H);
+  fx_draw(a, { x: 0, y: 0 }, fx, ART, 100);
+  assert.equal(a.reduce((s, v) => s + v, 0), 0, 'not yet');
+  fx_draw(a, { x: 0, y: 0 }, fx, ART, 400);
+  assert.equal(a.reduce((s, v) => s + v, 0), 43 * 5);
+});
+
+test('a wild one slides to her new tile in 170 ms with her step frames, stands with a bob, and stands still with less motion', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, 7, 4, 4, 0, 0, 0);
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  let p = wild_pose(fx, g, i, 1000, 1);
+  assert.equal(p.x, (4 + APRON) * TILE);
+  assert.equal(p.step, -1);
+  game_cr_move(g, i, 6, 4, 1);
+  wild_sync(fx, g, 2000, 1);
+  p = wild_pose(fx, g, i, 2000, 1);
+  assert.deepEqual([p.x, p.step, p.dy], [(4 + APRON) * TILE, 0, 0]);
+  assert.equal(wild_sliding(fx, 2050), 1);
+  p = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS / 2, 1);
+  assert.deepEqual([p.x, p.step], [(5 + APRON) * TILE, 1]);
+  p = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS, 1);
+  assert.deepEqual([p.x, p.step], [(6 + APRON) * TILE, -1]);
+  assert.equal(wild_sliding(fx, 2000 + WILD_TWEEN_MS), 0);
+  const still = wild_pose(fx, g, i, 2000 + WILD_TWEEN_MS, 0);
+  assert.deepEqual([still.x, still.step, still.dy], [(6 + APRON) * TILE, -1, 0]);
+  let seen0 = 0;
+  let seen1 = 0;
+  for (let t = 5000; t < 7000; t += 50) { if (wild_pose(fx, g, i, t, 1).dy === 0) seen0 += 1; else seen1 += 1; }
+  assert.ok(seen0 > 0 && seen1 > 0, 'she bobs');
+  assert.equal(wild_beat(g, 5000, 0), 0);
+  assert.ok(PAWN_DX > 0);
+});
+
+test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const a = game_cr_add(g, 1, 3, 3, 0, 0, 0);
+  const b = game_cr_add(g, 2, 5, 3, 0, 0, 0);
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  let apart = 0;
+  for (let t = 0; t < 2000; t += 20) if (wild_pose(fx, g, a, t, 1).dy !== wild_pose(fx, g, b, t, 1).dy) apart += 1;
+  assert.ok(apart > 0);
+});
+
+test('the Call lifts the veil behind its ring: a tile it lifted shows once the ring has reached it, the rest stay under', () => {
+  const g = game_new();
+  game_set_pos(g, 10, 10);
+  const w = 20;
+  const h = 20;
+  const stride = w + 2 * EDGE_M;
+  const far = new Uint8Array(stride * (h + 2 * EDGE_M)).fill(1);   // all under the veil
+  const fx = fx_new();
+  fx_snapshot(fx, g, far);
+  const at = (x, y) => (y + EDGE_M) * stride + x + EDGE_M;
+  for (const [x, y] of [[10, 10], [13, 10], [17, 10], [10, 4]]) far[at(x, y)] = 0;   // the Call lifted these
+  fx.pulse_at = 1000;
+  fx.pulse_x = 10;
+  fx.pulse_y = 10;
+  fx.pulse_r = 7;
+  const swept = (now) => {
+    const f = far.slice();
+    fx_sweep(fx, g, f, w, h, now);
+    return [[10, 10], [13, 10], [17, 10], [10, 4]].map(([x, y]) => f[at(x, y)]);
+  };
+  assert.deepEqual(swept(1000), [0, 1, 1, 1], 'at the start only the explorer\'s own tile');
+  assert.deepEqual(swept(1000 + 150), [0, 0, 1, 1], 'half way out the ring is 3.5 tiles: 3 away is in, 7 is not');
+  assert.deepEqual(swept(1000 + 299), [0, 0, 0, 0], 'at its end it has reached them all');
+  assert.deepEqual(swept(1000 + PULSE_MS), [0, 0, 0, 0], 'afterwards nothing is held back');
+  const other = fx_new();
+  fx_snapshot(other, g, far.fill(1));
+  other.pulse_at = 1000;
+  const copy = far.slice();
+  fx_sweep(other, g, copy, w, h, 1000);
+  assert.deepEqual(copy, far, 'a tile that was lifted before the Call is never put back');
+});

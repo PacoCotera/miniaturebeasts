@@ -1,0 +1,119 @@
+// The event-to-effect table (step 10): what each event of the loop makes the page show and play. The rules only emit events (state/game.mjs game_emit); main hands
+// each press's events to this table's readers (render/fx.mjs for what is seen, sound/sound.mjs for what is heard), so no rule calls a sound or an effect.
+// The effects and the sounds are the reference's (commit f901589): fxJuice, addMat, fxGlint and the Call's pulse in index.html, src/sound/blips.mjs and src/render/effects.mjs.
+// A row stands for every event, in the order of the EV_ codes (data/codes.mjs): data/effects.test.mjs fails when an event has no row. An event that shows and plays nothing
+// has a row of nothing, with its reason beside it.
+import {
+  EV_COUNT, EV_NONE, EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_PART, EV_DAY_TURNED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, EV_MAP_STEP, EV_PUSHED, EV_TOOK_POD,
+  EV_TOOK_LEFT, EV_ENDED, EV_FED, EV_CLOSED, EV_WOKE, EV_TOOK_HER, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK,
+  EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED,
+} from './codes.mjs';
+
+// ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
+export const SND_NONE = 0;
+export const SND_FRUIT = 1;         // fruit picked up
+export const SND_POD = 2;           // a pod taken
+export const SND_SLAB = 3;          // a slab pushed
+export const SND_FEED = 4;          // a Loika fed
+export const SND_TALLY_POD = 5;     // a pod counted in the end tally: a knock
+export const SND_TALLY_SETTLE = 6;  // the tally's count has settled
+export const SND_COUNT = 7;         // (the tally's ticks are made from the row and the count: sound/sound.mjs)
+
+export const SND_NOTES_MAX = 3;
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10];   // the first note of each sound in SND_HZ and SND_MS
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3];
+export const SND_HZ = [500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659];
+export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150];
+export const SND_STEP_NUM = 4;      // a note starts 4 / 5 of the one before's length after it
+export const SND_STEP_DEN = 5;
+export const SND_GAIN = 4;          // the reference's gain, in hundredths, ramping to nothing over the note
+export const TICK_HZ = 520;         // the tally's tick for row r and count n: TICK_HZ + r * TICK_ROW + n * TICK_COUNT hertz, TICK_MS long
+export const TICK_ROW = 120;
+export const TICK_COUNT = 40;
+export const TICK_MS = 40;
+
+// ---- Effects: what an event shows. The flags say which, AT_ where
+export const FXF_BURST = 1;         // the burst at the thing: four frames of 80 ms, a ring and eight ticks, cream then dashed amber
+export const FXF_FLOAT = 2;         // the +N (or the pod's icon) that rises over the thing, and the counter it fed
+export const FXF_GLINT = 4;         // the find's glint where the thing lies, 900 ms
+export const FXF_PULSE = 8;         // the Call's ring sweeping out from him, 300 ms
+export const FXF_BUMP = 16;         // the pawn jitters, 160 ms
+export const FXF_GLINT_PODS = 32;   // a glint at every pod the Call reached, 350 ms after it
+
+export const AT_NONE = 0;
+export const AT_PAWN = 1;           // his tile
+export const AT_FRONT = 2;          // the tile he faces
+export const AT_BUSH = 3;           // the bush of the place's list the event's b names
+export const AT_SLAB = 4;           // the slab of the place's list the event's a names, where it lies now
+export const AT_LOIKA = 5;          // the wild Loika the event's a names
+
+export const BURST_MS = 320;
+export const BURST_FRAME_MS = 80;
+export const BURST_R0 = 8;          // the ring's radius at its first frame, 7 more each frame
+export const BURST_R_STEP = 7;
+export const BURST_TICK_N = 8;
+export const FLOAT_MS = 1200;
+export const FLOAT_RISE_MS = 60;    // it rises a pixel every 60 ms, to 12
+export const FLOAT_RISE_MAX = 12;
+export const FLOAT_BLINK_FROM = 960; // it blinks out from here, every 80 ms
+export const FLOAT_BLINK_MS = 80;
+export const GLINT_MS = 900;
+export const GLINT_CALL_DELAY_MS = 350;
+export const PULSE_MS = 300;
+export const BUMP_MS = 160;
+export const BUMP_STEP_MS = 40;
+export const POP_MS = 1000;         // the bracket round the counter that rose
+export const COUNT_STEP_MS = 90;    // a counter climbs a number each 90 ms
+export const COUNT_FLASH_MS = 260;
+export const FX_NOTHING = 256;      // a clear pixel of the baked glint and icons
+export const FX_BURST_MAX = 8;
+export const FX_FLOAT_MAX = 8;
+export const FX_GLINT_MAX = 16;
+export const WILD_TWEEN_MS = 170;   // a wild one slides to her new tile in this time, her step frames in its two halves
+export const WILD_BOB_MS = 5000;    // her idle bob: a pixel down every 2 / 2.4 seconds, in cycles of this many ms (12 whole cycles, so the clock's wrap keeps the beat)
+export const WILD_BOB_RATE = 12;
+export const WILD_BOB_ID = 1850;    // each Loika's beat is moved on by her id: 0.37 of a beat
+
+// A row: the event, its sound, its effect flags, where the effect stands. The reason a row is empty stands beside it.
+export const EVENT_ROWS = [
+  [EV_NONE, SND_NONE, 0, AT_NONE],            // nothing happened
+  [EV_MOVED, SND_NONE, 0, AT_NONE],           // a step: the reference's walk makes no sound and no burst; the pawn's creep is drawn from the state
+  [EV_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],  // blocked: the pawn jitters (the reference's FX.bumpAt), no sound
+  [EV_CALLED, SND_NONE, FXF_PULSE | FXF_GLINT_PODS, AT_PAWN],   // the Call: its ring and the glints of what it reached; no sound
+  [EV_TOOK, SND_FRUIT, FXF_BURST, AT_BUSH],   // the fruit from the bush
+  [EV_PART, SND_NONE, 0, AT_NONE],            // the day moved on: the light tables and the day strip show it
+  [EV_DAY_TURNED, SND_NONE, 0, AT_NONE],      // a night passed: the cards' own screens
+  [EV_SET_OUT, SND_NONE, 0, AT_NONE],         // the map's own screen
+  [EV_ENTERED, SND_NONE, 0, AT_NONE],         // a new place's picture
+  [EV_CROSSED, SND_NONE, 0, AT_NONE],         // an edge crossed: the reference's slide is the camera's
+  [EV_MAP_STEP, SND_NONE, 0, AT_NONE],        // the map's cursor
+  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB],   // a slab pushed: its burst and glint where it lies now
+  [EV_TOOK_POD, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT], // a pod into the case: the burst and the pod's chip
+  [EV_TOOK_LEFT, SND_NONE, FXF_FLOAT, AT_FRONT],           // what a pushed slab left: the +N over the tile and the counter it feeds (the reference's addMat; its slab sound was the push's)
+  [EV_ENDED, SND_NONE, 0, AT_NONE],           // the expedition ended: the tally's own sounds play as it counts (sound/sound.mjs)
+  [EV_FED, SND_FEED, FXF_BURST, AT_LOIKA],    // fruit from his hand to hers
+  [EV_CLOSED, SND_NONE, 0, AT_NONE],          // her token gave way to her pod at dusk: the reference shows it by the picture alone
+  [EV_WOKE, SND_NONE, 0, AT_NONE],            // her pod opened at first light: the picture alone
+  [EV_TOOK_HER, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT],   // her pod into the case: the reference takes it as any pod (its chip names her)
+  [EV_DOCKED, SND_NONE, 0, AT_NONE],          // the Station's own page
+  [EV_LIFTED, SND_NONE, 0, AT_NONE],
+  [EV_CRATES_TAKEN, SND_NONE, 0, AT_NONE],
+  [EV_PROBE_MENDED, SND_NONE, 0, AT_NONE],
+  [EV_TIER_UP, SND_NONE, 0, AT_NONE],
+  [EV_MIBI_HOME, SND_NONE, 0, AT_NONE],
+  [EV_CARRY_TOOK, SND_NONE, 0, AT_NONE],
+  [EV_CARRY_LEFT, SND_NONE, 0, AT_NONE],
+  [EV_CARRY_REFUSED, SND_NONE, 0, AT_NONE],
+  [EV_POD_RETURNED, SND_NONE, 0, AT_NONE],
+];
+
+// The row of each event as three arrays by event code (the form a C port keeps in flash).
+export const EVENT_SOUND = new Uint8Array(EV_COUNT);
+export const EVENT_FLAGS = new Uint8Array(EV_COUNT);
+export const EVENT_AT = new Uint8Array(EV_COUNT);
+for (let i = 0; i < EVENT_ROWS.length; i++) {
+  const r = EVENT_ROWS[i];
+  EVENT_SOUND[r[0]] = r[1];
+  EVENT_FLAGS[r[0]] = r[2];
+  EVENT_AT[r[0]] = r[3];
+}

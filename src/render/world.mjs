@@ -11,6 +11,7 @@ import {
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
+import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
 import { blit_raw, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -173,8 +174,8 @@ function brackets_draw(view, cam, tile_x, tile_y) {
 }
 
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
-function pawn_draw(view, art, g, cam, lut, walk, hero_lut) {
-  const bx = (g.x + APRON) * TILE + PAWN_DX;
+function pawn_draw(view, art, g, cam, lut, walk, hero_lut, jx) {
+  const bx = (g.x + APRON) * TILE + PAWN_DX + jx;
   const by = (g.y + APRON) * TILE + PAWN_DY;
   const pawn = art.pawn[pawn_frame(g.facing, walk)];
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, hero_lut);
@@ -199,12 +200,15 @@ function creature_lut(art, light) {
   return null;
 }
 
-function creature_draw(view, art, g, i, cam, lut) {
+// She is alive as the reference draws her (render/fx.mjs wild_pose): she slides to her new tile with her two step frames, and standing she bobs a pixel to her own beat; with less motion asked for she stands still.
+function creature_draw(view, art, sc, i, cam, lut) {
+  const g = sc.g;
   const pl = game_here(g);
-  const bx = (pl.cr_x[i] + APRON) * TILE + PAWN_DX;
-  const by = (pl.cr_y[i] + APRON) * TILE + PAWN_DY;
+  const pose = wild_pose(sc.fx, g, i, sc.now, sc.motion);
+  const bx = pose.x + PAWN_DX;
+  const by = pose.y + PAWN_DY + pose.dy;
   const flip = pl.cr_face[i] < 0;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[LOIKA_FRAME_IDLE], 0, LOIKA_SIZE, LOIKA_SIZE, flip, null, lut);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[pose.step < 0 ? LOIKA_FRAME_IDLE : LOIKA_FRAME_IDLE + 1 + pose.step], 0, LOIKA_SIZE, LOIKA_SIZE, flip, null, lut);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -251,8 +255,8 @@ function extra_fill(sc) {
 
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
-  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette));
-  else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
+  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
+  else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
   else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);
 }

@@ -110,6 +110,14 @@ export function end_tally_running(now) {
   return elapsed(now) < TALLY_MS ? 1 : 0;
 }
 
+// What each count of the tally shows now, into out, and how far into the count it is in ms: the page's sounds follow it (sound/sound.mjs sound_tally).
+export function end_tally_probe(g, now, out) {
+  const e = elapsed(now);
+  end_tally(g, tally.tot);
+  end_tally_shown(tally.tot, e, out);
+  return e;
+}
+
 export function end_case_hide() {
   hide(obj.panel_title);
   for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }

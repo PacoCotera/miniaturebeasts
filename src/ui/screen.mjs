@@ -12,6 +12,7 @@ import { MID } from './text.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
+import { counters_build } from './counters.mjs';
 import { peek_line_show } from './peek-line.mjs';
 import { WIND_NONE } from '../data/wind.mjs';
 import {
@@ -82,6 +83,7 @@ export function screen_build(image, hud, day) {
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
   daystrip_build(top, day);
   chip_make(top);
+  counters_build(top, hud);
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
