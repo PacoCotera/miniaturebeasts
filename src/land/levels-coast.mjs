@@ -1,5 +1,7 @@
-// The wandering border line (gen7/levels.mjs:18-46). Along each side the line stands off the straight cell line by o(along) tiles, -COAST_IN .. COAST_OUT,
-// laid in stretches of 3 tiles, each differing from the one before by 1 or 2. One function of the world tile alone (no seed), so the tables are made once when the module loads.
+// The wandering border line (gen7/levels.mjs:18-46). Along each side the line stands off the straight cell line by o(along) tiles,
+// -COAST_IN .. COAST_OUT,
+// laid in stretches of 3 tiles, each differing from the one before by 1 or 2. One function of the world tile alone (no seed), so the
+// tables are made once when the module loads.
 // coastMix ends in a division to a share (a double): kept as the reference has it; the table is Int8 whole numbers.
 import { WTW, WTH, BORDER_X, BORDER_Y, COAST_IN, COAST_OUT } from './levels-k.mjs';
 
@@ -52,7 +54,8 @@ function along_of(tb, a) {
   return tb[a < 0 ? 0 : a >= tb.length ? tb.length - 1 : a];
 }
 
-// The side nearest the tile (0 west, 1 east, 2 north, 3 south): out[0] = the tiles to the wandering line from it, out[1] = the side; returns out[0].
+// The side nearest the tile (0 west, 1 east, 2 north, 3 south): out[0] = the tiles to the wandering line from it, out[1] = the side;
+// returns out[0].
 export function land_coast_side(gx, gy, out) {
   const dW = gx - BORDER_X - along_of(TB[0], gy);
   const dE = WTW - 1 - BORDER_X - gx - along_of(TB[1], gy);
