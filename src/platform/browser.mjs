@@ -106,13 +106,58 @@ function call_up(on_key, on_hold, key) {
   if (call.on) { call.on = 0; on_hold(0); } else on_key(key);
 }
 
-// A key goes down or comes up: only Call is a hold, every other key is a press at once.
-function key_down(name, on_key, codes, hold) {
-  if (name === 'call') call_down(on_key, hold.on_hold, hold.can_hold, codes.call, hold.ms); else on_key(codes[name]);
+// A held arrow as the reference has it: the press steps at once (on_step(code, 0)), the same step again after `delay` ms and then every `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk
+// may go on and 0 when it stops (a refused step, a screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second arrow stops the first.
+// A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still is.
+const ARROWS = { up: 1, down: 1, left: 1, right: 1 };
+const walk = { code: 0, timer: null, held: new Uint8Array(8) };
+
+function walk_stop() {
+  clearTimeout(walk.timer);
+  walk.timer = null;
+  walk.code = 0;
 }
 
-function key_up(name, on_key, codes, hold) {
+export function platform_arrow_held(code) {
+  return walk.held[code];
+}
+
+function arrow_down(code, arrows) {
+  walk_stop();
+  walk.held[code] = 1;
+  walk.code = code;
+  const loop = () => {
+    walk.timer = null;
+    if (walk.code !== code) return;
+    if (arrows.on_step(code, 1) === 0) { walk_stop(); return; }
+    walk.timer = setTimeout(loop, arrows.every);
+  };
+  if (arrows.on_step(code, 0) === 0) { if (walk.code === code) walk_stop(); return; }
+  if (walk.code === code) walk.timer = setTimeout(loop, arrows.delay);
+}
+
+function arrow_up(code, arrows) {
+  if (walk.held[code] === 0) return;
+  walk.held[code] = 0;
+  if (walk.code === code) walk_stop();
+  arrows.on_up(code);
+}
+
+function arrows_free(codes, arrows) {
+  walk_stop();
+  for (const name of Object.keys(ARROWS)) arrow_up(codes[name], arrows);
+}
+
+// A key goes down or comes up: only Call is a hold and the arrows repeat; every other key is a press at once.
+function key_down(name, on_key, codes, hold, arrows) {
+  if (name === 'call') call_down(on_key, hold.on_hold, hold.can_hold, codes.call, hold.ms);
+  else if (ARROWS[name] === 1) arrow_down(codes[name], arrows);
+  else on_key(codes[name]);
+}
+
+function key_up(name, on_key, codes, hold, arrows) {
   if (name === 'call') call_up(on_key, hold.on_hold, codes.call);
+  else if (ARROWS[name] === 1) arrow_up(codes[name], arrows);
 }
 
 // A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt).
@@ -121,28 +166,28 @@ function key_name(e) {
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
-function pad_bind(button, name, on_key, codes, hold) {
+function pad_bind(button, name, on_key, codes, hold, arrows) {
   button.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     try { button.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ }
-    key_down(name, on_key, codes, hold);
+    key_down(name, on_key, codes, hold, arrows);
   });
-  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, () => key_up(name, on_key, codes, hold));
+  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, () => key_up(name, on_key, codes, hold, arrows));
 }
 
 // The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
-// right, call, confirm } as the game numbers them. A held key repeats at the keyboard's own rate, but Call is the hold above
-// (hold = { ms, can_hold, on_hold }).
-export function platform_keys(pad, on_key, codes, hold) {
+// right, call, confirm } as the game numbers them. The keyboard's own repeat is not used: Call is the hold above (hold = { ms, can_hold,
+// on_hold }) and the arrows repeat as above (arrows = { delay, every, on_step, on_up }).
+export function platform_keys(pad, on_key, codes, hold, arrows) {
   window.addEventListener('keydown', (e) => {
     const name = key_name(e);
     if (name === undefined) return;
     e.preventDefault();
-    if (!(e.repeat && name === 'call')) key_down(name, on_key, codes, hold);
+    if (!(e.repeat && (name === 'call' || ARROWS[name] === 1))) key_down(name, on_key, codes, hold, arrows);
   });
-  window.addEventListener('keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold); });
-  window.addEventListener('blur', () => key_up('call', on_key, codes, hold));
-  for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold);
+  window.addEventListener('keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); });
+  window.addEventListener('blur', () => { key_up('call', on_key, codes, hold, arrows); arrows_free(codes, arrows); });
+  for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold, arrows);
 }
 
 export function platform_frames(on_frame) {

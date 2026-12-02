@@ -6,7 +6,7 @@
 import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
-  DIR_UP, DIR_LEFT, DIR_RIGHT,
+  PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, BRACKET_LEG, BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -104,7 +104,9 @@ export function world_fill(w, place, set) {
 
 // The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror). Every press of this page is a tap, which the
 // reference answers with the creep frames (its stand and step frames are for a held key).
-function pawn_frame(facing) {
+// A step of a held arrow (walk = 1) is drawn standing, as the reference draws it.
+function pawn_frame(facing, walk) {
+  if (walk === 1) return facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT;
   if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
   if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
   return PAWN_FRAME_CREEP_DOWN;
@@ -167,10 +169,10 @@ function brackets_draw(view, cam, tile_x, tile_y) {
 }
 
 // The pawn, and the fruit over its head while one is carried.
-function pawn_draw(view, art, g, cam, lut) {
+function pawn_draw(view, art, g, cam, lut, walk) {
   const bx = (g.x + APRON) * TILE + PAWN_DX;
   const by = (g.y + APRON) * TILE + PAWN_DY;
-  const pawn = art.pawn[pawn_frame(g.facing)];
+  const pawn = art.pawn[pawn_frame(g.facing, walk)];
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, lut);
   if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
@@ -245,7 +247,7 @@ function extra_fill(sc) {
 
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
-  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn);
+  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk);
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
   else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);
@@ -310,6 +312,24 @@ function over_draw(view, art, cam, sc) {
   if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
   if (sc.st.mark_x >= 0) brackets_draw(view, cam, sc.st.mark_x, sc.st.mark_y);
+}
+
+// A place next door in the edge peek, its picture lying at (tx, ty) tiles from the explorer's place's picture, seen by the camera cam of its own picture: the ground, the place's veil mask read there, the lamp, and
+// its props and crowns on the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground and the props of a neighbour alone).
+export function neighbour_draw(view, w, set, cam, sc, tx, ty) {
+  const L = sc.light;
+  ground_draw(view, w.place, set, cam.x, cam.y);
+  veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots, tx, ty);
+  light_lamp(view, L, cam.x, cam.y, (sc.g.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.g.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
+  for (let n = 0; n < w.prop_n; n++) {
+    const k = w.prop_order[n];
+    if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE) + tx, Math.floor(w.prop_y[k] / TILE) + ty)) continue;
+    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, set.sprites[w.prop_kind[k]].canopy >= 0 ? L.trunk : L.prop);
+  }
+  for (let i = 0; i < w.crown_n; i++) {
+    if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE) + tx, Math.floor(w.crown_y[i] / TILE) + ty)) continue;
+    set_sprite_blit(view, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cam, null, L.crown);
+  }
 }
 
 // Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and the

@@ -22,6 +22,21 @@ export const PAWN_FRAME_CREEP_DOWN = 6;
 export const PAWN_FRAME_CREEP_LEFT = 7;
 export const PAWN_FRAME_CREEP_UP = 8;
 export const PAWN_SIZE = 32;
+// The frames of a held key's walk, which the reference draws standing (a tapped step is the creep above): down, left, up.
+export const PAWN_FRAME_STAND_DOWN = 0;
+export const PAWN_FRAME_STAND_LEFT = 2;
+export const PAWN_FRAME_STAND_UP = 4;
+
+// A held arrow (the reference's REPEAT_DELAY and REPEAT_EVERY): the press steps at once, a step again after the delay, then one every interval while the arrow is down.
+export const REPEAT_DELAY_MS = 230;
+export const REPEAT_EVERY_MS = 150;
+
+// The edge peek (the reference's PANPEEK_WAIT, PANPEEK_MS and PAN_MARGIN): an arrow held 300 ms against a refused step slides the view that way in 250 ms, holds while the arrow is down and eases back in
+// 250 ms when it is let go. The pawn keeps 72 px of the view's far side. PAN_ONE is the fraction 1 of the slide, in 1024ths.
+export const PAN_WAIT_MS = 300;
+export const PAN_MS = 250;
+export const PAN_MARGIN = 72;
+export const PAN_ONE = 1024;
 
 // A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43 px (places/src/page.mjs propItems).
 export const PROP_SORT_BIAS = 43;

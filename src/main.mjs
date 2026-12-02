@@ -56,8 +56,11 @@ import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
   platform_load, platform_view, platform_image, platform_fetch, platform_fetch_json, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
+  platform_arrow_held,
 } from './platform/browser.mjs';
-import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS } from './data/walk.mjs';
+import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS } from './data/walk.mjs';
+import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
+import { panview_draw } from './render/panview.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
@@ -73,7 +76,8 @@ const peek_items = peek_new();   // what the peek marks: the things still to tak
 let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 let rec = null;
-const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null };
+const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null, walk: 0 };   // walk: 1 while the last step was one of a held arrow (the pawn is drawn standing)
+const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
 let ready = false;
@@ -108,7 +112,9 @@ function place_redraw() {
   seen_far_fill(game, lv, far);
   veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
   camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
-  world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
+  const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
+  if (out === 0) world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
+  else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, held, loaded.places, loaded.realm, game.slot);
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
@@ -205,6 +211,7 @@ function end_case_press(action) {
 function on_key(key) {
   const action = keys_action(key);
   if (action === 0 || !ready || peeking) return;   // while the place is peeked at, the other keys are consumed
+  pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   if (menu_is_open()) menu_press(action);
   else if (cargo_is_end()) end_case_press(action);
   else if (cargo_is_open()) case_press(action);
@@ -221,6 +228,38 @@ function hold_can() {
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
 function hold_set(on) {
   peeking = on === 1 && hold_can() === 1 ? 1 : 0;
+  if (peeking === 1) pan_end(pan);
+  view_redraw();
+}
+
+// A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may go on, 0 when it stops: the step was refused (the arrow held against it is the edge
+// peek, the view slides that way: input/pan.mjs), or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow as a press every time.
+function arrow_step(key, mode) {
+  if (!ready || peeking) return 0;
+  const watch = hold_can();
+  const cell = game.cell;
+  const x = game.x;
+  const y = game.y;
+  if (watch === 1) scene.walk = mode;
+  on_key(key);
+  if (watch === 0) return 1;
+  if (game.phase !== PHASE_PLACE) return 0;
+  if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }
+  return 1;
+}
+
+// The arrow comes up: the edge peek it holds eases back.
+function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform_now()); }
+
+// Is the place the edge peek began in still alone in the view?
+function pan_here() {
+  return game.phase === PHASE_PLACE && game.cell === pan.cell && !menu_is_open() && !cargo_is_open() && !peeking ? 1 : 0;
+}
+
+// Each frame while the edge peek is on: its clock, then the view as it stands.
+function pan_frame(now) {
+  if (pan_active(pan) === 0) return;
+  pan_tick(pan, now, platform_arrow_held(pan.dir + KEY_UP), pan_here());
   view_redraw();
 }
 
@@ -388,10 +427,11 @@ async function boot() {
   end_build(hud);
   view_redraw();
   const frame = platform_screen(module, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set });
+  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
+    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
   platform_file_text(document.getElementById('open-save'), open_old);
-  // the tally counts up on the clock
-  platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); frame(now); });
+  // the tally counts up on the clock, the edge peek slides on it
+  platform_frames((now) => { if (cargo_is_end() && end_tally_running(now) === 1) view_redraw(); pan_frame(now); frame(now); });
   ready = true;
   platform_expose(look_state, test_tools());
   document.body.dataset.ready = '1';
@@ -422,7 +462,7 @@ function look_state() {
     slabs: look_slabs(here),
     bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), end_case: cargo_is_end(),
     hold_pods: game.hold.pod_n,
-    peek: peeking, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
+    peek: peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     // the wild Loikas of the place
     cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),

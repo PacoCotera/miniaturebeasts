@@ -178,7 +178,8 @@ const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y
 // showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels (the ground past it is left as it is); lut: the day's
 // table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's
 // table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
-export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots) {
+// A picture of the place next door (the edge peek) is read from the same mask, its tile 0 lying at_x, at_y tiles from the place's own.
+export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots, at_x = 0, at_y = 0) {
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;
   const ex0 = Math.max(0, Math.floor(cam_x / EIGHTH));
@@ -187,7 +188,7 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots)
   const ey1 = Math.min(eh - 1, Math.floor((cam_y + VIEW_H - 1) / EIGHTH));
   for (let ey = ey0; ey <= ey1; ey++) {
     for (let ex = ex0; ex <= ex1; ex++) {
-      const mv = mask_at(m, ex + 4 * TILE_OFF, ey + 4 * TILE_OFF);
+      const mv = mask_at(m, ex + 4 * (TILE_OFF + at_x), ey + 4 * (TILE_OFF + at_y));
       if (mv === 0 && lut === null) continue;
       eighth_box[0] = Math.max(ex * EIGHTH, cam_x);
       eighth_box[1] = Math.max(ey * EIGHTH, cam_y);
@@ -214,7 +215,7 @@ export function veil_far_small(m, t, u, v) {
 // Whether the tile (cx, cy) of the picture (the apron's tile 0 included) is under the veil: what stands on it is not drawn.
 export function veil_hidden(m, cx, cy) {
   const x = cx + TILE_OFF;
-  const y = cy + TILE_OFF;
+  const y = cy + TILE_OFF;   // (for a place next door, cx and cy are in the place's own picture tiles, the neighbour's offset added)
   if (x < 0 || y < 0 || x >= m.w || y >= m.h) return 1;
   return m.far[y * m.w + x];
 }

@@ -33,7 +33,7 @@ export function peek_tile(place) {
 }
 
 // The map's fog over the whole view: the ink with the night's dots on the 4 x 4 ordered-dither grid.
-function fog_fill(view, realm) {
+export function fog_fill(view, realm) {
   for (let y = 0; y < VIEW_H; y++) {
     for (let x = 0; x < VIEW_W; x++) view[y * VIEW_W + x] = BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? realm.col_night : realm.col_ink;
   }
@@ -58,7 +58,7 @@ function cell_any_lifted(g, cell) {
 }
 
 // Is the held place of cell s one the window draws beside the place in slot0: as big as it, shown on the map, with something lifted in it (the reference lays no other)?
-function cell_fits(g, places, slot0, s) {
+export function cell_fits(g, places, slot0, s) {
   return s >= 0 && places[s].w === places[slot0].w && places[s].h === places[slot0].h && g.rev[s] === 1 && cell_any_lifted(g, s) === 1;
 }
 
