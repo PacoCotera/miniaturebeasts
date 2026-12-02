@@ -20,7 +20,13 @@ export const WORD_BLOCK_WATER = 'Water · no way across';
 export const WORD_BLOCK_TREE = 'Tree · in the way';
 export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
-export const WORD_BLOCK_THING = 'In the way';
+// A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP, BANK_BUMP); the check button says what is lacking.
+export const WORD_BLOCK_WADE = 'Muddy water · needs a rambler';
+export const WORD_BLOCK_SCREE = 'Loose scree · needs a rambler';
+export const WORD_BLOCK_BANK = 'Earth bank · needs a digger';
+export const WORD_CHECK_RAMBLER = 'Needs a rambler';
+export const WORD_CHECK_DIGGER = 'Needs a digger';
+export const WORD_BLOCK_THING ='In the way';
 export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call to see';
 export const WORD_BLOCK_LOIKA = 'A Loika is there';   // a wild Loika not yet met by name
 

@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { walk_check, walk_press, walk_arrive } from './walk.mjs';
-import { game_new, game_set_pos, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here, game_set_facing } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
-import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED } from '../data/codes.mjs';
+import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER } from '../data/codes.mjs';
+import { idle_check, idle_confirm } from './idle.mjs';
+import { CHECK_TEXT, MSG_TEXT } from '../ui/line-table.mjs';
 
 // 3 x 3 tiles, kinds 0 (open) and 1 (blocks); the middle tile blocks; the top-left tile refuses a step up (a rim line on the place's edge); the left-middle tile refuses a step right.
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, 1]);   // kind 1 blocks; kind 5 is water (T_WATER)
@@ -85,6 +87,49 @@ test('a bush blocks the step, and says so: "In the way" when seen, the veil line
   lv.veilable.fill(1);
   walk_press(g2, lv, DIR_RIGHT);   // a step is refused before any lift: the bush stands under the veil
   assert.equal(g2.msg_kind, MSG_BLOCK_VEILED);
+});
+
+// A level with mud (19), scree (20) and an earth bank (21) in the top row, all of which block until a partner crosses them (the reference's T_BLOCK holds them).
+function level_soft() {
+  const tiles = new Uint8Array(9);
+  tiles[0] = 19; tiles[1] = 20; tiles[2] = 21;
+  const grid = { w: 3, h: 3, tiles, rimSteps: new Uint8Array(9), reach: new Uint8Array(9).fill(1), steep: new Uint8Array(9), press: new Uint8Array(9), feats: [] };
+  const block = new Uint8Array(22);
+  block[19] = 1; block[20] = 1; block[21] = 1;
+  const lv = level_make(grid, block);
+  lv.veilable.fill(0);
+  return lv;
+}
+
+test('mud, scree and an earth bank refuse the step with what they need, not as steep rock', () => {
+  const lv = level_soft();
+  const g = game_new();
+  game_set_pos(g, 0, 1);
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.msg_kind, MSG_BLOCK_WADE);
+  game_set_pos(g, 1, 1);
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.msg_kind, MSG_BLOCK_SCREE);
+  game_set_pos(g, 2, 1);
+  walk_press(g, lv, DIR_UP);
+  assert.equal(g.msg_kind, MSG_BLOCK_BANK);
+  assert.equal(MSG_TEXT[MSG_BLOCK_SCREE], 'Loose scree · needs a rambler');
+  assert.equal(MSG_TEXT[MSG_BLOCK_WADE], 'Muddy water · needs a rambler');
+  assert.equal(MSG_TEXT[MSG_BLOCK_BANK], 'Earth bank · needs a digger');
+});
+
+test('the check button in front of mud, scree or a bank says what is lacking and the press only says why', () => {
+  const lv = level_soft();
+  const g = game_new();
+  game_set_pos(g, 1, 1);
+  game_set_facing(g, DIR_UP);
+  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_NEEDS_RAMBLER);
+  assert.equal(idle_check(g, null, lv, 2, 0), CHECK_NEEDS_DIGGER);
+  assert.equal(CHECK_TEXT[CHECK_NEEDS_RAMBLER], 'Needs a rambler');
+  assert.equal(CHECK_TEXT[CHECK_NEEDS_DIGGER], 'Needs a digger');
+  assert.equal(idle_confirm(g, lv, CHECK_NEEDS_RAMBLER), 1);
+  assert.equal(g.msg_kind, MSG_BLOCK_SCREE);
+  assert.deepEqual([g.x, g.y], [1, 1]);
 });
 
 test('a refusal by water says water; an open step clears the message', () => {

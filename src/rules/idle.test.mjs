@@ -11,7 +11,7 @@ import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { COST_WAIT } from '../data/day.mjs';
-import { ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
+import { ACT_CONFIRM, CHECK_NONE, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
 } from '../data/walk.mjs';
@@ -86,7 +86,7 @@ test('fruit in the hand, or a tile in front with words of its own, gives the but
   game_set_facing(g, DIR_RIGHT);
   assert.equal(finds_action(g, lv), CHECK_NONE);    // deep water
   game_set_facing(g, DIR_LEFT);
-  assert.equal(finds_action(g, lv), CHECK_NONE);    // scree
+  assert.equal(finds_action(g, lv), CHECK_NEEDS_RAMBLER);    // scree: what it needs
   game_set_facing(g, DIR_DOWN);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   game_set_carry(g, 1);

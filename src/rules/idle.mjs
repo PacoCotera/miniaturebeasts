@@ -4,12 +4,13 @@
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
 // "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, MSG_NOTHING_MOVING,
+  CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, MSG_NOTHING_MOVING, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
-import { T_DEEP, T_WADE, T_SCREE, T_BANK } from '../data/walk.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here } from '../state/game.mjs';
+import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK } from '../data/walk.mjs';
+import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg } from '../state/game.mjs';
+import { level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { idle_lead } from './idle-lead.mjs';
@@ -76,9 +77,20 @@ function front_plain(g, lv, x, y) {
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
 }
 
+// The reference's occupant 'tile' for ground that needs a partner: mud and scree a rambler, an earth bank a digger. No partner is along in the rewrite yet, so each says what it lacks.
+function soft_check(lv, fx, fy) {
+  const grid = lv.grid;
+  if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
+  const t = level_kind(lv, fy * grid.w + fx);
+  if (t === T_WADE || t === T_SCREE) return CHECK_NEEDS_RAMBLER;
+  return t === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
+}
+
 // What the check button is on the tile (fx, fy) in front when nothing stands there to act on (or a bush with no fruit, or a blocked tile with no words of its own): a CHECK_ code, CHECK_NONE where the
 // reference's word is another step's. With fruit in the hand it is the fruit's ("Put down the fruit"), which is not built.
 export function idle_check(g, w, lv, fx, fy) {
+  const soft = soft_check(lv, fx, fy);
+  if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
   if (g.carry || !front_plain(g, lv, fx, fy)) return CHECK_NONE;
   target_next(g, w, lv);
   if (target.kind !== TARGET_NONE && idle_face_of(g.x, g.y, target.x, target.y) !== g.facing) {
@@ -114,6 +126,16 @@ function idle_face(g) {
 export function idle_confirm(g, lv, action) {
   if (action === CHECK_STILL) idle_still(g, lv);
   else if (action === CHECK_FACE_POD || action === CHECK_TURN || action === CHECK_WAY_BACK) idle_face(g);
+  else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(g, lv);
   else return 0;
   return 1;
+}
+
+// The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
+function idle_soft_say(g, lv) {
+  const t = level_kind(lv, (g.y + DIR_DY[g.facing]) * lv.grid.w + g.x + DIR_DX[g.facing]);
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_msg(g, t === T_WADE ? MSG_BLOCK_WADE : t === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
 }

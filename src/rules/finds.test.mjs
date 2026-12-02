@@ -17,7 +17,7 @@ import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE,WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/walk.mjs';
 import {
-  EV_TOOK, CHECK_NONE, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
+  EV_TOOK, CHECK_NONE, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
@@ -238,7 +238,7 @@ test('(from idle.test.mjs) a dew cup, deep water or scree in front, or fruit in 
   game_set_facing(g, DIR_RIGHT);
   assert.equal(finds_action(g, lv), CHECK_NONE);    // deep water
   game_set_facing(g, DIR_LEFT);
-  assert.equal(finds_action(g, lv), CHECK_NONE);    // scree
+  assert.equal(finds_action(g, lv), CHECK_NEEDS_RAMBLER);    // scree: the button says what it needs
   game_set_facing(g, DIR_DOWN);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   game_set_carry(g, 1);
