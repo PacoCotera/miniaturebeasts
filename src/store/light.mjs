@@ -4,7 +4,7 @@ export const LIGHT_OK = 0;
 export const LIGHT_ERR_FORMAT = 1;
 export const LIGHT_ERR_SIZE = 2;
 
-const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
+const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2', 'storm', 'fog'];
 
 // { err, tables }: tables.night, .dusk, .dusk_lit, .lit_near, .dark, .dark2 are Uint8Array(256); tables.dark_rgb is core colour 0 (the night beyond the lamp).
 export function light_load(rec) {

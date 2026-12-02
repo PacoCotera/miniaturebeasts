@@ -39,7 +39,7 @@ const doc = {
   format: 1, reference: 'f901589',
   about: 'light tables over the 256 palette numbers: night (level 5), dusk (6, unseen land), dusk_lit (6, seen land of the baked view: the palette is full, so the dusk table), lit_near (6, the art the page draws itself), and the tile set\'s dark and dark2; dark_rgb is core colour 0, the night beyond the lamp',
   night: Array.from(night), dusk: Array.from(dusk), dusk_lit: Array.from(dusk_lit), lit_near, dusk_lit_new: extra.map((e) => ({ index: e.index, rgb: e.rgb })),
-  dark: Array.from(dark), dark2: Array.from(dark2), dark_rgb: rgbOf(palette[0] || 0),
+  dark: Array.from(dark), dark2: Array.from(dark2), storm: Array.from(table('storm')), fog: Array.from(table('fog')), dark_rgb: rgbOf(palette[0] || 0),
 };
 writeFileSync(out, JSON.stringify(doc));
 console.log(JSON.stringify({ out, new_colours: extra.length, first_new: extra[0] && extra[0].index, last_new: extra.length && extra[extra.length - 1].index, dark_rgb: doc.dark_rgb }));
