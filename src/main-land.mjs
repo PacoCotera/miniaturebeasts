@@ -1,0 +1,66 @@
+// The land a walk comes to, fetched as it is wanted, kept out of main.mjs. A game holds the places of its seed that it has been to or can step into; each time it changes, the places round its
+// cell are asked for (land_ahead), so a step across a place's edge almost never waits. A key that finds the place it needs not yet in is held back, the wait ("The Probe is reading the land") comes over
+// the game, and the key is pressed again once the place is in (land_key_held). A file that does not come puts up the failure screen. The page keeps what it fetched for the session.
+import { land_need, land_missing } from './store/land.mjs';
+import { land_fetch } from './main-load.mjs';
+import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
+
+let set = null;          // the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs)
+let task = null;         // 1 while a fetch is in flight
+let waiting = 0;         // 1 while the wait is up over the game
+let held_key = 0;        // the key that found the place missing
+let hooks = null;        // { game() the game now, key(k) one press, redraw() }
+
+// A game began on this set: nothing is in flight for it yet.
+export function land_begin(next, h) {
+  set = next;
+  hooks = h;
+  task = null;
+  waiting = 0;
+  held_key = 0;
+}
+
+function gap() {
+  const g = hooks.game();
+  return land_missing(set.world, land_need(g, set.world.realm, set.ids));
+}
+
+function pull(mine) {
+  const cells = gap();
+  if (cells.length === 0) { task = null; return; }
+  task = land_fetch(mine, cells).then(() => settle(mine, null), (e) => settle(mine, e));
+}
+
+// A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up for puts up the failure screen.
+function settle(mine, err) {
+  if (mine !== set) return;
+  task = null;
+  if (err !== null) {
+    if (waiting === 1) { waiting = 0; boot_failed('places', err.message); }
+    return;
+  }
+  if (waiting === 0) return;
+  if (gap().length > 0) { pull(mine); return; }
+  waiting = 0;
+  boot_land_done();
+  const key = held_key;
+  held_key = 0;
+  hooks.key(key);
+  hooks.redraw();
+}
+
+// The game changed: ask for the places round it, with no wait.
+export function land_ahead() {
+  if (set === null || task !== null) return;
+  pull(set);
+}
+
+// A key is about to be pressed: 1 when the place it may step into is not in yet (the key is held back and pressed again when it is), else 0.
+export function land_key_held(key) {
+  if (set === null || waiting === 1 || gap().length === 0) return waiting;
+  waiting = 1;
+  held_key = key;
+  boot_land_wait();
+  if (task === null) pull(set);
+  return 1;
+}

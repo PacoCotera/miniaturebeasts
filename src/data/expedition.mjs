@@ -20,7 +20,7 @@ export const START_MAX = 8;
 export const NAMED_MAX = 64;       // the cells a Call's wave may lift next door: the reach and the water it names
 
 // How many places the game holds at once, as slots. Each slot keeps its own veil rows, its explored flag and what its bushes hold while the explorer is elsewhere.
-export const PLACES_MAX = 32;   // an old save of his stands in up to 27 places of its own (the largest of the pack's 55)
+export const PLACES_MAX = MAP_CELLS;   // places are fetched as a walk comes to them and kept for the session: up to every cell of the realm (an old save of his stands in up to 27 of its own)
 
 // The screen the explorer is on. The reference's phases 'place' (the start map), 'map' (the reach view) and 'patch' (in a place).
 export const PHASE_START = 0;

@@ -1,7 +1,8 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { SET_OK } from './store/set.mjs';
-import { hud_images, day_images, face_images, load_files, set_fetch, build_read } from './main-load.mjs';
+import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read } from './main-load.mjs';
+import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
@@ -17,7 +18,7 @@ import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
-import { SET_NEW_SEED } from './data/sets.mjs';
+import { SET_SEEDS } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import { save_new } from './store/save/record.mjs';
@@ -66,7 +67,7 @@ import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
   platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
   platform_expose, platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
-  platform_arrow_held,
+  platform_arrow_held, platform_random,
 } from './platform/browser.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS } from './data/walk.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
@@ -264,6 +265,7 @@ function on_key(key) {
     if (action === ACT_CONFIRM) { card_pass(); view_redraw(); }
     return;
   }
+  if (land_key_held(key) === 1) return;   // the place this key may step into is not in yet: the key waits for it (main-land.mjs)
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
@@ -282,6 +284,7 @@ function on_key(key) {
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
 function dock_changed() {
   game_save();
+  land_ahead();   // the places round the new one are fetched now, so the next step finds them
   view_redraw();
   page_sync();
 }
@@ -360,9 +363,10 @@ function field_press(action) {
 // A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns '' when it is on, else the words of
 // what stopped it, and nothing has changed.
 async function game_begin(seed, record) {
-  if (seed !== SET_NEW_SEED && !loaded.seeds.includes(seed)) return WORD_NOT_BAKED;
+  if (!loaded.seeds.includes(seed)) return WORD_NOT_BAKED;
   const set = await set_fetch(loaded, seed);
   if (set.err !== SET_OK) return WORD_NOT_BAKED;
+  await land_first(set, record);   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return WORD_NOT_HELD;
   const her_text = platform_store_get(HER_KEY);
@@ -376,8 +380,16 @@ async function game_begin(seed, record) {
   loaded.realm = held.realm;
   loaded.places = set.places;
   world_slot = -1;
+  land_begin(set, { game: () => game, key: on_key, redraw: view_redraw });
   cams = Array.from({ length: MAP_CELLS }, camera_new);
   return '';
+}
+
+// A new world on a seed the reference's new world picks from (its playtest list, and nowhere else).
+async function game_new_world() {
+  const seed = SET_SEEDS[Math.floor(platform_random() * SET_SEEDS.length)];
+  const why = await game_begin(seed, record_new(seed));
+  if (why !== '') throw new Error('the new game does not start: ' + why);
 }
 
 function record_new(seed) {
@@ -405,8 +417,7 @@ async function boot_game() {
     platform_say('leftout', line === null ? '' : line);
     return OPEN_PLAY;
   }
-  const why = await game_begin(SET_NEW_SEED, record_new(SET_NEW_SEED));
-  if (why !== '') throw new Error('the new game does not start: ' + why);
+  await game_new_world();
   return OPEN_PLAY;
 }
 
@@ -414,8 +425,7 @@ async function boot_game() {
 async function new_world() {
   platform_store_remove(NOTE_KEY);
   platform_say('leftout', WORD_STORED_UNREAD);
-  const why = await game_begin(SET_NEW_SEED, record_new(SET_NEW_SEED));
-  if (why !== '') throw new Error('the new game does not start: ' + why);
+  await game_new_world();
   await game_start();
 }
 
@@ -469,6 +479,7 @@ async function game_start() {
   view_redraw();
   boot_game_on();
   ready = true;
+  land_ahead();
   await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
   platform_expose(look_state, test_tools());
   document.body.dataset.ready = '1';

@@ -40,7 +40,7 @@ function plain(x) {
   return x;
 }
 
-async function openReference(ref) {
+export async function openReference(ref) {
   const P = ref.replace(/\/$/, '') + '/prototypes/';
   const w7 = await import(pathToFileURL(P + 'exploration/src/gen7/world7.mjs').href);
   const fmt = await import(pathToFileURL(P + 'places/src/format/read.mjs').href);
@@ -59,7 +59,7 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'mainComp', 'compOfSide',
   'spawnPt', 'openings', 'spawns', 'feats', 'stamps', 'strikes', 'signs', 'traces', 'findSlots', 'podSlots'];
 
-function bakePlace(R, seed, cell) {
+export function bakePlace(R, seed, cell) {
   const G = R.w7.genWorld7(seed, HOME_SLOT);
   const c = cell < 0 ? G.spawns[0] : cell;
   const b = R.w7.bakedCell(R.ctx, seed, HOME_SLOT, c, BIOME_V);
@@ -87,7 +87,7 @@ function differing(made, read) {
 }
 
 // The file: a record, one top-level key to a line, so a change reads in a diff.
-function placeFile(p) {
+export function placeFile(p) {
   const rec = { format: FORMAT, id: p.id, seed: p.seed, cell: p.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT, mbplaceSha256: p.mbplaceSha, mbplaceBytes: p.mbplaceBytes,
     origin: p.origin, place: p.place, grid: p.grid };
   return '{\n' + Object.keys(rec).map((k) => JSON.stringify(k) + ':' + JSON.stringify(rec[k])).join(',\n') + '\n}\n';
@@ -136,4 +136,4 @@ async function main() {
   if (bad) process.exit(1);
 }
 
-main();
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();   // run as a tool; importing it (tools/bake-all.mjs) runs nothing

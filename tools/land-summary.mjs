@@ -1,0 +1,39 @@
+// Sums what tools/bake-all.mjs wrote under baked/land/<version>/seeds/ into baked/land-summary.json (committed: the land itself is not, it is made again by tools/bake-all.sh): seeds, cells, bytes raw and
+// gzip, what was not made, and one hash over every file, so a bake made again can be told to be the same land.
+//   node tools/land-summary.mjs [--check]     --check compares the folder with the summary written
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds');
+const tree = createHash('sha256');
+const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589', seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0, notMade: [], perSeed: [] };
+let missing = 0;
+for (const seed of SET_SEEDS) {
+  let st;
+  try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (e) { missing += 1; console.error('seed ' + seed + ' has no stats.json'); continue; }
+  const files = readdirSync(join(dir, String(seed), 'places')).sort();
+  let folder = 0;
+  for (const f of files) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', f))); folder += 1; }
+  for (const f of ['realm.json', 'creatures.json']) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), f))); }
+  if (folder !== st.baked) { missing += 1; console.error('seed ' + seed + ': ' + folder + ' files, stats say ' + st.baked); }
+  sum.cells += st.cells;
+  sum.baked += st.baked;
+  sum.rawBytes += st.rawBytes;
+  sum.gzipBytes += st.gzipBytes;
+  for (const f of st.failed) sum.notMade.push({ seed: seed, cell: f.cell, why: f.why });
+  sum.perSeed.push({ seed: seed, baked: st.baked, rawBytes: st.rawBytes, gzipBytes: st.gzipBytes, ms: st.ms });
+}
+sum.treeSha256 = tree.digest('hex');
+const file = join(ROOT, 'baked', 'land-summary.json');
+if (process.argv.includes('--check')) {
+  const want = JSON.parse(readFileSync(file, 'utf8'));
+  const same = want.treeSha256 === sum.treeSha256 && want.baked === sum.baked;
+  console.log(same ? 'the land folder is the summary\'s land' : 'the land folder DIFFERS from baked/land-summary.json');
+  process.exit(same && missing === 0 ? 0 : 1);
+}
+writeFileSync(file, JSON.stringify(sum, null, 1) + '\n');
+console.log(sum.seeds + ' seeds, ' + sum.baked + ' of ' + sum.cells + ' cells, ' + sum.rawBytes + ' bytes (' + sum.gzipBytes + ' gzip), ' + sum.notMade.length + ' not made, tree ' + sum.treeSha256.slice(0, 12));
+if (missing > 0) process.exit(1);

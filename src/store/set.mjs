@@ -16,21 +16,30 @@ export const SET_ERR_SIZE = 4;       // more places than the game has slots for
 // src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
-  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0 };
+  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };
   const realm = realm_load(src.realm);
   if (realm.err !== REALM_OK) { out.err = SET_ERR_REALM; return out; }
   if (src.places.length > PLACES_MAX) { out.err = SET_ERR_SIZE; return out; }
   out.seed = src.realm.seed;
   out.world = world_new(realm.realm);
   for (let i = 0; i < src.places.length; i++) {
-    const made = baked_place_load(src.places[i]);
-    if (made.err !== BAKED_OK) { out.err = SET_ERR_PLACE; out.what = String(src.places[i].id); return out; }
-    const slot = world_add(out.world, made.place.cell, level_make(made.place.grid, src.blocked), made.place.type);
-    if (slot < 0) { out.err = SET_ERR_PLACE; out.what = String(src.places[i].id); return out; }
-    out.places[slot] = made.place;
-    const cr = creatures_load(made.place, src.sprites, src.creatures);
-    if (cr.err !== CREATURES_OK) { out.err = SET_ERR_CREATURES; out.what = made.place.id; return out; }
-    out.world.lv[slot].cw = cr.cw;
+    const err = set_add(out, src.places[i]);
+    if (err !== SET_OK) { out.err = err; return out; }
   }
   return out;
+}
+
+// One more baked place (its parsed file) into a set the page holds already: a place is fetched when a walk comes to it and added here (main-load.mjs). Returns SET_OK or the code it failed with
+// (`what` names the file). A place the set holds already is left as it is.
+export function set_add(set, rec) {
+  const made = baked_place_load(rec);
+  if (made.err !== BAKED_OK) { set.what = String(rec.id); return SET_ERR_PLACE; }
+  if (set.world.lv[made.place.cell] !== null) return SET_OK;
+  const slot = world_add(set.world, made.place.cell, level_make(made.place.grid, set.blocked), made.place.type);
+  if (slot < 0) { set.what = String(rec.id); return SET_ERR_PLACE; }
+  set.places[slot] = made.place;
+  const cr = creatures_load(made.place, set.sprites, set.creatures);
+  if (cr.err !== CREATURES_OK) { set.what = made.place.id; return SET_ERR_CREATURES; }
+  set.world.lv[slot].cw = cr.cw;
+  return SET_OK;
 }

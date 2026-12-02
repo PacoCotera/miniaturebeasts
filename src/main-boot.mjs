@@ -51,6 +51,21 @@ export function boot_progress(prog) {
   boot_wait(lit, boot.long === 1 ? LOAD_FAILED.button : '');
 }
 
+// A walk has come to land the page has not read yet: the wait ("The Probe is reading the land") comes over the game until the place is in (boot_land_done) or its file did not come (boot_failed).
+export function boot_land_wait() {
+  boot.at = platform_now();
+  boot.long = 0;
+  boot_wait(boot.pips, '');
+  face_enter();
+  stage_set(STAGE_WAIT);
+}
+
+// The land is in: the game is on screen again.
+export function boot_land_done() {
+  face_leave(screen_root());
+  stage_set(STAGE_GAME);
+}
+
 // 1 while one of these screens is up (the game's keys, the hold of Call and the walk are not to run).
 export function boot_active() {
   return boot.stage === STAGE_GAME ? 0 : 1;

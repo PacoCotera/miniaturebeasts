@@ -55,3 +55,18 @@ Seed 1, a fresh game's first offered start (`startPlaces()[0]`) and the first sp
 | 163 | `g7-35-50` | Step 4: a slab with 1 Data under it (`"under":"find"`); mostly raised land. |
 
 A slab is a `grid.feats` record `{ id, kind: 's', x, y, under }`. `grid.raised` (added in step 4, one byte a tile, 1 on raised land) says where a walk lifts the veil six tiles round, not four; a place baked before has none and reads as all zeros.
+
+## The land folder (every cell of every seed a new game can start on)
+
+A new game picks its seed from the reference's playtest list (`src/data/sets.mjs` `SET_SEEDS`, the 48 seeds of `prototypes/exploration/src/data/playtest-seeds.mjs` at `f901589`); his saves stand on seeds of that list. Every cell (16 x 20) of every one of them is baked by `tools/bake-all.sh <reference tree> [jobs]`, which runs `tools/bake-all.mjs` a seed at a time with the reference's own baker, into `baked/land/<version>/seeds/<seed>/` (version `f901589-1`: the reference commit and the format; `SET_LAND_VERSION`):
+
+| File | What |
+| --- | --- |
+| `realm.json` | The seed's realm, as `parity/bake-realm.mjs` writes it. |
+| `creatures.json` | The manifest: for each cell the reference makes a place of, `<id>: { cell, loika, ways }` (`tools/bake-creatures.mjs`). A cell not listed is a cell with no place; the page never asks for it. |
+| `places/<id>.json` | One baked place, as above. |
+| `stats.json` | The seed's cells baked, the cells the reference did not make (with why), bytes raw and gzip, the time. |
+
+The land is not in git (about a gigabyte); `baked/land-summary.json` is (`node tools/land-summary.mjs`): seeds, cells, bytes, and one hash over every file, so `--check` tells a bake made again to be the same land. `tools/stage-web.sh` leaves `baked/land/` out of the staged page; `tools/deploy.sh` puts it on the host once in `/srv/companion-lvgl/land/<version>/` (rsync, compressed in transit, replaced whole per version) and each release's `baked/land` is a link to it, so the five releases kept do not carry five copies.
+
+The page (`src/main-load.mjs`, `src/main-land.mjs`) fetches a seed's `realm.json` and `creatures.json` when a game begins, with the places its record names and the places a first start offers; after that, each time the game changes, the places round its cell that the Probe's reach covers are fetched with no wait (`store/land.mjs` `land_need`). A key that finds a place it may step into not yet in is held, the wait ("The Probe is reading the land") comes over the game, and the key is pressed again when the place is in; a file that does not come puts up the failure screen. The page keeps what it fetched for the session.

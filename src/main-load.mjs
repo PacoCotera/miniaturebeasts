@@ -4,7 +4,8 @@ import { baked_walk_load, baked_tiles_load, BAKED_OK } from './store/baked.mjs';
 import { walkart_load, WALKART_OK } from './store/walkart.mjs';
 import { hudart_load, HUDART_OK } from './store/hudart.mjs';
 import { HUD_PIECES } from './data/hud.mjs';
-import { set_build } from './store/set.mjs';
+import { set_build, set_add, SET_OK } from './store/set.mjs';
+import { land_missing, land_of_record } from './store/land.mjs';
 import { holdart_load, HOLDART_OK } from './store/holdart.mjs';   // the slab and the pods
 import { light_load, LIGHT_OK } from './store/light.mjs';   // the day's light tables
 import { light_new } from './render/light.mjs';
@@ -17,7 +18,8 @@ import { cardart_load, CARDART_OK } from './store/cardart.mjs';   // the dusk, n
 import { CARD_NAMES } from './data/cards.mjs';
 import { fxart_load, FXART_OK } from './store/fxart.mjs';   // the effects' glint and icons
 import { POD_SHELL_COUNT } from './data/hold.mjs';
-import { SET_NEW_SEED, SET_NEW_PLACES } from './data/sets.mjs';
+import { SET_SEEDS, SET_LAND_DIR } from './data/sets.mjs';
+import { MAP_CELLS } from './data/expedition.mjs';
 import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
 export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
@@ -127,18 +129,37 @@ export async function load_files(loaded, scene, prog) {
   const cards = cardart_load(await platform_fetch_json(BAKED + 'cards.json'), await Promise.all(CARD_NAMES.map((n) => platform_fetch(BAKED + 'cards/' + n + '.bin'))));
   if (cards.err !== CARDART_OK) throw new Error('the cards are not whole (code ' + cards.err + ')');
   loaded.cards = cards;
-  // the seeds an old save can be opened on
+  // the seeds a game can be played on: every one the reference's new world picks from, each baked whole (tools/bake-all.sh)
   at(prog, 'seeds');
-  try { loaded.seeds = (await platform_fetch_json(BAKED + 'seeds/index.json')).seeds; } catch (e) { loaded.seeds = []; }
+  loaded.seeds = SET_SEEDS;
 }
 
-// The places of a seed, as the rules read them: { err, world, places } from store/set.mjs. The new game's seed lives in baked/, the others in baked/seeds/<seed>/.
+// The land of a seed with no place in it yet: its realm and its manifest (which cell has which place, who lives there), as the rules read them: { err, world, places, ids, dir } from store/set.mjs.
+// `ids[cell]` is the id of the cell's place, undefined for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
 export async function set_fetch(loaded, seed) {
-  const dir = seed === SET_NEW_SEED ? BAKED : BAKED + 'seeds/' + seed + '/';
-  const ids = seed === SET_NEW_SEED ? SET_NEW_PLACES : (await platform_fetch_json(dir + 'index.json')).places;
-  const [realm, creatures, places] = await Promise.all([
-    platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'),
-    Promise.all(ids.map((id) => platform_fetch_json(dir + 'places/' + id + '.json'))),
-  ]);
-  return set_build({ realm, creatures, places, blocked: loaded.blocked, sprites: loaded.set.sprites });
+  const dir = BAKED + SET_LAND_DIR + seed + '/';
+  const [realm, creatures] = await Promise.all([platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json')]);
+  const set = set_build({ realm, creatures, places: [], blocked: loaded.blocked, sprites: loaded.set.sprites });
+  set.dir = dir;
+  set.ids = new Array(MAP_CELLS).fill(undefined);
+  for (const id of Object.keys(creatures.places)) set.ids[creatures.places[id].cell] = id;
+  return set;
+}
+
+// The places a game opened from `record` stands on (a new game's record names none): every place the record names, and the places a first start offers.
+export async function land_first(set, record) {
+  const realm = set.world.realm;
+  const cells = land_of_record(record, set.ids);
+  for (let i = 0; i < realm.start_n; i++) if (set.ids[realm.start_cell[i]] !== undefined) cells.push(realm.start_cell[i]);
+  return land_fetch(set, cells);
+}
+
+// The places of `cells` the set does not hold, fetched and added (the page keeps them for the session). A file that does not come, or is not whole, throws: the failure screen names it.
+export async function land_fetch(set, cells) {
+  const want = land_missing(set.world, cells);
+  const recs = await Promise.all(want.map((cell) => platform_fetch_json(set.dir + 'places/' + set.ids[cell] + '.json')));
+  for (let i = 0; i < recs.length; i++) {
+    if (set_add(set, recs[i]) !== SET_OK) throw new Error('the place ' + set.what + ' is not whole');
+  }
+  return want.length;
 }
