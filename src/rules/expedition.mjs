@@ -16,7 +16,6 @@ import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
-import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { weather_set_out } from './weather.mjs';
 import { sight_call_reach } from '../state/read-sight.mjs';
@@ -26,7 +25,7 @@ import { dock_pods_place } from './dock-return.mjs';
 import { status_fill } from './status.mjs';
 import { walk_check, walk_arrive } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
-import { landing_of } from './landing.mjs';
+import { landing_of, landing_entry } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { creatures_arrive } from './creatures.mjs';
@@ -36,7 +35,6 @@ import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 
-const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
 
 function dir_of(action) {
   if (action === ACT_UP) return DIR_UP;
@@ -69,28 +67,6 @@ export function expedition_next(g, w) {
   if (kept) game_set_cursor(g, g.start_cell);
   else expedition_start(g, w);
   return 1;
-}
-
-// The reference's entryPoint for a way in from the map (or a first one): the walkable tile no crown hangs over, on the ground the way in leads to, nearest the middle of the side he came by (the foot of the
-// place when there was no side). Whole numbers: coordinates are doubled so half a tile counts. Returns y * 256 + x.
-function entry_point(lv, dir) {
-  const grid = lv.grid;
-  const tx2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.w - 1) : grid.w;
-  const ty2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.h - 1) : dir >= 0 ? grid.h : 2 * (grid.h - 3);
-  const want = dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0;
-  let best = -1;
-  let best_d = 1 << 30;
-  for (let pass = 0; pass < 2 && best < 0; pass++) {
-    for (let y = 0; y < grid.h; y++) {
-      for (let x = 0; x < grid.w; x++) {
-        const i = y * grid.w + x;
-        if (!grid.reach[i] || level_feat_at(lv, x, y) >= 0 || (pass === 0 && !grid.clear[i]) || (want && grid.compId[i] !== want)) continue;
-        const d = (2 * x - tx2) * (2 * x - tx2) + (2 * y - ty2) * (2 * y - ty2);
-        if (d < best_d) { best_d = d; best = y * 256 + x; }
-      }
-    }
-  }
-  return best >= 0 ? best : grid.spawn_y * 256 + grid.spawn_x;
 }
 
 // He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the place is named.
@@ -145,7 +121,7 @@ function go_in(g, w) {
   game_set_cell(g, g.cell, slot);
   fit_enter(g, w, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(g, w, slot);
-  const at = entry_point(w.lv[slot], g.last_dir);
+  const at = landing_entry(g, w.lv[slot], g.last_dir);
   arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP, -1);
 }
 

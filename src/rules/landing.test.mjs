@@ -2,7 +2,7 @@
 // Run: node --test src/rules/landing.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { landing_of } from './landing.mjs';
+import { landing_of, landing_entry } from './landing.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_here, game_cr_add } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
@@ -42,4 +42,14 @@ test('landing_of: a pod lying on it moves him the same way', () => {
   game_set_pos(g, -1, -1);
   podw_put(game_here(g).pod, 3, 7, 0, HOW_SLAB);
   assert.equal(landing_of(g, lv, DIR_UP, AT, 3), 7 * 256 + 2);
+});
+
+test('landing_entry: the way in from the map is the middle of the side (half a tile counts), and a pod on it moves him to the next nearest, ties to the lower index', () => {
+  const g = game_new();
+  game_set_pos(g, -1, -1);
+  assert.equal(landing_entry(g, field(), DIR_UP), 7 * 256 + 4);   // the reference aims at w / 2 = 4
+  podw_put(game_here(g).pod, 4, 7, 0, HOW_SLAB);
+  assert.equal(landing_entry(g, field(), DIR_UP), 6 * 256 + 4);   // (3,7), (5,7) and (4,6) tie: the lowest index is (4,6)
+  game_set_pos(g, -1, -1);
+  assert.equal(landing_entry(g, field(), -1), 5 * 256 + 4);   // no side: the foot of the place, 3 up from the bottom
 });
