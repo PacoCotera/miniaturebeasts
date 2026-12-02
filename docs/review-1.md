@@ -315,7 +315,7 @@ Architect's review, 2026-12-02. Read at commit `50f1cd4` (main, with the first w
 ## In short
 
 1. **Review 2's list is done.** Items 1 to 4 and 6 to 12 landed as jobs; each was checked here by its count (table below). Item 5 (RAM) is now a page, `docs/ram-plan.md`, and two briefs.
-2. **One thing is broken on main:** 10 of the 68 tracked replays fail since the weather commit `1beb6e3` (item 1). The save replays are better than ever: 78 of 83 whole.
+2. **One thing was broken on main for two commits:** 10 of the 68 tracked replays failed from the weather commit `1beb6e3` (item 1). The weather job closed it in `84aea04` while this was written: 68 of 68, run here. The save replays are better than ever: 78 of 83 whole.
 3. **The budget script tells less than half.** It prints 705 KB; the game holds about 1,590 KB of fixed arrays before LVGL's heap (item 2).
 4. **The core's shape holds:** `data/`, `state/`, `rules/` have 1 closure, 1 list method, no exception, no class, no dynamic key in 45 rules modules, every one with its own test file.
 
@@ -324,7 +324,7 @@ Architect's review, 2026-12-02. Read at commit `50f1cd4` (main, with the first w
 | Check | Result |
 | --- | --- |
 | Unit tests, `node --test "src/**/*.test.mjs"` | 617 of 617 (265 at Review 2) |
-| Tracked replays, `parity/run-all.mjs` | 58 of 68 pass, 10 fail, 3 skipped (item 1). At `917b270`: the one tried passes |
+| Tracked replays, `parity/run-all.mjs` | At `50f1cd4`: 58 of 68 pass, 10 fail, 3 skipped (item 1). At `84aea04`: 68 of 68, 3 skipped |
 | Save replays, `parity/rerun-all-12.sh` | 78 of 83 whole on state (62 at Review 2); 12,218 of 12,533 presses equal on state; 2,446 equal on state and words. Still different: bug-03, 04, 05 (buried pods), bug-20 (her tell), bug-49 (fed today) |
 | `tools/check-all.sh` | imports: 968 read, 0 not allowed; browser reads outside `platform/`: 15 (ratchet 15); sizes: 1,401 over; budget: 705.2 KB against 512 KB, over; rules modules without a test: 0 of 45 |
 | `tools/dup-count.mjs` | `src/`: 38 lines in 4 runs (22 lines at Review 2); `parity/`: 474 lines (545) |
@@ -340,14 +340,14 @@ Architect's review, 2026-12-02. Read at commit `50f1cd4` (main, with the first w
 | 4. Sizes | Mostly | 0 files over 500 lines, 0 functions over 60; 80 functions over complexity 10 (82); four shared files within 80 lines of the limit (item 3) |
 | 4. No copied blocks | Mostly | 4 runs in `src/` (item 5) |
 | 5. Comments | Mostly | 22 comment lines with a step tag in 12 files (64 at Review 2), 9 of them in the converter |
-| 6. Tests | No, today | Item 1 |
+| 6. Tests | Yes, at `84aea04` | Item 1: main had failing replays for two commits |
 
 ## The list to fix, in order
 
-### 1. Ten tracked replays fail since the weather's set-out. S. Beside: yes (`parity/` only).
+### 1. Ten tracked replays failed after the weather's set-out (closed in `84aea04`). S. Beside: yes (`parity/` only).
 - **Where:** `acts-s1-c196-random-a` to `-d` and the six `expedition-s1-c196*`. First: random-a, press 2, the map's cells: the rewrite has one more. The tracked recordings were made with the reference's weather taken out (`parity/ref-play-lib.mjs:69`); since `1beb6e3` the rewrite's set-out starts the band and the bank (`rules/expedition.mjs:133`) and a flash lights a cell.
 - **Control:** tests; Review 2 item 1's rule for every job (run the tracked replays, not only your own check).
-- **Smallest fix:** the checkers' one start (`parity/start.mjs`) takes the weather out after set-out, through a state function, as the recorder does. A note with this is with rewrite-weather-1.
+- **Smallest fix:** the checkers' one start (`parity/start.mjs`) takes the weather out after set-out, as the recorder does. The weather job did this in its next commit (`84aea04`). What stays open is the rule: `1beb6e3` was pushed with the tracked replays failing; `parity/run-all.mjs` belongs in `tools/check-all.sh`, so a push cannot skip it.
 
 ### 2. The budget script counts what it can reach, not what is held. S. Beside: yes (`tools/`).
 - **Where:** `tools/budget.mjs` walks five records. It misses four view-sized pictures (`render/panview.mjs:10-11`, `render/peek.mjs:21-22`: 958 KB), the creatures' distance fields, the save's record and LVGL's heap. Its figure rose 660, 676, 688, 705 KB over four reads with no line that stops it.
