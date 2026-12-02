@@ -3,6 +3,7 @@
 // point, then the decals. Index 0 is "nothing" and leaves what lies under it. What is written is the ground's own colour: the veil reads
 // it, and the day's light table is applied after (render/veil.mjs).
 import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { FEAT_MARK } from '../data/pieces.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 
 const TILE_BYTES = TILE * TILE;
@@ -21,9 +22,9 @@ function decal_dropped(lv, sprite, decal) {
     const f = lv.find_slots[i];
     if (f.kinds[0] !== 'pearl' && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
   }
-  for (let i = 0; i < lv.strikes.length; i++) {
-    const m = lv.strikes[i];
-    if (Math.abs(tx - m.x) <= 1 && ty - m.y >= -1 && ty - m.y <= 2) return 1;
+  for (let s = 0; s < lv.feat_n; s++) {   // the baked strike marks (a fresh one is no mark of the layout), also the ones held out under a line
+    if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;
+    if (Math.abs(tx - lv.feat_x[s]) <= 1 && ty - lv.feat_y[s] >= -1 && ty - lv.feat_y[s] <= 2) return 1;
   }
   return 0;
 }

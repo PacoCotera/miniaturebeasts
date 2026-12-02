@@ -1,16 +1,16 @@
 {
- "total": 2356835,
+ "total": 2451159,
  "rows": {
   "the peek's veil over nine places": 524160,
+  "a place's facts x 321": 313296,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
   "render/peek.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/peek.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
-  "a place's facts x 321": 224700,
   "the veil of the place in play": 137280,
+  "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "a level x 3": 53559,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600,
   "a camera x 320": 20480
  }

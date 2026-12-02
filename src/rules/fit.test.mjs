@@ -6,6 +6,7 @@ import { MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.m
 import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_new, game_set_out, game_set_phase, game_set_cell } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { level_make } from '../store/level.mjs';
@@ -18,8 +19,8 @@ const CELL = 6 * MAP_W + 4;
 const blocked = Uint8Array.from([0, 1]);
 
 // The grid's own lists have bush b0 at 2,2, bush b1 at 5,5 and slab s0 at 3,6; the fit for the east side shut puts b0 at 1,4 and leaves no b1 (a find not placed): the ids after it move.
-const OWN = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'b', id: 'b1', x: 5, y: 5 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'c', id: 'c0', x: 6, y: 1 }];
-const EAST = { feats: [{ kind: 'b', id: 'b0', x: 1, y: 4 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'c', id: 'c0', x: 6, y: 2 }], findSlots: [{ x: 4, y: 4, kinds: ['fruit'] }], podSlots: [{ x: 1, y: 1 }], strikes: [] };
+const OWN = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'b', id: 'b1', x: 5, y: 5 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'k', id: 'k0', ch: 0, x: 6, y: 1 }];
+const EAST = { feats: [{ kind: 'b', id: 'b0', x: 1, y: 4 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'k', id: 'k0', ch: 0, x: 6, y: 2 }], findSlots: [{ x: 4, y: 4, kinds: ['fruit'] }], podSlots: [{ x: 1, y: 1 }], strikes: [] };
 
 function make_grid(with_fits) {
   const by = new Array(16).fill(0);
@@ -89,17 +90,18 @@ test('entering a place with its east side shut puts the east fit in force: the b
   assert.equal(lv.fit_now, 1);
   assert.equal(level_feat_at(lv, 2, 2), -1);
   assert.equal(level_feat_at(lv, 1, 4), 0);
-  assert.equal(lv.feat_n, 2);   // b1 is not placed in this fit
+  assert.equal(lv.feat_n, 3);   // b1 is not placed in this fit; the stone follows the bush and the slab
   assert.equal(lv.feat_kind[1], FEAT_SLAB);
+  assert.equal(lv.feat_kind[2], FEAT_STONE);
   assert.equal(lv.find_slots[0].x, 4);
   assert.equal(lv.pod_slots[0].x, 1);
-  assert.equal(lv.other[0].y, 2);
+  assert.equal(lv.feat_y[2], 2);
 });
 
 test('a place with no side shut keeps the grid\'s own lists', () => {
   const { g, w, lv } = make_world(1, [0, 0, 0, 0], CELL, 2, PHASE_MAP);
   assert.equal(fit_enter(g, w, CELL), 0);
-  assert.equal(lv.feat_n, 3);
+  assert.equal(lv.feat_n, 4);   // two bushes, a slab and a stone
   assert.equal(lv.find_slots[0].x, 7);
 });
 

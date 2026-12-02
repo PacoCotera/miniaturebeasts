@@ -1,0 +1,28 @@
+// The stone family's set pieces (the reference's lay.feats kinds k, u and q, and the cave's g, d and n): their kinds in the level's lists, and the sizes of what a place and a save keep of them.
+// Plain numbers only, so each line has a C twin (#define or enum). FEAT_BUSH is in data/walk.mjs and FEAT_SLAB in data/hold.mjs; the numbers go on from there.
+
+export const FEAT_STONE = 3;     // a stone ('k'): its storm charge as made, feat_ch
+export const FEAT_CUP = 4;       // a dew cup ('u'): feat_full and feat_hollow as made
+export const FEAT_MARK = 5;      // a strike mark ('q'): the baked one carries its age (feat_age) and glass (feat_glass); a fresh one has feat_fresh, its place in the place's fresh list + 1
+export const FEAT_CAVE = 6;      // what the cave holds ('g', 'd', 'n'): only its tile is known, so the walk refuses it as it did when the pieces were a loose list
+
+// The most pieces a place's list holds: 11 is the most any fit of any place of the 48 seeds holds together with its strike marks (tools/count-pieces.mjs), and PIECE_FRESH_MAX is the room for the fresh marks
+// a storm adds. data/walk.mjs FEAT_MAX is their sum.
+export const PIECE_BAKED_MAX = 11;
+export const PIECE_FRESH_MAX = 5;
+export const PIECE_TUFT_MAX = 8;     // the tufts lying in a place (the reference's live.tf)
+export const WARM_PLACE_MAX = 8;     // the stones of one place warm this turn: the reference's WARM_MAX (tuning.mjs) is 8 for the whole expedition
+
+// What a save keeps (store/save/record.mjs): the state entries of the places' pieces by cell, kind and number, the tufts, and the warm stones of the expedition (cell and number).
+export const PIECE_SAVE_MAX = 512;
+export const TUFT_SAVE_MAX = 64;
+export const WARM_MAX = 16;          // pairs of cell and number in the save (the reference holds 6 to 8)
+
+// The kind letter of an entry of the save (the first letter of the reference's feature id): k a stone, u a cup, m a baked mark, s a fresh one ('sf12').
+export const PK_STONE = 107;
+export const PK_CUP = 117;
+export const PK_MARK = 109;
+export const PK_FRESH = 115;
+
+// A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
+export const TURN_NONE = -1;

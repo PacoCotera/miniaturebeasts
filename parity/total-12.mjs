@@ -2,7 +2,7 @@
 // usage: node parity/total-12.mjs <family prefix> [more prefixes]
 import { readdirSync, readFileSync } from 'node:fs';
 
-const DIR = new URL('../.scratch/parity12/', import.meta.url).pathname;
+const DIR = process.env.LINES_DIR ? process.env.LINES_DIR + '/' : new URL('../.scratch/parity12/', import.meta.url).pathname;   // LINES_DIR: the folder of the result lines (a rerun's out dir)
 const fields = {};
 let replays = 0, state_ok = 0, all_ok = 0, presses = 0, state_ok_presses = 0, all_ok_presses = 0;
 for (const prefix of process.argv.slice(2)) {

@@ -4,6 +4,7 @@
 // Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other places keep the line of their last visit, as the page's cached layouts do.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
@@ -54,7 +55,7 @@ function line_cells(lv, o) {
 function feats_hold(g, lv) {
   for (let s = 0; s < lv.feat_n; s++) {
     const kind = lv.feat_kind[s];
-    if (kind !== FEAT_BUSH && kind !== FEAT_SLAB) continue;
+    if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;   // the reference's LINE_FEATS: 'kqujbs' (the cave's pieces are no place of the surface)
     const x = kind === FEAT_SLAB ? slabs_x(g, lv, s) : lv.feat_x[s];
     const y = kind === FEAT_SLAB ? slabs_y(g, lv, s) : lv.feat_y[s];
     if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, s);

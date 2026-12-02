@@ -11,7 +11,7 @@ import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg } from '../state/game.mjs';
-import { level_kind, level_walks } from '../state/level.mjs';
+import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
@@ -72,9 +72,7 @@ function target_next(g, w, lv) {
 function front_plain(g, lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(g, lv, x, y);
-  for (let i = 0; i < lv.other.length; i++) {   // the pieces the level does not hold as bush or slab, in the fit's own places
-    if (lv.other[i].x === x && lv.other[i].y === y) return 0;
-  }
+  if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (a strike mark leaves the ground plain until its own words are in)
   const t = grid.tiles[y * grid.w + x];
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
 }
@@ -101,9 +99,7 @@ function fruit_check(g, lv, fx, fy) {
 
 // The word for a tile that holds the fruit back: dim where it is no stone or tree, nothing where the word is another step's.
 function fruit_blocked(lv, i) {
-  for (let k = 0; k < lv.other.length; k++) {
-    if (lv.other[k].y * lv.grid.w + lv.other[k].x === i) return CHECK_NONE;
-  }
+  if (level_piece_at(lv, i % lv.grid.w, (i / lv.grid.w) | 0, 0) >= 0) return CHECK_NONE;
   const kind = level_kind(lv, i);
   if (kind === T_DEEP || kind === T_TRUNK || lv.grid.press[i] !== 0) return CHECK_NONE;
   return CHECK_PRESS_DIM;

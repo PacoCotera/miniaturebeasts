@@ -2,32 +2,54 @@
 import { FEAT_MAX, FEAT_BUSH, CALL_R, CALL_D2 } from '../data/walk.mjs';
 import { level_new, level_fit_put } from '../state/level.mjs';
 import { FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
 
-// A bush ('b') and a slab ('s') are the features the rules know; the reference's other set pieces (cups, stones, strike marks) are not held yet.
-// A bush stands on its tile for good and is in the tile map; a slab moves, so its tile is read from the game record (rules/slabs.mjs) and it is not in the map.
+// The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g, d and n the cave's. 0 for a letter nobody knows.
+const KIND_OF = { b: FEAT_BUSH, s: FEAT_SLAB, k: FEAT_STONE, u: FEAT_CUP, g: FEAT_CAVE, d: FEAT_CAVE, n: FEAT_CAVE };
 const UNDER_OF = { pod: UNDER_POD, mat: UNDER_MAT, find: UNDER_FIND };
-function feats_make(feats, e) {
+
+// The number of an id: b3 is 3; the cave's `g` and `d` have none and are 0.
+function id_number(id) {
+  return Number(id.slice(1)) || 0;
+}
+
+function feat_put(e, n, kind, f) {
+  e.feat_kind[n] = kind;
+  e.feat_id[n] = id_number(f.id);
+  e.feat_x[n] = f.x;
+  e.feat_y[n] = f.y;
+  e.feat_under[n] = kind === FEAT_SLAB ? (UNDER_OF[f.under] || UNDER_NONE) : UNDER_NONE;
+  e.feat_ch[n] = kind === FEAT_STONE ? f.ch || 0 : 0;
+  e.feat_full[n] = kind === FEAT_CUP && f.full ? 1 : 0;
+  e.feat_hollow[n] = kind === FEAT_CUP && f.hollow ? 1 : 0;
+  e.feat_glass[n] = kind === FEAT_MARK && f.glass ? 1 : 0;
+  e.feat_age[n] = kind === FEAT_MARK ? f.age : 0;
+}
+
+// The pieces of a fit in the order the lists keep: the bushes and slabs, then the stones, cups and the cave's, each in the baked order, then the strike marks. The bushes and slabs take the places they always took
+// in the lists (a save writes a slab by its place), so a piece that came later takes none of theirs.
+function feats_make(feats, strikes, e) {
   let n = 0;
-  for (let i = 0; i < feats.length; i++) {
-    const f = feats[i];
-    if (f.kind !== 'b' && f.kind !== 's') { e.other.push(f); continue; }
-    if (n >= FEAT_MAX) continue;
-    e.feat_kind[n] = f.kind === 'b' ? FEAT_BUSH : FEAT_SLAB;
-    e.feat_id[n] = Number(f.id.slice(1));
-    e.feat_x[n] = f.x;
-    e.feat_y[n] = f.y;
-    e.feat_under[n] = f.kind === 's' ? (UNDER_OF[f.under] || UNDER_NONE) : UNDER_NONE;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < feats.length && n < FEAT_MAX; i++) {
+      const kind = KIND_OF[feats[i].kind] || 0;
+      if (kind === 0 || (kind === FEAT_BUSH || kind === FEAT_SLAB) !== (pass === 0)) continue;
+      feat_put(e, n, kind, feats[i]);
+      n += 1;
+    }
+  }
+  for (let i = 0; i < strikes.length && n < FEAT_MAX; i++) {
+    feat_put(e, n, FEAT_MARK, strikes[i]);
     n += 1;
   }
   e.feat_n = n;
 }
 
-// One fit: the set pieces and the other three lists as the baker wrote them (the grid's own, or one of grid.fits.list).
+// One fit: the set pieces and the other two lists as the baker wrote them (the grid's own, or one of grid.fits.list).
 function fit_make(e, feats, find_slots, pod_slots, strikes) {
-  feats_make(feats, e);
+  feats_make(feats, strikes, e);
   e.find_slots = find_slots;
   e.pod_slots = pod_slots;
-  e.strikes = strikes;
 }
 
 // The grid's own lists are fit 0; grid.fits.list[n - 1] is fit n and grid.fits.by says which set of shut sides takes which. A place with no `fits` is one fit, its own.

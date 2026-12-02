@@ -5,6 +5,7 @@ import { FEAT_MAX, PLACE_MAX_H } from '../data/walk.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { slab_new, podw_new } from './hold.mjs';
 import { fruit_new } from './fruit.mjs';
+import { piece_new } from './pieces.mjs';
 
 export function place_new() {
   return {
@@ -17,7 +18,8 @@ export function place_new() {
     slab: slab_new(),                    // what has become of each slab (state/hold.mjs)
     pod: podw_new(),                     // the pods lying in the place (state/hold.mjs)
     fruit: fruit_new(),                  // the fruit lying on the ground of the place (state/fruit.mjs)
-    cr_made: 0,                         // writer: game_cr_made. 1 once the place's wild Loikas have been made (the first time he is in it).
+    piece: piece_new(),                  // what the place keeps of its stones, dew cups, strike marks and tufts (state/pieces.mjs)
+    cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild Loikas have been made (the first time he is in it).
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many Loikas the place holds.
     cr_id: new Int16Array(CR_MAX),       // writer: game_cr_add. The realm's id of each.
     cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move

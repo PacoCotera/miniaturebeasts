@@ -89,7 +89,7 @@ export const EDGE_M = 8;              // tiles round the place in the veil's sof
 
 // A find kind is a number (0 is none); only the bush's fruit is in it. FEAT_MAX bounds the place's list.
 export const FEAT_BUSH = 1;
-export const FEAT_MAX = 16;
+export const FEAT_MAX = 16;   // data/pieces.mjs PIECE_BAKED_MAX + PIECE_FRESH_MAX
 
 // The way to a find from where the explorer stands, as the reference's dirWord names it.
 export const WAY_CLOSE = 0;
