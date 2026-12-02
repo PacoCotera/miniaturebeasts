@@ -64,6 +64,8 @@ A slab is a `grid.feats` record `{ id, kind: 's', x, y, under }`. `grid.raised` 
 
 ## The land folder (every cell of every seed a new game can start on)
 
+A worktree has no `baked/land` (it is not in git): run `bash tools/worktree-ready.sh <worktree>` first (it links `.scratch` and `baked/land` from companion-lvgl and checks the 48 seeds; `--undo` removes the two links). Without the link the save replays (`parity/rerun-*-12.sh`, `parity/set-files-at.mjs`) stop with one line; `LAND_FALLBACK=1` reads the older land for a control run and says so. `tools/deploy.sh` stops without it unless `--no-land` is given.
+
 A new game picks its seed from the reference's playtest list (`src/data/sets.mjs` `SET_SEEDS`, the 48 seeds of `prototypes/exploration/src/data/playtest-seeds.mjs` at `f901589`); his saves stand on seeds of that list. Every cell (16 x 20) of every one of them is baked by `tools/bake-all.sh <reference tree> [jobs]`, which runs `tools/bake-all.mjs` a seed at a time with the reference's own baker, into `baked/land/<version>/seeds/<seed>/` (version `f901589-2`: the reference commit and the format; `SET_LAND_VERSION`; `-2` added `grid.fits` and the manifest's `sides`, and `f901589-1` stays in the folder):
 
 | File | What |
