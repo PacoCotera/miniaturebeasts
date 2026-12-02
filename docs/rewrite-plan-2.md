@@ -60,16 +60,21 @@ Layers as `rewrite-ways.md` names them. Imports go down this table only.
 - **Assets and fonts are baked before play:** one asset pack of indexed pictures with a list (id, size, hash against the signed list), and the Companion's bitmap type as a 1-bit LVGL font. One "ready" gate in `main`; no rule can meet a missing picture or place.
 - **C-shape rules** (rewrite-ways control 2) apply to every layer but `platform`: plain records with fixed fields, fixed-size arrays with a count, integer ids and codes, `(state, ...)` as arguments, no classes, no closures that hold state, no exceptions for flow, no dynamic keys, no library imports. Events are a fixed queue of small integer records.
 
-**How the device's size and memory shape this.** From the pack: 450 x 600, 256 colours, the ESP32-P4 as target. **Missing from the pack:** the P4 board's RAM, PSRAM and flash, the panel's link, and the frame rate. The only written budget is for the earlier ESP32-S3 (512 KB RAM, 8 MB PSRAM, 16 MB flash, a 16-bit panel; game repo `design/proposals/technical-architecture.md` 4.1), from before the owner chose the P4. Until a board is named the rewrite holds itself to that older, tighter budget:
+**How the device's size and memory shape this.** From the pack: 450 x 600, 256 colours, the ESP32-P4 as target. **The board is the P4** (owner 2026-11-13: "esp32p4 it is"; 2026-12-02: "ESP32-P4 has 768KB RAM"). The 512 KB that stood here was the earlier ESP32-S3's budget (game repo `design/proposals/technical-architecture.md` 4.1), kept only until a board was named; it is retired. The P4 has two memories (`docs/ram-plan.md` has each figure with its source):
+
+- **Internal memory, 768 KB.** The chip's L2 cache takes 128 KB of it; of the 640 KB left, the system, the stacks, the radio link, LVGL's draw buffer and 77 KB of headroom take the rest. **The game's budget is 256 KB**, for what every press and every frame touch. Today that is 156 KB.
+- **PSRAM, 32 MB** in the chip's package on the shortlisted boards. The view picture, the other view-sized pictures, the veils, every place's facts, LVGL's heap and the panel's frame buffer sit there: about 3.5 MB, 11 % of it.
+
+**Still missing:** which P4 board (the hardware desk's shortlist), its flash, the panel and its link, and the frame time on the chip. The choices below were made for the tighter budget and stay, because they keep the hot data small:
 
 | Choice | Because |
 | --- | --- |
 | One byte a pixel everywhere in our code; 16-bit only at LVGL's output | A view is 239 KB, not 958 KB; a 48 px tile is 2.3 KB |
 | Pictures drawn through LVGL's line decoder, no picture cache | No copy in RAM (measured: LVGL's heap peaks at 6.5 KB with the full-view picture) |
-| LVGL with a fixed 256 KB heap, no theme, only the widgets used | The spike's screen uses 4.1 KB; the module is 260 KB |
+| LVGL with a fixed heap (256 KB as set; 176 KB from the measured peak, in PSRAM on the device), no theme, only the widgets used | The spike's screen uses 4.1 KB; the module is 260 KB |
 | Fixed-size state: every list has a maximum in `data/` | The C record is fixed; a save is the record |
-| One place in memory plus its neighbours' border rows; places read whole before play | No place is made or awaited on the device |
-| Each build prints its own budget (state bytes, view, LVGL heap peak, asset pack) | So the figures exist the day the board is chosen |
+| Every place's facts held (321 records, PSRAM on the device), one level in play; places read whole before play | No place is made or awaited on the device. The window of nine places (`rewrite-ram-places-1`) is dropped: it freed only PSRAM |
+| Each build prints its own budget against the P4's two lines: the internal rows of 256 KB, the PSRAM rows of 32 MB (`tools/budget.mjs`) | The floor file keeps both the total and the internal sum; neither rises without a reason |
 
 ## (c) The order of steps
 
@@ -121,7 +126,7 @@ Each row is one job unless it says otherwise. "Parity" means the replay check of
 ## (e) Risks and open questions, one list
 
 **For the owner (one each, with a recommendation):**
-1. **A board.** No P4 board is named and none is on the bench, so RAM, flash, the panel's link and the frame rate are unknown. Recommend: name the board now; until then the rewrite keeps to the older S3 budget.
+1. **A board.** The chip is the P4 and the RAM budget is its own (part b: 256 KB of internal memory for the game, the rest in PSRAM). Which P4 board is the hardware desk's shortlist; none is on the bench, so flash, the panel's link and the frame time on the chip are still unknown.
 2. **His saves.** Recommend: they must load (a converter, step 8), because the replays need them anyway.
 3. **Left out of the first version:** caves, a second region, and anything on the Companion that runs on the real clock (a mibi's growing stays the Station's). Recommend: yes to all three.
 4. **The land maker is not rewritten in this programme.** The device never makes land; the rewrite reads baked places. Recommend: port it last, in whole numbers, as its own decision.
@@ -138,7 +143,7 @@ Each row is one job unless it says otherwise. "Parity" means the replay check of
 2. **Reaching Expedition 2 needs the Station,** which reads and writes the old shared save. Step 9 exchanges messages at the dock and leaves the Station's code alone; it is the step most likely to need a second round.
 3. **Screens will not look the same as the canvas ones** (text, spacing). Same glyphs through a baked 1-bit font; judged by eye. Baking the font needs `lv_font_conv` (PROPOSE TOOL: `lv_font_conv` 1.5.3, already used for the Station's fonts) or a script that writes the font table from the reference's glyph rows.
 4. **The colour argument of the binding rests on how WebAssembly passes a small struct.** The hash check against native C catches a break at once.
-5. **Frame cost is measured in a desktop browser only.** Nothing here says how the chip does; the budget print (part b) and the owner's question 1 cover it.
+5. **Frame cost is measured in a desktop browser only** (3.2 ms a frame at 60 frames a second, `rewrite-pawn-anim-2`). The view picture in PSRAM adds about half a megabyte a frame over the PSRAM bus, by the vendor's formula about a millisecond; by the datasheet's own benchmark figure one core of the chip is of the order of twenty times slower than the dev machine's (an estimate), so the frame's work, not the memory, is the likely limit (`docs/ram-plan.md`, "What PSRAM costs in speed"). A measure on a board decides between redrawing only what changed, a 33 ms refresh and the second core.
 6. **The reference keeps moving** while both live. The pin and the rule "a JS fix is a new replay" keep the two from drifting unseen.
 7. **Art sizes.** With no scaling, a picture needed at a size the sheets lack goes to the art desk; none is known yet.
 8. **Unsigned pictures.** The rewrite ships the game's signed files; the asset list carries each hash so it can be checked against the signed list before a deploy.

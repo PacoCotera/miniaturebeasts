@@ -1,11 +1,14 @@
-// Prints the build's memory budget: the bytes of every fixed array (typed array) the game holds, against the plan's budget (docs/rewrite-plan-2.md, "How the device's size and memory shape this").
+// Prints the build's memory budget: the bytes of every fixed array (typed array) the game holds, against the plan's budget for the ESP32-P4 (docs/ram-plan.md "The budget"; docs/rewrite-plan-2.md,
+// "How the device's size and memory shape this"). The board has two memories. INTERNAL is the chip's own 768 KB: after the L2 cache, the system's share and headroom the game has 256 KB of it, for what
+// every press and every frame touch. PSRAM (32 MB in the chip's package) holds the rest: the view picture and the other large rows named in IN_PSRAM below. A row is internal unless it is named there.
 // RAM is what the game writes while it runs. Two figures: what ONE place in play holds (every module's own arrays, the records, one level with its distance fields at their most), and what GROWS with the
 // places kept (a level, a place's facts, a camera: bytes a place and how many the page may keep). The save's record is a peak, a line of its own. LVGL's heap is the played measure's (parity/play-mem.mjs,
 // tools/budget-lvgl.json) beside the heap's fixed size (spike/lv_conf.h). Read-only is what is read from files and never written (flash or PSRAM on the device).
 // Every `new <Type>Array` of src/ is found by reading the source (tools/budget-scan.mjs): at a module's top level it is counted by its own size; in a record maker it is counted through the record made;
 // a size the scan cannot work out is listed as not counted, never dropped.
-// The ratchet: tools/budget-floor.json holds the total and the largest rows; the exit code is the ratchet's alone: 1 when the total or a row has grown past it (the line "OVER by" is printed every run and
-// does not fail). A job that cuts RAM lowers the file in its commit. --write-floor refuses a total or row above the floor's; a raise needs --raise "<why>", and is kept in the file's list "raises".
+// The ratchet: tools/budget-floor.json holds the total, the internal rows' sum and the largest rows; the exit code is the ratchet's alone: 1 when the total, the internal sum or a row has grown past it
+// (the line "the P4's budget" is printed every run and does not fail). A job that cuts RAM lowers the file in its commit. --write-floor refuses a total, an internal sum or a row above the floor's;
+// a raise needs --raise "<why>", and is kept in the file's list "raises".
 // usage: node tools/budget.mjs [--all] [--write-floor [--raise "<why>"]]     --all: every row and every site; --write-floor: lowers tools/budget-floor.json to what is held now
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -42,7 +45,14 @@ import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { FIELD_CACHE_MAX } from '../src/data/creatures.mjs';
 import { scan } from './budget-scan.mjs';
 
-const BUDGET = 512 * 1024;
+// The ESP32-P4's budget (docs/ram-plan.md "The budget", rewrite-architect-6): the game's line in internal memory, and the PSRAM of the boards shortlisted.
+const INTERNAL = 256 * 1024;
+const PSRAM = 32 * 1024 * 1024;
+// The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here or out of here is the architect's call, with the doc.
+const IN_PSRAM = ['the view picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'render/peek.mjs Uint8Array(VIEW_W * VIEW_H)', 'the peek\'s veil over nine places',
+  'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)', 'render/peek.mjs Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H)',
+  'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields'];
+const in_psram = (name) => IN_PSRAM.some((p) => name.startsWith(p));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const baked = (rel) => here('../baked/' + rel);
 const json = (rel) => JSON.parse(readFileSync(baked(rel), 'utf8'));
@@ -156,6 +166,7 @@ const play = play_rows.reduce((s, r) => s + r.bytes, 0);
 const grown = grow_rows.reduce((s, r) => s + r.per * r.held, 0);
 const total = play + grown;
 const all_rows = play_rows.concat(grow_rows.map((g) => ({ name: g.name.replace(/[,(].*$/, '').trim() + ' x ' + g.held, src: '', bytes: g.per * g.held }))).sort((a, b) => b.bytes - a.bytes);
+const internal = all_rows.filter((r) => !in_psram(r.name)).reduce((s, r) => s + r.bytes, 0);
 
 const lvgl_file = here('budget-lvgl.json');
 const lvgl = existsSync(lvgl_file) ? JSON.parse(readFileSync(lvgl_file, 'utf8')) : null;
@@ -169,24 +180,28 @@ for (const g of grow_rows) console.log(row(g.name, g.per) + ' x ' + g.n + ' may 
 console.log('  a place kept in full: ' + (levels.length ? Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) : 0) + ' + ' + place_bytes + ' + ' + camera_bytes + ' bytes; the whole map: ' + kb(MAP_CELLS * (Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) + camera_bytes) + place_n * place_bytes));
 console.log('THE SAVE\'S RECORD (a peak, made whole each time a save is written): ' + save_peak + ' bytes (' + kb(save_peak) + ')');
 console.log('LVGL: heap fixed ' + heap_fixed + ' bytes (' + kb(heap_fixed) + ', spike/lv_conf.h)' + (lvgl ? '; peak measured over the screens ' + lvgl.peak + ' bytes (' + kb(lvgl.peak) + ', tools/budget-lvgl.json), the page\'s whole module ' + lvgl.wasm_bytes + ' bytes' : '; no played measure yet (node parity/play-mem.mjs)'));
-console.log('ALL ROWS, largest first' + (args.includes('--all') ? '' : ' (top 40; --all for every one)') + ':');
-for (const r of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(r.name, r.bytes));
+console.log('ALL ROWS, largest first, and the memory each is planned into' + (args.includes('--all') ? '' : ' (top 40; --all for every one)') + ':');
+for (const r of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(r.name, r.bytes) + (in_psram(r.name) ? '  PSRAM' : '  internal'));
 console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes');
 console.log('NOT COUNTED: ' + not_counted.length + ' sites (' + not_counted.filter((n) => n[0].bytes === null && n[0].fn === null).length + ' module-level with no worked-out size); the full list with --all');
 for (const [s, why] of not_counted.filter((n) => n[0].fn === null || args.includes('--all'))) console.log('  ' + s.file + ':' + s.line + ' ' + s.type + 'Array(' + s.arg.slice(0, 40) + '): ' + why);
 const sum_lvgl = lvgl ? lvgl.peak : heap_fixed;
 console.log('TOTAL RAM: ' + total + ' bytes (' + kb(total) + ') without LVGL; with the heap as set ' + (total + heap_fixed) + ' (' + kb(total + heap_fixed) + '); with the heap at its measured peak ' + (total + sum_lvgl) + ' (' + kb(total + sum_lvgl) + ')');
-console.log('the plan\'s budget ' + BUDGET + ' (' + (BUDGET / 1024) + ' KB): ' + (total + heap_fixed <= BUDGET ? 'within' : 'OVER') + ' by ' + (total + heap_fixed - BUDGET) + ' bytes (the heap as set)');
+const psram = total - internal + heap_fixed;
+console.log('the P4\'s budget: internal ' + internal + ' bytes (' + kb(internal) + ') of the game\'s ' + INTERNAL + ' (' + (INTERNAL / 1024) + ' KB): ' + (internal <= INTERNAL ? 'within' : 'OVER') + ' by '
+  + Math.abs(INTERNAL - internal) + '; PSRAM ' + psram + ' bytes (' + kb(psram) + ', the rows planned there and LVGL\'s heap as set) of ' + (PSRAM / 1048576) + ' MB: ' + (100 * psram / PSRAM).toFixed(1) + ' %');
 
 // The ratchet.
 const floor_file = here('budget-floor.json');
 const now = { total, rows: {} };
 for (const r of all_rows.slice(0, 12)) now.rows[r.name] = r.bytes;
+now.internal = internal;   // after the rows, so a raise of the total and a change here do not meet on one line of the file
 if (args.includes('--write-floor')) {
   const old = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
   const grew = [];
   if (old) {
     if (now.total > old.total) grew.push(['the total', old.total, now.total]);
+    if ('internal' in old && internal > old.internal) grew.push(['the internal rows', old.internal, internal]);
     for (const name of Object.keys(now.rows)) if (name in old.rows && now.rows[name] > old.rows[name]) grew.push([name, old.rows[name], now.rows[name]]);
   }
   const why = args.includes('--raise') ? args[args.indexOf('--raise') + 1] : undefined;
@@ -207,12 +222,14 @@ let bad = 0;
 if (existsSync(floor_file)) {
   const floor = JSON.parse(readFileSync(floor_file, 'utf8'));
   if (total > floor.total) { bad = 1; console.log('RATCHET: the total rose from ' + floor.total + ' to ' + total + ' bytes'); }
+  if ('internal' in floor && internal > floor.internal) { bad = 1; console.log('RATCHET: the internal rows rose from ' + floor.internal + ' to ' + internal + ' bytes (of the game\'s ' + INTERNAL + ')'); }
   for (const name of Object.keys(floor.rows)) {
     const was = floor.rows[name];
     const is = all_rows.find((r) => r.name === name);
     if (is && is.bytes > was) { bad = 1; console.log('RATCHET: row "' + name + '" grew from ' + was + ' to ' + is.bytes); }
   }
   for (const r of all_rows) if (!(r.name in floor.rows) && r.bytes >= 1024 && total > floor.total) console.log('RATCHET: (a row not in the floor: ' + r.name + ' ' + r.bytes + ')');
-  if (bad === 0) console.log('ratchet: at or under tools/budget-floor.json (' + floor.total + ' bytes)' + (total < floor.total ? '; lower it with --write-floor in the same commit' : ''));
+  const lower = total < floor.total || ('internal' in floor && internal < floor.internal);
+  if (bad === 0) console.log('ratchet: at or under tools/budget-floor.json (' + floor.total + ' bytes' + ('internal' in floor ? ', internal ' + floor.internal : '') + ')' + (lower ? '; lower it with --write-floor in the same commit' : ''));
 } else console.log('ratchet: no tools/budget-floor.json yet (node tools/budget.mjs --write-floor)');
 process.exit(bad);
