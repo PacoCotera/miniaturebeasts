@@ -1,0 +1,66 @@
+// The levels checker, second half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-2): gen7/levels.mjs lines 721-1374 beside
+// src/land/levels-window*, -sites*, -banks*, -cell and -probe, every number by its bits.
+//   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--part stages|cells|cache]
+// 3 seeds by default, the 48 with --all. --cells N checks every Nth cell of a seed (1: every cell; default 20 for 3 seeds, else 3);
+// --full K checks every cell of the first K seeds with --all (default 6); --probe N takes one edge in N for the probes (default 1).
+// The reference tree is LAND_REF: the private copy made by
+//   bash parity/ref-unpack.sh /tmp/<id>/refx-land && node tools/land/check-levels-2-ref.mjs /tmp/<id>/refx-land
+// (the export lines and the tap line; the stages part needs them, the rest runs on the tree as it is).
+// Per seed: regionBanks of the 25 regions on new records; levelCell, the pocket and bank ways up, tileLevel, loweredAt, raised (50,000
+// tiles) and
+// the window's sites for the cells; findWayup for every stair; the two probes on every edge between dry cells. The first seed also reads a
+// seeded order of cells through the small caches (the second size); the stages part runs the pipeline's stages alone on the tapped inputs.
+import { pathToFileURL } from 'node:url';
+import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { open_seed } from './check-levels-2-open.mjs';
+import { cells_of, cells_check, wayups_check } from './check-levels-2-cells.mjs';
+import { banks_check, probe_check } from './check-levels-2-banks.mjs';
+import { cache_check } from './check-levels-2-cache.mjs';
+import { stages_check } from './check-levels-2-stages.mjs';
+
+function option(args, name, fallback) {
+  const at = args.indexOf(name);
+  return at >= 0 ? Number(args[at + 1]) : fallback;
+}
+
+async function open_ref() {
+  const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
+  const levels = await import(pathToFileURL(P + 'gen7/levels.mjs').href);
+  const region = await import(pathToFileURL(P + 'gen7/region.mjs').href);
+  return { levels, region, P };
+}
+
+function say(stats, t0) {
+  const secs = ((Date.now() - t0) / 1000).toFixed(0);
+  console.log(`levels-2 checked: ${stats.cells} cells, ${stats.tiles} tiles, ${stats.wayups} wayups (${stats.standing} standing), `
+    + `${stats.regions} regions with ${stats.banks} banks, ${stats.edges} edges, ${secs} s`);
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const all = args.includes('--all');
+  const part = args.includes('--part') ? args[args.indexOf('--part') + 1] : 'all';
+  const step = option(args, '--cells', all ? 3 : 20);
+  const full = option(args, '--full', all ? 6 : 0);
+  const every = option(args, '--probe', 1);
+  const ref = await open_ref();
+  const stats = { cells: 0, tiles: 0, wayups: 0, standing: 0, regions: 0, banks: 0, edges: 0 };
+  const seeds = seeds_of(all);
+  const t0 = Date.now();
+  let code = 0;
+  if (part === 'stages') return stages_check(ref, seeds.slice(0, 3));
+  if (part === 'all' || part === 'cache') code |= await cache_check(ref, seeds[0]);
+  if (part === 'cache') return code;
+  const check = (seed) => {
+    const o = open_seed(ref, seed, 0);
+    const k = seeds.indexOf(seed);
+    return banks_check(ref, o, stats) || cells_check(ref, o, cells_of(k < full ? 1 : step), stats) || wayups_check(ref, o, stats) ||
+        probe_check(ref, o, every, stats);
+  };
+  code |= await run_module('levels-2', seeds, check);
+  say(stats, t0);
+  if (part === 'all') code |= await stages_check(ref, seeds.slice(0, 3));
+  return code;
+}
+
+process.exitCode = await main();
