@@ -1,6 +1,7 @@
-// The strikes' part of the save's record (format 12; sk_ps_* hold the places' warned strikes, one entry each by the place's cell; a record of format 11 reads them at their start values: nothing waits, no hit, no stone
-// struck). sk_* are the scalars of state/strike.mjs in its order; ss_* are the stones a warned strike has charged on this expedition, one entry
-// each by the place's cell and the stone's number (state/pieces.mjs `struck`). record.mjs spreads it into save_new.
+// The strikes' part of the save's record (format 12; a record of format 11 reads them at their start values: nothing waits, no hit,
+// no stone struck). sk_* are the scalars of state/strike.mjs in its order; sk_ps_* are the places' warned strikes, one entry each by
+// the place's cell; ss_* are the stones a warned strike has charged on this expedition, one entry each by the place's cell and the
+// stone's number (state/pieces.mjs `struck`). record.mjs spreads it into save_new.
 import { HIT_NEVER, PLATE_NONE, STRUCK_SAVE_MAX, PS_SAVE_MAX } from '../../data/strike.mjs';
 
 export function strike_rec_new() {

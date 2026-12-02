@@ -17,8 +17,9 @@ export function strike_new() {
     ms_on: 0,               // writer: strike_ms_set, strike_ms_clear. 1 while the map's warned strike waits.
     ms_cell: 0,             // writer: strike_ms_set. The cell it will land on.
     ms_at: 0,               // writer: strike_ms_set. The action it lands at.
-    ps_on: new Uint8Array(MAP_CELLS),     // writer: strike_ps_set, strike_ps_clear. By realm cell: 1 while the place holds a warned strike (the reference's live.strike:
-    ps_x: new Uint8Array(MAP_CELLS),      // writer: strike_ps_set. The tile it is aimed at.         it stays with the place until he is back and it lands).
+    // The places' warned strikes, by realm cell (the reference's live.strike: it stays with the place until he is back and it lands).
+    ps_on: new Uint8Array(MAP_CELLS),     // writer: strike_ps_set, strike_ps_clear. 1 while the place holds one.
+    ps_x: new Uint8Array(MAP_CELLS),      // writer: strike_ps_set. The tile it is aimed at.
     ps_y: new Uint8Array(MAP_CELLS),
     ps_at: new Int32Array(MAP_CELLS),     // writer: strike_ps_set. The action it lands at.
     ps_peak: new Uint8Array(MAP_CELLS),   // writer: strike_ps_set. 1 when it was drawn at the peak of the storm.

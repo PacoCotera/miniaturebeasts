@@ -1,6 +1,7 @@
-// The Probe's plates in the top bar, as the reference's drawHUD lays them out: one bar for each plate the tier has (exp_smax), the first exp_shield of them full and the rest
-// empty (a dark outline, a stone edge and the ink inside), and after the bars the pod slots (the reference's `x += smax * 9 + 3`). The plate last lost blinks its fill red for
-// 700 ms in the blinks of Lift's (120 ms on, 120 off), steady when less motion is asked for (the reference's drawHUD, FX.plateLost). Pictures are the baked shield bar and slot
+// The Probe's plates in the top bar, as the reference's drawHUD lays them out: one bar for each plate the tier has (exp_smax), the
+// first exp_shield of them full and the rest empty (a dark outline, a stone edge and the ink inside), and after the bars the pod
+// slots (the reference's `x += smax * 9 + 3`). The plate last lost blinks its fill red for 700 ms in the blinks of Lift's (120 ms on,
+// 120 off), steady when less motion is asked for (the reference's drawHUD, FX.plateLost). Pictures are the baked shield bar and slot
 // (data/hud.mjs); the rects are the reference's own.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
@@ -44,7 +45,8 @@ export function plate_blink_on(age, motion) {
   return motion === 0 || Math.floor(age / BLINK_STEP_MS) % 2 === 0 ? 1 : 0;
 }
 
-// One bar: full (the baked piece), or empty (the three rects), the red fill over an empty one while it blinks; `on` is 0 for a bar the tier does not have.
+// One bar: full (the baked piece), or empty (the three rects), the red fill over an empty one while it blinks;
+// `on` is 0 for a bar the tier does not have.
 function bar_show(i, on, full, red) {
   const x = BAR_X + BAR_STEP * i;
   const empty = on === 1 && full === 0 ? 1 : 0;
@@ -55,13 +57,15 @@ function bar_show(i, on, full, red) {
   put(ui.loss[i], x + 2, empty === 1 && red === 1 ? BAR_Y + 2 : SCREEN_H);
 }
 
-// The pod slots after the bars: each bar past three moves them 9 px (the reference's x += smax * 9 + 3); with no bars there is no expedition and none show.
+// The pod slots after the bars: each bar past three moves them 9 px (the reference's x += smax * 9 + 3);
+// with no bars there is no expedition and none show.
 function pods_show(bars) {
   const shift = (bars - 3) * BAR_STEP;
   for (let k = 0; k < PODS_N; k++) put(ui.pod[k], PODS_X + shift + POD_STEP * k, bars > 0 ? POD_Y : SCREEN_H);
 }
 
-// have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none) and at: when (ms; -1 for never).
+// have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none),
+// at: when (ms; -1 for never).
 export function plates_show(have, max, lost, at, now, motion) {
   const bars = max < BARS_MAX ? max : BARS_MAX;
   const blink = lost !== PLATE_NONE && at >= 0 ? plate_blink_on(now - at, motion) : 0;

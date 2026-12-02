@@ -22,7 +22,9 @@ import { platform_mute_bind } from './platform/mute.mjs';
 
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
-export const fxs = { lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N) };
+export const fxs = {
+  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
+};
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -56,7 +58,7 @@ export function fx_press(g, lv, now, motion) {
   if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, now, motion, reach);
   for (let e = 0; e < g.ev_count; e++) {
     sound_event(fxs.snd, g.ev_kind[e]);
-    if (g.ev_kind[e] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait, so the hit is seen (the reference's lockInput(250))
+    if (g.ev_kind[e] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
   }
   sound_flush();
 }
@@ -94,7 +96,7 @@ export function fx_frame(g, now, motion, world) {
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(g.hold.mat, fx.pop_at, now);
-  if (plate === 1) want = 1;
+  want = Math.max(want, plate);
   if (world === 1) {
     const beat = wild_beat(g, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;

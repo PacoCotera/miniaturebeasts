@@ -19,7 +19,9 @@ function stone_place(lv, n) {
 function load_waiting(rec, s) {
   if (rec.sk_stray_on !== 0) strike_stray_set(s, rec.sk_stray_at, rec.sk_stray_scope, rec.sk_stray_cell, rec.sk_stray_x, rec.sk_stray_y);
   if (rec.sk_ms_on !== 0) strike_ms_set(s, rec.sk_ms_cell, rec.sk_ms_at);
-  for (let i = 0; i < rec.sk_ps_count; i++) strike_ps_set(s, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
+  for (let i = 0; i < rec.sk_ps_count; i++) {
+    strike_ps_set(s, rec.sk_ps_cell[i], rec.sk_ps_x[i], rec.sk_ps_y[i], rec.sk_ps_at[i], rec.sk_ps_peak[i]);
+  }
 }
 
 // rec into g, over the places of w.

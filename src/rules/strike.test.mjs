@@ -257,7 +257,8 @@ test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an o
     game_cr_act(g);
     g.strike.ps_on[CELL] = 0;
     strike_draw_place(g, lv);
-    if (g.strike.ps_on[CELL] !== 0 && g.strike.ps_x[CELL] === 12 && g.strike.ps_y[CELL] === 10) again += 1;   // only as one of the open tiles
+    // only as one of the open tiles
+    if (g.strike.ps_on[CELL] !== 0 && g.strike.ps_x[CELL] === 12 && g.strike.ps_y[CELL] === 10) again += 1;
   }
   assert.ok(again * 4 < stone);
 });

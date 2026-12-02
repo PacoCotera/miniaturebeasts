@@ -64,7 +64,9 @@ import {
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { panview_draw } from './render/panview.mjs';
-import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait } from './main-fx.mjs';   // effects and sounds
+import {
+  fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait,
+} from './main-fx.mjs';   // effects and sounds
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -240,7 +242,7 @@ function key_taken(key, action) {
 // open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open (main-keys.mjs).
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || fx_keys_wait(platform_now()) === 1 || key_taken(key, action) === 1) return;   // a plate just lost: the keys wait 250 ms
+  if (action === 0 || fx_keys_wait(platform_now()) === 1 || key_taken(key, action) === 1) return;   // a plate lost: keys wait
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
