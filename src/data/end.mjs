@@ -27,16 +27,6 @@ export const TALLY_TO = [600, 1200, 1700];
 // The place tiers by ground (the reference's PLACE_TIER, CAVE_TIER): meadow and pond edge 1, rock field and wood 3, a cave 4. The sealed screen names the highest entered.
 export const GROUND_TIER = [1, 1, 3, 3, 4];
 
-// The ways, as the reference's dirWord says them (data/end-words.mjs WORD_WAYS by number).
-export const WAY_N = 1;
-export const WAY_NE = 2;
-export const WAY_E = 3;
-export const WAY_SE = 4;
-export const WAY_S = 5;
-export const WAY_SW = 6;
-export const WAY_W = 7;
-export const WAY_NW = 8;
-
 // The field menu's rows (those of the rewrite so far; the reference's others are later steps').
 export const ROW_END = 0;
 export const ROW_CASE = 1;

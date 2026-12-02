@@ -4,8 +4,9 @@ import { PHASE_MAP, PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/exp
 import { BAY } from '../data/cargo.mjs';
 import {
   PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, TALLY_N, TALLY_MS,
-  TALLY_FROM, TALLY_TO, GROUND_TIER, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
+  TALLY_FROM, TALLY_TO, GROUND_TIER,
 } from '../data/end.mjs';
+import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here } from '../state/game.mjs';

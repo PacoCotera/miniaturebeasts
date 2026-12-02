@@ -6,6 +6,7 @@
 // usage: node parity/record-ref-8.mjs <old save file> <presses> <rng seed> <out.json>      (env SET_SEED: the save's seed, to know which cells the rewrite holds; default: read from the save)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { page_from_save } from './ref-from-save.mjs';
+import { record_loop } from './record-loop-lib.mjs';
 import { set_files } from './set-files.mjs';
 
 const [file, count_arg, rng_arg, out] = process.argv.slice(2);
@@ -53,18 +54,7 @@ function next_key(s) {
   return way;
 }
 
-const start = look();
-const steps = [];
-let before = start;
-for (let i = 0; i < count; i++) {
-  const key = next_key(before);
-  p.run("STEP_WHY = '';");
-  p.key(key);
-  const s = look();
-  steps.push({ key, ...s });
-  before = s;
-  if (s.phase !== 'patch') break;
-}
+const { start, steps } = record_loop(p, count, next_key, look);
 const doc = { about: 'a step 8 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, start, presses: steps.length, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];

@@ -3,6 +3,7 @@
 // error code, not a throw (same shape as store/hudart.mjs).
 import { LOOK_MARKS, LOOK_MARK_W, LOOK_MARK_H, WIND_MARK_SIZE, FOG_RUNS, FOG_RUN_W, FOG_RUN_H, FOG_CORNER } from '../data/look.mjs';
 import { WIND_DIRS } from '../data/wind.mjs';
+import { piece_bgra } from './hudart.mjs';
 
 export const LOOKART_OK = 0;
 export const LOOKART_ERR_FORMAT = 1;
@@ -28,15 +29,7 @@ function marks_read(rec, out) {
 // One wind mark as bytes (blue, green, red, alpha), or null when it is not a 16 x 16 square.
 function wind_read(p) {
   if (!p || p.w !== WIND_MARK_SIZE || p.h !== WIND_MARK_SIZE || p.px.length !== p.w * p.h) return null;
-  const bytes = new Uint8Array(p.w * p.h * 4);
-  for (let k = 0; k < p.px.length; k++) {
-    const c = p.colours[p.px[k]];
-    bytes[k * 4] = c & 255;
-    bytes[k * 4 + 1] = (c >> 8) & 255;
-    bytes[k * 4 + 2] = (c >> 16) & 255;
-    bytes[k * 4 + 3] = 255;
-  }
-  return bytes;
+  return piece_bgra(p);
 }
 
 // One piece of the dark's soft edge as { w, h, bits }, or null when it is not the size wanted.
