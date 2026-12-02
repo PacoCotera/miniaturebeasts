@@ -49,6 +49,8 @@ const pieces_on = process.env.PIECES === '1';
 const PIECE_KINDS = "['k', 'u', 'q', 'm']";
 const pieces_look = pieces_on ? `pcs: P ? lay.feats.filter((f) => ${PIECE_KINDS}.includes(f.kind)).map((f) => { const s = fs(P.key, f.id); return f.kind === 'k' ? [f.id, f.kind, s.ch == null ? null : s.ch, s.wt == null ? null : s.wt, s.ws == null ? null : s.ws, s.wseen == null ? null : s.wseen] : f.kind === 'u' ? [f.id, f.kind, s.full == null ? null : s.full, s.at == null ? null : s.at] : [f.id, f.kind, s.took == null ? null : s.took, s.read == null ? null : s.read]; }) : [], tf: P ? curLive().tf.map((q) => [q.x, q.y]) : [], warm: P ? (ex.warm || []).filter((e) => e.startsWith(P.key + ':')).map((e) => e.slice(P.key.length + 1)) : [], ` : '';
 
+// HABIT=1 (rewrite-her-sleep-tell-1): each Loika's habit (its kind and the actions of it gone by) is recorded too (hab: [k, n] or null), beside the facing every creature has.
+const habit_look = process.env.HABIT === '1' ? 'hab: c.hb ? [c.hb.k, c.hb.n | 0] : null, ' : '';
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const ex = S.exp, P = ex.patch, lay = P ? layout(P.key) : null;
   const L = P ? lineFor() : null;
@@ -58,7 +60,7 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
     ${pieces_look}ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
-    cr: P ? curLive().cr.map((c) => ({ id: c.id, sp: c.sp, x: c.x, y: c.y, st: c.st, ease: c.ease | 0, hide: c.hide | 0, gone: c.gone ? 1 : 0, hb: c.hb ? 1 : 0, visit: c.visit ? 1 : 0, visitor: c.visitor ? 1 : 0, held: c.held | 0, face: c.face,
+    cr: P ? curLive().cr.map((c) => ({ id: c.id, sp: c.sp, x: c.x, y: c.y, st: c.st, ease: c.ease | 0, hide: c.hide | 0, gone: c.gone ? 1 : 0, hb: c.hb ? 1 : 0, ${habit_look}visit: c.visit ? 1 : 0, visitor: c.visitor ? 1 : 0, held: c.held | 0, face: c.face,
       go: c.ind && c.ind.go ? { part: c.ind.go.part, t: c.ind.go.t ? [c.ind.go.t.x, c.ind.go.t.y] : null } : null, hs: c.ind ? ['water', 'grass', 'third', 'bed'].map((k) => c.ind.hs[k] ? [c.ind.hs[k].x, c.ind.hs[k].y] : null) : null })) : [] };
 })())`));
 

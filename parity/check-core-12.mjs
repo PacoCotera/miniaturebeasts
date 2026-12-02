@@ -25,6 +25,7 @@ import { dock_set_exp_shield } from '../src/state/dock.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
+import { HAB_SLEEP } from '../src/data/habit.mjs';
 import { mark_born } from '../src/state/read-pieces.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -109,6 +110,7 @@ function compare(at, s, base, key) {
   same('calls', at, s.calls - base.calls, g.calls);
   same('pods on the ground', at, s.pods, m.pods);
   same('pods carried', at, s.held, m.held);
+  if (s.cr.some((c) => c.hab !== undefined)) compare_habits(at, s);   // recorded with HABIT=1 (rewrite-her-sleep-tell-1)
   if (s.wx) compare_wx(at, s);
   if (s.sk && g.strike) compare_sk(at, s);   // recorded with WEATHER=1 since rewrite-weather-strikes-2
   if (s.pcs) compare_pieces(at, s);   // recorded with PIECES=1 (rewrite-pieces-2)
@@ -174,6 +176,22 @@ function compare_wx(at, s) {
   same_wx('trip', at, s.wx.trip, wk.trip);
 }
 
+// Each Loika's sleep habit after the press: the actions of it gone by (null when none; the calm and shake habits are not built, so they read as none here), and her facing when
+// either side has one in play (the first beat turns her round). Counted in habit_n.
+const habit_n = { starts: 0, ids: new Set() };
+function compare_habits(at, s) {
+  for (const c of s.cr) {
+    const i = index(c.id);
+    if (i < 0) continue;
+    const pl = game_here(g);
+    const want = c.hab && c.hab[0] === 'sleep' ? c.hab[1] : null;
+    const got = pl.cr_hab[i] === HAB_SLEEP ? pl.cr_hab_n[i] : null;
+    if (want !== null) { habit_n.ids.add(c.id); if (want === 0) habit_n.starts += 1; }
+    same('habit count', at, want, got);
+    if (want !== null || got !== null) same('habit facing', at, c.face, pl.cr_face[i]);
+  }
+}
+
 // The strikes' fields (recorded with the weather's): the plates, the stray, the map's warned strike, the place's, the pass's flag, the last hit and the hits.
 function compare_sk(at, s) {
   const k = g.strike;
@@ -223,6 +241,7 @@ doc.steps.forEach((s0, n) => {
 const keys = {};
 for (const s of doc.steps) keys[s.key] = (keys[s.key] || 0) + 1;
 const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
+  sleep_habits: habit_n.ids.size, sleep_habit_starts: habit_n.starts,   // with HABIT=1: the Loikas that played a sleep habit in the recording, and the starts
   places_needed: cells_needed(converted.record).size, places_held: w.n, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { n: v.n, ok: v.ok, first: v.first, pairs: v.pairs, presses: v.presses }])) };
 if (Object.keys(wx_n).length > 0) {   // judged up to the first press where the tile or the light differs: the weather's fields must be equal before it
