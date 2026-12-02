@@ -48,6 +48,7 @@ async function press_step(i, s, prev) {
   await page.keyboard.press(KEY[s.key]);   // reduced motion: the tally stands at its end when the Case opens, as the reference's, so the first ✓ ends the expedition
   await page.waitForTimeout(45);
   const r = await look();
+  if (r.end_case === 1) await still('9e-tally-open.png');   // the Case opened from End expedition: under reduced motion the count stands at its end
   if (process.env.TRACE && i >= Number(process.env.TRACE)) console.log('trace', i + 1, s.key, 'phase', r.phase, 'menu', r.menu, 'end_case', r.end_case, 'bay', r.bay, 'exp', r.exp_n, 'report', r.report, 'spent', r.spent);
   if (s.phase === 'patch' || s.phase === 'map') { walk.total += 1; if (same_step(s, r)) walk.same += 1; else if (walk.diffs.length < 12) walk.diffs.push({ press: i + 1, key: s.key, ref: [s.place, s.x, s.y, s.spent, s.days], page: [r.cell, r.x, r.y, r.spent, r.days] }); }
   return r;
