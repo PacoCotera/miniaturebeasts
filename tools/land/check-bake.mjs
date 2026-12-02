@@ -56,11 +56,11 @@ export function place_diff(mine, ref) {
 }
 
 // What the bytes change of the reference's own place: per top-level key, 'value' when the numbers or the lists change, 'type' when only the kind of array does; into `acc`.
-function bytes_changes(ref, back, acc) {
+function bytes_changes(ref, back, acc, where) {
   for (const k of new Set([...Object.keys(ref), ...Object.keys(back)])) {
     const loose = deep_diff(ref[k], back[k], k, false), strict = loose ? loose : deep_diff(ref[k], back[k], k, true);
     if (!strict) continue;
-    const id = k + ' ' + (loose ? 'value' : 'type'), at = acc[id] || (acc[id] = { count: 0, path: strict });
+    const id = k + ' ' + (loose ? 'value' : 'type'), at = acc[id] || (acc[id] = { count: 0, path: strict + ' at ' + where });
     at.count++;
   }
 }
@@ -86,7 +86,7 @@ async function check_seed(R, rules, seed, cells) {
     if (d === null) res.equal++;
     else if (res.first === null) res.first = { cell: c, key: d.key };
     if (words_differ(mine, b, rules)) res.wordsBad++;
-    bytes_changes(b.place, R.baked.readBaked(R.baked.writeBaked(b.ir, b.place, { seed, cell: c })).place, res.bytes);
+    bytes_changes(b.place, R.baked.readBaked(R.baked.writeBaked(b.ir, b.place, { seed, cell: c })).place, res.bytes, 'seed ' + seed + ' cell ' + c);
   }
   return res;
 }
