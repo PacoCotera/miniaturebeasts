@@ -1,0 +1,66 @@
+# Weather: what the reference does, and how the rewrite takes it (plan step 12, part 2)
+
+Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.html:<line>` below is `prototypes/exploration/index.html` of that commit (unpacked by `parity/ref-unpack.sh` to `.scratch/refx/`). Nothing here is built yet: the rewrite plays with the weather off, and the save replays switch the reference's off (`parity/record-ref-12.mjs:26`).
+
+## In short
+
+1. **Weather in the reference is two things on the expedition:** one storm band that crosses the map, and one fog bank that drifts. Everything else (rain, lightning, the Shield's plates, charged stones, what Loikas do in rain, the dark land) reads those two.
+2. **The wind is not part of it:** it is built (`rules/wind.mjs`).
+3. **It is taken in four parts.** Part 1 is the band and the bank as state, moved once an action, in the save. Parts 2 to 4 (the fog's effects, lightning and the Shield, the look) each read part 1's record and share no file with each other.
+4. **One decision breaks a habit of the core:** the band's and the bank's positions are kept as doubles, not whole numbers (below).
+
+## What the reference does
+
+| Thing | Where | What |
+| --- | --- | --- |
+| The band at set-out | `index.html:1656` `stormAt`, `src/logic/storm.mjs` `stormFor`, `:1718-1721` | Every 'weather' expedition has one. Anchor: the cell the last expedition ended on (`S.ui.lastPos`), else the first start place. West edge `x` three columns upwind of the anchor's column (`col - 6` moving east when the column is 8 or more, else `col + 4` moving west), width 3, speed 0.25 columns an action, clock `t` 0. On expedition 1 it starts two columns further off |
+| The bank at set-out | `:1713`, `:1719`, `:1724` | From `makeRng(hash(seed, 'exp', expN))`: on with a share of 0.45; then centre x `2.5 + int(11)`, y `3.5 + int(13)`, radius 2.4, drift dx and dy `(f() - .5) * .16` each, and the action it starts at, `14 + int(16)`. The draws are made in that order |
+| One action | `:1743` `advance` | The band moves `0.2 * dir` when it covers the Probe's column, else `0.25 * dir`; `t` goes up one; past the map (`x > 17` or `x + w < -1`) it is gone. The bank, once started, moves by its drift, kept within 1 and the map's size less 1 |
+| The flash | `:1759-1764` | While the band is on the map and not in a lull: one cell under it, column by `hash(seed, 'sm', n, actions)`, row by `'smy'`. One in four (`'chg'`) marks the cell for the world turn (`stormCells`); one in seven (`'lit'`) shows the cell on the map if it was not shown |
+| Covers, rain, peak, lull, level | `:1634-1653` | Covers a column: `col + 1 > x && col < x + w`. Off: `abs(col + .5 - (x + w / 2))`. Lull: `t % 12 >= 9`. Rain: off under 1.5 and no lull. Peak: off under 0.65. Level at the Probe's column: 3 rain at the peak, 2 rain, 1 covered or the band's leading edge less than 4 columns away, else 0 |
+| The trip's flag | `:1638` | Any action with the band over the Probe's column marks the trip (`tripStorm`); the Station reads it |
+| In the bank | `:1660-1661`, `:3248` | Started (`actions >= at`) and the cell's centre nearer than the radius. Near: any cell of the 5 x 5 round the Probe is in it |
+| The fog's effects | `:1671`, `:2497`, `:3208`, `:3366` | The map's sweep stops; sight in a place is 4 tiles; a Call reaches 4; dew cups fill |
+| Lightning and the Shield | `:1746-1780`, `:1856-1892`, `:3367-3400`, `:3869` | A stray strike is rolled one action ahead at level 2 or 3 after a warned strike, and takes a plate if he still stands there in the open under rain; warned strikes land on a neighbouring cell (map) or a stone (place) and charge it; no plates left: the Probe goes dark |
+| The world turn | `:4051-4060` | Each marked cell: its stones take charge with a share of 0.6, leaf cups fill, a fresh strike mark |
+| Creatures | `:3610-3625`, `:3731` | In rain a Loika shakes or curls and may shed; some go to shelter |
+| The look | `:640`, `:1535`, `:5397-5462`, `:5641`, `:5841`, `:6192-6202` | The place under the band takes the storm's light table (its edge worked out a column at a time), rain falls in screen space, bolts flash; the map dims the band's columns and draws the bank; the bottom line's conditions slot shows one to three bolts with the way the band moves, and the fog's mark |
+| Said | `:3251-3258`, `:3363` | A wait says what the weather did ("the rain sets in", "the storm moves east", "the fog bank rolls in"); "The rain eases for a moment" |
+
+## What a save holds of it
+
+`exp.storm { x, dir, w, v, t }` or null, `exp.fog { x, y, r, dx, dy, at }` or null, `exp.hadStorm`, `exp.tripStorm`, `exp.stormCells`, `day.pend.storm`, `exp.actions`; for lightning `exp.shield`, `exp.smax`, `exp.stray`, `exp.mstrike`, `exp.passWarned`, `exp.hitAt`, `exp.dark`, `exp.darkRep`, `exp.live{}.strike`, `.struck`, `.rainOn`, `.stormShed`; `lastStorm` (the turn's line); `ui.lastPos` (the anchor). The converter drops all of these on purpose today (`src/convert/dropped.mjs:40-54`, `:110`, `:119`, `:143-144`, `:159-160`); two reasons written there are wrong (`exp.stray` is a strike, not a creature; `exp.mstrike` is a strike on the map, not a mark being read).
+
+## What the rewrite has
+
+- No band, no bank. A trip's storm flag exists in the save and the dock's hand-over (`trip_storm`) and is never set.
+- The Probe's plates exist as the dock's fields (`g.dock.exp_shield`, `exp_smax`); nothing takes one.
+- The expedition's action count exists as `g.cr_acts`, counted only when a place's creatures take their turn (`rules/press.mjs:24`), so not on the map.
+- The dice (`rules/dice.mjs`) is the reference's `hash`. The reference's `makeRng` (`prototypes/core/base/random.mjs`) is not ported.
+
+## The decision on numbers: doubles for the band and the bank
+
+The core keeps whole numbers wherever C would. Here C would not:
+
+- **The reference's own values are doubles and a save holds them.** The band's `x` grows by 0.2 a crawl, which no double holds exactly; the saves carry values like "a whole number and a little".
+- **Whole numbers would not give the same game.** In twentieths of a column the sum is exact where the reference's is a hair over or under, and the tests are strict (`col < x + w`). Five crawls from 3 give 4.000000000000001 in the reference and 4 in twentieths: the band covers one more column for one action, which changes its speed, and from there the two never meet again.
+- **So:** `x` (band) and `x`, `y`, `dx`, `dy` (bank) are doubles in the game record and in the save, added in the reference's order. The same sums give the same bits in C (`double`, IEEE 754). The chip does doubles in software; it is two additions an action.
+- **Everything else is whole:** `dir`, `w`, `t`, the bank's start action, the marks, the level. The constants 0.2, 0.25, 1.5, 0.65, 2.4 are named once in `data/weather.mjs`.
+- **One risk kept:** the bank's distance test uses `Math.hypot`; C's `hypot` may differ in the last bit. Only a cell centre within one part in 10^15 of the radius would see it.
+
+## The four parts
+
+| Part | Brief | Makes | Files (new unless said) | Beside |
+| --- | --- | --- | --- | --- |
+| 1 | `rewrite-weather-1` | The band and the bank: the record, set-out, one action, the flash's marks and the lit cell, the trip's flag, the save and the converter, the replays with the weather left on | `data/weather.mjs`, `state/weather.mjs`, `state/read-weather.mjs`, `state/restore-weather.mjs`, `rules/weather.mjs`, `convert/convert_weather.mjs`; edits `rules/day.mjs`, `rules/expedition.mjs`, `rules/turn.mjs`, `rules/dock.mjs`, the save's record and codec, `parity/` | The fruit and the stone jobs (they share only the save's record and the recorder: keep both sides) |
+| 2 | fog's effects | Sight 4 in the bank, the Call's reach 4, the map's sweep stops | `rules/seen.mjs`, `rules/call.mjs`, `rules/map.mjs` | After part 1; beside 3 and 4 |
+| 3 | lightning and the Shield | Warned and stray strikes, a plate lost, the Probe gone dark and its end | `rules/strike.mjs`, `state/weather.mjs`, `rules/end.mjs`, the top bar's plates | After part 1; the strike on a stone needs the stone job |
+| 4 | the look | The storm's light on the land, rain, bolts, the map's band and bank, the conditions slot, the wait's words | `render/`, `ui/line.mjs`, `data/words.mjs` | After part 1's first commit |
+
+Not in these four: what Loikas do in rain (it needs their ease, which the rewrite has not), and the turn's charged stones and cups (the stone jobs read part 1's marks).
+
+## How it is checked
+
+- **The band alone, against the reference's own code:** `parity/check-weather.mjs` runs `stormFor` and the lines of `advance` beside `rules/weather.mjs` for every seed and start, over paths that sit under the band and leave it, and compares `x` bit for bit, `t`, the level and the flash's cell at every action.
+- **The save replays with the weather left on:** the recorder takes `WEATHER=1` (the save's band and bank stay), records the band, the bank, the level, the marks and the trip's flag after each press, into `.scratch/parity12w/`. Until parts 2 to 4 and the stones land, other fields differ after a strike or in the bank; part 1 is judged on the weather's own fields up to the first press where the tile or the light differs.
+- **The weather-off run stays as it is** (77 of 83 whole today): no job on the weather may lower it.
