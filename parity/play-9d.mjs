@@ -46,10 +46,10 @@ async function open(width, height) {
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   return { page, errors };
 }
-const tools = (page) => ({
+const tools = (page, tag = '') => ({
   look: () => page.evaluate(() => window.__mbw.look()),
   press: async (key) => { await page.keyboard.press(key); await page.waitForTimeout(40); return page.evaluate(() => window.__mbw.look()); },
-  still: async (name, whole) => { await page.waitForTimeout(300); await (whole ? page : page.locator('#screen')).screenshot({ path: join(out_dir, name) }); },
+  still: async (name, whole) => { await page.waitForTimeout(300); await (whole ? page : page.locator('#screen')).screenshot({ path: join(out_dir, tag + name) }); },
   until: async (fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch (e) { return false; } },
   key: (id) => page.locator(id),
 });
@@ -65,9 +65,10 @@ async function end_expedition(page, t) {
   return r;
 }
 
-try {
-  const { page, errors } = await open(450, 600);
-  const t = tools(page);
+// One whole game at a window's size: the stills go in the folder with `tag` before their names.
+async function play(width, height, tag) {
+  const { page, errors } = await open(width, height);
+  const t = tools(page, tag);
   const present = (await page.locator('#tab-station').getAttribute('aria-disabled')) !== 'true';
   say('0. the Station is on this server (its half of the switch is lit)', present);
   if (!present) throw new Error('no Station: nothing more to play');
@@ -133,17 +134,11 @@ try {
   say('5. Lift: the arrow walks again', r.seated === 0 && (r.x !== at[0] || r.y !== at[1]), `(at ${r.x},${r.y})`);
   say('no page error', errors.length === 0, errors.join(' | '));
   await page.context().close();
+}
 
-  // stills at a phone's size
-  {
-    const o = await open(412, 915);
-    const p = tools(o.page);
-    await p.still('9d-phone-companion.png', true);
-    await o.page.locator('#tab-station').click();
-    await o.page.waitForTimeout(2500);
-    await p.still('9d-phone-station-home.png', true);
-    await o.page.context().close();
-  }
+try {
+  await play(450, 600, '450x600-');
+  await play(412, 915, '412x915-');
 } catch (e) {
   failed = 1;
   console.log('FAIL ' + e.message);
