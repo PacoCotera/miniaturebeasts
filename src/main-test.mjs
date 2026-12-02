@@ -1,0 +1,118 @@
+// What the played tests and the stills scripts read and call on the page (window.__mbw), kept out of main.mjs. main.mjs loads this file only when the page is served from this machine (the tests' own server, 127.0.0.1): the page on the
+// web host never fetches it and exposes nothing. `ctx` is what main.mjs lends it: the game in play as functions, since main.mjs replaces its game when another is begun.
+import { FEAT_SLAB } from './data/hold.mjs';
+import { CARD_NAMES } from './data/cards.mjs';
+import { game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
+import { slab_x_now, slab_y_now } from './state/hold.mjs';
+import { hold_mat_add } from './rules/hold.mjs';
+import { lines_goal } from './ui/lines.mjs';
+import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
+import { log_is_open } from './ui/log.mjs';
+import { menu_is_open } from './ui/menu.mjs';
+import { card_is_up, card_raise } from './ui/card.mjs';
+import { end_tally_set } from './ui/end.mjs';
+import { faces_is_open } from './main-faces.mjs';
+import { fx_press, fx_look, fx_age } from './main-fx.mjs';
+import { pan_frac, pan_active } from './input/pan.mjs';
+import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
+
+// The slabs of the place in play as [x, y, what is left] each, where they lie now.
+function look_slabs(game, held, here) {
+  if (game.slot < 0) return [];
+  const lv = held.lv[game.slot];
+  const out = [];
+  for (let s = 0; s < lv.feat_n; s++) {
+    if (lv.feat_kind[s] !== FEAT_SLAB) continue;
+    out.push([slab_x_now(here.slab, s, lv.feat_x[s]), slab_y_now(here.slab, s, lv.feat_y[s]), here.slab.left[s]]);
+  }
+  return out;
+}
+
+// The wild Loikas, the named and the fed, her pods in the place and in the case.
+function look_loikas(game, here) {
+  return {
+    cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
+    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
+    fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
+    hers: Array.from({ length: here.pod.n }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
+      .filter((q) => q[0] >= 0),
+    case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0),
+    confirm: game.night.confirm,
+  };
+}
+
+// The dock: seated, the Station's count taken, the Probe's plates between and in an expedition, the carried mibis.
+function look_dock(game) {
+  return {
+    seated: game.dock.seated, dock_seen: game.dock.dock_seen, probe_seen: game.dock.probe_seen, shield: game.dock.shield,
+    exp_shield: game.dock.exp_shield, exp_smax: game.dock.exp_smax,
+    crates: Array.from({ length: game.bay.n }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
+  };
+}
+
+// The screens that are open and what they hold.
+function look_screens(game) {
+  return {
+    case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages,
+    menu: menu_is_open(), face: faces_is_open(), end_case: cargo_is_end(), log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
+    hold_pods: game.hold.pod_n,
+  };
+}
+
+// What the played tests read from the page: the game as it stands, as plain numbers and lists.
+function look_state(ctx) {
+  const { game, held, rec, status, scene, pan } = ctx.live();
+  const here = game_here(game);
+  const bare_n = game.slot >= 0 ? held.lv[game.slot].feat_n : 0;
+  return {
+    x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
+    seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
+    check: status.check, msg: status.msg_kind, goal: lines_goal(status),
+    hold: Array.from(game.hold.mat),
+    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
+    slabs: look_slabs(game, held, here),
+    ...look_screens(game),
+    peek: ctx.peeking(), pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell,
+    cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
+    crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
+    ...look_loikas(game, here),
+    seed: rec.seed, places: held.n, saved: (platform_store_get(ctx.store_key) || '').length,
+    fx: fx_look(platform_now()),
+    ...look_dock(game),
+  };
+}
+
+// The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab left, a pod taken, a feeding).
+function emit_tool(ctx, kind, a, b, k, n) {
+  const { game, held } = ctx.live();
+  if (n > 0) hold_mat_add(game, k, n);
+  game_events_clear(game);
+  game_emit(game, kind, a, b);
+  fx_press(game, held.lv[game.slot], platform_now(), 1 - platform_reduced_motion());
+  ctx.redraw();
+}
+
+// The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions.
+function stand_tool(ctx, list) {
+  const { game } = ctx.live();
+  game_cr_clear(game);
+  for (const c of list) game_cr_face(game, game_cr_add(game, c[0], c[1], c[2], 0, 0, 0), c[3]);
+  ctx.redraw();
+}
+
+// What the stills scripts call on the page.
+function test_tools(ctx) {
+  return {
+    tally: (ms) => { end_tally_set(ms); ctx.redraw(); },   // the tally stands at ms into its count
+    card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },   // the dusk, night or dawn card is up, as a press that crosses into it raises it
+    spend: (n) => { game_light_spend(ctx.live().game, n); ctx.redraw(); },   // the day's light passes without an act
+    age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
+    emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),
+    stand: (list) => stand_tool(ctx, list),
+  };
+}
+
+// ctx: { live: () => { game, held, rec, status, scene, pan }, peeking: () => 0 | 1, redraw: () => void, store_key: the save's key }
+export function test_expose(ctx) {
+  platform_expose(() => look_state(ctx), test_tools(ctx));
+}

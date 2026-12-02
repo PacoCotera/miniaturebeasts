@@ -6,15 +6,13 @@ import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
+import { screen_press } from './main-keys.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { game_new, game_here, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
-import { hold_mat_add } from './rules/hold.mjs';
+import { game_new } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
-import { expedition_press, expedition_status } from './rules/expedition.mjs';
+import { expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
-import { night_her_cancel } from './rules/night.mjs';
-import { lines_goal } from './ui/lines.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { peek_draw } from './render/peek.mjs';
@@ -28,33 +26,24 @@ import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './store/save/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
-import { FEAT_SLAB } from './data/hold.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
-import { expedition_next } from './rules/expedition.mjs';
-import {
-  cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG,
-} from './ui/cargo.mjs';
+import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 // step 11b: the Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
-import { log_build, log_show, log_is_open, log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
+import { log_build, log_show, log_is_open } from './ui/log.mjs';
 import { tabs_build } from './ui/case-tabs.mjs';
-import { card_build, card_show, card_is_up, card_note, card_pass, card_raise } from './ui/card.mjs';
-import { CARD_W, CARD_H, CARD_NAMES } from './data/cards.mjs';
+import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
+import { CARD_W, CARD_H } from './data/cards.mjs';
 import { platform_image_live } from './platform/image-live.mjs';
 import { book_side_write, book_side_read } from './store/book-side.mjs';
 // the field menu, the end of the expedition
-import { menu_build, menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_show, menu_hide, menu_back, menu_her } from './ui/menu.mjs';
+import { menu_build, menu_is_open, menu_show, menu_hide } from './ui/menu.mjs';
 // step 11a: the Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
-import { faces_load, faces_build, faces_is_open, faces_probe_open, faces_her_open, faces_press, faces_show, FACE_TO_MENU } from './main-faces.mjs';
-import { her_screen } from './rules/her-screen.mjs';
+import { faces_load, faces_build, faces_is_open, faces_show } from './main-faces.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
-import {
-  end_build, end_case_show, end_case_hide, end_tally_open, end_tally_skip, end_tally_running, end_tally_set, sealed_show, sealed_hide,
-} from './ui/end.mjs';
-import { end_can_send, end_seals, end_far, end_run } from './rules/end.mjs';
-import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER } from './data/end.mjs';
-import { slab_x_now, slab_y_now } from './state/hold.mjs';
-import { game_msg_clear } from './state/game.mjs';
+import { end_build, end_case_show, end_case_hide, end_tally_running, sealed_show, sealed_hide } from './ui/end.mjs';
+import { end_can_send } from './rules/end.mjs';
+import { PHASE_SEALED } from './data/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
 import { veil_new, veil_make } from './render/veil.mjs';
@@ -67,13 +56,15 @@ import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
   platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
-  platform_expose, platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
+  platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
   platform_arrow_held, platform_random,
 } from './platform/browser.mjs';
-import { APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS } from './data/walk.mjs';
+import {
+  APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
+} from './data/walk.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { panview_draw } from './render/panview.mjs';
-import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_look, fx_age, fx_veil } from './main-fx.mjs';   // step 10: effects and sounds
+import { fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil } from './main-fx.mjs';   // step 10: effects and sounds
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
@@ -225,58 +216,33 @@ function game_save() {
   platform_store_set(HER_KEY, her_side_write(game.her, rec.began));
 }
 
-// The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
-// from it the message says where the start lies and the menu stays open.
-function menu_press(action) {
-  if (action === ACT_BACK || action === ACT_CASE) {
-    menu_close();
-    game_msg_clear(game);
-    return;
-  }
-  const row = menu_key(action, action === ACT_CONFIRM);
-  if (row === ROW_CASE) { menu_close(); game_msg_clear(game); cargo_open(); }
-  else if (row === ROW_LOG) { menu_close(); game_msg_clear(game); log_open(game, loaded.realm.land); }
-  else if (row === ROW_PROBE) { menu_close(); game_msg_clear(game); faces_probe_open(); }
-  else if (row === ROW_HER) { menu_close(); game_msg_clear(game); faces_her_open(menu_her()); }
-  else if (row === ROW_END && menu_far(ROW_END) === 0) { menu_close(); cargo_open_end(); end_tally_open(platform_now(), platform_reduced_motion()); }
-  else if (row === ROW_END) end_far(game);
+// A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
+function card_key(action) {
+  if (action !== ACT_CONFIRM) return;
+  card_pass();
+  view_redraw();
 }
 
-// The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition; back goes to the menu
-// again.
-function end_case_press(action) {
-  if (action === ACT_CONFIRM) {
-    if (end_seals(game) === 1 && end_tally_skip(platform_now()) === 1) return;
-    end_run(game, held);
-    cargo_close();
-  } else if (action === ACT_BACK || action === ACT_CASE) {
-    cargo_close();
-    menu_open(game, 0, her_screen(game));
-  } else case_pad(action);
+// Does something before the screens take the key? The wait, a failure or a notice (main-boot.mjs); the place peeked at (the other keys are consumed); the page's Dock control (the seat, not a walk);
+// a card; a place this arrow may step into that is not in yet (the key waits for it, main-land.mjs). Returns 1 when the key is spent.
+function key_taken(key, action) {
+  if (boot_press(action) === 1) return 1;
+  if (!ready || peeking) return 1;
+  if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
+  if (card_is_up() === 1) { card_key(action); return 1; }
+  return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
 }
 
 // One press: the key is an action, the rule answers, what it made goes to the view. The Case opens and shuts without spending anything;
-// open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open.
+// open, the pad moves its brackets. Back opens the menu (End expedition, the Case), and closes whatever is open (main-keys.mjs).
 function on_key(key) {
   const action = keys_action(key);
-  if (action === 0 || boot_press(action) === 1) return;   // the wait, a failure or a notice takes the key (main-boot.mjs)
-  if (!ready || peeking) return;   // while the place is peeked at, the other keys are consumed
-  if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return; }   // the page's Dock control: the seat, not a walk
-  if (card_is_up() === 1) {   // a card is up (dusk, night, dawn): the check button passes it, every other key is spent on it
-    if (action === ACT_CONFIRM) { card_pass(); view_redraw(); }
-    return;
-  }
-  if (land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0) === 1) return;   // the place this arrow may step into is not in yet: the key waits for it (main-land.mjs)
+  if (action === 0 || key_taken(key, action) === 1) return;
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
   const spent = game.spent;
   const days = game.days;
   fx_before_press(game, far);
-  if (faces_is_open()) { if (faces_press(game, loaded.realm, action) === FACE_TO_MENU) menu_back(); }
-  else if (menu_is_open()) menu_press(action);
-  else if (log_is_open()) log_press(action);
-  else if (cargo_is_end()) end_case_press(action);
-  else if (cargo_is_open()) case_press(action);
-  else field_press(action);
+  screen_press(game, held, loaded.realm, action);
   fx_press(game, game.slot >= 0 ? held.lv[game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
   if (!menu_is_open() && !log_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
   dock_changed();
@@ -333,32 +299,6 @@ function pan_frame(now) {
   if (pan_active(pan) === 0) return;
   pan_tick(pan, now, platform_arrow_held(pan.dir + KEY_UP), pan_here());
   view_redraw();
-}
-
-// The Case, open over the world: its key shuts it, the pad moves its brackets.
-function case_press(action) {
-  if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(action);
-}
-
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log (the reference's caseMove). Riding, off the right edge, is not built.
-function case_pad(action) {
-  if (cargo_key(game, action) === CASE_LOG) { cargo_close(); log_open(game, loaded.realm.land); }
-}
-
-// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met is her page (a later screen's: nothing opens yet).
-function log_press(action) {
-  const out = log_key(game, loaded.realm.land, action);
-  if (out === LOG_BACK) log_close();
-  else if (out === LOG_CASE) { log_close(); cargo_open(); }
-}
-
-// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".
-function field_press(action) {
-  const sealed = game.phase === PHASE_SEALED;
-  if (action === ACT_CASE) cargo_open();
-  else if (action === ACT_BACK) menu_open(game, sealed ? 1 : 0, her_screen(game));
-  else if (!sealed) expedition_press(game, held, action);
-  else if (action === ACT_CONFIRM) expedition_next(game, held);
 }
 
 // A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns '' when it is on, else the words of
@@ -482,8 +422,20 @@ async function game_start() {
   ready = true;
   land_ahead();
   await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
-  platform_expose(look_state, test_tools());
+  await tests_open();
   document.body.dataset.ready = '1';
+}
+
+// The played tests' hooks (main-test.mjs) are loaded only on a page served from this machine; the web host's page never fetches them.
+async function tests_open() {
+  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
+  const tests = await import('./main-test.mjs');
+  tests.test_expose({
+    live: () => ({ game, held, rec, status, scene, pan }),
+    peeking: () => peeking,
+    redraw: view_redraw,
+    store_key: STORE_KEY,
+  });
 }
 
 // What follows the files: the game's own open (a failure screen when the save is not to be played).
@@ -518,81 +470,6 @@ async function boot() {
   try { await load_files(loaded, scene, load_prog); } catch (e) { boot_failed(load_prog.part, e.message); return; }
   try { await faces_load(loaded, scene); } catch (e) { boot_failed('the Probe and her page', e.message); return; }
   await boot_after_files();
-}
-
-// The slabs of the place in play as [x, y, what is left] each, where they lie now.
-function look_slabs(here) {
-  if (game.slot < 0) return [];
-  const lv = held.lv[game.slot];
-  const out = [];
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_SLAB) continue;
-    out.push([slab_x_now(here.slab, s, lv.feat_x[s]), slab_y_now(here.slab, s, lv.feat_y[s]), here.slab.left[s]]);
-  }
-  return out;
-}
-
-// What the played tests read from the page: the game as it stands, as plain numbers and lists.
-function look_state() {
-  const here = game_here(game);
-  const bare_n = game.slot >= 0 ? held.lv[game.slot].feat_n : 0;
-  return {
-    x: game.x, y: game.y, facing: game.facing, why: game.last_why, presses: game.presses, moves: game.moves,
-    seen: Array.from(here.seen), walked: here.walked, carry: game.carry, bare: Array.from(here.bare.subarray(0, bare_n)), calls: game.calls,
-    check: status.check, msg: status.msg_kind, goal: lines_goal(status),
-    hold: Array.from(game.hold.mat), case_open: cargo_is_open(), pods_in_case: game.hold.pod_n,
-    pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i]]),
-    slabs: look_slabs(here),
-    bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages, menu: menu_is_open(), face: faces_is_open(), end_case: cargo_is_end(),
-    log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
-    hold_pods: game.hold.pod_n,
-    peek: peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell, cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
-    crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
-    // the wild Loikas of the place
-    cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
-    // who is named, who is fed today
-    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
-    fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
-    // her pods lying in the place
-    hers: Array.from({ length: here.pod.n }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
-      .filter((q) => q[0] >= 0),
-    // her pod in the case; a take-her-up confirm waiting
-    case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0), confirm: game.night.confirm,
-    seed: rec.seed, places: held.n, saved: (platform_store_get(STORE_KEY) || '').length,
-    // the dock: seated, the Station's count taken, the Probe's plates between and in an expedition, the carried mibis
-    fx: fx_look(platform_now()),
-    seated: game.dock.seated, dock_seen: game.dock.dock_seen, probe_seen: game.dock.probe_seen, shield: game.dock.shield, exp_shield: game.dock.exp_shield, exp_smax: game.dock.exp_smax,
-    crates: Array.from({ length: game.bay.n }, (_, i) => [game.bay.num[i], game.bay.pod_n[i]]),
-  };
-}
-
-// What the stills scripts call on the page.
-function test_tools() {
-  return {
-    // the tally stands at ms into its count
-    tally: (ms) => { end_tally_set(ms); view_redraw(); },
-    // the dusk, night or dawn card is up, as a press that crosses into it raises it
-    card: (name) => { card_raise(CARD_NAMES.indexOf(name)); view_redraw(); },
-    // the day's light passes without an act
-    spend: (n) => { game_light_spend(game, n); view_redraw(); },
-    // step 10's stills: what is showing is made ms older
-    age: (ms) => { fx_age(ms); view_redraw(); },
-    // step 10's played test: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab left, a pod taken, a feeding)
-    emit: (kind, a, b, k, n) => {
-      if (n > 0) hold_mat_add(game, k, n);
-      game_events_clear(game);
-      game_emit(game, kind, a, b);
-      fx_press(game, held.lv[game.slot], platform_now(), 1 - platform_reduced_motion());
-      view_redraw();
-    },
-    // the place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is
-    // drawn at the reference's own positions
-    stand: (list) => {
-      game_cr_clear(game);
-      for (const c of list) game_cr_face(game, game_cr_add(game, c[0], c[1], c[2], 0, 0, 0), c[3]);
-      view_redraw();
-    },
-  };
 }
 
 boot();
