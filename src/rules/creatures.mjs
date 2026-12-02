@@ -7,7 +7,7 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
-import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made, game_here } from '../state/game.mjs';
+import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made, game_cr_doings, game_here } from '../state/game.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
@@ -43,9 +43,11 @@ function creature_at(g, x, y, self) {
   return 0;
 }
 
-// Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's.
+// Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's, unless she is hiding (the reference's occupant skips a hiding creature).
 export function creatures_stand_at(g, x, y) {
-  return creature_at(g, x, y, -1);
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
+  return 0;
 }
 
 // The reference's canStand for a Loika at place `self` (-1 for none yet): the tile is in the place, not blocked, no set piece, no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is crossed from where she is.
@@ -114,10 +116,27 @@ export function creatures_enter(g, lv) {
   }
 }
 
-// The explorer comes into a place: the first time, its wild Loikas are made and placed; after that they are where he left them (the reference keeps a place's creatures for the whole expedition).
+// A place an old save lists the creatures of: they stand as the save has them (the reference keeps a place's creatures for the whole expedition, and a place with none has none), so none is made
+// and none is left out. What a save does not hold is their doings and haunts: they are drawn here, for each of them as for a Loika made now (a Loika no haunt can hold keeps her tile and no haunt).
+function creatures_take_list(g, lv) {
+  const cw = lv.cw;
+  sites_walkable(cw, lv);
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) {
+    const d = DOINGS;
+    haunts_doings(cw.seed, pl.cr_id[i], d);
+    game_cr_doings(g, i, d.wary, d.drive, d.late);
+    const hs = HAUNTS.fill(NO_SITE);
+    if (!haunts_on(cw.seed, pl.cr_id[i], cw.sites, d, g.days, hs)) hs.fill(NO_SITE);
+    for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
+  }
+}
+
+// The explorer comes into a place: the first time, its wild Loikas are made and placed, or taken up from the save's list; after that they are where he left them (the reference keeps a place's creatures for the whole expedition).
 export function creatures_arrive(g, lv) {
   if (!lv.cw || game_here(g).cr_made) return;
-  creatures_enter(g, lv);
+  if (game_here(g).cr_live) creatures_take_list(g, lv);
+  else creatures_enter(g, lv);
   game_cr_made(g, g.slot);
 }
 

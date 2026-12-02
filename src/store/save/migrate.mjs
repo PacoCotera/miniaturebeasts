@@ -77,5 +77,11 @@ export function migrate_4_to_5(rec) {
   for (let c = 0; c < BAY; c++) {
     for (let i = 0; i < rec.bay_pod_n[c]; i++) rec.bay_pod_land[c * POD_MAX + i] = rec.bay_pod_ground[c * POD_MAX + i];
   }
+  rec.format = 5;
+}
+
+// Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A record of format 5 kept none of them: the reader has filled them with the
+// start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes but the version.
+export function migrate_5_to_6(rec) {
   rec.format = SAVE_FORMAT;
 }

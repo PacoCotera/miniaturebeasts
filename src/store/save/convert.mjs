@@ -6,7 +6,7 @@ import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_M
 import { chain_run } from './chain.mjs';
 import { save_new } from './record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
-import { map_seen, map_creatures, map_cells } from './convert_map.mjs';
+import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { ID_MAX, MET_MAX } from '../../data/night.mjs';
 
@@ -111,26 +111,13 @@ function conv_live(sc, rec, live) {
   for (let i = 0; i < keys.length; i++) {
     const cell = /^[0-9]+$/.test(keys[i]) && +keys[i] < MAP_CELLS ? +keys[i] : -1;
     if (cell < 0) { scan_add(sc, 'exp.live{} (a key that is not a place cell)', 1); continue; }
+    rec.lc_live[cell] = 1;   // a place with a live entry holds exactly its list, whatever it names (maybe none)
     for (const t of live[keys[i]].cr || []) toks.push([cell, t]);
     for (const f of live[keys[i]].fr || []) frs.push([cell, f]);
     scan_keys(sc, 'exp.live{}', live[keys[i]], ['cr', 'fr']);
   }
-  conv_tokens(sc, rec, toks);
+  map_tokens(sc, rec, toks);
   conv_fruit(sc, rec, frs);
-}
-
-function conv_tokens(sc, rec, toks) {
-  const n = scan_len(sc, toks, LIVE_CR_MAX);
-  for (let i = 0; i < n; i++) {
-    const t = toks[i][1];
-    rec.lc_cell[i] = toks[i][0];
-    rec.lc_id[i] = scan_int(sc, t.id, I32_MIN, I32_MAX, 0);
-    rec.lc_sp[i] = scan_int(sc, t.sp, 0, 255, 0);
-    rec.lc_x[i] = scan_int(sc, t.x, -1, 255, 0);
-    rec.lc_y[i] = scan_int(sc, t.y, -1, 255, 0);
-  }
-  rec.lc_count = n;
-  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y']);
 }
 
 function conv_fruit(sc, rec, frs) {

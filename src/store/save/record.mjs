@@ -116,6 +116,12 @@ export function save_new() {
     lc_sp: new Uint8Array(LIVE_CR_MAX),
     lc_x: new Int16Array(LIVE_CR_MAX),
     lc_y: new Int16Array(LIVE_CR_MAX),
+    lc_st: new Uint8Array(LIVE_CR_MAX),     // format 6: what she is doing (data/creatures.mjs ST_*), her timer, whether she is hiding (and for how long), her facing (-1 left, 1 right) and whether she is gone (bolted)
+    lc_t: new Int16Array(LIVE_CR_MAX),
+    lc_hide: new Uint8Array(LIVE_CR_MAX),
+    lc_face: new Int8Array(LIVE_CR_MAX).fill(1),
+    lc_gone: new Uint8Array(LIVE_CR_MAX),
+    lc_live: new Uint8Array(MAP_CELLS),     // format 6: 1 where the save holds a live entry for the place, so the place holds exactly the creatures listed (maybe none)
     fr_count: 0,
     fr_cell: new Int16Array(FRUIT_MAX),
     fr_id: new Int32Array(FRUIT_MAX),
@@ -201,6 +207,11 @@ export function save_new() {
     pl_cr_wary: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
     pl_cr_drive: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
     pl_cr_late: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_live: new Uint8Array(MAP_CELLS),               // format 6: the place's creatures are a save's list, kept until the place is first entered (then only their haunts are drawn)
+    pl_cr_st: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_t: new Int16Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_hide: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
+    pl_cr_gone: new Uint8Array(MAP_CELLS * CR_PLACE_MAX),
     pl_cr_hs: new Int16Array(MAP_CELLS * CR_PLACE_MAX * SLOT_N).fill(-1),
     pl_slab_moved: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_x: new Uint8Array(MAP_CELLS * FEAT_MAX),

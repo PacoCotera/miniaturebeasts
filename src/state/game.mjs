@@ -294,6 +294,48 @@ export function game_cr_clear(g) {
 
 export function game_cr_made(g, slot) {
   g.place[slot].cr_made = 1;
+  g.place[slot].cr_live = 0;
+}
+
+// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has her: tile, what she is doing, timer, hiding, facing and bolt. Her doings and haunts are drawn
+// when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns her place in the list, or -1 when it is full.
+export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
+  const p = g.place[cell];
+  if (p.cr_n >= CR_MAX) return -1;
+  const i = p.cr_n;
+  p.cr_id[i] = id;
+  p.cr_x[i] = x;
+  p.cr_y[i] = y;
+  p.cr_px[i] = -1;
+  p.cr_py[i] = -1;
+  p.cr_face[i] = face;
+  p.cr_held[i] = 0;
+  p.cr_go_part[i] = -1;
+  p.cr_go_tile[i] = -1;
+  p.cr_wary[i] = 0;
+  p.cr_drive[i] = 0;
+  p.cr_late[i] = 0;
+  p.cr_st[i] = st;
+  p.cr_t[i] = t;
+  p.cr_hide[i] = hide;
+  p.cr_gone[i] = gone;
+  for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
+  p.cr_n += 1;
+  p.cr_live = 1;
+  return i;
+}
+
+// The place holds a save's list, even an empty one: the creatures are not drawn when it is first entered.
+export function game_cr_listed(g, cell) {
+  g.place[cell].cr_live = 1;
+}
+
+// Her doings, drawn when the place she is listed in is first entered.
+export function game_cr_doings(g, i, wary, drive, late) {
+  const p = game_here(g);
+  p.cr_wary[i] = wary;
+  p.cr_drive[i] = drive;
+  p.cr_late[i] = late;
 }
 
 // A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.
@@ -313,6 +355,10 @@ export function game_cr_add(g, id, x, y, wary, drive, late) {
   p.cr_wary[i] = wary;
   p.cr_drive[i] = drive;
   p.cr_late[i] = late;
+  p.cr_st[i] = 0;
+  p.cr_t[i] = 0;
+  p.cr_hide[i] = 0;
+  p.cr_gone[i] = 0;
   p.cr_n += 1;
   return i;
 }
@@ -367,6 +413,10 @@ export function game_cr_remove(g, i) {
     p.cr_wary[k] = p.cr_wary[k + 1];
     p.cr_drive[k] = p.cr_drive[k + 1];
     p.cr_late[k] = p.cr_late[k + 1];
+    p.cr_st[k] = p.cr_st[k + 1];
+    p.cr_t[k] = p.cr_t[k + 1];
+    p.cr_hide[k] = p.cr_hide[k + 1];
+    p.cr_gone[k] = p.cr_gone[k + 1];
     for (let s = 0; s < SLOT_N; s++) p.cr_hs[k * SLOT_N + s] = p.cr_hs[(k + 1) * SLOT_N + s];
   }
   p.cr_n -= 1;

@@ -30,5 +30,10 @@ export function place_new() {
     cr_drive: new Uint8Array(CR_MAX),
     cr_late: new Uint8Array(CR_MAX),
     cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
+    cr_live: 0,                          // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry (their doings and haunts are not drawn yet).
+    cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
+    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token. Her timer.
+    cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
+    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. 1 while she is gone (bolted from her routine).
   };
 }

@@ -1,6 +1,7 @@
 // The map half of the converter: one region's map (what is seen, the wild creatures, what was changed in a place) written into the record. Each function reads one field group of the old
 // save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
-import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
+import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
+import { ST_WORDS, ST_IDLE } from '../../data/creatures.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_group } from './scan.mjs';
 
 const U32 = 4294967295;
@@ -67,6 +68,35 @@ export function map_creatures(sc, rec, cr) {
   }
   rec.cr_count = n;
   scan_elems(sc, 'regions[].map.cr[]', cr, ['id', 'sp', 'c', 'b', 's', 'cv', 'young']);
+}
+
+// What a token's `st` word is as a code (data/creatures.mjs ST_WORDS); a word no code names is idle, counted as left out.
+function token_st(sc, word) {
+  const k = ST_WORDS.indexOf(word);
+  if (k >= 0) return k;
+  scan_add(sc, 'exp.live{}.cr[].st (a word the rewrite has no code for)', 1);
+  return ST_IDLE;
+}
+
+// The creatures standing in the places of the expedition: place, id, kind, tile, and what she is doing (state, timer, hiding, facing, gone). `gone` is the reference's record of a bolt (where she went to
+// and when); it is kept as a flag, the routine makes the rest again. The ways of her habits, ease and cues are step 5's and stay in `dropped`.
+export function map_tokens(sc, rec, toks) {
+  const n = scan_len(sc, toks, LIVE_CR_MAX);
+  for (let i = 0; i < n; i++) {
+    const t = toks[i][1];
+    rec.lc_cell[i] = toks[i][0];
+    rec.lc_id[i] = scan_int(sc, t.id, I32_MIN, I32_MAX, 0);
+    rec.lc_sp[i] = scan_int(sc, t.sp, 0, 255, 0);
+    rec.lc_x[i] = scan_int(sc, t.x, -1, 255, 0);
+    rec.lc_y[i] = scan_int(sc, t.y, -1, 255, 0);
+    rec.lc_st[i] = token_st(sc, t.st);
+    rec.lc_t[i] = scan_int(sc, t.t, 0, 32767, 0);
+    rec.lc_hide[i] = scan_int(sc, t.hide, 0, 255, 0);
+    rec.lc_face[i] = t.face < 0 ? -1 : 1;
+    rec.lc_gone[i] = t.gone ? 1 : 0;
+  }
+  rec.lc_count = n;
+  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone']);
 }
 
 // A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are kept; a bush emptied is a feature with `bare` set.

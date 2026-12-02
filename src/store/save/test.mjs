@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { save_convert } from './convert.mjs';
 import { chain_check, chain_run, step_8_to_10 } from './chain.mjs';
 import { DROPPED } from './dropped.mjs';
+import { ST_WORDS } from '../../data/creatures.mjs';
 import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT, CARRY_FRUIT, AFOOT_YES } from '../../data/save-limits.mjs';
 
@@ -45,7 +46,33 @@ test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the grou
   assert.equal(r.bare_count, 1); assert.equal(r.bare_cell[0], 100); assert.equal(r.bare_kind[0], 'b'.charCodeAt(0)); assert.equal(r.bare_n[0], 3);
   assert.deepEqual(unlisted(out), []);
   const names = out.dropped.map((d) => d.field);
-  assert.ok(names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took')); assert.ok(names.includes('cells{}{}.ch'));
+  assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took')); assert.ok(names.includes('cells{}{}.ch'));
+  assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[99], 0);
+  assert.equal(r.lc_st[0], 0); assert.equal(r.lc_t[0], 2); assert.equal(r.lc_hide[0], 0); assert.equal(r.lc_face[0], 1); assert.equal(r.lc_gone[0], 0);
+});
+
+test('a creature token keeps what she is doing, her timer, hiding, facing and bolt; a place with a live entry is marked even with no creature', () => {
+  const old = fix_v10_afoot();
+  old.exp.live['100'].cr = [{ id: 5, sp: 0, x: 3, y: 4, st: 'approach', t: 3, hide: 2, face: -1, gone: { t: null, night: null, part: 1 } }, { id: 6, sp: 0, x: 5, y: 5, st: 'flee', face: 1, gone: null }];
+  old.exp.live['101'] = { key: '101', cr: [], fr: [], fid: 1 };
+  const out = conv(old);
+  assert.equal(out.err, SAVE_OK);
+  const r = out.record;
+  assert.equal(r.lc_count, 2);
+  assert.equal(r.lc_st[0], ST_WORDS.indexOf('approach')); assert.equal(r.lc_t[0], 3); assert.equal(r.lc_hide[0], 2); assert.equal(r.lc_face[0], -1); assert.equal(r.lc_gone[0], 1);
+  assert.equal(r.lc_st[1], ST_WORDS.indexOf('flee')); assert.equal(r.lc_t[1], 0); assert.equal(r.lc_hide[1], 0); assert.equal(r.lc_face[1], 1); assert.equal(r.lc_gone[1], 0);
+  assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[101], 1); assert.equal(r.lc_live[102], 0);
+  const names = out.dropped.map((d) => d.field);
+  for (const f of ['st', 't', 'hide', 'face', 'gone']) assert.ok(!names.includes('exp.live{}.cr[].' + f));
+});
+
+test('a creature\'s state word the rewrite has no code for is idle and counted as left out', () => {
+  const old = fix_v10_afoot();
+  old.exp.live['100'].cr = [{ id: 5, sp: 0, x: 3, y: 4, st: 'sing', t: 0 }];
+  const out = conv(old);
+  assert.equal(out.err, SAVE_OK);
+  assert.equal(out.record.lc_st[0], 0);
+  assert.ok(out.dropped.some((d) => d.field.startsWith('exp.live{}.cr[].st')));
 });
 
 test('a creature\'s b is kept in whole hundredths; a finer value is refused, never rounded', () => {

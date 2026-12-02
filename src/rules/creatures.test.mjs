@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 import { dice_draw_isisi, dice_draw_isis, dice_draw_isii, dice_draw_isiis, dice_draw_isiii, dice_pick_index } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
-import { creatures_enter, creatures_tick, creatures_rt_part, creatures_stand_at } from './creatures.mjs';
+import { creatures_enter, creatures_arrive, creatures_tick, creatures_rt_part, creatures_stand_at } from './creatures.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_listed, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -17,7 +17,7 @@ import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
 import { MSG_NONE, MSG_BLOCK_LOIKA } from '../data/codes.mjs';
 import {
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK,
-  RT_DUSK2, RT_NIGHT, SITE_REED,
+  RT_DUSK2, RT_NIGHT, SITE_REED, ST_APPROACH, ST_ALERT,
 } from '../data/creatures.mjs';
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
@@ -183,4 +183,30 @@ test('a Loika walks round another that stands in her way, and waits when there i
   assert.equal(game_here(g).cr_x[b], 10, 'the one ahead is at the haunt');
   assert.equal(game_here(g).cr_x[a], 9, 'and the one behind has the nearest free tile, beside her');
   assert.equal(game_here(g).cr_y[a], 2);
+});
+
+test('a place an old save lists holds exactly its list: none made, none left out, state kept, doings and haunts drawn on the first entry; a hiding Loika does not stop a step', () => {
+  const lv = place_world();
+  const g = game_new();
+  game_set_cell(g, 29, 29);
+  game_cr_token(g, 29, 9, 3, 5, ST_APPROACH, 2, 0, -1, 1);
+  game_cr_token(g, 29, 77, 4, 5, ST_ALERT, 1, 3, 1, 0);   // an id the place's realm does not name: she is the save's, so she stays
+  assert.equal(game_here(g).cr_live, 1);
+  assert.equal(game_here(g).cr_made, 0);
+  creatures_arrive(g, lv);
+  const p = game_here(g);
+  assert.equal(p.cr_n, 2, 'the four of the place are not made');
+  assert.equal(p.cr_made, 1);
+  assert.equal(p.cr_live, 0);
+  assert.deepEqual([p.cr_id[0], p.cr_x[0], p.cr_y[0], p.cr_st[0], p.cr_t[0], p.cr_hide[0], p.cr_face[0], p.cr_gone[0]], [9, 3, 5, ST_APPROACH, 2, 0, -1, 1]);
+  assert.deepEqual([p.cr_id[1], p.cr_st[1], p.cr_hide[1], p.cr_face[1], p.cr_gone[1]], [77, ST_ALERT, 3, 1, 0]);
+  assert.ok(p.cr_hs[0] !== NO_SITE || p.cr_hs[1] !== NO_SITE, 'her haunts are drawn from her id');
+  assert.ok(p.cr_wary[0] + p.cr_drive[0] + p.cr_late[0] > 0, 'and her doings');
+  assert.ok(creatures_stand_at(g, 3, 5), 'she stops a step');
+  assert.ok(!creatures_stand_at(g, 4, 5), 'a hiding one does not');
+  game_set_cell(g, 30, 30);
+  game_cr_listed(g, 30);
+  creatures_arrive(g, lv);
+  assert.equal(game_here(g).cr_n, 0, 'a place listed with none has none');
+  assert.equal(game_here(g).cr_made, 1);
 });
