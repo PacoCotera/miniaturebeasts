@@ -3,6 +3,7 @@
 import { MAP_W, MAP_H, MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { roam_new } from './roam.mjs';
 
 export const REALM_OK = 0;
 export const REALM_ERR_FORMAT = 1;
@@ -24,6 +25,7 @@ export function realm_load(rec) {
     col_ink: rec.colours.ink, col_night: rec.colours.night, col_void: rec.colours.void, col_sea: rec.colours.sea, col_slate: rec.colours.slate, col_bone: rec.colours.bone,
     col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white, col_stone: rec.colours.stone,
   };
+  roam_new(r);
   for (let i = 0; i < r.start_n; i++) {
     const cell = rec.start_places[i];
     const list = rec.reach[cell];

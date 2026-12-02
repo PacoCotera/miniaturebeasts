@@ -1,0 +1,14 @@
+// The world turn's one stream (the reference's regionTurn :4034-4085): makeRng(hash(seed, 'turn', t)), drawn from in this order: the realm's creatures roam (rules/roam.mjs), then each cell the storm
+// marked (the stones' and the strike marks' draws; the cups fill with none). What follows in the reference's turn (the bloom's far cell, the ground pods' draws, the young, a missing kind's herd) is not
+// built: the draws after the marks move nothing the rewrite holds (docs/differences.md).
+import { dice_draw_isi, dice_stream_new } from './dice.mjs';
+import { roam_turn } from './roam.mjs';
+
+const TURN_TAG = 'turn';
+
+// The turn of night t: the stream, the roam. Returns how many creatures moved to another cell. A game with no world (a test's) turns nothing here.
+export function turn_stream_run(g) {
+  if (g.world === null) return 0;
+  const st = dice_stream_new(dice_draw_isi(g.trip.seed, TURN_TAG, g.trip.turn));
+  return roam_turn(g.roster, g.world.realm, st);
+}

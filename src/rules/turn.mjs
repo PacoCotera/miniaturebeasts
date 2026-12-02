@@ -13,6 +13,7 @@ import { weather_marks_clear } from '../state/weather.mjs';
 import { stones_turn } from './stones.mjs';
 import { cups_turn } from './cups.mjs';
 import { marks_turn } from './marks.mjs';
+import { turn_stream_run } from './turn-stream.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with the line where she woke off her bed). Returns how many of its bushes were bare.
 export function turn_place(g, lv, slot, say) {
@@ -53,6 +54,7 @@ function turn_marks_spent(g) {
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then the turn's line.
 export function turn_pass(g, lv) {
   const borne = turn_borne(g);
+  turn_stream_run(g);   // the creatures roam between cells (the turn's own stream; the storm's draws follow it when the stones and the marks are turned)
   stones_turn(g, lv);   // the storm's marks are still on the record: the stones take their charge, the marks are made, the cups refill (the stone family's modules)
   cups_turn(g, lv);
   marks_turn(g, lv);

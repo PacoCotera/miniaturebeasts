@@ -3,7 +3,7 @@
 // Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Not here, later steps': her ease and hearing, her habits and bolts,
 // the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her by the place's spawn areas).
 import {
-  SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, LOIKA_PACE, HELD_GREEDY, BED_LIGHT,
+  CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, LOIKA_PACE, HELD_GREEDY, BED_LIGHT,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
@@ -72,14 +72,28 @@ function routine_spot(g, lv, cw, i, rt) {
 }
 
 // ---------- arrival ----------
+const WILD_ID = new Int16Array(CR_MAX);   // the ids of the Loikas the place is made with
+
+// The Loikas the cell holds now (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is first made): those of the realm's list that are in this cell and not in its cave, in the list's
+// order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed has no roam file has no list: the place's baked Loikas, as the cell was made. Returns how many.
+function creatures_wild(r, cw) {
+  let n = 0;
+  if (r.n === 0) {
+    for (; n < cw.loika_n; n++) WILD_ID[n] = cw.loika_id[n];
+    return n;
+  }
+  for (let i = 0; i < r.n && n < CR_MAX; i++) if (r.sp[i] === 0 && r.cell[i] === cw.cell && r.cv[i] === 0) WILD_ID[n++] = r.id[i];
+  return n;
+}
 // The explorer arrives in the place: its wild Loikas are made and stand where their routine has them at this part of day. A Loika no haunt can hold is not placed here.
 export function creatures_enter(g, lv) {
   const cw = lv.cw;
   sites_walkable(cw, lv);
   game_cr_clear(g);
   const rt = creatures_rt_part(g.spent, 0);
-  for (let n = 0; n < cw.loika_n; n++) {
-    const id = cw.loika_id[n];
+  const wild_n = creatures_wild(g.roster, cw);
+  for (let n = 0; n < wild_n; n++) {
+    const id = WILD_ID[n];
     if (night_asleep(g, id)) continue;   // she is a pod, on the ground or in the case
     const d = DOINGS;
     haunts_doings(cw.seed, id, d);

@@ -1,5 +1,5 @@
 {
- "total": 2477982,
+ "total": 2495430,
  "rows": {
   "the peek's veil over nine places": 524160,
   "a place's facts x 321": 315864,
@@ -11,7 +11,7 @@
   "the veil of the place in play": 137280,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600,
-  "the world's own table (the held places' cells)": 24320
+  "the game record, without its places": 29635,
+  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
  }
 }

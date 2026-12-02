@@ -15,6 +15,7 @@ import { book_new } from './book.mjs';
 import { her_new } from './her.mjs';
 import { lead_new } from './lead.mjs';
 import { weather_new } from './weather.mjs';
+import { roster_new } from './roster.mjs';
 
 export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_acts_clear, game_cr_remove } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
 export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
@@ -32,6 +33,8 @@ function parts_new() {
     her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
+    roster: roster_new(),         // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
+    world: null,                  // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from it. Null in a game made without one.
   };
 }
 
@@ -109,6 +112,11 @@ function map_new() {
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
     cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the expedition actions).
   };
+}
+
+// The seed's land the game is played on (never changed by the game).
+export function game_set_world(g, w) {
+  g.world = w;
 }
 
 export function game_new() {

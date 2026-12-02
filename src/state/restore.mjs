@@ -12,13 +12,14 @@ import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
-import { game_cr_token, game_cr_listed } from './game.mjs';
+import { game_cr_token, game_cr_listed, game_set_world } from './game.mjs';
 import { creature_read, creature_write } from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
+import { roster_set, roster_write, roster_from_realm } from './roster.mjs';
 import { load_fruit, write_fruit } from './restore-fruit.mjs';
 import { load_pieces, write_pieces } from './restore-pieces.mjs';
 
@@ -221,6 +222,9 @@ export function restore_load(rec, g, w) {
   load_crate(rec, g);
   load_dock(rec, g);
   load_weather(rec, g);
+  game_set_world(g, w);
+  if (rec.cr_count > 0 || w.realm.roam_n === 0) roster_set(g.roster, rec);   // a record with no creatures listed is a new game's: the realm's own list
+  else roster_from_realm(g.roster, w.realm);
   load_fruit(rec, g);
   load_pieces(rec, g, w);
   return load_screen(rec, g, w, phase_of(rec));
@@ -433,6 +437,7 @@ export function restore_write(rec, g, w) {
   write_crate(rec, g);
   write_dock(rec, g);
   write_weather(rec, g);
+  roster_write(rec, g.roster);
   write_fruit(rec, g);
   write_pieces(rec, g, w);
 }
