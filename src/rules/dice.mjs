@@ -103,6 +103,16 @@ export function dice_stream_below(st, n) {
   return dice_pick_index(dice_stream_next(st), n);
 }
 
+// The reference's `rng.chance(p)` for a share named as a threshold (data/turn.mjs: ceil(p * 2^32)): 1 when the next draw is below it, whole numbers only.
+export function dice_stream_chance(st, threshold) {
+  return dice_stream_next(st) < threshold ? 1 : 0;
+}
+
+// The reference's `rng.pick(list)` of n entries: the index, floor(draw * n / 2^32); n of 0 makes no draw and gives -1 (the caller does not ask).
+export function dice_stream_pick(st, n) {
+  return n > 0 ? dice_stream_below(st, n) : -1;
+}
+
 // A draw as a share of one (the reference's R.f): the draw over 2^32, exact in a double.
 export function dice_stream_share(st) {
   return dice_stream_next(st) / 4294967296;
