@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "biomes": {
+    "mixed":    { "trees": { "B": 7, "used": 0.30, "size": [1, 2] }, "bushes": { "B": 8, "used": 0.40, "size": [1, 2] }, "rocks": { "B": 10, "used": 0.15, "size": [3, 5] }, "sweeps": { "B": 6, "used": 0.60, "size": [3, 6] }, "reeds": 0.65, "pads": 0, "broad": 0.5, "pebbles": 0.04 },
+    "downs":    { "trees": { "B": 9, "used": 0.16, "size": [1, 2] }, "bushes": { "B": 10, "used": 0.30, "size": [1, 2] }, "rocks": { "B": 9, "used": 0.35, "size": [2, 4] }, "sweeps": { "B": 6, "used": 0.30, "size": [3, 6] }, "reeds": 0.65, "pads": 0, "broad": 0.5, "pebbles": 0.04 },
+    "woods":    { "trees": { "B": 6, "used": 0.85, "size": [4, 8], "keep": 4, "minD2": 2 }, "bushes": { "B": 8, "used": 0.30, "size": [1, 2] }, "stumps": { "B": 7, "used": 0.25 }, "rocks": { "B": 12, "used": 0.10, "size": [3, 5] }, "reeds": 0.65, "pads": 0, "broad": 0.5, "pebbles": 0.03 },
+    "tallwood": { "trees": { "B": 5, "used": 0.95, "size": [6, 10], "keep": 6, "minD2": 1 }, "bushes": { "B": 10, "used": 0.15, "size": [1, 2] }, "stumps": { "B": 7, "used": 0.35 }, "rocks": { "B": 14, "used": 0.08, "size": [3, 5] }, "reeds": 0.65, "pads": 0, "broad": 0.9, "pebbles": 0.03 },
+    "thickets": { "trees": { "B": 12, "used": 0.05, "size": [1, 2] }, "bushes": { "B": 5, "used": 0.55, "size": [1, 2] }, "rocks": { "B": 14, "used": 0.10, "size": [3, 5] }, "sweeps": { "B": 8, "used": 0.30, "size": [3, 6] }, "reeds": 0.65, "pads": 0, "broad": 0.5, "pebbles": 0.05 },
+    "marsh":    { "trees": { "B": 10, "used": 0.12, "size": [1, 2] }, "bushes": { "B": 10, "used": 0.20, "size": [1, 2] }, "sweeps": { "B": 6, "used": 0.60, "size": [3, 6] }, "reeds": 0.90, "pads": 0.04, "broad": 0.5, "pebbles": 0.03 },
+    "meres":    { "trees": { "B": 8, "used": 0.30, "size": [1, 3] }, "bushes": { "B": 10, "used": 0.20, "size": [1, 2] }, "sweeps": { "B": 8, "used": 0.30, "size": [3, 6] }, "reeds": 0.35, "pads": 0.02, "broad": 0.5, "pebbles": 0.06 },
+    "fells":    { "trees": { "B": 11, "used": 0.12, "size": [1, 2] }, "rocks": { "B": 8, "used": 0.55, "size": [3, 5] }, "reeds": 0.65, "pads": 0, "broad": 0.5, "pebbles": 0.12 },
+    "tarns":    { "trees": { "B": 12, "used": 0.05, "size": [1, 2] }, "rocks": { "B": 9, "used": 0.45, "size": [2, 4] }, "reeds": 0.80, "pads": 0, "broad": 0.5, "pebbles": 0.10 }
+  },
+  "props": {
+    "clear": 1,
+    "groves": {
+      "noise": { "scale": 0.05555555555555555, "octaves": 2 },
+      "usedSwing": 0.5,
+      "reach": { "base": 2.5, "perSize": 0.45 },
+      "touchD2": { "trees": 9, "rocks": 5, "stumps": 2,"bushes": 5, "sweeps": 2 },
+      "minD2": 4,
+      "bisector": 0.75,
+      "otherKindShare": 0.14285714285714285,
+      "rockShapes": { "boulder-a": 0.4, "boulder-d": 0.3, "boulder-e": 0.3 }
+    },
+    "wayZone": { "left": 1, "right": 1, "up": 3, "down": 4 },
+    "hollow": {
+      "clearing": { "left": 4, "right": 4, "up": 4, "down": 2 },
+      "keepOff": {
+        "tree": { "left": 5, "right": 5, "up": 3, "down": 5 },
+        "other": { "left": 4, "right": 4, "up": 3, "down": 2 }
+      }
+    }
+  },
+  "meadow": {
+    "noOverlap": true,
+    "scatter": {
+      "noiseScale": 5.5,
+      "noiseOctaves": 2,
+      "patchShare": 0.30,
+      "patchDensity": { "peak": 2.4, "edge": 0.8 },
+      "openDensity": 0.08,
+      "openKinds": { "tuft": 0.5, "fleck": 0.5 },
+      "dominantShare": 0.7,
+      "dominants": { "flower-pink": 0.14, "flower-white": 0.10, "flower-yellow": 0.13, "flower-blue": 0.08, "tuft": 0.25, "shrub": 0.15, "bush": 0.15 },
+      "mixed": { "tuft": 0.36, "fleck": 0.22, "flower-pink": 0.09, "flower-white": 0.09, "flower-yellow": 0.09, "flower-blue": 0.06, "clump": 0.05, "shrub": 0.04 },
+      "kindKeep": { "flower-pink": 0.55, "flower-white": 0.55, "flower-yellow": 0.55, "flower-blue": 0.35, "tuft": 0.5, "fleck": 1, "clump": 0.5, "shrub": 0.4, "bush": 0.3 },
+      "standJitter": { "kinds": ["bush", "shrub"], "amountTiles": 0.35 },
+      "steps": { "grownAbove": 0.62, "youngBelow": 0.30, "jitter": 0.5 }
+    }
+  },
+  "ground": {
+    "litter": { "drawScale": 2.8, "entries": [
+      { "name": "loose leaves", "kinds": ["leaf-loose-0", "leaf-loose-1", "leaf-loose-2", "leaf-loose-3", "leaf-loose-4", "leaf-loose-5"], "per100": 4 }
+    ] },
+    "drygrass": { "drawScale": 2.1, "entries": [
+      { "name": "dry tufts", "kinds": ["dry-tufts-1", "dry-tufts-2", "dry-tufts-3", "dry-tufts-1-m", "dry-tufts-2-m", "dry-tufts-3-m"], "per100": 6 },
+      { "name": "thorn shrub", "kinds": ["shrub-thorn-a", "shrub-thorn-a-m"], "per100": 2 }
+    ] },
+    "turf": { "drawScale": 2.1, "entries": [
+      { "name": "wind tuft", "kinds": ["tuft-wind", "tuft-wind-m"], "per100": 5 },
+      { "name": "rock", "kinds": ["rock-turf", "rock-turf-m"], "per100": 1, "scale": 3.0 }
+    ] },
+    "scree": { "drawScale": 2.0, "entries": [
+      { "name": "boulders", "kinds": ["boulder-a", "boulder-a-m", "boulder-d", "boulder-d-m", "boulder-e", "boulder-e-m"], "per100": 1, "prop": true },
+      { "name": "small stones", "kinds": ["rock-a", "rock-a-m", "rock-b", "rock-b-m"], "per100": 1 }
+    ] }
+  },
+  "shrubs": { "smallPatchMax": 80 },
+  "water": { "padClear": 1 },
+  "reeds": {
+    "stretch": 4,
+    "reach": { "side": 2, "above": 0, "below": 3 },
+    "shore": {
+      "startSteps": 4,
+      "spacing": { "min": 8, "spread": 5 },
+      "jitter": 2,
+      "rag": 4,
+      "looks": [
+        { "sprite": "shore-1", "share": 0.375 },
+        { "sprite": "shore-3", "share": 0.375 },
+        { "sprite": "shore-2", "share": 0.125 },
+        { "sprite": "shore-4", "share": 0.125 }
+      ]
+    },
+    "water": { "within": 2, "count": { "min": 3, "max": 5 } }
+  },
+  "tone": {
+    "enabled": false,
+    "noise": { "scale": 0.2, "octaves": 2, "threshold": 0.45 },
+    "clear": 2,
+    "patchMax": 160
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "./pieces.schema.json",
+  "version": 1,
+  "description": "The relief piece table: every placed piece of the cliff with its four facts (footprint, extent, overlap margin, foot line), read by the bake (southruns.mjs, cliffrules.mjs), the walking mask, the decor rules and the proving place. A new kind of piece is a new row. Cells are 48 px; the lip row L is the southmost raised row of a south run; footprints and anchors are in cells relative to the piece's own cell at row L. The rim is not a piece: it is the cliff layer's dual-grid over sheet (over-cliff.png). A south face blocks the lip row and the faceRows rock rows under it (rows L to L+3); the first walkable row is the foot, L+faceRows+1.",
+  "cell": 48,
+  "faceRows": 3,
+  "rowsAbove": 0,
+  "columns": 3,
+  "propExtents": {
+    "description": "The cells under a standing thing's painted extent, in cells from its trunk or foot: no cell of it may be a ring, face, flank or way-up cell (relief.mjs). A family that is not listed has the extent of its own cell.",
+    "trees": {
+      "left": 2,
+      "right": 2,
+      "up": 3,
+      "down": 2
+    }
+  },
+  "pieces": [
+    {
+      "id": "face",
+      "family": "face",
+      "state": "stand-in",
+      "kinds": [
+        "cliff-face-1",
+        "cliff-face-2",
+        "cliff-face-3"
+      ],
+      "anchor": [
+        0,
+        1
+      ],
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "extent": [
+        0,
+        0,
+        48,
+        144
+      ],
+      "margin": 0,
+      "pass": "relief",
+      "footLine": {
+        "from": "lip",
+        "plus": 3
+      },
+      "places": "P2: under every south lip cell L, rows L + 1 .. L + 3 (crest row, mid row, dark base row), one of three plain columns by world position; cut from the Ninja Adventure relief wall strip (CC0), not yet signed"
+    },
+    {
+      "id": "cap",
+      "family": "face",
+      "state": "stand-in",
+      "kinds": [
+        "cliff-cap-w",
+        "cliff-cap-e"
+      ],
+      "anchor": [
+        0,
+        1
+      ],
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "extent": [
+        0,
+        0,
+        48,
+        144
+      ],
+      "margin": 0,
+      "pass": "relief",
+      "footLine": {
+        "from": "lip",
+        "plus": 3
+      },
+      "places": "P3: the west cap on the first cell of a south run, the east cap on its last (a way-up's cut is no run end); the wall strip's rounded, outlined end columns, not yet signed"
+    },
+    {
+      "id": "shadow",
+      "family": "foot",
+      "state": "stand-in",
+      "kinds": [
+        "cliff-shadow",
+        "cliff-shadow-w",
+        "cliff-shadow-e"
+      ],
+      "anchor": [
+        0,
+        4
+      ],
+      "footprint": [],
+      "extent": [
+        0,
+        0,
+        48,
+        6
+      ],
+      "margin": 0,
+      "pass": "relief",
+      "footLine": {
+        "from": "lip",
+        "plus": 3
+      },
+      "places": "P4: the one-row cast shade at row L + 4 under every face cell (a two-row dither of the grass's darkest ramp step, tapered under the caps), drawn before the face of its line; blocks nothing (the foot row walks); a palette shade, not yet signed"
+    },
+    {
+      "id": "earth-bank",
+      "family": "wayup",
+      "state": "stand-in",
+      "kinds": [
+        "wayup-dug"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "footprint": [],
+      "extent": [
+        0,
+        0,
+        96,
+        192
+      ],
+      "margin": 0,
+      "pass": "relief",
+      "footLine": {
+        "from": "lip",
+        "plus": 3
+      },
+      "places": "the Rupar's earth bank (an ir.banks site: two cells wide, the lip row and three face rows): an undug bank has no piece (it draws as today's rock face, the dither patch at the foot and the page's brackets); wayup-dug (a rough cut ramp with a notch in the rim and spoil at the foot, 96 x 192 game px, 32 x 64 art px, alpha) is added by the page when the bank is dug, on the site's west column and top row at the foot line of its lip row plus 3, after the columns of its line; PixelLab inpaint of the bank's own crop (wayup-paint-5), not yet signed"
+    },
+    {
+      "id": "way-up",
+      "family": "wayup",
+      "state": "stand-in",
+      "kinds": [
+        "way-up",
+        "cliff-way-up-u"
+      ],
+      "anchor": [
+        0,
+        -3
+      ],
+      "footprint": [
+        [
+          0,
+          -2
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "extent": [
+        -93,
+        -126,
+        213,
+        348
+      ],
+      "margin": 12,
+      "pass": "relief",
+      "footLine": {
+        "from": "lip",
+        "plus": 3
+      },
+      "places": "two cells wide, six rows walked (L-2 to L+3; the cut through the 3 rock rows, and the landing row L+4 below it walks as the foot does) on a south run with one plain column each side; the old unsigned way-up tiles stand until it is painted. cliff-way-up-u (the way up U, 213 x 348 game px, placed with its top-left 93 px left of the area and 126 px above its lip row; the paint's own edge, alpha only; stand-in, not signed) is drawn at the foot line of the area's lip row plus 3, after the columns of its line"
+    }
+  ]
+}
