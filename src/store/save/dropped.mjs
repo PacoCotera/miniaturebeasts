@@ -5,6 +5,29 @@
 
 const ON_PURPOSE = 0;
 
+// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case, in a crate).
+const POD_LEFT = [
+  ['nm', ON_PURPOSE, 'her name: made again from her id'],
+  ['bur', ON_PURPOSE, 'the dug-up flag: the rewrite\'s pods carry no buried state'],
+  ['dv', ON_PURPOSE, 'the genome version: always POD_DV'],
+  ['species', 5, 'a pod\'s species record beyond its number: step 5'],
+  ['shed', 9, 'a returned pod\'s mibi number: the dock\'s own tables keep it'],
+  ['of', 9, 'a returned pod\'s mibi name: the dock\'s own tables keep it'],
+  ['genome', 9, 'a returned pod\'s genome: the dock\'s own tables keep it'],
+];
+const SAMPLE_LEFT = [
+  ['name', ON_PURPOSE, 'her name: made again from her id'],
+  ['sp', ON_PURPOSE, 'the species: a Loika\'s while the rewrite knows no other'],
+  ['habit', ON_PURPOSE, 'the habit it came from: told by its item'],
+  ['chapter', ON_PURPOSE, 'the Station\'s chapter it answers: told by its item'],
+  ['turn', ON_PURPOSE, 'the world turn it was found in: not read by the Station'],
+  ['drop', ON_PURPOSE, 'the way it was found'],
+  ['got', ON_PURPOSE, 'when and where it was found: not read by the Station'],
+];
+const rows_of = (prefix, list) => list.map((r) => [prefix + '.' + r[0], r[1], r[2]]);
+const pod_rows = (prefix) => rows_of(prefix, POD_LEFT);
+const sample_rows = (prefix) => rows_of(prefix, SAMPLE_LEFT);
+
 export const DROPPED = [
   // The save as a dump of memory: the screen, logs and caches are never saved (plan part (a), ARCHITECTURE 3.10).
   ['ui', ON_PURPOSE, 'the screen: which screen is open, its cursors; not game state'],
@@ -55,10 +78,8 @@ export const DROPPED = [
   ['st', 9, 'the Station\'s part of the shared save: untouched, it stays the Station\'s (step 9)'],
   ['resetFrom', ON_PURPOSE, 'which version a reset came from'],
   ['dockSeen', 9, 'the dock count the Companion has taken: step 9'],
-  ['bay', 7, 'crates sealed into the Bay: step 7 (the end of an expedition)'],
-  ['hold', 4, 'a hold carried between expeditions: step 4'],
+  ['hold', ON_PURPOSE, 'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'],
   ['retSeen', 9, 'returns the Station has handed over: step 9'],
-  ['trips', 7, 'trips for the Station: step 7'],
   ['carryRefused', 9, 'carry requests the Station refused: step 9'],
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
@@ -91,7 +112,6 @@ export const DROPPED = [
   // The region's map (step 3) and the places' own state (steps 3 to 5).
   ['regions[].map.signs', 11, 'first-sight sign cards per place: step 11'],
   ['regions[].map.pins', 3, 'the map\'s pins: step 3'],
-  ['regions[].map.pods', 6, 'wild pods lying in the region: step 6'],
   ['regions[].map.opened', 3, 'places opened by an action (gates): step 3'],
   ['regions[].map.lastStorm', ON_PURPOSE, 'weather (plan step 12)'],
   ['regions[].map.lastEntered', 3, 'the places the last expedition entered: step 3'],
@@ -119,8 +139,6 @@ export const DROPPED = [
   // The expedition (steps 2 to 7).
   ['exp.dug', 4, 'tiles dug: step 4'],
   ['exp.dField', 4, 'dig counters: step 4'],
-  ['exp.cargo.pods', 6, 'pods in the hold: step 6'],
-  ['exp.cargo.samples', 4, 'samples in the hold: step 4'],
   ['exp.rider', 5, 'a creature riding with him: step 5'],
   ['exp.stray', 5, 'a creature that strayed: step 5'],
   ['exp.mstrike', 4, 'a mark being read: step 4'],
@@ -187,6 +205,23 @@ export const DROPPED = [
   ['beatSaid', ON_PURPOSE, 'which acts\' lines were spent for the day: screen state'],
   ['resetSeen', ON_PURPOSE, 'the release-reset notice was shown: screen state'],
   ['mibis[].since', 9, 'the real time a mibi arrived, kept for the Station\'s care: step 9'],
+
+  // What is left of the pods, samples, crates and trips the converter keeps (store/save/convert_hold.mjs).
+  ['regions[].map.pods (buried or hidden: no tile to lie on)', 4, 'a pod buried in the ground or hidden under a find: the rewrite has no pod without a tile (a slab\'s pod comes to light when the slab is pushed)'],
+  ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
+  ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],
+  ['pods[].loika (not an id of the rewrite\'s table)', 6, 'her pod of a Loika past the rewrite\'s table of ID_MAX (data/night.mjs): kept as an ordinary pod'],
+  ['pods[].how (a way the rewrite has no code for)', 9, 'a pod that came a way other than the ground, a slab or the night (a returned pod\'s shed): kept as lying on the ground'],
+  ['trips (the oldest, past the ones the record waits with)', ON_PURPOSE, 'the Station keeps the last 40 trips itself; the record waits with the last TRIP_MAX, as dock_trip_put drops the oldest'],
+  ['bay[].at', ON_PURPOSE, 'the real time of the dock: the adapter writes the time of its own dock'],
+  ['bay[].lines', ON_PURPOSE, 'the lines a crate says on the Station\'s screen: sentences for display'],
+  ...pod_rows('regions[].map.pods[]'),
+  ...pod_rows('exp.cargo.pods[]'),
+  ...pod_rows('hold.pods[]'),
+  ...pod_rows('bay[].pods[]'),
+  ...sample_rows('exp.cargo.samples[]'),
+  ...sample_rows('hold.samples[]'),
+  ...sample_rows('bay[].samples[]'),
 ];
 
 // The row for a field path, or null when no row names it.

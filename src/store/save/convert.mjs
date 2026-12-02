@@ -7,6 +7,7 @@ import { chain_run } from './chain.mjs';
 import { save_new } from './record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
 import { map_seen, map_creatures, map_cells } from './convert_map.mjs';
+import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { ID_MAX, MET_MAX } from '../../data/night.mjs';
 
 const U32 = 4294967295;
@@ -14,7 +15,7 @@ const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds'];
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -54,7 +55,7 @@ function conv_region(sc, rec, s) {
   map_seen(sc, rec, m.seen || { rev: [], been: [], into: [], walked: {}, tile: {} });
   map_creatures(sc, rec, m.cr);
   map_cells(sc, rec, m.cells || {});
-  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells']);
+  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods']);
 }
 
 // Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
@@ -186,9 +187,30 @@ function conv_exp_more(sc, rec, ex, p) {
   rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // step 8b: the rewrite keeps the nights that passed (state `days`)
   conv_cells(sc, rec, ex);
   conv_live(sc, rec, ex.live || {});
+  conv_case(sc, rec, cg, 'exp.cargo');
   scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights']);
-  scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's']);
+  scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
+}
+
+// The hold an old save keeps between expeditions (a full Bay leaves the finds in it): supplies, pods and samples as an expedition's cargo is. Only when none is under way: an expedition's cargo is the hold.
+function conv_hold(sc, rec, h) {
+  if (h === null || h === undefined) return;
+  if (typeof h !== 'object' || Array.isArray(h)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  rec.cargo_d = scan_int(sc, h.d, 0, I32_MAX, 0);
+  rec.cargo_e = scan_int(sc, h.e, 0, I32_MAX, 0);
+  rec.cargo_s = scan_int(sc, h.s, 0, I32_MAX, 0);
+  conv_case(sc, rec, h, 'hold');
+  scan_keys(sc, 'hold', h, ['d', 'e', 's', 'pods', 'samples']);
+}
+
+// The pods lying, the Bay's crates and the trips: what the old save holds beside the expedition.
+function conv_stock(sc, rec, s) {
+  conv_world_pods(sc, rec, s.regions[0].map.pods);
+  conv_bay(sc, rec, s.bay);
+  conv_trips(sc, rec, s.trips);
+  if (!s.exp) conv_hold(sc, rec, s.hold);
+  else if (s.hold) scan_add(sc, 'hold', 1);
 }
 
 // The whole conversion: the chain first (a code when the loader would not play the bytes), then each part of the record. now: the date handed in, used only by the v8 step.
@@ -202,6 +224,7 @@ export function save_convert(old, now) {
   conv_mibis(sc, rec, s);
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);
+  conv_stock(sc, rec, s);
   scan_keys(sc, '', s, TAKEN_TOP);
   if (sc.err !== SAVE_OK) return { err: sc.err, record: null, dropped: [] };
   return { err: SAVE_OK, record: rec, dropped: sc.list };

@@ -47,6 +47,32 @@ export function fix_v10_afoot() {
   return s;
 }
 
+// A v10 save on foot that holds pods lying (hers at night, one under a find, one in a cave, one dug up), pods and samples in the case, a sealed crate and eleven trips.
+export function fix_v10_stock() {
+  const s = fix_v10_afoot();
+  s.regions[0].map.pods = [
+    { id: 'n57', k: '100', x: 7, y: 5, sp: 0, h: 0, g: 'meadow', how: 'night', loika: '57', nm: 'Ash', bx: 7, by: 5 },
+    { id: 'w0p0', k: '282', x: -1, y: -1, sp: 0, h: 1, bur: 1, g: 'meadow', how: 'ground' },
+    { id: 'fa', k: '105', x: 3, y: 3, sp: 0, h: 1, bur: 1, g: 'meadow', how: 'ground' },
+    { id: 'cv', k: 'c173', x: 2, y: 2, sp: 0, h: 0, bur: 1, g: 'cave', how: 'ground' },
+    { id: 'fb', k: '247', x: 4, y: 6, sp: 1, h: 0, bur: 1, out: 1, g: 'rock', how: 'ground' },
+  ];
+  s.exp.cargo.pods = [
+    { id: 'n16', sp: 0, g: 'meadow', how: 'night', bur: 0, gs: 2762527369, dv: 2, k: '12', got: { d: 1, part: 'night', place: 'meadow' }, loika: '16', nm: 'Clover', bx: 21, by: 9 },
+    { id: 'p5', sp: 2, g: 'wood', how: 'ground', bur: 1, gs: 1346694402, dv: 2, k: '164' },
+  ];
+  s.exp.cargo.samples = [
+    { id: 'saf8s9i', lo: 16, name: 'Clover', sp: 0, habit: 'calm', item: 'whisker', chapter: 'face', turn: 0, got: { d: 1, part: 'morning', place: 'meadow' } },
+    { id: 's8wgc84', lo: 50, name: 'Elm', sp: 0, habit: 'shake', item: 'tuft', chapter: 'coat', turn: 18, drop: 1 },
+  ];
+  s.bay = [{ id: 'xw1nmx31ol4d-2c1', n: 2, turn: 3, at: 1796030873018, e: 4, d: 5, s: 6, pods: [{ id: 'n96', sp: 0, g: 'rock', how: 'night', gs: 1301276057, dv: 2, k: '190', got: { d: 1, part: 'dusk', place: 'rock field' }, loika: '96', nm: 'Dunnock', bx: 4, by: 17 }],
+    samples: [{ id: 'swarbam', lo: 85, name: 'Linnet', sp: 0, habit: 'sleep', item: 'claw', chapter: 'legs-tail', turn: 3, drop: 1 }], met: [1, 2, 0], explored: 10, of: 19, lines: ['The Untuvas spread out.'],
+    world: { v: 1, turn: 3, ev: [['herd', null, 2, 0], ['storm', 'cliff', null, 0], ['stirring', 'meadow', null, 2]] } }];
+  s.trips = [];
+  for (let i = 1; i <= 11; i++) s.trips.push({ v: 1, n: i, partner: null, places: i % 2 ? ['rock', 'meadow'] : ['wood'], storm: i % 3 === 0, carried: [] });
+  return s;
+}
+
 // The fields an older v10 save holds in place of the seen record: revealed, visited, called, veil, and veilPre at the top. A creature list too, and the `with` slot of the carry before `carried`.
 export function fix_v10_old_seen() {
   const s = fix_v10_idle();

@@ -9,7 +9,9 @@ import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data
 import { NOTE_MAX } from '../data/day.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
+import { night_home_set } from './night.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
 
@@ -145,6 +147,7 @@ function load_bay(rec, g) {
       b.pod_how[i * POD_MAX + k] = rec.bay_pod_how[i * POD_MAX + k];
       b.pod_day[i * POD_MAX + k] = rec.bay_pod_day[i * POD_MAX + k];
       b.pod_loika[i * POD_MAX + k] = rec.bay_pod_loika[i * POD_MAX + k];
+      if (k < b.pod_n[i] && b.pod_loika[i * POD_MAX + k] !== NO_LOIKA) night_home_set(g.night, b.pod_loika[i * POD_MAX + k]);   // she went home in the crate: the realm never makes her again
     }
     for (let k = 0; k < SAMPLE_MAX; k++) {
       b.sample_item[i * SAMPLE_MAX + k] = rec.bay_sample_item[i * SAMPLE_MAX + k];

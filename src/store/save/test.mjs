@@ -189,7 +189,7 @@ function independent(old) {
   return { rows, bare, live, fr };
 }
 
-const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds']);   // veilPre is folded into the seen rows by the chain
+const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {
   assert.ok(REAL.length >= 3, 'the pack\'s saves were not found at ' + PACK + ' (set MB_SAVES)');
@@ -212,6 +212,14 @@ for (const real of REAL) {
     assert.equal(r.rev.reduce((a, b) => a + b, 0), revs.reduce((a, b) => a + b, 0));
     if (old.exp && old.exp.patch) { assert.equal(r.exp_x, old.exp.patch.x); assert.equal(r.exp_y, old.exp.patch.y); assert.equal(r.exp_cell, +old.exp.patch.key); }
     assert.equal(r.afoot, old.exp && old.phase === 'patch' ? 1 : 0);
+    // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view, the case's pods and samples, the Bay's crates and their pods, the last trips.
+    const lying = (m.pods || []).filter((p) => !p.h && p.x >= 0 && p.y >= 0 && /^[0-9]+$/.test(String(p.k))).length;
+    assert.equal(r.pl_pod_n.reduce((a, b) => a + b, 0), lying);
+    const cargo = old.exp ? old.exp.cargo : old.hold;
+    assert.equal(r.hold_pod_n, cargo ? (cargo.pods || []).length : 0); assert.equal(r.hold_sample_n, cargo ? (cargo.samples || []).length : 0);
+    assert.equal(r.bay_n, (old.bay || []).length);
+    for (let c = 0; c < r.bay_n; c++) { assert.equal(r.bay_pod_n[c], old.bay[c].pods.length); assert.equal(r.bay_sample_n[c], (old.bay[c].samples || []).length); assert.equal(r.bay_num[c], old.bay[c].n); }
+    assert.equal(r.trip_count, Math.min((old.trips || []).length, 8));
     for (const k of Object.keys(old)) if (!KNOWN_TOP.has(k)) assert.ok(out.dropped.some((d) => d.field === k), 'top-level field ' + k + ' is neither converted nor dropped');
     assert.deepEqual(conv(old).record, r);
   });
