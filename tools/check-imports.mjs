@@ -39,16 +39,18 @@ const count = {};
 for (const path of files(root, [])) {
   const from = layer_of(path);
   if (!(from in MAY)) { console.log(`${relative(root, path)}: a folder the layer table does not name (${from})`); bad += 1; continue; }
-  const lines = readFileSync(path, 'utf8').split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    const m = /^(?:import|export)\b.*\bfrom '(\.[^']*)'/.exec(lines[i]);
-    if (!m) continue;
+  // The whole text is read, so an import written over several lines is one statement; no quote or ; may stand between the keyword and from.
+  const text = readFileSync(path, 'utf8');
+  const found = text.matchAll(/^(?:import|export)\s[^;'"]*?\bfrom\s+'(\.[^']*)'|^import\s+'(\.[^']*)'/gm);
+  for (const m of found) {
+    const spec = m[1] || m[2];
+    const line = text.slice(0, m.index).split('\n').length;
     seen += 1;
-    const to = layer_of(resolve(dirname(path), m[1]));
+    const to = layer_of(resolve(dirname(path), spec));
     if (to === from || MAY[from].includes(to) || (EXCEPT[relative(root, path)] || []).includes(to)) continue;
     bad += 1;
     count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
-    console.log(`${relative(root, path)}:${i + 1}: ${from} imports ${to} (${m[1]})`);
+    console.log(`${relative(root, path)}:${line}: ${from} imports ${to} (${spec})`);
   }
 }
 for (const k of Object.keys(count).sort()) console.log(`${k}: ${count[k]}`);
