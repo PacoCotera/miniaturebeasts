@@ -12,7 +12,7 @@ import { press_action } from './press.mjs';
 import { day_spend } from './day.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
-import { night_fed_add, night_names_set } from '../state/night.mjs';
+import { night_fed_add } from '../state/night.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -27,6 +27,7 @@ import {
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
 
+const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };   // the realm the names come from
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 
@@ -39,11 +40,9 @@ function world() {
   const lv = level_make(loaded.place.grid, walk.blocked);
   lv.cw = made.cw;
   const g = game_new();
-  const rank = new Int16Array(ID_MAX).fill(-1);
-  creatures_ranks(json('../../baked/creatures.json'), rank);
-  const order = new Uint8Array(LOIKA_NAME_COUNT);
-  names_order(1, order);
-  night_names_set(g.night, rank, order);
+  R.loika_rank.fill(-1);
+  creatures_ranks(json('../../baked/creatures.json'), R.loika_rank);
+  names_order(1, R.name_order);
   game_set_pos(g, 14, 14);
   creatures_enter(g, lv);
   return { g, lv };
@@ -60,16 +59,16 @@ function stand_beside(g, id) {
 test('a Loika in sight is named at first sight, once, and her baked name is the reference\'s', () => {
   const { g } = world();
   game_set_pos(g, game_here(g).cr_x[0], game_here(g).cr_y[0]);
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.named[game_here(g).cr_id[0]], 1);
   assert.equal(g.night.met_n >= 1, true);
   const n = g.night.met_n;
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.met_n, n);
   // her name is the realm's seeded name at her rank (the partial manifest of the tracked file ranks the ten it lists; the reference's names for whole realms are parity/check-names.mjs's)
   const id = game_here(g).cr_id[0];
-  assert.equal(loika_name(g.night.name_no, id), LOIKA_NAMES[g.night.order[g.night.rank[id]]]);
-  assert.equal(loika_name(g.night.name_no, 94), g.night.named[94] ? LOIKA_NAMES[g.night.order[g.night.rank[94]]] : 'a Loika');
+  assert.equal(loika_name(g.night.name_no, id), LOIKA_NAMES[R.name_order[R.loika_rank[id]]]);
+  assert.equal(loika_name(g.night.name_no, 94), g.night.named[94] ? LOIKA_NAMES[R.name_order[R.loika_rank[94]]] : 'a Loika');
 });
 
 test('fruit in the hand and a Loika in front: Offer fruit; she takes it, stands eating two actions, and is fed for the day', () => {
@@ -197,5 +196,5 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   creatures_enter(g, lv);
   for (let k = 0; k < game_here(g).cr_n; k++) assert.notEqual(game_here(g).cr_id[k], id);
   assert.equal(finds_action(g, lv), CHECK_STILL);
-  press_action(g, lv, ACT_CONFIRM);
+  press_action(g, lv, ACT_CONFIRM, null, R);
 });

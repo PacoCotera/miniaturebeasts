@@ -10,7 +10,7 @@ import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { names_order } from './loika-names.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_cr_add, game_light_spend, game_cr_move, game_cr_face, game_cr_held, game_here } from '../state/game.mjs';
-import { night_names_set, night_fed_add } from '../state/night.mjs';
+import { night_fed_add } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
@@ -28,12 +28,12 @@ function field(w, h) {
   lv.veilable.fill(0);
   return lv;
 }
-// A game with the realm's names laid out (every Loika at rank 0, so a second one meets the next name) standing at (x, y).
+// The realm the names come from: every Loika at rank 0, the order of seed 1.
+const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+names_order(1, R.name_order);
+// A game standing at (x, y); the realm's names are R's (every Loika at rank 0, so a second one meets the next name).
 function game_at(x, y) {
   const g = game_new();
-  const order = new Uint8Array(LOIKA_NAME_COUNT);
-  names_order(1, order);
-  night_names_set(g.night, new Int16Array(ID_MAX), order);
   game_set_pos(g, x, y);
   return g;
 }
@@ -73,7 +73,7 @@ test('feed_name_sight: every Loika in sight is named once, in the list\'s order,
   game_cr_add(g, 9, 26, 20, 0, 100, 0);
   game_cr_add(g, 10, 20 + WINDOW_X + 1, 20, 0, 100, 0);
   assert.equal(g.trip.met_n, 0);
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.named[8], 1);
   assert.equal(g.night.named[9], 1);
   assert.equal(g.night.named[10], 0);
@@ -84,18 +84,18 @@ test('feed_name_sight: every Loika in sight is named once, in the list\'s order,
   assert.equal(g.trip.met_n, 1);
   assert.equal(g.trip.met[0], SP_LOIKA);
   assert.equal(g.pages, 2);   // her first page of the record: one for each
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.met_n, 2);
   assert.equal(g.pages, 2);
   game_set_pos(g, 28, 20);    // now the third is in sight
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.named[10], 1);
   assert.equal(g.pages, 3);
 });
 
 test('feed_name_sight: with no Loika in the place nothing happens, and the kind is not met', () => {
   const g = game_at(20, 20);
-  feed_name_sight(g);
+  feed_name_sight(g, R);
   assert.equal(g.night.met_n, 0);
   assert.equal(g.trip.met_n, 0);
 });
@@ -182,13 +182,13 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
     const g = start_game(doc);
     start_walk(g, doc, lv);
     creatures_enter(g, lv);
-    feed_name_sight(g);
+    feed_name_sight(g, R);
     const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
     const fed = () => { const out = []; for (let k = 0; k < g.night.fed_n; k++) out.push(String(g.night.fed_id[k])); return out.sort((a, b) => a - b); };
     assert.deepEqual(named(), doc.start.named, name + ' at the start');
     doc.steps.forEach((s, n) => {
       const fed_before = g.night.fed_n;
-      press_action(g, lv, keys_action(KEYS[s.key]));
+      press_action(g, lv, keys_action(KEYS[s.key]), null, R);
       const at = `${name} press ${n + 1} (${s.key})`;
       assert.deepEqual(named(), s.named, at + ': named');
       assert.deepEqual(fed(), s.fed, at + ': fed');

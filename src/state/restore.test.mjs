@@ -107,7 +107,7 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   resume_open(rec, g, w);
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_CONFIRM);
-  for (const id of [94, 91, 93]) night_met_add(g.night, id, names_free(g.night, id, g.night.met_n));   // her pods carry her name's number
+  for (const id of [94, 91, 93]) night_met_add(g.night, id, names_free(w.realm, g.night, id, g.night.met_n));   // her pods carry her name's number
   night_fed_add(g.night, 94);
   night_eat_set(g.night, 94, 2);
   night_woke_set(g.night, 91);

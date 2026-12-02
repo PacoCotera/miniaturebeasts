@@ -14,10 +14,7 @@ import { lines_apply } from './lines.mjs';
 import { fit_load } from './fit.mjs';
 import { tile_taken } from './night.mjs';
 import { names_order, names_replay } from './loika-names.mjs';
-import { night_names_set } from '../state/night.mjs';
-import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 
-const order = new Uint8Array(LOIKA_NAME_COUNT);
 
 // The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so the game stands in each of them in turn and ends where it began.
 function make_old_places(g, w) {
@@ -62,12 +59,11 @@ export function resume_land(g, w) {
 
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.
 export function resume_open(rec, g, w) {
-  names_order(rec.seed, order);
-  night_names_set(g.night, w.realm.loika_rank, order);   // before the load: who was met is named again from the seed and the order met, as the reference's load does
+  names_order(rec.seed, w.realm.name_order);   // before the load: who was met is named again from the seed and the order met, as the reference's load does
   const err = restore_load(rec, g, w);
   if (err !== SAVE_OK) return err;
   fit_load(g, w);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces
-  names_replay(g.night);
+  names_replay(w.realm, g.night);
   if (g.phase === PHASE_START && g.cursor < 0) expedition_start(g, w);
   if (rec.play_on === 0) make_old_places(g, w);
   pods_settle(g);

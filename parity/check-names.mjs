@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makePage } from './ref-plain.mjs';
 import { names_order, names_free } from '../src/rules/loika-names.mjs';
-import { night_new, night_names_set, night_met_add } from '../src/state/night.mjs';
+import { night_new, night_met_add } from '../src/state/night.mjs';
 import { creatures_ranks } from '../src/store/creatures.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
 import { ID_MAX, MET_MAX } from '../src/data/night.mjs';
@@ -21,14 +21,12 @@ const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : [1, 
 // The rewrite's names for Loikas met in `ids`'s order (at most MET_MAX): name by id.
 function rewrite_names(seed, manifest, ids) {
   const n = night_new();
-  const rank = new Int16Array(ID_MAX);
-  const order = new Uint8Array(LOIKA_NAME_COUNT);
-  creatures_ranks(manifest, rank);
-  names_order(seed, order);
-  night_names_set(n, rank, order);
+  const realm = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+  creatures_ranks(manifest, realm.loika_rank);
+  names_order(seed, realm.name_order);
   const out = {};
   for (const id of ids) {
-    night_met_add(n, id, names_free(n, id, n.met_n));
+    night_met_add(n, id, names_free(realm, n, id, n.met_n));
     out[id] = loika_name(n.name_no, id);
   }
   return out;

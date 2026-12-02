@@ -2,7 +2,6 @@
 // "take her up" waits on. Plain numbers in fixed arrays indexed by the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap).
 // Each field has one writer, named beside it; nothing outside this file assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
 import { ID_MAX, FED_MAX, MET_MAX } from '../data/night.mjs';
-import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 
 export function night_new() {
   return {
@@ -10,8 +9,6 @@ export function night_new() {
     name_no: new Uint8Array(ID_MAX),        // writer: night_met_add. Her name's number (data/loika-names.mjs), 0 until she is met.
     met_n: 0,                               // writer: night_met_add
     met_id: new Int16Array(MET_MAX),        // writer: night_met_add. The order they were met.
-    rank: new Int16Array(ID_MAX).fill(-1),  // writer: night_names_set. Her place among the realm's Loikas by id (the reference's rank), -1 for an id the realm has none of.
-    order: new Uint8Array(LOIKA_NAME_COUNT),// writer: night_names_set. The realm's seeded order of the names: order[k] is the table place (from 0) of the k-th name.
     fed: new Uint8Array(ID_MAX),            // writer: night_fed_add, night_fed_clear. 1 while she is fed today.
     fed_n: 0,                               // writer: night_fed_add, night_fed_clear
     fed_id: new Int16Array(FED_MAX),        // writer: night_fed_add, night_fed_clear. The order they were fed.
@@ -20,12 +17,6 @@ export function night_new() {
     home: new Uint8Array(ID_MAX),           // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
     confirm: -1,                           // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
-}
-
-// The realm's Loikas and the seeded order of the names, taken once when a game begins (the rank by id from the seed's manifest, the order by rules/loika-names.mjs): the facts a name is chosen from.
-export function night_names_set(n, rank, order) {
-  n.rank.set(rank);
-  n.order.set(order);
 }
 
 // She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet.

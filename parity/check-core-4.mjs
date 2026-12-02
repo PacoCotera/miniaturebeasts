@@ -11,7 +11,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { FEAT_SLAB, HOW_SLAB } from '../src/data/hold.mjs';
 import { label_ok } from './label-ok.mjs';
-import { json, DIRS, start_place, start_game, start_walk } from './start.mjs';
+import { json, DIRS, start_place, start_game, START_NAMES, start_walk } from './start.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -57,7 +57,7 @@ for (const path of replays) {
   doc.steps.forEach((s, i) => {
     const label_before = lines_check(st);
     const spent_before = g.spent;
-    press_action(g, lv, keys_action(KEYS[s.key]));
+    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
     status_fill(st, g, lv);
     const walking = s.key !== 'call' && s.key !== 'confirm';
     const tile_ok = g.x === s.x && g.y === s.y && (!walking || g.last_why === why_code(s.why));

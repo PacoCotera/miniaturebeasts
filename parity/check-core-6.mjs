@@ -22,7 +22,7 @@ import { hold_set_mat } from '../src/state/hold.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
-import { json, start_place, start_creatures, start_game, start_walk } from './start.mjs';
+import { json, start_place, start_creatures, start_game, START_NAMES, start_walk } from './start.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -51,7 +51,7 @@ for (const path of replays) {
   const st = status_new();
   start_walk(g, doc, lv);
   creatures_enter(g, lv);
-  feed_name_sight(g);
+  feed_name_sight(g, START_NAMES);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
   const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
@@ -65,7 +65,7 @@ for (const path of replays) {
     const before_pods = ground().length;
     const before_cargo = cargo().length;
     const before_fed = g.night.fed_n;
-    press_action(g, lv, keys_action(KEYS[s.key]));
+    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
     const why = s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);

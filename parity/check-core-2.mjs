@@ -10,7 +10,7 @@ import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { label_ok } from './label-ok.mjs';
-import { json, DIRS, start_place, start_game, start_walk } from './start.mjs';
+import { json, DIRS, start_place, start_game, START_NAMES, start_walk } from './start.mjs';
 
 const PARTS = { dawn: PART_DAWN, morning: PART_MORNING, midday: PART_MIDDAY, afternoon: PART_AFTERNOON, dusk: PART_DUSK, night: PART_NIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -48,7 +48,7 @@ for (const path of replays) {
   if (!start_seen) said('start seen rows', -1, 'start', doc.start.rows, Array.from(game_here(g).seen));
   let since_edge = 0;
   doc.steps.forEach((s, i) => {
-    press_action(g, lv, keys_action(KEYS[s.key]));
+    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
     status_fill(st, g, lv);
     const walking = s.key !== 'call' && s.key !== 'confirm';
     const tile_ok = g.x === s.x && g.y === s.y && (!walking || g.last_why === why_code(s.why));

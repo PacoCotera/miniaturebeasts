@@ -7,7 +7,6 @@ import { creatures_load, creatures_ranks, CREATURES_OK } from '../src/store/crea
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_new, game_set_pos, game_set_facing, game_light_spend } from '../src/state/game.mjs';
-import { night_names_set } from '../src/state/night.mjs';
 import { trip_set_seed } from '../src/state/bay.mjs';
 import { walk_arrive } from '../src/rules/walk.mjs';
 import { names_order } from '../src/rules/loika-names.mjs';
@@ -40,16 +39,21 @@ export function start_creatures(place, file) {
   return { cw: made.cw, everyone: Array.from(made.cw.loika_id.slice(0, made.cw.loika_n)) };
 }
 
-// A new game for `doc`: the seed the genomes of a pod are made from, and the realm's Loika names as resume_open sets them (the ranks from the tracked manifest, the order from the seed).
+// The realm's Loika names as resume_open sets them into a realm record: the ranks from the tracked manifest, the order from the seed.
+export function start_names(r, seed) {
+  const list = json(new URL('fixtures/loika-ids-s1.json', import.meta.url).pathname);
+  if (seed !== list.seed) throw new Error('no list of the realm\'s Loikas for seed ' + seed + ': parity/make-ranks-s1.mjs makes seed 1\'s');
+  creatures_ranks({ places: { all: { loika: list.ids } } }, r.loika_rank);   // the whole realm's ranks: the tracked baked/creatures.json holds only the baked places' ten
+  names_order(seed, r.name_order);
+}
+
+// The names a game started by start_game names from (a stand-in realm record for the checkers that hold no world).
+export const START_NAMES = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+
+// A new game for `doc`: the seed the genomes of a pod are made from; START_NAMES is set for its seed.
 export function start_game(doc) {
   const g = game_new();
-  const rank = new Int16Array(ID_MAX);
-  const order = new Uint8Array(LOIKA_NAME_COUNT);
-  const realm = json(new URL('fixtures/loika-ids-s1.json', import.meta.url).pathname);
-  if (doc.seed !== realm.seed) throw new Error('no list of the realm\'s Loikas for seed ' + doc.seed + ': parity/make-ranks-s1.mjs makes seed 1\'s');
-  creatures_ranks({ places: { all: { loika: realm.ids } } }, rank);   // the whole realm's ranks: the tracked baked/creatures.json holds only the baked places' ten
-  names_order(doc.seed, order);
-  night_names_set(g.night, rank, order);
+  start_names(START_NAMES, doc.seed);
   trip_set_seed(g.trip, doc.seed);
   return g;
 }
@@ -69,6 +73,7 @@ export function start_world(chain) {
   if (realm.err !== REALM_OK || walk.err !== BAKED_OK) throw new Error('a baked file is not whole');
   const place_of = {};
   for (const name of PLACE_FILES) place_of[json(BAKED + 'places/' + name + '.json').cell] = name;
+  start_names(realm.realm, realm.realm.seed);
   const w = world_new(realm.realm);
   for (const cell of chain) {
     const placed = baked_place_load(json(BAKED + 'places/' + place_of[cell] + '.json'));

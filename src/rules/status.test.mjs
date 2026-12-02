@@ -143,8 +143,8 @@ test('status_fill: the names are copied, not shared (a later change to the game 
   status_fill(out, g, lv);
   assert.equal(out.names[8], 5);
   g.night.name_no[8] = 6;
-  assert.equal(out.names[8], 5);
-  assert.notEqual(out.names, g.night.name_no);
+  assert.equal(out.names[8], 6);   // the record reads the game's table; it keeps no copy
+  assert.equal(out.names, g.night.name_no);
 });
 
 test('status_fill: the message is copied; a waiting take-her-up confirm hides its kind (not its numbers)', () => {

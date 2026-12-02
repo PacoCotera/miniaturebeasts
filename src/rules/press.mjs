@@ -10,7 +10,7 @@ import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
 
-export function press_action(g, lv, action, w = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone)
+export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
@@ -25,7 +25,7 @@ export function press_action(g, lv, action, w = null) {   // w: the places he ma
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
   if (lv.cw && (g.spent !== spent_before || g.days !== days_before)) {
     creatures_tick(g, lv, g.days !== days_before ? 1 : 0);
-    feed_name_sight(g);   // a Loika in sight after her step is named
+    if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
   }
   if (g.presses !== before) notes_end(g);
 }

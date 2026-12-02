@@ -11,7 +11,7 @@ import { creatures_enter } from '../src/rules/creatures.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { SLOT_N, TILE_KEY } from '../src/data/creatures.mjs';
-import { json, DIRS, start_place, start_creatures, start_game, start_walk } from './start.mjs';
+import { json, DIRS, start_place, start_creatures, start_game, START_NAMES, start_walk } from './start.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL };
@@ -48,7 +48,7 @@ for (const path of replays) {
   }
   let prev = doc.start.cr;
   doc.steps.forEach((s, n) => {
-    press_action(g, lv, keys_action(KEYS[s.key]));
+    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
     const why = s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);

@@ -30,7 +30,7 @@ const faced = front_new();
 
 export function status_new() {
   return {
-    names: new Uint8Array(ID_MAX),             // the game's name numbers by Loika id (state/night.mjs name_no), read for her name; the record holds a copy
+    names: new Uint8Array(ID_MAX),                                         // the game's name numbers by Loika id: status_fill points it at g.night.name_no (read only), no copy
     check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0, spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
@@ -58,7 +58,7 @@ export function status_fill(out, g, lv, w = null) {
   }
   out.walked = game_here(g).walked;
   out.carry = g.carry;
-  out.names.set(g.night.name_no);
+  out.names = g.night.name_no;
   out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;   // the take-her-up confirm has the message box's place (the reference's chooser covers it)
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
