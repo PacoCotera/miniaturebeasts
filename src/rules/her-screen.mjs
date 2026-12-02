@@ -2,7 +2,7 @@
 // The field menu's first row, "<name> · her page", and the bottom line's "<name> · a wild Loika" are hers. Reads the game; writes nothing.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { feed_in_sight } from './feed.mjs';
+import { sight_has } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
 
 export function her_screen(g, lv = null) {
@@ -13,7 +13,7 @@ export function her_screen(g, lv = null) {
   let best = -1;
   let best_d = 99;
   for (let i = 0; i < here.cr_n; i++) {
-    if (g.night.named[here.cr_id[i]] === 0 || feed_in_sight(g, here.cr_x[i], here.cr_y[i]) !== 1) continue;
+    if (g.night.named[here.cr_id[i]] === 0 || sight_has(g, here.cr_x[i], here.cr_y[i]) !== 1) continue;
     if (lv && !seen_is_seen(g, lv, here.cr_x[i], here.cr_y[i])) continue;   // the reference's seenFromPlayer: a tile still under the veil is not in sight
     if (here.cr_x[i] === fx && here.cr_y[i] === fy) return here.cr_id[i];
     const dx = Math.abs(here.cr_x[i] - g.x);

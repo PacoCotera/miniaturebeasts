@@ -10,6 +10,7 @@ import { day_spend } from './day.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
+import { weather_in_bank } from '../state/read-weather.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
 export function map_reveal_square(g, cell, r) {
@@ -24,8 +25,9 @@ export function map_reveal_square(g, cell, r) {
   return fresh;
 }
 
-// A step lifts the 5 x 5 square round the cell it ends on (the reference's sweep).
+// A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The callers have spent the action's light first, so the bank has drifted.
 export function map_sweep(g, cell) {
+  if (weather_in_bank(g.weather, g.cr_acts, cell) !== 0) { game_map_reveal(g, cell); return; }
   map_reveal_square(g, cell, 2);
 }
 

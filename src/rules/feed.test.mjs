@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { feed_in_sight, feed_name_sight, feed_check, feed_offer } from './feed.mjs';
+import { sight_has } from './sight.mjs';
+import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
 import { creatures_enter } from './creatures.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
@@ -40,29 +41,29 @@ function game_at(x, y) {
 
 // -- sight ------------------------------------------------------------------------------------------------
 
-test('feed_in_sight by day: the whole window of the walk view, WINDOW_X across and WINDOW_Y up and down, and not a tile past it', () => {
+test('sight_has by day: the whole window of the walk view, WINDOW_X across and WINDOW_Y up and down, and not a tile past it', () => {
   const g = game_at(20, 20);
-  assert.equal(feed_in_sight(g, 20, 20), 1);
-  assert.equal(feed_in_sight(g, 20 + WINDOW_X, 20 + WINDOW_Y), 1);
-  assert.equal(feed_in_sight(g, 20 - WINDOW_X, 20 - WINDOW_Y), 1);
-  assert.equal(feed_in_sight(g, 20 + WINDOW_X + 1, 20), 0);
-  assert.equal(feed_in_sight(g, 20 - WINDOW_X - 1, 20), 0);
-  assert.equal(feed_in_sight(g, 20, 20 + WINDOW_Y + 1), 0);
-  assert.equal(feed_in_sight(g, 20, 20 - WINDOW_Y - 1), 0);
+  assert.equal(sight_has(g, 20, 20), 1);
+  assert.equal(sight_has(g, 20 + WINDOW_X, 20 + WINDOW_Y), 1);
+  assert.equal(sight_has(g, 20 - WINDOW_X, 20 - WINDOW_Y), 1);
+  assert.equal(sight_has(g, 20 + WINDOW_X + 1, 20), 0);
+  assert.equal(sight_has(g, 20 - WINDOW_X - 1, 20), 0);
+  assert.equal(sight_has(g, 20, 20 + WINDOW_Y + 1), 0);
+  assert.equal(sight_has(g, 20, 20 - WINDOW_Y - 1), 0);
 });
 
-test('feed_in_sight at night: only within the lamp\'s three tiles and a half (dx squared plus dy squared at most 12)', () => {
+test('sight_has at night: only within the lamp\'s three tiles and a half (dx squared plus dy squared at most 12)', () => {
   const g = game_at(20, 20);
   game_light_spend(g, PART_FROM[PART_NIGHT]);
-  assert.equal(feed_in_sight(g, 20, 20), 1);
-  assert.equal(feed_in_sight(g, 23, 20), 1);       // 9
-  assert.equal(feed_in_sight(g, 20, 17), 1);
-  assert.equal(feed_in_sight(g, 23, 21), 1);       // 10
-  assert.equal(feed_in_sight(g, 21, 23), 1);       // 1 + 9 = 10
-  assert.equal(feed_in_sight(g, 22, 22), 1);       // 8
-  assert.equal(feed_in_sight(g, 22, 23), 0);       // 4 + 9 = 13: out
-  assert.equal(feed_in_sight(g, 24, 20), 0);       // 16
-  assert.equal(feed_in_sight(g, 20 + WINDOW_X, 20), 0);   // inside the day's window, far outside the lamp
+  assert.equal(sight_has(g, 20, 20), 1);
+  assert.equal(sight_has(g, 23, 20), 1);       // 9
+  assert.equal(sight_has(g, 20, 17), 1);
+  assert.equal(sight_has(g, 23, 21), 1);       // 10
+  assert.equal(sight_has(g, 21, 23), 1);       // 1 + 9 = 10
+  assert.equal(sight_has(g, 22, 22), 1);       // 8
+  assert.equal(sight_has(g, 22, 23), 0);       // 4 + 9 = 13: out
+  assert.equal(sight_has(g, 24, 20), 0);       // 16
+  assert.equal(sight_has(g, 20 + WINDOW_X, 20), 0);   // inside the day's window, far outside the lamp
 });
 
 // -- naming ----------------------------------------------------------------------------------------------

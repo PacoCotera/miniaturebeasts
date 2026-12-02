@@ -18,7 +18,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../src/data/walk.mjs';
 import { PHASE_PLACE, MAP_W } from '../src/data/expedition.mjs';
 import { weather_level } from '../src/state/read-weather.mjs';
-import { weather_band_gone } from '../src/state/weather.mjs';
+import { weather_band_gone, weather_bank_set } from '../src/state/weather.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
@@ -39,6 +39,8 @@ const opened = resume_open(converted.record, g, w);
 if (opened !== SAVE_OK) { console.log(JSON.stringify({ replay: replay_file.split('/').pop(), error: 'open ' + opened })); process.exit(2); }
 const st = status_new();
 if (!doc.start.wx) weather_band_gone(g.weather);   // a recording without the weather (WEATHER unset) has the reference's band switched off: the rewrite's is too, as before the weather was built
+
+if (doc.fog_here) weather_bank_set(g.weather, (g.cell % MAP_W) + 0.5, ((g.cell / MAP_W) | 0) + 0.5, 0, 0, 0);   // the recording's head says the bank sits over him (FOG_HERE=1): the same bank, standing still
 
 const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb && !c.visit && !c.visitor;
 const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_EDGE : word === 'rim' ? WHY_RIM : word.startsWith('blocked') ? WHY_BLOCKED : -1);

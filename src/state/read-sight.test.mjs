@@ -1,0 +1,54 @@
+// Unit test of the sight and the Call's reach. Run: node --test src/state/read-sight.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new, game_set_cell, game_light_spend } from './game.mjs';
+import { weather_bank_set } from './weather.mjs';
+import { sight_d2, sight_call_reach } from './read-sight.mjs';
+import { SIGHT_NIGHT_SQ } from '../data/night.mjs';
+import { SIGHT_FOG_SQ } from '../data/weather.mjs';
+import { PART_FROM, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
+import { CALL_R } from '../data/walk.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+
+const CELL = 8 * MAP_W + 8;
+
+function in_bank_game() {
+  const g = game_new();
+  game_set_cell(g, CELL, 0);
+  weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 3);
+  g.cr_acts = 3;
+  return g;
+}
+
+test('by day outside the bank there is no limit and the Call reaches 7', () => {
+  const g = game_new();
+  game_set_cell(g, CELL, 0);
+  assert.equal(sight_d2(g), 0);
+  assert.equal(sight_call_reach(g), CALL_R);
+});
+
+test('by day in the bank sight is 20 squared and the Call reaches 4', () => {
+  const g = in_bank_game();
+  assert.equal(sight_d2(g), SIGHT_FOG_SQ);
+  assert.equal(SIGHT_FOG_SQ, 20);
+  assert.equal(sight_call_reach(g), CALL_R_NIGHT);
+});
+
+test('a bank not yet started, or one he is not in, changes nothing', () => {
+  const g = in_bank_game();
+  g.cr_acts = 2;
+  assert.equal(sight_d2(g), 0);
+  g.cr_acts = 3;
+  game_set_cell(g, 1 * MAP_W + 1, 0);
+  assert.equal(sight_d2(g), 0);
+  assert.equal(sight_call_reach(g), CALL_R);
+});
+
+test('at night the lamp\'s 12, in the bank too (the smaller of the two); the reach is 4', () => {
+  const g = in_bank_game();
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  assert.equal(sight_d2(g), SIGHT_NIGHT_SQ);
+  game_set_cell(g, 1 * MAP_W + 1, 0);
+  assert.equal(sight_d2(g), SIGHT_NIGHT_SQ);
+  assert.equal(sight_call_reach(g), CALL_R_NIGHT);
+});

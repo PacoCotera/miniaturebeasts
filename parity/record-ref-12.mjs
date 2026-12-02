@@ -26,6 +26,9 @@ if (phase0 !== 'patch') { console.log(JSON.stringify({ out, presses: 0, not_on_f
 // WEATHER=1 (weather part 1): the save's band and bank stay and each press also records them (wx), for parity/check-core-12.mjs to compare with the rewrite's.
 const weather_on = process.env.WEATHER === '1';
 if (!weather_on) p.run('S.exp.storm = null; S.exp.hadStorm = true; S.exp.tripStorm = null;');
+// FOG_HERE=1 (with WEATHER=1; weather part 2): before the first press the bank sits over him, centred on his cell, standing still; the recording's head says so (fog_here) and the checker lays the same bank.
+const fog_here = weather_on && process.env.FOG_HERE === '1';
+if (fog_here) p.run('(() => { const c = cxy(S.exp.pos); S.exp.fog = { x: c.x + .5, y: c.y + .5, r: 2.4, dx: 0, dy: 0, at: 0 }; })();');
 const wx_look = weather_on ? 'wx: { band: ex.storm ? [ex.storm.x, ex.storm.dir, ex.storm.t || 0] : null, lvl: stormLevel(), bank: ex.fog ? [ex.fog.x, ex.fog.y, ex.fog.at] : null, marks: [...new Set([...Object.keys(ex.stormCells).map(Number), ...S.day.pend.storm])].sort((a, b) => a - b), trip: ex.tripStorm ? 1 : 0 },' : '';
 
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
@@ -82,7 +85,7 @@ function next_key(s) {
 }
 
 const { start, steps } = record_loop(p, count, next_key, look);
-const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, start, presses: steps.length, left_out_checks: left_out, steps };
+const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, start, presses: steps.length, left_out_checks: left_out, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];
 console.log(JSON.stringify({ out, presses: steps.length, left_the_place_screen: last.phase !== 'patch' ? last.phase : '', spent: last.spent, days: last.days, crossings: last.crossings, calls: last.calls, steps_avoided_onto_a_set_piece: avoided }));

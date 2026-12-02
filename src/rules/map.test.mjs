@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { edge_side_open } from './edge.mjs';
+import { weather_bank_set } from '../state/weather.mjs';
 import { game_new, game_set_range, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { level_make } from '../store/level.mjs';
@@ -132,6 +133,21 @@ test('a sweep is the 5 x 5 square round the cell', () => {
   assert.equal(g.rev[10 * MAP_W + 10], 1);
   assert.equal(g.rev[5 * MAP_W + 8], 0);
   assert.equal(g.rev[8 * MAP_W + 11], 0);
+});
+
+test('a sweep onto a cell in the fog bank shows that cell only; a bank not yet started, or a cell outside it, sweeps as ever', () => {
+  const g = game_new();
+  weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 5);
+  g.cr_acts = 4;
+  map_sweep(g, 8 * MAP_W + 8);
+  assert.equal(cells_of(g.rev).length, 25, 'the bank starts at action 5: not yet');
+  g.rev.fill(0);
+  g.cr_acts = 5;
+  map_sweep(g, 8 * MAP_W + 8);
+  assert.deepEqual(cells_of(g.rev), [8 * MAP_W + 8]);
+  g.rev.fill(0);
+  map_sweep(g, 8 * MAP_W + 12);   // 3.5 columns from the centre: outside the radius 2.4
+  assert.equal(cells_of(g.rev).length, 25);
 });
 
 test('in range: a cell within the range of the start, on the larger of the two distances, and not one cell past it', () => {

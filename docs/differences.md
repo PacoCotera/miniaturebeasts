@@ -42,3 +42,11 @@ Known gaps (not wanted):
 - **Step 11a duplicates 11b's pieces on purpose, to be merged: the part-of-day pictures, the tab frame and `her_from`** (11b: `book_from`). Each job kept to its own files; a later step makes one.
 
 Built in rewrite-look-2 (the lead's note 12-01 23:12 and the walk at 412 x 915 and 450 x 600, in every state): the Dock key's hint and Shift+D; the Companion's rounded panel with its key tray (the pin's key look, laid by the live page's plan: `platform/frame-plan.mjs`); the Station's panel at the same measures (window 340-wide at x0.59375, tray 240 tall), shortened above its keys at a short window; the dock row on one line in every state (the panels' foot and the dock row hang from the Companion's panel); the page's colours (the void ground, the fog text), the bar's 4 px top, the Options switch, the dock sheet's grab handle, a dialog's full width. Every box of the page (bar, panels, screens, keys, dock row, build line) is within half a CSS pixel of the reference's at both sizes (`stills/` and the box lists in the report).
+
+Built in rewrite-weather-fog-1 (weather part 2): in the fog bank he sees 4 tiles (`sight_d2`, 20 squared), a Call reaches 4 (`sight_call_reach`, the wave next door too), and the map's sweep shows the cell only (`map_sweep`). What the bank does not do yet, each with its cause:
+- **The 'fog' and 'muffled' signs** (reference `:1025-1026`, `:7467`, `:3232`): the rewrite has no signs but the flag; they wait for signs.
+- **A Loika in the bank** (`:3161`, `:3673`, `:3684`, `:3691`, `:3720`: she takes fruit whatever her ease, a creeping step is not noticed): the rewrite has no ease yet. In the replays with the bank laid over him, bug-20 still differs from press 14 (a Loika's habit lifts tiles round her), as it does with no bank.
+- **Dew cups filling in the bank** (`:3366`): rewrite-cups-tufts-1.
+- **The map's signs hidden in the bank** (`:5117`): the rewrite's map shows none.
+- **The look and the wait's words** (the fog's dark land, the puffs, the map's bank, what a wait says of the fog): rewrite-weather-look-1.
+- **A glowing partner** (sight 6, the Call's own reach): no partner walks along in the rewrite; left out.

@@ -4,9 +4,7 @@ import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_slidi
 import { fx_draw } from './render/fx-draw.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
-import { CALL_R } from './data/walk.mjs';
-import { CALL_R_NIGHT, PART_NIGHT } from './data/day.mjs';
-import { day_part } from './rules/day.mjs';
+import { sight_call_reach } from './state/read-sight.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';
@@ -50,7 +48,7 @@ export function fx_veil(g, far, w, h, now) {
 // After a key: the events of its press, through the table. motion: 0 when the player asks for less motion.
 export function fx_press(g, lv, now, motion) {
   fxs.motion = motion;
-  const reach = day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R;
+  const reach = sight_call_reach(g);
   if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, now, motion, reach);
   for (let e = 0; e < g.ev_count; e++) sound_event(fxs.snd, g.ev_kind[e]);
   sound_flush();

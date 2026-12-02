@@ -44,6 +44,9 @@ export const BANK_EDGE = 1;                 // the bank's centre is kept this fa
 export const BANK_X_MAX = MAP_W - BANK_EDGE;
 export const BANK_Y_MAX = MAP_H - BANK_EDGE;
 
+// Sight in the bank (the reference's SIGHT_FOG 4: a tile is in sight within 4 and a half, 4.5 squared is 20.25: in whole numbers dx * dx + dy * dy <= 20).
+export const SIGHT_FOG_SQ = 20;
+
 // The doubles of the record: where each sits in the one Float64Array.
 export const WD_BAND_X = 0;
 export const WD_BANK_X = 1;

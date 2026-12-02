@@ -1,13 +1,13 @@
 // The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the next one and back. One press goes to one of them by the screen the
 // explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
-import { CALL_R, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
-import { COST_MAP_STEP, CALL_R_NIGHT, PART_NIGHT } from '../data/day.mjs';
+import { COST_MAP_STEP } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
   game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_cr_acts_clear,
@@ -17,8 +17,9 @@ import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_feat_at } from '../state/level.mjs';
-import { day_spend, day_part } from './day.mjs';
+import { day_spend } from './day.mjs';
 import { weather_set_out } from './weather.mjs';
+import { sight_call_reach } from '../state/read-sight.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -249,7 +250,7 @@ function screen_press(g, w, action) {
   const dir = dir_of(action);
   const lv = w.lv[g.slot];
   if (dir >= 0 && walk_check(lv, g.x, g.y, dir) === WHY_EDGE) { cross_edge(g, w, dir); return; }
-  const reach = day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R;
+  const reach = sight_call_reach(g);
   press_action(g, lv, action, w);
   if (action === ACT_CALL) call_next_door(g, w, reach);
 }
