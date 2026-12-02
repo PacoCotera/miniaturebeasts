@@ -388,3 +388,73 @@ Architect's review, 2026-12-02. Read at commit `50f1cd4` (main, with the first w
 - The played tests were not run and the page was not played.
 - `ui/`, `platform/`, `render/` and the reports of the jobs were sampled, not read line by line; the weather's and fruit's unpushed work was not read.
 - Complexity and the C-shape counts are text counts.
+
+# Review 4: the commits since Review 3, against the controls (a short list)
+
+Architect's review, 2026-12-02. Read at commit `235b68c` (main), in a worktree of its own with the scratch folder and the baked land linked. Since Review 3 (`50f1cd4`): 211 files of `src/`, `parity/` and `tools/`, 8,711 lines added, 707 taken out: fruit on the ground, the fog, the weather's look and words, the stone family (pieces, cups and tufts, marks, stones, their look), buried pods, the creature's record, the turn's stream, the first three commits of the land layer. No code was changed by this review. The architect's fourth round read `7691242..a7b2d1e` and had nothing to add; this covers the rest.
+
+## In short
+
+1. **The controls hold.** No import is out of its layer, the core is still C-shaped, every rules module has its test, the tracked replays pass, and the save replays are the best yet: 81 of 83 whole.
+2. **Two rules are written, tested and never called** (item 1): dew cups under the fog bank and a warm stone's ring. Each job left the one call to "the weather job"; no brief had it.
+3. **Three checks say less than they seem to** (items 2 to 4): the save replays read older land without a word when a worktree lacks a link; the RAM ratchet is raised by each job that meets it; `tools/check-all.sh` has failed on every run since it was written, so its exit code tells a job nothing.
+
+## What was run
+
+| Check | Result |
+| --- | --- |
+| Unit tests, `tools/unit-all.sh` | 741 of 741 (617 at Review 3) |
+| Tracked replays, `parity/run-all.mjs` | 68 of 68, 3 skipped |
+| Save replays, `parity/rerun-all-12.sh` | 81 of 83 whole on state (78 at Review 3); 12,495 of 12,533 presses equal on state; 5,941 equal on state and words (2,446). The same at `11e031b`, `bfc2fbb` and `235b68c`. Still different: bug-20 (36 presses, her sleep tell: rewrite-her-sleep-tell-1) and bug-49 (2 presses, item 5) |
+| `tools/check-all.sh` | imports: 1,153 read, 0 not allowed; browser reads outside `platform/`: 15 (ratchet 15); sizes: 1,725 over (1,401); budget: 2,438.2 KB without LVGL against 512 KB; rules modules without a test: 0 of 57. Exit code 1, as always (item 4) |
+| `tools/dup-count.mjs` | `src/`: 24 lines in 2 runs (38 lines in 4 at Review 3) |
+| Not run | The played tests; the land layer's checkers (none has landed yet) |
+
+## The controls, one line each
+
+| Control | Holds? | Count |
+| --- | --- | --- |
+| 1. Layer map | Yes | 0 imports not allowed; `land/` is a layer since `f470dcb`: it may import `data/` and `rules/dice.mjs`, and only `tools/` imports it |
+| 2. C-shaped core | Yes | Still 1 closure in `data/`, `state/`, `rules/` (`rules/near.mjs:5`); no list method, class, Map, Set or exception |
+| 3. One state record | Yes | A creature's fields are named once (`state/creature.mjs`, Review 3 item 4 done: `state/game.mjs` 488 to 356 lines); the realm's creature list is one roster in the game and the save |
+| 4. Sizes | Mostly | 0 files over 500 lines; 1 function over 60 (`main-load.mjs:105` `load_files`, 62: the first since Review 2); 85 functions over complexity 10 (80); `store/save/record.mjs` is at 490 lines and `main.mjs` at 485 (item 6) |
+| 4. No copied blocks | Yes | 2 runs in `src/` |
+| 5. Comments | Not counted this time | |
+| 6. Tests | Mostly | Item 1: a function with a test and no caller passes every check |
+
+## The list to fix, in order
+
+### 1. Two rules nobody calls. S. Beside: after the weather's jobs in `rules/day.mjs` and `rules/press.mjs`.
+- **Where:** `rules/cups.mjs:59` `cups_fog` (the reference's place tick, `index.html:3366`: cups emptied three actions ago fill again under the bank) and `rules/stones.mjs:125` `stones_act` (`:3389`: a warm stone's ring seen this turn). Each has a test; a search of `src/` finds no call. The cups' and the stones' jobs were told not to open the shared per-action file and wrote "the weather job adds the one call"; no weather brief did.
+- **Control:** tests. A rule that is never run is a difference the replays show as someone else's (`docs/differences.md` lines 50 and 64; rewrite-stones-2 measured 4 more replays whole with its line added).
+- **Smallest fix:** the two calls where the reference's `patchTick` has them (cups before the creatures' tick, stones after). Brief rewrite-place-tick-calls-1, after rewrite-night-order-1. And the rule for briefs: a job that may not open a shared file names the brief that will make its call, or the call is not left out.
+
+### 2. The save replays fall back to older land without saying so. S. Beside: yes (`parity/`, `tools/`).
+- **Where:** `parity/set-files-at.mjs:30-47`. When `baked/land/<version>/seeds/<seed>/` is not there (a job's worktree with the `.scratch` link only), `land_files` answers null and the replay is played on the older sets: no fits, other sides. bug-50 and owner-02 then differ on 96 of 151 presses each. rewrite-creature-record-2 and rewrite-buried-pods-2 reported 79 of 83 for this reason; main was 81. Shown here by a control run with the link taken away.
+- **Control:** tests: a number in a report must stand on the land the game ships.
+- **Smallest fix:** the save replays stop with one line when the current land is not there; one script makes a worktree ready. Brief rewrite-replay-land-1. `tools/deploy.sh:34` has the same shape: with no `baked/land` it makes a release with no land and goes on.
+
+### 3. The RAM ratchet is raised by every job that meets it. S. Beside: yes (`tools/`).
+- **Where:** `tools/budget-floor.json`, written first in `619e217` at 2,356,835 bytes; nine commits since have written it again (three are named "budget floor after the rebase": `ec51e38`, `3767fc3`, `5c39b16`; the others carry it inside a feature: `43dc2d3`, `0e33a08`, `a3c84b0`, `69ab813`, `bfc2fbb`, `1649e42`); it is 2,496,710 now: 140 KB more, against a plan of 512 KB. `tools/budget.mjs --write-floor` says it lowers the file; it writes whatever is held.
+- **Control:** C-shaped core (fixed sizes a device can take).
+- **Smallest fix:** `--write-floor` refuses a higher total unless it is given `--raise "<why>"`, and the file keeps each raise with its bytes and its reason, so the growth is a list someone reads. The cut itself is rewrite-ram-places-1 (queued) and `docs/ram-plan.md`. Brief rewrite-checks-ratchet-1.
+
+### 4. `tools/check-all.sh` always fails. S. Beside: yes (`tools/`).
+- **Where:** `tools/check-sizes.mjs` exits 1 on any offender; it counts 1,725: 1,639 lines over 140 characters in 243 files, 85 functions over complexity 10, 1 function over 60 lines. The budget exits 1 as well while the total is over 512 KB. So the script's exit code is 1 on every commit, a job reads "as before", and a new offender (`load_files` crossing 60 lines) is one line among 300.
+- **Control:** sizes; tests.
+- **Smallest fix:** a ratchet as the browser reads have (`check-browser`: 15, ratchet 15): the size check fails when a count rises above its kept number (long lines, complexity, functions over 60, files over 500, each its own), and prints only what is new. The budget's exit code is the ratchet's, the plan's line stays printed. And `parity/run-all.mjs` joins `check-all.sh` (Review 3 item 1, still open). Same brief, rewrite-checks-ratchet-1.
+
+### 5. The order of an action's end is not the reference's at nightfall. S. Beside: after the weather's jobs in the same two files.
+- **Where:** `rules/day.mjs:46`: `day_spend` closes the sleepers (`night_fall`) inside the act; `rules/press.mjs:27` moves the creatures after. The reference's `advance` moves the place first (`patchTick`, `index.html:1769`) and closes the sleepers after (`closeSleepers`, `:1785`). Replay bug-49: a Loika two tiles from her bed is closed where she stands; her pod lies two tiles off.
+- **Smallest fix:** brief rewrite-night-order-1.
+
+### 6. Two shared files are at the limit again. S.
+- **Where:** `store/save/record.mjs` 490 lines, `main.mjs` 485. Three queued jobs add a fact to the save (rewrite-weather-strikes-2, rewrite-ram-places-1, rewrite-her-sleep-tell-1).
+- **Smallest fix:** as Review 3 item 3: the next job that adds a record to the save gives it its own file under `store/save/`; no job answers the limit by joining lines.
+
+## Not covered
+
+- The played tests were not run and the page was not played.
+- The land layer's first commits (`f470dcb`, `71ee1ce`, `0166a49`) were read for the layer's row only; `docs/land-maker-port.md` holds its rules and each land job has its own checker.
+- `ui/`, `platform/`, `render/` were not read line by line; the comment tags were not counted.
+- Complexity and the C-shape counts are text counts.
