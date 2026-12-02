@@ -28,6 +28,7 @@ import { call_next_door } from './call-next.mjs';
 import { creatures_arrive } from './creatures.mjs';
 import { turn_arrive } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
+import { lines_apply } from './lines.mjs';
 
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
 
@@ -90,6 +91,7 @@ function entry_point(lv, dir) {
 function arrive(g, w, x, y, dir) {
   const slot = world_slot(w, g.cell);
   game_set_cell(g, g.cell, slot);
+  lines_apply(g, w, slot);
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, x, y);
   game_set_facing(g, dir);
@@ -123,6 +125,8 @@ function set_out(g, w) {
 function go_in(g, w) {
   const slot = world_slot(w, g.cell);
   if (slot < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
+  game_set_cell(g, g.cell, slot);
+  lines_apply(g, w, slot);
   const at = entry_point(w.lv[slot], g.last_dir);
   arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP);
 }

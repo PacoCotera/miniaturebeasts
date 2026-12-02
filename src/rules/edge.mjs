@@ -1,10 +1,11 @@
 // What two places say about the side they share: whether it opens at all (a run of two or more tile pairs that both walk) and where a step across it lands (the same row or column continued).
 // Pure reads of two level records, the reference's logic/tile-sides.mjs sideOf and landingOf in whole numbers. The same answer from either place.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
+import { level_walks, level_kind } from '../state/level.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 function tiles_walk(la, a, lb, b) {
-  return la.blocked[la.grid.tiles[a]] === 0 && lb.blocked[lb.grid.tiles[b]] === 0 ? 1 : 0;
+  return level_walks(la, a) && level_walks(lb, b) ? 1 : 0;
 }
 
 // Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs of tiles walk on both sides.
@@ -45,8 +46,8 @@ export function edge_refusal_message(lb, dir, x, y) {
   const bx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
   const by = dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
   const i = by * lb.grid.w + bx;
-  const kind = lb.grid.tiles[i];
-  if (lb.blocked[kind] === 0 || lb.grid.steep[i]) return MSG_CROSS_STEEP;
+  const kind = level_kind(lb, i);
+  if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
   if (kind !== T_WATER && kind !== T_DEEP && kind !== T_TRUNK && kind !== T_ROCK) return MSG_CROSS_STEEP;
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_TRUNK || lb.grid.press[i] === PRESS_TREE) return MSG_BLOCK_TREE;

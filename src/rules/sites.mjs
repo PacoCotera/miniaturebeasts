@@ -8,7 +8,7 @@ import {
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_walks } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
@@ -41,7 +41,7 @@ function tile_at(lv, x, y) {
 }
 function is_land(lv, x, y) {
   const t = tile_at(lv, x, y);
-  return t >= 0 && !lv.blocked[t] && !sites_no_stand(t) ? 1 : 0;
+  return t >= 0 && level_walks(lv, y * lv.grid.w + x) && !sites_no_stand(t) ? 1 : 0;
 }
 function is_water(lv, x, y) {
   const t = tile_at(lv, x, y);
@@ -142,7 +142,7 @@ export function sites_of(cw, lv, out) {
 // ---------- the ground walked from the place's ways in ----------
 // A tile the pawn is stopped by: blocked ground or a set piece. (The leaf cup and the strike mark, the small pieces, are stepped over; they come with the step that adds them.)
 function is_solid(lv, x, y) {
-  return lv.blocked[lv.grid.tiles[y * lv.grid.w + x]] || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
+  return !level_walks(lv, y * lv.grid.w + x) || level_feat_at(lv, x, y) >= 0 ? 1 : 0;
 }
 
 // reached[y * w + x] = 1 for every tile walked from the place's own start and the open ways in, four-way over what is not solid.

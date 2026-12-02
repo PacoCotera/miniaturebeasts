@@ -9,7 +9,7 @@ import { HOW_GROUND, IDK_RETURNED, NOSTAND, WORLD_POD_MAX } from '../data/hold.m
 import { game_emit, game_here } from '../state/game.mjs';
 import { dock_pend_put, dock_set_ret_seen, dock_pend_remove } from '../state/dock.mjs';
 import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_walks } from '../state/level.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
 import { creatures_stand_at } from './creatures.mjs';
 import { slabs_at, slabs_left_at } from './slabs.mjs';
@@ -51,7 +51,7 @@ function tile_ground(lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
   const kind = grid.tiles[y * grid.w + x];
-  return grid.reach[y * grid.w + x] && !lv.blocked[kind] && !NOSTAND[kind] ? 1 : 0;
+  return grid.reach[y * grid.w + x] && level_walks(lv, y * grid.w + x) && !NOSTAND[kind] ? 1 : 0;
 }
 
 // Nothing on the tile: no bush, no Loika, no pod, no slab, nothing a slab left.

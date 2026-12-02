@@ -1,0 +1,75 @@
+// A closed way in's line (parity D3). The reference's openingKind, lineCells, blockLine and applyLines (index.html:2630-2666 of the pinned page), in whole numbers.
+// A way in the bake calls closed (ways[i] 0) turns the tiles of its gap, LINE_DEPTH deep from the page's edge, to rock; a way past the Probe's range blocks nothing (the step across is the refusal),
+// except a side that is off the map or on the coast, which is closed whatever the range (crossReason's order). A bush or slab under a line tile waits out of the place's lists while the line stands.
+// Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other places keep the line of their last visit, as the page's cached layouts do.
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_SLAB } from '../data/hold.mjs';
+import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
+import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
+import { map_in_range } from './map.mjs';
+import { slabs_x, slabs_y } from './slabs.mjs';
+
+const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron: the apron is one of the three, so two tiles of the grid
+
+// The direction a side of the place faces (N up, S down, W left, E right), from the baked opening's side letter.
+function side_dir(side) {
+  if (side === 'N') return DIR_UP;
+  if (side === 'S') return DIR_DOWN;
+  return side === 'W' ? DIR_LEFT : DIR_RIGHT;
+}
+
+// Is the cell across a side the realm's border ring (the reference's G.coast) or off the map?
+function across_is_coast(cell) {
+  if (cell < 0) return 1;
+  const x = cell % MAP_W;
+  const y = (cell / MAP_W) | 0;
+  return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
+}
+
+// Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's range and is not the coast.
+function line_stands(g, realm, dir) {
+  const across = realm_neighbour(realm, g.cell, dir);
+  if (across_is_coast(across)) return 1;
+  return map_in_range(g, realm, across);
+}
+
+// The tiles of way in o: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line mask.
+function line_cells(lv, o) {
+  const w = lv.grid.w;
+  const h = lv.grid.h;
+  for (let d = 0; d < LINE_DEPTH; d++) {
+    for (let k = o.from; k <= o.to; k++) {
+      const x = o.side === 'W' ? d - 1 : o.side === 'E' ? w - d : k - 1;
+      const y = o.side === 'N' ? d - 1 : o.side === 'S' ? h - d : k - 1;
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;   // the apron lies outside the grid
+      const i = y * w + x;
+      if (lv.blocked[lv.grid.tiles[i]]) continue;   // ground that blocks already is no line
+      level_line_add(lv, i);
+    }
+  }
+}
+
+// The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces the rewrite has).
+function feats_hold(g, lv) {
+  for (let s = 0; s < lv.feat_n; s++) {
+    const kind = lv.feat_kind[s];
+    if (kind !== FEAT_BUSH && kind !== FEAT_SLAB) continue;
+    const x = kind === FEAT_SLAB ? slabs_x(g, lv, s) : lv.feat_x[s];
+    const y = kind === FEAT_SLAB ? slabs_y(g, lv, s) : lv.feat_y[s];
+    if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, s);
+  }
+}
+
+// The lines of the place of `slot`, the cell the game stands in (g.cell), made again: the last visit's come off, the closed ways in of now go on.
+export function lines_apply(g, w, slot) {
+  const lv = w.lv[slot];
+  level_line_clear(lv);
+  if (!lv.cw) return;
+  const ops = lv.grid.openings;
+  for (let i = 0; i < ops.length; i++) {
+    if (lv.cw.ways[i] === 1 || !line_stands(g, w.realm, side_dir(ops[i].side))) continue;
+    line_cells(lv, ops[i]);
+  }
+  feats_hold(g, lv);
+}

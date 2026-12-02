@@ -6,7 +6,7 @@ import { FEAT_SLAB, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP, NOSTAND
 import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
 import { slab_move, slab_set_left, slab_x_now, slab_y_now, podw_at } from '../state/hold.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_walks } from '../state/level.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { pods_put_slab } from './pods.mjs';
 import { creatures_stand_at } from './creatures.mjs';
@@ -46,7 +46,7 @@ function slabs_can_go(g, lv, tx, ty) {
   const grid = lv.grid;
   if (tx < 1 || ty < 1 || tx >= grid.w - 1 || ty >= grid.h - 1) return 0;
   const kind = grid.tiles[ty * grid.w + tx];
-  if (lv.blocked[kind] || NOSTAND[kind]) return 0;
+  if (!level_walks(lv, ty * grid.w + tx) || NOSTAND[kind]) return 0;
   if (level_feat_at(lv, tx, ty) >= 0 || slabs_at(g, lv, tx, ty) >= 0 || slabs_left_at(g, lv, tx, ty) >= 0) return 0;
   if (podw_at(game_here(g).pod, tx, ty) >= 0 || creatures_stand_at(g, tx, ty)) return 0;   // a wild Loika is in the way as a pod is
   return g.x === tx && g.y === ty ? 0 : 1;

@@ -13,7 +13,7 @@ import {
   game_step_to, game_set_facing, game_set_why, game_count_press, game_events_clear, game_emit, game_msg_clear, game_set_msg,
 } from '../state/game.mjs';
 import { COST_STEP } from '../data/day.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_walks, level_kind } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { creatures_stand_at } from './creatures.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
@@ -30,7 +30,7 @@ export function walk_check(lv, x, y, dir) {
   const rim = (grid.rimSteps[y * grid.w + x] >> dir) & 1;
   if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
-  if (lv.blocked[grid.tiles[ty * grid.w + tx]]) return WHY_BLOCKED;
+  if (!level_walks(lv, ty * grid.w + tx)) return WHY_BLOCKED;
   if (level_feat_at(lv, tx, ty) >= 0) return WHY_BLOCKED;
   return WHY_OPEN;
 }
@@ -46,7 +46,7 @@ function block_message(g, lv, tx, ty) {
     if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
     return front.kind === FRONT_POD ? MSG_BLOCK_POD : MSG_BLOCK_THING;
   }
-  const kind = grid.tiles[i];
+  const kind = level_kind(lv, i);
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_TRUNK || grid.press[i] === PRESS_TREE) return MSG_BLOCK_TREE;
   if (kind === T_ROCK && grid.press[i] === PRESS_STONE && !grid.steep[i]) return MSG_BLOCK_STONE;

@@ -8,7 +8,7 @@ import {
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
 import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_made, game_cr_doings, game_here } from '../state/game.mjs';
-import { level_feat_at } from '../state/level.mjs';
+import { level_feat_at, level_walks } from '../state/level.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
@@ -57,7 +57,7 @@ function can_stand(g, lv, self, x, y) {
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;
   if (self >= 0 && sites_rim_refuses(lv, pl.cr_x[self], pl.cr_y[self], x, y)) return 0;
   const t = grid.tiles[y * grid.w + x];
-  if (lv.blocked[t] || level_feat_at(lv, x, y) >= 0 || creature_at(g, x, y, self) || (g.x === x && g.y === y)) return 0;
+  if (!level_walks(lv, y * grid.w + x) || level_feat_at(lv, x, y) >= 0 || creature_at(g, x, y, self) || (g.x === x && g.y === y)) return 0;
   return sites_no_stand(t) ? 0 : 1;
 }
 
@@ -67,7 +67,7 @@ function haunt_free(ctx, x, y) {
   if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
   if (!grid.reach[y * grid.w + x]) return 0;
   const t = grid.tiles[y * grid.w + x];
-  if (ctx.lv.blocked[t] || sites_no_stand(t) || level_feat_at(ctx.lv, x, y) >= 0) return 0;
+  if (!level_walks(ctx.lv, y * grid.w + x) || sites_no_stand(t) || level_feat_at(ctx.lv, x, y) >= 0) return 0;
   if (creature_at(ctx.g, x, y, ctx.self) || (ctx.g.x === x && ctx.g.y === y)) return 0;
   return 1;
 }

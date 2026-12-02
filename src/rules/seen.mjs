@@ -1,6 +1,7 @@
 // The veil: what the explorer has seen of the place. Walking lifts it in a short flood round him (through open ground, stopping at the first blocking tile); a Call lifts a round of CALL_R tiles
 // and the thin gaps just outside it. Whatever is lifted stays lifted. As the reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots.
 // Writes only through state/ (game_seen_lift, game_set_walked); reads the level record of state/level.mjs.
+import { level_walks } from '../state/level.mjs';
 import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
@@ -40,7 +41,7 @@ export function seen_walk_lift(g, lv, px, py) {
     const x = queue_x[head];
     const y = queue_y[head];
     lifted += game_seen_lift(g, x, y);
-    if (head > 0 && lv.blocked[grid.tiles[y * grid.w + x]]) { head += 1; continue; }
+    if (head > 0 && !level_walks(lv, y * grid.w + x)) { head += 1; continue; }
     head += 1;
     for (let d = 0; d < DIR_COUNT; d++) {
       const nx = x + DIR_DX[d];
