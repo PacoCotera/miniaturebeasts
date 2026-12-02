@@ -12,8 +12,8 @@ import {
 } from '../data/log-words.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { book_from } from '../rules/book.mjs';
-import { day_part } from '../rules/day.mjs';
+import { book_from } from '../state/read-book.mjs';
+import { day_part } from '../state/read-day.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { MID } from './text.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';

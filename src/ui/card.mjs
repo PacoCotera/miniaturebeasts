@@ -5,7 +5,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { CARD_NONE, CARD_DUSK, CARD_NIGHT, CARD_DAWN, CARD_W, CARD_H } from '../data/cards.mjs';
-import { day_part } from '../rules/day.mjs';
+import { day_part } from '../state/read-day.mjs';
 import { screen_root } from './screen.mjs';
 
 const st = { up: CARD_NONE, shown: CARD_NONE };
