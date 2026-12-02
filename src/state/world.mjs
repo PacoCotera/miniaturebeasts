@@ -2,10 +2,11 @@
 // the camera and every per-place fact of the game record (g.place[cell]) and of the save are read by the same number. `cell[0..n)` lists the cells held, in the order they were added.
 // Made once at load by store/set.mjs; the rules read it and never change it.
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
+import { stones_new } from './stones.mjs';
 
 export function world_new(realm) {
   const cell = new Int16Array(PLACES_MAX).fill(-1);
-  return { realm: realm, n: 0, cell: cell, lv: new Array(MAP_CELLS).fill(null), land: new Array(MAP_CELLS).fill('') };
+  return { realm: realm, n: 0, cell: cell, lv: new Array(MAP_CELLS).fill(null), land: new Array(MAP_CELLS).fill(''), stones: stones_new() };   // stones: every place's stones, the far ones too (state/stones.mjs)
 }
 
 // Puts a baked place in the slot of its cell; returns the slot, or -1 when the places are full, the cell is not on the map or is held already.

@@ -35,6 +35,7 @@ function land_files(seed, only) {
   return {
     realm: json(dir + 'realm.json'), creatures: creatures, places: ids.map((id) => json(dir + 'places/' + id + '.json')),
     blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: json(BAKED + 'tiles/ninja-test.json').sprites,
+    stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // every place's stones, the far ones too (tools/bake-stones.mjs)
   };
 }
 

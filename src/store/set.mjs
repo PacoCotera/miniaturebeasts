@@ -5,6 +5,7 @@ import { level_make } from './level.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { creatures_load, creatures_ranks, CREATURES_OK } from './creatures.mjs';
+import { stones_load, STONES_OK } from './stones.mjs';
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
 
 export const SET_OK = 0;
@@ -12,8 +13,9 @@ export const SET_ERR_REALM = 1;
 export const SET_ERR_PLACE = 2;
 export const SET_ERR_CREATURES = 3;
 export const SET_ERR_SIZE = 4;       // more places than the game has slots for
+export const SET_ERR_STONES = 5;     // the seed's stones file is not whole
 
-// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table }.
+// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table, stones: the seed's stones.json parsed (or absent) }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
   const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };
@@ -23,6 +25,7 @@ export function set_build(src) {
   out.seed = src.realm.seed;
   if (src.creatures && src.creatures.places) creatures_ranks(src.creatures, realm.realm.loika_rank);
   out.world = world_new(realm.realm);
+  if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }   // src.stones: the seed's baked stones, or null for none
   for (let i = 0; i < src.places.length; i++) {
     const err = set_add(out, src.places[i]);
     if (err !== SET_OK) { out.err = err; return out; }

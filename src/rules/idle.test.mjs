@@ -11,7 +11,7 @@ import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { COST_WAIT } from '../data/day.mjs';
-import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
+import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
 } from '../data/walk.mjs';
@@ -109,6 +109,6 @@ test('fruit in the hand: open ground says "Put down the fruit"; a blocked tile t
   assert.equal(g.presses, presses + 1);
   assert.equal(g.carry, 1);
   assert.equal(g.msg_kind, MSG_PRESS_BUMP);
-  lv.grid.press[4 * 9 + 5] = 2;   // a tree: its own word, not this one
-  assert.equal(finds_action(g, lv), CHECK_NONE);
+  lv.grid.press[4 * 9 + 5] = 2;   // a tree: its own word, the press of fruit on the tree (rewrite-stones-2)
+  assert.equal(finds_action(g, lv), CHECK_PRESS_TREE);
 });

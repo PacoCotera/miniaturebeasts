@@ -18,12 +18,16 @@ const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
 export function fit_shut_sides(g, w, cell) {
   if (dock_on_exp(g) === 0 || world_slot(w, cell) < 0) return 0;
   const lv = w.lv[cell];
-  const range = game_range(g);
+  return fit_sides_of(w.realm, cell, lv.cw ? lv.cw.sides : null, g.start_cell, game_range(g));
+}
+
+// The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with `range`; the stones' warm choice asks it of places the game does not hold.
+export function fit_sides_of(realm, cell, kinds, start, range) {
   let sides = 0;
   for (let k = 0; k < 4; k++) {
-    const across = realm_neighbour(w.realm, cell, SIDE_DIR[k]);
-    const kind = lv.cw ? lv.cw.sides[k] : 0;
-    if (kind !== 0 || across < 0 || realm_cheb(across, g.start_cell) > range) sides |= SIDE_BIT[k];
+    const across = realm_neighbour(realm, cell, SIDE_DIR[k]);
+    const kind = kinds ? kinds[k] : 0;
+    if (kind !== 0 || across < 0 || realm_cheb(across, start) > range) sides |= SIDE_BIT[k];
   }
   return sides;
 }

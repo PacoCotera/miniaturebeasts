@@ -33,7 +33,7 @@ test('the acts are the seven take, read and press codes; the two faces and the o
   for (const a of [CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_FACE_STONE, CHECK_FACE_MARK]) assert.equal(pieces_acts(a), 0, `code ${a}`);
 });
 
-test('each kind is sent to its module, and with the stubs every answer is nothing', () => {
+test('each kind is sent to its module; what a module has not got answers nothing, and a press of fruit is the stones\' (rewrite-stones-2)', () => {
   const g = game_new();
   const lv = field();
   const f = front_new();
@@ -47,7 +47,8 @@ test('each kind is sent to its module, and with the stubs every answer is nothin
   assert.equal(pieces_check(g, lv, f), CHECK_READ_MARK);
   f.kind = FRONT_BUSH;
   assert.equal(pieces_check(g, lv, f), CHECK_NONE);
-  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE]) {   // the mark's two are marks.test.mjs's
+  for (const a of [CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_TAKE_TUFT]) {   // the mark's two are marks.test.mjs's: no stone, cup or tuft is in this field
     assert.equal(pieces_confirm(g, lv, a, f), 0, `code ${a}`);
   }
+  for (const a of [CHECK_PRESS_STONE, CHECK_PRESS_TREE]) assert.equal(pieces_confirm(game_new(), lv, a, f), 1, `code ${a}`);   // the fruit is pressed into Essence: a turn is spent
 });

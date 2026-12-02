@@ -18,7 +18,7 @@ for (const seed of SET_SEEDS) {
   const files = readdirSync(join(dir, String(seed), 'places')).sort();
   let folder = 0;
   for (const f of files) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', f))); folder += 1; }
-  for (const f of ['realm.json', 'creatures.json']) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), f))); }
+  for (const f of ['realm.json', 'creatures.json', 'stones.json']) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), f))); }
   if (folder !== st.baked) { missing += 1; console.error('seed ' + seed + ': ' + folder + ' files, stats say ' + st.baked); }
   sum.cells += st.cells;
   sum.baked += st.baked;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bakes every cell of every seed a new game can start on (src/data/sets.mjs SET_SEEDS, the reference's playtest list) into baked/land/<version>/seeds/<seed>/, N seeds side by side, then writes the
-# summary baked/land-summary.json. usage: tools/bake-all.sh <reference tree> [parallel jobs]      (default 10; the reference tree is parity/ref-unpack.sh's .scratch/refx)
+# summary baked/land-summary.json (the stones of each seed first: tools/bake-stones.mjs). usage: tools/bake-all.sh <reference tree> [parallel jobs]      (default 10; the reference tree is parity/ref-unpack.sh's .scratch/refx)
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 ref="${1:?reference tree}"
@@ -10,4 +10,5 @@ seeds="$(node -e "import('$here/src/data/sets.mjs').then((m) => console.log(m.SE
 out="$here/baked/land/$version/seeds"
 mkdir -p "$out"
 printf '%s\n' $seeds | xargs -P "$jobs" -I{} sh -c "node '$here/tools/bake-all.mjs' --ref '$ref' --seed {} --out '$out/{}' > '$out/{}.log' 2>&1 || echo 'seed {} failed' >&2"
+node "$here/tools/bake-stones.mjs"
 node "$here/tools/land-summary.mjs"
