@@ -19,6 +19,7 @@ import { level_feat_at } from '../state/level.mjs';
 import { day_spend, day_part } from './day.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
+import { dock_pods_place } from './dock-return.mjs';
 import { status_fill } from './status.mjs';
 import { walk_check, walk_arrive } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
@@ -98,6 +99,7 @@ function arrive(g, w, x, y, dir) {
   walk_arrive(g, w.lv[slot]);
   creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
   turn_arrive(g, w.lv[slot], slot);   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  dock_pods_place(g, w.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(g);                // a Loika in sight on arrival is named at once
   game_emit(g, EV_ENTERED, g.cell, first);
   if (first && g.msg_kind === MSG_NONE) game_set_msg(g, MSG_PLACE_NAMED, 0, 0);

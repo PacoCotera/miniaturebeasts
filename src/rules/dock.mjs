@@ -16,6 +16,7 @@ import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead, dock_known_add, dock_mibi_add, dock_mibi_set,
   dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_trips_handed, dock_mibi_find, dock_carried_find, dock_known_has, dock_out_fill,
 } from '../state/dock.mjs';
+import { dock_take_returned } from './dock-return.mjs';
 
 // An expedition is under way on the reach view or in a place (the reference's S.exp); the start map and the sealed screen have none.
 export function dock_on_exp(g) {
@@ -220,7 +221,8 @@ function take_released(g, inn) {
 }
 
 // What the Station says back is applied, in the order of the design's table 2.2: the dock's state, the crates it took, the Probe, the mibis, the kinds known, the requests, the released. The events of it are
-// the game's events until the next press. A record applied twice changes nothing the second time; one older than the dock the Companion has taken changes only the crates. (The pods returned to the wild are step 9g's.)
+// the game's events until the next press. A record applied twice changes nothing the second time; one older than the dock the Companion has taken changes only the crates. The pods returned to the wild come
+// last, between expeditions, each by its number (rules/dock-return.mjs).
 export function dock_take(g, inn) {
   const d = g.dock;
   game_events_clear(g);
@@ -234,4 +236,5 @@ export function dock_take(g, inn) {
   if (dock_on_exp(g)) return;
   take_requests(g, inn);
   take_released(g, inn);
+  dock_take_returned(g, inn);
 }

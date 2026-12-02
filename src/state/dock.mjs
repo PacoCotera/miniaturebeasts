@@ -16,7 +16,15 @@ export function dock_new() {
     dock_seen: 0,                                     // writer: dock_set_dock_seen. The Station's dock count the Companion has taken (the reference's S.dockSeen).
     probe_seen: 0,                                    // writer: dock_set_probe. The Station's Probe number the Companion has taken.
     carry_seen: 0,                                    // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
-    tier: 1,                                          // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
+    ret_seen: 0,                                      // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has taken in (the adapter numbers them, step 9g).
+    pend_n: 0,                                        // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into its place (the reference's x -1).
+    pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put. Its number: the pod's id is `r` and this.
+    pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put
+    pend_ground: new Uint8Array(RET_MAX),             // writer: dock_pend_put. The ground it lies on, its shell.
+    pend_gs: new Uint32Array(RET_MAX),                // writer: dock_pend_put. The genome seed it comes back with.
+    pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put. The place it is buried in.
+    pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put. The line it keeps (a released mibi's number), 0 none.
+    tier: 1,                                         // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
     shield: 0,                                        // writer: dock_set_probe, dock_set_out. The Shield's plates between expeditions; 0 until the Station says (a first set-out is whole).
     exp_shield: 0,                                    // writer: dock_set_out, dock_set_exp_shield. The Shield of the expedition under way.
     exp_smax: 0,                                      // writer: dock_set_out. The most the expedition's Shield has (its tier's, as set out).
@@ -64,6 +72,37 @@ export function dock_set_dock_seen(d, n) {
 
 export function dock_set_carry_seen(d, seq) {
   d.carry_seen = seq;
+}
+
+// A pod the Station returned waits to be buried: `ret` is its number, taken in from now on.
+export function dock_pend_put(d, ret, sp, ground, gs, cell, shed) {
+  const at = d.pend_n;
+  d.pend_ret[at] = ret;
+  d.pend_sp[at] = sp;
+  d.pend_ground[at] = ground;
+  d.pend_gs[at] = gs;
+  d.pend_cell[at] = cell;
+  d.pend_shed[at] = shed;
+  d.pend_n += 1;
+  d.ret_seen = ret;
+}
+
+// A number the Station gave a returned pod is taken in without a pod to wait (its place is none the game holds): it is not asked again.
+export function dock_set_ret_seen(d, ret) {
+  d.ret_seen = ret;
+}
+
+// The pod waiting at place `at` was buried; the ones after it move up.
+export function dock_pend_remove(d, at) {
+  for (let i = at; i < d.pend_n - 1; i++) {
+    d.pend_ret[i] = d.pend_ret[i + 1];
+    d.pend_sp[i] = d.pend_sp[i + 1];
+    d.pend_ground[i] = d.pend_ground[i + 1];
+    d.pend_gs[i] = d.pend_gs[i + 1];
+    d.pend_cell[i] = d.pend_cell[i + 1];
+    d.pend_shed[i] = d.pend_shed[i + 1];
+  }
+  d.pend_n -= 1;
 }
 
 // The Station's Probe number taken, with its tier and plates.
@@ -211,6 +250,7 @@ export function dock_out_new() {
     dock_seen: 0,
     probe_seen: 0,
     carry_seen: 0,
+    ret_seen: 0,                  // the last returned pod taken in (the adapter writes it into the document's own list of those it saw)
     tier: 0,                      // probe
     shield: 0,
     smax: 0,
@@ -250,6 +290,7 @@ export function dock_out_fill(out, d, b, t, exp_n, shield) {
   out.dock_seen = d.dock_seen;
   out.probe_seen = d.probe_seen;
   out.carry_seen = d.carry_seen;
+  out.ret_seen = d.ret_seen;
   out.tier = d.tier;
   out.shield = shield;
   out.smax = TIER_SHIELD[d.tier];

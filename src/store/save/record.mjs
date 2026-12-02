@@ -6,7 +6,7 @@ import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL } from '../../data/hold.mjs
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
-import { TRIP_MAX, REFUSED_MAX } from '../../data/dock.mjs';
+import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
 import { SAVE_FORMAT,MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX, FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP } from '../../data/save-limits.mjs';
 
@@ -274,5 +274,14 @@ export function save_new() {
     trip_storm: new Uint8Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
+    // Step 9g, added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the Station returned that was taken in, and the ones waiting to be buried.
+    ret_seen: 0,
+    pend_count: 0,
+    pend_ret: new Uint16Array(RET_MAX),
+    pend_sp: new Uint8Array(RET_MAX),
+    pend_ground: new Uint8Array(RET_MAX),
+    pend_gs: new Uint32Array(RET_MAX),
+    pend_cell: new Int16Array(RET_MAX),
+    pend_shed: new Uint16Array(RET_MAX),
   };
 }

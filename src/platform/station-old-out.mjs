@@ -1,7 +1,8 @@
 // The Companion's side of the old Station's file: dock_out (what the rewrite says at a dock) laid out as the fields the reference's Companion writes into the shared save (step 9 design, tables 2.1 and 5).
 // Pure: a plain object in, a plain object out, no storage. The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, POD_DV, SP_LOIKA, ITEM_HABIT_WORD } from '../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, POD_DV, SP_LOIKA, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
+import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND } from '../data/hold-words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -31,13 +32,19 @@ function crate_id(wid, num, trip) {
   return 'x' + wid + '-' + num + (trip > 0 ? 'c' + trip : '');
 }
 
-function pod_row(b, k) {
+// `sheds` is the adapter's table of released mibis' lines (station-old-ret.mjs): a pod the Station returned carries its mibi's number in its id's first number, and its line comes back onto it here.
+function pod_row(b, k, sheds) {
   const loika = b.pod_loika[k];
   const row = {
     id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]], how: HOW_WORD[b.pod_how[k]],
     gs: b.pod_gs[k], dv: POD_DV, k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), got: { d: b.pod_day[k] },
   };
   if (loika !== NO_LOIKA) { row.loika = String(loika); row.nm = loika_name(loika); row.bx = b.pod_bx[k]; row.by = b.pod_by[k]; }
+  if (b.pod_idk[k] === IDK_RETURNED && b.pod_ida[k] > 0) {
+    const line = ret_shed_find(sheds, b.pod_ida[k]);
+    row.shed = b.pod_ida[k];
+    if (line !== null) { row.of = line[1]; if (line[2] !== null) row.genome = line[2]; }
+  }
   return row;
 }
 
@@ -52,9 +59,9 @@ function event_row(b, k) {
 }
 
 // One crate of dock_out's Bay, as the reference's S.bay holds it. `at` is the real time of the dock (the Station never reads it).
-export function station_crate(b, i, wid, at) {
+export function station_crate(b, i, wid, at, sheds = null) {
   const pods = [];
-  for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k));
+  for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k, sheds));
   const samples = [];
   for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(b, i * SAMPLE_MAX + k));
   const met = [];
@@ -125,9 +132,10 @@ function refused_rows(out) {
 // The document of the shared save: dock_out's facts in the reference's field names, and the Station's part exactly as stored (`prev` is the stored document, or null). A part that belongs to another world is left out, as the reference does.
 export function station_doc_make(out, prev, id, at) {
   const wid = station_wid(out.seed);
-  const st = prev && prev.st && typeof prev.st === 'object' && prev.st.wid === wid ? prev.st : null;
+  const st = station_part(prev, wid);
+  const ret = ret_fields(prev && prev.wid === wid ? prev : null, st && Array.isArray(st.returned) ? st.returned : [], out.ret_seen);   // the numbers and lines of another world are not this one's
   const bay = [];
-  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out.bay, i, wid, at));
+  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out.bay, i, wid, at, ret.sheds));
   const carried = [];
   for (let i = 0; i < out.carried_n; i++) carried.push(out.carried[i]);
   const doc = {
@@ -135,7 +143,13 @@ export function station_doc_make(out, prev, id, at) {
     probeSeen: out.probe_seen, carrySeen: out.carry_seen, dockSeen: out.dock_seen,
     carried, lead: out.lead < 0 ? null : out.lead, carryRefused: refused_rows(out),
     mibis: mibi_rows(out, st), trips: trip_rows(out, prev ? prev.trips : null), bay,
+    retSeen: ret.seen, retLog: ret.log, retN: ret.top, retSheds: ret.sheds,   // retSeen is the reference's own list: the returned pods the Companion has taken in; the rest are the adapter's tables
   };
   if (st) doc.st = st;
   return doc;
+}
+
+// The Station's part of the stored document, when it is of this world (a part of another world is left out, as the reference does), or null.
+function station_part(prev, wid) {
+  return prev && prev.st && typeof prev.st === 'object' && prev.st.wid === wid ? prev.st : null;
 }

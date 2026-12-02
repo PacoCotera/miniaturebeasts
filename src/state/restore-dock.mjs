@@ -2,7 +2,7 @@
 // Like restore.mjs it assigns to the game record's fields and goes through no rule. A mibi's name is text in the record (the old save's) and a run of bytes in the game, UTF-8 bounded to NAME_MAX bytes
 // at a letter's edge, the way the C record bounds a char array.
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
-import { TRIP_MAX, REFUSED_MAX, NAME_MAX, TIER_MAX } from '../data/dock.mjs';
+import { TRIP_MAX, REFUSED_MAX, NAME_MAX, TIER_MAX, RET_MAX } from '../data/dock.mjs';
 
 const ROW = NAME_MAX + 1;
 const encoder = new TextEncoder();
@@ -61,6 +61,33 @@ function load_lists(rec, d) {
   for (let i = 0; i < TRIP_MAX * CARRY_MAX; i++) d.trip_carried[i] = rec.trip_carried[i];
 }
 
+// The pods the Station returned: the last one taken in, and the ones waiting to be buried.
+function load_returned(rec, d) {
+  d.ret_seen = rec.ret_seen;
+  d.pend_n = rec.pend_count <= RET_MAX ? rec.pend_count : RET_MAX;
+  for (let i = 0; i < RET_MAX; i++) {
+    d.pend_ret[i] = rec.pend_ret[i];
+    d.pend_sp[i] = rec.pend_sp[i];
+    d.pend_ground[i] = rec.pend_ground[i];
+    d.pend_gs[i] = rec.pend_gs[i];
+    d.pend_cell[i] = rec.pend_cell[i];
+    d.pend_shed[i] = rec.pend_shed[i];
+  }
+}
+
+function write_returned(rec, d) {
+  rec.ret_seen = d.ret_seen;
+  rec.pend_count = d.pend_n;
+  for (let i = 0; i < RET_MAX; i++) {
+    rec.pend_ret[i] = d.pend_ret[i];
+    rec.pend_sp[i] = d.pend_sp[i];
+    rec.pend_ground[i] = d.pend_ground[i];
+    rec.pend_gs[i] = d.pend_gs[i];
+    rec.pend_cell[i] = d.pend_cell[i];
+    rec.pend_shed[i] = d.pend_shed[i];
+  }
+}
+
 export function load_dock(rec, g) {
   const d = g.dock;
   d.seated = rec.dock_seated;
@@ -74,6 +101,7 @@ export function load_dock(rec, g) {
   d.lead = rec.lead_id;
   load_mibis(rec, d);
   load_lists(rec, d);
+  load_returned(rec, d);
 }
 
 function write_mibis(rec, d) {
@@ -127,4 +155,5 @@ export function write_dock(rec, g) {
   rec.lead_id = d.lead;
   write_mibis(rec, d);
   write_lists(rec, d);
+  write_returned(rec, d);
 }
