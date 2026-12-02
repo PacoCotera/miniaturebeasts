@@ -307,3 +307,84 @@ Size: S under an hour, M a job, L more than one job. "Beside" says whether it ca
 - Complexity and the C-shape counts are text counts.
 - Review 1 item 7 and item 15 (events) were not looked at again; step 10's effect table reads the events now.
 - The dock, the Station adapter and the save's migrations (steps 9a to 9h) were not reviewed.
+
+# Review 3: the commits since Review 2, against the controls (a short list)
+
+Architect's review, 2026-12-02. Read at commit `50f1cd4` (main, with the first weather commits, fruit on the ground and the landing), on a clean checkout. Since Review 2 (`3fbe98c`): 206 files of `src/`, `parity/` and `tools/`, 9,150 lines added, 1,509 taken out. No code was changed by this review. Weather, fruit and the stone family were being built while this was read; what they have not pushed is not reviewed.
+
+## In short
+
+1. **Review 2's list is done.** Items 1 to 4 and 6 to 12 landed as jobs; each was checked here by its count (table below). Item 5 (RAM) is now a page, `docs/ram-plan.md`, and two briefs.
+2. **One thing is broken on main:** 10 of the 68 tracked replays fail since the weather commit `1beb6e3` (item 1). The save replays are better than ever: 78 of 83 whole.
+3. **The budget script tells less than half.** It prints 705 KB; the game holds about 1,590 KB of fixed arrays before LVGL's heap (item 2).
+4. **The core's shape holds:** `data/`, `state/`, `rules/` have 1 closure, 1 list method, no exception, no class, no dynamic key in 45 rules modules, every one with its own test file.
+
+## What was run
+
+| Check | Result |
+| --- | --- |
+| Unit tests, `node --test "src/**/*.test.mjs"` | 617 of 617 (265 at Review 2) |
+| Tracked replays, `parity/run-all.mjs` | 58 of 68 pass, 10 fail, 3 skipped (item 1). At `917b270`: the one tried passes |
+| Save replays, `parity/rerun-all-12.sh` | 78 of 83 whole on state (62 at Review 2); 12,218 of 12,533 presses equal on state; 2,446 equal on state and words. Still different: bug-03, 04, 05 (buried pods), bug-20 (her tell), bug-49 (fed today) |
+| `tools/check-all.sh` | imports: 968 read, 0 not allowed; browser reads outside `platform/`: 15 (ratchet 15); sizes: 1,401 over; budget: 705.2 KB against 512 KB, over; rules modules without a test: 0 of 45 |
+| `tools/dup-count.mjs` | `src/`: 38 lines in 4 runs (22 lines at Review 2); `parity/`: 474 lines (545) |
+| Not run | The played tests |
+
+## The controls, one line each
+
+| Control | Holds? | Count |
+| --- | --- | --- |
+| 1. Layer map | Yes | 0 imports not allowed (5 at Review 2); the converter has its own folder and row; 15 page reads in the `main` files, held by a ratchet |
+| 2. C-shaped core | Yes | 1 closure (`rules/near.mjs:5`), 1 list method (`state/level.mjs:19`, a record maker); the weather's band and bank are doubles on purpose (`docs/weather.md`) |
+| 3. One state record | Mostly | One action count for the creatures and the weather (`rules/day.mjs:35`); a level still keeps `other` and `strikes` as loose lists until rewrite-pieces-1; a creature's arrays are named in seven places (item 4) |
+| 4. Sizes | Mostly | 0 files over 500 lines, 0 functions over 60; 80 functions over complexity 10 (82); four shared files within 80 lines of the limit (item 3) |
+| 4. No copied blocks | Mostly | 4 runs in `src/` (item 5) |
+| 5. Comments | Mostly | 22 comment lines with a step tag in 12 files (64 at Review 2), 9 of them in the converter |
+| 6. Tests | No, today | Item 1 |
+
+## The list to fix, in order
+
+### 1. Ten tracked replays fail since the weather's set-out. S. Beside: yes (`parity/` only).
+- **Where:** `acts-s1-c196-random-a` to `-d` and the six `expedition-s1-c196*`. First: random-a, press 2, the map's cells: the rewrite has one more. The tracked recordings were made with the reference's weather taken out (`parity/ref-play-lib.mjs:69`); since `1beb6e3` the rewrite's set-out starts the band and the bank (`rules/expedition.mjs:133`) and a flash lights a cell.
+- **Control:** tests; Review 2 item 1's rule for every job (run the tracked replays, not only your own check).
+- **Smallest fix:** the checkers' one start (`parity/start.mjs`) takes the weather out after set-out, through a state function, as the recorder does. A note with this is with rewrite-weather-1.
+
+### 2. The budget script counts what it can reach, not what is held. S. Beside: yes (`tools/`).
+- **Where:** `tools/budget.mjs` walks five records. It misses four view-sized pictures (`render/panview.mjs:10-11`, `render/peek.mjs:21-22`: 958 KB), the creatures' distance fields, the save's record and LVGL's heap. Its figure rose 660, 676, 688, 705 KB over four reads with no line that stops it.
+- **Control:** C-shaped core (fixed sizes a device can take).
+- **Fix:** `docs/ram-plan.md`; briefs rewrite-ram-count-1 (count everything, a ratchet) and rewrite-ram-places-1 (nine places in RAM).
+
+### 3. Four shared files are near the limit and every queued job adds to them. S. Beside: with item 4.
+- **Where:** `state/game.mjs` 488 lines, `main.mjs` 475, `state/restore.mjs` 464, `store/save/record.mjs` 423. Fruit, the stone family, buried pods and the fog each add a fact to a place and to the save.
+- **Control:** sizes.
+- **Smallest fix:** the briefs give each its own files (`state/fruit.mjs`, `state/pieces.mjs`, `restore-fruit.mjs`, `restore-pieces.mjs`); hold them to it. Item 4 takes about 130 lines out of `state/game.mjs`.
+
+### 4. A creature is seventeen arrays named in seven places (Review 1 item 7, thirteen then). S to M. Beside: no (`state/`).
+- **Where:** the maker (`state/place.mjs:20-40`), two adders that differ in five values (`state/game.mjs:357`, `:397`; the tool finds them as copies), the remover (`:461`), the load and the write (`state/restore.mjs:39`, `:269`), the save's record (`store/save/record.mjs:272`).
+- **Control:** one state record; no copied blocks. A field added and missed in one of the seven is a bug no check sees until a save is read back.
+- **Smallest fix:** one file, `state/creature.mjs`, holds the maker, one "set every field of a slot", one "copy a slot", and the slot's load and write; the others call it. A pure move. Brief rewrite-creature-record-1, after the jobs that add to a place's record and before rewrite-ram-places-1.
+
+### 5. The landing's search is written twice. S. Beside: yes.
+- **Where:** `rules/expedition.mjs:80` (`entry_point`, the way in from the Station) and `rules/landing.mjs:25` (`nearest`, added by rewrite-landing-1 for a crossing) walk the edge the same way.
+- **Smallest fix:** `entry_point` asks `rules/landing.mjs`. When a job next touches either.
+
+### 6. The list of what an old save loses gives wrong reasons. S. Beside: yes (`convert/`).
+- **Where:** `convert/dropped.mjs`: `:143` `exp.stray` "a creature that strayed" (it is the strike that strays), `:144` `exp.mstrike` (a strike seen on the map), `:55` `exp.warm` "art warm in the cache" (the warm stones), `:154` `exp.live{}.tf` "fruit tree state" (the tufts), `:45` `exp.callsAt` "a cache" (the check button's lead reads it), `:109` `day.hab` "step 6" (step 6 landed without it: the cause of replay bug-49).
+- **Control:** comments say why; this list is also what the page tells him was left out.
+- **Smallest fix:** each job that carries a field takes its row out (rewrite-pieces-1, rewrite-fed-today-1); the others are corrected by the next job in the file.
+
+### 7. Small.
+- `g.cr_acts` and `game_cr_act` are now the expedition's action count, read by the weather too (`rules/weather.mjs:53-63`): the name says creatures. Rename when `state/game.mjs` is next quiet.
+- `tools/stage-web.sh` stages into one `.scratch/web-stage` for every job (rewrite-d7a-labels-1's report): two played tests at once read each other's build. A folder a job.
+- `render/ground.mjs:17` still compares a decal's name as text on every draw (Review 1 item 13).
+
+## Review 2 item 12: what is in rewrite-leftovers-1 and what is not
+
+- **In it, and landed (`3cc4b19`):** Review 1 item 4 (one query for what stands on a tile, `rules/stand.mjs`; fruit and the landing already use it), item 3's second part (no player word in the level record), item 10 in `store/` and the `main` files.
+- **Not in it:** item 10's tags in `rules/`, `state/`, `platform/` and the converter (22 lines; dropped as files are touched, no job). Item 7: item 4 above, a brief. Item 13 (baked files carry words and nested lists, place format 2): **not now.** Nothing but the one text compare above costs anything in play; the places as read are flash, not RAM; the format is best cut once the C port names what reads it. It is the C port's first job, with `docs/place-format.md`.
+
+## Not covered
+
+- The played tests were not run and the page was not played.
+- `ui/`, `platform/`, `render/` and the reports of the jobs were sampled, not read line by line; the weather's and fruit's unpushed work was not read.
+- Complexity and the C-shape counts are text counts.
