@@ -15,7 +15,7 @@ import { ground_draw } from './ground.mjs';
 import { blit_raw, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
-import { light_lamp } from './light.mjs';
+import { light_lamp, light_hero } from './light.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
@@ -128,7 +128,7 @@ function bush_picture(art, lv, g, slot) {
 }
 
 function bush_draw(view, art, lv, g, slot, cam, lut) {
-  const x = (lv.feat_x[slot] + APRON) * TILE + ((TILE - BUSH_W) >> 1);
+  const x = (lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);   // the page's: its foot (the file's bottom centre, 16 - w / 2 of 32) on the tile's middle, so an odd width stands a pixel right of (TILE - w) / 2
   const y = (lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x, y, bush_picture(art, lv, g, slot), 0, BUSH_W, BUSH_H, false, null, lut);
 }
@@ -154,26 +154,30 @@ function mark_dot(view, cam, x, y) {
   if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) view[vy * VIEW_W + vx] = COLOUR_AMBER;
 }
 
-// The four corner marks round the faced tile: BRACKET_LEG long, BRACKET_THICK thick, inside the tile.
+const BRACKET_INSET = 1;   // the page's brackets(f.x * ts + 1, f.y * ts + 1, ts - 2, ts - 2): one pixel in from the tile's edge
+
+// The four corner marks round the faced tile: BRACKET_LEG long, BRACKET_THICK thick, BRACKET_INSET inside the tile.
 function brackets_draw(view, cam, tile_x, tile_y) {
-  const x0 = (tile_x + APRON) * TILE;
-  const y0 = (tile_y + APRON) * TILE;
+  const x0 = (tile_x + APRON) * TILE + BRACKET_INSET;
+  const y0 = (tile_y + APRON) * TILE + BRACKET_INSET;
+  const x1 = (tile_x + APRON + 1) * TILE - 1 - BRACKET_INSET;
+  const y1 = (tile_y + APRON + 1) * TILE - 1 - BRACKET_INSET;
   for (let i = 0; i < BRACKET_LEG; i++) {
     for (let t = 0; t < BRACKET_THICK; t++) {
       mark_dot(view, cam, x0 + i, y0 + t); mark_dot(view, cam, x0 + t, y0 + i);
-      mark_dot(view, cam, x0 + TILE - 1 - i, y0 + t); mark_dot(view, cam, x0 + TILE - 1 - t, y0 + i);
-      mark_dot(view, cam, x0 + i, y0 + TILE - 1 - t); mark_dot(view, cam, x0 + t, y0 + TILE - 1 - i);
-      mark_dot(view, cam, x0 + TILE - 1 - i, y0 + TILE - 1 - t); mark_dot(view, cam, x0 + TILE - 1 - t, y0 + TILE - 1 - i);
+      mark_dot(view, cam, x1 - i, y0 + t); mark_dot(view, cam, x1 - t, y0 + i);
+      mark_dot(view, cam, x0 + i, y1 - t); mark_dot(view, cam, x0 + t, y1 - i);
+      mark_dot(view, cam, x1 - i, y1 - t); mark_dot(view, cam, x1 - t, y1 - i);
     }
   }
 }
 
-// The pawn, and the fruit over its head while one is carried.
-function pawn_draw(view, art, g, cam, lut, walk) {
+// The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
+function pawn_draw(view, art, g, cam, lut, walk, hero_lut) {
   const bx = (g.x + APRON) * TILE + PAWN_DX;
   const by = (g.y + APRON) * TILE + PAWN_DY;
   const pawn = art.pawn[pawn_frame(g.facing, walk)];
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, lut);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, hero_lut);
   if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
 }
 
@@ -247,7 +251,7 @@ function extra_fill(sc) {
 
 function extra_draw(view, art, cam, sc, slot) {
   const lv = sc.lv;
-  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk);
+  if (slot === -1) pawn_draw(view, art, sc.g, cam, sc.light.pawn, sc.walk, light_hero(sc.light, art.palette));
   else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc.g, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
   else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
   else bush_draw(view, art, lv, sc.g, slot, cam, sc.light.art);

@@ -9,6 +9,24 @@ const TILE_BYTES = TILE * TILE;
 const EMPTY = 0xffff;
 const HALF = TILE >> 1;
 
+// Whether the reference's layout takes this decal off the place (src/gen7/adapt7.mjs keepDecal): decor keeps a one-tile gap each side, one tile
+// above and two below, round every find (but a pearl) and every strike mark, so nothing stands on a find or hides one's foot. The cliff's own
+// pieces (cliff-, way-up) are the rock and stay. The tiles are the grid's, the picture's apron one tile in.
+function decal_dropped(grid, sprite, decal) {
+  if (sprite.kind.startsWith('cliff-') || sprite.kind.startsWith('way-up')) return 0;
+  const tx = Math.floor(decal.x / TILE) - 1;
+  const ty = Math.floor(decal.y / TILE) - 1;
+  for (let i = 0; i < grid.find_slots.length; i++) {
+    const f = grid.find_slots[i];
+    if (f.kinds[0] !== 'pearl' && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
+  }
+  for (let i = 0; i < grid.strikes.length; i++) {
+    const m = grid.strikes[i];
+    if (Math.abs(tx - m.x) <= 1 && ty - m.y >= -1 && ty - m.y <= 2) return 1;
+  }
+  return 0;
+}
+
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
 // 0. place: from baked_place_load; set: from baked_tiles_load.
 export function ground_draw(view, place, set, cam_x, cam_y) {
@@ -35,6 +53,7 @@ export function ground_draw(view, place, set, cam_x, cam_y) {
     const x = decal.x - s.anchor48[0];
     const y = decal.y - s.anchor48[1];
     if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + s.w48 <= cam_x || y + s.h48 <= cam_y) continue;
+    if (decal_dropped(place.grid, s, decal) === 1) continue;
     blit_rle(view, VIEW_W, VIEW_H, cam_x, cam_y, x, y, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
   }
   ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
