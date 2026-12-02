@@ -4,6 +4,7 @@
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"; shift
 mkdir -p "$out"
+node "$here/parity/land-line.mjs" || exit 1   # first line: the land version and the folder read
 if [ "$#" -eq 0 ]; then
   set -- $(ls "${P12:-$here/.scratch/parity12}/" | grep -E '^(bug|loop|owner)-[0-9]+\.json$' | sed 's/\.json$//')
 fi

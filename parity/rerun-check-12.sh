@@ -6,6 +6,7 @@
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"; shift
 mkdir -p "$out"
+node "$here/parity/land-line.mjs" || exit 1   # first line: the land version and the folder read
 for label in "$@"; do
   family="${label%-*}"; n=$((10#${label##*-}))
   case "$family" in
@@ -18,5 +19,6 @@ for label in "$@"; do
   rec="${P12:-$here/.scratch/parity12}/$label.json"   # P12: the folder of the recordings (.scratch/parity12w for the weather's)
   if [ ! -f "$rec" ]; then echo "$label no recording"; continue; fi
   node "$here/parity/check-core-12.mjs" "$file" "$rec" > "$out/$label.line" 2> "$out/$label.err"
+  if grep -q '^parity: the land of seed' "$out/$label.err"; then head -c 400 "$out/$label.err" >&2; exit 1; fi
   echo "$label $(head -c 100 "$out/$label.line")"
 done
