@@ -13,7 +13,7 @@ export function source_files(dir = SRC, out = []) {
   for (const name of readdirSync(dir)) {
     const path = dir + name;
     if (statSync(path).isDirectory()) {
-      if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen')) continue;
+      if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen') || path.endsWith('/src/land')) continue;   // src/land/ is never on the device
       source_files(path + '/', out);
     } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs')) out.push(path);
   }
@@ -145,6 +145,7 @@ async function evaluate(file, expr, depth = 0) {
 // Every site: { file (relative to src), line, type, arg, fn (null at the top level), bytes (null when not worked out), why }.
 export async function scan() {
   const sites = [];
+  console.log('src/land/ is not counted: the land maker is never on the device; the floor file does not move');
   for (const file of source_files()) {
     const rec = await load(file);
     let m;

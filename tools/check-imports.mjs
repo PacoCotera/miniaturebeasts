@@ -5,14 +5,17 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 
 const root = new URL('../src/', import.meta.url).pathname;
-const ALL = ['data', 'state', 'rules', 'store', 'convert', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'main'];
+const ALL = ['data', 'state', 'rules', 'store', 'convert', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'land', 'main'];
 const MAY = {
   data: [], state: ['data'], rules: ['data', 'state'], store: ['data', 'state'], lvgl: [],
   render: ['data', 'state', 'lvgl'], ui: ['data', 'state', 'render', 'lvgl'], input: ['data'], sound: ['data'],
   platform: ['lvgl'],   // the module loader (the table says nothing of the game; the review of 12-01 allows the loader)
   convert: ['data', 'state', 'store'],   // the old-save converter (browser only, never ported): reads data, state and the save's record (store/save/record.mjs)
-  main: ALL,
+  // The land maker (docs/land-maker-port.md): the realm's one hash is rules/dice.mjs; a second copy is refused. Only tools/ imports land: no layer may, main included.
+  land: ['data'],
+  main: ALL.filter((l) => l !== 'land'),
 };
+const LAND_FILES = ['rules/dice.mjs'];   // the one file outside data/ that land may import
 
 // The one exception of the layer table (DECISIONS.md, step 9c2): the adapter of the old Station reads constants of data/ (record sizes, codes, her names). It is the stand-in for the wire and the old file's shape, never ported.
 const EXCEPT = { 'platform/station-old.mjs': ['data'], 'platform/station-old-in.mjs': ['data'], 'platform/station-old-out.mjs': ['data'] };
@@ -47,7 +50,9 @@ for (const path of files(root, [])) {
     const spec = m[1] || m[2];
     const line = text.slice(0, m.index).split('\n').length;
     seen += 1;
-    const to = layer_of(resolve(dirname(path), spec));
+    const target = resolve(dirname(path), spec);
+    const to = layer_of(target);
+    if (from === 'land' && LAND_FILES.includes(relative(root, target))) continue;
     if (to === from || MAY[from].includes(to) || (EXCEPT[relative(root, path)] || []).includes(to)) continue;
     bad += 1;
     count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
