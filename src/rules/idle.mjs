@@ -2,7 +2,7 @@
 // and spend nothing. The word names what the press does: facing nothing it never just says "Wait". What he turns toward, in the reference's order: the nearest pod in view while the Case holds none, the Call's lead
 // (rules/idle-lead.mjs), the way back to the start when he is away from it. A turn toward what he already faces changes nothing, so the check button keeps still instead.
 // Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
-// "Keep still" when a creature near has noticed him (her ease and hearing); and with a wild Loika in sight the check button says nothing, as it did, until her own "Keep still" (a hold) is built.
+// "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
 import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_TURN, CHECK_WAY_BACK, MSG_NOTHING_MOVING,
 } from '../data/codes.mjs';
@@ -12,7 +12,6 @@ import { T_DEEP, T_WADE, T_SCREE, T_BANK } from '../data/walk.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here } from '../state/game.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
-import { feed_in_sight } from './feed.mjs';
 import { idle_lead } from './idle-lead.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
 
@@ -77,15 +76,6 @@ function front_plain(g, lv, x, y) {
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
 }
 
-// A wild Loika stands in his sight: the reference's check button is then hers ("Keep still" as a hold on her), which is a later step's.
-function loika_in_sight(g, lv) {
-  const pl = game_here(g);
-  for (let i = 0; i < pl.cr_n; i++) {
-    if (feed_in_sight(g, pl.cr_x[i], pl.cr_y[i]) && seen_is_seen(g, lv, pl.cr_x[i], pl.cr_y[i])) return 1;
-  }
-  return 0;
-}
-
 // What the check button is on the tile (fx, fy) in front when nothing stands there to act on (or a bush with no fruit, or a blocked tile with no words of its own): a CHECK_ code, CHECK_NONE where the
 // reference's word is another step's. With fruit in the hand it is the fruit's ("Put down the fruit"), which is not built.
 export function idle_check(g, w, lv, fx, fy) {
@@ -95,7 +85,7 @@ export function idle_check(g, w, lv, fx, fy) {
     if (target.kind === TARGET_POD) return CHECK_FACE_POD;
     return target.kind === TARGET_LEAD ? CHECK_TURN : CHECK_WAY_BACK;
   }
-  return loika_in_sight(g, lv) ? CHECK_NONE : CHECK_STILL;
+  return CHECK_STILL;
 }
 
 // The way the words of the last check name (a WAY_ code), for the two checks that carry one.
