@@ -50,7 +50,11 @@ export const CHECK_POD = 9;           // "Take the pod"
 export const CHECK_OFFER = 10;        // "Offer fruit"
 export const CHECK_TAKE_HER = 11;     // "Take her up"
 export const CHECK_ONE_SLEEPER = 12;  // "One sleeper only" (dim: the Case holds one sleeper)
-export const CHECK_COUNT = 13;
+export const CHECK_STILL = 13;        // facing nothing to act on: "Keep still", one wait (rules/idle.mjs)
+export const CHECK_FACE_POD = 14;     // "Face the pod": turns him toward the nearest pod in view; nothing is spent
+export const CHECK_TURN = 15;         // "Turn north": toward where a Call's lead points (the status record's check_a is the way); nothing is spent
+export const CHECK_WAY_BACK = 16;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
+export const CHECK_COUNT = 17;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -101,4 +105,5 @@ export const MSG_NIGHT_WOKEN = 36;    // a = id: "Night. Gale was woken · no po
 export const MSG_WOKE_SET = 37;       // a = id: "Gale woke where her pod lay"
 export const MSG_TOOK_HER = 38;       // a = id: "Gale's pod · it goes home in the crate"
 export const MSG_ONE_SLEEPER = 39;    // a = id of the sleeper already in the case: "The Case holds one sleeper · Gale is in it"
-export const MSG_COUNT = 40;
+export const MSG_NOTHING_MOVING = 40; // a wait in which nothing changed in sight: "Nothing is moving here · ← Leave"
+export const MSG_COUNT = 41;

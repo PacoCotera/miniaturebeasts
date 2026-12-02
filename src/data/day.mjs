@@ -17,6 +17,7 @@ export const PART_FROM = [0, 50, 200, 350, 500, 550];   // the light spent when 
 export const COST_STEP = 1;
 export const COST_CALL = 1;
 export const COST_TAKE = 1;
+export const COST_WAIT = 1;           // "Keep still": every action moves the clock one, the Wait too
 export const COST_MAP_STEP = 10;
 
 // The light levels a place takes from the clock (the reference's light-levels.mjs): 0 clear, 5 night, 6 dusk. The first half of the dawn is dusk's light, so the night does not jump to full day.
@@ -34,7 +35,8 @@ export const LAMP_BAND = 48;
 
 // The message box's notes: what a press says and what waits for the next one (the reference's FX.notes and FX.held). A note's loudness is its priority; a held note comes back for two presses.
 export const NOTE_MAX = 8;
-export const NOTE_PRI_PLAIN = 2;     // the Call's report, a refusal: fxMsg's default
+export const NOTE_PRI_QUIET = 1;     // a wait's "Nothing is moving here": fxMsg's lowest, anything louder stands over it
+export const NOTE_PRI_PLAIN = 2;    // the Call's report, a refusal: fxMsg's default
 export const NOTE_PRI_DAY = 3;       // dusk, night and the turn's lines
 export const NOTE_PRI_NEW_DAY = 4;   // "Night passed. A new day"
 export const NOTE_HOLD_PRESSES = 2;

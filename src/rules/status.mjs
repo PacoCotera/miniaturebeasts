@@ -4,6 +4,7 @@ import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
+import { idle_way } from './idle.mjs';
 import { day_part, day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
@@ -28,7 +29,7 @@ const faced = front_new();
 
 export function status_new() {
   return {
-    check: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0, spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
+    check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0, spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
@@ -36,8 +37,9 @@ export function status_new() {
   };
 }
 
-export function status_fill(out, g, lv) {
-  out.check = finds_action(g, lv);
+export function status_fill(out, g, lv, w = null) {
+  out.check = finds_action(g, lv, w);
+  out.check_a = idle_way(out.check);
   out.front = finds_front(g, lv);
   left_fill(g, lv, scan);
   out.left = scan.bar_n;

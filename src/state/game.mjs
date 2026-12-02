@@ -65,6 +65,12 @@ export function game_new() {
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
     cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the reference's expedition actions).
+    // ---- the check button's lead after a Call, kept until it is reached (the reference's RT.leadPin; not saved: a loaded game works it out again): the place, the Calls made, the pods lying and carried it was made for, and its way.
+    lead_cell: -1,                // writer: game_set_lead
+    lead_calls: 0,                // writer: game_set_lead
+    lead_pods: 0,                 // writer: game_set_lead
+    lead_held: 0,                 // writer: game_set_lead
+    lead_way: 0,                  // writer: game_set_lead. A WAY_ code, 0 for none pinned.
   };
   return g;
 }
@@ -119,6 +125,7 @@ export function game_count_press(g) {
 
 export function game_count_call(g) {
   g.calls += 1;
+  game_here(g).calls += 1;
 }
 
 // Lifts the veil on one tile; returns 1 when the tile was still under it.
@@ -193,6 +200,15 @@ export function game_set_cell(g, cell, slot) {
 
 export function game_set_out(g, cell) {
   g.start_cell = cell;
+}
+
+// The lead pinned for the place `cell` after `calls` Calls, with `pods` lying in all places and `held` in the Case; way 0 lets go of it.
+export function game_set_lead(g, cell, calls, pods, held, way) {
+  g.lead_cell = cell;
+  g.lead_calls = calls;
+  g.lead_pods = pods;
+  g.lead_held = held;
+  g.lead_way = way;
 }
 
 export function game_set_cursor(g, cell) {

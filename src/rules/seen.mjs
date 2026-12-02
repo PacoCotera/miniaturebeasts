@@ -5,7 +5,7 @@ import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { game_seen_lift, game_seen_at, game_set_walked, game_here } from '../state/game.mjs';
+import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
 const SCRATCH_N = PLACE_MAX_W * PLACE_MAX_H;
@@ -15,8 +15,13 @@ const marked = new Uint8Array(SCRATCH_N);
 
 // The reference's isSeen for a tile of the place: lifted, or a tile no Call could ever reach (shown plainly). Off the place is not seen.
 export function seen_is_seen(g, lv, x, y) {
+  return seen_is_seen_in(g, g.slot, lv, x, y);
+}
+
+// The same for the place `slot` (its level lv), which may be one he has left: the lead of the check button looks at the places behind him.
+export function seen_is_seen_in(g, slot, lv, x, y) {
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
-  return game_seen_at(g, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
+  return ((game_place(g, slot).seen[y] >>> x) & 1) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
 
 // The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile expands whatever it is).
@@ -104,7 +109,7 @@ export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
 }
 
 // The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows), lifted when that place has it lifted. Off the map: under the veil.
-function seen_next_door(g, lv, x, y) {
+export function seen_next_door(g, lv, x, y) {
   const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;
   const dy = y < 0 ? -1 : y >= lv.grid.h ? 1 : 0;
   const cx = (g.cell % MAP_W) + dx;

@@ -14,6 +14,7 @@ import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
+import { label_ok } from './label-ok.mjs';
 
 const PARTS = { dawn: PART_DAWN, morning: PART_MORNING, midday: PART_MIDDAY, afternoon: PART_AFTERNOON, dusk: PART_DUSK, night: PART_NIGHT };
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -75,7 +76,7 @@ for (const path of replays) {
     if ((s.carry === 'fruit') === !!g.carry && s.bare === !!game_here(g).bare[0]) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, game_here(g).bare[0]]);
     // the check label is compared where the rewrite has one: the reference's other labels (Keep still, Turn, Put down) are acts of later steps
     const label = lines_check(st);
-    if (label === '' || label === s.ok) tally.label += 1; else said('check label', i, s.key, s.ok, label);
+    if (label_ok(s.ok, label, true)) tally.label += 1; else said('check label', i, s.key, s.ok, label);
     // the middle is compared in the reference's own first form, once the day is taken off its front
     // facing the place's edge the reference says what the next step costs ("10 light to the next place"): crossing is step 3's, so that press is not compared
     const middle = lines_middle(st, land)[0];

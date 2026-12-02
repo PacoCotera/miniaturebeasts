@@ -19,7 +19,7 @@ import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import {
-  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET,
+  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
@@ -185,6 +185,6 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   assert.equal(night_asleep(g, id), 1);
   creatures_enter(g, lv);
   for (let k = 0; k < game_here(g).cr_n; k++) assert.notEqual(game_here(g).cr_id[k], id);
-  assert.equal(finds_action(g, lv), CHECK_NONE);
+  assert.equal(finds_action(g, lv), CHECK_STILL);
   press_action(g, lv, ACT_CONFIRM);
 });

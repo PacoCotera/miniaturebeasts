@@ -9,7 +9,8 @@ export function place_new() {
   return {
     entered: 0,                          // writer: game_set_entered. 1 once he has been in the place (the first time is named in the message box).
     walked: 0,                           // writer: game_set_walked. 1 once most of the place's walkable ground is seen ("explored").
-    turned: 0,                           // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open): behind g.days while he was away.
+    calls: 0,                            // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's lead after a Call reads it.
+    turned: 0,                          // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open): behind g.days while he was away.
     seen: new Uint32Array(PLACE_MAX_H),  // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with no bit is under the veil.
     bare: new Uint8Array(FEAT_MAX),      // writer: game_set_bare. 1 where the bush of that place in the level's list has no fruit left.
     slab: slab_new(),                    // what has become of each slab (state/hold.mjs)

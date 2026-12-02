@@ -167,7 +167,7 @@ export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
   if (g.phase === PHASE_PLACE) {
-    status_fill(out, g, w.lv[g.slot]);
+    status_fill(out, g, w.lv[g.slot], w);
     out.phase = g.phase;
     out.edge = expedition_edge_crosses(g, w);
     return;
@@ -204,6 +204,6 @@ export function expedition_press(g, w, action) {
   const lv = w.lv[g.slot];
   if (dir >= 0 && walk_check(lv, g.x, g.y, dir) === WHY_EDGE) { cross_edge(g, w, dir); return; }
   const reach = day_part(g.spent) === PART_NIGHT ? CALL_R_NIGHT : CALL_R;
-  press_action(g, lv, action);
+  press_action(g, lv, action, w);
   if (action === ACT_CALL) call_next_door(g, w, reach);
 }

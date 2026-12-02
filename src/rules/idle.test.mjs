@@ -1,0 +1,94 @@
+// Unit tests of the check button's idle acts: the compass word of a turn, the way a turn is made, "Keep still" and its one wait, "Face the pod", and what gives the button no idle word.
+// Run: node --test src/rules/idle.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { idle_way_of, idle_face_of } from './idle-way.mjs';
+import { idle_way } from './idle.mjs';
+import { finds_action } from './finds.mjs';
+import { press_action } from './press.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
+import { podw_put } from '../state/hold.mjs';
+import { level_make } from '../store/level.mjs';
+import { HOW_SLAB } from '../data/hold.mjs';
+import { COST_WAIT } from '../data/day.mjs';
+import { ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
+import {
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
+} from '../data/walk.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+function field(w, h, feats, tiles_at) {
+  const tiles = new Uint8Array(w * h);
+  for (const [x, y, t] of tiles_at || []) tiles[y * w + x] = t;
+  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
+  return level_make(grid, blocked);
+}
+
+test('the compass word of a turn is the reference\'s dirWord, on whole numbers', () => {
+  assert.equal(idle_way_of(0, 0), WAY_CLOSE);
+  assert.equal(idle_way_of(0, -5), WAY_N);
+  assert.equal(idle_way_of(0, 5), WAY_S);
+  assert.equal(idle_way_of(5, 0), WAY_E);
+  assert.equal(idle_way_of(-5, 0), WAY_W);
+  assert.equal(idle_way_of(3, -3), WAY_NE);
+  assert.equal(idle_way_of(3, 3), WAY_SE);
+  assert.equal(idle_way_of(-3, 3), WAY_SW);
+  assert.equal(idle_way_of(-3, -3), WAY_NW);
+  assert.equal(idle_way_of(9, -3), WAY_E);     // a leg more than twice the other is said alone
+  assert.equal(idle_way_of(2, 40), WAY_S);     // the short leg under 15 hundredths of the length does not lean
+});
+
+test('he turns toward a tile along the longer axis, the row on a tie, and not at all on his own tile', () => {
+  assert.equal(idle_face_of(5, 5, 9, 6), DIR_RIGHT);
+  assert.equal(idle_face_of(5, 5, 1, 4), DIR_LEFT);
+  assert.equal(idle_face_of(5, 5, 6, 9), DIR_DOWN);
+  assert.equal(idle_face_of(5, 5, 4, 1), DIR_UP);
+  assert.equal(idle_face_of(5, 5, 7, 7), DIR_RIGHT);
+  assert.equal(idle_face_of(5, 5, 5, 5), -1);
+});
+
+test('nothing in front and nothing to face: Keep still, one wait, and "Nothing is moving here" when nothing else is to be said', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  assert.equal(finds_action(g, lv), CHECK_STILL);
+  const spent = g.spent;
+  const presses = g.presses;
+  press_action(g, lv, ACT_CONFIRM);
+  assert.equal(g.spent - spent, COST_WAIT);
+  assert.equal(g.presses, presses + 1);
+  assert.equal(g.msg_kind, MSG_NOTHING_MOVING);
+});
+
+test('a pod in view, not faced: Face the pod; the turn spends nothing and clears the box; faced already, it keeps still', () => {
+  const lv = field(9, 9);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  lv.veilable.fill(0);                              // no tile under the veil: the pod is in view
+  podw_put(game_here(g).pod, 7, 4, 0, HOW_SLAB);
+  assert.equal(finds_action(g, lv), CHECK_FACE_POD);
+  const spent = g.spent;
+  press_action(g, lv, ACT_CONFIRM);
+  assert.equal(g.spent, spent);
+  assert.equal(g.facing, DIR_RIGHT);
+  assert.equal(finds_action(g, lv), CHECK_STILL);   // the tile in front is open and he already faces the pod
+  assert.equal(idle_way(CHECK_FACE_POD), WAY_CLOSE);
+});
+
+test('fruit in the hand, or a tile in front with words of its own, gives the button no idle word', () => {
+  const lv = field(9, 9, [{ kind: 'u', id: 'u0', x: 4, y: 3 }], [[5, 4, T_DEEP], [3, 4, T_SCREE]]);
+  const g = game_new();
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  assert.equal(finds_action(g, lv), CHECK_NONE);    // a dew cup stands in front: its words are another step's
+  game_set_facing(g, DIR_RIGHT);
+  assert.equal(finds_action(g, lv), CHECK_NONE);    // deep water
+  game_set_facing(g, DIR_LEFT);
+  assert.equal(finds_action(g, lv), CHECK_NONE);    // scree
+  game_set_facing(g, DIR_DOWN);
+  assert.equal(finds_action(g, lv), CHECK_STILL);
+  game_set_carry(g, 1);
+  assert.equal(finds_action(g, lv), CHECK_NONE);    // "Put down the fruit" is another step's
+});

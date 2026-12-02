@@ -44,6 +44,7 @@ function snapshot(g, w) {
   out.trip = plain(g.trip);
   out.report = plain(g.report);
   out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
+  for (const p of out.places) delete p.calls;   // the Calls made in a place (the lead of the check button, rules/idle-lead.mjs) are not saved yet: the reference saves them (callsAt); see docs/differences.md
   return out;
 }
 

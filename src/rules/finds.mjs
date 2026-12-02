@@ -18,6 +18,8 @@ import { feed_check, feed_offer } from './feed.mjs';
 import { night_her_check, night_her_confirm } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_can_take } from './pods.mjs';
+import { near_reachable } from './near.mjs';
+import { idle_check, idle_confirm } from './idle.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
 export function finds_front(g, lv) {
@@ -28,17 +30,17 @@ const front = front_new();
 
 // What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into a free hand; a slab is pushed,
 // a pod is taken when a cradle is free, and what a pushed slab left is taken.
-export function finds_action(g, lv) {
+export function finds_action(g, lv, w = null) {
   const pl = game_here(g);
   front_find(g, lv, front);
-  if (front.kind === FRONT_NONE) return CHECK_NONE;
+  if (front.kind === FRONT_NONE) return idle_check(g, w, lv, front.x, front.y);   // nothing in front: the idle words (rules/idle.mjs)
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
   if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? CHECK_POD : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
-  if (pl.bare[front.slot]) return CHECK_NONE;
+  if (pl.bare[front.slot]) return idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on
   return g.carry ? CHECK_FULL : CHECK_PICK;
 }
 
@@ -51,8 +53,9 @@ function finds_confirm_hold(g, lv, action) {
 }
 
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
-export function finds_confirm(g, lv) {
-  const action = finds_action(g, lv);
+export function finds_confirm(g, lv, w = null) {
+  const action = finds_action(g, lv, w);
+  if (idle_confirm(g, lv, action)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
     if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;
@@ -77,12 +80,8 @@ export function finds_confirm(g, lv) {
   day_spend(g, lv, COST_TAKE);
 }
 
-// The reference's reachableTile: the tile, or one beside it, is ground the explorer can reach.
-export function finds_reachable_near(lv, x, y) {
-  const grid = lv.grid;
-  const open = (px, py) => (px >= 0 && py >= 0 && px < grid.w && py < grid.h && grid.reach[py * grid.w + px] ? 1 : 0);
-  return open(x, y) | open(x + 1, y) | open(x - 1, y) | open(x, y + 1) | open(x, y - 1);
-}
+// The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).
+export const finds_reachable_near = near_reachable;
 
 // Whether bush `slot` shows fruit that can be taken: full, seen, and ground to stand on beside it.
 export function finds_fruit_in_sight(g, lv, slot) {

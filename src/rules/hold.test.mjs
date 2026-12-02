@@ -13,7 +13,7 @@ import { call_press } from './call.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_RIGHT, WHY_BLOCKED } from '../data/walk.mjs';
 import {
-  CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
+  CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, CHECK_STILL, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
   MSG_NONE, MSG_FULL, MSG_TOOK_POD,
 } from '../data/codes.mjs';
 import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, HOW_SLAB } from '../data/hold.mjs';
@@ -161,7 +161,7 @@ test('what does not fit stays on the old tile, takes later, and a full supply sa
   assert.equal(g.hold.mat[MAT_S], 16);
   assert.equal(game_here(g).slab.left[0], 0);
   assert.equal(g.msg_kind, MSG_PUSH_MAT);
-  assert.equal(finds_action(g, lv), 0);              // nothing left: the old tile is open
+  assert.equal(finds_action(g, lv), CHECK_STILL);   // nothing left: the old tile is open, and the check button keeps still
   assert.equal(slabs_take_left(g, lv, 0), 0);
 });
 

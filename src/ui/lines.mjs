@@ -6,8 +6,8 @@ import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
-import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
-import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME } from '../data/words.mjs';
+import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK } from '../data/codes.mjs';
+import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
@@ -21,6 +21,8 @@ export function lines_goal(st) {
 
 // The check button's label ("✓ Pick up the fruit"), or empty when it does nothing.
 export function lines_check(st) {
+  if (st.check === CHECK_TURN) return WORD_FACE_TURN + WORD_WAY[st.check_a];
+  if (st.check === CHECK_WAY_BACK) return WORD_WAY_BACK_TO + WORD_WAY[st.check_a];
   return CHECK_TEXT[st.check];
 }
 

@@ -9,7 +9,7 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 
-export function press_action(g, lv, action) {
+export function press_action(g, lv, action, w = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone)
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
   const days_before = g.days;
@@ -20,7 +20,7 @@ export function press_action(g, lv, action) {
   else if (action === ACT_LEFT) walk_press(g, lv, DIR_LEFT);
   else if (action === ACT_RIGHT) walk_press(g, lv, DIR_RIGHT);
   else if (action === ACT_CALL) call_press(g, lv);
-  else if (action === ACT_CONFIRM) finds_confirm(g, lv);
+  else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
   if (lv.cw && (g.spent !== spent_before || g.days !== days_before)) {
     creatures_tick(g, lv, g.days !== days_before ? 1 : 0);
     feed_name_sight(g);   // a Loika in sight after her step is named

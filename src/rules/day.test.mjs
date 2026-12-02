@@ -114,16 +114,18 @@ test('a note of the day outranks the Call\'s report, which waits and is said at 
   assert.equal(g.msg_kind, MSG_NONE);
 });
 
-test('a check on nothing is no press: what waits keeps waiting', () => {
+test('a check on nothing is a wait (Keep still), a press that says what waits', () => {
   const lv = field(9, 9, [], [{ kind: 'b', id: 'b0', x: 6, y: 4 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   light(g, 499);
   press_action(g, lv, ACT_CALL);
+  const presses = g.presses;
   press_action(g, lv, ACT_CONFIRM);
-  assert.equal(g.msg_kind, MSG_DUSK);
+  assert.equal(g.presses, presses + 1);
+  assert.equal(g.msg_kind, MSG_CALL_FRUIT);   // the Call's report that waited behind the dusk line
   press_action(g, lv, ACT_UP);
-  assert.equal(g.msg_kind, MSG_CALL_FRUIT);
+  assert.equal(g.msg_kind, MSG_NONE);
 });
 
 test('the fruit line is said once ever; a louder note keeps it unspent', () => {

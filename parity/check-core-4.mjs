@@ -15,6 +15,7 @@ import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { FEAT_SLAB, HOW_SLAB } from '../src/data/hold.mjs';
+import { label_ok } from './label-ok.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -76,7 +77,7 @@ for (const path of replays) {
     if ((s.carry === 'fruit') === !!g.carry && (s.bare === null || s.bare === !!game_here(g).bare[0])) tally.fruit += 1; else said('fruit', i, s.key, [s.carry, s.bare], [g.carry, game_here(g).bare[0]]);
     // the check label: the rewrite's, when it has one, is the reference's; and where the reference says one of step 4's, the rewrite says the same
     const label = lines_check(st);
-    if ((label === '' && !OURS.includes(s.ok)) || label === s.ok) tally.label += 1; else said('check label', i, s.key, s.ok, label);
+    if ((label === '' && !OURS.includes(s.ok)) || (label !== '' && label_ok(s.ok, label, true))) tally.label += 1; else said('check label', i, s.key, s.ok, label);
     const middle = lines_middle(st, land)[0];
     if (/ light to the next place$/.test(s.mid)) { tally.middle += 1; skipped.edge += 1; }
     else if (middle === strip_day(s.mid)) tally.middle += 1;

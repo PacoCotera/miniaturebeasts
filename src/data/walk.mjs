@@ -121,6 +121,9 @@ export const T_WATER = 5;
 export const T_ROCK = 7;
 export const T_TRUNK = 8;
 export const T_DEEP = 13;
+export const T_WADE = 19;    // a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word ("Needs a rambler", "Needs a digger"), a later step's
+export const T_SCREE = 20;
+export const T_BANK = 21;
 export const PRESS_STONE = 1;
 export const PRESS_TREE = 2;
 

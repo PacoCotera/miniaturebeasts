@@ -49,3 +49,14 @@ export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
 export const WORD_NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export const WORD_TURN_QUIET = 'A quiet turn. Little changed.';
+
+// ---- the check button when nothing stands in front: the reference's FIRST_TEXT.face, SEND_TXT.way and the Wait's report (index.html idleAct, waitTick); none are new. ----
+export const WORD_FACE_STILL = 'Keep still';
+export const WORD_FACE_TURN = 'Turn ';
+export const WORD_FACE_POD = 'Face the pod';
+export const WORD_WAY_BACK_TO = 'Way back: ';
+export const WORD_NOTHING_MOVING = 'Nothing is moving here · ← Leave';
+// The words of acts whose things the rewrite does not hold yet: a buried pod (the first walk's beat), a storm-charged stone, a strike mark. They are set here so the act has its word when its thing comes.
+export const WORD_FACE_BEAT = 'Face the beat';
+export const WORD_FACE_STONE = 'Face the stone';
+export const WORD_FACE_STRIKE = 'Face the strike mark';

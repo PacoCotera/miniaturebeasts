@@ -3,7 +3,7 @@
 // middle and the message box.
 // usage: node parity/check-core-3.mjs <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { readFileSync } from 'node:fs';
-import { game_here } from '../src/state/game.mjs';
+import { game_here, game_place } from '../src/state/game.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
@@ -15,13 +15,18 @@ import { expedition_start, expedition_press, expedition_status } from '../src/ru
 import { status_new } from '../src/rules/status.mjs';
 import { lines_middle, lines_message, lines_check } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
+import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY } from '../src/data/walk.mjs';
+import { podw_put } from '../src/state/hold.mjs';
+import { HOW_SLAB } from '../src/data/hold.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
-const PIN = PART_FROM[1] + 1;   // the recorder puts the day back to the start of the morning before each press
+const FACING = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
+// Presses (1 based) of the older replays where cell 196's warm stone at (5,10) points the reference's lead; the acts replays (record-ref-acts.mjs) clear the warm stones, so none is listed there.
+const WARM_STONE = { 'expedition-s1-c196-map.json': [5] };
+const PIN = PART_FROM[1] + 1;  // the recorder puts the day back to the start of the morning before each press
 const ROOT = new URL('../baked/', import.meta.url).pathname;
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -69,14 +74,15 @@ for (const path of process.argv.slice(2)) {
   g.spent = PIN;
   if (realm_start_index(w.realm, doc.start) >= 0) expedition_press(g, w, keys_action(KEY_CONFIRM));
   else set_out_anywhere(g, doc.start);   // a replay set out from a cell that is no start place (the reference allows it): the range line needs a held cell three from the start, and only 195 gives it
-  const tally = { screen: 0, cell: 0, tile: 0, light: 0, seen: 0, walked: 0, bushes: 0, map: 0, been: 0, crossings: 0, nights: 0, label: 0, middle: 0, message: 0 };
-  const skipped = { edge: 0, ring: 0 };
+  const tally = { screen: 0, cell: 0, tile: 0, light: 0, seen: 0, walked: 0, bushes: 0, map: 0, been: 0, crossings: 0, nights: 0, label: 0, facing: 0, middle: 0, message: 0 };
+  const skipped = { edge: 0, ring: 0, warm: 0 };
   const said = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const first = doc.first;
   const start_ok = first.phase === 'map' && g.phase === PHASE_MAP && g.cell === first.pos && first.revCells.join() === cells_of(g.rev).join();
   if (!start_ok) said('set out', -1, 'start', [first.phase, first.pos, first.revCells], [g.phase, g.cell, cells_of(g.rev)]);
   doc.steps.forEach((s, i) => {
     g.spent = s.pre === undefined ? PIN : s.pre;   // a step recorded with `pre` begins one light short of the day's end: the press lets the night pass
+    for (const at of s.inject || []) podw_put(game_place(g, at.cell).pod, at.x, at.y, w.lv[at.cell].ground, HOW_SLAB);   // a pod the recorder laid on the page before this press (record-ref-acts.mjs)
     expedition_press(g, w, keys_action(KEYS[s.key]));
     expedition_status(st, g, w);
     const walking = s.key === 'up' || s.key === 'down' || s.key === 'left' || s.key === 'right';
@@ -99,8 +105,16 @@ for (const path of process.argv.slice(2)) {
     if (s.been.join() === cells_of(g.been).join()) tally.been += 1; else said('been', i, s.key, s.been, cells_of(g.been));
     if (g.crossings === s.crossings) tally.crossings += 1; else said('crossings', i, s.key, s.crossings, g.crossings);
     const land = in_place ? WORD_LAND_NAME[w.realm.land[g.cell]] : '';
-    const label = in_place ? lines_check(st) : lines_check(st);
-    if (label === '' || label === s.ok || !in_place) tally.label += 1; else said('check label', i, s.key, s.ok, label);
+    const label = lines_check(st);
+    // the idle words (rules/idle.mjs) are compared strictly: the replay's fixture has nothing that would make the reference's word another step's
+    const idle_word = /^(Keep still|Turn (north|south|east|west)|Face the pod|Way back: [a-z-]+)$/.test(s.ok);
+    // the replay's fixture takes every set piece but the bushes off the page; the rewrite holds them and says nothing yet where one stands in front (a dew cup, a stone: words of a later step)
+    const piece = in_place && front_has_piece(lv, g.x + DIR_DX[g.facing], g.y + DIR_DY[g.facing]);
+    const warm = (WARM_STONE[path.split('/').pop()] || []).includes(i + 1);   // a press where the reference's lead is made by a warm stone, which the rewrite does not hold
+    if (warm) skipped.warm += 1;
+    if (warm || (idle_word ? (label === s.ok || (label === '' && piece)) : (label === '' || label === s.ok || !in_place))) tally.label += 1; else said('check label', i, s.key, s.ok, label);
+    // the way he faces, a place on (a press that only turns him, or a step that does)
+    if (!in_place || g.facing === FACING[s.dir]) tally.facing += 1; else said('facing', i, s.key, s.dir, g.facing);
     // facing an edge that the rewrite does not hold the land across, the reference says what a step costs and the rewrite says nothing: not compared
     const middle = in_place ? lines_middle(st, land)[0] : '';
     if (!in_place) tally.middle += 1;
@@ -115,7 +129,7 @@ for (const path of process.argv.slice(2)) {
   });
   const n = doc.steps.length;
   const all = Object.values(tally).every((v) => v === n);
-  console.log(`${path}: of ${n} presses, matching the reference on ` + Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') + (all ? '  ALL' : '') + `   (not compared: ${skipped.edge} edge lines, ${skipped.ring} ring lines; left out of the replay: ${doc.skipped_leaving_the_places} presses toward land the rewrite does not hold)`);
+  console.log(`${path}: of ${n} presses, matching the reference on ` + Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') + (all ? '  ALL' : '') + `   (not compared: ${skipped.edge} edge lines, ${skipped.ring} ring lines, ${skipped.warm} labels of a warm stone; left out of the replay: ${doc.skipped_leaving_the_places} presses toward land the rewrite does not hold)`);
 }
 process.exit(failed);
 
@@ -126,6 +140,10 @@ function set_out_anywhere(g, cell) {
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
   game_map_been(g, cell);
+}
+
+function front_has_piece(lv, x, y) {
+  return lv.grid.feats.some((f) => f.x === x && f.y === y && f.kind !== 'b' && f.kind !== 's');
 }
 
 function cells_of(list) {
