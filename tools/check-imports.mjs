@@ -13,6 +13,9 @@ const MAY = {
   main: ALL,
 };
 
+// The one exception of the layer table (DECISIONS.md, step 9c2): the adapter of the old Station reads constants of data/ (record sizes, codes, her names). It is the stand-in for the wire and the old file's shape, never ported.
+const EXCEPT = { 'platform/station-old.mjs': ['data'], 'platform/station-old-in.mjs': ['data'], 'platform/station-old-out.mjs': ['data'] };
+
 function files(dir, out) {
   for (const name of readdirSync(dir)) {
     const path = dir + name;
@@ -42,7 +45,7 @@ for (const path of files(root, [])) {
     if (!m) continue;
     seen += 1;
     const to = layer_of(resolve(dirname(path), m[1]));
-    if (to === from || MAY[from].includes(to)) continue;
+    if (to === from || MAY[from].includes(to) || (EXCEPT[relative(root, path)] || []).includes(to)) continue;
     bad += 1;
     count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
     console.log(`${relative(root, path)}:${i + 1}: ${from} imports ${to} (${m[1]})`);
