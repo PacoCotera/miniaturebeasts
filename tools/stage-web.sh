@@ -12,7 +12,16 @@ rm -rf "$out"
 mkdir -p "$out/src" "$out/baked"
 rsync -a --exclude '*.test.mjs' --exclude 'index.html' "$here/src/" "$out/src/"
 rsync -a "$here/baked/" "$out/baked/"
-# index.html moves up a folder: its script is ./src/main.mjs. The Station's tree (the staged copy with its keys renamed, 9f) is station/prototypes/ beside it; a build that does not carry it names none, so the page asks for none
+# The Station (step 9f, section 4.4 of the step-9 brief): the pin's Station as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/prototypes/
+# beside the page, so it is served at /rewrite/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
+if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
+  stage="$here/.scratch/station-stage"
+  "$here/tools/stage-station.sh" "$stage" >/dev/null
+  mkdir -p "$out/station"
+  rsync -a "$stage/station-ref/prototypes/" "$out/station/prototypes/"
+  printf '%s\n' '<!doctype html><meta charset="utf-8"><title>The Station</title><meta http-equiv="refresh" content="0; url=prototypes/station/"><a href="prototypes/station/">The Station</a>' > "$out/station/index.html"
+fi
+# index.html moves up a folder: its script is ./src/main.mjs. The Station's tree is station/prototypes/ beside it; a build that does not carry it names none, so the page asks for none
 root=""
 if [ -d "$out/station/prototypes" ]; then root="station/prototypes/"; fi
 sed -e 's#\./main.mjs#./src/main.mjs#' -e "s#content=\"\\.\\./station-ref/prototypes/\"#content=\"$root\"#" "$here/src/index.html" > "$out/index.html"

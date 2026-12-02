@@ -27,6 +27,8 @@ printf '{"build":"companion-lvgl","commit":"%s","builtAt":"%s","subject":"%s"}\n
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
 rsync -a --delete --exclude 'measure.*' --exclude 'dist32' "$web/" "$host:$root/releases/$commit.part/"
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
+# the staged Station (tools/stage-web.sh, 9f) reads ../../build.json from its page: that is station/build.json beside station/prototypes/
+if [ -d "$web/station" ]; then rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/station/build.json"; fi
 ssh "$host" "chmod -R a+rX $root/releases/$commit.part && rm -rf $root/releases/$commit && mv -T $root/releases/$commit.part $root/releases/$commit"
 
 rsync -a "$here/tools/rewrite.caddy" "$host:$root/rewrite.caddy.new"
