@@ -7,6 +7,7 @@ import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expediti
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { TIER_RANGE } from '../data/fit.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -179,6 +180,7 @@ function load_screen(rec, g, w, phase) {
   g.phase = phase;
   g.cell = rec.exp_cell;
   g.start_cell = rec.exp_start;
+  g.range = rec.exp_range > 0 ? rec.exp_range : TIER_RANGE[1];   // a record that never had a range (an old one) plays at the first tier's
   g.last_dir = rec.play_last_dir;
   const slot = world_slot(w, rec.exp_cell);
   g.slot = slot;   // on the reach view too: the place he stands on is the one a night's turn reaches
@@ -432,6 +434,7 @@ export function restore_write(rec, g, w) {
   rec.afoot = g.phase === PHASE_PLACE ? AFOOT_YES : AFOOT_NO;
   rec.exp_cell = g.phase === PHASE_START ? rec.exp_cell : g.cell;
   rec.exp_start = g.phase === PHASE_START ? rec.exp_start : g.start_cell;
+  rec.exp_range = g.phase === PHASE_START ? rec.exp_range : g.range;
   rec.exp_x = g.x;
   rec.exp_y = g.y;
   rec.exp_facing = g.facing;

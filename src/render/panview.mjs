@@ -53,14 +53,14 @@ function put(out, src, x, y, pic_w, pic_h, inside) {
 }
 
 // The place next door at (dx, dy) cells, drawn where it lies beside the place (the view's corner at (x, y) in the place's picture) and put in out outside the place's picture.
-function next_draw(out, w, set, sc, x, y, s, places, dx, dy, tiles) {
+function next_draw(out, w, set, sc, x, y, s, places, dx, dy, tiles, held) {
   const tx = dx * tiles.w;
   const ty = dy * tiles.h;
   const cx = x - tx * TILE;
   const cy = y - ty * TILE;
   if (cx >= places[s].w * TILE || cx + VIEW_W <= 0 || cy >= places[s].h * TILE || cy + VIEW_H <= 0) return;
   world_fill(scratch, places[s], set);
-  neighbour_draw(next_view, scratch, set, { x: cx, y: cy }, sc, tx, ty);
+  neighbour_draw(next_view, scratch, set, { x: cx, y: cy }, sc, tx, ty, held.lv[s]);   // the neighbour's own lists in force drop its decor
   put(out, next_view, x, y, w.pic_w, w.pic_h, 0);
 }
 
@@ -75,7 +75,7 @@ export function panview_draw(out, w, set, art, cam, dir, frac, sc, held, places,
   fog_fill(out, realm);
   for (let k = 0; k < ring.length; k++) {
     const s = next_slot(g, held, places, slot, ring[k][0], ring[k][1]);
-    if (s >= 0) next_draw(out, w, set, sc, at.x, at.y, s, places, ring[k][0], ring[k][1], tiles);
+    if (s >= 0) next_draw(out, w, set, sc, at.x, at.y, s, places, ring[k][0], ring[k][1], tiles, held);
   }
   put(out, place_view, at.x, at.y, w.pic_w, w.pic_h, 1);
 }

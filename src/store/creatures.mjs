@@ -56,6 +56,7 @@ export function creatures_load(place, sprites, rec) {
   const grid = place.grid;
   const cw = {
     seed: rec.seed, cell: row.cell, ways: Uint8Array.from(row.ways),   // 1 for each of the grid's openings that is not closed in the bake (rules/lines.mjs reads the closed ones)
+    sides: Uint8Array.from(row.sides || [0, 0, 0, 0]),   // the kind of each side N, S, W, E with every neighbour in range (docs/place-format.md: 0 open); a manifest of land f901589-1 has none, so all open
     prop_n: 0, prop_fam: new Uint8Array(PROP_FAM_MAX), prop_x: new Int16Array(PROP_FAM_MAX), prop_y: new Int16Array(PROP_FAM_MAX), prop_hollow: new Uint8Array(PROP_FAM_MAX),
     start_n: 0, start_x: new Int16Array(START_MAX), start_y: new Int16Array(START_MAX),
     loika_n: 0, loika_id: new Int16Array(CR_MAX),

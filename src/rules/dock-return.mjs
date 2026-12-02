@@ -66,7 +66,7 @@ function dist2(x, y, ex, ey) {
 
 // The free pod slot of the place nearest where he came in (the first of equals), or -1: the reference's findSlotFor.
 function slot_spot(g, lv, ex, ey) {
-  const slots = lv.grid.pod_slots;
+  const slots = lv.pod_slots;   // the pod slots in force for the fit of the sides shut now
   let best = -1;
   let best_d = 0;
   for (let i = 0; slots && i < slots.length; i++) {

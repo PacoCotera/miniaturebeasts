@@ -21,7 +21,6 @@ test('the baked realm loads whole, with the first start\'s places and the cells 
   assert.equal(r.err, REALM_OK);
   assert.equal(r.realm.start_n, 5);
   assert.deepEqual(Array.from(r.realm.start_cell.subarray(0, 5)), [29, 196, 72, 31, 316]);
-  assert.equal(r.realm.range, 2);
   const at = realm_start_index(r.realm, 196);
   assert.equal(at, 1);
   assert.equal(r.realm.reach_n[at], 15);
@@ -67,7 +66,7 @@ test('the start map and the reach view draw into the view: every number is a col
   map_draw(view, r, g, art);
   assert.ok(view.every((v) => v < 48));
   assert.ok(view.includes(r.col_orange));
-  game_set_out(g, 196);
+  game_set_out(g, 196, 2);
   game_set_cell(g, 196, -1);
   game_set_phase(g, PHASE_MAP);
   game_map_reveal(g, 196);

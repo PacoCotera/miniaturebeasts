@@ -4,6 +4,7 @@
 //   cells_of_save(record)                  the cells a save stands in, has been in or can reach (as tools/bake-save.mjs chooses them)
 import { readFileSync, existsSync } from 'node:fs';
 import { set_files } from './set-files.mjs';
+import { SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).pathname;
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -25,7 +26,21 @@ export function cells_of_save(r, cap = PLACES_CAP) {
   return new Set(all.slice(0, cap));
 }
 
+// The land of the current version (baked/land/<SET_LAND_VERSION>/seeds/<seed>/: every cell of the 48 playtest seeds, with the fits and the sides) when it holds the seed: the places of `only`, in cell order.
+function land_files(seed, only) {
+  const dir = BAKED + 'land/' + SET_LAND_VERSION + '/seeds/' + seed + '/';
+  if (!existsSync(dir + 'creatures.json')) return null;
+  const creatures = json(dir + 'creatures.json');
+  const ids = Object.keys(creatures.places).filter((id) => !only || only.has(creatures.places[id].cell)).sort((a, b) => creatures.places[a].cell - creatures.places[b].cell);
+  return {
+    realm: json(dir + 'realm.json'), creatures: creatures, places: ids.map((id) => json(dir + 'places/' + id + '.json')),
+    blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: json(BAKED + 'tiles/ninja-test.json').sprites,
+  };
+}
+
 export function set_files_at(seed, root, only) {
+  const land = only ? land_files(seed, only) : null;
+  if (land) return land;
   const base = root || SCRATCH_SEEDS;
   if (seed === 1 || existsSync(BAKED + 'seeds/' + seed + '/index.json') || !existsSync(base + seed + '/index.json')) return set_files(seed);
   const dir = base + seed + '/';

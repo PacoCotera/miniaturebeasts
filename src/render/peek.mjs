@@ -161,7 +161,7 @@ function place_peek(view, set, g, place, lv, cell, x, y, Tp, k) {
   const py1 = source_at(o.j1 - 1, Tp);
   for (let cy = source_at(o.j0, Tp); cy <= py1; cy += VIEW_H) {
     for (let cx = source_at(o.i0, Tp); cx <= px1; cx += VIEW_W) {
-      ground_draw(chunk, place, set, cx, cy);
+      ground_draw(chunk, place, lv, set, cx, cy);
       chunk_things(set, cx, cy);
       chunk_copy(view, o, cx, cy);
     }

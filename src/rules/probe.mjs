@@ -1,6 +1,6 @@
 // What the Probe screen says (the reference's drawProbe), as plain numbers: the Shield, the reach grid, the hold, the Energy, the price of the next tier, the signs met and the field guide. Reads the game and the
 // realm; writes only the caller's own record (made once with probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it.
-// Mid-expedition the Probe is as it set out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (rules/map.mjs reads the realm's range, the hold has two
+// Mid-expedition the Probe is as it set out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the range is the tier's, set at set-out: game_range; the hold has two
 // places): the screen shows what the rewrite plays, and the tier word is the Station's.
 import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
@@ -9,6 +9,8 @@ import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN } 
 import { TILE_FLAG, TILE_COUNT } from '../data/probe-tiles.mjs';
 import { dock_on_exp } from './dock.mjs';
 import { realm_start_index } from '../state/realm.mjs';
+import { game_range } from '../state/game.mjs';
+import { TIER_RANGE } from '../data/fit.mjs';
 
 export function probe_new() {
   return {
@@ -30,7 +32,8 @@ function tier_of(g) {
 // The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has explored (been there and walked a place there). With no expedition the whole
 // square is hollow.
 function grid_fill(out, g, realm, ex) {
-  const side = realm.range * 2 + 1;
+  const range = ex ? game_range(g) : TIER_RANGE[out.tier];   // under way, the range he set out with; else the Probe's tier's
+  const side = range * 2 + 1;
   out.side = side;
   out.dot.fill(0);
   out.total = 0;
@@ -42,8 +45,8 @@ function grid_fill(out, g, realm, ex) {
   }
   const at = realm_start_index(realm, g.start_cell);
   if (at < 0) return;
-  const sx = (g.start_cell % MAP_W) - realm.range;
-  const sy = ((g.start_cell / MAP_W) | 0) - realm.range;
+  const sx = (g.start_cell % MAP_W) - range;
+  const sy = ((g.start_cell / MAP_W) | 0) - range;
   const base = at * REACH_MAX;
   for (let k = 0; k < realm.reach_n[at]; k++) {
     const cell = realm.reach[base + k];

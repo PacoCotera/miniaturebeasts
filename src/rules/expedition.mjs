@@ -29,6 +29,8 @@ import { creatures_arrive } from './creatures.mjs';
 import { turn_arrive } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { lines_apply } from './lines.mjs';
+import { fit_enter } from './fit.mjs';
+import { TIER_RANGE } from '../data/fit.mjs';
 
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground, down the north's, left the east's, right the west's (grid.comp_side: north, south, west, east)
 
@@ -91,6 +93,7 @@ function entry_point(lv, dir) {
 function arrive(g, w, x, y, dir) {
   const slot = world_slot(w, g.cell);
   game_set_cell(g, g.cell, slot);
+  fit_enter(g, w, slot);
   lines_apply(g, w, slot);
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, x, y);
@@ -112,8 +115,8 @@ function set_out(g, w) {
   const realm = w.realm;
   const cell = g.cursor;
   if (realm_start_index(realm, cell) < 0 || world_slot(w, cell) < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
-  game_set_out(g, cell);
   dock_expedition_out(g);   // the Probe's plates and tier as they stand
+  game_set_out(g, cell, TIER_RANGE[g.dock.tier]);   // the range is the tier's (the reference's startExpedition)
   game_set_cell(g, cell, world_slot(w, cell));
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
@@ -126,6 +129,7 @@ function go_in(g, w) {
   const slot = world_slot(w, g.cell);
   if (slot < 0) { game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
   game_set_cell(g, g.cell, slot);
+  fit_enter(g, w, slot);   // the place is laid for the sides shut now before the entry point is chosen on it
   lines_apply(g, w, slot);
   const at = entry_point(w.lv[slot], g.last_dir);
   arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP);

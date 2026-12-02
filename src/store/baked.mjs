@@ -1,6 +1,8 @@
 // The reader of baked places and tile sets (docs/place-format.md). The bytes come in from the caller (the platform reads files, a test reads them from disk);
 // nothing here touches a file or the page. Plain records and typed arrays; a bad file comes back as an error code, not a throw.
 
+import { FIT_SETS, FIT_MAX } from '../data/fit.mjs';
+
 export const BAKED_FORMAT = 1;
 
 export const BAKED_OK = 0;
@@ -29,12 +31,14 @@ export function baked_place_load(rec) {
   const g = rec.grid, p = rec.place, n = g.w * g.h, pn = p.w * p.h;
   for (let i = 0; i < GRID_BYTES.length; i++) if (!g[GRID_BYTES[i]] || g[GRID_BYTES[i]].length !== n) { out.err = BAKED_ERR_SIZE; return out; }
   if (p.terrain.length !== pn || p.rimSteps.length !== pn) { out.err = BAKED_ERR_SIZE; return out; }
+  if (g.fits !== undefined && (!g.fits.by || g.fits.by.length !== FIT_SETS || !g.fits.list || g.fits.list.length >= FIT_MAX)) { out.err = BAKED_ERR_SIZE; return out; }   // land f901589-2 and after; an older place has none
   const layer_n = (p.w + 1) * (p.h + 1);
   for (let i = 0; i < p.ground.length; i++) if (p.ground[i].tiles.length !== layer_n) { out.err = BAKED_ERR_SIZE; return out; }
 
   const grid = { w: g.w, h: g.h, name: g.name, spawn_x: g.spawnPt.x, spawn_y: g.spawnPt.y, main_comp: g.mainComp, openings: g.openings, spawns: g.spawns, feats: g.feats, stamps: g.stamps,
     strikes: g.strikes, signs: g.signs, traces: g.traces, find_slots: g.findSlots, pod_slots: g.podSlots,
     comp_side: Uint8Array.from([g.compOfSide.N ?? g.mainComp, g.compOfSide.S ?? g.mainComp, g.compOfSide.W ?? g.mainComp, g.compOfSide.E ?? g.mainComp]) };   // step 3: the ground a way in by each side leads to (north, south, west, east)
+  grid.fits = g.fits === undefined ? null : { by: bytes_of(g.fits.by), list: g.fits.list };   // the layout for each set of shut sides (docs/layout-fit.md); null reads as one fit, the grid's own
   for (let i = 0; i < GRID_BYTES.length; i++) grid[GRID_BYTES[i]] = bytes_of(g[GRID_BYTES[i]]);
   grid.raised = g.raised && g.raised.length === n ? bytes_of(g.raised) : new Uint8Array(n);   // raised land: a place baked before step 4 has none
   const ground = [];

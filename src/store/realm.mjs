@@ -17,7 +17,7 @@ export function realm_load(rec) {
     seed: rec.seed,
     loika_rank: new Int16Array(ID_MAX).fill(-1),   // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     land: Uint8Array.from(rec.land), pass: Uint8Array.from(rec.pass), island: Uint8Array.from(rec.island), water: Uint8Array.from(rec.water),
-    blocks: Uint8Array.from(rec.blocks), fade: Uint8Array.from(rec.fade), range: rec.range,
+    blocks: Uint8Array.from(rec.blocks), fade: Uint8Array.from(rec.fade),
     start_n: rec.start_places.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1), reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),
     col_ink: rec.colours.ink, col_night: rec.colours.night, col_void: rec.colours.void, col_sea: rec.colours.sea, col_slate: rec.colours.slate, col_bone: rec.colours.bone,
     col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white, col_stone: rec.colours.stone,

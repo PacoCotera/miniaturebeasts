@@ -6,6 +6,7 @@
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { MAP_W, MAP_H, MAP_CELL_PX, MAP_X, MAP_Y, REACH_CELL_PX, PHASE_START } from '../data/expedition.mjs';
 import { blit_raw } from './blit.mjs';
+import { game_range } from '../state/game.mjs';
 
 const BAR_TOP = 32;                   // the view's top on the screen: the map's own coordinates are the page's, from the screen's top
 const START_RING = 1;                 // the start map shows the cell of each light and one ring round it
@@ -95,13 +96,14 @@ function pawn_index(dir) {
 // The reach view: the square of cells round the start, each pixel by the fog state of its cell, the start's marks, the pawn on his cell
 // inside orange corner marks.
 function reach_draw(view, realm, g, art) {
-  const n = realm.range * 2 + 1;
-  const cs = REACH_CELL_PX;
+  const range = game_range(g);
+  const n = range * 2 + 1;
+  const cs = Math.min(REACH_CELL_PX, (VIEW_W / n) | 0);   // the 5 cells of the first tier at 72 px; the 9 of the second tier's range are narrowed to fit the view
   const size = n * cs;
   const dx = ((VIEW_W - size) / 2) | 0;
   const dy = 4;
-  const sx = g.start_cell % MAP_W - realm.range;
-  const sy = ((g.start_cell / MAP_W) | 0) - realm.range;
+  const sx = g.start_cell % MAP_W - range;
+  const sy = ((g.start_cell / MAP_W) | 0) - range;
   rect_fill(view, 0, 0, VIEW_W, VIEW_H, realm.col_ink);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

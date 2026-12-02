@@ -69,8 +69,8 @@ function target_next(g, w, lv) {
 function front_plain(g, lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(g, lv, x, y);
-  for (let i = 0; i < grid.feats.length; i++) {
-    if (grid.feats[i].x === x && grid.feats[i].y === y && grid.feats[i].kind !== 'b' && grid.feats[i].kind !== 's') return 0;
+  for (let i = 0; i < lv.other.length; i++) {   // the pieces the level does not hold as bush or slab, in the fit's own places
+    if (lv.other[i].x === x && lv.other[i].y === y) return 0;
   }
   const t = grid.tiles[y * grid.w + x];
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;

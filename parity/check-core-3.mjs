@@ -111,7 +111,7 @@ process.exit(failed);
 
 // What the check button on the start map does (rules/expedition.mjs set_out), without asking whether the cell is a start place.
 function set_out_anywhere(g, cell) {
-  game_set_out(g, cell);
+  game_set_out(g, cell, 2);   // the first tier's range, which the reference's set-out had
   game_set_cell(g, cell, g.slot);
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);

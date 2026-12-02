@@ -7,7 +7,7 @@ import { resume_land } from './resume.mjs';
 import { walk_check } from './walk.mjs';
 import { seen_walk_lift, seen_is_seen } from './seen.mjs';
 import { edge_side_open, edge_landing } from './edge.mjs';
-import { game_new, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place } from '../state/game.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
@@ -28,11 +28,10 @@ function make_world(cell, ways, feats, range) {
   };
   const lv = level_make(grid, blocked);
   lv.cw = { ways: Uint8Array.from([ways]) };
-  const realm = { range: range };
-  const w = world_new(realm);
+  const w = world_new({});
   world_add(w, cell, lv, 'meadow');
   const g = game_new();
-  g.start_cell = cell;
+  game_set_out(g, cell, range);
   game_set_cell(g, cell, cell);
   return { g: g, w: w, lv: lv };
 }

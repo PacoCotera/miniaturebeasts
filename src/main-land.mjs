@@ -3,6 +3,7 @@
 // the game, and the key is pressed again once the place is in (land_key_held). A file that does not come puts up the failure screen. The page keeps what it fetched for the session.
 import { land_need, land_missing } from './store/land.mjs';
 import { land_fetch } from './main-load.mjs';
+import { fit_added } from './rules/fit.mjs';
 import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
 
 let set = null;          // the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs)
@@ -28,7 +29,12 @@ function gap(sides) {
 function pull(mine) {
   const cells = gap();
   if (cells.length === 0) { task = null; return; }
-  task = land_fetch(mine, cells).then(() => settle(mine, null), (e) => settle(mine, e));
+  task = land_fetch(mine, cells).then(() => { added(mine, cells); settle(mine, null); }, (e) => settle(mine, e));
+}
+
+// The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is fitted before he comes to it.
+function added(mine, cells) {
+  if (mine === set) fit_added(hooks.game(), set.world, cells);
 }
 
 // A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up for puts up the failure screen.

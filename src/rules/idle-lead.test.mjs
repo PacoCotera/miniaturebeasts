@@ -36,7 +36,7 @@ function play(name, at) {
   game_set_cursor(g, doc.start);
   g.spent = PIN;
   if (realm_start_index(w.realm, doc.start) >= 0) expedition_press(g, w, keys_action(KEY_CONFIRM));
-  else { game_set_out(g, doc.start); game_set_cell(g, doc.start, g.slot); game_set_phase(g, 1); map_reveal_square(g, doc.start, 1); game_map_been(g, doc.start); }
+  else { game_set_out(g, doc.start, 3); game_set_cell(g, doc.start, g.slot); game_set_phase(g, 1); map_reveal_square(g, doc.start, 1); game_map_been(g, doc.start); }
   doc.steps.forEach((s, i) => {
     g.spent = s.pre === undefined ? PIN : s.pre;
     for (const p of s.inject || []) podw_put(game_place(g, p.cell).pod, p.x, p.y, w.lv[p.cell].ground, HOW_SLAB);
@@ -99,7 +99,7 @@ function realm_made(reach) {
 // The game in the place of cell `cell` after `calls` Calls, set out from 100, having been in the cells of `been`.
 function game_in(cell, calls, been) {
   const g = game_new();
-  game_set_out(g, 100);
+  game_set_out(g, 100, 3);
   game_set_cell(g, cell, cell);
   game_set_phase(g, PHASE_PLACE);
   for (const c of been) game_map_been(g, c);
@@ -130,7 +130,7 @@ test('a start that is no start place of the realm gives no lead', () => {
   world_add(w, 100, place(12, 12, [OPEN_E]), 'meadow');
   world_add(w, 101, place(12, 12, []), 'meadow');
   const g = game_in(100, 1, [100]);
-  game_set_out(g, 5);
+  game_set_out(g, 5, 3);
   assert.equal(idle_lead(g, w, w.lv[100]), 0);
 });
 
@@ -153,7 +153,7 @@ test('an opening on the map\'s edge, off the map, leads nowhere', () => {
   w.realm.start_cell[0] = 0;
   world_add(w, 0, place(12, 12, [OPEN_N, OPEN_W]), 'meadow');
   const g = game_in(0, 1, [0]);
-  game_set_out(g, 0);
+  game_set_out(g, 0, 3);
   assert.equal(idle_lead(g, w, w.lv[0]), 0);
 });
 

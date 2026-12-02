@@ -7,7 +7,7 @@ import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN } from '../data/probe.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { MAP_W, REACH_MAX, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
-import { game_new } from '../state/game.mjs';
+import { game_new, game_set_out } from '../state/game.mjs';
 
 const START = 5 * MAP_W + 5;
 
@@ -33,7 +33,7 @@ test('between expeditions the whole square is hollow and the Station\'s tier is 
 test('on the map the cell he stands on is framed and a cell he walked a place in is filled', () => {
   const g = game_new();
   g.phase = PHASE_MAP;
-  g.start_cell = START;
+  game_set_out(g, START, 2);
   g.cell = START + 1;
   g.been[START] = 1;
   g.place[START].walked = 1;

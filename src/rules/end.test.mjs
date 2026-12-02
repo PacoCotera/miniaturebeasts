@@ -21,7 +21,7 @@ function started() {
   const w = world_new({ start_n: 0, start_cell: new Int16Array(8), reach: new Int16Array(200), reach_n: new Uint8Array(8) });
   world_add(w, 100, level_make(grid, Uint8Array.from([0, 1])), 'rock');
   const g = game_new();
-  game_set_out(g, 100);
+  game_set_out(g, 100, 2);
   game_set_cell(g, 100, 100);
   game_set_phase(g, PHASE_PLACE);
   return { g, w };

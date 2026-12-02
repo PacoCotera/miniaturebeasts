@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { edge_side_open } from './edge.mjs';
-import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
+import { game_new, game_set_range, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { level_make } from '../store/level.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
@@ -25,7 +25,7 @@ function cells_of(list) {
 
 // The reference's set-out on cell `cell`: the game on the map there, the 3 x 3 square lifted, the cell been.
 function set_out(g, cell) {
-  game_set_out(g, cell);
+  game_set_out(g, cell, 2);   // the first tier's range
   game_set_cell(g, cell, g.slot);
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
@@ -137,14 +137,14 @@ test('a sweep is the 5 x 5 square round the cell', () => {
 test('in range: a cell within the range of the start, on the larger of the two distances, and not one cell past it', () => {
   const g = game_new();
   const realm = realm_made();
-  g.start_cell = 10 * MAP_W + 10;
+  game_set_out(g, 10 * MAP_W + 10, 2);
   assert.equal(map_in_range(g, realm, g.start_cell), 1);
   assert.equal(map_in_range(g, realm, 12 * MAP_W + 12), 1);   // the corner of the square of two
   assert.equal(map_in_range(g, realm, 8 * MAP_W + 9), 1);
   assert.equal(map_in_range(g, realm, 10 * MAP_W + 13), 0);   // three along the row
   assert.equal(map_in_range(g, realm, 13 * MAP_W + 10), 0);
   assert.equal(map_in_range(g, realm, 13 * MAP_W + 13), 0);
-  realm.range = 0;
+  game_set_range(g, 0);
   assert.equal(map_in_range(g, realm, g.start_cell), 1);
   assert.equal(map_in_range(g, realm, g.start_cell + 1), 0);
 });

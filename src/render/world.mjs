@@ -324,9 +324,9 @@ function over_draw(view, art, cam, sc) {
 
 // A place next door in the edge peek, its picture lying at (tx, ty) tiles from the explorer's place's picture, seen by the camera cam of its own picture: the ground, the place's veil mask read there, the lamp, and
 // its props and crowns on the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground and the props of a neighbour alone).
-export function neighbour_draw(view, w, set, cam, sc, tx, ty) {
+export function neighbour_draw(view, w, set, cam, sc, tx, ty, lv) {
   const L = sc.light;
-  ground_draw(view, w.place, set, cam.x, cam.y);
+  ground_draw(view, w.place, lv, set, cam.x, cam.y);
   veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots, tx, ty);
   light_lamp(view, L, cam.x, cam.y, (sc.g.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.g.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
   for (let n = 0; n < w.prop_n; n++) {
@@ -346,7 +346,7 @@ export function world_draw(view, w, set, art, cam, sc) {
   const L = sc.light;
   cut.cx = (sc.g.x + APRON) * TILE + (TILE >> 1);
   cut.cy = (sc.g.y + APRON) * TILE + (TILE >> 1);
-  ground_draw(view, w.place, set, cam.x, cam.y);
+  ground_draw(view, w.place, sc.lv, set, cam.x, cam.y);
   veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, L.ground, L.veil, L.dots);
   light_lamp(view, L, cam.x, cam.y, cut.cx, cut.cy);
   sprites_draw(view, w, set, art, cam, sc);

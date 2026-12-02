@@ -11,6 +11,7 @@ import { expedition_start } from './expedition.mjs';
 import { creatures_arrive } from './creatures.mjs';
 import { pods_settle } from './pods.mjs';
 import { lines_apply } from './lines.mjs';
+import { fit_load } from './fit.mjs';
 import { tile_taken } from './night.mjs';
 import { names_order, names_replay } from './loika-names.mjs';
 import { night_names_set } from '../state/night.mjs';
@@ -65,6 +66,7 @@ export function resume_open(rec, g, w) {
   night_names_set(g.night, w.realm.loika_rank, order);   // before the load: who was met is named again from the seed and the order met, as the reference's load does
   const err = restore_load(rec, g, w);
   if (err !== SAVE_OK) return err;
+  fit_load(g, w);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces
   names_replay(g.night);
   if (g.phase === PHASE_START && g.cursor < 0) expedition_start(g, w);
   if (rec.play_on === 0) make_old_places(g, w);

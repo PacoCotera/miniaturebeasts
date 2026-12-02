@@ -65,6 +65,7 @@ export function game_new() {
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
+    range: 0,                     // writer: game_set_out, game_set_range. The Probe's range of this expedition in cells (the reference's ex.range); read through game_range.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
     crossings: 0,                 // writer: game_count_crossing
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped from cell to cell (the reference's ex.lastDir); -1 before any.
@@ -204,8 +205,19 @@ export function game_set_cell(g, cell, slot) {
   g.slot = slot;
 }
 
-export function game_set_out(g, cell) {
+export function game_set_out(g, cell, range) {
   g.start_cell = cell;
+  g.range = range;
+}
+
+// The Probe's range as the record is read from a save (restore.mjs).
+export function game_set_range(g, range) {
+  g.range = range;
+}
+
+// The Probe's range of the expedition, in cells: the one query every rule, the map and the land fetch read.
+export function game_range(g) {
+  return g.range;
 }
 
 // The lead pinned for the place `cell` after `calls` Calls, with `pods` lying in all places and `held` in the Case; way 0 lets go of it.

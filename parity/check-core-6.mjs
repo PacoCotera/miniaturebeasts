@@ -114,7 +114,7 @@ for (const path of replays) {
   if (doc.end) {   // step 7: the walk ends where it began, by the page's own menu: the hold as the reference had it, then what End does with it
     const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
     world_add(w, doc.cell, lv, land);
-    game_set_out(g, doc.cell);
+    game_set_out(g, doc.cell, 2);   // the first tier's range
     game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);
     game_set_entered(g, doc.cell);
