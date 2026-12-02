@@ -10,7 +10,7 @@ import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_cr_ease_set } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
@@ -150,6 +150,20 @@ test('a second pod at her bed: hers closes on the free tile beside it', () => {
   assert.equal(game_here(g).pod.n, 2);
   assert.notDeepEqual([game_here(g).pod.x[1], game_here(g).pod.y[1]], [game_here(g).pod.x[0], game_here(g).pod.y[0]]);
   assert.deepEqual([game_here(g).pod.bx[1], game_here(g).pod.by[1]], [game_here(g).pod.x[1], game_here(g).pod.y[1]]);   // her bed is where her pod lies
+});
+
+test('a fed Loika whose ease is up at nightfall is not closed into her pod: only he wakes her', () => {
+  const { g, lv } = world();
+  const i = stand_beside(g, game_here(g).cr_id[0]);
+  const id = game_here(g).cr_id[i];
+  fed(g, id);
+  game_cr_ease_set(g, i, 1, 0);
+  night_fall(g, lv, 50);
+  assert.equal(game_here(g).pod.n, 0);
+  assert.equal(game_here(g).cr_n, 4);
+  game_cr_ease_set(g, i, 0, 0);
+  night_fall(g, lv, 50);
+  assert.equal(game_here(g).pod.n, 1);
 });
 
 test('first light: her pod on the ground opens and she stands on its tile; a pod moved off her bed says so; her routine starts with the next action', () => {

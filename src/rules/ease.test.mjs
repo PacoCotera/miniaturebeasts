@@ -1,0 +1,258 @@
+// Unit tests of rules/ease.mjs: the carry table, sight, the stay, the ease's ticks, the writers called from creatures_tick (a creeping step, a walking step, a Call, a fed Loika, fruit in the hand), her bolt and
+// its end, the sleeper, and the night's close. Made-up open places (no baked land). Run: node --test src/rules/ease.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ease_env_fill, ease_carry, ease_los, ease_heard, ease_stay_at, ease_stay_left, ease_tick, ease_wary_row, ease_gone_step,
+} from './ease.mjs';
+import { creatures_tick } from './creatures.mjs';
+import { habit_ease } from './habit.mjs';
+import { wind_at } from './wind.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, game_cr_go, game_here, game_set_carry } from '../state/game.mjs';
+import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
+import { level_make } from '../store/level.mjs';
+import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
+import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
+import { DAY_PLAYED } from '../data/habit.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+function field(w, h, tiles) {
+  const grid = { w, h, tiles: tiles || new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [] };
+  const lv = level_make(grid, blocked);
+  lv.veilable.fill(1);
+  return lv;
+}
+const ID = 8;
+
+// A Loika (wary w) at (5, 5), the explorer at (px, 5), the clock at `spent` (the morning).
+function scene(px, wary = 50, spent = 60, lv = field(20, 16), rt = RT_MORNING) {
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, px, 5);
+  game_light_spend(g, spent);
+  const i = game_cr_add(g, ID, 5, 5, wary, 60, 0);
+  game_cr_go(g, i, rt, 5 * TILE_KEY + 5);
+  return { g, lv, i };
+}
+// A seed whose wind at part 1 of the land of cell 40 blows north: a step to the east or west of her is across it.
+function north_seed() {
+  for (let seed = 1; ; seed++) if (wind_at(seed, 40, 1) === 0) return seed;
+}
+const step = (moved, gait, px, py) => ({ moved, gait, px, py, turned: 0 });
+const ease = (s) => game_here(s.g).cr_ease[s.i];
+
+test('a step carries by its gait: a creep 2 tiles, a walk 4, never under 1; her wariness is a row of the table', () => {
+  const s = scene(9, 50);
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, 0), 2);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, 1), 3);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, -1), 1);
+  assert.equal([0, 33, 34, 66, 67, 100].map(ease_wary_row).join(), '-1,-1,0,0,1,1');
+});
+
+test('the ground the step lands on: tall grass takes a tile off, sand adds one, a prop of grass is cover too', () => {
+  const tiles = new Uint8Array(20 * 16);
+  tiles[5 * 20 + 8] = 1;   // tall grass
+  tiles[5 * 20 + 9] = 4;   // sand
+  const s = scene(9, 50, 60, field(20, 16, tiles));
+  s.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [10], prop_y: [5], prop_fam: [FAM_SWEEPS] };
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 8, 5, GAIT_WALK, 0), 3);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 5);
+  assert.equal(ease_carry(5, 5, 10, 5, GAIT_WALK, 0), 3);
+});
+
+test('the wind: with it blowing from her to the step the carry is a tile less, against it two more, across it as is', () => {
+  const s = scene(9, 50);
+  s.lv.cw = { seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  const wind = wind_at(7, s.g.cell, 1);   // 0 north, 1 east, 2 south, 3 west
+  ease_env_fill(s.g, s.lv, 1);
+  const along = [[5, 4], [6, 5], [5, 6], [4, 5]][wind];
+  const against = [[5, 6], [4, 5], [5, 4], [6, 5]][wind];
+  const across = [[6, 5], [5, 6], [6, 5], [5, 4]][wind];
+  assert.equal(ease_carry(5, 5, along[0], along[1], GAIT_CREEP, 0), 1);
+  assert.equal(ease_carry(5, 5, against[0], against[1], GAIT_CREEP, 0), 4);
+  assert.equal(ease_carry(5, 5, across[0], across[1], GAIT_CREEP, 0), 2);
+});
+
+test('rain takes a tile off the carry and a fog bank two; a cave has neither', () => {
+  const s = scene(9, 50);
+  s.lv.cw = { seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4);
+  s.g.weather.band_on = 1;
+  s.g.weather.d[WD_BAND_X] = 7;   // the band's centre is the column of cell 40 (8)
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 3, 'rain');
+  s.g.weather.bank_on = 1;
+  s.g.weather.bank_at = 0;
+  s.g.weather.d[WD_BANK_X] = 8.5;
+  s.g.weather.d[WD_BANK_Y] = 2.5;
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 1, 'rain and fog: 4 - 1 - 2');
+  s.lv.ground = GROUND_CAVE;
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4, 'a cave has neither');
+});
+
+test('sight is blocked by a prop or a rock on a tile between, never by the two ends', () => {
+  const tiles = new Uint8Array(20 * 16);
+  tiles[5 * 20 + 7] = 7;   // a rock
+  const s = scene(9, 50, 60, field(20, 16, tiles));
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_los(9, 5, 5, 5), 0);
+  assert.equal(ease_los(7, 5, 5, 5), 1, 'the rock is the end of the line');
+  assert.equal(ease_los(9, 8, 5, 8), 1);
+  const p = scene(9, 50);
+  p.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [7], prop_y: [5], prop_fam: [FAM_TREES] };
+  ease_env_fill(p.g, p.lv, 1);
+  assert.equal(ease_los(9, 5, 5, 5), 0);
+  assert.equal(ease_heard(5, 5, 9, 5, GAIT_WALK, 0), 0);
+  assert.equal(ease_heard(5, 5, 8, 6, GAIT_WALK, 0), 1);
+});
+
+test('she hears a step inside the ring (round) and not outside it', () => {
+  const s = scene(9, 50);
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_heard(5, 5, 7, 5, GAIT_CREEP, 0), 1);
+  assert.equal(ease_heard(5, 5, 8, 5, GAIT_CREEP, 0), 0);
+  assert.equal(ease_heard(5, 5, 7, 7, GAIT_CREEP, 0), 0, 'the corner is 2.83 tiles off');
+  assert.equal(ease_heard(5, 5, 8, 5, GAIT_WALK, 0), 1);
+});
+
+test('the stay is 10 less twice the creeping carry, counted down from the light he has stayed', () => {
+  const s = scene(6, 50);
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_stay_at(5, 5, 6, 5, 0), 6);
+  assert.equal(ease_stay_at(5, 5, 6, 5, 1), 4);
+  assert.equal(ease_stay_left(s.g, s.i, 6, 5), 6, 'wary 50 is steady: a creeping carry of 2');
+  assert.equal(ease_stay_left(s.g, s.i, 9, 5), -1, 'further than 2 tiles: no count');
+});
+
+test('her ease: a first heard step is watching, a second a bolt; two quiet actions lower ears up, three lower watching', () => {
+  const s = scene(9);
+  assert.equal(ease_tick(s.g, s.i, 1, 0), EASE_EV_HEARD);
+  assert.equal(ease(s), EASE_WATCH);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_NONE);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_NONE);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_SETTLED);
+  assert.equal(ease(s), EASE_UP);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_NONE);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_SETTLED);
+  assert.equal(ease(s), EASE_GRAZE);
+  assert.equal(ease_tick(s.g, s.i, 1, 0), EASE_EV_HEARD);
+  assert.equal(ease_tick(s.g, s.i, 1, 0), EASE_EV_GONE);
+  assert.equal(ease(s), EASE_GONE);
+  assert.equal(ease_tick(s.g, s.i, 1, 0), EASE_EV_NONE, 'a bolted one is not heard again');
+});
+
+test('a sleeper\'s first heard step only stirs her; after that she is heard as awake', () => {
+  const s = scene(9);
+  assert.equal(ease_tick(s.g, s.i, 1, 1), EASE_EV_STIRRED);
+  assert.equal(ease(s), EASE_UP);
+  assert.equal(ease_tick(s.g, s.i, 1, 1), EASE_EV_HEARD);
+  assert.equal(ease(s), EASE_WATCH);
+});
+
+test('a creeping step into her ring raises her ease from creatures_tick; one outside does not', () => {
+  const near = scene(7);
+  creatures_tick(near.g, near.lv, 0, step(1, GAIT_CREEP, 8, 5));
+  assert.equal(ease(near), EASE_WATCH);
+  assert.equal(habit_ease(near.g, near.i), EASE_WATCH);
+  const far = scene(9);
+  creatures_tick(far.g, far.lv, 0, step(1, GAIT_CREEP, 10, 5));
+  assert.equal(ease(far), EASE_GRAZE);
+  const walk = scene(9);
+  creatures_tick(walk.g, walk.lv, 0, step(1, GAIT_WALK, 10, 5));
+  assert.equal(ease(walk), EASE_WATCH, 'a walking step carries 4 tiles');
+});
+
+test('a Call (no step) runs only the stay: within 2 tiles it counts, the count past the stay is a heard step; beyond 2 tiles the count is reset', () => {
+  const s = scene(6);
+  const none = step(0, 0, 6, 5);
+  for (let k = 0; k < 6; k++) creatures_tick(s.g, s.lv, 0, none);
+  assert.equal(game_here(s.g).cr_crowd[s.i], 6);
+  assert.equal(ease(s), EASE_GRAZE);
+  creatures_tick(s.g, s.lv, 0, none);
+  assert.equal(ease(s), EASE_WATCH, 'the seventh light is past the stay');
+  assert.equal(game_here(s.g).cr_crowd[s.i], 0);
+  game_set_pos(s.g, 12, 5);
+  game_here(s.g).cr_crowd[s.i] = 3;
+  creatures_tick(s.g, s.lv, 0, none);
+  assert.equal(game_here(s.g).cr_crowd[s.i], 0);
+});
+
+test('a fed Loika is not heard for his creeping steps or the stay, but a walking step still counts', () => {
+  const a = scene(7);
+  night_fed_add(a.g.night, ID);
+  creatures_tick(a.g, a.lv, 0, step(1, GAIT_CREEP, 8, 5));
+  assert.equal(ease(a), EASE_GRAZE);
+  creatures_tick(a.g, a.lv, 0, step(0, 0, 7, 5));
+  assert.equal(game_here(a.g).cr_crowd[a.i], 0, 'no count for a fed one');
+  creatures_tick(a.g, a.lv, 0, step(1, GAIT_WALK, 8, 5));
+  assert.equal(ease(a), EASE_WATCH);
+});
+
+test('holding fruit, his creeping steps toward her are not heard (nor counted); steps away are', () => {
+  const toward = scene(7);
+  game_set_carry(toward.g, 1);
+  creatures_tick(toward.g, toward.lv, 0, step(1, GAIT_CREEP, 8, 5));
+  assert.equal(ease(toward), EASE_GRAZE);
+  assert.equal(game_here(toward.g).cr_crowd[toward.i], 0);
+  const away = scene(7);
+  game_set_carry(away.g, 1);
+  creatures_tick(away.g, away.lv, 0, step(1, GAIT_CREEP, 6, 5));
+  assert.equal(ease(away), EASE_WATCH);
+});
+
+test('a bolt is kept with its end: a day\'s ends at the next part of day, a night\'s at the next night', () => {
+  const day = scene(7);
+  creatures_tick(day.g, day.lv, 0, step(1, GAIT_WALK, 8, 5));
+  creatures_tick(day.g, day.lv, 0, step(1, GAIT_WALK, 7, 5));
+  const pl = game_here(day.g);
+  assert.equal(pl.cr_ease[day.i], EASE_GONE);
+  assert.equal(pl.cr_gone[day.i], 1);
+  assert.equal(pl.cr_gone_key[day.i], 1, 'made in the morning');
+  ease_gone_step(day.g, day.i, 1);
+  assert.equal(pl.cr_gone[day.i], 1, 'the same part of day: still gone');
+  ease_gone_step(day.g, day.i, 2);   // midday
+  assert.equal(pl.cr_gone[day.i], 0);
+  assert.equal(pl.cr_ease[day.i], EASE_GRAZE);
+  assert.equal(pl.cr_gone_key[day.i], GONE_NONE);
+  const night = scene(7, 50, 560, field(20, 16), RT_NIGHT);
+  creatures_tick(night.g, night.lv, 0, step(1, GAIT_WALK, 8, 5));
+  creatures_tick(night.g, night.lv, 0, step(1, GAIT_WALK, 7, 5));
+  assert.equal(game_here(night.g).cr_gone_key[night.i], GONE_NIGHT_AT + night.g.days);
+  night.g.days += 1;
+  creatures_tick(night.g, night.lv, 0, step(0, 0, 7, 5));
+  assert.equal(game_here(night.g).cr_gone[night.i], 0);
+});
+
+test('a day\'s bolt ends once he has stayed more than 4 tiles off for six actions; nearer resets the count', () => {
+  const s = scene(7);
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 7, 5));
+  game_set_pos(s.g, 12, 5);
+  const pl = game_here(s.g);
+  for (let k = 0; k < GONE_REST - 1; k++) ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone[s.i], 1);
+  assert.equal(pl.cr_gone_rest[s.i], GONE_REST - 1);
+  game_set_pos(s.g, 7, 5);
+  ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone_rest[s.i], 0);
+  game_set_pos(s.g, 12, 5);
+  for (let k = 0; k < GONE_REST; k++) ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone[s.i], 0);
+});
+
+test('a sleeper at her bed whose sleep is recorded is stirred by a first heard step, not watching', () => {
+  const s = scene(7, 50, 560);
+  const pl = game_here(s.g);
+  night_met_add(s.g.night, ID, 1);
+  night_sleep_set(s.g.night, ID, DAY_PLAYED);
+  assert.equal(pl.cr_ease[s.i], 0);
+  assert.equal(ease_tick(s.g, s.i, 1, 1), EASE_EV_STIRRED);
+});

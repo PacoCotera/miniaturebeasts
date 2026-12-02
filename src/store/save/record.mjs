@@ -13,6 +13,7 @@ import { FEAT_MAX } from '../../data/walk.mjs';
 import { WD_N } from '../../data/weather.mjs';
 import { strike_rec_new } from './record-strike.mjs';
 import { habit_rec_new } from './record-habit.mjs';
+import { ease_rec_new } from './record-ease.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
 import {
   SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
@@ -487,6 +488,6 @@ export function save_new() {
     ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
-    ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(), ...habit_rec_new(),
+    ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(), ...habit_rec_new(), ...ease_rec_new(),
   };
 }

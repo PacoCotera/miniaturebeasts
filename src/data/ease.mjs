@@ -1,0 +1,52 @@
+// A wild Loika's ease and hearing: the reference's carry table (data/walk-data.mjs CARRY, G1's numbers as round 4 tested them) and logic/ease.mjs's constants. Plain numbers only, so each line has a C twin.
+
+// Her ease, as the record keeps it (cr_ease).
+export const EASE_GRAZE = 0;     // grazing
+export const EASE_UP = 1;        // ears up
+export const EASE_WATCH = 2;     // watching
+export const EASE_GONE = 3;      // bolted
+
+// The gaits a step is heard at (the carry's first row): a tapped arrow creeps, a held arrow's repeats walk.
+export const GAIT_CREEP = 0;
+export const GAIT_WALK = 1;
+export const CARRY_GAIT = [2, 4];
+
+// The ground the step lands on: cover takes a tile off the carry, open ground adds one.
+export const GROUND_PLAIN = 0;
+export const GROUND_COVER = 1;
+export const GROUND_OPEN = 2;
+export const CARRY_GROUND = [0, -1, 1];
+
+// The wind against the line from her to the step: downwind (from the step to her), across, upwind.
+export const WROW_DOWN = 0;
+export const WROW_ACROSS = 1;
+export const WROW_UP = 2;
+export const CARRY_WIND = [-1, 0, 2];
+export const CARRY_RAIN = -1;
+export const CARRY_FOG = -2;
+export const CARRY_MIN = 1;
+
+// Her wariness (whole percent of the doings): 67 or more is wary (+1), under 34 is calm (-1), else steady.
+export const WARY_HIGH = 67;
+export const WARY_LOW = 34;
+
+// The stay: light a still explorer may stay within 2 tiles, less twice the creeping carry there.
+export const STAY = 10;
+export const STAY_NEAR = 2;
+
+// Her quiet counts: ears up goes to grazing after this many quiet actions in a row, watching to ears up after the second.
+export const QUIET_UP = 2;
+export const QUIET_WATCH = 3;
+
+// What an action of hers did to her ease (the reference's easeTick events).
+export const EASE_EV_NONE = 0;
+export const EASE_EV_HEARD = 1;       // to watching
+export const EASE_EV_GONE = 2;        // a second heard step: she bolts
+export const EASE_EV_SETTLED = 3;     // one step calmer
+export const EASE_EV_STIRRED = 4;     // a sleeper's first heard step
+
+// A bolt ends once he has stayed more than GONE_SAFE tiles off for GONE_REST actions (or at the next part of day, or the next night).
+export const GONE_SAFE = 4;
+export const GONE_REST = 6;
+export const GONE_NONE = -1;     // cr_gone_key: no bolt kept
+export const GONE_NIGHT_AT = 16; // cr_gone_key: a night's bolt is GONE_NIGHT_AT + the night's turn, a day's is the part of day it was made in (0 to 5)

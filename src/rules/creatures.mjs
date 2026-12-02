@@ -1,6 +1,6 @@
 // The wild Loikas of the place keep their haunts and move by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch).
 // On arrival each stands at the haunt her routine keeps at this part of day; after every action that spends light each walks LOIKA_PACE tiles toward the haunt of the part of day it is now.
-// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Not here, later steps': her ease and hearing, her calm and shake habits, her bolts,
+// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika before her habit. Not here, later steps': her alert, watching and fleeing states, her calm and shake habits, her bolt's walk,
 // the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her by the place's spawn areas).
 import {
   CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, LOIKA_PACE, HELD_GREEDY, BED_LIGHT,
@@ -14,7 +14,8 @@ import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from 
 import { sites_walkable, sites_field, sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { night_asleep } from './night.mjs';
-import { habit_tick } from './habit.mjs';
+import { habit_tick, habit_asleep } from './habit.mjs';
+import { ease_env_fill, ease_step, ease_gone_step } from './ease.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
@@ -25,6 +26,7 @@ const DY = [-1, 1, 0, 0];
 const DOINGS = doings_new();
 const HAUNTS = new Int16Array(SLOT_N);
 const FREE_CTX = { g: null, lv: null, self: -1 };
+const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // an action that was no step of his: a Call, a take, a wait
 
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the reference's routinePart; its placement at arrival reads the clock's part).
 export function creatures_rt_part(spent, late_dusk) {
@@ -269,12 +271,18 @@ function creature_action_taken(g, lv, i, rt, turned) {
 
 // Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is. Called after the clock has moved.
 // `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
-export function creatures_tick(g, lv, turned) {
+export function creatures_tick(g, lv, turned, step) {
   const pl = game_here(g);
   const cw = lv.cw;
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
+  const part = turned ? PART_NIGHT : day_part(g.spent);
+  const x = step === undefined ? NO_STEP : step;
+  x.turned = turned;
+  if (pl.cr_n > 0) ease_env_fill(g, lv, part);
   for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_hide[i] === 0) ease_step(g, i, x, habit_asleep(g, i, rt, turned), g.night.fed[pl.cr_id[i]]);   // she hears him first (the reference's easeLoika, before her habit)
     if (creature_action_taken(g, lv, i, rt, turned)) continue;
+    ease_gone_step(g, i, part);
     if (pl.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
     const t = pl.cr_go_tile[i];
     if (t < 0) continue;

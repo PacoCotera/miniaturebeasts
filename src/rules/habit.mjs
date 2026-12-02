@@ -23,10 +23,17 @@ import { seen_line_lift } from './seen.mjs';
 
 const DOINGS = doings_new();
 
-// Her ease: how well she has heard him (0 settled, 1 stirred, 2 or more heard). The rewrite has no ease yet, so it is read as 0 here
-// and nowhere else: the job that builds it changes this one line.
+// Her ease: how well she has heard him (0 settled, 1 stirred, 2 or more heard), the record's own (rules/ease.mjs writes it).
 export function habit_ease(g, i) {
-  return 0;
+  return game_here(g).cr_ease[i];
+}
+
+// Is she a sleeper at her bed (the reference's sleeperOf over isSleeper :1809 habits.mjs): at dusk or night, within 1 of the tile her routine has her at for `rt` and that part's haunt her bed, her sleep recorded today
+// (played, lost or missed), no habit playing, not gone, her ease 1 at most. A sleeper's first heard step only stirs her.
+export function habit_asleep(g, i, rt, turned) {
+  const pl = game_here(g);
+  if (sleep_part(g, turned) === 0 || pl.cr_hide[i] !== 0 || g.night.sleep[pl.cr_id[i]] === 0 || pl.cr_hab[i] !== HAB_NONE || pl.cr_gone[i] !== 0 || pl.cr_ease[i] > 1) return 0;
+  return habit_at_bed(g, i, rt);
 }
 
 // How many actions her tell lasts: 2, one more when she is wary (a half or more), one more when she is steady (drive under 1). In whole
@@ -70,16 +77,20 @@ export function habit_due(g, lv, i, rt, turned) {
   // her wetness, which the rewrite does not keep; its row of HAB_BUILT is 0.
   // Calm (a wary one has come near her) is not built: it needs the other creatures' visitors and their states (c.visitor), which the
   // rewrite does not keep; its row of HAB_BUILT is 0.
-  const pl = game_here(g);
-  const id = pl.cr_id[i];
+  const id = game_here(g).cr_id[i];
   if (g.night.sleep[id] !== 0 || !sleep_part(g, turned)) return HAB_NONE;
+  return habit_at_bed(g, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
+}
+
+// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed (the reference's atBedNow)?
+function habit_at_bed(g, i, rt) {
+  const pl = game_here(g);
   const t = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
-  if (t < 0 || cheb(pl.cr_x[i], pl.cr_y[i], t % TILE_KEY, (t / TILE_KEY) | 0) > 1) return HAB_NONE;
+  if (t < 0 || cheb(pl.cr_x[i], pl.cr_y[i], t % TILE_KEY, (t / TILE_KEY) | 0) > 1) return 0;
   DOINGS.wary = pl.cr_wary[i];
   DOINGS.drive = pl.cr_drive[i];
   DOINGS.late = pl.cr_late[i];
-  if (pl.cr_hs[i * SLOT_N + SLOT_BED] === NO_SITE || haunts_slot(DOINGS, rt) !== SLOT_BED) return HAB_NONE;
-  return HAB_SLEEP;
+  return pl.cr_hs[i * SLOT_N + SLOT_BED] !== NO_SITE && haunts_slot(DOINGS, rt) === SLOT_BED ? 1 : 0;
 }
 
 // His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named, no more than ten tiles away by the

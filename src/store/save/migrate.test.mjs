@@ -165,6 +165,44 @@ test('a record of format 13 is brought to format 14: no habit plays, none record
   assert.equal(r.night_sleep.every((v) => v === 0) && r.night_sleep_got.every((v) => v === 0), true);
 });
 
+test('a record of format 14 is brought to format 15: every Loika at ease, no stay counted; a bolt kept ends by the record\'s clock', () => {
+  const rec0 = save_new();
+  rec0.pl_cr_gone[3] = 1;
+  rec0.lc_gone[1] = 1;
+  rec0.day_spent = 60;
+  rec0.exp_nights = 4;
+  const doc = JSON.parse(codec_write(rec0));
+  for (const k of Object.keys(doc)) if (/^(pl|lc)_cr?_?(ease|quiet|crowd|gone_key|gone_rest)|^lc_(ease|quiet|crowd|gone_key|gone_rest)|^pl_cr_(ease|quiet|crowd|gone_key|gone_rest)/.test(k)) delete doc[k];
+  doc.format = 14;
+  const back = codec_read(JSON.stringify(doc));
+  assert.equal(back.err, SAVE_OK);
+  const r = back.record;
+  assert.equal(r.format, SAVE_FORMAT);
+  assert.equal(r.pl_cr_ease.every((v) => v === 0) && r.pl_cr_quiet.every((v) => v === 0) && r.pl_cr_crowd.every((v) => v === 0), true);
+  assert.equal(r.pl_cr_gone_key[3], 1, 'a day\'s bolt made in the morning');
+  assert.equal(r.lc_gone_key[1], 1);
+  assert.equal(r.pl_cr_gone_key[2], -1, 'no bolt, no key');
+  rec0.day_spent = 560;
+  const night = JSON.parse(codec_write(rec0));
+  for (const k of Object.keys(night)) if (/(ease|quiet|crowd|gone_key|gone_rest)/.test(k)) delete night[k];
+  night.format = 14;
+  assert.equal(codec_read(JSON.stringify(night)).record.pl_cr_gone_key[3], 16 + 4, 'a night\'s bolt ends with the night the record is at');
+});
+
+test('her ease, quiet count, stay count and the end of her bolt survive a write and a read', () => {
+  const rec = save_new();
+  rec.pl_cr_ease[3] = 2;
+  rec.pl_cr_quiet[3] = 1;
+  rec.pl_cr_crowd[3] = 5;
+  rec.pl_cr_gone_key[3] = 20;
+  rec.pl_cr_gone_rest[3] = 4;
+  rec.lc_ease[2] = 3;
+  rec.lc_gone_key[2] = 2;
+  const back = codec_read(codec_write(rec)).record;
+  assert.deepEqual([back.pl_cr_ease[3], back.pl_cr_quiet[3], back.pl_cr_crowd[3], back.pl_cr_gone_key[3], back.pl_cr_gone_rest[3], back.lc_ease[2], back.lc_gone_key[2]], [2, 1, 5, 20, 4, 3, 2]);
+  assert.equal(back.pl_cr_gone_key[0], -1);
+});
+
 test('a habit that plays and the day\'s sleep record survive a write and a read', () => {
   const rec = save_new();
   rec.pl_cr_hab[3] = 1;

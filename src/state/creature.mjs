@@ -25,10 +25,15 @@ export function creature_new() {
     cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
     cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end. Her timer.
     cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
-    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. 1 while she is gone (bolted from her routine).
+    cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted from her routine).
     cr_hab: new Uint8Array(CR_MAX),      // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
     cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
     cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
+    cr_ease: new Uint8Array(CR_MAX),     // writer: game_cr_ease_set, game_cr_back, game_cr_token_ease. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
+    cr_quiet: new Uint8Array(CR_MAX),    // writer: game_cr_ease_set, game_cr_back, game_cr_token_ease. Quiet actions in a row at this ease (it settles after two or three).
+    cr_crowd: new Uint8Array(CR_MAX),    // writer: game_cr_crowd_set, game_cr_back, game_cr_token_ease. Light he has stayed within 2 tiles of her: the stay's count.
+    cr_gone_key: new Int32Array(CR_MAX).fill(-1),   // writer: game_cr_bolt, game_cr_back, game_cr_token_ease. When her bolt ends: the part of day it was made in, or GONE_NIGHT_AT + the night's turn; -1 when none is kept.
+    cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest, game_cr_back, game_cr_token_ease. Actions he has stayed far off since a day's bolt.
   };
 }
 
@@ -53,6 +58,11 @@ function creature_set(p, i, id, x, y, face, wary, drive, late, st, t, hide, gone
   p.cr_hab[i] = 0;
   p.cr_hab_n[i] = 0;
   p.cr_hab_tell[i] = 0;
+  p.cr_ease[i] = 0;
+  p.cr_quiet[i] = 0;
+  p.cr_crowd[i] = 0;
+  p.cr_gone_key[i] = -1;
+  p.cr_gone_rest[i] = 0;
   if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
 }
 
@@ -77,6 +87,11 @@ function creature_copy(p, to, from) {
   p.cr_hab[to] = p.cr_hab[from];
   p.cr_hab_n[to] = p.cr_hab_n[from];
   p.cr_hab_tell[to] = p.cr_hab_tell[from];
+  p.cr_ease[to] = p.cr_ease[from];
+  p.cr_quiet[to] = p.cr_quiet[from];
+  p.cr_crowd[to] = p.cr_crowd[from];
+  p.cr_gone_key[to] = p.cr_gone_key[from];
+  p.cr_gone_rest[to] = p.cr_gone_rest[from];
   for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
 }
 
@@ -101,6 +116,11 @@ export function creature_read(p, i, rec, c) {
   p.cr_hab[i] = rec.pl_cr_hab[c + i];
   p.cr_hab_n[i] = rec.pl_cr_hab_n[c + i];
   p.cr_hab_tell[i] = rec.pl_cr_hab_tell[c + i];
+  p.cr_ease[i] = rec.pl_cr_ease[c + i];
+  p.cr_quiet[i] = rec.pl_cr_quiet[c + i];
+  p.cr_crowd[i] = rec.pl_cr_crowd[c + i];
+  p.cr_gone_key[i] = rec.pl_cr_gone_key[c + i];
+  p.cr_gone_rest[i] = rec.pl_cr_gone_rest[c + i];
   for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
 }
 
@@ -125,6 +145,11 @@ export function creature_write(p, i, rec, c) {
   rec.pl_cr_hab[c + i] = p.cr_hab[i];
   rec.pl_cr_hab_n[c + i] = p.cr_hab_n[i];
   rec.pl_cr_hab_tell[c + i] = p.cr_hab_tell[i];
+  rec.pl_cr_ease[c + i] = p.cr_ease[i];
+  rec.pl_cr_quiet[c + i] = p.cr_quiet[i];
+  rec.pl_cr_crowd[c + i] = p.cr_crowd[i];
+  rec.pl_cr_gone_key[c + i] = p.cr_gone_key[i];
+  rec.pl_cr_gone_rest[c + i] = p.cr_gone_rest[i];
   for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
 }
 
@@ -161,6 +186,16 @@ export function game_cr_token_hab(g, cell, i, hab, n, tell) {
   p.cr_hab[i] = hab;
   p.cr_hab_n[i] = n;
   p.cr_hab_tell[i] = tell;
+}
+
+// The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set for the one the place `cell` lists at i.
+export function game_cr_token_ease(g, cell, i, ease, quiet, crowd, gone_key, gone_rest) {
+  const p = g.place[cell];
+  p.cr_ease[i] = ease;
+  p.cr_quiet[i] = quiet;
+  p.cr_crowd[i] = crowd;
+  p.cr_gone_key[i] = gone_key;
+  p.cr_gone_rest[i] = gone_rest;
 }
 
 // A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a value under -1 is a tile not yet made a site) until the place is first entered
@@ -243,6 +278,43 @@ export function game_cr_hab_end(g, i) {
   p.cr_hab[i] = 0;
   p.cr_hab_n[i] = 0;
   p.cr_hab_tell[i] = 0;
+}
+
+// Her ease and the count of quiet actions at it.
+export function game_cr_ease_set(g, i, ease, quiet) {
+  const p = here(g);
+  p.cr_ease[i] = ease;
+  p.cr_quiet[i] = quiet;
+}
+
+// The stay's count: light he has stayed within 2 tiles of her.
+export function game_cr_crowd_set(g, i, crowd) {
+  here(g).cr_crowd[i] = crowd;
+}
+
+// She bolts: gone, the key says when it ends, no far action counted yet. (Her state and her walk to her next haunt are the ways', later.)
+export function game_cr_bolt(g, i, key) {
+  const p = here(g);
+  p.cr_gone[i] = 1;
+  p.cr_gone_key[i] = key;
+  p.cr_gone_rest[i] = 0;
+}
+
+export function game_cr_bolt_rest(g, i, rest) {
+  here(g).cr_gone_rest[i] = rest;
+}
+
+// At ease again at her routine, wherever the part of day has her (the reference's backToRoutine): not gone, ease 0, idle.
+export function game_cr_back(g, i) {
+  const p = here(g);
+  p.cr_gone[i] = 0;
+  p.cr_gone_key[i] = -1;
+  p.cr_gone_rest[i] = 0;
+  p.cr_ease[i] = 0;
+  p.cr_quiet[i] = 0;
+  p.cr_crowd[i] = 0;
+  p.cr_st[i] = ST_IDLE;
+  p.cr_t[i] = 0;
 }
 
 export function game_act(g) {

@@ -12,7 +12,7 @@ import { BAY } from '../data/cargo.mjs';
 import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
-import { game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_listed, game_set_world } from './game.mjs';
+import { game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed, game_set_world } from './game.mjs';
 import { creature_read, creature_write } from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
@@ -245,6 +245,7 @@ export function restore_tokens(rec, g) {
     const at = game_cr_token(g, rec.lc_cell[t], rec.lc_id[t], rec.lc_x[t], rec.lc_y[t], rec.lc_st[t], rec.lc_t[t], rec.lc_hide[t], rec.lc_face[t], rec.lc_gone[t]);
     if (at < 0) continue;
     game_cr_token_hab(g, rec.lc_cell[t], at, rec.lc_hab[t], rec.lc_hab_n[t], rec.lc_hab_tell[t]);
+    game_cr_token_ease(g, rec.lc_cell[t], at, rec.lc_ease[t], rec.lc_quiet[t], rec.lc_crowd[t], rec.lc_gone_key[t], rec.lc_gone_rest[t]);
     for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, rec.lc_cell[t], at, s, rec.lc_hs_at[t * SLOT_N + s]);
     n += 1;
   }

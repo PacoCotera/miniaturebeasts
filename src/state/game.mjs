@@ -18,7 +18,7 @@ import { weather_new } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
 
-export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_act, game_acts_clear, game_cr_remove, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_token_hab, game_cr_token_hs } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
+export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_act, game_acts_clear, game_cr_remove, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
 export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
 
 // The parts that have their own module, each with its writers there.
@@ -64,6 +64,7 @@ function press_new() {
     moves: 0,                     // writer: game_step_to
     last_why: 0,                  // writer: game_set_why
     carry: 0,                     // writer: game_set_carry. 1 while a fruit is in the hand.
+    gait: 0,                      // writer: game_set_gait. How the next step is made: 0 a tapped arrow creeps, 1 a held arrow's repeat walks (data/ease.mjs GAIT_*). Not saved: the page sets it with each arrow.
     calls: 0,                     // writer: game_count_call
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
@@ -187,6 +188,10 @@ export function game_seen_lift(g, x, y) {
 
 export function game_set_walked(g, walked) {
   game_here(g).walked = walked;
+}
+
+export function game_set_gait(g, gait) {
+  g.gait = gait;
 }
 
 export function game_set_carry(g, carry) {

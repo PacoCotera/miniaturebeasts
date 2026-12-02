@@ -17,6 +17,8 @@ import { stones_act } from './stones.mjs';
 import { night_sleep_clear } from '../state/night.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
+const STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // what his action was, for the creatures' hearing (rules/ease.mjs): whether he stepped, at what gait, from which tile
+
 export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
@@ -24,8 +26,13 @@ export function press_action(g, lv, action, w = null, names = null) {   // w: th
   const days_before = g.days;
   const part_before = day_part(g.spent);
   if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
+  const cell_before = g.cell;
+  STEP.px = g.x;
+  STEP.py = g.y;
   notes_begin(g);
   action_run(g, lv, action, w);
+  STEP.moved = (g.x !== STEP.px || g.y !== STEP.py) && g.cell === cell_before ? 1 : 0;   // a step across the place's edge is the next place's arrival, not a step heard here
+  STEP.gait = g.gait;
   if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, names, part_before);
   if (g.presses !== before) notes_end(g);
 }
@@ -48,7 +55,7 @@ function act_turn(g, lv, night, w, names, part_before) {
   if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again, before the strike and the creatures (the count and the bank are set by day_spend already)
   strike_land_place(g, lv);
   if (lv.cw) {
-    creatures_tick(g, lv, night);
+    creatures_tick(g, lv, night, STEP);
     if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
   }
   if (night) night_sleep_clear(g.night);   // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does not start again in the night that ends

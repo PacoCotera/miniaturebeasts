@@ -1,7 +1,7 @@
 // The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines). A Loika fed from the hand today is, at nightfall, a pod where she stands: her token gives way to her pod on
 // that tile, and she is out of the place's creatures. At first light a pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end.
 // Her pod is one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/; events and notes out.
-// Not here, later steps': her ease (running or a Call in her hearing wakes her: here she is never woken), and the bedding-down habit before it.
+// Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease up at nightfall is not closed into her pod.
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
@@ -117,7 +117,7 @@ export function night_fall(g, lv, until) {
     if (night_asleep(g, id) || g.night.name_no[id] === 0) continue;   // the reference: a fed Loika without a name (S.named) is not closed, and not counted
     fed += 1;
     const i = creature_of(g, id);
-    if (i < 0) continue;
+    if (i < 0 || pl.cr_ease[i] >= 1) continue;   // only he wakes her (running, a Call in her hearing): a Loika with her ease up is not closed into her pod (the reference's closeSleepers, "woken")
     let at = pl.cr_y[i] * 64 + pl.cr_x[i];
     if (podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) {
       const free = free_around(g, lv, pl.cr_x[i], pl.cr_y[i]);

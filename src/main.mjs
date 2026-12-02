@@ -8,7 +8,7 @@ import {
 } from './main-boot.mjs';
 import { screen_press } from './main-keys.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { game_new, game_msg_clear } from './state/game.mjs';
+import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { expedition_status } from './rules/expedition.mjs';
@@ -283,6 +283,7 @@ function arrow_step(key, mode) {
   const x = game.x;
   const y = game.y;
   if (watch === 1) scene.walk = mode;
+  game_set_gait(game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
   on_key(key);
   if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
   if (watch === 0) return 1;
