@@ -19,6 +19,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on("response", (r) => { if (r.status() === 404) console.log("404", r.url()); });
+  await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto(`http://127.0.0.1:${server.address().port}/src/index.html`);
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const look = () => page.evaluate(() => window.__mbw.look());
@@ -40,6 +41,6 @@ try {
   for (const name of Object.keys(cases)) { await set(cases[name]); await still(name + '-day'); }
   await set({});
   await still('clear-day');
-  console.log('cell', cell, 'col', col, 'level', (await look()).level, 'errors', JSON.stringify(errors));
+  console.log('seed', (await look()).seed, 'x', (await look()).x, 'y', (await look()).y, 'facing', (await look()).facing, 'spent', (await look()).spent, 'cell', cell, 'col', col, 'level', (await look()).level, 'errors', JSON.stringify(errors));
   await browser.close();
 } finally { server.close(); }
