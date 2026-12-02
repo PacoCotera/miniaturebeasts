@@ -13,5 +13,6 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 30275,
   "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
- }
+ },
+ "raises": []
 }

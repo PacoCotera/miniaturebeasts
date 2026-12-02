@@ -4,9 +4,11 @@
 // tools/budget-lvgl.json) beside the heap's fixed size (spike/lv_conf.h). Read-only is what is read from files and never written (flash or PSRAM on the device).
 // Every `new <Type>Array` of src/ is found by reading the source (tools/budget-scan.mjs): at a module's top level it is counted by its own size; in a record maker it is counted through the record made;
 // a size the scan cannot work out is listed as not counted, never dropped.
-// The ratchet: tools/budget-floor.json holds the total and the largest rows; the exit code is 1 when the total or a row has grown past it (a job that cuts RAM lowers the file in its commit).
-// usage: node tools/budget.mjs [--all] [--write-floor]     --all: every row and every site; --write-floor: lowers tools/budget-floor.json to what is held now
+// The ratchet: tools/budget-floor.json holds the total and the largest rows; the exit code is the ratchet's alone: 1 when the total or a row has grown past it (the line "OVER by" is printed every run and
+// does not fail). A job that cuts RAM lowers the file in its commit. --write-floor refuses a total or row above the floor's; a raise needs --raise "<why>", and is kept in the file's list "raises".
+// usage: node tools/budget.mjs [--all] [--write-floor [--raise "<why>"]]     --all: every row and every site; --write-floor: lowers tools/budget-floor.json to what is held now
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { set_files } from '../parity/set-files.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { baked_tiles_load } from '../src/store/baked.mjs';
@@ -181,8 +183,24 @@ const floor_file = here('budget-floor.json');
 const now = { total, rows: {} };
 for (const r of all_rows.slice(0, 12)) now.rows[r.name] = r.bytes;
 if (args.includes('--write-floor')) {
+  const old = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
+  const grew = [];
+  if (old) {
+    if (now.total > old.total) grew.push(['the total', old.total, now.total]);
+    for (const name of Object.keys(now.rows)) if (name in old.rows && now.rows[name] > old.rows[name]) grew.push([name, old.rows[name], now.rows[name]]);
+  }
+  const why = args.includes('--raise') ? args[args.indexOf('--raise') + 1] : undefined;
+  if (grew.length > 0 && (why === undefined || why.startsWith('--'))) {
+    console.log('REFUSED: the floor never rises without --raise "<why>"; the lead decides a raise:');
+    for (const g of grew) console.log('  ' + g[0] + ': ' + g[1] + ' -> ' + g[2]);
+    process.exit(1);
+  }
+  if (grew.length > 0) {
+    const commit = spawnSync('git', ['-C', here('..'), 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    now.raises = (old.raises || []).concat([{ before: old.total, after: now.total, rows: grew.map((g) => g[0] + ': ' + g[1] + ' -> ' + g[2]), why, commit }]);
+  } else if (old && old.raises) now.raises = old.raises;
   writeFileSync(floor_file, JSON.stringify(now, null, 1) + '\n');
-  console.log('floor written: ' + floor_file);
+  console.log('floor written: ' + floor_file + (grew.length > 0 ? ' (a raise, kept in "raises")' : ''));
   process.exit(0);
 }
 let bad = 0;
