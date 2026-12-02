@@ -63,10 +63,10 @@ export function weather_flash_cell(w, seed, n, acts) {
 // The flash of one action. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if the map did not show it.
 function flash(g, seed) {
   const w = g.weather;
-  const cell = weather_flash_cell(w, seed, g.exp_n, g.cr_acts);
+  const cell = weather_flash_cell(w, seed, g.exp_n, g.acts);
   if (cell < 0) return;
-  if (dice_draw_isii(seed, 'chg', g.exp_n, g.cr_acts) % FLASH_MARK === 0) weather_mark(w, cell);
-  if (dice_draw_isii(seed, 'lit', g.exp_n, g.cr_acts) % FLASH_LIT === 0) game_map_reveal(g, cell);
+  if (dice_draw_isii(seed, 'chg', g.exp_n, g.acts) % FLASH_MARK === 0) weather_mark(w, cell);
+  if (dice_draw_isii(seed, 'lit', g.exp_n, g.acts) % FLASH_LIT === 0) game_map_reveal(g, cell);
 }
 
 function clamp(v, lo, hi) {
@@ -85,7 +85,7 @@ export function weather_act(g, seed) {
     if (x > BAND_GONE_EAST || x + BAND_W < BAND_GONE_WEST) weather_band_gone(w);
     else flash(g, seed);
   }
-  if (weather_bank_active(w, g.cr_acts)) {
+  if (weather_bank_active(w, g.acts)) {
     weather_bank_move(w, clamp(w.d[WD_BANK_X] + w.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX), clamp(w.d[WD_BANK_Y] + w.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX));
   }
 }

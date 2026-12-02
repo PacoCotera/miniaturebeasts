@@ -195,7 +195,7 @@ function compare_habits(at, s) {
 // The strikes' fields (recorded with the weather's): the plates, the stray, the map's warned strike, the place's, the pass's flag, the last hit and the hits.
 function compare_sk(at, s) {
   const k = g.strike;
-  if (at <= Number(process.env.SK_TRACE || 0)) console.error(JSON.stringify({ at, ref: s.sk, ref_marks: s.wx && s.wx.marks, ref_lvl: s.wx && s.wx.lvl, acts: s.actions, mine: [k.stray_on, k.ms_on, k.ps_on[g.cell], k.ps_x[g.cell], k.ps_y[g.cell], k.ps_at[g.cell], k.pass_warned, k.hit_at, k.hits, g.dock.exp_shield, g.cr_acts, g.cell], mine_marks: Array.from(g.weather.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0), band: [g.weather.d[0], g.weather.band_t, g.trip.seed, g.exp_n] }));   // SK_TRACE=<n>: the first n presses of both sides on stderr
+  if (at <= Number(process.env.SK_TRACE || 0)) console.error(JSON.stringify({ at, ref: s.sk, ref_marks: s.wx && s.wx.marks, ref_lvl: s.wx && s.wx.lvl, acts: s.actions, mine: [k.stray_on, k.ms_on, k.ps_on[g.cell], k.ps_x[g.cell], k.ps_y[g.cell], k.ps_at[g.cell], k.pass_warned, k.hit_at, k.hits, g.dock.exp_shield, g.acts, g.cell], mine_marks: Array.from(g.weather.marks).map((v, i) => (v ? i : -1)).filter((i) => i >= 0), band: [g.weather.d[0], g.weather.band_t, g.trip.seed, g.exp_n] }));   // SK_TRACE=<n>: the first n presses of both sides on stderr
   same_wx('sk plates', at, Math.max(s.sk.plates, 0), g.dock.exp_shield);
   same_wx('sk stray', at, s.sk.stray, k.stray_on ? [k.stray_at, k.stray_scope === 0 ? 'map' : 'patch', k.stray_cell, k.stray_x, k.stray_y] : null);
   same_wx('sk map strike', at, s.sk.ms, k.ms_on ? [k.ms_cell, k.ms_at] : null);

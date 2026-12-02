@@ -211,7 +211,7 @@ export function restore_load(rec, g, w) {
   g.spent = rec.day_spent;
   g.days = rec.exp_nights;
   g.carry = rec.exp_carry === CARRY_FRUIT ? 1 : 0;
-  g.cr_acts = rec.exp_actions;
+  g.acts = rec.exp_actions;
   g.presses = rec.play_presses;
   g.moves = rec.play_moves;
   g.calls = rec.play_calls;
@@ -427,7 +427,7 @@ export function restore_write(rec, g, w) {
   rec.exp_y = g.y;
   rec.exp_facing = g.facing;
   rec.exp_carry = g.carry ? CARRY_FRUIT : CARRY_NONE;
-  rec.exp_actions = g.cr_acts;
+  rec.exp_actions = g.acts;
   rec.exp_nights = g.days;
   rec.day_spent = g.spent;
   rec.play_on = 1;

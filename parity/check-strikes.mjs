@@ -148,7 +148,7 @@ for (const seed of seeds) {
           strike_tick_map(g);
           strike_roll(g, 0);
           t.actions += 1;
-          same(label, `action ${n} count`, S.ex.actions, g.cr_acts);
+          same(label, `action ${n} count`, S.ex.actions, g.acts);
           same(label, `action ${n} stray`, ref_stray(S), mine_stray(g));
           same(label, `action ${n} warned strike`, ref_ms(S), mine_ms(g));
           same(label, `action ${n} pass warned`, S.ex.passWarned, g.strike.pass_warned);

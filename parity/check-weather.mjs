@@ -118,10 +118,10 @@ for (const seed of seeds) {
           if (was_over) t.bands_covering_the_probe += 1;
           if (had_band && S.ex.storm === null) t.bands_gone += 1;
           if (flash >= 0) t.flashes += 1;
-          same(label, `action ${n} count`, S.ex.actions, g.cr_acts);
+          same(label, `action ${n} count`, S.ex.actions, g.acts);
           same(label, `action ${n} band`, ref_band(S), mine_band(g));
           same(label, `action ${n} level`, stormLevel(S), weather_level(g.weather, cxy(S.ex.pos).x));
-          same(label, `action ${n} flash`, flash, S.ex.storm ? weather_flash_cell(g.weather, seed, g.exp_n, g.cr_acts) : -1);
+          same(label, `action ${n} flash`, flash, S.ex.storm ? weather_flash_cell(g.weather, seed, g.exp_n, g.acts) : -1);
           same(label, `action ${n} marks`, Object.keys(S.ex.stormCells).map(Number).sort((a, b) => a - b), list_of(g.weather.marks));
           same(label, `action ${n} lit`, list_of(S.rev), list_of(g.rev));
           same(label, `action ${n} trip`, S.ex.tripStorm ? 1 : 0, g.weather.trip);

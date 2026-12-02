@@ -22,12 +22,12 @@ function field(feats) {
 test('a step under the fog bank fills the cup emptied four actions ago, not the one emptied two ago', () => {
   const { g, lv } = field([{ kind: 'u', id: 'u0', x: 3, y: 3, full: false }, { kind: 'u', id: 'u1', x: 5, y: 3, full: false }]);
   weather_bank_set(g.weather, 5.5, 0.5, 0, 0, 0);   // cell 5, standing still
-  g.cr_acts = 10;
+  g.acts = 10;
   const p = game_here(g).piece;
   piece_set_full(p, 0, 0); piece_set_at(p, 0, 7);    // the step is action 11: 11 - 7 = 4 actions ago
   piece_set_full(p, 1, 0); piece_set_at(p, 1, 9);    // 11 - 9 = 2
   press_action(g, lv, ACT_UP);
-  assert.equal(g.cr_acts, 11);
+  assert.equal(g.acts, 11);
   assert.equal(p.full[0], 1, 'the old cup is full');
   assert.equal(p.full[1], 0, 'the new one is not');
 });
@@ -35,7 +35,7 @@ test('a step under the fog bank fills the cup emptied four actions ago, not the 
 test('out of the bank the same step fills nothing', () => {
   const { g, lv } = field([{ kind: 'u', id: 'u0', x: 3, y: 3, full: false }]);
   weather_bank_set(g.weather, 50, 50, 0, 0, 0);
-  g.cr_acts = 10;
+  g.acts = 10;
   const p = game_here(g).piece;
   piece_set_full(p, 0, 0); piece_set_at(p, 0, 1);
   press_action(g, lv, ACT_UP);

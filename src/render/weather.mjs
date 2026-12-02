@@ -104,7 +104,7 @@ export function wl_set(wl, g, level) {
     }
   }
   if (w.band_on !== 0 && weather_rain(w, col)) wl.rain = 1;
-  if (weather_in_bank(w, g.cr_acts, g.cell) !== 0) {
+  if (weather_in_bank(w, g.acts, g.cell) !== 0) {
     wl.fog_on = 1;
     wl.puffs = 1;
     wl.sight = isqrt(wl.d2);

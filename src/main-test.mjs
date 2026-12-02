@@ -113,7 +113,7 @@ function weather_tool(ctx, w) {
   weather_clear(game.weather);
   if (w.band) weather_band_set(game.weather, w.band[0], w.band[1], w.band[2]);
   if (w.bank) weather_bank_set(game.weather, w.bank[0], w.bank[1], 0, 0, w.bank[2]);
-  game.cr_acts = w.acts || 0;
+  game.acts = w.acts || 0;
   ctx.redraw();
 }
 
@@ -135,7 +135,7 @@ function dark_tool(ctx) {
   weather_clear(game.weather);
   weather_band_set(game.weather, (game.cell % MAP_W) - 1, 1, 0);
   strike_pass_set(game.strike, 1);
-  strike_stray_set(game.strike, game.cr_acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
+  strike_stray_set(game.strike, game.acts + 1, SCOPE_PLACE, game.cell, game.x, game.y);
   ctx.redraw();
 }
 

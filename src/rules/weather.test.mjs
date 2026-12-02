@@ -58,7 +58,7 @@ test('one action: a crawl while the band covers the Probe, the trip flag, the cl
   const g = game_new();
   game_set_cell(g, 5 * 16 + 5, 0);
   weather_band_set(g.weather, 4, 1, 0);
-  g.cr_acts = 1;
+  g.acts = 1;
   weather_act(g, 7);
   assert.equal(g.weather.d[0], 4.2);
   assert.equal(g.weather.band_t, 1);
@@ -67,7 +67,7 @@ test('one action: a crawl while the band covers the Probe, the trip flag, the cl
   const g2 = game_new();
   game_set_cell(g2, 5 * 16 + 14, 0);
   weather_band_set(g2.weather, 4, 1, 0);
-  g2.cr_acts = 1;
+  g2.acts = 1;
   weather_act(g2, 7);
   assert.equal(g2.weather.d[0], 4.25);
   assert.equal(g2.weather.trip, 0);
@@ -76,7 +76,7 @@ test('one action: a crawl while the band covers the Probe, the trip flag, the cl
 test('the band is gone past the map', () => {
   const g = game_new();
   weather_band_set(g.weather, 17, 1, 0);
-  g.cr_acts = 1;
+  g.acts = 1;
   weather_act(g, 7);
   assert.equal(g.weather.band_on, 0);
   weather_band_set(g.weather, -4.2, -1, 0);
@@ -87,10 +87,10 @@ test('the band is gone past the map', () => {
 test('the bank drifts only once started, kept inside the map', () => {
   const g = game_new();
   weather_bank_set(g.weather, 14.9, 1.05, 0.5, -0.5, 10);
-  g.cr_acts = 9;
+  g.acts = 9;
   weather_act(g, 7);
   assert.equal(g.weather.d[1], 14.9);
-  g.cr_acts = 10;
+  g.acts = 10;
   weather_act(g, 7);
   assert.equal(g.weather.d[1], 15);
   assert.equal(g.weather.d[2], 1);
@@ -102,7 +102,7 @@ test('day_spend counts the action once and moves the weather', () => {
   weather_band_set(g.weather, 3, 1, 0);
   day_spend(g, null, 1);
   day_spend(g, null, 1);
-  assert.equal(g.cr_acts, 2);
+  assert.equal(g.acts, 2);
   assert.equal(g.weather.band_t, 2);
   assert.equal(weather_covers(g.weather, 5), true);
 });

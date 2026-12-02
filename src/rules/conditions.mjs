@@ -22,7 +22,7 @@ export function conditions_fill(out, g, seed, part) {
   const w = g.weather;
   out.lvl = weather_level(w, g.cell % MAP_W);
   out.dir = w.band_on !== 0 ? w.band_dir : 0;
-  out.fog = weather_bank_near(w, g.cr_acts, g.cell);
+  out.fog = weather_bank_near(w, g.acts, g.cell);
   out.fdir = out.fog !== 0 && w.d[WD_BANK_DX] > 0 ? 1 : -1;
   if (g.phase === PHASE_PLACE) out.wind = wind_at(seed, g.cell, part);
 }

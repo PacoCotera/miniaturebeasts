@@ -1,5 +1,5 @@
 // What the weather says, read only (the reference's stormCovers, stormLull, stormOff, stormRain, stormPeak, stormLevel, fogActive, inFog and fogNear). The rules of later parts and the screens call these;
-// nothing here writes. A column is a map column 0 to MAP_W - 1; a cell is a realm cell; `acts` is the expedition's action count (g.cr_acts).
+// nothing here writes. A column is a map column 0 to MAP_W - 1; a cell is a realm cell; `acts` is the expedition's action count (g.acts).
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   BAND_W, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED, BANK_RADIUS, BANK_NEAR,

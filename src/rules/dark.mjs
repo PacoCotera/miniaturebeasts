@@ -71,7 +71,7 @@ function pods_fall(g, lv, on_map) {
   const h = g.hold;
   const p = game_here(g).pod;
   const w = lv.grid.w;
-  const st = dice_stream_new(dice_draw_isii(g.trip.seed, 'drop', g.exp_n, g.cr_acts));
+  const st = dice_stream_new(dice_draw_isii(g.trip.seed, 'drop', g.exp_n, g.acts));
   let fell = 0;
   for (let k = 0; k < h.pod_n && p.n < WORLD_POD_MAX; k++) {
     const n = free_tiles(g, lv, on_map, -1);   // the pods that fell already hold their tiles, so this is the list with theirs spliced out

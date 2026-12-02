@@ -30,7 +30,7 @@ test('a full cup is the dew\'s check; an empty one is nothing', () => {
 
 test('taking the dew empties the cup, keeps the action, gives 1 Essence and spends a turn', () => {
   const { g, lv } = field();
-  g.cr_acts = 7;
+  g.acts = 7;
   assert.equal(cups_confirm(g, lv, 0), 1);
   const p = game_here(g).piece;
   assert.equal(p.full[0], 0);
@@ -62,12 +62,12 @@ test('the world turn over a marked cell fills its cups; an unmarked cell keeps t
 test('under the fog bank a cup emptied three actions ago fills again, not before', () => {
   const { g, lv } = field();
   weather_bank_set(g.weather, 5.5, 0.5, 0, 0, 0);   // cell 5 is (5, 0) on the map's row
-  g.cr_acts = 10;
+  g.acts = 10;
   cups_confirm(g, lv, 0);
-  g.cr_acts = 12;
+  g.acts = 12;
   cups_fog(g, lv);
   assert.equal(cups_check(g, lv, 0), CHECK_NONE);
-  g.cr_acts = 13;
+  g.acts = 13;
   cups_fog(g, lv);
   assert.equal(cups_check(g, lv, 0), CHECK_TAKE_DEW);
 });
@@ -75,9 +75,9 @@ test('under the fog bank a cup emptied three actions ago fills again, not before
 test('out of the bank the cups stay empty', () => {
   const { g, lv } = field();
   weather_bank_set(g.weather, 50, 50, 0, 0, 0);
-  g.cr_acts = 50;
+  g.acts = 50;
   cups_confirm(g, lv, 0);
-  g.cr_acts = 60;
+  g.acts = 60;
   cups_fog(g, lv);
   assert.equal(cups_check(g, lv, 0), CHECK_NONE);
 });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_pos, game_here } from '../state/game.mjs';
 import { dock_set_out } from '../state/dock.mjs';
 import { hold_set_mat, hold_pod_put, hold_sample_put, podw_put } from '../state/hold.mjs';
-import { game_cr_act } from '../state/game.mjs';
+import { game_act } from '../state/game.mjs';
 import { strike_set_out } from './strike.mjs';
 import { dark_check, dark_open, dark_refuses, dark_refuse, dark_arrive, dark_relight } from './dark.mjs';
 import { level_make } from '../store/level.mjs';
@@ -38,7 +38,7 @@ function broken() {
   g.trip.seed = 7;
   g.exp_n = 2;
   strike_set_out(g);
-  for (let i = 0; i < 5; i++) game_cr_act(g);
+  for (let i = 0; i < 5; i++) game_act(g);
   hold_pod_put(g.hold, 0, 1, HOW_GROUND, 0);
   hold_pod_put(g.hold, 1, 2, HOW_GROUND, 0);
   hold_set_mat(g.hold, 0, 3);
@@ -135,13 +135,13 @@ test('the press hands a refused Call to the table once: nothing is spent, the bo
   dark_check(g, lv, 0);
   g.note_n = 0;
   const spent = g.spent;
-  const acts = g.cr_acts;
+  const acts = g.acts;
   press_action(g, lv, ACT_CALL);
   assert.equal(g.spent, spent);
-  assert.equal(g.cr_acts, acts);
+  assert.equal(g.acts, acts);
   assert.equal(g.msg_kind, MSG_DARK_REFUSE);
   press_action(g, lv, ACT_UP);
-  assert.equal(g.cr_acts, acts + 1);
+  assert.equal(g.acts, acts + 1);
 });
 
 test('he comes down into the place that holds the skull: it is cleared and the box says the pods lie here', () => {

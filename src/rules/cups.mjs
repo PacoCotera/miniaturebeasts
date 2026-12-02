@@ -34,7 +34,7 @@ export function cups_confirm(g, lv, slot) {
   }
   game_count_press(g);
   piece_set_full(p, slot, 0);
-  piece_set_at(p, slot, g.cr_acts);
+  piece_set_at(p, slot, g.acts);
   const got = hold_mat_add(g, MAT_S, 1);
   game_emit(g, EV_TOOK_DEW, MAT_S, got);
   game_set_msg(g, MSG_TOOK_ESSENCE, got, 0);
@@ -57,12 +57,12 @@ export function cups_turn(g, lv) {
 
 // Under the fog bank the cups of the place he stands in that were emptied three actions ago or more fill again (:3366). One call after each action of the place; the weather job's call site is not made yet.
 export function cups_fog(g, lv) {
-  if (g.slot < 0 || weather_in_bank(g.weather, g.cr_acts, g.slot) === 0) return;
+  if (g.slot < 0 || weather_in_bank(g.weather, g.acts, g.slot) === 0) return;
   const p = game_here(g).piece;
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_CUP || cup_full(lv, p, s)) continue;
     const at = p.at[s] > 0 ? p.at[s] : NEVER;
-    if (g.cr_acts - at >= REFILL_ACTIONS) piece_set_full(p, s, 1);
+    if (g.acts - at >= REFILL_ACTIONS) piece_set_full(p, s, 1);
   }
 }
 

@@ -29,7 +29,7 @@ export function map_reveal_square(g, cell, r) {
 
 // A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The callers have spent the action's light first, so the bank has drifted.
 export function map_sweep(g, cell) {
-  if (weather_in_bank(g.weather, g.cr_acts, cell) !== 0) { game_map_reveal(g, cell); return; }
+  if (weather_in_bank(g.weather, g.acts, cell) !== 0) { game_map_reveal(g, cell); return; }
   map_reveal_square(g, cell, 2);
 }
 

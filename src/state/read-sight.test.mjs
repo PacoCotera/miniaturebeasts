@@ -16,7 +16,7 @@ function in_bank_game() {
   const g = game_new();
   game_set_cell(g, CELL, 0);
   weather_bank_set(g.weather, 8.5, 8.5, 0, 0, 3);
-  g.cr_acts = 3;
+  g.acts = 3;
   return g;
 }
 
@@ -36,9 +36,9 @@ test('by day in the bank sight is 20 squared and the Call reaches 4', () => {
 
 test('a bank not yet started, or one he is not in, changes nothing', () => {
   const g = in_bank_game();
-  g.cr_acts = 2;
+  g.acts = 2;
   assert.equal(sight_d2(g), 0);
-  g.cr_acts = 3;
+  g.acts = 3;
   game_set_cell(g, 1 * MAP_W + 1, 0);
   assert.equal(sight_d2(g), 0);
   assert.equal(sight_call_reach(g), CALL_R);

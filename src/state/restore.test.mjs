@@ -36,7 +36,7 @@ const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'm
 function snapshot(g, w) {
   const out = {};
   for (const k of Object.keys(g)) {
-    if (TRANSIENT.has(k) || k.startsWith('cr_') && k !== 'cr_n' && k !== 'cr_acts') continue;
+    if (TRANSIENT.has(k) || k.startsWith('cr_') && k !== 'cr_n') continue;
     const v = g[k];
     if (ArrayBuffer.isView(v)) out[k] = Array.from(v);
     else if (typeof v === 'number') out[k] = v;

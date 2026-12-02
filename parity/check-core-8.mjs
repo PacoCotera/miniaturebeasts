@@ -62,7 +62,7 @@ function mine() {
   for (let f = 0; f < lv.feat_n; f++) if (lv.feat_kind[f] === FEAT_BUSH) bare.push(game_here(g).bare[f] === 1);
   const cells = (list) => Array.from(list).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   return { place: String(g.cell), x: g.x, y: g.y, dir: g.facing, spent: g.spent, days: g.days, rows: Array.from(game_here(g).seen.subarray(0, lv.grid.h)), walked: game_here(g).walked === 1, carry: g.carry ? 'fruit' : '',
-    cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), actions: g.cr_acts };
+    cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), actions: g.acts };
 }
 
 function compare(at, s, base) {

@@ -179,7 +179,7 @@ function take_step(g, i, x, y, dx) {
 function step_toward(g, lv, i, tx, ty) {
   const pl = game_here(g);
   const here = manhattan(pl.cr_x[i], pl.cr_y[i], tx, ty);
-  const r = dice_draw_isiii(lv.cw.seed, 'st', pl.cr_id[i], g.cr_acts, 0) % 4;
+  const r = dice_draw_isiii(lv.cw.seed, 'st', pl.cr_id[i], g.acts, 0) % 4;
   let bx = -1;
   let by = -1;
   let bdx = 0;

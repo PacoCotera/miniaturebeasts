@@ -35,7 +35,7 @@ Architect's note, 2026-12-02. The reference is the JS game at `f901589`; `index.
 
 - The band and the bank as one record, `g.weather` (`state/weather.mjs`), set at set-out and moved once an action (`rules/weather.mjs`), read only through `state/read-weather.mjs` (`weather_covers`, `weather_lull`, `weather_rain`, `weather_peak`, `weather_level`, `weather_bank_active`, `weather_in_bank`, `weather_bank_near`); the flash's marked cells as a byte a cell, spent in the turn (`rules/turn.mjs` `turn_marks_spent`); the trip's flag set.
 - The Probe's plates exist as the dock's fields (`g.dock.exp_shield`, `exp_smax`); nothing takes one.
-- One action count for the expedition, `g.cr_acts`, raised in `day_spend` (`rules/day.mjs`), on the map too. Its name still says creatures (rewrite-acts-name-1).
+- One action count for the expedition, `g.acts`, raised in `day_spend` (`rules/day.mjs`), on the map too. Its name still says creatures (rewrite-acts-name-1).
 - Since part 2 (`a6c6cb2`): one sight query (`rules/sight.mjs` `sight_has`, `state/read-sight.mjs` `sight_d2`) and one reach for the Call (`sight_call_reach`), both asking the bank; the map's sweep stops in it.
 - Nothing else: the light, the words and the plates do not know the weather.
 - The dice (`rules/dice.mjs`) is the reference's `hash`. The reference's `makeRng` (`prototypes/core/base/random.mjs`) is not ported.
@@ -74,7 +74,7 @@ Not in these parts, with the cause:
 | Job | Read | Can it now | How |
 | --- | --- | --- | --- |
 | rewrite-cups-tufts-1 | A cup fills when the world turns over a marked cell (`index.html:4059`) | Yes | `cups_turn` reads `g.weather.marks` and must run before `turn_marks_spent` (`rules/turn.mjs:53`). No draw is made. A marked cell can be any cell of the map; the game holds a level only for places visited: say what is kept for a place not held |
-| rewrite-cups-tufts-1 | A cup fills under the bank, three actions after it was emptied (`:3366`) | Yes | `weather_in_bank(g.weather, g.cr_acts, g.cell)` and the cup's own 'emptied at' against `g.cr_acts`. It is asked every action in a place: one call in the place's tick of `rules/press.mjs`, which rewrite-pieces-1's brief does not name (it names the turn's call): the cups job adds it |
+| rewrite-cups-tufts-1 | A cup fills under the bank, three actions after it was emptied (`:3366`) | Yes | `weather_in_bank(g.weather, g.acts, g.cell)` and the cup's own 'emptied at' against `g.acts`. It is asked every action in a place: one call in the place's tick of `rules/press.mjs`, which rewrite-pieces-1's brief does not name (it names the turn's call): the cups job adds it |
 | rewrite-stones-1 | A stone of a marked cell takes charge with a share of 0.6 (`:4056-4058`) | Built (rewrite-turn-stream-1: `rules/turn-storm.mjs`; the held places' stones take the charge, equal to the reference's on the 83 saves; the far places keep none, docs/differences.md). Was: the marks yes, equal draws no | The share is drawn from the turn's own stream, `makeRng(hash(seed, 'turn', t))` (`:4036`), after the roaming creatures' draws (`:4037-4050`), which the rewrite's turn does not make. Until the turn's stream is ported, `stones_turn` cannot draw the same stones: it waits, and says so |
 | rewrite-marks-1 | A fresh strike mark in a marked cell (`freshStrike`, `:1380`, `:4062`) | Built in part (rewrite-turn-stream-1: its one pick is drawn on the stream, after the cell's stones; the tile is not placed, docs/differences.md). Was: no | The same stream, after the stones' draws of the same cell, and the far place's tiles |
 

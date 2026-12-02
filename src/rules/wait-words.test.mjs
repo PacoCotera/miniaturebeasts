@@ -55,11 +55,11 @@ test('the fog bank rolls in and drifts off, joined to the storm\'s part by " · 
   game_set_cell(h, 3 * MAP_W + COL, 0);
   weather_bank_set(h.weather, 8.5, 3.5, 0, 0, 5);
   wait_words_before(h);
-  h.cr_acts = 5;
+  h.acts = 5;
   assert.equal(wait_words_diff(h), 1);
   assert.equal(said(h), 'The fog bank rolls in');
   wait_words_before(h);
-  h.cr_acts = 5;
+  h.acts = 5;
   h.weather.d[1] = 3;   // the bank's centre moves away
   assert.equal(wait_words_diff(h), 1);
   assert.equal(said(h), 'The fog bank drifts off');
@@ -68,7 +68,7 @@ test('the fog bank rolls in and drifts off, joined to the storm\'s part by " · 
   weather_band_set(k.weather, 5.5, 1, 0);
   weather_bank_set(k.weather, 8.5, 3.5, 0, 0, 5);
   wait_words_before(k);
-  k.cr_acts = 5;
+  k.acts = 5;
   weather_band_move(k.weather, 0.25);
   assert.equal(wait_words_diff(k), 2);
   assert.equal(said(k), 'The rain sets in · the fog bank rolls in');

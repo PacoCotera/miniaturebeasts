@@ -53,7 +53,7 @@ function shield_hit(g) {
   const left = plates(g) - 1;
   dock_set_exp_shield(g.dock, left);
   strike_pass_set(g.strike, 0);
-  strike_hit_set(g.strike, g.cr_acts, left, g.presses);
+  strike_hit_set(g.strike, g.acts, left, g.presses);
   game_emit(g, EV_PLATE_LOST, left, g.dock.exp_smax);
   if (left <= 0) return;
   if (g.strike.hits === 1) game_note_add(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_DAY, 0);
@@ -66,7 +66,7 @@ function shield_hit(g) {
 // (:1752). `lv` is the place he is in, `on_map` 1 for a step of the map (a crossing is one, though the place is still `lv`).
 export function strike_land_stray(g, lv, on_map) {
   const s = g.strike;
-  if (s.stray_on !== 0 && s.stray_at <= g.cr_acts) {
+  if (s.stray_on !== 0 && s.stray_at <= g.acts) {
     const hit = stray_hits(g, lv, on_map);
     const aimed = s.stray_cell;
     strike_stray_clear(s);
@@ -83,7 +83,7 @@ function stray_hits(g, lv, on_map) {
   const scope = on_map !== 0 ? SCOPE_MAP : SCOPE_PLACE;
   if (s.stray_scope !== scope || s.stray_cell !== g.cell || s.dark !== 0) return 0;
   if (scope === SCOPE_PLACE && stray_tile_safe(g, lv) !== 0) return 0;
-  return weather_rain(g.weather, g.cell % MAP_W) && weather_in_bank(g.weather, g.cr_acts, g.cell) === 0 ? 1 : 0;
+  return weather_rain(g.weather, g.cell % MAP_W) && weather_in_bank(g.weather, g.acts, g.cell) === 0 ? 1 : 0;
 }
 
 // He is not on the tile the stray was aimed at, or that tile is sheltered.
@@ -114,7 +114,7 @@ function map_neighbours(cell) {
 export function strike_tick_map(g) {
   const s = g.strike;
   const seed = g.trip.seed;
-  if (s.ms_on !== 0 && s.ms_at <= g.cr_acts) {
+  if (s.ms_on !== 0 && s.ms_at <= g.acts) {
     const c = s.ms_cell;
     strike_ms_clear(s);
     weather_mark(g.weather, c);
@@ -122,9 +122,9 @@ export function strike_tick_map(g) {
     strike_pass_set(s, 1);
   }
   if (s.ms_on !== 0 || !weather_rain(g.weather, g.cell % MAP_W)) return;
-  if (dice_draw_isii(seed, 'ms', g.exp_n, g.cr_acts) >= MAP_SHARE) return;
+  if (dice_draw_isii(seed, 'ms', g.exp_n, g.acts) >= MAP_SHARE) return;
   const n = map_neighbours(g.cell);
-  strike_ms_set(s, opts[dice_pick_index(dice_draw_isii(seed, 'mo', g.exp_n, g.cr_acts), n)], g.cr_acts + 1);
+  strike_ms_set(s, opts[dice_pick_index(dice_draw_isii(seed, 'mo', g.exp_n, g.acts), n)], g.acts + 1);
 }
 
 // Does it rain on the place he is in? (A cave has no weather.)
@@ -135,7 +135,7 @@ function place_rain(g, lv) {
 // A warned strike of the place is due (the reference's live.strike, kept for the one place it was aimed in).
 function place_due(g) {
   const s = g.strike;
-  return s.ps_on[g.cell] !== 0 && s.ps_at[g.cell] <= g.cr_acts ? 1 : 0;
+  return s.ps_on[g.cell] !== 0 && s.ps_at[g.cell] <= g.acts ? 1 : 0;
 }
 
 // The stone on tile (x, y) as its place in the level's list, or -1.
@@ -195,15 +195,15 @@ const aim = { x: 0, y: 0 };
 function pick_tile(g, lv, p) {
   const seed = g.trip.seed;
   const n = stones_near(g, lv, p);
-  if (n > 0 && dice_draw_isii(seed, 'st', g.exp_n, g.cr_acts) < PLACE_STONE_SHARE) {
-    const i = aim_stones[dice_pick_index(dice_draw_isii(seed, 'st2', g.exp_n, g.cr_acts), n)];
+  if (n > 0 && dice_draw_isii(seed, 'st', g.exp_n, g.acts) < PLACE_STONE_SHARE) {
+    const i = aim_stones[dice_pick_index(dice_draw_isii(seed, 'st2', g.exp_n, g.acts), n)];
     aim.x = lv.feat_x[i];
     aim.y = lv.feat_y[i];
     return 1;
   }
   for (let k = 0; k < PLACE_TRIES; k++) {
-    const x = g.x + dice_pick_index(dice_draw_isii(seed, 'zx', g.cr_acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    const y = g.y + dice_pick_index(dice_draw_isii(seed, 'zy', g.cr_acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
+    const x = g.x + dice_pick_index(dice_draw_isii(seed, 'zx', g.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
+    const y = g.y + dice_pick_index(dice_draw_isii(seed, 'zy', g.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
     if (aim_open(lv, x, y) !== 0 && Math.max(Math.abs(x - g.x), Math.abs(y - g.y)) >= PLACE_TRY_MIN) { aim.x = x; aim.y = y; return 1; }
   }
   return 0;
@@ -219,15 +219,15 @@ export function strike_draw_place(g, lv) {
     if (here !== 0) strike_ps_clear(s, g.cell);
     return;
   }
-  if (here !== 0 || dice_draw_isii(g.trip.seed, 'sk', g.exp_n, g.cr_acts) >= PLACE_SHARE) return;
+  if (here !== 0 || dice_draw_isii(g.trip.seed, 'sk', g.exp_n, g.acts) >= PLACE_SHARE) return;
   if (pick_tile(g, lv, game_here(g).piece) === 0) return;
   const peak = weather_peak(g.weather, g.cell % MAP_W) ? 1 : 0;
-  strike_ps_set(s, g.cell, aim.x, aim.y, g.cr_acts + 1, peak);
+  strike_ps_set(s, g.cell, aim.x, aim.y, g.acts + 1, peak);
 }
 
 // Quiet after a hit: SAFE_AFTER_HIT actions have not gone by, or this is expedition 1 and it has taken its one hit.
 function roll_quiet(g) {
-  return g.cr_acts - g.strike.hit_at < SAFE_AFTER_HIT || (g.exp_n === 1 && g.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
+  return g.acts - g.strike.hit_at < SAFE_AFTER_HIT || (g.exp_n === 1 && g.strike.hits >= FIRST_EXP_HITS) ? 1 : 0;
 }
 
 // The stray's roll for the next action (:1774-1777): none waiting, plates left, the level 2 or 3, his cell not in the bank, a warned strike
@@ -238,8 +238,8 @@ export function strike_roll(g, in_place) {
   const s = g.strike;
   if (s.stray_on !== 0 || s.dark !== 0 || s.pass_warned === 0 || roll_quiet(g) !== 0) return;
   const lvl = weather_level(g.weather, g.cell % MAP_W);
-  if (lvl < STRAY_LEVEL_MIN || weather_in_bank(g.weather, g.cr_acts, g.cell) !== 0) return;
-  if (dice_draw_isii(g.trip.seed, 'stray', g.exp_n, g.cr_acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
-  if (in_place !== 0) strike_stray_set(s, g.cr_acts + 1, SCOPE_PLACE, g.cell, g.x, g.y);
-  else strike_stray_set(s, g.cr_acts + 1, SCOPE_MAP, g.cell, 0, 0);
+  if (lvl < STRAY_LEVEL_MIN || weather_in_bank(g.weather, g.acts, g.cell) !== 0) return;
+  if (dice_draw_isii(g.trip.seed, 'stray', g.exp_n, g.acts) >= (lvl === LEVEL_PEAK ? STRAY_PEAK : STRAY_RAIN)) return;
+  if (in_place !== 0) strike_stray_set(s, g.acts + 1, SCOPE_PLACE, g.cell, g.x, g.y);
+  else strike_stray_set(s, g.acts + 1, SCOPE_MAP, g.cell, 0, 0);
 }

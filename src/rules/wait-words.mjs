@@ -28,7 +28,7 @@ function snap_fill(g, s) {
   s[S_BAND] = w.band_on;
   s[S_DIR] = w.band_dir;
   s[S_LEVEL] = weather_level(w, g.cell % MAP_W);
-  s[S_FOG] = weather_in_bank(w, g.cr_acts, g.cell);
+  s[S_FOG] = weather_in_bank(w, g.acts, g.cell);
 }
 
 // Read the weather before the action.

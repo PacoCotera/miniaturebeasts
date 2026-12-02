@@ -11,7 +11,7 @@ function at_night(g) {
 }
 
 function in_bank(g) {
-  return weather_in_bank(g.weather, g.cr_acts, g.cell);
+  return weather_in_bank(g.weather, g.acts, g.cell);
 }
 
 // The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank the smaller, which is the night's.

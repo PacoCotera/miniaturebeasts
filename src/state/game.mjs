@@ -18,7 +18,7 @@ import { weather_new } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
 
-export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_act, game_cr_acts_clear, game_cr_remove, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_token_hab, game_cr_token_hs } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
+export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_act, game_acts_clear, game_cr_remove, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_token_hab, game_cr_token_hs } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
 export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
 
 // The parts that have their own module, each with its writers there.
@@ -112,7 +112,9 @@ function map_new() {
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
-    cr_acts: 0,                   // writer: game_cr_act. The actions the creatures have taken a turn for (the expedition actions).
+    // acts counts every action of the expedition that spends light or counts as one in the reference's S.exp.actions;
+    // read by the weather, the creatures' draws and the crossing.
+    acts: 0,                   // writer: game_act (game_acts_clear starts it at none).
   };
 }
 

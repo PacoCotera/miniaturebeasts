@@ -245,13 +245,13 @@ export function game_cr_hab_end(g, i) {
   p.cr_hab_tell[i] = 0;
 }
 
-export function game_cr_act(g) {
-  g.cr_acts += 1;
+export function game_act(g) {
+  g.acts += 1;
 }
 
 // A new expedition starts its action count at none (the reference's actions: 0 at set-out).
-export function game_cr_acts_clear(g) {
-  g.cr_acts = 0;
+export function game_acts_clear(g) {
+  g.acts = 0;
 }
 
 // ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
