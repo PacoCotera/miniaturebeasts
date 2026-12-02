@@ -1,7 +1,7 @@
 {
- "long_lines": 1670,
+ "long_lines": 1705,
  "complexity": {
-  "count": 86,
+  "count": 85,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -51,7 +51,6 @@
    "rules/lines.mjs line_cells",
    "rules/night.mjs night_fall",
    "rules/notes.mjs notes_end",
-   "rules/press.mjs press_action",
    "rules/seen.mjs seen_call_lift",
    "rules/seen.mjs seen_next_door",
    "rules/seen.mjs seen_walk_lift",
