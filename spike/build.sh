@@ -6,7 +6,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(dirname "$here")"
 depth="${1:-16}"
-bld="$root/.scratch/build/d$depth"
+bld="${BLD:-$root/.scratch/build}/d$depth"
 gen="$bld/gen"
 out="$here/web/dist"
 [[ "$depth" == 16 ]] || out="$here/web/dist$depth"

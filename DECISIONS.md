@@ -382,3 +382,7 @@ The size check failed on every run (1,725 offenders), so check-all was 1 on ever
 ## Pawn anim 1: the pawn slides from tile to tile (2026-12-02)
 
 1. **The pawn is drawn sliding, as the reference draws him** (`render/pawnslide.mjs`): linear from the tile he was drawn on to the new one, 110 ms for a tapped step (the creep frame) and 150 ms for a step of a held arrow (stand and step frame in turn every 75 ms), a step taken mid-slide starting from where he is drawn; with less motion none. The rules move him at once, so the replays are unchanged. His feet sort, the fruit and the crown cut follow the drawn spot. Not fixed: LVGL refreshes every 33 ms (`LV_DEF_REFR_PERIOD` in the built wasm), so a step shows 3 positions where the reference shows 7 (every 16 ms); 60 fps needs a wasm rebuild, the architect's call.
+
+## Pawn anim 2: LVGL refreshes at 60 fps (2026-12-02)
+
+1. **`LV_DEF_REFR_PERIOD` is 16** (spike/lv_conf.h; wasm rebuilt, copied to src/lvgl/dist and spike/web/dist), so a tapped step draws the reference's 8 positions over 128 ms, not 4. The owner: "the hero had smoother movement in the previous version". Cost: the page's frame callback mean 2.7 ms to 3.1 ms while an arrow is held (about 16 % to 19 % of one core on the dev machine, headless Chromium); the P4's budget needs its own measure on the board. Held-arrow speed is the reference's (parity/held-speed.mjs: 6.5 tiles a second, a step every 150 ms). spike/build.sh takes BLD=<folder> for the build cache, so a worktree does not share the main tree's.
