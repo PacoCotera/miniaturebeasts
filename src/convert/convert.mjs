@@ -10,6 +10,7 @@ import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mj
 import { conv_world_pods, conv_case, conv_bay, conv_trips } from './convert_hold.mjs';
 import { conv_weather } from './convert_weather.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
+import { conv_day_hab } from './convert_day.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
@@ -38,7 +39,8 @@ function conv_realm(sc, rec, s) {
   if (s.day && typeof s.day === 'object') {
     rec.day_spent = scan_int(sc, s.day.spent, 0, I32_MAX, 0);
     rec.day_camps = scan_int(sc, s.day.camps, 0, I32_MAX, 0);
-    scan_keys(sc, 'day', s.day, ['spent', 'camps', 'pend']);   // pend: its storm cells are conv_weather's, the rest of it is counted there
+    conv_day_hab(sc, rec, s.day.hab);
+    scan_keys(sc, 'day', s.day, ['spent', 'camps', 'pend', 'hab']);   // pend: its storm cells are conv_weather's, the rest of it is counted there
   }
 }
 

@@ -107,7 +107,7 @@ export const DROPPED = [
   ['mibis[].released', 9, 'a mibi the Station released: step 9'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
-  ['day.hab', 6, 'what each named Loika\'s habits did today: step 6'],
+  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys (carried, the night closes those Loikas): played, lost, missed and the sightings paid are dropped, step 6'],
   ['day.pend.trail', 3, 'the trail waiting for the next turn (its storm cells are carried): step 3'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).

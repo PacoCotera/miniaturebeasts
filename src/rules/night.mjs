@@ -106,7 +106,7 @@ export function night_dusk(g, until) {
   else game_note_add(g, MSG_DUSK_FED, g.night.fed_id[0], g.night.fed_n, NOTE_PRI_DAY, 0);
 }
 
-// Nightfall: every Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not here to close (she is made when he comes to her place; a later step keeps places apart).
+// Nightfall: every named Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not here to close: her place's level is not in hand (a later step keeps places apart).
 export function night_fall(g, lv, until) {
   const pl = game_here(g);
   let fed = 0;
@@ -114,7 +114,7 @@ export function night_fall(g, lv, until) {
   let first = NO_LOIKA;
   for (let k = 0; k < g.night.fed_n; k++) {
     const id = g.night.fed_id[k];
-    if (night_asleep(g, id)) continue;
+    if (night_asleep(g, id) || g.night.name_no[id] === 0) continue;   // the reference: a fed Loika without a name (S.named) is not closed, and not counted
     fed += 1;
     const i = creature_of(g, id);
     if (i < 0) continue;

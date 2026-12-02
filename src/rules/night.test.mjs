@@ -12,7 +12,7 @@ import { press_action } from './press.mjs';
 import { day_spend } from './day.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
-import { night_fed_add } from '../state/night.mjs';
+import { night_fed_add, night_met_add } from '../state/night.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -22,7 +22,7 @@ import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import {
-  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_WOKE_SET,
+  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
@@ -46,6 +46,12 @@ function world() {
   game_set_pos(g, 14, 14);
   creatures_enter(g, lv);
   return { g, lv };
+}
+
+// Loika `id` is named and fed from the hand today (the reference feeds only a named one).
+function fed(g, id) {
+  night_met_add(g.night, id, 1);
+  night_fed_add(g.night, id);
 }
 
 // The explorer beside Loika `id` (to her left), facing her.
@@ -92,7 +98,7 @@ test('dusk on a fed day names her; at nightfall her token gives way to her pod o
   const id = game_here(g).cr_id[i];
   const x = game_here(g).cr_x[i];
   const y = game_here(g).cr_y[i];
-  night_fed_add(g.night, id);
+  fed(g, id);
   game_light_spend(g, PART_FROM[PART_DUSK] - 1);
   day_spend(g, lv, 1);
   assert.equal(g.note_kind[g.note_n - 1], MSG_DUSK_FED);
@@ -136,7 +142,7 @@ test('a second pod at her bed: hers closes on the free tile beside it', () => {
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
   podw_put_her(game_here(g).pod, game_here(g).cr_x[i], game_here(g).cr_y[i], 0, 0, NO_LOIKA, 0, 0);
-  night_fed_add(g.night, id);
+  fed(g, id);
   night_fall(g, lv, 50);
   assert.equal(game_here(g).pod.n, 2);
   assert.notDeepEqual([game_here(g).pod.x[1], game_here(g).pod.y[1]], [game_here(g).pod.x[0], game_here(g).pod.y[0]]);
@@ -147,7 +153,7 @@ test('first light: her pod on the ground opens and she stands on its tile; a pod
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
-  night_fed_add(g.night, id);
+  fed(g, id);
   night_fall(g, lv, 50);
   assert.equal(game_here(g).cr_n, 3);
   game_here(g).pod.bx[0] += 1;                                    // her bed was a tile off: she woke where her pod lay
@@ -184,7 +190,7 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
   const id = game_here(g).cr_id[i];
-  night_fed_add(g.night, id);
+  fed(g, id);
   night_fall(g, lv, 50);
   game_set_pos(g, game_here(g).pod.x[0] - 1, game_here(g).pod.y[0]);
   game_set_facing(g, DIR_RIGHT);
@@ -197,4 +203,17 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   for (let k = 0; k < game_here(g).cr_n; k++) assert.notEqual(game_here(g).cr_id[k], id);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   press_action(g, lv, ACT_CONFIRM, null, R);
+});
+
+test('a fed Loika who has no name is not closed at nightfall and not counted as fed; named, she is', () => {
+  const { g, lv } = world();
+  const id = game_here(g).cr_id[0];
+  night_fed_add(g.night, id);
+  night_fall(g, lv, 10);
+  assert.equal(night_asleep(g, id), 0);
+  assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT);
+  night_met_add(g.night, id, 1);
+  night_fall(g, lv, 10);
+  assert.equal(night_asleep(g, id), 1);
+  assert.equal(g.note_kind[g.note_n - 1], MSG_NIGHT_FED);
 });
