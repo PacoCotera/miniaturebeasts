@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { canon } from './canon.mjs';
+import { openReference } from './land/ref.mjs';
 
 const REF_COMMIT = 'f901589';
 const HOME_SLOT = [2, 2];   // the home region's slot (logic/regions.mjs CENTER); the first world of a seed lives there
@@ -40,18 +41,8 @@ function plain(x) {
   return x;
 }
 
-export async function openReference(ref) {
-  const P = ref.replace(/\/$/, '') + '/prototypes/';
-  const w7 = await import(pathToFileURL(P + 'exploration/src/gen7/world7.mjs').href);
-  const fmt = await import(pathToFileURL(P + 'places/src/format/read.mjs').href);
-  const baked = await import(pathToFileURL(P + 'places/src/format/baked.mjs').href);
-  const world = await import(pathToFileURL(P + 'exploration/src/logic/world.mjs').href);
-  const bytes = (n) => new Uint8Array(readFileSync(P + 'places/baked/' + n));
-  const ts = fmt.readTileSet(bytes('ninja-test.mbtiles'));
-  const terrains = JSON.parse(readFileSync(P + 'places/baked/terrain.json', 'utf8')).terrains;
-  const desc = w7.reviveLayers(JSON.parse(readFileSync(P + 'exploration/art/gen7/layers.json', 'utf8')));
-  return { w7, baked, fmt, world, ts, ctx: { ts, terrains, desc } };
-}
+// How the reference's modules are opened lives in tools/land/ref.mjs (one copy, shared with the land checkers); bake-all.mjs still imports it from here.
+export { openReference };
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
