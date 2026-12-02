@@ -11,6 +11,9 @@ import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
 import { day_part, day_night_close } from './day.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import { cups_fog } from './cups.mjs';
+import { stones_act } from './stones.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
 export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
@@ -41,11 +44,13 @@ function action_run(g, lv, action, w) {
 // the stray is rolled for the next action, the Probe goes dark, and last the clock: crossing into night closes the sleepers.
 // `night` 1 when the day turned.
 function act_turn(g, lv, night, w, names, part_before) {
+  if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again, before the strike and the creatures (the count and the bank are set by day_spend already)
   strike_land_place(g, lv);
   if (lv.cw) {
     creatures_tick(g, lv, night);
     if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
   }
+  stones_act(g, lv);   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
   strike_draw_place(g, lv);
   strike_roll(g, 1);
   dark_check(g, lv, 0);   // no plates left at the end of the action: the Probe goes dark where he stands
