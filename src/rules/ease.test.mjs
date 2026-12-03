@@ -14,13 +14,14 @@ import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mj
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
-import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT, ST_IDLE } from '../data/creatures.mjs';
+import { FAM_TREES, FAM_SWEEPS, RT_DAWN, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT, ST_IDLE, ST_WATCH } from '../data/creatures.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
 import { game_cr_add, game_cr_go, game_cr_state, game_cr_slide } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
+import { sites_new } from '../state/sites.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, tiles) {
@@ -375,4 +376,26 @@ test('creatures_tick fills the place for each action: a rock left in the picture
   const s = scene(9);
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 10, 5));
   assert.equal(ease(s), EASE_WATCH);
+});
+
+// A scene whose Loika watches, her routine's target made for the part before the morning; the level holds the walk's own records.
+function watching_scene() {
+  const s = scene(15);
+  s.lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
+    scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),
+  };
+  game_cr_go(s.g, s.i, RT_DAWN, 5 * TILE_KEY + 5);
+  game_cr_state(s.g, s.i, ST_WATCH, 3);
+  return s;
+}
+
+test('at a part-of-day turn a Loika who is watching is let go to her routine; one that is bolted is not', () => {
+  const s = watching_scene();
+  creatures_tick(s.g, s.lv, 0, step(0, 0, 15, 5));
+  assert.equal(game_here(s.g).cr_st[s.i], ST_IDLE);
+  const bolted = watching_scene();
+  game_here(bolted.g).cr_gone[bolted.i] = 1;
+  creatures_tick(bolted.g, bolted.lv, 0, step(0, 0, 15, 5));
+  assert.equal(game_here(bolted.g).cr_st[bolted.i], ST_WATCH);
 });

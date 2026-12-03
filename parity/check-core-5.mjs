@@ -8,9 +8,9 @@ import { level_make } from '../src/store/level.mjs';
 import { spawn_enter } from '../src/rules/spawn.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
-import { SLOT_N, TILE_KEY } from '../src/data/creatures.mjs';
+import { SLOT_N, TILE_KEY, ST_IDLE, NO_FLIGHT } from '../src/data/creatures.mjs';
 import { json, DIRS, start_place, start_creatures, start_game, press_named, start_walk } from './start.mjs';
-import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held, game_cr_state, game_cr_goes, game_cr_flight, game_cr_ease_set } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL };
@@ -52,8 +52,10 @@ for (const path of replays) {
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);
     if (g.days === s.days) tally.days += 1; else say('days passed', n, s.key, s.days, g.days);
-    // a press is the routine's own when every Loika is at ease on it both before and after; any other press is a hearing, habit, visit or stir press and is not compared
-    const busy = s.cr.some((c) => { const b = prev.find((q) => q.id === c.id); return !routine(c) || !b || !routine(b); });
+    // a press is the routine's own when every Loika is at ease on it both before and after; any other press is a hearing, habit, visit or stir press and is not compared. The reference's
+    // recording has its trees and tufts taken out of the place, so a step the rewrite's place makes heard may not be heard there: a press in which a rewrite's Loika took a state is not the routine's either.
+    const heard = s.cr.some((c) => { const i = index(c.id); return i >= 0 && (game_here(g).cr_st[i] !== ST_IDLE || game_here(g).cr_ease[i] !== 0); });
+    const busy = heard || s.cr.some((c) => { const b = prev.find((q) => q.id === c.id); return !routine(c) || !b || !routine(b); });
     const mism = [];
     if (!busy) {
       for (const c of s.cr) {
@@ -89,6 +91,12 @@ for (const path of replays) {
         game_cr_face(g, i, c.face);
         game_cr_held(g, i, c.held);
         game_cr_go(g, i, c.go && c.go.t ? RT[c.go.part] : -1, c.go && c.go.t ? c.go.t[1] * TILE_KEY + c.go.t[0] : -1);
+        if (c.st === 'idle') {   // she is idle on the reference: so is the rewrite's, whatever she heard
+          game_cr_state(g, i, ST_IDLE, 0);
+          game_cr_goes(g, i, 0);
+          game_cr_flight(g, i, NO_FLIGHT);
+          game_cr_ease_set(g, i, c.ease, 0);
+        }
       }
     }
     prev = s.cr;

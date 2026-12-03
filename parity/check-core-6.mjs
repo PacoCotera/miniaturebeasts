@@ -12,7 +12,7 @@ import { lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/codes.mjs';
-import { TILE_KEY } from '../src/data/creatures.mjs';
+import { TILE_KEY, ST_IDLE, NO_FLIGHT } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../src/state/game.mjs';
@@ -21,7 +21,7 @@ import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
 import { json, start_place, start_creatures, start_game, press_named, START_NAMES, START_LAND, start_walk } from './start.mjs';
-import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held, game_cr_state, game_cr_goes, game_cr_flight, game_cr_ease_set } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -98,10 +98,18 @@ for (const path of replays) {
       if (i < 0) continue;
       if (c.hb || c.st === 'hab') busy = 1;
       tally.where_all += 1;
-      if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab') say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [game_here(g).cr_x[i], game_here(g).cr_y[i]]);
+      // (the recording has its trees and tufts taken out of the place, so a step the rewrite's place makes heard may not be heard there: a Loika that took a state here is stood as the reference has her)
+      const took = game_here(g).cr_st[i] !== ST_IDLE || game_here(g).cr_ease[i] !== 0;
+      if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab' && !took) say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [game_here(g).cr_x[i], game_here(g).cr_y[i]]);
       game_cr_move(g, i, c.x, c.y, 0);
       game_cr_face(g, i, c.face);
       game_cr_held(g, i, 0);
+      if (c.st === 'idle') {   // she is idle on the reference: so is the rewrite's, whatever she heard
+        game_cr_state(g, i, ST_IDLE, 0);
+        game_cr_goes(g, i, 0);
+        game_cr_flight(g, i, NO_FLIGHT);
+        game_cr_ease_set(g, i, c.ease, 0);
+      }
     }
     tally.busy += busy;
     if (ground().length > before_pods && g.night.fed_n === before_fed && s.pods.length) tally.closed += 1;

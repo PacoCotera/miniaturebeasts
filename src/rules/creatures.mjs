@@ -8,7 +8,7 @@
 // rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. Not here, later steps': the dive, the seek, shelter,
 // settle and moment rules of the other kinds, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
@@ -24,7 +24,7 @@ import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs'
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { stir_step } from './stir.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
-import { game_cr_move, game_cr_face, game_cr_held, game_cr_go } from '../state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature.mjs';
 import { day_part } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
@@ -189,6 +189,17 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
+// At a part-of-day turn a Loika who is alert or watching (and not bolted) is let go to her routine, whose target was made for the part before
+// (the reference's creatureTick, index.html :3719); her ease is kept and hears her again on the way.
+function creature_released(game, i, rt) {
+  const place = game_here(game);
+  const looking = place.cr_st[i] === ST_ALERT || place.cr_st[i] === ST_WATCH;
+  if (looking && place.cr_gone[i] === 0 && place.cr_go_part[i] >= 0 && place.cr_go_part[i] !== rt) {
+    game_cr_state(game, i, ST_IDLE, 0);
+    game_cr_goes(game, i, 0);
+  }
+}
+
 // One action of one creature (the reference's creatureTick, in its order): a creature that keeps a routine hears his action and its habit
 // may take hers; then the strike, his Call and his step meet it (rules/notice.mjs), and the state it is in may take the action; else it
 // goes about its own: a routine kind by its haunts, any other by the idle step. A hiding creature does none of it.
@@ -197,6 +208,7 @@ function creature_act(game, level, i, rt, step) {
   if (routine) {
     creature_hears(game, i, rt, step.turned, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
+    creature_released(game, i, rt);
   }
   if (game_here(game).cr_hide[i] !== 0 || notice_tick(game, level, i, WORLD) === 1) return;
   if (routine) creature_routine(game, level, i, rt, step);
