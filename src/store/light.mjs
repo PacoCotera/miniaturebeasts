@@ -1,8 +1,8 @@
 // The reader of the baked light tables (baked/light.json, parity/bake-light.mjs): the tables the day's parts draw the world through, as byte tables over the 256 palette numbers.
 // The bytes come in from the caller; a bad file comes back as an error code, not a throw.
 export const LIGHT_OK = 0;
-export const LIGHT_ERR_FORMAT = 1;
-export const LIGHT_ERR_SIZE = 2;
+const LIGHT_ERR_FORMAT = 1;
+const LIGHT_ERR_SIZE = 2;
 
 const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2', 'storm', 'fog'];
 

@@ -44,7 +44,7 @@ export function mapland_bind(land, loaded) {
 }
 
 // The map's dark at view pixel (x, y): the ink with the night's dots on the 4 x 4 ordered-dither grid, as the peek's fog.
-export function mapland_dark(land, x, y) {
+function mapland_dark(land, x, y) {
   return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? land.night : land.ink;
 }
 

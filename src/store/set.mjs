@@ -11,13 +11,13 @@ import { mapfile_new, mapfile_load, MAPFILE_OK } from './mapfile.mjs';
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
 
 export const SET_OK = 0;
-export const SET_ERR_REALM = 1;
-export const SET_ERR_PLACE = 2;
-export const SET_ERR_CREATURES = 3;
-export const SET_ERR_SIZE = 4;       // more places than the game has slots for
-export const SET_ERR_STONES = 5;     // the seed's stones file is not whole
-export const SET_ERR_ROAM = 6;       // the seed's roam file is not whole
-export const SET_ERR_MAP = 7;        // the seed's map file is not whole
+const SET_ERR_REALM = 1;
+const SET_ERR_PLACE = 2;
+const SET_ERR_CREATURES = 3;
+const SET_ERR_SIZE = 4;       // more places than the game has slots for
+const SET_ERR_STONES = 5;     // the seed's stones file is not whole
+const SET_ERR_ROAM = 6;       // the seed's roam file is not whole
+const SET_ERR_MAP = 7;        // the seed's map file is not whole
 
 // The seed's map.bin (its bytes), or null for none: the map then draws no land.
 function map_load(map, bytes) {

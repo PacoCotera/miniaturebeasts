@@ -6,7 +6,7 @@ import { small_w } from './boot-small.mjs';
 import { breakLines, buildTag } from './boot-break.mjs';
 import { KEPT_TEXT, LOAD_FAILED } from './boot-words.mjs';
 
-export const FAIL_NONE = 0;
+const FAIL_NONE = 0;
 export const FAIL_RELOAD = 1;       // ✓ reloads the page
 export const FAIL_NEW = 2;          // the second ✓ on a broken save: keep it aside, start a new world
 

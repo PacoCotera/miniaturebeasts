@@ -239,7 +239,7 @@ export function restore_load(rec, g, w) {
 // An old save holds, for each place it has a live entry for, the creatures that stand there. The place holds exactly the wild Loikas (species 0) it lists, as the reference keeps a place's creatures for
 // the whole expedition (a place entered with none has none), each as the save has her: tile, what she is doing, timer, hiding, facing and bolt. Their doings and haunts are drawn when the place is first
 // entered (rules/creatures.mjs creatures_arrive). Called for a record the converter made (play_on 0); a record the page wrote has its places already. Returns how many Loikas were set.
-export function restore_tokens(rec, g) {
+function restore_tokens(rec, g) {
   let n = 0;
   for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.lc_live[cell]) game_cr_listed(g, cell);
   for (let t = 0; t < rec.lc_count; t++) {

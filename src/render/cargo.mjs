@@ -50,7 +50,7 @@ export function panel(view, x, y, w, h, body, border) {
 }
 
 // An ordered-dither fill: `level` of the 16 pixels of each 4 x 4 take the colour (the page's Bayer matrix, anchored on the screen).
-export function dither(view, x, y, w, h, c, level) {
+function dither(view, x, y, w, h, c, level) {
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const vy = y + j - BAR_H;

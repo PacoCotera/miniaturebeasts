@@ -5,7 +5,7 @@ import { hold_set_mat, hold_sample_put, hold_stack_count, hold_stack_size } from
 import { dice_draw_isis } from './dice.mjs';
 
 // How much more of supply k fits.
-export function hold_mat_room(g, k) {
+function hold_mat_room(g, k) {
   return CAP - g.hold.mat[k];
 }
 

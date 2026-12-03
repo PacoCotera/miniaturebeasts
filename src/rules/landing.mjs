@@ -14,7 +14,7 @@ function clamp(k, n) {
 }
 
 // Is tile (x, y) of the place `lv` taken, for a way in?
-export function landing_taken(g, lv, x, y) {
+function landing_taken(g, lv, x, y) {
   return (stand_on(g, lv, x, y, -1) & TAKEN) !== 0 || level_feat_at(lv, x, y) >= 0;
 }
 

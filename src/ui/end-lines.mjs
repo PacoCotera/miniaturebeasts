@@ -71,7 +71,7 @@ export function end_lines_gave(rep) {
 }
 
 // "+0 Data · starter place · 0 creature acts".
-export function end_lines_yield(rep) {
+function end_lines_yield(rep) {
   return WORD_YIELD[0] + rep.data + WORD_YIELD[1] + WORD_TIER[rep.tier] + WORD_YIELD[2] + rep.acts + WORD_YIELD[3] + (rep.acts === 1 ? '' : 's');
 }
 

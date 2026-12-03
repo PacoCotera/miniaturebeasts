@@ -3,8 +3,8 @@
 import { LOIKA_FRAMES, LOIKA_SIZE } from '../data/creatures.mjs';
 
 export const CREATUREART_OK = 0;
-export const CREATUREART_ERR_FORMAT = 1;
-export const CREATUREART_ERR_SIZE = 2;
+const CREATUREART_ERR_FORMAT = 1;
+const CREATUREART_ERR_SIZE = 2;
 
 // rec: the parsed JSON; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns { err, art }: art.loika is LOIKA_FRAMES pictures of
 // LOIKA_SIZE x LOIKA_SIZE palette numbers: idle, then the two step frames; art.dusk and art.night are the tables the page draws a wild one through at those hours (256 numbers each, made for the Loika's colours).

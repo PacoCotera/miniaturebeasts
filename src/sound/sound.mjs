@@ -7,7 +7,7 @@ import {
 } from '../data/effects.mjs';
 import { TALLY_N, TALLY_MS } from '../data/end.mjs';
 
-export const QUEUE_MAX = 24;
+const QUEUE_MAX = 24;
 
 // The queue: n notes, each its pitch (Hz), its length (ms) and its start (ms after the call that asks). played counts the sounds asked since the page opened, last the latest one's code.
 export function sound_new() {

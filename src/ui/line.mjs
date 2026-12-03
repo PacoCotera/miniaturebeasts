@@ -27,7 +27,7 @@ export function line_make(parent) {
 }
 
 // What the check button does, cut to 29 letters.
-export function line_ok_cut(ok) {
+function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 

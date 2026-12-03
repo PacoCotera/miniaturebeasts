@@ -35,7 +35,7 @@ function ring_part(view, cam, cx, cy, r, c, dotted) {
   }
 }
 
-export function circle_draw(view, cam, cx, cy, r, c, dotted) {
+function circle_draw(view, cam, cx, cy, r, c, dotted) {
   ring_part(view, cam, cx, cy, r, c, dotted);
   ring_part(view, cam, cx, cy, r - 1, c, dotted);
 }

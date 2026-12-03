@@ -6,7 +6,7 @@ const NB = " ";   // keeps "build <sha>" in one piece while the line wraps
 export const buildTag = (build) => "build " + ((build && (build.short || String(build.commit || "").slice(0, 7))) || "local");
 
 // `s` cut to at most `max` characters, the middle replaced by "…" (the start gets the extra character).
-export function middleCut(s, max) {
+function middleCut(s, max) {
   s = String(s ?? "");
   if (s.length <= max) return s;
   if (max <= 1) return "…".slice(0, Math.max(0, max));
@@ -15,7 +15,7 @@ export function middleCut(s, max) {
 }
 
 // Greedy word wrap; a single word wider than the line still takes its own line (the caller then cuts the text shorter).
-export function wrapWords(words, measure, maxW) {
+function wrapWords(words, measure, maxW) {
   const lines = []; let cur = "";
   for (const w of words) {
     const t = cur ? cur + " " + w : w;

@@ -19,8 +19,8 @@ const BLUSH = 37;
 const ORANGE = 39;
 
 export const MENU_ROW_H = 44;
-export const CRATE_W = 130;
-export const CRATE_H = 66;
+const CRATE_W = 130;
+const CRATE_H = 66;
 
 // The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
 // 28 x 28 picture). n rows; the box's corner (x, y) in page coordinates, w wide.

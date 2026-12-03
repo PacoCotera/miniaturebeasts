@@ -36,7 +36,7 @@ function palette_nearest(palette, c) {
 
 // The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so he does not
 // vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the page's own is its own nearest.
-export function hero_table(palette, dark) {
+function hero_table(palette, dark) {
   const t = new Uint8Array(256);
   for (let c = 1; c < 256; c++) t[c] = dark[is_added(c) === 1 ? palette_nearest(palette, c) : c];
   return t;

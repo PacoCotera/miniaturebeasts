@@ -28,7 +28,7 @@ const dark = new Uint8Array(WIN * WIN);           // 1 where a place of the wind
 const cur = { g: null, lv: null, cell: 0 };       // the place being cut: its game, level and realm cell
 
 // The tile size of the peek: 8 px for a baked place wider than 18 or taller than 22 tiles, else 12.
-export function peek_tile(place) {
+function peek_tile(place) {
   return place.w > PEEK_BIG_W || place.h > PEEK_BIG_H ? PEEK_TILE_BIG : PEEK_TILE_SMALL;
 }
 

@@ -2,8 +2,8 @@
 // carries a number and no genome. So the adapter gives each returned pod's id a number, once, in the order it first saw them, and keeps a side table of the lines by the mibi's number. Both live in the adapter's own
 // part of the shared save (`retLog`, `retN`, `retSheds`), carried from one document to the next. Pure: a parsed document in, tables out. Not C-shaped and never ported (the device has a link driver in its place).
 
-export const RET_LOG_MAX = 60;        // the ids the document remembers numbering (the reference keeps its last 60 as well; the Station returns at most 30 at a time)
-export const SHED_TABLE_MAX = 32;     // the lines kept: one for each released mibi whose pod may still be on the ground or in the case
+const RET_LOG_MAX = 60;        // the ids the document remembers numbering (the reference keeps its last 60 as well; the Station returns at most 30 at a time)
+const SHED_TABLE_MAX = 32;     // the lines kept: one for each released mibi whose pod may still be on the ground or in the case
 const NUMBER_MAX = 65535;             // a number is a u16 of dock_in
 
 // The number the log gives id `id`, or 0.
@@ -41,7 +41,7 @@ function shed_row(r) {
 }
 
 // The table of lines: the ones the document had and those of the pods the Station now returns (the newest last, the oldest dropped past SHED_TABLE_MAX).
-export function ret_sheds(doc, list) {
+function ret_sheds(doc, list) {
   const table = doc && Array.isArray(doc.retSheds) ? doc.retSheds.slice() : [];
   for (let i = 0; i < list.length; i++) {
     const row = shed_row(list[i]);

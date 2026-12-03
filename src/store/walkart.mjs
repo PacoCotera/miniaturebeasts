@@ -3,8 +3,8 @@
 import { PAWN_FRAMES, PAWN_SIZE, BUSH_W, BUSH_H, FRUIT_W, FRUIT_H } from '../data/walk.mjs';
 
 export const WALKART_OK = 0;
-export const WALKART_ERR_FORMAT = 1;
-export const WALKART_ERR_SIZE = 2;
+const WALKART_ERR_FORMAT = 1;
+const WALKART_ERR_SIZE = 2;
 
 // rec: the parsed JSON. Returns { err, art }: art.palette is 256 x (red, green, blue) bytes; art.pawn is PAWN_FRAMES pictures of PAWN_SIZE x PAWN_SIZE palette numbers; art.bush_full, bush_bare,
 // bush_full_m, bush_bare_m are BUSH_W x BUSH_H; art.bush_mirror[n] is 1 where the bush of id b<n> stands mirrored; art.fruit is FRUIT_W x FRUIT_H.

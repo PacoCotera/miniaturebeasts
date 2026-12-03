@@ -30,7 +30,7 @@ function snap64(v) {
 }
 
 // A length rounded up to a whole device pixel: the boxes the screens stand in are never a part pixel tall, so what is under them starts on a pixel line (the live page's Z).
-export function fit_up(v) {
+function fit_up(v) {
   const d = dpr_get();
   return Math.ceil(v * d - 1e-6) / d;
 }

@@ -3,8 +3,8 @@
 import { POD_SHELL_COUNT, SLAB_W, SLAB_H } from '../data/hold.mjs';
 
 export const HOLDART_OK = 0;
-export const HOLDART_ERR_FORMAT = 1;
-export const HOLDART_ERR_SIZE = 2;
+const HOLDART_ERR_FORMAT = 1;
+const HOLDART_ERR_SIZE = 2;
 
 // A picture of the file as a record: width, height, where the page lays it in its box, and the palette numbers.
 function pic_load(rec) {

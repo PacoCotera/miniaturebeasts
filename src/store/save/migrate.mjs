@@ -33,7 +33,7 @@ function migrate_ident(rec, loika, out) {
 const ident = new Int32Array(4);
 
 // Format 2 to 3, in place.
-export function migrate_2_to_3(rec) {
+function migrate_2_to_3(rec) {
   for (let i = 0; i < rec.hold_pod_n; i++) {
     migrate_ident(rec, rec.hold_pod_loika[i], ident);
     rec.hold_pod_idk[i] = ident[0];
@@ -67,13 +67,13 @@ export function migrate_2_to_3(rec) {
 
 // Format 3 to 4 (the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled it): not seated, no dock taken, the mibis' growing times and
 // arrival times unknown, no refusal kept, no trip waiting. The Probe's tier, Shield and numbers, the mibis' ids, kinds, births, bonds and names, the carried set and the kinds known were in format 3 already.
-export function migrate_3_to_4(rec) {
+function migrate_3_to_4(rec) {
   rec.format = 4;
 }
 
 // Format 4 to 5: a pod keeps the part of day and the place's ground word it was taken in. A record of format 4 kept neither: the part stays GOT_NONE (the reader has filled it) and the place's ground is the one
 // the pod's shell came from (the case's own line says the same), so the adapter has a word to give for it.
-export function migrate_4_to_5(rec) {
+function migrate_4_to_5(rec) {
   for (let i = 0; i < rec.hold_pod_n; i++) rec.hold_pod_land[i] = rec.hold_pod_ground[i];
   for (let c = 0; c < BAY; c++) {
     for (let i = 0; i < rec.bay_pod_n[c]; i++) rec.bay_pod_land[c * POD_MAX + i] = rec.bay_pod_ground[c * POD_MAX + i];
@@ -83,29 +83,29 @@ export function migrate_4_to_5(rec) {
 
 // Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A record of format 5 kept none of them: the reader has filled them with the
 // start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes but the version.
-export function migrate_5_to_6(rec) {
+function migrate_5_to_6(rec) {
   rec.format = 6;
 }
 
 // Format 6 to 7 (the weather): a record of format 6 kept no band, bank, marked cell or anchor (the reader has filled them at their start values: none, none, none, -1), so nothing changes but the version.
-export function migrate_6_to_7(rec) {
+function migrate_6_to_7(rec) {
   rec.format = 7;
 }
 
 // Format 7 to 8 (fruit on the ground): a record of format 7 kept no next fruit id for a place (the reader has filled them with 0), so the place goes on after its largest fruit id (state/restore-fruit.mjs): nothing changes but the version.
-export function migrate_7_to_8(rec) {
+function migrate_7_to_8(rec) {
   rec.format = 8;
 }
 
 // Format 8 to 9 (the stone family's ground): a record of format 8 kept no state of a stone, a cup or a strike mark, no fresh mark, no tuft and no warm stone (the reader has filled them with none), which is what a
 // game of format 8 had, so nothing changes but the version.
-export function migrate_8_to_9(rec) {
+function migrate_8_to_9(rec) {
   rec.format = 9;
 }
 
 // Format 9 to 10 (buried pods): a record of format 9 kept no hidden or buried pod; the pods a returned mibi left (`r` ids) were buried in the reference, so they are buried again, in sight as they lay (never
 // hidden: the Call that finds them may already have been made).
-export function migrate_9_to_10(rec) {
+function migrate_9_to_10(rec) {
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     for (let i = 0; i < rec.pl_pod_n[cell]; i++) {
       const at = cell * WORLD_POD_MAX + i;
@@ -118,27 +118,27 @@ export function migrate_9_to_10(rec) {
 
 // Format 10 to 11 (the turn's order of marked cells): a record of format 10 kept no list of the cells the day kept apart from the expedition's (the reader has filled it with none), so its marked cells are
 // visited in rising cell order at the next turn, as the reference does when nothing was kept. Nothing changes but the version.
-export function migrate_10_to_11(rec) {
+function migrate_10_to_11(rec) {
   rec.format = 11;
 }
 
 // Format 11 to 12 (the strikes): a record of format 11 kept no waiting strike, no hit and no struck stone (the reader has filled them with
 // their start values), which is what a game with no strike had, so nothing changes but the version.
-export function migrate_11_to_12(rec) {
+function migrate_11_to_12(rec) {
   rec.format = 12;
 }
 
 // Format 12 to 13 (the dark Probe): a record of format 12 kept no dark flag, no cost and no skull (the reader has filled them
 // with their start values). A Probe it holds with no plates left on an expedition goes
 // dark as the game opens (rules/resume.mjs dark_open), as the reference does. Nothing changes but the version.
-export function migrate_12_to_13(rec) {
+function migrate_12_to_13(rec) {
   rec.format = 13;
 }
 
 // Format 13 to 14 (habits that play): a record of format 13 kept no habit that plays, no day's sleep record and nothing learnt on a sleep
 // card (the reader has filled them with their start values), which is what
 // a game with no habit had. Nothing changes but the version.
-export function migrate_13_to_14(rec) {
+function migrate_13_to_14(rec) {
   rec.format = 14;
 }
 
@@ -146,7 +146,7 @@ export function migrate_13_to_14(rec) {
 // values: every Loika at ease), which is what a game with no ease had.
 // A Loika it holds gone had her bolt kept as a flag only: it ends as the converter's own check of a save's bolt said, by the record's clock
 // (a day's bolt at the next part of day, a night's at the next night).
-export function migrate_14_to_15(rec) {
+function migrate_14_to_15(rec) {
   const key = gone_key(day_part(rec.day_spent), rec.exp_nights);
   for (let i = 0; i < rec.pl_cr_gone.length; i++) if (rec.pl_cr_gone[i] !== 0) rec.pl_cr_gone_key[i] = key;
   for (let i = 0; i < rec.lc_gone.length; i++) if (rec.lc_gone[i] !== 0) rec.lc_gone_key[i] = key;

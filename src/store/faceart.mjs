@@ -3,11 +3,11 @@
 import { DAY_PART_N } from '../data/day.mjs';
 
 export const FACEART_OK = 0;
-export const FACEART_ERR_FORMAT = 1;
-export const FACEART_ERR_PIECE = 2;
-export const FACE_DAY_ONE = 14;
-export const FACE_DAY_TWO = 28;
-export const FACE_SKETCH = 48;
+const FACEART_ERR_FORMAT = 1;
+const FACEART_ERR_PIECE = 2;
+const FACE_DAY_ONE = 14;
+const FACE_DAY_TWO = 28;
+const FACE_SKETCH = 48;
 
 // One piece { w, h, colours (0xAARRGGBB), px } as bytes, or null when it is not the size wanted.
 function piece_read(p, size) {

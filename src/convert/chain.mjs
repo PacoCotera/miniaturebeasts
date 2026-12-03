@@ -99,14 +99,14 @@ export function step_8_to_10(v8, now) {
 
 // Step "seen folded": the realm's regions each hold the seen record; the old fields (revealed, visited, called, veil, veilPre) are read once into it. The reference does this at every mount, and
 // its own v10 saves of the owner (his 180) still hold the old fields because the shape changed while v stayed 10.
-export function step_fold_seen(o) {
+function step_fold_seen(o) {
   const s = structuredClone(o);
   for (let i = 0; i < s.regions.length; i++) seen_fold(s.regions[i].map, s.regions[i].id === s.here ? s : null);
   return s;
 }
 
 // Step "carried": the one-slot `with` becomes the `carried` list (care.mjs migrateCarried), and the care fields get their defaults (normalizeCare, without the Station's released ids).
-export function step_carried(o) {
+function step_carried(o) {
   const s = structuredClone(o);
   if (!Array.isArray(s.carried)) {
     const w = s.with;
@@ -128,7 +128,7 @@ function defaults() {
 }
 
 // Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when it has none (load() does both).
-export function step_fill(o) {
+function step_fill(o) {
   const s = structuredClone(o);
   const d = defaults();
   for (const k of Object.keys(d)) if (!Object.hasOwn(s, k)) s[k] = d[k];

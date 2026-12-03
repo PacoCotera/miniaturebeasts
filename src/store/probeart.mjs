@@ -4,8 +4,8 @@ import { PIECE_COUNT, PIECE_NAME } from '../data/probe-tiles.mjs';
 import { piece_bgra } from './hudart.mjs';
 
 export const PROBEART_OK = 0;
-export const PROBEART_ERR_FORMAT = 1;
-export const PROBEART_ERR_PIECE = 2;
+const PROBEART_ERR_FORMAT = 1;
+const PROBEART_ERR_PIECE = 2;
 
 // rec: the parsed JSON. Returns { err, w, h, bgra }: a width and a height for each piece, bgra a Uint8Array of w * h * 4 bytes (blue, green, red, opaque) for each.
 export function probeart_load(rec) {
@@ -25,7 +25,7 @@ export function probeart_load(rec) {
 // The field menu's three icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn):
 // { err, probe, her, map }, each { w, h, dx, dy, pixels }.
 export const PROBEICONS_OK = 0;
-export const PROBEICONS_ERR = 1;
+const PROBEICONS_ERR = 1;
 
 function icon_load(rec) {
   if (!rec || rec.w !== 28 || rec.h !== 28 || rec.pixels.length !== 784) return null;

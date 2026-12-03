@@ -6,10 +6,10 @@ import { WIND_DIRS } from '../data/wind.mjs';
 import { piece_bgra } from './hudart.mjs';
 
 export const LOOKART_OK = 0;
-export const LOOKART_ERR_FORMAT = 1;
-export const LOOKART_ERR_MARK = 2;
-export const LOOKART_ERR_WIND = 3;
-export const LOOKART_ERR_FOG = 4;
+const LOOKART_ERR_FORMAT = 1;
+const LOOKART_ERR_MARK = 2;
+const LOOKART_ERR_WIND = 3;
+const LOOKART_ERR_FOG = 4;
 export const LOOKART_NOTHING = 256;
 
 const MARK_NAMES = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'];   // in the order of data/look.mjs LOOK_MARK_*

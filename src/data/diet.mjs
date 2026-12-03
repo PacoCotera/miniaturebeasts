@@ -9,8 +9,8 @@ export const DIET_DEW = 2;
 export const DIET_NO_FRUIT = 3;
 export const DIET_DEW_SETTLES = 4;
 export const DIET_DEW_FOG = 5;
-export const DIET_NO_FRUIT_SETTLES = 6;
-export const DIET_NO_FRUIT_FOG = 7;
+const DIET_NO_FRUIT_SETTLES = 6;
+const DIET_NO_FRUIT_FOG = 7;
 // The form of a kind that does not eat fruit, at index drinks * 3 + DIET_SETTLE_FORM[its settle]: none, settles, in fog.
 export const DIET_FORM = [DIET_NO_FRUIT, DIET_NO_FRUIT_SETTLES, DIET_NO_FRUIT_FOG, DIET_DEW, DIET_DEW_SETTLES, DIET_DEW_FOG];
 // The line says "settles" alike for a burrow and for anywhere: by SETTLE_* (data/species.mjs): none, settles, settles, in fog.
@@ -26,7 +26,7 @@ export const TAG_PAYS = 1;            // the Data one act pays
 // and her bed at the dusk's end.
 export const HINT_NONE = 0;
 export const HINT_REED = 1;
-export const HINT_SHORE = 2;
+const HINT_SHORE = 2;
 export const HINT_SWEEP = 3;
 export const HINT_GROVE = 4;
 export const HINT_OUTCROP = 5;

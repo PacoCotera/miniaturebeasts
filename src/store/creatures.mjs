@@ -5,14 +5,14 @@ import { TILE, APRON } from '../data/walk.mjs';
 import { sites_new } from '../state/sites.mjs';
 
 export const CREATURES_OK = 0;
-export const CREATURES_ERR_FORMAT = 1;   // not a file of this format version
-export const CREATURES_ERR_PLACE = 2;    // the file has no row for this place
+const CREATURES_ERR_FORMAT = 1;   // not a file of this format version
+const CREATURES_ERR_PLACE = 2;    // the file has no row for this place
 
 const START_MAX = 256;
 const HOLLOW_KIND = 'tree-hollow';
 
 // The family of a prop by the name of its sprite (the reference's famOf): tall grass, a tree, a boulder, a reed.
-export function creatures_fam_of(name) {
+function creatures_fam_of(name) {
   if (name.startsWith('tall-grass')) return FAM_SWEEPS;
   if (name.startsWith('tree-')) return FAM_TREES;
   if (name.startsWith('boulder')) return FAM_ROCKS;

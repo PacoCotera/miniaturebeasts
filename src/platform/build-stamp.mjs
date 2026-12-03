@@ -11,7 +11,7 @@ function mexico_city(iso) {
 }
 
 // The line for a build.json record (null for none).
-export function stamp_text(j) {
+function stamp_text(j) {
   const short = j && (j.short || String(j.commit || '').slice(0, 7));
   if (!short) return 'build local';
   const t = mexico_city(j.built || j.builtAt);

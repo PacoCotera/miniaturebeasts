@@ -24,10 +24,10 @@ import { type_clean, type_w, type_wrap, type_clip } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
 import { tabs_show, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
 
-export const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
+const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
 export const LOG_BACK = 1;      // ← : the way it was opened from
 export const LOG_CASE = 2;      // ▶ : the next page, the Case
-export const LOG_HER = 3;       // ✓ on an entry about a wild one met: her page (log_her names her)
+const LOG_HER = 3;       // ✓ on an entry about a wild one met: her page (log_her names her)
 
 const INK = 1;
 const PAPER = 9;
@@ -79,7 +79,7 @@ export function log_is_open() {
 }
 
 // Every object of the Log below the screen's edge.
-export function log_hide() {
+function log_hide() {
   const all = [obj.line, obj.title, obj.from, obj.empty, obj.earlier];
   for (let i = 0; i < LINES_MAX; i++) all.push(obj.head[i], obj.body[i]);
   for (let i = 0; i < SLOTS; i++) all.push(obj.part[i], obj.sketch[i]);

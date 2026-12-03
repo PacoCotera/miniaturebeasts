@@ -3,7 +3,7 @@
 import { BOOK_MAX } from '../data/log.mjs';
 import { book_add, book_clear } from '../state/book.mjs';
 
-export const BOOKSIDE_VERSION = 1;
+const BOOKSIDE_VERSION = 1;
 
 // The rows of `book` as text, for the game that began at `began`.
 export function book_side_write(book, began) {

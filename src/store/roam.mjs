@@ -3,8 +3,8 @@
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
 
-export const ROAM_FORMAT = 1;
-export const ROAM_FIELDS = 7;          // id, kind, cell, in a cave, bold in hundredths, s, young: one creature of a new game's list
+const ROAM_FORMAT = 1;
+const ROAM_FIELDS = 7;          // id, kind, cell, in a cave, bold in hundredths, s, young: one creature of a new game's list
 export const ROAM_OK = 0;
 export const ROAM_ERR_FORMAT = 1;
 export const ROAM_ERR_SIZE = 2;

@@ -4,8 +4,8 @@ import { MAT_COUNT } from '../data/hold.mjs';
 import { FX_NOTHING } from '../data/effects.mjs';
 
 export const FXART_OK = 0;
-export const FXART_ERR_FORMAT = 1;
-export const FXART_ERR_SIZE = 2;
+const FXART_ERR_FORMAT = 1;
+const FXART_ERR_SIZE = 2;
 export const FXART_NOTHING = FX_NOTHING;
 
 function pic_load(p) {

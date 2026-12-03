@@ -59,7 +59,7 @@ function fog_part() {
 }
 
 // A further part, after the ones already made (the reference's order: storm, fog, cups, creatures).
-export function wait_words_add(part) {
+function wait_words_add(part) {
   if (part === 0 || parts_n >= PARTS_MAX) return;
   parts[parts_n] = part;
   parts_n += 1;

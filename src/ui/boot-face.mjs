@@ -22,7 +22,7 @@ const CENTRE = SCREEN_W >> 1;
 const face = { screen: 0, lines: [], line_text: ['', '', '', '', '', ''], smalls: [], small_text: ['', ''], pips: [], row: null, make: null };
 
 // The view's ground as one picture of blue, green, red, alpha bytes: the night colour with a slate dot in every second 8 x 8 square, the reference's viewBg tile laid from the top of the view.
-export function face_ground() {
+function face_ground() {
   const w = SCREEN_W;
   const h = VIEW_H;
   const bgra = new Uint8Array(w * h * 4);

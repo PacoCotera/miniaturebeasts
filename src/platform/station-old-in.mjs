@@ -11,7 +11,7 @@ const CRATE_ID = /^x.+-(\d+)(?:c(\d+))?$/;
 const encoder = new TextEncoder();
 
 // Every number of dock_in back to its start (a record the adapter fills is first made empty).
-export function station_in_clear(inn) {
+function station_in_clear(inn) {
   for (const key of Object.keys(inn)) {
     if (typeof inn[key] === 'number') inn[key] = 0;
     else inn[key].fill(0);

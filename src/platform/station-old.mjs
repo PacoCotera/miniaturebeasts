@@ -23,7 +23,7 @@ export function station_keys(prefix = 'mbrw-') {
 }
 
 // A Companion id the Station accepts (st/companions.mjs ID_RE): `c` and twelve letters or digits.
-export function station_id_make(rand) {
+function station_id_make(rand) {
   let id = 'c';
   for (let i = 0; i < 12; i++) id += ID_LETTERS[Math.floor(rand() * 36)];
   return id;

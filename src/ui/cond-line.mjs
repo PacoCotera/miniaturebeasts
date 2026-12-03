@@ -41,7 +41,7 @@ function arrow_w() {
 }
 
 // The section's width, divider's padding left out: the bolts and their arrow, the fog's mark and its arrow, the wind; with the wind's words or without them (the first part of the line to yield).
-export function cond_line_width(c, word) {
+function cond_line_width(c, word) {
   let ww = 0;
   if (c.lvl > 0) ww += c.lvl * COND_BOLT_STEP + (c.fog !== 0 ? COND_ARROW_STEP : arrow_w());
   if (c.fog !== 0) ww += COND_FOG_ARROW_DX + arrow_w();

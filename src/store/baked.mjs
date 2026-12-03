@@ -3,12 +3,12 @@
 
 import { FIT_SETS, FIT_MAX } from '../data/fit.mjs';
 
-export const BAKED_FORMAT = 1;
+const BAKED_FORMAT = 1;
 
 export const BAKED_OK = 0;
 export const BAKED_ERR_FORMAT = 1;     // not a file of this format version
 export const BAKED_ERR_SIZE = 2;       // an array is not the length its width and height give
-export const BAKED_ERR_FIELD = 3;      // a field is missing
+const BAKED_ERR_FIELD = 3;      // a field is missing
 export const BAKED_ERR_ATLAS = 4;      // an atlas is not the length the tile table says
 
 // The fields of the page's layout that are one byte a tile, w * h of them.

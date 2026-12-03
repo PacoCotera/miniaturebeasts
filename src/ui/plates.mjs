@@ -40,7 +40,7 @@ function put(obj, x, y) {
 }
 
 // Is the plate that was lost on show: its fill is red during the blink's first 700 ms, in 120 ms steps (always with less motion asked for).
-export function plate_blink_on(age, motion) {
+function plate_blink_on(age, motion) {
   if (age < 0 || age >= PLATE_BLINK_MS) return 0;
   return motion === 0 || Math.floor(age / BLINK_STEP_MS) % 2 === 0 ? 1 : 0;
 }

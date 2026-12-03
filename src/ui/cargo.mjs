@@ -132,9 +132,9 @@ export function cargo_close() {
 }
 
 // The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the reference's caseMove). Returns CASE_* . g: the game record (read).
-export const CASE_STAY = 0;
+const CASE_STAY = 0;
 export const CASE_LOG = 1;
-export const CASE_RIDING = 2;
+const CASE_RIDING = 2;
 export function cargo_key(g, action) {
   cells_fill(g);
   cv.sel = sel_find(g);
@@ -146,7 +146,7 @@ export function cargo_key(g, action) {
 }
 
 // A label in the reference's type, normal (2x) or big (3x).
-export function label_type(parent, colour, big) {
+function label_type(parent, colour, big) {
   return type_label_make(parent, colour, big ? TYPE_BIG : TYPE_NORMAL);
 }
 
@@ -185,7 +185,7 @@ export function put_right(label, text, x, y, scale) {
   put(label, s, x - type_w(s, 0, scale), y);
 }
 
-export function put_centre(label, text, x, y, scale) {
+function put_centre(label, text, x, y, scale) {
   const s = type_clean(text);
   put(label, s, x - Math.round(type_w(s, 0, scale) / 2), y);
 }

@@ -20,7 +20,7 @@ function realm_fields(seed) {
     bay: [], hold: null, walkTurn: -1, probeSeen: 0, retSeen: [], phase: 'map', ui: { sel: 0 }, exp: null, report: null, log: ['a line'], hist: [], wid: 'wtest' };
 }
 
-export function fix_region(seed, map) {
+function fix_region(seed, map) {
   return { id: 'g1', n: 1, kind: 'home', biome: 'mixed', slot: [2, 2], ev: null, name: null, seed: seed, gen: 7, opened: 1790000000000, openedTurn: 0, turnSeen: 3, closes: null, closed: false, exploredN: 0, seenN: 0, map: map };
 }
 

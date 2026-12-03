@@ -16,8 +16,8 @@ export const STAND_POD = 16;        // a pod lying on the ground
 export const STAND_SLAB = 32;       // a slab
 export const STAND_LEFT = 64;       // what a slab left on its old tile
 export const STAND_FRUIT = 128;     // a fruit lying on the ground (the explorer steps over it; nothing else stands on it)
-export const STAND_SET = 256;       // a stone, a dew cup, a strike mark (an unfaded one is a thing, the reference's featAt) or the cave's piece
-export const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
+const STAND_SET = 256;       // a stone, a dew cup, a strike mark (an unfaded one is a thing, the reference's featAt) or the cave's piece
+const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
 export function slabs_x(g, lv, slot) {

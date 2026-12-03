@@ -59,7 +59,7 @@ function middle_forms(st, land) {
 }
 
 // A met Loika in sight whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika"); the reference's nameKind.
-export function lines_wild(st) {
+function lines_wild(st) {
   return loika_name(st.names, st.wild) + MID + WORD_WILD_KIND;
 }
 

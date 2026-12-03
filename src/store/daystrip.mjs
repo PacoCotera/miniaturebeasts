@@ -5,8 +5,8 @@ import { DAY_PART_N, STRIP_LIGHT_PER_PX } from '../data/day.mjs';
 const STRIP_N = DAY_PART_N * STRIP_LIGHT_PER_PX;
 
 export const DAYSTRIP_OK = 0;
-export const DAYSTRIP_ERR_FORMAT = 1;
-export const DAYSTRIP_ERR_PIECE = 2;
+const DAYSTRIP_ERR_FORMAT = 1;
+const DAYSTRIP_ERR_PIECE = 2;
 
 function bgra_of(p) {
   const bytes = new Uint8Array(p.w * p.h * 4);

@@ -69,7 +69,7 @@ function event_row(b, k) {
 }
 
 // One crate of dock_out's Bay, as the reference's S.bay holds it. `at` is the real time of the dock (the Station never reads it).
-export function station_crate(b, i, wid, at, sheds = null, names = NO_NAMES) {
+function station_crate(b, i, wid, at, sheds = null, names = NO_NAMES) {
   const pods = [];
   for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k, sheds));
   const samples = [];

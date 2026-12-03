@@ -6,7 +6,7 @@ import { PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TU
 import { scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems } from './scan.mjs';
 
 const I32_MAX = 2147483647;
-export const PIECE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took', 'read', 'x', 'y', 'born', 'fresh'];
+const PIECE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took', 'read', 'x', 'y', 'born', 'fresh'];
 
 // The kind code of a feature's id, or 0 when the id is not a stone's, a cup's or a mark's. A fresh mark is `sf` and a number; a slab `s` and a number is not one of these.
 export function piece_id_kind(id) {

@@ -3,7 +3,7 @@
 // Pure: strings and numbers in, strings and numbers out.
 import { TYPE_CODES, TYPE_WIDTHS, TYPE_ALIAS } from '../data/ref-type.mjs';
 
-export const TYPE_SCALE = 2;
+const TYPE_SCALE = 2;
 export const TYPE_H = 18;        // the font's line: seven rows of capitals and two of descenders, 9 glyph pixels
 
 function code_index(code) {

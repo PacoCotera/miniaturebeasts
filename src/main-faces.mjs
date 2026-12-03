@@ -12,9 +12,9 @@ import { herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id
 import { platform_fetch_json, platform_image } from './platform/browser.mjs';
 import { BAKED } from './main-load.mjs';
 
-export const FACE_STAYS = 0;       // the press was the face's own: it stays open
+const FACE_STAYS = 0;       // the press was the face's own: it stays open
 export const FACE_TO_MENU = 1;     // the Probe was closed: the menu it was opened from is up again
-export const FACE_TO_FIELD = 2;    // her page was closed: the field is up again
+const FACE_TO_FIELD = 2;    // her page was closed: the field is up again
 
 const probe_rec = probe_new();
 const her_rec = her_record_new();

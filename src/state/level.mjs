@@ -9,7 +9,7 @@ import { piece_old_keep, piece_old_put } from './pieces.mjs';
 
 // One fit of a place (docs/layout-fit.md): the set pieces as the level holds them (bushes and slabs first, then stones, cups and the cave's, then the strike marks), and the grid's other lists of that fit.
 // Fit 0 is the grid's own. What a piece was made as: feat_ch a stone's storm charge; feat_full and feat_hollow a cup's; feat_glass and feat_age a baked mark's; feat_fresh a fresh mark's place in the place's list + 1.
-export function fit_new() {
+function fit_new() {
   return {
     feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_id: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX), feat_y: new Uint8Array(FEAT_MAX), feat_under: new Uint8Array(FEAT_MAX),
     feat_ch: new Uint8Array(FEAT_MAX), feat_full: new Uint8Array(FEAT_MAX), feat_hollow: new Uint8Array(FEAT_MAX), feat_glass: new Uint8Array(FEAT_MAX), feat_age: new Uint8Array(FEAT_MAX),
