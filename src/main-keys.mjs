@@ -14,7 +14,9 @@ import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { map_open, map_key } from './ui/map.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
-import { screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE } from './main-screen.mjs';
+import {
+  screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE,
+} from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/read-end.mjs';
 

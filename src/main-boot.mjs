@@ -1,6 +1,8 @@
-// The screens outside the game and what a key does on each, kept out of main.mjs: the wait while the files load (a ✓ that reloads once it has gone on 10 s), the failure screens (a load that failed, a newer save, a
-// save that cannot be shown) and the notice that comes over the game after a file of his is opened. The saves are never lost: a save that cannot be shown stays where it is until he has chosen a new world twice, and
-// is then copied whole under a key of its own (never over an older one) before the slot is emptied. hooks: { new_world() starts a new game (a promise of the failure record, code LOAD_OK when it is on) }.
+// The screens outside the game and what a key does on each, kept out of main.mjs: the wait while the files load (a ✓ that reloads once
+// it has gone on 10 s), the failure screens (a load that failed, a newer save, a save that cannot be shown) and the notice that comes
+// over the game after a file of his is opened. The saves are never lost: a save that cannot be shown stays where it is until he has
+// chosen a new world twice, and is then copied whole under a key of its own (never over an older one) before the slot is emptied.
+// hooks: { new_world() starts a new game (a promise of the failure record, code LOAD_OK when it is on) }.
 import { face_build, face_enter, face_leave } from './ui/boot-face.mjs';
 import { boot_pips, boot_wait, boot_notice } from './ui/boot.mjs';
 import { fail_newer, fail_broken, fail_load, fail_close, fail_refuse, fail_key, fail_frame, FAIL_RELOAD, FAIL_NEW } from './ui/fail.mjs';
@@ -52,7 +54,8 @@ export function boot_progress(prog) {
   boot_wait(lit, boot.long === 1 ? LOAD_FAILED.button : '');
 }
 
-// A walk has come to land the page has not read yet: the wait ("The Probe is reading the land") comes over the game until the place is in (boot_land_done) or its file did not come (boot_failed).
+// A walk has come to land the page has not read yet: the wait ("The Probe is reading the land") comes over the game until the place is
+// in (boot_land_done) or its file did not come (boot_failed).
 export function boot_land_wait() {
   boot.at = platform_now();
   boot.long = 0;
@@ -134,7 +137,8 @@ function fail_press(action) {
   boot.hooks.new_world().then((fail) => { if (fail.code !== LOAD_OK) boot_failed(fail); });
 }
 
-// A key while a screen of this file is up: 1 when it took it (every key does, but while the game is on), 0 when the game's own keys are to run.
+// A key while a screen of this file is up: 1 when it took it (every key does, but while the game is on), 0 when the game's own keys are
+// to run.
 export function boot_press(action) {
   if (boot.stage === STAGE_GAME) return 0;
   if (boot.stage === STAGE_WAIT) {

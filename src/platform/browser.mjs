@@ -21,15 +21,27 @@ export function platform_view(module, view_w, view_h) {
   };
 }
 
+// The palette of the place (256 x red, green, blue bytes) written into the view where LVGL reads it: blue, green, red, opaque.
+export function platform_view_palette(view, rgb) {
+  for (let i = 0; i < 256; i++) {
+    view.palette[i * 4] = rgb[i * 3 + 2];
+    view.palette[i * 4 + 1] = rgb[i * 3 + 1];
+    view.palette[i * 4 + 2] = rgb[i * 3];
+    view.palette[i * 4 + 3] = 255;
+  }
+}
+
 // A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by the
-// module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as long as the page.
+// module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as long as
+// the page.
 export function platform_image(module, w, h, bgra) {
   const data = module._malloc(bgra.length);
   module.HEAPU8.set(bgra, data);
   return module._plat_image_make(w, h, data);
 }
 
-// The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch meadow.json"), the failure screen's detail line.
+// The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch meadow.json"), the
+// failure screen's detail line.
 async function reply_get(url) {
   const file = url.slice(url.lastIndexOf('/') + 1);
   let reply = null;
@@ -128,9 +140,11 @@ function call_up(on_key, on_hold, key) {
   if (call.on) { call.on = 0; on_hold(0); } else on_key(key);
 }
 
-// A held arrow as the reference has it: the press steps at once (on_step(code, 0)), the same step again after `delay` ms and then every `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk
-// may go on and 0 when it stops (a refused step, a screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second arrow stops the first.
-// A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still is.
+// A held arrow as the reference has it: the press steps at once (on_step(code, 0)), the same step again after `delay` ms and then every
+// `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk may go on and 0 when it stops (a refused step,
+// a screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second
+// arrow stops the first. A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still
+// is.
 const ARROWS = { up: 1, down: 1, left: 1, right: 1 };
 const walk = { code: 0, timer: null, held: new Uint8Array(8) };
 
@@ -182,13 +196,15 @@ function key_up(name, on_key, codes, hold, arrows) {
   else if (ARROWS[name] === 1) arrow_up(codes[name], arrows);
 }
 
-// The page shows one device at a time: while the Station is in view the Companion's keys are not the keyboard's. The gate answers 1 while the Companion is the device in view.
+// The page shows one device at a time: while the Station is in view the Companion's keys are not the keyboard's. The gate answers 1
+// while the Companion is the device in view.
 let keys_gate = () => 1;
 export function platform_keys_gate(gate) {
   keys_gate = gate;
 }
 
-// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt, or the Companion not in view).
+// A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt, or the Companion
+// not in view).
 function key_name(e) {
   return e.ctrlKey || e.metaKey || e.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[e.key];
 }
@@ -233,7 +249,8 @@ export function platform_reduced_motion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0;
 }
 
-// The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to 1 (the Companion's id, made once).
+// The wall clock in milliseconds (a crate's time of sealing for the Station's save), and a random number from 0 up to 1 (the
+// Companion's id, made once).
 export function platform_wall() {
   return Date.now();
 }
@@ -242,7 +259,8 @@ export function platform_random() {
   return Math.random();
 }
 
-// An element of the page by its id (the screen's canvas, the pad, the Station's frame): the handle the platform_* functions and the page's bars take.
+// An element of the page by its id (the screen's canvas, the pad, the Station's frame): the handle the platform_* functions and the
+// page's bars take.
 export function platform_element(id) {
   return document.getElementById(id);
 }
@@ -257,7 +275,8 @@ export function platform_local() {
   return location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? 1 : 0;
 }
 
-// The Station's tree, where the page finds it (a path from the page, ending in a slash): the page's own <meta name="station-root">. '' where the build carries no Station.
+// The Station's tree, where the page finds it (a path from the page, ending in a slash): the page's own <meta name="station-root">. ''
+// where the build carries no Station.
 export function platform_station_root() {
   const meta = document.querySelector('meta[name="station-root"]');
   if (!meta || meta.content === '') return '';

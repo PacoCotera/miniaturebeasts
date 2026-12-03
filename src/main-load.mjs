@@ -1,5 +1,6 @@
-// What the page loads before a game starts, kept out of main.mjs: the files every game shares (one table of parts, read in order), the places of a seed, and the pictures made into LVGL images in the
-// module's memory. `loaded` and `scene` are main's records (main-scene.mjs); this fills them. A load that fails comes back as a failure record (a code, the part's number), never as a throw.
+// What the page loads before a game starts, kept out of main.mjs: the files every game shares (one table of parts, read in order), the
+// places of a seed, and the pictures made into LVGL images in the module's memory. `loaded` and `scene` are main's records
+// (main-scene.mjs); this fills them. A load that fails comes back as a failure record (a code, the part's number), never as a throw.
 import { baked_walk_load, baked_tiles_load } from './store/baked.mjs';
 import { walkart_load } from './store/walkart.mjs';
 import { hudart_load } from './store/hudart.mjs';
@@ -29,9 +30,9 @@ import { MAP_CELLS } from './data/expedition.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
 import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS,
-  LOAD_PART_WALK_TABLE, LOAD_PART_TILE_SET, LOAD_PART_WALK_ART, LOAD_PART_HUD_ART, LOAD_PART_LOOK_ART, LOAD_PART_FX_ART, LOAD_PART_WEATHER_ART, LOAD_PART_MAP_ART,
-  LOAD_PART_HOLD_ART, LOAD_PART_PIECES_ART, LOAD_PART_CREATURE_ART, LOAD_PART_LIGHT, LOAD_PART_VEIL, LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS,
-  LOAD_PART_PROBE_ART, LOAD_PART_PROBE_ICONS,
+  LOAD_PART_WALK_TABLE, LOAD_PART_TILE_SET, LOAD_PART_WALK_ART, LOAD_PART_HUD_ART, LOAD_PART_LOOK_ART, LOAD_PART_FX_ART,
+  LOAD_PART_WEATHER_ART, LOAD_PART_MAP_ART, LOAD_PART_HOLD_ART, LOAD_PART_PIECES_ART, LOAD_PART_CREATURE_ART, LOAD_PART_LIGHT,
+  LOAD_PART_VEIL, LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS, LOAD_PART_PROBE_ART, LOAD_PART_PROBE_ICONS,
 } from './data/load.mjs';
 import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
@@ -59,7 +60,8 @@ export function face_images(module, loaded) {
   return { one: loaded.faces.one.map((b) => make(b, 14)), two: loaded.faces.two.map((b) => make(b, 28)), sketch: make(loaded.faces.sketch, 48) };
 }
 
-// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0 is nothing.
+// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0
+// is nothing.
 export function pod_image(module, loaded, scene) {
   const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
   return { dsc: palette_image(module, loaded.art.palette, pic), w: pic.w, h: pic.h };
@@ -79,7 +81,8 @@ function palette_image(module, pal, pic) {
   return platform_image(module, pic.w, pic.h, bgra);
 }
 
-// The bottom line's conditions pictures: the bolt in yellow and cream, the fog's mark, the four wind marks (image descriptor handles) and the bolt's yellow as a colour number 0xRRGGBB.
+// The bottom line's conditions pictures: the bolt in yellow and cream, the fog's mark, the four wind marks (image descriptor handles)
+// and the bolt's yellow as a colour number 0xRRGGBB.
 export function cond_images(module, loaded, scene) {
   const pal = loaded.art.palette;
   const wind = [];
@@ -94,8 +97,8 @@ export function cond_images(module, loaded, scene) {
   };
 }
 
-// How a load ended: { code, part, err, said }. part: the part's number (data/load.mjs); err: the reader's own code when the file was not whole; said: the page's words for a file that did not come, or
-// the words of what was not whole.
+// How a load ended: { code, part, err, said }. part: the part's number (data/load.mjs); err: the reader's own code when the file was
+// not whole; said: the page's words for a file that did not come, or the words of what was not whole.
 const LOAD_FINE = { code: LOAD_OK, part: 0, err: 0, said: '' };
 
 export function load_failure(code, part, err, said) {
@@ -120,37 +123,96 @@ export function load_part_name(fail) {
 }
 
 // The parts every game shares, in the order they are read; a row's place is its part's number (data/load.mjs).
-// files: the names under baked/ (a .json is parsed, any other is bytes); parse(contents, loaded) is the reader in store/ and answers { err, ... }; take(made, loaded, scene) puts what it made in the records.
+// files: the names under baked/ (a .json is parsed, any other is bytes); parse(contents, loaded) is the reader in store/ and answers {
+// err, ... }; take(made, loaded, scene) puts what it made in the records.
 export const LOAD_TABLE = [];
-LOAD_TABLE[LOAD_PART_WALK_TABLE] = { files: ['walk.json'], parse: (c) => baked_walk_load(c[0]), take: (made, loaded) => { loaded.blocked = made.blocked; } };
+LOAD_TABLE[LOAD_PART_WALK_TABLE] = {
+  files: ['walk.json'],
+  parse: (c) => baked_walk_load(c[0]),
+  take: (made, loaded) => { loaded.blocked = made.blocked; },
+};
 LOAD_TABLE[LOAD_PART_TILE_SET] = {
   files: ['tiles/ninja-test.json', 'tiles/ninja-test.atlas48.bin', 'tiles/ninja-test.sprites48.bin'],
   parse: (c) => baked_tiles_load(c[0], c[1], c[2]),
   take: (made, loaded) => { loaded.set = made.set; },
 };
-LOAD_TABLE[LOAD_PART_WALK_ART] = { files: ['walk-art.json'], parse: (c) => walkart_load(c[0]), take: (made, loaded) => { loaded.art = made.art; } };
-LOAD_TABLE[LOAD_PART_HUD_ART] = { files: ['hud-art.json'], parse: (c) => hudart_load(c[0]), take: (made, loaded) => { loaded.hud = made; } };   // the reference's top-bar and bottom-line pieces
-LOAD_TABLE[LOAD_PART_LOOK_ART] = { files: ['look-art.json'], parse: (c) => lookart_load(c[0]), take: (made, loaded) => { loaded.look = made; } };   // the peek's marks and the wind's
-LOAD_TABLE[LOAD_PART_FX_ART] = { files: ['fx-art.json'], parse: (c) => fxart_load(c[0]), take: (made, loaded) => { loaded.fxart = made; } };   // the find glint and the supplies' icons
-LOAD_TABLE[LOAD_PART_WEATHER_ART] = { files: ['weather-art.json'], parse: (c) => weatherart_load(c[0]), take: (made, loaded, scene) => { scene.wart = made; } };   // the rain, the bolt, the fog's mark and the puffs
-LOAD_TABLE[LOAD_PART_MAP_ART] = { files: ['map-art.json'], parse: (c) => mapart_load(c[0]), take: (made, loaded) => { loaded.mapart = made; } };   // the flag on the map
-LOAD_TABLE[LOAD_PART_HOLD_ART] = { files: ['hold-art.json'], parse: (c) => holdart_load(c[0]), take: (made, loaded, scene) => { scene.hold_art = made.art; } };
-LOAD_TABLE[LOAD_PART_PIECES_ART] = { files: ['pieces-art.json'], parse: (c) => piecesart_load(c[0]), take: (made, loaded, scene) => { scene.pieces_art = made.art; } };
-LOAD_TABLE[LOAD_PART_CREATURE_ART] = {   // the wild Loika's pictures (and the colour the palette lacked): read after the walk art, whose palette it adds to
+LOAD_TABLE[LOAD_PART_WALK_ART] = {
+  files: ['walk-art.json'],
+  parse: (c) => walkart_load(c[0]),
+  take: (made, loaded) => { loaded.art = made.art; },
+};
+LOAD_TABLE[LOAD_PART_HUD_ART] = {   // the reference's top-bar and bottom-line pieces
+  files: ['hud-art.json'],
+  parse: (c) => hudart_load(c[0]),
+  take: (made, loaded) => { loaded.hud = made; },
+};
+LOAD_TABLE[LOAD_PART_LOOK_ART] = {   // the peek's marks and the wind's
+  files: ['look-art.json'],
+  parse: (c) => lookart_load(c[0]),
+  take: (made, loaded) => { loaded.look = made; },
+};
+LOAD_TABLE[LOAD_PART_FX_ART] = {   // the find glint and the supplies' icons
+  files: ['fx-art.json'],
+  parse: (c) => fxart_load(c[0]),
+  take: (made, loaded) => { loaded.fxart = made; },
+};
+LOAD_TABLE[LOAD_PART_WEATHER_ART] = {   // the rain, the bolt, the fog's mark and the puffs
+  files: ['weather-art.json'],
+  parse: (c) => weatherart_load(c[0]),
+  take: (made, loaded, scene) => { scene.wart = made; },
+};
+LOAD_TABLE[LOAD_PART_MAP_ART] = {   // the flag on the map
+  files: ['map-art.json'],
+  parse: (c) => mapart_load(c[0]),
+  take: (made, loaded) => { loaded.mapart = made; },
+};
+LOAD_TABLE[LOAD_PART_HOLD_ART] = {
+  files: ['hold-art.json'],
+  parse: (c) => holdart_load(c[0]),
+  take: (made, loaded, scene) => { scene.hold_art = made.art; },
+};
+LOAD_TABLE[LOAD_PART_PIECES_ART] = {
+  files: ['pieces-art.json'],
+  parse: (c) => piecesart_load(c[0]),
+  take: (made, loaded, scene) => { scene.pieces_art = made.art; },
+};
+// The wild Loika's pictures (and the colour the palette lacked): read after the walk art, whose palette it adds to.
+LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
   files: ['creature-art.json'],
   parse: (c, loaded) => creatureart_load(c[0], loaded.art.palette),
-  take: (made, loaded) => { loaded.art.loika = made.art.loika; loaded.art.loika_dusk = made.art.dusk; loaded.art.loika_night = made.art.night; },
+  take: (made, loaded) => {
+    loaded.art.loika = made.art.loika;
+    loaded.art.loika_dusk = made.art.dusk;
+    loaded.art.loika_night = made.art.night;
+  },
 };
-LOAD_TABLE[LOAD_PART_LIGHT] = { files: ['light.json'], parse: (c) => light_load(c[0]), take: (made, loaded, scene) => { scene.light = light_new(made.tables); } };
-LOAD_TABLE[LOAD_PART_VEIL] = { files: ['veil-cover.bin'], parse: (c) => ({ err: veil_cover_load(c[0]) }) };   // the module keeps the table: nothing to put in the records
-LOAD_TABLE[LOAD_PART_DAY_STRIP] = { files: ['day-strip.json'], parse: (c) => daystrip_load(c[0]), take: (made, loaded) => { loaded.strip = made; } };
-LOAD_TABLE[LOAD_PART_FACE_ART] = { files: ['face-art.json'], parse: (c) => faceart_load(c[0]), take: (made, loaded) => { loaded.faces = made; } };   // the Log's and the Case's faces
+LOAD_TABLE[LOAD_PART_LIGHT] = {
+  files: ['light.json'],
+  parse: (c) => light_load(c[0]),
+  take: (made, loaded, scene) => { scene.light = light_new(made.tables); },
+};
+// The module keeps the veil table: nothing to put in the records.
+LOAD_TABLE[LOAD_PART_VEIL] = { files: ['veil-cover.bin'], parse: (c) => ({ err: veil_cover_load(c[0]) }) };
+LOAD_TABLE[LOAD_PART_DAY_STRIP] = {
+  files: ['day-strip.json'],
+  parse: (c) => daystrip_load(c[0]),
+  take: (made, loaded) => { loaded.strip = made; },
+};
+LOAD_TABLE[LOAD_PART_FACE_ART] = {   // the Log's and the Case's faces
+  files: ['face-art.json'],
+  parse: (c) => faceart_load(c[0]),
+  take: (made, loaded) => { loaded.faces = made; },
+};
 LOAD_TABLE[LOAD_PART_CARDS] = {
   files: ['cards.json', ...CARD_NAMES.map((n) => 'cards/' + n + '.bin')],
   parse: (c) => cardart_load(c[0], c.slice(1)),
   take: (made, loaded) => { loaded.cards = made; },
 };
-LOAD_TABLE[LOAD_PART_PROBE_ART] = { files: ['probe-art.json'], parse: (c) => probeart_load(c[0]), take: (made, loaded) => { loaded.probe = made; } };
+LOAD_TABLE[LOAD_PART_PROBE_ART] = {
+  files: ['probe-art.json'],
+  parse: (c) => probeart_load(c[0]),
+  take: (made, loaded) => { loaded.probe = made; },
+};
 LOAD_TABLE[LOAD_PART_PROBE_ICONS] = {   // the field menu's icons join the hold's art, where the menu reads them
   files: ['probe-icons.json'],
   parse: (c) => probeicons_load(c[0]),
@@ -170,13 +232,15 @@ async function files_read(names) {
   return out;
 }
 
-// The page's own build, as the failure screens tell it: { short } from the build.json beside the page, null where there is none (a page served from the tree).
+// The page's own build, as the failure screens tell it: { short } from the build.json beside the page, null where there is none (a page
+// served from the tree).
 export async function build_read() {
   try { return { short: String((await platform_fetch_json(platform_page_url('build.json'))).commit).slice(0, 7) }; } catch (e) { return null; }
 }
 
-// What every game shares, part by part: the tile set, the art, the light. The places of a seed are loaded when a game starts (set_fetch). prog = { done }: how many parts are read (the wait's pips).
-// Stops at the first part that fails and says which. The page's fetch throws when a file does not come (platform/browser.mjs): that is the one throw caught here.
+// What every game shares, part by part: the tile set, the art, the light. The places of a seed are loaded when a game starts
+// (set_fetch). prog = { done }: how many parts are read (the wait's pips). Stops at the first part that fails and says which. The
+// page's fetch throws when a file does not come (platform/browser.mjs): that is the one throw caught here.
 export async function load_files(loaded, scene, prog) {
   for (let part = 0; part < LOAD_FILE_PARTS; part++) {
     const row = LOAD_TABLE[part];
@@ -190,13 +254,17 @@ export async function load_files(loaded, scene, prog) {
   return LOAD_FINE;
 }
 
-// The land of a seed with no place in it yet: its realm and its manifest (which cell has which place, who lives there), as the rules read them: { fail, set }, the set { err, world, places, ids, dir } from store/set.mjs
-// (null when the load failed). `ids[cell]` is the id of the cell's place, undefined for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
+// The land of a seed with no place in it yet: its realm and its manifest (which cell has which place, who lives there), as the rules
+// read them: { fail, set }, the set { err, world, places, ids, dir } from store/set.mjs (null when the load failed). `ids[cell]` is the
+// id of the cell's place, undefined for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
 export async function set_fetch(loaded, seed) {
   const dir = BAKED + SET_LAND_DIR + seed + '/';
   let got = null;
   try {
-    got = await Promise.all([platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'), platform_fetch_json(dir + 'roam.json'), platform_fetch(dir + 'map.bin')]);
+    got = await Promise.all([
+      platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'),
+      platform_fetch_json(dir + 'roam.json'), platform_fetch(dir + 'map.bin'),
+    ]);
   } catch (e) { return { fail: load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message), set: null }; }
   const [realm, creatures, stones, roam, map] = got;
   const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, sprites: loaded.set.sprites });
@@ -207,7 +275,8 @@ export async function set_fetch(loaded, seed) {
   return { fail: LOAD_FINE, set };
 }
 
-// The places a game opened from `record` stands on (a new game's record names none): every place the record names, and the places a first start offers. Returns how the load ended.
+// The places a game opened from `record` stands on (a new game's record names none): every place the record names, and the places a
+// first start offers. Returns how the load ended.
 export async function land_first(set, record) {
   const realm = set.world.realm;
   const cells = land_of_record(record, set.ids);
@@ -215,11 +284,14 @@ export async function land_first(set, record) {
   return land_fetch(set, cells);
 }
 
-// The places of `cells` the set does not hold, fetched and added (the page keeps them for the session). Returns how the load ended: a file that does not come, or is not whole, is a failure the screen names.
+// The places of `cells` the set does not hold, fetched and added (the page keeps them for the session). Returns how the load ended: a
+// file that does not come, or is not whole, is a failure the screen names.
 export async function land_fetch(set, cells) {
   const want = land_missing(set.world, cells);
   let recs = null;
-  try { recs = await Promise.all(want.map((cell) => platform_fetch_json(set.dir + 'places/' + set.ids[cell] + '.json'))); } catch (e) { return load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message); }
+  try {
+    recs = await Promise.all(want.map((cell) => platform_fetch_json(set.dir + 'places/' + set.ids[cell] + '.json')));
+  } catch (e) { return load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message); }
   for (let i = 0; i < recs.length; i++) {
     const err = set_add(set, recs[i]);
     if (err !== SET_OK) return load_failure(LOAD_ERR_WHOLE, LOAD_PART_PLACES, err, 'the place ' + set.what + ' is not whole');

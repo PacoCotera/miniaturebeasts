@@ -1,5 +1,6 @@
-// Which screen is up over the place: asked here and nowhere else, so a new screen is added in one ladder. Only one of the screens of the field is
-// open at a time (each one that opens another shuts itself first); the card, the held peek and the wait of the boot are not screens of the field and are asked by their own modules.
+// Which screen is up over the place: asked here and nowhere else, so a new screen is added in one ladder. Only one of the screens of
+// the field is open at a time (each one that opens another shuts itself first); the card, the held peek and the wait of the boot are
+// not screens of the field and are asked by their own modules.
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_is_open } from './ui/log.mjs';
 import { riding_is_open } from './ui/riding.mjs';

@@ -1,5 +1,6 @@
-// What the page loads before a game and how a load fails (content and codes): the parts in the order they are read, the codes of a failure, and the words of each part.
-// A part's number is its place in this list; the table of main-load.mjs has one row for each, in the same order (main-load.test.mjs checks it). In C the lists are enums.
+// What the page loads before a game and how a load fails (content and codes): the parts in the order they are read, the codes of a
+// failure, and the words of each part. A part's number is its place in this list; the table of main-load.mjs has one row for each, in
+// the same order (main-load.test.mjs checks it). In C the lists are enums.
 
 // ---- The parts, read one after another; the wait's pips count the first LOAD_FILE_PARTS of them
 export const LOAD_PART_WALK_TABLE = 0;

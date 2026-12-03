@@ -1,10 +1,13 @@
-// The page that frames both devices, kept out of main.mjs: the switch between the Companion and the Station, the Dock control, the Station's frame and its keys, and what the Station says. The Dock
-// control is the cradle's hall sensor of the device: a press is ACT_DOCK or ACT_LIFT to the game (input/keys.mjs), and main-dock.mjs does the hand-over. page_boot takes main's record of the game in play (main-scene.mjs: game, and ready, 1 once it
-// is), on_key (one press) and on_changed (the game changed: write it and draw it).
+// The page that frames both devices, kept out of main.mjs: the switch between the Companion and the Station, the Dock control, the
+// Station's frame and its keys, and what the Station says. The Dock control is the cradle's hall sensor of the device: a press is
+// ACT_DOCK or ACT_LIFT to the game (input/keys.mjs), and main-dock.mjs does the hand-over. page_boot takes main's record of the game in
+// play (main-scene.mjs: game, and ready, 1 once it is), on_key (one press) and on_changed (the game changed: write it and draw it).
 import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
-import { platform_keys_gate, platform_store_get, platform_store_set, platform_store_remove, platform_element, platform_station_root } from './platform/browser.mjs';
+import {
+  platform_keys_gate, platform_store_get, platform_store_set, platform_store_remove, platform_element, platform_station_root,
+} from './platform/browser.mjs';
 import { bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice, bar_frame_keys } from './platform/dock-bar.mjs';
 import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
@@ -36,7 +39,8 @@ function tab_set(name) {
   frame_focus_set(name === 'station' ? 1 : 0);
 }
 
-// The Dock control pressed (the key it sends depends on the seat). Docking with a crate aboard brings the Station into view, as the live page does; lifting brings the Companion back.
+// The Dock control pressed (the key it sends depends on the seat). Docking with a crate aboard brings the Station into view, as the
+// live page does; lifting brings the Companion back.
 export function page_dock(action) {
   const g = page.play.game;
   const away = bar_tab_get() === 0 ? 1 : 0;
@@ -54,7 +58,8 @@ function station_read() {
   page_sync();
 }
 
-// The Station's word `podHome`: its first pod is home or not. Where it changes the switch's half says so and the note above the panel comes or goes; it waking while out of view is news (the dot).
+// The Station's word `podHome`: its first pod is home or not. Where it changes the switch's half says so and the note above the panel
+// comes or goes; it waking while out of view is news (the dot).
 function station_home(m) {
   if (typeof m.podHome !== 'boolean' || (m.podHome ? 1 : 0) === page.home) return;
   const known = page.home;

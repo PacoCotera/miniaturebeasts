@@ -1,5 +1,6 @@
-// The two records main fills and every screen reads, each named once: what the page loaded (`loaded`) and what one picture is drawn from (`scene`).
-// A field is added here and nowhere else; main-load.mjs fills the ones that are null here, and main.mjs those of the game in play.
+// The two records main fills and every screen reads, each named once: what the page loaded (`loaded`) and what one picture is drawn
+// from (`scene`). A field is added here and nowhere else; main-load.mjs fills the ones that are null here, and main.mjs those of the
+// game in play.
 import { veil_new } from './render/veil.mjs';
 import { pieces_new } from './render/pieces.mjs';
 import { mapfile_place } from './store/mapfile.mjs';
@@ -9,22 +10,26 @@ import { SET_SEEDS } from './data/sets.mjs';
 export function loaded_new() {
   return {
     // main-load.mjs load_files
-    blocked: null, set: null, art: null, hud: null, look: null, fxart: null, mapart: null, strip: null, faces: null, cards: null, seeds: SET_SEEDS,
+    blocked: null, set: null, art: null, hud: null, look: null, fxart: null, mapart: null, strip: null, faces: null, cards: null,
+    seeds: SET_SEEDS,
     probe: null,   // the Probe screen's art
     // main.mjs game_begin, from the places of the game's seed
     realm: null, places: [], map: null, map_place: mapfile_place,
   };
 }
 
-// The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the state the rules change; held: the places the rules read
-// (store/set.mjs, null before the first game); rec: the save record of the game, written from the game after every action and the home of what the game does not model; cams: one camera for each
-// place; ready: 1 once the game is on screen and takes keys (0 while the places of a new world are read); peeking: 1 while Call is held long enough that the whole place is shown (render/peek.mjs).
+// The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the
+// state the rules change; held: the places the rules read (store/set.mjs, null before the first game); rec: the save record of the
+// game, written from the game after every action and the home of what the game does not model; cams: one camera for each place; ready:
+// 1 once the game is on screen and takes keys (0 while the places of a new world are read); peeking: 1 while Call is held long enough
+// that the whole place is shown (render/peek.mjs).
 export function play_new(game) {
   return { game, held: null, rec: null, cams: [], ready: 0, peeking: 0 };
 }
 
-// What one picture is drawn from. g: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set before each draw; lv: the level of the
-// place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn standing). The art and the light come from main-load.mjs.
+// What one picture is drawn from. g: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
+// before each draw; lv: the level of the place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn
+// standing). The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {
   return {
     g: game, lv: null, st: status, fx, now: 0, motion: 1, walk: 0, veil: veil_new(), pz: pieces_new(),

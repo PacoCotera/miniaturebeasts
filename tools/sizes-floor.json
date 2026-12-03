@@ -1,7 +1,7 @@
 {
- "long_lines": 1631,
+ "long_lines": 1592,
  "complexity": {
-  "count": 83,
+  "count": 82,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -13,7 +13,6 @@
    "convert/convert_hold.mjs pod_read",
    "convert/convert_weather.mjs conv_marks",
    "convert/leftout.mjs record_words",
-   "main-load.mjs load_files",
    "main-page.mjs page_boot",
    "main.mjs arrow_step",
    "platform/dock-bar.mjs dock_key",
@@ -89,10 +88,8 @@
   ]
  },
  "long_functions": {
-  "count": 1,
-  "offenders": [
-   "main-load.mjs load_files"
-  ]
+  "count": 0,
+  "offenders": []
  },
  "long_files": {
   "count": 0,

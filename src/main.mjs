@@ -49,8 +49,9 @@ import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
-  platform_load, platform_view, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
-  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random, platform_wall, platform_element, platform_ready, platform_local,
+  platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
+  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random, platform_wall,
+  platform_element, platform_ready, platform_local,
 } from './platform/browser.mjs';
 import { platform_image_live } from './platform/image-live.mjs';
 import {
@@ -62,7 +63,9 @@ import {
 } from './main-fx.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
-import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped } from './main-load.mjs';
+import {
+  hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped,
+} from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { loaded_new, scene_new, play_new } from './main-scene.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
@@ -85,16 +88,6 @@ const name_timer = name_timer_new();   // the place's name in the message line r
 const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
-
-// The palette of the place, written where LVGL reads it: blue, green, red, opaque.
-function palette_set(rgb) {
-  for (let i = 0; i < 256; i++) {
-    view.palette[i * 4] = rgb[i * 3 + 2];
-    view.palette[i * 4 + 1] = rgb[i * 3 + 1];
-    view.palette[i * 4 + 2] = rgb[i * 3];
-    view.palette[i * 4 + 3] = 255;
-  }
-}
 
 // The one place in play is drawn from one record, filled again when he comes into another place.
 function world_get(slot) {
@@ -121,7 +114,9 @@ function place_redraw() {
   if (out === 0) {
     world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
-  } else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, play.held, loaded.places, loaded.realm, play.game.slot);
+  } else {
+    panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, play.held, loaded.places, loaded.realm, play.game.slot);
+  }
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
@@ -131,7 +126,8 @@ function pawn_right() {
   return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
-// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a place.
+// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a
+// place.
 function pawn_foot() {
   if (play.game.phase !== PHASE_PLACE) return -1;
   return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;
@@ -140,7 +136,8 @@ function pawn_foot() {
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
 function peek_redraw() {
   peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
-  peek_draw(view.pixels, play.game, play.held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items, scene.pieces_art);
+  peek_draw(view.pixels, play.game, play.held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items,
+    scene.pieces_art);
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_peek(status);
 }
@@ -155,16 +152,19 @@ function world_redraw() {
   if (over === SCREEN_MAP) map_line_show();
 }
 
-// Is the field's view the place alone (no menu, map, Case, Log or Riding over it, no peek)? The Probe and her page do not count: the effects are
-// drawn under them as before.
+// Is the field's view the place alone (no menu, map, Case, Log or Riding over it, no peek)? The Probe and her page do not count: the
+// effects are drawn under them as before.
 function fx_world() {
   const up = screen_up();
-  return play.game.phase === PHASE_PLACE && play.game.slot >= 0 && play.peeking === 0 && pan_active(pan) === 0 && (up === SCREEN_FIELD || up === SCREEN_FACES) ? 1 : 0;
+  const game = play.game;
+  return game.phase === PHASE_PLACE && game.slot >= 0 && play.peeking === 0 && pan_active(pan) === 0 && (up === SCREEN_FIELD || up === SCREEN_FACES) ? 1 : 0;
 }
 
 function view_redraw() {
   view_paint();
-  fx_screen(play.game, fx_world() === 1 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, scene, loaded.art);   // the counters, the chips over a thing taken, the wild one's name tag
+  // the counters, the chips over a thing taken, the wild one's name tag
+  fx_screen(play.game, fx_world() === 1 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, scene,
+    loaded.art);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
@@ -175,7 +175,8 @@ function view_paint() {
   status.send = end_can_send(play.game);
   const menu = screen_up() === SCREEN_MENU;
   if (menu && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
-  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
+  // the Probe or her page lies over the whole screen (main-faces.mjs)
+  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
@@ -199,8 +200,9 @@ function card_key(action) {
   view_redraw();
 }
 
-// Does something before the screens take the key? The wait, a failure or a notice (main-boot.mjs); the place peeked at (the other keys are consumed); the page's Dock control (the seat, not a walk);
-// a card; a place this arrow may step into that is not in yet (the key waits for it, main-land.mjs). Returns 1 when the key is spent.
+// Does something before the screens take the key? The wait, a failure or a notice (main-boot.mjs); the place peeked at (the other keys
+// are consumed); the page's Dock control (the seat, not a walk); a card; a place this arrow may step into that is not in yet (the key
+// waits for it, main-land.mjs). Returns 1 when the key is spent.
 function key_taken(key, action) {
   if (boot_press(action) === 1) return 1;
   if (!play.ready || play.peeking) return 1;
@@ -219,9 +221,11 @@ function on_key(key) {
   const days = play.game.days;
   fx_before_press(play.game, far);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
-  fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
+  // its events, through the event-to-effect table
+  fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(play.game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
+  // the clock crossed into dusk or night, or the night passed: its card
+  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(play.game, spent, days);
   game_changed();
 }
 
@@ -235,7 +239,8 @@ function game_changed() {
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return play.ready && boot_active() === 0 && play.game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD && !card_is_up() && !play.peeking ? 1 : 0;
+  const field = play.game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD;
+  return play.ready && boot_active() === 0 && field && !card_is_up() && !play.peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -251,8 +256,10 @@ function land_resume(key) {
   view_redraw();
 }
 
-// A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may go on, 0 when it stops: the step was refused (the arrow held against it is the edge
-// peek, the view slides that way: input/pan.mjs), or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow as a press every time.
+// A step of an arrow, the press (mode 0, drawn creeping) or one of its repeats (mode 1, drawn standing). Returns 1 when the walk may go
+// on, 0 when it stops: the step was refused (the arrow held against it is the edge peek, the view slides that way: input/pan.mjs), or
+// the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow
+// as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
@@ -266,7 +273,8 @@ function arrow_step(key, mode) {
   if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
   if (watch === 0) return 1;
   if (play.game.phase !== PHASE_PLACE) return 0;
-  if (play.game.cell === cell && play.game.x === x && play.game.y === y) { pan_arm(pan, key - KEY_UP, play.game.cell, platform_now()); return 0; }
+  const game = play.game;
+  if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }
   return 1;
 }
 
@@ -276,7 +284,8 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 // Is the place the edge peek began in still alone in the view?
 function pan_here() {
   const up = screen_up();
-  return play.game.phase === PHASE_PLACE && play.game.cell === pan.cell && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !play.peeking ? 1 : 0;
+  const here = play.game.phase === PHASE_PLACE && play.game.cell === pan.cell;
+  return here && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !play.peeking ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.
@@ -286,14 +295,15 @@ function pan_frame(now) {
   view_redraw();
 }
 
-// A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns how it ended (main-load.mjs): LOAD_OK
-// when it is on, else the failure that stopped it, and nothing has changed.
+// A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns how it ended (main-load.mjs):
+// LOAD_OK when it is on, else the failure that stopped it, and nothing has changed.
 async function game_begin(seed, record) {
   if (!loaded.seeds.includes(seed)) return load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, 0, '');
   const got = await set_fetch(loaded, seed);
   if (got.fail.code !== LOAD_OK) return got.fail;
   const set = got.set;
-  const land = await land_first(set, record);   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
+  // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
+  const land = await land_first(set, record);
   if (land.code !== LOAD_OK) return land;
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
@@ -350,8 +360,10 @@ const OPEN_NEWER = 1;
 const OPEN_BROKEN = 2;
 const OPEN_FAILED = 3;   // a file of the save's seed did not come: the failure screen is up
 
-// The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer page, or one that cannot be shown, is never touched: the failure screen says
-// so (main-boot.mjs) and a new world starts only when he has chosen it twice, the old save copied whole beside. A file of the places that did not come is the failure screen's. Returns OPEN_*.
+// The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer
+// page, or one that cannot be shown, is never touched: the failure screen says so (main-boot.mjs) and a new world starts only when he
+// has chosen it twice, the old save copied whole beside. A file of the places that did not come is the failure screen's. Returns
+// OPEN_*.
 async function boot_game() {
   const text = platform_store_get(STORE_KEY);
   if (text !== null) {
@@ -409,9 +421,10 @@ const PAD_KEYS = {
 let lvgl = null;   // the module, for the pictures the screens are made of
 const load_prog = { done: 0 };   // the parts read, for the wait's pips
 
-// The game is on: its screen, its pictures, the keys it takes. Called when a game stands in `game` and the files are read, at the start or after a save was kept aside.
+// The game is on: its screen, its pictures, the keys it takes. Called when a game stands in `game` and the files are read, at the start
+// or after a save was kept aside.
 async function game_start() {
-  palette_set(loaded.art.palette);
+  platform_view_palette(view, loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
   screen_build(view.image, hud, day_images(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
