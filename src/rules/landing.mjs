@@ -7,7 +7,8 @@ import { level_feat_at } from '../state/level.mjs';
 import { stand_on, STAND_PIECE, STAND_LOIKA_OUT, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
 
 const TAKEN = STAND_PIECE | STAND_LOIKA_OUT | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT;
-const UNCLEAR = 1 << 20;   // added to the distance of a tile with a crown over it: more than any distance on a 256-wide grid, so a clear tile always comes first
+// Added to the distance of a tile with a crown over it: more than any distance on a 256-wide grid, so a clear tile always comes first.
+const UNCLEAR = 1 << 20;
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground (grid.comp_side: north, south, west, east)
 
 function clamp(k, n) {
@@ -19,15 +20,17 @@ function landing_taken(g, lv, x, y) {
   return (stand_on(g, lv, x, y, -1) & TAKEN) !== 0 || level_feat_at(lv, x, y) >= 0;
 }
 
-// Whether a way in may land on tile (x, y): ground he can reach, on the ground `want` (0: any), with nothing standing on it (the reference asks that when the place is live, not as a guess).
+// Whether a way in may land on tile (x, y): ground he can reach, on the ground `want` (0: any), with nothing standing on it
+// (the reference asks that when the place is live, not as a guess).
 function landing_fits(g, lv, x, y, want) {
   const grid = lv.grid;
   const i = y * grid.w + x;
   return grid.reach[i] && (want === 0 || grid.compId[i] === want) && !landing_taken(g, lv, x, y);
 }
 
-// The one search (the reference's entryPoint loop): the tile nearest the target (tx2, ty2 in doubled coordinates, so the middle of a side counts) that fits, a tile with no crown over it before any other
-// (UNCLEAR is more than the longest distance); edge_only keeps to the row or column of the target. Ties go to the lower tile index. Returns y * 256 + x or -1.
+// The one search (the reference's entryPoint loop): the tile nearest the target (tx2, ty2 in doubled coordinates, so the middle of a side
+// counts) that fits, a tile with no crown over it before any other (UNCLEAR); edge_only keeps to the row or column of the target.
+// Ties go to the lower tile index. Returns y * 256 + x or -1.
 function search(g, lv, dir, tx2, ty2, want, edge_only) {
   const grid = lv.grid;
   const vert = dir === DIR_UP || dir === DIR_DOWN;

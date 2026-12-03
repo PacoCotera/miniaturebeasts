@@ -8,7 +8,8 @@ function tiles_walk(la, a, lb, b) {
   return level_walks(la, a) && level_walks(lb, b) ? 1 : 0;
 }
 
-// The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on: the edge it crosses, the same row or column continued.
+// The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
+// the edge it crosses, the same row or column continued.
 function across_x(lb, dir, x) {
   return dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
 }

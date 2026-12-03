@@ -13,7 +13,8 @@ import { stones_fit_of, stones_first, stones_end } from '../state/stones.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end, dice_draw_isi } from './dice.mjs';
 import { fit_sides_of } from './fit.mjs';
 
-// What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i]) and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
+// What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i])
+// and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
 export function warm_new() {
   return { n: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1, sun_id: 0 };
 }
@@ -50,7 +51,8 @@ export function held_slot(lv, id) {
   return -1;
 }
 
-// What stone i of the record stands as in the place of `cell`, into out: its storm charge now (what a held place kept, else what it was made with) and whether it was drawn this turn.
+// What stone i of the record stands as in the place of `cell`, into out: its storm charge now (what a held place kept, else what it
+// was made with) and whether it was drawn this turn.
 function stone_stand(g, w, cell, i, out) {
   const lv = w.lv[cell];
   const slot = held_slot(lv, w.stones.id[i]);
@@ -62,7 +64,8 @@ function stone_stand(g, w, cell, i, out) {
   out.drawn = p.wt[slot] === g.trip.turn ? 1 : 0;
 }
 
-// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list or by the sun this turn.
+// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list or by the sun
+// this turn.
 function stone_gives(g, w, cell, i, stand) {
   stone_stand(g, w, cell, i, stand);
   if (stand.ch > 0) return 1;
@@ -79,7 +82,8 @@ function cell_in_reach(realm, cell) {
   return cell >= 0 && cell < MAP_CELLS && realm.pass[cell] !== 0 && realm.water[cell] === 0 ? 1 : 0;
 }
 
-// Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force at a set-out from g.start_cell with the Probe's range.
+// Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force
+// at a set-out from g.start_cell with the Probe's range.
 export function stones_fit_range(g, w, cell, out) {
   const s = w.stones;
   for (let k = 0; k < 4; k++) KIND[k] = s.sides[cell * 4 + k];
@@ -155,7 +159,8 @@ function door_dist2(g, w, cell, x, y) {
   return best;
 }
 
-// The reference's sort of the stones the sun may warm as one number, the least first: the far ones last, then the nearer cell, then the nearer door, then the lower cell (each part is under 4096).
+// The reference's sort of the stones the sun may warm as one number, the least first: the far ones last, then the nearer cell,
+// then the nearer door, then the lower cell (each part is under 4096).
 function sun_key(far, d, door, cell) {
   return ((far * 4096 + d) * 4096 + door) * 4096 + cell;
 }
@@ -167,7 +172,8 @@ function sun_warms(g, w, cell, id) {
   else piece_warm_add(game_place(g, cell).piece, id);
 }
 
-// Energy never stalls: with no stone of the reach giving anything, the sun warms the one nearest a way in (the reference's ensureCharge), and says which in warm.sun_cell and warm.sun_id. Returns 1 when it warmed one, else 0.
+// Energy never stalls: with no stone of the reach giving anything, the sun warms the one nearest a way in (the reference's
+// ensureCharge), and says which in warm.sun_cell and warm.sun_id. Returns 1 when it warmed one, else 0.
 export function warm_ensure(g, w, warm) {
   const s = w.stones;
   let have = 0;

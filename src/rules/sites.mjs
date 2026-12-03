@@ -193,7 +193,8 @@ export function sites_field(lv, tx, ty, shut, d) {
       const ax = cx + FIELD_DX[k];
       const ay = cy + FIELD_DY[k];
       if (ax < 0 || ay < 0 || ax >= w || ay >= h || d[ay * w + ax] >= 0) continue;
-      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy) || level_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
+      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) continue;
+      if (level_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
       d[ay * w + ax] = d[q[i]] + 1;
       q[qn++] = ay * w + ax;
     }
@@ -251,7 +252,8 @@ function site_roomy(lv, x, y) {
   return walked * ROOMY_DEN >= ROOMY_NUM * reach_n;
 }
 
-// The sites of the place a Loika can keep, into `keep`: each stands where the pawn can come to it, with spots to stand before it and beside it, a land site roomy.
+// The sites of the place a Loika can keep, into `keep`: each stands where the pawn can come to it, with spots to stand before it
+// and beside it, a land site roomy.
 function sites_kept(cw, lv, keep) {
   const all = SITES_ALL;
   sites_of(cw, lv, all);
@@ -291,7 +293,8 @@ function walk_hub(keep) {
   return best_i;
 }
 
-// The place's sites that a Loika can keep: those of sites_kept, then the largest set that are all walkable from each other, so the haunts of her parts of day are always a walk apart. Into cw.sites.
+// The place's sites that a Loika can keep: those of sites_kept, then the largest set that are all walkable from each other, so the
+// haunts of her parts of day are always a walk apart. Into cw.sites.
 export function sites_walkable(cw, lv) {
   const keep = SITES_KEEP;
   sites_kept(cw, lv, keep);
