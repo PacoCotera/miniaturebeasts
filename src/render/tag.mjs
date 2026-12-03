@@ -35,12 +35,12 @@ export function tag_in_new() {
 }
 
 // A rectangle to keep clear as it is, with no margin.
-function block_put(x, y, w, h) {
-  const o = block_n * 4;
-  block[o] = x;
-  block[o + 1] = y;
-  block[o + 2] = w;
-  block[o + 3] = h;
+function block_put(x, y, width, height) {
+  const at = block_n * 4;
+  block[at] = x;
+  block[at + 1] = y;
+  block[at + 2] = width;
+  block[at + 3] = height;
   block_n++;
 }
 
@@ -55,13 +55,14 @@ function block_add(cx, cy, x0, y0, x1, y1) {
 
 const meets = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
 
-function block_meets(x, y, w, h) {
-  for (let b = 0; b < block_n; b++) if (meets(x, y, w, h, block[b * 4], block[b * 4 + 1], block[b * 4 + 2], block[b * 4 + 3])) return 1;
+function block_meets(x, y, width, height) {
+  for (let block_i = 0; block_i < block_n; block_i++)
+    if (meets(x, y, width, height, block[block_i * 4], block[block_i * 4 + 1], block[block_i * 4 + 2], block[block_i * 4 + 3])) return 1;
   return 0;
 }
 
-function in_view(x, y, w, h) {
-  return x >= TAG_VIEW_X0 && y >= TAG_VIEW_Y0 && x + w - 1 <= TAG_VIEW_X1 && y + h - 1 <= TAG_VIEW_Y1 ? 1 : 0;
+function in_view(x, y, width, height) {
+  return x >= TAG_VIEW_X0 && y >= TAG_VIEW_Y0 && x + width - 1 <= TAG_VIEW_X1 && y + height - 1 <= TAG_VIEW_Y1 ? 1 : 0;
 }
 
 // The tile corner of place pixel (px, py) on the screen.
@@ -76,8 +77,8 @@ function actors_block(inp) {
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === inp.self || pl.cr_hide[i] !== 0 || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
-    const p = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
-    block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
+    const pose = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
+    block_add(screen_x(pose.x, cam), screen_y(pose.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
   }
   const pawn = sc.fx.pl;
   block_add(screen_x(pawn.x, cam), screen_y(pawn.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // with the fruit he carries
@@ -100,8 +101,8 @@ function tile_block(sc, cam, tx, ty) {
 function finds_block(sc, cam) {
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
-  for (let s = 0; s < sc.lv.feat_n; s++) {
-    if (sc.lv.feat_kind[s] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON);
+  for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
+    if (sc.lv.feat_kind[feature_i] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON);
   }
   for (let i = 0; i < pl.fruit.n; i++) {
     const tx = pl.fruit.x[i] + APRON;
@@ -115,11 +116,11 @@ const aimed = { x: 0, y: 0 };
 // The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is
 // the place's own, apron not counted.
 function strikes_block(sc, cam) {
-  const s = sc.g.strike;
-  if (strike_warned_tile(s, sc.g.cell, aimed) === 1) {
+  const strike = sc.g.strike;
+  if (strike_warned_tile(strike, sc.g.cell, aimed) === 1) {
     block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
   }
-  if (strike_stray_tile(s, sc.g.cell, aimed) === 1) {
+  if (strike_stray_tile(strike, sc.g.cell, aimed) === 1) {
     block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
   }
 }
@@ -139,9 +140,9 @@ function blocks_fill(inp) {
 }
 
 // The pointer and the panel both inside the view and clear of every block.
-function spot_clear(o) {
-  if (in_view(o.px, o.py, o.pw, o.ph) === 0 || in_view(o.x, o.y, o.w, o.h) === 0) return 0;
-  return block_meets(o.px, o.py, o.pw, o.ph) === 0 && block_meets(o.x, o.y, o.w, o.h) === 0 ? 1 : 0;
+function spot_clear(spot) {
+  if (in_view(spot.px, spot.py, spot.pw, spot.ph) === 0 || in_view(spot.x, spot.y, spot.w, spot.h) === 0) return 0;
+  return block_meets(spot.px, spot.py, spot.pw, spot.ph) === 0 && block_meets(spot.x, spot.y, spot.w, spot.h) === 0 ? 1 : 0;
 }
 
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
@@ -150,24 +151,24 @@ export function tag_spot(out, inp) {
   const pose = wild_pose(inp.sc.fx, inp.sc.g, inp.self, inp.now, inp.motion);
   const x0 = screen_x(pose.x, inp.cam);
   const y0 = screen_y(pose.y, inp.cam);
-  const w = inp.name_w + 10;
+  const width = inp.name_w + 10;
   const half = TILE >> 1;
   const foot = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
   blocks_fill(inp);
   out.pw = POINTER_W;
   out.ph = TAG_PTR;
-  out.w = w;
+  out.w = width;
   out.h = TAG_H;
   out.px = x0 + half - 1;
-  for (let t = 0; t < TAG_TRY_N; t++) {
-    out.py = y0 + foot + 1 + TAG_TRY_DY[t];
-    out.x = x0 + half - (w >> 1) + TAG_TRY_DX[t];
+  for (let attempt = 0; attempt < TAG_TRY_N; attempt++) {
+    out.py = y0 + foot + 1 + TAG_TRY_DY[attempt];
+    out.x = x0 + half - (width >> 1) + TAG_TRY_DX[attempt];
     out.y = out.py + TAG_PTR;
     if (spot_clear(out) === 1) return 1;
   }
   const top = PAWN_DY + inp.art.loika_top;
   out.py = y0 + top - TAG_MARGIN - TAG_PTR;
-  out.x = x0 + half - (w >> 1);
+  out.x = x0 + half - (width >> 1);
   out.y = out.py - TAG_H;
   return spot_clear(out);
 }

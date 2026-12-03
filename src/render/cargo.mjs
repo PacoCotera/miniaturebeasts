@@ -74,121 +74,121 @@ const MARK_SIZE = 8;
 const MARK_IN = 2;
 
 // A rectangle in the page's coordinates, clipped to the view.
-export function fill(view, x, y, w, h, c) {
-  for (let j = 0; j < h; j++) {
+export function fill(view, x, y, width, height, colour) {
+  for (let j = 0; j < height; j++) {
     const vy = y + j - BAR_H;
     if (vy < 0 || vy >= VIEW_H) continue;
-    for (let i = 0; i < w; i++) {
+    for (let i = 0; i < width; i++) {
       const vx = x + i;
-      if (vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = c;
+      if (vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = colour;
     }
   }
 }
 
 // A panel with its corners cut: a border colour round a fill (the reference's panel).
-export function cut(view, x, y, w, h, c) {
-  fill(view, x + 2, y, w - 4, h, c);
-  fill(view, x + 1, y + 1, w - 2, h - 2, c);
-  fill(view, x, y + 2, w, h - 4, c);
+export function cut(view, x, y, width, height, colour) {
+  fill(view, x + 2, y, width - 4, height, colour);
+  fill(view, x + 1, y + 1, width - 2, height - 2, colour);
+  fill(view, x, y + 2, width, height - 4, colour);
 }
 
-export function panel(view, x, y, w, h, body, border) {
+export function panel(view, x, y, width, height, body, border) {
   if (border >= 0) {
-    cut(view, x, y, w, h, border);
-    cut(view, x + 1, y + 1, w - 2, h - 2, body);
+    cut(view, x, y, width, height, border);
+    cut(view, x + 1, y + 1, width - 2, height - 2, body);
     return;
   }
-  cut(view, x, y, w, h, body);
+  cut(view, x, y, width, height, body);
 }
 
 // An ordered-dither fill: `level` of the 16 pixels of each 4 x 4 take the colour (the page's Bayer matrix, anchored on the screen).
-export function dither(view, x, y, w, h, c, level) {
-  for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
+export function dither(view, x, y, width, height, colour, level) {
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
       const vy = y + j - BAR_H;
       const vx = x + i;
       if (vy < 0 || vy >= VIEW_H || vx < 0 || vx >= VIEW_W) continue;
-      if (BAYER4[((y + j) & 3) * 4 + ((x + i) & 3)] < level) view[vy * VIEW_W + vx] = c;
+      if (BAYER4[((y + j) & 3) * 4 + ((x + i) & 3)] < level) view[vy * VIEW_W + vx] = colour;
     }
   }
 }
 
 // A free place: a 1 px dashed outline, dash 2 and 2.
-export function dashed(view, x, y, w, h, c) {
-  for (let i = 0; i < w; i += 4) {
-    const n = w - i < 2 ? w - i : 2;
-    fill(view, x + i, y, n, 1, c);
-    fill(view, x + i, y + h - 1, n, 1, c);
+export function dashed(view, x, y, width, height, colour) {
+  for (let i = 0; i < width; i += 4) {
+    const dash = width - i < 2 ? width - i : 2;
+    fill(view, x + i, y, dash, 1, colour);
+    fill(view, x + i, y + height - 1, dash, 1, colour);
   }
-  for (let j = 0; j < h; j += 4) {
-    const n = h - j < 2 ? h - j : 2;
-    fill(view, x, y + j, 1, n, c);
-    fill(view, x + w - 1, y + j, 1, n, c);
+  for (let j = 0; j < height; j += 4) {
+    const dash = height - j < 2 ? height - j : 2;
+    fill(view, x, y + j, 1, dash, colour);
+    fill(view, x + width - 1, y + j, 1, dash, colour);
   }
 }
 
-function brass(view, x, y, w, h) {
-  fill(view, x, y, w, h, GOLD);
-  fill(view, x, y, w, 1, YELLOW);
-  fill(view, x, y, 1, h, YELLOW);
-  fill(view, x, y + h - 1, w, 1, RUST);
-  fill(view, x + w - 1, y, 1, h, RUST);
+function brass(view, x, y, width, height) {
+  fill(view, x, y, width, height, GOLD);
+  fill(view, x, y, width, 1, YELLOW);
+  fill(view, x, y, 1, height, YELLOW);
+  fill(view, x, y + height - 1, width, 1, RUST);
+  fill(view, x + width - 1, y, 1, height, RUST);
 }
 
 // One half of the case: its shadow on the page, a wooden rim lit from the top left, the lining.
-function half(view, x, y, w, h) {
-  dither(view, x + 4, y + h, w - 2, 4, CLAY, 8);
-  dither(view, x + w, y + 4, 4, h, CLAY, 8);
-  panel(view, x, y, w, h, SOIL, -1);
-  panel(view, x + 2, y + 2, w - 4, h - 4, BARK, -1);
-  fill(view, x + 4, y + 2, w - 8, 1, CLAY);
-  fill(view, x + 2, y + 4, 1, h - 8, CLAY);
-  fill(view, x + 8, y + 8, w - 16, h - 16, SOIL);
-  fill(view, x + 10, y + 10, w - 18, h - 18, SAND);
-  dither(view, x + 10, y + 10, w - 18, h - 18, PAPER, 3);
+function half(view, x, y, width, height) {
+  dither(view, x + 4, y + height, width - 2, 4, CLAY, 8);
+  dither(view, x + width, y + 4, 4, height, CLAY, 8);
+  panel(view, x, y, width, height, SOIL, -1);
+  panel(view, x + 2, y + 2, width - 4, height - 4, BARK, -1);
+  fill(view, x + 4, y + 2, width - 8, 1, CLAY);
+  fill(view, x + 2, y + 4, 1, height - 8, CLAY);
+  fill(view, x + 8, y + 8, width - 16, height - 16, SOIL);
+  fill(view, x + 10, y + 10, width - 18, height - 18, SAND);
+  dither(view, x + 10, y + 10, width - 18, height - 18, PAPER, 3);
 }
 
-function hollow(view, x, y, w, h) {
-  panel(view, x, y, w, h, CLAY, -1);
-  panel(view, x + 2, y + 2, w - 2, h - 2, BONE, -1);
-  panel(view, x + 2, y + 2, w - 4, h - 4, PAPER, -1);
+function hollow(view, x, y, width, height) {
+  panel(view, x, y, width, height, CLAY, -1);
+  panel(view, x + 2, y + 2, width - 2, height - 2, BONE, -1);
+  panel(view, x + 2, y + 2, width - 4, height - 4, PAPER, -1);
 }
 
-// A round cradle of radius r about (cx, cy): a lit rim of 3 px, paper in the middle. d is measured from the pixel's centre.
-function cradle(view, cx, cy, r) {
-  for (let yy = -r; yy <= r; yy++) {
-    for (let xx = -r; xx <= r; xx++) {
+// A round cradle of `radius` about (cx, cy): a lit rim of 3 px, paper in the middle. d is measured from the pixel's centre.
+function cradle(view, cx, cy, radius) {
+  for (let yy = -radius; yy <= radius; yy++) {
+    for (let xx = -radius; xx <= radius; xx++) {
       const d4 = (2 * xx + 1) * (2 * xx + 1) + (2 * yy + 1) * (2 * yy + 1);   // four times the squared distance
-      if (d4 > 4 * r * r) continue;
-      const rim = r > 3 && d4 > 4 * (r - 3) * (r - 3);
+      if (d4 > 4 * radius * radius) continue;
+      const rim = radius > 3 && d4 > 4 * (radius - 3) * (radius - 3);
       fill(view, cx + xx, cy + yy, 1, 1, rim ? (xx + yy < 0 ? CLAY : BONE) : PAPER);
     }
   }
 }
 
 // The string from a cell to its label: 2 x 2 dots every 4 px along a straight line (the cases here run along an axis).
-function string(view, ax, ay, bx, by, c) {
+function string(view, ax, ay, bx, by, colour) {
   const dx = bx > ax ? 1 : bx < ax ? -1 : 0;
   const dy = by > ay ? 1 : by < ay ? -1 : 0;
-  const d = (bx - ax) * dx + (by - ay) * dy;
-  for (let t = 0; t < d; t += 4) fill(view, ax + dx * t, ay + dy * t, 2, 2, c);
+  const length = (bx - ax) * dx + (by - ay) * dy;
+  for (let step = 0; step < length; step += 4) fill(view, ax + dx * step, ay + dy * step, 2, 2, colour);
 }
 
 // The corner marks over the chosen place.
-export function brackets(view, x, y, w, h, c) {
-  const l = w / 3 < 8 ? (w / 3) | 0 : 8;
-  fill(view, x, y, l, 2, c); fill(view, x, y, 2, l, c);
-  fill(view, x + w - l, y, l, 2, c); fill(view, x + w - 2, y, 2, l, c);
-  fill(view, x, y + h - 2, l, 2, c); fill(view, x, y + h - l, 2, l, c);
-  fill(view, x + w - l, y + h - 2, l, 2, c); fill(view, x + w - 2, y + h - l, 2, l, c);
+export function brackets(view, x, y, width, height, colour) {
+  const arm = width / 3 < 8 ? (width / 3) | 0 : 8;
+  fill(view, x, y, arm, 2, colour); fill(view, x, y, 2, arm, colour);
+  fill(view, x + width - arm, y, arm, 2, colour); fill(view, x + width - 2, y, 2, arm, colour);
+  fill(view, x, y + height - 2, arm, 2, colour); fill(view, x, y + height - arm, 2, arm, colour);
+  fill(view, x + width - arm, y + height - 2, arm, 2, colour); fill(view, x + width - 2, y + height - arm, 2, arm, colour);
 }
 
 // A picture at 2x, each pixel a whole block (the fruit in its place).
-function blit_double(view, x, y, src, w, h) {
-  for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
-      const c = src[j * w + i];
-      if (c !== 0) fill(view, x + 2 * i, y + 2 * j, 2, 2, c);
+function blit_double(view, x, y, src, width, height) {
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const colour = src[j * width + i];
+      if (colour !== 0) fill(view, x + 2 * i, y + 2 * j, 2, 2, colour);
     }
   }
 }
@@ -229,8 +229,8 @@ function cell_draw(view, hart, art, cv, i) {
     const cy = cv.y[i] + cv.r[i];
     cradle(view, cx, cy, cv.r[i]);
     if (cv.what[i] < 0) return;
-    const p = hart.pod_two[cv.what[i]];
-    blit_raw(view, cx - CRADLE_POD_DX + p.dx, cy - CRADLE_POD_DY + p.dy - BAR_H, p, null);
+    const pod = hart.pod_two[cv.what[i]];
+    blit_raw(view, cx - CRADLE_POD_DX + pod.dx, cy - CRADLE_POD_DY + pod.dy - BAR_H, pod, null);
   } else if (kind === CELL_SUPPLY || kind === CELL_SAMPLE || kind === CELL_FRUIT) {
     hollow(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i]);
     if (kind === CELL_FRUIT && cv.carry) {

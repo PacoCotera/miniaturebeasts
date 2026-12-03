@@ -27,7 +27,7 @@ const KEEP_EXTRA = 3;       // a puff keeps off the explorer by (sight + 1.5) ti
 // The record: the tables it reads (the light's), the veil's tables over the storm and fog tables, and what this frame needs of the weather.
 export function wl_new(tables) {
   const veil_storm = new Uint8Array(256);
-  for (let c = 0; c < 256; c++) veil_storm[c] = tables.dark[tables.storm[c]];
+  for (let colour = 0; colour < 256; colour++) veil_storm[colour] = tables.dark[tables.storm[colour]];
   return {
     storm: tables.storm, fog: tables.fog, veil_storm: veil_storm,
     overcast: 0,      // 1 when the whole place takes the storm table (the band covers its column, by day or dusk)
@@ -40,9 +40,9 @@ export function wl_new(tables) {
 }
 
 const lat_h = (i, seed) => {
-  let h = (Math.imul(i + 7919, 0x9E3779B1) ^ Math.imul(seed | 0, 0x85EBCA6B)) >>> 0;
-  h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) >>> 0;
-  return (h ^ (h >>> 12)) >>> 0;
+  let hash = (Math.imul(i + 7919, 0x9E3779B1) ^ Math.imul(seed | 0, 0x85EBCA6B)) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 15), 0x2C1B3C6D) >>> 0;
+  return (hash ^ (hash >>> 12)) >>> 0;
 };
 
 function lat(i, seed) {
@@ -50,11 +50,11 @@ function lat(i, seed) {
 }
 
 function vnoise(y, period, seed) {
-  const t = y / period;
-  const i = Math.floor(t);
-  const f = t - i;
-  const u = f * f * (3 - 2 * f);
-  return lat(i, seed) * (1 - u) + lat(i + 1, seed) * u;
+  const scaled = y / period;
+  const i = Math.floor(scaled);
+  const fraction = scaled - i;
+  const smooth = fraction * fraction * (3 - 2 * fraction);
+  return lat(i, seed) * (1 - smooth) + lat(i + 1, seed) * smooth;
 }
 
 // The band's edge offset in px for a pixel row (within 1 to 2 tiles).
@@ -65,8 +65,8 @@ export function storm_wobble(py, seed) {
 // Whether the pixel takes the storm table in the band's soft edge: ds its distance from the screen side the band comes from, wob
 // its row's offset.
 export function band_hit(ds, wob, dark_w, py, px) {
-  const d = dark_w + wob - ds;
-  return d >= BAND_PX || (d > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * BAND_PX < d * 16);
+  const depth = dark_w + wob - ds;
+  return depth >= BAND_PX || (depth > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * BAND_PX < depth * 16);
 }
 
 function fog_wobble(theta, seed) {
@@ -82,46 +82,46 @@ function fog_wobble(theta, seed) {
 export function fog_hit(wl, px, py) {
   const dx = px - wl.fog_cx;
   const dy = py - wl.fog_cy;
-  const d = Math.hypot(dx, dy) - wl.fog_r - fog_wobble(Math.atan2(dy, dx), wl.fog_seed);
-  return d >= FOG_BAND_PX || (d > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * FOG_BAND_PX < d * 16);
+  const depth = Math.hypot(dx, dy) - wl.fog_r - fog_wobble(Math.atan2(dy, dx), wl.fog_seed);
+  return depth >= FOG_BAND_PX || (depth > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * FOG_BAND_PX < depth * 16);
 }
 
-function isqrt(n) {
-  let r = 0;
-  while ((r + 1) * (r + 1) <= n) r += 1;
-  return r;
+function isqrt(value) {
+  let root = 0;
+  while ((root + 1) * (root + 1) <= value) root += 1;
+  return root;
 }
 
-// What this frame needs of the weather over the place he is in, from the game and the clock's level. g.weather is the band and the bank;
+// What this frame needs of the weather over the place he is in, from the game and the clock's level. game.weather is the band and the bank;
 // the place's column is its cell's column on the map.
-export function wl_set(wl, g, level) {
-  const w = g.weather;
-  const col = g.cell % MAP_W;
+export function wl_set(wl, game, level) {
+  const weather = game.weather;
+  const col = game.cell % MAP_W;
   const by_clock = level !== LEVEL_NIGHT;   // the storm's grade is never lighter than the night, so the night keeps its own table
   wl.overcast = 0; wl.band = 0; wl.fog_on = 0; wl.rain = 0; wl.puffs = 0;
-  wl.d2 = sight_d2(g);
-  if (w.band_on !== 0 && by_clock && weather_covers(w, col)) wl.overcast = 1;
-  if (w.band_on !== 0 && !weather_covers(w, col)) {
-    const x = w.d[WD_BAND_X];
-    const gap = w.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
+  wl.d2 = sight_d2(game);
+  if (weather.band_on !== 0 && by_clock && weather_covers(weather, col)) wl.overcast = 1;
+  if (weather.band_on !== 0 && !weather_covers(weather, col)) {
+    const x = weather.d[WD_BAND_X];
+    const gap = weather.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
     if (gap >= 0 && gap < BAND_REACH && by_clock) {
       wl.band = 1;
       wl.dark_w = Math.floor((7 * Math.round((BAND_REACH - gap) * 20) + 99) / 100) * TILE;
-      wl.dark_left = w.band_dir > 0 ? 1 : 0;
-      wl.band_seed = Math.imul(g.cell, 7919) ^ (BAND_W * 131 + w.band_dir);
+      wl.dark_left = weather.band_dir > 0 ? 1 : 0;
+      wl.band_seed = Math.imul(game.cell, 7919) ^ (BAND_W * 131 + weather.band_dir);
     }
   }
-  if (w.band_on !== 0 && weather_rain(w, col)) wl.rain = 1;
-  if (weather_in_bank(w, g.acts, g.cell) !== 0) {
+  if (weather.band_on !== 0 && weather_rain(weather, col)) wl.rain = 1;
+  if (weather_in_bank(weather, game.acts, game.cell) !== 0) {
     wl.fog_on = 1;
     wl.puffs = 1;
     wl.sight = isqrt(wl.d2);
-    wl.px = g.x + APRON;
-    wl.py = g.y + APRON;
+    wl.px = game.x + APRON;
+    wl.py = game.y + APRON;
     wl.fog_cx = wl.px * TILE + (TILE >> 1);
     wl.fog_cy = wl.py * TILE + (TILE >> 1);
     wl.fog_r = wl.sight * TILE + (TILE >> 1);
-    wl.fog_seed = Math.imul(g.cell, 2654435761);
+    wl.fog_seed = Math.imul(game.cell, 2654435761);
   }
 }
 
@@ -150,8 +150,8 @@ export function wl_sprite_table(wl, tx, ty, cam_x, base) {
 }
 
 // The page's hash of two whole numbers (the dice's FNV with its part mixes, data/dice-hash.mjs).
-export function hash2(a, b) {
-  return dice_end(dice_int(dice_int(dice_start(), a), b));
+export function hash2(first, second) {
+  return dice_end(dice_int(dice_int(dice_start(), first), second));
 }
 
 // One streak of the weather's rain at (x, y) of the view (a picture of palette numbers, 0 nothing).
@@ -161,8 +161,8 @@ function pic_put(view, pic, x, y) {
     if (vy < 0 || vy >= VIEW_H) continue;
     for (let i = 0; i < pic.w; i++) {
       const vx = x + i;
-      const c = pic.pixels[j * pic.w + i];
-      if (c !== 0 && vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = c;
+      const colour = pic.pixels[j * pic.w + i];
+      if (colour !== 0 && vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = colour;
     }
   }
 }
@@ -180,15 +180,15 @@ function blink_frame(t_ms, motion) {
 
 // A key for the outline's blink: 0 while no strike waits in the place `cell` (or with less motion asked for), else 1 or 2 by the
 // blink's frame. It changes when the blink turns, so the page redraws then and not every frame.
-export function strike_outline_beat(s, cell, t_ms, motion) {
-  const waits = strike_warned_tile(s, cell, aimed) + strike_stray_tile(s, cell, aimed);
+export function strike_outline_beat(strike, cell, t_ms, motion) {
+  const waits = strike_warned_tile(strike, cell, aimed) + strike_stray_tile(strike, cell, aimed);
   return waits !== 0 && motion !== 0 ? 1 + blink_frame(t_ms, motion) : 0;
 }
 
 // A filled rectangle of one colour at (x, y) of the view, clipped to it.
-function rect_put(view, x, y, w, h, colour) {
-  for (let j = Math.max(y, 0); j < Math.min(y + h, VIEW_H); j++) {
-    for (let i = Math.max(x, 0); i < Math.min(x + w, VIEW_W); i++) view[j * VIEW_W + i] = colour;
+function rect_put(view, x, y, width, height, colour) {
+  for (let j = Math.max(y, 0); j < Math.min(y + height, VIEW_H); j++) {
+    for (let i = Math.max(x, 0); i < Math.min(x + width, VIEW_W); i++) view[j * VIEW_W + i] = colour;
   }
 }
 
@@ -203,34 +203,34 @@ function outline_put(view, cam, tx, ty, colour) {
 }
 
 // The tiles of the place `cell` that a warned strike and a stray will hit, each outlined one action before the lightning lands.
-export function strike_outlines_draw(view, s, cell, cam, colour) {
-  if (strike_warned_tile(s, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
-  if (strike_stray_tile(s, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
+export function strike_outlines_draw(view, strike, cell, cam, colour) {
+  if (strike_warned_tile(strike, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
+  if (strike_stray_tile(strike, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
 }
 
 // Rain: 110 streaks in screen space, still under reduced motion (t_ms the clock; motion 0 stands them still).
 export function rain_draw(view, art, t_ms, motion) {
   for (let i = 0; i < RAIN_N; i++) {
-    const h = hash2(RAIN_SEED, i);
-    const x = h % SCREEN_W;
-    const sp = 300 + (h >>> 22) % 160;
-    const y = (((h >>> 10) % VIEW_H) + (motion !== 0 ? Math.floor((t_ms * sp) / 1000) : 0)) % VIEW_H;
+    const hash = hash2(RAIN_SEED, i);
+    const x = hash % SCREEN_W;
+    const sp = 300 + (hash >>> 22) % 160;
+    const y = (((hash >>> 10) % VIEW_H) + (motion !== 0 ? Math.floor((t_ms * sp) / 1000) : 0)) % VIEW_H;
     pic_put(view, art.rain, x, y);
   }
 }
 
 // One puff: its dots on the screen's Bayer grid at its origin's phase, the colour of the fog table's lightest tone.
 function puff_dots(view, art, i, px, py) {
-  const p = art.puffs[i];
+  const puff = art.puffs[i];
   const ax = px & 3;
   const ay = (py + VIEW_Y) & 3;
-  for (let y = 0; y < p.h; y++) {
+  for (let y = 0; y < puff.h; y++) {
     const vy = py + y;
     if (vy < 0 || vy >= VIEW_H) continue;
-    for (let x = 0; x < p.w; x++) {
+    for (let x = 0; x < puff.w; x++) {
       const vx = px + x;
       if (vx < 0 || vx >= VIEW_W) continue;
-      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < p.share[y * p.w + x]) view[vy * VIEW_W + vx] = art.puff_tone;
+      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puff.share[y * puff.w + x]) view[vy * VIEW_W + vx] = art.puff_tone;
     }
   }
 }
@@ -238,15 +238,15 @@ function puff_dots(view, art, i, px, py) {
 // Six drifting puffs over the fogged area, never over what he sees: a puff within (sight + 1.5) tiles of him is left out. (pl_x, pl_y): his
 // tile's middle on the view.
 export function puffs_draw(view, art, wl, pl_x, pl_y, t_ms, motion) {
-  const d = motion !== 0 ? Math.floor((t_ms / 1000) * 9) : 0;
+  const drift = motion !== 0 ? Math.floor((t_ms / 1000) * 9) : 0;
   const keep = wl.sight * TILE + (TILE >> 1) * KEEP_EXTRA;   // (sight + 1.5) tiles
   for (let i = 0; i < art.puffs.length; i++) {
-    const h = hash2(PUFF_SEED, i);
-    const px = ((h % 600) + d * (1 + (i % 2))) % 600 - 96;
-    const py = 20 + (h >>> 12) % 460;
-    const p = art.puffs[i];
-    const ex = Math.max(Math.abs(px + p.w / 2 - pl_x) - p.w / 2, 0);
-    const ey = Math.max(Math.abs(py + p.h / 2 - pl_y) - p.h / 2, 0);
+    const hash = hash2(PUFF_SEED, i);
+    const px = ((hash % 600) + drift * (1 + (i % 2))) % 600 - 96;
+    const py = 20 + (hash >>> 12) % 460;
+    const puff = art.puffs[i];
+    const ex = Math.max(Math.abs(px + puff.w / 2 - pl_x) - puff.w / 2, 0);
+    const ey = Math.max(Math.abs(py + puff.h / 2 - pl_y) - puff.h / 2, 0);
     if (ex * ex + ey * ey < keep * keep) continue;
     puff_dots(view, art, i, px, py);
   }

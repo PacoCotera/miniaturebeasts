@@ -25,47 +25,48 @@ export function pieces_new() {
   return { cell: -2, id: new Int16Array(FEAT_MAX).fill(-1), body: new Int8Array(FEAT_MAX).fill(BODY_NONE) };
 }
 
-// Stone `s`'s body, the page's hash(key, id, 'stone-body') & 1 with the key the place's cell as a word and the id the kind letter and the
-// number. Made once for a stone and kept.
-function stone_body(rec, lv, cell, s) {
+// The body of the stone at `feature_i`, the page's hash(key, id, 'stone-body') & 1 with the key the place's cell as a word and the id the
+// kind letter and the number. Made once for a stone and kept.
+function stone_body(rec, lv, cell, feature_i) {
   if (rec.cell !== cell) {
     rec.cell = cell;
     rec.id.fill(-1);
   }
-  if (rec.id[s] !== lv.feat_id[s]) {
-    rec.id[s] = lv.feat_id[s];
-    rec.body[s] = dice_end(dice_str(dice_str(dice_str(dice_start(), String(cell)), 'k' + lv.feat_id[s]), 'stone-body')) & 1;
+  if (rec.id[feature_i] !== lv.feat_id[feature_i]) {
+    rec.id[feature_i] = lv.feat_id[feature_i];
+    rec.body[feature_i] = dice_end(dice_str(dice_str(dice_str(dice_start(), String(cell)), 'k' + lv.feat_id[feature_i]), 'stone-body')) & 1;
   }
-  return rec.body[s];
+  return rec.body[feature_i];
 }
 
 const cave = (lv) => lv.ground === GROUND_CAVE;
 
-// Is piece `s` one the place draws at all: a stone or a cup on the surface, or a strike mark that has not faded (in a cave none is drawn).
-export function piece_shown(sc, s) {
-  const k = sc.lv.feat_kind[s];
+// Is the piece at `feature_i` one the place draws at all: a stone or a cup on the surface, or a strike mark that has not faded
+// (in a cave none is drawn).
+export function piece_shown(sc, feature_i) {
+  const k = sc.lv.feat_kind[feature_i];
   if (cave(sc.lv)) return 0;
   if (k === FEAT_STONE || k === FEAT_CUP) return 1;
-  return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.g).piece, s, sc.g.trip.turn) === 0 ? 1 : 0;
+  return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.g).piece, feature_i, sc.g.trip.turn) === 0 ? 1 : 0;
 }
 
 // Does the piece have something to take (a full cup, a stone holding a storm charge): drawn over the crowns, as the pods are.
-export function piece_takeable(sc, s) {
-  const k = sc.lv.feat_kind[s];
-  if (k === FEAT_CUP) return cup_full(sc.lv, game_here(sc.g).piece, s) ? 1 : 0;
-  return k === FEAT_STONE && stone_charge(sc.lv, game_here(sc.g).piece, s) > 0 ? 1 : 0;
+export function piece_takeable(sc, feature_i) {
+  const k = sc.lv.feat_kind[feature_i];
+  if (k === FEAT_CUP) return cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? 1 : 0;
+  return k === FEAT_STONE && stone_charge(sc.lv, game_here(sc.g).piece, feature_i) > 0 ? 1 : 0;
 }
 
 // The stone's picture this frame.
-function stone_pic(art, sc, s) {
-  const p = game_here(sc.g).piece;
+function stone_pic(art, sc, feature_i) {
+  const pieces = game_here(sc.g).piece;
   const turn = sc.g.trip.turn;
-  const charged = stone_charge(sc.lv, p, s) > 0;
-  const small = !charged && stone_body(sc.pz, sc.lv, sc.g.cell, s) === 1 ? art.small_b : art.small;
+  const charged = stone_charge(sc.lv, pieces, feature_i) > 0;
+  const small = !charged && stone_body(sc.pz, sc.lv, sc.g.cell, feature_i) === 1 ? art.small_b : art.small;
   if (charged) return small.charged[sc.motion ? Math.floor(sc.now / PIECE_CHARGED_MS) % 2 : 0];
-  if (stone_warm(sc.lv, p, s, sc.lv.feat_id[s], turn, 0) === 0) return small.plain;
+  if (stone_warm(sc.lv, pieces, feature_i, sc.lv.feat_id[feature_i], turn, 0) === 0) return small.plain;
   if (!sc.motion) return small.still;
-  return small.warm[p.wseen[s] !== turn ? Math.floor((sc.now * PIECE_BLINK_PER_5S) / 5000) % 2 : 0];
+  return small.warm[pieces.wseen[feature_i] !== turn ? Math.floor((sc.now * PIECE_BLINK_PER_5S) / 5000) % 2 : 0];
 }
 
 // A picture with its corner at (x, y) of the world picture, through the light table (null: none).
@@ -77,30 +78,30 @@ function pic_draw(view, cam, x, y, pic, lut) {
 // (the ground's number becomes the blend's nearest, art.shadow.blend); in any light that is not the clear day (`lut` is not null) the
 // shadow is the night green.
 function shadow_draw(view, art, cam, x, y, lut) {
-  const s = art.shadow;
+  const shadow = art.shadow;
   const set = lut === null ? 0 : 2;
-  const left = x + s.dx - cam.x;
-  const top = y + s.dy + PIECE_SHADOW_DY - cam.y;
-  for (let j = 0; j < s.h; j++) {
-    for (let i = 0; i < s.w; i++) {
-      const c = s.pixels[j * s.w + i];
-      if (c === 0 || left + i < 0 || left + i >= VIEW_W || top + j < 0 || top + j >= VIEW_H) continue;
+  const left = x + shadow.dx - cam.x;
+  const top = y + shadow.dy + PIECE_SHADOW_DY - cam.y;
+  for (let j = 0; j < shadow.h; j++) {
+    for (let i = 0; i < shadow.w; i++) {
+      const colour = shadow.pixels[j * shadow.w + i];
+      if (colour === 0 || left + i < 0 || left + i >= VIEW_W || top + j < 0 || top + j >= VIEW_H) continue;
       const k = (top + j) * VIEW_W + left + i;
-      view[k] = s.blend[set + c - 1][view[k]];
+      view[k] = shadow.blend[set + colour - 1][view[k]];
     }
   }
 }
 
-// Stone or cup `s` on its tile, through `lut` (null by clear day).
-export function piece_draw(view, art, sc, cam, s, lut) {
-  const x = (sc.lv.feat_x[s] + APRON) * TILE + PIECE_BOX_DX;
-  const y = (sc.lv.feat_y[s] + APRON) * TILE + PIECE_BOX_DY;
-  if (sc.lv.feat_kind[s] === FEAT_CUP) {
-    pic_draw(view, cam, x, y, cup_full(sc.lv, game_here(sc.g).piece, s) ? art.cup_full : art.cup_empty, lut);
+// The stone or cup at `feature_i` on its tile, through `lut` (null by clear day).
+export function piece_draw(view, art, sc, cam, feature_i, lut) {
+  const x = (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX;
+  const y = (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY;
+  if (sc.lv.feat_kind[feature_i] === FEAT_CUP) {
+    pic_draw(view, cam, x, y, cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
     return;
   }
   shadow_draw(view, art, cam, x, y, lut);
-  pic_draw(view, cam, x, y, stone_pic(art, sc, s), lut);
+  pic_draw(view, cam, x, y, stone_pic(art, sc, feature_i), lut);
 }
 
 const hash_xy = (x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
@@ -110,29 +111,29 @@ export function mark_mirrored(tx, ty) {
   return hash_xy(tx, ty, PIECE_MARK_FLIP_TAG) % 2 === 1;
 }
 
-// Strike mark `s` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one shows its two
-// frames, shifted by its place; glass lies in an unread mark.
-export function mark_draw(view, art, sc, cam, s, lut) {
-  const p = game_here(sc.g).piece;
-  const tx = sc.lv.feat_x[s];
-  const ty = sc.lv.feat_y[s];
+// The strike mark at `feature_i` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one
+// shows its two frames, shifted by its place; glass lies in an unread mark.
+export function mark_draw(view, art, sc, cam, feature_i, lut) {
+  const pieces = game_here(sc.g).piece;
+  const tx = sc.lv.feat_x[feature_i];
+  const ty = sc.lv.feat_y[feature_i];
   const x = (tx + APRON) * TILE + PIECE_BOX_DX;
   const y = (ty + APRON) * TILE + PIECE_BOX_DY;
-  const read = mark_read(p, s);
+  const read = mark_read(pieces, feature_i);
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
   blit_raw(
     view, x + ((TILE - pic.w) >> 1) - cam.x, y + ((TILE - pic.h) >> 1) - cam.y, pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut
   );
-  if (sc.lv.feat_glass[s] === 0 || read) return;
+  if (sc.lv.feat_glass[feature_i] === 0 || read) return;
   const sh = art.shard;
   blit_raw(view, x + ((TILE - sh.w) >> 1) - cam.x, y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY - cam.y, sh, lut);
 }
 
 // Tuft `i` of the place's list, with no light table over it (the page's: under one it read as a lilac gem).
 export function tuft_draw(view, art, sc, cam, i) {
-  const p = game_here(sc.g).piece;
-  const x = (p.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
-  const y = (p.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
+  const pieces = game_here(sc.g).piece;
+  const x = (pieces.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
+  const y = (pieces.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
   blit_raw(view, x - cam.x, y - cam.y, art.tuft, null);
 }

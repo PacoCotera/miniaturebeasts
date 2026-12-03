@@ -44,18 +44,18 @@ export function fx_new() {
 const pos = { x: 0, y: 0, ok: 0 };
 
 // Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
-function pos_of(at, g, lv, a, b) {
-  const pl = game_here(g);
+function pos_of(at, game, lv, first, second) {
+  const pl = game_here(game);
   pos.ok = 1;
-  if (at === AT_PAWN) { pos.x = g.x; pos.y = g.y; return; }
-  if (at === AT_FRONT) { pos.x = g.x + DIR_DX[g.facing]; pos.y = g.y + DIR_DY[g.facing]; return; }
-  if (at === AT_TILE) { pos.x = a; pos.y = b; return; }
-  if (at === AT_BUSH && b >= 0 && b < lv.feat_n) { pos.x = lv.feat_x[b]; pos.y = lv.feat_y[b]; return; }
-  if (at === AT_SLAB && a >= 0 && a < lv.feat_n) {
-    pos.x = slab_x_now(pl.slab, a, lv.feat_x[a]); pos.y = slab_y_now(pl.slab, a, lv.feat_y[a]); return;
+  if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
+  if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
+  if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
+  if (at === AT_BUSH && second >= 0 && second < lv.feat_n) { pos.x = lv.feat_x[second]; pos.y = lv.feat_y[second]; return; }
+  if (at === AT_SLAB && first >= 0 && first < lv.feat_n) {
+    pos.x = slab_x_now(pl.slab, first, lv.feat_x[first]); pos.y = slab_y_now(pl.slab, first, lv.feat_y[first]); return;
   }
   if (at === AT_LOIKA) {
-    for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === a) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; return; }
+    for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === first) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; return; }
   }
   pos.ok = 0;
 }
@@ -77,7 +77,7 @@ function glint_add(fx, x, y, at) {
 }
 
 // The oldest float goes first when the pool is full (the reference keeps the newest twenty).
-function float_add(fx, x, y, k, v, now) {
+function float_add(fx, x, y, k, value, now) {
   if (fx.float_n >= FX_FLOAT_MAX) {
     for (let i = 1; i < fx.float_n; i++) {
       fx.float_x[i - 1] = fx.float_x[i]; fx.float_y[i - 1] = fx.float_y[i]; fx.float_at[i - 1] = fx.float_at[i];
@@ -86,66 +86,66 @@ function float_add(fx, x, y, k, v, now) {
     fx.float_n -= 1;
   }
   const i = fx.float_n;
-  fx.float_x[i] = x; fx.float_y[i] = y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = v;
+  fx.float_x[i] = x; fx.float_y[i] = y; fx.float_at[i] = now; fx.float_k[i] = k; fx.float_v[i] = value;
   fx.float_n += 1;
 }
 
 // The Call's glints: each pod in reach and out, a moment after the ring.
-function glint_pods(fx, g, now, reach) {
-  const pl = game_here(g);
+function glint_pods(fx, game, now, reach) {
+  const pl = game_here(game);
   for (let i = 0; i < pl.pod.n; i++) {
-    const dx = pl.pod.x[i] - g.x;
-    const dy = pl.pod.y[i] - g.y;
+    const dx = pl.pod.x[i] - game.x;
+    const dy = pl.pod.y[i] - game.y;
     if (pl.pod.hid[i] === 0 && pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach)
       glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
   }
 }
 
 // One event's row.
-function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
+function event_fx(fx, game, lv, kind, first, second, now, motion, reach) {
   const flags = EVENT_FLAGS[kind];
   if (flags === 0) return;
-  pos_of(EVENT_AT[kind], g, lv, a, b);
+  pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
   if (flags & FXF_BURST && motion === 1) burst_add(fx, pos.x, pos.y, now);
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, now);
   if (flags & FXF_FLOAT) {
-    if (EVENT_TAKES[kind] === 1 && b > 0) { float_add(fx, pos.x, pos.y, a, b, now); fx.pop_at[a] = now; }
+    if (EVENT_TAKES[kind] === 1 && second > 0) { float_add(fx, pos.x, pos.y, first, second, now); fx.pop_at[first] = now; }
     else if (kind === EV_TOOK_POD || kind === EV_TOOK_HER) float_add(fx, pos.x, pos.y, FLOAT_POD, 0, now);
   }
-  if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = g.x; fx.pulse_y = g.y; fx.pulse_r = reach; }
+  if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = game.x; fx.pulse_y = game.y; fx.pulse_r = reach; }
   if (flags & FXF_BUMP && motion === 1) fx.bump_at = now;
   if (flags & FXF_FLASH && motion === 1) fx.flash_at = now;
-  if (flags & FXF_GLINT_PODS) glint_pods(fx, g, now, reach);
+  if (flags & FXF_GLINT_PODS) glint_pods(fx, game, now, reach);
 }
 
 // The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the
 // player asks for less.
-export function fx_events(fx, g, lv, now, motion, reach) {
-  for (let e = 0; e < g.ev_count; e++) {
-    if (g.ev_kind[e] === EV_PLATE_LOST) { fx.plate_at = now; fx.plate_i = g.ev_a[e]; }
-    event_fx(fx, g, lv, g.ev_kind[e], g.ev_a[e], g.ev_b[e], now, motion, reach);
+export function fx_events(fx, game, lv, now, motion, reach) {
+  for (let event = 0; event < game.ev_count; event++) {
+    if (game.ev_kind[event] === EV_PLATE_LOST) { fx.plate_at = now; fx.plate_i = game.ev_a[event]; }
+    event_fx(fx, game, lv, game.ev_kind[event], game.ev_a[event], game.ev_b[event], now, motion, reach);
   }
 }
 
 // ---------- the Call's sweep: the veil lifts behind the ring ----------
 // Before a press the page keeps the veil as it was (far: 1 under the veil, the picture's source, with EDGE_M tiles of margin round the place). While the Call's ring is out, the tiles that Call lifted show only inside the ring
 // (the reference's pulse test: a lifted tile is seen once (dx^2 + dy^2) <= (ring + 1/2)^2, the ring being reach * age / 300 tiles), in whole numbers.
-export function fx_snapshot(fx, g, far) {
+export function fx_snapshot(fx, game, far) {
   fx.snap.set(far);
-  fx.snap_slot = g.slot;
+  fx.snap_slot = game.slot;
 }
 
-// far: the veil as the picture reads it (1 under the veil), w x h the place's tiles; the tiles this Call lifted that the ring has not
-// reached are put back under it.
-export function fx_sweep(fx, g, far, w, h, now) {
+// far: the veil as the picture reads it (1 under the veil), width x height the place's tiles; the tiles this Call lifted that the ring
+// has not reached are put back under it.
+export function fx_sweep(fx, game, far, width, height, now) {
   const age = now - fx.pulse_at;
-  if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== g.slot) return;
-  const stride = w + 2 * EDGE_M;
+  if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== game.slot) return;
+  const stride = width + 2 * EDGE_M;
   const reach = 2 * fx.pulse_r * age + PULSE_MS;
   const room = reach * reach;   // 4 * 90000 * (ring + 1/2)^2
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
       const i = (y + EDGE_M) * stride + x + EDGE_M;
       if (far[i] !== 0 || fx.snap[i] !== 1) continue;
       const dx = x - fx.pulse_x;
@@ -157,31 +157,31 @@ export function fx_sweep(fx, g, far, w, h, now) {
 
 // What has played out is dropped.
 export function fx_expire(fx, now) {
-  let n = 0;
+  let kept = 0;
   for (let i = 0; i < fx.burst_n; i++) {
     if (now - fx.burst_at[i] >= BURST_MS) continue;
-    fx.burst_x[n] = fx.burst_x[i]; fx.burst_y[n] = fx.burst_y[i]; fx.burst_at[n] = fx.burst_at[i];
-    n += 1;
+    fx.burst_x[kept] = fx.burst_x[i]; fx.burst_y[kept] = fx.burst_y[i]; fx.burst_at[kept] = fx.burst_at[i];
+    kept += 1;
   }
-  fx.burst_n = n;
-  n = 0;
+  fx.burst_n = kept;
+  kept = 0;
   for (let i = 0; i < fx.float_n; i++) {
     if (now - fx.float_at[i] >= FLOAT_MS) continue;
-    fx.float_x[n] = fx.float_x[i];
-    fx.float_y[n] = fx.float_y[i];
-    fx.float_at[n] = fx.float_at[i];
-    fx.float_k[n] = fx.float_k[i];
-    fx.float_v[n] = fx.float_v[i];
-    n += 1;
+    fx.float_x[kept] = fx.float_x[i];
+    fx.float_y[kept] = fx.float_y[i];
+    fx.float_at[kept] = fx.float_at[i];
+    fx.float_k[kept] = fx.float_k[i];
+    fx.float_v[kept] = fx.float_v[i];
+    kept += 1;
   }
-  fx.float_n = n;
-  n = 0;
+  fx.float_n = kept;
+  kept = 0;
   for (let i = 0; i < fx.glint_n; i++) {
     if (now - fx.glint_at[i] >= GLINT_MS) continue;
-    fx.glint_x[n] = fx.glint_x[i]; fx.glint_y[n] = fx.glint_y[i]; fx.glint_at[n] = fx.glint_at[i];
-    n += 1;
+    fx.glint_x[kept] = fx.glint_x[i]; fx.glint_y[kept] = fx.glint_y[i]; fx.glint_at[kept] = fx.glint_at[i];
+    kept += 1;
   }
-  fx.glint_n = n;
+  fx.glint_n = kept;
   if (fx.pulse_at >= 0 && now - fx.pulse_at >= PULSE_MS) fx.pulse_at = -1;
   if (fx.bump_at >= 0 && now - fx.bump_at >= BUMP_MS) fx.bump_at = -1;
   if (fx.flash_at >= 0 && now - fx.flash_at >= FLASH_MS) fx.flash_at = -1;
@@ -210,34 +210,35 @@ function wild_find(fx, id) {
 
 // Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
-export function wild_sync(fx, g, now, motion) {
-  const pl = game_here(g);
-  if (fx.wild_cell !== g.cell) { fx.wild_cell = g.cell; fx.wild_n = 0; }
+export function wild_sync(fx, game, now, motion) {
+  const pl = game_here(game);
+  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; }
   for (let i = 0; i < pl.cr_n; i++) {
     const tx = (pl.cr_x[i] + APRON) * TILE;
     const ty = (pl.cr_y[i] + APRON) * TILE;
-    let w = wild_find(fx, pl.cr_id[i]);
-    if (w < 0) {
+    let slot = wild_find(fx, pl.cr_id[i]);
+    if (slot < 0) {
       if (fx.wild_n >= CR_MAX) continue;
-      w = fx.wild_n;
+      slot = fx.wild_n;
       fx.wild_n += 1;
-      fx.wild_id[w] = pl.cr_id[i];
-      fx.wild_from_x[w] = tx; fx.wild_from_y[w] = ty; fx.wild_to_x[w] = tx; fx.wild_to_y[w] = ty; fx.wild_at[w] = now - WILD_TWEEN_MS;
-    } else if (fx.wild_to_x[w] !== tx || fx.wild_to_y[w] !== ty) {
-      const was = wild_at(fx, w, now, motion);
-      fx.wild_from_x[w] = was.x; fx.wild_from_y[w] = was.y; fx.wild_to_x[w] = tx; fx.wild_to_y[w] = ty; fx.wild_at[w] = now;
+      fx.wild_id[slot] = pl.cr_id[i];
+      fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
+      fx.wild_at[slot] = now - WILD_TWEEN_MS;
+    } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
+      const was = wild_at(fx, slot, now, motion);
+      fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
   }
 }
 
 const at_pos = { x: 0, y: 0 };
 
-// Where slot w stands now, in place pixels (the tile's corner).
-function wild_at(fx, w, now, motion) {
-  const e = now - fx.wild_at[w];
-  if (motion === 0 || e >= WILD_TWEEN_MS) { at_pos.x = fx.wild_to_x[w]; at_pos.y = fx.wild_to_y[w]; return at_pos; }
-  at_pos.x = fx.wild_from_x[w] + Math.round(((fx.wild_to_x[w] - fx.wild_from_x[w]) * e) / WILD_TWEEN_MS);
-  at_pos.y = fx.wild_from_y[w] + Math.round(((fx.wild_to_y[w] - fx.wild_from_y[w]) * e) / WILD_TWEEN_MS);
+// Where slot `slot` stands now, in place pixels (the tile's corner).
+function wild_at(fx, slot, now, motion) {
+  const elapsed = now - fx.wild_at[slot];
+  if (motion === 0 || elapsed >= WILD_TWEEN_MS) { at_pos.x = fx.wild_to_x[slot]; at_pos.y = fx.wild_to_y[slot]; return at_pos; }
+  at_pos.x = fx.wild_from_x[slot] + Math.round(((fx.wild_to_x[slot] - fx.wild_from_x[slot]) * elapsed) / WILD_TWEEN_MS);
+  at_pos.y = fx.wild_from_y[slot] + Math.round(((fx.wild_to_y[slot] - fx.wild_from_y[slot]) * elapsed) / WILD_TWEEN_MS);
   return at_pos;
 }
 
@@ -245,29 +246,29 @@ function wild_at(fx, w, now, motion) {
 // and second half of the slide), dy her idle bob.
 export const wild = { x: 0, y: 0, step: -1, dy: 0 };
 
-export function wild_pose(fx, g, i, now, motion) {
-  const pl = game_here(g);
-  const w = wild_find(fx, pl.cr_id[i]);
+export function wild_pose(fx, game, i, now, motion) {
+  const pl = game_here(game);
+  const slot = wild_find(fx, pl.cr_id[i]);
   wild.x = (pl.cr_x[i] + APRON) * TILE;
   wild.y = (pl.cr_y[i] + APRON) * TILE;
   wild.step = -1;
   wild.dy = 0;
-  if (w < 0 || motion === 0) return wild;
-  const p = wild_at(fx, w, now, motion);
-  wild.x = p.x;
-  wild.y = p.y;
-  const e = now - fx.wild_at[w];
-  const sliding = e < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w]);
-  if (sliding) wild.step = e * 2 >= WILD_TWEEN_MS ? 1 : 0;
+  if (slot < 0 || motion === 0) return wild;
+  const slid = wild_at(fx, slot, now, motion);
+  wild.x = slid.x;
+  wild.y = slid.y;
+  const elapsed = now - fx.wild_at[slot];
+  const sliding = elapsed < WILD_TWEEN_MS && (fx.wild_from_x[slot] !== fx.wild_to_x[slot] || fx.wild_from_y[slot] !== fx.wild_to_y[slot]);
+  if (sliding) wild.step = elapsed * 2 >= WILD_TWEEN_MS ? 1 : 0;
   else wild.dy = Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1;
   return wild;
 }
 
 // A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page redraws then and
 // not every frame.
-export function wild_beat(g, now, motion) {
+export function wild_beat(game, now, motion) {
   if (motion === 0) return 0;
-  const pl = game_here(g);
+  const pl = game_here(game);
   let key = 0;
   for (let i = 0; i < pl.cr_n; i++) {
     key |= (Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + pl.cr_id[i] * WILD_BOB_ID) / WILD_BOB_MS) & 1) << i;
@@ -277,7 +278,8 @@ export function wild_beat(g, now, motion) {
 
 // Is a wild one still sliding to her tile?
 export function wild_sliding(fx, now) {
-  for (let w = 0; w < fx.wild_n; w++)
-    if (now - fx.wild_at[w] < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w])) return 1;
+  for (let slot = 0; slot < fx.wild_n; slot++)
+    if (now - fx.wild_at[slot] < WILD_TWEEN_MS
+      && (fx.wild_from_x[slot] !== fx.wild_to_x[slot] || fx.wild_from_y[slot] !== fx.wild_to_y[slot])) return 1;
   return 0;
 }

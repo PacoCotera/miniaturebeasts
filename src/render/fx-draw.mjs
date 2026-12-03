@@ -14,50 +14,50 @@ const CREAM = 43;
 
 // The eight points of a circle's octants, the reference's midpoint circle two pixels thick; dotted draws the dashes (every other
 // pair of steps).
-function dot(view, cam, x, y, c) {
+function dot(view, cam, x, y, colour) {
   const vx = x - cam.x;
   const vy = y - cam.y;
-  if (vx >= 0 && vx < VIEW_W && vy >= 0 && vy < VIEW_H) view[vy * VIEW_W + vx] = c;
+  if (vx >= 0 && vx < VIEW_W && vy >= 0 && vy < VIEW_H) view[vy * VIEW_W + vx] = colour;
 }
 
-function ring_part(view, cam, cx, cy, r, c, dotted) {
-  let x = r;
+function ring_part(view, cam, cx, cy, radius, colour, dotted) {
+  let x = radius;
   let y = 0;
-  let e = 1 - r;
+  let decision = 1 - radius;
   let i = 0;
   while (x >= y) {
     if (dotted === 0 || (i & 2) !== 0) {
-      dot(view, cam, cx + x, cy + y, c);
-      dot(view, cam, cx + y, cy + x, c);
-      dot(view, cam, cx - y, cy + x, c);
-      dot(view, cam, cx - x, cy + y, c);
-      dot(view, cam, cx - x, cy - y, c);
-      dot(view, cam, cx - y, cy - x, c);
-      dot(view, cam, cx + y, cy - x, c);
-      dot(view, cam, cx + x, cy - y, c);
+      dot(view, cam, cx + x, cy + y, colour);
+      dot(view, cam, cx + y, cy + x, colour);
+      dot(view, cam, cx - y, cy + x, colour);
+      dot(view, cam, cx - x, cy + y, colour);
+      dot(view, cam, cx - x, cy - y, colour);
+      dot(view, cam, cx - y, cy - x, colour);
+      dot(view, cam, cx + y, cy - x, colour);
+      dot(view, cam, cx + x, cy - y, colour);
     }
     i += 1;
     y += 1;
-    if (e < 0) e += 2 * y + 1;
-    else { x -= 1; e += 2 * (y - x) + 1; }
+    if (decision < 0) decision += 2 * y + 1;
+    else { x -= 1; decision += 2 * (y - x) + 1; }
   }
 }
 
-function circle_draw(view, cam, cx, cy, r, c, dotted) {
-  ring_part(view, cam, cx, cy, r, c, dotted);
-  ring_part(view, cam, cx, cy, r - 1, c, dotted);
+function circle_draw(view, cam, cx, cy, radius, colour, dotted) {
+  ring_part(view, cam, cx, cy, radius, colour, dotted);
+  ring_part(view, cam, cx, cy, radius - 1, colour, dotted);
 }
 
-function square_draw(view, cam, x, y, w, c) {
-  for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) dot(view, cam, x + i, y + j, c);
+function square_draw(view, cam, x, y, side, colour) {
+  for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) dot(view, cam, x + i, y + j, colour);
 }
 
 // A picture of palette numbers at the world pixel (x, y); FX_NOTHING leaves what lies under it.
 function pic_draw(view, cam, x, y, pic) {
   for (let j = 0; j < pic.h; j++) {
     for (let i = 0; i < pic.w; i++) {
-      const c = pic.pixels[j * pic.w + i];
-      if (c !== FX_NOTHING) dot(view, cam, x + i, y + j, c);
+      const colour = pic.pixels[j * pic.w + i];
+      if (colour !== FX_NOTHING) dot(view, cam, x + i, y + j, colour);
     }
   }
 }
@@ -71,12 +71,13 @@ function burst_draw(view, cam, x, y, age) {
   const fr = Math.floor(age / BURST_FRAME_MS);
   const cx = tile_cx(x);
   const cy = tile_cx(y);
-  const r = BURST_R0 + fr * BURST_R_STEP;
-  circle_draw(view, cam, cx, cy, r, fr < 2 ? CREAM : AMBER, fr >= 2 ? 1 : 0);
+  const radius = BURST_R0 + fr * BURST_R_STEP;
+  circle_draw(view, cam, cx, cy, radius, fr < 2 ? CREAM : AMBER, fr >= 2 ? 1 : 0);
   for (let i = 0; i < BURST_TICK_N; i++) {
-    const a = (i * Math.PI) / 4;
+    const angle = (i * Math.PI) / 4;
     square_draw(
-      view, cam, Math.round(cx + Math.cos(a) * (r + 4)) - 1, Math.round(cy + Math.sin(a) * (r + 4)) - 1, 2, fr < 2 ? WHITE : AMBER
+      view, cam, Math.round(cx + Math.cos(angle) * (radius + 4)) - 1, Math.round(cy + Math.sin(angle) * (radius + 4)) - 1, 2,
+      fr < 2 ? WHITE : AMBER
     );
   }
 }
@@ -95,7 +96,7 @@ export function fx_draw(view, cam, fx, art, now) {
   }
   if (fx.pulse_at >= 0 && now - fx.pulse_at < PULSE_MS) {
     const max_r = ((2 * fx.pulse_r + 1) * TILE) >> 1;
-    const r = 8 + Math.floor(((max_r - 8) * (now - fx.pulse_at)) / PULSE_MS);
-    circle_draw(view, cam, tile_cx(fx.pulse_x), tile_cx(fx.pulse_y), r, ICE, 0);
+    const radius = 8 + Math.floor(((max_r - 8) * (now - fx.pulse_at)) / PULSE_MS);
+    circle_draw(view, cam, tile_cx(fx.pulse_x), tile_cx(fx.pulse_y), radius, ICE, 0);
   }
 }

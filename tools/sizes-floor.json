@@ -1,7 +1,7 @@
 {
  "long_lines": 214,
  "params_over_5": 315,
- "one_letter_names": 7949,
+ "one_letter_names": 7740,
  "complexity": {
   "count": 64,
   "offenders": [

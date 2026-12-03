@@ -9,38 +9,38 @@ export function pawn_slide_new() {
   return { cell: -1, from_x: 0, from_y: 0, to_x: 0, to_y: 0, at: 0, dur: PAWN_TWEEN_MS, x: 0, y: 0, settled: 1 };
 }
 
-function slide_pos(s, now, motion) {
-  const e = now - s.at;
-  if (motion === 0 || e >= s.dur) { s.x = s.to_x; s.y = s.to_y; return; }
-  s.x = s.from_x + Math.round(((s.to_x - s.from_x) * e) / s.dur);
-  s.y = s.from_y + Math.round(((s.to_y - s.from_y) * e) / s.dur);
+function slide_pos(slide, now, motion) {
+  const elapsed = now - slide.at;
+  if (motion === 0 || elapsed >= slide.dur) { slide.x = slide.to_x; slide.y = slide.to_y; return; }
+  slide.x = slide.from_x + Math.round(((slide.to_x - slide.from_x) * elapsed) / slide.dur);
+  slide.y = slide.from_y + Math.round(((slide.to_y - slide.from_y) * elapsed) / slide.dur);
 }
 
-// Called before each draw: the pawn's drawn position now, in place pixels (the tile's corner), in s.x and s.y.
+// Called before each draw: the pawn's drawn position now, in place pixels (the tile's corner), in slide.x and slide.y.
 // `walk` is 1 when the step was one of a held arrow.
-export function pawn_sync(s, g, now, motion, walk) {
-  const tx = (g.x + APRON) * TILE;
-  const ty = (g.y + APRON) * TILE;
-  if (s.cell !== g.cell) {
-    s.cell = g.cell;
-    s.from_x = tx; s.from_y = ty; s.to_x = tx; s.to_y = ty; s.at = now - s.dur;
-  } else if (s.to_x !== tx || s.to_y !== ty) {
-    slide_pos(s, now, motion);
-    s.dur = walk === 1 ? PAWN_WALK_TWEEN_MS : PAWN_TWEEN_MS;
-    s.from_x = s.x; s.from_y = s.y; s.to_x = tx; s.to_y = ty; s.at = motion === 0 ? now - s.dur : now;
-    s.settled = 0;
+export function pawn_sync(slide, game, now, motion, walk) {
+  const tx = (game.x + APRON) * TILE;
+  const ty = (game.y + APRON) * TILE;
+  if (slide.cell !== game.cell) {
+    slide.cell = game.cell;
+    slide.from_x = tx; slide.from_y = ty; slide.to_x = tx; slide.to_y = ty; slide.at = now - slide.dur;
+  } else if (slide.to_x !== tx || slide.to_y !== ty) {
+    slide_pos(slide, now, motion);
+    slide.dur = walk === 1 ? PAWN_WALK_TWEEN_MS : PAWN_TWEEN_MS;
+    slide.from_x = slide.x; slide.from_y = slide.y; slide.to_x = tx; slide.to_y = ty; slide.at = motion === 0 ? now - slide.dur : now;
+    slide.settled = 0;
   }
-  slide_pos(s, now, motion);
-  if (now - s.at >= s.dur || motion === 0) s.settled = 1;
+  slide_pos(slide, now, motion);
+  if (now - slide.at >= slide.dur || motion === 0) slide.settled = 1;
 }
 
 // Is the pawn still sliding, or has the draw not yet shown him on his tile? (The frame loop draws again until it has.)
-export function pawn_sliding(s, now) {
-  return s.settled === 0 || now - s.at < s.dur ? 1 : 0;
+export function pawn_sliding(slide, now) {
+  return slide.settled === 0 || now - slide.at < slide.dur ? 1 : 0;
 }
 
 // The step frame of a held arrow's slide: 0 or 1, the stand frame first, every PAWN_FRAME_MS.
-export function pawn_step_frame(s, now, motion) {
-  if (motion === 0 || now - s.at >= s.dur) return 0;
-  return Math.floor((now - s.at) / PAWN_FRAME_MS) % 2;
+export function pawn_step_frame(slide, now, motion) {
+  if (motion === 0 || now - slide.at >= slide.dur) return 0;
+  return Math.floor((now - slide.at) / PAWN_FRAME_MS) % 2;
 }

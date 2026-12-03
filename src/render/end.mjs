@@ -32,19 +32,19 @@ export function cover_clear(cover) {
 // The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
 // 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon.
 export function menu_draw(view, box, sel, icons) {
-  const n = icons.length;
-  const h = n * box.row_h + 20;
-  panel(view, box.x, box.y + 4, box.w, h, VOID, -1);
-  panel(view, box.x, box.y, box.w, h, PAPER, INK);
-  if (sel >= 0 && sel < n) {
+  const row_count = icons.length;
+  const height = row_count * box.row_h + 20;
+  panel(view, box.x, box.y + 4, box.w, height, VOID, -1);
+  panel(view, box.x, box.y, box.w, height, PAPER, INK);
+  if (sel >= 0 && sel < row_count) {
     const row = box.y + 10 + sel * box.row_h;
     panel(view, box.x + 10, row + 3, box.w - 20, box.row_h - 6, BLUSH, -1);
     fill(view, box.x + 10, row + 7, 5, box.row_h - 14, ORANGE);
   }
-  for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
-    const p = icons[i];
+  for (let i = 0; i < row_count; i++) {   // each row's icon (28 x 28) in the column before its words
+    const icon = icons[i];
     const icon_y = box.y + 10 + i * box.row_h + ((box.row_h - 28) >> 1);
-    blit_raw(view, box.x + 24, icon_y - BAR_H, p, null);
+    blit_raw(view, box.x + 24, icon_y - BAR_H, icon, null);
   }
 }
 
@@ -57,9 +57,9 @@ export function menu_big_draw(view, box, sel, icons) {
   for (let k = box.x + 16; k < box.x + box.w - 16; k += 6) fill(view, k, rule_y, 3, 2, STONE);
 }
 
-// The orange corners round a count that is rising in the tally: x the count's left, w its width.
-export function tally_mark(view, x, w) {
-  brackets(view, x - 4, 428, w + 8, 28, ORANGE);
+// The orange corners round a count that is rising in the tally: x the count's left, `width` its width.
+export function tally_mark(view, x, width) {
+  brackets(view, x - 4, 428, width + 8, 28, ORANGE);
 }
 
 // The sealed screen's ground (the reference's viewBg: the night colour).
@@ -82,10 +82,10 @@ export function crate_draw(view, x, y, pod_one, grounds, pods, holds) {
   if (!holds) return;
   fill(view, x + CRATE_W - 14, y + 6, 8, 8, RED);
   let px = x + 34;
-  const n = pods < 3 ? pods : 3;
-  for (let i = 0; i < n; i++) {
-    const p = pod_one[grounds[i]];
-    blit_raw(view, px + p.dx, y + 2 + p.dy - BAR_H, p, null);
+  const shown = pods < 3 ? pods : 3;
+  for (let i = 0; i < shown; i++) {
+    const pod = pod_one[grounds[i]];
+    blit_raw(view, px + pod.dx, y + 2 + pod.dy - BAR_H, pod, null);
     px += 18;
   }
 }
