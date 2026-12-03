@@ -43,6 +43,18 @@ test('a charged stone, a full cup and a tuft in sight are marked in their row; a
   assert.deepEqual(marks(out), [[LOOK_MARK_DEW, 13, 13], [LOOK_MARK_CHARGE, 17, 15], [LOOK_MARK_TUFT, 16, 17]]);
 });
 
+test('a full cup and a charged stone under the veil are not marked: only those in sight are', () => {
+  const lv = field(30, 30, [{ id: 'u0', kind: 'u', x: 13, y: 13, full: true }, { id: 'k0', kind: 'k', x: 2, y: 2, ch: 2 }]);
+  const g = game_new();
+  game_set_pos(g, 15, 16);
+  const out = peek_new();
+  peek_fill(out, g, lv);
+  assert.equal(out.n, 0);
+  call_press(g, lv);
+  peek_fill(out, g, lv);
+  assert.deepEqual(marks(out), [[LOOK_MARK_DEW, 13, 13]]);
+});
+
 test('a bush with no fruit left is not marked', () => {
   const lv = field(30, 30, [{ id: 'b0', kind: 'b', x: 15, y: 12 }]);
   const g = game_new();

@@ -41,7 +41,7 @@ function peek_sees(g, lv, x, y) {
 function piece_mark(g, lv, s) {
   const p = game_here(g).piece;
   const k = lv.feat_kind[s];
-  if (lv.ground === GROUND_CAVE || peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s]) === 0) return LOOK_MARK_NONE;   // a cave's pieces are not drawn
+  if (lv.ground === GROUND_CAVE || !peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s])) return LOOK_MARK_NONE;   // a cave's pieces are not drawn
   if (k === FEAT_STONE) {
     if (stone_charge(lv, p, s) > 0) return LOOK_MARK_CHARGE;
     return stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
