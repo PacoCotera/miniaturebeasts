@@ -339,7 +339,6 @@ export function dock_in_new() {
   return {
     dock_n: 0,                    // state: the Station's dock count
     docked: 0,
-    turn: 0,                      // the Station's world turn (kept for the record; no rule reads it)
     taken_n: 0,                   // taken: the crates that crossed, by their expedition number and which end of the day
     taken_num: new Uint16Array(BAY),
     taken_trip: new Uint8Array(BAY),

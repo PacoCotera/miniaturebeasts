@@ -1,5 +1,5 @@
-// The bottom line's diet forms and tags: which form follows a kind's name, by the kind's eats, drinks and settle
-// (data/species.mjs; the reference's dietLine and actTag, index.html, commit f901589). Plain numbers only, so each is
+// The bottom line's diet forms: which form follows a kind's name, by the kind's eats, drinks and settle
+// (data/species.mjs; the reference's dietLine, index.html, commit f901589). Plain numbers only, so each is
 // a C table. The kinds' names are data/species-words.mjs; the words are data/diet-words.mjs.
 
 // The diet line's forms, in the order of the words (data/diet-words.mjs WORD_DIET): what follows the kind's name.
@@ -15,12 +15,6 @@ const DIET_NO_FRUIT_FOG = 7;
 export const DIET_FORM = [DIET_NO_FRUIT, DIET_NO_FRUIT_SETTLES, DIET_NO_FRUIT_FOG, DIET_DEW, DIET_DEW_SETTLES, DIET_DEW_FOG];
 // The line says "settles" alike for a burrow and for anywhere: by SETTLE_* (data/species.mjs): none, settles, settles, in fog.
 export const DIET_SETTLE_FORM = [0, 1, 1, 2];
-
-// The act tag's forms (WORD_ACT): nothing, the Data it pays, the hold-full line.
-export const TAG_NONE = 0;
-export const TAG_DATA = 1;
-export const TAG_FULL = 2;
-export const TAG_PAYS = 1;            // the Data one act pays
 
 // The haunt hint's forms (WORD_HINT): none, one for each kind of site (data/creatures.mjs SITE_*),
 // and her bed at the dusk's end.

@@ -1,5 +1,5 @@
 // The words of the bottom line for an identified kind, copied letter for letter from the reference
-// (index.html dietLine and actTag; src/data/line-words.mjs DIET_TEXT; src/data/words.mjs WORDS.haunt,
+// (index.html dietLine; src/data/line-words.mjs DIET_TEXT; src/data/words.mjs WORDS.haunt,
 // WORDS.her.bed and WORDS.creature.holdFull; commit f901589). None is new.
 // parity/check-words-diet.mjs finds each in the reference.
 
@@ -14,9 +14,6 @@ export const WORD_DIET = [
   ' · doesn’t eat fruit · settles when you keep still',
   ' · doesn’t eat fruit · settles in fog when you keep still',
 ];
-
-// What a finished act adds, by TAG_* (the number of Data comes from TAG_PAYS): "· +1 Data", or the hold-full line.
-export const WORD_ACT = ['', ' · +1 Data', ' · Data full (20 of 20)'];
 
 // The haunt hint under a wild one, by HINT_*: the word of her haunt, or "her bed" at the dusk's end.
 export const WORD_HINT = [

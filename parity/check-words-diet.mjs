@@ -1,12 +1,12 @@
-// Checks the diet table, the diet, act and haunt words are the reference's, letter for letter
+// Checks the diet table, the diet and haunt words are the reference's, letter for letter
 // (rewrite-ease-data-1): for every kind and both forms the line the rewrite builds (name + the word of
 // diet_code) is the line dietLine builds from the reference's species rows and DIET_TEXT; also
-// WORDS.haunt, WORDS.her.bed and WORDS.creature.holdFull.
+// WORDS.haunt and WORDS.her.bed.
 // usage: REF_TREE=<unpacked reference> node parity/check-words-diet.mjs      exit code 1 on a difference
 // Run it with `node parity/bake-species.mjs <unpacked reference> --check`, which compares the species table these words read.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { WORD_DIET, WORD_ACT, WORD_HINT } from '../src/data/diet-words.mjs';
+import { WORD_DIET, WORD_HINT } from '../src/data/diet-words.mjs';
 import { HINT_OF_SITE, HINT_BED } from '../src/data/diet.mjs';
 import { SP_N } from '../src/data/species.mjs';
 import { WORD_SPECIES } from '../src/data/species-words.mjs';
@@ -39,10 +39,9 @@ for (let sp = 0; sp < SP_N; sp++) {
   }
 }
 same('unknown', DIET_TEXT.unknown, WORD_DIET[diet_code(0, 0, 1)]);
-same('hold full', ' · ' + WORDS.creature.holdFull, WORD_ACT[2]);
 same('bed', ' · ' + WORDS.her.bed, WORD_HINT[HINT_BED]);
 ['reed', 'shore', 'sweep', 'grove', 'outcrop'].forEach((k, site) => {
   same('haunt ' + k, ' · ' + WORDS.haunt[k], WORD_HINT[HINT_OF_SITE[site]]);
 });
-console.log(bad === 0 ? `the diet, act and haunt words are the reference's: ${n} of ${n}` : `${bad} of ${n} differ`);
+console.log(bad === 0 ? `the diet and haunt words are the reference's: ${n} of ${n}` : `${bad} of ${n} differ`);
 process.exit(bad === 0 ? 0 : 1);
