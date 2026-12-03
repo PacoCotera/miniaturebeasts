@@ -18,7 +18,7 @@ import { log_is_open } from './ui/log.mjs';
 import { menu_is_open } from './ui/menu.mjs';
 import { map_is_open, map_size } from './ui/map.mjs';
 import { card_is_up, card_raise } from './ui/card.mjs';
-import { end_tally_set } from './ui/end.mjs';
+import { end_tally_open } from './ui/end.mjs';
 import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
@@ -180,7 +180,7 @@ function pieces_tool(ctx, w) {
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
-    tally: (ms) => { end_tally_set(ms); ctx.redraw(); },   // the tally stands at ms into its count
+    tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },   // the tally began ms ago and runs on the clock from there (-1: leave it)
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },   // the dusk, night or dawn card is up, as a press that crosses into it raises it
     spend: (n) => { game_light_spend(ctx.play.game, n); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older

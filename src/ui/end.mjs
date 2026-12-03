@@ -1,5 +1,5 @@
 // The faces of the end of an expedition: the tally "Brought home" and what End will do, in the panel of the Case opened from End expedition, and the sealed screen after the end (what the days gave, the crate sealed
-// into the Bay or why not). The screens' own state (the tally's clock), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from ui/end-lines.mjs, set in the
+// into the Bay or why not). The screens' own state (when the tally began), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from ui/end-lines.mjs, set in the
 // reference's type. Only LVGL's own calls, from api.json. As the reference's drawCargo (the end part) and drawSealed, positions in the page's own 450 x 600.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
@@ -34,7 +34,7 @@ const BREAK_LINE = [COL_BONE, COL_PEACH, COL_AMBER];   // the break's lines: the
 const WRAP = 350;         // the panel's room for words, in pixels
 const SEALED_ROOM = 410;  // every line of the sealed screen is clipped at 410 px
 
-const tally = { at: 0, fixed: -1, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };
+const tally = { at: 0, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };   // at: the clock's ms when the count began
 const lines = [];         // the preview's lines, as strings
 const outcome = { head: '', gave: '', lines: [] };
 const obj = {
@@ -85,16 +85,9 @@ export function end_build(hud) {
 // `reduced` is 1 when the player asks for less motion: the count then stands at its end at once, as the reference's tallyElapsed gives TALLY_MS, and the first ✓ ends the expedition.
 export function end_tally_open(now, reduced) {
   tally.at = reduced === 1 ? now - TALLY_MS : now;
-  tally.fixed = -1;
-}
-
-// For the stills: the tally stands at `ms` into its count (-1: it runs on the clock).
-export function end_tally_set(ms) {
-  tally.fixed = ms;
 }
 
 function elapsed(now) {
-  if (tally.fixed >= 0) return tally.fixed;
   const e = now - tally.at;
   return e < TALLY_MS ? e : TALLY_MS;
 }
@@ -103,7 +96,6 @@ function elapsed(now) {
 export function end_tally_skip(now) {
   if (elapsed(now) >= TALLY_MS) return 0;
   tally.at = now - TALLY_MS;
-  tally.fixed = -1;
   return 1;
 }
 
