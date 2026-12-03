@@ -17,7 +17,7 @@ import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
 } from '../data/her-words.mjs';
-import { screen_root } from './screen.mjs';
+import { screen_root, screen_hide_message } from './screen.mjs';
 import {
   bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_BONE, COL_PAPER, COL_SAND, COL_BARK, COL_SOIL, COL_CLAY,
 } from './parts.mjs';
@@ -205,6 +205,7 @@ function pod_show(rec, y) {
 // part: the part of day now (for the top bar).
 export function herpage_show(rec, land, part) {
   lv.obj_set_pos(ui.root, 0, 0);
+  screen_hide_message();   // her page shows no message box (nor does the reference's)
   bar_show(part);
   const many = rec.n > 1;
   const room = many ? ROOM_MANY : ROOM_ONE;

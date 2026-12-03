@@ -16,7 +16,7 @@ import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
   WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE, WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
-import { screen_root } from './screen.mjs';
+import { screen_root, screen_hide_message } from './screen.mjs';
 import { bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -255,6 +255,7 @@ function guide_show(pr) {
 // Shows the screen as the record says. pr: rules/probe.mjs's record.
 export function probe_show(pr) {
   lv.obj_set_pos(ui.root, 0, 0);
+  screen_hide_message();   // none over the Probe (docs/differences.md)
   put(ui.title, WORD_PROBE, 10, 9);
   const tier = type_clean(WORD_TIER + pr.tier);
   put(ui.tier, tier, PROBE_BAR_RIGHT - type_w(tier, 0), 9);

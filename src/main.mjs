@@ -440,7 +440,7 @@ async function game_start() {
   riding_build(hud, faces);
   faces_build(lvgl, loaded, scene, hud);   // the Probe and her page
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
-  card_build(card_live.dsc);   // built last: it lies over every other object
+  card_build(card_live.dsc);
   view_redraw();
   boot_game_on();
   play.ready = 1;

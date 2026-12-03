@@ -53,6 +53,7 @@ Decisions of the builder (also in `DECISIONS.md`): a tile of a told place he has
 - **The field menu has the Map row first in a place, then her page when she is met, End expedition and the Case.** The reference's first row is Leave this place (then End expedition, Wait, Probe, the Case, Riding, the Log): known from step 7; the players leave out or add the presses (play-9e: one ↓ to End expedition).
 
 - **The sealed screen's Menu shows the plain screen behind its box.** The reference dims the report's words and the crates' words with the menu's dither and covers them with the box; the rewrite takes them off the screen while the menu is open, since its words are LVGL labels above the view picture. 1,106 pixels of the page. It ends with the cover (`rewrite-overlay-2`, `DECISIONS.md`).
+- **The Probe shows no message box.** The reference draws the message box over the Probe; the rewrite's Probe says it shows none (`screen_hide_message`, as the Log, the Case and Riding do). Her page shows none in the reference either. Showing it over the Probe is a later line.
 - **The wipe after a change of screen is not built** (`:7634`): the reference lays the void's dither over the view, from whole to none in 200 ms, over words and message box alike. It waits for the cover, which is what can dim LVGL words.
 - **Wait's ripple is not built** (`:7630`): two cream dither bands that sweep down the view in 220 ms after a Wait. It waits for the cover too.
 

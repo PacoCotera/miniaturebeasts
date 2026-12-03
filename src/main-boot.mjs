@@ -8,7 +8,7 @@ import { boot_pips, boot_wait, boot_notice } from './ui/boot.mjs';
 import { fail_newer, fail_broken, fail_load, fail_close, fail_refuse, fail_key, fail_frame, FAIL_RELOAD, FAIL_NEW } from './ui/fail.mjs';
 import { LOAD_FAILED } from './data/boot-words.mjs';
 import { type_wrap } from './ui/type.mjs';
-import { screen_root } from './ui/screen.mjs';
+import { screen_game } from './ui/screen.mjs';
 import { ACT_CONFIRM } from './data/codes.mjs';
 import { load_why, load_part_name } from './main-load.mjs';
 import { LOAD_OK, LOAD_FILE_PARTS } from './data/load.mjs';
@@ -66,7 +66,7 @@ export function boot_land_wait() {
 
 // The land is in: the game is on screen again.
 export function boot_land_done() {
-  face_leave(screen_root());
+  face_leave(screen_game());
   stage_set(STAGE_GAME);
 }
 
@@ -145,7 +145,7 @@ export function boot_press(action) {
     if (boot.long === 1 && action === ACT_CONFIRM) platform_reload();
   } else if (boot.stage === STAGE_FAIL) fail_press(action);
   else if (action === ACT_CONFIRM) {
-    face_leave(screen_root());
+    face_leave(screen_game());
     stage_set(STAGE_GAME);
   }
   return 1;

@@ -6,14 +6,14 @@ import { SCREEN_H } from '../data/walk.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { CARD_NONE, CARD_DUSK, CARD_NIGHT, CARD_DAWN, CARD_W, CARD_H } from '../data/cards.mjs';
 import { day_part } from '../state/read-day.mjs';
-import { screen_root } from './screen.mjs';
+import { screen_top } from './screen.mjs';
 
 const st = { up: CARD_NONE, shown: CARD_NONE };
 const obj = { image: 0 };
 
-// dsc: the picture's descriptor handle (platform/image-live.mjs). Built last, so it lies over every other object of the screen.
+// dsc: the picture's descriptor handle (platform/image-live.mjs). It is made on the screen's top layer, over every other object.
 export function card_build(dsc) {
-  obj.image = lv.image_create(screen_root());
+  obj.image = lv.image_create(screen_top());
   lv.image_set_src(obj.image, dsc);
   lv.obj_set_pos(obj.image, 0, SCREEN_H);
 }

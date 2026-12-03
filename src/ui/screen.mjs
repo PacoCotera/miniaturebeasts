@@ -2,6 +2,10 @@
 // the world view (the one 450 x 532 indexed picture the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only LVGL's own calls, from api.json.
 // The words are set in the reference's own type (ui/parts.mjs, the baked fonts of tools/bake-font.mjs); where each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's).
 // The pieces of the top bar are pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1.
+// What lies over what is made once, here, as named layers (plain objects the screen's size), bottom to top: the bars, the view, the goal
+// band and the bottom line; the faces' layer (every screen's own words and pictures: screen_root); the cover's words (the words of a box
+// laid over a screen); the message box; the top layer (the cards). The reference paints all of these into one canvas in that order; here
+// the order was the order of the build calls in main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HUD_TOP } from '../data/hud.mjs';
@@ -34,7 +38,7 @@ const CHIP_Y = 6;
 const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
-  screen: 0, view: 0, band: 0, band_text: 0, line: 0, row: null,
+  screen: 0, view: 0, faces: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
@@ -60,6 +64,15 @@ function chip_make(parent) {
 // The chip is on (1) while the field is frozen by the dock, off (0) otherwise.
 export function screen_chip(on) {
   lv.obj_set_pos(ui.chip, CHIP_X, on === 1 ? CHIP_Y : SCREEN_H);
+}
+
+// A layer: the screen's size at 0, 0, with no style, so it draws nothing and a child stands where it is put.
+function layer_make(parent) {
+  const layer = lv.obj_create(parent);
+  lv.obj_set_scrollable(layer, 0);
+  lv.obj_set_pos(layer, 0, 0);
+  lv.obj_set_size(layer, SCREEN_W, SCREEN_H);
+  return layer;
 }
 
 function message_box_make(parent) {
@@ -99,7 +112,10 @@ export function screen_build(image, hud, day) {
   ui.band_text = type_label_make(ui.band, COL_BONE, TYPE_NORMAL);
   ui.line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   ui.row = line_make(ui.line);
+  ui.faces = layer_make(ui.screen);
+  ui.cover_words = layer_make(ui.screen);
   ui.msg_box = message_box_make(ui.screen);
+  ui.top = layer_make(ui.screen);
   for (let i = 0; i < MSG_MAX; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
   lv.screen_load(ui.screen);
 }
@@ -185,9 +201,24 @@ export function screen_peek(st) {
   cond_line_show(st.wx, word);
 }
 
-// The screen object the other faces of the Companion (the Case) add their own objects to.
-export function screen_root() {
+// The game's screen itself, for a face of the boot that is laid over it and loads it again when it goes.
+export function screen_game() {
   return ui.screen;
+}
+
+// The faces' layer: the objects of every screen of the Companion (the Case, the Log, the Probe) are made on it.
+export function screen_root() {
+  return ui.faces;
+}
+
+// The layer for the words of a box laid over a screen (the menu's rows), above the cover.
+export function screen_cover_words() {
+  return ui.cover_words;
+}
+
+// The layer above everything, the message box included (the cards).
+export function screen_top() {
+  return ui.top;
 }
 
 // The message box goes below the screen (the Case shows none, as the reference's).
