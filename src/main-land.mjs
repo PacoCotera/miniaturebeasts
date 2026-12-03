@@ -1,6 +1,8 @@
-// The land a walk comes to, fetched as it is wanted, kept out of main.mjs. A game holds the places of its seed that it has been to or can step into; each time it changes, the places round its
-// cell are asked for (land_ahead), so a step across a place's edge almost never waits. A key that finds the place it needs not yet in is held back, the wait ("The Probe is reading the land") comes over
-// the game, and the key is pressed again once the place is in (land_key_held). A file that does not come puts up the failure screen. The page keeps what it fetched for the session.
+// The land a walk comes to, fetched as it is wanted, kept out of main.mjs. A game holds the places of its seed that it has been to or can
+// step into; each time it changes, the places round its cell are asked for (land_ahead), so a step across a place's edge almost never
+// waits. A key that finds the place it needs not yet in is held back, the wait ("The Probe is reading the land") comes over the game, and
+// the key is pressed again once the place is in (land_key_held). A file that does not come puts up the failure screen. The page keeps what
+// it fetched for the session.
 import { land_need, land_missing } from './store/land.mjs';
 import { land_fetch } from './main-load.mjs';
 import { LOAD_OK } from './data/load.mjs';
@@ -37,12 +39,14 @@ function pull(mine) {
   });
 }
 
-// The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is fitted before he comes to it.
+// The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is
+// fitted before he comes to it.
 function added(mine, cells) {
   if (mine === set) fit_added(play.game, set.world, cells);
 }
 
-// A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up for puts up the failure screen.
+// A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up for puts up
+// the failure screen.
 function settle(mine, fail) {
   if (mine !== set) return;
   task = null;
@@ -65,8 +69,8 @@ export function land_ahead() {
   pull(set);
 }
 
-// A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and pressed again when it is), else 0. Any key pressed while the wait
-// is up is spent on it.
+// A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and
+// pressed again when it is), else 0. Any key pressed while the wait is up is spent on it.
 export function land_key_held(key, arrow) {
   if (set === null || waiting === 1 || arrow === 0 || gap(1).length === 0) return waiting;
   waiting = 1;

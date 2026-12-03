@@ -1,15 +1,20 @@
-// The hand-over between the game and the old Station: the Dock control's presses to the dock rules, dock_out to the adapter and the word to the Station's frame, and what the Station wrote back to
-// dock_take. main.mjs calls these and redraws; the rules know nothing of pages, the adapter nothing of rules (platform/station-old.mjs). One writer of the two records, here: dock_offer fills dock_out, dock_take reads dock_in.
-// The Station's part of the shared save is never written here (the adapter keeps it as stored).
+// The hand-over between the game and the old Station: the Dock control's presses to the dock rules, dock_out to the adapter and the word to
+// the Station's frame, and what the Station wrote back to dock_take. main.mjs calls these and redraws; the rules know nothing of pages, the
+// adapter nothing of rules (platform/station-old.mjs). One writer of the two records, here: dock_offer fills dock_out, dock_take reads
+// dock_in. The Station's part of the shared save is never written here (the adapter keeps it as stored).
 import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
 import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
-import { station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED } from './platform/station-old.mjs';
+import {
+  station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
+} from './platform/station-old.mjs';
 import { frame_dock } from './platform/station-frame.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
 
-const STATION_KEY_PREFIX = 'mbrw-';   // the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname the live game's are never named
+// the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname the live game's
+// are never named
+const STATION_KEY_PREFIX = 'mbrw-';
 const COMPANION_NAME = 'Companion';
 const NOTES = {
   [OLD_HELD_NEWER]: 'The Station holds a newer save than this page reads: nothing was handed over.',
@@ -47,7 +52,8 @@ function offer(g) {
   return r;
 }
 
-// The Dock control pressed while lifted: the Companion is seated, the Station is told. keys_elsewhere: the keys are not on the Station (the Companion is in view). Returns 1 when the game changed.
+// The Dock control pressed while lifted: the Companion is seated, the Station is told. keys_elsewhere: the keys are not on the Station (the
+// Companion is in view). Returns 1 when the game changed.
 export function link_dock(g, keys_elsewhere) {
   if (dock_seat(g) === 0) return 0;
   offer(g);
@@ -70,7 +76,8 @@ function crates_taken(g) {
   return -1;
 }
 
-// The Station wrote (its `storage` event, or its word after a dock): what it says is read once and applied once. Returns 1 when the game changed. The Bay changed means dock_out says something else now, so it is written again.
+// The Station wrote (its `storage` event, or its word after a dock): what it says is read once and applied once. Returns 1 when the game
+// changed. The Bay changed means dock_out says something else now, so it is written again.
 export function link_read(g) {
   if (link.ad === null || station_poll(link.ad, link.inn) === 0) return 0;
   dock_take(g, link.inn);
@@ -80,7 +87,8 @@ export function link_read(g) {
   return 1;
 }
 
-// The Station's word `mb-caddy` says it is docked or not. The page's seat is the game's: where the two differ the Station is told once more (once for each seat, so a Station that cannot dock is not asked in a loop).
+// The Station's word `mb-caddy` says it is docked or not. The page's seat is the game's: where the two differ the Station is told once more
+// (once for each seat, so a Station that cannot dock is not asked in a loop).
 export function link_reconcile(g, station_docked) {
   const want = g.dock.seated;
   if ((station_docked ? 1 : 0) === want || link.posted === want) return;

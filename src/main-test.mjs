@@ -1,5 +1,6 @@
-// What the played tests and the stills scripts read and call on the page (window.__mbw), kept out of main.mjs. main.mjs loads this file only when the page is served from this machine (the tests' own server, 127.0.0.1): the page on the
-// web host never fetches it and exposes nothing. `ctx` is what main.mjs lends it: the game in play as functions, since main.mjs replaces its game when another is begun.
+// What the played tests and the stills scripts read and call on the page (window.__mbw), kept out of main.mjs. main.mjs loads this file
+// only when the page is served from this machine (the tests' own server, 127.0.0.1): the page on the web host never fetches it and exposes
+// nothing. `ctx` is what main.mjs lends it: the game in play as functions, since main.mjs replaces its game when another is begun.
 import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
 import { game_here, game_set_pos, game_light_spend, game_emit, game_events_clear } from './state/game.mjs';
@@ -64,8 +65,10 @@ function look_dock(game) {
 // The screens that are open and what they hold.
 function look_screens(game) {
   return {
-    case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind, pages: game.pages,
-    menu: menu_is_open(), map_open: map_is_open(), map_size: map_size(), face: faces_is_open(), end_case: cargo_is_end(), log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
+    case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind,
+    pages: game.pages,
+    menu: menu_is_open(), map_open: map_is_open(), map_size: map_size(), face: faces_is_open(), end_case: cargo_is_end(),
+    log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
     hold_pods: game.hold.pod_n,
   };
 }
@@ -84,7 +87,8 @@ function look_state(ctx) {
     pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
     slabs: look_slabs(game, held, here),
     ...look_screens(game),
-    peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell,
+    peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk,
+    phase: game.phase, cell: game.cell,
     cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     ...look_loikas(game, here),
@@ -94,7 +98,8 @@ function look_state(ctx) {
   };
 }
 
-// The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab left, a pod taken, a feeding).
+// The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab
+// left, a pod taken, a feeding).
 function emit_tool(ctx, kind, a, b, k, n) {
   const { game, held } = ctx.play;
   if (n > 0) hold_mat_add(game, k, n);
@@ -104,8 +109,9 @@ function emit_tool(ctx, kind, a, b, k, n) {
   ctx.redraw();
 }
 
-// The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions.
-// A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills of the bottom line's ease words.
+// The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the
+// reference's own positions. A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills of the bottom
+// line's ease words.
 function stand_tool(ctx, list) {
   const { game } = ctx.play;
   game_cr_clear(game);
@@ -120,8 +126,9 @@ function stand_tool(ctx, list) {
   ctx.redraw();
 }
 
-// The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], warned: [x, y], stray: [x, y], acts }; a missing part clears it), as the reference page's own state is set for the same still. warned: a
-// strike of this place waiting for the next action; stray: one aimed at that tile of it.
+// The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], warned: [x, y], stray: [x, y], acts }; a
+// missing part clears it), as the reference page's own state is set for the same still. warned: a strike of this place waiting for the next
+// action; stray: one aimed at that tile of it.
 function weather_tool(ctx, w) {
   const { game } = ctx.play;
   weather_clear(game.weather);
@@ -135,7 +142,8 @@ function weather_tool(ctx, w) {
   ctx.redraw();
 }
 
-// A returned pod lying hidden and buried on tile (x, y) of the place in play, as the first visit to its place leaves it (rules/dock-return.mjs): the played test of the buried pod puts one where a Call can reach it.
+// A returned pod lying hidden and buried on tile (x, y) of the place in play, as the first visit to its place leaves it
+// (rules/dock-return.mjs): the played test of the buried pod puts one where a Call can reach it.
 function bury_tool(ctx, x, y) {
   const { game } = ctx.play;
   const p = game_here(game).pod;
@@ -181,7 +189,8 @@ function pieces_tool(ctx, w) {
   pieces_set(here, w);
   ctx.redraw();
   const lv = ctx.play.held.lv[game.slot];
-  return Array.from({ length: lv.feat_n }, (_, s) => [lv.feat_kind[s], lv.feat_id[s], lv.feat_x[s], lv.feat_y[s]]);   // the place's list, to say which slot is which piece
+  // the place's list, to say which slot is which piece
+  return Array.from({ length: lv.feat_n }, (_, s) => [lv.feat_kind[s], lv.feat_id[s], lv.feat_x[s], lv.feat_y[s]]);
 }
 
 // What the stills scripts call on the page.
@@ -189,7 +198,8 @@ function test_tools(ctx) {
   return {
     // the tally began ms ago and runs on the clock from there (-1: leave it)
     tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },
-    card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },   // the dusk, night or dawn card is up, as a press that crosses into it raises it
+    // the dusk, night or dawn card is up, as a press that crosses into it raises it
+    card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },
     spend: (n) => { game_light_spend(ctx.play.game, n); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),

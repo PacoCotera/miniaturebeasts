@@ -8,7 +8,10 @@ import { ACT_DOCK } from './data/codes.mjs';
 import {
   platform_keys_gate, platform_store_get, platform_store_set, platform_store_remove, platform_element, platform_station_root,
 } from './platform/browser.mjs';
-import { bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice, bar_frame_keys } from './platform/dock-bar.mjs';
+import {
+  bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_asleep, bar_station_news, bar_dock_set, bar_notice,
+  bar_frame_keys
+} from './platform/dock-bar.mjs';
 import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
@@ -17,7 +20,9 @@ import { station_keys_style, station_keys_build, companion_keys_dress } from './
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
-const HOME_KEY = 'mbrw-play-podhome';   // "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a pod is home the Station sleeps
+// "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a pod is home
+// the Station sleeps
+const HOME_KEY = 'mbrw-play-podhome';
 const page = { root: '', present: 0, play: null, changed: null, notice: '', home: 0, woke: 0, mark: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
@@ -25,7 +30,9 @@ fit_open();   // the frame is sized from the first paint, before the game is in 
 export function page_sync() {
   const g = page.play.game;
   const docked = g.dock.seated !== 0;
-  const mark = page.present === 1 ? page.root + 'ui/assets/masters/pods/frame-companion-' + (docked ? 'solid' : 'outline') + '-16x24.png' : '';
+  const mark = page.present === 1 ?
+    page.root + 'ui/assets/masters/pods/frame-companion-' + (docked ? 'solid' : 'outline') + '-16x24.png' :
+    '';
   bar_dock_set(docked, g.bay.n, BAY, page.present === 1 && page.play.ready === 1, mark);
   sheet_set(docked, !docked && g.bay.n > 0, page.present === 1);
   const note = link_note() !== '' ? link_note() : page.notice;
@@ -108,7 +115,10 @@ export async function page_boot(play, on_key, on_changed) {
     station_keys_build(platform_element('st-tray'), page.root, frame_key_press);
     frame_fit();
     const key = link_open();
-    frame_open(platform_element('st-frame'), platform_element('st-window'), url, { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } });
+    frame_open(
+      platform_element('st-frame'), platform_element('st-window'), url,
+      { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } }
+    );
     frame_on_storage(key, station_read);
     const st_frame = platform_element('st-frame');
     st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));

@@ -1,5 +1,6 @@
-// The Probe screen and her page, kept out of main.mjs: their pictures made into LVGL images, their screens built, and one press or one redraw while either is open. The rules (rules/probe.mjs,
-// rules/her.mjs) answer; the screens (ui/probe.mjs, ui/herpage.mjs) only show what their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
+// The Probe screen and her page, kept out of main.mjs: their pictures made into LVGL images, their screens built, and one press or one
+// redraw while either is open. The rules (rules/probe.mjs, rules/her.mjs) answer; the screens (ui/probe.mjs, ui/herpage.mjs) only show what
+// their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
 import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
 import { ACT_BACK } from './data/codes.mjs';
@@ -7,7 +8,9 @@ import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
 import { her_record_new, her_fill } from './rules/her.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
-import { herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide } from './ui/herpage.mjs';
+import {
+  herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide
+} from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
 import { platform_image } from './platform/browser.mjs';
 
@@ -59,7 +62,8 @@ export function faces_her_open(id) {
   herpage_open(id);
 }
 
-// One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it was opened from); the pad moves the Probe's brackets and turns her page to the others met.
+// One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it
+// was opened from); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
   if (probe_is_open() === 1) {
     if (action === ACT_BACK) { probe_close(); return FACE_TO_MENU; }

@@ -1,5 +1,6 @@
-// One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page, the menu, Riding, the Log, the Case from End expedition, the Case, the field).
-// main.mjs does what comes before (the wait, a card, a held place) and after (effects, the card of the clock, the save and the redraw).
+// One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
+// the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
+// place) and after (effects, the card of the clock, the save and the redraw).
 import { ACT_CONFIRM, ACT_CASE, ACT_BACK, MSG_NEW_WORLD } from './data/codes.mjs';
 import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD } from './data/end.mjs';
 import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
@@ -86,8 +87,8 @@ function riding_press(action) {
   else if (out === RIDING_CASE) { riding_close(); cargo_open(); }
 }
 
-// The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition; back goes to the menu
-// again.
+// The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition; back goes to
+// the menu again.
 function end_case_press(game, held, action) {
   if (action === ACT_CONFIRM) {
     if (end_seals(game) === 1 && end_tally_skip(platform_now()) === 1) return;
@@ -113,8 +114,9 @@ function log_press(game, action) {
   else if (out === LOG_HER) faces_her_open(log_her());
 }
 
-// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".
-// While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her asleep, the Case key does nothing.
+// No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for
+// ✓, "Next expedition". While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her asleep, the Case
+// key does nothing.
 function field_press(game, held, action) {
   const sealed = game.phase === PHASE_SEALED;
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {

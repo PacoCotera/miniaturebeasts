@@ -24,7 +24,8 @@ import { probeart_load } from './store/probeart.mjs';   // the Probe screen and 
 import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
-  PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_CREATURE, PACK_LIGHT,
+  PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES,
+  PACK_CREATURE, PACK_LIGHT,
   PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from './data/pack-file.mjs';
 import {
@@ -81,8 +82,8 @@ export function face_images(module, loaded) {
   };
 }
 
-// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0
-// is nothing.
+// The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number
+// 0 is nothing.
 export function pod_image(module, loaded, scene) {
   const pic = scene.hold_art.pod_one[POD_SHELL_COUNT];
   return { dsc: palette_image(module, loaded.art.palette, pic), w: pic.w, h: pic.h };
@@ -209,7 +210,8 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.loika_night = made.art.night;
   },
 };
-// The module keeps the veil's cover table (render/veil.mjs): the light's pack holds it beside the tables, and only the tables go in the records.
+// The module keeps the veil's cover table (render/veil.mjs): the light's pack holds it beside the tables, and only the tables go
+// in the records.
 LOAD_TABLE[LOAD_PART_LIGHT] = {
   files: [pack_file(PACK_LIGHT)],
   parse: (c) => {
@@ -257,7 +259,9 @@ async function files_read(names) {
 // The page's own build, as the failure screens tell it: { short } from the build.json beside the page, null where there is none (a page
 // served from the tree).
 export async function build_read() {
-  try { return { short: String((await platform_fetch_json(platform_page_url('build.json'))).commit).slice(0, 7) }; } catch (e) { return null; }
+  try {
+    return { short: String((await platform_fetch_json(platform_page_url('build.json'))).commit).slice(0, 7) };
+  } catch (e) { return null; }
 }
 
 // What every game shares, part by part: the tile set, the art, the light. The places of a seed are loaded when a game starts
