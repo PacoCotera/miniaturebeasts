@@ -11,7 +11,7 @@
 // The tap lines are in the private copy at LAND_REF (rule 7): at the head of regionAt and of attachStairs in gen7/region.mjs,
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('regionAt', realm, ax, ay, pt);   and   if (globalThis.LAND_TAP)
 // globalThis.LAND_TAP('attachStairs', R);
-// usage: LAND_REF=<private copy> node tools/land/check-region.mjs [--all]
+// usage: LAND_REF=<private copy> node tools/land/check-region.mjs [--all | --stress]
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ref_root, seeds_of, run_module, parts_line, diff_record, diff_doubles } from './ref.mjs';
@@ -26,7 +26,10 @@ import { lay_region, lay_realm_for_region } from './check-region-lay.mjs';
 const GEN7 = '/prototypes/exploration/src/gen7/';
 const LOGIC = '/prototypes/exploration/src/logic/';
 const RULE = JSON.parse(readFileSync(new URL('../../baked/land-rules/land-rule.json', import.meta.url), 'utf8'));
-const SIDE_WORDS = ['up', 'right', 'down', 'left'];
+// Seeds outside the 48 whose rim regions fail their first attempt (the retry loop of region-coast.mjs runs: 11 attempts each on 13, 29, 36 and 62) or that
+// need many rounds (173: 16); no seed of the 48 reaches the retry, so --stress is the only run that does.
+const STRESS_SEEDS = [13, 29, 36, 62, 173];
+const SIDE_WORDS =['up', 'right', 'down', 'left'];
 
 function plain(x) {
   if (ArrayBuffer.isView(x)) return Array.from(x);
@@ -206,7 +209,7 @@ function edge_cells(G, P, soft, sg, fns, s) {
 
 async function main() {
   const gen = await open_ref();
-  const seeds = seeds_of(process.argv.includes('--all'), 'region');
+  const seeds = process.argv.includes('--stress') ? STRESS_SEEDS : seeds_of(process.argv.includes('--all'), 'region');
   const WA = land_realm7_new(RULE);
   const WB = land_realm7_new(RULE);
   const laid = new Map();
