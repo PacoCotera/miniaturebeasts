@@ -1,4 +1,4 @@
-// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), whether the Probe is dark and
+// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates, whether the Probe is dark and
 // where the pods that fell lie. Nothing here writes.
 import { SCOPE_PLACE } from '../data/strike.mjs';
 
@@ -17,6 +17,11 @@ export function strike_tile_aimed(s, cell, out) {
     return 2;
   }
   return 0;
+}
+
+// The Probe's plates left (the dock's: the tier's as set out). rules/strike.mjs reads it since rewrite-tidy-rules-1, so D7 is not dead.
+export function strike_plates(g) {
+  return g.dock.exp_shield;
 }
 
 // Is the Probe dark (its last plate is gone and no cradle has mended it)?
