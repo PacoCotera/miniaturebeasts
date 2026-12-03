@@ -1,4 +1,5 @@
-// The Options panel's mute (the reference's `mute` option), kept under the rewrite's own storage key. The checkbox says "Mute sound"; ticked is 1.
+// The Options panel's mute (the reference's `mute` option), kept under the rewrite's own storage key. The checkbox says "Mute sound";
+// ticked is 1.
 import { platform_store_get, platform_store_set } from './browser.mjs';
 
 // input: the checkbox; key: where the choice is kept; on_change(muted) is told now and at each change.

@@ -1,7 +1,12 @@
 // The build line at the page's foot, in the reference's form (play/src/stamp.mjs stampText): "build <short> · YYYY-MM-DD HH:MM Mexico City", the time always Mexico City's, 24-hour, whatever the viewer's zone;
 // "build local" where the page has no build.json beside it. The rewrite's build id is the commit tools/deploy.sh writes into build.json (`commit`, `builtAt`); the reference's file says `built`, read the same.
 // Page chrome: not C-shaped, never ported.
-const MX = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const MX = new Intl.DateTimeFormat(
+  'en-US',
+  {
+    timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }
+);
 
 function mexico_city(iso) {
   const d = new Date(iso);

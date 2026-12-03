@@ -1,14 +1,17 @@
-// How the page's frame is sized to the window, as the live page sizes its own (play/src/layout.mjs, the phone held upright): the panels are the window's width less 24 each side (at most 402), the keys' step
-// is the largest that fits (frame-plan.mjs), the Companion's screen is drawn at the scale that fits the panel's width, or the window's height where that is less, in whole device pixels (1/64 of one at the
-// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's panel ends on the Companion's line, its window as tall as is left under the bar (and the
-// asleep note) above its keys, panned over the face where it is shorter. Not C-shaped, never ported (the device has its own screen).
+// How the page's frame is sized to the window, as the live page sizes its own (play/src/layout.mjs, the phone held upright): the panels are
+// the window's width less 24 each side (at most 402), the keys' step is the largest that fits (frame-plan.mjs), the Companion's screen is
+// drawn at the scale that fits the panel's width, or the window's height where that is less, in whole device pixels (1/64 of one at the
+// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's panel ends on
+// the Companion's line, its window as tall as is left under the bar (and the asleep note) above its keys, panned over the face where it is
+// shorter. Not C-shaped, never ported (the device has its own screen).
 import { pick_a, tray_h, EDGE } from './frame-plan.mjs';
 import { keys_place } from './station-keys.mjs';
 
 const SCREEN_W = 450;
 const SCREEN_H = 600;
 const FACE_H = 600;
-const PANEL_MAX = 402;    // the widest upright window the form is built for (450 wide): the laptop and sideways forms of the live page are not built
+// the widest upright window the form is built for (450 wide): the laptop and sideways forms of the live page are not built
+const PANEL_MAX = 402;
 const GAP = 16;
 const DOCK_H = 44;
 const NOTE_H = 56;
@@ -29,7 +32,8 @@ function snap64(v) {
   return Math.floor(v * d * 64 + 1e-6) / 64 / d;
 }
 
-// A length rounded up to a whole device pixel: the boxes the screens stand in are never a part pixel tall, so what is under them starts on a pixel line (the live page's Z).
+// A length rounded up to a whole device pixel: the boxes the screens stand in are never a part pixel tall, so what is under them starts on
+// a pixel line (the live page's Z).
 function fit_up(v) {
   const d = dpr_get();
   return Math.ceil(v * d - 1e-6) / d;
@@ -61,7 +65,8 @@ export function fit_on(fn) {
 }
 
 export function frame_fit() {
-  // A test harness's page (tools/serve-pair.mjs marks it) keeps the Companion's screen 450 x 600 on the page, one pixel to a pixel, in a panel wide enough for it: the stills of `#screen` are compared with the reference's.
+  // A test harness's page (tools/serve-pair.mjs marks it) keeps the Companion's screen 450 x 600 on the page, one pixel to a pixel, in a
+  // panel wide enough for it: the stills of `#screen` are compared with the reference's.
   const harness = document.documentElement.dataset.harness === '1';
   const bw = harness ? SCREEN_W + 2 * EDGE : Math.min(PANEL_MAX, window.innerWidth - 48);
   const a = pick_a(bw);

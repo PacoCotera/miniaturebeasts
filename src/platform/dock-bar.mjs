@@ -1,6 +1,7 @@
-// The page's bar and its Dock control: the switch between the Companion and the Station (two halves, the one in view lit), the Dock key under the screen (quiet, lit while a crate waits, amber while docked) and one
-// line for what the page has to say about the Station. As the live play page has them (play/src/shell.mjs layoutDock, options/src/switch.jsx), in plain buttons. It knows nothing of the game: main says what to
-// show and takes what is pressed. Not C-shaped, never ported (the device has the cradle's sensor).
+// The page's bar and its Dock control: the switch between the Companion and the Station (two halves, the one in view lit), the Dock key
+// under the screen (quiet, lit while a crate waits, amber while docked) and one line for what the page has to say about the Station. As the
+// live play page has them (play/src/shell.mjs layoutDock, options/src/switch.jsx), in plain buttons. It knows nothing of the game: main
+// says what to show and takes what is pressed. Not C-shaped, never ported (the device has the cradle's sensor).
 const el = {};
 let tab = 'companion';
 import { frame_fit } from './frame-fit.mjs';
@@ -16,30 +17,44 @@ function pick(name, on_tab) {
 
 // ids are the page's element ids; on_tab(name) takes 'companion' or 'station'; on_dock() the Dock control pressed.
 export function bar_open(on_tab, on_dock) {
-  for (const id of ['tab-companion', 'tab-station', 'tab-station-word', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'dock-hint', 'frame-notice', 'companion-view', 'station-view', 'asleep', 'asleep-mark']) el[id] = document.getElementById(id);
+  for (
+    const id of [
+      'tab-companion', 'tab-station', 'tab-station-word', 'tab-dot', 'dock-key', 'dock-mark', 'dock-word', 'dock-hint', 'frame-notice',
+      'companion-view', 'station-view', 'asleep', 'asleep-mark'
+    ]
+  )
+    el[id] = document.getElementById(id);
   el.companion = el['tab-companion'];
   el.station = el['tab-station'];
   el.companion.addEventListener('click', () => pick('companion', on_tab));
   el.station.addEventListener('click', () => pick('station', on_tab));
-  el['dock-key'].addEventListener('click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); });
+  el['dock-key'].addEventListener(
+    'click', () => { if (el['dock-key'].getAttribute('aria-disabled') !== 'true') on_dock(); el['dock-key'].blur(); }
+  );
   keys_on = on_dock;
   window.addEventListener('keydown', dock_key, true);
   window.addEventListener('resize', () => { if (last !== null) bar_dock_set(...last); });
   if (document.fonts) document.fonts.ready.then(() => { if (last !== null) bar_dock_set(...last); });
 }
 
-// Shift+D docks or lifts, as the reference's page key (play/src/shell.mjs pageKey): caught before any device hears it, not while typing or inside a dialog, and a press on a key that does nothing (no world yet) does nothing.
+// Shift+D docks or lifts, as the reference's page key (play/src/shell.mjs pageKey): caught before any device hears it, not while typing or
+// inside a dialog, and a press on a key that does nothing (no world yet) does nothing.
 function dock_key(e) {
   if (!e.shiftKey || e.code !== 'KeyD' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const t = e.target;
   const tag = t && t.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || document.querySelector('dialog[open]') !== null) return;
+  if (
+    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) ||
+      document.querySelector('dialog[open]') !== null
+  )
+    return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (el['dock-key'].getAttribute('aria-disabled') !== 'true') keys_on();
 }
 
-// The Station's frame hears keys itself while it has the keyboard: the same catch goes on its window (the page's own origin, loaded by the page).
+// The Station's frame hears keys itself while it has the keyboard: the same catch goes on its window (the page's own origin, loaded
+// by the page).
 export function bar_frame_keys(win) {
   try { win.addEventListener('keydown', dock_key, true); } catch (err) { /* a frame of another origin keeps its keys */ }
 }
@@ -48,7 +63,8 @@ export function bar_frame_keys(win) {
 export function bar_font(root) {
   if (root === '') return;
   const style = document.createElement('style');
-  style.textContent = '@font-face{font-family:"Inter";font-weight:500;src:url("' + root + 'ui/fonts/inter/src/Inter-Medium-tnum.ttf") format("truetype");font-display:block}';
+  style.textContent = '@font-face{font-family:"Inter";font-weight:500;src:url("' + root +
+    'ui/fonts/inter/src/Inter-Medium-tnum.ttf") format("truetype");font-display:block}';
   document.head.appendChild(style);
 }
 
@@ -62,7 +78,8 @@ export function bar_tab_set(name) {
   if (name === 'station') el['tab-dot'].hidden = true;
 }
 
-// The Station sleeps until its first pod is home (the reference's rule: its word `podHome`): its half of the switch says "Station · asleep" and its panel carries the note above it. mark: the note's picture, '' for none.
+// The Station sleeps until its first pod is home (the reference's rule: its word `podHome`): its half of the switch says "Station · asleep"
+// and its panel carries the note above it. mark: the note's picture, '' for none.
 export function bar_station_asleep(on, mark) {
   asleep = on;
   el['station-view'].dataset.asleep = on ? '1' : '0';
@@ -88,7 +105,8 @@ export function bar_station_news(on) {
   el['tab-dot'].hidden = !(on && tab !== 'station');
 }
 
-// The width the Dock key's long words need (14 px Inter, its padding, mark and gap, and the "⇧D" hint where it is shown), as the reference measures it (play/src/shell.mjs dockNeed).
+// The width the Dock key's long words need (14 px Inter, its padding, mark and gap, and the "⇧D" hint where it is shown), as the reference
+// measures it (play/src/shell.mjs dockNeed).
 let ctx = null;
 function need(text, hint) {
   ctx = ctx || document.createElement('canvas').getContext('2d');
@@ -96,8 +114,8 @@ function need(text, hint) {
   return Math.ceil(ctx.measureText(text).width) + 12 * 2 + 16 + 8 + (hint ? 8 + 22 : 0);
 }
 
-// The words the key has room for, never an ellipsis (the reference's rule): the long words with the "⇧D" hint (not on a touch screen), the long words alone, a lit key's shorter forms that keep the count,
-// then one word. width 0 (not laid out yet): the long words and the hint.
+// The words the key has room for, never an ellipsis (the reference's rule): the long words with the "⇧D" hint (not on a touch screen), the
+// long words alone, a lit key's shorter forms that keep the count, then one word. width 0 (not laid out yet): the long words and the hint.
 function words_fit(full, steps, short, width) {
   const touch = window.matchMedia('(pointer: coarse)').matches;
   if (width === 0) return { word: full, hint: !touch };
@@ -107,7 +125,8 @@ function words_fit(full, steps, short, width) {
   return { word: fit === undefined ? short : fit, hint: false };
 }
 
-// The Dock control's look. docked: seated; crates: sealed crates in the Bay; bay: the Bay's size; enabled: a press does something; mark: the picture's address, '' for none.
+// The Dock control's look. docked: seated; crates: sealed crates in the Bay; bay: the Bay's size; enabled: a press does something; mark:
+// the picture's address, '' for none.
 export function bar_dock_set(docked, crates, bay, enabled, mark) {
   const key = el['dock-key'];
   const lit = !docked && crates > 0;

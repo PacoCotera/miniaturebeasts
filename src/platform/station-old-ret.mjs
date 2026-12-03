@@ -1,8 +1,11 @@
-// The adapter's two small tables for the pods the Station returns to the wild (step 9g): the old Station names a returned pod by its text id and keeps a released mibi's line (its name and genome) on the pod; the rewrite
-// carries a number and no genome. So the adapter gives each returned pod's id a number, once, in the order it first saw them, and keeps a side table of the lines by the mibi's number. Both live in the adapter's own
-// part of the shared save (`retLog`, `retN`, `retSheds`), carried from one document to the next. Pure: a parsed document in, tables out. Not C-shaped and never ported (the device has a link driver in its place).
+// The adapter's two small tables for the pods the Station returns to the wild (step 9g): the old Station names a returned pod by its text
+// id and keeps a released mibi's line (its name and genome) on the pod; the rewrite carries a number and no genome. So the adapter gives
+// each returned pod's id a number, once, in the order it first saw them, and keeps a side table of the lines by the mibi's number. Both
+// live in the adapter's own part of the shared save (`retLog`, `retN`, `retSheds`), carried from one document to the next. Pure: a parsed
+// document in, tables out. Not C-shaped and never ported (the device has a link driver in its place).
 
-const RET_LOG_MAX = 60;        // the ids the document remembers numbering (the reference keeps its last 60 as well; the Station returns at most 30 at a time)
+// the ids the document remembers numbering (the reference keeps its last 60 as well; the Station returns at most 30 at a time)
+const RET_LOG_MAX = 60;
 const SHED_TABLE_MAX = 32;     // the lines kept: one for each released mibi whose pod may still be on the ground or in the case
 const NUMBER_MAX = 65535;             // a number is a u16 of dock_in
 
@@ -13,8 +16,9 @@ function log_find(log, id) {
   return n;
 }
 
-// The number of each of the Station's returned pods `list` (0 for a row that has no id), given the document `doc` the adapter wrote before (or null). A pod seen before has its number; a new one takes the next, in
-// the order of the list. Returns { nums, log, top }: the numbers, the log to keep (the last RET_LOG_MAX), and the highest number given.
+// The number of each of the Station's returned pods `list` (0 for a row that has no id), given the document `doc` the adapter wrote before
+// (or null). A pod seen before has its number; a new one takes the next, in the order of the list. Returns { nums, log, top }: the numbers,
+// the log to keep (the last RET_LOG_MAX), and the highest number given.
 export function ret_assign(doc, list) {
   const had = doc && Array.isArray(doc.retLog) ? doc.retLog : [];
   let top = doc && Number.isInteger(doc.retN) ? doc.retN : 0;
@@ -40,7 +44,8 @@ function shed_row(r) {
   return [r.shed, typeof r.of === 'string' ? r.of : null, r.genome === undefined ? null : r.genome];
 }
 
-// The table of lines: the ones the document had and those of the pods the Station now returns (the newest last, the oldest dropped past SHED_TABLE_MAX).
+// The table of lines: the ones the document had and those of the pods the Station now returns (the newest last, the oldest
+// dropped past SHED_TABLE_MAX).
 function ret_sheds(doc, list) {
   const table = doc && Array.isArray(doc.retSheds) ? doc.retSheds.slice() : [];
   for (let i = 0; i < list.length; i++) {
@@ -59,7 +64,8 @@ export function ret_shed_find(table, shed) {
   return at < 0 ? null : table[at];
 }
 
-// What the document keeps of the returned pods: the log of numbers, the highest given, the ids the Companion has taken in (the reference's own `retSeen`: every id numbered up to `taken`), and the table of lines.
+// What the document keeps of the returned pods: the log of numbers, the highest given, the ids the Companion has taken in (the reference's
+// own `retSeen`: every id numbered up to `taken`), and the table of lines.
 export function ret_fields(own, list, taken) {
   const given = ret_assign(own, list);
   return { log: given.log, top: given.top, seen: given.log.filter((e) => e[1] <= taken).map((e) => e[0]), sheds: ret_sheds(own, list) };

@@ -1,6 +1,8 @@
-// The page's Options: the bar's button and the panel it opens (native dialogs, the page's own words from the reference's Options panel, play/options/src/parts.jsx). The rewrite holds one thing the reference's panel
-// holds: the whole-game reset, behind the reference's two confirms. The rest of that panel is empty by design (docs/differences.md). The reset is done at the NEXT load, before anything reads its storage
-// (index.html's first script erases every `mbrw-` key when the flag is set), as the reference does: a frame still open would write its save back as it unloaded. Not C-shaped, never ported.
+// The page's Options: the bar's button and the panel it opens (native dialogs, the page's own words from the reference's Options panel,
+// play/options/src/parts.jsx). The rewrite holds one thing the reference's panel holds: the whole-game reset, behind the reference's two
+// confirms. The rest of that panel is empty by design (docs/differences.md). The reset is done at the NEXT load, before anything reads its
+// storage (index.html's first script erases every `mbrw-` key when the flag is set), as the reference does: a frame still open would write
+// its save back as it unloaded. Not C-shaped, never ported.
 const FRESH_FLAG = 'mbrw-fresh';
 const el = {};
 
@@ -10,7 +12,13 @@ function show(dialog) {
 
 // ids are the page's element ids; on_close() is called when the panel is shut, so the page can give the keys back.
 export function options_open(on_close) {
-  for (const id of ['options-btn', 'options', 'options-fresh', 'options-done', 'fresh-1', 'fresh-1-no', 'fresh-1-yes', 'fresh-2', 'fresh-2-no', 'fresh-2-yes']) el[id] = document.getElementById(id);
+  for (
+    const id of [
+      'options-btn', 'options', 'options-fresh', 'options-done', 'fresh-1', 'fresh-1-no', 'fresh-1-yes', 'fresh-2', 'fresh-2-no',
+      'fresh-2-yes'
+    ]
+  )
+    el[id] = document.getElementById(id);
   el['options-btn'].addEventListener('click', () => show(el.options));
   el['options-done'].addEventListener('click', () => el.options.close());
   el['options-fresh'].addEventListener('click', () => show(el['fresh-1']));

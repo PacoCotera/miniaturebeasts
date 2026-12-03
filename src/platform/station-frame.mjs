@@ -1,15 +1,19 @@
-// The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to it; `mb-caddy`, `mb-focus`, `mb-notice` and `mb-sleep` from it), and its
-// keys. From the play page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is answered "not seated" so no request waits.
-// Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what to say and takes what the Station says. Not C-shaped, never ported (the
-// device has a link in its place).
+// The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
+// it; `mb-caddy`, `mb-focus`, `mb-notice` and `mb-sleep` from it), and its keys. From the play page's shell (play/src/shell.mjs, commit
+// f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is answered "not seated" so no request waits.
+// Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what
+// to say and takes what the Station says. Not C-shaped, never ported (the device has a link in its place).
 import { fit_zoom, fit_on } from './frame-fit.mjs';
-const WINDOW_LP = 530;      // the Station on a phone held upright: the screen at x0.6 in a window this wide (play/src/layout.mjs NARROW_W), the window panned to the focus ring
+// the Station on a phone held upright: the screen at x0.6 in a window this wide (play/src/layout.mjs NARROW_W), the window panned to
+// the focus ring
+const WINDOW_LP = 530;
 const FACE_W = 1024;
 const FACE_H = 600;
 let ZOOM = 0.6;              // snapped to whole device pixels at open (frame-fit.mjs), as the live page's
 const PAN_PAD = 12;
 
-// view_h: how many face px of the screen's height the window shows (all of it where the window is as tall as the screen; less where the keys and the bar leave less room: the window pans over it)
+// view_h: how many face px of the screen's height the window shows (all of it where the window is as tall as the screen; less where the
+// keys and the bar leave less room: the window pans over it)
 const st = { frame: null, win: null, origin: '', on: null, pan: 0, pan_y: 0, view_h: FACE_H, box: null, focus: null, loaded: 0 };
 
 function post(msg) {
@@ -24,11 +28,12 @@ function heard(e) {
   if (m.t === 'mb-caddy') st.on.caddy(m);
   else if (m.t === 'mb-focus') frame_focus(m);
   else if (m.t === 'mb-notice') st.on.notice(String(m.text || '').slice(0, 120));
-  else if (m.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: m.nonce, op: m.op, ok: false, why: 'lifted' });   // nothing here puts a realm to sleep: the Station shows its own dimmed state
+  // nothing here puts a realm to sleep: the Station shows its own dimmed state
+  else if (m.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: m.nonce, op: m.op, ok: false, why: 'lifted' });
 }
 
-// Where the window's edge goes along one axis (lp) to keep the focus ring's box whole with its padding, moving as little as it can from `at` (the reference's panFor): b0 and bl the box's start and length, vl
-// the window's length, fl the face's.
+// Where the window's edge goes along one axis (lp) to keep the focus ring's box whole with its padding, moving as little as it can from
+// `at` (the reference's panFor): b0 and bl the box's start and length, vl the window's length, fl the face's.
 function pan_axis(at, b0, bl, vl, fl) {
   const lo = b0 - PAN_PAD;
   const hi = b0 + bl + PAN_PAD;
@@ -56,7 +61,8 @@ function frame_focus(m) {
   st.on.focus(m);
 }
 
-// The Station's view told to it: the phone held upright, a window of the screen 530 lp wide at x0.6 and as tall as the page leaves it (Home draws its narrow form).
+// The Station's view told to it: the phone held upright, a window of the screen 530 lp wide at x0.6 and as tall as the page leaves it (Home
+// draws its narrow form).
 function view_tell() {
   post({ t: 'mb-view', narrow: true, window: true, w: WINDOW_LP, h: st.view_h, smooth: false });
 }
@@ -95,7 +101,8 @@ export function frame_open(frame, win, url, on) {
   frame.src = url;
 }
 
-// The Dock control's word to the Station: docked (want 1) or lifted (want 0), and who docked. keys_elsewhere: the keys are not on the Station while it docks (the page's own seat).
+// The Dock control's word to the Station: docked (want 1) or lifted (want 0), and who docked. keys_elsewhere: the keys are not on the
+// Station while it docks (the page's own seat).
 export function frame_dock(want, keys_elsewhere, id, name) {
   post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub: null } });
 }
@@ -114,7 +121,8 @@ export function frame_focus_set(on) {
   } catch (e) { /* not loaded yet */ }
 }
 
-// A change of the page that keeps the Station's keys: the storage key of the shared save changed in the other frame (the `storage` event reaches this window for the frame's writes).
+// A change of the page that keeps the Station's keys: the storage key of the shared save changed in the other frame (the `storage` event
+// reaches this window for the frame's writes).
 export function frame_on_storage(key, fn) {
   window.addEventListener('storage', (e) => { if (e.key === key || e.key === null) fn(); });
 }

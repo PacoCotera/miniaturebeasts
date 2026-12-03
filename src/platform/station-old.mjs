@@ -1,8 +1,10 @@
-// The adapter between the rewrite and the old Station (step 9 design, section 5): it turns dock_out into the Companion's part of the one JSON save the old Companion and the Station share, and reads dock_in out of
-// the Station's part of it. The Station is used as it is, from the pin; it speaks no messages, only that file.
-// It touches the store through two keys and no others: the Companion's id (`mbrw-companion-id-1`, the rewrite's own) and the shared save of the Station it is staged with (`<prefix>save-v8@<id>`). It never writes
-// the Station's part, never writes another key of the Station's, never deletes a key and never calls the Caddy service. No `mb-` key of the live store is read or written: the prefix is the staged Station's `mbrw-`.
-// Not C-shaped and never ported (the stand-in for the wire; the device has a link driver in its place, DECISIONS.md step 9c2). main hands it the two records.
+// The adapter between the rewrite and the old Station (step 9 design, section 5): it turns dock_out into the Companion's part of the one
+// JSON save the old Companion and the Station share, and reads dock_in out of the Station's part of it. The Station is used as it is, from
+// the pin; it speaks no messages, only that file. It touches the store through two keys and no others: the Companion's id
+// (`mbrw-companion-id-1`, the rewrite's own) and the shared save of the Station it is staged with (`<prefix>save-v8@<id>`). It never writes
+// the Station's part, never writes another key of the Station's, never deletes a key and never calls the Caddy service. No `mb-` key of the
+// live store is read or written: the prefix is the staged Station's `mbrw-`. Not C-shaped and never ported (the stand-in for the wire; the
+// device has a link driver in its place, DECISIONS.md step 9c2). main hands it the two records.
 import { DOCK_VER } from '../data/dock.mjs';
 import { station_doc_make, OLD_SAVE_V } from './station-old-out.mjs';
 import { station_in_read } from './station-old-in.mjs';
@@ -29,7 +31,8 @@ function station_id_make(rand) {
   return id;
 }
 
-// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, and its Companion id, made once and kept.
+// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, and its Companion id, made
+// once and kept.
 export function station_open(store, prefix, now, rand) {
   const keys = station_keys(prefix);
   let id = null;
@@ -53,7 +56,8 @@ function stored_read(ad) {
   return { held: -1, doc };
 }
 
-// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Station's part as it was stored. Returns OLD_*.
+// After dock_offer, and after any dock_take that changed what dock_out says: the document, with the Station's part as it was
+// stored. Returns OLD_*.
 export function station_offer(ad, out) {
   if (out.ver !== DOCK_VER) return OLD_BAD_OUT;
   const had = stored_read(ad);
@@ -70,8 +74,9 @@ function in_sig(inn) {
   return JSON.stringify(parts);
 }
 
-// On the `storage` event of the Station's save key, and once after each `mb-dock` the page sent: dock_in, filled from the Station's part. Returns 1 when `inn` holds something new, else 0 (the same words as the last read, no
-// Station's part of this world yet, or a save that cannot be read). `inn` is the record main hands over (state/dock.mjs dock_in_new).
+// On the `storage` event of the Station's save key, and once after each `mb-dock` the page sent: dock_in, filled from the Station's part.
+// Returns 1 when `inn` holds something new, else 0 (the same words as the last read, no Station's part of this world yet, or a save that
+// cannot be read). `inn` is the record main hands over (state/dock.mjs dock_in_new).
 export function station_poll(ad, inn) {
   const had = stored_read(ad);
   if (had.held >= 0 || had.doc === null) return 0;

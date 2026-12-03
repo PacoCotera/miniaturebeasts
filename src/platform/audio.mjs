@@ -1,5 +1,6 @@
-// The browser's sound: the queue of sound/sound.mjs played as square-wave blips on the Web Audio clock, each note's gain ramping from the reference's 0.04 to nothing over its length.
-// Where there is no audio the game goes on in silence. A page may only start audio after a key: the first tone is asked by a key, so the context starts then.
+// The browser's sound: the queue of sound/sound.mjs played as square-wave blips on the Web Audio clock, each note's gain ramping from the
+// reference's 0.04 to nothing over its length. Where there is no audio the game goes on in silence. A page may only start audio after a
+// key: the first tone is asked by a key, so the context starts then.
 let ac = null;
 
 // hz, ms, at: the queue's arrays; n notes. gain: hundredths.

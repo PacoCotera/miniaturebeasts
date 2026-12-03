@@ -1,6 +1,8 @@
-// The dock's screen button beside the Dock key ("Out" / "Docked", a glyph and one word) and the sheet it opens, as the reference's (play/options/src/docksheet.jsx): the two cradle lamps with their words, and Done.
-// The reference's sheet also shows the dock's e-paper picture, which the Caddy's face draws from the service's state; the rewrite has no Caddy, so that picture is an empty slot (docs/differences.md). The lamp
-// pictures are the Station's own (ui/assets/masters/pods/frame-lamp-8-*.png), shown at 2x, nearest-neighbour; the amber one is the mint master's light in amber, made as the reference makes it. Not C-shaped, never ported.
+// The dock's screen button beside the Dock key ("Out" / "Docked", a glyph and one word) and the sheet it opens, as the reference's
+// (play/options/src/docksheet.jsx): the two cradle lamps with their words, and Done. The reference's sheet also shows the dock's e-paper
+// picture, which the Caddy's face draws from the service's state; the rewrite has no Caddy, so that picture is an empty slot
+// (docs/differences.md). The lamp pictures are the Station's own (ui/assets/masters/pods/frame-lamp-8-*.png), shown at 2x,
+// nearest-neighbour; the amber one is the mint master's light in amber, made as the reference makes it. Not C-shaped, never ported.
 const el = {};
 let lamp_amber = '';
 
@@ -28,7 +30,8 @@ function amber_make(mint_src) {
 
 // ids are the page's element ids; root: the Station's tree where there is one ('' for none: the lamps then stay unlit pictures-less).
 export function sheet_open(root, on_close) {
-  for (const id of ['out-btn', 'out-word', 'dock-sheet', 'dock-sheet-done', 'lamp-companion', 'lamp-station', 'out-dot']) el[id] = document.getElementById(id);
+  for (const id of ['out-btn', 'out-word', 'dock-sheet', 'dock-sheet-done', 'lamp-companion', 'lamp-station', 'out-dot'])
+    el[id] = document.getElementById(id);
   el.root = root;
   if (root !== '') amber_make(root + 'ui/assets/masters/pods/frame-lamp-8-mint.png');
   el['out-btn'].addEventListener('click', () => { el['dock-sheet'].showModal(); });
@@ -44,7 +47,8 @@ function lamp_set(img, colour, root) {
   else img.src = root + 'ui/assets/masters/pods/frame-lamp-8-' + (colour === 'stone' ? 'stone' : 'mint') + '.png';
 }
 
-// The button's word and the lamps as the game stands. docked: seated; hand: crates wait aboard (the Companion's lamp needs a hand); station: the Station is on this server (its cradle is lit).
+// The button's word and the lamps as the game stands. docked: seated; hand: crates wait aboard (the Companion's lamp needs a hand);
+// station: the Station is on this server (its cradle is lit).
 export function sheet_set(docked, hand, station) {
   el['out-word'].textContent = docked ? 'Docked' : 'Out';
   el['out-btn'].dataset.docked = docked ? '1' : '0';

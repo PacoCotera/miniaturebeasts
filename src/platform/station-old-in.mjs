@@ -1,5 +1,6 @@
-// The Station's side of the old file: the Station's part of the shared save (`doc.st`) read into dock_in, the record the rewrite applies (step 9 design, tables 2.2 and 5). Pure: a parsed document and a dock_in
-// record in; the record is filled, nothing is written. Not C-shaped and never ported (the device has a link driver in its place).
+// The Station's side of the old file: the Station's part of the shared save (`doc.st`) read into dock_in, the record the rewrite applies
+// (step 9 design, tables 2.2 and 5). Pure: a parsed document and a dock_in record in; the record is filled, nothing is written. Not
+// C-shaped and never ported (the device has a link driver in its place).
 import { BAY } from '../data/cargo.mjs';
 import { MIBI_MAX, KNOWN_MAX } from '../data/save-limits.mjs';
 import { REQ_MAX, REQ_ADD, REQ_HOME, NAME_MAX, RET_MAX } from '../data/dock.mjs';
@@ -93,8 +94,9 @@ function read_requests(doc, st, inn) {
   }
 }
 
-// The pods the Station returned to the wild that the Companion has not taken in (the ones whose ids the document's `retSeen` does not name), each with the number the adapter gave it (station-old-ret.mjs). The grounds
-// are the old words; a pod whose place is not a number is sent as the place -1, which the Companion takes in and forgets, as the reference does.
+// The pods the Station returned to the wild that the Companion has not taken in (the ones whose ids the document's `retSeen` does not
+// name), each with the number the adapter gave it (station-old-ret.mjs). The grounds are the old words; a pod whose place is not a number
+// is sent as the place -1, which the Companion takes in and forgets, as the reference does.
 function read_returned(doc, st, inn) {
   const list = Array.isArray(st.returned) ? st.returned : [];
   const seen = Array.isArray(doc.retSeen) ? doc.retSeen : [];
@@ -106,7 +108,8 @@ function read_returned(doc, st, inn) {
   }
 }
 
-// One returned pod of the Station as row `at` of dock_in. A ground the old words do not name is the meadow; a place that is no number is -1; a line's number that does not fit a u16 is no line.
+// One returned pod of the Station as row `at` of dock_in. A ground the old words do not name is the meadow; a place that is no number is
+// -1; a line's number that does not fit a u16 is no line.
 function ret_row(inn, at, r, num) {
   const ground = WORD_GROUND.indexOf(r.g);
   inn.ret_seq[at] = num;

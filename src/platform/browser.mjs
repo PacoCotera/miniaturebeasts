@@ -10,8 +10,8 @@ export async function platform_load() {
   return module;
 }
 
-// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue, green,
-// red, alpha).
+// The view picture the module holds: its descriptor handle, its view_w x view_h palette numbers and the 256-entry palette (blue,
+// green, red, alpha).
 export function platform_view(module, view_w, view_h) {
   const heap = module.HEAPU8.buffer;
   return {
@@ -32,9 +32,9 @@ export function platform_view_palette(palette, rgb) {
   }
 }
 
-// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by the
-// module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as long as
-// the page.
+// A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by
+// the module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as
+// long as the page.
 export function platform_image(module, w, h, bgra) {
   const data = module._malloc(bgra.length);
   module.HEAPU8.set(bgra, data);
@@ -142,10 +142,9 @@ function call_up(on_key, on_hold, key) {
 }
 
 // A held arrow as the reference has it: the press steps at once (on_step(code, 0)), the same step again after `delay` ms and then every
-// `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk may go on and 0 when it stops (a refused step,
-// a screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second
-// arrow stops the first. A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still
-// is.
+// `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk may go on and 0 when it stops (a refused step, a
+// screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second arrow
+// stops the first. A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still is.
 const ARROWS = { up: 1, down: 1, left: 1, right: 1 };
 const walk = { code: 0, timer: null, held: new Uint8Array(8) };
 
@@ -217,7 +216,8 @@ function pad_bind(button, name, on_key, codes, hold, arrows) {
     try { button.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ }
     key_down(name, on_key, codes, hold, arrows);
   });
-  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, () => key_up(name, on_key, codes, hold, arrows));
+  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    button.addEventListener(kind, () => key_up(name, on_key, codes, hold, arrows));
 }
 
 // The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
@@ -230,7 +230,9 @@ export function platform_keys(pad, on_key, codes, hold, arrows) {
     e.preventDefault();
     if (!(e.repeat && (name === 'call' || ARROWS[name] === 1))) key_down(name, on_key, codes, hold, arrows);
   });
-  window.addEventListener('keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); });
+  window.addEventListener(
+    'keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); }
+  );
   window.addEventListener('blur', () => { key_up('call', on_key, codes, hold, arrows); arrows_free(codes, arrows); });
   for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold, arrows);
 }
