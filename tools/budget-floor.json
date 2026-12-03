@@ -1,5 +1,5 @@
 {
- "total": 2564728,
+ "total": 2566426,
  "rows": {
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "a place's facts x 321": 414732,
@@ -14,7 +14,7 @@
   "the game record, without its places": 41742,
   "a level x 3": 32499
  },
- "internal": 172922,
+ "internal": 173018,
  "raises": [
   {
    "before": 2496710,
@@ -172,6 +172,16 @@
    ],
    "why": "map step 2: the top bar's corner map (render/cornermap.mjs): its record 896 bytes (one place unpacked 672, the rows it drew, the answers' tables) and its 24 x 28 picture with a 256-entry palette 1696 bytes, both internal; the corner is redrawn only on a lift or a change of place",
    "commit": "7a98d7e"
+  },
+  {
+   "before": 2564728,
+   "after": 2566426,
+   "rows": [
+    "the total: 2564728 -> 2566426",
+    "the internal rows: 172922 -> 173018"
+   ],
+   "why": "rewrite-map-3: map.bin format 2 adds the landmarks' kind, x, y tables and the names' starts to the reader's record (1,602 bytes of PSRAM tables), and the map's pack holds 7 more pieces (96 bytes internal)",
+   "commit": "23fdfa9"
   }
  ]
 }

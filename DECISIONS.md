@@ -526,3 +526,17 @@ Built by `rewrite-species-2` on the design of `runs/rewrite-architect-13/final.m
 5. **The hold is `keep_still`** (`rules/keep.mjs`): the note, then one beat while any habit plays, else up to ten waits stopped by her ease, a tell, the weather, the part of day, in the reference's order; the hold's line at priority 2, the note's last at 3.
 6. **The check button's label for a creature is one function** (`rules/check-her.mjs` `check_label`, the reference's four places); `finds_confirm` acts on the same code and the amber corners stand on her tile (`check_label_slot`). `feed_check` is gone.
 7. **Not carried:** the storm line and the calm and shake notes' own branches (those habits are not played), the rest at camp and the offer's hold (rewrite-habit-note-3), the creatures' words of a wait, the note's sparkle, `S.follow`: each is a line of `docs/differences.md`.
+
+## Map step 3, the first job: tone, landmarks in `map.bin`, the marks' table, the cursor (2026-12-03, rewrite-map-3)
+
+1. **The place `.bin` does not carry `holdLandmark`, so the baker reads it from the place's JSON** (`tools/bake-map.mjs` `landmark_read`: `places/<id>.json`, `place.holdLandmark`, the way `tools/bake-creatures.mjs` reads a place's JSON), through the manifest's id of each cell. The kind word becomes `LM_WORDS`' code. When the join makes the places the land's own, the same four fields are read from them and the file's bytes do not change.
+2. **A landmark's kind is stored as the code + 1** (0 is none): the Hollow Tree is code 0 and must differ from a place with no landmark.
+3. **Told land is drawn through `veil` and then `dark`** (`render/mapanswer.mjs` `answer_survey`), as the lead's order and the architect's report give. It was built before the owner's choice of the told table (way one) reached the job; it is left as built for the next step to replace.
+4. **A landmark in a place he has walked in is found.** The map's one seen test (now `state/map-known.mjs` `known_tile_seen`) counts every tile of a place he has been in as seen, so the "?" turns to the found piece the moment he enters the place. A landmark in the place next door turns when a Call or a walk lifts its tile.
+5. **A gate is drawn centred on the middle of its side**, half over the place next door; a gate between two places is drawn twice on the same pixels. A pod is drawn on its tile at the reach only.
+6. **The flag has no 40 px piece, so it is not drawn at the close size** (the table's row says none); look around never drew it.
+7. **The marks' table keeps the piece codes apart from the question that decides a mark** (`MAPPIECE_*`, `MAPMARK_*`): a landmark is two rows (not found, found) of one question each.
+8. **The cursor is drawn over the land and the marks, under him.** On his own place at the reach the cursor's orange frame meets his orange brackets: the frame is the cursor's, the brackets are his.
+9. **The map's played test puts him on a tile with the page's test hook** (`pieces({ at })`) for the gate play: the scree between him and the west side is not walked. The landmark play walks.
+10. **`reuse_gate_20.png` is not the sha of the desk's `shas.txt`** (`466ee26efa05` is on the disk and on the signed list as `reuse_gate_20`, id `d1e659ec1e`, signed after the hand touch of the 20 px gate; `shas.txt` still holds `90021cba0475`, which is not on the signed list). The bake takes the signed one and says so.
+11. **Raised floor** (`tools/budget-floor.json`): the reader's tables grow by 1,602 bytes (PSRAM) and the map's art by the seven new pieces.
