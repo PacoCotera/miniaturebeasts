@@ -1,0 +1,97 @@
+// The reader of an art pack (docs/art-format.md): the bytes come in from the caller (the page fetches the file, a test reads it from disk, the
+// device has it in flash); nothing here touches a file or the page. A file that is not whole comes back as a code, never a throw, and the
+// numbers it hands out are typed arrays over the file's own bytes: nothing is copied.
+// Byte order: the typed arrays read in the machine's own order and every machine this runs on is little-endian. `format` is read through a
+// 2-byte array, so on any other machine it is not 1 and the file is refused.
+import {
+  PACK_MAGIC, PACK_FORMAT, PACK_HEADER, PACK_AT_FORMAT, PACK_AT_FAMILY, PACK_AT_ENTRY_N, PACK_AT_BYTES, PACK_ENTRY, PACK_E_AT, PACK_E_N,
+  PACK_E_WIDE, PACK_E_KIND, PACK_E_W, PACK_E_H, PACK_E_DX, PACK_E_DY, PACK_KIND_TABLE, PACK_KIND_PICTURE,
+} from '../data/pack-file.mjs';
+
+export const PACK_OK = 0;
+export const PACK_ERR_FORMAT = 1;     // not a pack of this format: another magic, format or byte order
+export const PACK_ERR_FAMILY = 2;     // a pack of another family than the one asked for
+export const PACK_ERR_SIZE = 3;       // shorter or longer than its header says, or an entry lies outside the file, or is not what its kind says
+export const PACK_ERR_ALIGN = 4;      // the bytes do not start on a multiple of 4 in their buffer
+export const PACK_ERR_ENTRY = 5;      // there is no such entry, or it is not of the kind asked for
+
+// The record, made once: with ok 0 nothing in it may be read.
+export function pack_new() {
+  return { ok: 0, family: 0, entry_n: 0, bytes: new Uint8Array(0) };
+}
+
+function number_at(bytes, at, n) {
+  let v = 0;
+  for (let i = n - 1; i >= 0; i--) v = v * 256 + bytes[at + i];
+  return v;
+}
+
+function head_check(bytes, family) {
+  if (bytes === null || bytes.length < PACK_HEADER) return PACK_ERR_SIZE;
+  if ((bytes.byteOffset & 3) !== 0) return PACK_ERR_ALIGN;
+  for (let i = 0; i < PACK_MAGIC.length; i++) if (bytes[i] !== PACK_MAGIC[i]) return PACK_ERR_FORMAT;
+  if (new Uint16Array(bytes.buffer, bytes.byteOffset + PACK_AT_FORMAT, 1)[0] !== PACK_FORMAT) return PACK_ERR_FORMAT;
+  if (number_at(bytes, PACK_AT_FAMILY, 2) !== family) return PACK_ERR_FAMILY;
+  if (number_at(bytes, PACK_AT_BYTES, 4) !== bytes.length) return PACK_ERR_SIZE;
+  return PACK_OK;
+}
+
+// Does the entry's row say a whole entry: a width of 1, 2 or 4, a kind, a picture's size, its numbers inside the file on a multiple of 4?
+function entry_ok(bytes, i) {
+  const row = PACK_HEADER + PACK_ENTRY * i;
+  const at = number_at(bytes, row + PACK_E_AT, 4);
+  const n = number_at(bytes, row + PACK_E_N, 4);
+  const wide = bytes[row + PACK_E_WIDE];
+  const kind = bytes[row + PACK_E_KIND];
+  if (wide !== 1 && wide !== 2 && wide !== 4) return 0;
+  if ((at & 3) !== 0 || at + n * wide > bytes.length) return 0;
+  if (kind === PACK_KIND_PICTURE) return n === number_at(bytes, row + PACK_E_W, 2) * number_at(bytes, row + PACK_E_H, 2) && n > 0 ? 1 : 0;
+  return kind === PACK_KIND_TABLE ? 1 : 0;
+}
+
+// Looks at the pack in `bytes` (which must start on a multiple of 4 in their buffer and stay as they are while `out` is used) and fills out
+// with it. Returns PACK_OK, or a PACK_ERR_ code with out.ok 0. family: the PACK_* the caller reads.
+export function pack_open(bytes, family, out) {
+  out.ok = 0;
+  const code = head_check(bytes, family);
+  if (code !== PACK_OK) return code;
+  const entry_n = number_at(bytes, PACK_AT_ENTRY_N, 2);
+  if (PACK_HEADER + PACK_ENTRY * entry_n > bytes.length) return PACK_ERR_SIZE;
+  for (let i = 0; i < entry_n; i++) if (entry_ok(bytes, i) === 0) return PACK_ERR_SIZE;
+  out.family = family;
+  out.entry_n = entry_n;
+  out.bytes = bytes;
+  out.ok = 1;
+  return PACK_OK;
+}
+
+function signed16(bytes, at) {
+  const v = number_at(bytes, at, 2);
+  return v > 32767 ? v - 65536 : v;
+}
+
+// The entry's numbers as a typed array over the file's bytes (Uint8Array, Uint16Array or Uint32Array by the entry's width), or null when
+// there is no such entry. A picture's numbers are a table's too.
+export function pack_table(p, id) {
+  if (p.ok === 0 || id < 0 || id >= p.entry_n) return null;
+  const row = PACK_HEADER + PACK_ENTRY * id;
+  const at = p.bytes.byteOffset + number_at(p.bytes, row + PACK_E_AT, 4);
+  const n = number_at(p.bytes, row + PACK_E_N, 4);
+  const wide = p.bytes[row + PACK_E_WIDE];
+  if (wide === 1) return new Uint8Array(p.bytes.buffer, at, n);
+  return wide === 2 ? new Uint16Array(p.bytes.buffer, at, n) : new Uint32Array(p.bytes.buffer, at, n);
+}
+
+// Fills `out` ({ w, h, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers, row by
+// row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
+export function pack_pic(p, id, out) {
+  if (p.ok === 0 || id < 0 || id >= p.entry_n) return PACK_ERR_ENTRY;
+  const row = PACK_HEADER + PACK_ENTRY * id;
+  if (p.bytes[row + PACK_E_KIND] !== PACK_KIND_PICTURE) return PACK_ERR_ENTRY;
+  out.w = number_at(p.bytes, row + PACK_E_W, 2);
+  out.h = number_at(p.bytes, row + PACK_E_H, 2);
+  out.dx = signed16(p.bytes, row + PACK_E_DX);
+  out.dy = signed16(p.bytes, row + PACK_E_DY);
+  out.pixels = pack_table(p, id);
+  return PACK_OK;
+}
