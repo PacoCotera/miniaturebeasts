@@ -84,7 +84,8 @@ async function shoot_rewrite() {
       if (n > have) await page.evaluate((v) => window.__mbw.spend(v), n - have);
       have = Math.max(have, n);
       await page.waitForTimeout(250);
-      await page.locator('#screen').screenshot({ path: name('rewrite', n) });
+      const data = await page.evaluate(() => document.getElementById('screen').toDataURL('image/png'));   // the canvas as drawn, 450 x 600, as the reference's still is
+      writeFileSync(name('rewrite', n), Buffer.from(data.split(',')[1], 'base64'));
     }
     console.log('rewrite page errors: ' + JSON.stringify(errors));
   } finally { if (server) server.close(); }

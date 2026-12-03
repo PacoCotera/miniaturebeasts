@@ -4,12 +4,16 @@
 // usage: node parity/bake-daystrip.mjs <out.json>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { plain_page, REF_TREE } from './ref-plain.mjs';
+import { plain_page, makePage, REF_TREE } from './ref-plain.mjs';
 
 const out = process.argv[2] || 'baked/day-strip.json';
 const { decodePNG } = await import(pathToFileURL(REF_TREE + '/prototypes/ui/png.mjs').href);
 const page = plain_page(1, 29);
 const rgb_of = (name) => page.run(`RGB[C.${name}]`);
+// The reference dims the five other pictures once, when its page loads (loadDayArt), while its palette holds only the 51 core colours; a place's own colours join the table later. The night table
+// is rebuilt over the core colours here the same way, so a picture's dim colours are the reference's (over the whole table they come out greener).
+const boot = makePage({ console: 'silent' });
+boot.run('RGB.length = CORE_N; buildNight();');
 const COL = Object.fromEntries(['stone', 'ink', 'night', 'slate', 'cream', 'mist'].map((n) => [n, rgb_of(n)]));
 const PARTS = [['dawn', 50], ['morning', 150], ['midday', 150], ['afternoon', 150], ['dusk', 50], ['night', 50]];
 const LIGHT = 600;
@@ -26,7 +30,7 @@ for (const [name] of PARTS) {
   art[name] = png;
   const list = [];
   for (let i = 0; i < 196; i++) list.push([png.data[i * 4], png.data[i * 4 + 1], png.data[i * 4 + 2]]);
-  const mapped = page.run(`JSON.stringify(${JSON.stringify(list)}.map(([r, g, b]) => { const k = nearestPal(r, g, b), q = RGB[NIGHT[k] != null ? NIGHT[k] : k]; return q; }))`);
+  const mapped = boot.run(`JSON.stringify(${JSON.stringify(list)}.map(([r, g, b]) => { const k = nearestPal(r, g, b), q = RGB[NIGHT[k] != null ? NIGHT[k] : k]; return q; }))`);
   dim[name] = JSON.parse(mapped);
 }
 
@@ -64,10 +68,10 @@ function overlay_make() {
   return cv;
 }
 
-// The strip with `cur` the current part. Rows: the glass's rows 0 to 14 (the reference's y0 + 1 to y0 + 15); its drawing starts at row 1 (y0 + 2).
-function strip_make(cur) {
+// The strip with `cur` the current part and `light` the light spent beyond a whole pixel (0 to 2): the reference's px rounds from the exact light, so each edge is round((a - light) / 3). Rows: the glass's rows 0 to 14 (the reference's y0 + 1 to y0 + 15); its drawing starts at row 1 (y0 + 2).
+function strip_make(cur, light) {
   const cv = canvas(STRIP_W, STRIP_H);
-  const px = (a) => Math.round(a / 3);
+  const px = (a) => Math.round((a - light) / 3);
   for (let lap = 0; lap < LAPS; lap++) {
     let at = 0;
     for (const [name, len] of PARTS) {
@@ -104,9 +108,9 @@ function pack(cv) {
 
 const doc = {
   format: 1, reference: 'f901589',
-  about: 'the day strip: frame (66 x 21 with the marker notches), overlay (the glass ends fading into the ink, the top light, the centre tick), and for each part of day the strip of three loops (600 x 15, one pixel to three light) with that part current. colour 0 of a picture is transparent',
+  about: 'the day strip: frame (66 x 21 with the marker notches), overlay (the glass ends fading into the ink, the top light, the centre tick), and for each part of day and each of the three light a pixel covers (the light spent mod 3, as the reference rounds the edges from the exact light) the strip of three loops (600 x 15, one pixel to three light) with that part current. colour 0 of a picture is transparent',
   parts: PARTS.map((p) => p[0]), glass_w: W, strip_w: STRIP_W, strip_h: STRIP_H,
-  frame: pack(frame_make()), overlay: pack(overlay_make()), strips: PARTS.map(([name]) => pack(strip_make(name))),
+  frame: pack(frame_make()), overlay: pack(overlay_make()), strips: PARTS.flatMap(([name]) => [0, 1, 2].map((light) => pack(strip_make(name, light)))),
 };
 writeFileSync(out, JSON.stringify(doc));
 console.log(JSON.stringify({ out, bytes: JSON.stringify(doc).length, colours: doc.strips.map((s) => s.colours.length) }));
