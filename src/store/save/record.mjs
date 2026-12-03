@@ -93,8 +93,8 @@ function wild_new() {
   };
 }
 
-// What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id (b: a bush), bare_n its
-// number.
+// What the player changed in a place: bushes emptied. bare_kind is the first letter's code of the feature's id (b: a bush),
+// bare_n its number.
 function bare_new() {
   return {
     bare_count: 0,
@@ -175,7 +175,8 @@ function live_new() {
     fr_x: new Int16Array(FRUIT_MAX),
     fr_y: new Int16Array(FRUIT_MAX),
     fr_put: new Uint8Array(FRUIT_MAX),    // 1 when he put it down (a find lying there is 0)
-    fr_next: new Int32Array(MAP_CELLS),   // format 8: the id the next fruit of the place gets (the reference's live.fid), by cell; 0 where none was kept
+    // format 8: the id the next fruit of the place gets (the reference's live.fid), by cell; 0 where none was kept
+    fr_next: new Int32Array(MAP_CELLS),
   };
 }
 
@@ -215,8 +216,8 @@ export function case_new() {
 }
 
 // Who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
-// whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places
-// (pl_pod_*, below).
+// whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the
+// places (pl_pod_*, below).
 export function night_new() {
   return {
     named_count: 0,

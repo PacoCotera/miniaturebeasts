@@ -1,7 +1,10 @@
-// The reader that fills state/level.mjs's record from one baked place, once when it is loaded: the fits (the set pieces and lists of each set of shut sides, fit 0 in force) and the tiles no Call could ever reach.
+// The reader that fills state/level.mjs's record from one baked place, once when it is loaded: the fits (the set pieces and lists of each
+// set of shut sides, fit 0 in force) and the tiles no Call could ever reach.
 import { FEAT_MAX, FEAT_BUSH, CALL_R, CALL_D2 } from '../data/walk.mjs';
 import { level_new, level_fit_put } from '../state/level.mjs';
-import { FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
+import {
+  FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE
+} from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
 
 // The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g, d and n the cave's. 0 for a letter nobody knows.
@@ -36,8 +39,9 @@ function mark_put(e, n, f) {
   e.feat_age[n] = f.age;
 }
 
-// The pieces of a fit in the order the lists keep: the bushes and slabs, then the stones, cups and the cave's, each in the baked order, then the strike marks. The bushes and slabs take the places they always took
-// in the lists (a save writes a slab by its place), so a piece that came later takes none of theirs.
+// The pieces of a fit in the order the lists keep: the bushes and slabs, then the stones, cups and the cave's, each in the baked order,
+// then the strike marks. The bushes and slabs take the places they always took in the lists (a save writes a slab by its place), so a piece
+// that came later takes none of theirs.
 function feats_make(feats, strikes, e) {
   let n = 0;
   for (let pass = 0; pass < 2; pass++) {
@@ -58,12 +62,14 @@ function feats_make(feats, strikes, e) {
 // One fit: the set pieces and the other two lists as the baker wrote them (the grid's own, or one of grid.fits.list).
 function fit_make(e, feats, find_slots, pod_slots, strikes) {
   feats_make(feats, strikes, e);
-  for (let i = 0; i < find_slots.length; i++) find_slots[i].pearl = find_slots[i].kinds[0] === 'pearl' ? 1 : 0;   // read once here: render/ground.mjs asks the number at every draw
+  // read once here: render/ground.mjs asks the number at every draw
+  for (let i = 0; i < find_slots.length; i++) find_slots[i].pearl = find_slots[i].kinds[0] === 'pearl' ? 1 : 0;
   e.find_slots = find_slots;
   e.pod_slots = pod_slots;
 }
 
-// The grid's own lists are fit 0; grid.fits.list[n - 1] is fit n and grid.fits.by says which set of shut sides takes which. A place with no `fits` is one fit, its own.
+// The grid's own lists are fit 0; grid.fits.list[n - 1] is fit n and grid.fits.by says which set of shut sides takes which. A place with no
+// `fits` is one fit, its own.
 function fits_make(grid, lv) {
   const has = grid.fits !== undefined && grid.fits !== null;   // a grid a test makes by hand has none either
   fit_make(lv.fit[0], grid.feats || [], grid.find_slots || [], grid.pod_slots || [], grid.strikes || []);
@@ -94,10 +100,12 @@ function veilable_make(grid, lv) {
   for (let i = 0; i < grid.w * grid.h; i++) if (grid.steep[i]) lv.veilable[i] = 0;
 }
 
-// grid: place.grid from baked_place_load; blocked: from baked_walk_load. Returns the level record; its ground gives the shell of a pod lying in the place, the word for the place is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
+// grid: place.grid from baked_place_load; blocked: from baked_walk_load. Returns the level record; its ground gives the shell of a pod
+// lying in the place, the word for the place is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground.
 export function level_make(grid, blocked) {
   const lv = level_new(grid, blocked, GROUND_OF[grid.name] === undefined ? GROUND_MEADOW : GROUND_OF[grid.name]);
-  if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);   // a grid made without raised land (a test's, or a place baked before raised land) has none
+  // a grid made without raised land (a test's, or a place baked before raised land) has none
+  if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);
   if (!grid.shelter) grid.shelter = new Uint8Array(grid.w * grid.h);   // a grid made by hand has no overhangs
   if (!grid.clear) grid.clear = new Uint8Array(grid.w * grid.h).fill(1);   // ... and no crowns
   if (!grid.decal_on) grid.decal_on = new Uint8Array(grid.w * grid.h);   // ... and no decals

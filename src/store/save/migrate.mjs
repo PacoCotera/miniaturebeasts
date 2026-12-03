@@ -29,7 +29,8 @@ function migrate_ident(rec, loika, out) {
     out[0] = IDK_NIGHT;
     out[1] = loika;
     out[2] = 0;
-    out[3] = 0;   // her name's number is the game's to say (it needs the seed's names): rules/pods.mjs pods_settle makes it when the record is taken up
+    // her name's number is the game's to say (it needs the seed's names): rules/pods.mjs pods_settle makes it when the record is taken up
+    out[3] = 0;
     return;
   }
   out[0] = IDK_LAID;
@@ -50,7 +51,8 @@ function migrate_2_to_3(rec) {
     rec.hold_pod_idb[i] = ident[2];
     rec.hold_pod_name[i] = ident[3];
   }
-  for (let c = 0; c < rec.bay_n; c++) rec.bay_turn[c] = rec.turn;   // the turn a crate was sealed in was not kept: the realm's turn now is the nearest it can say
+  // the turn a crate was sealed in was not kept: the realm's turn now is the nearest it can say
+  for (let c = 0; c < rec.bay_n; c++) rec.bay_turn[c] = rec.turn;
   for (let c = 0; c < BAY; c++) {
     for (let i = 0; i < rec.bay_pod_n[c]; i++) {
       const at = c * POD_MAX + i;
@@ -199,10 +201,9 @@ function migrate_16_to_17(rec) {
 }
 
 // Format 17 to 18 (a creature's kind, sixteen to a place): a place held 12 creatures, creature k of cell c at c * 12 + k (its four
-// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room the
-// move
-// leaves has the record's start values, and each creature kept is kind 0, which is what every one of them was (the rewrite knew the
-// Loika alone).
+// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room
+// the move leaves has the record's start values, and each creature kept is kind 0, which is what every one of them was (the rewrite
+// knew the Loika alone).
 const CR_PLACE_OLD = 12;
 const CR_PLACE_18 = 16;
 function migrate_17_to_18(rec) {

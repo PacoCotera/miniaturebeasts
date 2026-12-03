@@ -1,9 +1,7 @@
 // Before format 17 the Log's rows and her met rows were kept in two keys of the page's storage beside the save, each as the text of one
-// JSON entry (rows of whole numbers, the cell of the place) that
-// named the game by the time it began. This reads those two texts once, into the record, as the places' lands (the record keeps the word
-// of a place, not its cell), so a game saved before format 17 keeps
-// its Log and her page; the caller then writes the record and removes the two keys. Text in, the record filled; the page's storage is the
-// caller's.
+// JSON entry (rows of whole numbers, the cell of the place) that named the game by the time it began. This reads those two texts once, into
+// the record, as the places' lands (the record keeps the word of a place, not its cell), so a game saved before format 17 keeps its Log and
+// her page; the caller then writes the record and removes the two keys. Text in, the record filled; the page's storage is the caller's.
 import { BOOK_MAX } from '../../data/log.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
@@ -21,8 +19,8 @@ function entry_of(text, began, room, width) {
   return ok ? doc.rows : null;
 }
 
-// The Log's rows of the old entry [kind, day, turn, part, cell, from, who]. A row with a cell off the map ends the lift: the Log is left
-// empty.
+// The Log's rows of the old entry [kind, day, turn, part, cell, from, who]. A row with a cell off the map ends the lift: the Log
+// is left empty.
 function lift_book(rec, realm, text) {
   const rows = entry_of(text, rec.began, BOOK_MAX, 7);
   if (rows === null || rows.some((r) => r[4] < 0 || r[4] >= MAP_CELLS)) return 0;
