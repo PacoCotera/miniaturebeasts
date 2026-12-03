@@ -1,5 +1,6 @@
-// The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the next one and back. One press goes to one of them by the screen the
-// explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
+// The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the
+// next one and back. One press goes to one of them by the screen the explorer is on. The reference's startExpedition, enterPatch,
+// entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
@@ -56,8 +57,9 @@ export function expedition_start(g, w) {
   game_set_cursor(g, first);
 }
 
-// ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell the last one set out from. Setting out from it is refused while docked
-// (dock_refuses), as the reference's startBlock. Returns 1 when the start map is up, 0 when the screen was not the sealed one.
+// ✓ on the sealed screen, "Next expedition" (the reference's sealed ✓: the expedition choice): the start map again, its cursor on the cell
+// the last one set out from. Setting out from it is refused while docked (dock_refuses), as the reference's startBlock. Returns 1 when the
+// start map is up, 0 when the screen was not the sealed one.
 export function expedition_next(g, w) {
   if (g.phase !== PHASE_SEALED) return 0;
   game_events_clear(g);
@@ -69,14 +71,17 @@ export function expedition_next(g, w) {
   return 1;
 }
 
-// He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the place is named.
+// He is in the place of the cell he stands in, at its way in: its veil is as he left it, the veil lifts round him, and the first time the
+// place is named.
 function arrive(g, w, x, y, dir, along) {
   const slot = world_slot(w, g.cell);
   game_set_cell(g, g.cell, slot);
   fit_enter(g, w, slot);
   lines_apply(g, w, slot);
   game_set_phase(g, PHASE_PLACE);
-  if (along >= 0) {   // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves him to the nearest free one
+  // a crossing: the place's Loikas stand before he does (the reference's ensureLive comes before entryPoint), and a tile taken moves him to
+  // the nearest free one
+  if (along >= 0) {
     game_set_pos(g, -1, -1);
     creatures_arrive(g, w.lv[slot]);
     const at = landing_of(g, w.lv[slot], dir, y * 256 + x, along);
@@ -132,7 +137,8 @@ function go_in(g, w) {
   arrive(g, w, at & 255, at >> 8, g.last_dir >= 0 ? g.last_dir : DIR_UP, -1);
 }
 
-// Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y * 256 + x) and `to` the cell across.
+// Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
+// * 256 + x) and `to` the cell across.
 const verdict = { why: 0, land: -1, to: -1, slot: -1 };
 
 function cross_verdict(g, w, dir) {
@@ -150,7 +156,8 @@ function cross_verdict(g, w, dir) {
   if (verdict.land < 0) verdict.why = edge_refusal_message(w.lv[verdict.slot], dir, g.x, g.y);
 }
 
-// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a place across which the grids open.
+// Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a place across which
+// the grids open.
 export function expedition_edge_crosses(g, w) {
   if (g.phase !== PHASE_PLACE) return 0;
   const lv = w.lv[g.slot];
@@ -189,7 +196,8 @@ function cross_edge(g, w, dir) {
   game_emit(g, EV_CROSSED, from, g.cell);
 }
 
-// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the one check label and the message.
+// What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the one check
+// label and the message.
 export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
@@ -201,17 +209,19 @@ export function expedition_status(out, g, w) {
     return;
   }
   goal_fill(out, g);   // the goal stands on the map and on the sealed screen too, not only in a place (the sealed top bar names it)
-  out.check = g.phase === PHASE_START ? (g.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;   // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
+  // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
+  out.check = g.phase === PHASE_START ? (g.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;
   out.edge = 0;
   out.front = -1;
-  const teach = g.msg_kind === MSG_NONE && g.phase === PHASE_START && g.bay.n > 0 && g.dock.seated === 0;   // a crate waits and nothing else is said: the start map points at the Dock key (the reference's teachStep)
+  // a crate waits and nothing else is said: the start map points at the Dock key (the reference's teachStep)
+  const teach = g.msg_kind === MSG_NONE && g.phase === PHASE_START && g.bay.n > 0 && g.dock.seated === 0;
   out.msg_kind = teach ? MSG_DOCK_TEACH : g.msg_kind;
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
 }
 
-// One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell to cell or goes in; in a place a direction that meets
-// the edge crosses it, and anything else is the place's own (walk, Call, check).
+// One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell
+// to cell or goes in; in a place a direction that meets the edge crosses it, and anything else is the place's own (walk, Call, check).
 export function expedition_press(g, w, action) {
   if (dock_refuses(g, action)) return;   // docked: the field is frozen (the reach view, a place's edge), and an expedition does not set out
   screen_press(g, w, action);

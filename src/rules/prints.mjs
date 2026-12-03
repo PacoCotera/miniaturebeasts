@@ -13,7 +13,8 @@
 // own check),
 // and ✓ being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
-  PRINT_RT, PRINT_MAX, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT,
+  PRINT_RT, PRINT_MAX, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT,
+  PRINT_SAY_LEFT,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
@@ -40,9 +41,8 @@ export const PRINTS_NEW = 1;       // a print waits to be read
 export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it says its line again
 
 // The prints of the place, as fixed lists: the creature (its place in the place's list), the haunt (its place in the site list), the part
-// of day she was
-// there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile, the tile the print is drawn on (-1
-// for none).
+// of day she was there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile, the tile the print
+// is drawn on (-1 for none).
 const L = {
   n: 0,
   cr: new Int16Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
@@ -217,12 +217,13 @@ function print_near(g) {
   return -1;
 }
 
-// A named Loika in sight within her stay or playing her habit: the reference makes the check button hers then, so a print read already
-// waits.
+// A named Loika in sight within her stay or playing her habit: the reference makes the check button hers then, so a print
+// read already waits.
 function loika_near(g) {
   const pl = game_here(g);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (g.night.named[pl.cr_id[i]] === 0 || pl.cr_hide[i] !== 0 || pl.cr_ease[i] >= EASE_GONE || sight_has(g, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
+    if (g.night.named[pl.cr_id[i]] === 0 || pl.cr_hide[i] !== 0 || pl.cr_ease[i] >= EASE_GONE || sight_has(g, pl.cr_x[i], pl.cr_y[i]) !== 1)
+      continue;
     if (pl.cr_hab[i] !== HAB_NONE || cheb(pl.cr_x[i], pl.cr_y[i], g.x, g.y) <= PRINT_STAY) return 1;
   }
   return 0;
@@ -251,8 +252,8 @@ export function prints_tile() {
   return print_y(PICK.k) * TILE_KEY + print_x(PICK.k);
 }
 
-// Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt, else a haunt with no
-// name.
+// Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt, else a haunt
+// with no name.
 function went_of(k, sites) {
   if (L.to_part[k] === PART_DUSK || L.to_part[k] === PART_NIGHT) return HINT_BED;
   const kind = HINT_OF_SITE[sites.k[L.to[k]]];
@@ -298,7 +299,8 @@ export function prints_confirm(g, land) {
   page_put(g, k, sites);
   book_add(g.book, BOOK_PRINTS, g.exp_n, g.days + 1, day_part(g.spent), land, book_from(g.start_cell, g.cell), id);
   book_when_put(g.book, L.part[k] + 1 + (L.yday[k] ? DAY_PART_N : 0));
-  if (L.to[k] !== NO_SITE && (L.part[k] === PART_DUSK || L.part[k] === PART_NIGHT) && L.gone[k] === 0) night_got_set(g.night, id, GOT_PLACE);
+  if (L.to[k] !== NO_SITE && (L.part[k] === PART_DUSK || L.part[k] === PART_NIGHT) && L.gone[k] === 0)
+    night_got_set(g.night, id, GOT_PLACE);
   game_set_msg(g, MSG_PRINTS, id, say_of(k, sites));
   return 1;
 }

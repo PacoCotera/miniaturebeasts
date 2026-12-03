@@ -81,8 +81,8 @@ export function habit_due(g, lv, i, rt, turned) {
   return habit_at_bed(g, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
 }
 
-// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed (the reference's
-// atBedNow)?
+// Is she at her bed: within 1 of the tile her routine has her at for the part `rt`, and that part's haunt her bed
+// (the reference's atBedNow)?
 function habit_at_bed(g, i, rt) {
   const pl = game_here(g);
   const t = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
@@ -144,7 +144,8 @@ function habit_start(g, lv, i) {
   const pl = game_here(g);
   game_cr_hab_start(g, i, HAB_SLEEP, 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(g, lv, i);
-  if (told === 1 || visible(g, pl, i) === 1) game_note_add(g, MSG_HAB_TELL, habit_want(g, pl.cr_id[i]), 0, told === 1 ? PRI_TOLD : PRI_TELL, 0);
+  if (told === 1 || visible(g, pl, i) === 1)
+    game_note_add(g, MSG_HAB_TELL, habit_want(g, pl.cr_id[i]), 0, told === 1 ? PRI_TOLD : PRI_TELL, 0);
 }
 
 // One action of her habit (the reference's habitTick, called after her ease): returns 1 when the habit has her action (she does not

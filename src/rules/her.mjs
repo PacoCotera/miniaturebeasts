@@ -1,7 +1,11 @@
-// Her page (the reference's openHer, herKey, drawHer, herState and screenLoika), as rules: writing when and where a Loika was met, which Loika the screen names, and the facts her page says, as plain numbers.
-// Writes only through state/ (her_met_put) and the caller's own record (her_new, filled again each time); the ui reads the record and never calls a rule.
+// Her page (the reference's openHer, herKey, drawHer, herState and screenLoika), as rules: writing when and where a Loika was met, which
+// Loika the screen names, and the facts her page says, as plain numbers. Writes only through state/ (her_met_put) and the caller's own
+// record (her_new, filled again each time); the ui reads the record and never calls a rule.
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
-import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
+import {
+  HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
+  HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME
+} from '../data/her.mjs';
 import { MET_MAX } from '../data/night.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { her_met_put } from '../state/her.mjs';
@@ -18,8 +22,8 @@ export function her_from(start, cell) {
   return dy > 0 ? HER_FROM_SOUTH : HER_FROM_NORTH;
 }
 
-// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word of the
-// place).
+// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word
+// of the place).
 export function her_met(g, realm, id) {
   her_met_put(g.her, id, g.exp_n, g.days + 1, day_part(g.spent), realm.land[g.cell], her_from(g.start_cell, g.cell));
 }
@@ -35,7 +39,8 @@ export function her_record_new() {
   };
 }
 
-// Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or it has not been seen again).
+// Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or it has not
+// been seen again).
 function pod_of(g, id) {
   for (let i = 0; i < g.hold.pod_n; i++) if (g.hold.pod_loika[i] === id) return HER_POD_CASE;
   for (let c = 0; c < MAP_CELLS; c++) {
@@ -45,7 +50,8 @@ function pod_of(g, id) {
   return g.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }
 
-// Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the rewrite does not keep: no line.
+// Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the rewrite does not
+// keep: no line.
 function state_of(g, id, pod) {
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;

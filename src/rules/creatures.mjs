@@ -1,9 +1,11 @@
-// The wild creatures of the place that keep a routine (the Loika: data/species.mjs SPF_ROUTINE) keep their haunts and move by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch).
-// On arrival each stands at the haunt her routine keeps at this part of day; after every action that spends light each walks its kind's SP_PACE tiles toward the haunt of the part of day it is now.
-// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her
-// sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
-// before her habit. Not here, later steps': her alert, watching and fleeing states, her calm and shake habits, her bolt's walk,
-// the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her by the place's spawn areas).
+// The wild creatures of the place that keep a routine (the Loika: data/species.mjs SPF_ROUTINE) keep their haunts and move by the part of
+// day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch). On arrival each
+// stands at the haunt her routine keeps at this part of day; after every action that spends light each walks its kind's SP_PACE tiles
+// toward the haunt of the part of day it is now. Writes only through state/ (game_cr_*); the places they may stand are the level's
+// (blocking table, set pieces) and the pawn's tile. Her sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease
+// and hearing is rules/ease.mjs, called for each Loika before her habit. Not here, later steps': her alert, watching and fleeing states,
+// her calm and shake habits, her bolt's walk, the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her
+// by the place's spawn areas).
 import {
   CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
@@ -20,7 +22,8 @@ import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import {
-  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings, creature_spec_new,
+  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings,
+  creature_spec_new,
 } from '../state/creature.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -35,7 +38,8 @@ const HAUNTS = new Int16Array(SLOT_N);
 const FREE_CTX = { g: null, lv: null, self: -1 };
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // an action that was no step of his: a Call, a take, a wait
 
-// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the reference's routinePart; its placement at arrival reads the clock's part).
+// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
+// reference's routinePart; its placement at arrival reads the clock's part).
 export function creatures_rt_part(spent, late_dusk) {
   const part = day_part(spent);
   if (part === PART_DAWN) return RT_DAWN;
@@ -85,9 +89,11 @@ function routine_spot(g, lv, cw, i, rt) {
 const WILD_ID = new Int16Array(CR_MAX);   // the ids of the creatures the place is made with, and each one's kind
 const WILD_SP = new Uint8Array(CR_MAX);
 
-// The creatures the cell holds now that keep a routine (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is first made, those with a routine: the others are not made here yet): those of the realm's
-// list that are in this cell and not in its cave, in the list's order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed has no roam file has no list: the place's baked
-// Loikas, as the cell was made. Their ids go to WILD_ID and their kinds to WILD_SP. Returns how many.
+// The creatures the cell holds now that keep a routine (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is
+// first made, those with a routine: the others are not made here yet): those of the realm's list that are in this cell and not in its
+// cave, in the list's order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed
+// has no roam file has no list: the place's baked Loikas, as the cell was made. Their ids go to WILD_ID and their kinds to WILD_SP.
+// Returns how many.
 function creatures_wild(r, cw) {
   let n = 0;
   if (r.n === 0) {
@@ -104,7 +110,8 @@ function creatures_wild(r, cw) {
   }
   return n;
 }
-// The explorer arrives in the place: its wild Loikas are made and stand where their routine has them at this part of day. A Loika no haunt can hold is not placed here.
+// The explorer arrives in the place: its wild Loikas are made and stand where their routine has them at this part of day. A Loika no haunt
+// can hold is not placed here.
 export function creatures_enter(g, lv) {
   const cw = lv.cw;
   sites_walkable(cw, lv);
@@ -137,8 +144,9 @@ export function creatures_enter(g, lv) {
   }
 }
 
-// A place an old save lists the creatures of: they stand as the save has them (the reference keeps a place's creatures for the whole expedition, and a place with none has none), so none is made
-// and none is left out. What a save does not hold is their doings and haunts: they are drawn here, for each of them as for a Loika made now (a Loika no haunt can hold keeps her tile and no haunt).
+// A place an old save lists the creatures of: they stand as the save has them (the reference keeps a place's creatures for the whole
+// expedition, and a place with none has none), so none is made and none is left out. What a save does not hold is their doings and haunts:
+// they are drawn here, for each of them as for a Loika made now (a Loika no haunt can hold keeps her tile and no haunt).
 function creatures_take_list(g, lv) {
   const cw = lv.cw;
   sites_walkable(cw, lv);
@@ -171,7 +179,8 @@ function haunts_saved(pl, sites, i, hs) {
   }
 }
 
-// The explorer comes into a place: the first time, its wild Loikas are made and placed, or taken up from the save's list; after that they are where he left them (the reference keeps a place's creatures for the whole expedition).
+// The explorer comes into a place: the first time, its wild Loikas are made and placed, or taken up from the save's list; after that they
+// are where he left them (the reference keeps a place's creatures for the whole expedition).
 export function creatures_arrive(g, lv) {
   if (!lv.cw || game_here(g).cr_made) return;
   if (game_here(g).cr_live) creatures_take_list(g, lv);
@@ -202,7 +211,8 @@ function take_step(g, i, x, y, dx) {
   game_cr_move(g, i, x, y, dx);
 }
 
-// A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way, never onto the tile just left until three waits have passed.
+// A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way,
+// never onto the tile just left until three waits have passed.
 function step_toward(g, lv, i, tx, ty) {
   const pl = game_here(g);
   const here = manhattan(pl.cr_x[i], pl.cr_y[i], tx, ty);
@@ -223,7 +233,9 @@ function step_toward(g, lv, i, tx, ty) {
     const x = pl.cr_x[i] + DX[d];
     const y = pl.cr_y[i] + DY[d];
     const back = pl.cr_px[i] === x && pl.cr_py[i] === y;   // the tile she left last
-    if (manhattan(x, y, tx, ty) <= here + 1 && can_stand(g, lv, i, x, y) && (!back || pl.cr_held[i] >= HELD_GREEDY)) { bx = x; by = y; bdx = DX[d]; }
+    if (manhattan(x, y, tx, ty) <= here + 1 && can_stand(g, lv, i, x, y) && (!back || pl.cr_held[i] >= HELD_GREEDY)) {
+      bx = x; by = y; bdx = DX[d];
+    }
   }
   if (bx < 0) { game_cr_held(g, i, pl.cr_held[i] + 1); return; }
   take_step(g, i, bx, by, bdx);
@@ -248,7 +260,8 @@ function path_next(g, lv, i, f) {
   return best;
 }
 
-// Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and she waits for what stands in the only way.
+// Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and
+// she waits for what stands in the only way.
 function path_step_toward(g, lv, i, tx, ty, n) {
   const pl = game_here(g);
   const w = lv.grid.w;
@@ -302,8 +315,9 @@ function creature_hears(g, i, rt, turned, step) {
   ease_step(g, i, step, habit_asleep(g, i, rt, turned), g.night.fed[pl.cr_id[i]]);
 }
 
-// Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is. Called after the clock has moved.
-// `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
+// Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is.
+// Called after the clock has moved. `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that
+// ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
 export function creatures_tick(g, lv, turned, step = NO_STEP) {
   const pl = game_here(g);
   const cw = lv.cw;

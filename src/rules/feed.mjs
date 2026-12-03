@@ -1,7 +1,8 @@
-// Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at first sight; with fruit in the hand and a named Loika in front of him at ease,
-// the check button reads "Offer fruit": she takes it from his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs).
-// Writes only through state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here. The reference's "Keep
-// still" in front of her (a hold) is not made: with no offer the button is no act.
+// Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at
+// first sight; with fruit in the hand and a named Loika in front of him at ease, the check button reads "Offer fruit": she takes it from
+// his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs). Writes only through
+// state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here. The reference's "Keep still" in front of her (a
+// hold) is not made: with no offer the button is no act.
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
@@ -26,7 +27,10 @@ export function feed_name_sight(g, realm) {
     if (!sight_has(g, pl.cr_x[i], pl.cr_y[i])) continue;
     trip_met_add(g.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
     if (pl.cr_hide[i] === 0) her_seen_put(g.her, pl.cr_id[i], g.cell, g.days);   // :3385; a hiding one is not seen
-    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) { game_count_page(g); book_met(g, realm, pl.cr_id[i]); her_met(g, realm, pl.cr_id[i]); }   // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
+    // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
+    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) {
+      game_count_page(g); book_met(g, realm, pl.cr_id[i]); her_met(g, realm, pl.cr_id[i]);
+    }
   }
 }
 
@@ -40,7 +44,8 @@ export function feed_check(g, i) {
   return CHECK_OFFER;
 }
 
-// The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the caller pays it).
+// The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the
+// caller pays it).
 export function feed_offer(g, i) {
   const id = game_here(g).cr_id[i];
   game_events_clear(g);

@@ -1,5 +1,6 @@
-// The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The reference's revealAround and sweep (what a set-out and a step lift),
-// inRange, and mapStep. Writes only through state/; reads the realm and the world of state/.
+// The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The
+// reference's revealAround and sweep (what a set-out and a step lift), inRange, and mapStep. Writes only through state/; reads the realm
+// and the world of state/.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import {
@@ -28,7 +29,8 @@ export function map_reveal_square(g, cell, r) {
   return fresh;
 }
 
-// A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The callers have spent the action's light first, so the bank has drifted.
+// A step shows the cell it ends on, and lifts the 5 x 5 square round it unless the cell is in the fog bank (the reference's sweep). The
+// callers have spent the action's light first, so the bank has drifted.
 export function map_sweep(g, cell) {
   if (weather_in_bank(g.weather, g.acts, cell) !== 0) { game_map_reveal(g, cell); return; }
   map_reveal_square(g, cell, 2);
@@ -39,7 +41,8 @@ export function map_in_range(g, cell) {
   return realm_cheb(cell, g.start_cell) <= g.range ? 1 : 0;
 }
 
-// The start map's cursor: the places a first start offers are the only ones it rests on; right and down go to the next, left and up to the one before.
+// The start map's cursor: the places a first start offers are the only ones it rests on; right and down go to the next, left and up to
+// the one before.
 export function map_cursor_move(g, realm, dir) {
   const at = realm_start_index(realm, g.cursor);
   const step = dir === 1 || dir === 3 ? 1 : -1;   // down and right
@@ -47,8 +50,9 @@ export function map_cursor_move(g, realm, dir) {
   game_set_cursor(g, realm.start_cell[to]);
 }
 
-// One arrow on the reach view: from cell to cell. A step past the Probe's reach, onto land the game does not hold, or across a side that does not open is refused with its words; a step that goes costs
-// the map step's light, lifts the square round the new cell and marks it been.
+// One arrow on the reach view: from cell to cell. A step past the Probe's reach, onto land the game does not hold, or across a side
+// that does not open is refused with its words; a step that goes costs the map step's light, lifts the square round the new cell and
+// marks it been.
 export function map_step(g, w, dir) {
   const realm = w.realm;
   game_events_clear(g);
