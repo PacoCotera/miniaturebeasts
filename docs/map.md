@@ -6,6 +6,8 @@ OWNER 2026-12-02 19:3x, shown the map proposal: "I like it. proceed." The ruling
 
 Added 2026-12-03 (rewrite-map-layers-1), read at main `2fee7cf`: step 3L, the layers, in the table of the other steps, in the save's order and in its own section near the end. OWNER 2026-12-02 21:2x: "the layers in the map should also show mibis locations: graze, sleep, kinds, etc. once we build the layers". Docs only.
 
+Added 2026-12-03 (rewrite-architect-18), read at main `f9b289e`: the section "The reach view, element by element" (what the reference's reach view draws, a row each, and the step that brings it) and three rows of the table of the other steps for what no step brought: 3W, 3T and 3E. The lead's order, bus cc19fc6d27. Docs only.
+
 OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain architecture, separation of concerns, correct comments, no hacks, no temporary shit, not overengineeried cyclomatic complexity. Ai slop abstractions and obfuscation. aim for a human maintainnable codebase. that was the intent of the rewrite".
 
 ## In short
@@ -285,6 +287,9 @@ The briefs come later. "Save" means the job is in the save chain and takes the n
 | --- | --- | --- | --- |
 | 3 | Marks by size (Loikas last seen, tracks, fruit and pods, landmarks, gates), the cursor place by place, the card under the map; the trodden line; the names in `map.bin` | Step 2. Save. The editor's words for the card. The game designer on how a sighting ages. The land chain for landmarks: the names and "?" marks come from the hold (`rewrite-land-hold-1-3`) and the join; before them a builder reads the baked `holdLandmark` | The dock work. Not another save job; not the join (it changes `map.bin`'s format and bakes again) |
 | 3L | The layers (added 2026-12-03, section "Step 3L" below): step 3's marks sorted into layers and switched by holding Call; then the mibis' layer in full (her bed, where she keeps, the kinds seen in a place) | Step 3. The lead's look at the mocks (`runs/rewrite-map-layers-1/`). The editor's words. Its second job: save, and `rewrite-save-pages-1` | The land chain, the dock work. Not step 4 or 5: one map screen, one drawer, one set of keys |
+| 3W | The weather and the reach on the map (added 2026-12-03, section "The reach view, element by element"): the storm's dark over its columns with its edges and its bolt, its heading, the cell a strike is aimed at, the skull where the Probe broke, the reach's dashed square, the Map row on the set-out's reach view, the pawn's jitter | `rewrite-map-3` (the marks' table and its drawer). A mock of the storm on the reach for the lead (rule 3). The pixel desk: the skull at 20 px. No save, no baked land data | The save chain, the land chain, the dock work. Not another job on the map screen (`rewrite-map-3b`, `-3c`, step 3L, steps 4 and 5) |
+| 3T | Told land that reads as a map (added 2026-12-03, same section): told land drawn from the land's 1 px picture through a `told` table of the tile set, so the Station's roads and rivers show before he walks; if its pair does not read, the realm's lines over the blocks, with the stairs and the destinations | Pictures first, to the lead and the owner: it changes the told land he saw in the mocks. `rewrite-map-3` (it sets the tone in the same function). The pixel desk's table. The second way: the land chain (the realm's lines) and a new format of `map.bin` | The save chain, the dock work. Not another job on `render/mapanswer.mjs` or the map screen; the second way not beside the join |
+| 3E | The Probe's other readings (added 2026-12-03, same section): Energy found (the bolt; hollow for a warm stone), the slow beat, the dew's prints, the corner marks on a find the sweep has just shown; the bottom line's words for the marks | Step 3 whole (`rewrite-map-3b`'s `rules/tracks.mjs` and its fields). An architect's brief first: what is derived and what is saved. Save (planned: one byte a place). The pixel desk: the bolt, the hollow bolt and the beat at 20 px | The land chain, the dock work. Not another save job; not another job on the map screen |
 | 4 | One target; the band's arrow; the way through places he knows and its price in light; way back; the edge cue in place of the glints | Step 3. Save (6 bytes). The editor's words; the UI desk's band | The land chain, the dock work |
 | 5 | His own marks: eight, four shapes, dropped at the close size | Step 3. Save (40 bytes); the converter carries the reference's pins | Step 4 only if the save chain lets one follow the other: they share `rules/map.mjs` and the map screen, so I would run them in order |
 | 6 | Go there: across places already walked, 10 light a crossing | Step 4 (it walks the way's own search). The game designer: light only, or time against the storm too. No save field of its own | The land chain, the dock work, step 5 |
@@ -294,7 +299,109 @@ The briefs come later. "Save" means the job is in the save chain and takes the n
 - **Step 3L sits between 3 and 4** because it sorts the marks step 3 draws and takes a key before step 4 hands out the last free ones. Its first job touches no save; its second is one more link of the save chain.
 - **Steps 3, 4 and 5 are a chain in the save chain.** The dock work and the land chain's last eight jobs run beside all three, the join excepted.
 - **Step 3 is the one that meets the land chain:** the landmark names are the maker's. If it starts before the join, it bakes from today's places and the join bakes the maps again.
-- **Rule 3 (pictures before a build) is met by the proposal's mocks** for every step; each step still ends on stills beside them.
+- **Rule 3 (pictures before a build) is met by the proposal's mocks** for every step; each step still ends on stills beside them. Not for 3W and 3T: the mocks show the storm on the start map only (mock-7) and told land as plain blocks, so each of the two starts on a picture.
+- **Steps 3W, 3T and 3E are what no step brought** of the reference's reach view; the section below says which element each brings and the order I propose. None is queued and none has a brief.
+
+## The reach view, element by element
+
+Added 2026-12-03 (rewrite-architect-18). The lead's order, bus cc19fc6d27: "list each thing the reference's reach view shows and name the map step that brings it; anything no step brings is a gap to add."
+
+The reference's reach view is `drawReachView` (`index.html` at f901589, `:5215` to `:5280`) with what it calls: `paintLand` (`src/render/landpaint.mjs`), `cellMark` (`src/render/map-paint.mjs`), `drawEdgeMarks` (`:5290` to `:5379`), `mapSigns` (`:5114` to `:5133`), `signSprite` (`src/render/map-signs.mjs`) and `drawInset` (`:5380`). A line number below is `index.html`'s; a file name is under the reference's `prototypes/exploration/`. The pair is `runs/rewrite-screens-map-lines-1/pairs/reach-reach-view.png`.
+
+**Why the pair's right side is flat tones.** The reference paints whole every cell its sweep has shown (`S.seen.rev`: the nine round him at the set-out), with the roads, rivers and cliff lines over it. The rewrite, by the proposal's 2.2, draws full colour only where he has been in or a tile is lifted, so at the set-out all 25 places are told: 16 flat blocks a place, dimmed. Where he has walked, the rewrite's picture already holds what the reference draws as lines: the road's sand, the stream, the ford, rock and the cliff's face are the land's own pixels at 3 px a tile (`runs/rewrite-map-layers-1/mock-reach-land.png`, a save with the reach walked). So what the pair lacks is on told land and in the marks, not in seen land.
+
+"Built" names the step that built it. "NO STEP" is a thing no row of the steps table brought; the arrow names the step it goes to (the gaps table below). The reference's reach view draws no rain, no fog bank and no night veil: those are its full map's (`drawMap` `:5439` to `:5473`).
+
+| # | The reference draws | Its code | The rewrite now | The step |
+| --- | --- | --- | --- | --- |
+| | **The land** | | | |
+| 1 | The view's ground, ink | `:5219` | The map's dark: ink with the night's dots (`render/mapland.mjs` `mapland_dark_fill`) | Built (step 1) |
+| 2 | The land, a block of 18 px at a time (4 x 4 a place): meadow, wood, rock, beach, water and deep sea, each the art desk's seamless map tile. The lead's "stones" are the rock tile's own pebbles | `landpaint.mjs:54` to `:56` | Seen land: the place's own picture (`render/mapland.mjs`). Told land: the survey's block in one flat colour through `veil` (`render/mapanswer.mjs` `answer_survey`) | Built (step 1), different on purpose. What told land lacks is rows 10 to 15 |
+| 3 | Raised land one step lighter | `landpaint.mjs:62` | No lighter tone: the picture is the walk's, which the reference does not tint either (`:5148`); the cliff's face shows the step | Built (step 1), different on purpose |
+| 4 | The coast: beach, shallows and deep sea along the shore's line | `landpaint.mjs:58` to `:61` | In the picture where seen; the block's colour where told | Built (step 1) |
+| 5 | Land not shown yet: ink with the night's dots, and the signed soft edge onto shown land | `landpaint.mjs:49`, `:81` to `:86` | Told land in dim blocks; the dark only off the land; the soft seen edge (`MAPFILE_EDGE`, the `fade` table) | Built (steps 1 and 2), different on purpose |
+| 6 | A place's three states: never been in (a step darker, dotted), been in (light dots), explored (clear) | `landpaint.mjs:75` to `:77`, `cellFog` `:1532` | Two states, seen and told. A place explored (60 %) does not show on the map | NO STEP → step 4. The proposal's answer is the card's share ("Pond · 22% seen"), which `rewrite-map-3c` leaves out: no words are ruled |
+| 7 | The storm's dark over the columns it covers | `landpaint.mjs:76`, `stormCovers` `:1634` | Nothing. The band is kept (`state/weather.mjs` `weather_covers`) | NO STEP → 3W |
+| | **A place's own mark** | | | |
+| 8 | A landmark's mark at its spot once he has been in the place: a slate silhouette, full colour once explored; one picture a kind (windstep, hollow tree, split stone, reed pool) | `map-paint.mjs:18` to `:26`, `:5225` | Nothing | Step 3 (`rewrite-map-3`): "a landmark on its tile ... the "?" piece until he has found it, then the found piece". One piece for every kind, and told before he has been there: the proposal's 2.1 |
+| | **The strike** | | | |
+| 9 | The cell a strike is aimed at, a turn ahead: yellow dots over the cell and the bolt | `:5228` to `:5233` | Nothing. Kept: the map's warned strike and the stray (`state/strike.mjs`) | NO STEP → 3W |
+| | **The edge marks** | | | |
+| 10 | Cliffs: one ink pixel along every block edge between two levels | `:5328` to `:5333` | Seen: the cliff's own tiles in the picture. Told: nothing; the keep list's rim row waits for the pixel desk's colours ("The pixel desk's work", above) | Seen: built (step 1). Told: NO STEP → 3T |
+| 11 | Stairs: the ramp piece at the stair's port; it blinks when a refused step names it | `:5324` to `:5334`, `:5288` | Seen: the stair's tiles in the picture. No mark, no blink | NO STEP → 3T, its second way only (the ramps are the realm's) |
+| 12 | Roads: the realm's trails, orange lines 2 px wide | `:5339` to `:5340` | Seen: the road's sand in the picture (the keep list, colours 136 and 141). Told: nothing | Seen: built (step 1). Told: NO STEP → 3T |
+| 13 | Rivers: the realm's streams, sky-blue lines 2 px wide | `:5339` to `:5340` | Seen: the water's tiles in the picture. Told: only where water is a block's commonest colour | Seen: built (step 1). Told: NO STEP → 3T |
+| 14 | Bridges (a bark-rimmed plank) and fords (three pale dots) | `:5341` to `:5344` | Seen: in the picture (the ford's sand is kept). Told: nothing | Seen: built (step 1). Told: NO STEP → 3T |
+| 15 | A destination's ring in its cell's upper left once the cell is shown (a pass, falls, a spring, a ford, a bridge and others), coloured by kind | `:5346` to `:5348` | Nothing. The Probe's page has the ring's sign tile (`tile_ring`) | NO STEP → 3T, its second way only |
+| 16 | Scree and earth banks on a cell's side, muddy water in it; the pin a refused step leaves there | `drawSoftMarks` `:5357` to `:5374`, `addPin` `:2687` | Nothing. The side codes 7, 8, 9 are loaded (`state/stones.mjs` `sides`) | Step 3 (`rewrite-map-3`): "a gate on the middle of its side at the reach and the close size", once learned |
+| 17 | The partner's ring: gold dots over the cells one ring past the reach | `:5376` to `:5378` | Nothing: no partner walks along | NO STEP, none proposed: it comes with the partner, not with the map |
+| | **The signs** (up to four a cell, at 2x at the first tier, faded when a turn old) | `mapSigns` `:5114`, drawn `:5237` to `:5245` | | |
+| 18 | Tracks: two paws where the Probe read three or more creatures | `cellSigns` `:1428`, `:5128` | Nothing | Step 3 (`rewrite-map-3b`): `rules/tracks.mjs`, the tracks piece in the place's mark row |
+| 19 | Paws in a kind's colour where a herd of a kind he knows stands now | `:5129` to `:5130` | Nothing | NO STEP, none proposed: it reads where creatures are now, which no layer does (step 3L's rule) |
+| 20 | The dew's prints, turned toward the dew, on his own cell | `:5118` | Nothing on the map. Reading prints is built (`rules/prints.mjs`) | NO STEP → 3E |
+| 21 | The slow beat: a pod not found yet | `cellSigns` `:1433`, `:5127` | Nothing on the map. The walk's "Face the beat" reads the hidden pods | NO STEP → 3E |
+| 22 | The bolt: Energy found (a charged stone on a seen tile, kept until taken) or a charge the Probe read; hollow for a warm stone | `:5124`, `:5127`, `foundEnergy` `:1593` | Nothing | NO STEP → 3E. The layers' table counts "energy" among the finds and no brief draws it |
+| 23 | A pod seen and left behind | `:5125` | Nothing | Step 3 (`rewrite-map-3`): "a pod on its tile at the reach" |
+| 24 | The skull where the Probe broke | `:5121` | Kept and cleared, not drawn (`state/strike.mjs` `strike_skull_at`) | NO STEP → 3W |
+| 25 | His own pin (1 Energy) | `:5119`, `:1917` | Nothing | Step 5: "His own marks: eight, four shapes"; the converter carries the pins |
+| 26 | A beacon, lit or not | `:5122` | Nothing, and no beacon rule | NO STEP, none proposed: seed 61's 320 places hold no beacon |
+| 27 | The burrow's gate and the deep sign | `:5120`, `:5127` | Nothing | None to build: the land's generator sets no gate, mouth or deep cell (`src/gen7/region.mjs:153`) |
+| | **Him, the flag and the frame** | | | |
+| 28 | The flag on the start's cell at 2x; at the upper left on his own cell | `:5246` to `:5247` | The 20 px flag piece on the flag's tile (`render/map.mjs` `flag_draw`) | Built (step 1) |
+| 29 | The storm's heading: an arrow at the band's leading edge | `:5250` | Nothing | NO STEP → 3W |
+| 30 | Him: the walk's own pawn at 2x, facing his way (a small pawn at the second tier) | `:5252` to `:5255` | The pawn in the middle of his place (`pawn_draw`) | Built (step 1) |
+| 31 | The pawn jitters when a step is refused | `:5254` | The bump is kept (`fx.bump_at`); the map's pawn does not read it | NO STEP → 3W |
+| 32 | Orange corner marks on his cell | `:5256` to `:5259` | The same (`brackets_draw`) | Built (step 1) |
+| 33 | A soft dark rim inside the reach's square | `:5260` to `:5265` | Nothing | NO STEP → 3W, as the proposal's dashed square (mocks 1 and 3), which no step's row has |
+| 34 | Corner marks for about a second on a cell the sweep has just shown that holds a sign or a landmark, with a line in the message | `:5266`, `sweep` `:1680` | Nothing | NO STEP → 3E |
+| 35 | Amber dashes round the square while look around is held | `:5268` | Nothing | None to build: look around is held only in a place (`peekable` `:7802`), so the reach view never draws them |
+| | **The band under the map** | | | |
+| 36 | The place he stands in: "Meadow · explored · 1 pod waits there" | `bandCell` `:1538`, `:5277` | The bottom line says the place and "explored" (`ui/lines-map.mjs`); not the pod or the count to take | NO STEP → 3E |
+| 37 | The flag and "End expedition here", or the way home | `:5278`, `sendHint` `:781` | Back's label says "End expedition"; no way home | Step 4: "way back" |
+| 38 | A note, in an amber box at the band's left | `:5272` to `:5274` | The message box, centred over the bottom line (`ui/screen.mjs`) | Built (`rewrite-screens-map-lines-1`), placed differently |
+| 39 | The strip, the lead's "side strip": the whole land at 6 px a place (96 x 120): shown places faded, places been in full, the rest night; the storm's two dashed edges; his pins; skulls; the reach's amber frame; him, a blinking dot | `drawInset` `:5380` to `:5394` | Nothing. The top bar's corner is his place, not the land | NO STEP → 3W. The proposal has no strip (the whole land is one of the map's sizes), but the set-out's reach view cannot open that size: the Map row is offered in a place only |
+| | **The screen round it** | | | |
+| 40 | The top bar's reach grid, a dot a place of the reach | `drawReachGrid` `:6079` | The corner map | Built (step 2), different on purpose |
+| 41 | The goal line under the top bar | `drawGoalBand` `:6169` | The same | Built |
+| 42 | The bottom line's words for what the cell he faces holds: its signs ("bolt", "tracks"), stairs, scree, a bank, a landmark's name, "N to take" | `mapContext` `:7445` | "<here> · Ahead: <land>", and "cliff" by the rewrite's own rule | NO STEP → 3E for the signs' words, the name and the count; 3T's second way for the stairs and the realm's cliff |
+| 43 | A sign met for the first time says its line once | `noteSigns` `:7491`, `noteMapMarks` `:7482` | Only the flag's and the fruit's are spent (`docs/differences.md`) | NO STEP → the job that draws a mark spends its once-flag: 3E (the bolt, the beat), 3T (the ring, the trail) |
+
+43 rows. 11 are built; 6 come with a step that has its row (step 3: rows 8, 16, 18, 23; step 4: row 37; step 5: row 25); 24 say NO STEP; 2 are never drawn on this land or this screen (27, 35: none to build). Of the 24, three propose nothing (17 a partner's, 19 a rule the layers refuse, 26 no beacon on the land) and 21 are gaps to add. Four of the 21 (rows 10, 12, 13, 14) are built for seen land and lack only told land.
+
+### The gaps, by the step they go to
+
+| Step | Rows | Size | What it needs | Not beside |
+| --- | --- | --- | --- | --- |
+| 3W, new | 7, 9, 24, 29, 31, 33, 39 | M | No save field and no baked land data: the band, the aimed strike, the skulls and the bump are in the game's record already. The bolt is baked (`baked/weather-art.json`). The heading's arrow may be the desk's signed `arrow_E_20` and `arrow_W_20` (made for step 4's target). From the pixel desk, signed: the skull at 20 px (the Probe's page has it at 40 px, `tile_skull`). A mock for the lead first | Any job on the map screen or its drawer: `rewrite-map-3`, `-3b`, `-3c`, `rewrite-map-layers-2`, steps 4 and 5 |
+| 3T, new | 10, 11, 12, 13, 14, 15, part of 42 and 43 | S the first way, L the second | The first way: nothing new in `map.bin`; one `told` table in the tile set from the pixel desk; 672 more bytes while drawing. The second way: the realm's trails, streams, bridges, fords, destinations and stairs a place, in `realm.json` (from the reference's sector today, as `parity/bake-realm.mjs` reads its blocks; from the port's `src/land/roads*.mjs` and `streams*.mjs` after the join), a new format of `map.bin`, a line drawer, the ring's and the stair's pieces | A job on `render/mapanswer.mjs` or the map screen. The second way: not beside the join, nor beside `rewrite-map-3` (it bakes format 2) |
+| 3E, new | 20, 21, 22, 34, 36, part of 42 and 43 | M | An architect's brief first. Energy found is derived for the nine places the game holds (a stone on a seen tile that holds a charge or is warm); a far place's stones are the baked ones as made (`docs/differences.md`, the stones' lines), so a far bolt and the Probe's readings (the beat, a charge) need a field: planned one byte a place beside `pl_tracks`, the converter from `map.signs{}.b` and `.k`. From the pixel desk, signed: the bolt, the hollow bolt and the beat at 20 px | Another save job; a job on the map screen |
+| 4, joined | 6 | XS more | The editor's line for the share of a place seen, with the way's price that step 4 already asks the editor for | as step 4 |
+
+**3W in one line each.** The storm on the reach and on the whole land: the covered columns a step darker (the tile set has a `storm` table), the band's two edges dashed, the bolt at its top (mock-7), the heading's arrow at its leading edge. The cell a strike is aimed at: the yellow dots and the bolt. The skull's piece on its place. The reach's dashed square at both sizes. The Map row on the set-out's reach view, opening at the whole land: with the storm's column and the dashed square on it, the whole land says what the strip said, larger, and the reference's own menu has "Full map" there. The pawn's jitter on the map. The storm, the strike and the skull belong to "the map itself" in step 3L's groups: never switched.
+
+**3T: two ways, and a pair decides.**
+
+1. **Told land from the 1 px picture.** `map.bin` already holds every place at 1 px a tile, and at that level the baker's keep list holds the road's and the ford's sand. Told land is drawn from it, enlarged to the size, where it draws the 16 blocks today: roads, streams, rock, wood and the cliff's face then show on told land, dim, with no new byte in the file. One function changes (`answer_survey`).
+2. **The realm's lines over the blocks,** as the reference draws them: trails and streams as dim lines, bridges, fords, the destinations' rings and the stairs as pieces. It needs the land chain's data, a new format and a line drawer (the gaps table).
+
+- **Measured, the tables only** (throw-away script, the tile set's tables and the walk palette): through `veil` the road's sand (136, 141) becomes 51 and 174 (brightness 78 and 100), apart from grass (102, at 68) and water (158, at 58). Through `veil` then `dark`, the tone `rewrite-map-3` builds, both sands and the meadow become one colour (160), and water (2, at 41) is 4 points from grass (154, at 45). So the first way needs its own table: one `told` table in the tile set, made by the pixel desk so that sand and water keep a colour of their own, in place of the two tables chained. It is one lookup where there are two.
+- **Both ways change the told land the owner saw** in mocks 1, 3 and 7 ("coarse dim blocks ... the land's rough shape and nothing else", proposal 2.2). So pictures go first, to the lead and then to him (rule 3): the set-out's reach on seed 61 beside the reference's, told land each way.
+- **My recommendation: the first way.** It is a tenth of the work, waits for nothing in the land chain, and keeps one source for the map's land (the place's own pixels). It does not bring rows 11 and 15 (a stair's mark, a destination's ring): they stay gaps until someone asks for the second way.
+
+### The order I propose
+
+What makes the reach view read as the reference's, in the order he would feel it, against what each waits for:
+
+| Order | What | Why here |
+| --- | --- | --- |
+| 1 | Step 3 as queued: `rewrite-map-3`, `-3b`, `-3c` | The marks the pair lacks most are already in it: tracks, landmarks, gates, pods, fruit, the trodden line |
+| at once, beside 1 | 3T's pictures (a mock job, nothing under `src/`) | The flat first screen is the largest thing in the pair, and its fix needs his yes before a build |
+| 2 | 3W | The storm is a danger he cannot see on any map today. No save: it runs when the map screen is free, after `rewrite-map-3` if the save chain keeps `-3b` waiting, else after `-3c` |
+| 3 | 3T, the way the pictures chose | After `rewrite-map-3` (the same function, and its format 2) |
+| 4 | `rewrite-map-layers-2`, then 3E | 3E is a save job after `-3b`; its marks take a group of step 3L's switch (the bolt and the beat are finds) |
+| 5 | Steps 4 to 7 as they stand, step 4 with row 6 | |
+
+After order 3 the set-out's reach view holds everything in the lead's list but the bolt; after order 4, the bolt.
 
 ## Step 3L: the layers
 
@@ -356,6 +463,8 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 **Order:** `rewrite-map-layers-2` after step 3 has reported, before step 4. `rewrite-map-layers-3` after `rewrite-save-pages-1` (it reads `seen_*`) and after `-2`, one save job at a time; it may run after step 4 or 5 if the save chain is busy, because it takes no key.
 
 ## Not verified
+
+- The reach view, element by element: the list is from reading the reference's draw code and one pair, not from running the reference. Not read: `dewDir` (row 20), `softMarkPB` and `wadeMarkPB` (row 16), `sendWay` (row 37), the sector's maker (`sectorOf`: what a line's points and a destination's kinds are). Not measured: any picture of told land drawn the first way (the tone's numbers are the tables', not a still's); how many 1 px pixels of a seed are the road's sand; 3W's, 3T's and 3E's sizes (my estimate, no brief yet); beacons on the 47 other seeds (seed 61 has none).
 
 - Step 3L: the hold of Call on a real key (the browser's hold is the only one built); the bytes are planned, not measured; whether a Loika's haunts and bed are always in one place (the second job reads the reference and keeps a place a row if not).
 
