@@ -1,14 +1,19 @@
 // What the peek marks in the place in play (the reference's drawLookAround: leftItemsAll kept to pods, slabs and fruit, sorted by row): each thing still to take that is in sight, as its mark and its tile.
 // A pod lying where it can be reached, a bush that shows fruit. (A slab's leftovers are listed by the reference too, but its mark is an empty slot: nothing is drawn.) Writes nothing in the game; the record is the caller's.
 import { FEAT_MAX, FEAT_BUSH } from '../data/walk.mjs';
-import { WORLD_POD_MAX } from '../data/hold.mjs';
-import { LOOK_MARK_POD, LOOK_MARK_FRUIT } from '../data/look.mjs';
+import { WORLD_POD_MAX, GROUND_CAVE } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
+import { LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_WARM, LOOK_MARK_DEW, LOOK_MARK_TUFT, LOOK_MARK_STRIKE } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
+import { stone_charge, stone_warm, cup_full } from '../state/read-pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
+import { marks_check_a } from './marks.mjs';
+
+const LOOK_MARK_NONE = -1;
 
 export function peek_new() {
-  const room = FEAT_MAX + WORLD_POD_MAX;
+  const room = FEAT_MAX + WORLD_POD_MAX + PIECE_TUFT_MAX;
   return { n: 0, mark: new Uint8Array(room), x: new Uint8Array(room), y: new Uint8Array(room) };
 }
 
@@ -27,14 +32,41 @@ function peek_add(out, mark, x, y) {
   out.n += 1;
 }
 
-// out: the record of peek_new, filled again. The pods come first in the reference's list, then the bushes in the place's order; a row's order is that order.
+// Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's `see` of leftItemsAll).
+function peek_sees(g, lv, x, y) {
+  return seen_is_seen(g, lv, x, y) === 1 && finds_reachable_near(lv, x, y) === 1;
+}
+
+// The mark of the set piece `s` of the level's list, or LOOK_MARK_NONE: a stone holding a storm charge or warm this turn, a full cup, a strike mark a press could read now (the reference's leftItemsAll).
+function piece_mark(g, lv, s) {
+  const p = game_here(g).piece;
+  const k = lv.feat_kind[s];
+  if (k === FEAT_STONE) {
+    if (stone_charge(lv, p, s) > 0) return LOOK_MARK_CHARGE;
+    return stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
+  }
+  if (k === FEAT_CUP) return cup_full(lv, p, s) ? LOOK_MARK_DEW : LOOK_MARK_NONE;
+  if (k === FEAT_MARK) return marks_check_a(g, lv, s) > 0 ? LOOK_MARK_STRIKE : LOOK_MARK_NONE;   // unfaded, unread, and what it gives fits the hold
+  return LOOK_MARK_NONE;
+}
+
+// out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order (a bush with fruit, a stone, a cup, a strike mark), then the tufts; a row's order is that order.
+// A cave's pieces are not drawn (the reference draws the cave's from other files).
 export function peek_fill(out, g, lv) {
   const pl = game_here(g);
   out.n = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i]) && finds_reachable_near(lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
+    if (pl.pod.hid[i] === 0 && peek_sees(g, lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
   }
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) peek_add(out, LOOK_MARK_FRUIT, lv.feat_x[s], lv.feat_y[s]);
+    if (lv.feat_kind[s] === FEAT_BUSH) {
+      if (finds_fruit_in_sight(g, lv, s)) peek_add(out, LOOK_MARK_FRUIT, lv.feat_x[s], lv.feat_y[s]);
+      continue;
+    }
+    const mark = lv.ground === GROUND_CAVE ? LOOK_MARK_NONE : piece_mark(g, lv, s);
+    if (mark !== LOOK_MARK_NONE && peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s])) peek_add(out, mark, lv.feat_x[s], lv.feat_y[s]);
+  }
+  for (let i = 0; i < pl.piece.tuft_n && lv.ground !== GROUND_CAVE; i++) {
+    if (peek_sees(g, lv, pl.piece.tuft_x[i], pl.piece.tuft_y[i])) peek_add(out, LOOK_MARK_TUFT, pl.piece.tuft_x[i], pl.piece.tuft_y[i]);
   }
 }

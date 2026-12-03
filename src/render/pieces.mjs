@@ -98,6 +98,11 @@ export function piece_draw(view, art, sc, cam, s, lut) {
 
 const hash_xy = (x, y, tag) => pagehash_end(pagehash_int(pagehash_int(pagehash_int(pagehash_start(), x), y), tag));
 
+// Does the strike mark on tile (tx, ty) lie as its mirror? Its place says, in the walk and in the peek alike.
+export function mark_mirrored(tx, ty) {
+  return hash_xy(tx, ty, PIECE_MARK_FLIP_TAG) % 2 === 1;
+}
+
 // Strike mark `s` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one shows its two frames, shifted by its place; glass lies in an unread mark.
 export function mark_draw(view, art, sc, cam, s, lut) {
   const p = game_here(sc.g).piece;
@@ -108,7 +113,7 @@ export function mark_draw(view, art, sc, cam, s, lut) {
   const read = mark_read(p, s);
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + ((TILE - pic.w) >> 1), y + ((TILE - pic.h) >> 1), pic.pixels, 0, pic.w, pic.h, hash_xy(tx, ty, PIECE_MARK_FLIP_TAG) % 2 === 1, null, lut);
+  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + ((TILE - pic.w) >> 1), y + ((TILE - pic.h) >> 1), pic.pixels, 0, pic.w, pic.h, mark_mirrored(tx, ty), null, lut);
   if (sc.lv.feat_glass[s] === 0 || read) return;
   const sh = art.shard;
   blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + ((TILE - sh.w) >> 1), y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY, sh.pixels, 0, sh.w, sh.h, false, null, lut);

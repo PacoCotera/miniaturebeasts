@@ -3,11 +3,16 @@
 export const LOOK_MARK_YOU = 0;
 export const LOOK_MARK_POD = 1;
 export const LOOK_MARK_FRUIT = 2;
-export const LOOK_MARKS = 3;
-export const LOOK_MARK_W = [24, 26, 26];
-export const LOOK_MARK_H = [30, 26, 26];
-export const LOOK_MARK_AX = [12, 11, 11];
-export const LOOK_MARK_AY = [30, 25, 25];
+export const LOOK_MARK_CHARGE = 3;     // a charged stone
+export const LOOK_MARK_WARM = 4;       // a warm stone
+export const LOOK_MARK_DEW = 5;        // a full dew cup
+export const LOOK_MARK_TUFT = 6;       // a tuft lying on the ground
+export const LOOK_MARKS = 7;
+export const LOOK_MARK_STRIKE = 7;     // an unread strike mark: not one of the look art's marks, the peek lays the walk's own unread mark picture (art/props) on its tile's middle
+export const LOOK_MARK_W = [24, 26, 26, 26, 26, 26, 26];
+export const LOOK_MARK_H = [30, 26, 26, 26, 26, 26, 26];
+export const LOOK_MARK_AX = [12, 11, 11, 11, 11, 11, 11];
+export const LOOK_MARK_AY = [30, 25, 25, 25, 25, 25, 25];
 
 // The dark's soft edge pieces the peek lays (the art desk's art/props/fog-edge-*): three strips of the look-around, each 24 deep and 72 long, and the map's corners, 26 px square.
 export const FOG_RUNS = 3;

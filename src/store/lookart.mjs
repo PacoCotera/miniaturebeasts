@@ -12,7 +12,7 @@ export const LOOKART_ERR_WIND = 3;
 export const LOOKART_ERR_FOG = 4;
 export const LOOKART_NOTHING = 256;
 
-const MARK_NAMES = ['you', 'pod', 'fruit'];   // in the order of data/look.mjs LOOK_MARK_*
+const MARK_NAMES = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'];   // in the order of data/look.mjs LOOK_MARK_*
 
 // The marks of the file into out.mark (a Uint16Array of palette numbers each) and out.mark_w / mark_h; false when one is not the size the view lays it at.
 function marks_read(rec, out) {

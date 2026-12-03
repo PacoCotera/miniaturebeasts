@@ -6,7 +6,9 @@
 import {
   VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_W, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, BUSH_W, BUSH_H,
 } from '../data/walk.mjs';
-import { LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
+import { mark_mirrored } from './pieces.mjs';
+import { blit_raw } from './blit.mjs';
+import { LOOK_MARK_STRIKE, LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
@@ -157,6 +159,14 @@ function mark_stand(view, look, which, x0, y0, Tp, tx, ty) {
   mark_blit(view, look, which, x0 + tx * Tp + (Tp >> 1) - LOOK_MARK_AX[which], y0 + ty * Tp + Tp - LOOK_MARK_AY[which]);
 }
 
+// An unread strike mark on tile (tx, ty) of the place whose corner is (x0, y0): the walk's own picture of it (its first frame, as the reference draws it standing still), 1:1, centred on the tile's middle, mirrored as in the walk.
+function strike_stand(view, pieces, x0, y0, Tp, tx, ty) {
+  const pic = pieces.mark_unread[0];
+  const cx = x0 + tx * Tp + (Tp >> 1);
+  const cy = y0 + ty * Tp + (Tp >> 1);
+  blit_raw(view, VIEW_W, VIEW_H, 0, 0, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), pic.pixels, 0, pic.w, pic.h, mark_mirrored(tx, ty), null, null);
+}
+
 // A bush with fruit drawn small, by nearest pixel (the reference's blitScaled: a canvas drawImage at Tp / 48 with smoothing off): its picture's size rounded, each pixel read at the middle of the one it covers.
 function bush_small(view, pic, x, y, Tp) {
   const dw = Math.max(1, Math.round(BUSH_W * Tp / TILE));
@@ -181,8 +191,8 @@ function bushes_small(view, g, art, lv, cell, x0, y0, Tp) {
 }
 
 // Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the baked places of the eight cells round it, each half in view. held: the world record
-// (store/set.mjs), places: the baked places by slot, set: the tile set, realm: the realm's colours, art: the walk art (the bushes), look: the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs).
-export function peek_draw(view, g, held, places, set, realm, art, look, items) {
+// (store/set.mjs), places: the baked places by slot, set: the tile set, realm: the realm's colours, art: the walk art (the bushes), look: the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs), pieces: the stones' art (store/piecesart.mjs, the strike mark's picture).
+export function peek_draw(view, g, held, places, set, realm, art, look, items, pieces) {
   const slot = world_slot(held, g.cell);
   const lv = held.lv[slot];
   const Tp = peek_tile(places[slot]);
@@ -199,6 +209,9 @@ export function peek_draw(view, g, held, places, set, realm, art, look, items) {
   }
   peekedge_draw(view, dark, look.fog, x0, y0, lv.grid.w * Tp, lv.grid.h * Tp, realm.col_night, realm.col_ink);
   bushes_small(view, g, art, lv, slot, x0, y0, Tp);
-  for (let i = 0; i < items.n; i++) mark_stand(view, look, items.mark[i], x0, y0, Tp, items.x[i], items.y[i]);
+  for (let i = 0; i < items.n; i++) {
+    if (items.mark[i] === LOOK_MARK_STRIKE) strike_stand(view, pieces, x0, y0, Tp, items.x[i], items.y[i]);
+    else mark_stand(view, look, items.mark[i], x0, y0, Tp, items.x[i], items.y[i]);
+  }
   mark_stand(view, look, LOOK_MARK_YOU, x0, y0, Tp, g.x, g.y);
 }

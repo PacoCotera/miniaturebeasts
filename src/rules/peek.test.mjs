@@ -6,7 +6,8 @@ import { call_press } from './call.mjs';
 import { game_new, game_set_pos, game_set_bare, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
-import { LOOK_MARK_POD, LOOK_MARK_FRUIT } from '../data/look.mjs';
+import { piece_tuft_load } from '../state/pieces.mjs';
+import { LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_DEW, LOOK_MARK_TUFT } from '../data/look.mjs';
 import { GROUND_MEADOW, HOW_GROUND } from '../data/hold.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -27,6 +28,19 @@ test('nothing is marked under the veil, and a Call shows the fruit and the pod i
   call_press(g, lv);
   peek_fill(out, g, lv);
   assert.deepEqual(marks(out), [[LOOK_MARK_FRUIT, 13, 12], [LOOK_MARK_POD, 16, 13], [LOOK_MARK_FRUIT, 18, 14]]);
+});
+
+test('a charged stone, a full cup and a tuft in sight are marked in their row; an empty cup is not', () => {
+  const lv = field(30, 30, [
+    { id: 'k0', kind: 'k', x: 17, y: 15, ch: 2 }, { id: 'u0', kind: 'u', x: 13, y: 13, full: true }, { id: 'u1', kind: 'u', x: 14, y: 14, full: false },
+  ]);
+  const g = game_new();
+  game_set_pos(g, 15, 16);
+  piece_tuft_load(game_here(g).piece, 16, 17, 0);
+  call_press(g, lv);
+  const out = peek_new();
+  peek_fill(out, g, lv);
+  assert.deepEqual(marks(out), [[LOOK_MARK_DEW, 13, 13], [LOOK_MARK_CHARGE, 17, 15], [LOOK_MARK_TUFT, 16, 17]]);
 });
 
 test('a bush with no fruit left is not marked', () => {
