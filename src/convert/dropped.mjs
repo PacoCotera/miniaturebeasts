@@ -75,10 +75,7 @@ export const DROPPED = [
   ['wid', 9, 'the world id that ties the save to the Station\'s part: step 9 (the dock)'],
   ['st', 9, 'the Station\'s part of the shared save: untouched, it stays the Station\'s (step 9)'],
   ['resetFrom', ON_PURPOSE, 'which version a reset came from'],
-  ['dockSeen', 9, 'the dock count the Companion has taken: step 9'],
   ['hold', ON_PURPOSE, 'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'],
-  ['retSeen', 9, 'returns the Station has handed over: step 9'],
-  ['carryRefused', 9, 'carry requests the Station refused: step 9'],
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
 
@@ -101,7 +98,6 @@ export const DROPPED = [
   ['mibis[].bondCare', 6, 'a mibi\'s care at its bond: step 6'],
   ['mibis[].grownTurn', 6, 'the turn a mibi grew: step 6'],
   ['mibis[].habitsDone', 6, 'a mibi\'s habits done: step 6'],
-  ['mibis[].released', 9, 'a mibi the Station released: step 9'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
   ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys and the sleep habit\'s (carried: the night closes the fed Loikas, the sleep record stops her habit): the calm and shake habits and the sightings paid are dropped, step 6'],
@@ -136,7 +132,6 @@ export const DROPPED = [
   ['exp.nightNews', 6, 'what the night changed, for the morning: step 6'],
   ['exp.placeTier', 3, 'the tier of the place: step 3'],
   ['exp.supAt', ON_PURPOSE, 'the action each supply kind was last taken at: written at :2955 and read nowhere'],
-  ['exp.met', 5, 'kinds met this expedition: step 5'],
   ['exp.newMet', 5, 'kinds first met this expedition: step 5'],
   ['exp.pg0', 7, 'the count of her book\'s pages at set-out, for the tally (:7046): step 7'],
   ['exp.tripPlaces', 7, 'the places of the trip, for the tally: step 7'],
@@ -183,7 +178,6 @@ export const DROPPED = [
   ['exp.offerHold', 6, 'the creature he is offering fruit to, keeping still: step 6 (feeding)'],
   ['beatSaid', ON_PURPOSE, 'which acts\' lines were spent for the day: screen state'],
   ['resetSeen', ON_PURPOSE, 'the release-reset notice was shown: screen state'],
-  ['mibis[].since', 9, 'the real time a mibi arrived, kept for the Station\'s care: step 9'],
 
   // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
   ['regions[].map.pods (no tile to lie on yet)', 4, 'a returned pod that waits for its first visit to the place (x -1): the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'],

@@ -216,7 +216,7 @@ function independent(old) {
   return { rows, bare, live, fr };
 }
 
-const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'habits', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
+const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {
   assert.ok(REAL.length >= 3, 'the pack\'s saves were not found at ' + PACK + ' (set MB_SAVES)');

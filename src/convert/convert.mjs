@@ -13,13 +13,14 @@ import { conv_strike, conv_skulls } from './convert_strike.mjs';
 import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 import { conv_day_hab, conv_habits } from './convert_day.mjs';
+import { conv_dock } from './convert_dock.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits'];
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen', 'retSeen', 'carryRefused'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -102,10 +103,12 @@ function conv_mibis(sc, rec, s) {
     rec.mibi_sp[i] = scan_int(sc, m.sp, 0, 255, 0);
     rec.mibi_born[i] = scan_int(sc, m.born, 0, I32_MAX, 0);
     rec.mibi_bonded[i] = m.bonded ? 1 : 0;
+    rec.mibi_since[i] = Math.floor(scan_int(sc, m.since, 0, BIG, 0) / 1000);   // real seconds: the Station's care clock (platform/station-old-in.mjs seconds)
+    rec.mibi_released[i] = m.released ? 1 : 0;
     rec.mibi_name[i] = typeof m.name === 'string' ? m.name : '';
   }
   rec.mibi_count = n;
-  scan_elems(sc, 'mibis[]', s.mibis, ['id', 'sp', 'name', 'born', 'bonded']);
+  scan_elems(sc, 'mibis[]', s.mibis, ['id', 'sp', 'name', 'born', 'bonded', 'since', 'released']);
 }
 
 const FACES = { up: FACE_UP, down: FACE_DOWN, left: FACE_LEFT, right: FACE_RIGHT };
@@ -183,11 +186,13 @@ function conv_exp_more(sc, rec, ex, p) {
   rec.cargo_e = scan_int(sc, cg.e, 0, I32_MAX, 0);
   rec.cargo_s = scan_int(sc, cg.s, 0, I32_MAX, 0);
   rec.exp_nights = scan_int(sc, ex.nights, 0, I32_MAX, 0);   // step 8b: the rewrite keeps the nights that passed (state `days`)
+  rec.exp_met_count = scan_len(sc, ex.met || [], KNOWN_MAX);   // the kinds met on this walk: the crate sealed at its end lists them
+  for (let i = 0; i < rec.exp_met_count; i++) rec.exp_met[i] = scan_int(sc, ex.met[i], 0, 255, 0);
   conv_cells(sc, rec, ex);
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep']);
+  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep', 'met']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }
@@ -222,6 +227,7 @@ export function save_convert(old, now) {
   conv_named(sc, rec, s);
   conv_habits(sc, rec, s.habits);
   conv_mibis(sc, rec, s);
+  conv_dock(sc, rec, s);
   conv_region(sc, rec, s);
   conv_exp(sc, rec, s);
   conv_weather(sc, rec, s);
