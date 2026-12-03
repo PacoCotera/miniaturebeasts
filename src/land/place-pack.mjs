@@ -10,8 +10,9 @@ import {
   PLACE_SIDES, PLACE_GRID_LAYERS, PLACE_DECAL_BYTES, PLACE_PROP_BYTES, PLACE_CROWN_BYTES, PLACE_OPEN_BYTES, PLACE_FIT_ENTRY,
   PLACE_FIT_KIND, PLACE_FIT_ID, PLACE_FIT_X, PLACE_FIT_Y, PLACE_FIT_UNDER, PLACE_FIT_CH, PLACE_FIT_FULL, PLACE_FIT_HOLLOW,
   PLACE_FIT_GLASS, PLACE_FIT_AGE, PLACE_FIT_FIND_X, PLACE_FIT_FIND_Y, PLACE_FIT_FIND_PEARL, PLACE_FIT_POD_X, PLACE_FIT_POD_Y,
-  PLACE_FIT_ARRAYS, PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS,
+  PLACE_FIT_ARRAYS, PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX,
 } from '../data/place-file.mjs';
+import { LIFE_KIND_NAMES } from './life-k.mjs';
 import { APRON, FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import {
   FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE,
@@ -36,7 +37,8 @@ const GROUND_M = (PLACE_W + 2 * APRON + 1) * (PLACE_H + 2 * APRON + 1);   // gri
 // Every count at the largest its field holds: the buffer is made once at this length (the Station's memory, not the Companion's).
 const FIT_WORST = PLACE_FIT_ENTRY + (PLACE_FIT_FEAT_ARRAYS * FEAT_MAX + (PLACE_FIT_FIND_ARRAYS + POD_ARRAYS) * BYTE_MAX);
 const LISTS_WORST = U16_MAX * (PLACE_DECAL_BYTES + PLACE_PROP_BYTES + PLACE_CROWN_BYTES) + BYTE_MAX * PLACE_OPEN_BYTES;
-const WORST = PLACE_HEADER + GRID_N * PLACE_GRID_LAYERS + BYTE_MAX * GROUND_M * 2 + LISTS_WORST + PLACE_FIT_MAX * FIT_WORST + 32;
+const WORST = PLACE_HEADER + GRID_N * PLACE_GRID_LAYERS + BYTE_MAX * GROUND_M * 2 + LISTS_WORST + PLACE_AREA_MAX * PLACE_AREA_BYTES
+  + PLACE_FIT_MAX * FIT_WORST + 32;
 
 // The keys of the baked grid's nine layers, in the order of the format.
 const GRID_KEY = ['tiles', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'raised'];
@@ -47,8 +49,8 @@ const SIDE_KEY = ['N', 'S', 'W', 'E'];
 export function placepack_new() {
   return {
     out: new Uint8Array(WORST), size: 0, field: '',
-    layer_n: 0, decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0, fit_n: 0, fits_bytes: 0,
-    at_grid: 0, at_ground: 0, at_decal: 0, at_prop: 0, at_crown: 0, at_open: 0, at_fit: 0,
+    layer_n: 0, decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0, area_n: 0, fit_n: 0, fits_bytes: 0,
+    at_grid: 0, at_ground: 0, at_decal: 0, at_prop: 0, at_crown: 0, at_open: 0, at_area: 0, at_fit: 0,
     fit: 0, fit_at: 0, feat_n: 0, find_n: 0, pod_n: 0, list: '', laid: 0,
   };
 }
@@ -129,11 +131,12 @@ function shape_check(p, place, grid) {
   return PLACE_PACK_OK;
 }
 
-// Do the cell and the seed fit the header's fields, and does the grid say which fit each set of shut sides takes?
+// Do the cell and the seed fit the header's fields, and does the grid say which fit each set of shut sides takes and hold its spawn areas?
 function numbers_check(p, grid, cell, seed) {
   if (!u16_ok(cell)) return fail(p, PLACE_PACK_ERR_RANGE, 'cell');
   if (!Number.isInteger(seed) || seed < 0 || seed > U32_MAX) return fail(p, PLACE_PACK_ERR_RANGE, 'seed');
   if (!grid.fits || !grid.fits.by || !Array.isArray(grid.fits.list)) return fail(p, PLACE_PACK_ERR_SHAPE, 'grid.fits');
+  if (!Array.isArray(grid.spawns)) return fail(p, PLACE_PACK_ERR_SHAPE, 'grid.spawns');
   return PLACE_PACK_OK;
 }
 
@@ -144,12 +147,14 @@ function counts_check(p, place, grid) {
   p.prop_n = place.props.length;
   p.crown_n = place.canopy.length;
   p.open_n = grid.openings.length;
+  p.area_n = grid.spawns.length;
   p.fit_n = 1 + grid.fits.list.length;
   if (p.layer_n > BYTE_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'place.ground');
   if (!u16_ok(p.decal_n)) return fail(p, PLACE_PACK_ERR_COUNT, 'place.decals');
   if (!u16_ok(p.prop_n)) return fail(p, PLACE_PACK_ERR_COUNT, 'place.props');
   if (!u16_ok(p.crown_n)) return fail(p, PLACE_PACK_ERR_COUNT, 'place.canopy');
   if (p.open_n > BYTE_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'grid.openings');
+  if (p.area_n > PLACE_AREA_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'grid.spawns');
   if (p.fit_n > PLACE_FIT_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'grid.fits.list');
   return PLACE_PACK_OK;
 }
@@ -179,7 +184,8 @@ function sections_plan(p) {
   p.at_prop = p.at_decal + pad4(p.decal_n * PLACE_DECAL_BYTES);
   p.at_crown = p.at_prop + pad4(p.prop_n * PLACE_PROP_BYTES);
   p.at_open = p.at_crown + pad4(p.crown_n * PLACE_CROWN_BYTES);
-  p.at_fit = p.at_open + pad4(p.open_n * PLACE_OPEN_BYTES);
+  p.at_area = p.at_open + pad4(p.open_n * PLACE_OPEN_BYTES);
+  p.at_fit = p.at_area + pad4(p.area_n * PLACE_AREA_BYTES);
   p.size = p.at_fit + pad4(PLACE_FIT_ENTRY * p.fit_n + p.fits_bytes);
 }
 
@@ -243,6 +249,7 @@ function header_write(p, grid, cell, seed) {
   put(out, PLACE_AT_PROP_N, 2, p.prop_n);
   put(out, PLACE_AT_CROWN_N, 2, p.crown_n);
   out[PLACE_AT_OPEN_N] = p.open_n;
+  out[PLACE_AT_AREA_N] = p.area_n;
   put(out, PLACE_START_GRID, 4, p.at_grid);
   put(out, PLACE_START_GROUND, 4, p.at_ground);
   put(out, PLACE_START_DECAL, 4, p.at_decal);
@@ -335,11 +342,36 @@ function open_write(p, grid) {
   return PLACE_PACK_OK;
 }
 
+// The spawn areas of the grid (the walk grid's own tiles, not the picture's, which the place's copy shifts by the apron): all the x, all the
+// y, all the w, all the h, then each area's kind, the number of its species word.
+function areas_write(p, grid) {
+  const list = grid.spawns;
+  const n = list.length;
+  for (let i = 0; i < n; i++) {
+    const a = list[i];
+    const name = 'grid.spawns[' + i + '].';
+    if (!Array.isArray(a.species) || a.species.length !== 1) return fail(p, PLACE_PACK_ERR_WORD, name + 'species');
+    const kind = LIFE_KIND_NAMES.indexOf(a.species[0]);
+    if (kind < 0) return fail(p, PLACE_PACK_ERR_WORD, name + 'species');
+    if (!byte_ok(a.x)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'x');
+    if (!byte_ok(a.y)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'y');
+    if (!byte_ok(a.w)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'w');
+    if (!byte_ok(a.h)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'h');
+    p.out[p.at_area + i] = a.x;
+    p.out[p.at_area + n + i] = a.y;
+    p.out[p.at_area + 2 * n + i] = a.w;
+    p.out[p.at_area + 3 * n + i] = a.h;
+    p.out[p.at_area + 4 * n + i] = kind;
+  }
+  return PLACE_PACK_OK;
+}
+
 function lists_write(p, place, grid) {
   let code = xyk_write(p, 'place.decals', place.decals, p.at_decal);
   if (code === PLACE_PACK_OK) code = props_write(p, place);
   if (code === PLACE_PACK_OK) code = xyk_write(p, 'place.canopy', place.canopy, p.at_crown);
   if (code === PLACE_PACK_OK) code = open_write(p, grid);
+  if (code === PLACE_PACK_OK) code = areas_write(p, grid);
   return code;
 }
 

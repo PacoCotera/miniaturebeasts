@@ -8,7 +8,7 @@ import {
   PLACE_AT_FIT_N, PLACE_AT_COMP_SIDE, PLACE_AT_DECAL_N, PLACE_AT_PROP_N, PLACE_AT_CROWN_N, PLACE_AT_OPEN_N, PLACE_AT_FIT_BY,
   PLACE_START_GRID, PLACE_START_GROUND, PLACE_START_DECAL, PLACE_START_PROP, PLACE_START_CROWN, PLACE_START_OPEN, PLACE_START_FIT,
   PLACE_SIDES, PLACE_GRID_LAYERS, PLACE_DECAL_BYTES, PLACE_PROP_BYTES, PLACE_CROWN_BYTES, PLACE_OPEN_BYTES, PLACE_FIT_ENTRY,
-  PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_FIT_ARRAYS,
+  PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_FIT_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX,
 } from '../data/place-file.mjs';
 import { APRON } from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -37,7 +37,7 @@ function fit_new() {
 export function place_new() {
   const out = {
     ok: 0, cell: 0, seed: 0, bytes: 0, w: 0, h: 0, apron: 0, layer_n: 0, ground: 0, spawn_x: 0, spawn_y: 0, fit_n: 0,
-    decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0,
+    decal_n: 0, prop_n: 0, crown_n: 0, open_n: 0, area_n: 0,
     comp_side: new Uint8Array(PLACE_SIDES), fit_by: new Uint8Array(PLACE_BY_N),
     tiles: new Uint8Array(0), reach: new Uint8Array(0), clear: new Uint8Array(0), shelter: new Uint8Array(0), press: new Uint8Array(0),
     steep: new Uint8Array(0), rim: new Uint8Array(0), comp: new Uint8Array(0), raised: new Uint8Array(0),
@@ -46,6 +46,7 @@ export function place_new() {
     prop_x: new Int16Array(0), prop_y: new Int16Array(0), prop_sort: new Int16Array(0), prop_kind: new Uint8Array(0),
     crown_x: new Int16Array(0), crown_y: new Int16Array(0), crown_kind: new Uint8Array(0),
     open_side: new Uint8Array(0), open_from: new Uint8Array(0), open_to: new Uint8Array(0),
+    area_x: new Uint8Array(0), area_y: new Uint8Array(0), area_w: new Uint8Array(0), area_h: new Uint8Array(0), area_kind: new Uint8Array(0),
     fit: [],
   };
   for (let n = 0; n < PLACE_FIT_MAX; n++) out.fit.push(fit_new());
@@ -91,6 +92,7 @@ function head_read(bytes, out) {
   out.prop_n = number_at(bytes, PLACE_AT_PROP_N, 2);
   out.crown_n = number_at(bytes, PLACE_AT_CROWN_N, 2);
   out.open_n = bytes[PLACE_AT_OPEN_N];
+  out.area_n = bytes[PLACE_AT_AREA_N];
   out.comp_side = bytes.subarray(PLACE_AT_COMP_SIDE, PLACE_AT_COMP_SIDE + PLACE_SIDES);
   out.fit_by = bytes.subarray(PLACE_AT_FIT_BY, PLACE_AT_FIT_BY + PLACE_BY_N);
 }
@@ -102,9 +104,19 @@ function span_ok(bytes, at, size) {
 
 // Are the header's fit count, ground and fit_by ones a place has?
 function codes_ok(out) {
-  if (out.fit_n < 1 || out.fit_n > PLACE_FIT_MAX || out.ground > GROUND_CAVE) return 0;
+  if (out.fit_n < 1 || out.fit_n > PLACE_FIT_MAX || out.ground > GROUND_CAVE || out.area_n > PLACE_AREA_MAX) return 0;
   for (let i = 0; i < PLACE_BY_N; i++) if (out.fit_by[i] >= out.fit_n) return 0;
   return 1;
+}
+
+// Where the spawn areas start: the openings' bytes padded to a multiple of 4 after the openings start. The header holds no start for them.
+function area_at(bytes, out) {
+  return number_at(bytes, PLACE_START_OPEN, 4) + ((out.open_n * PLACE_OPEN_BYTES + 3) & ~3);
+}
+
+// Do the spawn areas, area_n of them padded to a multiple of 4, end where the fits start?
+function areas_ok(bytes, out) {
+  return area_at(bytes, out) + ((out.area_n * PLACE_AREA_BYTES + 3) & ~3) === number_at(bytes, PLACE_START_FIT, 4) ? 1 : 0;
 }
 
 // Does every section lie inside the record?
@@ -115,6 +127,7 @@ function sections_ok(bytes, out) {
     && span_ok(bytes, number_at(bytes, PLACE_START_PROP, 4), out.prop_n * PLACE_PROP_BYTES)
     && span_ok(bytes, number_at(bytes, PLACE_START_CROWN, 4), out.crown_n * PLACE_CROWN_BYTES)
     && span_ok(bytes, number_at(bytes, PLACE_START_OPEN, 4), out.open_n * PLACE_OPEN_BYTES)
+    && areas_ok(bytes, out)
     && span_ok(bytes, number_at(bytes, PLACE_START_FIT, 4), out.fit_n * PLACE_FIT_ENTRY) ? 1 : 0;
 }
 
@@ -161,6 +174,13 @@ function lists_view(bytes, out) {
   out.open_side = bytes.subarray(open, open + out.open_n);
   out.open_from = bytes.subarray(open + out.open_n, open + out.open_n * 2);
   out.open_to = bytes.subarray(open + out.open_n * 2, open + out.open_n * 3);
+  const area = area_at(bytes, out);
+  const n = out.area_n;
+  out.area_x = bytes.subarray(area, area + n);
+  out.area_y = bytes.subarray(area + n, area + 2 * n);
+  out.area_w = bytes.subarray(area + 2 * n, area + 3 * n);
+  out.area_h = bytes.subarray(area + 3 * n, area + 4 * n);
+  out.area_kind = bytes.subarray(area + 4 * n, area + 5 * n);
 }
 
 // Fit n's fifteen arrays into `fit`, each a view of the record's own bytes.

@@ -27,7 +27,8 @@ export const PLACE_AT_COMP_SIDE = 24;    // 4 bytes, by side
 export const PLACE_AT_DECAL_N = 28;      // 2
 export const PLACE_AT_PROP_N = 30;       // 2
 export const PLACE_AT_CROWN_N = 32;      // 2
-export const PLACE_AT_OPEN_N = 34;       // 1; the byte after it is 0
+export const PLACE_AT_OPEN_N = 34;       // 1
+export const PLACE_AT_AREA_N = 35;       // 1: the spawn areas, 0 to PLACE_AREA_MAX
 export const PLACE_AT_FIT_BY = 36;       // 16 bytes
 export const PLACE_START_GRID = 52;      // 4 bytes each: where each section starts (at_grid .. at_fit)
 export const PLACE_START_GROUND = 56;
@@ -61,6 +62,13 @@ export const PLACE_DECAL_BYTES = 5;
 export const PLACE_PROP_BYTES = 7;
 export const PLACE_CROWN_BYTES = 5;
 export const PLACE_OPEN_BYTES = 3;
+
+// The spawn areas follow the openings and have no start of their own in the header: they start where the openings' padded bytes end, and
+// the fits start where the areas' padded bytes end. An area is x, y, w, h and kind, a byte each, all the x first, then all the y, and so on;
+// the kind is the species' number (land/life-k.mjs LIFE_KIND_NAMES, the game's SP_ORDER). A place holds one area a kind it lives with, and
+// the land maker gives a place at most LIFE_KINDS_PER_BIOME (4) kinds.
+export const PLACE_AREA_BYTES = 5;
+export const PLACE_AREA_MAX = 4;
 
 // The fits: a table of PLACE_FIT_ENTRY bytes an entry (where the fit's lists start, 4; feat_n, find_n, pod_n, 1 each; 0), then each fit's
 // fifteen byte arrays in this order: the ten of feat_n, the three of find_n, the two of pod_n.

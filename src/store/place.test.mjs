@@ -5,7 +5,7 @@ import { placepack_new, place_pack, PLACE_PACK_OK } from '../land/place-pack.mjs
 import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { place_new, place_view, PLACE_VIEW_OK, PLACE_VIEW_ERR_FORMAT, PLACE_VIEW_ERR_SIZE, PLACE_VIEW_ERR_ALIGN } from './place.mjs';
 import {
-  PLACE_AT_FORMAT, PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_FIT_BY, PLACE_START_PROP, PLACE_START_FIT, PLACE_SIDE_S, PLACE_SIDE_E, PLACE_FIT_ENTRY,
+  PLACE_AT_FORMAT, PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_FIT_BY, PLACE_START_PROP, PLACE_START_FIT, PLACE_AT_AREA_N, PLACE_AT_OPEN_N, PLACE_SIDE_S, PLACE_SIDE_E, PLACE_FIT_ENTRY,
 } from '../data/place-file.mjs';
 import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_open, place_hand_fit } from './place-hand.test.mjs';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
@@ -29,6 +29,7 @@ function place_make() {
     strikes: [{ id: 'm1', x: 7, y: 21, age: 2, glass: true }],
     findSlots: [{ x: 13, y: 10, kinds: ['pod'], chance: 1 }, { x: 4, y: 5, kinds: ['pearl'], chance: 1 }],
     podSlots: [{ x: 21, y: 4, on: true, forced: false, herd: 1 }],
+    spawns: [{ x: 11, y: 9, w: 4, h: 3, species: ['loika'], count: 0 }, { x: 0, y: 7, w: 6, h: 4, species: ['untuva'], count: 1 }],
     fits: { by: [0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1], list: [{ feats: [{ id: 'b0', kind: 'b', x: 1, y: 2 }], strikes: [], findSlots: [], podSlots: [] }] },
   };
   const place = {
@@ -74,6 +75,42 @@ test('a place packed and viewed is equal in every field', () => {
   assert.deepEqual(list(out.prop_kind), [37, 2]);
   assert.deepEqual([list(out.crown_x), list(out.crown_y), list(out.crown_kind)], [[40], [-20], [3]]);
   assert.deepEqual([list(out.open_side), list(out.open_from), list(out.open_to)], [[PLACE_SIDE_S, PLACE_SIDE_E], [1, 3], [24, 7]]);
+});
+
+// The areas of a place made with `spawns`, viewed: the count and the five arrays.
+function areas_of(spawns) {
+  const { bytes } = bytes_make((pl, g) => { g.spawns = spawns; });
+  const out = place_new();
+  assert.equal(place_view(bytes, out), PLACE_VIEW_OK);
+  return out;
+}
+
+test('a place with 0, 1 and 4 spawn areas is viewed equal to what was packed, the kind a species number', () => {
+  const none = areas_of([]);
+  assert.deepEqual([none.area_n, none.area_x.length, none.area_kind.length], [0, 0, 0]);
+  const one = areas_of([{ x: 3, y: 0, w: 4, h: 3, species: ['tuikis'], count: 0 }]);
+  assert.deepEqual([one.area_n, list(one.area_x), list(one.area_y), list(one.area_w), list(one.area_h), list(one.area_kind)], [1, [3], [0], [4], [3], [1]]);
+  const names = ['loika', 'tuikis', 'untuva', 'hiljan'];
+  const four = areas_of(names.map((s, i) => ({ x: 20 - i, y: 5 * i, w: 6, h: 4, species: [s], count: 0 })));
+  assert.deepEqual([four.area_n, list(four.area_x), list(four.area_y), list(four.area_w), list(four.area_h), list(four.area_kind)],
+    [4, [20, 19, 18, 17], [0, 5, 10, 15], [6, 6, 6, 6], [4, 4, 4, 4], [0, 1, 2, 3]]);
+  assert.deepEqual([four.fit[0].feat_n, four.fit[1].feat_n, four.open_n], [5, 1, 2], 'the sections after the areas are where they were');
+});
+
+test('the areas look into the bytes, and the player start keeps its own names', () => {
+  const { bytes } = bytes_make();
+  const out = place_new();
+  place_view(bytes, out);
+  assert.deepEqual([out.area_n, list(out.area_x), list(out.area_y), list(out.area_w), list(out.area_h), list(out.area_kind)], [2, [11, 0], [9, 7], [4, 6], [3, 4], [0, 2]]);
+  for (const k of ['area_x', 'area_y', 'area_w', 'area_h', 'area_kind']) assert.equal(out[k].buffer, bytes.buffer, k);
+  assert.deepEqual([out.spawn_x, out.spawn_y], [5, 9]);
+});
+
+test('a section that does not meet its count is refused as a size, and a count over four as a format', () => {
+  refuses((b) => { b[PLACE_AT_AREA_N] = 4; return b; }, PLACE_VIEW_ERR_SIZE);
+  refuses((b) => { b[PLACE_AT_AREA_N] = 0; return b; }, PLACE_VIEW_ERR_SIZE);
+  refuses((b) => { b[PLACE_AT_AREA_N] = 5; return b; }, PLACE_VIEW_ERR_FORMAT);
+  refuses((b) => { b[PLACE_AT_OPEN_N] = 5; return b; }, PLACE_VIEW_ERR_SIZE);
 });
 
 test('a fit is its fifteen arrays, the pieces in the level\'s order', () => {

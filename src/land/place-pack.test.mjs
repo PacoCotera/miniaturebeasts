@@ -28,6 +28,7 @@ function place_make() {
     strikes: [{ id: 'm1', x: 7, y: 21, age: 2, glass: true }],
     findSlots: [{ x: 13, y: 10, kinds: ['pod'], chance: 1 }, { x: 4, y: 5, kinds: ['pearl', 'dew'], chance: 0.5 }],
     podSlots: [{ x: 21, y: 4, on: true, forced: false, herd: 1 }],
+    spawns: [{ x: 3, y: 21, w: 4, h: 3, species: ['loika'], count: 0 }, { x: 17, y: 2, w: 6, h: 4, species: ['untuva'], count: 1 }],
     fits: { by: [0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1], list: [{ feats: [{ id: 'b0', kind: 'b', x: 1, y: 2 }], strikes: [], findSlots: [], podSlots: [] }] },
   };
   const ground = [0, 1].map((l) => ({ tiles: Array.from({ length: M }, (_, i) => (i % 5 === 0 ? 65535 : (i + l) % 300)) }));
@@ -57,7 +58,7 @@ test('the header names the record: magic, format, cell, seed, length and the sha
   assert.equal(bytes.length % 4, 0);
   assert.deepEqual(Array.from(bytes.subarray(16, 24)), [24, 28, 1, 2, GROUND_ROCK, 5, 9, 2]);
   assert.deepEqual(Array.from(bytes.subarray(24, 28)), [1, 3, 2, 2], 'the sides with no ground take the main ground');
-  assert.deepEqual([u16(bytes, 28), u16(bytes, 30), u16(bytes, 32), bytes[34], bytes[35]], [2, 3, 1, 4, 0]);
+  assert.deepEqual([u16(bytes, 28), u16(bytes, 30), u16(bytes, 32), bytes[34], bytes[35]], [2, 3, 1, 4, 2]);
   assert.deepEqual(Array.from(bytes.subarray(36, 52)), [0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]);
   assert.equal(u32(bytes, 52), PLACE_HEADER);
   for (let at = 52; at < 80; at += 4) assert.equal(u32(bytes, at) % 4, 0, 'every section starts on a multiple of 4');
@@ -90,6 +91,29 @@ test('an opening has a side number, the sides in the order N S W E', () => {
   const { bytes } = packed();
   const open = u32(bytes, 72);
   assert.deepEqual(Array.from(bytes.subarray(open, open + 12)), [PLACE_SIDE_S, PLACE_SIDE_E, PLACE_SIDE_N, PLACE_SIDE_W, 1, 3, 2, 9, 24, 7, 4, 11]);
+});
+
+test('the spawn areas follow the openings, a field at a time, the kind the species\' number, and the fits start after their padding', () => {
+  const { bytes } = packed();
+  const open = u32(bytes, 72);
+  const area = open + 12;
+  assert.deepEqual(Array.from(bytes.subarray(area, area + 10)), [3, 17, 21, 2, 4, 6, 3, 4, 0, 2], 'x, y, w, h, then the kind of loika (0) and untuva (2)');
+  assert.equal(u32(bytes, 76), area + 12, '10 bytes padded to 12 before the fits');
+});
+
+test('a place with no area has no section, and four areas take 20 bytes with no padding', () => {
+  const p = placepack_new();
+  const none = place_make();
+  none.grid.spawns = [];
+  assert.equal(place_pack(p, none.place, none.grid, 1, 1), PLACE_PACK_OK);
+  assert.equal(p.out[35], 0);
+  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12, 'the fits follow the openings');
+  const four = place_make();
+  four.grid.spawns = ['loika', 'tuikis', 'untuva', 'hiljan'].map((s, i) => ({ x: i, y: 10 + i, w: 4, h: 3, species: [s], count: 0 }));
+  assert.equal(place_pack(p, four.place, four.grid, 1, 1), PLACE_PACK_OK);
+  assert.equal(p.out[35], 4);
+  assert.equal(u32(p.out, 76), u32(p.out, 72) + 12 + 20);
+  assert.deepEqual(Array.from(p.out.subarray(u32(p.out, 72) + 12 + 16, u32(p.out, 72) + 12 + 20)), [0, 1, 2, 3]);
 });
 
 test('a fit is laid bushes and slabs first, then stones, cups and the cave, then the strike marks', () => {
@@ -168,6 +192,7 @@ test('it refuses a shape that is not 24 x 28 with the apron of 1', () => {
   refuses((pl, g) => { g.reach = g.reach.slice(1); }, PLACE_PACK_ERR_SHAPE, 'grid.reach');
   refuses((pl) => { pl.ground[1].tiles.pop(); }, PLACE_PACK_ERR_SHAPE, 'place.ground[1].tiles');
   refuses((pl, g) => { delete g.fits; }, PLACE_PACK_ERR_SHAPE, 'grid.fits');
+  refuses((pl, g) => { delete g.spawns; }, PLACE_PACK_ERR_SHAPE, 'grid.spawns');
   refuses((pl, g) => { g.fits.by.pop(); }, PLACE_PACK_ERR_SHAPE, 'grid.fits.by');
 });
 
@@ -175,6 +200,7 @@ test('it refuses a count that does not fit its field, or a fit of more than FEAT
   refuses((pl) => { pl.decals = Array.from({ length: 65536 }, () => ({ kind: 1, x: 0, y: 0 })); }, PLACE_PACK_ERR_COUNT, 'place.decals');
   refuses((pl) => { pl.ground = Array.from({ length: 256 }, () => ({ tiles: [] })); }, PLACE_PACK_ERR_COUNT, 'place.ground');
   refuses((pl, g) => { g.openings = Array.from({ length: 256 }, () => ({ side: 'N', from: 0, to: 0 })); }, PLACE_PACK_ERR_COUNT, 'grid.openings');
+  refuses((pl, g) => { g.spawns = Array.from({ length: 5 }, () => ({ x: 0, y: 0, w: 4, h: 3, species: ['loika'] })); }, PLACE_PACK_ERR_COUNT, 'grid.spawns');
   refuses((pl, g) => { g.fits.list = Array.from({ length: 16 }, () => g.fits.list[0]); }, PLACE_PACK_ERR_COUNT, 'grid.fits.list');
   refuses((pl, g) => { g.findSlots = Array.from({ length: 256 }, () => ({ x: 0, y: 0, kinds: [] })); }, PLACE_PACK_ERR_COUNT, 'fit 0 findSlots');
   refuses((pl, g) => { g.feats = Array.from({ length: FEAT_MAX }, (_, i) => ({ id: 'b' + i, kind: 'b', x: 0, y: 0 })); }, PLACE_PACK_ERR_COUNT, 'fit 0 feats');
@@ -193,6 +219,8 @@ test('it refuses a number that does not fit its width, and never clips it', () =
   refuses((pl, g) => { g.openings[1].to = 300; }, PLACE_PACK_ERR_RANGE, 'grid.openings[1].to');
   refuses((pl, g) => { g.spawnPt.x = -1; }, PLACE_PACK_ERR_RANGE, 'grid.spawnPt.x');
   refuses((pl, g) => { g.fits.by[2] = 2; }, PLACE_PACK_ERR_RANGE, 'grid.fits.by[2]');
+  refuses((pl, g) => { g.spawns[1].w = 256; }, PLACE_PACK_ERR_RANGE, 'grid.spawns[1].w');
+  refuses((pl, g) => { g.spawns[0].x = -1; }, PLACE_PACK_ERR_RANGE, 'grid.spawns[0].x');
   refuses((pl, g) => { g.podSlots[0].y = 256; }, PLACE_PACK_ERR_RANGE, 'fit 0 podSlots[0].y');
   const p = placepack_new();
   const { place, grid } = place_make();
@@ -207,6 +235,8 @@ test('it refuses a kind letter, an under or a side that has no code', () => {
   refuses((pl, g) => { g.feats[2].under = 'gold'; }, PLACE_PACK_ERR_WORD, 'fit 0 feats[2].under');
   refuses((pl, g) => { g.openings[2].side = 'Q'; }, PLACE_PACK_ERR_WORD, 'grid.openings[2].side');
   refuses((pl, g) => { g.fits.list[0].feats[0].id = 7; }, PLACE_PACK_ERR_WORD, 'fit 1 feats[0].id');
+  refuses((pl, g) => { g.spawns[1].species = ['dragon']; }, PLACE_PACK_ERR_WORD, 'grid.spawns[1].species');
+  refuses((pl, g) => { g.spawns[0].species = ['loika', 'tuikis']; }, PLACE_PACK_ERR_WORD, 'grid.spawns[0].species');
 });
 
 test('it refuses a piece with a key the format has no field for, a hollow trunk\'s tree among them', () => {
