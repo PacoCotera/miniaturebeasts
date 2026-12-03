@@ -9,7 +9,7 @@ import {
 import { creatures_tick } from './creatures.mjs';
 import { habit_ease } from './habit.mjs';
 import { wind_at } from './wind.mjs';
-import { game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, game_cr_go, game_here, game_set_carry } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_set_carry } from '../state/game.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
@@ -18,6 +18,7 @@ import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
+import { game_cr_add, game_cr_go } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, tiles) {

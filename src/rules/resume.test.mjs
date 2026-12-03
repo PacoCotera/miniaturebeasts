@@ -12,7 +12,9 @@ import { set_files } from '../../parity/set-files.mjs';
 import { level_make } from '../store/level.mjs';
 import { level_walks } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { game_new, game_here, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place } from '../state/game.mjs';
+import {
+  game_new, game_here, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place,
+} from '../state/game.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_LEFT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';

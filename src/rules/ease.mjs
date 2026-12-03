@@ -21,11 +21,12 @@ import {
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain, weather_in_bank } from '../state/read-weather.mjs';
-import { game_here, game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/game.mjs';
+import { game_here } from '../state/game.mjs';
 import { day_part } from './day.mjs';
 import { gone_key } from '../state/read-day.mjs';
 import { wind_at } from './wind.mjs';
 import { cheb } from './cheb.mjs';
+import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature.mjs';
 
 // The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain
 // and the fog. A view over the place, never part of it.

@@ -4,7 +4,6 @@
 // usage: node parity/check-core-6.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { game_here } from '../src/state/game.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { creatures_enter } from '../src/rules/creatures.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
@@ -23,6 +22,7 @@ import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
 import { json, start_place, start_creatures, start_game, START_NAMES, start_walk } from './start.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };

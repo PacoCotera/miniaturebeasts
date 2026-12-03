@@ -1,13 +1,14 @@
 // At one press of a full-loop replay: the creatures the reference recorded before it and the Loikas the rewrite holds there (id, species, tile relative to him, state), to see why a step onto a creature differs.
 // usage: node parity/probe-cr-12.mjs <label> <save file> <press n>
 import { readFileSync } from 'node:fs';
-import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
+import { game_here, game_new } from '../src/state/game.mjs';
 import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';
 import { expedition_press } from '../src/rules/expedition.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const [label, save, n] = process.argv.slice(2);

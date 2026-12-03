@@ -8,7 +8,9 @@ import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
 import { press_action } from './press.mjs';
 import { walk_arrive } from './walk.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here } from '../state/game.mjs';
+import {
+  game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
+} from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm } from '../state/night.mjs';
 import { hold_pod_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';

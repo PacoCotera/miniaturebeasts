@@ -6,7 +6,6 @@ import { game_new, game_set_cell, game_set_pos, game_seen_at } from '../state/ga
 import { dock_set_out } from '../state/dock.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from '../state/strike.mjs';
-import { game_act } from '../state/game.mjs';
 import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_place, strike_roll, strike_set_out } from './strike.mjs';
 import { level_make } from '../store/level.mjs';
 import { weather_rain } from '../state/read-weather.mjs';
@@ -14,6 +13,7 @@ import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/c
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { piece_set_struck } from '../state/pieces.mjs';
 import { stone_charge } from '../state/read-pieces.mjs';
+import { game_act } from '../state/creature.mjs';
 
 const CELL = 5 * 16 + 5;   // column 5
 

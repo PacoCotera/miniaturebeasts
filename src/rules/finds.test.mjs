@@ -8,7 +8,7 @@ import { near_reachable } from './near.mjs';
 import { call_press } from './call.mjs';
 import { press_action } from './press.mjs';
 import { seen_walk_lift } from './seen.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_cr_add, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
@@ -20,6 +20,7 @@ import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
+import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open field; `walls` are [x, y] tiles of kind 1 (blocking) and `veiled` leaves the veil on (a tile no Call has reached).

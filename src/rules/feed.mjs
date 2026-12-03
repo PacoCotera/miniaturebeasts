@@ -5,7 +5,10 @@
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here } from '../state/game.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment,
+  game_here,
+} from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';

@@ -1,7 +1,7 @@
 // Plays a full-loop recording on the rewrite up to a press (the Loikas stood as the checker stands them) and prints what the bush of the place and the left scan say there: for finding the cause of a difference.
 // usage: node parity/probe-new-12.mjs <label> <save file> <after press n>
 import { readFileSync } from 'node:fs';
-import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
+import { game_here, game_new } from '../src/state/game.mjs';
 import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
@@ -12,6 +12,7 @@ import { finds_fruit_in_sight, finds_reachable_near } from '../src/rules/finds.m
 import { seen_is_seen } from '../src/rules/seen.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { FEAT_BUSH } from '../src/data/walk.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const [label, save, n] = process.argv.slice(2);

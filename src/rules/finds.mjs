@@ -6,7 +6,8 @@ import {
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here } from '../state/game.mjs';
+  game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here,
+} from '../state/game.mjs';
 import { COST_TAKE } from '../data/day.mjs';
 import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';

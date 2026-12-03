@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { teach_fruit_due } from './teach.mjs';
-import { game_new, game_set_pos, game_set_facing, game_here, game_cr_token, game_set_carry } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_here, game_set_carry } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
+import { game_cr_token } from '../state/creature.mjs';
 
 function setup() {
   const g = game_new();

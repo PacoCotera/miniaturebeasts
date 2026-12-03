@@ -3,7 +3,8 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_reveal, game_map_been, game_set_cursor, game_range,
+  game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell,
+  game_map_reveal, game_map_been, game_set_cursor, game_range,
 } from '../state/game.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { day_spend } from './day.mjs';

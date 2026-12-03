@@ -11,8 +11,7 @@ import { creatures_enter, creatures_arrive, creatures_tick, creatures_rt_part } 
 import { walk_press } from './walk.mjs';
 import { press_action } from './press.mjs';
 import {
-  game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed, game_light_spend, game_set_cell,
-  game_here, game_set_gait,
+  game_new, game_set_pos, game_light_spend, game_set_cell, game_here, game_set_gait,
 } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
@@ -27,6 +26,7 @@ import {
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK,
   RT_DUSK2, RT_NIGHT, SITE_REED, ST_APPROACH, ST_ALERT,
 } from '../data/creatures.mjs';
+import { game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed } from '../state/creature.mjs';
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 

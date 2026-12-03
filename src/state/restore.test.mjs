@@ -10,7 +10,7 @@ import { leftout_line } from '../convert/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_FORMAT } from '../data/save-limits.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
-import { game_new, game_here, game_cr_add, game_cr_hab_start } from './game.mjs';
+import { game_new, game_here } from './game.mjs';
 import { night_sleep_set, night_sleep_got_set } from './night.mjs';
 import { HAB_SLEEP, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
@@ -29,6 +29,7 @@ import { expedition_press } from '../rules/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
+import { game_cr_add, game_cr_hab_start } from './creature.mjs';
 
 const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);
 

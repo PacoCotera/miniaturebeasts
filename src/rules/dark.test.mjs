@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_pos, game_here } from '../state/game.mjs';
 import { dock_set_out } from '../state/dock.mjs';
 import { hold_set_mat, hold_pod_put, hold_sample_put, podw_put } from '../state/hold.mjs';
-import { game_act } from '../state/game.mjs';
 import { strike_set_out } from './strike.mjs';
 import { dark_check, dark_open, dark_refuses, dark_refuse, dark_arrive, dark_relight } from './dark.mjs';
 import { level_make } from '../store/level.mjs';
@@ -15,6 +14,7 @@ import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { strike_dark, strike_cost_pods, strike_cost_mat, strike_skull_at } from '../state/read-strike.mjs';
 import { game_set_phase } from '../state/game.mjs';
 import { press_action } from './press.mjs';
+import { game_act } from '../state/creature.mjs';
 
 const CELL = 5 * 16 + 5;
 const W = 24;

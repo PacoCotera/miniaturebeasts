@@ -12,13 +12,14 @@ import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { HOLD_PODS, IDK_NIGHT, SP_LOIKA, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
-import { game_emit, game_note_add, game_cr_remove, game_cr_add, game_cr_haunts, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
+import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import { night_woke_set, night_set_confirm } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
+import { game_cr_remove, game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];

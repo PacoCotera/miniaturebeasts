@@ -7,8 +7,7 @@ import assert from 'node:assert/strict';
 import { habit_tell, habit_want, habit_due, habit_tick, habit_ease, habit_asleep } from './habit.mjs';
 import { creatures_tick } from './creatures.mjs';
 import {
-  game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, game_cr_haunts, game_cr_go, game_here, game_notes_reset, game_cr_hab_start,
-  game_cr_bolt, game_cr_ease_set,
+  game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_notes_reset,
 } from '../state/game.mjs';
 import { night_met_add, night_sleep_set, night_sleep_got_set } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
@@ -22,6 +21,7 @@ import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { HAB_NONE, HAB_SLEEP, BEATS, DAY_NONE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT } from '../data/habit.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
+import { game_cr_add, game_cr_haunts, game_cr_go, game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {

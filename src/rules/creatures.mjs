@@ -9,7 +9,7 @@ import {
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, DAY_PART_N } from '../data/day.mjs';
-import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings, game_here } from '../state/game.mjs';
+import { game_here } from '../state/game.mjs';
 import { day_part } from './day.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
@@ -19,6 +19,9 @@ import { night_asleep } from './night.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
+import {
+  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings,
+} from '../state/creature.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 const DX = [0, 0, -1, 1];     // up, down, left, right

@@ -10,7 +10,7 @@ import { creatures_enter } from './creatures.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { names_order } from './loika-names.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_cr_add, game_light_spend, game_cr_move, game_cr_face, game_cr_held, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_here } from '../state/game.mjs';
 import { night_fed_add } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
@@ -21,6 +21,7 @@ import { SP_LOIKA } from '../data/hold.mjs';
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../input/keys.mjs';
 import { json, start_place, start_creatures, start_game, start_walk } from '../../parity/start.mjs';
+import { game_cr_add, game_cr_move, game_cr_face, game_cr_held } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {

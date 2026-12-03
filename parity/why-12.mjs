@@ -2,7 +2,7 @@
 // the label the reference showed before the press and the pieces next to him. Reads the recording under .scratch/parity12/; prints keys, words and small differences, never positions.
 // usage: node parity/why-12.mjs <label> <save file> [<seeds root>] [<field: light|carry|facing>] [<how many presses>]
 import { readFileSync } from 'node:fs';
-import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
+import { game_here, game_new } from '../src/state/game.mjs';
 import { save_convert } from '../src/convert/convert.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
@@ -12,6 +12,7 @@ import { status_new } from '../src/rules/status.mjs';
 import { lines_check, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const [label, save, root, field = 'light', max = '12'] = process.argv.slice(2);

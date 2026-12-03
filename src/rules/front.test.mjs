@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import {
   front_new, front_at, front_find, FRONT_STONE, FRONT_TUFT, FRONT_NONE, FRONT_BUSH, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA,
 } from './front.mjs';
-import { game_new, game_set_pos, game_set_facing, game_cr_add, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
+import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {

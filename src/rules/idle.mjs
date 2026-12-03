@@ -12,7 +12,9 @@ import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg } from '../state/game.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg,
+} from '../state/game.mjs';
 import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';

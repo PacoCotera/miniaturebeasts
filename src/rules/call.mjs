@@ -3,7 +3,9 @@
 // and spends one light (the day's own note, dusk or night or a new day, outranks the report).
 // Writes only through state/; events out: EV_CALLED (tiles lifted, fruits in sight).
 import { EV_CALLED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_CALL_LEFT } from '../data/codes.mjs';
-import { game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit, game_here } from '../state/game.mjs';
+import {
+  game_events_clear, game_msg_clear, game_count_press, game_count_call, game_set_msg, game_emit, game_here,
+} from '../state/game.mjs';
 import { COST_CALL } from '../data/day.mjs';
 import { sight_call_reach } from '../state/read-sight.mjs';
 import { day_spend } from './day.mjs';

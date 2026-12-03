@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hint_code } from './hint.mjs';
-import { game_new, game_set_cell, game_light_spend, game_cr_add, game_cr_haunts } from '../state/game.mjs';
+import { game_new, game_set_cell, game_light_spend } from '../state/game.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { SLOT_N, SLOT_WATER, NO_SITE, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND } from '../data/creatures.mjs';
 import { HINT_NONE, HINT_REED, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 
 // A place of six sites, one of each kind; her haunts: water the reed, grass the sweep, the third the
 // grove, her bed the outcrop. An early one (wary 0, drive 60).

@@ -19,9 +19,6 @@ import { weather_new } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
 
-export { game_cr_clear, game_cr_made, game_cr_token, game_cr_listed, game_cr_doings, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_act, game_acts_clear, game_cr_remove, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from './creature.mjs';   // the creature's writers moved to state/creature.mjs (a pure move); eighteen files import them here
-export { game_set_lead } from './lead.mjs';   // the check button's lead moved to state/lead.mjs (a pure move); callers still import it here
-
 // The parts that have their own module, each with its writers there.
 function parts_new() {
   return {

@@ -9,7 +9,9 @@ import {
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
-import { game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here } from '../state/game.mjs';
+import {
+  game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here,
+} from '../state/game.mjs';
 import { GS_NONE } from '../data/hold.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';

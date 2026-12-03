@@ -5,7 +5,7 @@ import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
-import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear, game_cr_clear, game_cr_add, game_cr_move } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
@@ -13,6 +13,7 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
+import { game_cr_clear, game_cr_add, game_cr_move } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {

@@ -7,7 +7,7 @@
 // written only into the line the caller keeps under .scratch/; the committed report holds counts, field names and words.
 // usage: node parity/check-core-12.mjs <old save file> <replay.json> [<seeds root>]      exit code 1 when anything differs
 import { readFileSync } from 'node:fs';
-import { game_here, game_new, game_cr_move, game_cr_face, game_cr_held } from '../src/state/game.mjs';
+import { game_here, game_new } from '../src/state/game.mjs';
 import { save_convert } from '../src/convert/convert.mjs';
 import { set_build, SET_OK } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save, cells_needed } from './set-files-at.mjs';
@@ -30,6 +30,7 @@ import { HAB_SLEEP } from '../src/data/habit.mjs';
 import { mark_born } from '../src/state/read-pieces.mjs';
 import { message_split, message_columns } from './teach-split.mjs';
 import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };

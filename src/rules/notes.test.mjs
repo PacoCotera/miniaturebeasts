@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { notes_begin, notes_end, notes_loudest } from './notes.mjs';
 import { press_action } from './press.mjs';
-import { game_new, game_set_pos, game_set_facing, game_note_add, game_held_set, game_set_msg, game_set_told_fruit } from '../state/game.mjs';
+import {
+  game_new, game_set_pos, game_set_facing, game_note_add, game_held_set, game_set_msg, game_set_told_fruit,
+} from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { NOTE_PRI_QUIET, NOTE_PRI_PLAIN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY, NOTE_HOLD_PRESSES, NOTE_MAX } from '../data/day.mjs';
 import { ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_SLAB_BUDGE } from '../data/codes.mjs';

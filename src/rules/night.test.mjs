@@ -10,7 +10,7 @@ import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_cr_ease_set } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here } from '../state/game.mjs';
 import { podw_put_her } from '../state/hold.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
@@ -27,6 +27,7 @@ import {
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
+import { game_cr_ease_set } from '../state/creature.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };   // the realm the names come from
 const here = (rel) => new URL(rel, import.meta.url).pathname;

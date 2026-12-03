@@ -12,8 +12,10 @@ import { BAY } from '../data/cargo.mjs';
 import { ROWS_MAX, BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
-import { game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed, game_set_world } from './game.mjs';
-import { creature_read, creature_write } from './creature.mjs';
+import { game_set_world } from './game.mjs';
+import {
+  creature_read, creature_write, game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed,
+} from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';

@@ -4,12 +4,13 @@
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
-import { game_place, game_here, game_set_lead } from '../state/game.mjs';
+import { game_place, game_here } from '../state/game.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { seen_is_seen_in } from './seen.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_way_of } from './idle-way.mjs';
 import { beat_way } from './idle-beat.mjs';
+import { game_set_lead } from '../state/lead.mjs';
 
 // How many finds of the reference's FINDS list lie in sight in the place of `cell`: the pods on a lifted tile with ground to reach it, and what a pushed slab left on its old tile.
 function lead_finds(g, w, cell) {

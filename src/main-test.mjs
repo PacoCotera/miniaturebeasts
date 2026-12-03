@@ -2,7 +2,7 @@
 // web host never fetches it and exposes nothing. `ctx` is what main.mjs lends it: the game in play as functions, since main.mjs replaces its game when another is begun.
 import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
-import { game_here, game_set_pos, game_light_spend, game_cr_clear, game_cr_add, game_cr_face, game_emit, game_events_clear } from './state/game.mjs';
+import { game_here, game_set_pos, game_light_spend, game_emit, game_events_clear } from './state/game.mjs';
 import { slab_x_now, slab_y_now, podw_put, podw_set_id, podw_set_buried } from './state/hold.mjs';
 import { IDK_RETURNED, SP_LOIKA, GS_NONE, HOW_GROUND } from './data/hold.mjs';
 import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
@@ -23,6 +23,7 @@ import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
 import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
+import { game_cr_clear, game_cr_add, game_cr_face } from './state/creature.mjs';
 
 // The slabs of the place in play as [x, y, what is left] each, where they lie now.
 function look_slabs(game, held, here) {

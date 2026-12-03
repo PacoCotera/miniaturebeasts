@@ -9,8 +9,8 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out, game_set_cursor, game_set_pos,
-  game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_acts_clear,
+  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
+  game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
 } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
@@ -38,6 +38,7 @@ import { feed_name_sight } from './feed.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
+import { game_acts_clear } from '../state/creature.mjs';
 
 
 function dir_of(action) {

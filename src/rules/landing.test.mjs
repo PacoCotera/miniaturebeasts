@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { landing_of, landing_entry } from './landing.mjs';
 import { DIR_UP } from '../data/walk.mjs';
-import { game_new, game_set_pos, game_here, game_cr_add } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
+import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 function field() {

@@ -7,7 +7,7 @@ import { idle_lead } from './idle-lead.mjs';
 import { expedition_start, expedition_press } from './expedition.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../input/keys.mjs';
 import {
-  game_new, game_set_cursor, game_set_out, game_set_cell, game_set_phase, game_map_been, game_place, game_count_call, game_set_pos, game_set_lead,
+  game_new, game_set_cursor, game_set_out, game_set_cell, game_set_phase, game_map_been, game_place, game_count_call, game_set_pos,
 } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { world_new, world_add } from '../state/world.mjs';
@@ -19,6 +19,7 @@ import { MAP_CELLS, MAP_W, PHASE_PLACE, REACH_MAX } from '../data/expedition.mjs
 import { HOW_SLAB } from '../data/hold.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
+import { game_set_lead } from '../state/lead.mjs';
 
 const REPLAYS = ['expedition-s1-c196-map', 'acts-s1-c196-random-a', 'acts-s1-c196-random-b', 'acts-s1-c196-random-c', 'acts-s1-c196-random-d'];
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };

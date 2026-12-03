@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { her_screen } from './her-screen.mjs';
-import { game_new, game_set_pos, game_set_phase, game_set_cell, game_cr_token, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_phase, game_set_cell, game_here } from '../state/game.mjs';
 import { json } from '../../parity/start.mjs';
 import { PHASE_PLACE, PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
+import { game_cr_token } from '../state/creature.mjs';
 
 const REPLAY = new URL('../../parity/replays/loikas-s1-c196-walk.json', import.meta.url).pathname;
 

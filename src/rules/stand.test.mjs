@@ -3,10 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stand_on, stand_ground, stand_loika_out, STAND_PIECE, STAND_LOIKA, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
-import { game_new, game_set_pos, game_here, game_cr_add } from '../state/game.mjs';
+import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
+import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 const STEP = 12;   // a tile kind nobody stands on

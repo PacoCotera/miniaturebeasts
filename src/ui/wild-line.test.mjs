@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { status_new } from '../rules/status.mjs';
 import { her_screen } from '../rules/her-screen.mjs';
 import { lines_middle } from './lines.mjs';
-import { game_new, game_set_pos, game_set_facing, game_here, game_cr_token } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { LOIKA_NAMES } from '../data/loika-names.mjs';
+import { game_cr_token } from '../state/creature.mjs';
 
 test('a named Loika in sight leads the line, "<name> · a wild Loika"', () => {
   const st = status_new();
