@@ -1,12 +1,12 @@
 // The words of the top bar, the bottom line and the message box, composed from the status record (rules/status.mjs) and the words by code (ui/line-table.mjs). Pure: strings in, strings out,
 // no LVGL call, so the parity check reads the same words the screen shows. The forms of the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
-import { WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE } from '../data/words.mjs';
+import { WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND } from '../data/words.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
-import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS }
+import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_HER_NAME }
   from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
@@ -28,6 +28,7 @@ export function lines_goal(st) {
 export function lines_check(st) {
   if (st.check === CHECK_TURN) return WORD_FACE_TURN + WORD_WAY[st.check_a];
   if (st.check === CHECK_WAY_BACK) return WORD_WAY_BACK_TO + WORD_WAY[st.check_a];
+  if (st.check === CHECK_HER_NAME) return loika_name(st.names, st.check_a) + MID + WORD_WILD_KIND;
   return CHECK_TEXT[st.check];
 }
 

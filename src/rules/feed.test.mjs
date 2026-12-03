@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sight_has } from './sight.mjs';
-import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
+import { feed_name_sight, feed_offer } from './feed.mjs';
 import { creatures_enter } from './creatures.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
@@ -20,7 +20,7 @@ import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
-import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
+import { EV_FED, CHECK_KEEP, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../input/keys.mjs';
 import { json, start_place, start_creatures, start_game, start_walk } from '../../parity/start.mjs';
 import { game_cr_add, game_cr_move, game_cr_face, game_cr_held } from '../state/creature.mjs';
@@ -105,21 +105,6 @@ test('feed_name_sight: with no Loika in the place nothing happens, and the kind 
   assert.equal(g.trip.met_n, 0);
 });
 
-// -- the check button in front of her -------------------------------------------------------------------
-
-test('feed_check: fruit in the hand and a Loika in sight not fed today says offer; no fruit, fed already, or out of sight says nothing', () => {
-  const g = game_at(20, 20);
-  game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
-  assert.equal(feed_check(g, 0), CHECK_NONE);          // nothing in the hand
-  game_set_carry(g, 1);
-  assert.equal(feed_check(g, 0), CHECK_OFFER);
-  night_fed_add(g.night, 8);
-  assert.equal(feed_check(g, 0), CHECK_NONE);          // fed already today
-  const far = game_at(20, 20);
-  game_cr_add(far, cr_spec({ id: 8, x: 20 + WINDOW_X + 2, y: 20, drive: 100 }));
-  game_set_carry(far, 1);
-  assert.equal(feed_check(far, 0), CHECK_NONE);        // not in sight
-});
 
 // -- the offer -------------------------------------------------------------------------------------------
 
@@ -169,14 +154,13 @@ test('feed_offer spends the fruit teaching line\'s flag; naming her, the check a
   game_set_carry(g, 1);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
   feed_name_sight(g, R);
-  feed_check(g, 0);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
   feed_offer(g, 0);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 1);
   assert.equal(g.once.n, 1, 'nothing else is spent with it');
 });
 
-test('the check button end to end: Offer fruit, one press, one COST_TAKE of light, and nothing more to offer her that day', () => {
+test("the check button end to end: Offer fruit, one COST_TAKE of light; fed today the button keeps still", () => {
   const lv = field(40, 40);
   const g = game_at(20, 20);
   game_set_facing(g, DIR_RIGHT);
@@ -188,11 +172,7 @@ test('the check button end to end: Offer fruit, one press, one COST_TAKE of ligh
   assert.equal(g.spent, COST_TAKE);
   assert.equal(g.night.fed[8], 1);
   game_set_carry(g, 1);
-  assert.equal(finds_action(g, lv), CHECK_NONE);
-  const spent = g.spent;
-  finds_confirm(g, lv);
-  assert.equal(g.spent, spent);
-  assert.equal(g.carry, 1);                   // the fruit stays in his hand
+  assert.equal(finds_action(g, lv), CHECK_KEEP);   // fed today: nothing to offer, the button keeps still
 });
 
 // -- the reference's recordings ----------------------------------------------------------------------------

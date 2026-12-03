@@ -16,5 +16,11 @@ export const WORD_KEPT = [
   'Kept still · the day turned',
 ];
 
+// The check button facing a creature it has no hold for: a kind he has not met, and a kind he has met with nothing in the hand (the
+// reference's patchAction :2881-2893); the line the second says when pressed, round the kind's name.
+export const WORD_CHECK_UNKNOWN = 'Unknown creature';
+export const WORD_CHECK_BRING = 'Bring fruit, or Call';
+export const WORD_BRING_LINE = ['The ', ' watches you · bring fruit, or Call'];
+
 // Within 2 tiles, the light she still lets him stay: "stay 7" (the number follows).
 export const WORD_STAY = 'stay ';

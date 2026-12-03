@@ -98,7 +98,11 @@ export const CHECK_FACE_BEAT = 32;    // "Face the beat": turns him toward the n
 // her prints at a haunt she has left lie beside him: "Read her prints" (rules/prints.mjs); a new read spends a light, a read one spends
 // none
 export const CHECK_READ_PRINTS = 33;
-export const CHECK_COUNT = 34;
+export const CHECK_KEEP = 34;         // "Keep still" about a creature: a hold on her, the note first (rules/keep.mjs)
+export const CHECK_HER_NAME = 35;     // a named one of a kind not yet known, bolted: "Bracken · a wild Loika"; nothing is spent
+export const CHECK_UNKNOWN = 36;      // a creature of a kind not known, no hold to offer: "Unknown creature"; nothing is spent
+export const CHECK_BRING_FRUIT = 37;  // a known kind in front, nothing in the hand: "Bring fruit, or Call"; a line, no light
+export const CHECK_COUNT = 38;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -183,4 +187,5 @@ export const MSG_PRINTS_AGAIN = 70;   // the same, a print read already: no "her
 export const MSG_TEACH_GO = 71;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
 export const MSG_HAB_NOTE = 72;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
 export const MSG_KEPT = 73;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
-export const MSG_COUNT = 74;
+export const MSG_BRING_FRUIT = 74;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
+export const MSG_COUNT = 75;

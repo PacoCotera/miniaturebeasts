@@ -9,13 +9,15 @@ import { creature_of } from './night.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import {
-  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_READ_MARK, CHECK_READ_PRINTS,
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP, CHECK_BRING_FRUIT,
+  CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS,
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile } from './prints.mjs';
 import { finds_action, finds_front } from './finds.mjs';
+import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
@@ -80,9 +82,14 @@ export function status_new() {
 // Does the check button act on the tile in front (a slab, what a slab left, a pod, a Loika): that tile is marked with the amber corners.
 function check_marks_front(check) {
   return check === CHECK_PUSH || check === CHECK_TAKE_MAT || check === CHECK_TAKE_FIND || check === CHECK_POD || check === CHECK_DIG_POD ||
-    check === CHECK_TAKE_HER || check === CHECK_OFFER ?
+    check === CHECK_TAKE_HER ?
     1 :
     0;
+}
+
+// A check about a creature: the amber corners stand on her tile (check_label_slot), and her name's label needs her id.
+function check_of_creature(check) {
+  return check === CHECK_KEEP || check === CHECK_OFFER || check === CHECK_BRING_FRUIT || check === CHECK_HER_NAME;
 }
 
 // The clock the top bar's day strip and the start map's title read: the light spent, the day, the part of day and its level, and the
@@ -116,6 +123,12 @@ export function status_fill(out, g, lv, w = null) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;
+  }
+  const creature = check_label_slot();
+  if (check_of_creature(out.check) === 1 && creature >= 0) {
+    const place = game_here(g);
+    if (out.check !== CHECK_BRING_FRUIT) { out.mark_x = place.cr_x[creature]; out.mark_y = place.cr_y[creature]; }
+    out.check_a = place.cr_id[creature];
   }
   if (out.check === CHECK_READ_PRINTS) {   // the print the check reads: the amber corners stand on its tile
     const at = prints_tile();

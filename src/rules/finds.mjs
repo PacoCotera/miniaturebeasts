@@ -4,7 +4,7 @@
 import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
-  CHECK_DIG_POD, CHECK_OFFER,
+  CHECK_DIG_POD, CHECK_OFFER, CHECK_KEEP, CHECK_BRING_FRUIT,
   CHECK_TAKE_HER, CHECK_ONE_SLEEPER, CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
@@ -16,10 +16,12 @@ import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT } from './front.mjs';
+import { check_label, check_label_slot } from './check-her.mjs';
+import { keep_still } from './keep.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { feed_check, feed_offer } from './feed.mjs';
+import { feed_offer, feed_bring } from './feed.mjs';
 import { night_her_check, night_her_confirm } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { pods_take } from './pods.mjs';
@@ -46,26 +48,43 @@ function pieces_check_or_idle(g, lv, w) {
   return own !== CHECK_NONE ? own : idle_check(g, w, lv, front.x, front.y);
 }
 
-// What the check button does now. A thing in front that is still under the veil says so and spends nothing; a bush with fruit gives it into
-// a free hand; a slab is pushed, a pod is taken when a cradle is free, and what a pushed slab left is taken.
+// What the check button does now: what the place's own things say it is (finds_other), unless a creature takes the button (check_label:
+// keeping still, offering fruit, her name).
 export function finds_action(g, lv, w = null) {
-  const pl = game_here(g);
   front_find(g, lv, front);
   const ground = fruit_check(g, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
-  // her prints beside him: ✓ reads them (the reference's patchAction)
-  if (front.kind === FRONT_NONE && prints_check(g, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
-  // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
-  if (front_is_ground(front)) return pieces_check_or_idle(g, lv, w);
-  if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
-  if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
+  return check_label(g, lv, front, finds_other(g, lv, w));
+}
+
+// A pod in front: her pod says its own word; an empty one is taken (or dug up) when a cradle is free.
+function finds_pod(game) {
+  const place = game_here(game);
+  if (place.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(game);
+  if (!hold_pod_room(game)) return CHECK_NONE;
+  return place.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD;
+}
+
+// A seen thing in front that is not ground: a slab, a pod, what a slab left, or a bush (bare ones are nothing to act on; with fruit in the
+// hand the press is dimmed).
+function finds_thing(game, lv, places) {
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
-  if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g);   // her pod
-  if (front.kind === FRONT_POD) return hold_pod_room(g) ? (pl.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD) : CHECK_NONE;
+  if (front.kind === FRONT_POD) return finds_pod(game);
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
-  // a bush with no fruit is nothing to act on; with fruit in the hand the press is dimmed
-  if (pl.bare[front.slot]) return g.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(g, w, lv, front.x, front.y);
-  return g.carry ? CHECK_FULL : CHECK_PICK;
+  if (!game_here(game).bare[front.slot]) return game.carry ? CHECK_FULL : CHECK_PICK;
+  return game.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(game, places, lv, front.x, front.y);
+}
+
+// What the check button is for what is in front, with no creature in mind. A thing in front still under the veil says so and spends
+// nothing; a creature in front is check_label's to answer.
+function finds_other(game, lv, places) {
+  // her prints beside him: ✓ reads them (the reference's patchAction)
+  if (front.kind === FRONT_NONE && prints_check(game, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
+  // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
+  if (front_is_ground(front)) return pieces_check_or_idle(game, lv, places);
+  if (front.kind === FRONT_LOIKA) return CHECK_NONE;
+  if (!seen_is_seen(game, lv, front.x, front.y)) return CHECK_VEILED;
+  return finds_thing(game, lv, places);
 }
 
 function hold_act(action) {
@@ -90,6 +109,14 @@ export function finds_confirm(g, lv, w = null) {
     return;
   }
   if (idle_confirm(g, lv, action, w)) return;   // keep still, or turn to face a thing: rules/idle.mjs
+  if (action === CHECK_KEEP) {   // keeping still on a creature: the note, then the hold (every light is spent inside)
+    keep_still(g, lv, w, check_label_slot());
+    return;
+  }
+  if (action === CHECK_BRING_FRUIT) {   // a line and no light
+    feed_bring(g, check_label_slot());
+    return;
+  }
   if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
     if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;

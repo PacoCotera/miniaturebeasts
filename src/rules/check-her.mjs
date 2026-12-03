@@ -1,0 +1,144 @@
+// What the check button is about a creature, decided here and nowhere else (the reference decides it in four places: hers :2865, the one in
+// front :2881-2893, the idle hold :2936 and fruit in the hand :3135-3141).
+// One answer, one CHECK_ code: `finds_action` returns it, the status
+// record carries it to the words, and `finds_confirm` acts on the same code. The creature it is about is check_label_slot(): the amber
+// corners stand on her tile, not always the one in front. The order is the reference's: the one in front; else one playing a habit or
+// asleep on the screen when the front is ground; else one near when a print read already or a tuft is the button's other answer; else the
+// nearest known one within ten when the button would only wait.
+// Reads the game; writes nothing. Not here: the rows of a creature that keeps no routine and whose kind is known ("Watch, or Call",
+// "Doesn't eat fruit", "Offer fruit · <kind>": the next species jobs), the idle word's "a creature near has noticed him" (it reads her
+// alert state), the storm line of the shake habit (the rewrite does not play it), and the rest at camp's "until <part>" and the offer's
+// hold (rewrite-habit-note-3): fruit in hand facing one who is not grazing is offered at once.
+import { CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_OFFER, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT } from '../data/codes.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
+import { EASE_GONE } from '../data/ease.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
+import { GROUND_CAVE } from '../data/hold.mjs';
+import { game_here } from '../state/game.mjs';
+import { dock_known_has } from '../state/dock.mjs';
+import { cheb } from './cheb.mjs';
+import { habit_asleep } from './habit.mjs';
+import { creatures_rt_part } from './creatures.mjs';
+import { seen_is_seen } from './seen.mjs';
+import { sight_has } from './sight.mjs';
+import { prints_loika_near, prints_read_beside } from './prints.mjs';
+import { FRONT_NONE, FRONT_LOIKA, FRONT_TUFT } from './front.mjs';
+
+// The nearest known one is looked for within this many tiles (the reference's indInSight).
+const IDLE_RANGE = 10;
+
+// The creature the last answer is about, as her place in the list, or -1.
+let slot = -1;
+
+export function check_label_slot() {
+  return slot;
+}
+
+function keep(i) {
+  slot = i;
+  return CHECK_KEEP;
+}
+
+function routine(place, i) {
+  return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
+}
+
+// She is in view and not hiding.
+function visible(game, place, i) {
+  return place.cr_hide[i] === 0 && sight_has(game, place.cr_x[i], place.cr_y[i]) === 1;
+}
+
+// She is in view, not hiding and not bolted: one the check button can keep still with.
+function at_ease_in_sight(game, place, i) {
+  return visible(game, place, i) && place.cr_ease[i] < EASE_GONE;
+}
+
+function eats(place, i) {
+  return (SP_FLAGS[place.cr_sp[i]] & SPF_EATS) !== 0;
+}
+
+// Is she playing a habit or curled asleep at her bed.
+function playing_or_asleep(game, place, i) {
+  return place.cr_hab[i] !== HAB_NONE || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1;
+}
+
+// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees: the first of the list, or -1. Hands
+// free of fruit and no cave.
+function her_playing(game, lv) {
+  const place = game_here(game);
+  if (game.carry !== 0 || lv.ground === GROUND_CAVE) return -1;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) continue;
+    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1) return i;
+  }
+  return -1;
+}
+
+// The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
+function her_nearest(game, lv) {
+  const place = game_here(game);
+  let best = -1;
+  let best_distance = IDLE_RANGE + 1;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (!routine(place, i) || !at_ease_in_sight(game, place, i) || dock_known_has(game.dock, place.cr_sp[i]) === 0) continue;
+    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 0) continue;
+    const distance = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+    if (distance < best_distance) { best = i; best_distance = distance; }
+  }
+  return best;
+}
+
+// Fruit in the hand, facing one who keeps a routine and eats, in view: Keep still when she plays a habit, is asleep or was fed today (there
+// is nothing to offer), else Offer fruit.
+function her_fruit(game, place, i) {
+  if (playing_or_asleep(game, place, i) || game.night.fed[place.cr_id[i]] !== 0) return keep(i);
+  slot = i;
+  return CHECK_OFFER;
+}
+
+// The rows after the holds: a named one of a kind not known says her name, else the creature is unknown; one of a known kind with nothing
+// in the hand says to bring fruit.
+function her_rest(game, place, i, known) {
+  slot = i;
+  if (!known) return game.night.named[place.cr_id[i]] !== 0 ? CHECK_HER_NAME : CHECK_UNKNOWN;
+  return game.carry === 0 && eats(place, i) ? CHECK_BRING_FRUIT : CHECK_NONE;
+}
+
+// The creature in front, at place `i` of the list: Keep still with hands free when she is in view and at ease (of a kind that is not known
+// too, but one that keeps no routine and is not known only has that or "Unknown creature");
+// fruit in the hand for one who eats; else her rest.
+function her_front(game, place, i) {
+  const routined = routine(place, i);
+  const known = dock_known_has(game.dock, place.cr_sp[i]) === 1;
+  if ((routined || !known) && game.carry === 0 && at_ease_in_sight(game, place, i)) return keep(i);
+  if (!routined && !known) return CHECK_UNKNOWN;
+  return her_fed(game, place, i, known);
+}
+
+// With fruit in the hand, a routine kind in view that eats is offered it; else her rest.
+function her_fed(game, place, i, known) {
+  const offered = game.carry !== 0 && routine(place, i) && visible(game, place, i) && eats(place, i);
+  return offered ? her_fruit(game, place, i) : her_rest(game, place, i, known);
+}
+
+// What the button is about a creature. front: what front_find found; other: what the button would be without her (prints read beside him,
+// a tuft, the idle words, a piece's word, ...), which stays unless a creature takes the button.
+export function check_label(game, lv, front, other) {
+  slot = -1;
+  if (front.kind === FRONT_LOIKA) return her_front(game, game_here(game), front.slot);
+  const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
+  if (playing >= 0) return keep(playing);
+  if (game.carry !== 0) return other;
+  const near = her_near(game, lv, front, other);
+  return near >= 0 ? keep(near) : other;
+}
+
+// With hands free and no creature in front: the one whose prints are read beside him or by a tuft in front, else, when the button would
+// only wait, the nearest known one. Her place in the list, or -1.
+function her_near(game, lv, front, other) {
+  if (front.kind === FRONT_TUFT || (front.kind === FRONT_NONE && prints_read_beside(game, lv) === 1)) {
+    const near = prints_loika_near(game);
+    if (near >= 0) return near;
+  }
+  return other === CHECK_STILL ? her_nearest(game, lv) : -1;
+}

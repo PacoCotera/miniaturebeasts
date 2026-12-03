@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creatures_enter, creatures_tick } from './creatures.mjs';
-import { feed_name_sight, feed_check } from './feed.mjs';
+import { feed_name_sight } from './feed.mjs';
 import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
@@ -27,7 +27,8 @@ import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import {
-  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
+  ACT_LEFT, ACT_CONFIRM, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
+  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
@@ -88,7 +89,6 @@ test('a Loika in sight is named at first sight, once, and her baked name is the 
 test('fruit in the hand and a Loika in front: Offer fruit; she takes it, stands eating two actions, and is fed for the day', () => {
   const { g, lv } = world();
   const i = stand_beside(g, game_here(g).cr_id[0]);
-  assert.equal(feed_check(g, i), CHECK_NONE);          // nothing in the hand
   game_set_carry(g, 1);
   assert.equal(finds_action(g, lv), CHECK_OFFER);
   finds_confirm(g, lv);
@@ -97,7 +97,7 @@ test('fruit in the hand and a Loika in front: Offer fruit; she takes it, stands 
   assert.equal(g.night.eat[game_here(g).cr_id[i]], EAT_ACTIONS);
   assert.equal(g.spent, 1);                            // an offer costs one light
   game_set_carry(g, 1);
-  assert.equal(finds_action(g, lv), CHECK_NONE);       // fed today: nothing more to offer her
+  assert.equal(finds_action(g, lv), CHECK_KEEP);       // fed today: nothing more to offer her, so keep still
 });
 
 test('dusk on a fed day names her; at nightfall her token gives way to her pod on her tile, one row on the ground', () => {

@@ -1,14 +1,14 @@
-// Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at
-// first sight; with fruit in the hand and a named Loika in front of him at ease, the check button reads "Offer fruit": she takes it from
-// his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs). Writes only through
-// state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here. The reference's "Keep still" in front of her (a
-// hold) is not made: with no offer the button is no act.
-import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
+// Feeding a wild Loika from the hand (the reference's nameSeen and offer). A Loika in sight of the explorer is named at first sight; with
+// fruit in the hand and a named Loika in front of him the check button reads "Offer fruit" (rules/check-her.mjs decides that): she takes it
+// from his hand, stands eating for two actions, and is fed for the day
+// (tonight she sleeps in her pod: rules/night.mjs). Writes only through
+// state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
+import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment,
-  game_here,
+  game_here, game_set_msg,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
@@ -34,14 +34,12 @@ export function feed_name_sight(g, realm) {
   }
 }
 
-// The check button in front of the Loika at place `i` of the list: with fruit in the hand and nothing fed her today, "Offer fruit". Fed
-// already, or no fruit: the reference's "Keep still" (a hold) is not made, so the button is no act.
-export function feed_check(g, i) {
-  const pl = game_here(g);
-  if (!g.carry) return CHECK_NONE;
-  if (g.night.fed[pl.cr_id[i]]) return CHECK_NONE;
-  if (!sight_has(g, pl.cr_x[i], pl.cr_y[i])) return CHECK_NONE;
-  return CHECK_OFFER;
+// The check button facing a creature of a known kind with nothing in the hand: a line that says to bring fruit, no light spent.
+export function feed_bring(g, i) {
+  game_events_clear(g);
+  game_msg_clear(g);
+  game_count_press(g);
+  game_set_msg(g, MSG_BRING_FRUIT, game_here(g).cr_sp[i], 0);
 }
 
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the

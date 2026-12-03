@@ -1,0 +1,85 @@
+// Unit tests of rules/check-her.mjs: the one place that says what the check button is about a creature. The rows of the ladder in order:
+// the one in front (hands free: keep still; fruit: offer, or keep still when she plays, sleeps or was fed), a kind not known (unknown,
+// or her name), a kind known with nothing in the hand (bring fruit), a creature near, and the nearest known one when the button would wait.
+// Made-up open places. Run: node --test src/rules/check-her.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { check_label, check_label_slot } from './check-her.mjs';
+import { front_new, FRONT_NONE, FRONT_LOIKA } from './front.mjs';
+import { game_new, game_here, game_set_pos, game_set_cell, game_set_carry } from '../state/game.mjs';
+import { night_met_add, night_fed_add } from '../state/night.mjs';
+import { dock_known_add } from '../state/dock.mjs';
+import { sites_new } from '../state/sites.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_OFFER, CHECK_UNKNOWN, CHECK_HER_NAME, CHECK_BRING_FRUIT } from '../data/codes.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+const ID = 8;
+
+// A Loika at (6, 5) and the explorer at (5, 5), in a place where nothing is veiled; `named` and `known` say what he knows of her.
+function scene(named, known) {
+  const game = game_new();
+  game_set_cell(game, 3 * MAP_W + 8, 0);
+  game_set_pos(game, 5, 5);
+  game_cr_add(game, cr_spec({ id: ID, x: 6, y: 5, wary: 50, drive: 60 }));
+  if (named === 1) night_met_add(game.night, ID, 1);
+  const lv = level_make(place_hand(20, 16), blocked);
+  lv.veilable.fill(0);
+  lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(20 * 16),
+    scratch: new Int16Array(20 * 16), loika_n: 0, loika_id: new Int16Array(12),
+  };
+  const front = front_new();
+  front.kind = FRONT_LOIKA;
+  front.slot = 0;
+  if (known === 1) dock_known_add(game.dock, game_here(game).cr_sp[0]);
+  return { game, lv, front };
+}
+
+test('in front, hands free: keep still, and the amber corners belong to her place in the list', () => {
+  const s = scene(1, 1);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+  assert.equal(check_label_slot(), 0);
+});
+
+test('in front with fruit in the hand: offer fruit; once fed today keep still instead', () => {
+  const s = scene(1, 1);
+  game_set_carry(s.game, 1);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_OFFER);
+  night_fed_add(s.game.night, ID);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+});
+
+test('nothing in front and no creature near: the other answer stays, and no creature is named', () => {
+  const s = scene(1, 0);
+  s.front.kind = FRONT_NONE;
+  game_set_pos(s.game, 15, 12);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_NONE);
+  assert.equal(check_label_slot(), -1);
+});
+
+test('when the button would only wait, the nearest known one within ten is kept still with', () => {
+  const s = scene(1, 1);
+  s.front.kind = FRONT_NONE;
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_STILL), CHECK_KEEP);
+  assert.equal(check_label_slot(), 0);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_NONE);
+});
+
+test('a kind not known and a bolted one: unknown creature, or her name once she is named', () => {
+  const s = scene(0, 0);
+  game_here(s.game).cr_ease[0] = 255;   // bolted: not at ease, so no hold
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_UNKNOWN);
+  night_met_add(s.game.night, ID, 1);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_HER_NAME);
+});
+
+test('a kind known that eats, with nothing in the hand and no hold to make: bring fruit', () => {
+  const s = scene(1, 1);
+  game_here(s.game).cr_ease[0] = 255;
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_BRING_FRUIT);
+});

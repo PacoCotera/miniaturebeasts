@@ -217,16 +217,23 @@ function print_near(g) {
   return -1;
 }
 
-// A named Loika in sight within her stay or playing her habit: the reference makes the check button hers then, so a print
-// read already waits.
-function loika_near(g) {
-  const pl = game_here(g);
-  for (let i = 0; i < pl.cr_n; i++) {
-    if (g.night.named[pl.cr_id[i]] === 0 || pl.cr_hide[i] !== 0 || pl.cr_ease[i] >= EASE_GONE || sight_has(g, pl.cr_x[i], pl.cr_y[i]) !== 1)
-      continue;
-    if (pl.cr_hab[i] !== HAB_NONE || cheb(pl.cr_x[i], pl.cr_y[i], g.x, g.y) <= PRINT_STAY) return 1;
+// The first named Loika in sight within her stay or playing her habit, as her place in the list, or -1 (the reference's `hn`): the check
+// button is hers then (rules/check-her.mjs), so a print read already waits.
+export function prints_loika_near(game) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) {
+    const unseen = game.night.named[place.cr_id[i]] === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
+    if (unseen || sight_has(game, place.cr_x[i], place.cr_y[i]) !== 1) continue;
+    if (place.cr_hab[i] !== HAB_NONE || cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= PRINT_STAY) return i;
   }
-  return 0;
+  return -1;
+}
+
+// Does a print lie beside him that was read already and none waits to be read, whoever is near (the reference's printsReadNear).
+export function prints_read_beside(game, lv) {
+  if (game.carry !== 0) return 0;
+  prints_fill(game, lv);
+  return print_to_read(game) < 0 && print_near(game) >= 0 ? 1 : 0;
 }
 
 // What the check button does about prints with nothing in front of the explorer, hands free of fruit: PRINTS_NEW when one waits to be read,
@@ -242,7 +249,7 @@ export function prints_check(g, lv) {
     PICK.kind = PRINTS_NEW;
     return PRINTS_NEW;
   }
-  PICK.k = loika_near(g) === 0 ? print_near(g) : -1;
+  PICK.k = prints_loika_near(g) < 0 ? print_near(g) : -1;
   PICK.kind = PICK.k >= 0 ? PRINTS_AGAIN : PRINTS_NONE;
   return PICK.kind;
 }

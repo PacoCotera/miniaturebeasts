@@ -19,7 +19,8 @@ import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/walk.mjs';
 import {
-  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
+  EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_KEEP,
+  CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
@@ -139,7 +140,7 @@ test('finds_action: a Loika in front is the feed module\'s word, whatever the ve
   const lv = field(30, 30, [], true);
   const g = game_at(15, 15);
   game_cr_add(g, cr_spec({ id: 8, x: 15, y: 14, drive: 100 }));
-  assert.equal(finds_action(g, lv), CHECK_NONE);
+  assert.equal(finds_action(g, lv), CHECK_KEEP);   // hands free: she is kept still with
   game_set_carry(g, 1);
   assert.equal(finds_action(g, lv), CHECK_OFFER);
 });
