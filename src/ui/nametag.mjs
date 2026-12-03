@@ -32,12 +32,13 @@ function hide() {
   lv.obj_set_pos(tag.box, 0, SCREEN_H);
 }
 
-// The tag of the wild Loika `id` (-1: none) of the place, sc the scene the world was just drawn from; `on` 0 puts it off (another screen is
-// in front, or no place is shown). self: her place in the creature list.
-export function nametag_show(sc, art, cam, names, id, self, now, motion, on) {
-  if (on === 0 || id < 0 || self < 0) { hide(); return; }
+// The tag of the wild Loika `id` (-1: none) of the place; inp is the record render/tag.mjs asks from (its scene, art, camera, her place in the
+// creature list `self`, the clock), filled by the caller except her name's width. `on` 0 puts it off (another screen is in front, or no place is shown).
+export function nametag_show(inp, names, id, on) {
+  if (on === 0 || id < 0 || inp.self < 0) { hide(); return; }
   const name = loika_name(names, id);
-  if (tag_spot(tag.spot, sc, art, cam, self, type_w(name, 0), now, motion) === 0) { hide(); return; }
+  inp.name_w = type_w(name, 0);
+  if (tag_spot(tag.spot, inp) === 0) { hide(); return; }
   const s = tag.spot;
   lv.obj_set_pos(tag.pointer, s.px, s.py);
   lv.obj_set_size(tag.box, s.w, s.h);

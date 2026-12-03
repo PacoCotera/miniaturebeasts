@@ -36,6 +36,13 @@ export function tag_new() {
   return { px: 0, py: 0, pw: 0, ph: 0, x: 0, y: 0, w: 0, h: 0 };
 }
 
+// What the tag is asked from, made once by its caller and filled before each ask: sc the scene the world was drawn from (the game, the level, the
+// effects, the veil and the lamp), art her pictures, cam the camera, self her place in the creature list, name_w her name's width in screen
+// pixels, now and motion the frame clock.
+export function tag_in_new() {
+  return { sc: null, art: null, cam: null, self: 0, name_w: 0, now: 0, motion: 0 };
+}
+
 // A rectangle to keep clear: the thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile,
 // and the margin round it.
 function block_add(cx, cy, x0, y0, x1, y1) {
@@ -70,11 +77,12 @@ const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
 // The pawn and the other wild ones in sight: each with the room its bubble, pips and flee lines take (creature `self` is the tag's own).
-function actors_block(sc, cam, self, now, motion) {
+function actors_block(inp) {
+  const { sc, cam } = inp;
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (i === self || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
-    const p = wild_pose(sc.fx, sc.g, i, now, motion);
+    if (i === inp.self || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
+    const p = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
     block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
   }
   block_add(screen_x(sc.fx.pl.x, cam), screen_y(sc.fx.pl.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // the pawn, with the fruit he carries
@@ -94,23 +102,28 @@ function finds_block(sc, cam) {
 }
 
 // Everything the tag keeps clear of, but the wild one it belongs to (creature `self`).
-function blocks_fill(sc, cam, self, now, motion) {
+function blocks_fill(inp) {
   block_n = 0;
-  actors_block(sc, cam, self, now, motion);
-  finds_block(sc, cam);
+  actors_block(inp);
+  finds_block(inp.sc, inp.cam);
 }
 
-// sc: the scene the world was drawn from (the game, the level, the effects, the veil and the lamp). Sets out to the tag of creature `self`
-// (a name `name_w` screen pixels wide) and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h;
+// The pointer and the panel both inside the view and clear of every block.
+function spot_clear(o) {
+  return in_view(o.px, o.py, o.pw, o.ph) && in_view(o.x, o.y, o.w, o.h) && block_meets(o.px, o.py, o.pw, o.ph) === 0 && block_meets(o.x, o.y, o.w, o.h) === 0 ? 1 : 0;
+}
+
+
+// Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h;
 // screen pixels.
-export function tag_spot(out, sc, art, cam, self, name_w, now, motion) {
-  const pose = wild_pose(sc.fx, sc.g, self, now, motion);
-  const x0 = screen_x(pose.x, cam);
-  const y0 = screen_y(pose.y, cam);
-  const w = name_w + 10;
+export function tag_spot(out, inp) {
+  const pose = wild_pose(inp.sc.fx, inp.sc.g, inp.self, inp.now, inp.motion);
+  const x0 = screen_x(pose.x, inp.cam);
+  const y0 = screen_y(pose.y, inp.cam);
+  const w = inp.name_w + 10;
   const half = TILE >> 1;
   const foot = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
-  blocks_fill(sc, cam, self, now, motion);
+  blocks_fill(inp);
   out.pw = POINTER_W;
   out.ph = TAG_PTR;
   out.w = w;
@@ -120,11 +133,11 @@ export function tag_spot(out, sc, art, cam, self, name_w, now, motion) {
     out.py = y0 + foot + 1 + try_dy[t];
     out.x = x0 + half - (w >> 1) + try_dx[t];
     out.y = out.py + TAG_PTR;
-    if (in_view(out.px, out.py, out.pw, out.ph) && in_view(out.x, out.y, w, TAG_H) && block_meets(out.px, out.py, out.pw, out.ph) === 0 && block_meets(out.x, out.y, w, TAG_H) === 0) return 1;
+    if (spot_clear(out) === 1) return 1;
   }
-  const top = PAWN_DY + picture_top(art);
+  const top = PAWN_DY + picture_top(inp.art);
   out.py = y0 + top - TAG_MARGIN - TAG_PTR;
   out.x = x0 + half - (w >> 1);
   out.y = out.py - TAG_H;
-  return in_view(out.px, out.py, out.pw, out.ph) && in_view(out.x, out.y, w, TAG_H) && block_meets(out.px, out.py, out.pw, out.ph) === 0 && block_meets(out.x, out.y, w, TAG_H) === 0 ? 1 : 0;
+  return spot_clear(out);
 }

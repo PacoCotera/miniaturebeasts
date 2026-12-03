@@ -15,6 +15,7 @@ import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs'
 import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { nametag_build, nametag_show } from './ui/nametag.mjs';
+import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root } from './ui/screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
@@ -28,6 +29,8 @@ const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's opti
 export const fxs = {
   lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
 };
+
+const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -86,7 +89,13 @@ export function fx_screen(g, cam, now, motion, world, status, scene, art) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
   plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
   floats_show(fxs.fx, cam, now, motion, world);
-  nametag_show(scene, art, cam, status.names, status.her, world === 1 ? creature_of(g, status.her) : -1, now, motion, world);
+  tag_in.sc = scene;
+  tag_in.art = art;
+  tag_in.cam = cam;
+  tag_in.self = world === 1 ? creature_of(g, status.her) : -1;
+  tag_in.now = now;
+  tag_in.motion = motion;
+  nametag_show(tag_in, status.names, status.her, world);
 }
 
 // Her place in the creature list of the place the game stands in, or -1.
