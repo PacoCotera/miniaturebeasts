@@ -50,6 +50,13 @@ export function decal_dropped(lv, set, decal) {
   return decal_on_mark(lv, tx, ty);
 }
 
+// Whether any of the decal's picture (sprite spr, anchored at the decal) lies inside the view whose corner is (cam_x, cam_y).
+function decal_in_view(spr, decal, cam_x, cam_y) {
+  const x = decal.x - spr.ax;
+  const y = decal.y - spr.ay;
+  return x < cam_x + VIEW_W && y < cam_y + VIEW_H && x + spr.w > cam_x && y + spr.h > cam_y;
+}
+
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
 // 0. place: from baked_place_load; lv: its level (the lists in force); set: from tiles_load. bare 1: the tiles alone, no decals (the
 // peek lays the decals itself, at its own size: render/decals-small.mjs).
@@ -73,12 +80,9 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   }
   for (let d = 0; d < place.decals.length && bare === 0; d++) {
     const decal = place.decals[d];
-    const k = decal.kind;
-    const x = decal.x - set.sprite_ax[k];
-    const y = decal.y - set.sprite_ay[k];
-    if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + set.sprite_w[k] <= cam_x || y + set.sprite_h[k] <= cam_y) continue;
-    if (decal_dropped(lv, set, decal) === 1) continue;
-    blit_rle(canvas, x - cam_x, y - cam_y, spr_of(set, k));
+    const spr = spr_of(set, decal.kind);
+    if (!decal_in_view(spr, decal, cam_x, cam_y) || decal_dropped(lv, set, decal) === 1) continue;
+    blit_rle(canvas, decal.x - spr.ax - cam_x, decal.y - spr.ay - cam_y, spr);
   }
   ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
 }

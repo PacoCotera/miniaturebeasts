@@ -142,7 +142,7 @@ export function wl_sprite_table(wl, tx, ty, cam_x, base) {
   return base;
 }
 
-// The page's hash of two whole numbers (rules/dice.mjs' FNV with its part mixes; render keeps its own, as render/peekedge.mjs does, since it may not read rules/).
+// The page's hash of two whole numbers (the dice's FNV with its part mixes, data/dice-hash.mjs).
 export function hash2(a, b) {
   return dice_end(dice_int(dice_int(dice_start(), a), b));
 }
