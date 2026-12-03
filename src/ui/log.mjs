@@ -9,7 +9,8 @@ import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
-import { BOOK_PRINTS, BOOK_MET, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { BOOK_PRINTS, BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
@@ -125,12 +126,18 @@ function prints_when(when) {
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 function row_text(g, i) {
   const kind = g.book.kind[i];
-  if (kind === BOOK_MET) return WORD_LOG_MET[0] + loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_MET[1];
-  if (kind === BOOK_PRINTS) {
-    const name = loika_name(g.night.name_no, g.book.who[i]);
-    return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(g.book.when[i]) + WORD_LOG_PRINTS[1];
-  }
-  return kind === BOOK_FED ? loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_FED : '';
+  const name = loika_name(g.night.name_no, g.book.who[i]);
+  if (kind === BOOK_MET) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+  if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(g.book.when[i]) + WORD_LOG_PRINTS[1];
+  return kind === BOOK_FED ? name + WORD_LOG_FED : note_row_text(g, i, name);
+}
+
+// The rows a note writes: a far or mid note, the crept-near row, the keepsake row.
+function note_row_text(game, i, name) {
+  const kind = game.book.kind[i];
+  if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i]);
+  if (kind === BOOK_NEAR) return near_log_line(name);
+  return kind === BOOK_FIND ? find_log_line(name, game.book.when[i]) : '';
 }
 
 // An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line

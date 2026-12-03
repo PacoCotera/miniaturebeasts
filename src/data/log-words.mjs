@@ -12,6 +12,12 @@ export const WORD_LOG_WAYS = ['north', 'east', 'south', 'west'];   // by FROM_NO
 export const WORD_LOG_THE = 'the ';
 export const WORD_LOG_MET = ['Met her. She is ', ' now.'];
 export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: the reference's WORDS.fruit.log
+// The rows a note writes (WORDS.book.habit, .near and .find): "<name>, <what she did>, <range>: <what it said>.", the crept-near
+// row, and the keepsake row ("<name> left a <item>. In the case.", item by data/hold.mjs ITEM_*).
+export const WORD_LOG_NOTE = [', ', ', ', ': ', '.'];
+export const WORD_LOG_NEAR = ['Crept to two steps from ', '.'];
+export const WORD_LOG_FIND = [' left a ', '. In the case.'];
+export const WORD_LOG_ITEM = ['', 'tuft', 'whisker', 'shed claw'];
 export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a marked entry about a wild one met
 export const WORD_RIDING_TITLE = 'Riding';
 // the Case's middle on its bottom line, the long form first

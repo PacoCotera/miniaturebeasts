@@ -7,10 +7,13 @@ import {
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  WANT_KNOWN, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
+  WANT_KNOWN, HAB_SLEEP, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { LOG_NOTE_SLEEP, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
 // The card of the sleep habit: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
 export function habit_card(want) {
@@ -48,6 +51,26 @@ function note_tail(parts) {
   if (item !== 0) tail += WORD_NOTE_SAMPLE[item];
   if (((parts >> NOTE_B_NO_ROOM) & 1) === 1) tail += WORD_CARD_JOIN + WORD_NOTE_NO_ROOM;
   return tail;
+}
+
+// The Log's row of a far or mid note (the reference's WORDS.book.habit): "<name>, <what she did>, <range>: <what it said>." The row keeps
+// its detail (data/log.mjs LOG_NOTE_*); what it gave is what its range gives: where she goes from far, her coat from mid.
+export function habit_log_line(name, detail) {
+  const bits = detail - 1;
+  const hab = (bits & LOG_NOTE_SLEEP) !== 0 ? HAB_SLEEP : HAB_NONE;
+  const mid = (bits & LOG_NOTE_MID) !== 0;
+  const gives = (bits & LOG_NOTE_GAVE) === 0 ? 0 : mid ? GOT_COAT : GOT_PLACE;
+  const range = WORD_NOTE_RANGE[mid ? RANGE_MID : RANGE_FAR];
+  const does = hab === HAB_SLEEP ? WORD_NAME_SLEEP : WORD_NOTE_STILL;
+  return name + WORD_LOG_NOTE[0] + does + WORD_LOG_NOTE[1] + range + WORD_LOG_NOTE[2] + note_said(gives, hab) + WORD_LOG_NOTE[3];
+}
+
+export function near_log_line(name) {
+  return WORD_LOG_NEAR[0] + name + WORD_LOG_NEAR[1];
+}
+
+export function find_log_line(name, item) {
+  return name + WORD_LOG_FIND[0] + WORD_LOG_ITEM[item] + WORD_LOG_FIND[1];
 }
 
 // A note: "<name> · <what she does> · <range> · <what it gave>" then the tail (the reference's WORDS.habit.noted). What she does is the
