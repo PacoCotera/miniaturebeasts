@@ -1,5 +1,5 @@
 {
- "total": 3113998,
+ "total": 3123594,
  "rows": {
   "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -11,10 +11,10 @@
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
-  "a level x 3": 57711,
+  "a level x 3": 59727,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 169892,
+ "internal": 177472,
  "raises": [
   {
    "before": 2496710,
@@ -130,6 +130,17 @@
    ],
    "why": "species-2: a creature's kind byte and sixteen creatures a place, not twelve: 4 more creatures of 42 bytes in each of 321 places (+53,928 in a place's facts x 321), 168 in the place in play, the kinds table of the dock link (320)",
    "commit": "2f92c2f"
+  },
+  {
+   "before": 3113998,
+   "after": 3123594,
+   "rows": [
+    "the total: 3113998 -> 3123594",
+    "the internal rows: 169892 -> 177472",
+    "a level x 3: 57711 -> 59727"
+   ],
+   "why": "rewrite-read-prints-1 (the reference's own state, which the rewrite did not keep): where she keeps (her_keep_x/y/k, 3 x 1920 B), the Log's prints time (book_when 32 B), the day's prints read (24 rows), and the place's decal tiles (grid.decal_on, a byte a tile, for the print's mark): +9596 B total, +7580 B internal",
+   "commit": "f9e008f"
   }
  ]
 }
