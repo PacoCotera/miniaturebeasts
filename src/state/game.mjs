@@ -1,6 +1,7 @@
 // The one game record: where the explorer stands and faces, what he carries, the day, and what the last press made (events and one
 // message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
-// Each field has one writer, named beside it; nothing outside this file assigns to the record. Rules ask through the queries and change it
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to the record. Rules ask through the queries and change it
 // through the setters. game_new puts the record together from its sub-records, in the order the fields were always listed.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
@@ -45,7 +46,7 @@ function counts_new() {
   return {
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
-    habits: 0,                    // writer: none yet (habits come with the creatures' acts). The sealed screen counts them.
+    habits: 0,                    // writer: state/restore.mjs (a save's count) only; no rule adds to it: undecided (arch review 3.3). rules/end.mjs reads it for the report.
     pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
     book: book_new(),             // the Log's rows (state/book.mjs); kept beside the save, not in it (store/book-side.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
@@ -279,7 +280,7 @@ export function game_is_named(g, cell) {
   return 0;
 }
 
-// The Probe's range as the record is read from a save (restore.mjs).
+// The Probe's range. Only the tests call it: state/restore.mjs assigns g.range itself when a save is read.
 export function game_set_range(g, range) {
   g.range = range;
 }

@@ -1,5 +1,7 @@
 // What her page keeps of when and where a Loika was met (the reference's S.pages[id].met: the day, the part of day, the place, where from the flag, and the world turn), inside the one game record
-// (state/game.mjs holds it as g.her). Plain numbers in fixed arrays indexed by the Loika's realm id. Each field has one writer, named beside it; nothing outside this file assigns to them.
+// (state/game.mjs holds it as g.her). Plain numbers in fixed arrays indexed by the Loika's realm id.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them.
 // It is kept beside the save (store/her-side.mjs), as the Log's rows are, so the save's format stays as it is; the Log drops its row after three days, her page keeps hers.
 import { ID_MAX } from '../data/night.mjs';
 

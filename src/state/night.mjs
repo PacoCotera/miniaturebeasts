@@ -1,6 +1,7 @@
 // The records of the night inside the one game record (state/game.mjs holds it as g.night): which Loikas have been met and named, which were fed today, who stands eating, who woke this press, and the pod a
 // "take her up" waits on. Plain numbers in fixed arrays indexed by the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap).
-// Each field has one writer, named beside it; nothing outside this file assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
 import { ID_MAX, FED_MAX, MET_MAX } from '../data/night.mjs';
 
 export function night_new() {
@@ -16,7 +17,7 @@ export function night_new() {
     woke: new Uint8Array(ID_MAX),           // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
     home: new Uint8Array(ID_MAX),           // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
     sleep: new Uint8Array(ID_MAX),          // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared with the fed flags.
-    sleep_got: new Uint8Array(ID_MAX),      // writer: night_sleep_got_set. What her sleep card has learnt (data/habit.mjs GOT_* bits). Read only by the card's line: no rule of the rewrite sets it yet (a save's value is carried).
+    sleep_got: new Uint8Array(ID_MAX),      // writer: state/restore.mjs (a save's value); night_sleep_got_set is called by tests only. What her sleep card has learnt (data/habit.mjs GOT_* bits), read by rules/habit.mjs. No rule sets it: undecided (arch review 3.3).
     confirm: -1,                          // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
 }

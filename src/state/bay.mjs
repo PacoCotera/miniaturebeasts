@@ -1,6 +1,7 @@
 // The records of the Bay inside the one game record (state/game.mjs holds them as g.bay, g.trip and g.report): the Companion's sealed Bay, three crates at most, one for each expedition that brought something home,
-// the facts of the walk and of the realm's clock a crate carries (the trip), and the report of the expedition that has just ended. Each field has one writer, named beside it; nothing outside this file
-// assigns to them. Plain numbers in fixed arrays (the reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
+// the facts of the walk and of the realm's clock a crate carries (the trip), and the report of the expedition that has just ended.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them. Plain numbers in fixed arrays (the reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE } from '../data/hold.mjs';
 import { KNOWN_MAX } from '../data/save-limits.mjs';
@@ -193,7 +194,7 @@ export function trip_new() {
   return {
     seed: 0,                                            // writer: trip_set_seed. The realm's seed (the genome seed and the sample id hash it).
     turn: 0,                                            // writer: trip_set_turn, trip_day_turn. The world turns the realm has made (the reference's S.turn).
-    camps: 0,                                           // writer: trip_set_camps, trip_day_turn, trip_camp. The ends made since the day began (the reference's S.day.camps).
+    camps: 0,                                           // writer: trip_set_turn, trip_day_turn, trip_camp. The ends made since the day began (the reference's S.day.camps).
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear
     met: new Uint8Array(KNOWN_MAX),                     // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
   };

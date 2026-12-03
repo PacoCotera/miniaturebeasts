@@ -1,4 +1,6 @@
-// The Log's rows inside the one game record (state/game.mjs holds it as g.book): plain numbers in fixed arrays, one row a thing that happened on a walk. Each field has one writer, named beside it.
+// The Log's rows inside the one game record (state/game.mjs holds it as g.book): plain numbers in fixed arrays, one row a thing that happened on a walk.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them.
 // A row says the day (the expedition's number), the world turn, the part of day, the realm cell it happened in, where from the flag, the kind and the wild one it is about (her realm id, -1 for none).
 import { BOOK_MAX, BOOK_DAYS } from '../data/log.mjs';
 

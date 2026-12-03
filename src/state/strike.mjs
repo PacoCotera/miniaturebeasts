@@ -2,7 +2,9 @@
 // strike, the place's warned strike, whether a warned strike has landed on
 // this pass of the storm, the action of the last hit and the hits of the expedition, and the plate last lost. What a place keeps (the
 // stones struck on this expedition) is g.place[cell].piece.struck
-// (state/pieces.mjs). Reads are state/read-strike.mjs. Each field has one writer, named beside it. Everything is whole numbers.
+// (state/pieces.mjs). Reads are state/read-strike.mjs.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them. Everything is whole numbers.
 import { HIT_NEVER, PLATE_NONE, SCOPE_MAP } from '../data/strike.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';

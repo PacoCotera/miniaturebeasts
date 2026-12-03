@@ -1,5 +1,7 @@
 // The weather inside the one game record (state/game.mjs holds it as g.weather): the storm band, the fog bank, the cells the flashes marked for the turn, the trip's flag, whether the expedition had a storm,
-// and the cell the last expedition ended on (the reference's S.ui.lastPos, which the next band is laid from). Reads are state/read-weather.mjs. Each field has one writer, named beside it.
+// and the cell the last expedition ended on (the reference's S.ui.lastPos, which the next band is laid from). Reads are state/read-weather.mjs.
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them.
 // The band's x and the bank's x, y, dx and dy are doubles (one Float64Array): see DECISIONS.md. Everything else is whole.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY } from '../data/weather.mjs';

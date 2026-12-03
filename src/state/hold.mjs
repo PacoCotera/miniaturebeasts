@@ -1,5 +1,6 @@
 // The records of the hold inside the one game record (state/game.mjs holds them as g.hold and, for each place, g.place[cell].slab and .pod): what the explorer carries, what has become of each slab, and the pods lying in the place.
-// Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
+// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
+// Nothing outside state/ assigns to them. Plain numbers in fixed arrays (the reference's cargo, fs() and S.pods).
 import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { NO_LOIKA } from '../data/night.mjs';

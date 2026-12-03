@@ -1,5 +1,5 @@
 // The realm's creatures (the reference's S.cr): every wild creature of the region as fixed arrays, slot i of each array is one creature, in the list's order (the world turn's draws follow it). The place's
-// Loikas (state/creature.mjs) are another thing: they are made from this list when a place is first entered. Writers: roster_move, roster_cave, roster_set (the save's load). The fields are the save's own
+// Loikas (state/creature.mjs) are another thing: they are made from this list when a place is first entered. Writers: roster_move, roster_cave, roster_set (the save's load), roster_from_realm (a new game). The fields are the save's own
 // (store/save/record.mjs cr_*), so the record's format does not change; the save reads and writes them here.
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
 
@@ -12,7 +12,7 @@ export function roster_new() {
     cv: new Uint8Array(ROSTER_MAX),        // writer: roster_set, roster_cave. 1 while she is in the cell's cave.
     b: new Int32Array(ROSTER_MAX),         // writer: roster_set. Her bold, in hundredths (the record's, kept whole).
     s: new Int32Array(ROSTER_MAX),         // writer: roster_set. The record's unnamed field, carried as it is.
-    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set. 1 for a young one that came in a turn.
+    young: new Uint8Array(ROSTER_MAX),     // writer: roster_set, roster_from_realm. 1 for a young one that came in a turn.
   };
 }
 
