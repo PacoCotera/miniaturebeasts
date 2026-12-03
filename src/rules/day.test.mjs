@@ -11,7 +11,7 @@ import {
   CALL_R_NIGHT,
 } from '../data/day.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_PART, EV_DAY_TURNED, MSG_NONE, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_PART, EV_DAY_TURNED, MSG_NONE, MSG_NOTHING_MOVING, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET,
 } from '../data/codes.mjs';
 import { DIR_UP, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
@@ -129,7 +129,7 @@ test('a check on nothing is a wait (Keep still), a press that says what waits', 
   assert.equal(g.presses, presses + 1);
   assert.equal(g.msg_kind, MSG_CALL_FRUIT);   // the Call's report that waited behind the dusk line
   press_action(g, lv, ACT_UP);
-  assert.equal(g.msg_kind, MSG_NONE);
+  assert.equal(g.msg_kind, MSG_NOTHING_MOVING);   // this wait made no note, so it said so at the lowest priority; the Call's report stood over it and it waited
 });
 
 test('the fruit line is said once ever; a louder note keeps it unspent', () => {

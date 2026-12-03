@@ -7,20 +7,18 @@
 // Loikas never notice (no ease or hearing), so a Loika in sight does not change the word, as it does not in the reference until she has.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_FACE_BEAT, CHECK_TURN, CHECK_WAY_BACK,
-  CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
+  CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP,
   MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
-import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
 import {
-  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_note_add, game_here, game_set_msg,
+  game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_here, game_set_msg,
 } from '../state/game.mjs';
 import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
-import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
-import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
+import { wait_light } from './wait.mjs';
 import { idle_lead } from './idle-lead.mjs';
 import { beat_here, beat_way } from './idle-beat.mjs';
 import { first_walk } from './first-walk.mjs';
@@ -202,18 +200,12 @@ export function idle_way(check) {
   return check === CHECK_TURN || check === CHECK_WAY_BACK ? target.way : 0;
 }
 
-// Keep still: one wait. The clock moves one and the world turns as it does on any action; when nothing the press made, the day said or an
-// earlier press left waiting is to be said, it says nothing is moving.
-function idle_still(g, lv) {
+// Keep still: one wait (rules/wait.mjs).
+function idle_still(g, lv, w) {
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
-  wait_words_before(g);
-  day_spend(g, lv, COST_WAIT);
-  // what changed is said whatever else waits
-  if (wait_words_diff(g) > 0) game_note_add(g, MSG_WAIT_WORDS, wait_words_pack(0), wait_words_pack(1), NOTE_PRI_QUIET, 0);
-  // notes that waited from the press before count: they are said first
-  else if (g.note_n === 0) game_note_add(g, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 0);
+  wait_light(g, lv, w);
 }
 
 // Turning to face a thing: only his facing changes; no light is spent, and the box is cleared as after any act.
@@ -225,8 +217,8 @@ function idle_face(g) {
 }
 
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
-export function idle_confirm(g, lv, action) {
-  if (action === CHECK_STILL) idle_still(g, lv);
+export function idle_confirm(g, lv, action, w = null) {
+  if (action === CHECK_STILL) idle_still(g, lv, w);
   else if (
     action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
       action === CHECK_TURN || action === CHECK_WAY_BACK

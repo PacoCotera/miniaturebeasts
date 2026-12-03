@@ -89,7 +89,7 @@ export function finds_confirm(g, lv, w = null) {
     if (prints_confirm(g, w !== null ? w.realm.land[g.cell] : 0)) day_spend(g, lv, COST_WAIT);
     return;
   }
-  if (idle_confirm(g, lv, action)) return;   // keep still, or turn to face a thing: rules/idle.mjs
+  if (idle_confirm(g, lv, action, w)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
     if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
     return;

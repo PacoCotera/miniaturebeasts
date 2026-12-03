@@ -84,6 +84,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
+    note_made: 0,                 // writer: game_note_add. Every note any rule has made, whether the list kept it: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),
     held_b: new Int32Array(NOTE_MAX),
@@ -348,8 +349,16 @@ export function game_cell_lift(g, slot, x, y) {
   return 1;
 }
 
-// A note joins this press's notes (a full list drops the new one: a press makes a handful at most).
+// A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, a and b to one
+// already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a hold
+// of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
 export function game_note_add(g, kind, a, b, pri, age) {
+  g.note_made += 1;
+  for (let i = 0; i < g.note_n; i++) {
+    if (g.note_kind[i] !== kind || g.note_a[i] !== a || g.note_b[i] !== b) continue;
+    if (age < g.note_age[i]) g.note_age[i] = age;
+    return;
+  }
   if (g.note_n >= NOTE_MAX) return;
   g.note_kind[g.note_n] = kind;
   g.note_a[g.note_n] = a;

@@ -1,0 +1,88 @@
+// Unit tests of rules/wait.mjs: one wait spends a light and turns the place once; the idle creature in sight takes a routine step toward him
+// (away when she is beside him); a wait that made a note does not say nothing is moving; equal notes are kept once.
+// Run: node --test src/rules/wait.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { wait_light } from './wait.mjs';
+import { game_new, game_set_pos, game_here, game_note_add, game_notes_reset, game_light_spend } from '../state/game.mjs';
+import { game_cr_add, game_cr_hab_start } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
+import { MSG_NOTHING_MOVING, MSG_PRESS_BUMP } from '../data/codes.mjs';
+import { HAB_SLEEP } from '../data/habit.mjs';
+
+const blocked = Uint8Array.from([0, 1]);
+const ID = 8;
+
+function scene(px, hide = 0) {
+  const g = game_new();
+  game_set_pos(g, px, 5);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 5, y: 5, hide }));
+  return { g, i, lv: level_make(place_hand(20, 16), blocked) };
+}
+const at = (s) => [game_here(s.g).cr_x[s.i], game_here(s.g).cr_y[s.i]];
+
+test('a wait spends one light and counts one action', () => {
+  const s = scene(9);
+  wait_light(s.g, s.lv, null);
+  assert.equal(s.g.spent, COST_WAIT);
+  assert.equal(s.g.acts, 1);
+  assert.equal(s.g.turn_acts, 1);
+});
+
+test('the idle creature in sight steps to the free tile nearest him when that is more than a tile off', () => {
+  const s = scene(9);
+  wait_light(s.g, s.lv, null);
+  assert.deepEqual(at(s), [6, 5]);
+  assert.equal(game_here(s.g).cr_face[s.i], 1);
+});
+
+test('beside him she steps to the farthest free tile, the last of equal ones in the order up, down, left, right', () => {
+  const s = scene(7);   // the tile between them is one tile from him: she goes the other way
+  wait_light(s.g, s.lv, null);
+  assert.deepEqual(at(s), [4, 5]);
+});
+
+test('a tile with something standing on it is not stepped on', () => {
+  const s = scene(9);
+  game_cr_add(s.g, cr_spec({ id: ID + 1, x: 6, y: 5 }));
+  game_here(s.g).cr_st[1] = 1;   // the other is not idle: only the first one may step
+  wait_light(s.g, s.lv, null);
+  assert.deepEqual(at(s), [5, 4]);   // (6,5) is taken: the next nearest are (5,4) and (5,6) at 5; the first of them
+});
+
+test('a creature that hides, or plays a habit, takes no routine step', () => {
+  const hid = scene(9, 1);
+  wait_light(hid.g, hid.lv, null);
+  assert.deepEqual(at(hid), [5, 5]);
+  const playing = scene(9);
+  game_cr_hab_start(playing.g, playing.i, HAB_SLEEP, 0, 2);
+  wait_light(playing.g, playing.lv, null);
+  assert.deepEqual(at(playing), [5, 5]);
+});
+
+test('a wait that made no note says nothing is moving, whatever waited from before; one that made a note does not', () => {
+  const quiet = scene(9);
+  game_note_add(quiet.g, MSG_PRESS_BUMP, 0, 0, NOTE_PRI_QUIET, 0);   // a note from before the wait does not count
+  wait_light(quiet.g, quiet.lv, null);
+  assert.equal(quiet.g.note_kind[quiet.g.note_n - 1], MSG_NOTHING_MOVING);
+  const dusk = scene(9);
+  game_light_spend(dusk.g, 499);   // this wait crosses into dusk, and the day says so
+  wait_light(dusk.g, dusk.lv, null);
+  for (let k = 0; k < dusk.g.note_n; k++) assert.notEqual(dusk.g.note_kind[k], MSG_NOTHING_MOVING);
+});
+
+test('equal notes are kept once at the younger age and every call is counted', () => {
+  const g = game_new();
+  game_notes_reset(g);
+  for (let k = 0; k < 12; k++) game_note_add(g, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 2);
+  assert.equal(g.note_n, 1);
+  assert.equal(g.note_made, 12);
+  game_note_add(g, MSG_NOTHING_MOVING, 0, 0, NOTE_PRI_QUIET, 1);
+  assert.equal(g.note_n, 1);
+  assert.equal(g.note_age[0], 1);
+  game_note_add(g, MSG_NOTHING_MOVING, 1, 0, NOTE_PRI_QUIET, 0);
+  assert.equal(g.note_n, 2);
+});
