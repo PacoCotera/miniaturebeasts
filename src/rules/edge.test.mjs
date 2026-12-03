@@ -9,6 +9,7 @@ import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { level_walks } from '../state/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
@@ -21,14 +22,14 @@ const WALK = { blocked: TILES.set.blocked };
 
 // A place of w x h from rows of digits: each digit is a tile kind (0 meadow walks; 5 water, 7 rock, 8 trunk, 13 deep: use letters w, r, t, d); '.' is meadow.
 const KIND = { '.': 0, w: T_WATER, r: T_ROCK, t: T_TRUNK, d: T_DEEP };
-function level(rows) {
+function place_of(rows) {
   const h = rows.length;
   const w = rows[0].length;
-  const tiles = new Uint8Array(w * h);
-  rows.forEach((r, y) => { for (let x = 0; x < w; x++) tiles[y * w + x] = KIND[r[x]]; });
-  const grid = { w: w, h: h, tiles: tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], name: 'meadow' };
-  return level_make(grid, WALK.blocked);
+  const p = place_hand(w, h);
+  rows.forEach((r, y) => { for (let x = 0; x < w; x++) p.tiles[y * w + x] = KIND[r[x]]; });
+  return p;
 }
+const level = (rows) => place_hand_level(place_of(rows), WALK.blocked);
 const open_rows = (w, h) => Array.from({ length: h }, () => '.'.repeat(w));
 
 // -- edge_side_open ----------------------------------------------------------------------------------------
@@ -106,20 +107,23 @@ test('landing: a tile that does not walk across the side refuses (-1), and so do
 });
 
 test('landing: a rim line on the step\'s own tile, or on the tile across, refuses it', () => {
-  const a = level(open_rows(5, 5));
-  const b = level(open_rows(5, 5));
-  a.grid.rimSteps[2 * 5 + 4] = 1 << DIR_RIGHT;   // a rim line right of (4, 2)
+  const pa = place_of(open_rows(5, 5));
+  const pb = place_of(open_rows(5, 5));
+  pa.rim[2 * 5 + 4] = 1 << DIR_RIGHT;   // a rim line right of (4, 2)
+  const a = place_hand_level(pa, WALK.blocked);
+  const b = place_hand_level(pb, WALK.blocked);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), -1);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 1), 256);
-  b.grid.rimSteps[3 * 5] = 1 << (DIR_RIGHT ^ 1);   // a rim line left of (0, 3) in b: the opposite direction
+  pb.rim[3 * 5] = 1 << (DIR_RIGHT ^ 1);   // a rim line left of (0, 3) in b: the opposite direction
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 3), -1);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 4), 4 * 256);
 });
 
 test('landing: a rim bit of another direction on the tile does not refuse the step', () => {
-  const a = level(open_rows(5, 5));
+  const pa = place_of(open_rows(5, 5));
+  pa.rim[2 * 5 + 4] = (1 << DIR_UP) | (1 << DIR_DOWN) | (1 << DIR_LEFT);
+  const a = place_hand_level(pa, WALK.blocked);
   const b = level(open_rows(5, 5));
-  a.grid.rimSteps[2 * 5 + 4] = (1 << DIR_UP) | (1 << DIR_DOWN) | (1 << DIR_LEFT);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), 2 * 256);
 });
 

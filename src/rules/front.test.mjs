@@ -7,19 +7,23 @@ import {
 } from './front.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
-import { HOW_SLAB } from '../data/hold.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  return place_hand_level(p, blocked);
 }
-const bush = (id, x, y) => ({ id, kind: 'b', x, y });
-const slab = (id, x, y) => ({ id, kind: 's', x, y, under: 'mat' });
+const bush = (id, x, y) => ({ kind: FEAT_BUSH, id, x, y });
+const slab = (id, x, y) => ({ kind: FEAT_SLAB, id, x, y, under: UNDER_MAT });
 
 test('a new record is none, slot -1, tile -1,-1', () => {
   assert.deepEqual(front_new(), { kind: FRONT_NONE, slot: -1, x: -1, y: -1 });
@@ -34,7 +38,7 @@ test('an empty tile is none, but the record keeps the tile it asked about', () =
 });
 
 test('a tile off the place (any side) is none, and a record that held something is cleared', () => {
-  const lv = field(10, 8, [bush('b0', 3, 3)]);
+  const lv = field(10, 8, [bush(0, 3, 3)]);
   const g = game_new();
   const out = front_new();
   front_at(g, lv, 3, 3, out);
@@ -49,7 +53,7 @@ test('a tile off the place (any side) is none, and a record that held something 
 });
 
 test('a bush gives its place in the level\'s list; a slab its place in the list, where it lies now; a pod its place in the pod list', () => {
-  const lv = field(20, 20, [bush('b0', 2, 2), slab('s0', 5, 5), bush('b1', 8, 8), slab('s1', 11, 11)]);
+  const lv = field(20, 20, [bush(0, 2, 2), slab(0, 5, 5), bush(1, 8, 8), slab(1, 11, 11)]);
   const g = game_new();
   const out = front_new();
   front_at(g, lv, 8, 8, out);
@@ -70,7 +74,7 @@ test('a bush gives its place in the level\'s list; a slab its place in the list,
 });
 
 test('the old tile of a pushed slab that left something is the slab\'s left-over; one that left nothing is none', () => {
-  const lv = field(20, 20, [slab('s0', 5, 5)]);
+  const lv = field(20, 20, [slab(0, 5, 5)]);
   const g = game_new();
   const out = front_new();
   game_here(g).slab.moved[0] = 1;
@@ -85,7 +89,7 @@ test('the old tile of a pushed slab that left something is the slab\'s left-over
 });
 
 test('the order of the reference\'s occupant(): a Loika before a bush, a bush before a slab, a slab before a pod, a pod before a slab\'s left-over', () => {
-  const lv = field(20, 20, [bush('b0', 5, 5), slab('s0', 5, 5), slab('s1', 9, 9)]);
+  const lv = field(20, 20, [bush(0, 5, 5), slab(0, 5, 5), slab(1, 9, 9)]);
   const g = game_new();
   const out = front_new();
   podw_put(game_here(g).pod, 5, 5, 0, HOW_SLAB);
@@ -94,12 +98,12 @@ test('the order of the reference\'s occupant(): a Loika before a bush, a bush be
   game_cr_add(g, 8, 5, 5, 0, 100, 0);
   front_at(g, lv, 5, 5, out);
   assert.deepEqual([out.kind, out.slot], [FRONT_LOIKA, 0]);   // a Loika on it too: she first
-  const lv2 = field(20, 20, [slab('s0', 5, 5)]);
+  const lv2 = field(20, 20, [slab(0, 5, 5)]);
   const g2 = game_new();
   podw_put(game_here(g2).pod, 5, 5, 0, HOW_SLAB);
   front_at(g2, lv2, 5, 5, out);
   assert.equal(out.kind, FRONT_SLAB);        // slab over pod
-  const lv3 = field(20, 20, [slab('s0', 9, 9)]);
+  const lv3 = field(20, 20, [slab(0, 9, 9)]);
   const g3 = game_new();
   game_here(g3).slab.moved[0] = 1;
   game_here(g3).slab.x[0] = 10;
@@ -122,7 +126,7 @@ test('a Loika\'s slot is her place in the creature list, the first one on the ti
 });
 
 test('front_find looks one tile along the way he faces, in all four ways', () => {
-  const lv = field(20, 20, [bush('b_up', 10, 9), bush('b_down', 10, 11), bush('b_left', 9, 10), bush('b_right', 11, 10)]);
+  const lv = field(20, 20, [bush(0, 10, 9), bush(0, 10, 11), bush(0, 9, 10), bush(0, 11, 10)]);
   const g = game_new();
   game_set_pos(g, 10, 10);
   const out = front_new();

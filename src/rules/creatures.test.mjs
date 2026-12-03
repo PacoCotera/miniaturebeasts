@@ -20,6 +20,7 @@ import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
 import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT, ACT_CALL } from '../data/codes.mjs';
 import { GAIT_WALK, EASE_GRAZE, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
@@ -172,10 +173,11 @@ test('a Loika walks round another that stands in her way, and waits when there i
   // an open field with a one-tile corridor: A walks from the left end to the right end; B stands in the corridor
   const w = 12;
   const h = 5;
-  const tiles = new Uint8Array(w * h).fill(1);   // kind 1 blocks
-  for (let x = 0; x < w; x++) tiles[2 * w + x] = 0;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], spawn_x: 0, spawn_y: 2 };
-  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(w, h);
+  p.tiles.fill(1);   // kind 1 blocks
+  for (let x = 0; x < w; x++) p.tiles[2 * w + x] = 0;
+  p.spawn_y = 2;
+  const lv = place_hand_level(p, Uint8Array.from([0, 1]));
   lv.cw = { seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h), scratch: new Int16Array(w * h), loika_n: 0, loika_id: new Int16Array(12) };
   lv.cw.sites.n = 1;
   lv.cw.sites.k[0] = SITE_REED;
@@ -245,8 +247,7 @@ function press_scene(px, spent, bed) {
   const w = 20;
   const h = 16;
   const plain = () => new Uint8Array(w * h);
-  const grid = { w, h, tiles: plain(), rimSteps: plain(), reach: plain().fill(1), steep: plain(), press: plain(), feats: [] };
-  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  const lv = place_hand_level(place_hand(w, h), Uint8Array.from([0, 1]));
   lv.veilable.fill(1);
   lv.cw = {
     seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: plain(), scratch: new Int16Array(w * h),

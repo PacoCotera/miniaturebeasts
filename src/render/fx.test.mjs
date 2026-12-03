@@ -6,20 +6,20 @@ import {
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
-import { DIR_RIGHT } from '../data/walk.mjs';
+import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
 import { game_cr_clear, game_cr_add, game_cr_move } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
-  const tiles = new Uint8Array(w * h);
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 const ART = { glint: { w: 3, h: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_NOTHING, 43, 43, 43, FX_NOTHING, 43, FX_NOTHING]) } };
 
@@ -30,7 +30,7 @@ function press(g, lv, fx, now, motion, make) {
 }
 
 test('a take of fruit bursts at its bush; with less motion asked for nothing bursts', () => {
-  const lv = field(20, 20, [{ id: 'b0', kind: 'b', x: 6, y: 5 }]);
+  const lv = field(20, 20, [{ kind: FEAT_BUSH, id: 0, x: 6, y: 5 }]);
   const g = game_new();
   game_set_pos(g, 5, 5);
   const fx = fx_new();
@@ -129,7 +129,7 @@ test('a burst is four frames: a cream ring, then a dashed amber one, and it is p
 });
 
 test('a glint is the signed piece at the tile, after its delay', () => {
-  const lv = field(20, 20, [{ id: 'b0', kind: 'b', x: 3, y: 3 }]);
+  const lv = field(20, 20, [{ kind: FEAT_BUSH, id: 0, x: 3, y: 3 }]);
   const g = game_new();
   game_set_pos(g, 5, 5);
   const fx = fx_new();

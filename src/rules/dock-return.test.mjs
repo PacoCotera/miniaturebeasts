@@ -10,7 +10,7 @@ import { podw_put } from '../state/hold.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { write_dock, load_dock } from '../state/restore-dock.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_pod, place_hand_level } from '../store/place-hand.test.mjs';
 import { PHASE_START, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_POD_RETURNED } from '../data/codes.mjs';
 import { RET_MAX } from '../data/dock.mjs';
@@ -22,13 +22,13 @@ const blocked = Uint8Array.from([0, 1]);   // kind 1 blocks
 
 // An open w x h place with the tiles of `walls` (kind 1, blocked) and the baked pod slots `slots`.
 function place(w, h, walls, slots) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const grid = {
-    w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1),
-    steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0, pod_slots: slots || [],
-  };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  p.clear.fill(1);
+  p.comp.fill(1);
+  p.comp_side.fill(1);
+  for (const s of slots || []) place_hand_pod(p, 0, s.x, s.y);
+  return place_hand_level(p, blocked);
 }
 
 // The Station's words: one returned pod each of `rows` ([number, cell, shed]).

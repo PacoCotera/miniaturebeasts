@@ -10,11 +10,12 @@ import { press_action } from './press.mjs';
 import { seen_walk_lift } from './seen.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
-import { HOW_SLAB } from '../data/hold.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND } from '../data/hold.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import {
-  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE,WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_DEEP, T_SCREE, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW,
 } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_NEEDS_RAMBLER, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_OFFER, CHECK_STILL, CHECK_FACE_POD, ACT_CONFIRM, MSG_TOOK_FRUIT, MSG_NONE, MSG_NOTHING_MOVING,
@@ -25,15 +26,18 @@ import { game_cr_add } from '../state/creature.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open field; `walls` are [x, y] tiles of kind 1 (blocking) and `veiled` leaves the veil on (a tile no Call has reached).
 function field(w, h, feats, veiled, walls) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  const lv = place_hand_level(p, blocked);
   if (!veiled) lv.veilable.fill(0);
   return lv;
 }
-const bush = (id, x, y) => ({ id, kind: 'b', x, y });
-const slab = (id, x, y, under) => ({ id, kind: 's', x, y, under: under || 'mat' });
+const bush = (id, x, y) => ({ kind: FEAT_BUSH, id, x, y });
+const slab = (id, x, y, under) => ({ kind: FEAT_SLAB, id, x, y, under: under || UNDER_MAT });
 function game_at(x, y, dir) {
   const g = game_new();
   game_set_pos(g, x, y);
@@ -75,7 +79,7 @@ test('finds_way_of is the same word for the same bearing at any size, and a poin
 // -- finds_front --------------------------------------------------------------------------------------------
 
 test('finds_front: the bush in front as its place in the list, or -1', () => {
-  const lv = field(10, 10, [slab('s0', 1, 1), bush('b0', 5, 4)]);
+  const lv = field(10, 10, [slab(0, 1, 1), bush(0, 5, 4)]);
   assert.equal(finds_front(game_at(5, 5, DIR_UP), lv), 1);
   assert.equal(finds_front(game_at(5, 5, DIR_DOWN), lv), -1);
   assert.equal(finds_front(game_at(4, 4, DIR_RIGHT), lv), 1);
@@ -85,7 +89,7 @@ test('finds_front: the bush in front as its place in the list, or -1', () => {
 // -- finds_action ----------------------------------------------------------------------------------------------
 
 test('finds_action: a bush with fruit and a free hand says pick; a full hand says so; a bare bush has nothing', () => {
-  const lv = field(10, 10, [bush('b0', 5, 4)]);
+  const lv = field(10, 10, [bush(0, 5, 4)]);
   const g = game_at(5, 5);
   assert.equal(finds_action(g, lv), CHECK_PICK);
   game_set_carry(g, 1);
@@ -98,7 +102,7 @@ test('finds_action: a bush with fruit and a free hand says pick; a full hand say
 });
 
 test('finds_action: a thing in front under the veil says veiled and spends nothing; the Call lifts it', () => {
-  const lv = field(30, 30, [bush('b0', 15, 12)], true);
+  const lv = field(30, 30, [bush(0, 15, 12)], true);
   const g = game_at(15, 13);
   assert.equal(finds_action(g, lv), CHECK_VEILED);
   const spent = g.spent;
@@ -110,7 +114,7 @@ test('finds_action: a thing in front under the veil says veiled and spends nothi
 });
 
 test('finds_action: a slab is pushed; what a pushed slab left is taken, as Essence or as a find; a pod is taken when a cradle is free', () => {
-  const lv = field(20, 20, [slab('s0', 5, 4, 'mat'), slab('s1', 9, 4, 'find')]);
+  const lv = field(20, 20, [slab(0, 5, 4, UNDER_MAT), slab(1, 9, 4, UNDER_FIND)]);
   const g = game_at(5, 5);
   assert.equal(finds_action(g, lv), CHECK_PUSH);
   game_here(g).slab.moved[0] = 1;
@@ -141,7 +145,7 @@ test('finds_action: a Loika in front is the feed module\'s word, whatever the ve
 // -- finds_confirm ----------------------------------------------------------------------------------------------
 
 test('finds_confirm: a pick takes the fruit, leaves the bush bare, says so, tells the event and spends COST_TAKE; a second press with the hand full spends nothing', () => {
-  const lv = field(10, 10, [bush('b0', 5, 4), bush('b1', 7, 4)]);
+  const lv = field(10, 10, [bush(0, 5, 4), bush(1, 7, 4)]);
   const g = game_at(5, 5);
   const presses = g.presses;
   finds_confirm(g, lv);
@@ -162,7 +166,7 @@ test('finds_confirm: a pick takes the fruit, leaves the bush bare, says so, tell
 });
 
 test('finds_confirm: with nothing in front, or only a bare bush, the press picks nothing and takes no fruit', () => {
-  const lv = field(10, 10, [bush('b0', 5, 4)]);
+  const lv = field(10, 10, [bush(0, 5, 4)]);
   const g = game_at(5, 5, DIR_DOWN);
   finds_confirm(g, lv);
   assert.equal(g.carry, 0);
@@ -174,15 +178,15 @@ test('finds_confirm: with nothing in front, or only a bare bush, the press picks
 // -- the fruit in sight ----------------------------------------------------------------------------------------
 
 test('finds_fruit_in_sight: full, seen, and ground beside it; not a slab, not a bare bush, not one under the veil, not one walled in', () => {
-  const lv = field(30, 30, [bush('b0', 15, 10), slab('s0', 5, 5)]);
+  const lv = field(30, 30, [bush(0, 15, 10), slab(0, 5, 5)]);
   const g = game_at(15, 15);
   assert.ok(finds_fruit_in_sight(g, lv, 0));
   assert.equal(finds_fruit_in_sight(g, lv, 1), 0);
   game_here(g).bare[0] = 1;
   assert.equal(finds_fruit_in_sight(g, lv, 0), 0);
-  const veiled = field(30, 30, [bush('b0', 15, 10)], true);
+  const veiled = field(30, 30, [bush(0, 15, 10)], true);
   assert.equal(finds_fruit_in_sight(game_at(15, 15), veiled, 0), 0);
-  const shut = field(30, 30, [bush('b0', 15, 10)]);
+  const shut = field(30, 30, [bush(0, 15, 10)]);
   for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) shut.grid.reach[(10 + dy) * 30 + 15 + dx] = 0;   // no ground to stand on at or beside it
   assert.equal(finds_fruit_in_sight(game_at(15, 15), shut, 0), 0);
   assert.equal(finds_reachable_near(shut, 15, 10), near_reachable(shut, 15, 10));   // the same function, under the module's own name
@@ -192,7 +196,7 @@ test('finds_fruit_in_sight: full, seen, and ground beside it; not a slab, not a 
 // -- cases copied from other modules' files (call.test.mjs, idle.test.mjs), which stay where they are ---------------
 
 test('(from call.test.mjs) the check button picks the fruit once, then says the hand is full', () => {
-  const lv = field(30, 30, [bush('b0', 15, 10), bush('b1', 17, 10)], true);
+  const lv = field(30, 30, [bush(0, 15, 10), bush(1, 17, 10)], true);
   const g = game_at(15, 11);
   assert.equal(finds_action(g, lv), CHECK_VEILED);   // facing a bush no lift has reached
   finds_confirm(g, lv);
@@ -228,11 +232,11 @@ test('(from idle.test.mjs) nothing in front: Keep still and its one wait; a pod 
 });
 
 test('(from idle.test.mjs) a dew cup, deep water or scree in front, or fruit in the hand, gives the button no idle word', () => {
-  const tiles = new Uint8Array(81);
-  tiles[4 * 9 + 5] = T_DEEP;
-  tiles[4 * 9 + 3] = T_SCREE;
-  const grid = { w: 9, h: 9, tiles, rimSteps: new Uint8Array(81), reach: new Uint8Array(81).fill(1), steep: new Uint8Array(81), press: new Uint8Array(81), feats: [{ kind: 'u', id: 'u0', x: 4, y: 3 }] };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(9, 9);
+  p.tiles[4 * 9 + 5] = T_DEEP;
+  p.tiles[4 * 9 + 3] = T_SCREE;
+  place_hand_piece(p, 0, FEAT_CUP, 0, 4, 3);
+  const lv = place_hand_level(p, blocked);
   lv.veilable.fill(0);
   const g = game_at(4, 4);
   assert.equal(finds_action(g, lv), CHECK_NONE);    // a dew cup stands in front

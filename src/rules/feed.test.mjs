@@ -14,6 +14,7 @@ import { night_fed_add } from '../state/night.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
@@ -26,8 +27,7 @@ import { game_cr_add, game_cr_move, game_cr_face, game_cr_held } from '../state/
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [] };
-  const lv = level_make(grid, blocked);
+  const lv = place_hand_level(place_hand(w, h), blocked);
   lv.veilable.fill(0);
   return lv;
 }

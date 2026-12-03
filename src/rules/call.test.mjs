@@ -6,19 +6,19 @@ import { call_press } from './call.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_at, game_here } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
-import { CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
+import { FEAT_BUSH, CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
 import {
   EV_CALLED, EV_TOOK, CHECK_PRESS_DIM, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field of kind 0 with the given tiles of kind 1 (blocking) and bushes.
 function field(w, h, walls, feats) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 // How many fruits are left to take in sight, and the way to the nearest (rules/left.mjs, the one place that counts them).
 const left = left_new();
@@ -77,17 +77,17 @@ test('a place is explored once 60 in 100 of its walkable ground is seen, and sta
 });
 
 test('a tile no Call could reach is never under the veil', () => {
-  const lv = field(30, 30);
-  lv.grid.reach.fill(0);
-  lv.grid.reach[0] = 1;
-  const lv2 = level_make(lv.grid, blocked);
+  const p = place_hand(30, 30);
+  p.reach.fill(0);
+  p.reach[0] = 1;
+  const lv2 = place_hand_level(p, blocked);
   const g = game_new();
   assert.equal(seen_is_seen(g, lv2, 0, 0), 0);   // under the veil: a Call from the corner reaches it
   assert.equal(seen_is_seen(g, lv2, 29, 29), 1);   // far from every walkable tile: plain
 });
 
 test('the Call lifts the veil, reports the fruit it shows and its way, then the explored place', () => {
-  const lv = field(30, 30, [], [{ id: 'b0', kind: 'b', x: 15, y: 10 }]);
+  const lv = field(30, 30, [], [{ kind: FEAT_BUSH, id: 0, x: 15, y: 10 }]);
   const g = game_new();
   game_set_pos(g, 15, 16);
   assert.equal(fruit_count(g, lv), 0);   // under the veil, nothing is in sight
@@ -118,7 +118,7 @@ test('an explored place with nothing left says so', () => {
 });
 
 test('the check button picks the fruit once, then says the hand is full', () => {
-  const lv = field(30, 30, [], [{ id: 'b0', kind: 'b', x: 15, y: 10 }, { id: 'b1', kind: 'b', x: 17, y: 10 }]);
+  const lv = field(30, 30, [], [{ kind: FEAT_BUSH, id: 0, x: 15, y: 10 }, { kind: FEAT_BUSH, id: 1, x: 17, y: 10 }]);
   const g = game_new();
   game_set_pos(g, 15, 11);
   game_set_facing(g, DIR_UP);
@@ -139,7 +139,7 @@ test('the check button picks the fruit once, then says the hand is full', () => 
 });
 
 test('within two tiles the nearest fruit is "close by"', () => {
-  const lv = field(30, 30, [], [{ id: 'b0', kind: 'b', x: 15, y: 10 }]);
+  const lv = field(30, 30, [], [{ kind: FEAT_BUSH, id: 0, x: 15, y: 10 }]);
   const g = game_new();
   game_set_pos(g, 15, 12);
   seen_walk_lift(g, lv, 15, 12);

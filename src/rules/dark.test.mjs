@@ -6,7 +6,7 @@ import { dock_set_out } from '../state/dock.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put, podw_put } from '../state/hold.mjs';
 import { strike_set_out } from './strike.mjs';
 import { dark_check, dark_open, dark_refuses, dark_refuse, dark_arrive, dark_relight } from './dark.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { ACT_CALL, ACT_UP, ACT_CONFIRM, CHECK_POD, CHECK_STILL, CHECK_TAKE_CHARGE, CHECK_PUSH, EV_DARK, EV_DARK_REFUSED, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_NONE } from '../data/codes.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { HOW_GROUND } from '../data/hold.mjs';
@@ -22,11 +22,11 @@ const W = 24;
 const H = 28;
 
 function field(reach = null) {
-  const grid = {
-    w: W, h: H, tiles: new Uint8Array(W * H), rimSteps: new Uint8Array(W * H), reach: reach === null ? new Uint8Array(W * H).fill(1) : reach,
-    steep: new Uint8Array(W * H), press: new Uint8Array(W * H), shelter: new Uint8Array(W * H), feats: [], spawn_x: 3, spawn_y: 4,
-  };
-  return level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(W, H);
+  if (reach !== null) p.reach = reach;
+  p.spawn_x = 3;
+  p.spawn_y = 4;
+  return place_hand_level(p, Uint8Array.from([0, 1]));
 }
 
 // A game in a place, three plates gone, two pods in the case and some of each supply.

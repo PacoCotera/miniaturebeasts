@@ -15,15 +15,16 @@ import {
 } from '../data/end.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/walk.mjs';
 import { MSG_END_FAR } from '../data/codes.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 // A world of one place standing in realm cell 100, and a game set out from cell 100.
 function started() {
-  const grid = { w: 2, h: 2, tiles: new Uint8Array(4), rimSteps: new Uint8Array(4), reach: new Uint8Array(4).fill(1), steep: new Uint8Array(4), press: new Uint8Array(4), feats: [], name: 'rock' };
+  const p = place_hand(2, 2);
+  p.ground = GROUND_ROCK;
   const w = world_new({ start_n: 0, start_cell: new Int16Array(8), reach: new Int16Array(200), reach_n: new Uint8Array(8) });
-  world_add(w, 100, level_make(grid, Uint8Array.from([0, 1])), 'rock');
+  world_add(w, 100, place_hand_level(p, Uint8Array.from([0, 1])), 'rock');
   const g = game_new();
   game_set_out(g, 100, 2);
   game_set_cell(g, 100, 100);

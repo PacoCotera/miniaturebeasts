@@ -11,8 +11,9 @@ import { fruit_add, fruit_remove } from '../state/fruit.mjs';
 import { SCOPE_PLACE, SCOPE_MAP } from '../data/strike.mjs';
 import { game_cr_add, game_cr_token } from '../state/creature.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
 import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX } from '../data/look.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
@@ -28,8 +29,8 @@ const PAWN = { x: 9, y: 9 };                                    // his tile, far
 
 // A place of PLACE_W x PLACE_H tiles with her on HER, he on PAWN, the camera at the picture's corner, nothing hidden by the veil or the night.
 function scene(feats) {
-  const tiles = new Uint8Array(PLACE_W * PLACE_H);
-  const grid = { w: PLACE_W, h: PLACE_H, tiles, rimSteps: new Uint8Array(PLACE_W * PLACE_H), reach: new Uint8Array(PLACE_W * PLACE_H).fill(1), steep: new Uint8Array(PLACE_W * PLACE_H), press: new Uint8Array(PLACE_W * PLACE_H), feats: feats || [] };
+  const p = place_hand(PLACE_W, PLACE_H);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
   const g = game_new();
   game_set_cell(g, CELL, 0);
   game_set_pos(g, PAWN.x, PAWN.y);
@@ -40,7 +41,7 @@ function scene(feats) {
   const veil = veil_new();
   const side = PLACE_W + 2 * EDGE_M;
   veil_make(veil, new Uint8Array(side * side), side, side);
-  const sc = { g, lv: level_make(grid, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
+  const sc = { g, lv: place_hand_level(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
   const pic = new Uint8Array(LOIKA_SIZE * LOIKA_SIZE);
   pic[PIC_TOP * LOIKA_SIZE + 5] = 1;
   const inp = tag_in_new();
@@ -160,7 +161,7 @@ test('another wild one beyond the sight (the lamp at night), or one that is hidi
 });
 
 test('a pod or a stone under the veil is not in the way; in the clear it is', () => {
-  const stone = scene([{ id: 'k0', kind: 'k', x: BELOW.x, y: BELOW.y }]);
+  const stone = scene([{ kind: FEAT_STONE, id: 0, x: BELOW.x, y: BELOW.y }]);
   assert.equal(ask(stone).out.y, ABOVE_Y);
   veil_over(stone, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(stone).out.y, FIRST_Y);

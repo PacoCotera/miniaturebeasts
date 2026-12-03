@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { day_to_next, day_level, day_spend } from './day.mjs';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import {
   DAY_LIGHT, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, COST_STEP,
   CALL_R_NIGHT,
@@ -20,10 +20,10 @@ import { ONCE_FRUIT } from '../data/once.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, walls, feats) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 const events = (g) => Array.from(g.ev_kind.subarray(0, g.ev_count));
 const light = (g, n) => { for (let i = 0; i < n; i++) day_spend(g, { feat_n: 0 }, 1); };
@@ -61,7 +61,7 @@ test('the clock gives night and dusk their levels, and the first half of the daw
 });
 
 test('a step, the Call and a take cost one light each; a refused step costs none', () => {
-  const lv = field(9, 9, [[5, 4]], [{ kind: 'b', id: 'b0', x: 4, y: 3 }]);
+  const lv = field(9, 9, [[5, 4]], [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   game_set_facing(g, DIR_UP);
@@ -105,7 +105,7 @@ test('crossing into dusk says so once, with the light to the night; so does the 
 });
 
 test('a note of the day outranks the Call\'s report, which waits and is said at the next press', () => {
-  const lv = field(9, 9, [], [{ kind: 'b', id: 'b0', x: 6, y: 4 }]);
+  const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 6, y: 4 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   light(g, 499);
@@ -118,7 +118,7 @@ test('a note of the day outranks the Call\'s report, which waits and is said at 
 });
 
 test('a check on nothing is a wait (Keep still), a press that says what waits', () => {
-  const lv = field(9, 9, [], [{ kind: 'b', id: 'b0', x: 6, y: 4 }]);
+  const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 6, y: 4 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   light(g, 499);
@@ -132,7 +132,7 @@ test('a check on nothing is a wait (Keep still), a press that says what waits', 
 });
 
 test('the fruit line is said once ever; a louder note keeps it unspent', () => {
-  const lv = field(9, 9, [], [{ kind: 'b', id: 'b0', x: 4, y: 3 }, { kind: 'b', id: 'b1', x: 4, y: 6 }]);
+  const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }, { kind: FEAT_BUSH, id: 1, x: 4, y: 6 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   game_set_facing(g, DIR_UP);
@@ -150,7 +150,7 @@ test('the fruit line is said once ever; a louder note keeps it unspent', () => {
 });
 
 test('the 600th light ends the day: a new day at dawn, every picked bush bears again, and the turn says so', () => {
-  const lv = field(9, 9, [], [{ kind: 'b', id: 'b0', x: 4, y: 3 }]);
+  const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   game_set_facing(g, DIR_UP);

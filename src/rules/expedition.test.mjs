@@ -8,11 +8,11 @@ import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
 import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
-import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_NONE,
@@ -26,18 +26,17 @@ import { WORD_RANGE } from '../data/words.mjs';
 
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
 
-// An open w x h place; walls: tiles of kind 1; water: tiles of kind 5; rim: [x, y, bit] rim steps; feats: the baked features ({ kind: 'b', id: 'b1', x, y } for a bush).
+// An open w x h place; walls: tiles of kind 1; water: tiles of kind 5; rim: [x, y, bit] rim steps; feats: the baked features ({ kind: FEAT_BUSH, id: 1, x, y } for a bush).
 function place(w, h, walls, water, rim, feats) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  for (const [x, y] of water || []) tiles[y * w + x] = T_WATER;
-  const rimSteps = new Uint8Array(w * h);
-  for (const [x, y, dir] of rim || []) rimSteps[y * w + x] |= 1 << dir;
-  const grid = {
-    w, h, tiles, rimSteps, reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h),
-    feats: feats || [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
-  };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  for (const [x, y] of water || []) p.tiles[y * w + x] = T_WATER;
+  for (const [x, y, dir] of rim || []) p.rim[y * w + x] |= 1 << dir;
+  p.clear.fill(1);
+  p.comp.fill(1);
+  p.comp_side.fill(1);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 
 // A realm of the real size where every cell can be stood in, set out from cell 5 (x 5, y 0), range 2; cells 5, 6 and 7 are held (a row), 8 is not.
@@ -306,7 +305,7 @@ test('pressing an arrow in a place that is not at its edge walks as the place do
 
 // Two places side by side, a bush low in the first one (a tile off the row he walks along).
 function bush_world() {
-  const bush = [{ kind: 'b', id: 'b1', x: 6, y: 12 }];
+  const bush = [{ kind: FEAT_BUSH, id: 1, x: 6, y: 12 }];
   return world_made([[5, place(14, 14, [], [], [], bush)], [6, place(14, 14)]]);
 }
 

@@ -7,15 +7,14 @@ import { game_new, game_set_out, game_set_cell, game_set_pos, game_is_named, gam
 import { NOTE_PRI_DAY, NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { MAP_W, MAP_CELLS, REACH_MAX } from '../data/expedition.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 
 const at = (x, y) => y * MAP_W + x;
 function realm() {
   return { water: new Uint8Array(MAP_CELLS), island: new Uint8Array(MAP_CELLS), pass: new Uint8Array(MAP_CELLS).fill(1), start_n: 0, start_cell: new Int16Array(4).fill(-1), reach: new Int16Array(4 * REACH_MAX).fill(-1), reach_n: new Uint8Array(4) };
 }
 function level(w, h) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [] };
-  return level_make(grid, Uint8Array.from([0, 1]));
+  return place_hand_level(place_hand(w, h), Uint8Array.from([0, 1]));
 }
 const lifted = (g, cell) => { let n = 0; for (const row of game_place(g, cell).seen) for (let x = 0; x < 32; x++) n += (row >>> x) & 1; return n; };
 
