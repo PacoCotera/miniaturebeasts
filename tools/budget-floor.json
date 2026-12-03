@@ -1,5 +1,5 @@
 {
- "total": 3058638,
+ "total": 3059566,
  "rows": {
   "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -14,7 +14,7 @@
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 168484,
+ "internal": 169412,
  "raises": [
   {
    "before": 2496710,
@@ -108,6 +108,16 @@
    ],
    "why": "rewrite-overlay-2: the cover picture, PSRAM (architect, rewrite-overlay-1b)",
    "commit": "e70c5b9"
+  },
+  {
+   "before": 3058638,
+   "after": 3059566,
+   "rows": [
+    "the total: 3058638 -> 3059566",
+    "the internal rows: 168484 -> 169412"
+   ],
+   "why": "rewrite-save-pages-1: format 17 holds her last sighting in the game record: seen_cell and seen_turn, two Int16 arrays of 320 Loika ids (1280 bytes), less 352 bytes where the Log's and her met rows keep a land byte in place of a cell (320 + 32); the save record carries the same (architect-10 section 2: her rows)",
+   "commit": "126a50d"
   }
  ]
 }

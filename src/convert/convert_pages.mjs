@@ -50,7 +50,7 @@ function her_put(rec, id, w) {
   rec.her_from[id] = w.from;
 }
 
-// A row of the Log as { kind, who, w } when the Log has words for it (a kind it says, a place and a part of day it knows, her id), else null.
+// A row of the Log as { kind, who, w } when the Log has words for it (a kind it says, a place and part of day it knows, her id), else null.
 function book_row(sc, r) {
   const w = KIND[r.kind] === undefined ? null : when_where(sc, r);
   const who = id_of(r.id);
@@ -74,7 +74,7 @@ function conv_book(sc, rec, book) {
     rec.book_from[i] = row.w.from;
     rec.book_who[i] = row.who;
     rec.book_n += 1;
-    if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);   // her page's own row, when she has none, is the Log's
+    if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);   // her own row, when she has none, is the Log's
   }
   scan_elems(sc, 'book[]', book, ['d', 'part', 'place', 'from', 'id', 'kind', 't']);
 }
