@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the web build on the web host, by hand, from the dev machine:  tools/deploy.sh [web dir]     (default: spike/web)
+# Puts the web build on the web host, by hand, from the dev machine:  tools/deploy.sh [web dir]     (default: the page tools/stage-web.sh lays out)
 #   1. copies the build to /srv/companion-lvgl/releases/<commit> on the web host (the page, its scripts, the module; not the spike's measuring page or the 32-bit build, both named at the top of the folder only: the Station's own ui/specs/measure.mjs goes)
 #   2. writes build.json beside it (the commit, the time, the first line of the commit)
 #   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
@@ -13,7 +13,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 no_land=0
 if [ "${1:-}" = "--no-land" ]; then no_land=1; shift; fi
-web="${1:-$here/spike/web}"
+web="${1:-$("$here/tools/stage-web.sh")}"
 host="${MB_WEB_HOST:-mbweb}"
 root=/srv/companion-lvgl
 url="${REWRITE_URL:-https://miniaturebeasts.com/rewrite/}"
@@ -23,6 +23,8 @@ if [ ! -d "$here/baked/land" ] && [ "$no_land" != 1 ]; then
   echo "deploy: STOP: baked/land is not there in $here: this release would have no land (no places to walk). Link it with: bash tools/worktree-ready.sh $here   or give --no-land as the first argument to go on without." >&2
   exit 1
 fi
+# The spike's own build (spike/web) has no src/ or baked/: shipped, it cannot load the game and fails late, at the land link below (rewrite-rigs-1 and rewrite-main-1 ran it with no argument)
+if [ ! -d "$web/src" ] || [ ! -d "$web/baked" ]; then echo "deploy: $web is not a staged page (no src/ or baked/); pass the folder tools/stage-web.sh prints, or pass none" >&2; exit 1; fi
 commit="$(git -C "$here" rev-parse --short HEAD)"
 if [ -n "$(git -C "$here" status --porcelain -- "$web")" ]; then echo "deploy: $web has changes that are not committed; the build is named by a commit" >&2; exit 1; fi
 
