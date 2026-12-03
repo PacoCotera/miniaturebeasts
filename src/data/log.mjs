@@ -9,6 +9,11 @@ export const BOOK_HABIT = 2;
 export const BOOK_NEAR = 3;
 export const BOOK_FIND = 4;
 export const BOOK_FED = 5;         // she took fruit from his hand; read from a save (the converter), not written by the walk yet
+// A note's row says what the Log's line needs in the row's `when` byte (a prints row's byte is its time; no row is both). A BOOK_HABIT row
+// (a far or mid note; a near one is BOOK_NEAR) holds 1 + the bits below; a BOOK_FIND row holds the keepsake's item (data/hold.mjs ITEM_*).
+export const LOG_NOTE_SLEEP = 1;   // the habit is sleep (else a plain sight)
+export const LOG_NOTE_MID = 2;     // the range is mid (else far)
+export const LOG_NOTE_GAVE = 4;    // the note gave what its range gives (else the shape only)
 // Where from the flag (the expedition's start cell), as the reference's bookFrom: at it, or the way the cell lies from it.
 export const FROM_FLAG = 0;
 export const FROM_NORTH = 1;

@@ -1,12 +1,40 @@
 // What the walk writes in the Log (the reference's bookEv): a row at the moment a thing happens, with the day, the world turn, the part of
-// day, the place and where it lies from the flag (bookFrom). The rewrite has one thing to write so far, a Loika met and named ("Met her.
-// She is Mallow now."). Writes only through state/.
-import { BOOK_MET } from '../data/log.mjs';
-import { book_add } from '../state/book.mjs';
+// day, the place and where it lies from the flag (bookFrom). A Loika met and named ("Met her. She is Mallow now."), a habit noted from far
+// or mid, a creep to two steps from her, a keepsake she left. Writes only through state/.
+import { BOOK_MET, BOOK_HABIT, BOOK_NEAR, BOOK_FIND, LOG_NOTE_SLEEP, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
+import { HAB_SLEEP, RANGE_MID } from '../data/habit.mjs';
+import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
 
+function book_row(game, land, kind, id) {
+  book_add(game.book, kind, game.exp_n, game.days + 1, day_part(game.spent), land, book_from(game.start_cell, game.cell), id);
+}
+
 // A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.
 export function book_met(g, realm, id) {
-  book_add(g.book, BOOK_MET, g.exp_n, g.days + 1, day_part(g.spent), realm.land[g.cell], book_from(g.start_cell, g.cell), id);
+  book_row(g, realm.land[g.cell], BOOK_MET, id);
+}
+
+// What a far or mid note's row keeps for the Log's line (data/log.mjs LOG_NOTE_*, plus 1 so that it is never 0): what she was doing, the
+// range and whether the note gave what its range gives.
+export function book_note_detail(hab, range, gave) {
+  return 1 + (hab === HAB_SLEEP ? LOG_NOTE_SLEEP : 0) + (range === RANGE_MID ? LOG_NOTE_MID : 0) + (gave !== 0 ? LOG_NOTE_GAVE : 0);
+}
+
+// A habit is noted from far or mid (from near the row is book_near). land: the land of the place (0 when there is no realm).
+export function book_note(game, land, id, detail) {
+  book_row(game, land, BOOK_HABIT, id);
+  book_when_put(game.book, detail);
+}
+
+// He crept to two steps from her and noted her.
+export function book_near(game, land, id) {
+  book_row(game, land, BOOK_NEAR, id);
+}
+
+// She left a keepsake of `item`, now in the case.
+export function book_find(game, land, id, item) {
+  book_row(game, land, BOOK_FIND, id);
+  book_when_put(game.book, item);
 }

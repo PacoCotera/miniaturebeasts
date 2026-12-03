@@ -84,7 +84,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
-    note_made: 0,                 // writer: game_note_add. Every note any rule has made, whether the list kept it: a wait reads the difference. Run-time.
+    note_made: 0,                 // writer: game_note_add. Every note made, kept or not: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),
     held_b: new Int32Array(NOTE_MAX),
@@ -236,13 +236,13 @@ export function game_emit(g, kind, a, b) {
 }
 
 // The place has turned for the act the count is at.
-export function game_turn_mark(g) {
-  g.turn_acts = g.acts;
+export function game_turn_mark(game) {
+  game.turn_acts = game.acts;
 }
 
 // A new expedition counts its actions again from none, so the place has turned for none of them.
-export function game_turn_clear(g) {
-  g.turn_acts = 0;
+export function game_turn_clear(game) {
+  game.turn_acts = 0;
 }
 
 // ---- the day ----

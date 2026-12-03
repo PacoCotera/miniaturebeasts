@@ -92,6 +92,11 @@ export function night_noted_add(n, id, bit) {
   n.noted[id] |= 1 << bit;
 }
 
+// Is the day's note NOTED_* `bit` of her made.
+export function night_noted_has(night, id, bit) {
+  return (night.noted[id] >> bit) & 1;
+}
+
 // A new day: none of her is noted today.
 export function night_noted_clear(n) {
   n.noted.fill(0);
