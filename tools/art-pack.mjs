@@ -10,7 +10,7 @@ import {
   PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_LIGHT, PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from '../src/data/pack-file.mjs';
 import { HUD_NAMES } from '../src/data/hud.mjs';
-import { MAPMARK_NAME } from '../src/data/map.mjs';
+import { MAPPIECE_NAME } from '../src/data/map.mjs';
 import { PIECE_NAME } from '../src/data/probe-tiles.mjs';
 import { LIGHT_TABLE_NAMES, DAYSTRIP_ENTRY_STRIP } from '../src/data/day.mjs';
 import { CARD_NAMES, CARD_COLOURS } from '../src/data/cards.mjs';
@@ -106,7 +106,7 @@ function weather_entries() {
 
 function mapmarks_entries() {
   const r = json('map-art.json');
-  return MAPMARK_NAME.map((name) => pic_of(r.pieces[name]));
+  return MAPPIECE_NAME.map((name) => pic_of(r.pieces[name]));
 }
 
 function hold_entries() {

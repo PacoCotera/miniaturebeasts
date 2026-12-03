@@ -74,20 +74,22 @@ function head_put(m, at, bytes, value) {
   for (let i = 0; i < bytes; i++) m.head[at + i] = (value >>> (8 * i)) & 0xff;
 }
 
-// Puts the place's landmark in the header and its name after the names so far: landmark is null for none, else { kind (a code, 0 up), x, y, name
-// (a string of bytes 32 to 126, empty for none) }. A byte outside that range is refused: the file keeps names as bytes and the device draws them
-// in the page's one font.
-function landmark_put(m, cell, landmark) {
-  head_put(m, MAPFILE_AT_NAME_AT + cell * 2, 2, m.names_end);
+// Puts the place's landmark in the header and its name after the names so far: landmark is null for none, else { kind (a code, 0 up), x, y,
+// name (a string of bytes 32 to 126, empty for none) }. A byte outside that range is refused: the file keeps names as bytes and the device
+// draws them in the page's one font.
+function landmark_put(file, cell, landmark) {
+  head_put(file, MAPFILE_AT_NAME_AT + cell * 2, 2, file.names_end);
   if (landmark === null) return;
-  m.head[MAPFILE_AT_LM_KIND + cell] = landmark.kind + 1;
-  m.head[MAPFILE_AT_LM_X + cell] = landmark.x;
-  m.head[MAPFILE_AT_LM_Y + cell] = landmark.y;
+  file.head[MAPFILE_AT_LM_KIND + cell] = landmark.kind + 1;
+  file.head[MAPFILE_AT_LM_X + cell] = landmark.x;
+  file.head[MAPFILE_AT_LM_Y + cell] = landmark.y;
   for (let i = 0; i < landmark.name.length; i++) {
     const byte = landmark.name.charCodeAt(i);
-    if (byte < MAPFILE_NAME_MIN || byte > MAPFILE_NAME_MAX) throw new Error('the name "' + landmark.name + '" of cell ' + cell + ' has a byte outside ' + MAPFILE_NAME_MIN + ' to ' + MAPFILE_NAME_MAX);
-    if (m.names_end >= MAPFILE_NAMES_CAP) throw new Error('the names are longer than ' + MAPFILE_NAMES_CAP + ' bytes');
-    m.names[m.names_end++] = byte;
+    if (byte < MAPFILE_NAME_MIN || byte > MAPFILE_NAME_MAX) {
+      throw new Error('name "' + landmark.name + '" cell ' + cell + ' has a byte outside ' + MAPFILE_NAME_MIN + ' to ' + MAPFILE_NAME_MAX);
+    }
+    if (file.names_end >= MAPFILE_NAMES_CAP) throw new Error('the names are longer than ' + MAPFILE_NAMES_CAP + ' bytes');
+    file.names[file.names_end++] = byte;
   }
 }
 

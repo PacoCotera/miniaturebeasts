@@ -1,7 +1,7 @@
 // What the map answers for a tile that is not drawn from a picture, shared by the land of the map (render/mapland.mjs) and by look around
 // (render/peek.mjs) so the two cannot differ (docs/map.md, 'How the map is drawn'):
-//   a tile not seen, in a told place                the survey's block through the tile set's `veil` then `dark` tables, the block's borders
-//                                                   roughened by the hash of the pixel desk's spec;
+//   a tile not seen, in a told place                the survey's block through the tile set's `veil` then `dark` tables, the
+//                                                   block's borders roughened by the hash of the pixel desk's spec;
 //   anything else (no place, not told, off the land) the map's dark: the ink with the night's dots, as the peek's fog;
 //   a seen tile near one that is not                the soft seen edge: the tile's own colour through the tile set's `fade` table.
 // Tiles are named by their place in the whole land: x across, y down. Our own blitter, no LVGL call. Whole numbers only.
@@ -14,13 +14,15 @@ import {
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
 const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
 
-// The record the answers are given from, made once: the map file's record, the tile set's `veil`, `dark` and `fade` tables and the realm's two
+// The record the answers are given from, made once: the map file's record, the tile set's `veil`, `dark` and `fade` tables and the realm's
+// two
 // colours of the dark.
 export function answer_new() {
   return { map: null, veil: null, dark: null, fade: null, ink: 0, night: 0 };
 }
 
-// Binds the record to the page's files: the map file's record, the tile set (its `veil`, `dark` and `fade` tables) and the realm (the dark).
+// Binds the record to the page's files: the map file's record, the tile set (its `veil`, `dark` and `fade` tables) and the realm (the
+// dark).
 export function answer_bind(answer, loaded) {
   answer.map = loaded.map;
   answer.veil = loaded.set.veil;
@@ -51,7 +53,8 @@ function border_hash(x, y, k) {
   return (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(k, 83492791)) & 0xffff;
 }
 
-// The survey's colour of tile (x, y) of the whole land, through the veil table and then the dark table (told land is dimmer than the seen land by both). The tile takes the block under the tile one step off it, by
+// The survey's colour of tile (x, y) of the whole land, through the veil table and then the dark table (told land is dimmer than the seen
+// land by both). The tile takes the block under the tile one step off it, by
 // the hash of its 2 x 2 tile pair, held inside the land; a neighbour in a place that is not told gives no block: the tile keeps its own.
 export function answer_survey(answer, x, y) {
   const jx = border_hash(x >> 1, y >> 1, 1) % 3 - 1;

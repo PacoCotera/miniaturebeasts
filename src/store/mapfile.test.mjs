@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes, pack_picture } from '../land/map-pack.mjs';
-import { mapfile_new, mapfile_load, mapfile_has, mapfile_place, mapfile_name, MAPFILE_OK, MAPFILE_ERR_FORMAT, MAPFILE_ERR_SIZE } from './mapfile.mjs';
+import {
+  mapfile_new, mapfile_load, mapfile_has, mapfile_place, mapfile_name, MAPFILE_OK, MAPFILE_ERR_FORMAT, MAPFILE_ERR_SIZE,
+} from './mapfile.mjs';
 import {
   MAPFILE_CELLS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_N, MAPFILE_HEADER, MAPFILE_AT_OFFSET,
   MAPFILE_AT_FORMAT, MAPFILE_AT_NAME_AT, MAPFILE_AT_LM_X,
@@ -9,7 +11,10 @@ import {
 
 const px = (level) => MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level];
 const PLACED = (cell) => cell % 7 !== 3;   // a land with a gap now and then
-const LANDMARKS = { 5: { kind: 2, x: 4, y: 6, name: 'Cracked Stone' }, 6: { kind: 0, x: 23, y: 27, name: '' }, 40: { kind: 3, x: 1, y: 2, name: 'Reed Bank' } };   // two with a name, one without
+// two landmarks with a name, one without
+const LANDMARKS = {
+  5: { kind: 2, x: 4, y: 6, name: 'Cracked Stone' }, 6: { kind: 0, x: 23, y: 27, name: '' }, 40: { kind: 3, x: 1, y: 2, name: 'Reed Bank' },
+};
 
 // A picture that is a function of the cell, the level and the pixel, with rows that repeat and runs that vary.
 function picture(level, cell) {
@@ -25,7 +30,9 @@ function land_make(seed) {
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
     if (!PLACED(cell)) { mappack_cell(m, null); continue; }
     const survey = new Uint8Array(MAPFILE_SURVEY_N).map((_, i) => (cell + i) & 255);
-    mappack_cell(m, { told: 1, flag_x: cell % 24, flag_y: cell % 28, survey, landmark: LANDMARKS[cell] ?? null, pic: [0, 1, 2].map((level) => picture(level, cell)) });
+    const landmark = LANDMARKS[cell] ?? null;
+    const pic = [0, 1, 2].map((level) => picture(level, cell));
+    mappack_cell(m, { told: 1, flag_x: cell % 24, flag_y: cell % 28, survey, landmark, pic });
   }
   return Uint8Array.from(mappack_bytes(m));
 }

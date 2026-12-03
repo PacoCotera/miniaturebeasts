@@ -1,0 +1,121 @@
+// The marks of the map, drawn from the marks' table (data/map.mjs) for the places of a window: the one drawer of the menu's map
+// (render/map.mjs) and of look around (render/peek.mjs). A row of the table says what stands where and at which sizes; what he knows
+// decides whether a mark is there (state/map-known.mjs). A mark is drawn with its piece's middle on its tile's middle, or on the middle of
+// its side. Our own blitter, no LVGL call. Whole numbers only.
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import {
+  MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_CLEAR, MAPSTAND_SIDE,
+  MAPPIECE_NONE, MAP_SIZE_CLOSE,
+} from '../data/map.mjs';
+import { known_has_landmark, known_landmark_found, known_gate_learned, known_pod } from '../state/map-known.mjs';
+
+const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
+const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
+const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0 };   // what a draw is made from
+const spot = { x: 0, y: 0 };          // where the mark being asked about stands: a tile of its place, or a side
+
+// A piece of the map art with its top left on (x, y), clipped to the view.
+export function mark_blit(view, art, which, x, y) {
+  const width = art.w[which];
+  const height = art.h[which];
+  const pixels = art.pixels[which];
+  for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
+      if (pixels[j * width + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
+    }
+  }
+}
+
+// The question each mark asks of a place: how many of it the place may hold, and whether its k-th is there, with the tile (or side) it
+// stands on in `spot`. Indexed by the table's mark codes.
+const ASKS = [];
+ASKS[MAPMARK_FLAG] = {
+  count: () => 1,
+  there: (cell) => {
+    if (cell !== scene.game.start_cell || scene.map.ok === 0) return 0;
+    spot.x = scene.map.flag_x[cell];
+    spot.y = scene.map.flag_y[cell];
+    return 1;
+  },
+};
+ASKS[MAPMARK_LANDMARK_Q] = { count: () => 1, there: (cell) => landmark_there(cell, 0) };
+ASKS[MAPMARK_LANDMARK_FOUND] = { count: () => 1, there: (cell) => landmark_there(cell, 1) };
+ASKS[MAPMARK_GATE] = {
+  count: () => SIDES,
+  there: (cell, side) => {
+    if (scene.sides === null || known_gate_learned(scene.game, scene.sides, cell, side) === 0) return 0;
+    spot.x = side;
+    return 1;
+  },
+};
+ASKS[MAPMARK_POD] = {
+  count: (cell) => scene.game.place[cell].pod.n,
+  there: (cell, k) => {
+    if (known_pod(scene.game, cell, k) === 0) return 0;
+    spot.x = scene.game.place[cell].pod.x[k];
+    spot.y = scene.game.place[cell].pod.y[k];
+    return 1;
+  },
+};
+
+// Is the place's landmark one to draw: there is one, and it is found (found is 1) or not (0)? Its tile goes in `spot`.
+function landmark_there(cell, found) {
+  if (known_has_landmark(scene.map, cell) === 0 || known_landmark_found(scene.game, scene.map, cell) !== found) return 0;
+  spot.x = scene.map.lm_x[cell];
+  spot.y = scene.map.lm_y[cell];
+  return 1;
+}
+
+// The view's x and y of the middle of the thing the row says (a tile, or a side) in the place whose corner is (left, top).
+function mark_middle(row, left, top, out) {
+  const scale = scene.win.scale;
+  if (row.stand === MAPSTAND_SIDE) {
+    out.x = left + SIDE_HALVES[spot.x][0] * ((MAPFILE_TILES_W * scale) >> 1);
+    out.y = top + SIDE_HALVES[spot.x][1] * ((MAPFILE_TILES_H * scale) >> 1);
+  } else {
+    out.x = left + spot.x * scale + (scale >> 1);
+    out.y = top + spot.y * scale + (scale >> 1);
+  }
+}
+
+const middle = { x: 0, y: 0 };
+
+// The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
+function row_draw(row, cell, left, top) {
+  const piece = scene.size === MAP_SIZE_CLOSE ? row.big : row.small;
+  if (piece === MAPPIECE_NONE) return;
+  const ask = ASKS[row.mark];
+  const instances = ask.count(cell);
+  for (let k = 0; k < instances; k++) {
+    if (ask.there(cell, k) === 0) continue;
+    mark_middle(row, left, top, middle);
+    mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
+  }
+}
+
+// Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
+// down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
+// has none.
+// size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the sizes it names, in the table's order.
+// loaded: the page's files (the map file, the map art); game: the game in play.
+export function mapmarks_draw(view, loaded, game, win, size) {
+  scene.view = view;
+  scene.art = loaded.mapart;
+  scene.game = game;
+  scene.map = loaded.map;
+  scene.sides = game.world === null ? null : game.world.stones.sides;
+  scene.win = win;
+  scene.size = size;
+  for (const row of MAPMARK_ROWS) {
+    if (((row.sizes >> size) & 1) === 0) continue;
+    for (let j = 0; j < win.rows; j++) {
+      for (let i = 0; i < win.cols; i++) {
+        const col = win.col + i;
+        const line = win.row + j;
+        if (col < 0 || line < 0 || col >= MAPFILE_CELLS_W || line >= MAPFILE_CELLS_H) continue;
+        row_draw(row, line * MAPFILE_CELLS_W + col, win.x + i * MAPFILE_TILES_W * win.scale, win.y + j * MAPFILE_TILES_H * win.scale);
+      }
+    }
+  }
+}

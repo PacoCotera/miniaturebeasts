@@ -15,7 +15,7 @@ import { HUD_ENTRIES } from '../data/hud.mjs';
 import { LOOK_ENTRIES } from '../data/look.mjs';
 import { FX_ENTRIES } from '../data/effects.mjs';
 import { WEATHER_ENTRIES } from '../data/weather.mjs';
-import { MAPMARKS } from '../data/map.mjs';
+import { MAPPIECES } from '../data/map.mjs';
 import { HOLD_ENTRIES } from '../data/hold.mjs';
 import { PIECES_ENTRIES } from '../data/pieces.mjs';
 import { LIGHT_ENTRIES, FACE_ENTRIES, DAYSTRIP_ENTRY_STRIP } from '../data/day.mjs';
@@ -50,7 +50,7 @@ const DAYSTRIP_ENTRIES = DAYSTRIP_ENTRY_STRIP + 2 * 18;
 const FAMILIES = [
   ['walk', PACK_WALK, WALK_ENTRIES, walkart_load], ['creature', PACK_CREATURE, CREATURE_ENTRIES, (b) => creatureart_load(b, new Uint8Array(768))],
   ['hud', PACK_HUD, HUD_ENTRIES, hudart_load], ['look', PACK_LOOK, LOOK_ENTRIES, lookart_load], ['fx', PACK_FX, FX_ENTRIES, fxart_load],
-  ['weather', PACK_WEATHER, WEATHER_ENTRIES, weatherart_load], ['mapmarks', PACK_MAPMARKS, MAPMARKS, mapart_load],
+  ['weather', PACK_WEATHER, WEATHER_ENTRIES, weatherart_load], ['mapmarks', PACK_MAPMARKS, MAPPIECES, mapart_load],
   ['hold', PACK_HOLD, HOLD_ENTRIES, holdart_load], ['pieces', PACK_PIECES, PIECES_ENTRIES, piecesart_load], ['light', PACK_LIGHT, LIGHT_ENTRIES, light_load],
   ['daystrip', PACK_DAYSTRIP, DAYSTRIP_ENTRIES, daystrip_load], ['faces', PACK_FACES, FACE_ENTRIES, faceart_load],
   ['cards', PACK_CARDS, CARD_ENTRIES, cardart_load], ['probe', PACK_PROBE, PROBE_ENTRIES, probeart_load],

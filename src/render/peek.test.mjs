@@ -1,5 +1,6 @@
 // Tests of look around (render/peek.mjs) on a small land: the map's three answers for the tiles of the nine places of the window (a seen
-// tile in its own colours, a tile not seen in a told place the survey's block through the veil table, anything else the dark), the soft seen
+// tile in its own colours, a tile not seen in a told place the survey's block through the veil table, anything else the dark), the soft
+// seen
 // edge two tiles wide, a neighbour with nothing lifted drawn as its blocks, and the same tiles covered as the veil lifted them.
 // Run: node --test src/render/peek.test.mjs
 import test from 'node:test';
@@ -7,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { peek_draw } from './peek.mjs';
 import { peek_new } from '../rules/peek.mjs';
-import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, dark, told } from './map-fixture.test.mjs';
+import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, dark, told, mapart_clear } from './map-fixture.test.mjs';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -41,6 +42,7 @@ function files_of(cells, fade_table) {
   return {
     places, lv, loaded: {
       places, set: { ...set, veil, dark, fade: fade_table }, realm: { col_ink: INK, col_night: NIGHT }, map, map_place: mapfile_place,
+      mapart: mapart_clear,
       art: { palette: new Uint32Array(256) }, look: { mark: Array.from({ length: LOOK_MARKS }, () => new Uint16Array(1024).fill(256)) },
     },
   };

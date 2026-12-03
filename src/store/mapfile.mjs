@@ -48,26 +48,36 @@ function offsets_ok(map, pictures) {
   return 1;
 }
 
-// Reads the landmarks and their names (the header's tables and the names after it) into map. Returns MAPFILE_OK, MAPFILE_ERR_FORMAT for a
-// landmark outside its place or a name byte outside 32 to 126, or MAPFILE_ERR_SIZE for a name that starts past the names or before the one
-// ahead of it.
+// Does every place's name start where the one before it ends or later, and the last entry give the names' length?
+function name_at_ok(map, names_len) {
+  if (map.name_at[MAPFILE_CELLS] !== names_len) return 0;
+  for (let i = 1; i < MAPFILE_OFFSETS; i++) if (map.name_at[i] < map.name_at[i - 1]) return 0;
+  return 1;
+}
+
+// Does every landmark stand on a tile of its place, and every name byte lie in 32 to 126?
+function landmarks_ok(map) {
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (map.lm_kind[cell] !== 0 && (map.lm_x[cell] >= MAPFILE_TILES_W || map.lm_y[cell] >= MAPFILE_TILES_H)) return 0;
+  }
+  return map.names.every((byte) => byte >= MAPFILE_NAME_MIN && byte <= MAPFILE_NAME_MAX) ? 1 : 0;
+}
+
+// Reads the landmarks and their names (the header's tables and the names after it) into map. Returns MAPFILE_OK, MAPFILE_ERR_SIZE for a
+// name that starts past the names or before the one ahead of it, or MAPFILE_ERR_FORMAT for a landmark outside its place or a name byte
+// outside 32 to 126.
 function landmarks_load(map, bytes, names_len) {
   for (let i = 0; i < MAPFILE_OFFSETS; i++) map.name_at[i] = number_at(bytes, MAPFILE_AT_NAME_AT + i * 2, 2);
-  if (map.name_at[MAPFILE_CELLS] !== names_len) return MAPFILE_ERR_SIZE;
-  for (let i = 1; i < MAPFILE_OFFSETS; i++) if (map.name_at[i] < map.name_at[i - 1]) return MAPFILE_ERR_SIZE;
+  if (name_at_ok(map, names_len) === 0) return MAPFILE_ERR_SIZE;
   map.lm_kind.set(bytes.subarray(MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_KIND + MAPFILE_CELLS));
   map.lm_x.set(bytes.subarray(MAPFILE_AT_LM_X, MAPFILE_AT_LM_X + MAPFILE_CELLS));
   map.lm_y.set(bytes.subarray(MAPFILE_AT_LM_Y, MAPFILE_AT_LM_Y + MAPFILE_CELLS));
-  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
-    if (map.lm_kind[cell] !== 0 && (map.lm_x[cell] >= MAPFILE_TILES_W || map.lm_y[cell] >= MAPFILE_TILES_H)) return MAPFILE_ERR_FORMAT;
-  }
   map.names = bytes.subarray(MAPFILE_HEADER, MAPFILE_HEADER + names_len);
-  for (let i = 0; i < names_len; i++) if (map.names[i] < MAPFILE_NAME_MIN || map.names[i] > MAPFILE_NAME_MAX) return MAPFILE_ERR_FORMAT;
-  return MAPFILE_OK;
+  return landmarks_ok(map) === 1 ? MAPFILE_OK : MAPFILE_ERR_FORMAT;
 }
 
-// Copies the name of the place at `cell` into out (a caller's buffer of at least as many bytes as the name has). Returns the name's length in
-// bytes: 0 for a place with no name.
+// Copies the name of the place at `cell` into out (a caller's buffer of at least as many bytes as the name has). Returns the name's
+// length in bytes: 0 for a place with no name.
 export function mapfile_name(map, cell, out) {
   if (map.ok === 0) return 0;
   const from = map.name_at[cell];

@@ -1,5 +1,5 @@
-// The map's answers on the small land of render/map-fixture.test.mjs: told land that is not seen is the survey's block through the veil table
-// and then the dark table, never the veil alone.
+// The map's answers on the small land of render/map-fixture.test.mjs: told land that is not seen is the survey's block through the veil
+// table and then the dark table, never the veil alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answer_new, answer_bind, answer_survey } from './mapanswer.mjs';

@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
-import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, dark, told, picture, land_make } from './map-fixture.test.mjs';
+import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, dark, told, picture, land_make, mapart_clear } from './map-fixture.test.mjs';
 import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
@@ -22,7 +22,7 @@ const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
   set: { dark, veil, fade },
-  map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
+  map, map_place: mapfile_place, mapart: { ...mapart_clear, pixels: [new Uint16Array(400).fill(MARK), ...mapart_clear.pixels.slice(1)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };
 

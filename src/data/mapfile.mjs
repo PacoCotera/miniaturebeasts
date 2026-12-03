@@ -31,7 +31,8 @@ export const MAPFILE_AT_OFFSET = 6104;
 export const MAPFILE_AT_LM_KIND = 9956;  // a byte a place: 0 no landmark, else the landmark's kind code + 1
 export const MAPFILE_AT_LM_X = 10276;    // the landmark's tile in its place
 export const MAPFILE_AT_LM_Y = 10596;
-export const MAPFILE_AT_NAME_AT = 10916; // MAPFILE_OFFSETS numbers of 2 bytes: where each place's name starts in the names; the last is their length
+// MAPFILE_OFFSETS numbers of 2 bytes: where each place's name starts in the names; the last is the names' length
+export const MAPFILE_AT_NAME_AT = 10916;
 export const MAPFILE_HEADER = 11558;     // where the names start; the pictures start after them
 export const MAPFILE_NAME_MIN = 32;      // a name's bytes: printable ASCII only
 export const MAPFILE_NAME_MAX = 126;

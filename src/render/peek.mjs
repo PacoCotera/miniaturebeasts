@@ -19,9 +19,11 @@ import { pic_of, blit_raw } from './blit.mjs';
 import { LOOK_MARK_STRIKE, LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { MAP_SIZE_CLOSE } from '../data/map.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
 import { world_slot } from '../state/world.mjs';
 import { answer_new, answer_bind, answer_dark, answer_cell, answer_told, answer_survey, answer_near_unseen } from './mapanswer.mjs';
+import { mapmarks_draw } from './mapmarks.mjs';
 
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
@@ -35,6 +37,8 @@ const decal = new Uint8Array(DECALS_SMALL_BYTES);   // the decals of the place b
 const slots = new Int16Array(WIN * WIN);          // the world's slot of each place of the window (row by row), -1 where the game holds none
 const tiles = new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H);   // what each tile of the place being drawn shows (ANS_*)
 const answers = answer_new();
+// the window as the marks' drawer asks for it (render/mapmarks.mjs)
+const marks_win = { x: 0, y: 0, scale: 0, col: 0, row: 0, cols: WIN, rows: WIN };
 // What a draw is made from, set by peek_draw: the view, the game, the world record, the page's files, the tile size shown, the corner
 // of the place in play, the window's first place as a column and a row of the land; and the realm cell of the place being cut.
 const scene = { view: null, g: null, held: null, loaded: null, tp: 0, x0: 0, y0: 0, col: 0, row: 0, cell: 0 };
@@ -263,6 +267,16 @@ function bushes_small(k) {
   }
 }
 
+// The landmarks and gates of the nine places of the window, from the marks' table at the close size.
+function marks_draw() {
+  marks_win.x = place_x(0);
+  marks_win.y = place_y(0);
+  marks_win.scale = scene.tp;
+  marks_win.col = scene.col;
+  marks_win.row = scene.row;
+  mapmarks_draw(scene.view, scene.loaded, scene.g, marks_win, MAP_SIZE_CLOSE);
+}
+
 // Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the places of the eight cells
 // round it, each half in view. play: the game in play and its world record (main-scene.mjs), loaded: the page's files (the baked
 // places, the tile set, the realm, the walk art, the look art, the map file), items: what is to take (rules/peek.mjs), pieces: the
@@ -283,6 +297,7 @@ export function peek_draw(view, play, loaded, items, pieces) {
   for (let k = 0; k < WIN * WIN; k++) {
     if (place_tiles(game, k) > 0) place_peek(k);
   }
+  marks_draw();
   for (let k = 0; k < WIN * WIN; k++) {
     if (slots[k] >= 0) bushes_small(k);
   }

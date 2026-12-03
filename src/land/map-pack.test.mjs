@@ -59,7 +59,9 @@ test('a landmark is in the header by cell and its name is among the names; a nam
   const named = (cell) => (cell === 2 ? { kind: 1, x: 5, y: 6, name: 'Windstep' } : null);
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) mappack_cell(m, { ...entry(1), landmark: named(cell) });
   const bytes = Uint8Array.from(mappack_bytes(m));
-  assert.deepEqual([bytes[MAPFILE_AT_LM_KIND + 2], bytes[MAPFILE_AT_LM_X + 2], bytes[MAPFILE_AT_LM_Y + 2], bytes[MAPFILE_AT_LM_KIND + 3]], [2, 5, 6, 0]);
+  const header = (at, cell) => bytes[at + cell];
+  assert.deepEqual([MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_X, MAPFILE_AT_LM_Y].map((at) => header(at, 2)), [2, 5, 6]);
+  assert.equal(header(MAPFILE_AT_LM_KIND, 3), 0);
   const at = (cell) => bytes[MAPFILE_AT_NAME_AT + cell * 2] + bytes[MAPFILE_AT_NAME_AT + cell * 2 + 1] * 256;
   assert.deepEqual([at(2), at(3), at(MAPFILE_CELLS)], [0, 8, 8]);
   assert.equal(String.fromCharCode(...bytes.subarray(MAPFILE_HEADER, MAPFILE_HEADER + 8)), 'Windstep');

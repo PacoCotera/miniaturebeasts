@@ -3,18 +3,19 @@
 // menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
 // marks: the flag, and him. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { MAP_SIZE_WHOLE, MAPMARK_FLAG, MAPMARK_CLEAR } from '../data/map.mjs';
+import { MAP_SIZE_WHOLE } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
+import { mapmarks_draw } from './mapmarks.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
 const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
 const VIEW_RECT = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 const land = mapland_new();
-const win = { level: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
+const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
 // The rectangle `rect` ({ x, y, w, h }) of the view, clipped to it, in one colour.
 function rect_fill(view, rect, colour) {
@@ -66,6 +67,7 @@ function window_reach(game) {
   const side = 2 * range + 1;
   const flag = game.start_cell;
   win.level = map_reach_level(side);
+  win.scale = MAPFILE_SCALE[win.level];
   win.cols = side;
   win.rows = side;
   win.col = flag % MAPFILE_CELLS_W - range;
@@ -77,6 +79,7 @@ function window_reach(game) {
 // The window of the whole land, centred across and scrolled to the place of realm cell `focus`.
 function window_whole(focus) {
   win.level = WHOLE_LEVEL;
+  win.scale = MAPFILE_SCALE[WHOLE_LEVEL];
   win.cols = MAPFILE_CELLS_W;
   win.rows = MAPFILE_CELLS_H;
   win.col = 0;
@@ -89,27 +92,7 @@ function window_whole(focus) {
 function place_x(cell) { return win.x + (cell % MAPFILE_CELLS_W - win.col) * MAPFILE_TILES_W * MAPFILE_SCALE[win.level]; }
 function place_y(cell) { return win.y + (((cell / MAPFILE_CELLS_W) | 0) - win.row) * MAPFILE_TILES_H * MAPFILE_SCALE[win.level]; }
 
-// A mark of the map art with its top left on (x, y), clipped to the view.
-function mark_blit(view, art, which, x, y) {
-  const width = art.w[which];
-  const height = art.h[which];
-  const pixels = art.pixels[which];
-  for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
-    for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
-      if (pixels[j * width + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
-    }
-  }
-}
 
-// The flag, centred on the tile of the flag's place where he set out (the place file's spawn point).
-function flag_draw(view, loaded, game) {
-  const cell = game.start_cell;
-  if (cell < 0 || loaded.map.ok === 0) return;
-  const scale = MAPFILE_SCALE[win.level];
-  const x = place_x(cell) + loaded.map.flag_x[cell] * scale + (scale >> 1);
-  const y = place_y(cell) + loaded.map.flag_y[cell] * scale + (scale >> 1);
-  mark_blit(view, loaded.mapart, MAPMARK_FLAG, x - (loaded.mapart.w[MAPMARK_FLAG] >> 1), y - (loaded.mapart.h[MAPMARK_FLAG] >> 1));
-}
 
 // The pawn's frame for a way he faces (the same as the world view's): down, left and up are baked, right is left turned round.
 function pawn_index(dir) {
@@ -164,6 +147,6 @@ export function map_draw(view, loaded, game, size) {
   if (game.phase === PHASE_START) { start_draw(view, realm, game); return; }
   if (size === MAP_SIZE_WHOLE) window_whole(game.cell); else window_reach(game);
   mapland_draw(view, game, land, win);
-  flag_draw(view, loaded, game);
+  mapmarks_draw(view, loaded, game, win, size);
   if (size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art);
 }

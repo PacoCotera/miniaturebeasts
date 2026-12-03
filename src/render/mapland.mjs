@@ -9,7 +9,8 @@
 // Only one place's picture is unpacked at a time (the record's own 6,048 bytes). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_EDGE } from '../data/mapfile.mjs';
-import { answer_new, answer_bind, answer_dark, answer_cell, answer_survey, answer_near_unseen } from './mapanswer.mjs';
+import { answer_new, answer_bind, answer_dark, answer_survey, answer_near_unseen } from './mapanswer.mjs';
+import { known_tile_seen } from '../state/map-known.mjs';
 
 const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE_SCALE[0];   // a place at the largest level: 72 x 84
 
@@ -36,14 +37,6 @@ export function mapland_dark_fill(view, land, rect) {
   for (let j = Math.max(0, rect.y); j < Math.min(VIEW_H, rect.y + rect.h); j++) {
     for (let i = Math.max(0, rect.x); i < Math.min(VIEW_W, rect.x + rect.w); i++) view[j * VIEW_W + i] = answer_dark(land.ans, i, j);
   }
-}
-
-// Is tile (x, y) of the whole land seen on the map: in a place he has been in, or lifted? A tile off the land is not.
-function tile_seen(game, x, y) {
-  const cell = answer_cell(x, y);
-  if (cell < 0) return 0;
-  const place = game.place[cell];
-  return place.entered === 1 ? 1 : (place.seen[y % MAPFILE_TILES_H] >>> (x % MAPFILE_TILES_W)) & 1;
 }
 
 // A scale x scale square of the view at (x, y), clipped to it, one colour.
@@ -85,10 +78,10 @@ function place_draw(view, game, land) {
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      if (tile_seen(game, cx + tx, cy + ty) === 0) {
+      if (known_tile_seen(game, cx + tx, cy + ty) === 0) {
         square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, answer_survey(land.ans, cx + tx, cy + ty));
       } else {
-        square_copy(view, land, tx, ty, answer_near_unseen(tile_seen, game, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
+        square_copy(view, land, tx, ty, answer_near_unseen(known_tile_seen, game, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
       }
     }
   }

@@ -1,0 +1,140 @@
+// Tests of the map's marks on the small land of render/map-fixture.test.mjs: each mark on its pixel at each size that shows it, a
+// landmark's "?" turned to its found piece when its tile is lifted, a gate only on a learned side, a hidden pod not drawn, and a row's
+// sizes obeyed.
+// Each of the eight pieces is a solid square of its own colour, so a pixel says which piece stands there.
+// Run: node --test src/render/mapmarks.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
+import { mapmarks_draw } from './mapmarks.mjs';
+import { game_new } from '../state/game.mjs';
+import { stones_new } from '../state/stones.mjs';
+import { podw_put, podw_set_buried } from '../state/hold.mjs';
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import {
+  MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
+  MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20,
+} from '../data/map.mjs';
+
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20];                  // each piece's side, by code
+const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
+const mapart = {
+  w: Int32Array.from(SIDE_SIZE), h: Int32Array.from(SIDE_SIZE),
+  pixels: Array.from({ length: MAPPIECES }, (_, piece) => new Uint16Array(SIDE_SIZE[piece] ** 2).fill(colour_of(piece))),
+};
+const loaded = { map: land_make(), mapart };
+
+const SCALE = { [MAP_SIZE_REACH]: 3, [MAP_SIZE_WHOLE]: 1, [MAP_SIZE_CLOSE]: 8 };
+const LEFT = 20, TOP = 20;                                            // the window's corner: the flag's place, the landmark's beside it
+
+// A game that has seen nothing, with the manifest's sides (all open) in its world.
+function game_make() {
+  const game = game_new();
+  game.start_cell = FLAG;
+  game.world = { stones: stones_new() };
+  return game;
+}
+
+function draw(game, size) {
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: SCALE[size], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+  mapmarks_draw(view, loaded, game, win, size);
+  return view;
+}
+
+const place_width = (size) => 24 * SCALE[size];
+const place_height = (size) => 28 * SCALE[size];
+// The pixel at (x, y) of the view; the middle of a mark is where its piece's middle stands.
+const at = (view, x, y) => view[y * VIEW_W + x];
+// The middle of tile (tx, ty) of the first place (0) or the second (1) of the window.
+const tile_middle = (size, place, tx, ty) => [
+  LEFT + place * place_width(size) + tx * SCALE[size] + (SCALE[size] >> 1), TOP + ty * SCALE[size] + (SCALE[size] >> 1),
+];
+const lift = (game, cell, tx, ty) => { game.place[cell].seen[ty] |= 1 << tx; };
+const count = (view, colour) => view.reduce((total, pixel) => total + (pixel === colour ? 1 : 0), 0);
+
+test('the flag stands on its tile at the reach and the whole land, and is not drawn at the close size (it has no piece at 40 px)', () => {
+  const game = game_make();
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 0, FLAG_TILE[0], FLAG_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'size ' + size);
+    assert.equal(at(view, x - 10, y - 10), colour_of(MAPPIECE_FLAG_20), 'the piece reaches ten pixels up and left of its middle');
+    assert.equal(at(view, x + 10, y), 0, 'and not past its 20 px');
+  }
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), colour_of(MAPPIECE_FLAG_20)), 0);
+});
+
+test('a landmark not found is the "?" piece on its tile at all three sizes, 20 px on the map and 40 px at the close size', () => {
+  const game = game_make();
+  for (const [size, piece] of [
+    [MAP_SIZE_REACH, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_Q_40],
+  ]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 1, LM_TILE[0], LM_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(piece), 'size ' + size);
+    assert.equal(count(view, colour_of(piece)), SIDE_SIZE[piece] ** 2, 'one piece, whole');
+  }
+});
+
+test('the "?" turns to the found piece when the landmark\'s tile is lifted, and not when another tile of its place is', () => {
+  const game = game_make();
+  lift(game, LM_CELL, LM_TILE[0] + 1, LM_TILE[1]);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), colour_of(MAPPIECE_LANDMARK_Q_20)), 400, 'a tile beside it is not it');
+  lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  for (const [size, piece, gone] of [
+    [MAP_SIZE_REACH, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20],
+    [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20],
+    [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_LANDMARK_Q_40],
+  ]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 1, LM_TILE[0], LM_TILE[1]);
+    assert.equal(at(view, x, y), colour_of(piece), 'size ' + size);
+    assert.equal(count(view, colour_of(gone)), 0);
+  }
+});
+
+test('a place he has walked in has its landmark found, whatever is lifted', () => {
+  const game = game_make();
+  game.place[LM_CELL].entered = 1;
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 1, LM_TILE[0], LM_TILE[1]);
+  assert.equal(at(draw(game, MAP_SIZE_REACH), x, y), colour_of(MAPPIECE_LANDMARK_FOUND_20));
+});
+
+test('a gate stands on the middle of its side only once a tile along that side is lifted and the side\'s code is a gate\'s', () => {
+  const game = game_make();
+  const east = 3;
+  game.world.stones.sides[FLAG * 4 + east] = 8;                       // an earth bank on the east side
+  const gate = (size) => count(draw(game, size), colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_GATE_40 : MAPPIECE_GATE_20));
+  assert.equal(gate(MAP_SIZE_REACH), 0, 'nothing lifted along the side');
+  lift(game, FLAG, 12, 14);
+  assert.equal(gate(MAP_SIZE_REACH), 0, 'a tile in the middle of the place is not along the side');
+  lift(game, FLAG, 23, 3);
+  const view = draw(game, MAP_SIZE_REACH);
+  const x = LEFT + place_width(MAP_SIZE_REACH);
+  const y = TOP + (place_height(MAP_SIZE_REACH) >> 1);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_GATE_20), 'the middle of the east side');
+  assert.equal(gate(MAP_SIZE_REACH), 400);
+  assert.equal(gate(MAP_SIZE_CLOSE), 1600, 'the 40 px piece at the close size');
+  assert.equal(gate(MAP_SIZE_WHOLE), 0, 'no gate at the whole land: its row does not name that size');
+  game.world.stones.sides[FLAG * 4 + east] = 5;                       // fast water: a closed side, not a gate
+  assert.equal(gate(MAP_SIZE_REACH), 0);
+});
+
+test('a pod stands on its tile at the reach when it is in sight and lifted; a hidden pod is not drawn; no other size draws it', () => {
+  const game = game_make();
+  const pods = game.place[FLAG].pod;
+  podw_put(pods, 4, 5, 0, 0);
+  podw_put(pods, 9, 9, 0, 0);
+  podw_set_buried(pods, 1, 1, 0);                                     // the second lies hidden
+  const pod = (size) => count(draw(game, size), colour_of(MAPPIECE_POD_20));
+  assert.equal(pod(MAP_SIZE_REACH), 0, 'nothing lifted');
+  lift(game, FLAG, 4, 5);
+  lift(game, FLAG, 9, 9);
+  const view = draw(game, MAP_SIZE_REACH);
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 0, 4, 5);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_POD_20));
+  assert.equal(pod(MAP_SIZE_REACH), 400, 'one piece: the hidden pod makes none');
+  assert.equal(pod(MAP_SIZE_WHOLE), 0);
+  assert.equal(pod(MAP_SIZE_CLOSE), 0);
+});
