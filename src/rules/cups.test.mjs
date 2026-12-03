@@ -87,16 +87,16 @@ test('a tuft is picked up for 1 Essence and leaves the ground', () => {
   const p = game_here(g).piece;
   piece_tuft_load(p, 2, 2, 9);
   piece_tuft_load(p, 4, 4, 10);
-  assert.equal(tufts_check(g, lv, 1), CHECK_TAKE_TUFT);
-  assert.equal(tufts_left(g, lv, 1), 1);
-  assert.equal(tufts_confirm(g, lv, 0), 1);
+  assert.equal(tufts_check(g, 1), CHECK_TAKE_TUFT);
+  assert.equal(tufts_left(g, 1), 1);
+  assert.equal(tufts_confirm(g, 0), 1);
   assert.equal(p.tuft_n, 1);
   assert.equal(p.tuft_id[0], 10);
   assert.equal(g.hold.mat[MAT_S], 1);
   assert.equal(g.ev_kind[0], EV_TOOK_TUFT);
   assert.equal(g.msg_kind, MSG_TOOK_ESSENCE);
-  assert.equal(tufts_check(g, lv, 1), CHECK_NONE);
-  assert.equal(tufts_left(g, lv, 1), 0);
+  assert.equal(tufts_check(g, 1), CHECK_NONE);
+  assert.equal(tufts_left(g, 1), 0);
 });
 
 test('a full hold keeps the tuft on the ground and takes no turn', () => {
@@ -104,7 +104,7 @@ test('a full hold keeps the tuft on the ground and takes no turn', () => {
   const p = game_here(g).piece;
   piece_tuft_load(p, 2, 2, 9);
   hold_set_mat(g.hold, MAT_S, CAP);
-  assert.equal(tufts_confirm(g, lv, 0), 0);
+  assert.equal(tufts_confirm(g, 0), 0);
   assert.equal(g.msg_kind, MSG_REFUSE_TUFT);
   assert.equal(p.tuft_n, 1);
 });

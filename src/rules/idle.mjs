@@ -142,7 +142,7 @@ function fruit_check(g, lv, fx, fy) {
   const grid = lv.grid;
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
   const i = fy * grid.w + fx;
-  const press = stones_press_check(g, lv, fx, fy);   // fruit on a stone or a tree: the stones' words (rules/stones.mjs), nothing until they are filled
+  const press = stones_press_check(lv, fx, fy);   // fruit on a stone or a tree: the stones' words (rules/stones.mjs), nothing until they are filled
   if (press !== CHECK_NONE) return press;
   if (!level_walks(lv, i)) return fruit_blocked(lv, i);
   if (front_plain(g, lv, fx, fy)) return game_here(g).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;   // a place holds so many fruit on its ground (data/hold.mjs)

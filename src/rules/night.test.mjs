@@ -137,7 +137,7 @@ test('taking her up: the first press opens the confirm and spends nothing, the s
   assert.equal(night_case_sleeper(g), 8);
   assert.deepEqual([g.hold.pod_how[0], g.hold.pod_loika[0], g.hold.pod_bx[0], g.hold.pod_by[0]], [HOW_NIGHT, 8, 6, 5]);
   assert.equal(night_asleep(g, 8), 1);
-  assert.equal(night_her_check(g, 0), CHECK_ONE_SLEEPER);
+  assert.equal(night_her_check(g), CHECK_ONE_SLEEPER);
   assert.equal(night_her_confirm(g, 0), 0);
 });
 

@@ -16,7 +16,7 @@ import { piece_set_ch, piece_set_wt, piece_set_wseen } from '../state/pieces.mjs
 import { stone_charge, stone_warm, stone_pull } from '../state/read-pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { warm_choose, warm_ensure } from './stones-warm.mjs';
+import { warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 
 // What the stone at place `slot` gives now: its storm charge, else 1 when it is warm, else 0 (the reference's stoneCharge).
 function stones_pull(g, lv, slot) {
@@ -41,7 +41,7 @@ function press_of_tile(lv, i) {
 
 // With fruit in the hand and a thing in front that is no plain ground (rules/idle.mjs asks for tile (x, y) in front, a stone's or a blocked one): CHECK_PRESS_STONE on a stone or a rock, CHECK_PRESS_TREE on a
 // tree or a trunk (the reference's pressOn), else CHECK_NONE (the button then keeps the dim "Press on a stone or tree" it has now).
-export function stones_press_check(g, lv, x, y) {
+export function stones_press_check(lv, x, y) {
   const slot = level_piece_at(lv, x, y, 0);
   if (slot >= 0) return lv.feat_kind[slot] === FEAT_STONE ? CHECK_PRESS_STONE : CHECK_NONE;
   const i = y * lv.grid.w + x;
@@ -51,7 +51,7 @@ export function stones_press_check(g, lv, x, y) {
 
 // The check button pressed on CHECK_PRESS_STONE or CHECK_PRESS_TREE at tile (x, y): the fruit is pressed into Essence (EV_PRESSED, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST). Refused only at the hold's most; with
 // room for 1 the extra is lost and the line says so. The hand is empty after. Returns 1 when a turn was spent, else 0.
-export function stones_press_confirm(g, lv, x, y) {
+export function stones_press_confirm(g) {
   game_events_clear(g);
   game_msg_clear(g);
   if (g.hold.mat[MAT_S] >= CAP) {
@@ -139,6 +139,7 @@ export function stones_act(g, lv) {
 // An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are chosen (the reference's chooseWarm) into each place's warm list, and when no
 // stone of the reach gives anything the sun warms one near a way in (ensureCharge).
 export function stones_set_out(g, w) {
-  warm_choose(g, w);
-  warm_ensure(g, w);
+  const warm = warm_new();
+  warm_choose(g, w, warm);
+  warm_ensure(g, w, warm);
 }

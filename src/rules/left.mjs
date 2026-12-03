@@ -72,7 +72,7 @@ function left_tufts(g, lv, out) {
   for (let i = 0; i < p.tuft_n; i++) {
     const x = p.tuft_x[i];
     const y = p.tuft_y[i];
-    if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y) && tufts_left(g, lv, i) !== 0) left_item(g, out, LEFT_TUFT, x, y);
+    if (seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y) && tufts_left(g, i) !== 0) left_item(g, out, LEFT_TUFT, x, y);
   }
 }
 

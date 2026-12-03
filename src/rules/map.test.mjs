@@ -154,15 +154,15 @@ test('in range: a cell within the range of the start, on the larger of the two d
   const g = game_new();
   const realm = realm_made();
   game_set_out(g, 10 * MAP_W + 10, 2);
-  assert.equal(map_in_range(g, realm, g.start_cell), 1);
-  assert.equal(map_in_range(g, realm, 12 * MAP_W + 12), 1);   // the corner of the square of two
-  assert.equal(map_in_range(g, realm, 8 * MAP_W + 9), 1);
-  assert.equal(map_in_range(g, realm, 10 * MAP_W + 13), 0);   // three along the row
-  assert.equal(map_in_range(g, realm, 13 * MAP_W + 10), 0);
-  assert.equal(map_in_range(g, realm, 13 * MAP_W + 13), 0);
+  assert.equal(map_in_range(g, g.start_cell), 1);
+  assert.equal(map_in_range(g, 12 * MAP_W + 12), 1);   // the corner of the square of two
+  assert.equal(map_in_range(g, 8 * MAP_W + 9), 1);
+  assert.equal(map_in_range(g, 10 * MAP_W + 13), 0);   // three along the row
+  assert.equal(map_in_range(g, 13 * MAP_W + 10), 0);
+  assert.equal(map_in_range(g, 13 * MAP_W + 13), 0);
   game_set_range(g, 0);
-  assert.equal(map_in_range(g, realm, g.start_cell), 1);
-  assert.equal(map_in_range(g, realm, g.start_cell + 1), 0);
+  assert.equal(map_in_range(g, g.start_cell), 1);
+  assert.equal(map_in_range(g, g.start_cell + 1), 0);
 });
 
 test('the start map\'s cursor: right and down go to the next start, left and up to the one before, round the ends', () => {

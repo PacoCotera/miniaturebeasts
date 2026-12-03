@@ -136,7 +136,7 @@ function cross_verdict(g, w, dir) {
   verdict.slot = -1;
   verdict.to = realm_neighbour(realm, g.cell, dir);
   if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
-  if (!map_in_range(g, realm, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  if (!map_in_range(g, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(w, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
   verdict.land = edge_landing(here, w.lv[verdict.slot], dir, g.x, g.y);

@@ -7,7 +7,7 @@ import { SET_SEEDS } from '../src/data/sets.mjs';
 import { set_build } from '../src/store/set.mjs';
 import { game_new, game_set_out } from '../src/state/game.mjs';
 import { named_fill_start } from '../src/state/named.mjs';
-import { warm_choose, warm_ensure, warm_top_cell, warm_top_id, warm_sun_cell, warm_sun_id } from '../src/rules/stones-warm.mjs';
+import { warm_new, warm_choose, warm_ensure } from '../src/rules/stones-warm.mjs';
 import { set_files_at } from './set-files-at.mjs';
 import { ref_open, ref_until } from './ref-play-lib.mjs';
 
@@ -34,11 +34,12 @@ function mine_set_out(w, cell, t, range) {
   game_set_out(g, cell, range);
   named_fill_start(g, w.realm);
   g.trip.turn = t;
-  const n = warm_choose(g, w);
-  const sun = warm_ensure(g, w);
+  const kept = warm_new();
+  const n = warm_choose(g, w, kept);
+  const sun = warm_ensure(g, w, kept);
   const warm = [];
-  for (let i = 0; i < n; i++) warm.push(warm_top_cell(i) + ':k' + warm_top_id(i));
-  return { warm, sun: sun === 1 ? [warm_sun_cell() + ':k' + warm_sun_id()] : [] };
+  for (let i = 0; i < n; i++) warm.push(kept.cell[i] + ':k' + kept.id[i]);
+  return { warm, sun: sun === 1 ? [kept.sun_cell + ':k' + kept.sun_id] : [] };
 }
 
 const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : SET_SEEDS;

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stones_set_out } from './stones.mjs';
-import { warm_draw, warm_choose } from './stones-warm.mjs';
+import { warm_draw, warm_new, warm_choose } from './stones-warm.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_new, game_named_add } from '../state/game.mjs';
 import { piece_set_wt } from '../state/pieces.mjs';
@@ -57,7 +57,7 @@ test('the warm choice is the first 6 to 8 of the reference\'s order, and lists t
     for (let c = 0; c < 10; c++) for (const id of [0, 1]) rows.push({ c, id, r: warm_draw(1, turn, c, id) / 4294967296 + 0.25 * (Math.abs((c % 16) - 0) + Math.abs(((c / 16) | 0))) });
     rows.sort((a, b) => a.r - b.r);
     const n = 6 + (dice_draw_isi(1, 'warmN', turn) % 3);
-    assert.equal(warm_choose(g, w), n);
+    assert.equal(warm_choose(g, w, warm_new()), n);
     const want = new Set(rows.slice(0, n).map((o) => o.c + ':' + o.id));
     const got = new Set();
     for (let c = 0; c < MAP_CELLS; c++) { const p = g.place[c].piece; for (let i = 0; i < p.warm_n; i++) got.add(c + ':' + p.warm_id[i]); }
@@ -71,7 +71,7 @@ test('a stone with a storm charge, or drawn this turn, is not a candidate', () =
   const grid = { w: 26, h: 30, tiles: new Uint8Array(780), rimSteps: new Uint8Array(780), reach: new Uint8Array(780).fill(1), steep: new Uint8Array(780), press: new Uint8Array(780), feats };
   w.lv[1] = level_make(grid, Uint8Array.from([0, 1]));
   piece_set_wt(g.place[1].piece, 1, 0);   // k1 of cell 1 was drawn this turn
-  warm_choose(g, w);
+  warm_choose(g, w, warm_new());
   const p = g.place[1].piece;
   assert.equal(p.warm_n, 0);   // neither stone of cell 1 is listed
 });

@@ -35,7 +35,7 @@ export function map_sweep(g, cell) {
 }
 
 // Is the cell within the Probe's range of the cell he set out from?
-export function map_in_range(g, realm, cell) {
+export function map_in_range(g, cell) {
   return realm_cheb(cell, g.start_cell) <= game_range(g) ? 1 : 0;
 }
 
@@ -57,7 +57,7 @@ export function map_step(g, w, dir) {
   game_set_facing(g, dir);
   const to = realm_neighbour(realm, g.cell, dir);
   if (to < 0) return;
-  if (!map_in_range(g, realm, to)) { game_set_msg(g, MSG_RANGE, 0, 0); return; }
+  if (!map_in_range(g, to)) { game_set_msg(g, MSG_RANGE, 0, 0); return; }
   const slot = world_slot(w, to);
   if (slot < 0) { game_map_reveal(g, to); game_set_msg(g, MSG_NOT_ABOARD, 0, 0); return; }
   const here = world_slot(w, g.cell);

@@ -32,7 +32,7 @@ function across_is_coast(cell) {
 function line_stands(g, realm, dir) {
   const across = realm_neighbour(realm, g.cell, dir);
   if (across_is_coast(across)) return 1;
-  return map_in_range(g, realm, across);
+  return map_in_range(g, across);
 }
 
 // The tiles of way in o: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line mask.

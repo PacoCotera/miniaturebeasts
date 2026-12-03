@@ -130,7 +130,7 @@ test('a step on the reach view past the Probe\'s range is refused with the range
   assert.equal(g.cell, 7);
   assert.equal(g.msg_kind, MSG_RANGE);
   assert.equal(g.spent, 0);
-  assert.equal(map_in_range(g, w.realm, 8), 0);
+  assert.equal(map_in_range(g, 8), 0);
   assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), WORD_RANGE);   // review 1, item 1: the box said "A Loika is there"
 });
 

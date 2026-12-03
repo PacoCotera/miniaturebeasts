@@ -64,7 +64,7 @@ export function night_case_sleeper(g) {
 }
 
 // The check button in front of her pod, the pod at place `at` of the ground list: "Take her up", dimmed to "One sleeper only" when another rides in the case; no cradle free, nothing.
-export function night_her_check(g, at) {
+export function night_her_check(g) {
   if (g.night.confirm < 0 && night_case_sleeper(g) !== NO_LOIKA) return CHECK_ONE_SLEEPER;
   if (g.hold.pod_n >= HOLD_PODS && night_case_sleeper(g) === NO_LOIKA) return CHECK_NONE;
   return CHECK_TAKE_HER;
@@ -74,7 +74,7 @@ export function night_her_check(g, at) {
 // A second sleeper is refused with a line and nothing spent.
 export function night_her_confirm(g, at) {
   const pl = game_here(g);
-  const check = night_her_check(g, at);
+  const check = night_her_check(g);
   if (check === CHECK_ONE_SLEEPER) {
     game_events_clear(g);
     game_msg_clear(g);

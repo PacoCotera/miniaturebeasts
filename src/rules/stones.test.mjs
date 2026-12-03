@@ -99,31 +99,31 @@ test('fruit pressed: +2 Essence, the hand is empty, refused only at the most, th
   g.carry = 1;
   assert.equal(stones_check(g, lv, 1), CHECK_PRESS_STONE);   // the plain stone has nothing to take, so the button is the fruit's
   assert.equal(stones_check(g, lv, 0), CHECK_TAKE_CHARGE);   // a charged one takes the charge, fruit or not
-  assert.equal(stones_press_confirm(g, lv, 5, 3), 1);
+  assert.equal(stones_press_confirm(g), 1);
   assert.equal(g.hold.mat[MAT_S], 2);
   assert.equal(g.carry, 0);
   assert.equal(g.msg_kind, MSG_TOOK_ESSENCE);
   assert.equal(g.ev_kind[0], EV_PRESSED);
   g.carry = 1;
   hold_set_mat(g.hold, MAT_S, CAP - 1);
-  assert.equal(stones_press_confirm(g, lv, 5, 3), 1);
+  assert.equal(stones_press_confirm(g), 1);
   assert.equal(g.hold.mat[MAT_S], CAP);
   assert.equal(g.msg_kind, MSG_PRESS_LOST);
   g.carry = 1;
-  assert.equal(stones_press_confirm(g, lv, 5, 3), 0);
+  assert.equal(stones_press_confirm(g), 0);
   assert.equal(g.msg_kind, MSG_PRESS_NO_ROOM);
   assert.equal(g.carry, 1);
 });
 
 test('what fruit can be pressed on: a stone, a rock by the press mask, a tree by its mask; plain ground nothing', () => {
   const { g, lv } = field();
-  assert.equal(stones_press_check(g, lv, 3, 3), CHECK_PRESS_STONE);
-  assert.equal(stones_press_check(g, lv, 1, 1), CHECK_NONE);
-  assert.equal(stones_press_check(g, lv, 6, 7), CHECK_NONE);   // a rock with no press mask
+  assert.equal(stones_press_check(lv, 3, 3), CHECK_PRESS_STONE);
+  assert.equal(stones_press_check(lv, 1, 1), CHECK_NONE);
+  assert.equal(stones_press_check(lv, 6, 7), CHECK_NONE);   // a rock with no press mask
   lv.grid.press[7 * 9 + 6] = 1;
-  assert.equal(stones_press_check(g, lv, 6, 7), CHECK_PRESS_STONE);
+  assert.equal(stones_press_check(lv, 6, 7), CHECK_PRESS_STONE);
   lv.grid.press[7 * 9 + 6] = 2;
-  assert.equal(stones_press_check(g, lv, 6, 7), CHECK_PRESS_TREE);
+  assert.equal(stones_press_check(lv, 6, 7), CHECK_PRESS_TREE);
 });
 
 test('the ring of a warm stone within 3 tiles, seen, is seen at the end of an action; a far one, a storm one and a cold one are not', () => {

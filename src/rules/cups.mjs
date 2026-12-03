@@ -70,12 +70,12 @@ export function cups_fog(g, lv) {
 
 // What the check button is with the tuft at place `i` of the place's list in front or under his feet: "Pick up the tuft". In the reference a named Loika within two tiles makes the button hers (her ✓); the rewrite's
 // Loikas have no stay, so the tuft's label is always the one given.
-export function tufts_check(g, lv, i) {
+export function tufts_check(g, i) {
   return i >= 0 && i < game_here(g).piece.tuft_n ? CHECK_TAKE_TUFT : CHECK_NONE;
 }
 
 // The check button pressed on that tuft: it leaves the ground, +1 Essence, one action; a full hold says why and takes no turn. Returns 1 when a turn was spent, else 0.
-export function tufts_confirm(g, lv, i) {
+export function tufts_confirm(g, i) {
   const p = game_here(g).piece;
   game_events_clear(g);
   game_msg_clear(g);
@@ -93,6 +93,6 @@ export function tufts_confirm(g, lv, i) {
 }
 
 // Whether the tuft at place `i` can be taken: 1 or 0. The caller has checked that its tile is lifted and ground to reach it lies beside it.
-export function tufts_left(g, lv, i) {
+export function tufts_left(g, i) {
   return i >= 0 && i < game_here(g).piece.tuft_n ? 1 : 0;
 }

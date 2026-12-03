@@ -52,7 +52,7 @@ export function finds_action(g, lv, w = null) {
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
   if (front.kind === FRONT_SLAB) return CHECK_PUSH;
-  if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g, front.slot);   // her pod
+  if (front.kind === FRONT_POD && pl.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(g);   // her pod
   if (front.kind === FRONT_POD) return pods_can_take(g) ? (pl.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD) : CHECK_NONE;
   if (front.kind === FRONT_SLAB_LEFT) return lv.feat_under[front.slot] === UNDER_MAT ? CHECK_TAKE_MAT : CHECK_TAKE_FIND;
   if (pl.bare[front.slot]) return g.carry ? idle_bare_check(lv, front.x, front.y) : idle_check(g, w, lv, front.x, front.y);   // a bush with no fruit is nothing to act on; with fruit in the hand the press is dimmed
