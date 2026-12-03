@@ -157,6 +157,7 @@ export const PEEK_TILE_BIG = 8;
 export const PEEK_TILE_SMALL = 12;
 export const PEEK_BIG_W = 18;
 export const PEEK_BIG_H = 22;
+export const PEEK_EDGE = 2;           // tiles wide the soft seen edge is on the peek (the map's close size; as at 3 px a tile)
 // the reference's PLACE_NAME_MS: the place's name fills the message line this long, then the line is clear again
 export const PLACE_NAME_MS = 2000;
 

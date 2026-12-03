@@ -1,7 +1,6 @@
 {
- "total": 3087290,
+ "total": 2555720,
  "rows": {
-  "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "a place's facts x 321": 409596,
   "the cover picture": 240424,
@@ -12,9 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 40462
+  "the game record, without its places": 40462,
+  "a level x 3": 32499
  },
- "internal": 168396,
+ "internal": 169050,
  "raises": [
   {
    "before": 2496710,
@@ -141,6 +141,15 @@
    ],
    "why": "rewrite-read-prints-1 (the reference's own state, which the rewrite did not keep): where she keeps (her_keep_x/y/k, 3 x 1920 B), the Log's prints time (book_when 32 B), the day's prints read (24 rows), and the place's decal tiles (grid.decal_on, a byte a tile, for the print's mark): +9596 B total, +7580 B internal",
    "commit": "f9e008f"
+  },
+  {
+   "before": 3087290,
+   "after": 2555720,
+   "rows": [
+    "the internal rows: 168396 -> 169050"
+   ],
+   "why": "map step 2, look around: the 672-byte array that sorts a place's tiles into the map's three answers (render/peek.mjs); the peek's 524,160-byte veil over nine places and the fog pieces are gone from PSRAM and the total falls",
+   "commit": "2d5c419"
   }
  ]
 }

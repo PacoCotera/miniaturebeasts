@@ -5,41 +5,18 @@
 // Run: node --test src/render/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
-import { mapfile_new, mapfile_load, mapfile_place } from '../store/mapfile.mjs';
+import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
+import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, picture, land_make } from './map-fixture.test.mjs';
 import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
-import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_N } from '../data/mapfile.mjs';
+import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
 
-const FLAG = 168;                // the flag's place: column 8, row 10
-const ABSENT = 134;              // a place of the reach window that the land has none of: column 6, row 8
-const FLAG_TILE = [2, 2];
+
 const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
 const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
-// a table that moves every colour on, so a pixel that went through it can be told
-const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
-const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
-
-const picture = (level, cell) => {
-  const w = MAPFILE_TILES_W * MAPFILE_SCALE[level];
-  return Uint8Array.from({ length: w * MAPFILE_TILES_H * MAPFILE_SCALE[level] }, (_, i) => 20 + ((i % w) + 3 * ((i / w) | 0) + cell) % 100);
-};
-
-function land_make() {
-  const m = mappack_new();
-  mappack_start(m, 61);
-  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
-    if (cell === ABSENT) { mappack_cell(m, null); continue; }
-    const survey = Uint8Array.from({ length: MAPFILE_SURVEY_N }, (_, b) => 120 + b);   // block b is colour 120 + b
-    mappack_cell(m, { told: 1, flag_x: FLAG_TILE[0], flag_y: FLAG_TILE[1], survey, pic: [0, 1, 2].map((level) => picture(level, cell)) });
-  }
-  const map = mapfile_new();
-  mapfile_load(map, Uint8Array.from(mappack_bytes(m)));
-  return map;
-}
 
 const map = land_make();
 const loaded = {
@@ -129,7 +106,7 @@ test('the soft edge: a seen row against a told place is all in the edge, and the
   const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
   for (const tx of [4, 11, 18]) assert.equal(tile_px(view, x, y, 3, tx, 22), fade[pic_px(0, FLAG, tx, 22)]);
   const outside = tile_px(view, x, y, 3, 11, 24);
-  assert.ok(outside >= veil[120] && outside <= veil[135], 'the tile two rows off is not seen: a survey block through the veil table');
+  assert.ok(outside >= veil[SURVEY_BASE] && outside <= veil[SURVEY_BASE + 15], 'the tile two rows off is not seen: a survey block through the veil table');
 });
 
 test('the soft edge: a seen patch across the shared side of two places has no edge on the side', () => {
@@ -183,7 +160,7 @@ test('an unseen tile of a told place shows its survey block through the veil tab
       const block = (((sy % 28) / 7) | 0) * 4 + (((sx % 24) / 6) | 0);
       const own = ((ty / 7) | 0) * 4 + ((tx / 6) | 0);
       if (block !== own && (sx / 24 | 0) === 8 && (sy / 28 | 0) === 10) moved += 1;
-      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], veil[120 + block], 'tile ' + tx + ', ' + ty);
+      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], veil[SURVEY_BASE + block], 'tile ' + tx + ', ' + ty);
     }
   }
   assert.ok(moved > 0, 'the test looks at a tile whose block is not the one under it');
@@ -238,7 +215,7 @@ test('the start map is the whole land scrolled to the cursor, with a frame on th
   const x = 33 + 3 * 24, y = 19 * 28 - 28;
   assert.equal(view[y * VIEW_W + x + 10], ORANGE);
   const inside = view[(y + 14) * VIEW_W + x + 12];
-  assert.ok(inside >= veil[120] && inside <= veil[135], 'the place inside the frame is the survey through the veil table');
+  assert.ok(inside >= veil[SURVEY_BASE] && inside <= veil[SURVEY_BASE + 15], 'the place inside the frame is the survey through the veil table');
 });
 
 test('a seed without a map file shows the dark, him and the flag', () => {

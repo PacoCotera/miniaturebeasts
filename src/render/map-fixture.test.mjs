@@ -1,0 +1,34 @@
+// A small land for the tests of the map's drawing (render/map.test.mjs) and of look around (render/peek.test.mjs), made by the maker's own
+// packer: every place of the 16 x 20 land has a picture and a survey and is told, but one; block b of a survey is colour 120 + b, and the
+// tables are made to move every colour on, so a pixel that went through one can be told. A file of exports with no test in it, as the
+// src/land/*-fixture.test.mjs are.
+import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
+import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
+import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_N } from '../data/mapfile.mjs';
+
+export const FLAG = 168;                // the flag's place: column 8, row 10
+export const ABSENT = 134;              // a place of the reach window that the land has none of: column 6, row 8
+export const FLAG_TILE = [2, 2];
+export const SURVEY_BASE = 210;
+export const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
+export const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
+
+// The picture of a place at a level: a pixel is a number that tells where it is and the place.
+export const picture = (level, cell) => {
+  const w = MAPFILE_TILES_W * MAPFILE_SCALE[level];
+  return Uint8Array.from({ length: w * MAPFILE_TILES_H * MAPFILE_SCALE[level] }, (_, i) => 20 + ((i % w) + 3 * ((i / w) | 0) + cell) % 100);
+};
+
+// The land's map file, loaded.
+export function land_make() {
+  const m = mappack_new();
+  mappack_start(m, 61);
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (cell === ABSENT) { mappack_cell(m, null); continue; }
+    const survey = Uint8Array.from({ length: MAPFILE_SURVEY_N }, (_, b) => SURVEY_BASE + b);
+    mappack_cell(m, { told: 1, flag_x: FLAG_TILE[0], flag_y: FLAG_TILE[1], survey, pic: [0, 1, 2].map((level) => picture(level, cell)) });
+  }
+  const map = mapfile_new();
+  mapfile_load(map, Uint8Array.from(mappack_bytes(m)));
+  return map;
+}

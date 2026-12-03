@@ -16,21 +16,10 @@ export const LOOK_MARK_H = [30, 26, 26, 26, 26, 26, 26];
 export const LOOK_MARK_AX = [12, 11, 11, 11, 11, 11, 11];
 export const LOOK_MARK_AY = [30, 25, 25, 25, 25, 25, 25];
 
-// The dark's soft edge pieces the peek lays (the art desk's art/props/fog-edge-*): three strips of the look-around, each 24 deep and 72
-// long, and the map's corners, 26 px square.
-export const FOG_RUNS = 3;
-export const FOG_RUN_W = 24;
-export const FOG_RUN_H = 72;
-export const FOG_CORNER = 26;
-
 // The look art's pack (baked/pack/look.pack): the LOOK_MARKS marks (entry LOOK_MARK_*), the four wind marks (picture at
-// LOOK_ENTRY_WIND + 2 * d, its colours after it), the three strips of the soft edge, its outer corner and its inner corner (pictures of
-// 1 where it paints the dark).
+// LOOK_ENTRY_WIND + 2 * d, its colours after it).
 export const LOOK_ENTRY_WIND = 7;
-export const LOOK_ENTRY_FOG_RUN = 15;      // FOG_RUNS pictures from here
-export const LOOK_ENTRY_FOG_OUTER = 18;
-export const LOOK_ENTRY_FOG_INNER = 19;
-export const LOOK_ENTRIES = 20;
+export const LOOK_ENTRIES = 15;
 
 export const WIND_MARK_SIZE = 16;
 export const WIND_SECTION_PAD = 8;     // the bottom line's padding, either side of the wind section

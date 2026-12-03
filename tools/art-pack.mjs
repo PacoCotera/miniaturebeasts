@@ -88,7 +88,6 @@ function look_entries() {
   const r = json('look-art.json');
   const out = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'].map((name) => pic_of(r.marks[name]));
   for (const w of r.wind) out.push(...coloured(w, 1));
-  for (const p of [...r.fog.runs, r.fog.outer, r.fog.inner]) out.push(pic(p.w, p.h, p.bits));
   return out;
 }
 

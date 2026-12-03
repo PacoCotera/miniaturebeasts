@@ -134,8 +134,7 @@ function pawn_foot() {
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
 function peek_redraw() {
   peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
-  peek_draw(view.pixels, play.game, play.held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items,
-    scene.pieces_art);
+  peek_draw(view.pixels, play, loaded, peek_items, scene.pieces_art);
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_peek(status);
 }
