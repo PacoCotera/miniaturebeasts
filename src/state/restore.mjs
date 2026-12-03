@@ -260,8 +260,7 @@ function token_fill(rec, t) {
   TOKEN.edge_in = rec.lc_edge_in[t];
   TOKEN.id = rec.lc_id[t];
   TOKEN.sp = rec.lc_sp[t];
-  TOKEN.x = rec.lc_x[t];
-  TOKEN.y = rec.lc_y[t];
+  TOKEN.x = rec.lc_x[t]; TOKEN.y = rec.lc_y[t];
   TOKEN.face = rec.lc_face[t];
   TOKEN.st = rec.lc_st[t];
   TOKEN.t = rec.lc_t[t];
