@@ -46,7 +46,8 @@ export function place_new() {
     prop_x: new Int16Array(0), prop_y: new Int16Array(0), prop_sort: new Int16Array(0), prop_kind: new Uint8Array(0),
     crown_x: new Int16Array(0), crown_y: new Int16Array(0), crown_kind: new Uint8Array(0),
     open_side: new Uint8Array(0), open_from: new Uint8Array(0), open_to: new Uint8Array(0),
-    area_x: new Uint8Array(0), area_y: new Uint8Array(0), area_w: new Uint8Array(0), area_h: new Uint8Array(0), area_kind: new Uint8Array(0),
+    area_x: new Uint8Array(0), area_y: new Uint8Array(0), area_w: new Uint8Array(0), area_h: new Uint8Array(0),
+    area_kind: new Uint8Array(0),
     fit: [],
   };
   for (let n = 0; n < PLACE_FIT_MAX; n++) out.fit.push(fit_new());

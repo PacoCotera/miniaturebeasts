@@ -12,12 +12,10 @@ import {
   PLACE_FIT_GLASS, PLACE_FIT_AGE, PLACE_FIT_FIND_X, PLACE_FIT_FIND_Y, PLACE_FIT_FIND_PEARL, PLACE_FIT_POD_X, PLACE_FIT_POD_Y,
   PLACE_FIT_ARRAYS, PLACE_FIT_FEAT_ARRAYS, PLACE_FIT_FIND_ARRAYS, PLACE_AT_AREA_N, PLACE_AREA_BYTES, PLACE_AREA_MAX,
 } from '../data/place-file.mjs';
-import { LIFE_KIND_NAMES } from './life-k.mjs';
+import { kind_of, ground_of, under_of, species_of, key_unknown } from './place-words.mjs';
 import { APRON, FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
-import {
-  FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE,
-} from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
+import { FEAT_SLAB } from '../data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 
 export const PLACE_PACK_OK = 0;
 export const PLACE_PACK_ERR_SHAPE = 1;   // w, h or the apron are not the format's, or a list or layer is missing or not the length it needs
@@ -76,49 +74,6 @@ function u16_ok(v) {
 // The value's low `bytes` bytes at `at`, little-endian.
 function put(out, at, bytes, value) {
   for (let i = 0; i < bytes; i++) out[at + i] = (value >>> (8 * i)) & 0xff;
-}
-
-// The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g, d and n the cave's. 0 for a letter nobody knows.
-function kind_of(letter) {
-  switch (letter) {
-    case 'b': return FEAT_BUSH;
-    case 's': return FEAT_SLAB;
-    case 'k': return FEAT_STONE;
-    case 'u': return FEAT_CUP;
-    case 'g': case 'd': case 'n': return FEAT_CAVE;
-    default: return 0;
-  }
-}
-
-// The ground a pod's shell has: the code of grid.name when it is pond, rock, wood or cave, and meadow for any other word (meadow itself, an
-// empty name, a landmark's name such as "Reed Bank"). That is the rule store/level.mjs applies today (its GROUND_OF), copied as it stands.
-function ground_of(name) {
-  switch (name) {
-    case 'pond': return GROUND_POND;
-    case 'rock': return GROUND_ROCK;
-    case 'wood': return GROUND_WOOD;
-    case 'cave': return GROUND_CAVE;
-    default: return GROUND_MEADOW;
-  }
-}
-
-// The under of a slab: none for a slab with no `under`, else the code of its word; -1 for a word with no code.
-function under_of(word) {
-  if (word === undefined) return UNDER_NONE;
-  if (word === 'pod') return UNDER_POD;
-  if (word === 'mat') return UNDER_MAT;
-  return word === 'find' ? UNDER_FIND : -1;
-}
-
-// The kind each key of a baked piece belongs to; 0 is every kind. A key that is not here has no field in the format.
-const KEY_OWNER = {
-  id: 0, kind: 0, x: 0, y: 0, under: FEAT_SLAB, ch: FEAT_STONE, full: FEAT_CUP, hollow: FEAT_CUP, age: FEAT_MARK, glass: FEAT_MARK,
-};
-
-// The first key of the piece the format has no field for, or '' when there is none. A bush with a `tree`, say, is refused here.
-function key_unknown(kind, piece) {
-  for (const key in piece) if (KEY_OWNER[key] !== 0 && KEY_OWNER[key] !== kind) return key;
-  return '';
 }
 
 // Are the records the shape of the format: 24 x 28 tiles, and the picture one tile of apron wider each way?
@@ -342,8 +297,8 @@ function open_write(p, grid) {
   return PLACE_PACK_OK;
 }
 
-// The spawn areas of the grid (the walk grid's own tiles, not the picture's, which the place's copy shifts by the apron): all the x, all the
-// y, all the w, all the h, then each area's kind, the number of its species word.
+// The spawn areas of the grid (the walk grid's own tiles, not the picture's, which the place's copy shifts by the apron): all the x,
+// all the y, all the w, all the h, then each area's kind, the number of its species word.
 function areas_write(p, grid) {
   const list = grid.spawns;
   const n = list.length;
@@ -351,7 +306,7 @@ function areas_write(p, grid) {
     const a = list[i];
     const name = 'grid.spawns[' + i + '].';
     if (!Array.isArray(a.species) || a.species.length !== 1) return fail(p, PLACE_PACK_ERR_WORD, name + 'species');
-    const kind = LIFE_KIND_NAMES.indexOf(a.species[0]);
+    const kind = species_of(a.species[0]);
     if (kind < 0) return fail(p, PLACE_PACK_ERR_WORD, name + 'species');
     if (!byte_ok(a.x)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'x');
     if (!byte_ok(a.y)) return fail(p, PLACE_PACK_ERR_RANGE, name + 'y');
