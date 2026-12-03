@@ -4,7 +4,7 @@
 import { WORD_WILD_KIND } from '../data/words.mjs';
 import { WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY } from '../data/ease-words.mjs';
 import { WORD_DIET, WORD_HINT } from '../data/diet-words.mjs';
-import { SPECIES_NAME } from '../data/probe-tiles.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
@@ -56,7 +56,7 @@ function name_or_stage(forms, name) {
 function faced_forms(st, name) {
   const hint = WORD_HINT[st.wl.hint];
   if (st.wild >= 0) return [lines_wild(st) + hint, lines_wild(st)];
-  const kind = SPECIES_NAME[SP_LOIKA];
+  const kind = WORD_SPECIES[SP_LOIKA];
   const short = kind + WORD_DIET[st.wl.diet_short];
   const long = kind + WORD_DIET[st.wl.diet_long];
   return [joined([name + hint, short]), joined([name, short]), name + hint, name, long, short, long, short];

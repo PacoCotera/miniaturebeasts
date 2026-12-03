@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_cell, game_light_spend, game_cr_add, game_cr_go, game_here, game_cr_ease_set, game_cr_crowd_set } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_cell, game_light_spend, game_here } from '../state/game.mjs';
+import { game_cr_add, game_cr_go, game_cr_ease_set, game_cr_crowd_set } from '../state/creature.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { level_make } from '../store/level.mjs';
