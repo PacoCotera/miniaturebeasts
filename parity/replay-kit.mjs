@@ -1,9 +1,8 @@
 // Plays a recorded replay's presses on the rewrite's core for the unit tests of rules/: each press is made through press_action, and `each(step, g, lv, i)` sees the game after it.
 // The start is parity/start.mjs's (the way every checker starts). The replays are the reference's recordings (parity/replays/*.json); their words are the reference's.
 import { hold_set_mat } from '../src/state/hold.mjs';
-import { press_action } from '../src/rules/press.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { json, start_place, start_game, START_NAMES, start_walk } from './start.mjs';
+import { json, start_place, start_game, press_named, start_walk } from './start.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const HERE = new URL('./', import.meta.url).pathname;
@@ -18,7 +17,7 @@ export function replay_play(place_file, replay_file, each) {
   hold_set_mat(g.hold, 2, doc.start.hold.s);
   start_walk(g, doc, lv);
   doc.steps.forEach((s, i) => {
-    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
+    press_named(g, lv, keys_action(KEYS[s.key]));
     each(s, g, lv, i);
   });
   return doc.steps.length;

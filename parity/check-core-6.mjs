@@ -4,7 +4,6 @@
 // usage: node parity/check-core-6.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { game_here } from '../src/state/game.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { press_action } from '../src/rules/press.mjs';
 import { creatures_enter } from '../src/rules/creatures.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
 import { night_asleep } from '../src/rules/night.mjs';
@@ -21,7 +20,7 @@ import { hold_set_mat } from '../src/state/hold.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
-import { json, start_place, start_creatures, start_game, START_NAMES, start_walk } from './start.mjs';
+import { json, start_place, start_creatures, start_game, press_named, START_NAMES, start_walk } from './start.mjs';
 import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
@@ -65,7 +64,7 @@ for (const path of replays) {
     const before_pods = ground().length;
     const before_cargo = cargo().length;
     const before_fed = g.night.fed_n;
-    press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);   // the sleep habit plays on its own (rules/habit.mjs): it holds her still while it lasts, and the close comes after the creatures' turn (rewrite-night-order-1)
+    press_named(g, lv, keys_action(KEYS[s.key]));   // the sleep habit plays on its own (rules/habit.mjs): it holds her still while it lasts, and the close comes after the creatures' turn (rewrite-night-order-1)
     const why =s.why === 'open' ? WHY_OPEN : s.why.startsWith('blocked') ? WHY_BLOCKED : s.why === 'rim' ? WHY_RIM : -1;
     if (g.x === s.x && g.y === s.y && g.last_why === why) tally.tile += 1; else say('tile', n, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
     if (g.spent === s.spent) tally.light += 1; else say('light spent', n, s.key, s.spent, g.spent);

@@ -1,13 +1,12 @@
 // The one copy of what step 1c's and step 2's checkers share (check-core-1c.mjs, check-core-2.mjs): the start of a replay on the rewrite's core and, for each press, the comparison of the tile and the reason, the seen rows,
 // the explored flag, the fruit in the hand, the check label and the bottom line's middle with the reference. A checker names what is its own: more tally keys, what it compares between the rows and the explored flag, the message box.
 import { game_here } from '../src/state/game.mjs';
-import { press_action } from '../src/rules/press.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_check, lines_middle } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { label_ok } from './label-ok.mjs';
-import { json, start_game, start_walk, START_NAMES } from './start.mjs';
+import { json, start_game, start_walk, press_named } from './start.mjs';
 
 export const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 
@@ -43,7 +42,7 @@ export function core_open(path, lv, tally, skipped, run) {
 // One press of the replay played and compared; `between` runs after the rows (step 2's day numbers). Returns whether the press was a walk.
 export function core_press(c, s, i, land, between) {
   const { g, st, lv, tally, said } = c;
-  press_action(g, lv, keys_action(KEYS[s.key]), null, START_NAMES);
+  press_named(g, lv, keys_action(KEYS[s.key]));
   status_fill(st, g, lv);
   const walking = s.key !== 'call' && s.key !== 'confirm';
   const tile_ok = g.x === s.x && g.y === s.y && (!walking || g.last_why === why_code(s.why));

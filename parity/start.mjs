@@ -11,6 +11,8 @@ import { trip_set_seed } from '../src/state/bay.mjs';
 import { weather_clear } from '../src/state/weather.mjs';
 import { walk_arrive } from '../src/rules/walk.mjs';
 import { names_order } from '../src/rules/loika-names.mjs';
+import { press_action } from '../src/rules/press.mjs';
+import { feed_name_sight } from '../src/rules/feed.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../src/data/walk.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
@@ -57,6 +59,14 @@ export function start_names(r, seed) {
 
 // The names a game started by start_game names from (a stand-in realm record for the checkers that hold no world).
 export const START_NAMES = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+
+// One press as the checkers play it: a Loika in sight after an action that spent light is named from START_NAMES (the page names from the realm record of its walk, rules/expedition.mjs).
+export function press_named(g, lv, action) {
+  const spent = g.spent;
+  const days = g.days;
+  press_action(g, lv, action);
+  if (lv.cw && (g.spent !== spent || g.days !== days)) feed_name_sight(g, START_NAMES);
+}
 
 // A new game for `doc`: the seed the genomes of a pod are made from; START_NAMES is set for its seed.
 export function start_game(doc) {
