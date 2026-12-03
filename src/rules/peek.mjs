@@ -41,6 +41,7 @@ function peek_sees(g, lv, x, y) {
 function piece_mark(g, lv, s) {
   const p = game_here(g).piece;
   const k = lv.feat_kind[s];
+  if (lv.ground === GROUND_CAVE || peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s]) === 0) return LOOK_MARK_NONE;   // a cave's pieces are not drawn
   if (k === FEAT_STONE) {
     if (stone_charge(lv, p, s) > 0) return LOOK_MARK_CHARGE;
     return stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
@@ -50,8 +51,21 @@ function piece_mark(g, lv, s) {
   return LOOK_MARK_NONE;
 }
 
-// out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order (a bush with fruit, a stone, a cup, a strike mark), then the tufts; a row's order is that order.
-// A cave's pieces are not drawn (the reference draws the cave's from other files).
+// The mark of thing `s` of the level's list (a bush with fruit, a stone, a cup, a strike mark), or LOOK_MARK_NONE.
+function feat_mark(g, lv, s) {
+  if (lv.feat_kind[s] === FEAT_BUSH) return finds_fruit_in_sight(g, lv, s) ? LOOK_MARK_FRUIT : LOOK_MARK_NONE;
+  return piece_mark(g, lv, s);
+}
+
+// The tufts lying in sight, put in among the rest (a cave's are not drawn).
+function tufts_add(out, g, lv) {
+  const p = game_here(g).piece;
+  for (let i = 0; i < p.tuft_n && lv.ground !== GROUND_CAVE; i++) {
+    if (peek_sees(g, lv, p.tuft_x[i], p.tuft_y[i])) peek_add(out, LOOK_MARK_TUFT, p.tuft_x[i], p.tuft_y[i]);
+  }
+}
+
+// out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order, then the tufts; a row's order is that order.
 export function peek_fill(out, g, lv) {
   const pl = game_here(g);
   out.n = 0;
@@ -59,14 +73,8 @@ export function peek_fill(out, g, lv) {
     if (pl.pod.hid[i] === 0 && peek_sees(g, lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
   }
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_BUSH) {
-      if (finds_fruit_in_sight(g, lv, s)) peek_add(out, LOOK_MARK_FRUIT, lv.feat_x[s], lv.feat_y[s]);
-      continue;
-    }
-    const mark = lv.ground === GROUND_CAVE ? LOOK_MARK_NONE : piece_mark(g, lv, s);
-    if (mark !== LOOK_MARK_NONE && peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s])) peek_add(out, mark, lv.feat_x[s], lv.feat_y[s]);
+    const mark = feat_mark(g, lv, s);
+    if (mark !== LOOK_MARK_NONE) peek_add(out, mark, lv.feat_x[s], lv.feat_y[s]);
   }
-  for (let i = 0; i < pl.piece.tuft_n && lv.ground !== GROUND_CAVE; i++) {
-    if (peek_sees(g, lv, pl.piece.tuft_x[i], pl.piece.tuft_y[i])) peek_add(out, LOOK_MARK_TUFT, pl.piece.tuft_x[i], pl.piece.tuft_y[i]);
-  }
+  tufts_add(out, g, lv);
 }
