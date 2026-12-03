@@ -12,7 +12,7 @@ const START_MAX = 256;
 const HOLLOW_KIND = 'tree-hollow';
 
 // The family of a prop by the name of its sprite (the reference's famOf): tall grass, a tree, a boulder, a reed.
-function creatures_fam_of(name) {
+export function creatures_fam_of(name) {
   if (name.startsWith('tall-grass')) return FAM_SWEEPS;
   if (name.startsWith('tree-')) return FAM_TREES;
   if (name.startsWith('boulder')) return FAM_ROCKS;

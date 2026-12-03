@@ -1,6 +1,9 @@
 // The reader of baked/hud-art.json: the pieces of the reference's top bar and bottom line as 32-bit pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in).
 // The bytes come in from the caller. A bad file comes back as an error code, not a throw (same shape as store/walkart.mjs).
-import { HUD_PIECES, HUD_NAMES } from '../data/hud.mjs';
+import { HUD_PIECES, HUD_NAMES, HUD_ENTRIES } from '../data/hud.mjs';
+import { PACK_HUD } from '../data/pack-file.mjs';
+import { pack_new, pack_open_n, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
+import { piece_bgra as piece_bgra_of } from './piece.mjs';
 
 export const HUDART_OK = 0;
 export const HUDART_ERR_FORMAT = 1;
@@ -31,6 +34,21 @@ export function hudart_load(rec) {
     out.w[i] = p.w;
     out.h[i] = p.h;
     out.bgra.push(bytes);
+  }
+  return out;
+}
+
+// The same from the pack (baked/pack/hud.pack): bytes is the file. Returns { err, w, h, bgra } as hudart_load does.
+export function hudart_from_pack(bytes) {
+  const out = { err: PACK_OK, w: new Int32Array(HUD_PIECES), h: new Int32Array(HUD_PIECES), bgra: [] };
+  const pack = pack_new();
+  out.err = pack_open_n(bytes, PACK_HUD, HUD_ENTRIES, pack);
+  for (let i = 0; i < HUD_PIECES && out.err === PACK_OK; i++) {
+    const piece = piece_bgra_of(pack, 2 * i, 0, 0);
+    if (piece === null) { out.err = PACK_ERR_PICTURE; break; }
+    out.w[i] = piece.w;
+    out.h[i] = piece.h;
+    out.bgra.push(piece.bgra);
   }
   return out;
 }

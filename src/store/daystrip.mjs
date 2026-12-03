@@ -1,6 +1,9 @@
 // The reader of baked/day-strip.json (parity/bake-daystrip.mjs): the pictures of the top bar's day strip as 32-bit pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in).
 // The bytes come in from the caller. A bad file comes back as an error code, not a throw (same shape as store/hudart.mjs).
-import { DAY_PART_N, STRIP_LIGHT_PER_PX } from '../data/day.mjs';
+import { DAY_PART_N, STRIP_LIGHT_PER_PX, DAYSTRIP_ENTRY_FRAME, DAYSTRIP_ENTRY_OVERLAY, DAYSTRIP_ENTRY_STRIP } from '../data/day.mjs';
+import { PACK_DAYSTRIP } from '../data/pack-file.mjs';
+import { pack_new, pack_open_n, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
+import { piece_bgra } from './piece.mjs';
 
 const STRIP_N = DAY_PART_N * STRIP_LIGHT_PER_PX;
 
@@ -37,5 +40,18 @@ export function daystrip_load(rec) {
     if (!piece_ok(rec.strips[i])) { out.err = DAYSTRIP_ERR_PIECE; return out; }
     out.strips.push(bgra_of(rec.strips[i]));
   }
+  return out;
+}
+
+// The same from the pack (baked/pack/daystrip.pack): bytes is the file. Returns { err, frame, overlay, strips } as daystrip_load does.
+export function daystrip_from_pack(bytes) {
+  const out = { err: PACK_OK, frame: null, overlay: null, strips: [] };
+  const pack = pack_new();
+  out.err = pack_open_n(bytes, PACK_DAYSTRIP, DAYSTRIP_ENTRY_STRIP + 2 * STRIP_N, pack);
+  if (out.err !== PACK_OK) return out;
+  out.frame = piece_bgra(pack, DAYSTRIP_ENTRY_FRAME, 0, 0);
+  out.overlay = piece_bgra(pack, DAYSTRIP_ENTRY_OVERLAY, 0, 0);
+  for (let i = 0; i < STRIP_N; i++) out.strips.push(piece_bgra(pack, DAYSTRIP_ENTRY_STRIP + 2 * i, 0, 0));
+  if (out.frame === null || out.overlay === null || out.strips.includes(null)) out.err = PACK_ERR_PICTURE;
   return out;
 }

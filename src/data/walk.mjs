@@ -150,10 +150,7 @@ export const PLACE_NAME_MS = 2000;   // the reference's PLACE_NAME_MS: the place
 // bush four ways (full, bare, full mirrored, bare mirrored), which bush ids stand mirrored, the fruit carried.
 export const WALK_ENTRY_PALETTE = 0;
 export const WALK_ENTRY_PAWN = 1;          // PAWN_FRAMES pictures from here
-export const WALK_ENTRY_BUSH_FULL = 10;
-export const WALK_ENTRY_BUSH_BARE = 11;
-export const WALK_ENTRY_BUSH_FULL_M = 12;
-export const WALK_ENTRY_BUSH_BARE_M = 13;
+export const WALK_ENTRY_BUSH = 10;         // four pictures from here: full, bare, full mirrored, bare mirrored
 export const WALK_ENTRY_BUSH_MIRROR = 14;
 export const WALK_ENTRY_FRUIT = 15;
 export const WALK_ENTRIES = 16;

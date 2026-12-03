@@ -14,6 +14,7 @@ export const PACK_ERR_FAMILY = 2;     // a pack of another family than the one a
 export const PACK_ERR_SIZE = 3;       // not the length its header says, or an entry lies outside the file or is not what its kind says
 export const PACK_ERR_ALIGN = 4;      // the bytes do not start on a multiple of 4 in their buffer
 export const PACK_ERR_ENTRY = 5;      // there is no such entry, or it is not of the kind asked for
+export const PACK_ERR_PICTURE = 6;    // a family's entry is not the size its data/ file says: the one code a family's loader adds
 
 // The record, made once: with ok 0 nothing in it may be read.
 export function pack_new() {
@@ -65,6 +66,13 @@ export function pack_open(bytes, family, out) {
   return PACK_OK;
 }
 
+// pack_open for a family that names every entry it reads: a pack with another number of entries is PACK_ERR_SIZE.
+export function pack_open_n(bytes, family, entry_n, out) {
+  const code = pack_open(bytes, family, out);
+  if (code === PACK_OK && out.entry_n !== entry_n) { out.ok = 0; return PACK_ERR_SIZE; }
+  return code;
+}
+
 function signed16(bytes, at) {
   const v = number_at(bytes, at, 2);
   return v > 32767 ? v - 65536 : v;
@@ -94,4 +102,18 @@ export function pack_pic(p, id, out) {
   out.dy = signed16(p.bytes, row + PACK_E_DY);
   out.pixels = pack_table(p, id);
   return PACK_OK;
+}
+
+// What a family's loader asks of an entry it names: the picture of entry `id` as a new record { w, h, dx, dy, pixels }, or null when it is
+// not a picture of w x h (0 where any size will do).
+export function pack_pic_of(p, id, w, h) {
+  const pic = { w: 0, h: 0, dx: 0, dy: 0, pixels: null };
+  if (pack_pic(p, id, pic) !== PACK_OK) return null;
+  return (w === 0 || pic.w === w) && (h === 0 || pic.h === h) ? pic : null;
+}
+
+// The table of entry `id` when it holds n numbers, else null.
+export function pack_table_of(p, id, n) {
+  const t = pack_table(p, id);
+  return t !== null && t.length === n ? t : null;
 }

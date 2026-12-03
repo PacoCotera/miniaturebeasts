@@ -2,6 +2,8 @@
 // MAPMARK_CLEAR where a pixel is clear. The bytes come in from the caller;
 // a bad file comes back as an error code, not a throw (same shape as store/probeart.mjs).
 import { MAPMARKS, MAPMARK_NAME, MAPMARK_CLEAR } from '../data/map.mjs';
+import { PACK_MAPMARKS } from '../data/pack-file.mjs';
+import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 export const MAPART_OK = 0;
 export const MAPART_ERR_FORMAT = 1;
@@ -23,6 +25,22 @@ export function mapart_load(rec) {
     out.w[i] = p.w;
     out.h[i] = p.h;
     out.pixels.push(Uint16Array.from(p.pixels));
+  }
+  return out;
+}
+
+// The same from the pack (baked/pack/mapmarks.pack; entry i is mark i): bytes is the file. Returns { err, w, h, pixels } as mapart_load
+// does.
+export function mapart_from_pack(bytes) {
+  const out = { err: PACK_OK, w: new Int32Array(MAPMARKS), h: new Int32Array(MAPMARKS), pixels: [] };
+  const pack = pack_new();
+  out.err = pack_open_n(bytes, PACK_MAPMARKS, MAPMARKS, pack);
+  for (let i = 0; i < MAPMARKS && out.err === PACK_OK; i++) {
+    const mark = pack_pic_of(pack, i, 0, 0);
+    if (mark === null || mark.pixels.some((v) => v > MAPMARK_CLEAR)) { out.err = PACK_ERR_PICTURE; break; }
+    out.w[i] = mark.w;
+    out.h[i] = mark.h;
+    out.pixels.push(mark.pixels);
   }
   return out;
 }
