@@ -9,7 +9,7 @@ import {
   LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_WARM, LOOK_MARK_DEW, LOOK_MARK_TUFT, LOOK_MARK_STRIKE
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
-import { stone_charge, stone_warm, cup_full } from '../state/read-pieces.mjs';
+import { stone_charge, stone_warm, cup_full } from '../state/pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 import { marks_check_a } from './marks.mjs';

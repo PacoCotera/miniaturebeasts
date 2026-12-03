@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../data/pieces.mjs';
-import { tuft_at } from '../state/read-pieces.mjs';
+import { tuft_at } from '../state/pieces.mjs';
 import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { slabs_at, slabs_left_at } from './stand.mjs';

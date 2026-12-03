@@ -1,9 +1,9 @@
-// Unit tests of the read-only queries the screens use (state/read-*.mjs), imported from their own place: the part of day, where a cell lies from the flag, may End be pressed, what End would do, the tally. Run: node --test src/state/read.test.mjs
+// Unit tests of the read-only queries the screens use (state/weather, strike, pieces, book, night and hold), imported from their own place: the part of day, where a cell lies from the flag, may End be pressed, what End would do, the tally. Run: node --test src/state/read.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { day_part } from './read-day.mjs';
-import { book_from } from './read-book.mjs';
-import { end_can_send, end_branch, end_seals, end_sleeper, end_tally, end_tally_shown } from './read-end.mjs';
+import { day_part } from './night.mjs';
+import { book_from } from './book.mjs';
+import { end_can_send, end_branch, end_seals, end_sleeper, end_tally, end_tally_shown } from './hold.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from './game.mjs';
 import { PART_FROM, DAY_PART_N, DAY_LIGHT, PART_NIGHT } from '../data/day.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';

@@ -2,10 +2,10 @@
 // strike, the place's warned strike, whether a warned strike has landed on
 // this pass of the storm, the action of the last hit and the hits of the expedition. What a place keeps (the
 // stones struck on this expedition) is g.place[cell].piece.struck
-// (state/pieces.mjs). Reads are state/read-strike.mjs.
+// (state/pieces.mjs). The reads at the end of the file say where a waiting strike is aimed and where the pods that fell lie.
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to them. Everything is whole numbers.
-import { HIT_NEVER, SCOPE_MAP } from '../data/strike.mjs';
+import { HIT_NEVER, SCOPE_MAP, SCOPE_PLACE } from '../data/strike.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 
@@ -133,4 +133,25 @@ export function strike_pass_set(s, v) {
 export function strike_hit_set(s, acts) {
   s.hit_at = acts;
   s.hits += 1;
+}
+
+// The tile of the place `cell` its own warned strike is aimed at: 1 with out.x and out.y filled, else 0.
+export function strike_warned_tile(s, cell, out) {
+  if (s.ps_on[cell] === 0) return 0;
+  out.x = s.ps_x[cell];
+  out.y = s.ps_y[cell];
+  return 1;
+}
+
+// The tile of the place `cell` a stray strike aimed at his tile in it waits for: 1 with out.x and out.y filled, else 0.
+export function strike_stray_tile(s, cell, out) {
+  if (s.stray_on === 0 || s.stray_scope !== SCOPE_PLACE || s.stray_cell !== cell) return 0;
+  out.x = s.stray_x;
+  out.y = s.stray_y;
+  return 1;
+}
+
+// Does the cell hold a skull: the pods that fell lie in its place?
+export function strike_skull_at(s, cell) {
+  return (s.skull[cell >> 3] >> (cell & 7)) & 1;
 }

@@ -28,8 +28,8 @@ import { game_here, game_events_clear, game_msg_clear, game_count_press, game_se
 import { night_read_has, night_read_add, night_got_set } from '../state/night.mjs';
 import { her_keep_put } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
-import { day_part } from '../state/read-day.mjs';
-import { book_from } from '../state/read-book.mjs';
+import { day_part } from '../state/night.mjs';
+import { book_from } from '../state/book.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';

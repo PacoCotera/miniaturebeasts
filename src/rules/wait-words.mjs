@@ -4,7 +4,7 @@
 // them and packed two to a message number (a: the first and second, b: the third and fourth). The cups' part and the creatures' parts are
 // further codes in that table; their jobs add a row of the table and one call to wait_words_add after wait_words_diff, and a fifth part
 // needs a third message number. Not here: the map's wait and the fog's "drifts <way>" line (the map has no wait). Writes nothing of the
-// game: it reads the weather through state/read-weather.mjs.
+// game: it reads the weather through state/weather.mjs.
 import { MAP_W } from '../data/expedition.mjs';
 import { LEVEL_RAIN, DIR_EAST } from '../data/weather.mjs';
 import {
@@ -12,7 +12,7 @@ import {
   WAIT_FOG_DRIFTS_OFF,
   WAIT_WAY_SHIFT, WAIT_WAY_EAST, WAIT_WAY_WEST,
 } from '../data/wait-words.mjs';
-import { weather_level, weather_in_bank } from '../state/read-weather.mjs';
+import { weather_level, weather_in_bank } from '../state/weather.mjs';
 
 const S_BAND = 0;    // 1 while the band is on the map
 const S_DIR = 1;     // its way, 1 east and -1 west

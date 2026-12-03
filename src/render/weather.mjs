@@ -2,16 +2,16 @@
 // exploration/src/render/edge.mjs and view.mjs): under the storm band the land takes the storm table (never lighter than the night's), the
 // side the band comes from is dark over a width that grows as it nears, with a soft edge dithered per world pixel; in the fog bank the land
 // out of sight takes the fog table, with a soft edge from the true sight; rain falls in screen space and six puffs drift outside what he
-// sees. Reads the weather through state/read-weather.mjs and state/read-sight.mjs; whole numbers except the two soft edges' noise, which
+// sees. Reads the weather through state/weather.mjs and state/night.mjs; whole numbers except the two soft edges' noise, which
 // the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
 import { BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW } from '../data/weather.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
-import { weather_covers, weather_rain, weather_in_bank } from '../state/read-weather.mjs';
-import { sight_d2 } from '../state/read-sight.mjs';
+import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
+import { weather_covers, weather_rain, weather_in_bank } from '../state/weather.mjs';
+import { sight_d2 } from '../state/night.mjs';
 import { dice_start, dice_int, dice_end } from '../data/dice-hash.mjs';
 
 const BAND_PX = 144;        // the storm band's soft edge, px (3 tiles)
@@ -34,7 +34,7 @@ export function wl_new(tables) {
     band: 0,          // 1 while the band's dark side is on screen (the soft edge is drawn per pixel)
     dark_w: 0, dark_left: 1, band_seed: 0,
     fog_on: 0, fog_cx: 0, fog_cy: 0, fog_r: 0, fog_seed: 0, px: 0, py: 0,   // px, py: his tile (picture tiles)
-    d2: 0,            // the squared sight in whole tiles (state/read-sight.mjs sight_d2): 0 no limit
+    d2: 0,            // the squared sight in whole tiles (state/night.mjs sight_d2): 0 no limit
     rain: 0, puffs: 0, sight: 0,
   };
 }

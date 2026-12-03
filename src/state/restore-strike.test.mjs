@@ -14,7 +14,7 @@ import {
 } from './strike.mjs';
 import { piece_set_struck } from './pieces.mjs';
 import { load_strike, write_strike } from './restore-strike.mjs';
-import { strike_skull_at } from './read-strike.mjs';
+import { strike_skull_at } from './strike.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';

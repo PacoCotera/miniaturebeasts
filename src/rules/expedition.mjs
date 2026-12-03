@@ -22,7 +22,7 @@ import { weather_set_out } from './weather.mjs';
 import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
-import { sight_call_reach } from '../state/read-sight.mjs';
+import { sight_call_reach } from '../state/night.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';

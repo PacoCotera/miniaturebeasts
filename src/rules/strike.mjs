@@ -28,9 +28,9 @@ import {
 } from '../state/strike.mjs';
 import { piece_set_ch, piece_set_struck, piece_struck_clear } from '../state/pieces.mjs';
 import { weather_mark } from '../state/weather.mjs';
-import { weather_rain, weather_peak, weather_level, weather_in_bank } from '../state/read-weather.mjs';
+import { weather_rain, weather_peak, weather_level, weather_in_bank } from '../state/weather.mjs';
 import { LEVEL_PEAK } from '../data/weather.mjs';
-import { stone_charge } from '../state/read-pieces.mjs';
+import { stone_charge } from '../state/pieces.mjs';
 import { level_sheltered, level_walks } from '../state/level.mjs';
 import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';

@@ -5,7 +5,12 @@
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never
 // copied.
-import { ID_MAX, FED_MAX, MET_MAX, READ_MAX } from '../data/night.mjs';
+import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
+import { SIGHT_FOG_SQ } from '../data/weather.mjs';
+import { DAY_PART_N, PART_FROM, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
+import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
+import { CALL_R } from '../data/walk.mjs';
+import { weather_in_bank } from './weather.mjs';
 
 export function night_new() {
   return {
@@ -120,4 +125,37 @@ export function night_home_set(n, id) {
 
 export function night_set_confirm(n, pod) {
   n.confirm = pod;
+}
+
+// The part of day after `spent` light is gone: 0 at dawn, the last light is night. Out of range reads as the nearest end.
+export function day_part(spent) {
+  let part = 0;
+  for (let i = 1; i < DAY_PART_N; i++) if (spent >= PART_FROM[i]) part = i;
+  return part;
+}
+
+// The key of a Loika's bolt made in `part` of the day, when `nights` nights have passed (rec.cr_gone_key): a bolt made at dusk or at
+// night ends with that night, any other with its part of day. The one place that says so: the rule that makes a bolt, the converter
+// and the migration of format 14 all ask here.
+export function gone_key(part, nights) {
+  return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(nights, GONE_NIGHT_MAX) : part;
+}
+
+function at_night(g) {
+  return day_part(g.spent) === PART_NIGHT;
+}
+
+function in_bank(g) {
+  return weather_in_bank(g.weather, g.acts, g.cell);
+}
+
+// The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank the smaller, which is the night's.
+export function sight_d2(g) {
+  if (at_night(g)) return SIGHT_NIGHT_SQ;
+  return in_bank(g) !== 0 ? SIGHT_FOG_SQ : 0;
+}
+
+// The Call's reach in tiles: 4 at night or in the bank, else 7.
+export function sight_call_reach(g) {
+  return at_night(g) || in_bank(g) !== 0 ? CALL_R_NIGHT : CALL_R;
 }

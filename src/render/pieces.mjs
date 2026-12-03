@@ -13,7 +13,7 @@ import {
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY,
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
-import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/read-pieces.mjs';
+import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/pieces.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 

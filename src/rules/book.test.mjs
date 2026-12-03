@@ -2,12 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { book_met } from './book.mjs';
-import { book_new, book_add } from '../state/book.mjs';
+import { book_new, book_add, book_from } from '../state/book.mjs';
 import { game_new } from '../state/game.mjs';
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { BOOK_MET, BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
 import { PART_AFTERNOON } from '../data/day.mjs';
-import { book_from } from '../state/read-book.mjs';
 
 const at = (x, y) => y * MAP_W + x;
 const realm = { land: new Uint8Array(MAP_CELLS).fill(2) };

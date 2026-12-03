@@ -22,8 +22,7 @@ import {
 import {
   hold_lose, podw_put_her, podw_set_id, podw_set_buried, podw_set_night, podw_set_out, slab_x_now, slab_y_now,
 } from '../state/hold.mjs';
-import { strike_dark_set, strike_cost_set, strike_skull_set, strike_skull_clear } from '../state/strike.mjs';
-import { strike_skull_at } from '../state/read-strike.mjs';
+import { strike_dark_set, strike_cost_set, strike_skull_set, strike_skull_clear, strike_skull_at } from '../state/strike.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 
 // Does anything hold tile (x, y) (dropPods' `taken`): a pod lying in the place (a hidden one too, and so each pod that has fallen

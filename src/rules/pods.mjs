@@ -17,7 +17,7 @@ import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/ba
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 
 const id_text = new Uint8Array(POD_ID_MAX);
 

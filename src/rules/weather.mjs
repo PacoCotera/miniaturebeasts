@@ -10,7 +10,7 @@ import {
 import {
   weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_bank_move, weather_mark, weather_trip_set,
 } from '../state/weather.mjs';
-import { weather_covers, weather_lull, weather_bank_active } from '../state/read-weather.mjs';
+import { weather_covers, weather_lull, weather_bank_active } from '../state/weather.mjs';
 import { game_map_reveal } from '../state/game.mjs';
 import { dice_draw_isi, dice_draw_isii, dice_stream_new, dice_stream_below, dice_stream_share } from './dice.mjs';
 

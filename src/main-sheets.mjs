@@ -3,7 +3,7 @@
 // the objects of the others go below the screen's edge. Returns 0 when none is open, the world is the screen then.
 import { WORD_CLOSE } from './data/end-words.mjs';
 import { PHASE_SEALED } from './data/end.mjs';
-import { end_can_send } from './state/read-end.mjs';
+import { end_can_send } from './state/hold.mjs';
 import { platform_now } from './platform/browser.mjs';
 import { cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_show, log_is_open } from './ui/log.mjs';

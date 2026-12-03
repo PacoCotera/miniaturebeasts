@@ -8,7 +8,7 @@ import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, soun
 import { SND_GAIN } from './data/effects.mjs';
 import { EV_PLATE_LOST } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
-import { sight_call_reach } from './state/read-sight.mjs';
+import { sight_call_reach } from './state/night.mjs';
 import { game_events_clear } from './state/game.mjs';
 import { TALLY_N } from './data/end.mjs';
 import { MAT_COUNT } from './data/hold.mjs';

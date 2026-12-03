@@ -10,8 +10,7 @@ import { GROUND_TIER } from '../data/end.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
-import { piece_set_took, piece_set_read } from '../state/pieces.mjs';
-import { mark_read, mark_faded } from '../state/read-pieces.mjs';
+import { piece_set_took, piece_set_read, mark_read, mark_faded } from '../state/pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { hold_mat_add } from './hold.mjs';
 

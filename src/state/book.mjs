@@ -4,7 +4,8 @@
 // Readers: ui/log.mjs (every field), ui/case-tabs.mjs (n, part), state/restore-pages.mjs (write_pages, every field).
 // A row says the day (the expedition's number), the world turn, the part of day, the land of the place it happened in, where from the
 // flag, the kind and the wild one it is about (her realm id, -1 for none).
-import { BOOK_MAX, BOOK_DAYS } from '../data/log.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
 
 export function book_new() {
   return {
@@ -44,3 +45,14 @@ export function book_when_put(b, when) {
   b.when[b.n - 1] = when;
 }
 
+
+// Where the cell lies from the flag: at it, else the way of the longer of the two distances (east or west on a tie).
+export function book_from(start, cell) {
+  const dx = (cell % MAP_W) - (start % MAP_W);
+  const dy = Math.floor(cell / MAP_W) - Math.floor(start / MAP_W);
+  if (dx === 0 && dy === 0) return FROM_FLAG;
+  const ax = dx < 0 ? -dx : dx;
+  const ay = dy < 0 ? -dy : dy;
+  if (ax >= ay) return dx > 0 ? FROM_EAST : FROM_WEST;
+  return dy > 0 ? FROM_SOUTH : FROM_NORTH;
+}

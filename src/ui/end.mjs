@@ -20,7 +20,7 @@ import {
 } from '../data/end-words.mjs';
 import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
-import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/read-end.mjs';
+import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
   end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head,

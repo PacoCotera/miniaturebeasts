@@ -6,7 +6,7 @@ import { game_new, game_set_cell } from '../state/game.mjs';
 import { weather_set_out, weather_act, weather_band_lay } from './weather.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
 import { day_spend } from './day.mjs';
-import { weather_covers } from '../state/read-weather.mjs';
+import { weather_covers } from '../state/weather.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 
 test('the stream gives the reference makeRng draws, whole numbers', () => {

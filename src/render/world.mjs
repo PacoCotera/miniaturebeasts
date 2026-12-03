@@ -138,7 +138,7 @@ function tile_seen(sc, tx, ty) {
   return lamp_sees(sc, tx, ty);
 }
 
-// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/read-sight.mjs sight_d2).
+// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
 function lamp_sees(sc, tx, ty) {
   if (sc.light.lamp === 0) return 1;
   const dx = tx - (sc.g.x + APRON);

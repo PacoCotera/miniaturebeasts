@@ -20,9 +20,9 @@ import {
 } from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { weather_rain, weather_in_bank } from '../state/read-weather.mjs';
+import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here } from '../state/game.mjs';
-import { gone_key, day_part } from '../state/read-day.mjs';
+import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
 import { cheb } from './cheb.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature.mjs';

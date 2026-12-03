@@ -14,7 +14,7 @@ import {
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET,
 } from '../data/codes.mjs';
 import { DIR_UP, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_FRUIT } from '../data/once.mjs';
 

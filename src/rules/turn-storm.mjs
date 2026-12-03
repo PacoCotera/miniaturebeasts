@@ -5,8 +5,7 @@
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
 import { game_place } from '../state/game.mjs';
-import { piece_set_ch } from '../state/pieces.mjs';
-import { stone_charge } from '../state/read-pieces.mjs';
+import { piece_set_ch, stone_charge } from '../state/pieces.mjs';
 import { dice_stream_chance, dice_stream_next } from './dice.mjs';
 import { held_slot, stones_fit_range } from './stones-warm.mjs';
 

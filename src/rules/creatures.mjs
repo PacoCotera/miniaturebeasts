@@ -22,7 +22,7 @@ import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import {
   game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings, creature_spec_new,
 } from '../state/creature.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 const DX = [0, 0, -1, 1];     // up, down, left, right

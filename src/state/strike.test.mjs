@@ -1,8 +1,7 @@
-// Unit test of the strike reads for the aimed tile. Run: node --test src/state/read-strike.test.mjs
+// Unit test of the strike reads for the aimed tile. Run: node --test src/state/strike.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { strike_new, strike_ps_set, strike_stray_set } from './strike.mjs';
-import { strike_warned_tile, strike_stray_tile } from './read-strike.mjs';
+import { strike_new, strike_ps_set, strike_stray_set, strike_warned_tile, strike_stray_tile } from './strike.mjs';
 import { SCOPE_MAP, SCOPE_PLACE } from '../data/strike.mjs';
 
 const CELL = 12;

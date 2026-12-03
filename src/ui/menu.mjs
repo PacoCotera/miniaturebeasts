@@ -17,7 +17,7 @@ import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
-import { end_can_send } from '../state/read-end.mjs';
+import { end_can_send } from '../state/hold.mjs';
 import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
 import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_MIST, COL_RUST } from './parts.mjs';

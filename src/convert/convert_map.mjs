@@ -4,7 +4,7 @@ import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAV
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
 import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
-import { day_part, gone_key } from '../state/read-day.mjs';
+import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';

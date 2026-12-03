@@ -3,8 +3,8 @@
 // She is Mallow now."). Writes only through state/.
 import { BOOK_MET } from '../data/log.mjs';
 import { book_add } from '../state/book.mjs';
-import { day_part } from '../state/read-day.mjs';
-import { book_from } from '../state/read-book.mjs';
+import { day_part } from '../state/night.mjs';
+import { book_from } from '../state/book.mjs';
 
 // A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.
 export function book_met(g, realm, id) {

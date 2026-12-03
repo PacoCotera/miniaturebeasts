@@ -1,10 +1,9 @@
-// The reads of a place's pieces (state/read-pieces.mjs): the reference's stormCharge, stoneWarm, stoneCharge, cupFull, strikeFaded and strikeIsRead, on a hand-made level record and place record.
-// Run: node --test src/state/read-pieces.test.mjs
+// The reads of a place's pieces (state/pieces.mjs): the reference's stormCharge, stoneWarm, stoneCharge, cupFull, strikeFaded and strikeIsRead, on a hand-made level record and place record.
+// Run: node --test src/state/pieces-read.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STRIKE_FADE } from '../data/pieces.mjs';
-import { piece_new, piece_set_ch, piece_set_wt, piece_set_ws, piece_set_full, piece_set_read, piece_warm_add } from './pieces.mjs';
-import { stone_charge, stone_warm, stone_pull, cup_full, mark_faded, mark_read, tuft_at } from './read-pieces.mjs';
+import { piece_new, piece_set_ch, piece_set_wt, piece_set_ws, piece_set_full, piece_set_read, piece_warm_add, stone_charge, stone_warm, stone_pull, cup_full, mark_faded, mark_read, tuft_at } from './pieces.mjs';
 
 const lv = { feat_ch: Uint8Array.from([2, 0]), feat_full: Uint8Array.from([0, 1]), feat_fresh: Uint8Array.from([0, 0]), feat_age: Uint8Array.from([0, 5]) };
 

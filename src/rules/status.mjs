@@ -22,7 +22,7 @@ import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 
 const scan = left_new();
 

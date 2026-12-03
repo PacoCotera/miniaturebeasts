@@ -15,7 +15,7 @@ import { cups_fog } from './cups.mjs';
 import { stones_act } from './stones.mjs';
 import { night_sleep_clear, night_read_clear } from '../state/night.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs): whether he stepped, at what gait, from which tile.
 const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0 };

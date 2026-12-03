@@ -11,7 +11,7 @@ import { weather_act } from './weather.mjs';
 import { strike_land_stray } from './strike.mjs';
 import { night_dusk, night_fall } from './night.mjs';
 import { turn_pass } from './turn.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 import { game_act } from '../state/creature.mjs';
 
 // How far the clock is from the night (before it starts) or from dawn (at night), as the reference's clockToNext.

@@ -1,11 +1,13 @@
 // The weather inside the one game record (state/game.mjs holds it as g.weather): the storm band, the fog bank, the cells the flashes marked for the turn, the trip's flag, whether the expedition had a storm,
-// and the cell the last expedition ended on (the reference's S.ui.lastPos, which the next band is laid from). Reads are
-// state/read-weather.mjs.
+// and the cell the last expedition ended on (the reference's S.ui.lastPos, which the next band is laid from). The reads at the end of the file (the reference's stormCovers, stormLull, stormRain, stormPeak, stormLevel, fogActive, inFog, fogNear) write nothing.
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to them.
 // The band's x and the bank's x, y, dx and dy are doubles (one Float64Array): see DECISIONS.md. Everything else is whole.
-import { MAP_CELLS } from '../data/expedition.mjs';
-import { WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY } from '../data/weather.mjs';
+import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
+import {
+  WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
+  BAND_W, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED, BANK_RADIUS, BANK_NEAR,
+} from '../data/weather.mjs';
 
 export function weather_new() {
   return {
@@ -98,4 +100,67 @@ export function weather_trip_set(w) {
 
 export function weather_set_anchor(w, cell) {
   w.anchor = cell;
+}
+
+// The band covers the column: its west edge is left of the column's east edge and its east edge right of the column's west edge.
+export function weather_covers(w, col) {
+  const x = w.d[WD_BAND_X];
+  return w.band_on !== 0 && col + 1 > x && col < x + BAND_W;
+}
+
+// Under the band it rains in spells: the last three of every twelve actions of its clock are quiet.
+export function weather_lull(w) {
+  return w.band_on !== 0 && w.band_t % LULL_CLOCK >= LULL_FROM;
+}
+
+// How far the column's centre is from the band's centre (99 with no band).
+function off_of(w, col) {
+  if (w.band_on === 0) return 99;
+  return Math.abs(col + 0.5 - (w.d[WD_BAND_X] + BAND_W / 2));
+}
+
+export function weather_rain(w, col) {
+  return off_of(w, col) < RAIN_OFF && !weather_lull(w);
+}
+
+export function weather_peak(w, col) {
+  return off_of(w, col) < PEAK_OFF;
+}
+
+// The bolts on the bottom line at his column: 3 at the peak, 2 in rain, 1 under the band's edge, in a lull or while its leading edge is under four columns away, else 0.
+export function weather_level(w, col) {
+  if (w.band_on === 0) return 0;
+  if (weather_rain(w, col)) return weather_peak(w, col) ? LEVEL_PEAK : LEVEL_RAIN;
+  if (weather_covers(w, col)) return LEVEL_COVERED;
+  const x = w.d[WD_BAND_X];
+  const gap = w.band_dir > 0 ? col - (x + BAND_W) : x - (col + 1);
+  return gap < LEVEL_NEAR ? LEVEL_COVERED : 0;
+}
+
+// The bank has started: this expedition has one and its action is reached.
+export function weather_bank_active(w, acts) {
+  return w.bank_on !== 0 && acts >= w.bank_at;
+}
+
+// The cell's centre is nearer the bank's centre than its radius.
+export function weather_in_bank(w, acts, cell) {
+  if (!weather_bank_active(w, acts)) return 0;
+  const cx = cell % MAP_W;
+  const cy = (cell / MAP_W) | 0;
+  return Math.hypot(cx + 0.5 - w.d[WD_BANK_X], cy + 0.5 - w.d[WD_BANK_Y]) < BANK_RADIUS ? 1 : 0;
+}
+
+// Any cell of the 5 x 5 square round the cell is in the bank.
+export function weather_bank_near(w, acts, cell) {
+  if (!weather_bank_active(w, acts)) return 0;
+  const px = cell % MAP_W;
+  const py = (cell / MAP_W) | 0;
+  for (let dy = -BANK_NEAR; dy <= BANK_NEAR; dy++) {
+    for (let dx = -BANK_NEAR; dx <= BANK_NEAR; dx++) {
+      const x = px + dx;
+      const y = py + dy;
+      if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && weather_in_bank(w, acts, y * MAP_W + x)) return 1;
+    }
+  }
+  return 0;
 }

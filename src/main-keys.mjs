@@ -20,7 +20,7 @@ import {
   screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE,
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
-import { end_seals } from './state/read-end.mjs';
+import { end_seals } from './state/hold.mjs';
 
 // What a screen's press asks of the page besides drawing: nothing, or a new world (the sealed menu's second ✓ on New world), which the page
 // makes (main.mjs) because it reads the places of a new seed.

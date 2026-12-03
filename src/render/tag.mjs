@@ -11,7 +11,7 @@ import {
   TAG_H, TAG_PTR, TAG_MARGIN, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
-import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
+import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 

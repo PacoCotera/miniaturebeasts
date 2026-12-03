@@ -13,7 +13,7 @@ import { dark_check } from './dark.mjs';
 import { edge_side_open } from './edge.mjs';
 import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
-import { weather_in_bank } from '../state/read-weather.mjs';
+import { weather_in_bank } from '../state/weather.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
 export function map_reveal_square(g, cell, r) {

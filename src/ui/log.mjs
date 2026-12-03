@@ -17,7 +17,7 @@ import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WH
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { book_from } from '../state/read-book.mjs';
+import { book_from } from '../state/book.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { MID } from './text.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';

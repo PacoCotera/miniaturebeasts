@@ -1,11 +1,11 @@
-// Unit test of the weather record and its reads. Run: node --test src/state/read-weather.test.mjs
+// Unit test of the weather record and its reads. Run: node --test src/state/weather.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new } from './game.mjs';
 import {
   weather_new, weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_mark, weather_marks_clear, weather_trip_set, weather_set_anchor,
 } from './weather.mjs';
-import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './read-weather.mjs';
+import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './weather.mjs';
 
 test('the game record holds a weather record with no band and no bank', () => {
   const g = game_new();

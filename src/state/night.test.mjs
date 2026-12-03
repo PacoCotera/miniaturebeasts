@@ -1,9 +1,9 @@
-// Unit test of the sight and the Call's reach. Run: node --test src/state/read-sight.test.mjs
+// Unit test of the sight and the Call's reach. Run: node --test src/state/night.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_light_spend } from './game.mjs';
 import { weather_bank_set } from './weather.mjs';
-import { sight_d2, sight_call_reach } from './read-sight.mjs';
+import { sight_d2, sight_call_reach } from './night.mjs';
 import { SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { PART_FROM, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';

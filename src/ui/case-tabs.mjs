@@ -5,7 +5,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { fill, panel } from '../render/cargo.mjs';

@@ -7,9 +7,8 @@ import {
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { MAT_S, CAP } from '../data/hold.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here } from '../state/game.mjs';
-import { piece_set_full, piece_set_at, piece_tuft_remove } from '../state/pieces.mjs';
-import { cup_full } from '../state/read-pieces.mjs';
-import { weather_in_bank } from '../state/read-weather.mjs';
+import { piece_set_full, piece_set_at, piece_tuft_remove, cup_full } from '../state/pieces.mjs';
+import { weather_in_bank } from '../state/weather.mjs';
 import { hold_mat_add } from './hold.mjs';
 
 // Three actions after a cup was emptied it may fill again in the fog bank (:3366). The reference reads `at || -99`: an `at` of 0 counts as never emptied, so does a cup that was not.

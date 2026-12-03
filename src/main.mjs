@@ -15,7 +15,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
-import { end_can_send } from './state/read-end.mjs';
+import { end_can_send } from './state/hold.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';

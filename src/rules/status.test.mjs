@@ -11,19 +11,17 @@ import { walk_arrive } from './walk.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
 } from '../state/game.mjs';
-import { night_met_add, night_fed_add, night_home_set, night_set_confirm } from '../state/night.mjs';
+import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her } from '../state/hold.mjs';
 import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { day_level } from './day.mjs';
-import { ID_MAX } from '../data/night.mjs';
+import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { DIR_UP, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
-import { day_part } from '../state/read-day.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {

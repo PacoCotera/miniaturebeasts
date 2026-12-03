@@ -5,7 +5,7 @@ import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
-import { tuft_at } from '../state/read-pieces.mjs';
+import { tuft_at } from '../state/pieces.mjs';
 import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
 import { sites_no_stand } from './sites.mjs';
 

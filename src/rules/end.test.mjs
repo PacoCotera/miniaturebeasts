@@ -17,7 +17,7 @@ import {
 import { WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/walk.mjs';
 import { MSG_END_FAR } from '../data/codes.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
-import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
+import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../state/hold.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 
 // A world of one place standing in realm cell 100, and a game set out from cell 100.

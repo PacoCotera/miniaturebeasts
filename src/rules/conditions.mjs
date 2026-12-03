@@ -4,7 +4,7 @@
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { WIND_NONE } from '../data/wind.mjs';
 import { WD_BANK_DX } from '../data/weather.mjs';
-import { weather_level, weather_bank_near } from '../state/read-weather.mjs';
+import { weather_level, weather_bank_near } from '../state/weather.mjs';
 import { wind_at } from './wind.mjs';
 
 // lvl: the bolts 0 to 3; dir: 1 east, -1 west (the band's way); fog: 1 while a bank is near; fdir: 1 when it drifts east, else -1; wind:

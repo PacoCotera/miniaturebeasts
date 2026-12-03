@@ -11,7 +11,7 @@ import { world_slot } from './world.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set, strike_dark_set, strike_cost_set,
   strike_skull_set } from './strike.mjs';
 import { piece_set_struck } from './pieces.mjs';
-import { strike_skull_at } from './read-strike.mjs';
+import { strike_skull_at } from './strike.mjs';
 
 // The place in the level's list of the stone with the number n, or -1.
 function stone_place(lv, n) {

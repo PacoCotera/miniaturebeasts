@@ -5,7 +5,7 @@ import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_
 import { MET_MAX } from '../data/night.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { her_met_put } from '../state/her.mjs';
-import { day_part } from '../state/read-day.mjs';
+import { day_part } from '../state/night.mjs';
 
 // Where the cell lies from the flag: at it, else the way of the longer of the two distances (east or west on a tie).
 export function her_from(start, cell) {

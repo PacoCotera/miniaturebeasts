@@ -17,7 +17,7 @@ import { BAY } from '../../data/cargo.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
-import { day_part, gone_key } from '../../state/read-day.mjs';
+import { day_part, gone_key } from '../../state/night.mjs';
 import { SLOT_N } from '../../data/creatures.mjs';
 import { save_new } from './record.mjs';
 
