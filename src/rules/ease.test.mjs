@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ease_env_fill, ease_carry, ease_los, ease_heard, ease_stay_at, ease_stay_left, ease_tick, ease_wary_row, ease_gone_step,
+  ease_env_fill, ease_carry, ease_los, ease_heard, ease_stay_at, ease_stay_left, ease_tick, ease_wary_row, ease_gone_step, ease_step,
 } from './ease.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { habit_ease } from './habit.mjs';
@@ -13,7 +13,8 @@ import { game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, g
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
-import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
+import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT } from '../data/creatures.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
@@ -256,4 +257,106 @@ test('a sleeper at her bed whose sleep is recorded is stirred by a first heard s
   night_sleep_set(s.g.night, ID, DAY_PLAYED);
   assert.equal(pl.cr_ease[s.i], 0);
   assert.equal(ease_tick(s.g, s.i, 1, 1), EASE_EV_STIRRED);
+});
+
+// A Loika who has bolted from two walking steps heard from the east: gone, her ease and counts as the bolt left them.
+function bolt_now(s) {
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 7, 5));
+}
+
+test('the carry is never under 1, with cover, the wind, rain and a calm Loika all taking from it', () => {
+  const tiles = new Uint8Array(20 * 16);
+  tiles[4 * 20 + 5] = 1;   // tall grass, north of her
+  const s = scene(9, 50, 60, field(20, 16, tiles));
+  s.lv.cw = { seed: north_seed(), prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  s.g.weather.band_on = 1;
+  s.g.weather.d[WD_BAND_X] = 7;   // rain over the column of cell 40
+  ease_env_fill(s.g, s.lv, 1);
+  assert.equal(ease_carry(5, 5, 5, 4, GAIT_CREEP, -1), 1, '2 creeping - 1 cover - 1 downwind - 1 rain - 1 calm is -2');
+});
+
+test('the stay count is reset when he is beyond 2 tiles, and 3 tiles off is beyond: by a Call and by a heard step', () => {
+  const call = scene(8);
+  game_here(call.g).cr_crowd[call.i] = 5;
+  creatures_tick(call.g, call.lv, 0, step(0, 0, 8, 5));
+  assert.equal(game_here(call.g).cr_crowd[call.i], 0);
+  const walk = scene(8);
+  game_here(walk.g).cr_crowd[walk.i] = 5;
+  creatures_tick(walk.g, walk.lv, 0, step(1, GAIT_WALK, 9, 5));
+  assert.equal(ease(walk), EASE_WATCH, 'the walking step carries 4 tiles');
+  assert.equal(game_here(walk.g).cr_crowd[walk.i], 0, 'a heard step from 3 tiles off ends the count');
+});
+
+test('a heard step starts her quiet count again', () => {
+  const s = scene(9);
+  ease_tick(s.g, s.i, 0, 0);   // one quiet action at grazing
+  assert.equal(ease_tick(s.g, s.i, 1, 1), EASE_EV_STIRRED);
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_NONE, 'one quiet action since the step: ears up stays');
+  assert.equal(ease_tick(s.g, s.i, 0, 0), EASE_EV_SETTLED, 'the second lowers it');
+});
+
+test('a bolt made at dusk ends with the night, not with the dusk', () => {
+  const s = scene(7, 50, 500, field(20, 16), RT_DUSK);
+  bolt_now(s);
+  const pl = game_here(s.g);
+  assert.equal(pl.cr_gone_key[s.i], GONE_NIGHT_AT + s.g.days);
+  ease_gone_step(s.g, s.i, PART_NIGHT);
+  assert.equal(pl.cr_gone[s.i], 1, 'the night has begun and the bolt is still on');
+});
+
+test('a day\'s bolt: 4 tiles off is not far and 5 is; the sixth far action ends it, the fifth does not', () => {
+  const s = scene(7);
+  bolt_now(s);
+  const pl = game_here(s.g);
+  game_set_pos(s.g, 9, 5);   // 4 tiles off
+  for (let k = 0; k < 10; k++) ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone_rest[s.i], 0);
+  game_set_pos(s.g, 10, 5);   // 5 tiles off
+  for (let k = 0; k < 5; k++) ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone[s.i], 1);
+  assert.equal(pl.cr_gone_rest[s.i], 5);
+  ease_gone_step(s.g, s.i, 1);
+  assert.equal(pl.cr_gone[s.i], 0);
+});
+
+test('at ease again, her stay count is none; a new bolt starts its far count at none', () => {
+  const s = scene(7);
+  bolt_now(s);
+  const pl = game_here(s.g);
+  pl.cr_crowd[s.i] = 4;
+  ease_gone_step(s.g, s.i, 2);   // the next part of day
+  assert.equal(pl.cr_gone[s.i], 0);
+  assert.equal(pl.cr_crowd[s.i], 0);
+  pl.cr_gone_rest[s.i] = 3;   // left from an earlier bolt
+  const walking = step(1, GAIT_WALK, 8, 5);
+  ease_step(s.g, s.i, walking, 0, 0);
+  assert.equal(ease_step(s.g, s.i, walking, 0, 0), EASE_EV_GONE);
+  assert.equal(pl.cr_gone_rest[s.i], 0);
+});
+
+test('holding fruit, a creeping step that keeps the same distance from her is not heard', () => {
+  const s = scene(6);
+  game_set_pos(s.g, 6, 6);
+  game_set_carry(s.g, 1);
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_CREEP, 6, 5));   // from (6, 5) to (6, 6): one tile off her either way
+  assert.equal(ease(s), EASE_GRAZE);
+});
+
+test('she eating hears no step, but his stay still counts', () => {
+  const s = scene(7);
+  game_here(s.g).cr_st[s.i] = ST_EAT;
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
+  assert.equal(ease(s), EASE_GRAZE);
+  assert.equal(game_here(s.g).cr_crowd[s.i], 1);
+});
+
+test('creatures_tick fills the place for each action: a rock left in the picture by the last place does not stop her hearing', () => {
+  const tiles = new Uint8Array(20 * 16);
+  tiles[5 * 20 + 7] = 7;   // a rock between (9, 5) and (5, 5)
+  const last = scene(9, 50, 60, field(20, 16, tiles));
+  ease_env_fill(last.g, last.lv, 1);
+  const s = scene(9);
+  creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 10, 5));
+  assert.equal(ease(s), EASE_WATCH);
 });

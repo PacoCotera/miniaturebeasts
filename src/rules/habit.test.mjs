@@ -4,17 +4,22 @@
 // node --test src/rules/habit.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { habit_tell, habit_want, habit_due, habit_tick, habit_ease } from './habit.mjs';
+import { habit_tell, habit_want, habit_due, habit_tick, habit_ease, habit_asleep } from './habit.mjs';
 import { creatures_tick } from './creatures.mjs';
 import {
   game_new, game_set_pos, game_set_cell, game_light_spend, game_cr_add, game_cr_haunts, game_cr_go, game_here, game_notes_reset, game_cr_hab_start,
+  game_cr_bolt, game_cr_ease_set,
 } from '../state/game.mjs';
 import { night_met_add, night_sleep_set, night_sleep_got_set } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_DUSK2, RT_NIGHT, RT_MORNING, ST_ALERT, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
+import {
+  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_DUSK2, RT_NIGHT, RT_MORNING,
+  ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, ST_HAB, ST_IDLE,
+} from '../data/creatures.mjs';
+import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
-import { HAB_NONE, HAB_SLEEP, BEATS, DAY_NONE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_BEAT } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SLEEP, BEATS, DAY_NONE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT } from '../data/habit.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 
@@ -96,6 +101,9 @@ test('not due: a cave, her sleep in the day\'s record, 2 tiles from her spot, he
   const far = scene(500, RT_DUSK);
   game_cr_go(far.g, far.i, RT_DUSK, 5 * TILE_KEY + 8);
   assert.equal(habit_due(far.g, far.lv, far.i, RT_DUSK, 0), HAB_NONE);
+  const two = scene(500, RT_DUSK);
+  game_cr_go(two.g, two.i, RT_DUSK, 5 * TILE_KEY + 7);
+  assert.equal(habit_due(two.g, two.lv, two.i, RT_DUSK, 0), HAB_NONE, '2 tiles from her spot is too far');
   const near = scene(500, RT_DUSK);
   game_cr_go(near.g, near.i, RT_DUSK, 6 * TILE_KEY + 6);
   assert.equal(habit_due(near.g, near.lv, near.i, RT_DUSK, 0), HAB_SLEEP, 'within 1 of the spot, on the diagonal too');
@@ -173,14 +181,65 @@ test('gone while it plays: the record says lost and nothing is said (she is not 
   assert.equal(tick(s), 0);
 });
 
-test('no habit starts while she is gone or fleeing, alert, approaching or watching', () => {
+test('no habit starts while she is gone, her ease is 2 or more, or she is fleeing, alert, approaching or watching', () => {
   const gone = scene(500, RT_DUSK);
   game_here(gone.g).cr_gone[gone.i] = 1;
   assert.equal(tick(gone), 0);
-  const alert = scene(500, RT_DUSK);
-  game_here(alert.g).cr_st[alert.i] = ST_ALERT;
-  assert.equal(tick(alert), 0);
-  assert.equal(game_here(alert.g).cr_hab[alert.i], HAB_NONE);
+  const watching = scene(500, RT_DUSK);
+  game_cr_ease_set(watching.g, watching.i, EASE_WATCH, 0);
+  assert.equal(tick(watching), 0);
+  assert.equal(game_here(watching.g).cr_hab[watching.i], HAB_NONE);
+  for (const st of [ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH]) {
+    const s = scene(500, RT_DUSK);
+    game_here(s.g).cr_st[s.i] = st;
+    assert.equal(tick(s), 0, 'state ' + st);
+    assert.equal(game_here(s.g).cr_hab[s.i], HAB_NONE);
+  }
+});
+
+test('her ease at 2 while it plays: the record says lost and the line is said when she is in sight', () => {
+  const s = scene(500, RT_DUSK);
+  tick(s);
+  game_cr_ease_set(s.g, s.i, EASE_WATCH, 0);
+  assert.equal(tick(s), 0);
+  assert.equal(s.g.night.sleep[ID], DAY_LOST);
+  assert.equal(game_here(s.g).cr_hab[s.i], HAB_NONE);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_LOST, 0, PRI_LOST]]);
+});
+
+test('a sleeper is at her bed with her sleep recorded today, no habit playing, not gone, and her ease 1 at most', () => {
+  const asleep = (s) => habit_asleep(s.g, s.i, RT_DUSK, 0);
+  const s = scene(500, RT_DUSK);
+  assert.equal(asleep(s), 0, 'her sleep is not recorded yet');
+  night_sleep_set(s.g.night, ID, DAY_PLAYED);
+  assert.equal(asleep(s), 1);
+  game_cr_ease_set(s.g, s.i, EASE_UP, 0);
+  assert.equal(asleep(s), 1, 'ears up still sleeps');
+  game_cr_ease_set(s.g, s.i, EASE_WATCH, 0);
+  assert.equal(asleep(s), 0, 'watching does not');
+  const playing = scene(500, RT_DUSK);
+  night_sleep_set(playing.g.night, ID, DAY_PLAYED);
+  game_cr_hab_start(playing.g, playing.i, HAB_SLEEP, 0, 4);
+  assert.equal(asleep(playing), 0);
+  const gone = scene(500, RT_DUSK);
+  night_sleep_set(gone.g.night, ID, DAY_PLAYED);
+  game_here(gone.g).cr_gone[gone.i] = 1;
+  assert.equal(asleep(gone), 0);
+});
+
+test('in one action she hears him before her habit starts, and her bolt ends after it', () => {
+  const heard = scene(500, RT_DUSK, 7);
+  creatures_tick(heard.g, heard.lv, 0, { moved: 1, gait: GAIT_CREEP, px: 8, py: 5, turned: 0 });
+  assert.equal(habit_ease(heard.g, heard.i), EASE_WATCH);
+  assert.equal(game_here(heard.g).cr_hab[heard.i], HAB_NONE, 'the step she heard is her ease 2, and no habit starts on it');
+  const bolted = scene(500, RT_DUSK);
+  game_cr_bolt(bolted.g, bolted.i, 3);   // a bolt of the afternoon, over at dusk
+  game_cr_ease_set(bolted.g, bolted.i, EASE_GONE, 0);
+  creatures_tick(bolted.g, bolted.lv, 0);
+  assert.equal(game_here(bolted.g).cr_gone[bolted.i], 0);
+  assert.equal(game_here(bolted.g).cr_hab[bolted.i], HAB_NONE, 'the habit starts with the next action');
+  creatures_tick(bolted.g, bolted.lv, 0);
+  assert.equal(game_here(bolted.g).cr_hab[bolted.i], HAB_SLEEP);
 });
 
 test('the habit holds her action in creatures_tick: she does not walk her routine while it plays', () => {
