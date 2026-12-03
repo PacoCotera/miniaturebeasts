@@ -8,6 +8,15 @@ function tiles_walk(la, a, lb, b) {
   return level_walks(la, a) && level_walks(lb, b) ? 1 : 0;
 }
 
+// The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on: the edge it crosses, the same row or column continued.
+function across_x(lb, dir, x) {
+  return dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
+}
+
+function across_y(lb, dir, y) {
+  return dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
+}
+
 // Does the side between `la` and `lb` open? dir is the way from la to lb. Open where a run of two or more neighbouring pairs of tiles walk on both sides.
 export function edge_side_open(la, lb, dir) {
   const west = dir === DIR_RIGHT || dir === DIR_DOWN ? la : lb;     // the west cell (or the north one) comes first
@@ -31,8 +40,8 @@ export function edge_side_open(la, lb, dir) {
 
 // The tile a step from (x, y) of `la` toward dir lands on in `lb`, as y * 256 + x, or -1 where the grids refuse it: a tile that does not walk, or a rim line drawn across the side in either place.
 export function edge_landing(la, lb, dir, x, y) {
-  const bx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
-  const by = dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
+  const bx = across_x(lb, dir, x);
+  const by = across_y(lb, dir, y);
   const a = y * la.grid.w + x;
   const b = by * lb.grid.w + bx;
   if (!tiles_walk(la, a, lb, b)) return -1;
@@ -43,14 +52,12 @@ export function edge_landing(la, lb, dir, x, y) {
 
 // The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one a word names, else the cliff's.
 export function edge_refusal_message(lb, dir, x, y) {
-  const bx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? lb.grid.w - 1 : x;
-  const by = dir === DIR_DOWN ? 0 : dir === DIR_UP ? lb.grid.h - 1 : y;
-  const i = by * lb.grid.w + bx;
-  const kind = level_kind(lb, i);
+  const i = across_y(lb, dir, y) * lb.grid.w + across_x(lb, dir, x);
   if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
-  if (kind !== T_WATER && kind !== T_DEEP && kind !== T_TRUNK && kind !== T_ROCK) return MSG_CROSS_STEEP;
+  const kind = level_kind(lb, i);
+  const press = lb.grid.press[i];
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
-  if (kind === T_TRUNK || lb.grid.press[i] === PRESS_TREE) return MSG_BLOCK_TREE;
-  if (kind === T_ROCK) return lb.grid.press[i] === PRESS_STONE ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
+  if (kind === T_TRUNK || (kind === T_ROCK && press === PRESS_TREE)) return MSG_BLOCK_TREE;
+  if (kind === T_ROCK) return press === PRESS_STONE ? MSG_BLOCK_STONE : MSG_BLOCK_ROCK;
   return MSG_CROSS_STEEP;
 }

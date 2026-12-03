@@ -169,12 +169,9 @@ export function sites_reach(cw, lv, reached) {
 
 // ---------- walking distance ----------
 // A step between neighbouring tiles crosses a drawn rim line (the reference's rimRefuses): the rim bits of the tile left, one a direction (up, down, left, right).
-function rim_refuses(lv, fx, fy, tx, ty) {
+export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   const dir = ty < fy ? 0 : ty > fy ? 1 : tx < fx ? 2 : 3;
   return (lv.grid.rimSteps[fy * lv.grid.w + fx] >> dir) & 1;
-}
-export function sites_rim_refuses(lv, fx, fy, tx, ty) {
-  return rim_refuses(lv, fx, fy, tx, ty);
 }
 
 // The walking distance to tile (tx, ty) from every tile that can be walked to it, into d (Int16Array, -1 for none): one step costs one, a rim line is not crossed, a creature's tile in `shut` (or none) is closed.
@@ -196,7 +193,7 @@ export function sites_field(lv, tx, ty, shut, d) {
       const ax = cx + FIELD_DX[k];
       const ay = cy + FIELD_DY[k];
       if (ax < 0 || ay < 0 || ax >= w || ay >= h || d[ay * w + ax] >= 0) continue;
-      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || rim_refuses(lv, ax, ay, cx, cy) || level_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
+      if (sites_no_stand(lv.grid.tiles[ay * w + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy) || level_solid(lv, ax, ay) || (shut !== null && shut[ay * w + ax])) continue;
       d[ay * w + ax] = d[q[i]] + 1;
       q[qn++] = ay * w + ax;
     }
@@ -233,61 +230,76 @@ function near_reached(lv, d, x, y) {
   return 0;
 }
 
-// The place's sites that a Loika can keep: each stands where the pawn can come to it, a spare land site on ground that reaches three fifths of the place; then the largest set that are all
-// walkable from each other, so the haunts of her parts of day are always a walk apart. Into cw.sites.
-export function sites_walkable(cw, lv) {
-  const w = lv.grid.w;
-  const h = lv.grid.h;
+// Whether a Loika can stand on the tile or on one of its four neighbours, on ground walked from the ways in.
+function can_stand_near(lv, reached, x, y) {
+  for (let k = 0; k < 5; k++) if (can_stand_site(lv, reached, x + NEAR_DX[k], y + NEAR_DY[k])) return 1;
+  return 0;
+}
+
+// Whether the walk from a land site comes to three fifths of the ground the pawn can reach in the place: the site is roomy.
+function site_roomy(lv, x, y) {
+  const reach = lv.grid.reach;
+  const n_tiles = lv.grid.w * lv.grid.h;
+  sites_field(lv, x, y, null, SITE_FIELD);
+  let reach_n = 0;
+  let walked = 0;
+  for (let i = 0; i < n_tiles; i++) {
+    if (!reach[i]) continue;
+    reach_n += 1;
+    if (SITE_FIELD[i] >= 0) walked += 1;
+  }
+  return walked * ROOMY_DEN >= ROOMY_NUM * reach_n;
+}
+
+// The sites of the place a Loika can keep, into `keep`: each stands where the pawn can come to it, with spots to stand before it and beside it, a land site roomy.
+function sites_kept(cw, lv, keep) {
   const all = SITES_ALL;
   sites_of(cw, lv, all);
-  const reached = REACHED;
-  sites_reach(cw, lv, reached);
-  let reach_n = 0;
-  for (let i = 0; i < w * h; i++) if (lv.grid.reach[i]) reach_n += 1;
-  const keep = SITES_KEEP;
+  sites_reach(cw, lv, REACHED);
   keep.n = 0;
-  const field = SITE_FIELD;
   for (let s = 0; s < all.n; s++) {
     const x = all.x[s];
     const y = all.y[s];
-    if (all.k[s] === SITE_LAND) {
-      sites_field(lv, x, y, null, field);
-      let n = 0;
-      for (let i = 0; i < w * h; i++) if (field[i] >= 0 && lv.grid.reach[i]) n += 1;
-      if (n * ROOMY_DEN < ROOMY_NUM * reach_n) continue;
-    }
-    const ok = can_stand_site(lv, reached, x, y) || can_stand_site(lv, reached, x + 1, y) || can_stand_site(lv, reached, x - 1, y)
-      || can_stand_site(lv, reached, x, y + 1) || can_stand_site(lv, reached, x, y - 1);
-    if (!ok || !has_spots(lv, reached, x, y)) continue;
-    keep.k[keep.n] = all.k[s];
-    keep.x[keep.n] = x;
-    keep.y[keep.n] = y;
-    keep.hollow[keep.n] = all.hollow[s];
-    keep.id[keep.n] = all.id[s];
-    keep.n += 1;
+    if (all.k[s] === SITE_LAND && !site_roomy(lv, x, y)) continue;
+    if (!can_stand_near(lv, REACHED, x, y) || !has_spots(lv, REACHED, x, y)) continue;
+    site_copy(keep, all, s);
   }
-  const out = cw.sites;
-  out.n = 0;
-  if (keep.n < 2) {
-    for (let s = 0; s < keep.n; s++) site_copy(out, keep, s);
-    return;
-  }
+}
+
+// Whether a walk from each of sites i and j comes to the other.
+function walk_both(i, j) {
+  return REACH_TABLE[i * SITE_MAX + j] && REACH_TABLE[j * SITE_MAX + i];
+}
+
+// The walk from each kept site to the others, into REACH_TABLE: row i is the walk from site i.
+function walk_table(lv, keep) {
   for (let i = 0; i < keep.n; i++) {
-    sites_field(lv, keep.x[i], keep.y[i], null, field);
-    for (let j = 0; j < keep.n; j++) REACH_TABLE[i * SITE_MAX + j] = near_reached(lv, field, keep.x[j], keep.y[j]);
+    sites_field(lv, keep.x[i], keep.y[i], null, SITE_FIELD);
+    for (let j = 0; j < keep.n; j++) REACH_TABLE[i * SITE_MAX + j] = near_reached(lv, SITE_FIELD, keep.x[j], keep.y[j]);
   }
+}
+
+// The kept site whose set (itself and the sites a walk joins to it both ways) is the largest; the first when two are as large.
+function walk_hub(keep) {
   let best = 0;
   let best_i = 0;
   for (let i = 0; i < keep.n; i++) {
     let n = 0;
-    for (let j = 0; j < keep.n; j++) {
-      if (j === i || (REACH_TABLE[i * SITE_MAX + j] && REACH_TABLE[j * SITE_MAX + i])) n += 1;
-    }
+    for (let j = 0; j < keep.n; j++) if (j === i || walk_both(i, j)) n += 1;
     if (n > best) { best = n; best_i = i; }
   }
-  for (let j = 0; j < keep.n; j++) {
-    if (j === best_i || (REACH_TABLE[best_i * SITE_MAX + j] && REACH_TABLE[j * SITE_MAX + best_i])) site_copy(out, keep, j);
-  }
+  return best_i;
+}
+
+// The place's sites that a Loika can keep: those of sites_kept, then the largest set that are all walkable from each other, so the haunts of her parts of day are always a walk apart. Into cw.sites.
+export function sites_walkable(cw, lv) {
+  const keep = SITES_KEEP;
+  sites_kept(cw, lv, keep);
+  walk_table(lv, keep);
+  const hub = walk_hub(keep);
+  const out = cw.sites;
+  out.n = 0;
+  for (let j = 0; j < keep.n; j++) if (keep.n < 2 || j === hub || walk_both(hub, j)) site_copy(out, keep, j);
 }
 
 function site_copy(out, from, s) {

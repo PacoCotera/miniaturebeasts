@@ -75,11 +75,6 @@ export function pods_at(g, x, y) {
   return podw_shown_at(game_here(g).pod, x, y);
 }
 
-// Whether the case has a cradle free for the pod in front.
-export function pods_can_take(g) {
-  return hold_pod_room(g);
-}
-
 // A slab pushed for the first time shows its pod on the slab's old tile: the pod of that cell and feature (the reference's `s:<cell>:<feature>`), a Loika's while the rewrite knows no other kind.
 export function pods_put_slab(g, lv, slot) {
   const p = game_here(g).pod;

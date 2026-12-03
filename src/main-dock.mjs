@@ -2,9 +2,9 @@
 // dock_take. main.mjs calls these and redraws; the rules know nothing of pages, the adapter nothing of rules (platform/station-old.mjs). One writer of the two records, here: dock_offer fills dock_out, dock_take reads dock_in.
 // The Station's part of the shared save is never written here (the adapter keeps it as stored).
 import { EV_CRATES_TAKEN, MSG_STATION_HAS } from './data/codes.mjs';
-import { dock_out_new, dock_in_new } from './state/dock.mjs';
+import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
-import { dock_seat, dock_lift, dock_offer, dock_take, dock_handed } from './rules/dock.mjs';
+import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
 import { station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED } from './platform/station-old.mjs';
 import { frame_dock } from './platform/station-frame.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
@@ -45,7 +45,7 @@ function offer(g) {
   dock_offer(g, link.out);
   const r = station_offer(link.ad, link.out);
   if (r === OLD_WROTE) {
-    dock_handed(g);
+    dock_trips_handed(g.dock);
     link.note = '';
   } else link.note = NOTES[r] || '';
   return r;

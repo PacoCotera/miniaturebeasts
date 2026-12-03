@@ -14,7 +14,7 @@ import { game_emit, game_events_clear, game_set_msg } from '../state/game.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead, dock_known_add, dock_mibi_add, dock_mibi_set,
-  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_trips_handed, dock_mibi_find, dock_carried_find, dock_known_has, dock_out_fill,
+  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_mibi_find, dock_carried_find, dock_known_has, dock_out_fill,
 } from '../state/dock.mjs';
 import { dock_take_returned } from './dock-return.mjs';
 import { dark_relight } from './dark.mjs';
@@ -85,11 +85,6 @@ export function dock_offer(g, out) {
   const d = g.dock;
   const own = dock_on_exp(g) && d.exp_smax > 0;
   dock_out_fill(out, d, g.bay, g.trip, g.exp_n, own ? d.exp_shield : d.shield, g.night.name_no);
-}
-
-// The trips went into the adapter's document: none waits for the next hand-over.
-export function dock_handed(g) {
-  dock_trips_handed(g.dock);
 }
 
 // An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered, whether a storm was over the Probe, who was with him). w: the world.

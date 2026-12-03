@@ -3,12 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_handed, dock_trip_note, dock_take,
+  dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_trip_note, dock_take,
 } from './dock.mjs';
 import { press_action } from './press.mjs';
 import { expedition_press } from './expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
-import { dock_out_new, dock_in_new, dock_set_probe, dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead } from '../state/dock.mjs';
+import { dock_out_new, dock_in_new, dock_set_probe, dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_trips_handed } from '../state/dock.mjs';
 import { bay_seal, evl_new } from '../state/bay.mjs';
 import { hold_pod_put, hold_pod_set_id, hold_set_mat } from '../state/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -423,7 +423,7 @@ test('an expedition that explored is a trip: its number, the grounds entered as 
   const out = dock_out_new();
   dock_offer(g, out);
   assert.deepEqual([out.trip_n, out.trip_num[0], out.trip_places[0]], [1, 4, 9]);
-  dock_handed(g);
+  dock_trips_handed(g.dock);
   assert.equal(d.trip_n, 0);
   for (let n = 1; n <= TRIP_MAX + 2; n++) dock_trip_note(g, w, n);
   assert.equal(d.trip_n, TRIP_MAX);
