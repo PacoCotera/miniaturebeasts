@@ -12,12 +12,12 @@ fi
 GEN7="$DIR/prototypes/exploration/src/gen7"
 
 # The marks of a finished copy: the levels taps (two helper scripts), the realm and region taps, the place export.
+# The passes, passes-2, terrain-1 and terrain-2 checkers need more edits in gen7/place.mjs and streams.mjs (terrain-2's: tools/land/check-terrain-2-taps.mjs) that this script does not make: tools/check-land.sh does not run them.
 made() {
   [ -f "$GEN7/levels.mjs" ] && grep -q "LAND_TAP('stageBits'" "$GEN7/levels.mjs" && grep -q "LAND_TAP('landPipeline'" "$GEN7/levels.mjs" \
     && grep -q "LAND_TAP('spineRanges'" "$GEN7/shape.mjs" && grep -q "LAND_TAP('regionAt'" "$GEN7/region.mjs" \
     && grep -q "LAND_TAP('realmRoads'" "$GEN7/roads.mjs" && grep -q "LAND_TAP('realmFeatures'" "$GEN7/features.mjs" \
-    && grep -q '^export { landOf };' "$GEN7/place.mjs"
-}
+    && grep -q '^export { landOf };' "$GEN7/place.mjs"}
 
 if made; then
   echo "ref-make: $DIR already made"

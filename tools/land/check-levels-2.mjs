@@ -11,7 +11,7 @@
 // the window's sites for the cells; findWayup for every stair; the two probes on every edge between dry cells. The first seed also reads a
 // seeded order of cells through the small caches (the second size); the stages part runs the pipeline's stages alone on the tapped inputs.
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { open_seed } from './check-levels-2-open.mjs';
 import { cells_of, cells_check, wayups_check } from './check-levels-2-cells.mjs';
 import { banks_check, probe_check } from './check-levels-2-banks.mjs';
@@ -47,10 +47,21 @@ async function main() {
   const stats = { cells: 0, tiles: 0, wayups: 0, standing: 0, regions: 0, banks: 0, edges: 0 };
   const seeds = seeds_of(all);
   const t0 = Date.now();
+  const ran = [];
   let code = 0;
-  if (part === 'stages') return stages_check(ref, seeds.slice(0, 3));
-  if (part === 'all' || part === 'cache') code |= await cache_check(ref, seeds[0]);
-  if (part === 'cache') return code;
+  if (part === 'stages') {
+    code = await stages_check(ref, seeds.slice(0, 3));
+    parts_line('levels-2', ['stages']);
+    return code;
+  }
+  if (part === 'all' || part === 'cache') {
+    code |= await cache_check(ref, seeds[0]);
+    ran.push('cache');
+  }
+  if (part === 'cache') {
+    parts_line('levels-2', ran);
+    return code;
+  }
   const check = (seed) => {
     const o = open_seed(ref, seed, 0);
     const k = seeds.indexOf(seed);
@@ -63,7 +74,12 @@ async function main() {
   const mine = seeds.filter((s, i) => i % sh[1] === sh[0]);
   code |= await run_module('levels-2', mine, check);
   say(stats, t0);
-  if (part === 'all') code |= await stages_check(ref, seeds.slice(0, 3));
+  ran.push('seeds');
+  if (part === 'all') {
+    code |= await stages_check(ref, seeds.slice(0, 3));
+    ran.push('stages');
+  }
+  parts_line('levels-2', ran);
   return code;
 }
 

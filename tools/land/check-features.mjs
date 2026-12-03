@@ -6,7 +6,7 @@
 // The port's records are put in the reference's shape here (the words of the kind codes are written only here and by the baker).
 // usage: LAND_REF=<private copy> node tools/land/check-features.mjs [--all]
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_record } from './ref.mjs';
+import { ref_root, seeds_of, run_module, diff_record, parts_line } from './ref.mjs';
 import { land_cuts } from '../../src/land/features-cuts.mjs';
 import { land_features } from '../../src/land/features.mjs';
 import { KIND_WORDS, ID_WORDS, MOUTH_WORDS, MOUTH_STREAM, MOUTH_END, DROP_WORDS, DEST_WORDS, HEART_WORDS, AXIS_WORDS, SIZE } from '../../src/land/features-k.mjs';
@@ -231,6 +231,7 @@ function check_seed(gen, seed, seen) {
       note_cuts(cuts.got);
       continue;
     }
+    if (t.name !== 'realmFeatures') continue;   // the copy carries every checker's taps (tools/land/ref-make.sh)
     seen.features++;
     const r = check_features(gen, t.J, cuts);
     if (r.d) return r.d;
@@ -256,6 +257,7 @@ async function main() {
   console.log(Object.keys(SIZE).map((k) => `${k} ${HIGH[k] || 0}/${SIZE[k]}`).join(', '));
   console.log('lists that passed their size (never grown): ' + (HIGH.over || 0));
   console.log(lines[0]);
+  parts_line('features', ['planCuts', 'realmFeatures']);
   process.exit(code);
 }
 

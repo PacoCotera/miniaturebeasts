@@ -2,6 +2,7 @@
 // for every call the tap hands over, the reference's function and the port's run on copies of the arguments and are compared, byte for byte (tools/land/check-levels-1-adapt.mjs).
 // The cells: the first stairs' cells (held tiles, pockets), the border ring, the coast, inland.
 import { readFileSync } from 'node:fs';
+import { missing_taps } from './ref.mjs';
 import { dice_stream_new, dice_stream_below } from '../../src/rules/dice.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { CW, CH } from '../../src/land/levels-k.mjs';
@@ -69,8 +70,7 @@ function cells_of(realm, seed) {
 export async function raster_part(ref) {
   const S = raster_new(WIN_W, WIN_H);
   if (typeof ref.levels.packBits !== 'function') {
-    console.log('levels-1 raster: skipped, LAND_REF has no exports and taps (node tools/land/check-levels-1-ref.mjs <copy>)');
-    return { check: () => null, report: () => 0 };
+    return { check: () => ({ key: 'no exports or taps in the reference copy', index: -1 }), report: () => missing_taps('levels-1', 'raster') };
   }
   const tap = make_tap(ref, S);
   const check = (seed) => {

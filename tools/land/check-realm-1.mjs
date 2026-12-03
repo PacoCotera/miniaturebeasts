@@ -1,9 +1,10 @@
 // The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, shape.mjs's functions, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
-//   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    3 seeds by default, the 48 with --all; no --part runs biome and raw
-// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and windRain of gen7/shape.mjs and a tap line at the head
-// of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (bash parity/ref-unpack.sh /tmp/<id>/refx-land, then LAND_REF=that).
+//   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    the default seeds (tools/land/ref.mjs), the 48 with --all; no --part runs all three parts
+// The reference tree is LAND_REF (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and windRain of gen7/shape.mjs and a tap line at the head
+// of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (made by bash tools/land/ref-make.sh <dir>, then LAND_REF=that); without them the part fails.
+// equal by arithmetic: realm-fields.mjs rockiness `height > 0.5` to `>=`: the two differ only for a height of exactly 0.5, a double no seed's noise makes.
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_doubles, diff_ints, same_double } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line, diff_doubles, diff_ints, same_double } from './ref.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { land_raw_new, land_raw } from '../../src/land/realm-raw.mjs';
 import { land_height_new, land_height, land_height_at, land_fields, land_fields_at } from '../../src/land/realm-fields.mjs';
@@ -101,7 +102,9 @@ function check_spine(ref, ws, args) {
 function shape_check(ref) {
   return (seed) => {
     const calls = tapped_calls(ref, seed);
-    if (calls.length === 0) return { key: 'no tap lines in the reference copy (see this file\'s head)', index: -1 };
+    for (const name of ['erodeHeight', 'windGrid', 'spineRanges']) {
+      if (!calls.some((c) => c.name === name)) return { key: `no ${name} tap in the reference copy (see this file's head)`, index: -1 };
+    }
     const ws = shape_ws_new(calls[0].args[0].length);
     for (const c of calls) {
       let d = null;
@@ -178,8 +181,14 @@ async function main() {
   const ref = await open_ref();
   const seeds = seeds_of(all);
   const parts = { biome: biome_check(ref), shape: shape_check(ref), raw: raw_check(ref) };
-  if (only) process.exit(await run_module('realm-1 ' + only, seeds, parts[only]));
-  process.exit(await run_module('realm-1', seeds, first_diff([parts.biome, parts.raw])));
+  if (only) {
+    const code = await run_module('realm-1 ' + only, seeds, parts[only]);
+    parts_line('realm-1', [only]);
+    process.exit(code);
+  }
+  const code = await run_module('realm-1', seeds, first_diff([parts.biome, parts.shape, parts.raw]));
+  parts_line('realm-1', Object.keys(parts));
+  process.exit(code);
 }
 
 await main();

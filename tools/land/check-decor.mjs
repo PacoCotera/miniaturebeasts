@@ -6,17 +6,19 @@
 //   - the Hollow Tree's sites, reach and slots of every region slot, and the sites of a box;
 //   - `flags`, `plain`, `stands` (each family), `free`, `isLip`, `grassTile`, `shoreCorner`, `memberOf` and `footprint` on 20,000
 // seeded tiles a seed, inside the cells' windows.
-//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N]    default 3 seeds, 40 cells and 20,000 tiles each;
+// equal by arithmetic: decor-decals.mjs `ab >= ac` to `>` in the rock row (a tie of two distances); decor-k.mjs `TAG.POS` 200 to 201 and decor-scatter.mjs `Z.top = q(0.995)` to `q(0.99)`
+// (a tag and a field that nothing reads: no value of either changes an answer).
+//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N]    the default seeds (tools/land/ref.mjs), 40 cells and 20,000 tiles each;
 // --all: the 48 seeds, four side by side
 //   node tools/land/check-decor.mjs --worker <seed> <cells> <tiles>                 one seed, prints one RESULT line (used by --all)
-// The reference tree is LAND_REF (a private copy: bash parity/ref-unpack.sh /tmp/<job>/refx-land), never .scratch/refx: its
+// The reference tree is LAND_REF (a private copy made by bash tools/land/ref-make.sh <dir>), never .scratch/refx: its
 // gen7/place.mjs needs the one line `export { landOf };` at its end (the page does not export
 // it); the checker stops and says so when the line is missing. Nothing else is added to the copy. The reference's `presetSites` is not
 // used: both sides make each site when asked.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { seeds_of, run_module, ref_root } from './ref.mjs';
+import { seeds_of, run_module, parts_line, ref_root } from './ref.mjs';
 import { decor_rules } from '../../src/land/decor-rules.mjs';
 import { FAM_WORDS, FAM_N } from '../../src/land/decor-k.mjs';
 import {
@@ -268,11 +270,13 @@ async function main() {
     console.log('RESULT ' + JSON.stringify(r));
     return 0;
   }
-  const seeds = seeds_of(all).slice(0, arg('--seeds', all ? 48 : 3)), cells = arg('--cells', CELLS), tiles = arg('--tiles', TILES);
+  const seeds = seeds_of(all, 'decor').slice(0, arg('--seeds', all ? 48 : 3)), cells = arg('--cells', CELLS), tiles = arg('--tiles', TILES);
   const results = await run_parallel(seeds, cells, tiles);
   const by = Object.fromEntries(results.map((r) => [r.seed, r.first ? { key: r.first.what + ': ' + r.first.key,
       index: r.first.index } : null]));
-  return run_module('decor', seeds, (s) => by[s]);
+  const code = await run_module('decor', seeds, (s) => by[s]);
+  parts_line('decor', ['cells', 'hollow', 'tiles']);
+  return code;
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) process.exitCode = await main();

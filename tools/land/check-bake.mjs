@@ -5,7 +5,7 @@
 // The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs).
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { openReference, seeds_of, run_module, ref_root } from './ref.mjs';
+import { openReference, seeds_of, run_module, ref_root, parts_line } from './ref.mjs';
 import { rules_read } from './rules-read.mjs';
 import { land_bake, land_bake_words } from '../../src/land/bake.mjs';
 
@@ -152,7 +152,9 @@ async function main() {
   const results = await run_parallel(seeds, cells);
   const by = Object.fromEntries(results.map((r) => [r.seed, r.first ? { key: r.first.key, index: r.first.cell } : null]));
   report_bytes(results);
-  return run_module('bake', seeds, (s) => by[s]);
+  const code = await run_module('bake', seeds, (s) => by[s]);
+  parts_line('bake', ['cells', 'words']);
+  return code;
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) process.exitCode = await main();   // importing it (the unit test) runs nothing

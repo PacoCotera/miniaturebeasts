@@ -4,10 +4,13 @@
 // as
 // check-features.mjs compares them (level, ravines, gaps, stats). No tap or export lines are needed: buildRealm is exported by the
 // reference.
-//   node tools/land/check-realm-2.mjs [--all]    3 seeds by default, the 48 with --all
-// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs).
+//   node tools/land/check-realm-2.mjs [--all]    the default seeds (tools/land/ref.mjs), the 48 with --all
+// The reference tree is LAND_REF (tools/land/ref.mjs).
+// equal by arithmetic, each a tie of two doubles (it differs only where the two are exactly equal, which no seed's noise makes):
+//   realm-water.mjs `a >= b` to `>` (the water kind, river or lake); `F[c] >= w.wtc[c]` to `>` (the wood); `M[c] < w.pondc[c]` to `<=` (the pond);
+//   realm.mjs `out.e0[c] < out.E[c] + EDIT_CUT` to `<=` (the cut edit).
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_doubles, diff_ints, diff_record } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line, diff_doubles, diff_ints, diff_record } from './ref.mjs';
 import { land_realm_new, land_realm } from '../../src/land/realm.mjs';
 import { BIOME_WORDS } from '../../src/land/biome.mjs';
 import { AXIS_WORDS } from '../../src/land/features-k.mjs';
@@ -99,7 +102,7 @@ async function main() {
   const all = process.argv.includes('--all');
   const ref = await open_ref();
   const out = land_realm_new();
-  const seeds = seeds_of(all);
+  const seeds = seeds_of(all, 'realm-2');
   const parts = [['none', () => null], ['tries', tries_of], ['high tries', high_tries_of]];
   let code = 0;
   let first = null;
@@ -110,6 +113,7 @@ async function main() {
     code = code || line;
   }
   if (code === 0) console.log(`realm-2: ${seeds.length} of ${seeds.length} seeds equal`);
+  parts_line('realm-2', parts.map(([name]) => name));
   process.exit(code);
 }
 

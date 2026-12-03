@@ -3,7 +3,7 @@
 // With no module named, all five run; --all runs the 48 seeds where a module takes seeds (three seeds without it). Prints one line a module, "equal" or the first difference; exit 1 on any difference.
 // The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). The reference is read only; nothing is tapped or exported for this checker.
 import { pathToFileURL } from 'node:url';
-import { openReference, ref_root, seeds_of, same_double } from './ref.mjs';
+import { openReference, ref_root, seeds_of, same_double, parts_line } from './ref.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below } from '../../src/rules/dice.mjs';
 import { num_round, num_hypot, num_sin, num_cos, num_sort, num_div, num_shr, num_quot, num_scale, num_isqrt } from '../../src/land/num.mjs';
 import { noise_hash1, noise_hash2, noise_sub_seed, noise_fade, noise_grad2, noise_fbm, noise_warp_x, noise_warp_y, noise_detail } from '../../src/land/noise-q.mjs';
@@ -267,6 +267,7 @@ async function main() {
   if (on('heap')) lines.push(await check_heap(ref));
   if (on('stream')) lines.push(await check_stream(ref));
   for (const l of lines) console.log(l);
+  parts_line('num', ['num', 'noise-q', 'simplex', 'heap', 'stream'].filter(on));
   process.exit(lines.every((l) => l.includes(': equal')) ? 0 : 1);
 }
 

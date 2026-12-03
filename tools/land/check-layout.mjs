@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { canon } from '../canon.mjs';
-import { openReference, seeds_of, diff_record, run_module } from './ref.mjs';
+import { openReference, seeds_of, diff_record, run_module, parts_line } from './ref.mjs';
 import { land_ir_read } from '../../src/land/placeir.mjs';
 import { land_layout, land_layout_rules, land_grid } from '../../src/land/layout.mjs';
 import { land_fits } from '../../src/land/layout-fit.mjs';
@@ -242,6 +242,7 @@ async function main() {
     for (const s of seeds) if (res[s].notes) console.log('  seed ' + s + ': ' + res[s].notes);
   }
   code |= await run_module('layout', seeds, async (s) => res[s].ref);
+  parts_line('layout', a.files ? ['files', 'layout'] : ['layout']);
   process.exit(code);
 }
 

@@ -4,12 +4,12 @@
 // no-bank land (landNB, noBankPockets) and the land pipeline itself on the inputs windowLevelsMake hands it (the tap line of
 // tools/land/check-levels-2-ref.mjs): the reference's landPipeline and the port's run on copies of the tapped arguments, in the state the
 // call was made in (a window with banks or with none), and the raster, the sites and the closed parts are compared.
-// Needs the private copy of the reference (export lines and the tap line); without it the stage part says so and passes nothing.
+// Needs the private copy of the reference (export lines and the tap line); without it the stage part fails.
 import { dice_stream_new, dice_stream_below } from '../../src/rules/dice.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { CELL_TILES, WTW, WTH } from '../../src/land/levels-k.mjs';
 import { PK_MAX, SITES_MAX, BANK_PART, PW_MAX } from '../../src/land/levels-window-k.mjs';
-import { run_module } from './ref.mjs';
+import { run_module, missing_taps } from './ref.mjs';
 import { open_seed } from './check-levels-2-open.mjs';
 import { stage_pipeline } from './check-levels-2-pipe.mjs';
 import { field_rf0, field_rf, field_at, field_block, field_jog } from '../../src/land/levels-window-field.mjs';
@@ -159,8 +159,7 @@ function nobank_stage(R, o, stats) {
 
 export async function stages_check(ref, seeds) {
   if (typeof ref.levels.rfCell !== 'function' || typeof ref.levels.windowLevelsMake !== 'function') {
-    console.log('levels-2 stages: skipped, LAND_REF has no exports and tap (node tools/land/check-levels-2-ref.mjs <copy>)');
-    return 0;
+    return missing_taps('levels-2', 'stages');
   }
   const stats = { rf: 0, rfAt: 0, sites: 0, pieces: 0, parts: 0, siteAt: 0, nobank: 0, pipe: 0, pipeSkip: 0, filled: 0, necks: 0,
       pstairs: 0, islets: 0, deferred: 0, stress: 0 };

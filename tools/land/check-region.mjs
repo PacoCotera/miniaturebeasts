@@ -14,7 +14,7 @@
 // usage: LAND_REF=<private copy> node tools/land/check-region.mjs [--all]
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_record, diff_doubles } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line, diff_record, diff_doubles } from './ref.mjs';
 import { NR, SLOT_COUNT, ATLAS } from '../../src/land/realm-k.mjs';
 import { land_realm } from '../../src/land/realm.mjs';
 import { land_realm7_new, land_realm7, land_realm7_trails } from '../../src/land/realm-whole.mjs';
@@ -206,7 +206,7 @@ function edge_cells(G, P, soft, sg, fns, s) {
 
 async function main() {
   const gen = await open_ref();
-  const seeds = seeds_of(process.argv.includes('--all'));
+  const seeds = seeds_of(process.argv.includes('--all'), 'region');
   const WA = land_realm7_new(RULE);
   const WB = land_realm7_new(RULE);
   const laid = new Map();
@@ -215,7 +215,7 @@ async function main() {
   for (const seed of seeds) {
     const { R, calls, at } = tap_realm(gen, seed);
     if (!at || calls.length === 0) {
-      console.log('no tap fired: LAND_REF must be a private copy with the two tap lines (' + ref_root() + ')');
+      console.log('no tap fired: LAND_REF must be a private copy with the two tap lines (bash tools/land/ref-make.sh <dir>; now ' + ref_root() + ')');
       process.exit(2);
     }
     rounds.push(`${seed}:${R.rounds}`);
@@ -226,6 +226,7 @@ async function main() {
   const a = await run_module('region (the reference realm laid in)', seeds, (seed) => laid.get(seed));
   const b = await run_module('region', seeds, (seed) => whole.get(seed));
   log('rounds a seed: ' + rounds.join(' '));
+  parts_line('region', ['laid', 'whole']);
   process.exit(a || b);
 }
 

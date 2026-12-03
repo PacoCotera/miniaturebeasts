@@ -6,7 +6,6 @@ import { pathToFileURL } from 'node:url';
 import { SET_SEEDS } from '../../src/data/sets.mjs';
 import { canon } from '../canon.mjs';
 
-const DEFAULT_SEEDS = 3;
 
 export function ref_root() {
   return process.env.LAND_REF || new URL('../../.scratch/refx', import.meta.url).pathname;
@@ -26,9 +25,19 @@ export async function openReference(ref = ref_root()) {
   return { w7, baked, fmt, world, ts, ctx: { ts, terrains, desc } };
 }
 
-// The seeds a checker runs: the first three of the set by default, every one with all.
-export function seeds_of(all) {
-  return all ? SET_SEEDS.slice() : SET_SEEDS.slice(0, DEFAULT_SEEDS);
+// The seeds a checker runs: every one of the set with all, else the few that cover what the first three of the set missed (runs/rewrite-land-review-2/final.md, H5: seven mutations died only on more seeds).
+// Seed 1 stays in every list: most mutations die on it. Seeds 31 and 68 make ten rounds of the region where seed 1 makes one. The others are the first seed each of those mutations died on in the 48:
+// realm-2 the cut input's lift (4) and seat (23), roads BR_GAP (6), levels-1 dropSmall's SMALL (15), decor DISP (9), region G2_MIN_COMP_PCT (61) and STRANDED_MAX_PCT (24).
+const OTHER_SEEDS = [1, 31, 68];
+const DEFAULT_SEEDS = {
+  'realm-2': [1, 4, 23],
+  roads: [1, 6],
+  'levels-1': [1, 15],
+  decor: [1, 9],
+  region: [1, 24, 31, 61, 68],
+};
+export function seeds_of(all, module) {
+  return all ? SET_SEEDS.slice() : (DEFAULT_SEEDS[module] || OTHER_SEEDS).slice();
 }
 
 const F64 = new Float64Array(1);
@@ -79,6 +88,17 @@ export function diff_record(a, b, path = '') {
     if (d) return d;
   }
   return { key: path, index: -1 };
+}
+
+// The line every checker prints last but one: which parts it ran. tools/check-land.sh compares it with its table of the parts each checker owes, so a part that did not run fails the gate.
+export function parts_line(module, parts) {
+  console.log(`${module} parts run: ${parts.join(', ')}`);
+}
+
+// What a part prints when the reference copy lacks the exports or taps it needs: a failure, never a skip.
+export function missing_taps(module, part) {
+  console.log(`${module} ${part}: FAILED, LAND_REF has no exports or taps (make the copy with: bash tools/land/ref-make.sh <dir>)`);
+  return 1;
 }
 
 // One line a module: "<module>: 48 of 48 seeds equal", or the seed, the key and the index of the first difference. check(seed) returns null when equal, else { key, index }.

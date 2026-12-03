@@ -66,7 +66,7 @@ function cell_diff(ref, seed, o, T, X, Y) {
 // The tile functions the private copy exports: a tile's q, qAtLeast at thresholds round it, the wet flag, the coast's ramp and its wobble.
 function tile_diff(ref, seed, o, X, Y, st) {
   const R = ref.levels;
-  if (!R.qAtLeast) return null;
+  if (!R.qAtLeast) return 'no qAtLeast export in the reference copy';
   for (let k = 0; k < SAMPLES; k++) {
     const gx = X * CW + dice_stream_below(st, CW);
     const gy = Y * CH + dice_stream_below(st, CH);

@@ -5,9 +5,10 @@
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', J);
 // and realm7(seed) is called on it. The features' record the port reads is made by the port's own land_cuts and land_features on the tapped inputs (rewrite-land-features-1 proved them equal),
 // and the reference's two probes (edgeOk, bankOk) are wrapped as a named function with its record each.
+// equal by arithmetic: roads-step.mjs `R.level[n] > R.level[c]` to `>=` (the call is made only where the two levels differ); the slope step's `| 0` dropped (the Int32 store the result goes into truncates the same).
 // usage: LAND_REF=<private copy> node tools/land/check-roads.mjs [--all]
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module, diff_record } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line, diff_record } from './ref.mjs';
 import { land_cuts } from '../../src/land/features-cuts.mjs';
 import { land_features } from '../../src/land/features.mjs';
 import { land_roads } from '../../src/land/roads.mjs';
@@ -206,6 +207,7 @@ function check_graph(gen, want, R, I) {
 function check_seed(gen, seed) {
   const taps = tap_realm(gen, seed);
   const tap = taps.find((t) => t.name === 'realmRoads');
+  if (!tap || !taps.some((t) => t.name === 'planCuts') || !taps.some((t) => t.name === 'realmFeatures')) return { key: 'no realmRoads, planCuts or realmFeatures tap', index: -1 };
   const F = features_of(taps);
   const I = tap.J;
   const want = plain(gen.roads.realmRoads(clone_input(I)));
@@ -225,16 +227,17 @@ async function main() {
   const lines = [];
   const log = console.log;
   console.log = (s) => lines.push(s);
-  const code = await run_module('roads', seeds_of(process.argv.includes('--all')), (seed) => check_seed(gen, seed));
+  const code = await run_module('roads', seeds_of(process.argv.includes('--all'), 'roads'), (seed) => check_seed(gen, seed));
   console.log = log;
   if (HIGH.HUBS === undefined) {
-    console.log('no tap fired: LAND_REF must be a private copy with the three tap lines (' + ref_root() + ')');
+    console.log('no tap fired: LAND_REF must be a private copy with the three tap lines (bash tools/land/ref-make.sh <dir>; now ' + ref_root() + ')');
     process.exit(2);
   }
   console.log('list sizes, the largest count reached beside its fixed size (roads-k.mjs SIZE):');
   console.log(Object.keys(SIZE).map((k) => `${k} ${HIGH[k] || 0}/${SIZE[k]}`).join(', '));
   console.log('lists that passed their size (never grown): ' + (HIGH.over || 0));
   console.log(lines[0]);
+  parts_line('roads', ['roads', 'graph']);
   process.exit(code);
 }
 
