@@ -46,7 +46,7 @@ test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the grou
   assert.equal(r.bare_count, 1); assert.equal(r.bare_cell[0], 100); assert.equal(r.bare_kind[0], 'b'.charCodeAt(0)); assert.equal(r.bare_n[0], 3);
   assert.deepEqual(unlisted(out), []);
   const names = out.dropped.map((d) => d.field);
-  assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took')); assert.ok(names.includes('cells{}{}.ch'));
+  assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took')); assert.ok(!names.includes('cells{}{}.ch'));   // ch is carried (pc_ch) since format 9
   assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[99], 0);
   assert.equal(r.lc_st[0], 0); assert.equal(r.lc_t[0], 2); assert.equal(r.lc_hide[0], 0); assert.equal(r.lc_face[0], 1); assert.equal(r.lc_gone[0], 0);
 });
@@ -239,8 +239,8 @@ for (const real of REAL) {
     assert.equal(r.rev.reduce((a, b) => a + b, 0), revs.reduce((a, b) => a + b, 0));
     if (old.exp && old.exp.patch) { assert.equal(r.exp_x, old.exp.patch.x); assert.equal(r.exp_y, old.exp.patch.y); assert.equal(r.exp_cell, +old.exp.patch.key); }
     assert.equal(r.afoot, old.exp && old.phase === 'patch' ? 1 : 0);
-    // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view, the case's pods and samples, the Bay's crates and their pods, the last trips.
-    const lying = (m.pods || []).filter((p) => !p.h && p.x >= 0 && p.y >= 0 && /^[0-9]+$/.test(String(p.k))).length;
+    // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view (a hidden one is kept, flagged pl_pod_hid), the case's pods and samples, the Bay's crates and their pods, the last trips.
+    const lying = (m.pods || []).filter((p) => p.x >= 0 && p.y >= 0 && /^[0-9]+$/.test(String(p.k))).length;
     assert.equal(r.pl_pod_n.reduce((a, b) => a + b, 0), lying);
     const cargo = old.exp ? old.exp.cargo : old.hold;
     assert.equal(r.hold_pod_n, cargo ? (cargo.pods || []).length : 0); assert.equal(r.hold_sample_n, cargo ? (cargo.samples || []).length : 0);
