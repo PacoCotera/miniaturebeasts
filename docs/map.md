@@ -4,6 +4,8 @@ Architect's decision, 2026-12-02 19:5x Mexico City (rewrite-architect-9), read a
 
 OWNER 2026-12-02 19:3x, shown the map proposal: "I like it. proceed." The ruling: map-design-1 is the map's design, built in the rewrite in its seven steps, in order. The design is `reports/map-design-1.md` in the internal repo ("the proposal" below); its section 4.5 is the seven steps. This page is the rewrite's side of steps 1 and 2 and the order of the other five.
 
+Added 2026-12-03 (rewrite-map-layers-1), read at main `2fee7cf`: step 3L, the layers, in the table of the other steps, in the save's order and in its own section near the end. OWNER 2026-12-02 21:2x: "the layers in the map should also show mibis locations: graze, sleep, kinds, etc. once we build the layers". Docs only.
+
 OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain architecture, separation of concerns, correct comments, no hacks, no temporary shit, not overengineeried cyclomatic complexity. Ai slop abstractions and obfuscation. aim for a human maintainnable codebase. that was the intent of the rewrite".
 
 ## In short
@@ -208,6 +210,7 @@ Asked for and not queued, each needing a number when it is: the Call's lead kept
 | 1 | `rewrite-ease-words-1` (queued) | none |
 | 2 | The Call's lead across a reload, if the lead queues it: parity comes first | 16 |
 | 3 | Map step 3: sightings, gates learned, landmarks found, things known and not taken, the trodden line | the next (17, or 16 without row 2) |
+| 3L | Map step 3L, its second job only (`rewrite-map-layers-3`): her bed found, where she keeps, the kinds seen in a place. Its first job (the switch) adds no field and is not in this chain | the next when it starts; it may follow step 4 or 5 in this chain, the number is whichever is free then |
 | 4 | Map step 4: the target | the next |
 | 5 | Map step 5: his marks | the next |
 
@@ -282,16 +285,79 @@ The briefs come later. "Save" means the job is in the save chain and takes the n
 | Step | Scope, one line | Waits for | Can run beside |
 | --- | --- | --- | --- |
 | 3 | Marks by size (Loikas last seen, tracks, fruit and pods, landmarks, gates), the cursor place by place, the card under the map; the trodden line; the names in `map.bin` | Step 2. Save. The editor's words for the card. The game designer on how a sighting ages. The land chain for landmarks: the names and "?" marks come from the hold (`rewrite-land-hold-1-3`) and the join; before them a builder reads the baked `holdLandmark` | The dock work. Not another save job; not the join (it changes `map.bin`'s format and bakes again) |
+| 3L | The layers (added 2026-12-03, section "Step 3L" below): step 3's marks sorted into layers and switched by holding Call; then the mibis' layer in full (her bed, where she keeps, the kinds seen in a place) | Step 3. The lead's look at the mocks (`runs/rewrite-map-layers-1/`). The editor's words. Its second job: save, and `rewrite-save-pages-1` | The land chain, the dock work. Not step 4 or 5: one map screen, one drawer, one set of keys |
 | 4 | One target; the band's arrow; the way through places he knows and its price in light; way back; the edge cue in place of the glints | Step 3. Save (6 bytes). The editor's words; the UI desk's band | The land chain, the dock work |
 | 5 | His own marks: eight, four shapes, dropped at the close size | Step 3. Save (40 bytes); the converter carries the reference's pins | Step 4 only if the save chain lets one follow the other: they share `rules/map.mjs` and the map screen, so I would run them in order |
 | 6 | Go there: across places already walked, 10 light a crossing | Step 4 (it walks the way's own search). The game designer: light only, or time against the storm too. No save field of its own | The land chain, the dock work, step 5 |
 | 7 | The Station's map room on the same file and save; marks set at home; told by a Loika | Steps 3 and 5. The dock work whole (`rewrite-dock-format-1`, `-pack-1`, `-read-1`, `-land-1`): marks set at home arrive with the land. The Station desk. The game designer's and the editor's ruling on a Loika telling, before any build | Its three parts are three jobs; told by a Loika touches `rules/` and the save, the map room does not |
 
+- **Step 3L sits between 3 and 4** because it sorts the marks step 3 draws and takes a key before step 4 hands out the last free ones. Its first job touches no save; its second is one more link of the save chain.
 - **Steps 3, 4 and 5 are a chain in the save chain.** The dock work and the land chain's last eight jobs run beside all three, the join excepted.
 - **Step 3 is the one that meets the land chain:** the landmark names are the maker's. If it starts before the join, it bakes from today's places and the join bakes the maps again.
 - **Rule 3 (pictures before a build) is met by the proposal's mocks** for every step; each step still ends on stills beside them.
 
+## Step 3L: the layers
+
+OWNER 2026-12-02 21:2x: "the layers in the map should also show mibis locations: graze, sleep, kinds, etc. once we build the layers". The proposal left a layers menu out (its 2.7: seven keys have no room for one) and sorted marks by size instead. This step keeps marks by size and adds a switch that needs no menu. The mocks, the facts table and the reasons are in `runs/rewrite-map-layers-1/final.md`. **Nothing here is built until the lead has looked at those mocks** (rule 3).
+
+**The rule of every layer:** it draws only what the save says he has seen, read or been told. No layer reads where a creature is now.
+
+### The layers
+
+Every mark belongs to one group. The map itself is never switched.
+
+| Group | Marks | Whose step draws them | Source in the record | Bytes |
+| --- | --- | --- | --- | --- |
+| The map itself, always on | The land seen over told over dark; him; the flag; the reach's dashed square; landmarks; gates; the storm's column and the weather; the cursor and the card; the target and its way; his own marks | 1, 3, 4, 5 | as those steps have it | none new |
+| Mibis | A Loika last seen; tracks the Probe read; (second job) her bed found, where she keeps by day, the kinds seen in a place | 3, then 3L's second job | `seen_cell`, `seen_x`, `seen_y`, `seen_turn` (`rewrite-save-pages-1`); the tracks of step 3; three new fields, below | 4,480 planned, second job only |
+| Finds | Fruit, pods and energy he knows of and has not taken; a pod he left | 3 | step 3's "things known and not taken" | none new |
+| Trail | The trodden line | 3 | step 3's field | none new |
+
+**The states, one cycle:** All marks (Mibis, Finds and Trail) → Mibis → Finds → Land only → All marks. The map opens at All marks the first time; after that it opens at the state he left it in, for as long as the page lives. The state is the screen's: one byte in `ui/map.mjs`, not saved (the save keeps no screen).
+
+The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and `MAP_SHOW = [7, 1, 2, 0]` in `data/map.mjs`. Each row of the marks' table names its group; the drawer skips a row whose group is off. No mark is tested by name.
+
+**Why the storm, gates and landmarks are not layers:** the storm is a danger and must not be switched away; a gate or a landmark is part of the land he has learned, like the river. The trodden line is switchable because it runs across everything else.
+
+### The keys
+
+- **Holding Call steps to the next state, once a hold.** A tap of Call stays what it is (the size on the menu's Map; the call next door on the set-out's reach view). Back closes. The pad and the check button stay free for the cursor (step 3) and the target (step 4).
+- It is the hold the field already has (`PEEK_MS`, `hold_can` and `hold_set` in `main.mjs`): on the map the hold is free today, so no key changes its meaning. While a hold can begin, a tap fires on release, as in the field.
+- The same hold on the three screens that draw the map: the start map, the set-out's reach view, the menu's Map.
+- **The bottom line** names the state, then the keys: `<state> · Call: <the size it changes to> · hold Call: layers`, with shorter forms for a narrow line (`ui/screen.mjs` already picks the longest that fits). Stand-in words, the editor's to rule: "All marks", "Mibis", "Finds", "Land only", "hold Call: layers".
+
+### The mibis' layer
+
+| What he learned | Reach (3 px a tile) | Whole land (1 px a tile) | Record |
+| --- | --- | --- | --- |
+| A Loika last seen today | The signed 20 px "last seen" piece on her tile | Her kind's 12 px picture in the place | `seen_*` |
+| Last seen on an earlier day | Her 12 px picture through the set's `fade` table, on her tile | the same picture as today's: age does not read at this size | `seen_*`, `seen_turn` against the day's first turn |
+| Her bed, found | The signed 20 px bed piece on the bed's tile | A red pip of 6 px at the place's bottom left | new: `bed_x`, `bed_y` by creature, her place in `keep_cell` |
+| Where she keeps by day (the owner's "graze") | A mark on the haunt's tile: an empty slot for the pixel desk (`keeps_20`) | not drawn | new: `keep_x`, `keep_y`, three slots a creature (water, grass, the third) |
+| The kinds seen in a place | For kinds without a routine: the kind's 12 px picture, in a row at the place's top left | The 12 px picture of every kind seen there, two a row | new: `kinds_seen`, 32 bits a place |
+| Tracks, nobody seen yet | The signed tracks piece at the place's middle | A cream pip | step 3's |
+
+- **The picture comes from his eyes, the name from the Station.** A kind seen and not yet identified draws its picture and is named by the word the game already uses for it ("creature"); the card (step 3) says so.
+- **Draw order at the reach,** bottom to top: earlier sightings, where she keeps, beds, today's sightings, the kinds' row.
+- **New fields, 4,480 bytes planned** in the game's record (internal memory: 159,506 bytes of 262,144 today, `docs/ram-plan.md`): `keep_cell` i16[320] 640; `bed_x`, `bed_y` u8[320] 640; `keep_x`, `keep_y` u8[320 x 3] 1,920; `kinds_seen` u32[320] 1,280. The builder measures with `tools/budget.mjs`. No picture or buffer is added: marks are drawn into the view.
+- **Who writes them:** the bed, by the sleep habit's own rule (the reference's `pageBed`, `index.html:2105`: seen at her bed at dusk or night); the kinds, where a kind in sight is noted as met (`index.html:3386`); where she keeps, by reading her prints at a haunt she left (`index.html:2205` to `:2240`). **The prints rule is not built in the rewrite and no job owns it**: until one does, the only writer of where she keeps is the converter (`pages[id][part]` of an old save). The second job builds the bed and the kinds and leaves the keeps' writer to the job that builds prints.
+- **Kinds other than Loika** are placed by the species chain (`rewrite-species-4`); before it the kinds' row can only show Loika.
+- **Not in the record at all:** fruit or dew seen eaten. The reference keeps a Log row for a feed and no place of an eating seen; a record of it would be a new rule, the game designer's.
+
+### The jobs
+
+| Job | Scope | Layers touched | Size | Save |
+| --- | --- | --- | --- | --- |
+| `rewrite-map-layers-2` (brief written, not queued) | The switch: the groups in the marks' table, the cycle, the hold of Call, the bottom line | `data/map.mjs`, `data/map-words.mjs`; `ui/map.mjs`; `render/map.mjs` (a row's group against the state); `main.mjs` (the hold on the map). No `rules/`, `state/`, `store/` | about 60 lines and their tests | none |
+| `rewrite-map-layers-3` (outline in the report) | The mibis' layer in full: the three fields, their writers, the converter's rows, the drawing at both sizes | `state/` (the fields and `state/read-map.mjs`'s queries), `rules/habit.mjs` and where met is noted, `store/save/` (the record's rows, the format, migrate) and the converter, `render/map.mjs`, `data/map.mjs` | about 300 lines and their tests | the next number |
+
+**Proof, both jobs:** `tools/check-all.sh` green at start and end; unit tests of the table (every mark has one group; the cycle); stills at 450 x 600 of each state at both sizes beside the mocks of `runs/rewrite-map-layers-1/`; a played check that a tap of Call still changes the size and the field's hold still looks around. The second adds: a round trip of the new fields, the converter on a real save with pages (`mwwhuq2z9683fb` has 10 beds and 27 haunts), and a replay that the reference's `pageBed` and the rewrite note the same bed.
+
+**Order:** `rewrite-map-layers-2` after step 3 has reported, before step 4. `rewrite-map-layers-3` after `rewrite-save-pages-1` (it reads `seen_*`) and after `-2`, one save job at a time; it may run after step 4 or 5 if the save chain is busy, because it takes no key.
+
 ## Not verified
+
+- Step 3L: the hold of Call on a real key (the browser's hold is the only one built); the bytes are planned, not measured; whether a Loika's haunts and bed are always in one place (the second job reads the reference and keeps a place a row if not).
 
 - The sizes are seed 61's, from the proposal's pictures (`land.py`). The game's own drawer may draw a few pixels differently, so step 1's sizes may differ by a little.
 - The two baker rules were weighed on eight places of one seed.
