@@ -17,8 +17,6 @@ import { region_gate } from './region-gate.mjs';
 import { region_starts } from './region-starts.mjs';
 import { region_border, region_stranded, region_check } from './region-check.mjs';
 
-export { land_region_new } from './region-rec.mjs';
-
 function region_pieces(G, realm, ax, ay, s0) {
   G.nsp = 0;
   G.nglow = 0;

@@ -18,7 +18,8 @@ import { ref_root, seeds_of, run_module, parts_line, diff_record, diff_doubles }
 import { NR, SLOT_COUNT, ATLAS } from '../../src/land/realm-k.mjs';
 import { land_realm } from '../../src/land/realm.mjs';
 import { land_realm7_new, land_realm7, land_realm7_trails } from '../../src/land/realm-whole.mjs';
-import { land_region, land_region_new } from '../../src/land/region.mjs';
+import { land_region } from '../../src/land/region.mjs';
+import { land_region_new } from '../../src/land/region-rec.mjs';
 import { edge_work_new, soft_ground, bank_edges, side_kind, can_step_in, stair_pos, SK_WORDS, BANK_NONE } from '../../src/land/edge.mjs';
 import { view_region, view_realm, REALM_DOUBLES } from './check-region-view.mjs';
 import { lay_region, lay_realm_for_region } from './check-region-lay.mjs';

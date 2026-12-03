@@ -9,8 +9,12 @@
 // up to 3 attempts: a pocket stair is added to the sites and the whole is made again; the last attempt adds none.
 //   pipe_run(V, w)   the first raster w.base cut into w.r; w.info gets the sites (world tiles: x = gx0 + lx + 2, y = gy0 + ly; real, bank),
 //                    w.pk the closed parts the last round found
-import { raster_cleanup, raster_reclean_near, raster_fix_gaps, raster_fix_left, raster_flatten_bumps } from './levels-raster.mjs';
-import { raster_walk_parts, raster_components, raster_foot_room } from './levels-raster.mjs';
+import { raster_flatten_bumps } from './levels-raster-bumps.mjs';
+import { raster_cleanup, raster_reclean_near } from './levels-raster-clean.mjs';
+import { raster_fix_gaps } from './levels-raster-gaps.mjs';
+import { raster_fix_left } from './levels-raster-left.mjs';
+import { raster_foot_room } from './levels-raster-pat.mjs';
+import { raster_walk_parts, raster_components } from './levels-raster-walk.mjs';
 import { SITE_W, SITE_UP, SITES_MAX, PK_MAX, PW_MAX, BANKS_MAX } from './levels-window-k.mjs';
 import { site_of } from './levels-sites.mjs';
 import { piece_ways } from './levels-sites-piece.mjs';

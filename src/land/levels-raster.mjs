@@ -3,6 +3,7 @@
 // y * W + x); a pass takes the record S that raster_new(maxw, maxh) made, which holds every work array (the reference makes them anew in
 // each call), and rasters no bigger
 // than maxw x maxh. The caller holds the record; no pass keeps anything in it between calls that the next one reads.
+// A pass is imported from the module that holds it:
 //   levels-raster-bits.mjs    the element, bit rows, opening and closing (whole and near a change)
 //   levels-raster-pat.mjs     the lean test, P4 P5 P6 (patterns), P3 (small hills and hollows)
 //   levels-raster-clean.mjs   the cleanup, the cleanup kept near an edit
@@ -12,17 +13,6 @@
 //   levels-raster-left.mjs    what the held sites and the pockets leave
 //   levels-raster-walk.mjs    the walk's parts, the components, the blob of a component
 import { BUMP_MAX, BUMP_ACC } from './levels-raster-bumps.mjs';
-
-export { raster_elem, raster_open_close, raster_open_close_near } from './levels-raster-bits.mjs';
-export { bits_pack, bits_unpack, bits_repad, bits_stage } from './levels-raster-bits.mjs';
-export { raster_lean_at, raster_fix_patterns, raster_drop_small } from './levels-raster-pat.mjs';
-export { raster_relock, raster_has_lip, raster_foot_room } from './levels-raster-pat.mjs';
-export { raster_cleanup, raster_reclean_near } from './levels-raster-clean.mjs';
-export { raster_viol_at, raster_viol_box } from './levels-raster-viol.mjs';
-export { raster_blocked_at, raster_blocked_edge, raster_gaps_box, raster_fix_gaps } from './levels-raster-gaps.mjs';
-export { raster_flatten_bumps } from './levels-raster-bumps.mjs';
-export { raster_fix_left } from './levels-raster-left.mjs';
-export { raster_walk_parts, raster_components, raster_comps_new, raster_blob_of } from './levels-raster-walk.mjs';
 
 const BLOCK = 16;
 const PAD_BITS = 62;

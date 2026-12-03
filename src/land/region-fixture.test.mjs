@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { land_region_new } from './region.mjs';
+import { land_region_new } from './region-rec.mjs';
 import { land_realm7_new, land_realm7 } from './realm-whole.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { L_WATER } from './realm-level-k.mjs';

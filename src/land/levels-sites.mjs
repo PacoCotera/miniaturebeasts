@@ -10,7 +10,7 @@
 import { CW, CH, CELL_TILES, RAISE_OFF } from './levels-k.mjs';
 import { land_inland } from './levels-coast.mjs';
 import { land_q_cell, land_wet_cell, STAIRS_MAX } from './levels-field.mjs';
-import { raster_foot_room } from './levels-raster.mjs';
+import { raster_foot_room } from './levels-raster-pat.mjs';
 import { land_wet_flag } from './levels-probe.mjs';
 import { SITE_W, SITE_UP, NAT_FOOT, NAT_PART, NAT_DEEP, STAIR_RIM, STAIR_REACH, NB4X, NB4Y } from './levels-window-k.mjs';
 import { hset_new, hset_reset, hset_has, hset_add } from './levels-window-cmap.mjs';

@@ -9,7 +9,7 @@
 //   piece_ways(V, X, Y)    the slot of the cell's list in V.pw: V.pw_n[slot] picks, V.pw_x0 / V.pw_lip at slot * PW_MAX + k (world tiles)
 import { CW, CH, CELL_TILES } from './levels-k.mjs';
 import { land_wet_flag } from './levels-probe.mjs';
-import { raster_foot_room } from './levels-raster.mjs';
+import { raster_foot_room } from './levels-raster-pat.mjs';
 import { SITE_W, SITE_UP, STRADDLE, NB4X, NB4Y, PW_MAX } from './levels-window-k.mjs';
 import { cmap_new, cmap_find, cmap_add, in_realm } from './levels-window-cmap.mjs';
 import { field_rf, field_at } from './levels-window-field.mjs';

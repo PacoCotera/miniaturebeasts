@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_region, land_region_new } from './region.mjs';
+import { land_region } from './region.mjs';
+import { land_region_new } from './region-rec.mjs';
 import { seed_world } from './region-fixture.test.mjs';
 import { cell_dist } from './edge.mjs';
 import { BIOME_COUNT } from './biome.mjs';

@@ -10,7 +10,9 @@
 //                           and w.again (a stair was added to the window's sites)
 import { num_sort } from './num.mjs';
 import { CW, CH } from './levels-k.mjs';
-import { raster_viol_box, raster_blob_of, raster_foot_room } from './levels-raster.mjs';
+import { raster_foot_room } from './levels-raster-pat.mjs';
+import { raster_viol_box } from './levels-raster-viol.mjs';
+import { raster_blob_of } from './levels-raster-walk.mjs';
 import { SITE_W, SITE_UP, FILL_UNDER, SITES_MAX, RUN_MAX } from './levels-window-k.mjs';
 import { site_seen, site_raisable } from './levels-sites.mjs';
 

@@ -9,7 +9,7 @@
 //                                        is for): V.bsite = [x0, ly, loose]; 1 when there is one
 import { CW, CH, WTW, WTH } from './levels-k.mjs';
 import { land_wet_flag } from './levels-probe.mjs';
-import { raster_foot_room } from './levels-raster.mjs';
+import { raster_foot_room } from './levels-raster-pat.mjs';
 import { SITE_W, SITE_UP, NAT_FOOT, NAT_PART, NB4X, NB4Y } from './levels-window-k.mjs';
 import { hset_new, hset_reset, hset_has, hset_add } from './levels-window-cmap.mjs';
 import { field_at } from './levels-window-field.mjs';
