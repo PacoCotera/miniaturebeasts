@@ -55,7 +55,8 @@ function panel_make(parent, x, y, w, h, colour) {
   return box;
 }
 
-// art: { day: [{ dsc }] by part, her: { dsc } } as images; hud: the top bar's pieces ({ dsc, w, h }).
+// art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
+// dsc, w, h }).
 export function herpage_build(art, hud) {
   const root = lv.obj_create(screen_root());
   ui.root = root;
@@ -95,7 +96,7 @@ export function herpage_build(art, hud) {
   ui.keep_rule = rect_make(root, 16, SCREEN_H, 418, 1, COL_SAND);
   for (let i = 0; i < DAY_PART_N; i++) {
     ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
-    ui.keep_pic.push(image_make(root, art.day[0].dsc, HER_KEEP_X, SCREEN_H));
+    ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
   }
   ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
   ui.row = line_make(ui.line);
@@ -247,7 +248,7 @@ function keep_row_show(rec, i, y) {
   const said = shown ? keep_words(rec, i) : '';
   put(ui.keep_row[i], shown ? type_clip(type_clean(said), HER_KEEP_ROW_ROOM, 0) : '', HER_KEEP_ROW_X, shown ? y : SCREEN_H);
   const pic = shown && keep_at.first >= 0;
-  if (pic) lv.image_set_src(ui.keep_pic[i], ui.art.day[keep_at.first].dsc);
+  if (pic) lv.image_set_src(ui.keep_pic[i], ui.art.margin[keep_at.first]);
   lv.obj_set_pos(ui.keep_pic[i], HER_KEEP_X, pic ? y - 4 : SCREEN_H);
   return shown ? 1 : 0;
 }

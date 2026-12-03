@@ -36,7 +36,7 @@ function pod_image(module, pic, palette) {
 }
 
 // Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces.
-export function faces_build(module, loaded, scene, hud) {
+export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
   const image = (i) => ({ dsc: platform_image(module, art.w[i], art.h[i], art.bgra[i]) });
   const tile = [];
@@ -47,7 +47,7 @@ export function faces_build(module, loaded, scene, hud) {
   for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((p) => pod_image(module, p, loaded.art.palette));
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods });
-  herpage_build({ day, her: image(PIECE_HER) }, hud);
+  herpage_build({ day, margin, her: image(PIECE_HER) }, hud);
 }
 
 export function faces_is_open() {
