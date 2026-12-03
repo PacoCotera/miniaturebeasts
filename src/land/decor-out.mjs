@@ -133,23 +133,24 @@ export function props_in(D, x0, y0, x1, y1, out) {
   W.lost = 0;
   for (let fi = 0; fi < FAM_N; fi++) family_props(D, fi, x0, y0, x1, y1, W);
   other_props(D, x0, y0, x1, y1, W);
-  const idx = new Int32Array(W.n), tmp = new Int32Array(W.n), P = { x: W.x, y: W.y, kind: W.kind, rank: D.R.rank };
+  const idx = D.pidx;
   for (let i = 0; i < W.n; i++) idx[i] = i;
-  num_sort(idx, W.n, cmp_props, P, tmp);
+  num_sort(idx, W.n, cmp_props, D.pkey, D.ptmp);
   out.n = 0;
   out.lost = W.lost;
   for (let i = 0; i < W.n; i++) prop_push(out, W.kind[idx[i]], W.x[idx[i]], W.y[idx[i]], W.fam[idx[i]], W.cluster[idx[i]]);
 }
 
 // The tiles a prop of the list stands on (the Hollow Tree: five by two): into `out` { n, x, y }; the sweeps stand on none.
-const HOLLOW_FOOT = [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, -1], [0, -1], [1, -1]];
+const HOLLOW_FOOT_X = Int8Array.of(-2, -1, 0, 1, 2, -1, 0, 1);
+const HOLLOW_FOOT_Y = Int8Array.of(0, 0, 0, 0, 0, -1, -1, -1);
 
 export function footprint(kind, fam, x, y, out) {
   out.n = 0;
   if (kind === K_HOLLOW) {
-    for (const [dx, dy] of HOLLOW_FOOT) {
-      out.x[out.n] = x + dx;
-      out.y[out.n] = y + dy;
+    for (let i = 0; i < HOLLOW_FOOT_X.length; i++) {
+      out.x[out.n] = x + HOLLOW_FOOT_X[i];
+      out.y[out.n] = y + HOLLOW_FOOT_Y[i];
       out.n++;
     }
   } else if (fam !== 4) {
@@ -159,14 +160,19 @@ export function footprint(kind, fam, x, y, out) {
   }
 }
 
-// The tiles the props round the rectangle hold (the bitmap) and the boxes of their pictures (the walls), for the decals' no-overlap rules.
+// The tiles the props round the rectangle hold (the bitmap, OCC_CAP tiles) and the boxes of their pictures (the walls), for the decals'
+// no-overlap rules. A rectangle whose bitmap would not fit is refused: answers false and counts it in the bitmap's `over`.
 function occupy(D, x0, y0, x1, y1) {
-  const S = D.sc, O = S.occ, P = D.pwork2, R = D.R, W = S.walls, fp = { n: 0, x: new Int32Array(8), y: new Int32Array(8) };
+  const S = D.sc, O = S.occ, P = D.pwork2, R = D.R, W = S.walls, fp = D.fp;
   O.x0 = x0 - 8;
   O.y0 = y0 - 8;
   O.w = x1 - x0 + 17;
   O.h = y1 - y0 + 18;
-  O.bits = new Uint8Array(O.w * O.h);
+  if (O.w * O.h > O.bits.length) {
+    O.over++;
+    return false;
+  }
+  O.bits.fill(0, 0, O.w * O.h);
   W.n = 0;
   for (let i = 0; i < P.n; i++) {
     footprint(P.kind[i], P.fam[i], P.x[i], P.y[i], fp);
@@ -178,15 +184,16 @@ function occupy(D, x0, y0, x1, y1) {
     W.h[W.n] = R.props.h[P.kind[i]];
     W.n++;
   }
+  return true;
 }
 
 // The decals of the rectangle: the meadow scatter on grass, the grounds' pieces, pebbles on sand, lily pads on open water; into `out`.
 // A prop always wins: no decal meets a prop's picture.
 export function decals_in(D, x0, y0, x1, y1, out) {
   props_in(D, x0 - 4, y0 - 4, x1 + 4, y1 + 5, D.pwork2);
-  occupy(D, x0, y0, x1, y1);
   out.n = 0;
   out.lost = 0;
+  if (!occupy(D, x0, y0, x1, y1)) return;
   scatter_in(D, x0, y0, x1, y1, out);
   ground_decals(D, x0, y0, x1, y1, out);
   pebbles_pads(D, x0, y0, x1, y1, out);

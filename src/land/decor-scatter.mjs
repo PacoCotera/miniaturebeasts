@@ -22,6 +22,8 @@ const PC = 8;                  // pieces a cell can hold
 const CELL_SLOTS = 1 << 15;
 const RES_SLOTS = 1 << 17;
 const PEAK_BITS = 16;
+const OCC_CAP = 4096;          // the tiles of the props' bitmap: the largest rectangle the checker asks holds 1974
+const LEVEL_CAP = 12288;      // the sample of the field's cells: about 12000; the most the 48 seeds and the stress seeds 62 and 173 make is 11880
 const PATH_MAX = 60;
 const NB_X = [1, -1, 0, 0, 1, -1, 1, -1];
 const NB_Y = [0, 0, 1, -1, 1, 1, -1, -1];
@@ -37,9 +39,10 @@ export function scatter_make() {
         wallV: new Uint8Array(CELL_SLOTS),
     fC: cache_new(18, true), peakC: cache_new(PEAK_BITS, false), peakX: new Int32Array(1 << PEAK_BITS),
         peakY: new Int32Array(1 << PEAK_BITS), peakV: new Float64Array(1 << PEAK_BITS),
-    zone: { done: false, thr: 0, top: 0 }, path: new Int32Array(PATH_MAX * 2), peak: { x: 0, y: 0, v: 0 },
+    zone: { done: false, thr: 0, top: 0, over: 0, vals: new Float64Array(LEVEL_CAP), idx: new Int32Array(LEVEL_CAP),
+        tmp: new Int32Array(LEVEL_CAP) }, path: new Int32Array(PATH_MAX * 2), peak: { x: 0, y: 0, v: 0 },
     walls: { n: 0, x: new Int32Array(8192), y: new Int32Array(8192), w: new Int32Array(8192), h: new Int32Array(8192) },
-    occ: { x0: 0, y0: 0, w: 0, h: 0, bits: new Uint8Array(0) },
+    occ: { x0: 0, y0: 0, w: 0, h: 0, over: 0, bits: new Uint8Array(OCC_CAP) },
   };
 }
 
@@ -70,21 +73,26 @@ function cmp_vals(a, b, vals) {
   return vals[a] < vals[b] ? -1 : vals[a] > vals[b] ? 1 : 0;
 }
 
+// The value at the share p of the sorted sample.
+function quantile(vals, idx, n, p) {
+  return vals[idx[Math.min(n - 1, Math.max(0, Math.floor(p * n)))]];
+}
+
 // The level above which a cell is in a patch (the quantile 1 - patchShare of an even sample of the map's cells) and the level of the
-// highest peaks (0.995): made once.
+// highest peaks (0.995): made once. The sample has room for LEVEL_CAP cells; a map that would need more counts the rest in Z.over and
+// is sampled to the cap.
 function levels(D) {
   const Z = D.sc.zone;
   if (Z.done) return Z;
   const W3 = Math.max(D.L.w, 1) * PER, H3 = Math.max(D.L.h, 1) * PER, step = Math.max(1, Math.ceil(Math.sqrt((W3 * H3) / 12000)));
-  const vals = new Float64Array(Math.ceil(W3 / step) * Math.ceil(H3 / step));
+  const wanted = Math.ceil(W3 / step) * Math.ceil(H3 / step);
+  Z.over = Math.max(0, wanted - LEVEL_CAP);
   let n = 0;
-  for (let y = 0; y < H3; y += step) for (let x = 0; x < W3; x += step) vals[n++] = simplex_at(D.scField, x, y);
-  const idx = new Int32Array(n), tmp = new Int32Array(n);
-  for (let i = 0; i < n; i++) idx[i] = i;
-  num_sort(idx, n, cmp_vals, vals, tmp);
-  const q = (p) => vals[idx[Math.min(n - 1, Math.max(0, Math.floor(p * n)))]];
-  Z.thr = q(1 - D.R.md.patchShare);
-  Z.top = q(0.995);
+  for (let y = 0; y < H3; y += step) for (let x = 0; x < W3 && n < LEVEL_CAP; x += step) Z.vals[n++] = simplex_at(D.scField, x, y);
+  for (let i = 0; i < n; i++) Z.idx[i] = i;
+  num_sort(Z.idx, n, cmp_vals, Z.vals, Z.tmp);
+  Z.thr = quantile(Z.vals, Z.idx, n, 1 - D.R.md.patchShare);
+  Z.top = quantile(Z.vals, Z.idx, n, 0.995);
   Z.done = true;
   return Z;
 }

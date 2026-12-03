@@ -37,6 +37,7 @@ const WAYS_CAP = 64;
 const LIST_CAP = 32768;
 const SEEN_CAP = 8192;
 const SITES_CAP = 64;
+const FOOT_CAP = 8;   // the tiles a prop stands on: the Hollow Tree's eight
 
 // The ways record the land's `ways` reader fills.
 export function ways_new() {
@@ -83,6 +84,10 @@ export function land_decor_make(seed, L, R, out) {
   out.seen = { n: 0, k: new Float64Array(SEEN_CAP) };
   out.pwork = props_list(LIST_CAP);
   out.pwork2 = props_list(LIST_CAP);
+  out.pidx = new Int32Array(LIST_CAP);
+  out.ptmp = new Int32Array(LIST_CAP);
+  out.pkey = { x: out.pwork.x, y: out.pwork.y, kind: out.pwork.kind, rank: R.rank };
+  out.fp = { n: 0, x: new Int32Array(FOOT_CAP), y: new Int32Array(FOOT_CAP) };
   out.sites = sites_list();
   out.banks = banks_list(4096);
   out.rawClumps = raw_clumps_list(4096);

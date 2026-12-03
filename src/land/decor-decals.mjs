@@ -17,7 +17,8 @@ const ENTRY_KINDS = 8;
 
 export function decals_make() {
   return { rowC: cache_new(12, false), nx: new Int32Array(NEAR_CAP), ny: new Int32Array(NEAR_CAP), nfx: new Int32Array(NEAR_CAP),
-      nfy: new Int32Array(NEAR_CAP), nh: new Float64Array(NEAR_CAP), n: 0, foot: { x: 0, y: 0 } };
+      nfy: new Int32Array(NEAR_CAP), nh: new Float64Array(NEAR_CAP), n: 0, foot: { x: 0, y: 0 },
+      row: { fx: new Float64Array(3), fy: new Float64Array(3) } };
 }
 
 // The decal kind a ground entry picks for the tile.
@@ -59,10 +60,15 @@ function line_gap(px, py, qx, qy, rx, ry) {
   return Math.abs(dx * (qy - py) - dy * (qx - px)) / len;
 }
 
+// The distance between the feet u and v of P.
+function foot_dist(P, u, v) {
+  return num_hypot(P.fx[u] - P.fx[v], P.fy[u] - P.fy[v]);
+}
+
 // Of the rocks a, b, c: the two farthest apart are the ends, the third the middle: the gap of the middle from the line through the
 // ends. P holds the three feet (x, y) and the hashes.
 function row_gap(P) {
-  const d = (u, v) => num_hypot(P.fx[u] - P.fx[v], P.fy[u] - P.fy[v]), ab = d(0, 1), ac = d(0, 2), bc = d(1, 2);
+  const ab = foot_dist(P, 0, 1), ac = foot_dist(P, 0, 2), bc = foot_dist(P, 1, 2);
   if (ab >= ac && ab >= bc) return line_gap(P.fx[0], P.fy[0], P.fx[2], P.fy[2], P.fx[1], P.fy[1]);
   if (ac >= bc) return line_gap(P.fx[0], P.fy[0], P.fx[1], P.fy[1], P.fx[2], P.fy[2]);
   return line_gap(P.fx[1], P.fy[1], P.fx[0], P.fy[0], P.fx[2], P.fy[2]);
@@ -73,7 +79,7 @@ function row_gap(P) {
 function in_row(D, x, y, e) {
   const hit = cache_get(D.dec.rowC, x, y);
   if (hit !== MISS) return hit === 1;
-  const C = D.dec, P = { fx: new Float64Array(3), fy: new Float64Array(3) }, mine = H(D.seed, TAG.GROUND + 5, x, y, 0);
+  const C = D.dec, P = C.row, mine = H(D.seed, TAG.GROUND + 5, x, y, 0);
   piece_foot(D, e, x, y);
   P.fx[0] = C.foot.x;
   P.fy[0] = C.foot.y;

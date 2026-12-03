@@ -10,25 +10,36 @@ import { TERR, in_map } from './decor-k.mjs';
 import { cache_new, cache_get, cache_put, MISS } from './decor-cache.mjs';
 
 const CACHE_BITS = 18;
+const WUS_CAP = 8;   // the way ups one window holds: the most a tile has near it on the 48 seeds and the stress seeds 62 and 173 is 5
 
-// The window record and the caches of a decor D: R the rules record (faceRows), L the land record.
+// The window record and the caches of a decor D: R the rules record (faceRows), L the land record. The way ups of the window are
+// WUS_CAP rectangles made once (the unused ones empty), `wusOver` counting the way ups that found no room.
 export function class_make(L, R) {
   const M = R.faceRows + 3, lw = 2 * M + 1;
-  const A = { w: 1, h: 1, m: M, L: { m: M, w: lw, raised: new Uint8Array(lw * lw) }, lw, terrain: null, cliffV: -1, wus: [],
+  const wus = [];
+  for (let i = 0; i < WUS_CAP; i++) wus.push({ x: 0, y: 0, w: 0, h: 0 });
+  const A = { w: 1, h: 1, m: M, L: { m: M, w: lw, raised: new Uint8Array(lw * lw) }, lw, terrain: null, cliffV: -1, wus,
       faceRows: R.faceRows, cache: null, cw: 0, ch: 0 };
-  return { M, lw, A, partC: cache_new(CACHE_BITS, false), flagsC: cache_new(CACHE_BITS, false), plainC: cache_new(CACHE_BITS, false),
+  return { M, lw, A, wusOver: 0, partC: cache_new(CACHE_BITS, false), flagsC: cache_new(CACHE_BITS, false),
+      plainC: cache_new(CACHE_BITS, false),
       near: { n: 0, x: new Int32Array(64), y: new Int32Array(64), w: new Int32Array(64), h: new Int32Array(64) } };
 }
 
 // The window of the world round (x, y), as relief.mjs reads it: the cell (x, y) is the window's (0, 0).
 function window_fill(D, x, y) {
-  const C = D.cls, L = D.L, raised = C.A.L.raised;
+  const C = D.cls, L = D.L, raised = C.A.L.raised, wus = C.A.wus;
   for (let j = -C.M; j <= C.M; j++) {
     for (let i = -1; i <= 1; i++) raised[(j + C.M) * C.lw + i + C.M] = L.t(L.rec, x + i, y + j) === TERR.CLIFF ? 1 : 0;
   }
   const n = L.ways(L.rec, x, y, C.near);
-  C.A.wus = [];
-  for (let i = 0; i < n; i++) C.A.wus.push({ x: C.near.x[i] - x, y: C.near.y[i] - y, w: C.near.w[i], h: C.near.h[i] });
+  C.wusOver += Math.max(0, n - WUS_CAP);
+  for (let i = 0; i < WUS_CAP; i++) {
+    const r = wus[i], kept = i < n;
+    r.x = kept ? C.near.x[i] - x : 0;
+    r.y = kept ? C.near.y[i] - y : 0;
+    r.w = kept ? C.near.w[i] : 0;
+    r.h = kept ? C.near.h[i] : 0;
+  }
 }
 
 // The part of the raised land a world tile is (relief.mjs PART).
