@@ -1,7 +1,7 @@
 {
  "long_lines": 1530,
  "complexity": {
-  "count": 67,
+  "count": 66,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -23,7 +23,6 @@
    "render/fx.mjs fx_expire",
    "render/fx.mjs pos_of",
    "render/ground.mjs ground_draw",
-   "render/veil.mjs eighth_apply_wx",
    "render/weather.mjs wl_set",
    "render/weather.mjs wl_sprite_table",
    "rules/call-next.mjs call_next_door",

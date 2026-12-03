@@ -155,16 +155,21 @@ function mask_at(m, ex, ey) {
   return v;
 }
 
-// One eighth of the view's picture (pixels px0..px1 by py0..py1, in picture pixels) under state mv: a pixel the cover says is far takes
+// Is the pixel (px, py), inside the eighth e, under the veil: its eighth is all far, or the cover table says so.
+function pixel_far(e, px, py) {
+  return e.mv === 511 || cover[e.mv * EIGHTH_CELLS + (py - e.ey * EIGHTH) * EIGHTH + (px - e.ex * EIGHTH)] !== 0;
+}
+
+// One eighth of the view's picture (the box e.x0..e.x1 by e.y0..e.y1, in picture pixels) under state e.mv: a pixel the cover says is far takes
 // dark[c] (or the night colour on a quarter of the matrix when dots is 1); the others, and a pixel of nothing, take the day's table lut
 // when there is one. The view holds the ground's own colours until here.
-function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
-  const base = mv * EIGHTH_CELLS;
-  for (let py = bounds[1]; py < bounds[3]; py++) {
-    for (let px = bounds[0]; px < bounds[2]; px++) {
-      const o = (py - cam_y) * VIEW_W + (px - cam_x);
+function eighth_apply(look, e) {
+  const { view, lut, dark, dots } = look;
+  for (let py = e.y0; py < e.y1; py++) {
+    for (let px = e.x0; px < e.x1; px++) {
+      const o = (py - look.cam_y) * VIEW_W + (px - look.cam_x);
       const c = view[o];
-      if (c === 0 || (mv !== 511 && cover[base + (py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] === 0)) {
+      if (c === 0 || !pixel_far(e, px, py)) {
         if (lut) view[o] = lut[c];
         continue;
       }
@@ -173,32 +178,41 @@ function eighth_apply(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots) {
   }
 }
 
-// The same with the weather's soft edges, per pixel (render/weather.mjs): a pixel the fog's edge takes is the fog table's colour and nothing else; one the storm band's edge takes is the storm table's colour
-// and, under the veil, the step over it (the dusk keeps its flat step: the reference's L === DUSK is the clock's level). The others as eighth_apply.
-function eighth_apply_wx(view, cam_x, cam_y, ex, ey, mv, bounds, lut, dark, dots, wl) {
-  const base = mv * EIGHTH_CELLS;
-  const dusk = dots === 0 ? 1 : 0;
-  for (let py = bounds[1]; py < bounds[3]; py++) {
-    const wob = wl.band !== 0 ? storm_wobble(py, wl.band_seed) : 0;
-    for (let px = bounds[0]; px < bounds[2]; px++) {
-      const o = (py - cam_y) * VIEW_W + (px - cam_x);
-      const c = view[o];
-      if (c === 0) continue;
-      if (wl.fog_on !== 0 && fog_hit(wl, px, py)) { view[o] = wl.fog[c]; continue; }
-      let hit = 0;
-      if (wl.band !== 0) {
-        const sx = px - cam_x;
-        hit = band_hit(wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx, wob, wl.dark_w, py, px) ? 1 : 0;
-      }
-      const far = mv === 511 || cover[base + (py - ey * EIGHTH) * EIGHTH + (px - ex * EIGHTH)] !== 0;
-      if (!far) { view[o] = hit ? wl.storm[c] : lut ? lut[c] : c; continue; }
-      if (dusk) view[o] = dark[c];
-      else view[o] = BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : hit ? wl.veil_storm[c] : dark[c];
+// Does the storm band's soft edge take pixel (px, py): the band's wobble of this row (look.wob) decides, from the side the band comes from.
+function pixel_storm(look, px, py) {
+  const wl = look.wl;
+  if (wl.band === 0) return 0;
+  const sx = px - look.cam_x;
+  return band_hit(wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx, look.wob, wl.dark_w, py, px) ? 1 : 0;
+}
+
+// The colour pixel (px, py) of colour c takes under the weather's soft edges and the veil (render/weather.mjs): a pixel the fog's edge takes is the
+// fog table's colour and nothing else; one the storm band's edge takes is the storm table's colour and, under the veil, the step over it (the dusk
+// keeps its flat step: the reference's L === DUSK is the clock's level). The others as eighth_apply.
+function pixel_wx(look, e, px, py, c) {
+  const wl = look.wl;
+  if (wl.fog_on !== 0 && fog_hit(wl, px, py)) return wl.fog[c];
+  const storm = pixel_storm(look, px, py);
+  if (!pixel_far(e, px, py)) return storm ? wl.storm[c] : look.lut ? look.lut[c] : c;
+  if (look.dots === 0) return look.dark[c];
+  if (BAYER4[(py & 3) * 4 + (px & 3)] < 4) return COLOUR_NIGHT;
+  return storm ? wl.veil_storm[c] : look.dark[c];
+}
+
+// The same with the weather's soft edges, per pixel.
+function eighth_apply_wx(look, e) {
+  const { view, wl } = look;
+  for (let py = e.y0; py < e.y1; py++) {
+    look.wob = wl.band !== 0 ? storm_wobble(py, wl.band_seed) : 0;
+    for (let px = e.x0; px < e.x1; px++) {
+      const o = (py - look.cam_y) * VIEW_W + (px - look.cam_x);
+      if (view[o] !== 0) view[o] = pixel_wx(look, e, px, py, view[o]);
     }
   }
 }
 
-const eighth_box = new Int32Array(4);   // the eighth being drawn: x0, y0, x1, y1 in picture pixels, cut to the view
+// The eighth being drawn: its place in the grid, its far state, and its box in picture pixels cut to the view.
+const eighth = { ex: 0, ey: 0, mv: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
 
 // Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it,
 // showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels (the ground past it is left as it is); lut: the day's
@@ -212,16 +226,19 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots,
   const ex1 = Math.min(ew - 1, Math.floor((cam_x + VIEW_W - 1) / EIGHTH));
   const ey0 = Math.max(0, Math.floor(cam_y / EIGHTH));
   const ey1 = Math.min(eh - 1, Math.floor((cam_y + VIEW_H - 1) / EIGHTH));
+  const look = { view, cam_x, cam_y, lut, dark, dots, wl, wob: 0 };
   for (let ey = ey0; ey <= ey1; ey++) {
     for (let ex = ex0; ex <= ex1; ex++) {
-      const mv = mask_at(m, ex + 4 * (TILE_OFF + at_x), ey + 4 * (TILE_OFF + at_y));
-      if (mv === 0 && lut === null && wl === null) continue;
-      eighth_box[0] = Math.max(ex * EIGHTH, cam_x);
-      eighth_box[1] = Math.max(ey * EIGHTH, cam_y);
-      eighth_box[2] = Math.min(ex * EIGHTH + EIGHTH, cam_x + VIEW_W);
-      eighth_box[3] = Math.min(ey * EIGHTH + EIGHTH, cam_y + VIEW_H);
-      if (wl !== null) eighth_apply_wx(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots, wl);
-      else eighth_apply(view, cam_x, cam_y, ex, ey, mv, eighth_box, lut, dark, dots);
+      eighth.mv = mask_at(m, ex + 4 * (TILE_OFF + at_x), ey + 4 * (TILE_OFF + at_y));
+      if (eighth.mv === 0 && lut === null && wl === null) continue;
+      eighth.ex = ex;
+      eighth.ey = ey;
+      eighth.x0 = Math.max(ex * EIGHTH, cam_x);
+      eighth.y0 = Math.max(ey * EIGHTH, cam_y);
+      eighth.x1 = Math.min(ex * EIGHTH + EIGHTH, cam_x + VIEW_W);
+      eighth.y1 = Math.min(ey * EIGHTH + EIGHTH, cam_y + VIEW_H);
+      if (wl !== null) eighth_apply_wx(look, eighth);
+      else eighth_apply(look, eighth);
     }
   }
 }
