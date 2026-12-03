@@ -1,5 +1,5 @@
-// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates, whether the Probe is dark and
-// where the pods that fell lie. Nothing here writes.
+// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates, whether the
+// Probe is dark and where the pods that fell lie. Nothing here writes.
 import { SCOPE_PLACE } from '../data/strike.mjs';
 
 // The tile of the place `cell` that a waiting strike is aimed at. A warned strike of the place first, else a stray aimed at his tile in it.

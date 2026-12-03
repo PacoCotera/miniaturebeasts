@@ -57,7 +57,7 @@ function middle_forms(st, land) {
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-  if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));   // a strike mark in front says what the read adds, before the place (the reference's act ctx)
+  if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));   // a strike mark says what its read adds, before the place
   return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
 }
 

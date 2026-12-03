@@ -1,4 +1,5 @@
-// The hold: what the explorer carries. Three supplies capped at CAP each, the pods in the case (HOLD_PODS on tier 1) and the satchel of samples (state/hold.mjs holds its writers and queries; no rule adds a sample yet: noting a habit is not built).
+// The hold: what the explorer carries. Three supplies capped at CAP each, the pods in the case (HOLD_PODS on tier 1) and the satchel of samples
+// (state/hold.mjs holds its writers and queries; no rule adds a sample yet: noting a habit is not built).
 // As the reference's addMat (tuning.mjs CAP) and habits.mjs sampleId.
 import { CAP, HOLD_PODS, ITEM_HABIT_WORD } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';

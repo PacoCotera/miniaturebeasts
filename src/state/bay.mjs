@@ -41,16 +41,17 @@ export function bay_new() {
     sample_id: new Uint32Array(BAY * SAMPLE_MAX),       // writer: bay_seal
     met_n: new Uint8Array(BAY),                         // writer: bay_seal. The species met on the walk, in the order met.
     met: new Uint8Array(BAY * KNOWN_MAX),               // writer: bay_seal
-    ev_n: new Uint8Array(BAY),                          // writer: state/restore-crate.mjs (a converted save's crates carry them; no rule seals any). The events the world turn at its end made (at most WEV_MAX).
-    ev_kind: new Uint8Array(BAY * WEV_MAX),             // writer: state/restore-crate.mjs (a converted save's crates carry them; no rule seals any). WEV_*.
-    ev_place: new Uint8Array(BAY * WEV_MAX),            // writer: state/restore-crate.mjs (a converted save's crates carry them; no rule seals any). A kind of land, 0 for none.
-    ev_who: new Int16Array(BAY * WEV_MAX).fill(-1),     // writer: state/restore-crate.mjs (a converted save's crates carry them; no rule seals any). A creature or mibi id, -1 for none.
-    ev_amt: new Int16Array(BAY * WEV_MAX),              // writer: state/restore-crate.mjs (a converted save's crates carry them; no rule seals any). A count or a code.
+    // The ev_* fields are written by state/restore-crate.mjs alone: a converted save's crates carry events, no rule seals any.
+    ev_n: new Uint8Array(BAY),                          // writer: restore-crate. The events the world turn at its end made (at most WEV_MAX).
+    ev_kind: new Uint8Array(BAY * WEV_MAX),             // writer: restore-crate. WEV_*.
+    ev_place: new Uint8Array(BAY * WEV_MAX),            // writer: restore-crate. A kind of land, 0 for none.
+    ev_who: new Int16Array(BAY * WEV_MAX).fill(-1),     // writer: restore-crate. A creature or mibi id, -1 for none.
+    ev_amt: new Int16Array(BAY * WEV_MAX),              // writer: restore-crate. A count or a code.
   };
 }
 
-// The hold goes into the next place of the Bay as one crate; returns its place. h: the hold (state/hold.mjs), t: the trip, num: the expedition's number, trip: which end of the day this is.
-// The crate holds no world-turn events: the rewrite's turn collects none (docs/differences.md), and a place of the Bay is empty until sealed (bay_take empties it).
+// The hold goes into the next place of the Bay as one crate; returns its place. h: the hold (state/hold.mjs), t: the trip, num: the expedition's number,
+// trip: which end of the day this is. The crate holds no world-turn events: the rewrite's turn collects none (docs/differences.md), and bay_take empties a place.
 export function bay_seal(b, h, t, num, trip, explored, of) {
   const at = b.n;
   b.num[at] = num;
@@ -166,8 +167,8 @@ function bay_seal_pod(b, h, to, from) {
 export function trip_new() {
   return {
     seed: 0,                                            // writer: trip_set_seed. The realm's seed (the genome seed and the sample id hash it).
-    turn: 0,                                            // writer: trip_day_turn, state/restore-crate.mjs (a save's value). The world turns the realm has made (the reference's S.turn).
-    camps: 0,                                           // writer: trip_day_turn, trip_camp, state/restore-crate.mjs. The ends made since the day began (the reference's S.day.camps).
+    turn: 0,                                            // writer: trip_day_turn, restore-crate. The world turns the realm has made (the reference's S.turn).
+    camps: 0,                                           // writer: trip_day_turn, trip_camp, restore-crate. The ends made since the day began (the reference's S.day.camps).
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear
     met: new Uint8Array(KNOWN_MAX),                     // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
   };

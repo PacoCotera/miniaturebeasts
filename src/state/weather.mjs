@@ -16,8 +16,8 @@ export function weather_new() {
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
-    kept: new Int16Array(MAP_CELLS),    // writer: weather_keep, weather_marks_clear, state/restore-weather.mjs. The cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm).
-    kept_n: 0,                      // writer: weather_keep, weather_marks_clear, state/restore-weather.mjs. How many of kept are in use.
+    kept: new Int16Array(MAP_CELLS),    // writer: weather_keep, weather_marks_clear, restore-weather. The cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm).
+    kept_n: 0,                      // writer: weather_keep, weather_marks_clear, restore-weather. How many of kept are in use.
     trip: 0,                        // writer: weather_trip_set, weather_clear. 1 once the band was over the Probe on an action.
     had: 0,                         // writer: weather_band_set, weather_clear. 1 when the expedition set out with a band.
     anchor: -1,                     // writer: weather_set_anchor. The cell the last expedition ended on, -1 before any.

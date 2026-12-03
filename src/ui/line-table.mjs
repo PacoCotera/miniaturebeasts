@@ -81,7 +81,7 @@ CHECK_TEXT[CHECK_FACE_POD] = WORD_FACE_POD;   // "Turn <way>" and "Way back: <wa
 
 CHECK_TEXT[CHECK_TAKE_CHARGE] = WORD_CHECK_TAKE_CHARGE;
 CHECK_TEXT[CHECK_TAKE_DEW] = WORD_CHECK_TAKE_DEW;
-CHECK_TEXT[CHECK_READ_MARK] = WORD_CHECK_READ_MARK;   // its context is the Data it adds (status check_a): ui/lines.mjs middle_forms puts ui/pieces-lines.mjs pieces_mark_ctx first
+CHECK_TEXT[CHECK_READ_MARK] = WORD_CHECK_READ_MARK;   // its context, the Data it adds, leads the middle (lines.mjs)
 CHECK_TEXT[CHECK_MARK_FULL] = WORD_MARK_FULL;
 CHECK_TEXT[CHECK_TAKE_TUFT] = WORD_CHECK_TAKE_TUFT;
 CHECK_TEXT[CHECK_PRESS_STONE] = WORD_CHECK_PRESS_STONE;

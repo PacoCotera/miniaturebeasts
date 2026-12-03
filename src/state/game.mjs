@@ -103,7 +103,7 @@ function map_new() {
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
-    range: 0,                     // writer: game_set_out, state/restore.mjs (a save's value). The Probe's range in cells (ex.range); read through game_range.
+    range: 0,                     // writer: game_set_out, restore. The Probe's range in cells (ex.range); read through game_range.
     named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the reach names (ex.reach with reachWaterIn)
     named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the reach is known.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.

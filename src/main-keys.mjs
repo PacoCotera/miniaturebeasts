@@ -104,8 +104,8 @@ function case_press(game, land, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, land, action);
 }
 
-// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met opens her page over the Log, which
-// stays open under it: ← from her page (faces_press) is the Log again, with its day and mark as they were.
+// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met opens her page over the
+// Log, which stays open under it: ← from her page (faces_press) is the Log again, with its day and mark as they were.
 function log_press(game, land, action) {
   const out = log_key(game, land, action);
   if (out === LOG_BACK) log_close();
