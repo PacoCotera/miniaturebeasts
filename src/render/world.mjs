@@ -50,12 +50,6 @@ export function world_new() {
   };
 }
 
-export function world_make(place, set) {
-  const w = world_new();
-  world_fill(w, place, set);
-  return w;
-}
-
 // The place's props that stand on its grid, in the order of their feet's y, then the place's own order.
 function props_fill(w, place) {
   w.prop_n = 0;

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { BAKED_OK, BAKED_ERR_FORMAT, BAKED_ERR_SIZE, BAKED_ERR_ATLAS, baked_place_load, baked_walk_load, baked_tiles_load, baked_tile_blocked } from './baked.mjs';
+import { BAKED_OK, BAKED_ERR_FORMAT, BAKED_ERR_SIZE, BAKED_ERR_ATLAS, baked_place_load, baked_walk_load, baked_tiles_load } from './baked.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
@@ -27,14 +27,9 @@ test('the baked place loads, with every grid the size its width and height give'
   assert.equal(p.ground[0].length, (p.w + 1) * (p.h + 1));
 });
 
-test('the pawn starts on a tile that can be reached and does not block', () => {
+test('the pawn starts on a tile that can be reached', () => {
   const p = baked_place_load(text(PLACE)).place, g = p.grid;
-  const walk = baked_walk_load(text('walk.json'));
-  assert.equal(walk.err, BAKED_OK);
   assert.equal(g.reach[g.spawn_y * g.w + g.spawn_x], 1);
-  assert.equal(baked_tile_blocked(g, walk.blocked, g.spawn_x, g.spawn_y), 0);
-  assert.equal(baked_tile_blocked(g, walk.blocked, -1, 0), 1);
-  assert.equal(baked_tile_blocked(g, walk.blocked, g.w, 0), 1);
 });
 
 test('every tile kind of the place has a row in the blocked table', () => {

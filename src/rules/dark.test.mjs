@@ -11,7 +11,7 @@ import { ACT_CALL, ACT_UP, ACT_CONFIRM, CHECK_POD, CHECK_STILL, CHECK_TAKE_CHARG
 import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { HOW_GROUND } from '../data/hold.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
-import { strike_dark, strike_cost_pods, strike_cost_mat, strike_skull_at } from '../state/read-strike.mjs';
+import { strike_dark, strike_skull_at } from '../state/read-strike.mjs';
 import { game_set_phase } from '../state/game.mjs';
 import { press_action } from './press.mjs';
 import { game_act } from '../state/creature.mjs';
@@ -51,8 +51,8 @@ test('the last plate gone: the pods fall on free tiles drawn from the stream of 
   const lv = field();
   dark_check(g, lv, 0);
   assert.equal(strike_dark(g.strike), 1);
-  assert.equal(strike_cost_pods(g.strike), 2);
-  assert.deepEqual([strike_cost_mat(g.strike, 0), strike_cost_mat(g.strike, 1), strike_cost_mat(g.strike, 2)], [3, 0, 2]);
+  assert.equal(g.strike.dark_pods, 2);
+  assert.deepEqual([g.strike.dark_mat[0], g.strike.dark_mat[1], g.strike.dark_mat[2]], [3, 0, 2]);
   assert.equal(g.hold.pod_n, 0);
   assert.deepEqual([g.hold.mat[0], g.hold.mat[1], g.hold.mat[2]], [0, 0, 0]);
   assert.equal(strike_skull_at(g.strike, CELL), 1);
@@ -105,7 +105,7 @@ test('on the map the pods fall in the place of his cell; the samples stay until 
   g.hold.pod_n = 0;
   hold_sample_put(g.hold, 1, 4, 99);
   dark_check(g, field(), 1);
-  assert.equal(strike_cost_pods(g.strike), 0);
+  assert.equal(g.strike.dark_pods, 0);
   assert.equal(strike_skull_at(g.strike, CELL), 0);
   assert.equal(g.hold.sample_n, 1);
   assert.equal(g.msg_kind, MSG_DARK_GOES);   // the reach view has no notes: the line is set
@@ -162,7 +162,7 @@ test('the cradle mends the plates mid-expedition: a dark Probe lights again, the
   dark_relight(g);
   assert.equal(strike_dark(g.strike), 0);
   assert.equal(game_here(g).pod.n, 2);
-  assert.equal(strike_cost_pods(g.strike), 2);
+  assert.equal(g.strike.dark_pods, 2);
 });
 
 test('a save that opens on an expedition with no plates goes dark as it opens; a start map or a game never set out does not', () => {

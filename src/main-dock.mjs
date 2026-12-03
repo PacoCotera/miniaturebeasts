@@ -31,10 +31,6 @@ export function link_open() {
   return link.ad.keys.save(link.ad.id);
 }
 
-export function link_id() {
-  return link.ad.id;
-}
-
 // The line the page says about the dock beside the screen ('' when all is well).
 export function link_note() {
   return link.note;

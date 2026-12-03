@@ -64,8 +64,3 @@ export function lines_message(st, land) {
   const compose = MSG_COMPOSE[st.msg_kind];
   return compose === null ? MSG_TEXT[st.msg_kind] : compose(st, land);
 }
-
-// For the labels still set in LVGL's built-in pixel font (the Case's numbers), which draws plain ASCII: the middle dot of the editor's words is drawn as a hyphen between spaces.
-export function lines_ascii(text) {
-  return text.replace(/ · /g, ' - ').replace(/·/g, '-').replace(/▶|▼|▲|◀/g, '').replace(/’/g, '\'');
-}

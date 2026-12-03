@@ -3,7 +3,7 @@
 import { PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  PHASE_SEALED, END_NIGHT, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, TALLY_MS, GROUND_TIER,
+  PHASE_SEALED, END_NIGHT, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, GROUND_TIER,
 } from '../data/end.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { HOW_NIGHT } from '../data/night.mjs';
@@ -32,10 +32,6 @@ export function end_far(g) {
   const dy = ((g.start_cell / MAP_W) | 0) - ((g.cell / MAP_W) | 0);
   if (g.phase === PHASE_PLACE) game_set_msg(g, MSG_END_FAR, idle_way_of(dx, dy), 0);
   else game_set_msg(g, MSG_END_FAR, 0, (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy));
-}
-
-export function end_tally_done(e) {
-  return e >= TALLY_MS ? 1 : 0;
 }
 
 // The reach of the walk and how much of it is explored (the reference's reachCounts: found and total): the cells within range of the start, a place explored once he has been in it and seen most of it.

@@ -60,8 +60,3 @@ export function scan_keys(sc, prefix, obj, taken) {
 export function scan_elems(sc, prefix, list, taken) {
   for (let i = 0; i < list.length; i++) if (list[i] !== null && typeof list[i] === 'object') scan_keys(sc, prefix, list[i], taken);
 }
-
-// The same over an object whose values are objects (keyed by cell or id).
-export function scan_group(sc, prefix, group, taken) {
-  scan_elems(sc, prefix, Object.values(group), taken);
-}

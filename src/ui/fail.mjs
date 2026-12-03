@@ -64,10 +64,6 @@ export function fail_load(lead, why, build) {
   show();
 }
 
-export function fail_is_on() {
-  return fail.kind >= 0 ? 1 : 0;
-}
-
 // The screen is done with (a new world starts).
 export function fail_close() {
   fail.kind = -1;

@@ -71,9 +71,3 @@ export function baked_tiles_load(rec, atlas, sprite_atlas) {
     atlas: atlas, sprite_atlas: sprite_atlas };
   return out;
 }
-
-// Is the step onto grid tile (x, y) blocked by its kind? Off the grid counts as blocked. (The set pieces and who stands there are the walk rules' own.)
-export function baked_tile_blocked(grid, blocked, x, y) {
-  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 1;
-  return blocked[grid.tiles[y * grid.w + x]];
-}

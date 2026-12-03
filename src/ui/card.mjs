@@ -22,10 +22,6 @@ export function card_is_up() {
   return st.up !== CARD_NONE ? 1 : 0;
 }
 
-export function card_kind() {
-  return st.up;
-}
-
 // A card comes up (the stills' own way in, and card_note's).
 export function card_raise(kind) {
   st.up = kind;
