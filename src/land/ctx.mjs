@@ -31,6 +31,7 @@ import { land_trails_arrays, land_trails_make } from './ctx-trails.mjs';
 import { land_streams_arrays, land_streams_make } from './streams.mjs';
 import { land_cell_arrays } from './cell.mjs';
 import { land_plan_arrays } from './plan.mjs';
+import { land_sector_arrays } from './sector.mjs';
 import {
   CHUNK_SLOTS, SEC_SLOTS, CELL_SLOTS, NOISE_FOREST, NOISE_WET, NOISE_ROCK, NOISE_SCRUB, NOISE_TRAIL, NOISE_FLOOR, NOISE_DRY, NOISE_CHAN,
   NOISE_GAP, NOISE_MIX_TAG,
@@ -52,6 +53,7 @@ export function land_ctx_new(rule, tone) {
   land_streams_arrays(C);
   land_cell_arrays(C);
   land_plan_arrays(C);
+  land_sector_arrays(C);
   return C;
 }
 
