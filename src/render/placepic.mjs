@@ -1,0 +1,50 @@
+// The one drawer of a place's picture, a view-sized piece at a time (the peek's, and the map baker's): the ground apart from the props and crowns, each at 48 px a tile as the walk draws them, in the day's clear
+// light. The picture a chunk cuts is the place's own, from the grid's corner on: the apron is skipped by the caller (APRON * TILE). A prop or crown is drawn whole where the tile under its anchor is lifted, the
+// ground whatever is lifted: what the veil hides of the ground is the caller's own mask. No creature, fruit, stone or pod is drawn here: those are state. Our own blitter, no LVGL call.
+import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
+import { ground_draw } from './ground.mjs';
+import { blit_rle } from './blit.mjs';
+import { world_new, world_fill } from './world.mjs';
+
+// The record a place is cut from, made once: the ground and the sprite chunk (VIEW_W x VIEW_H palette numbers each, 0 where nothing is drawn) and the place's props and crowns listed.
+export function placepic_new() {
+  return { ground: new Uint8Array(VIEW_W * VIEW_H), sprites: new Uint8Array(VIEW_W * VIEW_H), things: world_new() };
+}
+
+// The place whose chunks are cut next: its props and crowns are listed.
+export function placepic_begin(pp, place, set) {
+  world_fill(pp.things, place, set);
+}
+
+// One sprite of the tile set on the sprite chunk at (cx, cy), its anchor on (x, y) of the place's picture; no light and no cut disc.
+function chunk_sprite(pp, set, kind, x, y, cx, cy) {
+  const s = set.sprites[kind];
+  blit_rle(pp.sprites, VIEW_W, VIEW_H, cx, cy, x - s.anchor48[0], y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, null, null);
+}
+
+// Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.
+function point_lifted(lv, lifted, x, y) {
+  const tx = Math.min(lv.grid.w - 1, Math.max(0, Math.floor(x / TILE) - APRON));
+  const ty = Math.min(lv.grid.h - 1, Math.max(0, Math.floor(y / TILE) - APRON));
+  return lifted(tx, ty);
+}
+
+// The props and crowns that stand on a lifted tile, drawn whole on the sprite chunk at (cx, cy).
+function chunk_things(pp, lv, set, lifted, cx, cy) {
+  const w = pp.things;
+  pp.sprites.fill(0);
+  for (let n = 0; n < w.prop_n; n++) {
+    const k = w.prop_order[n];
+    if (point_lifted(lv, lifted, w.prop_x[k], w.prop_y[k])) chunk_sprite(pp, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cx, cy);
+  }
+  for (let i = 0; i < w.crown_n; i++) {
+    if (point_lifted(lv, lifted, w.crown_x[i], w.crown_y[i])) chunk_sprite(pp, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cx, cy);
+  }
+}
+
+// Cuts the VIEW_W x VIEW_H piece of the place whose corner is (cx, cy) of its picture (placepic_begin has listed the place's things): pp.ground has the ground, pp.sprites the props and crowns that
+// stand where lifted(tx, ty) is 1. place: from baked_place_load, lv: its level, set: the tile set.
+export function placepic_cut(pp, place, lv, set, lifted, cx, cy) {
+  ground_draw(pp.ground, place, lv, set, cx, cy);
+  chunk_things(pp, lv, set, lifted, cx, cy);
+}

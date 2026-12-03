@@ -9,18 +9,14 @@ import {
 import { LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { ground_draw } from './ground.mjs';
-import { blit_rle } from './blit.mjs';
-import { world_new, world_fill } from './world.mjs';
+import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
 import { world_slot } from '../state/world.mjs';
 import { veil_new, veil_make, veil_far_small } from './veil.mjs';
 import { peekedge_draw } from './peekedge.mjs';
 
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
-const chunk = new Uint8Array(VIEW_W * VIEW_H);    // one view-sized cut of a place's ground at full size
-const spr = new Uint8Array(VIEW_W * VIEW_H);      // its props and crowns, 0 where there are none
-const scratch = world_new();                      // the place being cut, its props and crowns listed
+const pp = placepic_new();                        // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
 const mask = veil_new(WIN * PLACE_MAX_W, WIN * PLACE_MAX_H);   // the window's veil: one mask over the nine places
 const far = new Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H);
 const slots = new Int16Array(WIN * WIN);          // the world's slot of each place of the window (row by row), -1 where none is drawn
@@ -93,32 +89,9 @@ function window_veil(g, held) {
   veil_make(mask, far, row, WIN * h);
 }
 
-// One sprite of the tile set on the sprite chunk at (cx, cy), its anchor on (x, y) of the place's picture; no light and no cut disc.
-function chunk_sprite(set, kind, x, y, cx, cy) {
-  const s = set.sprites[kind];
-  blit_rle(spr, VIEW_W, VIEW_H, cx, cy, x - s.anchor48[0], y - s.anchor48[1], set.sprite_atlas, s.frames48[0], s.w48, s.h48, null, null);
-}
-
-// Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.
-function point_lifted(x, y) {
-  const w = cur.lv.grid.w;
-  const h = cur.lv.grid.h;
-  const tx = Math.min(w - 1, Math.max(0, Math.floor(x / TILE) - APRON));
-  const ty = Math.min(h - 1, Math.max(0, Math.floor(y / TILE) - APRON));
-  return tile_lifted(cur.g, cur.cell, tx, ty);
-}
-
-// The props and crowns of the place being cut that stand on a lifted tile, drawn whole on the sprite chunk at (cx, cy).
-function chunk_things(set, cx, cy) {
-  const w = scratch;
-  spr.fill(0);
-  for (let n = 0; n < w.prop_n; n++) {
-    const k = w.prop_order[n];
-    if (point_lifted(w.prop_x[k], w.prop_y[k])) chunk_sprite(set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cx, cy);
-  }
-  for (let i = 0; i < w.crown_n; i++) {
-    if (point_lifted(w.crown_x[i], w.crown_y[i])) chunk_sprite(set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cx, cy);
-  }
+// Is tile (x, y) of the place being cut lifted? The props and crowns of the picture stand only on lifted tiles.
+function cur_lifted(x, y) {
+  return tile_lifted(cur.g, cur.cell, x, y);
 }
 
 // The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws the place at 2 Tp px a tile and keeps the second pixel of every two: that
@@ -136,9 +109,9 @@ function chunk_copy(view, o, cx, cy) {
     for (let i = o.i0; i < o.i1; i++) {
       const u = source_at(i, o.Tp) - cx;
       if (u < 0 || u >= VIEW_W) continue;
-      let c = spr[v * VIEW_W + u];
+      let c = pp.sprites[v * VIEW_W + u];
       if (c === 0) {
-        c = chunk[v * VIEW_W + u];
+        c = pp.ground[v * VIEW_W + u];
         if (c === 0 || veil_far_small(mask, o.Tp, o.wu + i, o.wv + j) === 1) continue;
       }
       view[(o.y + j) * VIEW_W + o.x + i] = c;
@@ -156,13 +129,12 @@ function place_peek(view, set, g, place, lv, cell, x, y, Tp, k) {
   cur.g = g;
   cur.lv = lv;
   cur.cell = cell;
-  world_fill(scratch, place, set);
+  placepic_begin(pp, place, set);
   const px1 = source_at(o.i1 - 1, Tp);
   const py1 = source_at(o.j1 - 1, Tp);
   for (let cy = source_at(o.j0, Tp); cy <= py1; cy += VIEW_H) {
     for (let cx = source_at(o.i0, Tp); cx <= px1; cx += VIEW_W) {
-      ground_draw(chunk, place, lv, set, cx, cy);
-      chunk_things(set, cx, cy);
+      placepic_cut(pp, place, lv, set, cur_lifted, cx, cy);
       chunk_copy(view, o, cx, cy);
     }
   }
