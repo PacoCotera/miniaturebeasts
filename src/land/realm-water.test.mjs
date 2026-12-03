@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { water_new, water_pulls, water_scores, water_thresholds, water_mark, water_calibrate, water_ground, water_ponds, water_fords } from './realm-water.mjs';
 import { NR, RW } from './realm-k.mjs';
+import { blend_apply } from './realm-fields-spine.mjs';
 import { slot_cells, realm_jit } from './realm-level-slot.mjs';
 import { L_MEADOW, L_POND, L_ROCK, L_WOOD, L_WATER } from './realm-level-k.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
@@ -164,4 +165,63 @@ test('a lone water cell on the realm\'s edge is no ford: one bank is off the rea
   const ford = new Uint8Array(NR);
   water_fords(3, land, ford);
   assert.equal(ford[0], 0);
+});
+
+// The ties below are the reference's (>=, <, >= at an equal pair of doubles): no seed's noise makes one, so a made case does.
+
+test('a water cell whose river ratio equals its lake ratio is a river', () => {
+  const w = water_new();
+  water_pulls(w, 5, TRIES0, MIXED);
+  const raw = { acc: new Float64Array(NR), Z: new Float64Array(NR), E: new Float64Array(NR), M: new Float64Array(NR) };
+  raw.acc[0] = 50;
+  raw.Z[0] = 0.12;
+  water_scores(w, raw);
+  assert.equal(w.score[0], 0.5);
+  assert.equal(w.kind[0], 1);
+});
+
+test('wood takes a dry cell whose wildness equals the blended wood threshold, rock one whose rockiness equals the rock one', () => {
+  const w = water_new();
+  w.wt_s.fill(0.5);
+  w.rt_s.fill(0.25);
+  const wood = new Float64Array(NR);
+  const rock = new Float64Array(NR);
+  blend_apply(w.bl, w.wt_s, wood);
+  blend_apply(w.bl, w.rt_s, rock);
+  const F = new Float64Array(NR).fill(-1);
+  const K = new Float64Array(NR).fill(-1);
+  F[0] = wood[0];
+  K[1] = rock[1];
+  const land = new Uint8Array(NR);
+  water_ground(w, F, K, land);
+  assert.equal(land[0], L_WOOD);
+  assert.equal(land[1], L_ROCK);
+  assert.equal(land[2], L_MEADOW);
+});
+
+test('meadow beside water whose moisture equals the blended pond rule is pond edge', () => {
+  const w = water_new();
+  w.pondc.fill(0.38);
+  const land = new Uint8Array(NR);
+  land[10 * RW + 10] = L_WATER;
+  land[10 * RW + 11] = L_MEADOW;
+  const M = new Float64Array(NR);
+  M[10 * RW + 11] = 0.38;
+  water_ponds(w, M, land);
+  assert.equal(land[10 * RW + 11], L_POND);
+});
+
+test('a slot with three dry cells takes at most two as wood: the count is clamped to one less than the dry cells', () => {
+  const w = water_new();
+  const F = new Float64Array(NR);
+  const K = new Float64Array(NR);
+  const cells = new Int32Array(320);
+  slot_cells(0, cells);
+  const land = new Uint8Array(NR).fill(L_WATER);
+  for (let i = 0; i < 3; i++) {
+    land[cells[i]] = L_MEADOW;
+    F[cells[i]] = 0.9 - i * 0.2;
+  }
+  water_calibrate(w, F, K, land, MIXED);
+  assert.equal(w.wt_s[0], (F[cells[1]] + F[cells[2]]) / 2);
 });
