@@ -32,8 +32,8 @@ test('the build tag says local where the page has no build', () => {
 });
 
 test('the detail line: the part, why and the build, wrapped into two lines and the build kept whole', () => {
-  const out = break_lines('tile set', 'Failed to fetch ninja-test.json', null, small_w, 420);
-  assert.deepEqual(out, ['tile set · Failed to fetch ninja-test.json · build local']);
+  const out = break_lines('tile set', 'Failed to fetch tiles.pack', null, small_w, 420);
+  assert.deepEqual(out, ['tile set · Failed to fetch tiles.pack · build local']);
   const long = break_lines('part', 'x'.repeat(300), { short: 'abc1234' }, small_w, 420);
   assert.ok(long.length <= 2);
   assert.ok(long[long.length - 1].endsWith('build abc1234'));

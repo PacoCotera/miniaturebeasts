@@ -1,6 +1,6 @@
 # The art files as bytes: one pack format, one reader
 
-Architect's decision, 2026-12-03 (rewrite-architect-12), with `docs/place-format-2.md`, for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job". Read at main `1a134fd`. **Decided, not built.** The job is `rewrite-art-bin-1`; it changes this page in the commit that builds it.
+Architect's decision, 2026-12-03 (rewrite-architect-12), with `docs/place-format-2.md`, for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job". Read at main `1a134fd`. **Built** in `rewrite-art-bin-1`: the format `ca62371`, `40788a3`; the entry numbers, `tools/art-pack.mjs` and the fifteen packs `5df5a7c`; the new loaders beside the old `dfa578f`; the game on the packs, the JSON loaders deleted `80568f0`; the tile set and the walk table on the pack's tables `899a6e5`; the page's staging and this page, the commit after it. The tables below are the files as they were when it was decided; the packs are in `baked/pack/` (`<family>.pack`, names in `data/pack-file.mjs`), and `node tools/art-pack.mjs --check` is the standing check that each pack is what the bakers' JSON makes.
 
 The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file is JSON, each with its own loader that checks it field by field (5 of the 30 most complex functions of the code), and `main-load.mjs` repeats "load, compare, throw" fourteen times. On the device that is a JSON parser in flash, or fifteen formats.
 

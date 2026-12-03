@@ -133,7 +133,7 @@ export function load_part_name(fail) {
 }
 
 // The parts every game shares, in the order they are read; a row's place is its part's number (data/load.mjs).
-// files: the names under baked/ (a .json is parsed, any other is bytes); parse(contents, loaded) is the reader in store/ and answers {
+// files: the names under baked/ (the packs, fetched as bytes); parse(contents, loaded) is the reader in store/ and answers {
 // err, ... }; take(made, loaded, scene) puts what it made in the records.
 export const LOAD_TABLE = [];
 
@@ -239,7 +239,7 @@ LOAD_TABLE[LOAD_PART_PROBE_ART] = {   // the menus' icons join the hold's art, w
 
 async function files_read(names) {
   const out = [];
-  for (const name of names) out.push(name.endsWith('.json') ? await platform_fetch_json(BAKED + name) : await platform_fetch(BAKED + name));
+  for (const name of names) out.push(await platform_fetch(BAKED + name));
   return out;
 }
 

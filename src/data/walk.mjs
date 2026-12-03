@@ -119,7 +119,7 @@ export const COLOUR_AMBER = 40;
 export const COLOUR_NIGHT = 2;
 export const BUSH_SORT = 1;           // a bush sorts among the props 1 px below its tile's top
 
-// Tile kinds the block words need (the reference's T, baked/walk.json), and grid.press values.
+// Tile kinds the block words need (the reference's T, the walk table of baked/pack/tiles.pack), and grid.press values.
 export const T_TALL = 1;
 export const T_SAND = 4;
 export const T_WATER = 5;

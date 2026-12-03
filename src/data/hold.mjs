@@ -53,7 +53,7 @@ export const POD_DV = 2;       // the version of a pod's genome the reference wr
 // A sample's habit, by its item: the word the reference hashes into the sample's id (habits.mjs SAMPLE: a whisker is the calm habit's, a claw the sleep habit's; a tuft is the shake habit's, which leaves none yet).
 export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
 
-// The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one entry a tile kind of baked/walk.json.
+// The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one entry a tile kind of the walk table (baked/pack/tiles.pack).
 export const NOSTAND = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1];
 
 // What is "left to take in sight" is counted by kind, in the order the reference lists them (LEFT_WORDS: pod, charge, warm, dew, tuft, strike, slab, fruit, slabU). The Call's list and the bottom line's nearest

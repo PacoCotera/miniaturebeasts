@@ -9,16 +9,16 @@ Format 2 (a place as bytes, decided 2026-12-03 and not built yet) is `docs/place
 | File | What |
 | --- | --- |
 | `places/<id>.json` | One baked place. `<id>` is the reference's (`g7-<X>-<Y>`, the cell's world position). |
-| `tiles/ninja-test.json` | The tile set's tables: palette (208 colours as 0xRRGGBB), light tables, tiles (frames, frame time), pairs, sprites, cycles. |
-| `tiles/ninja-test.atlas48.bin` | The 48 px tile frames, one byte a pixel (an index into the palette), 2304 bytes a frame, back to back. |
-| `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), run-length coded: each row is records of (skip, n, n palette numbers) ended by (0, 0), and a frame's start is its `frames48` offset (`src/render/blit.mjs` `blit_rle`). |
+| `pack/tiles.pack` | The tile set and the walk table as bytes (`docs/art-format.md`; read by `src/store/tiles.mjs`): the palette, the two atlases (the 48 px tile frames, one byte a pixel, 2304 bytes a frame; the sprite frames, run-length coded: each row is records of (skip, n, n palette numbers) ended by (0, 0), see `src/render/blit.mjs` `blit_rle`), a table for each thing the game reads of a sprite, where each tile's frame is, the two light tables, and which tile kinds block a step. Made by `node tools/art-pack.mjs` from the three files below, which stay in git as the source. |
+| `pack/<family>.pack` | The other art, one pack a family (`src/data/pack-file.mjs`), made by `node tools/art-pack.mjs` from the bakers' JSON named below. |
+| `tiles/ninja-test.json`, `.atlas48.bin`, `.sprites48.bin` | Source of `pack/tiles.pack`: the tile set's tables (palette, light tables, tiles, pairs, sprites, cycles) and its two atlases; `tools/bake-place.mjs` writes them and the land maker reads them. The game does not. |
 | `land-rules/map-shrink.json` | The shrink's rules for the map's 3, 2 and 1 px (props win a block at 25 % cover; colours kept at a share). Read by `src/land/map-shrink.mjs`; changing it changes `map.bin`. |
 | `map-art.json` | The map's own pictures (the flag), from the signed files by `tools/bake-map-art.mjs`; read by `src/store/mapart.mjs`. |
-| `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
+| `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). Source of the walk table in `pack/tiles.pack`. |
 | `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
 | `pieces-art.json` | The stone family's pictures, from the reference's signed files (art/stone, art/props) by `parity/bake-pieces-art.mjs`: the small stone (a, b) and the tall one in plain, charged and warm, the stone's ground shadow with the tables that blend it over the ground, the dew cups, the strike marks with the glass shard and the tuft, as palette numbers of `walk-art.json`; `sources` lists the hash of each source file. Read by `store/piecesart.mjs`, drawn by `render/pieces.mjs`. |
 
-Written by `tools/bake-place.mjs`; read by `src/store/baked.mjs`. Every file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
+Written by `tools/bake-place.mjs`; the places are read by `src/store/baked.mjs`. Every JSON file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
 
 ## A place file
 
@@ -30,14 +30,14 @@ One top-level key to a line.
 - `place`: what the `.mbplace` holds, as the reference's reader returns it. 26 x 30 tiles (`w`, `h`: 24 x 28 and a one-tile apron):
   - `terrain` (w*h bytes, the terrain kind of each tile), `ground` (3 layers of (w+1)*(h+1) tile indexes into the tile set; 65535 is empty), `decals`, `props`, `canopy` (each `{kind, x, y, sortY}`; a decal's `kind` is a tile index, a prop's a sprite index; `x`, `y` in pixels of the 48 px grid as the reference stores them),
   - `blockMask`, `rimSteps` (w*h), `top`, `heart`, `clues`, `finds`, `landmarks`, `openings` (the edge gaps), `spawns` (where the wild ones live), and the hold's outputs (`groundAt`, `pieces`, `shelter`, `strikes`, `signs`, `traces`, `stamps`, `banks`, `holdLandmark`, `seed`, `cell`).
-- `grid`: the walk grid, 24 x 28, the layout the live game lays from those bytes with a plain player (nothing shut, no creature in the way): `tiles` (the tile kind of each tile, an index into `walk.json` `T`), `reach` (1 where the pawn can get from the spawn), `clear`, `terr`, `shelter`, `press`, `steep`, `rimSteps`, `compId` (all w*h bytes), `mainComp`, `compOfSide`, `spawnPt`, `openings`, `spawns`, `feats` (the set pieces: `b` bush or tree, `k` stone), `stamps`, `strikes`, `signs`, `traces`, `findSlots`, `podSlots`.
+- `grid`: the walk grid, 24 x 28, the layout the live game lays from those bytes with a plain player (nothing shut, no creature in the way): `tiles` (the tile kind of each tile, an index into the walk table, `walk.json` `T`), `reach` (1 where the pawn can get from the spawn), `clear`, `terr`, `shelter`, `press`, `steep`, `rimSteps`, `compId` (all w*h bytes), `mainComp`, `compOfSide`, `spawnPt`, `openings`, `spawns`, `feats` (the set pieces: `b` bush or tree, `k` stone), `stamps`, `strikes`, `signs`, `traces`, `findSlots`, `podSlots`.
 
 - `grid.fits` (land `f901589-2`, rewrite-d2-bake-1; the decision is `docs/layout-fit.md`): the layout fitted to the sides shut at play time. The reference lays a place against its shut sides (`index.html` `layout()`: `layout7In(..., side => crossReason(...))`), which moves set pieces and bushes off the two-tile band along a shut side that has a way in. `fits` is `{ by, list }`:
   - `by`: sixteen numbers indexed by the set of shut sides as bits (N 1, S 2, W 4, E 8). `by[0]` is 0, and 0 means the grid's own lists (nothing shut). A number `n` above 0 means `list[n - 1]`.
   - `list`: the distinct fits of this place, each `{ feats, findSlots, podSlots, strikes }`, whole: the only four grid keys that ever differ. A set that changes nothing is 0. A set holding a side with no way in counts as the set without it.
   - Each fit is the reference's own `layout7` run from freshly read `.mbplace` bytes with `shut = side => the set holds it`; the bake fails a place where any other grid key differs between sets.
 
-A step onto a tile is free when `reach` is 1, `walk.json` `T_BLOCK[tiles[i]]` is 0 and no set piece or creature stands there. The set pieces and creatures are the walk rules' own business.
+A step onto a tile is free when `reach` is 1, the walk table's `blocked[tiles[i]]` (`T_BLOCK`) is 0 and no set piece or creature stands there. The set pieces and creatures are the walk rules' own business.
 
 What the page adds at play time and the file does not hold: each strike becomes a stone among the set pieces (kind `q`, `born` = minus the strike's `age`); the occupants; the seen tiles. These come from the state.
 

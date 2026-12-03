@@ -14,7 +14,9 @@ rm -rf "$out"
 mkdir -p "$out/src" "$out/baked"
 rsync -a --exclude '*.test.mjs' --exclude 'index.html' --exclude '/land' "$here/src/" "$out/src/"
 # baked/land/ (every cell of every seed, tools/bake-all.sh) is left out: tools/deploy.sh puts it on the host once, beside the releases, and each release links to it
-rsync -a --exclude '/land' "$here/baked/" "$out/baked/"
+# The art is staged as baked/pack/ (docs/art-format.md); the bakers' JSON, the atlases, the cards' files and the veil's cover stay in git as the source (tools/art-pack.mjs makes the packs from them) and are not staged.
+rsync -a --exclude '/land' --exclude '/tiles' --exclude '/cards' --exclude '/cards.json' --exclude '/walk.json' --exclude '/veil-cover.bin' \
+  --exclude '/*-art.json' --exclude '/day-strip.json' --exclude '/light.json' --exclude '/probe-icons.json' "$here/baked/" "$out/baked/"
 # The Station (step 9f, section 4.4 of the step-9 brief): the pin's Station as tools/stage-station.sh stages it (every stored key renamed mb- to mbrw-, the Caddy path pointed at nothing), laid at station/prototypes/
 # beside the page, so it is served at /rewrite/station/prototypes/station/ on the same origin; station/index.html only passes on to it. The tree is read from the stage tool's own folder, rebuilt each time.
 if [ "${STAGE_NO_STATION:-0}" != "1" ]; then
