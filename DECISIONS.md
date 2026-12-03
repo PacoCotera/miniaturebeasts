@@ -430,3 +430,17 @@ The whole of it is `docs/map.md`, with the entry for `docs/differences.md` that 
 4. **The whole land is 384 x 560 at 1 px**, so it scrolls 0 to 28 px in the 532 px view. He is drawn at the middle of his place, an 8 x 8 square, not on his tile.
 5. **The budget counts what `placepic_new`, `mapland_new` and `mapfile_new` make** (the scan had missed them): 6,048 bytes internal for the map's one place; the place drawer's two chunks and the file tables in PSRAM. The floor was raised for it.
 6. **Not mine, left as found:** `parity/compare-9e.mjs` fails with `names is not defined` at the base commit too; the budget has rows of `render/decals-small.mjs` and `peek.mjs` (rewrite-screens-pieces-1) that its floor does not hold.
+
+## A place and the art are read as bytes, never parsed (rewrite-architect-12, 2026-12-03)
+
+The lead, 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job: have an architect brief it now." The cause is `runs/rewrite-arch-review-1/final.md` 6.1 and 6.2. Decided, not built; the jobs build it in the order of `docs/place-format-2.md`.
+
+1. **A place is one flat record, format 2:** an 80-byte header and sections of fixed-width numbers, little-endian, no words. It holds what the game reads and nothing else: 14,619 bytes on average over the 48 seeds, against 61,620 as JSON.
+2. **A reader is a view.** It checks the header and hands out typed arrays over the file's own bytes; the C port sets pointers to the same bytes. Lists are stored a field at a time, as `state/` keeps them.
+3. **The numbers of a format are in `data/`, its writer in `land/`, its reader in `store/`,** as `map.bin` has them. The writer refuses what does not fit; it never clips.
+4. **A region is a directory over the same bytes,** with each place deflated: 0.99 to 1.23 MB of places, against 4.56 to 4.81 MB plain and the hardware desk's line of 4.0 MB. The place record itself is never packed tighter: the rules keep reading arrays of bytes.
+5. **All art is one format, the pack** (numbered pictures and tables), read by one reader. Pixels are raw, because each drawer draws straight from the file; rows would save about 0.9 MB of flash and cost RAM, which is what is short.
+6. **One version is read.** A reader refuses any other number; a change of format makes the land again and deletes the old reader in the same job.
+7. **The bakers' JSON becomes a source,** made into packs by one tool; the place files' JSON is deleted when the baker on `src/land/` writes format 2 itself, after the land chain's join has proved itself on the JSON.
+
+The whole of it is `docs/place-format-2.md` and `docs/art-format.md`.

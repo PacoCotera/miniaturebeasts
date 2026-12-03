@@ -1,0 +1,144 @@
+# The art files as bytes: one pack format, one reader
+
+Architect's decision, 2026-12-03 (rewrite-architect-12), with `docs/place-format-2.md`, for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job". Read at main `1a134fd`. **Decided, not built.** The job is `rewrite-art-bin-1`; it changes this page in the commit that builds it.
+
+The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file is JSON, each with its own loader that checks it field by field (5 of the 30 most complex functions of the code), and `main-load.mjs` repeats "load, compare, throw" fourteen times. On the device that is a JSON parser in flash, or fifteen formats.
+
+## In short
+
+1. **One format, the pack:** a header, a directory of numbered entries, then the entries' numbers. An entry is a picture (width, height, where it is laid, its pixels) or a table (a row of numbers). Nothing else is in an art file today.
+2. **One reader,** `store/pack.mjs`. It checks the file once and hands out typed arrays that point into the file's bytes. Each family keeps a small module that says which entry is what.
+3. **No names in the file.** An entry is found by its number; the numbers are in the family's `data/` file. The words (`'dark'`, `'tree-hollow'`, `'cliff-'`) are read by the converter and become codes.
+4. **Pixels are stored raw,** one number a pixel, as each drawer reads them today. Not packed in rows, not deflated. The sprite atlas keeps the row form its blitter already draws from.
+5. **The bakers are not rewritten.** They go on writing their JSON, which becomes a source. One tool makes the packs from it. The game loads packs only, and its JSON loaders are deleted in the same job.
+
+## The files today, measured
+
+`runs/rewrite-architect-12/measure-art.mjs` (its output is `measure-art.txt` beside it). "Raw" is one byte a pixel, two where a number passes 255. "Rows" is the pictures packed as rows of (run, colour) pairs, the way `map.bin` packs its pictures.
+
+| File | Bytes | Written by | Read by | What the reader builds | Pictures | Raw | Rows |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `tiles/ninja-test.json` | 59,951 | `tools/bake-place.mjs` | `store/baked.mjs` `baked_tiles_load` | the palette as numbers; the light tables as a list found by name; tiles, pairs, sprites and cycles kept as parsed objects, a sprite's `kind` word read for cliff, family and hollow | tables only | 5,748 | |
+| `tiles/ninja-test.atlas48.bin` | 792,576 | the same | the same | bytes, as they are | 344 tile frames | binary already | |
+| `tiles/ninja-test.sprites48.bin` | 170,623 | the same | the same | bytes, in rows of (skip, n, n numbers) | 192 sprites | binary already | |
+| `walk.json` | 325 | the same | `baked_walk_load` | 21 bytes: which tile kinds block | a table | 22 | |
+| `walk-art.json` | 30,348 | `parity/bake-art.mjs` | `store/walkart.mjs` | the 256 colours, the pawn's frames, the bush four ways, the fruit | 5 and the frames | 12,194 | |
+| `creature-art.json` | 9,876 | `tools/bake-creature-art.mjs` | `store/creatureart.mjs` | three frames, two tables, colours written into the palette | tables | 3,584 | |
+| `hud-art.json` | 13,276 | `parity/bake-hud.py` | `store/hudart.mjs` | 18 pictures of 4 bytes a pixel | 18 | 5,890 | 2,430 |
+| `look-art.json` | 33,252 | `parity/bake-look-art.py` | `store/lookart.mjs` | 7 marks, 4 wind marks, 5 pieces of the dark's edge | 16 | 17,144 | 6,836 |
+| `fx-art.json` | 2,190 | `parity/bake-fx-art.py` | `store/fxart.mjs` | the glint, three icons | 4 | 848 | 554 |
+| `weather-art.json` | 202,734 | `parity/bake-weather-art.mjs` | `store/weatherart.mjs` | four pictures, six share maps | 10 | 98,492 | 15,306 |
+| `map-art.json` | 1,119 | `tools/bake-map-art.mjs` | `store/mapart.mjs` | one mark | 1 | 400 | 116 |
+| `hold-art.json` | 32,124 | `parity/bake-hold-art.mjs` | `store/holdart.mjs` | the slab, the pods, the crate, three icons | 18 | 10,728 | 5,664 |
+| `pieces-art.json` | 139,774 | `parity/bake-pieces-art.mjs` | `store/piecesart.mjs` | 23 pictures, four blend tables | 23 | 44,830 | 11,234 |
+| `light.json` | 7,759 | `parity/bake-light.mjs` | `store/light.mjs` | eight tables of 256 | tables | 2,051 | |
+| `veil-cover.bin` | 73,728 | `tools/bake-veil-cover.mjs` | `render/veil.mjs` | bytes, as they are | a table | binary already | |
+| `day-strip.json` | 331,872 | `parity/bake-daystrip.mjs` | `store/daystrip.mjs` | 20 pictures of 4 bytes a pixel | 20 | 165,320 | 21,912 |
+| `face-art.json` | 30,095 | `parity/bake-faces.py` | `store/faceart.mjs` | 13 pictures of 4 bytes a pixel | 13 | 14,472 | 5,754 |
+| `cards.json` and `cards/*.bin` | 1,471 and 3 x 270,000 | `parity/bake-faces.py` names them; no other script does | `store/cardart.mjs` | a colour table and the pixels of each card | 3 | binary already | 66,556 for the dusk card |
+| `probe-art.json` | 153,887 | `parity/bake-probe-art.py` | `store/probeart.mjs` | 48 pictures of 4 bytes a pixel | 48 | 73,988 | 27,086 |
+| `probe-icons.json` | 3,752 | `parity/bake-probe-icons.mjs` | `store/probeart.mjs` | two icons | 2 | 1,568 | 712 |
+| **All of it** | **2,900,732** (1,053,805 of JSON, 1,846,927 binary) | | 17 loaders, 23 files | | 178 pictures the script finds | **about 2.31 MB as packs** | |
+
+- **Not files:** the words are `src/data/*-words.mjs`, code, and the font is built into the LVGL module. `baked/realm.json`, `baked/creatures.json`, `baked/places/` and `baked/seeds/` are older sets that tests and tools read; the page does not.
+- **The seed's files** (the places, the realm, the manifest, the roam, the stones, the map) are in `docs/place-format-2.md`.
+
+## The pack
+
+Little-endian. Offsets are from the file's first byte.
+
+### Header (16 bytes)
+
+| Offset | Bytes | Field |
+| --- | --- | --- |
+| 0 | 4 | the letters `MBPK` |
+| 4 | 2 | `format`: 1 |
+| 6 | 2 | `family`: which pack this is (`PACK_*` of `data/pack-file.mjs`), so a file handed to the wrong loader is refused |
+| 8 | 2 | `entry_n` |
+| 10 | 2 | 0 |
+| 12 | 4 | `bytes`: the file's whole length |
+
+### Directory (20 bytes an entry, from byte 16)
+
+| Offset | Bytes | Field |
+| --- | --- | --- |
+| 0 | 4 | `at`: where the entry's numbers start, a multiple of 4 |
+| 4 | 4 | `n`: how many numbers. For a picture, `w * h` |
+| 8 | 1 | `wide`: bytes a number: 1, 2 or 4 |
+| 9 | 1 | `kind`: 0 a table, 1 a picture |
+| 10 | 2 | `w`: a picture's width; 0 for a table |
+| 12 | 2 | `h` |
+| 14 | 2 | `dx`: where the page lays the picture in its box, signed; 0 where a family has none |
+| 16 | 2 | `dy` |
+| 18 | 2 | 0 |
+
+### Entries
+
+- **A picture** is `w * h` numbers, row by row from the top. The numbers are the ones the JSON holds today, unchanged, so each drawer reads what it reads now:
+  - a number of the walk palette, with the family's own number for "nothing here" (0 in most families; 256 in the look, effects and map marks, which is why those are 2 bytes a pixel);
+  - or a number into the picture's own colours, for the pictures LVGL shows (the HUD, the day strip, the faces, the Probe's pieces, the wind marks, the cards).
+- **A picture's own colours** are a table of 4-byte numbers, the entry after the picture.
+- **A table** is `n` numbers of `wide` bytes: a light table, a blend table, the palette, a share map's tone, the sprites' widths.
+- **Which entry is what** is the family's list in `data/`: the HUD's entry `2 * i` is piece `i` of `HUD_NAMES` and `2 * i + 1` its colours. The file does not say.
+- Each entry's numbers are padded to a multiple of 4.
+
+### The tile set's pack
+
+The one family whose record changes shape, because today it carries words:
+
+| Today | In the pack |
+| --- | --- |
+| `sprites[k].w48`, `h48`, `anchor48`, `frames48[0]`, `canopy` | one table each, 192 numbers: `sprite_w`, `sprite_h`, `sprite_ax`, `sprite_ay`, `sprite_at`, `sprite_crown` (-1 as 65,535 for none) |
+| `sprites[k].kind` read as words: `startsWith('cliff-')`, `'way-up'`, `'tall-grass'`, `'tree-'`, `'boulder'`, `'reed'`, `=== 'tree-hollow'` | two tables: `sprite_fam` (`FAM_*`), `sprite_flag` (bit 0 the cliff's own, bit 1 hollow). The converter reads the words once |
+| `tiles[id].frames[0]` | `tile_at`: one number a tile |
+| `lightTables`, the one named `'dark'` found by a loop | the `dark` table, by its number. The other six are in the pack only if a reader is found for them |
+| `palette` | a table of 4-byte numbers |
+| `pairs`, `cycles`, `sprites[k].group`, `w24`, `h24`, `anchor24`, `footprint`, `frames24`, `frameMs`, `tiles[id].frameMs` and the frames after the first | not carried: nothing reads them |
+| the two atlases | two tables of bytes, as they are |
+| `walk.json`'s `T_BLOCK` | a table of 21 bytes |
+
+## Raw, and why
+
+| | Raw | Rows of (run, colour) | Deflated |
+| --- | --- | --- | --- |
+| The 178 pictures of the JSON files | 428,326 | 99,284 | 27,780 |
+| One card (dusk), 450 x 600 | 270,000 | 66,556 | 17,141 |
+| The tile atlas | 792,576 | not measured | 16,319 |
+| The sprite atlas, in its rows | 170,623 | it is rows already | 22,228 |
+
+- **Raw is what the drawers draw from.** The tile blitter copies a frame from the atlas at `tile_at * 2,304`; LVGL shows a picture from its bytes; a stone is blitted from its numbers. Stored raw, a picture is drawn straight from the file, from flash on the device, and costs no RAM and no unpacking code.
+- **Rows would save flash and cost RAM.** About 330 KB on the small pictures and about 600 KB on the cards (from the dusk card's measure), of 2.31 MB. Each packed picture would need a buffer to unpack into before it is drawn, and a second way of reading art. The device has 8 MB of file space beside the two region slots and 256 KB of internal memory for the game: flash is not what is short.
+- **Deflate is not used here.** A region's places are deflated because they must pass a 4 MB line on the dock's wire; the art is flashed once with the program.
+- **The sprite atlas stays in rows** (skip, n, n numbers): `blit_rle` draws from that form directly and skips the clear runs.
+- **If flash gets short,** the cards go first: 810 KB, each shown a few times a day.
+
+## The reader
+
+`store/pack.mjs`:
+
+- `pack_open(bytes, family, out)` checks the magic, the format, the family, the length, and that every entry lies inside the file. A code comes back, never a throw.
+- `pack_table(p, id)` gives the entry's numbers as a typed array over the file's bytes (1, 2 or 4 bytes a number).
+- `pack_pic(p, id, out)` fills a picture record: `w`, `h`, `dx`, `dy` and the same typed array as `pixels`.
+- The bytes must start on a multiple of 4 in their buffer; byte order as in `docs/place-format-2.md`, 'The reader'.
+- **One code for "not whole"** for every family, and the family's number says which: `main-load.mjs`'s fourteen compares become one.
+
+Each family's module (`store/hudart.mjs` and the rest) keeps its name and what it returns, and becomes a few lines: open the pack, take the entries by their numbers, check each picture is the size `data/` says. The pictures LVGL shows are still made into 4 bytes a pixel there, as today. `baked_tiles_load`, `baked_walk_load` and every `*_ERR_*` list of the art loaders go.
+
+## The writer and the sources
+
+- **`land/pack-write.mjs`:** one pure function from a list of entries to a pack's bytes. It is in `land/` because the Station writes the seed's packs with the same function (`docs/place-format-2.md`, 'The seed's other files'); the tests may make a pack with it, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
+- **`tools/art-pack.mjs`:** reads the bakers' JSON files and the binary files beside them, and writes the fifteen packs to `baked/pack/`: `tiles`, `walk`, `creature`, `hud`, `look`, `fx`, `weather`, `mapmarks`, `hold`, `pieces`, `light` (with the veil's table), `daystrip`, `faces`, `cards`, `probe` (with the icons). `--check` makes them again and compares byte for byte.
+- **The bakers' JSON stays in git as a source** and is no longer staged into the page. Thirteen scripts write it, five of them in Python, from the art desk's signed pictures; they run when a picture changes. A job that adds a picture runs its baker, then `tools/art-pack.mjs`, and adds the entry's number in `data/`.
+- **The other way** is for each baker to write its pack itself. It removes the JSON from git and costs thirteen scripts changed, a pack writer in Python, and nothing for the device. Not recommended; it is the lead's to say.
+
+## The check
+
+1. **Every family's record the same** (first commit of the job): with both loaders in the tree, a tool builds each family's record from the JSON and from the pack and compares them number for number. The tile set's is compared field by field through its table above.
+2. **The same pictures** (second commit, the game on packs): `tools/bake-map.mjs --check` for the 48 seeds (it draws every place of every seed with the game's own drawer, so a wrong tile, sprite, anchor or crown changes a byte of `map.bin`), the 83 replays and the 69 parity runs, and the lead's stills pairs unchanged.
+3. **After that** `tools/art-pack.mjs --check` is the standing check that the packs in git are what the sources give.
+
+## Not verified
+
+- That LVGL on the device takes these pictures from flash as they are (a palette picture with its colour table). The page makes them 4 bytes a pixel today; the C port's job says.
+- The tile atlas packed in rows was not measured.
+- Who made `cards/*.bin`: only `parity/bake-faces.py` names them.

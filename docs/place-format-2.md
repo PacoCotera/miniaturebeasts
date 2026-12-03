@@ -1,0 +1,218 @@
+# Place format 2: a place as bytes, and the region that packs 320 of them
+
+Architect's decision, 2026-12-03 (rewrite-architect-12), for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job: have an architect brief it now." Read at main `1a134fd`. **Decided, not built:** nothing under `src/` or `tools/` reads or writes this yet. The jobs are in 'The order' below; each one changes this page in the commit that builds its part. Format 1 (the JSON files the game reads today) is `docs/place-format.md` and stays true until the game moves.
+
+The cause is `runs/rewrite-arch-review-1/final.md` 6.1: the baked place is parsed JSON carried into the running records, so the rules compare sides as `'N' 'S' 'W' 'E'`, the drawer walks lists of objects, and a C port would need a JSON parser. The model is `map.bin` (`docs/map.md`): numbers in `data/`, a writer in `land/`, a reader in `store/`.
+
+## In short
+
+1. **A place is one flat record:** a fixed header of 80 bytes, then sections of fixed-width numbers. No words, no names, no nested lists. Little-endian. Every section starts on a multiple of 4 bytes.
+2. **The reader is a view.** It checks the header and hands back a record of numbers and typed arrays that point into the file's own bytes. Nothing is parsed into new lists. The C port reads the same bytes through pointers.
+3. **It holds what the game reads, and nothing else.** 14,619 bytes a place on average over the 48 seeds, against 61,620 as JSON. The keys of today's file that no rule or drawer reads are not carried (the list is below).
+4. **A region is a directory over the same bytes:** a header, an index of 320 entries, the seed's other files and the 320 place records, each place deflated. 1.0 to 1.2 MB of places a region, against the hardware desk's line of 4.0 MB. Not a second format: one more set of fields in front.
+5. **One format version is read.** A reader refuses anything but format 2. When the format changes, the number changes, the Station makes the land again, and the old reader is deleted in the same job.
+
+## What the game reads of a place today
+
+Counted by `runs/rewrite-architect-12/readers.sh` over `src/` without `land/`, `convert/` and the tests.
+
+| Today's key | Read by | In format 2 |
+| --- | --- | --- |
+| `grid.w`, `grid.h` | every rule that walks (133 and 78 sites) | header `w`, `h` |
+| `grid.tiles`, `reach`, `clear`, `shelter`, `press`, `steep`, `rimSteps`, `compId`, `raised` (a byte a tile) | `rules/walk.mjs`, `edge.mjs`, `landing.mjs`, `seen.mjs`, `sites.mjs`, `idle.mjs`, `stones.mjs`, `state/level.mjs`, `store/level.mjs` | the nine grid layers, a byte a tile, as they are |
+| `grid.spawnPt` | `rules/landing.mjs`, `rules/dark.mjs`, `store/creatures.mjs` | header `spawn_x`, `spawn_y` |
+| `grid.compOfSide` (with `mainComp` where a side has none) | `rules/landing.mjs` | header `comp_side[4]`, the fallback already applied |
+| `grid.name` | `store/level.mjs`: the ground of a pod's shell | header `ground`, a code |
+| `grid.openings` (`side`, `from`, `to`) | `rules/lines.mjs`, `rules/idle-lead.mjs`, `store/creatures.mjs` | the openings section; the side is a number |
+| `grid.feats`, `grid.strikes`, `grid.findSlots`, `grid.podSlots`, and the same four in each of `grid.fits.list` | `store/level.mjs` into the level's lists; `render/ground.mjs` (find slots), `rules/dock-return.mjs` (pod slots) | the fits section: each fit's pieces in the level's own order, as bytes |
+| `grid.fits.by` | `state/level.mjs` | header `fit_by[16]` |
+| `place.w`, `place.h` | the drawers | `w + 2 * apron`, `h + 2 * apron` |
+| `place.ground` (layers of tile numbers) | `render/ground.mjs` | the ground section |
+| `place.decals` (`kind`, `x`, `y`) | `render/ground.mjs`, `render/decals-small.mjs` | the decals section |
+| `place.props` (`kind`, `x`, `y`, `sortY`) | `render/world.mjs`, `store/creatures.mjs` | the props section |
+| `place.canopy` (`kind`, `x`, `y`) | `render/world.mjs` | the crowns section (no place of the 48 seeds has one; the drawer reads it) |
+| `id`, `cell`, `seed` | `store/set.mjs` | header `cell`, `seed`. The id is the cell's place in the world and is not stored |
+
+**Not carried, because nothing in the game reads them** (the builder of `rewrite-place-bin-1` repeats the count and stops if one has a reader): `slot`, `biomeV`, `reference`, `mbplaceSha256`, `mbplaceBytes`, `origin`; `place.type` (it is "meadow" in all 15,360 places), `place.terrain`, `place.blockMask`, `place.rimSteps`, `place.top`, `place.heart`, `place.clues`, `place.finds`, `place.landmarks`, `place.openings`, `place.spawns`, `place.groundAt`, `place.softWade`, `place.softScree`, `place.pieces`, `place.shelter`, `place.strikes`, `place.signs`, `place.traces`, `place.stamps`, `place.banks`, `place.holdLandmark`; `grid.terr`, `grid.mainComp` (but as the fallback above), `grid.cave`, `grid.shade`, `grid.spawns`, `grid.stamps`, `grid.signs`, `grid.traces`; a decal's `sortY` (equal to its `y` in every decal of the 48 seeds, and unread); a find slot's `chance` and all of its `kinds` but whether the first is a pearl; a pod slot's `on`, `forced`, `herd`. Some of these belong to rules the rewrite has not ported (`DECISIONS.md`: "the signs and landmarks of the map, which the rewrite does not hold yet"). A rule that needs one adds its section and takes the next format number; the Station's bakers (`tools/bake-stones.mjs`, `bake-map.mjs`, `bake-creatures.mjs`) read the maker's own records, not this file.
+
+## The place record
+
+Little-endian. Offsets are from the record's first byte. `n` is `w * h` (672). `m` is `(w + 2 * apron + 1) * (h + 2 * apron + 1)` (837): the ground's grid points.
+
+### Header (80 bytes)
+
+| Offset | Bytes | Field | Holds |
+| --- | --- | --- | --- |
+| 0 | 4 | magic | the letters `MBPL` |
+| 4 | 2 | `format` | 2 |
+| 6 | 2 | `cell` | the realm cell, 0 to 319 |
+| 8 | 4 | `seed` | |
+| 12 | 4 | `bytes` | the record's whole length |
+| 16 | 1 | `w` | tiles across the walk grid: 24 |
+| 17 | 1 | `h` | tiles down: 28 |
+| 18 | 1 | `apron` | tiles of picture round the grid: 1 |
+| 19 | 1 | `layer_n` | ground layers (1 to 5 in the 48 seeds) |
+| 20 | 1 | `ground` | the ground for a pod's shell: `GROUND_*` of `data/hold.mjs` |
+| 21 | 1 | `spawn_x` | |
+| 22 | 1 | `spawn_y` | |
+| 23 | 1 | `fit_n` | fits, 1 to 16; fit 0 is the grid's own |
+| 24 | 4 | `comp_side[4]` | the ground a way in by each side leads to: N, S, W, E |
+| 28 | 2 | `decal_n` | up to 1,632 in the 48 seeds |
+| 30 | 2 | `prop_n` | up to 431 |
+| 32 | 2 | `crown_n` | 0 in the 48 seeds |
+| 34 | 1 | `open_n` | up to 12 |
+| 35 | 1 | 0 | |
+| 36 | 16 | `fit_by[16]` | the fit of each set of shut sides (N 1, S 2, W 4, E 8) |
+| 52 | 4 | `at_grid` | where each section starts |
+| 56 | 4 | `at_ground` | |
+| 60 | 4 | `at_decal` | |
+| 64 | 4 | `at_prop` | |
+| 68 | 4 | `at_crown` | |
+| 72 | 4 | `at_open` | |
+| 76 | 4 | `at_fit` | |
+
+### Sections
+
+A list of things is stored a field at a time: all the `x`, then all the `y`, then all the kinds. That is how `state/` already keeps its lists (`feat_x[]`, `feat_y[]`), each field is one typed array in JS and one pointer in C, and no record needs padding.
+
+| Section | Bytes | Layout |
+| --- | --- | --- |
+| Grid | 9 * n | Nine layers of n bytes, in this order: `tiles`, `reach`, `clear`, `shelter`, `press`, `steep`, `rim` (today's `rimSteps`), `comp` (`compId`), `raised` |
+| Ground | `layer_n` * m * 2 | For each layer, m tile numbers of 2 bytes, row by row; 65,535 is empty |
+| Decals | `decal_n` * 5 | `x` (2 bytes each, signed), `y` (2, signed), `kind` (1: a sprite of the tile set) |
+| Props | `prop_n` * 7 | `x` (2, signed), `y` (2, signed), `sort` (2, signed: today's `sortY`), `kind` (1) |
+| Crowns | `crown_n` * 5 | `x`, `y` (2 each, signed), `kind` (1) |
+| Openings | `open_n` * 3 | `side` (1: 0 N, 1 S, 2 W, 3 E), `from` (1), `to` (1) |
+| Fits | 8 * `fit_n`, then each fit's lists | A table of `fit_n` entries of 8 bytes: `at` (4: where the fit's lists start), `feat_n` (1), `find_n` (1), `pod_n` (1), 0. A fit's lists are bytes: ten arrays of `feat_n` (`kind`, `id`, `x`, `y`, `under`, `ch`, `full`, `hollow`, `glass`, `age`), three of `find_n` (`x`, `y`, `pearl`), two of `pod_n` (`x`, `y`) |
+
+- **Each section is padded with zeros to a multiple of 4.** So every 2-byte array starts on an even address, which a typed array in JS and a pointer in C both need.
+- **A fit's pieces are in the level's own order,** the one `store/level.mjs` `feats_make` builds today: bushes and slabs first, then stones, cups and the cave's pieces, each in the baked order, then the strike marks. The save writes a slab by its place in this list, so the order is part of the format. The codes are the game's own: `kind` is `FEAT_*`, `under` is `UNDER_*`, `id` is the number of `b3`.
+- **Signed 2-byte places:** a decal's `y` and a prop's `x` go to -96 in the 48 seeds, and a prop's `y` to 1,583.
+- **`sort` is kept** though it equals `y` in every prop of the 48 seeds: the drawer reads it, and 2 bytes a prop is 130 bytes a place.
+
+### What the writer refuses
+
+The writer never clips and never guesses. It stops, naming the place and the field, when:
+
+- `w`, `h` or the apron are not 24, 28 and 1;
+- a count does not fit its field, or a fit has more than `FEAT_MAX` pieces;
+- a number does not fit its width (a sprite kind over 255, a place off the signed 2 bytes);
+- a piece's kind letter, a slab's `under` or an opening's side is a word it has no code for;
+- a piece has a key the format has no field for. Today that is `tree`: `store/creatures.mjs:73` reads `grid.feats[i].tree === 'hollow'`, and none of the 91,294 pieces of the 48 seeds has the key (the hollow trunks are props). The format has no field for it, and the line goes when the game moves to the reader.
+
+**One rule is copied as it stands:** `ground` is the code of `grid.name` when that is one of meadow, pond, rock, wood or cave, and meadow for any other word. That is what `store/level.mjs` does today. 1,292 of the 15,360 places have another word there (an empty one in 1,036, a landmark's name such as "Reed Bank" in 256). Whether the reference gives those places a meadow's pod shell was not checked: it is listed in the report for the lead.
+
+## The reader
+
+`store/place.mjs`, beside `store/mapfile.mjs` and in its shape. The bytes come in from the caller; a bad file comes back as a code, never a throw.
+
+- `place_view(bytes, out)` checks the magic, the format, the length, the shape (`w`, `h`, the apron) and that every section lies inside the record, then fills `out`: the header's numbers, and one typed array for each array of the sections, made over `bytes` itself. Nothing is copied and no list is made.
+- **The bytes must start on a multiple of 4 in their buffer** (a file as the page fetches it does; a test reads a file into a fresh `Uint8Array`). The reader refuses bytes that do not.
+- **Byte order.** The typed arrays read in the machine's own order, and every machine this runs on is little-endian: the browser's, the Pi's, the P4's. The reader reads `format` through a 2-byte array: on any other machine it is not 2 and the file is refused, so a wrong order cannot pass.
+- **In C** the same function sets pointers: `const uint8_t *tiles = bytes + at_grid;`. The record of pointers is one struct, made once.
+- **The numbers** (the magic, the offsets, the layer order, the side codes) are in `data/place-file.mjs`, read by the writer and by the reader so the two cannot drift, as `data/mapfile.mjs` is.
+
+## The writer
+
+`land/place-pack.mjs`: one pure function from a place's records to its bytes. `land/` is the Station's layer, and the writer is the Station's (`land/map-pack.mjs` is the precedent). Three callers:
+
+- **`tools/place-pack.mjs`, the bridge:** it reads today's JSON place files and writes format 2. It lives only while the JSON files do.
+- **The baker,** once it is on `src/land/` (after `rewrite-land-join-1-3`): it hands the writer its own records and no JSON is written.
+- **The tests:** a test that needs a place makes its bytes with the writer and reads them with the reader, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
+
+## The check that nothing was lost
+
+Two checks, at two moments.
+
+1. **With the format (`rewrite-place-bin-1`): every place there and back.** `tools/place-check.mjs` takes each of the 15,360 JSON place files of the 48 seeds, writes it to bytes, reads the bytes with `place_view`, and compares the view with the JSON field by field by the table above: each typed array equals the JSON list, each code is the code of the JSON word, each fit's lists equal what `store/level.mjs` makes from the same JSON today. It prints one line a seed and the count of places equal. 15,360 of 15,360 or the job is not done.
+2. **When the game moves (`rewrite-place-bin-2`): the same game.** The 83 save replays and the 69 parity runs give the same state columns on format 2 as on the JSON, and `map.bin` and `stones.json` baked from format 2 are byte for byte the files baked from the JSON.
+
+## Sizes, measured
+
+`runs/rewrite-architect-12/measure-places.mjs` packs every place of the land folder (`f901589-2`, 48 seeds, 15,360 places) in this layout; its output is `measure-places.txt` beside it. The header was counted at 96 bytes there; it is 80.
+
+| | Bytes |
+| --- | --- |
+| A place as JSON today | 61,620 on average |
+| **A place in format 2** | **14,619 on average; 20,056 the largest** |
+| of it, the nine grid layers | 6,048 |
+| of it, the ground | 4,663 |
+| of it, the decals | 3,215 |
+| of it, the props | 465 |
+| of it, the fits | 112 |
+| of it, the header and the openings | about 100 |
+| A place in format 2, deflated | 3,427 on average; 6,894 the largest |
+| A region's 320 places as JSON | 18.5 to 21.2 MB |
+| A region's 320 places in format 2 | 4.56 to 4.81 MB |
+| **A region's 320 places, each deflated** | **0.99 to 1.23 MB** |
+| Seed 1's JSON places, each gzipped | 2.35 MB |
+
+rewrite-architect-7 estimated 17,040 bytes a place packed and 5.4 to 6.2 MB a region. The format is smaller because it leaves out what nothing reads (the terrain, the picture's rim steps, the tops, one grid layer).
+
+**Why the grid is not packed tighter.** The nine layers are 41 % of a place. In bits they would need 19 a tile (the tile kind goes to 20, the rim steps to 14, the ground's number to 7), so they do not fit 2 bytes, and every rule that reads `grid.reach[i]` would read through a mask instead. Deflate takes the place from 14,619 to 3,427 bytes with the layers left as plain bytes, so the rules keep reading arrays.
+
+## The region: the dock's file
+
+The hardware desk's rules for it are `hardware-desk/boards/devices/dock-link.md` 7.7: one file a region, at most 4,000,000 bytes, a fixed header at byte 0 with an index of the 320 places, no pointer outside the file, read from a raw flash slot by offsets.
+
+**One more set of fields, not a second format.** The region file is a header and an index in front of the same bytes the loose files hold: the seed's other files, then the 320 place records.
+
+| Offset | Bytes | Field |
+| --- | --- | --- |
+| 0 | 4 | the letters `MBRG` |
+| 4 | 2 | `format`: 2, the place format's number (the `format` of the hardware desk's `region.offer`) |
+| 6 | 2 | `places`: 320 |
+| 8 | 4 | `seed` |
+| 12 | 1 | cells across: 16 |
+| 13 | 1 | cells down: 20 |
+| 14 | 2 | `region`: its id in the seed, as the offer names it |
+| 16 | 2 | `rules`: the rules number, as the offer names it |
+| 18 | 2 | 0 |
+| 20 | 4 | `bytes`: the file's whole length |
+| 24 | 40 | five pairs of (offset, length), 4 bytes each: the realm, the manifest, the roam, the stones, the map |
+| 64 | 2,560 | the index: for each of the 320 cells, `offset` (4), `stored` (2: the place's deflated length), `raw` (2: its length as a place record). A cell with no place has `stored` 0 |
+| 2,624 | the rest | the five files, then the places |
+
+- **Each place is deflated on its own** (raw deflate, RFC 1951), so one place is read from the slot by its offset and inflated into a buffer of `raw` bytes; the place record in that buffer is then viewed as above. The five other files are stored as they are.
+- **Why deflated:** as plain place records a region is 4.56 to 4.81 MB before the map's 0.52 MB, over the 4.0 MB line and near the 6 MB an arriving file may take in PSRAM. Deflated it is 0.99 to 1.23 MB of places, about 1.6 to 1.8 MB with the map and the seed's files: under half the line.
+- **What it costs the Companion:** an inflater and its window (the hardware desk plans 32 KB), and the time to inflate a place of at most 20,056 bytes when he walks into range of it. Nine places are held inflated: 131 KB of PSRAM at the average, 181 KB if all nine were the largest. NOT MEASURED: the time on the P4 (the hardware desk's bench records it), and which inflater (rule 20: an established one, never written by hand; the browser has one built in).
+- **The loose files and the region are the same bytes.** The web page fetches `places/<cell>.bin` (a place record, not deflated: the web server compresses in transit) and the seed's files one by one; the Station's packer lays the same files into the region and writes the index. Only "where do the bytes come from" differs, and that is `platform/`'s.
+- **The packer also owes the hardware desk** the piece list and the offer's fields (`dock-link.md` 7.7 items 2 and 5). They are the packer's job, not the format's.
+
+### The seed's other files
+
+`realm.json`, `creatures.json` (the manifest), `roam.json` and `stones.json` are JSON too (110 KB a seed), and the device cannot parse them either. Each is a set of number lists and nothing else, so each becomes a pack of tables in the art files' format (`docs/art-format.md`): one reader for all of them.
+
+| File | Its tables |
+| --- | --- |
+| The realm | `land`, `pass`, `island`, `water` (320 bytes each), `blocks` (5,120), `fade` (48), the start cells, their reach and named cells, the eleven colours |
+| The manifest | for each cell: whether it has a place, the kind of its four sides, which of its openings are ways in (one bit an opening), and its Loikas' ids |
+| The roam | the 640 edge kinds, the gate's cell, the creature list (seven numbers a creature) |
+| The stones | for each cell with a stone: the side kinds, `by[16]`, and each fit's stones (number, x, y, charge) |
+| The map | `map.bin` as it is (`docs/map.md`) |
+
+Their ids and widths are set by the job that builds them (`rewrite-seed-bin-1` in 'The order'); the manifest stays its own file because the game reads it whole when a seed opens, before any place.
+
+## The order
+
+| Step | Job | Does | Starts |
+| --- | --- | --- | --- |
+| 1 | `rewrite-place-bin-1` | The numbers in `data/`, the writer in `land/`, the reader in `store/`, the bridge and the check in `tools/`. The game is not touched | Now. New files only: beside any job |
+| 2 | `rewrite-place-bin-2` | The game reads format 2: `store/set.mjs`, `store/level.mjs`, `store/creatures.mjs`, the drawers, the three rules that read sides and slots; the tests make their places with the writer; the bridge fills the land folder with `places/<cell>.bin`. `baked_place_load` and its JSON checks are deleted in this job | After 1. Not beside the land chain's join and page jobs, `rewrite-map-2`, `rewrite-main-1` or `rewrite-gate-1` (the same files) |
+| 3 | `rewrite-seed-bin-1` | The realm, the manifest, the roam and the stones as packs | After `rewrite-art-bin-1` (the pack reader) and `rewrite-land-page-1-3` (it changes who writes three of them) |
+| 4 | `rewrite-land-bin-1` | The baker hands its records to the writer; no JSON place is written; the bridge `tools/place-pack.mjs` and every JSON place file are deleted; the land takes its next version | After 2 and `rewrite-land-page-1-3` |
+| 5 | `rewrite-dock-pack-1` | The Station's packer: the region file, the piece list, the offer's fields | After 3 and 4 |
+| 6 | `rewrite-dock-read-1` | The Companion's reader of a region: a place by its offset, inflated, nine held | After 5 |
+
+- **Why the join still writes JSON.** `rewrite-land-join-1-3` proves the port's baker by comparing every key of every place file with the reference's files. That proof needs the JSON form once. When it has passed, nothing but the bridge reads a JSON place, and step 4 removes both.
+- **The JSON is deleted at step 4,** not before: until the baker is on `src/land/` the only source of a place is the reference's baker, which writes JSON.
+- **The save chain** is not touched: no step adds a field to the save's record, and the fit lists keep the order the save counts on.
+- **The map chain:** `tools/bake-map.mjs` reads places through the store's reader, so it follows at step 2 with no change of its own; `map.bin` does not change.
+- **Format versions kept: one.** No reader of format 1 outlives step 2 in `src/`, and none outlives step 4 anywhere.
+
+## Not verified
+
+- The time to inflate a place on the P4, and the inflater's code size and window there.
+- The `region` and `rules` fields are the hardware desk's names (the `region.offer` row of `dock-link.md` section 7); what number each holds is theirs to say.
+- That no rule still to be ported needs a key listed under 'Not carried' sooner than its own job.
+- The sizes are of the 48 seeds of land `f901589-2`. A Station makes any seed; the writer's refusals are what protects a field's width.

@@ -2,6 +2,7 @@
 
 The game never makes land. A place is baked once, by the reference's own baker, and the game reads the file. The same seed and cell are the same land by construction. (2026-12-02: the maker being ported in `src/land/` is the Station's; the Companion plays the places the Station uploads to it at the dock: `docs/land-maker-port.md`, 'The Station makes, the Companion plays'.)
 Reference: the JS game at commit `f901589` (read-only, never changed).
+Format 2 (a place as bytes, decided 2026-12-03 and not built yet) is `docs/place-format-2.md`; the art files as bytes are `docs/art-format.md`. This page is what the game reads until those jobs land.
 
 ## Files (`baked/`)
 
