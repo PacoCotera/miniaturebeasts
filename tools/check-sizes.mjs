@@ -1,11 +1,14 @@
 // Counts what the size controls limit (docs/rewrite-plan-2.md and rewrite-ways.md, control 4): lines over 140 characters, files over 500 lines, functions over 60 lines.
 // Complexity is a text count of branches (if, for, while, case, &&, ||, ?) in a function, 10 at most. Generated files (src/lvgl/dist, src/lvgl/gen) and tests are not read.
-// The ratchet: tools/sizes-floor.json keeps four numbers (lines over 140, functions over complexity 10, functions over 60 lines, files over 500 lines) and, for the last three, the offenders by file and
+// Parameters: a function with more than 5 declared parameters counts (arrows and methods too; tools/check-sizes-params.mjs reads them), printed by layer (land, render, state, rules, ui, main, others), the total gated.
+// The ratchet: tools/sizes-floor.json keeps five numbers (lines over 140, functions over 5 parameters, functions over complexity 10, functions over 60 lines, files over 500 lines) and, for the last three, the offenders by file and
 // function name. The check fails when a number is above its kept one or an offender is not on the list (a new one fails even when another was fixed). Only the new ones are printed, then one line of totals.
 // A job that needs a raise says why in its report; the lead decides. --write-floor lowers the numbers and shortens the lists, never raises.
 // usage: node tools/check-sizes.mjs [folder under src] [--all] [--write-floor]     --all: every offender; exit code 1 when the ratchet fails
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { params_over } from './check-sizes-params.mjs';
 
+const PARAMS_MAX = 5;
 const LINE_MAX = 140;
 const FILE_MAX = 500;
 const FUNC_MAX = 60;
@@ -42,13 +45,23 @@ function functions(lines) {
   return out;
 }
 
+// The layer a file counts under for the parameters row: its folder under src when that is a layer, main for the main*.mjs files, others for the rest.
+const LAYERS = ['land', 'render', 'state', 'rules', 'ui'];
+function layer_of(rel) {
+  const top = rel.split('/')[0];
+  if (LAYERS.includes(top)) return top;
+  return /^main[^/]*\.mjs$/.test(rel) ? 'main' : 'others';
+}
+
 // What is held now: the long-line count, and the offender lists (key "file function" or "file").
-const held = { long_lines: 0, complexity: new Map(), long_functions: new Map(), long_files: new Map() };
+const held = { long_lines: 0, params: new Map(), complexity: new Map(), long_functions: new Map(), long_files: new Map() };
 for (const path of files(root + only, [])) {
   const lines = readFileSync(path, 'utf8').split('\n');
   const rel = path.slice(root.length);
   if (lines.length > FILE_MAX) held.long_files.set(rel, lines.length + ' lines');
   for (const l of lines) if (l.length > LINE_MAX) held.long_lines++;
+  const layer = layer_of(rel);
+  held.params.set(layer, (held.params.get(layer) || 0) + params_over(lines.join('\n'), PARAMS_MAX).length);
   for (const f of functions(lines)) {
     const len = f[2] - f[1] + 1;
     if (len > FUNC_MAX) held.long_functions.set(rel + ' ' + f[0], len + ' lines, line ' + f[1]);
@@ -58,14 +71,17 @@ for (const path of files(root + only, [])) {
 
 const LISTS = [['complexity', 'functions over complexity ' + COMPLEXITY_MAX], ['long_functions', 'functions over ' + FUNC_MAX + ' lines'], ['long_files', 'files over ' + FILE_MAX + ' lines']];
 const floor = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
+const params_total = [...held.params.values()].reduce((a, b) => a + b, 0);
+const params_layers = [...LAYERS, 'main', 'others'].map((l) => l + ' ' + (held.params.get(l) || 0)).join(', ');
 
 if (args.includes('--write-floor')) {
   if (only !== '') { console.log('--write-floor reads all of src/, not a folder'); process.exit(1); }
-  const next = { long_lines: held.long_lines };
+  const next = { long_lines: held.long_lines, params_over_5: params_total };
   for (const [k] of LISTS) next[k] = { count: held[k].size, offenders: [...held[k].keys()].sort() };
   if (floor) {
     const raised = [];
     if (next.long_lines > floor.long_lines) raised.push('lines over ' + LINE_MAX + ': ' + floor.long_lines + ' -> ' + next.long_lines);
+    if (floor.params_over_5 !== undefined && next.params_over_5 > floor.params_over_5) raised.push('params over ' + PARAMS_MAX + ': ' + floor.params_over_5 + ' -> ' + next.params_over_5);
     for (const [k, label] of LISTS) {
       if (next[k].count > floor[k].count) raised.push(label + ': ' + floor[k].count + ' -> ' + next[k].count);
       for (const o of next[k].offenders) if (!floor[k].offenders.includes(o)) raised.push('new offender: ' + o);
@@ -86,6 +102,9 @@ if (floor === null) { console.log('no tools/sizes-floor.json yet (node tools/che
 let bad = 0;
 const totals = ['lines over ' + LINE_MAX + ': ' + held.long_lines + ' (floor ' + floor.long_lines + ')'];
 if (held.long_lines > floor.long_lines) { bad = 1; console.log('RATCHET: lines over ' + LINE_MAX + ' rose from ' + floor.long_lines + ' to ' + held.long_lines + ' (a new one is above the floor; shorten it)'); }
+const params_floor = floor.params_over_5 ?? 0;
+totals.push('functions over ' + PARAMS_MAX + ' parameters: ' + params_total + ' (floor ' + params_floor + '; ' + params_layers + ')');
+if (params_total > params_floor) { bad = 1; console.log('RATCHET: functions over ' + PARAMS_MAX + ' parameters rose from ' + params_floor + ' to ' + params_total + ' (' + params_layers + '; take fewer parameters)'); }
 for (const [k, label] of LISTS) {
   const on_list = new Set(floor[k].offenders);
   const fresh = [...held[k].keys()].filter((o) => !on_list.has(o));
@@ -95,5 +114,5 @@ for (const [k, label] of LISTS) {
   totals.push(label + ': ' + held[k].size + ' (floor ' + floor[k].count + ')');
 }
 console.log('sizes: ' + totals.join('; ') + (bad === 0 ? ' -> ok' : ' -> FAILED'));
-if (bad === 0 && (held.long_lines < floor.long_lines || LISTS.some(([k]) => held[k].size < floor[k].count))) console.log('lower the floor with --write-floor in the same commit');
+if (bad === 0 && (held.long_lines < floor.long_lines || params_total < params_floor ||LISTS.some(([k]) => held[k].size < floor[k].count))) console.log('lower the floor with --write-floor in the same commit');
 process.exit(bad);
