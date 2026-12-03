@@ -497,3 +497,14 @@ Built by `rewrite-species-2` on the design of `runs/rewrite-architect-13/final.m
 2. **A test's place is the record made by hand, in codes** (`level_make(place, blocked)` on a `place_new()` the test fills). The writer is not used for it: the writer packs the real 24 x 28 place only, and a test of an edge or a night wants a place of its own shape.
 3. **`decal_on` is derived at load** (`level_make`), not stored: it is the tile each decal stands on, and the record keeps the decals' pixels only.
 4. **The budget counts what the game writes.** The record is read-only data as fetched (the row says so); the level's row no longer holds it.
+
+## Map step 2: look around, the top bar's corner, the soft edge (2026-12-03, rewrite-map-2)
+
+1. **The soft edge is the tile set's `fade` table**, a sixteenth entry of `tiles.pack` (`TILES_ENTRY_FADE`, the pack baked again), so the one table serves the menu's Map, the start map and look around. The edge's width is `MAPFILE_EDGE = [2, 1, 1]` for the 3, 2 and 1 px levels and `PEEK_EDGE = 2` for look around.
+2. **Look around is drawn from the map's answers** (`render/mapanswer.mjs`, shared with the map): `peek_draw(view, play, loaded, items, pieces)` has a new signature (five parameters), and the look pack's fog entries, `render/peekedge.mjs` and `data/look.mjs`'s fog data are gone: nothing drew them.
+3. **The corner map has no soft edge.** At 1 px a tile the edge would eat the picture it shows.
+4. **The corner is redrawn when he moves too**, not only on a lift or a change of place: he is one orange pixel (`col_orange`) in it. The colours of the three realm entries it needs are `col_stone` (a lifted tile with no map file), `col_orange` (him) and `col_cream` (the Call's flash).
+5. **Look around and the corner read the lifted bits only; the map reads "entered or lifted"** (docs/map.md: a place he has been in is whole on the map). The corner shows what he sees in the place he is in.
+6. **The reach grid's hud piece (`HUD_GRID`) stays in the hud pack, unused**, so `hud-art.json` and the pack are not baked again for a piece the corner replaced. Its row in `data/hud.mjs` is removed.
+7. **The corner costs 2,592 bytes of internal memory** (the two 672-byte pictures, the picture's 256-entry palette, 224 bytes of rows): the brief's 1,344 plus the palette LVGL's indexed picture needs. `tools/budget.mjs` counts it and the floor was raised with this reason.
+8. **A harness refusal is not worked round.** The Bash guard refused a heredoc once; the text was written to a file with the Write tool instead.

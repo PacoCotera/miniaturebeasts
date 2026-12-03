@@ -37,6 +37,7 @@ import { world_new } from '../src/render/world.mjs';
 import { placepic_new } from '../src/render/placepic.mjs';
 import { mapland_new } from '../src/render/mapland.mjs';
 import { mapfile_new } from '../src/store/mapfile.mjs';
+import { cornermap_new } from '../src/render/cornermap.mjs';
 import { camera_new } from '../src/render/camera.mjs';
 import { fx_new } from '../src/render/fx.mjs';
 import { cut_new } from '../src/render/blit.mjs';
@@ -108,6 +109,8 @@ const records = [
   ['the place drawer\'s pieces (ground, props and crowns)', 'render/placepic.mjs placepic_new', bytes_of(placepic_new().ground) + bytes_of(placepic_new().sprites)],
   ['the map\'s one place, unpacked', 'render/mapland.mjs mapland_new', bytes_of(mapland_new())],
   ['the map file\'s tables', 'store/mapfile.mjs mapfile_new (read only: flash on the device)', bytes_of(mapfile_new())],
+  ['the top bar\'s corner map (its record: one place unpacked, the answers\' tables, the rows it drew)', 'render/cornermap.mjs cornermap_new', bytes_of(cornermap_new())],
+  ['the top bar\'s corner picture and its 256-entry palette', 'main-load.mjs corner_image (24 x 28 palette numbers)', 24 * 28 + 256 * 4],
   ['the view picture', 'main (VIEW_W x VIEW_H)', VIEW_W * VIEW_H],
   ['the cover picture', 'main (VIEW_W x VIEW_H palette numbers and a 256-entry palette)', VIEW_W * VIEW_H + 256 * 4],
   ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null })],
@@ -137,7 +140,7 @@ for (const s of top.filter((x) => !READ_ONLY(x))) {
 }
 const module_ro = top.filter(READ_ONLY).reduce((sum, s) => sum + s.bytes, 0);
 // What is made in a function that no record above is made by, and the module's own arrays its sizes could not be worked out for: listed, not counted.
-const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new',
+const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new', 'cornermap_new',
   'dock_out_new', 'dock_in_new', 'cut_new', 'pan_new', 'front_new', 'doings_new', 'place_new', 'level_new', 'fit_new']);
 const state_fn = (s) => s.file.startsWith('state/') && s.fn.endsWith('_new');
 const SAVE_FN = (s) => s.file === 'store/save/record.mjs';
