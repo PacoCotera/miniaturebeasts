@@ -14,7 +14,7 @@ OWNER 2026-12-02 19:3x, shown the map proposal: "I like it. proceed." The map is
 Different on purpose:
 
 - **Where the map's picture comes from.** The reference paints its maps from 4 x 4 colour blocks a place (`buildMapPB`). The rewrite draws the land's own pictures, shrunk by whole numbers to 3, 2 and 1 px a tile and sent with the land in `map.bin`.
-- **What is shown.** A tile is in full colour once he has seen it: the veil's own bits, on every map. The rest of a place is the Station's survey in dim blocks. The reference shows a whole place in detail as soon as the map shows its cell, and fades the ones he has not been in.
+- **What is shown.** A place he has been in is in full colour whole, as the reference shows a place once the map shows its cell (rewrite-map-1b: the lifted bits alone drew a thin trail that did not read). In any other place the tiles the veil has lifted (a Call's reach) are in full colour; the rest of it is the Station's survey in dim blocks. The reference fades the places he has not been in.
 - **The start map** is the whole land at 1 px a tile, all of it told. The reference's is 26 px a place on a plain sheet and shows the cells round the starts.
 - **The reach view** is 3 px a tile (2 at the Probe's second tier), not 72 px a place (48).
 - **The menu has a "Map" row**, the first row of a place's menu (not on the start map), and no "Leave this place", "Look around" or "Full map" rows, so the presses to a row differ. The Map row has no icon yet: an art slot (`row_icon` returns null for `ROW_MAP`, and `menu_draw` skips a null icon).

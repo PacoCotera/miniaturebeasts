@@ -145,11 +145,11 @@ One function draws the land at a size into the 450 x 532 view picture. For each 
 
 | The tile is | It draws |
 | --- | --- |
-| seen (the veil's own bit, `place.seen`) | the picture's pixel |
+| in a place he has been in, or seen (the veil's own bit, `place.seen`) | the picture's pixel |
 | not seen, in a told place | the survey's block through the `veil` table |
 | anything else (no place, not told, off the land) | the map's dark: ink with the night's dots, as the peek's fog |
 
-- **Seen is the lifted bit only.** The walk also shows plainly a tile no Call could reach; that needs the place's level, which the Companion holds for nine places. The map reads the bits, as the peek's ground already does.
+- **Full colour is a place he has been in (`place.entered`, saved) or a lifted bit (`place.seen`).** The walk also shows plainly a tile no Call could reach; that needs the place's level, which the Companion holds for nine places, so the map does not read it.
 - **The cells the reference's map shows and has been in (`rev`, `been`) are still written** by `rules/map.mjs` and still saved and compared. The map no longer draws from them.
 - **The map takes no light:** the day's clear colours at every hour, as the peek today.
 
@@ -246,7 +246,7 @@ OWNER 2026-12-02 19:3x, shown the map proposal: "I like it. proceed." The map is
 Different on purpose:
 
 - **Where the map's picture comes from.** The reference paints its maps from 4 x 4 colour blocks a place (`buildMapPB`). The rewrite draws the land's own pictures, shrunk by whole numbers to 3, 2 and 1 px a tile and sent with the land in `map.bin`.
-- **What is shown.** A tile is in full colour once he has seen it: the veil's own bits, on every map. The rest of a place is the Station's survey in dim blocks. The reference shows a whole place in detail as soon as the map shows its cell, and fades the ones he has not been in.
+- **What is shown.** A place he has been in is in full colour whole, as the reference shows a place once the map shows its cell (rewrite-map-1b: the lifted bits alone drew a thin trail that did not read). In any other place the tiles the veil has lifted (a Call's reach) are in full colour; the rest of it is the Station's survey in dim blocks. The reference fades the places he has not been in.
 - **The start map** is the whole land at 1 px a tile, all of it told. The reference's is 26 px a place on a plain sheet and shows the cells round the starts.
 - **The reach view** is 3 px a tile (2 at the Probe's second tier), not 72 px a place (48).
 - **The menu has a "Map" row** and no "Leave this place", "Look around" or "Full map" rows, so the presses to a row differ.

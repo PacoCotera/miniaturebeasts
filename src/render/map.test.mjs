@@ -85,6 +85,17 @@ test('a seen tile shows its picture\'s pixel, at range 2 (3 px a tile) and at ra
   assert.equal(view2[(y2 + 4) * VIEW_W + x2 + 40], picture(1, FLAG)[4 * 48 + 40]);
 });
 
+test('a place he has been in shows whole in full colour with no tile lifted, and a place he has not been in keeps its survey', () => {
+  const g = game_at(2, FLAG);
+  g.place[FLAG].entered = 1;
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  const pic = picture(0, FLAG);
+  for (const [tx, ty] of [[2, 12], [12, 26], [1, 8]]) assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], pic[(ty * 3 + 1) * 72 + tx * 3 + 1]);
+  const bare = draw(game_at(2, FLAG), MAP_SIZE_REACH);
+  assert.notEqual(bare[(y + 12 * 3 + 1) * VIEW_W + x + 2 * 3 + 1], pic[(12 * 3 + 1) * 72 + 2 * 3 + 1]);
+});
+
 test('an unseen tile of a told place shows its survey block through the veil table, with the border moved by the hash', () => {
   const g = game_at(2, FLAG);
   const view = draw(g, MAP_SIZE_REACH);

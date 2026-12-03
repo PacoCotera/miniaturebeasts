@@ -1,6 +1,7 @@
 // The land of the map at a size, drawn a place at a time into the view (docs/map.md, 'How the map is drawn'). Each pixel answers one
 // question of the tile under it:
-//   a seen tile (the veil's own lifted bit)             the picture's pixel, from map.bin at the window's level;
+//   any tile of a place he has been in, or a seen tile  the picture's pixel, from map.bin at the window's level (a walked place shows whole, as the
+//   (the veil's own lifted bit: a Call's reach)         reference's map does; the lifted bits alone drew a thin trail he could not read);
 //   not seen, in a told place                           the survey's block through the tile set's `veil` table, the block's borders
 //                                                       roughened by the hash of docs/map.md;
 //   anything else (no place, not told, off the land)    the map's dark: the ink with the night's dots, as the peek's fog.
@@ -10,7 +11,7 @@ import {
   MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N,
   MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
 } from '../data/mapfile.mjs';
-import { readmap_seen } from '../state/read-map.mjs';
+import { readmap_seen, readmap_entered } from '../state/read-map.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
 const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
@@ -102,11 +103,12 @@ function place_draw(view, g, land, level, cell, x, y) {
   if (x >= VIEW_W || y >= VIEW_H || x + pw <= 0 || y + ph <= 0) return;
   if (!place_unpacked(land, level, cell)) { mapland_dark_fill(view, land, x, y, pw, ph); return; }
   const seen = readmap_seen(g, cell);
+  const been = readmap_entered(g, cell) === 1;
   const cx = (cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
   const cy = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      if (((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, x + tx * scale, y + ty * scale, scale, tx, ty);
+      if (been || ((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, x + tx * scale, y + ty * scale, scale, tx, ty);
       else square_fill(view, x + tx * scale, y + ty * scale, scale, survey_colour(land, cx + tx, cy + ty));
     }
   }
