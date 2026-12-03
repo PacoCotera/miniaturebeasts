@@ -13,8 +13,10 @@ import { game_cr_add, game_cr_token } from '../state/creature.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
-import { LOIKA_SIZE } from '../data/creatures.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN } from '../data/look.mjs';
+import { LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
+import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX } from '../data/look.mjs';
+import { creatureart_load } from '../store/creatureart.mjs';
+import { readFileSync } from 'node:fs';
 
 const CELL = 5;                                                 // the realm cell the place stands in
 const PLACE_W = 20;
@@ -167,6 +169,26 @@ test('a pod or a stone under the veil is not in the way; in the clear it is', ()
   assert.equal(ask(pod).out.y, ABOVE_Y);
   veil_over(pod, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(pod).out.y, FIRST_Y);
+});
+
+test('the 30 places to try are the reference\'s list: rows 0 to 5 slides down by 0, +1, -1, +2, -2 aside, sorted by down + |aside|, the first of equals first', () => {
+  const tries = [];
+  for (let dy = 0; dy <= 5 * TAG_SLIDE; dy += TAG_SLIDE) for (const d of [0, TAG_SLIDE, -TAG_SLIDE, 2 * TAG_SLIDE, -2 * TAG_SLIDE]) tries.push([dy, d]);   // the reference's own lines
+  tries.sort((a, b) => a[0] + Math.abs(a[1]) - b[0] - Math.abs(b[1]));
+  assert.equal(TAG_TRY_N, tries.length);
+  assert.deepEqual(Array.from(TAG_TRY_DY), tries.map((t) => t[0]));
+  assert.deepEqual(Array.from(TAG_TRY_DX), tries.map((t) => t[1]));
+});
+
+test('her baked top is the first drawn row of the higher of her two idle frames (the bob only moves her down)', () => {
+  const rec = JSON.parse(readFileSync(new URL('../../baked/creature-art.json', import.meta.url), 'utf8'));
+  const { art } = creatureart_load(rec, new Uint8Array(768));
+  const scan = (pic) => {
+    for (let y = 0; y < LOIKA_SIZE; y++) for (let x = 0; x < LOIKA_SIZE; x++) if (pic[y * LOIKA_SIZE + x] !== 0) return y;
+    return LOIKA_SIZE;
+  };
+  const rest = scan(art.loika[LOIKA_FRAME_IDLE]);
+  assert.equal(art.loika_top, rest, 'the bobbed frame stands one row lower, so its top is rest + 1 and the higher of the two is the rest frame\'s');
 });
 
 test('a box with no height (none) keeps nothing clear', () => {

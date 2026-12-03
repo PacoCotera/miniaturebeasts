@@ -7,7 +7,7 @@ const CREATUREART_ERR_FORMAT = 1;
 const CREATUREART_ERR_SIZE = 2;
 
 // rec: the parsed JSON; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns { err, art }: art.loika is LOIKA_FRAMES pictures of
-// LOIKA_SIZE x LOIKA_SIZE palette numbers: idle, then the two step frames; art.dusk and art.night are the tables the page draws a wild one through at those hours (256 numbers each, made for the Loika's colours).
+// LOIKA_SIZE x LOIKA_SIZE palette numbers: idle, then the two step frames; art.loika_top the first row of her that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk and art.night are the tables the page draws a wild one through at those hours (256 numbers each, made for the Loika's colours).
 export function creatureart_load(rec, palette) {
   const out = { err: CREATUREART_OK, art: null };
   if (!rec || rec.format !== 1) { out.err = CREATUREART_ERR_FORMAT; return out; }
@@ -25,6 +25,7 @@ export function creatureart_load(rec, palette) {
     palette[e.index * 3 + 2] = e.colour & 255;
   }
   if (!rec.tables || rec.tables.dusk.length !== 256 || rec.tables.night.length !== 256) { out.err = CREATUREART_ERR_SIZE; return out; }
-  out.art = { loika: loika, dusk: Uint8Array.from(rec.tables.dusk), night: Uint8Array.from(rec.tables.night) };
+  if (!Number.isInteger(rec.loika.top) || rec.loika.top < 0 || rec.loika.top > LOIKA_SIZE) { out.err = CREATUREART_ERR_SIZE; return out; }
+  out.art = { loika: loika, loika_top: rec.loika.top, dusk: Uint8Array.from(rec.tables.dusk), night: Uint8Array.from(rec.tables.night) };
   return out;
 }

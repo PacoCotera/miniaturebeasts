@@ -61,6 +61,9 @@ if (missing.length > open_slots.length) throw new Error('the Loika has ' + missi
 const extra = missing.sort((x, y) => y - x).map((colour, n) => ({ index: open_slots[n], colour }));
 extra.forEach((e) => exact.set(e.colour, e.index));
 const frames = tokens.map((rgb) => rgb.map((k) => (k < 0 ? 0 : exact.get(k))));
+// The row of her picture where she starts, for the name tag that goes above her (the reference's tagTop): the higher of her two idle frames' first rows (the bob only moves her down).
+const idle_top = (fr) => Number(page.run(`(() => { const t = creatureArt(0, 'idle', ${fr}, 1, false, false); for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (t.p[y * t.w + x] >= 0) return y; return t.h; })()`));
+const top = Math.min(idle_top(0), idle_top(1));
 const colour_of_number = new Map([...exact].map(([k, n]) => [n, k]));
 function table_for(of) {   // each number her pictures use goes to the number of the colour the page draws it in
   const t = Array.from({ length: 256 }, (_, i) => i);
@@ -70,7 +73,7 @@ function table_for(of) {   // each number her pictures use goes to the number of
 const tables = { dusk: table_for(dusk_of), night: table_for(night_of) };
 const text = '{\n"format":' + FORMAT + ',\n"reference":"f901589",\n"about":"the wild Loika: 32 x 32 pictures of palette numbers of walk-art.json (0 is clear): idle, then the two step frames; the art desk\'s signed tokens, tokenOf(0, pose), put on the palette as they are; tables: the numbers her pictures use, as the page draws them at dusk and at night",\n'
   + '"palette_extra":' + JSON.stringify(extra) + ',\n"tables":' + JSON.stringify(tables) + ',\n'
-  + '"loika":{"w":32,"h":32,"frames":[\n' + frames.map((f) => JSON.stringify(f)).join(',\n') + '\n]}\n}\n';
+  + '"loika":{"w":32,"h":32,"top":' + top + ',"frames":[\n' + frames.map((f) => JSON.stringify(f)).join(',\n') + '\n]}\n}\n';
 const file = join(a.out, 'creature-art.json');
 if (a.check) {
   const same = readFileSync(file, 'utf8') === text;

@@ -4,33 +4,19 @@
 // pods, the stones and the fruit lying on the ground, each with a margin.
 // Pure: the record in, rectangles in screen pixels out. The tag itself is drawn by ui/nametag.mjs.
 import { TILE, APRON, BAR_H, PAWN_DX, PAWN_DY, FEAT_MAX } from '../data/walk.mjs';
-import { CR_MAX, LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
+import { CR_MAX } from '../data/creatures.mjs';
 import { FRUIT_PLACE_MAX, WORLD_POD_MAX } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
+import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { wild_pose } from './fx.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
-const SLIDE_ROWS = 6;                                         // the tag may sit 0 to 5 slides lower than its first place
-const SLIDE_SIDES = 5;                                        // and 0, 1 or 2 slides to either side
-const TRY_N = SLIDE_ROWS * SLIDE_SIDES;
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;   // the creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's, the message box
 
-// The places to try below her, nearest first (a slide down counts as much as a slide aside): the reference sorts its list of tries by dy +
-// |d|, the first of equals first.
-const try_dy = new Int8Array(TRY_N);
-const try_dx = new Int8Array(TRY_N);
-{
-  const order = [];
-  for (let r = 0; r < SLIDE_ROWS; r++) for (const s of [0, 1, -1, 2, -2]) order.push([r * TAG_SLIDE, s * TAG_SLIDE]);
-  order.sort((a, b) => a[0] + Math.abs(a[1]) - b[0] - Math.abs(b[1]));
-  order.forEach((t, i) => { try_dy[i] = t[0]; try_dx[i] = t[1]; });
-}
-
-const block = new Int16Array(BLOCK_MAX * 4);                  // x, y, w, h of each rectangle the tag keeps clear of
+const block = new Int16Array(BLOCK_MAX * 4);                // x, y, w, h of each rectangle the tag keeps clear of
 let block_n = 0;
 
 export function tag_new() {
@@ -70,13 +56,6 @@ function block_meets(x, y, w, h) {
 
 function in_view(x, y, w, h) {
   return x >= TAG_VIEW_X0 && y >= TAG_VIEW_Y0 && x + w - 1 <= TAG_VIEW_X1 && y + h - 1 <= TAG_VIEW_Y1 ? 1 : 0;
-}
-
-// The row of her picture where she starts (its first row that is not clear), the tag's place when it goes above her.
-function picture_top(art) {
-  const pic = art.loika[LOIKA_FRAME_IDLE];
-  for (let y = 0; y < LOIKA_SIZE; y++) for (let x = 0; x < LOIKA_SIZE; x++) if (pic[y * LOIKA_SIZE + x] !== 0) return y;
-  return LOIKA_SIZE;
 }
 
 // The tile corner of place pixel (px, py) on the screen.
@@ -165,13 +144,13 @@ export function tag_spot(out, inp) {
   out.w = w;
   out.h = TAG_H;
   out.px = x0 + half - 1;
-  for (let t = 0; t < TRY_N; t++) {
-    out.py = y0 + foot + 1 + try_dy[t];
-    out.x = x0 + half - (w >> 1) + try_dx[t];
+  for (let t = 0; t < TAG_TRY_N; t++) {
+    out.py = y0 + foot + 1 + TAG_TRY_DY[t];
+    out.x = x0 + half - (w >> 1) + TAG_TRY_DX[t];
     out.y = out.py + TAG_PTR;
     if (spot_clear(out) === 1) return 1;
   }
-  const top = PAWN_DY + picture_top(inp.art);
+  const top = PAWN_DY + inp.art.loika_top;
   out.py = y0 + top - TAG_MARGIN - TAG_PTR;
   out.x = x0 + half - (w >> 1);
   out.y = out.py - TAG_H;

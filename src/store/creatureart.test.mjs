@@ -20,6 +20,14 @@ test('the file loads, with her colours put on the palette at the numbers it name
   }
 });
 
+test('a file without her top row, or with one outside her picture, is refused', () => {
+  const rec = text('creature-art.json');
+  rec.loika.top = -1;
+  assert.notEqual(creatureart_load(rec, new Uint8Array(768)).err, CREATUREART_OK);
+  delete rec.loika.top;
+  assert.notEqual(creatureart_load(rec, new Uint8Array(768)).err, CREATUREART_OK);
+});
+
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {
   const light = text('light.json');
   const extra = new Set(text('creature-art.json').palette_extra.map((e) => e.index));
