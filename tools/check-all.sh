@@ -5,21 +5,24 @@
 # The save tests (tools/save-pack-test.mjs) read the real saves of the handover pack ($MB_SAVES or the default folder below); with no pack the lane prints SKIPPED and never passes silently.
 # Prints each one's last 3 lines. Each check's exit code is its own ratchet's (sizes: tools/sizes-floor.json, budget: tools/budget-floor.json, browser: RATCHET in the file): 1 only when that ratchet failed.
 # Last line: "check-all: ok" or the names of the checks that failed; exit code 1 if any failed.
+# At most 2 runs go at once on the host (tools/check-lock.sh: a flock on /tmp/mb-check-all.slot.1 or .2, held for the whole run and dropped by the kernel when the run ends or dies); a third waits, says so, and gives up after 90 minutes. CHECK_ALL_NO_LOCK=1 skips the lock, for a human at a terminal debugging one row.
 # usage: tools/check-all.sh
 t=$(dirname "$0")
+. "$t/check-lock.sh"
+take_slot
 out=$(mktemp)
 failed=""
 pack="${MB_SAVES:-/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves}"
 
 lane() {
   echo "== ${1#../}"
-  node "$t/$1.mjs" $2 > "$out" 2>&1 || failed="$failed ${1#../}"
+  node "$t/$1.mjs" $2 > "$out" 2>&1 9>&- || failed="$failed ${1#../}"
   tail -3 "$out"
 }
 
 # unit-all.sh prints "# tests N", "# pass N", "# fail N" and the failing test names.
 unit() {
-  sh "$t/unit-all.sh" > "$out" 2>&1 || failed="$failed unit"
+  sh "$t/unit-all.sh" > "$out" 2>&1 9>&- || failed="$failed unit"
   tests=$(sed -n 's/^# tests //p' "$out")
   passed=$(sed -n 's/^# pass //p' "$out")
   echo "== unit"
