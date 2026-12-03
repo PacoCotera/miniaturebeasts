@@ -52,6 +52,8 @@ A **unit** is an outermost function. A **code line** has something on it that is
 
 SIG's 4-star lines (% of code allowed past each cut-off): unit size 48.0, 24.2, 9.1; unit complexity 20.7, 7.5, 1.1; unit interfacing 15.4, 3.4, 0.9 (3+, 5+, 7+ parameters); module coupling 9.7, 5.3, 1.8 (more than 10, 20, 50 incoming dependencies); duplication at most 5.8 % redundant lines, a block of duplicated code no longer than 6 lines; component independence at least 94.5 % hidden code; component entanglement at most 0.075. Source: SIG/TÜV NORD CERT, *Evaluation Criteria Trusted Product Maintainability: Guidance for Producers*, v18.2, 2026-09-09, section 3 (criteria v18.0, 2026-03-31). SIG recalibrates yearly, so a new version is read again. The lines move only the score, not the gate (the gate is the floors and our hard limits).
 
+Scope: `src/` and `tools/` both count, each folder with its own floor, and the rows that `tools/check-sizes.mjs` and `tools/check-maint.mjs` gate (lines over 140, functions over 60 lines, over 5 parameters, complexity, one-letter names, files over 500 lines, units over 30 code lines, cognitive 15 and the layer scores; `tools` is one layer) print each folder's count and their sum; a file moved between the folders keeps its names and the sum never goes down by the move, so the gate is on the sum. The table's "today" columns are `src/` only; `vendor/` is not ours and is not read.
+
 How a row gates, in one sentence each kind:
 - **Hard**: the count is zero and stays zero.
 - **Floor**: today's count is kept in a floor file; the gate fails above it or on an offender not on the kept list; a job that removes one lowers the floor in its commit; nothing raises it but the lead.
@@ -436,5 +438,5 @@ Rows 20 to 27 of section 2. Seven of them are one tool, `tools/check-assets.mjs`
 - SIG's documents (guidance v18.2 and criteria v18.0) are read at `reference/sig/` on the dev machine and are not in this repo; the page cites their title, version and date.
 - The test suite, the replays and `tools/check-all.sh` were not run: this job changes no code. Coverage is therefore not measured.
 - No code was read for quality; this page measures, arch-review-2b reads. The three tickets' right files were found from `git log` and a look at the files involved, not by making the changes.
-- `tools/` and `parity/` are not measured (the measures are of `src/`).
+- `parity/` is not measured. `tools/` is: since `rewrite-gate-count-tools-1` the size and maintainability rows count it as a second folder (section 2, scope), the table's numbers above are of `src/` at `ba95de1`.
 - Main moved while this was written; every number is at `ba95de1`.
