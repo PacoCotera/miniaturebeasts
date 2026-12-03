@@ -22,6 +22,9 @@ export const HUD_PIECES = 18;
 export const HUD_CRATE = [HUD_CRATE_ENERGY, HUD_CRATE_DATA, HUD_CRATE_ESSENCE];
 export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
 export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];          // where each stands in its tile (the reference centres the smaller icon)
+// The HUD's pack (baked/pack/hud.pack) holds two entries a piece, in the order of HUD_NAMES: entry 2 * i is piece i's picture and
+// 2 * i + 1 its colours.
+export const HUD_ENTRIES = 2 * HUD_PIECES;
 export const HUD_NAMES = ['grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2', 'essence2', 'crate_energy', 'crate_data', 'crate_essence'];
 
 // The top bar, as the reference lays it out at the start of a walk: the partner's grid, the shield bars, two free pod slots, the

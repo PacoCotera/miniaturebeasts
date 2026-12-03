@@ -43,6 +43,26 @@ export const NOTE_HOLD_PRESSES = 2;
 
 // The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each three light (the reference's DB: K = 200 / DAY_LIGHT). The strip's picture holds three loops of 200 px; the glass shows
 // the middle one's light at its centre. Where the reference lays them out in its top bar at the start of a walk: the frame's corner, the glass inside it, and the world turn's "T" and number beside it.
+// The light's pack (baked/pack/light.pack): the tables the day's parts draw the world through (256 numbers each, in the order of the table
+// below), then the veil's cover table.
+export const LIGHT_TABLE_NAMES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2', 'storm', 'fog'];   // an entry's place here
+export const LIGHT_ENTRY_VEIL_COVER = 8;
+export const LIGHT_ENTRIES = 9;
+
+// The day strip's pack (baked/pack/daystrip.pack): the frame and the overlay, then each strip, each a picture and its colours.
+export const DAYSTRIP_ENTRY_FRAME = 0;
+export const DAYSTRIP_ENTRY_OVERLAY = 2;
+export const DAYSTRIP_ENTRY_STRIP = 4;     // strip i: picture at DAYSTRIP_ENTRY_STRIP + 2 * i, its colours after it
+
+// The faces' pack (baked/pack/faces.pack): for each part of day its 14 px picture, then its 28 px one (each followed by its colours), then
+// the Log's 48 px sketch of a met Loika.
+export const FACE_ENTRY_DAY = 0;           // part p: 14 px at FACE_ENTRY_DAY + 4 * p, 28 px at + 4 * p + 2
+export const FACE_ENTRY_SKETCH = 24;
+export const FACE_ENTRIES = 26;
+export const FACE_DAY_ONE = 14;
+export const FACE_DAY_TWO = 28;
+export const FACE_SKETCH = 48;
+
 export const STRIP_GLASS_W = 64;
 export const STRIP_GLASS_H = 15;
 export const STRIP_LOOP_PX = 200;

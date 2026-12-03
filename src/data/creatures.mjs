@@ -117,3 +117,18 @@ export const ST_EAT = 7;
 export const ST_DIVE = 8;
 export const ST_HIDDEN = 9;
 export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden'];   // by code
+
+// The entries of the wild Loika's pack (baked/pack/creature.pack): her LOIKA_FRAMES pictures (idle, then the two step frames), the
+// tables the page draws her through at dusk and at night, the colours the walk palette lacked (the palette numbers they go at, and the
+// colours as 0xRRGGBB), and the first row of her that is drawn.
+export const CREATURE_ENTRY_FRAME = 0;
+export const CREATURE_ENTRY_DUSK = 3;
+export const CREATURE_ENTRY_NIGHT = 4;
+export const CREATURE_ENTRY_EXTRA_AT = 5;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 6;
+export const CREATURE_ENTRY_TOP = 7;       // a table of one number
+export const CREATURE_ENTRIES = 8;
+
+// What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
+export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
+export const SPRITE_FLAG_HOLLOW = 2;       // the hollow trunk, which makes a hiding place

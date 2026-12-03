@@ -20,6 +20,15 @@ export const FOG_RUN_W = 24;
 export const FOG_RUN_H = 72;
 export const FOG_CORNER = 26;
 
+// The look art's pack (baked/pack/look.pack): the LOOK_MARKS marks (entry LOOK_MARK_*), the four wind marks (picture at
+// LOOK_ENTRY_WIND + 2 * d, its colours after it), the three strips of the soft edge, its outer corner and its inner corner (pictures of
+// 1 where it paints the dark).
+export const LOOK_ENTRY_WIND = 7;
+export const LOOK_ENTRY_FOG_RUN = 15;      // FOG_RUNS pictures from here
+export const LOOK_ENTRY_FOG_OUTER = 18;
+export const LOOK_ENTRY_FOG_INNER = 19;
+export const LOOK_ENTRIES = 20;
+
 export const WIND_MARK_SIZE = 16;
 export const WIND_SECTION_PAD = 8;     // the bottom line's padding, either side of the wind section
 export const WIND_MARK_DX = 6;         // the mark's left, from the section's content edge (its divider plus the padding and 1)

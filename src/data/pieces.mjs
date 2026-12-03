@@ -25,6 +25,21 @@ export const PK_CUP = 117;
 export const PK_MARK = 109;
 export const PK_FRESH = 115;
 
+// The pieces art's pack (baked/pack/pieces.pack), 23 pictures then four tables. A stone's body is plain, charged (a pair), warm (a pair)
+// and still: the small stone a and the tall one have a charged pair, the small stone b has not (it shows a's), the tall one no still.
+export const PIECES_ENTRY_SMALL = 0;       // plain, charged 1 and 2, warm 1 and 2, still
+export const PIECES_ENTRY_SMALL_B = 6;     // plain, warm 1 and 2, still
+export const PIECES_ENTRY_TALL = 10;       // plain, charged 1 and 2, warm 1 and 2
+export const PIECES_ENTRY_SHADOW = 15;
+export const PIECES_ENTRY_CUP_FULL = 16;
+export const PIECES_ENTRY_CUP_EMPTY = 17;
+export const PIECES_ENTRY_MARK_READ = 18;
+export const PIECES_ENTRY_MARK_UNREAD = 19;   // a pair
+export const PIECES_ENTRY_SHARD = 21;
+export const PIECES_ENTRY_TUFT = 22;
+export const PIECES_ENTRY_BLEND = 23;      // the shadow's four tables: day strength 1, day 2, night 1, night 2
+export const PIECES_ENTRIES = 27;
+
 // A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
 export const TURN_NONE = -1;
 export const STRIKE_FADE = 12;    // world turns a mark stays on the land (the reference's STRIKE_FADE)
