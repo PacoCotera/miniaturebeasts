@@ -8,6 +8,10 @@ import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_ctx } from '../../src/land/ctx.mjs';
 import { ctx_new } from '../../src/land/ctx-fixture.test.mjs';
 import { open_sector_ref, check_sector_cells, check_sector_region } from './check-page-sector.mjs';
+import { check_files } from './check-page-files.mjs';
+import { realm_new } from '../../parity/bake-realm.mjs';
+import { roam_new } from '../bake-roam.mjs';
+import { open_page, page_answers } from '../bake-page-ref.mjs';
 
 function arguments_of(argv) {
   const args = { all: false, part: '', seeds: [] };
@@ -30,6 +34,19 @@ async function sector_part(seeds) {
   return run_module('page sector', seeds, (seed) => found.get(seed));
 }
 
+// The three files of each seed made the baker's way, the page's answers read from the reference (the keys the port does not make).
+async function files_part(seeds) {
+  const make_page = await open_page(ref_root());
+  const ctx = ctx_new();
+  const recs = { realm: realm_new(), roam: roam_new() };
+  const found = new Map();
+  for (const seed of seeds) {
+    land_ctx(seed, ctx);
+    found.set(seed, check_files(ctx, seed, recs, page_answers(make_page, seed)));
+  }
+  return run_module('page', seeds, (seed) => found.get(seed));
+}
+
 async function main() {
   const args = arguments_of(process.argv.slice(2));
   const seeds = args.seeds.length > 0 ? args.seeds : seeds_of(args.all, 'page');
@@ -38,6 +55,10 @@ async function main() {
   if (args.part === '' || args.part === 'sector') {
     parts.push('sector');
     code |= await sector_part(seeds);
+  }
+  if (args.part === '' || args.part === 'files') {
+    parts.push('files');
+    code |= await files_part(seeds);
   }
   parts_line('page', parts);
   console.log(`reference ${ref_root()}`);
