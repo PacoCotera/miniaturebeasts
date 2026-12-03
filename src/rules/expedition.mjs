@@ -26,7 +26,7 @@ import { strike_dark } from '../state/read-strike.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
-import { status_fill } from './status.mjs';
+import { status_fill, goal_fill } from './status.mjs';
 import { walk_check, walk_arrive } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
@@ -200,6 +200,7 @@ export function expedition_status(out, g, w) {
     out.edge = expedition_edge_crosses(g, w);
     return;
   }
+  goal_fill(out, g);   // the goal stands on the map and on the sealed screen too, not only in a place (the sealed top bar names it)
   out.check = g.phase === PHASE_START ? (g.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;   // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
   out.edge = 0;
   out.front = -1;
