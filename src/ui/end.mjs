@@ -7,7 +7,7 @@ import { MAT_COUNT } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
 import {
-  WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU,
+  WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU, WORD_MENU_TITLE,
 } from '../data/end-words.mjs';
 import { HUD_CRATE } from '../data/hud.mjs';
 import { MID } from './text.mjs';
@@ -175,6 +175,11 @@ export function end_case_show(view, g, now, sendable) {
 export function sealed_hide() {
   topbar_put(obj.top, SCREEN_H);
   hide(obj.line);
+  sealed_words_hide();
+}
+
+// The report's words and the crates' numbers below the screen's edge: the bar and the bottom line stay as they are.
+function sealed_words_hide() {
   hide(obj.why);
   hide(obj.gave);
   hide(obj.head);
@@ -280,4 +285,14 @@ export function sealed_show(view, hart, g, st) {
     say(obj.turn_head, end_lines_turn_head(), y);
     say(obj.turn, end_lines_turn(g.days), y + 22);
   }
+}
+
+// The sealed screen under its menu: the ground and the crates are painted as ever (the menu dims them), the words of the report are
+// not shown, the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and
+// back, clean words.
+export function sealed_menu_show(view, hart, g, st, ok, back) {
+  sealed_show(view, hart, g, st);
+  sealed_words_hide();
+  topbar_sealed(obj.top, type_clean(WORD_MENU_TITLE), [], g.days + 1);
+  line_show(obj.row, type_clean(ok), type_clean(back), false, [], '');
 }

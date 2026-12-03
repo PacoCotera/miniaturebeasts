@@ -32,6 +32,9 @@ export async function faces_load(loaded, scene) {
   scene.hold_art.icon_probe = icons.probe;
   scene.hold_art.icon_her = icons.her;
   scene.hold_art.icon_map = icons.map;
+  scene.hold_art.icon_next = icons.next;
+  scene.hold_art.icon_riding = icons.riding;
+  scene.hold_art.icon_world = icons.world;
 }
 
 // A picture of palette numbers (0 where nothing is drawn) as an image in the module: { dsc, dx, dy }.

@@ -1,31 +1,57 @@
-// One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page, the menu, the Log, the Case from End expedition, the Case, the field).
+// One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page, the menu, Riding, the Log, the Case from End expedition, the Case, the field).
 // main.mjs does what comes before (the wait, a card, a held place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK } from './data/codes.mjs';
-import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP } from './data/end.mjs';
-import { game_msg_clear } from './state/game.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, MSG_NEW_WORLD } from './data/codes.mjs';
+import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD } from './data/end.mjs';
+import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
 import { end_far, end_run } from './rules/end.mjs';
-import { cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG } from './ui/cargo.mjs';
+import { cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
 import { log_is_open, log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
-import { menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_back, menu_her } from './ui/menu.mjs';
+import { riding_is_open, riding_open, riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
+import { menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm } from './ui/menu.mjs';
+import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { map_is_open, map_open, map_key } from './ui/map.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_is_open, faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/read-end.mjs';
 
+// What a screen's press asks of the page besides drawing: nothing, or a new world (the sealed menu's second ✓ on New world), which the page
+// makes (main.mjs) because it reads the places of a new seed.
+export const PRESS_DONE = 0;
+export const PRESS_NEW_WORLD = 1;
+
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
-// from it the message says where the start lies and the menu stays open.
-function menu_press(game, land, action) {
-  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return; }
+// from it the message says where the start lies and the menu stays open. New world takes two ✓: the first says what changes.
+function menu_press(game, held, land, action) {
+  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return PRESS_DONE; }
   const row = menu_key(action, action === ACT_CONFIRM);
-  if (row === ROW_CASE) { menu_shut(game); cargo_open(); }
-  else if (row === ROW_LOG) { menu_shut(game); log_open(game, land); }
-  else if (row === ROW_PROBE) { menu_shut(game); faces_probe_open(); }
-  else if (row === ROW_HER) { menu_shut(game); faces_her_open(menu_her()); }
-  else if (row === ROW_MAP) { menu_shut(game); map_open(); }
-  else if (row === ROW_END) menu_end(game);
+  menu_arm(new_world_after(menu_armed(), action === ACT_CONFIRM ? 1 : 0, row === ROW_WORLD ? 1 : 0));
+  if (menu_armed() === 0 && game.msg_kind === MSG_NEW_WORLD) game_msg_clear(game);
+  if (row === ROW_WORLD) return world_press(game);
+  if (row === ROW_END) menu_end(game);
+  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held, land); }
+  return PRESS_DONE;
+}
+
+// What each row that opens another screen does once the menu is shut, by the row's code.
+const ROW_OPENS = [];
+ROW_OPENS[ROW_CASE] = () => cargo_open();
+ROW_OPENS[ROW_LOG] = (game, held, land) => log_open(game, land);
+ROW_OPENS[ROW_PROBE] = () => faces_probe_open();
+ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
+ROW_OPENS[ROW_MAP] = () => map_open();
+ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
+ROW_OPENS[ROW_RIDING] = () => riding_open();
+
+function world_press(game) {
+  const go = new_world_go(menu_armed());
+  menu_arm(NW_ARMED);
+  if (go === 1) { menu_shut(game); return PRESS_NEW_WORLD; }
+  game_events_clear(game);
+  game_set_msg(game, MSG_NEW_WORLD, 0, 0);
+  return PRESS_DONE;
 }
 
 function menu_shut(game) {
@@ -41,9 +67,19 @@ function menu_end(game) {
   end_tally_open(platform_now(), platform_reduced_motion());
 }
 
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log (the reference's caseMove). Riding, off the right edge, is not built.
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
+// reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
 function case_pad(game, land, action) {
-  if (cargo_key(game, action) === CASE_LOG) { cargo_close(); log_open(game, land); }
+  const out = cargo_key(game, action);
+  if (out === CASE_LOG) { cargo_close(); log_open(game, land); }
+  else if (out === CASE_RIDING && game.dock.mibi_n === 0) { cargo_close(); riding_open(); }
+}
+
+// The Riding page: ← back to the screen it came from, ◀ the Case.
+function riding_press(action) {
+  const out = riding_key(action);
+  if (out === RIDING_BACK) riding_close();
+  else if (out === RIDING_CASE) { riding_close(); cargo_open(); }
 }
 
 // The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition; back goes to the menu
@@ -82,13 +118,15 @@ function field_press(game, held, action) {
 }
 
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the
-// realm of the game in play (its land names the Log's places).
+// realm of the game in play (its land names the Log's places). Returns PRESS_*.
 export function screen_press(game, held, realm, action) {
   if (faces_is_open()) { if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); }
   else if (map_is_open()) map_key(action);
-  else if (menu_is_open()) menu_press(game, realm.land, action);
+  else if (menu_is_open()) return menu_press(game, held, realm.land, action);
+  else if (riding_is_open()) riding_press(action);
   else if (log_is_open()) log_press(game, realm.land, action);
   else if (cargo_is_end()) end_case_press(game, held, realm.land, action);
   else if (cargo_is_open()) case_press(game, realm.land, action);
   else field_press(game, held, action);
+  return PRESS_DONE;
 }

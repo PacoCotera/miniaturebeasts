@@ -6,7 +6,7 @@ import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
 } from './main-boot.mjs';
-import { screen_press } from './main-keys.mjs';
+import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { restore_write } from './state/restore.mjs';
@@ -23,6 +23,7 @@ import { SET_SEEDS } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import { save_new } from './store/save/record.mjs';
+import { record_keep_player } from './store/save/new-world.mjs';
 import { save_convert } from './convert/convert.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './convert/leftout.mjs';
@@ -30,9 +31,11 @@ import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V }
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
-import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
+import { cargo_build, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 // The Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
-import { log_build, log_show, log_is_open } from './ui/log.mjs';
+import { log_build, log_is_open } from './ui/log.mjs';
+import { riding_build, riding_is_open } from './ui/riding.mjs';
+import { sheets_show } from './main-sheets.mjs';
 import { tabs_build } from './ui/case-tabs.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
 import { CARD_W, CARD_H } from './data/cards.mjs';
@@ -43,8 +46,7 @@ import { menu_build, menu_is_open, menu_show, menu_hide } from './ui/menu.mjs';
 // The Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
 import { faces_load, faces_build, faces_is_open, faces_show } from './main-faces.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
-import { end_build, end_case_show, end_case_hide, end_tally_running, sealed_show, sealed_hide } from './ui/end.mjs';
-import { PHASE_SEALED } from './data/end.mjs';
+import { end_build, end_tally_running } from './ui/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
 import { pieces_new } from './render/pieces.mjs';
@@ -166,7 +168,7 @@ function world_redraw() {
 
 // Is the field's view the place alone (no menu, Case, Log, peek or sealed report over it)?
 function fx_world() {
-  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !map_is_open() && !log_is_open() && !cargo_is_open() ? 1 : 0;
+  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !map_is_open() && !log_is_open() && !riding_is_open() && !cargo_is_open() ? 1 : 0;
 }
 
 function view_redraw() {
@@ -182,35 +184,8 @@ function view_paint() {
   status.send = end_can_send(game);
   if (menu_is_open() && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
   if (faces_show(game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
-  if (log_is_open()) {   // the Log: its page is painted into the same picture, its words and pictures on its own objects
-    sealed_hide();
-    cargo_hide();
-    end_case_hide();
-    menu_hide();
-    log_show(view.pixels, game, loaded.realm.land);
-    screen_view_changed();
-    return;
-  }
-  if (game.phase === PHASE_SEALED && !cargo_is_open()) {   // the expedition has ended: its report, the crates of the Bay
-    cargo_hide();
-    end_case_hide();
-    sealed_show(view.pixels, scene.hold_art, game, status);
-    if (menu_is_open()) menu_show(view.pixels, 0, scene.hold_art); else menu_hide();
-    screen_view_changed();
-    return;
-  }
-  sealed_hide();
-  if (cargo_is_open()) {   // the Case lies over the world: its face is painted into the same picture, its words on its own labels
-    cargo_show(view.pixels, scene.hold_art, loaded.art, game, status.part);
-    // from End expedition the tally takes the panel
-    if (cargo_is_end()) end_case_show(view.pixels, game, platform_now(), end_can_send(game) === 1);
-    else end_case_hide();
-    menu_hide();
-    screen_view_changed();
-    return;
-  }
-  cargo_hide();
-  end_case_hide();
+  // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
+  if (sheets_show(view.pixels, game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (game.phase === PHASE_PLACE && peeking) peek_redraw();
   else world_redraw();
   if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
@@ -251,9 +226,9 @@ function on_key(key) {
   const spent = game.spent;
   const days = game.days;
   fx_before_press(game, far);
-  screen_press(game, held, loaded.realm, action);
+  if (screen_press(game, held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   fx_press(game, game.slot >= 0 ? held.lv[game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
-  if (!menu_is_open() && !log_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
+  if (!menu_is_open() && !log_is_open() && !riding_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
   dock_changed();
 }
 
@@ -267,7 +242,7 @@ function dock_changed() {
 
 // Is a screen of the field's own (the menu, the map, the Case, the Log, the Probe or her page) over the place?
 function screen_over() {
-  return menu_is_open() || map_is_open() || cargo_is_open() || log_is_open() || faces_is_open() ? 1 : 0;
+  return menu_is_open() || map_is_open() || cargo_is_open() || log_is_open() || riding_is_open() || faces_is_open() ? 1 : 0;
 }
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
@@ -343,10 +318,26 @@ async function game_begin(seed, record) {
 }
 
 // A new world on a seed the reference's new world picks from (its playtest list, and nowhere else).
+function seed_pick() {
+  return SET_SEEDS[Math.floor(platform_random() * SET_SEEDS.length)];
+}
+
 async function game_new_world() {
-  const seed = SET_SEEDS[Math.floor(platform_random() * SET_SEEDS.length)];
+  const seed = seed_pick();
   const why = await game_begin(seed, record_new(seed));
   if (why !== '') throw new Error('the new game does not start: ' + why);
+}
+
+// The sealed menu's New world: the map is replaced and the game is not (store/save/new-world.mjs). The keys wait for the places of the new
+// seed; if they do not come nothing has changed and one line says so.
+async function menu_new_world() {
+  game_save();
+  const seed = seed_pick();
+  ready = false;
+  const why = await game_begin(seed, record_keep_player(record_new(seed), rec));
+  ready = true;
+  if (why !== '') platform_say('leftout', why);
+  dock_changed();
 }
 
 function record_new(seed) {
@@ -431,6 +422,7 @@ async function game_start() {
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
+  riding_build(hud, faces);
   faces_build(lvgl, loaded, scene, hud);   // the Probe and her page
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
   card_build(card_live.dsc);   // built last: it lies over every other object

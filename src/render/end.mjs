@@ -4,13 +4,14 @@
 // (panels, rims, dashes, marks), as the owner allowed; the pods in a crate are the art desk's signed pictures (store/holdart.mjs).
 // Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
 import { VIEW_W, VIEW_H, BAR_H } from '../data/walk.mjs';
-import { fill, panel, dashed, brackets } from './cargo.mjs';
+import { fill, panel, dashed, brackets, dither } from './cargo.mjs';
 import { blit_raw } from './blit.mjs';
 
 const VOID = 0;
 const INK = 1;
 const NIGHT = 2;
 const SLATE = 3;
+const STONE = 4;
 const PAPER = 9;
 const CLAY = 11;
 const BARK = 12;
@@ -22,22 +23,32 @@ export const MENU_ROW_H = 44;
 const CRATE_W = 130;
 const CRATE_H = 66;
 
-// The field menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
-// 28 x 28 picture). n rows; the box's corner (x, y) in page coordinates, w wide.
-export function menu_draw(view, n, sel, x, y, w, icons) {
-  const h = n * MENU_ROW_H + 20;
-  panel(view, x, y + 4, w, h, VOID, -1);
-  panel(view, x, y, w, h, PAPER, INK);
+// The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
+// 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon.
+export function menu_draw(view, box, sel, icons) {
+  const n = icons.length;
+  const h = n * box.row_h + 20;
+  panel(view, box.x, box.y + 4, box.w, h, VOID, -1);
+  panel(view, box.x, box.y, box.w, h, PAPER, INK);
   if (sel >= 0 && sel < n) {
-    const row = y + 10 + sel * MENU_ROW_H;
-    panel(view, x + 10, row + 3, w - 20, MENU_ROW_H - 6, BLUSH, -1);
-    fill(view, x + 10, row + 7, 5, MENU_ROW_H - 14, ORANGE);
+    const row = box.y + 10 + sel * box.row_h;
+    panel(view, box.x + 10, row + 3, box.w - 20, box.row_h - 6, BLUSH, -1);
+    fill(view, box.x + 10, row + 7, 5, box.row_h - 14, ORANGE);
   }
   for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
     const p = icons[i];
-    const icon_y = y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 28) >> 1);
-    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, x + 24, icon_y, p.pixels, 0, p.w, p.h, false, null);
+    const icon_y = box.y + 10 + i * box.row_h + ((box.row_h - 28) >> 1);
+    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, box.x + 24, icon_y, p.pixels, 0, p.w, p.h, false, null);
   }
+}
+
+// The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and
+// centred, and a dotted rule above its last row (New world).
+export function menu_big_draw(view, box, sel, icons) {
+  dither(view, 0, BAR_H, VIEW_W, VIEW_H, VOID, 10);
+  menu_draw(view, box, sel, icons);
+  const rule_y = box.y + 10 + (icons.length - 1) * box.row_h - 1;
+  for (let k = box.x + 16; k < box.x + box.w - 16; k += 6) fill(view, k, rule_y, 3, 2, STONE);
 }
 
 // The orange corners round a count that is rising in the tally: x the count's left, w its width.

@@ -49,6 +49,12 @@ export const WORD_MENU = 'menu';
 export const WORD_OPEN = 'Open ';       // the menu's check words for a row that opens a face: "Open Case"
 export const WORD_CLOSE = 'close';      // the menu's way out
 
+// The sealed screen's menu (index.html menuItems, drawMenu, PRESS_TEXT.newWorld, LINE_OK): its title and the two ✓ of New world.
+export const WORD_MENU_TITLE = 'Menu';
+export const WORD_NEW_WORLD = 'New world';
+export const WORD_NEW_WORLD_KEEP = 'New world, keep mibis';   // the check words once it is armed
+export const WORD_NEW_WORLD_NOTE = 'Only the map changes. Your mibis and everything else stay · Confirm again';
+
 // The sealed screen (drawSealed).
 export const WORD_ENDED = ['Expedition ', ' ended'];
 export const WORD_WHY_ENDED = 'You ended the expedition.';

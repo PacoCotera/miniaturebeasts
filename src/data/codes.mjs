@@ -172,4 +172,5 @@ export const MSG_HAB_TELL = 64;       // a named Loika's sleep habit starts: a =
 export const MSG_HAB_BEAT = 65;       // a = the beat (0 to 3): "she goes round once"
 export const MSG_HAB_LOST = 66;       // "It heard you · the habit is lost"
 export const MSG_TEACH_FRUIT = 67;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
-export const MSG_COUNT = 68;
+export const MSG_NEW_WORLD = 68;      // the sealed menu's New world armed: "Only the map changes. Your mibis ... Confirm again"
+export const MSG_COUNT = 69;

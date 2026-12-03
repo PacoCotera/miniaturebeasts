@@ -20,6 +20,7 @@ export const COL_SAND = 0xe6c98c;
 export const COL_CLAY = 0xbf9157;
 export const COL_BARK = 0x7d5435;
 export const COL_SOIL = 0x4b3023;
+export const COL_RUST = 0xa6420c;
 
 export const TYPE_NORMAL = 0;
 export const TYPE_TIGHT = 1;

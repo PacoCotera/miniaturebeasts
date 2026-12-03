@@ -1,23 +1,26 @@
-// The field menu (the reference's menu over a place or the reach view): a box on the side away from the explorer, End expedition on top where it works and dimmed where it does not, then the Case. Its other rows
-// (Wait, Riding, Leave this place) are not rows here. The screen's own state (open, which row), the box painted into the view
-// (render/end.mjs) and the words on LVGL labels, set in the
-// reference's type; the box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen row. Only LVGL's own calls, from api.json.
+// The menu (the reference's menu). Over a place or the reach view it is a small box on the side away from the explorer: her page, the
+// Map, End expedition (dimmed where it does not work), the Probe, the Case and the Log; its other rows (Wait, Leave this place) are not
+// rows here. On the sealed screen it is the large centred box of the reference: Next expedition, Probe, Case, Riding (while no mibi is
+// home), Log, and New world under a dotted rule, which takes two ✓ (rules/new-world.mjs). The screen's own state (open, which row,
+// whether New world is armed), the box painted into the view (render/end.mjs) and the words on LVGL labels, set in the reference's
+// type; the small box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen
+// row. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_MAX } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, MENU_ROWS_MAX } from '../data/end.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
-import { WORD_LOG_TITLE } from '../data/log-words.mjs';
-import { WORD_END, WORD_OPEN, WORD_CLOSE } from '../data/end-words.mjs';
+import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
+import { WORD_END, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { end_can_send } from '../state/read-end.mjs';
-import { menu_draw, MENU_ROW_H } from '../render/end.mjs';
+import { menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_root, screen_line_set } from './screen.mjs';
-import { type_label_make, label_colour, TYPE_NORMAL, COL_INK, COL_MIST } from './parts.mjs';
+import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_MIST, COL_RUST } from './parts.mjs';
 import { type_w, type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
@@ -28,13 +31,19 @@ const TEXT_PAD = 14;
 const MENU_W_MAX = 250;
 const LINES_MAX = 3;          // a long row (a long name) wraps inside the box as the reference's wrapText does, three lines at most
 const LINE_STEP = 16;
+const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (the reference's off-the-field menu: 3x type, rows 62 px)
+const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
-const st = { open: 0, n: 0, sel: 0, her: -1, her_no: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
+const st = {
+  open: 0, big: 0, arm: 0, n: 0, sel: 0, her: -1, her_no: 0, row: new Uint8Array(MENU_ROWS_MAX), far: new Uint8Array(MENU_ROWS_MAX),
+};
 const label = [];             // LINES_MAX labels for each row
+const big_label = [];         // one label for each row of the large box
 
 export function menu_build() {
   const root = screen_root();
-  for (let i = 0; i < ROW_MAX * LINES_MAX; i++) label.push(type_label_make(root, COL_INK, TYPE_NORMAL));
+  for (let i = 0; i < MENU_ROWS_MAX * LINES_MAX; i++) label.push(type_label_make(root, COL_INK, TYPE_NORMAL));
+  for (let i = 0; i < MENU_ROWS_MAX; i++) big_label.push(type_label_make(root, COL_INK, TYPE_BIG));
   menu_hide();
 }
 
@@ -42,21 +51,33 @@ export function menu_is_open() {
   return st.open;
 }
 
-// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and
-// the
-// start map are maps already), End expedition (dimmed away from the start), the Probe and the Case; after the end the Probe and the Case.
+// Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and
+// the start map are maps already), End expedition (dimmed away from the start), the Probe, the Case and the Log. On the sealed screen:
+// Next expedition, the Probe, the Case, Riding while the Station holds no mibi, the Log and New world.
 export function menu_open(g, sealed, her) {
   st.open = 1;
+  st.big = sealed;
+  st.arm = 0;
   st.sel = 0;
   st.n = 0;
   st.her = her;
   st.her_no = her >= 0 ? g.night.name_no[her] : 0;
-  if (her >= 0 && !sealed) row_add(ROW_HER, 0);
-  if (!sealed && g.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
-  if (!sealed) row_add(ROW_END, end_can_send(g) ? 0 : 1);
+  if (sealed) { sealed_rows(g); return; }
+  if (her >= 0) row_add(ROW_HER, 0);
+  if (g.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
+  row_add(ROW_END, end_can_send(g) ? 0 : 1);
   row_add(ROW_PROBE, 0);
   row_add(ROW_CASE, 0);
   row_add(ROW_LOG, 0);
+}
+
+function sealed_rows(g) {
+  row_add(ROW_NEXT, 0);
+  row_add(ROW_PROBE, 0);
+  row_add(ROW_CASE, 0);
+  if (g.dock.mibi_n === 0) row_add(ROW_RIDING, 0);
+  row_add(ROW_LOG, 0);
+  row_add(ROW_WORLD, 0);
 }
 
 function row_add(row, far) {
@@ -87,6 +108,15 @@ export function menu_key(action, confirm) {
   return -1;
 }
 
+// Whether New world is armed (the first ✓ was pressed and nothing since: rules/new-world.mjs, which main-keys.mjs asks), and its setter.
+export function menu_armed() {
+  return st.arm;
+}
+
+export function menu_arm(armed) {
+  st.arm = armed;
+}
+
 export function menu_far(row) {
   for (let i = 0; i < st.n; i++) if (st.row[i] === row) return st.far[i];
   return 0;
@@ -94,10 +124,14 @@ export function menu_far(row) {
 
 export function menu_hide() {
   for (let i = 0; i < label.length; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
+  for (let i = 0; i < big_label.length; i++) lv.obj_set_pos(big_label[i], 0, SCREEN_H);
 }
 
 function row_words(row) {
   if (row === ROW_END) return WORD_END;
+  if (row === ROW_NEXT) return WORD_NEXT;
+  if (row === ROW_RIDING) return WORD_RIDING_TITLE;
+  if (row === ROW_WORLD) return WORD_NEW_WORLD;
   if (row === ROW_MAP) return WORD_MAP_ROW;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_LOG) return WORD_LOG_TITLE;
@@ -110,13 +144,22 @@ function row_icon(hart, row) {
   if (row === ROW_END) return hart.icon_send;
   if (row === ROW_HER) return hart.icon_her;
   if (row === ROW_LOG) return hart.icon_log;
+  if (row === ROW_NEXT) return hart.icon_next;
+  if (row === ROW_RIDING) return hart.icon_riding;
+  if (row === ROW_WORLD) return hart.icon_world;
   return row === ROW_PROBE ? hart.icon_probe : hart.icon_cargo;
 }
 
 // What the check button says on the chosen row.
 function row_ok(row) {
-  if (row === ROW_END) return WORD_END;
+  if (row === ROW_END || row === ROW_NEXT) return row_words(row);
+  if (row === ROW_WORLD) return st.arm === 1 ? WORD_NEW_WORLD_KEEP : WORD_NEW_WORLD;
   return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + row_words(row);
+}
+
+// The check button's words on the chosen row, for the sealed screen, which sets its own bottom line; its way out is WORD_CLOSE.
+export function menu_ok() {
+  return row_ok(st.row[st.sel]);
 }
 
 // Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).
@@ -130,15 +173,30 @@ function row_put(i, x, room) {
   }
 }
 
+// The large box: its rows 62 px apart, each row's words on one line in the 3x type, New world in rust.
+function big_show(view, hart) {
+  const icons = [];
+  for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
+  menu_big_draw(view, BIG, st.sel, icons);
+  menu_hide();
+  for (let i = 0; i < st.n; i++) {
+    const obj = big_label[i];
+    put(obj, row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
+    label_colour(obj, st.row[i] === ROW_WORLD ? COL_RUST : COL_INK);
+  }
+}
+
 // Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
+// The sealed screen's bottom line is its own (ui/end.mjs, with menu_ok), so the large box does not set one.
 export function menu_show(view, left, hart) {
+  if (st.big === 1) { big_show(view, hart); return; }
   let widest = 0;
   for (let i = 0; i < st.n; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
   const w = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
   const x = left ? MENU_X_GAP : SCREEN_W - w - MENU_X_GAP;
   const icons = [];
   for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
-  menu_draw(view, st.n, st.sel, x, MENU_Y, w, icons);
+  menu_draw(view, { x, y: MENU_Y, w, row_h: MENU_ROW_H }, st.sel, icons);
   menu_hide();
   for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, w - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
