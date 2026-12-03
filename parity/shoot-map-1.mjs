@@ -38,6 +38,15 @@ try {
     else if (kind === 'h') { await page.waitForTimeout(1500); await page.keyboard.down(KEY.call); await page.waitForTimeout(900); await page.locator('#screen').screenshot({ path: join(out_dir, a + '.png') }); await page.keyboard.up(KEY.call); }
     else if (kind === 'k') await page.keyboard.press(KEY[a]);
     else if (kind === 'n') for (let i = 0; i < Number(a); i++) await page.keyboard.press(KEY[b]);
+    else if (kind === 'g') {   // the start map's cursor to the start place of realm cell <a> (Right steps to the next start), so a pair with the JS game starts in the same place
+      for (let i = 0; i < 12; i++) {
+        if ((await page.evaluate(() => window.__mbw.look())).cursor === Number(a)) break;
+        await page.keyboard.press(KEY.right);
+        await page.waitForTimeout(60);
+      }
+      const now = await page.evaluate(() => window.__mbw.look());
+      console.log('cursor ' + now.cursor + (now.cursor === Number(a) ? ' ok' : ' NOT ' + a));
+    }
     else throw new Error('step ' + step);
   }
   const look = await page.evaluate(() => (window.__mbw ? window.__mbw.look() : { seed: 'live (no test hook)', phase: '-' }));

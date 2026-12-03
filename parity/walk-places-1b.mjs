@@ -37,7 +37,7 @@ try {
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const look = () => page.evaluate(() => window.__mbw.look());
   const press = async (key) => { await page.keyboard.press(key); await page.waitForTimeout(90); return look(); };
-  const shot = async (name) => { await page.waitForTimeout(200); await page.locator('#screen').screenshot({ path: join(out_dir, name + '.png') }); };
+  const shot = async (name) => { await page.waitForTimeout(200); const data = await page.evaluate(() => document.getElementById('screen').toDataURL('image/png')); writeFileSync(join(out_dir, name + '.png'), Buffer.from(data.split(',')[1], 'base64')); };
   const log = [];
   const named = new Set();   // the places whose name is on a still already: the name shows only the first time he is in a place
   const name_still = async (cell) => { if (!named.has(cell)) { named.add(cell); await shot(`name-${cell}`); } };
