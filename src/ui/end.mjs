@@ -58,7 +58,7 @@ export function end_build(hud) {
   }
   for (let i = 0; i < 2; i++) obj.seal.push(label(COL_BARK, TYPE_NORMAL));
   for (let i = 0; i < 3; i++) obj.preview.push(label(COL_SOIL, TYPE_NORMAL));
-  obj.top = topbar_make(root, hud, SCREEN_H);
+  obj.top = topbar_make(root, hud);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
   obj.why = label(COL_MIST, TYPE_NORMAL);

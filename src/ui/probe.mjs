@@ -239,7 +239,7 @@ function signs_show(pr) {
   }
   const f = state.focus;
   brackets_put(ui.brackets, TILE_X0 + TILE_PITCH * (f % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((f / TILE_COLS) | 0) - 3, TILE_SIZE + 6, TILE_SIZE + 6);
-  put_right(ui.sign_name, TILE_NAME[pr.sign[f]], 432, 208, 2);
+  put_right(ui.sign_name, TILE_NAME[pr.sign[f]], 432, 208);
   return pr.sign[f];
 }
 

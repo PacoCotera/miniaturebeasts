@@ -156,7 +156,7 @@ export function herpage_show(rec, land, part) {
   const many = rec.n > 1;
   const name = type_clean(loika_name_of(rec.name_no));
   put(ui.name, type_clip(name, many ? HER_NAME_ROOM_MANY : HER_NAME_ROOM, 3), HER_NAME_X, HER_NAME_Y);
-  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', 430, many ? 80 : SCREEN_H, 2);
+  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', 430, many ? 80 : SCREEN_H);
   // her kind beside her name, or under it where the name is long
   const kind = type_clean(WORD_HER_KIND);
   const kx = HER_NAME_X + type_w(name, 0, 3) + 16;

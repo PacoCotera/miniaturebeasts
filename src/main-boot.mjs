@@ -99,14 +99,14 @@ export function boot_broken(key) {
 
 // The words of a notice over the game: lines wrapped to the room (the words are the page's own), ✓ says Explore.
 export function boot_say(text) {
-  boot_notice(type_wrap(text, NOTICE_ROOM, NOTICE_LINES), '');
+  boot_notice(type_wrap(text, NOTICE_ROOM, NOTICE_LINES));
   face_enter();
   stage_set(STAGE_NOTICE);
 }
 
 // The release's own notice, in the reference's words.
 export function boot_reset_notice() {
-  boot_notice(null, '');
+  boot_notice(null);
   face_enter();
   stage_set(STAGE_NOTICE);
 }

@@ -72,8 +72,8 @@ function bolts_place(x, lvl, cream) {
   for (let i = 0; i < lvl; i++) lv.obj_set_pos(set[i], x + i * COND_BOLT_STEP, LINE_Y + SEP_DY + COND_BOLT_DY);
 }
 
-// The conditions c ({ lvl, dir, fog, fdir, wind }: rules/conditions.mjs) laid out; word: 1 when the wind's words have room. now, motion: the peak's bolts blink on the clock while motion is on.
-export function cond_line_show(c, word, now, motion) {
+// The conditions c ({ lvl, dir, fog, fdir, wind }: rules/conditions.mjs) laid out; word: 1 when the wind's words have room. The peak's bolts start in their dark half-beat; cond_line_blink turns them on the clock.
+export function cond_line_show(c, word) {
   park(pk.sep);
   bolts_place(0, 0, 0);
   for (const obj of [pk.bolt_arrow, pk.fog, pk.fog_arrow, pk.word]) park(obj);
@@ -86,14 +86,14 @@ export function cond_line_show(c, word, now, motion) {
   let x = sep + WIND_SECTION_PAD + 1;
   pk.edge = x;
   lv.obj_set_pos(pk.sep, sep, LINE_Y + SEP_DY);
-  if (c.lvl > 0) x = bolts_show(c, x, now, motion);
+  if (c.lvl > 0) x = bolts_show(c, x);
   if (c.fog !== 0) x = fog_show(c, x);
   if (c.wind !== WIND_NONE) wind_show(c, x, w);
 }
 
 // The section taken away: the reference's lineWx() is null on every face but the map and a place, so a menu shows none of it.
 export function cond_line_hide() {
-  cond_line_show({ lvl: 0, dir: 0, fog: 0, fdir: -1, wind: WIND_NONE }, 0, 0, 0);
+  cond_line_show({ lvl: 0, dir: 0, fog: 0, fdir: -1, wind: WIND_NONE }, 0);
 }
 
 // Whether the peak's bolts are in their cream half-beat: on the clock while motion is on.
@@ -102,9 +102,9 @@ function beat(lvl, now, motion) {
 }
 
 // The bolts and the band's arrow from content edge x; returns where the next part starts.
-function bolts_show(c, x, now, motion) {
+function bolts_show(c, x) {
   pk.lvl = c.lvl;
-  bolts_place(x, c.lvl, beat(c.lvl, now, motion));
+  bolts_place(x, c.lvl, 0);
   lv.label_set_text(pk.bolt_arrow, c.dir > 0 ? ARROW_E : ARROW_W);
   lv.obj_set_pos(pk.bolt_arrow, x + c.lvl * COND_BOLT_STEP, LINE_Y + TEXT_DY);
   return x + c.lvl * COND_BOLT_STEP + COND_ARROW_STEP;

@@ -154,7 +154,7 @@ function label_type(parent, colour, big) {
 // hud: the pieces of the top bar ({ dsc, w, h } in the order of data/hud.mjs).
 export function cargo_build(hud, day_dscs) {
   const root = screen_root();
-  obj.top = topbar_make(root, hud, SCREEN_H);
+  obj.top = topbar_make(root, hud);
   obj.day = face_day_make(obj.top.bar, day_dscs);   // the part of day's small picture in the bar
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
@@ -179,10 +179,10 @@ export function put(label, text, x, y) {
   lv.obj_set_pos(label, x, y);
 }
 
-// A word ending at x, or centred on x. scale: 3 for the big type.
-export function put_right(label, text, x, y, scale) {
+// A word ending at x in the normal type; put_centre centres it on x, in the type its scale names (3: the big type).
+export function put_right(label, text, x, y) {
   const s = type_clean(text);
-  put(label, s, x - type_w(s, 0, scale), y);
+  put(label, s, x - type_w(s, 0), y);
 }
 
 export function put_centre(label, text, x, y, scale) {
@@ -247,8 +247,8 @@ export function cargo_show(view, hart, art, g, part) {
   cargo_line_set('');
   tabs_show(view, FACE_CASE);   // the tabs of the Log, the Case and Riding; the Case's raised
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
-  put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112, 2);
-  put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134, 2);
+  put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
+  put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);
   for (let i = 0; i < cv.n; i++) {
     const x = cv.x[i];
     const y = cv.y[i];
@@ -261,7 +261,7 @@ export function cargo_show(view, hart, art, g, part) {
       const filled = idx < hold_stack_count(g.hold);
       const item = filled ? hold_stack_item(g.hold, idx) : 0;
       put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
-      put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(g.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20, 2);
+      put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(g.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
     } else if (cv.kind[i] === CELL_FRUIT) {
       put(obj.fruit_word, WORD_CASE_FRUIT, x + 10, y + 8);
     }

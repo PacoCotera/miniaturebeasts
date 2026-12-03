@@ -54,7 +54,7 @@ let faces = null;
 export function log_build(hud, art) {
   const root = screen_root();
   faces = art;
-  obj.top = topbar_make(root, hud, SCREEN_H);
+  obj.top = topbar_make(root, hud);
   obj.day = face_day_make(obj.top.bar, art.one);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
@@ -250,11 +250,11 @@ export function log_show(view, g, land) {
   lv.obj_set_pos(obj.earlier, 0, SCREEN_H);
   if (dv.n > 0) {
     put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.d[k]), 400, 3), 22, 74);
-    put_right(obj.from, from_words(dv.from[k]), 430, 80, 2);
+    put_right(obj.from, from_words(dv.from[k]), 430, 80);
   }
   if (dv.n === 0 || dv.count[k] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
   else entries_show(view, g, land, k);
-  if (di > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526, 2);
+  if (di > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }
 
 // The entries from the top one, while they fit: the part-of-day picture in the margin, the head in bark, the words in soil, the sketch of a met one at the right, the brackets on the marked.

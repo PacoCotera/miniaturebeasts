@@ -111,7 +111,7 @@ function line_set(st, land) {
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
   const word = line_show(ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '', ui.sep_a, ui.sep_b);
-  cond_line_show(st.wx, word, 0, 0);
+  cond_line_show(st.wx, word);
 }
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
@@ -173,7 +173,7 @@ export function screen_peek(st) {
   ui.sep_b = cond_line_sep(st.wx, 0);
   const word = line_show(ui.row, '', '', false, [], '', ui.sep_a, ui.sep_b);
   message_show('', -1, 0);
-  cond_line_show(st.wx, word, 0, 0);
+  cond_line_show(st.wx, word);
 }
 
 // The screen object the other faces of the Companion (the Case) add their own objects to.

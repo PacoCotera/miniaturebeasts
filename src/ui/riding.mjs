@@ -40,7 +40,7 @@ const obj = { top: null, day: null, line: 0, row: null, none: 0, bring: [], also
 // Builds the page's objects below the screen's edge. hud: the top bar's pieces; art: the face pictures ({ one: [6] }).
 export function riding_build(hud, art) {
   const root = screen_root();
-  obj.top = topbar_make(root, hud, SCREEN_H);
+  obj.top = topbar_make(root, hud);
   obj.day = face_day_make(obj.top.bar, art.one);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
