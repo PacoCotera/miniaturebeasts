@@ -1,8 +1,7 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here.
 // Around the rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
-import { walk_press } from './walk.mjs';
+import { ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
+import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
 import { dark_check, dark_refuses, dark_refuse } from './dark.mjs';
@@ -51,10 +50,8 @@ export function press_action(g, lv, action, w = null) {   // w: the places he ma
 function action_run(g, lv, action, w) {
   // a dark Probe: what needs it is refused here, once, whatever the rule
   if (dark_refuses(g, action, action === ACT_CONFIRM ? finds_action(g, lv, w) : -1) !== 0) { dark_refuse(g, 0); return; }
-  if (action === ACT_UP) walk_press(g, lv, DIR_UP);
-  else if (action === ACT_DOWN) walk_press(g, lv, DIR_DOWN);
-  else if (action === ACT_LEFT) walk_press(g, lv, DIR_LEFT);
-  else if (action === ACT_RIGHT) walk_press(g, lv, DIR_RIGHT);
+  const dir = walk_dir_of(action);
+  if (dir >= 0) walk_press(g, lv, dir);
   else if (action === ACT_CALL) call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
 }

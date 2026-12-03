@@ -1,8 +1,8 @@
 // The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the next one and back. One press goes to one of them by the screen the
 // explorer is on. The reference's startExpedition, enterPatch, entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
+  ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -27,7 +27,7 @@ import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, goal_fill } from './status.mjs';
-import { walk_check, walk_arrive } from './walk.mjs';
+import { walk_check, walk_arrive, walk_dir_of } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
@@ -40,14 +40,6 @@ import { fit_enter } from './fit.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { game_acts_clear } from '../state/creature.mjs';
 
-
-function dir_of(action) {
-  if (action === ACT_UP) return DIR_UP;
-  if (action === ACT_DOWN) return DIR_DOWN;
-  if (action === ACT_LEFT) return DIR_LEFT;
-  if (action === ACT_RIGHT) return DIR_RIGHT;
-  return -1;
-}
 
 // The game starts on the start map with its cursor on the first place a first start offers that the game holds.
 export function expedition_start(g, w) {
@@ -233,16 +225,16 @@ function screen_press(g, w, action) {
     game_msg_clear(g);
     game_count_press(g);
     if (action === ACT_CONFIRM) set_out(g, w);
-    else if (dir_of(action) >= 0) map_cursor_move(g, w.realm, dir_of(action));
+    else if (walk_dir_of(action) >= 0) map_cursor_move(g, w.realm, walk_dir_of(action));
     return;
   }
   if (g.phase === PHASE_MAP) {
-    const dir = dir_of(action);
+    const dir = walk_dir_of(action);
     if (dir >= 0) map_step(g, w, dir);
     else map_other(g, w, action);
     return;
   }
-  const dir = dir_of(action);
+  const dir = walk_dir_of(action);
   const lv = w.lv[g.slot];
   if (dir >= 0 && walk_check(lv, g.x, g.y, dir) === WHY_EDGE) { cross_edge(g, w, dir); return; }
   const reach = sight_call_reach(g);

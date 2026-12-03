@@ -5,7 +5,7 @@ import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_place, game_here } from '../state/game.mjs';
-import { realm_start_index } from '../state/realm.mjs';
+import { realm_start_index, realm_cheb } from '../state/realm.mjs';
 import { seen_is_seen_in } from './seen.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -27,12 +27,6 @@ function lead_finds(g, w, cell) {
   return n;
 }
 
-function cheb(a, b) {
-  const dx = Math.abs((a % MAP_W) - (b % MAP_W));
-  const dy = Math.abs(((a / MAP_W) | 0) - ((b / MAP_W) | 0));
-  return dx > dy ? dx : dy;
-}
-
 // Whether the cell is one of the reach of the start he set out from (the places the Probe walks to).
 function reach_has(w, start, cell) {
   for (let k = 0; k < w.realm.reach_n[start]; k++) if (w.realm.reach[start * REACH_MAX + k] === cell) return 1;
@@ -46,7 +40,7 @@ function lead_take(g, w, start) {
   for (let k = 0; k < w.realm.reach_n[start]; k++) {
     const c = w.realm.reach[start * REACH_MAX + k];
     if (c === g.cell || !g.been[c] || w.lv[c] === null || lead_finds(g, w, c) === 0) continue;
-    const d = cheb(c, g.cell);
+    const d = realm_cheb(c, g.cell);
     if (best < 0 || d < best_d) { best = c; best_d = d; }
   }
   if (best < 0) return 0;

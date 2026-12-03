@@ -16,6 +16,7 @@ import { EV_POD_RETURNED } from '../data/codes.mjs';
 import { RET_MAX } from '../data/dock.mjs';
 import { HOW_GROUND, IDK_RETURNED, WORLD_POD_MAX, GROUND_POND } from '../data/hold.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
+import { cheb } from './cheb.mjs';
 
 const blocked = Uint8Array.from([0, 1]);   // kind 1 blocks
 
@@ -60,9 +61,6 @@ function arrived(lv, rows) {
   return g;
 }
 
-function cheb(a, b, x, y) {
-  return Math.max(Math.abs(a - x), Math.abs(b - y));
-}
 
 test('a pod the Station returns is taken in once by its number and waits for its place', () => {
   const g = game_new();

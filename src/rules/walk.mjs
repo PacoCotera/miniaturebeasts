@@ -3,10 +3,10 @@
 // What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
 // A step that lands lifts the veil round the explorer; a refusal says why in the message box.
 import {
-  DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, T_BANK, PRESS_STONE, PRESS_TREE,
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, T_BANK, PRESS_STONE, PRESS_TREE,
 } from '../data/walk.mjs';
 import {
-  EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_BLOCK_THING, MSG_BLOCK_VEILED,
   MSG_BLOCK_LOIKA, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import {
@@ -62,6 +62,15 @@ function block_message(g, lv, tx, ty) {
 export function walk_arrive(g, lv) {
   seen_walk_lift(g, lv, g.x, g.y);
   seen_check_walked(g, lv);
+}
+
+// The direction a press of an arrow action walks, or -1 for any other action.
+export function walk_dir_of(action) {
+  if (action === ACT_UP) return DIR_UP;
+  if (action === ACT_DOWN) return DIR_DOWN;
+  if (action === ACT_LEFT) return DIR_LEFT;
+  if (action === ACT_RIGHT) return DIR_RIGHT;
+  return -1;
 }
 
 // One press. The pawn turns to the direction either way.

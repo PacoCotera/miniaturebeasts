@@ -5,7 +5,6 @@ import { BAY } from '../data/cargo.mjs';
 import {
   PHASE_SEALED, END_NIGHT, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, TALLY_MS, GROUND_TIER,
 } from '../data/end.mjs';
-import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { HOW_NIGHT } from '../data/night.mjs';
 import {
@@ -16,6 +15,7 @@ import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } 
 import { night_home_set } from '../state/night.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
 import { free_around } from './night.mjs';
+import { idle_way_of } from './idle-way.mjs';
 import { end_places, end_hold_empty, end_sleeper, end_branch } from '../state/read-end.mjs';
 
 import { dock_trip_note } from './dock.mjs';
@@ -24,31 +24,13 @@ import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../sta
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 
-// The way from (0, 0) toward (dx, dy) as the reference's dirWord says it: 1 to 8 for north round to north-west, 0 when it leans no way. A lean under .15 of the distance is none, one more than twice the other
-// is said alone; the squares are compared (.15 squared is 225 over 10000) so no root is taken.
-function way_of(dx, dy) {
-  const d2 = dx * dx + dy * dy;
-  if (d2 === 0) return 0;
-  const lean_y = dy * dy * 10000 > 225 * d2 ? (dy < 0 ? -1 : 1) : 0;
-  const lean_x = dx * dx * 10000 > 225 * d2 ? (dx < 0 ? -1 : 1) : 0;
-  if (lean_y === 0 && lean_x === 0) return 0;
-  if (lean_y !== 0 && lean_x !== 0) {
-    if (dx * dx > 4 * dy * dy) return lean_x < 0 ? WAY_W : WAY_E;
-    if (dy * dy > 4 * dx * dx) return lean_y < 0 ? WAY_N : WAY_S;
-    if (lean_y < 0) return lean_x < 0 ? WAY_NW : WAY_NE;
-    return lean_x < 0 ? WAY_SW : WAY_SE;
-  }
-  if (lean_y !== 0) return lean_y < 0 ? WAY_N : WAY_S;
-  return lean_x < 0 ? WAY_W : WAY_E;
-}
-
 // End was pressed away from the start: the message says where the start lies, by the way in a place and by the count of cells on the reach view.
 export function end_far(g) {
   game_events_clear(g);
   game_msg_clear(g);
   const dx = (g.start_cell % MAP_W) - (g.cell % MAP_W);
   const dy = ((g.start_cell / MAP_W) | 0) - ((g.cell / MAP_W) | 0);
-  if (g.phase === PHASE_PLACE) game_set_msg(g, MSG_END_FAR, way_of(dx, dy), 0);
+  if (g.phase === PHASE_PLACE) game_set_msg(g, MSG_END_FAR, idle_way_of(dx, dy), 0);
   else game_set_msg(g, MSG_END_FAR, 0, (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy));
 }
 
