@@ -43,7 +43,7 @@ import { BOOK_MET, BOOK_FED, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
 import { PART_MIDDAY, PART_AFTERNOON } from '../data/day.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
-const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);
+const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why', 'turn_acts']);
 
 // Everything the record is meant to hold of a game, in plain lists: the game record's own fields, then each place the game holds by its cell.
 function snapshot(g, w) {

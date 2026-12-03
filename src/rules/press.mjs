@@ -4,21 +4,16 @@ import { ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
-import { dark_check, dark_refuses, dark_refuse } from './dark.mjs';
+import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
-import { creatures_tick } from './creatures.mjs';
-import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
-import { day_night_close } from './day.mjs';
-import { GROUND_CAVE } from '../data/hold.mjs';
-import { cups_fog } from './cups.mjs';
-import { stones_act } from './stones.mjs';
-import { night_sleep_clear, night_noted_clear, night_read_clear } from '../state/night.mjs';
-import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
-import { day_part } from '../state/night.mjs';
+import { act_mark, act_turn } from './act-turn.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs): whether he stepped, at what gait, from which tile.
 const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0 };
+
+// The day and the part of day before the action (the place's turn reads them).
+const MARK = { days: 0, part: 0 };
 
 function step_begin(g) {
   STEP.px = g.x;
@@ -37,15 +32,14 @@ function step_end(g) {
 export function press_action(g, lv, action, w = null) {
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
-  const spent_before = g.spent;   // an action that spends light turns the creatures' world
-  const days_before = g.days;
-  const part_before = day_part(g.spent);
+  const acts_before = g.acts;   // an action that spent light turns the creatures' world
+  act_mark(g, MARK);
   if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   step_begin(g);
   notes_begin(g);
   action_run(g, lv, action, w);
   step_end(g);
-  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, part_before);
+  if (g.acts !== acts_before && g.turn_acts !== g.acts) act_turn(g, lv, w, STEP, MARK);   // an act that waited turned the place itself
   if (g.presses !== before) notes_end(g);
 }
 
@@ -56,31 +50,4 @@ function action_run(g, lv, action, w) {
   if (dir >= 0) walk_press(g, lv, dir);
   else if (action === ACT_CALL) call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
-}
-
-// An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that
-// is due lands, the creatures turn, a new warned strike may be drawn, the stray is rolled for the next action, the Probe goes dark, and
-// last the clock: crossing into night closes the sleepers. `night` 1 when the day turned.
-function act_turn(g, lv, night, w, part_before) {
-  // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again,
-  // before the strike and the creatures (the count and the bank are set by day_spend already)
-  if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);
-  strike_land_place(g, lv);
-  if (lv.cw) {
-    creatures_tick(g, lv, night, STEP);
-    if (w !== null) feed_name_sight(g, w.realm);   // a Loika in sight after her step is named
-  }
-  // the day's records are the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does
-  // not start again in the night that ends, and her prints are read again
-  if (night) {
-    night_sleep_clear(g.night);
-    night_noted_clear(g.night);
-    night_read_clear(g.night);
-  }
-  // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
-  stones_act(g, lv);
-  strike_draw_place(g, lv);
-  strike_roll(g, 1);
-  dark_check(g, lv, 0);   // no plates left at the end of the action: the Probe goes dark where he stands
-  day_night_close(g, lv, part_before);
 }

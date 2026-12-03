@@ -114,6 +114,9 @@ function expedition_new() {
     // acts counts every action of the expedition that spends light or counts as one in the reference's S.exp.actions;
     // read by the weather, the creatures' draws and the crossing.
     acts: 0,                   // writer: game_act, game_acts_clear (state/creature.mjs; game_acts_clear starts it at none).
+    // The action count the place last turned at (rules/act-turn.mjs): a press turns the place for an act that moved the count and has
+    // not turned it yet. Run-time like the notes, not saved.
+    turn_acts: 0,              // writer: game_turn_mark, game_turn_clear
   };
 }
 
@@ -229,6 +232,16 @@ export function game_emit(g, kind, a, b) {
   g.ev_a[g.ev_count] = a;
   g.ev_b[g.ev_count] = b;
   g.ev_count += 1;
+}
+
+// The place has turned for the act the count is at.
+export function game_turn_mark(g) {
+  g.turn_acts = g.acts;
+}
+
+// A new expedition counts its actions again from none, so the place has turned for none of them.
+export function game_turn_clear(g) {
+  g.turn_acts = 0;
 }
 
 // ---- the day ----

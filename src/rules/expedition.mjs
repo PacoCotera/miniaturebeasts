@@ -11,7 +11,7 @@ import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
-  game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
+  game_set_cell, game_set_out, game_turn_clear, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
   game_calls_clear, game_set_exp_in, game_exp_in_clear,
 } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
@@ -114,6 +114,7 @@ function set_out(g, w) {
   named_fill_start(g, realm);   // the cells the reach names, for a Call's wave next door
   game_set_cell(g, cell, world_slot(w, cell));
   game_acts_clear(g);   // the expedition's action count starts at none
+  game_turn_clear(g);   // and the place has turned for none of its actions
   game_calls_clear(g);   // so do the Calls made in each place
   game_exp_in_clear(g);   // and the places entered (the reference's ex.entered is made new)
   weather_set_out(g, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
