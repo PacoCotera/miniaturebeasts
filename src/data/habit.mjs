@@ -3,6 +3,8 @@
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the table below has a row for each, and the rows of calm and
 // shake are empty: they are not built (docs/differences.md).
 
+import { ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
+
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
 export const HAB_CALM = 2;
@@ -49,3 +51,29 @@ export const PRI_TOLD = 4;
 export const PRI_TELL = 2;
 export const PRI_LOST = 2;
 export const PRI_BEAT = 1;
+
+// Noting a habit (the reference's habits.mjs rangeOf, givesAt, sleeperGives, SAMPLE and index.html noteHabit :2290). A note is made at one
+// of three ranges: far is more than 5 tiles, mid 3 to 5, near 2 or closer.
+export const RANGE_FAR = 0;
+export const RANGE_MID = 1;
+export const RANGE_NEAR = 2;
+export const RANGE_N = 3;
+export const RANGE_FAR_OVER = 5;
+export const RANGE_MID_FROM = 3;
+
+// A creature's record of one habit is a byte of `night.hab_rec[id * HAB_N + habit]` (habit 0, HAB_NONE, is the plain sight): the GOT_*
+// bits above (what her notes gave), then these two. REC_NOTED: a range was noted (the reference's `ranges` not empty: the first note's
+// Data, her page's block). REC_KEPT: the keepsake of the habit was given (its id is made again from the seed, her id and the habit).
+export const REC_NOTED = 8;
+export const REC_KEPT = 16;
+
+// The day's notes of one creature (a byte of `night.noted[id]`, the reference's day keys sn:, st: and sight:): the bit of a range noted of
+// a sleeper (NOTED_SLEEPER + range), of a plain sight (NOTED_STILL + range), and the sighting paid its Data. Cleared with the day's sleep
+// record.
+export const NOTED_SLEEPER = 0;
+export const NOTED_STILL = 3;
+export const NOTED_SIGHT = 6;
+
+// What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
+// gives the first of these she has not yet given; the shake habit gives none.
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0];
