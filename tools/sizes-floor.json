@@ -2,9 +2,9 @@
  "src": {
   "long_lines": 214,
   "params_over_5": 314,
-  "one_letter_names": 7522,
+  "one_letter_names": 7514,
   "complexity": {
-   "count": 62,
+   "count": 60,
    "offenders": [
     "convert/chain.mjs began_of",
     "convert/chain.mjs chain_check",
@@ -29,14 +29,12 @@
     "render/weather.mjs wl_sprite_table",
     "rules/call-next.mjs call_next_door",
     "rules/creatures.mjs path_step_toward",
-    "rules/creatures.mjs step_toward",
     "rules/edge.mjs edge_side_open",
     "rules/finds.mjs finds_confirm",
     "rules/finds.mjs finds_way_of",
     "rules/front.mjs front_at",
     "rules/haunts.mjs bed_pick",
     "rules/haunts.mjs haunts_night",
-    "rules/her-screen.mjs her_screen",
     "rules/idle-lead.mjs idle_lead",
     "rules/idle-lead.mjs lead_out",
     "rules/idle-way.mjs idle_way_of",
