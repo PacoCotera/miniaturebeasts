@@ -82,17 +82,21 @@ export function count_list(inner) {
   return has ? n + 1 : n;
 }
 
-// Every function in the source as { line, count }, line 1-based of its parameter list.
+// Every function in the source as { line, count, list }, line 1-based of its parameter list, list the text between the brackets (blanked).
+// A bare arrow parameter (`name =>`) is a list of that name.
 export function parameter_counts(src) {
   const text = blank(src);
   const found = [];
-  const add = (open, close) => found.push({ line: text.slice(0, open).split('\n').length, count: count_list(text.slice(open + 1, close)) });
+  const add = (open, close) => {
+    const list = text.slice(open + 1, close);
+    found.push({ line: text.slice(0, open).split('\n').length, count: count_list(list), list });
+  };
   let m;
   const arrow = /=>/g;
   while ((m = arrow.exec(text)) !== null) {
     const before = text.slice(0, m.index).replace(/\s+$/, '');
     if (before.endsWith(')')) { const open = open_of(before, before.length - 1); if (open >= 0) add(open, before.length - 1); }
-    else if (/[A-Za-z0-9_$]$/.test(before)) found.push({ line: before.split('\n').length, count: 1 });
+    else if (/[A-Za-z0-9_$]$/.test(before)) found.push({ line: before.split('\n').length, count: 1, list: /[A-Za-z0-9_$]+$/.exec(before)[0] });
   }
   const call = /\)\s*\{/g;
   while ((m = call.exec(text)) !== null) {
