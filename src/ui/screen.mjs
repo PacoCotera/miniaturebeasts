@@ -35,6 +35,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, band: 0, band_text: 0, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0,
+  msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
 
@@ -138,7 +139,7 @@ function band_show(st, on) {
 export function message_show(text, foot, band) {
   const lines = type_wrap(text, MSG_ROOM, MSG_MAX);
   if (lines.length === 0) {
-    lv.obj_set_pos(ui.msg_box, 0, SCREEN_H);
+    screen_hide_message();
     return;
   }
   let room = 0;
@@ -150,6 +151,10 @@ export function message_show(text, foot, band) {
   const y = foot > low ? BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0) : low;
   lv.obj_set_size(ui.msg_box, w, h);
   lv.obj_set_pos(ui.msg_box, x, y);
+  ui.msg_rect.x = x;
+  ui.msg_rect.y = y;
+  ui.msg_rect.w = w;
+  ui.msg_rect.h = h;
   for (let i = 0; i < MSG_MAX; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
     if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);
@@ -184,6 +189,15 @@ export function screen_root() {
 // The message box goes below the screen (the Case shows none, as the reference's).
 export function screen_hide_message() {
   lv.obj_set_pos(ui.msg_box, 0, SCREEN_H);
+  ui.msg_rect.h = 0;
+}
+
+// Where the message box stands now, for what has to keep clear of it (the name tag): out is { x, y, w, h } on the screen, h 0 when there is no box.
+export function message_rect(out) {
+  out.x = ui.msg_rect.x;
+  out.y = ui.msg_rect.y;
+  out.w = ui.msg_rect.w;
+  out.h = ui.msg_rect.h;
 }
 
 // The world view was rewritten: LVGL redraws it on the next frame.

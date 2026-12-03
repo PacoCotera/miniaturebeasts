@@ -17,7 +17,7 @@ import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { nametag_build, nametag_show } from './ui/nametag.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
-import { screen_root } from './ui/screen.mjs';
+import { screen_root, message_rect } from './ui/screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
 import { platform_tones } from './platform/audio.mjs';
@@ -95,6 +95,7 @@ export function fx_screen(g, cam, now, motion, world, status, scene, art) {
   tag_in.self = world === 1 ? creature_of(g, status.her) : -1;
   tag_in.now = now;
   tag_in.motion = motion;
+  message_rect(tag_in.msg);
   nametag_show(tag_in, status.names, status.her, world);
 }
 

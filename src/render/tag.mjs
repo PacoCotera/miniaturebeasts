@@ -16,7 +16,7 @@ const POINTER_W = 2;
 const SLIDE_ROWS = 6;                                         // the tag may sit 0 to 5 slides lower than its first place
 const SLIDE_SIDES = 5;                                        // and 0, 1 or 2 slides to either side
 const TRY_N = SLIDE_ROWS * SLIDE_SIDES;
-const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX;
+const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 1;   // the creatures, the pawn, the stones, the fruit, the pods, the message box
 
 // The places to try below her, nearest first (a slide down counts as much as a slide aside): the reference sorts its list of tries by dy +
 // |d|, the first of equals first.
@@ -38,19 +38,25 @@ export function tag_new() {
 
 // What the tag is asked from, made once by its caller and filled before each ask: sc the scene the world was drawn from (the game, the level, the
 // effects, the veil and the lamp), art her pictures, cam the camera, self her place in the creature list, name_w her name's width in screen
-// pixels, now and motion the frame clock.
+// pixels, now and motion the frame clock, msg the message box's rectangle on the screen ({ x, y, w, h }; h 0 when there is no box). render/ may
+// not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
-  return { sc: null, art: null, cam: null, self: 0, name_w: 0, now: 0, motion: 0 };
+  return { sc: null, art: null, cam: null, self: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 } };
 }
 
 // A rectangle to keep clear: the thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile,
 // and the margin round it.
 function block_add(cx, cy, x0, y0, x1, y1) {
+  block_put(cx + Math.min(0, x0) - TAG_MARGIN, cy + Math.min(0, y0) - TAG_MARGIN, Math.max(TILE, x1) - Math.min(0, x0) + 2 * TAG_MARGIN, Math.max(TILE, y1) - Math.min(0, y0) + 2 * TAG_MARGIN);
+}
+
+// A rectangle to keep clear as it is, with no margin.
+function block_put(x, y, w, h) {
   const o = block_n * 4;
-  block[o] = cx + Math.min(0, x0) - TAG_MARGIN;
-  block[o + 1] = cy + Math.min(0, y0) - TAG_MARGIN;
-  block[o + 2] = Math.max(TILE, x1) - Math.min(0, x0) + 2 * TAG_MARGIN;
-  block[o + 3] = Math.max(TILE, y1) - Math.min(0, y0) + 2 * TAG_MARGIN;
+  block[o] = x;
+  block[o + 1] = y;
+  block[o + 2] = w;
+  block[o + 3] = h;
   block_n++;
 }
 
@@ -101,11 +107,17 @@ function finds_block(sc, cam) {
   for (let i = 0; i < pl.fruit.n; i++) tile_block(sc, cam, pl.fruit.x[i] + APRON, pl.fruit.y[i] + APRON);
 }
 
+// The message box, as the reference's msgGeom gives it: no margin, and nothing when the box is empty.
+function message_block(msg) {
+  if (msg.h > 0) block_put(msg.x, msg.y, msg.w, msg.h);
+}
+
 // Everything the tag keeps clear of, but the wild one it belongs to (creature `self`).
 function blocks_fill(inp) {
   block_n = 0;
   actors_block(inp);
   finds_block(inp.sc, inp.cam);
+  message_block(inp.msg);
 }
 
 // The pointer and the panel both inside the view and clear of every block.
