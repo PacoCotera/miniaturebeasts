@@ -396,3 +396,15 @@ The owner: "ESP32-P4 has 768KB RAM". The 512 KB the plan held itself to was the 
 3. **LVGL's heap goes to PSRAM, not to the internal deductions.** Internal, its 176 KB would leave the game 80 KB, under what it holds today (156 KB). The game builds every screen at boot, so most of that heap is screens not on show. LVGL's draw buffer stays internal.
 4. **`rewrite-ram-places-1` is dropped.** Nine places in RAM freed 311 KB that is now 1 % of the PSRAM, moved nothing in internal memory, and needed a quiet window in `state/` and the save. No cut of the earlier list is needed to fit; the veil for the view and the spare view pictures keep a reason for speed and wait for a board.
 5. **`tools/budget.mjs` prints the two lines and the floor keeps both.** A row is internal unless named in `IN_PSRAM`. `tools/budget-floor.json` now holds the internal rows' sum (159,506) beside the total (2,504,537); either rises only with `--raise "<why>"`.
+
+## The Station makes the land, the Companion plays what it is sent (rewrite-architect-8, 2026-12-02)
+
+The owner, 2026-12-02 18:4x: "weren't we going to move the map maker to the station? and upload ready made maps to the companion?" His rulings: 2026-11-13 21:3x, "the processing will happen at the station, like map generation and packaging it"; 2026-11-14 03:0x, "move to integers" (made regions are still stored at the Station).
+
+1. **The land maker (`src/land/`) runs on the Station,** in Node on a Raspberry Pi 4 with 1 GB. Its memory (150 to 223 MB as coded) is set against that board, where it fits one seed at a time; it is never set against the P4 again. The dev machine's baker is the same code, for the checks and for the web page.
+2. **The Companion holds the land in play and nothing of the maker:** one seed's region, 320 places, in its flash. Not the 48 seeds. Its budget (256 KB internal, the rest PSRAM) counts only what it plays.
+3. **Places reach it at the dock:** Station to Caddy over the Caddy's Wi-Fi link, Caddy to Companion over the four pins, by fingerprint; whole into PSRAM, checked, then written to flash. A place it does not hold it cannot make: the rules answer "This land is not on the Companion yet".
+4. **The maker needs no C port.** The C port is the Companion's game and its reader of places. The two jobs that would have shrunk the maker for the P4 are dropped.
+5. **The port keeps the reference's doubles until it is proven equal;** the rest of "move to integers" is owed after the join, as a new land version. Why not now: the checkers compare with the reference bit for bit, and the replays play both games on one land.
+
+The whole of it, with each figure's source, is `docs/land-maker-port.md`, 'The Station makes, the Companion plays'. This replaces "It is never on the device" of 'The land layer' above as the reason `src/land/` is outside the page and the budget: it is the Station's.

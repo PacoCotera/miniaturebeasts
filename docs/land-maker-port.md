@@ -2,13 +2,129 @@
 
 Architect's decision, 2026-12-02 (rewrite-architect-5), for the lead's order of 12-02 11:32: "Start the land-maker port now, beside the save chain (it touches tools/ and baked/, not the save)". It takes up the plan's step 12 and its decision 4 (`docs/rewrite-plan-2.md` (e): "port it last, in whole numbers, as its own decision"). Read at main `11e031b`; the reference is the JS game at `f901589`, unpacked in `.scratch/refx`. No code was changed.
 
+Changed 2026-12-02 19:0x (rewrite-architect-8) for the owner's line of 2026-12-02 18:4x, "weren't we going to move the map maker to the station? and upload ready made maps to the companion?": where the maker runs, what the Companion holds and how places reach it are in 'The Station makes, the Companion plays' below; every sentence here that set the maker against the Companion's chip is corrected.
+
 ## In short
 
-1. **Port it**, into the rewrite's own JS, C-shaped, as one new layer `src/land/` that only the baker in `tools/` imports. The device still never makes land.
-2. **The same land, byte for byte, in the reference's own numbers.** Whole numbers where the reference has whole numbers; a double kept exactly where the reference computes in doubles. A port "in whole numbers" throughout cannot give the same land (below), and his saves and the 83 replays stand on this land.
+1. **Port it**, into the rewrite's own JS, C-shaped, as one new layer `src/land/` that only the baker in `tools/` imports. **The maker runs on the Station** (owner 2026-11-13 21:3x: "the processing will happen at the station, like map generation and packaging it"). The Companion never makes land: it plays the places the Station uploads to it at the dock.
+2. **The same land, byte for byte, in the reference's own numbers.** Whole numbers where the reference has whole numbers; a double kept exactly where the reference computes in doubles. The owner ruled "move to integers" on 2026-11-14 03:0x; the reference carried that out in part, the port copies the reference as it stands, and the rest of the move is owed after the join ('Whole numbers' below). His saves and the 83 replays stand on this land.
 3. **The proof is the reference itself.** Every module has a checker that runs the reference's own function and the port's on the 48 seeds and compares bit for bit. The last proof is the 48 baked folders, file for file.
 4. **21 jobs.** Six can start today beside each other and beside the save chain; the rest is a chain 13 deep. None touches `state/`, `store/save/`, restore, `rules/` (it reads `rules/dice.mjs`), `render/`, `ui/` or the `main` files.
 5. **Not ported:** the `.mbplace` bytes, caves, the makers before generator 7 that are dead, the hand-set places, the page's package store.
+
+## The Station makes, the Companion plays
+
+Written 2026-12-02 19:0x (rewrite-architect-8). The owner's rulings it rests on (decisions.md):
+
+- 2026-11-13 17:4x: "receive it from the dock". The handheld receives its world at the dock and never generates it.
+- 2026-11-13 21:2x: the Companion carries the land in play and the next one, on 32 MB of flash ("yes. when can even make a map desk in the station").
+- 2026-11-13 21:3x: "so the caddy is storage and archival. the processing will happen at the station, like map generation and packaging it".
+- 2026-11-14 03:0x: "move to integers"; the ruling ends "Made regions are still stored at the Station."
+- 2026-12-02 18:4x: "weren't we going to move the map maker to the station? and upload ready made maps to the companion?"
+
+The device side of the same split is the hardware desk's (`hardware-desk/boards/devices/architecture.md` sections 2 and 3, `dock-link.md`, `bom-1.md`); the link's and the boards' figures below are copied from those pages. Nothing here has run on a board. "The land" or "a region" below is what a game plays: one seed's home region, 16 x 20 cells, each cell a place of 24 x 28 tiles.
+
+### What changes and what does not
+
+| | As it stood (rewrite-architect-7) | Now |
+| --- | --- | --- |
+| Where the maker runs | On a desk: the dev machine's baker. "The device never makes land" | **On the Station**, in Node. The dev machine's baker is the same code, run for the checks and for the rewrite's web page, where the host stands in for the Station |
+| The maker's style and its proof | JS that reads like C, equal to the reference on the 48 seeds, stage by stage | The same. Nothing that landed is redone |
+| What the maker's memory is set against | The P4: 256 KB internal and 32 MB of PSRAM. It fits neither | The Station's board: 1 GB. It fits (below) |
+| What the Companion holds | Proposed: all 48 seeds, about 262 MB, on a card | **The land in play: one seed's region, 320 places, uploaded at the dock.** Not the 48 |
+| The Companion's memory budget | 256 KB internal, the rest PSRAM (`docs/ram-plan.md`) | The same, and it counts only what the Companion plays: the places it holds, the rules, the state. The maker was never in it |
+| A C port of the maker | An open decision | Not needed: the Station runs Node. The C port is the Companion's game and its reader of places |
+| Jobs to shrink the maker for the P4 (its per-call arrays, its cache sizes) | Proposed | Dropped as P4 work; the cache sizes stay only as the Station's fallback (below) |
+
+### The Station's memory
+
+The board: a Raspberry Pi 4 Model B with 1 GB for the first prototype, and "the same board" for the product (`bom-1.md` S1; game repo `design/devices.md`: "the Station's hardware is the Pi 4 and will not grow"); the hardware desk's test 10 has the mark "the Station runs on a 1 GB Raspberry Pi 4". Its storage is a 32 GB microSD card, "the system and working realm" (`bom-1.md` S3). The maker's figures are rewrite-architect-7's measure on seed 1 at main `21b4359` (every typed array counted by the function that made it).
+
+| What | MB | Source |
+| --- | --- | --- |
+| The board's memory | 1,024 | `bom-1.md` S1 |
+| The system, the Station's face and its own logic in Node | about 300 | ESTIMATE: no figure read or measured; test 10 gives the real one |
+| **The maker's arrays, as coded** | **223** | measured (architect-7) |
+| of them, the levels | 139 | measured; 61 of it is two tables with one entry a tile of the world, for the earth banks |
+| of them, the decor's caches and lists | 60 | measured |
+| of them, the realm's record | 21 | measured; 13.6 of it is the realm's own levels cache |
+| of them, the arrays made on each call (roads, features, the passes' window, bake, layout) | about 3 | measured |
+| The same with the levels' small caches (`land_lv_new(rule, 1)`) | 150 | measured |
+| The terrain's window and cells, the hold, the IR | not known | NOT MEASURED: not built on the day of the measure |
+| The whole process while it makes a place | 296 to 377 | measured resident; an upper bound, the process also held the reference |
+
+- **It fits, one seed at a time.** About 380 MB for the maker's process beside about 300 MB for everything else leaves about a third of the board free. The 1 GB board cannot make four seeds side by side as the dev machine does (ten there); it has no need to.
+- **If the board proves short, the smallest cut first:**
+  1. The levels' small caches: 73 MB less, no code to write. The switch exists and the levels' checker already proves the answers equal with it. What it costs in time is not measured.
+  2. The two world-sized bank tables become a table of the bank cells in use: 61 MB less. No seed of the 48 has a bank at all.
+  3. The decor's caches sized to one cell's rectangle: 58 MB to a few.
+  After all three the maker's arrays are of the order of 30 MB. None of this is done before a measure on the board asks for it.
+- **The time.**
+
+| | Dev machine, one core (measured) | The Pi 4, one core (ESTIMATE) |
+| --- | --- | --- |
+| The realm of a seed | 0.2 to 0.3 s (the port); 0.4 s (the reference) | 2 to 4 s |
+| One place, the whole chain with its sixteen fits | 0.5 s (the reference: seed 1's 320 places in 155 s, its `stats.json`); the port's landed stages run at about 0.3 s a place | about 5 s |
+| One start's reach at the Probe's first tier: 25 places | 12 s | 2 to 3 minutes |
+| A region: 320 places | 155 to 200 s | about half an hour |
+| The 48 seeds | 2 to 3 hours | about a day; never needed on a Station |
+
+  The Pi's column is the dev machine's times ten: an ESTIMATE from published single-core scores as I recall them (a Ryzen 7 9700X core against the Pi 4's Cortex-A72), not read today and not measured. The port's own time for the whole chain is not known until the join (rows 19 and 20). The hardware desk's page has one more figure, "Station bake 130 s" for a region in the game's own format 2; it does not say on which machine.
+- **Half an hour for a region is why the Station makes the next land ahead of need** (`architecture.md` section 3: "the Station keeps one land ahead"), in the background, and why a land is made once and kept.
+- **Where the made regions are stored: at the Station** (the ruling), on its card. A region is 18.5 to 21.2 MB as today's JSON files and about 5.4 to 6.2 MB packed; all 48 would be 938 MB as JSON, 3 % of the 32 GB card. The Caddy's card holds the copy it hands to the Companion (`architecture.md` section 2: the Caddy stores "lands").
+
+### How places travel from the Station to the Companion
+
+The Station has no dock pins: "Only the Companion's cradle has pins; the Station talks over the direct Wi-Fi link" (`architecture.md` section 8). So "the Station uploads at the dock" is two hops:
+
+1. **The Station makes and packs the region** and keeps it on its card.
+2. **Station to Caddy,** over the Caddy's own direct Wi-Fi link. The Caddy writes the file to its card under its fingerprint (SHA-256) and signs a `region.offer` for it; the Station holds no key. The hardware desk's mark: a 4.5 MB land on the Caddy within 5 s.
+3. **The Companion is seated.** Four contacts, in the order UP, GND, DOWN, WAKE; 3.3 V; a UART at 3 Mbaud, 8N1, no flow-control pins; each frame COBS-coded, at most 4,096 bytes, with a CRC-32. The Companion always asks and the Caddy only answers: it fetches its letters, finds the `region.offer`, and asks for the file by its fingerprint in pieces of 64 KB, two open at a time (`file.ask`, `file.get`).
+4. **The file arrives whole into PSRAM** and its SHA-256 is checked. From then a lift is safe. A lift before that loses nothing: at the next seat the transfer carries on from the first missing byte.
+5. **The Companion writes it to its flash** when no transfer runs, seated or not, and answers `region.have`.
+6. **The land that arrives is never the one being played.**
+
+What a place is as bytes, and what a dock costs:
+
+| What | Bytes | On the wire | Written to flash |
+| --- | --- | --- | --- |
+| One place as today's file (JSON with words and nested lists: `docs/place-format.md`) | 58,344 | no device reads it | |
+| One place, packed as plain numbers | 17,040 on average; 28,969 with every key at its largest | 0.06 s | 0.2 s |
+| One start's reach at the Probe's first tier: 25 places | 0.44 to 0.59 MB | 2 s | 7 s |
+| The reach of every start a seed offers: 77 to 131 places | 1.5 to 2.6 MB | 5 to 9 s | 21 to 37 s |
+| **A region: 320 places, packed** | **5.4 to 6.2 MB** (seed 1: 5,452,899) | **19 to 22 s** | **77 to 88 s** |
+| A region in the game's own format 2, each cell deflated (the hardware desk's measure on his region 136) | 2.9 MB (6.5 MB before deflating; the largest cell 16 KB) | 10 s | 42 s |
+| The seed's four other files (realm, creatures, roam, stones, as today's JSON) | 109,899 | 0.4 s | 1.6 s |
+
+- **The packed sizes are an estimate, not a format.** 17,040 bytes is rewrite-architect-7's own packing of seed 1's keys; the other seeds are scaled from their JSON by seed 1's ratio (measured today over the 48 seeds: every seed has 320 places and offers 5 or 6 starts). The largest keys of a packed place: ground 3,787, decals 3,539, terrain 782, rim steps 782, ten grid arrays of 674 each, props 438, top 290.
+- **The wire's and the flash's rates are the hardware desk's estimates** (`dock-link.md` 5.2): about 285 KB a second over the pins at 3 Mbaud, about 70 KB a second into littlefs. Its test 4 passes at 200 KB a second, where a packed region takes 27 to 31 s. Neither has run on a board.
+- **The format is the open piece.** No device reads today's files, and the packed estimate is over the hardware desk's line of 4 MB a region ("two regions plus land art in the 16 MB file space"), while its own deflated format is under it. The format job decides: each cell deflated (what inflating costs on the P4 is not measured), and whether the walk grid and its sixteen fits travel ready made (40 % of a packed place) or are laid by the Companion. I recommend ready made: "upload ready made maps" is the owner's line, and the layout is the maker's code. An arriving file may be up to 6 MB of PSRAM by the hardware desk's plan; the largest packed regions pass that, one more reason to deflate.
+
+### What the Companion holds, and where
+
+- **Which places: the whole region of the seed in play,** 320 places and the seed's four other files. Not the 48 seeds, and not a part of the region. The game's own rules read the whole region: the start map shows all 320 cells, the realm's wild Loikas move across it by the day, a set-out warms the stones of the places in reach, and the state keeps a record for each of the 320 places. An expedition alone would need far less (the Probe's first tier reaches two cells each way from the start, 25 places; its second tier four cells, at most 81), but the start is chosen on the Companion among the 5 or 6 the seed offers, after the lift, and the rules for a realm that is only partly aboard do not exist. They would be new rules; none is proposed.
+- **Which seeds at once: one,** the game's own. A new game draws its seed from the 48 today on the page itself (`src/main.mjs:337`); on the kit the Station draws it, since the land must be made before the Companion can hold it. "The next" land of the 21:2x ruling has no rule yet: this version plays one region a seed (`docs/rewrite-plan-2.md` (e), owner item 3).
+- **Where: its flash.** The shortlist's board A has 32 MB of NOR flash; the first 16 MB hold two copies of the program and the radio's image, the 16 MB above are files (littlefs). One region is 2.9 to 6.2 MB of those. Board A also has a card slot, the reserve; the product board keeps an empty SD NAND footprint (the 21:2x ruling).
+- **In memory while he plays:** the place he is in and its eight neighbours read from flash into PSRAM, about 150 KB, and the 1,000 bytes a place of state that `docs/ram-plan.md` already counts. Nothing of it is internal memory.
+
+### A place the Companion does not hold
+
+It cannot make one. The rules already answer, with the reference's own words; none is new:
+
+- **Inside the region held, it cannot happen:** every cell that has a place is aboard.
+- **Past the Probe's reach:** "The Probe's reach ends here · the Probe upgrade goes further" (`MSG_RANGE`).
+- **At the region's border:** the side is closed by its baked code ("More land · opens as you explore", or the coast's "Wide water · no way across").
+- **A place missing all the same,** or no land aboard at all: "This land is not on the Companion yet" (`MSG_NOT_ABOARD`), at the set-out, the step on the reach view and the entry to a place (`src/rules/expedition.mjs`, `src/rules/map.mjs`). He goes on with what is aboard; the land comes at the next dock.
+- **A land half arrived is never played:** the file counts only when its SHA-256 matches.
+- The web page's wait ("The Probe is reading the land") and its failure screen belong to the page's fetch. They are not on the device, where the region is whole in flash before play.
+
+### Not verified
+
+- Every figure of the Pi 4 but its 1 GB and its card: the memory the system and the Station's own program take, the time of a place or a region, that the port gives the same land on its ARM chip.
+- The dock's 285 KB a second and the flash's 70 KB a second (the hardware desk's estimates), and the Wi-Fi mark of 4.5 MB in 5 s.
+- The packed sizes (an estimate from seed 1) and the deflated region (measured by the hardware desk on the game's format 2, which is not the rewrite's file).
+- The memory of the stages not built on the day of the measure (terrain, hold, IR), and the port's time for the whole chain.
+- What inflating a cell costs on the P4.
 
 ## What the reference's land makers are
 
@@ -61,20 +177,21 @@ Where the numbers are doubles and where they are whole:
 | The rewrite makes a place | Only with the old repo unpacked at its pin, with its packages | By itself |
 | A land change (the art director's map rules, a seed off the list, a second region, a cave) | Has no home: the reference is frozen | Has one |
 | The old repo | A build dependency for good | Read only by the checkers, then by nothing |
-| The C port | The maker stays 8,800 lines in the style the plan dropped | One style; a C baker for the Station side is a translation, with the same checkers |
+| The C port | The maker stays 8,800 lines in the style the plan dropped | One style. The Station runs the port as it is, in Node (the Station's logic is Node: game repo `design/devices.md`); a C translation is not needed for it and stays possible, with the same checkers |
 | Equal to the reference | By construction | By proof, on every layer, for the 48 seeds |
 | Cost | Nothing now | 22 jobs; my estimate is 15,000 to 20,000 lines in 60 to 80 files (not measured: closures become records and named functions) |
 | Risk | The pin rots | Order: Map and Set iteration, sort ties, the heap's pops on equal keys, the order of additions. Each is caught by a checker at the function where it happens |
 
 **B is decided.** The owner asked for "a proper JS rewrite ... clean codebase, so we can then port to C"; with A the largest and densest part of the game is left outside it. The work suits the queue: each job has an exact oracle, so nothing is judged by eye. And it runs beside the save chain, on files nothing else opens.
 
-## Why not whole numbers throughout
+## Whole numbers: the ruling, and what the port keeps until the join
 
-- The realm of a seed starts from OpenSimplex2 in doubles, thresholds on it, and an erosion with square roots. Whole-number noise gives other numbers, so other water, other levels, another realm for every seed.
-- His saves, the 114 listed saves and the 83 replays stand on this land. The reference itself reset every save when its land last changed (generator 6 to 7).
-- A double is C-shaped: `+ - * /`, `sqrt`, `floor` and compares are exact in IEEE 754, so the same in C with contraction switched off (`-ffp-contract=off`). Only `hypot`, `sin`, `cos`, `round` and `**` differ between libraries; the port writes each out once, in `land/num.mjs`.
-- So: **whole where the reference is whole, the reference's doubles where it has doubles, fenced into named files.** A whole-number realm is a new land (land version 2 of the game, every seed changes): it would be the owner's decision, and nothing here needs it.
-- **The device never makes land,** as the plan says: a place is about a second of a desktop core in doubles and 54 MB of heap; the device's chip has no double-precision unit. The Station side or a tool bakes; the Companion reads.
+- **The ruling** (decisions.md 2026-11-14 03:0x). OWNER: "move to integers". RULING: "the current map maker moves to whole-number (integer) maths now; same seed = same land on every device; existing test worlds may change once (no outside players yet). Made regions are still stored at the Station."
+- **Where the reference stands.** At `f901589` the move is done in part. Whole: the hash and the stream, the core's Q16 noise, the trails, the features, the levels' rasters, the bake, the layout and its fits. Still doubles: the realm's fields (OpenSimplex2), the fill, the flow, the blends and quantiles, the erosion and the ranges, a tile's fields (singles made from doubles), the A* costs, and the shares and a few distances of the decor, the hold, the shore and the streams (the table in 'What was measured').
+- **What the port keeps.** It copies the reference as it stands, because its proof is equality with the reference: whole where the reference is whole, the reference's doubles where it has doubles, fenced into named files. Counted at main `f7a2cd6` (a script over `src/land/`, tests left out): 90 of 129 files hold no float at all; the 39 that do are in simplex (2), realm (9), decor (9), levels (4), streams (3), region (3), ctx (2), and one each in ground, shore, reeds, num, edge, heap and roads.
+- **Why not whole numbers before the join.** The realm of a seed starts from noise in doubles, thresholds on it, and an erosion with square roots. Whole-number noise gives other numbers, so other water, other levels, another realm for every seed. His saves, the 114 listed saves and the 83 replays stand on this land, and the port's checkers compare with the reference bit for bit: a port that changed the numbers would have nothing to be checked against.
+- **What the ruling asked for holds today for every device that makes land.** With the maker on the Station, land is made only by a JavaScript engine: Node on the Station, the phone's engine in the free edition, the dev machine's baker. A double there is the same everywhere: `+ - * /`, `sqrt`, `floor` and compares are exact in IEEE 754, and the five calls that differ between libraries (`hypot`, `sin`, `cos`, `round`, `**`) are written out once in `land/num.mjs`. The Companion's chip, which has single precision only, no longer computes any of it. NOT VERIFIED: nobody has run the checkers on the Station's own board (an ARM chip); it is the first thing the Station's test of the maker does.
+- **What is still owed.** The rest of the move: the float sites above to whole numbers. It makes a new land for every seed (the ruling allows that once), so it comes after the join, as its own job with its own land version, and after the rewrite's parity with the reference is done, since the replays play both games on the same land. When exactly is the one decision this page leaves open (`runs/rewrite-architect-8/final.md`).
 
 ## The layer
 
@@ -84,7 +201,7 @@ Where the numbers are doubles and where they are whole:
 | --- | --- | --- | --- |
 | `land/` | Realm, region, levels, a place's terrain, decor, hold, bake and layout, as records and fixed arrays | `data/`, and the one file `rules/dice.mjs` (the realm's one hash; a second copy is refused) | `tools/` only. No other layer, `main` included |
 
-- It is not on the device, so `tools/budget-scan.mjs` leaves it out of the RAM figure and `tools/stage-web.sh` leaves it out of the page.
+- It is the Station's, not the Companion's, so `tools/budget-scan.mjs` leaves it out of the Companion's RAM figure and `tools/stage-web.sh` leaves it out of the page. Its own memory is set against the Station's board ('The Station makes, the Companion plays').
 - The size limits, the copied-blocks count and "every module has a test" hold for it as for `rules/`.
 - Its constants are its own files (`land/*-k.mjs`), so no land job opens a file of `data/` that another job edits.
 - The rule tables the art desk owns (`map-rules.json`, `pieces.json`, `set.json`, `terrain.json`, `layers.json`, `land-rule.json`, `stamps.json`) are copied once at the pin into `baked/land-rules/` with their hashes. The baker reads them and hands records in; no land module reads a file.
@@ -106,6 +223,11 @@ Added 2026-12-02 (rewrite-architect-7, from what landed; they bind the jobs not 
 10. **A record is made once.** Every array a module needs is made in its `..._new` function, which the context calls once a process. No typed array, list or object is made inside a function that runs a seed, a cell or a tile; the report says the bytes of each array of the record.
 11. **A cache says its size.** Slots are a named constant in the module's `-k.mjs`; the report says slots times bytes. A cache or a table as large as the world (one entry a tile or a cell of all 25 regions) is not made: it is a table of the cells in use.
 12. **`tools/check-land.sh` is not a job's proof** until the checkers share one private copy of the reference (gap 7 of `runs/rewrite-architect-7/final.md`): the proof is the job's own checker's line.
+
+Added 2026-12-02 19:0x (rewrite-architect-8; they bind the jobs not yet started):
+
+13. **The sizes are the Station's.** Rules 10 and 11 keep the maker's memory known and small for the Station's board, a Raspberry Pi 4 with 1 GB; nothing of `src/land/` is sized for the Companion's 256 KB or its PSRAM. The report says the bytes of each array it adds and the time of its stage on the dev machine.
+14. **The report lists its floats.** Every site of the job's files that holds a double or a single (the file, the function, what the number is), and that every other number is whole. The list is what the whole-number move after the join works from ('Whole numbers' above).
 
 ## The modules, in the order they can run
 
@@ -166,7 +288,7 @@ What one layer hands the next. Each is plain data, so a checker can lay the refe
 Read at main `21b4359` by rewrite-architect-7; the measures and the reasons are in `runs/rewrite-architect-7/final.md`.
 
 - **Landed, each equal on the 48 seeds by its own checker:** rows 0 to 11 and 15 (frame, num, bake, layout, features, passes-1, realm-1, roads, realm-2, levels-1, levels-2, region, decor): 116 modules, 18,725 lines. Row 12 (terrain-1) is running. The estimate of 15,000 to 20,000 lines for the whole port is passed with nine jobs to go; about 30,000 is the new guess.
-- **The rest of the table has new briefs:** rows 5b, 13, 14, 16, 17, 18, 19 and 20 are `rewrite-land-passes-2-2`, `-terrain-2-2`, `-terrain-3-2`, `-hold-1-2`, `-hold-2-2`, `-ir-1-2`, `-join-1-2` and `-page-1-2`; each starts after the one before it. The briefs without the last `-2` name functions and files that were built under other names.
+- **The rest of the table has new briefs:** rows 5b, 13, 14, 16, 17, 18, 19 and 20 are `rewrite-land-passes-2-3`, `-terrain-2-3`, `-terrain-3-3`, `-hold-1-3`, `-hold-2-3`, `-ir-1-3`, `-join-1-3` and `-page-1-3` (rewrite-architect-8, 2026-12-02 19:0x: rewrite-architect-7's `-2` briefs with the Station's reading, rules 13 and 14, and each other's new names); each starts after the one before it. The briefs without a last `-2` or `-3` name functions and files that were built under other names.
 - **The names as built** (the table above keeps the reference's):
 
 | The plan or the reference says | Built as |

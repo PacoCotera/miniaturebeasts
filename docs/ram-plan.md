@@ -9,6 +9,7 @@ Architect's note, 2026-12-02 (rewrite-architect-6), at main `f9c6d46`. It replac
 3. **Everything large sits in PSRAM** (32 MB in the chip's package on the shortlisted boards): the view picture, the spare pictures, the veils, every place's facts, LVGL's heap, the save's record, the panel's frame buffer. Together about 3.5 MB, 11 % of it.
 4. **None of the earlier cuts is needed to fit any more.** `rewrite-ram-places-1` (nine places in RAM) is dropped: what it freed is PSRAM, which is not short. Two cuts keep a reason, both for speed and both decided on the board (the veil for the view, no spare view pictures).
 5. **The likely limit on the chip is the frame's work, not memory** (an estimate, below). A board on the bench is what settles it.
+6. **The budget counts only what the Companion plays** (added 2026-12-02 19:0x, rewrite-architect-8): the places it holds, the rules, the state. The land maker is not in it: it runs on the Station (owner 2026-11-13 21:3x: "the processing will happen at the station, like map generation and packaging it"), and its 150 to 223 MB are set against the Station's board, not the P4 ('The Station makes, the Companion plays' below).
 
 ## What the 768 KB is made of (vendor figures)
 
@@ -85,6 +86,25 @@ What must stay internal, whatever the size:
 
 In the C port a row goes to PSRAM by where its array is declared (ESP-IDF's `EXT_RAM_BSS_ATTR`, or an allocation with `MALLOC_CAP_SPIRAM`); the rules and the state functions do not change.
 
+## The Station makes, the Companion plays
+
+Added 2026-12-02 19:0x (rewrite-architect-8), for OWNER 2026-12-02 18:4x: "weren't we going to move the map maker to the station? and upload ready made maps to the companion?" The whole of it is the section of the same name in `docs/land-maker-port.md`; this is what it means for the Companion's memory.
+
+- **The maker's memory is the Station's.** rewrite-architect-7 measured 223 MB in the port's arrays as coded (150 MB with the levels' small caches) and set it against the P4, where it fits neither memory. It was never meant to: the maker runs on the Station, a Raspberry Pi 4 with 1 GB, where it fits. No row of this page is the maker's, and `tools/budget-scan.mjs` leaves `src/land/` out.
+- **What the Companion holds of the land,** and in which memory:
+
+| What | Bytes | Where | Source |
+| --- | --- | --- | --- |
+| The region in play: 320 places and the seed's four other files | 5.4 to 6.2 MB packed (an estimate); 2.9 MB with each cell deflated (the hardware desk's measure of the game's format 2) | flash: the 16 MB of files above the two program copies | `docs/land-maker-port.md`; `hardware-desk/boards/devices/architecture.md` section 3 |
+| A region arriving at the dock, whole before its fingerprint is checked and it is written | up to 6 MB, at the dock only | PSRAM | the hardware desk's plan: "an arriving file up to 6 at the dock" (`architecture.md` section 6); the largest packed regions would pass it, so the format deflates or sends in parts |
+| The place he is in and its eight neighbours, read from flash | about 150,000 (17 KB a place packed) | PSRAM | rewrite-architect-7's estimate |
+| A place's state: 321 records of 1,000 bytes | 321,000 | PSRAM | already in the split above |
+| The level in play | 19,230 | internal | already in the split above |
+
+- **With the arriving region the PSRAM in use is about 9.5 MB at the dock** (the 3.5 MB of the split and 6 MB), 30 % of 32 MB, and back to about 3.6 MB in play. The internal rows do not change.
+- **Not counted here yet:** the dock's receive ring of 16 KB of internal memory that `dock-link.md` 3.2 asks for. It is a DMA buffer, so it would come out of the 32 KB pool of the budget table's "Drivers and DMA" row, half of that pool; the first build says whether the pool holds.
+- **Cut 5** (a limit on the levels kept) now has its number: nine places, the one he is in and its neighbours. It is the reader's job with the place format.
+
 ## What PSRAM costs in speed
 
 - **The vendor's figures.** Datasheet 4.1.3.1: the in-package PSRAM has a 16-bit data bus, a "maximum clock frequency: 250 MHz", both clock edges, and "its maximum theoretical bandwidth is 16 x 2 x 250 MHz = 8 Gbit/s" (1,000 MB a second). ESP-IDF's default clock for it is 200 MHz (https://github.com/espressif/esp-idf/blob/master/components/esp_psram/esp32p4/Kconfig.spiram): 800 MB a second by the same formula. The datasheet's table 5-9 gives 80 MHz as the clock it guarantees: 320 MB a second. The internal memory runs at 200 MHz with no bus between.
@@ -122,4 +142,5 @@ In the C port a row goes to PSRAM by where its array is declared (ESP-IDF's `EXT
 - The chip revision of the board bought (v3.x assumed, as the datasheet lists).
 - The C6's own memory was not looked up: it does not count in the P4's.
 - The datasheet is v0.7; a later one may restate a figure.
-- Place format 2 (Review 1 item 13): the places as read are counted as flash here; today they are JSON turned into lists, which no device reads. A job for the C port's start.
+- Place format 2 (Review 1 item 13): the places as read are counted as flash here; today they are JSON turned into lists, which no device reads. The format is now the dock upload's: what the Station packs, the Caddy hands on and the Companion reads from its flash. A job for the C port's start, with the hardware desk (its line is 4 MB a region).
+- The land's rows of 'The Station makes, the Companion plays': the packed and deflated sizes, the 6 MB of an arriving file, the nine places in memory. All estimates or another format's measure.

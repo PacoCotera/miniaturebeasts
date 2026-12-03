@@ -1,6 +1,6 @@
 # The baked place and its tiles (data format 1)
 
-The rewrite never makes land. A place is baked once, by the reference's own baker, and the rewrite reads the file. The same seed and cell are the same land by construction.
+The game never makes land. A place is baked once, by the reference's own baker, and the game reads the file. The same seed and cell are the same land by construction. (2026-12-02: the maker being ported in `src/land/` is the Station's; the Companion plays the places the Station uploads to it at the dock: `docs/land-maker-port.md`, 'The Station makes, the Companion plays'.)
 Reference: the JS game at commit `f901589` (read-only, never changed).
 
 ## Files (`baked/`)

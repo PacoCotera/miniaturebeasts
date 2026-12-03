@@ -16,7 +16,7 @@ Read for it: `rewrite-ways.md` (it wins where this differs), handover-pack-1 (AR
 | Keeps from the reference | How |
 | --- | --- |
 | The rules of play, as the live game plays them and as the walkthrough says | Re-written module by module; where two recorded rulings disagree (DECISIONS.md K1 to K9) the later one is taken |
-| The land | Not re-made: the rewrite reads places baked by the reference's own baker, so the same seed is the same land by construction |
+| The land | The game reads baked places and never makes one. The places were first baked by the reference's own baker, so the same seed is the same land by construction; since 2026-12-02 the maker is being ported into `src/land/`, proven equal to the reference, and it runs on the Station ('The Station makes, the Companion plays' below) |
 | The dice (seeded hash, whole-number maths) | Ported first, checked on its recorded results |
 | Content tables: tuning, the day's parts, kinds, palette, words | Moved to data files; words keyed by a code, as the editor wrote them, none new |
 | The art | The same signed files, drawn 1:1, as 8-bit indexed pictures |
@@ -73,8 +73,20 @@ Layers as `rewrite-ways.md` names them. Imports go down this table only.
 | Pictures drawn through LVGL's line decoder, no picture cache | No copy in RAM (measured: LVGL's heap peaks at 6.5 KB with the full-view picture) |
 | LVGL with a fixed heap (256 KB as set; 176 KB from the measured peak, in PSRAM on the device), no theme, only the widgets used | The spike's screen uses 4.1 KB; the module is 260 KB |
 | Fixed-size state: every list has a maximum in `data/` | The C record is fixed; a save is the record |
-| Every place's facts held (321 records, PSRAM on the device), one level in play; places read whole before play | No place is made or awaited on the device. The window of nine places (`rewrite-ram-places-1`) is dropped: it freed only PSRAM |
+| Every place's facts held (321 records, PSRAM on the device), one level in play; places read whole before play | No place is made on the Companion: the Station makes it (owner 2026-11-13 21:3x) and the region arrives whole at the dock, so none is awaited in play either. The window of nine places (`rewrite-ram-places-1`) is dropped: it freed only PSRAM |
 | Each build prints its own budget against the P4's two lines: the internal rows of 256 KB, the PSRAM rows of 32 MB (`tools/budget.mjs`) | The floor file keeps both the total and the internal sum; neither rises without a reason |
+
+## The Station makes, the Companion plays
+
+Added 2026-12-02 19:0x (rewrite-architect-8). OWNER 2026-12-02 18:4x: "weren't we going to move the map maker to the station? and upload ready made maps to the companion?" It rests on his rulings of 2026-11-13 21:3x ("so the caddy is storage and archival. the processing will happen at the station, like map generation and packaging it") and 2026-11-14 03:0x ("move to integers"; made regions are still stored at the Station). The whole of it, with every figure and its source, is the section of the same name in `docs/land-maker-port.md`; in short:
+
+- **What changes:** where the land maker runs. It runs on the Station (a Raspberry Pi 4 with 1 GB, in Node), never on the P4; the dev machine's baker is the same code, run for the checks and for the rewrite's web page. Its memory, 150 to 223 MB as coded, is set against the Station's board, where it fits.
+- **What does not change:** the maker itself (JS that reads like C, whole numbers where the reference has them, proven equal to the reference stage by stage: that proof is done for thirteen stages and stays), the game the Companion runs, and the Companion's budget.
+- **The Companion's budget counts only what the Companion plays:** the places it holds, the rules, the state. 256 KB of internal memory, the rest PSRAM (`docs/ram-plan.md`). The maker is not in it.
+- **The Companion holds the land in play:** one seed's region, 320 places, about 5.4 to 6.2 MB packed (an estimate; 2.9 MB deflated by the hardware desk's measure), in its flash. Not the 48 seeds.
+- **How it arrives:** the Station makes and packs the region, hands it to the Caddy over the Caddy's Wi-Fi link, and the Companion fetches it over the dock's four pins when seated: about 20 s on the wire and about 80 s to write to flash for a packed region (the hardware desk's estimates; nothing has run on a board).
+- **A place the Companion does not hold** it cannot make. The rules already say "This land is not on the Companion yet"; the land comes at the next dock.
+- **The C port** is the Companion's game and its reader of places. The maker needs no C port: the Station runs Node.
 
 ## (c) The order of steps
 
@@ -96,7 +108,7 @@ Each row is one job unless it says otherwise. "Parity" means the replay check of
 | 9 | Dock at the existing Station, hatch, pair, and set out again (Expedition 2) | `rules/dock` (messages each way), the page that frames both | The walkthrough's six lines played end to end on the rewrite's URL |
 | 10 | See and hear it: bursts, counters, sounds, wild ones alive | `render` effects, `sound`, the event-to-effect table | Each event of the loop has its row; no rule calls a sound or an effect |
 | 11 | Use the remaining screens: Probe, her page, the Log, cards, boot and failure screens | `ui` | Each screen beside the reference's still; whole-loop parity on every replay |
-| 12 | (later, in this order) weather, the checks as scripts where review kept missing things, then the land maker | | Decided when reached |
+| 12 | (later, in this order) weather, the checks as scripts where review kept missing things, then the land maker (started 2026-12-02: `docs/land-maker-port.md`; it is the Station's) | | Decided when reached |
 
 - Steps 2 to 7 follow the walkthrough and ARCHITECTURE 1.4. A rules job and its screen job can run side by side; they share no file.
 - The layer map, size limits and C-shape rules are the architect's review until step 12. One local script that lists imports against the table can be written the first time review misses one.
@@ -129,7 +141,7 @@ Each row is one job unless it says otherwise. "Parity" means the replay check of
 1. **A board.** The chip is the P4 and the RAM budget is its own (part b: 256 KB of internal memory for the game, the rest in PSRAM). Which P4 board is the hardware desk's shortlist; none is on the bench, so flash, the panel's link and the frame time on the chip are still unknown.
 2. **His saves.** Recommend: they must load (a converter, step 8), because the replays need them anyway.
 3. **Left out of the first version:** caves, a second region, and anything on the Companion that runs on the real clock (a mibi's growing stays the Station's). Recommend: yes to all three.
-4. **The land maker is not rewritten in this programme.** The device never makes land; the rewrite reads baked places. Recommend: port it last, in whole numbers, as its own decision.
+4. **The land maker runs on the Station** (settled by his rulings of 2026-11-13 21:3x and 2026-11-14 03:0x, asked again 2026-12-02 18:4x). It is being ported (the lead's order of 2026-12-02; `docs/land-maker-port.md`). The Companion never makes land: it plays the places the Station uploads to it at the dock, one region at a time, not the 48 seeds. "Move to integers" (2026-11-14 03:0x) is done in part: the port keeps the reference's doubles where the reference still has them, so that it can be proven equal; when the rest moves to whole numbers is the one open decision (`runs/rewrite-architect-8/final.md`).
 
 **For the lead:**
 1. A private remote for the repo? Without one there is no copy off the dev machine and "push after every item" cannot be met.
