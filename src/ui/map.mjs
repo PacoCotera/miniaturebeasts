@@ -1,12 +1,20 @@
-// The map screen opened from the field's menu: its own state (open, which size) and its bottom line. The picture is render/map.mjs's,
-// drawn into the view; nothing here changes the game, spends light or is saved.
-// Call changes between the reach and the whole land; back closes the map back to the field.
-import { ACT_CALL, ACT_BACK } from '../data/codes.mjs';
+// The map screen opened from the field's menu: its own state (open, which size, where the cursor is) and its bottom line. The picture is
+// render/map.mjs's, drawn into the view; nothing here changes the game, spends light or is saved.
+// The pad moves the cursor one place; Call changes between the reach and the whole land; back closes the map back to the field.
+import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
 import { WORD_MAP_CLOSE, WORD_MAP_CALL_WHOLE, WORD_MAP_CALL_CLOSER } from '../data/map-words.mjs';
+import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set } from './screen.mjs';
 
-const st = { open: 0, size: MAP_SIZE_REACH };
+// open, the size shown, and the cursor: the realm cell of the place the pad has chosen (it is no part of the game and not saved)
+const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1 };
+const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
+PAD[ACT_UP] = [0, -1];
+PAD[ACT_DOWN] = [0, 1];
+PAD[ACT_LEFT] = [-1, 0];
+PAD[ACT_RIGHT] = [1, 0];
 
 export function map_is_open() {
   return st.open;
@@ -17,15 +25,40 @@ export function map_size() {
   return st.open === 1 ? st.size : MAP_SIZE_REACH;
 }
 
-export function map_open() {
-  st.open = 1;
-  st.size = MAP_SIZE_REACH;
+// The realm cell of the cursor while the menu's map is open, else -1: the reach view before a place has none.
+export function map_cursor() {
+  return st.open === 1 ? st.cursor : -1;
 }
 
-// One press on the map: Call changes the size, back closes it. Every other key does nothing here.
-export function map_key(action) {
+// Opens the map at the reach with the cursor on his place.
+export function map_open(game) {
+  st.open = 1;
+  st.size = MAP_SIZE_REACH;
+  st.cursor = game.cell;
+}
+
+// The pad moves the cursor one place, and no further than the places the size shows: at the reach the square the Probe reaches, at the
+// whole land the land (its window scrolls after it).
+function cursor_move(game, action) {
+  const col = st.cursor % MAPFILE_CELLS_W + PAD[action][0];
+  const row = ((st.cursor / MAPFILE_CELLS_W) | 0) + PAD[action][1];
+  if (col < 0 || row < 0 || col >= MAPFILE_CELLS_W || row >= MAPFILE_CELLS_H) return;
+  const cell = row * MAPFILE_CELLS_W + col;
+  if (st.size === MAP_SIZE_REACH && map_reach_has(game, cell) === 0) return;
+  st.cursor = cell;
+}
+
+// Call changes the size; the cursor stays where the new size shows its place, else goes back to his place.
+function size_change(game) {
+  st.size = st.size === MAP_SIZE_REACH ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
+  if (st.size === MAP_SIZE_REACH && map_reach_has(game, st.cursor) === 0) st.cursor = game.cell;
+}
+
+// One press on the map: the pad moves the cursor, Call changes the size, back closes it. Every other key does nothing here.
+export function map_key(game, action) {
   if (action === ACT_BACK) st.open = 0;
-  else if (action === ACT_CALL) st.size = st.size === MAP_SIZE_REACH ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
+  else if (action === ACT_CALL) size_change(game);
+  else if (PAD[action] !== undefined) cursor_move(game, action);
 }
 
 // The bottom line while the map is up: back closes it, Call says what it changes to.

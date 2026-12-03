@@ -46,7 +46,7 @@ ROW_OPENS[ROW_CASE] = () => cargo_open();
 ROW_OPENS[ROW_LOG] = (game) => log_open(game);
 ROW_OPENS[ROW_PROBE] = () => faces_probe_open();
 ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
-ROW_OPENS[ROW_MAP] = () => map_open();
+ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
 ROW_OPENS[ROW_RIDING] = () => riding_open();
 
@@ -133,7 +133,7 @@ function field_press(game, held, action) {
 export function screen_press(game, held, realm, action) {
   switch (screen_up()) {
     case SCREEN_FACES: if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); break;
-    case SCREEN_MAP: map_key(action); break;
+    case SCREEN_MAP: map_key(game, action); break;
     case SCREEN_MENU: return menu_press(game, held, action);
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;

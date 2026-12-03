@@ -17,7 +17,7 @@ import { lines_goal } from './ui/lines.mjs';
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_is_open } from './ui/log.mjs';
 import { menu_is_open } from './ui/menu.mjs';
-import { map_is_open, map_size } from './ui/map.mjs';
+import { map_is_open, map_size, map_cursor } from './ui/map.mjs';
 import { card_is_up, card_raise } from './ui/card.mjs';
 import { end_tally_open } from './ui/end.mjs';
 import { faces_is_open } from './main-faces.mjs';
@@ -67,7 +67,8 @@ function look_screens(game) {
   return {
     case_open: cargo_is_open(), pods_in_case: game.hold.pod_n, bay: game.bay.n, exp_n: game.exp_n, report: game.report.kind,
     pages: game.pages,
-    menu: menu_is_open(), map_open: map_is_open(), map_size: map_size(), face: faces_is_open(), end_case: cargo_is_end(),
+    menu: menu_is_open(), map_open: map_is_open(), map_size: map_size(), map_cursor: map_cursor(), face: faces_is_open(),
+    end_case: cargo_is_end(),
     log_open: log_is_open(), log_rows: game.book.n, card_up: card_is_up(),
     hold_pods: game.hold.pod_n,
   };

@@ -61,6 +61,13 @@ export function map_whole_top(cell) {
   return Math.min(LAND_H - VIEW_H, Math.max(0, middle - (VIEW_H >> 1)));
 }
 
+// Does the reach show the place of realm cell `cell`: it lies in the square of places the Probe reaches round the flag's place?
+export function map_reach_has(game, cell) {
+  const across = Math.abs(cell % MAPFILE_CELLS_W - game.start_cell % MAPFILE_CELLS_W);
+  const down = Math.abs(((cell / MAPFILE_CELLS_W) | 0) - ((game.start_cell / MAPFILE_CELLS_W) | 0));
+  return across <= game.range && down <= game.range ? 1 : 0;
+}
+
 // The window of the reach: the places the Probe reaches round the flag's place, centred in the view.
 function window_reach(game) {
   const range = game.range;
@@ -123,6 +130,17 @@ function square_draw(view, realm, game) {
   rect_fill(view, { x: x + 2, y: y + 2, w: HIM_SIDE - 4, h: HIM_SIDE - 4 }, realm.col_cream);
 }
 
+// The cursor on the place of realm cell `cell` in the window drawn: an orange frame round the place and amber corner marks outside it. One
+// drawing for the start map and the menu's map, sized to a place at the window's level.
+function cursor_draw(view, realm, cell) {
+  const x = place_x(cell);
+  const y = place_y(cell);
+  const width = MAPFILE_TILES_W * win.scale;
+  const height = MAPFILE_TILES_H * win.scale;
+  frame_draw(view, { x, y, w: width, h: height }, realm.col_orange);
+  brackets_draw(view, { x: x - 4, y: y - 4, w: width + 8, h: height + 8 }, 8, realm.col_amber);
+}
+
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
 // an orange frame.
 function start_draw(view, realm, game) {
@@ -132,21 +150,20 @@ function start_draw(view, realm, game) {
     const cell = realm.start_cell[i];
     brackets_draw(view, { x: place_x(cell), y: place_y(cell), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
   }
-  const x = place_x(game.cursor);
-  const y = place_y(game.cursor);
-  frame_draw(view, { x, y, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, realm.col_orange);
-  brackets_draw(view, { x: x - 4, y: y - 4, w: MAPFILE_TILES_W + 8, h: MAPFILE_TILES_H + 8 }, 8, realm.col_amber);
+  cursor_draw(view, realm, game.cursor);
 }
 
 // Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says
-// (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art).
-export function map_draw(view, loaded, game, size) {
+// (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art). cursor: the realm cell of the menu's map's
+// cursor, -1 for none (the reach view at a set-out has none); the whole land scrolls to keep it in view.
+export function map_draw(view, loaded, game, size, cursor) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
   if (game.phase === PHASE_START) { start_draw(view, realm, game); return; }
-  if (size === MAP_SIZE_WHOLE) window_whole(game.cell); else window_reach(game);
+  if (size === MAP_SIZE_WHOLE) window_whole(cursor >= 0 ? cursor : game.cell); else window_reach(game);
   mapland_draw(view, game, land, win);
   mapmarks_draw(view, loaded, game, win, size);
+  if (cursor >= 0) cursor_draw(view, realm, cursor);
   if (size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art);
 }

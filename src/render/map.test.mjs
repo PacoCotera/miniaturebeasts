@@ -36,7 +36,11 @@ function game_at(range, cell) {
 }
 
 const see = (g, cell, tx, ty) => { g.place[cell].seen[ty] |= 1 << tx; };
-const draw = (g, size) => { const view = new Uint8Array(VIEW_W * VIEW_H); map_draw(view, loaded, g, size); return view; };
+const draw = (g, size, cursor = -1) => {
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  map_draw(view, loaded, g, size, cursor);
+  return view;
+};
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
 
 // The window of the reach at range 2: 5 x 5 places of 72 x 84 pixels, 360 x 420, centred; its first place (column 6, row 8) is at (45, 56).
@@ -218,11 +222,28 @@ test('the start map is the whole land scrolled to the cursor, with a frame on th
   assert.ok(inside >= told(SURVEY_BASE) && inside <= told(SURVEY_BASE + 15), 'the place inside the frame is the survey through the veil table');
 });
 
+test('the menu\'s map draws its cursor as an orange frame round the cursor\'s place, 72 x 84 at the reach and 24 x 28 at the whole land', () => {
+  const g = game_at(2, FLAG);
+  const beside = FLAG + 1;                                          // column 9, row 10: one place right of him
+  const x = REACH_X + 3 * 72, y = REACH_Y + 2 * 84;
+  const reach = draw(g, MAP_SIZE_REACH, beside);
+  assert.equal(reach[y * VIEW_W + x + 30], ORANGE, 'the top edge');
+  assert.equal(reach[(y + 83) * VIEW_W + x + 30], ORANGE, 'the bottom edge');
+  assert.equal(reach[(y + 40) * VIEW_W + x], ORANGE, 'the left edge');
+  assert.equal(reach[(y + 40) * VIEW_W + x + 71], ORANGE, 'the right edge');
+  assert.equal(reach[(y + 40) * VIEW_W + x + 36] === ORANGE, false, 'and not inside it');
+  assert.equal(draw(g, MAP_SIZE_REACH, -1)[y * VIEW_W + x + 30] === ORANGE, false, 'no cursor, no frame');
+  const whole = draw(g, MAP_SIZE_WHOLE, beside);
+  const wx = ((VIEW_W - 16 * 24) >> 1) + 9 * 24, wy = 10 * 28 - map_whole_top(beside);
+  assert.equal(whole[wy * VIEW_W + wx + 10], ORANGE, 'the top edge at the whole land');
+  assert.equal(whole[(wy + 27) * VIEW_W + wx + 10], ORANGE, 'the bottom edge at the whole land');
+});
+
 test('a seed without a map file shows the dark, him and the flag', () => {
   const none = { ...loaded, map: mapfile_new() };
   const g = game_at(2, FLAG);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, none, g, MAP_SIZE_REACH);
+  map_draw(view, none, g, MAP_SIZE_REACH, -1);
   assert.equal(view[(REACH_Y + 3) * VIEW_W + REACH_X + 3], dark_at(REACH_X + 3, REACH_Y + 3));
   assert.equal(view[(REACH_Y + 2 * 84 + 42) * VIEW_W + REACH_X + 2 * 72 + 36], PAWN);
 });

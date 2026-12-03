@@ -1,0 +1,108 @@
+// The menu's Map and its cursor: it opens on his place; the pad moves it one place and stops at the edge of the land and, at the reach, at the
+// edge of the square the Probe reaches; Call keeps it where the new size shows its place, else puts it back on his place; the whole land's
+// window scrolls to keep it in view. Run: node --test src/ui/map.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import { VIEW_H } from '../data/walk.mjs';
+import { game_new, game_set_out, game_set_cell } from '../state/game.mjs';
+import { map_open, map_key, map_cursor, map_size, map_is_open } from './map.mjs';
+import { map_whole_top } from '../render/map.mjs';
+
+const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
+
+// A game set out from the place at (col, row) with `range`, standing in the place at (here_col, here_row).
+function game_at(col, row, range, here_col = col, here_row = row) {
+  const game = game_new();
+  game_set_out(game, cell_of(col, row), range);
+  game_set_cell(game, cell_of(here_col, here_row), -1);
+  return game;
+}
+
+// Presses `action` `times` times on the open map.
+function press(game, action, times) {
+  for (let i = 0; i < times; i++) map_key(game, action);
+}
+
+test('the map opens at the reach with the cursor on his place, and back closes it', () => {
+  const game = game_at(8, 10, 2, 9, 11);
+  assert.equal(map_cursor(), -1, 'no map, no cursor');
+  map_open(game);
+  assert.equal(map_is_open(), 1);
+  assert.equal(map_size(), MAP_SIZE_REACH);
+  assert.equal(map_cursor(), cell_of(9, 11));
+  map_key(game, ACT_BACK);
+  assert.equal(map_is_open(), 0);
+  assert.equal(map_cursor(), -1);
+});
+
+test('the pad moves the cursor one place and stops at the edge of the square the reach shows', () => {
+  const game = game_at(8, 10, 2);
+  map_open(game);
+  map_key(game, ACT_RIGHT);
+  assert.equal(map_cursor(), cell_of(9, 10));
+  press(game, ACT_RIGHT, 5);
+  assert.equal(map_cursor(), cell_of(10, 10), 'two places right of the flag is the edge');
+  press(game, ACT_UP, 9);
+  assert.equal(map_cursor(), cell_of(10, 8), 'two places up');
+  press(game, ACT_LEFT, 9);
+  assert.equal(map_cursor(), cell_of(6, 8), 'two places left of the flag');
+  press(game, ACT_DOWN, 9);
+  assert.equal(map_cursor(), cell_of(6, 12), 'two places down');
+});
+
+test('at the edge of the land the reach stops the cursor too, in each corner', () => {
+  const corner = game_at(0, 0, 2);
+  map_open(corner);
+  press(corner, ACT_LEFT, 3);
+  press(corner, ACT_UP, 3);
+  assert.equal(map_cursor(), cell_of(0, 0));
+  const far = game_at(MAPFILE_CELLS_W - 1, MAPFILE_CELLS_H - 1, 2);
+  map_open(far);
+  press(far, ACT_RIGHT, 3);
+  press(far, ACT_DOWN, 3);
+  assert.equal(map_cursor(), cell_of(MAPFILE_CELLS_W - 1, MAPFILE_CELLS_H - 1));
+});
+
+test('at the whole land the cursor goes past the reach and stops at the edges of the land', () => {
+  const game = game_at(8, 10, 2);
+  map_open(game);
+  map_key(game, ACT_CALL);
+  assert.equal(map_size(), MAP_SIZE_WHOLE);
+  press(game, ACT_RIGHT, 30);
+  assert.equal(map_cursor(), cell_of(MAPFILE_CELLS_W - 1, 10));
+  press(game, ACT_UP, 30);
+  assert.equal(map_cursor(), cell_of(MAPFILE_CELLS_W - 1, 0));
+  press(game, ACT_LEFT, 30);
+  press(game, ACT_DOWN, 30);
+  assert.equal(map_cursor(), cell_of(0, MAPFILE_CELLS_H - 1));
+});
+
+test('the whole land scrolls to keep the cursor\'s place in view: to the top at the first row, to the bottom at the last', () => {
+  const land_height = MAPFILE_CELLS_H * MAPFILE_TILES_H;
+  assert.equal(map_whole_top(cell_of(5, 0)), 0);
+  assert.equal(map_whole_top(cell_of(5, MAPFILE_CELLS_H - 1)), land_height - VIEW_H);
+  for (let row = 0; row < MAPFILE_CELLS_H; row++) {
+    const top = map_whole_top(cell_of(5, row));
+    assert.ok(row * MAPFILE_TILES_H >= top && (row + 1) * MAPFILE_TILES_H <= top + VIEW_H, 'the place of row ' + row + ' lies inside the window');
+  }
+});
+
+test('a change of size keeps the cursor where the new size shows its place, else puts it on his place', () => {
+  const game = game_at(8, 10, 2, 9, 11);
+  map_open(game);
+  map_key(game, ACT_UP);
+  assert.equal(map_cursor(), cell_of(9, 10));
+  map_key(game, ACT_CALL);
+  assert.equal(map_cursor(), cell_of(9, 10), 'the whole land shows every place');
+  map_key(game, ACT_CALL);
+  assert.equal(map_cursor(), cell_of(9, 10), 'the reach shows this one too');
+  map_key(game, ACT_CALL);
+  press(game, ACT_LEFT, 8);
+  assert.equal(map_cursor(), cell_of(1, 10));
+  map_key(game, ACT_CALL);
+  assert.equal(map_size(), MAP_SIZE_REACH);
+  assert.equal(map_cursor(), cell_of(9, 11), 'the reach does not show it: the cursor is on his place');
+});

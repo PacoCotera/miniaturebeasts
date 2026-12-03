@@ -43,7 +43,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_size, map_line_show } from './ui/map.mjs';
+import { map_size, map_cursor, map_line_show } from './ui/map.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -144,7 +144,7 @@ function peek_redraw() {
 // over a place.
 function world_redraw() {
   const over = screen_up();
-  if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) map_draw(view.pixels, loaded, play.game, map_size());
+  if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) map_draw(view.pixels, loaded, play.game, map_size(), map_cursor());
   else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) map_line_show();
