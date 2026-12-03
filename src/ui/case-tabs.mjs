@@ -2,6 +2,8 @@
 // small picture. The tabs are painted into the view's picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H } from '../data/walk.mjs';
+import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
+import { day_part } from '../state/read-day.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { fill, panel } from '../render/cargo.mjs';
@@ -47,6 +49,12 @@ export function tabs_show(view, active) {
     lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
     x += w + TAB_GAP;
   }
+}
+
+// The part of day a face's top bar names: the clock while a walk runs, else the last entry of the Log's; -1 when there is none.
+export function face_part(g) {
+  if (g.phase === PHASE_PLACE || g.phase === PHASE_MAP) return day_part(g.spent);
+  return g.book.n > 0 ? g.book.part[g.book.n - 1] : -1;
 }
 
 // The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures' descriptor handles, in the order of data/day.mjs.

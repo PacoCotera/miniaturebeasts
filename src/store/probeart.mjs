@@ -22,8 +22,8 @@ export function probeart_load(rec) {
   return out;
 }
 
-// The field menu's three icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn):
-// { err, probe, her, map }, each { w, h, dx, dy, pixels }.
+// The menus' icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn):
+// { err, probe, her, map, next, riding, world }, each { w, h, dx, dy, pixels }; the last three are the sealed screen's menu rows.
 export const PROBEICONS_OK = 0;
 const PROBEICONS_ERR = 1;
 
@@ -32,15 +32,14 @@ function icon_load(rec) {
   return { w: rec.w, h: rec.h, dx: rec.dx, dy: rec.dy, pixels: Uint8Array.from(rec.pixels) };
 }
 
+const ICON_NAMES = ['probe', 'her', 'map', 'next', 'riding', 'world'];
+
 export function probeicons_load(rec) {
-  const out = { err: PROBEICONS_OK, probe: null, her: null, map: null };
+  const out = { err: PROBEICONS_OK, probe: null, her: null, map: null, next: null, riding: null, world: null };
   const icons = rec && rec.format === 1 && rec.icons ? rec.icons : null;
-  const probe = icons ? icon_load(icons.probe) : null;
-  const her = icons ? icon_load(icons.her) : null;
-  const map = icons ? icon_load(icons.map) : null;
-  if (probe === null || her === null || map === null) { out.err = PROBEICONS_ERR; return out; }
-  out.probe = probe;
-  out.her = her;
-  out.map = map;
+  for (const name of ICON_NAMES) {
+    out[name] = icons ? icon_load(icons[name]) : null;
+    if (out[name] === null) out.err = PROBEICONS_ERR;
+  }
   return out;
 }

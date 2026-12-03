@@ -95,7 +95,7 @@ function bare_new() {
 
 // The day, what he knows and the mibis. known and met are species numbers (the game's SP_ORDER); found is the finds' names, as the old save
 // wrote them: the data layer gives them codes. The mibis are the Companion's copies; carried is who is carried.
-function known_new() {
+export function known_new() {
   return {
     day_spent: 0,                 // light spent today
     day_camps: 0,
@@ -188,7 +188,7 @@ function play_new() {
 }
 
 // What the case carries (pods and samples) and the notes that wait for the next press.
-function case_new() {
+export function case_new() {
   return {
     hold_pod_n: 0,
     hold_pod_ground: new Uint8Array(POD_MAX),
@@ -209,7 +209,7 @@ function case_new() {
 // Who has been met and named (in the order they were met; an old save's `named` and `metIds`), who is fed today, who stands eating,
 // whose pod opened in the press, the pod a confirm waits on, and the Loika's pod rows of the case (hold_pod_*, 1 to 3) and of the places
 // (pl_pod_*, below).
-function night_new() {
+export function night_new() {
   return {
     named_count: 0,
     named_id: new Int16Array(MET_MAX),
@@ -244,7 +244,7 @@ function report_new() {
 }
 
 // The Bay's crates: what each holds.
-function bay_new() {
+export function bay_new() {
   return {
     bay_n: 0,
     bay_num: new Uint16Array(BAY),

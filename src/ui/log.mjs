@@ -3,7 +3,7 @@
 // panels), the words on LVGL labels in the reference's type, the part-of-day pictures and the Loika's sketch (store/faceart.mjs) on LVGL images. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { BOOK_MET, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
@@ -13,7 +13,6 @@ import {
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/read-book.mjs';
-import { day_part } from '../state/read-day.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { MID } from './text.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
@@ -22,7 +21,7 @@ import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap, type_clip } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
-import { tabs_show, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
+import { tabs_show, face_part, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
 
 const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
 export const LOG_BACK = 1;      // ← : the way it was opened from
@@ -238,7 +237,7 @@ export function log_show(view, g, land) {
   page_draw(view);
   screen_hide_message();
   topbar_put(obj.top, 0);
-  const part = g.phase === PHASE_PLACE || g.phase === PHASE_MAP ? day_part(g.spent) : (g.book.n > 0 ? g.book.part[g.book.n - 1] : -1);   // the clock while a walk runs, else the last entry's
+  const part = face_part(g);
   topbar_case(obj.top, WORD_LOG_TITLE, part >= 0 ? WORD_PARTS[part] : '');
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
