@@ -13,7 +13,7 @@ esac
 # The parts each checker owes, as it prints them ("<name> parts run: <parts>", tools/land/ref.mjs parts_line). A part missing from a checker's line fails the gate.
 # Not here: check-passes, check-passes-2, check-terrain-1 and check-terrain-2. Their copy of the reference needs exports and taps in gen7/place.mjs and streams.mjs that tools/land/ref-make.sh does not make, so they cannot run on it
 # (and terrain-2's chain part differs from the reference at origin/main 89676fa, seed 1 cell 1,95: its own job).
-CHECKERS="realm-1 realm-2 roads features region levels-1 levels-2 decor bake layout num terrain-2"
+CHECKERS="realm-1 realm-2 roads features region levels-1 levels-2 decor bake layout num"
 owed() {
   case "$1" in
     realm-1) echo "biome, shape, raw" ;;
@@ -27,7 +27,6 @@ owed() {
     bake) echo "cells, words" ;;
     layout) echo "files, layout" ;;
     num) echo "num, noise-q, simplex, heap, stream" ;;
-    terrain-2) echo "fields, ground, bays, shore, wide-water shore, smooth, coast, raised, cliff, streams, chain" ;;
   esac
 }
 
