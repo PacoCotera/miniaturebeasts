@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_ctx_new, land_ctx } from '../../src/land/ctx.mjs';
 import { land_pairs_build } from '../../src/land/terrain-k.mjs';
 import { land_window_new, land_win_origin } from '../../src/land/window.mjs';
@@ -69,7 +69,7 @@ function check_chain(E, res, seed, X, Y) {
 
 function check_cell(E, place, seed, X, Y, found) {
   const marks = [];
-  globalThis.LAND_TAP = (kind, label, payload) => marks.push({ label, a: copy_payload(payload) });
+  globalThis.LAND_TAP = (kind, label, payload) => { if (kind === 'mark') marks.push({ label, a: copy_payload(payload) }); };   // a copy made by ref-make.sh has the other checkers' taps too
   const t0 = performance.now();
   const res = place.windowGaps(seed, X, Y);
   E.refMs += performance.now() - t0;
@@ -127,13 +127,14 @@ async function main() {
     return;
   }
   const everyone = process.argv.includes('--all');
-  const seeds = seeds_of(everyone);
+  const seeds = seeds_of(everyone, 'terrain-2');
   const slices = everyone ? Array.from({ length: WORKERS }, (_, w) => seeds.filter((_s, i) => i % WORKERS === w)) : [seeds];
   const all = merge(await Promise.all(slices.map((s) => (everyone ? spawn_worker(s, per) : work(s, per)))));
   let code = 0;
   for (const name of [...STEPS.map((s) => s[0]), 'chain']) {
     code |= await run_module('terrain-2 ' + name, seeds, (seed) => all.found[name][seed]);
   }
+  parts_line('terrain-2', Object.keys(all.found));
   const whole = (seed) => Object.values(all.found).map((by) => by[seed]).find((d) => d) || null;
   code |= await run_module('terrain-2', seeds, whole);
   const ms = Object.entries(all.ms).map(([n, v]) => `${n} ${v.toFixed(0)}`).join(', ');

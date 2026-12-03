@@ -17,7 +17,7 @@
 // what it returns are compared byte for byte. The pond causeways are also run alone, on the window the gates left them.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_ctx_new, land_ctx } from '../../src/land/ctx.mjs';
 import { land_work_make } from '../../src/land/passes-work.mjs';
 import { land_gates_new, land_gates_window, land_open_gates } from '../../src/land/gates.mjs';
@@ -180,13 +180,15 @@ function seed_run(place, E, seed) {
 
 async function main() {
   const place = await open_place();
-  const seeds = seeds_of(process.argv.includes('--all'));
+  const seeds = seeds_of(process.argv.includes('--all'), 'passes-2');
   const E = env_make();
   globalThis.LAND_TAP = tap_make(E);
   const results = new Map();
   for (const seed of seeds) results.set(seed, seed_run(place, E, seed));
   let code = 0;
   for (const n of NAMES) code |= await run_module('passes-2 ' + n, seeds, (seed) => results.get(seed)[n]);
+  parts_line('passes-2', NAMES);
+  for (const n of NAMES) if (E.calls[n] === 0) { console.log(`passes-2 ${n}: no tap call seen (the copy of the reference lacks its tap lines)`); code = 1; }
   code |= await run_module('passes-2', seeds, (seed) => NAMES.map((n) => results.get(seed)[n]).find((d) => d) || null);
   const calls = NAMES.map((n) => `${n} ${E.calls[n]} (${E.changed[n]} changed the window)`).join(', ');
   console.log(`calls: ${calls}; windows with cliff ${E.cliff}, gaps cut ${E.cuts}`);

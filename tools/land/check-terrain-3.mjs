@@ -14,7 +14,7 @@
 // --all: the 48 seeds, in four processes side by side, and the line "terrain-3: 48 of 48 seeds equal".
 import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_ctx_new, land_ctx } from '../../src/land/ctx.mjs';
 import { land_pairs_build } from '../../src/land/terrain-k.mjs';
 import { land_window_new } from '../../src/land/window.mjs';
@@ -44,7 +44,7 @@ async function work(seeds) {
   for (const p of PARTS) found[p.name] = {};
   for (const seed of seeds) {
     land_ctx(seed, E.C);
-    E.cache_seed = seed === seeds_of(false)[0] ? seed : -1;
+    E.cache_seed = seed === seeds_of(false, 'terrain-3')[0] ? seed : -1;
     const cells = pick_cells(E.C, seed, PER);
     for (const p of PARTS) found[p.name][seed] = p.run(E, ref, seed, cells);
   }
@@ -81,11 +81,12 @@ async function main() {
     return;
   }
   const everyone = process.argv.includes('--all');
-  const seeds = seeds_of(everyone);
+  const seeds = seeds_of(everyone, 'terrain-3');
   const slices = everyone ? Array.from({ length: WORKERS }, (_, w) => seeds.filter((_s, i) => i % WORKERS === w)) : [seeds];
   const all = merge(await Promise.all(slices.map((s) => (everyone ? spawn_worker(s) : work(s)))));
   let code = 0;
   for (const p of PARTS) code |= await run_module('terrain-3 ' + p.name, seeds, (seed) => all.found[p.name][seed]);
+  parts_line('terrain-3', PARTS.map((p) => p.name));
   const whole = (seed) => PARTS.map((p) => all.found[p.name][seed]).find((d) => d) || null;
   code |= await run_module('terrain-3', seeds, whole);
   for (const n of all.notes) console.log(n);

@@ -12,9 +12,7 @@ case "${1:-}" in
 esac
 
 # The parts each checker owes, as it prints them ("<name> parts run: <parts>", tools/land/ref.mjs parts_line). A part missing from a checker's line fails the gate.
-# Not here: check-passes, check-passes-2, check-terrain-1 and check-terrain-2. Their copy of the reference needs exports and taps in gen7/place.mjs and streams.mjs that tools/land/ref-make.sh does not make, so they cannot run on it
-# (and terrain-2's chain part differs from the reference at origin/main 89676fa, seed 1 cell 1,95: its own job).
-CHECKERS="realm-1 realm-2 roads features region levels-1 levels-2 decor bake layout num"
+CHECKERS="realm-1 realm-2 roads features region terrain-1 passes passes-2 terrain-2 terrain-3 levels-1 levels-2 decor bake layout num"
 owed() {
   case "$1" in
     realm-1) echo "biome, shape, raw" ;;
@@ -22,6 +20,11 @@ owed() {
     roads) echo "roads, graph" ;;
     features) echo "planCuts, realmFeatures" ;;
     region) echo "laid, whole" ;;
+    terrain-1) echo "ctx, chunk, stairs, trails, ports, ground, streams, taps" ;;
+    passes) echo "majority, minFeature, breakBanks, dropPools, smoothBays, fillPockets, tiles, pairs, wander" ;;
+    passes-2) echo "openGates, pondCauseways, cutThicketGaps" ;;
+    terrain-2) echo "fields, ground, bays, shore, wide-water shore, smooth, coast, raised, cliff, streams, trails, settle, fade, gates, gap rounds, spurs, fords+tidy, lips+wander, chain" ;;
+    terrain-3) echo "tops, cell, cache, tone, world, sea" ;;
     levels-1) echo "coast, field, raster" ;;
     levels-2) echo "cache, seeds, stages" ;;
     decor) echo "cells, hollow, tiles" ;;

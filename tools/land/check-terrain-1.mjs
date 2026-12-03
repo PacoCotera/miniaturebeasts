@@ -15,7 +15,7 @@
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('bridgeList', S, portOffFn);                                                    at the head of bridgeList (not read: the list is compared whole)
 // usage: LAND_REF=<private copy> node tools/land/check-terrain-1.mjs [--all]
 import { readFileSync } from 'node:fs';
-import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { ref_root, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_ctx_new, land_ctx } from '../../src/land/ctx.mjs';
 import { open_terrain_ref } from './check-terrain-1-util.mjs';
 import { check_arrays, check_noise, check_chunks, check_stairs, check_trails, check_ports, check_coast } from './check-terrain-1-ctx.mjs';
@@ -41,7 +41,7 @@ function parts(ref, S, C, seed, stats) {
 
 async function main() {
   const ref = await open_terrain_ref();
-  const seeds = seeds_of(process.argv.includes('--all'));
+  const seeds = seeds_of(process.argv.includes('--all'), 'terrain-1');
   const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
   const stats = new_stats();
   const results = new Map();
@@ -56,7 +56,9 @@ async function main() {
     }
   }
   let code = 0;
+  for (const n of ['drawStream', 'layBridge']) if (stats[n] === 0) { console.log(`terrain-1 ${n}: no tap call seen (the copy of the reference lacks its tap line)`); code = 1; }
   for (const [name, by] of results) code |= await run_module('terrain-1 ' + name, seeds, (seed) => by.get(seed));
+  parts_line('terrain-1', [...results.keys()]);
   const whole = (seed) => [...results.values()].map((m) => m.get(seed)).find((d) => d) || null;
   code |= await run_module('terrain-1', seeds, whole);
   console.log(`taps replayed: drawStream ${stats.drawStream}, fallsSite ${stats.fallsSite} (${stats.found} found), layBridge ${stats.layBridge} (${stats.laid} tiles laid); reference ${ref_root()}`);

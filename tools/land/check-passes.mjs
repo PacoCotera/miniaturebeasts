@@ -7,7 +7,7 @@
 // on every tile), and the two windows are compared byte for byte, with the count the pass returns. Then lone-plain, block-ok, pair-ok and wander against the reference's on windows the cells made.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ref_root, openReference, seeds_of, run_module } from './ref.mjs';
+import { ref_root, openReference, seeds_of, run_module, parts_line } from './ref.mjs';
 import { land_pairs_build, land_pair_ok, land_lone_plain, land_block_ok, land_wander, TV_COUNT } from '../../src/land/terrain-k.mjs';
 import { land_work_make } from '../../src/land/passes-work.mjs';
 import { land_majority, land_min_feature } from '../../src/land/passes.mjs';
@@ -127,9 +127,9 @@ const HANDLERS = {
   majority: pass_majority, minFeature: pass_min_feature, breakBanks: pass_break_banks, dropPools: pass_drop_pools, smoothBays: pass_smooth_bays, fillPockets: pass_fill_pockets,
 };
 
-// The reference's tap: one call of a pass, before it runs. The passes the checker itself runs on copies are not tapped again.
+// The reference's tap: one call of a pass, before it runs. The passes the checker itself runs on copies are not tapped again; a copy made by ref-make.sh carries the other checkers' taps too, which are not this checker's.
 function tap(S, name, args) {
-  if (S.busy) return;
+  if (S.busy || !Object.hasOwn(HANDLERS, name)) return;
   S.busy = true;
   try {
     const W = args[1];
@@ -219,11 +219,14 @@ async function main() {
   const S = state_make(place);
   globalThis.LAND_TAP = (name, ...args) => tap(S, name, args);
   const results = {};
-  for (const seed of seeds_of(all)) results[seed] = run_seed(S, R, seed);
+  for (const seed of seeds_of(all, 'passes')) results[seed] = run_seed(S, R, seed);
   globalThis.LAND_TAP = undefined;
   const small = check_pairs(S) || check_wander(S);
   print_counts(S);
-  const code = await run_module('passes', seeds_of(all), (seed) => results[seed] || small);
+  parts_line('passes', [...NAMES, 'tiles', 'pairs', 'wander']);
+  let code = 0;
+  for (const n of NAMES) if (S.counts[n].calls === 0) { console.log(`passes ${n}: no tap call seen (the copy of the reference lacks its tap lines)`); code = 1; }
+  code |= await run_module('passes', seeds_of(all, 'passes'), (seed) => results[seed] || small);
   process.exit(code);
 }
 

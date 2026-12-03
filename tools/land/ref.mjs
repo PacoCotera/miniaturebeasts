@@ -37,6 +37,11 @@ const DEFAULT_SEEDS = {
   region: [1, 24, 31, 61, 68],
   // None of the seven died in levels-2, and one seed of it costs about 7 minutes (measured on 3 seeds: cache 122 s, stages 653 s, the per-seed part about 370 s): the other 47 are the weekly run.
   'levels-2': [1],
+  // The terrain checkers build whole windows in the reference with its taps on: terrain-1 about 40 s a seed, terrain-2 about 30 s, terrain-3 about 200 s (measured on 3 seeds). Seed 1 is in each (most mutations die on it); terrain-2 adds 31 (the second of OTHER_SEEDS).
+  // passes and passes-2 take the three of OTHER_SEEDS (about 19 s each).
+  'terrain-1': [1],
+  'terrain-2': [1, 31],
+  'terrain-3': [1],
 };
 export function seeds_of(all, module) {
   return all ? SET_SEEDS.slice() : (DEFAULT_SEEDS[module] || OTHER_SEEDS).slice();
