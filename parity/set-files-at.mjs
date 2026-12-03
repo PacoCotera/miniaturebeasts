@@ -37,6 +37,7 @@ function land_files(seed, only) {
     blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: json(BAKED + 'tiles/ninja-test.json').sprites,
     stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // every place's stones, the far ones too (tools/bake-stones.mjs)
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,         // the edges, the gate and the creature list (tools/bake-roam.mjs)
+    map: existsSync(dir + 'map.bin') ? new Uint8Array(readFileSync(dir + 'map.bin')) : null,   // the land's pictures at three sizes (tools/bake-map.mjs)
   };
 }
 
@@ -66,6 +67,7 @@ export function set_files_at(seed, root, only) {
     realm: json(dir + 'realm.json'), creatures: json(dir + 'creatures.json'), places,
     blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: tiles.sprites,
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,
+    map: null,   // a scratch seed has no map file
     stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // MB_LAND_ROOT=<a folder with land/<version>/seeds/<seed> linked to these> node tools/bake-stones.mjs <seed> writes it
   };
 }

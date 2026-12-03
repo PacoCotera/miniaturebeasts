@@ -169,8 +169,8 @@ export async function load_files(loaded, scene, prog) {
 // `ids[cell]` is the id of the cell's place, undefined for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
 export async function set_fetch(loaded, seed) {
   const dir = BAKED + SET_LAND_DIR + seed + '/';
-  const [realm, creatures, stones, roam] = await Promise.all([platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'), platform_fetch_json(dir + 'roam.json')]);
-  const set = set_build({ realm, creatures, stones, roam, places: [], blocked: loaded.blocked, sprites: loaded.set.sprites });
+  const [realm, creatures, stones, roam, map] = await Promise.all([platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'), platform_fetch_json(dir + 'roam.json'), platform_fetch(dir + 'map.bin')]);
+  const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, sprites: loaded.set.sprites });
   set.dir = dir;
   set.ids = new Array(MAP_CELLS).fill(undefined);
   for (const id of Object.keys(creatures.places)) set.ids[creatures.places[id].cell] = id;

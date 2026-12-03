@@ -7,6 +7,7 @@ import { world_new, world_add } from '../state/world.mjs';
 import { creatures_load, creatures_ranks, CREATURES_OK } from './creatures.mjs';
 import { stones_load, STONES_OK } from './stones.mjs';
 import { roam_load, ROAM_OK } from './roam.mjs';
+import { mapfile_new, mapfile_load, MAPFILE_OK } from './mapfile.mjs';
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
 
 export const SET_OK = 0;
@@ -16,11 +17,12 @@ export const SET_ERR_CREATURES = 3;
 export const SET_ERR_SIZE = 4;       // more places than the game has slots for
 export const SET_ERR_STONES = 5;     // the seed's stones file is not whole
 export const SET_ERR_ROAM = 6;       // the seed's roam file is not whole
+export const SET_ERR_MAP = 7;        // the seed's map file is not whole
 
-// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table, stones: the seed's stones.json parsed (or absent) }.
+// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table, stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for none) }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
-  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };
+  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, map: mapfile_new(), creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };
   const realm = realm_load(src.realm);
   if (realm.err !== REALM_OK) { out.err = SET_ERR_REALM; return out; }
   if (src.places.length > PLACES_MAX) { out.err = SET_ERR_SIZE; return out; }
@@ -29,6 +31,7 @@ export function set_build(src) {
   out.world = world_new(realm.realm);
   if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }   // src.stones: the seed's baked stones, or null for none
   if (roam_load(realm.realm, src.roam) !== ROAM_OK) { out.err = SET_ERR_ROAM; return out; }   // src.roam: the seed's baked edges, gate and creature list, or null for none
+  if (src.map && mapfile_load(out.map, src.map) !== MAPFILE_OK) { out.err = SET_ERR_MAP; return out; }   // src.map: the seed's map.bin, or null for none: the map then draws no land
   for (let i = 0; i < src.places.length; i++) {
     const err = set_add(out, src.places[i]);
     if (err !== SET_OK) { out.err = err; return out; }
