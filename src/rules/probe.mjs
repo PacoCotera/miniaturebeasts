@@ -2,7 +2,7 @@
 // of the next tier, the signs met and the field guide. Reads the game and the realm; writes only the caller's own record (made once
 // with probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it. Mid-expedition the Probe is
 // as it set out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the
-// range is the tier's, set at set-out: game_range; the hold has two places): the screen shows what the rewrite plays, and the tier word
+// range is the tier's, set at set-out: g.range; the hold has two places): the screen shows what the rewrite plays, and the tier word
 // is the Station's.
 import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
@@ -13,7 +13,6 @@ import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
 import { realm_start_index } from '../state/realm.mjs';
-import { game_range } from '../state/game.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 
 export function probe_new() {
@@ -36,7 +35,7 @@ function tier_of(g) {
 // The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has
 // explored (been there and walked a place there). With no expedition the whole square is hollow.
 function grid_fill(out, g, realm, ex) {
-  const range = ex ? game_range(g) : TIER_RANGE[out.tier];   // under way, the range he set out with; else the Probe's tier's
+  const range = ex ? g.range : TIER_RANGE[out.tier];   // under way, the range he set out with; else the Probe's tier's
   const side = range * 2 + 1;
   out.side = side;
   out.dot.fill(0);

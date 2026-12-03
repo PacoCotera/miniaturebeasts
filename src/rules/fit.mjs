@@ -6,7 +6,6 @@ import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 import { realm_neighbour, realm_cheb } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { level_fit_of, level_fit_put } from '../state/level.mjs';
-import { game_range } from '../state/game.mjs';
 import { dock_on_exp } from './dock.mjs';
 
 const SIDE_DIR = [DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT];   // the manifest's side order N, S, W, E
@@ -19,7 +18,7 @@ const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
 export function fit_shut_sides(g, w, cell) {
   if (dock_on_exp(g) === 0 || world_slot(w, cell) < 0) return 0;
   const lv = w.lv[cell];
-  return fit_sides_of(w.realm, cell, lv.cw ? lv.cw.sides : null, g.start_cell, game_range(g));
+  return fit_sides_of(w.realm, cell, lv.cw ? lv.cw.sides : null, g.start_cell, g.range);
 }
 
 // The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with

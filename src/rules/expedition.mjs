@@ -23,7 +23,6 @@ import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach } from '../state/read-sight.mjs';
-import { strike_dark } from '../state/read-strike.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -194,7 +193,7 @@ function cross_edge(g, w, dir) {
 export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
-  out.dark = g.phase === PHASE_MAP ? strike_dark(g.strike) : 0;   // the start map is before any expedition; a place's fill sets its own
+  out.dark = g.phase === PHASE_MAP ? g.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
   if (g.phase === PHASE_PLACE) {
     status_fill(out, g, w.lv[g.slot], w);
     out.phase = g.phase;

@@ -7,8 +7,6 @@ import { MAP_SIZE_WHOLE, MAPMARK_FLAG, MAPMARK_CLEAR } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
-import { game_range } from '../state/game.mjs';
-import { readmap_flag_cell } from '../state/read-map.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
@@ -62,9 +60,9 @@ export function map_whole_top(cell) {
 
 // The window of the reach: the places the Probe reaches round the flag's place, centred in the view.
 function window_reach(g) {
-  const range = game_range(g);
+  const range = g.range;
   const n = 2 * range + 1;
-  const flag = readmap_flag_cell(g);
+  const flag = g.start_cell;
   win.level = map_reach_level(n);
   win.cols = n;
   win.rows = n;
@@ -103,7 +101,7 @@ function mark_blit(view, art, which, x, y) {
 
 // The flag, centred on the tile of the flag's place where he set out (the place file's spawn point).
 function flag_draw(view, loaded, g) {
-  const cell = readmap_flag_cell(g);
+  const cell = g.start_cell;
   if (cell < 0 || loaded.map.ok === 0) return;
   const scale = MAPFILE_SCALE[win.level];
   const x = place_x(cell) + loaded.map.flag_x[cell] * scale + (scale >> 1);

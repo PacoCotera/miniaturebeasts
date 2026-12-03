@@ -26,14 +26,13 @@ OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain
 | `tools/` | `tools/bake-map.mjs`, one line of `tools/bake-all.sh` | Draws each place with the game's own drawer, hands the pixels to `land/`, writes `map.bin` | new |
 | `render/` | `render/placepic.mjs` | A place's picture a view-sized piece at a time: ground, props and crowns. Cut out of `render/peek.mjs`, which then calls it. The baker calls it too, so there is one drawer of a place | new, from existing code |
 | `store/` | `store/mapfile.mjs` | The reader: `map.bin`'s bytes into a fixed record; one place's picture into a caller's buffer | new |
-| `state/` | `state/read-map.mjs` | Read-only queries: a place's seen row, where the flag stands | new, no field |
 | `render/` | `render/map.mjs` | Rewritten: the land seen over told at a size, him and the flag | rewritten |
 | `ui/` | `ui/map.mjs`, `ui/menu.mjs` | The map screen opened from the menu (open, which size); the "Map" row | new, changed |
 | `main` | `main-load.mjs`, `main-keys.mjs`, `main.mjs` | Fetch the file with the seed's other files; send keys to the map screen; draw it | changed |
 
 - **Imports go down as the layer table has them** (`docs/rewrite-plan-2.md` (b)). `store/` imports `data/` only. `land/` imports `data/` only. `tools/bake-map.mjs` is the one place that joins `store/` (the place reader), `render/` (the drawer) and `land/` (the shrink and the packing).
 - **`rules/` does not change in steps 1 and 2.** The veil (`rules/seen.mjs`), the map's sweep and the step on the reach view (`rules/map.mjs`) stay as they are. The map reads what they write.
-- **`render/` and `ui/` do not open the game's record.** They ask `state/read-map.mjs`.
+- **`render/` and `ui/` do not open the game's record.** They read the fields (`place[cell].seen`, `place[cell].entered`, `start_cell`) as render reads the rest of the record; `state/read-map.mjs` was deleted as one function per field (rewrite-tidy-state-1).
 - **Step 2 adds** `render/cornermap.mjs` (the corner's 24 x 28 picture), changes `render/peek.mjs` (look around drawn seen over told) and `ui/screen.mjs` (the corner in the top bar).
 
 ## The map file

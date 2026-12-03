@@ -23,7 +23,7 @@ import {
   hold_lose, podw_put_her, podw_set_id, podw_set_buried, podw_set_night, podw_set_out, slab_x_now, slab_y_now,
 } from '../state/hold.mjs';
 import { strike_dark_set, strike_cost_set, strike_skull_set, strike_skull_clear } from '../state/strike.mjs';
-import { strike_dark, strike_skull_at } from '../state/read-strike.mjs';
+import { strike_skull_at } from '../state/read-strike.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 
 // Does anything hold tile (x, y) (dropPods' `taken`): a pod lying in the place (a hidden one too, and so each pod that has fallen
@@ -117,19 +117,19 @@ function plates_gone(g) {
 
 // The end of an action (the reference's advance, :1781): no plates left and not dark yet goes dark. `lv` is the place of his cell.
 export function dark_check(g, lv, on_map) {
-  if (plates_gone(g) !== 0 && strike_dark(g.strike) === 0) dark_go(g, lv, on_map, on_map);
+  if (plates_gone(g) !== 0 && g.strike.dark === 0) dark_go(g, lv, on_map, on_map);
 }
 
 // A save opened on an expedition with no plates and not dark: dark as it opens, in the realm or the place it stands in (:8194).
 export function dark_open(g, w) {
   if (g.phase !== PHASE_MAP && g.phase !== PHASE_PLACE) return;
   if (g.slot < 0 || w.lv[g.slot] === null) return;
-  if (plates_gone(g) !== 0 && strike_dark(g.strike) === 0) dark_go(g, w.lv[g.slot], g.phase === PHASE_MAP ? 1 : 0, 1);
+  if (plates_gone(g) !== 0 && g.strike.dark === 0) dark_go(g, w.lv[g.slot], g.phase === PHASE_MAP ? 1 : 0, 1);
 }
 
 // Does a dark Probe refuse this press? `action` the key, `check` what the check button says now (read only for the check key). 1 refuses.
 export function dark_refuses(g, action, check) {
-  if (strike_dark(g.strike) === 0) return 0;
+  if (g.strike.dark === 0) return 0;
   if (DARK_REFUSES_ACT[action] !== 0) return 1;
   return check >= 0 && DARK_REFUSES_CHECK[check] !== 0 ? 1 : 0;
 }
@@ -154,5 +154,5 @@ export function dark_arrive(g) {
 
 // The cradle mended the plates mid-expedition: a dark Probe lights again (:1336); the pods stay fallen and the cost stays for the card.
 export function dark_relight(g) {
-  if (strike_dark(g.strike) !== 0 && g.dock.exp_shield > 0) strike_dark_set(g.strike, 0);
+  if (g.strike.dark !== 0 && g.dock.exp_shield > 0) strike_dark_set(g.strike, 0);
 }

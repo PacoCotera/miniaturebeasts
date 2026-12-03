@@ -32,7 +32,6 @@ import { weather_rain, weather_peak, weather_level, weather_in_bank } from '../s
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/read-pieces.mjs';
 import { level_sheltered, level_walks } from '../state/level.mjs';
-import { strike_plates } from '../state/read-strike.mjs';
 import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 
@@ -46,7 +45,7 @@ export function strike_set_out(g) {
 // the page stops a held walk and waits 250 ms on it). The first loss of
 // the expedition says the sign's own line and a later one "Struck again · a plate lost"; the last plate says nothing.
 function shield_hit(g) {
-  const left = strike_plates(g) - 1;
+  const left = g.dock.exp_shield - 1;
   dock_set_exp_shield(g.dock, left);
   strike_pass_set(g.strike, 0);
   strike_hit_set(g.strike, g.acts);

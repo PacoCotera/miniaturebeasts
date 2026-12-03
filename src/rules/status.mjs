@@ -22,7 +22,6 @@ import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
-import { strike_dark } from '../state/read-strike.mjs';
 import { day_part } from '../state/read-day.mjs';
 
 const scan = left_new();
@@ -74,7 +73,7 @@ function check_marks_front(check) {
 }
 
 export function status_fill(out, g, lv, w = null) {
-  out.dark = strike_dark(g.strike);
+  out.dark = g.strike.dark;
   out.check = finds_action(g, lv, w);
   out.check_a = idle_way(out.check);
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms

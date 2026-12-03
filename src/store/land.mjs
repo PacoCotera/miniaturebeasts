@@ -3,7 +3,6 @@
 // manifest does not list is a cell the reference makes no place of: it is never wanted.
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_START } from '../data/expedition.mjs';
 import { realm_cheb } from '../state/realm.mjs';
-import { game_range } from '../state/game.mjs';
 
 // (cr_cell is not here: it lists where the realm's wild Loikas live, in cells he has never been to; a place's Loikas are made when he
 // first enters it.)
@@ -30,7 +29,7 @@ export function land_need(g, realm, manifest_ids, sides) {
   for (let ny = Math.max(0, y - 1); ny <= Math.min(MAP_H - 1, y + 1); ny++) {
     for (let nx = Math.max(0, x - 1); nx <= Math.min(MAP_W - 1, x + 1); nx++) {
       if (sides === 1 && nx !== x && ny !== y) continue;
-      if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= game_range(g)) want(manifest_ids, ny * MAP_W + nx, out);
+      if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= g.range) want(manifest_ids, ny * MAP_W + nx, out);
     }
   }
   return out;

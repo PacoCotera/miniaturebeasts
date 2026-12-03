@@ -1,5 +1,5 @@
 // What the strikes say, read only: where a waiting strike is aimed (the outline and the tag's keep-clear ask for each, since both can
-// wait at once), the Probe's plates, whether the Probe is dark and where the pods that fell lie. Nothing here writes.
+// wait at once), where the pods that fell lie. Nothing here writes.
 import { SCOPE_PLACE } from '../data/strike.mjs';
 
 // The tile of the place `cell` its own warned strike is aimed at: 1 with out.x and out.y filled, else 0.
@@ -16,16 +16,6 @@ export function strike_stray_tile(s, cell, out) {
   out.x = s.stray_x;
   out.y = s.stray_y;
   return 1;
-}
-
-// The Probe's plates left (the dock's: the tier's as set out). rules/strike.mjs reads it since rewrite-tidy-rules-1, so D7 is not dead.
-export function strike_plates(g) {
-  return g.dock.exp_shield;
-}
-
-// Is the Probe dark (its last plate is gone and no cradle has mended it)?
-export function strike_dark(s) {
-  return s.dark;
 }
 
 // Does the cell hold a skull: the pods that fell lie in its place?

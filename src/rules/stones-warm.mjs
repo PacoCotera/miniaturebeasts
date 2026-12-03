@@ -8,7 +8,7 @@
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
-import { game_range, game_place } from '../state/game.mjs';
+import { game_place } from '../state/game.mjs';
 import { piece_warm_add, piece_warm_clear, piece_set_ws } from '../state/pieces.mjs';
 import { stone_charge, stone_warm, stone_warm_listed } from '../state/read-pieces.mjs';
 import { stones_fit_of, stones_first, stones_end } from '../state/stones.mjs';
@@ -91,7 +91,7 @@ function cell_in_reach(realm, cell) {
 export function stones_fit_range(g, w, cell, out) {
   const s = w.stones;
   for (let k = 0; k < 4; k++) KIND[k] = s.sides[cell * 4 + k];
-  const fit = stones_fit_of(s, cell, fit_sides_of(w.realm, cell, KIND, g.start_cell, game_range(g)));
+  const fit = stones_fit_of(s, cell, fit_sides_of(w.realm, cell, KIND, g.start_cell, g.range));
   out.from = stones_first(s, cell, fit);
   out.to = stones_end(s, cell, fit);
 }

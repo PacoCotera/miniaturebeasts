@@ -3,7 +3,6 @@
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, TALLY_N, TALLY_FROM, TALLY_TO } from '../data/end.mjs';
-import { strike_dark } from './read-strike.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 // The expedition may be ended where it was set out from (the reference's ex.pos === ex.start): on the reach view at the start, or in the start's own place.
@@ -30,7 +29,7 @@ export function end_sleeper(h) {
 
 // What End does with the hold (the reference's sealBranch). Nothing has been dug yet (the burrows are a later step's), so only a walk into a place counts as exploring.
 export function end_branch(g) {
-  if (strike_dark(g.strike) !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
+  if (g.strike.dark !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
   if (end_places(g) === 0) return END_NOTHING;
   if (end_hold_empty(g.hold)) return END_EMPTY;
   if (g.bay.n >= BAY) return END_FULL;

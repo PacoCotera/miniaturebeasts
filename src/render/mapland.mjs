@@ -11,7 +11,6 @@ import {
   MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N,
   MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
 } from '../data/mapfile.mjs';
-import { readmap_seen, readmap_entered } from '../state/read-map.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
 const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
@@ -104,8 +103,8 @@ function place_draw(view, g, land) {
   const spot = land.spot;
   if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
   if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
-  const seen = readmap_seen(g, spot.cell);
-  const been = readmap_entered(g, spot.cell) === 1;
+  const seen = g.place[spot.cell].seen;
+  const been = g.place[spot.cell].entered === 1;
   const cx = (spot.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {

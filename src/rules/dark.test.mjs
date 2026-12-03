@@ -11,7 +11,7 @@ import { ACT_CALL, ACT_UP, ACT_CONFIRM, CHECK_POD, CHECK_STILL, CHECK_TAKE_CHARG
 import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { HOW_GROUND } from '../data/hold.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
-import { strike_dark, strike_skull_at } from '../state/read-strike.mjs';
+import { strike_skull_at } from '../state/read-strike.mjs';
 import { game_set_phase } from '../state/game.mjs';
 import { press_action } from './press.mjs';
 import { game_act } from '../state/creature.mjs';
@@ -51,7 +51,7 @@ test('the last plate gone: the pods fall on free tiles drawn from the stream of 
   const g = broken();
   const lv = field();
   dark_check(g, lv, 0);
-  assert.equal(strike_dark(g.strike), 1);
+  assert.equal(g.strike.dark, 1);
   assert.equal(g.strike.dark_pods, 2);
   assert.deepEqual([g.strike.dark_mat[0], g.strike.dark_mat[1], g.strike.dark_mat[2]], [3, 0, 2]);
   assert.equal(g.hold.pod_n, 0);
@@ -158,10 +158,10 @@ test('the cradle mends the plates mid-expedition: a dark Probe lights again, the
   const g = broken();
   dark_check(g, field(), 0);
   dark_relight(g);
-  assert.equal(strike_dark(g.strike), 1);   // no plate yet
+  assert.equal(g.strike.dark, 1);   // no plate yet
   g.dock.exp_shield = 2;
   dark_relight(g);
-  assert.equal(strike_dark(g.strike), 0);
+  assert.equal(g.strike.dark, 0);
   assert.equal(game_here(g).pod.n, 2);
   assert.equal(g.strike.dark_pods, 2);
 });
@@ -169,13 +169,13 @@ test('the cradle mends the plates mid-expedition: a dark Probe lights again, the
 test('a save that opens on an expedition with no plates goes dark as it opens; a start map or a game never set out does not', () => {
   const g = broken();
   dark_open({ ...g, phase: 0 }, { lv: [] });
-  assert.equal(strike_dark(g.strike), 0);
+  assert.equal(g.strike.dark, 0);
   const w = { lv: new Array(400).fill(null) };
   w.lv[CELL] = field();
   dark_open(g, w);
-  assert.equal(strike_dark(g.strike), 1);
+  assert.equal(g.strike.dark, 1);
   const idle = game_new();
   game_set_phase(idle, PHASE_MAP);
   dark_open(idle, w);
-  assert.equal(strike_dark(idle.strike), 0);   // exp_smax is 0: no Shield, nothing to lose
+  assert.equal(idle.strike.dark, 0);   // exp_smax is 0: no Shield, nothing to lose
 });
