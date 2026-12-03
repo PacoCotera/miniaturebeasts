@@ -1,5 +1,5 @@
 {
- "total": 2818258,
+ "total": 2818210,
  "rows": {
   "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 33518
  },
- "internal": 168528,
+ "internal": 168480,
  "raises": [
   {
    "before": 2496710,
