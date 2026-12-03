@@ -58,3 +58,8 @@ export const GONE_REST = 6;
 export const GONE_NONE = -1;     // cr_gone_key: no bolt kept
 export const GONE_NIGHT_AT = 16;   // cr_gone_key: a night's bolt is GONE_NIGHT_AT + the night, a day's is its part of day (0 to 5)
 export const GONE_NIGHT_MAX = 30000;   // the night is held at this in the key (an Int16)
+
+// The stage word of the bottom line under a Loika in sight (data/ease-words.mjs WORD_EASE_STAGE): the four eases by their own
+// number, then a curled or settling sleeper, then one fed today.
+export const EASE_WORD_ASLEEP = 4;
+export const EASE_WORD_FED = 5;

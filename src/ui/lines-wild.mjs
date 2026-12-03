@@ -1,0 +1,66 @@
+// The bottom line's forms when a named Loika is in sight (the reference's wildCtx, nameKind and the faced creature's forms, index.html
+// f901589, longest first; the screen takes the first that fits). Pure: strings in, strings out. The status record (rules/status.mjs)
+// holds her id and, in `wl`, her stage word, the hearing and stay numbers and the codes of the diet and hint words (rules/wild-line.mjs).
+import { WORD_WILD_KIND } from '../data/words.mjs';
+import { WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY } from '../data/ease-words.mjs';
+import { WORD_DIET, WORD_HINT } from '../data/diet-words.mjs';
+import { SPECIES_NAME } from '../data/probe-tiles.mjs';
+import { SP_LOIKA } from '../data/hold.mjs';
+import { loika_name } from '../data/loika-names.mjs';
+import { MID } from './text.mjs';
+
+// The parts that are not empty, joined by the middle dot.
+function joined(parts) {
+  return parts.filter((p) => p !== '').join(MID);
+}
+
+// A met Loika whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika"); the reference's
+// nameKind.
+export function lines_wild(st) {
+  return loika_name(st.names, st.her) + MID + WORD_WILD_KIND;
+}
+
+// Her stage word and what she would hear of the step in front, under `who`: the hearing and the stay first, then each part alone,
+// ending on her stage word and `who`. A bolted one in view has no hearing words (rules/wild-line.mjs `hear` 0): "ears up" and `who`.
+function ease_forms(st, who) {
+  const w = st.wl;
+  const es = WORD_EASE_STAGE[w.ear];
+  if (w.hear === 0) return [joined([who, es]), es, who];
+  const creep = WORD_HEAR_CREEP[w.hear_c];
+  const full = creep + MID + WORD_HEAR_WALK[w.hear_w];
+  const stay = w.stay < 0 ? '' : WORD_STAY + w.stay;
+  const forms = [joined([who, es, full, stay]), joined([who, full, stay]), joined([who, full]), joined([who, creep, stay])];
+  forms.push(joined([who, creep]), creep, joined([who, es]));
+  if (stay !== '') forms.push(joined([who, stay]));
+  forms.push(es, who);
+  return forms;
+}
+
+// Unidentified, she shows no hearing alone: only the forms that carry her name, and her stage word alone (no room for both: the word
+// shows).
+function name_or_stage(forms, name) {
+  return forms.filter((f) => f.includes(name) || WORD_EASE_STAGE.includes(f));
+}
+
+// The forms for the one he faces (the reference's creature in front): her name, the hint of her haunt, and the kind's diet words once
+// the kind is identified.
+function faced_forms(st, name) {
+  const hint = WORD_HINT[st.wl.hint];
+  if (st.wild >= 0) return [lines_wild(st) + hint, lines_wild(st)];
+  const kind = SPECIES_NAME[SP_LOIKA];
+  const short = kind + WORD_DIET[st.wl.diet_short];
+  const long = kind + WORD_DIET[st.wl.diet_long];
+  return [joined([name + hint, short]), joined([name, short]), name + hint, name, long, short, long, short];
+}
+
+// The forms that lead the line while a named Loika is in sight, then what follows them: the place's own forms (`base`) when she is
+// only in sight, nothing when she is the one he faces (her kind's forms are the line then). `base` itself when none is in sight.
+export function lines_wild_forms(st, base) {
+  if (st.her < 0) return base;
+  const name = loika_name(st.names, st.her);
+  if (st.wl.faced === 1) {
+    const ease = st.wild >= 0 ? name_or_stage(ease_forms(st, lines_wild(st)), name) : ease_forms(st, name);
+    return ease.concat(faced_forms(st, name));
+  }
+  return (st.wild >= 0 ? [lines_wild(st)] : ease_forms(st, name)).concat(base);
+}

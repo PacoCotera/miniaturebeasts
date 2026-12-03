@@ -5,6 +5,7 @@ import { ID_MAX } from '../data/night.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
+import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
@@ -56,6 +57,7 @@ export function status_new() {
     wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
     wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
     her: -1,                                   // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
+    wl: wild_line_new(),                       // what the bottom line says under her: stage, hearing, and the diet and hint when faced (rules/wild-line.mjs)
     mark_x: -1, mark_y: -1,              // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
   };
 }
@@ -97,5 +99,6 @@ export function status_fill(out, g, lv, w = null) {
   const her = her_screen(g, lv);
   out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;
   out.her = her;
+  wild_line_fill(out.wl, g, lv, her);
   teach_fill(out, g);
 }

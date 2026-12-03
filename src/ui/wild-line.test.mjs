@@ -16,6 +16,7 @@ test('a named Loika in sight leads the line, "<name> · a wild Loika"', () => {
   st.phase = PHASE_PLACE;
   st.names[5] = LOIKA_NAMES.indexOf('Bracken') + 1;
   st.wild = 5;
+  st.her = 5;
   const forms = lines_middle(st, 'meadow');
   assert.equal(forms[0], 'Bracken · a wild Loika');
   assert.equal(forms[1], 'meadow · nothing in sight to take');

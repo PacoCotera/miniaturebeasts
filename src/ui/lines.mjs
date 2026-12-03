@@ -1,6 +1,6 @@
 // The words of the top bar, the bottom line and the message box, composed from the status record (rules/status.mjs) and the words by code (ui/line-table.mjs). Pure: strings in, strings out,
 // no LVGL call, so the parity check reads the same words the screen shows. The forms of the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
-import { WORD_WILD_KIND, WORD_NOTHING_SEEN,WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE } from '../data/words.mjs';
+import { WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE } from '../data/words.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge } from './lines-map.mjs';
@@ -10,6 +10,7 @@ import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK }
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
+import { lines_wild_forms } from './lines-wild.mjs';
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
@@ -55,12 +56,7 @@ function middle_forms(st, land) {
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-  return st.wild >= 0 ? [lines_wild(st)].concat(forms) : forms;   // a named Loika in sight leads the line, without the place
-}
-
-// A met Loika in sight whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika"); the reference's nameKind.
-function lines_wild(st) {
-  return loika_name(st.names, st.wild) + MID + WORD_WILD_KIND;
+  return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
 }
 
 // The message box: one thing the last press made, or empty.

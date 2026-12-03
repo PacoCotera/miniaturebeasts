@@ -36,7 +36,7 @@ export function night_asleep(g, id) {
 }
 
 // The place in the creature list of Loika `id`, or -1.
-function creature_of(g, id) {
+export function creature_of(g, id) {
   const pl = game_here(g);
   for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
   return -1;
