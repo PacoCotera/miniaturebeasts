@@ -28,6 +28,7 @@ export function creature_new() {
     // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
     cr_px: new Int16Array(CR_MAX),
     cr_py: new Int16Array(CR_MAX),
+    cr_stir: new Int16Array(CR_MAX).fill(-1),   // writer: game_cr_stir. The tile its idle step keeps near (y * TILE_KEY + x); not saved.
     cr_face: new Int8Array(CR_MAX),      // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
     cr_held: new Uint8Array(CR_MAX),     // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
     cr_go_part: new Int8Array(CR_MAX),   // writer: game_cr_go. The part of day her target was made for (-1 none).
@@ -39,10 +40,9 @@ export function creature_new() {
     // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry
     // (their doings and haunts are not drawn yet).
     cr_live: 0,
-    // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a
-    // save, read by step 5's ways.
+    // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end, game_cr_state. What it does (data/creatures.mjs ST_*).
     cr_st: new Uint8Array(CR_MAX),
-    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end. Her timer.
+    cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end, game_cr_state. Its timer.
     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
     cr_hide: new Uint8Array(CR_MAX),
     cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted).
@@ -68,8 +68,8 @@ export function creature_new() {
     // haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
     cr_bold: new Uint8Array(CR_MAX),
     cr_ready: new Uint8Array(CR_MAX),
-    cr_go: new Uint8Array(CR_MAX),
-    cr_fl: new Int8Array(CR_MAX).fill(NO_FLIGHT),
+    cr_go: new Uint8Array(CR_MAX),     // writer: game_cr_goes (and the add and token writers above)
+    cr_fl: new Int8Array(CR_MAX).fill(NO_FLIGHT),   // writer: game_cr_flight (and the add and token writers above)
     cr_fid: new Int16Array(CR_MAX),
     cr_wet: new Uint8Array(CR_MAX),
     cr_visit_id: new Int32Array(CR_MAX).fill(NO_VISITOR),
@@ -89,6 +89,7 @@ function others_set(p, i, c) {
   p.cr_visit_id[i] = c.visit_id;
   p.cr_visit_until[i] = c.visit_until;
   p.cr_edge_in[i] = c.edge_in;
+  p.cr_stir[i] = -1;
 }
 
 // Sets every field of slot i of the place p from the spec c. Both adders call it: a save's token (haunts unset: clear_hs) and a creature
@@ -135,6 +136,7 @@ function others_copy(p, to, from) {
   p.cr_visit_id[to] = p.cr_visit_id[from];
   p.cr_visit_until[to] = p.cr_visit_until[from];
   p.cr_edge_in[to] = p.cr_edge_in[from];
+  p.cr_stir[to] = p.cr_stir[from];
 }
 
 // Slot `from` of the place copied onto slot `to`, every field.
@@ -180,6 +182,7 @@ function others_read(p, i, rec, c) {
   p.cr_visit_id[i] = rec.pl_cr_visit_id[c + i];
   p.cr_visit_until[i] = rec.pl_cr_visit_until[c + i];
   p.cr_edge_in[i] = rec.pl_cr_edge_in[c + i];
+  p.cr_stir[i] = -1;
 }
 
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
@@ -353,6 +356,20 @@ export function game_cr_move(g, i, x, y, face) {
   if (face !== 0) p.cr_face[i] = face;
 }
 
+// It is put on the next tile with no track kept (a step away from him and a small stir step, which the reference makes without takeStep):
+// the tile it left last and its waiting count stay as they were.
+export function game_cr_slide(game, i, x, y, face) {
+  const place = here(game);
+  place.cr_x[i] = x;
+  place.cr_y[i] = y;
+  if (face !== 0) place.cr_face[i] = face;
+}
+
+// The tile its small idle steps keep within one tile of.
+export function game_cr_stir(game, i, tile) {
+  here(game).cr_stir[i] = tile;
+}
+
 export function game_cr_face(g, i, face) {
   here(g).cr_face[i] = face;
 }
@@ -365,6 +382,23 @@ export function game_cr_go(g, i, part, tile) {
   const p = here(g);
   p.cr_go_part[i] = part;
   p.cr_go_tile[i] = tile;
+}
+
+// What it is doing (ST_*) and how many actions that lasts.
+export function game_cr_state(game, i, st, left) {
+  const place = here(game);
+  place.cr_st[i] = st;
+  place.cr_t[i] = left;
+}
+
+// 1 when its alert ends in hiding or flight (the reference's `go`).
+export function game_cr_goes(game, i, go) {
+  here(game).cr_go[i] = go;
+}
+
+// The tiles of flight it has left, NO_FLIGHT when it is not fleeing.
+export function game_cr_flight(game, i, fl) {
+  here(game).cr_fl[i] = fl;
 }
 
 // A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
