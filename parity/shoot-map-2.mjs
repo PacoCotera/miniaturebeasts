@@ -21,7 +21,7 @@ const plain = args.filter((a, i, all) => a !== '--url' && all[i - 1] !== '--url'
 const [out_dir, ...steps] = plain;
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter', back: 'Escape' };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SEED = 61;
+const SEED = Number(process.env.SEED || 61);   // SEED=1 for the land's edge (start 316, a corner of the land)
 const pin = (SET_SEEDS.indexOf(SEED) + 0.5) / SET_SEEDS.length;
 
 mkdirSync(out_dir, { recursive: true });
@@ -62,6 +62,7 @@ try {
     else if (kind === 'L') { const now = await look(); console.log('cursor ' + now.cursor + ' cell ' + now.cell + ' phase ' + now.phase + ' at ' + now.x + ',' + now.y + ' seen ' + now.seen.join(',')); }
     else throw new Error('step ' + step);
   }
-  const now = await look();
+  const hooked = await page.evaluate(() => typeof window.__mbw === 'object');   // the live page has no test hook: only its errors are told
+  const now = hooked ? await look() : { seed: '-', phase: '-' };
   console.log('seed ' + now.seed + ' phase ' + now.phase + ' errors: ' + errors.length);
 } finally { await browser.close(); if (server) server.close(); }
