@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { ONCE_N, ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET, ONCE_KEY } from './once.mjs';
-import { TILE_COUNT, TILE_ID } from './probe-tiles.mjs';
+import { ONCE_N, ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET, ONCE_KEY, ONCE_TILE } from './once.mjs';
+import { TILE_COUNT, TILE_ID, TILE_FRUIT, TILE_PRESS, TILE_FOGBANK, TILE_GATE, TILE_HOLLOW, TILE_FLAG } from './probe-tiles.mjs';
 import { FOUND_MAX } from './save-limits.mjs';
 
 const PACK = process.env.MB_SAVES || '/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves';
@@ -23,6 +23,24 @@ test('the named codes are their keys; a `met:` code is the base plus the tile\'s
   assert.equal(ONCE_KEY[ONCE_TEACH_EATS], 'teach:eats');
   assert.equal(ONCE_MET + TILE_COUNT - 1, ONCE_N);
   for (let t = 0; t < TILE_COUNT; t++) assert.equal(ONCE_KEY[ONCE_MET + t], 'met:' + TILE_ID[t]);
+});
+
+test('a code opens the tile its key opens in the reference: the sign\'s, its `also`, the map sign\'s and the `met:` one', () => {
+  assert.equal(ONCE_TILE.length, ONCE_N + 1);
+  assert.equal(ONCE_TILE[0], -1);
+  for (let t = 0; t < TILE_COUNT; t++) assert.equal(ONCE_TILE[ONCE_MET + t], t);
+  const tile_of = (key) => ONCE_TILE[ONCE_KEY.indexOf(key)];
+  assert.equal(tile_of('fruithelp'), TILE_FRUIT);
+  assert.equal(tile_of('putdown'), TILE_FRUIT);
+  assert.equal(tile_of('press'), TILE_PRESS);
+  assert.equal(tile_of('hudfog'), TILE_FOGBANK);
+  assert.equal(tile_of('sign:deep'), TILE_GATE);
+  assert.equal(tile_of('sign:kw'), TILE_HOLLOW);
+  assert.equal(tile_of('mapintro'), TILE_FLAG);
+});
+
+test('a key that opens no tile has none: a teaching line, a hint, an approach line', () => {
+  for (const key of ['teach:eats', 'teach:nightpod', 'callmap', 'pinoff', 'rider', 'wedged']) assert.equal(ONCE_TILE[ONCE_KEY.indexOf(key)], -1, key);
 });
 
 test('every key in the found of every save of the pack has a code', { skip: !existsSync(PACK) && 'the save pack is not at ' + PACK }, () => {

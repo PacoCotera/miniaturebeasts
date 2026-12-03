@@ -4,8 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN } from '../data/probe.mjs';
-import { TILE_FLAG } from '../data/probe-tiles.mjs';
-import { MAP_W, REACH_MAX, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { TILE_FLAG, TILE_STORM, TILE_FRUIT } from '../data/probe-tiles.mjs';
+import { ONCE_MET, ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
+import { once_spend } from '../state/once.mjs';
+import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
 
@@ -48,14 +50,39 @@ test('on the map the cell he stands on is framed and a cell he walked a place in
   assert.equal(out.dot[0], DOT_SHOWN);
 });
 
-test('the flag is the one sign met once he has set out', () => {
-  const g = game_new();
-  g.phase = PHASE_PLACE;
-  g.start_cell = START;
+function signs_of(g) {
   const out = probe_new();
   probe_fill(out, g, realm_made());
-  assert.equal(out.sign_n, 1);
-  assert.equal(out.sign[0], TILE_FLAG);
+  return Array.from(out.sign.subarray(0, out.sign_n));
+}
+
+test('with nothing spent no sign is met, whether or not a start is set', () => {
+  const g = game_new();
+  g.start_cell = START;
+  assert.deepEqual(signs_of(g), []);
+});
+
+test('the signs are the tiles of the flags spent, in the order they were spent', () => {
+  const g = game_new();
+  once_spend(g.once, ONCE_MET + TILE_FLAG);
+  once_spend(g.once, ONCE_MET + TILE_STORM);
+  once_spend(g.once, ONCE_FRUIT);
+  assert.deepEqual(signs_of(g), [TILE_FLAG, TILE_STORM, TILE_FRUIT]);
+});
+
+test('a tile is listed once, where its first flag was spent: the fruit sign and the met:fruit flag are one tile', () => {
+  const g = game_new();
+  once_spend(g.once, ONCE_FRUIT);
+  once_spend(g.once, ONCE_MET + TILE_FLAG);
+  once_spend(g.once, ONCE_MET + TILE_FRUIT);
+  assert.deepEqual(signs_of(g), [TILE_FRUIT, TILE_FLAG]);
+});
+
+test('a flag that opens no tile adds none', () => {
+  const g = game_new();
+  once_spend(g.once, ONCE_TEACH_EATS);
+  once_spend(g.once, ONCE_MET + TILE_FLAG);
+  assert.deepEqual(signs_of(g), [TILE_FLAG]);
 });
 
 test('a start the realm does not list leaves the grid empty', () => {

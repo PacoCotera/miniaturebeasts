@@ -38,6 +38,9 @@ import { feed_name_sight } from './feed.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
+import { ONCE_MET } from '../data/once.mjs';
+import { TILE_FLAG } from '../data/probe-tiles.mjs';
+import { once_spend } from '../state/once.mjs';
 import { game_acts_clear } from '../state/creature.mjs';
 
 
@@ -108,6 +111,7 @@ function set_out(g, w) {
   weather_set_out(g, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(g);   // no strike waits, no hit, no stone struck
   stones_set_out(g, w);   // the warm stones of the places in reach (rules/stones.mjs)
+  once_spend(g.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
   game_set_phase(g, PHASE_MAP);
   map_reveal_square(g, cell, 1);
   game_map_been(g, cell);

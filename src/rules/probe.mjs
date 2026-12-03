@@ -6,7 +6,9 @@ import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN } from '../data/probe.mjs';
-import { TILE_FLAG, TILE_COUNT } from '../data/probe-tiles.mjs';
+import { TILE_COUNT } from '../data/probe-tiles.mjs';
+import { ONCE_TILE } from '../data/once.mjs';
+import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { game_range } from '../state/game.mjs';
@@ -60,10 +62,22 @@ function grid_fill(out, g, realm, ex) {
   }
 }
 
-// The signs he has met, in the order of the tile table. The rewrite meets the flag at set-out; the others come with the rules that show them.
+// The tiles he has met, in the order he met them (metTiles :1085): each once-flag spent that opens a tile, its tile the first time.
+// The rewrite spends the flag's at set-out and the fruit's with the fruit sign; the others come with the rules that show them.
+// (A tile is listed where its first flag was spent.)
 function signs_fill(out, g) {
   out.sign_n = 0;
-  if (g.start_cell >= 0 && out.sign_n < TILE_SHOWN) { out.sign[out.sign_n] = TILE_FLAG; out.sign_n += 1; }
+  for (let i = 0; i < g.once.n && out.sign_n < TILE_SHOWN; i++) {
+    const tile = ONCE_TILE[once_at(g.once, i)];
+    if (tile < 0 || sign_listed(out, tile) === 1) continue;
+    out.sign[out.sign_n] = tile;
+    out.sign_n += 1;
+  }
+}
+
+function sign_listed(out, tile) {
+  for (let i = 0; i < out.sign_n; i++) if (out.sign[i] === tile) return 1;
+  return 0;
 }
 
 // g: the game; realm: state/realm.mjs's record. Fills out.

@@ -19,6 +19,9 @@ import {
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
+import { ONCE_MET } from '../data/once.mjs';
+import { TILE_FLAG } from '../data/probe-tiles.mjs';
+import { once_has } from '../state/once.mjs';
 import { WORD_RANGE } from '../data/words.mjs';
 
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
@@ -86,6 +89,19 @@ test('a start whose place the game does not hold says so and stays on the start 
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(g.phase, PHASE_START);
   assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  assert.equal(g.once.n, 0);   // nothing was met: no flag
+});
+
+test('setting out meets the flag (met:flag, once): the second set-out adds nothing', () => {
+  const w = world_made([[5, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(once_has(g.once, ONCE_MET + TILE_FLAG), 1);
+  assert.equal(g.once.n, 1);
+  g.phase = PHASE_START;
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.once.n, 1);
 });
 
 test('going in puts him on the way in: the foot of the place on a first walk, the side he came by after a step on the map', () => {

@@ -25,3 +25,11 @@ export const ONCE_KEY = [
   "met:bank", "met:fruit", "met:bubN", "met:bubQ", "met:bubF", "met:bubS",
   "met:tuft", "met:press", "met:dew", "met:untuva", "met:partner",
 ];
+// The tile of data/probe-tiles.mjs each code opens in the Probe's list of signs met (metTiles :1085), -1 for none.
+export const ONCE_TILE = [
+  -1, 22, 25, 23, 20, 5, 21, 11, 11, 26, 26, 27, 28, 29, 29, 30, 18, 31,
+  32, 2, 33, 34, 35, 12, 0, 1, 3, 4, 7, 9, 10, 10, 10, 10, 10, 6,
+  8, 23, 20, 5, 5, 21, 11, 27, 29, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+  18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+];
