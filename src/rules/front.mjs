@@ -2,6 +2,7 @@
 // tile of a slab that left something, then a fruit on the ground. A pure read: it fills a small record the caller owns (kind, the place in
 // the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../data/pieces.mjs';
@@ -43,6 +44,7 @@ export function front_at(g, lv, x, y, out) {
   out.y = y;
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return;
   for (let i = 0; i < pl.cr_n; i++) {   // the reference's occupant() looks at the creatures before the place's finds
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;   // one that keeps no routine has its own rows (the next species jobs)
     if (pl.cr_x[i] === x && pl.cr_y[i] === y) { out.kind = FRONT_LOIKA; out.slot = i; return; }
   }
   let slot = level_feat_at(lv, x, y);

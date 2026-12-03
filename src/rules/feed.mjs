@@ -5,6 +5,7 @@
 // state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
 import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment,
@@ -26,6 +27,7 @@ export function feed_name_sight(g, realm) {
   for (let i = 0; i < pl.cr_n; i++) {
     if (!sight_has(g, pl.cr_x[i], pl.cr_y[i])) continue;
     trip_met_add(g.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;   // one that keeps no routine is not named or noted here (the next species jobs)
     if (pl.cr_hide[i] === 0) her_seen_put(g.her, pl.cr_id[i], g.cell, g.days);   // :3385; a hiding one is not seen
     // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
     if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) {
