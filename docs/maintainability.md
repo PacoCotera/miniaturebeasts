@@ -18,6 +18,13 @@ This page is the standard. The numbers come from scripts kept in `runs/rewrite-a
 
 **What you get.** A number per layer that the next review recomputes, a gate that refuses a job that makes any of them worse, and the same rules for the C code from its first commit.
 
+**The art, the sound and the words** (section 7). OWNER 2026-12-03 11:1x: "on maintainability, i'm also thinking about art and other types of content, sound for example. are those assets clearly identified? for example, sprite sheets? tileset files, etc? do they follow game design asset conventions?"
+- **Are they clearly identified? Not yet, in this repo.**
+- **What is identified.** Every picture the game shows sits in one of 15 binary packs whose format is written down, and the packs are today, byte for byte, what their sources give. In the old game's repository the pictures themselves are well kept: of the 77 picture files this game's art was made from, 74 are on the art director's signed list by their hash, and so are all 208 pictures of the tile set.
+- **What is not.** This repo holds none of those pictures, only numbers made from them. No list says which picture became which entry of a pack. 2 of the 17 number files say which pictures they came from. A pack knows each picture's size and nothing of its name. Three marks of the look view are on no signed list, and the map's flag was made from a file that is in no repository. No row of the gate looks at any of it. Sound, words and type are named in the code and say where they came from only in comments.
+- **Do they follow the conventions of game teams? In part.** The pack is an atlas with a directory, the tile set has its metadata, the file names are regular. The part every convention starts from is missing: a manifest.
+- **What we adopt.** The source pictures come into this repo: about 150 KB of them, where the number files they replace are 1.9 MB. Each gets a row: where it came from (repository, commit, path), its hash, who made it, its sign, its licence. Each pack entry gets a row that names its picture. Eight rows of the gate keep it so, and twelve jobs build it; the first is one line.
+
 **Departures from what was agreed** (for the lead to judge; none changes the approach):
 1. **We cannot issue SIG's own stars.** SIG rates against its private benchmark of other companies' code. We use the 4-star lines printed in SIG's book as fixed lines and score against them by our own rule. So "4" here means "inside the line the book gives for 4 stars", not a SIG certificate.
 2. **Two SIG numbers are adapted, and I say why.** Parameters: 5, not SIG's 4, because a C-shaped function is handed its record as a parameter where SIG's languages have it for free. Function length: the hard limit stays 60 lines with SIG's 15 and 30 as bands, because a hard 15 would feed the fault the last review found (functions cut up to pass a counter).
@@ -65,6 +72,15 @@ How a row gates, in one sentence each kind:
 | 13 | Tests | Every rules module has a test file (rewrite-ways). SIG: 80 % line coverage (ours: for `data`, `state`, `rules`, `store`, the ported core) | Rules without a test: 0. Coverage: not measured yet. Test code per 100 code lines: rules 177, sound 150, store 99, input 70, render 48, land 43, convert 43, state 36, platform 35, ui 10, data 5, main 2 | Rules without a test: 0 (hard). Coverage by layer: the first measure is the floor and cannot fall | The first **same** (`check-rules-tests`). Coverage **new** |
 | 14 | Comments | No build history in a comment ("step 9b", a job's name, "see the report"); no "not yet / for now / later step"; every file opens by saying what it is (rewrite-ways control 5; SIG's clean code) | History 44 (convert 12, data 9, state 8, land 6, platform 5, rules 2, render 2). Not-yet words 53 (land 17, rules 13, data 9, state 6). Files without a header: 0 | 44 and 53 as floors; header 0 (hard) | **New** |
 | 15 to 19 | Leftovers and dodges | Red checks refuse a push; no file that only re-exports; no function nothing calls; no `node:` import or dev path in `src/`; the one-caller ratchet; `*_is_open` asked in one place | Counted by `rewrite-arch-review-2b` | Its numbers | **Defined by arch-review-2b**, not repeated here. They are the same family: SIG's "write code once" and "clean code" (dead code), and our own rule against cutting a function to pass a counter |
+
+| 20 | Packs are what their sources give (assets, section 7) | Every pack made again from its sources is the pack in git, byte for byte (`docs/art-format.md`) | 15 of 15 the same | 0 differ (hard) | **Same** tool (`tools/art-pack.mjs --check`); **new** as a row: no gate runs it |
+| 21 | Every pack entry has a manifest row | A row for each entry (pack, number, name) whose kind and size are the pack's own, and which names the source it was made from (ours) | 342 entries in 15 packs (198 pictures, 144 tables); 0 rows | Entries without a row: 0 (hard, from the manifest's job on). Entries whose row names no source: 342, falling pack by pack | **New** |
+| 22 | Every source is the file its row says | The sha256 of each file under `assets/` is its row's. On a machine that has the origin: the origin's bytes at the pinned commit are the same, and the sign is on the signed list at that commit | 82 source pictures (77 of the old game's repository, 1 of the pixel desk, 4 stills); 28 with a hash written down; nothing compares one | Wrong hash: 0 (hard). Sources with no sign: by name (3 look marks today) | **New** |
+| 23 | No second copy of a picture | No file in git holds a picture's pixels but a source under `assets/` and a pack | 23 files under `baked/`, 2,915,972 bytes, beside packs of 2,313,496 | The 23 by name, falling to 0 | **New** |
+| 24 | Asset names | Every name is `pack/name[_state][_dir][_size][_frame]`, lower case, and no two are the same (ours, after the common `kind_name_state_dir_frame`) | No names: a pack entry is a number | 0 wrong (hard: the names are new) | **New** |
+| 25 | No picture read from outside the manifest | A tool reads a picture only through the manifest's reader | 10 bake scripts read picture files by a path given to them | The 10 by name, falling to 0 | **New** |
+| 26 | Every pack entry is used | Each entry is read by its loader; an entry loaded and never drawn is on a named list | Not measured; 3 known (the kinds' minis) | Set by its job | **New** |
+| 27 | Sound, words and type have a row | Every words file, the sound table and each font has a row: where it came from, who wrote it, the check that compares it | 22 words files, 11 sounds, 3 fonts; 0 rows; 15 of the 22 name the reference's commit in a comment | Without a row: 0 (hard, from its job on) | **New** |
 
 Where the two lists touch. This page gives the framework and the measures a script reads off any function, file or import. Arch-review-2b gives the checks for the faults its reading found (rows 15 to 19). They share one floor habit and one gate. Two rows meet: its one-caller ratchet and row 1 pull against each other on purpose (row 1 says "not too long", the one-caller row says "not cut up to get there"), and its parameter row is row 6.
 
@@ -217,10 +233,200 @@ Sizes: **XS** minutes, **S** one small job, **M** one job over a layer, **L** a 
 | `rewrite-maint-land-1` | land | L | Land's 30 functions over cognitive 15, 70 nested over three deep, 214 over five parameters | After `rewrite-names-land-1` |
 | `rewrite-maint-data-1` | data | L | `data/walk.mjs`, `data/hold.mjs`, `data/expedition.mjs` split by what they hold (import lines change in up to 200 files) | Last, alone: nothing else in `src/` beside it |
 
+**The assets (section 7), one chain** (briefs `rewrite-assets-1` to `-12`, copies in `runs/rewrite-architect-20/briefs/`). A migration job's proof is the same for every pack: the pack made from `assets/` is the pack in git, byte for byte, so nothing a player sees can move. Jobs 4 to 10 each edit `tools/art-pack.mjs` and the floor file, so they run one after the other, never side by side.
+
+| # | Job | Size | What | Waits for, not beside |
+| --- | --- | --- | --- | --- |
+| 1 | `rewrite-assets-1` | XS | Row 20: the pack check that exists becomes a row of `tools/check-all.sh` | Now. Not beside a job that edits `tools/check-all.sh` (`rewrite-checks-maint-1`, `-2`, `-4`): one word, rebase |
+| 2 | `rewrite-assets-2` | M | The manifest: `docs/assets.md` (its format), `assets/origins.json`, one `assets/<pack>/manifest.json` a pack with a row for each of the 342 entries, the tool that writes and checks them (`tools/check-assets.mjs`, `tools/assets-floor.json`); rows 21 and 24 | After 1. Not beside `rewrite-map-3` or `-3b` (they add entries to `mapmarks.pack`) |
+| 3 | `rewrite-assets-3` | M | The sources come in: the 77 pictures copied byte for byte from the pinned commit, the pixel desk's marks, each with its row; rows 22 and 25 | After 2. Needs the art director's line on the three unsigned look marks and the pixel desk's line on its marks; without them those rows go on the floor by name |
+| 4 | `rewrite-assets-4` | M | The pack tool reads pictures through the manifest; the first pack, `pieces` (27 sources), is made from `assets/`; its number file and its baker go; row 23 | After 3 |
+| 5 | `rewrite-assets-5` | M | `hold`, `fx`, `look` | After 4 |
+| 6 | `rewrite-assets-6` | M | `faces`, `cards`, `daystrip` (the three cards' 810,000 bytes of second copy go) | After 5 |
+| 7 | `rewrite-assets-7` | M | `hud`, `probe`: the four stills they are cut from come in as pictures, each piece a rectangle of its still | After 6 |
+| 8 | `rewrite-assets-8` | M | The palette as one source with what each range of numbers is for; `walk`, `creature`, `weather`, `light` | After 7. Not beside `rewrite-species-4-2` or a later species job that bakes creature art |
+| 9 | `rewrite-assets-9` | M | `tiles`: the two atlases move to `assets/`, the tile set's metadata file (names, sizes, anchors, the third-party kit's licence) | After 8 |
+| 10 | `rewrite-assets-10` | S | `mapmarks` | After 4 and after `rewrite-map-3b` |
+| 11 | `rewrite-assets-11` | M | Row 26: each entry read by its loader; the named list of entries loaded and never drawn | After 2. Not beside a job that edits `src/store/*art.mjs` |
+| 12 | `rewrite-assets-12` | S | Row 27: `assets/data.json`, a row for each words file, the sound table and each font; the sound test compares all 11 sounds; the five words checks that exist run where the reference is | After 2 |
+
 Not given a job: `convert` (it leaves with the old saves; held at its floors), `main` (arch-review-1's main job C1 is the fix), `store`'s long loaders (the binary packs replaced their JSON twins; what is left goes with them).
+
+## 7. The assets: art, tile sets, sound, words and type
+
+Architect, 2026-12-03, at main `dc7e97d`. OWNER 2026-12-03 11:1x: "on maintainability, i'm also thinking about art and other types of content, sound for example. are those assets clearly identified? for example, sprite sheets? tileset files, etc? do they follow game design asset conventions?" The lead's read and order of 11:22 is checked line by line in 7.1. Every count comes from `node runs/rewrite-architect-20/count-assets.mjs <this repo> <the old game's repository>` (output kept as `numbers-assets.txt` beside it), so the next review runs the same one.
+
+Words used here. **The reference** is the old JS game at its pinned commit `f901589`. **A pack** is one of the 15 binary art files the game loads (`baked/pack/`, `docs/art-format.md`); **an entry** is one picture or one table of numbers in it. **A source** is the file an entry was made from. **A baker** is a script that makes the numbers from the sources. Not assets in this sense: the land (`baked/land/`, `baked/seeds/`, `baked/places/`), which the land maker makes from a seed and the land checks prove, and the saves.
+
+### 7.1 What is there today: the lead's read, counted
+
+| The lead's line | Counted | Verdict |
+| --- | --- | --- |
+| "NO source art in the repo" | No source picture is in git outside `runs/` and `spike/` (one 419-byte picture in `spike/assets/`, the spike's own) | **Confirmed** |
+| "14 bake tools read PNGs from outside ... by a path given on the command line" | 31 bake scripts (14 in `tools/`, 17 in `parity/`); 16 of them make the art. **10 read picture files**: 8 from the reference tree, 1 from a still of the reference's page, 1 from the pixel desk's work folder. 5 more read the reference tree without a picture file (the tile set as a binary, the kinds' tokens, what the page's own code draws, the light tables). 1 reads nothing outside. The tree is `.scratch/refx`, unpacked from the old game's repository at `f901589` by `parity/ref-unpack.sh`, given by an argument or `REF_TREE` | **Not as counted**: 10, not 14; and 15 of the 16 need something that is not in this repo |
+| "only 2 of 19 baked JSON files record their sources' sha" | 20 JSON files under `baked/` (19 at its top, and the tile set's); 17 feed a pack. **2 of the 17** list their source files with a sha256: `pieces-art.json` (27 files) and `map-art.json` (1). 15 carry `reference: f901589`, which names the commit and no file; `fx-art.json` carries nothing; the tile set's carries the hashes of its own two atlases. No check compares any of them | **Confirmed** (2 of 17) |
+| "art lives twice (19 JSON, 668 KB of *-art.json, AND 15 .pack, 2.3 MB)" | 23 files feed the packs: 17 JSON (1,069,045 bytes; the eleven `*-art.json` are 655,437) and 6 binaries (the two tile atlases, three cards, the veil's table: 1,846,927). **2,915,972 bytes of second copy** beside 15 packs of 2,313,496 | **Confirmed, and larger** |
+| "no manifest from a picture to its pack entry" | None. What stands in for it: entry numbers as constants and name lists in eleven `src/data/` files, and positions written inside `tools/art-pack.mjs` | **Confirmed** |
+| "no sheet/atlas metadata" | A pack's directory gives each of its 342 entries a kind, a count, a width, a height and where it is laid (`docs/art-format.md`). No name, no state, no frame time. The tile set is the exception: eight tables of its 192 sprites' sizes, anchors, crowns and families are in `tiles.pack`, and `baked/tiles/ninja-test.json` names each sprite; its 335 tiles have numbers only | **In part** |
+| "sound is note tables in data/effects.mjs (no files: fine, but undocumented as an asset)" | 11 named sounds, 23 notes of (pitch, length) in `src/data/effects.mjs`; `sound/sound.mjs` queues them, `platform/audio.mjs` plays them. The header names the reference's file and commit. A unit test compares 4 of the 11 with a typed copy of the reference's notes; nothing reads the reference's file | **Confirmed** |
+
+What the lead did not list, and the brief asks:
+
+- **Words.** 22 files in `src/data/` (`*-words.mjs`, `words.mjs`, `loika-names.mjs`), 647 lines, every word a named constant or a row under a code. They were typed from the reference's word files; 15 of the 22 name its commit in a comment; none records a hash. One is written by a script that can check itself (`species-words.mjs`), as are the Probe's tile words (`probe-tiles.mjs`) and the once-codes. Five scripts in `parity/` compare words with the reference's text; they need the tree and no gate runs them. `boot-words.mjs` holds new words of the editor's with no source written down.
+- **Type.** Three font files in LVGL's own form in `spike/src/` (71,341 bytes), made by `tools/bake-font.mjs` from the reference's 46-line glyph table with a converter installed in a scratch folder, and compiled into the committed LVGL module. The baker's header names two of the three. The glyph widths are `src/data/ref-type.mjs`; the small type is copied to `src/ui/boot-glyphs.mjs`. No hash, no check, and the game's type lives in the spike's folder.
+- **The palette.** One table of 256 colours, entry 0 of `walk.pack`. Numbers 0 to 47 are the reference page's own colours; from 48 the tile set's 208 (which are also entry 0 of `tiles.pack`: a second copy); then the explorer's own colours, put by its baker on numbers "nothing else uses", and 19 colours of the kinds, written onto free numbers when `creature.pack` loads. Which number is whose is decided at bake time by what is free and is written nowhere: `rewrite-species-3` found the ink had moved from number 216 to 142 and a menu icon had turned grey. The tile set's `dark`, `veil` and `fade` tables are entries 12, 13 and 15 of `tiles.pack`, picked by name from seven the set has.
+- **Signs.** Of the 77 picture files the bakers read, 68 are on the old repository's signed list at the pinned commit by path and hash; 6 (the six pictures of the day) by hash, under another path; **3 are on no list**, there or in the art director's ledger: `look-take-pod-still`, `look-take-dew-still`, `look-take-tuft-still`. All 208 pictures of the tile set are on it. The map's flag is on the art director's ledger by its hash, but **its file is in a work folder that no repository holds**: one copy on one disk. The four stills the top bar and the Probe were cut from are kept nowhere.
+- **What the old repository already writes down, and the bake drops.** A signed list (path, sha256, class, date, id); a `SHA256.json` and a `SOURCE.md` beside the look and stone pictures; a `manifest.json` beside the props (file, size, anchor, how it was made); for the tile set a `set.json`, a recipe, a `LICENCE.md` (a part of it is cut from a CC0 kit) and step files. Four shapes, none carried over: this repo keeps the commit and nothing else. One place here already does it properly: `baked/land-rules/sources.json`, written and checked by `tools/land/rules-in.mjs` (commit, path and sha256 for each of eight rule tables). The manifest below is that idea for every asset.
+
+### 7.2 The conventions: what game teams use, and what we take
+
+| Convention | Where it comes from | Verdict | For this repo |
+| --- | --- | --- | --- |
+| **A manifest**: a row a file with where it came from, its hash, who made it, its licence | Asset pipelines generally; the licence field is SPDX's identifier and the one-record-a-file habit is REUSE's; pinning by content hash is a lock file's idea | **ADOPT** | The art is made by desks in other repositories and signed by hash. A row is the only thing that ties a number in a pack to a signed picture |
+| **Source assets in the repo, apart from the built ones** | The usual `assets/` (sources) beside the build's output; engines keep the import settings beside each source | **ADOPT** (the choice to bring them in rather than pin them outside is ours: 7.3) | The built ones are the packs; the sources are today in another repository, a work folder, or nowhere |
+| **A pinned source outside** (repository, commit, path, sha256) | Lock files, submodules | **ADOPT IN PART**: every row keeps its origin so a copy can be checked against it; only the tile set's 208 pictures stay outside behind it (7.3) | A pin cannot hold what is in no commit, and a check that needs the other repository cannot run on the port's machine |
+| **A sprite sheet with its data file**: Aseprite's `--data` JSON (`frames`, each a `frame` rectangle x, y, w, h and a `duration`; `meta` with the image, its size, `frameTags`) and TexturePacker's JSON (`frame`, `rotated`, `trimmed`, `spriteSourceSize`, `sourceSize`, `pivot`) | The two tools' export formats, which most 2D engines read | **ADOPT IN PART**: the idea whole (the pack's directory is the data file, in binary; the manifest gives it the names it lacks), and `frame` as the name of the rectangle where an entry is cut out of a larger picture. Not `rotated` and `trimmed` (nothing is packed that way), not `duration` (frame times are rules of the draw, in `data/`; a second copy would drift), not the file shape itself | Our sheets are not pictures an editor opens: a pack holds palette numbers, the sprite atlas is rows of runs. A file in those tools' shape would describe an image that does not exist |
+| **Tile set metadata**: Tiled's tileset (tile size, count, columns, the image, and for a tile its properties and animation; Wang sets for edges) and LDtk's (the image's path, grid size, tags and custom data a tile) | The two map editors' formats | **ADOPT IN PART**: one metadata file a tile set that states the tile size, the counts, each sprite's name, size and anchor, each tile's frames, what blocks, and the licence. Not their file formats | The atlas is not an image those editors can open, and the edges are laid by the land maker's own layering rules, where they have Wang sets and rule layers |
+| **Names** `kind_name_state_dir_frame` | Common practice in engine style guides (a prefix for the kind, fields joined by underscores) and sprite exporters' file name patterns | **ADOPT**; the exact grammar is ours (7.3) | 73 of the 77 source file names are already regular lower-case words; a pack entry has no name at all |
+| **Sound as files with a cue list** | Engines' audio pipelines | **NOT** the files: a sound here is two or three notes. **ADOPT** the list: a row that names the table, its source and its check | The device's player takes the same note queue |
+| **Words as a string table keyed by an id, with its source** | Localisation tables | **ADOPT IN PART**: they are keyed by code already; they get a row (source, who wrote them, the check) | One language; no translation format is needed |
+| **A font's source and its conversion settings kept together** | LVGL's own converter flow | **ADOPT IN PART**: a row for each font (the glyph table, the settings, the output); moving the files out of `spike/` is the port's | The converter is not in the repo; the output is |
+| **A palette file with fixed indexes** | Indexed-colour pixel art practice (a palette kept as its own file, colours never reordered) | **ADOPT**: one palette source that says what each range of numbers is for and who may take a free one | The palette's numbers move today when a baker runs |
+
+The fields of the two sheet formats and of Tiled's tileset were confirmed by search today against community documentation and parsers; Aseprite's JSON has no official specification, and LDtk's and TexturePacker's fields are from third-party readers of them.
+
+### 7.3 The proposal, whole
+
+**The source pictures come into this repo.** The numbers:
+
+| | Files | Bytes |
+| --- | --- | --- |
+| Pictures the bakers read from the old game's repository | 77 | 147,109 |
+| The pixel desk's map marks (1 today; `rewrite-map-3` adds more) | 1 | under 1,000 |
+| The four stills (taken again from the reference, once) and what the reference's code draws (the weather's 10 pictures, 10 menu icons, the day strip's 20), saved as pictures | about 45 | not measured; an estimate of 100,000 |
+| Tables that only the reference's code can make (light, the palette, blends) | a few | about 30,000 as text |
+| **Comes in** | | **about 0.3 MB** |
+| **Goes out**: 16 number files (1,009,094), the three cards' raw copies (810,000), the veil's table (73,728: our own code makes it) | 20 | **1,892,822** |
+| Moves into `assets/` and stays: the two tile atlases (963,199) and the tile set's metadata | 3 | |
+
+Why in, and not pinned outside:
+1. **Size is no argument against it**: a third of a megabyte, in a repo whose vendored library is 39 MB.
+2. **A pin cannot hold everything.** One source is in a work folder no repository holds, four are kept nowhere, and what the reference's code draws is in no file at all.
+3. **The gate must run where the port is built.** Today no art check is in the gate, because 15 of the 16 art bakers need the reference tree. With the sources here, the pack is made again from the repo alone, on any machine.
+4. **The second copies can only go if the pack can be made without them.**
+5. **The old game's repository is the thing being replaced.** Art pinned to it stays tied to it after it is retired.
+
+The cost is a second copy of pictures the art desk owns elsewhere. The row answers it: the copy is the origin's bytes (checked wherever the origin is), and a sign is by hash, so a signed picture is signed wherever it lies.
+
+**One exception: the tile set's 208 pictures stay outside, behind the pin.** They are baked by the old repository's own tools (a recipe, the set's folder, then one binary of 1,238,064 bytes that this repo's baker reads). Bringing them in means porting that tool chain, for no gain until the tile set changes. `assets/tiles/` holds the baked atlases and the metadata, and its row holds the binary's path and sha256 at the commit. The set's folder (416,966 bytes, all 208 pictures signed) comes in with its baker when the tile set next changes or the old repository is retired; that is not a job of this list.
+
+**The layout.**
+
+```
+assets/
+  origins.json              the repositories the sources came from, each with its pinned commit
+  data.json                 the rows of sound, words and type (they stay in src/data/)
+  <pack>/manifest.json      one a pack: its sources and its entries
+  <pack>/<name>.png         the sources
+baked/pack/<pack>.pack      the built art, as today
+```
+
+One manifest a pack, so that jobs on two packs never write one file. A source row and an entry row of `assets/walk/manifest.json`:
+
+```json
+{ "name": "walk/pawn_step_down_0", "file": "pawn_step_down_0.png",
+  "sha256": "(the file's)", "origin": "game",
+  "path": "prototypes/exploration/art/props/pawn-down-0.png",
+  "made": "painted", "desk": "art", "sign": "(the signed list's id)", "licence": "ours" }
+```
+
+```json
+{ "entry": 1, "name": "walk/pawn_step_down_0", "kind": "picture", "w": 32, "h": 32, "dx": 0, "dy": 0,
+  "from": "walk/pawn_step_down_0", "colours": "exact, else a free number" }
+```
+
+| Field | Says | Checked by |
+| --- | --- | --- |
+| `name` | The asset's name (the grammar below) | Row 24 |
+| `file`, `sha256` | The source in `assets/<pack>/` and its hash | Row 22, on every machine |
+| `origin`, `path` | A key of `origins.json` and the path there at its commit | Row 22, where the origin is |
+| `made` | `painted`, `pixel`, `drawn by code`, `cut from a still`, `taken from the reference's drawing`, `converted`, `third-party` | Review; the art director confirms it for her rows |
+| `desk`, `sign` | The desk that made it and the signed list's id for these bytes; an empty sign only for a name on the floor list | Row 22 |
+| `licence` | `ours`, or the SPDX name of a third party's licence (`CC0-1.0` for the kit a part of the tile set is cut from) | Row 22: never empty |
+| `entry`, `kind`, `w`, `h`, `dx`, `dy` | The entry's number and what the pack's directory says of it | Row 21, against the pack |
+| `from`, `frame` | The source, or sources, it is made from; `frame` (x, y, w, h) when it is cut out of a larger picture | Rows 21 and 20 |
+| `colours` | How a pixel becomes a palette number: exact only; exact, else the nearest; its own colour list | Row 20: the pack tool follows it |
+| `by` | For a table: the tool and the inputs that make it | Row 20 |
+
+**Names** (the grammar is ours): `pack/name[_state][_dir][_size][_frame]`.
+- `pack` is one of the 15 pack names. Fields are joined by `_`; the words of one field by `-`; lower-case letters and digits only.
+- `dir` is one of `up`, `down`, `left`, `right`, `n`, `e`, `s`, `w`. `size` is a number and `px`, for a picture kept at two sizes. `frame` is a number from 0.
+- So: `walk/pawn_step_down_1`, `walk/pawn_creep_left`, `pieces/stone-small-b_warm_1`, `look/wind_n`, `mapmarks/flag_20px`, `faces/day_dusk_28px`, `cards/card_night`, `light/table_dusk-lit`.
+- No two names may differ only by `-` and `_`. A source keeps its own name in its origin; the row's `path` records it.
+- The code's constants (`WALK_ENTRY_PAWN`, `HUD_NAMES`) are not renamed by these jobs and the game never reads a manifest: the manifest ties a name to the number the code uses.
+
+**What changes for the bakers.** Today: 16 scripts, each with its own way from a picture to numbers, write number files that one tool packs. After: `tools/art-pack.mjs` reads the pictures through the manifest and writes the packs; a baker survives only as the script that once took a picture or a table from the reference into `assets/`, named in that row's `by`. The five bakers that crop stills become `frame` rectangles in a manifest. Each pack's move is proven the same way: the pack made from `assets/` is the pack in git, byte for byte.
+
+**Sound, words and type** stay where they are, in `src/data/` and `spike/src/`: they are code-shaped data the game imports. `assets/data.json` gives each a row: the file, the reference's file and commit it was written from (or the editor, for new words), whether a script writes it or a hand typed it, and the check that compares it.
+
+### 7.4 Today's score, by kind
+
+The rule, so the next review recomputes it. Four questions, each asked of every piece of the kind; the score is 1 plus the number of questions that hold for **all** its pieces (a share is written beside and scores nothing):
+- **Named**: the piece has a name in a list a script can read.
+- **Traced**: its source is written where a script can read it: repository, commit, path, and its sign (art) or licence (a third party's).
+- **Pinned**: its source's sha256 is written down and a check compares it.
+- **Rebuilt in the gate**: a row of `tools/check-all.sh` proves the shipped bytes are what the sources give.
+
+| Kind | Pieces | Named | Traced | Pinned | Rebuilt in the gate | Score |
+| --- | --- | --- | --- | --- | --- | --- |
+| Art sheets (the source pictures) | 82 | 28 of 82 | 0 (27 carry a path and the commit, none its sign) | 0 (28 written down, none compared) | 0 | **1** |
+| Tile sets | 1 set: 335 tiles, 192 sprites | Sprites yes, tiles by number only | The commit; no path, no licence | 0 (its own atlases' hashes written down, none compared) | 0 | **1** |
+| Sprites by creature | 3 kinds, 5 frames, 3 minis | Yes: a row a kind | The commit only | 0 | 0 (it can check itself, with the reference tree) | **2** |
+| Packs | 15, with 342 entries | 0: numbers | 0: the way from source to pack is code | 0 | 0 (15 of 15 pass today; no row runs it) | **1** |
+| Sound | 11 sounds | Yes | 0: a comment | 0 (4 of 11 against a typed copy) | 0 | **2** |
+| Words | 22 files, 647 lines | Yes | 0: 15 of 22 in a comment | 0 | 0 (the replays compare the lines a replay plays) | **2** |
+| Type | 3 fonts, the widths, the small glyphs | Yes | 0 | 0 | 0 | **2** |
+| Palette | 256 numbers | 0 | 0 | 0 | 0 | **1** |
+| **All kinds** | | | | | | **1.5** |
+
+Read across: everything is named somewhere and nothing is traced, pinned or checked. That is the reverse of the code's own picture in section 3, and for the same reason: the code's rows were gated from the start and these never were. `rewrite-assets-1` alone, one line, takes the packs from 1 to 2.
+
+### 7.5 The checks
+
+Rows 20 to 27 of section 2. Seven of them are one tool, `tools/check-assets.mjs`, with its floors in `tools/assets-floor.json`; row 20 is the tool that exists.
+
+| Row | Size | What it reads | On a machine without the old game's repository | Floor today | Built by, not beside |
+| --- | --- | --- | --- | --- | --- |
+| 20 Packs are what their sources give | XS | `baked/`, later `assets/` | Runs whole | 0 differ | `rewrite-assets-1`; not beside a job editing `tools/check-all.sh` |
+| 21 Every entry has a row | S | The packs' directories and the manifests | Runs whole | 342 without a row, then 0; 342 with no source, falling | `rewrite-assets-2`; not beside `rewrite-map-3`, `-3b` |
+| 22 Every source is its row's file | S | `assets/`; and the origin's objects at the pinned commit through git | **The hash of every file in `assets/` is checked everywhere.** The origin half (the origin's bytes are the same; the sign is on the signed list at that commit) runs where the repository is found and prints `SKIPPED: the origin is not here` elsewhere, as the gate's save lane does: never a silent pass, never red. A commit that changes a row's hash or origin is pushed only from a machine where that half ran, and its report carries the line | 0 wrong; no sign: 3 by name | `rewrite-assets-3` |
+| 23 No second copy | XS | The list of files `tools/art-pack.mjs` reads outside `assets/` | Runs whole | 23 files by name | `rewrite-assets-4`, lowered by 5 to 10 |
+| 24 Names | XS | The manifests | Runs whole | 0 | `rewrite-assets-2` |
+| 25 No picture read outside the manifest | S | The text of `tools/` and `parity/` bake scripts | Runs whole | 10 scripts by name | `rewrite-assets-3`, lowered by 4 to 10 |
+| 26 Every entry is used | M | The loaders of `src/store/`, run on the packs with a reader that counts | Runs whole | Measured by its job; 3 known | `rewrite-assets-11`; not beside a job editing `src/store/*art.mjs` |
+| 27 Sound, words and type have a row | S | `assets/data.json`, `src/data/` | The rows are checked everywhere; the comparisons with the reference's text print `SKIPPED` without the tree | 0 rows of 22 words files, 1 sound table, 3 fonts | `rewrite-assets-12` |
+
+- **The pixel desk's pieces have no repository to check against.** Their half of row 22 is the file's own hash. The sign's id is copied from the art director's ledger when the row is written, and she confirms it in a line; no row of the gate reads her ledger (the rule that no test reads the art desk's tree stands).
+- **Gate cost**: the pack check takes a tenth of a second today; hashing `assets/` (about 1.3 MB) and reading 15 manifests is of the same order. Under a second for all eight.
+
+### 7.6 What the C port inherits
+
+| From this | In the C tree |
+| --- | --- |
+| The packs | The same bytes, flashed with the program. `store/pack.mjs` is the reader the port translates first (`docs/art-format.md`) |
+| The manifests | **The C tree's asset list.** The build takes from them which packs to flash; a reader of the C sees an entry's name and source beside its number. No C code reads a manifest, as no JS does |
+| The sources in `assets/` | The C tree makes its art from its own repository, with no JS game and no old repository on the machine |
+| Rows 20 to 25 and 27 | Unchanged: they read packs, manifests and files, not JS. They are rows of the C tree's `check-all` from its first commit, with every floor at zero |
+| Row 26 | The same question asked of the C loaders, by the same counting reader in the C test build |
+| The palette's source | The device's colour table, with the same numbers |
+| The sound table's row | The device's player takes the same note queue; the row says where the notes came from |
+| The fonts | They are C already. They move out of `spike/` into the C tree with the port's first commit; their row moves with them |
+
+**Before the port** (the owner's "we won't port until it does"): rows 20 to 25 and 27 green with their floors at zero for every pack the Companion shows; row 26 with its list empty or each name ruled.
 
 ## What I did not read
 
+- **For section 7** (the assets): the bakers were read for what they read and write, not line by line for how they map colours; the three ways named in 7.3 (`colours`) are from their headers, and `rewrite-assets-4` confirms them pack by pack. The old repository's tile set tools (`prepare-set.mjs`, the baker of the `.mbtiles`) were not read. The art director's ledger was searched for four hashes only. The pixel desk's other marks (those `rewrite-map-3` bakes) were not counted: its branch is not on main. The stills' sizes and the size of what the reference's code draws were not measured. Where each of the 144 tables comes from was not listed one by one. Whether every loaded entry is drawn was not measured (row 26's job does). The sources of the old repository's own pictures (the art desk's raw outputs behind each signed file) are outside this section: the signed list is where it stops.
 - `docs/architecture.md`: the brief names it; it does not exist.
 - The book and SIG's criteria document were not open today (no copy on the machine); section 1 says which numbers that touches.
 - The test suite, the replays and `tools/check-all.sh` were not run: this job changes no code. Coverage is therefore not measured.
