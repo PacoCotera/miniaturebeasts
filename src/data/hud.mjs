@@ -1,7 +1,7 @@
 // The pieces of the reference's top bar and bottom line that the screen shows, and where the reference puts each (its 450 x 600 screen, in
 // the state a walk starts in). The pictures are baked from the reference's own still by parity/bake-hud.py into baked/hud-art.json, one per
 // name below, at 1:1; nothing here draws a picture.
-export const HUD_GRID = 0;         // the reach grid: one dot a cell in the probe's range, the explorer's cell orange
+export const HUD_GRID = 0;         // the reach grid: no longer in the bar (the corner map is); the piece keeps its place in the pack
 export const HUD_SHIELD = 1;       // one full shield bar
 export const HUD_POD_EMPTY = 2;    // a free pod slot, dashed
 export const HUD_ENERGY = 3;       // the counters' icons
@@ -34,11 +34,15 @@ export const HUD_NAMES = [
   'essence2', 'crate_energy', 'crate_data', 'crate_essence'
 ];
 
-// The top bar, as the reference lays it out at the start of a walk: the partner's grid, the shield bars, two free pod slots, the
-// three counters at 0, then the battery and the radio.
+// The corner map of the top bar (render/cornermap.mjs, ui/screen.mjs) where the reach's dot grid stood: his place at one screen pixel a
+// tile, 24 x 28 (the grid's room is 23 wide and the bar's plates start at x 31), its top left on the screen.
+export const HUD_CORNER_X = 4;
+export const HUD_CORNER_Y = 2;
+
+// The top bar, as the reference lays it out at the start of a walk, less its grid: the shield bars, two free pod slots, the three
+// counters at 0, then the battery and the radio.
 // Each row: piece, x, y on the screen. The day dial and the turn count (x 320 to 407) are the day step's.
 export const HUD_TOP = [
-  [HUD_GRID, 5, 4],
   // the shield bars and the pod slots after them are ui/plates.mjs's: as many bars as the tier has plates, and the slots move after them
   // the three counters are ui/counters.mjs's: they climb as the hold fills
   [HUD_BATTERY, 417, 11], [HUD_RADIO, 435, 11],

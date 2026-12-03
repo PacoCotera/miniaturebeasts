@@ -106,6 +106,11 @@ function creature_of(g, id) {
   return -1;
 }
 
+// 1 while the tiles the Call lifted flash in the top bar's corner map (render/cornermap.mjs); never with less motion asked for.
+export function fx_flash() {
+  return fxs.fx.flash_at >= 0 ? 1 : 0;
+}
+
 // 1 while the keys wait on a plate lost (a held walk has stopped on it: main.mjs arrow_step).
 export function fx_keys_wait(now) {
   return now < fxs.lock_until ? 1 : 0;
@@ -151,6 +156,7 @@ export function fx_age(ms) {
   for (let i = 0; i < fx.glint_n; i++) fx.glint_at[i] -= ms;
   if (fx.pulse_at >= 0) fx.pulse_at -= ms;
   if (fx.bump_at >= 0) fx.bump_at -= ms;
+  if (fx.flash_at >= 0) fx.flash_at -= ms;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0) fx.pop_at[k] -= ms;
 }
 
@@ -162,7 +168,7 @@ export function fx_look(now) {
   const floats = [];
   for (let i = 0; i < fx.float_n; i++) floats.push([fx.float_x[i], fx.float_y[i], fx.float_k[i], fx.float_v[i]]);
   return {
-    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n, pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, pops,
+    played: fxs.snd.played, last: fxs.snd.last, on: fxs.snd.on, bursts: fx.burst_n, floats, glints: fx.glint_n, pulse: fx.pulse_at >= 0 ? 1 : 0, bump: fx.bump_at >= 0 ? 1 : 0, flash: fx.flash_at >= 0 ? 1 : 0, pops,
     wild: fx.wild_n,
   };
 }

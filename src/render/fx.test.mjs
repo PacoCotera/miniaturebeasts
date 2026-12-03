@@ -13,7 +13,7 @@ import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
-import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
+import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
 import { game_cr_clear, game_cr_add, game_cr_move } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
@@ -76,6 +76,26 @@ test('a step, a feeding without her in the place and the other events make nothi
   press(g, lv, fx, 300, 1, (gg) => game_emit(gg, EV_CALLED, 12, 0));
   assert.equal(fx.pulse_at, 300);
   assert.equal(fx.pulse_r, 7);
+});
+
+test('the Call makes the corner map flash for three frames of the burst\'s rate; with less motion it makes none', () => {
+  const lv = field(20, 20);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  const fx = fx_new();
+  press(g, lv, fx, 500, 1, (gg) => game_emit(gg, EV_CALLED, 12, 0));
+  assert.equal(fx.flash_at, 500);
+  assert.equal(FLASH_MS, 3 * BURST_FRAME_MS);
+  fx_expire(fx, 500 + FLASH_MS - 1);
+  assert.equal(fx.flash_at, 500, 'still flashing in the last frame');
+  assert.equal(fx_live(fx, 500 + FLASH_MS - 1), 1);
+  fx_expire(fx, 500 + FLASH_MS);
+  assert.equal(fx.flash_at, -1, 'over after three frames');
+  const steady = fx_new();
+  press(g, lv, steady, 500, 0, (gg) => game_emit(gg, EV_CALLED, 12, 0));
+  assert.equal(steady.flash_at, -1, 'no flash with less motion');
+  press(g, lv, steady, 600, 1, (gg) => game_emit(gg, EV_MOVED, 6, 5));
+  assert.equal(steady.flash_at, -1, 'a step flashes nothing');
 });
 
 test('a plate lost starts its blink in the top bar (the same with less motion asked for) and it is dropped after 700 ms', () => {

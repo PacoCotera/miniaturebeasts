@@ -49,6 +49,7 @@ export const FXF_GLINT = 4;         // the find's glint where the thing lies, 90
 export const FXF_PULSE = 8;         // the Call's ring sweeping out from him, 300 ms
 export const FXF_BUMP = 16;         // the pawn jitters, 160 ms
 export const FXF_GLINT_PODS = 32;   // a glint at every pod the Call reached, 350 ms after it
+export const FXF_FLASH = 64;        // the tiles the Call lifted show bright in the top bar's corner map, three burst frames
 
 const AT_NONE = 0;
 export const AT_PAWN = 1;           // his tile
@@ -61,6 +62,8 @@ export const AT_TILE = 6;           // the tile (a, b) of the event
 export const BURST_MS = 320;
 export const BURST_FRAME_MS = 80;
 export const BURST_R0 = 8;          // the ring's radius at its first frame, 7 more each frame
+export const FLASH_FRAMES = 3;      // the corner map's flash is this many frames of the burst's rate: 240 ms
+export const FLASH_MS = FLASH_FRAMES * BURST_FRAME_MS;
 export const BURST_R_STEP = 7;
 export const BURST_TICK_N = 8;
 export const FLOAT_MS = 1200;
@@ -98,7 +101,7 @@ export const EVENT_ROWS = [
   // a step: the reference's walk makes no sound and no burst; the pawn's creep is drawn from the state
   [EV_MOVED, SND_NONE, 0, AT_NONE],
   [EV_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],  // blocked: the pawn jitters (the reference's FX.bumpAt), no sound
-  [EV_CALLED, SND_NONE, FXF_PULSE | FXF_GLINT_PODS, AT_PAWN],   // the Call: its ring and the glints of what it reached; no sound
+  [EV_CALLED, SND_NONE, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints and corner flash; no sound
   [EV_TOOK, SND_FRUIT, FXF_BURST, AT_BUSH],   // the fruit from the bush
   [EV_PART, SND_NONE, 0, AT_NONE],            // the day moved on: the light tables and the day strip show it
   [EV_DAY_TURNED, SND_NONE, 0, AT_NONE],      // a night passed: the cards' own screens

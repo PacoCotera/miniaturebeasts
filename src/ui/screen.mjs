@@ -1,5 +1,5 @@
 // The Companion's screen on LVGL, laid out as the reference lays out its 450 x 600 canvas: a top bar (the reference's own pieces: the
-// reach grid, shield bars, pod slots, counters, battery and radio and the day strip), the world view (the one 450 x 532 indexed picture
+// corner map, shield bars, pod slots, counters, battery and radio and the day strip), the world view (the one 450 x 532 indexed picture
 // the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only LVGL's
 // own calls, from api.json. The words are set in the reference's own type (ui/parts.mjs, the baked fonts of tools/bake-font.mjs); where
 // each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's). The pieces of the top bar are
@@ -10,7 +10,7 @@
 // main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HUD_TOP } from '../data/hud.mjs';
+import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y } from '../data/hud.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_LEAVE, BACK_END, BACK_MENU } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
@@ -40,7 +40,7 @@ const CHIP_Y = 6;
 const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
-  screen: 0, view: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
+  screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
@@ -91,14 +91,15 @@ function message_box_make(parent) {
   return box;
 }
 
-// image: the module's view picture, cover: the cover's (LVGL image descriptor handles). hud: one { dsc, w, h } a piece of data/hud.mjs,
-// same kind of handle.
-export function screen_build(image, cover, hud, day) {
+// image: the module's view picture, cover: the cover's, corner: the corner map's (LVGL image descriptor handles). hud: one { dsc, w, h } a
+// piece of data/hud.mjs, same kind of handle.
+export function screen_build(image, cover, hud, day, corner) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
   lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_INK), 0);
   lv.obj_set_style_bg_opa(ui.screen, lv.OPA_COVER, 0);
   const top = bar_make(ui.screen, 0, BAR_H);
+  ui.corner = image_make(top, corner, HUD_CORNER_X, HUD_CORNER_Y);
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
   plates_build(top, hud);
@@ -259,4 +260,9 @@ export function message_rect(out) {
 // The world view was rewritten: LVGL redraws it on the next frame.
 export function screen_view_changed() {
   lv.obj_invalidate(ui.view);
+}
+
+// The corner map's picture was rewritten: LVGL redraws it on the next frame.
+export function screen_corner_changed() {
+  lv.obj_invalidate(ui.corner);
 }

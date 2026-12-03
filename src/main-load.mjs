@@ -33,6 +33,7 @@ import {
 } from './data/probe.mjs';
 import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
+import { MAPFILE_TILES_W, MAPFILE_TILES_H } from './data/mapfile.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
@@ -70,6 +71,14 @@ export function cover_image(module, loaded) {
   platform_view_palette(cover.palette(), loaded.art.palette);
   cover.palette()[COVER_CLEAR * 4 + 3] = 0;
   return cover;
+}
+
+// The top bar's corner map (render/cornermap.mjs): an indexed picture of a place at one pixel a tile in the module's memory, its palette
+// the page's. Returns what platform_image_indexed does: { dsc, palette(), pixels() }.
+export function corner_image(module, loaded) {
+  const corner = platform_image_indexed(module, MAPFILE_TILES_W, MAPFILE_TILES_H);
+  platform_view_palette(corner.palette(), loaded.art.palette);
+  return corner;
 }
 
 // The part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).

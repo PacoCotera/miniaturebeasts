@@ -60,6 +60,7 @@ import { faces_build, faces_show } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait,
 } from './main-fx.mjs';
+import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
@@ -169,6 +170,7 @@ function view_paint() {
   expedition_status(status, play.game, play.held);
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
+  corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const menu = screen_up() === SCREEN_MENU;
   if (menu && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
@@ -422,7 +424,7 @@ async function game_start() {
   platform_view_palette(view.palette, loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
   const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
-  screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded));
+  screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded), corner_build(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bolts, the fog's mark, the wind's marks and the bolt's yellow, for the bottom line's right end
   cond_line_build(screen_root(), cond, cond.yellow);

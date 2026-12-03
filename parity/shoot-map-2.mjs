@@ -2,7 +2,8 @@
 // pinned here to seed 61's place in SET_SEEDS), then each step as a png of the page's own #screen canvas. A step is "k:<key>" (a press: up, down, left,
 // right, call, confirm, back), "n:<count>:<key>", "s:<name>" (a still), "h:<name>" (hold Call, then a still), "f:<name>:<count>:<ms>" (count stills <ms> apart,
 // from where the page is: the frames of a Call pressed just before), "c:<cell>" (the start map's cursor to realm cell <cell>: tries the four keys in turn),
-// "L" (print the game's cursor, cell and seen rows). MOTION=1 keeps the page's own motion (the default is reduced motion, as the other stills).
+// "q:<key>" (a press with no wait after it, for a still inside a short effect), "z:<name>:<count>" (count quick stills of the top bar's corner, 32 x 34
+// pixels, one straight after another, each named with the ms it was taken after the first), "L" (print the game's cursor, cell and seen rows). MOTION=1 keeps the page's own motion (the default is reduced motion, as the other stills).
 // usage: node parity/shoot-map-2.mjs <out-folder> <step> [step ...] [--url <page url>]      PW_DIR names the folder with node_modules/playwright
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -42,6 +43,15 @@ try {
     if (kind === 's') { await page.waitForTimeout(250); await shot(a); }
     else if (kind === 'h') { await page.waitForTimeout(1500); await page.keyboard.down(KEY.call); await page.waitForTimeout(900); await shot(a); await page.keyboard.up(KEY.call); }
     else if (kind === 'k') { await page.keyboard.press(KEY[a]); await page.waitForTimeout(120); }
+    else if (kind === 'q') await page.keyboard.press(KEY[a]);
+    else if (kind === 'z') {
+      const box = await page.locator('#screen').boundingBox();
+      const t0 = Date.now();
+      for (let i = 1; i <= Number(b); i++) {
+        await page.screenshot({ path: join(out_dir, a + '-' + i + '.png'), clip: { x: box.x, y: box.y, width: 32, height: 34 } });
+        console.log(a + '-' + i + ' at ' + (Date.now() - t0) + ' ms');
+      }
+    }
     else if (kind === 'n') for (let i = 0; i < Number(a); i++) { await page.keyboard.press(KEY[b]); await page.waitForTimeout(60); }
     else if (kind === 'f') for (let i = 1; i <= Number(b); i++) { await shot(a + '-' + i); await page.waitForTimeout(Number(d)); }
     else if (kind === 'c') {

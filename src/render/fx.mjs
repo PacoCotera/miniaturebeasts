@@ -4,10 +4,10 @@
 // (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows
 // only in motion are not made.
 import {
-  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH,
-  AT_SLAB, AT_LOIKA, AT_TILE,
-  BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
-  WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
+  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, AT_PAWN, AT_FRONT,
+  AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
+  BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
+  FX_GLINT_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
 } from '../data/effects.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -28,6 +28,7 @@ export function fx_new() {
     glint_n: 0, glint_x: new Int16Array(FX_GLINT_MAX), glint_y: new Int16Array(FX_GLINT_MAX), glint_at: new Int32Array(FX_GLINT_MAX),
     pulse_at: -1, pulse_x: 0, pulse_y: 0, pulse_r: 0,
     bump_at: -1,
+    flash_at: -1,   // the Call's flash of the tiles it lifted in the top bar's corner map (ui/screen.mjs shows it): when (ms)
     plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
@@ -114,6 +115,7 @@ function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
   }
   if (flags & FXF_PULSE && motion === 1) { fx.pulse_at = now; fx.pulse_x = g.x; fx.pulse_y = g.y; fx.pulse_r = reach; }
   if (flags & FXF_BUMP && motion === 1) fx.bump_at = now;
+  if (flags & FXF_FLASH && motion === 1) fx.flash_at = now;
   if (flags & FXF_GLINT_PODS) glint_pods(fx, g, now, reach);
 }
 
@@ -182,12 +184,14 @@ export function fx_expire(fx, now) {
   fx.glint_n = n;
   if (fx.pulse_at >= 0 && now - fx.pulse_at >= PULSE_MS) fx.pulse_at = -1;
   if (fx.bump_at >= 0 && now - fx.bump_at >= BUMP_MS) fx.bump_at = -1;
+  if (fx.flash_at >= 0 && now - fx.flash_at >= FLASH_MS) fx.flash_at = -1;
   if (fx.plate_at >= 0 && now - fx.plate_at >= PLATE_BLINK_MS) fx.plate_at = -1;
 }
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
-  if (fx.burst_n > 0 || fx.float_n > 0 || fx.glint_n > 0 || fx.pulse_at >= 0 || fx.bump_at >= 0 || fx.plate_at >= 0) return 1;
+  if (fx.burst_n + fx.float_n + fx.glint_n > 0) return 1;
+  if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at) >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;
 }
