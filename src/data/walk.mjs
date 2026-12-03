@@ -7,6 +7,7 @@ export const SCREEN_H = 600;
 export const BAR_H = 32;
 export const VIEW_W = 450;
 export const VIEW_H = 532;
+export const COVER_CLEAR = 255;   // the cover's see-through palette number (render/end.test.mjs shows nothing painted on the cover uses it)
 export const LINE_H = 36;
 export const TILE = 48;
 

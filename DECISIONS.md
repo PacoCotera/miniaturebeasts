@@ -459,7 +459,7 @@ The whole of it is `docs/place-format-2.md` and `docs/art-format.md`.
 
 ## A box over a screen is painted on the cover (rewrite-overlay-1b, 2026-12-03)
 
-Decided by the architect's review (`runs/rewrite-overlay-1b/final.md`); built by `rewrite-overlay-2`. Until that lands the menu's box is painted into the view picture and the sealed screen hides its words under it (`docs/differences.md`).
+Decided by the architect's review (`runs/rewrite-overlay-1b/final.md`); built by `rewrite-overlay-2`: the layers in its commit (1), the indexed picture in the platform (2) and the menu on the cover (3), 2026-12-03. The sealed screen no longer hides its words under the menu; the map's dither, the name tag under the field menu, the wipe and Wait's ripple are not yet on the cover (`docs/differences.md`).
 
 1. **The cover is a second indexed picture the size of the view**, above every screen's words and below the words of what lies on it. One of its palette numbers is see-through. `render/` paints a dim and a box on it with the painters it has; the words behind stay LVGL labels and show through the open dots, as the reference's canvas shows them. Why: the reference paints words into its one picture, so a dither dims them and a box covers them; LVGL labels lie above the view picture, so neither can happen there.
 2. **The screen's layers are named once, in `ui/screen.mjs`**, bottom to top: the bars and the view, the faces' words, the cover, the cover's words, the message box, the cards. Why: the order was the order of the build calls in `main.mjs`, written nowhere.

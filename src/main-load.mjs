@@ -31,6 +31,7 @@ import {
   PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD,
 } from './data/probe.mjs';
 import { POD_SHELL_COUNT } from './data/hold.mjs';
+import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
 import { MAP_CELLS } from './data/expedition.mjs';
@@ -41,7 +42,8 @@ import {
   LOAD_PART_WEATHER_ART, LOAD_PART_MAP_ART, LOAD_PART_HOLD_ART, LOAD_PART_PIECES_ART, LOAD_PART_CREATURE_ART, LOAD_PART_LIGHT,
   LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS, LOAD_PART_PROBE_ART,
 } from './data/load.mjs';
-import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
+import { platform_image, platform_view_palette, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
+import { platform_image_indexed } from './platform/image-live.mjs';
 
 export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 
@@ -59,6 +61,15 @@ export function hud_images(module, loaded) {
 export function day_images(module, loaded) {
   const make = (p) => platform_image(module, p.w, p.h, p.bgra);
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
+}
+
+// The cover (ui/screen.mjs): an indexed picture the view's size in the module's memory, its palette the page's with one number
+// see-through. Returns what platform_image_indexed does: { dsc, palette(), pixels() }.
+export function cover_image(module, loaded) {
+  const cover = platform_image_indexed(module, VIEW_W, VIEW_H);
+  platform_view_palette(cover.palette(), loaded.art.palette);
+  cover.palette()[COVER_CLEAR * 4 + 3] = 0;
+  return cover;
 }
 
 // The part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).

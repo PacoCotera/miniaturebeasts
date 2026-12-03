@@ -122,17 +122,17 @@ Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I lik
 
 ## The cover
 
-Added 2026-12-03 (rewrite-overlay-1b). Planned, not built: the row comes with `rewrite-overlay-2`. The whole of it is `runs/rewrite-overlay-1b/final.md` and `DECISIONS.md`.
+Added 2026-12-03 (rewrite-overlay-1b); built by `rewrite-overlay-2` (the row "the cover picture" in `tools/budget.mjs`, floor raised). The whole of it is `runs/rewrite-overlay-1b/final.md` and `DECISIONS.md`.
 
 | What | Bytes | Where |
 | --- | --- | --- |
 | The cover picture (450 x 532, one byte a pixel) and its palette | 240,424 | PSRAM |
 | The cards' picture as it is held today (450 x 600 at 32 bits, `platform/image-live.mjs`) | 1,080,000 | PSRAM; in the module's memory, so `tools/budget.mjs` does not count it |
 
-- **Internal memory does not change.** LVGL's heap peak rose 1,548 bytes in the probe (one line of the picture being decoded).
-- **PSRAM grows by 240,424 bytes:** the picture is large and touched only while a box lies over a screen, which is the rule for a PSRAM row.
+- **Internal memory does not change** (168,484 bytes before and after, `tools/budget.mjs`). LVGL's heap peak over the played walk (`parity/play-mem.mjs`) went from 136,396 to 136,840 bytes, 444 more (the probe saw 1,548: one line of the picture being decoded).
+- **PSRAM grows by 240,424 bytes:** the picture is large and touched only while a box lies over a screen, which is the rule for a PSRAM row. The game's total went from 2,818,214 to 3,058,638 bytes.
 - **The cards' picture was in no row.** Its pictures are indexed; held as an indexed picture it would be 271,024 bytes. Not planned yet.
-- **Not measured:** the frame's time with the cover up. Each redraw of the view blends it too, about one more view picture's worth of drawing.
+- **Frame time with the cover up** (`parity/frame-cost.mjs`, headless Chromium on the dev machine, not a board): in four runs back to back (the machine's load moves the numbers by a factor of two between runs) a frame that drew with the field menu open took 3.4 and 3.0 ms on average before the cover and 3.1 and 1.7 ms after, against 10 to 11 ms for a frame of a held arrow in a place: no rise that these runs can show, and far under twice a frame without the menu. Not verified on a board.
 
 ## What PSRAM costs in speed
 

@@ -36,5 +36,10 @@ await stat('standing', 2000, async () => {});
 await page.keyboard.down('ArrowUp');
 await stat('held arrow up', 3000, async () => {});
 await page.keyboard.up('ArrowUp');
+await page.keyboard.press('m');   // the field menu over the place; its chosen row moves with every repeat of a held arrow
+await page.waitForTimeout(300);
+await page.keyboard.down('ArrowDown');
+await stat('field menu open, arrow down held', 3000, async () => {});
+await page.keyboard.up('ArrowDown');
 await browser.close();
 server.close();

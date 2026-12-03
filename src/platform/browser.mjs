@@ -21,13 +21,14 @@ export function platform_view(module, view_w, view_h) {
   };
 }
 
-// The palette of the place (256 x red, green, blue bytes) written into the view where LVGL reads it: blue, green, red, opaque.
-export function platform_view_palette(view, rgb) {
+// The palette of the place (256 x red, green, blue bytes) written into a picture's palette bytes (the view's, the cover's) where LVGL
+// reads it: blue, green, red, opaque.
+export function platform_view_palette(palette, rgb) {
   for (let i = 0; i < 256; i++) {
-    view.palette[i * 4] = rgb[i * 3 + 2];
-    view.palette[i * 4 + 1] = rgb[i * 3 + 1];
-    view.palette[i * 4 + 2] = rgb[i * 3];
-    view.palette[i * 4 + 3] = 255;
+    palette[i * 4] = rgb[i * 3 + 2];
+    palette[i * 4 + 1] = rgb[i * 3 + 1];
+    palette[i * 4 + 2] = rgb[i * 3];
+    palette[i * 4 + 3] = 255;
   }
 }
 

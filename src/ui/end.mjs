@@ -326,12 +326,11 @@ export function sealed_show(view, hart, g, st) {
   }
 }
 
-// The sealed screen under its menu: the ground and the crates are painted as ever (the menu dims them), the words of the report are
-// not shown, the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and
-// back, clean words.
+// The sealed screen under its menu: the screen is shown as ever (the menu's cover dims and covers it, and does not ask the screen to
+// change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and back,
+// clean words.
 export function sealed_menu_show(view, hart, g, st, ok, back) {
   sealed_show(view, hart, g, st);
-  sealed_words_hide();
   topbar_sealed(obj.top, type_clean(WORD_MENU_TITLE), [], g.days + 1);
   line_show(obj.row, type_clean(ok), type_clean(back), false, [], '');
 }

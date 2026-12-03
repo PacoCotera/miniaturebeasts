@@ -64,7 +64,8 @@ import {
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
-  hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped,
+  hud_images, day_images, cover_image, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure,
+  load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
 import { loaded_new, scene_new, play_new } from './main-scene.mjs';
@@ -163,7 +164,6 @@ function fx_world() {
 
 function view_redraw() {
   view_paint();
-  // the counters, the chips over a thing taken, the wild one's name tag
   const world = fx_world();
   fx_screen(play.game, world !== 0 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), world, status, scene, loaded.art);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
@@ -182,7 +182,7 @@ function view_paint() {
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
-  if (menu) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
+  if (menu) menu_show(pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
 }
 
@@ -222,7 +222,6 @@ function on_key(key) {
   const days = play.game.days;
   fx_before_press(play.game, far);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
-  // its events, through the event-to-effect table
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
@@ -425,15 +424,16 @@ const load_prog = { done: 0 };   // the parts read, for the wait's pips
 // The game is on: its screen, its pictures, the keys it takes. Called when a game stands in `game` and the files are read, at the start
 // or after a save was kept aside.
 async function game_start() {
-  platform_view_palette(view, loaded.art.palette);
+  platform_view_palette(view.palette, loaded.art.palette);
   const hud = hud_images(lvgl, loaded);
-  screen_build(view.image, hud, day_images(lvgl, loaded));
+  const cover = cover_image(lvgl, loaded);   // the box over a screen is painted on it (ui/screen.mjs)
+  screen_build(view.image, cover.dsc, hud, day_images(lvgl, loaded));
   fx_build(lvgl, loaded, scene, hud);   // the chips that float, the counters, the mute
   const cond = cond_images(lvgl, loaded, scene);   // the bolts, the fog's mark, the wind's marks and the bolt's yellow, for the bottom line's right end
   cond_line_build(screen_root(), cond, cond.yellow);
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
-  menu_build();
+  menu_build(cover);
   end_build(hud);
   tabs_build();
   log_build(hud, faces);

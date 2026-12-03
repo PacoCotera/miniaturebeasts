@@ -8,6 +8,7 @@ import { probe_new, probe_fill } from './rules/probe.mjs';
 import { her_record_new, her_fill } from './rules/her.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
 import { herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide } from './ui/herpage.mjs';
+import { menu_hide } from './ui/menu.mjs';
 import { platform_image } from './platform/browser.mjs';
 
 const FACE_STAYS = 0;       // the press was the face's own: it stays open
@@ -71,8 +72,10 @@ export function faces_press(game, realm, action) {
   return FACE_STAYS;
 }
 
-// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now.
+// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now. A face lies over the
+// menu it was opened from, whose cover and words lie above the faces' layer: they are taken off.
 export function faces_show(game, realm, part) {
+  if (faces_is_open() === 1) menu_hide();
   if (probe_is_open() === 1) {
     herpage_hide();
     probe_fill(probe_rec, game, realm);

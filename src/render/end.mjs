@@ -1,9 +1,10 @@
-// The faces of the end of the expedition painted into the view's picture of palette numbers: the field menu's box, the marks that rise
-// round the tally's counts, the sealed screen's ground and its crates. As the reference's drawMenu, crateIcon and drawSealed (commit
-// f901589), in whole numbers; the words are the screens' (ui/end.mjs, ui/menu.mjs set them on LVGL labels). What is code-drawn here is UI
-// (panels, rims, dashes, marks), as the owner allowed; the pods in a crate are the art desk's signed pictures (store/holdart.mjs).
+// The faces of the end of the expedition painted into a picture of palette numbers (the view's; the cover's for the menu's box): the field
+// menu's box, the marks that rise round the tally's counts, the sealed screen's ground and its crates. As the reference's drawMenu,
+// crateIcon and drawSealed (commit f901589), in whole numbers; the words are the screens' (ui/end.mjs, ui/menu.mjs set them on LVGL
+// labels). What is code-drawn here is UI (panels, rims, dashes, marks), as the owner allowed; the pods in a crate are the art desk's
+// signed pictures (store/holdart.mjs).
 // Coordinates are the page's own, 450 x 600: the view starts BAR_H down.
-import { VIEW_W, VIEW_H, BAR_H } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, BAR_H, COVER_CLEAR } from '../data/walk.mjs';
 import { fill, panel, dashed, brackets, dither } from './cargo.mjs';
 import { blit_raw } from './blit.mjs';
 
@@ -22,6 +23,11 @@ const ORANGE = 39;
 export const MENU_ROW_H = 44;
 const CRATE_W = 130;
 const CRATE_H = 66;
+
+// The cover (the picture over the screens' words) with nothing on it: every number see-through.
+export function cover_clear(cover) {
+  fill(cover, 0, BAR_H, VIEW_W, VIEW_H, COVER_CLEAR);
+}
 
 // The menu's box: its shadow, the paper with an ink rim, the chosen row on blush with an orange bar and each row's icon (icons[i], a
 // 28 x 28 picture). box: the corner (x, y) in page coordinates, w wide, rows row_h high; one row for each icon.

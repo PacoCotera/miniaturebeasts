@@ -38,7 +38,7 @@ const CHIP_Y = 6;
 const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
-  screen: 0, view: 0, faces: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
+  screen: 0, view: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
   msg_box: 0, msg_line: [0, 0, 0], chip: 0,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
@@ -88,8 +88,8 @@ function message_box_make(parent) {
   return box;
 }
 
-// image: the module's view picture (an LVGL image descriptor handle). hud: one { dsc, w, h } a piece of data/hud.mjs, dsc an LVGL image descriptor handle.
-export function screen_build(image, hud, day) {
+// image: the module's view picture, cover: the cover's (LVGL image descriptor handles). hud: one { dsc, w, h } a piece of data/hud.mjs, same kind of handle.
+export function screen_build(image, cover, hud, day) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
   lv.obj_set_style_bg_color(ui.screen, lv.color_hex(COL_INK), 0);
@@ -113,6 +113,9 @@ export function screen_build(image, hud, day) {
   ui.line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   ui.row = line_make(ui.line);
   ui.faces = layer_make(ui.screen);
+  ui.cover = lv.image_create(ui.screen);
+  lv.image_set_src(ui.cover, cover);
+  lv.obj_set_pos(ui.cover, 0, SCREEN_H);
   ui.cover_words = layer_make(ui.screen);
   ui.msg_box = message_box_make(ui.screen);
   ui.top = layer_make(ui.screen);
@@ -199,6 +202,12 @@ export function screen_peek(st) {
   const word = line_show(ui.row, '', '', false, [], '', ui.sep_a, ui.sep_b);
   message_show('', -1, 0);
   cond_line_show(st.wx, word);
+}
+
+// The cover is on (1) over the view at its top left, or off (0) below the screen's edge. On, it is drawn again: its numbers were rewritten.
+export function screen_cover(on) {
+  lv.obj_set_pos(ui.cover, 0, on === 1 ? BAR_H : SCREEN_H);
+  if (on === 1) lv.obj_invalidate(ui.cover);
 }
 
 // The game's screen itself, for a face of the boot that is laid over it and loads it again when it goes.

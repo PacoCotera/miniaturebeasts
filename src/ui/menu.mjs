@@ -2,7 +2,7 @@
 // Map, End expedition (dimmed where it does not work), the Probe, the Case and the Log; its other rows (Wait, Leave this place) are not
 // rows here. On the sealed screen it is the large centred box of the reference: Next expedition, Probe, Case, Riding (while no mibi is
 // home), Log, and New world under a dotted rule, which takes two ✓ (rules/new-world.mjs). The screen's own state (open, which row,
-// whether New world is armed), the box painted into the view (render/end.mjs) and the words on LVGL labels, set in the reference's
+// whether New world is armed), the box painted on the cover (render/end.mjs) and the words on LVGL labels over it, set in the reference's
 // type; the small box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen
 // row. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
@@ -18,8 +18,8 @@ import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { end_can_send } from '../state/read-end.mjs';
-import { menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
-import { screen_root, screen_line_set } from './screen.mjs';
+import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
+import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
 import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_MIST, COL_RUST } from './parts.mjs';
 import { type_w, type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
@@ -39,9 +39,12 @@ const st = {
 };
 const label = [];             // LINES_MAX labels for each row
 const big_label = [];         // one label for each row of the large box
+let cover = null;             // the picture the box is painted on: { pixels() } (main-load.mjs's cover_image)
 
-export function menu_build() {
-  const root = screen_root();
+// picture: the cover's. The rows' words are made on the screen's layer for the words of a box over a screen.
+export function menu_build(picture) {
+  cover = picture;
+  const root = screen_cover_words();
   for (let i = 0; i < MENU_ROWS_MAX * LINES_MAX; i++) label.push(type_label_make(root, COL_INK, TYPE_NORMAL));
   for (let i = 0; i < MENU_ROWS_MAX; i++) big_label.push(type_label_make(root, COL_INK, TYPE_BIG));
   menu_hide();
@@ -122,9 +125,15 @@ export function menu_far(row) {
   return 0;
 }
 
-export function menu_hide() {
+function labels_hide() {
   for (let i = 0; i < label.length; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
   for (let i = 0; i < big_label.length; i++) lv.obj_set_pos(big_label[i], 0, SCREEN_H);
+}
+
+// The menu is not shown: its words and the cover are off the screen.
+export function menu_hide() {
+  labels_hide();
+  screen_cover(0);
 }
 
 function row_words(row) {
@@ -174,11 +183,11 @@ function row_put(i, x, room) {
 }
 
 // The large box: its rows 62 px apart, each row's words on one line in the 3x type, New world in rust.
-function big_show(view, hart) {
+function big_show(hart) {
   const icons = [];
   for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
-  menu_big_draw(view, BIG, st.sel, icons);
-  menu_hide();
+  menu_big_draw(cover.pixels(), BIG, st.sel, icons);
+  labels_hide();
   for (let i = 0; i < st.n; i++) {
     const obj = big_label[i];
     put(obj, row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
@@ -186,18 +195,24 @@ function big_show(view, hart) {
   }
 }
 
-// Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
+// Paints the box on the cover, puts the cover over the screen and the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
 // The sealed screen's bottom line is its own (ui/end.mjs, with menu_ok), so the large box does not set one.
-export function menu_show(view, left, hart) {
-  if (st.big === 1) { big_show(view, hart); return; }
+export function menu_show(left, hart) {
+  cover_clear(cover.pixels());
+  if (st.big === 1) {
+    big_show(hart);
+    screen_cover(1);
+    return;
+  }
   let widest = 0;
   for (let i = 0; i < st.n; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
   const w = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
   const x = left ? MENU_X_GAP : SCREEN_W - w - MENU_X_GAP;
   const icons = [];
   for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
-  menu_draw(view, { x, y: MENU_Y, w, row_h: MENU_ROW_H }, st.sel, icons);
-  menu_hide();
+  menu_draw(cover.pixels(), { x, y: MENU_Y, w, row_h: MENU_ROW_H }, st.sel, icons);
+  labels_hide();
+  screen_cover(1);
   for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, w - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
   screen_line_set(row_ok(on), WORD_CLOSE, st.far[st.sel] === 1, []);

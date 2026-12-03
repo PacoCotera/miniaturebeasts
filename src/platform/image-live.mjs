@@ -8,8 +8,9 @@ export function platform_image_live(module, w, h) {
   return { dsc, pixels: () => module.HEAPU8.subarray(data, data + len) };
 }
 
-// The same for an indexed picture (the cover): w x h palette numbers behind a palette of 256 entries (blue, green, red, alpha), made by the module's plat_image_indexed. The palette is cleared (see-through,
-// all black) and the numbers are 0; pixels() and palette() are views made again at each call.
+// The same for an indexed picture (the cover): w x h palette numbers behind a palette of 256 entries (blue, green, red, alpha), made by
+// the module's plat_image_indexed. The palette is cleared (see-through, all black) and the numbers are 0; pixels() and palette() are
+// views made again at each call.
 export function platform_image_indexed(module, w, h) {
   const palette_len = 256 * 4;
   const data = module._malloc(palette_len + w * h);
