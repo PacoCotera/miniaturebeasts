@@ -9,8 +9,9 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 
-// What his action was, for the creatures' hearing (rules/ease.mjs): whether he stepped, at what gait, from which tile.
-const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0 };
+// What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
+// from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it).
+const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 0 };
 
 // The day and the part of day before the action (the place's turn reads them).
 const MARK = { days: 0, part: 0 };
@@ -19,6 +20,7 @@ function step_begin(g) {
   STEP.px = g.x;
   STEP.py = g.y;
   STEP.cell = g.cell;
+  STEP.reach = 0;
 }
 
 // A step across the place's edge is the next place's arrival, not a step heard here.
@@ -48,6 +50,6 @@ function action_run(g, lv, action, w) {
   if (dark_refuses(g, action, action === ACT_CONFIRM ? finds_action(g, lv, w) : -1) !== 0) { dark_refuse(g, 0); return; }
   const dir = walk_dir_of(action);
   if (dir >= 0) walk_press(g, lv, dir);
-  else if (action === ACT_CALL) call_press(g, lv);
+  else if (action === ACT_CALL) STEP.reach = call_press(g, lv);
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
 }

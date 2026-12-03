@@ -1,0 +1,102 @@
+// A place in his sight is alive while he walks: an idle wild creature that did not move may take one small step, at most one tile from the
+// tile it keeps, about one action in three, never toward him while he walks and never into the range he would hear it in (the reference's
+// stirStep, index.html f901589 :3401-3418). Not a habit, a tell or a beat; a wait leaves the creature as it was. Only a kind without a
+// routine stirs here (a Loika's own anchor is her routine's tile). Writes only through state/ (game_cr_stir, game_cr_slide).
+import { ST_IDLE, STIR_BELOW, STIR_OUTSIDE, TILE_KEY, NO_VISITOR } from '../data/creatures.mjs';
+import { GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
+import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
+import { game_here } from '../state/game.mjs';
+import { sight_d2 } from '../state/night.mjs';
+import { level_sheltered } from '../state/level.mjs';
+import { game_cr_stir, game_cr_slide } from '../state/creature.mjs';
+import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
+import { cheb } from './cheb.mjs';
+import { ease_carry } from './ease.mjs';
+import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+
+// What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
+// (a tile it may not step into) and 1 while he walks.
+const JUDGE = { anchor: 0, hear: 0, walking: 0 };
+const OPT_X = new Int16Array(4);
+const OPT_Y = new Int16Array(4);
+
+function squared(ax, ay, bx, by) {
+  return (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
+}
+
+// Is the tile in his sight: the sight's own radius (the night's and the fog's), not the window (the creature is in the window already).
+function in_sight(game, x, y) {
+  const limit = sight_d2(game);
+  return limit === 0 || squared(x, y, game.x, game.y) <= limit ? 1 : 0;
+}
+
+// May creature i take the small step at all: it is idle and did not move in this action, no visitor is drawn to it, he did not wait, it is
+// in his view and in his sight.
+function may_stir(game, i, from, world) {
+  const place = game_here(game);
+  if (world.waiting === 1 || place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || place.cr_visit_id[i] !== NO_VISITOR) return 0;
+  if (place.cr_y[i] * TILE_KEY + place.cr_x[i] !== from) return 0;
+  if (Math.abs(place.cr_x[i] - game.x) > WINDOW_X || Math.abs(place.cr_y[i] - game.y) > WINDOW_Y) return 0;
+  return in_sight(game, place.cr_x[i], place.cr_y[i]);
+}
+
+// The tile it keeps within one tile of: the one it kept, while it is still within one tile of it, else the tile it stands on now.
+function anchor_of(game, i) {
+  const place = game_here(game);
+  const kept = place.cr_stir[i];
+  if (kept >= 0 && cr_manhattan(kept % TILE_KEY, (kept / TILE_KEY) | 0, place.cr_x[i], place.cr_y[i]) <= 1) return kept;
+  game_cr_stir(game, i, place.cr_y[i] * TILE_KEY + place.cr_x[i]);
+  return place.cr_y[i] * TILE_KEY + place.cr_x[i];
+}
+
+// Is (x, y) a tile it may be on: in the place, within one tile of the anchor, one it can stand on that is not his, of the same shelter as
+// its own.
+function fits_place(game, level, i, x, y) {
+  const place = game_here(game);
+  if (x < 0 || y < 0 || x >= level.grid.w || y >= level.grid.h) return 0;
+  if (cr_manhattan(x, y, JUDGE.anchor % TILE_KEY, (JUDGE.anchor / TILE_KEY) | 0) > 1 || !cr_can_stand(game, level, i, x, y)) return 0;
+  if (x === game.x && y === game.y) return 0;
+  return level_sheltered(level, y * level.grid.w + x) === level_sheltered(level, place.cr_y[i] * level.grid.w + place.cr_x[i]) ? 1 : 0;
+}
+
+// Is (x, y) a tile that is right with him: in his sight and outside the hearing range; and while he walks no nearer to him by the larger
+// difference, and no nearer at all by the same difference.
+function fits_him(game, i, x, y) {
+  const place = game_here(game);
+  if (in_sight(game, x, y) === 0 || squared(x, y, game.x, game.y) <= JUDGE.hear * JUDGE.hear) return 0;
+  if (JUDGE.walking === 0) return 1;
+  const same_reach = cheb(x, y, game.x, game.y) === cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+  return same_reach && squared(x, y, game.x, game.y) >= squared(place.cr_x[i], place.cr_y[i], game.x, game.y) ? 1 : 0;
+}
+
+// The neighbours it may step to, up, down, left, right, into OPT_X and OPT_Y: how many.
+function options(game, level, i) {
+  const place = game_here(game);
+  let count = 0;
+  for (let k = 0; k < 4; k++) {
+    const x = place.cr_x[i] + DX[k];
+    const y = place.cr_y[i] + DY[k];
+    if (fits_place(game, level, i, x, y) === 1 && fits_him(game, i, x, y) === 1) {
+      OPT_X[count] = x;
+      OPT_Y[count] = y;
+      count += 1;
+    }
+  }
+  return count;
+}
+
+// Creature i's small step after its action, which began on tile `from` (y * TILE_KEY + x). `world`: what the action was (rules/notice.mjs).
+export function stir_step(game, level, i, from, world) {
+  if (may_stir(game, i, from, world) === 0) return;
+  const place = game_here(game);
+  const gait = world.walking === 1 ? GAIT_WALK : GAIT_CREEP;
+  JUDGE.hear = ease_carry(place.cr_x[i], place.cr_y[i], game.x, game.y, gait, 0) + STIR_OUTSIDE;
+  if (squared(place.cr_x[i], place.cr_y[i], game.x, game.y) <= JUDGE.hear * JUDGE.hear) return;
+  JUDGE.anchor = anchor_of(game, i);
+  JUDGE.walking = world.moved;
+  if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'stir') >= STIR_BELOW) return;
+  const count = options(game, level, i);
+  if (count === 0) return;
+  const pick = dice_pick_index(dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'stirdir'), count);
+  game_cr_slide(game, i, OPT_X[pick], OPT_Y[pick], Math.sign(OPT_X[pick] - place.cr_x[i]));
+}

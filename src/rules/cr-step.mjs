@@ -1,0 +1,78 @@
+// One step of a wild creature, shared by the rules that move it: its routine and its idle wander (rules/creatures.mjs), its flight and its
+// approach (rules/flight.mjs, rules/notice.mjs). The tile it may stand on is the reference's canStand; the greedy step toward a tile is
+// stepToward. Writes only through state/ (game_cr_move, game_cr_held).
+import { HELD_GREEDY, TILE_KEY } from '../data/creatures.mjs';
+import { game_here } from '../state/game.mjs';
+import { dice_draw_isiii } from './dice.mjs';
+import { sites_rim_refuses } from './sites.mjs';
+import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
+import { game_cr_move, game_cr_held } from '../state/creature.mjs';
+
+export const DX = [0, 0, -1, 1];     // up, down, left, right
+export const DY = [-1, 1, 0, 0];
+
+// The reference's canStand for a creature at place `self` (-1 for none yet): the tile is in the place, not blocked, no set piece, no
+// creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is crossed from where it is.
+export function cr_can_stand(game, level, self, x, y) {
+  const place = game_here(game);
+  if (!stand_ground(level, x, y)) return 0;
+  if (self >= 0 && sites_rim_refuses(level, place.cr_x[self], place.cr_y[self], x, y)) return 0;
+  return stand_on(game, level, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+}
+
+export function cr_manhattan(ax, ay, bx, by) {
+  return Math.abs(ax - bx) + Math.abs(ay - by);
+}
+
+// The direction (0 up, 1 down, 2 left, 3 right) of the neighbour of creature i that is nearest the target tile (y * TILE_KEY + x) and that
+// it can stand on, the directions tried from `first` round; -1 when none is nearer than where it stands.
+function nearer_tile(game, level, i, target, first) {
+  const place = game_here(game);
+  const tx = target % TILE_KEY;
+  const ty = (target / TILE_KEY) | 0;
+  let best = -1;
+  let best_dist = cr_manhattan(place.cr_x[i], place.cr_y[i], tx, ty);
+  for (let k = 0; k < 4; k++) {
+    const dir = (k + first) % 4;
+    const x = place.cr_x[i] + DX[dir];
+    const y = place.cr_y[i] + DY[dir];
+    if (cr_manhattan(x, y, tx, ty) < best_dist && cr_can_stand(game, level, i, x, y)) {
+      best_dist = cr_manhattan(x, y, tx, ty);
+      best = dir;
+    }
+  }
+  return best;
+}
+
+// The direction of the sidestep when no neighbour is nearer: the first, from `first` round, that is at most one tile further and that it
+// can stand on, but not the tile it just left unless it has waited long enough; -1 when none is.
+function side_tile(game, level, i, target, first) {
+  const place = game_here(game);
+  const tx = target % TILE_KEY;
+  const ty = (target / TILE_KEY) | 0;
+  const here = cr_manhattan(place.cr_x[i], place.cr_y[i], tx, ty);
+  for (let k = 0; k < 4; k++) {
+    const dir = (k + first) % 4;
+    const x = place.cr_x[i] + DX[dir];
+    const y = place.cr_y[i] + DY[dir];
+    const back = place.cr_px[i] === x && place.cr_py[i] === y;   // the tile it left last
+    const free = !back || place.cr_held[i] >= HELD_GREEDY;
+    if (cr_manhattan(x, y, tx, ty) <= here + 1 && cr_can_stand(game, level, i, x, y) && free) return dir;
+  }
+  return -1;
+}
+
+// A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way,
+// never onto the tile just left until three waits have passed.
+export function cr_step_toward(game, level, i, tx, ty) {
+  const place = game_here(game);
+  const first = dice_draw_isiii(level.cw.seed, 'st', place.cr_id[i], game.acts, 0) % 4;
+  const target = ty * TILE_KEY + tx;
+  let dir = nearer_tile(game, level, i, target, first);
+  if (dir < 0) dir = side_tile(game, level, i, target, first);
+  if (dir < 0) {
+    game_cr_held(game, i, place.cr_held[i] + 1);
+    return;
+  }
+  game_cr_move(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+}

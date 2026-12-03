@@ -60,6 +60,11 @@ export function ease_env_fill(g, lv, rt_part) {
   ENV.fog = out === 1 && weather_in_bank(g.weather, g.acts, g.cell) !== 0 ? 1 : 0;
 }
 
+// 1 when the place is under a fog bank, as ease_env_fill left it this action (the creatures that notice by their kind's range read it too).
+export function ease_in_fog() {
+  return ENV.fog;
+}
+
 function tile_at(x, y) {
   return x < 0 || y < 0 || x >= ENV.w || y >= ENV.h ? -1 : ENV.tiles[y * ENV.w + x];
 }

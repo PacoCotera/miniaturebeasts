@@ -17,7 +17,7 @@ import { stand_on, stand_ground, STAND_LOIKA } from './stand.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 
 // What a wait does is no step of his: the creatures hear nothing of him.
-const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0 };
+const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, reach: 0, waiting: 1 };   // a wait: nobody stirs
 const MARK = { days: 0, part: 0 };
 
 // The creatures in sight before the wait, by their id: where each stood.

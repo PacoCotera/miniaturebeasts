@@ -1,0 +1,60 @@
+// A creature's flight (the reference's hideOrFlee and creatureTick's `flee` branch, index.html f901589 :3606-3609, :3585-3593, :3723): it
+// runs its kind's own distance (data/species.mjs SP_FLEE, a run covers one tile more), two tiles an action at most, and then stops and
+// watches. Each step goes to the neighbour that is further from him, by the larger of the two differences first and the walking distance
+// second, and never leaves the view round him. Writes only through state/ (game_cr_*).
+// Not here, later: a Tuikis's dive into a hole near by (the level does not tell a hole from the cave's other pieces yet), and the hide.
+import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
+import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
+import { SP_FLEE } from '../data/species.mjs';
+import { game_here } from '../state/game.mjs';
+import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature.mjs';
+import { cheb } from './cheb.mjs';
+import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+
+// The creature runs: the row's distance and the actions it takes to cover it, two tiles at a time.
+export function flight_start(game, i) {
+  const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
+  game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
+  game_cr_flight(game, i, run);
+}
+
+// How far from him: the larger difference counts ten times the walking distance, so a step that grows either is told apart.
+function away_key(x, y, hx, hy) {
+  return cheb(x, y, hx, hy) * 10 + cr_manhattan(x, y, hx, hy);
+}
+
+// One step to the neighbour further from him that it can stand on and that is still in his view; the first of four in the order up, down,
+// left, right that is the furthest. Returns 0 when there is none.
+function step_away(game, level, i) {
+  const place = game_here(game);
+  let best = away_key(place.cr_x[i], place.cr_y[i], game.x, game.y);
+  let dir = -1;
+  for (let k = 0; k < 4; k++) {
+    const x = place.cr_x[i] + DX[k];
+    const y = place.cr_y[i] + DY[k];
+    if (Math.abs(x - game.x) > WINDOW_X || Math.abs(y - game.y) > WINDOW_Y) continue;
+    const key = away_key(x, y, game.x, game.y);
+    if (key > best && cr_can_stand(game, level, i, x, y)) { best = key; dir = k; }
+  }
+  if (dir < 0) return 0;
+  game_cr_slide(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+  return 1;
+}
+
+// How many tiles this action runs: two at most, as many as it has left; a creature from an older save that has no count runs two while it
+// has two actions to go, else one.
+function tiles_this_action(place, i) {
+  const left = place.cr_fl[i];
+  if (left === NO_FLIGHT) return place.cr_t[i] >= 2 ? FLEE_PACE : 1;
+  return Math.min(FLEE_PACE, left);
+}
+
+// One action of a creature that flees: up to two steps away from him; when its time is up it stops and watches.
+export function flight_act(game, level, i) {
+  const place = game_here(game);
+  const tiles = tiles_this_action(place, i);
+  for (let k = 0; k < tiles; k++) if (step_away(game, level, i) === 0) break;
+  if (place.cr_fl[i] !== NO_FLIGHT) game_cr_flight(game, i, place.cr_fl[i] - tiles);
+  if (place.cr_t[i] <= 1) game_cr_state(game, i, ST_WATCH, WATCH_T);
+  else game_cr_state(game, i, ST_FLEE, place.cr_t[i] - 1);
+}

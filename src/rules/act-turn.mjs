@@ -21,7 +21,8 @@ export function act_mark(game, mark) {
 // An act that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that
 // is due lands, the creatures turn, a new warned strike may be drawn, the stray is rolled for the next action, the Probe goes dark, and
 // last the clock: crossing into night closes the sleepers.
-// step: what his action was, for the creatures' hearing (rules/ease.mjs). places: the places he may walk to (null: the one place alone).
+// step: what his action was, for the creatures (rules/ease.mjs, rules/notice.mjs): his step and its gait, his Call's reach, a wait.
+// places: the places he may walk to (null: the one place alone).
 // The turn is written on the game (game.turn_acts) so an act that already turned the place is not turned again by the press.
 export function act_turn(game, lv, places, step, mark) {
   game_turn_mark(game);
@@ -29,7 +30,7 @@ export function act_turn(game, lv, places, step, mark) {
   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again,
   // before the strike and the creatures (the count and the bank are set by day_spend already)
   if (lv.ground !== GROUND_CAVE) cups_fog(game, lv);
-  strike_land_place(game, lv);
+  step.strike = strike_land_place(game, lv);
   if (lv.cw) {
     creatures_tick(game, lv, day_turned, step);
     if (places !== null) feed_name_sight(game, places.realm);   // a Loika in sight after her step is named

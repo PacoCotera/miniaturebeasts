@@ -36,4 +36,5 @@ export function call_press(g, lv) {
   else if (pl.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
   game_emit(g, EV_CALLED, lifted, left);
   day_spend(g, lv, COST_CALL);
+  return reach;   // the creatures within it are startled, by the reach as the Call was made (the light spent may carry the clock to night)
 }

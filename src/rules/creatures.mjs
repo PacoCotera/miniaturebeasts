@@ -4,7 +4,8 @@
 // routine kind with no haunt to go to, takes the idle step of creatureTick's last branch: a random step by its row's SP_WANDER_BELOW.
 // Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her
 // sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
-// before her habit. Who stands where when a place is made is rules/spawn.mjs. Not here, later steps': the notice, flight, seek, shelter,
+// before her habit. The notice, the alert, the flight and the approach are rules/notice.mjs and rules/flight.mjs; the small idle step is
+// rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. Not here, later steps': the dive, the seek, shelter,
 // settle and moment rules of the other kinds, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE,
@@ -15,22 +16,25 @@ import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species
 import { game_here } from '../state/game.mjs';
 import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
-import { sites_field, sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground, stand_haunt_free, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
+import { sites_field } from './sites.mjs';
+import { stand_haunt_free } from './stand.mjs';
+import { DX, DY, cr_can_stand, cr_step_toward } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
+import { stir_step } from './stir.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go } from '../state/creature.mjs';
 import { day_part } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
-const DX = [0, 0, -1, 1];     // up, down, left, right
-const DY = [-1, 1, 0, 0];
 
 // Scratch, fixed as C statics would be: her doings while she is sent, and the record haunts_stand hands to stand_haunt_free.
 const DOINGS = doings_new();
 const FREE_CTX = { g: null, lv: null, self: -1 };
-const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // an action that was no step of his: a Call, a take, a wait
+// An action that was no step of his: a take
+const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0 };
+const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
 
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
 // reference's routinePart; its placement at arrival reads the clock's part).
@@ -42,15 +46,6 @@ export function creatures_rt_part(spent, late_dusk) {
   if (part === PART_AFTERNOON) return RT_AFTERNOON;
   if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
   return RT_NIGHT;
-}
-
-// ---------- who stands where ----------
-// The reference's canStand for a Loika at place `self` (-1 for none yet): the tile is in the place, not blocked, no set piece, no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line is crossed from where she is.
-function can_stand(g, lv, self, x, y) {
-  const pl = game_here(g);
-  if (!stand_ground(lv, x, y)) return 0;
-  if (self >= 0 && sites_rim_refuses(lv, pl.cr_x[self], pl.cr_y[self], x, y)) return 0;
-  return stand_on(g, lv, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
 function doings_of(g, i, d) {
@@ -86,44 +81,6 @@ function field_for(cw, lv, tx, ty) {
   return cw.field[k];
 }
 
-function manhattan(ax, ay, bx, by) {
-  return Math.abs(ax - bx) + Math.abs(ay - by);
-}
-
-function take_step(g, i, x, y, dx) {
-  game_cr_move(g, i, x, y, dx);
-}
-
-// A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way,
-// never onto the tile just left until three waits have passed.
-function step_toward(g, lv, i, tx, ty) {
-  const pl = game_here(g);
-  const here = manhattan(pl.cr_x[i], pl.cr_y[i], tx, ty);
-  const r = dice_draw_isiii(lv.cw.seed, 'st', pl.cr_id[i], g.acts, 0) % 4;
-  let bx = -1;
-  let by = -1;
-  let bdx = 0;
-  let bd = here;
-  for (let k = 0; k < 4; k++) {
-    const d = (k + r) % 4;
-    const x = pl.cr_x[i] + DX[d];
-    const y = pl.cr_y[i] + DY[d];
-    const dist = manhattan(x, y, tx, ty);
-    if (dist < bd && can_stand(g, lv, i, x, y)) { bd = dist; bx = x; by = y; bdx = DX[d]; }
-  }
-  for (let k = 0; k < 4 && bx < 0; k++) {
-    const d = (k + r) % 4;
-    const x = pl.cr_x[i] + DX[d];
-    const y = pl.cr_y[i] + DY[d];
-    const back = pl.cr_px[i] === x && pl.cr_py[i] === y;   // the tile she left last
-    if (manhattan(x, y, tx, ty) <= here + 1 && can_stand(g, lv, i, x, y) && (!back || pl.cr_held[i] >= HELD_GREEDY)) {
-      bx = x; by = y; bdx = DX[d];
-    }
-  }
-  if (bx < 0) { game_cr_held(g, i, pl.cr_held[i] + 1); return; }
-  take_step(g, i, bx, by, bdx);
-}
-
 // The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
 function path_next(g, lv, i, f) {
   const pl = game_here(g);
@@ -137,7 +94,7 @@ function path_next(g, lv, i, f) {
       const y = pl.cr_y[i] + DY[k];
       if (x < 0 || y < 0 || x >= w || y >= lv.grid.h) continue;
       const v = f[y * w + x];
-      if (v >= 0 && v < bd && can_stand(g, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
+      if (v >= 0 && v < bd && cr_can_stand(g, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
     }
   }
   return best;
@@ -153,7 +110,7 @@ function path_step_toward(g, lv, i, tx, ty, n) {
     if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
     const d = field_for(cw, lv, tx, ty);
     const here = d[pl.cr_y[i] * w + pl.cr_x[i]];
-    if (here < 0) { step_toward(g, lv, i, tx, ty); continue; }
+    if (here < 0) { cr_step_toward(g, lv, i, tx, ty); continue; }
     cw.shut.fill(0);
     for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * w + pl.cr_x[j]] = 1;
     cw.shut[g.y * w + g.x] = 1;
@@ -170,10 +127,10 @@ function path_step_toward(g, lv, i, tx, ty, n) {
     const best = path_next(g, lv, i, f);
     if (best < 0) {
       game_cr_held(g, i, pl.cr_held[i] + 1);
-      if (pl.cr_held[i] >= HELD_GREEDY) step_toward(g, lv, i, tx, ty);
+      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(g, lv, i, tx, ty);
       return;
     }
-    take_step(g, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
+    game_cr_move(g, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
   }
 }
 
@@ -192,10 +149,10 @@ function creature_action_taken(g, lv, i, rt, turned) {
 }
 
 // She hears his action first (the reference's easeLoika, before her habit); a hiding one hears nothing.
-function creature_hears(g, i, rt, turned, step) {
-  const pl = game_here(g);
-  if (pl.cr_hide[i] !== 0) return;
-  ease_step(g, i, step, habit_asleep(g, i, rt, turned), g.night.fed[pl.cr_id[i]]);
+function creature_hears(game, i, rt, turned, step) {
+  const place = game_here(game);
+  if (place.cr_hide[i] !== 0) return;
+  notice_heard(game, i, ease_step(game, i, step, habit_asleep(game, i, rt, turned), game.night.fed[place.cr_id[i]]));
 }
 
 // The idle step (the reference's stepRandom behind creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and
@@ -210,19 +167,16 @@ function creature_wander(game, level, i) {
     const dir = (first + k) % 4;
     const x = place.cr_x[i] + DX[dir];
     const y = place.cr_y[i] + DY[dir];
-    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && can_stand(game, level, i, x, y)) {
-      take_step(game, i, x, y, DX[dir]);
+    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && cr_can_stand(game, level, i, x, y)) {
+      game_cr_move(game, i, x, y, DX[dir]);
       return;
     }
   }
 }
 
-// One action of a creature that keeps a routine: she hears his action, her habit may take hers, else she goes toward the haunt of the part
-// of day it now is.
+// The action of a creature that keeps a routine and has nothing else to do: she goes toward the haunt of the part of day it now is.
 function creature_routine(game, level, i, rt, step) {
   const place = game_here(game);
-  creature_hears(game, i, rt, step.turned, step);
-  if (creature_action_taken(game, level, i, rt, step.turned)) return;
   ease_gone_step(game, i, ease_part(game, step.turned));
   if (place.cr_go_part[i] !== rt) game_cr_go(game, i, rt, routine_spot(game, level, level.cw, i, rt));
   const target = place.cr_go_tile[i];
@@ -235,16 +189,36 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
-// Every action that spends light moves the world a turn: each creature takes its step, a routine kind by its routine, any other by the idle
-// step. Called after the clock has moved. `turned` is 1 when this action's light ended the day: the creatures take their turn in the night
-// that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
+// One action of one creature (the reference's creatureTick, in its order): a creature that keeps a routine hears his action and its habit
+// may take hers; then the strike, his Call and his step meet it (rules/notice.mjs), and the state it is in may take the action; else it
+// goes about its own: a routine kind by its haunts, any other by the idle step. A hiding creature does none of it.
+function creature_act(game, level, i, rt, step) {
+  const routine = (SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0;
+  if (routine) {
+    creature_hears(game, i, rt, step.turned, step);
+    if (creature_action_taken(game, level, i, rt, step.turned)) return;
+  }
+  if (game_here(game).cr_hide[i] !== 0 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (routine) creature_routine(game, level, i, rt, step);
+  else creature_wander(game, level, i);
+}
+
+// The creature's turn, and then, for a kind that keeps no routine, the small step it may take if it did not move.
+function creature_turn(game, level, i, rt, step) {
+  const place = game_here(game);
+  const from = place.cr_y[i] * TILE_KEY + place.cr_x[i];
+  creature_act(game, level, i, rt, step);
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) stir_step(game, level, i, from, WORLD);
+}
+
+// Every action that spends light moves the world a turn: each creature takes its step. Called after the clock has moved. `turned` is 1 when
+// this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the
+// reference runs the night's passing after the creatures' turn).
 export function creatures_tick(g, lv, turned, step = NO_STEP) {
   const pl = game_here(g);
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
   step.turned = turned;
   ease_env_fill(g, lv, ease_part(g, turned));
-  for (let i = 0; i < pl.cr_n; i++) {
-    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(g, lv, i, rt, step);
-    else creature_wander(g, lv, i);
-  }
+  notice_world(g, step, WORLD);
+  for (let i = 0; i < pl.cr_n; i++) creature_turn(g, lv, i, rt, step);
 }

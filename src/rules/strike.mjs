@@ -13,6 +13,7 @@
 // state/; marks through weather_mark, the lit cell through game_map_reveal.
 import { MAP_W, MAP_H, PLACE_RECS } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import {
   STRAY_PEAK, STRAY_RAIN, SAFE_AFTER_HIT, STRAY_LEVEL_MIN, FIRST_EXP_HITS, MAP_SHARE, PLACE_SHARE, PLACE_STONE_SHARE, PLACE_STONE_RANGE,
   PLACE_TRIES, PLACE_TRY_SPAN, PLACE_TRY_FROM, PLACE_TRY_MIN, STONE_CHARGE_PEAK, STONE_CHARGE_RAIN, STONE_LIFT_R, SCOPE_MAP, SCOPE_PLACE,
@@ -141,9 +142,10 @@ function stone_at(lv, x, y) {
 
 // A place's warned strike that is due lands (:3367-3375): the pass is warned; a stone on its tile not struck before on this expedition
 // takes the charge max(what it holds, 3 at the peak else 2) and, if its tile
-// was veiled, the 3 x 3 round it lifts (:1458); the place's cell is marked.
+// was veiled, the 3 x 3 round it lifts (:1458); the place's cell is marked. Returns the tile it landed on (y * TILE_KEY + x), -1 when none
+// was due: the creatures near it are startled.
 export function strike_land_place(g, lv) {
-  if (place_due(g) === 0) return;
+  if (place_due(g) === 0) return -1;
   const s = g.strike;
   const p = game_here(g).piece;
   const x = s.ps_x[g.cell];
@@ -160,6 +162,7 @@ export function strike_land_place(g, lv) {
     if (lv.ground !== GROUND_CAVE && seen_is_seen(g, lv, x, y) === 0) seen_square_lift(g, lv, x, y, STONE_LIFT_R);
   }
   weather_mark(g.weather, g.cell);
+  return y * TILE_KEY + x;
 }
 
 // Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks.
