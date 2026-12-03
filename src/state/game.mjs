@@ -2,7 +2,7 @@
 // message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to the record. Rules ask through the queries and change it
-// through the setters. game_new puts the record together from its sub-records, in the order the fields were always listed.
+// through the setters. game_new spreads five makers, each named for what it holds (the records, the press, the day, the expedition, the lead): one literal would pass 60 lines.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
@@ -21,7 +21,7 @@ import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
 
-// The parts that have their own module, each with its writers there.
+// The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
   return {
     once: once_new(),             // the one-time lines, signs and hints spent, in the order spent (state/once.mjs holds its writers)
@@ -39,15 +39,6 @@ function parts_new() {
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
     world: null,                  // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from it. Null in a game made without one.
-  };
-}
-
-// The expedition's counters.
-function counts_new() {
-  return {
-    exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
-    moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
-    pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
     book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
     // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
@@ -98,9 +89,12 @@ function day_new() {
   };
 }
 
-// Set out, the map, crossing into the next place: which place the explorer is in. What each place keeps is g.place (state/place.mjs).
-function map_new() {
+// The expedition: its number and counters, which place the explorer is in, the map and the reach. What each place keeps is g.place (state/place.mjs).
+function expedition_new() {
   return {
+    exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
+    moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
+    pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
     phase: PHASE_START,           // writer: game_set_phase
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
@@ -125,7 +119,7 @@ export function game_set_world(g, w) {
 }
 
 export function game_new() {
-  return { ...parts_new(), ...counts_new(), ...press_new(), ...day_new(), ...map_new(), ...lead_new() };
+  return { ...parts_new(), ...press_new(), ...day_new(), ...expedition_new(), ...lead_new() };
 }
 
 // The record of the place he stands in: g.place[g.slot], or the "no place" record (the last) before he is in one.
