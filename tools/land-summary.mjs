@@ -15,7 +15,8 @@ let missing = 0;
 for (const seed of SET_SEEDS) {
   let st;
   try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (e) { missing += 1; console.error('seed ' + seed + ' has no stats.json'); continue; }
-  const files = readdirSync(join(dir, String(seed), 'places')).sort();
+  // the .json of places/ only: the summary names the land the baker made; the .bin beside them are the bridge's (tools/place-pack.mjs)
+  const files = readdirSync(join(dir, String(seed), 'places')).filter((f) => f.endsWith('.json')).sort();
   let folder = 0;
   for (const f of files) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', f))); folder += 1; }
   for (const f of ['realm.json', 'creatures.json', 'stones.json', 'map.bin']) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), f))); }
