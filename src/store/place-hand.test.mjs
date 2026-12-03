@@ -5,7 +5,7 @@
 import { place_new } from './place.mjs';
 import { APRON, FEAT_MAX } from '../data/walk.mjs';
 import { GROUND_MEADOW } from '../data/hold.mjs';
-import { PLACE_FIT_MAX } from '../data/place-file.mjs';
+import { PLACE_FIT_MAX, PLACE_AREA_MAX } from '../data/place-file.mjs';
 
 // Room for the pieces, the find slots, the pod slots and the openings of one fit: what a fit's list of pieces holds. A test adds to a list
 // and the largest of them adds a few, so no list is made longer than the pieces' own.
@@ -91,4 +91,17 @@ export function place_hand_fit(p) {
   fit_room(p.fit[n]);
   p.fit_n += 1;
   return n;
+}
+
+// A spawn area of w x h tiles at x, y for the kind `kind` (a number of the species table), at the end of the place's list. Returns its
+// place, or -1 when the place holds the most areas.
+export function place_hand_area(p, x, y, w, h, kind) {
+  const s = p.area_n;
+  if (s >= PLACE_AREA_MAX) return -1;
+  for (const [name, value] of [['area_x', x], ['area_y', y], ['area_w', w], ['area_h', h], ['area_kind', kind]]) {
+    if (p[name].length === 0) p[name] = new Uint8Array(PLACE_AREA_MAX);
+    p[name][s] = value;
+  }
+  p.area_n += 1;
+  return s;
 }
