@@ -33,7 +33,7 @@ function step_end(g) {
   STEP.gait = g.gait;
 }
 
-export function press_action(g, lv, action, w = null, names = null) {   // w: the places he may walk to; the check button's lead and the way back read it (null: the one place alone, whose names come from the realm record `names`)
+export function press_action(g, lv, action, w = null) {   // w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read it (null: the one place alone)
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
@@ -44,7 +44,7 @@ export function press_action(g, lv, action, w = null, names = null) {   // w: th
   notes_begin(g);
   action_run(g, lv, action, w);
   step_end(g);
-  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, names, part_before);
+  if (g.spent !== spent_before || g.days !== days_before) act_turn(g, lv, g.days !== days_before ? 1 : 0, w, part_before);
   if (g.presses !== before) notes_end(g);
 }
 
@@ -62,12 +62,12 @@ function action_run(g, lv, action, w) {
 // An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that is due lands, the creatures turn, a new warned strike may be drawn,
 // the stray is rolled for the next action, the Probe goes dark, and last the clock: crossing into night closes the sleepers.
 // `night` 1 when the day turned.
-function act_turn(g, lv, night, w, names, part_before) {
+function act_turn(g, lv, night, w, part_before) {
   if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again, before the strike and the creatures (the count and the bank are set by day_spend already)
   strike_land_place(g, lv);
   if (lv.cw) {
     creatures_tick(g, lv, night, STEP);
-    if (w !== null || names !== null) feed_name_sight(g, w !== null ? w.realm : names);   // a Loika in sight after her step is named
+    if (w !== null) feed_name_sight(g, w.realm);   // a Loika in sight after her step is named
   }
   if (night) night_sleep_clear(g.night);   // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does not start again in the night that ends
   stones_act(g, lv);   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn

@@ -192,7 +192,8 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
       const fed_before = g.night.fed_n;
       // her bedding-down habit holds her still in the reference; habits are a later step's: the creatures' turn leaves her
       for (const id of habit) g.night.eat[id] = 1;
-      press_action(g, lv, keys_action(KEYS[s.key]), null, R);
+      press_action(g, lv, keys_action(KEYS[s.key]));
+      feed_name_sight(g, R);   // a Loika in sight after her step is named, as the walk does after each action
       for (const id of habit) g.night.eat[id] = 0;
       habit = s.cr.filter((c) => c.st === 'hab').map((c) => c.id);
       const at = `${name} press ${n + 1} (${s.key})`;

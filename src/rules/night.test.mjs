@@ -220,7 +220,7 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   creatures_enter(g, lv);
   for (let k = 0; k < game_here(g).cr_n; k++) assert.notEqual(game_here(g).cr_id[k], id);
   assert.equal(finds_action(g, lv), CHECK_STILL);
-  press_action(g, lv, ACT_CONFIRM, null, R);
+  press_action(g, lv, ACT_CONFIRM);
 });
 
 test('a fed Loika who has no name is not closed at nightfall and not counted as fed; named, she is', () => {
