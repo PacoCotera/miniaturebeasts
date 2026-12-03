@@ -213,6 +213,8 @@ Asked for and not queued, each needing a number when it is: the Call's lead kept
 
 Each map step adds only the fields it writes, so no field waits for its writer.
 
+The job that takes 16 first fixes the last row of `STEPS` in `store/save/migrate.mjs`: it is keyed by `SAVE_FORMAT`, not by 15, so a format-15 record would run `migrate_14_to_15` again (`runs/rewrite-save-review-1/final.md`).
+
 **What a converter fills** (proposal 4.2):
 
 | Field | From a record of the format before | From an old save of the reference |
