@@ -22,7 +22,7 @@ import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap, type_clip } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
-import { tabs_show, tabs_hide, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
+import { tabs_show, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
 
 export const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
 export const LOG_BACK = 1;      // ← : the way it was opened from
@@ -30,7 +30,6 @@ export const LOG_CASE = 2;      // ▶ : the next page, the Case
 export const LOG_HER = 3;       // ✓ on an entry about a wild one met: her page (log_her names her)
 
 const INK = 1;
-const NIGHT = 2;
 const PAPER = 9;
 const SAND = 10;
 const CLAY = 11;

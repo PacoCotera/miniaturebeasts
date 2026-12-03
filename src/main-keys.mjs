@@ -5,7 +5,7 @@ import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP }
 import { game_msg_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
-import { end_seals, end_far, end_run } from './rules/end.mjs';
+import { end_far, end_run } from './rules/end.mjs';
 import { cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG } from './ui/cargo.mjs';
 import { log_is_open, log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
 import { menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_back, menu_her } from './ui/menu.mjs';
@@ -13,6 +13,7 @@ import { map_is_open, map_open, map_key } from './ui/map.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_is_open, faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
+import { end_seals } from './state/read-end.mjs';
 
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
 // from it the message says where the start lies and the menu stays open.

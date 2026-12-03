@@ -2,7 +2,10 @@
 // Pure: no storage, no clock (`now` is handed in), no throw. The answer is { err, record, dropped }: err is a SAVE_* code, record is null unless it is SAVE_OK, and dropped is a list of
 // { field, count, step, why, listed } (scan.mjs): each field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and never
 // written back in the old shape (plan part (a)).
-import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, ENTERED_MAX, LIVE_CR_MAX, FRUIT_MAX, AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT } from '../data/save-limits.mjs';
+import {
+  SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, ENTERED_MAX, FRUIT_MAX,
+  AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT,
+} from '../data/save-limits.mjs';
 import { chain_run } from './chain.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';

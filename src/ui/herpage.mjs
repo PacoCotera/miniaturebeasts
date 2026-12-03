@@ -26,7 +26,6 @@ import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
 const TITLE_Y = 9;
 const PART_RIGHT = 404;
-const PART_PIC = 14;
 const KIND_ROOM = 430;
 const KIND_ROOM_MANY = 340;
 const POD_DOT = 14;

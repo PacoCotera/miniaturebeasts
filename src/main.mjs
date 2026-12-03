@@ -44,7 +44,6 @@ import { menu_build, menu_is_open, menu_show, menu_hide } from './ui/menu.mjs';
 import { faces_load, faces_build, faces_is_open, faces_show } from './main-faces.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { end_build, end_case_show, end_case_hide, end_tally_running, sealed_show, sealed_hide } from './ui/end.mjs';
-import { end_can_send } from './rules/end.mjs';
 import { PHASE_SEALED } from './data/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
@@ -56,9 +55,8 @@ import { peek_new, peek_fill } from './rules/peek.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import {
-  platform_load, platform_view, platform_image, platform_screen, platform_keys, platform_frames,
-  platform_now, platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
-  platform_arrow_held, platform_random,
+  platform_load, platform_view, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
+  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random,
 } from './platform/browser.mjs';
 import {
   APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
@@ -69,6 +67,7 @@ import { panview_draw } from './render/panview.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait,
 } from './main-fx.mjs';   // effects and sounds
+import { end_can_send } from './state/read-end.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';

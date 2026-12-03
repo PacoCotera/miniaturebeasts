@@ -3,7 +3,7 @@
 // shows more than the rule), then dithered per pixel on the 4 x 4 ordered matrix: where the mask says far a pixel takes the "dark" light
 // table, or the night colour on a quarter of the matrix. Whole numbers only. Writes palette numbers into the view picture; no LVGL call.
 // The dither of an eighth is a table read from baked/veil-cover.bin (render/veil-cover.mjs makes it for the baker).
-import { VIEW_W, VIEW_H, TILE, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { EIGHTH, COVER_BYTES, NB_X, NB_Y } from './veil-cover.mjs';
 import { storm_wobble, band_hit, fog_hit } from './weather.mjs';
 
