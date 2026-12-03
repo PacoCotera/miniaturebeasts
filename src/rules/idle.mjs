@@ -201,11 +201,11 @@ export function idle_way(check) {
 }
 
 // Keep still: one wait (rules/wait.mjs).
-function idle_still(g, lv, w) {
+function idle_still(g, lv, places) {
   game_events_clear(g);
   game_msg_clear(g);
   game_count_press(g);
-  wait_light(g, lv, w);
+  wait_light(g, lv, places);
 }
 
 // Turning to face a thing: only his facing changes; no light is spent, and the box is cleared as after any act.
@@ -217,8 +217,8 @@ function idle_face(g) {
 }
 
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
-export function idle_confirm(g, lv, action, w = null) {
-  if (action === CHECK_STILL) idle_still(g, lv, w);
+export function idle_confirm(g, lv, action, places = null) {
+  if (action === CHECK_STILL) idle_still(g, lv, places);
   else if (
     action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
       action === CHECK_TURN || action === CHECK_WAY_BACK

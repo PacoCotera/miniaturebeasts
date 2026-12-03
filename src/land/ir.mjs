@@ -2,14 +2,15 @@
 // seaIR): what the bake and the layout read of a cell, from the seed alone. It is made of the earlier jobs' records, each in its place:
 // the cell's terrain with its apron (cell.mjs) or a sea cell's (sea.mjs), the decor's lists placed and sorted (ir-decor.mjs), what the cell
 // holds (hold.mjs), the tone (tone.mjs), and the heart's patches laid on copies of the terrain, the top and the tone (here).
-//   land_ir_new(D, S, Sea, rules)   the record O, made once a process: D the decor of the seed (decor.mjs), S the hold's record
+//   land_ir_new(decor, hold, Sea, rules)   the record, made once a process: decor the decor of the seed (decor.mjs), hold the hold's record
 //                                   (land_hold_new), Sea the sea record (land_sea_new); rules { decor, tone, terrains }: the decor's rules
 //                                   (decor_rules, the one land_decor_make is given: its words are the props' kinds), map-rules.json's
 //                                   `tone` and terrain.json (the value of each patch's ground)
-//   land_ir(C, X, Y, v, O)          the IR of the cell (X, Y) of the seed the context C holds, at the kind version v, into O; answers O
-// O is valid until the next land_ir: the hold's lists (finds, signs, spawns, the plan's pieces) stay in S, which O points to. The words and
-// the reference's object are ir-words.mjs.
-// The record O, key by key:
+//   land_ir(context, cell_x, cell_y, version, record)   the IR of the cell (cell_x, cell_y) of the seed the context holds, at the kind
+//                                   version, into the record; answers the record
+// The record is valid until the next land_ir: the hold's lists (finds, signs, spawns, the plan's pieces) stay in the hold, which the record
+// points to. The words and the reference's object are ir-words.mjs.
+// The record, key by key (D, S, K, L, Tn are the decor, hold, kinds, lists and tone working record):
 //   seed, X, Y, v, sea   the seed and the cell; sea is 1 for a wide-water cell, which holds nothing but its ground
 //   x0, y0, w, h    the IR's own corner in the world's tiles and its size (a cell and one tile of apron: 26 x 30)
 //   terrain, top, tone   w x h bytes; top is the ground under each raised tile and has_top says it holds a ground other than grass
@@ -33,16 +34,17 @@ function patch_values(terrains) {
   return out;
 }
 
-export function land_ir_new(D, S, Sea, rules) {
-  const L = ir_lists_new();
+export function land_ir_new(decor, hold, Sea, rules) {
+  const lists = ir_lists_new();
   return {
-    D, S, Sea, K: ir_kinds_new(rules.decor), L, Tn: land_tone_new(rules.tone, CELL_W * CELL_H), patch_value: patch_values(rules.terrains),
+    D: decor, S: hold, Sea, K: ir_kinds_new(rules.decor), L: lists, Tn: land_tone_new(rules.tone, CELL_W * CELL_H),
+    patch_value: patch_values(rules.terrains),
     seed: -1, X: 0, Y: 0, v: 0, sea: 0, x0: 0, y0: 0, w: CELL_W, h: CELL_H,
     terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H), tone: new Uint8Array(CELL_W * CELL_H), has_top: 0,
     has_land: 0, land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
-    props: L.props, decals: L.decals, reeds: L.reeds, wayups: ir_rects_new(IR_LIST_CAP), falls: ir_rects_new(IR_LIST_CAP),
+    props: lists.props, decals: lists.decals, reeds: lists.reeds, wayups: ir_rects_new(IR_LIST_CAP), falls: ir_rects_new(IR_LIST_CAP),
     banks: ir_rects_new(IR_LIST_CAP),
-    hold_in: { X: 0, Y: 0, v: 0, x0: 0, y0: 0, w: 0, h: 0, terrain: null, way: null, props: L.wprops, reeds: L.reeds },
+    hold_in: { X: 0, Y: 0, v: 0, x0: 0, y0: 0, w: 0, h: 0, terrain: null, way: null, props: lists.wprops, reeds: lists.reeds },
   };
 }
 
@@ -57,142 +59,144 @@ function rects_take(dst, src, x0, y0) {
   }
 }
 
-function rects_clear(O) {
-  O.wayups.n = 0;
-  O.falls.n = 0;
-  O.banks.n = 0;
-  O.reeds.n = 0;
+function rects_clear(record) {
+  record.wayups.n = 0;
+  record.falls.n = 0;
+  record.banks.n = 0;
+  record.reeds.n = 0;
 }
 
 // The cell record's terrain, top, land and lists, copied: the record is valid only until the next land_cell.
-function cell_take(O, c) {
-  O.x0 = c.x0;
-  O.y0 = c.y0;
-  O.w = c.w;
-  O.h = c.h;
-  O.terrain.set(c.terrain);
-  O.top.set(c.top);
-  O.land.raised.set(c.land.raised);
-  O.has_land = 1;
-  rects_take(O.wayups, c.wayups, c.x0, c.y0);
-  rects_take(O.falls, c.falls, c.x0, c.y0);
-  rects_take(O.banks, c.banks, c.x0, c.y0);
+function cell_take(record, cell) {
+  record.x0 = cell.x0;
+  record.y0 = cell.y0;
+  record.w = cell.w;
+  record.h = cell.h;
+  record.terrain.set(cell.terrain);
+  record.top.set(cell.top);
+  record.land.raised.set(cell.land.raised);
+  record.has_land = 1;
+  rects_take(record.wayups, cell.wayups, cell.x0, cell.y0);
+  rects_take(record.falls, cell.falls, cell.x0, cell.y0);
+  rects_take(record.banks, cell.banks, cell.x0, cell.y0);
 }
 
-function hold_input(O) {
-  const a = O.hold_in;
-  a.X = O.X;
-  a.Y = O.Y;
-  a.v = O.v;
-  a.x0 = O.x0;
-  a.y0 = O.y0;
-  a.w = O.w;
-  a.h = O.h;
-  a.terrain = O.terrain;
-  a.way = O.wayups;
-  return a;
+function hold_input(record) {
+  const input = record.hold_in;
+  input.X = record.X;
+  input.Y = record.Y;
+  input.v = record.v;
+  input.x0 = record.x0;
+  input.y0 = record.y0;
+  input.w = record.w;
+  input.h = record.h;
+  input.terrain = record.terrain;
+  input.way = record.wayups;
+  return input;
 }
 
 // The set pieces' walls the hold chose, as props at their tiles (a cell with no content chose none: the record keeps the last cell's).
-function set_props(O) {
-  const S = O.S;
-  const at = O.L.at;
-  if (S.has_content === 0) return;
+function set_props(record) {
+  const hold = record.S;
+  const at = record.L.at;
+  if (hold.has_content === 0) return;
   at.cluster = CLUSTER_SET;
-  for (let i = 0; i < S.set.n; i++) {
-    const k = S.set.kind[i];
-    at.tx = O.x0 + S.set.x[i];
-    at.ty = O.y0 + S.set.y[i];
-    at.fam = S.set.fam[i];
-    ir_prop_add(O.L, k < 0 ? O.K.n - k - 1 : k, S.set.x[i] * PX + FOOT_X, S.set.y[i] * PX + FOOT_Y);
+  for (let i = 0; i < hold.set.n; i++) {
+    const k = hold.set.kind[i];
+    at.tx = record.x0 + hold.set.x[i];
+    at.ty = record.y0 + hold.set.y[i];
+    at.fam = hold.set.fam[i];
+    ir_prop_add(record.L, k < 0 ? record.K.n - k - 1 : k, hold.set.x[i] * PX + FOOT_X, hold.set.y[i] * PX + FOOT_Y);
   }
 }
 
 // No tone lies on a patch or the tile round it.
-function tone_clear(O, x, y) {
+function tone_clear(record, x, y) {
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      if (x + dx >= 0 && y + dy >= 0 && x + dx < O.w && y + dy < O.h) O.tone[(y + dy) * O.w + x + dx] = 0;
+      if (x + dx >= 0 && y + dy >= 0 && x + dx < record.w && y + dy < record.h) record.tone[(y + dy) * record.w + x + dx] = 0;
     }
   }
 }
 
 // One patch of the heart's ground: a ground kind of its own on the grass-like low ground only, or on a raised top's own ground.
-function patch_lay(O, P, p) {
-  const value = O.patch_value[P.patch_kind[p]];
-  const top = PATCH_ON_TOP[P.patch_kind[p]] === 1;
-  for (let t = 0; t < P.patch_n[p]; t++) {
-    const x = P.patch_tx[p * PATCH_TILES + t];
-    const y = P.patch_ty[p * PATCH_TILES + t];
-    const i = y * O.w + x;
+function patch_lay(record, content, patch) {
+  const value = record.patch_value[content.patch_kind[patch]];
+  const top = PATCH_ON_TOP[content.patch_kind[patch]] === 1;
+  for (let tile = 0; tile < content.patch_n[patch]; tile++) {
+    const x = content.patch_tx[patch * PATCH_TILES + tile];
+    const y = content.patch_ty[patch * PATCH_TILES + tile];
+    const i = y * record.w + x;
     if (top) {
-      if (O.terrain[i] === TV_CLIFF && (O.top[i] === 0 || LAND_GRASS_FAMILY[O.top[i]] === 1)) O.top[i] = value;
-    } else if (LAND_GRASS_FAMILY[O.terrain[i]] === 1) O.terrain[i] = value;
+      if (record.terrain[i] === TV_CLIFF && (record.top[i] === 0 || LAND_GRASS_FAMILY[record.top[i]] === 1)) record.top[i] = value;
+    } else if (LAND_GRASS_FAMILY[record.terrain[i]] === 1) record.terrain[i] = value;
   }
-  for (let t = 0; t < P.patch_n[p]; t++) tone_clear(O, P.patch_tx[p * PATCH_TILES + t], P.patch_ty[p * PATCH_TILES + t]);
+  for (let tile = 0; tile < content.patch_n[patch]; tile++) {
+    tone_clear(record, content.patch_tx[patch * PATCH_TILES + tile], content.patch_ty[patch * PATCH_TILES + tile]);
+  }
 }
 
-function patches_lay(O) {
-  const P = O.S.CT;
-  if (O.S.has_content === 0) return;
-  for (let p = 0; p < P.npatch; p++) patch_lay(O, P, p);
+function patches_lay(record) {
+  const content = record.S.CT;
+  if (record.S.has_content === 0) return;
+  for (let patch = 0; patch < content.npatch; patch++) patch_lay(record, content, patch);
 }
 
-function top_set(O) {
-  O.has_top = 0;
-  for (let i = 0; i < O.w * O.h; i++) if (O.top[i] !== 0) O.has_top = 1;
+function top_set(record) {
+  record.has_top = 0;
+  for (let i = 0; i < record.w * record.h; i++) if (record.top[i] !== 0) record.has_top = 1;
 }
 
-function tone_make(C, O) {
-  const Tn = O.Tn;
-  Tn.x0 = O.x0;
-  Tn.y0 = O.y0;
-  Tn.w = O.w;
-  Tn.h = O.h;
-  land_tone(C, Tn);
-  for (let i = 0; i < O.w * O.h; i++) O.tone[i] = Tn.out[i];
+function tone_make(context, record) {
+  const Tn = record.Tn;
+  Tn.x0 = record.x0;
+  Tn.y0 = record.y0;
+  Tn.w = record.w;
+  Tn.h = record.h;
+  land_tone(context, Tn);
+  for (let i = 0; i < record.w * record.h; i++) record.tone[i] = Tn.out[i];
 }
 
-function land_cell_ir(C, X, Y, O) {
-  O.sea = 0;
-  cell_take(O, land_cell(C, X, Y));
-  O.reeds.n = 0;
-  ir_decor_place(O.D, O.L, O);
-  land_hold(hold_input(O), O.S);
-  tone_make(C, O);
-  set_props(O);
-  ir_sort(O.L, O.K);
-  patches_lay(O);
-  top_set(O);
+function land_cell_ir(context, cell_x, cell_y, record) {
+  record.sea = 0;
+  cell_take(record, land_cell(context, cell_x, cell_y));
+  record.reeds.n = 0;
+  ir_decor_place(record.D, record.L, record);
+  land_hold(hold_input(record), record.S);
+  tone_make(context, record);
+  set_props(record);
+  ir_sort(record.L, record.K);
+  patches_lay(record);
+  top_set(record);
 }
 
 // A wide-water cell holds nothing: its ground and its apron's tone of none.
-function sea_cell_ir(C, X, Y, O) {
-  const S = O.Sea;
-  land_sea_terrain(C, S, X, Y);
-  O.sea = 1;
-  O.x0 = S.x0;
-  O.y0 = S.y0;
-  O.w = S.w;
-  O.h = S.h;
-  O.terrain.set(S.terrain);
-  O.top.fill(0);
-  O.tone.fill(0);
-  O.has_top = 0;
-  O.has_land = 0;
-  rects_clear(O);
-  O.L.pre.n = 0;
-  O.L.dpre.n = 0;
-  O.L.props.n = 0;
-  O.L.decals.n = 0;
+function sea_cell_ir(context, cell_x, cell_y, record) {
+  const sea = record.Sea;
+  land_sea_terrain(context, sea, cell_x, cell_y);
+  record.sea = 1;
+  record.x0 = sea.x0;
+  record.y0 = sea.y0;
+  record.w = sea.w;
+  record.h = sea.h;
+  record.terrain.set(sea.terrain);
+  record.top.fill(0);
+  record.tone.fill(0);
+  record.has_top = 0;
+  record.has_land = 0;
+  rects_clear(record);
+  record.L.pre.n = 0;
+  record.L.dpre.n = 0;
+  record.L.props.n = 0;
+  record.L.decals.n = 0;
 }
 
-export function land_ir(C, X, Y, v, O) {
-  O.seed = C.seed;
-  O.X = X;
-  O.Y = Y;
-  O.v = v;
-  if (land_is_sea_cell(C, O.Sea, X, Y) === 1) sea_cell_ir(C, X, Y, O);
-  else land_cell_ir(C, X, Y, O);
-  return O;
+export function land_ir(context, cell_x, cell_y, version, record) {
+  record.seed = context.seed;
+  record.X = cell_x;
+  record.Y = cell_y;
+  record.v = version;
+  if (land_is_sea_cell(context, record.Sea, cell_x, cell_y) === 1) sea_cell_ir(context, cell_x, cell_y, record);
+  else land_cell_ir(context, cell_x, cell_y, record);
+  return record;
 }

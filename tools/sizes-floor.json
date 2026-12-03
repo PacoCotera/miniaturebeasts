@@ -1,9 +1,9 @@
 {
  "long_lines": 214,
- "params_over_5": 315,
- "one_letter_names": 7740,
+ "params_over_5": 314,
+ "one_letter_names": 7660,
  "complexity": {
-  "count": 64,
+  "count": 62,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -30,7 +30,6 @@
    "rules/creatures.mjs path_step_toward",
    "rules/creatures.mjs step_toward",
    "rules/edge.mjs edge_side_open",
-   "rules/finds.mjs finds_action",
    "rules/finds.mjs finds_confirm",
    "rules/finds.mjs finds_way_of",
    "rules/front.mjs front_at",

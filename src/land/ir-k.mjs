@@ -23,7 +23,7 @@ export const CLUSTER_REEDS = -3;
 export const CLUSTER_SET = -5;
 
 // The rules' patch words, which of them lie on a raised top (the reference tests the word's ending "-top").
-export const PATCH_ON_TOP = Uint8Array.from(PATCH_WORDS, (w) => (w.endsWith('-top') ? 1 : 0));
+export const PATCH_ON_TOP = Uint8Array.from(PATCH_WORDS, (word) => (word.endsWith('-top') ? 1 : 0));
 
 // The words a landmark's record carries beside its kind (reference gen7/landmarks.mjs LM_PROP, LM_SLOT): the prop that has signed art,
 // and the named empty slot of the art desk. Indexed by the landmark's kind code (landmarks-k.mjs LM_WORDS).

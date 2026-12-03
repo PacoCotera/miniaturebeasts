@@ -2,15 +2,15 @@
 // rectangle placed in the IR's pixels (48 a tile, from the rectangle's own corner) and sorted by `byPos`: the foot's pixel row, its pixel
 // column, then the kind's WORD. The word is the one place a word orders anything: a kind's rank is made once from the words' order
 // (ir_kinds_new) and compared as a number.
-//   ir_kinds_new(R)                     the kinds table of the decor rules R: n (the rules' words), words (theirs, then the IR's own) and
+//   ir_kinds_new(rules)                 the kinds table of the decor rules: n (the rules' words), words (theirs, then the IR's own) and
 //                                       rank (the place of each word in the alphabet)
 //   ir_lists_new()                      the IR's lists, made once: props, decals and their unsorted twins, the reed banks and the work
 //                                       lists the decor fills
-//   ir_decor_place(D, I, rect)          the decor of the tiles of rect { x0, y0, w, h } (world tiles) into I: props and decals
+//   ir_decor_place(decor, lists, rect)  the decor of the tiles of rect { x0, y0, w, h } (world tiles) into the lists: props and decals
 //                                       unsorted (pre),
 //                                       the reed banks in place, the reed clumps appended to the props
-//   ir_prop_add(I, kind, x, y)          one prop at the pixel (x, y), its tile, family and cluster in I.at (a set piece's wall too)
-//   ir_sort(I, K)                       sorts pre into props and decals, stable
+//   ir_prop_add(lists, kind, x, y)      one prop at the pixel (x, y), its tile, family and cluster in lists.at (a set piece's wall too)
+//   ir_sort(lists, kinds)               sorts pre into props and decals, stable
 // The doubles: a prop's pixel position (a reed clump's foot is a double of the reeds module) and its cluster number.
 import { num_sort } from './num.mjs';
 import { decor_props_in, decor_decals_in, decor_reeds_in, decor_reed_clumps_in } from './decor.mjs';
@@ -21,22 +21,22 @@ import { PROP_CAP } from './hold-k.mjs';
 import { IR_PROP_CAP, IR_DECAL_CAP, IR_REED_CAP, IR_CLUMP_CAP, PX, FOOT_X, FOOT_Y, REED_PX, REED_PER_TILE, REED_BANK_SIZE,
   CLUSTER_REEDS } from './ir-k.mjs';
 
-function cmp_words(a, b, words) {
-  const x = words[a];
-  const y = words[b];
+function cmp_words(first, second, words) {
+  const x = words[first];
+  const y = words[second];
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
-export function ir_kinds_new(R) {
-  const words = R.words.concat(CK_WORDS);
-  const n = words.length;
-  const idx = new Int32Array(n);
-  const tmp = new Int32Array(n);
-  for (let i = 0; i < n; i++) idx[i] = i;
-  num_sort(idx, n, cmp_words, words, tmp);
-  const rank = new Int32Array(n);
-  for (let i = 0; i < n; i++) rank[idx[i]] = i;
-  return { n: R.words.length, words, rank };
+export function ir_kinds_new(rules) {
+  const words = rules.words.concat(CK_WORDS);
+  const count = words.length;
+  const idx = new Int32Array(count);
+  const tmp = new Int32Array(count);
+  for (let i = 0; i < count; i++) idx[i] = i;
+  num_sort(idx, count, cmp_words, words, tmp);
+  const rank = new Int32Array(count);
+  for (let i = 0; i < count; i++) rank[idx[i]] = i;
+  return { n: rules.words.length, words, rank };
 }
 
 function props_new(cap) {
@@ -65,104 +65,104 @@ export function ir_lists_new() {
   };
 }
 
-function cmp_pos(a, b, P) {
-  if (P.y[a] !== P.y[b]) return P.y[a] - P.y[b];
-  if (P.x[a] !== P.x[b]) return P.x[a] - P.x[b];
-  return P.rank[P.kind[a]] - P.rank[P.kind[b]];
+function cmp_pos(first, second, keys) {
+  if (keys.y[first] !== keys.y[second]) return keys.y[first] - keys.y[second];
+  if (keys.x[first] !== keys.x[second]) return keys.x[first] - keys.x[second];
+  return keys.rank[keys.kind[first]] - keys.rank[keys.kind[second]];
 }
 
-// A prop of the IR at the pixel (x, y): the tile, family and cluster it takes from I.at.
-export function ir_prop_add(I, kind, x, y) {
-  const L = I.pre;
-  const at = I.at;
-  if (L.n >= L.cap) {
-    L.lost++;
+// A prop of the IR at the pixel (x, y): the tile, family and cluster it takes from lists.at.
+export function ir_prop_add(lists, kind, x, y) {
+  const pre = lists.pre;
+  const at = lists.at;
+  if (pre.n >= pre.cap) {
+    pre.lost++;
     return;
   }
-  const i = L.n++;
-  L.kind[i] = kind;
-  L.x[i] = x;
-  L.y[i] = y;
-  L.tx[i] = at.tx;
-  L.ty[i] = at.ty;
-  L.fam[i] = at.fam;
-  L.cluster[i] = at.cluster;
+  const i = pre.n++;
+  pre.kind[i] = kind;
+  pre.x[i] = x;
+  pre.y[i] = y;
+  pre.tx[i] = at.tx;
+  pre.ty[i] = at.ty;
+  pre.fam[i] = at.fam;
+  pre.cluster[i] = at.cluster;
 }
 
-function props_place(I, x0, y0) {
-  const W = I.wprops;
-  const at = I.at;
-  I.pre.lost += W.lost;
-  for (let i = 0; i < W.n; i++) {
-    at.tx = W.x[i];
-    at.ty = W.y[i];
-    at.fam = W.fam[i];
-    at.cluster = W.cluster[i];
-    ir_prop_add(I, W.kind[i], (W.x[i] - x0) * PX + FOOT_X, (W.y[i] - y0) * PX + FOOT_Y);
+function props_place(lists, x0, y0) {
+  const world_props = lists.wprops;
+  const at = lists.at;
+  lists.pre.lost += world_props.lost;
+  for (let i = 0; i < world_props.n; i++) {
+    at.tx = world_props.x[i];
+    at.ty = world_props.y[i];
+    at.fam = world_props.fam[i];
+    at.cluster = world_props.cluster[i];
+    ir_prop_add(lists, world_props.kind[i], (world_props.x[i] - x0) * PX + FOOT_X, (world_props.y[i] - y0) * PX + FOOT_Y);
   }
 }
 
 // A decal's foot is the tile's bottom middle, or its own pixel offset in the tile (a fleck: mx, my, px 1).
-function decals_place(I, x0, y0) {
-  const W = I.wdecals;
-  const L = I.dpre;
-  L.lost += W.lost;
-  for (let i = 0; i < W.n; i++) {
-    if (L.n >= L.cap) {
-      L.lost++;
+function decals_place(lists, x0, y0) {
+  const world_decals = lists.wdecals;
+  const pre = lists.dpre;
+  pre.lost += world_decals.lost;
+  for (let i = 0; i < world_decals.n; i++) {
+    if (pre.n >= pre.cap) {
+      pre.lost++;
       continue;
     }
-    const j = L.n++;
-    L.kind[j] = W.kind[i];
-    L.x[j] = (W.x[i] - x0) * PX + (W.px[i] === 1 ? W.mx[i] : FOOT_X);
-    L.y[j] = (W.y[i] - y0) * PX + (W.px[i] === 1 ? W.my[i] : FOOT_Y);
-    L.tx[j] = W.x[i];
-    L.ty[j] = W.y[i];
+    const j = pre.n++;
+    pre.kind[j] = world_decals.kind[i];
+    pre.x[j] = (world_decals.x[i] - x0) * PX + (world_decals.px[i] === 1 ? world_decals.mx[i] : FOOT_X);
+    pre.y[j] = (world_decals.y[i] - y0) * PX + (world_decals.px[i] === 1 ? world_decals.my[i] : FOOT_Y);
+    pre.tx[j] = world_decals.x[i];
+    pre.ty[j] = world_decals.y[i];
   }
 }
 
-function reeds_place(D, I, x0, y0) {
-  const SS = D.R.re.stretch;
-  const B = I.wbanks;
-  const R = I.reeds;
-  R.n = 0;
-  I.pre.lost += B.lost;
-  for (let i = 0; i < B.n && R.n < R.x.length; i++) {
-    R.x[R.n] = SS * B.bx[i] - x0;
-    R.y[R.n] = SS * B.by[i] - y0;
-    R.w[R.n] = REED_BANK_SIZE;
-    R.h[R.n++] = REED_BANK_SIZE;
+function reeds_place(decor, lists, x0, y0) {
+  const SS = decor.R.re.stretch;
+  const banks = lists.wbanks;
+  const reeds = lists.reeds;
+  reeds.n = 0;
+  lists.pre.lost += banks.lost;
+  for (let i = 0; i < banks.n && reeds.n < reeds.x.length; i++) {
+    reeds.x[reeds.n] = SS * banks.bx[i] - x0;
+    reeds.y[reeds.n] = SS * banks.by[i] - y0;
+    reeds.w[reeds.n] = REED_BANK_SIZE;
+    reeds.h[reeds.n++] = REED_BANK_SIZE;
   }
 }
 
 // The reed beds: props with no footprint at the reed's foot, three IR pixels to one of the reeds module's.
-function clumps_place(I, x0, y0) {
-  const W = I.wclumps;
-  const at = I.at;
-  I.pre.lost += W.lost;
+function clumps_place(lists, x0, y0) {
+  const clumps = lists.wclumps;
+  const at = lists.at;
+  lists.pre.lost += clumps.lost;
   at.fam = FAM_REEDS;
   at.cluster = CLUSTER_REEDS;
-  for (let i = 0; i < W.n; i++) {
-    at.tx = W.tx[i];
-    at.ty = W.ty[i];
-    ir_prop_add(I, W.kind[i], (W.px[i] - x0 * REED_PER_TILE) * REED_PX, (W.py[i] - y0 * REED_PER_TILE) * REED_PX);
+  for (let i = 0; i < clumps.n; i++) {
+    at.tx = clumps.tx[i];
+    at.ty = clumps.ty[i];
+    ir_prop_add(lists, clumps.kind[i], (clumps.px[i] - x0 * REED_PER_TILE) * REED_PX, (clumps.py[i] - y0 * REED_PER_TILE) * REED_PX);
   }
 }
 
-export function ir_decor_place(D, I, rect) {
-  const { x0, y0, w, h } = rect;
-  I.pre.n = 0;
-  I.pre.lost = 0;
-  decor_props_in(D, x0 - 2, y0, x0 + w + 1, y0 + h + 2, I.wprops);
-  props_place(I, x0, y0);
-  I.dpre.n = 0;
-  I.dpre.lost = 0;
-  decor_decals_in(D, x0, y0, x0 + w - 1, y0 + h - 1, I.wdecals);
-  decals_place(I, x0, y0);
-  decor_reeds_in(D, x0, y0, x0 + w, y0 + h, I.wbanks);
-  reeds_place(D, I, x0, y0);
-  decor_reed_clumps_in(D, x0, y0, x0 + w - 1, y0 + h - 1, I.wclumps);
-  clumps_place(I, x0, y0);
+export function ir_decor_place(decor, lists, rect) {
+  const { x0, y0, w: width, h: height } = rect;
+  lists.pre.n = 0;
+  lists.pre.lost = 0;
+  decor_props_in(decor, x0 - 2, y0, x0 + width + 1, y0 + height + 2, lists.wprops);
+  props_place(lists, x0, y0);
+  lists.dpre.n = 0;
+  lists.dpre.lost = 0;
+  decor_decals_in(decor, x0, y0, x0 + width - 1, y0 + height - 1, lists.wdecals);
+  decals_place(lists, x0, y0);
+  decor_reeds_in(decor, x0, y0, x0 + width, y0 + height, lists.wbanks);
+  reeds_place(decor, lists, x0, y0);
+  decor_reed_clumps_in(decor, x0, y0, x0 + width - 1, y0 + height - 1, lists.wclumps);
+  clumps_place(lists, x0, y0);
 }
 
 function props_take(dst, src, idx) {
@@ -191,13 +191,13 @@ function decals_take(dst, src, idx) {
   }
 }
 
-export function ir_sort(I, K) {
-  I.pkey.rank = K.rank;
-  I.dkey.rank = K.rank;
-  for (let i = 0; i < I.pre.n; i++) I.idx[i] = i;
-  num_sort(I.idx, I.pre.n, cmp_pos, I.pkey, I.tmp);
-  props_take(I.props, I.pre, I.idx);
-  for (let i = 0; i < I.dpre.n; i++) I.idx[i] = i;
-  num_sort(I.idx, I.dpre.n, cmp_pos, I.dkey, I.tmp);
-  decals_take(I.decals, I.dpre, I.idx);
+export function ir_sort(lists, kinds) {
+  lists.pkey.rank = kinds.rank;
+  lists.dkey.rank = kinds.rank;
+  for (let i = 0; i < lists.pre.n; i++) lists.idx[i] = i;
+  num_sort(lists.idx, lists.pre.n, cmp_pos, lists.pkey, lists.tmp);
+  props_take(lists.props, lists.pre, lists.idx);
+  for (let i = 0; i < lists.dpre.n; i++) lists.idx[i] = i;
+  num_sort(lists.idx, lists.dpre.n, cmp_pos, lists.dkey, lists.tmp);
+  decals_take(lists.decals, lists.dpre, lists.idx);
 }
