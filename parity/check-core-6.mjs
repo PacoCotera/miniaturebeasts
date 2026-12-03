@@ -4,7 +4,7 @@
 // usage: node parity/check-core-6.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { game_here } from '../src/state/game.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_enter } from '../src/rules/creatures.mjs';
+import { spawn_enter } from '../src/rules/spawn.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
 import { night_asleep } from '../src/rules/night.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
@@ -49,7 +49,7 @@ for (const path of replays) {
   if (doc.end) game_set_cell(g, doc.cell, doc.cell);   // the end replays hold their pods in the place it is set out from
   const st = status_new();
   start_walk(g, doc, lv);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   feed_name_sight(g, START_NAMES);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };

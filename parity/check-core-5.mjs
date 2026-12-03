@@ -5,7 +5,7 @@
 // usage: node parity/check-core-5.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { game_here } from '../src/state/game.mjs';
 import { level_make } from '../src/store/level.mjs';
-import { creatures_enter } from '../src/rules/creatures.mjs';
+import { spawn_enter } from '../src/rules/spawn.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { SLOT_N, TILE_KEY } from '../src/data/creatures.mjs';
@@ -31,7 +31,7 @@ for (const path of replays) {
   cw.field.length = 0;
   const g = start_game(doc);
   start_walk(g, doc, lv);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
   const tally = { start: 0, start_all: 0, haunts: 0, haunts_all: 0, tile: 0, light: 0, days: 0, match: 0, compared: 0, target: 0, target_all: 0, quiet: 0, stir: 0, busy: 0, went: 0, went_all: 0, stirred_n: 0, parts: {} };
