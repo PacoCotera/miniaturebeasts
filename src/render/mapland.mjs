@@ -17,9 +17,14 @@ const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in t
 const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
 const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE_SCALE[0];   // a place at the largest level: 72 x 84
 
-// The record the land is drawn from, made once: the one place's picture unpacked, and what a draw is bound to (mapland_bind).
+// The record the land is drawn from, made once: the one place's picture unpacked, what a draw is bound to (mapland_bind), and the place
+// being drawn, `spot`: its rectangle in the view (a corner that may lie off the view, and its size), the level, the pixels a tile and the
+// realm cell (-1 off the land).
 export function mapland_new() {
-  return { pic: new Uint8Array(PIC_BYTES), map: null, unpack: null, veil: null, ink: 0, night: 0 };
+  return {
+    pic: new Uint8Array(PIC_BYTES), map: null, unpack: null, veil: null, ink: 0, night: 0,
+    spot: { x: 0, y: 0, w: 0, h: 0, level: 0, scale: 0, cell: -1 },
+  };
 }
 
 // The light table named `name` of the tile set (a 256 byte map of palette numbers), or null.
@@ -43,10 +48,10 @@ export function mapland_dark(land, x, y) {
   return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? land.night : land.ink;
 }
 
-// The rectangle of the view (clipped to it) in the map's dark.
-export function mapland_dark_fill(view, land, x, y, w, h) {
-  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + h); j++) {
-    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + w); i++) view[j * VIEW_W + i] = mapland_dark(land, i, j);
+// The rectangle `rect` ({ x, y, w, h }) of the view (clipped to it) in the map's dark.
+export function mapland_dark_fill(view, land, rect) {
+  for (let j = Math.max(0, rect.y); j < Math.min(VIEW_H, rect.y + rect.h); j++) {
+    for (let i = Math.max(0, rect.x); i < Math.min(VIEW_W, rect.x + rect.w); i++) view[j * VIEW_W + i] = mapland_dark(land, i, j);
   }
 }
 
@@ -80,36 +85,38 @@ function square_fill(view, x, y, scale, colour) {
   }
 }
 
-// A scale x scale square of the view at (x, y), clipped to it, from the picture of the place unpacked in land.pic (its tile (tx, ty)).
-function square_copy(view, land, x, y, scale, tx, ty) {
-  const pw = MAPFILE_TILES_W * scale;
+// The tile (tx, ty) of the place being drawn, a square of the view clipped to it, from the picture of the place unpacked in land.pic.
+function square_copy(view, land, tx, ty) {
+  const spot = land.spot;
+  const scale = spot.scale;
+  const x = spot.x + tx * scale;
+  const y = spot.y + ty * scale;
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scale); j++) {
     for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scale); i++) {
-      view[j * VIEW_W + i] = land.pic[(ty * scale + j - y) * pw + tx * scale + i - x];
+      view[j * VIEW_W + i] = land.pic[(ty * scale + j - y) * spot.w + tx * scale + i - x];
     }
   }
 }
 
-// Is the cell a told place whose picture at the level is now unpacked in land.pic?
-function place_unpacked(land, level, cell) {
-  return cell >= 0 && land.map.ok === 1 && land.map.told[cell] === 1 && land.unpack(land.map, level, cell, land.pic) === 1;
+// Is the place being drawn a told place whose picture at its level is now unpacked in land.pic?
+function place_unpacked(land) {
+  const spot = land.spot;
+  return spot.cell >= 0 && land.map.ok === 1 && land.map.told[spot.cell] === 1 && land.unpack(land.map, spot.level, spot.cell, land.pic) === 1;
 }
 
-// One place of the window, its corner at (x, y) of the view: where it is not told or has no picture it is the dark.
-function place_draw(view, g, land, level, cell, x, y) {
-  const scale = MAPFILE_SCALE[level];
-  const pw = MAPFILE_TILES_W * scale;
-  const ph = MAPFILE_TILES_H * scale;
-  if (x >= VIEW_W || y >= VIEW_H || x + pw <= 0 || y + ph <= 0) return;
-  if (!place_unpacked(land, level, cell)) { mapland_dark_fill(view, land, x, y, pw, ph); return; }
-  const seen = readmap_seen(g, cell);
-  const been = readmap_entered(g, cell) === 1;
-  const cx = (cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
-  const cy = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
+// The place being drawn (land.spot): where it is not told or has no picture it is the dark.
+function place_draw(view, g, land) {
+  const spot = land.spot;
+  if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
+  if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
+  const seen = readmap_seen(g, spot.cell);
+  const been = readmap_entered(g, spot.cell) === 1;
+  const cx = (spot.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
+  const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      if (been || ((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, x + tx * scale, y + ty * scale, scale, tx, ty);
-      else square_fill(view, x + tx * scale, y + ty * scale, scale, survey_colour(land, cx + tx, cy + ty));
+      if (been || ((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, tx, ty);
+      else square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, survey_colour(land, cx + tx, cy + ty));
     }
   }
 }
@@ -125,9 +132,17 @@ function window_cell(win, i, j) {
 // place (col, row) of the land (a place off the land is the dark), the first one's corner at (x, y) of the view (either may be negative:
 // the land scrolls).
 export function mapland_draw(view, g, land, win) {
-  const w = MAPFILE_TILES_W * MAPFILE_SCALE[win.level];
-  const h = MAPFILE_TILES_H * MAPFILE_SCALE[win.level];
+  const spot = land.spot;
+  spot.level = win.level;
+  spot.scale = MAPFILE_SCALE[win.level];
+  spot.w = MAPFILE_TILES_W * spot.scale;
+  spot.h = MAPFILE_TILES_H * spot.scale;
   for (let j = 0; j < win.rows; j++) {
-    for (let i = 0; i < win.cols; i++) place_draw(view, g, land, win.level, window_cell(win, i, j), win.x + i * w, win.y + j * h);
+    for (let i = 0; i < win.cols; i++) {
+      spot.cell = window_cell(win, i, j);
+      spot.x = win.x + i * spot.w;
+      spot.y = win.y + j * spot.h;
+      place_draw(view, g, land);
+    }
   }
 }

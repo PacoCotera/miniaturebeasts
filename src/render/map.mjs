@@ -14,29 +14,33 @@ import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './ma
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
 const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
+const VIEW_RECT = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 const land = mapland_new();
 const win = { level: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
-function rect_fill(view, x, y, w, h, colour) {
-  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + h); j++) {
-    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + w); i++) view[j * VIEW_W + i] = colour;
+// The rectangle `r` ({ x, y, w, h }) of the view, clipped to it, in one colour.
+function rect_fill(view, r, colour) {
+  for (let j = Math.max(0, r.y); j < Math.min(VIEW_H, r.y + r.h); j++) {
+    for (let i = Math.max(0, r.x); i < Math.min(VIEW_W, r.x + r.w); i++) view[j * VIEW_W + i] = colour;
   }
 }
 
 // A 2 px frame round the rectangle.
-function frame_draw(view, x, y, w, h, colour) {
-  rect_fill(view, x, y, w, 2, colour);
-  rect_fill(view, x, y + h - 2, w, 2, colour);
-  rect_fill(view, x, y, 2, h, colour);
-  rect_fill(view, x + w - 2, y, 2, h, colour);
+function frame_draw(view, r, colour) {
+  rect_fill(view, { x: r.x, y: r.y, w: r.w, h: 2 }, colour);
+  rect_fill(view, { x: r.x, y: r.y + r.h - 2, w: r.w, h: 2 }, colour);
+  rect_fill(view, { x: r.x, y: r.y, w: 2, h: r.h }, colour);
+  rect_fill(view, { x: r.x + r.w - 2, y: r.y, w: 2, h: r.h }, colour);
 }
 
 // One 2 px frame of corner marks (arm length arm), inside the rectangle: the page's orange brackets.
-function brackets_draw(view, x, y, w, h, arm, colour) {
-  rect_fill(view, x, y, arm, 2, colour); rect_fill(view, x, y, 2, arm, colour);
-  rect_fill(view, x + w - arm, y, arm, 2, colour); rect_fill(view, x + w - 2, y, 2, arm, colour);
-  rect_fill(view, x, y + h - 2, arm, 2, colour); rect_fill(view, x, y + h - arm, 2, arm, colour);
-  rect_fill(view, x + w - arm, y + h - 2, arm, 2, colour); rect_fill(view, x + w - 2, y + h - arm, 2, arm, colour);
+function brackets_draw(view, r, arm, colour) {
+  const right = r.x + r.w - arm;
+  const bottom = r.y + r.h - arm;
+  rect_fill(view, { x: r.x, y: r.y, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x, y: r.y, w: 2, h: arm }, colour);
+  rect_fill(view, { x: right, y: r.y, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x + r.w - 2, y: r.y, w: 2, h: arm }, colour);
+  rect_fill(view, { x: r.x, y: r.y + r.h - 2, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x, y: bottom, w: 2, h: arm }, colour);
+  rect_fill(view, { x: right, y: r.y + r.h - 2, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x + r.w - 2, y: bottom, w: 2, h: arm }, colour);
 }
 
 // The level the reach is shown at: the largest whose square of n x n places fits the view (3 px a tile for the 5 x 5 places of the Probe's
@@ -124,15 +128,15 @@ function pawn_draw(view, realm, g, art) {
   const left = x + ((w - PAWN_SIZE) >> 1);
   const top = y + ((h - PAWN_SIZE) >> 1);
   blit_raw(view, VIEW_W, VIEW_H, 0, 0, left, top, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
-  brackets_draw(view, x, y, w, h, 9, realm.col_orange);
+  brackets_draw(view, { x, y, w, h }, 9, realm.col_orange);
 }
 
 // Him at the whole-land size: a small square in the frame's colours, in the middle of his place.
 function square_draw(view, realm, g) {
   const x = place_x(g.cell) + ((MAPFILE_TILES_W - HIM_SIDE) >> 1);
   const y = place_y(g.cell) + ((MAPFILE_TILES_H - HIM_SIDE) >> 1);
-  rect_fill(view, x, y, HIM_SIDE, HIM_SIDE, realm.col_orange);
-  rect_fill(view, x + 2, y + 2, HIM_SIDE - 4, HIM_SIDE - 4, realm.col_cream);
+  rect_fill(view, { x, y, w: HIM_SIDE, h: HIM_SIDE }, realm.col_orange);
+  rect_fill(view, { x: x + 2, y: y + 2, w: HIM_SIDE - 4, h: HIM_SIDE - 4 }, realm.col_cream);
 }
 
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
@@ -142,12 +146,12 @@ function start_draw(view, realm, g) {
   mapland_draw(view, g, land, win);
   for (let i = 0; i < realm.start_n; i++) {
     const c = realm.start_cell[i];
-    brackets_draw(view, place_x(c), place_y(c), MAPFILE_TILES_W, MAPFILE_TILES_H, 6, realm.col_amber);
+    brackets_draw(view, { x: place_x(c), y: place_y(c), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
   }
   const x = place_x(g.cursor);
   const y = place_y(g.cursor);
-  frame_draw(view, x, y, MAPFILE_TILES_W, MAPFILE_TILES_H, realm.col_orange);
-  brackets_draw(view, x - 4, y - 4, MAPFILE_TILES_W + 8, MAPFILE_TILES_H + 8, 8, realm.col_amber);
+  frame_draw(view, { x, y, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, realm.col_orange);
+  brackets_draw(view, { x: x - 4, y: y - 4, w: MAPFILE_TILES_W + 8, h: MAPFILE_TILES_H + 8 }, 8, realm.col_amber);
 }
 
 // Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says
@@ -155,7 +159,7 @@ function start_draw(view, realm, g) {
 export function map_draw(view, loaded, g, size) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
-  mapland_dark_fill(view, land, 0, 0, VIEW_W, VIEW_H);
+  mapland_dark_fill(view, land, VIEW_RECT);
   if (g.phase === PHASE_START) { start_draw(view, realm, g); return; }
   if (size === MAP_SIZE_WHOLE) window_whole(g.cell); else window_reach(g);
   mapland_draw(view, g, land, win);

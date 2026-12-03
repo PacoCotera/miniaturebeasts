@@ -33,18 +33,18 @@ function context_make() {
   for (let level = 0; level < MAPFILE_LEVELS; level++) pic.push(new Uint8Array(MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level]));
   return {
     set: tiles.set, blocked: baked_walk_load(json(join(BAKED, 'walk.json'))).blocked, shrink: shrink_new(json(join(BAKED, 'land-rules/map-shrink.json'))),
-    drawer: placepic_new(), file: mappack_new(), whole: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H),
+    drawer: placepic_new(), file: mappack_new(), whole: { pixels: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H), w: PIC_W, h: PIC_H },
     entry: { told: 1, flag_x: 0, flag_y: 0, survey: new Uint8Array(MAPFILE_SURVEY_N), pic },
   };
 }
 
-// The place drawn whole into ctx.whole (palette numbers) and ctx.props (non-zero where a prop or crown is), a piece at a time.
+// The place drawn whole into ctx.whole (a picture: palette numbers, and apart from them the props layer, non-zero where a prop or crown is), a piece at a time.
 function place_draw(ctx, place, lv) {
   const d = ctx.drawer;
-  placepic_begin(d, place, ctx.set);
+  placepic_begin(d, place, lv, ctx.set);
   for (let ty = 0; ty < MAPFILE_TILES_H; ty += CHUNK_TILES_H) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx += CHUNK_TILES_W) {
-      placepic_cut(d, place, lv, ctx.set, all_lifted, (APRON + tx) * TILE, (APRON + ty) * TILE);
+      placepic_cut(d, all_lifted, (APRON + tx) * TILE, (APRON + ty) * TILE);
       chunk_copy(ctx, tx * TILE, ty * TILE);
     }
   }
@@ -56,8 +56,8 @@ function chunk_copy(ctx, x0, y0) {
   for (let y = 0; y < CHUNK_TILES_H * TILE && y0 + y < PIC_H; y++) {
     for (let x = 0; x < CHUNK_TILES_W * TILE; x++) {
       const prop = d.sprites[y * VIEW_W + x];
-      ctx.whole[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? prop : d.ground[y * VIEW_W + x];
-      ctx.props[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? 1 : 0;
+      ctx.whole.pixels[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? prop : d.ground[y * VIEW_W + x];
+      ctx.whole.props[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? 1 : 0;
     }
   }
 }
@@ -69,7 +69,7 @@ function entry_make(ctx, rec) {
   const place = made.place;
   if (place.grid.w !== MAPFILE_TILES_W || place.grid.h !== MAPFILE_TILES_H) throw new Error('place ' + rec.id + ' is ' + place.grid.w + ' x ' + place.grid.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
   place_draw(ctx, place, level_make(place.grid, ctx.blocked));
-  for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.props, PIC_W, PIC_H, ctx.entry.pic[level]);
+  for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.entry.pic[level]);
   survey_make(ctx.shrink, ctx.entry.pic[MAPFILE_LEVELS - 1], ctx.entry.survey);
   ctx.entry.flag_x = place.grid.spawn_x;
   ctx.entry.flag_y = place.grid.spawn_y;

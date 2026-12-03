@@ -136,13 +136,13 @@ function place_peek(view, set, palette, g, place, lv, cell, x, y, Tp, k) {
   cur.g = g;
   cur.lv = lv;
   cur.cell = cell;
-  placepic_begin(pp, place, set);
+  placepic_begin(pp, place, lv, set);
   decals_small_fill(decal, place, lv, set, palette, Tp);
   const px1 = source_at(o.i1 - 1, Tp);
   const py1 = source_at(o.j1 - 1, Tp);
   for (let cy = source_at(o.j0, Tp); cy <= py1; cy += VIEW_H) {
     for (let cx = source_at(o.i0, Tp); cx <= px1; cx += VIEW_W) {
-      placepic_cut(pp, place, lv, set, cur_lifted, cx, cy, 1);
+      placepic_cut(pp, cur_lifted, cx, cy, 1);
       chunk_copy(view, o, cx, cy);
     }
   }

@@ -10,22 +10,28 @@ import { blit_rle } from './blit.mjs';
 import { world_new, world_fill } from './world.mjs';
 
 // The record a place is cut from, made once: the ground and the sprite chunk (VIEW_W x VIEW_H palette numbers each, 0 where nothing is
-// drawn) and the place's props and crowns listed.
+// drawn), the place's props and crowns listed, the place being cut (its record, level and tile set) and the corner of the chunk being cut.
 export function placepic_new() {
-  return { ground: new Uint8Array(VIEW_W * VIEW_H), sprites: new Uint8Array(VIEW_W * VIEW_H), things: world_new() };
+  return {
+    ground: new Uint8Array(VIEW_W * VIEW_H), sprites: new Uint8Array(VIEW_W * VIEW_H), things: world_new(),
+    place: null, lv: null, set: null, cx: 0, cy: 0,
+  };
 }
 
-// The place whose chunks are cut next: its props and crowns are listed.
-export function placepic_begin(pp, place, set) {
+// The place whose chunks are cut next (place: from baked_place_load, lv: its level, set: the tile set): its props and crowns are listed.
+export function placepic_begin(pp, place, lv, set) {
+  pp.place = place;
+  pp.lv = lv;
+  pp.set = set;
   world_fill(pp.things, place, set);
 }
 
-// One sprite of the tile set on the sprite chunk at (cx, cy), its anchor on (x, y) of the place's picture; no light and no cut disc.
-function chunk_sprite(pp, set, kind, x, y, cx, cy) {
-  const s = set.sprites[kind];
+// One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture; no light and no cut disc.
+function chunk_sprite(pp, kind, x, y) {
+  const s = pp.set.sprites[kind];
   const left = x - s.anchor48[0];
   const top = y - s.anchor48[1];
-  blit_rle(pp.sprites, VIEW_W, VIEW_H, cx, cy, left, top, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null, null);
+  blit_rle(pp.sprites, VIEW_W, VIEW_H, pp.cx, pp.cy, left, top, pp.set.sprite_atlas, s.frames48[0], s.w48, s.h48, null, null);
 }
 
 // Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.
@@ -35,24 +41,25 @@ function point_lifted(lv, lifted, x, y) {
   return lifted(tx, ty);
 }
 
-// The props and crowns that stand on a lifted tile, drawn whole on the sprite chunk at (cx, cy).
-function chunk_things(pp, lv, set, lifted, cx, cy) {
+// The props and crowns that stand on a lifted tile, drawn whole on the sprite chunk at the chunk's corner.
+function chunk_things(pp, lifted) {
   const w = pp.things;
   pp.sprites.fill(0);
   for (let n = 0; n < w.prop_n; n++) {
     const k = w.prop_order[n];
-    if (point_lifted(lv, lifted, w.prop_x[k], w.prop_y[k])) chunk_sprite(pp, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cx, cy);
+    if (point_lifted(pp.lv, lifted, w.prop_x[k], w.prop_y[k])) chunk_sprite(pp, w.prop_kind[k], w.prop_x[k], w.prop_y[k]);
   }
   for (let i = 0; i < w.crown_n; i++) {
-    if (point_lifted(lv, lifted, w.crown_x[i], w.crown_y[i])) chunk_sprite(pp, set, w.crown_kind[i], w.crown_x[i], w.crown_y[i], cx, cy);
+    if (point_lifted(pp.lv, lifted, w.crown_x[i], w.crown_y[i])) chunk_sprite(pp, w.crown_kind[i], w.crown_x[i], w.crown_y[i]);
   }
 }
 
-// Cuts the VIEW_W x VIEW_H piece of the place whose corner is (cx, cy) of its picture (placepic_begin has listed the place's things):
-// pp.ground has the ground, pp.sprites the props and crowns that
-// stand where lifted(tx, ty) is 1. place: from baked_place_load, lv: its level, set: the tile set. bare 1: the ground without its decals
+// Cuts the VIEW_W x VIEW_H piece of the place (placepic_begin named it and listed its things) whose corner is (cx, cy) of its picture:
+// pp.ground has the ground, pp.sprites the props and crowns that stand where lifted(tx, ty) is 1. bare 1: the ground without its decals
 // (see ground_draw).
-export function placepic_cut(pp, place, lv, set, lifted, cx, cy, bare = 0) {
-  ground_draw(pp.ground, place, lv, set, cx, cy, bare);
-  chunk_things(pp, lv, set, lifted, cx, cy);
+export function placepic_cut(pp, lifted, cx, cy, bare = 0) {
+  pp.cx = cx;
+  pp.cy = cy;
+  ground_draw(pp.ground, pp.place, pp.lv, pp.set, cx, cy, bare);
+  chunk_things(pp, lifted);
 }

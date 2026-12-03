@@ -9,17 +9,17 @@ const H = MAPFILE_TILES_H * MAPFILE_TILE_PX;
 
 // A place whose ground is colour 10 everywhere; the tests paint into it. Returns the picture and its props layer.
 function place_make() {
-  return { pic: new Uint8Array(W * H).fill(10), props: new Uint8Array(W * H) };
+  return { pixels: new Uint8Array(W * H).fill(10), props: new Uint8Array(W * H), w: W, h: H };
 }
 
 function rect(p, x0, y0, w, h, colour, is_prop) {
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { p.pic[y * W + x] = colour; if (is_prop) p.props[y * W + x] = 1; }
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { p.pixels[y * W + x] = colour; if (is_prop) p.props[y * W + x] = 1; }
 }
 
 function level_of(sh, level, p) {
   const px = [3, 2, 1][level];
   const out = new Uint8Array(MAPFILE_TILES_W * px * MAPFILE_TILES_H * px);
-  shrink_level(sh, level, p.pic, p.props, W, H, out);
+  shrink_level(sh, level, p, out);
   return out;
 }
 

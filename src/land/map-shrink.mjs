@@ -44,17 +44,18 @@ export function shrink_new(rules) {
   return sh;
 }
 
-// Counts the colours of the w x h block of pic (rows `stride` wide) at (x0, y0) into sh.hist; where props is given, the colours of its
-// prop pixels into sh.props_hist too. Returns how many prop pixels there are.
-function block_tally(sh, pic, props, stride, x0, y0, w, h) {
+// Counts the colours of `block` ({ x, y, w, h }) of the picture ({ pixels, props, w, h }: palette numbers, and apart from them a layer
+// that is non-zero where a pixel is a prop's or crown's, or null) into sh.hist; where the picture has props, the colours of its prop
+// pixels into sh.props_hist too. Returns how many prop pixels there are.
+function block_tally(sh, picture, block) {
   sh.hist.fill(0);
   sh.props_hist.fill(0);
   let prop_n = 0;
-  for (let y = y0; y < y0 + h; y++) {
-    for (let x = x0; x < x0 + w; x++) {
-      const c = pic[y * stride + x];
+  for (let y = block.y; y < block.y + block.h; y++) {
+    for (let x = block.x; x < block.x + block.w; x++) {
+      const c = picture.pixels[y * picture.w + x];
       sh.hist[c] += 1;
-      if (props !== null && props[y * stride + x] !== 0) { sh.props_hist[c] += 1; prop_n += 1; }
+      if (picture.props !== null && picture.props[y * picture.w + x] !== 0) { sh.props_hist[c] += 1; prop_n += 1; }
     }
   }
   return prop_n;
@@ -90,15 +91,17 @@ function block_colour(sh, level, prop_n, pixels) {
   return hist_best(sh.hist);
 }
 
-// The picture of one place, pic (w x h palette numbers, a tile MAPFILE_TILE_PX across) with its props and crowns apart in props (non-zero
-// where a pixel is theirs), reduced to level 0, 1 or 2 into out (w x h / block).
-export function shrink_level(sh, level, pic, props, w, h, out) {
+// The picture of one place ({ pixels, props, w, h }: w x h palette numbers, a tile MAPFILE_TILE_PX across, its props and crowns apart in
+// props, non-zero where a pixel is theirs), reduced to level 0, 1 or 2 into out (w x h / block).
+export function shrink_level(sh, level, picture, out) {
   const size = MAPFILE_TILE_PX / MAPFILE_SCALE[level];
-  const across = (w / size) | 0;
-  for (let by = 0; by < ((h / size) | 0); by++) {
+  const across = (picture.w / size) | 0;
+  const block = { x: 0, y: 0, w: size, h: size };
+  for (let by = 0; by < ((picture.h / size) | 0); by++) {
     for (let bx = 0; bx < across; bx++) {
-      const prop_n = block_tally(sh, pic, props, w, bx * size, by * size, size, size);
-      out[by * across + bx] = block_colour(sh, level, prop_n, size * size);
+      block.x = bx * size;
+      block.y = by * size;
+      out[by * across + bx] = block_colour(sh, level, block_tally(sh, picture, block), size * size);
     }
   }
 }
@@ -106,9 +109,13 @@ export function shrink_level(sh, level, pic, props, w, h, out) {
 // The survey of a place: its 1 px a tile picture (MAPFILE_TILES_W x MAPFILE_TILES_H) cut in MAPFILE_SURVEY_SIDE x MAPFILE_SURVEY_SIDE
 // blocks of 6 x 7 tiles, each its commonest colour, into out (16 numbers, row by row).
 export function survey_make(sh, small, out) {
+  const picture = { pixels: small, props: null, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H };
+  const block = { x: 0, y: 0, w: MAPFILE_BLOCK_W, h: MAPFILE_BLOCK_H };
   for (let by = 0; by < MAPFILE_SURVEY_SIDE; by++) {
     for (let bx = 0; bx < MAPFILE_SURVEY_SIDE; bx++) {
-      block_tally(sh, small, null, MAPFILE_TILES_W, bx * MAPFILE_BLOCK_W, by * MAPFILE_BLOCK_H, MAPFILE_BLOCK_W, MAPFILE_BLOCK_H);
+      block.x = bx * MAPFILE_BLOCK_W;
+      block.y = by * MAPFILE_BLOCK_H;
+      block_tally(sh, picture, block);
       out[by * MAPFILE_SURVEY_SIDE + bx] = hist_best(sh.hist);
     }
   }

@@ -70,19 +70,18 @@ export function mapfile_has(map, level, cell) {
   return map.ok === 1 && map.offset[level * MAPFILE_OFFSETS + cell + 1] > map.offset[level * MAPFILE_OFFSETS + cell] ? 1 : 0;
 }
 
-// One row of pairs (run, colour) from bytes at `at` (the picture ends at `end`) into out at `row`, w wide. Returns where the next row
-// starts,
-// or -1 when the pairs do not add up to the width.
-function row_unpack(bytes, at, end, w, out, row) {
+// One row of pairs (run, colour) read from `src` ({ bytes, at, end }: the picture's bytes, the next one to read and where the picture
+// ends) into out at `row`, w wide. src.at moves to where the next row starts. Returns 1, or 0 when the pairs do not add up to the width.
+function row_unpack(src, w, out, row) {
   let x = 0;
   while (x < w) {
-    const run = bytes[at];
-    if (at + 1 >= end || run === 0 || x + run > w) return -1;
-    out.fill(bytes[at + 1], row + x, row + x + run);
+    const run = src.bytes[src.at];
+    if (src.at + 1 >= src.end || run === 0 || x + run > w) return 0;
+    out.fill(src.bytes[src.at + 1], row + x, row + x + run);
     x += run;
-    at += 2;
+    src.at += 2;
   }
-  return at;
+  return 1;
 }
 
 // Unpacks the picture of the cell at the level into out (the level's width x height bytes, row by row). Returns 1, or 0 for a cell with no
@@ -91,13 +90,12 @@ export function mapfile_place(map, level, cell, out) {
   if (mapfile_has(map, level, cell) === 0) return 0;
   const w = MAPFILE_TILES_W * map.scale[level];
   const h = MAPFILE_TILES_H * map.scale[level];
-  const end = map.offset[level * MAPFILE_OFFSETS + cell + 1];
-  let at = map.offset[level * MAPFILE_OFFSETS + cell];
-  for (let y = 0; y < h && at >= 0; y++) {
-    if (at >= end) return 0;
-    if (map.pictures[at] !== 0) at = row_unpack(map.pictures, at, end, w, out, y * w);
-    else if (y > 0) { out.copyWithin(y * w, (y - 1) * w, y * w); at += 1; }   // 0: the row above again; the first row cannot be
+  const src = { bytes: map.pictures, at: map.offset[level * MAPFILE_OFFSETS + cell], end: map.offset[level * MAPFILE_OFFSETS + cell + 1] };
+  for (let y = 0; y < h; y++) {
+    if (src.at >= src.end) return 0;
+    if (map.pictures[src.at] !== 0) { if (row_unpack(src, w, out, y * w) === 0) return 0; }
+    else if (y > 0) { out.copyWithin(y * w, (y - 1) * w, y * w); src.at += 1; }   // 0: the row above again; the first row cannot be
     else return 0;
   }
-  return at === end ? 1 : 0;
+  return src.at === src.end ? 1 : 0;
 }
