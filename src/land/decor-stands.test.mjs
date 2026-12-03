@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { stands, masked_near, pocket, pocket_make } from './decor-stands.mjs';
 import { flags_of } from './decor-class.mjs';
 import { seed_new } from './decor-seeds.mjs';

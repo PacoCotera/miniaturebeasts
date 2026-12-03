@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_rules } from './decor-fixture.mjs';
+import { make_rules } from '../../tools/rigs/decor-fixture.mjs';
 import { K_FIXED, K_HOLLOW, FAM_N } from './decor-k.mjs';
 
 test('the biomes keep the order of the rules and the families their tables', () => {

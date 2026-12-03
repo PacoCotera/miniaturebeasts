@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor, make_rules } from './decor-fixture.mjs';
+import { make_decor, make_rules } from '../../tools/rigs/decor-fixture.mjs';
 import { ground_decals, pebbles_pads, biome_row, decals_make } from './decor-decals.mjs';
 import { decals_list } from './decor-out.mjs';
 import { K_PEBBLE, K_LILY } from './decor-k.mjs';

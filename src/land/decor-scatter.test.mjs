@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { scatter_in, grass_tile, decal_push } from './decor-scatter.mjs';
 import { decals_list } from './decor-out.mjs';
 

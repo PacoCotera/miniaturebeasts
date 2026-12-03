@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { flags_of, plain_of, lip_of, near9, is_foot, is_flank, part_world, way_cell, way_zone,
     extent_clear_world } from './decor-class.mjs';
 import { PART } from './relief.mjs';

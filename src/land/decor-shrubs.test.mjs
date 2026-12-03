@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { shrubs_make, shrub_at } from './decor-shrubs.mjs';
-import { make_rules } from './decor-fixture.mjs';
+import { make_rules } from '../../tools/rigs/decor-fixture.mjs';
 import { TERR } from './decor-k.mjs';
 
 function shrub_tiles(D) {

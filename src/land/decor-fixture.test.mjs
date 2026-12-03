@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_rules, make_land } from './decor-fixture.mjs';
+import { make_rules, make_land } from '../../tools/rigs/decor-fixture.mjs';
 import { TERR } from './decor-k.mjs';
 
 test('the fixture land: a pond, a path, a raised block, and the rules in their order', () => {

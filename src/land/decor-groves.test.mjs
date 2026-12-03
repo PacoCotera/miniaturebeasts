@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor, make_rules } from './decor-fixture.mjs';
+import { make_decor, make_rules } from '../../tools/rigs/decor-fixture.mjs';
 import { member_of, earlier, MEMBER_CAP } from './decor-groves.mjs';
 import { props_in } from './decor-out.mjs';
 import { props_list } from './decor-out.mjs';

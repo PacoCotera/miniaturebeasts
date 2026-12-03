@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { seeds_count, seed_at, seed_new, owner, owner_is } from './decor-seeds.mjs';
 import { in_map, CS, FAM_N } from './decor-k.mjs';
 

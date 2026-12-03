@@ -3,9 +3,9 @@
 // turf, scrub and scree. The west half (x < 32) is Woods, the east half Mixed; two atlas slots. The rules are the real ones
 // (baked/land-rules). Other decor tests import make_decor.
 import { readFileSync } from 'node:fs';
-import { decor_rules } from './decor-rules.mjs';
-import { land_decor_make, decor_new } from './decor.mjs';
-import { TERR } from './decor-k.mjs';
+import { decor_rules } from '../../src/land/decor-rules.mjs';
+import { land_decor_make, decor_new } from '../../src/land/decor.mjs';
+import { TERR } from '../../src/land/decor-k.mjs';
 
 const N = 64;
 const RULES_DIR = new URL('../../baked/land-rules/', import.meta.url).pathname;

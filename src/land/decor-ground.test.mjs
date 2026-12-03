@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { ground_entry, ground_at, ground_make } from './decor-ground.mjs';
 import { TERR } from './decor-k.mjs';
 

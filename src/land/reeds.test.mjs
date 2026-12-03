@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_land, make_rules } from './decor-fixture.mjs';
+import { make_land, make_rules } from '../../tools/rigs/decor-fixture.mjs';
 import { reed_clumps } from './reeds.mjs';
 import { raw_clumps_list } from './decor-out.mjs';
 

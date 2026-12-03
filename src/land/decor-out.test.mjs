@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { props_in, decals_in, reeds_in, reed_clumps_in, footprint, shore_corner, props_list, decals_list, banks_list, clumps_list,
     raw_clumps_list } from './decor-out.mjs';
 import { K_HOLLOW, K_STUMP, FAM_LANDMARK } from './decor-k.mjs';

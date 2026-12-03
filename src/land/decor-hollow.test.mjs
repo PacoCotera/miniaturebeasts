@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { make_decor } from './decor-fixture.mjs';
+import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { hollow_site_of, hollow_reach, hollow_sites_in, hollow_slots, hollow_near, clearing, slot_find } from './decor-hollow.mjs';
 import { sites_list, slots_list } from './decor.mjs';
 
