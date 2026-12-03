@@ -2,6 +2,7 @@
 // browser), and compares every press with the reference, field by field: the screen, the place, the tile, the facing, the reason, the light, the nights, the veil's rows, the explored flag, the bushes, what
 // he carries, the hold, the cells the map shows and he has been in, the crossings and Calls, the pods lying in the place and carried, and the words: the check button's label, the bottom line's middle
 // and the message box. The Loikas are stood where the reference has them before each press (hearing, habits and visits are later steps'), as step 8's check does.
+// Every creature of the place, of any species, is compared after each press as a set (parity/creatures-set.mjs); it has its own columns and its own count, creature_wrong_presses, which tools/check-creatures.mjs holds to parity/baseline-creatures.json.
 // Output: one JSON line a replay with, for each field, how many presses were compared and how many matched, and the first differences (the press number, the field, what each side said). Values of a game are
 // written only into the line the caller keeps under .scratch/; the committed report holds counts, field names and words.
 // usage: node parity/check-core-12.mjs <old save file> <replay.json> [<seeds root>]      exit code 1 when anything differs
@@ -27,6 +28,7 @@ import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
 import { HAB_SLEEP } from '../src/data/habit.mjs';
 import { mark_born } from '../src/state/read-pieces.mjs';
+import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -62,13 +64,17 @@ const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_E
 const fields = {};   // name -> { n, ok, first: [] }
 const wrong_presses = new Set();
 const state_wrong = new Set();
+const creature_wrong = new Set();   // the presses whose set of creatures differs: its own count, the state columns above do not move with it (the ratchet is parity/baseline-creatures.json)
 const WORDS = new Set(['check label', 'bottom line', 'message']);
 function same(name, at, want, got) {
   const f = fields[name] || (fields[name] = { n: 0, ok: 0, first: [], pairs: {}, presses: [] });
   f.n += 1;
   if (JSON.stringify(want) === JSON.stringify(got)) { f.ok += 1; return; }
-  wrong_presses.add(at);
-  if (!WORDS.has(name)) state_wrong.add(at);
+  if (name === 'creatures') creature_wrong.add(at);
+  if (!name.startsWith('creature')) {   // the creature columns have their own count: the state and words counts do not move with them
+    wrong_presses.add(at);
+    if (!WORDS.has(name)) state_wrong.add(at);
+  }
   if (f.first.length < 4) f.first.push({ press: at, reference: want, rewrite: got });
   if (f.presses.length < 40) f.presses.push(at);
   if (WORDS.has(name)) { const k = want + ' => ' + got; if (f.pairs[k] || Object.keys(f.pairs).length < 40) f.pairs[k] = (f.pairs[k] || 0) + 1; }   // the words are the game's, not the save's
@@ -110,6 +116,9 @@ function compare(at, s, base, key) {
   same('calls', at, s.calls - base.calls, g.calls);
   same('pods on the ground', at, s.pods, m.pods);
   same('pods carried', at, s.held, m.held);
+  const want_cr = creatures_reference(s.all), got_cr = creatures_rewrite(game_here(g));   // every creature of the place, not only the Loikas stood below
+  same('creatures', at, want_cr, got_cr);
+  for (const name of Object.keys(CREATURE_COLUMNS)) same(name, at, creatures_column(want_cr, name), creatures_column(got_cr, name));
   if (s.cr.some((c) => c.hab !== undefined)) compare_habits(at, s);   // recorded with HABIT=1 (rewrite-her-sleep-tell-1)
   if (s.wx) compare_wx(at, s);
   if (s.sk && g.strike) compare_sk(at, s);   // recorded with WEATHER=1 since rewrite-weather-strikes-2
@@ -222,13 +231,13 @@ function stand(list) {
 }
 
 const loikas = (list) => list.filter((c) => c.sp === 0);
-const start = { ...doc.start, cr: loikas(doc.start.cr) };
+const start = { ...doc.start, cr: loikas(doc.start.cr), all: doc.start.cr };
 const base = { crossings: start.crossings, calls: start.calls };
 compare(0, start, base, 'start');
 let prev = start;
 let busy = 0;
 doc.steps.forEach((s0, n) => {
-  const s = { ...s0, cr: loikas(s0.cr) };
+  const s = { ...s0, cr: loikas(s0.cr), all: s0.cr };
   const at = n + 1;
   stand(prev.cr);
   expedition_press(g, w, keys_action(KEYS[s.key]));
@@ -240,7 +249,7 @@ doc.steps.forEach((s0, n) => {
 });
 const keys = {};
 for (const s of doc.steps) keys[s.key] = (keys[s.key] || 0) + 1;
-const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
+const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, creature_wrong_presses: creature_wrong.size, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
   sleep_habits: habit_n.ids.size, sleep_habit_starts: habit_n.starts,   // with HABIT=1: the Loikas that played a sleep habit in the recording, and the starts
   places_needed: cells_needed(converted.record).size, places_held: w.n, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { n: v.n, ok: v.ok, first: v.first, pairs: v.pairs, presses: v.presses }])) };
