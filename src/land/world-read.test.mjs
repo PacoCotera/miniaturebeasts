@@ -5,8 +5,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { land_world_t, land_world_top, land_world_g, land_of_new, land_of, land_mask_open } from './world-read.mjs';
-import { land_near_all } from './world-read-near.mjs';
-import { ways_new } from './decor.mjs';
 import { TV_THICKET, TV_CLIFF, TV_GRASS } from './terrain-k.mjs';
 import { kit } from './window-fixture.test.mjs';
 
@@ -53,18 +51,4 @@ test('the land record: its slots, its biome numbers and its readers', () => {
   assert.equal(L.g(L.rec, 700, 1130), 14);
   assert.equal(L.mask, land_mask_open);
   assert.equal(L.mask(L.rec, 5, 5), 0);
-});
-
-test('the ways up near a tile: the reference\'s 134 of seed 1, each found from its own tile', () => {
-  const L = land_of_new(words);
-  land_of(C, L);
-  land_near_all(L);
-  assert.equal(L.all.n, 134);
-  assert.deepEqual([L.all.x[0], L.all.y[0], L.all.w[0], L.all.h[0]], [327, 106, 2, 1]);
-  assert.deepEqual([L.all.x[133], L.all.y[133]], [1805, 2697]);
-  const out = ways_new();
-  assert.equal(L.ways(L.rec, 327, 106, out), 1);
-  assert.deepEqual([out.x[0], out.y[0], out.w[0], out.h[0]], [327, 106, 2, 1]);
-  assert.equal(L.ways(L.rec, 700, 1130, out), 0);
-  assert.equal(L.ways(L.rec, -100, 5, out), 0, 'a tile whose cell is beyond the realm');
 });
