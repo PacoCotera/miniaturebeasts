@@ -29,6 +29,10 @@ for pair in ".scratch" "baked/land"; do
   else ln -s "$main/$pair" "$l"; echo "linked $l -> $main/$pair"; fi
 done
 
+# The pre-push hook (tools/hooks/pre-push) is versioned in the repo; this setting lives in the repo's shared config, so one run covers every worktree of it.
+git -C "$wt" config core.hooksPath tools/hooks
+echo "pre-push hook on (core.hooksPath tools/hooks)"
+
 ver="$(grep -oE "SET_LAND_VERSION *= *'[^']*'" "$wt/src/data/sets.mjs" | grep -oE "'[^']*'" | tr -d "'")"
 if [ -z "$ver" ]; then echo "worktree-ready: SET_LAND_VERSION not found in src/data/sets.mjs" >&2; exit 1; fi
 n="$(find "$wt/baked/land/$ver/seeds/" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)"
