@@ -13,11 +13,11 @@ import {
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm } from '../state/night.mjs';
 import { hold_pod_put_her } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB } from '../data/hold.mjs';
-import { DIR_UP, DIR_RIGHT } from '../data/walk.mjs';
+import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { DIR_UP, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import {
   ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
@@ -27,14 +27,17 @@ import { NO_LOIKA } from '../data/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
-  const tiles = new Uint8Array(w * h);
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [], name: 'meadow' };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  const lv = place_hand_level(p, blocked);
   lv.veilable.fill(0);
   return lv;
 }
-const slab = (x, y, under) => ({ id: 's0', kind: 's', x, y, under: under || 'mat' });
-const bush = (x, y) => ({ id: 'b0', kind: 'b', x, y });
+const slab = (x, y, under) => ({ kind: FEAT_SLAB, id: 0, x, y, under: under || UNDER_MAT });
+const bush = (x, y) => ({ kind: FEAT_BUSH, id: 0, x, y });
 function at(lv, x, y, dir) {
   const g = game_new();
   game_set_pos(g, x, y);

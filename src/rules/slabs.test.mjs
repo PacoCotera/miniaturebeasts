@@ -7,9 +7,9 @@ import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
 import { hold_set_mat, podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { CAP, MAT_S, MAT_D, HOW_SLAB, FEAT_SLAB } from '../data/hold.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { CAP, MAT_S, MAT_D, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD } from '../data/hold.mjs';
 import {
   EV_PUSHED, EV_TOOK_LEFT, MSG_NONE, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL,
 } from '../data/codes.mjs';
@@ -20,12 +20,11 @@ import { slabs_x, slabs_y, slabs_at, slabs_left_at } from './stand.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with walls (kind 1), slabs { x, y, under } and bushes { x, y }.
 function field(w, h, slabs, walls, bushes) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const feats = slabs.map((s, i) => ({ id: 's' + i, kind: 's', x: s.x, y: s.y, under: s.under }));
-  (bushes || []).forEach((b, i) => feats.push({ id: 'b' + i, kind: 'b', x: b.x, y: b.y }));
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats, name: 'meadow' };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  slabs.forEach((s, i) => { p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, i, s.x, s.y)] = s.under; });
+  (bushes || []).forEach((b, i) => place_hand_piece(p, 0, FEAT_BUSH, i, b.x, b.y));
+  return place_hand_level(p, blocked);
 }
 function at(lv, x, y, facing) {
   const g = game_new();
@@ -37,7 +36,7 @@ function at(lv, x, y, facing) {
 const events = (g) => Array.from(g.ev_kind.subarray(0, g.ev_count));
 
 test('slabs_x, slabs_y: the baked tile until it is moved, then the tile it was pushed to', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 6, DIR_UP);
   assert.deepEqual([slabs_x(g, lv, 0), slabs_y(g, lv, 0)], [4, 4]);
   slab_move(game_here(g).slab, 0, 4, 3);
@@ -46,7 +45,7 @@ test('slabs_x, slabs_y: the baked tile until it is moved, then the tile it was p
 });
 
 test('slabs_at: the slab lying on a tile, -1 for none, a bush is no slab, and a moved slab is found on its new tile only', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'mat' }, { x: 2, y: 2, under: 'pod' }], [], [{ x: 6, y: 6 }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }, { x: 2, y: 2, under: UNDER_POD }], [], [{ x: 6, y: 6 }]);
   const g = at(lv, 4, 6, DIR_UP);
   assert.equal(slabs_at(g, lv, 4, 4), 0);
   assert.equal(slabs_at(g, lv, 2, 2), 1);
@@ -58,7 +57,7 @@ test('slabs_at: the slab lying on a tile, -1 for none, a bush is no slab, and a 
 });
 
 test('slabs_left_at: the old tile of a slab that left something, and only while something is left', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 6, DIR_UP);
   assert.equal(slabs_left_at(g, lv, 4, 4), -1);
   slab_move(game_here(g).slab, 0, 4, 3);
@@ -71,7 +70,7 @@ test('slabs_left_at: the old tile of a slab that left something, and only while 
 
 test('slabs_push: the slab moves one tile the way he faces (each of the four ways), the push counts a press and says it was pushed', () => {
   for (const [dir, dx, dy] of [[DIR_UP, 0, -1], [DIR_DOWN, 0, 1], [DIR_LEFT, -1, 0], [DIR_RIGHT, 1, 0]]) {
-    const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+    const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
     const g = at(lv, 4 - dx, 4 - dy, dir);
     assert.equal(slabs_push(g, lv, 0), 1);
     assert.deepEqual([slabs_x(g, lv, 0), slabs_y(g, lv, 0)], [4 + dx, 4 + dy]);
@@ -92,21 +91,21 @@ test('slabs_push: a slab does not go onto the ring\'s edge, a wall, a bush, anot
     assert.equal(game_here(g).slab.moved[0], 0);
     assert.equal(g.hold.mat[MAT_S], 0);   // nothing was revealed
   };
-  refused(field(9, 9, [{ x: 4, y: 1, under: 'mat' }]), (g) => { game_set_pos(g, 4, 2); });   // would go to y 0: outside the inner ring
-  refused(field(9, 9, [{ x: 4, y: 4, under: 'mat' }], [[4, 3]]));
-  refused(field(9, 9, [{ x: 4, y: 4, under: 'mat' }], [], [{ x: 4, y: 3 }]));
-  refused(field(9, 9, [{ x: 4, y: 4, under: 'mat' }, { x: 4, y: 3, under: 'mat' }]));
-  refused(field(9, 9, [{ x: 4, y: 4, under: 'mat' }]), (g) => { podw_put(game_here(g).pod, 4, 3, 0, HOW_SLAB); });
+  refused(field(9, 9, [{ x: 4, y: 1, under: UNDER_MAT }]), (g) => { game_set_pos(g, 4, 2); });   // would go to y 0: outside the inner ring
+  refused(field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }], [[4, 3]]));
+  refused(field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }], [], [{ x: 4, y: 3 }]));
+  refused(field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }, { x: 4, y: 3, under: UNDER_MAT }]));
+  refused(field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]), (g) => { podw_put(game_here(g).pod, 4, 3, 0, HOW_SLAB); });
 });
 
 test('slabs_push: the right and bottom rings are refused as well, and the explorer\'s own tile', () => {
-  const lv = field(8, 8, [{ x: 6, y: 3, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 6, y: 3, under: UNDER_MAT }]);
   const g = at(lv, 5, 3, DIR_RIGHT);
   assert.equal(slabs_push(g, lv, 0), 0);   // x 7 is the edge
-  const lv2 = field(8, 8, [{ x: 3, y: 6, under: 'mat' }]);
+  const lv2 = field(8, 8, [{ x: 3, y: 6, under: UNDER_MAT }]);
   const h = at(lv2, 3, 5, DIR_DOWN);
   assert.equal(slabs_push(h, lv2, 0), 0);
-  const lv3 = field(8, 8, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv3 = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const k = at(lv3, 4, 3, DIR_DOWN);   // facing the slab from above: the target (4, 5) is free
   assert.equal(slabs_push(k, lv3, 0), 1);
   game_set_pos(k, 4, 6);
@@ -122,7 +121,7 @@ test('slabs_push: the right and bottom rings are refused as well, and the explor
 });
 
 test('slabs_push: a wild Loika on the target tile is in the way as a pod is', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   game_cr_add(g, 8, 4, 3, 0, 0, 0);
   assert.equal(slabs_push(g, lv, 0), 0);
@@ -130,7 +129,7 @@ test('slabs_push: a wild Loika on the target tile is in the way as a pod is', ()
 });
 
 test('slabs_push: a slab pushed onto the tile it came from is free again (what a slab left on a tile blocks the next)', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }, { x: 4, y: 2, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }, { x: 4, y: 2, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   assert.equal(slabs_push(g, lv, 0), 1);   // slab 0 at (4, 3): the slab 1 lies at (4, 2)
   slab_set_left(game_here(g).slab, 0, 1);  // it left something on (4, 4)
@@ -144,7 +143,7 @@ test('slabs_push: a slab pushed onto the tile it came from is free again (what a
 });
 
 test('slabs_push: the first push shows what lay under it: 2 Essence under a "mat" slab', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   slabs_push(g, lv, 0);
   assert.equal(g.hold.mat[MAT_S], 2);
@@ -154,7 +153,7 @@ test('slabs_push: the first push shows what lay under it: 2 Essence under a "mat
 });
 
 test('slabs_push: 1 Data under a "find" slab', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'find' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_FIND }]);
   const g = at(lv, 4, 5, DIR_UP);
   slabs_push(g, lv, 0);
   assert.equal(g.hold.mat[MAT_D], 1);
@@ -164,7 +163,7 @@ test('slabs_push: 1 Data under a "find" slab', () => {
 });
 
 test('slabs_push: a pod under it stands on the old tile, and the box says so', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'pod' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_POD }]);
   const g = at(lv, 4, 5, DIR_UP);
   slabs_push(g, lv, 0);
   assert.equal(g.msg_kind, MSG_PUSH_POD);
@@ -173,7 +172,7 @@ test('slabs_push: a pod under it stands on the old tile, and the box says so', (
 });
 
 test('slabs_push: a slab with nothing under it says nothing; a second push shows nothing again', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 6, DIR_UP);
   walk_arrive(g, lv);
   game_set_pos(g, 4, 5);
@@ -186,7 +185,7 @@ test('slabs_push: a slab with nothing under it says nothing; a second push shows
 });
 
 test('slabs_push: what does not fit stays on the old tile (19 of 20 takes one of the two Essence)', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   hold_set_mat(g.hold, MAT_S, 19);
   slabs_push(g, lv, 0);
@@ -198,7 +197,7 @@ test('slabs_push: what does not fit stays on the old tile (19 of 20 takes one of
 });
 
 test('slabs_push: a full supply takes none and leaves the whole find; a Data find goes to Data', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }, { x: 6, y: 6, under: 'find' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }, { x: 6, y: 6, under: UNDER_FIND }]);
   const g = at(lv, 4, 5, DIR_UP);
   hold_set_mat(g.hold, MAT_S, CAP);
   slabs_push(g, lv, 0);
@@ -212,7 +211,7 @@ test('slabs_push: a full supply takes none and leaves the whole find; a Data fin
 });
 
 test('slabs_take_left: nothing left counts no press and says nothing', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   assert.equal(slabs_take_left(g, lv, 0), 0);
   assert.equal(g.presses, 0);
@@ -220,7 +219,7 @@ test('slabs_take_left: nothing left counts no press and says nothing', () => {
 });
 
 test('slabs_take_left: a full hold says so and spends nothing; room takes it all, with the event and the line of the supply', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }, { x: 6, y: 4, under: 'find' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }, { x: 6, y: 4, under: UNDER_FIND }]);
   const g = at(lv, 4, 5, DIR_UP);
   hold_set_mat(g.hold, MAT_S, 19);
   slabs_push(g, lv, 0);
@@ -247,7 +246,7 @@ test('slabs_take_left: a full hold says so and spends nothing; room takes it all
 });
 
 test('slabs_take_left: only part fits: what fits goes in, the rest stays, and the box says it is full', () => {
-  const lv = field(9, 9, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   slab_move(game_here(g).slab, 0, 4, 3);
   slab_set_left(game_here(g).slab, 0, 2);
@@ -259,7 +258,7 @@ test('slabs_take_left: only part fits: what fits goes in, the rest stays, and th
 });
 
 test('each place keeps its own slabs: crossing into another place and back (the hold.test.mjs case)', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_POD }]);
   const g = at(lv, 4, 5, DIR_UP);
   game_set_cell(g, 3, 3);
   walk_arrive(g, lv);

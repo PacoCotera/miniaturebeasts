@@ -5,19 +5,19 @@ import assert from 'node:assert/strict';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { night_set_confirm } from '../state/night.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { PHASE_PLACE, PHASE_START } from '../data/expedition.mjs';
 import { COST_STEP, COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import { ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_CASE, MSG_NONE, MSG_TOOK_FRUIT } from '../data/codes.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats, walls) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 function game_at(x, y, dir) {
   const g = game_new();
@@ -57,7 +57,7 @@ test('the Call is answered by call_press: it counts a call and a press', () => {
 });
 
 test('the check button picks fruit in front, and the fruit\'s line is shown', () => {
-  const lv = field(9, 9, [{ id: 'b0', kind: 'b', x: 4, y: 3 }]);
+  const lv = field(9, 9, [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }]);
   lv.veilable.fill(0);
   const g = game_at(4, 4, DIR_UP);
   press_action(g, lv, ACT_CONFIRM);

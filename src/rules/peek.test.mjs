@@ -5,20 +5,27 @@ import { peek_new, peek_fill } from './peek.mjs';
 import { call_press } from './call.mjs';
 import { game_new, game_set_pos, game_set_bare, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { piece_tuft_load } from '../state/pieces.mjs';
 import { LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_DEW, LOOK_MARK_TUFT } from '../data/look.mjs';
 import { GROUND_MEADOW, HOW_GROUND } from '../data/hold.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.ch !== undefined) p.fit[0].feat_ch[s] = f.ch;
+    if (f.full !== undefined) p.fit[0].feat_full[s] = Number(f.full);
+  }
+  return place_hand_level(p, blocked);
 }
 const marks = (out) => Array.from({ length: out.n }, (_, i) => [out.mark[i], out.x[i], out.y[i]]);
 
 test('nothing is marked under the veil, and a Call shows the fruit and the pod in sight, row by row', () => {
-  const lv = field(30, 30, [{ id: 'b0', kind: 'b', x: 18, y: 14 }, { id: 'b1', kind: 'b', x: 13, y: 12 }]);
+  const lv = field(30, 30, [{ kind: FEAT_BUSH, id: 0, x: 18, y: 14 }, { kind: FEAT_BUSH, id: 1, x: 13, y: 12 }]);
   const g = game_new();
   game_set_pos(g, 15, 16);
   podw_put(game_here(g).pod, 16, 13, GROUND_MEADOW, HOW_GROUND);
@@ -32,7 +39,7 @@ test('nothing is marked under the veil, and a Call shows the fruit and the pod i
 
 test('a charged stone, a full cup and a tuft in sight are marked in their row; an empty cup is not', () => {
   const lv = field(30, 30, [
-    { id: 'k0', kind: 'k', x: 17, y: 15, ch: 2 }, { id: 'u0', kind: 'u', x: 13, y: 13, full: true }, { id: 'u1', kind: 'u', x: 14, y: 14, full: false },
+    { kind: FEAT_STONE, id: 0, x: 17, y: 15, ch: 2 }, { kind: FEAT_CUP, id: 0, x: 13, y: 13, full: true }, { kind: FEAT_CUP, id: 1, x: 14, y: 14, full: false },
   ]);
   const g = game_new();
   game_set_pos(g, 15, 16);
@@ -44,7 +51,7 @@ test('a charged stone, a full cup and a tuft in sight are marked in their row; a
 });
 
 test('a full cup and a charged stone under the veil are not marked: only those in sight are', () => {
-  const lv = field(30, 30, [{ id: 'u0', kind: 'u', x: 13, y: 13, full: true }, { id: 'k0', kind: 'k', x: 2, y: 2, ch: 2 }]);
+  const lv = field(30, 30, [{ kind: FEAT_CUP, id: 0, x: 13, y: 13, full: true }, { kind: FEAT_STONE, id: 0, x: 2, y: 2, ch: 2 }]);
   const g = game_new();
   game_set_pos(g, 15, 16);
   const out = peek_new();
@@ -56,7 +63,7 @@ test('a full cup and a charged stone under the veil are not marked: only those i
 });
 
 test('a bush with no fruit left is not marked', () => {
-  const lv = field(30, 30, [{ id: 'b0', kind: 'b', x: 15, y: 12 }]);
+  const lv = field(30, 30, [{ kind: FEAT_BUSH, id: 0, x: 15, y: 12 }]);
   const g = game_new();
   game_set_pos(g, 15, 16);
   call_press(g, lv);

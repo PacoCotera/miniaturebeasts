@@ -7,7 +7,8 @@ import { turn_pass, turn_place, turn_arrive } from './turn.mjs';
 import { day_spend } from './day.mjs';
 import { game_new, game_set_cell, game_set_bare, game_place, game_light_spend, game_here } from '../state/game.mjs';
 import { night_fed_add } from '../state/night.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
 import { DAY_LIGHT, PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
@@ -16,14 +17,11 @@ import { day_play } from '../../parity/day-play.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(feats) {
-  const w = 9;
-  const h = 9;
-  const grid = {
-    w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [],
-  };
-  return level_make(grid, blocked);
+  const p = place_hand(9, 9);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
-const bushes = [{ id: 'b0', kind: 'b', x: 2, y: 2 }, { id: 'b1', kind: 'b', x: 4, y: 2 }, { id: 'b2', kind: 'b', x: 6, y: 2 }];
+const bushes = [{ kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_BUSH, id: 1, x: 4, y: 2 }, { kind: FEAT_BUSH, id: 2, x: 6, y: 2 }];
 function world() {
   const lv = field(bushes);
   const g = game_new();

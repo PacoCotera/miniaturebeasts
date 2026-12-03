@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { stand_on, stand_ground, stand_loika_out, STAND_PIECE, STAND_LOIKA, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
-import { HOW_SLAB } from '../data/hold.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
@@ -14,12 +15,12 @@ const STEP = 12;   // a tile kind nobody stands on
 function field() {
   const w = 8;
   const h = 8;
-  const tiles = new Uint8Array(w * h);
-  tiles[1 * w + 1] = 1;
-  tiles[2 * w + 2] = STEP;
-  const feats = [{ id: 's0', kind: 's', x: 4, y: 4, under: 'mat' }, { id: 'b0', kind: 'b', x: 6, y: 6 }];
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats, name: 'meadow' };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  p.tiles[1 * w + 1] = 1;
+  p.tiles[2 * w + 2] = STEP;
+  p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, 0, 4, 4)] = UNDER_MAT;
+  place_hand_piece(p, 0, FEAT_BUSH, 0, 6, 6);
+  return place_hand_level(p, blocked);
 }
 
 test('stand_on: nothing on an empty tile, a bush, the explorer, a pod and a slab each their bit', () => {

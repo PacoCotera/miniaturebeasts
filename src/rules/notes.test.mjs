@@ -8,7 +8,7 @@ import { press_action } from './press.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_note_add, game_held_set, game_set_msg,
 } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { NOTE_PRI_QUIET, NOTE_PRI_PLAIN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY, NOTE_HOLD_PRESSES, NOTE_MAX } from '../data/day.mjs';
 import { ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_SLAB_BUDGE } from '../data/codes.mjs';
 import { DIR_UP, FEAT_BUSH } from '../data/walk.mjs';
@@ -19,9 +19,9 @@ import { TILE_FRUIT } from '../data/probe-tiles.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
-  const tiles = new Uint8Array(w * h);
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 const held_of = (g) => Array.from({ length: g.held_n }, (_, i) => [g.held_kind[i], g.held_a[i], g.held_pri[i], g.held_age[i]]);
 
@@ -179,7 +179,7 @@ test('a check on nothing leaves the held list as it was (notes_end runs only whe
 });
 
 test('the Call\'s report then the fruit pick: the plain note keeps waiting and shows next press', () => {
-  const lv = field(9, 9, [{ id: 'b0', kind: 'b', x: 4, y: 3 }]);
+  const lv = field(9, 9, [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }]);
   assert.equal(FEAT_BUSH !== undefined, true);
   const g = game_new();
   game_set_pos(g, 4, 4);

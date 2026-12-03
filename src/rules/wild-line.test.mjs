@@ -7,7 +7,7 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_light_spen
 import { game_cr_add, game_cr_go, game_cr_ease_set, game_cr_crowd_set } from '../state/creature.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { EASE_UP, EASE_WATCH, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED } from '../data/ease.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
@@ -19,8 +19,7 @@ const ID = 8;
 const blocked = Uint8Array.from([0, 1]);
 
 function field(w, h) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [] };
-  const lv = level_make(grid, blocked);
+  const lv = place_hand_level(place_hand(w, h), blocked);
   lv.veilable.fill(1);
   return lv;
 }
