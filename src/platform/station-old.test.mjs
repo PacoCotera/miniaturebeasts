@@ -10,12 +10,13 @@ import { station_doc_make } from './station-old-out.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
-import { bay_seal, evl_new, evl_put, trip_set_seed, trip_set_turn, trip_met_add } from '../state/bay.mjs';
-import { hold_pod_put, hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
+import { bay_seal, evl_new, evl_put, trip_set_seed, trip_met_add } from '../state/bay.mjs';
+import { hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
 import { IDK_SLAB, IDK_NIGHT, SP_LOIKA, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
 import { REFUSE_FULL, NAME_MAX } from '../data/dock.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const HERE = new URL('../../.scratch/refx/prototypes/station/src/state.mjs', import.meta.url).pathname;
 const FALLBACK = '/home/mb/mb/companion-lvgl/.scratch/refx/prototypes/station/src/state.mjs';
@@ -43,11 +44,11 @@ function store_new(start) {
 function game_with_crates() {
   const g = game_new();
   trip_set_seed(g.trip, SEED);
-  trip_set_turn(g.trip, 7, 0);
+  g.trip.turn = 7; g.trip.camps = 0;
   hold_set_mat(g.hold, MAT_E, 3);
   hold_set_mat(g.hold, MAT_D, 5);
   hold_set_mat(g.hold, MAT_S, 2);
-  hold_pod_put(g.hold, 0, 1, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, 0, 1, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 4, 211, 0, 960277674);
   hold_pod_set_got(g.hold, 0, 3, 1);   // taken in the afternoon, in a place of pond ground
   hold_pod_put_her(g.hold, 1, 3, 2, 1, 94, 5, 6);
@@ -62,7 +63,7 @@ function game_with_crates() {
   g.hold.pod_n = 0;
   g.hold.sample_n = 0;
   hold_set_mat(g.hold, MAT_E, 4);
-  hold_pod_put(g.hold, 0, 0, HOW_SLAB, 2);
+  hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 2, NO_LOIKA, 0, 0);
   hold_set_mat(g.hold, MAT_D, 0);
   hold_set_mat(g.hold, MAT_S, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 17, 1, 17, 0, 55);

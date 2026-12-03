@@ -9,7 +9,7 @@ import { creatures_tick } from './creatures.mjs';
 import {
   game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_notes_reset,
 } from '../state/game.mjs';
-import { night_met_add, night_sleep_set, night_sleep_got_set } from '../state/night.mjs';
+import { night_met_add, night_sleep_set } from '../state/night.mjs';
 import { level_make } from '../store/level.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
@@ -70,13 +70,13 @@ test('her tell is 2 actions, one more when she is wary (a half or more), one mor
 test('the card asks her coat, then her face, then where she goes; all three given, it is learned', () => {
   const g = game_new();
   assert.equal(habit_want(g, ID), WANT_COAT);
-  night_sleep_got_set(g.night, ID, GOT_COAT);
+  g.night.sleep_got[ID] = GOT_COAT;
   assert.equal(habit_want(g, ID), WANT_FACE);
-  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_PLACE);
+  g.night.sleep_got[ID] = GOT_COAT | GOT_PLACE;
   assert.equal(habit_want(g, ID), WANT_FACE);
-  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_FACE);
+  g.night.sleep_got[ID] = GOT_COAT | GOT_FACE;
   assert.equal(habit_want(g, ID), WANT_PLACE);
-  night_sleep_got_set(g.night, ID, GOT_COAT | GOT_FACE | GOT_PLACE);
+  g.night.sleep_got[ID] = GOT_COAT | GOT_FACE | GOT_PLACE;
   assert.equal(habit_want(g, ID), WANT_KNOWN);
   assert.equal(habit_ease(g, 0), 0);
 });

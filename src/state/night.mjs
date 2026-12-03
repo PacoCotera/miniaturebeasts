@@ -18,7 +18,7 @@ export function night_new() {
     woke: new Uint8Array(ID_MAX),           // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
     home: new Uint8Array(ID_MAX),           // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
     sleep: new Uint8Array(ID_MAX),          // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared with the fed flags.
-    sleep_got: new Uint8Array(ID_MAX),      // writer: state/restore.mjs (a save's value); night_sleep_got_set is called by tests only. What her sleep card has learnt (data/habit.mjs GOT_* bits), read by rules/habit.mjs. No rule sets it: undecided (arch review 3.3).
+    sleep_got: new Uint8Array(ID_MAX),      // writer: state/restore.mjs (a save's value). What her sleep card has learnt (data/habit.mjs GOT_* bits), read by rules/habit.mjs. No rule sets it: noting a habit is not built (docs/differences.md).
     confirm: -1,                          // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
 }
@@ -54,10 +54,6 @@ export function night_sleep_set(n, id, state) {
 // A new day: no habit has played today.
 export function night_sleep_clear(n) {
   n.sleep.fill(0);
-}
-
-export function night_sleep_got_set(n, id, got) {
-  n.sleep_got[id] = got;
 }
 
 export function night_eat_set(n, id, left) {

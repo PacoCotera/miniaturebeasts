@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { turn_storm } from './turn-storm.mjs';
 import { dice_stream_new, dice_stream_next } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
-import { weather_mark, weather_kept_put, weather_keep, weather_marks_clear } from '../state/weather.mjs';
+import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new } from '../state/world.mjs';
 import { stones_far_put } from '../state/stones.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
@@ -35,7 +35,8 @@ const STONES = { 5: 2, 9: 1, 3: 0 };
 test('the kept cells come first in their order, then the rest rising: the draws made are those of that order', () => {
   const g = game_make();
   for (const c of [3, 5, 9]) weather_mark(g.weather, c);
-  weather_kept_put(g.weather, 9);
+  g.weather.kept[0] = 9;
+  g.weather.kept_n = 1;
   const st = dice_stream_new(11);
   assert.equal(turn_storm(g, st), 3);
   assert.equal(st[0], expected([9, 3, 5], STONES));

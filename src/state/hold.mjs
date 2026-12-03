@@ -9,10 +9,10 @@ import { NO_LOIKA } from '../data/night.mjs';
 export function hold_new() {
   return {
     mat: new Uint8Array(MAT_COUNT),         // writer: hold_set_mat. Energy, Data, Essence, each at most CAP.
-    pod_n: 0,                               // writer: hold_pod_put
-    pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put. The ground it lay on (its shell).
-    pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put. How it came: HOW_*.
-    pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put. The expedition it was taken on.
+    pod_n: 0,                               // writer: hold_pod_put_her
+    pod_ground: new Uint8Array(POD_MAX),    // writer: hold_pod_put_her. The ground it lay on (its shell).
+    pod_how: new Uint8Array(POD_MAX),       // writer: hold_pod_put_her. How it came: HOW_*.
+    pod_day: new Uint8Array(POD_MAX),       // writer: hold_pod_put_her. The expedition it was taken on.
     pod_loika: new Int16Array(POD_MAX).fill(NO_LOIKA),   // writer: hold_pod_put_her. Whose pod it is (a Loika's id), or NO_LOIKA. One pod is one row wherever it lies: this one is the same row as her pod on the ground.
     pod_bx: new Uint8Array(POD_MAX),        // writer: hold_pod_put_her. The tile of her bed.
     pod_by: new Uint8Array(POD_MAX),
@@ -35,10 +35,6 @@ export function hold_new() {
 
 export function hold_set_mat(h, k, n) {
   h.mat[k] = n;
-}
-
-export function hold_pod_put(h, at, ground, how, day) {
-  hold_pod_put_her(h, at, ground, how, day, NO_LOIKA, 0, 0);
 }
 
 // One pod row of the case moves from place `from` to place `to`.

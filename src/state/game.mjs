@@ -103,7 +103,7 @@ function map_new() {
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
-    range: 0,                     // writer: game_set_out, game_set_range. The Probe's range in cells (ex.range); read through game_range.
+    range: 0,                     // writer: game_set_out, state/restore.mjs (a save's value). The Probe's range in cells (ex.range); read through game_range.
     named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the reach names (ex.reach with reachWaterIn)
     named_n: 0,                   // writer: game_named_clear, game_named_add. How many of named are in use; 0 until the reach is known.
     cursor: -1,                   // writer: game_set_cursor. The start map's cursor.
@@ -275,11 +275,6 @@ export function game_named_add(g, cell) {
 export function game_is_named(g, cell) {
   for (let k = 0; k < g.named_n; k++) if (g.named[k] === cell) return 1;
   return 0;
-}
-
-// The Probe's range. Only the tests call it: state/restore.mjs assigns g.range itself when a save is read.
-export function game_set_range(g, range) {
-  g.range = range;
 }
 
 // The Probe's range of the expedition, in cells: the one query every rule, the map and the land fetch read.

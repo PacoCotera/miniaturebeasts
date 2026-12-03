@@ -193,8 +193,8 @@ export function evl_put(e, kind, place, who, amt) {
 export function trip_new() {
   return {
     seed: 0,                                            // writer: trip_set_seed. The realm's seed (the genome seed and the sample id hash it).
-    turn: 0,                                            // writer: trip_set_turn, trip_day_turn. The world turns the realm has made (the reference's S.turn).
-    camps: 0,                                           // writer: trip_set_turn, trip_day_turn, trip_camp. The ends made since the day began (the reference's S.day.camps).
+    turn: 0,                                            // writer: trip_day_turn, state/restore-crate.mjs (a save's value). The world turns the realm has made (the reference's S.turn).
+    camps: 0,                                           // writer: trip_day_turn, trip_camp, state/restore-crate.mjs. The ends made since the day began (the reference's S.day.camps).
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear
     met: new Uint8Array(KNOWN_MAX),                     // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
   };
@@ -202,11 +202,6 @@ export function trip_new() {
 
 export function trip_set_seed(t, seed) {
   t.seed = seed;
-}
-
-export function trip_set_turn(t, turn, camps) {
-  t.turn = turn;
-  t.camps = camps;
 }
 
 // The night passes: the realm's clock is one more and a new day begins with no end made in it.

@@ -11,13 +11,13 @@ import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new, game_here } from './game.mjs';
-import { night_sleep_set, night_sleep_got_set } from './night.mjs';
+import { night_sleep_set } from './night.mjs';
 import { HAB_SLEEP, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
-import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_put, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
-import { bay_seal, report_set, evl_new, evl_put, trip_set_turn, trip_met_add } from './bay.mjs';
+import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
+import { bay_seal, report_set, evl_new, evl_put, trip_met_add } from './bay.mjs';
 import { SP_LOIKA, IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
 import { game_count_exp, game_count_moment, game_set_phase } from './game.mjs';
@@ -30,6 +30,7 @@ import { DIR_UP } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add, game_cr_hab_start } from './creature.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);
 
@@ -143,7 +144,7 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   const i = game_cr_add(g, 94, 4, 5, 50, 60, 0);
   game_cr_hab_start(g, i, HAB_SLEEP, 2, 4);
   night_sleep_set(g.night, 91, DAY_LOST);
-  night_sleep_got_set(g.night, 94, GOT_COAT | GOT_PLACE);
+  g.night.sleep_got[94] = GOT_COAT | GOT_PLACE;
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   const p = game_here(back.g);
@@ -189,10 +190,10 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_CONFIRM);
   hold_set_mat(g.hold, MAT_D, 5);
-  hold_pod_put(g.hold, 0, 1, 1, 2);
+  hold_pod_put_her(g.hold, 0, 1, 1, 2, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 0, 211, 0, 960277674);
   hold_sample_put(g.hold, 2, 94, 123456789);
-  trip_set_turn(g.trip, 7, 1);
+  g.trip.turn = 7; g.trip.camps = 1;
   trip_met_add(g.trip, SP_LOIKA);
   const turned = evl_new();
   evl_put(turned, WEV_FRUIT, 2, -1, 3);

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hold_mat_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
-import { hold_stack_count, hold_stack_item, hold_stack_size, hold_pod_put } from '../state/hold.mjs';
+import { hold_stack_count, hold_stack_item, hold_stack_size, hold_pod_put_her } from '../state/hold.mjs';
 import { slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
@@ -18,6 +18,7 @@ import {
 } from '../data/codes.mjs';
 import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, HOW_SLAB } from '../data/hold.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with the given walls (kind 1) and slabs: { x, y, under }.
@@ -49,8 +50,8 @@ test('a supply takes what fits up to the cap, and says how much went in', () => 
 test('the case holds two pods on tier 1', () => {
   const g = game_new();
   assert.equal(hold_pod_room(g), 1);
-  hold_pod_put(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1);
-  hold_pod_put(g.hold, g.hold.pod_n, 2, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, g.hold.pod_n, 2, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   assert.equal(hold_pod_room(g), 0);
   assert.equal(g.hold.pod_ground[1], 2);
 });

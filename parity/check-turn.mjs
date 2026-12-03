@@ -12,8 +12,7 @@ import { set_build, SET_OK } from '../src/store/set.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';
 import { game_new, game_place } from '../src/state/game.mjs';
-import { trip_set_turn } from '../src/state/bay.mjs';
-import { weather_mark, weather_kept_put, weather_marks_clear } from '../src/state/weather.mjs';
+import { weather_mark, weather_marks_clear } from '../src/state/weather.mjs';
 import { stone_charge } from '../src/state/read-pieces.mjs';
 import { turn_stream_run } from '../src/rules/turn-stream.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
@@ -109,7 +108,8 @@ function one(label) {
   if (opened !== SAVE_OK) return { label, error: 'open ' + opened };
   weather_marks_clear(g.weather);
   for (const c of cells.all) weather_mark(g.weather, c);
-  for (const c of cells.kept) weather_kept_put(g.weather, c);
+  g.weather.kept.set(cells.kept);
+  g.weather.kept_n = cells.kept.length;
   const r = g.roster;
   const res = {
     label, seed: converted.record.seed, creatures: r.n, ref_creatures: ref.n0, seed_same: ref.seed === ref.rseed, turn_same: g.trip.turn === ref.t0, moved: 0, wrong: 0, first_wrong: null,
@@ -117,7 +117,7 @@ function one(label) {
   };
   const start = Array.from(r.cell.slice(0, r.n));
   for (let k = 0; k < NIGHTS; k++) {
-    trip_set_turn(g.trip, ref.t0 + k, g.trip.camps);
+    g.trip.turn = ref.t0 + k;
     turn_stream_run(g);
     if (k === 0) { stones_wrong(g, w, ref, res); weather_marks_clear(g.weather); }
     creatures_wrong(r, ref, k, res);

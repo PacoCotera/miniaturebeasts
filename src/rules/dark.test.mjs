@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_pos, game_here } from '../state/game.mjs';
 import { dock_set_out } from '../state/dock.mjs';
-import { hold_set_mat, hold_pod_put, hold_sample_put, podw_put } from '../state/hold.mjs';
+import { hold_set_mat, hold_pod_put_her, hold_sample_put, podw_put } from '../state/hold.mjs';
 import { strike_set_out } from './strike.mjs';
 import { dark_check, dark_open, dark_refuses, dark_refuse, dark_arrive, dark_relight } from './dark.mjs';
 import { level_make } from '../store/level.mjs';
@@ -15,6 +15,7 @@ import { strike_dark, strike_skull_at } from '../state/read-strike.mjs';
 import { game_set_phase } from '../state/game.mjs';
 import { press_action } from './press.mjs';
 import { game_act } from '../state/creature.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const CELL = 5 * 16 + 5;
 const W = 24;
@@ -39,8 +40,8 @@ function broken() {
   g.exp_n = 2;
   strike_set_out(g);
   for (let i = 0; i < 5; i++) game_act(g);
-  hold_pod_put(g.hold, 0, 1, HOW_GROUND, 0);
-  hold_pod_put(g.hold, 1, 2, HOW_GROUND, 0);
+  hold_pod_put_her(g.hold, 0, 1, HOW_GROUND, 0, NO_LOIKA, 0, 0);
+  hold_pod_put_her(g.hold, 1, 2, HOW_GROUND, 0, NO_LOIKA, 0, 0);
   hold_set_mat(g.hold, 0, 3);
   hold_set_mat(g.hold, 2, 2);
   return g;

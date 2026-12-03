@@ -14,10 +14,11 @@ import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_here } from '../state/game.mjs';
-import { podw_put, podw_set_id, hold_pod_put, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
-import { trip_set_seed, trip_set_turn, trip_met_add, trip_day_turn } from '../state/bay.mjs';
+import { podw_put, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
+import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { level_make } from '../store/level.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const PIN = new URL('../../.scratch/refx/prototypes/exploration/src/logic/world.mjs', import.meta.url).pathname;
 const pin = existsSync(PIN) ? await import(PIN) : null;
@@ -64,7 +65,7 @@ function slab_world() {
 
 test('a slab shows its pod with the id of its cell and feature; taking it fixes its genome seed, place and expedition', () => {
   const { g, lv } = slab_world();
-  trip_set_turn(g.trip, 3, 0);
+  g.trip.turn = 3; g.trip.camps = 0;
   g.exp_n = 2;
   finds_confirm(g, lv);   // the push shows the pod
   const p = game_here(g).pod;
@@ -89,7 +90,7 @@ test('a pod that has its genome seed keeps it through a take', () => {
   const p = game_here(g).pod;
   podw_put(p, 2, 2, 0, HOW_SLAB);
   podw_set_id(p, 0, SP_LOIKA, IDK_LAID, 0, 9, 0, 777);
-  trip_set_turn(g.trip, 50, 0);
+  g.trip.turn = 50; g.trip.camps = 0;
   pods_take(g, 0);
   assert.equal(g.hold.pod_gs[0], 777);
   assert.deepEqual([g.hold.pod_idk[0], g.hold.pod_idb[0]], [IDK_LAID, 9]);
@@ -108,10 +109,10 @@ test('a sample added at a find has the id of her and her habit; the walk meets t
 
 test('the crate says which end of the day it was, the world turn, the species met and the pods\' identity', () => {
   const { g, w } = slab_world();
-  hold_pod_put(g.hold, 0, 0, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 211, 34, 4242);   // 34: Mallow's number in the table of names
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 5151);
-  trip_set_turn(g.trip, 4, 0);
+  g.trip.turn = 4; g.trip.camps = 0;
   trip_met_add(g.trip, SP_LOIKA);
   end_run(g, w);
   const b = g.bay;
@@ -142,15 +143,15 @@ test('a second end in the same day is trip 1; a night that passes begins the day
 test('what a record taken up lacks is filled: a pod in the case or a crate without a genome seed, a sample without an id', () => {
   const g = game_new();
   trip_set_seed(g.trip, 1);
-  trip_set_turn(g.trip, 6, 0);
-  hold_pod_put(g.hold, 0, 0, HOW_SLAB, 1);
+  g.trip.turn = 6; g.trip.camps = 0;
+  hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_LAID, 0, 7, NO_CELL, 0, GS_NONE);
   hold_sample_put(g.hold, ITEM_CLAW, 8, 0);
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, SP_LOIKA, IDK_LAID, 0, 7));
   assert.equal(g.hold.sample_id[0], hold_sample_id(1, 8, ITEM_CLAW));
   const had = g.hold.pod_gs[0];
-  trip_set_turn(g.trip, 9, 0);
+  g.trip.turn = 9; g.trip.camps = 0;
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], had, 'a seed once fixed is never changed');
 });

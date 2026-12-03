@@ -5,7 +5,7 @@ import { turn_stream_run } from './turn-stream.mjs';
 import { roam_turn } from './roam.mjs';
 import { dice_draw_isi, dice_stream_new } from './dice.mjs';
 import { game_new, game_set_world } from '../state/game.mjs';
-import { trip_set_seed, trip_set_turn } from '../state/bay.mjs';
+import { trip_set_seed } from '../state/bay.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 function world_make() {
@@ -35,12 +35,12 @@ test('the stream is makeRng(hash(seed, "turn", t)): the night\'s roam is the roa
   roster_fill(h);
   game_set_world(g, world_make());
   trip_set_seed(g.trip, 20);
-  trip_set_turn(g.trip, 5, 0);
+  g.trip.turn = 5; g.trip.camps = 0;
   const moved = turn_stream_run(g);
   roam_turn(h.roster, world_make().realm, dice_stream_new(dice_draw_isi(20, 'turn', 5)));
   assert.deepEqual(Array.from(g.roster.cell.slice(0, 60)), Array.from(h.roster.cell.slice(0, 60)));
   assert.ok(moved > 0);
-  trip_set_turn(g.trip, 6, 0);
+  g.trip.turn = 6; g.trip.camps = 0;
   turn_stream_run(g);
   assert.notDeepEqual(Array.from(g.roster.cell.slice(0, 60)), Array.from(h.roster.cell.slice(0, 60)));
 });

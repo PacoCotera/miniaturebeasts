@@ -12,7 +12,7 @@ import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_set_walked, game_set_msg, game_light_spend, game_here,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm } from '../state/night.mjs';
-import { hold_pod_put } from '../state/hold.mjs';
+import { hold_pod_put_her } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -23,6 +23,7 @@ import {
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { day_part } from '../state/read-day.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -205,7 +206,7 @@ test('goal: a pod in the Case is Bring it home whoever is met', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
-  hold_pod_put(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   const out = status_new();
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id], [GOAL_HOME, 0]);

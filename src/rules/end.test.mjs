@@ -5,7 +5,7 @@ import { end_far, end_run } from './end.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
 import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
-import { hold_set_mat, hold_pod_put, hold_sample_put } from '../state/hold.mjs';
+import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal, evl_new } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
@@ -17,6 +17,7 @@ import { WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/walk.mjs';
 import { MSG_END_FAR } from '../data/codes.mjs';
 import { level_make } from '../store/level.mjs';
 import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 // A world of one place standing in realm cell 100, and a game set out from cell 100.
 function started() {
@@ -47,7 +48,7 @@ test('the branch follows what was explored, what is held and how full the Bay is
   assert.equal(end_branch(g), END_EMPTY);
   hold_set_mat(g.hold, 0, 1);
   assert.equal(end_branch(g), END_SEAL);
-  hold_pod_put(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   g.hold.pod_loika[0] = 5;
   assert.equal(end_branch(g), END_NIGHT);
   for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, g.trip, i + 1, 0, 0, 0, evl_new());
@@ -56,7 +57,7 @@ test('the branch follows what was explored, what is held and how full the Bay is
 
 test('the tally counts pods, finds and pages, each in its own stretch of the two seconds', () => {
   const { g } = started();
-  hold_pod_put(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_sample_put(g.hold, ITEM_TUFT, 0, 0);
   hold_sample_put(g.hold, ITEM_TUFT, 0, 0);
   const tot = new Int16Array(3);
@@ -108,7 +109,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   const c = started();
   game_set_entered(c.g, 100);
   hold_set_mat(c.g.hold, 1, 4);
-  hold_pod_put(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1);
+  hold_pod_put_her(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   end_run(c.g, c.w);
   assert.equal(c.g.report.kind, REP_SEALED);
   assert.equal(c.g.report.sealed, 0);

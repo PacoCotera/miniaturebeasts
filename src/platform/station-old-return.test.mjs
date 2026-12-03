@@ -10,12 +10,13 @@ import { pods_take, pods_at } from '../rules/pods.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
 import { bay_seal, evl_new } from '../state/bay.mjs';
-import { hold_pod_put, hold_pod_set_id } from '../state/hold.mjs';
+import { hold_pod_put_her, hold_pod_set_id } from '../state/hold.mjs';
 import { ACT_CONFIRM, ACT_CALL, EV_POD_RETURNED } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { IDK_SLAB, IDK_RETURNED, SP_LOIKA, HOW_SLAB, GROUND_POND } from '../data/hold.mjs';
 import { set_build } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 
 const SLAB_NO = 4;
 const GS = 960277674;
@@ -26,7 +27,7 @@ function at_the_station() {
   const g = game_new();
   expedition_start(g, world);
   const cell = g.cursor;
-  hold_pod_put(g.hold, 0, GROUND_POND, HOW_SLAB, 1);
+  hold_pod_put_her(g.hold, 0, GROUND_POND, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, cell, SLAB_NO, cell, 0, GS);
   bay_seal(g.bay, g.hold, g.trip, 1, 0, 1, 1, evl_new());
   g.hold.pod_n = 0;
