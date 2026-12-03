@@ -26,7 +26,7 @@ import { tabs_show, face_part, face_day_make, face_day_show, face_day_hide, FACE
 const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
 export const LOG_BACK = 1;      // ← : the way it was opened from
 export const LOG_CASE = 2;      // ▶ : the next page, the Case
-const LOG_HER = 3;       // ✓ on an entry about a wild one met: her page (log_her names her)
+export const LOG_HER = 3;       // ✓ on an entry about a wild one met: her page (log_her names her)
 
 const INK = 1;
 const PAPER = 9;

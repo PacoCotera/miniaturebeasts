@@ -8,7 +8,7 @@ import { her_screen } from './rules/her-screen.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
-import { log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
+import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { riding_open, riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
@@ -104,12 +104,13 @@ function case_press(game, land, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, land, action);
 }
 
-// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met returns LOG_HER, which
-// is not handled here: her page exists (main-faces.mjs faces_her_open) but the Log does not open it. Undecided (arch review 3.4).
+// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met opens her page over the Log, which
+// stays open under it: ← from her page (faces_press) is the Log again, with its day and mark as they were.
 function log_press(game, land, action) {
   const out = log_key(game, land, action);
   if (out === LOG_BACK) log_close();
   else if (out === LOG_CASE) { log_close(); cargo_open(); }
+  else if (out === LOG_HER) faces_her_open(log_her());
 }
 
 // No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".

@@ -58,7 +58,7 @@ export function faces_her_open(id) {
   herpage_open(id);
 }
 
-// One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to the field); the pad moves the Probe's brackets and turns her page to the others met.
+// One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it was opened from); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
   if (probe_is_open() === 1) {
     if (action === ACT_BACK) { probe_close(); return FACE_TO_MENU; }
