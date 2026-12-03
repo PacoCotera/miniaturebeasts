@@ -1,0 +1,28 @@
+// A cell's settled window (reference gen7/place.mjs lines 595-1051: windowOf): the stages in order on the record win of window.mjs.
+// land_window(C, X, Y, win)   the window of the cell (X, Y) of the seed C holds (land_ctx), into win: the terrain, the ways up, the earth
+// banks, the falls and the thicket
+// gaps. The tops (the reference's last step, topsOf) are rewrite-land-terrain-3's. The caller has built the pair tables
+// (land_pairs_build)
+import { land_win_origin } from './window.mjs';
+import { land_win_fields, land_win_ground, land_win_bays } from './window-ground.mjs';
+import { land_win_shore, land_win_wide, land_win_smooth, land_win_coast } from './window-shore.mjs';
+import { land_win_raised, land_win_cliff } from './window-raised.mjs';
+import { land_win_wayups, land_win_banks } from './window-wayups.mjs';
+import { land_win_streams } from './window-streams.mjs';
+
+export function land_window(C, X, Y, win) {
+  win.over = 0;
+  land_win_origin(win, X, Y);
+  land_win_fields(C, win, X, Y);
+  land_win_ground(C, win);
+  land_win_bays(win);
+  land_win_shore(C, win);
+  land_win_wide(C, win);
+  land_win_smooth(win);
+  land_win_coast(C, win);
+  land_win_raised(C, win, X, Y);
+  land_win_cliff(win);
+  land_win_wayups(C, win, X, Y);
+  land_win_streams(C, win, X, Y);
+  land_win_banks(C, win, X, Y);
+}

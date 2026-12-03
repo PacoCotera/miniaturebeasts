@@ -1,0 +1,109 @@
+// A cell's settled window: the record every stage of it works on (reference gen7/place.mjs lines 595-1051: windowOf, one function of 460
+// lines on a window of 7 x 9 cells; docs/land-maker-port.md, job 13). The reference keeps this state in the closure of that function;
+// here it is one record, made once by land_window_new(face_rows) and reused for every cell: no stage makes an array.
+// It is rewrite-land-terrain-1's win = { t, raised, mask, W, H, gx0, gy0 } (streams-draw.mjs) with fields added. Every array is a byte (or
+// a single, where the reference has Float32Array) a tile of the window, N = 168 x 252 of them, in rows of W; a window tile (x, y) is the
+// world tile (gx0 + x, gy0 + y).
+//   t         the terrain (TV_* codes), changed in place by every stage
+//   raised    1 on raised land (the levels' tiles above the lowest); mask  1 on the water a stream drew (the reference's streamMask)
+//   hold      1 on the water of a stream within PORT_HOLD tiles of a place edge: no pass shaves it
+//   forest, rock, wet, scrub, push   the cells' tile fields (Float32, as the reference stores them); shore  the recipe's shore width a tile
+//   recipe    the terrain after the coast, low or not: what a raised tile's top takes (the tops, terrain-3)
+//   ground    the terrain before any trail was laid: the port of a trail is the same from every window
+//   lane      1 on every tile a trail's brush has laid: the trail is their union and nothing else is path
+//   pathtop   1 on the raised tiles a trail runs over (the tile stays cliff; the tops make it the path's top)
+//   topfree   1 on the raised tiles with raised land all round, the 6 x 6 box of a brush; wutile  1 on a tile of a way up
+//   gate, gaps   (K.gate, K.gaps) 1 on a tile a gate, a causeway or a gap cut; 1 on a tile of a thicket gap
+//   wayups, banks   { n, x, y, w, h }  the ways up and the earth banks that touch the window, in world tiles
+// falls           { n, x, y, w, h, held, run }  the streams' falls: the pair's left column and lip row (world tiles), 1 where the run is
+// shorter than 6
+//   runs            the stretches of a stream drawn in the window: run k is the piece runs.p[k] and its tiles (window indices)
+//                   runs.tiles[runs.start[k] .. + runs.len[k])
+//   K         the gates' record (gates.mjs); K.t is t; K.w is the passes' scratch land_work_make(W, H)
+//   over      the lists' cells that a call needed and the record had not (every one counts: a nonzero is a failure of the sizes)
+// The stages, in order (each file one or two of the reference's stage marks): window-ground, window-shore, window-raised, window-streams,
+// window-trails, window-settle, window-ways; land_window (window-make.mjs) calls them.
+import { land_work_make } from './passes-work.mjs';
+import { land_gates_new } from './gates.mjs';
+import { land_route_new } from './streams-route.mjs';
+import { land_wayups_new } from './levels-cell.mjs';
+import { GROUND_KEYS } from './ground.mjs';
+import { TV_GRASS } from './terrain-k.mjs';
+import { CW, CH } from './levels-k.mjs';
+import { HX, HY } from './gates-k.mjs';
+import { WIN_W, WIN_H, WIN_N, WAYUP_CAP, FALLS_CAP, BANKS_CAP, RUNS_CAP, RUN_TILES_CAP } from './window-k.mjs';
+
+export const ROUTE_CAP = 3 * CW * 3 * CH;   // the largest grid a trail or a spur is routed on
+
+function bytes() {
+  return new Uint8Array(WIN_N);
+}
+
+function singles() {
+  return new Float32Array(WIN_N);
+}
+
+function list_new(cap, keys) {
+  const L = { n: 0 };
+  for (const k of keys) L[k] = new Int32Array(cap);
+  return L;
+}
+
+function fields_make(win) {
+  win.forest = singles();
+  win.rock = singles();
+  win.wet = singles();
+  win.scrub = singles();
+  win.push = singles();
+  win.shore = singles();
+}
+
+function masks_make(win) {
+  win.raised = bytes();
+  win.mask = bytes();
+  win.hold = bytes();
+  win.recipe = bytes();
+  win.ground = bytes();
+  win.lane = bytes();
+  win.pathtop = bytes();
+  win.topfree = bytes();
+  win.wutile = bytes();
+  win.sea = bytes();
+  win.bank = bytes();
+  win.dist = new Int8Array(WIN_N);
+  win.list = new Int32Array(WIN_N);
+}
+
+function lists_make(win) {
+  win.wayups = list_new(WAYUP_CAP, ['x', 'y', 'w', 'h']);
+  win.banks = list_new(BANKS_CAP, ['x', 'y', 'w', 'h']);
+  win.falls = list_new(FALLS_CAP, ['x', 'y', 'w', 'h', 'held', 'run']);
+  win.runs = list_new(RUNS_CAP, ['p', 'start', 'len']);
+  win.runs.ntiles = 0;
+  win.runs.tiles = new Int32Array(RUN_TILES_CAP);
+}
+
+export function land_window_new(face_rows) {
+  const w = land_work_make(WIN_W, WIN_H);
+  const K = land_gates_new(w, face_rows);
+  const win = {
+    t: bytes(), W: WIN_W, H: WIN_H, gx0: 0, gy0: 0, K, over: 0,
+    rec: new Float64Array(GROUND_KEYS), edges: new Int32Array(3), sv: new Float64Array(1),
+    foot: new Int32Array(2), site: new Float64Array(7), wu: new Int32Array(2), sites: land_wayups_new(),
+    rt: land_route_new(ROUTE_CAP),
+  };
+  K.t = win.t;
+  fields_make(win);
+  masks_make(win);
+  lists_make(win);
+  return win;
+}
+
+// The window of the cell (X, Y): its corner in world tiles and the terrain all grass, the state every stage starts from.
+export function land_win_origin(win, X, Y) {
+  win.gx0 = (X - HX) * CW;
+  win.gy0 = (Y - HY) * CH;
+  win.K.gx0 = win.gx0;
+  win.K.gy0 = win.gy0;
+  win.t.fill(TV_GRASS);
+}

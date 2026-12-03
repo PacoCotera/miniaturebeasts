@@ -1,0 +1,49 @@
+// The numbers of a cell's settled window (reference gen7/place.mjs lines 595-1051: windowOf), copied at f901589. The window's size in
+// cells is gates-k.mjs's.
+import { CW, CH } from './levels-k.mjs';
+import { WIN_X, WIN_Y } from './gates-k.mjs';
+
+export const WIN_W = WIN_X * CW;      // the window in tiles: 7 x 9 cells
+export const WIN_H = WIN_Y * CH;
+export const WIN_N = WIN_W * WIN_H;
+
+// The ground: litter lies where the wood, a share of the floor noise and the push pass the recipe's litter level; a recipe litter level
+// at or above LITTER_NONE lays none.
+export const LITTER_NONE = 1.5;
+export const LITTER_FLOOR = 0.35;
+export const CHAN_MIN = 0.005;        // a recipe channel narrower than this cuts none
+
+// The shore: how far from water it reaches in tiles, the narrowest and widest sand, and the shares of the noise its width takes.
+export const SHORE_REACH = 3;
+export const SHORE_FAR = 99;          // the distance of a tile no water reaches
+export const SAND_MIN = 1;
+export const SAND_MAX = 3;
+export const SAND_BASE = 0.45;
+export const SAND_NOISE = 0.55;
+export const SCREE_REACH = 2;         // scree this near water is sand
+export const MAJORITY_ROUNDS = 2;
+export const FEATURE_ROUNDS = 8;      // the rounds of the plain minimum-feature pass (the reference's default)
+export const COAST_GRASS = 4;         // the strip of grass past the coast's sand
+
+// The streams: the ways up the window keeps, the falls' foot and the spring's hollow.
+export const WAYUP_W = 2;             // a way up is 2 wide and 1 tall
+export const WAYUP_H = 1;
+export const WAYUP_CAP = 128;
+export const FALLS_CAP = 64;
+export const BANKS_CAP = 128;
+export const RUNS_CAP = 256;          // the stretches of a stream drawn in one window
+export const RUN_TILES_CAP = 16384;   // the tiles of those stretches
+export const FALLS_UP = 8;
+export const FALLS_LIP = 2;
+export const SPRING_REACH = 7;
+export const SPRING_SIDES = 3;
+export const HOLLOW_REACH = 2;
+export const BANK_NEAR = 2;
+export const BANK_RIM_PASSES = 2;
+export const PORT_HOLD = 3;           // the tiles in from a place's edge where a stream's water is held through the passes
+
+// The settling: the rounds, the sweeps and the fade.
+export const SETTLE_ROUNDS = 60;
+export const SETTLE_SWEEPS = 200;
+export const SETTLE_FEATURE_ROUNDS = 4;
+export const FADE_ROUNDS = 24;
