@@ -91,6 +91,11 @@ export function cond_line_show(c, word, now, motion) {
   if (c.wind !== WIND_NONE) wind_show(c, x, w);
 }
 
+// The section taken away: the reference's lineWx() is null on every face but the map and a place, so a menu shows none of it.
+export function cond_line_hide() {
+  cond_line_show({ lvl: 0, dir: 0, fog: 0, fdir: -1, wind: WIND_NONE }, 0, 0, 0);
+}
+
 // Whether the peak's bolts are in their cream half-beat: on the clock while motion is on.
 function beat(lvl, now, motion) {
   return lvl === 3 && motion !== 0 ? Math.floor(now / COND_BLINK_MS) % 2 : 0;

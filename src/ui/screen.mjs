@@ -14,7 +14,7 @@ import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day str
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
 import { plates_build } from './plates.mjs';
-import { cond_line_show, cond_line_sep } from './cond-line.mjs';
+import { cond_line_show, cond_line_hide, cond_line_sep } from './cond-line.mjs';
 import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
 } from './parts.mjs';
@@ -116,7 +116,8 @@ function line_set(st, land) {
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
 export function screen_line_set(ok, back, dim, forms) {
-  line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '', ui.sep_a, ui.sep_b);   // the conditions the screen under it showed still stand
+  line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '');
+  cond_line_hide();
 }
 
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
