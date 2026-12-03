@@ -14,7 +14,7 @@ OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain
 
 ## In short
 
-1. **One new file a seed, `map.bin`**, made by a new stage of the baker (`tools/bake-map.mjs`) from the place files already baked. It holds the land's pictures at 3, 2 and 1 px a tile, the Station's survey and which places are told.
+1. **One new file a seed, `map.bin`**, made by a new stage of the baker (`tools/bake-map.mjs`) from the place files already baked. It holds the land's pictures at 3, 2 and 1 px a tile, the landmarks and which places are told.
 2. **Its reader is `store/mapfile.mjs`**: bytes in, one fixed record out. The renderer asks it for one place's picture at a time. Nothing larger than one place (6,048 bytes) is ever unpacked.
 3. **Steps 1 and 2 add nothing to the save.** Format 15 stays. The seen tiles the save already keeps are the map. The first map step that takes a format number is step 3.
 4. **The map is the rewrite's own, by the owner's ruling**, so `docs/differences.md` gets a section under "Wanted" (the text is below). The veil rules, the cells the reference's map shows and has been in, and every light cost stay equal to the reference and stay checked.
@@ -26,7 +26,7 @@ OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain
 | --- | --- | --- | --- |
 | `data/` | `data/mapfile.mjs` | The file's numbers: its magic, format, offsets and sizes. Read by the maker and by the reader, so the two cannot drift | new |
 | `data/` | `data/map.mjs`, `data/map-words.mjs` | The map's sizes on the screen, the marks' table, its words by code | new |
-| `land/` (the Station's) | `land/map-shrink.mjs`, `land/map-pack.mjs` | A picture reduced by whole numbers; the survey; the rows packed; the file's bytes from records | new |
+| `land/` (the Station's) | `land/map-shrink.mjs`, `land/map-pack.mjs` | A picture reduced by whole numbers; the rows packed; the file's bytes from records | new |
 | `tools/` | `tools/bake-map.mjs`, one line of `tools/bake-all.sh` | Draws each place with the game's own drawer, hands the pixels to `land/`, writes `map.bin` | new |
 | `render/` | `render/placepic.mjs` | A place's picture a view-sized piece at a time: ground, props and crowns. Cut out of `render/peek.mjs`, which then calls it. The baker calls it too, so there is one drawer of a place | new, from existing code |
 | `store/` | `store/mapfile.mjs` | The reader: `map.bin`'s bytes into a fixed record; one place's picture into a caller's buffer | new |
@@ -41,28 +41,31 @@ OWNER 2026-12-02 19:3x, for every rewrite brief and review: "ensure you maintain
 
 ## The map file
 
-One file a seed, beside `realm.json`, `creatures.json`, `roam.json` and `stones.json`: `baked/land/<version>/seeds/<seed>/map.bin`. Binary, little-endian, format 1. A reader refuses any other magic or format.
+One file a seed, beside `realm.json`, `creatures.json`, `roam.json` and `stones.json`: `baked/land/<version>/seeds/<seed>/map.bin`. Binary, little-endian, format 3 (format 1 had no landmarks; format 2 carried a survey of 16 blocks a place that nothing reads). A reader refuses any other magic or format: the file is baked, not a save, so an older one is baked again.
 
 | Offset | Bytes | Field |
 | --- | --- | --- |
 | 0 | 4 | The letters `MBMP` |
-| 4 | 2 | Format: 1 |
+| 4 | 2 | Format: 3 |
 | 6 | 1 | Places across: 16 |
 | 7 | 1 | Places down: 20 |
 | 8 | 1 | Tiles across a place: 24 |
 | 9 | 1 | Tiles down a place: 28 |
-| 10 | 1 | Survey blocks along a side of a place: 4 |
-| 11 | 1 | Levels: 3 |
-| 12 | 3 | Pixels a tile of each level: 3, 2, 1 |
-| 15 | 1 | 0 |
+| 10 | 1 | Levels: 3 |
+| 11 | 3 | Pixels a tile of each level: 3, 2, 1 |
+| 14 | 2 | 0, so the seed starts on a multiple of 4 |
 | 16 | 4 | The seed |
 | 20 | 4 | Bytes of the pictures |
 | 24 | 320 | `told`: 1 where the Station surveyed the place. Every place a land has is told in this version; a later land may leave a part dark (proposal 2.5) |
 | 344 | 320 | `flag_x`: the tile across where a flag stands if he sets out from this place (the baked `grid.spawnPt`) |
 | 664 | 320 | `flag_y`: the tile down |
-| 984 | 5,120 | `survey`: 16 palette numbers a place, 4 x 4 blocks of 6 x 7 tiles, row by row |
-| 6,104 | 3,852 | `offset`: 3 levels x 321 numbers of 4 bytes. `offset[level * 321 + cell]` is where that place's picture starts in the pictures; entry 320 of a level is its end. A cell with no place has a picture of no bytes |
-| 9,956 | the rest | The pictures |
+| 984 | 3,852 | `offset`: 3 levels x 321 numbers of 4 bytes. `offset[level * 321 + cell]` is where that place's picture starts in the pictures; entry 320 of a level is its end. A cell with no place has a picture of no bytes |
+| 4,836 | 320 | `lm_kind`: 0 for no landmark, else the landmark's kind code + 1 |
+| 5,156 | 320 | `lm_x`: the landmark's tile across in its place |
+| 5,476 | 320 | `lm_y`: the tile down |
+| 5,796 | 642 | `name_at`: 321 numbers of 2 bytes, where each place's name starts in the names; the last is the names' length |
+| 6,438 | the names' length | The names: bytes 32 to 126 only |
+| after the names | the rest | The pictures |
 
 **A picture** is one place at one level: 24 x 28 tiles at 3, 2 or 1 px a tile (72 x 84, 48 x 56, 24 x 28 pixels), one palette number a pixel in the game's 256 colours. It is stored row by row from the top. A row is either the one byte 0, "the same as the row above" (never the first row), or pairs of (run, colour) with a run of 1 to 255 whose runs add up to the row's width.
 
@@ -99,8 +102,7 @@ How a place becomes its three pictures, in whole numbers:
    2. **A colour on the keep list keeps its block:** where the listed colours together cover at least the row's percent of the block, the commoner of them. One row today: the road, ford and shore sand, colours 136 and 141, at 15, 15 and 12 % for 3, 2 and 1 px.
    3. **Otherwise the commonest colour** of the block.
    A tie goes to the lowest palette number. Every test is `count * 100 >= percent * pixels`.
-3. **The survey** is made from the 1 px picture: each 6 x 7 block takes its commonest colour, a tie to the lowest number.
-4. **Pack and write.**
+3. **Pack and write.**
 
 The keep list and the props' percent are data, in `baked/land-rules/map-shrink.json`, read by the baker and handed in as a record. They come from the pixel desk's work (below).
 
@@ -109,7 +111,7 @@ The keep list and the props' percent are data, in `baked/land-rules/map-shrink.j
 `pixel-map-marks-1` is done and signed (internal repo `tools/credit-runner/runs/pixel-map-marks-1/`: `final.md`, `marks/` with `manifest.json`, `override-table.json`, `shas.txt`, `work/strips.py`). The marks are on the art director's signed list by hash (checked for four of them against `mibi-art/boards/signed.jsonl`).
 
 - **The marks** (20 px and 40 px, PNG). The map draws 20 px marks at the whole-land and reach sizes and 40 px marks at the close size. They are baked into `baked/map-art.json` as palette numbers, with the hash of each source file, and read by `store/mapart.mjs`. Step 1 bakes the one it draws, `reuse_flag_20.png`; each later step adds its own to the tool's list.
-- **The told land.** The land's own 1 px picture of the place (`map.bin`, level 2), one pixel a tile, through the tile set's `told` table (the pixel desk's 256 numbers, `baked/tiles/told-table.json`, sign 5aa09b521c: each colour dimmed half way to the ink, then the walk palette's nearest), enlarged to the size. The roads, rivers, rock and meadow show before he walks, as four different colours. Step 3T draws it (`render/mapanswer.mjs` `answer_survey`); the survey blocks and the border hash of steps 1 to 3 are gone from the drawing (the survey stays in the file, unread).
+- **The told land.** The land's own 1 px picture of the place (`map.bin`, level 2), one pixel a tile, through the tile set's `told` table (the pixel desk's 256 numbers, `baked/tiles/told-table.json`, sign 5aa09b521c: each colour dimmed half way to the ink, then the walk palette's nearest), enlarged to the size. The roads, rivers, rock and meadow show before he walks, as four different colours. Step 3T draws it (`render/mapanswer.mjs` `answer_survey`); the survey blocks and the border hash of steps 1 to 3 are gone from the drawing, and the survey bytes are gone from the file (format 3, `rewrite-map-bin-trim-1`: 5,120 bytes a seed).
 - **The soft seen edge.** A ring of seen tiles only: a seen tile within 2 tiles of an unseen one (within 1 at 2 and 1 px a tile; the square distance, either way counts) is drawn through the tile set's `fade` table. Tile-aligned. This is `work/strips.py` `ring`. Step 2 draws it; step 1's edge is hard.
 - **The override table: taken as one rule, without its tile numbers.** The table names 29 ground tiles and says a block touching one keeps the sand when sand covers 15 % of it (12 % at 1 px). A block cannot hold that much sand without touching such a tile, and the ground is a double grid, so a block lies on the quarters of four tiles a layer. The colour test alone says the same. Measured on the desk's eight places of seed 61: every block the table changes, the colour rule changes too (179 of 179 at 3 px, 58 of 58 at 2 px, 10 of 10 at 1 px), and it changes 24, 5 and 1 more. So the baker has the keep list of rule 2 above and no table of tiles.
 - **"Props win their block": yes, at 2 and 1 px a tile, at 25 %.** Props and crowns cover 1.4 % of those eight pictures. The commonest colour alone keeps 0.9 %, 0.6 % and 0.4 % of blocks at 3, 2 and 1 px: a lone tree is gone at 2 px, as the desk saw. With the rule at 25 % the 2 px level keeps 1.8 % and the 1 px level 0.9 %; at 34 % they keep 1.1 % and 0.6 %. 25 % is the nearest to the true share at both. At 3 px the plain rule already keeps most, and the desk did not ask.
@@ -137,12 +139,11 @@ The record:
 | `scale` | 3 | Pixels a tile of each level |
 | `told` | 320 | |
 | `flag_x`, `flag_y` | 640 | |
-| `survey` | 5,120 | |
 | `offset` | 3,852 | |
 | `pictures` | a view of the file's bytes | Flash on the device; the fetched bytes on the page |
 
 - **A seed without the file plays.** The save replays run in node on seeds baked into `.scratch/` that have none. `set_build` takes the file "or null for none", as it does the stones and the roam; the map then shows the dark, him and the flag.
-- **The C port's reader** is the same functions over a file in flash: the tables read once at boot (9,956 bytes), one packed place read at a time (at most a few KB).
+- **The C port's reader** is the same functions over a file in flash: the tables read once at boot (4,836 bytes before the landmarks), one packed place read at a time (at most a few KB).
 
 ## How the map is drawn (steps 1 and 2)
 
@@ -181,7 +182,7 @@ Against `docs/ram-plan.md` (256 KB of internal memory for the game, 161,042 byte
 
 | What | Bytes | Where |
 | --- | --- | --- |
-| `map.bin` | about 465,000 a land (454,568 of pictures on seed 61, 9,956 of tables) | Flash, with the region |
+| `map.bin` | about 465,000 a land (454,568 of pictures on seed 61, 4,836 of tables) | Flash, with the region |
 | The reader's tables | 9,932 | Read-only: flash, or PSRAM if copied |
 | One place's picture, unpacked while the map is drawn | 6,048 | Internal |
 | His place at 1 px a tile, and the corner's picture (step 2) | 1,344 | Internal |

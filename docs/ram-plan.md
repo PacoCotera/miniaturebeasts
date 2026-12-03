@@ -112,7 +112,7 @@ Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I lik
 | What | Bytes | Where |
 | --- | --- | --- |
 | The seed's map file, `map.bin` | about 465,000 a land (seed 61, an estimate from the proposal's pictures); format 2 (map step 3) adds the landmarks' tables (1,602 bytes in the header) and the names (61 bytes on seed 61, at most 40 a place) | flash, with the region |
-| The reader's tables (told, the flags' tiles, the survey, the offsets; from map step 3 also the landmarks' kinds and tiles and the names' starts: +1,602) | 11,534 (the budget counts 11,537) | read-only: flash, or PSRAM if copied |
+| The reader's tables (told, the flags' tiles, the offsets; from map step 3 also the landmarks' kinds and tiles and the names' starts: +1,602) | 6,414 (the budget counts 6,417; 5,120 less since the survey left the file, `rewrite-map-bin-trim-1`) | read-only: flash, or PSRAM if copied |
 | One place's picture, unpacked while the map is drawn | 6,048 | internal |
 | His place at 1 px a tile and the top bar's corner picture (step 2, built; `render/cornermap.mjs`, measured by `tools/budget.mjs`) | 2,592: the two 672-byte pictures (1,344 as planned), the picture's 256-entry palette (1,024) and the rows and tables the corner keeps (224) | internal |
 | Step 3W, the weather on the map (rewrite-map-3w): three more 20 px marks, the skull and the two yellow arrows | 1,200 (3 x 400 one-byte pixels, as the other marks) | read-only: flash |
