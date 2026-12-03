@@ -8,7 +8,7 @@ This page is the standard. The numbers come from scripts kept in `runs/rewrite-a
 
 **What we test.** Formal frameworks exist. The international standard (ISO/IEC 25010) says what maintainable means, in five words, and gives no numbers. The SIG model is the one that does: ten guidelines with cut-offs (short functions, few branches, few parameters, nothing written twice, modules that do not lean on each other, tests), rated one to five stars. We take SIG as the standard and add three things it lacks: a measure of how hard a function is to follow (cognitive complexity), names (no one-letter names, a glossary for our short words), and a test with a reader who has never seen the code.
 
-**How it is scored.** Each layer of the code gets 1 to 5 on nine measures, by a rule written down in section 3, from a script. Today the code as a whole is at 3.1. It is strong where the rewrite was strict from the start: nothing duplicated (5), layers that do not tangle (5), functions that are short (4), tests (4). It is weak in three places: names (1: 35 of every 100 names inside functions are one letter), parameters (1: a third of the code sits in functions of four or more), and branching (2: rules and the land maker).
+**How it is scored.** Each layer of the code gets 1 to 5 on nine measures, by a rule written down in section 3, from a script. Today the code as a whole is at 2.5 (the geometric mean, on SIG's own 4-star lines; section 3). It is strong where the rewrite was strict from the start: nothing duplicated (5), functions that are short (4), tests (4). It is weak in four places: names (1: 35 of every 100 names inside functions are one letter), parameters (1: SIG's line is 15.4 % of the code in functions of three or more, and we are far past it), branching (2: rules and the land maker) and how many files read a file (3 for all code, 1 for the data tables and for state, on SIG's tighter coupling line).
 
 **What stops it getting worse.** Every measure becomes a row of the gate every job already runs (`tools/check-all.sh`). A row fails when a number is worse than its kept floor; a floor only moves down. Six rows exist (the parameter row and the one-letter row landed while this was written); four jobs add the rest.
 
@@ -26,10 +26,10 @@ This page is the standard. The numbers come from scripts kept in `runs/rewrite-a
 - **What we adopt.** The source pictures come into this repo: about 150 KB of them, where the number files they replace are 1.9 MB. Each gets a row: where it came from (repository, commit, path), its hash, who made it, its sign, its licence. Each pack entry gets a row that names its picture. Eight rows of the gate keep it so, and twelve jobs build it; the first is one line.
 
 **Departures from what was agreed** (for the lead to judge; none changes the approach):
-1. **We cannot issue SIG's own stars.** SIG rates against its private benchmark of other companies' code. We use the 4-star lines printed in SIG's book as fixed lines and score against them by our own rule. So "4" here means "inside the line the book gives for 4 stars", not a SIG certificate.
-2. **Two SIG numbers are adapted, and I say why.** Parameters: 5, not SIG's 4, because a C-shaped function is handed its record as a parameter where SIG's languages have it for free. Function length: the hard limit stays 60 lines with SIG's 15 and 30 as bands, because a hard 15 would feed the fault the last review found (functions cut up to pass a counter).
+1. **We cannot issue SIG's own stars.** SIG rates against its private benchmark of other companies' code. We use SIG's own 4-star lines (the citation is under section 2's table) as fixed lines and score against them by our own rule. So "4" here means "inside SIG's 4-star line", not a SIG certificate.
+2. **Two hard limits are ours, and I say why.** SIG's lines are used as they are for the scores (parameter bands 3+, 5+ and 7+); the limits that refuse a job are ours. Parameters: 5 a function, because a C-shaped function is handed its record as a parameter where SIG's languages have it for free. Function length: the hard limit stays 60 lines with SIG's 15 and 30 as bands, because a hard 15 would feed the fault the last review found (functions cut up to pass a counter). SIG's lines move only the scores, never the gate.
 3. **The reader test is not a row of the gate.** It costs a job and does not give the same answer twice. It runs at each review and a worse result opens a task.
-4. **Three SIG measures are read at the review, not gated:** how big the code is, how evenly it is spread over the layers, and how much of a layer other layers read. A gate on them would stop honest work.
+4. **Three measures are read at the review, not gated or scored:** how big the code is (SIG v18 removed volume from its model), how evenly it is spread over the layers, and how much of a layer other layers read. A gate on them would stop honest work.
 
 ## 1. The frameworks: what is formal and what is folklore
 
@@ -44,13 +44,13 @@ This page is the standard. The numbers come from scripts kept in `runs/rewrite-a
 
 Honest limits of all of it. No study shows that any of these numbers predicts how long a person takes to make a change. The best evidence is for cognitive complexity (it follows the time people need to understand a snippet; it does not follow whether they get it right) and for names. The thresholds are conventions that many teams have found workable, not laws. That is why the standard has a second leg, the reader test, which measures the thing itself.
 
-Where the thresholds come from. The cut-offs (15, 30, 60 lines; McCabe 5, 10, 25; fan-in 10, 20, 50; nine components) and the percentages of the 4-star lines are the book's (its 2015 criteria), written here from the architect's reading of it: the cut-offs were confirmed by search today, the percentage rows were not re-read. The first check job confirms them against the book before they go into the checker, and reruns `score.mjs` if one differs. Cognitive 15 is SonarSource's default. Everything marked "ours" is ours.
+Where the thresholds come from. The cut-offs (15, 30, 60 lines; McCabe 5, 10, 25; fan-in 10, 20, 50; nine components) and the percentages of the 4-star lines are SIG's own, read from the document cited under the next heading and kept once in `tools/check-maint.mjs` (`LINE`), where `score.mjs` and `check-structure` read them. Cognitive 15 is SonarSource's default. Everything marked "ours" is ours.
 
 ## 2. The thresholds for this repo
 
 A **unit** is an outermost function. A **code line** has something on it that is not a comment. Shares are percentages of the code lines inside functions. Layers too small to say anything about (`input` 11 functions, `sound` 8, `lvgl` 6, and `data`, which is tables) are in the totals and are gated, but not listed where they are zero.
 
-The six SIG percentages (43.7, 22.3 and 6.9 for size; 25.2, 10.0 and 1.5 for McCabe) and the three of the fan-in row (21.6, 13.8, 6.6) are the architect's reading of SIG's 4-star lines, unconfirmed; SIG recalibrates yearly. They move only the score, not the gate (the gate is the floors).
+SIG's 4-star lines (% of code allowed past each cut-off): unit size 48.0, 24.2, 9.1; unit complexity 20.7, 7.5, 1.1; unit interfacing 15.4, 3.4, 0.9 (3+, 5+, 7+ parameters); module coupling 9.7, 5.3, 1.8 (more than 10, 20, 50 incoming dependencies); duplication at most 5.8 % redundant lines, a block of duplicated code no longer than 6 lines; component independence at least 94.5 % hidden code; component entanglement at most 0.075. Source: SIG/TÜV NORD CERT, *Evaluation Criteria Trusted Product Maintainability: Guidance for Producers*, v18.2, 2026-09-09, section 3 (criteria v18.0, 2026-03-31). SIG recalibrates yearly, so a new version is read again. The lines move only the score, not the gate (the gate is the floors and our hard limits).
 
 How a row gates, in one sentence each kind:
 - **Hard**: the count is zero and stays zero.
@@ -59,16 +59,16 @@ How a row gates, in one sentence each kind:
 
 | # | Measure | Threshold and its source | Today, by layer | Floor | Same as an existing row, or new |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Function length | Hard limit 60 lines (rewrite-ways). SIG bands: at most 43.7 % of function code in units over 15 lines, 22.3 % over 30, 6.9 % over 60 | Over 60: 0. Over 30: 40 units (state 13, rules 7, land 7, ui 5, store 4, main 2, render 1, platform 1). Share over 15: state 45.8, store 46.3, rules 36.2, ui 34.9, convert 31.8, land 28.4, platform 26.3, render 22.0, main 21.1 | Over 60: 0 (hard). Over 30: the 40 by name, no new one; a unit with no branch at all (a record's maker, a field-by-field copy: 8 of the 40) is excused by the checker itself (ours). The bands: score floor (state 3, store 3, main 5, the rest 4) | Over 60: **same** (`check-sizes`). The rest **new** |
+| 1 | Function length | Hard limit 60 lines (rewrite-ways). SIG bands: at most 48.0 % of function code in units over 15 lines, 24.2 % over 30, 9.1 % over 60 | Over 60: 0. Over 30: 40 units (state 13, rules 7, land 7, ui 5, store 4, main 2, render 1, platform 1). Share over 15: state 45.8, store 46.3, rules 36.2, ui 34.9, convert 31.8, land 28.4, platform 26.3, render 22.0, main 21.1 | Over 60: 0 (hard). Over 30: the 40 by name, no new one; a unit with no branch at all (a record's maker, a field-by-field copy: 8 of the 40) is excused by the checker itself (ours). The bands: score floor (main and render 5, the rest 4) | Over 60: **same** (`check-sizes`). The rest **new** |
 | 2 | File length | 500 lines (rewrite-ways) | 0 over | 0 (hard) | **Same** |
 | 3 | Line length | 140 characters (ours, Review 1) | 214 (land 58, state 37, ui 33, rules 32, data 25, main 10, convert 8, platform 6) | 214 | **Same** |
-| 4 | Cyclomatic complexity (McCabe) | Hard limit 10 (rewrite-ways). SIG bands: at most 25.2 % of function code in units over 5, 10.0 % over 10, 1.5 % over 25 | Over 10: 63 by parser, 64 by the gate's text count (rules 28, convert 10, ui 9, render 5, store 4, platform 4, main 2, state 1, land 0). Share over 5: convert 61.6, rules 54.8, land 42.3, render 37.4, platform 36.0, ui 35.0, store 34.2, main 33.7, state 18.1 | Over 10: 64 by name. The bands: score floor (state 4; store, render, ui, platform, main 3; land 2; rules and convert 1, held at 2.2 and 2.4 times the line) | Over 10: **same**. The band **new** |
+| 4 | Cyclomatic complexity (McCabe) | Hard limit 10 (rewrite-ways). SIG bands: at most 20.7 % of function code in units over 5, 7.5 % over 10, 1.1 % over 25 | Over 10: 63 by parser, 64 by the gate's text count (rules 28, convert 10, ui 9, render 5, store 4, platform 4, main 2, state 1, land 0). Share over 5: convert 61.6, rules 54.8, land 42.3, render 37.4, platform 36.0, ui 35.0, store 34.2, main 33.7, state 18.1 | Over 10: 64 by name. The bands: score floor (state 4; store, render, ui, platform, main 2; land, rules and convert 1, held at 2.0, 2.6 and 3.0 times the line) | Over 10: **same**. The band **new** |
 | 5 | Cognitive complexity | 15 a unit (SonarSource's default) | 76 over (land 30, rules 24, ui 7, convert 6, render 4, store 2, platform 2, state 1); 10 over 25 | The 76 by name, each with a reason or none: a reason marks a ladder that copies one rule of the reference and is kept (the lead's control of 12-02); no reason means "to fix" | **New** |
-| 6 | Parameters | 5 a function (the lead's control of 12-02; SIG's 4 plus the record, departure 2) | 315 functions over 5 (land 214, render 47, state 24, rules 18, ui 7, convert 2, main 2, platform 1) | 315 (the gate job's floor; this page's count agrees) | **Same**: `rewrite-gate-params-1`, landed 12-03 |
+| 6 | Parameters | 5 a function (the lead's control of 12-02; ours, departure 2). SIG bands for the score: at most 15.4 % of function code in units of 3 or more parameters, 3.4 % of 5 or more, 0.9 % of 7 or more | 315 functions over 5 (land 214, render 47, state 24, rules 18, ui 7, convert 2, main 2, platform 1) | 315 (the gate job's floor; this page's count agrees) | **Same**: `rewrite-gate-params-1`, landed 12-03 |
 | 7 | One-letter names | None, but `x y` for a tile and `i j k` for a counter (the owner's line, the lead's proposal) | 7,975 of 22,718 names bound in functions (land 5,831, rules 734, state 529, render 320, convert 139, ui 138, platform 98, main 78, store 75, data 16, sound 9, input 8). Most used: `n` 634, `g` 633, `c` 617, `s` 445, `w` 394 | 8,043 at the gate job's push, a few commits after this page's 7,975 | **Same**: `rewrite-gate-names-1`, landed 12-03 |
 | 8 | Short words in names | Every two- or three-letter part of a name (`cr`, `st`, `lv`, `wx`) is a line of `docs/names.md`, the names page the rename jobs keep (ours) | 593 different parts, 123 of them used 20 times or more; no glossary | 593 unlisted, falling as the glossary is written; a new one must be listed | **New** |
-| 9 | Duplication | A run of 6 lines that occurs twice. SIG: at most 4.6 % of code for 4 stars | 0.6 % (272 lines the SIG way; 120 by `tools/dup-count.mjs`, which skips trivial lines) | 120 by the repo's counter | **New as a row**: the tool exists and rewrite-ways says it is part of the check, but no gate runs it |
-| 10 | Files many others read (fan-in) | SIG bands: at most 21.6 % of code in files read by more than 10 files, 13.8 % by more than 20, 6.6 % by more than 50 | Over 50: 7 files (`data/walk` 87, `data/hold` 61, `data/expedition` 60, `land/realm-k` 58, `land/levels-k` 55, `state/game` 55, `data/codes` 52). All code: 9.6 / 3.0 / 1.4 %, inside the line. `data` alone: 41.4 / 26.2 / 16.1 | The 7 by name, no new one; the bands: score floor (data 1, state 3, ui and platform 4, the rest 5) | **New** |
+| 9 | Duplication | A run of 6 lines that occurs twice. SIG: at most 5.8 % redundant lines for 4 stars, a block of duplicated code no longer than 6 lines (the repo's counter flags a run of 6, a line stricter) | 0.6 % (272 lines the SIG way; 120 by `tools/dup-count.mjs`, which skips trivial lines) | 120 by the repo's counter | **New as a row**: the tool exists and rewrite-ways says it is part of the check, but no gate runs it |
+| 10 | Files many others read (fan-in) | SIG's module coupling bands: at most 9.7 % of code in files read by more than 10 files, 5.3 % by more than 20, 1.8 % by more than 50 | Over 50: 7 files (`data/walk` 87, `data/hold` 61, `data/expedition` 60, `land/realm-k` 58, `land/levels-k` 55, `state/game` 55, `data/codes` 52). All code: 9.6 / 3.0 / 1.4 %, inside the line. `data` alone: 41.4 / 26.2 / 16.1 | The 7 by name, no new one; the bands: score floor (data and state 1, held at 8.8 and 4.3 times the line; ui and platform 2; land 4; the rest 5) | **New** |
 | 11 | Import cycles | None (ours; SIG's "couple loosely") | 0 | 0 (hard) | **New** |
 | 12 | Imports against the layer table | None outside the table (rewrite-plan-2) | 0 | 0 (hard) | **Same** (`check-imports`). This is SIG's component independence in a stricter form |
 | 13 | Tests | Every rules module has a test file (rewrite-ways). SIG: 80 % line coverage (ours: for `data`, `state`, `rules`, `store`, the ported core) | Rules without a test: 0. Coverage: not measured yet. Test code per 100 code lines: rules 177, sound 150, store 99, input 70, render 48, land 43, convert 43, state 36, platform 35, ui 10, data 5, main 2 | Rules without a test: 0 (hard). Coverage by layer: the first measure is the floor and cannot fall | The first **same** (`check-rules-tests`). Coverage **new** |
@@ -87,7 +87,7 @@ How a row gates, in one sentence each kind:
 Where the two lists touch. This page gives the framework and the measures a script reads off any function, file or import. Arch-review-2b gives the checks for the faults its reading found (rows 15 to 19). They share one floor habit and one gate. Two rows meet: its one-caller ratchet and row 1 pull against each other on purpose (row 1 says "not too long", the one-caller row says "not cut up to get there"), and its parameter row is row 6.
 
 **For the review** (a number that cannot honestly fail a job; the architect reads each at every review and writes a task when it moves the wrong way):
-- **Volume**: 48,572 code lines in 526 files (24,354 without the land maker, which is the Station's and is never ported). SIG's guideline is a small codebase; its 4-star line is far above us.
+- **Volume**: 48,572 code lines in 526 files (24,354 without the land maker, which is the Station's and is never ported). Read at the review, not scored: SIG v18 removed volume from its model. Before this, the page said "SIG's guideline is a small codebase; its 4-star line is far above us" and the old mean did not score it either.
 - **Balance of the layers**: 13 layers; SIG wants 6 to 12 of even size (a Gini figure of at most 0.71). Ours is 0.62 with land, 0.44 without. Land is half the code.
 - **How much of a layer others read**: state 79 %, render 82 %, ui 71 %, platform 70 %, store 51 %, rules 25 %. High in a layered design, where a layer exists to be used by the one above; watched, not gated.
 - **Files that read many others**: 54 files import more than 10 (rules 20, land 12, ui 10, main 6). `main.mjs` imports 58.
@@ -97,29 +97,32 @@ Where the two lists touch. This page gives the framework and the measures a scri
 ## 3. Today's score, by layer
 
 The rule, so the next review recomputes it (`node runs/rewrite-architect-17/measure.mjs src m.json`, then `score.mjs m.json`):
-- **Profile measures** (size, McCabe, parameters, fan-in): take the layer's three bands and divide each by its 4-star line; the worst of the three decides: 5 at half the line or less, 4 inside the line, 3 up to one and a half times, 2 up to twice, 1 beyond. Parameter bands are 4, 6 and 8 or more against the book's 13.8, 2.7 and 0.7 % (the book's 3, 5, 7 moved by one, departure 2).
+- **Profile measures** (size, McCabe, parameters, fan-in): take the layer's three bands and divide each by its 4-star line; the worst of the three decides: 5 at half the line or less, 4 inside the line, 3 up to one and a half times, 2 up to twice, 1 beyond. Parameter bands are SIG's own: 3, 5 and 7 or more against 15.4, 3.4 and 0.9 % (our hard limit of 5 is the gate, not the score).
 - **Cognitive**: share of function code in units over 15: 5 for none, 4 up to 2.5 %, 3 up to 5 %, 2 up to 10 %, 1 beyond (ours).
-- **Duplication**: 5 up to 3 % of code, 4 up to 5 %, 3 up to 10 %, 2 up to 20 % (SIG's 2007 bands).
+- **Duplication**: the share of code in duplicated runs against SIG's 5.8 %, on the profile rule above (one band instead of three).
 - **Names**: one-letter names in every 100 names bound: 5 for none, 4 up to 2, 3 up to 10, 2 up to 25, 1 beyond (ours).
 - **Tests**: test code lines per 100 code lines: 5 from 100, 4 from 50, 3 from 25, 2 from 10 (ours, until coverage is measured; then by coverage: 5 from 95 %, 4 from 80 %, 3 from 60 %, 2 from 20 %, SIG's 2007 bands).
 - **Comments**: history tags and not-yet words in 1,000 code lines: 5 for none, 4 up to 1, 3 up to 3, 2 up to 6 (ours).
-- A layer of under 20 functions is not scored on the function measures. The mean is of the measures scored.
+- A layer of under 20 functions is not scored on the function measures.
+- **The overall score (Mean) is the geometric mean of the measures scored**, as SIG's criteria v18.0 aggregate its properties: one high score no longer pulls up a low one. Volume is not a measure (SIG v18 removed it; it is read at the review).
+
+Recomputed 2026-12-03 with SIG's v18.2 lines, on main `2f22d79` (before: the architect's earlier lines and the plain mean, 3.1 for all code).
 
 | Layer | Size | McCabe | Cognitive | Parameters | Fan-in | Duplication | Names | Tests | Comments | Mean |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | 3 | 4 | 4 | 1 | 3 | 5 | 1 | 3 | 2 | 2.9 |
-| rules | 4 | 1 | 1 | 1 | 5 | 5 | 1 | 5 | 3 | 2.9 |
-| store | 3 | 3 | 3 | 5 | 5 | 5 | 2 | 4 | 4 | 3.8 |
-| render | 4 | 3 | 3 | 1 | 5 | 5 | 2 | 3 | 3 | 3.2 |
-| ui | 4 | 3 | 2 | 3 | 4 | 5 | 2 | 2 | 4 | 3.2 |
-| platform | 4 | 3 | 3 | 2 | 4 | 5 | 2 | 3 | 2 | 3.1 |
-| main | 5 | 3 | 5 | 3 | 5 | 5 | 2 | 1 | 3 | 3.6 |
-| land (the Station's, never ported) | 4 | 2 | 4 | 1 | 5 | 5 | 1 | 3 | 4 | 3.2 |
-| convert (the old save's reader, leaves with it) | 4 | 1 | 2 | 2 | 5 | 5 | 2 | 3 | 1 | 2.8 |
-| data (tables) | - | - | - | - | 1 | 5 | - | - | 1 | 2.3 |
-| **all code** | 4 | 2 | 3 | 1 | 5 | 5 | 1 | 4 | 3 | **3.1** |
+| state | 4 | 4 | 4 | 1 | 1 | 5 | 1 | 3 | 2 | 2.3 |
+| rules | 4 | 1 | 1 | 1 | 5 | 5 | 1 | 5 | 3 | 2.3 |
+| store | 4 | 2 | 3 | 3 | 5 | 5 | 2 | 4 | 4 | 3.4 |
+| render | 5 | 2 | 3 | 1 | 5 | 5 | 5 | 4 | 3 | 3.3 |
+| ui | 4 | 2 | 2 | 1 | 2 | 5 | 2 | 2 | 4 | 2.4 |
+| platform | 4 | 2 | 3 | 1 | 2 | 5 | 2 | 3 | 2 | 2.4 |
+| main | 5 | 2 | 5 | 2 | 5 | 5 | 2 | 1 | 3 | 2.9 |
+| land (the Station's, never ported) | 4 | 1 | 4 | 1 | 4 | 5 | 1 | 3 | 4 | 2.5 |
+| convert (the old save's reader, leaves with it) | 4 | 1 | 2 | 1 | 5 | 5 | 2 | 3 | 1 | 2.2 |
+| data (tables) | - | - | - | - | 1 | 5 | - | - | 1 | 1.7 |
+| **all code** | 4 | 2 | 3 | 1 | 3 | 5 | 1 | 4 | 3 | **2.5** |
 
-`input`, `sound` and `lvgl` (25 functions between them) score 5 on what applies and are left out.
+`input` and `sound` (19 functions between them) score 5 on what applies and are left out. `lvgl` (6 functions) scores 1 on fan-in and 5 on the rest and is left out.
 
 What the table says, read across:
 - **Names are the lowest score everywhere** and the owner named them first. Five rename jobs are queued (store, ui, render, state, rules); land, with 5,831 of the 7,975, has none yet.
@@ -430,7 +433,7 @@ Rows 20 to 27 of section 2. Seven of them are one tool, `tools/check-assets.mjs`
 
 - **For section 7** (the assets): the bakers were read for what they read and write, not line by line for how they map colours; the three ways named in 7.3 (`colours`) are from their headers, and `rewrite-assets-4` confirms them pack by pack. The old repository's tile set tools (`prepare-set.mjs`, the baker of the `.mbtiles`) were not read. The art director's ledger was searched for four hashes only. The pixel desk's other marks (those `rewrite-map-3` bakes) were not counted: its branch is not on main. The stills' sizes and the size of what the reference's code draws were not measured. Where each of the 144 tables comes from was not listed one by one. Whether every loaded entry is drawn was not measured (row 26's job does). The sources of the old repository's own pictures (the art desk's raw outputs behind each signed file) are outside this section: the signed list is where it stops.
 - `docs/architecture.md`: the brief names it; it does not exist.
-- The book and SIG's criteria document were not open today (no copy on the machine); section 1 says which numbers that touches.
+- SIG's documents (guidance v18.2 and criteria v18.0) are read at `reference/sig/` on the dev machine and are not in this repo; the page cites their title, version and date.
 - The test suite, the replays and `tools/check-all.sh` were not run: this job changes no code. Coverage is therefore not measured.
 - No code was read for quality; this page measures, arch-review-2b reads. The three tickets' right files were found from `git log` and a look at the files involved, not by making the changes.
 - `tools/` and `parity/` are not measured (the measures are of `src/`).
