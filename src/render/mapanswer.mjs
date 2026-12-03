@@ -4,10 +4,11 @@
 //                                                   roughened by the hash of the pixel desk's spec;
 //   anything else (no place, not told, off the land) the map's dark: the ink with the night's dots, as the peek's fog;
 //   a seen tile near one that is not                the soft seen edge: the tile's own colour through the tile set's `fade` table.
-// Tiles are named by their place in the whole land: x across 0..LAND_TILES_W - 1, y down. Our own blitter, no LVGL call. Whole numbers only.
+// Tiles are named by their place in the whole land: x across, y down. Our own blitter, no LVGL call. Whole numbers only.
 import { BAYER4 } from '../data/walk.mjs';
 import {
-  MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N, MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
+  MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N,
+  MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
 } from '../data/mapfile.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
@@ -19,7 +20,7 @@ export function answer_new() {
   return { map: null, veil: null, fade: null, ink: 0, night: 0 };
 }
 
-// Binds the record to the page's files: the map file's record, the tile set (its `veil` and `fade` tables) and the realm (the dark's colours).
+// Binds the record to the page's files: the map file's record, the tile set (its `veil` and `fade` tables) and the realm (the dark).
 export function answer_bind(a, loaded) {
   a.map = loaded.map;
   a.veil = loaded.set.veil;

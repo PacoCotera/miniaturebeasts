@@ -1,7 +1,7 @@
 // The entries of the tile set's pack (baked/pack/tiles.pack, docs/art-format.md): the palette the tiles are drawn in, the two atlases, a
 // table for each thing the game reads of a sprite (its size, anchor, place in the sprite atlas, crown, family and flags), where each
-// tile's first frame is, the three light tables the draw reads (the dark, the map's veil and the map's fade) and the walk table. Each sprite table has one
-// number a sprite.
+// tile's first frame is, the three light tables the draw reads (the dark, the map's veil and the map's fade) and the walk table. Each
+// sprite table has one number a sprite.
 export const TILES_ENTRY_PALETTE = 0;          // 4-byte numbers, 0xRRGGBB
 export const TILES_ENTRY_ATLAS = 1;            // bytes: one palette number a pixel, TILE x TILE a frame
 export const TILES_ENTRY_SPRITE_ATLAS = 2;     // bytes: each sprite as rows of (skip, n, n numbers), which blit_rle draws from
