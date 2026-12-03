@@ -40,7 +40,7 @@ test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the grou
   assert.equal(r.afoot, AFOOT_YES); assert.equal(r.exp_cell, 100); assert.equal(r.exp_x, 7); assert.equal(r.exp_y, 9); assert.equal(r.exp_facing, FACE_LEFT);
   assert.equal(r.exp_carry, CARRY_FRUIT); assert.equal(r.exp_hold, 2); assert.equal(r.exp_shield, 3); assert.equal(r.exp_smax, 4);
   assert.equal(r.cargo_d, 1); assert.equal(r.cargo_e, 2); assert.equal(r.cargo_s, 3);
-  assert.equal(r.reach_count, 3); assert.equal(r.entered_count, 1);
+  assert.equal(r.reach_count, 3); assert.equal(r.pl_exp_in.reduce((a, b) => a + b, 0), 1); assert.equal(r.pl_exp_in[100], 1);
   assert.equal(r.lc_count, 1); assert.equal(r.lc_cell[0], 100); assert.equal(r.lc_id[0], 5); assert.equal(r.lc_x[0], 3); assert.equal(r.lc_y[0], 4);
   assert.equal(r.fr_count, 2); assert.equal(r.fr_put[0], 1); assert.equal(r.fr_put[1], 0);
   assert.equal(r.bare_count, 1); assert.equal(r.bare_cell[0], 100); assert.equal(r.bare_kind[0], 'b'.charCodeAt(0)); assert.equal(r.bare_n[0], 3);

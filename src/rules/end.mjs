@@ -124,7 +124,7 @@ export function end_run(g, w) {
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's
   // number holds
   if (places === 0 && g.days === 0) {
-    report_set(g.report, report_kind(branch, REP_WAITED), n, days, places, g.habits, tier, 0, g.moments, -1);
+    report_set(g.report, report_kind(branch, REP_WAITED), n, days, places, tier, 0, g.moments, -1);
     trip_met_clear(g.trip);
     game_emit(g, EV_ENDED, branch, -1);
     return branch;
@@ -145,7 +145,7 @@ export function end_run(g, w) {
     kind = REP_SEALED;
   }
   trip_met_clear(g.trip);
-  report_set(g.report, kind, n, days, places, g.habits, tier, 0, g.moments, sealed);
+  report_set(g.report, kind, n, days, places, tier, 0, g.moments, sealed);
   game_emit(g, EV_ENDED, branch, sealed);
   return branch;
 }

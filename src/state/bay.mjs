@@ -210,7 +210,6 @@ export function report_new() {
     n: 0,               // writer: report_set. The expedition's number.
     days: 0,            // writer: report_set. The days the expedition lasted (the nights that passed, and one).
     places: 0,          // writer: report_set. The places walked.
-    habits: 0,          // writer: report_set. The habits noted.
     tier: 0,            // writer: report_set. The highest tier of place entered (data/end.mjs GROUND_TIER).
     data: 0,            // writer: report_set. The Data the walk brought in from strike marks and creature acts.
     acts: 0,            // writer: report_set. The creature acts the walk saw.
@@ -223,12 +222,11 @@ export function report_set_sealed(r, sealed) {
   r.sealed = sealed;
 }
 
-export function report_set(r, kind, n, days, places, habits, tier, data, acts, sealed) {
+export function report_set(r, kind, n, days, places, tier, data, acts, sealed) {
   r.kind = kind;
   r.n = n;
   r.days = days;
   r.places = places;
-  r.habits = habits;
   r.tier = tier;
   r.data = data;
   r.acts = acts;

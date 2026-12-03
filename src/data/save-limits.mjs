@@ -2,7 +2,10 @@
 // The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (15: a creature's ease, quiet count, stay count and the end of her bolt,
+// the rewrite's own save version: the record of record.mjs (16: the once-flags spent as codes, found, the Calls made in each place and the
+// places entered on this and the last expedition, pl_calls, pl_exp_in and pl_last_in; the dead fields play_told_fruit, play_habits,
+// rep_habits, sk_lost_i, sk_lost_press and the list of places entered are gone, and exp_no is exp_own_n; 15: a creature's ease, quiet
+// count, stay count and the end of her bolt,
 // pl_cr_ease* and pl_cr_gone_key, pl_cr_gone_rest; 14: a creature's habit that plays, pl_cr_hab*, and the day's sleep record and her sleep
 // card's learnt bits, night_sleep, night_sleep_got; 13: the dark Probe, what it cost and the skulls, sk_dark* and
 // sk_skull; 12: the strikes, sk_* and ss_*; 11: the marked cells the day keeps, in order, wx_kept, wx_kept_n; 10: a pod keeps
@@ -11,7 +14,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 15;      
+export const SAVE_FORMAT = 16;
 export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;
@@ -33,13 +36,13 @@ export const GEN_PLAYED = 7;           // the one land generator the reference p
 export const CR_MAX = 1024;            // wild creatures of the region (the saves hold 647 to 676)
 export const MIBI_MAX = 64;
 export const KNOWN_MAX = 32;           // species ids the player knows, has found or has met: lists of species numbers
-export const FOUND_MAX = 128;          // the finds list holds names (codes), not species (the largest of the 55 saves holds 51)
+export const FOUND_MAX = 128;          // the spent once-flags, as codes of data/once.mjs (89 of them: the list cannot outgrow them)
 export const REACH_MAX = 64;
-export const ENTERED_MAX = 320;
 export const BARE_MAX = 512;           // feature states the player changed (a bush emptied)
 export const LIVE_CR_MAX = 256;        // creatures standing in the places of the expedition
 export const FRUIT_MAX = 128;          // fruit lying on the ground
-export const CARRY_MAX = 3;            // the Companion's carry cap (care.mjs CARRY_MAX)
+export const CALLS_MAX = 255;          // the Calls counted in one place stop here: a byte of the record (the pack's most is 52)
+export const CARRY_MAX = 3;           // the Companion's carry cap (care.mjs CARRY_MAX)
 
 // Results. A save is converted to { err, record, dropped }; err is one of these and the record is empty unless it is SAVE_OK.
 export const SAVE_OK = 0;

@@ -245,5 +245,4 @@ test('a record of format 11 is brought to format 12: nothing waits, no hit, the 
   const r = back.record;
   assert.deepEqual([r.sk_stray_on, r.sk_ms_on, r.sk_ps_count, r.sk_hits, r.ss_count], [0, 0, 0, 0, 0]);
   assert.equal(back.record.sk_hit_at, -99);
-  assert.equal(back.record.sk_lost_i, -1);
 });

@@ -16,7 +16,7 @@ import { strike_skull_at } from './read-strike.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
-import { SCOPE_PLACE, HIT_NEVER, PLATE_NONE } from '../data/strike.mjs';
+import { SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 
 const CELL = 196;
 const FEATS = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'k', id: 'k0', x: 1, y: 1, ch: 2 }, { kind: 'k', id: 'k3', x: 6, y: 6, ch: 0 }];
@@ -38,7 +38,7 @@ function struck_game() {
   strike_ps_set(g.strike, CELL, 6, 6, 42, 1);
   strike_ps_set(g.strike, 5, 2, 3, 9, 0);   // a place he left with its strike waiting
   strike_pass_set(g.strike, 1);
-  strike_hit_set(g.strike, 30, 1, 77);
+  strike_hit_set(g.strike, 30);
   g.strike.hits = 2;
   piece_set_struck(g.place[CELL].piece, 2, 1);   // the stone k3
   return g;
@@ -86,7 +86,6 @@ test('a record of format 11 has no strike and no struck stone', () => {
   load_strike(back.record, g, make_world(CELL));
   assert.equal(g.strike.stray_on + g.strike.ms_on + g.strike.ps_on[CELL] + g.strike.pass_warned + g.strike.hits, 0);
   assert.equal(g.strike.hit_at, HIT_NEVER);
-  assert.equal(g.strike.lost_i, PLATE_NONE);
 });
 
 test('the dark Probe, its cost and the skulls go through the codec and back, the same bytes', () => {

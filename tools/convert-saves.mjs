@@ -7,7 +7,7 @@ const NOW = Date.UTC(2026, 11, 1);
 const args = process.argv.slice(2);
 const short = args[0] === '--short';
 const files = short ? args.slice(1) : args;
-const COUNTS = ['cr_count', 'tile_count', 'bare_count', 'lc_count', 'fr_count', 'mibi_count', 'found_count', 'known_count', 'met_count', 'reach_count', 'entered_count', 'carried_count'];
+const COUNTS = ['cr_count', 'tile_count', 'bare_count', 'lc_count', 'fr_count', 'mibi_count', 'found_count', 'known_count', 'met_count', 'reach_count', 'carried_count'];
 const max = {}, met = new Map(), errs = {};
 let ok = 0;
 for (const f of files) {

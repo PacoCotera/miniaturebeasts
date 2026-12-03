@@ -8,7 +8,7 @@
 const COUNTS = [
   ['tile_count', 'tile_cell'], ['cr_count', 'cr_id'], ['bare_count', 'bare_cell'], ['known_count', 'known'],
   ['met_count', 'met'], ['found_count', 'found'], ['mibi_count', 'mibi_id'], ['carried_count', 'carried_id'],
-  ['reach_count', 'reach'], ['entered_count', 'entered'], ['lc_count', 'lc_cell'], ['fr_count', 'fr_cell'],
+  ['reach_count', 'reach'], ['lc_count', 'lc_cell'], ['fr_count', 'fr_cell'],
   ['hold_pod_n', 'hold_pod_how'], ['hold_sample_n', 'hold_sample_item'], ['held_n', 'held_kind'],
   ['named_count', 'named_id'], ['night_fed_count', 'night_fed_id'], ['bay_n', 'bay_num'],
   ['exp_met_count', 'exp_met'], ['refused_count', 'refused_seq'], ['trip_count', 'trip_num'],

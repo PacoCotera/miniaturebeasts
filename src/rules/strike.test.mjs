@@ -54,7 +54,6 @@ test('a stray lands on the tile it was aimed at, in the open under rain: a plate
   assert.equal(g.strike.pass_warned, 0);
   assert.equal(g.strike.hit_at, 30);
   assert.equal(g.strike.hits, 1);
-  assert.equal(g.strike.lost_i, 2);
   assert.equal(g.strike.stray_on, 0);
   assert.equal(g.weather.marks[CELL], 1);
   assert.equal(g.ev_kind[0], EV_PLATE_LOST);
@@ -64,7 +63,7 @@ test('a stray lands on the tile it was aimed at, in the open under rain: a plate
 test('a later hit says "Struck again"; the last plate says nothing', () => {
   const g = stormy();
   const lv = field();
-  strike_hit_set(g.strike, 1, 2, 0);
+  strike_hit_set(g.strike, 1);
   acts(g, 30);
   strike_stray_set(g.strike, g.acts, SCOPE_PLACE, CELL, 10, 10);
   strike_land_stray(g, lv, 0);
@@ -182,7 +181,7 @@ test('the stray roll needs the warned pass, no stray waiting, plates, the level,
   assert.equal(g.strike.stray_at, at + 1);
   assert.equal(g.strike.stray_scope, SCOPE_PLACE);
   assert.equal(g.strike.stray_x, 10);
-  strike_hit_set(g.strike, at, 2, 0);
+  strike_hit_set(g.strike, at);
   assert.equal(rolled(g, at, 24), -1);              // 24 actions of quiet
   assert.ok(rolled(g, at + 24, 2000) >= 0);
   g.exp_n = 1;

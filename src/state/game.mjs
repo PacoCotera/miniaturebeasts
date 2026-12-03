@@ -7,6 +7,7 @@ import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
 import { night_new } from './night.mjs';
@@ -45,7 +46,6 @@ function counts_new() {
   return {
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
-    habits: 0,                    // writer: state/restore.mjs (a save's count) only; no rule adds to it: undecided (arch review 3.3). rules/end.mjs reads it for the report.
     pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
     book: book_new(),             // the Log's rows (state/book.mjs); kept beside the save, not in it (store/book-side.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
@@ -94,7 +94,6 @@ function day_new() {
     held_pri: new Uint8Array(NOTE_MAX),
     held_age: new Uint8Array(NOTE_MAX),
     held_n: 0,
-    told_fruit: 0,                // writer: game_set_told_fruit. 1 once the first pick has said "+1 fruit": the line is said once.
   };
 }
 
@@ -178,7 +177,8 @@ export function game_count_press(g) {
 
 export function game_count_call(g) {
   g.calls += 1;
-  game_here(g).calls += 1;
+  const here = game_here(g);
+  if (here.calls < CALLS_MAX) here.calls += 1;
 }
 
 // Lifts the veil on one tile; returns 1 when the tile was still under it.
@@ -363,10 +363,6 @@ export function game_held_set(g, kind, a, b, pri, age) {
 
 export function game_held_clear(g) {
   g.held_n = 0;
-}
-
-export function game_set_told_fruit(g, told) {
-  g.told_fruit = told;
 }
 
 // Queries: read-only.

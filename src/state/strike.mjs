@@ -1,11 +1,11 @@
 // The strikes inside the one game record (state/game.mjs holds it as g.strike): the stray strike rolled one action ahead, the map's warned
 // strike, the place's warned strike, whether a warned strike has landed on
-// this pass of the storm, the action of the last hit and the hits of the expedition, and the plate last lost. What a place keeps (the
+// this pass of the storm, the action of the last hit and the hits of the expedition. What a place keeps (the
 // stones struck on this expedition) is g.place[cell].piece.struck
 // (state/pieces.mjs). Reads are state/read-strike.mjs.
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to them. Everything is whole numbers.
-import { HIT_NEVER, PLATE_NONE, SCOPE_MAP } from '../data/strike.mjs';
+import { HIT_NEVER, SCOPE_MAP } from '../data/strike.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 
@@ -29,8 +29,6 @@ export function strike_new() {
     pass_warned: 0,         // writer: strike_pass_set. 1 once a warned strike has landed on this pass over him; a stray needs it.
     hit_at: HIT_NEVER,      // writer: strike_hit_set, strike_clear. The expedition action of the last hit.
     hits: 0,                // writer: strike_hit_set, strike_clear. The hits of this expedition.
-    lost_i: PLATE_NONE,     // writer: strike_hit_set, strike_clear. The plate last lost (its place in the bar), -1 for none.
-    lost_press: 0,          // writer: strike_hit_set. The press count when it was lost, for the top bar's blink.
     // The Probe gone dark (the reference's ex.dark and ex.darkRep) and the skulls. They live here, with the hits, because the
     // last plate lost is what makes both; the weather's marks are the storm's
     // and the map's masks are what he has seen, and neither is where the Probe broke.
@@ -53,8 +51,6 @@ export function strike_clear(s) {
   s.pass_warned = 0;
   s.hit_at = HIT_NEVER;
   s.hits = 0;
-  s.lost_i = PLATE_NONE;
-  s.lost_press = 0;
   s.dark = 0;
   s.dark_pods = 0;
   s.dark_mat.fill(0);
@@ -133,10 +129,8 @@ export function strike_pass_set(s, v) {
   s.pass_warned = v;
 }
 
-// A hit: the action it was, one more on the expedition's count, the plate that went (its place in the bar) and the press it went at.
-export function strike_hit_set(s, acts, plate, press) {
+// A hit: the action it was, and one more on the expedition's count.
+export function strike_hit_set(s, acts) {
   s.hit_at = acts;
   s.hits += 1;
-  s.lost_i = plate;
-  s.lost_press = press;
 }

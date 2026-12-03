@@ -1,7 +1,7 @@
 // A game set down in a record and taken up again: restore_load puts a save record into a new game record, restore_write puts the game into the save record. The record is the one of
 // store/save/record.mjs, which the converter of an old save also fills; a record from an old save has no play block (play_on 0), so what only the page keeps starts as a new game's.
 // Writer rule: like state/hold.mjs, this module assigns to the game record's fields (the one place outside game.mjs that does); it assigns only what the record holds and goes through no rule.
-// What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, finds, tokens of the places it does not hold) whole.
+// What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, tokens of the places it does not hold) whole.
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
@@ -17,6 +17,7 @@ import {
   creature_read, creature_write, game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed,
 } from './creature.mjs';
 import { night_home_set } from './night.mjs';
+import { once_spend, once_clear, once_at } from './once.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
@@ -159,7 +160,6 @@ function load_bay(rec, g) {
   r.n = rec.rep_n;
   r.days = rec.rep_days;
   r.places = rec.rep_places;
-  r.habits = rec.rep_habits;
   r.tier = rec.rep_tier;
   r.data = rec.rep_data;
   r.acts = rec.rep_acts;
@@ -203,8 +203,13 @@ export function restore_load(rec, g, w) {
     const cell = w.cell[k];
     load_place(rec, g, cell);
     g.place[cell].entered = rec.into[cell];
+    g.place[cell].exp_in = rec.pl_exp_in[cell];
+    g.place[cell].last_in = rec.pl_last_in[cell];
+    g.place[cell].calls = rec.pl_calls[cell];
     g.place[cell].walked = rec.walked[cell];
   }
+  once_clear(g.once);
+  for (let i = 0; i < rec.found_count; i++) once_spend(g.once, rec.found[i]);
   if (rec.play_on === 0) restore_tokens(rec, g);
   load_bare(rec, g, w);
   load_hold(rec, g);
@@ -218,10 +223,8 @@ export function restore_load(rec, g, w) {
   g.moves = rec.play_moves;
   g.calls = rec.play_calls;
   g.crossings = rec.play_crossings;
-  g.told_fruit = rec.play_told_fruit;
   g.exp_n = rec.exp_n;
   g.moments = rec.play_moments;
-  g.habits = rec.play_habits;
   g.pages = rec.play_pages;
   load_bay(rec, g);
   load_crate(rec, g);
@@ -400,7 +403,6 @@ function write_bay(rec, g) {
   rec.rep_n = r.n;
   rec.rep_days = r.days;
   rec.rep_places = r.places;
-  rec.rep_habits = r.habits;
   rec.rep_tier = r.tier;
   rec.rep_data = r.data;
   rec.rep_acts = r.acts;
@@ -419,8 +421,14 @@ export function restore_write(rec, g, w) {
     const cell = w.cell[k];
     write_place(rec, g, cell);
     rec.into[cell] = g.place[cell].entered;
+    rec.pl_exp_in[cell] = g.place[cell].exp_in;
+    rec.pl_last_in[cell] = g.place[cell].last_in;
+    rec.pl_calls[cell] = g.place[cell].calls;
     rec.walked[cell] = g.place[cell].walked;
   }
+  rec.found.fill(0);
+  rec.found_count = g.once.n;
+  for (let i = 0; i < g.once.n; i++) rec.found[i] = once_at(g.once, i);
   rec.exp_on = g.phase === PHASE_START ? 0 : 1;
   rec.afoot = g.phase === PHASE_PLACE ? AFOOT_YES : AFOOT_NO;
   rec.exp_cell = g.phase === PHASE_START ? rec.exp_cell : g.cell;
@@ -441,10 +449,8 @@ export function restore_write(rec, g, w) {
   rec.play_moves = g.moves;
   rec.play_calls = g.calls;
   rec.play_crossings = g.crossings;
-  rec.play_told_fruit = g.told_fruit;
   rec.exp_n = g.exp_n;
   rec.play_moments = g.moments;
-  rec.play_habits = g.habits;
   rec.play_pages = g.pages;
   write_bay(rec, g);
   write_crate(rec, g);

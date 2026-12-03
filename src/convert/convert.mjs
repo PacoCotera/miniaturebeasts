@@ -3,10 +3,11 @@
 // { field, count, step, why, listed } (scan.mjs): each field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and never
 // written back in the old shape (plan part (a)).
 import {
-  SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, ENTERED_MAX, FRUIT_MAX,
+  SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, FRUIT_MAX,
   AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT,
 } from '../data/save-limits.mjs';
 import { chain_run } from './chain.mjs';
+import { ONCE_KEY } from '../data/once.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { scan_new, scan_int, scan_len, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
 import { map_seen, map_creatures, map_cells, map_tokens } from './convert_map.mjs';
@@ -82,16 +83,18 @@ function conv_named(sc, rec, s) {
   }
 }
 
-// known and met: species numbers; found: the finds' names; carried: mibi ids. A list over its maximum is refused, never cut.
+// known and met: species numbers; found: each key to its code of data/once.mjs, in the order spent; carried: mibi ids. A list over its
+// maximum is refused, never cut; a found key with no code is counted as dropped.
 function conv_lists(sc, rec, s) {
   rec.known_count = scan_len(sc, s.known, KNOWN_MAX);
   for (let i = 0; i < rec.known_count; i++) rec.known[i] = scan_int(sc, s.known[i], 0, 255, 0);
   rec.met_count = scan_len(sc, s.met, KNOWN_MAX);
   for (let i = 0; i < rec.met_count; i++) rec.met[i] = scan_int(sc, s.met[i], 0, 255, 0);
-  rec.found_count = scan_len(sc, s.found, FOUND_MAX);
-  for (let i = 0; i < rec.found_count; i++) {
-    if (typeof s.found[i] === 'string') rec.found[i] = s.found[i];
-    else scan_fail(sc, SAVE_ERR_FIELD);
+  const found = scan_len(sc, s.found, FOUND_MAX);
+  for (let i = 0; i < found; i++) {
+    if (typeof s.found[i] !== 'string') { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const code = ONCE_KEY.indexOf(s.found[i]);
+    if (code > 0) { rec.found[rec.found_count] = code; rec.found_count += 1; } else scan_add(sc, 'found[] (a key with no code)', 1);
   }
   rec.carried_count = scan_len(sc, s.carried, CARRY_MAX);
   for (let i = 0; i < rec.carried_count; i++) rec.carried_id[i] = scan_int(sc, s.carried[i], I32_MIN, I32_MAX, 0);
@@ -151,12 +154,12 @@ function conv_fruit(sc, rec, frs) {
   scan_elems(sc, 'exp.live{}.fr[]', frs.map((f) => f[1]), ['id', 'x', 'y', 'put']);
 }
 
-// The cell lists of an expedition: the places in reach and the places entered.
+// The cell lists of an expedition: the places in reach, and the places entered (a flag a place: order is read nowhere in the reference).
 function conv_cells(sc, rec, ex) {
   rec.reach_count = scan_len(sc, ex.reach || [], REACH_MAX);
   for (let i = 0; i < rec.reach_count; i++) rec.reach[i] = scan_int(sc, ex.reach[i], 0, MAP_CELLS - 1, 0);
-  rec.entered_count = scan_len(sc, ex.entered || [], ENTERED_MAX);
-  for (let i = 0; i < rec.entered_count; i++) rec.entered[i] = scan_int(sc, ex.entered[i], 0, MAP_CELLS - 1, 0);
+  const entered = scan_len(sc, ex.entered || [], MAP_CELLS);
+  for (let i = 0; i < entered; i++) rec.pl_exp_in[scan_int(sc, ex.entered[i], 0, MAP_CELLS - 1, 0)] = 1;
 }
 
 // The expedition under way: where he stands and faces, what he holds, the light's Shield. exp_cell is the place he is in: patch.key when he is afoot, else the map's pos.
@@ -179,7 +182,7 @@ function conv_exp(sc, rec, s) {
   if (ex.carry === 'fruit') rec.exp_carry = CARRY_FRUIT;
   else if (ex.carry === null || ex.carry === undefined) rec.exp_carry = CARRY_NONE;
   else scan_fail(sc, SAVE_ERR_FIELD);
-  rec.exp_no = scan_int(sc, ex.n, 0, I32_MAX, 1);
+  rec.exp_own_n = scan_int(sc, ex.n, 0, I32_MAX, 1);
   conv_exp_more(sc, rec, ex, p);
 }
 

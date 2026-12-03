@@ -55,7 +55,7 @@ if (doc.storm_here) {   // the recording's head says the band stands over him (S
   const trip_was = g.weather.trip;
   weather_clear(g.weather);
   if (trip_was) weather_trip_set(g.weather);   // the save's trip flag stays
-  g.exp_n = converted.record.exp_no;   // the reference hashes with the expedition's own number (ex.n); an old save may carry another expN
+  g.exp_n = converted.record.exp_own_n;   // the reference hashes with the expedition's own number (ex.n); an old save may carry another expN
   weather_band_set(g.weather, (g.cell % MAP_W) - 2.4, 1, 0);
   if (g.strike) g.strike.hit_at = -99;
 }

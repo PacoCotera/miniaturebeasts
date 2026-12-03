@@ -2,7 +2,7 @@
 // so the text of a game with little in it is small. The reader checks the version and every field's kind, size and width and every count against its list, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
-import { migrate_up } from './migrate.mjs';
+import { migrate_up, migrate_lift } from './migrate.mjs';
 import { bounds_fit, bounds_counts } from './bounds.mjs';
 
 function is_list(v) {
@@ -59,6 +59,9 @@ export function codec_read(text) {
   if (!whole(doc.format)) { out.err = SAVE_ERR_BROKEN; return out; }
   if (doc.format > SAVE_FORMAT) { out.err = SAVE_ERR_NEWER; return out; }
   if (doc.format < SAVE_FORMAT_MIN) { out.err = SAVE_ERR_BROKEN; return out; }
+  const old = {};
+  const lifted = migrate_lift(doc, old);
+  if (lifted !== SAVE_OK) { out.err = lifted; return out; }
   const rec = save_new();
   for (const k of Object.keys(rec)) {
     if (doc[k] === undefined) continue;
@@ -69,7 +72,7 @@ export function codec_read(text) {
     else { out.err = SAVE_ERR_FIELD; return out; }
   }
   if (!bounds_counts(rec)) { out.err = SAVE_ERR_SIZE; return out; }   // before the migration: its loops run to these counts
-  migrate_up(doc.format, rec);   // an older record is brought up one format at a time (store/save/migrate.mjs)
+  migrate_up(doc.format, rec, old);   // an older record is brought up one format at a time (store/save/migrate.mjs)
   out.record = rec;
   return out;
 }

@@ -49,7 +49,7 @@ function shield_hit(g) {
   const left = strike_plates(g) - 1;
   dock_set_exp_shield(g.dock, left);
   strike_pass_set(g.strike, 0);
-  strike_hit_set(g.strike, g.acts, left, g.presses);
+  strike_hit_set(g.strike, g.acts);
   game_emit(g, EV_PLATE_LOST, left, g.dock.exp_smax);
   if (left <= 0) return;
   if (g.strike.hits === 1) game_note_add(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_DAY, 0);

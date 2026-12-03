@@ -60,7 +60,6 @@ export const WORD_ENDED = ['Expedition ', ' ended'];
 export const WORD_WHY_ENDED = 'You ended the expedition.';
 export const WORD_DAYS = [' day', ' days'];
 export const WORD_PLACES = [' place walked', ' places walked'];
-export const WORD_HABITS = [' habit noted', ' habits noted'];
 export const WORD_SEALED = 'Sealed';
 export const WORD_EXPEDITION = 'Expedition ';
 export const WORD_NOTHING_EXPLORED = 'Nothing explored';

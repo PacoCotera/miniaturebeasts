@@ -4,8 +4,11 @@
 import { MSG_NONE, MSG_TOOK_FRUIT } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_HOLD_PRESSES } from '../data/day.mjs';
 import {
-  game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg, game_set_told_fruit,
+  game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg,
 } from '../state/game.mjs';
+import { once_has, once_spend } from '../state/once.mjs';
+import { ONCE_FRUIT, ONCE_MET } from '../data/once.mjs';
+import { TILE_FRUIT } from '../data/probe-tiles.mjs';
 
 // What waited comes back first, a press older. (The held list is cleared only when a press acts: a check on nothing leaves it.)
 export function notes_begin(g) {
@@ -45,13 +48,14 @@ export function notes_end(g) {
   const own_kind = g.msg_kind;
   const own_a = g.msg_a;
   const own_b = g.msg_b;
-  const sign = own_kind === MSG_TOOK_FRUIT && g.told_fruit === 0 ? 1 : 0;
+  const sign = own_kind === MSG_TOOK_FRUIT && once_has(g.once, ONCE_FRUIT) === 0 ? 1 : 0;
   game_held_clear(g);   // what waited is in the list now; what still waits after this press is set again below
   if (own_kind !== MSG_NONE && own_kind !== MSG_TOOK_FRUIT) game_note_add(g, own_kind, own_a, own_b, NOTE_PRI_PLAIN, 0);
   notes_order(g, order);
   if (sign && notes_loudest(g) <= NOTE_PRI_PLAIN) {
     game_set_msg(g, own_kind, own_a, own_b);
-    game_set_told_fruit(g, 1);
+    once_spend(g.once, ONCE_FRUIT);   // spent as settleOnce does (:841-842): the sign's flag, then the Probe tile it shows
+    once_spend(g.once, ONCE_MET + TILE_FRUIT);
     for (let k = 0; k < g.note_n; k++) game_held_set(g, g.note_kind[order[k]], g.note_a[order[k]], g.note_b[order[k]], g.note_pri[order[k]], g.note_age[order[k]]);
     return;
   }

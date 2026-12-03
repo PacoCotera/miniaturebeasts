@@ -32,7 +32,7 @@ export function load_strike(rec, g, w) {
   const s = g.strike;
   load_waiting(rec, s);
   strike_pass_set(s, rec.sk_pass);
-  strike_hit_set(s, rec.sk_hit_at, rec.sk_lost_i, rec.sk_lost_press);
+  strike_hit_set(s, rec.sk_hit_at);
   s.hits = rec.sk_hits;   // strike_hit_set counts one: the saved count is the one kept
   strike_dark_set(s, rec.sk_dark);
   strike_cost_set(s, rec.sk_dark_pods, rec.sk_dark_e, rec.sk_dark_d, rec.sk_dark_s);
@@ -120,8 +120,6 @@ export function write_strike(rec, g, w) {
   rec.sk_pass = s.pass_warned;
   rec.sk_hit_at = s.hit_at;
   rec.sk_hits = s.hits;
-  rec.sk_lost_i = s.lost_i;
-  rec.sk_lost_press = s.lost_press;
   rec.sk_dark = s.dark;
   rec.sk_dark_pods = s.dark_pods;
   rec.sk_dark_e = s.dark_mat[0];

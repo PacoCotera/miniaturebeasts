@@ -6,13 +6,16 @@ import assert from 'node:assert/strict';
 import { notes_begin, notes_end, notes_loudest } from './notes.mjs';
 import { press_action } from './press.mjs';
 import {
-  game_new, game_set_pos, game_set_facing, game_note_add, game_held_set, game_set_msg, game_set_told_fruit,
+  game_new, game_set_pos, game_set_facing, game_note_add, game_held_set, game_set_msg,
 } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { NOTE_PRI_QUIET, NOTE_PRI_PLAIN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY, NOTE_HOLD_PRESSES, NOTE_MAX } from '../data/day.mjs';
 import { ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT, MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_SLAB_BUDGE } from '../data/codes.mjs';
 import { DIR_UP, FEAT_BUSH } from '../data/walk.mjs';
 import { day_play } from '../../parity/day-play.mjs';
+import { once_has, once_spend } from '../state/once.mjs';
+import { ONCE_FRUIT, ONCE_MET } from '../data/once.mjs';
+import { TILE_FRUIT } from '../data/probe-tiles.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -114,14 +117,15 @@ test('notes_end: the fruit\'s line is a sign: said once ever, alone, and the hel
   game_set_msg(g, MSG_TOOK_FRUIT, 1, 0);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_TOOK_FRUIT);
-  assert.equal(g.told_fruit, 1);
+  assert.equal(once_has(g.once, ONCE_FRUIT), 1);
+  assert.equal(once_has(g.once, ONCE_MET + TILE_FRUIT), 1, 'the Probe tile of the sign is met with it');
   assert.equal(g.held_n, 1);   // the plain note was not louder than the sign: it keeps waiting, one press older
   assert.equal(g.held_age[0], 1);
 });
 
 test('notes_end: once told, the fruit\'s line is never a note again', () => {
   const g = game_new();
-  game_set_told_fruit(g, 1);
+  once_spend(g.once, ONCE_FRUIT);
   notes_begin(g);
   game_set_msg(g, MSG_TOOK_FRUIT, 1, 0);
   notes_end(g);
@@ -136,7 +140,7 @@ test('notes_end: a louder note stands over the fruit\'s line without spending it
   game_set_msg(g, MSG_TOOK_FRUIT, 1, 0);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_NEW_DAY);
-  assert.equal(g.told_fruit, 0);
+  assert.equal(once_has(g.once, ONCE_FRUIT), 0);
 });
 
 test('notes_end: a full list drops the note that does not fit (a press makes a handful at most)', () => {
@@ -185,7 +189,8 @@ test('the Call\'s report then the fruit pick: the plain note keeps waiting and s
   assert.notEqual(said, MSG_NONE);
   press_action(g, lv, ACT_CONFIRM);   // pick the bush: the fruit's line is a sign, and the Call's report was already said
   assert.equal(g.msg_kind, MSG_TOOK_FRUIT);
-  assert.equal(g.told_fruit, 1);
+  assert.equal(once_has(g.once, ONCE_FRUIT), 1);
+  assert.equal(once_has(g.once, ONCE_MET + TILE_FRUIT), 1, 'the Probe tile of the sign is met with it');
 });
 
 // -- the recordings ---------------------------------------------------------------------------------------------------

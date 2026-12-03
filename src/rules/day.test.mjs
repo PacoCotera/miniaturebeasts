@@ -15,6 +15,8 @@ import {
 } from '../data/codes.mjs';
 import { DIR_UP, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
 import { day_part } from '../state/read-day.mjs';
+import { once_has } from '../state/once.mjs';
+import { ONCE_FRUIT } from '../data/once.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, walls, feats) {
@@ -138,7 +140,7 @@ test('the fruit line is said once ever; a louder note keeps it unspent', () => {
   light(g, 498);
   press_action(g, lv, ACT_CONFIRM);       // the pick at the 500th light: dusk is louder than the fruit line
   assert.equal(g.msg_kind, MSG_DUSK);
-  assert.equal(g.told_fruit, 0);
+  assert.equal(once_has(g.once, ONCE_FRUIT), 0);
   press_action(g, lv, ACT_UP);            // a held Call report comes first, then nothing more
   press_action(g, lv, ACT_DOWN);
   press_action(g, lv, ACT_DOWN);

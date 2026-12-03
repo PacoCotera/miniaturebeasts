@@ -28,16 +28,16 @@ test('what End will do is said as the reference says it', () => {
 });
 
 test('the sealed screen says what the days gave and what the crate holds', () => {
-  assert.equal(end_lines_gave({ days: 1, places: 3, habits: 0 }), '1 day · 3 places walked');
-  assert.equal(end_lines_gave({ days: 2, places: 1, habits: 1 }), '2 days · 1 place walked · 1 habit noted');
+  assert.equal(end_lines_gave({ days: 1, places: 3 }), '1 day · 3 places walked');
+  assert.equal(end_lines_gave({ days: 2, places: 1 }), '2 days · 1 place walked');
   const out = { head: '', gave: '', lines: [] };
-  end_lines_outcome({ kind: REP_SEALED, n: 1, days: 1, places: 1, habits: 0, tier: 1, data: 0, acts: 1 }, 1, out, null);
+  end_lines_outcome({ kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 1 }, 1, out, null);
   assert.equal(out.head, 'Sealed');
   assert.deepEqual(out.lines, ['Expedition 1 · one pod and supplies', '+0 Data · starter place · 1 creature act']);
-  end_lines_outcome({ kind: REP_WAITED, n: 1, days: 1, places: 0, habits: 0, tier: 0, data: 0, acts: 0 }, 0, out, null);
+  end_lines_outcome({ kind: REP_WAITED, n: 1, days: 1, places: 0, tier: 0, data: 0, acts: 0 }, 0, out, null);
   assert.equal(out.head, 'Nothing explored');
   // the break's card, letter for letter (index.html :7375-7378)
-  const rep = { kind: REP_BREAK, n: 1, days: 1, places: 2, habits: 0, tier: 1, data: 0, acts: 0 };
+  const rep = { kind: REP_BREAK, n: 1, days: 1, places: 2, tier: 1, data: 0, acts: 0 };
   end_lines_outcome(rep, 0, out, { dark_pods: 2, dark_mat: [3, 0, 2] });
   assert.equal(out.head, 'The Probe broke');
   assert.equal(out.gave, '');

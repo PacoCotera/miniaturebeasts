@@ -16,7 +16,7 @@ import { whole_case_new, whole_bay_new, whole_place_new } from './record-whole.m
 import { dock_new, pending_new } from './record-dock.mjs';
 import { weather_new, pieces_new, buried_new } from './record-pieces.mjs';
 import {
-  SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
+  SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, BARE_MAX, LIVE_CR_MAX,
   FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
 } from '../../data/save-limits.mjs';
 
@@ -68,6 +68,16 @@ function seen_new() {
   };
 }
 
+// What he did in each place, by cell as `into` is: the Calls made there on this expedition (stops at 255), whether he entered it on this
+// expedition, and whether he had entered it when the last night passed or the last expedition ended.
+function visits_new() {
+  return {
+    pl_calls: new Uint8Array(MAP_CELLS),
+    pl_exp_in: new Uint8Array(MAP_CELLS),
+    pl_last_in: new Uint8Array(MAP_CELLS),
+  };
+}
+
 // The wild creatures of the region: one record each (the old save's second record of the same creature, its token, is not kept: plan 3.4).
 function wild_new() {
   return {
@@ -93,8 +103,8 @@ function bare_new() {
   };
 }
 
-// The day, what he knows and the mibis. known and met are species numbers (the game's SP_ORDER); found is the finds' names, as the old save
-// wrote them: the data layer gives them codes. The mibis are the Companion's copies; carried is who is carried.
+// The day, what he knows and the mibis. known and met are species numbers (the game's SP_ORDER); found is the once-flags spent, as codes of
+// data/once.mjs in the order spent. The mibis are the Companion's copies; carried is who is carried.
 export function known_new() {
   return {
     day_spent: 0,                 // light spent today
@@ -104,7 +114,7 @@ export function known_new() {
     met_count: 0,
     met: new Uint8Array(KNOWN_MAX),
     found_count: 0,
-    found: new Array(FOUND_MAX).fill(''),
+    found: new Uint8Array(FOUND_MAX),
     mibi_count: 0,
     mibi_id: new Int32Array(MIBI_MAX),
     mibi_sp: new Uint8Array(MIBI_MAX),
@@ -121,7 +131,7 @@ function expedition_new() {
   return {
     exp_on: 0,
     afoot: AFOOT_NO,
-    exp_no: 1,                    // the expedition's own number (the old exp.n)
+    exp_own_n: 1,                 // the expedition's own number (the old exp.n), read by the replay checkers; exp_n is the realm's count
     exp_cell: 0,                  // the place he stands in
     exp_start: 0,
     exp_x: 0,
@@ -138,8 +148,6 @@ function expedition_new() {
     cargo_s: 0,
     reach_count: 0,
     reach: new Int16Array(REACH_MAX),
-    entered_count: 0,
-    entered: new Int16Array(ENTERED_MAX),
   };
 }
 
@@ -183,7 +191,6 @@ function play_new() {
     play_moves: 0,
     play_calls: 0,
     play_crossings: 0,
-    play_told_fruit: 0,
   };
 }
 
@@ -229,13 +236,11 @@ export function night_new() {
 function report_new() {
   return {
     play_moments: 0,
-    play_habits: 0,
     play_pages: 0,
     rep_kind: 0,
     rep_n: 0,
     rep_days: 0,
     rep_places: 0,
-    rep_habits: 0,
     rep_tier: 0,
     rep_data: 0,
     rep_acts: 0,
@@ -316,8 +321,8 @@ function place_things_new() {
 // The sub-records in the order the fields were always written, so a save's text is the same as before the split.
 export function save_new() {
   return {
-    ...realm_new(), ...region_new(), ...seen_new(), ...wild_new(), ...bare_new(), ...known_new(), ...expedition_new(), ...live_new(),
-    ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
+    ...realm_new(), ...region_new(), ...seen_new(), ...visits_new(), ...wild_new(), ...bare_new(), ...known_new(), ...expedition_new(),
+    ...live_new(), ...play_new(), ...case_new(), ...night_new(), ...report_new(), ...bay_new(),
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
     ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(),

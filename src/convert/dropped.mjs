@@ -39,6 +39,7 @@ export const DROPPED = [
   ['report', ON_PURPOSE, 'the last tally screen'],
   ['lastStorm', ON_PURPOSE, 'the line the last turn said of the storm: weather part 4 says it from the marks'],
   ['exp.stats (all but hits)', ON_PURPOSE, 'counters for the tally and the tests; the hits are carried (the stray reads them)'],
+  ['found[] (a key with no code)', ON_PURPOSE, 'a once-flag no build of the reference writes: it has no code in data/once.mjs'],
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
   ['exp.trail', ON_PURPOSE, 'the walked trail, a drawing cache'],

@@ -27,6 +27,9 @@ import { restore_write } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 import { expedition_press } from '../rules/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
+import { once_has, once_spend } from './once.mjs';
+import { ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET } from '../data/once.mjs';
+import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add, game_cr_hab_start } from './creature.mjs';
@@ -49,6 +52,7 @@ function snapshot(g, w) {
   out.bay = plain(g.bay);
   out.trip = plain(g.trip);
   out.report = plain(g.report);
+  out.once = plain(g.once);
   out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
   for (const p of out.places) delete p.calls;   // the Calls made in a place (the lead of the check button, rules/idle-lead.mjs) are not saved yet: the reference saves them (callsAt); see docs/differences.md
   return out;
@@ -94,13 +98,13 @@ test('the written record keeps what the page does not model, as it was read', ()
   rec.seed = 1;
   rec.mibi_count = 1;
   rec.mibi_name[0] = 'Pip';
-  rec.found_count = 1;
-  rec.found[0] = 'a thing';
+  rec.met_count = 1;
+  rec.met[0] = 4;
   resume_open(rec, g, w);
   expedition_press(g, w, ACT_CONFIRM);
   const back = through_bytes(rec, g, w);
   assert.equal(back.rec.mibi_name[0], 'Pip');
-  assert.equal(back.rec.found[0], 'a thing');
+  assert.equal(back.rec.met[0], 4);
   assert.equal(back.rec.play_on, 1);
 });
 
@@ -154,7 +158,7 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
 
 // The one played game leaves these at 0 (review round 1: R2, R4, W2, W5, W6): each gets a distinct non-zero value, so a field read or
 // written from its neighbour, or not at all, shows.
-test('fields a played game leaves at 0 read back with their own values: a day, the fruit told, a held note, a crate\'s supplies', () => {
+test('fields a played game leaves at 0 read back with their own values: a day, the fruit sign spent, a held note, a crate\'s supplies', () => {
   const w = made(1);
   const g = game_new();
   const rec = save_new();
@@ -163,7 +167,7 @@ test('fields a played game leaves at 0 read back with their own values: a day, t
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_CONFIRM);
   g.days = 3;
-  g.told_fruit = 1;
+  once_spend(g.once, ONCE_FRUIT);
   g.held_n = 1;
   g.held_kind[0] = 2;
   g.held_a[0] = 7;
@@ -176,9 +180,35 @@ test('fields a played game leaves at 0 read back with their own values: a day, t
   g.bay.mat[2] = 6;
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
-  assert.deepEqual([back.g.days, back.g.told_fruit], [3, 1]);
+  assert.deepEqual([back.g.days, once_has(back.g.once, ONCE_FRUIT)], [3, 1]);
   assert.deepEqual([back.g.held_a[0], back.g.held_b[0], back.g.held_age[0]], [7, 11, 4]);
   assert.deepEqual([back.g.bay.mat[0], back.g.bay.mat[1], back.g.bay.mat[2]], [4, 5, 6]);
+});
+
+// Format 16: the spent flags in the order spent, and each place's Calls and its two expedition flags, each with a value of its own.
+test('the once-flags in order, a place\'s Calls and its entered flags read back with their own values (format 16)', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  once_spend(g.once, ONCE_TEACH_EATS);
+  once_spend(g.once, ONCE_FRUIT);
+  once_spend(g.once, ONCE_MET + TILE_FLAG);
+  const [a, b, c] = [w.cell[0], w.cell[1], w.cell[2]];
+  g.place[a].calls = 7;
+  g.place[b].calls = 255;
+  g.place[a].exp_in = 1;
+  g.place[b].last_in = 1;
+  g.place[c].exp_in = 1;
+  g.place[c].last_in = 1;
+  const back = through_bytes(rec, g, w);
+  assert.equal(back.g.once.n, 3);
+  assert.deepEqual(Array.from(back.g.once.code.slice(0, 4)), [ONCE_TEACH_EATS, ONCE_FRUIT, ONCE_MET + TILE_FLAG, 0]);
+  assert.deepEqual([back.g.place[a].calls, back.g.place[b].calls, back.g.place[c].calls], [7, 255, 0]);
+  assert.deepEqual([back.g.place[a].exp_in, back.g.place[b].exp_in, back.g.place[c].exp_in], [1, 0, 1]);
+  assert.deepEqual([back.g.place[a].last_in, back.g.place[b].last_in, back.g.place[c].last_in], [0, 1, 1]);
+  assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {
@@ -202,7 +232,7 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   g.bay.ev_place.set([2, 0], at * WEV_MAX);
   g.bay.ev_who.set([-1, -1], at * WEV_MAX);
   g.bay.ev_amt.set([3, 0], at * WEV_MAX);
-  report_set(g.report, 2, 1, 1, 2, 0, 1, 0, 4, 0);
+  report_set(g.report, 2, 1, 1, 2, 1, 0, 4, 0);
   game_count_exp(g);
   game_count_moment(g);
   game_set_phase(g, PHASE_SEALED);
@@ -223,12 +253,12 @@ test('the codec refuses what it cannot read, and a trimmed list reads back whole
   rec.seed = 7;
   rec.rev[319] = 1;
   rec.found_count = 1;
-  rec.found[0] = 'x';
+  rec.found[0] = 7;
   const text = codec_write(rec);
   const back = codec_read(text).record;
   assert.equal(back.rev[319], 1);
   assert.equal(back.rev.length, 320);
-  assert.equal(back.found[0], 'x');
+  assert.equal(back.found[0], 7);
   assert.ok(text.length < 4000, 'a game with little in it is a small text (' + text.length + ' bytes)');
   assert.equal(codec_read('not json').err, SAVE_ERR_BROKEN);
   assert.equal(codec_read('[]').err, SAVE_ERR_BROKEN);

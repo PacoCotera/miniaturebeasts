@@ -5,7 +5,7 @@ import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
   WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
-  WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_HABITS, WORD_SEALED, WORD_EXPEDITION,
+  WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_SEALED, WORD_EXPEDITION,
   WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST, WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS, WORD_MEANWHILE, WORD_WORLD_TURN,
 } from '../data/end-words.mjs';
 
@@ -61,12 +61,11 @@ function plural(n, words) {
   return n + (n === 1 ? words[0] : words[1]);
 }
 
-// "2 days · 3 places walked · 1 habit noted": what the days gave (a part that is none is left out).
+// "2 days · 3 places walked": what the days gave (a part that is none is left out).
 export function end_lines_gave(rep) {
   let s = '';
   if (rep.days > 0) s = plural(rep.days, WORD_DAYS);
   if (rep.places > 0) s += (s === '' ? '' : ' · ') + plural(rep.places, WORD_PLACES);
-  if (rep.habits > 0) s += (s === '' ? '' : ' · ') + plural(rep.habits, WORD_HABITS);
   return s;
 }
 

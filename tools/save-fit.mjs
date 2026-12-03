@@ -13,6 +13,6 @@ for (const f of process.argv.slice(2)) {
   for (let c = 0; c < r.into.length; c++) if (r.into[c]) need.add(c);
   const into = need.size;
   for (let i = 0; i < r.reach_count; i++) need.add(r.reach[i]);
-  console.log(f.split('/').slice(-2).join('/') + ': seed no ' + seeds.indexOf(r.seed) + ', afoot ' + r.afoot + ', places in and here ' + into + ', with reach ' + need.size + ', reach ' + r.reach_count + ', entered ' + r.entered_count
+  console.log(f.split('/').slice(-2).join('/') + ': seed no ' + seeds.indexOf(r.seed) + ', afoot ' + r.afoot + ', places in and here ' + into + ', with reach ' + need.size + ', reach ' + r.reach_count + ', entered ' + r.pl_exp_in.reduce((a, b) => a + b, 0)
     + ', rows places ' + r.tile_count + ', tokens ' + r.lc_count + ', carry ' + r.exp_carry + ', bare ' + r.bare_count + ', turn ' + r.turn + ', spent ' + r.day_spent);
 }

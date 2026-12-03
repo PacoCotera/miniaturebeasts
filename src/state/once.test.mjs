@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once_new, once_spend, once_clear, once_has, once_at } from './once.mjs';
-import { game_new, game_set_entered, game_set_exp_in, game_exp_in_clear, game_last_in_take } from './game.mjs';
+import { game_new, game_set_entered, game_set_exp_in, game_exp_in_clear, game_last_in_take, game_count_call } from './game.mjs';
+import { CALLS_MAX } from '../data/save-limits.mjs';
 import { place_new } from './place.mjs';
 import { ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_N } from '../data/once.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
@@ -39,6 +40,16 @@ test('a place starts with neither expedition flag; entering sets the expedition\
   game_exp_in_clear(g);
   assert.equal(g.place[7].exp_in, 0);
   assert.equal(g.place[7].entered, 1, 'the ever flag stays');
+});
+
+test('the Calls made in a place are counted for it and stop at the record\'s byte', () => {
+  const g = game_new();
+  g.place = Array.from({ length: MAP_CELLS + 1 }, place_new);
+  g.slot = 4;
+  for (let i = 0; i < CALLS_MAX + 20; i++) game_count_call(g);
+  assert.equal(g.place[4].calls, CALLS_MAX);
+  assert.equal(g.place[5].calls, 0);
+  assert.equal(g.calls, CALLS_MAX + 20, 'the game\'s own count is not the place\'s');
 });
 
 test('the last expedition\'s flags are copied from this one\'s, place by place', () => {

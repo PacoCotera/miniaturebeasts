@@ -9,7 +9,9 @@
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
-import { MAP_CELLS } from '../../data/save-limits.mjs';
+import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
+import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
+import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { day_part, gone_key } from '../../state/read-day.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
@@ -153,9 +155,52 @@ function migrate_14_to_15(rec) {
   rec.format = 15;
 }
 
+// Format 15 to 16 (the once-flags as codes, the Calls and the places entered). A text of format 15 holds `found` as the reference's own
+// keys, the fruit sign as `play_told_fruit` and the places entered on this expedition as a list: the codec lifts those out of the text
+// (migrate_lift), because the record's `found` now holds something else, and this step makes the new fields of them. A key no code names
+// is dropped: only the converter ever wrote one, and the reference writes none. The fruit sign is `fruithelp` and the Probe tile it
+// shows, as the reference's fxSign spends them. A format-15 record never had the Calls made in a place nor the places of the last
+// expedition (pl_calls and pl_last_in stay 0), so the lead after a Call and a warm stone's place start again from the next Call and walk.
+// play_habits, rep_habits, sk_lost_i and sk_lost_press are not in the record any more: nothing read them, and the codec never reads
+// a field the record does not name.
+function migrate_15_to_16(rec, old) {
+  const spend = (code) => {
+    if (code > 0 && !rec.found.subarray(0, rec.found_count).includes(code)) { rec.found[rec.found_count] = code; rec.found_count += 1; }
+  };
+  for (const key of old.found || []) spend(ONCE_KEY.indexOf(key));
+  if (old.play_told_fruit === 1) { spend(ONCE_FRUIT); spend(ONCE_MET + TILE_FRUIT); }
+  for (const cell of old.entered || []) rec.pl_exp_in[cell] = 1;
+  if (old.exp_no !== undefined) rec.exp_own_n = old.exp_no;
+  rec.format = 16;
+}
+
+// The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
+// have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
+// refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
+const LIFTED_15 = ['found', 'found_count', 'entered', 'entered_count', 'play_told_fruit', 'exp_no'];
+
+// A lifted list of text or of cells: absent is fine, anything but a list is a wrong field, a longer list than its room is a wrong size.
+function list_err(list, room, item_ok) {
+  if (list === undefined) return SAVE_OK;
+  if (!Array.isArray(list)) return SAVE_ERR_FIELD;
+  if (list.length > room) return SAVE_ERR_SIZE;
+  return list.every(item_ok) ? SAVE_OK : SAVE_ERR_FIELD;
+}
+
+const is_key = (k) => typeof k === 'string';
+const is_cell = (c) => Number.isInteger(c) && c >= 0 && c < MAP_CELLS;
+
+export function migrate_lift(doc, old) {
+  if (doc.format >= 16) return SAVE_OK;
+  for (const k of LIFTED_15) { old[k] = doc[k]; delete doc[k]; }
+  const errs = [list_err(old.found, FOUND_MAX, is_key), list_err(old.entered, MAP_CELLS, is_cell)];
+  for (const v of [old.play_told_fruit, old.exp_no]) errs.push(v === undefined || Number.isInteger(v) ? SAVE_OK : SAVE_ERR_FIELD);
+  return errs.find((e) => e !== SAVE_OK) || SAVE_OK;
+}
+
 // Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each
 // step is named by what it adds. A row is keyed by the number of the format its step ends at, never by SAVE_FORMAT: the newest step must
-// not run again when a later format is added.
+// not run again when a later format is added. `old` holds what migrate_lift took out of the text.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values
@@ -170,10 +215,11 @@ const STEPS = [
   [13, migrate_12_to_13],   // the Probe is not dark, nothing was lost, no skull lies on the map
   [14, migrate_13_to_14],   // no habit plays, none is recorded today, nothing is learnt on a sleep card
   [15, migrate_14_to_15],   // every Loika is at ease with no stay counted; a bolt kept ends by the record's clock
+  [16, migrate_15_to_16],   // the once-flags are codes with the fruit sign folded in, the places entered are flags, no Calls
 ];
 
-export function migrate_up(format, rec) {
+export function migrate_up(format, rec, old) {
   for (let i = 0; i < STEPS.length; i++) {
-    if (format < STEPS[i][0]) STEPS[i][1](rec);
+    if (format < STEPS[i][0]) STEPS[i][1](rec, old);
   }
 }
