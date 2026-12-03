@@ -1,6 +1,6 @@
 // The detail line under a load failure or a broken page: "<part> · <what failed> · build <sha>", wrapped at word boundaries into at most `maxLines` lines that fit `maxW`
 // (measured by `measure`, the page's own text width), the error text shortened from its middle (start and end kept, "…" between), and "build <sha>" always whole at the end.
-// Pure (no DOM), so it is unit-tested (tests/breakline.test.mjs).
+// Pure (no DOM), so it is unit-tested (ui/boot-small.test.mjs).
 const NB = " ";   // keeps "build <sha>" in one piece while the line wraps
 
 export const buildTag = (build) => "build " + ((build && (build.short || String(build.commit || "").slice(0, 7))) || "local");

@@ -1,5 +1,5 @@
 // The field menu (the reference's menu over a place or the reach view): a box on the side away from the explorer, End expedition on top where it works and dimmed where it does not, then the Case. Its other rows
-// (Wait, Probe, Riding, the Log, Leave this place) belong to later steps. The screen's own state (open, which row), the box painted into the view (render/end.mjs) and the words on LVGL labels, set in the
+// (Wait, Riding, Leave this place) are not rows here. The screen's own state (open, which row), the box painted into the view (render/end.mjs) and the words on LVGL labels, set in the
 // reference's type; the box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen row. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';

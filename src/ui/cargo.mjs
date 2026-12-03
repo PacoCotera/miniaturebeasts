@@ -77,7 +77,7 @@ function sel_find(g) {
   return 0;
 }
 
-// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or Riding, which are later steps').
+// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or Riding: cargo_key returns CASE_LOG or CASE_RIDING; the Riding screen is not made).
 function sel_move(action) {
   const cx = cv.x[cv.sel] + (cv.w[cv.sel] >> 1);
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
