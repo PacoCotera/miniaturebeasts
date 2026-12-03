@@ -54,7 +54,8 @@ const PSRAM = 32 * 1024 * 1024;
 // The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here or out of here is the architect's call, with the doc.
 const IN_PSRAM = ['the view picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces', 'the map file\'s tables', 'the peek\'s veil over nine places',
   'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)', 'render/peek.mjs Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H)',
-  'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields'];
+  'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
+  'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
 const in_psram = (name) => IN_PSRAM.some((p) => name.startsWith(p));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const baked = (rel) => here('../baked/' + rel);
