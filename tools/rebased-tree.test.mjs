@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { floor_refusal } from './rebased-tree.mjs';
 
+// Under the pre-push hook git sets GIT_DIR and friends; a child git here would then act on the repository being pushed, not on its own
+// temporary clone (a stray commit "one" landed on main that way, rewrite-map-3w).
+for (const name of Object.keys(process.env)) if (name.startsWith('GIT_')) delete process.env[name];
+
 const git = (dir, ...args) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { stdio: 'ignore' });
 
 // A bare origin with one commit on main and a clone of it.
