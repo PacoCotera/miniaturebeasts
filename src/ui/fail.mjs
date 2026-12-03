@@ -3,7 +3,7 @@
 import { COL_BONE, COL_AMBER } from './parts.mjs';
 import { face_set } from './boot-face.mjs';
 import { small_w } from './boot-small.mjs';
-import { breakLines, buildTag } from './boot-break.mjs';
+import { break_lines, build_tag } from './boot-break.mjs';
 import { KEPT_TEXT, LOAD_FAILED } from './boot-words.mjs';
 
 const FAIL_NONE = 0;
@@ -29,16 +29,16 @@ function kept_show() {
   const lines = [{ text: broken ? KEPT_TEXT.broken : KEPT_TEXT.newer, y: LINE_Y, colour: COL_BONE }];
   if (fail.armed === 1) lines.push({ text: KEPT_TEXT.armed, y: ARMED_Y, colour: COL_AMBER });
   face_set({
-    lines, small: broken ? [{ text: buildTag(fail.build), y: BUILD_Y }] : [], pips: -1, dx: fail.dx,
+    lines, small: broken ? [{ text: build_tag(fail.build), y: BUILD_Y }] : [], pips: -1, dx: fail.dx,
     ok: broken ? (fail.armed === 1 ? KEPT_TEXT.confirm : KEPT_TEXT.start) : KEPT_TEXT.reload,
   });
 }
 
 function load_show() {
-  const out = breakLines({ lead: fail.lead, why: fail.why, build: fail.build, measure: small_w, maxW: DETAIL_ROOM, maxLines: 2 });
+  const detail = break_lines(fail.lead, fail.why, fail.build, small_w, DETAIL_ROOM);
   face_set({
     lines: [{ text: LOAD_FAILED.line, y: LINE_Y, colour: COL_BONE }],
-    small: out.lines.map((text, i) => ({ text, y: DETAIL_Y + i * DETAIL_STEP })), pips: -1, dx: fail.dx, ok: LOAD_FAILED.button,
+    small: detail.map((text, i) => ({ text, y: DETAIL_Y + i * DETAIL_STEP })), pips: -1, dx: fail.dx, ok: LOAD_FAILED.button,
   });
 }
 

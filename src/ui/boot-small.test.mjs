@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { small_w, small_picture, SMALL_H } from './boot-small.mjs';
-import { breakLines, buildTag } from './boot-break.mjs';
+import { break_lines, build_tag } from './boot-break.mjs';
 
 test('a line is a glyph and a pixel a letter, less the last pixel', () => {
   assert.equal(small_w(''), 0);
@@ -27,15 +27,15 @@ test('an unknown character is drawn as the reference draws it: its stand-in, els
 });
 
 test('the build tag says local where the page has no build', () => {
-  assert.equal(buildTag(null), 'build local');
-  assert.equal(buildTag({ short: 'abc1234' }), 'build abc1234');
+  assert.equal(build_tag(null), 'build local');
+  assert.equal(build_tag({ short: 'abc1234' }), 'build abc1234');
 });
 
 test('the detail line: the part, why and the build, wrapped into two lines and the build kept whole', () => {
-  const out = breakLines({ lead: 'tile set', why: 'Failed to fetch ninja-test.json', build: null, measure: small_w, maxW: 420, maxLines: 2 });
-  assert.deepEqual(out.lines, ['tile set · Failed to fetch ninja-test.json · build local']);
-  const long = breakLines({ lead: 'part', why: 'x'.repeat(300), build: { short: 'abc1234' }, measure: small_w, maxW: 420, maxLines: 2 });
-  assert.ok(long.lines.length <= 2);
-  assert.ok(long.lines[long.lines.length - 1].endsWith('build abc1234'));
-  assert.ok(long.lines.every((l) => small_w(l) <= 420));
+  const out = break_lines('tile set', 'Failed to fetch ninja-test.json', null, small_w, 420);
+  assert.deepEqual(out, ['tile set · Failed to fetch ninja-test.json · build local']);
+  const long = break_lines('part', 'x'.repeat(300), { short: 'abc1234' }, small_w, 420);
+  assert.ok(long.length <= 2);
+  assert.ok(long[long.length - 1].endsWith('build abc1234'));
+  assert.ok(long.every((l) => small_w(l) <= 420));
 });
