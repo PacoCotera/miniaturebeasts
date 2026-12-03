@@ -27,6 +27,9 @@ const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
 const FLAG_ROUTINE = 8;
 
+// A chance as the first draw that fails it: the reference's `rnd(...) < p` over a 32-bit draw is `draw < ceil(p * 2^32)` (data/turn.mjs keeps its shares the same way)
+const share_below = (p) => Math.ceil(p * 4294967296);
+
 // The land codes the reference names in a kind's habitat: a name of L or a code
 const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
 const rows = SPECIES.map((s, sp) => {
@@ -38,6 +41,8 @@ const rows = SPECIES.map((s, sp) => {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
     flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0),
     pace: routine ? routine.pace : 0,
+    wander: share_below(s.wander),
+    shed: share_below(s.shedP),
     settle,
     name: s.name,
   };
@@ -46,6 +51,12 @@ const rows = SPECIES.map((s, sp) => {
 // The home region's kinds in the reference's order (regions.mjs STARTERS), as kind numbers.
 const home_kinds = STARTERS.map((id) => SP_ORDER.indexOf(id));
 const list = (key) => '[' + rows.map((r) => r[key]).join(', ') + ']';
+// A column of ten-digit numbers, five a line, so no line of the file is long
+const list_wrapped = (key) => {
+  const lines = [];
+  for (let from = 0; from < rows.length; from += 5) lines.push('  ' + rows.slice(from, from + 5).map((r) => r[key]).join(', ') + ',');
+  return '[\n' + lines.join('\n') + '\n]';
+};
 const table = [
   '// The species table, one row for each kind; the index is the kind\'s number (the game\'s sp). Written by parity/bake-species.mjs',
   '// from the reference\'s species.mjs and world.mjs (commit f901589); never edited by hand. A column lands with the rule that reads it.',
@@ -69,6 +80,10 @@ const table = [
   'export const SP_SETTLE = Uint8Array.from(' + list('settle') + ');',
   '// Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.',
   'export const SP_PACE = Uint8Array.from(' + list('pace') + ');',
+  '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
+  'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
+  '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
+  'export const SP_SHED_BELOW = Uint32Array.from(' + list_wrapped('shed') + ');',
   '// The kinds of the home region, the only one the rewrite has, in the reference\'s order (regions.mjs STARTERS; hereKinds, index.html).',
   'export const REGION_KINDS_HOME = Uint8Array.from([' + home_kinds.join(', ') + ']);',
   'export const REGION_KINDS_HOME_N = ' + home_kinds.length + ';',
@@ -93,11 +108,11 @@ if (!check) {
 }
 
 // --check: parse each file's arrays back and name the first row and column that differ
-const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE' };
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
 const on_disk = (path) => readFileSync(here(path), 'utf8');
 const numbers = (text, name) => {
-  const m = text.match(new RegExp('export const ' + name + ' = Uint8Array\\.from\\(\\[([^\\]]*)\\]'));
-  return m ? m[1].split(',').map((v) => Number(v)) : [];
+  const m = text.match(new RegExp('export const ' + name + ' = Uint(?:8|32)Array\\.from\\(\\[([^\\]]*)\\]'));
+  return m ? m[1].split(',').filter((v) => v.trim() !== '').map((v) => Number(v)) : [];   // a wrapped column ends with a comma
 };
 const disk = on_disk('src/data/species.mjs');
 for (const [key, name] of Object.entries(columns)) {

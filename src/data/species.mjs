@@ -23,6 +23,20 @@ export const SETTLE_FOG = 3;
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
 // Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
 export const SP_PACE = Uint8Array.from([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).
+export const SP_WANDER_BELOW = Uint32Array.from([
+  1717986919, 1717986919, 1073741824, 1073741824, 2362232013,
+  1717986919, 1717986919, 2147483648, 1717986919, 1717986919,
+  1717986919, 2147483648, 1717986919, 1717986919, 1717986919,
+  1717986919, 858993460, 1717986919, 1717986919, 2147483648,
+]);
+// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).
+export const SP_SHED_BELOW = Uint32Array.from([
+  429496730, 429496730, 429496730, 429496730, 429496730,
+  429496730, 429496730, 429496730, 429496730, 429496730,
+  429496730, 429496730, 429496730, 429496730, 429496730,
+  429496730, 429496730, 429496730, 429496730, 429496730,
+]);
 // The kinds of the home region, the only one the rewrite has, in the reference's order (regions.mjs STARTERS; hereKinds, index.html).
 export const REGION_KINDS_HOME = Uint8Array.from([0, 1, 2]);
 export const REGION_KINDS_HOME_N = 3;
