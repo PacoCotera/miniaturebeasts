@@ -120,6 +120,20 @@ Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I lik
 - **No picture of the whole map is held.** The map is drawn a place at a time into the view picture, which is already counted. The proposal's 217,728 bytes of PSRAM while the map is open are not needed.
 - **Not measured:** the time to unpack and draw 320 places on the chip.
 
+## The cover
+
+Added 2026-12-03 (rewrite-overlay-1b). Planned, not built: the row comes with `rewrite-overlay-2`. The whole of it is `runs/rewrite-overlay-1b/final.md` and `DECISIONS.md`.
+
+| What | Bytes | Where |
+| --- | --- | --- |
+| The cover picture (450 x 532, one byte a pixel) and its palette | 240,424 | PSRAM |
+| The cards' picture as it is held today (450 x 600 at 32 bits, `platform/image-live.mjs`) | 1,080,000 | PSRAM; in the module's memory, so `tools/budget.mjs` does not count it |
+
+- **Internal memory does not change.** LVGL's heap peak rose 1,548 bytes in the probe (one line of the picture being decoded).
+- **PSRAM grows by 240,424 bytes:** the picture is large and touched only while a box lies over a screen, which is the rule for a PSRAM row.
+- **The cards' picture was in no row.** Its pictures are indexed; held as an indexed picture it would be 271,024 bytes. Not planned yet.
+- **Not measured:** the frame's time with the cover up. Each redraw of the view blends it too, about one more view picture's worth of drawing.
+
 ## What PSRAM costs in speed
 
 - **The vendor's figures.** Datasheet 4.1.3.1: the in-package PSRAM has a 16-bit data bus, a "maximum clock frequency: 250 MHz", both clock edges, and "its maximum theoretical bandwidth is 16 x 2 x 250 MHz = 8 Gbit/s" (1,000 MB a second). ESP-IDF's default clock for it is 200 MHz (https://github.com/espressif/esp-idf/blob/master/components/esp_psram/esp32p4/Kconfig.spiram): 800 MB a second by the same formula. The datasheet's table 5-9 gives 80 MHz as the clock it guarantees: 320 MB a second. The internal memory runs at 200 MHz with no bus between.
