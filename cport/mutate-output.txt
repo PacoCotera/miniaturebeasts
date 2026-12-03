@@ -1,0 +1,10 @@
+caught: wind test 4*dot*dot becomes 3*dot*dot (cport: 2417 vectors (2347 calls, 70 constants and tables), 18 mismatches)
+SURVIVES (a case the JS unit tests never make): stay floor 0 becomes 1
+caught: quiet count one more (cport: 2417 vectors (2347 calls, 70 constants and tables), 3 mismatches)
+caught: line walk rounding (cport: 2417 vectors (2347 calls, 70 constants and tables), 3 mismatches)
+caught: walk carry 4 becomes 5 (cport: 2417 vectors (2347 calls, 70 constants and tables), 12 mismatches)
+caught: night starts a light late (cport: 2417 vectors (2347 calls, 70 constants and tables), 3 mismatches)
+caught: met count moves by two (cport: 2417 vectors (2347 calls, 70 constants and tables), 21 mismatches)
+caught: night record starts with confirm 0 (cport: 2417 vectors (2347 calls, 70 constants and tables), 1 mismatches)
+caught: dawn's dusk light lasts a light longer (cport: 2417 vectors (2347 calls, 70 constants and tables), 1 mismatches)
+planted faults: 9; caught by the vectors: 8; survived because the JS unit tests never make that case: 1

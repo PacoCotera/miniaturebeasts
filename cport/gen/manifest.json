@@ -1,0 +1,369 @@
+{
+ "data/day": {
+  "fns": [],
+  "globals": []
+ },
+ "data/ease": {
+  "fns": [],
+  "globals": []
+ },
+ "state/read-day": {
+  "fns": [
+   {
+    "name": "day_part",
+    "exported": true,
+    "params": [
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   }
+  ],
+  "globals": []
+ },
+ "state/night": {
+  "fns": [
+   {
+    "name": "night_new",
+    "exported": true,
+    "params": [],
+    "ret": "void",
+    "factory": "night",
+    "globals": []
+   },
+   {
+    "name": "night_met_add",
+    "exported": true,
+    "params": [
+     "night",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_fed_add",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_fed_clear",
+    "exported": true,
+    "params": [
+     "night"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_sleep_set",
+    "exported": true,
+    "params": [
+     "night",
+     "int",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_sleep_clear",
+    "exported": true,
+    "params": [
+     "night"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_sleep_got_set",
+    "exported": true,
+    "params": [
+     "night",
+     "int",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_eat_set",
+    "exported": true,
+    "params": [
+     "night",
+     "int",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_eat_tick",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_woke_set",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_woke_take",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_home_set",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "night_set_confirm",
+    "exported": true,
+    "params": [
+     "night",
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": []
+   }
+  ],
+  "globals": []
+ },
+ "rules/day": {
+  "fns": [
+   {
+    "name": "day_to_next",
+    "exported": true,
+    "params": [
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "day_level",
+    "exported": true,
+    "params": [
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   }
+  ],
+  "globals": []
+ },
+ "rules/ease": {
+  "fns": [
+   {
+    "name": "tile_at",
+    "exported": false,
+    "params": [
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "blocks",
+    "exported": false,
+    "params": [
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "ground_at",
+    "exported": false,
+    "params": [
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "cheb",
+    "exported": false,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "ease_wary_row",
+    "exported": true,
+    "params": [
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": []
+   },
+   {
+    "name": "wind_row",
+    "exported": false,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "ease_carry",
+    "exported": true,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "ease_los",
+    "exported": true,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "ease_heard",
+    "exported": true,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "ease_stay_at",
+    "exported": true,
+    "params": [
+     "int",
+     "int",
+     "int",
+     "int",
+     "int"
+    ],
+    "ret": "int",
+    "factory": null,
+    "globals": [
+     "ENV"
+    ]
+   },
+   {
+    "name": "next_heard",
+    "exported": false,
+    "params": [
+     "int"
+    ],
+    "ret": "void",
+    "factory": null,
+    "globals": [
+     "NEXT"
+    ]
+   },
+   {
+    "name": "next_quiet",
+    "exported": false,
+    "params": [],
+    "ret": "void",
+    "factory": null,
+    "globals": [
+     "NEXT"
+    ]
+   }
+  ],
+  "globals": [
+   "ENV",
+   "NEXT"
+  ]
+ }
+}

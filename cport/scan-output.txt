@@ -1,0 +1,141 @@
+
+=== as the generator is today (only records made by an X_new() factory are typed) ===
+147 modules; 867 functions, 76 translated whole {"data":{"ok":0,"refused":5},"rules":{"ok":44,"refused":423},"state":{"ok":32,"refused":328}}; 1516 constants/tables/records translated
+generated C text of the translated functions: 14130 bytes; whole-number tables: 682 bytes; string tables (ILP32, pointers and text): 8115 bytes
+functions refused, by root cause (a caller counts under what stopped the function it calls):
+    362  untyped_record_param
+    166  index_of_untyped
+     89  nested_member
+     29  call_member
+     21  operator
+     12  member_of_untyped
+     12  record_argument
+     11  name_as_value
+     10  record_field_id
+      9  record_field_call
+      8  default_param
+      6  member_of_local
+      6  string_value
+      5  name_unknown
+      4  new_in_body
+      4  record_field_new
+      3  big_int
+      3  call_out_of_slice
+      3  float
+      3  method:set
+      3  name_out_of_slice
+      3  null_value
+      2  assign_to_name
+      2  call_unknown
+      2  record_as_value
+      2  spread
+      1  array_literal_in_body
+      1  arrow
+      1  division
+      1  logical_value
+      1  math:imul
+      1  method:encode
+      1  method:fill
+      1  object_literal_in_body
+      1  record_field_arr
+      1  undefined
+      1  uninitialised_local
+constants refused:
+     10  call_out_of_slice
+     10  table_not_whole_numbers
+      9  big_int
+      9  float
+      5  new_in_body
+      4  table_2d
+      3  method:from
+      2  name_out_of_slice
+      2  null_field_without_hint
+      1  call_unknown
+      1  division
+      1  record_field_id
+      1  record_field_str
+      1  string_value
+
+=== if every record type and every name of another module were known (--assume-records) ===
+147 modules; 867 functions, 604 translated whole {"data":{"ok":2,"refused":3},"rules":{"ok":286,"refused":181},"state":{"ok":316,"refused":44}}; 1516 constants/tables/records translated
+generated C text of the translated functions: 132159 bytes; whole-number tables: 682 bytes; string tables (ILP32, pointers and text): 8115 bytes
+functions refused, by root cause (a caller counts under what stopped the function it calls):
+     56  operator
+     46  null_value
+     34  string_value
+     25  float
+     12  assign_to_name
+     10  new_in_body
+     10  record_field_id
+      9  record_field_call
+      8  default_param
+      7  logical_value
+      7  method:set
+      5  method:fill
+      4  record_field_new
+      3  big_int
+      3  method:decode
+      3  method:encode
+      3  object_literal_in_body
+      2  math:imul
+      2  math:sign
+      2  method:charCodeAt
+      2  method:subarray
+      2  spread
+      2  uninitialised_local
+      1  array_literal_in_body
+      1  arrow
+      1  division
+      1  name_unknown
+      1  record_field_arr
+      1  undefined
+constants refused:
+     10  call_out_of_slice
+     10  table_not_whole_numbers
+      9  big_int
+      9  float
+      5  new_in_body
+      4  table_2d
+      3  method:from
+      2  name_out_of_slice
+      2  null_field_without_hint
+      1  call_unknown
+      1  division
+      1  record_field_id
+      1  record_field_str
+      1  string_value
+
+=== every occurrence in the source, by construct ===
+    369  new typed array (supported)
+     69  division / (taken only as (a / b) | 0 or Math.floor(a / b))
+     56  Math.abs (supported)
+     45  method .fill()
+     24  method .set()
+     24  unsigned shift >>>
+     20  Math.max (supported)
+     16  keyword while
+     16  new Uint32Array
+     14  Math.floor (supported)
+     14  Math.imul
+     14  fractional number
+     13  Math.min (supported)
+      7  spread / rest
+      4  Math.sign
+      4  method .from()
+      3  global Array
+      3  method .charCodeAt()
+      2  method .subarray()
+      2  new Array
+      2  new Float64Array
+      1  Math.ceil
+      1  Math.hypot
+      1  arrow function (closure)
+      1  exponent **
+      1  for...of
+      1  global String
+      1  method .decode()
+      1  method .encode()
+      1  method .fromCharCode()
+      1  method .push()
+      1  new TextDecoder
+      1  new TextEncoder

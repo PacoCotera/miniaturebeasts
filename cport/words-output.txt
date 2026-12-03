@@ -1,0 +1,6 @@
+translated 0 functions (0 characters of C), refused 0; wrote 5 files to /tmp/scratch/cport-words/gen
+cport: 55 vectors (0 calls, 55 constants and tables), 0 mismatches
+  .data 0 bytes
+  .rodata.str1.1 387 bytes
+  .data.rel.ro.local 196 bytes
+text in the JS: 1698 bytes of quoted strings
