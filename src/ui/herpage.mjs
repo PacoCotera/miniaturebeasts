@@ -9,7 +9,7 @@ import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import {
   FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
-  HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
+  HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY, HER_POD_MIN_Y, HER_POD_GAP, HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
@@ -24,11 +24,14 @@ import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 
 const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
+const TITLE_X = 10;
 const TITLE_Y = 9;
 const PART_RIGHT = 404;
-const KIND_ROOM = 430;
-const KIND_ROOM_MANY = 340;
+const PART_PIC_W = 20;   // the part of day's picture stands this far left of its word
 const POD_DOT = 14;
+// What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3" stands (none below the screen's edge when she is alone).
+const ROOM_ONE = { name: HER_NAME_ROOM, kind: HER_KIND_ROOM, count_y: SCREEN_H };
+const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y: HER_COUNT_Y };
 
 const state = { open: 0, id: -1 };
 const ui = { root: 0, title: 0, part: 0, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, line: 0, row: null, art: null, part_pic: [], text: [], tab: [], tab_box: [] };
@@ -146,40 +149,63 @@ function pod_words(pod) {
   return WORD_HER_POD + (pod === HER_POD_BED ? WORD_HER_POD_BED : pod === HER_POD_CASE ? WORD_HER_IN_CASE : WORD_HER_HOME);
 }
 
-// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land; part: the part of day now (for the top bar).
-export function herpage_show(rec, land, part) {
-  lv.obj_set_pos(ui.root, 0, 0);
-  put(ui.title, WORD_FACE_LOG, 10, TITLE_Y);
+// The top bar: the face's title, the part of day and its picture ahead of the word.
+function bar_show(part) {
+  put(ui.title, WORD_FACE_LOG, TITLE_X, TITLE_Y);
   const word = type_clean(WORD_PARTS[part]);
-  put(ui.part, word, PART_RIGHT - type_w(word, 0), TITLE_Y);
-  for (let i = 0; i < ui.part_pic.length; i++) lv.obj_set_pos(ui.part_pic[i], i === part ? PART_RIGHT - type_w(word, 0) - 20 : 0, i === part ? TITLE_Y : SCREEN_H);
-  const many = rec.n > 1;
-  const name = type_clean(loika_name_of(rec.name_no));
-  put(ui.name, type_clip(name, many ? HER_NAME_ROOM_MANY : HER_NAME_ROOM, 3), HER_NAME_X, HER_NAME_Y);
-  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', 430, many ? 80 : SCREEN_H);
-  // her kind beside her name, or under it where the name is long
+  const at = PART_RIGHT - type_w(word, 0);
+  put(ui.part, word, at, TITLE_Y);
+  for (let i = 0; i < ui.part_pic.length; i++) lv.obj_set_pos(ui.part_pic[i], i === part ? at - PART_PIC_W : 0, i === part ? TITLE_Y : SCREEN_H);
+}
+
+// Her kind beside her name, or under it where the name is long. Returns where the text column starts.
+function kind_show(name, room) {
   const kind = type_clean(WORD_HER_KIND);
-  const kx = HER_NAME_X + type_w(name, 0, 3) + 16;
-  const beside = kx + type_w(kind, 0) <= (many ? KIND_ROOM_MANY : KIND_ROOM);
-  let y = HER_TEXT_Y;
-  put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? 80 : y);
-  if (!beside) y += HER_LINE_H;
+  const kx = HER_NAME_X + type_w(name, 0, 3) + HER_KIND_GAP;
+  const beside = kx + type_w(kind, 0) <= room;
+  put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? HER_KIND_Y : HER_TEXT_Y);
+  return beside ? HER_TEXT_Y : HER_TEXT_Y + HER_LINE_H;
+}
+
+// The lines of the text column, wrapped, down from y: one label for each wrapped line, the labels left over below the screen. Returns where the next block starts.
+function text_show(rec, land, y) {
   lines_fill(rec, land);
   let k = 0;
   for (let i = 0; i < lines.text.length; i++) {
     const wrapped = type_wrap(type_clean(lines.text[i]), HER_TEXT_W, 3);
-    for (let j = 0; j < wrapped.length && k < HER_LINES_MAX; j++) { put(ui.text[k], wrapped[j], HER_TEXT_X, y); y += HER_LINE_H; k += 1; }
+    for (let j = 0; j < wrapped.length && k < HER_LINES_MAX; j++) {
+      put(ui.text[k], wrapped[j], HER_TEXT_X, y);
+      y += HER_LINE_H;
+      k += 1;
+    }
   }
   for (; k < HER_LINES_MAX; k++) put(ui.text[k], '', 0, SCREEN_H);
-  // her own pod, once she has made one: a clay dot and its line, below the picture
-  y = Math.max(214, y + 2);
-  if (rec.pod !== HER_POD_NONE) {
-    lv.obj_set_pos(ui.dot, 30 - (POD_DOT >> 1), y + 9 - (POD_DOT >> 1));
-    put(ui.pod, pod_words(rec.pod), 46, y);
-  } else {
+  return y;
+}
+
+// Her own pod, once she has made one: a clay dot and its line, below the picture and the text.
+function pod_show(rec, y) {
+  if (rec.pod === HER_POD_NONE) {
     lv.obj_set_pos(ui.dot, 0, SCREEN_H);
     put(ui.pod, '', 0, SCREEN_H);
+    return;
   }
+  const top = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);
+  lv.obj_set_pos(ui.dot, HER_POD_DOT_X - (POD_DOT >> 1), top + HER_POD_DOT_DY - (POD_DOT >> 1));
+  put(ui.pod, pod_words(rec.pod), HER_POD_TEXT_X, top);
+}
+
+// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land; part: the part of day now (for the top bar).
+export function herpage_show(rec, land, part) {
+  lv.obj_set_pos(ui.root, 0, 0);
+  bar_show(part);
+  const many = rec.n > 1;
+  const room = many ? ROOM_MANY : ROOM_ONE;
+  const name = type_clean(loika_name_of(rec.name_no));
+  put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
+  put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', HER_COUNT_X, room.count_y);
+  const y = text_show(rec, land, kind_show(name, room.kind));
+  pod_show(rec, y);
   line_show(ui.row, '', type_clean(WORD_HER_BACK), false, many ? [type_clean(WORD_HER_OTHERS)] : [], '');
 }
 
