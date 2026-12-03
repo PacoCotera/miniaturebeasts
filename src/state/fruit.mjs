@@ -1,7 +1,7 @@
-// The fruit lying on the ground of a place (the reference's live.fr and live.fid): kept in the place's record as g.place[cell].fruit, as the slab and the pods are.
-// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them. A fruit is a tile, an id (the place's next id when it came to lie) and whether he put it down
-// (put 1) or it fell (put 0).
+// The fruit lying on the ground of a place (the reference's live.fr and live.fid): kept in the place's record as g.place[cell].fruit, as
+// the slab and the pods are. A note names the setter rules call; the file's own copy, clear and load functions and the save's load
+// (restore.mjs) assign too. Nothing outside state/ assigns to them. A fruit is a tile, an id (the place's next id when it came to lie) and
+// whether he put it down (put 1) or it fell (put 0).
 import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
 
 export function fruit_new() {

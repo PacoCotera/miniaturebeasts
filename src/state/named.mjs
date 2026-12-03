@@ -1,6 +1,7 @@
-// The cells the expedition's reach names: its land, and the water beside it that is no island and lies inside the range square (the reference's ex.reach with reachWaterIn). A Call's wave lifts the veil of
-// the places next door only in these (or in any neighbour he stands at the edge of). Writes only through the game's own setters (game_named_*).
-// The reference cuts the water by a cliff on the side between; the rewrite has no edge kinds in its realm, and on every start the realm bakes the cut never changed the list.
+// The cells the expedition's reach names: its land, and the water beside it that is no island and lies inside the range square (the
+// reference's ex.reach with reachWaterIn). A Call's wave lifts the veil of the places next door only in these (or in any neighbour he
+// stands at the edge of). Writes only through the game's own setters (game_named_*). The reference cuts the water by a cliff on the side
+// between; the rewrite has no edge kinds in its realm, and on every start the realm bakes the cut never changed the list.
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY, DIR_COUNT } from '../data/walk.mjs';
 import { game_named_clear, game_named_add } from './game.mjs';

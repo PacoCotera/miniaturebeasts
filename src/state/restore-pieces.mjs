@@ -1,7 +1,11 @@
-// The stones, dew cups, strike marks and tufts of the places in the record and out of it (format 9). Like restore.mjs it assigns to the game record's fields (through state/pieces.mjs's writers) and goes
-// through no rule. The record keeps a piece's state by the cell, the kind letter of its id and its number, as the bushes emptied are kept, so a place's list can be made again (a fit) without the save
-// moving; a place the game does not hold keeps its entries in the record as they were. A fresh strike mark is told by its number, the turn it came (the reference's id `sf<turn>`).
-import { FEAT_MARK, FEAT_STONE, FEAT_CUP, PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../data/pieces.mjs';
+// The stones, dew cups, strike marks and tufts of the places in the record and out of it (format 9). Like restore.mjs it assigns to the
+// game record's fields (through state/pieces.mjs's writers) and goes through no rule. The record keeps a piece's state by the cell, the
+// kind letter of its id and its number, as the bushes emptied are kept, so a place's list can be made again (a fit) without the save
+// moving; a place the game does not hold keeps its entries in the record as they were. A fresh strike mark is told by its number, the turn
+// it came (the reference's id `sf<turn>`).
+import {
+  FEAT_MARK, FEAT_STONE, FEAT_CUP, PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX
+} from '../data/pieces.mjs';
 import { world_slot } from './world.mjs';
 import { level_mark_add } from './level.mjs';
 import {
@@ -47,7 +51,8 @@ function load_tufts(rec, g, w) {
     const cell = world_slot(w, rec.tf_cell[i]);
     if (cell < 0) continue;
     const pl = g.place[cell];
-    if (piece_tuft_load(pl.piece, rec.tf_x[i], rec.tf_y[i], rec.tf_id[i]) && rec.tf_id[i] >= pl.fruit.next) fruit_set_next(pl.fruit, rec.tf_id[i] + 1);
+    if (piece_tuft_load(pl.piece, rec.tf_x[i], rec.tf_y[i], rec.tf_id[i]) && rec.tf_id[i] >= pl.fruit.next)
+      fruit_set_next(pl.fruit, rec.tf_id[i] + 1);
   }
 }
 
@@ -120,10 +125,12 @@ function pc_copy(rec, to, from) {
 
 // Is anything of the piece at place s not as made?
 function piece_kept(p, s) {
-  return p.ch[s] >= 0 || p.wt[s] >= 0 || p.ws[s] >= 0 || p.wseen[s] >= 0 || p.full[s] >= 0 || p.at[s] >= 0 || p.took[s] !== 0 || p.read[s] >= 0;
+  return p.ch[s] >= 0 || p.wt[s] >= 0 || p.ws[s] >= 0 || p.wseen[s] >= 0 || p.full[s] >= 0 || p.at[s] >= 0 || p.took[s] !== 0 ||
+    p.read[s] >= 0;
 }
 
-// The code of the kind letter of the piece at place s of the level's list, 0 for a piece that has no state (a bush, a slab, the cave's) or that a line holds out.
+// The code of the kind letter of the piece at place s of the level's list, 0 for a piece that has no state (a bush, a slab, the cave's) or
+// that a line holds out.
 function kind_code(lv, s) {
   const k = lv.feat_kind[s] === 0 ? lv.feat_held[s] : lv.feat_kind[s];
   if (k === FEAT_STONE) return PK_STONE;

@@ -1,7 +1,8 @@
-// What the game keeps of each place, in one record a place: g.place[cell] (state/game.mjs), one more than there are cells, the last for "no place" (before a place is entered).
-// Every per-place fact lives here and nowhere else; the rules read the place the explorer stands in through game_here(g), which is g.place[g.slot]. A place's slot is its realm cell,
-// so the save (by cell) and the game agree. The writers are named beside the fields in state/game.mjs, state/hold.mjs (slabs, pods),
-// state/creature.mjs, state/fruit.mjs, state/pieces.mjs and state/restore.mjs (a record taken up).
+// What the game keeps of each place, in one record a place: g.place[cell] (state/game.mjs), one more than there are cells, the last for "no
+// place" (before a place is entered). Every per-place fact lives here and nowhere else; the rules read the place the explorer stands in
+// through game_here(g), which is g.place[g.slot]. A place's slot is its realm cell, so the save (by cell) and the game agree. The writers
+// are named beside the fields in state/game.mjs, state/hold.mjs (slabs, pods), state/creature.mjs, state/fruit.mjs, state/pieces.mjs and
+// state/restore.mjs (a record taken up).
 import { FEAT_MAX, PLACE_MAX_H } from '../data/walk.mjs';
 import { creature_new } from './creature.mjs';
 import { slab_new, podw_new } from './hold.mjs';
@@ -10,13 +11,20 @@ import { piece_new } from './pieces.mjs';
 
 export function place_new() {
   return {
-    entered: 0,                          // writer: game_set_entered. 1 once he has been in the place (the first time is named in the message box).
+    // writer: game_set_entered. 1 once he has been in the place (the first time is named in the message box).
+    entered: 0,
     exp_in: 0,                           // writer: game_set_exp_in, game_exp_in_clear. 1 once he has entered it on this expedition.
     last_in: 0,                          // writer: game_last_in_take. 1 if he had entered it when the last night passed or walk ended.
     walked: 0,                          // writer: game_set_walked. 1 once most of the place's walkable ground is seen ("explored").
-    calls: 0,                            // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's lead after a Call reads it.
-    turned: 0,                          // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open): behind g.days while he was away.
-    seen: new Uint32Array(PLACE_MAX_H),  // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with no bit is under the veil.
+    // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's lead after a
+    // Call reads it.
+    calls: 0,
+    // writer: game_place_turned. The days that had passed when the place was last turned (bushes bear again, pods open): behind g.days
+    // while he was away.
+    turned: 0,
+    // writer: game_seen_lift, game_cell_lift. One bit a tile, row y bit x: lifted by a walk or a Call. A tile with no bit is
+    // under the veil.
+    seen: new Uint32Array(PLACE_MAX_H),
     bare: new Uint8Array(FEAT_MAX),      // writer: game_set_bare. 1 where the bush of that place in the level's list has no fruit left.
     slab: slab_new(),                    // what has become of each slab (state/hold.mjs)
     pod: podw_new(),                     // the pods lying in the place (state/hold.mjs)

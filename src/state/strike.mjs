@@ -56,8 +56,8 @@ export function strike_clear(s) {
   s.dark_mat.fill(0);
 }
 
-// The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's darkRep does: the pods
-// stay fallen.
+// The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's darkRep does: the
+// pods stay fallen.
 export function strike_dark_set(s, v) {
   s.dark = v;
 }

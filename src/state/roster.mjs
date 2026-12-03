@@ -1,7 +1,7 @@
-// The realm's creatures (the reference's S.cr): every wild creature of the region as fixed arrays, slot i of each array is one creature, in the list's order (the world turn's draws follow it). The place's
-// Loikas (state/creature.mjs) are another thing: they are made from this list when a place is first entered. Writers: roster_move,
-// roster_cave, roster_set (the save's load), roster_from_realm (a new game). The fields are the save's own
-// (store/save/record.mjs cr_*), so the record's format does not change; the save reads and writes them here.
+// The realm's creatures (the reference's S.cr): every wild creature of the region as fixed arrays, slot i of each array is one creature, in
+// the list's order (the world turn's draws follow it). The place's Loikas (state/creature.mjs) are another thing: they are made from this
+// list when a place is first entered. Writers: roster_move, roster_cave, roster_set (the save's load), roster_from_realm (a new game). The
+// fields are the save's own (store/save/record.mjs cr_*), so the record's format does not change; the save reads and writes them here.
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
 import { ID_MAX } from '../data/night.mjs';
 
@@ -32,7 +32,8 @@ export function roster_set(r, rec) {
   }
 }
 
-// The list of a new game: the realm's own (store/roam.mjs roam_load put it in the realm record, fields in the order of ROAM_FIELDS: id, kind, cell, in a cave, bold, s, young).
+// The list of a new game: the realm's own (store/roam.mjs roam_load put it in the realm record, fields in the order of ROAM_FIELDS: id,
+// kind, cell, in a cave, bold, s, young).
 export function roster_from_realm(r, realm) {
   r.n = realm.roam_n;
   for (let i = 0; i < r.n; i++) {

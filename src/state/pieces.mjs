@@ -1,32 +1,40 @@
-// What a place keeps of its stones, dew cups, strike marks and tufts: g.place[cell].piece, as the slab and the fruit are kept (state/hold.mjs, state/fruit.mjs). The per-piece fields are by the piece's place in the
-// level's list (state/level.mjs), as `bare` is; a refit of the place carries them by kind and id (piece_old_keep, piece_old_put).
-// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them. The reference's S.cells[key][id] holds them by id, where a field absent means "as made": here the
-// absent value is the field's start value (-1 for a charge or a cup that is not kept, TURN_NONE for a turn).
+// What a place keeps of its stones, dew cups, strike marks and tufts: g.place[cell].piece, as the slab and the fruit are kept
+// (state/hold.mjs, state/fruit.mjs). The per-piece fields are by the piece's place in the level's list (state/level.mjs), as `bare` is; a
+// refit of the place carries them by kind and id (piece_old_keep, piece_old_put). A note names the setter rules call; the file's own copy,
+// clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. The reference's
+// S.cells[key][id] holds them by id, where a field absent means "as made": here the absent value is the field's start value (-1 for a
+// charge or a cup that is not kept, TURN_NONE for a turn).
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PIECE_FRESH_MAX, PIECE_TUFT_MAX, WARM_PLACE_MAX, TURN_NONE, STRIKE_FADE } from '../data/pieces.mjs';
 import { fruit_set_next } from './fruit.mjs';
 
 export function piece_new() {
   return {
-    ch: new Int8Array(FEAT_MAX).fill(-1),               // writer: piece_set_ch. A stone's storm charge left, -1 while it is as made (the level's feat_ch).
+    // writer: piece_set_ch. A stone's storm charge left, -1 while it is as made (the level's feat_ch).
+    ch: new Int8Array(FEAT_MAX).fill(-1),
     wt: new Int16Array(FEAT_MAX).fill(TURN_NONE),       // writer: piece_set_wt. The turn the stone was drawn.
     ws: new Int16Array(FEAT_MAX).fill(TURN_NONE),       // writer: piece_set_ws. The turn the sun warmed it.
     wseen: new Int16Array(FEAT_MAX).fill(TURN_NONE),    // writer: piece_set_wseen. The turn its ring was seen.
-    full: new Int8Array(FEAT_MAX).fill(-1),             // writer: piece_set_full. A cup's fullness, -1 while it is as made (the level's feat_full).
+    // writer: piece_set_full. A cup's fullness, -1 while it is as made (the level's feat_full).
+    full: new Int8Array(FEAT_MAX).fill(-1),
     at: new Int16Array(FEAT_MAX).fill(TURN_NONE),       // writer: piece_set_at. The action the cup was emptied at.
     took: new Int8Array(FEAT_MAX),                     // writer: piece_set_took. What was taken of a strike mark's Data.
     read: new Int16Array(FEAT_MAX).fill(TURN_NONE),     // writer: piece_set_read. The turn a strike mark was read whole.
-    struck: new Uint8Array(FEAT_MAX),                   // writer: piece_set_struck, piece_struck_clear. 1 for a stone a warned strike has charged on this expedition (the reference's live[key].struck).
-    fresh_n: 0,                                         // writer: piece_fresh_add, piece_fresh_load. The fresh strike marks the place has kept, in the order they came.
+    // writer: piece_set_struck, piece_struck_clear. 1 for a stone a warned strike has charged on this expedition
+    // (the reference's live[key].struck).
+    struck: new Uint8Array(FEAT_MAX),
+    // writer: piece_fresh_add, piece_fresh_load. The fresh strike marks the place has kept, in the order they came.
+    fresh_n: 0,
     fresh_x: new Uint8Array(PIECE_FRESH_MAX),
     fresh_y: new Uint8Array(PIECE_FRESH_MAX),
     fresh_born: new Int16Array(PIECE_FRESH_MAX),        // the world turn the mark came
-    tuft_n: 0,                                          // writer: piece_tuft_add, piece_tuft_remove, piece_tuft_load. The tufts lying in the place.
+    // writer: piece_tuft_add, piece_tuft_remove, piece_tuft_load. The tufts lying in the place.
+    tuft_n: 0,
     tuft_x: new Uint8Array(PIECE_TUFT_MAX),
     tuft_y: new Uint8Array(PIECE_TUFT_MAX),
     tuft_id: new Int16Array(PIECE_TUFT_MAX),            // from the fruit's next id (they share it)
-    warm_n: 0,                                          // writer: piece_warm_add, piece_warm_clear. The stones of this place warm this turn (the reference's ex.warm), by the stone's number.
+    // writer: piece_warm_add, piece_warm_clear. The stones of this place warm this turn (the reference's ex.warm), by the stone's number.
+    warm_n: 0,
     warm_id: new Int16Array(WARM_PLACE_MAX),
   };
 }
@@ -46,7 +54,8 @@ export function piece_struck_clear(p) {
   p.struck.fill(0);
 }
 
-// A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many as the list does (nothing changes).
+// A fresh strike mark comes to the place. Returns its place in the fresh list, or -1 when the place holds as many as the list
+// does (nothing changes).
 export function piece_fresh_add(p, x, y, born) {
   if (p.fresh_n >= PIECE_FRESH_MAX) return -1;
   p.fresh_x[p.fresh_n] = x;
@@ -61,7 +70,8 @@ export function piece_fresh_load(p, x, y, born) {
   return piece_fresh_add(p, x, y, born);
 }
 
-// A tuft comes to lie on tile (x, y) with the place's next id (the fruit's: they share it). Returns 1, or 0 when the place holds as many as the list does.
+// A tuft comes to lie on tile (x, y) with the place's next id (the fruit's: they share it). Returns 1, or 0 when the place holds as many as
+// the list does.
 export function piece_tuft_add(p, f, x, y) {
   if (p.tuft_n >= PIECE_TUFT_MAX) return 0;
   p.tuft_x[p.tuft_n] = x;
@@ -108,7 +118,8 @@ export function piece_warm_clear(p) {
   p.warm_n = 0;
 }
 
-// The scratch copy of the old memory of the pieces, one slot a place in the old list: the place's pieces follow their kind and id when a refit changes the list (state/level.mjs level_fit_put).
+// The scratch copy of the old memory of the pieces, one slot a place in the old list: the place's pieces follow their kind and id when a
+// refit changes the list (state/level.mjs level_fit_put).
 const o_ch = new Int8Array(FEAT_MAX);
 const o_wt = new Int16Array(FEAT_MAX);
 const o_ws = new Int16Array(FEAT_MAX);
@@ -144,7 +155,8 @@ export function piece_old_put(p, s, from) {
   p.struck[s] = from >= 0 ? o_struck[from] : 0;
 }
 
-// The storm charge a stone has left (the reference's stormCharge): what the place kept, else what it was made with. Place `s` of the level's list.
+// The storm charge a stone has left (the reference's stormCharge): what the place kept, else what it was made with. Place `s` of
+// the level's list.
 export function stone_charge(lv, p, s) {
   return p.ch[s] >= 0 ? p.ch[s] : lv.feat_ch[s];
 }
@@ -175,7 +187,8 @@ export function mark_faded(lv, p, s, turn) {
   return turn - mark_born(lv, p, s) >= STRIKE_FADE ? 1 : 0;
 }
 
-// Is the stone warm this turn (the reference's stoneWarm): not in a cave, no storm charge, not drawn this turn, and warmed by the sun this turn or listed warm. `id` is the stone's number, `turn` the world turn now.
+// Is the stone warm this turn (the reference's stoneWarm): not in a cave, no storm charge, not drawn this turn, and warmed by the sun this
+// turn or listed warm. `id` is the stone's number, `turn` the world turn now.
 export function stone_warm(lv, p, s, id, turn, cave) {
   if (cave || stone_charge(lv, p, s) > 0 || p.wt[s] === turn) return 0;
   return p.ws[s] === turn || stone_warm_listed(p, id) ? 1 : 0;

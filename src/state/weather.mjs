@@ -1,8 +1,9 @@
-// The weather inside the one game record (state/game.mjs holds it as g.weather): the storm band, the fog bank, the cells the flashes marked for the turn, the trip's flag, whether the expedition had a storm,
-// and the cell the last expedition ended on (the reference's S.ui.lastPos, which the next band is laid from). The reads at the end of the file (the reference's stormCovers, stormLull, stormRain, stormPeak, stormLevel, fogActive, inFog, fogNear) write nothing.
-// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them.
-// The band's x and the bank's x, y, dx and dy are doubles (one Float64Array): see DECISIONS.md. Everything else is whole.
+// The weather inside the one game record (state/game.mjs holds it as g.weather): the storm band, the fog bank, the cells the flashes marked
+// for the turn, the trip's flag, whether the expedition had a storm, and the cell the last expedition ended on (the reference's
+// S.ui.lastPos, which the next band is laid from). The reads at the end of the file (the reference's stormCovers, stormLull, stormRain,
+// stormPeak, stormLevel, fogActive, inFog, fogNear) write nothing. A note names the setter rules call; the file's own copy, clear and load
+// functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. The band's x and the bank's x, y, dx and
+// dy are doubles (one Float64Array): see DECISIONS.md. Everything else is whole.
 import { MAP_CELLS, MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
@@ -11,14 +12,17 @@ import {
 
 export function weather_new() {
   return {
-    d: new Float64Array(WD_N),      // writer: weather_band_set, weather_band_move, weather_bank_set, weather_bank_move. The band's x, then the bank's x, y, dx, dy.
+    // writer: weather_band_set, weather_band_move, weather_bank_set, weather_bank_move. The band's x, then the bank's x, y, dx, dy.
+    d: new Float64Array(WD_N),
     band_on: 0,                     // writer: weather_band_set, weather_band_gone. 1 while the band is on the map.
     band_dir: 0,                    // writer: weather_band_set. 1 moving east, -1 moving west.
     band_t: 0,                      // writer: weather_band_set, weather_band_move. The band's own clock, in actions.
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
-    kept: new Int16Array(MAP_CELLS),    // writer: weather_keep, weather_marks_clear, restore-weather. The cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm).
+    // writer: weather_keep, weather_marks_clear, restore-weather. The cells an earlier end of the day kept, in the order the turn visits
+    // them first (the reference's day.pend.storm).
+    kept: new Int16Array(MAP_CELLS),
     kept_n: 0,                      // writer: weather_keep, weather_marks_clear, restore-weather. How many of kept are in use.
     trip: 0,                        // writer: weather_trip_set, weather_clear. 1 once the band was over the Probe on an action.
     had: 0,                         // writer: weather_band_set, weather_clear. 1 when the expedition set out with a band.
@@ -26,7 +30,8 @@ export function weather_new() {
   };
 }
 
-// A new expedition: no band, no bank, no trip flag. The anchor stays, and so do the marks: they wait for the world turn, which spends them (the reference keeps them in the day's pending list across expeditions).
+// A new expedition: no band, no bank, no trip flag. The anchor stays, and so do the marks: they wait for the world turn, which spends them
+// (the reference keeps them in the day's pending list across expeditions).
 export function weather_clear(w) {
   w.d.fill(0);
   w.band_on = 0;
@@ -81,7 +86,8 @@ export function weather_marks_clear(w) {
   w.kept_n = 0;
 }
 
-// An expedition ends and the day goes on (the reference's endExpedition: day.pend.storm = the kept cells, then the expedition's own in rising cell order, each once): the marked cells not kept yet are added.
+// An expedition ends and the day goes on (the reference's endExpedition: day.pend.storm = the kept cells, then the expedition's own in
+// rising cell order, each once): the marked cells not kept yet are added.
 export function weather_keep(w) {
   for (let c = 0; c < MAP_CELLS; c++) {
     if (w.marks[c] === 0) continue;
@@ -127,7 +133,8 @@ export function weather_peak(w, col) {
   return off_of(w, col) < PEAK_OFF;
 }
 
-// The bolts on the bottom line at his column: 3 at the peak, 2 in rain, 1 under the band's edge, in a lull or while its leading edge is under four columns away, else 0.
+// The bolts on the bottom line at his column: 3 at the peak, 2 in rain, 1 under the band's edge, in a lull or while its leading edge is
+// under four columns away, else 0.
 export function weather_level(w, col) {
   if (w.band_on === 0) return 0;
   if (weather_rain(w, col)) return weather_peak(w, col) ? LEVEL_PEAK : LEVEL_RAIN;

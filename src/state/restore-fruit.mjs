@@ -1,6 +1,7 @@
-// The fruit lying on the ground in the record and out of it (format 8, the reference's live.fr and live.fid): the record's flat list (fr_cell, fr_id, fr_x, fr_y, fr_put) is dealt to the places, in the list's order,
-// and each place's next id is kept by cell (fr_next). Like restore.mjs it assigns to the game record's fields and goes through no rule. A save of an older format has no next id: a place then goes on after its
-// largest id, which is all the reference needs of it (ids only tell two fruit apart).
+// The fruit lying on the ground in the record and out of it (format 8, the reference's live.fr and live.fid): the record's flat list
+// (fr_cell, fr_id, fr_x, fr_y, fr_put) is dealt to the places, in the list's order, and each place's next id is kept by cell (fr_next).
+// Like restore.mjs it assigns to the game record's fields and goes through no rule. A save of an older format has no next id: a place then
+// goes on after its largest id, which is all the reference needs of it (ids only tell two fruit apart).
 import { MAP_CELLS, FRUIT_MAX } from '../data/save-limits.mjs';
 import { fruit_load, fruit_set_next } from './fruit.mjs';
 

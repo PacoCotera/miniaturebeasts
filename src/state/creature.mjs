@@ -1,7 +1,10 @@
-// The wild creatures of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
-// The place's record (state/place.mjs) spreads creature_new(); the two adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added
-// is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here, and the rules (creatures, night, day, ease, habit, expedition) and restore.mjs import them from here. Two writers of the game record's own count of actions, game_act and game_acts_clear (g.acts), sit here too.
-// A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her doings, her haunts, her habit, her ease.
+// The wild creatures of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form:
+// one struct of CR_MAX in C), slot i of each array is one creature. The place's record (state/place.mjs) spreads creature_new(); the two
+// adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added is added
+// here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here, and the rules (creatures, night,
+// day, ease, habit, expedition) and restore.mjs import them from here. Two writers of the game record's own count of actions, game_act and
+// game_acts_clear (g.acts), sit here too. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her
+// doings, her haunts, her habit, her ease.
 import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
@@ -19,7 +22,8 @@ export function creature_new() {
     cr_sp: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. Its kind (data/species.mjs).
     cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
     cr_y: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
-    cr_px: new Int16Array(CR_MAX),       // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
+    // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
+    cr_px: new Int16Array(CR_MAX),
     cr_py: new Int16Array(CR_MAX),
     cr_face: new Int8Array(CR_MAX),      // writer: game_cr_add, game_cr_move, game_cr_face. -1 left, 1 right.
     cr_held: new Uint8Array(CR_MAX),     // writer: game_cr_move, game_cr_held. Waits behind another creature in a row.
@@ -29,20 +33,28 @@ export function creature_new() {
     cr_drive: new Uint8Array(CR_MAX),
     cr_late: new Uint8Array(CR_MAX),
     cr_hs: new Int16Array(CR_MAX * SLOT_N),   // writer: game_cr_add, game_cr_haunts. Her four haunts as places in the place's site list.
-    cr_live: 0,                          // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry (their doings and haunts are not drawn yet).
-    cr_st: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a save, read by step 5's ways.
+    // writer: game_cr_token, game_cr_made. 1 while the creatures listed are a save's list not yet taken up by the place's first entry
+    // (their doings and haunts are not drawn yet).
+    cr_live: 0,
+    // writer: game_cr_add, game_cr_token, game_cr_hab_start, game_cr_hab_end. What she is doing (data/creatures.mjs ST_*): kept from a
+    // save, read by step 5's ways.
+    cr_st: new Uint8Array(CR_MAX),
     cr_t: new Int16Array(CR_MAX),        // writer: game_cr_add, game_cr_token, game_cr_hab_end. Her timer.
-    cr_hide: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
+    // writer: game_cr_add, game_cr_token. Not 0 while she is hiding: she is not on her tile for a step.
+    cr_hide: new Uint8Array(CR_MAX),
     cr_gone: new Uint8Array(CR_MAX),     // writer: game_cr_add, game_cr_token, game_cr_bolt, game_cr_back. 1 while she is gone (bolted).
-    cr_hab: new Uint8Array(CR_MAX),      // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
+    // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
+    cr_hab: new Uint8Array(CR_MAX),
     cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
     cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
     // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease
     // again) write all five.
-    cr_ease: new Uint8Array(CR_MAX),     // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
+    // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
+    cr_ease: new Uint8Array(CR_MAX),
     cr_quiet: new Uint8Array(CR_MAX),    // writer: game_cr_ease_set. Quiet actions in a row at this ease (it settles after two or three).
     cr_crowd: new Uint8Array(CR_MAX),    // writer: game_cr_crowd_set. Light he has stayed within 2 tiles of her: the stay's count.
-    cr_gone_key: new Int16Array(CR_MAX).fill(-1),   // writer: game_cr_bolt. When her bolt ends: its part of day, or GONE_NIGHT_AT + the night; -1 none.
+    // writer: game_cr_bolt. When her bolt ends: its part of day, or GONE_NIGHT_AT + the night; -1 none.
+    cr_gone_key: new Int16Array(CR_MAX).fill(-1),
     cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest. Actions he has stayed far off since a day's bolt.
   };
 }
@@ -183,8 +195,9 @@ export function game_cr_made(g, slot) {
   g.place[slot].cr_live = 0;
 }
 
-// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer, hiding, facing and bolt (its doings are the spec's, none). Its doings and
-// haunts are drawn when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
+// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer,
+// hiding, facing and bolt (its doings are the spec's, none). Its doings and haunts are drawn when the place is first entered
+// (rules/creatures.mjs creatures_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
 export function game_cr_token(g, cell, c) {
   const p = g.place[cell];
   if (p.cr_n >= CR_MAX) return -1;

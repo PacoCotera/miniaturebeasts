@@ -1,6 +1,8 @@
-// The stones of every place of a seed, the far ones too (baked/land/<version>/seeds/<seed>/stones.json, tools/bake-stones.mjs; store/stones.mjs reads it here once, when the realm is read). The warm choice at a
-// set-out reads the stones of every place of the reach and the game holds only the places near him, so a place's stones are kept here by its cell, for each fit the place has: a stone's number, tile and the
-// charge it was made with. A cell with none has no entry. Written once by stones_far_put and read-only after; what a game does to a stone is g.place[cell].piece (state/pieces.mjs).
+// The stones of every place of a seed, the far ones too (baked/land/<version>/seeds/<seed>/stones.json, tools/bake-stones.mjs;
+// store/stones.mjs reads it here once, when the realm is read). The warm choice at a set-out reads the stones of every place of the reach
+// and the game holds only the places near him, so a place's stones are kept here by its cell, for each fit the place has: a stone's number,
+// tile and the charge it was made with. A cell with none has no entry. Written once by stones_far_put and read-only after; what a game does
+// to a stone is g.place[cell].piece (state/pieces.mjs).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { STONES_FIT_SETS, STONES_MAX } from '../data/stones.mjs';
 
@@ -10,9 +12,11 @@ export function stones_new() {
     w: new Uint8Array(MAP_CELLS),                                      // the place's width and height, for the doors of the sun's choice
     h: new Uint8Array(MAP_CELLS),
     sides: new Uint8Array(MAP_CELLS * 4),                              // the manifest's kind of each side N, S, W, E (0 open)
-    by: new Uint8Array(MAP_CELLS * STONES_FIT_SETS),                   // the fit each set of shut sides picks (grid.fits.by); all 0 for a place with one fit
+    // the fit each set of shut sides picks (grid.fits.by); all 0 for a place with one fit
+    by: new Uint8Array(MAP_CELLS * STONES_FIT_SETS),
     fit_n: new Uint8Array(MAP_CELLS),                                  // how many fits the place has
-    first: new Uint16Array(MAP_CELLS * (STONES_FIT_SETS + 1)),         // fit f of cell c holds the stones first[c*17+f] up to first[c*17+f+1] of the lists below
+    // fit f of cell c holds the stones first[c*17+f] up to first[c*17+f+1] of the lists below
+    first: new Uint16Array(MAP_CELLS * (STONES_FIT_SETS + 1)),
     n: 0,                                                              // stones put so far, over all cells and fits
     id: new Uint8Array(STONES_MAX),                                    // the stone's number (its id is k<number>)
     x: new Uint8Array(STONES_MAX),
@@ -21,7 +25,8 @@ export function stones_new() {
   };
 }
 
-// One cell's entry: `sides` the four kinds, `by` the sixteen picks (an empty list: one fit), `fits` a list of fits each a list of [number, x, y, ch]. Returns 1, or 0 when the record has no room (nothing is put).
+// One cell's entry: `sides` the four kinds, `by` the sixteen picks (an empty list: one fit), `fits` a list of fits each a list of [number,
+// x, y, ch]. Returns 1, or 0 when the record has no room (nothing is put).
 export function stones_far_put(s, cell, w, h, sides, by, fits) {
   let room = 0;
   for (let f = 0; f < fits.length; f++) room += fits[f].length;
@@ -47,7 +52,8 @@ export function stones_far_put(s, cell, w, h, sides, by, fits) {
   return 1;
 }
 
-// The fit of the cell that a set of shut sides (a four-bit number) calls for, as state/level.mjs level_fit_of says it of a place the game holds: 0 is the grid's own.
+// The fit of the cell that a set of shut sides (a four-bit number) calls for, as state/level.mjs level_fit_of says it of a place the game
+// holds: 0 is the grid's own.
 export function stones_fit_of(s, cell, sides) {
   if (sides < 0 || sides >= STONES_FIT_SETS) return 0;
   const n = s.by[cell * STONES_FIT_SETS + sides];

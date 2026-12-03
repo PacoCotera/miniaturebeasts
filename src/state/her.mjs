@@ -15,16 +15,20 @@ import { DAY_PART_N } from '../data/day.mjs';
 
 export function her_new() {
   return {
-    day: new Int16Array(ID_MAX),                  // writer: her_met_put. The expedition's number she was met in; 0 for one never written (an old save).
+    // writer: her_met_put. The expedition's number she was met in; 0 for one never written (an old save).
+    day: new Int16Array(ID_MAX),
     turn: new Int16Array(ID_MAX),                 // writer: her_met_put. The world turn
     part: new Uint8Array(ID_MAX),                 // writer: her_met_put. The part of day
-    land: new Uint8Array(ID_MAX),                 // writer: her_met_put. The land of the place she was met in (its word is WORD_LAND_NAME[land])
+    // writer: her_met_put. The land of the place she was met in (its word is WORD_LAND_NAME[land])
+    land: new Uint8Array(ID_MAX),
     from: new Uint8Array(ID_MAX),                 // writer: her_met_put. Where that place lies from the flag (data/log.mjs FROM_*)
     seen_cell: new Int16Array(ID_MAX).fill(-1),   // writer: her_seen_put, her_seen_clear. The realm cell she was last seen in, -1 for none
     seen_turn: new Int16Array(ID_MAX),            // writer: her_seen_put. The world turn she was last seen on
-    keep_x: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
+    // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
+    keep_x: new Uint8Array(ID_MAX * DAY_PART_N),
     keep_y: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put
-    keep_k: new Uint8Array(ID_MAX * DAY_PART_N),  // writer: her_keep_put. That haunt's kind (HINT_*, her bed among them); HINT_NONE where she was never read
+    // writer: her_keep_put. That haunt's kind (HINT_*, her bed among them); HINT_NONE where she was never read
+    keep_k: new Uint8Array(ID_MAX * DAY_PART_N),
   };
 }
 

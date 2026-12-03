@@ -14,10 +14,12 @@ export function book_new() {
     day: new Int16Array(BOOK_MAX),           // writer: book_add. The expedition's number
     turn: new Int16Array(BOOK_MAX),          // writer: book_add. The world turn (T1 on the first day)
     part: new Uint8Array(BOOK_MAX),          // writer: book_add. The part of day
-    land: new Uint8Array(BOOK_MAX),          // writer: book_add. The place's land (its word is WORD_LAND_NAME[land]), as it was where the row was written
+    // writer: book_add. The place's land (its word is WORD_LAND_NAME[land]), as it was where the row was written
+    land: new Uint8Array(BOOK_MAX),
     from: new Uint8Array(BOOK_MAX),          // writer: book_add. FROM_*
     who: new Int16Array(BOOK_MAX),           // writer: book_add. The wild one's realm id, -1 for none
-    when: new Uint8Array(BOOK_MAX),          // writer: book_add (0), book_when_put. A prints row's time: the part she was there + 1, +6 for yesterday's; 0 for any other row
+    // writer: book_add (0), book_when_put. A prints row's time: the part she was there + 1, +6 for yesterday's; 0 for any other row
+    when: new Uint8Array(BOOK_MAX),
   };
 }
 

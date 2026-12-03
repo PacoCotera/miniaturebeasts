@@ -1,5 +1,6 @@
-// The weather's part of the game in the record and out of it (format 7): the band, the bank, the marked cells, the trip's flag and the anchor. Like restore.mjs and restore-dock.mjs it assigns to the game
-// record's fields and goes through no rule. A record of format 6 has them at their start values (no band, no bank, nothing marked, no anchor).
+// The weather's part of the game in the record and out of it (format 7): the band, the bank, the marked cells, the trip's flag and the
+// anchor. Like restore.mjs and restore-dock.mjs it assigns to the game record's fields and goes through no rule. A record of format 6 has
+// them at their start values (no band, no bank, nothing marked, no anchor).
 import { WD_N } from '../data/weather.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 

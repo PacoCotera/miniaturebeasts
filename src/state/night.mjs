@@ -1,10 +1,8 @@
 // The records of the night inside the one game record (state/game.mjs holds it as g.night): which Loikas have been met and named, which
-// were fed today, who stands eating, who woke this press, and the pod a
-// "take her up" waits on. Plain numbers in fixed arrays indexed by the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:'
-// + id], c.eat and S.ui.swap).
-// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never
-// copied.
+// were fed today, who stands eating, who woke this press, and the pod a "take her up" waits on. Plain numbers in fixed arrays indexed by
+// the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap). A note names the setter rules call;
+// the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Her
+// pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
@@ -22,9 +20,13 @@ export function night_new() {
     fed_n: 0,                               // writer: night_fed_add, night_fed_clear
     fed_id: new Int16Array(FED_MAX),        // writer: night_fed_add, night_fed_clear. The order they were fed.
     eat: new Uint8Array(ID_MAX),            // writer: night_eat_set, night_eat_tick. Actions she still stands eating.
-    woke: new Uint8Array(ID_MAX),           // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
-    home: new Uint8Array(ID_MAX),           // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
-    sleep: new Uint8Array(ID_MAX),          // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared with the fed flags.
+    // writer: night_woke_set, night_woke_take. 1 for a Loika whose pod opened in this press: her routine starts with the next.
+    woke: new Uint8Array(ID_MAX),
+    // writer: night_home_set. 1 once her pod went home in a sealed crate: the realm never makes her again.
+    home: new Uint8Array(ID_MAX),
+    // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared
+    // with the fed flags.
+    sleep: new Uint8Array(ID_MAX),
     // writer: restore, night_got_set. What her sleep card has learnt (data/habit.mjs GOT_* bits), read by rules/habit.mjs. Reading her
     // prints in the dew sets
     // the place; noting a habit is not built.
@@ -35,7 +37,8 @@ export function night_new() {
     read_id: new Int16Array(READ_MAX),
     read_x: new Uint8Array(READ_MAX),
     read_y: new Uint8Array(READ_MAX),
-    confirm: -1,                          // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
+    // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
+    confirm: -1,
   };
 }
 
@@ -149,7 +152,8 @@ function in_bank(g) {
   return weather_in_bank(g.weather, g.acts, g.cell);
 }
 
-// The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank the smaller, which is the night's.
+// The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank
+// the smaller, which is the night's.
 export function sight_d2(g) {
   if (at_night(g)) return SIGHT_NIGHT_SQ;
   return in_bank(g) !== 0 ? SIGHT_FOG_SQ : 0;

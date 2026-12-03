@@ -39,7 +39,9 @@ function parts_new() {
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
-    world: null,                  // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from it. Null in a game made without one.
+    // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from
+    // it. Null in a game made without one.
+    world: null,
     book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
     // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
@@ -57,7 +59,8 @@ function press_new() {
     moves: 0,                     // writer: game_step_to
     last_why: 0,                  // writer: game_set_why
     carry: 0,                     // writer: game_set_carry. 1 while a fruit is in the hand.
-    gait: 0,                      // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
+    // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
+    gait: 0,
     calls: 0,                     // writer: game_count_call
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
@@ -322,7 +325,8 @@ export function game_last_in_take(g) {
   for (let i = 0; i < MAP_CELLS; i++) g.place[i].last_in = g.place[i].exp_in;
 }
 
-// The tile (x, y) of the place `slot` is lifted from under the veil (a walk or a Call, also one that reaches into the cell next door); returns 1 when the tile was still under it.
+// The tile (x, y) of the place `slot` is lifted from under the veil (a walk or a Call, also one that reaches into the cell next door);
+// returns 1 when the tile was still under it.
 export function game_cell_lift(g, slot, x, y) {
   const rows = game_place(g, slot).seen;
   const bit = 1 << x;
