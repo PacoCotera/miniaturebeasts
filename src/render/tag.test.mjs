@@ -9,7 +9,8 @@ import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.
 import { strike_ps_set, strike_ps_clear, strike_stray_set, strike_stray_clear } from '../state/strike.mjs';
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
 import { SCOPE_PLACE, SCOPE_MAP } from '../data/strike.mjs';
-import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_add, game_cr_token } from '../state/creature.mjs';
+import { podw_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { LOIKA_SIZE } from '../data/creatures.mjs';
@@ -134,6 +135,38 @@ test('fruit he put down keeps its tile clear under the veil; fruit that fell doe
   assert.equal(ask(inp).out.y, FIRST_Y, 'fallen, under the veil: not drawn, not kept clear');
   veil_over(inp, 0, 0);   // the veil over a far corner instead: her fruit's tile is in the clear
   assert.equal(ask(inp).out.y, ABOVE_Y, 'fallen and seen: kept clear');
+});
+
+// Who is in the way (the reference blocks a creature that is not hiding and is within sight, a pod or a stone the explorer sees: the veil hides those).
+test('another wild one within sight is kept clear of, the veil over her tile or not', () => {
+  const inp = scene();
+  game_cr_add(inp.sc.g, 8, BELOW.x, BELOW.y, 0, 0, 0);
+  assert.equal(ask(inp).out.y, ABOVE_Y);
+  veil_over(inp, BELOW.x + APRON, BELOW.y + APRON);
+  assert.equal(ask(inp).out.y, ABOVE_Y, 'a wild one shows under the veil too, so she is in the way');
+});
+
+test('another wild one beyond the sight (the lamp at night), or one that is hiding, is not in the way', () => {
+  const far = scene();
+  game_cr_add(far.sc.g, 8, BELOW.x, BELOW.y, 0, 0, 0);
+  far.sc.light.lamp = 1;
+  far.sc.wl.d2 = 12;
+  assert.equal(ask(far).out.y, FIRST_Y);
+  const hid = scene();
+  game_cr_token(hid.sc.g, 0, 8, BELOW.x, BELOW.y, 0, 0, 1, 1, 0);
+  assert.equal(ask(hid).out.y, FIRST_Y);
+});
+
+test('a pod or a stone under the veil is not in the way; in the clear it is', () => {
+  const stone = scene([{ id: 'k0', kind: 'k', x: BELOW.x, y: BELOW.y }]);
+  assert.equal(ask(stone).out.y, ABOVE_Y);
+  veil_over(stone, BELOW.x + APRON, BELOW.y + APRON);
+  assert.equal(ask(stone).out.y, FIRST_Y);
+  const pod = scene();
+  podw_put(game_here(pod.sc.g).pod, BELOW.x, BELOW.y, 0, 0);
+  assert.equal(ask(pod).out.y, ABOVE_Y);
+  veil_over(pod, BELOW.x + APRON, BELOW.y + APRON);
+  assert.equal(ask(pod).out.y, FIRST_Y);
 });
 
 test('a box with no height (none) keeps nothing clear', () => {

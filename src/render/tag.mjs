@@ -83,12 +83,13 @@ function picture_top(art) {
 const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
-// The pawn and the other wild ones in sight: each with the room its bubble, pips and flee lines take (creature `self` is the tag's own).
+// The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil: a wild one shows
+// under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take (creature `self` is the tag's own).
 function actors_block(inp) {
   const { sc, cam } = inp;
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (i === inp.self || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
+    if (i === inp.self || pl.cr_hide[i] !== 0 || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
     const p = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
     block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
   }
