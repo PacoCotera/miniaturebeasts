@@ -16,6 +16,13 @@ export function loaded_new() {
   };
 }
 
+// The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the state the rules change; held: the places the rules read
+// (store/set.mjs, null before the first game); rec: the save record of the game, written from the game after every action and the home of what the game does not model; cams: one camera for each
+// place; ready: 1 once the game is on screen and takes keys (0 while the places of a new world are read); peeking: 1 while Call is held long enough that the whole place is shown (render/peek.mjs).
+export function play_new(game) {
+  return { game, held: null, rec: null, cams: [], ready: 0, peeking: 0 };
+}
+
 // What one picture is drawn from. g: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set before each draw; lv: the level of the
 // place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn standing). The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {

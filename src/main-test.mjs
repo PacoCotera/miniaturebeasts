@@ -70,7 +70,8 @@ function look_screens(game) {
 
 // What the played tests read from the page: the game as it stands, as plain numbers and lists.
 function look_state(ctx) {
-  const { game, held, rec, status, scene, pan } = ctx.live();
+  const { game, held, rec } = ctx.play;
+  const { status, scene, pan } = ctx;
   const here = game_here(game);
   const bare_n = game.slot >= 0 ? held.lv[game.slot].feat_n : 0;
   return {
@@ -81,7 +82,7 @@ function look_state(ctx) {
     pods: Array.from({ length: here.pod.n }, (_, i) => [here.pod.x[i], here.pod.y[i], here.pod.out[i], here.pod.hid[i], here.pod.bur[i]]),
     slabs: look_slabs(game, held, here),
     ...look_screens(game),
-    peek: ctx.peeking(), pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell,
+    peek: ctx.play.peeking, pan: pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0, pan_dir: pan.dir, walk: scene.walk, phase: game.phase, cell: game.cell,
     cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     ...look_loikas(game, here),
@@ -93,7 +94,7 @@ function look_state(ctx) {
 
 // The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab left, a pod taken, a feeding).
 function emit_tool(ctx, kind, a, b, k, n) {
-  const { game, held } = ctx.live();
+  const { game, held } = ctx.play;
   if (n > 0) hold_mat_add(game, k, n);
   game_events_clear(game);
   game_emit(game, kind, a, b);
@@ -104,7 +105,7 @@ function emit_tool(ctx, kind, a, b, k, n) {
 // The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions.
 // A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills of the bottom line's ease words.
 function stand_tool(ctx, list) {
-  const { game } = ctx.live();
+  const { game } = ctx.play;
   game_cr_clear(game);
   for (const c of list) {
     const i = game_cr_add(game, c[0], c[1], c[2], 0, 0, 0);
@@ -119,7 +120,7 @@ function stand_tool(ctx, list) {
 
 // The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], acts }; a missing part clears it), as the reference page's own state is set for the same still.
 function weather_tool(ctx, w) {
-  const { game } = ctx.live();
+  const { game } = ctx.play;
   weather_clear(game.weather);
   if (w.band) weather_band_set(game.weather, w.band[0], w.band[1], w.band[2]);
   if (w.bank) weather_bank_set(game.weather, w.bank[0], w.bank[1], 0, 0, w.bank[2]);
@@ -129,7 +130,7 @@ function weather_tool(ctx, w) {
 
 // A returned pod lying hidden and buried on tile (x, y) of the place in play, as the first visit to its place leaves it (rules/dock-return.mjs): the played test of the buried pod puts one where a Call can reach it.
 function bury_tool(ctx, x, y) {
-  const { game } = ctx.live();
+  const { game } = ctx.play;
   const p = game_here(game).pod;
   podw_put(p, x, y, 0, HOW_GROUND);
   podw_set_id(p, p.n - 1, SP_LOIKA, IDK_RETURNED, 0, 1, 0, GS_NONE);
@@ -141,7 +142,7 @@ function bury_tool(ctx, x, y) {
 // last
 // plate (the played test of the dark Probe).
 function dark_tool(ctx) {
-  const { game } = ctx.live();
+  const { game } = ctx.play;
   dock_set_out(game.dock, 1, 3);
   weather_clear(game.weather);
   weather_band_set(game.weather, (game.cell % MAP_W) - 1, 1, 0);
@@ -162,17 +163,17 @@ function pieces_set(here, w) {
 
 // The place's pieces set where a still wants them ({ lift: every tile lifted, calm: no weather, at: [x, y] the explorer's tile, ch: [[slot, charge]], full: [[slot, 0 | 1]], read: [[slot, turn]], warm: [stone numbers], tuft: [[x, y]] }), as the reference page's own state is set for the same still.
 function pieces_tool(ctx, w) {
-  const game = ctx.live().game;
+  const game = ctx.play.game;
   const here = game_here(game);
   if (w.lift) here.seen.fill(0xffffffff);
   if (w.calm) weather_clear(game.weather);
   if (w.at) {
     game_set_pos(game, w.at[0], w.at[1]);
-    ctx.cam_first();
+    ctx.play.cams[game.slot].ix = -1;   // the next picture is the camera's first look in this place
   }
   pieces_set(here, w);
   ctx.redraw();
-  const lv = ctx.live().held.lv[game.slot];
+  const lv = ctx.play.held.lv[game.slot];
   return Array.from({ length: lv.feat_n }, (_, s) => [lv.feat_kind[s], lv.feat_id[s], lv.feat_x[s], lv.feat_y[s]]);   // the place's list, to say which slot is which piece
 }
 
@@ -181,7 +182,7 @@ function test_tools(ctx) {
   return {
     tally: (ms) => { end_tally_set(ms); ctx.redraw(); },   // the tally stands at ms into its count
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },   // the dusk, night or dawn card is up, as a press that crosses into it raises it
-    spend: (n) => { game_light_spend(ctx.live().game, n); ctx.redraw(); },   // the day's light passes without an act
+    spend: (n) => { game_light_spend(ctx.play.game, n); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),
     stand: (list) => stand_tool(ctx, list),
@@ -192,7 +193,7 @@ function test_tools(ctx) {
   };
 }
 
-// ctx: { live: () => { game, held, rec, status, scene, pan }, peeking: () => 0 | 1, redraw: () => void, store_key: the save's key }
+// ctx: { play: main's record of the game in play (main-scene.mjs), status, scene, pan, redraw: () => void, store_key: the save's key }
 export function test_expose(ctx) {
   platform_expose(() => look_state(ctx), test_tools(ctx));
 }

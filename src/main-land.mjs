@@ -11,20 +11,21 @@ let set = null;          // the seed's set the game plays on (store/set.mjs, wit
 let task = null;         // 1 while a fetch is in flight
 let waiting = 0;         // 1 while the wait is up over the game
 let held_key = 0;        // the key that found the place missing
-let hooks = null;        // { game() the game now, key(k) one press, redraw() }
+let play = null;         // main's record of the game in play (main-scene.mjs)
+let resume = null;       // resume(key): the held key is pressed again and the picture drawn
 
 // A game began on this set: nothing is in flight for it yet.
-export function land_begin(next, h) {
+export function land_begin(next, in_play, on_arrival) {
   set = next;
-  hooks = h;
+  play = in_play;
+  resume = on_arrival;
   task = null;
   waiting = 0;
   held_key = 0;
 }
 
 function gap(sides) {
-  const g = hooks.game();
-  return land_missing(set.world, land_need(g, set.world.realm, set.ids, sides));
+  return land_missing(set.world, land_need(play.game, set.world.realm, set.ids, sides));
 }
 
 function pull(mine) {
@@ -38,7 +39,7 @@ function pull(mine) {
 
 // The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is fitted before he comes to it.
 function added(mine, cells) {
-  if (mine === set) fit_added(hooks.game(), set.world, cells);
+  if (mine === set) fit_added(play.game, set.world, cells);
 }
 
 // A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up for puts up the failure screen.
@@ -55,8 +56,7 @@ function settle(mine, fail) {
   boot_land_done();
   const key = held_key;
   held_key = 0;
-  hooks.key(key);
-  hooks.redraw();
+  resume(key);
 }
 
 // The game changed: ask for the places round it, with no wait.

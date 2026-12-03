@@ -1,99 +1,90 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
-import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped } from './main-load.mjs';
+import { CARD_W, CARD_H } from './data/cards.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
+import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
-import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
+import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
+import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
+import { SET_SEEDS } from './data/sets.mjs';
 import {
-  boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
-} from './main-boot.mjs';
-import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
-import { page_boot, page_sync, page_dock } from './main-page.mjs';
+  APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
+} from './data/walk.mjs';
+import { WORD_LAND_NAME } from './data/words.mjs';
+import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
+import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
+import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
+import { end_can_send } from './state/read-end.mjs';
 import { restore_write } from './state/restore.mjs';
-import { resume_open } from './rules/resume.mjs';
+import { conditions_fill } from './rules/conditions.mjs';
+import { dock_frozen } from './rules/dock.mjs';
 import { expedition_status } from './rules/expedition.mjs';
+import { peek_new, peek_fill } from './rules/peek.mjs';
+import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
-import { map_draw } from './render/map.mjs';
-import { loaded_new, scene_new } from './main-scene.mjs';
-import { map_size, map_line_show } from './ui/map.mjs';
-import { peek_draw } from './render/peek.mjs';
-import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
-import { SET_SEEDS } from './data/sets.mjs';
-import { WORD_LAND_NAME } from './data/words.mjs';
-import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
-import { save_new } from './store/save/record.mjs';
-import { record_keep_player } from './store/save/new-world.mjs';
-import { save_convert } from './convert/convert.mjs';
-import { codec_write, codec_read } from './store/save/codec.mjs';
-import { leftout_line } from './convert/leftout.mjs';
-import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
-import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
-import { dock_frozen } from './rules/dock.mjs';
-import { cargo_build, cargo_is_end } from './ui/cargo.mjs';
-// The Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
-import { log_build } from './ui/log.mjs';
-import { riding_build } from './ui/riding.mjs';
-import { sheets_show } from './main-sheets.mjs';
-import { tabs_build } from './ui/case-tabs.mjs';
-import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
-import { CARD_W, CARD_H } from './data/cards.mjs';
-import { platform_image_live } from './platform/image-live.mjs';
 import { book_side_write, book_side_read } from './store/book-side.mjs';
-// the field menu, the end of the expedition
-import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
-// The Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
-import { faces_build, faces_show } from './main-faces.mjs';
-import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
-import { end_build, end_tally_running } from './ui/end.mjs';
+import { codec_write, codec_read } from './store/save/codec.mjs';
+import { record_keep_player } from './store/save/new-world.mjs';
+import { save_new } from './store/save/record.mjs';
+import { save_convert } from './convert/convert.mjs';
+import { leftout_line } from './convert/leftout.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
-import { world_new, world_fill, world_draw } from './render/world.mjs';
-import { veil_make } from './render/veil.mjs';
 import { light_set } from './render/light.mjs';
-import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
-import { peek_new, peek_fill } from './rules/peek.mjs';
-import { conditions_fill } from './rules/conditions.mjs';
+import { map_draw } from './render/map.mjs';
+import { panview_draw } from './render/panview.mjs';
+import { peek_draw } from './render/peek.mjs';
+import { veil_make } from './render/veil.mjs';
+import { world_new, world_fill, world_draw } from './render/world.mjs';
+import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
+import { cargo_build, cargo_is_end } from './ui/cargo.mjs';
+import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
+import { end_build, end_tally_running } from './ui/end.mjs';
+import { log_build } from './ui/log.mjs';
+import { map_size, map_line_show } from './ui/map.mjs';
+import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
+import { riding_build } from './ui/riding.mjs';
+import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
   platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random, platform_wall, platform_element, platform_ready, platform_local,
 } from './platform/browser.mjs';
+import { platform_image_live } from './platform/image-live.mjs';
 import {
-  APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
-} from './data/walk.mjs';
-import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
-import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
-import { panview_draw } from './render/panview.mjs';
+  boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
+} from './main-boot.mjs';
+import { faces_build, faces_show } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait,
-} from './main-fx.mjs';   // effects and sounds
-import { end_can_send } from './state/read-end.mjs';
+} from './main-fx.mjs';
+import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
+import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
+import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped } from './main-load.mjs';
+import { page_boot, page_sync, page_dock } from './main-page.mjs';
+import { loaded_new, scene_new, play_new } from './main-scene.mjs';
+import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
+import { sheets_show } from './main-sheets.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
 const BOOK_KEY = 'mbrw-companion-book-1';   // the Log's rows, beside the save (store/book-side.mjs)
 const HER_KEY = 'mbrw-companion-her-1';   // when and where each Loika was met, beside the save (store/her-side.mjs)
 
-let game = game_new();
+const play = play_new(game_new());
 const status = status_new();
-let cams = [];
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
 let world_slot = -1;         // the place it holds, -1 for none
 const loaded = loaded_new();
 let card_live = null;   // the cards' one picture in the module (platform/image-live.mjs)
 const peek_items = peek_new();   // what the peek marks: the things still to take in the place in play
-let held = null;   // the places the rules read (store/set.mjs)
-// the save record of the game being played: written from the game after every action, and the home of what the game does not model
-let rec = null;
-const scene = scene_new(game, status, fxs.fx);
+const scene = scene_new(play.game, status, fxs.fx);
 const name_timer = name_timer_new();   // the place's name in the message line runs out (input/name-timer.mjs)
 const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
 let view = null;
-let ready = false;
-let peeking = 0;   // Call is held long enough: the whole place is shown (render/peek.mjs) until it is let go
 
 // The palette of the place, written where LVGL reads it: blue, green, red, opaque.
 function palette_set(rgb) {
@@ -116,41 +107,41 @@ function world_get(slot) {
 
 // What a press changed goes to the picture and to the words.
 function place_redraw() {
-  const lv = held.lv[game.slot];
-  const world = world_get(game.slot);
-  const cam = cams[game.slot];
+  const lv = play.held.lv[play.game.slot];
+  const world = world_get(play.game.slot);
+  const cam = play.cams[play.game.slot];
   scene.lv = lv;
   light_set(scene.light, status.level);   // the clock's light for this picture
-  seen_far_fill(game, lv, far);
-  fx_veil(game, far, lv.grid.w, lv.grid.h, platform_now());   // the Call's ring lifts the veil behind itself
+  seen_far_fill(play.game, lv, far);
+  fx_veil(play.game, far, lv.grid.w, lv.grid.h, platform_now());   // the Call's ring lifts the veil behind itself
   veil_make(scene.veil, far, lv.grid.w + 2 * EDGE_M, lv.grid.h + 2 * EDGE_M);
-  camera_follow(cam, world.pic_w, world.pic_h, game.x + APRON, game.y + APRON);
+  camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
-  fx_before_draw(game, scene, platform_now(), 1 - platform_reduced_motion());
+  fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0) {
     world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
-  } else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, held, loaded.places, loaded.realm, game.slot);
+  } else panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, play.held, loaded.places, loaded.realm, play.game.slot);
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
 // him).
 function pawn_right() {
-  if (game.phase !== PHASE_PLACE) return 0;
-  return (game.x + APRON) * TILE + (TILE >> 1) - cams[game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
+  if (play.game.phase !== PHASE_PLACE) return 0;
+  return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
 // The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a place.
 function pawn_foot() {
-  if (game.phase !== PHASE_PLACE) return -1;
-  return BAR_H + (game.y + APRON + 1) * TILE - cams[game.slot].y;
+  if (play.game.phase !== PHASE_PLACE) return -1;
+  return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;
 }
 
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
 function peek_redraw() {
-  peek_fill(peek_items, game, held.lv[game.slot]);
-  peek_draw(view.pixels, game, held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items, scene.pieces_art);
-  conditions_fill(status.wx, game, rec.seed, status.part);
+  peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
+  peek_draw(view.pixels, play.game, play.held, loaded.places, loaded.set, loaded.realm, loaded.art, loaded.look, peek_items, scene.pieces_art);
+  conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_peek(status);
 }
 
@@ -158,7 +149,7 @@ function peek_redraw() {
 // over a place.
 function world_redraw() {
   const over = screen_up();
-  if (game.phase !== PHASE_PLACE || over === SCREEN_MAP) map_draw(view.pixels, loaded, game, map_size());
+  if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) map_draw(view.pixels, loaded, play.game, map_size());
   else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) map_line_show();
@@ -168,26 +159,26 @@ function world_redraw() {
 // drawn under them as before.
 function fx_world() {
   const up = screen_up();
-  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && (up === SCREEN_FIELD || up === SCREEN_FACES) ? 1 : 0;
+  return play.game.phase === PHASE_PLACE && play.game.slot >= 0 && play.peeking === 0 && pan_active(pan) === 0 && (up === SCREEN_FIELD || up === SCREEN_FACES) ? 1 : 0;
 }
 
 function view_redraw() {
   view_paint();
-  fx_screen(game, fx_world() === 1 ? cams[game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, scene, loaded.art);   // the counters, the chips over a thing taken, the wild one's name tag
+  fx_screen(play.game, fx_world() === 1 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, scene, loaded.art);   // the counters, the chips over a thing taken, the wild one's name tag
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
 function view_paint() {
-  expedition_status(status, game, held);
-  conditions_fill(status.wx, game, rec.seed, status.part);
-  screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
-  status.send = end_can_send(game);
+  expedition_status(status, play.game, play.held);
+  conditions_fill(status.wx, play.game, play.rec.seed, status.part);
+  screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
+  status.send = end_can_send(play.game);
   const menu = screen_up() === SCREEN_MENU;
   if (menu && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
-  if (faces_show(game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
+  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
-  if (sheets_show(view.pixels, game, scene, loaded, status) === 1) { screen_view_changed(); return; }
-  if (game.phase === PHASE_PLACE && peeking) peek_redraw();
+  if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
+  if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   if (menu) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
@@ -195,10 +186,10 @@ function view_paint() {
 
 // The game as it stands is written into the page's storage, after every key.
 function game_save() {
-  restore_write(rec, game, held);
-  platform_store_set(STORE_KEY, codec_write(rec));
-  platform_store_set(BOOK_KEY, book_side_write(game.book, rec.began));
-  platform_store_set(HER_KEY, her_side_write(game.her, rec.began));
+  restore_write(play.rec, play.game, play.held);
+  platform_store_set(STORE_KEY, codec_write(play.rec));
+  platform_store_set(BOOK_KEY, book_side_write(play.game.book, play.rec.began));
+  platform_store_set(HER_KEY, her_side_write(play.game.her, play.rec.began));
 }
 
 // A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
@@ -212,7 +203,7 @@ function card_key(action) {
 // a card; a place this arrow may step into that is not in yet (the key waits for it, main-land.mjs). Returns 1 when the key is spent.
 function key_taken(key, action) {
   if (boot_press(action) === 1) return 1;
-  if (!ready || peeking) return 1;
+  if (!play.ready || play.peeking) return 1;
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
   if (card_is_up() === 1) { card_key(action); return 1; }
   return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
@@ -224,18 +215,18 @@ function on_key(key) {
   const action = keys_action(key);
   if (action === 0 || fx_keys_wait(platform_now()) === 1 || key_taken(key, action) === 1) return;   // a plate lost: keys wait
   pan_release(pan, platform_now());   // another key ends the edge peek (it eases back), then acts as usual
-  const spent = game.spent;
-  const days = game.days;
-  fx_before_press(game, far);
-  if (screen_press(game, held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
-  fx_press(game, game.slot >= 0 ? held.lv[game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
+  const spent = play.game.spent;
+  const days = play.game.days;
+  fx_before_press(play.game, far);
+  if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
+  fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
   const up = screen_up();
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
-  dock_changed();
+  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(play.game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
+  game_changed();
 }
 
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
-function dock_changed() {
+function game_changed() {
   game_save();
   land_ahead();   // the places round the new one are fetched now, so the next step finds them
   view_redraw();
@@ -244,13 +235,19 @@ function dock_changed() {
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD && !card_is_up() && !peeking ? 1 : 0;
+  return play.ready && boot_active() === 0 && play.game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD && !card_is_up() && !play.peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
 function hold_set(on) {
-  peeking = on === 1 && hold_can() === 1 ? 1 : 0;
-  if (peeking === 1) pan_end(pan);
+  play.peeking = on === 1 && hold_can() === 1 ? 1 : 0;
+  if (play.peeking === 1) pan_end(pan);
+  view_redraw();
+}
+
+// The place a held arrow waited for is in (main-land.mjs): the arrow is pressed again and the picture drawn.
+function land_resume(key) {
+  on_key(key);
   view_redraw();
 }
 
@@ -258,18 +255,18 @@ function hold_set(on) {
 // peek, the view slides that way: input/pan.mjs), or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the arrow as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
-  if (!ready || peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
+  if (!play.ready || play.peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
   const watch = hold_can();
-  const cell = game.cell;
-  const x = game.x;
-  const y = game.y;
+  const cell = play.game.cell;
+  const x = play.game.x;
+  const y = play.game.y;
   if (watch === 1) scene.walk = mode;
-  game_set_gait(game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
+  game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
   on_key(key);
   if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
   if (watch === 0) return 1;
-  if (game.phase !== PHASE_PLACE) return 0;
-  if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }
+  if (play.game.phase !== PHASE_PLACE) return 0;
+  if (play.game.cell === cell && play.game.x === x && play.game.y === y) { pan_arm(pan, key - KEY_UP, play.game.cell, platform_now()); return 0; }
   return 1;
 }
 
@@ -279,7 +276,7 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 // Is the place the edge peek began in still alone in the view?
 function pan_here() {
   const up = screen_up();
-  return game.phase === PHASE_PLACE && game.cell === pan.cell && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !peeking ? 1 : 0;
+  return play.game.phase === PHASE_PLACE && play.game.cell === pan.cell && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !play.peeking ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.
@@ -302,18 +299,18 @@ async function game_begin(seed, record) {
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
   const her_text = platform_store_get(HER_KEY);
   if (her_text !== null) her_side_read(her_text, record.began, next.her);   // when and where each Loika was met, kept beside the save
-  game = next;
-  scene.g = game;
-  held = set.world;
-  rec = record;
+  play.game = next;
+  scene.g = play.game;
+  play.held = set.world;
+  play.rec = record;
   const book_text = platform_store_get(BOOK_KEY);
-  if (book_text !== null) book_side_read(book_text, rec.began, game.book);   // the Log's rows of this game, kept beside the save
-  loaded.realm = held.realm;
+  if (book_text !== null) book_side_read(book_text, play.rec.began, play.game.book);   // the Log's rows of this game, kept beside the save
+  loaded.realm = play.held.realm;
   loaded.places = set.places;
   loaded.map = set.map;
   world_slot = -1;
-  land_begin(set, { game: () => game, key: on_key, redraw: view_redraw });
-  cams = Array.from({ length: MAP_CELLS }, camera_new);
+  land_begin(set, play, land_resume);
+  play.cams = Array.from({ length: MAP_CELLS }, camera_new);
   return got.fail;
 }
 
@@ -332,11 +329,11 @@ function game_new_world() {
 async function menu_new_world() {
   game_save();
   const seed = seed_pick();
-  ready = false;
-  const fail = await game_begin(seed, record_keep_player(record_new(seed), rec));
-  ready = true;
+  play.ready = 0;
+  const fail = await game_begin(seed, record_keep_player(record_new(seed), play.rec));
+  play.ready = 1;
   if (fail.code !== LOAD_OK) platform_say('leftout', load_why(fail));
-  dock_changed();
+  game_changed();
 }
 
 function record_new(seed) {
@@ -385,7 +382,7 @@ async function new_world() {
 // An old save of his, as the text of the file he picked: converted (read-only, the file is never written), the game started from it, kept
 // as the page's own game, and one line says what was left out.
 async function open_old(text) {
-  if (!ready || boot_active() === 1) return;
+  if (!play.ready || boot_active() === 1) return;
   let old = null;
   try { old = JSON.parse(text); } catch (e) { old = null; }
   if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
@@ -397,10 +394,10 @@ async function open_old(text) {
   }
   const fail = await game_begin(out.record.seed, out.record);
   if (fail.code !== LOAD_OK) { platform_say('leftout', load_why(fail)); return; }
-  const line = leftout_line(out.record, out.dropped, held);
+  const line = leftout_line(out.record, out.dropped, play.held);
   platform_say('leftout', WORD_OPENED + line);
   platform_store_set(NOTE_KEY, WORD_OPENED + line);
-  dock_changed();
+  game_changed();
   boot_say(WORD_OPENED + line);   // what was left out, where the reference puts its notice
 }
 
@@ -432,9 +429,9 @@ async function game_start() {
   card_build(card_live.dsc);   // built last: it lies over every other object
   view_redraw();
   boot_game_on();
-  ready = true;
+  play.ready = 1;
   land_ahead();
-  await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
+  await page_boot(play, on_key, game_changed);   // the switch, the Dock control and, where it is served, the Station
   await tests_open();
   platform_ready();
 }
@@ -443,13 +440,7 @@ async function game_start() {
 async function tests_open() {
   if (platform_local() === 0) return;
   const tests = await import('./main-test.mjs');
-  tests.test_expose({
-    live: () => ({ game, held, rec, status, scene, pan }),
-    peeking: () => peeking,
-    redraw: view_redraw,
-    cam_first: () => { cams[game.slot].ix = -1; },   // the next picture is the camera's first look in this place
-    store_key: STORE_KEY,
-  });
+  tests.test_expose({ play, status, scene, pan, redraw: view_redraw, store_key: STORE_KEY });
 }
 
 // What follows the files: the game's own open (a failure screen when the save is not to be played).
@@ -472,14 +463,14 @@ async function boot() {
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
     boot_frame(now);
-    if (ready) {
-      fx_tally(game, now, 1 - platform_reduced_motion(), cargo_is_end() ? 1 : 0);
+    if (play.ready) {
+      fx_tally(play.game, now, 1 - platform_reduced_motion(), cargo_is_end() ? 1 : 0);
       if (cargo_is_end() && end_tally_running(now) === 1) view_redraw();
-      else if (fx_frame(game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
+      else if (fx_frame(play.game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
       pan_frame(now);
       cond_line_blink(now, 1 - platform_reduced_motion());
-      if (name_timer_tick(name_timer, game.msg_kind, now) === 1) {
-        game_msg_clear(game);
+      if (name_timer_tick(name_timer, play.game.msg_kind, now) === 1) {
+        game_msg_clear(play.game);
         view_redraw();
       }
     } else boot_progress(load_prog);
