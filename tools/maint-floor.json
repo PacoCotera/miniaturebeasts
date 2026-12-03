@@ -121,40 +121,41 @@
   "convert": {
    "size": 4,
    "mccabe": 1,
-   "worst_mccabe": 2.4
+   "worst_mccabe": 3
   },
   "land": {
    "size": 4,
-   "mccabe": 2
+   "mccabe": 1,
+   "worst_mccabe": 2
   },
   "main": {
    "size": 5,
-   "mccabe": 3
+   "mccabe": 2
   },
   "platform": {
    "size": 4,
-   "mccabe": 3
+   "mccabe": 2
   },
   "render": {
-   "size": 4,
-   "mccabe": 3
+   "size": 5,
+   "mccabe": 2
   },
   "rules": {
    "size": 4,
    "mccabe": 1,
-   "worst_mccabe": 2.1
+   "worst_mccabe": 2.6
   },
   "state": {
-   "size": 3,
+   "size": 4,
    "mccabe": 4
   },
   "store": {
-   "size": 3,
-   "mccabe": 3
+   "size": 4,
+   "mccabe": 2
   },
   "ui": {
    "size": 4,
-   "mccabe": 3
+   "mccabe": 2
   }
  }
 }

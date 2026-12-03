@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { unit_measure } from './check-maint.mjs';
+import { unit_measure, LINE, score_of, geometric_mean } from './check-maint.mjs';
 import { parse_text, units_of } from './src-parse.mjs';
 
 // The measure of the first unit of a source text.
@@ -53,6 +53,27 @@ test('McCabe: 1, and 1 for each branch, loop, case, catch, ?:, &&, || and ??', (
 
 test('a function inside the unit is counted in it, nested one level', () => {
   assert.equal(cog('function f(a) { const g = () => { if (a) { return 1; } return 0; }; return g; }'), 2);
+});
+
+test('the 4-star lines are SIG v18.2 section 3: size, McCabe, interfacing, coupling, duplication', () => {
+  assert.deepEqual(LINE.size, [48.0, 24.2, 9.1]);
+  assert.deepEqual(LINE.mccabe, [20.7, 7.5, 1.1]);
+  assert.deepEqual(LINE.params, [15.4, 3.4, 0.9]);
+  assert.deepEqual(LINE.coupling, [9.7, 5.3, 1.8]);
+  assert.deepEqual(LINE.duplication, [5.8]);
+});
+
+test('a profile is scored against the new lines: on the line is 4, half of it 5, twice it 2', () => {
+  assert.equal(score_of([48.0, 24.2, 9.1], LINE.size).score, 4);
+  assert.equal(score_of([24.0, 12.1, 4.5], LINE.size).score, 5);
+  assert.equal(score_of([20.7, 15.0, 1.1], LINE.mccabe).score, 2);
+  assert.equal(score_of([2.9], LINE.duplication).score, 5);
+});
+
+test('the overall score is the geometric mean: one high score does not pull up a low one', () => {
+  assert.equal(geometric_mean([4, 4, 4]), 4);
+  assert.equal(geometric_mean([1, 5]), 2.2);
+  assert.equal(geometric_mean([1, 1, 5, 5]), 2.2);
 });
 
 test('units are the outermost functions; code lines leave out comments and blanks', () => {

@@ -6,7 +6,7 @@
 //   the floor keeps the scores and, where one is 1, the worst ratio to the line; the gate fails when a score falls or that ratio rises.
 //   DUPLICATION: tools/dup-count.mjs is the counter; the floor keeps duplicated_lines; above it fails and the new pairs are printed.
 // --write-floor lowers the floor (fewer names, higher scores, a lower ratio at 1, fewer duplicated lines) and never raises it; a refusal says what rose.
-// The percentages are the architect's reading of SIG's 4-star lines, unconfirmed; SIG recalibrates yearly (docs/maintainability.md section 2). They move only the score, not the gate.
+// The percentages are SIG's 4-star lines for module coupling (check-maint LINE, v18.2 section 3.5); they move only the score, not the gate.
 // usage: node tools/check-structure.mjs [--write-floor]     exit code 1 when the ratchet fails
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
@@ -14,11 +14,11 @@ import { pathToFileURL } from 'node:url';
 import { SRC_ROOT, source_files, parse_text, units_of } from './src-parse.mjs';
 import { imports_of } from './check-imports.mjs';
 import { dup_count } from './dup-count.mjs';
-import { score_of, one } from './check-maint.mjs';
+import { score_of, one, LINE as LINE_SIG } from './check-maint.mjs';
 
 const FAN_MAX = 50;
 const CUTS = [10, 20, 50];             // a file is read by more than each of these
-const LINE = [21.6, 13.8, 6.6];        // % of a layer's code lines allowed in files read by more than each cut
+const LINE = LINE_SIG.coupling;       // % of a layer's code lines allowed in files read by more than each cut (check-maint LINE.coupling)
 const MIN_UNITS = 20;                  // a layer of fewer units is not scored, except data: tables have no functions and are the layer the row is for
 const floor_file = new URL('./structure-floor.json', import.meta.url).pathname;
 const layer_of = (rel) => (rel.includes('/') ? rel.split('/')[0] : 'main');

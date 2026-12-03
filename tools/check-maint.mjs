@@ -19,10 +19,16 @@ import { SRC_ROOT, source_files, parse_file, units_of, is_function, child_nodes 
 const LENGTH_MAX = 30;
 const COGNITIVE_MAX = 15;
 const MIN_UNITS = 20;                  // a layer of fewer units is not scored: the function measures say nothing of it
-// The six percentages are the architect's reading of SIG's 4-star lines, unconfirmed; SIG recalibrates yearly. They move only the score, not the gate (the gate is the floors).
-const LINE = {                         // the 4-star lines: % of the code inside units allowed past each cut-off
-  size: [43.7, 22.3, 6.9],             // units over 15, 30, 60 code lines
-  mccabe: [25.2, 10.0, 1.5],           // units over McCabe 5, 10, 25
+// SIG's 4-star lines, from "SIG/TÜV NORD CERT, Evaluation Criteria Trusted Product Maintainability: Guidance for Producers", v18.2, 2026-09-09, section 3 (SIG recalibrates yearly).
+// They move only the score, not the gate (the gate is the floors; our hard limits are 60 lines, McCabe 10 and 5 parameters).
+// The overall score of a layer is the GEOMETRIC mean of its measures' scores (geometric_mean below), as SIG's criteria v18.0 (2026-03-31) aggregate its properties:
+// one high score no longer pulls up the rest. SIG v18 removed volume from the model, so the code's size is read at the review and is not a score.
+export const LINE = {                  // % of the code (of a layer's lines, for coupling) allowed past each cut-off
+  size: [48.0, 24.2, 9.1],             // v18.2 section 3.2: units over 15, 30, 60 code lines
+  mccabe: [20.7, 7.5, 1.1],            // v18.2 section 3.3: units over McCabe 5, 10, 25
+  params: [15.4, 3.4, 0.9],            // v18.2 section 3.4: units of 3 or more, 5 or more, 7 or more parameters
+  coupling: [9.7, 5.3, 1.8],           // v18.2 section 3.5: modules with more than 10, 20, 50 incoming dependencies (fan-in)
+  duplication: [5.8],                  // v18.2 section 3.1: redundant lines, % of the code (a clone is a block of more than 6 lines)
 };
 const SIZE_CUTS = [15, 30, 60];
 const MCCABE_CUTS = [5, 10, 25];
@@ -85,6 +91,11 @@ export function score_of(shares, line) {
   const worst = Math.max(...shares.map((s, n) => s / line[n]));
   const score = worst <= 0.5 ? 5 : worst <= 1 ? 4 : worst <= 1.5 ? 3 : worst <= 2 ? 2 : 1;
   return { score, worst: one(worst) };
+}
+
+// The overall score of a list of 1-to-5 scores: their geometric mean.
+export function geometric_mean(scores) {
+  return one(Math.exp(scores.reduce((a, s) => a + Math.log(s), 0) / scores.length));
 }
 
 // Every unit of src/ as { file, layer, name, line, lines, params, mccabe, cog }.
