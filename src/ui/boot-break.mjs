@@ -9,21 +9,21 @@ export function build_tag(build) {
   return 'build ' + (build !== null && build.short !== '' ? build.short : 'local');
 }
 
-// `s` cut to at most `max` characters, the middle replaced by "…" (the start gets the extra character).
-function middle_cut(s, max) {
-  if (s.length <= max) return s;
+// `text` cut to at most `max` characters, the middle replaced by "…" (the start gets the extra character).
+function middle_cut(text, max) {
+  if (text.length <= max) return text;
   if (max <= 1) return max === 1 ? '…' : '';
   const keep = max - 1;
   const head = Math.ceil(keep / 2);
   const tail = keep - head;
-  return s.slice(0, head) + '…' + s.slice(s.length - tail);
+  return text.slice(0, head) + '…' + text.slice(text.length - tail);
 }
 
 // Runs of white space become one space and the ends are trimmed.
-function text_tidy(s) {
+function text_tidy(text) {
   let out = '';
   let word = '';
-  for (const ch of s + ' ') {
+  for (const ch of text + ' ') {
     if (ch.trim() !== '') word += ch;
     else if (word !== '') {
       out += (out === '' ? '' : ' ') + word;
@@ -40,7 +40,7 @@ function words_of(lead, why, tag) {
     const piece = text_tidy(part);
     if (piece === '') continue;
     if (words.length > 0) words.push(SEP);
-    for (const w of piece.split(' ')) words.push(w);
+    for (const word of piece.split(' ')) words.push(word);
   }
   if (words.length > 0) words.push(SEP);
   words.push(tag);
@@ -74,7 +74,7 @@ export function break_lines(lead, why, build, measure, max_w) {
   const tag = build_tag(build);
   const text = text_tidy(why);
   let lines = wrap(words_of(lead, text, tag), measure, max_w);
-  for (let n = text.length - 1; n >= 0 && fits(lines, measure, max_w) === 0; n--)
-    lines = wrap(words_of(lead, middle_cut(text, n), tag), measure, max_w);
+  for (let keep = text.length - 1; keep >= 0 && fits(lines, measure, max_w) === 0; keep--)
+    lines = wrap(words_of(lead, middle_cut(text, keep), tag), measure, max_w);
   return lines;
 }

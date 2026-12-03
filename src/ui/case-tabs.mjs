@@ -44,20 +44,20 @@ export function tabs_show(view, active) {
   fill(view, 0, BAR_H, 450, 30, INK);
   let x = TAB_X;
   for (let i = 0; i < FACE_N; i++) {
-    const w = type_w(FACE_WORDS[i], 0) + TAB_PAD;
-    if (i === active) panel(view, x, 36, w, 30, PAPER, -1);
-    else panel(view, x, 40, w, 22, NIGHT, -1);
+    const width = type_w(FACE_WORDS[i], 0) + TAB_PAD;
+    if (i === active) panel(view, x, 36, width, 30, PAPER, -1);
+    else panel(view, x, 40, width, 22, NIGHT, -1);
     lv.label_set_text(label[i], FACE_WORDS[i]);
     label_colour(label[i], i === active ? COL_SOIL : COL_MIST);
     lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
-    x += w + TAB_GAP;
+    x += width + TAB_GAP;
   }
 }
 
 // The part of day a face's top bar names: the clock while a walk runs, else the last entry of the Log's; -1 when there is none.
-export function face_part(g) {
-  if (g.phase === PHASE_PLACE || g.phase === PHASE_MAP) return day_part(g.spent);
-  return g.book.n > 0 ? g.book.part[g.book.n - 1] : -1;
+export function face_part(game) {
+  if (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) return day_part(game.spent);
+  return game.book.n > 0 ? game.book.part[game.book.n - 1] : -1;
 }
 
 // The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures'

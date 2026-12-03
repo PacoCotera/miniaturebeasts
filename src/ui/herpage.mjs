@@ -50,8 +50,8 @@ const ui = {
 };
 
 // A panel as the reference's panel() cuts it: a filled box with its corners taken off.
-function panel_make(parent, x, y, w, h, colour) {
-  const box = rect_make(parent, x, y, w, h, colour);
+function panel_make(parent, x, y, width, height, colour) {
+  const box = rect_make(parent, x, y, width, height, colour);
   lv.obj_set_style_radius(box, 2, 0);
   return box;
 }
@@ -75,12 +75,12 @@ export function herpage_build(art, hud) {
   image_make(root, hud[HUD_BATTERY].dsc, SCREEN_W - 6 - 27, 11);
   let x = FACE_TAB_X;
   for (let i = 0; i < TABS.length; i++) {
-    const w = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
-    ui.tab_box.push(panel_make(root, x, i === 0 ? 36 : 40, w, i === 0 ? 30 : 22, i === 0 ? COL_PAPER : COL_NIGHT));
+    const width = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
+    ui.tab_box.push(panel_make(root, x, i === 0 ? 36 : 40, width, i === 0 ? 30 : 22, i === 0 ? COL_PAPER : COL_NIGHT));
     const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
     put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
     ui.tab.push(label);
-    x += w + FACE_TAB_GAP;
+    x += width + FACE_TAB_GAP;
   }
   panel_make(root, FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, COL_PAPER);
   rect_make(root, FACE_PAGE_X, FACE_PAGE_Y + 4, 2, FACE_PAGE_H - 8, COL_SAND);
@@ -124,18 +124,18 @@ export function herpage_id() {
 }
 
 // The Loika met after (dir 1) or before (dir -1) this one, round; the same one when only she is met.
-function other(g, id, dir) {
-  const n = g.night.met_n;
+function other(game, id, dir) {
+  const met_count = game.night.met_n;
   let at = 0;
-  for (let i = 0; i < n; i++) if (g.night.met_id[i] === id) at = i;
-  if (n < 2) return id;
-  return g.night.met_id[(at + (dir > 0 ? 1 : n - 1)) % n];
+  for (let i = 0; i < met_count; i++) if (game.night.met_id[i] === id) at = i;
+  if (met_count < 2) return id;
+  return game.night.met_id[(at + (dir > 0 ? 1 : met_count - 1)) % met_count];
 }
 
 // The pad on her page: ◀ ▶ turn to the other Loikas met (when more than one is). Returns 1 when the page turned.
-export function herpage_key(g, action) {
+export function herpage_key(game, action) {
   if (action !== ACT_LEFT && action !== ACT_RIGHT) return 0;
-  const to = other(g, state.id, action === ACT_RIGHT ? 1 : -1);
+  const to = other(game, state.id, action === ACT_RIGHT ? 1 : -1);
   if (to === state.id) return 0;
   state.id = to;
   return 1;
@@ -209,10 +209,10 @@ function pod_show(rec, y) {
 function keep_words(rec, i) {
   let parts = '';
   let first = -1;
-  for (let p = 0; p < DAY_PART_N; p++) {
-    if ((rec.keep_parts[i] & (1 << p)) === 0) continue;
-    if (first < 0) first = p;
-    parts += (parts === '' ? '' : ', ') + WORD_PARTS[p];
+  for (let part = 0; part < DAY_PART_N; part++) {
+    if ((rec.keep_parts[i] & (1 << part)) === 0) continue;
+    if (first < 0) first = part;
+    parts += (parts === '' ? '' : ', ') + WORD_PARTS[part];
   }
   keep_at.first = first;
   const word = WORD_HER_HAUNT[rec.keep_haunt[i]];

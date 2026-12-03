@@ -40,9 +40,9 @@ export function nametag_show(inp, names, id, on) {
   const name = loika_name(names, id);
   inp.name_w = type_w(name, 0);
   if (tag_spot(tag.spot, inp) === 0) { hide(); return; }
-  const s = tag.spot;
-  lv.obj_set_pos(tag.pointer, s.px, s.py);
-  lv.obj_set_size(tag.box, s.w, s.h);
-  lv.obj_set_pos(tag.box, s.x, s.y);
+  const spot = tag.spot;
+  lv.obj_set_pos(tag.pointer, spot.px, spot.py);
+  lv.obj_set_size(tag.box, spot.w, spot.h);
+  lv.obj_set_pos(tag.box, spot.x, spot.y);
   lv.label_set_text(tag.label, name);
 }

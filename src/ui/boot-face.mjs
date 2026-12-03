@@ -30,23 +30,23 @@ const face = {
 // The view's ground as one picture of blue, green, red, alpha bytes: the night colour with a slate dot in every second 8 x 8 square, the
 // reference's viewBg tile laid from the top of the view.
 function face_ground() {
-  const w = SCREEN_W;
-  const h = VIEW_H;
-  const bgra = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  const width = SCREEN_W;
+  const height = VIEW_H;
+  const bgra = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
       const tx = x % TILE;
       const ty = y % TILE;
       const dot = tx % 8 === DOT && ty % 8 === DOT && ((tx - DOT) / 8 + (ty - DOT) / 8) % 2 === 0;
-      const c = dot ? COL_SLATE : COL_NIGHT;
-      const i = (y * w + x) * 4;
-      bgra[i] = c & 255;
-      bgra[i + 1] = (c >> 8) & 255;
-      bgra[i + 2] = (c >> 16) & 255;
+      const colour = dot ? COL_SLATE : COL_NIGHT;
+      const i = (y * width + x) * 4;
+      bgra[i] = colour & 255;
+      bgra[i + 1] = (colour >> 8) & 255;
+      bgra[i + 2] = (colour >> 16) & 255;
       bgra[i + 3] = 255;
     }
   }
-  return { w, h, bgra };
+  return { w: width, h: height, bgra };
 }
 
 // make(w, h, bgra) gives an LVGL image descriptor of a picture (the platform's). Builds the screen and loads it.
@@ -57,8 +57,8 @@ export function face_build(make) {
   lv.obj_set_style_bg_opa(face.screen, lv.OPA_COVER, 0);
   const top = bar_make(face.screen, 0, BAR_H);
   rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
-  const g = face_ground();
-  image_make(face.screen, make(g.w, g.h, g.bgra), 0, BAR_H);
+  const ground = face_ground();
+  image_make(face.screen, make(ground.w, ground.h, ground.bgra), 0, BAR_H);
   for (let i = 0; i < LINES; i++) face.lines.push(type_label_make(face.screen, COL_BONE, TYPE_NORMAL));
   for (let i = 0; i < SMALLS; i++) face.smalls.push(image_make(face.screen, make(1, 1, new Uint8Array(4)), 0, 0));
   for (let i = 0; i < PIPS; i++) {
@@ -77,12 +77,12 @@ function pips_set(lit, y) {
   const x0 = Math.round(CENTRE - (PIPS * PIP_W + (PIPS - 1) * PIP_GAP) / 2);
   const y0 = y + 32 - PIP_H / 2;
   for (let i = 0; i < PIPS; i++) {
-    const p = face.pips[i];
+    const pip = face.pips[i];
     const x = x0 + i * (PIP_W + PIP_GAP);
     const on = lit >= 0 && i < lit;
-    lv.obj_set_pos(p.outer, lit >= 0 ? x : 0, lit >= 0 ? y0 : 700);
-    lv.obj_set_pos(p.inner, lit >= 0 && !on ? x + 2 : 0, lit >= 0 && !on ? y0 + 2 : 700);
-    lv.obj_set_style_bg_color(p.outer, lv.color_hex(on ? PIP_MINT : COL_SLATE), 0);
+    lv.obj_set_pos(pip.outer, lit >= 0 ? x : 0, lit >= 0 ? y0 : 700);
+    lv.obj_set_pos(pip.inner, lit >= 0 && !on ? x + 2 : 0, lit >= 0 && !on ? y0 + 2 : 700);
+    lv.obj_set_style_bg_color(pip.outer, lv.color_hex(on ? PIP_MINT : COL_SLATE), 0);
   }
 }
 
@@ -108,8 +108,8 @@ function small_put(i, text, y) {
     return;
   }
   if (face.small_text[i] !== text) {
-    const p = small_picture(text, COL_BONE);
-    lv.image_set_src(img, face.make(p.w, p.h, p.bgra));
+    const picture = small_picture(text, COL_BONE);
+    lv.image_set_src(img, face.make(picture.w, picture.h, picture.bgra));
     face.small_text[i] = text;
   }
   lv.obj_set_pos(img, CENTRE - Math.round(small_w(text) / 2), y);
@@ -129,12 +129,12 @@ export function face_leave(target) {
 export function face_set(spec) {
   const dx = spec.dx === undefined ? 0 : spec.dx;
   for (let i = 0; i < LINES; i++) {
-    const l = i < spec.lines.length ? spec.lines[i] : null;
-    line_put(i, l === null ? '' : l.text, l === null ? 0 : l.y, l === null ? COL_BONE : l.colour, dx);
+    const line = i < spec.lines.length ? spec.lines[i] : null;
+    line_put(i, line === null ? '' : line.text, line === null ? 0 : line.y, line === null ? COL_BONE : line.colour, dx);
   }
   for (let i = 0; i < SMALLS; i++) {
-    const s = i < spec.small.length ? spec.small[i] : null;
-    small_put(i, s === null ? '' : s.text, s === null ? 0 : s.y);
+    const small = i < spec.small.length ? spec.small[i] : null;
+    small_put(i, small === null ? '' : small.text, small === null ? 0 : small.y);
   }
   pips_set(spec.pips, spec.lines.length > 0 ? spec.lines[0].y : 0);
   line_show(face.row, type_clean(spec.ok), '', false, [], '');

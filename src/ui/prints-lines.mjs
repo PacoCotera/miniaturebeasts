@@ -12,13 +12,13 @@ import {
 import { loika_name } from '../data/loika-names.mjs';
 
 // Where she went, as the dew's prints point: " and left for the reed bank in the morning"; nothing when they do not point.
-function went_words(b) {
-  const went = (b >> PRINT_SAY_WENT) & PRINT_SAY_PART_MASK;
+function went_words(bits) {
+  const went = (bits >> PRINT_SAY_WENT) & PRINT_SAY_PART_MASK;
   if (went === PRINT_WENT_NONE) return '';
   let place = WORD_PRINTS_ANY;
   if (went === HINT_BED) place = WORD_PRINTS_BED;
   else if (went !== PRINT_WENT_ANY) place = WORD_PRINTS_PLACE[went];
-  return WORD_PRINTS_WENT[0] + place + WORD_PRINTS_WENT[1] + WORD_PRINTS_LEFT_AT[(b >> PRINT_SAY_LEFT) & PRINT_SAY_PART_MASK];
+  return WORD_PRINTS_WENT[0] + place + WORD_PRINTS_WENT[1] + WORD_PRINTS_LEFT_AT[(bits >> PRINT_SAY_LEFT) & PRINT_SAY_PART_MASK];
 }
 
 // The line of a print: when she was there and where she went, or that she bolted.

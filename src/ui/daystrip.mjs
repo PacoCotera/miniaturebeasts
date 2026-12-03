@@ -42,8 +42,8 @@ export function daystrip_build(parent, images) {
 
 // The world turn's number ("T7"), set in the reference's type with its right edge where the reference's is (drawClock: x = right - width,
 // 9 px down).
-function turn_set(n) {
-  const text = 'T' + n;
+function turn_set(turn) {
+  const text = 'T' + turn;
   lv.label_set_text(strip.label, text);
   lv.obj_set_pos(strip.label, TURN_RIGHT - type_w(text, 0), TURN_Y);
 }

@@ -59,25 +59,25 @@ function end_lines_rest(others) {
 }
 
 // The tally's word for a count: one pod, two pods.
-export function end_lines_tally_word(i, n) {
-  return n === 1 ? WORD_TALLY_ONE[i] : WORD_TALLY_MANY[i];
+export function end_lines_tally_word(i, count) {
+  return count === 1 ? WORD_TALLY_ONE[i] : WORD_TALLY_MANY[i];
 }
 
 // The sealed screen's top bar: "Expedition 1 ended".
-export function end_lines_title(n) {
-  return WORD_ENDED[0] + n + WORD_ENDED[1];
+export function end_lines_title(number) {
+  return WORD_ENDED[0] + number + WORD_ENDED[1];
 }
 
-function plural(n, words) {
-  return n + (n === 1 ? words[0] : words[1]);
+function plural(count, words) {
+  return count + (count === 1 ? words[0] : words[1]);
 }
 
 // "2 days · 3 places walked": what the days gave (a part that is none is left out).
 export function end_lines_gave(rep) {
-  let s = '';
-  if (rep.days > 0) s = plural(rep.days, WORD_DAYS);
-  if (rep.places > 0) s += (s === '' ? '' : ' · ') + plural(rep.places, WORD_PLACES);
-  return s;
+  let text = '';
+  if (rep.days > 0) text = plural(rep.days, WORD_DAYS);
+  if (rep.places > 0) text += (text === '' ? '' : ' · ') + plural(rep.places, WORD_PLACES);
+  return text;
 }
 
 // "+0 Data · starter place · 0 creature acts".
@@ -87,31 +87,31 @@ function end_lines_yield(rep) {
 }
 
 // The break's card (:7375-7378): "The Probe broke", how many pods lie where it broke or that the hold was empty, what was lost
-// ("Lost: 3 Energy, 2 Essence", or "Lost: nothing"), and that docking mends it. `s` is the strike
+// ("Lost: 3 Energy, 2 Essence", or "Lost: nothing"), and that docking mends it. `strike` is the strike
 // record, which still holds what going dark cost. out.lines gets the three lines.
-function end_lines_break(s, out) {
+function end_lines_break(strike, out) {
   out.head = WORD_BROKE;
-  const n = s.dark_pods;
-  if (n > 0) {
-    const num = WORD_NUM_SMALL[n];
-    out.lines.push(num.charAt(0).toUpperCase() + num.slice(1) + (n === 1 ? WORD_BROKE_PODS[0] : WORD_BROKE_PODS[1]));
+  const pod_count = strike.dark_pods;
+  if (pod_count > 0) {
+    const num = WORD_NUM_SMALL[pod_count];
+    out.lines.push(num.charAt(0).toUpperCase() + num.slice(1) + (pod_count === 1 ? WORD_BROKE_PODS[0] : WORD_BROKE_PODS[1]));
   } else out.lines.push(WORD_BROKE_EMPTY);
   let lost = '';
   for (let k = 0; k < 3; k++) {
-    if (s.dark_mat[k] > 0) lost += (lost === '' ? '' : WORD_BROKE_LOST[1]) + s.dark_mat[k] + WORD_CRATE_HAS[2 + k];
+    if (strike.dark_mat[k] > 0) lost += (lost === '' ? '' : WORD_BROKE_LOST[1]) + strike.dark_mat[k] + WORD_CRATE_HAS[2 + k];
   }
   out.lines.push(WORD_BROKE_LOST[0] + (lost === '' ? WORD_BROKE_LOST[2] : lost), WORD_BROKE_MENDS);
 }
 
 // The sealed screen's outcome block: the headline and its lines (reference's drawSealed). out: { head, lines: [] }. Returns
-// nothing. pods: the pods in the sealed crate (0 when none). s: the strike record (the break's cost).
-export function end_lines_outcome(rep, pods, out, s) {
+// nothing. pods: the pods in the sealed crate (0 when none). strike: the strike record (the break's cost).
+export function end_lines_outcome(rep, pods, out, strike) {
   out.lines.length = 0;
   out.head = '';
   out.gave = end_lines_gave(rep);
   if (rep.kind === REP_BREAK || rep.kind === REP_BREAK_WAITED) {
     out.gave = '';   // the card of a break has no "You ended the expedition" and no days given: those belong to a sent end
-    end_lines_break(s, out);
+    end_lines_break(strike, out);
   } else if (rep.kind === REP_WAITED) {
     out.head = WORD_NOTHING_EXPLORED;
     out.lines.push(WORD_WORLD_WAITS[0], WORD_WORLD_WAITS[1]);
@@ -139,24 +139,24 @@ export function end_lines_station() {
 }
 
 // What a crate holds, as the Case's label says it: "2 pods · 3 Energy · 1 Data" (the pods first, then each supply that is not none).
-export function end_lines_crate_has(b, at) {
-  let s = '';
-  const pods = b.pod_n[at];
-  if (pods > 0) s = pods + (pods === 1 ? WORD_CRATE_HAS[0] : WORD_CRATE_HAS[1]);
+export function end_lines_crate_has(bay, at) {
+  let text = '';
+  const pods = bay.pod_n[at];
+  if (pods > 0) text = pods + (pods === 1 ? WORD_CRATE_HAS[0] : WORD_CRATE_HAS[1]);
   const mats = [MAT_E, MAT_D, MAT_S];
   for (let i = 0; i < 3; i++) {
-    const n = b.mat[at * 3 + mats[i]];
-    if (n > 0) s += (s === '' ? '' : ' · ') + n + WORD_CRATE_HAS[2 + i];
+    const count = bay.mat[at * 3 + mats[i]];
+    if (count > 0) text += (text === '' ? '' : ' · ') + count + WORD_CRATE_HAS[2 + i];
   }
-  return s;
+  return text;
 }
 
-export function end_lines_crate_name(b, at) {
-  return WORD_CRATE_NAME + b.num[at];
+export function end_lines_crate_name(bay, at) {
+  return WORD_CRATE_NAME + bay.num[at];
 }
 
-export function end_lines_crate_when(b, at) {
-  return WORD_CRATE_WHEN + b.num[at];
+export function end_lines_crate_when(bay, at) {
+  return WORD_CRATE_WHEN + bay.num[at];
 }
 
 // Under the Bay's lines, the world's turn: "Meanwhile, the world turned" and "World turn 1" (the reference's drawTurnLines; the world's own

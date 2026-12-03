@@ -50,39 +50,40 @@ const obj = {
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], fruit_word: 0,
 };
 
-function cell_add(kind, idx, x, y, w, h, r) {
-  const n = cv.n;
-  cv.kind[n] = kind; cv.idx[n] = idx; cv.x[n] = x; cv.y[n] = y; cv.w[n] = w; cv.h[n] = h; cv.r[n] = r; cv.what[n] = -1;
+function cell_add(kind, idx, x, y, width, height, radius) {
+  const cell = cv.n;
+  cv.kind[cell] = kind; cv.idx[cell] = idx; cv.x[cell] = x; cv.y[cell] = y;
+  cv.w[cell] = width; cv.h[cell] = height; cv.r[cell] = radius; cv.what[cell] = -1;
   cv.n += 1;
 }
 
 // The places, as the reference's caseCells lays them: the crates, the pods' cradles, the supplies, the satchel's eight, the Fruit place (on
 // a walk, which is always, until the Station's step).
-function cells_fill(g) {
+function cells_fill(game) {
   cv.n = 0;
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
   for (let i = 0; i < BAY; i++) {
     cell_add(CELL_CRATE, i, CRATE_X + i * CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, 0);
-    cv.what[cv.n - 1] = i < g.bay.n ? 1 : -1;   // a crate sealed for home
+    cv.what[cv.n - 1] = i < game.bay.n ? 1 : -1;   // a crate sealed for home
   }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, CRADLE_X + i * (2 * radius + CRADLE_GAP), CRADLE_BASE - radius, 2 * radius, 2 * radius, radius);
-    cv.what[cv.n - 1] = i < g.hold.pod_n ? g.hold.pod_ground[i] : -1;
+    cv.what[cv.n - 1] = i < game.hold.pod_n ? game.hold.pod_ground[i] : -1;
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, SUPPLY_X + i * SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, 0);
   for (let i = 0; i < SATCHEL; i++)
     cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
   // the Fruit place is for a walk; after the end there is none
-  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
-  cv.carry = g.carry;
+  if (game.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
+  cv.carry = game.carry;
   cv.end = state.end;
 }
 
 // The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else the first supply
 // (the reference's caseSel).
-function sel_find(g) {
+function sel_find(game) {
   for (let i = 0; i < cv.n; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
-  const want = hold_stack_count(g.hold) > 0 ? CELL_SAMPLE : g.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
+  const want = hold_stack_count(game.hold) > 0 ? CELL_SAMPLE : game.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
   for (let i = 0; i < cv.n; i++) if (cv.kind[i] === want && cv.idx[i] === 0) return i;
   return 0;
 }
@@ -143,13 +144,13 @@ export function cargo_close() {
 }
 
 // The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
-// reference's caseMove). Returns CASE_* . g: the game record (read).
+// reference's caseMove). Returns CASE_* . game: the game record (read).
 const CASE_STAY = 0;
 export const CASE_LOG = 1;
 export const CASE_RIDING = 2;
-export function cargo_key(g, action) {
-  cells_fill(g);
-  cv.sel = sel_find(g);
+export function cargo_key(game, action) {
+  cells_fill(game);
+  cv.sel = sel_find(game);
   state.sel_kind = cv.kind[cv.sel];
   state.sel_idx = cv.idx[cv.sel];
   if (action !== ACT_UP && action !== ACT_DOWN && action !== ACT_LEFT && action !== ACT_RIGHT) return CASE_STAY;
@@ -195,13 +196,13 @@ export function put(label, text, x, y) {
 
 // A word ending at x in the normal type; put_centre centres it on x, in the type its scale names (3: the big type).
 export function put_right(label, text, x, y) {
-  const s = type_clean(text);
-  put(label, s, x - type_w(s, 0), y);
+  const clean = type_clean(text);
+  put(label, clean, x - type_w(clean, 0), y);
 }
 
 export function put_centre(label, text, x, y, scale) {
-  const s = type_clean(text);
-  put(label, s, x - Math.round(type_w(s, 0, scale) / 2), y);
+  const clean = type_clean(text);
+  put(label, clean, x - Math.round(type_w(clean, 0, scale) / 2), y);
 }
 
 // Every object of the Case below the screen's edge.
@@ -217,42 +218,42 @@ export function cargo_hide() {
 
 // What lies under the brackets, in the reference's words: { name, how, took } as three lines (a line may be empty).
 const thing = { name: '', how: '', took: '' };
-function thing_fill(g) {
+function thing_fill(game) {
   const kind = cv.kind[cv.sel];
   const idx = cv.idx[cv.sel];
   thing.name = ''; thing.how = ''; thing.took = '';
   if (kind === CELL_CRATE) {
-    if (idx < g.bay.n) {   // a crate sealed for home: its number, the day, what it holds
-      thing.name = end_lines_crate_name(g.bay, idx);
-      thing.how = end_lines_crate_when(g.bay, idx);
-      thing.took = end_lines_crate_has(g.bay, idx);
+    if (idx < game.bay.n) {   // a crate sealed for home: its number, the day, what it holds
+      thing.name = end_lines_crate_name(game.bay, idx);
+      thing.how = end_lines_crate_when(game.bay, idx);
+      thing.took = end_lines_crate_has(game.bay, idx);
       return;
     }
     thing.name = WORD_CASE_CRATE_FREE; thing.how = WORD_CASE_CRATE_FREE_HOW;
     return;
   }
   if (kind === CELL_POD) {
-    if (idx >= g.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
+    if (idx >= game.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
     // a sleeper's pod is hers, by her name
-    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[idx]) : WORD_CASE_POD;
-    thing.how = (g.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
-      WORD_LAND_OF_GROUND[g.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + g.hold.pod_day[idx];
+    thing.name = game.hold.pod_loika[idx] >= 0 ? loika_name(game.night.name_no, game.hold.pod_loika[idx]) : WORD_CASE_POD;
+    thing.how = (game.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
+      WORD_LAND_OF_GROUND[game.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + game.hold.pod_day[idx];
     thing.took = WORD_CASE_POD_AT;
     return;
   }
-  if (kind === CELL_SUPPLY) { thing.name = WORD_CASE_SUPPLY[idx]; thing.how = g.hold.mat[idx] + WORD_CASE_SUPPLY_LINE; return; }
-  if (kind === CELL_FRUIT) { thing.name = WORD_CASE_FRUIT; thing.how = g.carry ? WORD_CASE_FRUIT_HELD : WORD_CASE_FRUIT_NONE; return; }
-  if (idx >= hold_stack_count(g.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
-  const item = hold_stack_item(g.hold, idx);
-  const size = hold_stack_size(g.hold, item);
+  if (kind === CELL_SUPPLY) { thing.name = WORD_CASE_SUPPLY[idx]; thing.how = game.hold.mat[idx] + WORD_CASE_SUPPLY_LINE; return; }
+  if (kind === CELL_FRUIT) { thing.name = WORD_CASE_FRUIT; thing.how = game.carry ? WORD_CASE_FRUIT_HELD : WORD_CASE_FRUIT_NONE; return; }
+  if (idx >= hold_stack_count(game.hold)) { thing.name = WORD_CASE_PLACE_FREE; thing.how = WORD_CASE_PLACE_FREE_HOW; return; }
+  const item = hold_stack_item(game.hold, idx);
+  const size = hold_stack_size(game.hold, item);
   thing.name = size > 1 ? WORD_CASE_STACK[item] + ' · ' + size : WORD_CASE_SLOT[item];
 }
 
 // Shows the Case: paints its face into the view picture and puts its words on the labels. view: the view's palette numbers; hart, art: the
-// pictures; g: the game record (read). part: the part of day now (data/day.mjs PART_*), the Case's bar names it.
-export function cargo_show(view, hart, art, g, part) {
-  cells_fill(g);
-  cv.sel = sel_find(g);
+// pictures; game: the game record (read). part: the part of day now (data/day.mjs PART_*), the Case's bar names it.
+export function cargo_show(view, hart, art, game, part) {
+  cells_fill(game);
+  cv.sel = sel_find(game);
   cargo_draw(view, hart, art, cv);
   lv.obj_set_pos(obj.fruit_word, 0, SCREEN_H);   // the Fruit place's word is put back below if the place is there
   screen_hide_message();
@@ -271,18 +272,18 @@ export function cargo_show(view, hart, art, g, part) {
     if (cv.kind[i] === CELL_SUPPLY) {
       const k = cv.idx[i];
       lv.obj_set_pos(obj.supply_icon[k], x + HUD_SUPPLY2_AT[k][0], y + HUD_SUPPLY2_AT[k][1]);
-      put_centre(obj.supply_count[k], '' + g.hold.mat[k], x + 28, y + 40, 2);
+      put_centre(obj.supply_count[k], '' + game.hold.mat[k], x + 28, y + 40, 2);
     } else if (cv.kind[i] === CELL_SAMPLE) {
       const idx = cv.idx[i];
-      const filled = idx < hold_stack_count(g.hold);
-      const item = filled ? hold_stack_item(g.hold, idx) : 0;
+      const filled = idx < hold_stack_count(game.hold);
+      const item = filled ? hold_stack_item(game.hold, idx) : 0;
       put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
-      put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(g.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
+      put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
     } else if (cv.kind[i] === CELL_FRUIT) {
       put(obj.fruit_word, WORD_CASE_FRUIT, x + 10, y + 8);
     }
   }
-  thing_fill(g);
+  thing_fill(game);
   if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
   put(obj.name, type_clip(type_clean(thing.name), 340, BIG), 66, 422);
   put(obj.how, type_clip(type_clean(thing.how), 340, 2), 66, 452);

@@ -25,8 +25,8 @@ const rose = new Int32Array(MAT_COUNT);    // when it last climbed a number, and
 const flash = new Int32Array(MAT_COUNT).fill(-1000000);
 let fresh = 1;                              // the next show reads the hold as it stands (a game just begun does not count up from nothing)
 
-function width(v) {
-  return 14 + 3 + type_w('' + v, 0) + 2;
+function width(value) {
+  return 14 + 3 + type_w('' + value, 0) + 2;
 }
 
 // hud: the top bar's pieces ({ dsc, w, h }) in the order of data/hud.mjs; parent: the top bar.
@@ -40,12 +40,13 @@ export function counters_build(parent, hud) {
   }
 }
 
-function bracket_put(k, x, w, on) {
-  const b = ui.bracket[k];
-  const at = [[x - 3, 5, 3, 2], [x - 3, 5, 2, 22], [x - 3, 25, 3, 2], [x + w - 2, 5, 3, 2], [x + w - 1, 5, 2, 22], [x + w - 2, 25, 3, 2]];
+function bracket_put(k, x, width, on) {
+  const bracket = ui.bracket[k];
+  const at = [[x - 3, 5, 3, 2], [x - 3, 5, 2, 22], [x - 3, 25, 3, 2],
+    [x + width - 2, 5, 3, 2], [x + width - 1, 5, 2, 22], [x + width - 2, 25, 3, 2]];
   for (let j = 0; j < BRACKET_N; j++) {
-    lv.obj_set_pos(b[j], on === 1 ? at[j][0] : 0, on === 1 ? at[j][1] : SCREEN_H);
-    lv.obj_set_size(b[j], at[j][2], at[j][3]);
+    lv.obj_set_pos(bracket[j], on === 1 ? at[j][0] : 0, on === 1 ? at[j][1] : SCREEN_H);
+    lv.obj_set_size(bracket[j], at[j][2], at[j][3]);
   }
 }
 

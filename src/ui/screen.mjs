@@ -52,10 +52,10 @@ const ui = {
 // The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel
 // it draws after the pods).
 function chip_make(parent) {
-  const w = type_w(WORD_DOCK_CHIP, 0) + 16;
+  const width = type_w(WORD_DOCK_CHIP, 0) + 16;
   ui.chip = lv.obj_create(parent);
   lv.obj_set_scrollable(ui.chip, 0);
-  lv.obj_set_size(ui.chip, w, 22);
+  lv.obj_set_size(ui.chip, width, 22);
   lv.obj_set_style_bg_color(ui.chip, lv.color_hex(COL_INK), 0);
   lv.obj_set_style_bg_opa(ui.chip, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(ui.chip, 2, 0);
@@ -193,17 +193,17 @@ export function message_show(text, foot, band) {
   }
   let room = 0;
   for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0));
-  const w = room + 26;
-  const h = lines.length * MSG_LINE + 12;
-  const low = SCREEN_H - LINE_H - h - MSG_EDGE;
-  const x = Math.round((SCREEN_W - w) / 2);
+  const width = room + 26;
+  const height = lines.length * MSG_LINE + 12;
+  const low = SCREEN_H - LINE_H - height - MSG_EDGE;
+  const x = Math.round((SCREEN_W - width) / 2);
   const y = foot > low ? BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0) : low;
-  lv.obj_set_size(ui.msg_box, w, h);
+  lv.obj_set_size(ui.msg_box, width, height);
   lv.obj_set_pos(ui.msg_box, x, y);
   ui.msg_rect.x = x;
   ui.msg_rect.y = y;
-  ui.msg_rect.w = w;
-  ui.msg_rect.h = h;
+  ui.msg_rect.w = width;
+  ui.msg_rect.h = height;
   for (let i = 0; i < MSG_MAX; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
     if (i < lines.length) lv.obj_set_pos(ui.msg_line[i], (SCREEN_W >> 1) - Math.round(type_w(lines[i], 0) / 2) - x - 1, 7 + i * MSG_LINE);

@@ -26,8 +26,8 @@ export function pieces_stone_keeps(st) {
   return WORD_STONE_KEEPS[0] + WORD_MATS[st.msg_a] + WORD_STONE_KEEPS[1];
 }
 
-// The two context forms beside the label of a read ("strike mark · +3 Data", then "+3 Data"): n is the Data the read would
+// The two context forms beside the label of a read ("strike mark · +3 Data", then "+3 Data"): count is the Data the read would
 // add (status check_a).
-export function pieces_mark_ctx(n) {
-  return [WORD_MARK_CTX[0] + n + WORD_MARK_CTX[1], WORD_MARK_CTX_SHORT[0] + n + WORD_MARK_CTX_SHORT[1]];
+export function pieces_mark_ctx(count) {
+  return [WORD_MARK_CTX[0] + count + WORD_MARK_CTX[1], WORD_MARK_CTX_SHORT[0] + count + WORD_MARK_CTX_SHORT[1]];
 }

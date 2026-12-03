@@ -57,18 +57,19 @@ function brackets_make(parent, colour) {
   return out;
 }
 
-function mark_put(obj, x, y, w, h) {
+function mark_put(obj, x, y, width, height) {
   lv.obj_set_pos(obj, x, y);
-  lv.obj_set_size(obj, w, h);
+  lv.obj_set_size(obj, width, height);
 }
 
-function brackets_put(b, x, y, w, h) {
-  const l = Math.min(BRACKET, Math.floor(w / 3));
-  mark_put(b[0], x, y, l, 2); mark_put(b[1], x, y, 2, l); mark_put(b[2], x + w - l, y, l, 2); mark_put(b[3], x + w - 2, y, 2, l);
-  mark_put(b[4], x, y + h - 2, l, 2);
-  mark_put(b[5], x, y + h - l, 2, l);
-  mark_put(b[6], x + w - l, y + h - 2, l, 2);
-  mark_put(b[7], x + w - 2, y + h - l, 2, l);
+function brackets_put(brackets, x, y, width, height) {
+  const arm = Math.min(BRACKET, Math.floor(width / 3));
+  mark_put(brackets[0], x, y, arm, 2); mark_put(brackets[1], x, y, 2, arm); mark_put(brackets[2], x + width - arm, y, arm, 2);
+  mark_put(brackets[3], x + width - 2, y, 2, arm);
+  mark_put(brackets[4], x, y + height - 2, arm, 2);
+  mark_put(brackets[5], x, y + height - arm, 2, arm);
+  mark_put(brackets[6], x + width - arm, y + height - 2, arm, 2);
+  mark_put(brackets[7], x + width - 2, y + height - arm, 2, arm);
 }
 
 function plates_make(root) {
@@ -202,11 +203,11 @@ function plates_show(pr) {
 // of explored under it.
 function dots_show(pr) {
   let k = 0;
-  for (let c = 0; c < pr.side * pr.side && k < REACH_MAX; c++) {
-    const bits = pr.dot[c];
+  for (let cell = 0; cell < pr.side * pr.side && k < REACH_MAX; cell++) {
+    const bits = pr.dot[cell];
     if ((bits & DOT_SHOWN) === 0) continue;
-    const px = GRID_X + (c % pr.side) * GRID_PITCH;
-    const py = GRID_Y + ((c / pr.side) | 0) * GRID_PITCH;
+    const px = GRID_X + (cell % pr.side) * GRID_PITCH;
+    const py = GRID_Y + ((cell / pr.side) | 0) * GRID_PITCH;
     const here = (bits & DOT_HERE) !== 0;
     const done = (bits & DOT_EXPLORED) !== 0;
     lv.obj_set_pos(ui.dot_frame[k], here ? px - 1 : 0, here ? py - 1 : SCREEN_H);
@@ -230,9 +231,9 @@ function hold_show(pr) {
     const x = SLOT_X + SLOT_STEP * i;
     lv.obj_set_pos(ui.slot[i], x, i < pr.hold && !has ? SLOT_Y : SCREEN_H);
     if (has) {
-      const p = ui.art.pods[pr.pod_shell[i]];
-      lv.image_set_src(ui.slot_pod[i], p.dsc);
-      lv.obj_set_pos(ui.slot_pod[i], x + p.dx, SLOT_Y + p.dy);
+      const pod = ui.art.pods[pr.pod_shell[i]];
+      lv.image_set_src(ui.slot_pod[i], pod.dsc);
+      lv.obj_set_pos(ui.slot_pod[i], x + pod.dx, SLOT_Y + pod.dy);
     } else lv.obj_set_pos(ui.slot_pod[i], 0, SCREEN_H);
   }
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
@@ -253,12 +254,13 @@ function signs_show(pr) {
     put(ui.sign_name, '', 0, SCREEN_H);
     return -1;
   }
-  const f = state.focus;
+  const focus = state.focus;
   brackets_put(
-    ui.brackets, TILE_X0 + TILE_PITCH * (f % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((f / TILE_COLS) | 0) - 3, TILE_SIZE + 6, TILE_SIZE + 6
+    ui.brackets, TILE_X0 + TILE_PITCH * (focus % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((focus / TILE_COLS) | 0) - 3,
+    TILE_SIZE + 6, TILE_SIZE + 6
   );
-  put_right(ui.sign_name, TILE_NAME[pr.sign[f]], 432, 208);
-  return pr.sign[f];
+  put_right(ui.sign_name, TILE_NAME[pr.sign[focus]], 432, 208);
+  return pr.sign[focus];
 }
 
 function guide_show(pr) {

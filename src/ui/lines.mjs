@@ -50,7 +50,7 @@ export function lines_middle(st, land) {
   const forms = middle_forms(st, land);
   if (st.dark === 0) return forms;
   // a dark Probe: "Probe dark · <what it said>", or alone when none of those fits (:6211)
-  const dark = forms.map((c) => WORD_DARK_LINE + (c === '' ? '' : MID + c));
+  const dark = forms.map((form) => WORD_DARK_LINE + (form === '' ? '' : MID + form));
   dark.push(WORD_DARK_LINE);
   return dark;
 }

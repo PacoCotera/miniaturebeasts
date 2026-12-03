@@ -95,8 +95,8 @@ export function fail_key(confirm, now) {
 // Each frame: a refused press shakes the lines for 160 ms (not under reduced motion), one pixel either side every 40 ms.
 export function fail_frame(now, reduced) {
   if (fail.kind < 0) return;
-  const t = now - fail.bump;
-  const dx = t < SHAKE_MS && reduced === 0 ? (Math.floor(t / SHAKE_STEP) % 2 === 1 ? 1 : -1) : 0;
+  const since_bump = now - fail.bump;
+  const dx = since_bump < SHAKE_MS && reduced === 0 ? (Math.floor(since_bump / SHAKE_STEP) % 2 === 1 ? 1 : -1) : 0;
   if (dx === fail.dx) return;
   fail.dx = dx;
   show();

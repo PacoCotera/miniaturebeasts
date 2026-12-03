@@ -6,38 +6,38 @@ import { BOOT_GLYPHS, BOOT_ALIAS } from './boot-glyphs.mjs';
 export const SMALL_H = 9;     // the rows of a line: seven of capitals and two of descenders
 
 function glyph_rows(ch) {
-  const g = BOOT_GLYPHS[ch] !== undefined ? BOOT_GLYPHS[ch] : BOOT_GLYPHS[BOOT_ALIAS[ch]];
-  return (g !== undefined ? g : BOOT_GLYPHS['?']).split('|');
+  const glyph = BOOT_GLYPHS[ch] !== undefined ? BOOT_GLYPHS[ch] : BOOT_GLYPHS[BOOT_ALIAS[ch]];
+  return (glyph !== undefined ? glyph : BOOT_GLYPHS['?']).split('|');
 }
 
 // The width of the text in screen pixels: a glyph and a pixel a letter, less the last pixel.
 export function small_w(text) {
-  let w = 0;
-  for (const ch of text) w += glyph_rows(ch)[0].length + 1;
-  return Math.max(0, w - 1);
+  let width = 0;
+  for (const ch of text) width += glyph_rows(ch)[0].length + 1;
+  return Math.max(0, width - 1);
 }
 
 // The line as { w, h, bgra }: colour (0xRRGGBB) where a glyph pixel is lit, clear elsewhere.
 export function small_picture(text, colour) {
-  const w = Math.max(1, small_w(text));
-  const bgra = new Uint8Array(w * SMALL_H * 4);
-  const r = (colour >> 16) & 255;
-  const g = (colour >> 8) & 255;
-  const b = colour & 255;
+  const width = Math.max(1, small_w(text));
+  const bgra = new Uint8Array(width * SMALL_H * 4);
+  const red = (colour >> 16) & 255;
+  const green = (colour >> 8) & 255;
+  const blue = colour & 255;
   let x = 0;
   for (const ch of text) {
     const rows = glyph_rows(ch);
     for (let y = 0; y < rows.length; y++) {
-      for (let c = 0; c < rows[y].length; c++) {
-        if (rows[y][c] !== '#') continue;
-        const i = (y * w + x + c) * 4;
-        bgra[i] = b;
-        bgra[i + 1] = g;
-        bgra[i + 2] = r;
+      for (let column = 0; column < rows[y].length; column++) {
+        if (rows[y][column] !== '#') continue;
+        const i = (y * width + x + column) * 4;
+        bgra[i] = blue;
+        bgra[i + 1] = green;
+        bgra[i + 2] = red;
         bgra[i + 3] = 255;
       }
     }
     x += rows[0].length + 1;
   }
-  return { w, h: SMALL_H, bgra };
+  return { w: width, h: SMALL_H, bgra };
 }

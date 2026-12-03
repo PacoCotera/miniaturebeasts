@@ -29,10 +29,10 @@ export function card_raise(kind) {
 
 // After a press: the clock crossed into dusk or night, or the night passed (a new day). The reference raises one card per press, the last
 // part reached. Returns 1 when a card is up.
-export function card_note(g, spent_before, days_before) {
-  if (g.days !== days_before) { st.up = CARD_DAWN; return 1; }
+export function card_note(game, spent_before, days_before) {
+  if (game.days !== days_before) { st.up = CARD_DAWN; return 1; }
   const before = day_part(spent_before);
-  const after = day_part(g.spent);
+  const after = day_part(game.spent);
   if (after === before) return 0;
   if (after === PART_DUSK) { st.up = CARD_DUSK; return 1; }
   if (after === PART_NIGHT) { st.up = CARD_NIGHT; return 1; }
@@ -56,12 +56,12 @@ export function card_show(pixels, art) {
     const table = art.table[st.up];
     const idx = art.px[st.up];
     for (let i = 0; i < CARD_W * CARD_H; i++) {
-      const c = idx[i] * 4;
-      const o = i * 4;
-      pixels[o] = table[c];
-      pixels[o + 1] = table[c + 1];
-      pixels[o + 2] = table[c + 2];
-      pixels[o + 3] = 255;
+      const colour_at = idx[i] * 4;
+      const pixel_at = i * 4;
+      pixels[pixel_at] = table[colour_at];
+      pixels[pixel_at + 1] = table[colour_at + 1];
+      pixels[pixel_at + 2] = table[colour_at + 2];
+      pixels[pixel_at + 3] = 255;
     }
     st.shown = st.up;
   }

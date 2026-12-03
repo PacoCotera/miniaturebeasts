@@ -29,24 +29,24 @@ export function type_clean(text) {
 // The width in screen pixels of text (already clean): (glyph + 1) glyph pixels a letter less the last gap, or in the tight setting the
 // glyph and 1 screen pixel a letter less the last.
 export function type_w(text, tight, scale) {
-  const s = scale === 3 ? 3 : TYPE_SCALE;
-  let w = 0;
-  let n = 0;
+  const glyph_scale = scale === 3 ? 3 : TYPE_SCALE;
+  let width = 0;
+  let count = 0;
   for (const ch of text) {
     const gw = TYPE_WIDTHS[code_index(ch.codePointAt(0))];
-    w += tight ? gw * s + 1 : (gw + 1) * s;
-    n += 1;
+    width += tight ? gw * glyph_scale + 1 : (gw + 1) * glyph_scale;
+    count += 1;
   }
-  if (n === 0) return 0;
-  return tight ? w - 1 : w - s;
+  if (count === 0) return 0;
+  return tight ? width - 1 : width - glyph_scale;
 }
 
 // The text cut to the room: itself, or its first letters and an ellipsis.
 export function type_clip(text, room, scale) {
   if (type_w(text, false, scale) <= room) return text;
-  let s = text;
-  while (s.length > 1 && type_w(s + "…", false, scale) > room) s = s.slice(0, -1);
-  return s + '…';
+  let clipped = text;
+  while (clipped.length > 1 && type_w(clipped + "…", false, scale) > room) clipped = clipped.slice(0, -1);
+  return clipped + '…';
 }
 
 // The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word wider than the
@@ -55,8 +55,8 @@ export function type_wrap(text, room, max) {
   const lines = [];
   let cur = '';
   for (const word of text.split(' ')) {
-    const t = cur.length > 0 ? cur + ' ' + word : word;
-    if (cur.length === 0 || type_w(t, false) <= room) cur = t;
+    const joined = cur.length > 0 ? cur + ' ' + word : word;
+    if (cur.length === 0 || type_w(joined, false) <= room) cur = joined;
     else { lines.push(cur); cur = word; }
   }
   if (cur.length > 0) lines.push(cur);

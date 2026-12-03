@@ -27,11 +27,11 @@ export const TYPE_NORMAL = 0;
 export const TYPE_TIGHT = 1;
 export const TYPE_BIG = 3;
 
-export function bar_make(parent, y, h) {
+export function bar_make(parent, y, height) {
   const bar = lv.obj_create(parent);
   lv.obj_set_scrollable(bar, 0);
   lv.obj_set_pos(bar, 0, y);
-  lv.obj_set_size(bar, SCREEN_W, h);
+  lv.obj_set_size(bar, SCREEN_W, height);
   lv.obj_set_style_bg_color(bar, lv.color_hex(COL_INK), 0);
   lv.obj_set_style_bg_opa(bar, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(bar, 0, 0);
@@ -40,16 +40,16 @@ export function bar_make(parent, y, h) {
 }
 
 // A plain filled rectangle: a line, a divider.
-export function rect_make(parent, x, y, w, h, colour) {
-  const r = lv.obj_create(parent);
-  lv.obj_set_scrollable(r, 0);
-  lv.obj_set_pos(r, x, y);
-  lv.obj_set_size(r, w, h);
-  lv.obj_set_style_bg_color(r, lv.color_hex(colour), 0);
-  lv.obj_set_style_bg_opa(r, lv.OPA_COVER, 0);
-  lv.obj_set_style_radius(r, 0, 0);
-  lv.obj_set_style_border_width(r, 0, 0);
-  return r;
+export function rect_make(parent, x, y, width, height, colour) {
+  const rect = lv.obj_create(parent);
+  lv.obj_set_scrollable(rect, 0);
+  lv.obj_set_pos(rect, x, y);
+  lv.obj_set_size(rect, width, height);
+  lv.obj_set_style_bg_color(rect, lv.color_hex(colour), 0);
+  lv.obj_set_style_bg_opa(rect, lv.OPA_COVER, 0);
+  lv.obj_set_style_radius(rect, 0, 0);
+  lv.obj_set_style_border_width(rect, 0, 0);
+  return rect;
 }
 
 export function image_make(parent, dsc, x, y) {

@@ -36,9 +36,9 @@ function line_ok_cut(ok) {
 
 // The middle's text, cut at its last " · " until it fits the room; "" when not even the first part does.
 function middle_cut(form, room) {
-  let r = form;
-  while (type_w(r, 1) > room && r.includes(MID)) r = r.slice(0, r.lastIndexOf(MID));
-  return type_w(r, 1) > room ? '' : r;
+  let cut = form;
+  while (type_w(cut, 1) > room && cut.includes(MID)) cut = cut.slice(0, cut.lastIndexOf(MID));
+  return type_w(cut, 1) > room ? '' : cut;
 }
 
 // The first of the forms that fits the room, else the last cut to it.
@@ -93,20 +93,20 @@ export function line_show(rec, ok, back, dim, forms, head, sep_a = SCREEN_W, sep
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);
   const word = r_a === r_b ? 1 : 0;
-  const r = word === 1 ? r_a : r_b;
-  if (r.length === 0) {
+  const middle = word === 1 ? r_a : r_b;
+  if (middle.length === 0) {
     lv.obj_set_pos(rec.sep, 0, LINE_H);
     lv.label_set_text(rec.mid_a, '');
     lv.label_set_text(rec.mid_b, '');
     return word;
   }
   const split = head !== null && head !== '';
-  const a = split ? (r.startsWith(head) ? head : '') : r;
-  const b = split ? r.slice(a.length) : '';
+  const first = split ? (middle.startsWith(head) ? head : '') : middle;
+  const second = split ? middle.slice(first.length) : '';
   lv.obj_set_pos(rec.sep, x_end + PAD, 10);
-  lv.label_set_text(rec.mid_a, a);
-  lv.label_set_text(rec.mid_b, b);
+  lv.label_set_text(rec.mid_a, first);
+  lv.label_set_text(rec.mid_b, second);
   lv.obj_set_pos(rec.mid_a, mx, TEXT_Y);
-  lv.obj_set_pos(rec.mid_b, mx + (a.length > 0 ? type_w(a, 1) + 2 : 0), TEXT_Y);
+  lv.obj_set_pos(rec.mid_b, mx + (first.length > 0 ? type_w(first, 1) + 2 : 0), TEXT_Y);
   return word;
 }

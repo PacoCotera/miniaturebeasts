@@ -57,28 +57,28 @@ export function menu_is_open() {
 // Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and
 // the start map are maps already), End expedition (dimmed away from the start), the Probe, the Case and the Log. On the sealed screen:
 // Next expedition, the Probe, the Case, Riding while the Station holds no mibi, the Log and New world.
-export function menu_open(g, sealed, her) {
+export function menu_open(game, sealed, her) {
   st.open = 1;
   st.big = sealed;
   st.arm = 0;
   st.sel = 0;
   st.n = 0;
   st.her = her;
-  st.her_no = her >= 0 ? g.night.name_no[her] : 0;
-  if (sealed) { sealed_rows(g); return; }
+  st.her_no = her >= 0 ? game.night.name_no[her] : 0;
+  if (sealed) { sealed_rows(game); return; }
   if (her >= 0) row_add(ROW_HER, 0);
-  if (g.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
-  row_add(ROW_END, end_can_send(g) ? 0 : 1);
+  if (game.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
+  row_add(ROW_END, end_can_send(game) ? 0 : 1);
   row_add(ROW_PROBE, 0);
   row_add(ROW_CASE, 0);
   row_add(ROW_LOG, 0);
 }
 
-function sealed_rows(g) {
+function sealed_rows(game) {
   row_add(ROW_NEXT, 0);
   row_add(ROW_PROBE, 0);
   row_add(ROW_CASE, 0);
-  if (g.dock.mibi_n === 0) row_add(ROW_RIDING, 0);
+  if (game.dock.mibi_n === 0) row_add(ROW_RIDING, 0);
   row_add(ROW_LOG, 0);
   row_add(ROW_WORLD, 0);
 }
@@ -207,14 +207,14 @@ export function menu_show(left, hart) {
   }
   let widest = 0;
   for (let i = 0; i < st.n; i++) widest = Math.max(widest, type_w(row_words(st.row[i]), 0));
-  const w = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
-  const x = left ? MENU_X_GAP : SCREEN_W - w - MENU_X_GAP;
+  const width = Math.min(MENU_W_MAX, TEXT_X + TEXT_PAD + widest);
+  const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
   for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
-  menu_draw(cover.pixels(), { x, y: MENU_Y, w, row_h: MENU_ROW_H }, st.sel, icons);
+  menu_draw(cover.pixels(), { x, y: MENU_Y, w: width, row_h: MENU_ROW_H }, st.sel, icons);
   labels_hide();
   screen_cover(1);
-  for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, w - TEXT_X - TEXT_PAD);
+  for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, width - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
   screen_line_set(row_ok(on), WORD_CLOSE, st.far[st.sel] === 1, []);
 }

@@ -57,12 +57,12 @@ export function floats_show(fx, cam, now, motion, on) {
     const ih = pod ? shape.pod_h : shape.hud[ICONS[k]].h;
     const text = pod ? '' : '+' + fx.float_v[i];
     const tw = pod ? 0 : type_w(text, 0) + 6;
-    const w = iw + tw + 14;
+    const width = iw + tw + 14;
     const rise = motion === 1 ? Math.min(FLOAT_RISE_MAX, Math.floor(age / FLOAT_RISE_MS)) : STILL_RISE;
     const cx = (fx.float_x[i] + APRON) * TILE + (TILE >> 1) - cam.x;
     const y = Math.max(TOP_ROOM, (fx.float_y[i] + APRON) * TILE - cam.y - 6 - rise);
-    lv.obj_set_size(chip.box[i], w, CHIP_H);
-    lv.obj_set_pos(chip.box[i], cx - (w >> 1), BAR_H + y - 12);
+    lv.obj_set_size(chip.box[i], width, CHIP_H);
+    lv.obj_set_pos(chip.box[i], cx - (width >> 1), BAR_H + y - 12);
     for (let j = 0; j < ICONS.length; j++) lv.obj_set_pos(chip.icon[i][j], 7, j === k && !pod ? 12 - (ih >> 1) : SCREEN_H);
     lv.obj_set_pos(chip.pod[i], 7, pod ? 12 - (ih >> 1) : SCREEN_H);
     lv.label_set_text(chip.label[i], text);

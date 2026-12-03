@@ -10,7 +10,7 @@ import { MID } from './text.mjs';
 
 // The parts that are not empty, joined by the middle dot.
 function joined(parts) {
-  return parts.filter((p) => p !== '').join(MID);
+  return parts.filter((part) => part !== '').join(MID);
 }
 
 // A met Loika whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika");
@@ -30,13 +30,13 @@ function stay_forms(who, es, stay) {
 // `wl.hud` 0) the hearing and the stay come first, then each part alone, ending on her stage word and `who`. A bolted one in view has
 // no hearing words (rules/wild-line.mjs `hear` 0): "ears up" and `who`.
 function ease_forms(st, who) {
-  const w = st.wl;
-  const es = WORD_EASE_STAGE[w.ear];
-  if (w.hear === 0) return [joined([who, es]), es, who];
-  const stay = w.stay < 0 ? '' : WORD_STAY + w.stay;
-  if (w.hud === 1) return stay_forms(who, es, stay);
-  const creep = WORD_HEAR_CREEP[w.hear_c];
-  const full = creep + MID + WORD_HEAR_WALK[w.hear_w];
+  const wild = st.wl;
+  const es = WORD_EASE_STAGE[wild.ear];
+  if (wild.hear === 0) return [joined([who, es]), es, who];
+  const stay = wild.stay < 0 ? '' : WORD_STAY + wild.stay;
+  if (wild.hud === 1) return stay_forms(who, es, stay);
+  const creep = WORD_HEAR_CREEP[wild.hear_c];
+  const full = creep + MID + WORD_HEAR_WALK[wild.hear_w];
   const forms = [joined([who, es, full, stay]), joined([who, full, stay]), joined([who, full]), joined([who, creep, stay])];
   forms.push(joined([who, creep]), creep, joined([who, es]));
   if (stay !== '') forms.push(joined([who, stay]));
@@ -47,7 +47,7 @@ function ease_forms(st, who) {
 // Unidentified, she shows no hearing alone: only the forms that carry her name, and her stage word alone (no room for both:
 // the word shows).
 function name_or_stage(forms, name) {
-  return forms.filter((f) => f.includes(name) || WORD_EASE_STAGE.includes(f));
+  return forms.filter((form) => form.includes(name) || WORD_EASE_STAGE.includes(form));
 }
 
 // The forms for the one he faces (the reference's creature in front): her name, the hint of her haunt, and the kind's diet words once

@@ -42,3 +42,16 @@ Owner, 12-03 (decisions.md): "one letter names is not human maintainable". A par
 | `f` | `fruit` | the place's fruit record | render |
 | `d` | `distance`, `depth`, `drift`, `decal`, `distances` | the word of the thing measured | render |
 | `v` | `colour`, `value`, `state`, `moved`, `chunk_y`, `pixel_y` | the word of the thing | render |
+| `g` | `game` | the game record (as in render) | ui |
+| `c` (conditions) | `conditions` | the weather conditions record `{ lvl, dir, fog, fdir, wind }` (`rules/conditions.mjs`) | ui |
+| `c` (index) | `colour_at`, `cell`, `column` | the offset of a palette entry, a dot's cell, a pixel column | ui |
+| `b` (book) | `book` | the game's book rows (`game.book`) | ui |
+| `b` (bay) | `bay` | the crates' bay record (`game.bay`) | ui |
+| `s` (strike) | `strike` | the strike record that holds what going dark cost | ui |
+| `s` (text) | `text`, `clean` | a string being cut or measured | ui |
+| `s` (tag spot) | `spot` | the name tag's spot record | ui |
+| `m` | `marked` | the entry marked in the Log | ui |
+| `e` | `passed` | milliseconds since a start (the glossary's `elapsed`; `passed` where a function of that name is in scope) | ui |
+| `n` | `count`, `cell`, `turn`, `number`, `pod_count`, `met_count`, `keep` | the number of: the word says of what | ui |
+| `w`, `h` | `width`, `height` | a width or height in pixels | ui |
+| `l` (arm) | `arm` | the length of a bracket's arm in pixels | ui |
