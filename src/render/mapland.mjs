@@ -1,0 +1,112 @@
+// The land of the map at a size, drawn a place at a time into the view (docs/map.md, 'How the map is drawn'). Each pixel answers one question of the tile under it:
+//   a seen tile (the veil's own lifted bit)            the picture's pixel, from map.bin at the window's level;
+//   not seen, in a told place                          the survey's block through the tile set's `veil` table, the block's borders roughened by the hash of docs/map.md;
+//   anything else (no place, not told, off the land)   the map's dark: the ink with the night's dots, as the peek's fog.
+// Only one place's picture is unpacked at a time (the record's own 6,048 bytes). Our own blitter, no LVGL call. Whole numbers only.
+import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
+import {
+  MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N, MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
+} from '../data/mapfile.mjs';
+import { readmap_seen } from '../state/read-map.mjs';
+
+const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
+const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
+
+// The record the land is drawn from, made once: the one place's picture unpacked (the largest level's: 72 x 84), and what a draw is bound to (mapland_bind).
+export function mapland_new() {
+  return { pic: new Uint8Array(MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE_SCALE[0]), map: null, unpack: null, veil: null, ink: 0, night: 0 };
+}
+
+// The light table named `name` of the tile set (a 256 byte map of palette numbers), or null.
+function table_find(set, name) {
+  for (let i = 0; i < set.light.length; i++) if (set.light[i].name === name) return set.light[i].map;
+  return null;
+}
+
+// Binds the record to what is drawn from, the page's files: the map file's record and the function that unpacks one place of it (store/mapfile.mjs, handed in because render does not import store), the tile set
+// (its `veil` table) and the realm (the dark's two colours).
+export function mapland_bind(land, loaded) {
+  land.map = loaded.map;
+  land.unpack = loaded.map_place;
+  land.veil = table_find(loaded.set, 'veil');
+  land.ink = loaded.realm.col_ink;
+  land.night = loaded.realm.col_night;
+}
+
+// The map's dark at view pixel (x, y): the ink with the night's dots on the 4 x 4 ordered-dither grid, as the peek's fog.
+export function mapland_dark(land, x, y) {
+  return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? land.night : land.ink;
+}
+
+// The rectangle of the view (clipped to it) in the map's dark.
+export function mapland_dark_fill(view, land, x, y, w, h) {
+  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + h); j++) {
+    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + w); i++) view[j * VIEW_W + i] = mapland_dark(land, i, j);
+  }
+}
+
+// The hash of a tile pair that moves a survey block's border: whole numbers, `Math.imul` keeps them 32-bit as the desk's spec has them.
+function border_hash(a, b, k) {
+  return (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(k, 83492791)) & 0xffff;
+}
+
+// The survey's colour of tile (x, y) of the whole land, through the veil table. The tile takes the block under the tile one step off it, by the hash of its 2 x 2 tile pair, held inside the land;
+// a neighbour in a place that is not told gives no block, and the tile keeps its own.
+function survey_colour(land, x, y) {
+  const map = land.map;
+  const jx = border_hash(x >> 1, y >> 1, 1) % 3 - 1;
+  const jy = border_hash(x >> 1, y >> 1, 2) % 3 - 1;
+  let sx = Math.min(LAND_TILES_W - 1, Math.max(0, x + jx));
+  let sy = Math.min(LAND_TILES_H - 1, Math.max(0, y + jy));
+  if (map.told[((sy / MAPFILE_TILES_H) | 0) * MAPFILE_CELLS_W + ((sx / MAPFILE_TILES_W) | 0)] === 0) { sx = x; sy = y; }
+  const cell = ((sy / MAPFILE_TILES_H) | 0) * MAPFILE_CELLS_W + ((sx / MAPFILE_TILES_W) | 0);
+  const block = (((sy % MAPFILE_TILES_H) / MAPFILE_BLOCK_H) | 0) * MAPFILE_SURVEY_SIDE + (((sx % MAPFILE_TILES_W) / MAPFILE_BLOCK_W) | 0);
+  return land.veil[map.survey[cell * MAPFILE_SURVEY_N + block]];
+}
+
+// A scale x scale square of the view at (x, y), clipped to it, one colour.
+function square_fill(view, x, y, scale, colour) {
+  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scale); j++) {
+    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scale); i++) view[j * VIEW_W + i] = colour;
+  }
+}
+
+// A scale x scale square of the view at (x, y), clipped to it, from the picture of the place unpacked in land.pic (its tile (tx, ty)).
+function square_copy(view, land, x, y, scale, tx, ty) {
+  const pw = MAPFILE_TILES_W * scale;
+  for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scale); j++) {
+    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scale); i++) view[j * VIEW_W + i] = land.pic[(ty * scale + j - y) * pw + tx * scale + i - x];
+  }
+}
+
+// One place of the window, its corner at (x, y) of the view: where it is not told or has no picture it is the dark.
+function place_draw(view, g, land, level, cell, x, y) {
+  const scale = MAPFILE_SCALE[level];
+  const pw = MAPFILE_TILES_W * scale;
+  const ph = MAPFILE_TILES_H * scale;
+  if (x >= VIEW_W || y >= VIEW_H || x + pw <= 0 || y + ph <= 0) return;
+  if (cell < 0 || land.map.ok === 0 || land.map.told[cell] === 0 || land.unpack(land.map, level, cell, land.pic) === 0) { mapland_dark_fill(view, land, x, y, pw, ph); return; }
+  const seen = readmap_seen(g, cell);
+  const cx = (cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
+  const cy = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
+  for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
+    for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
+      if (((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, x + tx * scale, y + ty * scale, scale, tx, ty);
+      else square_fill(view, x + tx * scale, y + ty * scale, scale, survey_colour(land, cx + tx, cy + ty));
+    }
+  }
+}
+
+// Draws the window of places into the view: win = { level, x, y, col, row, cols, rows }, the places `cols` across and `rows` down from place (col, row) of the land (a place off the land is the dark), the first one's
+// corner at (x, y) of the view (either may be negative: the land scrolls).
+export function mapland_draw(view, g, land, win) {
+  const scale = MAPFILE_SCALE[win.level];
+  for (let j = 0; j < win.rows; j++) {
+    for (let i = 0; i < win.cols; i++) {
+      const c = win.col + i;
+      const r = win.row + j;
+      const on = c >= 0 && r >= 0 && c < MAPFILE_CELLS_W && r < MAPFILE_CELLS_H;
+      place_draw(view, g, land, win.level, on ? r * MAPFILE_CELLS_W + c : -1, win.x + i * MAPFILE_TILES_W * scale, win.y + j * MAPFILE_TILES_H * scale);
+    }
+  }
+}

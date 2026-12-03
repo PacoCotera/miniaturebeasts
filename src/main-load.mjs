@@ -14,6 +14,7 @@ import { veil_cover_load, VEIL_OK } from './render/veil.mjs';
 import { daystrip_load, DAYSTRIP_OK } from './store/daystrip.mjs';
 import { creatureart_load, CREATUREART_OK } from './store/creatureart.mjs';   // the wild Loikas
 import { lookart_load, LOOKART_OK } from './store/lookart.mjs';   // the peek's marks and the wind's
+import { mapart_load, MAPART_OK } from './store/mapart.mjs';   // the flag on the map
 import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 
@@ -128,6 +129,9 @@ export async function load_files(loaded, scene, prog) {
   const wart = weatherart_load(await platform_fetch_json(BAKED + 'weather-art.json'));   // the rain, the bolt, the fog's mark and the puffs
   if (wart.err !== WEATHERART_OK) throw new Error('the weather art is not whole (code ' + wart.err + ')');
   scene.wart = wart;
+  const mart = mapart_load(await platform_fetch_json(BAKED + 'map-art.json'));   // the flag on the map
+  if (mart.err !== MAPART_OK) throw new Error('the map art is not whole (code ' + mart.err + ')');
+  loaded.mapart = mart;
   at(prog, 'hold art');
   const hold_art = holdart_load(await platform_fetch_json(BAKED + 'hold-art.json'));   // the slab and the pods
   if (hold_art.err !== HOLDART_OK) throw new Error('the slab and pod art is not whole (code ' + hold_art.err + ')');

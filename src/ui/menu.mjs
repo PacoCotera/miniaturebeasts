@@ -4,7 +4,9 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAX } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_MAX } from '../data/end.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE } from '../data/log-words.mjs';
 import { WORD_END, WORD_OPEN, WORD_CLOSE } from '../data/end-words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
@@ -39,7 +41,8 @@ export function menu_is_open() {
   return st.open;
 }
 
-// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then End expedition (dimmed away from the start), the Probe and the Case; after the end the Probe and the Case.
+// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and the start map are maps already), End expedition (dimmed away from the
+// start), the Probe and the Case; after the end the Probe and the Case.
 export function menu_open(g, sealed, her) {
   st.open = 1;
   st.sel = 0;
@@ -47,6 +50,7 @@ export function menu_open(g, sealed, her) {
   st.her = her;
   st.her_no = her >= 0 ? g.night.name_no[her] : 0;
   if (her >= 0 && !sealed) row_add(ROW_HER, 0);
+  if (!sealed && g.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
   if (!sealed) row_add(ROW_END, end_can_send(g) ? 0 : 1);
   row_add(ROW_PROBE, 0);
   row_add(ROW_CASE, 0);
@@ -92,12 +96,15 @@ export function menu_hide() {
 
 function row_words(row) {
   if (row === ROW_END) return WORD_END;
+  if (row === ROW_MAP) return WORD_MAP_ROW;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_LOG) return WORD_LOG_TITLE;
   return row === ROW_PROBE ? WORD_PROBE : WORD_CASE_TITLE;
 }
 
+// The Map row has no icon yet: its slot stays empty until the art desk paints one (null: nothing is drawn in the icon's column).
 function row_icon(hart, row) {
+  if (row === ROW_MAP) return null;
   if (row === ROW_END) return hart.icon_send;
   if (row === ROW_HER) return hart.icon_her;
   if (row === ROW_LOG) return hart.icon_log;

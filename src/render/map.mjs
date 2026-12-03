@@ -1,15 +1,20 @@
-// The maps, drawn into the one 450 x 532 view picture of palette numbers: the start map (the whole realm, 26 px a cell, the cursor on the
-// places a first start offers) and the reach view (the square of cells the Probe reaches, 72 px a cell, the pawn and the start). The land
-// is the reference's own, read from the realm's baked blocks: each pixel of a cell takes the colour of the 4 x 4 block under it, as the
-// page's buildMapPB paints it. Fog has the page's three states (not shown: its night dither; shown, never been: the faded table; been:
-// plain). Our own blitter, no LVGL call. Whole numbers only.
-import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { MAP_W, MAP_H, MAP_CELL_PX, MAP_X, MAP_Y, REACH_CELL_PX, PHASE_START } from '../data/expedition.mjs';
+// The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on the places a first start offers), the reach view (the square of places the
+// Probe reaches, set-out and menu) and the whole land (the menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the marks: the flag, and
+// him. Our own blitter, no LVGL call. Whole numbers only.
+import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { MAP_SIZE_WHOLE, MAPMARK_FLAG, MAPMARK_CLEAR } from '../data/map.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
+import { PHASE_START } from '../data/expedition.mjs';
 import { blit_raw } from './blit.mjs';
 import { game_range } from '../state/game.mjs';
+import { readmap_flag_cell } from '../state/read-map.mjs';
+import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 
-const BAR_TOP = 32;                   // the view's top on the screen: the map's own coordinates are the page's, from the screen's top
-const START_RING = 1;                 // the start map shows the cell of each light and one ring round it
+const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
+const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
+const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
+const land = mapland_new();
+const win = { level: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
 function rect_fill(view, x, y, w, h, colour) {
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + h); j++) {
@@ -25,117 +30,121 @@ function brackets_draw(view, x, y, w, h, arm, colour) {
   rect_fill(view, x + w - arm, y + h - 2, arm, 2, colour); rect_fill(view, x + w - 2, y + h - arm, 2, arm, colour);
 }
 
-// The colour of pixel (px, py) of a cell cs px wide: the block under it.
-function block_colour(realm, cell, px, py, cs) {
-  const bx = Math.min(3, ((px * 4 / cs) | 0));
-  const by = Math.min(3, ((py * 4 / cs) | 0));
-  return realm.blocks[cell * 16 + by * 4 + bx];
+// The level the reach is shown at: the largest whose square of n x n places fits the view (3 px a tile for the 5 x 5 places of the Probe's first tier, 2 for the 9 x 9 of the second), else the whole land's.
+export function map_reach_level(n) {
+  for (let level = 0; level < WHOLE_LEVEL; level++) {
+    if (n * MAPFILE_TILES_W * MAPFILE_SCALE[level] <= VIEW_W && n * MAPFILE_TILES_H * MAPFILE_SCALE[level] <= VIEW_H) return level;
+  }
+  return WHOLE_LEVEL;
 }
 
-// The whole map picture of the realm, 416 x 520, as the page paints it unfogged (the parity test compares it with the page's own).
-export function map_picture(realm, out) {
-  const w = MAP_W * MAP_CELL_PX;
-  const h = MAP_H * MAP_CELL_PX;
-  for (let y = 0; y < h; y++) {
-    const cy = (y / MAP_CELL_PX) | 0;
-    for (let x = 0; x < w; x++) {
-      const cell = cy * MAP_W + ((x / MAP_CELL_PX) | 0);
-      out[y * w + x] = block_colour(realm, cell, x % MAP_CELL_PX, y % MAP_CELL_PX, MAP_CELL_PX);
+// The top of the whole land's window: the land is taller than the view, so it scrolls to keep the place of realm cell `cell` in view, the place's middle as near the view's middle as the land allows.
+export function map_whole_top(cell) {
+  const middle = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + (MAPFILE_TILES_H >> 1);
+  return Math.min(LAND_H - VIEW_H, Math.max(0, middle - (VIEW_H >> 1)));
+}
+
+// The window of the reach: the places the Probe reaches round the flag's place, centred in the view.
+function window_reach(g) {
+  const range = game_range(g);
+  const n = 2 * range + 1;
+  const flag = readmap_flag_cell(g);
+  win.level = map_reach_level(n);
+  win.cols = n;
+  win.rows = n;
+  win.col = flag % MAPFILE_CELLS_W - range;
+  win.row = ((flag / MAPFILE_CELLS_W) | 0) - range;
+  win.x = (VIEW_W - n * MAPFILE_TILES_W * MAPFILE_SCALE[win.level]) >> 1;
+  win.y = (VIEW_H - n * MAPFILE_TILES_H * MAPFILE_SCALE[win.level]) >> 1;
+}
+
+// The window of the whole land, centred across and scrolled to the place of realm cell `focus`.
+function window_whole(focus) {
+  win.level = WHOLE_LEVEL;
+  win.cols = MAPFILE_CELLS_W;
+  win.rows = MAPFILE_CELLS_H;
+  win.col = 0;
+  win.row = 0;
+  win.x = (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
+  win.y = -map_whole_top(focus);
+}
+
+// The view's x of the left edge of the place of realm cell `cell`, and its y of the top edge, in the window drawn.
+function place_x(cell) { return win.x + (cell % MAPFILE_CELLS_W - win.col) * MAPFILE_TILES_W * MAPFILE_SCALE[win.level]; }
+function place_y(cell) { return win.y + (((cell / MAPFILE_CELLS_W) | 0) - win.row) * MAPFILE_TILES_H * MAPFILE_SCALE[win.level]; }
+
+// A mark of the map art with its top left on (x, y), clipped to the view.
+function mark_blit(view, art, which, x, y) {
+  const w = art.w[which];
+  const h = art.h[which];
+  const pixels = art.pixels[which];
+  for (let j = Math.max(0, -y); j < Math.min(h, VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(w, VIEW_W - x); i++) {
+      if (pixels[j * w + i] !== MAPMARK_CLEAR) view[(y + j) * VIEW_W + x + i] = pixels[j * w + i];
     }
   }
 }
 
-// Is the cell near a light of the first start, so the start map shows it?
-function glimpse(g, realm, cell) {
-  const cx = cell % MAP_W;
-  const cy = (cell / MAP_W) | 0;
-  for (let i = 0; i < realm.start_n; i++) {
-    const sx = realm.start_cell[i] % MAP_W;
-    const sy = (realm.start_cell[i] / MAP_W) | 0;
-    if (Math.abs(cx - sx) <= START_RING && Math.abs(cy - sy) <= START_RING) return 1;
-  }
-  return 0;
+// The flag, centred on the tile of the flag's place where he set out (the place file's spawn point).
+function flag_draw(view, loaded, g) {
+  const cell = readmap_flag_cell(g);
+  if (cell < 0 || loaded.map.ok === 0) return;
+  const scale = MAPFILE_SCALE[win.level];
+  const x = place_x(cell) + loaded.map.flag_x[cell] * scale + (scale >> 1);
+  const y = place_y(cell) + loaded.map.flag_y[cell] * scale + (scale >> 1);
+  mark_blit(view, loaded.mapart, MAPMARK_FLAG, x - (loaded.mapart.w[MAPMARK_FLAG] >> 1), y - (loaded.mapart.h[MAPMARK_FLAG] >> 1));
 }
 
-// The start map: the realm in its panel, fog where nothing is shown, the lights as amber corner marks, the cursor's cell in orange.
-function start_draw(view, realm, g) {
-  const ox = MAP_X;
-  const oy = MAP_Y - BAR_TOP;
-  rect_fill(view, 0, 0, VIEW_W, VIEW_H, realm.col_void);
-  rect_fill(view, ox - 4, oy - 4, MAP_W * MAP_CELL_PX + 8, MAP_H * MAP_CELL_PX + 8, realm.col_night);
-  rect_fill(view, ox - 3, oy - 3, MAP_W * MAP_CELL_PX + 6, MAP_H * MAP_CELL_PX + 6, realm.col_ink);
-  for (let y = 0; y < MAP_H * MAP_CELL_PX; y++) {
-    const cy = (y / MAP_CELL_PX) | 0;
-    for (let x = 0; x < MAP_W * MAP_CELL_PX; x++) {
-      const cell = cy * MAP_W + ((x / MAP_CELL_PX) | 0);
-      const shown = glimpse(g, realm, cell);
-      const colour = block_colour(realm, cell, x % MAP_CELL_PX, y % MAP_CELL_PX, MAP_CELL_PX);
-      view[(oy + y) * VIEW_W + ox + x] = shown ? realm.fade[colour] : realm.col_bone;
-    }
-  }
-  for (let i = 0; i < realm.start_n; i++) {
-    const c = realm.start_cell[i];
-    brackets_draw(view, ox + (c % MAP_W) * MAP_CELL_PX, oy + ((c / MAP_W) | 0) * MAP_CELL_PX, MAP_CELL_PX, MAP_CELL_PX, 6, realm.col_amber);
-  }
-  const c = g.cursor;
-  const x = ox + (c % MAP_W) * MAP_CELL_PX;
-  const y = oy + ((c / MAP_W) | 0) * MAP_CELL_PX;
-  rect_fill(view, x, y, MAP_CELL_PX, 2, realm.col_orange); rect_fill(view, x, y + MAP_CELL_PX - 2, MAP_CELL_PX, 2, realm.col_orange);
-  rect_fill(view, x, y, 2, MAP_CELL_PX, realm.col_orange); rect_fill(view, x + MAP_CELL_PX - 2, y, 2, MAP_CELL_PX, realm.col_orange);
-  brackets_draw(view, x - 7, y - 7, MAP_CELL_PX + 14, MAP_CELL_PX + 14, 8, realm.col_amber);
-}
-
-// The pawn's frame for a way he faces (the same as the world view's): down, left and up are baked, right is left turned round. dir -1 is
-// down.
+// The pawn's frame for a way he faces (the same as the world view's): down, left and up are baked, right is left turned round.
 function pawn_index(dir) {
   if (dir === DIR_UP) return 4;
   if (dir === DIR_LEFT || dir === DIR_RIGHT) return 2;
   return 0;
 }
 
-// The reach view: the square of cells round the start, each pixel by the fog state of its cell, the start's marks, the pawn on his cell
-// inside orange corner marks.
-function reach_draw(view, realm, g, art) {
-  const range = game_range(g);
-  const n = range * 2 + 1;
-  const cs = Math.min(REACH_CELL_PX, (VIEW_W / n) | 0);   // the 5 cells of the first tier at 72 px; the 9 of the second tier's range are narrowed to fit the view
-  const size = n * cs;
-  const dx = ((VIEW_W - size) / 2) | 0;
-  const dy = 4;
-  const sx = g.start_cell % MAP_W - range;
-  const sy = ((g.start_cell / MAP_W) | 0) - range;
-  rect_fill(view, 0, 0, VIEW_W, VIEW_H, realm.col_ink);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const X = sx + ((x / cs) | 0);
-      const Y = sy + ((y / cs) | 0);
-      let colour = realm.col_void;
-      if (X >= 0 && Y >= 0 && X < MAP_W && Y < MAP_H) {
-        const cell = Y * MAP_W + X;
-        const bayer = BAYER4[(y & 3) * 4 + (x & 3)];
-        if (!g.rev[cell]) colour = bayer < 3 ? realm.col_night : realm.col_ink;
-        else {
-          colour = block_colour(realm, cell, x % cs, y % cs, cs);
-          if (!g.been[cell]) colour = realm.fade[colour];
-        }
-      }
-      view[(dy + y) * VIEW_W + dx + x] = colour;
-    }
-  }
-  const mx = dx + (g.start_cell % MAP_W - sx) * cs;
-  const my = dy + (((g.start_cell / MAP_W) | 0) - sy) * cs;
-  rect_fill(view, mx + 6, my + 6, 8, 8, realm.col_cream);
-  const px = dx + ((g.cell % MAP_W) - sx) * cs;
-  const py = dy + (((g.cell / MAP_W) | 0) - sy) * cs;
-  const pawn_dx = px + ((cs - PAWN_SIZE) >> 1);
-  const pawn_dy = py + ((cs - PAWN_SIZE) >> 1);
+// Him at the reach size: the pawn the reach view has drawn him as, in the middle of his place, inside orange corner marks.
+function pawn_draw(view, realm, g, art) {
+  const scale = MAPFILE_SCALE[win.level];
+  const w = MAPFILE_TILES_W * scale;
+  const h = MAPFILE_TILES_H * scale;
+  const x = place_x(g.cell);
+  const y = place_y(g.cell);
   const pawn = art.pawn[pawn_index(g.last_dir)];
-  blit_raw(view, VIEW_W, VIEW_H, 0, 0, pawn_dx, pawn_dy, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
-  brackets_draw(view, px, py, cs, cs, 9, realm.col_orange);
+  blit_raw(view, VIEW_W, VIEW_H, 0, 0, x + ((w - PAWN_SIZE) >> 1), y + ((h - PAWN_SIZE) >> 1), pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
+  brackets_draw(view, x, y, w, h, 9, realm.col_orange);
 }
 
-// Draws the map screen the game is on (the start map, else the reach view) into view (VIEW_W x VIEW_H palette numbers).
-export function map_draw(view, realm, g, art) {
-  if (g.phase === PHASE_START) start_draw(view, realm, g);
-  else reach_draw(view, realm, g, art);
+// Him at the whole-land size: a small square in the frame's colours, in the middle of his place.
+function square_draw(view, realm, g) {
+  const x = place_x(g.cell) + ((MAPFILE_TILES_W - HIM_SIDE) >> 1);
+  const y = place_y(g.cell) + ((MAPFILE_TILES_H - HIM_SIDE) >> 1);
+  rect_fill(view, x, y, HIM_SIDE, HIM_SIDE, realm.col_orange);
+  rect_fill(view, x + 2, y + 2, HIM_SIDE - 4, HIM_SIDE - 4, realm.col_cream);
+}
+
+// The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in an orange frame.
+function start_draw(view, realm, g) {
+  window_whole(g.cursor);
+  mapland_draw(view, g, land, win);
+  for (let i = 0; i < realm.start_n; i++) {
+    const c = realm.start_cell[i];
+    brackets_draw(view, place_x(c), place_y(c), MAPFILE_TILES_W, MAPFILE_TILES_H, 6, realm.col_amber);
+  }
+  const x = place_x(g.cursor);
+  const y = place_y(g.cursor);
+  rect_fill(view, x, y, MAPFILE_TILES_W, 2, realm.col_orange); rect_fill(view, x, y + MAPFILE_TILES_H - 2, MAPFILE_TILES_W, 2, realm.col_orange);
+  rect_fill(view, x, y, 2, MAPFILE_TILES_H, realm.col_orange); rect_fill(view, x + MAPFILE_TILES_W - 2, y, 2, MAPFILE_TILES_H, realm.col_orange);
+  brackets_draw(view, x - 4, y - 4, MAPFILE_TILES_W + 8, MAPFILE_TILES_H + 8, 8, realm.col_amber);
+}
+
+// Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art).
+export function map_draw(view, loaded, g, size) {
+  const realm = loaded.realm;
+  mapland_bind(land, loaded);
+  mapland_dark_fill(view, land, 0, 0, VIEW_W, VIEW_H);
+  if (g.phase === PHASE_START) { start_draw(view, realm, g); return; }
+  if (size === MAP_SIZE_WHOLE) window_whole(g.cell); else window_reach(g);
+  mapland_draw(view, g, land, win);
+  flag_draw(view, loaded, g);
+  if (size === MAP_SIZE_WHOLE) square_draw(view, realm, g); else pawn_draw(view, realm, g, loaded.art);
 }

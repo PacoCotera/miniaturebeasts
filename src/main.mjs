@@ -15,6 +15,9 @@ import { expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
+import { mapfile_place } from './store/mapfile.mjs';
+import { map_is_open, map_size, map_line_show } from './ui/map.mjs';
+import { MAP_SIZE_REACH } from './data/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
@@ -78,7 +81,7 @@ const status = status_new();
 let cams = [];
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
 let world_slot = -1;         // the place it holds, -1 for none
-const loaded = { places: [], set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [], faces: null, cards: null };
+const loaded = { places: [], map: null, map_place: mapfile_place, mapart: null, set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [], faces: null, cards: null };
 let card_live = null;   // the cards' one picture in the module (platform/image-live.mjs)
 const peek_items = peek_new();   // what the peek marks: the things still to take in the place in play
 let held = null;   // the places the rules read (store/set.mjs)
@@ -154,16 +157,18 @@ function peek_redraw() {
   screen_peek(status);
 }
 
-// The walk or the map in the view, with the screen's words.
+// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and the menu's Map over a place.
 function world_redraw() {
-  if (game.phase === PHASE_PLACE) place_redraw();
-  else map_draw(view.pixels, loaded.realm, game, loaded.art);
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() ? 0 : 1);
+  const on_map = game.phase !== PHASE_PLACE || map_is_open() === 1;
+  if (on_map) map_draw(view.pixels, loaded, game, map_is_open() === 1 ? map_size() : MAP_SIZE_REACH);
+  else place_redraw();
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() || map_is_open() ? 0 : 1);
+  if (map_is_open() === 1) map_line_show();
 }
 
 // Is the field's view the place alone (no menu, Case, Log, peek or sealed report over it)?
 function fx_world() {
-  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !log_is_open() && !cargo_is_open() ? 1 : 0;
+  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !map_is_open() && !log_is_open() && !cargo_is_open() ? 1 : 0;
 }
 
 function view_redraw() {
@@ -264,7 +269,7 @@ function dock_changed() {
 
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !cargo_is_open() && !log_is_open() && !faces_is_open() && !card_is_up() && !peeking ? 1 : 0;
+  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !map_is_open() && !cargo_is_open() && !log_is_open() && !faces_is_open() && !card_is_up() && !peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -298,7 +303,7 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 
 // Is the place the edge peek began in still alone in the view?
 function pan_here() {
-  return game.phase === PHASE_PLACE && game.cell === pan.cell && !menu_is_open() && !cargo_is_open() && !faces_is_open() && !peeking ? 1 : 0;
+  return game.phase === PHASE_PLACE && game.cell === pan.cell && !menu_is_open() && !map_is_open() && !cargo_is_open() && !faces_is_open() && !peeking ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.
@@ -327,6 +332,7 @@ async function game_begin(seed, record) {
   if (book_text !== null) book_side_read(book_text, rec.began, game.book);   // the Log's rows of this game, kept beside the save
   loaded.realm = held.realm;
   loaded.places = set.places;
+  loaded.map = set.map;
   world_slot = -1;
   land_begin(set, { game: () => game, key: on_key, redraw: view_redraw });
   cams = Array.from({ length: MAP_CELLS }, camera_new);

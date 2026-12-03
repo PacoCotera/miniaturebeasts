@@ -40,4 +40,5 @@ export const ROW_CASE = 1;
 export const ROW_LOG = 2;
 export const ROW_PROBE = 3;   // step 11a: the Probe, and her page (the first row, when a Loika is met in sight)
 export const ROW_HER = 4;
-export const ROW_MAX = 5;
+export const ROW_MAP = 5;   // the map (rewrite-map-1): the first row of a place's menu after her page
+export const ROW_MAX = 6;

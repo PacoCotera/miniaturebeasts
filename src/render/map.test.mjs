@@ -1,79 +1,163 @@
-// Tests of the realm's reader and the map's picture: the baked realm loads whole; the picture painted from its blocks is, byte for byte, the picture the reference page paints for the same seed
-// (parity/fixtures/realm-map-s1.bin, written by parity/bake-realm.mjs from the page's own buildMapPB); the reach view and the start map draw into the view without leaving it.
+// Tests of the map's drawing on a small land made by the maker's own packer: a seen tile shows its picture's pixel, an unseen tile of a told place its survey block through the veil table with the roughened borders,
+// a place not told the dark; him and the flag stand on the right pixels at the reach and the whole-land size; the reach takes the largest level that fits; the whole land scrolls to keep his place in view.
 // Run: node --test src/render/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { realm_load, REALM_OK, REALM_ERR_FORMAT, REALM_ERR_SIZE } from '../store/realm.mjs';
-import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
-import { map_picture, map_draw } from './map.mjs';
-import { game_new, game_set_cursor, game_set_out, game_set_cell, game_set_phase, game_map_reveal, game_map_been } from '../state/game.mjs';
-import { walkart_load } from '../store/walkart.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { MAP_PICTURE_W, MAP_PICTURE_H, PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
+import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
+import { mapfile_new, mapfile_load, mapfile_place } from '../store/mapfile.mjs';
+import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
+import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
+import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_N } from '../data/mapfile.mjs';
 
-const baked = new URL('../../baked/', import.meta.url);
-const json = (p) => JSON.parse(readFileSync(new URL(p, baked), 'utf8'));
-const realm_rec = json('realm.json');
+const FLAG = 168;                // the flag's place: column 8, row 10
+const ABSENT = 134;              // a place of the reach window that the land has none of: column 6, row 8
+const FLAG_TILE = [2, 2];
+const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
+const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
+const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);   // a table that moves every colour on, so a pixel that went through it can be told
 
-test('the baked realm loads whole, with the first start\'s places and the cells each reaches', () => {
-  const r = realm_load(realm_rec);
-  assert.equal(r.err, REALM_OK);
-  assert.equal(r.realm.start_n, 5);
-  assert.deepEqual(Array.from(r.realm.start_cell.subarray(0, 5)), [29, 196, 72, 31, 316]);
-  const at = realm_start_index(r.realm, 196);
-  assert.equal(at, 1);
-  assert.equal(r.realm.reach_n[at], 15);
-  assert.equal(r.realm.reach[at * 25], 196);
-});
+const picture = (level, cell) => {
+  const w = MAPFILE_TILES_W * MAPFILE_SCALE[level];
+  return Uint8Array.from({ length: w * MAPFILE_TILES_H * MAPFILE_SCALE[level] }, (_, i) => 20 + ((i % w) + 3 * ((i / w) | 0) + cell) % 100);
+};
 
-test('a realm of another format or size is refused with a code', () => {
-  assert.equal(realm_load({ ...realm_rec, format: 2 }).err, REALM_ERR_FORMAT);
-  assert.equal(realm_load({ ...realm_rec, land: realm_rec.land.slice(1) }).err, REALM_ERR_SIZE);
-});
+function land_make() {
+  const m = mappack_new();
+  mappack_start(m, 61);
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (cell === ABSENT) { mappack_cell(m, null); continue; }
+    const survey = Uint8Array.from({ length: MAPFILE_SURVEY_N }, (_, b) => 120 + b);   // block b is colour 120 + b
+    mappack_cell(m, { told: 1, flag_x: FLAG_TILE[0], flag_y: FLAG_TILE[1], survey, pic: [0, 1, 2].map((level) => picture(level, cell)) });
+  }
+  const map = mapfile_new();
+  mapfile_load(map, Uint8Array.from(mappack_bytes(m)));
+  return map;
+}
 
-test('the neighbours and the distance between cells are the reference\'s stepCell and cheb', () => {
-  const r = realm_load(realm_rec).realm;
-  assert.equal(realm_neighbour(r, 196, DIR_RIGHT), 197);
-  assert.equal(realm_neighbour(r, 196, DIR_LEFT), 195);
-  assert.equal(realm_neighbour(r, 196, DIR_UP), 180);
-  assert.equal(realm_neighbour(r, 196, DIR_DOWN), 212);
-  assert.equal(realm_neighbour(r, 0, DIR_LEFT), -1);
-  assert.equal(realm_neighbour(r, 15, DIR_RIGHT), -1);
-  assert.equal(realm_neighbour(r, 3, DIR_UP), -1);
-  assert.equal(realm_cheb(196, 198), 2);
-  assert.equal(realm_cheb(196, 148), 3);
-});
+const map = land_make();
+const loaded = {
+  realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: new Int16Array(5) },
+  set: { light: [{ name: 'dark', map: new Uint8Array(256) }, { name: 'veil', map: veil }] },
+  map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
+  art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
+};
 
-test('the map picture painted from the baked blocks is the reference page\'s own, every one of its 216,320 pixels', () => {
-  const r = realm_load(realm_rec).realm;
-  const out = new Uint8Array(MAP_PICTURE_W * MAP_PICTURE_H);
-  map_picture(r, out);
-  const want = new Uint8Array(readFileSync(new URL('../../parity/fixtures/realm-map-s1.bin', import.meta.url)));
-  assert.equal(want.length, out.length);
-  let wrong = 0;
-  for (let i = 0; i < out.length; i++) if (out[i] !== want[i]) wrong += 1;
-  assert.equal(wrong, 0);
-});
-
-test('the start map and the reach view draw into the view: every number is a colour of the palette, the start map paints its cursor and the reach view its pawn', () => {
-  const r = realm_load(realm_rec).realm;
-  const art = walkart_load(json('walk-art.json')).art;
+// A game on the reach view (or in a place, for the menu's map) set out from FLAG with `range`, standing in `cell`.
+function game_at(range, cell) {
   const g = game_new();
-  const view = new Uint8Array(VIEW_W * VIEW_H);
-  game_set_phase(g, PHASE_START);
-  game_set_cursor(g, 196);
-  map_draw(view, r, g, art);
-  assert.ok(view.every((v) => v < 48));
-  assert.ok(view.includes(r.col_orange));
-  game_set_out(g, 196, 2);
-  game_set_cell(g, 196, -1);
+  game_set_out(g, FLAG, range);
+  game_set_cell(g, cell, -1);
   game_set_phase(g, PHASE_MAP);
-  game_map_reveal(g, 196);
-  game_map_been(g, 196);
-  const before = view.slice();
-  map_draw(view, r, g, art);
-  assert.ok(view.some((v, i) => v !== before[i]));
-  assert.ok(view.includes(r.col_orange));
-  assert.ok(view.every((v) => v < 256));
+  return g;
+}
+
+const see = (g, cell, tx, ty) => { g.place[cell].seen[ty] |= 1 << tx; };
+const draw = (g, size) => { const view = new Uint8Array(VIEW_W * VIEW_H); map_draw(view, loaded, g, size); return view; };
+const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
+
+// The window of the reach at range 2: 5 x 5 places of 72 x 84 pixels, 360 x 420, centred; its first place (column 6, row 8) is at (45, 56).
+const REACH_X = 45, REACH_Y = 56;
+
+test('the reach takes the largest level that fits the square of places', () => {
+  assert.equal(map_reach_level(5), 0);   // 3 px a tile at range 2
+  assert.equal(map_reach_level(9), 1);   // 2 px a tile at range 4
+  assert.equal(map_reach_level(11), 2);  // nothing larger fits
+});
+
+test('a seen tile shows its picture\'s pixel, at range 2 (3 px a tile) and at range 4 (2 px a tile)', () => {
+  const g = game_at(2, FLAG);
+  see(g, FLAG, 20, 2);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;   // the flag's place is the middle one
+  const pic = picture(0, FLAG);
+  assert.equal(view[(y + 6) * VIEW_W + x + 60], pic[6 * 72 + 60]);
+  assert.equal(view[(y + 8) * VIEW_W + x + 62], pic[8 * 72 + 62]);
+  const far = game_at(4, FLAG);
+  see(far, FLAG, 20, 2);
+  const view2 = draw(far, MAP_SIZE_REACH);
+  const x2 = ((VIEW_W - 9 * 48) >> 1) + 4 * 48, y2 = ((VIEW_H - 9 * 56) >> 1) + 4 * 56;
+  assert.equal(view2[(y2 + 4) * VIEW_W + x2 + 40], picture(1, FLAG)[4 * 48 + 40]);
+});
+
+test('an unseen tile of a told place shows its survey block through the veil table, with the border moved by the hash', () => {
+  const g = game_at(2, FLAG);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  const hash = (a, b, k) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(k, 83492791)) & 0xffff;
+  let moved = 0;
+  for (let ty = 0; ty < 28; ty++) {
+    for (let tx = 0; tx < 24; tx++) {
+      const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 6 && ty <= 24);   // the flag's mark, the pawn and the corner marks lie on the others
+      if (!clear) continue;
+      const lx = 8 * 24 + tx, ly = 10 * 28 + ty;
+      const sx = lx + hash(lx >> 1, ly >> 1, 1) % 3 - 1, sy = ly + hash(lx >> 1, ly >> 1, 2) % 3 - 1;
+      const block = (((sy % 28) / 7) | 0) * 4 + (((sx % 24) / 6) | 0);
+      const own = ((ty / 7) | 0) * 4 + ((tx / 6) | 0);
+      if (block !== own && (sx / 24 | 0) === 8 && (sy / 28 | 0) === 10) moved += 1;
+      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], veil[120 + block], 'tile ' + tx + ', ' + ty);
+    }
+  }
+  assert.ok(moved > 0, 'the test looks at a tile whose block is not the one under it');
+});
+
+test('a place the land has none of is the dark', () => {
+  const g = game_at(2, FLAG);
+  const view = draw(g, MAP_SIZE_REACH);
+  for (const [dx, dy] of [[3, 3], [40, 20], [70, 80]]) assert.equal(view[(REACH_Y + dy) * VIEW_W + REACH_X + dx], dark_at(REACH_X + dx, REACH_Y + dy));
+  assert.equal(view[0], dark_at(0, 0));   // and so is the view round the window
+});
+
+test('the flag is on its tile and the pawn in his place at the reach size', () => {
+  const g = game_at(2, FLAG);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  assert.equal(view[(y + FLAG_TILE[1] * 3 + 1) * VIEW_W + x + FLAG_TILE[0] * 3 + 1], MARK);
+  assert.equal(view[(y + 42) * VIEW_W + x + 36], PAWN);
+  assert.equal(view[(y + 1) * VIEW_W + x + 1], ORANGE);   // the corner marks of his place
+});
+
+test('the whole land is 384 wide, centred, and him a square and the flag a mark on their pixels', () => {
+  const g = game_at(2, FLAG);
+  game_set_cell(g, 307, -1);   // column 3, row 19
+  const view = draw(g, MAP_SIZE_WHOLE);
+  const top = map_whole_top(307);
+  assert.equal(top, 28);
+  assert.equal(view[(19 * 28 - top + 10) * VIEW_W + 33 + 3 * 24 + 8], ORANGE);   // the square's corner
+  assert.equal(view[(19 * 28 - top + 14) * VIEW_W + 33 + 3 * 24 + 12], CREAM);   // its middle
+  assert.equal(view[(10 * 28 - top + 2) * VIEW_W + 33 + 8 * 24 + 2], MARK);      // the flag's tile at one pixel
+  assert.equal(view[100 * VIEW_W + 10], dark_at(10, 100));                       // beside the land
+});
+
+test('the whole land scrolls to keep his place in view: top, middle and bottom rows of places', () => {
+  assert.equal(map_whole_top(0), 0);            // row 0
+  assert.equal(map_whole_top(9 * 16 + 5), 0);   // row 9: the land's middle is the view's
+  assert.equal(map_whole_top(10 * 16), 28);     // row 10
+  assert.equal(map_whole_top(19 * 16 + 15), 28); // the bottom row: the land's bottom is the view's
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    const y = ((cell / 16) | 0) * 28 - map_whole_top(cell);
+    assert.ok(y >= 0 && y + 28 <= VIEW_H, 'cell ' + cell + ' in view');
+  }
+});
+
+test('the start map is the whole land scrolled to the cursor, with a frame on the cursor\'s place', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_START);
+  game_set_cursor(g, 307);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = 33 + 3 * 24, y = 19 * 28 - 28;
+  assert.equal(view[y * VIEW_W + x + 10], ORANGE);
+  const inside = view[(y + 14) * VIEW_W + x + 12];
+  assert.ok(inside >= veil[120] && inside <= veil[135], 'the place inside the frame is the survey through the veil table');
+});
+
+test('a seed without a map file shows the dark, him and the flag', () => {
+  const none = { ...loaded, map: mapfile_new() };
+  const g = game_at(2, FLAG);
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  map_draw(view, none, g, MAP_SIZE_REACH);
+  assert.equal(view[(REACH_Y + 3) * VIEW_W + REACH_X + 3], dark_at(REACH_X + 3, REACH_Y + 3));
+  assert.equal(view[(REACH_Y + 2 * 84 + 42) * VIEW_W + REACH_X + 2 * 72 + 36], PAWN);
 });
