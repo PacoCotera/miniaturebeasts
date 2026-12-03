@@ -21,6 +21,7 @@ const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
 const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
 // a table that moves every colour on, so a pixel that went through it can be told
 const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
+const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
 
 const picture = (level, cell) => {
   const w = MAPFILE_TILES_W * MAPFILE_SCALE[level];
@@ -43,7 +44,7 @@ function land_make() {
 const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
-  set: { dark: new Uint8Array(256), veil },
+  set: { dark: new Uint8Array(256), veil, fade },
   map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };
@@ -70,19 +71,88 @@ test('the reach takes the largest level that fits the square of places', () => {
   assert.equal(map_reach_level(11), 2);  // nothing larger fits
 });
 
-test('a seen tile shows its picture\'s pixel, at range 2 (3 px a tile) and at range 4 (2 px a tile)', () => {
+// Tiles x0..x1 across and y0..y1 down of `cell` seen.
+const see_block = (g, cell, x0, y0, x1, y1) => {
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) see(g, cell, tx, ty);
+};
+// The pixel of the view at the middle of tile (tx, ty) of the place whose corner is (x, y), px a tile.
+const tile_px = (view, x, y, scale, tx, ty) => view[(y + ty * scale + (scale >> 1)) * VIEW_W + x + tx * scale + (scale >> 1)];
+// The picture's pixel at the middle of tile (tx, ty), at level `level`.
+const pic_px = (level, cell, tx, ty) => {
+  const scale = MAPFILE_SCALE[level];
+  return picture(level, cell)[(ty * scale + (scale >> 1)) * 24 * scale + tx * scale + (scale >> 1)];
+};
+
+test('a seen tile far from an unseen one shows its picture\'s pixel, at range 2 (3 px a tile) and at range 4 (2 px a tile)', () => {
+  const g = game_at(2, FLAG);
+  see_block(g, FLAG, 16, 0, 22, 7);   // its middle tile (19, 4) is three tiles from every unseen one
+  const view = draw(g, MAP_SIZE_REACH);
+  assert.equal(tile_px(view, REACH_X + 2 * 72, REACH_Y + 2 * 84, 3, 19, 4), pic_px(0, FLAG, 19, 4));
+  const far = game_at(4, FLAG);
+  see_block(far, FLAG, 16, 0, 22, 7);
+  const view2 = draw(far, MAP_SIZE_REACH);
+  assert.equal(tile_px(view2, ((VIEW_W - 9 * 48) >> 1) + 4 * 48, ((VIEW_H - 9 * 56) >> 1) + 4 * 56, 2, 19, 4), pic_px(1, FLAG, 19, 4));
+});
+
+test('the soft edge: a lone seen tile is in the fade table, at 3 px a tile and at 2', () => {
   const g = game_at(2, FLAG);
   see(g, FLAG, 20, 2);
   const view = draw(g, MAP_SIZE_REACH);
-  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;   // the flag's place is the middle one
-  const pic = picture(0, FLAG);
-  assert.equal(view[(y + 6) * VIEW_W + x + 60], pic[6 * 72 + 60]);
-  assert.equal(view[(y + 8) * VIEW_W + x + 62], pic[8 * 72 + 62]);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  assert.equal(tile_px(view, x, y, 3, 20, 2), fade[pic_px(0, FLAG, 20, 2)]);
+  for (const [px, py] of [[0, 0], [2, 2], [0, 2]]) assert.equal(view[(y + 6 + py) * VIEW_W + x + 60 + px], fade[picture(0, FLAG)[(6 + py) * 72 + 60 + px]]);
   const far = game_at(4, FLAG);
   see(far, FLAG, 20, 2);
+  const x2 = ((VIEW_W - 9 * 48) >> 1) + 4 * 48, y2 = ((VIEW_H - 9 * 56) >> 1) + 4 * 56;
+  assert.equal(tile_px(draw(far, MAP_SIZE_REACH), x2, y2, 2, 20, 2), fade[pic_px(1, FLAG, 20, 2)]);
+});
+
+test('the soft edge is two tiles wide at 3 px a tile and one at 2', () => {
+  const g = game_at(2, FLAG);
+  see_block(g, FLAG, 8, 20, 14, 26);   // 7 x 7 tiles, below the pawn
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  assert.equal(tile_px(view, x, y, 3, 9, 23), fade[pic_px(0, FLAG, 9, 23)], 'the second tile in is in the edge');
+  assert.equal(tile_px(view, x, y, 3, 10, 23), pic_px(0, FLAG, 10, 23), 'the third is not');
+  const far = game_at(4, FLAG);
+  see_block(far, FLAG, 8, 20, 14, 26);
   const view2 = draw(far, MAP_SIZE_REACH);
   const x2 = ((VIEW_W - 9 * 48) >> 1) + 4 * 48, y2 = ((VIEW_H - 9 * 56) >> 1) + 4 * 56;
-  assert.equal(view2[(y2 + 4) * VIEW_W + x2 + 40], picture(1, FLAG)[4 * 48 + 40]);
+  assert.equal(tile_px(view2, x2, y2, 2, 8, 23), fade[pic_px(1, FLAG, 8, 23)], 'the first tile in is in the edge');
+  assert.equal(tile_px(view2, x2, y2, 2, 9, 23), pic_px(1, FLAG, 9, 23), 'the second is not');
+});
+
+test('the soft edge: a seen row against a told place is all in the edge, and the told place outside it is the survey', () => {
+  const g = game_at(2, FLAG);
+  see_block(g, FLAG, 4, 22, 18, 22);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  for (const tx of [4, 11, 18]) assert.equal(tile_px(view, x, y, 3, tx, 22), fade[pic_px(0, FLAG, tx, 22)]);
+  const outside = tile_px(view, x, y, 3, 11, 24);
+  assert.ok(outside >= veil[120] && outside <= veil[135], 'the tile two rows off is not seen: a survey block through the veil table');
+});
+
+test('the soft edge: a seen patch across the shared side of two places has no edge on the side', () => {
+  const g = game_at(2, FLAG);
+  see_block(g, FLAG, 18, 8, 23, 16);
+  see_block(g, FLAG + 1, 0, 8, 5, 16);
+  const view = draw(g, MAP_SIZE_REACH);
+  const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
+  assert.equal(tile_px(view, x, y, 3, 23, 12), pic_px(0, FLAG, 23, 12), 'the last tile of the place is plain');
+  assert.equal(tile_px(view, x + 72, y, 3, 0, 12), pic_px(0, FLAG + 1, 0, 12), 'the first tile of the next place is plain');
+  assert.equal(tile_px(view, x, y, 3, 18, 12), fade[pic_px(0, FLAG, 18, 12)], 'the patch\'s own edge is in the fade');
+  assert.equal(tile_px(view, x + 72, y, 3, 5, 12), fade[pic_px(0, FLAG + 1, 5, 12)]);
+});
+
+test('the soft edge: the land\'s edge counts as unseen', () => {
+  const g = game_at(2, FLAG);
+  game_set_cell(g, 0, -1);
+  see_block(g, 0, 0, 0, 5, 5);
+  const view = draw(g, MAP_SIZE_WHOLE);
+  const x = 33, y = 0;
+  assert.equal(tile_px(view, x, y, 1, 0, 3), fade[pic_px(2, 0, 0, 3)], 'on the left side of the land');
+  assert.equal(tile_px(view, x, y, 1, 3, 0), fade[pic_px(2, 0, 3, 0)], 'on its top');
+  assert.equal(tile_px(view, x, y, 1, 1, 1), pic_px(2, 0, 1, 1), 'one tile in, at 1 px a tile, it is plain');
 });
 
 test('a place he has been in shows whole in full colour with no tile lifted, and a place he has not been in keeps its survey', () => {
@@ -91,9 +161,10 @@ test('a place he has been in shows whole in full colour with no tile lifted, and
   const view = draw(g, MAP_SIZE_REACH);
   const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
   const pic = picture(0, FLAG);
-  for (const [tx, ty] of [[2, 12], [12, 26], [1, 8]]) assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], pic[(ty * 3 + 1) * 72 + tx * 3 + 1]);
+  for (const [tx, ty] of [[12, 24], [5, 20], [18, 6]]) assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], pic[(ty * 3 + 1) * 72 + tx * 3 + 1]);
   const bare = draw(game_at(2, FLAG), MAP_SIZE_REACH);
-  assert.notEqual(bare[(y + 12 * 3 + 1) * VIEW_W + x + 2 * 3 + 1], pic[(12 * 3 + 1) * 72 + 2 * 3 + 1]);
+  assert.notEqual(bare[(y + 24 * 3 + 1) * VIEW_W + x + 12 * 3 + 1], pic[(24 * 3 + 1) * 72 + 12 * 3 + 1]);
+  assert.equal(tile_px(view, x, y, 3, 0, 12), fade[pic_px(0, FLAG, 0, 12)], 'the whole place has the soft edge on its side, against the places he has not been in');
 });
 
 test('an unseen tile of a told place shows its survey block through the veil table, with the border moved by the hash', () => {

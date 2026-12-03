@@ -197,6 +197,7 @@ function tiles_entries() {
     table(s.map((k) => k.frames48[0]), 4), table(s.map((k) => (k.canopy < 0 ? SPRITE_NO_CROWN : k.canopy)), 2),
     table(s.map((k) => sprite_fam(k.kind)), 1), table(s.map((k) => sprite_flag(k.kind)), 1),
     table(r.tiles.map((t) => t.frames[0]), 2), table(light('dark')), table(light('veil')), table(json('walk.json').T_BLOCK),
+    table(light('fade')),
   ];
 }
 

@@ -1,10 +1,10 @@
 // The reader of the tile set's pack (baked/pack/tiles.pack, docs/art-format.md): the palette, the two atlases, one table for each thing the
-// game reads of a sprite, where each tile's frame is, the two light tables the draw reads and the walk table. The bytes come in from the
+// game reads of a sprite, where each tile's frame is, the three light tables the draw reads and the walk table. The bytes come in from the
 // caller; a bad file comes back as a code (store/pack.mjs), never a throw. Every table is a typed array over the file's own bytes.
 import {
   TILES_ENTRY_PALETTE, TILES_ENTRY_ATLAS, TILES_ENTRY_SPRITE_ATLAS, TILES_ENTRY_SPRITE_W, TILES_ENTRY_SPRITE_H, TILES_ENTRY_SPRITE_AX,
   TILES_ENTRY_SPRITE_AY, TILES_ENTRY_SPRITE_AT, TILES_ENTRY_SPRITE_CROWN, TILES_ENTRY_SPRITE_FAM, TILES_ENTRY_SPRITE_FLAG,
-  TILES_ENTRY_TILE_AT, TILES_ENTRY_DARK, TILES_ENTRY_VEIL, TILES_ENTRY_BLOCKED, TILES_ENTRIES, TILES_PALETTE_N, TILES_SPRITE_N,
+  TILES_ENTRY_TILE_AT, TILES_ENTRY_DARK, TILES_ENTRY_VEIL, TILES_ENTRY_BLOCKED, TILES_ENTRY_FADE, TILES_ENTRIES, TILES_PALETTE_N, TILES_SPRITE_N,
   TILES_TILE_N, TILES_BLOCKED_N, TILES_ATLAS_BYTES, TILES_SPRITE_ATLAS_BYTES,
 } from '../data/tileset.mjs';
 import { PACK_TILES } from '../data/pack-file.mjs';
@@ -19,11 +19,12 @@ const TABLES = [
   ['sprite_crown', TILES_ENTRY_SPRITE_CROWN, TILES_SPRITE_N], ['sprite_fam', TILES_ENTRY_SPRITE_FAM, TILES_SPRITE_N],
   ['sprite_flag', TILES_ENTRY_SPRITE_FLAG, TILES_SPRITE_N], ['tile_at', TILES_ENTRY_TILE_AT, TILES_TILE_N], ['dark', TILES_ENTRY_DARK, 256],
   ['veil', TILES_ENTRY_VEIL, 256], ['blocked', TILES_ENTRY_BLOCKED, TILES_BLOCKED_N],
+  ['fade', TILES_ENTRY_FADE, 256],
 ];
 
 // bytes: the file. Returns { err, set }: set.palette (0xRRGGBB), set.atlas and set.sprite_atlas (bytes), set.sprite_w, sprite_h,
 // sprite_ax, sprite_ay, sprite_at, sprite_crown, sprite_fam and sprite_flag (a number a sprite), set.tile_at (a number a tile),
-// set.dark and set.veil (256 numbers) and set.blocked (a byte a tile kind), as the pack holds them (data/tileset.mjs).
+// set.dark, set.veil and set.fade (256 numbers each) and set.blocked (a byte a tile kind), as the pack holds them (data/tileset.mjs).
 export function tiles_load(bytes) {
   const out = { err: PACK_OK, set: null };
   const pack = pack_new();

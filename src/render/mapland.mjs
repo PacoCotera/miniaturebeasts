@@ -2,18 +2,15 @@
 // question of the tile under it:
 //   any tile of a place he has been in, or a seen   the picture's pixel, from map.bin at the window's level (a walked place shows
 //   tile (the veil's own lifted bit: a Call's reach) whole, as the reference's map does; the lifted bits alone drew a thin trail);
-//   not seen, in a told place                           the survey's block through the tile set's `veil` table, the block's borders
-//                                                       roughened by the hash of docs/map.md;
-//   anything else (no place, not told, off the land)    the map's dark: the ink with the night's dots, as the peek's fog.
+//     a seen tile within the edge's width of one      its pixel through the tile set's `fade` table: the soft seen edge, of a width
+//     that is not seen                                that depends on the size (MAPFILE_EDGE);
+//   not seen, in a told place                       the survey's block through the tile set's `veil` table (render/mapanswer.mjs);
+//   anything else (no place, not told, off the land) the map's dark: the ink with the night's dots, as the peek's fog.
 // Only one place's picture is unpacked at a time (the record's own 6,048 bytes). Our own blitter, no LVGL call. Whole numbers only.
-import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
-import {
-  MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N,
-  MAPFILE_BLOCK_W, MAPFILE_BLOCK_H,
-} from '../data/mapfile.mjs';
+import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_EDGE } from '../data/mapfile.mjs';
+import { answer_new, answer_bind, answer_dark, answer_cell, answer_survey, answer_near_unseen } from './mapanswer.mjs';
 
-const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;   // the whole land in tiles
-const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
 const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE_SCALE[0];   // a place at the largest level: 72 x 84
 
 // The record the land is drawn from, made once: the one place's picture unpacked, what a draw is bound to (mapland_bind), and the place
@@ -21,54 +18,32 @@ const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE
 // realm cell (-1 off the land).
 export function mapland_new() {
   return {
-    pic: new Uint8Array(PIC_BYTES), map: null, unpack: null, veil: null, ink: 0, night: 0,
+    pic: new Uint8Array(PIC_BYTES), map: null, unpack: null, ans: answer_new(),
     spot: { x: 0, y: 0, w: 0, h: 0, level: 0, scale: 0, cell: -1 },
   };
 }
 
 // Binds the record to what is drawn from, the page's files: the map file's record and the function that unpacks one place of it
-// (store/mapfile.mjs, handed in because render does not import store), the tile set (its `veil` table) and the realm (the dark's colours).
+// (store/mapfile.mjs, handed in because render does not import store), the tile set and the realm.
 export function mapland_bind(land, loaded) {
   land.map = loaded.map;
   land.unpack = loaded.map_place;
-  land.veil = loaded.set.veil;
-  land.ink = loaded.realm.col_ink;
-  land.night = loaded.realm.col_night;
-}
-
-// The map's dark at view pixel (x, y): the ink with the night's dots on the 4 x 4 ordered-dither grid, as the peek's fog.
-function mapland_dark(land, x, y) {
-  return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? land.night : land.ink;
+  answer_bind(land.ans, loaded);
 }
 
 // The rectangle `rect` ({ x, y, w, h }) of the view (clipped to it) in the map's dark.
 export function mapland_dark_fill(view, land, rect) {
   for (let j = Math.max(0, rect.y); j < Math.min(VIEW_H, rect.y + rect.h); j++) {
-    for (let i = Math.max(0, rect.x); i < Math.min(VIEW_W, rect.x + rect.w); i++) view[j * VIEW_W + i] = mapland_dark(land, i, j);
+    for (let i = Math.max(0, rect.x); i < Math.min(VIEW_W, rect.x + rect.w); i++) view[j * VIEW_W + i] = answer_dark(land.ans, i, j);
   }
 }
 
-// The hash of a tile pair that moves a survey block's border: whole numbers, `Math.imul` keeps them 32-bit as the desk's spec has them.
-function border_hash(a, b, k) {
-  return (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(k, 83492791)) & 0xffff;
-}
-
-// The realm cell that tile (x, y) of the whole land lies in.
-function cell_of_tile(x, y) {
-  return ((y / MAPFILE_TILES_H) | 0) * MAPFILE_CELLS_W + ((x / MAPFILE_TILES_W) | 0);
-}
-
-// The survey's colour of tile (x, y) of the whole land, through the veil table. The tile takes the block under the tile one step off it, by
-// the hash of its 2 x 2 tile pair, held inside the land; a neighbour in a place that is not told gives no block: the tile keeps its own.
-function survey_colour(land, x, y) {
-  const map = land.map;
-  const jx = border_hash(x >> 1, y >> 1, 1) % 3 - 1;
-  const jy = border_hash(x >> 1, y >> 1, 2) % 3 - 1;
-  let sx = Math.min(LAND_TILES_W - 1, Math.max(0, x + jx));
-  let sy = Math.min(LAND_TILES_H - 1, Math.max(0, y + jy));
-  if (map.told[cell_of_tile(sx, sy)] === 0) { sx = x; sy = y; }
-  const block = (((sy % MAPFILE_TILES_H) / MAPFILE_BLOCK_H) | 0) * MAPFILE_SURVEY_SIDE + (((sx % MAPFILE_TILES_W) / MAPFILE_BLOCK_W) | 0);
-  return land.veil[map.survey[cell_of_tile(sx, sy) * MAPFILE_SURVEY_N + block]];
+// Is tile (x, y) of the whole land seen on the map: in a place he has been in, or lifted? A tile off the land is not.
+function tile_seen(g, x, y) {
+  const cell = answer_cell(x, y);
+  if (cell < 0) return 0;
+  const place = g.place[cell];
+  return place.entered === 1 ? 1 : (place.seen[y % MAPFILE_TILES_H] >>> (x % MAPFILE_TILES_W)) & 1;
 }
 
 // A scale x scale square of the view at (x, y), clipped to it, one colour.
@@ -78,15 +53,17 @@ function square_fill(view, x, y, scale, colour) {
   }
 }
 
-// The tile (tx, ty) of the place being drawn, a square of the view clipped to it, from the picture of the place unpacked in land.pic.
-function square_copy(view, land, tx, ty) {
+// The tile (tx, ty) of the place being drawn, a square of the view clipped to it, from the picture of the place unpacked in land.pic;
+// through `shade` (a 256 table) when it is given, as the soft seen edge is, else as it is.
+function square_copy(view, land, tx, ty, shade) {
   const spot = land.spot;
   const scale = spot.scale;
   const x = spot.x + tx * scale;
   const y = spot.y + ty * scale;
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scale); j++) {
     for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scale); i++) {
-      view[j * VIEW_W + i] = land.pic[(ty * scale + j - y) * spot.w + tx * scale + i - x];
+      const c = land.pic[(ty * scale + j - y) * spot.w + tx * scale + i - x];
+      view[j * VIEW_W + i] = shade === null ? c : shade[c];
     }
   }
 }
@@ -103,14 +80,16 @@ function place_draw(view, g, land) {
   const spot = land.spot;
   if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
   if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
-  const seen = g.place[spot.cell].seen;
-  const been = g.place[spot.cell].entered === 1;
+  const width = MAPFILE_EDGE[spot.level];
   const cx = (spot.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      if (been || ((seen[ty] >>> tx) & 1) === 1) square_copy(view, land, tx, ty);
-      else square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, survey_colour(land, cx + tx, cy + ty));
+      if (tile_seen(g, cx + tx, cy + ty) === 0) {
+        square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, answer_survey(land.ans, cx + tx, cy + ty));
+      } else {
+        square_copy(view, land, tx, ty, answer_near_unseen(tile_seen, g, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
+      }
     }
   }
 }
