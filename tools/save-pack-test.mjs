@@ -452,7 +452,8 @@ test('every real save kept its pages fields and migrated: N of N', () => {
   console.log(
     'real saves with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
       '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length +
-      '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok + ' of ' + REAL.length + ' saves'
+      '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok +
+      ' of ' + REAL.length + ' saves'
   );
   assert.equal(others_ok, REAL.length);
   assert.equal(pages_ok, REAL.length);
