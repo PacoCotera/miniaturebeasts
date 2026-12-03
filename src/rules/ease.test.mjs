@@ -14,12 +14,12 @@ import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mj
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
-import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT } from '../data/creatures.mjs';
+import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT, ST_IDLE } from '../data/creatures.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
-import { game_cr_add, game_cr_go } from '../state/creature.mjs';
+import { game_cr_add, game_cr_go, game_cr_state, game_cr_slide } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -216,8 +216,7 @@ test('holding fruit, his creeping steps toward her are not heard (nor counted); 
 
 test('a bolt is kept with its end: a day\'s ends at the next part of day, a night\'s at the next night', () => {
   const day = scene(7);
-  creatures_tick(day.g, day.lv, 0, step(1, GAIT_WALK, 8, 5));
-  creatures_tick(day.g, day.lv, 0, step(1, GAIT_WALK, 7, 5));
+  bolt_now(day);
   const pl = game_here(day.g);
   assert.equal(pl.cr_ease[day.i], EASE_GONE);
   assert.equal(pl.cr_gone[day.i], 1);
@@ -229,8 +228,7 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
   assert.equal(pl.cr_ease[day.i], EASE_GRAZE);
   assert.equal(pl.cr_gone_key[day.i], GONE_NONE);
   const night = scene(7, 50, 560, field(20, 16), RT_NIGHT);
-  creatures_tick(night.g, night.lv, 0, step(1, GAIT_WALK, 8, 5));
-  creatures_tick(night.g, night.lv, 0, step(1, GAIT_WALK, 7, 5));
+  bolt_now(night);
   assert.equal(game_here(night.g).cr_gone_key[night.i], GONE_NIGHT_AT + night.g.days);
   night.g.days += 1;
   creatures_tick(night.g, night.lv, 0, step(0, 0, 7, 5));
@@ -274,9 +272,13 @@ test('a bolt with no key ends at once: she is at ease again (index.html:2323)', 
   assert.deepEqual([pl.cr_gone[s.i], pl.cr_ease[s.i]], [0, EASE_GRAZE]);
 });
 
+// Two heard steps bolt her; she runs from him (rules/flight.mjs) and then watches, which is not what these tests are about, so she is put
+// back on her tile, idle, with her bolt kept.
 function bolt_now(s) {
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 7, 5));
+  game_cr_state(s.g, s.i, ST_IDLE, 0);
+  game_cr_slide(s.g, s.i, 5, 5, 1);
 }
 
 test('the carry is never under 1, with cover, the wind, rain and a calm Loika all taking from it', () => {

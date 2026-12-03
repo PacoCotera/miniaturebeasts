@@ -17,7 +17,7 @@ import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
-import { ST_IDLE, ST_ALERT, NO_SITE, SLOT_N } from '../data/creatures.mjs';
+import { ST_IDLE, ST_SHELTER, NO_SITE, SLOT_N } from '../data/creatures.mjs';
 import { stand_ground } from './stand.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
@@ -25,6 +25,8 @@ const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 const LOIKA = 0;
 const TUIKIS = 1;
 const UNTUVA = 2;
+// The action was a wait: no step of his, so a creature's small step (rules/stir.mjs) does not hide the wander these tests count.
+const WAITED = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 1 };
 
 function level_of_place() {
   const place = place_new();
@@ -154,7 +156,7 @@ test('a creature of a kind without a routine takes the idle step by its row, and
   for (let acts = 0; acts < 60; acts++) {
     game.acts = acts;
     const before = [place.cr_x[0], place.cr_y[0]];
-    creatures_tick(game, level, 0);
+    creatures_tick(game, level, 0, { ...WAITED });
     const moved = place.cr_x[0] !== before[0] || place.cr_y[0] !== before[1];
     const chance = dice_draw_iiis(level.cw.seed, 40, acts, 'w') < SP_WANDER_BELOW[UNTUVA];
     if (moved) assert.ok(chance, 'acts ' + acts + ': it stepped on a draw that fails the chance');
@@ -163,11 +165,11 @@ test('a creature of a kind without a routine takes the idle step by its row, and
     waits += chance ? 0 : 1;
   }
   assert.ok(steps > 5 && waits > 20, 'steps ' + steps + ', waits ' + waits);
-  place.cr_st[0] = ST_ALERT;
+  place.cr_st[0] = ST_SHELTER;   // a state that takes no action of its own
   const held = [place.cr_x[0], place.cr_y[0]];
   for (let acts = 60; acts < 120; acts++) {
     game.acts = acts;
-    creatures_tick(game, level, 0);
+    creatures_tick(game, level, 0, { ...WAITED });
   }
   assert.deepEqual([place.cr_x[0], place.cr_y[0]], held, 'a creature that is not idle stands');
   assert.equal(ST_IDLE, 0);
@@ -181,7 +183,7 @@ test('a step is one tile, to ground it can stand on, with the facing of its side
   for (let acts = 0; acts < 80; acts++) {
     game.acts = acts;
     const before = standing(game);
-    creatures_tick(game, level, 0);
+    creatures_tick(game, level, 0, { ...WAITED });
     for (let i = 0; i < place.cr_n; i++) {
       const dx = place.cr_x[i] - before[i][2];
       const dy = place.cr_y[i] - before[i][3];

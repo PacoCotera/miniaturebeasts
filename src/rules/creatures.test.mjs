@@ -11,6 +11,7 @@ import { creatures_tick, creatures_rt_part } from './creatures.mjs';
 import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { walk_press } from './walk.mjs';
 import { press_action } from './press.mjs';
+import { wait_light } from './wait.mjs';
 import {
   game_new, game_set_pos, game_light_spend, game_set_cell, game_here, game_set_gait,
 } from '../state/game.mjs';
@@ -24,7 +25,7 @@ import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
-import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT, ACT_CALL } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { GAIT_WALK, EASE_GRAZE, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { HAB_NONE, HAB_SLEEP, DAY_LOST } from '../data/habit.mjs';
 import {
@@ -282,19 +283,19 @@ test('played: a Loika bolted at dusk stays gone through the night and is at ease
   const day = s.g.days;
   while (s.g.days === day) {
     assert.equal(pl.cr_gone[s.i], 1, 'still bolted at light ' + s.g.spent);
-    press_action(s.g, s.lv, ACT_CALL);
+    wait_light(s.g, s.lv, null);
   }
-  press_action(s.g, s.lv, ACT_CALL);
+  wait_light(s.g, s.lv, null);
   assert.deepEqual([pl.cr_gone[s.i], pl.cr_ease[s.i]], [0, EASE_GRAZE], 'dawn: at ease at her routine');
 });
 
 test('played: a step she hears while her sleep habit plays ends it, and the day\'s record says lost', () => {
   const s = press_scene(9, 500, true);
   const pl = game_here(s.g);
-  press_action(s.g, s.lv, ACT_CALL);   // the first action of the dusk makes her routine's target
-  press_action(s.g, s.lv, ACT_CALL);
+  wait_light(s.g, s.lv, null);   // the first action of the dusk makes her routine's target
+  wait_light(s.g, s.lv, null);
   assert.equal(pl.cr_hab[s.i], HAB_SLEEP, 'at her bed at dusk she starts it');
-  press_action(s.g, s.lv, ACT_CALL);
+  wait_light(s.g, s.lv, null);
   assert.equal(pl.cr_hab[s.i], HAB_SLEEP);
   press_action(s.g, s.lv, ACT_LEFT);   // a walking step to 8, 3 tiles off
   assert.equal(pl.cr_ease[s.i], EASE_WATCH);
