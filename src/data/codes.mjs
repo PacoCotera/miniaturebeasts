@@ -182,4 +182,5 @@ export const MSG_PRINTS = 69;         // a = the Loika's id, b = her print (data
 export const MSG_PRINTS_AGAIN = 70;   // the same, a print read already: no "her page has it"
 export const MSG_TEACH_GO = 71;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
 export const MSG_HAB_NOTE = 72;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
-export const MSG_COUNT = 73;
+export const MSG_KEPT = 73;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
+export const MSG_COUNT = 74;

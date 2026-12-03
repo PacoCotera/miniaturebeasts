@@ -63,3 +63,13 @@ export const GONE_NIGHT_MAX = 30000;   // the night is held at this in the key (
 // number, then a curled or settling sleeper, then one fed today.
 export const EASE_WORD_ASLEEP = 4;
 export const EASE_WORD_FED = 5;
+
+// Keeping still (rules/keep.mjs): the most light one hold spends, and why a hold ended (the reference's holdRun). A beat is a hold that
+// ran one wait while a habit played in the place: it says nothing of its own. "The day ends" is not here: no wait can end the walk.
+export const KEEP_MAX = 10;
+export const KEEP_TEN = 0;
+export const KEEP_EASE = 1;
+export const KEEP_TELL = 2;
+export const KEEP_WEATHER = 3;
+export const KEEP_PART = 4;
+export const KEEP_BEAT = 5;

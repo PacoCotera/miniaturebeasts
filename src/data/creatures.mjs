@@ -129,6 +129,9 @@ export const ST_EAT = 7;
 export const ST_DIVE = 8;
 export const ST_HIDDEN = 9;
 export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden'];   // by code
+// 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING). The
+// states of kinds not built yet (shake, glow, full, curl) join this table when their kind is.
+export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
 
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
 // rows table (CREATURE_ROW_N numbers a kind), the frames (Loika idle and step, Tuikis idle and step, Untuva idle), the minis (one a kind),

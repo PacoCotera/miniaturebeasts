@@ -9,5 +9,12 @@ export const WORD_EASE_STAGE = ['grazing', 'ears up', 'watching', 'ears up', 'as
 export const WORD_HEAR_CREEP = ['creep unheard', 'creep heard'];
 export const WORD_HEAR_WALK = ['walk unheard', 'walk heard'];
 
+// The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
+// two the rewrite cannot reach: the day ends, and the rest at camp's two).
+export const WORD_KEPT = [
+  'Kept still · ten light gone', 'Kept still · its ease changed', 'Kept still · something is starting', 'Kept still · the weather turned',
+  'Kept still · the day turned',
+];
+
 // Within 2 tiles, the light she still lets him stay: "stay 7" (the number follows).
 export const WORD_STAY = 'stay ';
