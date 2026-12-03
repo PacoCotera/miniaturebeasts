@@ -12,7 +12,7 @@ import { load_pieces, write_pieces } from './restore-pieces.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { save_convert } from '../convert/convert.mjs';
-import { fix_v10_afoot } from '../convert/fixtures.mjs';
+import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
 
 const CELL = 196;

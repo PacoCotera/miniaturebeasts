@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
-import { fix_v10_stock, fix_v10_idle, fix_v10_afoot } from './fixtures.mjs';
+import { fix_v10_stock, fix_v10_idle, fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { IDK_NIGHT, IDK_GROUND, IDK_LAID, HOW_GROUND, GOT_NONE, WORLD_POD_MAX, POD_MAX } from '../data/hold.mjs';
 import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';

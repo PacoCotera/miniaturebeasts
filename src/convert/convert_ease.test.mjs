@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
-import { fix_v10_afoot } from './fixtures.mjs';
+import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { EASE_WATCH, GONE_NONE, GONE_NIGHT_AT } from '../data/ease.mjs';
 import { PART_FROM } from '../data/day.mjs';

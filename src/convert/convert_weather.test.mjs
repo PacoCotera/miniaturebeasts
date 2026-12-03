@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
-import { fix_v10_afoot } from './fixtures.mjs';
+import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 
 const conv = (o) => save_convert(o, Date.UTC(2026, 11, 1));

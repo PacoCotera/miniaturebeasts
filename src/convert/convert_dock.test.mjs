@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
-import { fix_v10_idle, fix_v10_afoot } from './fixtures.mjs';
+import { fix_v10_idle, fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { REFUSE_FULL, REFUSE_RELEASED } from '../data/dock.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';

@@ -1,11 +1,11 @@
 // The pin's Station for the tests that run its own rules (step 9c2, 9g): the reference's `station/src/state.mjs` loaded from the unpacked pin (parity/ref-unpack.sh) with its species frames, or null when the pin is
 // not unpacked; a store that remembers every key it was asked for; and the Station's own turn on the stored document. Test support only, never loaded by the page.
+// Where the pin is: the folder named by the environment variable MB_PIN (it holds station/ and species/), else .scratch/refx/prototypes of the tree (tools/worktree-ready.sh links it).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const HERE = new URL('../../.scratch/refx/prototypes/station/src/state.mjs', import.meta.url).pathname;
-const FALLBACK = '/home/mb/mb/companion-lvgl/.scratch/refx/prototypes/station/src/state.mjs';
-const PIN = process.env.MB_PIN ? process.env.MB_PIN + '/station/src/state.mjs' : existsSync(HERE) ? HERE : FALLBACK;
+const PIN = process.env.MB_PIN ? process.env.MB_PIN + '/station/src/state.mjs' : HERE;
 export const pin = existsSync(PIN) ? await import(PIN) : null;
 if (pin) {   // the species frames, as the Station's own tests load them (the page fetches them)
   const root = dirname(dirname(dirname(PIN)));

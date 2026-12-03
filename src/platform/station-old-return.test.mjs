@@ -2,7 +2,7 @@
 // is found (a Call lifts it) and taken in; a released mibi's pod keeps its line (the adapter's side table) through the case and a crate back to the Station. Run: node --test src/platform/station-old-return.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pin, PIN_SKIP as T, NOW, store_new, station_acts } from './station-pin.mjs';
+import { pin, PIN_SKIP as T, NOW, store_new, station_acts } from '../../tools/rigs/station-pin.mjs';
 import { station_open, station_offer, station_poll } from './station-old.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { expedition_start, expedition_press } from '../rules/expedition.mjs';

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
-import { fix_v10_idle } from './fixtures.mjs';
+import { fix_v10_idle } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { FED_MAX, ID_MAX } from '../data/night.mjs';
 
