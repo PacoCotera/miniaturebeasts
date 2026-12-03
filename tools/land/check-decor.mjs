@@ -113,7 +113,7 @@ function clumps_diff(ref, mine, R) {
 }
 
 // The rectangles of a cell (place.mjs decorIR) on both sides.
-function cell_diff(Dr, Dm, R, rect, W) {
+export function cell_diff(Dr, Dm, R, rect, W) {
   const { x0, y0, w, h } = rect;
   decor_props_in(Dm, x0 - 2, y0, x0 + w + 1, y0 + h + 2, W.props);
   let d = props_diff(Dr.propsIn(x0 - 2, y0, x0 + w + 1, y0 + h + 2), W.props, R);
@@ -179,7 +179,7 @@ function footprint_diff(Dr, R, props) {
   return null;
 }
 
-function cells_of(ref, seed, n) {
+export function cells_of(ref, seed, n) {
   const next = stream(seed), out = [];
   for (let i = 0; i < n; i++) {
     const c = next(ref.RW * ref.RH), X = c % ref.RW, Y = Math.floor(c / ref.RW);
@@ -196,7 +196,7 @@ async function open_ref() {
   return place;
 }
 
-function work_lists() {
+export function work_lists() {
   return { props: props_list(32768), decals: decals_list(32768), banks: banks_list(4096), clumps: clumps_list(4096) };
 }
 
