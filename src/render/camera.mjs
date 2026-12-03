@@ -1,7 +1,7 @@
 // The place camera, as the reference has it (places/src/camera.mjs, half-screen steps): on each axis the view rests only on anchors spread
 // evenly over its travel, no more than half a view apart, and moves to the next rest, one at a time, only when under CAM_MARGIN px of
-// ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the slide
-// between rests is a later step's.
+// ground would show beyond the explorer's tile. Whole numbers only.
+// Here the move is a cut (the reference's reduced-motion path); the camera has no slide between rests (only the pawn slides, render/pawnslide.mjs).
 import { TILE, CAM_MARGIN, VIEW_W, VIEW_H } from '../data/walk.mjs';
 
 const ANCHOR_MAX = 8;

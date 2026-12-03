@@ -106,9 +106,8 @@ export function world_fill(w, place, set) {
   crowns_fill(w, place, set);
 }
 
-// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror). Every press of this page is a tap, which the
-// reference answers with the creep frames (its stand and step frames are for a held key).
-// A step of a held arrow (walk = 1) is drawn standing, and stepping every 75 ms of its slide (step 0 or 1), as the reference draws it.
+// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
+// A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and stepping every 75 ms of its slide (step 0 or 1), as the reference draws it.
 function pawn_frame(facing, walk, step) {
   if (walk === 1) {
     return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
