@@ -3,6 +3,7 @@
 # It FAILS (exit 1, with the reason) when a checker exits non-zero, prints a different list of parts than the table below, prints no list, or says it skipped something or lacks a tap.
 # The reference copy the checkers read is LAND_REF, else ${TMPDIR:-/tmp}/land-ref; tools/land/ref-make.sh makes it (unpack, exports, taps) when it is missing or has none.
 # Default seeds: a few a checker (tools/land/ref.mjs seeds_of); --all runs the 48 (hours: the decor, levels-1 and levels-2 checkers take 15 to 45 minutes each).
+# The lead's order (12-03): levels-2 stays in the default run, about 16 minutes in all: the gate runs at the end of a land job, not at each commit; do not trim it.
 # usage: tools/check-land.sh [--all]
 t=$(dirname "$0")
 case "${1:-}" in
