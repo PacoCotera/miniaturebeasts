@@ -3,7 +3,7 @@
 // { field, count, step, why, listed } (scan.mjs): each field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and never
 // written back in the old shape (plan part (a)).
 import {
-  SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, FRUIT_MAX,
+  SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, FRUIT_MAX, CALLS_MAX,
   AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT,
 } from '../data/save-limits.mjs';
 import { chain_run } from './chain.mjs';
@@ -51,6 +51,24 @@ function conv_realm(sc, rec, s) {
   }
 }
 
+// The places he had entered when the last night passed or the last expedition ended (the reference's lastEntered): a flag a place.
+function conv_last_in(sc, rec, cells) {
+  const n = scan_len(sc, cells || [], MAP_CELLS);
+  for (let i = 0; i < n; i++) rec.pl_last_in[scan_int(sc, cells[i], 0, MAP_CELLS - 1, 0)] = 1;
+}
+
+// The Calls he made in each place on this expedition (exp.callsAt, by cell). A count stops at a byte, as the game's own does. A key that is
+// not a place cell is dropped and counted.
+function conv_calls(sc, rec, calls) {
+  if (calls === undefined || calls === null) return;
+  if (typeof calls !== 'object' || Array.isArray(calls)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  for (const key of Object.keys(calls)) {
+    const cell = /^[0-9]+$/.test(key) && +key < MAP_CELLS ? +key : -1;
+    if (cell < 0) { scan_add(sc, 'exp.callsAt{} (a key that is not a place cell)', 1); continue; }
+    rec.pl_calls[cell] = Math.min(scan_int(sc, calls[key], 0, BIG, 0), CALLS_MAX);
+  }
+}
+
 // The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked); a second region is dropped, counted.
 function conv_region(sc, rec, s) {
   const R = s.regions[0];
@@ -66,8 +84,9 @@ function conv_region(sc, rec, s) {
   map_creatures(sc, rec, m.cr);
   map_cells(sc, rec, m.cells || {});
   conv_skulls(sc, rec, m.skulls);
+  conv_last_in(sc, rec, m.lastEntered);
   // lastPos: the weather's anchor (convert_weather.mjs)
-  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls']);
+  scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered']);
 }
 
 // Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
@@ -195,10 +214,11 @@ function conv_exp_more(sc, rec, ex, p) {
   rec.exp_met_count = scan_len(sc, ex.met || [], KNOWN_MAX);   // the kinds met on this walk: the crate sealed at its end lists them
   for (let i = 0; i < rec.exp_met_count; i++) rec.exp_met[i] = scan_int(sc, ex.met[i], 0, 255, 0);
   conv_cells(sc, rec, ex);
+  conv_calls(sc, rec, ex.callsAt);
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep', 'met']);
+  scan_keys(sc, 'exp', ex, ['callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep', 'met']);
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }
