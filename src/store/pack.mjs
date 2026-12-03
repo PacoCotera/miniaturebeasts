@@ -1,6 +1,6 @@
-// The reader of an art pack (docs/art-format.md): the bytes come in from the caller (the page fetches the file, a test reads it from disk, the
-// device has it in flash); nothing here touches a file or the page. A file that is not whole comes back as a code, never a throw, and the
-// numbers it hands out are typed arrays over the file's own bytes: nothing is copied.
+// The reader of an art pack (docs/art-format.md): the bytes come in from the caller (the page fetches the file, a test reads it from disk,
+// the device has it in flash); nothing here touches a file or the page. A file that is not whole comes back as a code, never a throw, and
+// the numbers it hands out are typed arrays over the file's own bytes: nothing is copied.
 // Byte order: the typed arrays read in the machine's own order and every machine this runs on is little-endian. `format` is read through a
 // 2-byte array, so on any other machine it is not 1 and the file is refused.
 import {
@@ -11,7 +11,7 @@ import {
 export const PACK_OK = 0;
 export const PACK_ERR_FORMAT = 1;     // not a pack of this format: another magic, format or byte order
 export const PACK_ERR_FAMILY = 2;     // a pack of another family than the one asked for
-export const PACK_ERR_SIZE = 3;       // shorter or longer than its header says, or an entry lies outside the file, or is not what its kind says
+export const PACK_ERR_SIZE = 3;       // not the length its header says, or an entry lies outside the file or is not what its kind says
 export const PACK_ERR_ALIGN = 4;      // the bytes do not start on a multiple of 4 in their buffer
 export const PACK_ERR_ENTRY = 5;      // there is no such entry, or it is not of the kind asked for
 
@@ -82,8 +82,8 @@ export function pack_table(p, id) {
   return wide === 2 ? new Uint16Array(p.bytes.buffer, at, n) : new Uint32Array(p.bytes.buffer, at, n);
 }
 
-// Fills `out` ({ w, h, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers, row by
-// row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
+// Fills `out` ({ w, h, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers,
+// row by row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
 export function pack_pic(p, id, out) {
   if (p.ok === 0 || id < 0 || id >= p.entry_n) return PACK_ERR_ENTRY;
   const row = PACK_HEADER + PACK_ENTRY * id;

@@ -41,5 +41,8 @@ export const PACK_FACES = 13;
 export const PACK_CARDS = 14;
 export const PACK_PROBE = 15;
 export const PACK_FAMILIES = 15;
-export const PACK_NAME = ['', 'tiles', 'walk', 'creature', 'hud', 'look', 'fx', 'weather', 'mapmarks', 'hold', 'pieces', 'light', 'daystrip', 'faces', 'cards', 'probe'];
+export const PACK_NAME = [
+  '', 'tiles', 'walk', 'creature', 'hud', 'look', 'fx', 'weather', 'mapmarks', 'hold', 'pieces', 'light', 'daystrip', 'faces', 'cards',
+  'probe',
+];
 export const PACK_EXT = '.pack';
