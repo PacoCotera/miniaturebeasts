@@ -10,7 +10,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
 import { weather_covers, weather_rain, weather_in_bank } from '../state/read-weather.mjs';
 import { sight_d2 } from '../state/read-sight.mjs';
-import { pagehash_start, pagehash_int, pagehash_end } from './pagehash.mjs';
+import { dice_start, dice_int, dice_end } from '../data/dice-hash.mjs';
 
 const BAND_PX = 144;        // the storm band's soft edge, px (3 tiles)
 const FOG_BAND_PX = 120;    // the fog's soft edge, px (2.5 tiles)
@@ -144,7 +144,7 @@ export function wl_sprite_table(wl, tx, ty, cam_x, base) {
 
 // The page's hash of two whole numbers (rules/dice.mjs' FNV with its part mixes; render keeps its own, as render/peekedge.mjs does, since it may not read rules/).
 export function hash2(a, b) {
-  return pagehash_end(pagehash_int(pagehash_int(pagehash_start(), a), b));
+  return dice_end(dice_int(dice_int(dice_start(), a), b));
 }
 
 // One streak of the weather's rain at (x, y) of the view (a picture of palette numbers, 0 nothing).

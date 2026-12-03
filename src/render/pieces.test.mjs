@@ -9,18 +9,18 @@ import { piece_set_ch, piece_set_full, piece_set_wseen, piece_set_read } from '.
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
-import { pagehash_start, pagehash_int, pagehash_str, pagehash_end } from './pagehash.mjs';
+import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const art = piecesart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/pieces.pack', import.meta.url)))).art;
 
 // The page's own hashes (parity/ref-hash-probe.mjs on the reference): a stone's body and a mark's mirror and shift
 test('the hash is the reference\'s for a stone\'s body and a mark\'s place', () => {
-  const body = (cell, id) => pagehash_end(pagehash_str(pagehash_str(pagehash_str(pagehash_start(), cell), id), 'stone-body'));
+  const body = (cell, id) => dice_end(dice_str(dice_str(dice_str(dice_start(), cell), id), 'stone-body'));
   assert.equal(body('29', 'k0'), 1337728479);
   assert.equal(body('29', 'k3'), 414037482);
   assert.equal(body('196', 'k1'), 2468510271);
   assert.equal(body('316', 'k6'), 2381785823);
-  const xy = (x, y, tag) => pagehash_end(pagehash_int(pagehash_int(pagehash_int(pagehash_start(), x), y), tag));
+  const xy = (x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
   assert.equal(xy(3, 4, 9), 785549471);
   assert.equal(xy(7, 9, 3), 2728492284);
 });

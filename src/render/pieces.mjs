@@ -11,7 +11,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/read-pieces.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
-import { pagehash_start, pagehash_int, pagehash_str, pagehash_end } from './pagehash.mjs';
+import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
 
@@ -28,7 +28,7 @@ function stone_body(rec, lv, cell, s) {
   }
   if (rec.id[s] !== lv.feat_id[s]) {
     rec.id[s] = lv.feat_id[s];
-    rec.body[s] = pagehash_end(pagehash_str(pagehash_str(pagehash_str(pagehash_start(), String(cell)), 'k' + lv.feat_id[s]), 'stone-body')) & 1;
+    rec.body[s] = dice_end(dice_str(dice_str(dice_str(dice_start(), String(cell)), 'k' + lv.feat_id[s]), 'stone-body')) & 1;
   }
   return rec.body[s];
 }
@@ -96,7 +96,7 @@ export function piece_draw(view, art, sc, cam, s, lut) {
   pic_draw(view, cam, x, y, stone_pic(art, sc, s), lut);
 }
 
-const hash_xy = (x, y, tag) => pagehash_end(pagehash_int(pagehash_int(pagehash_int(pagehash_start(), x), y), tag));
+const hash_xy = (x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
 
 // Does the strike mark on tile (tx, ty) lie as its mirror? Its place says, in the walk and in the peek alike.
 export function mark_mirrored(tx, ty) {
