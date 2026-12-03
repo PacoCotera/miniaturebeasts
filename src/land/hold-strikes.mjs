@@ -1,11 +1,14 @@
 // Explorers' traces and strike marks (reference gen7/hold.mjs:246-261; section 4.7a of the scheme).
-//   place_traces(S, F)    an outpost and a beacon, only where the region already places them (the cell is in its depots, in its beacons): each on
+//   place_traces(S, F)    an outpost and a beacon, only where the region already places them (the cell is in its depots, in its
+//   beacons): each on
 //                         a tile at least two from the finds, by the draw of 'trace'
-//   place_strikes(S, F)   the strike marks, by the land: on bare ground and ridges, at most two; a start's host cell holds at least one, in
-//                         reach of a Call from the middle of the place; a mark with an age (turns since the strike) and whether storm glass
+//   place_strikes(S, F)   the strike marks, by the land: on bare ground and ridges, at most two; a start's host cell holds at least
+//   one, in
+//                         reach of a Call from the middle of the place; a mark with an age (turns since the strike) and whether storm
+//                         glass
 //                         lies in it (sand only)
-// The marks a cell holds on average: STRIKE_PER_CELL by the biome's odds, as many times as the bare ground is a 40th of a cell's tiles, at most
-// two times; the whole number of it, and one more by a draw of the fraction (doubles, as the reference).
+// The marks a cell holds on average: STRIKE_PER_CELL by the biome's odds, as many times as the bare ground is a 40th of a cell's tiles,
+// at most two times; the whole number of it, and one more by a draw of the fraction (doubles, as the reference).
 import { num_hypot } from './num.mjs';
 import { TV_SAND, TV_SCREE } from './terrain-k.mjs';
 import {

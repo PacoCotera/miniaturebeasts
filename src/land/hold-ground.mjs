@@ -1,11 +1,14 @@
 // The ground a cell's finds lie on, and where they may lie (reference gen7/hold.mjs:130-154, 365-380: mainGrounds and the pools).
-//   ground_count(S)          the parts of open ground a way in leads to (the page floods from the same tiles), biggest first: their count;
-//                            a cell with no way in has all its parts. Into S.g_id (a part's number a tile), S.g_order (the numbers, biggest
+//   ground_count(S)          the parts of open ground a way in leads to (the page floods from the same tiles), biggest first: their
+//   count;
+//                            a cell with no way in has all its parts. Into S.g_id (a part's number a tile), S.g_order (the numbers,
+//                            biggest
 //                            first: ties by the lower number), S.g_x, S.g_y (the tile a part's flood began at)
 //   ground_pick(S, pick, F)  the part number `pick` (the last when it is past them) is the cell's main ground: its mask into S.main, and
 //                            F.has_ground with F.ground_x, F.ground_y; S.tn, S.tx, S.ty the free tiles of it in reading order
 //   ground_free(S, lx, ly)   1 when the tile is a free tile of the main ground
-//   pools_make(S)            the five pools of finds (S.pools, by kind code of hold-k.mjs): each a tile of the main ground that suits the kind, with
+//   pools_make(S)            the five pools of finds (S.pools, by kind code of hold-k.mjs): each a tile of the main ground that suits
+//   the kind, with
 //                            its weight, in the order the reference adds them; S.bare the bare ones (tile and terrain)
 //   pool_add, pool_remove_at_xy   the pools' two writes
 // A tile is open when it is a tile of the cell's own, no prop or wall takes it, it walks and it is no lip.
@@ -32,7 +35,9 @@ export function ground_new() {
 
 export function pools_new() {
   const pools = [];
-  for (let k = 0; k < FIND_KINDS; k++) pools.push({ n: 0, x: new Int32Array(POOL_CAP), y: new Int32Array(POOL_CAP), wt: new Float64Array(POOL_CAP) });
+  for (let k = 0; k < FIND_KINDS; k++) {
+    pools.push({ n: 0, x: new Int32Array(POOL_CAP), y: new Int32Array(POOL_CAP), wt: new Float64Array(POOL_CAP) });
+  }
   return pools;
 }
 

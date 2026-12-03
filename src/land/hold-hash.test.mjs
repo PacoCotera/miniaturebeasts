@@ -13,7 +13,8 @@ test('the same cell and tags give the same hash, another cell another', () => {
 
 test('a share is in [0, 1) and the typed forms differ by their parts', () => {
   const a = hold_head(7, 3, 4);
-  for (const u of [hold_u_s(a, 'x'), hold_u_si(a, 'x', 3), hold_u_ss(a, 'x', 'y'), hold_u_sii(a, 'x', 1, 2), hold_u_sss(a, 'x', 'y', 'z')]) {
+  const shares = [hold_u_s(a, 'x'), hold_u_si(a, 'x', 3), hold_u_ss(a, 'x', 'y'), hold_u_sii(a, 'x', 1, 2), hold_u_sss(a, 'x', 'y', 'z')];
+  for (const u of shares) {
     assert.ok(u >= 0 && u < 1);
   }
   assert.notEqual(hold_u_ss(a, 'x', 'y'), hold_u_ss(a, 'x', 'z'));

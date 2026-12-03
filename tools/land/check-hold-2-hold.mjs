@@ -1,8 +1,10 @@
-// The hold part of the hold-2 checker (rewrite-land-hold-2-3): land_hold (src/land/hold.mjs) against the reference's holdOf (gen7/hold.mjs:87),
-// every key of the record whole and its lists in order, for the cells the checker picked and, to meet the soft ground, a few cells of
-// wade crossings (water) and scree edges. A cell is held at the kind versions 3 and 1, each time twice:
-//   - on the reference's own input: the record irOf (place.mjs:1210) hands holdOf, tapped by a line at the head of holdOf (check-hold-2-taps.mjs):
-//     the reference's terrain, props, reed banks and way ups laid in (the plans, content and landmarks are the port's, which hold-1 proved);
+// The hold part of the hold-2 checker (rewrite-land-hold-2-3): land_hold (src/land/hold.mjs) against the reference's holdOf
+// (gen7/hold.mjs:87), every key of the record whole and its lists in order, for the cells the checker picked and, to meet the soft
+// ground, a few cells of wade crossings (water) and scree edges. A cell is held at the kind versions 3 and 1, each time twice:
+//   - on the reference's own input: the record irOf (place.mjs:1210) hands holdOf, tapped by a line at the head of holdOf
+//   (check-hold-2-taps.mjs):
+//     the reference's terrain, props, reed banks and way ups laid in (the plans, content and landmarks are the port's, which hold-1
+//     proved);
 //   - on the port's own input: its land cell, its decor's props and reed banks, all the way.
 import { land_hold } from '../../src/land/hold.mjs';
 import { land_cell } from '../../src/land/cell.mjs';
@@ -70,8 +72,8 @@ function ref_input(E, I, a) {
   });
 }
 
-// The input from the port: the cell's terrain (copied: the record is valid until the next land_cell), its way ups in the area's own tiles, and
-// the decor's props and reed banks of the window.
+// The input from the port: the cell's terrain (copied: the record is valid until the next land_cell), its way ups in the area's own
+// tiles, and the decor's props and reed banks of the window.
 function port_input(E, I, X, Y, v) {
   const c = land_cell(E.C, X, Y);
   I.X = X;

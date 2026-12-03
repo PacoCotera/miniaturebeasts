@@ -1,10 +1,12 @@
 // The cell's landmark tile and its creatures' spawn areas (reference gen7/hold.mjs:155-177: the landmark, life).
 //   place_landmark(S, F)   the cell's landmark (S.lm_e, its entry of the landmarks' table, -1 for none) on a tile of the main ground:
-//                          into F.nlm, lm_kind, lm_name, lm_x, lm_y, and S.lm_tx, S.lm_ty (-1 for none) for the finds and strikes to keep clear
-//   place_spawns(S, F)     the spawn area of each kind that lives on the cell's land: into F.nspawn with sp_*, and the herds of S (the kinds
+//                          into F.nlm, lm_kind, lm_name, lm_x, lm_y, and S.lm_tx, S.lm_ty (-1 for none) for the finds and strikes to
+//                          keep clear
+//   place_spawns(S, F)     the spawn area of each kind that lives on the cell's land: into F.nspawn with sp_*, and the herds of S (the
+//   kinds
 //                          with a herd of three or more in the cell: S.nherd, hd_sp, hd_x, hd_y)
-// A tile "near the middle" is the one with the least distance to the place's middle, (12.5, 14.5), the first in reading order on a tie; the
-// distance is counted in whole numbers (four times the square).
+// A tile "near the middle" is the one with the least distance to the place's middle, (12.5, 14.5), the first in reading order on a tie;
+// the distance is counted in whole numbers (four times the square).
 import { CW, CH } from './levels-k.mjs';
 import { L_POND, L_WOOD } from './realm-level-k.mjs';
 import { LM_HOLLOW, LM_WINDSTEP, LM_SPLIT } from './landmarks-k.mjs';
@@ -84,7 +86,8 @@ function lm_near(S, mode) {
   return false;
 }
 
-// The tile of a windstep: two tiles above the middle of the way up nearest the middle, when that tile is free, else a tile near the middle.
+// The tile of a windstep: two tiles above the middle of the way up nearest the middle, when that tile is free, else a tile near the
+// middle.
 function windstep_tile(S) {
   const i = nearest_wayup(S);
   if (i >= 0) {
@@ -98,8 +101,8 @@ function windstep_tile(S) {
   lm_near(S, NEAR_ANY);
 }
 
-// The landmark's tile by its kind: the Hollow Tree's own, a windstep above its way up, the Split Stone where the plan put it (else on sand
-// or scree), the others by water; each failing to a tile near the middle.
+// The landmark's tile by its kind: the Hollow Tree's own, a windstep above its way up, the Split Stone where the plan put it (else on
+// sand or scree), the others by water; each failing to a tile near the middle.
 function landmark_tile(S) {
   const LM = S.LM;
   const e = S.lm_e;
@@ -123,8 +126,8 @@ export function place_landmark(S, F) {
   F.lm_y = S.lm_ty;
 }
 
-// The weight of each free tile for the kind's area: one, two more by water for a kind that lives on ponds, two more under trees for a kind
-// that lives in woods.
+// The weight of each free tile for the kind's area: one, two more by water for a kind that lives on ponds, two more under trees for a
+// kind that lives in woods.
 function spawn_weights(S, wet, shady) {
   const g = S.ground;
   for (let i = 0; i < g.tn; i++) {

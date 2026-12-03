@@ -5,7 +5,8 @@
 //   land_is_start(C, ST, X, Y)       1 when the world cell (X, Y) is a start
 //   land_host(C, ST, i)              the host cell of the start i into ST.host_x, ST.host_y (made when first asked)
 //   land_hosts_strike(C, ST, X, Y)   1 when the cell is the host of the strike mark guaranteed to a start within one cell of it
-//   land_bare(C, X, Y)               the bare tiles (sand, scree, leaf litter, path, raised land) of a cell's own tiles: where strike marks lie
+//   land_bare(C, X, Y)               the bare tiles (sand, scree, leaf litter, path, raised land) of a cell's own tiles: where strike
+//   marks lie
 // The host of a start: the cell of its 3 x 3 with the most bare ground (the start's own on a tie), found when first asked and kept in the
 // start's own slot. Only a cell the Probe can walk to is named: inside the start's region, reached from the start by steps over open or
 // ramp sides within one cell of it (the walk's own reach, no partner skill).

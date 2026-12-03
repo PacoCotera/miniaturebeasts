@@ -1,6 +1,8 @@
 // The port's hold as the reference's record (rewrite-land-hold-2-3): what land_hold left in the record S, with the words the baker writes
-// (the kinds' words, the sides', the landmarks' names), in the shape and key order the reference's holdOf makes, so the two compare whole.
-//   port_hold_record(E, ref)    the record of the cell last held in E.S; ref the reference's modules (its landmarks' prop and slot tables)
+// (the kinds' words, the sides', the landmarks' names), in the shape and key order the reference's holdOf makes, so the two compare
+// whole.
+//   port_hold_record(E, ref)    the record of the cell last held in E.S; ref the reference's modules (its landmarks' prop and slot
+//   tables)
 import { SIDE_UP, SIDE_DOWN, SIDE_LEFT, SIDE_RIGHT } from '../../src/land/edge.mjs';
 import { LM_WORDS, LM_NAME_WORDS } from '../../src/land/landmarks-k.mjs';
 import { LIFE_KIND_NAMES, LIFE_GROUND_WORDS } from '../../src/land/life-k.mjs';
@@ -100,8 +102,8 @@ export function port_hold_record(E, ref) {
   const ids = [];
   if (S.plan !== null && S.has_content === 1) for (let i = 0; i < S.plan.ns; i++) ids.push(E.C.pl.ST.words[S.plan.id[i]]);
   const out = { inner: { x: 1, y: 1, w: 24, h: 28 }, names: [], openings: openings(S), finds: [], spawns: [], landmarks: [], signs: [],
-    traces: [], strikes: [], pieces: [], setProps: [], shelter: [], stamps: [], soft: { wade: pairs(S.soft.wade_x, S.soft.wade_y, S.soft.nwade),
-      scree: [] } };
+    traces: [], strikes: [], pieces: [], setProps: [], shelter: [], stamps: [],
+    soft: { wade: pairs(S.soft.wade_x, S.soft.wade_y, S.soft.nwade), scree: [] } };
   for (let i = 0; i < S.soft.nscree; i++) {
     out.soft.scree.push({ side: SIDE_WORD[S.soft.sc_side[i]], ei: S.soft.sc_ei[i], s: S.soft.sc_s[i] });
   }
@@ -109,7 +111,8 @@ export function port_hold_record(E, ref) {
   out.names = [S.name_lm >= 0 ? LM_NAME_WORDS[S.name_lm][S.name_i] : LIFE_GROUND_WORDS[S.name_i]];
   Object.assign(out, content_lists(S, ids), { stamps: stamps(S, ids), finds: finds(S, F, ids), signs: signs(S, F) });
   for (let i = 0; i < F.nspawn; i++) {
-    out.spawns.push({ x: F.sp_x[i], y: F.sp_y[i], w: F.sp_w[i], h: F.sp_h[i], species: [LIFE_KIND_NAMES[F.sp_kind[i]]], count: F.sp_count[i] });
+    const species = [LIFE_KIND_NAMES[F.sp_kind[i]]];
+    out.spawns.push({ x: F.sp_x[i], y: F.sp_y[i], w: F.sp_w[i], h: F.sp_h[i], species, count: F.sp_count[i] });
   }
   if (F.nlm === 1) {
     const kind = LM_WORDS[F.lm_kind];

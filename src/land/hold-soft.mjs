@@ -1,13 +1,15 @@
-// Soft ground (reference gen7/hold.mjs:295-351, 353-363: softOf, wadeTiles, screeSite; tuliko-soft-7-1): the tiles the Tuliko crosses, laid
-// on the ground the place already draws where the region's soft ground (edge.mjs soft_ground) names the cell or an edge.
-//   land_soft_new()      the record SF, made once: each region's soft ground (made for a seed when first asked) and the work of the two crossings
+// Soft ground (reference gen7/hold.mjs:295-351, 353-363: softOf, wadeTiles, screeSite; tuliko-soft-7-1): the tiles the Tuliko crosses,
+// laid on the ground the place already draws where the region's soft ground (edge.mjs soft_ground) names the cell or an edge.
+//   land_soft_new()      the record SF, made once: each region's soft ground (made for a seed when first asked) and the work of the two
+//   crossings
 //   land_soft(S)         the cell's soft ground into S.soft: nwade with wade_x, wade_y (IR tiles); nscree with sc_side, sc_ei, sc_s
-// A wade cell is water with land on its west and east: a two-row crossing at the narrowest stretch of water (6 tiles or so) between ground
-// the west way in leads to and ground the east way in leads to becomes mud (the layout lays it). A scree edge is crossed by two tiles side
-// by side along the border, the same pair from either cell (chosen from both cells' tiles and the edge's number): in each cell the crossing
-// runs from the border inwards over the steep rock (lip and face tiles, which block) to the first ground that walks. A pair qualifies when,
-// in both cells, both its lines meet walking ground within SCREE_RUN tiles and the steep rock holds at least one tile somewhere. sc_s is the
-// pair's first line (the column, or the row on a west or east side) in IR tiles; the layout's two tiles are sc_s and sc_s + 1.
+// A wade cell is water with land on its west and east: a two-row crossing at the narrowest stretch of water (6 tiles or so) between
+// ground the west way in leads to and ground the east way in leads to becomes mud (the layout lays it). A scree edge is crossed by two
+// tiles side by side along the border, the same pair from either cell (chosen from both cells' tiles and the edge's number): in each cell
+// the crossing runs from the border inwards over the steep rock (lip and face tiles, which block) to the first ground that walks. A pair
+// qualifies when, in both cells, both its lines meet walking ground within SCREE_RUN tiles and the steep rock holds at least one tile
+// somewhere. sc_s is the pair's first line (the column, or the row on a west or east side) in IR tiles; the layout's two tiles are sc_s
+// and sc_s + 1.
 import { dice_start, dice_str, dice_int, dice_end } from '../rules/dice.mjs';
 import { CW, CH } from './levels-k.mjs';
 import { ATLAS } from './realm-k.mjs';
@@ -77,7 +79,8 @@ function open_at(S, x, y) {
   return in_own(x, y) && cell_walks(S, x, y) === 1 && cell_lip(S, x, y) === 0;
 }
 
-// The tiles the way ins of one side lead to: a flood (depth first, as the reference's stack) from the open tiles of each run's border column.
+// The tiles the way ins of one side lead to: a flood (depth first, as the reference's stack) from the open tiles of each run's border
+// column.
 function flood_side(S, SF, side, mask) {
   mask.fill(0);
   let top = 0;
@@ -119,8 +122,8 @@ function beside(mask, x, y) {
   return false;
 }
 
-// The water tiles by ground the west way in leads to, then outwards over water (breadth first) to the first tile by ground the east way in
-// leads to (east first on ties, so a straight crossing wins); answers its index, or -1.
+// The water tiles by ground the west way in leads to, then outwards over water (breadth first) to the first tile by ground the east way
+// in leads to (east first on ties, so a straight crossing wins); answers its index, or -1.
 function crossing_goal(S, SF) {
   let tail = 0;
   SF.prev.fill(UNSET);
@@ -214,8 +217,8 @@ function pair_key(seed, ei, j) {
   return dice_end(dice_int(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), 'gen7'), 'scree'), ei), j));
 }
 
-// The way ups as the objects the cliff rules read, in the cell's own tile frame: from the list L, less (x0, y0) (the cell's first tile when
-// L is in world tiles, 0 when it is in the frame already).
+// The way ups as the objects the cliff rules read, in the cell's own tile frame: from the list L, less (x0, y0) (the cell's first tile
+// when L is in world tiles, 0 when it is in the frame already).
 function wayups_fill(W, L, x0, y0) {
   W.list.length = 0;
   for (let i = 0; i < L.n; i++) {

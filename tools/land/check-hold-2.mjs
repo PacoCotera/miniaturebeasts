@@ -1,13 +1,14 @@
-// The land checker of the life of the regions, the starts and what a cell holds (docs/land-maker-port.md, rule 7; job rewrite-land-hold-2-3):
-// src/land/life*.mjs and hold*.mjs against the reference's genLife5 (logic/world.mjs), regionKinds (logic/regions.mjs), and gen7/hold.mjs
-// (lifeOf, startsOf, hostOf, isStartCell, holdOf).
+// The land checker of the life of the regions, the starts and what a cell holds (docs/land-maker-port.md, rule 7; job
+// rewrite-land-hold-2-3): src/land/life*.mjs and hold*.mjs against the reference's genLife5 (logic/world.mjs), regionKinds
+// (logic/regions.mjs), and gen7/hold.mjs (lifeOf, startsOf, hostOf, isStartCell, holdOf).
 //   LAND_REF=<private copy> node tools/land/check-hold-2.mjs [--all] [--only=life,starts,hold]
-// The private copy at LAND_REF needs two edits to gen7/hold.mjs (node tools/land/check-hold-2-taps.mjs lays them): a tap at the head of holdOf and
-// the export of lifeOf, startsOf and hostOf. Nothing else of the reference is changed.
+// The private copy at LAND_REF needs two edits to gen7/hold.mjs (node tools/land/check-hold-2-taps.mjs lays them): a tap at the head of
+// holdOf and the export of lifeOf, startsOf and hostOf. Nothing else of the reference is changed.
 // The parts, one line each (code: check-hold-2-<name>.mjs):
 //   life     the kinds of each region, genLife5's creatures and lifeOf's counts for the 25 regions at kind versions 1 and 3
 //   starts   isStartCell for every cell, startsOf, hostOf and the strike mark's host test
-//   hold     holdOf for every land cell of the home region and 40 cells of other regions, and the soft ground's cells, on the reference's own input and
+//   hold     holdOf for every land cell of the home region and 40 cells of other regions, and the soft ground's cells, on the
+//   reference's own input and
 //            on the port's, at kind versions 3 and 1
 // 3 seeds by default; --all: the 48 seeds, four processes side by side, and the line "hold-2: 48 of 48 seeds equal".
 import { spawn } from 'node:child_process';
@@ -83,7 +84,8 @@ async function main() {
   }
   const everyone = process.argv.includes('--all');
   const seeds = seeds_of(everyone, 'hold-2');
-  const groups = everyone ? Array.from({ length: SIDE_BY_SIDE }, (_g, k) => seeds.filter((_s, i) => i % SIDE_BY_SIDE === k)) : seeds.map((s) => [s]);
+  const lane = (k) => seeds.filter((_s, i) => i % SIDE_BY_SIDE === k);
+  const groups = everyone ? Array.from({ length: SIDE_BY_SIDE }, (_g, k) => lane(k)) : seeds.map((s) => [s]);
   const all = merged(await Promise.all(groups.map(child)));
   let code = 0;
   for (const p of parts) code |= await run_module('hold-2 ' + p.name, seeds, (seed) => all.found[p.name][seed]);

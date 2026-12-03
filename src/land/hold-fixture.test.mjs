@@ -1,5 +1,5 @@
-// The shared fixture of the hold's tests: the port's own environment for seed 1 (made once for the tests of a file: about a second), and the
-// hold of a cell on the port's own input (its land cell, the decor's props and reed banks of the window).
+// The shared fixture of the hold's tests: the port's own environment for seed 1 (made once for the tests of a file: about a second),
+// and the hold of a cell on the port's own input (its land cell, the decor's props and reed banks of the window).
 import { land_cell } from './cell.mjs';
 import { decor_props_in, decor_reeds_in } from './decor.mjs';
 import { props_list, banks_list } from './decor-out.mjs';

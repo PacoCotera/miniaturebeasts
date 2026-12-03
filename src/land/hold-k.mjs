@@ -25,7 +25,8 @@ export const TRACE_WORDS = ['outpost', 'beacon'];
 // The tiles of a cell's own: 1 .. CW by 1 .. CH inside the area of CW + 2 by CH + 2 tiles.
 export const CELL_TILES = CW * CH;
 
-// Lists' sizes, with the most the reference can make: a cell holds at most 2 herd pods, 3 moss finds, a pearl, 9 of the count and 2 forced.
+// Lists' sizes, with the most the reference can make: a cell holds at most 2 herd pods, 3 moss finds, a pearl, 9 of the count and 2
+// forced.
 export const FIND_CAP = 24;
 export const SPAWN_CAP = 8;
 export const SIGN_CAP = 6;
@@ -67,8 +68,9 @@ export const SUPPLY_FULL = Float64Array.of(2.7, 1.5, 4.5, 4.5, 2);
 export const PLAN_CAP = 16;
 export const FIND_GUARD = 40;
 
-// The strike marks: marks a land cell on average, by biome code (mixed, woods, fells, marsh, downs, thickets, tallwood, tarns, meres), the
-// share of marks on sand with storm glass, the age a new land's mark starts at, and the bare tiles at which a cell's count stops growing.
+// The strike marks: marks a land cell on average, by biome code (mixed, woods, fells, marsh, downs, thickets, tallwood, tarns, meres),
+// the share of marks on sand with storm glass, the age a new land's mark starts at, and the bare tiles at which a cell's count stops
+// growing.
 export const STRIKE_PER_CELL = 0.28;
 export const STRIKE_BIOME = Float64Array.of(1, 0.45, 1.8, 0.6, 1.1, 0.7, 0.35, 1.8, 0.7);
 export const STRIKE_GLASS_PCT = 12;

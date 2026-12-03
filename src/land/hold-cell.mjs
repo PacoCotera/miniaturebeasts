@@ -5,7 +5,8 @@
 //   cell_tt(S, lx, ly)           the terrain of the tile, thicket beyond the area
 //   cell_walks(S, lx, ly)        1 when the tile walks: walking ground, or a cliff that is not a lip
 //   cell_lip(S, lx, ly)          1 when the tile is a cliff's lip (the decor's answer on the world tile)
-//   cell_props(S)               the props of S.props into S.occ (the tiles they stand on) and the lists S.trees, S.rocks, S.bushes, S.hollow
+//   cell_props(S)               the props of S.props into S.occ (the tiles they stand on) and the lists S.trees, S.rocks, S.bushes,
+//   S.hollow
 //                                (S.hollow: the landmark family: the Hollow Tree) and the pictures S.pics
 //   cell_covered(S, lx, ly)      1 when a prop's picture meets the tile's rectangle, 4 px in from its edge
 //   cell_content(S)              the content of the cell's plan into S.CT; its tiles into S.occ and the walls that are drawn into S.set
@@ -76,7 +77,8 @@ function prop_foot(S, i) {
   }
 }
 
-// The rectangle of the prop i's picture: its foot's pixel less the sprite's anchor, and the sprite's size (a prop with no sprite has none).
+// The rectangle of the prop i's picture: its foot's pixel less the sprite's anchor, and the sprite's size (a prop with no sprite has
+// none).
 function prop_pic(S, i) {
   const k = S.props.kind[i];
   const sp = S.D.R.props;
@@ -147,8 +149,8 @@ function content_none(CT) {
   CT.lm_x = CT.lm_y = -1;
 }
 
-// What the plan's props and pieces take of the cell's tiles: the Split Stone its 3 x 2, a wall rock its tile (a wall takes its tile but adds
-// no pod or stone supply: the set pieces give finds from the place's count, never more supply), a slab its tiles.
+// What the plan's props and pieces take of the cell's tiles: the Split Stone its 3 x 2, a wall rock its tile (a wall takes its tile but
+// adds no pod or stone supply: the set pieces give finds from the place's count, never more supply), a slab its tiles.
 function content_tiles(S) {
   const CT = S.CT;
   for (let i = 0; i < CT.nprop; i++) {
@@ -169,7 +171,8 @@ function split_tiles(S, x, y) {
   for (let k = 0; k < SPLIT_DX.length; k++) occupy(S, x + SPLIT_DX[k], y + SPLIT_DY[k]);
 }
 
-// The walls that are drawn: a wall on or beside a road tile stays taken but is not drawn (so no find, pod or mark moves and only props do).
+// The walls that are drawn: a wall on or beside a road tile stays taken but is not drawn (so no find, pod or mark moves and only props
+// do).
 function content_drawn(S) {
   const CT = S.CT;
   S.set.n = 0;

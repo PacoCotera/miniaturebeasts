@@ -1,17 +1,21 @@
 // The life of a region (reference logic/world.mjs genLife5, logic/regions.mjs regionKinds, gen7/hold.mjs lifeOf): which kinds a region
 // spawns, the creatures of each kind by cell as far as the hold reads them (the kind and the cell of each creature that is not a cave's),
 // and the count of each kind a cell. The tables the kinds are read from are life-k.mjs, copied from the reference.
-//   land_life_kinds(biome, home, v, K)  the kinds a region spawns at the realm's kind version v into K: n, and sp (the kind's place in the
-//                                       kind list), hab (the lands it lives on, a bit mask of land codes), nest (1: it holds the glow cells)
-//   land_life_new()                     the record of one region's creatures, made once: n creatures with sp, c (the cell) and cv (1: in the
-//                                       cave under the cliff); count, the creatures of each kind a cell (cell * LIFE_KINDS_PER_BIOME + the
+//   land_life_kinds(biome, home, v, K)  the kinds a region spawns at the realm's kind version v into K: n, and sp (the kind's place in
+//   the
+//                                       kind list), hab (the lands it lives on, a bit mask of land codes), nest (1: it holds the glow
+//                                       cells)
+//   land_life_new()                     the record of one region's creatures, made once: n creatures with sp, c (the cell) and cv (1:
+//   in the
+//                                       cave under the cliff); count, the creatures of each kind a cell (cell * LIFE_KINDS_PER_BIOME +
+//                                       the
 //                                       kind's index in K), cave ones left out; over (creatures that found no room)
 //   land_life(G, base, K, L)            genLife5: the creatures of the region G, base being hash(seed, 'gen7', 'life', ax, ay), into L
 //   land_lifes_new()                    the record of a realm's 25 regions, made once
 //   land_lifes(W, seed, v, LF)          the kinds and counts of every region of the seed (W: land_realm7's record) at the kind version v,
 //                                       kept for the next call with the same two
-// LF: seed, v, kn (kinds a region), ksp, khab, knest (a region * LIFE_KINDS_PER_BIOME + index), count (a region * NC * LIFE_KINDS_PER_BIOME
-// + cell * LIFE_KINDS_PER_BIOME + index).
+// LF: seed, v, kn (kinds a region), ksp, khab, knest (a region * LIFE_KINDS_PER_BIOME + index), count (a region * NC *
+// LIFE_KINDS_PER_BIOME + cell * LIFE_KINDS_PER_BIOME + index).
 import { dice_start, dice_str, dice_int, dice_end, dice_stream_new, dice_stream_below } from '../rules/dice.mjs';
 import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
@@ -67,8 +71,8 @@ function lives(G, hab, own, c) {
   return own === 0 || ((hab >> G.land[c]) & 1) === 1;
 }
 
-// A kind whose lands have no walkable cell on the reachable part takes every walkable cell: it always has somewhere to live. Answers 1 when
-// the kind keeps to its own lands, else 0.
+// A kind whose lands have no walkable cell on the reachable part takes every walkable cell: it always has somewhere to live. Answers 1
+// when the kind keeps to its own lands, else 0.
 function keeps_own(G, hab) {
   for (let c = 0; c < NC; c++) {
     if (G.comp[c] === 1 && lives(G, hab, 1, c)) return 1;

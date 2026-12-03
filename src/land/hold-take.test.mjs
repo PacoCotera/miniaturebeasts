@@ -10,7 +10,8 @@ test('a find is added with its marks cleared, and past the cap it is counted and
   const S = { over: 0 };
   const i = find_add(S, F, FIND_STONE, 4, 5);
   assert.equal(i, 0);
-  assert.deepEqual([F.find_x[0], F.find_y[0], F.find_kind[0], F.find_herd[0], F.find_hollow[0], F.find_spot[0]], [4, 5, FIND_STONE, -1, -1, -1]);
+  const got = [F.find_x[0], F.find_y[0], F.find_kind[0], F.find_herd[0], F.find_hollow[0], F.find_spot[0]];
+  assert.deepEqual(got, [4, 5, FIND_STONE, -1, -1, -1]);
   F.nfind = FIND_CAP;
   assert.equal(find_add(S, F, FIND_STONE, 1, 1), -1);
   assert.equal(S.over, 1);

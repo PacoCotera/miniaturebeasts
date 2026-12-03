@@ -1,20 +1,22 @@
-// What a cell holds (reference gen7/hold.mjs holdOf and holdOn; scheme sections 4 and 5): its names, ways in, finds, spawn areas, landmark,
-// signs, traces, strike marks, and what its plan adds (pieces, shelter, stamps, soft ground, patches and wall props). Pure: a function of the
-// realm seed and a cell, never of the order cells were made in.
-//   land_hold_new(C, D, LM, LF, CT)   the record S, made once a process: the seed's context C, its decor D, the landmarks' record LM, the life
+// What a cell holds (reference gen7/hold.mjs holdOf and holdOn; scheme sections 4 and 5): its names, ways in, finds, spawn areas,
+// landmark, signs, traces, strike marks, and what its plan adds (pieces, shelter, stamps, soft ground, patches and wall props). Pure: a
+// function of the realm seed and a cell, never of the order cells were made in.
+//   land_hold_new(C, D, LM, LF, CT)   the record S, made once a process: the seed's context C, its decor D, the landmarks' record LM,
+//   the life
 //                                     table LF (life.mjs) and the content record CT (content.mjs); every list S needs, and the output
 //   land_hold(a, S)                   the hold of the cell a names into S; a is the input:
 //        X, Y        the world cell;  v the realm's kind version
 //        x0, y0, w, h, terrain   the cell's area (a land_cell record's, or the same in the reference's own terrain)
 //        way         the cell's way ups in the area's own tiles: { n, x, y, w, h }
-//        props       the props of the window (the decor's list in world tiles, from x0 - 2, y0 to x0 + w + 1, y0 + h + 2): kind, x, y, fam
+//        props       the props of the window (the decor's list in world tiles, from x0 - 2, y0 to x0 + w + 1, y0 + h + 2): kind, x, y,
+//        fam
 //        reeds       the reed banks of the window as rectangles in the area's own tiles: { n, x, y, w, h }
 //        bare        the callback of the strike marks is `land_bare` (hold-starts.mjs), a plain call on the context
-// The output, in S: nname with name_lm (the landmark's kind, -1 for the land's word) and name_i (its name, or the land's code); O (the ways in:
-// openings.mjs); soft (nwade, nscree: hold-soft.mjs); has_content, and when it is 1 CT (the plan's pieces, shelter, stamps are its spots,
-// patches) and set (the walls that are drawn); F (the record of hold-out.mjs of the ground chosen); the inner area is always 1 .. CW by 1 .. CH.
-// The cell holds its finds on one ground (hold-ground.mjs): the biggest part a way in leads to; where that part is too bare to hold two finds (a
-// plain meadow beside a bare ridge), the next part, while a part gives more.
+// The output, in S: nname with name_lm (the landmark's kind, -1 for the land's word) and name_i (its name, or the land's code); O (the
+// ways in: openings.mjs); soft (nwade, nscree: hold-soft.mjs); has_content, and when it is 1 CT (the plan's pieces, shelter, stamps are
+// its spots, patches) and set (the walls that are drawn); F (the record of hold-out.mjs of the ground chosen); the inner area is always 1
+// .. CW by 1 .. CH. The cell holds its finds on one ground (hold-ground.mjs): the biggest part a way in leads to; where that part is too
+// bare to hold two finds (a plain meadow beside a bare ridge), the next part, while a part gives more.
 import { ATLAS, MW, MH } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { CW, CH } from './levels-k.mjs';
