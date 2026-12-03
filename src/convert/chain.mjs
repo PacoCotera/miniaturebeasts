@@ -1,17 +1,24 @@
-// The migration chain: the old save, whatever shape the reference's loader accepted, brought to one shape (a v10 realm with its seen record folded, its carried list and its defaults filled).
-// One function per step, each pure (the input is never changed) and returning a new object; the old save is JSON, so it is copied with structuredClone. Nothing here throws on a bad save:
-// chain_check answers with a code first, and the steps run only on a save it let through.
-// The reference's own steps are ported as they are, with the file they come from: src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs (seenFromOld),
-// src/logic/care.mjs (migrateCarried), index.html (load, worldFields).
-import { MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_NOWORLD } from '../data/save-limits.mjs';
+// The migration chain: the old save, whatever shape the reference's loader accepted, brought to one shape (a v10 realm with its seen record
+// folded, its carried list and its defaults filled). One function per step, each pure (the input is never changed) and returning a new
+// object; the old save is JSON, so it is copied with structuredClone. Nothing here throws on a bad save: chain_check answers with a code
+// first, and the steps run only on a save it let through. The reference's own steps are ported as they are, with the file they come from:
+// src/logic/regions.mjs (migrate8, foldOldSeen, realmStatus), src/logic/seen.mjs (seenFromOld), src/logic/care.mjs (migrateCarried),
+// index.html (load, worldFields).
+import {
+  MAP_CELLS, SAVE_V_PLAY, SAVE_V_FLAT, SAVE_V_RESET_MIN, SAVE_V_RESET_MAX, GEN_PLAYED, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER,
+  SAVE_ERR_RESET, SAVE_ERR_NOWORLD
+} from '../data/save-limits.mjs';
 
 const BIOME_V_NEWEST = 3;              // regions.mjs REALM_BIOME_V
 const GOOD_CLOCK = Date.UTC(2026, 0, 1);   // a time before this is a clock that was never set (regions.mjs)
-const MAP_KEYS = ['seen', 'signs', 'pins', 'cells', 'pods', 'cr', 'svy', 'svyF', 'opened', 'skulls', 'lastStorm', 'lastEntered', 'lastTrail', 'lastPos'];
+const MAP_KEYS = [
+  'seen', 'signs', 'pins', 'cells', 'pods', 'cr', 'svy', 'svyF', 'opened', 'skulls', 'lastStorm', 'lastEntered', 'lastTrail', 'lastPos'
+];
 const OLD_SEEN_KEYS = ['revealed', 'visited', 'called', 'veil'];
 const is_obj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
 
-// What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's (index.html load, reset.mjs resetPlan, regions.mjs realmStatus).
+// What the loader would do with these bytes, as a code: SAVE_OK (the chain can run), or why not. The order is the reference's (index.html
+// load, reset.mjs resetPlan, regions.mjs realmStatus).
 export function chain_check(old) {
   if (!is_obj(old) || typeof old.v !== 'number') return SAVE_ERR_BROKEN;
   if (old.v > SAVE_V_PLAY) return SAVE_ERR_NEWER;
@@ -38,9 +45,12 @@ function chain_check_flat(old) {
   return gen === GEN_PLAYED ? SAVE_OK : SAVE_ERR_NEWER;
 }
 
-// An old save's seen fields (revealed, visited, called, veil, veilPre) in, the seen record out (seen.mjs seenFromOld). Every tile he had seen stays seen, nothing else opens.
+// An old save's seen fields (revealed, visited, called, veil, veilPre) in, the seen record out (seen.mjs seenFromOld). Every tile he had
+// seen stays seen, nothing else opens.
 function seen_from_old(old) {
-  const sn = { f: 1, rev: new Array(MAP_CELLS).fill(0), been: new Array(MAP_CELLS).fill(0), into: new Array(MAP_CELLS).fill(0), walked: {}, tile: {} };
+  const sn = {
+    f: 1, rev: new Array(MAP_CELLS).fill(0), been: new Array(MAP_CELLS).fill(0), into: new Array(MAP_CELLS).fill(0), walked: {}, tile: {}
+  };
   if (Array.isArray(old.revealed)) old.revealed.forEach((v, c) => { if (v) sn.rev[c] = 1; });
   if (Array.isArray(old.visited)) old.visited.forEach((v, c) => { if (v) sn.been[c] = 1; });
   const called = old.called || {};
@@ -62,7 +72,8 @@ function seen_fold_rows(sn, src, is_veil) {
   }
 }
 
-// The old seen fields of a holder (a region's map, or a flat save) folded into its seen record, and dropped from it (regions.mjs foldOldSeen). pre: the object that may hold veilPre.
+// The old seen fields of a holder (a region's map, or a flat save) folded into its seen record, and dropped from it (regions.mjs
+// foldOldSeen). pre: the object that may hold veilPre.
 function seen_fold(holder, pre) {
   if (is_obj(holder.seen) && holder.seen.f === 1) { for (const k of OLD_SEEN_KEYS) delete holder[k]; return; }
   let any = 0;
@@ -93,19 +104,24 @@ export function step_8_to_10(v8, now) {
   const gen = s.gen == null ? 1 : s.gen;
   delete s.gen;
   const began = began_of(s, now);
-  const g1 = { id: 'g1', n: 1, kind: 'home', biome: 'mixed', slot: [2, 2], ev: null, name: null, seed: s.seed, gen: gen, opened: began, openedTurn: 0, turnSeen: s.turn || 0, closes: null, closed: false, exploredN: 0, seenN: 0, map: map };
+  const g1 = {
+    id: 'g1', n: 1, kind: 'home', biome: 'mixed', slot: [2, 2], ev: null, name: null, seed: s.seed, gen: gen, opened: began, openedTurn: 0,
+    turnSeen: s.turn || 0, closes: null, closed: false, exploredN: 0, seenN: 0, map: map
+  };
   return { ...s, v: SAVE_V_PLAY, began: began, here: 'g1', regions: [g1] };
 }
 
-// Step "seen folded": the realm's regions each hold the seen record; the old fields (revealed, visited, called, veil, veilPre) are read once into it. The reference does this at every mount, and
-// its own v10 saves of the owner (his 180) still hold the old fields because the shape changed while v stayed 10.
+// Step "seen folded": the realm's regions each hold the seen record; the old fields (revealed, visited, called, veil, veilPre) are read
+// once into it. The reference does this at every mount, and its own v10 saves of the owner (his 180) still hold the old fields because the
+// shape changed while v stayed 10.
 function step_fold_seen(o) {
   const s = structuredClone(o);
   for (let i = 0; i < s.regions.length; i++) seen_fold(s.regions[i].map, s.regions[i].id === s.here ? s : null);
   return s;
 }
 
-// Step "carried": the one-slot `with` becomes the `carried` list (care.mjs migrateCarried), and the care fields get their defaults (normalizeCare, without the Station's released ids).
+// Step "carried": the one-slot `with` becomes the `carried` list (care.mjs migrateCarried), and the care fields get their defaults
+// (normalizeCare, without the Station's released ids).
 function step_carried(o) {
   const s = structuredClone(o);
   if (!Array.isArray(s.carried)) {
@@ -121,13 +137,18 @@ function step_carried(o) {
   return s;
 }
 
-// The fields a new world has, which a save that lacks one is given (index.html worldFields; the map fields are the region's). A field present is kept as it is, whatever it holds.
+// The fields a new world has, which a save that lacks one is given (index.html worldFields; the map fields are the region's). A field
+// present is kept as it is, whatever it holds.
 function defaults() {
-  return { turn: 0, expN: 1, trips: [], habits: {}, looks: {}, pages: {}, day: { spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null, hab: {} }, known: [], found: [], met: [], firsts: {},
-    tier: 1, deepRead: 0, bay: [], hold: null, walkTurn: -1, probeSeen: 0, retSeen: [], phase: 'setup', ui: {}, exp: null, report: null, totalActions: 0, log: [], hist: [] };
+  return {
+    turn: 0, expN: 1, trips: [], habits: {}, looks: {}, pages: {},
+    day: { spent: 0, camps: 0, pend: { trail: [], storm: [] }, camp: null, hab: {} }, known: [], found: [], met: [], firsts: {},
+    tier: 1, deepRead: 0, bay: [], hold: null, walkTurn: -1, probeSeen: 0, retSeen: [], phase: 'setup', ui: {}, exp: null, report: null,
+      totalActions: 0, log: [], hist: [] };
 }
 
-// Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when it has none (load() does both).
+// Step "defaults filled": every field a new world has and the save lacks, and a nextId counted from the ids the save holds when it has none
+// (load() does both).
 function step_fill(o) {
   const s = structuredClone(o);
   const d = defaults();

@@ -1,5 +1,6 @@
-// The map half of the converter: one region's map (what is seen, the wild creatures, what was changed in a place) written into the record. Each function reads one field group of the old
-// save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
+// The map half of the converter: one region's map (what is seen, the wild creatures, what was changed in a place) written into the record.
+// Each function reads one field group of the old save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An
+// entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
@@ -84,8 +85,9 @@ function token_st(sc, word) {
   return ST_IDLE;
 }
 
-// The creatures standing in the places of the expedition: place, id, kind, tile, and what she is doing (state, timer, hiding, facing, gone). `gone` is the reference's record of a bolt (where she went to
-// and when); it is kept as a flag, the routine makes the rest again. The ways of her habits, ease and cues are step 5's and stay in `dropped`.
+// The creatures standing in the places of the expedition: place, id, kind, tile, and what she is doing (state, timer, hiding, facing,
+// gone). `gone` is the reference's record of a bolt (where she went to and when); it is kept as a flag, the routine makes the rest again.
+// The ways of her habits, ease and cues are step 5's and stay in `dropped`.
 export function map_tokens(sc, rec, toks) {
   const n = scan_len(sc, toks, LIVE_CR_MAX);
   for (let i = 0; i < n; i++) {
@@ -139,8 +141,8 @@ function token_gone(rec, gone) {
   return gone.part === WORD_PARTS[part] ? part : GONE_NONE;
 }
 
-// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old save kept
-// them.
+// Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old
+// save kept them.
 function token_ease(sc, rec, i, t) {
   rec.lc_ease[i] = scan_int(sc, t.ease, 0, EASE_GONE, 0);
   // a bolt that has ended by the save's clock sets her at ease on her first action (backToRoutine)
@@ -164,7 +166,8 @@ function token_hab(sc, rec, i, hb) {
   if (hb.notes && typeof hb.notes === 'object' && Object.keys(hb.notes).length > 0) scan_add(sc, 'exp.live{}.cr[].hb.notes', 1);
 }
 
-// A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are kept; a bush emptied is a feature with `bare` set.
+// A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are
+// kept; a bush emptied is a feature with `bare` set.
 function map_bare_one(sc, rec, cell, id) {
   const m = /^([a-z]+)([0-9]+)$/.exec(id);
   if (!m) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -176,7 +179,8 @@ function map_bare_one(sc, rec, cell, id) {
   rec.bare_count += 1;
 }
 
-// What the player changed in each place: S.cells[place][feature] = { bare, took, ... }. The bushes emptied are kept; the rest of each state is dropped, by field name.
+// What the player changed in each place: S.cells[place][feature] = { bare, took, ... }. The bushes emptied are kept; the rest of each state
+// is dropped, by field name.
 export function map_cells(sc, rec, cells) {
   const places = Object.keys(cells);
   for (let i = 0; i < places.length; i++) {
@@ -186,7 +190,8 @@ export function map_cells(sc, rec, cells) {
     for (let j = 0; j < ids.length; j++) {
       const st = feats[ids[j]];
       if (st && st.bare) map_bare_one(sc, rec, cell, ids[j]);
-      if (piece_id_kind(ids[j]) !== 0) pieces_entry(sc, rec, cell, ids[j], st);   // a stone's, a cup's or a mark's state (convert_pieces.mjs)
+      // a stone's, a cup's or a mark's state (convert_pieces.mjs)
+      if (piece_id_kind(ids[j]) !== 0) pieces_entry(sc, rec, cell, ids[j], st);
       else if (st !== null && typeof st === 'object') scan_keys(sc, 'cells{}{}', st, ['bare']);
     }
   }

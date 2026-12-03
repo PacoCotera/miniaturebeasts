@@ -1,6 +1,7 @@
-// The old save's weather into the record (format 7): the band (exp.storm), the bank (exp.fog), whether the expedition had a storm and the trip's flag, the cells marked for the turn (exp.stormCells and
-// day.pend.storm, one list of cells: the world turn reads both and spends both), and the cell the last expedition ended on (the map's lastPos, the reference's ui.lastPos).
-// The reference's constants are the rewrite's (data/weather.mjs): a band of another speed or width, or a bank of another radius, goes to the left-out list. Pure; no throw.
+// The old save's weather into the record (format 7): the band (exp.storm), the bank (exp.fog), whether the expedition had a storm and the
+// trip's flag, the cells marked for the turn (exp.stormCells and day.pend.storm, one list of cells: the world turn reads both and spends
+// both), and the cell the last expedition ended on (the map's lastPos, the reference's ui.lastPos). The reference's constants are the
+// rewrite's (data/weather.mjs): a band of another speed or width, or a bank of another radius, goes to the left-out list. Pure; no throw.
 import { MAP_CELLS, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { BAND_W, BAND_SPEED, BANK_RADIUS, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY } from '../data/weather.mjs';
 import { scan_int, scan_add, scan_fail, scan_keys } from './scan.mjs';
@@ -69,7 +70,8 @@ function kept_cell(sc, rec, v) {
 
 // The marks of the expedition's flashes and the day's pending list of them.
 function conv_marks(sc, rec, ex, day) {
-  if (ex && is_obj(ex.stormCells)) for (const k of Object.keys(ex.stormCells)) mark_cell(sc, rec, k, 'exp.stormCells (a key that is not a cell)');
+  if (ex && is_obj(ex.stormCells))
+    for (const k of Object.keys(ex.stormCells)) mark_cell(sc, rec, k, 'exp.stormCells (a key that is not a cell)');
   else if (ex && ex.stormCells !== undefined && ex.stormCells !== null) scan_fail(sc, SAVE_ERR_FIELD);
   const pend = day && is_obj(day.pend) ? day.pend : null;
   if (pend && Array.isArray(pend.storm)) for (const c of pend.storm) kept_cell(sc, rec, c);

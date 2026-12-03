@@ -9,11 +9,14 @@
 
 const ON_PURPOSE = 0;
 
-// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case, in
-// a crate).
+// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case,
+// in a crate).
 const POD_LEFT = [
   ['nm', ON_PURPOSE, 'her name: made again from her id'],
-  ['bur', ON_PURPOSE, 'the dug-up flag of a pod in a crate: the pods lying in a place and in the case carry it (format 10), a crate\'s does not'],
+  [
+    'bur', ON_PURPOSE,
+    'the dug-up flag of a pod in a crate: the pods lying in a place and in the case carry it (format 10), a crate\'s does not'
+  ],
   ['dv', ON_PURPOSE, 'the genome version: always POD_DV'],
   ['species', 5, 'a pod\'s species record beyond its number: step 5'],
   ['shed', 9, 'a returned pod\'s mibi number: the dock\'s own tables keep it'],
@@ -82,12 +85,18 @@ export const DROPPED = [
   ['wid', ON_PURPOSE, 'the world id that ties the save to the Station: the dock adapter makes it again from the seed (station_wid)'],
   ['st', ON_PURPOSE, 'the Station\'s part of the shared save: it stays the Station\'s; the adapter reads it at each dock'],
   ['resetFrom', ON_PURPOSE, 'which version a reset came from'],
-  ['hold', ON_PURPOSE, 'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'],
+  [
+    'hold', ON_PURPOSE,
+    'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'
+  ],
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
   ['veilPre', ON_PURPOSE, 'folded into the seen rows by the chain'],
 
   // The creatures' own record and their ways (step 5), and what the player learned about each kind.
-  ['habits', 5, 'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'],
+  [
+    'habits', 5,
+    'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'
+  ],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
   ['book[] (a row the Log has no words for)', 5,
     'a Log row of a kind with no words yet (a habit, near, a find), of no known place or part, or a prints row of no time the game knows'],
@@ -98,14 +107,28 @@ export const DROPPED = [
   ['book[].item', ON_PURPOSE, 'what a find was: only a find row holds it, and those rows are dropped'],
   ['pages{} (an id past the rewrite\'s table)', 5, 'a page of a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
   ['pages{}.met (a part or place the game has no word for)', 5, 'when and where she was met, in a part of day or a place with no word'],
-  ...PAGE_KEEPS.map((k) => ['pages{}.' + k + ' (a haunt kind with no word)', 5, 'where she keeps at that part of day, in a haunt with no word']),
-  ['pages{}.bed', 4, 'the tile of her bed once seen: the map\'s layers step reads it (map step 3L); her page says her bed from where she keeps'],
-  ['seenAt{} (an id or a place the rewrite has no room for)', 5, 'a last sighting of a creature, or in a place, with no room in the rewrite'],
+  ...PAGE_KEEPS.map(
+    (k) => ['pages{}.' + k + ' (a haunt kind with no word)', 5, 'where she keeps at that part of day, in a haunt with no word']
+  ),
+  [
+    'pages{}.bed', 4,
+    'the tile of her bed once seen: the map\'s layers step reads it (map step 3L); her page says her bed from where she keeps'
+  ],
+  [
+    'seenAt{} (an id or a place the rewrite has no room for)', 5,
+    'a last sighting of a creature, or in a place, with no room in the rewrite'
+  ],
   ['seenAt{}.x', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
   ['seenAt{}.y', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
   ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
-  ['named{} (more than the rewrite names)', 6, 'the names he gave past the rewrite\'s room for MET_MAX (data/night.mjs): the first ones met are kept, in the order met'],
-  ['named{} (an id past the rewrite\'s table)', 6, 'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
+  [
+    'named{} (more than the rewrite names)', 6,
+    'the names he gave past the rewrite\'s room for MET_MAX (data/night.mjs): the first ones met are kept, in the order met'
+  ],
+  [
+    'named{} (an id past the rewrite\'s table)', 6,
+    'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'
+  ],
   ['follow', 5, 'which creature follows him: step 5'],
   ['mibis[].from', ON_PURPOSE, 'where a mibi came from: the Station\'s own row keeps it and the adapter reads it at each dock (mibi_from)'],
   ['mibis[].mem', 6, 'a mibi\'s memory: step 6'],
@@ -136,7 +159,10 @@ export const DROPPED = [
   // a skull on a place of the map is carried (convert_strike.mjs conv_skulls)
   ['regions[].map.skulls (a skull under a cave)', 12, 'caves are left out of the first version'],
   ['exp.callsAt{} (a key that is not a place cell)', ON_PURPOSE, 'no place of the map to go to: the reference counts no Call in a cave'],
-  ['seen.tile{} (a key that is not a place cell)', 12, 'a tile row set of a place that is not a cell of the map (caves): left out of the first version'],
+  [
+    'seen.tile{} (a key that is not a place cell)', 12,
+    'a tile row set of a place that is not a cell of the map (caves): left out of the first version'
+  ],
   ['seen.walked{} (a key that is not a place cell)', 12, 'a cave\'s explored flag: caves are left out of the first version'],
   ['cells{} (a key that is not a place cell)', 12, 'a cave\'s feature states: caves are left out of the first version'],
   ['cells{}{}.sn', 4, 'a place feature\'s state: step 4'],
@@ -179,7 +205,10 @@ export const DROPPED = [
   ['exp.live{}.cr[].fl', 5, 'a creature\'s flags: step 5'],
   ['exp.live{}.cr[].go', 5, 'a creature\'s goal: step 5'],  ['exp.live{}.cr[].grab', 5, 'a creature grabbed: step 5'],
   ['exp.live{}.cr[].held', 5, 'a creature held: step 5'],
-  ['exp.live{}.cr[].ind', 5, 'a creature\'s individual traits but the tiles of her four haunts (carried): her doings and name are made again, her routine\'s target too: step 5'],
+  [
+    'exp.live{}.cr[].ind', 5,
+    'a creature\'s individual traits but the tiles of her four haunts (carried): her doings and name are made again, her routine\'s target too: step 5'
+  ],
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
   ['exp.live{}.cr[].ready', 5, 'a creature ready: step 5'],
@@ -202,12 +231,24 @@ export const DROPPED = [
   ['resetSeen', ON_PURPOSE, 'the release-reset notice was shown: screen state'],
 
   // What is left of the pods, samples, crates and trips the converter keeps (convert/convert_hold.mjs).
-  ['regions[].map.pods (no tile to lie on yet)', 4, 'a returned pod that waits for its first visit to the place (x -1): the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'],
+  [
+    'regions[].map.pods (no tile to lie on yet)', 4,
+    'a returned pod that waits for its first visit to the place (x -1): the rewrite keeps it in the dock\'s own list once the Station returns it, and the old save\'s waiting one is not carried'
+  ],
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],
-  ['pods[].loika (not an id of the rewrite\'s table)', 6, 'her pod of a Loika past the rewrite\'s table of ID_MAX (data/night.mjs): kept as an ordinary pod'],
-  ['pods[].how (a way the rewrite has no code for)', 9, 'a pod that came a way other than the ground, a slab or the night (a returned pod\'s shed): kept as lying on the ground'],
-  ['trips (the oldest, past the ones the record waits with)', ON_PURPOSE, 'the Station keeps the last 40 trips itself; the record waits with the last TRIP_MAX, as dock_trip_put drops the oldest'],
+  [
+    'pods[].loika (not an id of the rewrite\'s table)', 6,
+    'her pod of a Loika past the rewrite\'s table of ID_MAX (data/night.mjs): kept as an ordinary pod'
+  ],
+  [
+    'pods[].how (a way the rewrite has no code for)', 9,
+    'a pod that came a way other than the ground, a slab or the night (a returned pod\'s shed): kept as lying on the ground'
+  ],
+  [
+    'trips (the oldest, past the ones the record waits with)', ON_PURPOSE,
+    'the Station keeps the last 40 trips itself; the record waits with the last TRIP_MAX, as dock_trip_put drops the oldest'
+  ],
   ['bay[].at', ON_PURPOSE, 'the real time of the dock: the adapter writes the time of its own dock'],
   ['bay[].lines', ON_PURPOSE, 'the lines a crate says on the Station\'s screen: sentences for display'],
   ...pod_rows('regions[].map.pods[]'),

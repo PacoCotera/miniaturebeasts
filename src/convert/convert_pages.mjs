@@ -38,8 +38,8 @@ function cell_of(v) {
   return Number.isInteger(n) && n >= 0 && n < MAP_CELLS ? n : -1;
 }
 
-// { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag is no word of
-// the game's.
+// { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag is no word
+// of the game's.
 function when_where(sc, r) {
   const part = WORD_PARTS.indexOf(r.part);
   const land = WORD_LAND_NAME.indexOf(r.place);

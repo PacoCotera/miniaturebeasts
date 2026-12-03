@@ -1,11 +1,16 @@
-// The hold half of the converter (rewrite-d1-pods-1): what the old save carries of pods, samples, crates and trips, written into the record. Each function reads one field group, writes fixed fields
-// and accounts for what it leaves (scan.mjs). The record holds a pod as the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
+// The hold half of the converter (rewrite-d1-pods-1): what the old save carries of pods, samples, crates and trips, written into the
+// record. Each function reads one field group, writes fixed fields and accounts for what it leaves (scan.mjs). The record holds a pod as
+// the rewrite names it (data/pod-id.mjs: kind and two numbers); the old save spells it as text, parsed here.
 //  - a pod lying in a place (regions[].map.pods with a tile) is a row of the place's part, hidden (`h`) and buried (`bur`) as the old save has it; a pod with no tile yet (x -1: a returned pod waiting for its first visit) is dropped, counted;
 //  - the pods and samples in the case are exp.cargo's, or the hold the old save keeps between expeditions (`hold`) when no expedition is under way;
 //  - the Bay's crates are `bay`: each its supplies, pods, samples, species met and the world's events; a crate's end of the day (`trip`) is the suffix of its id;
 //  - the trips are the last TRIP_MAX of `trips`: the same rule as the trip a game makes (state/dock.mjs dock_trip_put drops the oldest when the list is full).
-// An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as store/save/migrate.mjs does (the rule is written there) for a pod of unknown origin.
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, HOW_GROUND, HOW_SLAB, IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, GS_NONE } from '../data/hold.mjs';
+// An id that none of the five spellings fits takes the next count of the realm as a pod laid back on the ground, as store/save/migrate.mjs
+// does (the rule is written there) for a pod of unknown origin.
+import {
+  POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, HOW_GROUND, HOW_SLAB, IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED,
+  GS_NONE
+} from '../data/hold.mjs';
 import { HOW_NIGHT, NO_LOIKA, ID_MAX } from '../data/night.mjs';
 import { BAY, WEV_MAX, WEV_NAME } from '../data/cargo.mjs';
 import { TRIP_MAX } from '../data/dock.mjs';
@@ -27,7 +32,10 @@ const POD_TAKEN = ['id', 'sp', 'g', 'how', 'gs', 'k', 'got', 'loika', 'bx', 'by'
 const SAMPLE_TAKEN = ['id', 'lo', 'item'];
 
 // One pod's columns, read from the old row and held until a writer puts them where they belong; one sample's the same.
-const row = { sp: 0, idk: 0, ida: 0, idb: 0, gs: 0, cell: NO_CELL, name: 0, part: GOT_NONE, land: GOT_NONE, ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0, bur: 0 };
+const row = {
+  sp: 0, idk: 0, ida: 0, idb: 0, gs: 0, cell: NO_CELL, name: 0, part: GOT_NONE, land: GOT_NONE, ground: 0, how: 0, day: 0, loika: NO_LOIKA,
+  bx: 0, by: 0, bur: 0
+};
 const smp = { item: 0, from: 0, id: 0 };
 
 // The cell a pod's `k` names, or NO_CELL for a cave's key (counted).
@@ -62,7 +70,8 @@ function pod_loika(sc, v) {
   return NO_LOIKA;
 }
 
-// The old pod row `p` into `row`; false when it is not a pod. `day` is the expedition it was taken on when the row says none (the case's own, the crate's number).
+// The old pod row `p` into `row`; false when it is not a pod. `day` is the expedition it was taken on when the row says none (the case's
+// own, the crate's number).
 function pod_read(sc, rec, p, day) {
   const ground = p && typeof p === 'object' ? WORD_GROUND.indexOf(p.g) : -1;
   if (ground < 0 || typeof p.id !== 'string') { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
@@ -110,7 +119,8 @@ function world_put(rec, cell, x, y, out, hid) {
   rec.pl_pod_loika[at] = row.loika;
   rec.pl_pod_bx[at] = row.bx;
   rec.pl_pod_by[at] = row.by;
-  rec.pl_pod_night[at] = row.loika === NO_LOIKA ? 0 : rec.exp_nights;   // her pod closed in the night the save was written at: it opens at the next first light
+  // her pod closed in the night the save was written at: it opens at the next first light
+  rec.pl_pod_night[at] = row.loika === NO_LOIKA ? 0 : rec.exp_nights;
   rec.pl_pod_sp[at] = row.sp;
   rec.pl_pod_idk[at] = row.idk;
   rec.pl_pod_ida[at] = row.ida;
@@ -158,7 +168,8 @@ function case_pod(rec, i) {
   rec.hold_pod_bur[i] = row.bur;
 }
 
-// The case's pods and samples: `cg` is exp.cargo, or the hold an old save keeps between expeditions; `prefix` its path for the account of what is left. The pods' day is the expedition's number.
+// The case's pods and samples: `cg` is exp.cargo, or the hold an old save keeps between expeditions; `prefix` its path for the account of
+// what is left. The pods' day is the expedition's number.
 export function conv_case(sc, rec, cg, prefix) {
   const pods = cg.pods || [];
   const np = scan_len(sc, pods, POD_MAX);
@@ -220,7 +231,8 @@ function crate_stock(sc, rec, c, i) {
   rec.bay_sample_n[i] = ns;
 }
 
-// The world's events of the crate: [name, a kind of land or null, who or null, a count]. A kind the rewrite has no name for, or a land it has none for, is a field of the wrong kind.
+// The world's events of the crate: [name, a kind of land or null, who or null, a count]. A kind the rewrite has no name for, or a land it
+// has none for, is a field of the wrong kind.
 function crate_events(sc, rec, world, i) {
   const ev = world && Array.isArray(world.ev) ? world.ev : [];
   const n = scan_len(sc, ev, WEV_MAX);

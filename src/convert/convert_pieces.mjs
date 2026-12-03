@@ -1,6 +1,8 @@
-// The old save's stones, dew cups, strike marks, tufts and warm stones into the record (format 9). The reference keeps a feature's state in S.cells[place][id] (a stone `k3`: ch, wt, ws, wseen; a cup `u2`: full,
-// at; a strike mark `m0` of the layout: took, read; a fresh one `sf12`: x, y, born, fresh, took, read), the stones warm this turn in exp.warm ("<place>:<id>") and the tufts of a place in exp.live[place].tf
-// ({ id, x, y }, the id from the fruit's). Pure; no throw: what does not fit comes back as an error code or a dropped name through the scan.
+// The old save's stones, dew cups, strike marks, tufts and warm stones into the record (format 9). The reference keeps a feature's state in
+// S.cells[place][id] (a stone `k3`: ch, wt, ws, wseen; a cup `u2`: full, at; a strike mark `m0` of the layout: took, read; a fresh one
+// `sf12`: x, y, born, fresh, took, read), the stones warm this turn in exp.warm ("<place>:<id>") and the tufts of a place in
+// exp.live[place].tf ({ id, x, y }, the id from the fruit's). Pure; no throw: what does not fit comes back as an error code or a dropped
+// name through the scan.
 import { MAP_CELLS, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PK_STONE, PK_CUP, PK_MARK, PK_FRESH, PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../data/pieces.mjs';
 import { scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems } from './scan.mjs';
@@ -8,7 +10,8 @@ import { scan_int, scan_add, scan_fail, scan_len, scan_keys, scan_elems } from '
 const I32_MAX = 2147483647;
 const PIECE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took', 'read', 'x', 'y', 'born', 'fresh'];
 
-// The kind code of a feature's id, or 0 when the id is not a stone's, a cup's or a mark's. A fresh mark is `sf` and a number; a slab `s` and a number is not one of these.
+// The kind code of a feature's id, or 0 when the id is not a stone's, a cup's or a mark's. A fresh mark is `sf` and a number; a slab `s`
+// and a number is not one of these.
 export function piece_id_kind(id) {
   const m = /^(k|u|m|sf)([0-9]+)$/.exec(id);
   if (!m) return 0;
@@ -20,7 +23,8 @@ function turn_of(sc, v) {
 }
 
 function has_state(st) {
-  return st.ch !== undefined || st.wt !== undefined || st.ws !== undefined || st.wseen !== undefined || st.full !== undefined || st.at !== undefined || st.took !== undefined || (st.read !== undefined && st.read !== null);
+  return st.ch !== undefined || st.wt !== undefined || st.ws !== undefined || st.wseen !== undefined || st.full !== undefined ||
+    st.at !== undefined || st.took !== undefined || (st.read !== undefined && st.read !== null);
 }
 
 function fresh_one(sc, rec, cell, st) {

@@ -1,7 +1,8 @@
-// The converter: the old save (parsed JSON, any version the reference's loader accepts, plus v8) to the rewrite's save record, and the list of every old field it did not carry.
-// Pure: no storage, no clock (`now` is handed in), no throw. The answer is { err, record, dropped }: err is a SAVE_* code, record is null unless it is SAVE_OK, and dropped is a list of
-// { field, count, step, why, listed } (scan.mjs): each field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and never
-// written back in the old shape (plan part (a)).
+// The converter: the old save (parsed JSON, any version the reference's loader accepts, plus v8) to the rewrite's save record, and the list
+// of every old field it did not carry. Pure: no storage, no clock (`now` is handed in), no throw. The answer is { err, record, dropped }:
+// err is a SAVE_* code, record is null unless it is SAVE_OK, and dropped is a list of { field, count, step, why, listed } (scan.mjs): each
+// field the record has no place for yet, with how many values it held and the plan step that will take it. The old save is read once and
+// never written back in the old shape (plan part (a)).
 import {
   SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_FIELD, MAP_CELLS, KNOWN_MAX, FOUND_MAX, MIBI_MAX, CARRY_MAX, REACH_MAX, FRUIT_MAX, CALLS_MAX,
   AFOOT_YES, AFOOT_NO, CARRY_NONE, CARRY_FRUIT, FACE_UP, FACE_DOWN, FACE_LEFT, FACE_RIGHT,
@@ -24,8 +25,11 @@ const U32 = 4294967295;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
-const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen', 'retSeen', 'carryRefused', 'book', 'pages', 'seenAt'];
+const TAKEN_TOP = [
+  'v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn',
+  'probeSeen', 'carrySeen', 'lead',
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen',
+    'retSeen', 'carryRefused', 'book', 'pages', 'seenAt'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -48,7 +52,8 @@ function conv_realm(sc, rec, s) {
     rec.day_spent = scan_int(sc, s.day.spent, 0, I32_MAX, 0);
     rec.day_camps = scan_int(sc, s.day.camps, 0, I32_MAX, 0);
     conv_day_hab(sc, rec, s.day.hab);
-    scan_keys(sc, 'day', s.day, ['spent', 'camps', 'pend', 'hab']);   // pend: its storm cells are conv_weather's, the rest of it is counted there
+    // pend: its storm cells are conv_weather's, the rest of it is counted there
+    scan_keys(sc, 'day', s.day, ['spent', 'camps', 'pend', 'hab']);
   }
 }
 
@@ -70,7 +75,8 @@ function conv_calls(sc, rec, calls) {
   }
 }
 
-// The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked); a second region is dropped, counted.
+// The one region: its generator, its place in the atlas, its map. Region 1 keeps the realm's seed (checked); a second region
+// is dropped, counted.
 function conv_region(sc, rec, s) {
   const R = s.regions[0];
   if (R.seed !== s.seed) scan_fail(sc, SAVE_ERR_BROKEN);
@@ -90,7 +96,8 @@ function conv_region(sc, rec, s) {
   scan_keys(sc, 'regions[].map', m, ['seen', 'cr', 'cells', 'pods', 'lastPos', 'skulls', 'lastEntered']);
 }
 
-// Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or a name past its room, is counted as dropped.
+// Step 6 keeps who has been met and named: the ids in the order met (`metIds`), then any other named id. An id past the rewrite's table, or
+// a name past its room, is counted as dropped.
 function conv_named(sc, rec, s) {
   const named = s.named && typeof s.named === 'object' && !Array.isArray(s.named) ? s.named : {};
   const order = Array.isArray(s.metIds) ? s.metIds.map(String) : [];
@@ -139,7 +146,8 @@ function conv_mibis(sc, rec, s) {
 
 const FACES = { up: FACE_UP, down: FACE_DOWN, left: FACE_LEFT, right: FACE_RIGHT };
 
-// The creatures standing in the places of the expedition, and the fruit on the ground: place, id, kind, tile. The rest of a token is step 5's.
+// The creatures standing in the places of the expedition, and the fruit on the ground: place, id, kind, tile. The rest of a token
+// is step 5's.
 function conv_live(sc, rec, live) {
   const keys = Object.keys(live);
   const toks = [];
@@ -182,7 +190,8 @@ function conv_cells(sc, rec, ex) {
   for (let i = 0; i < entered; i++) rec.pl_exp_in[scan_int(sc, ex.entered[i], 0, MAP_CELLS - 1, 0)] = 1;
 }
 
-// The expedition under way: where he stands and faces, what he holds, the light's Shield. exp_cell is the place he is in: patch.key when he is afoot, else the map's pos.
+// The expedition under way: where he stands and faces, what he holds, the light's Shield. exp_cell is the place he is in: patch.key when he
+// is afoot, else the map's pos.
 function conv_exp(sc, rec, s) {
   const ex = s.exp;
   if (ex === null || ex === undefined) { rec.afoot = AFOOT_NO; return; }
@@ -219,12 +228,20 @@ function conv_exp_more(sc, rec, ex, p) {
   conv_live(sc, rec, ex.live || {});
   pieces_warm(sc, rec, ex.warm);
   conv_case(sc, rec, cg, 'exp.cargo');
-  scan_keys(sc, 'exp', ex, ['callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n', 'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark', 'darkRep', 'met']);
+  scan_keys(
+    sc, 'exp', ex,
+    [
+      'callsAt', 'pos', 'start', 'actions', 'range', 'hold', 'shield', 'smax', 'carry', 'patch', 'cargo', 'reach', 'entered', 'live', 'n',
+      'nights', 'storm', 'fog', 'hadStorm', 'tripStorm', 'stormCells', 'warm', 'stray', 'mstrike', 'passWarned', 'hitAt', 'stats', 'dark',
+      'darkRep', 'met'
+    ]
+  );
   scan_keys(sc, 'exp.cargo', cg, ['d', 'e', 's', 'pods', 'samples']);
   if (p) scan_keys(sc, 'exp.patch', p, ['x', 'y', 'dir']);
 }
 
-// The hold an old save keeps between expeditions (a full Bay leaves the finds in it): supplies, pods and samples as an expedition's cargo is. Only when none is under way: an expedition's cargo is the hold.
+// The hold an old save keeps between expeditions (a full Bay leaves the finds in it): supplies, pods and samples as an expedition's cargo
+// is. Only when none is under way: an expedition's cargo is the hold.
 function conv_hold(sc, rec, h) {
   if (h === null || h === undefined) return;
   if (typeof h !== 'object' || Array.isArray(h)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -244,7 +261,8 @@ function conv_stock(sc, rec, s) {
   else if (s.hold) scan_add(sc, 'hold', 1);
 }
 
-// The whole conversion: the chain first (a code when the loader would not play the bytes), then each part of the record. now: the date handed in, used only by the v8 step.
+// The whole conversion: the chain first (a code when the loader would not play the bytes), then each part of the record. now: the date
+// handed in, used only by the v8 step.
 export function save_convert(old, now) {
   const run = chain_run(old, now);
   if (run.err !== SAVE_OK) return { err: run.err, record: null, dropped: [] };
