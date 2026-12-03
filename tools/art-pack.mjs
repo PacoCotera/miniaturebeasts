@@ -73,8 +73,9 @@ function walk_entries() {
 
 function creature_entries() {
   const r = json('creature-art.json');
-  const out = r.loika.frames.map((f) => pic(r.loika.w, r.loika.h, f));
-  out.push(table(r.tables.dusk), table(r.tables.night), table(r.palette_extra.map((e) => e.index)), table(r.palette_extra.map((e) => e.colour), 4), table([r.loika.top]));
+  const out = [table(r.rows.flatMap((k) => [k.first, k.frames, k.mini, k.hop]), 1)];
+  out.push(...r.frames.pics.map((f) => pic(r.frames.w, r.frames.h, f)), ...r.minis.pics.map((f) => pic(r.minis.w, r.minis.h, f)));
+  out.push(table(r.tables.dusk), table(r.tables.night), table(r.palette_extra.map((e) => e.index)), table(r.palette_extra.map((e) => e.colour), 4), table([r.loika_top]));
   return out;
 }
 
