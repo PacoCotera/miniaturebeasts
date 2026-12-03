@@ -30,6 +30,7 @@ export function walkart_load(rec) {
   out.art = {
     palette, pawn, bush_full: Uint8Array.from(b.full), bush_bare: Uint8Array.from(b.bare), bush_full_m: Uint8Array.from(b.full_m), bush_bare_m: Uint8Array.from(b.bare_m),
     bush_mirror: Uint8Array.from(rec.bush_mirror), fruit: Uint8Array.from(rec.fruit.pixels),
+    loika: null, loika_dusk: null, loika_night: null,   // the wild Loikas' pictures come from baked/creature-art.json (main-load.mjs puts them here)
   };
   return out;
 }

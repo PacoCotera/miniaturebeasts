@@ -15,7 +15,7 @@ import { expedition_status } from './rules/expedition.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
-import { mapfile_place } from './store/mapfile.mjs';
+import { loaded_new, scene_new } from './main-scene.mjs';
 import { map_size, map_line_show } from './ui/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
@@ -50,8 +50,7 @@ import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
-import { pieces_new } from './render/pieces.mjs';
-import { veil_new, veil_make } from './render/veil.mjs';
+import { veil_make } from './render/veil.mjs';
 import { light_set } from './render/light.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
@@ -82,16 +81,13 @@ const status = status_new();
 let cams = [];
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)
 let world_slot = -1;         // the place it holds, -1 for none
-const loaded = { places: [], map: null, map_place: mapfile_place, mapart: null, set: null, art: null, hud: null, look: null, realm: null, strip: null, blocked: null, seeds: [], faces: null, cards: null };
+const loaded = loaded_new();
 let card_live = null;   // the cards' one picture in the module (platform/image-live.mjs)
 const peek_items = peek_new();   // what the peek marks: the things still to take in the place in play
 let held = null;   // the places the rules read (store/set.mjs)
 // the save record of the game being played: written from the game after every action, and the home of what the game does not model
 let rec = null;
-const scene = { g: game, lv: null, st: status, veil: veil_new(), hold_art: null, pieces_art: null, pz: pieces_new(), walk: 0 };   // walk: 1 while the last step was one of a held arrow (the pawn is drawn standing)
-scene.fx = fxs.fx;   // the effects' record (render/fx.mjs), its clock and motion are set before each draw
-scene.now = 0;
-scene.motion = 1;
+const scene = scene_new(game, status, fxs.fx);
 const name_timer = name_timer_new();   // the place's name in the message line runs out (input/name-timer.mjs)
 const pan = pan_new();   // the edge peek: an arrow held against a refused step slides the view that way (input/pan.mjs)
 const far = new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M));
