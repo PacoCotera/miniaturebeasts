@@ -19,7 +19,7 @@ const { stormFor } = await import(REF + '/prototypes/exploration/src/logic/storm
 const { SAFE_AFTER_HIT, STRAY } = await import(REF + '/prototypes/exploration/src/data/tuning.mjs');
 if (MW !== MAP_W || MH !== MAP_H) throw new Error('the reference map is not the rewrite map');
 
-const LAND = new URL('../baked/land/f901589-2/seeds/', import.meta.url).pathname;
+const LAND = new URL('../baked/land/f901589-3/seeds/', import.meta.url).pathname;
 const seeds = readdirSync(LAND).filter((n) => /^[0-9]+$/.test(n)).map(Number).sort((a, b) => a - b);
 const cxy = (c) => ({ x: c % MW, y: (c / MW) | 0 });
 

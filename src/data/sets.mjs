@@ -7,7 +7,7 @@ export const SET_SEEDS = [
 ];
 // the reference commit and the format of the files: a change of either is a new folder, so a page of one build never reads the
 // files of another
-export const SET_LAND_VERSION = 'f901589-2';
+export const SET_LAND_VERSION = 'f901589-3';
 export const SET_LAND_DIR = 'land/' + SET_LAND_VERSION + '/seeds/';
 
 // The replays and unit tests read seed 1's four places from baked/ itself (parity/set-files.mjs); the page does not.

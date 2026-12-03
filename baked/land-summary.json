@@ -1,12 +1,12 @@
 {
  "format": 1,
- "version": "f901589-2",
+ "version": "f901589-3",
  "reference": "f901589",
  "seeds": 48,
  "cells": 15360,
  "baked": 15360,
- "rawBytes": 946486817,
- "gzipBytes": 124094517,
+ "rawBytes": 944859732,
+ "gzipBytes": 122938719,
  "fits": {
   "placesWithFit": 7821,
   "distinctFits": 14448,
@@ -18,627 +18,627 @@
   {
    "seed": 1,
    "baked": 320,
-   "rawBytes": 18670192,
-   "gzipBytes": 2378583,
+   "rawBytes": 18636301,
+   "gzipBytes": 2354703,
    "fits": {
     "placesWithFit": 165,
     "distinctFits": 265,
     "rawBytes": 150043,
     "gzipBytes": 37897
    },
-   "ms": 155270
+   "ms": 138098
   },
   {
    "seed": 2,
    "baked": 320,
-   "rawBytes": 21032490,
-   "gzipBytes": 2843759,
+   "rawBytes": 20998581,
+   "gzipBytes": 2819499,
    "fits": {
     "placesWithFit": 194,
     "distinctFits": 383,
     "rawBytes": 218233,
     "gzipBytes": 45784
    },
-   "ms": 179955
+   "ms": 201736
   },
   {
    "seed": 3,
    "baked": 320,
-   "rawBytes": 19853395,
-   "gzipBytes": 2624693,
+   "rawBytes": 19819495,
+   "gzipBytes": 2600545,
    "fits": {
     "placesWithFit": 158,
     "distinctFits": 297,
     "rawBytes": 160860,
     "gzipBytes": 36939
    },
-   "ms": 169798
+   "ms": 219705
   },
   {
    "seed": 4,
    "baked": 320,
-   "rawBytes": 19435580,
-   "gzipBytes": 2523286,
+   "rawBytes": 19401684,
+   "gzipBytes": 2499349,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 311,
     "rawBytes": 170204,
     "gzipBytes": 36557
    },
-   "ms": 168301
+   "ms": 185133
   },
   {
    "seed": 6,
    "baked": 320,
-   "rawBytes": 19443407,
-   "gzipBytes": 2546697,
+   "rawBytes": 19409522,
+   "gzipBytes": 2522721,
    "fits": {
     "placesWithFit": 163,
     "distinctFits": 311,
     "rawBytes": 165030,
     "gzipBytes": 37290
    },
-   "ms": 162272
+   "ms": 183664
   },
   {
    "seed": 7,
    "baked": 320,
-   "rawBytes": 19601306,
-   "gzipBytes": 2555110,
+   "rawBytes": 19567405,
+   "gzipBytes": 2530958,
    "fits": {
     "placesWithFit": 158,
     "distinctFits": 273,
     "rawBytes": 147886,
     "gzipBytes": 35568
    },
-   "ms": 172775
+   "ms": 185100
   },
   {
    "seed": 9,
    "baked": 320,
-   "rawBytes": 18880740,
-   "gzipBytes": 2389877,
+   "rawBytes": 18846848,
+   "gzipBytes": 2365993,
    "fits": {
     "placesWithFit": 169,
     "distinctFits": 304,
     "rawBytes": 152276,
     "gzipBytes": 37811
    },
-   "ms": 171361
+   "ms": 165623
   },
   {
    "seed": 10,
    "baked": 320,
-   "rawBytes": 19400067,
-   "gzipBytes": 2533522,
+   "rawBytes": 19366169,
+   "gzipBytes": 2509472,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 288,
     "rawBytes": 149097,
     "gzipBytes": 35125
    },
-   "ms": 167896
+   "ms": 161937
   },
   {
    "seed": 11,
    "baked": 320,
-   "rawBytes": 21100737,
-   "gzipBytes": 2884100,
+   "rawBytes": 21066818,
+   "gzipBytes": 2859710,
    "fits": {
     "placesWithFit": 165,
     "distinctFits": 292,
     "rawBytes": 151856,
     "gzipBytes": 36810
    },
-   "ms": 164724
+   "ms": 167742
   },
   {
    "seed": 14,
    "baked": 320,
-   "rawBytes": 19510872,
-   "gzipBytes": 2524547,
+   "rawBytes": 19476975,
+   "gzipBytes": 2500568,
    "fits": {
     "placesWithFit": 160,
     "distinctFits": 286,
     "rawBytes": 159172,
     "gzipBytes": 37123
    },
-   "ms": 166111
+   "ms": 169956
   },
   {
    "seed": 15,
    "baked": 320,
-   "rawBytes": 20237702,
-   "gzipBytes": 2664351,
+   "rawBytes": 20203799,
+   "gzipBytes": 2640139,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 297,
     "rawBytes": 164640,
     "gzipBytes": 36177
    },
-   "ms": 164497
+   "ms": 203832
   },
   {
    "seed": 17,
    "baked": 320,
-   "rawBytes": 19343907,
-   "gzipBytes": 2518955,
+   "rawBytes": 19310019,
+   "gzipBytes": 2494901,
    "fits": {
     "placesWithFit": 170,
     "distinctFits": 301,
     "rawBytes": 165557,
     "gzipBytes": 38374
    },
-   "ms": 158255
+   "ms": 175084
   },
   {
    "seed": 19,
    "baked": 320,
-   "rawBytes": 21033376,
-   "gzipBytes": 2844612,
+   "rawBytes": 20999461,
+   "gzipBytes": 2820303,
    "fits": {
     "placesWithFit": 179,
     "distinctFits": 293,
     "rawBytes": 154793,
     "gzipBytes": 40538
    },
-   "ms": 169028
+   "ms": 149623
   },
   {
    "seed": 20,
    "baked": 320,
-   "rawBytes": 19460188,
-   "gzipBytes": 2537609,
+   "rawBytes": 19426288,
+   "gzipBytes": 2513601,
    "fits": {
     "placesWithFit": 166,
     "distinctFits": 332,
     "rawBytes": 185770,
     "gzipBytes": 39299
    },
-   "ms": 169519
+   "ms": 182919
   },
   {
    "seed": 21,
    "baked": 320,
-   "rawBytes": 18899522,
-   "gzipBytes": 2420830,
+   "rawBytes": 18865632,
+   "gzipBytes": 2396870,
    "fits": {
     "placesWithFit": 170,
     "distinctFits": 346,
     "rawBytes": 185476,
     "gzipBytes": 39524
    },
-   "ms": 157385
+   "ms": 166331
   },
   {
    "seed": 23,
    "baked": 320,
-   "rawBytes": 19742939,
-   "gzipBytes": 2589876,
+   "rawBytes": 19709043,
+   "gzipBytes": 2565797,
    "fits": {
     "placesWithFit": 158,
     "distinctFits": 318,
     "rawBytes": 174124,
     "gzipBytes": 36936
    },
-   "ms": 159734
+   "ms": 130659
   },
   {
    "seed": 24,
    "baked": 320,
-   "rawBytes": 19675636,
-   "gzipBytes": 2595641,
+   "rawBytes": 19641745,
+   "gzipBytes": 2571608,
    "fits": {
     "placesWithFit": 154,
     "distinctFits": 297,
     "rawBytes": 165236,
     "gzipBytes": 35907
    },
-   "ms": 157184
+   "ms": 154872
   },
   {
    "seed": 25,
    "baked": 320,
-   "rawBytes": 19477742,
-   "gzipBytes": 2539234,
+   "rawBytes": 19443851,
+   "gzipBytes": 2515220,
    "fits": {
     "placesWithFit": 163,
     "distinctFits": 287,
     "rawBytes": 153440,
     "gzipBytes": 36894
    },
-   "ms": 170958
+   "ms": 151670
   },
   {
    "seed": 28,
    "baked": 320,
-   "rawBytes": 19387060,
-   "gzipBytes": 2555898,
+   "rawBytes": 19353173,
+   "gzipBytes": 2531918,
    "fits": {
     "placesWithFit": 164,
     "distinctFits": 327,
     "rawBytes": 175972,
     "gzipBytes": 37733
    },
-   "ms": 162108
+   "ms": 192648
   },
   {
    "seed": 30,
    "baked": 320,
-   "rawBytes": 19964337,
-   "gzipBytes": 2642983,
+   "rawBytes": 19930441,
+   "gzipBytes": 2618849,
    "fits": {
     "placesWithFit": 171,
     "distinctFits": 283,
     "rawBytes": 153569,
     "gzipBytes": 38545
    },
-   "ms": 161339
+   "ms": 166600
   },
   {
    "seed": 31,
    "baked": 320,
-   "rawBytes": 19086981,
-   "gzipBytes": 2483181,
+   "rawBytes": 19053083,
+   "gzipBytes": 2459132,
    "fits": {
     "placesWithFit": 158,
     "distinctFits": 270,
     "rawBytes": 140844,
     "gzipBytes": 35299
    },
-   "ms": 161124
+   "ms": 186991
   },
   {
    "seed": 33,
    "baked": 320,
-   "rawBytes": 18482314,
-   "gzipBytes": 2355011,
+   "rawBytes": 18448427,
+   "gzipBytes": 2331091,
    "fits": {
     "placesWithFit": 167,
     "distinctFits": 316,
     "rawBytes": 162735,
     "gzipBytes": 38046
    },
-   "ms": 156762
+   "ms": 174188
   },
   {
    "seed": 35,
    "baked": 320,
-   "rawBytes": 19735194,
-   "gzipBytes": 2583628,
+   "rawBytes": 19701293,
+   "gzipBytes": 2559557,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 342,
     "rawBytes": 182100,
     "gzipBytes": 36944
    },
-   "ms": 157527
+   "ms": 164695
   },
   {
    "seed": 43,
    "baked": 320,
-   "rawBytes": 20570268,
-   "gzipBytes": 2747360,
+   "rawBytes": 20536362,
+   "gzipBytes": 2723116,
    "fits": {
     "placesWithFit": 160,
     "distinctFits": 278,
     "rawBytes": 154903,
     "gzipBytes": 36721
    },
-   "ms": 156118
+   "ms": 177035
   },
   {
    "seed": 44,
    "baked": 320,
-   "rawBytes": 20732992,
-   "gzipBytes": 2788432,
+   "rawBytes": 20699082,
+   "gzipBytes": 2764245,
    "fits": {
     "placesWithFit": 143,
     "distinctFits": 281,
     "rawBytes": 162754,
     "gzipBytes": 33146
    },
-   "ms": 153088
+   "ms": 183097
   },
   {
    "seed": 45,
    "baked": 320,
-   "rawBytes": 19472727,
-   "gzipBytes": 2522352,
+   "rawBytes": 19438834,
+   "gzipBytes": 2498307,
    "fits": {
     "placesWithFit": 149,
     "distinctFits": 257,
     "rawBytes": 143646,
     "gzipBytes": 34560
    },
-   "ms": 156519
+   "ms": 154179
   },
   {
    "seed": 46,
    "baked": 320,
-   "rawBytes": 21163169,
-   "gzipBytes": 2868697,
+   "rawBytes": 21129259,
+   "gzipBytes": 2844407,
    "fits": {
     "placesWithFit": 160,
     "distinctFits": 285,
     "rawBytes": 161456,
     "gzipBytes": 37180
    },
-   "ms": 153901
+   "ms": 164583
   },
   {
    "seed": 48,
    "baked": 320,
-   "rawBytes": 20442512,
-   "gzipBytes": 2703135,
+   "rawBytes": 20408609,
+   "gzipBytes": 2678979,
    "fits": {
     "placesWithFit": 171,
     "distinctFits": 288,
     "rawBytes": 153143,
     "gzipBytes": 38173
    },
-   "ms": 140114
+   "ms": 143997
   },
   {
    "seed": 49,
    "baked": 320,
-   "rawBytes": 19963863,
-   "gzipBytes": 2619696,
+   "rawBytes": 19929969,
+   "gzipBytes": 2595508,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 267,
     "rawBytes": 147754,
     "gzipBytes": 35866
    },
-   "ms": 149155
+   "ms": 172959
   },
   {
    "seed": 52,
    "baked": 320,
-   "rawBytes": 19234511,
-   "gzipBytes": 2489963,
+   "rawBytes": 19200617,
+   "gzipBytes": 2465980,
    "fits": {
     "placesWithFit": 165,
     "distinctFits": 302,
     "rawBytes": 154913,
     "gzipBytes": 36704
    },
-   "ms": 142175
+   "ms": 136374
   },
   {
    "seed": 53,
    "baked": 320,
-   "rawBytes": 18990840,
-   "gzipBytes": 2429255,
+   "rawBytes": 18956947,
+   "gzipBytes": 2405296,
    "fits": {
     "placesWithFit": 159,
     "distinctFits": 321,
     "rawBytes": 178581,
     "gzipBytes": 37244
    },
-   "ms": 149228
+   "ms": 182429
   },
   {
    "seed": 54,
    "baked": 320,
-   "rawBytes": 20918465,
-   "gzipBytes": 2824982,
+   "rawBytes": 20884559,
+   "gzipBytes": 2800701,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 263,
     "rawBytes": 144812,
     "gzipBytes": 35203
    },
-   "ms": 140348
+   "ms": 146398
   },
   {
    "seed": 58,
    "baked": 320,
-   "rawBytes": 20247743,
-   "gzipBytes": 2666508,
+   "rawBytes": 20213839,
+   "gzipBytes": 2642380,
    "fits": {
     "placesWithFit": 151,
     "distinctFits": 300,
     "rawBytes": 174115,
     "gzipBytes": 35745
    },
-   "ms": 148749
+   "ms": 131301
   },
   {
    "seed": 59,
    "baked": 320,
-   "rawBytes": 19360629,
-   "gzipBytes": 2515483,
+   "rawBytes": 19326738,
+   "gzipBytes": 2491420,
    "fits": {
     "placesWithFit": 156,
     "distinctFits": 286,
     "rawBytes": 151931,
     "gzipBytes": 35812
    },
-   "ms": 153478
+   "ms": 166877
   },
   {
    "seed": 60,
    "baked": 320,
-   "rawBytes": 18720545,
-   "gzipBytes": 2403035,
+   "rawBytes": 18686652,
+   "gzipBytes": 2379172,
    "fits": {
     "placesWithFit": 168,
     "distinctFits": 338,
     "rawBytes": 179271,
     "gzipBytes": 39087
    },
-   "ms": 149523
+   "ms": 152136
   },
   {
    "seed": 61,
    "baked": 320,
-   "rawBytes": 19741890,
-   "gzipBytes": 2584276,
+   "rawBytes": 19707995,
+   "gzipBytes": 2560140,
    "fits": {
     "placesWithFit": 153,
     "distinctFits": 313,
     "rawBytes": 164201,
     "gzipBytes": 35720
    },
-   "ms": 141586
+   "ms": 146629
   },
   {
    "seed": 63,
    "baked": 320,
-   "rawBytes": 20633707,
-   "gzipBytes": 2746588,
+   "rawBytes": 20599791,
+   "gzipBytes": 2722347,
    "fits": {
     "placesWithFit": 171,
     "distinctFits": 312,
     "rawBytes": 171126,
     "gzipBytes": 39194
    },
-   "ms": 156181
+   "ms": 160492
   },
   {
    "seed": 64,
    "baked": 320,
-   "rawBytes": 19385012,
-   "gzipBytes": 2530199,
+   "rawBytes": 19351118,
+   "gzipBytes": 2506175,
    "fits": {
     "placesWithFit": 172,
     "distinctFits": 285,
     "rawBytes": 155742,
     "gzipBytes": 38786
    },
-   "ms": 154156
+   "ms": 182203
   },
   {
    "seed": 65,
    "baked": 320,
-   "rawBytes": 19690262,
-   "gzipBytes": 2576078,
+   "rawBytes": 19656362,
+   "gzipBytes": 2551939,
    "fits": {
     "placesWithFit": 164,
     "distinctFits": 313,
     "rawBytes": 161615,
     "gzipBytes": 36993
    },
-   "ms": 152130
+   "ms": 146527
   },
   {
    "seed": 67,
    "baked": 320,
-   "rawBytes": 19008770,
-   "gzipBytes": 2455819,
+   "rawBytes": 18974875,
+   "gzipBytes": 2431802,
    "fits": {
     "placesWithFit": 171,
     "distinctFits": 324,
     "rawBytes": 174192,
     "gzipBytes": 39276
    },
-   "ms": 151181
+   "ms": 157396
   },
   {
    "seed": 68,
    "baked": 320,
-   "rawBytes": 18838347,
-   "gzipBytes": 2417367,
+   "rawBytes": 18804459,
+   "gzipBytes": 2393552,
    "fits": {
     "placesWithFit": 163,
     "distinctFits": 313,
     "rawBytes": 165749,
     "gzipBytes": 37370
    },
-   "ms": 124551
+   "ms": 183567
   },
   {
    "seed": 69,
    "baked": 320,
-   "rawBytes": 20061642,
-   "gzipBytes": 2664669,
+   "rawBytes": 20027751,
+   "gzipBytes": 2640468,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 264,
     "rawBytes": 141942,
     "gzipBytes": 35531
    },
-   "ms": 126422
+   "ms": 198425
   },
   {
    "seed": 70,
    "baked": 320,
-   "rawBytes": 19528038,
-   "gzipBytes": 2542078,
+   "rawBytes": 19494141,
+   "gzipBytes": 2518101,
    "fits": {
     "placesWithFit": 167,
     "distinctFits": 310,
     "rawBytes": 166462,
     "gzipBytes": 37836
    },
-   "ms": 128335
+   "ms": 143412
   },
   {
    "seed": 71,
    "baked": 320,
-   "rawBytes": 19427278,
-   "gzipBytes": 2517337,
+   "rawBytes": 19393386,
+   "gzipBytes": 2493254,
    "fits": {
     "placesWithFit": 165,
     "distinctFits": 305,
     "rawBytes": 160366,
     "gzipBytes": 37779
    },
-   "ms": 126817
+   "ms": 165142
   },
   {
    "seed": 72,
    "baked": 320,
-   "rawBytes": 20050561,
-   "gzipBytes": 2638062,
+   "rawBytes": 20016664,
+   "gzipBytes": 2613986,
    "fits": {
     "placesWithFit": 167,
     "distinctFits": 328,
     "rawBytes": 183173,
     "gzipBytes": 38917
    },
-   "ms": 123296
+   "ms": 165416
   },
   {
    "seed": 73,
    "baked": 320,
-   "rawBytes": 19347183,
-   "gzipBytes": 2516674,
+   "rawBytes": 19313292,
+   "gzipBytes": 2492572,
    "fits": {
     "placesWithFit": 177,
     "distinctFits": 315,
     "rawBytes": 166141,
     "gzipBytes": 39643
    },
-   "ms": 120139
+   "ms": 178103
   },
   {
    "seed": 74,
    "baked": 320,
-   "rawBytes": 19545025,
-   "gzipBytes": 2543293,
+   "rawBytes": 19511125,
+   "gzipBytes": 2519290,
    "fits": {
     "placesWithFit": 161,
     "distinctFits": 283,
     "rawBytes": 146984,
     "gzipBytes": 36102
    },
-   "ms": 118128
+   "ms": 122634
   },
   {
    "seed": 75,
    "baked": 320,
-   "rawBytes": 19955154,
-   "gzipBytes": 2647196,
+   "rawBytes": 19921253,
+   "gzipBytes": 2623078,
    "fits": {
     "placesWithFit": 157,
     "distinctFits": 298,
     "rawBytes": 158573,
     "gzipBytes": 35689
    },
-   "ms": 118975
+   "ms": 154089
   }
  ],
- "treeSha256": "fc1086c91eac2fa7e1b02c7f3f24dd4350a546a05b935c0910a3c301d2b4b8b9"
+ "treeSha256": "604c397ec4c56bf9aee73349c4f39ba490c10e76e6bdc80bff554e26313e517d"
 }

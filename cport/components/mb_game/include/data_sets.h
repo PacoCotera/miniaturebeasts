@@ -8,7 +8,7 @@
 
 
 extern const uint8_t SET_SEEDS[48];
-#define SET_LAND_VERSION "f901589-2"
+#define SET_LAND_VERSION "f901589-3"
 #define SET_NEW_SEED 1
 extern const char *const SET_NEW_PLACES[4];
 

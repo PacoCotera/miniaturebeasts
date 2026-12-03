@@ -80,7 +80,7 @@ try {
   r = await press('Enter');
   r = await press('Enter');
   say('the check button goes into the first start place', r.phase === 2, `(phase ${r.phase}, cell ${r.cell}, at ${r.x},${r.y})`);
-  const seed_dir = join(root, 'baked/land/f901589-2/seeds/1');
+  const seed_dir = join(root, 'baked/land/f901589-3/seeds/1');
   const places = JSON.parse(readFileSync(join(seed_dir, 'creatures.json'), 'utf8')).places;
   grid = JSON.parse(readFileSync(join(seed_dir, 'places', Object.keys(places).find((id) => places[id].cell === r.cell) + '.json'), 'utf8')).grid;
   typed.length = 0;   // the keys in the place are the ones the reference is played with (parity/shoot-ref-6.mjs)
