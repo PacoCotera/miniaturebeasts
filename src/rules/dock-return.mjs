@@ -10,6 +10,7 @@ import { game_emit, game_here } from '../state/game.mjs';
 import { dock_pend_put, dock_set_ret_seen, dock_pend_remove } from '../state/dock.mjs';
 import { podw_put, podw_set_id, podw_set_buried, podw_at } from '../state/hold.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
+import { cheb } from './cheb.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
 
 const NEAR_MIN = 3;   // a buried pod lies this far from where he came in at least, and
@@ -60,12 +61,6 @@ function slot_spot(g, lv, ex, ey) {
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
   return best < 0 ? -1 : slots[best].y * 256 + slots[best].x;
-}
-
-function cheb(x, y, ex, ey) {
-  const dx = x > ex ? x - ex : ex - x;
-  const dy = y > ey ? y - ey : ey - y;
-  return dx > dy ? dx : dy;
 }
 
 // A free tile 3 to 6 from where he came in, drawn from the realm's seed by the pod's number and place (the reference draws its own random stream: the tile may differ, never the rule), else the nearest free tile, or -1.

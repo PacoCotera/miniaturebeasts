@@ -11,6 +11,7 @@ import { stones_left } from './stones.mjs';
 import { cups_left, tufts_left } from './cups.mjs';
 import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 
 export function left_new() {
@@ -21,12 +22,6 @@ export function left_new() {
     near_way: WAY_CLOSE,
     best_d: new Int16Array(LEFT_KINDS),
   };
-}
-
-function cheb(ax, ay, bx, by) {
-  const dx = ax > bx ? ax - bx : bx - ax;
-  const dy = ay > by ? ay - by : by - ay;
-  return dx > dy ? dx : dy;
 }
 
 // The way to something at (x, y) from the explorer: within 2 tiles it is close by, else the compass word.

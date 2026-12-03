@@ -9,33 +9,22 @@
 import {
   CARRY_GAIT, CARRY_GROUND, CARRY_WIND, CARRY_RAIN, CARRY_FOG, CARRY_MIN,
   GROUND_PLAIN, GROUND_COVER, GROUND_OPEN, WROW_DOWN, WROW_ACROSS, WROW_UP,
-  WARY_HIGH, WARY_LOW, STAY, STAY_NEAR, QUIET_UP, QUIET_WATCH, GAIT_CREEP, GAIT_WALK,
+  WARY_HIGH, WARY_LOW, STAY, STAY_NEAR, QUIET_UP, QUIET_WATCH, GAIT_CREEP, GAIT_WALK, HEARD, HEARD_NOT, HEARD_NO_STAY,
   EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED,
   GONE_SAFE, GONE_REST, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX,
 } from '../data/ease.mjs';
 import { FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, ST_EAT } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
-import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import {
+  PLACE_MAX_W, PLACE_MAX_H, T_TALL, T_SAND, T_REEDS, T_ROCK, T_TRUNK, T_CLIFF, T_CWALL, T_FACE, T_LIP, T_WADE, T_SCREE,
+} from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain, weather_in_bank } from '../state/read-weather.mjs';
 import { game_here, game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/game.mjs';
 import { day_part } from './day.mjs';
 import { wind_at } from './wind.mjs';
-
-// The tile kinds the carry reads (the reference's T): tall grass and reeds are cover; sand, scree and a wade are open; a rock, a trunk, a
-// cliff, a cave wall, a cliff face and a lip block sight.
-const T_TALL = 1;
-const T_SAND = 4;
-const T_REEDS = 6;
-const T_ROCK = 7;
-const T_TRUNK = 8;
-const T_CLIFF = 9;
-const T_CWALL = 11;
-const T_WADE = 19;
-const T_SCREE = 20;
-const T_FACE = 15;
-const T_LIP = 16;
+import { cheb } from './cheb.mjs';
 
 // The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain
 // and the fog. A view over the place, never part of it.
@@ -43,9 +32,8 @@ const MARK_COVER = 1;
 const MARK_BLOCK = 2;
 const ENV = { w: 0, h: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0 };
 
-// The props of the place: grass and reeds are cover, a tree and a boulder block sight.
+// The props of the place, marked on the cleared marks: grass and reeds are cover, a tree and a boulder block sight.
 function env_marks(cw) {
-  ENV.mark.fill(0);
   for (let p = 0; p < cw.prop_n; p++) {
     const at = cw.prop_y[p] * ENV.w + cw.prop_x[p];
     const fam = cw.prop_fam[p];
@@ -75,7 +63,7 @@ function tile_at(x, y) {
   return x < 0 || y < 0 || x >= ENV.w || y >= ENV.h ? -1 : ENV.tiles[y * ENV.w + x];
 }
 
-// Does a prop or a raised edge stop sight on tile (x, y)? Off the place it does.
+// Does a prop or a raised edge stop sight on tile (x, y)? A rock, trunk, cliff, cave wall, cliff face and lip do; so does off the place.
 function blocks(x, y) {
   const t = tile_at(x, y);
   if (t < 0) return 1;
@@ -83,14 +71,11 @@ function blocks(x, y) {
   return (ENV.mark[y * ENV.w + x] & MARK_BLOCK) !== 0 ? 1 : 0;
 }
 
+// The ground under a step: tall grass, reeds and a prop of grass or reeds are cover; sand, scree and a wade are open.
 function ground_at(x, y) {
   const t = tile_at(x, y);
   if (t === T_TALL || t === T_REEDS || (t >= 0 && (ENV.mark[y * ENV.w + x] & MARK_COVER) !== 0)) return GROUND_COVER;
   return t === T_SAND || t === T_SCREE || t === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
-}
-
-function cheb(ax, ay, bx, by) {
-  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 }
 
 // Her wariness (whole percent) as its row of the carry table: -1 calm, 0 steady, 1 wary (the reference's wariness1).
@@ -150,6 +135,9 @@ export function ease_stay_left(g, i, px, py) {
   return Math.max(0, ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i])) - pl.cr_crowd[i]);
 }
 
+// Her ease, quiet count and what happened, while one light is worked out.
+const NEXT = { e: 0, q: 0, ev: 0 };
+
 // One light goes by for her: `heard` is a heard step (or the stay running out). Two quiet actions in a row lower ears up to grazing, three
 // lower watching to ears up; a first heard step is watching, a second is a
 // bolt. `asleep` (curled at her bed, grazing): the first heard step only stirs her (ears up); after that she is heard as awake. Returns
@@ -165,8 +153,6 @@ export function ease_tick(g, i, heard, asleep) {
   game_cr_ease_set(g, i, NEXT.e, NEXT.q);
   return NEXT.ev;
 }
-
-const NEXT = { e: 0, q: 0, ev: 0 };   // her ease, quiet count and what happened, while one light is worked out
 
 function next_heard(asleep) {
   NEXT.q = 0;
@@ -214,27 +200,27 @@ export function ease_part(g, turned) {
   return turned === 1 ? PART_NIGHT : day_part(g.spent);
 }
 
-// The step she hears or not, by the gait it was made at: 1 heard, 0 not, -1 not heard and no stay counted either. `x` is what his action
-// was (moved, gait, the tile he stepped from).
+// The step she hears or not, by the gait it was made at: HEARD, HEARD_NOT, or HEARD_NO_STAY (not heard, and no stay counted either). `x` is
+// what his action was (moved, gait, the tile he stepped from).
 // The reference's exceptions: holding fruit, his creeping steps toward her are not heard; a fed Loika is not woken by his creeping steps,
 // near or far; she eating hears no step.
 function step_heard(g, pl, i, x, fed) {
-  if (x.moved === 0) return 0;
+  if (x.moved === 0) return HEARD_NOT;
   const creep = x.gait === GAIT_CREEP;
   const near = cheb(g.x, g.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);
-  if (creep && g.carry === 1 && near) return -1;
-  if (pl.cr_st[i] === ST_EAT || (creep && fed === 1)) return 0;
+  if (creep && g.carry === 1 && near) return HEARD_NO_STAY;
+  if (pl.cr_st[i] === ST_EAT || (creep && fed === 1)) return HEARD_NOT;
   return ease_heard(pl.cr_x[i], pl.cr_y[i], g.x, g.y, creep ? GAIT_CREEP : GAIT_WALK, ease_wary_row(pl.cr_wary[i]));
 }
 
 // Is this light heard: his step, else the stay running out (a fed Loika, and holding fruit toward her, run no stay). A heard step from
 // beyond 2 tiles ends her stay count.
 function hears(g, pl, i, h, fed) {
-  if (h === 1) {
+  if (h === HEARD) {
     if (cheb(g.x, g.y, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) game_cr_crowd_set(g, i, 0);
     return 1;
   }
-  return h === 0 && fed === 0 ? stay_tick(g, i, g.x, g.y) : 0;
+  return h === HEARD_NOT && fed === 0 ? stay_tick(g, i, g.x, g.y) : 0;
 }
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.

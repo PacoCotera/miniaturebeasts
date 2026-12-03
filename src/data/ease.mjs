@@ -35,9 +35,15 @@ export const WARY_LOW = 34;
 export const STAY = 10;
 export const STAY_NEAR = 2;
 
-// Her quiet counts: ears up goes to grazing after this many quiet actions in a row, watching to ears up after the second.
+// Her quiet counts: the quiet actions in a row that lower ears up to grazing (QUIET_UP) and watching to ears up (QUIET_WATCH).
 export const QUIET_UP = 2;
 export const QUIET_WATCH = 3;
+
+// What his step was to her: heard, not heard (the stay still runs), or not heard and no stay counted either. rules/ease.mjs ease_heard
+// answers HEARD or HEARD_NOT as 1 and 0.
+export const HEARD = 1;
+export const HEARD_NOT = 0;
+export const HEARD_NO_STAY = -1;
 
 // What an action of hers did to her ease (the reference's easeTick events).
 export const EASE_EV_NONE = 0;

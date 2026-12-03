@@ -17,6 +17,7 @@ import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { game_here, game_note_add, game_cr_face, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end } from '../state/game.mjs';
 import { night_sleep_set } from '../state/night.mjs';
 import { day_part } from './day.mjs';
+import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_has } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -52,10 +53,6 @@ export function habit_want(g, id) {
   if ((got & GOT_FACE) === 0) return WANT_FACE;
   if ((got & GOT_PLACE) === 0) return WANT_PLACE;
   return WANT_KNOWN;
-}
-
-function cheb(ax, ay, bx, by) {
-  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 }
 
 // In sight and on the screen, and not gone (the reference's hbVisible).
