@@ -13,9 +13,8 @@ import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { HOW_GROUND } from '../data/hold.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
-import { game_set_phase } from '../state/game.mjs';
+import { game_set_phase, game_act } from '../state/game.mjs';
 import { press_action } from './press.mjs';
-import { game_act } from '../state/creature.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 const CELL = 5 * 16 + 5;

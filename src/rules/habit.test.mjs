@@ -25,7 +25,9 @@ import {
 } from '../data/habit.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
-import { game_cr_add, game_cr_haunts, game_cr_go, game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_go } from '../state/creature-turn.mjs';
+import { game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);

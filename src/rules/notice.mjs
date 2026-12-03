@@ -11,7 +11,7 @@ import {
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face } from '../state/creature.mjs';
+import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';

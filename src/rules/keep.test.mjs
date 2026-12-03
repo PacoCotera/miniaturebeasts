@@ -15,7 +15,9 @@ import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_MORNING } from '../dat
 import { KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART } from '../data/ease.mjs';
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
-import { game_cr_add, game_cr_haunts, game_cr_go, game_cr_hab_start, game_cr_move } from '../state/creature.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_go, game_cr_move } from '../state/creature-turn.mjs';
+import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { keep_line } from '../ui/keep-lines.mjs';
 

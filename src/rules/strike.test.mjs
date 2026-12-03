@@ -2,7 +2,7 @@
 // --test src/rules/strike.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { game_new, game_set_cell, game_set_pos, game_seen_at } from '../state/game.mjs';
+import { game_new, game_set_cell, game_set_pos, game_seen_at, game_act } from '../state/game.mjs';
 import { dock_set_out } from '../state/dock.mjs';
 import { weather_band_set, weather_rain } from '../state/weather.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from '../state/strike.mjs';
@@ -13,7 +13,6 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { piece_set_struck, stone_charge } from '../state/pieces.mjs';
-import { game_act } from '../state/creature.mjs';
 
 const CELL = 5 * 16 + 5;   // column 5
 

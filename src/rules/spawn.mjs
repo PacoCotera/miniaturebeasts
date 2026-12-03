@@ -13,9 +13,7 @@ import { SP_FLAGS, SPF_ROUTINE, SP_SHED_BELOW } from '../data/species.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here } from '../state/game.mjs';
 import { podw_at } from '../state/hold.mjs';
-import {
-  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new,
-} from '../state/creature.mjs';
+import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doings, creature_spec_new } from '../state/creature.mjs';
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';

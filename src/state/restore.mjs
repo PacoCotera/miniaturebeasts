@@ -13,9 +13,7 @@ import { ROWS_MAX, BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
 import { game_set_world } from './game.mjs';
-import {
-  creature_read, creature_write, creature_spec_new, game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed,
-} from './creature.mjs';
+import { creature_read, creature_write, creature_spec_new, game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed } from './creature.mjs';
 import { night_home_set } from './night.mjs';
 import { once_spend, once_clear, once_at } from './once.mjs';
 import { named_fill, named_fill_start } from './named.mjs';

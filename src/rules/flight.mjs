@@ -7,7 +7,7 @@ import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatu
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { SP_FLEE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature.mjs';
+import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
 

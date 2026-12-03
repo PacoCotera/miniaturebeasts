@@ -14,7 +14,8 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, BURST_FRAME_MS, FLASH_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
-import { game_cr_clear, game_cr_add, game_cr_move } from '../state/creature.mjs';
+import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
+import { game_cr_move } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);

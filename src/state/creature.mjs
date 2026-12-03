@@ -1,11 +1,11 @@
 // The wild creatures of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form:
 // one struct of CR_MAX in C), slot i of each array is one creature. The place's record (state/place.mjs) spreads creature_new(); the two
 // adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added is added
-// here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here, and the rules (creatures, night,
-// day, ease, habit, expedition) and restore.mjs import them from here. Two writers of the game record's own count of actions, game_act and
-// game_acts_clear (g.acts), sit here too. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her
-// doings, her haunts, her habit, her ease.
-import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
+// here and in the save's record (store/save/record.mjs), nowhere else. This file holds the record and the writers that put a creature in
+// the place or take it out (the adders, the save's tokens, the remover); the writers of a turn are state/creature-turn.mjs, those of a
+// creature's habit, ease and bolt state/creature-routine.mjs. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the
+// others do not use: her doings, her haunts, her habit, her ease.
+import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
@@ -345,139 +345,6 @@ export function game_cr_haunts(g, i, slot, site) {
   here(g).cr_hs[i * SLOT_N + slot] = site;
 }
 
-// She takes a step: the tile she leaves is kept, and her waiting count starts again.
-export function game_cr_move(g, i, x, y, face) {
-  const p = here(g);
-  p.cr_px[i] = p.cr_x[i];
-  p.cr_py[i] = p.cr_y[i];
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
-  p.cr_held[i] = 0;
-  if (face !== 0) p.cr_face[i] = face;
-}
-
-// It is put on the next tile with no track kept (a step away from him and a small stir step, which the reference makes without takeStep):
-// the tile it left last and its waiting count stay as they were.
-export function game_cr_slide(game, i, x, y, face) {
-  const place = here(game);
-  place.cr_x[i] = x;
-  place.cr_y[i] = y;
-  if (face !== 0) place.cr_face[i] = face;
-}
-
-// The tile its small idle steps keep within one tile of.
-export function game_cr_stir(game, i, tile) {
-  here(game).cr_stir[i] = tile;
-}
-
-export function game_cr_face(g, i, face) {
-  here(g).cr_face[i] = face;
-}
-
-export function game_cr_held(g, i, held) {
-  here(g).cr_held[i] = held;
-}
-
-export function game_cr_go(g, i, part, tile) {
-  const p = here(g);
-  p.cr_go_part[i] = part;
-  p.cr_go_tile[i] = tile;
-}
-
-// What it is doing (ST_*) and how many actions that lasts.
-export function game_cr_state(game, i, st, left) {
-  const place = here(game);
-  place.cr_st[i] = st;
-  place.cr_t[i] = left;
-}
-
-// 1 when its alert ends in hiding or flight (the reference's `go`).
-export function game_cr_goes(game, i, go) {
-  here(game).cr_go[i] = go;
-}
-
-// The tiles of flight it has left, NO_FLIGHT when it is not fleeing.
-export function game_cr_flight(game, i, fl) {
-  here(game).cr_fl[i] = fl;
-}
-
-// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
-// reference's c.st = 'hab').
-export function game_cr_hab_start(g, i, hab, n, tell) {
-  const p = here(g);
-  p.cr_st[i] = ST_HAB;
-  p.cr_hab[i] = hab;
-  p.cr_hab_n[i] = n;
-  p.cr_hab_tell[i] = tell;
-  p.cr_hab_notes[i] = 0;
-}
-
-// A range was noted of the play in progress (the reference's c.hb.notes[range]).
-export function game_cr_hab_note(g, i, range) {
-  here(g).cr_hab_notes[i] |= 1 << range;
-}
-
-// One more action of the habit has gone by.
-export function game_cr_hab_step(g, i) {
-  here(g).cr_hab_n[i] += 1;
-}
-
-// The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()).
-export function game_cr_hab_end(g, i) {
-  const p = here(g);
-  p.cr_st[i] = ST_IDLE;
-  p.cr_t[i] = 0;
-  p.cr_hab[i] = 0;
-  p.cr_hab_n[i] = 0;
-  p.cr_hab_tell[i] = 0;
-  p.cr_hab_notes[i] = 0;
-}
-
-// Her ease and the count of quiet actions at it.
-export function game_cr_ease_set(g, i, ease, quiet) {
-  const p = here(g);
-  p.cr_ease[i] = ease;
-  p.cr_quiet[i] = quiet;
-}
-
-// The stay's count: light he has stayed within 2 tiles of her.
-export function game_cr_crowd_set(g, i, crowd) {
-  here(g).cr_crowd[i] = crowd;
-}
-
-// She bolts: gone, the key says when it ends, no far action counted yet. (Her state and her walk to her next haunt are the ways', later.)
-export function game_cr_bolt(g, i, key) {
-  const p = here(g);
-  p.cr_gone[i] = 1;
-  p.cr_gone_key[i] = key;
-  p.cr_gone_rest[i] = 0;
-}
-
-export function game_cr_bolt_rest(g, i, rest) {
-  here(g).cr_gone_rest[i] = rest;
-}
-
-// At ease again at her routine, wherever the part of day has her (the reference's backToRoutine): not gone, ease 0, idle.
-export function game_cr_back(g, i) {
-  const p = here(g);
-  p.cr_gone[i] = 0;
-  p.cr_gone_key[i] = -1;
-  p.cr_gone_rest[i] = 0;
-  p.cr_ease[i] = 0;
-  p.cr_quiet[i] = 0;
-  p.cr_crowd[i] = 0;
-  p.cr_st[i] = ST_IDLE;
-  p.cr_t[i] = 0;
-}
-
-export function game_act(g) {
-  g.acts += 1;
-}
-
-// A new expedition starts its action count at none (the reference's actions: 0 at set-out).
-export function game_acts_clear(g) {
-  g.acts = 0;
-}
 
 // ---- a Loika leaves the place (her pod closes) or joins it at a tile (her pod opens) ----
 // She leaves the list: the others keep their order (the reference splices her out of the place's creatures).

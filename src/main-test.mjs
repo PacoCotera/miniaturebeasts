@@ -26,7 +26,9 @@ import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
 import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
-import { game_cr_clear, game_cr_add, game_cr_face, game_cr_ease_set, game_cr_crowd_set } from './state/creature.mjs';
+import { game_cr_clear, game_cr_add } from './state/creature.mjs';
+import { game_cr_face } from './state/creature-turn.mjs';
+import { game_cr_ease_set, game_cr_crowd_set } from './state/creature-routine.mjs';
 import { cr_spec } from './state/creature-fixture.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 

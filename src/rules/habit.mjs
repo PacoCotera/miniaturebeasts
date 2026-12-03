@@ -20,7 +20,8 @@ import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_has } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
-import { game_cr_face, game_cr_hab_start, game_cr_hab_step, game_cr_hab_end } from '../state/creature.mjs';
+import { game_cr_face } from '../state/creature-turn.mjs';
+import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end } from '../state/creature-routine.mjs';
 
 const DOINGS = doings_new();
 

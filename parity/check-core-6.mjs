@@ -21,7 +21,8 @@ import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
 import { json, start_place, start_creatures, start_game, press_named, START_NAMES, START_LAND, start_walk } from './start.mjs';
-import { game_cr_go, game_cr_move, game_cr_face, game_cr_held, game_cr_state, game_cr_goes, game_cr_flight, game_cr_ease_set } from '../src/state/creature.mjs';
+import { game_cr_go, game_cr_move, game_cr_face, game_cr_held, game_cr_state, game_cr_goes, game_cr_flight } from '../src/state/creature-turn.mjs';
+import { game_cr_ease_set } from '../src/state/creature-routine.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };

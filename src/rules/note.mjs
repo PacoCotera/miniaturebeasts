@@ -15,7 +15,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_hab_note } from '../state/creature.mjs';
+import { game_cr_hab_note } from '../state/creature-routine.mjs';
 import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';

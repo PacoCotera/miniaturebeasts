@@ -33,7 +33,7 @@ import {
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
-import { game_cr_ease_set } from '../state/creature.mjs';
+import { game_cr_ease_set } from '../state/creature-routine.mjs';
 
 const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
 const here = (rel) => new URL(rel, import.meta.url).pathname;

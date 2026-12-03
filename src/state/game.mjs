@@ -114,7 +114,7 @@ function expedition_new() {
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
     // acts counts every action of the expedition that spends light or counts as one in the reference's S.exp.actions;
     // read by the weather, the creatures' draws and the crossing.
-    acts: 0,                   // writer: game_act, game_acts_clear (state/creature.mjs; game_acts_clear starts it at none).
+    acts: 0,                   // writer: game_act, game_acts_clear (game_acts_clear starts it at none).
     // The action count the place last turned at (rules/act-turn.mjs): a press turns the place for an act that moved the count and has
     // not turned it yet. Run-time like the notes, not saved.
     turn_acts: 0,              // writer: game_turn_mark, game_turn_clear
@@ -143,6 +143,15 @@ export function game_place(g, slot) {
 // A moment of the walk: a Loika fed from the hand (the reference's ex.moments).
 export function game_count_moment(g) {
   g.moments += 1;
+}
+
+export function game_act(g) {
+  g.acts += 1;
+}
+
+// A new expedition starts its action count at none (the reference's actions: 0 at set-out).
+export function game_acts_clear(g) {
+  g.acts = 0;
 }
 
 // A page of a Loika's record is written (the reference's S.pages[id].met).

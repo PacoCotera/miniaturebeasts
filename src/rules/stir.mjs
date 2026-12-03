@@ -8,7 +8,7 @@ import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { game_here } from '../state/game.mjs';
 import { sight_d2 } from '../state/night.mjs';
 import { level_sheltered } from '../state/level.mjs';
-import { game_cr_stir, game_cr_slide } from '../state/creature.mjs';
+import { game_cr_stir, game_cr_slide } from '../state/creature-turn.mjs';
 import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_carry } from './ease.mjs';

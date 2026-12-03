@@ -9,7 +9,7 @@ import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { CR_MAX, ST_IDLE } from '../data/creatures.mjs';
 import { DIR_COUNT, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
-import { game_cr_move } from '../state/creature.mjs';
+import { game_cr_move } from '../state/creature-turn.mjs';
 import { day_spend } from './day.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
 import { sight_has } from './sight.mjs';

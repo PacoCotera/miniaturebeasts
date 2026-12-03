@@ -12,7 +12,7 @@ import { status_new } from '../src/rules/status.mjs';
 import { lines_check, lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
-import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature-turn.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const [label, save, root, field = 'light', max = '12'] = process.argv.slice(2);

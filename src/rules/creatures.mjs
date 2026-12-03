@@ -24,7 +24,7 @@ import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs'
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { stir_step } from './stir.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
-import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer

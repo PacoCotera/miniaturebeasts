@@ -12,7 +12,7 @@ import { finds_fruit_in_sight, finds_reachable_near } from '../src/rules/finds.m
 import { seen_is_seen } from '../src/rules/seen.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
 import { FEAT_BUSH } from '../src/data/walk.mjs';
-import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature-turn.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const [label, save, n] = process.argv.slice(2);

@@ -29,7 +29,7 @@ import { HAB_SLEEP } from '../src/data/habit.mjs';
 import { mark_born } from '../src/state/pieces.mjs';
 import { message_split, message_columns } from './teach-split.mjs';
 import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
-import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature-turn.mjs';
 import { notes_rewrite, notes_ids } from './notes-column.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };

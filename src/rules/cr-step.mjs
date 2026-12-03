@@ -6,7 +6,7 @@ import { game_here } from '../state/game.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
-import { game_cr_move, game_cr_held } from '../state/creature.mjs';
+import { game_cr_move, game_cr_held } from '../state/creature-turn.mjs';
 
 export const DX = [0, 0, -1, 1];     // up, down, left, right
 export const DY = [-1, 1, 0, 0];

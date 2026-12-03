@@ -20,7 +20,9 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, DAY_PLAYED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_STILL, NOTED_SLEEPER, NOTED_SIGHT, RANGE_FAR,
   RANGE_MID, RANGE_NEAR, NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_GIVES, NOTE_B_MADE, NOTE_B_STIRRED,
 } from '../data/habit.mjs';
-import { game_cr_add, game_cr_haunts, game_cr_go, game_cr_ease_set, game_cr_hab_start } from '../state/creature.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_go } from '../state/creature-turn.mjs';
+import { game_cr_ease_set, game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);

@@ -19,7 +19,8 @@ import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
-import { game_cr_add, game_cr_go, game_cr_state, game_cr_slide } from '../state/creature.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_go, game_cr_state, game_cr_slide } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { sites_new } from '../state/sites.mjs';
 

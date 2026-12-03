@@ -6,13 +6,12 @@ import {
   DAY_LIGHT, PART_DAWN, PART_DUSK, PART_NIGHT, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
 import { EV_PART } from '../data/codes.mjs';
-import { game_light_spend, game_emit } from '../state/game.mjs';
+import { game_light_spend, game_emit, game_act } from '../state/game.mjs';
 import { weather_act } from './weather.mjs';
 import { strike_land_stray } from './strike.mjs';
 import { night_dusk, night_fall } from './night.mjs';
 import { turn_pass } from './turn.mjs';
 import { day_part } from '../state/night.mjs';
-import { game_act } from '../state/creature.mjs';
 
 // How far the clock is from the night (before it starts) or from dawn (at night), as the reference's clockToNext.
 export function day_to_next(spent) {

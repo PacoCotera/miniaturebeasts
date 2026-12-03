@@ -23,7 +23,8 @@ import { DIR_RIGHT } from '../data/walk.mjs';
 import { EV_FED, CHECK_KEEP, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../input/keys.mjs';
 import { json, start_place, start_creatures, start_game, start_walk } from '../../parity/start.mjs';
-import { game_cr_add, game_cr_move, game_cr_face, game_cr_held } from '../state/creature.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
