@@ -19,7 +19,6 @@ import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
 } from './parts.mjs';
 
-export { bar_make } from './parts.mjs';
 
 const GOAL_H = 24;              // the goal line's band
 const GOAL_X = 28;              // its words: 8, the goal mark's empty slot (12) and 8
