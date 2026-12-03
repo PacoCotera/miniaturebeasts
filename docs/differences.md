@@ -53,8 +53,8 @@ Decisions of the builder (also in `DECISIONS.md`): a tile of a told place he has
 - **The field menu has the Map row first in a place, then her page when she is met, End expedition and the Case.** The reference's first row is Leave this place (then End expedition, Wait, Probe, the Case, Riding, the Log): known from step 7; the players leave out or add the presses (play-9e: one ↓ to End expedition).
 
 - **The Probe shows no message box.** The reference draws the message box over the Probe; the rewrite's Probe says it shows none (`screen_hide_message`, as the Log, the Case and Riding do). Her page shows none in the reference either. Showing it over the Probe is a later line.
-- **The wipe after a change of screen is not built** (`:7634`): the reference lays the void's dither over the view, from whole to none in 200 ms, over words and message box alike. It waits for the cover, which is what can dim LVGL words.
-- **Wait's ripple is not built** (`:7630`): two cream dither bands that sweep down the view in 220 ms after a Wait. It waits for the cover too.
+- **The wipe after a change of screen is not built** (`:7634`): the reference lays the void's dither over the view, from whole to none in 200 ms, over words and message box alike. The cover is built (rewrite-overlay-2); see Step 7.
+- **Wait's ripple is not built** (`:7630`): two cream dither bands that sweep down the view in 220 ms after a Wait. The cover is built; see Step 7.
 
 ## Her sleep tell (rewrite-her-sleep-tell-1: bug-20, save format 14)
 
@@ -147,3 +147,27 @@ Built in rewrite-weather-strikes-2 (weather part 3, first half): the stray strik
 **What waits on it.**
 - The standing teaching line: the `teach` column's 485 differing presses (`tools/check-teach.mjs`, `parity/baseline-teach.json`) are Loika names and the standing "keeps to the meadow" and "Read her prints" lines (rewrite-save-carry-1's report). The line waits on this step (the lead's order of 12-03: "The teach line waits on the creature-position gap (8414)").
 - The `check label` column of the replays (`parity/check-core-12.mjs`, `same('check label', ...)`) is a words column that compares the check button's label; the lead's order names it as waiting on this step, and this job has not measured how many of its differences come from the creatures.
+
+## Step 2: a hopper's step frame, 1 px higher (closed for the draw; rewrite-species-3)
+
+**The reference** draws a hopper's step frame 1 px higher in the second half of a slide (`drawCreature`, index.html f901589 :5858, `if (stepping && stepFr === 1 && HOPPER_SP.includes(c.sp)) dy -= 1`; `HOPPER_SP = [0, 1, 16]`, `src/data/tokens.mjs`). **The rewrite does it now**: a kind's row in the creature pack has a hop flag (`CREATURE_ROW_HOP`, `data/creatures.mjs`), filled from the reference's `HOPPER_SP`; the Loika standing is pixel for pixel as before (`runs/rewrite-species-3/final.md`). **Closed for the draw.** What is left: the flag of sp 16 (S17) is set when that kind is in the pack, the job that adds it. **Waits on it:** nothing. **Measure:** the sheet's stills; a slide in play shows it only for the Loika until species-4.
+
+## Step 3: a kind with no step frame bobs while it slides (species-8's draw)
+
+**The reference** bobs a kind that has no step frame while it slides (`stepping` false in `drawCreature` :5854-5857, so `dy = fr` for the idle and nest poses). The only such kind in the pack is the Untuva (sp 2). **The rewrite** gives no bob while sliding for any kind: `render/fx.mjs` `wild_pose`. **Waits on it:** the Untuva on screen (step 5). **Built by:** species-8's draw (the poses). **Measure:** none yet; when the Untuva is in a place the creature ratchet's stills show the slide (`tools/check-creatures.mjs` compares tile, facing and state, not the bob).
+
+## Step 4: the minis (12 x 12) are in the pack and nothing draws them
+
+`creature.pack` holds one mini a kind (`CREATURE_MINI_SIZE`, `CREATURE_ROW_MINI`); the reference draws them on the creature's card, in the bottom line and on the goal band's target chip. **The rewrite** draws none. **Waits on it:** the card, the bottom line's chip and the target line (the target line's entry above). **Built by:** the later jobs that build those; none is queued for this alone. **Measure:** their own stills; the pack's bytes are checked by the pack's row of `tools/check-all.sh`.
+
+## Step 5: a place with a Tuikis or an Untuva on screen is not possible yet
+
+Only the Loika is in play (species-4 spawns the others), so the two kinds' pictures are proven by the sheet (`runs/rewrite-species-3`: the 18 cells beside the reference, accepted by the lead 12-03 09:13) and not by a place. **Waits on it:** steps 3 and 4's draw, the creature ratchet for a second kind. **Built by:** `rewrite-species-4`. **Measure:** the sheet until then; then the replays with a second creature (step 1).
+
+## Step 6: the C twin still names the Loika's old names
+
+`cport/components/mb_game/include/data_creatures.h`, `.c`, `test/manifest.json` and `vectors.txt` still name `LOIKA_FRAMES`, `LOIKA_FRAME_IDLE`, `LOIKA_SIZE` and `LOIKA_SORT`. They are generated by `cport/gen.mjs` and no row of `tools/check-all.sh` reads them, so nothing fails. **Waits on it:** the port. **Built by:** the port's next generation (`cport/gen.mjs`), which picks up the new names. **Measure:** none until a row reads the twin.
+
+## Step 7: the wipe and Wait's ripple over the cover
+
+The cover is built (rewrite-overlay-2: a second indexed picture above the faces, the menu painted on it, its words on the cover's words layer, `ui/screen.mjs`, `platform_image_indexed`), so both are buildable now. **The reference** lays the void's dither over the view after a change of screen, from whole to none in 200 ms, over words and message box alike (`:7634`), and sweeps two cream dither bands down the view in 220 ms after a Wait (`:7630`). **The rewrite** has neither. Not decided: the wipe dims the message box in the reference, and the message box lies above the cover here (overlay-2's report): the job that builds it decides. **Waits on it:** nothing. **Built by:** a job of its own, not queued. **Measure:** stills at 450 x 600 of the frames beside the reference's (`parity/`); no replay column reads it.
