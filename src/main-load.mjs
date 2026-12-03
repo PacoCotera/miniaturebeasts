@@ -31,7 +31,7 @@ import { platform_image, platform_fetch, platform_fetch_json, platform_page_url 
 
 export const BAKED = new URL('../baked/', import.meta.url).href;   // beside src/, whatever the page's own address
 
-// polish 1: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
+// The HUD: each piece of the top bar and bottom line as an image in the module's memory: { dsc, w, h } in the order of data/hud.mjs.
 export function hud_images(module, loaded) {
   const out = [];
   const hud = loaded.hud;
@@ -116,7 +116,7 @@ export async function load_files(loaded, scene, prog) {
   const art = walkart_load(await platform_fetch_json(BAKED + 'walk-art.json'));
   if (art.err !== WALKART_OK) throw new Error('the walk art is not whole (code ' + art.err + ')');
   at(prog, 'HUD art');
-  const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // polish 1: the reference's top-bar and bottom-line pieces
+  const hud = hudart_load(await platform_fetch_json(BAKED + 'hud-art.json'));   // the reference's top-bar and bottom-line pieces
   if (hud.err !== HUDART_OK) throw new Error('the HUD art is not whole (code ' + hud.err + ')');
   loaded.hud = hud;
   at(prog, 'look art');

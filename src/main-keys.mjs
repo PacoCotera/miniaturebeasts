@@ -63,7 +63,7 @@ function case_press(game, land, action) {
   if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, land, action);
 }
 
-// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met is her page (a later screen's: nothing opens yet).
+// The Log, open: ← back to the field, ▶ on to the Case, the pad moves the mark. ✓ on an entry about a wild one met returns LOG_HER, which is not handled here: her page exists (main-faces.mjs faces_her_open) but the Log does not open it. Undecided (arch review 3.4).
 function log_press(game, land, action) {
   const out = log_key(game, land, action);
   if (out === LOG_BACK) log_close();
