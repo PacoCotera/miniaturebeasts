@@ -98,7 +98,8 @@ function sample_read(sc, s) {
 }
 
 // ---------------------------------------------------------------- the pods lying in the places
-// One place's pods are at most WORLD_POD_MAX; more is a save too big for the record (never cut). A pod with no tile (-1, -1) is not lying anywhere the rewrite shows: dropped, counted. A hidden pod (`h`) is kept and flagged (pl_pod_hid).
+// One place's pods are at most WORLD_POD_MAX; more is a save too big for the record (never cut). A pod with no tile (-1, -1) is not lying
+// anywhere the rewrite shows: dropped, counted. A hidden pod (`h`) is kept and flagged (pl_pod_hid).
 function world_put(rec, cell, x, y, out, hid) {
   const at = cell * WORLD_POD_MAX + rec.pl_pod_n[cell];
   rec.pl_pod_x[at] = x;

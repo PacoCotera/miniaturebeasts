@@ -153,7 +153,9 @@ export function migrate_14_to_15(rec) {
   rec.format = 15;
 }
 
-// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each step is named by what it adds. A row is keyed by the number of the format its step ends at, never by SAVE_FORMAT: the newest step must not run again when a later format is added.
+// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each
+// step is named by what it adds. A row is keyed by the number of the format its step ends at, never by SAVE_FORMAT: the newest step must
+// not run again when a later format is added.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values

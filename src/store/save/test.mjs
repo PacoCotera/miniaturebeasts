@@ -240,7 +240,8 @@ for (const real of REAL) {
     assert.equal(r.rev.reduce((a, b) => a + b, 0), revs.reduce((a, b) => a + b, 0));
     if (old.exp && old.exp.patch) { assert.equal(r.exp_x, old.exp.patch.x); assert.equal(r.exp_y, old.exp.patch.y); assert.equal(r.exp_cell, +old.exp.patch.key); }
     assert.equal(r.afoot, old.exp && old.phase === 'patch' ? 1 : 0);
-    // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view (a hidden one is kept, flagged pl_pod_hid), the case's pods and samples, the Bay's crates and their pods, the last trips.
+    // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view (a hidden one is kept, flagged
+    // pl_pod_hid), the case's pods and samples, the Bay's crates and their pods, the last trips.
     const lying = (m.pods || []).filter((p) => p.x >= 0 && p.y >= 0 && /^[0-9]+$/.test(String(p.k))).length;
     assert.equal(r.pl_pod_n.reduce((a, b) => a + b, 0), lying);
     const cargo = old.exp ? old.exp.cargo : old.hold;
