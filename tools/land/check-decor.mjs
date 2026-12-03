@@ -8,8 +8,9 @@
 // seeded tiles a seed, inside the cells' windows.
 // equal by arithmetic: decor-decals.mjs `ab >= ac` to `>` in the rock row (a tie of two distances); decor-k.mjs `TAG.POS` 200 to 201 and decor-scatter.mjs `Z.top = q(0.995)` to `q(0.99)`
 // (a tag and a field that nothing reads: no value of either changes an answer).
-//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N]    the default seeds (tools/land/ref.mjs), 40 cells and 20,000 tiles each;
-// --all: the 48 seeds, four side by side
+//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N] [--rim]    the default seeds (tools/land/ref.mjs), 40 cells and 20,000 tiles each;
+// --all: the 48 seeds, four side by side; --rim: the four corner cells and every fourth cell of the outer ring instead of seeded cells (run it with --seeds 1)
+// The weekly run adds one whole seed: node tools/land/check-decor.mjs --seeds 1 --cells 8000 (every cell once is 8,000: the 40 of a default run are 0.5% of a seed)
 //   node tools/land/check-decor.mjs --worker <seed> <cells> <tiles>                 one seed, prints one RESULT line (used by --all)
 // The reference tree is LAND_REF (a private copy made by bash tools/land/ref-make.sh <dir>), never .scratch/refx: its
 // gen7/place.mjs needs the one line `export { landOf };` at its end (the page does not export
@@ -179,11 +180,23 @@ function footprint_diff(Dr, R, props) {
   return null;
 }
 
-export function cells_of(ref, seed, n) {
-  const next = stream(seed), out = [];
+function cell_at(ref, X, Y) {
+  return { X, Y, x0: X * ref.CW - 1, y0: Y * ref.CH - 1, w: ref.CW + 2, h: ref.CH + 2 };
+}
+
+// --rim: the four corner cells and every fourth cell of the outer ring, where a cell's window runs off the map (decor-k.mjs in_map); else n seeded cells.
+export function cells_of(ref, seed, n, rim) {
+  const out = [];
+  if (rim) {
+    for (const [X, Y] of [[0, 0], [ref.RW - 1, 0], [0, ref.RH - 1], [ref.RW - 1, ref.RH - 1]]) out.push(cell_at(ref, X, Y));
+    for (let X = 4; X < ref.RW - 1; X += 4) out.push(cell_at(ref, X, 0), cell_at(ref, X, ref.RH - 1));
+    for (let Y = 4; Y < ref.RH - 1; Y += 4) out.push(cell_at(ref, 0, Y), cell_at(ref, ref.RW - 1, Y));
+    return out;
+  }
+  const next = stream(seed);
   for (let i = 0; i < n; i++) {
-    const c = next(ref.RW * ref.RH), X = c % ref.RW, Y = Math.floor(c / ref.RW);
-    out.push({ X, Y, x0: X * ref.CW - 1, y0: Y * ref.CH - 1, w: ref.CW + 2, h: ref.CH + 2 });
+    const c = next(ref.RW * ref.RH);
+    out.push(cell_at(ref, c % ref.RW, Math.floor(c / ref.RW)));
   }
   return out;
 }
@@ -200,10 +213,10 @@ export function work_lists() {
   return { props: props_list(32768), decals: decals_list(32768), banks: banks_list(4096), clumps: clumps_list(4096) };
 }
 
-async function check_seed(place, R, seed, nCells, nTiles) {
+async function check_seed(place, R, seed, nCells, nTiles, rim) {
   const land = place.landOf(seed), Dr = place.decorOf(seed), L = land_over(land, R.biomeWords), Dm = land_decor_make(seed, L, R,
       decor_new());
-  const cells = cells_of(place, seed, nCells), W = work_lists(), next = stream(seed + 1), res = { seed, cells: cells.length, equal: 0,
+  const cells = cells_of(place, seed, nCells, rim), W = work_lists(), next = stream(seed + 1), res = { seed, cells: cells.length, equal: 0,
       first: null, tiles: 0, props: 0, decals: 0, banks: 0, clumps: 0, sites: 0 };
   const note = (d, what) => { if (d && !res.first) res.first = { what, key: d.key, index: d.index }; return d === null; };
   const per = Math.ceil(nTiles / cells.length);
@@ -231,10 +244,10 @@ function rules_of() {
   return decor_rules(json('map-rules.json'), json('set.json'), json('pieces.json'));
 }
 
-function run_worker(seed, cells, tiles) {
+function run_worker(seed, cells, tiles, rim) {
   return new Promise((resolve) => {
     const p = spawn(process.execPath, ['--max-old-space-size=6000', new URL(import.meta.url).pathname, '--worker', String(seed),
-        String(cells), String(tiles)], { env: process.env });
+        String(cells), String(tiles), rim ? 'rim' : 'cells'], { env: process.env });
     let out = '';
     p.stdout.on('data', (d) => { out += d; });
     p.stderr.on('data', (d) => { out += d; });
@@ -246,12 +259,12 @@ function run_worker(seed, cells, tiles) {
   });
 }
 
-async function run_parallel(seeds, cells, tiles) {
+async function run_parallel(seeds, cells, tiles, rim) {
   const results = [];
   let next = 0;
   const lane = async () => {
     while (next < seeds.length) {
-      const seed = seeds[next++], r = await run_worker(seed, cells, tiles);
+      const seed = seeds[next++], r = await run_worker(seed, cells, tiles, rim);
       results.push(r);
       const counts = `props ${r.props}, decals ${r.decals}, reed banks ${r.banks}, reed clumps ${r.clumps}, hollow sites ${r.sites}`;
       const diff = r.first ? `; first difference at ${r.first.what}: ${r.first.key} ${r.first.index}` : '';
@@ -266,12 +279,12 @@ async function main() {
   const argv = process.argv.slice(2), all = argv.includes('--all');
   const arg = (name, dflt) => (argv.includes(name) ? Number(argv[argv.indexOf(name) + 1]) : dflt);
   if (argv[0] === '--worker') {
-    const r = await check_seed(await open_ref(), rules_of(), Number(argv[1]), Number(argv[2]), Number(argv[3]));
+    const r = await check_seed(await open_ref(), rules_of(), Number(argv[1]), Number(argv[2]), Number(argv[3]), argv[4] === 'rim');
     console.log('RESULT ' + JSON.stringify(r));
     return 0;
   }
   const seeds = seeds_of(all, 'decor').slice(0, arg('--seeds', all ? 48 : 3)), cells = arg('--cells', CELLS), tiles = arg('--tiles', TILES);
-  const results = await run_parallel(seeds, cells, tiles);
+  const results = await run_parallel(seeds, cells, tiles, argv.includes('--rim'));
   const by = Object.fromEntries(results.map((r) => [r.seed, r.first ? { key: r.first.what + ': ' + r.first.key,
       index: r.first.index } : null]));
   const code = await run_module('decor', seeds, (s) => by[s]);

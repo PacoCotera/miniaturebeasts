@@ -18,6 +18,9 @@ import { banks_check, probe_check } from './check-levels-2-banks.mjs';
 import { cache_check } from './check-levels-2-cache.mjs';
 import { stages_check } from './check-levels-2-stages.mjs';
 
+// The stages part runs on the first six seeds of the list (three caught too little: the review's BANK_PART, STAIR_RIM and BANK_MARGIN mutations); the default list is shorter, so it runs on all of it.
+const STAGE_SEEDS = 6;
+
 function option(args, name, fallback) {
   const at = args.indexOf(name);
   return at >= 0 ? Number(args[at + 1]) : fallback;
@@ -50,7 +53,7 @@ async function main() {
   const ran = [];
   let code = 0;
   if (part === 'stages') {
-    code = await stages_check(ref, seeds.slice(0, 3));
+    code = await stages_check(ref, seeds.slice(0, STAGE_SEEDS));
     parts_line('levels-2', ['stages']);
     return code;
   }
@@ -76,7 +79,7 @@ async function main() {
   say(stats, t0);
   ran.push('seeds');
   if (part === 'all') {
-    code |= await stages_check(ref, seeds.slice(0, 3));
+    code |= await stages_check(ref, seeds.slice(0, STAGE_SEEDS));
     ran.push('stages');
   }
   parts_line('levels-2', ran);
