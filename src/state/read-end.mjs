@@ -11,10 +11,10 @@ export function end_can_send(g) {
   return (g.phase === PHASE_MAP || g.phase === PHASE_PLACE) && g.cell === g.start_cell ? 1 : 0;
 }
 
-// The places he has been in (the reference's ex.entered).
+// The places he has been in on this expedition (the reference's ex.entered, made new at each set-out: reachLine :1624, rep.places :3913).
 export function end_places(g) {
   let n = 0;
-  for (let i = 0; i < MAP_CELLS; i++) n += g.place[i].entered;
+  for (let i = 0; i < MAP_CELLS; i++) n += g.place[i].exp_in;
   return n;
 }
 

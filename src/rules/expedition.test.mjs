@@ -15,7 +15,7 @@ import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
-  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED,
+  MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_NONE,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
@@ -120,6 +120,20 @@ test('setting out meets the flag (met:flag, once): the second set-out adds nothi
   g.phase = PHASE_START;
   expedition_press(g, w, ACT_CONFIRM);
   assert.equal(g.once.n, 1);
+});
+
+test('a second expedition: the places entered start over at the set-out, the ever flag and the last expedition\'s places stay, and the place is named again (firstIn :2435)', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  assert.deepEqual([g.place[5].entered, g.place[5].exp_in, g.place[5].last_in], [1, 1, 0]);
+  g.place[5].last_in = 1;   // as the first expedition's end leaves it (rules/end.mjs)
+  g.phase = PHASE_START;
+  g.msg_kind = MSG_NONE;
+  expedition_press(g, w, ACT_CONFIRM);   // set out again
+  assert.deepEqual([g.place[5].entered, g.place[5].exp_in, g.place[5].last_in], [1, 0, 1]);
+  expedition_press(g, w, ACT_CONFIRM);   // go in again
+  assert.deepEqual([g.place[5].entered, g.place[5].exp_in, g.place[5].last_in], [1, 1, 1]);
+  assert.equal(g.msg_kind, MSG_PLACE_NAMED);
 });
 
 test('going in puts him on the way in: the foot of the place on a first walk, the side he came by after a step on the map', () => {

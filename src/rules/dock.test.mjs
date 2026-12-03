@@ -413,10 +413,11 @@ test('docked mid-expedition the Companion offers the expedition\'s own plates', 
 
 test('an expedition that explored is a trip: its number, the grounds entered as bits, who was with him; handed over, none waits', () => {
   const g = game_new();
-  g.place[5].entered = 1;
-  g.place[7].entered = 1;
-  g.place[9].entered = 1;
-  const w = { lv: Array.from({ length: 320 }, (_, i) => ({ ground: i === 7 ? 3 : 0 })) };
+  g.place[5].exp_in = 1;
+  g.place[7].exp_in = 1;
+  g.place[9].exp_in = 1;
+  g.place[11].entered = 1;   // a place of an earlier expedition: not a ground of this trip (tripPlace is the expedition's own)
+  const w = { lv: Array.from({ length: 320 }, (_, i) => ({ ground: i === 7 ? 3 : i === 11 ? 2 : 0 })) };
   dock_carry_add(g.dock, 12);
   dock_trip_note(g, w, 4);
   const d = g.dock;

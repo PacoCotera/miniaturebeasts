@@ -8,7 +8,7 @@ import {
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
 import { HOW_NIGHT } from '../data/night.mjs';
 import {
-  game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here,
+  game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here, game_last_in_take,
 } from '../state/game.mjs';
 import { GS_NONE } from '../data/hold.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
@@ -50,11 +50,11 @@ function reach_counts(g, w, out) {
   }
 }
 
-// The highest tier of the places he has been in (the reference's walkTier).
+// The highest tier of the places he has been in on this expedition (the reference's walkTier: ex.placeTier, noted at each entry).
 function walk_tier(g, w) {
   let tier = 0;
   for (let i = 0; i < MAP_CELLS; i++) {
-    if (g.place[i].entered === 0) continue;
+    if (g.place[i].exp_in === 0) continue;
     const t = GROUND_TIER[w.lv[i].ground];
     if (t > tier) tier = t;
   }
@@ -130,6 +130,7 @@ export function end_run(g, w) {
     return branch;
   }
   game_count_exp(g);
+  game_last_in_take(g);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
   if (places > 0) dock_trip_note(g, w, n);   // an expedition that explored is a trip for the Station
   let kind = REP_EMPTY;
   let sealed = -1;

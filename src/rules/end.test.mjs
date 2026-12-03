@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { end_far, end_run } from './end.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
 import { strike_dark_set } from '../state/strike.mjs';
-import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
@@ -44,7 +44,7 @@ test('End works only where the expedition was set out from', () => {
 test('the branch follows what was explored, what is held and how full the Bay is', () => {
   const { g } = started();
   assert.equal(end_branch(g), END_NOTHING);
-  game_set_entered(g, 100);
+  game_set_exp_in(g, 100);
   assert.equal(end_branch(g), END_EMPTY);
   hold_set_mat(g.hold, 0, 1);
   assert.equal(end_branch(g), END_SEAL);
@@ -101,13 +101,13 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(g.exp_n, 1);
 
   const b = started();
-  game_set_entered(b.g, 100);
+  game_set_exp_in(b.g, 100);
   assert.equal(end_run(b.g, b.w), END_EMPTY);
   assert.equal(b.g.report.kind, REP_EMPTY);
   assert.equal(b.g.exp_n, 2);
 
   const c = started();
-  game_set_entered(c.g, 100);
+  game_set_exp_in(c.g, 100);
   hold_set_mat(c.g.hold, 1, 4);
   hold_pod_put_her(c.g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   end_run(c.g, c.w);
@@ -120,7 +120,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(c.g.hold.mat[1], 0);
 
   const d = started();
-  game_set_entered(d.g, 100);
+  game_set_exp_in(d.g, 100);
   for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, d.g.trip, i + 1, 0, 0, 0);
   hold_set_mat(d.g.hold, 0, 2);
   end_run(d.g, d.w);
@@ -129,9 +129,27 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(d.g.hold.mat[0], 2);
 });
 
+test('the places of the end are this expedition\'s; the end keeps them as the last expedition\'s, a waited end does not (the reference\'s ex.entered, S.lastEntered :3919)', () => {
+  const a = started();
+  game_set_entered(a.g, 100);   // entered on an earlier expedition, not on this one
+  a.g.place[100].last_in = 1;   // and that one's end left it as its last place
+  assert.equal(end_run(a.g, a.w), END_NOTHING);
+  assert.equal(a.g.report.places, 0);
+  assert.equal(a.g.report.tier, 0, 'the tier is of this expedition\'s places');
+  assert.equal(a.g.place[100].last_in, 1, 'a waited end leaves the last expedition as it was');
+
+  const b = started();
+  game_set_entered(b.g, 100);
+  game_set_exp_in(b.g, 100);
+  end_run(b.g, b.w);
+  assert.equal(b.g.report.places, 1);
+  assert.ok(b.g.report.tier > 0, 'the control: a rock place is above tier 0');
+  assert.equal(b.g.place[100].last_in, 1);
+});
+
 test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (samples too), the plates 0, the card kind by what was explored', () => {
   const a = started();
-  game_set_entered(a.g, 100);
+  game_set_exp_in(a.g, 100);
   hold_sample_put(a.g.hold, ITEM_TUFT, 0, 0);
   dock_set_shield(a.g.dock, 3);
   strike_dark_set(a.g.strike, 1);

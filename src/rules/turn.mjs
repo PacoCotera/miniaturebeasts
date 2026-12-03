@@ -5,7 +5,9 @@
 // kind's herd and the lines they make (docs/differences.md); the draws they make come after the marks' and move nothing the rewrite holds.
 import { PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
-import { game_day_turn, game_set_bare, game_place_turned, game_place, game_note_add, game_emit } from '../state/game.mjs';
+import {
+  game_day_turn, game_set_bare, game_place_turned, game_place, game_note_add, game_emit, game_last_in_take,
+} from '../state/game.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
@@ -52,6 +54,7 @@ function turn_marks_spent(g) {
 
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then the turn's line.
 export function turn_pass(g, lv) {
+  game_last_in_take(g);   // the places entered so far are the last expedition's for the turn's draws (nightPasses :1848)
   const borne = turn_borne(g);
   turn_stream_run(g);   // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the marks are still on the record
   cups_turn(g, lv);     // the cups of the marked place he stands in fill (no draw)

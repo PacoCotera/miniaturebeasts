@@ -86,6 +86,15 @@ test('turn_pass: a new day at dawn, the light is back, the day is counted, and t
   assert.deepEqual([g.ev_kind[0], g.ev_a[0]], [EV_DAY_TURNED, 1]);
 });
 
+test('turn_pass: the places entered so far are the last expedition\'s for the turn\'s draws (the reference\'s S.lastEntered, nightPasses :1848)', () => {
+  const { g, lv } = world();
+  g.place[3].exp_in = 1;
+  g.place[4].last_in = 1;   // an earlier expedition's place that this one has not entered
+  turn_pass(g, lv);
+  assert.deepEqual([g.place[3].last_in, g.place[4].last_in], [1, 0]);
+  assert.equal(g.place[3].exp_in, 1, 'the expedition goes on: its places stay');
+});
+
 test('turn_pass: nobody is fed in the new day', () => {
   const { g, lv } = world();
   night_fed_add(g.night, 8);

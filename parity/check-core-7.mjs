@@ -44,6 +44,7 @@ for (const path of process.argv.slice(2)) {
     game_set_cursor(g, doc.start);
     g.spent = PIN;
     expedition_press(g, w, keys_action(KEY_CONFIRM));
+    if (doc.end2.from === 'patch') expedition_press(g, w, keys_action(KEY_CONFIRM));   // the recorded end was made in the place: the walk went in (the reference's ex.entered is made new by the set-out)
     hold_set_mat(g.hold, 0, g.hold.mat[0] + doc.end2.inject.e);
     check_end(doc.end2, g, w, check);
   }

@@ -13,7 +13,7 @@ import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, SP_LOIKA, GS_N
 import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in, game_here } from '../state/game.mjs';
 import { podw_put, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
@@ -57,6 +57,7 @@ function slab_world() {
   game_set_cell(g, 211, 211);
   game_set_phase(g, PHASE_PLACE);
   game_set_entered(g, 211);
+  game_set_exp_in(g, 211);
   game_set_pos(g, 4, 5);
   game_set_facing(g, DIR_UP);
   walk_arrive(g, lv);

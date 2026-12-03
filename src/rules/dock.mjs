@@ -87,10 +87,10 @@ export function dock_offer(g, out) {
   dock_out_fill(out, d, g.bay, g.trip, g.exp_n, own ? d.exp_shield : d.shield, g.night.name_no);
 }
 
-// An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered, whether a storm was over the Probe, who was with him). w: the world.
+// An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.
 export function dock_trip_note(g, w, num) {
   let places = 0;
-  for (let i = 0; i < MAP_CELLS; i++) if (g.place[i].entered !== 0) places |= 1 << w.lv[i].ground;
+  for (let i = 0; i < MAP_CELLS; i++) if (g.place[i].exp_in !== 0) places |= 1 << w.lv[i].ground;
   dock_trip_put(g.dock, num, places, g.weather.trip);
 }
 

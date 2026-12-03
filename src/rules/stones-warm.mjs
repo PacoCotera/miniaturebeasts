@@ -1,8 +1,7 @@
 // The warm stones of a set-out (the reference's chooseWarm :1407 and ensureCharge :1692, index.html f901589): which stones of the places in reach the sun has warmed this turn, chosen once when the expedition sets
 // out. The reference chooses at the set-out only (and for a save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next set-out chooses anew.
 // It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the
-// places (piece_warm_add, piece_warm_clear) and a stone's warmed turn (piece_set_ws). The reference's "not entered on the last expedition" is not read: the rewrite keeps no list of the places entered on the
-// last expedition (g.place[].entered is for all of them), so every place of the reach is a candidate.
+// places (piece_warm_add, piece_warm_clear) and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (g.place[].last_in, the reference's S.lastEntered) is no candidate.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
@@ -127,6 +126,7 @@ export function warm_choose(g, w, warm) {
   for (let k = 0; k < g.named_n; k++) {
     const cell = g.named[k];
     if (!cell_in_reach(w.realm, cell) || s.has[cell] === 0) continue;
+    if (game_place(g, cell).last_in !== 0) continue;   // never in a place he entered last expedition (:1407)
     stones_fit_range(g, w, cell, fit);
     const near = cell_dist(cell, g.start_cell) * 2 ** WARM_NEAR_SHIFT;
     for (let i = fit.from; i < fit.to; i++) {
@@ -176,28 +176,34 @@ function sun_warms(g, w, cell, id) {
 // ensureCharge), and says which in warm.sun_cell and warm.sun_id. Returns 1 when it warmed one, else 0.
 export function warm_ensure(g, w, warm) {
   const s = w.stones;
-  let have = 0;
-  let best_key = 0;
-  let sun_cell = -1;
-  let sun_id = 0;
+  const pick = { have: 0, key: 0, cell: -1, id: 0 };
   const fit = { from: 0, to: 0 };
   const stand = { ch: 0, drawn: 0 };
   for (let k = 0; k < g.named_n; k++) {
     const cell = g.named[k];
     if (!cell_in_reach(w.realm, cell) || s.has[cell] === 0) continue;
     stones_fit_range(g, w, cell, fit);
-    const d = cell_dist(cell, g.start_cell);
-    for (let i = fit.from; i < fit.to; i++) {
-      have += stone_gives(g, w, cell, i, stand);
-      const door = door_dist2(g, w, cell, s.x[i], s.y[i]);
-      const key = sun_key(door > 24 ? 1 : 0, d, door, cell);
-      if (sun_cell < 0 || key < best_key) { sun_cell = cell; sun_id = s.id[i]; best_key = key; }
-    }
+    sun_place(g, w, cell, fit, stand, pick);
   }
-  if (have > 0) sun_cell = -1;
-  warm.sun_cell = sun_cell;
-  warm.sun_id = sun_id;
-  if (sun_cell < 0) return 0;
-  sun_warms(g, w, sun_cell, sun_id);
+  if (pick.have > 0) pick.cell = -1;
+  warm.sun_cell = pick.cell;
+  warm.sun_id = pick.id;
+  if (pick.cell < 0) return 0;
+  sun_warms(g, w, pick.cell, pick.id);
   return 1;
+}
+
+// The stones of one place of the reach (fit: its range of the stones): the ones that give are counted wherever they lie, and the nearest
+// a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698). pick: { have, key, cell, id }.
+function sun_place(g, w, cell, fit, stand, pick) {
+  const s = w.stones;
+  const d = cell_dist(cell, g.start_cell);
+  const away = game_place(g, cell).last_in === 0;
+  for (let i = fit.from; i < fit.to; i++) {
+    pick.have += stone_gives(g, w, cell, i, stand);
+    if (!away) continue;
+    const door = door_dist2(g, w, cell, s.x[i], s.y[i]);
+    const key = sun_key(door > 24 ? 1 : 0, d, door, cell);
+    if (pick.cell < 0 || key < pick.key) { pick.cell = cell; pick.id = s.id[i]; pick.key = key; }
+  }
 }

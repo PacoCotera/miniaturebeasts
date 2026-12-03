@@ -15,7 +15,7 @@ import { CHECK_OFFER, CHECK_TAKE_HER, CHECK_ONE_SLEEPER } from '../src/data/code
 import { TILE_KEY } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
-import { game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../src/state/game.mjs';
+import { game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
@@ -116,6 +116,7 @@ for (const path of replays) {
     game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);
     game_set_entered(g, doc.cell);
+    game_set_exp_in(g, doc.cell);   // the recorded walk had entered the place (the reference's ex.entered)
     bay_fill(g, doc.end.pre_bay);
     for (let k = 0; k < 3; k++) hold_set_mat(g.hold, k, g.hold.mat[k] + [doc.end.inject.e, doc.end.inject.d, doc.end.inject.s][k]);
     const counts = { ok: 0, all: 0 };

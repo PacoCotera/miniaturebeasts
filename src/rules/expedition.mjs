@@ -11,7 +11,7 @@ import { COST_MAP_STEP } from '../data/day.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase,
   game_set_cell, game_set_out, game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing,
-  game_calls_clear,
+  game_calls_clear, game_set_exp_in, game_exp_in_clear,
 } from '../state/game.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
@@ -87,8 +87,9 @@ function arrive(g, w, x, y, dir, along) {
   game_set_pos(g, x, y);
   game_set_facing(g, dir);
   game_map_been(g, g.cell);
-  const first = g.place[slot].entered === 0 ? 1 : 0;
+  const first = g.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(g, slot);
+  game_set_exp_in(g, slot);
   dark_arrive(g);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(g, w.lv[slot]);
   creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
@@ -110,6 +111,7 @@ function set_out(g, w) {
   game_set_cell(g, cell, world_slot(w, cell));
   game_acts_clear(g);   // the expedition's action count starts at none
   game_calls_clear(g);   // so do the Calls made in each place
+  game_exp_in_clear(g);   // and the places entered (the reference's ex.entered is made new)
   weather_set_out(g, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(g);   // no strike waits, no hit, no stone struck
   stones_set_out(g, w);   // the warm stones of the places in reach (rules/stones.mjs)

@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stones_set_out } from './stones.mjs';
-import { warm_draw, warm_new, warm_choose } from './stones-warm.mjs';
+import { warm_draw, warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_new, game_named_add } from '../state/game.mjs';
-import { piece_set_wt } from '../state/pieces.mjs';
+import { piece_set_wt, piece_set_ws } from '../state/pieces.mjs';
 import { world_new } from '../state/world.mjs';
 import { stones_far_put } from '../state/stones.mjs';
 import { dice_draw_isi } from './dice.mjs';
@@ -74,6 +74,58 @@ test('a stone with a storm charge, or drawn this turn, is not a candidate', () =
   warm_choose(g, w, warm_new());
   const p = g.place[1].piece;
   assert.equal(p.warm_n, 0);   // neither stone of cell 1 is listed
+});
+
+test('a place he entered on the last expedition is no candidate for the warm choice (the reference\'s awayFromLast, :1407)', () => {
+  const { g, w } = reach_of(10, 0);
+  for (let c = 0; c < 10; c += 2) g.place[c].last_in = 1;
+  assert.ok(warm_choose(g, w, warm_new()) > 0);
+  for (let c = 0; c < 10; c += 2) assert.equal(g.place[c].piece.warm_n, 0, 'cell ' + c);
+  let odd = 0;
+  for (let c = 1; c < 10; c += 2) odd += g.place[c].piece.warm_n;
+  assert.ok(odd > 0);
+});
+
+test('the places of the last expedition are not the places of this one: the same reach with none entered last time chooses some of them', () => {
+  const { g, w } = reach_of(10, 0);
+  warm_choose(g, w, warm_new());
+  let even = 0;
+  for (let c = 0; c < 10; c += 2) even += g.place[c].piece.warm_n;
+  assert.ok(even > 0);
+});
+
+test('the sun\'s stone is never in a place he entered last expedition, though a stone there that gives still counts as one that does', () => {
+  const { g, w } = reach_of(0, 0);
+  const grid = { w: 26, h: 30, tiles: new Uint8Array(780), rimSteps: new Uint8Array(780), reach: new Uint8Array(780).fill(1), steep: new Uint8Array(780), press: new Uint8Array(780), feats: [{ kind: 'k', id: 'k4', x: 13, y: 26 }] };
+  for (const c of [0, 1]) {
+    w.lv[c] = level_make(grid, Uint8Array.from([0]));
+    stones_far_put(w.stones, c, 26, 30, [0, 0, 0, 0], [], [[[4, 13, 26, 0]]]);
+    g.place[c].piece.wt.fill(0);
+    game_named_add(g, c);
+  }
+  g.place[0].last_in = 1;
+  const warm = warm_new();
+  assert.equal(warm_ensure(g, w, warm), 1);
+  assert.equal(warm.sun_cell, 1);   // cell 0 is nearer the start, but he entered it last time
+  g.place[1].last_in = 1;
+  assert.equal(warm_ensure(g, w, warm_new()), 0);   // no place left to warm one in
+});
+
+test('a stone that gives in a place of the last expedition still means the sun warms none (Energy never stalls only when nothing gives)', () => {
+  const { g, w } = reach_of(0, 0);
+  const grid = { w: 26, h: 30, tiles: new Uint8Array(780), rimSteps: new Uint8Array(780), reach: new Uint8Array(780).fill(1), steep: new Uint8Array(780), press: new Uint8Array(780), feats: [{ kind: 'k', id: 'k4', x: 13, y: 26 }] };
+  for (const c of [0, 1]) {
+    w.lv[c] = level_make(grid, Uint8Array.from([0]));
+    stones_far_put(w.stones, c, 26, 30, [0, 0, 0, 0], [], [[[4, 13, 26, 0]]]);
+    g.place[c].piece.wt.fill(0);
+    game_named_add(g, c);
+  }
+  g.place[0].last_in = 1;
+  assert.equal(warm_ensure(g, w, warm_new()), 1);   // the control: nothing gives, the sun warms the stone of cell 1
+  g.place[1].piece.ws.fill(255);
+  g.place[0].piece.wt.fill(9);         // the stone of cell 0 was not drawn this turn
+  piece_set_ws(g.place[0].piece, 0, 0);   // and the sun warmed it this turn: it gives
+  assert.equal(warm_ensure(g, w, warm_new()), 0);
 });
 
 test('the set-out chooses, and the sun warms one stone when nothing in reach gives', () => {

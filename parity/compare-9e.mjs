@@ -10,7 +10,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function entered_of(g) {
   let n = 0;
-  for (let c = 0; c < MAP_CELLS; c++) if (g.place[c].entered) n += 1;
+  for (let c = 0; c < MAP_CELLS; c++) if (g.place[c].exp_in) n += 1;
   return n;
 }
 
