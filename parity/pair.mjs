@@ -145,27 +145,32 @@ async function main() {
   const env = { browser, ports, dir: scratch, saves: new Map() };
   const verdicts = join(out, `verdicts-${basename(file, '.mjs')}.tsv`);
   writeFileSync(verdicts, '');
+  let different = 0;
   try {
     for (const scene of scenes) {
       // a page that is slow under load can miss a press: the scene is played once more before it is reported as failed
       for (let tries = 1; tries <= 2; tries++) {
-        try { await take_scene(env, scene, out, verdicts); break; } catch (e) { console.log(`${scene.id}: failed (try ${tries}): ${e.message.split('\n')[0]}`); }
+        try { different += await take_scene(env, scene, out, verdicts); break; } catch (e) { console.log(`${scene.id}: failed (try ${tries}): ${e.message.split('\n')[0]}`); }
       }
     }
   } finally { await browser.close(); refSrv.close(); rwSrv.close(); }
+  if (different > 0) process.exitCode = 1;   // a pair that is not the same game fails the run
 }
 
-// One scene: both sides played from the same save, then one verdict line and one picture per still.
+// One scene: both sides played from the same save, then one verdict line and one picture per still. Returns how many of its pairs are different.
 async function take_scene(env, scene, out, verdicts) {
   const save = await scene_save(env, scene);
   const ref = await play(env, 'ref', scene, save);
   const rw = await play(env, 'rw', scene, save);
+  let different = 0;
   for (const name of new Set([...Object.keys(ref.shots), ...Object.keys(rw.shots)])) {
     const v = pair_still(scene, name, ref, rw, out);
+    if (v.verdict !== 'pair ok') different += 1;
     console.log(`${scene.id}-${name}: ${v.verdict}, ${v.pixels} differing pixels${v.note ? ' (' + v.note + ')' : ''}`);
     appendFileSync(verdicts, `${scene.id}-${name}\t${v.verdict}\t${v.pixels}\n`);
   }
   for (const [side, r] of [['reference', ref], ['rewrite', rw]]) if (r.errors.length) console.log(`${scene.id}: ${side} page errors: ${r.errors.slice(0, 2).join(' | ')}`);
+  return different;
 }
 
 await main();

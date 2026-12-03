@@ -15,10 +15,13 @@ const data = JSON.parse(p.run(`JSON.stringify((() => {
   for (let c = 0; c < MW * MH; c++) for (let b = 0; b < 16; b++) { const v = sec.cls[c * 16 + b], col = v & 8 ? C.sea : SEC_COLOR[v & 7]; blocks.push(sec.lv[c * 16 + b] ? TINT[col] : col); }
   const reach = {};
   const named = {};
-  for (const c of startPlaces()) { reach[c] = setOutReach('weather', c).reach; named[c] = Array.from(new Set([...reach[c], ...reachWaterIn(G, reach[c], c, setOutReach('weather', c).range)])); }
+  // The starts the reference's page offers are its spawns, in their order: startPlaces() only reorders and filters them once every place is aboard, which the page's
+  // on-demand land never reaches (a probe of all 48 seeds: its first offered start is G.spawns[0]). This plain harness has every place, so startPlaces() is not asked.
+  const starts = G.spawns.slice();
+  for (const c of starts) { reach[c] = setOutReach('weather', c).reach; named[c] = Array.from(new Set([...reach[c], ...reachWaterIn(G, reach[c], c, setOutReach('weather', c).range)])); }
   const cx = c => ({ x: c % MW, y: (c / MW) | 0 });
   return { mw: MW, mh: MH, cell_px: CELL, land: Array.from(G.land), pass: Array.from({ length: MW * MH }, (_, c) => passable(c) ? 1 : 0), island: Array.from(G.island), water: Array.from({ length: MW * MH }, (_, c) => G.land[c] === L.WATER ? 1 : 0),
-    blocks, fade: Array.from(REMAP[4]).slice(0, 48), start_places: startPlaces(), reach, named, range: tierOf(S.tier).range, sec_ok: !!sec,
+    blocks, fade: Array.from(REMAP[4]).slice(0, 48), start_places: starts, reach, named, range: tierOf(S.tier).range, sec_ok: !!sec,
     colours: { ink: C.ink, night: C.night, void: C.void, sea: C.sea, slate: C.slate, bone: C.bone, orange: C.orange, amber: C.amber, cream: C.cream, white: C.white, stone: C.stone, bark: C.bark, mist: C.mist, yellow: C.yellow },
     map: Array.from(mapPB.p) };
 })())`));

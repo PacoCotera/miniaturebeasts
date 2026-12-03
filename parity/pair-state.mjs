@@ -6,17 +6,21 @@ import { LOIKA_NAMES, LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
 import { start_names } from './start.mjs';
 
-// The reference's state, as plain data: where he stands (cell, tile) when on foot, the phase, and the names of the Loikas met ({ id: name }). Runs in the reference's page.
+// The reference's state, as plain data: the place (the cursor's cell on the start map, else the cell he is at), the tile when on foot, the phase, and the names of the
+// Loikas met ({ id: name }). Runs in the reference's page.
 export const REF_READ = `(() => {
   const S = window.__mb.S, ex = S.exp, p = ex && ex.patch;
-  return { phase: S.phase, seed: S.seed, cell: p ? Number(p.key) : null, x: p ? p.x : null, y: p ? p.y : null, named: { ...(S.named || {}) }, met: (S.metIds || []).map(String) };
+  const cell = S.phase === 'place' ? S.ui.cur : ex ? ex.pos : null;
+  return { phase: S.phase, seed: S.seed, cell: cell === null ? null : Number(cell), x: p ? p.x : null, y: p ? p.y : null, named: { ...(S.named || {}) }, met: (S.metIds || []).map(String) };
 })()`;
 
-// The rewrite's state, as plain data of the same shape; names are numbers here ("named" is the ids met, in the order met).
+// The rewrite's state, as plain data of the same shape; names are numbers here ("named" is the ids met, in the order met). The place is the cursor's cell on the start map
+// (PHASE_START) and the cell he is at on the reach view and on foot (PHASE_MAP, PHASE_PLACE; src/data/expedition.mjs); no place on any other screen.
 export const RW_READ = `(() => {
   const s = window.__mbw.look();
-  const on_foot = s.phase === 2;   // PHASE_PLACE (src/data/expedition.mjs)
-  return { phase: s.phase, seed: s.seed, cell: on_foot ? s.cell : null, x: on_foot ? s.x : null, y: on_foot ? s.y : null, named_ids: s.named.map(String) };
+  const on_foot = s.phase === 2;
+  const cell = s.phase === 0 ? s.cursor : s.phase === 1 || on_foot ? s.cell : null;
+  return { phase: s.phase, seed: s.seed, cell, x: on_foot ? s.x : null, y: on_foot ? s.y : null, named_ids: s.named.map(String) };
 })()`;
 
 // The names the rewrite gives its met Loikas for `seed`, as { id: name }, or null when the repo holds no list of that seed's Loikas (parity/start.mjs holds seed 1's).
