@@ -120,7 +120,9 @@ export const DROPPED = [
   ['mibis[].habitsDone', 6, 'a mibi\'s habits done: step 6'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
-  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys and the sleep habit\'s (carried: the night closes the fed Loikas, the sleep record stops her habit): the calm and shake habits and the sightings paid are dropped, step 6'],
+  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep habit\'s and the prints read '
+    + '(carried: the night closes the fed Loikas, the sleep record stops her habit, a print read today is not read twice): '
+    + 'the calm and shake habits and the sightings paid are dropped, step 6'],
   ['day.pend.trail', 3, 'the trail waiting for the next turn (its storm cells are carried): step 3'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).

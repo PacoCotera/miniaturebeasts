@@ -1,10 +1,13 @@
-// The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record carries them, in the order the save lists them, because
+// The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record
+// carries them, in the order the save lists them, because
 // nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` say what her sleep habit did today (played, lost, missed):
 // they are carried as the day's sleep record. The other keys of `day.hab`
-// (the calm and shake habits' keys, the sightings paid) are not carried: they stay a counted line of the dropped list. `habits{}` (what
+// (the calm and shake habits' keys, the sightings paid) are not carried (a counted line of the dropped list), but the keys
+// `read:<id>:<x>,<y>` are:
+// the prints read today (rules/prints.mjs). `habits{}` (what
 // each named Loika has learnt) carries what her sleep card has learnt.
 import { scan_add } from './scan.mjs';
-import { FED_MAX, ID_MAX } from '../data/night.mjs';
+import { FED_MAX, ID_MAX, READ_MAX } from '../data/night.mjs';
 import { DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
 
 // A key `fed:<id>` of the day's habit record with a plain id inside the rewrite's table. Returns the id, or -1.
@@ -22,22 +25,44 @@ function sleep_id_of(key, value) {
   return +m[1];
 }
 
+// A key `read:<id>:<x>,<y>`: her prints at the haunt tile read today. Returns [id, x, y], or null when it is not one the table holds.
+function read_of(key, value) {
+  const m = /^read:([0-9]+):([0-9]+),([0-9]+)$/.exec(key);
+  if (!m || !value || +m[1] >= ID_MAX || +m[2] > 255 || +m[3] > 255) return null;
+  return [+m[1], +m[2], +m[3]];
+}
+
 const SLEEP_STATE = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
+
+// One key of the day's habit record: carried into the record when it is one of the three kinds the rewrite keeps and the record has room.
+// Returns 1 when it was.
+function hab_key(rec, key, value) {
+  const id = fed_id_of(key, value);
+  if (id >= 0) {
+    if (rec.night_fed_count >= FED_MAX) return 0;
+    rec.night_fed_id[rec.night_fed_count] = id;
+    rec.night_fed_count += 1;
+    return 1;
+  }
+  const sleep = sleep_id_of(key, value);
+  if (sleep >= 0) {
+    rec.night_sleep[sleep] = SLEEP_STATE[value];
+    return 1;
+  }
+  const read = read_of(key, value);
+  if (read === null || rec.night_read_n >= READ_MAX) return 0;
+  rec.night_read_id[rec.night_read_n] = read[0];
+  rec.night_read_x[rec.night_read_n] = read[1];
+  rec.night_read_y[rec.night_read_n] = read[2];
+  rec.night_read_n += 1;
+  return 1;
+}
 
 export function conv_day_hab(sc, rec, hab) {
   if (!hab || typeof hab !== 'object' || Array.isArray(hab)) return;
   const keys = Object.keys(hab);
   let left = 0;
-  for (let i = 0; i < keys.length; i++) {
-    const id = fed_id_of(keys[i], hab[keys[i]]);
-    const sleep = id < 0 ? sleep_id_of(keys[i], hab[keys[i]]) : -1;
-    if (sleep >= 0) rec.night_sleep[sleep] = SLEEP_STATE[hab[keys[i]]];
-    else if (id < 0) left += 1;
-    else if (rec.night_fed_count < FED_MAX) {
-      rec.night_fed_id[rec.night_fed_count] = id;
-      rec.night_fed_count += 1;
-    } else left += 1;
-  }
+  for (let i = 0; i < keys.length; i++) left += 1 - hab_key(rec, keys[i], hab[keys[i]]);
   if (left > 0) scan_add(sc, 'day.hab', left);
 }
 

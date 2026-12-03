@@ -112,7 +112,10 @@ function load_night(rec, g) {
   n.woke.set(rec.night_woke);
   n.sleep.set(rec.night_sleep);
   n.sleep_got.set(rec.night_sleep_got);
-  n.read.set(rec.night_read);
+  n.read_n = rec.night_read_n;
+  n.read_id.set(rec.night_read_id);
+  n.read_x.set(rec.night_read_x);
+  n.read_y.set(rec.night_read_y);
   n.confirm = rec.night_confirm;
 }
 
@@ -388,7 +391,10 @@ function write_night(rec, g) {
   rec.night_woke.set(n.woke);
   rec.night_sleep.set(n.sleep);
   rec.night_sleep_got.set(n.sleep_got);
-  rec.night_read.set(n.read);
+  rec.night_read_n = n.read_n;
+  rec.night_read_id.set(n.read_id);
+  rec.night_read_x.set(n.read_x);
+  rec.night_read_y.set(n.read_y);
   rec.night_confirm = n.confirm;
 }
 

@@ -7,7 +7,7 @@
 import { BOOK_FED, FROM_WEST } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_BED } from '../../data/diet.mjs';
-import { SLOT_N } from '../../data/creatures.mjs';
+import { ID_MAX } from '../../data/night.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
@@ -21,7 +21,7 @@ const COUNTS = [
   ['exp_met_count', 'exp_met'], ['refused_count', 'refused_seq'], ['trip_count', 'trip_num'],
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
-  ['book_n', 'book_kind'],
+  ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'],
 ];
 
 // [list, the most a value of it may be, the count that bounds how many of its values are read (or 0: all of them)]: a code the game has
@@ -31,7 +31,7 @@ const CODES = [
   ['book_kind', BOOK_FED, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
-  ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read', (1 << SLOT_N) - 1, 0],
+  ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read_id', ID_MAX - 1, 'night_read_n'],
 ];
 
 // The smallest and largest value the list holds; a list of doubles or of text has no width to check.

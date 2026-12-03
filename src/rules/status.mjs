@@ -8,8 +8,13 @@ import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import {
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_READ_MARK, CHECK_READ_PRINTS,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
+} from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
+import { prints_tile } from './prints.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
 import { marks_check_a } from './marks.mjs';
@@ -89,6 +94,11 @@ export function status_fill(out, g, lv, w = null) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;
+  }
+  if (out.check === CHECK_READ_PRINTS) {   // the print the check reads: the amber corners stand on its tile
+    const at = prints_tile();
+    out.mark_x = at % TILE_KEY;
+    out.mark_y = (at / TILE_KEY) | 0;
   }
   out.walked = game_here(g).walked;
   out.carry = g.carry;

@@ -3,6 +3,7 @@
 import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_FROM_WEST, HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME } from '../data/her.mjs';
 import { MET_MAX } from '../data/night.mjs';
+import { DAY_PART_N } from '../data/day.mjs';
 import { her_met_put } from '../state/her.mjs';
 import { day_part } from '../state/read-day.mjs';
 
@@ -29,6 +30,8 @@ export function her_record_new() {
     met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
     seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0,
     state: HER_STATE_NONE, pod: HER_POD_NONE,
+    // where she keeps: a row a haunt, its parts as bits
+    keep_n: 0, keep_haunt: new Uint8Array(DAY_PART_N), keep_parts: new Uint8Array(DAY_PART_N),
   };
 }
 
@@ -47,6 +50,24 @@ function state_of(g, id, pod) {
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;
   return g.night.fed[id] !== 0 && g.night.home[id] === 0 ? HER_STATE_FED : HER_STATE_NONE;
+}
+
+// Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts,
+// with the parts she was noted there as bits; a part with no kind has no row.
+function keeps_fill(out, g, id) {
+  out.keep_n = 0;
+  for (let part = 0; part < DAY_PART_N; part++) {
+    const kind = g.her.keep_k[id * DAY_PART_N + part];
+    if (kind === 0) continue;
+    let row = 0;
+    while (row < out.keep_n && out.keep_haunt[row] !== kind) row++;
+    if (row === out.keep_n) {
+      out.keep_haunt[row] = kind;
+      out.keep_parts[row] = 0;
+      out.keep_n++;
+    }
+    out.keep_parts[row] |= 1 << part;
+  }
 }
 
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
@@ -72,5 +93,6 @@ export function her_fill(out, g, realm, id) {
   out.from = g.her.from[id];
   out.pod = pod_of(g, id);
   out.state = state_of(g, id, out.pod);
+  keeps_fill(out, g, id);
 }
 

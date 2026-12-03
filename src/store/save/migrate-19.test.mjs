@@ -9,9 +9,10 @@ import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { HINT_REED, HINT_BED } from '../../data/diet.mjs';
+import { ID_MAX } from '../../data/night.mjs';
 import { BOOK_PRINTS } from '../../data/log.mjs';
 
-const NEW_LISTS = ['her_keep_x', 'her_keep_y', 'her_keep_k', 'book_when', 'night_read'];
+const NEW_LISTS = ['her_keep_x', 'her_keep_y', 'her_keep_k', 'book_when', 'night_read_n', 'night_read_id', 'night_read_x', 'night_read_y'];
 
 function with_prints() {
   const rec = save_new();
@@ -23,7 +24,10 @@ function with_prints() {
   rec.book_kind[0] = BOOK_PRINTS;
   rec.book_who[0] = 74;
   rec.book_when[0] = 8;
-  rec.night_read[74] = 5;
+  rec.night_read_n = 1;
+  rec.night_read_id[0] = 74;
+  rec.night_read_x[0] = 5;
+  rec.night_read_y[0] = 9;
   return rec;
 }
 
@@ -46,8 +50,8 @@ test('a format 18 text opens with nobody read keeping a haunt, no prints row tim
   for (const key of NEW_LISTS) assert.deepEqual(back.record[key], fresh[key], key);
 });
 
-test('a haunt of no kind the game names, a prints time past a day\'s parts and a read of a fifth haunt are refused', () => {
-  for (const [key, at, value] of [['her_keep_k', 3, HINT_BED + 1], ['night_read', 9, 16], ['book_when', 0, 2 * DAY_PART_N + 1]]) {
+test('a haunt of no kind the game names, a prints time past the day\'s parts and a read by a Loika the table lacks are refused', () => {
+  for (const [key, at, value] of [['her_keep_k', 3, HINT_BED + 1], ['night_read_id', 0, ID_MAX], ['book_when', 0, 2 * DAY_PART_N + 1]]) {
     const doc = JSON.parse(codec_write(with_prints()));
     doc[key][at] = value;
     assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_FIELD, key);

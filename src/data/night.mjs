@@ -5,6 +5,7 @@
 // Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up to
 // id 276 (parity/check-names.mjs holds it).
 export const ID_MAX = 320;
+export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
 export const MET_MAX = 16;      // Loikas named so far, in the order they were met
 

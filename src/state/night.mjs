@@ -5,7 +5,7 @@
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never
 // copied.
-import { ID_MAX, FED_MAX, MET_MAX } from '../data/night.mjs';
+import { ID_MAX, FED_MAX, MET_MAX, READ_MAX } from '../data/night.mjs';
 
 export function night_new() {
   return {
@@ -24,10 +24,12 @@ export function night_new() {
     // prints in the dew sets
     // the place; noting a habit is not built.
     sleep_got: new Uint8Array(ID_MAX),
-    // writer: night_read_set, night_read_clear. The day's record of her prints read: the bit of each of her four haunts (data/creatures.mjs
-    // SLOT_*) whose
-    // prints were read today (the reference's habDay()['read:' + id + ':' + tile]).
-    read: new Uint8Array(ID_MAX),
+    // writer: night_read_add, night_read_clear. The day's record of her prints read, one row each: the Loika and the tile of her haunt
+    // (the reference's habDay()['read:' + id + ':' + x + ',' + y]).
+    read_n: 0,
+    read_id: new Int16Array(READ_MAX),
+    read_x: new Uint8Array(READ_MAX),
+    read_y: new Uint8Array(READ_MAX),
     confirm: -1,                          // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
   };
 }
@@ -70,14 +72,24 @@ export function night_got_set(n, id, bits) {
   n.sleep_got[id] |= bits;
 }
 
-// The prints of the haunts in `slots` (a SLOT_* bit mask) were read today.
-export function night_read_set(n, id, slots) {
-  n.read[id] |= slots;
+// Were the prints of Loika `id` at the haunt tile (x, y) read today.
+export function night_read_has(n, id, x, y) {
+  for (let i = 0; i < n.read_n; i++) if (n.read_id[i] === id && n.read_x[i] === x && n.read_y[i] === y) return 1;
+  return 0;
+}
+
+// The prints of Loika `id` at the haunt tile (x, y) were read today; a full day's record keeps no more.
+export function night_read_add(n, id, x, y) {
+  if (night_read_has(n, id, x, y) || n.read_n >= READ_MAX) return;
+  n.read_id[n.read_n] = id;
+  n.read_x[n.read_n] = x;
+  n.read_y[n.read_n] = y;
+  n.read_n += 1;
 }
 
 // A new day: no prints are read today.
 export function night_read_clear(n) {
-  n.read.fill(0);
+  n.read_n = 0;
 }
 
 export function night_eat_set(n, id, left) {

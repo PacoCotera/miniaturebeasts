@@ -42,3 +42,11 @@ test('a fed key with a false value, a bad id or one past the table is not carrie
   assert.equal(r.record.night_fed_id[0], 20);
   assert.equal(hab_row(r).count, 3 + 2);
 });
+
+test("the read keys of day.hab are carried as the prints read today, by Loika and haunt tile", () => {
+  const r = converted({ "read:22:1,17": 1, "read:9:5,13": 1, "read:x:1,1": 1, "fed:3": 1 });
+  assert.equal(r.record.night_read_n, 2);
+  assert.deepEqual([r.record.night_read_id[0], r.record.night_read_x[0], r.record.night_read_y[0]], [22, 1, 17]);
+  assert.deepEqual([r.record.night_read_id[1], r.record.night_read_x[1], r.record.night_read_y[1]], [9, 5, 13]);
+  assert.equal(hab_row(r).count, 1);
+});

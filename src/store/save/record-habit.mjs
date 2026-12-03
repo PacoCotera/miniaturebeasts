@@ -7,7 +7,7 @@
 // both by the Loika's id. record.mjs spreads it into save_new.
 import { CR_MAX, SLOT_N } from '../../data/creatures.mjs';
 import { MAP_CELLS, LIVE_CR_MAX } from '../../data/save-limits.mjs';
-import { ID_MAX } from '../../data/night.mjs';
+import { ID_MAX, READ_MAX } from '../../data/night.mjs';
 
 export function habit_rec_new() {
   const n = MAP_CELLS * CR_MAX;
@@ -21,6 +21,9 @@ export function habit_rec_new() {
     lc_hab_tell: new Uint8Array(LIVE_CR_MAX),
     night_sleep: new Uint8Array(ID_MAX),
     night_sleep_got: new Uint8Array(ID_MAX),
-    night_read: new Uint8Array(ID_MAX),   // format 19: the haunts whose prints were read today, one bit a haunt (SLOT_*), by the Loika's id
+    night_read_n: 0,                       // format 19: the prints read today: how many, and for each the Loika and the tile of her haunt
+    night_read_id: new Int16Array(READ_MAX),
+    night_read_x: new Uint8Array(READ_MAX),
+    night_read_y: new Uint8Array(READ_MAX),
   };
 }

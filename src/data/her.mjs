@@ -55,3 +55,11 @@ export const HER_POD_GAP = 2;
 export const HER_POD_DOT_X = 30;
 export const HER_POD_DOT_DY = 9;
 export const HER_POD_TEXT_X = 46;
+// Where she keeps (the reference's drawHer, 6853-6858): the header at x 22, a sand rule 22 below it, then a row for each haunt every 24,
+// drawn no lower than y 542; the day's picture of the row's
+// first part stands at x 22 (28 x 28, 4 above the row), the words at x 58 within 330.
+export const HER_KEEP_X = 22;
+export const HER_KEEP_ROW_X = 58;
+export const HER_KEEP_ROW_ROOM = 330;
+export const HER_KEEP_LINE_H = 24;
+export const HER_KEEP_END_Y = 542;

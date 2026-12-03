@@ -5,7 +5,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 
 // the rewrite's own save version: the record of record.mjs (19: where she keeps, the haunt of each part of the day her prints were read at,
 // her_keep_*, a prints row's own time, book_when, and the
-// day's prints read, night_read; 18: a place's creature has its kind, pl_cr_sp, and a place keeps 16, not 12;
+// day's prints read, night_read_n and its rows; 18: a place's creature has its kind, pl_cr_sp, and a place keeps 16, not 12;
 // 17: the Log's rows, when and where each Loika was met and where she was last
 // seen, book_*, her_* and seen_*, which two keys beside the save held before; 16: the once-flags spent as codes, found, the Calls made in
 // each place and the

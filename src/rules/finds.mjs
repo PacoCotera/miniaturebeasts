@@ -3,12 +3,12 @@
 import { DIR_DX, DIR_DY, FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_OFFER,
-  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER, CHECK_ONE_SLEEPER, CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_bare, game_set_carry, game_set_msg, game_emit, game_here,
 } from '../state/game.mjs';
-import { COST_TAKE } from '../data/day.mjs';
+import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import { UNDER_MAT } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
@@ -24,6 +24,7 @@ import { pods_take } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
+import { prints_check, prints_confirm, PRINTS_NONE } from './prints.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
 export function finds_front(g, lv) {
@@ -49,6 +50,8 @@ export function finds_action(g, lv, w = null) {
   front_find(g, lv, front);
   const ground = fruit_check(g, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
+  // her prints beside him: ✓ reads them (the reference's patchAction)
+  if (front.kind === FRONT_NONE && prints_check(g, lv) !== PRINTS_NONE) return CHECK_READ_PRINTS;
   if (front_is_ground(front)) return pieces_check_or_idle(g, lv, w);   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
   if (front.kind === FRONT_LOIKA) return feed_check(g, front.slot);   // a wild Loika is in sight whatever the veil is
   if (!seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
@@ -75,6 +78,10 @@ function finds_confirm_hold(g, lv, action) {
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
 export function finds_confirm(g, lv, w = null) {
   const action = finds_action(g, lv, w);
+  if (action === CHECK_READ_PRINTS) {   // her prints: a new read costs a light as a note does, one read already costs none
+    if (prints_confirm(g, w !== null ? w.realm.land[g.cell] : 0)) day_spend(g, lv, COST_WAIT);
+    return;
+  }
   if (idle_confirm(g, lv, action)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
     if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);

@@ -1,15 +1,20 @@
-// The Log: the Companion's notebook, as the reference's drawLog and logKey (commit f901589). The screen's own state (open or shut, which day's page, the entry at the top, the entry marked) and the page read from
-// the game's rows (g.book); reading it spends no light and moves nothing. The paper, the ruled lines, the margin, the tabs and the marked entry's brackets are painted into the view's picture (render/cargo.mjs's
-// panels), the words on LVGL labels in the reference's type, the part-of-day pictures and the Loika's sketch (store/faceart.mjs) on LVGL images. Only LVGL's own calls, from api.json.
+// The Log: the Companion's notebook, as the reference's drawLog and logKey (commit f901589). The screen's own state (open or shut, which
+// day's page, the entry at the top, the entry marked) and the page read from
+// the game's rows (g.book); reading it spends no light and moves nothing. The paper, the ruled lines, the margin, the tabs and the marked
+// entry's brackets are painted into the view's picture (render/cargo.mjs's
+// panels), the words on LVGL labels in the reference's type, the part-of-day pictures and the Loika's sketch (store/faceart.mjs) on LVGL
+// images. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
-import { BOOK_MET, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { BOOK_PRINTS, BOOK_MET, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
 import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
+import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
+import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/read-book.mjs';
@@ -50,7 +55,8 @@ const obj = {
 };
 let faces = null;
 
-// Builds the Log's objects below the screen's edge. hud: the top bar's pieces; art: store/faceart.mjs's pictures made into descriptor handles ({ one: [6], two: [6], sketch }).
+// Builds the Log's objects below the screen's edge. hud: the top bar's pieces; art: store/faceart.mjs's pictures made into descriptor
+// handles ({ one: [6], two: [6], sketch }).
 export function log_build(hud, art) {
   const root = screen_root();
   faces = art;
@@ -110,17 +116,29 @@ function from_words(from) {
   return from === FROM_FLAG ? WORD_LOG_AT_FLAG : WORD_LOG_WAYS[from - 1] + WORD_LOG_FROM_FLAG;
 }
 
+// When her prints were made, as the row kept it (0 none, else part + 1, and DAY_PART_N more for yesterday's).
+function prints_when(when) {
+  if (when === 0) return '';
+  return when > DAY_PART_N ? WORD_PRINTS_WHEN_YDAY[when - DAY_PART_N - 1] : WORD_PRINTS_WHEN[when - 1];
+}
+
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 function row_text(g, i) {
   const kind = g.book.kind[i];
   if (kind === BOOK_MET) return WORD_LOG_MET[0] + loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_MET[1];
+  if (kind === BOOK_PRINTS) {
+    const name = loika_name(g.night.name_no, g.book.who[i]);
+    return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(g.book.when[i]) + WORD_LOG_PRINTS[1];
+  }
   return kind === BOOK_FED ? loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_FED : '';
 }
 
-// An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line when it fits, else the place wraps to the next.
+// An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line
+// when it fits, else the place wraps to the next.
 function lay_of(g, i) {
   const b = g.book;
-  lay.pic = b.kind[i] === BOOK_MET ? 1 : 0;
+  // prints and a met one narrow their lines (the reference's pic); the sketch at the right is the met one's only
+  lay.pic = b.kind[i] === BOOK_MET || b.kind[i] === BOOK_PRINTS ? 1 : 0;
   lay.ls = type_wrap(type_clean(row_text(g, i)), lay.pic === 1 ? 288 : 362, 3);
   const place = WORD_LOG_THE + WORD_LAND_NAME[b.land[i]];
   const first = (b.turn[i] > 0 ? 'T' + b.turn[i] + MID : '') + WORD_PARTS[b.part[i]];
@@ -164,7 +182,8 @@ function marked_who(g) {
   const k = st.day;
   if (dv.count[k] === 0) return -1;
   const i = dv.first[k] + mark_at(k);
-  return g.book.kind[i] === BOOK_MET ? g.book.who[i] : -1;
+  const kind = g.book.kind[i];
+  return kind === BOOK_MET || kind === BOOK_PRINTS ? g.book.who[i] : -1;
 }
 
 export function log_her() {
@@ -186,7 +205,8 @@ export function log_close() {
   log_hide();
 }
 
-// The pad and the keys on the Log (the reference's logKey): ← the way back, ▶ the Case, ✓ the marked entry's wild one, ▲▼ the mark from entry to entry and over to the next day's page.
+// The pad and the keys on the Log (the reference's logKey): ← the way back, ▶ the Case, ✓ the marked entry's wild one, ▲▼ the mark from
+// entry to entry and over to the next day's page.
 export function log_key(g, action) {
   days_fill(g);
   const di = st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
@@ -260,7 +280,8 @@ export function log_show(view, g) {
   if (di > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }
 
-// The entries from the top one, while they fit: the part-of-day picture in the margin, the head in bark, the words in soil, the sketch of a met one at the right, the brackets on the marked.
+// The entries from the top one, while they fit: the part-of-day picture in the margin, the head in bark, the words in soil, the sketch of a
+// met one at the right, the brackets on the marked.
 function entries_show(view, g, k) {
   let y = LOG_Y0;
   let head_n = 0;
@@ -275,7 +296,7 @@ function entries_show(view, g, k) {
     lv.obj_set_pos(obj.part[slot], 22, y);
     for (let j = 0; j < lay.hd.length; j++) put(obj.head[head_n + j], lay.hd[j], 68, y + 2 + j * 24);
     for (let j = 0; j < lay.ls.length; j++) put(obj.body[head_n + j], lay.ls[j], 68, y + 26 + (lay.hd.length - 1) * 24 + j * 24);
-    if (lay.pic === 1) lv.obj_set_pos(obj.sketch[slot], 378, y + 8);
+    if (g.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[slot], 378, y + 8);
     head_n += lay.hd.length > lay.ls.length ? lay.hd.length : lay.ls.length;
     slot += 1;
     y += lay.h;

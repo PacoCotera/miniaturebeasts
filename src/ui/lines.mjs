@@ -6,7 +6,9 @@ import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
-import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK } from '../data/codes.mjs';
+import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS }
+  from '../data/codes.mjs';
+import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
@@ -58,6 +60,7 @@ function middle_forms(st, land) {
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));   // a strike mark says what its read adds, before the place
+  if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
   return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
 }
 

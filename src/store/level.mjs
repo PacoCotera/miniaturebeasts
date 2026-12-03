@@ -99,6 +99,8 @@ export function level_make(grid, blocked) {
   const lv = level_new(grid, blocked, GROUND_OF[grid.name] === undefined ? GROUND_MEADOW : GROUND_OF[grid.name]);
   if (!grid.raised) grid.raised = new Uint8Array(grid.w * grid.h);   // a grid made without raised land (a test's, or a place baked before raised land) has none
   if (!grid.shelter) grid.shelter = new Uint8Array(grid.w * grid.h);   // a grid made by hand has no overhangs
+  if (!grid.clear) grid.clear = new Uint8Array(grid.w * grid.h).fill(1);   // ... and no crowns
+  if (!grid.decal_on) grid.decal_on = new Uint8Array(grid.w * grid.h);   // ... and no decals
   fits_make(grid, lv);
   veilable_make(grid, lv);
   return lv;

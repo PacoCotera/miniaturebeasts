@@ -1,7 +1,9 @@
-// Every code the rules, the state and the screen share: the actions (ACT_), the events (EV_), the check button's labels (CHECK_) and the messages (MSG_), each family one dense list from 0.
-// One file, so no two codes of a family can share a number (data/codes.test.mjs reads this file's own exports); a new code is the next number and a COUNT line moves. In C each list is an enum.
-// The words of a code are the editor's, by code (data/words.mjs and its siblings, joined to the codes by ui/lines.mjs); the notes' priorities are data/day.mjs's.
-
+// Every code the rules, the state and the screen share: the actions (ACT_), the events (EV_), the check button's labels (CHECK_) and the
+// messages (MSG_), each family one dense list from 0.
+// One file, so no two codes of a family can share a number (data/codes.test.mjs reads this file's own exports); a new code is the next
+// number and a COUNT line moves. In C each list is an enum.
+// The words of a code are the editor's, by code (data/words.mjs and its siblings, joined to the codes by ui/lines.mjs); the notes'
+// priorities are data/day.mjs's.
 // ---- Actions: what a key means to the game
 export const ACT_NONE = 0;
 export const ACT_UP = 1;
@@ -93,7 +95,10 @@ export const CHECK_FACE_STONE = 29;   // "Face the stone": turns him toward the 
 export const CHECK_FACE_MARK = 30;    // "Face the strike mark": turns him toward the nearest mark to read; nothing is spent
 export const CHECK_DIG_POD = 31;      // a buried pod in front, a cradle free: "Dig up the pod"
 export const CHECK_FACE_BEAT = 32;    // "Face the beat": turns him toward the nearest hidden pod of a place whose map sign is a slow beat; nothing is spent
-export const CHECK_COUNT = 33;
+// her prints at a haunt she has left lie beside him: "Read her prints" (rules/prints.mjs); a new read spends a light, a read one spends
+// none
+export const CHECK_READ_PRINTS = 33;
+export const CHECK_COUNT = 34;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -173,4 +178,6 @@ export const MSG_HAB_BEAT = 65;       // a = the beat (0 to 3): "she goes round 
 export const MSG_HAB_LOST = 66;       // "It heard you · the habit is lost"
 export const MSG_TEACH_FRUIT = 67;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
 export const MSG_NEW_WORLD = 68;      // the sealed menu's New world armed: "Only the map changes. Your mibis ... Confirm again"
-export const MSG_COUNT = 69;
+export const MSG_PRINTS = 69;         // a = the Loika's id, b = her print (data/prints.mjs PRINT_SAY_*): "Mallow was here this morning"
+export const MSG_PRINTS_AGAIN = 70;   // the same, a print read already: no "her page has it"
+export const MSG_COUNT = 71;
