@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO } from './data/codes.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
@@ -173,7 +173,8 @@ function view_paint() {
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const menu = screen_up() === SCREEN_MENU;
-  if (menu && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
+  // no teaching line under a menu
+  if (menu && (status.msg_kind === MSG_TEACH_FRUIT || status.msg_kind === MSG_TEACH_GO)) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)

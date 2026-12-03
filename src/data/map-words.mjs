@@ -5,6 +5,15 @@ export const WORD_MAP_CLOSE = 'Leave';                // what back does on the m
 export const WORD_MAP_CALL_WHOLE = 'Call · whole land';
 export const WORD_MAP_CALL_CLOSER = 'Call · your reach';
 
+// The reach view's words, copied from the reference's MAP_TEXT: the cell he faces, a shut side, a cell not shown, one past the reach.
+export const WORD_MAP_AHEAD = 'Ahead: ';
+export const WORD_MAP_CLIFF = 'cliff';
+export const WORD_MAP_FOG = 'fog';
+export const WORD_MAP_RANGE_EDGE = 'edge of range';
+export const WORD_TEACH_GO = 'Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
+
+export const WORD_START_NOTE = 'storm start';   // the start map's title bar, right side (the reference's START_TEXT.noteWeather)
+
 // The start map's storm words for the cell under the cursor (the reference's START_TEXT), copied as the reference says them.
 export const WORD_STORM_IN = 'in the storm';
 export const WORD_STORM_BEHIND = 'storm moving away';

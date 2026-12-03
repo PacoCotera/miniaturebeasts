@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { message_split, message_columns } from './teach-split.mjs';
-import { MSG_TEACH_FRUIT, MSG_NONE } from '../src/data/codes.mjs';
+import { MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_NONE } from '../src/data/codes.mjs';
 
 // A made-up status record and words: the kind says which words the box shows.
 const words = (st) => (st.msg_kind === MSG_TEACH_FRUIT ? 'Mallow eats fruit' : st.msg_kind === MSG_NONE ? '' : 'heard that');
@@ -26,6 +26,12 @@ test('a press note is compared in message, and the line it covers is not in teac
   const cols = message_columns('heard that', '', message_split({ msg_kind: 3 }, words));
   assert.deepEqual(differing(cols), []);
   assert.deepEqual(differing(message_columns('settles again', '', message_split({ msg_kind: 3 }, words))), ['message']);
+});
+
+test('the reach view\'s "go in" line is a standing line too: reported in teach, not in message', () => {
+  const go_words = (st) => (st.msg_kind === MSG_TEACH_GO ? 'Press to go in' : '');
+  const cols = message_columns('', '', message_split({ msg_kind: MSG_TEACH_GO }, go_words));
+  assert.deepEqual(differing(cols), ['teach']);
 });
 
 test('a recording made without a frame has no teach column', () => {

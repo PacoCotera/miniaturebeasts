@@ -508,3 +508,11 @@ Built by `rewrite-species-2` on the design of `runs/rewrite-architect-13/final.m
 6. **The reach grid's hud piece (`HUD_GRID`) stays in the hud pack, unused**, so `hud-art.json` and the pack are not baked again for a piece the corner replaced. Its row in `data/hud.mjs` is removed.
 7. **The corner costs 2,592 bytes of internal memory** (the two 672-byte pictures, the picture's 256-entry palette, 224 bytes of rows): the brief's 1,344 plus the palette LVGL's indexed picture needs. `tools/budget.mjs` counts it and the floor was raised with this reason.
 8. **A harness refusal is not worked round.** The Bash guard refused a heredoc once; the text was written to a file with the Write tool instead.
+
+## The map screens' words (2026-12-03, rewrite-screens-map-lines-1)
+
+1. **The start map's storm words are a read of the band as set-out will lay it** (`weather_start_gap` in `rules/weather.mjs`, sharing `band_west_edge` and `band_dir` with `weather_band_lay`), not a second copy of the rule: the same anchor, the same first-expedition shift. `GAP_NONE`, `GAP_IN` and `GAP_BEHIND` are numbers below the 1 action a count starts at.
+2. **The start map's top bar is the plain title bar** (`topbar_title`, renamed from `topbar_sealed`, which the sealed screen and the start map now share), shown over the top bar's pieces while `phase` is the start map, as the proposal's mock 7 draws it.
+3. **`status_clock` fills the clock (light spent, day, part, level) and the expedition's number on every screen**, not only in a place: the start map's title reads them (and the maps' day strip read stale values before).
+4. **The reach view's hint is a standing teaching line with its own code, `MSG_TEACH_GO`**, filled by `map_teach` beside the dock teach; `parity/teach-split.mjs` counts it as a standing line, so the message column of the replays compares the press's own note only.
+5. **The reach view's "cliff" is the rewrite's own refusal** (`edge_side_open`), so what the line says is what the step does; the reference's level edge is not in the baked realm.

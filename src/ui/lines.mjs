@@ -1,9 +1,9 @@
 // The words of the top bar, the bottom line and the message box, composed from the status record (rules/status.mjs) and the words by code (ui/line-table.mjs). Pure: strings in, strings out,
 // no LVGL call, so the parity check reads the same words the screen shows. The forms of the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
 import { WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE } from '../data/words.mjs';
-import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
-import { lines_map_edge, lines_map_storm } from './lines-map.mjs';
+import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK, CHECK_READ_PRINTS }
@@ -54,14 +54,9 @@ export function lines_middle(st, land) {
   return dark;
 }
 
-// The start map's middle: the place and the storm's words (the reference's first-placement forms), the storm alone, then the place.
-function start_forms(st, land) {
-  const storm = lines_map_storm(st.storm);
-  return storm === '' ? [land] : [land + MID + storm, storm, land];
-}
-
 function middle_forms(st, land) {
-  if (st.phase === PHASE_START) return start_forms(st, land);
+  if (st.phase === PHASE_START) return lines_map_start(st, land);
+  if (st.phase === PHASE_MAP) return lines_map_reach(st, land);
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;

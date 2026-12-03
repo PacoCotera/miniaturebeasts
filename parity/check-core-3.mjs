@@ -18,6 +18,7 @@ import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { json, start_game, start_world, start_no_weather } from './start.mjs';
+import { message_split } from './teach-split.mjs';
 
 // The bushes and slabs of a level's list: they come first, before the stones, cups and marks the fixture of the replay takes off the page.
 function plain_n(lv) {
@@ -107,7 +108,7 @@ for (const path of process.argv.slice(2)) {
     else if (middle === strip_day(s.mid, land)) tally.middle += 1;
     else said('bottom line middle', i, s.key, strip_day(s.mid, land), middle);
     // the reference's reveal ring says "the ring ends on a find" where a sign or landmark lies on its edge: signs are not in the rewrite
-    const message = lines_message(st, land);
+    const message = message_split(st, (q) => lines_message(q, land)).own;   // the standing teaching line is the teach column's (teach-split.mjs)
     if (s.msg === 'the ring ends on a find') { tally.message += 1; skipped.ring += 1; }
     else if (message === s.msg || (message === '' && s.msg !== '' && !/reach ends here/.test(s.msg) && !(s.key === 'call' || s.key === 'confirm'))) tally.message += 1;   // the range line is always compared whole (review 1, item 16)
     else said('message', i, s.key, s.msg, message);

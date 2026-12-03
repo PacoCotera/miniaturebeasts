@@ -58,7 +58,7 @@ export function status_new() {
     names: new Uint8Array(ID_MAX),
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
-    spent: 0, days: 0, part: 0, level: 0, edge: 0, phase: 2, cell: 0,
+    spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
@@ -67,6 +67,8 @@ export function status_new() {
     wx: conditions_new(),
     // the start map's storm words for the cell under the cursor (rules/weather.mjs weather_start_gap), GAP_NONE on every other screen
     storm: GAP_NONE,
+    // the reach view's bottom line: what lies in the cell he faces (map-ahead.mjs, ahead an AHEAD_ code) and whether the side to it is shut
+    ahead: 0, ahead_land: 0, ahead_cliff: 0,
     // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     her: -1,
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
@@ -81,6 +83,16 @@ function check_marks_front(check) {
     check === CHECK_TAKE_HER || check === CHECK_OFFER ?
     1 :
     0;
+}
+
+// The clock the top bar's day strip and the start map's title read: the light spent, the day, the part of day and its level, and the
+// expedition's number. Every screen has them, so the maps fill them as a place does.
+export function status_clock(out, game) {
+  out.spent = game.spent;
+  out.days = game.days;
+  out.part = day_part(game.spent);
+  out.level = day_level(game.spent);
+  out.exp_n = game.exp_n;
 }
 
 export function status_fill(out, g, lv, w = null) {
@@ -117,10 +129,7 @@ export function status_fill(out, g, lv, w = null) {
   out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
-  out.spent = g.spent;
-  out.days = g.days;
-  out.part = day_part(g.spent);
-  out.level = day_level(g.spent);
+  status_clock(out, g);
   goal_fill(out, g);
   const her = her_screen(g, lv);
   const at = creature_of(g, her);

@@ -35,7 +35,7 @@ import {
   bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_CORAL,
   COL_PEACH, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
 } from './parts.mjs';
-import { topbar_make, topbar_put, topbar_sealed } from './topbar.mjs';
+import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { put, cargo_line_set } from './cargo.mjs';
@@ -319,7 +319,7 @@ export function sealed_show(view, hart, g, st) {
   sealed_back(view);
   const rep = g.report;
   topbar_put(obj.top, 0);
-  topbar_sealed(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(g, st), g.days + 1);
+  topbar_title(obj.top, type_clean(end_lines_title(rep.n)), goal_forms(g, st), g.days + 1);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(g, st);
   end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome, g.strike);
@@ -342,6 +342,6 @@ export function sealed_show(view, hart, g, st) {
 // back, clean words.
 export function sealed_menu_show(view, hart, g, st, ok, back) {
   sealed_show(view, hart, g, st);
-  topbar_sealed(obj.top, type_clean(WORD_MENU_TITLE), [], g.days + 1);
+  topbar_title(obj.top, type_clean(WORD_MENU_TITLE), [], g.days + 1);
   line_show(obj.row, type_clean(ok), type_clean(back), false, [], '');
 }

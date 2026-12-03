@@ -12,7 +12,7 @@ import {
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK,
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_STONE_KEEPS,
   MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
-  MSG_TEACH_FRUIT, MSG_NEW_WORLD, CHECK_READ_PRINTS, MSG_PRINTS, MSG_PRINTS_AGAIN,
+  MSG_TEACH_FRUIT, MSG_NEW_WORLD, CHECK_READ_PRINTS, MSG_PRINTS, MSG_PRINTS_AGAIN, MSG_TEACH_GO,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ } from '../data/prints-words.mjs';
 import { prints_read, prints_again } from './prints-lines.mjs';
@@ -40,6 +40,7 @@ import {
 import { dock_say, dock_station_has } from './dock-lines.mjs';
 import { WORD_TEACH_DOCK, WORD_NEW_WORLD_NOTE } from '../data/end-words.mjs';
 import { WORD_LIFT_TO_EXPLORE } from '../data/dock-words.mjs';
+import { WORD_TEACH_GO } from '../data/map-words.mjs';
 import { end_lines_far } from './end-lines.mjs';
 import { wait_lines } from './wait-lines.mjs';
 import {
@@ -159,6 +160,7 @@ MSG_COMPOSE[MSG_DOCKED] = dock_say;
 MSG_COMPOSE[MSG_STATION_HAS] = dock_station_has;
 MSG_TEXT[MSG_DOCK_TEACH] = WORD_TEACH_DOCK;
 MSG_TEXT[MSG_NEW_WORLD] = WORD_NEW_WORLD_NOTE;
+MSG_TEXT[MSG_TEACH_GO] = WORD_TEACH_GO;
 MSG_COMPOSE[MSG_HAB_TELL] = habit_tell_line;
 MSG_COMPOSE[MSG_HAB_BEAT] = habit_beat_line;
 MSG_COMPOSE[MSG_HAB_LOST] = habit_lost_line;

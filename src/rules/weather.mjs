@@ -29,26 +29,26 @@ function band_dir(anchor) {
   return anchor % MAP_W >= BAND_FROM_WEST ? DIR_EAST : DIR_WEST;
 }
 
-// The west edge, in columns, of the band laid for an anchor on expedition `n`.
-function band_west_edge(anchor, n) {
+// The west edge, in columns, of the band laid for an anchor on expedition number `exp_n`.
+function band_west_edge(anchor, exp_n) {
   const col = anchor % MAP_W;
   const dir = band_dir(anchor);
   const x = dir === DIR_EAST ? col - BAND_LEAD - BAND_W : col + BAND_LEAD_EAST;
-  return n === 1 ? x - BAND_FIRST_LATE * dir : x;
+  return exp_n === 1 ? x - BAND_FIRST_LATE * dir : x;
 }
 
 // The cell the band is laid from: the one the last expedition ended on, else the first start place (`first`).
-function band_anchor(g, first) {
-  return g.weather.anchor >= 0 ? g.weather.anchor : first;
+function band_anchor(game, first) {
+  return game.weather.anchor >= 0 ? game.weather.anchor : first;
 }
 
 // What the start map says of the storm for the cell under the cursor (the reference's stormGap): the band as set-out would lay it, read
 // before it is laid. GAP_IN: the cell is under the band; GAP_BEHIND: the band has passed it; else the actions the band's leading edge
 // takes to reach it, at least 1.
-export function weather_start_gap(g, first, cell) {
-  const anchor = band_anchor(g, first);
+export function weather_start_gap(game, first, cell) {
+  const anchor = band_anchor(game, first);
   const col = cell % MAP_W;
-  const x = band_west_edge(anchor, g.exp_n);
+  const x = band_west_edge(anchor, game.exp_n);
   const east = band_dir(anchor) === DIR_EAST;
   if (col >= x && col < x + BAND_W) return GAP_IN;
   if (east ? col < x : col >= x + BAND_W) return GAP_BEHIND;

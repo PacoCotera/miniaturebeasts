@@ -30,9 +30,9 @@ export function topbar_put(rec, y) {
   lv.obj_set_pos(rec.bar, 0, y);
 }
 
-// The sealed screen's bar: "Expedition 1 ended", the screen's goal in the room that is left (the long form, then the shorter), and the
-// status with the turn. forms: clean words, longest first.
-export function topbar_sealed(rec, title, forms, turn) {
+// A bar with a title ("Expedition 1 ended" on the sealed screen, "Expedition 2" on the start map), the screen's words in the room that is
+// left (the long form, then the shorter), and the status with the turn. forms: clean words, longest first.
+export function topbar_title(rec, title, forms, turn) {
   lv.label_set_text(rec.title, title);
   lv.obj_set_pos(rec.title, 10, 9);
   const label = 'T' + turn;

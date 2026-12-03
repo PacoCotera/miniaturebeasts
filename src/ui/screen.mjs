@@ -14,12 +14,15 @@ import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y } from '../data/hud.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
+import { WORD_EXPEDITION } from '../data/end-words.mjs';
+import { WORD_START_NOTE } from '../data/map-words.mjs';
 import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
 import { MID } from './text.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
+import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { plates_build } from './plates.mjs';
 import { nametag_build } from './nametag.mjs';
 import { cond_line_show, cond_line_hide, cond_line_sep } from './cond-line.mjs';
@@ -41,7 +44,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0, line: 0, row: null,
-  msg_box: 0, msg_line: [0, 0, 0], chip: 0,
+  msg_box: 0, msg_line: [0, 0, 0], chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -106,6 +109,7 @@ export function screen_build(image, cover, hud, day, corner) {
   daystrip_build(top, day);
   chip_make(top);
   counters_build(top, hud);
+  ui.title = topbar_make(ui.screen, hud);   // the start map's title bar, over the top bar while that map is up
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
@@ -128,7 +132,7 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.screen_load(ui.screen);
 }
 
-// The back part of the line: the way out of the place; "back" on the start map; on the map End expedition where it can be sent from, else the menu.
+// The back part of the line: the way out of the place; "back" on the start map; on the map End expedition where it can go, else the menu.
 function back_words(st) {
   if (st.phase === PHASE_PLACE) return BACK_LEAVE;
   if (st.phase === PHASE_START) return BACK_START;
@@ -152,6 +156,17 @@ function line_set(st, land) {
 export function screen_line_set(ok, back, dim, forms) {
   line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '');
   cond_line_hide();
+}
+
+// The start map's top bar is a title (the reference's drawTop): "Expedition 2" with the storm's note, the world turn and the battery;
+// over any other screen the bar is the pieces below it.
+function title_show(st) {
+  if (st.phase !== PHASE_START) {
+    topbar_put(ui.title, SCREEN_H);
+    return;
+  }
+  topbar_put(ui.title, 0);
+  topbar_title(ui.title, type_clean(WORD_EXPEDITION + st.exp_n), [WORD_START_NOTE], st.days + 1);
 }
 
 // The goal line's band over the view's top: its words after the mark's slot, cut to the room.
@@ -200,6 +215,7 @@ export function message_show(text, foot, band) {
 // covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
   daystrip_show(st);
+  title_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
   message_show(type_clean(lines_message(st, land)), foot, band);

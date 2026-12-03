@@ -4,7 +4,7 @@
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
-  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH,
+  CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -21,6 +21,8 @@ import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
 import { weather_set_out, weather_start_gap } from './weather.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
+import { map_ahead_fill } from './map-ahead.mjs';
+import { first_walk } from './first-walk.mjs';
 import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
@@ -28,7 +30,7 @@ import { sight_call_reach } from '../state/night.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
-import { status_fill, goal_fill } from './status.mjs';
+import { status_fill, status_clock, goal_fill } from './status.mjs';
 import { walk_check, walk_arrive, walk_dir_of } from './walk.mjs';
 import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
@@ -211,16 +213,27 @@ export function expedition_status(out, g, w) {
     out.edge = expedition_edge_crosses(g, w);
     return;
   }
+  status_clock(out, g);
   goal_fill(out, g);   // the goal stands on the map and on the sealed screen too, not only in a place (the sealed top bar names it)
   // docked, the start map's ✓ says to lift: the set-out is refused (dock_refuses)
   out.check = g.phase === PHASE_START ? (g.dock.seated !== 0 ? CHECK_LIFT : CHECK_SET_OUT) : CHECK_ENTER;
   out.edge = 0;
   out.front = -1;
-  // a crate waits and nothing else is said: the start map points at the Dock key (the reference's teachStep)
-  const teach = g.msg_kind === MSG_NONE && g.phase === PHASE_START && g.bay.n > 0 && g.dock.seated === 0;
-  out.msg_kind = teach ? MSG_DOCK_TEACH : g.msg_kind;
+  if (g.phase === PHASE_MAP) map_ahead_fill(out, g, w);
+  const teach = map_teach(g);
+  out.msg_kind = teach !== MSG_NONE ? teach : g.msg_kind;
   out.msg_a = g.msg_a;
   out.msg_b = g.msg_b;
+}
+
+// The teaching line due on the start map or the reach view when nothing else holds the message box (the reference's teachStep): a crate
+// waits, so the start map points at the Dock key; on the first walk the reach view says how to go in. (The reference's "End here" form,
+// with a pod in the Case at the start cell, is not built: the line stays empty there.)
+function map_teach(game) {
+  if (game.msg_kind !== MSG_NONE || game.dock.seated !== 0) return MSG_NONE;
+  if (game.phase === PHASE_START) return game.bay.n > 0 ? MSG_DOCK_TEACH : MSG_NONE;
+  const at_start_with_pod = game.hold.pod_n > 0 && game.cell === game.start_cell;
+  return game.phase === PHASE_MAP && first_walk(game) === 1 && !at_start_with_pod ? MSG_TEACH_GO : MSG_NONE;
 }
 
 // One press, to the rule of the screen he is on. A key on the start map moves its cursor or sets out; on the reach view it steps from cell
