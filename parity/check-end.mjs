@@ -1,7 +1,7 @@
 // What the end of an expedition leaves, compared with the reference's recording (record_end of ref-end.mjs): whether End works from where he stands (and, away from the start, the words it says), what End will do
 // with the hold and the words of its preview, what the tally counts and how it counts up through the two seconds, and after the end the expedition's number, the report, the crate sealed into the Bay with what is
 // in it (and whose pod), the hold left, the pod set down when the Bay is full, who went home, and the words of the sealed screen. Used by check-core-7.mjs (a walk) and check-core-6.mjs (a night).
-import { end_sleeper, end_can_send, end_branch, end_seals, end_tally, end_tally_shown, end_far, end_run } from '../src/rules/end.mjs';
+import { end_far, end_run } from '../src/rules/end.mjs';
 import { expedition_status } from '../src/rules/expedition.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { game_new } from '../src/state/game.mjs';
@@ -16,6 +16,7 @@ import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { TALLY_N, PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../src/data/end.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
+import { end_sleeper, end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../src/state/read-end.mjs';
 
 // The crates the reference had sealed before this walk (1 to N, each k Energy and 1 Essence), in the rewrite's Bay.
 export function bay_fill(g, n) {

@@ -7,7 +7,7 @@ import { dock_seat, dock_lift } from './dock.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
-import { game_new, game_set_cursor, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase } from '../state/game.mjs';
+import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';

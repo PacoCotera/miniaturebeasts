@@ -8,11 +8,11 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
 import { podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show } from '../state/hold.mjs';
-import { day_part } from './day.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/bay.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { day_part } from '../state/read-day.mjs';
 
 const id_text = new Uint8Array(POD_ID_MAX);
 

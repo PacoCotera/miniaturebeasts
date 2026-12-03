@@ -3,7 +3,7 @@
 // Run: node --test src/rules/slabs.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slabs_x, slabs_y, slabs_at, slabs_left_at, slabs_push, slabs_take_left } from './slabs.mjs';
+import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
 import { hold_set_mat, podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
@@ -15,6 +15,7 @@ import {
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { slabs_x, slabs_y, slabs_at, slabs_left_at } from './stand.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with walls (kind 1), slabs { x, y, under } and bushes { x, y }.

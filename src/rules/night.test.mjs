@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creatures_enter, creatures_tick } from './creatures.mjs';
-import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
+import { feed_name_sight, feed_check } from './feed.mjs';
 import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';

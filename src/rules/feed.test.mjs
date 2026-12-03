@@ -3,7 +3,6 @@
 // on the rewrite's core: who is named, who is fed, the fruit in the hand and the word "Offer fruit" are the reference's, press by press. Run: node --test src/rules/feed.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { sight_has } from './sight.mjs';
 import { feed_name_sight, feed_check, feed_offer } from './feed.mjs';
 import { creatures_enter } from './creatures.mjs';

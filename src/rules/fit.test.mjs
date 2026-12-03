@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
+import { FIT_N, FIT_S, FIT_E } from '../data/fit.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';

@@ -9,7 +9,7 @@ import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
 import { map_in_range } from './map.mjs';
-import { slabs_x, slabs_y } from './slabs.mjs';
+import { slabs_x, slabs_y } from './stand.mjs';
 
 const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron: the apron is one of the three, so two tiles of the grid
 

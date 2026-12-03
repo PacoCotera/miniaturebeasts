@@ -1,7 +1,7 @@
 // Unit tests of the day: the parts, the light level, the costs of an act, dusk and night, the night passing, and the notes of the message box. Run: node --test src/rules/day.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { day_part, day_to_next, day_level, day_spend } from './day.mjs';
+import { day_to_next, day_level, day_spend } from './day.mjs';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
@@ -14,6 +14,7 @@ import {
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET,
 } from '../data/codes.mjs';
 import { DIR_UP, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
+import { day_part } from '../state/read-day.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, walls, feats) {

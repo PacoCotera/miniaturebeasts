@@ -10,12 +10,13 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { dock_refuses } from './dock.mjs';
-import { day_part, day_night_close } from './day.mjs';
+import { day_night_close } from './day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { cups_fog } from './cups.mjs';
 import { stones_act } from './stones.mjs';
 import { night_sleep_clear } from '../state/night.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
+import { day_part } from '../state/read-day.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs): whether he stepped, at what gait, from which tile.
 const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0 };

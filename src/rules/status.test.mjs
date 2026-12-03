@@ -14,7 +14,7 @@ import {
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm } from '../state/night.mjs';
 import { hold_pod_put } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
-import { day_part, day_level } from './day.mjs';
+import { day_level } from './day.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB } from '../data/hold.mjs';
 import { DIR_UP, DIR_RIGHT } from '../data/walk.mjs';
@@ -22,6 +22,7 @@ import {
   ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
+import { day_part } from '../state/read-day.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {

@@ -11,11 +11,12 @@ import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, 
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
-import { day_part, day_level } from './day.mjs';
+import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { strike_dark } from '../state/read-strike.mjs';
+import { day_part } from '../state/read-day.mjs';
 
 const scan = left_new();
 

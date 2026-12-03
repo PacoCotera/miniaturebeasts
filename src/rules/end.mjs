@@ -1,14 +1,13 @@
 // The end of an expedition as rules: where it may be ended, what it will do with the hold, the tally "Brought home" and how it counts up, and the end itself: the hold sealed as one crate into the Bay, or why not.
 // The reference's canSend, sealBranch, tallyTotals, tallyShown and endExpedition('sent') (index.html sections 9 and the Case, commit f901589), in whole numbers. Writes only through state/; events out: EV_ENDED.
-import { PHASE_MAP, PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
+import { PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
-  PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, TALLY_N, TALLY_MS,
-  TALLY_FROM, TALLY_TO, GROUND_TIER,
+  PHASE_SEALED, END_NIGHT, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, TALLY_MS, GROUND_TIER,
 } from '../data/end.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { EV_ENDED, MSG_END_FAR } from '../data/codes.mjs';
-import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
+import { HOW_NIGHT } from '../data/night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here,
 } from '../state/game.mjs';
@@ -17,9 +16,8 @@ import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } 
 import { night_home_set } from '../state/night.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
 import { free_around } from './night.mjs';
-import { end_can_send, end_places, end_hold_empty, end_sleeper, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
+import { end_places, end_hold_empty, end_sleeper, end_branch } from '../state/read-end.mjs';
 
-export { end_can_send, end_places, end_hold_empty, end_sleeper, end_branch, end_seals, end_tally, end_tally_shown };
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
 import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../state/bay.mjs';

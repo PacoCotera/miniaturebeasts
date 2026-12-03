@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hold_mat_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size, hold_pod_put } from '../state/hold.mjs';
-import { slabs_take_left, slabs_x, slabs_y } from './slabs.mjs';
+import { slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { walk_press, walk_arrive } from './walk.mjs';
@@ -17,6 +17,7 @@ import {
   MSG_NONE, MSG_FULL, MSG_TOOK_POD,
 } from '../data/codes.mjs';
 import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, HOW_SLAB } from '../data/hold.mjs';
+import { slabs_x, slabs_y } from './stand.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with the given walls (kind 1) and slabs: { x, y, under }.

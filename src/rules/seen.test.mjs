@@ -7,7 +7,7 @@ import {
   seen_is_seen, seen_is_seen_in, seen_walk_lift, seen_round_div_sqrt, seen_call_lift, seen_next_door, seen_far_fill, seen_check_walked, seen_line_lift,
 } from './seen.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_cell, game_set_pos, game_here, game_place, game_cell_lift, game_set_out } from '../state/game.mjs';
+import { game_new, game_set_cell, game_here, game_cell_lift } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { CALL_R, EDGE_M, EXPLORED_PERCENT } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';

@@ -8,10 +8,9 @@ import { game_events_clear, game_msg_clear, game_count_press, game_set_msg, game
 import { slab_move, slab_set_left } from '../state/hold.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { pods_put_slab } from './pods.mjs';
-import { slabs_x, slabs_y, slabs_at, slabs_left_at, stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
-
-// Where a slab lies is stand.mjs's, with the rest of what stands on a tile; the readers are named here for the rules that ask about slabs.
-export { slabs_x, slabs_y, slabs_at, slabs_left_at };
+import {
+  slabs_x, slabs_y, stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT,
+} from './stand.mjs';
 
 // The supply a slab's find goes to: Essence under a "mat" slab, Data under a "find" one.
 function supply_of(lv, slot) {

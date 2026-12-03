@@ -10,7 +10,7 @@ import { level_make } from '../store/level.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
 import { CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
 import {
-  EV_CALLED, EV_TOOK, CHECK_NONE, CHECK_PRESS_DIM, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
+  EV_CALLED, EV_TOOK, CHECK_PRESS_DIM, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field of kind 0 with the given tiles of kind 1 (blocking) and bushes.
