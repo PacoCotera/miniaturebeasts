@@ -15,7 +15,7 @@ export const WORD_DIET = [
   ' · doesn’t eat fruit · settles in fog when you keep still',
 ];
 
-// What a finished act adds, by ACT_* (the number of Data comes from ACT_PAYS): "· +1 Data", or the hold-full line.
+// What a finished act adds, by TAG_* (the number of Data comes from TAG_PAYS): "· +1 Data", or the hold-full line.
 export const WORD_ACT = ['', ' · +1 Data', ' · Data full (20 of 20)'];
 
 // The haunt hint under a wild one, by HINT_*: the word of her haunt, or "her bed" at the dusk's end.

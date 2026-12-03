@@ -24,10 +24,10 @@ export const DIET_NO_FRUIT_FOG = 7;
 export const DIET_FORM = [DIET_NO_FRUIT, DIET_NO_FRUIT_SETTLES, DIET_NO_FRUIT_FOG, DIET_DEW, DIET_DEW_SETTLES, DIET_DEW_FOG];
 
 // The act tag's forms (WORD_ACT): nothing, the Data it pays, the hold-full line.
-export const ACT_NONE = 0;
-export const ACT_DATA = 1;
-export const ACT_FULL = 2;
-export const ACT_PAYS = 1;            // the Data one act pays
+export const TAG_NONE = 0;
+export const TAG_DATA = 1;
+export const TAG_FULL = 2;
+export const TAG_PAYS = 1;            // the Data one act pays
 
 // The haunt hint's forms (WORD_HINT): none, one for each kind of site (data/creatures.mjs SITE_*),
 // and her bed at the dusk's end.

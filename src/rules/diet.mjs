@@ -3,7 +3,7 @@
 // (data/diet-words.mjs). Nothing here reads or writes the game; the caller says whether the kind is
 // identified, whether the act is paid and how much Data the hold carries.
 import { DIET_KINDS, DIET_EATS, DIET_DRINKS, DIET_SETTLE, DIET_FORM, DIET_UNKNOWN, DIET_EATS_FRUIT } from '../data/diet.mjs';
-import { ACT_NONE, ACT_DATA, ACT_FULL } from '../data/diet.mjs';
+import { TAG_NONE, TAG_DATA, TAG_FULL } from '../data/diet.mjs';
 import { CAP } from '../data/hold.mjs';
 
 // The diet line's form for kind `sp`: unknown when the Station has not identified it; a kind that eats
@@ -20,6 +20,6 @@ export function diet_code(known, sp, long) {
 // that settles has an act here. `done`: the act is paid (the walk's moment for this creature);
 // `data`: the Data the hold carries.
 export function act_code(known, sp, done, data) {
-  if (!known || sp < 0 || sp >= DIET_KINDS || DIET_EATS[sp] || DIET_SETTLE[sp] === 0 || done) return ACT_NONE;
-  return data < CAP ? ACT_DATA : ACT_FULL;
+  if (!known || sp < 0 || sp >= DIET_KINDS || DIET_EATS[sp] || DIET_SETTLE[sp] === 0 || done) return TAG_NONE;
+  return data < CAP ? TAG_DATA : TAG_FULL;
 }
