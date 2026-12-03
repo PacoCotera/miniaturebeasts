@@ -6,9 +6,9 @@ import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_DOWN, ACT_RIGHT, ACT_CONFIRM, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
-import { BOOK_MET, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
+import { BOOK_MET, BOOK_FED, FROM_FLAG, LOG_Y0, LOG_Y1 } from '../data/log.mjs';
 import {
-  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
+  WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS, WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -112,15 +112,17 @@ function from_words(from) {
 
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 function row_text(g, i) {
-  return g.book.kind[i] === BOOK_MET ? WORD_LOG_MET[0] + loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_MET[1] : '';
+  const kind = g.book.kind[i];
+  if (kind === BOOK_MET) return WORD_LOG_MET[0] + loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_MET[1];
+  return kind === BOOK_FED ? loika_name(g.night.name_no, g.book.who[i]) + WORD_LOG_FED : '';
 }
 
 // An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line when it fits, else the place wraps to the next.
-function lay_of(g, land, i) {
+function lay_of(g, i) {
   const b = g.book;
   lay.pic = b.kind[i] === BOOK_MET ? 1 : 0;
   lay.ls = type_wrap(type_clean(row_text(g, i)), lay.pic === 1 ? 288 : 362, 3);
-  const place = WORD_LOG_THE + WORD_LAND_NAME[land[b.cell[i]]];
+  const place = WORD_LOG_THE + WORD_LAND_NAME[b.land[i]];
   const first = (b.turn[i] > 0 ? 'T' + b.turn[i] + MID : '') + WORD_PARTS[b.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
   lay.hd = type_w(type_clean(first + MID + place), 0) <= room ? [first + MID + place] : [first].concat(type_wrap(type_clean(place), room, 2));
@@ -128,11 +130,11 @@ function lay_of(g, land, i) {
 }
 
 // The first entry of the day's page that still lets the last stand in the room (the reference's logFitTop), as an index in the day.
-function fit_top(g, land, k) {
+function fit_top(g, k) {
   let y = 0;
   let i = dv.count[k];
   while (i > 0) {
-    lay_of(g, land, dv.first[k] + i - 1);
+    lay_of(g, dv.first[k] + i - 1);
     if (y + lay.h > ROOM) break;
     y += lay.h;
     i -= 1;
@@ -151,9 +153,9 @@ function mark_at(k) {
   return m < 0 ? 0 : (m > dv.count[k] - 1 ? dv.count[k] - 1 : m);
 }
 
-function fits(g, land, k, top, mark) {
+function fits(g, k, top, mark) {
   let y = 0;
-  for (let i = top; i <= mark; i++) { lay_of(g, land, dv.first[k] + i); y += lay.h; }
+  for (let i = top; i <= mark; i++) { lay_of(g, dv.first[k] + i); y += lay.h; }
   return y <= ROOM;
 }
 
@@ -170,11 +172,11 @@ export function log_her() {
 }
 
 // The Log opens on the latest day's page, its last entries in view, nothing marked.
-export function log_open(g, land) {
+export function log_open(g) {
   days_fill(g);
   st.open = 1;
   st.day = dv.n > 0 ? dv.n - 1 : 0;
-  st.top = dv.n > 0 ? fit_top(g, land, st.day) : 0;
+  st.top = dv.n > 0 ? fit_top(g, st.day) : 0;
   st.mark = -1;
   st.her = -1;
 }
@@ -185,7 +187,7 @@ export function log_close() {
 }
 
 // The pad and the keys on the Log (the reference's logKey): ← the way back, ▶ the Case, ✓ the marked entry's wild one, ▲▼ the mark from entry to entry and over to the next day's page.
-export function log_key(g, land, action) {
+export function log_key(g, action) {
   days_fill(g);
   const di = st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
   st.day = di;
@@ -200,14 +202,14 @@ export function log_key(g, land, action) {
   const m = mark_at(di);
   if (action === ACT_UP) {
     if (dv.count[di] > 0 && m > 0) { st.mark = m - 1; st.top = st.top < m - 1 ? st.top : m - 1; }
-    else if (di > 0) { st.day = di - 1; st.top = fit_top(g, land, di - 1); st.mark = -1; }
+    else if (di > 0) { st.day = di - 1; st.top = fit_top(g, di - 1); st.mark = -1; }
   } else if (action === ACT_DOWN) {
     if (dv.count[di] > 0 && m < dv.count[di] - 1) {
       st.mark = m + 1;
       let t = st.top < m + 1 ? st.top : m + 1;
-      while (t < m + 1 && !fits(g, land, di, t, m + 1)) t += 1;
+      while (t < m + 1 && !fits(g, di, t, m + 1)) t += 1;
       st.top = t;
-    } else if (di < dv.n - 1) { st.day = di + 1; st.top = fit_top(g, land, di + 1); st.mark = -1; }
+    } else if (di < dv.n - 1) { st.day = di + 1; st.top = fit_top(g, di + 1); st.mark = -1; }
   }
   return LOG_KEEP;
 }
@@ -229,8 +231,9 @@ function page_draw(view) {
   fill(view, 58, 116, 1, 434, PEACH);
 }
 
-// Shows the Log: paints the page into the view and puts its words and pictures. view: the view's palette numbers; g: the game record (read); land: the realm's land of each cell; part: the part of day now.
-export function log_show(view, g, land) {
+// Shows the Log: paints the page into the view and puts its words and pictures. view: the view's palette numbers; g: the game record
+// (read); part: the part of day now.
+export function log_show(view, g) {
   days_fill(g);
   const di = st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
   const k = di;
@@ -253,19 +256,19 @@ export function log_show(view, g, land) {
     put_right(obj.from, from_words(dv.from[k]), 430, 80);
   }
   if (dv.n === 0 || dv.count[k] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
-  else entries_show(view, g, land, k);
+  else entries_show(view, g, k);
   if (di > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }
 
 // The entries from the top one, while they fit: the part-of-day picture in the margin, the head in bark, the words in soil, the sketch of a met one at the right, the brackets on the marked.
-function entries_show(view, g, land, k) {
+function entries_show(view, g, k) {
   let y = LOG_Y0;
   let head_n = 0;
   let slot = 0;
   const mark = mark_at(k);
   for (let i = st.top < 0 ? 0 : (st.top > dv.count[k] - 1 ? dv.count[k] - 1 : st.top); i < dv.count[k]; i++) {
     const row = dv.first[k] + i;
-    lay_of(g, land, row);
+    lay_of(g, row);
     if (y + lay.h > LOG_Y1 || slot >= SLOTS || head_n + lay.hd.length > LINES_MAX || head_n + lay.ls.length > LINES_MAX) break;
     if (i === mark) brackets(view, 62, y - 4, 372, lay.h - 16, ORANGE);
     lv.image_set_src(obj.part[slot], faces.two[g.book.part[row]]);

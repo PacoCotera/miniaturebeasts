@@ -18,7 +18,7 @@ export function sheets_show(view, game, scene, loaded, status) {
     cargo_hide();
     end_case_hide();
     menu_hide();
-    if (log_is_open() === 1) log_show(view, game, loaded.realm.land); else riding_show(view, game);
+    if (log_is_open() === 1) log_show(view, game); else riding_show(view, game);
     return 1;
   }
   if (game.phase === PHASE_SEALED && cargo_is_open() === 0) {   // the expedition has ended: its report, the crates of the Bay

@@ -11,6 +11,8 @@ export const WORD_HER_WAYS = ['north', 'east', 'south', 'west'];
 export const WORD_HER_FED = 'Fed today';
 export const WORD_HER_ASLEEP = 'asleep in her pod';
 export const WORD_HER_IN_CASE = 'in the Case';
+// "Last seen <today / on an earlier day> · T<t>"; the place is its own line
+export const WORD_HER_SEEN = ['Last seen ', 'today', 'on an earlier day'];
 export const WORD_HER_GONE = 'Gone home · day ';
 export const WORD_HER_POD = 'Her young · a pod ';
 export const WORD_HER_POD_BED = 'at her bed';

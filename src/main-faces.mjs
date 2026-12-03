@@ -84,8 +84,8 @@ export function faces_show(game, realm, part) {
   }
   probe_hide();
   if (herpage_is_open() === 1) {
-    her_fill(her_rec, game, herpage_id());
-    herpage_show(her_rec, realm.land, part);
+    her_fill(her_rec, game, realm, herpage_id());
+    herpage_show(her_rec, part);
     return 1;
   }
   herpage_hide();

@@ -10,6 +10,7 @@ export const WORD_LOG_FROM_FLAG = ' of the flag';
 export const WORD_LOG_WAYS = ['north', 'east', 'south', 'west'];   // by FROM_NORTH .. FROM_WEST, less one
 export const WORD_LOG_THE = 'the ';
 export const WORD_LOG_MET = ['Met her. She is ', ' now.'];
+export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: the reference's WORDS.fruit.log
 export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a marked entry about a wild one met
 export const WORD_RIDING_TITLE = 'Riding';
 export const WORD_CASE_PAGES = ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'];   // the Case's middle on its bottom line, the long form first

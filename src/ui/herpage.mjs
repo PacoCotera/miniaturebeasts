@@ -15,7 +15,7 @@ import {
 } from '../data/her.mjs';
 import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
-  WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
+  WORD_HER_HOME, WORD_HER_SEEN, WORD_HER_OTHERS, WORD_HER_BACK, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
 } from '../data/her-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import {
@@ -136,16 +136,22 @@ function from_words(from) {
 
 // The lines of her page that stand in the text column, in order: when she was met, where, her state.
 const lines = { n: 0, text: [] };
-function lines_fill(rec, land) {
+function lines_fill(rec) {
   lines.n = 0;
   lines.text.length = 0;
   if (rec.met === 1) {
     lines.text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + (rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '') + WORD_PARTS[rec.part]);
-    lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[land[rec.cell]] + WORD_HER_MET[1] + from_words(rec.from));
+    lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.land] + WORD_HER_MET[1] + from_words(rec.from));
   }
+  // her state takes the when-line of the "last seen" pair: fed today, asleep in her pod, in the Case; the place line of the pair follows it
   if (rec.state === HER_STATE_FED) lines.text.push(WORD_HER_FED);
   else if (rec.state === HER_STATE_ASLEEP) lines.text.push(WORD_HER_ASLEEP);
   else if (rec.state === HER_STATE_CASE) lines.text.push(WORD_HER_IN_CASE);
+  else if (rec.seen === 1) {
+    const when = WORD_HER_SEEN[rec.seen_today === 1 ? 1 : 2];
+    lines.text.push(WORD_HER_SEEN[0] + when + WORD_HER_MET[1] + WORD_HER_TURN + rec.seen_turn);
+  }
+  if (rec.seen === 1) lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.seen_land]);
 }
 
 function pod_words(pod) {
@@ -174,8 +180,8 @@ function kind_show(name, room) {
 
 // The lines of the text column, wrapped, down from y: one label for each wrapped line, the labels left over below the screen.
 // Returns where the next block starts.
-function text_show(rec, land, y) {
-  lines_fill(rec, land);
+function text_show(rec, y) {
+  lines_fill(rec);
   let k = 0;
   for (let i = 0; i < lines.text.length; i++) {
     const wrapped = type_wrap(type_clean(lines.text[i]), HER_TEXT_W, 3);
@@ -201,9 +207,9 @@ function pod_show(rec, y) {
   put(ui.pod, pod_words(rec.pod), HER_POD_TEXT_X, top);
 }
 
-// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land;
+// Shows her page as the record says. rec: rules/her.mjs's record (her_fill);
 // part: the part of day now (for the top bar).
-export function herpage_show(rec, land, part) {
+export function herpage_show(rec, part) {
   lv.obj_set_pos(ui.root, 0, 0);
   screen_hide_message();   // her page shows no message box (nor does the reference's)
   bar_show(part);
@@ -212,7 +218,7 @@ export function herpage_show(rec, land, part) {
   const name = type_clean(loika_name_of(rec.name_no));
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', HER_COUNT_X, room.count_y);
-  const y = text_show(rec, land, kind_show(name, room.kind));
+  const y = text_show(rec, kind_show(name, room.kind));
   pod_show(rec, y);
   line_show(ui.row, '', type_clean(WORD_HER_BACK), false, many ? [type_clean(WORD_HER_OTHERS)] : [], '');
 }
