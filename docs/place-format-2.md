@@ -1,6 +1,6 @@
 # Place format 2: a place as bytes, and the region that packs 320 of them
 
-Architect's decision, 2026-12-03 (rewrite-architect-12), for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job: have an architect brief it now." Read at main `1a134fd`. **Decided, not built:** nothing under `src/` or `tools/` reads or writes this yet. The jobs are in 'The order' below; each one changes this page in the commit that builds its part. Format 1 (the JSON files the game reads today) is `docs/place-format.md` and stays true until the game moves.
+Architect's decision, 2026-12-03 (rewrite-architect-12), for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job: have an architect brief it now." Read at main `1a134fd`. **Built by `rewrite-place-bin-1`:** the numbers (`data/place-file.mjs`), the writer (`land/place-pack.mjs`), the reader (`store/place.mjs`), the bridge (`tools/place-pack.mjs`) and the check (`tools/place-check.mjs`: 15,360 of 15,360 places equal). The game does not call any of them yet. The jobs are in 'The order' below; each one changes this page in the commit that builds its part. Format 1 (the JSON files the game reads today) is `docs/place-format.md` and stays true until the game moves.
 
 The cause is `runs/rewrite-arch-review-1/final.md` 6.1: the baked place is parsed JSON carried into the running records, so the rules compare sides as `'N' 'S' 'W' 'E'`, the drawer walks lists of objects, and a C port would need a JSON parser. The model is `map.bin` (`docs/map.md`): numbers in `data/`, a writer in `land/`, a reader in `store/`.
 
@@ -8,7 +8,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.1: the baked place is parse
 
 1. **A place is one flat record:** a fixed header of 80 bytes, then sections of fixed-width numbers. No words, no names, no nested lists. Little-endian. Every section starts on a multiple of 4 bytes.
 2. **The reader is a view.** It checks the header and hands back a record of numbers and typed arrays that point into the file's own bytes. Nothing is parsed into new lists. The C port reads the same bytes through pointers.
-3. **It holds what the game reads, and nothing else.** 14,619 bytes a place on average over the 48 seeds, against 61,620 as JSON. The keys of today's file that no rule or drawer reads are not carried (the list is below).
+3. **It holds what the game reads, and nothing else.** 14,604 bytes a place on average over the 48 seeds, against 61,620 as JSON. The keys of today's file that no rule or drawer reads are not carried (the list is below).
 4. **A region is a directory over the same bytes:** a header, an index of 320 entries, the seed's other files and the 320 place records, each place deflated. 1.0 to 1.2 MB of places a region, against the hardware desk's line of 4.0 MB. Not a second format: one more set of fields in front.
 5. **One format version is read.** A reader refuses anything but format 2. When the format changes, the number changes, the Station makes the land again, and the old reader is deleted in the same job.
 
@@ -109,6 +109,7 @@ The writer never clips and never guesses. It stops, naming the place and the fie
 - `place_view(bytes, out)` checks the magic, the format, the length, the shape (`w`, `h`, the apron) and that every section lies inside the record, then fills `out`: the header's numbers, and one typed array for each array of the sections, made over `bytes` itself. Nothing is copied and no list is made.
 - **The bytes must start on a multiple of 4 in their buffer** (a file as the page fetches it does; a test reads a file into a fresh `Uint8Array`). The reader refuses bytes that do not.
 - **Byte order.** The typed arrays read in the machine's own order, and every machine this runs on is little-endian: the browser's, the Pi's, the P4's. The reader reads `format` through a 2-byte array: on any other machine it is not 2 and the file is refused, so a wrong order cannot pass.
+- **The record's names** (`place_new()` in the file lists them all): the header's numbers as they are (`cell`, `seed`, `ground`, `spawn_x`, `comp_side`, `fit_by`, `decal_n`...); the nine layers `tiles`, `reach`, `clear`, `shelter`, `press`, `steep`, `rim`, `comp`, `raised`; the ground is one array `layer` of `layer_n * m` numbers (layer `l` starts at `l * m`); the lists `decal_x`, `decal_y`, `decal_kind`, `prop_x`, `prop_y`, `prop_sort`, `prop_kind`, `crown_*`, `open_side`, `open_from`, `open_to`; and `fit[n]` with `feat_n`, `find_n`, `pod_n` and the fifteen arrays `feat_kind` ... `feat_age`, `find_x`, `find_y`, `find_pearl`, `pod_x`, `pod_y`. A fit's lists follow each other with no padding between fits; the Fits section as a whole is padded.
 - **In C** the same function sets pointers: `const uint8_t *tiles = bytes + at_grid;`. The record of pointers is one struct, made once.
 - **The numbers** (the magic, the offsets, the layer order, the side codes) are in `data/place-file.mjs`, read by the writer and by the reader so the two cannot drift, as `data/mapfile.mjs` is.
 
@@ -134,7 +135,7 @@ Two checks, at two moments.
 | | Bytes |
 | --- | --- |
 | A place as JSON today | 61,620 on average |
-| **A place in format 2** | **14,619 on average; 20,056 the largest** |
+| **A place in format 2** | **14,604 on average; 20,052 the largest** |
 | of it, the nine grid layers | 6,048 |
 | of it, the ground | 4,663 |
 | of it, the decals | 3,215 |
@@ -143,8 +144,8 @@ Two checks, at two moments.
 | of it, the header and the openings | about 100 |
 | A place in format 2, deflated | 3,427 on average; 6,894 the largest |
 | A region's 320 places as JSON | 18.5 to 21.2 MB |
-| A region's 320 places in format 2 | 4.56 to 4.81 MB |
-| **A region's 320 places, each deflated** | **0.99 to 1.23 MB** |
+| A region's 320 places in format 2 | 4.55 to 4.79 MB |
+| **A region's 320 places, each deflated** | **1.02 to 1.26 MB** |
 | Seed 1's JSON places, each gzipped | 2.35 MB |
 
 rewrite-architect-7 estimated 17,040 bytes a place packed and 5.4 to 6.2 MB a region. The format is smaller because it leaves out what nothing reads (the terrain, the picture's rim steps, the tops, one grid layer).
@@ -174,8 +175,8 @@ The hardware desk's rules for it are `hardware-desk/boards/devices/dock-link.md`
 | 2,624 | the rest | the five files, then the places |
 
 - **Each place is deflated on its own** (raw deflate, RFC 1951), so one place is read from the slot by its offset and inflated into a buffer of `raw` bytes; the place record in that buffer is then viewed as above. The five other files are stored as they are.
-- **Why deflated:** as plain place records a region is 4.56 to 4.81 MB before the map's 0.52 MB, over the 4.0 MB line and near the 6 MB an arriving file may take in PSRAM. Deflated it is 0.99 to 1.23 MB of places, about 1.6 to 1.8 MB with the map and the seed's files: under half the line.
-- **What it costs the Companion:** an inflater and its window (the hardware desk plans 32 KB), and the time to inflate a place of at most 20,056 bytes when he walks into range of it. Nine places are held inflated: 131 KB of PSRAM at the average, 181 KB if all nine were the largest. NOT MEASURED: the time on the P4 (the hardware desk's bench records it), and which inflater (rule 20: an established one, never written by hand; the browser has one built in).
+- **Why deflated:** as plain place records a region is 4.55 to 4.79 MB before the map's 0.52 MB, over the 4.0 MB line and near the 6 MB an arriving file may take in PSRAM. Deflated it is 1.02 to 1.26 MB of places, about 1.7 to 1.9 MB with the map and the seed's files: under half the line.
+- **What it costs the Companion:** an inflater and its window (the hardware desk plans 32 KB), and the time to inflate a place of at most 20,052 bytes when he walks into range of it. Nine places are held inflated: 131 KB of PSRAM at the average, 181 KB if all nine were the largest. NOT MEASURED: the time on the P4 (the hardware desk's bench records it), and which inflater (rule 20: an established one, never written by hand; the browser has one built in).
 - **The loose files and the region are the same bytes.** The web page fetches `places/<cell>.bin` (a place record, not deflated: the web server compresses in transit) and the seed's files one by one; the Station's packer lays the same files into the region and writes the index. Only "where do the bytes come from" differs, and that is `platform/`'s.
 - **The packer also owes the hardware desk** the piece list and the offer's fields (`dock-link.md` 7.7 items 2 and 5). They are the packer's job, not the format's.
 
