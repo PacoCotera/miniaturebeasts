@@ -135,7 +135,7 @@ Each family's module (`store/hudart.mjs` and the rest) keeps its name and what i
 
 1. **Every family's record the same** (first commit of the job): with both loaders in the tree, a tool builds each family's record from the JSON and from the pack and compares them number for number. The tile set's is compared field by field through its table above.
 2. **The same pictures** (second commit, the game on packs): `tools/bake-map.mjs --check` for the 48 seeds (it draws every place of every seed with the game's own drawer, so a wrong tile, sprite, anchor or crown changes a byte of `map.bin`), the 83 replays and the 69 parity runs, and the lead's stills pairs unchanged.
-3. **After that** `tools/art-pack.mjs --check` is the standing check that the packs in git are what the sources give.
+3. **After that** `tools/art-pack.mjs --check` is the standing check that the packs in git are what the sources give; it is a row of the gate now (`tools/check-all.sh`).
 
 ## Not verified
 
