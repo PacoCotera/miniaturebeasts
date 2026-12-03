@@ -10,6 +10,7 @@ import { land_raw_new, land_raw } from '../../src/land/realm-raw.mjs';
 import { land_height_new, land_height, land_height_at, land_fields, land_fields_at } from '../../src/land/realm-fields.mjs';
 import { land_slot_biome, land_slot_biomes, BIOME_WORDS } from '../../src/land/biome.mjs';
 import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_rain, shape_wind_grid, shape_grid_at, shape_spine } from '../../src/land/realm-shape.mjs';
+import { spine_fixtures } from './check-realm-1-spine-fixtures.mjs';
 
 const VERSIONS = [1, 2, 3];
 const ATLAS = 5;
@@ -99,8 +100,23 @@ function check_spine(ref, ws, args) {
   return named('spineRanges', diff_doubles(ref.shape.spineRanges(E, e0, avoid, W, H), out));
 }
 
+// the range spines never run on a seed's own grids, so made ones (check-realm-1-spine-fixtures.mjs) run the code on every call
+function spine_made_check(ref) {
+  const made = spine_fixtures();
+  return () => {
+    for (const f of made) {
+      const d = check_spine(ref, shape_ws_new(f.args[0].length), f.args);
+      if (d) return { key: `${d.key} on ${f.name}`, index: d.index };
+    }
+    return null;
+  };
+}
+
 function shape_check(ref) {
+  const made = spine_made_check(ref);
   return (seed) => {
+    const bad = made();
+    if (bad) return bad;
     const calls = tapped_calls(ref, seed);
     for (const name of ['erodeHeight', 'windGrid', 'spineRanges']) {
       if (!calls.some((c) => c.name === name)) return { key: `no ${name} tap in the reference copy (see this file's head)`, index: -1 };
