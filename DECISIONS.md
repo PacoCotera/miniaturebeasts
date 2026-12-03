@@ -421,3 +421,12 @@ The owner, 2026-12-02 19:3x, shown the map proposal (internal repo `reports/map-
 6. **Steps 1 and 2 add nothing to the save.** Format 15 stays; step 3 takes the next number, whatever it is on main when it starts.
 
 The whole of it is `docs/map.md`, with the entry for `docs/differences.md` that step 1 pastes.
+
+## The map, step 1: how it was built (rewrite-map-1, 2026-12-03)
+
+1. **The Map row is in a place only**, the first row of its menu; the start map has no such row. It has no icon: `row_icon` returns null and `menu_draw` skips it. That is a slot for the art desk.
+2. **An untold neighbour keeps the tile's own survey block** when the border is roughened; the roughening reads only told places inside the land.
+3. **`render/` cannot import `store/`** (check-imports), so `mapfile_place` is handed in as `loaded.map_place` in `main.mjs`.
+4. **The whole land is 384 x 560 at 1 px**, so it scrolls 0 to 28 px in the 532 px view. He is drawn at the middle of his place, an 8 x 8 square, not on his tile.
+5. **The budget counts what `placepic_new`, `mapland_new` and `mapfile_new` make** (the scan had missed them): 6,048 bytes internal for the map's one place; the place drawer's two chunks and the file tables in PSRAM. The floor was raised for it.
+6. **Not mine, left as found:** `parity/compare-9e.mjs` fails with `names is not defined` at the base commit too; the budget has rows of `render/decals-small.mjs` and `peek.mjs` (rewrite-screens-pieces-1) that its floor does not hold.

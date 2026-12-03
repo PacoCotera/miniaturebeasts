@@ -11,6 +11,8 @@ Reference: the JS game at commit `f901589` (read-only, never changed).
 | `tiles/ninja-test.json` | The tile set's tables: palette (208 colours as 0xRRGGBB), light tables, tiles (frames, frame time), pairs, sprites, cycles. |
 | `tiles/ninja-test.atlas48.bin` | The 48 px tile frames, one byte a pixel (an index into the palette), 2304 bytes a frame, back to back. |
 | `tiles/ninja-test.sprites48.bin` | The 48 px sprite frames (props, trees, stones), run-length coded: each row is records of (skip, n, n palette numbers) ended by (0, 0), and a frame's start is its `frames48` offset (`src/render/blit.mjs` `blit_rle`). |
+| `land-rules/map-shrink.json` | The shrink's rules for the map's 3, 2 and 1 px (props win a block at 25 % cover; colours kept at a share). Read by `src/land/map-shrink.mjs`; changing it changes `map.bin`. |
+| `map-art.json` | The map's own pictures (the flag), from the signed files by `tools/bake-map-art.mjs`; read by `src/store/mapart.mjs`. |
 | `walk.json` | The reference's tile kinds (`T`) and which of them block a step (`T_BLOCK`, one entry a kind). |
 | `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
 | `pieces-art.json` | The stone family's pictures, from the reference's signed files (art/stone, art/props) by `parity/bake-pieces-art.mjs`: the small stone (a, b) and the tall one in plain, charged and warm, the stone's ground shadow with the tables that blend it over the ground, the dew cups, the strike marks with the glass shard and the tuft, as palette numbers of `walk-art.json`; `sources` lists the hash of each source file. Read by `store/piecesart.mjs`, drawn by `render/pieces.mjs`. |
@@ -73,6 +75,7 @@ A new game picks its seed from the reference's playtest list (`src/data/sets.mjs
 | `realm.json` | The seed's realm, as `parity/bake-realm.mjs` writes it. |
 | `creatures.json` | The manifest: for each cell the reference makes a place of, `<id>: { cell, loika, ways, sides }` (`tools/bake-creatures.mjs`). A cell not listed is a cell with no place; the page never asks for it. `sides` (land `f901589-2`): four codes, for N, S, W, E, of what the reference's own `crossReason(cell, dir, true)` answers on the page standing in the cell with every neighbour in range (`ex.range` raised) and no mibi along (table below). |
 | `places/<id>.json` | One baked place, as above. |
+| `map.bin` | The seed's map pictures (`tools/bake-map.mjs`, format 1, little endian): header of 9,956 bytes (magic `MBMP`, the seed, told and the flag by place, 16 numbers of 4 x 4 survey blocks a place, 3 x 321 offsets), then each place's picture at 3, 2 and 1 px a tile, level by level. A row is the byte 0 (as the row above) or pairs (run 1 to 255, colour). Read by `src/store/mapfile.mjs`; a seed is about 465 to 620 KB. |
 | `stats.json` | The seed's cells baked, the cells the reference did not make (with why), bytes raw and gzip, the time. |
 
 The `sides` codes (`tools/bake-creatures.mjs` `SIDE_ANSWERS`; a bake stops on an answer with no code). The kind is the page's own `openingKind` for that answer:
@@ -91,6 +94,8 @@ The `sides` codes (`tools/bake-creatures.mjs` `SIDE_ANSWERS`; a bake stops on an
 | 9 | `Muddy water · needs a rambler` | gate (mud) |
 
 Past the Probe's range is not a code: the bake raises the range, and the rewrite adds the range itself. Found on seed 64: codes 0, 1, 6, 7; the totals over the 48 seeds are in `runs/rewrite-d2-bake-1/final.md`.
+
+`map.bin` is made by `node tools/bake-map.mjs <seed>` (one line of `tools/bake-all.sh`, so a bake of the land makes it; `--check` makes it again and says how many differ). A seed takes about 5 s and 100 MB, all 48 about four minutes and 24.8 MB.
 
 The land is not in git (about a gigabyte); `baked/land-summary.json` is (`node tools/land-summary.mjs`): seeds, cells, bytes, and one hash over every file, so `--check` tells a bake made again to be the same land. `tools/stage-web.sh` leaves `baked/land/` out of the staged page; `tools/deploy.sh` puts it on the host once in `/srv/companion-lvgl/land/<version>/` (rsync, compressed in transit, replaced whole per version) and each release's `baked/land` is a link to it, so the five releases kept do not carry five copies.
 
