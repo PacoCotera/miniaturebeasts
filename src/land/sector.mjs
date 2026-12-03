@@ -1,22 +1,20 @@
 // The sector of a place (reference gen7/place.mjs:1256-1385 sectorOf, gen7/world7.mjs:24-43 sectorOfRegion): what the reach view paints,
 // made from the realm alone before any place is built.
 // A place is 4 x 4 blocks of 6 x 7 tiles. A block holds a ground class (sector-ground.mjs) and a level bit: the height field at the
-// block's centre tile against the realm's edited raising height
-// (a water block is low). The lines, marks, destinations and ramps are sector-lines.mjs; the constants are sector-k.mjs.
-//   land_sector_arrays(ctx)                   the sector's scratch and cache on the context record ctx (the one line of ctx.mjs);
-//   sec_tags is ctx.mjs's
+// block's centre tile against the realm's edited raising height (a water block is low). The lines, marks, destinations and ramps are
+// sector-lines.mjs; the constants are sector-k.mjs.
+//   land_sector_arrays(ctx)                   the sector's scratch and cache on the context record ctx (the one line of ctx.mjs); the
+//                                             cache's tags, sec_tags, are made by ctx.mjs
 //   land_sector_new()                         the record of one sector (sector-lines.mjs)
 //   land_sector(ctx, cell_x, cell_y, out)     the sector of the world cell into out (the reference's sectorOf)
 //   land_sector_region_new()                  the record of a region's sectors
 //   land_sector_region(ctx, ax, ay, region)   the sector of every cell of the region at slot (ax, ay) into region (the reference's
-//   sectorOfRegion with every cell): per cell 16 blocks (cls,
-//                                             lv) and the lines, marks, destinations and ramps with the cell they are in; positions in
-//                                             tiles from the region's own corner
+//                                             sectorOfRegion with every cell): per cell 16 blocks (cls, lv) and the lines, marks,
+//                                             destinations and ramps with the cell they are in; positions in tiles from the region's corner
 // The cache of the counts is SEC_SLOTS slots (ctx-k.mjs), each SEC_NB blocks of 6 + 1 + 1 + 1 bytes: 64 slots of 144 bytes, 9,216 bytes;
 // its tags 512 bytes.
 import { MW, MH } from './realm-k.mjs';
 import { CW, CH } from './levels-k.mjs';
-import { num_round } from './num.mjs';
 import { land_fields_at } from './realm-fields.mjs';
 import { land_inland } from './levels-coast.mjs';
 import { land_cell_idx } from './ctx-cells.mjs';
@@ -27,8 +25,7 @@ import {
 } from './sector-lines.mjs';
 import {
   SEC_BX, SEC_BY, SEC_NX, SEC_NY, SEC_NB, SEC_CENTRE, SEC_COAST_AT, SEC_COAST_FROM, SEC_COAST_STEP, SEC_ONE, SEC_WATER, SEC_CLASS_MASK,
-  SEC_PTS,
-  SEC_REGION_LINES, SEC_REGION_MARKS, SEC_REGION_DESTS, SEC_REGION_RAMPS,
+  SEC_PTS, SEC_REGION_LINES, SEC_REGION_MARKS, SEC_REGION_DESTS, SEC_REGION_RAMPS,
 } from './sector-k.mjs';
 
 export { land_sector_new };
@@ -51,21 +48,21 @@ function raising_height(ctx, gx, gy) {
     + e0[land_cell_idx(left, top + 1)] * (1 - across) * down + e0[land_cell_idx(left + 1, top + 1)] * across * down;
 }
 
-// The coast sinks the allowance: nothing at SEC_COAST_AT tiles in from the border line, more the closer to it (no more than at
-// SEC_COAST_FROM).
-function coast_allowance(inland) {
-  return inland >= SEC_COAST_AT ? 0 : -Math.floor(((SEC_COAST_AT - Math.max(inland, SEC_COAST_FROM)) * SEC_COAST_STEP) / 10);
+// The coast raises the height a block needs: nothing at SEC_COAST_AT tiles in from the border line, more the closer to it (no more than at
+// SEC_COAST_FROM). In 65,536ths of height.
+function coast_sink(inland) {
+  return inland >= SEC_COAST_AT ? 0 : Math.floor(((SEC_COAST_AT - Math.max(inland, SEC_COAST_FROM)) * SEC_COAST_STEP) / 10);
 }
 
 // The level bit of a block: the height at its centre tile, as the place's own field holds it (single precision), against the raising
-// height.
+// height. The reference rounds the difference to 65,536ths and adds the coast's allowance (Math.round(level) - sink >= 0); the sink is
+// whole, so that holds exactly where level >= sink - 0.5, and the rounding is not made.
 function level_bit(ctx, cell_x, cell_y, block_x, block_y) {
   const gx = cell_x * CW + block_x * SEC_BX + SEC_CENTRE;
   const gy = cell_y * CH + block_y * SEC_BY + SEC_CENTRE;
   land_fields_at(ctx.T.f, (gx + 0.5) / CW - 0.5, (gy + 0.5) / CH - 0.5, ctx.sec_fields);
-  const raising = raising_height(ctx, gx, gy);
-  const height = num_round((Math.fround(ctx.sec_fields.height) - raising) * SEC_ONE);
-  return height + coast_allowance(land_inland(gx, gy)) >= 0 ? 1 : 0;
+  const level = (Math.fround(ctx.sec_fields.height) - raising_height(ctx, gx, gy)) * SEC_ONE;
+  return level >= coast_sink(land_inland(gx, gy)) - 0.5 ? 1 : 0;
 }
 
 export function land_sector(ctx, cell_x, cell_y, out) {
@@ -120,8 +117,8 @@ function lines_into(region, cell, origin_x, origin_y) {
   }
 }
 
-// The cell's marks, destinations and ramps, positions from the region's corner.
-function items_into(region, cell, origin_x, origin_y) {
+// The cell's marks, positions from the region's corner.
+function marks_into(region, cell, origin_x, origin_y) {
   const out = region.sec;
   for (let mark = 0; mark < out.nm; mark++) {
     if (region.nm === SEC_REGION_MARKS) {
@@ -135,6 +132,11 @@ function items_into(region, cell, origin_x, origin_y) {
     region.m_y[at] = out.m_y[mark] - origin_y;
     region.m_ax[at] = out.m_ax[mark];
   }
+}
+
+// The cell's destinations.
+function dests_into(region, cell) {
+  const out = region.sec;
   for (let dest = 0; dest < out.nd; dest++) {
     if (region.nd === SEC_REGION_DESTS) {
       region.over++;
@@ -143,6 +145,11 @@ function items_into(region, cell, origin_x, origin_y) {
     region.d_cell[region.nd] = cell;
     region.d_kind[region.nd++] = out.d_kind[dest];
   }
+}
+
+// The cell's ramps, positions from the region's corner.
+function ramps_into(region, cell, origin_x, origin_y) {
+  const out = region.sec;
   for (let ramp = 0; ramp < out.nr; ramp++) {
     if (region.nr === SEC_REGION_RAMPS) {
       region.over++;
@@ -169,8 +176,9 @@ export function land_sector_region(ctx, ax, ay, region) {
     region.cls.set(region.sec.cls, cell * SEC_NB);
     region.lv.set(region.sec.lv, cell * SEC_NB);
     lines_into(region, cell, origin_x, origin_y);
-    items_into(region, cell, origin_x, origin_y);
+    marks_into(region, cell, origin_x, origin_y);
+    dests_into(region, cell);
+    ramps_into(region, cell, origin_x, origin_y);
     region.over += region.sec.over;
   }
 }
-

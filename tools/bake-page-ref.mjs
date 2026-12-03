@@ -5,9 +5,10 @@
 //   named     reach + reachWaterIn(G, reach, start, range)  index.html reachWaterIn (the cells the reach names: the reach and the water beside it), for each start place
 //   sides     crossReason(cell, dir, true), N S W E         index.html:2618 (why the Probe cannot step out of a cell by a side, with every neighbour in range and no mibi along)
 // One page serves a seed: newWorld starts it, a set-out from the first start gives the page an expedition to ask crossReason in, and its range is raised so no side is "past the range".
-//   open_page(tree)         the reference's page harness from the tree (prototypes/exploration/tests/page-harness.mjs): a function that makes a page
+// The rules behind reach, named and range live in the reference's logic/map-rules.mjs (reachCellsIn, reachWaterIn, tierOf); the page calls them.
+//   open_page(tree)        the reference's page harness from the tree (prototypes/exploration/tests/page-harness.mjs): a function that makes a page
 //   page_answers(page, seed)  { range, starts, reach, named, sides } of the seed: starts the cells of G.spawns; reach[i], named[i] the cells of start i; sides[cell * 4 + side] the codes
-//                           of bake-creatures.mjs SIDE_ANSWERS
+//                           of SIDE_ANSWERS below
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 

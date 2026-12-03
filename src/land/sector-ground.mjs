@@ -15,7 +15,6 @@
 // window's ground (window-ground.mjs) but from the fields of the realm at the tile and no place's passes.
 import { ATLAS, MW, MH } from './realm-k.mjs';
 import { CW, CH } from './levels-k.mjs';
-import { num_round, num_hypot } from './num.mjs';
 import { simplex_at } from './simplex.mjs';
 import { land_fields_at } from './realm-fields.mjs';
 import { land_inland } from './levels-coast.mjs';
@@ -154,9 +153,9 @@ function water_around(wet, col, row) {
   return side && (row === 0 || wet[at - SEC_LX]) && (row === SEC_LY - 1 || wet[at + SEC_LX]);
 }
 
-// A count of samples scaled back to the block's 42 tiles.
+// A count of samples scaled back to the block's 42 tiles, rounded half up (whole numbers, so exact).
 function scaled(count, seen) {
-  return Math.min(SEC_TILES, num_round((count * SEC_BX * SEC_BY) / seen));
+  return Math.min(SEC_TILES, Math.floor((2 * count * SEC_BX * SEC_BY + seen) / (2 * seen)));
 }
 
 // The cell's counts into the cache slot at base (a block's 6 counts at (base + block) * 6).
@@ -187,20 +186,22 @@ export function sector_counts(ctx, cell_x, cell_y) {
   return base;
 }
 
-// The distance from the point (px, py) to the segment of a trail line: its four numbers at out.l_pts[at ...].
-function seg_dist(px, py, pts, at) {
+// The squared distance from the point (px, py) to the segment of a trail line: its four numbers at out.l_pts[at ...].
+function seg_dist_sq(px, py, pts, at) {
   const x0 = pts[at];
   const y0 = pts[at + 1];
   const dx = pts[at + 2] - x0;
   const dy = pts[at + 3] - y0;
   const along = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy || 1)));
-  return num_hypot(px - x0 - along * dx, py - y0 - along * dy);
+  const off_x = px - x0 - along * dx;
+  const off_y = py - y0 - along * dy;
+  return off_x * off_x + off_y * off_y;
 }
 
 // Whether the point lies within the lane of any trail line of out (the first out.nl_trail lines).
 function in_lane(out, px, py) {
   for (let line = 0; line < out.nl; line++) {
-    if (out.l_kind[line] === SL_TRAIL && seg_dist(px, py, out.l_pts, line * SEC_PTS) <= SEC_LANE) return true;
+    if (out.l_kind[line] === SL_TRAIL && seg_dist_sq(px, py, out.l_pts, line * SEC_PTS) <= SEC_LANE * SEC_LANE) return true;
   }
   return false;
 }
