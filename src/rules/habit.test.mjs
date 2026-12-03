@@ -10,7 +10,8 @@ import {
   game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_notes_reset,
 } from '../state/game.mjs';
 import { night_met_add, night_sleep_set } from '../state/night.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_DUSK2, RT_NIGHT, RT_MORNING,
@@ -29,7 +30,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
-  const lv = place_hand_level(place_hand(w, h), blocked);
+  const lv = level_make(place_hand(w, h), blocked);
   lv.veilable.fill(1);
   return lv;
 }

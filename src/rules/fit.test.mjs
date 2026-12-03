@@ -9,7 +9,8 @@ import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_new, game_set_out, game_set_phase, game_set_cell } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_fit, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_fit } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { level_fit_put, level_fit_of, level_feat_at } from '../state/level.mjs';
 import { fit_shut_sides, fit_enter, fit_added, fit_load } from './fit.mjs';
 
@@ -39,10 +40,10 @@ function make_place(with_fits) {
 
 // A world holding the place of CELL (and a neighbour cell for a second place), the game set out from `start` with `range`, the phase `phase`. `sides` are the manifest's codes N, S, W, E.
 function make_world(with_fits, sides, start, range, phase) {
-  const lv = place_hand_level(make_place(with_fits), blocked);
+  const lv = level_make(make_place(with_fits), blocked);
   lv.cw = { ways: new Uint8Array(0), sides: Uint8Array.from(sides) };
   const w = world_new({});
-  world_add(w, CELL, lv, 'meadow');
+  world_add(w, CELL, lv);
   const g = game_new();
   game_set_out(g, start, range);
   game_set_cell(g, CELL, CELL);
@@ -76,21 +77,21 @@ test('a cell the game does not hold has no shut side', () => {
 
 test('the fit of a set of shut sides: 0 is the grid\'s own, a place with no fits reads as one fit, a set past sixteen is the own', () => {
   const a = make_world(1, [0, 0, 0, 0], CELL, 2, PHASE_MAP);
-  assert.equal(a.lv.fit_n, 2);
+  assert.equal(a.lv.grid.fit_n, 2);
   assert.equal(level_fit_of(a.lv, 0), 0);
   assert.equal(level_fit_of(a.lv, FIT_E), 1);
   assert.equal(level_fit_of(a.lv, FIT_E | FIT_N), 1);
   assert.equal(level_fit_of(a.lv, FIT_N), 0);
   assert.equal(level_fit_of(a.lv, 16), 0);
   const b = make_world(0, [0, 0, 0, 0], CELL, 2, PHASE_MAP);
-  assert.equal(b.lv.fit_n, 1);
+  assert.equal(b.lv.grid.fit_n, 1);
   assert.equal(level_fit_of(b.lv, FIT_E), 0);
 });
 
 test('entering a place with its east side shut puts the east fit in force: the bush on its other tile, the lists swapped', () => {
   const { g, w, lv } = make_world(1, [0, 0, 0, 1], CELL, 2, PHASE_MAP);
   assert.equal(level_feat_at(lv, 2, 2), 0);   // the grid's own list is in force at first: b0 at 2,2
-  assert.equal(lv.find_slots[0].x, 7);
+  assert.equal(lv.find_x[0], 7);
   assert.equal(fit_enter(g, w, CELL), 1);
   assert.equal(lv.fit_now, 1);
   assert.equal(level_feat_at(lv, 2, 2), -1);
@@ -98,8 +99,8 @@ test('entering a place with its east side shut puts the east fit in force: the b
   assert.equal(lv.feat_n, 3);   // b1 is not placed in this fit; the stone follows the bush and the slab
   assert.equal(lv.feat_kind[1], FEAT_SLAB);
   assert.equal(lv.feat_kind[2], FEAT_STONE);
-  assert.equal(lv.find_slots[0].x, 4);
-  assert.equal(lv.pod_slots[0].x, 1);
+  assert.equal(lv.find_x[0], 4);
+  assert.equal(lv.pod_x[0], 1);
   assert.equal(lv.feat_y[2], 2);
 });
 
@@ -107,7 +108,7 @@ test('a place with no side shut keeps the grid\'s own lists', () => {
   const { g, w, lv } = make_world(1, [0, 0, 0, 0], CELL, 2, PHASE_MAP);
   assert.equal(fit_enter(g, w, CELL), 0);
   assert.equal(lv.feat_n, 4);   // two bushes, a slab and a stone
-  assert.equal(lv.find_slots[0].x, 7);
+  assert.equal(lv.find_x[0], 7);
 });
 
 test('what a place remembers follows the piece by its id: a bare bush b0, a pushed slab', () => {

@@ -58,15 +58,15 @@ function dist2(x, y, ex, ey) {
 
 // The free pod slot of the place nearest where he came in (the first of equals), or -1: the reference's findSlotFor.
 function slot_spot(g, lv, ex, ey) {
-  const slots = lv.pod_slots;   // the pod slots in force for the fit of the sides shut now
+  // the pod slots in force for the fit of the sides shut now
   let best = -1;
   let best_d = 0;
-  for (let i = 0; slots && i < slots.length; i++) {
-    if (!tile_free(g, lv, slots[i].x, slots[i].y)) continue;
-    const d = dist2(slots[i].x, slots[i].y, ex, ey);
+  for (let i = 0; i < lv.pod_n; i++) {
+    if (!tile_free(g, lv, lv.pod_x[i], lv.pod_y[i])) continue;
+    const d = dist2(lv.pod_x[i], lv.pod_y[i], ex, ey);
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
-  return best < 0 ? -1 : slots[best].y * 256 + slots[best].x;
+  return best < 0 ? -1 : lv.pod_y[best] * 256 + lv.pod_x[best];
 }
 
 // A free tile 3 to 6 from where he came in, drawn from the realm's seed by the pod's number and place (the reference draws its own random

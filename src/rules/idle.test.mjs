@@ -8,7 +8,8 @@ import { finds_action } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { COST_WAIT } from '../data/day.mjs';
@@ -22,7 +23,7 @@ function field(w, h, feats, tiles_at) {
   const p = place_hand(w, h);
   for (const [x, y, t] of tiles_at || []) p.tiles[y * w + x] = t;
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 test('the compass word of a turn is the reference\'s dirWord, on whole numbers', () => {

@@ -18,7 +18,8 @@ export function placepic_new() {
   };
 }
 
-// The place whose chunks are cut next (place: from baked_place_load, lv: its level, set: the tile set): its props and crowns are listed.
+// The place whose chunks are cut next (place: a place record, store/place.mjs, lv: its level, set: the tile set): its props and crowns
+// are listed.
 export function placepic_begin(pp, place, lv, set) {
   pp.place = place;
   pp.lv = lv;

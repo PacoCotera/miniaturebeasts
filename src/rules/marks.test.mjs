@@ -8,7 +8,8 @@ import { MAT_D, CAP, GROUND_ROCK, GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { game_new, game_here, game_cell_lift } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { level_mark_add } from '../state/level.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_middle } from '../ui/lines.mjs';
@@ -28,7 +29,7 @@ function field(ground) {
   g.x = 3;
   g.y = 5;
   g.trip.turn = 3;
-  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1])) };
+  return { g, lv: level_make(p, Uint8Array.from([0, 1])) };
 }
 
 test('an unread, unfaded mark is the read check with its gain; a faded one is nothing', () => {

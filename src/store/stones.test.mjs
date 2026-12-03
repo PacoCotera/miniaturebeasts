@@ -1,5 +1,5 @@
 // Unit tests of store/stones.mjs and the record of state/stones.mjs: a stones.json read into the fixed record, the fit a set of shut sides picks, a file that is not whole; and, where the land folder is
-// baked, seed 1's file against the place files it was made from.
+// baked, seed 1's file against the place records (places/<cell>.bin) it was made from.
 // Run: node --test src/store/stones.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,8 @@ import { stones_load, STONES_OK, STONES_ERR_FORMAT, STONES_ERR_CELL, STONES_ERR_
 import { stones_new, stones_fit_of, stones_first, stones_end } from '../state/stones.mjs';
 import { STONES_MAX } from '../data/stones.mjs';
 import { SET_LAND_VERSION } from '../data/sets.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from './place.mjs';
 
 const REC = {
   format: 1, seed: 9, cells: [
@@ -61,16 +63,17 @@ test('seed 1\'s baked file holds the stones of its places, fit by fit', { skip: 
   const s = stones_new();
   const rec = JSON.parse(readFileSync(dir + 'stones.json', 'utf8'));
   assert.equal(stones_load(s, rec), STONES_OK);
-  const places = JSON.parse(readFileSync(dir + 'creatures.json', 'utf8')).places;
+  const place = place_new();
   let checked = 0;
   for (const c of rec.cells.slice(0, 40)) {
-    const id = Object.keys(places).find((k) => places[k].cell === c.cell);
-    const grid = JSON.parse(readFileSync(dir + 'places/' + id + '.json', 'utf8')).grid;
-    const stones = grid.feats.filter((f) => f.kind === 'k');
+    assert.equal(place_view(new Uint8Array(readFileSync(dir + 'places/' + c.cell + '.bin')), place), PLACE_VIEW_OK);
+    const fit = place.fit[0];
+    const stones = [];
+    for (let k = 0; k < fit.feat_n; k++) if (fit.feat_kind[k] === FEAT_STONE) stones.push(k);
     assert.equal(stones_end(s, c.cell, 0) - stones_first(s, c.cell, 0), stones.length);
     for (let i = 0; i < stones.length; i++) {
       const at = stones_first(s, c.cell, 0) + i;
-      assert.deepEqual([s.id[at], s.x[at], s.y[at], s.ch[at]], [Number(stones[i].id.slice(1)), stones[i].x, stones[i].y, stones[i].ch || 0]);
+      assert.deepEqual([s.id[at], s.x[at], s.y[at], s.ch[at]], [fit.feat_id[stones[i]], fit.feat_x[stones[i]], fit.feat_y[stones[i]], fit.feat_ch[stones[i]]]);
     }
     checked += 1;
   }

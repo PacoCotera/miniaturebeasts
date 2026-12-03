@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { placepack_new, place_pack, PLACE_PACK_OK } from '../land/place-pack.mjs';
+import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { place_new, place_view, PLACE_VIEW_OK, PLACE_VIEW_ERR_FORMAT, PLACE_VIEW_ERR_SIZE, PLACE_VIEW_ERR_ALIGN } from './place.mjs';
 import {
   PLACE_AT_FORMAT, PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_FIT_BY, PLACE_START_PROP, PLACE_START_FIT, PLACE_SIDE_S, PLACE_SIDE_E, PLACE_FIT_ENTRY,
@@ -212,4 +214,11 @@ test('a full list refuses the next piece with -1 and is left as it was', () => {
   assert.equal(p.fit[0].feat_n, FEAT_MAX);
   assert.equal(p.fit[0].feat_id[FEAT_MAX - 1], FEAT_MAX - 1);
   assert.equal(p.fit[0].feat_kind[FEAT_MAX - 1], FEAT_BUSH);
+});
+
+test('the pawn of a place kept in git starts on a tile that can be reached', () => {
+  const rec = JSON.parse(readFileSync(new URL('../../baked/places/g7-36-52.json', import.meta.url), 'utf8'));
+  const p = place_new();
+  assert.equal(place_view(place_json_bytes(rec), p), PLACE_VIEW_OK);
+  assert.equal(p.reach[p.spawn_y * p.w + p.spawn_x], 1);
 });

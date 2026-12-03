@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE, PIECE_FRESH_MAX, PIECE_TUFT_MAX, TURN_NONE } from '../data/pieces.mjs';
-import { place_hand, place_hand_piece, place_hand_fit, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece, place_hand_fit } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { level_fit_put, level_piece_at, level_mark_add } from './level.mjs';
 import { place_new } from './place.mjs';
 import { fruit_new } from './fruit.mjs';
@@ -38,7 +39,7 @@ function make_level() {
   const other = place_hand_fit(p);
   for (const f of OTHER) piece_put(p, other, f);
   p.fit_by[1] = other;
-  return place_hand_level(p, Uint8Array.from([0, 1]));
+  return level_make(p, Uint8Array.from([0, 1]));
 }
 
 test('the level holds bushes and slabs first, then stones, cups and the cave\'s, then the strike marks, each as it was made', () => {

@@ -4,6 +4,7 @@
 // buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
+import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_place, game_here } from '../state/game.mjs';
 import { realm_start_index, realm_cheb } from '../state/realm.mjs';
@@ -53,15 +54,15 @@ function lead_take(g, w, start) {
 
 // The way a side of the place lies (N, S, W or E as the baked openings name it): the cell across, or -1 off the map; and the way word.
 function side_cell(cell, side) {
-  const x = (cell % MAP_W) + (side === 'W' ? -1 : side === 'E' ? 1 : 0);
-  const y = ((cell / MAP_W) | 0) + (side === 'N' ? -1 : side === 'S' ? 1 : 0);
+  const x = (cell % MAP_W) + (side === PLACE_SIDE_W ? -1 : side === PLACE_SIDE_E ? 1 : 0);
+  const y = ((cell / MAP_W) | 0) + (side === PLACE_SIDE_N ? -1 : side === PLACE_SIDE_S ? 1 : 0);
   return x < 0 || y < 0 || x >= MAP_W || y >= MAP_H ? -1 : y * MAP_W + x;
 }
 
 function side_way(side) {
-  if (side === 'N') return WAY_N;
-  if (side === 'S') return WAY_S;
-  return side === 'W' ? WAY_W : WAY_E;
+  if (side === PLACE_SIDE_N) return WAY_N;
+  if (side === PLACE_SIDE_S) return WAY_S;
+  return side === PLACE_SIDE_W ? WAY_W : WAY_E;
 }
 
 // The nearest side of this place that leads on to a cell of the reach not walked yet. An opening's distance is how far its middle lies
@@ -71,14 +72,14 @@ function lead_out(g, w, lv, start) {
   const grid = lv.grid;
   let way = 0;
   let best = -1;
-  for (let i = 0; i < grid.openings.length; i++) {
-    const o = grid.openings[i];
-    const c = side_cell(g.cell, o.side);
+  for (let i = 0; i < grid.open_n; i++) {
+    const side = grid.open_side[i];
+    const c = side_cell(g.cell, side);
     if (c < 0 || !reach_has(w, start, c) || g.been[c]) continue;
-    const along = Math.abs(o.from + o.to - 2 * (o.side === 'N' || o.side === 'S' ? g.x : g.y));
-    const across = o.side === 'N' ? g.y : o.side === 'S' ? grid.h - g.y : o.side === 'W' ? g.x : grid.w - g.x;
+    const along = Math.abs(grid.open_from[i] + grid.open_to[i] - 2 * (side === PLACE_SIDE_N || side === PLACE_SIDE_S ? g.x : g.y));
+    const across = side === PLACE_SIDE_N ? g.y : side === PLACE_SIDE_S ? grid.h - g.y : side === PLACE_SIDE_W ? g.x : grid.w - g.x;
     const d = along + 2 * across;
-    if (best < 0 || d < best) { best = d; way = side_way(o.side); }
+    if (best < 0 || d < best) { best = d; way = side_way(side); }
   }
   return way;
 }

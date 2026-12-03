@@ -1,7 +1,7 @@
 {
  "long_lines": 397,
  "complexity": {
-  "count": 65,
+  "count": 64,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -53,7 +53,6 @@
    "rules/walk.mjs block_message",
    "rules/walk.mjs walk_press",
    "state/named.mjs named_fill",
-   "store/baked.mjs baked_place_load",
    "store/creatures.mjs creatures_load",
    "store/land.mjs land_need",
    "store/realm.mjs realm_load",

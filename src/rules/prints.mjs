@@ -102,7 +102,7 @@ function print_mark(lv, sx, sy) {
         const x = sx + dx;
         const y = sy + dy;
         if (!print_free(lv, x, y)) continue;
-        if (grid.clear[y * grid.w + x] !== 0 && grid.decal_on[y * grid.w + x] === 0) return y * TILE_KEY + x;
+        if (grid.clear[y * grid.w + x] !== 0 && lv.decal_on[y * grid.w + x] === 0) return y * TILE_KEY + x;
       }
     }
   }

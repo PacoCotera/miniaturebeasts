@@ -12,7 +12,8 @@ import { SCOPE_PLACE, SCOPE_MAP } from '../data/strike.mjs';
 import { game_cr_add, game_cr_token } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
@@ -42,7 +43,7 @@ function scene(feats) {
   const veil = veil_new();
   const side = PLACE_W + 2 * EDGE_M;
   veil_make(veil, new Uint8Array(side * side), side, side);
-  const sc = { g, lv: place_hand_level(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
+  const sc = { g, lv: level_make(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
   const pic = new Uint8Array(LOIKA_SIZE * LOIKA_SIZE);
   pic[PIC_TOP * LOIKA_SIZE + 5] = 1;
   const inp = tag_in_new();

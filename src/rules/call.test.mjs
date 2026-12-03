@@ -6,7 +6,8 @@ import { call_press } from './call.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_at, game_here } from '../state/game.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { LEFT_FRUIT } from '../data/hold.mjs';
 import { FEAT_BUSH, CALL_D2, DIR_UP, DIR_RIGHT, WAY_N, WAY_CLOSE } from '../data/walk.mjs';
 import {
@@ -18,7 +19,7 @@ function field(w, h, walls, feats) {
   const p = place_hand(w, h);
   for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 // How many fruits are left to take in sight, and the way to the nearest (rules/left.mjs, the one place that counts them).
 const left = left_new();
@@ -80,7 +81,7 @@ test('a tile no Call could reach is never under the veil', () => {
   const p = place_hand(30, 30);
   p.reach.fill(0);
   p.reach[0] = 1;
-  const lv2 = place_hand_level(p, blocked);
+  const lv2 = level_make(p, blocked);
   const g = game_new();
   assert.equal(seen_is_seen(g, lv2, 0, 0), 0);   // under the veil: a Call from the corner reaches it
   assert.equal(seen_is_seen(g, lv2, 29, 29), 1);   // far from every walkable tile: plain

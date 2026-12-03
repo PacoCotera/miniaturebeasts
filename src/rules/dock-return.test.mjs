@@ -10,7 +10,8 @@ import { podw_put } from '../state/hold.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { write_dock, load_dock } from '../state/restore-dock.mjs';
-import { place_hand, place_hand_pod, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_pod } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { PHASE_START, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_POD_RETURNED } from '../data/codes.mjs';
 import { RET_MAX } from '../data/dock.mjs';
@@ -28,7 +29,7 @@ function place(w, h, walls, slots) {
   p.comp.fill(1);
   p.comp_side.fill(1);
   for (const s of slots || []) place_hand_pod(p, 0, s.x, s.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 // The Station's words: one returned pod each of `rows` ([number, cell, shed]).

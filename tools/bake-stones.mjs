@@ -1,21 +1,21 @@
-// Bakes each seed's stones once, from the place files already baked (no reference run): baked/land/<version>/seeds/<seed>/stones.json. The warm choice at a set-out reads the stones of every place of the reach,
-// and the game holds only the places near him, so the far places' stones are read from here (state/stones.mjs). For each cell that has a stone in any fit: the place's width and height (the sun's choice counts from the doors), the kind of each side (the manifest's `sides`, which
-// say which sides are shut), the table that picks a fit from a set of shut sides (grid.fits.by), and for each fit its stones as [number, x, y, made charge].
+// Bakes each seed's stones once, from the place records already baked (no reference run): baked/land/<version>/seeds/<seed>/stones.json. The warm choice at a set-out reads the stones of every place of the reach,
+// and the game holds only the places near him, so the far places' stones are read from here (state/stones.mjs). For each cell that has a stone in any fit: the place's width and height (the sun's choice counts
+// say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each fit its stones as [number, x, y, made charge].
+// The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-2.md).
 //   node tools/bake-stones.mjs [seed ...]     no seeds: all the set's seeds
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { FEAT_STONE } from '../src/data/pieces.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 
-function stones_of(feats) {
+// The stones of a fit of the record: [number, x, y, charge] in the fit's order.
+function stones_of(fit) {
   const out = [];
-  for (const f of feats) {
-    if (f.kind !== 'k') continue;
-    if (!/^k[0-9]+$/.test(f.id)) throw new Error('a stone with the id ' + f.id);
-    out.push([Number(f.id.slice(1)), f.x, f.y, f.ch || 0]);
-  }
+  for (let s = 0; s < fit.feat_n; s++) if (fit.feat_kind[s] === FEAT_STONE) out.push([fit.feat_id[s], fit.feat_x[s], fit.feat_y[s], fit.feat_ch[s]]);
   return out;
 }
 
@@ -25,14 +25,13 @@ export function bake_seed(seed) {
   const sides = {};
   for (const id of Object.keys(man.places)) sides[man.places[id].cell] = man.places[id].sides || [0, 0, 0, 0];
   const cells = [];
-  for (const file of readdirSync(join(dir, 'places')).sort()) {
-    const grid = JSON.parse(readFileSync(join(dir, 'places', file), 'utf8'));
-    const g = grid.grid;
-    const fits = [stones_of(g.feats || [])];
-    const list = g.fits ? g.fits.list : [];
-    for (let n = 0; n < list.length; n++) fits.push(stones_of(list[n].feats));
+  const place = place_new();
+  for (const file of readdirSync(join(dir, 'places')).filter((f) => f.endsWith('.bin')).sort()) {
+    if (place_view(new Uint8Array(readFileSync(join(dir, 'places', file))), place) !== PLACE_VIEW_OK) throw new Error('place ' + file + ' is not whole');
+    const fits = [];
+    for (let n = 0; n < place.fit_n; n++) fits.push(stones_of(place.fit[n]));
     if (fits.every((f) => f.length === 0)) continue;
-    cells.push({ cell: grid.cell, w: g.w, h: g.h, sides: sides[grid.cell] || [0, 0, 0, 0], by: g.fits ? Array.from(g.fits.by) : [], fits });
+    cells.push({ cell: place.cell, w: place.w, h: place.h, sides: sides[place.cell] || [0, 0, 0, 0], by: Array.from(place.fit_by), fits });
   }
   cells.sort((a, b) => a.cell - b.cell);
   const text = JSON.stringify({ format: 1, seed, cells });

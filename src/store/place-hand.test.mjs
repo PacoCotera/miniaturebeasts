@@ -5,15 +5,12 @@
 import { place_new } from './place.mjs';
 import { APRON, FEAT_MAX } from '../data/walk.mjs';
 import { GROUND_MEADOW } from '../data/hold.mjs';
-import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E, PLACE_FIT_MAX } from '../data/place-file.mjs';
-import { level_fit_put } from '../state/level.mjs';
-import { level_make } from './level.mjs';
+import { PLACE_FIT_MAX } from '../data/place-file.mjs';
 
 // Room for the pieces, the find slots, the pod slots and the openings of one fit: what a fit's list of pieces holds. A test adds to a list
 // and the largest of them adds a few, so no list is made longer than the pieces' own.
 const HAND_MAX = FEAT_MAX;
 const LAYERS = ['tiles', 'reach', 'clear', 'shelter', 'press', 'steep', 'rim', 'comp', 'raised'];
-const SIDE_LETTER = { [PLACE_SIDE_N]: 'N', [PLACE_SIDE_S]: 'S', [PLACE_SIDE_W]: 'W', [PLACE_SIDE_E]: 'E' };
 
 // A fit's arrays, each of the most the lists hold, with nothing in them. The arrays are the ones place_new() made: its names, not a list of ours.
 function fit_room(f) {
@@ -94,31 +91,4 @@ export function place_hand_fit(p) {
   fit_room(p.fit[n]);
   p.fit_n += 1;
   return n;
-}
-
-// The level of the place, from the baker's grid that level_make reads: the nine layers under the baker's names (rimSteps, compId), the spawn, comp_side
-// and the openings with the side's letter, no pieces. Each fit's pieces and slots go into the level's own fit records, which hold codes already, and the
-// place's own fit comes in force.
-export function place_hand_level(p, blocked) {
-  const grid = {
-    w: p.w, h: p.h, tiles: p.tiles, reach: p.reach, clear: p.clear, shelter: p.shelter, press: p.press, steep: p.steep,
-    rimSteps: p.rim, compId: p.comp, raised: p.raised, spawn_x: p.spawn_x, spawn_y: p.spawn_y, comp_side: p.comp_side, openings: [],
-  };
-  for (let i = 0; i < p.open_n; i++) grid.openings.push({ side: SIDE_LETTER[p.open_side[i]], from: p.open_from[i], to: p.open_to[i] });
-  const lv = level_make(grid, blocked);
-  lv.ground = p.ground;
-  lv.fit_n = p.fit_n;
-  lv.fit_by.set(p.fit_by);
-  for (let n = 0; n < p.fit_n; n++) {
-    const f = p.fit[n];
-    const e = lv.fit[n];
-    for (const key of Object.keys(e)) if (e[key] instanceof Uint8Array) e[key].set(f[key]);
-    e.feat_n = f.feat_n;
-    e.find_slots = [];
-    for (let i = 0; i < f.find_n; i++) e.find_slots.push({ x: f.find_x[i], y: f.find_y[i], pearl: f.find_pearl[i] });
-    e.pod_slots = [];
-    for (let i = 0; i < f.pod_n; i++) e.pod_slots.push({ x: f.pod_x[i], y: f.pod_y[i] });
-  }
-  level_fit_put(lv, null, 0, 1);
-  return lv;
 }

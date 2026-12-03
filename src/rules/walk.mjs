@@ -1,7 +1,7 @@
 // The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events
 // out. The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then
 // what is on the tile (its kind, then a bush). What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that
-// block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level. A step that lands
+// block (the reference's T_BLOCK) and the rim steps (grid.rim, one bit a direction), and the bushes of the level. A step that lands
 // lifts the veil round the explorer; a refusal says why in the message box.
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED,
@@ -30,7 +30,7 @@ export function walk_check(lv, x, y, dir) {
   const grid = lv.grid;
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
-  const rim = (grid.rimSteps[y * grid.w + x] >> dir) & 1;
+  const rim = (grid.rim[y * grid.w + x] >> dir) & 1;
   if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
   if (!level_walks(lv, ty * grid.w + tx)) return WHY_BLOCKED;

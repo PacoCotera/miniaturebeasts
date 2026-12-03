@@ -7,7 +7,8 @@ import { dock_set_out } from '../state/dock.mjs';
 import { weather_band_set, weather_rain } from '../state/weather.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from '../state/strike.mjs';
 import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_place, strike_roll, strike_set_out } from './strike.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
@@ -20,7 +21,7 @@ function field(feats = [], shelter = []) {
   const p = place_hand(24, 28);
   for (const f of feats) p.fit[0].feat_ch[place_hand_piece(p, 0, f.kind, f.id, f.x, f.y)] = f.ch;
   for (const i of shelter) p.shelter[i] = 1;
-  return place_hand_level(p, Uint8Array.from([0, 1]));
+  return level_make(p, Uint8Array.from([0, 1]));
 }
 
 // A game on the map cell CELL with three plates and the band's peak over column 5 (its centre at 5.5: west edge 4).

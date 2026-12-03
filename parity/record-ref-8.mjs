@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { page_from_save } from './ref-from-save.mjs';
 import { record_loop } from './record-loop-lib.mjs';
-import { set_files } from './set-files.mjs';
+import { set_files, places_cells } from './set-files.mjs';
 
 const [file, count_arg, rng_arg, out] = process.argv.slice(2);
 const count = Number(count_arg);
@@ -15,7 +15,7 @@ const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const p = page_from_save(file);
 const seed = p.run('S.seed');
-const cells = new Set(set_files(seed).places.map((q) => q.cell));
+const cells = new Set(places_cells(set_files(seed).places));
 if (p.run('S.phase') !== 'patch') throw new Error('the save is not on foot in a place: this recorder starts there');
 
 // Weather is plan step 12 and a save's storm is dropped on purpose: the reference's is switched off, as the earlier replays did (a flash of lightning reveals a far cell of the map).

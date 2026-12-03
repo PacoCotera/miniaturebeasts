@@ -9,7 +9,8 @@ import { game_new, game_here } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { piece_tuft_load } from '../state/pieces.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 
 // A place with a full cup (slot 0, at 3,3) and an empty one (slot 1, at 5,3); he stands in cell 5.
@@ -20,7 +21,7 @@ function field() {
   place_hand_piece(p, 0, FEAT_CUP, 1, 5, 3);
   const g = game_new();
   g.slot = 5;
-  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1])) };
+  return { g, lv: level_make(p, Uint8Array.from([0, 1])) };
 }
 
 test('a full cup is the dew\'s check; an empty one is nothing', () => {

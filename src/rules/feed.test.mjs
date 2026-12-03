@@ -14,7 +14,7 @@ import { night_fed_add } from '../state/night.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { level_make } from '../store/level.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
@@ -29,7 +29,7 @@ const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test nam
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
-  const lv = place_hand_level(place_hand(w, h), blocked);
+  const lv = level_make(place_hand(w, h), blocked);
   lv.veilable.fill(0);
   return lv;
 }
@@ -210,7 +210,7 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
     const { place, walk } = start_place(BAKED + file);
     const { cw, everyone } = start_creatures(place, BAKED + file);
     const doc = json(new URL('../../parity/replays/' + name + '.json', import.meta.url).pathname);
-    const lv = level_make(place.grid, walk.blocked);
+    const lv = level_make(place, walk.blocked);
     lv.cw = cw;
     cw.field_n = 0;
     cw.field.length = 0;

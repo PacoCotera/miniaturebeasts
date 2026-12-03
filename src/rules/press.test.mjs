@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { night_set_confirm } from '../state/night.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { PHASE_PLACE, PHASE_START } from '../data/expedition.mjs';
 import { COST_STEP, COST_TAKE, COST_WAIT } from '../data/day.mjs';
 import { ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_CASE, MSG_NONE, MSG_TOOK_FRUIT } from '../data/codes.mjs';
@@ -17,7 +18,7 @@ function field(w, h, feats, walls) {
   const p = place_hand(w, h);
   for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 function game_at(x, y, dir) {
   const g = game_new();

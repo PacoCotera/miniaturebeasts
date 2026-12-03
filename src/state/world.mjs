@@ -8,16 +8,15 @@ import { stones_new } from './stones.mjs';
 export function world_new(realm) {
   const cell = new Int16Array(PLACES_MAX).fill(-1);
   // stones: every place's stones, the far ones too (state/stones.mjs)
-  return { realm: realm, n: 0, cell: cell, lv: new Array(MAP_CELLS).fill(null), land: new Array(MAP_CELLS).fill(''), stones: stones_new() };
+  return { realm: realm, n: 0, cell: cell, lv: new Array(MAP_CELLS).fill(null), stones: stones_new() };
 }
 
 // Puts a baked place in the slot of its cell; returns the slot, or -1 when the places are full, the cell is not on the map or
 // is held already.
-export function world_add(w, cell, lv, land) {
+export function world_add(w, cell, lv) {
   if (w.n >= PLACES_MAX || cell < 0 || cell >= MAP_CELLS || w.lv[cell] !== null) return -1;
   w.cell[w.n] = cell;
   w.lv[cell] = lv;
-  w.land[cell] = land;
   w.n += 1;
   return cell;
 }

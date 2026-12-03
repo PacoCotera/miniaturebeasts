@@ -8,7 +8,8 @@ import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_here, game_set_pos, game_set_facing, game_seen_lift } from '../state/game.mjs';
 import { piece_warm_add, piece_set_full, piece_set_at } from '../state/pieces.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
 
 function field(feats) {
@@ -21,7 +22,7 @@ function field(feats) {
   g.slot = 5;
   game_set_pos(g, 4, 6);
   game_set_facing(g, DIR_UP);
-  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1])) };
+  return { g, lv: level_make(p, Uint8Array.from([0, 1])) };
 }
 
 test('a step under the fog bank fills the cup emptied four actions ago, not the one emptied two ago', () => {

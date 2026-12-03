@@ -62,7 +62,9 @@ function next_draw(out, w, set, sc, x, y, s, places, dx, dy, tiles, held) {
   const ty = dy * tiles.h;
   const cx = x - tx * TILE;
   const cy = y - ty * TILE;
-  if (cx >= places[s].w * TILE || cx + VIEW_W <= 0 || cy >= places[s].h * TILE || cy + VIEW_H <= 0) return;
+  const pic_w = (places[s].w + 2 * places[s].apron) * TILE;
+  const pic_h = (places[s].h + 2 * places[s].apron) * TILE;
+  if (cx >= pic_w || cx + VIEW_W <= 0 || cy >= pic_h || cy + VIEW_H <= 0) return;
   world_fill(scratch, places[s], set);
   neighbour_draw(next_view, scratch, set, { x: cx, y: cy }, sc, tx, ty, held.lv[s]);   // the neighbour's own lists in force drop its decor
   put(out, next_view, x, y, w.pic_w, w.pic_h, 0);

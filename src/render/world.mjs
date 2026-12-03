@@ -31,11 +31,11 @@ import { piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from '.
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 
-// Whether the point (x, y) in picture pixels lies on the place's grid.
+// Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
   const cx = Math.floor(x / TILE);
   const cy = Math.floor(y / TILE);
-  return cx >= 0 && cy >= 0 && cx < place.w && cy < place.h;
+  return cx >= 0 && cy >= 0 && cx < place.w + 2 * place.apron && cy < place.h + 2 * place.apron;
 }
 
 // The record one place is drawn from, empty: the game holds one, whichever place he is in (world_fill).
@@ -51,13 +51,12 @@ export function world_new() {
 // The place's props that stand on its grid, in the order of their feet's y, then the place's own order.
 function props_fill(w, place) {
   w.prop_n = 0;
-  for (let i = 0; i < place.props.length; i++) {
-    const p = place.props[i];
-    if (!pixel_inside(place, p.x, p.y) || w.prop_n >= PROP_MAX) continue;
-    w.prop_kind[w.prop_n] = p.kind;
-    w.prop_x[w.prop_n] = p.x;
-    w.prop_y[w.prop_n] = p.y;
-    w.prop_sort[w.prop_n] = p.sortY - APRON * TILE - PROP_SORT_BIAS;
+  for (let i = 0; i < place.prop_n; i++) {
+    if (!pixel_inside(place, place.prop_x[i], place.prop_y[i]) || w.prop_n >= PROP_MAX) continue;
+    w.prop_kind[w.prop_n] = place.prop_kind[i];
+    w.prop_x[w.prop_n] = place.prop_x[i];
+    w.prop_y[w.prop_n] = place.prop_y[i];
+    w.prop_sort[w.prop_n] = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
     w.prop_n += 1;
   }
   for (let i = 0; i < w.prop_n; i++) w.prop_order[i] = i;
@@ -76,14 +75,14 @@ function crown_add(w, kind, x, y) {
 // The crowns: each prop's own (the sprite table names it), then the place's free ones.
 function crowns_fill(w, place, set) {
   w.crown_n = 0;
-  for (let i = 0; i < place.props.length; i++) {
-    const p = place.props[i];
-    const crown = set.sprite_crown[p.kind];
-    if (crown !== SPRITE_NO_CROWN && pixel_inside(place, p.x, p.y)) crown_add(w, crown, p.x, p.y);
+  for (let i = 0; i < place.prop_n; i++) {
+    const crown = set.sprite_crown[place.prop_kind[i]];
+    const x = place.prop_x[i];
+    const y = place.prop_y[i];
+    if (crown !== SPRITE_NO_CROWN && pixel_inside(place, x, y)) crown_add(w, crown, x, y);
   }
-  for (let i = 0; i < place.canopy.length; i++) {
-    const c = place.canopy[i];
-    if (pixel_inside(place, c.x, c.y)) crown_add(w, c.kind, c.x, c.y);
+  for (let i = 0; i < place.crown_n; i++) {
+    if (pixel_inside(place, place.crown_x[i], place.crown_y[i])) crown_add(w, place.crown_kind[i], place.crown_x[i], place.crown_y[i]);
   }
 }
 
@@ -91,8 +90,8 @@ function crowns_fill(w, place, set) {
 // light table, and its props and crowns as lists (a kind of the tile set's sprite table, a place on the picture).
 export function world_fill(w, place, set) {
   w.place = place;
-  w.pic_w = place.w * TILE;
-  w.pic_h = place.h * TILE;
+  w.pic_w = (place.w + 2 * place.apron) * TILE;
+  w.pic_h = (place.h + 2 * place.apron) * TILE;
   w.dark = set.dark;
   props_fill(w, place);
   crowns_fill(w, place, set);

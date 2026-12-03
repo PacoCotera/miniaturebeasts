@@ -8,7 +8,8 @@ import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
 import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
@@ -36,7 +37,7 @@ function place(w, h, walls, water, rim, feats) {
   p.comp.fill(1);
   p.comp_side.fill(1);
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 // A realm of the real size where every cell can be stood in, set out from cell 5 (x 5, y 0), range 2; cells 5, 6 and 7 are held (a row), 8 is not.
@@ -52,7 +53,7 @@ function realm_make() {
 
 function world_made(places) {
   const w = world_new(realm_make());
-  for (let i = 0; i < places.length; i++) world_add(w, places[i][0], places[i][1], 'meadow');
+  for (let i = 0; i < places.length; i++) world_add(w, places[i][0], places[i][1]);
   return w;
 }
 

@@ -92,11 +92,12 @@ export function decals_small_fill(layer, place, lv, set, palette, Tp) {
   const k = TILE / size === 2 ? 2 : 3;
   layer.fill(0, 0, lv.grid.w * Tp * lv.grid.h * Tp);
   lum_fill(set, palette, k);
-  for (let d = 0; d < place.decals.length; d++) {
-    const decal = place.decals[d];
-    if (decal_dropped(lv, set, decal) === 1) continue;
-    const pic = small_of(set, decal.kind, size);
-    pic_lay(layer, pic, Math.floor(decal.x / k) - pic.ax, Math.floor(decal.y / k) - pic.ay, lv.grid.w * Tp, lv.grid.h * Tp, Tp);
+  for (let d = 0; d < place.decal_n; d++) {
+    const x = place.decal_x[d];
+    const y = place.decal_y[d];
+    if (decal_dropped(lv, set, place.decal_kind[d], x, y) === 1) continue;
+    const pic = small_of(set, place.decal_kind[d], size);
+    pic_lay(layer, pic, Math.floor(x / k) - pic.ax, Math.floor(y / k) - pic.ay, lv.grid.w * Tp, lv.grid.h * Tp, Tp);
   }
 }
 

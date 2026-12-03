@@ -26,7 +26,7 @@ function landing_taken(g, lv, x, y) {
 function landing_fits(g, lv, x, y, want) {
   const grid = lv.grid;
   const i = y * grid.w + x;
-  return grid.reach[i] && (want === 0 || grid.compId[i] === want) && !landing_taken(g, lv, x, y);
+  return grid.reach[i] && (want === 0 || grid.comp[i] === want) && !landing_taken(g, lv, x, y);
 }
 
 // The one search (the reference's entryPoint loop): the tile nearest the target (tx2, ty2 in doubled coordinates, so the middle of a side

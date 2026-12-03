@@ -9,7 +9,8 @@ import { stand_on, STAND_FRUIT } from './stand.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { fruit_new, fruit_add, fruit_remove, fruit_at } from '../state/fruit.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FRUIT_PLACE_MAX, GROUND_CAVE } from '../data/hold.mjs';
 import { COST_TAKE } from '../data/day.mjs';
 import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
@@ -17,7 +18,7 @@ import { CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, EV_PU
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, veiled) {
-  const lv = place_hand_level(place_hand(w, h), blocked);
+  const lv = level_make(place_hand(w, h), blocked);
   if (!veiled) lv.veilable.fill(0);
   return lv;
 }

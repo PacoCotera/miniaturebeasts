@@ -27,7 +27,7 @@ export function land_begin(next, in_play, on_arrival) {
 }
 
 function gap(sides) {
-  return land_missing(set.world, land_need(play.game, set.world.realm, set.ids, sides));
+  return land_missing(set.world, land_need(play.game, set.world.realm, set.has, sides));
 }
 
 function pull(mine) {

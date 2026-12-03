@@ -10,7 +10,8 @@ import { piece_set_wt, piece_set_ws } from '../state/pieces.mjs';
 import { world_new } from '../state/world.mjs';
 import { stones_far_put } from '../state/stones.mjs';
 import { dice_draw_isi } from './dice.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 
 // A place of 26 x 30 with the stones `stones` ({ id, x, y, ch }), all kept in the order given.
@@ -76,7 +77,7 @@ test('the warm choice is the first 6 to 8 of the reference\'s order, and lists t
 test('a stone with a storm charge, or drawn this turn, is not a candidate', () => {
   const { g, w } = reach_of(3, 0);
   const hand = stone_place([{ kind: FEAT_STONE, id: 0, x: 4, y: 4, ch: 2 }, { kind: FEAT_STONE, id: 1, x: 9, y: 9 }]);
-  w.lv[1] = place_hand_level(hand, Uint8Array.from([0, 1]));
+  w.lv[1] = level_make(hand, Uint8Array.from([0, 1]));
   piece_set_wt(g.place[1].piece, 1, 0);   // k1 of cell 1 was drawn this turn
   warm_choose(g, w, warm_new());
   const p = g.place[1].piece;
@@ -105,7 +106,7 @@ test('the sun\'s stone is never in a place he entered last expedition, though a 
   const { g, w } = reach_of(0, 0);
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }]);
   for (const c of [0, 1]) {
-    w.lv[c] = place_hand_level(p, Uint8Array.from([0]));
+    w.lv[c] = level_make(p, Uint8Array.from([0]));
     stones_far_put(w.stones, c, 26, 30, [0, 0, 0, 0], [], [[[4, 13, 26, 0]]]);
     g.place[c].piece.wt.fill(0);
     game_named_add(g, c);
@@ -122,7 +123,7 @@ test('a stone that gives in a place of the last expedition still means the sun w
   const { g, w } = reach_of(0, 0);
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }]);
   for (const c of [0, 1]) {
-    w.lv[c] = place_hand_level(p, Uint8Array.from([0]));
+    w.lv[c] = level_make(p, Uint8Array.from([0]));
     stones_far_put(w.stones, c, 26, 30, [0, 0, 0, 0], [], [[[4, 13, 26, 0]]]);
     g.place[c].piece.wt.fill(0);
     game_named_add(g, c);
@@ -149,7 +150,7 @@ test('the set-out chooses, and the sun warms one stone when nothing in reach giv
 test('the sun warms the stone nearest a way in when every stone of the reach was drawn this turn', () => {
   const { g, w } = reach_of(0, 0);
   const p = stone_place([{ kind: FEAT_STONE, id: 4, x: 13, y: 26 }, { kind: FEAT_STONE, id: 7, x: 2, y: 2 }]);
-  w.lv[0] = place_hand_level(p, Uint8Array.from([0, 1]));
+  w.lv[0] = level_make(p, Uint8Array.from([0, 1]));
   stones_far_put(w.stones, 0, 26, 30, [0, 0, 0, 0], [], [[[4, 13, 26, 0], [7, 2, 2, 0]]]);
   g.place[0].piece.wt.fill(0);
   game_named_add(g, 0);

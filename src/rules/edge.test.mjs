@@ -5,11 +5,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
-import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
+import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { level_make } from '../store/level.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
 import { level_walks } from '../state/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
@@ -29,7 +30,7 @@ function place_of(rows) {
   rows.forEach((r, y) => { for (let x = 0; x < w; x++) p.tiles[y * w + x] = KIND[r[x]]; });
   return p;
 }
-const level = (rows) => place_hand_level(place_of(rows), WALK.blocked);
+const level = (rows) => level_make(place_of(rows), WALK.blocked);
 const open_rows = (w, h) => Array.from({ length: h }, () => '.'.repeat(w));
 
 // -- edge_side_open ----------------------------------------------------------------------------------------
@@ -110,8 +111,8 @@ test('landing: a rim line on the step\'s own tile, or on the tile across, refuse
   const pa = place_of(open_rows(5, 5));
   const pb = place_of(open_rows(5, 5));
   pa.rim[2 * 5 + 4] = 1 << DIR_RIGHT;   // a rim line right of (4, 2)
-  const a = place_hand_level(pa, WALK.blocked);
-  const b = place_hand_level(pb, WALK.blocked);
+  const a = level_make(pa, WALK.blocked);
+  const b = level_make(pb, WALK.blocked);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), -1);
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 1), 256);
   pb.rim[3 * 5] = 1 << (DIR_RIGHT ^ 1);   // a rim line left of (0, 3) in b: the opposite direction
@@ -122,7 +123,7 @@ test('landing: a rim line on the step\'s own tile, or on the tile across, refuse
 test('landing: a rim bit of another direction on the tile does not refuse the step', () => {
   const pa = place_of(open_rows(5, 5));
   pa.rim[2 * 5 + 4] = (1 << DIR_UP) | (1 << DIR_DOWN) | (1 << DIR_LEFT);
-  const a = place_hand_level(pa, WALK.blocked);
+  const a = level_make(pa, WALK.blocked);
   const b = level(open_rows(5, 5));
   assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), 2 * 256);
 });
@@ -163,9 +164,10 @@ test('refusal words: the tile across is the one the direction names (the far edg
 // -- the real neighbours -----------------------------------------------------------------------------------
 
 function baked(file) {
-  const loaded = baked_place_load(json('../../baked/places/' + file));
-  assert.equal(loaded.err, BAKED_OK);
-  return level_make(loaded.place.grid, WALK.blocked);
+  const place = place_new();
+  const viewed = place_view(place_json_bytes(json('../../baked/places/' + file)), place);
+  assert.equal(viewed, PLACE_VIEW_OK);
+  return level_make(place, WALK.blocked);
 }
 
 test('real places: the chain the replays walk (35-52, 36-52, 37-52) agrees from both sides, and every landing walks', () => {

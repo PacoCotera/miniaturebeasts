@@ -1,4 +1,4 @@
-// Bakes each seed's map.bin once, from the place files already baked (docs/map.md, 'Who writes it'): baked/land/<version>/seeds/<seed>/map.bin. For each cell of the seed's manifest the place is read (store/baked.mjs,
+// Bakes each seed's map.bin once, from the place files already baked (places/<cell>.bin) (docs/map.md, 'Who writes it'): baked/land/<version>/seeds/<seed>/map.bin. For each cell of the seed's manifest the place is viewed (store/place.mjs,
 // store/level.mjs) and drawn whole at 48 px a tile with the game's own drawer (render/placepic.mjs: the ground, and apart from it the props and crowns) in the day's clear light with no fruit, stone, pod or creature,
 // reduced to the three levels and surveyed (land/map-shrink.mjs), and packed (land/map-pack.mjs). The flag stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
 //   node tools/bake-map.mjs [--check] [seed ...]     no seeds: all the set's seeds; --check bakes again and compares with the file that is there
@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 import { APRON, TILE, VIEW_W } from '../src/data/walk.mjs';
-import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 import { tiles_load } from '../src/store/tiles.mjs';
 import { PACK_OK } from '../src/store/pack.mjs';
 import { level_make } from '../src/store/level.mjs';
@@ -64,30 +64,30 @@ function chunk_copy(ctx, x0, y0) {
   }
 }
 
-// The cell's entry of the file from its place file: the three levels, the survey and the flag.
-function entry_make(ctx, rec) {
-  const made = baked_place_load(rec);
-  if (made.err !== BAKED_OK) throw new Error('place ' + rec.id + ' is not whole (code ' + made.err + ')');
-  const place = made.place;
-  if (place.grid.w !== MAPFILE_TILES_W || place.grid.h !== MAPFILE_TILES_H) throw new Error('place ' + rec.id + ' is ' + place.grid.w + ' x ' + place.grid.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
-  place_draw(ctx, place, level_make(place.grid, ctx.blocked));
+// The cell's entry of the file from its place record (places/<cell>.bin, viewed): the three levels, the survey and the flag.
+function entry_make(ctx, bytes, cell) {
+  const place = place_new();
+  const code = place_view(bytes, place);
+  if (code !== PLACE_VIEW_OK) throw new Error('place of cell ' + cell + ' is not whole (code ' + code + ')');
+  if (place.w !== MAPFILE_TILES_W || place.h !== MAPFILE_TILES_H) throw new Error('place of cell ' + cell + ' is ' + place.w + ' x ' + place.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
+  place_draw(ctx, place, level_make(place, ctx.blocked));
   for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.entry.pic[level]);
   survey_make(ctx.shrink, ctx.entry.pic[MAPFILE_LEVELS - 1], ctx.entry.survey);
-  ctx.entry.flag_x = place.grid.spawn_x;
-  ctx.entry.flag_y = place.grid.spawn_y;
+  ctx.entry.flag_x = place.spawn_x;
+  ctx.entry.flag_y = place.spawn_y;
 }
 
 // One seed's map.bin: the bytes (a view into the context's file record, good until the next seed) and the figures of the bake.
 export function bake_seed(ctx, seed) {
   const dir = join(BAKED, 'land', SET_LAND_VERSION, 'seeds', String(seed));
   const man = json(join(dir, 'creatures.json'));
-  const id_of = new Array(MAPFILE_CELLS).fill(null);
-  for (const id of Object.keys(man.places)) id_of[man.places[id].cell] = id;
+  const has = new Uint8Array(MAPFILE_CELLS);
+  for (const id of Object.keys(man.places)) has[man.places[id].cell] = 1;
   mappack_start(ctx.file, seed);
   let largest = 0;
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
-    if (id_of[cell] === null) { mappack_cell(ctx.file, null); continue; }
-    entry_make(ctx, json(join(dir, 'places', id_of[cell] + '.json')));
+    if (has[cell] === 0) { mappack_cell(ctx.file, null); continue; }
+    entry_make(ctx, bin(join(dir, 'places', cell + '.bin')), cell);
     const before = ctx.file.end[0] + ctx.file.end[1] + ctx.file.end[2];
     mappack_cell(ctx.file, ctx.entry);
     largest = Math.max(largest, ctx.file.end[0] + ctx.file.end[1] + ctx.file.end[2] - before);

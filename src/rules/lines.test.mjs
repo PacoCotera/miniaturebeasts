@@ -8,7 +8,8 @@ import { walk_check } from './walk.mjs';
 import { seen_walk_lift, seen_is_seen } from './seen.mjs';
 import { edge_side_open, edge_landing } from './edge.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place } from '../state/game.mjs';
-import { place_hand, place_hand_open, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_open, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { PLACE_SIDE_W } from '../data/place-file.mjs';
 import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
@@ -30,10 +31,10 @@ function make_world(cell, ways, feats, range) {
     const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   lv.cw = { ways: Uint8Array.from([ways]) };
   const w = world_new({});
-  world_add(w, cell, lv, 'meadow');
+  world_add(w, cell, lv);
   const g = game_new();
   game_set_out(g, cell, range);
   game_set_cell(g, cell, cell);

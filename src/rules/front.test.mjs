@@ -7,7 +7,8 @@ import {
 } from './front.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
@@ -21,7 +22,7 @@ function field(w, h, feats) {
     const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 const bush = (id, x, y) => ({ kind: FEAT_BUSH, id, x, y });
 const slab = (id, x, y) => ({ kind: FEAT_SLAB, id, x, y, under: UNDER_MAT });

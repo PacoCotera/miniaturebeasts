@@ -114,9 +114,13 @@ const records = [
   ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null })],
 ];
 
+// What a level writes. Its grid is the place's record, and the find and pod slots look into it: the file's own bytes, read only (the rules never
+// write them), counted with the read-only data below and not here.
+const level_ram = (lv) => bytes_of({ ...lv, grid: null, find_x: null, find_y: null, find_pearl: null, pod_x: null, pod_y: null });
+
 // One level, as the set loads them: each of the loaded ones, and the distance fields of the creatures at their most on it.
 const levels = [];
-for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, bytes_of(set.world.lv[i]), set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
+for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, level_ram(set.world.lv[i]), set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
 const level_one = levels[0];
 const fields_max = FIELD_CACHE_MAX * level_one[2];
 const camera_bytes = bytes_of(camera_new());
@@ -164,7 +168,7 @@ play_rows.push({ name: 'the creatures\' walking-distance fields, ' + FIELD_CACHE
 const grow_rows = [
   { name: 'a place\'s facts (g.place), ' + place_n + ' made', per: place_bytes, n: place_n, held: place_n },
   { name: 'a camera, one a map cell', per: camera_bytes, n: MAP_CELLS, held: MAP_CELLS },
-  { name: 'a level (its walk grid, creatures\' part, fits, masks), the page keeps every one it fetched', per: Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length), n: MAP_CELLS, held: levels.length - 1 },
+  { name: 'a level (its creatures\' part, the lists in force, masks), the page keeps every one it fetched', per: Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length), n: MAP_CELLS, held: levels.length - 1 },
   { name: 'a place\'s creature fields at their most', per: fields_max, n: MAP_CELLS, held: 0 },
 ];
 const play = play_rows.reduce((s, r) => s + r.bytes, 0);
@@ -187,7 +191,7 @@ console.log('THE SAVE\'S RECORD (a peak, made whole each time a save is written)
 console.log('LVGL: heap fixed ' + heap_fixed + ' bytes (' + kb(heap_fixed) + ', spike/lv_conf.h)' + (lvgl ? '; peak measured over the screens ' + lvgl.peak + ' bytes (' + kb(lvgl.peak) + ', tools/budget-lvgl.json), the page\'s whole module ' + lvgl.wasm_bytes + ' bytes' : '; no played measure yet (node parity/play-mem.mjs)'));
 console.log('ALL ROWS, largest first, and the memory each is planned into' + (args.includes('--all') ? '' : ' (top 40; --all for every one)') + ':');
 for (const r of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(r.name, r.bytes) + (in_psram(r.name) ? '  PSRAM' : '  internal'));
-console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes');
+console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes; the places\' records as fetched: ' + set.places.reduce((s, p) => s + (p === null ? 0 : p.bytes), 0) + ' bytes');
 console.log('NOT COUNTED: ' + not_counted.length + ' sites (' + not_counted.filter((n) => n[0].bytes === null && n[0].fn === null).length + ' module-level with no worked-out size); the full list with --all');
 for (const [s, why] of not_counted.filter((n) => n[0].fn === null || args.includes('--all'))) console.log('  ' + s.file + ':' + s.line + ' ' + s.type + 'Array(' + s.arg.slice(0, 40) + '): ' + why);
 const sum_lvgl = lvgl ? lvgl.peak : heap_fixed;

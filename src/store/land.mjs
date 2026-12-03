@@ -9,27 +9,27 @@ import { realm_cheb } from '../state/realm.mjs';
 const CELL_ARRAYS = ['bare_cell', 'lc_cell', 'fr_cell', 'hold_pod_cell', 'bay_pod_cell', 'pend_cell'];
 
 // Puts `cell` on the list once, when the seed has a place for it.
-function want(manifest_ids, cell, out) {
-  if (cell >= 0 && cell < MAP_CELLS && manifest_ids[cell] !== undefined && out.indexOf(cell) < 0) out.push(cell);
+function want(has, cell, out) {
+  if (cell >= 0 && cell < MAP_CELLS && has[cell] === 1 && out.indexOf(cell) < 0) out.push(cell);
 }
 
 // The cells a game standing as `g` wants held: on the start map, every place a first start offers; anywhere else the cell it stands in and
-// the eight round it (the sides it can cross by, the corners the peek draws) that the Probe's reach covers. manifest_ids: the id of the
-// place of each cell the seed has one for (undefined for the others). Returns a list of cells. With `sides` set, only the cell and the four
+// the eight round it (the sides it can cross by, the corners the peek draws) that the Probe's reach covers. has: a byte a cell, 1 where
+// the seed's manifest has a place (set.has). Returns a list of cells. With `sides` set, only the cell and the four
 // it can step into (what an arrow needs at once); else the corners too.
-export function land_need(g, realm, manifest_ids, sides) {
+export function land_need(g, realm, has, sides) {
   const out = [];
   if (g.phase === PHASE_START || g.cell < 0) {
-    for (let i = 0; i < realm.start_n; i++) want(manifest_ids, realm.start_cell[i], out);
+    for (let i = 0; i < realm.start_n; i++) want(has, realm.start_cell[i], out);
     return out;
   }
-  want(manifest_ids, g.cell, out);
+  want(has, g.cell, out);
   const x = g.cell % MAP_W;
   const y = (g.cell / MAP_W) | 0;
   for (let ny = Math.max(0, y - 1); ny <= Math.min(MAP_H - 1, y + 1); ny++) {
     for (let nx = Math.max(0, x - 1); nx <= Math.min(MAP_W - 1, x + 1); nx++) {
       if (sides === 1 && nx !== x && ny !== y) continue;
-      if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= g.range) want(manifest_ids, ny * MAP_W + nx, out);
+      if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= g.range) want(has, ny * MAP_W + nx, out);
     }
   }
   return out;
@@ -38,15 +38,15 @@ export function land_need(g, realm, manifest_ids, sides) {
 // The cells a save record stands on: every place it has been in, walked or seen, where it stands and set out from, the cells its reach
 // view names, and the cells its creatures, bushes, fruit and pods sit in. A cell nothing in the record names is fetched when the game
 // comes to it.
-export function land_of_record(rec, manifest_ids) {
+export function land_of_record(rec, has) {
   const out = [];
-  for (let c = 0; c < MAP_CELLS; c++) if (rec.into[c] || rec.been[c] || rec.walked[c]) want(manifest_ids, c, out);
-  want(manifest_ids, rec.exp_cell, out);
-  want(manifest_ids, rec.exp_start, out);
-  for (let i = 0; i < rec.reach_count; i++) want(manifest_ids, rec.reach[i], out);
+  for (let c = 0; c < MAP_CELLS; c++) if (rec.into[c] || rec.been[c] || rec.walked[c]) want(has, c, out);
+  want(has, rec.exp_cell, out);
+  want(has, rec.exp_start, out);
+  for (let i = 0; i < rec.reach_count; i++) want(has, rec.reach[i], out);
   for (let k = 0; k < CELL_ARRAYS.length; k++) {
     const list = rec[CELL_ARRAYS[k]];
-    for (let i = 0; i < list.length; i++) want(manifest_ids, list[i], out);
+    for (let i = 0; i < list.length; i++) want(has, list[i], out);
   }
   return out;
 }

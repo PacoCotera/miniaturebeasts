@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
+import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { creatures_load, CREATURES_OK } from '../src/store/creatures.mjs';
@@ -22,14 +23,14 @@ const [file, nights_arg] = process.argv.slice(2);
 const nights = Number(nights_arg || 8);
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const rec = json(file);
-const loaded = baked_place_load(rec);
+const place = place_new();
 const tiles = tile_set();
 const cr_file = json(join(HERE, '..', 'baked', 'creatures.json'));
-if (loaded.err !== BAKED_OK) { console.error('a baked file is not whole'); process.exit(2); }
-const made = creatures_load(loaded.place, tiles, cr_file);
+if (place_view(place_json_bytes(rec), place) !== PLACE_VIEW_OK) { console.error('a baked file is not whole'); process.exit(2); }
+const made = creatures_load(place, tiles, cr_file);
 if (made.err !== CREATURES_OK) { console.error('creatures: error ' + made.err); process.exit(2); }
 const cw = made.cw;
-const lv = level_make(loaded.place.grid, tiles.blocked);
+const lv = level_make(place, tiles.blocked);
 sites_walkable(cw, lv);
 const mine = { sites: [], loika: {} };
 for (let s = 0; s < cw.sites.n; s++) mine.sites.push([KIND[cw.sites.k[s]], cw.sites.x[s], cw.sites.y[s], cw.sites.id[s], cw.sites.hollow[s]]);

@@ -7,7 +7,8 @@ import { slabs_push, slabs_take_left } from './slabs.mjs';
 import { walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
 import { hold_set_mat, podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { CAP, MAT_S, MAT_D, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD } from '../data/hold.mjs';
 import {
@@ -25,7 +26,7 @@ function field(w, h, slabs, walls, bushes) {
   for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
   slabs.forEach((s, i) => { p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, i, s.x, s.y)] = s.under; });
   (bushes || []).forEach((b, i) => place_hand_piece(p, 0, FEAT_BUSH, i, b.x, b.y));
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 function at(lv, x, y, facing) {
   const g = game_new();

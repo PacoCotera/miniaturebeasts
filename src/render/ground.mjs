@@ -40,52 +40,57 @@ function decal_on_mark(lv, tx, ty) {
   return 0;
 }
 
-export function decal_dropped(lv, set, decal) {
-  if ((set.sprite_flag[decal.kind] & SPRITE_FLAG_CLIFF) !== 0) return 0;
-  const tx = Math.floor(decal.x / TILE) - 1;
-  const ty = Math.floor(decal.y / TILE) - 1;
-  for (let i = 0; i < lv.find_slots.length; i++) {
-    const f = lv.find_slots[i];
-    if (f.pearl !== 1 && Math.abs(tx - f.x) <= 1 && ty - f.y >= -1 && ty - f.y <= 2) return 1;
+// Is the decal of sprite `kind` standing at pixel (x, y) of the picture one the layout takes off (see above)?
+export function decal_dropped(lv, set, kind, x, y) {
+  if ((set.sprite_flag[kind] & SPRITE_FLAG_CLIFF) !== 0) return 0;
+  const tx = Math.floor(x / TILE) - 1;
+  const ty = Math.floor(y / TILE) - 1;
+  for (let i = 0; i < lv.find_n; i++) {
+    if (lv.find_pearl[i] !== 1 && Math.abs(tx - lv.find_x[i]) <= 1 && ty - lv.find_y[i] >= -1 && ty - lv.find_y[i] <= 2) return 1;
   }
   return decal_on_mark(lv, tx, ty);
 }
 
-// Whether any of the decal's picture (sprite spr, anchored at the decal) lies inside the view whose corner is (cam_x, cam_y).
-function decal_in_view(spr, decal, cam_x, cam_y) {
-  const x = decal.x - spr.ax;
-  const y = decal.y - spr.ay;
-  return x < cam_x + VIEW_W && y < cam_y + VIEW_H && x + spr.w > cam_x && y + spr.h > cam_y;
+// Whether any of the decal's picture (sprite spr, anchored at the decal at pixel (x, y)) lies inside the view whose corner is
+// (cam_x, cam_y).
+function decal_in_view(spr, x, y, cam_x, cam_y) {
+  const left = x - spr.ax;
+  const top = y - spr.ay;
+  return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.w > cam_x && top + spr.h > cam_y;
 }
 
-// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
-// 0. place: from baked_place_load; lv: its level (the lists in force); set: from tiles_load. bare 1: the tiles alone, no decals (the
-// peek lays the decals itself, at its own size: render/decals-small.mjs).
+// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (the grid and its
+// apron, in 48-pixel tiles) is 0. place: a place record (store/place.mjs); lv: its level (the lists in force); set: from tiles_load. bare
+// 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
 export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
-  const cols = place.w + 1;
+  const pic_w = place.w + 2 * place.apron;
+  const pic_h = place.h + 2 * place.apron;
+  const cols = pic_w + 1;
+  const layer_points = cols * (pic_h + 1);   // a ground layer's grid points: layer l starts at l * layer_points of place.layer
   const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
-  const i1 = Math.min(place.w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
+  const i1 = Math.min(pic_w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
   const j0 = Math.max(0, Math.floor((cam_y - HALF) / TILE));
-  const j1 = Math.min(place.h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
+  const j1 = Math.min(pic_h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
   const canvas = canvas_new(view, VIEW_W, null, null);
   view.fill(0);
-  for (let l = 0; l < place.ground.length; l++) {
-    const layer = place.ground[l];
+  for (let l = 0; l < place.layer_n; l++) {
+    const from = l * layer_points;
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
-        const id = layer[j * cols + i];
+        const id = place.layer[from + j * cols + i];
         if (id === EMPTY) continue;
         blit_raw(view, i * TILE - HALF - cam_x, j * TILE - HALF - cam_y, tile_pic(set, id), null);
       }
     }
   }
-  for (let d = 0; d < place.decals.length && bare === 0; d++) {
-    const decal = place.decals[d];
-    const spr = spr_of(set, decal.kind);
-    if (!decal_in_view(spr, decal, cam_x, cam_y) || decal_dropped(lv, set, decal) === 1) continue;
-    blit_rle(canvas, decal.x - spr.ax - cam_x, decal.y - spr.ay - cam_y, spr);
+  for (let d = 0; d < place.decal_n && bare === 0; d++) {
+    const x = place.decal_x[d];
+    const y = place.decal_y[d];
+    const spr = spr_of(set, place.decal_kind[d]);
+    if (!decal_in_view(spr, x, y, cam_x, cam_y) || decal_dropped(lv, set, place.decal_kind[d], x, y) === 1) continue;
+    blit_rle(canvas, x - spr.ax - cam_x, y - spr.ay - cam_y, spr);
   }
-  ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
+  ground_trim(view, pic_w * TILE, pic_h * TILE, cam_x, cam_y);
 }
 
 // A tile at the place's right or lower edge reaches half a tile past it: what lies outside the picture is cleared.

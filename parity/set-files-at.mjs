@@ -4,6 +4,7 @@
 //   cells_of_save(record)                  the cells a save stands in, has been in or can reach (as tools/bake-save.mjs chooses them)
 import { readFileSync, existsSync } from 'node:fs';
 import { set_files, tile_set } from './set-files.mjs';
+import { place_json_bytes } from '../tools/place-pack.mjs';
 import { SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).pathname;
@@ -32,9 +33,9 @@ function land_files(seed, only) {
   if (!existsSync(dir + 'creatures.json')) return null;
   const creatures = json(dir + 'creatures.json');
   const tiles = tile_set();
-  const ids = Object.keys(creatures.places).filter((id) => !only || only.has(creatures.places[id].cell)).sort((a, b) => creatures.places[a].cell - creatures.places[b].cell);
+  const cells = Object.keys(creatures.places).map((id) => creatures.places[id].cell).filter((cell) => !only || only.has(cell)).sort((a, b) => a - b);
   return {
-    realm: json(dir + 'realm.json'), creatures: creatures, places: ids.map((id) => json(dir + 'places/' + id + '.json')),
+    realm: json(dir + 'realm.json'), creatures: creatures, places: cells.map((cell) => new Uint8Array(readFileSync(dir + 'places/' + cell + '.bin'))),
     blocked: tiles.blocked, tiles,
     stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // every place's stones, the far ones too (tools/bake-stones.mjs)
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,         // the edges, the gate and the creature list (tools/bake-roam.mjs)
@@ -62,8 +63,9 @@ export function set_files_at(seed, root, only) {
   if (seed === 1 || existsSync(BAKED + 'seeds/' + seed + '/index.json') || !existsSync(base + seed + '/index.json')) return set_files(seed);
   const dir = base + seed + '/';
   const tiles = tile_set();
-  let places = json(dir + 'index.json').places.map((id) => json(dir + 'places/' + id + '.json'));
-  if (only) places = places.filter((p) => only.has(p.cell));
+  let recs = json(dir + 'index.json').places.map((id) => json(dir + 'places/' + id + '.json'));
+  if (only) recs = recs.filter((rec) => only.has(rec.cell));
+  const places = recs.map((rec) => place_json_bytes(rec));
   return {
     realm: json(dir + 'realm.json'), creatures: json(dir + 'creatures.json'), places,
     blocked: tiles.blocked, tiles,

@@ -1,7 +1,8 @@
 // What the rules read of a place's wild Loikas, made once when the place is loaded: the props that make sites (by family, on the tile they
 // stand on), the tiles the ground is walked from, and who lives there (their ids in the realm's order, from baked/creatures.json). Plain
 // records and typed arrays; the haunt rules fill `sites` from them.
-import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_TREES, SPRITE_FLAG_HOLLOW } from '../data/creatures.mjs';
+import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, SPRITE_FLAG_HOLLOW } from '../data/creatures.mjs';
+import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
 import { sites_new } from '../state/sites.mjs';
 
@@ -40,14 +41,19 @@ export function creatures_ranks(rec, rank) {
   return ids.length;
 }
 
-// place: baked_place_load's place; tiles: the tile set (store/tiles.mjs: what family of site each sprite makes and whether it is the hollow
-// trunk); rec: the parsed baked/creatures.json. { err, cw }.
+// The manifest's row of the place in a cell, or null for none. The manifest is keyed by the place's id, which the record does not hold.
+function row_of_cell(rec, cell) {
+  for (const id of Object.keys(rec.places)) if (rec.places[id].cell === cell) return rec.places[id];
+  return null;
+}
+
+// place: a place record (store/place.mjs); tiles: the tile set (store/tiles.mjs: what family of site each sprite makes and whether it is
+// the hollow trunk); rec: the parsed baked/creatures.json. { err, cw }.
 export function creatures_load(place, tiles, rec) {
   const out = { err: CREATURES_OK, cw: null };
   if (!rec || rec.format !== 1) { out.err = CREATURES_ERR_FORMAT; return out; }
-  const row = rec.places[place.id];
+  const row = row_of_cell(rec, place.cell);
   if (!row) { out.err = CREATURES_ERR_PLACE; return out; }
-  const grid = place.grid;
   const cw = {
     // 1 for each of the grid's openings that is not closed in the bake (rules/lines.mjs reads the closed ones)
     seed: rec.seed, cell: row.cell, ways: Uint8Array.from(row.ways),
@@ -60,26 +66,23 @@ export function creatures_load(place, tiles, rec) {
     loika_n: 0, loika_id: new Int16Array(CR_MAX),
     sites: sites_new(),
     // the walking-distance fields kept for the next step, and the two lists a way round the others is made in (rules/creatures.mjs)
-    field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(grid.w * grid.h),
-    scratch: new Int16Array(grid.w * grid.h),
+    field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(place.w * place.h),
+    scratch: new Int16Array(place.w * place.h),
   };
-  for (let i = 0; i < place.props.length; i++) {
-    const q = place.props[i];
-    const fam = q.kind < tiles.sprite_fam.length ? tiles.sprite_fam[q.kind] : FAM_NONE;
-    const hollow = (tiles.sprite_flag[q.kind] & SPRITE_FLAG_HOLLOW) !== 0 ? 1 : 0;
-    if (fam !== FAM_NONE) prop_add(cw, fam, Math.floor(q.x / TILE) - APRON, Math.floor(q.y / TILE) - APRON, hollow);
+  for (let i = 0; i < place.prop_n; i++) {
+    const kind = place.prop_kind[i];
+    const fam = kind < tiles.sprite_fam.length ? tiles.sprite_fam[kind] : FAM_NONE;
+    const hollow = (tiles.sprite_flag[kind] & SPRITE_FLAG_HOLLOW) !== 0 ? 1 : 0;
+    if (fam !== FAM_NONE) prop_add(cw, fam, Math.floor(place.prop_x[i] / TILE) - APRON, Math.floor(place.prop_y[i] / TILE) - APRON, hollow);
   }
-  for (let i = 0; i < grid.feats.length; i++)
-    if (grid.feats[i].tree === 'hollow') prop_add(cw, FAM_TREES, grid.feats[i].x, grid.feats[i].y, 1);
-  start_add(cw, grid.spawn_x, grid.spawn_y);
-  for (let i = 0; i < grid.openings.length; i++) {   // a way in is lit along its whole run: from..to, one based
-    const o = grid.openings[i];
+  start_add(cw, place.spawn_x, place.spawn_y);
+  for (let i = 0; i < place.open_n; i++) {   // a way in is lit along its whole run: from..to, one based
     if (!row.ways[i]) continue;
-    for (let k = o.from - 1; k <= o.to - 1; k++) {
-      if (o.side === 'N') start_add(cw, k, 0);
-      else if (o.side === 'S') start_add(cw, k, grid.h - 1);
-      else if (o.side === 'W') start_add(cw, 0, k);
-      else start_add(cw, grid.w - 1, k);
+    for (let k = place.open_from[i] - 1; k <= place.open_to[i] - 1; k++) {
+      if (place.open_side[i] === PLACE_SIDE_N) start_add(cw, k, 0);
+      else if (place.open_side[i] === PLACE_SIDE_S) start_add(cw, k, place.h - 1);
+      else if (place.open_side[i] === PLACE_SIDE_W) start_add(cw, 0, k);
+      else start_add(cw, place.w - 1, k);
     }
   }
   for (let i = 0; i < row.loika.length && i < CR_MAX; i++) cw.loika_id[cw.loika_n++] = row.loika[i];

@@ -49,8 +49,8 @@ export function edge_landing(la, lb, dir, x, y) {
   const a = y * la.grid.w + x;
   const b = by * lb.grid.w + bx;
   if (!tiles_walk(la, a, lb, b)) return -1;
-  if ((la.grid.rimSteps[a] >> dir) & 1) return -1;
-  if ((lb.grid.rimSteps[b] >> (dir ^ 1)) & 1) return -1;
+  if ((la.grid.rim[a] >> dir) & 1) return -1;
+  if ((lb.grid.rim[b] >> (dir ^ 1)) & 1) return -1;
   return by * 256 + bx;
 }
 

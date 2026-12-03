@@ -4,7 +4,7 @@ import { LOAD_TABLE, load_why, load_part_name, load_failure } from './main-load.
 import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS, LOAD_PART_CARDS, LOAD_PART_WALK_ART,
 } from './data/load.mjs';
-import { BAKED_OK } from './store/baked.mjs';
+import { PLACE_VIEW_OK } from './store/place.mjs';
 import { PACK_OK } from './store/pack.mjs';
 import { VEIL_OK } from './render/veil.mjs';
 import { SET_OK } from './store/set.mjs';
@@ -21,7 +21,7 @@ test('the load table has one row for each part, in the part numbers\' order, and
 });
 
 test('every reader answers 0 when its file is whole, which is the one LOAD_OK the table compares with', () => {
-  for (const ok of [BAKED_OK, PACK_OK, VEIL_OK, SET_OK]) assert.equal(ok, LOAD_OK);
+  for (const ok of [PLACE_VIEW_OK, PACK_OK, VEIL_OK, SET_OK]) assert.equal(ok, LOAD_OK);
 });
 
 test('a failure says its part and why in words', () => {

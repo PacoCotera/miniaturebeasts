@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new } from './game.mjs';
 import { world_new, world_add } from './world.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { level_mark_add } from './level.mjs';
@@ -30,9 +31,9 @@ function make_world() {
     if (f.full !== undefined) p.fit[0].feat_full[s] = f.full;
   }
   p.fit[0].feat_age[place_hand_piece(p, 0, FEAT_MARK, 0, 0, 7)] = 1;
-  const lv = place_hand_level(p, Uint8Array.from([0, 1]));
+  const lv = level_make(p, Uint8Array.from([0, 1]));
   const w = world_new({});
-  world_add(w, CELL, lv, 'meadow');
+  world_add(w, CELL, lv);
   return { w, lv };
 }
 

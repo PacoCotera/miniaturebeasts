@@ -10,7 +10,8 @@ import { press_action } from './press.mjs';
 import { seen_walk_lift } from './seen.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND } from '../data/hold.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
@@ -33,7 +34,7 @@ function field(w, h, feats, veiled, walls) {
     const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   if (!veiled) lv.veilable.fill(0);
   return lv;
 }
@@ -237,7 +238,7 @@ test('(from idle.test.mjs) a dew cup, deep water or scree in front, or fruit in 
   p.tiles[4 * 9 + 5] = T_DEEP;
   p.tiles[4 * 9 + 3] = T_SCREE;
   place_hand_piece(p, 0, FEAT_CUP, 0, 4, 3);
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   lv.veilable.fill(0);
   const g = game_at(4, 4);
   assert.equal(finds_action(g, lv), CHECK_NONE);    // a dew cup stands in front

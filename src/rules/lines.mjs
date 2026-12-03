@@ -7,6 +7,7 @@
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
@@ -15,11 +16,11 @@ import { slabs_x, slabs_y } from './stand.mjs';
 
 const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron: the apron is one of the three, so two tiles of the grid
 
-// The direction a side of the place faces (N up, S down, W left, E right), from the baked opening's side letter.
+// The direction a side of the place faces (N up, S down, W left, E right), from the opening's side (PLACE_SIDE_*).
 function side_dir(side) {
-  if (side === 'N') return DIR_UP;
-  if (side === 'S') return DIR_DOWN;
-  return side === 'W' ? DIR_LEFT : DIR_RIGHT;
+  if (side === PLACE_SIDE_N) return DIR_UP;
+  if (side === PLACE_SIDE_S) return DIR_DOWN;
+  return side === PLACE_SIDE_W ? DIR_LEFT : DIR_RIGHT;
 }
 
 // Is the cell across a side the realm's border ring (the reference's G.coast) or off the map?
@@ -38,14 +39,17 @@ function line_stands(g, realm, dir) {
   return map_in_range(g, across);
 }
 
-// The tiles of way in o: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line mask.
+// The tiles of opening `o`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line
+// mask.
 function line_cells(lv, o) {
-  const w = lv.grid.w;
-  const h = lv.grid.h;
+  const grid = lv.grid;
+  const w = grid.w;
+  const h = grid.h;
+  const side = grid.open_side[o];
   for (let d = 0; d < LINE_DEPTH; d++) {
-    for (let k = o.from; k <= o.to; k++) {
-      const x = o.side === 'W' ? d - 1 : o.side === 'E' ? w - d : k - 1;
-      const y = o.side === 'N' ? d - 1 : o.side === 'S' ? h - d : k - 1;
+    for (let k = grid.open_from[o]; k <= grid.open_to[o]; k++) {
+      const x = side === PLACE_SIDE_W ? d - 1 : side === PLACE_SIDE_E ? w - d : k - 1;
+      const y = side === PLACE_SIDE_N ? d - 1 : side === PLACE_SIDE_S ? h - d : k - 1;
       if (x < 0 || y < 0 || x >= w || y >= h) continue;   // the apron lies outside the grid
       const i = y * w + x;
       if (lv.blocked[lv.grid.tiles[i]]) continue;   // ground that blocks already is no line
@@ -73,10 +77,9 @@ export function lines_apply(g, w, slot) {
   const lv = w.lv[slot];
   level_line_clear(lv);
   if (!lv.cw) return;
-  const ops = lv.grid.openings;
-  for (let i = 0; i < ops.length; i++) {
-    if (lv.cw.ways[i] === 1 || !line_stands(g, w.realm, side_dir(ops[i].side))) continue;
-    line_cells(lv, ops[i]);
+  for (let i = 0; i < lv.grid.open_n; i++) {
+    if (lv.cw.ways[i] === 1 || !line_stands(g, w.realm, side_dir(lv.grid.open_side[i]))) continue;
+    line_cells(lv, i);
   }
   feats_hold(g, lv);
 }

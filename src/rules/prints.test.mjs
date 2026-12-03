@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import { prints_check, PRINTS_NONE } from './prints.mjs';
 import { finds_action } from './finds.mjs';
 import { game_new, game_set_pos, game_set_carry } from '../state/game.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { CHECK_READ_PRINTS } from '../data/codes.mjs';
 
-const lv = place_hand_level(place_hand(8, 8), Uint8Array.from([0, 1]));
+const lv = level_make(place_hand(8, 8), Uint8Array.from([0, 1]));
 
 test('a place with no Loika has no prints to read', () => {
   const g = game_new();

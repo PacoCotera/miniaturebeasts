@@ -18,7 +18,8 @@ import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
+import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, creatures_ranks, CREATURES_OK } from '../store/creatures.mjs';
@@ -37,13 +38,14 @@ const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 
 function world() {
-  const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
+  const place = place_new();
+  const viewed = place_view(place_json_bytes(json('../../baked/places/g7-45-41.json')), place);
   const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
-  assert.equal(loaded.err, BAKED_OK);
+  assert.equal(viewed, PLACE_VIEW_OK);
   assert.equal(tiles.err, PACK_OK);
-  const made = creatures_load(loaded.place, tiles.set, json('../../baked/creatures.json'));
+  const made = creatures_load(place, tiles.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
-  const lv = level_make(loaded.place.grid, tiles.set.blocked);
+  const lv = level_make(place, tiles.set.blocked);
   lv.cw = made.cw;
   const g = game_new();
   R.loika_rank.fill(-1);

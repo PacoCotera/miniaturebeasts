@@ -11,7 +11,8 @@ import { game_new, game_here, game_seen_lift } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { piece_set_wt, piece_set_ws, piece_warm_add } from '../state/pieces.mjs';
 import { left_new } from './left.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 
 // A place of 9 x 9 with a stone made with charge 2 (slot 0, at 3,3), a plain one (slot 1, at 5,3) and a tall tree-masked tile at 7,7; he stands in cell 5.
@@ -27,7 +28,7 @@ function field(stones) {
   g.slot = 5;
   g.x = 1;
   g.y = 3;
-  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 1])) };
+  return { g, lv: level_make(p, Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 1])) };
 }
 
 test('a storm stone is the charge it has; a plain one is nothing until the sun warms it, and warm it is 1', () => {

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { day_to_next, day_level, day_spend } from './day.mjs';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_here } from '../state/game.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import {
   DAY_LIGHT, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, COST_STEP,
   CALL_R_NIGHT,
@@ -23,7 +24,7 @@ function field(w, h, walls, feats) {
   const p = place_hand(w, h);
   for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 const events = (g) => Array.from(g.ev_kind.subarray(0, g.ev_count));
 const light = (g, n) => { for (let i = 0; i < n; i++) day_spend(g, { feat_n: 0 }, 1); };

@@ -1,37 +1,26 @@
-// What the rules read of one baked place: the walk grid and the blocking table, the bush list with its tile map, the tiles no Call could
+// What the rules read of one place: the place's record and the blocking table, the bush list with its tile map, the tiles no Call could
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
-// store/level.mjs fills it from a baked place; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
+// store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
 import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
-import { FIT_MAX, FIT_SETS } from '../data/fit.mjs';
+import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { piece_old_keep, piece_old_put } from './pieces.mjs';
 
-// One fit of a place (docs/layout-fit.md): the set pieces as the level holds them (bushes and slabs first, then stones, cups and the
-// cave's, then the strike marks), and the grid's other lists of that fit. Fit 0 is the grid's own. What a piece was made as: feat_ch a
-// stone's storm charge; feat_full and feat_hollow a cup's; feat_glass and feat_age a baked mark's; feat_fresh a fresh mark's place in the
-// place's list + 1.
-function fit_new() {
-  return {
-    feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_id: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX),
-    feat_y: new Uint8Array(FEAT_MAX), feat_under: new Uint8Array(FEAT_MAX),
-    feat_ch: new Uint8Array(FEAT_MAX), feat_full: new Uint8Array(FEAT_MAX), feat_hollow: new Uint8Array(FEAT_MAX),
-    feat_glass: new Uint8Array(FEAT_MAX), feat_age: new Uint8Array(FEAT_MAX),
-    find_slots: [], pod_slots: [],
-  };
-}
+const NO_SLOTS = new Uint8Array(0);
 
-// An empty level record for a grid. `ground` gives the shell of a pod lying in the place. The word for the place is data/hold-words.mjs's
-// WORD_LAND_OF_GROUND by that ground. The lists in force are feat_* (bush, slab, stone, cup, strike mark and the cave's pieces), find_slots
-// and pod_slots: one writer, level_fit_put (and level_mark_add for a fresh strike mark).
+// An empty level record for a place. `grid` IS the place's record (store/place.mjs): the rules read its layers and numbers, and it is never
+// written (a place's bytes are the file's, and a C pointer into them is const). `ground` gives the shell of a pod lying in the place. The
+// word for the place is data/hold-words.mjs's WORD_LAND_OF_GROUND by that ground. The fits are the record's (grid.fit[n]: the set pieces
+// as the level holds them, bushes and slabs first, then stones, cups and the cave's, then the strike marks; the find and pod slots), and
+// fit_now says which one is in force. The lists in force are feat_* (bush, slab, stone, cup, strike mark and the cave's pieces; feat_ch a
+// stone's storm charge, feat_full and feat_hollow a cup's, feat_glass and feat_age a baked mark's, feat_fresh a fresh mark's place in the
+// place's list + 1), find_* and pod_*: one writer, level_fit_put (and level_mark_add for a fresh strike mark).
 export function level_new(grid, blocked, ground) {
-  const fit = [];
-  for (let i = 0; i < FIT_MAX; i++) fit.push(fit_new());
   return {
-    grid: grid, blocked: blocked, ground: ground,
-    // the fits the baker made (store/level.mjs), the set of shut sides -> the fit, and the fit in force
-    fit: fit, fit_n: 1, fit_by: new Uint8Array(FIT_SETS), fit_now: 0,
-    find_slots: [], pod_slots: [],
+    grid: grid, blocked: blocked, ground: ground, fit_now: 0,
+    // the slots in force: the fit's own arrays, and how many of each
+    find_n: 0, find_x: NO_SLOTS, find_y: NO_SLOTS, find_pearl: NO_SLOTS, pod_n: 0, pod_x: NO_SLOTS, pod_y: NO_SLOTS,
     feat_n: 0, feat_kind: new Uint8Array(FEAT_MAX), feat_id: new Uint8Array(FEAT_MAX), feat_x: new Uint8Array(FEAT_MAX),
     feat_y: new Uint8Array(FEAT_MAX),
     feat_under: new Uint8Array(FEAT_MAX),   // what lies under a slab (UNDER_*)
@@ -46,6 +35,8 @@ export function level_new(grid, blocked, ground) {
     // 1 on a tile a closed way in's line has turned to rock (the baked grid is never written)
     line: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H),
     veilable: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), walk_n: 0,
+    // 1 on a tile a decal stands on (the place's decals are its picture's; the rules ask whether a print can lie there)
+    decal_on: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H),
   };
 }
 
@@ -114,8 +105,8 @@ export function level_feat_hold(lv, s) {
 // no fit for, is 0.
 export function level_fit_of(lv, sides) {
   if (sides < 0 || sides >= FIT_SETS) return 0;
-  const n = lv.fit_by[sides];
-  return n < lv.fit_n ? n : 0;
+  const n = lv.grid.fit_by[sides];
+  return n < lv.grid.fit_n ? n : 0;
 }
 
 // What the place remembers of a set piece is kept by the piece's id (and kind), not by its place in the list: the scratch
@@ -168,26 +159,32 @@ function carry_over(lv, pl, old_n, slab_too) {
   }
 }
 
-// The new fit's set pieces into the level's lists in force, and the tile map of its bushes.
+// The first n of a fit's list into the level's list `to`, the rest of `to` zeroed: a fit's list is as long as its count, the level's is
+// FEAT_MAX.
+function list_copy(to, from, n) {
+  to.set(from.subarray(0, n));
+  to.fill(0, n);
+}
+
+// The new fit's set pieces (its feat_n of them: a list's length is its count) into the level's lists in force, the rest of the lists
+// zeroed, and the tile map of its bushes.
 function lists_fill(lv, e) {
   lv.line.fill(0);
   lv.feat_held.fill(0);
   lv.feat_at.fill(0);
   lv.feat_n = e.feat_n;
-  for (let s = 0; s < FEAT_MAX; s++) {
-    lv.feat_kind[s] = e.feat_kind[s];
-    lv.feat_id[s] = e.feat_id[s];
-    lv.feat_x[s] = e.feat_x[s];
-    lv.feat_y[s] = e.feat_y[s];
-    lv.feat_under[s] = e.feat_under[s];
-    lv.feat_ch[s] = e.feat_ch[s];
-    lv.feat_full[s] = e.feat_full[s];
-    lv.feat_hollow[s] = e.feat_hollow[s];
-    lv.feat_glass[s] = e.feat_glass[s];
-    lv.feat_age[s] = e.feat_age[s];
-    lv.feat_fresh[s] = 0;
-    if (s < e.feat_n && e.feat_kind[s] === FEAT_BUSH) lv.feat_at[e.feat_y[s] * lv.grid.w + e.feat_x[s]] = s + 1;
-  }
+  list_copy(lv.feat_kind, e.feat_kind, e.feat_n);
+  list_copy(lv.feat_id, e.feat_id, e.feat_n);
+  list_copy(lv.feat_x, e.feat_x, e.feat_n);
+  list_copy(lv.feat_y, e.feat_y, e.feat_n);
+  list_copy(lv.feat_under, e.feat_under, e.feat_n);
+  list_copy(lv.feat_ch, e.feat_ch, e.feat_n);
+  list_copy(lv.feat_full, e.feat_full, e.feat_n);
+  list_copy(lv.feat_hollow, e.feat_hollow, e.feat_n);
+  list_copy(lv.feat_glass, e.feat_glass, e.feat_n);
+  list_copy(lv.feat_age, e.feat_age, e.feat_n);
+  lv.feat_fresh.fill(0);
+  for (let s = 0; s < e.feat_n; s++) if (e.feat_kind[s] === FEAT_BUSH) lv.feat_at[e.feat_y[s] * lv.grid.w + e.feat_x[s]] = s + 1;
 }
 
 // A fresh strike mark (the place's fresh list's place `at`) joins the lists in force at its tile, after the pieces that stand there.
@@ -222,14 +219,19 @@ function fresh_marks_fill(lv, pl) {
 // the place in this fit's own list and only the bushes and the other pieces (read by id into the grid's own list) move. A fit already in
 // force is left as it is.
 export function level_fit_put(lv, pl, n, from_save) {
-  if (n < 0 || n >= lv.fit_n || (n === lv.fit_now && from_save === 0)) return;
+  if (n < 0 || n >= lv.grid.fit_n || (n === lv.fit_now && from_save === 0)) return;
   const old_n = lv.feat_n;
   if (pl !== null) remember_old(lv, pl);
-  const e = lv.fit[n];
+  const e = lv.grid.fit[n];
   lists_fill(lv, e);
   if (pl !== null) fresh_marks_fill(lv, pl);
-  lv.find_slots = e.find_slots;
-  lv.pod_slots = e.pod_slots;
+  lv.find_n = e.find_n;
+  lv.find_x = e.find_x;
+  lv.find_y = e.find_y;
+  lv.find_pearl = e.find_pearl;
+  lv.pod_n = e.pod_n;
+  lv.pod_x = e.pod_x;
+  lv.pod_y = e.pod_y;
   lv.fit_now = n;
   if (pl !== null) carry_over(lv, pl, old_n, from_save === 1 ? 0 : 1);
 }

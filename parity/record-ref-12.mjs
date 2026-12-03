@@ -10,6 +10,7 @@ import { record_loop } from './record-loop-lib.mjs';
 import { readFileSync } from 'node:fs';
 import { save_convert } from '../src/convert/convert.mjs';
 import { set_files_at, cells_of_save } from './set-files-at.mjs';
+import { places_cells } from './set-files.mjs';
 
 const [file, count_arg, rng_arg, out, root] = process.argv.slice(2);
 const count = Number(count_arg);
@@ -18,7 +19,7 @@ const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const p = page_from_save(file);
 const seed = p.run('S.seed');
 const record = save_convert(JSON.parse(readFileSync(file, 'utf8')), Date.UTC(2026, 11, 1)).record;
-const cells = new Set(set_files_at(seed, root, record ? cells_of_save(record) : undefined).places.map((q) => q.cell));
+const cells = new Set(places_cells(set_files_at(seed, root, record ? cells_of_save(record) : undefined).places));
 const phase0 = p.run('S.phase');
 if (phase0 !== 'patch') { console.log(JSON.stringify({ out, presses: 0, not_on_foot: phase0 })); process.exit(3); }
 

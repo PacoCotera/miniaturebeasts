@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { walk_check, walk_press, walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_here, game_set_facing } from '../state/game.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
 import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER } from '../data/codes.mjs';
 import { idle_check, idle_confirm } from './idle.mjs';
@@ -17,7 +18,7 @@ export function level_small(feats) {
   p.rim[0] = 1 << DIR_UP;
   p.rim[3] = 1 << DIR_RIGHT;
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 test('an open step moves the pawn, turns it and says so', () => {
@@ -95,7 +96,7 @@ function level_soft() {
   p.tiles[0] = 19; p.tiles[1] = 20; p.tiles[2] = 21;
   const block = new Uint8Array(22);
   block[19] = 1; block[20] = 1; block[21] = 1;
-  const lv = place_hand_level(p, block);
+  const lv = level_make(p, block);
   lv.veilable.fill(0);
   return lv;
 }

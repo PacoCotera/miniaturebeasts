@@ -19,14 +19,15 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase,
 import { podw_put, podw_set_id, podw_set_buried } from '../state/hold.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 // An open field of 12 x 12 in the realm cell 211, the game standing at (4, 8) facing up.
 function field() {
-  const lv = place_hand_level(place_hand(12, 12), Uint8Array.from([0, 1]));
+  const lv = level_make(place_hand(12, 12), Uint8Array.from([0, 1]));
   const w = world_new({ seed: 1 });
-  world_add(w, 211, lv, 'meadow');
+  world_add(w, 211, lv);
   const g = game_new();
   trip_set_seed(g.trip, 1);
   game_set_cell(g, 211, 211);

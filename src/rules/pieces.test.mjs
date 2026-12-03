@@ -9,10 +9,11 @@ import {
   CHECK_FACE_STONE, CHECK_FACE_MARK,
 } from '../data/codes.mjs';
 import { game_new } from '../state/game.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 
 function field() {
-  return place_hand_level(place_hand(6, 6), Uint8Array.from([0, 1]));
+  return level_make(place_hand(6, 6), Uint8Array.from([0, 1]));
 }
 
 test('the four piece kinds are the stone family, the others are not', () => {

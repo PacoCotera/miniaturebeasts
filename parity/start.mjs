@@ -1,7 +1,8 @@
 // How every core checker starts a game: the way the page does. A start-up fact (the realm's names, the seed of the genomes) is added here once, not in each check-core-*.mjs.
 // The page's start is rules/resume.mjs (names_order and night_names_set before anything is taken up); a replay has no save, so its start is the seed the replay names and the tracked manifest's ranks.
 import { readFileSync } from 'node:fs';
-import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
+import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { creatures_load, creatures_ranks, CREATURES_OK } from '../src/store/creatures.mjs';
@@ -32,15 +33,32 @@ export function recorded_grid(grid) {
   return { ...grid, feats: grid.feats.filter((f) => f.kind === 'b' || f.kind === 's'), strikes: [] };
 }
 
-// The place of a baked file and the walk table: { place, walk, lv, land }. Exits 2 when a baked file is not whole (every checker did).
-// plain: the finds taken out (the step 1b replays were recorded on a plain place).
+// The land the baked place files name (every one of the 15,360 says "meadow"): the word the single-place checkers give the messages.
+export const START_LAND = 'meadow';
+
+// The place record of a baked file, made from the JSON's own grid (taken as the replay wants it, BEFORE it is packed) by the bridge. Exits 2 when
+// the file is not whole (every checker did).
+function place_of_file(file, grid_of) {
+  const rec = json(file);
+  const place = place_new();
+  if (place_view(place_json_bytes({ ...rec, grid: grid_of(rec.grid) }), place) !== PLACE_VIEW_OK) {
+    console.error('a baked file is not whole: ' + file);
+    process.exit(2);
+  }
+  return place;
+}
+
+// The place of a baked file and the walk table: { place, walk, lv }. plain: the finds taken out (the step 1b replays were recorded on a plain
+// place); 'full': every find stays (the stone replays).
 export function start_place(file, plain) {
-  const loaded = baked_place_load(json(file));
   const walk = { blocked: tile_set().blocked };
-  if (loaded.err !== BAKED_OK) { console.error('a baked file is not whole: ' + file); process.exit(2); }
-  const grid = plain === 'full' ? loaded.place.grid : plain ? { ...loaded.place.grid, feats: [] } : recorded_grid(loaded.place.grid);   // 'full': every find stays (the stone replays)
-  const lv = level_make(grid, walk.blocked);
-  return { place: loaded.place, walk, lv, land: loaded.place.type };
+  const place = place_of_file(file, (grid) => (plain === 'full' ? grid : plain ? { ...grid, feats: [] } : recorded_grid(grid)));
+  return { place, walk, lv: level_make(place, walk.blocked) };
+}
+
+// The place of a baked file as the older replays were recorded on it (recorded_grid): the record, for a world's chain.
+export function start_recorded_place(file) {
+  return place_of_file(file, recorded_grid);
 }
 
 // The wild Loikas of the place from the tracked manifest (baked/creatures.json): { cw, everyone }. Exits 2 when it is not whole.
@@ -101,9 +119,7 @@ export function start_world(chain) {
   start_names(realm.realm, realm.realm.seed);
   const w = world_new(realm.realm);
   for (const cell of chain) {
-    const placed = baked_place_load(json(BAKED + 'places/' + place_of[cell] + '.json'));
-    if (placed.err !== BAKED_OK) throw new Error('place ' + cell + ' is not whole');
-    world_add(w, cell, level_make(recorded_grid(placed.place.grid), blocked), placed.place.type);
+    world_add(w, cell, level_make(start_recorded_place(BAKED + 'places/' + place_of[cell] + '.json'), blocked));
   }
   return w;
 }

@@ -1,7 +1,8 @@
 // What the step 9e comparison reads of the rewrite and how it compares the Station's part: the rewrite's stored save decoded in node (store/save, state/restore: the same decode the page's own reload uses) into a
 // game record, the hold's pods and the crates of the Bay in the reference's spelling (parity/crate-whole.mjs), and the Station's part of the shared old save with its real times and the Companion's id left out.
 import { readFileSync } from 'node:fs';
-import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
+import { place_json_bytes } from '../tools/place-pack.mjs';
 import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
@@ -29,9 +30,9 @@ export function world_of_chain() {
   if (realm.err !== REALM_OK) throw new Error('a baked file is not whole');
   const w = world_new(realm.realm);
   for (const name of PLACES) {
-    const placed = baked_place_load(json(ROOT + 'places/' + name + '.json'));
-    if (placed.err !== BAKED_OK) throw new Error('place ' + name + ' is not whole');
-    world_add(w, json(ROOT + 'places/' + name + '.json').cell, level_make(placed.place.grid, walk.blocked), placed.place.type);
+    const place = place_new();
+    if (place_view(place_json_bytes(json(ROOT + 'places/' + name + '.json')), place) !== PLACE_VIEW_OK) throw new Error('place ' + name + ' is not whole');
+    world_add(w, place.cell, level_make(place, walk.blocked));
   }
   return w;
 }

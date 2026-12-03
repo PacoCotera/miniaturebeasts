@@ -20,7 +20,7 @@ import { hold_set_mat } from '../src/state/hold.mjs';
 import { PHASE_PLACE } from '../src/data/expedition.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
-import { json, start_place, start_creatures, start_game, press_named, START_NAMES, start_walk } from './start.mjs';
+import { json, start_place, start_creatures, start_game, press_named, START_NAMES, START_LAND, start_walk } from './start.mjs';
 import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
@@ -32,13 +32,13 @@ const MODELLED = /^(Dusk\. .* ate from your hand|Night\. |.* takes the fruit fro
 
 const [file, ...replays] = process.argv.slice(2);
 const here = (rel) => new URL(rel, import.meta.url).pathname;
-const { place, walk, land } = start_place(file);
+const { place, walk } = start_place(file);
 const { cw, everyone } = start_creatures(place, file);
 
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const lv = level_make(place.grid, walk.blocked);
+  const lv = level_make(place, walk.blocked);
   lv.cw = cw;
   cw.field_n = 0;
   cw.field.length = 0;
@@ -86,7 +86,7 @@ for (const path of replays) {
     const asleep = doc.loikas.filter((id) => night_asleep(g, id)).sort((a, b) => a - b);
     if (eq(s.slept.slice().sort((a, b) => a - b), asleep)) tally.slept += 1; else say('who sleeps', n, s.key, s.slept, asleep);
     // the message box
-    const msg = lines_message(st, land);
+    const msg = lines_message(st, START_LAND);
     if (MODELLED.test(s.msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else say('message', n, s.key, s.msg, msg); }
     else if (msg !== '' && !MODELLED.test(msg)) { tally.message_n += 1; if (msg === s.msg) tally.message += 1; else if (s.msg === '') tally.skipped += 0; else tally.skipped += 1; }
     else if (msg !== '') say('message the reference does not say', n, s.key, s.msg, msg);
@@ -111,7 +111,7 @@ for (const path of replays) {
   });
   if (doc.end) {   // step 7: the walk ends where it began, by the page's own menu: the hold as the reference had it, then what End does with it
     const w = world_new(realm_load(json(here('../baked/realm.json'))).realm);
-    world_add(w, doc.cell, lv, land);
+    world_add(w, doc.cell, lv);
     game_set_out(g, doc.cell, 2);   // the first tier's range
     game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);

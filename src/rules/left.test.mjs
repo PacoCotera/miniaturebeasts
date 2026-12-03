@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts } from './left.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
@@ -18,7 +19,7 @@ function field(w, h, feats, veiled) {
     const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   if (!veiled) lv.veilable.fill(0);
   return lv;
 }

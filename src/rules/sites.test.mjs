@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs';
 import { sites_no_stand, sites_of, sites_reach, sites_field, sites_rim_refuses, sites_walkable } from './sites.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
-import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
+import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
@@ -35,7 +36,7 @@ function make(rows, props, starts) {
       else if (r[x] === 'b') place_hand_piece(p, 0, FEAT_BUSH, p.fit[0].feat_n, x, y);
     }
   });
-  const lv = place_hand_level(p, WALK.blocked);
+  const lv = level_make(p, WALK.blocked);
   const n = (props || []).length;
   const cw = {
     prop_n: n, prop_x: new Uint8Array(n), prop_y: new Uint8Array(n), prop_fam: new Uint8Array(n), prop_hollow: new Uint8Array(n),
@@ -316,11 +317,12 @@ test('walkable: a spare land site must walk to three fifths of the place (the fi
 });
 
 test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) keeps 58 sites, each on ground a Loika reaches, all walkable from each other', () => {
-  const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
-  assert.equal(loaded.err, BAKED_OK);
-  const made = creatures_load(loaded.place, TILES.set, json('../../baked/creatures.json'));
+  const place = place_new();
+  const viewed = place_view(place_json_bytes(json('../../baked/places/g7-45-41.json')), place);
+  assert.equal(viewed, PLACE_VIEW_OK);
+  const made = creatures_load(place, TILES.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
-  const lv = level_make(loaded.place.grid, WALK.blocked);
+  const lv = level_make(place, WALK.blocked);
   lv.cw = made.cw;
   sites_walkable(lv.cw, lv);
   assert.equal(lv.cw.sites.n, 58);

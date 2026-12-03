@@ -13,6 +13,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY } from '../src/data/walk.mjs';
 import { podw_put } from '../src/state/hold.mjs';
 import { HOW_SLAB } from '../src/data/hold.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../src/data/pieces.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
@@ -126,8 +127,14 @@ function set_out_anywhere(g, cell) {
   game_map_been(g, cell);
 }
 
+// Does the place's own layout (fit 0) hold a stone, a dew cup or a piece of the cave on tile (x, y)? (a bush, a slab and a strike mark are not.)
 function front_has_piece(lv, x, y) {
-  return lv.grid.feats.some((f) => f.x === x && f.y === y && f.kind !== 'b' && f.kind !== 's');
+  const fit = lv.grid.fit[0];
+  for (let s = 0; s < fit.feat_n; s++) {
+    const kind = fit.feat_kind[s];
+    if (fit.feat_x[s] === x && fit.feat_y[s] === y && (kind === FEAT_STONE || kind === FEAT_CUP || kind === FEAT_CAVE)) return true;
+  }
+  return false;
 }
 
 function cells_of(list) {

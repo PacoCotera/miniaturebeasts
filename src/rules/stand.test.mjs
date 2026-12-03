@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { stand_on, stand_ground, stand_loika_out, STAND_PIECE, STAND_LOIKA, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put, slab_move, slab_set_left } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { game_cr_add } from '../state/creature.mjs';
@@ -21,7 +22,7 @@ function field() {
   p.tiles[2 * w + 2] = STEP;
   p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, 0, 4, 4)] = UNDER_MAT;
   place_hand_piece(p, 0, FEAT_BUSH, 0, 6, 6);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 test('stand_on: nothing on an empty tile, a bush, the explorer, a pod and a slab each their bit', () => {

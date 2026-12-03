@@ -6,7 +6,8 @@ import { landing_of, landing_entry } from './landing.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -15,7 +16,7 @@ const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 function field() {
   const p = place_hand(8, 8);
   p.clear.fill(1);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 const AT = 7 * 256 + 3;   // a step up lands on the bottom row of an 8 high place: (3, 7)
 

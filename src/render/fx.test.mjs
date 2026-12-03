@@ -6,7 +6,8 @@ import {
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_S, MAT_D } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -20,7 +21,7 @@ const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
   const p = place_hand(w, h);
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 const ART = { glint: { w: 3, h: 3, pixels: Uint16Array.from([FX_NOTHING, 43, FX_NOTHING, 43, 43, 43, FX_NOTHING, 43, FX_NOTHING]) } };
 

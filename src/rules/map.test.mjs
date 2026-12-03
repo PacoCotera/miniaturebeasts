@@ -8,7 +8,8 @@ import { edge_side_open } from './edge.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_MAP } from '../data/expedition.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
@@ -39,7 +40,7 @@ function open_place(w, h) {
   p.clear.fill(1);
   p.comp.fill(1);
   p.comp_side.fill(1);
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 
 // A small realm of the real size: every cell can be stood in, set out from cell 100, range 2.
@@ -194,7 +195,7 @@ test('a cursor on a cell that is no start place (index -1, never made by the gam
 
 test('a step toward the map\'s edge costs nothing, says nothing and changes nothing but the press count and the facing', () => {
   const w = world_new(realm_made());
-  world_add(w, 0, open_place(12, 10), 'meadow');
+  world_add(w, 0, open_place(12, 10));
   const g = game_new();
   g.start_cell = 0;
   set_out(g, 0);
@@ -213,7 +214,7 @@ test('a step toward the map\'s edge costs nothing, says nothing and changes noth
 
 test('a step past the Probe\'s range says the range line, costs nothing and lifts nothing', () => {
   const w = world_new(realm_made());
-  for (const c of [100, 101, 102, 103]) world_add(w, c, open_place(12, 10), 'meadow');
+  for (const c of [100, 101, 102, 103]) world_add(w, c, open_place(12, 10));
   const g = game_new();
   g.start_cell = 100;
   set_out(g, 100);
@@ -231,7 +232,7 @@ test('a step past the Probe\'s range says the range line, costs nothing and lift
 
 test('a step onto land the game does not hold lifts that cell and says it is not aboard, for no light', () => {
   const w = world_new(realm_made());
-  world_add(w, 100, open_place(12, 10), 'meadow');
+  world_add(w, 100, open_place(12, 10));
   const g = game_new();
   g.start_cell = 100;
   set_out(g, 100);
@@ -249,8 +250,8 @@ test('a step across a side that does not open says the cross-steep line, lifts t
   const w = world_new(realm_made());
   const closed = open_place(12, 10);
   closed.grid.tiles.fill(1);                                  // every tile of kind 1 blocks: no side opens
-  world_add(w, 100, closed, 'meadow');
-  world_add(w, 101, open_place(12, 10), 'meadow');
+  world_add(w, 100, closed);
+  world_add(w, 101, open_place(12, 10));
   const g = game_new();
   g.start_cell = 100;
   set_out(g, 100);
@@ -265,7 +266,7 @@ test('a step across a side that does not open says the cross-steep line, lifts t
 
 test('every step clears the last press\'s events and words first', () => {
   const w = world_new(realm_made());
-  for (const c of [100, 101]) world_add(w, c, open_place(12, 10), 'meadow');
+  for (const c of [100, 101]) world_add(w, c, open_place(12, 10));
   const g = game_new();
   g.start_cell = 100;
   set_out(g, 100);

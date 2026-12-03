@@ -18,7 +18,8 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase,
 import { podw_put, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
@@ -50,9 +51,9 @@ test('a sample\'s id is the reference\'s hash(seed, "sample", her id, habit)', {
 function slab_world() {
   const p = place_hand(8, 8);
   p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, 0, 4, 4)] = UNDER_POD;
-  const lv = place_hand_level(p, Uint8Array.from([0, 1]));
+  const lv = level_make(p, Uint8Array.from([0, 1]));
   const w = world_new({ seed: 1 });
-  world_add(w, 211, lv, 'meadow');
+  world_add(w, 211, lv);
   const g = game_new();
   trip_set_seed(g.trip, 1);
   game_set_cell(g, 211, 211);

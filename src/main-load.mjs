@@ -35,7 +35,6 @@ import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
-import { MAP_CELLS } from './data/expedition.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
 import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS,
@@ -281,8 +280,8 @@ export async function load_files(loaded, scene, prog) {
 }
 
 // The land of a seed with no place in it yet: its realm and its manifest (which cell has which place, who lives there), as the rules
-// read them: { fail, set }, the set { err, world, places, ids, dir } from store/set.mjs (null when the load failed). `ids[cell]` is the
-// id of the cell's place, undefined for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
+// read them: { fail, set }, the set { err, world, places, has, dir } from store/set.mjs (null when the load failed). `has[cell]` is 1
+// where the manifest has a place, 0 for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
 export async function set_fetch(loaded, seed) {
   const dir = BAKED + SET_LAND_DIR + seed + '/';
   let got = null;
@@ -296,8 +295,6 @@ export async function set_fetch(loaded, seed) {
   const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, tiles: loaded.set });
   if (set.err !== SET_OK) return { fail: load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, set.err, ''), set: null };
   set.dir = dir;
-  set.ids = new Array(MAP_CELLS).fill(undefined);
-  for (const id of Object.keys(creatures.places)) set.ids[creatures.places[id].cell] = id;
   return { fail: LOAD_FINE, set };
 }
 
@@ -305,8 +302,8 @@ export async function set_fetch(loaded, seed) {
 // first start offers. Returns how the load ended.
 export async function land_first(set, record) {
   const realm = set.world.realm;
-  const cells = land_of_record(record, set.ids);
-  for (let i = 0; i < realm.start_n; i++) if (set.ids[realm.start_cell[i]] !== undefined) cells.push(realm.start_cell[i]);
+  const cells = land_of_record(record, set.has);
+  for (let i = 0; i < realm.start_n; i++) if (set.has[realm.start_cell[i]] === 1) cells.push(realm.start_cell[i]);
   return land_fetch(set, cells);
 }
 
@@ -314,13 +311,13 @@ export async function land_first(set, record) {
 // file that does not come, or is not whole, is a failure the screen names.
 export async function land_fetch(set, cells) {
   const want = land_missing(set.world, cells);
-  let recs = null;
+  let places = null;
   try {
-    recs = await Promise.all(want.map((cell) => platform_fetch_json(set.dir + 'places/' + set.ids[cell] + '.json')));
+    places = await Promise.all(want.map((cell) => platform_fetch(set.dir + 'places/' + cell + '.bin')));
   } catch (e) { return load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message); }
-  for (let i = 0; i < recs.length; i++) {
-    const err = set_add(set, recs[i]);
-    if (err !== SET_OK) return load_failure(LOAD_ERR_WHOLE, LOAD_PART_PLACES, err, 'the place ' + set.what + ' is not whole');
+  for (let i = 0; i < places.length; i++) {
+    const err = set_add(set, places[i]);
+    if (err !== SET_OK) return load_failure(LOAD_ERR_WHOLE, LOAD_PART_PLACES, err, 'the place ' + want[i] + ' is not whole');
   }
   return LOAD_FINE;
 }

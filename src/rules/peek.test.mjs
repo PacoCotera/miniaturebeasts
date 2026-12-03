@@ -5,7 +5,8 @@ import { peek_new, peek_fill } from './peek.mjs';
 import { call_press } from './call.mjs';
 import { game_new, game_set_pos, game_set_bare, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { piece_tuft_load } from '../state/pieces.mjs';
 import { LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_DEW, LOOK_MARK_TUFT } from '../data/look.mjs';
 import { GROUND_MEADOW, HOW_GROUND } from '../data/hold.mjs';
@@ -20,7 +21,7 @@ function field(w, h, feats) {
     if (f.ch !== undefined) p.fit[0].feat_ch[s] = f.ch;
     if (f.full !== undefined) p.fit[0].feat_full[s] = Number(f.full);
   }
-  return place_hand_level(p, blocked);
+  return level_make(p, blocked);
 }
 const marks = (out) => Array.from({ length: out.n }, (_, i) => [out.mark[i], out.x[i], out.y[i]]);
 

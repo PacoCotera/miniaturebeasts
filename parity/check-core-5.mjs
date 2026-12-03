@@ -9,7 +9,7 @@ import { creatures_enter } from '../src/rules/creatures.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL } from '../src/input/keys.mjs';
 import { WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../src/data/walk.mjs';
 import { SLOT_N, TILE_KEY } from '../src/data/creatures.mjs';
-import { json, DIRS, start_place, start_creatures, start_game, press_named, start_walk, recorded_grid } from './start.mjs';
+import { json, DIRS, start_place, start_creatures, start_game, press_named, start_walk } from './start.mjs';
 import { game_cr_go, game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
 
 const RT = { dawn: 0, morning: 1, midday: 2, afternoon: 3, dusk: 4, dusk2: 5, night: 6 };
@@ -25,7 +25,7 @@ const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb
 let failed = 0;
 for (const path of replays) {
   const doc = json(path);
-  const lv = level_make(recorded_grid(place.grid), walk.blocked);
+  const lv = level_make(place, walk.blocked);
   lv.cw = cw;
   cw.field_n = 0;
   cw.field.length = 0;

@@ -13,7 +13,8 @@ import {
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her } from '../state/hold.mjs';
-import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
@@ -30,7 +31,7 @@ function field(w, h, feats) {
     const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   lv.veilable.fill(0);
   return lv;
 }

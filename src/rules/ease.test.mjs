@@ -11,7 +11,8 @@ import { habit_ease } from './habit.mjs';
 import { wind_at } from './wind.mjs';
 import { game_new, game_set_pos, game_set_cell, game_light_spend, game_here, game_set_carry } from '../state/game.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
 import { FAM_TREES, FAM_SWEEPS, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT } from '../data/creatures.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
@@ -25,7 +26,7 @@ const blocked = Uint8Array.from([0, 1]);
 function field(w, h, tiles) {
   const p = place_hand(w, h);
   if (tiles) p.tiles.set(tiles);
-  const lv = place_hand_level(p, blocked);
+  const lv = level_make(p, blocked);
   lv.veilable.fill(1);
   return lv;
 }

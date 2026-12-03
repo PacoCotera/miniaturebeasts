@@ -4,13 +4,13 @@
 // usage: node parity/check-core-2.mjs <baked place json> <replay.json> [more replays]      exit code 1 on the first difference
 import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../src/data/day.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
-import { start_place } from './start.mjs';
+import { start_place, START_LAND } from './start.mjs';
 import { core_open, core_press } from './check-core-lib.mjs';
 
 const PARTS = { dawn: PART_DAWN, morning: PART_MORNING, midday: PART_MIDDAY, afternoon: PART_AFTERNOON, dusk: PART_DUSK, night: PART_NIGHT };
 
 const [file, ...replays] = process.argv.slice(2);
-const { lv, land } = start_place(file);
+const { lv } = start_place(file);
 
 const run = { failed: 0 };
 for (const path of replays) {
@@ -18,7 +18,7 @@ for (const path of replays) {
   const { doc, g, st, tally, skipped, said } = c;
   let since_edge = 0;
   doc.steps.forEach((s, i) => {
-    core_press(c, s, i, land, () => {
+    core_press(c, s, i, START_LAND, () => {
       if (g.spent === s.spent) tally.light += 1; else said('light spent', i, s.key, s.spent, g.spent);
       if (st.part === PARTS[s.part]) tally.part += 1; else said('part of day', i, s.key, s.part, st.part);
       if (st.level === s.level) tally.level += 1; else said('light level', i, s.key, s.level, st.level);
@@ -26,7 +26,7 @@ for (const path of replays) {
     });
     // the message box is compared where the rewrite says something the reference says too (a Call, a pick, a refused step); the reference's own other lines are its teaching and first-sight lines
     // a Call near the place's edge lifts the land next door and says so: the neighbours are step 3's, so that line is not compared
-    const message = lines_message(st, land);
+    const message = lines_message(st, START_LAND);
     // an arrival's own lines (the place's name, "the ring ends on a find") belong to crossing the edge, step 3's, and stand in the box in the press that crossed and the two after it (a note waits two presses);
     // the recording puts the reference back after such a press, with the notes the crossing made (and a map step's ten light, which can make a dusk of its own) still in its box
     if (s.why === 'edge') since_edge = 3;

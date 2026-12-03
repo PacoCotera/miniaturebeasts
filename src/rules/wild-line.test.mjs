@@ -8,7 +8,8 @@ import { game_cr_add, game_cr_go, game_cr_ease_set, game_cr_crowd_set } from '..
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
-import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
 import { EASE_UP, EASE_WATCH, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED } from '../data/ease.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
@@ -20,7 +21,7 @@ const ID = 8;
 const blocked = Uint8Array.from([0, 1]);
 
 function field(w, h) {
-  const lv = place_hand_level(place_hand(w, h), blocked);
+  const lv = level_make(place_hand(w, h), blocked);
   lv.veilable.fill(1);
   return lv;
 }
