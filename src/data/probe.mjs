@@ -13,7 +13,10 @@ export const PROBE_ICON_RIDING = 4;
 export const PROBE_ICON_WORLD = 5;
 export const PROBE_ICONS = 6;
 export const PROBE_ICON_SIZE = 28;
-export const PROBE_ENTRIES = PROBE_ENTRY_ICON + PROBE_ICONS;
+// The paw on a row of "where she keeps" follows the icons: the page's 9 x 9 paw sign at 2x (bark colour).
+export const PROBE_ENTRY_PAW = PROBE_ENTRY_ICON + PROBE_ICONS;
+export const PROBE_PAW_SIZE = 18;
+export const PROBE_ENTRIES = PROBE_ENTRY_PAW + 1;
 
 // The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the
 // rewrite does not play yet: its reach is the realm's).

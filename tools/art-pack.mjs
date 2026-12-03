@@ -171,7 +171,7 @@ function cards_entries() {
 function probe_entries() {
   const r = json('probe-art.json');
   const icons = json('probe-icons.json');
-  return [...PIECE_NAME.flatMap((name) => coloured(r.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name]))];
+  return [...PIECE_NAME.flatMap((name) => coloured(r.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])), pic_of(icons.icons.paw)];
 }
 
 // The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt rules (tall grass, a tree, a boulder, a reed).

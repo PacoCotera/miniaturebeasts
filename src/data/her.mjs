@@ -61,5 +61,6 @@ export const HER_POD_TEXT_X = 46;
 export const HER_KEEP_X = 22;
 export const HER_KEEP_ROW_X = 58;
 export const HER_KEEP_ROW_ROOM = 330;
+export const HER_KEEP_PAW_X = 408;
 export const HER_KEEP_LINE_H = 24;
 export const HER_KEEP_END_Y = 542;

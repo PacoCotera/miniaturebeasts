@@ -47,7 +47,7 @@ export function faces_build(module, loaded, scene, hud, margin) {
   for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
   pods = scene.hold_art.pod_one.map((p) => pod_image(module, p, loaded.art.palette));
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods });
-  herpage_build({ day, margin, her: image(PIECE_HER) }, hud);
+  herpage_build({ day, margin, her: image(PIECE_HER), paw: pod_image(module, art.paw, loaded.art.palette) }, hud);
 }
 
 export function faces_is_open() {
