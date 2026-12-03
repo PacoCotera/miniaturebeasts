@@ -20,7 +20,7 @@ import { end_places, end_hold_empty, end_sleeper, end_branch } from '../state/re
 
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
-import { bay_seal, report_set, evl_new, trip_camp, trip_met_clear } from '../state/bay.mjs';
+import { bay_seal, report_set, trip_camp, trip_met_clear } from '../state/bay.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 
@@ -62,10 +62,6 @@ function walk_tier(g, w) {
 }
 
 const counts = { found: 0, total: 0 };
-
-// The events the world turn at the end of a crate's day makes. The reference makes that turn only when the light itself ends the expedition (its reason 'night'); the End the player presses never does, so a crate
-// sealed here carries none. The night's end is a later step's (DECISIONS.md, step 9a).
-const no_events = evl_new();
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from the reach view at her bed. She wakes there at first light.
 function leave_sleeper(g, w) {
@@ -144,7 +140,7 @@ export function end_run(g, w) {
   } else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
     reach_counts(g, w, counts);
     sleeper_home(g);
-    sealed = bay_seal(g.bay, g.hold, g.trip, n, trip, counts.found, counts.total, no_events);
+    sealed = bay_seal(g.bay, g.hold, g.trip, n, trip, counts.found, counts.total);
     hold_clear(g.hold);
     kind = REP_SEALED;
   }

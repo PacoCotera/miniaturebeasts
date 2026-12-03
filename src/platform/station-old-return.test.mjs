@@ -9,7 +9,7 @@ import { expedition_start, expedition_press } from '../rules/expedition.mjs';
 import { pods_take, pods_at } from '../rules/pods.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
-import { bay_seal, evl_new } from '../state/bay.mjs';
+import { bay_seal } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id } from '../state/hold.mjs';
 import { ACT_CONFIRM, ACT_CALL, EV_POD_RETURNED } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -29,7 +29,7 @@ function at_the_station() {
   const cell = g.cursor;
   hold_pod_put_her(g.hold, 0, GROUND_POND, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, cell, SLAB_NO, cell, 0, GS);
-  bay_seal(g.bay, g.hold, g.trip, 1, 0, 1, 1, evl_new());
+  bay_seal(g.bay, g.hold, g.trip, 1, 0, 1, 1);
   g.hold.pod_n = 0;
   const store = store_new({ 'mb-save-v8': 'LIVE' });
   const ad = station_open(store, 'mbrw-', () => NOW, () => 0.5);
@@ -109,7 +109,7 @@ test('a released mibi\'s pod keeps its line: its name and genome are the adapter
   const pods = game_here(r.g).pod;
   assert.deepEqual([pods.idk[0], pods.ida[0]], [IDK_RETURNED, 31]);
   assert.equal(pods_take(r.g, 0), 1);
-  bay_seal(r.g.bay, r.g.hold, r.g.trip, 2, 0, 1, 1, evl_new());
+  bay_seal(r.g.bay, r.g.hold, r.g.trip, 2, 0, 1, 1);
   r.g.hold.pod_n = 0;
   dock_seat(r.g);
   read_station(r);

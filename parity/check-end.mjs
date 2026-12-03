@@ -6,7 +6,7 @@ import { expedition_status } from '../src/rules/expedition.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { game_new } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
-import { bay_seal, evl_new } from '../src/state/bay.mjs';
+import { bay_seal } from '../src/state/bay.mjs';
 import { crate_of_reference, crate_of_rewrite } from './crate-whole.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { end_lines_preview, end_lines_outcome, end_lines_crate_has, end_lines_crate_name, end_lines_crate_when } from '../src/ui/end-lines.mjs';
@@ -25,7 +25,7 @@ export function bay_fill(g, n) {
     hold_set_mat(g2.hold, 0, k);
     hold_set_mat(g2.hold, 1, 0);
     hold_set_mat(g2.hold, 2, 1);
-    bay_seal(g.bay, g2.hold, g2.trip, k, 0, 0, 0, evl_new());
+    bay_seal(g.bay, g2.hold, g2.trip, k, 0, 0, 0);
   }
   g.exp_n = n + 1;
 }

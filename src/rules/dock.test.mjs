@@ -9,7 +9,7 @@ import { press_action } from './press.mjs';
 import { expedition_press } from './expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { dock_out_new, dock_in_new, dock_set_probe, dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_trips_handed } from '../state/dock.mjs';
-import { bay_seal, evl_new } from '../state/bay.mjs';
+import { bay_seal } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id, hold_set_mat } from '../state/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -35,7 +35,7 @@ function with_crates(n) {
       hold_pod_set_id(g.hold, g.hold.pod_n - 1, SP_LOIKA, IDK_SLAB, 40 + k, p, 40 + k, 0, 1000 + k * 10 + p);
     }
     hold_set_mat(g.hold, MAT_E, 3 + k);
-    bay_seal(g.bay, g.hold, g.trip, k + 1, 0, 2, 5, evl_new());
+    bay_seal(g.bay, g.hold, g.trip, k + 1, 0, 2, 5);
     g.hold.pod_n = 0;
     hold_set_mat(g.hold, MAT_E, 0);
   }

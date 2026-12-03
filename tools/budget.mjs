@@ -31,7 +31,6 @@ import { left_new } from '../src/rules/left.mjs';
 import { pan_new } from '../src/input/pan.mjs';
 import { sound_new } from '../src/sound/sound.mjs';
 import { sites_new } from '../src/state/sites.mjs';
-import { evl_new } from '../src/state/bay.mjs';
 import { dock_out_new, dock_in_new } from '../src/state/dock.mjs';
 import { veil_new } from '../src/render/veil.mjs';
 import { world_new } from '../src/render/world.mjs';
@@ -104,7 +103,6 @@ const records = [
   ['the creatures\' doings', 'rules/creatures.mjs:24', bytes_of(doings_new())],
   ['the left-to-take scans', 'rules/status.mjs:16, call.mjs:15', 2 * bytes_of(left_new())],
   ['the sites of the walk (all, keep)', 'rules/sites.mjs:21-22', 2 * bytes_of(sites_new())],
-  ['the end\'s empty event list', 'rules/end.mjs:89', bytes_of(evl_new())],
   ['the dither disc', 'render/world.mjs:321', bytes_of(cut_new())],
   ['the panview\'s drawing lists', 'render/panview.mjs:12', bytes_of(world_new())],
   ['the peek\'s drawing lists', 'render/placepic.mjs placepic_new (the peek\'s own)', bytes_of(placepic_new().things)],
@@ -136,7 +134,7 @@ for (const s of top.filter((x) => !READ_ONLY(x))) {
 }
 const module_ro = top.filter(READ_ONLY).reduce((sum, s) => sum + s.bytes, 0);
 // What is made in a function that no record above is made by, and the module's own arrays its sizes could not be worked out for: listed, not counted.
-const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'evl_new', 'placepic_new', 'mapland_new', 'mapfile_new',
+const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new',
   'dock_out_new', 'dock_in_new', 'cut_new', 'pan_new', 'front_new', 'doings_new', 'place_new', 'level_new', 'fit_new']);
 const state_fn = (s) => s.file.startsWith('state/') && s.fn.endsWith('_new');
 const SAVE_FN = (s) => s.file === 'store/save/record.mjs';

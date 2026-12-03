@@ -6,7 +6,7 @@ import { dock_set_shield } from '../state/dock.mjs';
 import { strike_dark_set } from '../state/strike.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
-import { bay_seal, evl_new } from '../state/bay.mjs';
+import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
@@ -51,7 +51,7 @@ test('the branch follows what was explored, what is held and how full the Bay is
   hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_SLAB, 1, NO_LOIKA, 0, 0);
   g.hold.pod_loika[0] = 5;
   assert.equal(end_branch(g), END_NIGHT);
-  for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, g.trip, i + 1, 0, 0, 0, evl_new());
+  for (let i = 0; i < 3; i++) bay_seal(g.bay, g.hold, g.trip, i + 1, 0, 0, 0);
   assert.equal(end_branch(g), END_FULL);
 });
 
@@ -121,7 +121,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
 
   const d = started();
   game_set_entered(d.g, 100);
-  for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, d.g.trip, i + 1, 0, 0, 0, evl_new());
+  for (let i = 0; i < 3; i++) bay_seal(d.g.bay, d.g.hold, d.g.trip, i + 1, 0, 0, 0);
   hold_set_mat(d.g.hold, 0, 2);
   end_run(d.g, d.w);
   assert.equal(d.g.report.kind, REP_KEPT);

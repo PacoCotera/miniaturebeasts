@@ -10,11 +10,11 @@ import { station_doc_make } from './station-old-out.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
-import { bay_seal, evl_new, evl_put, trip_set_seed, trip_met_add } from '../state/bay.mjs';
+import { bay_seal, trip_set_seed, trip_met_add } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
 import { IDK_SLAB, IDK_NIGHT, SP_LOIKA, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from '../data/hold.mjs';
-import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
+import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
 import { REFUSE_FULL, NAME_MAX } from '../data/dock.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
@@ -56,10 +56,13 @@ function game_with_crates() {
   g.hold.pod_n = 2;
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 123456789);
   trip_met_add(g.trip, SP_LOIKA);
-  const turned = evl_new();
-  evl_put(turned, WEV_FRUIT, 2, -1, 3);
-  evl_put(turned, WEV_QUIET, 0, -1, 0);
-  bay_seal(g.bay, g.hold, g.trip, 1, 0, 2, 3, turned);
+  const at = bay_seal(g.bay, g.hold, g.trip, 1, 0, 2, 3);
+  // The crate carries the events a converted save gives it: no rule seals any.
+  g.bay.ev_n[at] = 2;
+  g.bay.ev_kind.set([WEV_FRUIT, WEV_QUIET], at * WEV_MAX);
+  g.bay.ev_place.set([2, 0], at * WEV_MAX);
+  g.bay.ev_who.set([-1, -1], at * WEV_MAX);
+  g.bay.ev_amt.set([3, 0], at * WEV_MAX);
   g.hold.pod_n = 0;
   g.hold.sample_n = 0;
   hold_set_mat(g.hold, MAT_E, 4);
@@ -67,7 +70,7 @@ function game_with_crates() {
   hold_set_mat(g.hold, MAT_D, 0);
   hold_set_mat(g.hold, MAT_S, 0);
   hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 17, 1, 17, 0, 55);
-  bay_seal(g.bay, g.hold, g.trip, 2, 1, 1, 3, evl_new());
+  bay_seal(g.bay, g.hold, g.trip, 2, 1, 1, 3);
   g.exp_n = 3;
   return g;
 }

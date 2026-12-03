@@ -17,9 +17,9 @@ import { ST_HAB } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
-import { bay_seal, report_set, evl_new, evl_put, trip_met_add } from './bay.mjs';
+import { bay_seal, report_set, trip_met_add } from './bay.mjs';
 import { SP_LOIKA, IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
-import { WEV_FRUIT, WEV_QUIET } from '../data/cargo.mjs';
+import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
 import { game_count_exp, game_count_moment, game_set_phase } from './game.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -170,7 +170,7 @@ test('fields a played game leaves at 0 read back with their own values: a day, t
   g.held_b[0] = 11;
   g.held_pri[0] = 5;
   g.held_age[0] = 4;
-  bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3, evl_new());
+  bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3);
   g.bay.mat[0] = 4;
   g.bay.mat[1] = 5;
   g.bay.mat[2] = 6;
@@ -195,10 +195,13 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   hold_sample_put(g.hold, 2, 94, 123456789);
   g.trip.turn = 7; g.trip.camps = 1;
   trip_met_add(g.trip, SP_LOIKA);
-  const turned = evl_new();
-  evl_put(turned, WEV_FRUIT, 2, -1, 3);
-  evl_put(turned, WEV_QUIET, 0, -1, 0);
-  bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3, turned);
+  const at = bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3);
+  // The crate carries the events a converted save gives it: no rule seals any.
+  g.bay.ev_n[at] = 2;
+  g.bay.ev_kind.set([WEV_FRUIT, WEV_QUIET], at * WEV_MAX);
+  g.bay.ev_place.set([2, 0], at * WEV_MAX);
+  g.bay.ev_who.set([-1, -1], at * WEV_MAX);
+  g.bay.ev_amt.set([3, 0], at * WEV_MAX);
   report_set(g.report, 2, 1, 1, 2, 0, 1, 0, 4, 0);
   game_count_exp(g);
   game_count_moment(g);
