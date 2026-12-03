@@ -1,10 +1,21 @@
 // Step 11a: the field menu's two icons for its Probe row and its first row (her page), as the reference page's own menuIcon draws them on a canvas that keeps palette numbers; each 28 x 28, the pictures'
 // format of baked/hold-art.json's icons (palette numbers of baked/walk-art.json's palette, 0 where nothing is drawn; the colours are the page's 48 core colours).
 // usage: REF_TREE=<tree> node parity/bake-probe-icons.mjs [out.json]
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { makePage } from './ref-plain.mjs';
 
 const out = process.argv[2] || 'baked/probe-icons.json';
+
+// Palette number 0 is "nothing" in every baked picture, but in the page's palette it is a colour (12, 10, 18): her mini's dark body is drawn with it. It goes to the number that holds the same colour once
+// the creature art has put its colours on the walk art's palette (baked/creature-art.json palette_extra), so the body is kept and not cleared.
+function ink_number() {
+  const walk = JSON.parse(readFileSync(new URL('../baked/walk-art.json', import.meta.url), 'utf8')).palette.slice();
+  for (const e of JSON.parse(readFileSync(new URL('../baked/creature-art.json', import.meta.url), 'utf8')).palette_extra) walk[e.index] = e.colour;
+  const at = walk.findIndex((c, i) => i > 0 && c === walk[0]);
+  if (at < 0) throw new Error('no palette number holds the page\'s colour 0; bake the creature art first');
+  return at;
+}
+const INK = ink_number();
 
 function menu_icon(id) {
   const q = makePage({ console: 'silent', canvas: true });
@@ -13,7 +24,7 @@ function menu_icon(id) {
   const px = q.run('Array.from(scr.px())');
   const w = q.run('scr.width');
   const pixels = [];
-  for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const v = px[y * w + x]; pixels.push(v >= 1 && v < 48 ? v : 0); }
+  for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const v = px[y * w + x]; pixels.push(v === 0 ? INK : v >= 1 && v < 48 ? v : 0); }   // the canvas holds -1 where nothing is drawn
   return { w: 28, h: 28, dx: 0, dy: 0, pixels };
 }
 
