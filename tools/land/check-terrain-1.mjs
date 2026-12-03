@@ -1,0 +1,66 @@
+// The land checker for a seed's place context (docs/land-maker-port.md, rule 7; job rewrite-land-terrain-1): the reference's contextOf(seed) and the functions of its place, ground, shore and streams modules
+// beside land_ctx and the port's, by bits.
+//   ctx       the cell arrays and wide-water arrays of contextOf, its ten noise fields (10,000 tile positions each)
+//   chunk     the five tile-field arrays of 60 cells a seed
+//   stairs    stairsInfo(seed) whole (the way up of every south stair too)
+//   trails    trailsOf whole: the lists, the lists through each cell, the bridge banks
+//   ports     portOff and portTiles on every edge of the realm from both sides, coastEdges at five tiles of every cell and along the four sides
+//   ground    recipeAt, shoreValue and sandWidth on 50,000 seeded tiles (blends, the coast and the shores among them)
+//   streams   flowClasses and streamPieces for every cell, bridgeList
+//   taps      drawStream, fallsSite and layBridge on every call the reference makes building 12 cells; windows compared byte for byte
+// The private copy at LAND_REF has an export line at the end of gen7/place.mjs ({ chunk, tileField, stairsOf, trailsOf, portTiles, portOff, edgeKey, coastEdges, TF }) and four tap lines in gen7/streams.mjs:
+//   if (globalThis.LAND_TAP) globalThis.LAND_TAP('drawStream', t, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, falls, up);   at the head of drawStream
+//   if (globalThis.LAND_TAP) globalThis.LAND_TAP('fallsSite', raised, W, H, ox, oy, portCol, wayups, gx0, gy0);                  at the head of fallsSite
+//   if (globalThis.LAND_TAP) globalThis.LAND_TAP('layBridge', t, W, H, gx0, gy0, br);                                           at the head of layBridge
+//   if (globalThis.LAND_TAP) globalThis.LAND_TAP('bridgeList', S, portOffFn);                                                    at the head of bridgeList (not read: the list is compared whole)
+// usage: LAND_REF=<private copy> node tools/land/check-terrain-1.mjs [--all]
+import { readFileSync } from 'node:fs';
+import { ref_root, seeds_of, run_module } from './ref.mjs';
+import { land_ctx_new, land_ctx } from '../../src/land/ctx.mjs';
+import { open_terrain_ref } from './check-terrain-1-util.mjs';
+import { check_arrays, check_noise, check_chunks, check_stairs, check_trails, check_ports, check_coast } from './check-terrain-1-ctx.mjs';
+import { check_ground } from './check-terrain-1-ground.mjs';
+import { check_pieces, check_bridge_list, tap_build, check_taps, new_stats } from './check-terrain-1-streams.mjs';
+
+const RULES = new URL('../../baked/land-rules/', import.meta.url);
+const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
+
+// The parts of one seed, each a function answering null or a difference.
+function parts(ref, S, C, seed, stats) {
+  return [
+    ['ctx', () => check_arrays(S, C) || check_noise(S, C, seed)],
+    ['chunk', () => check_chunks(ref, S, C, seed)],
+    ['stairs', () => check_stairs(ref, S, C)],
+    ['trails', () => check_trails(ref, S, C)],
+    ['ports', () => check_ports(ref, S, C) || check_coast(ref, S, C)],
+    ['ground', () => check_ground(ref, S, C, seed)],
+    ['streams', () => check_pieces(ref, S, C) || check_bridge_list(ref, S, C)],
+    ['taps', () => check_taps(ref, C, tap_build(ref, S, seed), stats)],
+  ];
+}
+
+async function main() {
+  const ref = await open_terrain_ref();
+  const seeds = seeds_of(process.argv.includes('--all'));
+  const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
+  const stats = new_stats();
+  const results = new Map();
+  for (const seed of seeds) {
+    const S = ref.place.contextOf(seed);
+    land_ctx(seed, C);
+    for (const [name, run] of parts(ref, S, C, seed, stats)) {
+      const d = run();
+      const prev = results.get(name) || new Map();
+      prev.set(seed, d);
+      results.set(name, prev);
+    }
+  }
+  let code = 0;
+  for (const [name, by] of results) code |= await run_module('terrain-1 ' + name, seeds, (seed) => by.get(seed));
+  const whole = (seed) => [...results.values()].map((m) => m.get(seed)).find((d) => d) || null;
+  code |= await run_module('terrain-1', seeds, whole);
+  console.log(`taps replayed: drawStream ${stats.drawStream}, fallsSite ${stats.fallsSite} (${stats.found} found), layBridge ${stats.layBridge} (${stats.laid} tiles laid); reference ${ref_root()}`);
+  process.exit(code);
+}
+
+main();
