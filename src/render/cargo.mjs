@@ -21,6 +21,58 @@ const ORANGE = 39;
 const GOLD = 41;
 const YELLOW = 42;
 
+// The Case's layout, page pixels (450 x 600): each number is the reference's own at the line named
+// (prototypes/exploration/index.html, f901589).
+const TAB_X = 12;         // the Case's tab, faceFrame 6759: 92 wide (the word and its padding), 30 high, on the paper's top edge
+const TAB_Y = 36;
+const TAB_W = 92;
+const TAB_H = 30;
+const PAPER_X = 6;        // the paper page under everything, faceFrame 6761, with a sand strip down its left edge
+const PAPER_Y = 62;
+const PAPER_W = 438;
+const PAPER_H = 496;
+const PAPER_STRIP_Y = 66;
+const PAPER_STRIP_W = 2;
+const PAPER_STRIP_H = 488;
+const CASE_X = 16;        // the Case's two halves share a left edge and a width, drawCargo 7121 and 7126: the lid above, the tray below
+const CASE_W = 418;
+const LID_Y = 72;
+const LID_H = 100;
+const TRAY_Y = 180;
+const TRAY_H = 370;
+const HINGE_Y = 166;      // the two brass hinges between lid and tray, 7127: 40 x 20 with a rust seam 9 px down
+const HINGE_W = 40;
+const HINGE_H = 20;
+const HINGE_SEAM_DY = 9;
+const HINGE_SEAM_H = 2;
+const HINGE_X = [70, 340];
+const BRASS_CORNER = 12;  // the brass corners, 7128, with a 2 x 2 soil rivet 5 px in
+const RIVET_AT = 5;
+const RIVET_SIZE = 2;
+const CLASP_X = 209;      // the clasp at the tray's foot, 7129: 32 x 12 with a 8 x 4 soil slot
+const CLASP_Y = 542;
+const CLASP_W = 32;
+const CLASP_H = 12;
+const SLOT_DX = 12;
+const SLOT_DY = 4;
+const SLOT_W = 8;
+const SLOT_H = 4;
+const CRADLE_POD_DX = 15;   // a pod's picture stands 15 left of and 16 above its cradle's middle, 7132
+const CRADLE_POD_DY = 16;
+const FRUIT_FROM_RIGHT = 30;   // the fruit in its place: 30 in from the hollow's right edge and 6 down, 7134, at 2x
+const FRUIT_DOWN = 6;
+const LABEL_X = 36;       // the label panel under the chosen place, 7152 (and, from End expedition, the tally's, 7140)
+const LABEL_Y = 412;
+const LABEL_W = 378;
+const LABEL_H = 88;
+const STRING_X = 30;      // the label's string, 7150 and 7151: down the left edge to the label's line (432), then right to x 50
+const STRING_LINE_Y = 432;
+const STRING_END_X = 50;
+const MARK_X = 46;        // the label's marker: an 8 x 8 clay square with a 4 x 4 sand square 2 px in, 7152
+const MARK_Y = 428;
+const MARK_SIZE = 8;
+const MARK_IN = 2;
+
 // A rectangle in the page's coordinates, clipped to the view.
 export function fill(view, x, y, w, h, c) {
   for (let j = 0; j < h; j++) {
@@ -156,11 +208,17 @@ function lid_draw(view, hart, cv) {
 
 // The tray, the hinges between it and the lid, the corners, the clasp.
 function tray_draw(view) {
-  half(view, 16, 180, 418, 370);
-  brass(view, 70, 166, 40, 20); fill(view, 70, 175, 40, 2, RUST);
-  brass(view, 340, 166, 40, 20); fill(view, 340, 175, 40, 2, RUST);
-  for (let i = 0; i < 4; i++) { brass(view, CORNER_X[i], CORNER_Y[i], 12, 12); fill(view, CORNER_X[i] + 5, CORNER_Y[i] + 5, 2, 2, SOIL); }
-  brass(view, 209, 542, 32, 12); fill(view, 221, 546, 8, 4, SOIL);
+  half(view, CASE_X, TRAY_Y, CASE_W, TRAY_H);
+  for (const x of HINGE_X) {
+    brass(view, x, HINGE_Y, HINGE_W, HINGE_H);
+    fill(view, x, HINGE_Y + HINGE_SEAM_DY, HINGE_W, HINGE_SEAM_H, RUST);
+  }
+  for (let i = 0; i < 4; i++) {
+    brass(view, CORNER_X[i], CORNER_Y[i], BRASS_CORNER, BRASS_CORNER);
+    fill(view, CORNER_X[i] + RIVET_AT, CORNER_Y[i] + RIVET_AT, RIVET_SIZE, RIVET_SIZE, SOIL);
+  }
+  brass(view, CLASP_X, CLASP_Y, CLASP_W, CLASP_H);
+  fill(view, CLASP_X + SLOT_DX, CLASP_Y + SLOT_DY, SLOT_W, SLOT_H, SOIL);
 }
 
 // A pod's cradle with the pod in it, or the hollow of a supply, a sample or the fruit.
@@ -172,10 +230,12 @@ function cell_draw(view, hart, art, cv, i) {
     cradle(view, cx, cy, cv.r[i]);
     if (cv.what[i] < 0) return;
     const p = hart.pod_two[cv.what[i]];
-    blit_raw(view, cx - 15 + p.dx, cy - 16 + p.dy - BAR_H, p, null);
+    blit_raw(view, cx - CRADLE_POD_DX + p.dx, cy - CRADLE_POD_DY + p.dy - BAR_H, p, null);
   } else if (kind === CELL_SUPPLY || kind === CELL_SAMPLE || kind === CELL_FRUIT) {
     hollow(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i]);
-    if (kind === CELL_FRUIT && cv.carry) blit_double(view, cv.x[i] + cv.w[i] - 30, cv.y[i] + 6, art.fruit, FRUIT_W, FRUIT_H);
+    if (kind === CELL_FRUIT && cv.carry) {
+      blit_double(view, cv.x[i] + cv.w[i] - FRUIT_FROM_RIGHT, cv.y[i] + FRUIT_DOWN, art.fruit, FRUIT_W, FRUIT_H);
+    }
   }
 }
 
@@ -185,13 +245,13 @@ function label_draw(view, cv) {
   const sel = cv.sel;
   if (!cv.end) {
     // the label of the chosen place, tied to it by its string
-    if (cv.kind[sel] !== CELL_CRATE) string(view, 30, cv.y[sel] + (cv.h[sel] >> 1), 30, 432, SOIL);
-    string(view, 30, 432, 50, 432, SOIL);
+    if (cv.kind[sel] !== CELL_CRATE) string(view, STRING_X, cv.y[sel] + (cv.h[sel] >> 1), STRING_X, STRING_LINE_Y, SOIL);
+    string(view, STRING_X, STRING_LINE_Y, STRING_END_X, STRING_LINE_Y, SOIL);
   }
-  panel(view, 36, 412, 378, 88, BONE, CLAY);
+  panel(view, LABEL_X, LABEL_Y, LABEL_W, LABEL_H, BONE, CLAY);
   if (!cv.end) {
-    fill(view, 46, 428, 8, 8, CLAY);
-    fill(view, 48, 430, 4, 4, SAND);
+    fill(view, MARK_X, MARK_Y, MARK_SIZE, MARK_SIZE, CLAY);
+    fill(view, MARK_X + MARK_IN, MARK_Y + MARK_IN, MARK_SIZE - 2 * MARK_IN, MARK_SIZE - 2 * MARK_IN, SAND);
   }
 }
 
@@ -199,10 +259,10 @@ function label_draw(view, cv) {
 // hand. hart: the pods' pictures; art: the fruit's.
 export function cargo_draw(view, hart, art, cv) {
   fill(view, 0, BAR_H, VIEW_W, VIEW_H, INK);
-  panel(view, 12, 36, 92, 30, PAPER, -1);   // the Case's tab (its word is the screen's)
-  panel(view, 6, 62, 438, 496, PAPER, -1);
-  fill(view, 6, 66, 2, 488, SAND);
-  half(view, 16, 72, 418, 100);   // the lid: the crates sealed for home
+  panel(view, TAB_X, TAB_Y, TAB_W, TAB_H, PAPER, -1);   // the Case's tab (its word is the screen's)
+  panel(view, PAPER_X, PAPER_Y, PAPER_W, PAPER_H, PAPER, -1);
+  fill(view, PAPER_X, PAPER_STRIP_Y, PAPER_STRIP_W, PAPER_STRIP_H, SAND);
+  half(view, CASE_X, LID_Y, CASE_W, LID_H);   // the lid: the crates sealed for home
   lid_draw(view, hart, cv);
   tray_draw(view);
   for (let i = 0; i < cv.n; i++) cell_draw(view, hart, art, cv, i);

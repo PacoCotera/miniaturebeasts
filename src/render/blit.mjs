@@ -56,7 +56,8 @@ export function spr_of(set, kind) {
   }
   if (known[kind] === undefined) {
     known[kind] = {
-      rle: set.sprite_atlas, at: set.sprite_at[kind], w: set.sprite_w[kind], h: set.sprite_h[kind], ax: set.sprite_ax[kind], ay: set.sprite_ay[kind]
+      rle: set.sprite_atlas, at: set.sprite_at[kind], w: set.sprite_w[kind], h: set.sprite_h[kind],
+      ax: set.sprite_ax[kind], ay: set.sprite_ay[kind]
     };
   }
   return known[kind];
