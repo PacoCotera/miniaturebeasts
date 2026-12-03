@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { env, made_ir } from './ir-fixture.test.mjs';
 import { land_ir_words } from './ir-words.mjs';
 
-const KEYS = ['origin', 'seed', 'id', 'w', 'h', 'type', 'names', 'tileset', 'mirror', 'mood', 'terrain', 'props', 'decals', 'canopy', 'hearts',
-  'clues', 'finds', 'landmarks', 'openings', 'spawns', 'wayups', 'reedbanks', 'tone', 'inner', 'ground', 'signs', 'traces', 'strikes', 'pieces',
-  'shelter', 'stamps', 'soft', 'falls', 'land'];
+const KEYS = ['origin', 'seed', 'id', 'w', 'h', 'type', 'names', 'tileset', 'mirror', 'mood', 'terrain', 'props', 'decals', 'canopy',
+  'hearts', 'clues', 'finds', 'landmarks', 'openings', 'spawns', 'wayups', 'reedbanks', 'tone', 'inner', 'ground', 'signs', 'traces',
+  'strikes', 'pieces', 'shelter', 'stamps', 'soft', 'falls', 'land'];
 
 test('a land cell is the reference object: its keys, words for kinds and families, whole-cell arrays', () => {
   const E = env();
@@ -41,7 +41,8 @@ test('a wide-water cell has the keys of the reference seaIR: no top, land or ban
   const E = env();
   const ir = land_ir_words(made_ir(E.sea[0], E.sea[1]));
   for (const k of ['top', 'land', 'banks']) assert.ok(!(k in ir), 'no ' + k);
-  assert.deepEqual([ir.props, ir.decals, ir.finds, ir.openings, ir.spawns, ir.wayups, ir.reedbanks, ir.falls], [[], [], [], [], [], [], [], []]);
+  const lists = [ir.props, ir.decals, ir.finds, ir.openings, ir.spawns, ir.wayups, ir.reedbanks, ir.falls];
+  assert.deepEqual(lists, [[], [], [], [], [], [], [], []]);
   assert.equal(ir.soft, null);
   assert.equal(ir.inner, null);
   assert.equal(ir.ground, null);

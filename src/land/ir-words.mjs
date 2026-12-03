@@ -61,8 +61,8 @@ function land_keys(ir, O) {
 export function land_ir_words(O) {
   const hold = O.sea === 1 ? sea_hold() : ir_hold_words(O.S);
   const ir = {
-    origin: { x: O.x0, y: O.y0 }, seed: O.seed, id: `g7-${O.X}-${O.Y}`, w: O.w, h: O.h, type: IR_TYPE, names: hold.names, tileset: IR_TILESET,
-    mirror: false, mood: '', terrain: copy_bytes(O.terrain, O.w * O.h),
+    origin: { x: O.x0, y: O.y0 }, seed: O.seed, id: `g7-${O.X}-${O.Y}`, w: O.w, h: O.h, type: IR_TYPE, names: hold.names,
+    tileset: IR_TILESET, mirror: false, mood: '', terrain: copy_bytes(O.terrain, O.w * O.h),
   };
   land_keys(ir, O);
   Object.assign(ir, {

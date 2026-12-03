@@ -25,7 +25,7 @@ test('some cell of the region has raised land, so the grid is not always empty',
   assert.equal(found, 1);
 });
 
-test('the coast band is water within COAST_REACH tiles of the border: the cell at the edge of the world is in it, a middle one is not', () => {
+test('the coast band lies within COAST_REACH tiles of the border: the edge cell is in it, a middle one is not', () => {
   const E = env();
   assert.equal(land_coast_water(E.C, 0, 0, 0, 0), 1);
   assert.equal(land_coast_water(E.C, E.land[0], E.land[1], 12, 14), 0);

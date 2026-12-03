@@ -4,8 +4,8 @@ import { env, made_ir } from './ir-fixture.test.mjs';
 import { ir_hold_words } from './ir-words-hold.mjs';
 import { land_ir_words } from './ir-words.mjs';
 
-const HOLD_KEYS = ['inner', 'names', 'openings', 'finds', 'spawns', 'landmarks', 'signs', 'traces', 'strikes', 'pieces', 'shelter', 'stamps',
-  'soft', 'ground'];
+const HOLD_KEYS = ['inner', 'names', 'openings', 'finds', 'spawns', 'landmarks', 'signs', 'traces', 'strikes', 'pieces', 'shelter',
+  'stamps', 'soft', 'ground'];
 
 test('the hold of a land cell has every key, a name in words, ways in as sides, finds as kinds', () => {
   const E = env();

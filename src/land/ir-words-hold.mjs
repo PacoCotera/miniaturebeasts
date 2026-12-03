@@ -131,7 +131,9 @@ function marks_words(F) {
   const traces = [];
   for (let i = 0; i < F.ntrace; i++) traces.push({ kind: TRACE_WORDS[F.tr_kind[i]], x: F.tr_x[i], y: F.tr_y[i] });
   const strikes = [];
-  for (let i = 0; i < F.nstrike; i++) strikes.push({ x: F.st_x[i], y: F.st_y[i], age: F.st_age[i], glass: F.st_glass[i] === 1, read: false });
+  for (let i = 0; i < F.nstrike; i++) {
+    strikes.push({ x: F.st_x[i], y: F.st_y[i], age: F.st_age[i], glass: F.st_glass[i] === 1, read: false });
+  }
   return { traces, strikes };
 }
 

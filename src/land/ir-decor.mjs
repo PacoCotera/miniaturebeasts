@@ -6,7 +6,8 @@
 //                                       rank (the place of each word in the alphabet)
 //   ir_lists_new()                      the IR's lists, made once: props, decals and their unsorted twins, the reed banks and the work
 //                                       lists the decor fills
-//   ir_decor_place(D, I, rect)          the decor of the tiles of rect { x0, y0, w, h } (world tiles) into I: props and decals unsorted (pre),
+//   ir_decor_place(D, I, rect)          the decor of the tiles of rect { x0, y0, w, h } (world tiles) into I: props and decals
+//                                       unsorted (pre),
 //                                       the reed banks in place, the reed clumps appended to the props
 //   ir_prop_add(I, kind, x, y)          one prop at the pixel (x, y), its tile, family and cluster in I.at (a set piece's wall too)
 //   ir_sort(I, K)                       sorts pre into props and decals, stable
@@ -56,7 +57,8 @@ export function ir_lists_new() {
   const pre = props_new(IR_PROP_CAP);
   const dpre = decals_new(IR_DECAL_CAP);
   return {
-    at: { tx: 0, ty: 0, fam: 0, cluster: 0 }, pre, props: props_new(IR_PROP_CAP), dpre, decals: decals_new(IR_DECAL_CAP), reeds: ir_rects_new(IR_REED_CAP),
+    at: { tx: 0, ty: 0, fam: 0, cluster: 0 }, pre, props: props_new(IR_PROP_CAP), dpre, decals: decals_new(IR_DECAL_CAP),
+    reeds: ir_rects_new(IR_REED_CAP),
     wprops: props_list(PROP_CAP), wdecals: decals_list(IR_DECAL_CAP), wbanks: banks_list(IR_REED_CAP), wclumps: clumps_list(IR_CLUMP_CAP),
     idx: new Int32Array(IR_DECAL_CAP), tmp: new Int32Array(IR_DECAL_CAP), pkey: { y: pre.y, x: pre.x, kind: pre.kind, rank: null },
     dkey: { y: dpre.y, x: dpre.x, kind: dpre.kind, rank: null },
