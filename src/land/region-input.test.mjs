@@ -24,6 +24,21 @@ test('every south stair of every region is listed by the cell it stands on and i
   assert.equal(st.port, port_offset(W.realm.seed, 0, 0, 2 * G.cross_c[first] + 1));
 });
 
+test('stairs past the cap are not listed: they are counted in over, and nothing is written past the table', () => {
+  const X = inputs_new(RULE);
+  const regions = [];
+  for (let i = 0; i < 25; i++) {
+    regions.push({ ax: i % 5, ay: (i / 5) | 0, ncross: 320, cross_side: new Uint8Array(320).fill(1), cross_c: Int32Array.from({ length: 320 }, (_, c) => c) });
+  }
+  stairs_attach(X, regions, 7);
+  assert.equal(X.nstairs, STAIRS_CAP);
+  assert.equal(X.over, 25 * 320 - STAIRS_CAP);
+  assert.equal(X.stairs.length, STAIRS_CAP);
+  stairs_attach(X, regions.map((G, i) => (i === 0 ? G : { ...G, ncross: 0 })), 7);
+  assert.equal(X.over, 0);
+  assert.equal(X.nstairs, 320);
+});
+
 test('stairs attach again to the same list', () => {
   const W = seed_world();
   const X = inputs_new(RULE);

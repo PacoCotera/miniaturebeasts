@@ -16,7 +16,7 @@ export function inputs_new(rule) {
   const stairs = [];
   for (let i = 0; i < STAIRS_CAP; i++) stairs.push({ X: 0, Y: 0, port: 0 });
   return {
-    rule, nstairs: 0, stairs, L: land_levels_new(4000),
+    rule, nstairs: 0, over: 0, stairs, L: land_levels_new(4000),
     fi: {
       RW, RH, level: new Uint8Array(NR), ford: new Uint8Array(NR), land: new Uint8Array(NR), stair: new Uint8Array(NR),
       walk: new Uint8Array(NR), comp: new Uint8Array(NR),
@@ -31,13 +31,20 @@ export function inputs_new(rule) {
   };
 }
 
-// attachStairs: every south stair of every region, by the cell it stands on and its port.
+// attachStairs: every south stair of every region, by the cell it stands on and its port. A region has at most MW * MH south stairs, so
+// no bound under 25 * 320 holds for the whole realm (the 48 seeds make at most a few hundred): at STAIRS_CAP the stair is not
+// listed and X.over counts it; land_realm7 answers the refusal as a code.
 export function stairs_attach(X, regions, seed) {
   X.nstairs = 0;
+  X.over = 0;
   for (let i = 0; i < ATLAS * ATLAS; i++) {
     const G = regions[i];
     for (let j = 0; j < G.ncross; j++) {
       if (G.cross_side[j] !== CROSS_SOUTH) continue;
+      if (X.nstairs >= STAIRS_CAP) {
+        X.over++;
+        continue;
+      }
       const st = X.stairs[X.nstairs++];
       const c = G.cross_c[j];
       st.X = G.ax * MW + (c % MW);

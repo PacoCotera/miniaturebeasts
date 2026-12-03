@@ -24,6 +24,8 @@ import { pieces_new, pieces_run } from './region-pieces.mjs';
 
 export const ROUNDS = 64;
 const BRIDGES_CAP = 16;
+export const WHOLE_OK = 0;
+export const WHOLE_ERR_STAIRS = 1;
 
 export function land_realm7_new(rule) {
   const regions = [];
@@ -33,7 +35,7 @@ export function land_realm7_new(rule) {
     realm: land_realm_new(), regions, sc: [land_region_new(), land_region_new()], rounds: 0, tries: new Uint8Array(SLOT_COUNT),
     prev: { valid: false, tries: new Uint8Array(SLOT_COUNT), land: new Uint8Array(NRN), level: new Uint8Array(NRN),
     ford: new Uint8Array(NRN), wkind: new Uint8Array(NRN) },
-    X: inputs_new(rule), P: pieces_new(), F: null, R: null, br_river: new Int32Array(BRIDGES_CAP), start_branches: 0,
+    err: WHOLE_OK, X: inputs_new(rule), P: pieces_new(), F: null, R: null, br_river: new Int32Array(BRIDGES_CAP), start_branches: 0,
   };
 }
 
@@ -131,8 +133,15 @@ function make_trails(W) {
 
 // The stairs of the regions that stayed, then the features, the trails and the piece pass: everything after the coast. W.realm and
 // W.regions are as the coast left them.
+// W.err is WHOLE_OK, or the first cap the maker's fixed tables could not hold: the realm is then not whole and the caller makes none of
+// it (a code, never a throw).
 export function land_realm7_trails(seed, W) {
+  W.err = WHOLE_OK;
   stairs_attach(W.X, W.regions, seed);
+  if (W.X.over > 0) {
+    W.err = WHOLE_ERR_STAIRS;
+    return W;
+  }
   make_trails(W);
   return W;
 }

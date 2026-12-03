@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS } from './realm-whole.mjs';
+import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS, WHOLE_OK, WHOLE_ERR_STAIRS } from './realm-whole.mjs';
 import { seed_world, RULE } from './region-fixture.test.mjs';
 import { LK_START, LK_BRIDGE } from './roads-k.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
@@ -14,6 +14,20 @@ test('the realm of the first seed: one round, every region passes, counts of the
   assert.equal(W.realm.n_dests, W.R.nd);
   assert.equal(W.realm.n_trails, W.R.nlists);
   assert.equal(W.realm.seed, SET_SEEDS[0]);
+});
+
+test('a realm whose stairs pass the table answers WHOLE_ERR_STAIRS and lays no trails', () => {
+  const W = land_realm7_new(RULE);
+  land_realm7(SET_SEEDS[0], W);
+  assert.equal(W.err, WHOLE_OK);
+  for (const G of W.regions) {
+    G.ncross = 320;
+    G.cross_side.fill(1, 0, 320);
+  }
+  const lists = W.R.nlists;
+  land_realm7_trails(SET_SEEDS[0], W);
+  assert.equal(W.err, WHOLE_ERR_STAIRS);
+  assert.equal(W.R.nlists, lists);
 });
 
 test('the trails end with the start branches, one list each, of the kind start', () => {

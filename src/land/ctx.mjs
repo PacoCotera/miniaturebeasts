@@ -18,7 +18,7 @@
 //   sh_* the shore's tables (shore.mjs), st_* the stairs and ce_* the coast edges (ctx-ways.mjs), tr_* the trails and bridges
 //   (ctx-trails.mjs), sp_*, fc_*, bl_* the streams (streams.mjs)
 import { NR, RW, RH } from './realm-k.mjs';
-import { land_realm7_new, land_realm7 } from './realm-whole.mjs';
+import { land_realm7_new, land_realm7, WHOLE_OK } from './realm-whole.mjs';
 import { land_lv_new, land_lv_set } from './levels-cell.mjs';
 import { land_tile_new, land_tile_seed } from './levels-field-tile.mjs';
 import { simplex_field } from './simplex.mjs';
@@ -143,6 +143,10 @@ function noise_fields(C, seed) {
 
 export function land_ctx(seed, C) {
   land_realm7(seed, C.W);
+  if (C.W.err !== WHOLE_OK) {
+    C.seed = -1;
+    return C;
+  }
   C.seed = seed;
   cell_values(C);
   wide_cells(C);
