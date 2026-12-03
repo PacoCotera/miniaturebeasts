@@ -26,8 +26,8 @@ function teach_fill(out, g) {
   out.msg_a = out.wild;
 }
 
-// The goal line (the reference's goalLine on the first walk, which lasts until a pod is home: the Station's dock, a later step, so here the whole of every walk): the Case holds a pod, or the Loika he
-// follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id). The reference's own-pod, her-pod-in-sight and last-seen forms are later steps'.
+// The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with no first-walk limit): the Case holds a pod, or the Loika he
+// follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id). The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
 export function goal_fill(out, g) {
   out.goal = g.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   out.goal_id = 0;

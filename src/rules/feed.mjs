@@ -1,6 +1,6 @@
 // Feeding a wild Loika from the hand (the reference's nameSeen, herFruitAction and offer). A Loika in sight of the explorer is named at first sight; with fruit in the hand and a named Loika in front of him at ease,
 // the check button reads "Offer fruit": she takes it from his hand, stands eating for two actions, and is fed for the day (tonight she sleeps in her pod: rules/night.mjs).
-// Writes only through state/. Not here, later steps': her ease and hearing (a heard step raises it, and the check button then offers fruit that she takes once she is at ease again), her habits, and "Keep still" in front of her.
+// Writes only through state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here. The reference's "Keep still" in front of her (a hold) is not made: with no offer the button is no act.
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
@@ -23,7 +23,7 @@ export function feed_name_sight(g, realm) {
   }
 }
 
-// The check button in front of the Loika at place `i` of the list: with fruit in the hand and nothing fed her today, "Offer fruit". Fed already, or no fruit: the reference's "Keep still", a hold (a later step's), is here no act.
+// The check button in front of the Loika at place `i` of the list: with fruit in the hand and nothing fed her today, "Offer fruit". Fed already, or no fruit: the reference's "Keep still" (a hold) is not made, so the button is no act.
 export function feed_check(g, i) {
   const pl = game_here(g);
   if (!g.carry) return CHECK_NONE;

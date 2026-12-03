@@ -121,7 +121,7 @@ export function stones_near(g, lv, out) {
 }
 
 // The end of an action in a place (the reference's advance :3389): a warm stone within 3 tiles of him whose tile he has seen, with no storm charge, has had its ring seen this turn; the ring stops blinking
-// (the look job reads wseen). Called once an action with the place's level; the call is not made yet (rules/day.mjs day_spend, after weather_act, is where the reference's advance has it, see the report).
+// (render/pieces.mjs reads wseen). Called once an action with the place's level, from rules/press.mjs after the creatures.
 export function stones_act(g, lv) {
   const p = game_here(g).piece;
   if (lv.ground === GROUND_CAVE) return;

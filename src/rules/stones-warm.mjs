@@ -2,7 +2,7 @@
 // out. The reference chooses at the set-out only (and for a save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next set-out chooses anew.
 // It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the
 // places (piece_warm_add, piece_warm_clear) and a stone's warmed turn (piece_set_ws). The reference's "not entered on the last expedition" is not read: the rewrite keeps no list of the places entered on the
-// last expedition (g.place[].entered is for all of them), so every place of the reach is a candidate (see the report).
+// last expedition (g.place[].entered is for all of them), so every place of the reach is a candidate.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';

@@ -46,7 +46,7 @@ export function cups_left(g, lv, slot) {
   return cup_full(lv, game_here(g).piece, slot) ? 1 : 0;
 }
 
-// The world turns (rules/turn.mjs turn_pass): when the storm marked the cell he stands in, its cups are full again (:4059). The places he is not in are not held, so their cups are not reached (see the report).
+// The world turns (rules/turn.mjs turn_pass): when the storm marked the cell he stands in, its cups are full again (:4059). The places he is not in are not held, so their cups are not reached.
 export function cups_turn(g, lv) {
   if (g.slot < 0 || g.weather.marks[g.slot] === 0) return;
   const p = game_here(g).piece;
@@ -55,7 +55,7 @@ export function cups_turn(g, lv) {
   }
 }
 
-// Under the fog bank the cups of the place he stands in that were emptied three actions ago or more fill again (:3366). One call after each action of the place; the weather job's call site is not made yet.
+// Under the fog bank the cups of the place he stands in that were emptied three actions ago or more fill again (:3366). One call after each action of the place (rules/press.mjs, never in a cave).
 export function cups_fog(g, lv) {
   if (g.slot < 0 || weather_in_bank(g.weather, g.acts, g.slot) === 0) return;
   const p = game_here(g).piece;

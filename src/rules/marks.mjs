@@ -32,7 +32,7 @@ function marks_gain(g, lv, slot) {
   return gain > 0 ? gain : 0;
 }
 
-// What the read would add, for the label's context (status check_a): 0 for a mark that is nothing to act on. rules/status.mjs sets check_a from idle_way only, so the context is not yet fed (see the report).
+// 1 when a read of the mark would add something, else 0 (read by rules/peek.mjs for the look word). Not the amount: rules/status.mjs sets check_a from idle_way only, so the label's "+N Data" form is not fed from here.
 export function marks_check_a(g, lv, slot) {
   return marks_live(g, lv, slot) ? marks_gain(g, lv, slot) : 0;
 }
@@ -71,7 +71,7 @@ export function marks_left(g, lv, slot) {
 }
 
 // Is tile (x, y) on the walk view's screen (the reference's onScreen: the whole tile inside the view)? The view follows him to where it keeps him in sight; the rewrite's camera rests live in main.mjs (render),
-// which the rules cannot read, so this is the view centred on his tile and kept inside the picture (see the report).
+// which the rules cannot read, so this is the view centred on his tile and kept inside the picture: it can differ from the camera's rest.
 function marks_on_screen(g, lv, x, y) {
   const pic_w = (lv.grid.w + 2 * APRON) * TILE;
   const pic_h = (lv.grid.h + 2 * APRON) * TILE;

@@ -1,8 +1,8 @@
 // The check button when nothing stands in front (the reference's idleAct and nextThing, index.html f901589): "Keep still" spends one wait; "Face the pod", "Turn <way>" and "Way back: <way>" turn him toward a thing
 // and spend nothing. The word names what the press does: facing nothing it never just says "Wait". What he turns toward, in the reference's order: the nearest pod in view while the Case holds none, the Call's lead
 // (rules/idle-lead.mjs), the way back to the start when he is away from it. A turn toward what he already faces changes nothing, so the check button keeps still instead.
-// Writes only through state/. Not here, waiting for their things: "Face the stone" (a stone the storm charged), "Face the strike mark" and "Face the beat" with the first walk's "Turn" toward a buried pod;
-// "Keep still" when a creature near has noticed him (her ease and hearing; the rewrite's Loikas never notice, so a Loika in sight does not change the word here, as it does not in the reference until she has).
+// Writes only through state/. "Face the stone", "Face the strike mark" and "Face the beat" are here (target_stone_mark, rules/idle-beat.mjs).
+// Not here: "Keep still" when a creature near has noticed him. The rewrite's Loikas never notice (no ease or hearing), so a Loika in sight does not change the word, as it does not in the reference until she has.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_FACE_BEAT, CHECK_TURN, CHECK_WAY_BACK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
@@ -109,18 +109,18 @@ function target_next(g, w, lv) {
   }
 }
 
-// Whether the tile in front has nothing of its own to say: no set piece the rewrite does not hold yet (a stone, a cup, a mark: each has its own words), and not ground with a word of its own. Past the place's
+// Whether the tile in front has nothing of its own to say: no stone, cup or cave piece on it (each has its own words), and not ground with a word of its own. A strike mark does not count: its words (rules/marks.mjs) are asked first, and a faded or read one is plain. Past the place's
 // edge there is no tile: where the place next door has that tile lifted the word is the idle one (the reference's occupant says "out"); under the veil it is the reference's "Veiled · Call to see", or nothing
 // where the step crosses, which is the bottom line's to say (not built here: the check button says nothing there, as before).
 function front_plain(g, lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(g, lv, x, y);
-  if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (a strike mark leaves the ground plain until its own words are in)
+  if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (marks: 0 leaves a strike mark out, see above)
   const t = grid.tiles[y * grid.w + x];
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
 }
 
-// The reference's occupant 'tile' for ground that needs a partner: mud and scree a rambler, an earth bank a digger. No partner is along in the rewrite yet, so each says what it lacks.
+// The reference's occupant 'tile' for ground that needs a partner: mud and scree a rambler, an earth bank a digger. No partner walks along in the rewrite (left out, docs/differences.md), so each says what it lacks.
 function soft_check(lv, fx, fy) {
   const grid = lv.grid;
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
