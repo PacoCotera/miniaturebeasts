@@ -20,7 +20,7 @@ const probe_rec = probe_new();
 const her_rec = her_record_new();
 let pods = [];   // the pod shells' pictures as images, { dsc, dx, dy } each
 
-// What the two screens are made of: the pictures of baked/probe-art.json (the sign tiles, her cut, the parts of the day, the ground, the free places) and the field menu's two icons, which join the hold's art
+// What the two screens are made of: the pictures of baked/probe-art.json (the sign tiles, her cut, the parts of the day, the ground, the free places) and the field menu's three icons, which join the hold's art
 // (scene.hold_art) where the menu reads them. Throws with the part's name when a file is not whole.
 export async function faces_load(loaded, scene) {
   const art = probeart_load(await platform_fetch_json(BAKED + 'probe-art.json'));
@@ -30,6 +30,7 @@ export async function faces_load(loaded, scene) {
   if (icons.err !== PROBEICONS_OK) throw new Error('the Probe icons are not whole (code ' + icons.err + ')');
   scene.hold_art.icon_probe = icons.probe;
   scene.hold_art.icon_her = icons.her;
+  scene.hold_art.icon_map = icons.map;
 }
 
 // A picture of palette numbers (0 where nothing is drawn) as an image in the module: { dsc, dx, dy }.

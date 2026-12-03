@@ -104,9 +104,9 @@ function row_words(row) {
   return row === ROW_PROBE ? WORD_PROBE : WORD_CASE_TITLE;
 }
 
-// The Map row has no icon yet: its slot stays empty until the art desk paints one (null: nothing is drawn in the icon's column).
+// The picture in a row's icon column.
 function row_icon(hart, row) {
-  if (row === ROW_MAP) return null;
+  if (row === ROW_MAP) return hart.icon_map;
   if (row === ROW_END) return hart.icon_send;
   if (row === ROW_HER) return hart.icon_her;
   if (row === ROW_LOG) return hart.icon_log;

@@ -35,7 +35,6 @@ export function menu_draw(view, n, sel, x, y, w, icons) {
   }
   for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
     const p = icons[i];
-    if (p === null) continue;
     const icon_y = y + 10 + i * MENU_ROW_H + ((MENU_ROW_H - 28) >> 1);
     blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, x + 24, icon_y, p.pixels, 0, p.w, p.h, false, null);
   }
