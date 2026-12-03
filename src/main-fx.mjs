@@ -14,7 +14,7 @@ import { MAT_COUNT } from './data/hold.mjs';
 import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
 import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
-import { nametag_build, nametag_show } from './ui/nametag.mjs';
+import { nametag_show } from './ui/nametag.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
@@ -35,7 +35,6 @@ const tag_in = tag_in_new();   // what the wild one's name tag is asked from, fi
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
-  nametag_build(screen_root());
   counters_reset();
   platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
 }
@@ -84,19 +83,19 @@ export function fx_over(view, cam, art, now) {
   fx_draw(view, cam, fxs.fx, art, now);
 }
 
-// The counters and the chips for the screen as it stands: world 1 when the field's view is the place alone.
+// The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
 export function fx_screen(g, cam, now, motion, world, status, scene, art) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
   plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
-  floats_show(fxs.fx, cam, now, motion, world);
+  floats_show(fxs.fx, cam, now, motion, world === 1 ? 1 : 0);
   tag_in.sc = scene;
   tag_in.art = art;
   tag_in.cam = cam;
-  tag_in.self = world === 1 ? creature_of(g, status.her) : -1;
+  tag_in.self = world !== 0 ? creature_of(g, status.her) : -1;
   tag_in.now = now;
   tag_in.motion = motion;
   message_rect(tag_in.msg);
-  nametag_show(tag_in, status.names, status.her, world);
+  nametag_show(tag_in, status.names, status.her, world !== 0 ? 1 : 0);
 }
 
 // Her place in the creature list of the place the game stands in, or -1.

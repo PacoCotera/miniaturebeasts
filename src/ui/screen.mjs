@@ -15,6 +15,7 @@ import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day str
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
 import { plates_build } from './plates.mjs';
+import { nametag_build } from './nametag.mjs';
 import { cond_line_show, cond_line_hide, cond_line_sep } from './cond-line.mjs';
 import {
   COL_INK, COL_NIGHT, COL_BONE, COL_AMBER, bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL,
@@ -90,6 +91,7 @@ export function screen_build(image, hud, day) {
   ui.view = lv.image_create(ui.screen);
   lv.image_set_src(ui.view, image);
   lv.obj_set_pos(ui.view, 0, BAR_H);
+  nametag_build(ui.screen);   // right over the view and under the goal band, the bottom line and the message box, as the reference draws it (after the crowns, before the bars); the menus and pages are built later still
   ui.band = bar_make(ui.screen, SCREEN_H, GOAL_H);
   rect_make(ui.band, 0, GOAL_H - 1, SCREEN_W, 1, COL_NIGHT);
   ui.band_text = type_label_make(ui.band, COL_BONE, TYPE_NORMAL);
