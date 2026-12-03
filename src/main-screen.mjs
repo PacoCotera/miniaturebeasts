@@ -19,12 +19,12 @@ export const SCREEN_CASE = 7;
 
 // The screen that takes the keys, the one on top first.
 export function screen_up() {
-  if (faces_is_open()) return SCREEN_FACES;
-  if (map_is_open()) return SCREEN_MAP;
-  if (menu_is_open()) return SCREEN_MENU;
-  if (riding_is_open()) return SCREEN_RIDING;
-  if (log_is_open()) return SCREEN_LOG;
-  if (cargo_is_end()) return SCREEN_END_CASE;
-  if (cargo_is_open()) return SCREEN_CASE;
+  if (faces_is_open() === 1) return SCREEN_FACES;
+  if (map_is_open() === 1) return SCREEN_MAP;
+  if (menu_is_open() === 1) return SCREEN_MENU;
+  if (riding_is_open() === 1) return SCREEN_RIDING;
+  if (log_is_open() === 1) return SCREEN_LOG;
+  if (cargo_is_end() === 1) return SCREEN_END_CASE;
+  if (cargo_is_open() === 1) return SCREEN_CASE;
   return SCREEN_FIELD;
 }

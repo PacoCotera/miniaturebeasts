@@ -60,7 +60,7 @@ export function faces_her_open(id) {
 
 // One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to the field); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
-  if (probe_is_open()) {
+  if (probe_is_open() === 1) {
     if (action === ACT_BACK) { probe_close(); return FACE_TO_MENU; }
     probe_fill(probe_rec, game, realm);
     probe_key(probe_rec, action);
@@ -73,14 +73,14 @@ export function faces_press(game, realm, action) {
 
 // The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now.
 export function faces_show(game, realm, part) {
-  if (probe_is_open()) {
+  if (probe_is_open() === 1) {
     herpage_hide();
     probe_fill(probe_rec, game, realm);
     probe_show(probe_rec);
     return 1;
   }
   probe_hide();
-  if (herpage_is_open()) {
+  if (herpage_is_open() === 1) {
     her_fill(her_rec, game, herpage_id());
     herpage_show(her_rec, realm.land, part);
     return 1;

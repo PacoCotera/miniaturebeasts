@@ -240,7 +240,7 @@ function game_changed() {
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
   const field = play.game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD;
-  return play.ready && boot_active() === 0 && field && !card_is_up() && !play.peeking ? 1 : 0;
+  return play.ready && boot_active() === 0 && field && card_is_up() === 0 && !play.peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -477,8 +477,8 @@ async function boot() {
   platform_frames((now) => {
     boot_frame(now);
     if (play.ready) {
-      fx_tally(play.game, now, 1 - platform_reduced_motion(), cargo_is_end() ? 1 : 0);
-      if (cargo_is_end() && end_tally_running(now) === 1) view_redraw();
+      fx_tally(play.game, now, 1 - platform_reduced_motion(), cargo_is_end());
+      if (cargo_is_end() === 1 && end_tally_running(now) === 1) view_redraw();
       else if (fx_frame(play.game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
       pan_frame(now);
       cond_line_blink(now, 1 - platform_reduced_motion());
