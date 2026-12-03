@@ -78,6 +78,19 @@ export function creature_new() {
   };
 }
 
+// The record of the others (a kind that keeps no routine as well as one that does) of slot i from the spec c.
+function others_set(p, i, c) {
+  p.cr_bold[i] = c.bold;
+  p.cr_ready[i] = c.ready;
+  p.cr_go[i] = c.go;
+  p.cr_fl[i] = c.fl;
+  p.cr_fid[i] = c.fid;
+  p.cr_wet[i] = c.wet;
+  p.cr_visit_id[i] = c.visit_id;
+  p.cr_visit_until[i] = c.visit_until;
+  p.cr_edge_in[i] = c.edge_in;
+}
+
 // Sets every field of slot i of the place p from the spec c. Both adders call it: a save's token (haunts unset: clear_hs) and a creature
 // made for the place (its haunts are left as they are, game_cr_haunts sets them).
 function creature_set(p, i, c, clear_hs) {
@@ -107,16 +120,21 @@ function creature_set(p, i, c, clear_hs) {
   p.cr_crowd[i] = 0;
   p.cr_gone_key[i] = -1;
   p.cr_gone_rest[i] = 0;
-  p.cr_bold[i] = c.bold;
-  p.cr_ready[i] = c.ready;
-  p.cr_go[i] = c.go;
-  p.cr_fl[i] = c.fl;
-  p.cr_fid[i] = c.fid;
-  p.cr_wet[i] = c.wet;
-  p.cr_visit_id[i] = c.visit_id;
-  p.cr_visit_until[i] = c.visit_until;
-  p.cr_edge_in[i] = c.edge_in;
+  others_set(p, i, c);
   if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
+}
+
+// The others' record of slot `from` copied onto slot `to`.
+function others_copy(p, to, from) {
+  p.cr_bold[to] = p.cr_bold[from];
+  p.cr_ready[to] = p.cr_ready[from];
+  p.cr_go[to] = p.cr_go[from];
+  p.cr_fl[to] = p.cr_fl[from];
+  p.cr_fid[to] = p.cr_fid[from];
+  p.cr_wet[to] = p.cr_wet[from];
+  p.cr_visit_id[to] = p.cr_visit_id[from];
+  p.cr_visit_until[to] = p.cr_visit_until[from];
+  p.cr_edge_in[to] = p.cr_edge_in[from];
 }
 
 // Slot `from` of the place copied onto slot `to`, every field.
@@ -147,16 +165,21 @@ function creature_copy(p, to, from) {
   p.cr_crowd[to] = p.cr_crowd[from];
   p.cr_gone_key[to] = p.cr_gone_key[from];
   p.cr_gone_rest[to] = p.cr_gone_rest[from];
-  p.cr_bold[to] = p.cr_bold[from];
-  p.cr_ready[to] = p.cr_ready[from];
-  p.cr_go[to] = p.cr_go[from];
-  p.cr_fl[to] = p.cr_fl[from];
-  p.cr_fid[to] = p.cr_fid[from];
-  p.cr_wet[to] = p.cr_wet[from];
-  p.cr_visit_id[to] = p.cr_visit_id[from];
-  p.cr_visit_until[to] = p.cr_visit_until[from];
-  p.cr_edge_in[to] = p.cr_edge_in[from];
+  others_copy(p, to, from);
   for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
+}
+
+// The others' record of slot i taken from the save's record at c.
+function others_read(p, i, rec, c) {
+  p.cr_bold[i] = rec.pl_cr_bold[c + i];
+  p.cr_ready[i] = rec.pl_cr_ready[c + i];
+  p.cr_go[i] = rec.pl_cr_go[c + i];
+  p.cr_fl[i] = rec.pl_cr_fl[c + i];
+  p.cr_fid[i] = rec.pl_cr_fid[c + i];
+  p.cr_wet[i] = rec.pl_cr_wet[c + i];
+  p.cr_visit_id[i] = rec.pl_cr_visit_id[c + i];
+  p.cr_visit_until[i] = rec.pl_cr_visit_until[c + i];
+  p.cr_edge_in[i] = rec.pl_cr_edge_in[c + i];
 }
 
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
@@ -187,16 +210,21 @@ export function creature_read(p, i, rec, c) {
   p.cr_crowd[i] = rec.pl_cr_crowd[c + i];
   p.cr_gone_key[i] = rec.pl_cr_gone_key[c + i];
   p.cr_gone_rest[i] = rec.pl_cr_gone_rest[c + i];
-  p.cr_bold[i] = rec.pl_cr_bold[c + i];
-  p.cr_ready[i] = rec.pl_cr_ready[c + i];
-  p.cr_go[i] = rec.pl_cr_go[c + i];
-  p.cr_fl[i] = rec.pl_cr_fl[c + i];
-  p.cr_fid[i] = rec.pl_cr_fid[c + i];
-  p.cr_wet[i] = rec.pl_cr_wet[c + i];
-  p.cr_visit_id[i] = rec.pl_cr_visit_id[c + i];
-  p.cr_visit_until[i] = rec.pl_cr_visit_until[c + i];
-  p.cr_edge_in[i] = rec.pl_cr_edge_in[c + i];
+  others_read(p, i, rec, c);
   for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
+}
+
+// The others' record of slot i written into the save's record at c.
+function others_write(p, i, rec, c) {
+  rec.pl_cr_bold[c + i] = p.cr_bold[i];
+  rec.pl_cr_ready[c + i] = p.cr_ready[i];
+  rec.pl_cr_go[c + i] = p.cr_go[i];
+  rec.pl_cr_fl[c + i] = p.cr_fl[i];
+  rec.pl_cr_fid[c + i] = p.cr_fid[i];
+  rec.pl_cr_wet[c + i] = p.cr_wet[i];
+  rec.pl_cr_visit_id[c + i] = p.cr_visit_id[i];
+  rec.pl_cr_visit_until[c + i] = p.cr_visit_until[i];
+  rec.pl_cr_edge_in[c + i] = p.cr_edge_in[i];
 }
 
 // Slot i of the place p written into the save's record at c.
@@ -227,15 +255,7 @@ export function creature_write(p, i, rec, c) {
   rec.pl_cr_crowd[c + i] = p.cr_crowd[i];
   rec.pl_cr_gone_key[c + i] = p.cr_gone_key[i];
   rec.pl_cr_gone_rest[c + i] = p.cr_gone_rest[i];
-  rec.pl_cr_bold[c + i] = p.cr_bold[i];
-  rec.pl_cr_ready[c + i] = p.cr_ready[i];
-  rec.pl_cr_go[c + i] = p.cr_go[i];
-  rec.pl_cr_fl[c + i] = p.cr_fl[i];
-  rec.pl_cr_fid[c + i] = p.cr_fid[i];
-  rec.pl_cr_wet[c + i] = p.cr_wet[i];
-  rec.pl_cr_visit_id[c + i] = p.cr_visit_id[i];
-  rec.pl_cr_visit_until[c + i] = p.cr_visit_until[i];
-  rec.pl_cr_edge_in[c + i] = p.cr_edge_in[i];
+  others_write(p, i, rec, c);
   for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
 }
 
