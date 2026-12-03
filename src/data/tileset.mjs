@@ -1,6 +1,6 @@
 // The entries of the tile set's pack (baked/pack/tiles.pack, docs/art-format.md): the palette the tiles are drawn in, the two atlases, a
 // table for each thing the game reads of a sprite (its size, anchor, place in the sprite atlas, crown, family and flags), where each
-// tile's first frame is, the three light tables the draw reads (the dark, the map's veil and the map's fade) and the walk table. Each
+// tile's first frame is, the three light tables the draw reads (the dark, the map's told and the map's fade) and the walk table. Each
 // sprite table has one number a sprite.
 export const TILES_ENTRY_PALETTE = 0;          // 4-byte numbers, 0xRRGGBB
 export const TILES_ENTRY_ATLAS = 1;            // bytes: one palette number a pixel, TILE x TILE a frame
@@ -15,7 +15,7 @@ export const TILES_ENTRY_SPRITE_FAM = 9;       // FAM_* of data/creatures.mjs: w
 export const TILES_ENTRY_SPRITE_FLAG = 10;     // SPRITE_FLAG_* of data/creatures.mjs
 export const TILES_ENTRY_TILE_AT = 11;         // the atlas frame each tile is drawn from
 export const TILES_ENTRY_DARK = 12;            // 256 numbers: the table that darkens a palette number
-export const TILES_ENTRY_VEIL = 13;            // 256 numbers: the table the map's veil draws through
+export const TILES_ENTRY_TOLD = 13;            // 256 numbers: the table the map draws told land through (baked/tiles/told-table.json)
 export const TILES_ENTRY_BLOCKED = 14;         // one byte a tile kind: 1 where it blocks a step (the reference's T_BLOCK)
 export const TILES_ENTRY_FADE = 15;            // 256 numbers: the table the map's soft seen edge draws through
 export const TILES_ENTRIES = 16;

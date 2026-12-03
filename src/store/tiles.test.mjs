@@ -42,3 +42,24 @@ test('a place only names tiles and sprites the set has', () => {
   for (let i = 0; i < place.prop_n; i++) assert.ok(place.prop_kind[i] < set.sprite_w.length);
   for (let i = 0; i < place.crown_n; i++) assert.ok(place.crown_kind[i] < set.sprite_w.length);
 });
+
+// The pixel desk's told table (baked/tiles/told-table.json, sign 5aa09b521c): what the map draws land it has been told of through.
+const ROAD_SAND = 136, RIVER_WATER = 122, ROCK = 207, MEADOW = 125;   // the numbers of the four in a place's 1 px picture
+const FIRST_CREATURE_COLOUR = 227;                                    // the walk palette's numbers from here are the creatures' own
+
+test('the told table is the signed file\'s 256 numbers', () => {
+  const signed = JSON.parse(readFileSync(new URL('tiles/told-table.json', D), 'utf8')).table;
+  assert.deepEqual([...tiles().set.told], signed);
+});
+
+test('the told table gives a number of the walk palette and never a creature\'s colour', () => {
+  const told = tiles().set.told;
+  assert.equal(told.length, 256);
+  for (let c = 0; c < 256; c++) assert.ok(told[c] < FIRST_CREATURE_COLOUR, 'colour ' + c + ' goes to ' + told[c]);
+});
+
+test('road, river, rock and meadow stay four different colours through the told table', () => {
+  const told = tiles().set.told;
+  const four = new Set([ROAD_SAND, RIVER_WATER, ROCK, MEADOW].map((c) => told[c]));
+  assert.equal(four.size, 4);
+});
