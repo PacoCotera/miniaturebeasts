@@ -39,6 +39,7 @@ export function banks_init(V) {
     reg_idx: new Int32Array(REG_MAX), reg_tmp: new Int32Array(REG_MAX), seen_p: new Uint8Array(PARTS_MAX), cc: new Int32Array(2),
     banks: cmap_new(V.lim.banks), bk_n: new Int32Array(V.lim.banks + 2), bk_x0: new Int32Array((V.lim.banks + 2) * BANKS_MAX),
     bk_lip: new Int32Array((V.lim.banks + 2) * BANKS_MAX), bk_tmp: new Int32Array(2 * BANKS_MAX),
+    bk_box: new Int32Array(4),
   });
 }
 
@@ -210,7 +211,11 @@ export function land_region_banks(V, ra, rb) {
 // The banks of the regions the window touches whose corner lies in it, in V.bk_tmp (x0, lip pairs); returns the count.
 function banks_collect(V, X, Y) {
   const WR = V.rule.window;
-  const box = [(X - WR) * CW, (Y - WR) * CH, (X + WR + 1) * CW, (Y + WR + 1) * CH];
+  const box = V.bk_box;
+  box[0] = (X - WR) * CW;
+  box[1] = (Y - WR) * CH;
+  box[2] = (X + WR + 1) * CW;
+  box[3] = (Y + WR + 1) * CH;
   let n = 0;
   for (let rb = Math.max(0, Math.floor(box[1] / REG_H)); rb <= Math.floor((box[3] - 1) / REG_H) && rb < RB; rb++) {
     for (let ra = Math.max(0, Math.floor(box[0] / REG_W)); ra <= Math.floor((box[2] - 1) / REG_W) && ra < RA; ra++) {

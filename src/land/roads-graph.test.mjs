@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { graph_make, graph_build, graph_other, edge_slot, ring_dist } from './roads-graph.mjs';
+import { graph_make, graph_build, graph_other, edge_slot, ring_dist_into } from './roads-graph.mjs';
 
 const RW = 6;
 const lists = (ls) => {
@@ -52,9 +52,10 @@ test('a graph is built again from nothing', () => {
 test('ring_dist counts rings of cells from the trail, 999 where there is none', () => {
   const on = new Uint8Array(RW * 4);
   on[RW + 1] = 1;
-  const d = ring_dist(on, RW, 4);
+  const d = new Int16Array(RW * 4), q = new Int32Array(RW * 4);
+  ring_dist_into(d, q, on, RW, 4);
   assert.equal(d[RW + 1], 0);
   assert.equal(d[0], 1);
   assert.equal(d[RW * 3 + 5], 4);
-  assert.equal(ring_dist(new Uint8Array(RW * 4), RW, 4)[3], 999);
+  assert.equal(ring_dist_into(d, q, new Uint8Array(RW * 4), RW, 4)[3], 999);
 });

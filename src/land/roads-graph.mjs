@@ -109,7 +109,3 @@ export function ring_dist_into(d, q, on, rw, rh) {
   for (let h = 0; h < qn; h++) qn = ring_step(d, q, qn, rw, rh, q[h]);
   return d;
 }
-
-export function ring_dist(on, rw, rh) {
-  return ring_dist_into(new Int16Array(rw * rh), new Int32Array(rw * rh), on, rw, rh);
-}

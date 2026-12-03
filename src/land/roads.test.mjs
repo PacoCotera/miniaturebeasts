@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_roads } from './roads.mjs';
-import { ring_dist, graph_make, graph_build } from './roads-graph.mjs';
+import { ring_dist_into, graph_make, graph_build } from './roads-graph.mjs';
 import { LK_BRIDGE, LK_TREE, DK_BRIDGE, P } from './roads-k.mjs';
 import { fixture, no_probes, run, probe_pred, NR } from './roads-fixture.test.mjs';
 
@@ -23,7 +23,7 @@ test('the realm is one trail network: a tree over the hubs, a bridge over the ri
 
 test('every walkable place is within REACH_FILL places of a destination on its own side of the river', () => {
   const R = run();
-  const d0 = ring_dist(R.g.on, 16, 20);
+  const d0 = ring_dist_into(new Int16Array(NR), new Int32Array(NR), R.g.on, 16, 20);
   assert.equal(d0.length, NR);
   assert.equal(R.g.on[R.br_cells[0]], 1);
   for (let i = 0; i < R.nplaces; i++) assert.ok(R.reach[R.places[i]] <= P.REACH_FILL);

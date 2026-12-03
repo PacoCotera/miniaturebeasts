@@ -12,7 +12,7 @@ import { ref_root, seeds_of, run_module, parts_line, diff_record } from './ref.m
 import { land_cuts } from '../../src/land/features-cuts.mjs';
 import { land_features } from '../../src/land/features.mjs';
 import { land_roads } from '../../src/land/roads.mjs';
-import { graph_make, graph_build, ring_dist } from '../../src/land/roads-graph.mjs';
+import { graph_make, graph_build, ring_dist_into } from '../../src/land/roads-graph.mjs';
 import { SIZE, ROAD_DEST_WORDS, ROAD_HEART_WORDS, ROAD_ID_WORDS, SPOT_WORDS, LK_WORDS, WHY_WORDS, FK_LAND, FK_MARSH, FK_SEA, DK_FAR, HEART_LANDMARK } from '../../src/land/roads-k.mjs';
 
 const GEN7 = '/prototypes/exploration/src/gen7/';
@@ -201,7 +201,7 @@ function check_graph(gen, want, R, I) {
   const d = diff_record(a, b, 'graph');
   if (d) return d;
   const ra = Array.from(gen.roads.ringDist(wg.on, I.RW, I.RH));
-  return diff_record(ra, Array.from(ring_dist(g.on, I.RW, I.RH)), 'ringDist');
+  return diff_record(ra, Array.from(ring_dist_into(new Int16Array(nr), new Int32Array(nr), g.on, I.RW, I.RH)), 'ringDist');
 }
 
 function check_seed(gen, seed) {

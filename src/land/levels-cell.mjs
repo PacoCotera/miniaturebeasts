@@ -66,7 +66,12 @@ export function land_lv_set(V, seed, realm, stairs, n) {
   land_levels_wet(V.L, realm.land, realm.ford, realm.M);
   sites_set(V, stairs, n);
   field_seed(V, seed);
-  for (const m of [V.cells, V.nbw, V.nbl, V.pkr, V.banks, V.pw]) cmap_clear(m);
+  cmap_clear(V.cells);
+  cmap_clear(V.nbw);
+  cmap_clear(V.nbl);
+  cmap_clear(V.pkr);
+  cmap_clear(V.banks);
+  cmap_clear(V.pw);
   banks_reset(V);
   V.wy_state.fill(0);
 }

@@ -43,6 +43,8 @@ const INNER_DY = [-1, 0, 1, 0];
 
 const THREE = [BIOME_WOODS, BIOME_FELLS, BIOME_MARSH];
 const SLOTS = new Int8Array(SLOT_COUNT);   // scratch of land_slot_biome
+// The scratch of one slot's draw: the groups the inner neighbours allow, and the ring-one order and its hash keys.
+const WORK = { allowed: new Int32Array(3), order: new Int32Array(4), key: new Float64Array(4) };
 
 function ring_of(ax, ay) {
   return Math.abs(ax - CENTER_X) + Math.abs(ay - CENTER_Y);
@@ -80,12 +82,15 @@ function pick_weighted(group, h) {
 
 // the four slots around the centre hold woods, fells and marsh and one repeat of the three; order is the stable sort of 0..3 by hash then
 // by index
-function ring1(seed, ax, ay) {
+function ring1(seed, ax, ay, W) {
   let i = 0;
   while (i < 4 && !(NEIGHBOUR_X[i] === ax && NEIGHBOUR_Y[i] === ay)) i++;
   const repeat = dice_end(dice_str(hash_slot(seed), 'repeat')) % 3;
-  const order = [0, 1, 2, 3];
-  const key = [hash_slot_order(seed, 0), hash_slot_order(seed, 1), hash_slot_order(seed, 2), hash_slot_order(seed, 3)];
+  const order = W.order, key = W.key;
+  for (let a = 0; a < 4; a++) {
+    order[a] = a;
+    key[a] = hash_slot_order(seed, a);
+  }
   for (let a = 1; a < 4; a++) {
     const v = order[a];
     let p = a - 1;
@@ -133,8 +138,7 @@ function touch_keep(g, allowed, n) {
   return m;
 }
 
-function slot_outer(seed, grid, ax, ay) {
-  const allowed = [0, 0, 0];
+function slot_outer(seed, grid, ax, ay, allowed) {
   const n = allowed_groups(grid, ax, ay, allowed);
   const group = n > 0 ? allowed[hash_slot_xy(seed, ax, ay) % n] : GROUP_GREEN;
   return pick_weighted(group, hash_slot_kind(seed, ax, ay));
@@ -149,8 +153,8 @@ export function land_slot_biomes(seed, out) {
         if (ring_of(ax, ay) !== d) continue;
         const s = ay * ATLAS + ax;
         if (d === 0) out[s] = BIOME_MIXED;
-        else if (d === 1) out[s] = ring1(seed, ax, ay);
-        else out[s] = slot_outer(seed, out, ax, ay);
+        else if (d === 1) out[s] = ring1(seed, ax, ay, WORK);
+        else out[s] = slot_outer(seed, out, ax, ay, WORK.allowed);
       }
     }
   }
@@ -159,7 +163,7 @@ export function land_slot_biomes(seed, out) {
 // One slot's biome (the reference's slotBiome); version below 2 draws from the four older kinds.
 export function land_slot_biome(seed, ax, ay, version) {
   if (ax === CENTER_X && ay === CENTER_Y) return BIOME_MIXED;
-  if (ring_of(ax, ay) === 1) return ring1(seed, ax, ay);
+  if (ring_of(ax, ay) === 1) return ring1(seed, ax, ay, WORK);
   if (version < 2) return hash_slot_xy(seed, ax, ay) % BIOME_V1_COUNT;
   land_slot_biomes(seed, SLOTS);
   return SLOTS[ay * ATLAS + ax];
