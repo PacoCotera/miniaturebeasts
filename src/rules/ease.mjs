@@ -247,7 +247,10 @@ export function ease_gone_step(g, i, part) {
   const pl = game_here(g);
   if (pl.cr_gone[i] === 0) return;
   const key = pl.cr_gone_key[i];
-  if (key === GONE_NONE) return;
+  if (key === GONE_NONE) {   // a bolt with no part of day ends at once (the reference's hauntStep, index.html:2323 `c.gone.part == null`)
+    game_cr_back(g, i);
+    return;
+  }
   if (key >= GONE_NIGHT_AT) {
     if (key - GONE_NIGHT_AT !== Math.min(g.days, GONE_NIGHT_MAX)) game_cr_back(g, i);
     return;

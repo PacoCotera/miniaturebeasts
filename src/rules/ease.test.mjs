@@ -260,6 +260,16 @@ test('a sleeper at her bed whose sleep is recorded is stirred by a first heard s
 });
 
 // A Loika who has bolted from two walking steps heard from the east: gone, her ease and counts as the bolt left them.
+test('a bolt with no key ends at once: she is at ease again (index.html:2323)', () => {
+  const s = scene(7);
+  bolt_now(s);
+  const pl = game_here(s.g);
+  assert.equal(pl.cr_gone[s.i], 1);
+  pl.cr_gone_key[s.i] = GONE_NONE;
+  ease_gone_step(s.g, s.i, 1);
+  assert.deepEqual([pl.cr_gone[s.i], pl.cr_ease[s.i]], [0, EASE_GRAZE]);
+});
+
 function bolt_now(s) {
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 8, 5));
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 7, 5));
