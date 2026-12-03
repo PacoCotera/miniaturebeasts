@@ -14,7 +14,7 @@ import {
   GONE_SAFE, GONE_REST, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX,
 } from '../data/ease.mjs';
 import { FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, ST_EAT } from '../data/creatures.mjs';
-import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
 import {
   PLACE_MAX_W, PLACE_MAX_H, T_TALL, T_SAND, T_REEDS, T_ROCK, T_TRUNK, T_CLIFF, T_CWALL, T_FACE, T_LIP, T_WADE, T_SCREE,
 } from '../data/walk.mjs';
@@ -23,6 +23,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain, weather_in_bank } from '../state/read-weather.mjs';
 import { game_here, game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/game.mjs';
 import { day_part } from './day.mjs';
+import { gone_key } from '../state/read-day.mjs';
 import { wind_at } from './wind.mjs';
 import { cheb } from './cheb.mjs';
 
@@ -225,8 +226,7 @@ function hears(g, pl, i, h, fed) {
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.
 function bolt_key(g, turned) {
-  const part = ease_part(g, turned);
-  return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(g.days, GONE_NIGHT_MAX) : part;
+  return gone_key(ease_part(g, turned), g.days);
 }
 
 // One action for a named Loika (the reference's easeLoika): her ease from his step and his stay. `asleep` is 1 for a sleeper at her bed

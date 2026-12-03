@@ -3,8 +3,9 @@
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
-import { EASE_GONE, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
-import { PART_FROM } from '../data/day.mjs';
+import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
+import { day_part, gone_key } from '../state/read-day.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { scan_int, scan_hundredths, scan_len, scan_fail, scan_add, scan_elems, scan_keys } from './scan.mjs';
 import { piece_id_kind, pieces_entry } from './convert_pieces.mjs';
@@ -129,9 +130,8 @@ function token_hs(sc, rec, i, ind) {
 // when she is not gone.
 function token_gone(rec, gone) {
   if (!gone) return GONE_NONE;
-  if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? GONE_NIGHT_AT + Math.min(rec.exp_nights, GONE_NIGHT_MAX) : GONE_NONE;
-  let part = 0;
-  while (part + 1 < PART_FROM.length && rec.day_spent >= PART_FROM[part + 1]) part += 1;
+  if (gone.night !== undefined && gone.night !== null) return gone.night === rec.turn ? gone_key(PART_NIGHT, rec.exp_nights) : GONE_NONE;
+  const part = day_part(rec.day_spent);
   return gone.part === WORD_PARTS[part] ? part : GONE_NONE;
 }
 

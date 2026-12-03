@@ -10,8 +10,7 @@ import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../..
 import { NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
-import { PART_FROM, PART_DUSK, PART_NIGHT } from '../../data/day.mjs';
-import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../../data/ease.mjs';
+import { day_part, gone_key } from '../../state/read-day.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
 
@@ -147,9 +146,7 @@ export function migrate_13_to_14(rec) {
 // A Loika it holds gone had her bolt kept as a flag only: it ends as the converter's own check of a save's bolt said, by the record's clock
 // (a day's bolt at the next part of day, a night's at the next night).
 export function migrate_14_to_15(rec) {
-  let part = 0;
-  while (part + 1 < PART_FROM.length && rec.day_spent >= PART_FROM[part + 1]) part += 1;
-  const key = part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(rec.exp_nights, GONE_NIGHT_MAX) : part;
+  const key = gone_key(day_part(rec.day_spent), rec.exp_nights);
   for (let i = 0; i < rec.pl_cr_gone.length; i++) if (rec.pl_cr_gone[i] !== 0) rec.pl_cr_gone_key[i] = key;
   for (let i = 0; i < rec.lc_gone.length; i++) if (rec.lc_gone[i] !== 0) rec.lc_gone_key[i] = key;
   rec.format = 15;
