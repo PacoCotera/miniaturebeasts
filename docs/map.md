@@ -224,7 +224,7 @@ The job that takes 16 first fixes the last row of `STEPS` in `store/save/migrate
 | --- | --- | --- |
 | Sightings (step 3) | none | `seenAt{}`: who, the place's key, the tile, the kind and the turn (`index.html:3385`) |
 | Gates learned, landmarks found, things known (step 3) | none | none: the reference keeps no such list |
-| The trodden line (step 3) | none | none: `exp.trail` is a drawing cache and stays dropped |
+| The trodden line (step 3) | none | none: `exp.trail` stays dropped until this step: the far draws read it (:3882, :4003) and it comes with the map's trodden line (`convert/dropped.mjs`) |
 | The target (step 4) | none | none |
 | His marks (step 5) | none | `regions[].map.pins` |
 
