@@ -80,7 +80,7 @@
   }
  },
  "tools": {
-  "long_lines": 734,
+  "long_lines": 733,
   "params_over_5": 19,
   "one_letter_names": 2109,
   "complexity": {
