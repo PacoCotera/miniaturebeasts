@@ -56,7 +56,7 @@ export const PLACE_GRID_COMP = 7;
 export const PLACE_GRID_RAISED = 8;
 export const PLACE_GRID_LAYERS = 9;
 
-// The bytes of a list's entry, all its fields together: decals x, y, kind; props x, y, sort, kind; crowns x, y, kind; openings side, from, to.
+// The bytes of one entry of a list: decals x, y, kind; props x, y, sort, kind; crowns x, y, kind; openings side, from, to.
 export const PLACE_DECAL_BYTES = 5;
 export const PLACE_PROP_BYTES = 7;
 export const PLACE_CROWN_BYTES = 5;

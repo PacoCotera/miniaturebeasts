@@ -1,7 +1,7 @@
 // A place packed: the baker's records of one place (the `place` and `grid` of a place file, with its cell and seed) made into the bytes of
 // a place record (docs/place-format-2.md). This is the one place where the baked words become codes: a piece's kind letter, a slab's
 // `under`, an opening's side, the ground's name, an id such as b3, a find slot's first kind. It never clips a number and never skips a
-// piece: what the format has no room for is refused with a code and the name of the field (docs/place-format-2.md, 'What the writer refuses').
+// piece: what the format has no room for is refused with a code and the field's name (docs/place-format-2.md, 'What the writer refuses').
 import {
   PLACE_MAGIC, PLACE_FORMAT, PLACE_W, PLACE_H, PLACE_FIT_MAX, PLACE_BY_N, PLACE_HEADER, PLACE_AT_FORMAT, PLACE_AT_CELL, PLACE_AT_SEED,
   PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_H, PLACE_AT_APRON, PLACE_AT_LAYER_N, PLACE_AT_GROUND, PLACE_AT_SPAWN_X, PLACE_AT_SPAWN_Y,
@@ -35,8 +35,8 @@ const GRID_N = PLACE_W * PLACE_H;
 const GROUND_M = (PLACE_W + 2 * APRON + 1) * (PLACE_H + 2 * APRON + 1);   // grid points of the ground a layer holds
 // Every count at the largest its field holds: the buffer is made once at this length (the Station's memory, not the Companion's).
 const FIT_WORST = PLACE_FIT_ENTRY + (PLACE_FIT_FEAT_ARRAYS * FEAT_MAX + (PLACE_FIT_FIND_ARRAYS + POD_ARRAYS) * BYTE_MAX);
-const WORST = PLACE_HEADER + GRID_N * PLACE_GRID_LAYERS + BYTE_MAX * GROUND_M * 2 + U16_MAX * (PLACE_DECAL_BYTES + PLACE_PROP_BYTES + PLACE_CROWN_BYTES)
-  + BYTE_MAX * PLACE_OPEN_BYTES + PLACE_FIT_MAX * FIT_WORST + 32;   // 32: the padding of the eight sections
+const LISTS_WORST = U16_MAX * (PLACE_DECAL_BYTES + PLACE_PROP_BYTES + PLACE_CROWN_BYTES) + BYTE_MAX * PLACE_OPEN_BYTES;
+const WORST = PLACE_HEADER + GRID_N * PLACE_GRID_LAYERS + BYTE_MAX * GROUND_M * 2 + LISTS_WORST + PLACE_FIT_MAX * FIT_WORST + 32;
 
 // The keys of the baked grid's nine layers, in the order of the format.
 const GRID_KEY = ['tiles', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'raised'];
@@ -53,32 +53,28 @@ export function placepack_new() {
   };
 }
 
+// Refuses with the code and the name of the field.
 function fail(p, code, field) {
   p.field = field;
   return code;
 }
-
 function pad4(n) {
   return (n + 3) & ~3;
 }
-
+// Does the number fit the width: a whole number, a byte, two bytes signed or not?
 function byte_ok(v) {
   return Number.isInteger(v) && v >= 0 && v <= BYTE_MAX;
 }
-
 function i16_ok(v) {
   return Number.isInteger(v) && v >= I16_MIN && v <= I16_MAX;
 }
-
 function u16_ok(v) {
   return Number.isInteger(v) && v >= 0 && v <= U16_MAX;
 }
-
+// The value's low `bytes` bytes at `at`, little-endian.
 function put(out, at, bytes, value) {
   for (let i = 0; i < bytes; i++) out[at + i] = (value >>> (8 * i)) & 0xff;
 }
-
-// ---- the baker's words, as codes
 
 // The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g, d and n the cave's. 0 for a letter nobody knows.
 function kind_of(letter) {
@@ -112,53 +108,37 @@ function under_of(word) {
   return word === 'find' ? UNDER_FIND : -1;
 }
 
-// The number of an id: b3 is 3; the cave's `g` and `d` have none and are 0.
-function id_number(id) {
-  return Number(id.slice(1)) || 0;
-}
+// The kind each key of a baked piece belongs to; 0 is every kind. A key that is not here has no field in the format.
+const KEY_OWNER = {
+  id: 0, kind: 0, x: 0, y: 0, under: FEAT_SLAB, ch: FEAT_STONE, full: FEAT_CUP, hollow: FEAT_CUP, age: FEAT_MARK, glass: FEAT_MARK,
+};
 
-// Does the format have a field for this key of a piece of this kind? Every kind has id, kind, x and y; the rest belongs to one kind.
-function key_has_field(kind, key) {
-  if (key === 'id' || key === 'kind' || key === 'x' || key === 'y') return 1;
-  if (kind === FEAT_SLAB) return key === 'under' ? 1 : 0;
-  if (kind === FEAT_STONE) return key === 'ch' ? 1 : 0;
-  if (kind === FEAT_CUP) return key === 'full' || key === 'hollow' ? 1 : 0;
-  if (kind === FEAT_MARK) return key === 'age' || key === 'glass' ? 1 : 0;
-  return 0;
-}
-
-// The first key of the piece with no field, or '' when there is none. A bush with a `tree`, say, is refused here.
+// The first key of the piece the format has no field for, or '' when there is none. A bush with a `tree`, say, is refused here.
 function key_unknown(kind, piece) {
-  for (const key in piece) if (key_has_field(kind, key) === 0) return key;
+  for (const key in piece) if (KEY_OWNER[key] !== 0 && KEY_OWNER[key] !== kind) return key;
   return '';
 }
 
-// ---- the plan: what the place needs, checked before a byte is written
-
-function shape_check(p, place, grid, cell, seed) {
+// Are the records the shape of the format: 24 x 28 tiles, and the picture one tile of apron wider each way?
+function shape_check(p, place, grid) {
   if (!place || !grid) return fail(p, PLACE_PACK_ERR_SHAPE, 'place or grid');
   if (grid.w !== PLACE_W) return fail(p, PLACE_PACK_ERR_SHAPE, 'grid.w');
   if (grid.h !== PLACE_H) return fail(p, PLACE_PACK_ERR_SHAPE, 'grid.h');
   if (place.w !== PLACE_W + 2 * APRON) return fail(p, PLACE_PACK_ERR_SHAPE, 'place.w');
   if (place.h !== PLACE_H + 2 * APRON) return fail(p, PLACE_PACK_ERR_SHAPE, 'place.h');
+  return PLACE_PACK_OK;
+}
+
+// Do the cell and the seed fit the header's fields, and does the grid say which fit each set of shut sides takes?
+function numbers_check(p, grid, cell, seed) {
   if (!u16_ok(cell)) return fail(p, PLACE_PACK_ERR_RANGE, 'cell');
   if (!Number.isInteger(seed) || seed < 0 || seed > U32_MAX) return fail(p, PLACE_PACK_ERR_RANGE, 'seed');
   if (!grid.fits || !grid.fits.by || !Array.isArray(grid.fits.list)) return fail(p, PLACE_PACK_ERR_SHAPE, 'grid.fits');
   return PLACE_PACK_OK;
 }
 
-// Is it a list whose every entry is a record?
-function list_ok(list) {
-  if (!Array.isArray(list)) return 0;
-  for (let i = 0; i < list.length; i++) if (typeof list[i] !== 'object' || list[i] === null) return 0;
-  return 1;
-}
-
 // The counts of the place's lists, and that each fits its field.
 function counts_check(p, place, grid) {
-  if (!list_ok(place.ground) || !list_ok(place.decals) || !list_ok(place.props) || !list_ok(place.canopy) || !list_ok(grid.openings)) {
-    return fail(p, PLACE_PACK_ERR_SHAPE, 'a list of the place');
-  }
   p.layer_n = place.ground.length;
   p.decal_n = place.decals.length;
   p.prop_n = place.props.length;
@@ -179,29 +159,15 @@ function fit_of(grid, n) {
   return n === 0 ? grid : grid.fits.list[n - 1];
 }
 
-// One fit's counts: its pieces (the set pieces and the strike marks together) are at most FEAT_MAX, its slots at most a byte each.
+// One fit's lists: each is there, the pieces (set pieces and strike marks together) are at most FEAT_MAX, the slots at most a byte each.
 function fit_check(p, f) {
-  if (!f || !list_ok(f.feats) || !list_ok(f.strikes) || !list_ok(f.findSlots) || !list_ok(f.podSlots)) return fail(p, PLACE_PACK_ERR_SHAPE, 'fit ' + p.fit);
+  if (!f || !Array.isArray(f.feats) || !Array.isArray(f.strikes)) return fail(p, PLACE_PACK_ERR_SHAPE, 'fit ' + p.fit);
+  if (!Array.isArray(f.findSlots) || !Array.isArray(f.podSlots)) return fail(p, PLACE_PACK_ERR_SHAPE, 'fit ' + p.fit);
   if (f.feats.length + f.strikes.length > FEAT_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'fit ' + p.fit + ' feats');
   if (f.findSlots.length > BYTE_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'fit ' + p.fit + ' findSlots');
   if (f.podSlots.length > BYTE_MAX) return fail(p, PLACE_PACK_ERR_COUNT, 'fit ' + p.fit + ' podSlots');
-  return PLACE_PACK_OK;
-}
-
-// The bytes of a fit's lists.
-function fit_bytes(f) {
-  return PLACE_FIT_FEAT_ARRAYS * (f.feats.length + f.strikes.length) + PLACE_FIT_FIND_ARRAYS * f.findSlots.length + POD_ARRAYS * f.podSlots.length;
-}
-
-// Every fit's counts checked and its bytes added up into p.fits_bytes.
-function fits_check(p, grid) {
-  p.fits_bytes = 0;
-  for (let n = 0; n < p.fit_n; n++) {
-    p.fit = n;
-    const code = fit_check(p, fit_of(grid, n));
-    if (code !== PLACE_PACK_OK) return code;
-    p.fits_bytes += fit_bytes(fit_of(grid, n));
-  }
+  p.fits_bytes += PLACE_FIT_FEAT_ARRAYS * (f.feats.length + f.strikes.length);
+  p.fits_bytes += PLACE_FIT_FIND_ARRAYS * f.findSlots.length + POD_ARRAYS * f.podSlots.length;
   return PLACE_PACK_OK;
 }
 
@@ -218,14 +184,17 @@ function sections_plan(p) {
 }
 
 function plan(p, place, grid, cell, seed) {
-  let code = shape_check(p, place, grid, cell, seed);
+  let code = shape_check(p, place, grid);
+  if (code === PLACE_PACK_OK) code = numbers_check(p, grid, cell, seed);
   if (code === PLACE_PACK_OK) code = counts_check(p, place, grid);
-  if (code === PLACE_PACK_OK) code = fits_check(p, grid);
+  p.fits_bytes = 0;
+  for (let n = 0; n < p.fit_n && code === PLACE_PACK_OK; n++) {
+    p.fit = n;
+    code = fit_check(p, fit_of(grid, n));
+  }
   if (code === PLACE_PACK_OK) sections_plan(p);
   return code;
 }
-
-// ---- the header
 
 // The spawn point and the ground of a pod's shell.
 function spawn_write(p, grid) {
@@ -287,8 +256,6 @@ function header_write(p, grid, cell, seed) {
   return code;
 }
 
-// ---- the grid and the ground
-
 function grid_write(p, grid) {
   for (let k = 0; k < PLACE_GRID_LAYERS; k++) {
     const layer = grid[GRID_KEY[k]];
@@ -313,8 +280,6 @@ function ground_write(p, place) {
   }
   return PLACE_PACK_OK;
 }
-
-// ---- the lists of the drawn place and the openings, a field at a time
 
 // x then y of each entry, two bytes each, signed, from `at`.
 function xy_write(p, name, list, at) {
@@ -378,8 +343,6 @@ function lists_write(p, place, grid) {
   return code;
 }
 
-// ---- the fits
-
 // One byte of the fit being laid: array a (a PLACE_FIT_ index of the ten set-piece arrays), piece n.
 function feat_set(p, a, n, v) {
   p.out[p.fit_at + a * p.feat_n + n] = v;
@@ -394,11 +357,12 @@ function piece_head(p, e, i, n, kind) {
   const bad = key_unknown(kind, e);
   if (bad !== '') return fail(p, PLACE_PACK_ERR_KEY, feat_name(p, i, bad));
   if (typeof e.id !== 'string') return fail(p, PLACE_PACK_ERR_WORD, feat_name(p, i, 'id'));
-  if (!byte_ok(id_number(e.id))) return fail(p, PLACE_PACK_ERR_RANGE, feat_name(p, i, 'id'));
+  const id = Number(e.id.slice(1)) || 0;   // b3 is 3; the cave's `g` and `d` have none and are 0
+  if (!byte_ok(id)) return fail(p, PLACE_PACK_ERR_RANGE, feat_name(p, i, 'id'));
   if (!byte_ok(e.x)) return fail(p, PLACE_PACK_ERR_RANGE, feat_name(p, i, 'x'));
   if (!byte_ok(e.y)) return fail(p, PLACE_PACK_ERR_RANGE, feat_name(p, i, 'y'));
   feat_set(p, PLACE_FIT_KIND, n, kind);
-  feat_set(p, PLACE_FIT_ID, n, id_number(e.id));
+  feat_set(p, PLACE_FIT_ID, n, id);
   feat_set(p, PLACE_FIT_X, n, e.x);
   feat_set(p, PLACE_FIT_Y, n, e.y);
   return PLACE_PACK_OK;
@@ -463,32 +427,26 @@ function pieces_write(p, f) {
   return code;
 }
 
-// The find slots: x, y and whether the first kind is a pearl (the slot's other kinds and its chance are not carried).
-function finds_write(p, f) {
-  const at = p.fit_at + PLACE_FIT_FIND_X * p.feat_n;
-  for (let i = 0; i < p.find_n; i++) {
-    const s = f.findSlots[i];
-    if (!byte_ok(s.x)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' findSlots[' + i + '].x');
-    if (!byte_ok(s.y)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' findSlots[' + i + '].y');
-    if (!Array.isArray(s.kinds)) return fail(p, PLACE_PACK_ERR_SHAPE, 'fit ' + p.fit + ' findSlots[' + i + '].kinds');
-    p.out[at + i] = s.x;
-    p.out[at + p.find_n * (PLACE_FIT_FIND_Y - PLACE_FIT_FIND_X) + i] = s.y;
-    p.out[at + p.find_n * (PLACE_FIT_FIND_PEARL - PLACE_FIT_FIND_X) + i] = s.kinds[0] === 'pearl' ? 1 : 0;
+// x then y of each slot, a byte each, from `at`. A slot's other keys (a find's chance and later kinds, a pod's on, forced, herd) are not.
+function slots_write(p, name, list, at) {
+  for (let i = 0; i < list.length; i++) {
+    if (!byte_ok(list[i].x)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' ' + name + '[' + i + '].x');
+    if (!byte_ok(list[i].y)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' ' + name + '[' + i + '].y');
+    p.out[at + i] = list[i].x;
+    p.out[at + list.length + i] = list[i].y;
   }
   return PLACE_PACK_OK;
 }
 
-// The pod slots: x, y (the slot's on, forced and herd are not carried).
-function pods_write(p, f) {
-  const at = p.fit_at + PLACE_FIT_FEAT_ARRAYS * p.feat_n + PLACE_FIT_FIND_ARRAYS * p.find_n;
-  for (let i = 0; i < p.pod_n; i++) {
-    const s = f.podSlots[i];
-    if (!byte_ok(s.x)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' podSlots[' + i + '].x');
-    if (!byte_ok(s.y)) return fail(p, PLACE_PACK_ERR_RANGE, 'fit ' + p.fit + ' podSlots[' + i + '].y');
-    p.out[at + i] = s.x;
-    p.out[at + p.pod_n * (PLACE_FIT_POD_Y - PLACE_FIT_POD_X) + i] = s.y;
+// The find slots, and for each whether its first kind is a pearl.
+function finds_write(p, f) {
+  const at = p.fit_at + PLACE_FIT_FIND_X * p.feat_n;
+  const code = slots_write(p, 'findSlots', f.findSlots, at);
+  for (let i = 0; i < p.find_n && code === PLACE_PACK_OK; i++) {
+    if (!Array.isArray(f.findSlots[i].kinds)) return fail(p, PLACE_PACK_ERR_SHAPE, 'fit ' + p.fit + ' findSlots[' + i + '].kinds');
+    p.out[at + p.find_n * (PLACE_FIT_FIND_PEARL - PLACE_FIT_FIND_X) + i] = f.findSlots[i].kinds[0] === 'pearl' ? 1 : 0;
   }
-  return PLACE_PACK_OK;
+  return code;
 }
 
 // One fit: its entry in the table (where its lists start, how many of each) and its lists.
@@ -505,21 +463,21 @@ function fit_write(p, f, n, at) {
   p.out[entry + 6] = p.pod_n;
   let code = pieces_write(p, f);
   if (code === PLACE_PACK_OK) code = finds_write(p, f);
-  if (code === PLACE_PACK_OK) code = pods_write(p, f);
+  const pods = at + PLACE_FIT_FEAT_ARRAYS * p.feat_n + PLACE_FIT_FIND_ARRAYS * p.find_n;
+  if (code === PLACE_PACK_OK) code = slots_write(p, 'podSlots', f.podSlots, pods);
   return code;
 }
 
+// Every fit, one after the other from the end of the table.
 function fits_write(p, grid) {
   let at = p.at_fit + PLACE_FIT_ENTRY * p.fit_n;
   for (let n = 0; n < p.fit_n; n++) {
     const code = fit_write(p, fit_of(grid, n), n, at);
     if (code !== PLACE_PACK_OK) return code;
-    at += fit_bytes(fit_of(grid, n));
+    at += PLACE_FIT_FEAT_ARRAYS * p.feat_n + PLACE_FIT_FIND_ARRAYS * p.find_n + POD_ARRAYS * p.pod_n;
   }
   return PLACE_PACK_OK;
 }
-
-// ---- the entry
 
 // Packs one place into p.out: its bytes are p.out[0 .. p.size). Returns PLACE_PACK_OK, or a PLACE_PACK_ERR_ code with p.field naming the
 // field that failed and p.size 0. `place` and `grid` are the baker's records of the place file, with the cell and the seed.
