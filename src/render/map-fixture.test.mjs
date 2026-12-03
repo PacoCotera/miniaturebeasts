@@ -12,6 +12,8 @@ export const FLAG_TILE = [2, 2];
 export const SURVEY_BASE = 210;
 export const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
 export const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
+export const dark = Uint8Array.from({ length: 256 }, (_, c) => (c + 11) & 255);   // the set's dark table, moving every colour on again
+export const told = (colour) => dark[veil[colour]];   // a survey colour as the map draws it: through veil, then dark
 
 // The picture of a place at a level: a pixel is a number that tells where it is and the place.
 export const picture = (level, cell) => {

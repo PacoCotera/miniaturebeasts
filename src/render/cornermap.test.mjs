@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cornermap_new, cornermap_draw } from './cornermap.mjs';
-import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, picture } from './map-fixture.test.mjs';
+import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, dark, told, picture } from './map-fixture.test.mjs';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { game_new, game_set_cell, game_set_phase } from '../state/game.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
@@ -14,9 +14,9 @@ const INK = 250, NIGHT = 251, ORANGE = 252, CREAM = 253, STONE = 249;
 const W = 24, H = 28;
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_cream: CREAM, col_stone: STONE },
-  set: { veil, fade }, map: land_make(), map_place: mapfile_place,
+  set: { veil, fade, dark }, map: land_make(), map_place: mapfile_place,
 };
-const in_survey = (c) => c >= veil[SURVEY_BASE] && c <= veil[SURVEY_BASE + 15];
+const in_survey = (c) => c >= told(SURVEY_BASE) && c <= told(SURVEY_BASE + 15);
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
 
 // A game in the place of `cell`, at (x, y), with the tiles `lift` ([x, y] each) lifted there.

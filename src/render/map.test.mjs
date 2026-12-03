@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
-import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, picture, land_make } from './map-fixture.test.mjs';
+import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, dark, told, picture, land_make } from './map-fixture.test.mjs';
 import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
@@ -21,7 +21,7 @@ const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
 const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
-  set: { dark: new Uint8Array(256), veil, fade },
+  set: { dark, veil, fade },
   map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };
@@ -106,7 +106,7 @@ test('the soft edge: a seen row against a told place is all in the edge, and the
   const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
   for (const tx of [4, 11, 18]) assert.equal(tile_px(view, x, y, 3, tx, 22), fade[pic_px(0, FLAG, tx, 22)]);
   const outside = tile_px(view, x, y, 3, 11, 24);
-  assert.ok(outside >= veil[SURVEY_BASE] && outside <= veil[SURVEY_BASE + 15], 'the tile two rows off is not seen: a survey block through the veil table');
+  assert.ok(outside >= told(SURVEY_BASE) && outside <= told(SURVEY_BASE + 15), 'the tile two rows off is not seen: a survey block through the veil table');
 });
 
 test('the soft edge: a seen patch across the shared side of two places has no edge on the side', () => {
@@ -160,7 +160,7 @@ test('an unseen tile of a told place shows its survey block through the veil tab
       const block = (((sy % 28) / 7) | 0) * 4 + (((sx % 24) / 6) | 0);
       const own = ((ty / 7) | 0) * 4 + ((tx / 6) | 0);
       if (block !== own && (sx / 24 | 0) === 8 && (sy / 28 | 0) === 10) moved += 1;
-      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], veil[SURVEY_BASE + block], 'tile ' + tx + ', ' + ty);
+      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], told(SURVEY_BASE + block), 'tile ' + tx + ', ' + ty);
     }
   }
   assert.ok(moved > 0, 'the test looks at a tile whose block is not the one under it');
@@ -215,7 +215,7 @@ test('the start map is the whole land scrolled to the cursor, with a frame on th
   const x = 33 + 3 * 24, y = 19 * 28 - 28;
   assert.equal(view[y * VIEW_W + x + 10], ORANGE);
   const inside = view[(y + 14) * VIEW_W + x + 12];
-  assert.ok(inside >= veil[SURVEY_BASE] && inside <= veil[SURVEY_BASE + 15], 'the place inside the frame is the survey through the veil table');
+  assert.ok(inside >= told(SURVEY_BASE) && inside <= told(SURVEY_BASE + 15), 'the place inside the frame is the survey through the veil table');
 });
 
 test('a seed without a map file shows the dark, him and the flag', () => {

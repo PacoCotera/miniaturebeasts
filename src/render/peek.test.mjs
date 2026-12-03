@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { peek_draw } from './peek.mjs';
 import { peek_new } from '../rules/peek.mjs';
-import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade } from './map-fixture.test.mjs';
+import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, dark, told } from './map-fixture.test.mjs';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -26,7 +26,7 @@ const set = tiles_load(new Uint8Array(readFileSync(new URL('../../baked/pack/til
 const identity = Uint8Array.from({ length: 256 }, (_, c) => c);
 const map = land_make();
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
-const in_survey = (c) => c >= veil[SURVEY_BASE] && c <= veil[SURVEY_BASE + 15];
+const in_survey = (c) => c >= told(SURVEY_BASE) && c <= told(SURVEY_BASE + 15);
 
 // The page's files, reduced to what the peek reads; `fade_table` is the tile set's fade table (the identity shows a tile's own colour).
 function files_of(cells, fade_table) {
@@ -40,7 +40,7 @@ function files_of(cells, fade_table) {
   }
   return {
     places, lv, loaded: {
-      places, set: { ...set, veil, fade: fade_table }, realm: { col_ink: INK, col_night: NIGHT }, map, map_place: mapfile_place,
+      places, set: { ...set, veil, dark, fade: fade_table }, realm: { col_ink: INK, col_night: NIGHT }, map, map_place: mapfile_place,
       art: { palette: new Uint32Array(256) }, look: { mark: Array.from({ length: LOOK_MARKS }, () => new Uint16Array(1024).fill(256)) },
     },
   };
