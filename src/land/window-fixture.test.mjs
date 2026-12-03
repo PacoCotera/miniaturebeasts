@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { land_ctx_new, land_ctx } from './ctx.mjs';
 import { land_pairs_build } from './terrain-k.mjs';
-import { land_window_new } from './window.mjs';
+import { land_window_new, land_win_origin } from './window.mjs';
 
 const RULES = new URL('../../baked/land-rules/', import.meta.url);
 const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
@@ -97,6 +97,20 @@ export function kit() {
   const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
   land_ctx(SEED, C);
   return { C, win: land_window_new(json('pieces.json').faceRows) };
+}
+
+// The window of the cell (X, Y) with every tile grass and every mask and list empty: a stage's own behaviour on a ground made by hand.
+export function blank(win, X, Y) {
+  land_win_origin(win, X, Y);
+  for (const k of Object.keys(win)) if (ArrayBuffer.isView(win[k]) && k !== 't' && k !== 'rec' && k !== 'edges' && k !== 'sv') win[k].fill(0);
+  win.wayups.n = 0;
+  win.banks.n = 0;
+  win.falls.n = 0;
+  win.runs.n = 0;
+  win.runs.ntiles = 0;
+  win.K.gate.fill(0);
+  win.K.gaps.fill(0);
+  win.over = 0;
 }
 
 // The first array of the window that differs from the reference's checksum at the mark; null when all agree. A list (wu, fa, ru, ba) is

@@ -34,6 +34,7 @@ import { HX, HY } from './gates-k.mjs';
 import { WIN_W, WIN_H, WIN_N, WAYUP_CAP, FALLS_CAP, BANKS_CAP, RUNS_CAP, RUN_TILES_CAP } from './window-k.mjs';
 
 export const ROUTE_CAP = 3 * CW * 3 * CH;   // the largest grid a trail or a spur is routed on
+const TR_CAP = 16;                          // the neighbours, anchors and stems of one cell
 
 function bytes() {
   return new Uint8Array(WIN_N);
@@ -72,6 +73,47 @@ function masks_make(win) {
   win.bank = bytes();
   win.dist = new Int8Array(WIN_N);
   win.list = new Int32Array(WIN_N);
+  win.list2 = new Int32Array(WIN_N);
+  win.pend = bytes();
+}
+
+// The trails' and the settling's scratch: the masks (BL_* of window-trails.mjs, and the raised cells' own), the rough ground, the prefix
+// sums of the raised land,
+// the lines laid in a cell, the swim islands, the terrain before a round, and the small lists of a corner.
+function trail_make(win) {
+  const masks = () => [bytes(), bytes(), bytes(), bytes(), bytes()];
+  win.bl = masks();
+  win.tbl = masks();
+  win.rough = bytes();
+  win.ps = new Int32Array((WIN_W + 1) * (WIN_H + 1));
+  win.laid = new Uint8Array(CW * CH);
+  win.island = bytes();
+  win.before = bytes();
+  win.idx = new Int32Array(4);
+  win.vals = new Uint8Array(4);
+  win.cand = new Uint8Array(4);
+  win.free = new Uint8Array(4);
+  win.pt = new Int32Array(4);
+  win.dir = new Float64Array(3);
+  win.band = bytes();
+  win.nearford = bytes();
+  win.ring = new Int32Array(8);
+  win.td = { guard: false, side: new Int32Array(4), ord: new Uint8Array(4), cnt: new Uint8Array(4) };
+  win.lab = new Int32Array(WIN_N);
+  win.prev = new Int32Array(WIN_N);
+  win.cs = new Int32Array(CW * CH);
+  win.bad = new Uint8Array(CW * CH);
+  win.t0 = bytes();
+  win.l0 = bytes();
+  win.spm = [new Uint8Array(ROUTE_CAP), new Uint8Array(ROUTE_CAP), new Uint8Array(ROUTE_CAP)];
+  win.sp = { fcx: 0, fcy: 0, fx: 0, fy: 0, w: 2, ox: 0, oy: 0, bw: 0, bh: 0, to: 0, m: win.spm[0] };
+  win.tr = {
+    win, C: null, top: 0, tready: 0, bk: win.bl, rbl: win.bl[0], rclear: false, rtier: 0, rto: 0, nwu: 0,
+    cx: 0, cy: 0, ox: 0, oy: 0, lc: 0, lo: 0, nx: 0, ny: 0, px: 0, py: 0, tx: 0, ty: 0, ptop: 0, len: 0, base: 0,
+    bx: 0, by: 0, qx: 0, qy: 0, bs: 0, bm: 0, bscore: 0, dx: 0, dy: 0, bx0: 0, by0: 0, bw: 0, bh: 0, nstem: 0,
+    nbx: new Int32Array(TR_CAP), nby: new Int32Array(TR_CAP), ax: new Int32Array(TR_CAP), ay: new Int32Array(TR_CAP),
+    atop: new Uint8Array(TR_CAP), sx: new Int32Array(TR_CAP), sy: new Int32Array(TR_CAP),
+  };
 }
 
 function lists_make(win) {
@@ -95,6 +137,7 @@ export function land_window_new(face_rows) {
   K.t = win.t;
   fields_make(win);
   masks_make(win);
+  trail_make(win);
   lists_make(win);
   return win;
 }

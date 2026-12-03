@@ -47,3 +47,18 @@ export const SETTLE_ROUNDS = 60;
 export const SETTLE_SWEEPS = 200;
 export const SETTLE_FEATURE_ROUNDS = 4;
 export const FADE_ROUNDS = 24;
+export const GAP_ROUNDS = 3;
+
+// The fords across the streams: a stretch of 6 tiles or more has a strip across it; the strip is searched 7 tiles round the stretch's
+// middle.
+export const FORD_RUN_MIN = 6;
+export const FORD_REACH = 7;
+// The split fords: up to 6 rounds, over parts of 10 tiles or more, the water at most 4 tiles deep; the sea is near within 2 tiles.
+export const SPLIT_ROUNDS = 6;
+export const SPLIT_MIN = 10;
+export const SPLIT_REACH = 4;
+export const SEA_NEAR = 2;
+// The tidy of the streams: up to 9 passes, the first 6 guarding the water by a ford; the band is 2 tiles round a stream's water and a ford.
+export const TIDY_PASSES = 9;
+export const TIDY_GUARD_PASSES = 6;
+export const TIDY_BAND = 2;
