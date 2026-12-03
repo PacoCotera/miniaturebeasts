@@ -25,7 +25,7 @@ export function compare_lines(doc, facts) {
   if (F[1]?.game) add(1, 'the pod in the hold: id, ground, how, gs, cell, day', L[1].cargo, cargo_of_game(F[1].game));
   if (F[2]) { add(2, 'fed today: who', L[2].fed, F[2].look.fed.map(String)); add(2, 'fed: no Data for it', L[2].data, F[2].look.hold[1]); }
   if (F[3]?.game) add(3, 'her pod in the case with her id, name and bed', L[3].cargo, cargo_of_game(F[3].game));
-  if (F[4]) add(4, 'her page: named, fed today, in the case', { named: L[4].named, fed: L[4].fed, in_case: L[4].in_case }, { named: F[4].look.named.map(String), fed: F[4].look.fed.map(String).includes(String(doc.loika)), in_case: names(F[4].look.case_hers) });
+  if (F[4]) add(4, 'her page: named, fed today, in the case', { named: L[4].named, fed: L[4].fed, in_case: L[4].in_case }, { named: F[4].look.named.map(String), fed: F[4].look.fed.map(String).includes(String(doc.loika)), in_case: cargo_of_game(F[4].game).filter((q) => q.loika === String(doc.loika)).map((q) => q.nm) });
   if (F[5]?.game && F[6]?.game) {
     const crate = crate_of_rewrite(F[6].game, 0);
     add(5, 'the reach: places walked, explored and reach counts (the counts are the crate\'s)', { entered: L[5].entered, found: L[5].found, total: L[5].total }, { entered: entered_of(F[5].game), found: crate.explored, total: crate.of });
