@@ -16,7 +16,7 @@ import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { mapfile_place } from './store/mapfile.mjs';
-import { map_is_open, map_size, map_line_show } from './ui/map.mjs';
+import { map_size, map_line_show } from './ui/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
@@ -31,10 +31,10 @@ import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V }
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
-import { cargo_build, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
+import { cargo_build, cargo_is_end } from './ui/cargo.mjs';
 // The Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
-import { log_build, log_is_open } from './ui/log.mjs';
-import { riding_build, riding_is_open } from './ui/riding.mjs';
+import { log_build } from './ui/log.mjs';
+import { riding_build } from './ui/riding.mjs';
 import { sheets_show } from './main-sheets.mjs';
 import { tabs_build } from './ui/case-tabs.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
@@ -42,9 +42,10 @@ import { CARD_W, CARD_H } from './data/cards.mjs';
 import { platform_image_live } from './platform/image-live.mjs';
 import { book_side_write, book_side_read } from './store/book-side.mjs';
 // the field menu, the end of the expedition
-import { menu_build, menu_is_open, menu_show, menu_hide } from './ui/menu.mjs';
+import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 // The Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
-import { faces_load, faces_build, faces_is_open, faces_show } from './main-faces.mjs';
+import { faces_load, faces_build, faces_show } from './main-faces.mjs';
+import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
@@ -160,15 +161,18 @@ function peek_redraw() {
 // The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and the menu's Map
 // over a place.
 function world_redraw() {
-  if (game.phase !== PHASE_PLACE || map_is_open() === 1) map_draw(view.pixels, loaded, game, map_size());
+  const over = screen_up();
+  if (game.phase !== PHASE_PLACE || over === SCREEN_MAP) map_draw(view.pixels, loaded, game, map_size());
   else place_redraw();
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() || map_is_open() ? 0 : 1);
-  if (map_is_open() === 1) map_line_show();
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
+  if (over === SCREEN_MAP) map_line_show();
 }
 
-// Is the field's view the place alone (no menu, Case, Log, peek or sealed report over it)?
+// Is the field's view the place alone (no menu, map, Case, Log or Riding over it, no peek)? The Probe and her page do not count: the effects are
+// drawn under them as before.
 function fx_world() {
-  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && !menu_is_open() && !map_is_open() && !log_is_open() && !riding_is_open() && !cargo_is_open() ? 1 : 0;
+  const up = screen_up();
+  return game.phase === PHASE_PLACE && game.slot >= 0 && peeking === 0 && pan_active(pan) === 0 && (up === SCREEN_FIELD || up === SCREEN_FACES) ? 1 : 0;
 }
 
 function view_redraw() {
@@ -182,13 +186,14 @@ function view_paint() {
   conditions_fill(status.wx, game, rec.seed, status.part);
   screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
   status.send = end_can_send(game);
-  if (menu_is_open() && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
+  const menu = screen_up() === SCREEN_MENU;
+  if (menu && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
   if (faces_show(game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
   if (sheets_show(view.pixels, game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (game.phase === PHASE_PLACE && peeking) peek_redraw();
   else world_redraw();
-  if (menu_is_open()) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
+  if (menu) menu_show(view.pixels, pawn_right(), scene.hold_art); else menu_hide();
   screen_view_changed();
 }
 
@@ -228,7 +233,8 @@ function on_key(key) {
   fx_before_press(game, far);
   if (screen_press(game, held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   fx_press(game, game.slot >= 0 ? held.lv[game.slot] : null, platform_now(), 1 - platform_reduced_motion());   // its events, through the event-to-effect table
-  if (!menu_is_open() && !log_is_open() && !riding_is_open() && !cargo_is_open()) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
+  const up = screen_up();
+  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES) card_note(game, spent, days);   // the clock crossed into dusk or night, or the night passed: its card
   dock_changed();
 }
 
@@ -240,14 +246,9 @@ function dock_changed() {
   page_sync();
 }
 
-// Is a screen of the field's own (the menu, the map, the Case, the Log, the Probe or her page) over the place?
-function screen_over() {
-  return menu_is_open() || map_is_open() || cargo_is_open() || log_is_open() || riding_is_open() || faces_is_open() ? 1 : 0;
-}
-
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && screen_over() === 0 && !card_is_up() && !peeking ? 1 : 0;
+  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD && !card_is_up() && !peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
@@ -281,7 +282,8 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 
 // Is the place the edge peek began in still alone in the view?
 function pan_here() {
-  return game.phase === PHASE_PLACE && game.cell === pan.cell && !menu_is_open() && !map_is_open() && !cargo_is_open() && !faces_is_open() && !peeking ? 1 : 0;
+  const up = screen_up();
+  return game.phase === PHASE_PLACE && game.cell === pan.cell && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !peeking ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.

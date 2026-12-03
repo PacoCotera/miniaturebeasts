@@ -6,14 +6,15 @@ import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mj
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
 import { end_far, end_run } from './rules/end.mjs';
-import { cargo_is_open, cargo_is_end, cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
-import { log_is_open, log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
-import { riding_is_open, riding_open, riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_is_open, menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm } from './ui/menu.mjs';
+import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
+import { log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
+import { riding_open, riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
+import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
-import { map_is_open, map_open, map_key } from './ui/map.mjs';
+import { map_open, map_key } from './ui/map.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
-import { faces_is_open, faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
+import { faces_probe_open, faces_her_open, faces_press, FACE_TO_MENU } from './main-faces.mjs';
+import { screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/read-end.mjs';
 
@@ -120,13 +121,15 @@ function field_press(game, held, action) {
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the
 // realm of the game in play (its land names the Log's places). Returns PRESS_*.
 export function screen_press(game, held, realm, action) {
-  if (faces_is_open()) { if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); }
-  else if (map_is_open()) map_key(action);
-  else if (menu_is_open()) return menu_press(game, held, realm.land, action);
-  else if (riding_is_open()) riding_press(action);
-  else if (log_is_open()) log_press(game, realm.land, action);
-  else if (cargo_is_end()) end_case_press(game, held, realm.land, action);
-  else if (cargo_is_open()) case_press(game, realm.land, action);
-  else field_press(game, held, action);
+  switch (screen_up()) {
+    case SCREEN_FACES: if (faces_press(game, realm, action) === FACE_TO_MENU) menu_back(); break;
+    case SCREEN_MAP: map_key(action); break;
+    case SCREEN_MENU: return menu_press(game, held, realm.land, action);
+    case SCREEN_RIDING: riding_press(action); break;
+    case SCREEN_LOG: log_press(game, realm.land, action); break;
+    case SCREEN_END_CASE: end_case_press(game, held, realm.land, action); break;
+    case SCREEN_CASE: case_press(game, realm.land, action); break;
+    default: field_press(game, held, action);
+  }
   return PRESS_DONE;
 }
