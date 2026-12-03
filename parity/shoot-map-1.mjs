@@ -25,7 +25,7 @@ mkdirSync(out_dir, { recursive: true });
 const server = url ? null : await serve(root, 0);
 const browser = await chromium.launch();
 try {
-  const page = await (await browser.newContext({ viewport: { width: 450, height: 800 }, reducedMotion: 'reduce' })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: Number(process.env.VW || 450), height: Number(process.env.VH || 800) }, reducedMotion: 'reduce' })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -40,6 +40,6 @@ try {
     else if (kind === 'n') for (let i = 0; i < Number(a); i++) await page.keyboard.press(KEY[b]);
     else throw new Error('step ' + step);
   }
-  const look = await page.evaluate(() => window.__mbw.look());
+  const look = await page.evaluate(() => (window.__mbw ? window.__mbw.look() : { seed: 'live (no test hook)', phase: '-' }));
   console.log('seed ' + look.seed + ' phase ' + look.phase + ' errors: ' + JSON.stringify(errors));
 } finally { await browser.close(); if (server) server.close(); }
