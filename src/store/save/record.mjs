@@ -4,17 +4,17 @@
 // the converter lists each of them by name in its `dropped` result. `state/game.mjs` is the running state of a place; this is the whole
 // game as it is written to disk. save_new puts the sub-records together in the order the fields are written.
 import { CR_MAX as CR_PLACE_MAX, SLOT_N } from '../../data/creatures.mjs';
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE } from '../../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { NOTE_MAX } from '../../data/day.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, NO_LOIKA } from '../../data/night.mjs';
-import { BAY, WEV_MAX } from '../../data/cargo.mjs';
-import { TRIP_MAX, REFUSED_MAX, RET_MAX } from '../../data/dock.mjs';
+import { BAY } from '../../data/cargo.mjs';
 import { FEAT_MAX } from '../../data/walk.mjs';
-import { WD_N } from '../../data/weather.mjs';
 import { strike_rec_new } from './record-strike.mjs';
 import { habit_rec_new } from './record-habit.mjs';
 import { ease_rec_new } from './record-ease.mjs';
-import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
+import { whole_case_new, whole_bay_new, whole_place_new } from './record-whole.mjs';
+import { dock_new, pending_new } from './record-dock.mjs';
+import { weather_new, pieces_new, buried_new } from './record-pieces.mjs';
 import {
   SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, ENTERED_MAX, BARE_MAX, LIVE_CR_MAX,
   FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
@@ -310,174 +310,6 @@ function place_things_new() {
     pl_pod_bx: new Uint8Array(p),
     pl_pod_by: new Uint8Array(p),
     pl_pod_night: new Uint8Array(p),
-  };
-}
-
-// Format 3, the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
-// seed and, in the case and the crates, the place it was taken in; her pod keeps her name's number. A crate keeps which end of the day it
-// was, the world turn, the species met on the walk and the events of the turn at its end; a sample keeps its id. The walk's met species are
-// the expedition's. The world turn and the day's ends are the old save's `turn` and `day_camps` above (the converter reads them already).
-// First the expedition's and the case's part.
-function whole_case_new() {
-  return {
-    exp_met_count: 0,
-    exp_met: new Uint8Array(KNOWN_MAX),
-    hold_pod_sp: new Uint8Array(POD_MAX),
-    hold_pod_idk: new Uint8Array(POD_MAX),
-    hold_pod_ida: new Int16Array(POD_MAX),
-    hold_pod_idb: new Uint16Array(POD_MAX),
-    hold_pod_gs: new Uint32Array(POD_MAX),
-    hold_pod_cell: new Int16Array(POD_MAX).fill(NO_CELL),
-    hold_pod_name: new Uint16Array(POD_MAX),
-    hold_pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // format 5: the part of day and the ground of the place a pod was taken in
-    hold_pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
-    hold_sample_id: new Uint32Array(SAMPLE_MAX),
-  };
-}
-
-// The crates' part.
-function whole_bay_new() {
-  const p = BAY * POD_MAX;
-  return {
-    bay_trip: new Uint8Array(BAY),
-    bay_turn: new Uint32Array(BAY),
-    bay_pod_bx: new Uint8Array(p),
-    bay_pod_by: new Uint8Array(p),
-    bay_pod_sp: new Uint8Array(p),
-    bay_pod_idk: new Uint8Array(p),
-    bay_pod_ida: new Int16Array(p),
-    bay_pod_idb: new Uint16Array(p),
-    bay_pod_gs: new Uint32Array(p),
-    bay_pod_cell: new Int16Array(p).fill(NO_CELL),
-    bay_pod_name: new Uint16Array(p),
-    bay_pod_part: new Uint8Array(p).fill(GOT_NONE),
-    bay_pod_land: new Uint8Array(p).fill(GOT_NONE),
-    bay_sample_id: new Uint32Array(BAY * SAMPLE_MAX),
-    bay_met_n: new Uint8Array(BAY),
-    bay_met: new Uint8Array(BAY * KNOWN_MAX),
-    bay_ev_n: new Uint8Array(BAY),
-    bay_ev_kind: new Uint8Array(BAY * WEV_MAX),
-    bay_ev_place: new Uint8Array(BAY * WEV_MAX),
-    bay_ev_who: new Int16Array(BAY * WEV_MAX).fill(-1),
-    bay_ev_amt: new Int16Array(BAY * WEV_MAX),
-  };
-}
-
-// The places' pod ids.
-function whole_place_new() {
-  const p = MAP_CELLS * WORLD_POD_MAX;
-  return {
-    pl_pod_sp: new Uint8Array(p),
-    pl_pod_idk: new Uint8Array(p),
-    pl_pod_ida: new Int16Array(p),
-    pl_pod_idb: new Uint16Array(p),
-    pl_pod_gs: new Uint32Array(p),
-    pl_pod_name: new Uint16Array(p),
-  };
-}
-
-// Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
-// carried set and the kinds known are the fields above; the dock adds whether the Companion sits in the cradle, the dock count taken, what
-// each mibi carries from the Station (growing time, arrival time, the pod it came from, released), the refusals kept and the trips waiting.
-function dock_new() {
-  return {
-    dock_seated: 0,
-    dock_seen: 0,
-    mibi_grow_at: new Uint32Array(MIBI_MAX),           // real seconds, 0 none
-    mibi_since: new Uint32Array(MIBI_MAX),             // real seconds, 0 none
-    mibi_since_floor: new Uint8Array(MIBI_MAX),
-    mibi_from: new Uint16Array(MIBI_MAX),
-    mibi_released: new Uint8Array(MIBI_MAX),
-    refused_count: 0,
-    refused_seq: new Uint16Array(REFUSED_MAX),
-    refused_id: new Int32Array(REFUSED_MAX),
-    refused_why: new Uint8Array(REFUSED_MAX),
-    trip_count: 0,
-    trip_num: new Uint16Array(TRIP_MAX),
-    trip_partner: new Int32Array(TRIP_MAX).fill(-1),
-    trip_places: new Uint8Array(TRIP_MAX),
-    trip_storm: new Uint8Array(TRIP_MAX),
-    trip_carried_n: new Uint8Array(TRIP_MAX),
-    trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
-  };
-}
-
-// Added to format 4 (a text without them reads them at their start values: no pod returned, none waiting): the last pod the
-// Station returned that was taken in, and the ones waiting to be buried.
-function pending_new() {
-  return {
-    ret_seen: 0,
-    pend_count: 0,
-    pend_ret: new Uint16Array(RET_MAX),
-    pend_sp: new Uint8Array(RET_MAX),
-    pend_ground: new Uint8Array(RET_MAX),
-    pend_gs: new Uint32Array(RET_MAX),
-    pend_cell: new Int16Array(RET_MAX),
-    pend_shed: new Uint16Array(RET_MAX),
-  };
-}
-
-// Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the weather of the expedition (state/weather.mjs). wx_d is the doubles: the band's x,
-// then the bank's x, y, dx, dy (the one list the codec takes finite numbers for).
-function weather_new() {
-  return {
-    wx_d: new Float64Array(WD_N),
-    wx_band_on: 0,
-    wx_band_dir: 0,
-    wx_band_t: 0,
-    wx_bank_on: 0,
-    wx_bank_at: 0,
-    wx_marks: new Uint8Array(MAP_CELLS),
-    wx_kept: new Int16Array(MAP_CELLS),   // added in format 11: the cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm)
-    wx_kept_n: 0,
-    wx_trip: 0,
-    wx_had: 0,
-    wx_anchor: -1,
-  };
-}
-
-// Added in format 9 (a record of format 8 reads them at their start values: nothing kept of a stone, a cup, a mark or a tuft, no warm stone): what the places keep of their stones, dew cups and strike marks
-// (state/pieces.mjs). pc_* is one entry for each piece whose state is not as made, by the place's cell, the kind letter of the piece's id (data/pieces.mjs PK_*) and its number; a field of an entry that was
-// never set is -1 (charge, full, turns), as the reference's absent field is. A fresh mark is told by its number, the turn it came. pf_* are the fresh marks of the places, tf_* the tufts (their ids are the
-// fruit's), wm_* the stones warm this turn (the reference's ex.warm).
-function pieces_new() {
-  return {
-    pc_count: 0,
-    pc_cell: new Int16Array(PIECE_SAVE_MAX),
-    pc_kind: new Uint8Array(PIECE_SAVE_MAX),
-    pc_n: new Int32Array(PIECE_SAVE_MAX),
-    pc_ch: new Int8Array(PIECE_SAVE_MAX).fill(-1),
-    pc_wt: new Int32Array(PIECE_SAVE_MAX).fill(-1),
-    pc_ws: new Int32Array(PIECE_SAVE_MAX).fill(-1),
-    pc_wseen: new Int32Array(PIECE_SAVE_MAX).fill(-1),
-    pc_full: new Int8Array(PIECE_SAVE_MAX).fill(-1),
-    pc_at: new Int32Array(PIECE_SAVE_MAX).fill(-1),
-    pc_took: new Int32Array(PIECE_SAVE_MAX),
-    pc_read: new Int32Array(PIECE_SAVE_MAX).fill(-1),
-    pf_count: 0,
-    pf_cell: new Int16Array(FRESH_SAVE_MAX),
-    pf_x: new Uint8Array(FRESH_SAVE_MAX),
-    pf_y: new Uint8Array(FRESH_SAVE_MAX),
-    pf_born: new Int32Array(FRESH_SAVE_MAX),
-    tf_count: 0,
-    tf_cell: new Int16Array(TUFT_SAVE_MAX),
-    tf_id: new Int32Array(TUFT_SAVE_MAX),
-    tf_x: new Uint8Array(TUFT_SAVE_MAX),
-    tf_y: new Uint8Array(TUFT_SAVE_MAX),
-    wm_count: 0,
-    wm_cell: new Int16Array(WARM_MAX),
-    wm_id: new Int32Array(WARM_MAX),
-  };
-}
-
-// Added in format 10 (a record of format 9 reads them at their start values; store/save/migrate.mjs sets a returned pod buried): whether a pod lying in a place is hidden (a Call must find it) and buried (the check
-// button says "Dig up the pod"), and whether a pod in the case was buried (it keeps the word "from a hole"). The reference's `h` and `bur`.
-function buried_new() {
-  const p = MAP_CELLS * WORLD_POD_MAX;
-  return {
-    pl_pod_hid: new Uint8Array(p),
-    pl_pod_bur: new Uint8Array(p),
-    hold_pod_bur: new Uint8Array(POD_MAX),
   };
 }
 

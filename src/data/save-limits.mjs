@@ -1,5 +1,6 @@
 // The save's fixed sizes and result codes. Plain numbers only, so each line has a C twin (#define or enum).
 // The old save is JSON of any size; the record the rewrite keeps is fixed: every list has a maximum here, and a save that exceeds one is refused with a code, never cut.
+import { PLACE_MAX_H } from './walk.mjs';
 
 // the rewrite's own save version: the record of record.mjs (15: a creature's ease, quiet count, stay count and the end of her bolt,
 // pl_cr_ease* and pl_cr_gone_key, pl_cr_gone_rest; 14: a creature's habit that plays, pl_cr_hab*, and the day's sleep record and her sleep
@@ -19,7 +20,7 @@ export const SAVE_BIOME_V = 3;
 export const MAP_W = 16;
 export const MAP_H = 20;
 export const MAP_CELLS = 320;
-export const ROWS_MAX = 32;            // seen rows of one place: the rewrite's PLACE_MAX_H
+export const ROWS_MAX = PLACE_MAX_H;   // seen rows of one place: the record's stride is the game's place height, one number
 
 // The old save's versions. The reference plays only SAVE_V_PLAY; it resets 7, 8 and 9 (play/src/realm/reset.mjs RESET_FROM) and keeps anything above as it is.
 export const SAVE_V_PLAY = 10;

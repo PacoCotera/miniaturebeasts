@@ -9,7 +9,7 @@ import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data
 import { NOTE_MAX } from '../data/day.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { BAY } from '../data/cargo.mjs';
-import { BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
+import { ROWS_MAX, BARE_MAX, AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { world_slot } from '../state/world.mjs';
 import { game_cr_token, game_cr_token_hab, game_cr_token_hs, game_cr_token_ease, game_cr_listed, game_set_world } from './game.mjs';
@@ -125,7 +125,7 @@ function load_rows(rec, g) {
   for (let t = 0; t < rec.tile_count; t++) {
     const cell = rec.tile_cell[t];
     if (cell < 0 || cell >= MAP_CELLS) continue;
-    for (let y = 0; y < rec.tile_h[t] && y < PLACE_MAX_H; y++) g.place[cell].seen[y] = rec.tile_rows[t * PLACE_MAX_H + y];
+    for (let y = 0; y < rec.tile_h[t] && y < PLACE_MAX_H; y++) g.place[cell].seen[y] = rec.tile_rows[t * ROWS_MAX + y];
   }
 }
 
@@ -322,7 +322,7 @@ function write_rows(rec, g) {
     if (top === 0) continue;
     rec.tile_cell[t] = cell;
     rec.tile_h[t] = top;
-    for (let y = 0; y < top; y++) rec.tile_rows[t * PLACE_MAX_H + y] = rows[y];
+    for (let y = 0; y < top; y++) rec.tile_rows[t * ROWS_MAX + y] = rows[y];
     t += 1;
   }
   rec.tile_count = t;

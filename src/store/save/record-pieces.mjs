@@ -1,0 +1,69 @@
+// The place's changing ground in the save's record: the weather (format 7), the pieces whose state is not as made (format 9) and the buried pods (format 10). record.mjs spreads them into save_new.
+import { POD_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
+import { WD_N } from '../../data/weather.mjs';
+import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
+import { MAP_CELLS } from '../../data/save-limits.mjs';
+
+// Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the weather of the expedition (state/weather.mjs). wx_d is the doubles: the band's x,
+// then the bank's x, y, dx, dy (the one list the codec takes finite numbers for).
+export function weather_new() {
+  return {
+    wx_d: new Float64Array(WD_N),
+    wx_band_on: 0,
+    wx_band_dir: 0,
+    wx_band_t: 0,
+    wx_bank_on: 0,
+    wx_bank_at: 0,
+    wx_marks: new Uint8Array(MAP_CELLS),
+    wx_kept: new Int16Array(MAP_CELLS),   // added in format 11: the cells an earlier end of the day kept, in the order the turn visits them first (the reference's day.pend.storm)
+    wx_kept_n: 0,
+    wx_trip: 0,
+    wx_had: 0,
+    wx_anchor: -1,
+  };
+}
+
+// Added in format 9 (a record of format 8 reads them at their start values: nothing kept of a stone, a cup, a mark or a tuft, no warm stone): what the places keep of their stones, dew cups and strike marks
+// (state/pieces.mjs). pc_* is one entry for each piece whose state is not as made, by the place's cell, the kind letter of the piece's id (data/pieces.mjs PK_*) and its number; a field of an entry that was
+// never set is -1 (charge, full, turns), as the reference's absent field is. A fresh mark is told by its number, the turn it came. pf_* are the fresh marks of the places, tf_* the tufts (their ids are the
+// fruit's), wm_* the stones warm this turn (the reference's ex.warm).
+export function pieces_new() {
+  return {
+    pc_count: 0,
+    pc_cell: new Int16Array(PIECE_SAVE_MAX),
+    pc_kind: new Uint8Array(PIECE_SAVE_MAX),
+    pc_n: new Int32Array(PIECE_SAVE_MAX),
+    pc_ch: new Int8Array(PIECE_SAVE_MAX).fill(-1),
+    pc_wt: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_ws: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_wseen: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_full: new Int8Array(PIECE_SAVE_MAX).fill(-1),
+    pc_at: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pc_took: new Int32Array(PIECE_SAVE_MAX),
+    pc_read: new Int32Array(PIECE_SAVE_MAX).fill(-1),
+    pf_count: 0,
+    pf_cell: new Int16Array(FRESH_SAVE_MAX),
+    pf_x: new Uint8Array(FRESH_SAVE_MAX),
+    pf_y: new Uint8Array(FRESH_SAVE_MAX),
+    pf_born: new Int32Array(FRESH_SAVE_MAX),
+    tf_count: 0,
+    tf_cell: new Int16Array(TUFT_SAVE_MAX),
+    tf_id: new Int32Array(TUFT_SAVE_MAX),
+    tf_x: new Uint8Array(TUFT_SAVE_MAX),
+    tf_y: new Uint8Array(TUFT_SAVE_MAX),
+    wm_count: 0,
+    wm_cell: new Int16Array(WARM_MAX),
+    wm_id: new Int32Array(WARM_MAX),
+  };
+}
+
+// Added in format 10 (a record of format 9 reads them at their start values; store/save/migrate.mjs sets a returned pod buried): whether a pod lying in a place is hidden (a Call must find it) and buried (the check
+// button says "Dig up the pod"), and whether a pod in the case was buried (it keeps the word "from a hole"). The reference's `h` and `bur`.
+export function buried_new() {
+  const p = MAP_CELLS * WORLD_POD_MAX;
+  return {
+    pl_pod_hid: new Uint8Array(p),
+    pl_pod_bur: new Uint8Array(p),
+    hold_pod_bur: new Uint8Array(POD_MAX),
+  };
+}
