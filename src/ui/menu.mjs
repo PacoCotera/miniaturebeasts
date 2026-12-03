@@ -15,7 +15,7 @@ import { end_can_send } from '../state/read-end.mjs';
 import { menu_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_root, screen_line_set } from './screen.mjs';
 import { type_label_make, label_colour, TYPE_NORMAL, COL_INK, COL_MIST } from './parts.mjs';
-import { type_w } from './type.mjs';
+import { type_w, type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
 const MENU_Y = BAR_H + 8;     // the view's top, 8 px on (the reference's VIEW_Y + 8)
@@ -23,13 +23,15 @@ const MENU_X_GAP = 8;
 const TEXT_X = 64;            // the icon's column comes first (the reference's 64 px)
 const TEXT_PAD = 14;
 const MENU_W_MAX = 250;
+const LINES_MAX = 3;          // a long row (a long name) wraps inside the box as the reference's wrapText does, three lines at most
+const LINE_STEP = 16;
 
 const st = { open: 0, n: 0, sel: 0, her: -1, her_no: 0, row: new Uint8Array(ROW_MAX), far: new Uint8Array(ROW_MAX) };
-const label = [0, 0, 0, 0, 0];
+const label = [];             // LINES_MAX labels for each row
 
 export function menu_build() {
   const root = screen_root();
-  for (let i = 0; i < ROW_MAX; i++) label[i] = type_label_make(root, COL_INK, TYPE_NORMAL);
+  for (let i = 0; i < ROW_MAX * LINES_MAX; i++) label.push(type_label_make(root, COL_INK, TYPE_NORMAL));
   menu_hide();
 }
 
@@ -85,7 +87,7 @@ export function menu_far(row) {
 }
 
 export function menu_hide() {
-  for (let i = 0; i < ROW_MAX; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
+  for (let i = 0; i < label.length; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
 }
 
 function row_words(row) {
@@ -108,6 +110,17 @@ function row_ok(row) {
   return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + row_words(row);
 }
 
+// Row i's words from x, wrapped to the room: one line on the row's middle, more centred on it 16 px apart (as the reference does).
+function row_put(i, x, room) {
+  const lines = type_wrap(type_clean(row_words(st.row[i])), room, LINES_MAX);
+  const top = MENU_Y + 10 + i * MENU_ROW_H + (MENU_ROW_H >> 1) - 8 - (lines.length > 1 ? 8 : 0);
+  for (let k = 0; k < lines.length; k++) {
+    const obj = label[i * LINES_MAX + k];
+    put(obj, lines[k], x, top + k * LINE_STEP);
+    label_colour(obj, st.far[i] ? COL_MIST : COL_INK);
+  }
+}
+
 // Paints the box into the view and puts the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
 export function menu_show(view, left, hart) {
   let widest = 0;
@@ -117,11 +130,8 @@ export function menu_show(view, left, hart) {
   const icons = [];
   for (let i = 0; i < st.n; i++) icons.push(row_icon(hart, st.row[i]));
   menu_draw(view, st.n, st.sel, x, MENU_Y, w, icons);
-  for (let i = 0; i < ROW_MAX; i++) {
-    if (i >= st.n) { lv.obj_set_pos(label[i], 0, SCREEN_H); continue; }
-    put(label[i], row_words(st.row[i]), x + TEXT_X, MENU_Y + 10 + i * MENU_ROW_H + (MENU_ROW_H >> 1) - 8);
-    label_colour(label[i], st.far[i] ? COL_MIST : COL_INK);
-  }
+  menu_hide();
+  for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, w - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
   screen_line_set(row_ok(on), WORD_CLOSE, st.far[st.sel] === 1, []);
 }
