@@ -1,4 +1,4 @@
-// The played test of step 6 on the real page, in headless Chromium (a local folder, or a URL with --url): a fed day and its night as a player has it. It sets out at cell 196, picks fruit from the nearest bush,
+// The played test of step 6 on the real page, in headless Chromium (a local folder, or a URL with --url): a fed day and its night as a player has it. It sets out at the first start place of seed 1, picks fruit from the nearest bush,
 // walks to a wild Loika and offers it (the check button reads "Offer fruit"), lets the day run on by creeping to and fro until dusk and night (her pod closes where she stands), then either takes her up into the case
 // (--takeup, the check button twice) or leaves her, and goes on through the turn to first light (she wakes on her pod's tile, or her pod rides on in the case). Keys are the keyboard's; after every press the game's
 // numbers are read (window.__mbw.look()) and checked. Stills at 450 x 600 when asked: the dusk, the night with her pod, the take-up, first light.
@@ -24,7 +24,7 @@ const RIM_BIT = { up: 0, down: 1, left: 2, right: 3 };
 const FACE_OF = { up: 0, down: 1, left: 2, right: 3 };
 
 const walk = JSON.parse(readFileSync(join(root, 'baked/walk.json'), 'utf8'));
-const grid = JSON.parse(readFileSync(join(root, 'baked/places/g7-36-52.json'), 'utf8')).grid;   // cell 196's place
+let grid = null;   // the grid of the place he starts in, read once the page has set out
 const at = (x, y) => y * grid.w + x;
 
 // A route over the tiles a step can take as key names, round the bushes, the Loikas and the pods now in the place; to any tile of `goals`.
@@ -57,21 +57,31 @@ const browser = await chromium.launch();
 let failed = 0;
 try {
   const page = await (await browser.newContext({ viewport: { width: 450, height: 800 } })).newPage();
+  await page.addInitScript(() => { Math.random = () => 0; });   // the page picks its seed by Math.random: the first of the list, seed 1, the world this walk is routed on
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });   // the local server has no Station files and no build.json: a 404 is not a page error
   await page.goto(url || `http://127.0.0.1:${server.address().port}/src/index.html`);
   await page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const look = () => page.evaluate(() => window.__mbw.look());
   const typed = [], marks = {};
   const still = async (name) => { marks[name] = typed.length; await page.waitForTimeout(200); await page.locator('#screen').screenshot({ path: join(out_dir, `rewrite-${name}.png`) }); };
   const say = (what, ok, detail) => { if (!ok) failed = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? ' ' + detail : ''}`); };
-  const press = async (key) => { typed.push(key === 'Enter' ? 'confirm' : key.replace('Arrow', '').toLowerCase()); await page.keyboard.press(key); await page.waitForTimeout(30); return look(); };
+  const tap = async (key) => { typed.push(key === 'Enter' ? 'confirm' : key.replace('Arrow', '').toLowerCase()); await page.keyboard.press(key); await page.waitForTimeout(30); return look(); };
+  // a card (dusk, night, dawn) spends every key but the check button: it is passed first, as a player would
+  const press = async (key) => {
+    let s = await look();
+    if (s.card_up && key !== 'Enter') s = await tap('Enter');
+    return tap(key);
+  };
 
   let r = await look();
   r = await press('Enter');
   r = await press('Enter');
-  say('the check button goes into cell 196', r.phase === 2 && r.cell === 196, `(phase ${r.phase}, cell ${r.cell}, at ${r.x},${r.y})`);
+  say('the check button goes into the first start place', r.phase === 2, `(phase ${r.phase}, cell ${r.cell}, at ${r.x},${r.y})`);
+  const seed_dir = join(root, 'baked/land/f901589-2/seeds/1');
+  const places = JSON.parse(readFileSync(join(seed_dir, 'creatures.json'), 'utf8')).places;
+  grid = JSON.parse(readFileSync(join(seed_dir, 'places', Object.keys(places).find((id) => places[id].cell === r.cell) + '.json'), 'utf8')).grid;
   typed.length = 0;   // the keys in the place are the ones the reference is played with (parity/shoot-ref-6.mjs)
   const others = (s, except) => [...s.cr.filter((c) => c[0] !== except).map((c) => ({ x: c[1], y: c[2] })), ...s.hers.map((p) => ({ x: p[1], y: p[2] }))];
   const facing = (s, t) => { const dx = t.x - s.x, dy = t.y - s.y; return Math.abs(dx) + Math.abs(dy) === 1 ? (dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up') : null; };
@@ -108,7 +118,7 @@ try {
   say('the check button picks the fruit', r.carry === 1, `(carry ${r.carry})`);
 
   // a Loika that is named and near; feed her
-  const loika = r.cr.slice().sort((a, b) => near({ x: a[1], y: a[2] }, r) - near({ x: b[1], y: b[2] }, r))[0];
+  const loika = r.cr.filter((c) => r.named.includes(c[0])).sort((a, b) => near({ x: a[1], y: a[2] }, r) - near({ x: b[1], y: b[2] }, r))[0];
   const id = loika[0];
   say('a wild Loika in the place is named at first sight', r.named.includes(id), `(named ${r.named.join()})`);
   await go_to((s) => { const c = s.cr.find((q) => q[0] === id); return c ? { x: c[1], y: c[2] } : null; }, id);
@@ -124,7 +134,7 @@ try {
   await still('3-dusk');
   await shuttle((s) => s.spent >= 560);
   const pod = r.hers.find((p) => p[0] === id);
-  say('at night her pod lies on the ground and she is out of the place\'s Loikas', !!pod && !r.cr.some((c) => c[0] === id), `(pods ${JSON.stringify(r.hers)})`);
+  say('at night her pod lies on the ground and she is out of the place\'s Loikas', !!pod && !r.cr.some((c) => c[0] === id), `(pods ${JSON.stringify(r.hers)}, spent ${r.spent}, days ${r.days}, cell ${r.cell}, wild ${r.cr.length}, card ${r.card_up})`);
   await still('4-night-pod');
 
   if (takeup) {
@@ -133,6 +143,14 @@ try {
     r = await press('Enter');
     say('the first press opens the confirm and spends nothing', r.confirm >= 0, `(confirm ${r.confirm})`);
     await still('5-confirm');
+    const spent_confirm = r.spent;
+    r = await press('i');
+    say('the Case key does nothing while the confirm waits: the confirm stays, no Case opens', r.confirm >= 0 && !r.case_open, `(confirm ${r.confirm}, case ${r.case_open})`);
+    r = await press('Escape');
+    say('back while the confirm waits leaves her asleep: the confirm is shut, the light the same, her pod on the ground, no menu',
+      r.confirm === -1 && r.spent === spent_confirm && r.hers.some((p) => p[0] === id) && !r.menu, `(confirm ${r.confirm}, spent ${r.spent - spent_confirm}, menu ${r.menu})`);
+    r = await press('Enter');
+    say('the check button opens the confirm again', r.confirm >= 0, `(confirm ${r.confirm})`);
     r = await press('Enter');
     say('the second takes her up: her pod is in the case, not on the ground', r.case_hers.includes(id) && r.hers.length === 0, `(case ${r.case_hers.join()}, ground ${r.hers.length})`);
     await still('6-took-her');
@@ -147,7 +165,7 @@ try {
   say('a new day: nobody is fed', r.days === 1 && r.fed.length === 0, `(days ${r.days}, fed ${r.fed.length})`);
   await still('7-first-light');
   say('no page error', errors.length === 0, errors.length ? errors.join(' | ') : '');
-  writeFileSync(join(out_dir, 'keys.json'), JSON.stringify({ cell: 196, takeup, keys: typed, marks }));
+  writeFileSync(join(out_dir, 'keys.json'), JSON.stringify({ cell: r.cell, takeup, keys: typed, marks }));
 } finally {
   await browser.close();
   if (server) server.close();

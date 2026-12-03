@@ -5,6 +5,7 @@ import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, 
 import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
+import { night_her_cancel } from './rules/night.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, LOG_BACK, LOG_CASE } from './ui/log.mjs';
@@ -112,9 +113,13 @@ function log_press(game, land, action) {
 }
 
 // No screen open: the Case key opens the Case, back the menu; any other key is the expedition's, which a sealed one does not take but for ✓, "Next expedition".
+// While the take-her-up confirm waits only ✓ and back act (the reference's chooser): back leaves her asleep, the Case key does nothing.
 function field_press(game, held, action) {
   const sealed = game.phase === PHASE_SEALED;
-  if (action === ACT_CASE) cargo_open();
+  if (game.night.confirm >= 0 && action !== ACT_CONFIRM) {
+    if (action === ACT_BACK) night_her_cancel(game);
+  }
+  else if (action === ACT_CASE) cargo_open();
   else if (action === ACT_BACK) menu_open(game, sealed ? 1 : 0, her_screen(game));
   else if (!sealed) expedition_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);

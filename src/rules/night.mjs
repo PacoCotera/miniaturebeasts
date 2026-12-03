@@ -97,7 +97,7 @@ export function night_her_confirm(g, at) {
   return 1;
 }
 
-// ← or the Case's key while the confirm is open: she is left asleep, nothing spent.
+// ← while the confirm is open (the Case's key does nothing): she is left asleep, nothing spent.
 export function night_her_cancel(g) {
   night_set_confirm(g.night, -1);
 }
