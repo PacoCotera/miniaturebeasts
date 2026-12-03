@@ -11,7 +11,7 @@ test('land_window makes the reference windows, and makes no array a call', () =>
   const held = arrays.map((k) => win[k]);
   for (const cell of CELLS) {
     land_window(C, cell.X, cell.Y, win);
-    assert.equal(mark_diff(win, cell, 'streams'), null);
+    assert.equal(mark_diff(win, cell, cell.sums.final ? 'final' : 'streams'), null);
   }
   assert.deepEqual(arrays.map((k) => win[k]), held, 'every array of the record is the one it was made with');
   assert.equal(win.over, 0);

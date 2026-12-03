@@ -9,6 +9,15 @@ import { land_win_shore, land_win_wide, land_win_smooth, land_win_coast } from '
 import { land_win_raised, land_win_cliff } from '../../src/land/window-raised.mjs';
 import { land_win_wayups, land_win_banks } from '../../src/land/window-wayups.mjs';
 import { land_win_streams } from '../../src/land/window-streams.mjs';
+import { land_win_trails } from '../../src/land/window-trails-cell.mjs';
+import { land_win_settle_prep, land_win_settle, land_win_off_lane } from '../../src/land/window-settle.mjs';
+import { land_win_fade } from '../../src/land/window-fade.mjs';
+import { land_win_gates, land_win_gap_rounds } from '../../src/land/window-ways.mjs';
+import { land_win_spurs } from '../../src/land/window-spurs.mjs';
+import { land_win_run_fords } from '../../src/land/window-fords.mjs';
+import { land_win_split_fords } from '../../src/land/window-split.mjs';
+import { land_win_tidy } from '../../src/land/window-tidy.mjs';
+import { land_win_lips, land_win_wander } from '../../src/land/window-finish.mjs';
 
 // [name, from, to, run(C, win, X, Y)]
 export const STEPS = [
@@ -24,6 +33,37 @@ export const STEPS = [
   ['streams', 'cliff minFeature', 'streams', (C, win, X, Y) => {
     land_win_wayups(C, win, X, Y);
     land_win_streams(C, win, X, Y);
+  }],
+  ['trails', 'streams', 'trails+gates', (C, win, X, Y) => land_win_trails(C, win, X, Y)],
+  ['settle', 'trails+gates', 'settle', (C, win, X, Y) => {
+    land_win_settle_prep(C, win, X, Y);
+    land_win_settle(win, false);
+  }],
+  ['fade', 'settle', 'fade', (C, win, X, Y) => {
+    land_win_settle_prep(C, win, X, Y);
+    land_win_off_lane(win);
+    land_win_fade(win, false);
+  }],
+  ['gates', 'fade', 'gates', (C, win, X, Y) => {
+    land_win_settle_prep(C, win, X, Y);
+    land_win_gates(C, win, X, Y);
+  }],
+  ['gap rounds', 'gates', 'gap rounds', (C, win, X, Y) => {
+    land_win_settle_prep(C, win, X, Y);
+    land_win_gap_rounds(C, win);
+  }],
+  ['spurs', 'gap rounds', 'spurs', (C, win, X, Y) => {
+    land_win_settle_prep(C, win, X, Y);
+    land_win_spurs(C, win, X, Y);
+  }],
+  ['fords+tidy', 'spurs', 'gaps+spurs', (C, win) => {
+    land_win_run_fords(C, win);
+    land_win_split_fords(C, win);
+    land_win_tidy(win);
+  }],
+  ['lips+wander', 'gaps+spurs', 'tops', (C, win) => {
+    land_win_lips(win);
+    land_win_wander(C, win);
   }],
 ];
 

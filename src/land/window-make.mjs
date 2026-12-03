@@ -9,6 +9,15 @@ import { land_win_shore, land_win_wide, land_win_smooth, land_win_coast } from '
 import { land_win_raised, land_win_cliff } from './window-raised.mjs';
 import { land_win_wayups, land_win_banks } from './window-wayups.mjs';
 import { land_win_streams } from './window-streams.mjs';
+import { land_win_trails } from './window-trails-cell.mjs';
+import { land_win_settle_prep, land_win_settle, land_win_off_lane } from './window-settle.mjs';
+import { land_win_fade } from './window-fade.mjs';
+import { land_win_gates, land_win_gap_rounds } from './window-ways.mjs';
+import { land_win_spurs } from './window-spurs.mjs';
+import { land_win_run_fords } from './window-fords.mjs';
+import { land_win_split_fords } from './window-split.mjs';
+import { land_win_tidy } from './window-tidy.mjs';
+import { land_win_lips, land_win_wander } from './window-finish.mjs';
 
 export function land_window(C, X, Y, win) {
   win.over = 0;
@@ -24,5 +33,18 @@ export function land_window(C, X, Y, win) {
   land_win_cliff(win);
   land_win_wayups(C, win, X, Y);
   land_win_streams(C, win, X, Y);
+  land_win_trails(C, win, X, Y);
+  land_win_settle_prep(C, win, X, Y);
+  land_win_settle(win, false);
+  land_win_off_lane(win);
+  land_win_fade(win, false);
+  land_win_gates(C, win, X, Y);
+  land_win_gap_rounds(C, win);
+  land_win_spurs(C, win, X, Y);
+  land_win_run_fords(C, win);
+  land_win_split_fords(C, win);
+  land_win_tidy(win);
+  land_win_lips(win);
+  land_win_wander(C, win);
   land_win_banks(C, win, X, Y);
 }
