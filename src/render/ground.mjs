@@ -23,7 +23,7 @@ function decal_on_mark(lv, tx, ty) {
   return 0;
 }
 
-function decal_dropped(lv, sprite, decal) {
+export function decal_dropped(lv, sprite, decal) {
   if (sprite.cliff === 1) return 0;
   const tx = Math.floor(decal.x / TILE) - 1;
   const ty = Math.floor(decal.y / TILE) - 1;
@@ -35,8 +35,8 @@ function decal_dropped(lv, sprite, decal) {
 }
 
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
-// 0. place: from baked_place_load; lv: its level (the lists in force); set: from baked_tiles_load.
-export function ground_draw(view, place, lv, set, cam_x, cam_y) {
+// 0. place: from baked_place_load; lv: its level (the lists in force); set: from baked_tiles_load. bare 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
+export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   const cols = place.w + 1;
   const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
   const i1 = Math.min(place.w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
@@ -54,7 +54,7 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y) {
       }
     }
   }
-  for (let d = 0; d < place.decals.length; d++) {
+  for (let d = 0; d < place.decals.length && bare === 0; d++) {
     const decal = place.decals[d];
     const s = set.sprites[decal.kind];
     const x = decal.x - s.anchor48[0];

@@ -1,0 +1,108 @@
+// The decals (the flowers, pebbles and tufts of a place's ground) as the look-around lays them. The reference draws the place at 2 Tp px a tile (24 or 16) and keeps every second pixel (places/src/ground.mjs renderSmall),
+// and at that size a decal is not the 48 px picture sampled but its own reduced picture: each 2 x 2 block of the sprite (3 x 3 at 16 px) becomes the block's most frequent colour, the darker one on a tie, clear unless half
+// of the block is drawn (places/src/bakeset.mjs halve, places/src/sixteen.mjs thirds), set down at the anchor's reduced place (sprites.mjs scaleTo, blitPlaced). Here the decals of one place are laid straight into
+// the small picture: a pixel of the 2 Tp px picture shows when both its coordinates are odd. Whole numbers only; the reduced pictures are made once for a tile set and size.
+import { TILE, APRON, PLACE_MAX_W, PLACE_MAX_H, PEEK_TILE_SMALL } from '../data/walk.mjs';
+import { blit_rle } from './blit.mjs';
+import { decal_dropped } from './ground.mjs';
+
+const FIRST_SET_INDEX = 48;
+const FULL_MAX = 1 << 17;                    // room for the largest decal picture of the tile set at full size (a cliff piece of 74124 px)
+const full = new Uint8Array(FULL_MAX);
+const lum = new Float32Array(256);
+const cache = { set: null, size: 0, kind: [] };   // the reduced pictures { w, h, ax, ay, px } by the tile set's sprite number
+
+// The luminance of each palette number as the reference's reduction reads it: at 24 px the whole palette, at 16 px only the tile set's own colours (the first 48 numbers count as 0).
+function lum_fill(set, palette, k) {
+  lum.fill(0);
+  for (let i = k === 2 ? 0 : FIRST_SET_INDEX; i < palette.length; i++) {
+    const c = palette[i];
+    lum[i] = 0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+  }
+}
+
+// The picture's pixel (x, y), or -1 past its edge.
+const pixel_at = (px, w, h, x, y) => (x < w && y < h ? px[y * w + x] : -1);
+
+// How many pixels of the block (bx, by) of size k are colour v.
+function block_count(px, w, h, k, bx, by, v) {
+  let c = 0;
+  for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) if (pixel_at(px, w, h, bx * k + dx, by * k + dy) === v) c++;
+  return c;
+}
+
+// Does colour v, held c times, beat colour best, held best_n times: more often, else the darker, else the lower number.
+function beats(v, c, best, best_n) {
+  if (c !== best_n) return c > best_n;
+  return lum[v] !== lum[best] ? lum[v] < lum[best] : v < best;
+}
+
+// The block (bx, by) of a picture w x h reduced by k: its most frequent colour, the darker on a tie (the lower number on equal light), or 0 when under half of it is drawn.
+function block_colour(px, w, h, k, bx, by) {
+  let n = 0;
+  let opaque = 0;
+  let best = 0;
+  let best_n = 0;
+  for (let dy = 0; dy < k; dy++) {
+    for (let dx = 0; dx < k; dx++) {
+      const v = pixel_at(px, w, h, bx * k + dx, by * k + dy);
+      if (v < 0) continue;
+      n++;
+      if (v === 0) continue;
+      opaque++;
+      const c = block_count(px, w, h, k, bx, by, v);
+      if (beats(v, c, best, best_n)) { best = v; best_n = c; }
+    }
+  }
+  return opaque * 2 < n ? 0 : best;
+}
+
+// The reduced picture of sprite `kind` of the set for pictures `size` px a tile (24 or 16).
+function small_of(set, kind, size) {
+  if (cache.set !== set || cache.size !== size) {
+    cache.set = set;
+    cache.size = size;
+    cache.kind.length = 0;
+  }
+  if (cache.kind[kind] !== undefined) return cache.kind[kind];
+  const s = set.sprites[kind];
+  const k = TILE / size === 2 ? 2 : 3;
+  full.fill(0, 0, s.w48 * s.h48);
+  blit_rle(full, s.w48, s.h48, 0, 0, 0, 0, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
+  const w = Math.ceil(s.w48 / k);
+  const h = Math.ceil(s.h48 / k);
+  const px = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = block_colour(full, s.w48, s.h48, k, x, y);
+  cache.kind[kind] = { w, h, ax: Math.round(s.anchor48[0] / k), ay: Math.round(s.anchor48[1] / k), px };
+  return cache.kind[kind];
+}
+
+// The decals of the place laid into `layer`, the place's small picture (grid.w * Tp by grid.h * Tp numbers, 0 where none): lv the place's level, set the tile set, palette the view's palette (the walk art's), Tp the
+// tile size of the look-around (12 or 8).
+export function decals_small_fill(layer, place, lv, set, palette, Tp) {
+  const size = 2 * Tp;
+  const k = TILE / size === 2 ? 2 : 3;
+  layer.fill(0, 0, lv.grid.w * Tp * lv.grid.h * Tp);
+  lum_fill(set, palette, k);
+  for (let d = 0; d < place.decals.length; d++) {
+    const decal = place.decals[d];
+    if (decal_dropped(lv, set.sprites[decal.kind], decal) === 1) continue;
+    const pic = small_of(set, decal.kind, size);
+    pic_lay(layer, pic, Math.floor(decal.x / k) - pic.ax, Math.floor(decal.y / k) - pic.ay, lv.grid.w * Tp, lv.grid.h * Tp, Tp);
+  }
+}
+
+// One reduced picture with its corner at (x0, y0) of the 2 Tp px picture, into the layer (cols x rows): only the pixels with both coordinates odd are kept, the grid's corner (the apron skipped) the layer's.
+function pic_lay(layer, pic, x0, y0, cols, rows, Tp) {
+  for (let v = 0; v < pic.h; v++) {
+    const j = ((y0 + v - 1) >> 1) - APRON * Tp;
+    if (((y0 + v) & 1) === 0 || j < 0 || j >= rows) continue;
+    for (let u = 0; u < pic.w; u++) {
+      const i = ((x0 + u - 1) >> 1) - APRON * Tp;
+      if (((x0 + u) & 1) === 1 && pic.px[v * pic.w + u] !== 0 && i >= 0 && i < cols) layer[j * cols + i] = pic.px[v * pic.w + u];
+    }
+  }
+}
+
+// The size of the layer the largest place needs.
+export const DECALS_SMALL_BYTES = PLACE_MAX_W * PLACE_MAX_H * PEEK_TILE_SMALL * PEEK_TILE_SMALL;

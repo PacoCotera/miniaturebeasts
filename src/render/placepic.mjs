@@ -43,8 +43,8 @@ function chunk_things(pp, lv, set, lifted, cx, cy) {
 }
 
 // Cuts the VIEW_W x VIEW_H piece of the place whose corner is (cx, cy) of its picture (placepic_begin has listed the place's things): pp.ground has the ground, pp.sprites the props and crowns that
-// stand where lifted(tx, ty) is 1. place: from baked_place_load, lv: its level, set: the tile set.
-export function placepic_cut(pp, place, lv, set, lifted, cx, cy) {
-  ground_draw(pp.ground, place, lv, set, cx, cy);
+// stand where lifted(tx, ty) is 1. place: from baked_place_load, lv: its level, set: the tile set. bare 1: the ground without its decals (see ground_draw).
+export function placepic_cut(pp, place, lv, set, lifted, cx, cy, bare = 0) {
+  ground_draw(pp.ground, place, lv, set, cx, cy, bare);
   chunk_things(pp, lv, set, lifted, cx, cy);
 }

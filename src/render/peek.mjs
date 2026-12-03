@@ -7,6 +7,7 @@ import {
   VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_W, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, BUSH_W, BUSH_H,
 } from '../data/walk.mjs';
 import { mark_mirrored } from './pieces.mjs';
+import { decals_small_fill, DECALS_SMALL_BYTES } from './decals-small.mjs';
 import { blit_raw } from './blit.mjs';
 import { LOOK_MARK_STRIKE, LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
@@ -21,6 +22,7 @@ const WIN = 3;                                    // the window is three places 
 const pp = placepic_new();                        // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
 const mask = veil_new(WIN * PLACE_MAX_W, WIN * PLACE_MAX_H);   // the window's veil: one mask over the nine places
 const far = new Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H);
+const decal = new Uint8Array(DECALS_SMALL_BYTES);   // the decals of the place being cut, laid at the size shown (render/decals-small.mjs)
 const slots = new Int16Array(WIN * WIN);          // the world's slot of each place of the window (row by row), -1 where none is drawn
 const dark = new Uint8Array(WIN * WIN);           // 1 where a place of the window is not drawn: its dark meets the seen land on the soft edge (render/peekedge.mjs)
 const cur = { g: null, lv: null, cell: 0 };       // the place being cut: its game, level and realm cell
@@ -102,41 +104,44 @@ function source_at(i, Tp) {
   return APRON * TILE + (((4 * i + 3) * TILE / (4 * Tp)) | 0);
 }
 
-// One chunk of one place copied into the peek: every small pixel of the rectangle o whose source lies in the chunk at (cx, cy). A prop or crown is drawn where it is; the ground where the veil's mask
-// leaves it clear.
+// The colour of small pixel (i, j) of the place, whose source in the chunk is (u, v), or 0 for none: a prop or crown where it is; else the ground, with its decals over it, where the veil's mask leaves it clear.
+function small_colour(o, i, j, u, v) {
+  const c = pp.sprites[v * VIEW_W + u];
+  if (c !== 0) return c;
+  const ground = decal[j * o.dw + i] !== 0 ? decal[j * o.dw + i] : pp.ground[v * VIEW_W + u];
+  return ground === 0 || veil_far_small(mask, o.Tp, o.wu + i, o.wv + j) === 1 ? 0 : ground;
+}
+
+// One chunk of one place copied into the peek: every small pixel of the rectangle o whose source lies in the chunk at (cx, cy).
 function chunk_copy(view, o, cx, cy) {
   for (let j = o.j0; j < o.j1; j++) {
     const v = source_at(j, o.Tp) - cy;
     if (v < 0 || v >= VIEW_H) continue;
     for (let i = o.i0; i < o.i1; i++) {
       const u = source_at(i, o.Tp) - cx;
-      if (u < 0 || u >= VIEW_W) continue;
-      let c = pp.sprites[v * VIEW_W + u];
-      if (c === 0) {
-        c = pp.ground[v * VIEW_W + u];
-        if (c === 0 || veil_far_small(mask, o.Tp, o.wu + i, o.wv + j) === 1) continue;
-      }
-      view[(o.y + j) * VIEW_W + o.x + i] = c;
+      const c = u < 0 || u >= VIEW_W ? 0 : small_colour(o, i, j, u, v);
+      if (c !== 0) view[(o.y + j) * VIEW_W + o.x + i] = c;
     }
   }
 }
 
 // The place (level lv, realm cell `cell`) with its corner at (x, y) of the view, Tp px a tile, k its place in the window (row by row): only the part inside the view is cut and copied.
-function place_peek(view, set, g, place, lv, cell, x, y, Tp, k) {
+function place_peek(view, set, palette, g, place, lv, cell, x, y, Tp, k) {
   const o = {
     x, y, Tp, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.w * Tp, VIEW_W - x), j1: Math.min(lv.grid.h * Tp, VIEW_H - y),
-    wu: (k % WIN) * lv.grid.w * Tp, wv: ((k / WIN) | 0) * lv.grid.h * Tp,
+    wu: (k % WIN) * lv.grid.w * Tp, wv: ((k / WIN) | 0) * lv.grid.h * Tp, dw: lv.grid.w * Tp,
   };
   if (o.i0 >= o.i1 || o.j0 >= o.j1) return;
   cur.g = g;
   cur.lv = lv;
   cur.cell = cell;
   placepic_begin(pp, place, set);
+  decals_small_fill(decal, place, lv, set, palette, Tp);
   const px1 = source_at(o.i1 - 1, Tp);
   const py1 = source_at(o.j1 - 1, Tp);
   for (let cy = source_at(o.j0, Tp); cy <= py1; cy += VIEW_H) {
     for (let cx = source_at(o.i0, Tp); cx <= px1; cx += VIEW_W) {
-      placepic_cut(pp, place, lv, set, cur_lifted, cx, cy);
+      placepic_cut(pp, place, lv, set, cur_lifted, cx, cy, 1);
       chunk_copy(view, o, cx, cy);
     }
   }
@@ -202,7 +207,7 @@ export function peek_draw(view, g, held, places, set, realm, art, look, items, p
   window_veil(g, held);
   fog_fill(view, realm);
   for (let k = 0; k < WIN * WIN; k++) {
-    if (slots[k] >= 0) place_peek(view, set, g, places[slots[k]], held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp, k);
+    if (slots[k] >= 0) place_peek(view, set, art.palette, g, places[slots[k]], held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp, k);
   }
   for (let k = 0; k < WIN * WIN; k++) {   // the bushes of the places round the place, then the dark's edge over them, then the place's own bushes
     if (slots[k] >= 0 && k !== WIN * WIN >> 1) bushes_small(view, g, art, held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp);
