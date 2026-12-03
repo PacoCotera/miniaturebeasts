@@ -408,3 +408,16 @@ The owner, 2026-12-02 18:4x: "weren't we going to move the map maker to the stat
 5. **The port keeps the reference's doubles until it is proven equal;** the rest of "move to integers" is owed after the join, as a new land version. Why not now: the checkers compare with the reference bit for bit, and the replays play both games on one land.
 
 The whole of it, with each figure's source, is `docs/land-maker-port.md`, 'The Station makes, the Companion plays'. This replaces "It is never on the device" of 'The land layer' above as the reason `src/land/` is outside the page and the budget: it is the Station's.
+
+## The map is the rewrite's own, drawn from a file baked with the land (rewrite-architect-9, 2026-12-02)
+
+The owner, 2026-12-02 19:3x, shown the map proposal (internal repo `reports/map-design-1.md`): "I like it. proceed." The map is built to that design in its seven steps, not to the reference.
+
+1. **One file a seed, `map.bin`:** the land's pictures at 3, 2 and 1 px a tile, the survey's blocks and which places are told. A stage of the baker makes it from the place files (`tools/bake-map.mjs`, beside `tools/bake-stones.mjs`), so it is the Station's and waits for no land or dock job.
+2. **Rows packed by run, not deflate.** About 455 KB a land against 204 KB deflated (seed 61). Why: the reader is thirty lines of whole-number code, the same in C; an inflater's cost on the P4 is not measured; and whether the region's files are deflated is the dock format's decision for all of them at once.
+3. **The reader is `store/mapfile.mjs`**, bytes in and a fixed record out. The renderer unpacks one place at a time (6,048 bytes at the most) and draws it into the view, so no picture of the whole map is held.
+4. **A place has one drawer.** The baker draws a place with the game's own drawer (`render/placepic.mjs`, cut out of the peek), then reduces it. Three rules give a block its colour: props win their block at 2 and 1 px (25 %), a colour on the keep list keeps its block (the sand, 15, 15, 12 %), else the commonest colour.
+5. **Seen is the veil's own bits, on every map.** The cells the reference's map shows and has been in are still written, saved and compared, and no longer drawn.
+6. **Steps 1 and 2 add nothing to the save.** Format 15 stays; step 3 takes the next number, whatever it is on main when it starts.
+
+The whole of it is `docs/map.md`, with the entry for `docs/differences.md` that step 1 pastes.

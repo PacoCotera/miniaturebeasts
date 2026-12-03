@@ -105,6 +105,21 @@ Added 2026-12-02 19:0x (rewrite-architect-8), for OWNER 2026-12-02 18:4x: "weren
 - **Not counted here yet:** the dock's receive ring of 16 KB of internal memory that `dock-link.md` 3.2 asks for. It is a DMA buffer, so it would come out of the 32 KB pool of the budget table's "Drivers and DMA" row, half of that pool; the first build says whether the pool holds.
 - **Cut 5** (a limit on the levels kept) now has its number: nine places, the one he is in and its neighbours. It is the reader's job with the place format.
 
+## The map
+
+Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I like it. proceed." (the map proposal). Planned, not built: the rows come with the map's steps 1 and 2. The whole of it is `docs/map.md`.
+
+| What | Bytes | Where |
+| --- | --- | --- |
+| The seed's map file, `map.bin` | about 465,000 a land (seed 61, an estimate from the proposal's pictures) | flash, with the region |
+| The reader's tables (told, the flags' tiles, the survey, the offsets) | 9,932 | read-only: flash, or PSRAM if copied |
+| One place's picture, unpacked while the map is drawn | 6,048 | internal |
+| His place at 1 px a tile and the top bar's corner picture (step 2) | 1,344 | internal |
+
+- **Internal memory grows by 7,392 bytes over the two steps:** from 161,042 (at `78af046`) to 168,434 of 262,144.
+- **No picture of the whole map is held.** The map is drawn a place at a time into the view picture, which is already counted. The proposal's 217,728 bytes of PSRAM while the map is open are not needed.
+- **Not measured:** the time to unpack and draw 320 places on the chip.
+
 ## What PSRAM costs in speed
 
 - **The vendor's figures.** Datasheet 4.1.3.1: the in-package PSRAM has a 16-bit data bus, a "maximum clock frequency: 250 MHz", both clock edges, and "its maximum theoretical bandwidth is 16 x 2 x 250 MHz = 8 Gbit/s" (1,000 MB a second). ESP-IDF's default clock for it is 200 MHz (https://github.com/espressif/esp-idf/blob/master/components/esp_psram/esp32p4/Kconfig.spiram): 800 MB a second by the same formula. The datasheet's table 5-9 gives 80 MHz as the clock it guarantees: 320 MB a second. The internal memory runs at 200 MHz with no bus between.

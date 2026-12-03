@@ -106,6 +106,7 @@ What a place is as bytes, and what a dock costs:
 - **Which seeds at once: one,** the game's own. A new game draws its seed from the 48 today on the page itself (`src/main.mjs:337`); on the kit the Station draws it, since the land must be made before the Companion can hold it. "The next" land of the 21:2x ruling has no rule yet: this version plays one region a seed (`docs/rewrite-plan-2.md` (e), owner item 3).
 - **Where: its flash.** The shortlist's board A has 32 MB of NOR flash; the first 16 MB hold two copies of the program and the radio's image, the 16 MB above are files (littlefs). One region is 2.9 to 6.2 MB of those. Board A also has a card slot, the reserve; the product board keeps an empty SD NAND footprint (the 21:2x ruling).
 - **In memory while he plays:** the place he is in and its eight neighbours read from flash into PSRAM, about 150 KB, and the 1,000 bytes a place of state that `docs/ram-plan.md` already counts. Nothing of it is internal memory.
+- **The seed's map file** (added 2026-12-02, rewrite-architect-9): `map.bin`, about 465 KB, a fifth "other file" of the region. A stage of the baker makes it from the place files, after the places and beside the stones (`docs/map.md`).
 
 ### A place the Companion does not hold
 
