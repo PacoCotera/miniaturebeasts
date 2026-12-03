@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the checks together: imports, browser reads, sizes, budget, rules without tests, the unit tests (tools/unit-all.sh), the creatures ratchet (83 replays, about 8 s), the tracked replays (parity/run-all.mjs, about 11 s).
+# Runs the checks together: imports, browser reads, sizes, maintainability (unit length and cognitive complexity offenders, the layers' size and McCabe scores: tools/maint-floor.json), budget, rules without tests, the unit tests (tools/unit-all.sh), the creatures ratchet (83 replays, about 8 s), the tracked replays (parity/run-all.mjs, about 11 s).
 # The unit row sits after the cheap static rows and before the replays: it fails fast on a red test without paying for the replays first. A red unit test fails the gate (a test that no gate ran stayed red on main for hours).
 # unit-all runs at most 4 test files at once; the unit row takes about 210 seconds; the whole gate about 235 (the gate was 25 seconds without it). Measured 12-03 on the shared dev host with other jobs running beside: with the cap 230, 232 and 176 s at load averages of 15, 9 and 6; before the cap (all files at once) 188, 204 and 258 s at load averages of 18 to 31. The cap is for the load, not the time: six jobs' gates at once no longer starve each other.
 # The save tests (src/store/save/test.mjs) read the real saves of the handover pack ($MB_SAVES or the default folder below); with no pack the lane prints SKIPPED and never passes silently.
@@ -27,7 +27,7 @@ unit() {
   grep 'not ok' "$out"
 }
 
-for c in check-imports check-browser check-sizes budget check-rules-tests; do lane "$c"; done
+for c in check-imports check-browser check-sizes check-maint budget check-rules-tests; do lane "$c"; done
 unit
 for c in check-creatures check-teach ../parity/run-all; do lane "$c"; done
 if [ -d "$pack" ]; then lane ../src/store/save/test; else echo "== store/save/test"; echo "SKIPPED: the save pack is not at $pack (set MB_SAVES)"; fi
