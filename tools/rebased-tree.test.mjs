@@ -43,6 +43,12 @@ test('a change to the floor file alone is allowed', () => {
   assert.equal(floor_refusal(work, 'floor.json'), null);
 });
 
+test('the floor file may be given as an absolute path', () => {
+  const { work } = made();
+  writeFileSync(join(work, 'floor.json'), '{"a":1}\n');
+  assert.equal(floor_refusal(work, join(work, 'floor.json')), null);
+});
+
 test('a stale tree is refused with the fix', () => {
   const { base, origin, work } = made();
   advance(base, origin);
