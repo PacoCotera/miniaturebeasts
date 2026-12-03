@@ -1,7 +1,7 @@
 // The wait and the notice, as the reference's drawWait and drawNotice: the wait is its line and ten pips that fill from real steps; the notice is lines centred a little above the middle with ✓ and its word under.
 import { COL_BONE } from './parts.mjs';
 import { face_set, PIPS } from './boot-face.mjs';
-import { RESET_TEXT, LAND_COMING } from './boot-words.mjs';
+import { RESET_TEXT, LAND_COMING } from '../data/boot-words.mjs';
 
 const WAIT_Y = 289;
 const NOTICE_Y = 279;

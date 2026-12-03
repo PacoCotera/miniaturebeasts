@@ -4,7 +4,7 @@
 import { face_build, face_enter, face_leave } from './ui/boot-face.mjs';
 import { boot_pips, boot_wait, boot_notice } from './ui/boot.mjs';
 import { fail_newer, fail_broken, fail_load, fail_close, fail_refuse, fail_key, fail_frame, FAIL_RELOAD, FAIL_NEW } from './ui/fail.mjs';
-import { LOAD_FAILED } from './ui/boot-words.mjs';
+import { LOAD_FAILED } from './data/boot-words.mjs';
 import { type_wrap } from './ui/type.mjs';
 import { screen_root } from './ui/screen.mjs';
 import { ACT_CONFIRM } from './data/codes.mjs';

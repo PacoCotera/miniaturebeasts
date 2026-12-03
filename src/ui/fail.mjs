@@ -4,7 +4,7 @@ import { COL_BONE, COL_AMBER } from './parts.mjs';
 import { face_set } from './boot-face.mjs';
 import { small_w } from './boot-small.mjs';
 import { break_lines, build_tag } from './boot-break.mjs';
-import { KEPT_TEXT, LOAD_FAILED } from './boot-words.mjs';
+import { KEPT_TEXT, LOAD_FAILED } from '../data/boot-words.mjs';
 
 const FAIL_NONE = 0;
 export const FAIL_RELOAD = 1;       // ✓ reloads the page
