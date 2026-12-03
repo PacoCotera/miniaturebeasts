@@ -324,7 +324,7 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 - **Holding Call steps to the next state, once a hold.** A tap of Call stays what it is (the size on the menu's Map; the call next door on the set-out's reach view). Back closes. The pad and the check button stay free for the cursor (step 3) and the target (step 4).
 - It is the hold the field already has (`PEEK_MS`, `hold_can` and `hold_set` in `main.mjs`): on the map the hold is free today, so no key changes its meaning. While a hold can begin, a tap fires on release, as in the field.
 - The same hold on the three screens that draw the map: the start map, the set-out's reach view, the menu's Map.
-- **The bottom line** names the state, then the keys: `<state> · Call: <the size it changes to> · hold Call: layers`, with shorter forms for a narrow line (`ui/screen.mjs` already picks the longest that fits). Stand-in words, the editor's to rule: "All marks", "Mibis", "Finds", "Land only", "hold Call: layers".
+- **The bottom line** names the state, then the keys: `<state> · <the editor's words for what Call does> · hold Call · layers`, with shorter forms for a narrow line (`ui/screen.mjs` already picks the longest that fits). Stand-in words, the editor's to rule: "All marks", "Mibis", "Finds", "Land only", "hold Call · layers", "hold · layers".
 
 ### The mibis' layer
 
