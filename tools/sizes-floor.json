@@ -1,7 +1,7 @@
 {
- "long_lines": 1592,
+ "long_lines": 1580,
  "complexity": {
-  "count": 82,
+  "count": 76,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -29,9 +29,7 @@
    "rules/call-next.mjs call_next_door",
    "rules/creatures.mjs path_step_toward",
    "rules/creatures.mjs step_toward",
-   "rules/edge.mjs edge_refusal_message",
    "rules/edge.mjs edge_side_open",
-   "rules/end.mjs way_of",
    "rules/finds.mjs finds_action",
    "rules/finds.mjs finds_confirm",
    "rules/finds.mjs finds_way_of",
@@ -43,8 +41,6 @@
    "rules/idle-lead.mjs lead_out",
    "rules/idle-way.mjs idle_way_of",
    "rules/idle.mjs idle_confirm",
-   "rules/landing.mjs search",
-   "rules/left.mjs left_fill",
    "rules/lines.mjs line_cells",
    "rules/night.mjs night_fall",
    "rules/notes.mjs notes_end",
@@ -55,8 +51,6 @@
    "rules/sites.mjs sites_field",
    "rules/sites.mjs sites_of",
    "rules/sites.mjs sites_reach",
-   "rules/sites.mjs sites_walkable",
-   "rules/stones-warm.mjs warm_ensure",
    "rules/wait-words.mjs storm_part",
    "rules/walk.mjs block_message",
    "rules/walk.mjs walk_press",
