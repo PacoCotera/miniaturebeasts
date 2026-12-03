@@ -28,7 +28,7 @@ export function land_make() {
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
     if (cell === ABSENT) { mappack_cell(m, null); continue; }
     const survey = Uint8Array.from({ length: MAPFILE_SURVEY_N }, (_, b) => SURVEY_BASE + b);
-    mappack_cell(m, { told: 1, flag_x: FLAG_TILE[0], flag_y: FLAG_TILE[1], survey, pic: [0, 1, 2].map((level) => picture(level, cell)) });
+    mappack_cell(m, { told: 1, flag_x: FLAG_TILE[0], flag_y: FLAG_TILE[1], survey, landmark: null, pic: [0, 1, 2].map((level) => picture(level, cell)) });
   }
   const map = mapfile_new();
   mapfile_load(map, Uint8Array.from(mappack_bytes(m)));

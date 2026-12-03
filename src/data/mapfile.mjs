@@ -1,9 +1,9 @@
 // The numbers of a seed's map.bin (docs/map.md, 'The map file'), read by the maker (land/map-pack.mjs) and by the reader
-// (store/mapfile.mjs) so the two cannot drift. Little-endian, format 1.
+// (store/mapfile.mjs) so the two cannot drift. Little-endian, format 2 (format 1 had no landmarks and no names).
 // A picture is one place at one level: MAPFILE_TILES_W x MAPFILE_TILES_H tiles at MAPFILE_SCALE[level] px a tile, one palette number a
 // pixel, rows packed (land/map-pack.mjs).
 export const MAPFILE_MAGIC = [0x4d, 0x42, 0x4d, 0x50];   // the letters MBMP
-export const MAPFILE_FORMAT = 1;
+export const MAPFILE_FORMAT = 2;
 
 export const MAPFILE_CELLS_W = 16;       // places across the land
 export const MAPFILE_CELLS_H = 20;       // places down
@@ -28,4 +28,11 @@ export const MAPFILE_AT_FLAG_X = 344;
 export const MAPFILE_AT_FLAG_Y = 664;
 export const MAPFILE_AT_SURVEY = 984;
 export const MAPFILE_AT_OFFSET = 6104;
-export const MAPFILE_HEADER = 9956;      // where the pictures start
+export const MAPFILE_AT_LM_KIND = 9956;  // a byte a place: 0 no landmark, else the landmark's kind code + 1
+export const MAPFILE_AT_LM_X = 10276;    // the landmark's tile in its place
+export const MAPFILE_AT_LM_Y = 10596;
+export const MAPFILE_AT_NAME_AT = 10916; // MAPFILE_OFFSETS numbers of 2 bytes: where each place's name starts in the names; the last is their length
+export const MAPFILE_HEADER = 11558;     // where the names start; the pictures start after them
+export const MAPFILE_NAME_MIN = 32;      // a name's bytes: printable ASCII only
+export const MAPFILE_NAME_MAX = 126;
+export const MAPFILE_NAMES_CAP = MAPFILE_CELLS * 40;   // room the maker keeps for the names: 40 bytes a place

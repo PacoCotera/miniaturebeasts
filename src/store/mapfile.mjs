@@ -4,7 +4,8 @@
 import {
   MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE,
   MAPFILE_SURVEY_N, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_OFFSETS, MAPFILE_AT_FORMAT, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES,
-  MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_SURVEY, MAPFILE_AT_OFFSET, MAPFILE_HEADER,
+  MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_SURVEY, MAPFILE_AT_OFFSET, MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_X,
+  MAPFILE_AT_LM_Y, MAPFILE_AT_NAME_AT, MAPFILE_HEADER, MAPFILE_NAME_MIN, MAPFILE_NAME_MAX,
 } from '../data/mapfile.mjs';
 
 export const MAPFILE_OK = 0;
@@ -17,7 +18,8 @@ export function mapfile_new() {
     ok: 0, seed: 0, scale: Uint8Array.from(MAPFILE_SCALE),
     told: new Uint8Array(MAPFILE_CELLS), flag_x: new Uint8Array(MAPFILE_CELLS), flag_y: new Uint8Array(MAPFILE_CELLS),
     survey: new Uint8Array(MAPFILE_CELLS * MAPFILE_SURVEY_N), offset: new Uint32Array(MAPFILE_LEVELS * MAPFILE_OFFSETS),
-    pictures: new Uint8Array(0),
+    lm_kind: new Uint8Array(MAPFILE_CELLS), lm_x: new Uint8Array(MAPFILE_CELLS), lm_y: new Uint8Array(MAPFILE_CELLS),
+    name_at: new Uint16Array(MAPFILE_OFFSETS), names: new Uint8Array(0), pictures: new Uint8Array(0),
   };
 }
 
@@ -46,13 +48,44 @@ function offsets_ok(map, pictures) {
   return 1;
 }
 
-// Reads the file's bytes into map. Returns MAPFILE_OK, or MAPFILE_ERR_FORMAT or MAPFILE_ERR_SIZE with map.ok 0.
+// Reads the landmarks and their names (the header's tables and the names after it) into map. Returns MAPFILE_OK, MAPFILE_ERR_FORMAT for a
+// landmark outside its place or a name byte outside 32 to 126, or MAPFILE_ERR_SIZE for a name that starts past the names or before the one
+// ahead of it.
+function landmarks_load(map, bytes, names_len) {
+  for (let i = 0; i < MAPFILE_OFFSETS; i++) map.name_at[i] = number_at(bytes, MAPFILE_AT_NAME_AT + i * 2, 2);
+  if (map.name_at[MAPFILE_CELLS] !== names_len) return MAPFILE_ERR_SIZE;
+  for (let i = 1; i < MAPFILE_OFFSETS; i++) if (map.name_at[i] < map.name_at[i - 1]) return MAPFILE_ERR_SIZE;
+  map.lm_kind.set(bytes.subarray(MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_KIND + MAPFILE_CELLS));
+  map.lm_x.set(bytes.subarray(MAPFILE_AT_LM_X, MAPFILE_AT_LM_X + MAPFILE_CELLS));
+  map.lm_y.set(bytes.subarray(MAPFILE_AT_LM_Y, MAPFILE_AT_LM_Y + MAPFILE_CELLS));
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (map.lm_kind[cell] !== 0 && (map.lm_x[cell] >= MAPFILE_TILES_W || map.lm_y[cell] >= MAPFILE_TILES_H)) return MAPFILE_ERR_FORMAT;
+  }
+  map.names = bytes.subarray(MAPFILE_HEADER, MAPFILE_HEADER + names_len);
+  for (let i = 0; i < names_len; i++) if (map.names[i] < MAPFILE_NAME_MIN || map.names[i] > MAPFILE_NAME_MAX) return MAPFILE_ERR_FORMAT;
+  return MAPFILE_OK;
+}
+
+// Copies the name of the place at `cell` into out (a caller's buffer of at least as many bytes as the name has). Returns the name's length in
+// bytes: 0 for a place with no name.
+export function mapfile_name(map, cell, out) {
+  if (map.ok === 0) return 0;
+  const from = map.name_at[cell];
+  const length = map.name_at[cell + 1] - from;
+  out.set(map.names.subarray(from, from + length));
+  return length;
+}
+
+// Reads the file's bytes into map. Returns MAPFILE_OK, or MAPFILE_ERR_FORMAT or MAPFILE_ERR_SIZE with map.ok 0. A file of format 1 (no
+// landmarks) is refused with MAPFILE_ERR_FORMAT.
 export function mapfile_load(map, bytes) {
   map.ok = 0;
-  if (bytes === null || bytes.length < MAPFILE_HEADER) return MAPFILE_ERR_SIZE;
+  if (bytes === null || bytes.length < MAPFILE_AT_TOLD) return MAPFILE_ERR_SIZE;
   if (shape_ok(bytes) === 0) return MAPFILE_ERR_FORMAT;
+  if (bytes.length < MAPFILE_HEADER) return MAPFILE_ERR_SIZE;
+  const names_len = number_at(bytes, MAPFILE_AT_NAME_AT + MAPFILE_CELLS * 2, 2);
   const pictures = number_at(bytes, MAPFILE_AT_PICTURES_BYTES, 4);
-  if (bytes.length !== MAPFILE_HEADER + pictures) return MAPFILE_ERR_SIZE;
+  if (bytes.length !== MAPFILE_HEADER + names_len + pictures) return MAPFILE_ERR_SIZE;
   for (let i = 0; i < map.offset.length; i++) map.offset[i] = number_at(bytes, MAPFILE_AT_OFFSET + i * 4, 4);
   if (offsets_ok(map, pictures) === 0) return MAPFILE_ERR_SIZE;
   map.seed = number_at(bytes, MAPFILE_AT_SEED, 4);
@@ -60,7 +93,9 @@ export function mapfile_load(map, bytes) {
   map.flag_x.set(bytes.subarray(MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_X + MAPFILE_CELLS));
   map.flag_y.set(bytes.subarray(MAPFILE_AT_FLAG_Y, MAPFILE_AT_FLAG_Y + MAPFILE_CELLS));
   map.survey.set(bytes.subarray(MAPFILE_AT_SURVEY, MAPFILE_AT_SURVEY + MAPFILE_CELLS * MAPFILE_SURVEY_N));
-  map.pictures = bytes.subarray(MAPFILE_HEADER);
+  const landmarks = landmarks_load(map, bytes, names_len);
+  if (landmarks !== MAPFILE_OK) return landmarks;
+  map.pictures = bytes.subarray(MAPFILE_HEADER + names_len);
   map.ok = 1;
   return MAPFILE_OK;
 }
