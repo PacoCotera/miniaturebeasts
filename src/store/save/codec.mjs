@@ -1,8 +1,9 @@
 // The record as bytes and back: JSON text of the record's fields, versioned by `format`. A list that ends in the start values is written without them (the record has them again on the way in),
-// so the text of a game with little in it is small. The reader checks the version and every field's kind and size, and never throws: a bad text comes back as a code and the caller keeps its game.
+// so the text of a game with little in it is small. The reader checks the version and every field's kind, size and width and every count against its list, and never throws: a bad text comes back as a code and the caller keeps its game.
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
 import { migrate_up } from './migrate.mjs';
+import { bounds_fit, bounds_counts } from './bounds.mjs';
 
 function is_list(v) {
   return Array.isArray(v) || ArrayBuffer.isView(v);
@@ -40,8 +41,9 @@ function list_in(to, from) {
   const doubles = to instanceof Float64Array;   // a list the record holds as doubles takes any finite number, not only a whole one
   for (let i = 0; i < from.length; i++) {
     if (text ? typeof from[i] !== 'string' : doubles ? !(typeof from[i] === 'number' && Number.isFinite(from[i])) : !whole(from[i])) return SAVE_ERR_FIELD;
-    to[i] = from[i];
   }
+  if (!text && !doubles && !bounds_fit(to, from)) return SAVE_ERR_FIELD;   // a typed list would wrap the value (300 into a byte reads as 44)
+  for (let i = 0; i < from.length; i++) to[i] = from[i];
   return SAVE_OK;
 }
 
@@ -63,6 +65,7 @@ export function codec_read(text) {
     } else if (whole(doc[k]) && whole(rec[k])) rec[k] = doc[k];
     else { out.err = SAVE_ERR_FIELD; return out; }
   }
+  if (!bounds_counts(rec)) { out.err = SAVE_ERR_SIZE; return out; }   // before the migration: its loops run to these counts
   migrate_up(doc.format, rec);   // an older record is brought up one format at a time (store/save/migrate.mjs)
   out.record = rec;
   return out;
