@@ -1,8 +1,10 @@
-// The gate row for line coverage by layer. It runs no test: it reads THE RESULT the nightly tools/coverage-run.sh wrote (tools/coverage-result.mjs) and is red when
-// the result is missing, older than 36 hours, or a layer is more than HALF_POINT under its floor in tools/coverage-floor.json (a layer with no floor is red too).
+// The gate row for line coverage by layer. It runs no test: it reads THE RESULT the nightly tools/coverage-run.sh wrote
+// (tools/coverage-result.mjs) and is red when the result is missing, older than 36 hours, or a layer is more than HALF_POINT
+// under its floor in tools/coverage-floor.json (a layer with no floor is red too).
 // The half point is for lines only some runs reach (a timing-dependent branch).
 // usage: node tools/check-coverage.mjs [result file]        the row; the file defaults to the nightly's
-//        node tools/check-coverage.mjs --write-floor        raises each layer's floor to the result's percent, never lowers; only from a rebased tree
+//        node tools/check-coverage.mjs --write-floor        raises each layer's floor to the result's percent, never lowers;
+//                                                           only from a rebased tree
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
