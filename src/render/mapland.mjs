@@ -1,7 +1,7 @@
 // The land of the map at a size, drawn a place at a time into the view (docs/map.md, 'How the map is drawn'). Each pixel answers one
 // question of the tile under it:
-//   any tile of a place he has been in, or a seen tile  the picture's pixel, from map.bin at the window's level (a walked place shows whole, as the
-//   (the veil's own lifted bit: a Call's reach)         reference's map does; the lifted bits alone drew a thin trail he could not read);
+//   any tile of a place he has been in, or a seen   the picture's pixel, from map.bin at the window's level (a walked place shows
+//   tile (the veil's own lifted bit: a Call's reach) whole, as the reference's map does; the lifted bits alone drew a thin trail);
 //   not seen, in a told place                           the survey's block through the tile set's `veil` table, the block's borders
 //                                                       roughened by the hash of docs/map.md;
 //   anything else (no place, not told, off the land)    the map's dark: the ink with the night's dots, as the peek's fog.
@@ -101,7 +101,8 @@ function square_copy(view, land, tx, ty) {
 // Is the place being drawn a told place whose picture at its level is now unpacked in land.pic?
 function place_unpacked(land) {
   const spot = land.spot;
-  return spot.cell >= 0 && land.map.ok === 1 && land.map.told[spot.cell] === 1 && land.unpack(land.map, spot.level, spot.cell, land.pic) === 1;
+  if (spot.cell < 0 || land.map.ok !== 1 || land.map.told[spot.cell] !== 1) return false;
+  return land.unpack(land.map, spot.level, spot.cell, land.pic) === 1;
 }
 
 // The place being drawn (land.spot): where it is not told or has no picture it is the dark.

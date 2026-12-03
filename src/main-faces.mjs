@@ -20,7 +20,8 @@ const probe_rec = probe_new();
 const her_rec = her_record_new();
 let pods = [];   // the pod shells' pictures as images, { dsc, dx, dy } each
 
-// What the two screens are made of: the pictures of baked/probe-art.json (the sign tiles, her cut, the parts of the day, the ground, the free places) and the field menu's three icons, which join the hold's art
+// What the two screens are made of: the pictures of baked/probe-art.json (the sign tiles, her cut, the parts of the day, the ground, the
+// free places) and the field menu's three icons, which join the hold's art
 // (scene.hold_art) where the menu reads them. Throws with the part's name when a file is not whole.
 export async function faces_load(loaded, scene) {
   const art = probeart_load(await platform_fetch_json(BAKED + 'probe-art.json'));

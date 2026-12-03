@@ -8,7 +8,8 @@ export function readmap_seen(g, cell) {
   return g.place[cell].seen;
 }
 
-// Has he been in the place of realm cell `cell`? The record's `entered`, kept for every place and saved, so it holds on the next expedition.
+// Has he been in the place of realm cell `cell`? The record's `entered`, kept for every place and saved, so it holds on the next
+// expedition.
 export function readmap_entered(g, cell) {
   return g.place[cell].entered;
 }

@@ -22,7 +22,8 @@ export function probeart_load(rec) {
   return out;
 }
 
-// The field menu's three icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn): { err, probe, her, map }, each { w, h, dx, dy, pixels }.
+// The field menu's three icons of baked/probe-icons.json (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn):
+// { err, probe, her, map }, each { w, h, dx, dy, pixels }.
 export const PROBEICONS_OK = 0;
 export const PROBEICONS_ERR = 1;
 

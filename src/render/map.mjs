@@ -40,7 +40,8 @@ function brackets_draw(view, r, arm, colour) {
   rect_fill(view, { x: r.x, y: r.y, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x, y: r.y, w: 2, h: arm }, colour);
   rect_fill(view, { x: right, y: r.y, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x + r.w - 2, y: r.y, w: 2, h: arm }, colour);
   rect_fill(view, { x: r.x, y: r.y + r.h - 2, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x, y: bottom, w: 2, h: arm }, colour);
-  rect_fill(view, { x: right, y: r.y + r.h - 2, w: arm, h: 2 }, colour); rect_fill(view, { x: r.x + r.w - 2, y: bottom, w: 2, h: arm }, colour);
+  rect_fill(view, { x: right, y: r.y + r.h - 2, w: arm, h: 2 }, colour);
+  rect_fill(view, { x: r.x + r.w - 2, y: bottom, w: 2, h: arm }, colour);
 }
 
 // The level the reach is shown at: the largest whose square of n x n places fits the view (3 px a tile for the 5 x 5 places of the Probe's

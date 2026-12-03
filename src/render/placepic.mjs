@@ -26,7 +26,8 @@ export function placepic_begin(pp, place, lv, set) {
   world_fill(pp.things, place, set);
 }
 
-// One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture; no light and no cut disc.
+// One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture; no light and no cut
+// disc.
 function chunk_sprite(pp, kind, x, y) {
   const s = pp.set.sprites[kind];
   const left = x - s.anchor48[0];
