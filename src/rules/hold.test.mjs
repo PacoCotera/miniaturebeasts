@@ -10,24 +10,23 @@ import { walk_press, walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
 import { hold_set_mat, hold_sample_put, podw_put } from '../state/hold.mjs';
 import { call_press } from './call.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { DIR_UP, DIR_RIGHT, WHY_BLOCKED } from '../data/walk.mjs';
 import {
   CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, CHECK_STILL, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
   MSG_NONE, MSG_FULL, MSG_TOOK_POD,
 } from '../data/codes.mjs';
-import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB } from '../data/hold.mjs';
+import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD } from '../data/hold.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field (tile kind 0) with the given walls (kind 1) and slabs: { x, y, under }.
 function field(w, h, slabs, walls) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y] of walls || []) tiles[y * w + x] = 1;
-  const feats = slabs.map((s, i) => ({ id: 's' + i, kind: 's', x: s.x, y: s.y, under: s.under }));
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats, name: 'meadow' };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y] of walls || []) p.tiles[y * w + x] = 1;
+  slabs.forEach((s, i) => { p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, i, s.x, s.y)] = s.under; });
+  return place_hand_level(p, blocked);
 }
 function at(lv, x, y, facing) {
   const g = game_new();
@@ -69,7 +68,7 @@ test('the satchel reads: like kinds share a place in the order each first came',
 });
 
 test('a slab is in the way, its label is Push the slab, and a push moves it one tile along the way he faces', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   walk_press(g, lv, DIR_UP);                         // the slab is in the way
   assert.equal(g.last_why, WHY_BLOCKED);
@@ -86,7 +85,7 @@ test('a slab is in the way, its label is Push the slab, and a push moves it one 
 });
 
 test('only the first push gives what lay under; a push into a wall or the place\'s ring is refused and nothing moves', () => {
-  const lv = field(8, 8, [{ x: 4, y: 2, under: 'find' }]);
+  const lv = field(8, 8, [{ x: 4, y: 2, under: UNDER_FIND }]);
   const g = at(lv, 4, 3, DIR_UP);
   finds_confirm(g, lv);
   assert.equal(g.msg_kind, MSG_PUSH_FIND);
@@ -96,7 +95,7 @@ test('only the first push gives what lay under; a push into a wall or the place\
   assert.equal(g.msg_kind, MSG_SLAB_BUDGE);
   assert.equal(slabs_y(g, lv, 0), 1);
   assert.equal(g.hold.mat[MAT_D], 1);
-  const walled = field(8, 8, [{ x: 4, y: 4, under: 'mat' }], [[4, 3]]);
+  const walled = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }], [[4, 3]]);
   const h = at(walled, 4, 5, DIR_UP);
   finds_confirm(h, walled);
   assert.equal(h.msg_kind, MSG_SLAB_BUDGE);
@@ -104,7 +103,7 @@ test('only the first push gives what lay under; a push into a wall or the place\
 });
 
 test('a slab does not go onto a pod, another slab or the explorer', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }, { x: 4, y: 2, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_POD }, { x: 4, y: 2, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   finds_confirm(g, lv);                              // slab 0 goes to y 3 and shows a pod on y 4
   assert.equal(g.msg_kind, MSG_PUSH_POD);
@@ -120,7 +119,7 @@ test('a slab does not go onto a pod, another slab or the explorer', () => {
 });
 
 test('a pod is taken into the case, and with the case full the check button offers nothing', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_POD }]);
   const g = at(lv, 4, 5, DIR_UP);
   finds_confirm(g, lv);
   assert.equal(finds_action(g, lv), CHECK_POD);
@@ -138,7 +137,7 @@ test('a pod is taken into the case, and with the case full the check button offe
 });
 
 test('what does not fit stays on the old tile, takes later, and a full supply says so and spends nothing', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'mat' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
   hold_set_mat(g.hold, MAT_S, 19);
   finds_confirm(g, lv);
@@ -184,7 +183,7 @@ test('a pod in front under the veil reads Veiled and is not offered', () => {
 });
 
 test('each place keeps its own slabs and pods when he crosses into another and comes back', () => {
-  const lv = field(8, 8, [{ x: 4, y: 4, under: 'pod' }]);
+  const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_POD }]);
   const g = at(lv, 4, 5, DIR_UP);
   game_set_cell(g, 3, 3);                            // he is in the place of cell 3 (its veil rows are its own: the walk lifts them again)
   walk_arrive(g, lv);

@@ -5,21 +5,25 @@ import assert from 'node:assert/strict';
 import { left_new, left_fill, left_total, left_pack_ways, left_pack_counts } from './left.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
-import { LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, HOW_SLAB } from '../data/hold.mjs';
-import { WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open w x h field with the given features; no tile is under the veil unless `veiled`.
 function field(w, h, feats, veiled) {
-  const grid = { w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  const lv = place_hand_level(p, blocked);
   if (!veiled) lv.veilable.fill(0);
   return lv;
 }
-const bush = (id, x, y) => ({ id, kind: 'b', x, y });
-const slab = (id, x, y) => ({ id, kind: 's', x, y, under: 'mat' });
+const bush = (id, x, y) => ({ kind: FEAT_BUSH, id, x, y });
+const slab = (id, x, y) => ({ kind: FEAT_SLAB, id, x, y, under: UNDER_MAT });
 function game_at(x, y) {
   const g = game_new();
   game_set_pos(g, x, y);
@@ -56,7 +60,7 @@ test('the packed ways take a base-9 digit a kind and the packed counts a digit a
 // -- fruit -----------------------------------------------------------------------------------------------
 
 test('fruit: a bush with fruit that is seen and can be reached counts, and the way is the compass word beyond two tiles, close by within them', () => {
-  const lv = field(30, 30, [bush('b0', 15, 10)]);
+  const lv = field(30, 30, [bush(0, 15, 10)]);
   const out = left_new();
   left_fill(game_at(15, 16), lv, out);
   assert.equal(out.count[LEFT_FRUIT], 1);
@@ -71,7 +75,7 @@ test('fruit: a bush with fruit that is seen and can be reached counts, and the w
 test('fruit: the eight words, from the replay\'s own bearings (a bush 7 tiles away on the compass)', () => {
   const cases = [[0, -7, WAY_N], [7, -7, WAY_NE], [7, 0, WAY_E], [7, 7, WAY_SE], [0, 7, WAY_S], [-7, 7, WAY_SW], [-7, 0, WAY_W], [-7, -7, WAY_NW]];
   for (const [dx, dy, way] of cases) {
-    const lv = field(30, 30, [bush('b0', 15 + dx, 15 + dy)]);
+    const lv = field(30, 30, [bush(0, 15 + dx, 15 + dy)]);
     const out = left_new();
     left_fill(game_at(15, 15), lv, out);
     assert.equal(out.way[LEFT_FRUIT], way, `bush at ${dx},${dy}`);
@@ -79,7 +83,7 @@ test('fruit: the eight words, from the replay\'s own bearings (a bush 7 tiles aw
 });
 
 test('fruit: a bare bush, and a bush under the veil, are not counted', () => {
-  const lv = field(30, 30, [bush('b0', 15, 10)]);
+  const lv = field(30, 30, [bush(0, 15, 10)]);
   const g = game_at(15, 16);
   const out = left_new();
   game_here(g).bare[0] = 1;
@@ -88,13 +92,13 @@ test('fruit: a bare bush, and a bush under the veil, are not counted', () => {
   assert.equal(out.near_kind, LEFT_FRUIT);   // nothing at all: the record names fruit and close by
   assert.equal(out.near_way, WAY_CLOSE);
   game_here(g).bare[0] = 0;
-  const veiled = field(30, 30, [bush('b0', 15, 10)], true);
+  const veiled = field(30, 30, [bush(0, 15, 10)], true);
   left_fill(g, veiled, out);
   assert.equal(out.count[LEFT_FRUIT], 0);
 });
 
 test('the nearest of a kind is the first of the nearest in list order; counts add up', () => {
-  const lv = field(30, 30, [bush('b0', 12, 10), bush('b1', 18, 10), bush('b2', 15, 5)]);
+  const lv = field(30, 30, [bush(0, 12, 10), bush(1, 18, 10), bush(2, 15, 5)]);
   const out = left_new();
   left_fill(game_at(15, 12), lv, out);   // b0 and b1 are 3 off, b2 is 7 off
   assert.equal(out.count[LEFT_FRUIT], 3);
@@ -104,7 +108,7 @@ test('the nearest of a kind is the first of the nearest in list order; counts ad
 });
 
 test('a record is refilled, not added to: a second fill starts from nothing', () => {
-  const lv = field(30, 30, [bush('b0', 15, 10)]);
+  const lv = field(30, 30, [bush(0, 15, 10)]);
   const g = game_at(15, 16);
   const out = left_new();
   left_fill(g, lv, out);
@@ -116,7 +120,7 @@ test('a record is refilled, not added to: a second fill starts from nothing', ()
 // -- pods, what a slab left, slabs not yet pushed ----------------------------------------------------------
 
 test('a pod lying in sight counts as a pod; a slab with something left counts; a slab not yet pushed is listed for the Call and not counted by the bottom line', () => {
-  const lv = field(30, 30, [slab('s0', 5, 5), slab('s1', 25, 25)]);
+  const lv = field(30, 30, [slab(0, 5, 5), slab(1, 25, 25)]);
   const g = game_at(15, 15);
   const pl = game_here(g);
   podw_put(pl.pod, 20, 15, 0, HOW_SLAB);
@@ -132,7 +136,7 @@ test('a pod lying in sight counts as a pod; a slab with something left counts; a
 });
 
 test('a pushed slab that left nothing is not counted at all', () => {
-  const lv = field(30, 30, [slab('s0', 5, 5)]);
+  const lv = field(30, 30, [slab(0, 5, 5)]);
   const g = game_at(15, 15);
   game_here(g).slab.moved[0] = 1;
   const out = left_new();
@@ -141,7 +145,7 @@ test('a pushed slab that left nothing is not counted at all', () => {
 });
 
 test('the nearest of all: the one nearest wins; on a tie the first in the order pods, slab finds, fruit', () => {
-  const lv = field(30, 30, [slab('s0', 15, 8), bush('b0', 15, 8 + 14), bush('b1', 22, 15)]);
+  const lv = field(30, 30, [slab(0, 15, 8), bush(0, 15, 8 + 14), bush(1, 22, 15)]);
   const g = game_at(15, 15);
   const pl = game_here(g);
   pl.slab.left[0] = 1;

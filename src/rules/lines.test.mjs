@@ -8,10 +8,12 @@ import { walk_check } from './walk.mjs';
 import { seen_walk_lift, seen_is_seen } from './seen.mjs';
 import { edge_side_open, edge_landing } from './edge.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_open, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { PLACE_SIDE_W } from '../data/place-file.mjs';
 import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_BLOCKED, T_ROCK } from '../data/walk.mjs';
+import { DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_BLOCKED, T_ROCK, FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const W = 8;
@@ -22,11 +24,13 @@ const blocked = Uint8Array.from([0, 1]);
 
 // An 8 x 8 place of open ground with one way in on its west side (rows 1 to 8, one based), `ways` 0 or 1 for it, and `feats` set pieces.
 function make_world(cell, ways, feats, range) {
-  const grid = {
-    w: W, h: H, tiles: new Uint8Array(W * H), rimSteps: new Uint8Array(W * H), reach: new Uint8Array(W * H).fill(1), steep: new Uint8Array(W * H), press: new Uint8Array(W * H),
-    feats: feats || [], openings: [{ side: 'W', from: 1, to: 8 }], name: 'meadow',
-  };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(W, H);
+  place_hand_open(p, PLACE_SIDE_W, 1, 8);
+  for (const f of feats || []) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
+  }
+  const lv = place_hand_level(p, blocked);
   lv.cw = { ways: Uint8Array.from([ways]) };
   const w = world_new({});
   world_add(w, cell, lv, 'meadow');
@@ -69,7 +73,7 @@ test('a side on the realm\'s ring is closed whatever the range', () => {
 });
 
 test('a bush or slab under a line is held out of the lists and comes back when the line draws back', () => {
-  const feats = [{ id: 'b0', kind: 'b', x: 1, y: 3 }, { id: 'b1', kind: 'b', x: 4, y: 3 }, { id: 's0', kind: 's', x: 0, y: 5, under: 'mat' }];
+  const feats = [{ kind: FEAT_BUSH, id: 0, x: 1, y: 3 }, { kind: FEAT_BUSH, id: 1, x: 4, y: 3 }, { kind: FEAT_SLAB, id: 0, x: 0, y: 5, under: UNDER_MAT }];
   const { g, w, lv } = make_world(CELL, 0, feats, 1);
   lines_apply(g, w, g.slot);
   assert.equal(level_feat_at(lv, 1, 3), -1);
@@ -136,7 +140,7 @@ test('at load a pawn on a tile that is not reached goes to a reached one; a tie 
 });
 
 test('at load the tile moved to holds nothing: a bush there is passed over', () => {
-  const { g, w } = make_world(CELL, 0, [{ id: 'b0', kind: 'b', x: 2, y: 3 }], 1);
+  const { g, w } = make_world(CELL, 0, [{ kind: FEAT_BUSH, id: 0, x: 2, y: 3 }], 1);
   stand(g, w.lv[g.slot], 0, 3);
   resume_land(g, w);
   assert.deepEqual([g.x, g.y], [2, 2]);

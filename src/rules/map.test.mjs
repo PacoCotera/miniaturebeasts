@@ -8,7 +8,7 @@ import { edge_side_open } from './edge.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_MAP } from '../data/expedition.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
@@ -35,11 +35,11 @@ function set_out(g, cell) {
 
 const blocked = Uint8Array.from([0, 1]);
 function open_place(w, h) {
-  const grid = {
-    w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1),
-    steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0,
-  };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  p.clear.fill(1);
+  p.comp.fill(1);
+  p.comp_side.fill(1);
+  return place_hand_level(p, blocked);
 }
 
 // A small realm of the real size: every cell can be stood in, set out from cell 100, range 2.

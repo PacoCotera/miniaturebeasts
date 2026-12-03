@@ -13,7 +13,8 @@ import { podw_put } from '../state/hold.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { map_reveal_square } from './map.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_open, place_hand_level } from '../store/place-hand.test.mjs';
+import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
 import { MAP_CELLS, MAP_W, PHASE_PLACE, REACH_MAX } from '../data/expedition.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
@@ -78,13 +79,15 @@ test('replay: the lead is kept for the place and the Call while he walks (the re
 // ---- made-up places
 
 const blocked = Uint8Array.from([0, 1]);
-function place(w, h, openings) {
-  const grid = {
-    w, h, tiles: new Uint8Array(w * h), rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), clear: new Uint8Array(w * h).fill(1), compId: new Uint8Array(w * h).fill(1),
-    steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], comp_side: Uint8Array.from([1, 1, 1, 1]), spawn_x: 0, spawn_y: 0, openings: openings || [],
-  };
-  return level_make(grid, blocked);
+function place_of(w, h, openings) {
+  const p = place_hand(w, h);
+  p.clear.fill(1);
+  p.comp.fill(1);
+  p.comp_side.fill(1);
+  for (const o of openings || []) place_hand_open(p, o.side, o.from, o.to);
+  return p;
 }
+const place = (w, h, openings) => place_hand_level(place_of(w, h, openings), blocked);
 
 // A realm set out from cell 100 with a reach of the cells 99..101 and 100 +- MAP_W.
 function realm_made(reach) {
@@ -108,10 +111,10 @@ function game_in(cell, calls, been) {
   return g;
 }
 
-const OPEN_N = { side: 'N', from: 4, to: 8 };
-const OPEN_E = { side: 'E', from: 4, to: 8 };
-const OPEN_W = { side: 'W', from: 2, to: 6 };
-const OPEN_S = { side: 'S', from: 4, to: 8 };
+const OPEN_N = { side: PLACE_SIDE_N, from: 4, to: 8 };
+const OPEN_E = { side: PLACE_SIDE_E, from: 4, to: 8 };
+const OPEN_W = { side: PLACE_SIDE_W, from: 2, to: 6 };
+const OPEN_S = { side: PLACE_SIDE_S, from: 4, to: 8 };
 
 test('no places to walk to (w null), no start, or no Call yet in the place: no lead', () => {
   const w = world_new(realm_made([100, 101]));
@@ -257,9 +260,11 @@ test('the lead is made again when the cell he stands in is not the one it was ke
 
 test('a lead of none is never kept: asked again after a place with a way out is entered it is made afresh', () => {
   const w = world_new(realm_made([100, 101]));
-  world_add(w, 100, place(12, 12, []), 'meadow');
+  const p = place_of(12, 12, []);
+  world_add(w, 100, place_hand_level(p, blocked), 'meadow');
   const g = game_in(100, 1, [100]);
   assert.equal(idle_lead(g, w, w.lv[100]), 0);
-  w.lv[100].grid.openings.push(OPEN_E);
+  place_hand_open(p, OPEN_E.side, OPEN_E.from, OPEN_E.to);
+  w.lv[100] = place_hand_level(p, blocked);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_E);
 });

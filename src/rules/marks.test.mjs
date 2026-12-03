@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { marks_check, marks_confirm, marks_left, marks_near, marks_check_a } from './marks.mjs';
 import { CHECK_NONE, CHECK_READ_MARK, CHECK_MARK_FULL, EV_READ_MARK, MSG_READ_MARK, MSG_MARK_FULL } from '../data/codes.mjs';
-import { MAT_D, CAP } from '../data/hold.mjs';
+import { MAT_D, CAP, GROUND_ROCK, GROUND_CAVE } from '../data/hold.mjs';
+import { FEAT_MARK } from '../data/pieces.mjs';
 import { game_new, game_here, game_cell_lift } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { level_mark_add } from '../state/level.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_middle } from '../ui/lines.mjs';
@@ -15,15 +16,19 @@ import { DIR_UP } from '../data/walk.mjs';
 
 // A meadow (tier 1: a mark pays 2) with two baked marks: slot 0 at (3, 3) aged 4 turns at turn 0, slot 1 at (6, 3) aged 13 (faded). He stands in cell 5 at (3, 5), the world turn is 3.
 function field(ground) {
-  const strikes = [{ id: 'm0', x: 3, y: 3, age: 4, glass: 1 }, { id: 'm1', x: 6, y: 3, age: 13, glass: 0 }];
-  const grid = { w: 9, h: 9, tiles: new Uint8Array(81), rimSteps: new Uint8Array(81), reach: new Uint8Array(81).fill(1), steep: new Uint8Array(81), press: new Uint8Array(81), feats: [], strikes };
-  if (ground) grid.name = ground;
+  const p = place_hand(9, 9);
+  const first = place_hand_piece(p, 0, FEAT_MARK, 0, 3, 3);
+  p.fit[0].feat_age[first] = 4;
+  p.fit[0].feat_glass[first] = 1;
+  const second = place_hand_piece(p, 0, FEAT_MARK, 1, 6, 3);
+  p.fit[0].feat_age[second] = 13;
+  if (ground) p.ground = ground;
   const g = game_new();
   g.slot = 5;
   g.x = 3;
   g.y = 5;
   g.trip.turn = 3;
-  return { g, lv: level_make(grid, Uint8Array.from([0, 1])) };
+  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1])) };
 }
 
 test('an unread, unfaded mark is the read check with its gain; a faded one is nothing', () => {
@@ -60,14 +65,14 @@ test('reading adds the tier\'s Data, is read with the turn, spends a turn and is
 });
 
 test('a rock field pays 4 and a cave 5', () => {
-  const rock = field('rock');
+  const rock = field(GROUND_ROCK);
   assert.equal(marks_check_a(rock.g, rock.lv, 0), 4);
-  const cave = field('cave');
+  const cave = field(GROUND_CAVE);
   assert.equal(marks_check_a(cave.g, cave.lv, 0), 5);
 });
 
 test('with room for part: the part goes in, the mark keeps what was taken and stays unread; the next read takes the rest', () => {
-  const { g, lv } = field('rock');
+  const { g, lv } = field(GROUND_ROCK);
   hold_set_mat(g.hold, MAT_D, CAP - 1);
   assert.equal(marks_check_a(g, lv, 0), 1);
   assert.equal(marks_confirm(g, lv, 0), 1);

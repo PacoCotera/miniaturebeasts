@@ -8,8 +8,9 @@ import { finds_action } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
@@ -18,10 +19,10 @@ import {
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats, tiles_at) {
-  const tiles = new Uint8Array(w * h);
-  for (const [x, y, t] of tiles_at || []) tiles[y * w + x] = t;
-  const grid = { w, h, tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(w, h);
+  for (const [x, y, t] of tiles_at || []) p.tiles[y * w + x] = t;
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 
 test('the compass word of a turn is the reference\'s dirWord, on whole numbers', () => {
@@ -78,7 +79,7 @@ test('a pod in view, not faced: Face the pod; the turn spends nothing and clears
 });
 
 test('fruit in the hand, or a tile in front with words of its own, gives the button no idle word', () => {
-  const lv = field(9, 9, [{ kind: 'u', id: 'u0', x: 4, y: 3 }], [[5, 4, T_DEEP], [3, 4, T_SCREE]]);
+  const lv = field(9, 9, [{ kind: FEAT_CUP, id: 0, x: 4, y: 3 }], [[5, 4, T_DEEP], [3, 4, T_SCREE]]);
   const g = game_new();
   game_set_pos(g, 4, 4);
   game_set_facing(g, DIR_UP);

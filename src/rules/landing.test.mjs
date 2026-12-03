@@ -6,20 +6,15 @@ import { landing_of, landing_entry } from './landing.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_set_pos, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 function field() {
-  const w = 8;
-  const h = 8;
-  const n = w * h;
-  const grid = {
-    w, h, tiles: new Uint8Array(n), rimSteps: new Uint8Array(n), reach: new Uint8Array(n).fill(1), clear: new Uint8Array(n).fill(1), compId: new Uint8Array(n),
-    comp_side: [0, 0, 0, 0], steep: new Uint8Array(n), press: new Uint8Array(n), feats: [], name: 'meadow', spawn_x: 0, spawn_y: 0,
-  };
-  return level_make(grid, blocked);
+  const p = place_hand(8, 8);
+  p.clear.fill(1);
+  return place_hand_level(p, blocked);
 }
 const AT = 7 * 256 + 3;   // a step up lands on the bottom row of an 8 high place: (3, 7)
 

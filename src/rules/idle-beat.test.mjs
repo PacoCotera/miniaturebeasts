@@ -19,13 +19,11 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase,
 import { podw_put, podw_set_id, podw_set_buried } from '../state/hold.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 
 // An open field of 12 x 12 in the realm cell 211, the game standing at (4, 8) facing up.
 function field() {
-  const n = 144;
-  const grid = { w: 12, h: 12, tiles: new Uint8Array(n), rimSteps: new Uint8Array(n), reach: new Uint8Array(n).fill(1), steep: new Uint8Array(n), press: new Uint8Array(n), name: 'meadow', feats: [] };
-  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  const lv = place_hand_level(place_hand(12, 12), Uint8Array.from([0, 1]));
   const w = world_new({ seed: 1 });
   world_add(w, 211, lv, 'meadow');
   const g = game_new();
