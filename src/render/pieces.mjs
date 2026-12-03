@@ -10,7 +10,7 @@ import {
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/read-pieces.mjs';
-import { blit_raw } from './blit.mjs';
+import { pic_of, blit_raw } from './blit.mjs';
 import { pagehash_start, pagehash_int, pagehash_str, pagehash_end } from './pagehash.mjs';
 
 const BODY_NONE = -1;
@@ -64,7 +64,7 @@ function stone_pic(art, sc, s) {
 
 // A picture with its corner at (x, y) of the world picture, through the light table (null: none).
 function pic_draw(view, cam, x, y, pic, lut) {
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + pic.dx, y + pic.dy, pic.pixels, 0, pic.w, pic.h, false, null, lut);
+  blit_raw(view, x + pic.dx - cam.x, y + pic.dy - cam.y, pic, lut);
 }
 
 // The ground shadow under a field stone, before the stone: one colour laid over the ground at two strengths, as the page's canvas lays it (the ground's number becomes the blend's nearest, art.shadow.blend); in any
@@ -113,14 +113,16 @@ export function mark_draw(view, art, sc, cam, s, lut) {
   const read = mark_read(p, s);
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + ((TILE - pic.w) >> 1), y + ((TILE - pic.h) >> 1), pic.pixels, 0, pic.w, pic.h, mark_mirrored(tx, ty), null, lut);
+  blit_raw(view, x + ((TILE - pic.w) >> 1) - cam.x, y + ((TILE - pic.h) >> 1) - cam.y, pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut);
   if (sc.lv.feat_glass[s] === 0 || read) return;
   const sh = art.shard;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x + ((TILE - sh.w) >> 1), y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY, sh.pixels, 0, sh.w, sh.h, false, null, lut);
+  blit_raw(view, x + ((TILE - sh.w) >> 1) - cam.x, y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY - cam.y, sh, lut);
 }
 
 // Tuft `i` of the place's list, with no light table over it (the page's: under one it read as a lilac gem).
 export function tuft_draw(view, art, sc, cam, i) {
   const p = game_here(sc.g).piece;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (p.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx, (p.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy, art.tuft.pixels, 0, art.tuft.w, art.tuft.h, false, null, null);
+  const x = (p.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
+  const y = (p.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
+  blit_raw(view, x - cam.x, y - cam.y, art.tuft, null);
 }

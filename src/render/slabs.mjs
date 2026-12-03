@@ -12,7 +12,7 @@ export function slab_draw(view, hart, cam, x, y, lut) {
   const s = hart.slab;
   const bx = (x + APRON) * TILE + s.dx;
   const by = (y + APRON) * TILE + s.dy;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, s.pixels, 0, s.w, s.h, false, null, lut);
+  blit_raw(view, bx - cam.x, by - cam.y, s, lut);
 }
 
 // One 2 x 2 square of the outline with its top-left corner at (x, y) of the picture, where it lies in the view.
@@ -41,5 +41,5 @@ export function pod_draw(view, hart, g, i, cam, lut) {
   const y0 = (pl.pod.y[i] + APRON) * TILE;
   if (pl.pod.out[i]) outline_draw(view, cam, x0, y0);
   const p = hart.pod_one[pl.pod.ground[i]];
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x0 + POD_DX + p.dx, y0 + POD_DY + p.dy, p.pixels, 0, p.w, p.h, false, null, lut);
+  blit_raw(view, x0 + POD_DX + p.dx - cam.x, y0 + POD_DY + p.dy - cam.y, p, lut);
 }

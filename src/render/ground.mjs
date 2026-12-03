@@ -5,11 +5,26 @@
 import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { SPRITE_FLAG_CLIFF } from '../data/creatures.mjs';
-import { blit_raw, blit_rle } from './blit.mjs';
+import { pic_of, blit_raw, canvas_new, spr_of, blit_rle } from './blit.mjs';
 
 const TILE_BYTES = TILE * TILE;
 const EMPTY = 0xffff;
 const HALF = TILE >> 1;
+
+// Tile `id` of a tile set as a picture of its own: made once for each set and tile.
+const tile_pics = new WeakMap();
+function tile_pic(set, id) {
+  let known = tile_pics.get(set);
+  if (known === undefined) {
+    known = [];
+    tile_pics.set(set, known);
+  }
+  if (known[id] === undefined) {
+    const from = set.tile_at[id] * TILE_BYTES;
+    known[id] = pic_of(set.atlas.subarray(from, from + TILE_BYTES), TILE, TILE, false);
+  }
+  return known[id];
+}
 
 // Whether the reference's layout takes this decal off the place (src/gen7/adapt7.mjs keepDecal): decor keeps a one-tile gap each side, one tile
 // above and two below, round every find (but a pearl) and every strike mark, so nothing stands on a find or hides one's foot. The cliff's own
@@ -44,6 +59,7 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   const i1 = Math.min(place.w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
   const j0 = Math.max(0, Math.floor((cam_y - HALF) / TILE));
   const j1 = Math.min(place.h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
+  const canvas = canvas_new(view, VIEW_W, null, null);
   view.fill(0);
   for (let l = 0; l < place.ground.length; l++) {
     const layer = place.ground[l];
@@ -51,8 +67,7 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
       for (let i = i0; i <= i1; i++) {
         const id = layer[j * cols + i];
         if (id === EMPTY) continue;
-        const from = set.tile_at[id] * TILE_BYTES;
-        blit_raw(view, VIEW_W, VIEW_H, cam_x, cam_y, i * TILE - HALF, j * TILE - HALF, set.atlas, from, TILE, TILE, false, null);
+        blit_raw(view, i * TILE - HALF - cam_x, j * TILE - HALF - cam_y, tile_pic(set, id), null);
       }
     }
   }
@@ -63,7 +78,7 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
     const y = decal.y - set.sprite_ay[k];
     if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + set.sprite_w[k] <= cam_x || y + set.sprite_h[k] <= cam_y) continue;
     if (decal_dropped(lv, set, decal) === 1) continue;
-    blit_rle(view, VIEW_W, VIEW_H, cam_x, cam_y, x, y, set.sprite_atlas, set.sprite_at[k], set.sprite_w[k], set.sprite_h[k], null);
+    blit_rle(canvas, x - cam_x, y - cam_y, spr_of(set, k));
   }
   ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
 }

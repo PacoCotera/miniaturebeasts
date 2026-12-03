@@ -6,7 +6,7 @@
 // those are state. Our own blitter, no LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { ground_draw } from './ground.mjs';
-import { blit_rle } from './blit.mjs';
+import { canvas_new, spr_of, blit_rle } from './blit.mjs';
 import { world_new, world_fill } from './world.mjs';
 
 // The record a place is cut from, made once: the ground and the sprite chunk (VIEW_W x VIEW_H palette numbers each, 0 where nothing is
@@ -32,7 +32,7 @@ function chunk_sprite(pp, kind, x, y) {
   const set = pp.set;
   const left = x - set.sprite_ax[kind];
   const top = y - set.sprite_ay[kind];
-  blit_rle(pp.sprites, VIEW_W, VIEW_H, pp.cx, pp.cy, left, top, set.sprite_atlas, set.sprite_at[kind], set.sprite_w[kind], set.sprite_h[kind], null, null);
+  blit_rle(canvas_new(pp.sprites, VIEW_W, null, null), left - pp.cx, top - pp.cy, spr_of(set, kind));
 }
 
 // Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.

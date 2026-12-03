@@ -44,7 +44,7 @@ export function menu_draw(view, box, sel, icons) {
   for (let i = 0; i < n; i++) {   // each row's icon (28 x 28) in the column before its words
     const p = icons[i];
     const icon_y = box.y + 10 + i * box.row_h + ((box.row_h - 28) >> 1);
-    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, box.x + 24, icon_y, p.pixels, 0, p.w, p.h, false, null);
+    blit_raw(view, box.x + 24, icon_y - BAR_H, p, null);
   }
 }
 
@@ -85,7 +85,7 @@ export function crate_draw(view, x, y, pod_one, grounds, pods, holds) {
   const n = pods < 3 ? pods : 3;
   for (let i = 0; i < n; i++) {
     const p = pod_one[grounds[i]];
-    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, px + p.dx, y + 2 + p.dy, p.pixels, 0, p.w, p.h, false, null);
+    blit_raw(view, px + p.dx, y + 2 + p.dy - BAR_H, p, null);
     px += 18;
   }
 }

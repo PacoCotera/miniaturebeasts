@@ -6,7 +6,7 @@ import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/
 import { MAP_SIZE_WHOLE, MAPMARK_FLAG, MAPMARK_CLEAR } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
-import { blit_raw } from './blit.mjs';
+import { pic_of, blit_raw } from './blit.mjs';
 import { game_range } from '../state/game.mjs';
 import { readmap_flag_cell } from '../state/read-map.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
@@ -128,7 +128,7 @@ function pawn_draw(view, realm, g, art) {
   const pawn = art.pawn[pawn_index(g.last_dir)];
   const left = x + ((w - PAWN_SIZE) >> 1);
   const top = y + ((h - PAWN_SIZE) >> 1);
-  blit_raw(view, VIEW_W, VIEW_H, 0, 0, left, top, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
+  blit_raw(view, left, top, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT), null);
   brackets_draw(view, { x, y, w, h }, 9, realm.col_orange);
 }
 

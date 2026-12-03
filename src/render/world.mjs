@@ -15,7 +15,7 @@ import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatu
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
-import { blit_raw, blit_rle, cut_new } from './blit.mjs';
+import { pic_of, blit_raw, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
@@ -111,9 +111,8 @@ function pawn_frame(facing, walk, step) {
 
 // A sprite of the tile set, its anchor on (x, y) of the world picture.
 function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
-  const left = x - set.sprite_ax[kind];
-  const top = y - set.sprite_ay[kind];
-  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, left, top, set.sprite_atlas, set.sprite_at[kind], set.sprite_w[kind], set.sprite_h[kind], cut, lut);
+  const spr = spr_of(set, kind);
+  blit_rle(canvas_new(view, VIEW_W, lut, cut), x - spr.ax - cam.x, y - spr.ay - cam.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -126,7 +125,7 @@ function bush_picture(art, lv, g, slot) {
 function bush_draw(view, art, lv, g, slot, cam, lut) {
   const x = (lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);   // the page's: its foot (the file's bottom centre, 16 - w / 2 of 32) on the tile's middle, so an odd width stands a pixel right of (TILE - w) / 2
   const y = (lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, x, y, bush_picture(art, lv, g, slot), 0, BUSH_W, BUSH_H, false, null, lut);
+  blit_raw(view, x - cam.x, y - cam.y, pic_of(bush_picture(art, lv, g, slot), BUSH_W, BUSH_H, false), lut);
 }
 
 // What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half
@@ -194,8 +193,8 @@ function pawn_draw(view, art, sc, cam, lut, hero_lut, jx) {
   const bx = sc.fx.pl.x + PAWN_DX + jx;
   const by = sc.fx.pl.y + PAWN_DY;
   const pawn = art.pawn[pawn_frame(g.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT, null, hero_lut);
-  if (g.carry) blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx + FRUIT_DX, by + FRUIT_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lut);
+  blit_raw(view, bx - cam.x, by - cam.y, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, g.facing === DIR_RIGHT), hero_lut);
+  if (g.carry) blit_raw(view, bx + FRUIT_DX - cam.x, by + FRUIT_DY - cam.y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lut);
 }
 
 // A wild Loika is in the picture when the lamp reaches her (by day always: she shows under the veil too, as the page draws her),
@@ -224,7 +223,8 @@ function creature_draw(view, art, sc, i, cam, lut) {
   const bx = pose.x + PAWN_DX;
   const by = pose.y + PAWN_DY + pose.dy;
   const flip = pl.cr_face[i] < 0;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, bx, by, art.loika[pose.step < 0 ? LOIKA_FRAME_IDLE : LOIKA_FRAME_IDLE + 1 + pose.step], 0, LOIKA_SIZE, LOIKA_SIZE, flip, null, lut);
+  const frame = art.loika[pose.step < 0 ? LOIKA_FRAME_IDLE : LOIKA_FRAME_IDLE + 1 + pose.step];
+  blit_raw(view, bx - cam.x, by - cam.y, pic_of(frame, LOIKA_SIZE, LOIKA_SIZE, flip), lut);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -336,7 +336,9 @@ function extra_draw(view, art, cam, sc, slot) {
 // Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and 14 px below its tile's corner.
 function fruit_draw(view, art, cam, sc, i) {
   const f = game_here(sc.g).fruit;
-  blit_raw(view, VIEW_W, VIEW_H, cam.x, cam.y, (f.x[i] + APRON) * TILE + FRUIT_GROUND_DX, (f.y[i] + APRON) * TILE + FRUIT_GROUND_DY, art.fruit, 0, FRUIT_W, FRUIT_H, false, null, lit(sc, cam, f.x[i] + APRON, f.y[i] + APRON, sc.light.art));
+  const x = (f.x[i] + APRON) * TILE + FRUIT_GROUND_DX;
+  const y = (f.y[i] + APRON) * TILE + FRUIT_GROUND_DY;
+  blit_raw(view, x - cam.x, y - cam.y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, cam, f.x[i] + APRON, f.y[i] + APRON, sc.light.art));
 }
 
 // Slab `slot` of the place's list, where it lies now.
@@ -426,6 +428,8 @@ export function world_draw(view, w, set, art, cam, sc) {
   const L = sc.light;
   cut.cx = sc.fx.pl.x + (TILE >> 1);
   cut.cy = sc.fx.pl.y + (TILE >> 1);
+  cut.ox = cam.x;
+  cut.oy = cam.y;
   const wl = weather_light(sc);
   ground_draw(view, w.place, sc.lv, set, cam.x, cam.y);
   if (wl.overcast !== 0) veil_apply(view, cam.x, cam.y, w.pic_w, w.pic_h, sc.veil, wl.storm, wl.veil_storm, 1, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null);

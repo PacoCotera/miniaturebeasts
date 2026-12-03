@@ -7,7 +7,7 @@
 // the small picture: a pixel of the 2 Tp px picture shows when both its coordinates are odd. Whole numbers only; the reduced pictures are
 // made once for a tile set and size.
 import { TILE, APRON, PLACE_MAX_W, PLACE_MAX_H, PEEK_TILE_SMALL } from '../data/walk.mjs';
-import { blit_rle } from './blit.mjs';
+import { canvas_new, spr_of, blit_rle } from './blit.mjs';
 import { decal_dropped } from './ground.mjs';
 
 const FIRST_SET_INDEX = 48;
@@ -75,7 +75,7 @@ function small_of(set, kind, size) {
   const sh = set.sprite_h[kind];
   const k = TILE / size === 2 ? 2 : 3;
   full.fill(0, 0, sw * sh);
-  blit_rle(full, sw, sh, 0, 0, 0, 0, set.sprite_atlas, set.sprite_at[kind], sw, sh, null);
+  blit_rle(canvas_new(full, sw, null, null), 0, 0, spr_of(set, kind));
   const w = Math.ceil(sw / k);
   const h = Math.ceil(sh / k);
   const px = new Uint8Array(w * h);

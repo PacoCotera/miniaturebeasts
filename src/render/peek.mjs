@@ -8,7 +8,7 @@ import {
 } from '../data/walk.mjs';
 import { mark_mirrored } from './pieces.mjs';
 import { decals_small_fill, DECALS_SMALL_BYTES } from './decals-small.mjs';
-import { blit_raw } from './blit.mjs';
+import { pic_of, blit_raw } from './blit.mjs';
 import { LOOK_MARK_STRIKE, LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
@@ -171,7 +171,7 @@ function strike_stand(view, pieces, x0, y0, Tp, tx, ty) {
   const pic = pieces.mark_unread[0];
   const cx = x0 + tx * Tp + (Tp >> 1);
   const cy = y0 + ty * Tp + (Tp >> 1);
-  blit_raw(view, VIEW_W, VIEW_H, 0, 0, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), pic.pixels, 0, pic.w, pic.h, mark_mirrored(tx, ty), null, null);
+  blit_raw(view, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), null);
 }
 
 // A bush with fruit drawn small, by nearest pixel (the reference's blitScaled: a canvas drawImage at Tp / 48 with smoothing off): its picture's size rounded, each pixel read at the middle of the one it covers.

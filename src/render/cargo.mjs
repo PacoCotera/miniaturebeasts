@@ -150,7 +150,7 @@ function lid_draw(view, hart, cv) {
   for (let i = 0; i < cv.n; i++) {
     if (cv.kind[i] !== CELL_CRATE) continue;
     if (cv.what[i] < 0) dashed(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i], BARK);
-    else blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cv.x[i], cv.y[i], lid.pixels, 0, lid.w, lid.h, false, null);
+    else blit_raw(view, cv.x[i], cv.y[i] - BAR_H, lid, null);
   }
 }
 
@@ -172,7 +172,7 @@ function cell_draw(view, hart, art, cv, i) {
     cradle(view, cx, cy, cv.r[i]);
     if (cv.what[i] < 0) return;
     const p = hart.pod_two[cv.what[i]];
-    blit_raw(view, VIEW_W, VIEW_H, 0, BAR_H, cx - 15 + p.dx, cy - 16 + p.dy, p.pixels, 0, p.w, p.h, false, null);
+    blit_raw(view, cx - 15 + p.dx, cy - 16 + p.dy - BAR_H, p, null);
   } else if (kind === CELL_SUPPLY || kind === CELL_SAMPLE || kind === CELL_FRUIT) {
     hollow(view, cv.x[i], cv.y[i], cv.w[i], cv.h[i]);
     if (kind === CELL_FRUIT && cv.carry) blit_double(view, cv.x[i] + cv.w[i] - 30, cv.y[i] + 6, art.fruit, FRUIT_W, FRUIT_H);
