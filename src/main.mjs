@@ -152,12 +152,11 @@ function world_redraw() {
   if (over === SCREEN_MAP) map_line_show();
 }
 
-// The field's view: 1 the place alone, 2 the place with the menu over part of it (the name tag stays, under it), 0 any other screen, the peek or
-// a pan. The Probe and her page do not count: the effects are drawn under them as before.
+// The field's view: 1 the place alone, 2 the place with the menu over part of it (the name tag stays, under it), 0 any other screen, the
+// peek or a pan. The Probe and her page do not count: the effects are drawn under them as before.
 function fx_world() {
   const up = screen_up();
-  const game = play.game;
-  if (game.phase !== PHASE_PLACE || game.slot < 0 || play.peeking !== 0 || pan_active(pan) !== 0) return 0;
+  if (play.game.phase !== PHASE_PLACE || play.game.slot < 0 || play.peeking !== 0 || pan_active(pan) !== 0) return 0;
   if (up === SCREEN_MENU) return 2;
   return up === SCREEN_FIELD || up === SCREEN_FACES ? 1 : 0;
 }
@@ -165,8 +164,8 @@ function fx_world() {
 function view_redraw() {
   view_paint();
   // the counters, the chips over a thing taken, the wild one's name tag
-  fx_screen(play.game, fx_world() !== 0 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, scene,
-    loaded.art);
+  const world = fx_world();
+  fx_screen(play.game, world !== 0 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), world, status, scene, loaded.art);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 

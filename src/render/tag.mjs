@@ -1,20 +1,23 @@
 // Where the wild one's name tag stands (the reference's tagSpot, index.html :5939-5972): under her own feet, centred; when a thing it may
-// not cover is in the way it slides down in steps and sideways, never
-// toward a neighbour's side; above her only when no place below is clear. What a tag may not cover: the other wild ones, the pawn, the
-// pods, the stones and the fruit lying on the ground, each with a margin.
+// not cover is in the way it slides down in steps and sideways, never toward a neighbour's side; above her only when no place below is
+// clear. What a tag may not cover: the other wild ones, the pawn, the pods, the stones and the fruit lying on the ground (each with a
+// margin), the tile a warned strike or a stray is aimed at, and the message box.
 // Pure: the record in, rectangles in screen pixels out. The tag itself is drawn by ui/nametag.mjs.
 import { TILE, APRON, BAR_H, PAWN_DX, PAWN_DY, FEAT_MAX } from '../data/walk.mjs';
 import { CR_MAX } from '../data/creatures.mjs';
 import { FRUIT_PLACE_MAX, WORLD_POD_MAX } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
+import {
+  TAG_H, TAG_PTR, TAG_MARGIN, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
+} from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
-import { wild_pose } from './fx.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
+import { wild_pose } from './fx.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
-const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;   // the creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's, the message box
+// The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
+const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
 
 const block = new Int16Array(BLOCK_MAX * 4);                // x, y, w, h of each rectangle the tag keeps clear of
 let block_n = 0;
@@ -23,18 +26,12 @@ export function tag_new() {
   return { px: 0, py: 0, pw: 0, ph: 0, x: 0, y: 0, w: 0, h: 0 };
 }
 
-// What the tag is asked from, made once by its caller and filled before each ask: sc the scene the world was drawn from (the game, the level, the
-// effects, the veil and the lamp), art her pictures, cam the camera, self her place in the creature list, name_w her name's width in screen
-// pixels, now and motion the frame clock, msg the message box's rectangle on the screen ({ x, y, w, h }; h 0 when there is no box). render/ may
-// not read ui/, so the ui side that owns the box fills msg.
+// What the tag is asked from, made once by its caller and filled before each ask: sc the scene the world was drawn from (the game, the
+// level, the effects, the veil and the lamp), art her pictures, cam the camera, self her place in the creature list, name_w her name's
+// width in screen pixels, now and motion the frame clock, msg the message box's rectangle on the screen ({ x, y, w, h }; h 0 when there
+// is no box). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
   return { sc: null, art: null, cam: null, self: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 } };
-}
-
-// A rectangle to keep clear: the thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile,
-// and the margin round it.
-function block_add(cx, cy, x0, y0, x1, y1) {
-  block_put(cx + Math.min(0, x0) - TAG_MARGIN, cy + Math.min(0, y0) - TAG_MARGIN, Math.max(TILE, x1) - Math.min(0, x0) + 2 * TAG_MARGIN, Math.max(TILE, y1) - Math.min(0, y0) + 2 * TAG_MARGIN);
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -45,6 +42,13 @@ function block_put(x, y, w, h) {
   block[o + 2] = w;
   block[o + 3] = h;
   block_n++;
+}
+
+// A thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile, and the margin round it.
+function block_add(cx, cy, x0, y0, x1, y1) {
+  const left = Math.min(0, x0);
+  const top = Math.min(0, y0);
+  block_put(cx + left - TAG_MARGIN, cy + top - TAG_MARGIN, Math.max(TILE, x1) - left + 2 * TAG_MARGIN, Math.max(TILE, y1) - top + 2 * TAG_MARGIN);
 }
 
 const meets = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
@@ -62,8 +66,9 @@ function in_view(x, y, w, h) {
 const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
-// The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil: a wild one shows
-// under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take (creature `self` is the tag's own).
+// The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
+// wild one shows under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take
+// (creature `self` is the tag's own).
 function actors_block(inp) {
   const { sc, cam } = inp;
   const pl = game_here(sc.g);
@@ -72,7 +77,8 @@ function actors_block(inp) {
     const p = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
     block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
   }
-  block_add(screen_x(sc.fx.pl.x, cam), screen_y(sc.fx.pl.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // the pawn, with the fruit he carries
+  const pawn = sc.fx.pl;
+  block_add(screen_x(pawn.x, cam), screen_y(pawn.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // with the fruit he carries
 }
 
 // The tile (tx, ty) of the picture, apron counted, with its margin: what stands on it is drawn.
@@ -85,14 +91,16 @@ function tile_block(sc, cam, tx, ty) {
   if (find_seen(sc, tx, ty) === 1) tile_zone(cam, tx, ty);
 }
 
-// The pods, the stones and the fruit lying on the ground, where they are in sight; fruit he put down also where only the sight reaches (put_seen:
-// the veil does not hide it). The reference also keeps clear of the cave's crack ('d', with the ring round it once seen) and the lime pods ('i'):
-// the rewrite's level has one kind for what a cave holds ('g', 'd' and 'n', FEAT_CAVE) and none for 'i', and nothing says whether the crack was seen,
-// so they are left out until the state holds them.
+// The pods, the stones and the fruit lying on the ground, where they are in sight; fruit he put down also where only the sight reaches
+// (put_seen: the veil does not hide it). The reference also keeps clear of the cave's crack ('d', with the ring round it once seen) and
+// the lime pods ('i'): the rewrite's level has one kind for what a cave holds ('g', 'd' and 'n', FEAT_CAVE) and none for 'i', and nothing
+// says whether the crack was seen, so they are left out until the state holds them.
 function finds_block(sc, cam) {
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
-  for (let s = 0; s < sc.lv.feat_n; s++) if (sc.lv.feat_kind[s] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON);
+  for (let s = 0; s < sc.lv.feat_n; s++) {
+    if (sc.lv.feat_kind[s] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON);
+  }
   for (let i = 0; i < pl.fruit.n; i++) {
     const tx = pl.fruit.x[i] + APRON;
     const ty = pl.fruit.y[i] + APRON;
@@ -102,11 +110,16 @@ function finds_block(sc, cam) {
 
 const aimed = { x: 0, y: 0 };
 
-// The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is the place's own, apron not counted.
+// The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is
+// the place's own, apron not counted.
 function strikes_block(sc, cam) {
   const s = sc.g.strike;
-  if (strike_warned_tile(s, sc.g.cell, aimed) === 1) block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
-  if (strike_stray_tile(s, sc.g.cell, aimed) === 1) block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
+  if (strike_warned_tile(s, sc.g.cell, aimed) === 1) {
+    block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
+  }
+  if (strike_stray_tile(s, sc.g.cell, aimed) === 1) {
+    block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
+  }
 }
 
 // The message box, as the reference's msgGeom gives it: no margin, and nothing when the box is empty.
@@ -125,12 +138,12 @@ function blocks_fill(inp) {
 
 // The pointer and the panel both inside the view and clear of every block.
 function spot_clear(o) {
-  return in_view(o.px, o.py, o.pw, o.ph) && in_view(o.x, o.y, o.w, o.h) && block_meets(o.px, o.py, o.pw, o.ph) === 0 && block_meets(o.x, o.y, o.w, o.h) === 0 ? 1 : 0;
+  if (in_view(o.px, o.py, o.pw, o.ph) === 0 || in_view(o.x, o.y, o.w, o.h) === 0) return 0;
+  return block_meets(o.px, o.py, o.pw, o.ph) === 0 && block_meets(o.x, o.y, o.w, o.h) === 0 ? 1 : 0;
 }
 
-
-// Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h;
-// screen pixels.
+// Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
+// out.x, y, w, h; screen pixels.
 export function tag_spot(out, inp) {
   const pose = wild_pose(inp.sc.fx, inp.sc.g, inp.self, inp.now, inp.motion);
   const x0 = screen_x(pose.x, inp.cam);
