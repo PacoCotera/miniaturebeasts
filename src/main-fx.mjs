@@ -21,6 +21,7 @@ import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
 import { platform_tones } from './platform/audio.mjs';
 import { platform_mute_bind } from './platform/mute.mjs';
+import { platform_element } from './platform/browser.mjs';
 
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
@@ -33,7 +34,7 @@ export function fx_build(lvgl, loaded, scene, hud) {
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
   nametag_build(screen_root());
   counters_reset();
-  platform_mute_bind(document.getElementById('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
+  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
 }
 
 // The queue goes to the player.

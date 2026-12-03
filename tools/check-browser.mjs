@@ -6,8 +6,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { relative } from 'node:path';
 
-// Recorded 2026-12-02 on main: 15 reads, all in main.mjs (6), main-page.mjs (7) and main-fx.mjs (1); none in the layers below main.
-const RATCHET = 15;
+// Recorded 2026-12-02 on main: 15 reads, all in main.mjs (6), main-page.mjs (7) and main-fx.mjs (1); rewrite-main-1 moved them into platform/browser.mjs: none now.
+const RATCHET = 0;
 
 const root = process.argv[2] ?? new URL('../src/', import.meta.url).pathname;
 const READ = /\b(?:document|window|localStorage|sessionStorage|navigator|location)\s*[.[]|\bDate\.now\s*\(|\bnew Date\b|\bperformance\.now\b|\b(?:setTimeout|setInterval|requestAnimationFrame)\s*\(|\b(?:fetch|alert|prompt)\s*\(/;

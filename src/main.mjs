@@ -58,7 +58,7 @@ import { conditions_fill } from './rules/conditions.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import {
   platform_load, platform_view, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
-  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random,
+  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random, platform_wall, platform_element, platform_ready, platform_local,
 } from './platform/browser.mjs';
 import {
   APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
@@ -342,7 +342,7 @@ async function menu_new_world() {
 function record_new(seed) {
   const record = save_new();
   record.seed = seed;
-  record.began = Date.now();
+  record.began = platform_wall();
   record.realm_rev = SAVE_REALM_REV;
   record.biome_v = SAVE_BIOME_V;
   return record;
@@ -389,7 +389,7 @@ async function open_old(text) {
   let old = null;
   try { old = JSON.parse(text); } catch (e) { old = null; }
   if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
-  const out = save_convert(old, Date.now());
+  const out = save_convert(old, platform_wall());
   if (out.err !== SAVE_OK) {
     platform_say('leftout', SAVE_WORDS[out.err]);
     if (out.err === SAVE_ERR_RESET) boot_reset_notice();   // a version the reference resets: its release notice comes up
@@ -436,12 +436,12 @@ async function game_start() {
   land_ahead();
   await page_boot({ game: () => game, ready: () => (ready ? 1 : 0), changed: dock_changed, key: on_key });   // the switch, the Dock control and, where it is served, the Station
   await tests_open();
-  document.body.dataset.ready = '1';
+  platform_ready();
 }
 
 // The played tests' hooks (main-test.mjs) are loaded only on a page served from this machine; the web host's page never fetches them.
 async function tests_open() {
-  if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') return;
+  if (platform_local() === 0) return;
   const tests = await import('./main-test.mjs');
   tests.test_expose({
     live: () => ({ game, held, rec, status, scene, pan }),
@@ -465,10 +465,10 @@ async function boot() {
   lvgl = await platform_load();
   view = platform_view(lvgl, VIEW_W, VIEW_H);
   boot_open(lvgl, { new_world });   // the wait is up before any file is read
-  const frame = platform_screen(lvgl, document.getElementById('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(document.getElementById('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
+  const frame = platform_screen(lvgl, platform_element('screen'), SCREEN_W, SCREEN_H);
+  platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
     { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
-  platform_file_text(document.getElementById('open-save'), open_old);
+  platform_file_text(platform_element('open-save'), open_old);
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
     boot_frame(now);

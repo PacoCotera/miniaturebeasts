@@ -242,6 +242,28 @@ export function platform_random() {
   return Math.random();
 }
 
+// An element of the page by its id (the screen's canvas, the pad, the Station's frame): the handle the platform_* functions and the page's bars take.
+export function platform_element(id) {
+  return document.getElementById(id);
+}
+
+// The page has its game in play: the played tests wait for this mark.
+export function platform_ready() {
+  document.body.dataset.ready = '1';
+}
+
+// 1 when the page is served from this machine, where the played tests' hooks may load; 0 on the web host.
+export function platform_local() {
+  return location.hostname === '127.0.0.1' || location.hostname === 'localhost' ? 1 : 0;
+}
+
+// The Station's tree, where the page finds it (a path from the page, ending in a slash): the page's own <meta name="station-root">. '' where the build carries no Station.
+export function platform_station_root() {
+  const meta = document.querySelector('meta[name="station-root"]');
+  if (!meta || meta.content === '') return '';
+  return new URL(meta.content, window.location.href).href;
+}
+
 // The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full
 // disk) answers null / 0 and the game goes on unsaved.
 export function platform_store_get(key) {
