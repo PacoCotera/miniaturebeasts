@@ -6,6 +6,16 @@
 	handle_path /rewrite/* {
 		root * /srv/companion-lvgl/current
 		header Cache-Control "no-cache"
-		encode zstd gzip
+		# A match REPLACES Caddy's default list of compressible types, so the page's own (html, scripts, json, wasm) are named again with the
+		# places' and the map's .bin, which Caddy types as octet-stream: a place is 14,604 bytes on the wire without this, about 3,400 with it.
+		encode zstd gzip {
+			match {
+				header Content-Type text/*
+				header Content-Type application/javascript*
+				header Content-Type application/json*
+				header Content-Type application/wasm*
+				header Content-Type application/octet-stream*
+			}
+		}
 		file_server
 	}
