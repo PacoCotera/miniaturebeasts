@@ -5,7 +5,8 @@ import { place_new, place_view, PLACE_VIEW_OK, PLACE_VIEW_ERR_FORMAT, PLACE_VIEW
 import {
   PLACE_AT_FORMAT, PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_FIT_BY, PLACE_START_PROP, PLACE_START_FIT, PLACE_SIDE_S, PLACE_SIDE_E, PLACE_FIT_ENTRY,
 } from '../data/place-file.mjs';
-import { FEAT_BUSH } from '../data/walk.mjs';
+import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_open, place_hand_fit } from './place-hand.test.mjs';
+import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_POD, GROUND_WOOD } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 
@@ -173,4 +174,42 @@ test('the format number is read through a 2-byte array, so a record of another b
   swapped[PLACE_AT_FORMAT] = 0;
   swapped[PLACE_AT_FORMAT + 1] = 2;
   assert.equal(place_view(swapped, place_new()), PLACE_VIEW_ERR_FORMAT);
+});
+
+test('a hand place has every field place_new() names and no other, and so has each of its fits', () => {
+  const p = place_hand(5, 4);
+  const made = place_new();
+  assert.deepEqual(Object.keys(p).sort(), Object.keys(made).sort());
+  assert.deepEqual(Object.keys(p.fit[0]).sort(), Object.keys(made.fit[0]).sort());
+  assert.equal(p.fit.length, made.fit.length);
+  for (const name of ['tiles', 'reach', 'clear', 'shelter', 'press', 'steep', 'rim', 'comp', 'raised']) assert.equal(p[name].length, 20, name);
+  assert.equal(p.reach.every((v) => v === 1), true);
+  assert.equal(p.fit_n, 1);
+});
+
+test('a piece, a find slot, a pod slot, an opening and a fit added are where the record says, with the counts moved', () => {
+  const p = place_hand(5, 4);
+  assert.equal(place_hand_piece(p, 0, FEAT_BUSH, 0, 1, 2), 0);
+  assert.equal(place_hand_piece(p, 0, FEAT_SLAB, 3, 4, 3), 1);
+  assert.deepEqual([p.fit[0].feat_n, p.fit[0].feat_kind[1], p.fit[0].feat_id[1], p.fit[0].feat_x[1], p.fit[0].feat_y[1]], [2, FEAT_SLAB, 3, 4, 3]);
+  assert.equal(place_hand_find(p, 0, 2, 2, 1), 0);
+  assert.deepEqual([p.fit[0].find_n, p.fit[0].find_x[0], p.fit[0].find_y[0], p.fit[0].find_pearl[0]], [1, 2, 2, 1]);
+  assert.equal(place_hand_pod(p, 0, 3, 1), 0);
+  assert.deepEqual([p.fit[0].pod_n, p.fit[0].pod_x[0], p.fit[0].pod_y[0]], [1, 3, 1]);
+  assert.equal(place_hand_open(p, PLACE_SIDE_E, 1, 2), 0);
+  assert.deepEqual([p.open_n, p.open_side[0], p.open_from[0], p.open_to[0]], [1, PLACE_SIDE_E, 1, 2]);
+  assert.equal(place_hand_fit(p), 1);
+  assert.equal(p.fit_n, 2);
+  assert.equal(place_hand_piece(p, 1, FEAT_STONE, 0, 2, 1), 0);
+  assert.equal(p.fit[0].feat_n, 2);
+  assert.equal(p.fit[1].feat_n, 1);
+});
+
+test('a full list refuses the next piece with -1 and is left as it was', () => {
+  const p = place_hand(5, 4);
+  for (let i = 0; i < FEAT_MAX; i++) assert.equal(place_hand_piece(p, 0, FEAT_BUSH, i, 0, 0), i);
+  assert.equal(place_hand_piece(p, 0, FEAT_STONE, 99, 4, 3), -1);
+  assert.equal(p.fit[0].feat_n, FEAT_MAX);
+  assert.equal(p.fit[0].feat_id[FEAT_MAX - 1], FEAT_MAX - 1);
+  assert.equal(p.fit[0].feat_kind[FEAT_MAX - 1], FEAT_BUSH);
 });
