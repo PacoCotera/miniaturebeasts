@@ -1,6 +1,6 @@
 // Counts what the size controls limit (docs/rewrite-plan-2.md and rewrite-ways.md, control 4): lines over 140 characters, files over 500 lines, functions over 60 lines.
 // Complexity is a text count of branches (if, for, while, case, &&, ||, ?) in a function, 10 at most. Generated files (src/lvgl/dist, src/lvgl/gen) and tests are not read; the vendored parser under vendor/ is not ours and is not read.
-// Parameters: a function with more than 5 declared parameters counts (arrows and methods too; tools/check-sizes-params.mjs reads them), printed by layer (land, render, state, rules, ui, main, others, tools), the total gated.
+// Parameters: a function with more than 5 declared parameters counts (arrows and methods too; tools/check-sizes-params.mjs reads them), printed by layer (land, render, state, rules, ui, main, others; the layers are of src/), the total gated.
 // Names: every parameter and local (const, let, var, for and catch bindings) named with ONE letter counts once per binding (tools/check-sizes-names.mjs reads them), because one-letter names are not human maintainable
 // (owner, 12-03). Five names pass: x and y (a tile's coordinates) and i, j, k (a loop counter); the check cannot tell a counter from another use of those letters, so they pass everywhere. `_` alone passes (an unused slot).
 // The names are printed by layer (land, rules, state, render, ui, store, others, tools) split into parameters and locals, and the ten names most used.
@@ -46,7 +46,7 @@ function functions(lines) {
 
 // The layer a file of src/ counts under for the parameters row: its folder under src when that is a layer, main for the main*.mjs files, others for the rest. A file of tools/ is the layer tools.
 const LAYERS = ['land', 'render', 'state', 'rules', 'ui'];
-const PARAM_LAYERS = [...LAYERS, 'main', 'others', 'tools'];
+const PARAM_LAYERS = [...LAYERS, 'main', 'others'];
 function layer_of(folder, rel) {
   if (folder === 'tools') return 'tools';
   const top = rel.split('/')[0];
