@@ -27,6 +27,7 @@ const BRIDGES_CAP = 16;
 export const WHOLE_OK = 0;
 export const WHOLE_ERR_STAIRS = 1;
 export const WHOLE_ERR_FEATURES = 2;
+export const WHOLE_ERR_ROADS = 3;
 
 export function land_realm7_new(rule) {
   const regions = [];
@@ -151,6 +152,7 @@ export function land_realm7_trails(seed, W) {
 // The first fixed table the features or the trails passed, as a code. Each counts what it refused and dropped, never grown.
 export function trails_refused(W) {
   if (W.F.over > 0) return WHOLE_ERR_FEATURES;
+  if (W.R.over > 0 || W.R.heap.refused > 0) return WHOLE_ERR_ROADS;
   return WHOLE_OK;
 }
 

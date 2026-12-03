@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS, WHOLE_OK, WHOLE_ERR_STAIRS, WHOLE_ERR_FEATURES, trails_refused } from './realm-whole.mjs';
+import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS, WHOLE_OK, WHOLE_ERR_STAIRS, WHOLE_ERR_FEATURES, WHOLE_ERR_ROADS, trails_refused } from './realm-whole.mjs';
 import { seed_world, RULE } from './region-fixture.test.mjs';
 import { LK_START, LK_BRIDGE } from './roads-k.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
@@ -37,6 +37,17 @@ test('the 48 seeds\' first realm passes no table; a feature list that was refuse
   W.F.over = 1;
   assert.equal(trails_refused(W), WHOLE_ERR_FEATURES);
   W.F.over = 0;
+});
+
+test('a trail list or a heap entry that was refused answers WHOLE_ERR_ROADS', () => {
+  const W = seed_world();
+  W.R.over = 1;
+  assert.equal(trails_refused(W), WHOLE_ERR_ROADS);
+  W.R.over = 0;
+  W.R.heap.refused = 1;
+  assert.equal(trails_refused(W), WHOLE_ERR_ROADS);
+  W.R.heap.refused = 0;
+  assert.equal(trails_refused(W), WHOLE_OK);
 });
 
 test('the trails end with the start branches, one list each, of the kind start', () => {
