@@ -12,6 +12,7 @@ import {
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE, CHECK_FACE_STONE, CHECK_FACE_MARK,
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_STONE_KEEPS,
   MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
+  MSG_TEACH_FRUIT,
 } from '../data/codes.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line } from './habit-lines.mjs';
 import {
@@ -32,6 +33,7 @@ import { lines_map_next_door, lines_map_place_named } from './lines-map.mjs';
 import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold-lines.mjs';
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_night_woken, night_woke_set, night_took_her, night_one_sleeper,
+  night_teach_fruit,
 } from './night-lines.mjs';
 import { dock_say, dock_station_has } from './dock-lines.mjs';
 import { WORD_TEACH_DOCK } from '../data/end-words.mjs';
@@ -143,6 +145,7 @@ MSG_COMPOSE[MSG_END_FAR] = end_lines_far;
 MSG_COMPOSE[MSG_FED] = night_fed;
 MSG_COMPOSE[MSG_DUSK_FED] = night_dusk_fed;
 MSG_COMPOSE[MSG_NIGHT_FED] = night_night_fed;
+MSG_COMPOSE[MSG_TEACH_FRUIT] = night_teach_fruit;
 MSG_COMPOSE[MSG_NIGHT_FED_MORE] = night_night_fed_more;
 MSG_COMPOSE[MSG_NIGHT_WOKEN] = night_night_woken;
 MSG_COMPOSE[MSG_WOKE_SET] = night_woke_set;

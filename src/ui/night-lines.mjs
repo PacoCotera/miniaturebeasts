@@ -3,7 +3,15 @@
 import {
   WORD_FED, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY, WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_ONE_SLEEPER,
 } from '../data/night-words.mjs';
+import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+
+// The fruit teaching line: the long form while it is at most TEACH_LONG_MAX letters, else the short one.
+export function night_teach_fruit(st) {
+  const name = loika_name(st.names, st.msg_a);
+  const long = WORD_TEACH_FRUIT_LONG[0] + name + WORD_TEACH_FRUIT_LONG[1];
+  return long.length <= TEACH_LONG_MAX ? long : name + WORD_TEACH_FRUIT_SHORT;
+}
 
 export function night_fed(st) {
   return loika_name(st.names, st.msg_a) + WORD_FED;

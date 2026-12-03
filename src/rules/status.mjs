@@ -5,8 +5,10 @@ import { ID_MAX } from '../data/night.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
+import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
 import { day_part, day_level } from './day.mjs';
@@ -16,6 +18,13 @@ import { conditions_new } from './conditions.mjs';
 import { strike_dark } from '../state/read-strike.mjs';
 
 const scan = left_new();
+
+// The teaching line takes the message box only when no other line holds it (it needs out.wild, so it is filled after her).
+function teach_fill(out, g) {
+  if (out.msg_kind !== MSG_NONE || teach_fruit_due(g, out.wild) === 0) return;
+  out.msg_kind = MSG_TEACH_FRUIT;
+  out.msg_a = out.wild;
+}
 
 // The goal line (the reference's goalLine on the first walk, which lasts until a pod is home: the Station's dock, a later step, so here the whole of every walk): the Case holds a pod, or the Loika he
 // follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id). The reference's own-pod, her-pod-in-sight and last-seen forms are later steps'.
@@ -78,4 +87,5 @@ export function status_fill(out, g, lv, w = null) {
   goal_fill(out, g);
   const her = her_screen(g, lv);
   out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;
+  teach_fill(out, g);
 }

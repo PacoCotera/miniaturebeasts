@@ -26,7 +26,7 @@ import { codec_write, codec_read } from './store/save/codec.mjs';
 import { leftout_line } from './convert/leftout.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT } from './data/codes.mjs';
 import { dock_frozen } from './rules/dock.mjs';
 import { cargo_build, cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 // The Log, the tabs both faces share, the cards over the screen, the Log's rows kept beside the save
@@ -177,6 +177,7 @@ function view_paint() {
   conditions_fill(status.wx, game, rec.seed, status.part);
   screen_chip(dock_frozen(game));   // the chip "Docked" in the top bar while the field is frozen
   status.send = end_can_send(game);
+  if (menu_is_open() && status.msg_kind === MSG_TEACH_FRUIT) status.msg_kind = MSG_NONE;   // no teaching line under a menu
   if (faces_show(game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (log_is_open()) {   // the Log: its page is painted into the same picture, its words and pictures on its own objects
     sealed_hide();

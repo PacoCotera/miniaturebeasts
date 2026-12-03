@@ -22,3 +22,9 @@ export const WORD_ACT = ['', ' · +1 Data', ' · Data full (20 of 20)'];
 export const WORD_HINT = [
   '', ' · at the reeds', ' · at the water', ' · in the tall grass', ' · in the shade', ' · on the lookout', ' · her bed',
 ];
+
+// The teaching line of a named Loika in sight when no fruit is in the hand (the reference's WORDS.pod.fruitTeach and fruitTeachShort):
+// the long form's two ends around her name while the whole line is at most TEACH_LONG_MAX letters, else her name and the short end.
+export const WORD_TEACH_FRUIT_LONG = ['Fruit from a bush · ', ' eats from your hand'];
+export const WORD_TEACH_FRUIT_SHORT = ' eats fruit · pick it from a bush';
+export const TEACH_LONG_MAX = 44;

@@ -171,4 +171,5 @@ export const MSG_SKULL_LIES = 63;     // "The pods you lost lie here": he came d
 export const MSG_HAB_TELL = 64;       // a named Loika's sleep habit starts: a = what the card still asks (data/habit.mjs WANT_*): "she walks a small circle · curling up to sleep · still to learn: her coat"
 export const MSG_HAB_BEAT = 65;       // a = the beat (0 to 3): "she goes round once"
 export const MSG_HAB_LOST = 66;       // "It heard you · the habit is lost"
-export const MSG_COUNT = 67;
+export const MSG_TEACH_FRUIT = 67;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
+export const MSG_COUNT = 68;
