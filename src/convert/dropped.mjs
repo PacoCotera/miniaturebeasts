@@ -198,13 +198,10 @@ export const DROPPED = [
 
   // A creature's token in a place: the plan keeps one record of a creature (3.4); its place, tile, state, timer, hiding, facing, bolt,
   // ease, quiet count and stay count are kept (convert_map.mjs map_tokens), its other ways are step 5's.
-  ['exp.live{}.cr[].b', 5, 'a creature\'s state: step 5'],
   ['exp.live{}.cr[].calm', 5, 'how calm a creature is: step 5'],
   ['exp.live{}.cr[].cue', 5, 'a creature\'s cue: step 5'],
   ['exp.live{}.cr[].curl', 5, 'a creature curled: step 5'],
-  ['exp.live{}.cr[].fid', 5, 'a creature\'s fruit id: step 5'],
-  ['exp.live{}.cr[].fl', 5, 'a creature\'s flags: step 5'],
-  ['exp.live{}.cr[].go', 5, 'a creature\'s goal: step 5'],  ['exp.live{}.cr[].grab', 5, 'a creature grabbed: step 5'],
+  ['exp.live{}.cr[].grab', 5, 'a creature grabbed: step 5'],
   ['exp.live{}.cr[].held', 5, 'a creature held: step 5'],
   [
     'exp.live{}.cr[].ind', 5,
@@ -212,15 +209,11 @@ export const DROPPED = [
   ],
   ['exp.live{}.cr[].px', 5, 'a creature\'s last tile x: step 5'],
   ['exp.live{}.cr[].py', 5, 'a creature\'s last tile y: step 5'],
-  ['exp.live{}.cr[].ready', 5, 'a creature ready: step 5'],
   ['exp.live{}.cr[].wary', 5, 'a creature wary: step 5'],
-  ['exp.live{}.cr[].wet', ON_PURPOSE, 'weather (plan step 12)'],
   ['exp.live{}.cr[].hb', 5, 'a creature playing the calm or the shake habit (the sleep habit is carried): step 5'],
   ['exp.live{}.cr[].visitor', 5, 'the creature that visits her: step 5'],
-  ['exp.live{}.cr[].visit', 5, 'a visit waiting on her: step 5'],
   ['exp.live{}.cr[].eat', 6, 'a creature eating from his hand: step 6 (feeding)'],
   ['exp.live{}.cr[].warm', 5, 'a creature warmed by a warmstone: step 5'],
-  ['exp.live{}.cr[].edgeIn', 5, 'a creature that came in over a place\'s edge: step 5'],
   ['exp.live{}.cr[].tufted', 5, 'a creature\'s tuft state: step 5'],
 
   // More of the expedition and the place states: the step that owns each.

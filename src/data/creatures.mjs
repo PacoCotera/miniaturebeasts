@@ -8,6 +8,8 @@ export const CR_MAX = 16;
 export const SITE_MAX = 160;       // sites a place offers before the walk filter
 export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
 export const BIN_MAX = 128;        // 4 x 4 bins of a place holding a prop family
+export const NO_FLIGHT = -1;       // a creature's tiles of flight left (cr_fl) when it is not fleeing
+export const NO_VISITOR = -1;      // the creature's visitor (cr_visit_id) when none is drawn to it
 
 // The families of prop the sites are made from (the reference's famOf of the sprite's kind name).
 export const FAM_NONE = 0;

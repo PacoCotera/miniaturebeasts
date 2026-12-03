@@ -2,7 +2,7 @@
 // Each function reads one field group of the old save, writes fixed fields of the record, and accounts for what it leaves (scan.mjs). An
 // entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
-import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
+import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
 import { HAB_SLEEP, RANGE_FAR, RANGE_MID, RANGE_NEAR } from '../data/habit.mjs';
 import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
@@ -104,17 +104,43 @@ export function map_tokens(sc, rec, toks) {
     rec.lc_gone_key[i] = token_gone(rec, t.gone);
     rec.lc_gone[i] = rec.lc_gone_key[i] === GONE_NONE ? 0 : 1;
     token_ease(sc, rec, i, t);
+    token_others(sc, rec, i, t);
     token_hab(sc, rec, i, t.hb);
     token_hs(sc, rec, i, t.ind);
   }
   rec.lc_count = n;
   scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb',
-    'ease', 'quiet', 'crowd']);
+    'ease', 'quiet', 'crowd', 'b', 'ready', 'go', 'fl', 'fid', 'wet', 'visit', 'edgeIn']);
+}
+
+// A flag the old save wrote as a boolean or as 0 and 1.
+function token_flag(sc, value) {
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  return scan_int(sc, value, 0, 1, 0);
+}
+
+// What a creature of any kind holds beyond its place and state (record-others.mjs): her bold in whole hundredths, ready, the go that ends
+// an alert in flight, the tiles of flight left (null is none), the fruit she goes for, wet, the visitor (`visit`: { id, until }) and
+// edgeIn.
+function token_others(sc, rec, i, token) {
+  rec.lc_bold[i] = scan_hundredths(sc, token.b, 0, 100, 0);
+  rec.lc_ready[i] = token_flag(sc, token.ready);
+  rec.lc_go[i] = token_flag(sc, token.go);
+  rec.lc_fl[i] = scan_int(sc, token.fl, 0, 127, NO_FLIGHT);
+  rec.lc_fid[i] = scan_int(sc, token.fid, 0, 32767, 0);
+  rec.lc_wet[i] = token_flag(sc, token.wet);
+  rec.lc_edge_in[i] = token_flag(sc, token.edgeIn);
+  const visit = token.visit;
+  if (visit === undefined || visit === null) return;
+  if (typeof visit !== 'object' || Array.isArray(visit)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  rec.lc_visit_id[i] = scan_int(sc, visit.id, 0, I32_MAX, NO_VISITOR);
+  rec.lc_visit_until[i] = scan_int(sc, visit.until, 0, 32767, 0);
+  scan_keys(sc, 'exp.live{}.cr[].visit', visit, ['id', 'until']);
 }
 
 // The four haunts she keeps (`ind.hs`: { water, grass, third, bed }, each { k, x, y, i }) as their tiles: the reference keeps them as the
 // save has them, drawn the night she was made, while the rewrite draws a place's
-// haunts again on its first entry for the night the save is at; the place takes the tiles up (rules/creatures.mjs creatures_take_list). The
+// haunts again on its first entry for the night the save is at; the place takes the tiles up (rules/spawn.mjs spawn_take_list). The
 // rest of `ind` (her doings, her name, her routine's target) is made again.
 function token_hs(sc, rec, i, ind) {
   if (!ind || typeof ind !== 'object' || !ind.hs || typeof ind.hs !== 'object') return;

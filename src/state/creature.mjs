@@ -5,13 +5,16 @@
 // day, ease, habit, expedition) and restore.mjs import them from here. Two writers of the game record's own count of actions, game_act and
 // game_acts_clear (g.acts), sit here too. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her
 // doings, her haunts, her habit, her ease.
-import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
+import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
 // rules/creatures.mjs fills its doings) and hands it to the adder.
 export function creature_spec_new() {
-  return { id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0 };
+  return {
+    id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0,
+    bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, edge_in: 0,
+  };
 }
 
 export function creature_new() {
@@ -59,6 +62,19 @@ export function creature_new() {
     // writer: game_cr_bolt. When her bolt ends: its part of day, or GONE_NIGHT_AT + the night; -1 none.
     cr_gone_key: new Int16Array(CR_MAX).fill(-1),
     cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest. Actions he has stayed far off since a day's bolt.
+    // What a creature of any kind holds beyond that (the reference's token fields; writer: game_cr_add, game_cr_token). Its boldness in
+    // whole hundredths, 1 when it is ready to shed a pod, 1 when its alert ends in hiding or flight (the reference's `go`, not her
+    // routine's cr_go_*), the tiles of flight it has left, the id of the fruit it goes for, 1 while it is wet, the creature drawn to its
+    // haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
+    cr_bold: new Uint8Array(CR_MAX),
+    cr_ready: new Uint8Array(CR_MAX),
+    cr_go: new Uint8Array(CR_MAX),
+    cr_fl: new Int8Array(CR_MAX).fill(NO_FLIGHT),
+    cr_fid: new Int16Array(CR_MAX),
+    cr_wet: new Uint8Array(CR_MAX),
+    cr_visit_id: new Int32Array(CR_MAX).fill(NO_VISITOR),
+    cr_visit_until: new Int16Array(CR_MAX),
+    cr_edge_in: new Uint8Array(CR_MAX),
   };
 }
 
@@ -91,6 +107,15 @@ function creature_set(p, i, c, clear_hs) {
   p.cr_crowd[i] = 0;
   p.cr_gone_key[i] = -1;
   p.cr_gone_rest[i] = 0;
+  p.cr_bold[i] = c.bold;
+  p.cr_ready[i] = c.ready;
+  p.cr_go[i] = c.go;
+  p.cr_fl[i] = c.fl;
+  p.cr_fid[i] = c.fid;
+  p.cr_wet[i] = c.wet;
+  p.cr_visit_id[i] = c.visit_id;
+  p.cr_visit_until[i] = c.visit_until;
+  p.cr_edge_in[i] = c.edge_in;
   if (clear_hs) for (let s = 0; s < SLOT_N; s++) p.cr_hs[i * SLOT_N + s] = -1;
 }
 
@@ -122,6 +147,15 @@ function creature_copy(p, to, from) {
   p.cr_crowd[to] = p.cr_crowd[from];
   p.cr_gone_key[to] = p.cr_gone_key[from];
   p.cr_gone_rest[to] = p.cr_gone_rest[from];
+  p.cr_bold[to] = p.cr_bold[from];
+  p.cr_ready[to] = p.cr_ready[from];
+  p.cr_go[to] = p.cr_go[from];
+  p.cr_fl[to] = p.cr_fl[from];
+  p.cr_fid[to] = p.cr_fid[from];
+  p.cr_wet[to] = p.cr_wet[from];
+  p.cr_visit_id[to] = p.cr_visit_id[from];
+  p.cr_visit_until[to] = p.cr_visit_until[from];
+  p.cr_edge_in[to] = p.cr_edge_in[from];
   for (let s = 0; s < SLOT_N; s++) p.cr_hs[to * SLOT_N + s] = p.cr_hs[from * SLOT_N + s];
 }
 
@@ -153,6 +187,15 @@ export function creature_read(p, i, rec, c) {
   p.cr_crowd[i] = rec.pl_cr_crowd[c + i];
   p.cr_gone_key[i] = rec.pl_cr_gone_key[c + i];
   p.cr_gone_rest[i] = rec.pl_cr_gone_rest[c + i];
+  p.cr_bold[i] = rec.pl_cr_bold[c + i];
+  p.cr_ready[i] = rec.pl_cr_ready[c + i];
+  p.cr_go[i] = rec.pl_cr_go[c + i];
+  p.cr_fl[i] = rec.pl_cr_fl[c + i];
+  p.cr_fid[i] = rec.pl_cr_fid[c + i];
+  p.cr_wet[i] = rec.pl_cr_wet[c + i];
+  p.cr_visit_id[i] = rec.pl_cr_visit_id[c + i];
+  p.cr_visit_until[i] = rec.pl_cr_visit_until[c + i];
+  p.cr_edge_in[i] = rec.pl_cr_edge_in[c + i];
   for (let h = 0; h < SLOT_N; h++) p.cr_hs[i * SLOT_N + h] = rec.pl_cr_hs[(c + i) * SLOT_N + h];
 }
 
@@ -184,6 +227,15 @@ export function creature_write(p, i, rec, c) {
   rec.pl_cr_crowd[c + i] = p.cr_crowd[i];
   rec.pl_cr_gone_key[c + i] = p.cr_gone_key[i];
   rec.pl_cr_gone_rest[c + i] = p.cr_gone_rest[i];
+  rec.pl_cr_bold[c + i] = p.cr_bold[i];
+  rec.pl_cr_ready[c + i] = p.cr_ready[i];
+  rec.pl_cr_go[c + i] = p.cr_go[i];
+  rec.pl_cr_fl[c + i] = p.cr_fl[i];
+  rec.pl_cr_fid[c + i] = p.cr_fid[i];
+  rec.pl_cr_wet[c + i] = p.cr_wet[i];
+  rec.pl_cr_visit_id[c + i] = p.cr_visit_id[i];
+  rec.pl_cr_visit_until[c + i] = p.cr_visit_until[i];
+  rec.pl_cr_edge_in[c + i] = p.cr_edge_in[i];
   for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
 }
 
@@ -204,7 +256,7 @@ export function game_cr_made(g, slot) {
 
 // A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer,
 // hiding, facing and bolt (its doings are the spec's, none). Its doings and haunts are drawn when the place is first entered
-// (rules/creatures.mjs creatures_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
+// (rules/spawn.mjs spawn_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
 export function game_cr_token(g, cell, c) {
   const p = g.place[cell];
   if (p.cr_n >= CR_MAX) return -1;
@@ -238,7 +290,7 @@ export function game_cr_token_ease(g, cell, i, ease, quiet, crowd, gone_key, gon
 
 // A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a
 // value under -1 is a tile not yet made a site) until the place is first entered
-// and takes it up (rules/creatures.mjs creatures_take_list, which sets the haunt to its site with game_cr_haunts).
+// and takes it up (rules/spawn.mjs spawn_take_list, which sets the haunt to its site with game_cr_haunts).
 export function game_cr_token_hs(g, cell, i, slot, tile) {
   g.place[cell].cr_hs[i * SLOT_N + slot] = tile < 0 ? -1 : -2 - tile;
 }

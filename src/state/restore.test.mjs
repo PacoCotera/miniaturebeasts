@@ -14,7 +14,6 @@ import { game_new, game_here } from './game.mjs';
 import { night_sleep_set } from './night.mjs';
 import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
@@ -255,8 +254,7 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
 });
 
-// A converted save's list of creatures standing in places (lc_*): one that keeps a routine joins its place with the save's own
-// kind, one of a kind with none is not placed.
+// A converted save's list of creatures standing in places (lc_*): each joins its place with the save's own kind.
 function listed_record(kinds) {
   const rec = save_new();
   rec.seed = 1;
@@ -268,25 +266,32 @@ function listed_record(kinds) {
   return rec;
 }
 
-test('a creature an old save lists in a place keeps the save\'s kind, and one of a kind without a routine is not placed', () => {
+test('a creature an old save lists in a place keeps the save\'s kind, whatever the kind', () => {
   const w = made(1);
   const g = game_new();
   assert.equal(resume_open(listed_record([0, 1, 0]), g, w), SAVE_OK);
   const p = g.place[196];
-  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 0, 32, 0]);
+  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1], p.cr_id[2], p.cr_sp[2]], [3, 30, 0, 31, 1, 32, 0]);
 });
 
-test('a kind the table gives a routine is taken up with its own number', () => {
+test('a kind with no routine is taken up with its own number and the fields of any kind', () => {
   const w = made(1);
   const g = game_new();
-  SP_FLAGS[9] |= SPF_ROUTINE;   // the table has the Loika alone as a routine's kind; this one shows the kind is carried, not assumed
-  try {
-    assert.equal(resume_open(listed_record([9, 0]), g, w), SAVE_OK);
-  } finally {
-    SP_FLAGS[9] &= ~SPF_ROUTINE;
-  }
+  const rec = listed_record([2, 0]);
+  rec.lc_bold[0] = 64;
+  rec.lc_ready[0] = 1;
+  rec.lc_go[0] = 1;
+  rec.lc_fl[0] = 2;
+  rec.lc_fid[0] = 7;
+  rec.lc_wet[0] = 1;
+  rec.lc_visit_id[0] = 102;
+  rec.lc_visit_until[0] = 180;
+  rec.lc_edge_in[0] = 1;
+  assert.equal(resume_open(rec, g, w), SAVE_OK);
   const p = g.place[196];
-  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 9, 31, 0]);
+  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 2, 31, 0]);
+  assert.deepEqual([p.cr_bold[0], p.cr_ready[0], p.cr_go[0], p.cr_fl[0], p.cr_fid[0], p.cr_wet[0]], [64, 1, 1, 2, 7, 1]);
+  assert.deepEqual([p.cr_visit_id[0], p.cr_visit_until[0], p.cr_edge_in[0], p.cr_fl[1], p.cr_visit_id[1]], [102, 180, 1, -1, -1]);
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {

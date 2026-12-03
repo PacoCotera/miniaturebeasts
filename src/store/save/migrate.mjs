@@ -19,7 +19,7 @@ import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '..
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { day_part, gone_key } from '../../state/night.mjs';
-import { SLOT_N } from '../../data/creatures.mjs';
+import { SLOT_N, CR_MAX } from '../../data/creatures.mjs';
 import { save_new } from './record.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
@@ -239,6 +239,19 @@ function migrate_19_to_20(rec, old) {
   for (let id = 0; id < old.sleep_got.length; id++) rec.night_hab_rec[id * HAB_N + HAB_SLEEP] = old.sleep_got[id];
 }
 
+// Format 20 to 21 (a creature of any kind keeps its bold, readiness, flight, fruit, wetness, visitor and edge): every creature kept is a
+// Loika, whose bold is the realm's list's (the reference gives a place's creature the bold of the realm's, which is where it was made
+// from); nothing else was kept, so the rest starts at the reader's start values.
+function migrate_20_to_21(rec) {
+  rec.format = 21;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    for (let i = 0; i < rec.pl_cr_n[cell]; i++) {
+      const at = cell * CR_MAX + i;
+      for (let k = 0; k < rec.cr_count; k++) if (rec.cr_id[k] === rec.pl_cr_id[at]) rec.pl_cr_bold[at] = rec.cr_b[k];
+    }
+  }
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -297,6 +310,7 @@ const STEPS = [
   [18, migrate_17_to_18],   // a place's creature lists move to sixteen a place; each creature kept is kind 0
   [19, migrate_18_to_19],   // no prints are read: nobody is read keeping any haunt, no prints row has a time, none is read today
   [20, migrate_19_to_20],   // her sleep card's learnt bits are the sleep byte of her habit record; no note is made or kept
+  [21, migrate_20_to_21],   // a creature kept takes the bold of the realm's list; no creature is ready, going, fleeing, wet or visited
 ];
 
 export function migrate_up(format, rec, old) {

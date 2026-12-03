@@ -32,7 +32,6 @@ function record_words(rec, w, list) {
   if (rec.known_count > 0 || rec.met_count > 0 || rec.found_count > 0) add(list, 'finds and species lists');
   if (rec.carried_count > 0 || rec.lead_id >= 0) add(list, 'who he carries');
   if (rec.exp_hold > 0 || rec.exp_shield > 0) add(list, 'hold size and Shield');
-  for (let t = 0; t < rec.lc_count; t++) if (rec.lc_sp[t] !== 0) { add(list, 'other wild creatures'); break; }
   if (rec.fr_count > 0) add(list, 'fruit on the ground');
   let unheld = 0;
   for (let c = 0; c < rec.into.length; c++) if (rec.into[c] && world_slot(w, c) < 0) unheld += 1;

@@ -5,7 +5,6 @@
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CR_MAX, SLOT_N } from '../data/creatures.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { WORLD_POD_MAX, POD_MAX, SAMPLE_MAX, MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
@@ -248,14 +247,25 @@ export function restore_load(rec, g, w) {
   return load_screen(rec, g, w, phase_of(rec));
 }
 
-// An old save holds, for each place it has a live entry for, the creatures that stand there. The place holds exactly those it lists whose kind keeps a routine (the others are not placed yet), as the reference keeps a place's creatures for
-// the whole expedition (a place entered with none has none), each as the save has it: kind, tile, what it is doing, timer, hiding, facing and bolt. Their doings and haunts are drawn when the place is first
-// entered (rules/creatures.mjs creatures_arrive). Called for a record the converter made (play_on 0); a record the page wrote has its places already. Returns how many Loikas were set.
+// An old save holds, for each place it has a live entry for, the creatures that stand there. The place holds exactly those it lists, of
+// every kind, as the reference keeps a place's creatures for the whole expedition (a place entered with none has none), each as the save
+// has it: kind, tile, what it is doing, timer, hiding, facing, bolt and the fields of any kind (record-others.mjs). The doings and haunts
+// of one that keeps a routine are drawn when the place is first entered (rules/spawn.mjs spawn_arrive). Called for a record the
+// converter made (play_on 0); a record the page wrote has its places already. Returns how many creatures were set.
 function restore_tokens(rec, g) {
   let n = 0;
   for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.lc_live[cell]) game_cr_listed(g, cell);
   for (let t = 0; t < rec.lc_count; t++) {
-    if ((SP_FLAGS[rec.lc_sp[t]] & SPF_ROUTINE) === 0 || rec.lc_x[t] < 0 || rec.lc_y[t] < 0) continue;
+    if (rec.lc_x[t] < 0 || rec.lc_y[t] < 0) continue;
+    TOKEN.bold = rec.lc_bold[t];
+    TOKEN.ready = rec.lc_ready[t];
+    TOKEN.go = rec.lc_go[t];
+    TOKEN.fl = rec.lc_fl[t];
+    TOKEN.fid = rec.lc_fid[t];
+    TOKEN.wet = rec.lc_wet[t];
+    TOKEN.visit_id = rec.lc_visit_id[t];
+    TOKEN.visit_until = rec.lc_visit_until[t];
+    TOKEN.edge_in = rec.lc_edge_in[t];
     TOKEN.id = rec.lc_id[t];
     TOKEN.sp = rec.lc_sp[t];
     TOKEN.x = rec.lc_x[t];

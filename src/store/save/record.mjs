@@ -12,6 +12,7 @@ import { FEAT_MAX } from '../../data/walk.mjs';
 import { strike_rec_new } from './record-strike.mjs';
 import { habit_rec_new } from './record-habit.mjs';
 import { ease_rec_new } from './record-ease.mjs';
+import { others_rec_new } from './record-others.mjs';
 import { whole_case_new, whole_bay_new, whole_place_new } from './record-whole.mjs';
 import { dock_new, pending_new } from './record-dock.mjs';
 import { weather_new, pieces_new, buried_new } from './record-pieces.mjs';
@@ -329,6 +330,6 @@ export function save_new() {
     ...place_creatures_new(), ...place_things_new(),
     ...whole_case_new(), ...whole_bay_new(), ...whole_place_new(),
     ...dock_new(), ...pending_new(), ...weather_new(), ...strike_rec_new(), ...pieces_new(), ...buried_new(),
-    ...habit_rec_new(), ...ease_rec_new(), ...pages_new(),
+    ...habit_rec_new(), ...ease_rec_new(), ...pages_new(), ...others_rec_new(),
   };
 }

@@ -418,11 +418,43 @@ for (const real of REAL) {
   });
 }
 
+// The fields every creature standing in a place holds (record-others.mjs), on each real save: the converter carries what the old save's
+// token holds, whatever the kind, and the text the record is written as reads back to the same record.
+let others_ok = 0;
+let others_tokens = 0;
+let others_not_loika = 0;
+for (const real of REAL) {
+  test('real save: the tokens\' bold, ready, go, fl, fid, wet, visit and edgeIn are carried and read back equal: ' + real.name, () => {
+    const old = JSON.parse(readFileSync(real.file, 'utf8'));
+    const rec = conv(old).record;
+    const tokens = [];
+    const live = old.exp ? old.exp.live : {};   // a save with no expedition has none
+    for (const cell of Object.keys(live)) for (const token of live[cell].cr || []) tokens.push(token);
+    assert.equal(rec.lc_count, tokens.length);
+    tokens.forEach((token, at) => {
+      assert.equal(rec.lc_bold[at], Math.round(token.b * 100), 'b');
+      assert.equal(rec.lc_ready[at], token.ready ? 1 : 0, 'ready');
+      assert.equal(rec.lc_go[at], token.go ? 1 : 0, 'go');
+      assert.equal(rec.lc_fl[at], token.fl === null || token.fl === undefined ? -1 : token.fl, 'fl');
+      assert.equal(rec.lc_fid[at], token.fid === undefined ? 0 : token.fid, 'fid');
+      assert.equal(rec.lc_wet[at], token.wet ? 1 : 0, 'wet');
+      assert.equal(rec.lc_edge_in[at], token.edgeIn ? 1 : 0, 'edgeIn');
+      assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], token.visit ? [token.visit.id, token.visit.until] : [-1, 0], 'visit');
+      others_tokens += 1;
+      if (token.sp !== 0) others_not_loika += 1;
+    });
+    assert.deepEqual(codec_read(codec_write(rec)).record, rec);
+    others_ok += 1;
+  });
+}
+
 test('every real save kept its pages fields and migrated: N of N', () => {
   console.log(
     'real saves with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +
-      '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length
+      '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length +
+      '; tokens carried whole: ' + others_tokens + ' (' + others_not_loika + ' of a kind that is not the Loika) in ' + others_ok + ' of ' + REAL.length + ' saves'
   );
+  assert.equal(others_ok, REAL.length);
   assert.equal(pages_ok, REAL.length);
   assert.equal(migrated_ok, REAL.length);
 });
