@@ -2,17 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HUDART_OK, HUDART_ERR_FORMAT, HUDART_ERR_PIECE, hudart_load } from './hudart.mjs';
-import { walkart_load, WALKART_OK } from './walkart.mjs';
+import { hudart_load } from './hudart.mjs';
+import { walkart_load } from './walkart.mjs';
+import { PACK_OK } from './pack.mjs';
 import { HUD_PIECES, HUD_ZERO, HUD_LEAVE, HUD_CHECK, HUD_GRID } from '../data/hud.mjs';
 import { PAWN_FRAMES, PAWN_SIZE } from '../data/walk.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
+const pack = (name) => Uint8Array.from(readFileSync(new URL('pack/' + name + '.pack', D)));
 
-test('the HUD file gives every piece as blue, green, red, opaque bytes the size its width and height say', () => {
-  const r = hudart_load(text('hud-art.json'));
-  assert.equal(r.err, HUDART_OK);
+test('the HUD pack gives every piece as blue, green, red, opaque bytes the size its width and height say', () => {
+  const r = hudart_load(pack('hud'));
+  assert.equal(r.err, PACK_OK);
   assert.equal(r.bgra.length, HUD_PIECES);
   for (let i = 0; i < HUD_PIECES; i++) {
     assert.equal(r.bgra[i].length, r.w[i] * r.h[i] * 4);
@@ -24,21 +26,14 @@ test('the HUD file gives every piece as blue, green, red, opaque bytes the size 
 });
 
 test('a piece is on the bar ink where nothing is drawn: the zero starts with the ink 1a1725 as blue, green, red', () => {
-  const r = hudart_load(text('hud-art.json'));
+  const r = hudart_load(pack('hud'));
   assert.deepEqual(Array.from(r.bgra[HUD_ZERO].subarray(0, 4)), [0x25, 0x17, 0x1a, 255]);
-});
-
-test('a file of another format, or with a piece short of pixels, is refused with a code', () => {
-  assert.equal(hudart_load({ format: 2, pieces: {} }).err, HUDART_ERR_FORMAT);
-  const rec = text('hud-art.json');
-  rec.pieces.grid.px.pop();
-  assert.equal(hudart_load(rec).err, HUDART_ERR_PIECE);
 });
 
 test('the walk art holds the nine pawn frames, and every pawn colour sits on the palette exactly', () => {
   const rec = text('walk-art.json');
-  const r = walkart_load(rec);
-  assert.equal(r.err, WALKART_OK);
+  const r = walkart_load(pack('walk'));
+  assert.equal(r.err, PACK_OK);
   assert.equal(r.art.pawn.length, PAWN_FRAMES);
   for (const f of r.art.pawn) {
     assert.equal(f.length, PAWN_SIZE * PAWN_SIZE);

@@ -77,10 +77,10 @@ const bytes_of = (v) => typed_bytes(v, new Set());
 const set = set_build(set_files(1));
 if (set.err !== 0) throw new Error('the set is not whole: ' + set.err);
 const tiles = baked_tiles_load(json('tiles/ninja-test.json'), bin('tiles/ninja-test.atlas48.bin'), bin('tiles/ninja-test.sprites48.bin')).set;
-const art = walkart_load(json('walk-art.json')).art;
-const hold = holdart_load(json('hold-art.json')).art;
-const cr = creatureart_load(json('creature-art.json'), art.palette).art;
-const light = light_load(json('light.json')).tables;
+const art = walkart_load(bin('pack/walk.pack')).art;
+const hold = holdart_load(bin('pack/hold.pack')).art;
+const cr = creatureart_load(bin('pack/creature.pack'), art.palette).art;
+const light = light_load(bin('pack/light.pack')).tables;
 
 // What the game holds once, whatever the place: each record is made as the module that holds it makes it (the source named).
 const game = game_new();

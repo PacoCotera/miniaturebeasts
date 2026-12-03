@@ -3,10 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lamp_hit, light_new, light_set, light_hero } from './light.mjs';
-import { walkart_load, WALKART_OK } from '../store/walkart.mjs';
-import { light_load, LIGHT_OK } from '../store/light.mjs';
+import { walkart_load } from '../store/walkart.mjs';
+import { light_load } from '../store/light.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { BAYER4 } from '../data/walk.mjs';
+
+const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
 
 // The reference's lampHit (exploration/src/render/edge.mjs), in floating point.
 function reference_lamp_hit(px, py, e) {
@@ -31,9 +34,8 @@ test('the lamp in whole numbers is the reference\'s lampHit for every pixel roun
 });
 
 test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s otherwise, and the lamp only at night', () => {
-  const rec = JSON.parse(readFileSync(new URL('../../baked/light.json', import.meta.url), 'utf8'));
-  const loaded = light_load(rec);
-  assert.equal(loaded.err, LIGHT_OK);
+  const loaded = light_load(pack('light'));
+  assert.equal(loaded.err, PACK_OK);
   const L = light_new(loaded.tables);
   light_set(L, LEVEL_CLEAR);
   assert.equal(L.ground, null);
@@ -53,12 +55,11 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
 });
 
 test('the explorer at dusk goes through the dark table by the nearest colour of the page\'s palette, as the reference draws him: a darker orange for his body, the outline brown for his edge, a grey face', () => {
-  const rec = JSON.parse(readFileSync(new URL('../../baked/light.json', import.meta.url), 'utf8'));
-  const walk = walkart_load(JSON.parse(readFileSync(new URL('../../baked/walk-art.json', import.meta.url), 'utf8')));
-  assert.equal(walk.err, WALKART_OK);
+  const walk = walkart_load(pack('walk'));
+  assert.equal(walk.err, PACK_OK);
   const pal = walk.art.palette;
   const hex = (n) => ((pal[n * 3] << 16) | (pal[n * 3 + 1] << 8) | pal[n * 3 + 2]).toString(16).padStart(6, '0');
-  const L = light_new(light_load(rec).tables);
+  const L = light_new(light_load(pack('light')).tables);
   light_set(L, LEVEL_CLEAR);
   assert.equal(light_hero(L, pal), null);
   light_set(L, LEVEL_DUSK);

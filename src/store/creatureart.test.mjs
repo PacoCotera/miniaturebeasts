@@ -2,30 +2,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { creatureart_load, CREATUREART_OK } from './creatureart.mjs';
+import { creatureart_load } from './creatureart.mjs';
+import { PACK_OK } from './pack.mjs';
 import { LOIKA_FRAMES } from '../data/creatures.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
+const pack = Uint8Array.from(readFileSync(new URL('pack/creature.pack', D)));
 const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
 
-test('the file loads, with her colours put on the palette at the numbers it names', () => {
+test('the pack loads, with her colours put on the palette at the numbers it names', () => {
   const rec = text('creature-art.json');
   const palette = new Uint8Array(768);
-  const r = creatureart_load(rec, palette);
-  assert.equal(r.err, CREATUREART_OK);
+  const r = creatureart_load(pack, palette);
+  assert.equal(r.err, PACK_OK);
   assert.equal(r.art.loika.length, LOIKA_FRAMES);
+  assert.equal(r.art.loika_top, rec.loika.top);
   for (const e of rec.palette_extra) {
     assert.deepEqual(Array.from(palette.subarray(e.index * 3, e.index * 3 + 3)), [(e.colour >> 16) & 255, (e.colour >> 8) & 255, e.colour & 255]);
   }
-});
-
-test('a file without her top row, or with one outside her picture, is refused', () => {
-  const rec = text('creature-art.json');
-  rec.loika.top = -1;
-  assert.notEqual(creatureart_load(rec, new Uint8Array(768)).err, CREATUREART_OK);
-  delete rec.loika.top;
-  assert.notEqual(creatureart_load(rec, new Uint8Array(768)).err, CREATUREART_OK);
 });
 
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {

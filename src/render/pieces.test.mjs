@@ -11,7 +11,7 @@ import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
 import { pagehash_start, pagehash_int, pagehash_str, pagehash_end } from './pagehash.mjs';
 
-const art = piecesart_load(JSON.parse(readFileSync(new URL('../../baked/pieces-art.json', import.meta.url), 'utf8'))).art;
+const art = piecesart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/pieces.pack', import.meta.url)))).art;
 
 // The page's own hashes (parity/ref-hash-probe.mjs on the reference): a stone's body and a mark's mirror and shift
 test('the hash is the reference\'s for a stone\'s body and a mark\'s place', () => {

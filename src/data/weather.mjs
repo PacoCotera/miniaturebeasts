@@ -55,6 +55,8 @@ export const WD_BANK_DX = 3;
 export const WD_BANK_DY = 4;
 export const WD_N = 5;
 
+export const PUFF_N = 6;
+
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
 // numbers, 0 where nothing is drawn), the puffs' tone (a table of one number) and the PUFF_N puffs' share maps (sixteenths a pixel).
 export const WEATHER_ENTRY_RAIN = 0;

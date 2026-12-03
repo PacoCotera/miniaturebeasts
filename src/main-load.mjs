@@ -20,11 +20,18 @@ import { faceart_load } from './store/faceart.mjs';   // the part-of-day picture
 import { cardart_load } from './store/cardart.mjs';   // the dusk, night and dawn cards
 import { fxart_load } from './store/fxart.mjs';   // the effects' glint and icons
 import { weatherart_load } from './store/weatherart.mjs';
-import { probeart_load, probeicons_load } from './store/probeart.mjs';   // the Probe screen and her page
+import { probeart_load } from './store/probeart.mjs';   // the Probe screen and her page, and the menus' icons
 import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
-import { CARD_NAMES } from './data/cards.mjs';
+import {
+  PACK_NAME, PACK_EXT, PACK_WALK, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_CREATURE, PACK_LIGHT,
+  PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
+} from './data/pack-file.mjs';
+import {
+  PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD,
+} from './data/probe.mjs';
 import { POD_SHELL_COUNT } from './data/hold.mjs';
+import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
 import { MAP_CELLS } from './data/expedition.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
@@ -32,7 +39,7 @@ import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS,
   LOAD_PART_WALK_TABLE, LOAD_PART_TILE_SET, LOAD_PART_WALK_ART, LOAD_PART_HUD_ART, LOAD_PART_LOOK_ART, LOAD_PART_FX_ART,
   LOAD_PART_WEATHER_ART, LOAD_PART_MAP_ART, LOAD_PART_HOLD_ART, LOAD_PART_PIECES_ART, LOAD_PART_CREATURE_ART, LOAD_PART_LIGHT,
-  LOAD_PART_VEIL, LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS, LOAD_PART_PROBE_ART, LOAD_PART_PROBE_ICONS,
+  LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS, LOAD_PART_PROBE_ART,
 } from './data/load.mjs';
 import { platform_image, platform_fetch, platform_fetch_json, platform_page_url } from './platform/browser.mjs';
 
@@ -57,7 +64,10 @@ export function day_images(module, loaded) {
 // The part-of-day pictures at 1x and 2x and the Log's sketch as images in the module's memory (image descriptor handles).
 export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
-  return { one: loaded.faces.one.map((b) => make(b, 14)), two: loaded.faces.two.map((b) => make(b, 28)), sketch: make(loaded.faces.sketch, 48) };
+  return {
+    one: loaded.faces.one.map((b) => make(b, FACE_DAY_ONE)), two: loaded.faces.two.map((b) => make(b, FACE_DAY_TWO)),
+    sketch: make(loaded.faces.sketch, FACE_SKETCH),
+  };
 }
 
 // The pod's picture (the default shell, at 1x) as an image in the module's memory for the float chip: { dsc, w, h }. Palette number 0
@@ -126,6 +136,12 @@ export function load_part_name(fail) {
 // files: the names under baked/ (a .json is parsed, any other is bytes); parse(contents, loaded) is the reader in store/ and answers {
 // err, ... }; take(made, loaded, scene) puts what it made in the records.
 export const LOAD_TABLE = [];
+
+// A pack's name under baked/ (docs/art-format.md): the art is fetched as bytes, one file a family.
+function pack_file(family) {
+  return 'pack/' + PACK_NAME[family] + PACK_EXT;
+}
+
 LOAD_TABLE[LOAD_PART_WALK_TABLE] = {
   files: ['walk.json'],
   parse: (c) => baked_walk_load(c[0]),
@@ -137,48 +153,48 @@ LOAD_TABLE[LOAD_PART_TILE_SET] = {
   take: (made, loaded) => { loaded.set = made.set; },
 };
 LOAD_TABLE[LOAD_PART_WALK_ART] = {
-  files: ['walk-art.json'],
+  files: [pack_file(PACK_WALK)],
   parse: (c) => walkart_load(c[0]),
   take: (made, loaded) => { loaded.art = made.art; },
 };
 LOAD_TABLE[LOAD_PART_HUD_ART] = {   // the reference's top-bar and bottom-line pieces
-  files: ['hud-art.json'],
+  files: [pack_file(PACK_HUD)],
   parse: (c) => hudart_load(c[0]),
   take: (made, loaded) => { loaded.hud = made; },
 };
 LOAD_TABLE[LOAD_PART_LOOK_ART] = {   // the peek's marks and the wind's
-  files: ['look-art.json'],
+  files: [pack_file(PACK_LOOK)],
   parse: (c) => lookart_load(c[0]),
   take: (made, loaded) => { loaded.look = made; },
 };
 LOAD_TABLE[LOAD_PART_FX_ART] = {   // the find glint and the supplies' icons
-  files: ['fx-art.json'],
+  files: [pack_file(PACK_FX)],
   parse: (c) => fxart_load(c[0]),
   take: (made, loaded) => { loaded.fxart = made; },
 };
 LOAD_TABLE[LOAD_PART_WEATHER_ART] = {   // the rain, the bolt, the fog's mark and the puffs
-  files: ['weather-art.json'],
+  files: [pack_file(PACK_WEATHER)],
   parse: (c) => weatherart_load(c[0]),
   take: (made, loaded, scene) => { scene.wart = made; },
 };
 LOAD_TABLE[LOAD_PART_MAP_ART] = {   // the flag on the map
-  files: ['map-art.json'],
+  files: [pack_file(PACK_MAPMARKS)],
   parse: (c) => mapart_load(c[0]),
   take: (made, loaded) => { loaded.mapart = made; },
 };
 LOAD_TABLE[LOAD_PART_HOLD_ART] = {
-  files: ['hold-art.json'],
+  files: [pack_file(PACK_HOLD)],
   parse: (c) => holdart_load(c[0]),
   take: (made, loaded, scene) => { scene.hold_art = made.art; },
 };
 LOAD_TABLE[LOAD_PART_PIECES_ART] = {
-  files: ['pieces-art.json'],
+  files: [pack_file(PACK_PIECES)],
   parse: (c) => piecesart_load(c[0]),
   take: (made, loaded, scene) => { scene.pieces_art = made.art; },
 };
 // The wild Loika's pictures (and the colour the palette lacked): read after the walk art, whose palette it adds to.
 LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
-  files: ['creature-art.json'],
+  files: [pack_file(PACK_CREATURE)],
   parse: (c, loaded) => creatureart_load(c[0], loaded.art.palette),
   take: (made, loaded) => {
     loaded.art.loika = made.art.loika;
@@ -187,43 +203,42 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.loika_night = made.art.night;
   },
 };
+// The module keeps the veil's cover table (render/veil.mjs): the light's pack holds it beside the tables, and only the tables go in the records.
 LOAD_TABLE[LOAD_PART_LIGHT] = {
-  files: ['light.json'],
-  parse: (c) => light_load(c[0]),
+  files: [pack_file(PACK_LIGHT)],
+  parse: (c) => {
+    const made = light_load(c[0]);
+    if (made.err === LOAD_OK) made.err = veil_cover_load(made.veil_cover);
+    return made;
+  },
   take: (made, loaded, scene) => { scene.light = light_new(made.tables); },
 };
-// The module keeps the veil table: nothing to put in the records.
-LOAD_TABLE[LOAD_PART_VEIL] = { files: ['veil-cover.bin'], parse: (c) => ({ err: veil_cover_load(c[0]) }) };
 LOAD_TABLE[LOAD_PART_DAY_STRIP] = {
-  files: ['day-strip.json'],
+  files: [pack_file(PACK_DAYSTRIP)],
   parse: (c) => daystrip_load(c[0]),
   take: (made, loaded) => { loaded.strip = made; },
 };
 LOAD_TABLE[LOAD_PART_FACE_ART] = {   // the Log's and the Case's faces
-  files: ['face-art.json'],
+  files: [pack_file(PACK_FACES)],
   parse: (c) => faceart_load(c[0]),
   take: (made, loaded) => { loaded.faces = made; },
 };
 LOAD_TABLE[LOAD_PART_CARDS] = {
-  files: ['cards.json', ...CARD_NAMES.map((n) => 'cards/' + n + '.bin')],
-  parse: (c) => cardart_load(c[0], c.slice(1)),
+  files: [pack_file(PACK_CARDS)],
+  parse: (c) => cardart_load(c[0]),
   take: (made, loaded) => { loaded.cards = made; },
 };
-LOAD_TABLE[LOAD_PART_PROBE_ART] = {
-  files: ['probe-art.json'],
+LOAD_TABLE[LOAD_PART_PROBE_ART] = {   // the menus' icons join the hold's art, where the menu reads them
+  files: [pack_file(PACK_PROBE)],
   parse: (c) => probeart_load(c[0]),
-  take: (made, loaded) => { loaded.probe = made; },
-};
-LOAD_TABLE[LOAD_PART_PROBE_ICONS] = {   // the field menu's icons join the hold's art, where the menu reads them
-  files: ['probe-icons.json'],
-  parse: (c) => probeicons_load(c[0]),
   take: (made, loaded, scene) => {
-    scene.hold_art.icon_probe = made.probe;
-    scene.hold_art.icon_her = made.her;
-    scene.hold_art.icon_map = made.map;
-    scene.hold_art.icon_next = made.next;
-    scene.hold_art.icon_riding = made.riding;
-    scene.hold_art.icon_world = made.world;
+    loaded.probe = made;
+    scene.hold_art.icon_probe = made.icon[PROBE_ICON_PROBE];
+    scene.hold_art.icon_her = made.icon[PROBE_ICON_HER];
+    scene.hold_art.icon_map = made.icon[PROBE_ICON_MAP];
+    scene.hold_art.icon_next = made.icon[PROBE_ICON_NEXT];
+    scene.hold_art.icon_riding = made.icon[PROBE_ICON_RIDING];
+    scene.hold_art.icon_world = made.icon[PROBE_ICON_WORLD];
   },
 };
 

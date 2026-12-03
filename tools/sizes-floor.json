@@ -1,7 +1,7 @@
 {
- "long_lines": 1572,
+ "long_lines": 1548,
  "complexity": {
-  "count": 73,
+  "count": 68,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -56,17 +56,12 @@
    "rules/walk.mjs walk_press",
    "state/named.mjs named_fill",
    "store/baked.mjs baked_place_load",
-   "store/cardart.mjs cardart_load",
-   "store/creatureart.mjs creatureart_load",
    "store/creatures.mjs creatures_load",
    "store/her-side.mjs her_side_read",
-   "store/holdart.mjs holdart_load",
    "store/land.mjs land_need",
    "store/realm.mjs realm_load",
    "store/save/codec.mjs codec_read",
    "store/save/test.mjs independent",
-   "store/walkart.mjs walkart_load",
-   "store/weatherart.mjs weatherart_load",
    "ui/boot-face.mjs face_set",
    "ui/cargo.mjs sel_move",
    "ui/cargo.mjs thing_fill",

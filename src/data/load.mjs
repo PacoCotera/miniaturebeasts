@@ -14,15 +14,13 @@ export const LOAD_PART_MAP_ART = 7;
 export const LOAD_PART_HOLD_ART = 8;
 export const LOAD_PART_PIECES_ART = 9;
 export const LOAD_PART_CREATURE_ART = 10;
-export const LOAD_PART_LIGHT = 11;
-export const LOAD_PART_VEIL = 12;
-export const LOAD_PART_DAY_STRIP = 13;
-export const LOAD_PART_FACE_ART = 14;
-export const LOAD_PART_CARDS = 15;
-export const LOAD_PART_PROBE_ART = 16;
-export const LOAD_PART_PROBE_ICONS = 17;
-export const LOAD_FILE_PARTS = 18;
-export const LOAD_PART_PLACES = 18;   // the places of a seed, read when a game starts and as the walk wants them: not a row of the table
+export const LOAD_PART_LIGHT = 11;   // the light tables and the veil's cover table
+export const LOAD_PART_DAY_STRIP = 12;
+export const LOAD_PART_FACE_ART = 13;
+export const LOAD_PART_CARDS = 14;
+export const LOAD_PART_PROBE_ART = 15;   // the Probe's pictures and the menus' icons
+export const LOAD_FILE_PARTS = 16;
+export const LOAD_PART_PLACES = 16;   // the places of a seed, read when a game starts and as the walk wants them: not a row of the table
 
 // The part as the failure screen names it, and what it says when the part's file is not whole.
 export const LOAD_PARTS = [
@@ -38,12 +36,10 @@ export const LOAD_PARTS = [
   { name: 'pieces art', whole: 'the stones, cups and marks art is not whole' },
   { name: 'creature art', whole: 'the creature art is not whole' },
   { name: 'light', whole: 'the light tables are not whole' },
-  { name: 'veil', whole: 'the veil table is not whole' },
   { name: 'day strip', whole: 'the day strip is not whole' },
   { name: 'face art', whole: 'the face art is not whole' },
   { name: 'cards', whole: 'the cards are not whole' },
   { name: 'Probe art', whole: 'the Probe art is not whole' },
-  { name: 'Probe icons', whole: 'the Probe icons are not whole' },
   { name: 'places', whole: 'the place is not whole' },
 ];
 

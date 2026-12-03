@@ -11,9 +11,9 @@ import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
 import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw } from './weather.mjs';
 
-const json = (p) => JSON.parse(readFileSync(new URL('../../baked/' + p, import.meta.url), 'utf8'));
-const tables = light_load(json('light.json')).tables;
-const art = weatherart_load(json('weather-art.json'));
+const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
+const tables = light_load(pack('light')).tables;
+const art = weatherart_load(pack('weather'));
 const COL = 8;
 const CELL = 8 * MAP_W + COL;
 

@@ -181,8 +181,8 @@ test('the 30 places to try are the reference\'s list: rows 0 to 5 slides down by
 });
 
 test('her baked top is the first drawn row of the higher of her two idle frames (the bob only moves her down)', () => {
-  const rec = JSON.parse(readFileSync(new URL('../../baked/creature-art.json', import.meta.url), 'utf8'));
-  const { art } = creatureart_load(rec, new Uint8Array(768));
+  const pack = Uint8Array.from(readFileSync(new URL('../../baked/pack/creature.pack', import.meta.url)));
+  const { art } = creatureart_load(pack, new Uint8Array(768));
   const scan = (pic) => {
     for (let y = 0; y < LOIKA_SIZE; y++) for (let x = 0; x < LOIKA_SIZE; x++) if (pic[y * LOIKA_SIZE + x] !== 0) return y;
     return LOIKA_SIZE;
