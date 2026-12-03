@@ -1,4 +1,4 @@
-// The reader of baked places and tile sets (docs/place-format.md). The bytes come in from the caller (the platform reads files, a test reads them from disk);
+// The reader of baked places (docs/place-format.md); the tile set and the walk table are read from the tile pack (store/tiles.mjs). The bytes come in from the caller (the platform reads files, a test reads them from disk);
 // nothing here touches a file or the page. Plain records and typed arrays; a bad file comes back as an error code, not a throw.
 
 import { FIT_SETS, FIT_MAX } from '../data/fit.mjs';
@@ -9,7 +9,6 @@ export const BAKED_OK = 0;
 export const BAKED_ERR_FORMAT = 1;     // not a file of this format version
 export const BAKED_ERR_SIZE = 2;       // an array is not the length its width and height give
 const BAKED_ERR_FIELD = 3;      // a field is missing
-export const BAKED_ERR_ATLAS = 4;      // an atlas is not the length the tile table says
 
 // The fields of the page's layout that are one byte a tile, w * h of them.
 const GRID_BYTES = ['tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId'];
@@ -46,28 +45,5 @@ export function baked_place_load(rec) {
   out.place = { id: rec.id, seed: rec.seed, cell: rec.cell, origin_x: rec.origin.x, origin_y: rec.origin.y, sha256: rec.mbplaceSha256,
     w: p.w, h: p.h, type: p.type, terrain: bytes_of(p.terrain), ground: ground, decals: p.decals, props: p.props, canopy: p.canopy, finds: p.finds, openings: p.openings,
     spawns: p.spawns, block_mask: bytes_of(p.blockMask), rim_steps: bytes_of(p.rimSteps), grid: grid };
-  return out;
-}
-
-// The tile kinds that block a step (the reference's T_BLOCK): { err, blocked } with one byte a kind.
-export function baked_walk_load(rec) {
-  const out = { err: BAKED_OK, blocked: null };
-  if (!rec || rec.format !== BAKED_FORMAT) { out.err = BAKED_ERR_FORMAT; return out; }
-  if (!has_fields(rec, ['T', 'T_BLOCK'])) { out.err = BAKED_ERR_FIELD; return out; }
-  out.blocked = bytes_of(rec.T_BLOCK);
-  return out;
-}
-
-// A tile set: the tables (rec) and its two atlases (Uint8Array, one byte a pixel, 48 x 48 a frame). { err, set }.
-export function baked_tiles_load(rec, atlas, sprite_atlas) {
-  const out = { err: BAKED_OK, set: null };
-  if (!rec || rec.format !== BAKED_FORMAT) { out.err = BAKED_ERR_FORMAT; return out; }
-  if (!has_fields(rec, ['id', 'tile', 'palette', 'lightTables', 'tiles', 'pairs', 'sprites', 'cycles'])) { out.err = BAKED_ERR_FIELD; return out; }
-  if (atlas.length !== rec.atlas48Bytes || sprite_atlas.length !== rec.spriteAtlas48Bytes) { out.err = BAKED_ERR_ATLAS; return out; }
-  for (const name in rec.sprites) rec.sprites[name].cliff = rec.sprites[name].kind.startsWith('cliff-') || rec.sprites[name].kind.startsWith('way-up') ? 1 : 0;   // the cliff's own pieces, told once: render/ground.mjs asks the number at every draw
-  const light = [];
-  for (let i = 0; i < rec.lightTables.length; i++) light.push({ name: rec.lightTables[i].name, map: bytes_of(rec.lightTables[i].map) });
-  out.set = { id: rec.id, tile: rec.tile, palette: Uint32Array.from(rec.palette), light: light, tiles: rec.tiles, pairs: rec.pairs, sprites: rec.sprites, cycles: rec.cycles,
-    atlas: atlas, sprite_atlas: sprite_atlas };
   return out;
 }

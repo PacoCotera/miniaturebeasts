@@ -1,7 +1,8 @@
 // What the step 9e comparison reads of the rewrite and how it compares the Station's part: the rewrite's stored save decoded in node (store/save, state/restore: the same decode the page's own reload uses) into a
 // game record, the hold's pods and the crates of the Bay in the reference's spelling (parity/crate-whole.mjs), and the Station's part of the shared old save with its real times and the Companion's id left out.
 import { readFileSync } from 'node:fs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { tile_set } from './set-files.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { realm_load, REALM_OK } from '../src/store/realm.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
@@ -24,8 +25,8 @@ const PLACES = ['g7-35-52', 'g7-36-52', 'g7-37-52', 'g7-35-53'];   // cells 195,
 // The world of the replay's four places.
 export function world_of_chain() {
   const realm = realm_load(json(ROOT + 'realm.json'));
-  const walk = baked_walk_load(json(ROOT + 'walk.json'));
-  if (realm.err !== REALM_OK || walk.err !== BAKED_OK) throw new Error('a baked file is not whole');
+  const walk = { blocked: tile_set().blocked };
+  if (realm.err !== REALM_OK) throw new Error('a baked file is not whole');
   const w = world_new(realm.realm);
   for (const name of PLACES) {
     const placed = baked_place_load(json(ROOT + 'places/' + name + '.json'));

@@ -24,11 +24,11 @@ function map_load(map, bytes) {
   return bytes ? mapfile_load(map, bytes) : MAPFILE_OK;
 }
 
-// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table,
+// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, tiles: the tile set (store/tiles.mjs),
 // stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for none) }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
-  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, map: mapfile_new(), creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };
+  const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, map: mapfile_new(), creatures: src.creatures, blocked: src.blocked, tiles: src.tiles };
   const realm = realm_load(src.realm);
   if (realm.err !== REALM_OK) { out.err = SET_ERR_REALM; return out; }
   if (src.places.length > PLACES_MAX) { out.err = SET_ERR_SIZE; return out; }
@@ -54,7 +54,7 @@ export function set_add(set, rec) {
   const slot = world_add(set.world, made.place.cell, level_make(made.place.grid, set.blocked), made.place.type);
   if (slot < 0) { set.what = String(rec.id); return SET_ERR_PLACE; }
   set.places[slot] = made.place;
-  const cr = creatures_load(made.place, set.sprites, set.creatures);
+  const cr = creatures_load(made.place, set.tiles, set.creatures);
   if (cr.err !== CREATURES_OK) { set.what = made.place.id; return SET_ERR_CREATURES; }
   set.world.lv[slot].cw = cr.cw;
   return SET_OK;

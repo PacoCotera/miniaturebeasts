@@ -71,15 +71,16 @@ function small_of(set, kind, size) {
     cache.kind.length = 0;
   }
   if (cache.kind[kind] !== undefined) return cache.kind[kind];
-  const s = set.sprites[kind];
+  const sw = set.sprite_w[kind];
+  const sh = set.sprite_h[kind];
   const k = TILE / size === 2 ? 2 : 3;
-  full.fill(0, 0, s.w48 * s.h48);
-  blit_rle(full, s.w48, s.h48, 0, 0, 0, 0, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
-  const w = Math.ceil(s.w48 / k);
-  const h = Math.ceil(s.h48 / k);
+  full.fill(0, 0, sw * sh);
+  blit_rle(full, sw, sh, 0, 0, 0, 0, set.sprite_atlas, set.sprite_at[kind], sw, sh, null);
+  const w = Math.ceil(sw / k);
+  const h = Math.ceil(sh / k);
   const px = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = block_colour(full, s.w48, s.h48, k, x, y);
-  cache.kind[kind] = { w, h, ax: Math.round(s.anchor48[0] / k), ay: Math.round(s.anchor48[1] / k), px };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = block_colour(full, sw, sh, k, x, y);
+  cache.kind[kind] = { w, h, ax: Math.round(set.sprite_ax[kind] / k), ay: Math.round(set.sprite_ay[kind] / k), px };
   return cache.kind[kind];
 }
 
@@ -93,7 +94,7 @@ export function decals_small_fill(layer, place, lv, set, palette, Tp) {
   lum_fill(set, palette, k);
   for (let d = 0; d < place.decals.length; d++) {
     const decal = place.decals[d];
-    if (decal_dropped(lv, set.sprites[decal.kind], decal) === 1) continue;
+    if (decal_dropped(lv, set, decal) === 1) continue;
     const pic = small_of(set, decal.kind, size);
     pic_lay(layer, pic, Math.floor(decal.x / k) - pic.ax, Math.floor(decal.y / k) - pic.ay, lv.grid.w * Tp, lv.grid.h * Tp, Tp);
   }

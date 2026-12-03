@@ -11,7 +11,8 @@ import { deflateRawSync } from 'node:zlib';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 import { APRON } from '../src/data/walk.mjs';
 import { PLACE_W, PLACE_H, PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../src/data/place-file.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../src/store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { tiles_load } from '../src/store/tiles.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { placepack_new, PLACE_PACK_OK } from '../src/land/place-pack.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
@@ -128,7 +129,7 @@ function seed_check(ctx, seed) {
 // Hands the JSON place to level_make as store/baked.mjs makes it, so the level is what the game makes today.
 function main(args) {
   const seeds = args.length > 0 ? args.map(Number) : SET_SEEDS;
-  const ctx = { pack: placepack_new(), view: place_new(), blocked: baked_walk_load(json(join(BAKED, 'walk.json'))).blocked };
+  const ctx = { pack: placepack_new(), view: place_new(), blocked: tiles_load(new Uint8Array(readFileSync(join(ROOT, 'baked/pack/tiles.pack')))).set.blocked };
   const t0 = performance.now();
   const all = { equal: 0, total: 0, plain: 0, largest: 0 };
   const regions = [];

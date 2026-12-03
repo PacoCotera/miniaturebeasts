@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { tiles_load } from '../src/store/tiles.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -41,11 +42,17 @@ async function json(path) {
   if (!files.has(path)) { const r = await fetch(baked + path); if (!r.ok) throw new Error(path + ' ' + r.status); files.set(path, await r.json()); }
   return files.get(path);
 }
+// The walk table of the page's tile pack, read as the page reads it.
+async function blocked_of_pack() {
+  const r = await fetch(baked + 'pack/tiles.pack');
+  if (!r.ok) throw new Error('pack/tiles.pack ' + r.status);
+  return tiles_load(new Uint8Array(await r.arrayBuffer())).set.blocked;
+}
 async function seed_of(seed) {
   const creatures = await json(LAND + seed + '/creatures.json');
   const ids = {};
   for (const id of Object.keys(creatures.places)) ids[creatures.places[id].cell] = id;
-  return { ids, blocked: (await json('walk.json')).T_BLOCK };
+  return { ids, blocked: await blocked_of_pack() };
 }
 async function place_of(seed, cell) {
   const s = await seed_of(seed);

@@ -17,7 +17,9 @@ import { DAY_PLAYED } from '../data/habit.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { tiles_load } from '../store/tiles.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, creatures_ranks, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -35,11 +37,12 @@ const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 
 function world() {
   const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
-  const walk = baked_walk_load(json('../../baked/walk.json'));
+  const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(loaded.err, BAKED_OK);
-  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  assert.equal(tiles.err, PACK_OK);
+  const made = creatures_load(loaded.place, tiles.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
-  const lv = level_make(loaded.place.grid, walk.blocked);
+  const lv = level_make(loaded.place.grid, tiles.set.blocked);
   lv.cw = made.cw;
   const g = game_new();
   R.loika_rank.fill(-1);

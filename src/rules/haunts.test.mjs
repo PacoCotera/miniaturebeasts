@@ -8,7 +8,9 @@ import {
 } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
 import { sites_new } from '../state/sites.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { tiles_load } from '../store/tiles.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import {
@@ -22,11 +24,12 @@ const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 // The place of a baked file with its site list and wild Loikas, and the replay recorded on it.
 function place_of(file) {
   const loaded = baked_place_load(json('../../baked/places/' + file));
-  const walk = baked_walk_load(json('../../baked/walk.json'));
+  const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(loaded.err, BAKED_OK);
-  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  assert.equal(tiles.err, PACK_OK);
+  const made = creatures_load(loaded.place, tiles.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
-  const lv = level_make(loaded.place.grid, walk.blocked);
+  const lv = level_make(loaded.place.grid, tiles.set.blocked);
   lv.cw = made.cw;
   sites_walkable(lv.cw, lv);
   return lv;

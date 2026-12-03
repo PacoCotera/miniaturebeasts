@@ -3,28 +3,26 @@
 // the same order (main-load.test.mjs checks it). In C the lists are enums.
 
 // ---- The parts, read one after another; the wait's pips count the first LOAD_FILE_PARTS of them
-export const LOAD_PART_WALK_TABLE = 0;
-export const LOAD_PART_TILE_SET = 1;
-export const LOAD_PART_WALK_ART = 2;
-export const LOAD_PART_HUD_ART = 3;
-export const LOAD_PART_LOOK_ART = 4;
-export const LOAD_PART_FX_ART = 5;
-export const LOAD_PART_WEATHER_ART = 6;
-export const LOAD_PART_MAP_ART = 7;
-export const LOAD_PART_HOLD_ART = 8;
-export const LOAD_PART_PIECES_ART = 9;
-export const LOAD_PART_CREATURE_ART = 10;
-export const LOAD_PART_LIGHT = 11;   // the light tables and the veil's cover table
-export const LOAD_PART_DAY_STRIP = 12;
-export const LOAD_PART_FACE_ART = 13;
-export const LOAD_PART_CARDS = 14;
-export const LOAD_PART_PROBE_ART = 15;   // the Probe's pictures and the menus' icons
-export const LOAD_FILE_PARTS = 16;
-export const LOAD_PART_PLACES = 16;   // the places of a seed, read when a game starts and as the walk wants them: not a row of the table
+export const LOAD_PART_TILE_SET = 0;   // the tile set's tables and the walk table
+export const LOAD_PART_WALK_ART = 1;
+export const LOAD_PART_HUD_ART = 2;
+export const LOAD_PART_LOOK_ART = 3;
+export const LOAD_PART_FX_ART = 4;
+export const LOAD_PART_WEATHER_ART = 5;
+export const LOAD_PART_MAP_ART = 6;
+export const LOAD_PART_HOLD_ART = 7;
+export const LOAD_PART_PIECES_ART = 8;
+export const LOAD_PART_CREATURE_ART = 9;
+export const LOAD_PART_LIGHT = 10;   // the light tables and the veil's cover table
+export const LOAD_PART_DAY_STRIP = 11;
+export const LOAD_PART_FACE_ART = 12;
+export const LOAD_PART_CARDS = 13;
+export const LOAD_PART_PROBE_ART = 14;   // the Probe's pictures and the menus' icons
+export const LOAD_FILE_PARTS = 15;
+export const LOAD_PART_PLACES = 15;   // the places of a seed, read when a game starts and as the walk wants them: not a row of the table
 
 // The part as the failure screen names it, and what it says when the part's file is not whole.
 export const LOAD_PARTS = [
-  { name: 'walk table', whole: 'the walk table is not whole' },
   { name: 'tile set', whole: 'the tile set is not whole' },
   { name: 'walk art', whole: 'the walk art is not whole' },
   { name: 'HUD art', whole: 'the HUD art is not whole' },

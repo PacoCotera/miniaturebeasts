@@ -1,6 +1,6 @@
 // What the rules read of a place's wild Loikas, made once when the place is loaded: the props that make sites (by family, on the tile they stand on), the tiles the ground is walked from,
 // and who lives there (their ids in the realm's order, from baked/creatures.json). Plain records and typed arrays; the haunt rules fill `sites` from them.
-import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS } from '../data/creatures.mjs';
+import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_TREES, SPRITE_FLAG_HOLLOW } from '../data/creatures.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
 import { sites_new } from '../state/sites.mjs';
 
@@ -9,16 +9,6 @@ const CREATURES_ERR_FORMAT = 1;   // not a file of this format version
 const CREATURES_ERR_PLACE = 2;    // the file has no row for this place
 
 const START_MAX = 256;
-const HOLLOW_KIND = 'tree-hollow';
-
-// The family of a prop by the name of its sprite (the reference's famOf): tall grass, a tree, a boulder, a reed.
-export function creatures_fam_of(name) {
-  if (name.startsWith('tall-grass')) return FAM_SWEEPS;
-  if (name.startsWith('tree-')) return FAM_TREES;
-  if (name.startsWith('boulder')) return FAM_ROCKS;
-  if (name.startsWith('reed')) return FAM_REEDS;
-  return FAM_NONE;
-}
 
 function prop_add(cw, fam, x, y, hollow) {
   if (cw.prop_n >= PROP_FAM_MAX) return;
@@ -47,8 +37,9 @@ export function creatures_ranks(rec, rank) {
   return ids.length;
 }
 
-// place: baked_place_load's place; sprites: the tile set's sprite table (each with the kind's name); rec: the parsed baked/creatures.json. { err, cw }.
-export function creatures_load(place, sprites, rec) {
+// place: baked_place_load's place; tiles: the tile set (store/tiles.mjs: what family of site each sprite makes and whether it is the hollow
+// trunk); rec: the parsed baked/creatures.json. { err, cw }.
+export function creatures_load(place, tiles, rec) {
   const out = { err: CREATURES_OK, cw: null };
   if (!rec || rec.format !== 1) { out.err = CREATURES_ERR_FORMAT; return out; }
   const row = rec.places[place.id];
@@ -66,9 +57,9 @@ export function creatures_load(place, sprites, rec) {
   };
   for (let i = 0; i < place.props.length; i++) {
     const q = place.props[i];
-    const s = sprites[q.kind];
-    const fam = s ? creatures_fam_of(s.kind) : FAM_NONE;
-    if (fam !== FAM_NONE) prop_add(cw, fam, Math.floor(q.x / TILE) - APRON, Math.floor(q.y / TILE) - APRON, s.kind === HOLLOW_KIND ? 1 : 0);
+    const fam = q.kind < tiles.sprite_fam.length ? tiles.sprite_fam[q.kind] : FAM_NONE;
+    const hollow = (tiles.sprite_flag[q.kind] & SPRITE_FLAG_HOLLOW) !== 0 ? 1 : 0;
+    if (fam !== FAM_NONE) prop_add(cw, fam, Math.floor(q.x / TILE) - APRON, Math.floor(q.y / TILE) - APRON, hollow);
   }
   for (let i = 0; i < grid.feats.length; i++) if (grid.feats[i].tree === 'hollow') prop_add(cw, FAM_TREES, grid.feats[i].x, grid.feats[i].y, 1);
   start_add(cw, grid.spawn_x, grid.spawn_y);

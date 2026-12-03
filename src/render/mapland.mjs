@@ -27,18 +27,12 @@ export function mapland_new() {
   };
 }
 
-// The light table named `name` of the tile set (a 256 byte map of palette numbers), or null.
-function table_find(set, name) {
-  for (let i = 0; i < set.light.length; i++) if (set.light[i].name === name) return set.light[i].map;
-  return null;
-}
-
 // Binds the record to what is drawn from, the page's files: the map file's record and the function that unpacks one place of it
 // (store/mapfile.mjs, handed in because render does not import store), the tile set (its `veil` table) and the realm (the dark's colours).
 export function mapland_bind(land, loaded) {
   land.map = loaded.map;
   land.unpack = loaded.map_place;
-  land.veil = table_find(loaded.set, 'veil');
+  land.veil = loaded.set.veil;
   land.ink = loaded.realm.col_ink;
   land.night = loaded.realm.col_night;
 }

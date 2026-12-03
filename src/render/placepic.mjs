@@ -29,10 +29,10 @@ export function placepic_begin(pp, place, lv, set) {
 // One sprite of the tile set on the sprite chunk at the chunk's corner, its anchor on (x, y) of the place's picture; no light and no cut
 // disc.
 function chunk_sprite(pp, kind, x, y) {
-  const s = pp.set.sprites[kind];
-  const left = x - s.anchor48[0];
-  const top = y - s.anchor48[1];
-  blit_rle(pp.sprites, VIEW_W, VIEW_H, pp.cx, pp.cy, left, top, pp.set.sprite_atlas, s.frames48[0], s.w48, s.h48, null, null);
+  const set = pp.set;
+  const left = x - set.sprite_ax[kind];
+  const top = y - set.sprite_ay[kind];
+  blit_rle(pp.sprites, VIEW_W, VIEW_H, pp.cx, pp.cy, left, top, set.sprite_atlas, set.sprite_at[kind], set.sprite_w[kind], set.sprite_h[kind], null, null);
 }
 
 // Is the tile a picture point (x, y) stands on lifted? A point in the apron reads the grid's nearest tile.

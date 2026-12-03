@@ -43,7 +43,7 @@ function land_make() {
 const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
-  set: { light: [{ name: 'dark', map: new Uint8Array(256) }, { name: 'veil', map: veil }] },
+  set: { dark: new Uint8Array(256), veil },
   map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };

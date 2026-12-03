@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LOAD_TABLE, load_why, load_part_name, load_failure } from './main-load.mjs';
 import {
-  LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS, LOAD_PART_CARDS,
+  LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS, LOAD_PART_CARDS, LOAD_PART_WALK_ART,
 } from './data/load.mjs';
 import { BAKED_OK } from './store/baked.mjs';
 import { PACK_OK } from './store/pack.mjs';
@@ -25,7 +25,7 @@ test('every reader answers 0 when its file is whole, which is the one LOAD_OK th
 });
 
 test('a failure says its part and why in words', () => {
-  const file = load_failure(LOAD_ERR_FILE, 2, 0, 'Failed to fetch walk.pack (404)');
+  const file = load_failure(LOAD_ERR_FILE, LOAD_PART_WALK_ART, 0, 'Failed to fetch walk.pack (404)');
   assert.equal(load_part_name(file), 'walk art');
   assert.equal(load_why(file), 'Failed to fetch walk.pack (404)');
   const whole = load_failure(LOAD_ERR_WHOLE, LOAD_PART_CARDS, 3, LOAD_PARTS[LOAD_PART_CARDS].whole);

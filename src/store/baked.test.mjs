@@ -2,13 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { BAKED_OK, BAKED_ERR_FORMAT, BAKED_ERR_SIZE, BAKED_ERR_ATLAS, baked_place_load, baked_walk_load, baked_tiles_load } from './baked.mjs';
+import { BAKED_OK, BAKED_ERR_FORMAT, BAKED_ERR_SIZE, baked_place_load } from './baked.mjs';
+import { tiles_load } from './tiles.mjs';
+import { PACK_OK } from './pack.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
 const raw = (p) => new Uint8Array(readFileSync(new URL(p, D)));
-const sha = (b) => createHash('sha256').update(b).digest('hex');
+const tiles = () => tiles_load(raw('pack/tiles.pack'));
 
 const PLACE = 'places/g7-36-52.json';
 
@@ -33,36 +34,30 @@ test('the pawn starts on a tile that can be reached', () => {
 });
 
 test('every tile kind of the place has a row in the blocked table', () => {
-  const g = baked_place_load(text(PLACE)).place.grid, walk = baked_walk_load(text('walk.json'));
+  const g = baked_place_load(text(PLACE)).place.grid, set = tiles().set;
   let top = 0;
   for (let i = 0; i < g.tiles.length; i++) if (g.tiles[i] > top) top = g.tiles[i];
-  assert.ok(top < walk.blocked.length);
+  assert.ok(top < set.blocked.length);
 });
 
-test('the tile set loads, and its atlases are the bytes the file names by hash', () => {
-  const meta = text('tiles/ninja-test.json'), atlas = raw('tiles/ninja-test.atlas48.bin'), sprites = raw('tiles/ninja-test.sprites48.bin');
-  const r = baked_tiles_load(meta, atlas, sprites);
-  assert.equal(r.err, BAKED_OK);
-  assert.equal(r.set.tile, 48);
-  assert.equal(sha(r.set.atlas), meta.atlas48Sha256);
-  assert.equal(sha(r.set.sprite_atlas), meta.spriteAtlas48Sha256);
+test('the tile set loads, its atlases whole frames', () => {
+  const r = tiles();
+  assert.equal(r.err, PACK_OK);
   assert.equal(r.set.atlas.length % (48 * 48), 0);
   assert.ok(r.set.palette.length <= 256);
 });
 
-test('the place only names tiles the set has', () => {
-  const p = baked_place_load(text(PLACE)).place, set = baked_tiles_load(text('tiles/ninja-test.json'), raw('tiles/ninja-test.atlas48.bin'), raw('tiles/ninja-test.sprites48.bin')).set;
+test('the place only names tiles and sprites the set has', () => {
+  const p = baked_place_load(text(PLACE)).place, set = tiles().set;
   const EMPTY = 65535;   // an empty cell of a ground layer
-  for (let l = 0; l < p.ground.length; l++) for (let i = 0; i < p.ground[l].length; i++) assert.ok(p.ground[l][i] === EMPTY || p.ground[l][i] < set.tiles.length, 'layer ' + l + ' tile ' + i);
-  for (let i = 0; i < p.decals.length; i++) assert.ok(p.decals[i].kind < set.tiles.length);
-  for (let i = 0; i < p.props.length; i++) assert.ok(p.props[i].kind < set.sprites.length);
+  for (let l = 0; l < p.ground.length; l++) for (let i = 0; i < p.ground[l].length; i++) assert.ok(p.ground[l][i] === EMPTY || p.ground[l][i] < set.tile_at.length, 'layer ' + l + ' tile ' + i);
+  for (let i = 0; i < p.decals.length; i++) assert.ok(p.decals[i].kind < set.sprite_w.length);
+  for (let i = 0; i < p.props.length; i++) assert.ok(p.props[i].kind < set.sprite_w.length);
 });
 
-test('a file of another format, a short grid or a short atlas is refused with its code', () => {
+test('a file of another format or a short grid is refused with its code', () => {
   assert.equal(baked_place_load({ format: 2 }).err, BAKED_ERR_FORMAT);
   const rec = text(PLACE);
   rec.grid.tiles = rec.grid.tiles.slice(1);
   assert.equal(baked_place_load(rec).err, BAKED_ERR_SIZE);
-  const meta = text('tiles/ninja-test.json');
-  assert.equal(baked_tiles_load(meta, raw('tiles/ninja-test.atlas48.bin').slice(1), raw('tiles/ninja-test.sprites48.bin')).err, BAKED_ERR_ATLAS);
 });

@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { tile_set } from './set-files.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER } from '../src/data/codes.mjs';
 
 const require = createRequire(import.meta.url);
@@ -23,14 +24,14 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const RIM_BIT = { up: 0, down: 1, left: 2, right: 3 };
 const FACE_OF = { up: 0, down: 1, left: 2, right: 3 };
 
-const walk = JSON.parse(readFileSync(join(root, 'baked/walk.json'), 'utf8'));
+const blocked = tile_set().blocked;
 let grid = null;   // the grid of the place he starts in, read once the page has set out
 const at = (x, y) => y * grid.w + x;
 
 // A route over the tiles a step can take as key names, round the bushes, the Loikas and the pods now in the place; to any tile of `goals`.
 function route(from, goals, others) {
   const taken = new Set([...grid.feats.filter((f) => f.kind === 'b' || f.kind === 'k').map((f) => at(f.x, f.y)), ...others.map((o) => at(o.x, o.y))]);
-  const walkable = (x, y) => x >= 0 && y >= 0 && x < grid.w && y < grid.h && !walk.T_BLOCK[grid.tiles[at(x, y)]] && !taken.has(at(x, y));
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < grid.w && y < grid.h && !blocked[grid.tiles[at(x, y)]] && !taken.has(at(x, y));
   const want = new Set(goals.map((g) => at(g.x, g.y)));
   const prev = new Map([[at(from.x, from.y), null]]);
   const q = [from];

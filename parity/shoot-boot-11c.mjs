@@ -82,7 +82,7 @@ if (saveAt >= 0) {
 
 // failure-1: a file of the land cannot be fetched.
 {
-  const page = await open((p) => p.route('**/baked/tiles/ninja-test.json', (r) => r.abort()));
+  const page = await open((p) => p.route('**/baked/pack/tiles.pack', (r) => r.abort()));
   await page.goto(base);
   await until(page, 'fail');
   await page.waitForTimeout(400);

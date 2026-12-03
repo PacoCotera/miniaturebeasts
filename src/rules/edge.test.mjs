@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { tiles_load } from '../store/tiles.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { level_make } from '../store/level.mjs';
 import { level_walks } from '../state/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
@@ -13,8 +15,9 @@ import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_C
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
-const WALK = baked_walk_load(json('../../baked/walk.json'));
-assert.equal(WALK.err, BAKED_OK);
+const TILES = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
+assert.equal(TILES.err, PACK_OK);
+const WALK = { blocked: TILES.set.blocked };
 
 // A place of w x h from rows of digits: each digit is a tile kind (0 meadow walks; 5 water, 7 rock, 8 trunk, 13 deep: use letters w, r, t, d); '.' is meadow.
 const KIND = { '.': 0, w: T_WATER, r: T_ROCK, t: T_TRUNK, d: T_DEEP };

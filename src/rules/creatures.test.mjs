@@ -14,7 +14,9 @@ import {
   game_new, game_set_pos, game_light_spend, game_set_cell, game_here, game_set_gait,
 } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { tiles_load } from '../store/tiles.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
@@ -51,12 +53,12 @@ test('a pick is the whole-number share of the draw, never past the list', () => 
 // The place of seed 1 cell 29 with its four wild Loikas (ids 8 to 11), as the page lays it.
 function place_world() {
   const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
-  const walk = baked_walk_load(json('../../baked/walk.json'));
+  const tiles = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
   assert.equal(loaded.err, BAKED_OK);
-  assert.equal(walk.err, BAKED_OK);
-  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  assert.equal(tiles.err, PACK_OK);
+  const made = creatures_load(loaded.place, tiles.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
-  const lv = level_make(loaded.place.grid, walk.blocked);
+  const lv = level_make(loaded.place.grid, tiles.set.blocked);
   lv.cw = made.cw;
   return lv;
 }

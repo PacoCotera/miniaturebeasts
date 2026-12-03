@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { set_files } from '../parity/set-files.mjs';
 import { set_build } from '../src/store/set.mjs';
-import { baked_tiles_load } from '../src/store/baked.mjs';
+import { tiles_load } from '../src/store/tiles.mjs';
 import { walkart_load } from '../src/store/walkart.mjs';
 import { holdart_load } from '../src/store/holdart.mjs';
 import { creatureart_load } from '../src/store/creatureart.mjs';
@@ -58,7 +58,6 @@ const IN_PSRAM = ['the view picture', 'render/panview.mjs Uint8Array(VIEW_W * VI
 const in_psram = (name) => IN_PSRAM.some((p) => name.startsWith(p));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const baked = (rel) => here('../baked/' + rel);
-const json = (rel) => JSON.parse(readFileSync(baked(rel), 'utf8'));
 const bin = (rel) => new Uint8Array(readFileSync(baked(rel)));
 const args = process.argv.slice(2);
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
@@ -76,7 +75,7 @@ const bytes_of = (v) => typed_bytes(v, new Set());
 
 const set = set_build(set_files(1));
 if (set.err !== 0) throw new Error('the set is not whole: ' + set.err);
-const tiles = baked_tiles_load(json('tiles/ninja-test.json'), bin('tiles/ninja-test.atlas48.bin'), bin('tiles/ninja-test.sprites48.bin')).set;
+const tiles = tiles_load(bin('pack/tiles.pack')).set;
 const art = walkart_load(bin('pack/walk.pack')).art;
 const hold = holdart_load(bin('pack/hold.pack')).art;
 const cr = creatureart_load(bin('pack/creature.pack'), art.palette).art;

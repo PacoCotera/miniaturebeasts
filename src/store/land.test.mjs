@@ -13,7 +13,7 @@ const ids = new Array(MAP_CELLS).fill(undefined);
 for (const id of Object.keys(files.creatures.places)) ids[files.creatures.places[id].cell] = id;
 
 function empty_set() {
-  return set_build({ realm: files.realm, creatures: files.creatures, places: [], blocked: files.blocked, sprites: files.sprites });
+  return set_build({ realm: files.realm, creatures: files.creatures, places: [], blocked: files.blocked, tiles: files.tiles });
 }
 
 test('a set made with no places holds none; a place added is held at its cell, once', () => {

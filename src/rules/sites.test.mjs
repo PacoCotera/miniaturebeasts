@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 import { sites_no_stand, sites_of, sites_reach, sites_field, sites_rim_refuses, sites_walkable } from './sites.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
-import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
+import { tiles_load } from '../store/tiles.mjs';
+import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import {
@@ -16,8 +18,9 @@ import {
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
-const WALK = baked_walk_load(json('../../baked/walk.json'));
-assert.equal(WALK.err, BAKED_OK);
+const TILES = tiles_load(new Uint8Array(readFileSync(here('../../baked/pack/tiles.pack'))));
+assert.equal(TILES.err, PACK_OK);
+const WALK = { blocked: TILES.set.blocked };
 
 // A place from rows: '.' meadow, '#' rock (blocks), '~' water (blocks, a water kind), 'b' a bush (a set piece; stops the pawn). Props are [family, x, y, hollow].
 function make(rows, props, starts) {
@@ -316,7 +319,7 @@ test('walkable: a spare land site must walk to three fifths of the place (the fi
 test('walkable: the reference\'s own place (seed 1, cell 29, baked g7-45-41) keeps 58 sites, each on ground a Loika reaches, all walkable from each other', () => {
   const loaded = baked_place_load(json('../../baked/places/g7-45-41.json'));
   assert.equal(loaded.err, BAKED_OK);
-  const made = creatures_load(loaded.place, json('../../baked/tiles/ninja-test.json').sprites, json('../../baked/creatures.json'));
+  const made = creatures_load(loaded.place, TILES.set, json('../../baked/creatures.json'));
   assert.equal(made.err, CREATURES_OK);
   const lv = level_make(loaded.place.grid, WALK.blocked);
   lv.cw = made.cw;

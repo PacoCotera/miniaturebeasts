@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 import { APRON, TILE, VIEW_W } from '../src/data/walk.mjs';
-import { baked_place_load, baked_walk_load, baked_tiles_load, BAKED_OK } from '../src/store/baked.mjs';
+import { baked_place_load, BAKED_OK } from '../src/store/baked.mjs';
+import { tiles_load } from '../src/store/tiles.mjs';
+import { PACK_OK } from '../src/store/pack.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from '../src/render/placepic.mjs';
 import { shrink_new, shrink_level, survey_make } from '../src/land/map-shrink.mjs';
@@ -27,12 +29,12 @@ const bin = (path) => new Uint8Array(readFileSync(path));
 
 // What every seed's bake shares, made once: the tile set, the walk table, the rules, the drawer and the file's record, and the buffers a place goes through.
 function context_make() {
-  const tiles = baked_tiles_load(json(join(BAKED, 'tiles/ninja-test.json')), bin(join(BAKED, 'tiles/ninja-test.atlas48.bin')), bin(join(BAKED, 'tiles/ninja-test.sprites48.bin')));
-  if (tiles.err !== BAKED_OK) throw new Error('the tile set is not whole (code ' + tiles.err + ')');
+  const tiles = tiles_load(bin(join(ROOT, 'baked/pack/tiles.pack')));
+  if (tiles.err !== PACK_OK) throw new Error('the tile set is not whole (code ' + tiles.err + ')');
   const pic = [];
   for (let level = 0; level < MAPFILE_LEVELS; level++) pic.push(new Uint8Array(MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level]));
   return {
-    set: tiles.set, blocked: baked_walk_load(json(join(BAKED, 'walk.json'))).blocked, shrink: shrink_new(json(join(BAKED, 'land-rules/map-shrink.json'))),
+    set: tiles.set, blocked: tiles.set.blocked, shrink: shrink_new(json(join(BAKED, 'land-rules/map-shrink.json'))),
     drawer: placepic_new(), file: mappack_new(), whole: { pixels: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H), w: PIC_W, h: PIC_H },
     entry: { told: 1, flag_x: 0, flag_y: 0, survey: new Uint8Array(MAPFILE_SURVEY_N), pic },
   };

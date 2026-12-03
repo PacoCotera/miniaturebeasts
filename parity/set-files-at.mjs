@@ -3,7 +3,7 @@
 //   set_files_at(seed, root, only)        root: the scratch seeds folder (default .scratch/seeds); only: a Set of cells or nothing
 //   cells_of_save(record)                  the cells a save stands in, has been in or can reach (as tools/bake-save.mjs chooses them)
 import { readFileSync, existsSync } from 'node:fs';
-import { set_files } from './set-files.mjs';
+import { set_files, tile_set } from './set-files.mjs';
 import { SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).pathname;
@@ -31,10 +31,11 @@ function land_files(seed, only) {
   const dir = BAKED + 'land/' + SET_LAND_VERSION + '/seeds/' + seed + '/';
   if (!existsSync(dir + 'creatures.json')) return null;
   const creatures = json(dir + 'creatures.json');
+  const tiles = tile_set();
   const ids = Object.keys(creatures.places).filter((id) => !only || only.has(creatures.places[id].cell)).sort((a, b) => creatures.places[a].cell - creatures.places[b].cell);
   return {
     realm: json(dir + 'realm.json'), creatures: creatures, places: ids.map((id) => json(dir + 'places/' + id + '.json')),
-    blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: json(BAKED + 'tiles/ninja-test.json').sprites,
+    blocked: tiles.blocked, tiles,
     stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // every place's stones, the far ones too (tools/bake-stones.mjs)
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,         // the edges, the gate and the creature list (tools/bake-roam.mjs)
     map: existsSync(dir + 'map.bin') ? new Uint8Array(readFileSync(dir + 'map.bin')) : null,   // the land's pictures at three sizes (tools/bake-map.mjs)
@@ -60,12 +61,12 @@ export function set_files_at(seed, root, only) {
   const base = root || SCRATCH_SEEDS;
   if (seed === 1 || existsSync(BAKED + 'seeds/' + seed + '/index.json') || !existsSync(base + seed + '/index.json')) return set_files(seed);
   const dir = base + seed + '/';
-  const tiles = json(BAKED + 'tiles/ninja-test.json');
+  const tiles = tile_set();
   let places = json(dir + 'index.json').places.map((id) => json(dir + 'places/' + id + '.json'));
   if (only) places = places.filter((p) => only.has(p.cell));
   return {
     realm: json(dir + 'realm.json'), creatures: json(dir + 'creatures.json'), places,
-    blocked: Uint8Array.from(json(BAKED + 'walk.json').T_BLOCK), sprites: tiles.sprites,
+    blocked: tiles.blocked, tiles,
     roam: existsSync(dir + 'roam.json') ? json(dir + 'roam.json') : null,
     map: null,   // a scratch seed has no map file
     stones: existsSync(dir + 'stones.json') ? json(dir + 'stones.json') : null,   // MB_LAND_ROOT=<a folder with land/<version>/seeds/<seed> linked to these> node tools/bake-stones.mjs <seed> writes it

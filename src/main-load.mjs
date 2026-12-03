@@ -1,7 +1,7 @@
 // What the page loads before a game starts, kept out of main.mjs: the files every game shares (one table of parts, read in order), the
 // places of a seed, and the pictures made into LVGL images in the module's memory. `loaded` and `scene` are main's records
 // (main-scene.mjs); this fills them. A load that fails comes back as a failure record (a code, the part's number), never as a throw.
-import { baked_walk_load, baked_tiles_load } from './store/baked.mjs';
+import { tiles_load } from './store/tiles.mjs';
 import { walkart_load } from './store/walkart.mjs';
 import { hudart_load } from './store/hudart.mjs';
 import { HUD_PIECES } from './data/hud.mjs';
@@ -24,7 +24,7 @@ import { probeart_load } from './store/probeart.mjs';   // the Probe screen and 
 import { WIND_DIRS } from './data/wind.mjs';
 import { WIND_MARK_SIZE } from './data/look.mjs';
 import {
-  PACK_NAME, PACK_EXT, PACK_WALK, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_CREATURE, PACK_LIGHT,
+  PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER, PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_CREATURE, PACK_LIGHT,
   PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from './data/pack-file.mjs';
 import {
@@ -37,7 +37,7 @@ import { MAP_CELLS } from './data/expedition.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
 import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS,
-  LOAD_PART_WALK_TABLE, LOAD_PART_TILE_SET, LOAD_PART_WALK_ART, LOAD_PART_HUD_ART, LOAD_PART_LOOK_ART, LOAD_PART_FX_ART,
+  LOAD_PART_TILE_SET, LOAD_PART_WALK_ART, LOAD_PART_HUD_ART, LOAD_PART_LOOK_ART, LOAD_PART_FX_ART,
   LOAD_PART_WEATHER_ART, LOAD_PART_MAP_ART, LOAD_PART_HOLD_ART, LOAD_PART_PIECES_ART, LOAD_PART_CREATURE_ART, LOAD_PART_LIGHT,
   LOAD_PART_DAY_STRIP, LOAD_PART_FACE_ART, LOAD_PART_CARDS, LOAD_PART_PROBE_ART,
 } from './data/load.mjs';
@@ -142,15 +142,10 @@ function pack_file(family) {
   return 'pack/' + PACK_NAME[family] + PACK_EXT;
 }
 
-LOAD_TABLE[LOAD_PART_WALK_TABLE] = {
-  files: ['walk.json'],
-  parse: (c) => baked_walk_load(c[0]),
-  take: (made, loaded) => { loaded.blocked = made.blocked; },
-};
 LOAD_TABLE[LOAD_PART_TILE_SET] = {
-  files: ['tiles/ninja-test.json', 'tiles/ninja-test.atlas48.bin', 'tiles/ninja-test.sprites48.bin'],
-  parse: (c) => baked_tiles_load(c[0], c[1], c[2]),
-  take: (made, loaded) => { loaded.set = made.set; },
+  files: [pack_file(PACK_TILES)],
+  parse: (c) => tiles_load(c[0]),
+  take: (made, loaded) => { loaded.set = made.set; loaded.blocked = made.set.blocked; },
 };
 LOAD_TABLE[LOAD_PART_WALK_ART] = {
   files: [pack_file(PACK_WALK)],
@@ -283,7 +278,7 @@ export async function set_fetch(loaded, seed) {
     ]);
   } catch (e) { return { fail: load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message), set: null }; }
   const [realm, creatures, stones, roam, map] = got;
-  const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, sprites: loaded.set.sprites });
+  const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, tiles: loaded.set });
   if (set.err !== SET_OK) return { fail: load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, set.err, ''), set: null };
   set.dir = dir;
   set.ids = new Array(MAP_CELLS).fill(undefined);

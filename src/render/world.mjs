@@ -12,6 +12,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
+import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
 import { blit_raw, blit_rle, cut_new } from './blit.mjs';
@@ -32,12 +33,6 @@ function pixel_inside(place, x, y) {
   const cx = Math.floor(x / TILE);
   const cy = Math.floor(y / TILE);
   return cx >= 0 && cy >= 0 && cx < place.w && cy < place.h;
-}
-
-// The light table named 'dark' of the tile set, or null.
-function dark_find(set) {
-  for (let i = 0; i < set.light.length; i++) if (set.light[i].name === 'dark') return set.light[i].map;
-  return null;
 }
 
 // The record one place is drawn from, empty: the game holds one, whichever place he is in (world_fill).
@@ -80,8 +75,8 @@ function crowns_fill(w, place, set) {
   w.crown_n = 0;
   for (let i = 0; i < place.props.length; i++) {
     const p = place.props[i];
-    const crown = set.sprites[p.kind].canopy;
-    if (crown >= 0 && pixel_inside(place, p.x, p.y)) crown_add(w, crown, p.x, p.y);
+    const crown = set.sprite_crown[p.kind];
+    if (crown !== SPRITE_NO_CROWN && pixel_inside(place, p.x, p.y)) crown_add(w, crown, p.x, p.y);
   }
   for (let i = 0; i < place.canopy.length; i++) {
     const c = place.canopy[i];
@@ -95,7 +90,7 @@ export function world_fill(w, place, set) {
   w.place = place;
   w.pic_w = place.w * TILE;
   w.pic_h = place.h * TILE;
-  w.dark = dark_find(set);
+  w.dark = set.dark;
   props_fill(w, place);
   crowns_fill(w, place, set);
 }
@@ -114,10 +109,9 @@ function pawn_frame(facing, walk, step) {
 
 // A sprite of the tile set, its anchor on (x, y) of the world picture.
 function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
-  const s = set.sprites[kind];
-  const left = x - s.anchor48[0];
-  const top = y - s.anchor48[1];
-  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, left, top, set.sprite_atlas, s.frames48[0], s.w48, s.h48, cut, lut);
+  const left = x - set.sprite_ax[kind];
+  const top = y - set.sprite_ay[kind];
+  blit_rle(view, VIEW_W, VIEW_H, cam.x, cam.y, left, top, set.sprite_atlas, set.sprite_at[kind], set.sprite_w[kind], set.sprite_h[kind], cut, lut);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -361,7 +355,7 @@ function extra_flush(view, art, cam, sc, limit) {
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(view, w, set, cam, sc, k) {
   if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE))) return;
-  const base = set.sprites[w.prop_kind[k]].canopy >= 0 ? sc.light.trunk : sc.light.prop;
+  const base = set.sprite_crown[w.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
   const lut = lit(sc, cam, Math.floor(w.prop_x[k] / TILE), Math.floor(w.prop_y[k] / TILE), base);
   set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, lut);
 }
@@ -416,7 +410,7 @@ export function neighbour_draw(view, w, set, cam, sc, tx, ty, lv) {
   for (let n = 0; n < w.prop_n; n++) {
     const k = w.prop_order[n];
     if (!tile_seen(sc, Math.floor(w.prop_x[k] / TILE) + tx, Math.floor(w.prop_y[k] / TILE) + ty)) continue;
-    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, set.sprites[w.prop_kind[k]].canopy >= 0 ? L.trunk : L.prop);
+    set_sprite_blit(view, set, w.prop_kind[k], w.prop_x[k], w.prop_y[k], cam, null, set.sprite_crown[w.prop_kind[k]] !== SPRITE_NO_CROWN ? L.trunk : L.prop);
   }
   for (let i = 0; i < w.crown_n; i++) {
     if (veil_hidden(sc.veil, Math.floor(w.crown_x[i] / TILE) + tx, Math.floor(w.crown_y[i] / TILE) + ty)) continue;

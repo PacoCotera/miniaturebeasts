@@ -4,6 +4,7 @@
 // it, and the day's light table is applied after (render/veil.mjs).
 import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
+import { SPRITE_FLAG_CLIFF } from '../data/creatures.mjs';
 import { blit_raw, blit_rle } from './blit.mjs';
 
 const TILE_BYTES = TILE * TILE;
@@ -23,8 +24,8 @@ function decal_on_mark(lv, tx, ty) {
   return 0;
 }
 
-export function decal_dropped(lv, sprite, decal) {
-  if (sprite.cliff === 1) return 0;
+export function decal_dropped(lv, set, decal) {
+  if ((set.sprite_flag[decal.kind] & SPRITE_FLAG_CLIFF) !== 0) return 0;
   const tx = Math.floor(decal.x / TILE) - 1;
   const ty = Math.floor(decal.y / TILE) - 1;
   for (let i = 0; i < lv.find_slots.length; i++) {
@@ -35,7 +36,7 @@ export function decal_dropped(lv, sprite, decal) {
 }
 
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
-// 0. place: from baked_place_load; lv: its level (the lists in force); set: from baked_tiles_load. bare 1: the tiles alone, no decals (the
+// 0. place: from baked_place_load; lv: its level (the lists in force); set: from tiles_load. bare 1: the tiles alone, no decals (the
 // peek lays the decals itself, at its own size: render/decals-small.mjs).
 export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   const cols = place.w + 1;
@@ -50,19 +51,19 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
       for (let i = i0; i <= i1; i++) {
         const id = layer[j * cols + i];
         if (id === EMPTY) continue;
-        const from = set.tiles[id].frames[0] * TILE_BYTES;
+        const from = set.tile_at[id] * TILE_BYTES;
         blit_raw(view, VIEW_W, VIEW_H, cam_x, cam_y, i * TILE - HALF, j * TILE - HALF, set.atlas, from, TILE, TILE, false, null);
       }
     }
   }
   for (let d = 0; d < place.decals.length && bare === 0; d++) {
     const decal = place.decals[d];
-    const s = set.sprites[decal.kind];
-    const x = decal.x - s.anchor48[0];
-    const y = decal.y - s.anchor48[1];
-    if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + s.w48 <= cam_x || y + s.h48 <= cam_y) continue;
-    if (decal_dropped(lv, s, decal) === 1) continue;
-    blit_rle(view, VIEW_W, VIEW_H, cam_x, cam_y, x, y, set.sprite_atlas, s.frames48[0], s.w48, s.h48, null);
+    const k = decal.kind;
+    const x = decal.x - set.sprite_ax[k];
+    const y = decal.y - set.sprite_ay[k];
+    if (x >= cam_x + VIEW_W || y >= cam_y + VIEW_H || x + set.sprite_w[k] <= cam_x || y + set.sprite_h[k] <= cam_y) continue;
+    if (decal_dropped(lv, set, decal) === 1) continue;
+    blit_rle(view, VIEW_W, VIEW_H, cam_x, cam_y, x, y, set.sprite_atlas, set.sprite_at[k], set.sprite_w[k], set.sprite_h[k], null);
   }
   ground_trim(view, place.w * TILE, place.h * TILE, cam_x, cam_y);
 }

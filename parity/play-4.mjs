@@ -8,6 +8,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
+import { tile_set } from './set-files.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(process.env.PW_DIR || '/home/mb/pw156', 'node_modules/playwright'));
@@ -24,12 +25,12 @@ const SLOT_OF_CELL = { 195: 0, 196: 1, 197: 2, 211: 3 };   // main.mjs's PLACE_I
 // The places' own grids, read from the baked files, for the route (the page is the one that decides every step).
 const PLACE_FILE = { 195: 'g7-35-52', 196: 'g7-36-52', 211: 'g7-35-53' };
 const grids = {};
-const walk = JSON.parse(readFileSync(join(root, 'baked/walk.json'), 'utf8'));
+const blocked = tile_set().blocked;
 for (const cell of Object.keys(PLACE_FILE)) grids[cell] = JSON.parse(readFileSync(join(root, 'baked/places', PLACE_FILE[cell] + '.json'), 'utf8')).grid;
 
 function route(cell, from, to, slab, wild) {   // breadth-first over the tiles a step can take, as key names; bushes, the slab (at `slab`) and the wild Loikas now in the place (`wild`: [id, x, y, face] each, step 5) stand in the way
   const g = grids[cell], at = (x, y) => y * g.w + x, prev = new Map([[at(from.x, from.y), null]]), q = [from];
-  const walkable = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && !walk.T_BLOCK[g.tiles[at(x, y)]] && !g.feats.some((f) => (f.kind === 'b' || f.kind === 'k') && f.x === x && f.y === y) && !(slab && slab.x === x && slab.y === y) && !(wild || []).some((c) => c[1] === x && c[2] === y);
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h && !blocked[g.tiles[at(x, y)]] && !g.feats.some((f) => (f.kind === 'b' || f.kind === 'k') && f.x === x && f.y === y) && !(slab && slab.x === x && slab.y === y) && !(wild || []).some((c) => c[1] === x && c[2] === y);
   while (q.length) {
     const c = q.shift();
     if (c.x === to.x && c.y === to.y) break;
