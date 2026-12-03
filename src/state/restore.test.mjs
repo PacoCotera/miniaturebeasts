@@ -150,8 +150,9 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   assert.deepEqual([back.g.night.sleep[91], back.g.night.sleep_got[94]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
 });
 
-// The one played game leaves these at 0 (review round 1: C-holes R2, R4, W2, W5, W6): each gets a distinct non-zero value so a field read or written from its neighbour, or not at all, shows.
-test('the fields a played game leaves at 0 read back with their own values: a day above 0, the fruit told, a held note\'s a and b, the Bay crate\'s three supplies', () => {
+// The one played game leaves these at 0 (review round 1: R2, R4, W2, W5, W6): each gets a distinct non-zero value, so a field read or
+// written from its neighbour, or not at all, shows.
+test('fields a played game leaves at 0 read back with their own values: a day, the fruit told, a held note, a crate\'s supplies', () => {
   const w = made(1);
   const g = game_new();
   const rec = save_new();

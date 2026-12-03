@@ -214,7 +214,8 @@ test('a habit that plays and the day\'s sleep record survive a write and a read'
   assert.deepEqual([back.pl_cr_hab[3], back.pl_cr_hab_n[3], back.pl_cr_hab_tell[3], back.night_sleep[7], back.night_sleep_got[7]], [1, 5, 3, 2, 5]);
 });
 
-// A step runs only on a record older than the step's own format: the row for 15 is keyed 15, so a future format 16 cannot run it again (review G6).
+// A step runs only on a record older than the step's own format: the row for 15 is keyed 15, so a future format 16 cannot run it again
+// (review G6).
 test('a text already at format 10 or 15 is read back unchanged: a dug-up returned pod stays dug up, a bolt key stays', () => {
   const rec = save_new();
   rec.pl_pod_n[7] = 1;

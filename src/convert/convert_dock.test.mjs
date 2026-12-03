@@ -1,5 +1,6 @@
-// D9 (review rewrite-save-review-1): an old save's `retSeen` (the returned pods the Companion already took in), `dockSeen` and `carryRefused`, and each mibi's `since` and `released`, are carried into the
-// record's dock fields, so the first dock after a conversion hands over no pod twice. Run: node --test src/convert/convert_dock.test.mjs
+// D9 (review rewrite-save-review-1): an old save's `retSeen` (the returned pods the Companion already took in), `dockSeen` and
+// `carryRefused`, and each mibi's `since` and `released`, are carried into the record's dock fields, so the first dock after a
+// conversion hands over no pod twice. Run: node --test src/convert/convert_dock.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
@@ -21,12 +22,17 @@ function old_with_returns() {
   old.retSeen = ['p1', 'p2'];
   old.dockSeen = 4;
   old.carryRefused = [{ seq: 7, id: 3, why: 'full' }, { seq: 8, id: 5, why: 'released' }];
-  old.mibis = [{ id: 3, sp: 0, born: 0, name: 'A', since: 1790000500000, released: false }, { id: 5, sp: 1, born: 0, name: 'B', released: true }];
-  old.st = { wid: old.wid, dockN: 4, turn: 3, mibis: [], returned: [1, 2, 3].map((n) => ({ id: 'p' + n, sp: 0, g: 'meadow', k: '12', gs: 5, dv: 2 })) };
+  old.mibis = [
+    { id: 3, sp: 0, born: 0, name: 'A', since: 1790000500000, released: false },
+    { id: 5, sp: 1, born: 0, name: 'B', released: true },
+  ];
+  const pod = (n) => ({ id: 'p' + n, sp: 0, g: 'meadow', k: '12', gs: 5, dv: 2 });
+  old.st = { wid: old.wid, dockN: 4, turn: 3, mibis: [], returned: [pod(1), pod(2), pod(3)] };
   return old;
 }
 
-// What the Station reads as not yet taken in after the Companion's first dock, written from the converted record: the old document is what is stored, `out` is what the record says at that dock.
+// What the Station reads as not yet taken in after the Companion's first dock, written from the converted record: the old document is
+// what is stored, `out` is what the record says at that dock.
 function handed_over(rec, old) {
   const out = dock_out_new();
   out.seed = rec.seed;
@@ -50,7 +56,9 @@ test('the dock count, the refusals, and a mibi\'s arrival and release are carrie
   assert.equal(res.err, SAVE_OK);
   const r = res.record;
   assert.equal(r.dock_seen, 4);
-  assert.deepEqual([r.refused_count, r.refused_seq[0], r.refused_id[0], r.refused_why[0], r.refused_seq[1], r.refused_id[1], r.refused_why[1]], [2, 7, 3, REFUSE_FULL, 8, 5, REFUSE_RELEASED]);
+  assert.equal(r.refused_count, 2);
+  assert.deepEqual([r.refused_seq[0], r.refused_id[0], r.refused_why[0]], [7, 3, REFUSE_FULL]);
+  assert.deepEqual([r.refused_seq[1], r.refused_id[1], r.refused_why[1]], [8, 5, REFUSE_RELEASED]);
   assert.deepEqual([r.mibi_since[0], r.mibi_released[0], r.mibi_since[1], r.mibi_released[1]], [1790000500, 0, 0, 1]);
   const gone = res.dropped.map((d) => d.field);
   for (const f of ['retSeen', 'dockSeen', 'carryRefused', 'mibis[].since', 'mibis[].released']) assert.ok(!gone.includes(f), f);

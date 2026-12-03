@@ -46,7 +46,8 @@ test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the grou
   assert.equal(r.bare_count, 1); assert.equal(r.bare_cell[0], 100); assert.equal(r.bare_kind[0], 'b'.charCodeAt(0)); assert.equal(r.bare_n[0], 3);
   assert.deepEqual(unlisted(out), []);
   const names = out.dropped.map((d) => d.field);
-  assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took')); assert.ok(!names.includes('cells{}{}.ch'));   // ch is carried (pc_ch) since format 9
+  assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took'));
+  assert.ok(!names.includes('cells{}{}.ch'));   // ch is carried (pc_ch) since format 9
   assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[99], 0);
   assert.equal(r.lc_st[0], 0); assert.equal(r.lc_t[0], 2); assert.equal(r.lc_hide[0], 0); assert.equal(r.lc_face[0], 1); assert.equal(r.lc_gone[0], 0);
 });

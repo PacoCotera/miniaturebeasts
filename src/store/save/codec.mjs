@@ -33,16 +33,19 @@ function whole(v) {
   return typeof v === 'number' && Number.isInteger(v);
 }
 
-// The list into the record's own list: whole numbers (or text, for a list of names) no more than it has room for.
+// Is every value of `from` of the kind the record's list `to` holds: text, finite numbers (a list of doubles), or whole numbers that
+// fit the list's width (a typed list would wrap one that does not: 300 in a byte list reads as 44)?
+function list_ok(to, from) {
+  if (typeof to[0] === 'string') return from.every((v) => typeof v === 'string');
+  if (to instanceof Float64Array) return from.every((v) => typeof v === 'number' && Number.isFinite(v));
+  return from.every(whole) && bounds_fit(to, from);
+}
+
+// The list into the record's own list, no more than it has room for.
 function list_in(to, from) {
   if (!Array.isArray(from)) return SAVE_ERR_FIELD;
   if (from.length > to.length) return SAVE_ERR_SIZE;
-  const text = typeof to[0] === 'string';
-  const doubles = to instanceof Float64Array;   // a list the record holds as doubles takes any finite number, not only a whole one
-  for (let i = 0; i < from.length; i++) {
-    if (text ? typeof from[i] !== 'string' : doubles ? !(typeof from[i] === 'number' && Number.isFinite(from[i])) : !whole(from[i])) return SAVE_ERR_FIELD;
-  }
-  if (!text && !doubles && !bounds_fit(to, from)) return SAVE_ERR_FIELD;   // a typed list would wrap the value (300 into a byte reads as 44)
+  if (!list_ok(to, from)) return SAVE_ERR_FIELD;
   for (let i = 0; i < from.length; i++) to[i] = from[i];
   return SAVE_OK;
 }

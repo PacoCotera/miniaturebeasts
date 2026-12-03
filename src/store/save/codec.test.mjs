@@ -1,4 +1,5 @@
-// Tests of the codec's bounds at read: a value over the width of its list and a count over its list are refused, never wrapped or clamped (review round 1, section 2).
+// Tests of the codec's bounds at read: a value over the width of its list and a count over its list are refused, never wrapped or
+// clamped (review round 1, section 2).
 // Run: node --test src/store/save/codec.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

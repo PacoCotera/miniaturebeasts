@@ -9,8 +9,9 @@ export function day_part(spent) {
   return part;
 }
 
-// The key of a Loika's bolt made in `part` of the day, when `nights` nights have passed (rec.cr_gone_key): a bolt made at dusk or at night ends with that night, any other with its part of day.
-// The one place that says so: the rule that makes a bolt, the converter and the migration of format 14 all ask here.
+// The key of a Loika's bolt made in `part` of the day, when `nights` nights have passed (rec.cr_gone_key): a bolt made at dusk or at
+// night ends with that night, any other with its part of day. The one place that says so: the rule that makes a bolt, the converter
+// and the migration of format 14 all ask here.
 export function gone_key(part, nights) {
   return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(nights, GONE_NIGHT_MAX) : part;
 }

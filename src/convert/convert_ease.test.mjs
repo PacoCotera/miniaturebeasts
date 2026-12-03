@@ -32,7 +32,8 @@ test('a creature\'s ease, quiet count and stay count are carried; the rows are n
   for (const f of ['exp.live{}.cr[].ease', 'exp.live{}.cr[].quiet', 'exp.live{}.cr[].crowd']) assert.equal(row(r, f), undefined, f);
 });
 
-// The save's clock decides which part of day it is: a day's bolt made in part p stands from the light spent where p starts (PART_FROM[p]) and not one unit before.
+// The save's clock decides which part of day it is: a day's bolt made in part p stands from the light spent where p starts
+// (PART_FROM[p]) and not one unit before.
 test('a day\'s bolt stands exactly from the light its part of day starts at', () => {
   for (let p = 1; p < PART_FROM.length; p++) {
     for (const [spent, key] of [[PART_FROM[p], p], [PART_FROM[p] - 1, GONE_NONE]]) {

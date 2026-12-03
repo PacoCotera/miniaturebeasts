@@ -1,13 +1,16 @@
-// The old save's part of the dock: the dock count taken, the returned pods taken in, the refusals kept. What the Station keeps of each mibi (`since`, `released`) is read with the mibis (convert.mjs).
+// The old save's part of the dock: the dock count taken, the returned pods taken in, the refusals kept. What the Station keeps of each
+// mibi (`since`, `released`) is read with the mibis (convert.mjs).
 import { scan_int, scan_len } from './scan.mjs';
 import { REFUSED_MAX, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
 
 const I32_MAX = 2147483647;
 const WHY = { full: REFUSE_FULL, carried: REFUSE_CARRIED, released: REFUSE_RELEASED, unknown: REFUSE_UNKNOWN };
 
-// The number the platform's Station adapter gives each returned pod of the old Station: 1, 2, 3... in the order of its list, a pod with no text id none (platform/station-old-ret.mjs ret_assign). An old save has
-// no number log of its own, so this is the numbering the adapter will give it at the first dock. `ret_seen` is the highest number such that every pod up to it is named in `retSeen`: the reference takes
-// the pods in in list order, so the taken ones are the leading run; a gap stops the run and the pods after it are handed over again, never lost.
+// The number the platform's Station adapter gives each returned pod of the old Station: 1, 2, 3... in the order of its list, a pod with no
+// text id none (platform/station-old-ret.mjs ret_assign). An old save has no number log of its own, so this is the numbering the adapter
+// will give it at the first dock. `ret_seen` is the highest number such that every pod up to it is named in `retSeen`: the reference takes
+// the pods in in list order, so the taken ones are the leading run; a gap stops the run and the pods after it are handed over again,
+// never lost.
 function ret_taken(returned, seen) {
   let run = 0;
   const ids = [];

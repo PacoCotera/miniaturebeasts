@@ -103,7 +103,7 @@ function conv_mibis(sc, rec, s) {
     rec.mibi_sp[i] = scan_int(sc, m.sp, 0, 255, 0);
     rec.mibi_born[i] = scan_int(sc, m.born, 0, I32_MAX, 0);
     rec.mibi_bonded[i] = m.bonded ? 1 : 0;
-    rec.mibi_since[i] = Math.floor(scan_int(sc, m.since, 0, BIG, 0) / 1000);   // real seconds: the Station's care clock (platform/station-old-in.mjs seconds)
+    rec.mibi_since[i] = Math.floor(scan_int(sc, m.since, 0, BIG, 0) / 1000);   // real seconds, as the Station adapter reads it
     rec.mibi_released[i] = m.released ? 1 : 0;
     rec.mibi_name[i] = typeof m.name === 'string' ? m.name : '';
   }

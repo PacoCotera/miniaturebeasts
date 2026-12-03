@@ -72,8 +72,8 @@ export const DROPPED = [
   ['here', ON_PURPOSE, 'one region only (g1)'],
 
   // Left out of the first version by the plan (part (e), question 3) or the Station's.
-  ['wid', ON_PURPOSE, 'the world id that ties the save to the Station\'s part: the dock adapter makes it again from the seed (station_wid)'],
-  ['st', ON_PURPOSE, 'the Station\'s part of the shared save: untouched, it stays the Station\'s; the adapter reads it from the shared document at each dock'],
+  ['wid', ON_PURPOSE, 'the world id that ties the save to the Station: the dock adapter makes it again from the seed (station_wid)'],
+  ['st', ON_PURPOSE, 'the Station\'s part of the shared save: it stays the Station\'s; the adapter reads it at each dock'],
   ['resetFrom', ON_PURPOSE, 'which version a reset came from'],
   ['hold', ON_PURPOSE, 'a hold beside an expedition under way: the expedition\'s own cargo is the hold (the hold between expeditions is kept when none is under way)'],
   ['with', ON_PURPOSE, 'the old one-slot carry, turned into carried by the chain'],
@@ -83,7 +83,7 @@ export const DROPPED = [
   ['habits', 5, 'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
   ['pages', 5, 'the pages of her book: step 5 (the Companion\'s screens are step 11)'],
-  ['seenAt', 5, 'player-visible, not yet carried: where a kind was last seen (the goal band and her page read it in the reference); no record field yet'],
+  ['seenAt', 5, 'player-visible, not yet carried: where a kind was last seen (the goal band, her page); no record field yet'],
   ['named{} (more than the rewrite names)', 6, 'the names he gave past the rewrite\'s room for MET_MAX (data/night.mjs): the first ones met are kept, in the order met'],
   ['named{} (an id past the rewrite\'s table)', 6, 'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
   ['follow', 5, 'which creature follows him: step 5'],
@@ -108,8 +108,8 @@ export const DROPPED = [
   ['regions[].map.pins', 3, 'the map\'s pins: step 3'],
   ['regions[].map.opened', 3, 'places opened by an action (gates): step 3'],
   ['regions[].map.lastStorm', ON_PURPOSE, 'weather (plan step 12)'],
-  ['regions[].map.lastEntered', 3, 'player-visible, not yet carried: the places the last expedition entered (the next night picks the far cells from it); no record field yet'],
-  ['regions[].map.lastTrail', 3, 'player-visible, not yet carried: the last trail on the map (the next night picks the far cells from it); no record field yet'],
+  ['regions[].map.lastEntered', 3, 'player-visible, not yet carried: the places last entered (the next night draws from them)'],
+  ['regions[].map.lastTrail', 3, 'player-visible, not yet carried: the last trail on the map (the next night draws from it)'],
   ['regions[].map.svy', 3, 'the survey record of the map: step 3'],
   ['regions[].map.svyF', 3, 'the survey record of the map: step 3'],
   // a skull on a place of the map is carried (convert_strike.mjs conv_skulls)
