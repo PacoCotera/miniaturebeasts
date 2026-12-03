@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new } from './game.mjs';
 import { world_new, world_add } from './world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { level_mark_add } from './level.mjs';
 import { piece_set_ch, piece_set_wt, piece_set_ws, piece_set_wseen, piece_set_full, piece_set_at, piece_set_took, piece_set_read, piece_fresh_add, piece_tuft_add, piece_warm_add } from './pieces.mjs';
 import { load_pieces, write_pieces } from './restore-pieces.mjs';
@@ -17,15 +19,18 @@ import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
 
 const CELL = 196;
 const FEATS = [
-  { kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'k', id: 'k0', x: 1, y: 1, ch: 2 }, { kind: 'k', id: 'k3', x: 6, y: 6, ch: 0 }, { kind: 'u', id: 'u2', x: 3, y: 3, full: true },
+  { kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_STONE, id: 0, x: 1, y: 1, ch: 2 }, { kind: FEAT_STONE, id: 3, x: 6, y: 6, ch: 0 }, { kind: FEAT_CUP, id: 2, x: 3, y: 3, full: 1 },
 ];
 
 function make_world() {
-  const grid = {
-    w: 8, h: 8, tiles: new Uint8Array(64), reach: new Uint8Array(64).fill(1), steep: new Uint8Array(64), press: new Uint8Array(64),
-    feats: FEATS, find_slots: [], pod_slots: [], strikes: [{ id: 'm0', x: 0, y: 7, age: 1, glass: false }], openings: [], name: 'meadow', fits: null,
-  };
-  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(8, 8);
+  for (const f of FEATS) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.ch !== undefined) p.fit[0].feat_ch[s] = f.ch;
+    if (f.full !== undefined) p.fit[0].feat_full[s] = f.full;
+  }
+  p.fit[0].feat_age[place_hand_piece(p, 0, FEAT_MARK, 0, 0, 7)] = 1;
+  const lv = place_hand_level(p, Uint8Array.from([0, 1]));
   const w = world_new({});
   world_add(w, CELL, lv, 'meadow');
   return { w, lv };

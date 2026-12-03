@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new } from './game.mjs';
 import { world_new, world_add } from './world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import {
   strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set, strike_stray_clear, strike_ps_clear, strike_dark_set, strike_cost_set, strike_skull_set,
 } from './strike.mjs';
@@ -19,15 +21,16 @@ import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
 import { SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 
 const CELL = 196;
-const FEATS = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'k', id: 'k0', x: 1, y: 1, ch: 2 }, { kind: 'k', id: 'k3', x: 6, y: 6, ch: 0 }];
+const FEATS = [{ kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_STONE, id: 0, x: 1, y: 1, ch: 2 }, { kind: FEAT_STONE, id: 3, x: 6, y: 6, ch: 0 }];
 
 function make_world(cell) {
-  const grid = {
-    w: 8, h: 8, tiles: new Uint8Array(64), reach: new Uint8Array(64).fill(1), steep: new Uint8Array(64), press: new Uint8Array(64),
-    feats: FEATS, find_slots: [], pod_slots: [], strikes: [], openings: [], name: 'meadow', fits: null,
-  };
+  const p = place_hand(8, 8);
+  for (const f of FEATS) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.ch !== undefined) p.fit[0].feat_ch[s] = f.ch;
+  }
   const w = world_new({});
-  world_add(w, cell, level_make(grid, Uint8Array.from([0, 1])), 'meadow');
+  world_add(w, cell, place_hand_level(p, Uint8Array.from([0, 1])), 'meadow');
   return w;
 }
 

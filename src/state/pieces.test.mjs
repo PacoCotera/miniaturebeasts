@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE, PIECE_FRESH_MAX, PIECE_TUFT_MAX, TURN_NONE } from '../data/pieces.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_fit, place_hand_level } from '../store/place-hand.test.mjs';
 import { level_fit_put, level_piece_at, level_mark_add } from './level.mjs';
 import { place_new } from './place.mjs';
 import { fruit_new } from './fruit.mjs';
@@ -14,21 +14,31 @@ import {
 
 const W = 8;
 const H = 8;
+// In the order the game's lists hold them: the bush and the slab, then the stones, the cup and the cave's piece.
 const FEATS = [
-  { kind: 'k', id: 'k0', x: 1, y: 1, ch: 2 }, { kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'u', id: 'u0', x: 3, y: 3, full: true, hollow: 1 },
-  { kind: 's', id: 's0', x: 4, y: 4, under: 'none' }, { kind: 'g', id: 'g', x: 5, y: 5 }, { kind: 'k', id: 'k1', x: 6, y: 6, ch: 0 },
+  { kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_SLAB, id: 0, x: 4, y: 4 }, { kind: FEAT_STONE, id: 0, x: 1, y: 1, ch: 2 },
+  { kind: FEAT_CUP, id: 0, x: 3, y: 3, full: 1, hollow: 1 }, { kind: FEAT_CAVE, id: 0, x: 5, y: 5 }, { kind: FEAT_STONE, id: 1, x: 6, y: 6, ch: 0 },
 ];
-const OTHER = { feats: [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'k', id: 'k1', x: 7, y: 7, ch: 0 }], findSlots: [], podSlots: [], strikes: [] };
+const OTHER = [{ kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_STONE, id: 1, x: 7, y: 7, ch: 0 }];
+
+function piece_put(p, fit, f) {
+  const e = p.fit[fit];
+  const s = place_hand_piece(p, fit, f.kind, f.id, f.x, f.y);
+  if (f.ch !== undefined) e.feat_ch[s] = f.ch;
+  if (f.full !== undefined) e.feat_full[s] = f.full;
+  if (f.hollow !== undefined) e.feat_hollow[s] = f.hollow;
+}
 
 function make_level() {
-  const by = new Array(16).fill(0);
-  by[1] = 1;
-  const grid = {
-    w: W, h: H, tiles: new Uint8Array(W * H), reach: new Uint8Array(W * H).fill(1), steep: new Uint8Array(W * H), press: new Uint8Array(W * H),
-    feats: FEATS, find_slots: [], pod_slots: [], strikes: [{ id: 'm0', x: 0, y: 7, age: 2, glass: true }], openings: [], name: 'meadow',
-    fits: { by: Uint8Array.from(by), list: [OTHER] },
-  };
-  return level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(W, H);
+  for (const f of FEATS) piece_put(p, 0, f);
+  const mark = place_hand_piece(p, 0, FEAT_MARK, 0, 0, 7);
+  p.fit[0].feat_age[mark] = 2;
+  p.fit[0].feat_glass[mark] = 1;
+  const other = place_hand_fit(p);
+  for (const f of OTHER) piece_put(p, other, f);
+  p.fit_by[1] = other;
+  return place_hand_level(p, Uint8Array.from([0, 1]));
 }
 
 test('the level holds bushes and slabs first, then stones, cups and the cave\'s, then the strike marks, each as it was made', () => {
