@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { pack_picture, mappack_new, mappack_start, mappack_cell, mappack_bytes } from './map-pack.mjs';
 import {
   MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS, MAPFILE_OFFSETS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H,
-  MAPFILE_SURVEY_N, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES, MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_OFFSET,
+  MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES, MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_OFFSET,
   MAPFILE_HEADER, MAPFILE_AT_NAME_AT, MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_X, MAPFILE_AT_LM_Y,
 } from '../data/mapfile.mjs';
 
 const u32 = (bytes, at) => bytes[at] + bytes[at + 1] * 256 + bytes[at + 2] * 65536 + bytes[at + 3] * 16777216;
 const flat = (level, colour) => new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H * MAPFILE_SCALE[level] ** 2).fill(colour);
 const entry = (colour) => ({
-  told: 1, flag_x: 3, flag_y: 4, survey: new Uint8Array(MAPFILE_SURVEY_N).fill(colour), landmark: null,
+  told: 1, flag_x: 3, flag_y: 4, landmark: null,
   pic: [flat(0, colour), flat(1, colour), flat(2, colour)],
 });
 

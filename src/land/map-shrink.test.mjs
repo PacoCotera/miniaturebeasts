@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shrink_new, shrink_level, survey_make } from './map-shrink.mjs';
-import { MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_TILE_PX, MAPFILE_SURVEY_N } from '../data/mapfile.mjs';
+import { shrink_new, shrink_level } from './map-shrink.mjs';
+import { MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_TILE_PX } from '../data/mapfile.mjs';
 
 const RULES = { format: 1, props: { percent: 25, px: [2, 1] }, keep: [{ colours: [136, 141], percent: { 3: 15, 2: 15, 1: 12 } }] };
 const W = MAPFILE_TILES_W * MAPFILE_TILE_PX;
@@ -77,17 +77,4 @@ test('props win with their own commonest colour, over a keep colour of the groun
   rect(p, 0, 0, 12, 12, 88, true);
   rect(p, 12, 0, 12, 3, 91, true);
   assert.equal(level_of(sh, 1, p)[0], 88);
-});
-
-test('the survey takes the commonest colour of each 6 x 7 block of the 1 px picture, a tie to the lowest', () => {
-  const sh = shrink_new(RULES);
-  const small = new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H).fill(5);
-  for (let y = 0; y < 7; y++) for (let x = 0; x < 6; x++) small[y * MAPFILE_TILES_W + x] = x < 3 ? 9 : 4;   // block 0: half 9, half 4
-  for (let y = 0; y < 7; y++) for (let x = 6; x < 12; x++) small[y * MAPFILE_TILES_W + x] = y < 4 ? 20 : 6;   // block 1: 24 of 42 are 20
-  const out = new Uint8Array(MAPFILE_SURVEY_N);
-  survey_make(sh, small, out);
-  assert.equal(out[0], 4);
-  assert.equal(out[1], 20);
-  assert.equal(out[2], 5);
-  assert.equal(out[15], 5);
 });

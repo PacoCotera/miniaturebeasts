@@ -1,6 +1,6 @@
 // Bakes each seed's map.bin once, from the place files already baked (places/<cell>.bin) (docs/map.md, 'Who writes it'): baked/land/<version>/seeds/<seed>/map.bin. For each cell of the seed's manifest the place is viewed (store/place.mjs,
 // store/level.mjs) and drawn whole at 48 px a tile with the game's own drawer (render/placepic.mjs: the ground, and apart from it the props and crowns) in the day's clear light with no fruit, stone, pod or creature,
-// reduced to the three levels and surveyed (land/map-shrink.mjs), and packed (land/map-pack.mjs) with its landmark and the landmark's name. The flag stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
+// reduced to the three levels (land/map-shrink.mjs), and packed (land/map-pack.mjs) with its landmark and the landmark's name. The flag stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
 //   node tools/bake-map.mjs [--check] [seed ...]     no seeds: all the set's seeds; --check bakes again and compares with the file that is there
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,10 +12,10 @@ import { tiles_load } from '../src/store/tiles.mjs';
 import { PACK_OK } from '../src/store/pack.mjs';
 import { level_make } from '../src/store/level.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from '../src/render/placepic.mjs';
-import { shrink_new, shrink_level, survey_make } from '../src/land/map-shrink.mjs';
+import { shrink_new, shrink_level } from '../src/land/map-shrink.mjs';
 import { LM_WORDS } from '../src/land/landmarks-k.mjs';
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../src/land/map-pack.mjs';
-import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_TILE_PX, MAPFILE_SCALE, MAPFILE_LEVELS, MAPFILE_SURVEY_N } from '../src/data/mapfile.mjs';
+import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_TILE_PX, MAPFILE_SCALE, MAPFILE_LEVELS } from '../src/data/mapfile.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
@@ -37,7 +37,7 @@ function context_make() {
   return {
     set: tiles.set, blocked: tiles.set.blocked, shrink: shrink_new(json(join(BAKED, 'land-rules/map-shrink.json'))),
     drawer: placepic_new(), file: mappack_new(), whole: { pixels: new Uint8Array(PIC_W * PIC_H), props: new Uint8Array(PIC_W * PIC_H), w: PIC_W, h: PIC_H },
-    entry: { told: 1, flag_x: 0, flag_y: 0, survey: new Uint8Array(MAPFILE_SURVEY_N), landmark: null, pic },
+    entry: { told: 1, flag_x: 0, flag_y: 0, landmark: null, pic },
   };
 }
 
@@ -65,7 +65,7 @@ function chunk_copy(ctx, x0, y0) {
   }
 }
 
-// The cell's entry of the file from its place record (places/<cell>.bin, viewed): the three levels, the survey and the flag.
+// The cell's entry of the file from its place record (places/<cell>.bin, viewed): the three levels and the flag.
 function entry_make(ctx, bytes, cell) {
   const place = place_new();
   const code = place_view(bytes, place);
@@ -73,7 +73,6 @@ function entry_make(ctx, bytes, cell) {
   if (place.w !== MAPFILE_TILES_W || place.h !== MAPFILE_TILES_H) throw new Error('place of cell ' + cell + ' is ' + place.w + ' x ' + place.h + ' tiles, the map file holds ' + MAPFILE_TILES_W + ' x ' + MAPFILE_TILES_H);
   place_draw(ctx, place, level_make(place, ctx.blocked));
   for (let level = 0; level < MAPFILE_LEVELS; level++) shrink_level(ctx.shrink, level, ctx.whole, ctx.entry.pic[level]);
-  survey_make(ctx.shrink, ctx.entry.pic[MAPFILE_LEVELS - 1], ctx.entry.survey);
   ctx.entry.flag_x = place.spawn_x;
   ctx.entry.flag_y = place.spawn_y;
 }

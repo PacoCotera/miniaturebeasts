@@ -5,7 +5,7 @@ import {
   mapfile_new, mapfile_load, mapfile_has, mapfile_place, mapfile_name, MAPFILE_OK, MAPFILE_ERR_FORMAT, MAPFILE_ERR_SIZE,
 } from './mapfile.mjs';
 import {
-  MAPFILE_CELLS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_N, MAPFILE_HEADER, MAPFILE_AT_OFFSET,
+  MAPFILE_CELLS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_HEADER, MAPFILE_AT_OFFSET,
   MAPFILE_AT_FORMAT, MAPFILE_AT_NAME_AT, MAPFILE_AT_LM_X,
 } from '../data/mapfile.mjs';
 
@@ -29,10 +29,9 @@ function land_make(seed) {
   mappack_start(m, seed);
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
     if (!PLACED(cell)) { mappack_cell(m, null); continue; }
-    const survey = new Uint8Array(MAPFILE_SURVEY_N).map((_, i) => (cell + i) & 255);
     const landmark = LANDMARKS[cell] ?? null;
     const pic = [0, 1, 2].map((level) => picture(level, cell));
-    mappack_cell(m, { told: 1, flag_x: cell % 24, flag_y: cell % 28, survey, landmark, pic });
+    mappack_cell(m, { told: 1, flag_x: cell % 24, flag_y: cell % 28, landmark, pic });
   }
   return Uint8Array.from(mappack_bytes(m));
 }
@@ -56,7 +55,6 @@ test('a land packed and read back is equal for every level and cell', () => {
     assert.equal(map.told[cell], PLACED(cell) ? 1 : 0);
     assert.equal(map.flag_x[cell], PLACED(cell) ? cell % 24 : 0);
     assert.equal(map.flag_y[cell], PLACED(cell) ? cell % 28 : 0);
-    assert.equal(map.survey[cell * MAPFILE_SURVEY_N + 2], PLACED(cell) ? (cell + 2) & 255 : 0);
   }
 });
 
@@ -77,6 +75,9 @@ test('a wrong magic, a wrong format, a short file and an offset past the end are
   const wrong_format = Uint8Array.from(good);
   wrong_format[MAPFILE_AT_FORMAT] = 1;   // a file of format 1
   assert.equal(mapfile_load(map, wrong_format), MAPFILE_ERR_FORMAT);
+  wrong_format[MAPFILE_AT_FORMAT] = 2;   // a file of format 2, the one with the survey: refused, not read at the old offsets
+  assert.equal(mapfile_load(map, wrong_format), MAPFILE_ERR_FORMAT);
+  assert.equal(map.ok, 0);
   assert.equal(mapfile_load(map, good.subarray(0, MAPFILE_HEADER - 1)), MAPFILE_ERR_SIZE);
   assert.equal(mapfile_load(map, good.subarray(0, good.length - 1)), MAPFILE_ERR_SIZE);
   assert.equal(mapfile_load(map, null), MAPFILE_ERR_SIZE);

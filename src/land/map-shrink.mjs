@@ -1,4 +1,4 @@
-// A place's picture reduced for the map, and the survey made from it (docs/map.md, 'Who writes it'). Whole numbers only: there is no float
+// A place's picture reduced for the map (docs/map.md, 'Who writes it'). Whole numbers only: there is no float
 // in this module, every test is `count * 100 >= percent * pixels`.
 // A level's block is MAPFILE_TILE_PX / scale pixels square of the place drawn whole. A block takes one colour, by the first rule that
 // holds:
@@ -9,9 +9,7 @@
 //   3. otherwise the commonest colour of the block.
 // A tie goes to the lowest palette number. The rules are data (baked/land-rules/map-shrink.json), handed in as a record; no file is read
 // here.
-import {
-  MAPFILE_SCALE, MAPFILE_LEVELS, MAPFILE_TILE_PX, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_BLOCK_W, MAPFILE_BLOCK_H, MAPFILE_SURVEY_SIDE,
-} from '../data/mapfile.mjs';
+import { MAPFILE_SCALE, MAPFILE_LEVELS, MAPFILE_TILE_PX } from '../data/mapfile.mjs';
 
 const COLOURS = 256;
 export const SHRINK_KEEP_MAX = 4;            // rows of the keep list
@@ -102,21 +100,6 @@ export function shrink_level(sh, level, picture, out) {
       block.x = bx * size;
       block.y = by * size;
       out[by * across + bx] = block_colour(sh, level, block_tally(sh, picture, block), size * size);
-    }
-  }
-}
-
-// The survey of a place: its 1 px a tile picture (MAPFILE_TILES_W x MAPFILE_TILES_H) cut in MAPFILE_SURVEY_SIDE x MAPFILE_SURVEY_SIDE
-// blocks of 6 x 7 tiles, each its commonest colour, into out (16 numbers, row by row).
-export function survey_make(sh, small, out) {
-  const picture = { pixels: small, props: null, w: MAPFILE_TILES_W, h: MAPFILE_TILES_H };
-  const block = { x: 0, y: 0, w: MAPFILE_BLOCK_W, h: MAPFILE_BLOCK_H };
-  for (let by = 0; by < MAPFILE_SURVEY_SIDE; by++) {
-    for (let bx = 0; bx < MAPFILE_SURVEY_SIDE; bx++) {
-      block.x = bx * MAPFILE_BLOCK_W;
-      block.y = by * MAPFILE_BLOCK_H;
-      block_tally(sh, picture, block);
-      out[by * MAPFILE_SURVEY_SIDE + bx] = hist_best(sh.hist);
     }
   }
 }

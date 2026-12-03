@@ -5,9 +5,9 @@
 // The file's bytes are made level by level (offset[level * 321 + cell] is where a place's picture starts), so cells are put in order, 0 to
 // 319, a cell with no place with a picture of no bytes.
 import {
-  MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE,
-  MAPFILE_SURVEY_N, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_OFFSETS, MAPFILE_AT_FORMAT, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES,
-  MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_SURVEY, MAPFILE_AT_OFFSET, MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_X,
+  MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H,
+  MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_OFFSETS, MAPFILE_AT_FORMAT, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES,
+  MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_OFFSET, MAPFILE_AT_LM_KIND, MAPFILE_AT_LM_X,
   MAPFILE_AT_LM_Y, MAPFILE_AT_NAME_AT, MAPFILE_HEADER, MAPFILE_NAME_MIN, MAPFILE_NAME_MAX, MAPFILE_NAMES_CAP,
 } from '../data/mapfile.mjs';
 
@@ -64,9 +64,8 @@ export function mappack_start(m, seed) {
   m.head[7] = MAPFILE_CELLS_H;
   m.head[8] = MAPFILE_TILES_W;
   m.head[9] = MAPFILE_TILES_H;
-  m.head[10] = MAPFILE_SURVEY_SIDE;
-  m.head[11] = MAPFILE_LEVELS;
-  for (let level = 0; level < MAPFILE_LEVELS; level++) m.head[12 + level] = MAPFILE_SCALE[level];
+  m.head[10] = MAPFILE_LEVELS;
+  for (let level = 0; level < MAPFILE_LEVELS; level++) m.head[11 + level] = MAPFILE_SCALE[level];
   head_put(m, MAPFILE_AT_SEED, 4, seed);
 }
 
@@ -93,7 +92,7 @@ function landmark_put(file, cell, landmark) {
   }
 }
 
-// The next cell's entry: place is null for a cell with no place, else { told, flag_x, flag_y, survey: 16 numbers, landmark: null or the
+// The next cell's entry: place is null for a cell with no place, else { told, flag_x, flag_y, landmark: null or the
 // landmark (landmark_put), pic: [the three levels' pictures] }.
 export function mappack_cell(m, place) {
   const cell = m.next;
@@ -109,7 +108,6 @@ export function mappack_cell(m, place) {
   m.head[MAPFILE_AT_TOLD + cell] = place.told;
   m.head[MAPFILE_AT_FLAG_X + cell] = place.flag_x;
   m.head[MAPFILE_AT_FLAG_Y + cell] = place.flag_y;
-  m.head.set(place.survey.subarray(0, MAPFILE_SURVEY_N), MAPFILE_AT_SURVEY + cell * MAPFILE_SURVEY_N);
 }
 
 // The finished file: the 320 cells put, the offsets written with each level's pictures after those of the levels before it. Returns a view
