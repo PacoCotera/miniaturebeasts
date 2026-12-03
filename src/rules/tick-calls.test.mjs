@@ -8,19 +8,24 @@ import { DIR_UP } from '../data/walk.mjs';
 import { game_new, game_here, game_set_pos, game_set_facing, game_seen_lift } from '../state/game.mjs';
 import { piece_warm_add, piece_set_full, piece_set_at } from '../state/pieces.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
 
 function field(feats) {
-  const grid = { w: 9, h: 9, tiles: new Uint8Array(81), rimSteps: new Uint8Array(81), reach: new Uint8Array(81).fill(1), steep: new Uint8Array(81), press: new Uint8Array(81), feats };
+  const p = place_hand(9, 9);
+  for (const f of feats) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.full !== undefined) p.fit[0].feat_full[s] = Number(f.full);
+  }
   const g = game_new();
   g.slot = 5;
   game_set_pos(g, 4, 6);
   game_set_facing(g, DIR_UP);
-  return { g, lv: level_make(grid, Uint8Array.from([0, 1])) };
+  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1])) };
 }
 
 test('a step under the fog bank fills the cup emptied four actions ago, not the one emptied two ago', () => {
-  const { g, lv } = field([{ kind: 'u', id: 'u0', x: 3, y: 3, full: false }, { kind: 'u', id: 'u1', x: 5, y: 3, full: false }]);
+  const { g, lv } = field([{ kind: FEAT_CUP, id: 0, x: 3, y: 3, full: false }, { kind: FEAT_CUP, id: 1, x: 5, y: 3, full: false }]);
   weather_bank_set(g.weather, 5.5, 0.5, 0, 0, 0);   // cell 5, standing still
   g.acts = 10;
   const p = game_here(g).piece;
@@ -33,7 +38,7 @@ test('a step under the fog bank fills the cup emptied four actions ago, not the 
 });
 
 test('out of the bank the same step fills nothing', () => {
-  const { g, lv } = field([{ kind: 'u', id: 'u0', x: 3, y: 3, full: false }]);
+  const { g, lv } = field([{ kind: FEAT_CUP, id: 0, x: 3, y: 3, full: false }]);
   weather_bank_set(g.weather, 50, 50, 0, 0, 0);
   g.acts = 10;
   const p = game_here(g).piece;
@@ -43,7 +48,7 @@ test('out of the bank the same step fills nothing', () => {
 });
 
 test('a step ends with the ring of a warm stone two tiles away seen this turn; one five tiles away is not', () => {
-  const { g, lv } = field([{ kind: 'k', id: 'k0', x: 4, y: 3 }, { kind: 'k', id: 'k1', x: 4, y: 0 }]);
+  const { g, lv } = field([{ kind: FEAT_STONE, id: 0, x: 4, y: 3 }, { kind: FEAT_STONE, id: 1, x: 4, y: 0 }]);
   const p = game_here(g).piece;
   g.trip.turn = 4;
   piece_warm_add(p, 0);

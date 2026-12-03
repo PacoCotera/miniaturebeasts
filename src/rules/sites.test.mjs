@@ -6,11 +6,12 @@ import { readFileSync } from 'node:fs';
 import { sites_no_stand, sites_of, sites_reach, sites_field, sites_rim_refuses, sites_walkable } from './sites.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
-import { PLACE_MAX_W, PLACE_MAX_H, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import {
   SITE_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K,
@@ -26,24 +27,22 @@ const WALK = { blocked: TILES.set.blocked };
 function make(rows, props, starts) {
   const h = rows.length;
   const w = rows[0].length;
-  const tiles = new Uint8Array(w * h);
-  const feats = [];
+  const p = place_hand(w, h);
   rows.forEach((r, y) => {
     for (let x = 0; x < w; x++) {
-      if (r[x] === '#') tiles[y * w + x] = 7;
-      else if (r[x] === '~') tiles[y * w + x] = T_WATER_K;
-      else if (r[x] === 'b') feats.push({ id: 'b' + feats.length, kind: 'b', x: x, y: y });
+      if (r[x] === '#') p.tiles[y * w + x] = 7;
+      else if (r[x] === '~') p.tiles[y * w + x] = T_WATER_K;
+      else if (r[x] === 'b') place_hand_piece(p, 0, FEAT_BUSH, p.fit[0].feat_n, x, y);
     }
   });
-  const grid = { w: w, h: h, tiles: tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: feats, name: 'meadow' };
-  const lv = level_make(grid, WALK.blocked);
+  const lv = place_hand_level(p, WALK.blocked);
   const n = (props || []).length;
   const cw = {
     prop_n: n, prop_x: new Uint8Array(n), prop_y: new Uint8Array(n), prop_fam: new Uint8Array(n), prop_hollow: new Uint8Array(n),
     start_n: (starts || []).length, start_x: Uint8Array.from((starts || []).map((s) => s[0])), start_y: Uint8Array.from((starts || []).map((s) => s[1])), sites: sites_new(),
   };
   (props || []).forEach(([fam, x, y, hollow], i) => { cw.prop_fam[i] = fam; cw.prop_x[i] = x; cw.prop_y[i] = y; cw.prop_hollow[i] = hollow || 0; });
-  return { lv: lv, cw: cw };
+  return { lv: lv, cw: cw, p: p };
 }
 const field = () => new Int16Array(PLACE_MAX_W * PLACE_MAX_H);
 const grass = (w, h) => Array.from({ length: h }, () => '.'.repeat(w));
@@ -194,13 +193,13 @@ test('reach: a start off the place is ignored, and the array is cleared first', 
 // -- sites_rim_refuses, sites_field ------------------------------------------------------------------------
 
 test('rim refuses: the rim bit of the direction a step takes from the tile left, up, down, left, right', () => {
-  const { lv } = make(grass(5, 5));
-  lv.grid.rimSteps[2 * 5 + 2] = (1 << DIR_UP) | (1 << DIR_RIGHT);
+  const { lv, p } = make(grass(5, 5));
+  p.rim[2 * 5 + 2] = (1 << DIR_UP) | (1 << DIR_RIGHT);
   assert.equal(sites_rim_refuses(lv, 2, 2, 2, 1), 1);
   assert.equal(sites_rim_refuses(lv, 2, 2, 3, 2), 1);
   assert.equal(sites_rim_refuses(lv, 2, 2, 2, 3), 0, 'down: no bit');
   assert.equal(sites_rim_refuses(lv, 2, 2, 1, 2), 0, 'left: no bit');
-  lv.grid.rimSteps[2 * 5 + 2] = (1 << DIR_DOWN) | (1 << DIR_LEFT);
+  p.rim[2 * 5 + 2] = (1 << DIR_DOWN) | (1 << DIR_LEFT);
   assert.equal(sites_rim_refuses(lv, 2, 2, 2, 3), 1);
   assert.equal(sites_rim_refuses(lv, 2, 2, 1, 2), 1);
 });
@@ -227,8 +226,8 @@ test('field: a tile off the place gives -1 everywhere, and a target on a rock st
 });
 
 test('field: a rim line is not crossed (it is read from the tile left toward the target) and a creature\'s tile in `shut` is closed', () => {
-  const { lv } = make(grass(5, 1));
-  lv.grid.rimSteps[2] = 1 << DIR_RIGHT;   // (2, 0) may not step right
+  const { lv, p } = make(grass(5, 1));
+  p.rim[2] = 1 << DIR_RIGHT;   // (2, 0) may not step right
   const d = field();
   sites_field(lv, 4, 0, null, d);
   assert.equal(d[3], 1);

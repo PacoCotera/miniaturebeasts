@@ -9,7 +9,7 @@ import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { game_new, game_set_out, game_set_phase, game_set_cell } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_fit, place_hand_level } from '../store/place-hand.test.mjs';
 import { level_fit_put, level_fit_of, level_feat_at } from '../state/level.mjs';
 import { fit_shut_sides, fit_enter, fit_added, fit_load } from './fit.mjs';
 
@@ -19,22 +19,27 @@ const CELL = 6 * MAP_W + 4;
 const blocked = Uint8Array.from([0, 1]);
 
 // The grid's own lists have bush b0 at 2,2, bush b1 at 5,5 and slab s0 at 3,6; the fit for the east side shut puts b0 at 1,4 and leaves no b1 (a find not placed): the ids after it move.
-const OWN = [{ kind: 'b', id: 'b0', x: 2, y: 2 }, { kind: 'b', id: 'b1', x: 5, y: 5 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'k', id: 'k0', ch: 0, x: 6, y: 1 }];
-const EAST = { feats: [{ kind: 'b', id: 'b0', x: 1, y: 4 }, { kind: 's', id: 's0', x: 3, y: 6, under: 'none' }, { kind: 'k', id: 'k0', ch: 0, x: 6, y: 2 }], findSlots: [{ x: 4, y: 4, kinds: ['fruit'] }], podSlots: [{ x: 1, y: 1 }], strikes: [] };
+const OWN = [{ kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_BUSH, id: 1, x: 5, y: 5 }, { kind: FEAT_SLAB, id: 0, x: 3, y: 6 }, { kind: FEAT_STONE, id: 0, x: 6, y: 1 }];
+const EAST = [{ kind: FEAT_BUSH, id: 0, x: 1, y: 4 }, { kind: FEAT_SLAB, id: 0, x: 3, y: 6 }, { kind: FEAT_STONE, id: 0, x: 6, y: 2 }];
 
-function make_grid(with_fits) {
-  const by = new Array(16).fill(0);
-  for (let s = 0; s < 16; s++) if (s & FIT_E) by[s] = 1;
-  return {
-    w: W, h: H, tiles: new Uint8Array(W * H), reach: new Uint8Array(W * H).fill(1), steep: new Uint8Array(W * H), press: new Uint8Array(W * H),
-    feats: OWN, findSlots: [], find_slots: [{ x: 7, y: 7, kinds: ['fruit'] }], pod_slots: [{ x: 0, y: 0 }], strikes: [], openings: [], name: 'meadow',
-    fits: with_fits ? { by: Uint8Array.from(by), list: [EAST] } : null,
-  };
+function make_place(with_fits) {
+  const p = place_hand(W, H);
+  for (const f of OWN) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  place_hand_find(p, 0, 7, 7, 0);
+  place_hand_pod(p, 0, 0, 0);
+  if (with_fits) {
+    const east = place_hand_fit(p);
+    for (const f of EAST) place_hand_piece(p, east, f.kind, f.id, f.x, f.y);
+    place_hand_find(p, east, 4, 4, 0);
+    place_hand_pod(p, east, 1, 1);
+    for (let s = 0; s < p.fit_by.length; s++) if (s & FIT_E) p.fit_by[s] = east;
+  }
+  return p;
 }
 
 // A world holding the place of CELL (and a neighbour cell for a second place), the game set out from `start` with `range`, the phase `phase`. `sides` are the manifest's codes N, S, W, E.
 function make_world(with_fits, sides, start, range, phase) {
-  const lv = level_make(make_grid(with_fits), blocked);
+  const lv = place_hand_level(make_place(with_fits), blocked);
   lv.cw = { ways: new Uint8Array(0), sides: Uint8Array.from(sides) };
   const w = world_new({});
   world_add(w, CELL, lv, 'meadow');

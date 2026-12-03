@@ -9,7 +9,7 @@ import { finds_confirm } from './finds.mjs';
 import { end_run } from './end.mjs';
 import { walk_arrive } from './walk.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
-import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, SP_LOIKA, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL } from '../data/hold.mjs';
+import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, SP_LOIKA, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL, FEAT_SLAB, UNDER_POD } from '../data/hold.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
@@ -17,7 +17,7 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase,
 import { podw_put, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
 const PIN = new URL('../../.scratch/refx/prototypes/exploration/src/logic/world.mjs', import.meta.url).pathname;
@@ -46,10 +46,9 @@ test('a sample\'s id is the reference\'s hash(seed, "sample", her id, habit)', {
 
 // A field of 8 x 8 with one slab that hides a pod, in the realm cell 211, and the game standing below it facing up.
 function slab_world() {
-  const tiles = new Uint8Array(64);
-  const grid = { w: 8, h: 8, tiles, rimSteps: new Uint8Array(64), reach: new Uint8Array(64).fill(1), steep: new Uint8Array(64), press: new Uint8Array(64), name: 'meadow',
-    feats: [{ id: 's0', kind: 's', x: 4, y: 4, under: 'pod' }] };
-  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(8, 8);
+  p.fit[0].feat_under[place_hand_piece(p, 0, FEAT_SLAB, 0, 4, 4)] = UNDER_POD;
+  const lv = place_hand_level(p, Uint8Array.from([0, 1]));
   const w = world_new({ seed: 1 });
   world_add(w, 211, lv, 'meadow');
   const g = game_new();

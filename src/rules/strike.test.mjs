@@ -7,7 +7,8 @@ import { dock_set_out } from '../state/dock.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { strike_stray_set, strike_ms_set, strike_ps_set, strike_pass_set, strike_hit_set } from '../state/strike.mjs';
 import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_place, strike_roll, strike_set_out } from './strike.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { weather_rain } from '../state/read-weather.mjs';
 import { EV_PLATE_LOST, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
@@ -18,12 +19,10 @@ import { game_act } from '../state/creature.mjs';
 const CELL = 5 * 16 + 5;   // column 5
 
 function field(feats = [], shelter = []) {
-  const grid = {
-    w: 24, h: 28, tiles: new Uint8Array(24 * 28), rimSteps: new Uint8Array(24 * 28), reach: new Uint8Array(24 * 28).fill(1),
-    steep: new Uint8Array(24 * 28), press: new Uint8Array(24 * 28), shelter: new Uint8Array(24 * 28), feats,
-  };
-  for (const i of shelter) grid.shelter[i] = 1;
-  return level_make(grid, Uint8Array.from([0, 1]));
+  const p = place_hand(24, 28);
+  for (const f of feats) p.fit[0].feat_ch[place_hand_piece(p, 0, f.kind, f.id, f.x, f.y)] = f.ch;
+  for (const i of shelter) p.shelter[i] = 1;
+  return place_hand_level(p, Uint8Array.from([0, 1]));
 }
 
 // A game on the map cell CELL with three plates and the band's peak over column 5 (its centre at 5.5: west edge 4).
@@ -211,7 +210,7 @@ test('the stray roll needs the warned pass, no stray waiting, plates, the level,
 
 test('a place\'s warned strike charges its stone once (max of its charge, 3 at the peak, else 2), lifts 3 x 3, marks the cell', () => {
   const g = stormy();
-  const lv = field([{ id: 'k1', kind: 'k', x: 12, y: 10, ch: 0 }, { id: 'k2', kind: 'k', x: 14, y: 10, ch: 3 }]);
+  const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }, { kind: FEAT_STONE, id: 2, x: 14, y: 10, ch: 3 }]);
   acts(g, 30);
   strike_ps_set(g.strike, CELL, 12, 10, g.acts, 1);
   const was = game_seen_at(g, 11, 9);
@@ -234,7 +233,7 @@ test('a place\'s warned strike charges its stone once (max of its charge, 3 at t
 
 test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an open tile 2 to 5 away, for the next action', () => {
   const g = stormy();
-  const lv = field([{ id: 'k1', kind: 'k', x: 12, y: 10, ch: 0 }]);
+  const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }]);
   let stone = 0;
   let tile = 0;
   for (let n = 0; n < 300; n++) {
@@ -278,7 +277,7 @@ test('a place\'s warned strike is dropped when it no longer rains, and none is d
 
 test('a strike aimed in another place waits there: it does not land here and is kept', () => {
   const g = stormy();
-  const lv = field([{ id: 'k1', kind: 'k', x: 12, y: 10, ch: 0 }]);
+  const lv = field([{ kind: FEAT_STONE, id: 1, x: 12, y: 10, ch: 0 }]);
   acts(g, 30);
   strike_ps_set(g.strike, CELL + 1, 12, 10, g.acts, 1);
   strike_land_place(g, lv);

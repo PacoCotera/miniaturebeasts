@@ -9,7 +9,8 @@ import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_open, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { PLACE_SIDE_W } from '../data/place-file.mjs';
 import { level_walks } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import {
@@ -18,7 +19,7 @@ import {
 import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_LEFT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
-import { DIR_LEFT } from '../data/walk.mjs';
+import { DIR_LEFT, FEAT_BUSH } from '../data/walk.mjs';
 
 function made(seed) {
   const built = set_build(set_files(seed));
@@ -136,11 +137,10 @@ const H = 8;
 const CELL = 5 * 16 + 5;
 const blocked = Uint8Array.from([0, 1]);
 function make_world(cell, ways, feats, range) {
-  const grid = {
-    w: W, h: H, tiles: new Uint8Array(W * H), rimSteps: new Uint8Array(W * H), reach: new Uint8Array(W * H).fill(1), steep: new Uint8Array(W * H), press: new Uint8Array(W * H),
-    feats: feats || [], openings: [{ side: 'W', from: 1, to: 8 }], name: 'meadow',
-  };
-  const lv = level_make(grid, blocked);
+  const p = place_hand(W, H);
+  place_hand_open(p, PLACE_SIDE_W, 1, 8);
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  const lv = place_hand_level(p, blocked);
   lv.cw = { ways: Uint8Array.from([ways]) };
   const w = world_new({});
   world_add(w, cell, lv, 'meadow');
@@ -181,7 +181,7 @@ test('land: a pawn on a tile that is not reached goes to a reached one; a tie go
 });
 
 test('land: the tile moved to holds nothing: a bush there is passed over', () => {
-  const { g, w } = make_world(CELL, 0, [{ id: 'b0', kind: 'b', x: 2, y: 3 }], 1);
+  const { g, w } = make_world(CELL, 0, [{ kind: FEAT_BUSH, id: 0, x: 2, y: 3 }], 1);
   stand(g, 0, 3);
   resume_land(g, w);
   assert.deepEqual([g.x, g.y], [2, 2]);

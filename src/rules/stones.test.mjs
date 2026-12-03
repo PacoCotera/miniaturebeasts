@@ -11,21 +11,23 @@ import { game_new, game_here, game_seen_lift } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { piece_set_wt, piece_set_ws, piece_warm_add } from '../state/pieces.mjs';
 import { left_new } from './left.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 
 // A place of 9 x 9 with a stone made with charge 2 (slot 0, at 3,3), a plain one (slot 1, at 5,3) and a tall tree-masked tile at 7,7; he stands in cell 5.
 function field(stones) {
-  const press = new Uint8Array(81);
-  press[7 * 9 + 7] = 2;
-  const tiles = new Uint8Array(81);
-  tiles[7 * 9 + 6] = 7;     // a rock that blocks
-  const feats = stones || [{ kind: 'k', id: 'k0', x: 3, y: 3, ch: 2 }, { kind: 'k', id: 'k1', x: 5, y: 3 }];
-  const grid = { w: 9, h: 9, tiles, rimSteps: new Uint8Array(81), reach: new Uint8Array(81).fill(1), steep: new Uint8Array(81), press, feats };
+  const p = place_hand(9, 9);
+  p.press[7 * 9 + 7] = 2;
+  p.tiles[7 * 9 + 6] = 7;     // a rock that blocks
+  for (const f of stones || [{ kind: FEAT_STONE, id: 0, x: 3, y: 3, ch: 2 }, { kind: FEAT_STONE, id: 1, x: 5, y: 3 }]) {
+    const s = place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+    if (f.ch !== undefined) p.fit[0].feat_ch[s] = f.ch;
+  }
   const g = game_new();
   g.slot = 5;
   g.x = 1;
   g.y = 3;
-  return { g, lv: level_make(grid, Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 1])) };
+  return { g, lv: place_hand_level(p, Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 1])) };
 }
 
 test('a storm stone is the charge it has; a plain one is nothing until the sun warms it, and warm it is 1', () => {
@@ -82,7 +84,7 @@ test('a warm stone gives 1 and no charge is kept', () => {
 });
 
 test('Face the stone: the nearest seen charged stone while he carries no Energy; the first of a tie', () => {
-  const { g, lv } = field([{ kind: 'k', id: 'k0', x: 3, y: 3, ch: 2 }, { kind: 'k', id: 'k1', x: 5, y: 3, ch: 3 }, { kind: 'k', id: 'k2', x: 7, y: 5, ch: 2 }]);
+  const { g, lv } = field([{ kind: FEAT_STONE, id: 0, x: 3, y: 3, ch: 2 }, { kind: FEAT_STONE, id: 1, x: 5, y: 3, ch: 3 }, { kind: FEAT_STONE, id: 2, x: 7, y: 5, ch: 2 }]);
   const out = left_new();
   assert.equal(stones_near(g, lv, out), 0);   // nothing is seen yet: the veil's tiles are under it unless no Call could reach them
   for (let i = 0; i < 3; i++) for (const [x, y] of [[3, 3], [5, 3], [7, 5]]) game_seen_lift(g, x, y);
@@ -127,7 +129,7 @@ test('what fruit can be pressed on: a stone, a rock by the press mask, a tree by
 });
 
 test('the ring of a warm stone within 3 tiles, seen, is seen at the end of an action; a far one, a storm one and a cold one are not', () => {
-  const { g, lv } = field([{ kind: 'k', id: 'k0', x: 3, y: 3 }, { kind: 'k', id: 'k1', x: 8, y: 3 }, { kind: 'k', id: 'k2', x: 2, y: 2, ch: 2 }, { kind: 'k', id: 'k3', x: 2, y: 4 }]);
+  const { g, lv } = field([{ kind: FEAT_STONE, id: 0, x: 3, y: 3 }, { kind: FEAT_STONE, id: 1, x: 8, y: 3 }, { kind: FEAT_STONE, id: 2, x: 2, y: 2, ch: 2 }, { kind: FEAT_STONE, id: 3, x: 2, y: 4 }]);
   const p = game_here(g).piece;
   g.trip.turn = 4;
   for (const id of [0, 1, 2]) piece_warm_add(p, id);   // the cold one (k3) is not listed

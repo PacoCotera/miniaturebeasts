@@ -8,7 +8,7 @@ import {
 } from './seen.mjs';
 import { walk_press } from './walk.mjs';
 import { game_new, game_set_cell, game_here, game_cell_lift } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
+import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { CALL_R, EDGE_M, EXPLORED_PERCENT } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 
@@ -19,12 +19,10 @@ const blocked = Uint8Array.from([0, 1]);
 function place(rows, raised) {
   const h = rows.length;
   const w = rows[0].length;
-  const tiles = new Uint8Array(w * h);
-  rows.forEach((r, y) => { for (let x = 0; x < w; x++) tiles[y * w + x] = r[x] === '#' ? 1 : 0; });
-  const grid = { w: w, h: h, tiles: tiles, rimSteps: new Uint8Array(w * h), reach: new Uint8Array(w * h).fill(1), steep: new Uint8Array(w * h), press: new Uint8Array(w * h), feats: [], name: 'meadow' };
-  grid.raised = new Uint8Array(w * h);
-  if (raised) for (const [x, y] of raised) grid.raised[y * w + x] = 1;
-  const lv = level_make(grid, blocked);
+  const p = place_hand(w, h);
+  rows.forEach((r, y) => { for (let x = 0; x < w; x++) p.tiles[y * w + x] = r[x] === '#' ? 1 : 0; });
+  if (raised) for (const [x, y] of raised) p.raised[y * w + x] = 1;
+  const lv = place_hand_level(p, blocked);
   const g = game_new();
   game_set_cell(g, 40, 40);   // slot 40: its own place record
   return { g: g, lv: lv };
@@ -316,5 +314,7 @@ test('line lift: one tile for the same two ends, both ends lifted, and a tile al
   assert.equal(seen_line_lift(g, 3, 4, 3, 4), 1);
   assert.equal(seen_line_lift(g, 3, 4, 3, 4), 0);
   assert.equal(seen_line_lift(g, 3, 4, 6, 4), 3, 'x 4 to 6 are new');
-  assert.equal(seen_is_seen_in(g, g.slot, level_make({ w: 10, h: 10, tiles: new Uint8Array(100), rimSteps: new Uint8Array(100), reach: new Uint8Array(100), steep: new Uint8Array(100), press: new Uint8Array(100), feats: [] }, blocked), 6, 4), 1);
+  const unreached = place_hand(10, 10);
+  unreached.reach.fill(0);
+  assert.equal(seen_is_seen_in(g, g.slot, place_hand_level(unreached, blocked), 6, 4), 1);
 });

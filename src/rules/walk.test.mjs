@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { walk_check, walk_press, walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_here, game_set_facing } from '../state/game.mjs';
-import { level_make } from '../store/level.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
+import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
 import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER } from '../data/codes.mjs';
 import { idle_check, idle_confirm } from './idle.mjs';
 import { CHECK_TEXT, MSG_TEXT } from '../ui/line-table.mjs';
@@ -12,12 +12,12 @@ import { CHECK_TEXT, MSG_TEXT } from '../ui/line-table.mjs';
 // 3 x 3 tiles, kinds 0 (open) and 1 (blocks); the middle tile blocks; the top-left tile refuses a step up (a rim line on the place's edge); the left-middle tile refuses a step right.
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, 1]);   // kind 1 blocks; kind 5 is water (T_WATER)
 export function level_small(feats) {
-  const tiles = Uint8Array.from([0, 0, 0, 0, 1, 0, 0, 0, 0]);
-  const rimSteps = new Uint8Array(9);
-  rimSteps[0] = 1 << DIR_UP;
-  rimSteps[3] = 1 << DIR_RIGHT;
-  const grid = { w: 3, h: 3, tiles, rimSteps, reach: new Uint8Array(9).fill(1), steep: new Uint8Array(9), press: new Uint8Array(9), feats: feats || [] };
-  return level_make(grid, blocked);
+  const p = place_hand(3, 3);
+  p.tiles.set([0, 0, 0, 0, 1, 0, 0, 0, 0]);
+  p.rim[0] = 1 << DIR_UP;
+  p.rim[3] = 1 << DIR_RIGHT;
+  for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
+  return place_hand_level(p, blocked);
 }
 
 test('an open step moves the pawn, turns it and says so', () => {
@@ -74,7 +74,7 @@ test('a direction that is no direction changes nothing', () => {
 });
 
 test('a bush blocks the step, and says so: "In the way" when seen, the veil line when not', () => {
-  const lv = level_small([{ id: 'b0', kind: 'b', x: 2, y: 0 }]);
+  const lv = level_small([{ kind: FEAT_BUSH, id: 0, x: 2, y: 0 }]);
   const g = game_new();
   game_set_pos(g, 1, 0);
   assert.equal(walk_check(lv, 1, 0, DIR_RIGHT), WHY_BLOCKED);
@@ -91,12 +91,11 @@ test('a bush blocks the step, and says so: "In the way" when seen, the veil line
 
 // A level with mud (19), scree (20) and an earth bank (21) in the top row, all of which block until a partner crosses them (the reference's T_BLOCK holds them).
 function level_soft() {
-  const tiles = new Uint8Array(9);
-  tiles[0] = 19; tiles[1] = 20; tiles[2] = 21;
-  const grid = { w: 3, h: 3, tiles, rimSteps: new Uint8Array(9), reach: new Uint8Array(9).fill(1), steep: new Uint8Array(9), press: new Uint8Array(9), feats: [] };
+  const p = place_hand(3, 3);
+  p.tiles[0] = 19; p.tiles[1] = 20; p.tiles[2] = 21;
   const block = new Uint8Array(22);
   block[19] = 1; block[20] = 1; block[21] = 1;
-  const lv = level_make(grid, block);
+  const lv = place_hand_level(p, block);
   lv.veilable.fill(0);
   return lv;
 }
