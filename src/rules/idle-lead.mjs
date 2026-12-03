@@ -1,6 +1,7 @@
-// The Call's lead (the reference's leadWay, index.html f901589): after a Call here, with nothing to take in sight in this place, the check button points on, toward the nearest thing to take seen in a place
-// already walked in this reach, else toward the nearest side of this place that leads on to a cell of the reach not walked yet. A pure read: it answers a way (a WAY_ code, 0 for none) and writes nothing.
-// A buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
+// The Call's lead (the reference's leadWay, index.html f901589): after a Call here, with nothing to take in sight in this place, the check
+// button points on, toward the nearest thing to take seen in a place already walked in this reach, else toward the nearest side of this
+// place that leads on to a cell of the reach not walked yet. A pure read: it answers a way (a WAY_ code, 0 for none) and writes nothing. A
+// buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
@@ -12,13 +13,15 @@ import { idle_way_of } from './idle-way.mjs';
 import { beat_way } from './idle-beat.mjs';
 import { game_set_lead } from '../state/lead.mjs';
 
-// How many finds of the reference's FINDS list lie in sight in the place of `cell`: the pods on a lifted tile with ground to reach it, and what a pushed slab left on its old tile.
+// How many finds of the reference's FINDS list lie in sight in the place of `cell`: the pods on a lifted tile with ground to reach it, and
+// what a pushed slab left on its old tile.
 function lead_finds(g, w, cell) {
   const lv = w.lv[cell];
   const pl = game_place(g, cell);
   let n = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (pl.pod.hid[i] === 0 && seen_is_seen_in(g, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i])) n += 1;
+    if (pl.pod.hid[i] === 0 && seen_is_seen_in(g, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i]))
+      n += 1;
   }
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_SLAB || pl.slab.left[s] <= 0) continue;
@@ -33,7 +36,8 @@ function reach_has(w, start, cell) {
   return 0;
 }
 
-// The nearest thing to take in a place of the reach he has walked in: the way to its cell, or 0. The first of the nearest in the reach's order wins a tie (the reference keeps the earlier).
+// The nearest thing to take in a place of the reach he has walked in: the way to its cell, or 0. The first of the nearest in the reach's
+// order wins a tie (the reference keeps the earlier).
 function lead_take(g, w, start) {
   let best = -1;
   let best_d = 0;
@@ -60,8 +64,9 @@ function side_way(side) {
   return side === 'W' ? WAY_W : WAY_E;
 }
 
-// The nearest side of this place that leads on to a cell of the reach not walked yet. An opening's distance is how far its middle lies along the side from where he stands plus how far he is from the side
-// (kept doubled: the middle may be half a tile). The first opening of the nearest wins a tie.
+// The nearest side of this place that leads on to a cell of the reach not walked yet. An opening's distance is how far its middle lies
+// along the side from where he stands plus how far he is from the side (kept doubled: the middle may be half a tile). The first opening of
+// the nearest wins a tie.
 function lead_out(g, w, lv, start) {
   const grid = lv.grid;
   let way = 0;
@@ -85,14 +90,16 @@ function lead_pods(g, w) {
   return n;
 }
 
-// The lead from where he stands, as a way (WAY_ code), or 0 for none. w is the places he may walk to (null: the one place alone, no lead). The first lead made after a Call is kept for the place and the Call
-// while the pods lying and carried stay as they were, wherever he walks in the place meanwhile: it points where it did when it was made.
+// The lead from where he stands, as a way (WAY_ code), or 0 for none. w is the places he may walk to (null: the one place alone, no lead).
+// The first lead made after a Call is kept for the place and the Call while the pods lying and carried stay as they were, wherever he walks
+// in the place meanwhile: it points where it did when it was made.
 export function idle_lead(g, w, lv) {
   if (w === null || g.start_cell < 0 || game_here(g).calls === 0) return 0;
   const start = realm_start_index(w.realm, g.start_cell);
   if (start < 0 || lead_finds(g, w, g.cell) > 0) return 0;
   const pods = lead_pods(g, w);
-  if (g.lead_way !== 0 && g.lead_cell === g.cell && g.lead_calls === g.calls && g.lead_pods === pods && g.lead_held === g.hold.pod_n) return g.lead_way;
+  if (g.lead_way !== 0 && g.lead_cell === g.cell && g.lead_calls === g.calls && g.lead_pods === pods && g.lead_held === g.hold.pod_n)
+    return g.lead_way;
   const beat = beat_way(g, w);   // a buried pod's beat leads before anything else (the reference's leadWay puts it first)
   const take = beat !== 0 ? beat : lead_take(g, w, start);
   const way = take !== 0 ? take : lead_out(g, w, lv, start);

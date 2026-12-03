@@ -1,5 +1,6 @@
-// What stands on the tile the explorer faces, in the order the reference's occupant() looks: a slab or a bush, then a pod, then the old tile of a slab that left something, then a fruit on the ground.
-// A pure read: it fills a small record the caller owns (kind, the place in the list, the tile) and writes nothing.
+// What stands on the tile the explorer faces, in the order the reference's occupant() looks: a slab or a bush, then a pod, then the old
+// tile of a slab that left something, then a fruit on the ground. A pure read: it fills a small record the caller owns (kind, the place in
+// the list, the tile) and writes nothing.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
@@ -48,7 +49,8 @@ export function front_at(g, lv, x, y, out) {
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
   slot = slabs_at(g, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB; out.slot = slot; return; }
-  slot = level_piece_at(lv, x, y, 1);   // a stone, a cup or a mark, the reference's set pieces: after the bushes and slabs of its feats, before a pod
+  // a stone, a cup or a mark, the reference's set pieces: after the bushes and slabs of its feats, before a pod
+  slot = level_piece_at(lv, x, y, 1);
   if (slot >= 0 && lv.feat_kind[slot] !== FEAT_CAVE) { out.kind = piece_front(lv.feat_kind[slot]); out.slot = slot; return; }
   front_last(g, lv, x, y, out);
 }

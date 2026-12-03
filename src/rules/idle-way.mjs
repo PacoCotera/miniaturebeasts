@@ -36,7 +36,8 @@ export function idle_way_vy(way) {
   return WAY_VY[way];
 }
 
-// The facing that turns him toward the tile (tx, ty) from (x, y) (the reference's faceDirOf): the longer axis wins, the row on a tie; -1 on his own tile.
+// The facing that turns him toward the tile (tx, ty) from (x, y) (the reference's faceDirOf): the longer axis wins, the row on a tie; -1 on
+// his own tile.
 export function idle_face_of(x, y, tx, ty) {
   const dx = tx - x;
   const dy = ty - y;

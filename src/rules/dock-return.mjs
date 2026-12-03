@@ -1,6 +1,8 @@
-// The pods the Station gives back to the wild (step 9g): the reference's syncStation `returned` rows and the place's ensureLive, in whole numbers. A returned pod is taken in at a dock between expeditions, each once by
-// its number, and waits in the dock's own list (state/dock.mjs pend_*) with the cell it goes back to; the first time he comes into that place it is buried 3 to 6 tiles from where he came in, so the first Call can find
-// it (the reference's x -1 pod and findSlotFor / freeSpot). Writes only through state/; events out: EV_POD_RETURNED (a = the cell).
+// The pods the Station gives back to the wild (step 9g): the reference's syncStation `returned` rows and the place's ensureLive, in whole
+// numbers. A returned pod is taken in at a dock between expeditions, each once by its number, and waits in the dock's own list
+// (state/dock.mjs pend_*) with the cell it goes back to; the first time he comes into that place it is buried 3 to 6 tiles from where he
+// came in, so the first Call can find it (the reference's x -1 pod and findSlotFor / freeSpot). Writes only through state/; events out:
+// EV_POD_RETURNED (a = the cell).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { EV_POD_RETURNED } from '../data/codes.mjs';
 import { RET_MAX } from '../data/dock.mjs';
@@ -11,7 +13,9 @@ import { dock_pend_put, dock_set_ret_seen, dock_pend_remove } from '../state/doc
 import { podw_put, podw_set_id, podw_set_buried } from '../state/hold.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
 import { cheb } from './cheb.mjs';
-import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
+import {
+  stand_on, stand_ground, STAND_PIECE, STAND_LOIKA_OUT, STAND_PAWN, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT
+} from './stand.mjs';
 
 const NEAR_MIN = 3;   // a buried pod lies this far from where he came in at least, and
 const NEAR_MAX = 6;   // this far at most (Chebyshev tiles)
@@ -43,7 +47,9 @@ export function dock_take_returned(g, inn) {
 // Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab left, and not where he stands.
 function tile_free(g, lv, x, y) {
   if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.w + x]) return 0;
-  return stand_on(g, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ? 0 : 1;
+  return stand_on(g, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?
+    0 :
+    1;
 }
 
 function dist2(x, y, ex, ey) {
@@ -63,7 +69,8 @@ function slot_spot(g, lv, ex, ey) {
   return best < 0 ? -1 : slots[best].y * 256 + slots[best].x;
 }
 
-// A free tile 3 to 6 from where he came in, drawn from the realm's seed by the pod's number and place (the reference draws its own random stream: the tile may differ, never the rule), else the nearest free tile, or -1.
+// A free tile 3 to 6 from where he came in, drawn from the realm's seed by the pod's number and place (the reference draws its own random
+// stream: the tile may differ, never the rule), else the nearest free tile, or -1.
 function ring_spot(g, lv, ex, ey, ret) {
   const grid = lv.grid;
   const found = { n: 0, near: -1, near_d: 0 };
@@ -84,8 +91,9 @@ function ring_note(found, free, x, y, ex, ey) {
   if (found.near < 0 || d < found.near_d) { found.near = y * 256 + x; found.near_d = d; }
 }
 
-// He has come into the place of g.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile 3 to 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or
-// no free tile) is dropped, as the reference's "had no room in this place". Returns how many were buried.
+// He has come into the place of g.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile 3 to
+// 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or no free tile) is dropped, as the reference's "had no room in this
+// place". Returns how many were buried.
 export function dock_pods_place(g, lv, ex, ey) {
   const d = g.dock;
   const p = game_here(g).pod;

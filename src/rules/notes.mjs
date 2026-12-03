@@ -1,6 +1,7 @@
-// The message box's notes, as the reference's fxMsg and composeMsg keep them: a press makes notes (its own, the day's), the box shows the loudest one, and the others wait for the next press, and the one after,
-// then are dropped. A note that says the same as the one shown is dropped. The fruit's line is a sign: it is said once ever, stands alone, and gives way to a louder note without being spent.
-// Writes only through state/. press_action calls notes_begin before the rule and notes_end after it.
+// The message box's notes, as the reference's fxMsg and composeMsg keep them: a press makes notes (its own, the day's), the box shows the
+// loudest one, and the others wait for the next press, and the one after, then are dropped. A note that says the same as the one shown is
+// dropped. The fruit's line is a sign: it is said once ever, stands alone, and gives way to a louder note without being spent. Writes only
+// through state/. press_action calls notes_begin before the rule and notes_end after it.
 import { MSG_NONE, MSG_TOOK_FRUIT } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_HOLD_PRESSES } from '../data/day.mjs';
 import {
@@ -30,7 +31,8 @@ function notes_order(g, order) {
   }
 }
 
-// The priority of the loudest note the press made (0 when it made none): the box shows that one. Read after notes_end, while the notes of the press are still in the list.
+// The priority of the loudest note the press made (0 when it made none): the box shows that one. Read after notes_end, while the notes of
+// the press are still in the list.
 export function notes_loudest(g) {
   let loudest = 0;
   for (let i = 0; i < g.note_n; i++) if (g.note_pri[i] > loudest) loudest = g.note_pri[i];
@@ -43,7 +45,8 @@ function notes_same(g, i, kind, a, b) {
 
 const order = new Uint8Array(16);
 
-// The press made its own note (the rule left it in the message fields) and the day its notes: choose the one the box shows and keep what waits.
+// The press made its own note (the rule left it in the message fields) and the day its notes: choose the one the box shows and
+// keep what waits.
 export function notes_end(g) {
   const own_kind = g.msg_kind;
   const own_a = g.msg_a;
@@ -56,7 +59,8 @@ export function notes_end(g) {
     game_set_msg(g, own_kind, own_a, own_b);
     once_spend(g.once, ONCE_FRUIT);   // spent as settleOnce does (:841-842): the sign's flag, then the Probe tile it shows
     once_spend(g.once, ONCE_MET + TILE_FRUIT);
-    for (let k = 0; k < g.note_n; k++) game_held_set(g, g.note_kind[order[k]], g.note_a[order[k]], g.note_b[order[k]], g.note_pri[order[k]], g.note_age[order[k]]);
+    for (let k = 0; k < g.note_n; k++)
+      game_held_set(g, g.note_kind[order[k]], g.note_a[order[k]], g.note_b[order[k]], g.note_pri[order[k]], g.note_age[order[k]]);
     return;
   }
   game_set_msg(g, MSG_NONE, 0, 0);

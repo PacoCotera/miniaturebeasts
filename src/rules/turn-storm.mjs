@@ -13,7 +13,8 @@ import { held_slot, stones_fit_range } from './stones-warm.mjs';
 const ORDER = new Int16Array(MAP_CELLS);   // the cells to visit, in order
 const RANGE = { from: 0, to: 0 };
 
-// The cells of this turn in the reference's order; returns how many. g.weather.marks holds every marked cell; kept lists those an earlier end kept, in their order.
+// The cells of this turn in the reference's order; returns how many. g.weather.marks holds every marked cell; kept lists those an earlier
+// end kept, in their order.
 function storm_order(w) {
   let n = 0;
   for (let i = 0; i < w.kept_n; i++) ORDER[n++] = w.kept[i];

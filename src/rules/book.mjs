@@ -1,5 +1,6 @@
-// What the walk writes in the Log (the reference's bookEv): a row at the moment a thing happens, with the day, the world turn, the part of day, the place and where it lies from the flag (bookFrom). The rewrite
-// has one thing to write so far, a Loika met and named ("Met her. She is Mallow now."). Writes only through state/.
+// What the walk writes in the Log (the reference's bookEv): a row at the moment a thing happens, with the day, the world turn, the part of
+// day, the place and where it lies from the flag (bookFrom). The rewrite has one thing to write so far, a Loika met and named ("Met her.
+// She is Mallow now."). Writes only through state/.
 import { BOOK_MET } from '../data/log.mjs';
 import { book_add } from '../state/book.mjs';
 import { day_part } from '../state/read-day.mjs';

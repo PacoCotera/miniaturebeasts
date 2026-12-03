@@ -20,7 +20,8 @@ const KINDS_OUTCROP = bit(SITE_OUTCROP);
 const KINDS_BED = bit(SITE_GROVE) | bit(SITE_SWEEP);
 const KINDS_REAL = bit(SITE_REED) | bit(SITE_SHORE) | bit(SITE_SWEEP) | bit(SITE_GROVE) | bit(SITE_OUTCROP);
 
-// Scratch lists, fixed in size as C statics would be: a list is made, used and left behind within one call, and a count says how much of it is meant.
+// Scratch lists, fixed in size as C statics would be: a list is made, used and left behind within one call, and a count says how much of
+// it is meant.
 const ORDER_LIST = new Int16Array(SITE_MAX);   // farthest_of
 const ROOM_LIST = new Int16Array(SITE_MAX);   // room_slot
 const BED_STRICT = new Int16Array(SITE_MAX);   // bed_pick
@@ -41,7 +42,8 @@ const NIGHT_USED = new Int16Array(SLOT_N);
 const NIGHT_APART = new Int16Array(SLOT_N);
 const NIGHT_HOLLOW = new Int16Array(SITE_MAX);
 
-// A night's pick is tagged with a prefix, the night's number and a word ('n' + night + 'water'), written as character codes into one fixed buffer.
+// A night's pick is tagged with a prefix, the night's number and a word ('n' + night + 'water'), written as character codes into
+// one fixed buffer.
 const TAG_MAX = 24;
 const TAG = new Uint8Array(TAG_MAX);
 function tag_make(prefix, night, word) {
@@ -135,7 +137,8 @@ function dist2(sites, s, from) {
   return dx * dx + dy * dy;
 }
 
-// farthest: a restless one takes the far ones, a homebody the near ones: the list ordered by squared distance from `from` (then the site's own number), the first half (rounded up) picked from.
+// farthest: a restless one takes the far ones, a homebody the near ones: the list ordered by squared distance from `from` (then the site's
+// own number), the first half (rounded up) picked from.
 function farthest_of(sites, list, n, from, restless, seed, id, tag) {
   if (n === 0) return NO_SITE;
   const order = ORDER_LIST;
@@ -315,8 +318,8 @@ export function haunts_slot(d, rt_part) {
   return haunts_is_late(d) ? ROUTINE_LATE[rt_part] : ROUTINE_EARLY[rt_part];
 }
 
-// The stand tile of a haunt: the site's own tile if free, else the nearest of the ring round it. free(ctx, x, y) says whether a tile can be stood on and is unoccupied.
-// Returns the tile as y * TILE_KEY + x, or -1.
+// The stand tile of a haunt: the site's own tile if free, else the nearest of the ring round it. free(ctx, x, y) says whether a tile can be
+// stood on and is unoccupied. Returns the tile as y * TILE_KEY + x, or -1.
 export function haunts_stand(sites, s, free, ctx) {
   if (s === NO_SITE) return -1;
   const sx = sites.x[s];

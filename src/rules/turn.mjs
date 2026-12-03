@@ -1,7 +1,9 @@
-// The world turn at the day's end (the reference's nightPasses and worldTurn, as far as the places held here reach): the light is spent, the night passes, a new day starts at dawn where the explorer stands.
-// Every picked bush bears again; nobody is fed in the new day; a pod of a Loika's on the ground opens (rules/night.mjs) and her day goes on; "Night passed" and the turn's line are the notes of the press.
-// One scheme turns a place (turn_place): the place he stands in is turned when the night passes, and a place that was left behind is turned when he comes back to it, if its stamp (g.place[slot].turned)
-// is behind the days that have passed. Writes only through state/. The turn's own stream (rules/turn-stream.mjs) roams the realm's creatures and takes the storm's marks. Not here: a bloom, young arriving, a missing
+// The world turn at the day's end (the reference's nightPasses and worldTurn, as far as the places held here reach): the light is spent,
+// the night passes, a new day starts at dawn where the explorer stands. Every picked bush bears again; nobody is fed in the new day; a pod
+// of a Loika's on the ground opens (rules/night.mjs) and her day goes on; "Night passed" and the turn's line are the notes of the press.
+// One scheme turns a place (turn_place): the place he stands in is turned when the night passes, and a place that was left behind is turned
+// when he comes back to it, if its stamp (g.place[slot].turned) is behind the days that have passed. Writes only through state/. The turn's
+// own stream (rules/turn-stream.mjs) roams the realm's creatures and takes the storm's marks. Not here: a bloom, young arriving, a missing
 // kind's herd and the lines they make (docs/differences.md); the draws they make come after the marks' and move nothing the rewrite holds.
 import { PART_DAWN, NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { EV_DAY_TURNED, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_QUIET } from '../data/codes.mjs';
@@ -16,7 +18,8 @@ import { weather_marks_clear } from '../state/weather.mjs';
 import { cups_turn } from './cups.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
 
-// The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with the line where she woke off her bed). Returns how many of its bushes were bare.
+// The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with
+// the line where she woke off her bed). Returns how many of its bushes were bare.
 export function turn_place(g, lv, slot, say) {
   const bare = game_place(g, slot).bare;
   let borne = 0;
@@ -29,7 +32,8 @@ export function turn_place(g, lv, slot, say) {
   return borne;
 }
 
-// He comes into a place: if nights have passed since it was turned, it is turned now, without a line (it was said, or not, at the first light that had gone by).
+// He comes into a place: if nights have passed since it was turned, it is turned now, without a line (it was said, or not, at the first
+// light that had gone by).
 export function turn_arrive(g, lv, slot) {
   if (game_place(g, slot).turned < g.days) turn_place(g, lv, slot, 0);
 }
@@ -46,24 +50,29 @@ function turn_borne(g) {
   return borne;
 }
 
-// The cells the flashes marked, and those the day kept, are spent in the turn (the reference's `ex.stormCells = {}` in nightPasses and the day's pending list made new). The places that read them before they
-// go: the turn's stream (the stones' charge) and the cups, ahead of this call.
+// The cells the flashes marked, and those the day kept, are spent in the turn (the reference's `ex.stormCells = {}` in nightPasses and
+// the day's pending list made new). The places that read them before they go: the turn's stream (the stones' charge) and the cups, ahead
+// of this call.
 function turn_marks_spent(g) {
   weather_marks_clear(g.weather);
 }
 
-// The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then the turn's line.
+// The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then
+// the turn's line.
 export function turn_pass(g, lv) {
   game_last_in_take(g);   // the places entered so far are the last expedition's for the turn's draws (nightPasses :1848)
   const borne = turn_borne(g);
-  turn_stream_run(g);   // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the marks are still on the record
+  // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the marks are still
+  // on the record
+  turn_stream_run(g);
   cups_turn(g, lv);     // the cups of the marked place he stands in fill (no draw)
   turn_marks_spent(g);
   game_day_turn(g);
   night_fed_clear(g.night);
   turn_place(g, lv, g.slot, 1);
   game_note_add(g, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
-  if (borne > 0) game_note_add(g, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);   // the turn's line: the world turn says what changed, or that nothing did
+  // the turn's line: the world turn says what changed, or that nothing did
+  if (borne > 0) game_note_add(g, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);
   else game_note_add(g, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);
   game_emit(g, EV_DAY_TURNED, g.days, 0);
 }

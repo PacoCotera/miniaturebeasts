@@ -1,9 +1,13 @@
-// What the peek marks in the place in play (the reference's drawLookAround: leftItemsAll kept to pods, slabs and fruit, sorted by row): each thing still to take that is in sight, as its mark and its tile.
-// A pod lying where it can be reached, a bush that shows fruit. (A slab's leftovers are listed by the reference too, but its mark is an empty slot: nothing is drawn.) Writes nothing in the game; the record is the caller's.
+// What the peek marks in the place in play (the reference's drawLookAround: leftItemsAll kept to pods, slabs and fruit, sorted by row):
+// each thing still to take that is in sight, as its mark and its tile. A pod lying where it can be reached, a bush that shows fruit. (A
+// slab's leftovers are listed by the reference too, but its mark is an empty slot: nothing is drawn.) Writes nothing in the game; the
+// record is the caller's.
 import { FEAT_MAX, FEAT_BUSH } from '../data/walk.mjs';
 import { WORLD_POD_MAX, GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
-import { LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_WARM, LOOK_MARK_DEW, LOOK_MARK_TUFT, LOOK_MARK_STRIKE } from '../data/look.mjs';
+import {
+  LOOK_MARK_POD, LOOK_MARK_FRUIT, LOOK_MARK_CHARGE, LOOK_MARK_WARM, LOOK_MARK_DEW, LOOK_MARK_TUFT, LOOK_MARK_STRIKE
+} from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full } from '../state/read-pieces.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -32,8 +36,8 @@ function peek_add(out, mark, x, y) {
   out.n += 1;
 }
 
-// Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's `see` of
-// leftItemsAll).
+// Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's
+// `see` of leftItemsAll).
 function peek_sees(g, lv, x, y) {
   return seen_is_seen(g, lv, x, y) === 1 && finds_reachable_near(lv, x, y) === 1;
 }
@@ -49,7 +53,8 @@ function piece_mark(g, lv, s) {
     return stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
   }
   if (k === FEAT_CUP) return cup_full(lv, p, s) ? LOOK_MARK_DEW : LOOK_MARK_NONE;
-  if (k === FEAT_MARK) return marks_check_a(g, lv, s) > 0 ? LOOK_MARK_STRIKE : LOOK_MARK_NONE;   // unfaded, unread, and what it gives fits the hold
+  // unfaded, unread, and what it gives fits the hold
+  if (k === FEAT_MARK) return marks_check_a(g, lv, s) > 0 ? LOOK_MARK_STRIKE : LOOK_MARK_NONE;
   return LOOK_MARK_NONE;
 }
 

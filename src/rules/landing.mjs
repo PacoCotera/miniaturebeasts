@@ -1,7 +1,8 @@
-// Where a step across a place's edge puts him: the tile the grids give (edge_landing) when nothing stands on it, else the reference's entryPoint search: the walkable tile nothing stands on and no crown hangs
-// over, on the ground the way in leads to, nearest the tile across (the row or column he left on, clamped to the place), first along the edge crossed and then anywhere, ties to the lower tile index.
-// What stands on a tile is the one query (stand_on) as the reference's occupant reads it: a Loika not hiding, a set piece, a pod, a slab and what it left, a fruit; the explorer himself never counts.
-// Reads state/ and the level record, writes nothing.
+// Where a step across a place's edge puts him: the tile the grids give (edge_landing) when nothing stands on it, else the reference's
+// entryPoint search: the walkable tile nothing stands on and no crown hangs over, on the ground the way in leads to, nearest the tile
+// across (the row or column he left on, clamped to the place), first along the edge crossed and then anywhere, ties to the lower tile
+// index. What stands on a tile is the one query (stand_on) as the reference's occupant reads it: a Loika not hiding, a set piece, a pod, a
+// slab and what it left, a fruit; the explorer himself never counts. Reads state/ and the level record, writes nothing.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { stand_on, STAND_PIECE, STAND_LOIKA_OUT, STAND_POD, STAND_SLAB, STAND_LEFT, STAND_FRUIT } from './stand.mjs';
@@ -47,7 +48,8 @@ function search(g, lv, dir, tx2, ty2, want, edge_only) {
   return best;
 }
 
-// The landing of a crossing toward dir into `lv`: `land` is the tile the grids give (y * 256 + x), `along` the row or column he left on. Returns y * 256 + x.
+// The landing of a crossing toward dir into `lv`: `land` is the tile the grids give (y * 256 + x), `along` the row or column he left on.
+// Returns y * 256 + x.
 export function landing_of(g, lv, dir, land, along) {
   if (!landing_taken(g, lv, land & 255, land >> 8)) return land;
   const grid = lv.grid;
@@ -59,8 +61,9 @@ export function landing_of(g, lv, dir, land, along) {
   return at >= 0 ? at : grid.spawn_y * 256 + grid.spawn_x;
 }
 
-// The way in from the map (or a first one) toward dir, dir -1 when there was no side: nearest the middle of the side he came by (the foot of the place when there was none). The reference's ensureLive asks
-// entryPoint for it with the place live and nothing guessed, so a tile something stands on is refused, as for a crossing (a guess, asked before the place is live, would not refuse: no caller here guesses).
+// The way in from the map (or a first one) toward dir, dir -1 when there was no side: nearest the middle of the side he came by (the foot
+// of the place when there was none). The reference's ensureLive asks entryPoint for it with the place live and nothing guessed, so a tile
+// something stands on is refused, as for a crossing (a guess, asked before the place is live, would not refuse: no caller here guesses).
 // Returns y * 256 + x.
 export function landing_entry(g, lv, dir) {
   const grid = lv.grid;

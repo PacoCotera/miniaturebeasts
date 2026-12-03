@@ -12,16 +12,18 @@ import { dock_on_exp } from './dock.mjs';
 const SIDE_DIR = [DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT];   // the manifest's side order N, S, W, E
 const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
 
-// The set of shut sides of the cell `cell` as a four-bit number (N 1, S 2, W 4, E 8). A side is shut when the manifest's `sides` calls it anything but open, or when the cell across lies past the
-// Probe's range of this expedition (the reference's crossReason with `base` and inRange, index.html:2618-2628, :1601). With no expedition nothing is shut (shutSig, :560). Read-only. A cell the game does
-// not hold (no manifest row) has none.
+// The set of shut sides of the cell `cell` as a four-bit number (N 1, S 2, W 4, E 8). A side is shut when the manifest's `sides` calls it
+// anything but open, or when the cell across lies past the Probe's range of this expedition (the reference's crossReason with `base` and
+// inRange, index.html:2618-2628, :1601). With no expedition nothing is shut (shutSig, :560). Read-only. A cell the game does not hold (no
+// manifest row) has none.
 export function fit_shut_sides(g, w, cell) {
   if (dock_on_exp(g) === 0 || world_slot(w, cell) < 0) return 0;
   const lv = w.lv[cell];
   return fit_sides_of(w.realm, cell, lv.cw ? lv.cw.sides : null, g.start_cell, game_range(g));
 }
 
-// The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with `range`; the stones' warm choice asks it of places the game does not hold.
+// The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with
+// `range`; the stones' warm choice asks it of places the game does not hold.
 export function fit_sides_of(realm, cell, kinds, start, range) {
   let sides = 0;
   for (let k = 0; k < 4; k++) {

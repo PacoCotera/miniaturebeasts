@@ -1,4 +1,5 @@
-// The reference's reachableTile: the tile, or one beside it, is ground the explorer can reach. A pure read of the level; the finds and the check button's lead both ask it.
+// The reference's reachableTile: the tile, or one beside it, is ground the explorer can reach. A pure read of the level; the finds and the
+// check button's lead both ask it.
 
 export function near_reachable(lv, x, y) {
   const grid = lv.grid;

@@ -1,6 +1,7 @@
-// The day's light as rules: what a count of light spent since dawn means (the part of day, the light a place takes from the clock, how far the next change is), and spending it.
-// An act spends its cost through day_spend: crossing into dusk or night says so once, and the 600th light ends the day (the night passes, a new day starts at dawn, every picked bush bears again).
-// Writes only through state/; events out: EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
+// The day's light as rules: what a count of light spent since dawn means (the part of day, the light a place takes from the clock, how far
+// the next change is), and spending it. An act spends its cost through day_spend: crossing into dusk or night says so once, and the 600th
+// light ends the day (the night passes, a new day starts at dawn, every picked bush bears again). Writes only through state/; events out:
+// EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
   DAY_LIGHT, PART_DAWN, PART_DUSK, PART_NIGHT, PART_LEN, DAWN_DUSK_UNTIL, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK,
 } from '../data/day.mjs';
@@ -20,7 +21,8 @@ export function day_to_next(spent) {
   return Math.max(0, DAY_LIGHT - spent);
 }
 
-// The light level the clock gives a place under the sky: night 5, dusk 6, the first half of the dawn dusk's too (so the night does not jump to full day), the rest of the day clear.
+// The light level the clock gives a place under the sky: night 5, dusk 6, the first half of the dawn dusk's too (so the night does not jump
+// to full day), the rest of the day clear.
 export function day_level(spent) {
   const part = day_part(spent);
   if (part === PART_NIGHT) return LEVEL_NIGHT;
@@ -29,12 +31,16 @@ export function day_level(spent) {
   return LEVEL_CLEAR;
 }
 
-// An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and night say so, and on a fed day name her (rules/night.mjs).
-export function day_spend(g, lv, n, on_map = 0) {   // on_map 1: a step of the map or a crossing (the reference's advance('map')), though `lv` is the place he left
+// An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and
+// night say so, and on a fed day name her (rules/night.mjs).
+// on_map 1: a step of the map or a crossing (the reference's advance('map')), though `lv` is the place he left
+export function day_spend(g, lv, n, on_map = 0) {
   const before = day_part(g.spent);
-  game_act(g);   // the expedition's one action count (the reference's ex.actions++ in advance); the creatures' draws and the weather's read it
+  // the expedition's one action count (the reference's ex.actions++ in advance); the creatures' draws and the weather's read it
+  game_act(g);
   game_light_spend(g, n);
-  strike_land_stray(g, lv, on_map);   // a stray rolled on the action before lands now, and no rain over him ends the pass's warning (:1748-1752)
+  // a stray rolled on the action before lands now, and no rain over him ends the pass's warning (:1748-1752)
+  strike_land_stray(g, lv, on_map);
   weather_act(g, g.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
   if (g.spent >= DAY_LIGHT) {
     turn_pass(g, lv);

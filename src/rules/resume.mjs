@@ -1,7 +1,8 @@
-// A record taken up as a game: the state is restored from it, then the places an old save lists the creatures of are taken up as the save has them: their wild Loikas, standing where the save has them
-// (the reference keeps a place's creatures for the whole expedition, so a place with a live entry holds exactly the ones the save lists, maybe none; the state restore has put them in the place, here their
-// doings and haunts are drawn for the places the world holds). A place the save has no live entry for is made on its first entry, as in a new game. A record the page wrote has them already.
-// Whatever the record's screen was, the game goes on from it.
+// A record taken up as a game: the state is restored from it, then the places an old save lists the creatures of are taken up as the save
+// has them: their wild Loikas, standing where the save has them (the reference keeps a place's creatures for the whole expedition, so a
+// place with a live entry holds exactly the ones the save lists, maybe none; the state restore has put them in the place, here their doings
+// and haunts are drawn for the places the world holds). A place the save has no live entry for is made on its first entry, as in a new
+// game. A record the page wrote has them already. Whatever the record's screen was, the game goes on from it.
 import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
 import { restore_load } from '../state/restore.mjs';
 import { game_set_cell, game_set_pos } from '../state/game.mjs';
@@ -17,7 +18,8 @@ import { names_order, names_replay } from './loika-names.mjs';
 import { dark_open } from './dark.mjs';
 
 
-// The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so the game stands in each of them in turn and ends where it began.
+// The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so
+// the game stands in each of them in turn and ends where it began.
 function make_old_places(g, w) {
   const cell = g.cell;
   const slot = g.slot;
@@ -30,7 +32,8 @@ function make_old_places(g, w) {
   game_set_cell(g, cell, slot);
 }
 
-// The nearest tile that is reached, walks and holds nothing, by squared distance, the first found (rows from the top, then columns) on a tie, or -1 as y * 256 + x. The reference's nearestStand.
+// The nearest tile that is reached, walks and holds nothing, by squared distance, the first found (rows from the top, then columns) on a
+// tie, or -1 as y * 256 + x. The reference's nearestStand.
 function nearest_stand(g, lv) {
   const grid = lv.grid;
   let best = -1;
@@ -46,8 +49,8 @@ function nearest_stand(g, lv) {
   return best;
 }
 
-// Once at load (the reference's landOnLoad, after applyLines): the place he stands in carries its lines, and a pawn on a tile that does not walk or is not reached (the land under him changed, or a way
-// in shut since the save) goes to the nearest tile that does, facing kept.
+// Once at load (the reference's landOnLoad, after applyLines): the place he stands in carries its lines, and a pawn on a tile that does not
+// walk or is not reached (the land under him changed, or a way in shut since the save) goes to the nearest tile that does, facing kept.
 export function resume_land(g, w) {
   if (g.phase !== PHASE_PLACE || g.slot < 0 || w.lv[g.slot] === null) return;
   const lv = w.lv[g.slot];
@@ -60,7 +63,8 @@ export function resume_land(g, w) {
 
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.
 export function resume_open(rec, g, w) {
-  names_order(rec.seed, w.realm.name_order);   // before the load: who was met is named again from the seed and the order met, as the reference's load does
+  // before the load: who was met is named again from the seed and the order met, as the reference's load does
+  names_order(rec.seed, w.realm.name_order);
   const err = restore_load(rec, g, w);
   if (err !== SAVE_OK) return err;
   fit_load(g, w);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces

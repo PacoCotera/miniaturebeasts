@@ -17,12 +17,15 @@ function supply_of(lv, slot) {
   return lv.feat_under[slot] === UNDER_MAT ? MAT_S : MAT_D;
 }
 
-// Whether a slab may be pushed onto (tx, ty): inside the place's inner ring, ground that can be stood on, and nothing there (a bush, another slab, a pod, what a slab left, a wild Loika in sight, the explorer).
+// Whether a slab may be pushed onto (tx, ty): inside the place's inner ring, ground that can be stood on, and nothing there (a bush,
+// another slab, a pod, what a slab left, a wild Loika in sight, the explorer).
 function slabs_can_go(g, lv, tx, ty) {
   const grid = lv.grid;
   if (tx < 1 || ty < 1 || tx >= grid.w - 1 || ty >= grid.h - 1) return 0;
   if (!stand_ground(lv, tx, ty)) return 0;
-  return stand_on(g, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+  return stand_on(g, lv, tx, ty, -1) & (STAND_PIECE | STAND_SLAB | STAND_LEFT | STAND_POD | STAND_LOIKA_OUT | STAND_PAWN | STAND_FRUIT) ?
+    0 :
+    1;
 }
 
 // The first push of a slab shows what lay under it.
@@ -47,8 +50,8 @@ function slabs_reveal(g, lv, slot) {
   }
 }
 
-// The check button on a slab: it moves one tile the way the explorer faces, or the press is refused with nothing spent (the reference's "The slab won't budge that way").
-// Returns 1 when it moved, which is when the act costs light.
+// The check button on a slab: it moves one tile the way the explorer faces, or the press is refused with nothing spent (the reference's
+// "The slab won't budge that way"). Returns 1 when it moved, which is when the act costs light.
 export function slabs_push(g, lv, slot) {
   const pl = game_here(g);
   game_events_clear(g);
@@ -67,7 +70,8 @@ export function slabs_push(g, lv, slot) {
   return 1;
 }
 
-// The check button on the old tile of a pushed slab that left something: what fits goes in; a full hold says so and nothing is spent. Returns 1 when something was taken.
+// The check button on the old tile of a pushed slab that left something: what fits goes in; a full hold says so and nothing is spent.
+// Returns 1 when something was taken.
 export function slabs_take_left(g, lv, slot) {
   const pl = game_here(g);
   if (pl.slab.left[slot] <= 0) return 0;

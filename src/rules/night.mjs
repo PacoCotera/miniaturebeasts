@@ -1,8 +1,9 @@
-// The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines). A Loika fed from the hand today is, at nightfall, a pod where she stands: her token gives way to her pod on
-// that tile, and she is out of the place's creatures. At first light a pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end.
-// Her pod is one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/; events and notes out.
-// Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease up at nightfall is not
-// closed into her pod.
+// The night on a fed day (the reference's closeSleepers, wakeSleepers and the dusk and night lines). A Loika fed from the hand today is, at
+// nightfall, a pod where she stands: her token gives way to her pod on that tile, and she is out of the place's creatures. At first light a
+// pod of hers on the ground opens: she wakes on that tile and her day goes on; a pod in the case stays asleep to the walk's end. Her pod is
+// one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/;
+// events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
+// up at nightfall is not closed into her pod.
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, CHECK_ONE_SLEEPER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
@@ -42,7 +43,8 @@ export function creature_of(g, id) {
   return -1;
 }
 
-// A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
+// A free tile beside (x, y) for a second pod (the reference's freeAround): reachable ground that can be stood on, nothing on it, no rim
+// line between. Returns y * 64 + x, or -1.
 export function free_around(g, lv, x, y) {
   const grid = lv.grid;
   for (let k = 0; k < 8; k++) {
@@ -63,15 +65,17 @@ export function night_case_sleeper(g) {
   return NO_LOIKA;
 }
 
-// The check button in front of her pod, the pod at place `at` of the ground list: "Take her up", dimmed to "One sleeper only" when another rides in the case; no cradle free, nothing.
+// The check button in front of her pod, the pod at place `at` of the ground list: "Take her up", dimmed to "One sleeper only" when another
+// rides in the case; no cradle free, nothing.
 export function night_her_check(g) {
   if (g.night.confirm < 0 && night_case_sleeper(g) !== NO_LOIKA) return CHECK_ONE_SLEEPER;
   if (g.hold.pod_n >= HOLD_PODS && night_case_sleeper(g) === NO_LOIKA) return CHECK_NONE;
   return CHECK_TAKE_HER;
 }
 
-// The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her pod's row moves from the ground to the case) and returns 1: the take spends its light.
-// A second sleeper is refused with a line and nothing spent.
+// The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her
+// pod's row moves from the ground to the case) and returns 1: the take spends its light. A second sleeper is refused with a line
+// and nothing spent.
 export function night_her_confirm(g, at) {
   const pl = game_here(g);
   const check = night_her_check(g);
@@ -108,7 +112,8 @@ export function night_dusk(g, until) {
   else game_note_add(g, MSG_DUSK_FED, g.night.fed_id[0], g.night.fed_n, NOTE_PRI_DAY, 0);
 }
 
-// Nightfall: every named Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not here to close: her place's level is not in hand (a later step keeps places apart).
+// Nightfall: every named Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not
+// here to close: her place's level is not in hand (a later step keeps places apart).
 export function night_fall(g, lv, until) {
   const pl = game_here(g);
   let fed = 0;
@@ -116,7 +121,8 @@ export function night_fall(g, lv, until) {
   let first = NO_LOIKA;
   for (let k = 0; k < g.night.fed_n; k++) {
     const id = g.night.fed_id[k];
-    if (night_asleep(g, id) || g.night.name_no[id] === 0) continue;   // the reference: a fed Loika without a name (S.named) is not closed, and not counted
+    // the reference: a fed Loika without a name (S.named) is not closed, and not counted
+    if (night_asleep(g, id) || g.night.name_no[id] === 0) continue;
     fed += 1;
     const i = creature_of(g, id);
     // only he wakes her (running, a Call in her hearing): one with her ease up is not closed into her pod (closeSleepers' "woken")
@@ -143,7 +149,8 @@ export function night_fall(g, lv, until) {
 
 const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind and tile; wake_here adds her doings
 
-// She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
+// She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on
+// any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
 function wake_here(g, lv, c) {
   const cw = lv.cw;
   if (!cw) return;
@@ -160,8 +167,9 @@ function wake_here(g, lv, c) {
   night_woke_set(g.night, c.id);
 }
 
-// First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground of the place he stands in open and she stands on its tile.
-// `say` adds the message box's line when that is not her bed (said at first light, not on the later arrival).
+// First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground
+// of the place he stands in open and she stands on its tile. `say` adds the message box's line when that is not her bed (said at first
+// light, not on the later arrival).
 export function night_wake(g, lv, say) {
   const p = game_here(g).pod;
   for (let i = 0; i < p.n;) {

@@ -1,5 +1,6 @@
-// What the check button is and does for a stone, a dew cup, a strike mark or a tuft in front, by kind: the one place that knows which module answers for which (rules/stones.mjs, rules/cups.mjs,
-// rules/marks.mjs). rules/finds.mjs calls this in one line each way; the modules say everything else, and a module that answers CHECK_NONE leaves the button to say what it says for plain ground.
+// What the check button is and does for a stone, a dew cup, a strike mark or a tuft in front, by kind: the one place that knows which
+// module answers for which (rules/stones.mjs, rules/cups.mjs, rules/marks.mjs). rules/finds.mjs calls this in one line each way; the
+// modules say everything else, and a module that answers CHECK_NONE leaves the button to say what it says for plain ground.
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
 } from '../data/codes.mjs';
@@ -26,7 +27,8 @@ export function pieces_acts(action) {
   return action >= CHECK_TAKE_CHARGE && action <= CHECK_PRESS_TREE ? 1 : 0;
 }
 
-// The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller pays the day's light), else 0.
+// The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller pays the day's
+// light), else 0.
 export function pieces_confirm(g, lv, action, front) {
   if (action === CHECK_TAKE_CHARGE) return stones_confirm(g, lv, front.slot);
   if (action === CHECK_TAKE_DEW) return cups_confirm(g, lv, front.slot);

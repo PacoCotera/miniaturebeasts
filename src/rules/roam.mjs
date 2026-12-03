@@ -1,8 +1,10 @@
-// The creatures roam between cells in the world turn (the reference's regionTurn :4040-4050, index.html f901589), over the realm's list (state/roster.mjs) in its order, drawing from the turn's own stream
-// (rules/dice.mjs). One in a cave: 0.12 to come out, no more. A creature of the kind that keeps the nest, on the gate's cell,: 0.3 to go into the cave, no more. Else 0.45 to move; if it moves, the cells it may step to are the four
-// ways in the order up, down, left, right where the edge is open or a ramp and the cell beside is ground, never water and on the same island (the reference's canStepIn with no partner along: a cliff edge
-// is for a partner who crosses it, and none is along in the rewrite); those of its kind's habitat are preferred with 0.8 (a draw only when there is one), then a pick. A creature with nowhere to step
-// after its 0.45 makes no more draws. Writes only through state/roster.mjs.
+// The creatures roam between cells in the world turn (the reference's regionTurn :4040-4050, index.html f901589), over the realm's list
+// (state/roster.mjs) in its order, drawing from the turn's own stream (rules/dice.mjs). One in a cave: 0.12 to come out, no more. A
+// creature of the kind that keeps the nest, on the gate's cell,: 0.3 to go into the cave, no more. Else 0.45 to move; if it moves, the
+// cells it may step to are the four ways in the order up, down, left, right where the edge is open or a ramp and the cell beside is ground,
+// never water and on the same island (the reference's canStepIn with no partner along: a cliff edge is for a partner who crosses it, and
+// none is along in the rewrite); those of its kind's habitat are preferred with 0.8 (a draw only when there is one), then a pick. A
+// creature with nowhere to step after its 0.45 makes no more draws. Writes only through state/roster.mjs.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { dice_stream_chance, dice_stream_pick } from './dice.mjs';
 import { roster_move, roster_cave } from '../state/roster.mjs';

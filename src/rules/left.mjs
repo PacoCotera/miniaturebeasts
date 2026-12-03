@@ -1,11 +1,16 @@
-// What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes and the fruit on the ground, and (for the Call's list only) slabs not yet pushed.
-// As the reference's leftItemsAll / barItems / callExtras (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind the count and the way
-// to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the record; nothing in the game changes.
+// What is left to take in sight, by kind: the pods lying in the place, what pushed slabs left on their old tiles, the fruit of the bushes
+// and the fruit on the ground, and (for the Call's list only) slabs not yet pushed. As the reference's leftItemsAll / barItems / callExtras
+// (index.html, commit f901589): an item counts when its tile is lifted and ground to reach it lies beside it. For each kind the count and
+// the way to the nearest one; for the bottom line, the one nearest of all and how many there are. The caller owns the record; nothing in
+// the game changes.
 import {
   FEAT_BUSH, WAY_CLOSE,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { FEAT_SLAB, LEFT_POD, LEFT_DEW, LEFT_STRIKE, LEFT_TUFT, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS, LEFT_WAY_BASE, LEFT_COUNT_BASE } from '../data/hold.mjs';
+import {
+  FEAT_SLAB, LEFT_POD, LEFT_DEW, LEFT_STRIKE, LEFT_TUFT, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS, LEFT_WAY_BASE,
+  LEFT_COUNT_BASE
+} from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { stones_left } from './stones.mjs';
 import { cups_left, tufts_left } from './cups.mjs';
@@ -35,7 +40,8 @@ function left_sees(g, lv, x, y) {
   return seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y);
 }
 
-// Counts one item of `kind` at (x, y). The nearest of a kind is the first of the nearest in the order the items are met (the reference's reduce keeps the earlier on a tie).
+// Counts one item of `kind` at (x, y). The nearest of a kind is the first of the nearest in the order the items are met (the reference's
+// reduce keeps the earlier on a tie).
 function left_item(g, out, kind, x, y) {
   const d = cheb(x, y, g.x, g.y);
   if (out.count[kind] === 0 || d < out.best_d[kind]) {
@@ -52,15 +58,17 @@ export function left_total(out) {
   return n;
 }
 
-// What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE for a mark.
+// What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE
+// for a mark.
 function piece_left_kind(g, lv, k, s) {
   if (k === FEAT_STONE) return stones_left(g, lv, s);
   if (k === FEAT_CUP) return cups_left(g, lv, s) !== 0 ? LEFT_DEW : 0;
   return marks_left(g, lv, s) !== 0 ? LEFT_STRIKE : 0;
 }
 
-// The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it lies beside it (the reference's `see`); the modules of the stone
-// family say whether there is anything to take (each answers nothing until it is built).
+// The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it
+// lies beside it (the reference's `see`); the modules of the stone family say whether there is anything to take (each answers nothing until
+// it is built).
 function left_piece(g, lv, out, s) {
   const k = lv.feat_kind[s];
   if (k !== FEAT_STONE && k !== FEAT_CUP && k !== FEAT_MARK) return;
@@ -81,7 +89,8 @@ function left_tufts(g, lv, out) {
   }
 }
 
-// The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and what is told at most: data/hold.mjs).
+// The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and what
+// is told at most: data/hold.mjs).
 export function left_pack_ways(out) {
   let v = 0;
   for (let k = LEFT_KINDS - 1; k >= 0; k--) v = v * LEFT_WAY_BASE + out.way[k];
@@ -133,7 +142,8 @@ function left_ground_fruit(g, lv, out) {
   }
 }
 
-// The bottom line counts the first three kinds, and names the nearest of all of them: the first in the order pods, slab finds, fruit when two are as near (the reference's barItems).
+// The bottom line counts the first three kinds, and names the nearest of all of them: the first in the order pods, slab finds, fruit when
+// two are as near (the reference's barItems).
 function left_bar(out) {
   out.bar_n = 0;
   out.near_kind = LEFT_FRUIT;

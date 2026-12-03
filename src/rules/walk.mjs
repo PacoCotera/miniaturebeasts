@@ -1,7 +1,8 @@
-// The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events out.
-// The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then what is on the tile (its kind, then a bush).
-// What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level.
-// A step that lands lifts the veil round the explorer; a refusal says why in the message box.
+// The walking rule: one press of a direction. The state and the level in; the pawn moved or the refusal named, through state/, and events
+// out. The order of the checks is the reference's patchStepRun: the place's edge (a rim line there first), a range line, a rim line, then
+// what is on the tile (its kind, then a bush). What it reads is the baked grid: the tile kind of each tile (grid.tiles), the kinds that
+// block (the reference's T_BLOCK) and the rim steps (grid.rimSteps, one bit a direction), and the bushes of the level. A step that lands
+// lifts the veil round the explorer; a refusal says why in the message box.
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED,
   T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, T_BANK, PRESS_STONE, PRESS_TREE,
@@ -37,7 +38,8 @@ export function walk_check(lv, x, y, dir) {
   return WHY_OPEN;
 }
 
-// The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is "In the way"; a tile by its kind.
+// The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is
+// "In the way"; a tile by its kind.
 function block_message(g, lv, tx, ty) {
   if (stand_loika_out(g, tx, ty)) return MSG_BLOCK_LOIKA;   // a wild Loika there, seen or not
   const grid = lv.grid;
@@ -48,7 +50,8 @@ function block_message(g, lv, tx, ty) {
     if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
     return front.kind === FRONT_POD ? MSG_BLOCK_POD : MSG_BLOCK_THING;
   }
-  if (front.kind === FRONT_STONE) return seen_is_seen(g, lv, tx, ty) ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;   // the reference's blockWords for a stone feat
+  // the reference's blockWords for a stone feat
+  if (front.kind === FRONT_STONE) return seen_is_seen(g, lv, tx, ty) ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;
   const kind = level_kind(lv, i);
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_WADE) return MSG_BLOCK_WADE;
@@ -82,12 +85,14 @@ export function walk_press(g, lv, dir) {
   game_count_press(g);
   game_set_facing(g, dir);
   let why = walk_check(lv, g.x, g.y, dir);
-  if (why === WHY_OPEN && stand_loika_out(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
+  // a wild Loika stops the step as any set piece does
+  if (why === WHY_OPEN && stand_loika_out(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;
   if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left
     front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
-    // a stone stops the step, charged or not (the reference steps over cups and marks only); a fruit is stepped over, except in a cave
-    // (stepsOver)
-    if (front.kind === FRONT_STONE || (front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE))) why = WHY_BLOCKED;
+    // a stone stops the step, charged or not (the reference steps over cups and marks only); a fruit is stepped over, except in
+    // a cave (stepsOver)
+    if (front.kind === FRONT_STONE || (front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE)))
+      why = WHY_BLOCKED;
   }
   game_set_why(g, why);
   if (why === WHY_OPEN) {

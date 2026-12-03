@@ -1,7 +1,9 @@
-// The stones: what the check button is and does for a stone in front, what a stone has left to take, the nearest one to face, fruit pressed on a stone or a tree, and what the world turn and a set-out do to
-// them (the reference's stormCharge :1389, stoneWarm :1392, stoneCharge :1415, the label :2915, takeCharge :3060, pressFruit :3012, nearStone :894, the left to take :1555, index.html f901589). A stone is a
-// place `slot` of the level's list (lv.feat_kind[slot] === FEAT_STONE); what the place keeps of it is g.place[...].piece (state/pieces.mjs: ch, wt, ws, wseen, and the warm list), what it was made as is
-// lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm choice of a set-out is rules/stones-warm.mjs.
+// The stones: what the check button is and does for a stone in front, what a stone has left to take, the nearest one to face, fruit pressed
+// on a stone or a tree, and what the world turn and a set-out do to them (the reference's stormCharge :1389, stoneWarm :1392, stoneCharge
+// :1415, the label :2915, takeCharge :3060, pressFruit :3012, nearStone :894, the left to take :1555, index.html f901589). A stone is a
+// place `slot` of the level's list (lv.feat_kind[slot] === FEAT_STONE); what the place keeps of it is g.place[...].piece (state/pieces.mjs:
+// ch, wt, ws, wseen, and the warm list), what it was made as is lv.feat_ch[slot]. Writers: state/pieces.mjs only. The warm choice of a
+// set-out is rules/stones-warm.mjs.
 import {
   CHECK_NONE, CHECK_TAKE_CHARGE, CHECK_PRESS_STONE, CHECK_PRESS_TREE, EV_TOOK_CHARGE, EV_PRESSED,
   MSG_TOOK_CHARGE, MSG_REFUSE_CHARGE, MSG_STONE_KEEPS, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST, MSG_TOOK_ESSENCE,
@@ -23,14 +25,16 @@ function stones_pull(g, lv, slot) {
   return stone_pull(lv, game_here(g).piece, slot, lv.feat_id[slot], g.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0);
 }
 
-// What the check button is with a stone at place `slot` in front (the tile is lifted: rules/pieces.mjs asks after the veil): CHECK_TAKE_CHARGE when a charge or warmth can be taken, the press of fruit
-// (CHECK_PRESS_STONE) with fruit in the hand and nothing to take (the reference's label falls through to the fruit's), else CHECK_NONE (the button then says what it says for plain ground).
+// What the check button is with a stone at place `slot` in front (the tile is lifted: rules/pieces.mjs asks after the veil):
+// CHECK_TAKE_CHARGE when a charge or warmth can be taken, the press of fruit (CHECK_PRESS_STONE) with fruit in the hand and nothing to take
+// (the reference's label falls through to the fruit's), else CHECK_NONE (the button then says what it says for plain ground).
 export function stones_check(g, lv, slot) {
   if (stones_pull(g, lv, slot) > 0) return CHECK_TAKE_CHARGE;
   return g.carry ? CHECK_PRESS_STONE : CHECK_NONE;
 }
 
-// What a blocked tile offers fruit to be pressed on (place-rules.mjs pressOn): a cliff face or a cave wall is a stone, a trunk is a tree, any other by the place's press mask (1 stone, 2 tree).
+// What a blocked tile offers fruit to be pressed on (place-rules.mjs pressOn): a cliff face or a cave wall is a stone, a trunk is a tree,
+// any other by the place's press mask (1 stone, 2 tree).
 function press_of_tile(lv, i) {
   const kind = level_kind(lv, i);
   const mask = lv.grid.press[i];
@@ -39,8 +43,9 @@ function press_of_tile(lv, i) {
   return mask === 1 ? CHECK_PRESS_STONE : CHECK_NONE;
 }
 
-// With fruit in the hand and a thing in front that is no plain ground (rules/idle.mjs asks for tile (x, y) in front, a stone's or a blocked one): CHECK_PRESS_STONE on a stone or a rock, CHECK_PRESS_TREE on a
-// tree or a trunk (the reference's pressOn), else CHECK_NONE (the button then keeps the dim "Press on a stone or tree" it has now).
+// With fruit in the hand and a thing in front that is no plain ground (rules/idle.mjs asks for tile (x, y) in front, a stone's or a blocked
+// one): CHECK_PRESS_STONE on a stone or a rock, CHECK_PRESS_TREE on a tree or a trunk (the reference's pressOn), else CHECK_NONE (the
+// button then keeps the dim "Press on a stone or tree" it has now).
 export function stones_press_check(lv, x, y) {
   const slot = level_piece_at(lv, x, y, 0);
   if (slot >= 0) return lv.feat_kind[slot] === FEAT_STONE ? CHECK_PRESS_STONE : CHECK_NONE;
@@ -49,8 +54,9 @@ export function stones_press_check(lv, x, y) {
   return level_walks(lv, i) ? CHECK_NONE : press_of_tile(lv, i);
 }
 
-// The check button pressed on CHECK_PRESS_STONE or CHECK_PRESS_TREE at tile (x, y): the fruit is pressed into Essence (EV_PRESSED, MSG_PRESS_NO_ROOM, MSG_PRESS_LOST). Refused only at the hold's most; with
-// room for 1 the extra is lost and the line says so. The hand is empty after. Returns 1 when a turn was spent, else 0.
+// The check button pressed on CHECK_PRESS_STONE or CHECK_PRESS_TREE at tile (x, y): the fruit is pressed into Essence (EV_PRESSED,
+// MSG_PRESS_NO_ROOM, MSG_PRESS_LOST). Refused only at the hold's most; with room for 1 the extra is lost and the line says so. The hand is
+// empty after. Returns 1 when a turn was spent, else 0.
 export function stones_press_confirm(g) {
   game_events_clear(g);
   game_msg_clear(g);
@@ -68,8 +74,9 @@ export function stones_press_confirm(g) {
   return 1;
 }
 
-// The check button pressed on that stone: a hold at its most of Energy refuses with its line and spends nothing (the stone is not drawn); else the Energy goes in (what fits), a storm charge keeps what did not
-// fit, the stone is drawn for this turn, one action. Returns 1 when a turn was spent (the caller pays the day's light), else 0.
+// The check button pressed on that stone: a hold at its most of Energy refuses with its line and spends nothing (the stone is not drawn);
+// else the Energy goes in (what fits), a storm charge keeps what did not fit, the stone is drawn for this turn, one action. Returns 1 when
+// a turn was spent (the caller pays the day's light), else 0.
 export function stones_confirm(g, lv, slot) {
   const p = game_here(g).piece;
   game_events_clear(g);
@@ -91,16 +98,17 @@ export function stones_confirm(g, lv, slot) {
   return 1;
 }
 
-// What the stone at place `slot` has to take, for the Call's list and the bottom line: LEFT_CHARGE (a storm charge left), LEFT_WARM (warm this turn), or 0 for nothing (:1555). The caller has checked that the
-// tile is lifted and ground to reach it lies beside it.
+// What the stone at place `slot` has to take, for the Call's list and the bottom line: LEFT_CHARGE (a storm charge left), LEFT_WARM (warm
+// this turn), or 0 for nothing (:1555). The caller has checked that the tile is lifted and ground to reach it lies beside it.
 export function stones_left(g, lv, slot) {
   const p = game_here(g).piece;
   if (stone_charge(lv, p, slot) > 0) return LEFT_CHARGE;
   return stone_warm(lv, p, slot, lv.feat_id[slot], g.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
 }
 
-// The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to take, anywhere in the place; 1 and out.x, out.y, out.d (Manhattan
-// distance from him) filled, or 0 for none. It answers 0 itself while the hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
+// The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to
+// take, anywhere in the place; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. It answers 0 itself while the
+// hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
 export function stones_near(g, lv, out) {
   if (g.hold.mat[MAT_E] > 0) return 0;
   let best = -1;
@@ -120,8 +128,9 @@ export function stones_near(g, lv, out) {
   return 1;
 }
 
-// The end of an action in a place (the reference's advance :3389): a warm stone within 3 tiles of him whose tile he has seen, with no storm charge, has had its ring seen this turn; the ring stops blinking
-// (render/pieces.mjs reads wseen). Called once an action with the place's level, from rules/press.mjs after the creatures.
+// The end of an action in a place (the reference's advance :3389): a warm stone within 3 tiles of him whose tile he has seen, with no storm
+// charge, has had its ring seen this turn; the ring stops blinking (render/pieces.mjs reads wseen). Called once an action with the place's
+// level, from rules/press.mjs after the creatures.
 export function stones_act(g, lv) {
   const p = game_here(g).piece;
   if (lv.ground === GROUND_CAVE) return;
@@ -134,10 +143,12 @@ export function stones_act(g, lv) {
   }
 }
 
-// The world turn charges the stones of the cells the storm marked (:4051-4058) in rules/turn-storm.mjs, on the turn's own stream. The warmth is not chosen again in the turn: the reference chooses it at the set-out only.
+// The world turn charges the stones of the cells the storm marked (:4051-4058) in rules/turn-storm.mjs, on the turn's own stream. The
+// warmth is not chosen again in the turn: the reference chooses it at the set-out only.
 
-// An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are chosen (the reference's chooseWarm) into each place's warm list, and when no
-// stone of the reach gives anything the sun warms one near a way in (ensureCharge).
+// An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are
+// chosen (the reference's chooseWarm) into each place's warm list, and when no stone of the reach gives anything the sun warms one near a
+// way in (ensureCharge).
 export function stones_set_out(g, w) {
   const warm = warm_new();
   warm_choose(g, w, warm);

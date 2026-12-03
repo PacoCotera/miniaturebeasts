@@ -1,5 +1,6 @@
-// What stands on a tile: the one query. A set piece (a bush), a wild Loika, the explorer, a pod, a slab and what a slab left each answer for a tile here, and the rules that ask (a Loika's step, a haunt's
-// stand tile, a pod's free tile, a slab's push, the explorer's step) keep the bits they care about. Whether the ground itself is stood on is stand_ground. Reads state/ and the level record, writes nothing.
+// What stands on a tile: the one query. A set piece (a bush), a wild Loika, the explorer, a pod, a slab and what a slab left each answer
+// for a tile here, and the rules that ask (a Loika's step, a haunt's stand tile, a pod's free tile, a slab's push, the explorer's step)
+// keep the bits they care about. Whether the ground itself is stood on is stand_ground. Reads state/ and the level record, writes nothing.
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
@@ -61,7 +62,8 @@ function loika_mask(g, x, y, self) {
   return m;
 }
 
-// The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list does not count), -1 for none.
+// The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list does not count),
+// -1 for none.
 export function stand_on(g, lv, x, y, self) {
   let m = loika_mask(g, x, y, self);
   if (level_feat_at(lv, x, y) >= 0) m |= STAND_PIECE;
@@ -75,7 +77,8 @@ export function stand_on(g, lv, x, y, self) {
   return m;
 }
 
-// Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an apron, a wade, scree, a bank).
+// Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an apron, a wade,
+// scree, a bank).
 export function stand_ground(lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return 0;

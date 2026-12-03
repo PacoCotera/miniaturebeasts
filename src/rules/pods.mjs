@@ -1,6 +1,7 @@
-// Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As the reference's takePod (a free cradle only: the full case's swap is a later step)
-// and callPlace's `out`. A pod has an id made of a kind and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species, the world turn).
-// Writes only through state/.
+// Pods lying in a place: one coming to light under a slab, taking one into the case, and marking the ones a Call has shown. As the
+// reference's takePod (a free cradle only: the full case's swap is a later step) and callPlace's `out`. A pod has an id made of a kind and
+// two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species, the world
+// turn). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
 import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
@@ -8,7 +9,10 @@ import { REGION_KINDS_HOME, REGION_KINDS_HOME_N } from '../data/species.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
-import { podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show } from '../state/hold.mjs';
+import {
+  podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
+  hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show
+} from '../state/hold.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/bay.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
@@ -28,7 +32,8 @@ export function pods_gs(seed, turn, sp, idk, ida, idb) {
   return dice_end(h);
 }
 
-// Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone), for every pod in the case, the crates and the places that is a Loika's.
+// Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone),
+// for every pod in the case, the crates and the places that is a Loika's.
 function pods_settle_names(g) {
   const h = g.hold;
   const b = g.bay;
@@ -46,8 +51,9 @@ function pods_settle_names(g) {
   }
 }
 
-// A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the case and the crates gets the one the reference gives a crate sealed
-// without one, from the world turn now. A pod or sample that has its own is left as it is.
+// A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the
+// case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
+// own is left as it is.
 export function pods_settle(g) {
   const h = g.hold;
   const b = g.bay;
@@ -62,7 +68,8 @@ export function pods_settle(g) {
   for (let c = 0; c < b.n; c++) {
     for (let i = 0; i < b.pod_n[c]; i++) {
       const at = c * POD_MAX + i;
-      if (b.pod_gs[at] === GS_NONE) bay_pod_set_gs(b, at, pods_gs(seed, b.turn[c], b.pod_sp[at], b.pod_idk[at], b.pod_ida[at], b.pod_idb[at]));
+      if (b.pod_gs[at] === GS_NONE)
+        bay_pod_set_gs(b, at, pods_gs(seed, b.turn[c], b.pod_sp[at], b.pod_idk[at], b.pod_ida[at], b.pod_idb[at]));
     }
     for (let i = 0; i < b.sample_n[c]; i++) {
       const at = c * SAMPLE_MAX + i;
@@ -115,14 +122,16 @@ export function pods_put_slab(g, lv, slot) {
   podw_set_id(p, p.n - 1, pods_slab_kind(g.roster, g.trip.seed, g.cell, lv.feat_id[slot]), IDK_SLAB, g.cell, lv.feat_id[slot], 0, GS_NONE);
 }
 
-// The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed is fixed now unless it already has one.
+// The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
+// is fixed now unless it already has one.
 export function pods_to_case(g, at) {
   const p = game_here(g).pod;
   const to = g.hold.pod_n;
   hold_pod_put_her(g.hold, to, p.ground[at], p.how[at], g.exp_n, p.loika[at], p.bx[at], p.by[at]);
   const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(g.trip.seed, g.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
   hold_pod_set_id(g.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], g.cell, p.name[at], gs);
-  hold_pod_set_got(g.hold, to, day_part(g.spent), p.ground[at]);   // the reference's gotNow(): the part of day now and the place's ground word
+  // the reference's gotNow(): the part of day now and the place's ground word
+  hold_pod_set_got(g.hold, to, day_part(g.spent), p.ground[at]);
   hold_pod_set_bur(g.hold, to, p.bur[at]);   // a dug pod keeps it: "from a hole"
   podw_remove(p, at);
 }
@@ -150,8 +159,9 @@ export function pods_call_mark(g, lv) {
   }
 }
 
-// A Call finds the hidden pods of the place `pl` that lie within its round (the reference's inCall: the squared distance from (cx, cy), the place's own tile coordinates, at most r * r + r): they show and stay
-// outlined. Returns how many were found; reads no veil, a pod on a tile not yet lifted is found as well.
+// A Call finds the hidden pods of the place `pl` that lie within its round (the reference's inCall: the squared distance from (cx, cy), the
+// place's own tile coordinates, at most r * r + r): they show and stay outlined. Returns how many were found; reads no veil, a pod on a
+// tile not yet lifted is found as well.
 export function pods_call_find(pl, cx, cy, r) {
   const limit = r * r + r;
   let n = 0;

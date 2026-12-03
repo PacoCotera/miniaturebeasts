@@ -134,8 +134,8 @@ export function dark_refuses(g, action, check) {
   return check >= 0 && DARK_REFUSES_CHECK[check] !== 0 ? 1 : 0;
 }
 
-// The refusal (darkRefuse): the pawn bumps, the box says the Probe is dark, nothing is spent. The press counts, as any press that
-// says something.
+// The refusal (darkRefuse): the pawn bumps, the box says the Probe is dark, nothing is spent. The press counts, as any press
+// that says something.
 export function dark_refuse(g, on_map) {
   game_events_clear(g);
   game_msg_clear(g);

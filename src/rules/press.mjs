@@ -1,5 +1,5 @@
-// One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here.
-// Around the rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
+// One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here. Around the
+// rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
 import { ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
@@ -32,7 +32,9 @@ function step_end(g) {
   STEP.gait = g.gait;
 }
 
-export function press_action(g, lv, action, w = null) {   // w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read it (null: the one place alone)
+// w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read it (null: the
+// one place alone)
+export function press_action(g, lv, action, w = null) {
   if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = g.presses;
   const spent_before = g.spent;   // an action that spends light turns the creatures' world
@@ -56,18 +58,23 @@ function action_run(g, lv, action, w) {
   else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
 }
 
-// An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that is due lands, the creatures turn, a new warned strike may be drawn,
-// the stray is rolled for the next action, the Probe goes dark, and last the clock: crossing into night closes the sleepers.
-// `night` 1 when the day turned.
+// An action that spent light turns the place's world, in the reference's order (patchTick, then the end of advance): a warned strike that
+// is due lands, the creatures turn, a new warned strike may be drawn, the stray is rolled for the next action, the Probe goes dark, and
+// last the clock: crossing into night closes the sleepers. `night` 1 when the day turned.
 function act_turn(g, lv, night, w, part_before) {
-  if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);   // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again, before the strike and the creatures (the count and the bank are set by day_spend already)
+  // (the reference's fog is never in a cave) patchTick :3366: under the fog bank the cups emptied three actions ago or more fill again,
+  // before the strike and the creatures (the count and the bank are set by day_spend already)
+  if (lv.ground !== GROUND_CAVE) cups_fog(g, lv);
   strike_land_place(g, lv);
   if (lv.cw) {
     creatures_tick(g, lv, night, STEP);
     if (w !== null) feed_name_sight(g, w.realm);   // a Loika in sight after her step is named
   }
-  if (night) night_sleep_clear(g.night);   // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does not start again in the night that ends
-  stones_act(g, lv);   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
+  // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does
+  // not start again in the night that ends
+  if (night) night_sleep_clear(g.night);
+  // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
+  stones_act(g, lv);
   strike_draw_place(g, lv);
   strike_roll(g, 1);
   dark_check(g, lv, 0);   // no plates left at the end of the action: the Probe goes dark where he stands

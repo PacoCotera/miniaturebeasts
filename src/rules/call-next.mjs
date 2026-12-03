@@ -1,6 +1,7 @@
-// The Call does not stop at the place's edge: its round also lifts the veil of the cells next door that the Probe's reach names (and of any neighbour he stands at the edge of), and the message box
-// says so. The reference's callNextDoor, in whole numbers: a neighbour's tile lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r.
-// Writes only through state/ (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
+// The Call does not stop at the place's edge: its round also lifts the veil of the cells next door that the Probe's reach names (and of any
+// neighbour he stands at the edge of), and the message box says so. The reference's callNextDoor, in whole numbers: a neighbour's tile
+// lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r. Writes only through state/
+// (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
@@ -11,7 +12,8 @@ import { notes_loudest } from './notes.mjs';
 const PEEK_DX = [0, 0, -1, 1, -1, 1, -1, 1];
 const PEEK_DY = [-1, 1, 0, 0, -1, -1, 1, 1];
 
-// The tiles of the neighbour `cell` (placed dx, dy cells from the explorer's) that the round of radius r reaches; each is lifted. Returns how many tiles are within the round.
+// The tiles of the neighbour `cell` (placed dx, dy cells from the explorer's) that the round of radius r reaches; each is lifted. Returns
+// how many tiles are within the round.
 function lift_neighbour(g, grid, cell, dx, dy, r) {
   const limit = r * r + r;
   const ox = dx * grid.w;
@@ -29,7 +31,8 @@ function lift_neighbour(g, grid, cell, dx, dy, r) {
   return within;
 }
 
-// w: the world; r: the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks it, as the reference's fxMsg does).
+// w: the world; r: the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks it, as
+// the reference's fxMsg does).
 export function call_next_door(g, w, r) {
   const realm = w.realm;
   const grid = w.lv[g.slot].grid;
@@ -45,7 +48,8 @@ export function call_next_door(g, w, r) {
     const at_y = PEEK_DY[k] < 0 ? g.y === 0 : PEEK_DY[k] > 0 ? g.y === grid.h - 1 : 1;
     if (!(at_x && at_y) && !game_is_named(g, cell)) continue;
     if (lift_neighbour(g, grid, cell, PEEK_DX[k], PEEK_DY[k], r) === 0) continue;
-    pods_call_find(game_place(g, cell), g.x - PEEK_DX[k] * grid.w, g.y - PEEK_DY[k] * grid.h, r);   // the wave goes on past the edge: a hidden pod of the neighbour in its round is found too (the reference's nextDoorFinds)
+    // the wave goes on past the edge: a hidden pod of the neighbour in its round is found too (the reference's nextDoorFinds)
+    pods_call_find(game_place(g, cell), g.x - PEEK_DX[k] * grid.w, g.y - PEEK_DY[k] * grid.h, r);
     game_map_reveal(g, cell);
     if (!realm.water[cell] || realm.pass[cell]) reached = 1;
   }

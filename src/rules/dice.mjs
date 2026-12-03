@@ -1,6 +1,8 @@
-// The dice: the realm's one hash (data/dice-hash.mjs, the reference's logic/world.mjs hash), built a part at a time so it has a C twin: dice_start, then dice_str / dice_int for each part, then dice_end.
-// A draw is the 32 bits; a share of it is a whole-number test against 2^32, never a float. Everything that is seeded in the core reads here, so the same seed and id give the same answer on every device.
-// The draw_ functions are the shapes the haunts call, named by the type of each part: i a whole number, s a string, b a string held in a buffer.
+// The dice: the realm's one hash (data/dice-hash.mjs, the reference's logic/world.mjs hash), built a part at a time so it has a C twin:
+// dice_start, then dice_str / dice_int for each part, then dice_end. A draw is the 32 bits; a share of it is a whole-number test
+// against 2^32, never a float. Everything that is seeded in the core reads here, so the same seed and id give the same answer on every
+// device. The draw_ functions are the shapes the haunts call, named by the type of each part: i a whole number, s a string, b a string
+// held in a buffer.
 import { dice_start, dice_str, dice_bytes, dice_int, dice_end } from '../data/dice-hash.mjs';
 
 export { dice_start, dice_str, dice_bytes, dice_int, dice_end };
@@ -33,7 +35,8 @@ export function dice_pick_index(draw, n) {
   return Math.floor((draw * n) / 4294967296);
 }
 
-// The reference's makeRng (prototypes/core/base/random.mjs mulberry32), a stream seeded once and drawn from in order: the set-out's draws. The stream is one whole number held in a one-entry Uint32Array.
+// The reference's makeRng (prototypes/core/base/random.mjs mulberry32), a stream seeded once and drawn from in order: the set-out's draws.
+// The stream is one whole number held in a one-entry Uint32Array.
 export function dice_stream_new(seed) {
   const st = new Uint32Array(1);
   st[0] = seed;
@@ -54,12 +57,14 @@ export function dice_stream_below(st, n) {
   return dice_pick_index(dice_stream_next(st), n);
 }
 
-// The reference's `rng.chance(p)` for a share named as a threshold (data/turn.mjs: ceil(p * 2^32)): 1 when the next draw is below it, whole numbers only.
+// The reference's `rng.chance(p)` for a share named as a threshold (data/turn.mjs: ceil(p * 2^32)): 1 when the next draw is below it,
+// whole numbers only.
 export function dice_stream_chance(st, threshold) {
   return dice_stream_next(st) < threshold ? 1 : 0;
 }
 
-// The reference's `rng.pick(list)` of n entries: the index, floor(draw * n / 2^32); n of 0 makes no draw and gives -1 (the caller does not ask).
+// The reference's `rng.pick(list)` of n entries: the index, floor(draw * n / 2^32); n of 0 makes no draw and gives -1 (the caller
+// does not ask).
 export function dice_stream_pick(st, n) {
   return n > 0 ? dice_stream_below(st, n) : -1;
 }

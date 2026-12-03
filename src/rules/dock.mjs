@@ -1,21 +1,29 @@
-// The dock as rules: the Companion is seated at the Station or lifted, what it says at a dock (dock_offer fills dock_out) and what it takes from what the Station says back (dock_take applies dock_in), the freeze
-// while docked in the middle of an expedition, and the trip an expedition leaves for the Station. The reference's syncStation, carryApply, fieldFrozen, frozenRefuses and startBlock (exploration/index.html and
-// src/logic/care.mjs, commit f901589), in whole numbers. Reads and writes the game only through state/; events out: the EV_* of the dock. It knows nothing of pages, storage or JSON: the adapter
-// (platform/station-old.mjs) turns the two records into the Station's own file, and main hands them over.
-// Applied once by its number (the Station's ARCHITECTURE 2.7): a crate leaves the Bay when the Station took it, whatever the dock count; everything else only at a dock (the Station says docked, or its
-// count is above the one the Companion has taken); a Probe number, a carry request and a returned pod each by their own number.
+// The dock as rules: the Companion is seated at the Station or lifted, what it says at a dock (dock_offer fills dock_out) and what it takes
+// from what the Station says back (dock_take applies dock_in), the freeze while docked in the middle of an expedition, and the trip an
+// expedition leaves for the Station. The reference's syncStation, carryApply, fieldFrozen, frozenRefuses and startBlock
+// (exploration/index.html and src/logic/care.mjs, commit f901589), in whole numbers. Reads and writes the game only through state/; events
+// out: the EV_* of the dock. It knows nothing of pages, storage or JSON: the adapter (platform/station-old.mjs) turns the two records into
+// the Station's own file, and main hands them over. Applied once by its number (the Station's ARCHITECTURE 2.7): a crate leaves the Bay
+// when the Station took it, whatever the dock count; everything else only at a dock (the Station says docked, or its count is above the one
+// the Companion has taken); a Probe number, a carry request and a returned pod each by their own number.
 import { PHASE_START, PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP,
+  EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED,
 } from '../data/codes.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
-import { REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, REQ_ADD, REQ_HOME, TIER_MAX, TIER_SHIELD, DOCK_SAY_FIRST, DOCK_SAY_AGAIN, DOCK_SAY_START } from '../data/dock.mjs';
+import {
+  REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, REQ_ADD, REQ_HOME, TIER_MAX, TIER_SHIELD, DOCK_SAY_FIRST, DOCK_SAY_AGAIN,
+  DOCK_SAY_START
+} from '../data/dock.mjs';
 import { game_emit, game_events_clear, game_set_msg } from '../state/game.mjs';
 import { roster_kinds } from '../state/roster.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
-  dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead, dock_known_add, dock_mibi_add, dock_mibi_set,
-  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_mibi_find, dock_carried_find, dock_known_has, dock_out_fill,
+  dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead,
+  dock_known_add, dock_mibi_add, dock_mibi_set,
+  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_mibi_find, dock_carried_find, dock_known_has,
+  dock_out_fill,
 } from '../state/dock.mjs';
 import { dock_take_returned } from './dock-return.mjs';
 import { dark_relight } from './dark.mjs';
@@ -25,24 +33,31 @@ export function dock_on_exp(g) {
   return g.phase === PHASE_MAP || g.phase === PHASE_PLACE ? 1 : 0;
 }
 
-// Docked in the middle of an expedition: the field is frozen (the reference's fieldFrozen), and the expedition goes on as it was when the Companion is lifted.
+// Docked in the middle of an expedition: the field is frozen (the reference's fieldFrozen), and the expedition goes on as it was when the
+// Companion is lifted.
 export function dock_frozen(g) {
   return g.dock.seated !== 0 && dock_on_exp(g) !== 0 ? 1 : 0;
 }
 
-// The presses that would move him, spend or act in the field (the reference's frozenRefuses: arrows, ✓ and Call on the reach view and in a place). The views, the menu and End expedition stay.
+// The presses that would move him, spend or act in the field (the reference's frozenRefuses: arrows, ✓ and Call on the reach view and in a
+// place). The views, the menu and End expedition stay.
 function field_action(action) {
-  return action === ACT_UP || action === ACT_DOWN || action === ACT_LEFT || action === ACT_RIGHT || action === ACT_CALL || action === ACT_CONFIRM ? 1 : 0;
+  return action === ACT_UP || action === ACT_DOWN || action === ACT_LEFT || action === ACT_RIGHT || action === ACT_CALL ||
+    action === ACT_CONFIRM ?
+    1 :
+    0;
 }
 
-// What the refusal of this press says: the first of a dock gives the reason, the later ones are short, and setting out while docked has its own line; -1 when the press is not refused.
+// What the refusal of this press says: the first of a dock gives the reason, the later ones are short, and setting out while docked has its
+// own line; -1 when the press is not refused.
 function refusal(g, action) {
   if (dock_frozen(g) && field_action(action)) return g.dock.said ? DOCK_SAY_AGAIN : DOCK_SAY_FIRST;
   if (g.dock.seated && g.phase === PHASE_START && action === ACT_CONFIRM) return DOCK_SAY_START;
   return -1;
 }
 
-// A field press while docked is refused: nothing is spent and nothing is written but the line (the reference's refuseFrozen). Returns 1 when it was refused; the caller then goes no further.
+// A field press while docked is refused: nothing is spent and nothing is written but the line (the reference's refuseFrozen). Returns 1
+// when it was refused; the caller then goes no further.
 export function dock_refuses(g, action) {
   const say = refusal(g, action);
   if (say < 0) return 0;
@@ -52,7 +67,8 @@ export function dock_refuses(g, action) {
   return 1;
 }
 
-// The Dock control pressed: the Companion is seated. Returns 1 when it was not already. EV_DOCKED a = 1 when an expedition runs, so the field freezes.
+// The Dock control pressed: the Companion is seated. Returns 1 when it was not already. EV_DOCKED a = 1 when an expedition runs, so
+// the field freezes.
 export function dock_seat(g) {
   if (g.dock.seated) return 0;
   game_events_clear(g);
@@ -71,7 +87,8 @@ export function dock_lift(g) {
   return 1;
 }
 
-// An expedition sets out with the Probe as it is: its tier's plates, or the ones the Station left it if fewer (the reference's startExpedition: clamp(S.shield, 1, tier.shield)).
+// An expedition sets out with the Probe as it is: its tier's plates, or the ones the Station left it if fewer (the reference's
+// startExpedition: clamp(S.shield, 1, tier.shield)).
 export function dock_expedition_out(g) {
   const d = g.dock;
   const smax = TIER_SHIELD[d.tier];
@@ -89,7 +106,8 @@ export function dock_offer(g, out) {
   roster_kinds(g.roster, out.kinds);
 }
 
-// An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.
+// An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this
+// expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.
 export function dock_trip_note(g, w, num) {
   let places = 0;
   for (let i = 0; i < MAP_CELLS; i++) if (g.place[i].exp_in !== 0) places |= 1 << w.lv[i].ground;
@@ -114,7 +132,8 @@ function take_crates(g, inn) {
   if (crates > 0) game_emit(g, EV_CRATES_TAKEN, crates, pods);
 }
 
-// The plates the Probe has after the Station's word. Between expeditions they are the Station's; mid-expedition they only rise, up to this expedition's own most (and the expedition's are written).
+// The plates the Probe has after the Station's word. Between expeditions they are the Station's; mid-expedition they only rise, up to this
+// expedition's own most (and the expedition's are written).
 function probe_plates(g, inn) {
   const d = g.dock;
   if (!dock_on_exp(g)) return inn.probe_shield;
@@ -126,7 +145,8 @@ function probe_plates(g, inn) {
   return shield;
 }
 
-// The Probe as the Station mended or upgraded it, once by its number. A new tier waits for the next set-out (the expedition's own most stays).
+// The Probe as the Station mended or upgraded it, once by its number. A new tier waits for the next set-out (the expedition's
+// own most stays).
 function take_probe(g, inn) {
   const d = g.dock;
   if (inn.probe_seq <= d.probe_seen) return;
@@ -139,7 +159,8 @@ function take_probe(g, inn) {
   if (tier > was) game_emit(g, EV_TIER_UP, tier, dock_on_exp(g));
 }
 
-// A mibi the Station hatched comes home; one it knew already takes its name, birth, growing time, and bond. One released before the Companion ever knew it is not made.
+// A mibi the Station hatched comes home; one it knew already takes its name, birth, growing time, and bond. One released before the
+// Companion ever knew it is not made.
 function take_mibis(g, inn) {
   const d = g.dock;
   for (let i = 0; i < inn.mibi_n; i++) {
@@ -149,7 +170,9 @@ function take_mibis(g, inn) {
       at = dock_mibi_add(d, inn.mibi_id[i], inn.mibi_sp[i], inn.mibi_from[i]);
       game_emit(g, EV_MIBI_HOME, inn.mibi_id[i], 1);
     }
-    dock_mibi_set(d, at, inn.mibi_born[i], inn.mibi_grow_at[i], inn.mibi_since[i], inn.mibi_since_floor[i], inn.mibi_bonded[i], inn.mibi_name, i);
+    dock_mibi_set(
+      d, at, inn.mibi_born[i], inn.mibi_grow_at[i], inn.mibi_since[i], inn.mibi_since_floor[i], inn.mibi_bonded[i], inn.mibi_name, i
+    );
   }
 }
 
@@ -169,7 +192,8 @@ function why_not(g, inn, id) {
   return d.carried_n >= CARRY_MAX ? REFUSE_FULL : -1;
 }
 
-// One request of the Station: take a mibi along (refused for a reason, which is kept), or leave it at home (nothing when it is not with him).
+// One request of the Station: take a mibi along (refused for a reason, which is kept), or leave it at home (nothing when it is
+// not with him).
 function answer_request(g, inn, k) {
   const d = g.dock;
   const id = inn.req_id[k];
@@ -192,7 +216,8 @@ function answer_request(g, inn, k) {
   game_emit(g, EV_CARRY_LEFT, id, 0);
 }
 
-// The Station's requests, between expeditions only, in the order of their numbers, each once (the ones at or below the number the Companion has answered are skipped).
+// The Station's requests, between expeditions only, in the order of their numbers, each once (the ones at or below the number the Companion
+// has answered are skipped).
 function take_requests(g, inn) {
   for (;;) {
     let next = -1;
@@ -205,7 +230,8 @@ function take_requests(g, inn) {
   }
 }
 
-// A mibi the Station has released is gone from now on: it leaves the carried set, and the lead is cleared (between expeditions; mid-expedition it waits).
+// A mibi the Station has released is gone from now on: it leaves the carried set, and the lead is cleared (between expeditions;
+// mid-expedition it waits).
 function take_released(g, inn) {
   const d = g.dock;
   for (let i = 0; i < inn.mibi_n; i++) {
@@ -219,9 +245,10 @@ function take_released(g, inn) {
   }
 }
 
-// What the Station says back is applied, in the order of the design's table 2.2: the dock's state, the crates it took, the Probe, the mibis, the kinds known, the requests, the released. The events of it are
-// the game's events until the next press. A record applied twice changes nothing the second time; one older than the dock the Companion has taken changes only the crates. The pods returned to the wild come
-// last, between expeditions, each by its number (rules/dock-return.mjs).
+// What the Station says back is applied, in the order of the design's table 2.2: the dock's state, the crates it took, the Probe, the
+// mibis, the kinds known, the requests, the released. The events of it are the game's events until the next press. A record applied twice
+// changes nothing the second time; one older than the dock the Companion has taken changes only the crates. The pods returned to the wild
+// come last, between expeditions, each by its number (rules/dock-return.mjs).
 export function dock_take(g, inn) {
   const d = g.dock;
   game_events_clear(g);

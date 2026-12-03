@@ -1,6 +1,7 @@
-// The veil: what the explorer has seen of the place. Walking lifts it in a short flood round him (through open ground, stopping at the first blocking tile); a Call lifts a round of CALL_R tiles
-// and the thin gaps just outside it. Whatever is lifted stays lifted. As the reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots.
-// Writes only through state/ (game_seen_lift, game_set_walked); reads the level record of state/level.mjs.
+// The veil: what the explorer has seen of the place. Walking lifts it in a short flood round him (through open ground, stopping at the
+// first blocking tile); a Call lifts a round of CALL_R tiles and the thin gaps just outside it. Whatever is lifted stays lifted. As the
+// reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots. Writes only through state/
+// (game_seen_lift, game_set_walked); reads the level record of state/level.mjs.
 import { level_walks } from '../state/level.mjs';
 import {
   PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
@@ -25,10 +26,12 @@ export function seen_is_seen_in(g, slot, lv, x, y) {
   return ((game_place(g, slot).seen[y] >>> x) & 1) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
 
-// The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile expands whatever it is).
+// The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile
+// expands whatever it is).
 export function seen_walk_lift(g, lv, px, py) {
   const grid = lv.grid;
-  const limit = grid.raised[py * grid.w + px] ? WALK_D2_HIGH : WALK_D2;   // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
+  // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
+  const limit = grid.raised[py * grid.w + px] ? WALK_D2_HIGH : WALK_D2;
   marked.fill(0);
   let head = 0;
   let tail = 0;
@@ -57,7 +60,8 @@ export function seen_walk_lift(g, lv, px, py) {
   return lifted;
 }
 
-// floor(a / sqrt(d2) + 1 / 2), the reference's Math.round(a / d) for a whole a and d = sqrt(d2), by comparing squares: the greatest n with (2n - 1) * sqrt(d2) <= 2a.
+// floor(a / sqrt(d2) + 1 / 2), the reference's Math.round(a / d) for a whole a and d = sqrt(d2), by comparing squares: the greatest n with
+// (2n - 1) * sqrt(d2) <= 2a.
 export function seen_round_div_sqrt(a, d2) {
   const t = 2 * a;
   for (let n = 5; n >= -5; n--) {
@@ -83,8 +87,9 @@ function gap_has_land_behind(g, grid, x, y, cx, cy) {
   return 0;
 }
 
-// A Call from (cx, cy): the round, then the gaps just past it that have seen land right behind them (judged on the round alone, lifted together). Returns the tiles newly lifted.
-// r is the Call's reach in tiles (CALL_R by day; the night's is shorter): a tile lifts when its squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
+// A Call from (cx, cy): the round, then the gaps just past it that have seen land right behind them (judged on the round alone, lifted
+// together). Returns the tiles newly lifted. r is the Call's reach in tiles (CALL_R by day; the night's is shorter): a tile lifts when its
+// squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
 export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   const grid = lv.grid;
   let lifted = 0;
@@ -109,7 +114,8 @@ export function seen_call_lift(g, lv, cx, cy, r = CALL_R) {
   return lifted;
 }
 
-// A strike's flash: the square of tiles within r of (cx, cy), lifted whole (the reference's liftSquare, index.html :1458). Returns the tiles newly lifted.
+// A strike's flash: the square of tiles within r of (cx, cy), lifted whole (the reference's liftSquare, index.html :1458). Returns the
+// tiles newly lifted.
 export function seen_square_lift(g, lv, cx, cy, r) {
   const grid = lv.grid;
   let lifted = 0;
@@ -135,7 +141,8 @@ export function seen_line_lift(g, ax, ay, bx, by) {
   return lifted;
 }
 
-// The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows), lifted when that place has it lifted. Off the map: under the veil.
+// The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows),
+// lifted when that place has it lifted. Off the map: under the veil.
 export function seen_next_door(g, lv, x, y) {
   const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;
   const dy = y < 0 ? -1 : y >= lv.grid.h ? 1 : 0;
@@ -147,8 +154,8 @@ export function seen_next_door(g, lv, x, y) {
   return (g.place[cy * MAP_W + cx].seen[ny] >>> nx) & 1;
 }
 
-// The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted only where the place next door has that tile lifted). far is
-// (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
+// The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
+// only where the place next door has that tile lifted). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(g, lv, far) {
   const mw = lv.grid.w + 2 * EDGE_M;
   const mh = lv.grid.h + 2 * EDGE_M;

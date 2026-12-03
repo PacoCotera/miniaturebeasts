@@ -1,7 +1,9 @@
-// A closed way in's line (parity D3). The reference's openingKind, lineCells, blockLine and applyLines (index.html:2630-2666 of the pinned page), in whole numbers.
-// A way in the bake calls closed (ways[i] 0) turns the tiles of its gap, LINE_DEPTH deep from the page's edge, to rock; a way past the Probe's range blocks nothing (the step across is the refusal),
-// except a side that is off the map or on the coast, which is closed whatever the range (crossReason's order). A bush or slab under a line tile waits out of the place's lists while the line stands.
-// Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other places keep the line of their last visit, as the page's cached layouts do.
+// A closed way in's line (parity D3). The reference's openingKind, lineCells, blockLine and applyLines (index.html:2630-2666 of the pinned
+// page), in whole numbers. A way in the bake calls closed (ways[i] 0) turns the tiles of its gap, LINE_DEPTH deep from the page's edge, to
+// rock; a way past the Probe's range blocks nothing (the step across is the refusal), except a side that is off the map or on the coast,
+// which is closed whatever the range (crossReason's order). A bush or slab under a line tile waits out of the place's lists while the line
+// stands. Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other
+// places keep the line of their last visit, as the page's cached layouts do.
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
@@ -28,7 +30,8 @@ function across_is_coast(cell) {
   return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
 }
 
-// Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's range and is not the coast.
+// Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's range and is
+// not the coast.
 function line_stands(g, realm, dir) {
   const across = realm_neighbour(realm, g.cell, dir);
   if (across_is_coast(across)) return 1;
@@ -51,18 +54,21 @@ function line_cells(lv, o) {
   }
 }
 
-// The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces the rewrite has).
+// The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces
+// the rewrite has).
 function feats_hold(g, lv) {
   for (let s = 0; s < lv.feat_n; s++) {
     const kind = lv.feat_kind[s];
-    if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;   // the reference's LINE_FEATS: 'kqujbs' (the cave's pieces are no place of the surface)
+    // the reference's LINE_FEATS: 'kqujbs' (the cave's pieces are no place of the surface)
+    if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
     const x = kind === FEAT_SLAB ? slabs_x(g, lv, s) : lv.feat_x[s];
     const y = kind === FEAT_SLAB ? slabs_y(g, lv, s) : lv.feat_y[s];
     if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, s);
   }
 }
 
-// The lines of the place of `slot`, the cell the game stands in (g.cell), made again: the last visit's come off, the closed ways in of now go on.
+// The lines of the place of `slot`, the cell the game stands in (g.cell), made again: the last visit's come off, the closed ways in of
+// now go on.
 export function lines_apply(g, w, slot) {
   const lv = w.lv[slot];
   level_line_clear(lv);

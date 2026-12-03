@@ -1,7 +1,10 @@
-// The warm stones of a set-out (the reference's chooseWarm :1407 and ensureCharge :1692, index.html f901589): which stones of the places in reach the sun has warmed this turn, chosen once when the expedition sets
-// out. The reference chooses at the set-out only (and for a save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next set-out chooses anew.
-// It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the
-// places (piece_warm_add, piece_warm_clear) and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (g.place[].last_in, the reference's S.lastEntered) is no candidate.
+// The warm stones of a set-out (the reference's chooseWarm :1407 and ensureCharge :1692, index.html f901589): which stones of the places
+// in reach the sun has warmed this turn, chosen once when the expedition sets out. The reference chooses at the set-out only (and for a
+// save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next
+// set-out chooses anew. It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and
+// what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the places (piece_warm_add, piece_warm_clear)
+// and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (g.place[].last_in, the reference's S.lastEntered)
+// is no candidate.
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
@@ -35,7 +38,8 @@ function name_put(lead, v) {
   return n;
 }
 
-// The reference's rnd(seed, 'warm', turn, key, id) as 32 bits (the draw before the division): key is the cell as text, id the stone's `k<number>`.
+// The reference's rnd(seed, 'warm', turn, key, id) as 32 bits (the draw before the division): key is the cell as text, id
+// the stone's `k<number>`.
 export function warm_draw(seed, turn, cell, id) {
   let h = dice_int(dice_str(dice_int(dice_start(), seed), 'warm'), turn);
   h = dice_bytes(h, NAME, name_put(0, cell));
@@ -43,7 +47,8 @@ export function warm_draw(seed, turn, cell, id) {
   return dice_end(h);
 }
 
-// The place in the held level's list of the stone with that number, or -1 (a place the game does not hold, or a fit that has not the stone).
+// The place in the held level's list of the stone with that number, or -1 (a place the game does not hold, or a fit that has
+// not the stone).
 export function held_slot(lv, id) {
   if (lv === null) return -1;
   for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_STONE && lv.feat_id[s] === id) return s;
@@ -63,8 +68,8 @@ function stone_stand(g, w, cell, i, out) {
   out.drawn = p.wt[slot] === g.trip.turn ? 1 : 0;
 }
 
-// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list or by the sun
-// this turn.
+// Is stone i one that gives something now (the reference's stoneCharge above 0): a storm charge, or warm by the list or by the
+// sun this turn.
 function stone_gives(g, w, cell, i, stand) {
   stone_stand(g, w, cell, i, stand);
   if (stand.ch > 0) return 1;
@@ -112,9 +117,10 @@ function cell_dist(a, b) {
   return Math.abs((a % MAP_W) - (b % MAP_W)) + Math.abs(((a / MAP_W) | 0) - ((b / MAP_W) | 0));
 }
 
-// The warm stones into each place's list: among the stones of the reach (no storm charge, not drawn this turn) in the order of the draw plus WARM_NEAR times the cell's distance from the start, the first
-// WARM_MIN + hash(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1). The order key is the draw plus the distance times 2^30 (a quarter of 2^32): the reference's float sum has no rounding in it, so
-// the same order. The choice is left in `warm` (warm_new); returns how many were chosen.
+// The warm stones into each place's list: among the stones of the reach (no storm charge, not drawn this turn) in the order of the draw
+// plus WARM_NEAR times the cell's distance from the start, the first WARM_MIN + hash(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1). The
+// order key is the draw plus the distance times 2^30 (a quarter of 2^32): the reference's float sum has no rounding in it, so the same
+// order. The choice is left in `warm` (warm_new); returns how many were chosen.
 export function warm_choose(g, w, warm) {
   const seed = w.realm.seed;
   const turn = g.trip.turn;
@@ -142,8 +148,9 @@ export function warm_choose(g, w, warm) {
 
 // ---------------------------------------------------------------- the sun's one stone
 
-// The doubled walk from stone (x, y) of the place of `cell` to the nearest way in: a place other than the start has the door of the side toward the start on each axis it differs on; the start's own has
-// the place's bottom door. Doubled so the half tiles of the reference's `lay.w / 2` stay whole numbers.
+// The doubled walk from stone (x, y) of the place of `cell` to the nearest way in: a place other than the start has the door of the side
+// toward the start on each axis it differs on; the start's own has the place's bottom door. Doubled so the half tiles of the reference's
+// `lay.w / 2` stay whole numbers.
 function door_dist2(g, w, cell, x, y) {
   const s = w.stones;
   const pw = s.w[cell];

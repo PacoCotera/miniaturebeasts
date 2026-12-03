@@ -115,8 +115,8 @@ export function ease_los(ax, ay, bx, by) {
   return 1;
 }
 
-// Does one at (cx, cy) hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre, and in
-// sight.
+// Does one at (cx, cy) hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre,
+// and in sight.
 export function ease_heard(cx, cy, x, y, gait, wary) {
   const v = ease_carry(cx, cy, x, y, gait, wary);
   const dx = x - cx;

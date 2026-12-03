@@ -1,6 +1,7 @@
-// The sites a wild Loika may keep: made from a place's props and ground (the reference's gen7/haunts.mjs sitesOf and gen7/haunt-walk.mjs), once when the place is loaded.
-// An overlay read from the place, never part of the land. The inputs are the level (grid, blocking table, set pieces) and the creature world (cw: the props that make sites, the tiles the ground is walked from).
-// Writes only the site list and the walking-distance fields it is asked for; plain arrays, fixed sizes.
+// The sites a wild Loika may keep: made from a place's props and ground (the reference's gen7/haunts.mjs sitesOf and gen7/haunt-walk.mjs),
+// once when the place is loaded. An overlay read from the place, never part of the land. The inputs are the level (grid, blocking table,
+// set pieces) and the creature world (cw: the props that make sites, the tiles the ground is walked from). Writes only the site list and
+// the walking-distance fields it is asked for; plain arrays, fixed sizes.
 import {
   SITE_MAX, BIN_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS,
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
@@ -13,14 +14,16 @@ import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
 
-// Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used and left behind within one call.
+// Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used and left behind
+// within one call.
 const PLACE_N = PLACE_MAX_W * PLACE_MAX_H;
 const QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
 const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in
 const SITE_FIELD = new Int16Array(PLACE_N);   // sites_walkable: the walking distance from one site
 const SITES_ALL = sites_new();   // sites_walkable: the sites of the place, then the ones kept
 const SITES_KEEP = sites_new();
-const REACH_TABLE = new Uint8Array(SITE_MAX * SITE_MAX);   // sites_walkable: REACH_TABLE[i * SITE_MAX + j] = 1 when the walk from site i comes to the tile beside site j
+// sites_walkable: REACH_TABLE[i * SITE_MAX + j] = 1 when the walk from site i comes to the tile beside site j
+const REACH_TABLE = new Uint8Array(SITE_MAX * SITE_MAX);
 const BIN_KEY = new Int16Array(BIN_MAX);   // sites_of: the bins of a prop family
 const BIN_FIRST = new Int16Array(BIN_MAX);
 const BIN_COUNT = new Int16Array(BIN_MAX);
@@ -58,7 +61,8 @@ function site_add(out, kind, x, y, hollow) {
   out.n += 1;
 }
 
-// The props of a family inside the place (not on its outer ring), binned by 4 x 4 tiles in the order a bin is first met: the first prop of each bin, how many it holds, its first hollow trunk.
+// The props of a family inside the place (not on its outer ring), binned by 4 x 4 tiles in the order a bin is first met: the first prop of
+// each bin, how many it holds, its first hollow trunk.
 function bins_make(cw, w, h, fam, first, count, hollow) {
   const key = BIN_KEY;
   let n = 0;
@@ -91,7 +95,8 @@ function has_site(out, kind, x, y, close) {
   return 0;
 }
 
-// The sites of one place, in a fixed order: reed banks, tall-grass sweeps, groves, outcrops, shores, then the spare land sites. Each gets its number in the list as `id`.
+// The sites of one place, in a fixed order: reed banks, tall-grass sweeps, groves, outcrops, shores, then the spare land sites. Each gets
+// its number in the list as `id`.
 export function sites_of(cw, lv, out) {
   out.n = 0;
   const w = lv.grid.w;
@@ -115,7 +120,11 @@ export function sites_of(cw, lv, out) {
   for (let i = 0; i < cw.prop_n; i++) {   // a hollow trunk in no grove is a grove of its own
     const x = cw.prop_x[i];
     const y = cw.prop_y[i];
-    if (cw.prop_fam[i] === FAM_TREES && cw.prop_hollow[i] && x >= 1 && y >= 1 && x < w - 1 && y < h - 1 && !has_site(out, SITE_GROVE, x, y, -1)) site_add(out, SITE_GROVE, x, y, 1);
+    if (
+      cw.prop_fam[i] === FAM_TREES && cw.prop_hollow[i] && x >= 1 && y >= 1 && x < w - 1 && y < h - 1 &&
+        !has_site(out, SITE_GROVE, x, y, -1)
+    )
+      site_add(out, SITE_GROVE, x, y, 1);
   }
   bins = bins_make(cw, w, h, FAM_ROCKS, first, count, hollow);
   for (let b = 0; b < bins; b++) site_add(out, SITE_OUTCROP, cw.prop_x[first[b]], cw.prop_y[first[b]], 0);
@@ -174,7 +183,8 @@ export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   return (lv.grid.rimSteps[fy * lv.grid.w + fx] >> dir) & 1;
 }
 
-// The walking distance to tile (tx, ty) from every tile that can be walked to it, into d (Int16Array, -1 for none): one step costs one, a rim line is not crossed, a creature's tile in `shut` (or none) is closed.
+// The walking distance to tile (tx, ty) from every tile that can be walked to it, into d (Int16Array, -1 for none): one step costs one, a
+// rim line is not crossed, a creature's tile in `shut` (or none) is closed.
 const FIELD_DX = [0, 0, -1, 1];   // up, down, left, right, the reference's DIRS order
 const FIELD_DY = [-1, 1, 0, 0];
 export function sites_field(lv, tx, ty, shut, d) {
@@ -207,7 +217,8 @@ function can_stand_site(lv, reached, x, y) {
   return reached[y * lv.grid.w + x] && !level_solid(lv, x, y) ? 1 : 0;
 }
 
-// Front: below the site within a tile either side; side: level with it, to its left or right; both 3 to 5 tiles off, on ground reached from the ways in.
+// Front: below the site within a tile either side; side: level with it, to its left or right; both 3 to 5 tiles off, on ground reached from
+// the ways in.
 function has_spots(lv, reached, sx, sy) {
   let front = 0;
   let side = 0;

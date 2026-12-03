@@ -1,6 +1,8 @@
-// The strike marks: what the check button is and does for a mark in front, whether one can be read, the nearest to face, and what the world turn does to them (the reference's strikeWorth, strikeGain, readStrike
-// :1368-1378, nearStrike :894, the label :2916, index.html f901589). A mark is a place `slot` of the level's list (lv.feat_kind[slot] === FEAT_MARK: a baked one has lv.feat_age[slot], a fresh one has
-// lv.feat_fresh[slot] > 0 and its turn in g.place[...].piece.fresh_born); what the place keeps is state/pieces.mjs (took, read); this file writes only through its writers.
+// The strike marks: what the check button is and does for a mark in front, whether one can be read, the nearest to face, and what the world
+// turn does to them (the reference's strikeWorth, strikeGain, readStrike :1368-1378, nearStrike :894, the label :2916, index.html f901589).
+// A mark is a place `slot` of the level's list (lv.feat_kind[slot] === FEAT_MARK: a baked one has lv.feat_age[slot], a fresh one has
+// lv.feat_fresh[slot] > 0 and its turn in g.place[...].piece.fresh_born); what the place keeps is state/pieces.mjs (took, read); this file
+// writes only through its writers.
 import { CHECK_NONE, CHECK_READ_MARK, CHECK_MARK_FULL, EV_READ_MARK, MSG_READ_MARK, MSG_MARK_FULL } from '../data/codes.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { STRIKE_DATA } from '../data/marks.mjs';
@@ -24,7 +26,8 @@ function marks_live(g, lv, slot) {
   return mark_faded(lv, p, slot, g.trip.turn) === 0 && !mark_read(p, slot);
 }
 
-// What a press on the mark would add (strikeGain): its worth less what was already taken, no more than the hold has room for; never below 0.
+// What a press on the mark would add (strikeGain): its worth less what was already taken, no more than the hold has room for;
+// never below 0.
 function marks_gain(g, lv, slot) {
   const left = marks_worth(lv) - game_here(g).piece.took[slot];
   const room = CAP - g.hold.mat[MAT_D];
@@ -38,14 +41,16 @@ export function marks_check_a(g, lv, slot) {
   return marks_live(g, lv, slot) ? marks_gain(g, lv, slot) : 0;
 }
 
-// What the check button is with a mark at place `slot` in front: CHECK_READ_MARK when it is unfaded, unread and its gain fits the hold, CHECK_MARK_FULL when the hold has no room, else CHECK_NONE.
+// What the check button is with a mark at place `slot` in front: CHECK_READ_MARK when it is unfaded, unread and its gain fits the hold,
+// CHECK_MARK_FULL when the hold has no room, else CHECK_NONE.
 export function marks_check(g, lv, slot) {
   if (!marks_live(g, lv, slot)) return CHECK_NONE;
   return marks_gain(g, lv, slot) > 0 ? CHECK_READ_MARK : CHECK_MARK_FULL;
 }
 
-// The check button pressed on that mark: reads it into the hold (readStrike). With no room the line says so and nothing is spent and the mark stays. The mark keeps what was taken and is read, with the turn,
-// only once its whole worth is taken. Returns 1 when a turn was spent, else 0.
+// The check button pressed on that mark: reads it into the hold (readStrike). With no room the line says so and nothing is spent and the
+// mark stays. The mark keeps what was taken and is read, with the turn, only once its whole worth is taken. Returns 1 when a turn was
+// spent, else 0.
 export function marks_confirm(g, lv, slot) {
   const p = game_here(g).piece;
   game_events_clear(g);
@@ -66,13 +71,15 @@ export function marks_confirm(g, lv, slot) {
   return 1;
 }
 
-// Whether the mark at place `slot` can be read now: 1 or 0 (a press can read it: unfaded, unread, a gain above 0). The caller has checked that the tile is lifted and ground to reach it lies beside it.
+// Whether the mark at place `slot` can be read now: 1 or 0 (a press can read it: unfaded, unread, a gain above 0). The caller has checked
+// that the tile is lifted and ground to reach it lies beside it.
 export function marks_left(g, lv, slot) {
   return marks_live(g, lv, slot) && marks_gain(g, lv, slot) > 0 ? 1 : 0;
 }
 
-// Is tile (x, y) on the walk view's screen (the reference's onScreen: the whole tile inside the view)? The view follows him to where it keeps him in sight; the rewrite's camera rests live in main.mjs (render),
-// which the rules cannot read, so this is the view centred on his tile and kept inside the picture: it can differ from the camera's rest.
+// Is tile (x, y) on the walk view's screen (the reference's onScreen: the whole tile inside the view)? The view follows him to where it
+// keeps him in sight; the rewrite's camera rests live in main.mjs (render), which the rules cannot read, so this is the view centred on his
+// tile and kept inside the picture: it can differ from the camera's rest.
 function marks_on_screen(g, lv, x, y) {
   const pic_w = (lv.grid.w + 2 * APRON) * TILE;
   const pic_h = (lv.grid.h + 2 * APRON) * TILE;
@@ -87,8 +94,8 @@ function marks_on_screen(g, lv, x, y) {
   return px >= cx && px + TILE <= cx + VIEW_W && py >= cy && py + TILE <= cy + VIEW_H ? 1 : 0;
 }
 
-// The nearest mark to face for "Face the strike mark" (nearStrike): the unread, unfaded mark he has seen, on the screen, with a gain above 0; 1 and out.x, out.y, out.d (Manhattan distance from him) filled,
-// or 0 for none. The first of the nearest in the list wins a tie.
+// The nearest mark to face for "Face the strike mark" (nearStrike): the unread, unfaded mark he has seen, on the screen, with a gain above
+// 0; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. The first of the nearest in the list wins a tie.
 export function marks_near(g, lv, out) {
   let best = -1;
   let best_d = 0;
@@ -107,4 +114,5 @@ export function marks_near(g, lv, out) {
   return 1;
 }
 
-// The world turn needs no call here: a mark fades by the turn it is read at (mark_faded). The storm's fresh marks draw from the turn's own stream (rules/turn-storm.mjs: the pick is drawn, the tile is not placed yet).
+// The world turn needs no call here: a mark fades by the turn it is read at (mark_faded). The storm's fresh marks draw from the turn's own
+// stream (rules/turn-storm.mjs: the pick is drawn, the tile is not placed yet).
