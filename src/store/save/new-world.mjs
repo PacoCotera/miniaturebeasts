@@ -9,7 +9,7 @@ import { dock_new, pending_new } from './record-dock.mjs';
 
 const REALM_KEPT = ['began', 'turn', 'exp_n', 'tier', 'deep_read', 'total_actions', 'next_id', 'shield', 'probe_seen', 'carry_seen'];
 const COUNTS_KEPT = ['play_moments', 'play_pages'];
-const SLEEP_KEPT = ['night_sleep', 'night_sleep_got'];
+const SLEEP_KEPT = ['night_sleep', 'night_hab_rec', 'night_noted'];
 const DARK_KEPT = ['sk_dark', 'sk_dark_pods', 'sk_dark_e', 'sk_dark_d', 'sk_dark_s'];
 const HOLD_BURIED = ['hold_pod_bur'];
 const COME_HOME = ['carried_count', 'carried_id'];   // the mibis with him are home again

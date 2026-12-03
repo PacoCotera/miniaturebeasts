@@ -3,7 +3,9 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (19: where she keeps, the haunt of each part of the day her prints were read at,
+// the rewrite's own save version: the record of record.mjs (20: noting a habit: what her notes gave and her keepsakes, night_hab_rec (her
+// sleep card's night_sleep_got is its sleep byte), the day's notes night_noted and the ranges noted of a play, pl_cr_hab_notes and
+// lc_hab_notes; 19: where she keeps, the haunt of each part of the day her prints were read at,
 // her_keep_*, a prints row's own time, book_when, and the
 // day's prints read, night_read_n and its rows; 18: a place's creature has its kind, pl_cr_sp, and a place keeps 16, not 12;
 // 17: the Log's rows, when and where each Loika was met and where she was last
@@ -20,7 +22,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 19;
+export const SAVE_FORMAT = 20;
 export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;

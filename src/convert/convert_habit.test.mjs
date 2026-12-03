@@ -7,7 +7,10 @@ import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { SLOT_N, TILE_KEY } from '../data/creatures.mjs';
-import { HAB_NONE, HAB_SLEEP, DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
+import {
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT,
+  RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT,
+} from '../data/habit.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 // The save's day is at light 60 (the morning) of turn 3.
@@ -30,35 +33,44 @@ test('a key <id>:sleep of day.hab is the day\'s sleep record (played, lost, miss
   assert.equal(row(r, 'day.hab').count, 2);
 });
 
-test('habits{}: what her sleep card has learnt is carried as its three bits; the rest of her records stays dropped, one for each', () => {
+test('habits{}: what her notes gave, a range noted and the keepsake given are carried by habit; the rest of her records stays dropped, one for each', () => {
   const r = converted((old) => {
     old.habits = {
       12: { sleep: { got: { coat: 1, place: 1 }, ranges: { near: 1 }, best: 'near', plays: 1 } },
-      7: { sleep: { got: { face: 1 } }, calm: { got: {}, ranges: {} } },
-      9: { sleep: { got: {} } },
+      7: { sleep: { got: { face: 1 } }, still: { got: { face: 1 }, ranges: { near: 1 } }, calm: { got: {}, ranges: {}, sample: 'sc' } },
+      9: { sleep: { got: {} }, shake: { got: {}, ranges: {}, sample: 'st' } },
     };
   });
-  assert.deepEqual([r.record.night_sleep_got[12], r.record.night_sleep_got[7], r.record.night_sleep_got[9]], [GOT_COAT | GOT_PLACE, GOT_FACE, 0]);
-  assert.equal(row(r, 'habits').count, 2, 'Loika 12\'s notes of her sleep and Loika 7\'s calm habit');
+  const at = (id, hab) => r.record.night_hab_rec[id * HAB_N + hab];
+  assert.deepEqual([at(12, HAB_SLEEP), at(7, HAB_SLEEP), at(9, HAB_SLEEP)], [GOT_COAT | GOT_PLACE | REC_NOTED, GOT_FACE, 0]);
+  assert.deepEqual([at(7, HAB_NONE), at(7, HAB_CALM), at(9, HAB_SHAKE)], [GOT_FACE | REC_NOTED, REC_KEPT, 0], 'a whisker is the calm record\'s; a tuft is the hold\'s');
+  assert.equal(row(r, 'habits').count, 2, 'Loika 12\'s best and plays, and the tuft of Loika 9\'s shake record');
   const only = converted((old) => { old.habits = { 3: { sleep: { got: { coat: 1, face: 1, place: 1 } } } }; });
-  assert.equal(only.record.night_sleep_got[3], GOT_COAT | GOT_FACE | GOT_PLACE);
+  assert.equal(only.record.night_hab_rec[3 * HAB_N + HAB_SLEEP], GOT_COAT | GOT_FACE | GOT_PLACE);
   assert.equal(row(only, 'habits'), undefined);
 });
 
-test('a creature playing the sleep habit carries its three numbers; a calm or shake habit is counted; her notes are counted', () => {
+test('the keys sn:, st: and sight: of day.hab are the day\'s notes by range; a key the table lacks stays dropped', () => {
+  const r = converted((old) => { old.day.hab = { 'sn:12:far': 1, 'st:12:near': 1, 'st:7:mid': 1, 'sight:7': 1, 'st:999:far': 1, 'st:7:close': 1 }; });
+  assert.equal(r.record.night_noted[12], (1 << (NOTED_SLEEPER + RANGE_FAR)) | (1 << (NOTED_STILL + RANGE_NEAR)));
+  assert.equal(r.record.night_noted[7], (1 << (NOTED_STILL + RANGE_MID)) | (1 << NOTED_SIGHT));
+  assert.equal(row(r, 'day.hab').count, 2);
+});
+
+test('a creature playing the sleep habit carries its numbers and the ranges noted; a calm or shake habit is counted', () => {
   const r = converted((old) => {
     cr(old, [
       { id: 5, sp: 0, x: 3, y: 4, st: 'hab', hb: { k: 'sleep', n: 5, tell: 3, notes: {}, pose: 'idle' } },
       { id: 6, sp: 0, x: 5, y: 5, st: 'hab', hb: { k: 'calm', n: 1, tell: 2, v: 9, notes: {} } },
-      { id: 7, sp: 0, x: 6, y: 5, st: 'hab', hb: { k: 'sleep', n: 0, tell: 4, notes: { front: 'near' } } },
+      { id: 7, sp: 0, x: 6, y: 5, st: 'hab', hb: { k: 'sleep', n: 0, tell: 4, notes: { near: 'near', far: 'far' } } },
       { id: 8, sp: 0, x: 7, y: 5, st: 'idle' },
     ]);
   });
   const rec = r.record;
   assert.deepEqual([0, 1, 2, 3].map((t) => rec.lc_hab[t]), [HAB_SLEEP, HAB_NONE, HAB_SLEEP, HAB_NONE]);
   assert.deepEqual([rec.lc_hab_n[0], rec.lc_hab_tell[0], rec.lc_hab_n[2], rec.lc_hab_tell[2]], [5, 3, 0, 4]);
+  assert.deepEqual([rec.lc_hab_notes[0], rec.lc_hab_notes[2]], [0, (1 << RANGE_NEAR) | (1 << RANGE_FAR)]);
   assert.equal(row(r, 'exp.live{}.cr[].hb').count, 1);
-  assert.equal(row(r, 'exp.live{}.cr[].hb.notes').count, 1);
   assert.equal(r.dropped.every((d) => d.listed === 1), true, 'nothing is dropped without a row');
 });
 

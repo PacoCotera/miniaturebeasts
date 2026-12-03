@@ -47,6 +47,9 @@ export function creature_new() {
     cr_hab: new Uint8Array(CR_MAX),
     cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
     cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
+    // writer: game_cr_hab_note, game_cr_hab_start, game_cr_hab_end. The ranges noted of the play in progress, one bit each by range
+    // (data/habit.mjs RANGE_*); cleared when the habit ends.
+    cr_hab_notes: new Uint8Array(CR_MAX),
     // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease
     // again) write all five.
     // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
@@ -82,6 +85,7 @@ function creature_set(p, i, c, clear_hs) {
   p.cr_hab[i] = 0;
   p.cr_hab_n[i] = 0;
   p.cr_hab_tell[i] = 0;
+  p.cr_hab_notes[i] = 0;
   p.cr_ease[i] = 0;
   p.cr_quiet[i] = 0;
   p.cr_crowd[i] = 0;
@@ -112,6 +116,7 @@ function creature_copy(p, to, from) {
   p.cr_hab[to] = p.cr_hab[from];
   p.cr_hab_n[to] = p.cr_hab_n[from];
   p.cr_hab_tell[to] = p.cr_hab_tell[from];
+  p.cr_hab_notes[to] = p.cr_hab_notes[from];
   p.cr_ease[to] = p.cr_ease[from];
   p.cr_quiet[to] = p.cr_quiet[from];
   p.cr_crowd[to] = p.cr_crowd[from];
@@ -142,6 +147,7 @@ export function creature_read(p, i, rec, c) {
   p.cr_hab[i] = rec.pl_cr_hab[c + i];
   p.cr_hab_n[i] = rec.pl_cr_hab_n[c + i];
   p.cr_hab_tell[i] = rec.pl_cr_hab_tell[c + i];
+  p.cr_hab_notes[i] = rec.pl_cr_hab_notes[c + i];
   p.cr_ease[i] = rec.pl_cr_ease[c + i];
   p.cr_quiet[i] = rec.pl_cr_quiet[c + i];
   p.cr_crowd[i] = rec.pl_cr_crowd[c + i];
@@ -172,6 +178,7 @@ export function creature_write(p, i, rec, c) {
   rec.pl_cr_hab[c + i] = p.cr_hab[i];
   rec.pl_cr_hab_n[c + i] = p.cr_hab_n[i];
   rec.pl_cr_hab_tell[c + i] = p.cr_hab_tell[i];
+  rec.pl_cr_hab_notes[c + i] = p.cr_hab_notes[i];
   rec.pl_cr_ease[c + i] = p.cr_ease[i];
   rec.pl_cr_quiet[c + i] = p.cr_quiet[i];
   rec.pl_cr_crowd[c + i] = p.cr_crowd[i];
@@ -210,11 +217,12 @@ export function game_cr_token(g, cell, c) {
 
 // The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token),
 // only the habit's three numbers are set here.
-export function game_cr_token_hab(g, cell, i, hab, n, tell) {
+export function game_cr_token_hab(g, cell, i, hab, n, tell, notes) {
   const p = g.place[cell];
   p.cr_hab[i] = hab;
   p.cr_hab_n[i] = n;
   p.cr_hab_tell[i] = tell;
+  p.cr_hab_notes[i] = notes;
 }
 
 // The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set
@@ -295,6 +303,12 @@ export function game_cr_hab_start(g, i, hab, n, tell) {
   p.cr_hab[i] = hab;
   p.cr_hab_n[i] = n;
   p.cr_hab_tell[i] = tell;
+  p.cr_hab_notes[i] = 0;
+}
+
+// A range was noted of the play in progress (the reference's c.hb.notes[range]).
+export function game_cr_hab_note(g, i, range) {
+  here(g).cr_hab_notes[i] |= 1 << range;
 }
 
 // One more action of the habit has gone by.
@@ -310,6 +324,7 @@ export function game_cr_hab_end(g, i) {
   p.cr_hab[i] = 0;
   p.cr_hab_n[i] = 0;
   p.cr_hab_tell[i] = 0;
+  p.cr_hab_notes[i] = 0;
 }
 
 // Her ease and the count of quiet actions at it.

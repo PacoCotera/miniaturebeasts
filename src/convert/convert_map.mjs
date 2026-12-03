@@ -3,7 +3,7 @@
 // entry of the wrong kind sets the scan's error; the record is then thrown away by the caller.
 import { MAP_CELLS, ROWS_MAX, CR_MAX, BARE_MAX, LIVE_CR_MAX, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
 import { ST_WORDS, ST_IDLE, SLOT_N, SLOT_TAG, TILE_KEY } from '../data/creatures.mjs';
-import { HAB_SLEEP } from '../data/habit.mjs';
+import { HAB_SLEEP, RANGE_FAR, RANGE_MID, RANGE_NEAR } from '../data/habit.mjs';
 import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
@@ -155,7 +155,7 @@ function token_ease(sc, rec, i, t) {
 
 // The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told
 // by the count, and the sleep has no visitor); another habit (calm, shake) is
-// not built and is counted as left out, as are the notes a sleep habit holds.
+// not built and is counted as left out; the ranges noted of a sleep habit in play are carried.
 function token_hab(sc, rec, i, hb) {
   if (hb === undefined || hb === null) return;
   if (typeof hb !== 'object' || Array.isArray(hb)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -163,7 +163,13 @@ function token_hab(sc, rec, i, hb) {
   rec.lc_hab[i] = HAB_SLEEP;
   rec.lc_hab_n[i] = scan_int(sc, hb.n, 0, 255, 0);
   rec.lc_hab_tell[i] = scan_int(sc, hb.tell, 0, 255, 0);
-  if (hb.notes && typeof hb.notes === 'object' && Object.keys(hb.notes).length > 0) scan_add(sc, 'exp.live{}.cr[].hb.notes', 1);
+  rec.lc_hab_notes[i] = notes_bits(hb.notes);
+}
+
+// The ranges a play holds notes of (`notes`: { far, mid, near }) as one bit each.
+function notes_bits(notes) {
+  if (!notes || typeof notes !== 'object') return 0;
+  return (notes.far ? 1 << RANGE_FAR : 0) | (notes.mid ? 1 << RANGE_MID : 0) | (notes.near ? 1 << RANGE_NEAR : 0);
 }
 
 // A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are

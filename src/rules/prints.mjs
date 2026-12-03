@@ -7,7 +7,7 @@
 // explorer reads them from a tile away: it says when she was there, puts the haunt on her page, and writes the Log's row; it gives no Data
 // and spends
 // one light. A print read already says its line again, and spends nothing.
-// Writes only through state/ (night_read_set, night_got_set, her_keep_put, book_add and the message). The place's creatures and haunts are
+// Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the message). The place's creatures and haunts are
 // read as they are.
 // Not here: the paw drawn on the print's tile and its juice (art for the art desk), a tuft lying on the print (picked up with the tufts'
 // own check),
@@ -20,13 +20,13 @@ import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
-import { HAB_NONE, GOT_PLACE } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
 import { MSG_PRINTS, MSG_PRINTS_AGAIN } from '../data/codes.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
-import { night_read_has, night_read_add, night_got_set } from '../state/night.mjs';
+import { night_read_has, night_read_add, night_rec_set } from '../state/night.mjs';
 import { her_keep_put } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
@@ -300,7 +300,7 @@ export function prints_confirm(g, land) {
   book_add(g.book, BOOK_PRINTS, g.exp_n, g.days + 1, day_part(g.spent), land, book_from(g.start_cell, g.cell), id);
   book_when_put(g.book, L.part[k] + 1 + (L.yday[k] ? DAY_PART_N : 0));
   if (L.to[k] !== NO_SITE && (L.part[k] === PART_DUSK || L.part[k] === PART_NIGHT) && L.gone[k] === 0)
-    night_got_set(g.night, id, GOT_PLACE);
+    night_rec_set(g.night, id, HAB_SLEEP, GOT_PLACE);
   game_set_msg(g, MSG_PRINTS, id, say_of(k, sites));
   return 1;
 }

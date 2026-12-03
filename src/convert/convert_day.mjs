@@ -2,13 +2,15 @@
 // carries them, in the order the save lists them, because
 // nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` say what her sleep habit did today (played, lost, missed):
 // they are carried as the day's sleep record. The other keys of `day.hab`
-// (the calm and shake habits' keys, the sightings paid) are not carried (a counted line of the dropped list), but the keys
-// `read:<id>:<x>,<y>` are:
-// the prints read today (rules/prints.mjs). `habits{}` (what
-// each named Loika has learnt) carries what her sleep card has learnt.
+// (the calm and shake habits' keys) are not carried (a counted line of the dropped list), but the keys `sn:`, `st:` and `sight:` (the
+// notes made today) and `read:<id>:<x>,<y>` (the prints read today, rules/prints.mjs) are. `habits{}` (what each named Loika has learnt)
+// carries what her notes gave, that a range was noted and that the keepsake was given.
 import { scan_add } from './scan.mjs';
 import { FED_MAX, ID_MAX, READ_MAX } from '../data/night.mjs';
-import { DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
+import {
+  DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, HAB_N, HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE,
+  HAB_SAMPLE, RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT,
+} from '../data/habit.mjs';
 
 // A key `fed:<id>` of the day's habit record with a plain id inside the rewrite's table. Returns the id, or -1.
 function fed_id_of(key, value) {
@@ -33,6 +35,16 @@ function read_of(key, value) {
 }
 
 const SLEEP_STATE = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
+const RANGE_OF = { far: RANGE_FAR, mid: RANGE_MID, near: RANGE_NEAR };
+
+// A key of a note made today: `sn:<id>:<range>` of a sleeper, `st:<id>:<range>` of a plain sight, `sight:<id>` the sighting paid. Returns
+// [id, the NOTED_* bit], or null when it is not one the table holds.
+function noted_of(key, value) {
+  const m = /^(sn|st):([0-9]+):(far|mid|near)$/.exec(key);
+  if (m && value && +m[2] < ID_MAX) return [+m[2], (m[1] === 'sn' ? NOTED_SLEEPER : NOTED_STILL) + RANGE_OF[m[3]]];
+  const s = /^sight:([0-9]+)$/.exec(key);
+  return s && value && +s[1] < ID_MAX ? [+s[1], NOTED_SIGHT] : null;
+}
 
 // One key of the day's habit record: carried into the record when it is one of the three kinds the rewrite keeps and the record has room.
 // Returns 1 when it was.
@@ -47,6 +59,11 @@ function hab_key(rec, key, value) {
   const sleep = sleep_id_of(key, value);
   if (sleep >= 0) {
     rec.night_sleep[sleep] = SLEEP_STATE[value];
+    return 1;
+  }
+  const noted = noted_of(key, value);
+  if (noted !== null) {
+    rec.night_noted[noted[0]] |= 1 << noted[1];
     return 1;
   }
   const read = read_of(key, value);
@@ -77,21 +94,37 @@ export function conv_habits(sc, rec, habits) {
   if (left > 0) scan_add(sc, 'habits', left);
 }
 
-// One Loika's records of what she has done (by habit): her sleep card's bits are carried; returns how many records stay dropped.
+// One Loika's records of what she has done (by habit): what her notes gave, that a range was noted and that the keepsake was given are
+// carried; returns how many records stay dropped.
 function habits_of(rec, id, kinds) {
   if (!kinds || typeof kinds !== 'object') return 1;
   const ok = /^[0-9]+$/.test(id) && +id < ID_MAX;
   const names = Object.keys(kinds);
   let left = 0;
-  for (let k = 0; k < names.length; k++) left += names[k] === 'sleep' && ok ? sleep_card(rec, +id, kinds.sleep) : 1;
+  for (let k = 0; k < names.length; k++) {
+    const hab = HAB_OF[names[k]];
+    left += ok && hab !== undefined ? habit_record(rec, +id, hab, kinds[names[k]]) : 1;
+  }
   return left;
 }
 
-// Her sleep card's learnt bits from `sleep.got` { coat, face, place }. Returns 1 when the record holds more than that (the notes of her
-// sleep), else 0.
-function sleep_card(rec, id, sleep) {
-  if (!sleep || typeof sleep !== 'object') return 1;
-  const got = sleep.got || {};
-  rec.night_sleep_got[id] = (got.coat ? GOT_COAT : 0) | (got.face ? GOT_FACE : 0) | (got.place ? GOT_PLACE : 0);
-  return Object.keys(sleep).some((f) => f !== 'got') ? 1 : 0;
+const HAB_OF = { still: HAB_NONE, sleep: HAB_SLEEP, calm: HAB_CALM, shake: HAB_SHAKE };
+const HAB_FIELDS_CARRIED = ['got', 'ranges', 'sample'];
+
+// What her notes gave: `got` { coat, face, place } as three bits.
+function got_bits(got) {
+  if (!got) return 0;
+  return (got.coat ? GOT_COAT : 0) | (got.face ? GOT_FACE : 0) | (got.place ? GOT_PLACE : 0);
+}
+
+// One habit's record of her: what her notes gave, a range noted when `ranges` is not empty, the keepsake given when `sample` is set and
+// the habit leaves one (the reference's SAMPLE: a tuft of the shake habit is the hold's, so it stays dropped). Returns 1 when the record
+// holds more than that (the best range, the plays and sightings, which nothing reads), else 0.
+function habit_record(rec, id, hab, old) {
+  if (!old || typeof old !== 'object') return 1;
+  const noted = old.ranges && Object.keys(old.ranges).length > 0 ? REC_NOTED : 0;
+  const kept = old.sample && HAB_SAMPLE[hab] !== 0 ? REC_KEPT : 0;
+  rec.night_hab_rec[id * HAB_N + hab] = got_bits(old.got) | noted | kept;
+  const tuft = old.sample && kept === 0;
+  return tuft || Object.keys(old).some((f) => !HAB_FIELDS_CARRIED.includes(f)) ? 1 : 0;
 }

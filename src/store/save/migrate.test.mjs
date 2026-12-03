@@ -13,6 +13,7 @@ import { game_new } from '../../state/game.mjs';
 import { resume_open } from '../../rules/resume.mjs';
 import { pods_gs } from '../../rules/pods.mjs';
 import { hold_sample_id } from '../../rules/hold.mjs';
+import { HAB_SLEEP, HAB_N } from '../../data/habit.mjs';
 
 // The fields format 3 added (the record before them is what a format 2 text holds).
 const NEW_FIELD = /^(exp_met|hold_pod_(sp|idk|ida|idb|gs|cell|name)|hold_sample_id|bay_(trip|turn|met|ev_|sample_id|pod_(bx|by|sp|idk|ida|idb|gs|cell|name))|pl_pod_(sp|idk|ida|idb|gs|name))/;
@@ -155,14 +156,14 @@ test('a record of format 12 is brought to format 13: not dark, nothing lost, no 
 
 test('a record of format 13 is brought to format 14: no habit plays, none recorded today, nothing learnt', () => {
   const doc = JSON.parse(codec_write(save_new()));
-  for (const k of Object.keys(doc)) if (k.startsWith('pl_cr_hab') || k.startsWith('lc_hab') || k === 'night_sleep' || k === 'night_sleep_got') delete doc[k];
+  for (const k of Object.keys(doc)) if (k.startsWith('pl_cr_hab') || k.startsWith('lc_hab') || k === 'night_sleep' || k === 'night_sleep_got' || k === 'night_hab_rec') delete doc[k];
   doc.format = 13;
   const back = codec_read(JSON.stringify(doc));
   assert.equal(back.err, SAVE_OK);
   const r = back.record;
   assert.equal(r.format, SAVE_FORMAT);
   assert.equal(r.pl_cr_hab.every((v) => v === 0) && r.pl_cr_hab_n.every((v) => v === 0) && r.pl_cr_hab_tell.every((v) => v === 0), true);
-  assert.equal(r.night_sleep.every((v) => v === 0) && r.night_sleep_got.every((v) => v === 0), true);
+  assert.equal(r.night_sleep.every((v) => v === 0) && r.night_hab_rec.every((v) => v === 0), true);
 });
 
 test('a record of format 14 is brought to format 15: every Loika at ease, no stay counted; a bolt kept ends by the record\'s clock', () => {
@@ -209,9 +210,9 @@ test('a habit that plays and the day\'s sleep record survive a write and a read'
   rec.pl_cr_hab_n[3] = 5;
   rec.pl_cr_hab_tell[3] = 3;
   rec.night_sleep[7] = 2;
-  rec.night_sleep_got[7] = 5;
+  rec.night_hab_rec[7 * HAB_N + HAB_SLEEP] = 5;
   const back = codec_read(codec_write(rec)).record;
-  assert.deepEqual([back.pl_cr_hab[3], back.pl_cr_hab_n[3], back.pl_cr_hab_tell[3], back.night_sleep[7], back.night_sleep_got[7]], [1, 5, 3, 2, 5]);
+  assert.deepEqual([back.pl_cr_hab[3], back.pl_cr_hab_n[3], back.pl_cr_hab_tell[3], back.night_sleep[7], back.night_hab_rec[7 * HAB_N + HAB_SLEEP]], [1, 5, 3, 2, 5]);
 });
 
 // A step runs only on a record older than the step's own format: the row for 15 is keyed 15, so a future format 16 cannot run it again

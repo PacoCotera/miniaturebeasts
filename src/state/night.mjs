@@ -3,6 +3,7 @@
 // the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap). A note names the setter rules call;
 // the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Her
 // pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
+import { HAB_N } from '../data/habit.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
@@ -27,10 +28,11 @@ export function night_new() {
     // writer: night_sleep_set, night_sleep_clear. The day's record of her sleep habit (data/habit.mjs DAY_*): none, played, lost. Cleared
     // with the fed flags.
     sleep: new Uint8Array(ID_MAX),
-    // writer: restore, night_got_set. What her sleep card has learnt (data/habit.mjs GOT_* bits), read by rules/habit.mjs. Reading her
-    // prints in the dew sets
-    // the place; noting a habit is not built.
-    sleep_got: new Uint8Array(ID_MAX),
+    // writer: restore, night_rec_set. What she has learnt and given of each habit, a byte for each of her habits (index id * HAB_N + the
+    // habit's code, data/habit.mjs: the plain sight is HAB_NONE): the GOT_* bits, REC_NOTED and REC_KEPT.
+    hab_rec: new Uint8Array(ID_MAX * HAB_N),
+    // writer: restore, night_noted_add, night_noted_clear. The day's notes of her: the NOTED_* bits.
+    noted: new Uint8Array(ID_MAX),
     // writer: night_read_add, night_read_clear. The day's record of her prints read, one row each: the Loika and the tile of her haunt
     // (the reference's habDay()['read:' + id + ':' + x + ',' + y]).
     read_n: 0,
@@ -75,9 +77,24 @@ export function night_sleep_clear(n) {
   n.sleep.fill(0);
 }
 
-// Her sleep card has learnt what the GOT_* bits say.
-export function night_got_set(n, id, bits) {
-  n.sleep_got[id] |= bits;
+// Her record of habit `hab` takes the bits (GOT_*, REC_*).
+export function night_rec_set(n, id, hab, bits) {
+  n.hab_rec[id * HAB_N + hab] |= bits;
+}
+
+// Her record of habit `hab`.
+export function night_rec(n, id, hab) {
+  return n.hab_rec[id * HAB_N + hab];
+}
+
+// The day's note NOTED_* `bit` of her is made.
+export function night_noted_add(n, id, bit) {
+  n.noted[id] |= 1 << bit;
+}
+
+// A new day: none of her is noted today.
+export function night_noted_clear(n) {
+  n.noted.fill(0);
 }
 
 // Were the prints of Loika `id` at the haunt tile (x, y) read today.

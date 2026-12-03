@@ -10,6 +10,11 @@ import { HINT_BED } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
+import { RANGE_N, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, NOTED_SIGHT } from '../../data/habit.mjs';
+
+const NOTES_ALL = (1 << RANGE_N) - 1;
+const REC_ALL = GOT_COAT | GOT_FACE | GOT_PLACE | REC_NOTED | REC_KEPT;
+const NOTED_ALL = (1 << (NOTED_SIGHT + 1)) - 1;
 
 // [count field, the list it counts]
 const COUNTS = [
@@ -32,6 +37,7 @@ const CODES = [
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
   ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read_id', ID_MAX - 1, 'night_read_n'],
+  ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
 ];
 
 // The smallest and largest value the list holds; a list of doubles or of text has no width to check.

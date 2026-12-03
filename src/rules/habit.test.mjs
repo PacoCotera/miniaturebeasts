@@ -20,7 +20,7 @@ import {
 import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import {
-  HAB_NONE, HAB_SLEEP, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD,
+  HAB_NONE, HAB_SLEEP, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD,
   PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
@@ -71,13 +71,13 @@ test('her tell is 2 actions, one more when she is wary (a half or more), one mor
 test('the card asks her coat, then her face, then where she goes; all three given, it is learned', () => {
   const g = game_new();
   assert.equal(habit_want(g, ID), WANT_COAT);
-  g.night.sleep_got[ID] = GOT_COAT;
+  g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT;
   assert.equal(habit_want(g, ID), WANT_FACE);
-  g.night.sleep_got[ID] = GOT_COAT | GOT_PLACE;
+  g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_PLACE;
   assert.equal(habit_want(g, ID), WANT_FACE);
-  g.night.sleep_got[ID] = GOT_COAT | GOT_FACE;
+  g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_FACE;
   assert.equal(habit_want(g, ID), WANT_PLACE);
-  g.night.sleep_got[ID] = GOT_COAT | GOT_FACE | GOT_PLACE;
+  g.night.hab_rec[ID * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_FACE | GOT_PLACE;
   assert.equal(habit_want(g, ID), WANT_KNOWN);
   assert.equal(habit_ease(g, 0), 0);
 });

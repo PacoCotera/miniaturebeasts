@@ -12,7 +12,7 @@ import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new, game_here } from './game.mjs';
 import { night_sleep_set } from './night.mjs';
-import { HAB_SLEEP, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
+import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { names_free } from '../rules/loika-names.mjs';
@@ -170,12 +170,12 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   const i = game_cr_add(g, cr_spec({ id: 94, x: 4, y: 5, wary: 50, drive: 60 }));
   game_cr_hab_start(g, i, HAB_SLEEP, 2, 4);
   night_sleep_set(g.night, 91, DAY_LOST);
-  g.night.sleep_got[94] = GOT_COAT | GOT_PLACE;
+  g.night.hab_rec[94 * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_PLACE;
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   const p = game_here(back.g);
   assert.deepEqual([p.cr_hab[i], p.cr_hab_n[i], p.cr_hab_tell[i], p.cr_st[i]], [HAB_SLEEP, 2, 4, ST_HAB]);
-  assert.deepEqual([back.g.night.sleep[91], back.g.night.sleep_got[94]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
+  assert.deepEqual([back.g.night.sleep[91], back.g.night.hab_rec[94 * HAB_N + HAB_SLEEP]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
 });
 
 // The one played game leaves these at 0 (review round 1: R2, R4, W2, W5, W6): each gets a distinct non-zero value, so a field read or

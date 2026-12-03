@@ -95,7 +95,8 @@ export const DROPPED = [
   // The creatures' own record and their ways (step 5), and what the player learned about each kind.
   [
     'habits', 5,
-    'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'
+    'what each named Loika\'s habit records hold, but what her notes gave, that a range was noted and that the keepsake was given '
+    + '(carried): the best range, the plays and the sightings counted, which nothing reads, and the tuft of the shake habit (the hold\'s)'
   ],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
   ['book[] (a row the Log has no words for)', 5,
@@ -143,9 +144,9 @@ export const DROPPED = [
   ['mibis[].habitsDone', 6, 'a mibi\'s habits done: step 6'],
   ['mibis[].tendDay', 6, 'the day a mibi was last tended: step 6'],
   ['day.camp', 6, 'the day\'s camp: step 6 (night)'],
-  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep habit\'s and the prints read '
-    + '(carried: the night closes the fed Loikas, the sleep record stops her habit, a print read today is not read twice): '
-    + 'the calm and shake habits and the sightings paid are dropped, step 6'],
+  ['day.hab', 6, 'what each named Loika\'s habits did today, but the fed: keys, the sleep habit\'s, the notes made and the prints read '
+    + '(carried: the night closes the fed Loikas, the sleep record stops her habit, a note made today is not made twice, a print read '
+    + 'today is not read twice): the calm and shake habits\' keys are dropped, step 6'],
   ['day.pend.trail', 3, 'the trail waiting for the next turn (its storm cells are carried): step 3'],
 
   // The region's map (step 3) and the places' own state (steps 3 to 5).
@@ -215,7 +216,6 @@ export const DROPPED = [
   ['exp.live{}.cr[].wary', 5, 'a creature wary: step 5'],
   ['exp.live{}.cr[].wet', ON_PURPOSE, 'weather (plan step 12)'],
   ['exp.live{}.cr[].hb', 5, 'a creature playing the calm or the shake habit (the sleep habit is carried): step 5'],
-  ['exp.live{}.cr[].hb.notes', 5, 'the notes a creature playing the sleep habit holds (which ranges noted her): step 5'],
   ['exp.live{}.cr[].visitor', 5, 'the creature that visits her: step 5'],
   ['exp.live{}.cr[].visit', 5, 'a visit waiting on her: step 5'],
   ['exp.live{}.cr[].eat', 6, 'a creature eating from his hand: step 6 (feeding)'],

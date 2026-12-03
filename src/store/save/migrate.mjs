@@ -12,7 +12,8 @@
 // which is where the hash lives, as the reference does for a crate sealed without one.
 // Pure: it changes the record it is given and reads no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
-import { NO_LOIKA } from '../../data/night.mjs';
+import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
+import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
 import { BAY } from '../../data/cargo.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
@@ -22,6 +23,7 @@ import { SLOT_N } from '../../data/creatures.mjs';
 import { save_new } from './record.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
+const GOT_ALL = GOT_COAT | GOT_FACE | GOT_PLACE;
 
 // The id of a pod that is hers (loika is her id) or none of hers: [kind, first number, second number, name number] into out.
 function migrate_ident(rec, loika, out) {
@@ -229,6 +231,14 @@ function migrate_18_to_19(rec) {
   rec.format = 19;
 }
 
+// Format 19 to 20 (noting a habit: what her notes gave and the keepsakes, the day's notes, the ranges noted of a play): what her sleep card
+// had learnt moves to the sleep byte of her habit record; nothing was noted, so the rest starts at the reader's start values.
+function migrate_19_to_20(rec, old) {
+  rec.format = 20;
+  if (old.sleep_got === undefined) return;
+  for (let id = 0; id < old.sleep_got.length; id++) rec.night_hab_rec[id * HAB_N + HAB_SLEEP] = old.sleep_got[id];
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -245,7 +255,19 @@ function list_err(list, room, item_ok) {
 const is_key = (k) => typeof k === 'string';
 const is_cell = (c) => Number.isInteger(c) && c >= 0 && c < MAP_CELLS;
 
+// The sleep card's learnt bits of a text older than 20 (night_sleep_got, a byte for each Loika's id) are the sleep byte of her habit
+// record now (hab_rec): lifted out, to be put where they belong by the step of 19 to 20. Absent is fine (older than 14).
+function lift_sleep_got(doc, old) {
+  old.sleep_got = doc.night_sleep_got;
+  delete doc.night_sleep_got;
+  return list_err(old.sleep_got, ID_MAX, (v) => Number.isInteger(v) && v >= 0 && v <= GOT_ALL);
+}
+
 export function migrate_lift(doc, old) {
+  if (doc.format < 20) {
+    const err = lift_sleep_got(doc, old);
+    if (err !== SAVE_OK) return err;
+  }
   if (doc.format >= 16) return SAVE_OK;
   for (const k of LIFTED_15) { old[k] = doc[k]; delete doc[k]; }
   const errs = [list_err(old.found, FOUND_MAX, is_key), list_err(old.entered, MAP_CELLS, is_cell)];
@@ -274,6 +296,7 @@ const STEPS = [
   [17, migrate_16_to_17],   // the Log, her met rows and her last sightings start empty (main-side.mjs lifts the two old keys once)
   [18, migrate_17_to_18],   // a place's creature lists move to sixteen a place; each creature kept is kind 0
   [19, migrate_18_to_19],   // no prints are read: nobody is read keeping any haunt, no prints row has a time, none is read today
+  [20, migrate_19_to_20],   // her sleep card's learnt bits are the sleep byte of her habit record; no note is made or kept
 ];
 
 export function migrate_up(format, rec, old) {

@@ -111,7 +111,8 @@ function load_night(rec, g) {
   n.eat.set(rec.night_eat);
   n.woke.set(rec.night_woke);
   n.sleep.set(rec.night_sleep);
-  n.sleep_got.set(rec.night_sleep_got);
+  n.hab_rec.set(rec.night_hab_rec);
+  n.noted.set(rec.night_noted);
   n.read_n = rec.night_read_n;
   n.read_id.set(rec.night_read_id);
   n.read_x.set(rec.night_read_x);
@@ -266,7 +267,7 @@ function restore_tokens(rec, g) {
     TOKEN.gone = rec.lc_gone[t];
     const at = game_cr_token(g, rec.lc_cell[t], TOKEN);
     if (at < 0) continue;
-    game_cr_token_hab(g, rec.lc_cell[t], at, rec.lc_hab[t], rec.lc_hab_n[t], rec.lc_hab_tell[t]);
+    game_cr_token_hab(g, rec.lc_cell[t], at, rec.lc_hab[t], rec.lc_hab_n[t], rec.lc_hab_tell[t], rec.lc_hab_notes[t]);
     game_cr_token_ease(g, rec.lc_cell[t], at, rec.lc_ease[t], rec.lc_quiet[t], rec.lc_crowd[t], rec.lc_gone_key[t], rec.lc_gone_rest[t]);
     for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, rec.lc_cell[t], at, s, rec.lc_hs_at[t * SLOT_N + s]);
     n += 1;
@@ -390,7 +391,8 @@ function write_night(rec, g) {
   rec.night_eat.set(n.eat);
   rec.night_woke.set(n.woke);
   rec.night_sleep.set(n.sleep);
-  rec.night_sleep_got.set(n.sleep_got);
+  rec.night_hab_rec.set(n.hab_rec);
+  rec.night_noted.set(n.noted);
   rec.night_read_n = n.read_n;
   rec.night_read_id.set(n.read_id);
   rec.night_read_x.set(n.read_x);

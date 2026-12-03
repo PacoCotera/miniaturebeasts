@@ -1,8 +1,8 @@
 {
- "total": 2555720,
+ "total": 2562136,
  "rows": {
   "the place drawer's pieces (ground, props and crowns)": 478800,
-  "a place's facts x 321": 409596,
+  "a place's facts x 321": 414732,
   "the cover picture": 240424,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 40462,
+  "the game record, without its places": 41742,
   "a level x 3": 32499
  },
- "internal": 169050,
+ "internal": 170330,
  "raises": [
   {
    "before": 2496710,
@@ -150,6 +150,18 @@
    ],
    "why": "map step 2, look around: the 672-byte array that sorts a place's tiles into the map's three answers (render/peek.mjs); the peek's 524,160-byte veil over nine places and the fog pieces are gone from PSRAM and the total falls",
    "commit": "2d5c419"
+  },
+  {
+   "before": 2555720,
+   "after": 2562136,
+   "rows": [
+    "the total: 2555720 -> 2562136",
+    "the internal rows: 169050 -> 170330",
+    "a place's facts x 321: 409596 -> 414732",
+    "the game record, without its places: 40462 -> 41742"
+   ],
+   "why": "rewrite-habit-note-1, save format 20: cr_hab_notes 5,120 (a byte for each of 320 places at sixteen), night.noted 320, night.hab_rec 1,280 less the 320 of sleep_got that go: 6,416 bytes",
+   "commit": "876648b"
   }
  ]
 }

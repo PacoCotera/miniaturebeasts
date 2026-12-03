@@ -15,7 +15,7 @@ import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
-import { night_sleep_set, day_part } from '../state/night.mjs';
+import { night_sleep_set, night_rec, day_part } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_has } from './sight.mjs';
@@ -48,7 +48,7 @@ export function habit_tell(wary, drive) {
 // What her sleep card still asks of her (WANT_*): her coat, then her face, then where she goes; WANT_KNOWN when she has given all three
 // (the reference's wantOf over her sleep record's `got`).
 export function habit_want(g, id) {
-  const got = g.night.sleep_got[id];
+  const got = night_rec(g.night, id, HAB_SLEEP);
   if ((got & GOT_COAT) === 0) return WANT_COAT;
   if ((got & GOT_FACE) === 0) return WANT_FACE;
   if ((got & GOT_PLACE) === 0) return WANT_PLACE;
