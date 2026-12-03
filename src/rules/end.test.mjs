@@ -10,6 +10,7 @@ import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
+import { her_seen_put } from '../state/her.mjs';
 import {
   PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
 } from '../data/end.mjs';
@@ -17,7 +18,7 @@ import { WAY_N, WAY_E, WAY_S, WAY_W, WAY_NW, WAY_SE } from '../data/walk.mjs';
 import { MSG_END_FAR } from '../data/codes.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../state/read-end.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 
 // A world of one place standing in realm cell 100, and a game set out from cell 100.
 function started() {
@@ -128,6 +129,18 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(d.g.report.kind, REP_KEPT);
   assert.equal(d.g.bay.n, 3);
   assert.equal(d.g.hold.mat[0], 2);
+});
+
+test('a sleeper\'s pod that goes home in the crate takes her last sighting with it; one that stays does not', () => {
+  const { g, w } = started();
+  game_set_exp_in(g, 100);
+  hold_pod_put_her(g.hold, 0, GROUND_ROCK, HOW_NIGHT, 1, 6, 0, 0);
+  her_seen_put(g.her, 6, 100, 3);
+  her_seen_put(g.her, 7, 100, 3);
+  end_run(g, w);
+  assert.equal(g.night.home[6], 1);
+  assert.deepEqual([g.her.seen_cell[6], g.her.seen_turn[6]], [-1, 0]);
+  assert.deepEqual([g.her.seen_cell[7], g.her.seen_turn[7]], [100, 3]);
 });
 
 test('the places of the end are this expedition\'s; the end keeps them as the last expedition\'s, a waited end does not (the reference\'s ex.entered, S.lastEntered :3919)', () => {

@@ -174,6 +174,13 @@ function migrate_15_to_16(rec, old) {
   rec.format = 16;
 }
 
+// Format 16 to 17 (the Log's rows, her met rows and her last sightings): a record of format 16 held none of them (the Log's rows and her
+// met rows lay in two keys beside the save, which main.mjs lifts
+// into the record once, store/save/side-lift.mjs), so the reader's start values stand: no rows, nobody met on her page, nobody seen.
+function migrate_16_to_17(rec) {
+  rec.format = 17;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -216,6 +223,7 @@ const STEPS = [
   [14, migrate_13_to_14],   // no habit plays, none is recorded today, nothing is learnt on a sleep card
   [15, migrate_14_to_15],   // every Loika is at ease with no stay counted; a bolt kept ends by the record's clock
   [16, migrate_15_to_16],   // the once-flags are codes with the fruit sign folded in, the places entered are flags, no Calls
+  [17, migrate_16_to_17],   // the Log, her met rows and her last sightings start empty (main-side.mjs lifts the two old keys once)
 ];
 
 export function migrate_up(format, rec, old) {

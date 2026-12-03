@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { book_met } from './book.mjs';
 import { book_new, book_add } from '../state/book.mjs';
 import { game_new } from '../state/game.mjs';
-import { MAP_W } from '../data/expedition.mjs';
+import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { BOOK_MET, BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
 import { PART_AFTERNOON } from '../data/day.mjs';
 import { book_from } from '../state/read-book.mjs';
 
 const at = (x, y) => y * MAP_W + x;
+const realm = { land: new Uint8Array(MAP_CELLS).fill(2) };
 
 test('from the flag: at it, else the way of the longer distance (east or west on a tie)', () => {
   const flag = at(5, 5);
@@ -23,17 +24,17 @@ test('from the flag: at it, else the way of the longer distance (east or west on
   assert.equal(book_from(flag, at(6, 9)), FROM_SOUTH);
 });
 
-test('a Loika met and named writes one row: the expedition, the turn, the part of day, the cell, where from the flag, who', () => {
+test('a Loika met and named writes one row: the expedition, the turn, the part of day, the land, where from the flag, who', () => {
   const g = game_new();
   g.exp_n = 2;
   g.days = 3;
   g.spent = 400;
   g.start_cell = at(4, 4);
   g.cell = at(4, 3);
-  book_met(g, 94);
+  book_met(g, realm, 94);
   const b = g.book;
   assert.equal(b.n, 1);
-  assert.deepEqual([b.kind[0], b.day[0], b.turn[0], b.part[0], b.cell[0], b.from[0], b.who[0]], [BOOK_MET, 2, 4, PART_AFTERNOON, at(4, 3), FROM_NORTH, 94]);
+  assert.deepEqual([b.kind[0], b.day[0], b.turn[0], b.part[0], b.land[0], b.from[0], b.who[0]], [BOOK_MET, 2, 4, PART_AFTERNOON, 2, FROM_NORTH, 94]);
 });
 
 test('days older than the last BOOK_DAYS are dropped as a row is added', () => {

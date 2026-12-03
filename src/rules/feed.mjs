@@ -14,18 +14,20 @@ import { trip_met_add } from '../state/bay.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
+import { her_seen_put } from '../state/her.mjs';
 import { sight_has } from './sight.mjs';
 import { book_met } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 
-// Every Loika of the place in sight is named, if she is not yet: in the order of the place's list.
+// Every Loika of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
 export function feed_name_sight(g, realm) {
   const pl = game_here(g);
   for (let i = 0; i < pl.cr_n; i++) {
     if (!sight_has(g, pl.cr_x[i], pl.cr_y[i])) continue;
     trip_met_add(g.trip, SP_LOIKA);   // the walk has met her kind (the crate says which kinds)
-    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) { game_count_page(g); book_met(g, pl.cr_id[i]); her_met(g, pl.cr_id[i]); }   // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
+    if (pl.cr_hide[i] === 0) her_seen_put(g.her, pl.cr_id[i], g.cell, g.days);   // :3385; a hiding one is not seen
+    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) { game_count_page(g); book_met(g, realm, pl.cr_id[i]); her_met(g, realm, pl.cr_id[i]); }   // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
   }
 }
 

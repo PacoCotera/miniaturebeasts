@@ -17,15 +17,17 @@ export function her_from(start, cell) {
   return dy > 0 ? HER_FROM_SOUTH : HER_FROM_NORTH;
 }
 
-// A Loika is met and named, here, now: her page keeps the four facts of it and the turn.
-export function her_met(g, id) {
-  her_met_put(g.her, id, g.exp_n, g.days + 1, day_part(g.spent), g.cell, her_from(g.start_cell, g.cell));
+// A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word of the
+// place).
+export function her_met(g, realm, id) {
+  her_met_put(g.her, id, g.exp_n, g.days + 1, day_part(g.spent), realm.land[g.cell], her_from(g.start_cell, g.cell));
 }
 
 export function her_record_new() {
   return {
     id: -1, name_no: 0, n: 0, at: 0, others: new Int16Array(MET_MAX),
-    met: 0, day: 0, turn: 0, part: 0, cell: -1, from: 0,
+    met: 0, day: 0, turn: 0, part: 0, land: 0, from: 0,
+    seen: 0, seen_today: 0, seen_turn: 0, seen_land: 0,
     state: HER_STATE_NONE, pod: HER_POD_NONE,
   };
 }
@@ -47,8 +49,9 @@ function state_of(g, id, pod) {
   return g.night.fed[id] !== 0 && g.night.home[id] === 0 ? HER_STATE_FED : HER_STATE_NONE;
 }
 
-// Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, her state and her pod.
-export function her_fill(out, g, id) {
+// Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
+// (realm: the realm's lands), her state and her pod.
+export function her_fill(out, g, realm, id) {
   out.id = id;
   out.name_no = g.night.name_no[id];
   out.n = g.night.met_n;
@@ -61,7 +64,11 @@ export function her_fill(out, g, id) {
   out.day = g.her.day[id];
   out.turn = g.her.turn[id];
   out.part = g.her.part[id];
-  out.cell = g.her.cell[id];
+  out.land = g.her.land[id];
+  out.seen = g.her.seen_cell[id] >= 0 ? 1 : 0;
+  out.seen_today = g.her.seen_turn[id] === g.days ? 1 : 0;
+  out.seen_turn = g.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
+  out.seen_land = out.seen === 1 ? realm.land[g.her.seen_cell[id]] : 0;
   out.from = g.her.from[id];
   out.pod = pod_of(g, id);
   out.state = state_of(g, id, out.pod);

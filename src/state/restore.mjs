@@ -21,6 +21,7 @@ import { once_spend, once_clear, once_at } from './once.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_place_pods, write_place_pods, load_crate, write_crate } from './restore-crate.mjs';
 import { load_dock, write_dock } from './restore-dock.mjs';
+import { load_pages, write_pages } from './restore-pages.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
 import { load_strike, write_strike } from './restore-strike.mjs';
 import { roster_set, roster_write, roster_from_realm } from './roster.mjs';
@@ -229,6 +230,7 @@ export function restore_load(rec, g, w) {
   load_bay(rec, g);
   load_crate(rec, g);
   load_dock(rec, g);
+  load_pages(rec, g);
   load_weather(rec, g);
   game_set_world(g, w);
   if (rec.cr_count > 0 || w.realm.roam_n === 0) roster_set(g.roster, rec);   // a record with no creatures listed is a new game's: the realm's own list
@@ -455,6 +457,7 @@ export function restore_write(rec, g, w) {
   write_bay(rec, g);
   write_crate(rec, g);
   write_dock(rec, g);
+  write_pages(rec, g);
   write_weather(rec, g);
   roster_write(rec, g.roster);
   write_fruit(rec, g);

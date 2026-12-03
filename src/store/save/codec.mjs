@@ -3,7 +3,7 @@
 import { SAVE_FORMAT, SAVE_FORMAT_MIN, SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
 import { save_new } from './record.mjs';
 import { migrate_up, migrate_lift } from './migrate.mjs';
-import { bounds_fit, bounds_counts } from './bounds.mjs';
+import { bounds_fit, bounds_counts, bounds_codes } from './bounds.mjs';
 
 function is_list(v) {
   return Array.isArray(v) || ArrayBuffer.isView(v);
@@ -72,6 +72,7 @@ export function codec_read(text) {
     else { out.err = SAVE_ERR_FIELD; return out; }
   }
   if (!bounds_counts(rec)) { out.err = SAVE_ERR_SIZE; return out; }   // before the migration: its loops run to these counts
+  if (!bounds_codes(rec)) { out.err = SAVE_ERR_FIELD; return out; }   // a code the game has no word for would index past its table
   migrate_up(doc.format, rec, old);   // an older record is brought up one format at a time (store/save/migrate.mjs)
   out.record = rec;
   return out;

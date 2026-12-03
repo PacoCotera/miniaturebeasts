@@ -17,6 +17,7 @@ import { level_make } from '../store/level.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
@@ -32,7 +33,7 @@ function field(w, h) {
   return lv;
 }
 // The realm the names come from: every Loika at rank 0, the order of seed 1.
-const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };
 names_order(1, R.name_order);
 // A game standing at (x, y); the realm's names are R's (every Loika at rank 0, so a second one meets the next name).
 function game_at(x, y) {
@@ -140,6 +141,25 @@ test('feed_offer: the fruit leaves his hand, she stands eating EAT_ACTIONS and i
   assert.deepEqual([g.ev_kind[0], g.ev_a[0]], [EV_FED, 9]);
   assert.deepEqual([g.note_kind[g.note_n - 1], g.note_a[g.note_n - 1]], [MSG_FED, 9]);
   assert.equal(g.spent, 0);                   // the caller pays the light
+});
+
+test('feed_name_sight notes a Loika in sight as seen here on this turn, her last sighting moving with her; one hiding or out of sight is not noted', () => {
+  const g = game_at(20, 20);
+  g.cell = 7;
+  g.days = 2;
+  game_cr_add(g, 8, 22, 20, 0, 100, 0);
+  game_cr_add(g, 9, 24, 20, 0, 100, 0);
+  game_cr_add(g, 10, 20 + WINDOW_X + 1, 20, 0, 100, 0);
+  game_here(g).cr_hide[1] = 1;
+  feed_name_sight(g, R);
+  assert.deepEqual([g.her.seen_cell[8], g.her.seen_turn[8]], [7, 2]);
+  assert.equal(g.her.seen_cell[9], -1, 'a hiding one is named but not seen');
+  assert.equal(g.night.named[9], 1);
+  assert.equal(g.her.seen_cell[10], -1);
+  g.cell = 12;
+  g.days = 3;
+  feed_name_sight(g, R);
+  assert.deepEqual([g.her.seen_cell[8], g.her.seen_turn[8]], [12, 3]);
 });
 
 test('feed_offer spends the fruit teaching line\'s flag; naming her, the check and the walk do not', () => {

@@ -17,6 +17,7 @@ import { DAY_PLAYED } from '../data/habit.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
+import { MAP_CELLS } from '../data/expedition.mjs';
 import { baked_place_load, BAKED_OK } from '../store/baked.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { PACK_OK } from '../store/pack.mjs';
@@ -31,7 +32,7 @@ import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, DAY_LIGHT } from '../data/day.mjs';
 import { game_cr_ease_set } from '../state/creature.mjs';
 
-const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };   // the realm the names come from
+const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };   // the realm the names come from
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 

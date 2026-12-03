@@ -5,7 +5,7 @@ import { book_add } from '../state/book.mjs';
 import { day_part } from '../state/read-day.mjs';
 import { book_from } from '../state/read-book.mjs';
 
-// A Loika is met and named, here, now.
-export function book_met(g, id) {
-  book_add(g.book, BOOK_MET, g.exp_n, g.days + 1, day_part(g.spent), g.cell, book_from(g.start_cell, g.cell), id);
+// A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.
+export function book_met(g, realm, id) {
+  book_add(g.book, BOOK_MET, g.exp_n, g.days + 1, day_part(g.spent), realm.land[g.cell], book_from(g.start_cell, g.cell), id);
 }

@@ -31,7 +31,8 @@ function parts_new() {
     trip: trip_new(),
     // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs)
     dock: dock_new(),
-    // when and where each Loika was met, for her page (state/her.mjs holds its writer); kept beside the save (store/her-side.mjs)
+    // when and where each Loika was met and where she was last seen, for her page (state/her.mjs holds its writers); the save record
+    // holds them (store/save/record-pages.mjs)
     her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
@@ -47,7 +48,7 @@ function counts_new() {
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
     moments: 0,                   // writer: game_count_moment. The creature moments of the walk: the sealed screen's "creature acts".
     pages: 0,                     // writer: game_count_page. The pages the walk wrote in her record: one when a Loika is named.
-    book: book_new(),             // the Log's rows (state/book.mjs); kept beside the save, not in it (store/book-side.mjs)
+    book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
     // what each place keeps (state/place.mjs), by realm cell; the last is the "no place" record. Read the one he is in through game_here.
     place: Array.from({ length: PLACE_RECS }, place_new),

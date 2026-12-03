@@ -1,8 +1,13 @@
 // What a record read from text may hold, beyond its kind: a list's value must fit the width of its own list (a Uint8 list takes 0 to 255)
-// and a count must not be more than the list it counts. The codec refuses a text that breaks either (it never clamps: a count or a value
+// and a count must not be more than the list it counts; a code of a word table must be in the table. The codec refuses a text that breaks
+// any (it never clamps: a count or a value
 // out of range means the text is not one this game wrote, and cutting it would load a different game).
 // A count is a scalar of the record and its list is another field; the pairs are written out here because the record's names carry no
 // rule for them.
+import { BOOK_FED, FROM_WEST } from '../../data/log.mjs';
+import { DAY_PART_N } from '../../data/day.mjs';
+import { WORD_LAND_NAME } from '../../data/words.mjs';
+import { MAP_CELLS } from '../../data/save-limits.mjs';
 
 // [count field, the list it counts]
 const COUNTS = [
@@ -14,6 +19,16 @@ const COUNTS = [
   ['exp_met_count', 'exp_met'], ['refused_count', 'refused_seq'], ['trip_count', 'trip_num'],
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
+  ['book_n', 'book_kind'],
+];
+
+// [list, the most a value of it may be, the count that bounds how many of its values are read (or 0: all of them)]: a code the game has
+// no word for
+// would index past its table, so a text that holds one is refused. Rows past their count are never read and so are not looked at.
+const CODES = [
+  ['book_kind', BOOK_FED, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
+  ['book_from', FROM_WEST, 'book_n'],
+  ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
 ];
 
 // The smallest and largest value the list holds; a list of doubles or of text has no width to check.
@@ -31,6 +46,16 @@ export function bounds_fit(to, from) {
   const w = width_of(to);
   if (w === null) return true;
   for (let i = 0; i < from.length; i++) if (from[i] < w[0] || from[i] > w[1]) return false;
+  return true;
+}
+
+// Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
+export function bounds_codes(rec) {
+  for (const [list, most, count] of CODES) {
+    const n = count === 0 ? rec[list].length : rec[count];
+    for (let i = 0; i < n; i++) if (rec[list][i] > most) return false;
+  }
+  for (let i = 0; i < rec.seen_cell.length; i++) if (rec.seen_cell[i] >= MAP_CELLS || rec.seen_cell[i] < -1) return false;
   return true;
 }
 

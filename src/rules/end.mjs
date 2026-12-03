@@ -13,6 +13,7 @@ import {
 import { GS_NONE } from '../data/hold.mjs';
 import { hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
+import { her_seen_clear } from '../state/her.mjs';
 import { dock_set_shield } from '../state/dock.mjs';
 import { free_around } from './night.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -85,7 +86,9 @@ function leave_sleeper(g, w) {
 // The sleeper's pod goes home in the crate: the realm never makes her again (the reference's sendSleepersHome).
 function sleeper_home(g) {
   const at = end_sleeper(g.hold);
-  if (at >= 0) night_home_set(g.night, g.hold.pod_loika[at]);
+  if (at < 0) return;
+  night_home_set(g.night, g.hold.pod_loika[at]);
+  her_seen_clear(g.her, g.hold.pod_loika[at]);   // the reference forgets where she was last seen when her pod goes home (:1828)
 }
 
 // A dark Probe's End (the reference's endExpedition('break'), :3887-3905): what was in the hold was lost where it went dark (the

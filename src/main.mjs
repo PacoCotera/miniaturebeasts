@@ -24,10 +24,9 @@ import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new } from './rules/status.mjs';
-import { book_side_write, book_side_read } from './store/book-side.mjs';
-import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
+import { side_take, side_drop } from './main-side.mjs';
 import { save_new } from './store/save/record.mjs';
 import { save_convert } from './convert/convert.mjs';
 import { leftout_line } from './convert/leftout.mjs';
@@ -74,8 +73,6 @@ import { sheets_show } from './main-sheets.mjs';
 
 const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
 const NOTE_KEY = 'mbrw-companion-leftout-1';
-const BOOK_KEY = 'mbrw-companion-book-1';   // the Log's rows, beside the save (store/book-side.mjs)
-const HER_KEY = 'mbrw-companion-her-1';   // when and where each Loika was met, beside the save (store/her-side.mjs)
 
 const play = play_new(game_new());
 const status = status_new();
@@ -190,8 +187,6 @@ function view_paint() {
 function game_save() {
   restore_write(play.rec, play.game, play.held);
   platform_store_set(STORE_KEY, codec_write(play.rec));
-  platform_store_set(BOOK_KEY, book_side_write(play.game.book, play.rec.began));
-  platform_store_set(HER_KEY, her_side_write(play.game.her, play.rec.began));
 }
 
 // A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
@@ -305,22 +300,23 @@ async function game_begin(seed, record) {
   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
   const land = await land_first(set, record);
   if (land.code !== LOAD_OK) return land;
+  const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  const her_text = platform_store_get(HER_KEY);
-  if (her_text !== null) her_side_read(her_text, record.began, next.her);   // when and where each Loika was met, kept beside the save
   play.game = next;
   scene.g = play.game;
   play.held = set.world;
   play.rec = record;
-  const book_text = platform_store_get(BOOK_KEY);
-  if (book_text !== null) book_side_read(book_text, play.rec.began, play.game.book);   // the Log's rows of this game, kept beside the save
   loaded.realm = play.held.realm;
   loaded.places = set.places;
   loaded.map = set.map;
   world_slot = -1;
   land_begin(set, play, land_resume);
   play.cams = Array.from({ length: MAP_CELLS }, camera_new);
+  if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
+    game_save();
+    side_drop();
+  }
   return got.fail;
 }
 
