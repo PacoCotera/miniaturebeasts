@@ -5,13 +5,17 @@ import assert from 'node:assert/strict';
 import { tag_new, tag_in_new, tag_spot } from './tag.mjs';
 import { fx_new } from './fx.mjs';
 import { veil_new, veil_make } from './veil.mjs';
-import { game_new, game_set_pos } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.mjs';
+import { strike_ps_set, strike_ps_clear, strike_stray_set, strike_stray_clear } from '../state/strike.mjs';
+import { fruit_add, fruit_remove } from '../state/fruit.mjs';
+import { SCOPE_PLACE, SCOPE_MAP } from '../data/strike.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { LOIKA_SIZE } from '../data/creatures.mjs';
 import { TAG_H, TAG_PTR, TAG_MARGIN } from '../data/look.mjs';
 
+const CELL = 5;                                                 // the realm cell the place stands in
 const PLACE_W = 20;
 const PLACE_H = 20;
 const NAME_W = 40;
@@ -24,6 +28,7 @@ function scene(feats) {
   const tiles = new Uint8Array(PLACE_W * PLACE_H);
   const grid = { w: PLACE_W, h: PLACE_H, tiles, rimSteps: new Uint8Array(PLACE_W * PLACE_H), reach: new Uint8Array(PLACE_W * PLACE_H).fill(1), steep: new Uint8Array(PLACE_W * PLACE_H), press: new Uint8Array(PLACE_W * PLACE_H), feats: feats || [] };
   const g = game_new();
+  game_set_cell(g, CELL, 0);
   game_set_pos(g, PAWN.x, PAWN.y);
   game_cr_add(g, 7, HER.x, HER.y, 0, 0, 0);
   const fx = fx_new();
@@ -84,6 +89,51 @@ test('the message box: when no place below is clear the tag goes above her', () 
   assert.equal(found, 1);
   const pointer_y = HER_Y + PAWN_DY + PIC_TOP - TAG_MARGIN - TAG_PTR;
   assert.deepEqual([out.x, out.py, out.y], [FIRST_X, pointer_y, pointer_y - TAG_H], 'above the top of her picture, margin and pointer included');
+});
+
+// The tile under her feet whose rectangle covers every place below her (the tile column of her tile, the row after hers): what a tile there keeps clear sends the tag above her.
+const BELOW = { x: HER.x, y: HER.y + 1 };
+const ABOVE_Y = HER_Y + PAWN_DY + PIC_TOP - TAG_MARGIN - TAG_PTR - TAG_H;
+
+// Puts the veil over picture tile (tx, ty), apron counted.
+function veil_over(inp, tx, ty) {
+  const side = PLACE_W + 2 * EDGE_M;
+  const far = new Uint8Array(side * side);
+  far[(ty + EDGE_M - APRON) * side + tx + EDGE_M - APRON] = 1;
+  veil_make(inp.sc.veil, far, side, side);
+}
+
+test('a warned strike keeps its tile clear, with no margin', () => {
+  const inp = scene();
+  const s = inp.sc.g.strike;
+  strike_ps_set(s, inp.sc.g.cell, BELOW.x, BELOW.y, 5, 0);
+  assert.equal(ask(inp).out.y, ABOVE_Y, 'every place below meets the tile: the tag goes above');
+  strike_ps_clear(s, inp.sc.g.cell);
+  strike_ps_set(s, inp.sc.g.cell, BELOW.x - 2, BELOW.y, 5, 0);
+  assert.equal(ask(inp).out.y, FIRST_Y, 'two tiles left of the first place the tile is clear of it, and no margin is added');
+});
+
+test('a stray strike aimed at a tile of the place keeps it clear; one aimed at the map does not', () => {
+  const inp = scene();
+  const s = inp.sc.g.strike;
+  strike_stray_set(s, 5, SCOPE_PLACE, inp.sc.g.cell, BELOW.x, BELOW.y);
+  assert.equal(ask(inp).out.y, ABOVE_Y);
+  strike_stray_clear(s);
+  strike_stray_set(s, 5, SCOPE_MAP, inp.sc.g.cell, BELOW.x, BELOW.y);
+  assert.equal(ask(inp).out.y, FIRST_Y);
+});
+
+test('fruit he put down keeps its tile clear under the veil; fruit that fell does not', () => {
+  const inp = scene();
+  const f = game_here(inp.sc.g).fruit;
+  fruit_add(f, BELOW.x, BELOW.y, 1);
+  veil_over(inp, BELOW.x + APRON, BELOW.y + APRON);
+  assert.equal(ask(inp).out.y, ABOVE_Y, 'put down: drawn under the veil, so kept clear');
+  fruit_remove(f, 0);
+  fruit_add(f, BELOW.x, BELOW.y, 0);
+  assert.equal(ask(inp).out.y, FIRST_Y, 'fallen, under the veil: not drawn, not kept clear');
+  veil_over(inp, 0, 0);   // the veil over a far corner instead: her fruit's tile is in the clear
+  assert.equal(ask(inp).out.y, ABOVE_Y, 'fallen and seen: kept clear');
 });
 
 test('a box with no height (none) keeps nothing clear', () => {

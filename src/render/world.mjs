@@ -153,6 +153,11 @@ export function find_seen(sc, tx, ty) {
   return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
+// Fruit he put down is drawn under the veil too, as far as the lamp and the fog's sight reach (the reference's `f.put && inS`).
+export function put_seen(sc, tx, ty) {
+  return lamp_sees(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
+}
+
 function bush_seen(sc, slot) {
   return find_seen(sc, sc.lv.feat_x[slot] + APRON, sc.lv.feat_y[slot] + APRON);
 }
@@ -298,7 +303,7 @@ function over_pieces(view, sc, cam) {
 function extra_fruit(sc) {
   const f = game_here(sc.g).fruit;
   for (let i = 0; i < f.n; i++) {
-    const sees = f.put[i] === 1 ? lamp_sees(sc, f.x[i] + APRON, f.y[i] + APRON) && wl_sees(sc.wl, f.x[i] + APRON, f.y[i] + APRON) : find_seen(sc, f.x[i] + APRON, f.y[i] + APRON);
+    const sees = f.put[i] === 1 ? put_seen(sc, f.x[i] + APRON, f.y[i] + APRON) : find_seen(sc, f.x[i] + APRON, f.y[i] + APRON);
     if (sees) extra_add(f.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
   }
 }

@@ -10,13 +10,14 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { wild_pose } from './fx.mjs';
-import { creature_seen, find_seen } from './world.mjs';
+import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
+import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
 const SLIDE_ROWS = 6;                                         // the tag may sit 0 to 5 slides lower than its first place
 const SLIDE_SIDES = 5;                                        // and 0, 1 or 2 slides to either side
 const TRY_N = SLIDE_ROWS * SLIDE_SIDES;
-const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 1;   // the creatures, the pawn, the stones, the fruit, the pods, the message box
+const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;   // the creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's, the message box
 
 // The places to try below her, nearest first (a slide down counts as much as a slide aside): the reference sorts its list of tries by dy +
 // |d|, the first of equals first.
@@ -94,17 +95,38 @@ function actors_block(inp) {
   block_add(screen_x(sc.fx.pl.x, cam), screen_y(sc.fx.pl.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // the pawn, with the fruit he carries
 }
 
-// A tile (tx, ty) of the picture, apron counted, the tag keeps clear of when something drawn stands on it.
-function tile_block(sc, cam, tx, ty) {
-  if (find_seen(sc, tx, ty) === 1) block_add(screen_x(tx * TILE, cam), screen_y(ty * TILE, cam), 0, 0, TILE, TILE);
+// The tile (tx, ty) of the picture, apron counted, with its margin: what stands on it is drawn.
+function tile_zone(cam, tx, ty) {
+  block_add(screen_x(tx * TILE, cam), screen_y(ty * TILE, cam), 0, 0, TILE, TILE);
 }
 
-// The pods, the stones and the fruit lying on the ground, where they are in sight.
+// The same when the explorer sees what stands there.
+function tile_block(sc, cam, tx, ty) {
+  if (find_seen(sc, tx, ty) === 1) tile_zone(cam, tx, ty);
+}
+
+// The pods, the stones and the fruit lying on the ground, where they are in sight; fruit he put down also where only the sight reaches (put_seen:
+// the veil does not hide it). The reference also keeps clear of the cave's crack ('d', with the ring round it once seen) and the lime pods ('i'):
+// the rewrite's level has one kind for what a cave holds ('g', 'd' and 'n', FEAT_CAVE) and none for 'i', and nothing says whether the crack was seen,
+// so they are left out until the state holds them.
 function finds_block(sc, cam) {
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
   for (let s = 0; s < sc.lv.feat_n; s++) if (sc.lv.feat_kind[s] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON);
-  for (let i = 0; i < pl.fruit.n; i++) tile_block(sc, cam, pl.fruit.x[i] + APRON, pl.fruit.y[i] + APRON);
+  for (let i = 0; i < pl.fruit.n; i++) {
+    const tx = pl.fruit.x[i] + APRON;
+    const ty = pl.fruit.y[i] + APRON;
+    if ((pl.fruit.put[i] === 1 ? put_seen(sc, tx, ty) : find_seen(sc, tx, ty)) === 1) tile_zone(cam, tx, ty);
+  }
+}
+
+const aimed = { x: 0, y: 0 };
+
+// The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is the place's own, apron not counted.
+function strikes_block(sc, cam) {
+  const s = sc.g.strike;
+  if (strike_warned_tile(s, sc.g.cell, aimed) === 1) block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
+  if (strike_stray_tile(s, sc.g.cell, aimed) === 1) block_put(screen_x((aimed.x + APRON) * TILE, cam), screen_y((aimed.y + APRON) * TILE, cam), TILE, TILE);
 }
 
 // The message box, as the reference's msgGeom gives it: no margin, and nothing when the box is empty.
@@ -117,6 +139,7 @@ function blocks_fill(inp) {
   block_n = 0;
   actors_block(inp);
   finds_block(inp.sc, inp.cam);
+  strikes_block(inp.sc, inp.cam);
   message_block(inp.msg);
 }
 
