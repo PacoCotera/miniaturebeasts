@@ -1,0 +1,34 @@
+// The lines of her page that stand in the text column (the reference's drawHer, commit f901589): when and where she was met, then the
+// "last seen" pair or her state. Pure: a record of rules/her.mjs in, words out; ui/herpage.mjs wraps and places them.
+import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
+import { HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE } from '../data/her.mjs';
+import {
+  WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_SEEN,
+} from '../data/her-words.mjs';
+
+// Where from the flag, in the editor's words.
+function from_words(from) {
+  if (from === HER_FROM_FLAG) return WORD_HER_AT_FLAG;
+  const way = from === HER_FROM_NORTH ? 0 : from === HER_FROM_EAST ? 1 : from === HER_FROM_SOUTH ? 2 : 3;
+  return WORD_HER_WAYS[way] + WORD_HER_FROM_FLAG[0];
+}
+
+// Fills `text` (an array, emptied first) with the lines in order: when she was met, where, her state or the day she was last seen, and
+// the place she was last seen when that was today.
+export function her_lines(rec, text) {
+  text.length = 0;
+  if (rec.met === 1) {
+    text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + (rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '') + WORD_PARTS[rec.part]);
+    text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.land] + WORD_HER_MET[1] + from_words(rec.from));
+  }
+  // her state takes the when-line of the "last seen" pair: fed today, asleep in her pod, in the Case
+  if (rec.state === HER_STATE_FED) text.push(WORD_HER_FED);
+  else if (rec.state === HER_STATE_ASLEEP) text.push(WORD_HER_ASLEEP);
+  else if (rec.state === HER_STATE_CASE) text.push(WORD_HER_IN_CASE);
+  else if (rec.seen === 1) {
+    const when = WORD_HER_SEEN[rec.seen_today === 1 ? 1 : 2];
+    text.push(WORD_HER_SEEN[0] + when + WORD_HER_MET[1] + WORD_HER_TURN + rec.seen_turn);
+  }
+  // the reference names the place only while its layout is at hand: the place seen today; an earlier day's gets no place line
+  if (rec.seen === 1 && rec.seen_today === 1) text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.seen_land]);
+}

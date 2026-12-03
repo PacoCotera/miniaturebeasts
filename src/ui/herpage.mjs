@@ -8,19 +8,19 @@ import { SCREEN_W, SCREEN_H, BAR_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { HUD_BATTERY } from '../data/hud.mjs';
-import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
+import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import {
   FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
-  HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_LINE_H, HER_KEEP_END_Y,
+  HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
   HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X,
-  HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
+  HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
-  WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
-  WORD_HER_HOME, WORD_HER_SEEN, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
+  WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
+  WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS, WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING,
 } from '../data/her-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
 import {
@@ -28,6 +28,7 @@ import {
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
+import { her_lines } from './her-lines.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 
 const TABS = [WORD_FACE_LOG, WORD_FACE_CASE, WORD_FACE_RIDING];
@@ -44,7 +45,7 @@ const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y:
 const state = { open: 0, id: -1 };
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
-  root: 0, title: 0, part: 0, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [], keep_pic: [],
+  root: 0, title: 0, part: 0, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [], keep_pic: [], keep_paw: [],
   line: 0, row: null, art: null, part_pic: [], text: [], tab: [], tab_box: [],
 };
 
@@ -97,6 +98,7 @@ export function herpage_build(art, hud) {
   for (let i = 0; i < DAY_PART_N; i++) {
     ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
     ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
+    ui.keep_paw.push(image_make(root, art.paw.dsc, HER_KEEP_PAW_X, SCREEN_H));
   }
   ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
   ui.row = line_make(ui.line);
@@ -143,32 +145,7 @@ export function herpage_hide() {
   lv.obj_set_pos(ui.root, 0, SCREEN_H);
 }
 
-// Where from the flag, in the editor's words.
-function from_words(from) {
-  if (from === HER_FROM_FLAG) return WORD_HER_AT_FLAG;
-  const way = from === HER_FROM_NORTH ? 0 : from === HER_FROM_EAST ? 1 : from === HER_FROM_SOUTH ? 2 : 3;
-  return WORD_HER_WAYS[way] + WORD_HER_FROM_FLAG[0];
-}
-
-// The lines of her page that stand in the text column, in order: when she was met, where, her state.
-const lines = { n: 0, text: [] };
-function lines_fill(rec) {
-  lines.n = 0;
-  lines.text.length = 0;
-  if (rec.met === 1) {
-    lines.text.push(WORD_HER_MET[0] + rec.day + WORD_HER_MET[1] + (rec.turn > 0 ? WORD_HER_TURN + rec.turn + WORD_HER_MET[1] : '') + WORD_PARTS[rec.part]);
-    lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.land] + WORD_HER_MET[1] + from_words(rec.from));
-  }
-  // her state takes the when-line of the "last seen" pair: fed today, asleep in her pod, in the Case; the place line of the pair follows it
-  if (rec.state === HER_STATE_FED) lines.text.push(WORD_HER_FED);
-  else if (rec.state === HER_STATE_ASLEEP) lines.text.push(WORD_HER_ASLEEP);
-  else if (rec.state === HER_STATE_CASE) lines.text.push(WORD_HER_IN_CASE);
-  else if (rec.seen === 1) {
-    const when = WORD_HER_SEEN[rec.seen_today === 1 ? 1 : 2];
-    lines.text.push(WORD_HER_SEEN[0] + when + WORD_HER_MET[1] + WORD_HER_TURN + rec.seen_turn);
-  }
-  if (rec.seen === 1) lines.text.push(WORD_HER_PLACE + WORD_LAND_NAME[rec.seen_land]);
-}
+const lines = [];   // the text column's lines, filled by her_lines
 
 function pod_words(pod) {
   return WORD_HER_POD + (pod === HER_POD_BED ? WORD_HER_POD_BED : pod === HER_POD_CASE ? WORD_HER_IN_CASE : WORD_HER_HOME);
@@ -197,10 +174,10 @@ function kind_show(name, room) {
 // The lines of the text column, wrapped, down from y: one label for each wrapped line, the labels left over below the screen.
 // Returns where the next block starts.
 function text_show(rec, y) {
-  lines_fill(rec);
+  her_lines(rec, lines);
   let k = 0;
-  for (let i = 0; i < lines.text.length; i++) {
-    const wrapped = type_wrap(type_clean(lines.text[i]), HER_TEXT_W, 3);
+  for (let i = 0; i < lines.length; i++) {
+    const wrapped = type_wrap(type_clean(lines[i]), HER_TEXT_W, 3);
     for (let j = 0; j < wrapped.length && k < HER_LINES_MAX; j++) {
       put(ui.text[k], wrapped[j], HER_TEXT_X, y);
       y += HER_LINE_H;
@@ -250,12 +227,11 @@ function keep_row_show(rec, i, y) {
   const pic = shown && keep_at.first >= 0;
   if (pic) lv.image_set_src(ui.keep_pic[i], ui.art.margin[keep_at.first]);
   lv.obj_set_pos(ui.keep_pic[i], HER_KEEP_X, pic ? y - 4 : SCREEN_H);
+  lv.obj_set_pos(ui.keep_paw[i], HER_KEEP_PAW_X, pic ? y - 2 : SCREEN_H);
   return shown ? 1 : 0;
 }
 
-// Where she keeps, below the pod: the header and its rule, then a row for each haunt. The reference's paw at the row's right end is an art
-// slot
-// with no picture yet: nothing is drawn there.
+// Where she keeps, below the pod: the header and its rule, then a row for each haunt; a row that names parts of day ends in the paw sign.
 function keeps_show(rec, y) {
   const any = rec.keep_n > 0;
   put(ui.keeps, any ? WORD_HER_KEEPS : '', HER_KEEP_X, any ? y : SCREEN_H);
