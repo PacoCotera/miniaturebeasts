@@ -2,7 +2,8 @@
 // message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
 // Nothing outside state/ assigns to the record. Rules ask through the queries and change it
-// through the setters. game_new spreads five makers, each named for what it holds (the records, the press, the day, the expedition, the lead): one literal would pass 60 lines.
+// through the setters. game_new spreads five makers, each named for what it holds (the records, the press, the day, the expedition,
+// the lead): one literal would pass 60 lines.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
@@ -89,7 +90,7 @@ function day_new() {
   };
 }
 
-// The expedition: its number and counters, which place the explorer is in, the map and the reach. What each place keeps is g.place (state/place.mjs).
+// The expedition: its number and counters, the place he is in, the map and the reach. What each place keeps is g.place (state/place.mjs).
 function expedition_new() {
   return {
     exp_n: 1,                     // writer: game_count_exp. The expedition's number (the reference's S.expN)
@@ -109,7 +110,7 @@ function expedition_new() {
     been: new Uint8Array(MAP_CELLS),   // writer: game_map_been. 1 where he has been (seen.been).
     // acts counts every action of the expedition that spends light or counts as one in the reference's S.exp.actions;
     // read by the weather, the creatures' draws and the crossing.
-    acts: 0,                   // writer: game_act (game_acts_clear starts it at none).
+    acts: 0,                   // writer: game_act, game_acts_clear (state/creature.mjs; game_acts_clear starts it at none).
   };
 }
 

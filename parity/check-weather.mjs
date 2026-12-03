@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { game_new, game_set_cell } from '../src/state/game.mjs';
 import { weather_set_out, weather_flash_cell } from '../src/rules/weather.mjs';
 import { day_spend } from '../src/rules/day.mjs';
-import { weather_level } from '../src/state/read-weather.mjs';
+import { weather_level } from '../src/state/weather.mjs';
 import { MAP_W, MAP_H } from '../src/data/expedition.mjs';
 
 const REF = process.argv[2] || new URL('../.scratch/refx/', import.meta.url).pathname;

@@ -13,7 +13,7 @@ import { set_files_at, cells_of_save } from './set-files-at.mjs';
 import { resume_open } from '../src/rules/resume.mjs';
 import { game_new, game_place } from '../src/state/game.mjs';
 import { weather_mark, weather_marks_clear } from '../src/state/weather.mjs';
-import { stone_charge } from '../src/state/read-pieces.mjs';
+import { stone_charge } from '../src/state/pieces.mjs';
 import { turn_stream_run } from '../src/rules/turn-stream.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { FEAT_STONE } from '../src/data/pieces.mjs';

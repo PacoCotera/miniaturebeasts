@@ -1,6 +1,6 @@
 // The wild creatures of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
 // The place's record (state/place.mjs) spreads creature_new(); the two adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added
-// is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here; state/game.mjs re-exports them (eighteen files import them from there).
+// is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here, and the rules (creatures, night, day, ease, habit, expedition) and restore.mjs import them from here. Two writers of the game record's own count of actions, game_act and game_acts_clear (g.acts), sit here too.
 // A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her doings, her haunts, her habit, her ease.
 import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';

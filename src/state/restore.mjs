@@ -1,6 +1,6 @@
 // A game set down in a record and taken up again: restore_load puts a save record into a new game record, restore_write puts the game into the save record. The record is the one of
 // store/save/record.mjs, which the converter of an old save also fills; a record from an old save has no play block (play_on 0), so what only the page keeps starts as a new game's.
-// Writer rule: like state/hold.mjs, this module assigns to the game record's fields (the one place outside game.mjs that does); it assigns only what the record holds and goes through no rule.
+// Writer rule: restore_load is the one writer of the game record at load (rules/resume.mjs calls it on a new record); it assigns the record's fields directly and goes through no rule, and its restore-*.mjs siblings (crate, dock, fruit, pages, pieces, strike, weather) assign the sub-records they take. It writes the places, the hold, the night, the held notes, the Bay and the screen (cursor, phase, cell, range, tile) itself. restore_write is called by main.mjs and reads the game record, assigning only the save record.
 // What the page does not model is never touched: restore_write changes only the fields below, so a record read from an old save keeps the rest (mibis, tokens of the places it does not hold) whole.
 import { FEAT_MAX, PLACE_MAX_H, FEAT_BUSH } from '../data/walk.mjs';
 import { MAP_CELLS, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';

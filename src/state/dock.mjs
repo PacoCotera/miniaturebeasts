@@ -1,5 +1,11 @@
 // The dock's part of the one game record (state/game.mjs holds it as g.dock) and the two records the dock exchanges with the Station: dock_out, what the Companion says at a dock, and dock_in, what the Station says back
-// (the design: step 9 of the plan, sections 2.1 and 2.2). Each field has one writer, named beside it; nothing outside this file assigns to them. Plain numbers in fixed arrays, so each record is a C struct.
+// (the design: step 9 of the plan, sections 2.1 and 2.2). A note beside a field names the setters here that the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else does. Plain numbers in fixed arrays, so each record is a C struct.
+// Readers, outside this file: seated, said and carry_seen are read by rules/dock.mjs (seated also by main-dock.mjs, main-page.mjs,
+// rules/expedition.mjs and ui/end.mjs); exp_shield and exp_smax by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and rules/probe.mjs;
+// tier, shield, probe_seen, known and known_n by rules/dock.mjs and rules/probe.mjs (tier also rules/expedition.mjs, known also
+// rules/wild-line.mjs); mibi_n by main-keys.mjs, ui/menu.mjs and rules/first-walk.mjs; ret_seen, pend_n and pend_cell by
+// rules/first-walk.mjs, rules/idle-beat.mjs and rules/dock-return.mjs. The mibi_*, carried, lead, refused_* and trip_* lists are read
+// by dock_out_fill here, rules/dock.mjs (through the dock_* finders) and restore-dock.mjs write_*.
 // A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -19,14 +25,14 @@ export function dock_new() {
     carry_seen: 0,                                    // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
     ret_seen: 0,                                      // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has taken in (the adapter numbers them, step 9g).
     pend_n: 0,                                        // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into its place (the reference's x -1).
-    pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put. Its number: the pod's id is `r` and this.
-    pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put
-    pend_ground: new Uint8Array(RET_MAX),             // writer: dock_pend_put. The ground it lies on, its shell.
-    pend_gs: new Uint32Array(RET_MAX),                // writer: dock_pend_put. The genome seed it comes back with.
-    pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put. The place it is buried in.
-    pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put. The line it keeps (a released mibi's number), 0 none.
+    pend_ret: new Uint16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. Its number: the pod's id is `r` and this.
+    pend_sp: new Uint8Array(RET_MAX),                 // writer: dock_pend_put, dock_pend_remove
+    pend_ground: new Uint8Array(RET_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
+    pend_gs: new Uint32Array(RET_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
+    pend_cell: new Int16Array(RET_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
+    pend_shed: new Uint16Array(RET_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
     tier: 1,                                         // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
-    shield: 0,                                        // writer: dock_set_probe, dock_set_out. The Shield's plates between expeditions; 0 until the Station says (a first set-out is whole).
+    shield: 0,                                        // writer: dock_set_probe, dock_set_out, dock_set_shield. Plates between expeditions; 0 till the Station says.
     exp_shield: 0,                                    // writer: dock_set_out, dock_set_exp_shield. The Shield of the expedition under way.
     exp_smax: 0,                                      // writer: dock_set_out. The most the expedition's Shield has (its tier's, as set out).
     known_n: 0,                                       // writer: dock_known_add. The kinds the Station has identified.
@@ -34,17 +40,17 @@ export function dock_new() {
     mibi_n: 0,                                        // writer: dock_mibi_add
     mibi_id: new Int32Array(MIBI_MAX),                // writer: dock_mibi_add
     mibi_sp: new Uint8Array(MIBI_MAX),                // writer: dock_mibi_add
-    mibi_born: new Int32Array(MIBI_MAX),              // writer: dock_mibi_set. The world turn it was born in.
-    mibi_grow_at: new Uint32Array(MIBI_MAX),          // writer: dock_mibi_set. The real time (seconds) it is grown, 0 none.
-    mibi_since: new Uint32Array(MIBI_MAX),            // writer: dock_mibi_set. The real time (seconds) it has been the player's, 0 none.
-    mibi_since_floor: new Uint8Array(MIBI_MAX),       // writer: dock_mibi_set
+    mibi_born: new Int32Array(MIBI_MAX),              // writer: dock_mibi_add, dock_mibi_set. The world turn it was born in.
+    mibi_grow_at: new Uint32Array(MIBI_MAX),          // writer: dock_mibi_add, dock_mibi_set. The real time (seconds) it is grown, 0 none.
+    mibi_since: new Uint32Array(MIBI_MAX),            // writer: dock_mibi_add, dock_mibi_set. Seconds as the player's, 0 none.
+    mibi_since_floor: new Uint8Array(MIBI_MAX),       // writer: dock_mibi_add, dock_mibi_set
     mibi_from: new Uint16Array(MIBI_MAX),             // writer: dock_mibi_add. The number of the pod it came from.
-    mibi_bonded: new Uint8Array(MIBI_MAX),            // writer: dock_mibi_set. Never goes back.
-    mibi_released: new Uint8Array(MIBI_MAX),          // writer: dock_mibi_release
-    mibi_name: new Uint8Array(MIBI_MAX * NAME_ROW),   // writer: dock_mibi_set
+    mibi_bonded: new Uint8Array(MIBI_MAX),            // writer: dock_mibi_add, dock_mibi_set. Never goes back.
+    mibi_released: new Uint8Array(MIBI_MAX),          // writer: dock_mibi_add, dock_mibi_release
+    mibi_name: new Uint8Array(MIBI_MAX * NAME_ROW),   // writer: dock_mibi_add, dock_mibi_set
     carried_n: 0,                                     // writer: dock_carry_add, dock_carry_remove
     carried: new Int32Array(CARRY_MAX),               // writer: dock_carry_add, dock_carry_remove. The mibis with him, in the order taken.
-    lead: -1,                                         // writer: dock_carry_remove, dock_set_lead. The mibi that leads, or -1.
+    lead: -1,                                         // writer: dock_set_lead. The mibi that leads, or -1.
     refused_n: 0,                                     // writer: dock_refused_put. The last refusals, so the Station can say "stayed home".
     refused_seq: new Uint16Array(REFUSED_MAX),        // writer: dock_refused_put
     refused_id: new Int32Array(REFUSED_MAX),          // writer: dock_refused_put

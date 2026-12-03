@@ -5,7 +5,7 @@ import { end_far, end_run } from '../src/rules/end.mjs';
 import { expedition_status } from '../src/rules/expedition.mjs';
 import { status_new } from '../src/rules/status.mjs';
 import { game_new } from '../src/state/game.mjs';
-import { hold_set_mat } from '../src/state/hold.mjs';
+import { hold_set_mat, end_sleeper, end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../src/state/hold.mjs';
 import { bay_seal } from '../src/state/bay.mjs';
 import { crate_of_reference, crate_of_rewrite } from './crate-whole.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
@@ -16,7 +16,6 @@ import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { TALLY_N, PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY } from '../src/data/end.mjs';
 import { loika_name } from '../src/data/loika-names.mjs';
 import { WORD_GROUND } from '../src/data/hold-words.mjs';
-import { end_sleeper, end_can_send, end_branch, end_seals, end_tally, end_tally_shown } from '../src/state/read-end.mjs';
 
 // The crates the reference had sealed before this walk (1 to N, each k Energy and 1 Essence), in the rewrite's Bay.
 export function bay_fill(g, n) {
