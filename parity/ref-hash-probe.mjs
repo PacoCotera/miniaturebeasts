@@ -1,4 +1,4 @@
-// Prints the reference's hash for what render/pieces.mjs picks the way the page does, to check render/pagehash.mjs against: node parity/ref-hash-probe.mjs
+// Prints the reference's hash for what render/pieces.mjs picks the way the page does, to check data/dice-hash.mjs against: node parity/ref-hash-probe.mjs
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { REF_TREE } from './ref-plain.mjs';
