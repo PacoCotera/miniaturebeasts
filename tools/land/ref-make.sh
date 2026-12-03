@@ -17,7 +17,8 @@ made() {
   [ -f "$GEN7/levels.mjs" ] && grep -q "LAND_TAP('stageBits'" "$GEN7/levels.mjs" && grep -q "LAND_TAP('landPipeline'" "$GEN7/levels.mjs" \
     && grep -q "LAND_TAP('spineRanges'" "$GEN7/shape.mjs" && grep -q "LAND_TAP('regionAt'" "$GEN7/region.mjs" \
     && grep -q "LAND_TAP('realmRoads'" "$GEN7/roads.mjs" && grep -q "LAND_TAP('realmFeatures'" "$GEN7/features.mjs" \
-    && grep -q '^export { landOf };' "$GEN7/place.mjs"}
+    && grep -q '^export { landOf };' "$GEN7/place.mjs"
+}
 
 if made; then
   echo "ref-make: $DIR already made"

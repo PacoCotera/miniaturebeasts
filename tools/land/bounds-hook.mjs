@@ -58,6 +58,26 @@ function wrap(array) {
   return p;
 }
 
+// structuredClone refuses a Proxy: it is given a copy of the records and lists in which every wrapped array is the array itself.
+function unwrapped(v, seen = new Map()) {
+  if (made.has(v)) return unwrap.get(v);
+  if (v === null || typeof v !== 'object' || is_view(v) || seen.has(v)) return seen.has(v) ? seen.get(v) : v;
+  if (Array.isArray(v)) {
+    const out = [];
+    seen.set(v, out);
+    for (const x of v) out.push(unwrapped(x, seen));
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return v;
+  const out = {};
+  seen.set(v, out);
+  for (const k of Object.keys(v)) out[k] = unwrapped(v[k], seen);
+  return out;
+}
+const clone = structuredClone;
+globalThis.structuredClone = (v, options) => clone(unwrapped(v), options);
+
 // ArrayBuffer.isView answers false for a Proxy: the code under test (and the checkers) call it to tell an array from a record.
 ArrayBuffer.isView = (x) => is_view(x) || made.has(x);
 
