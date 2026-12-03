@@ -1,5 +1,6 @@
-// The reader of a seed's baked stones (tools/bake-stones.mjs): the parsed stones.json into the record of state/stones.mjs, once, when the realm is read. The bytes come in from the caller; a file that is not
-// whole comes back as an error code, never a throw. A seed with no file (null) has no far stones: the warm choice then reads the places the game holds only.
+// The reader of a seed's baked stones (tools/bake-stones.mjs): the parsed stones.json into the record of state/stones.mjs, once, when the
+// realm is read. The bytes come in from the caller; a file that is not whole comes back as an error code, never a throw. A seed with no
+// file (null) has no far stones: the warm choice then reads the places the game holds only.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { STONES_FORMAT } from '../data/stones.mjs';
 import { stones_far_put } from '../state/stones.mjs';

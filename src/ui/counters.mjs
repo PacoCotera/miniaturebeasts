@@ -1,5 +1,6 @@
-// The three counters of the top bar (Energy, Data, Essence) as the reference's drawCounter draws them: the icon, the count in the reference's type, right-anchored so the group grows to the left; a count
-// that rises climbs a number every 90 ms with an amber flash behind it for 260 ms, and a cream bracket stands round it for a second after a take (render/fx.mjs pop_at). Only LVGL's own calls.
+// The three counters of the top bar (Energy, Data, Essence) as the reference's drawCounter draws them: the icon, the count in the
+// reference's type, right-anchored so the group grows to the left; a count that rises climbs a number every 90 ms with an amber flash
+// behind it for 260 ms, and a cream bracket stands round it for a second after a take (render/fx.mjs pop_at). Only LVGL's own calls.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
@@ -13,7 +14,8 @@ const ICONS = [HUD_ENERGY, HUD_DATA, HUD_ESSENCE];
 const ICON_DX = [1, 0, 0];     // the Energy piece is 12 wide and stands a pixel in and down in its 14 x 14 place
 const ICON_DY = [10, 9, 9];
 const TEXT_DX = 18;            // the count's left from the counter's left
-const RIGHT = 310;             // where the group ends when every count is a single digit, the reference's own place (battery and radio stand right of it)
+// where the group ends when every count is a single digit, the reference's own place (battery and radio stand right of it)
+const RIGHT = 310;
 const GAP = 4;
 const BRACKET_N = 6;
 
@@ -47,7 +49,8 @@ function bracket_put(k, x, w, on) {
   }
 }
 
-// The counters at `now`: mat the hold's Energy, Data and Essence; pops when each last rose (-1: never); motion 0 when less is asked for (the count stands at its value at once).
+// The counters at `now`: mat the hold's Energy, Data and Essence; pops when each last rose (-1: never); motion 0 when less is asked for
+// (the count stands at its value at once).
 export function counters_show(mat, pops, now, motion) {
   if (fresh === 1) {
     fresh = 0;

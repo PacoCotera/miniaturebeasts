@@ -1,6 +1,6 @@
-// The reader of the walk art's pack (baked/pack/walk.pack): the 256-colour palette the place's pictures are drawn in, the explorer's frames,
-// the bush (full and bare, plain and mirrored) and the fruit carried. The bytes come in from the caller. A bad file comes back as a code
-// (store/pack.mjs), not a throw.
+// The reader of the walk art's pack (baked/pack/walk.pack): the 256-colour palette the place's pictures are drawn in, the explorer's
+// frames, the bush (full and bare, plain and mirrored) and the fruit carried. The bytes come in from the caller. A bad file comes back as a
+// code (store/pack.mjs), not a throw.
 import {
   PAWN_FRAMES, PAWN_SIZE, BUSH_W, BUSH_H, FRUIT_W, FRUIT_H, WALK_ENTRY_PALETTE, WALK_ENTRY_PAWN, WALK_ENTRY_BUSH, WALK_ENTRY_BUSH_MIRROR,
   WALK_ENTRY_FRUIT, WALK_ENTRIES,

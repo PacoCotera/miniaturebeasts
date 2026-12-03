@@ -1,7 +1,7 @@
 // The reader of the look art's pack (baked/pack/look.pack): the look view's marks (the explorer with his marker, a pod, a fruit: palette
-// numbers of the walk art's palette, 256 for a clear pixel), the four wind marks (N, E, S, W: 32-bit pictures on the bottom line's ink, blue,
-// green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in) and the pieces of the dark's soft edge. The bytes come in from the
-// caller. A bad file comes back as a code (store/pack.mjs), not a throw.
+// numbers of the walk art's palette, 256 for a clear pixel), the four wind marks (N, E, S, W: 32-bit pictures on the bottom line's ink,
+// blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in) and the pieces of the dark's soft edge. The bytes come in
+// from the caller. A bad file comes back as a code (store/pack.mjs), not a throw.
 import {
   LOOK_MARKS, LOOK_MARK_W, LOOK_MARK_H, WIND_MARK_SIZE, FOG_RUNS, FOG_RUN_W, FOG_RUN_H, FOG_CORNER, LOOK_ENTRY_WIND, LOOK_ENTRY_FOG_RUN,
   LOOK_ENTRY_FOG_OUTER, LOOK_ENTRY_FOG_INNER, LOOK_ENTRIES,
@@ -49,8 +49,8 @@ function fog_read(pack, out) {
   return true;
 }
 
-// bytes: the file. Returns { err, mark_w, mark_h, mark, wind, fog }: a mark's size and its numbers (palette numbers), by LOOK_MARK_*; wind[d]
-// the BGRA bytes of the wind mark of heading d; fog the pieces of the dark's soft edge, { runs: [3 pieces], outer, inner }, a piece
+// bytes: the file. Returns { err, mark_w, mark_h, mark, wind, fog }: a mark's size and its numbers (palette numbers), by LOOK_MARK_*;
+// wind[d] the BGRA bytes of the wind mark of heading d; fog the pieces of the dark's soft edge, { runs: [3 pieces], outer, inner }, a piece
 // { w, h, bits }.
 export function lookart_load(bytes) {
   const out = { err: PACK_OK, mark_w: new Int32Array(LOOK_MARKS), mark_h: new Int32Array(LOOK_MARKS), mark: [], wind: [], fog: null };

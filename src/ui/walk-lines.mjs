@@ -1,8 +1,10 @@
-// The message box's lines for the walk and the day, composed from the status record (rules/status.mjs) and the words by code (data/words.mjs): the Call's report of what lies in sight and the day's notes.
-// Each takes (st, land): the status record and the place's word in lower case ("meadow"). Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
+// The message box's lines for the walk and the day, composed from the status record (rules/status.mjs) and the words by code
+// (data/words.mjs): the Call's report of what lies in sight and the day's notes. Each takes (st, land): the status record and the place's
+// word in lower case ("meadow"). Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import { WAY_CLOSE } from '../data/walk.mjs';
 import {
-  WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_WAY, WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED, WORD_TURN_FRUIT, WORD_NUM,
+  WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_FRUIT, WORD_CLOSE_BY, WORD_WAY, WORD_PARTS, WORD_DUSK_NEWS, WORD_NIGHT_NEWS, WORD_NIGHT_PASSED,
+  WORD_TURN_FRUIT, WORD_NUM,
 } from '../data/words.mjs';
 import { MID, text_cap } from './text.mjs';
 

@@ -1,16 +1,21 @@
-// The Cargo screen (the Case): the screen's own state (open or shut, which place is chosen), the model of its places, the words on LVGL labels, and the picture painted into the view (render/cargo.mjs).
-// It reads the hold and writes nothing in the game, as the reference's Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
+// The Cargo screen (the Case): the screen's own state (open or shut, which place is chosen), the model of its places, the words on LVGL
+// labels, and the picture painted into the view (render/cargo.mjs). It reads the hold and writes nothing in the game, as the reference's
+// Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HOLD_PODS, MAT_COUNT, SATCHEL } from '../data/hold.mjs';
 import {
-  CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT, CELL_MAX, BAY, CRATE_X, CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, CRADLE_X, CRADLE_GAP, CRADLE_BASE, CRADLE_R_BIG, CRADLE_R_SMALL,
-  SUPPLY_X, SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, SAMPLE_X, SAMPLE_STEP, SAMPLE_Y, SAMPLE_ROW, SAMPLE_W, SAMPLE_H, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, MOVE_MIN,
+  CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT, CELL_MAX, BAY, CRATE_X, CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, CRADLE_X,
+  CRADLE_GAP, CRADLE_BASE, CRADLE_R_BIG, CRADLE_R_SMALL,
+  SUPPLY_X, SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, SAMPLE_X, SAMPLE_STEP, SAMPLE_Y, SAMPLE_ROW, SAMPLE_W, SAMPLE_H, FRUIT_X, FRUIT_Y,
+  FRUIT_PLACE_W, FRUIT_PLACE_H, MOVE_MIN,
 } from '../data/cargo.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
 import {
-  WORD_CASE_TITLE, WORD_CASE_SEALED, WORD_CASE_GOES_HOME, WORD_CASE_SUPPLY, WORD_CASE_SUPPLY_LINE, WORD_CASE_FRUIT, WORD_CASE_FRUIT_HELD, WORD_CASE_FRUIT_NONE, WORD_CASE_CRATE_FREE,
-  WORD_CASE_CRATE_FREE_HOW, WORD_CASE_CRADLE_FREE, WORD_CASE_CRADLE_FREE_HOW, WORD_CASE_PLACE_FREE, WORD_CASE_PLACE_FREE_HOW, WORD_CASE_POD, WORD_CASE_POD_HOW, WORD_CASE_POD_AT, WORD_CASE_TOOK,
+  WORD_CASE_TITLE, WORD_CASE_SEALED, WORD_CASE_GOES_HOME, WORD_CASE_SUPPLY, WORD_CASE_SUPPLY_LINE, WORD_CASE_FRUIT, WORD_CASE_FRUIT_HELD,
+  WORD_CASE_FRUIT_NONE, WORD_CASE_CRATE_FREE,
+  WORD_CASE_CRATE_FREE_HOW, WORD_CASE_CRADLE_FREE, WORD_CASE_CRADLE_FREE_HOW, WORD_CASE_PLACE_FREE, WORD_CASE_PLACE_FREE_HOW, WORD_CASE_POD,
+  WORD_CASE_POD_HOW, WORD_CASE_POD_AT, WORD_CASE_TOOK,
   WORD_CASE_SLOT, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
 } from '../data/hold-words.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
@@ -35,7 +40,8 @@ const BIG = 3;   // the headlines and counts are the reference's type at 3x
 // The model of the places (plain arrays) and the screen's own state.
 const cv = {
   n: 0, sel: 0, carry: 0, end: 0,
-  kind: new Uint8Array(CELL_MAX), idx: new Uint8Array(CELL_MAX), x: new Int16Array(CELL_MAX), y: new Int16Array(CELL_MAX), w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
+  kind: new Uint8Array(CELL_MAX), idx: new Uint8Array(CELL_MAX), x: new Int16Array(CELL_MAX), y: new Int16Array(CELL_MAX),
+  w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
 const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition: the tally takes its panel
@@ -50,7 +56,8 @@ function cell_add(kind, idx, x, y, w, h, r) {
   cv.n += 1;
 }
 
-// The places, as the reference's caseCells lays them: the crates, the pods' cradles, the supplies, the satchel's eight, the Fruit place (on a walk, which is always, until the Station's step).
+// The places, as the reference's caseCells lays them: the crates, the pods' cradles, the supplies, the satchel's eight, the Fruit place (on
+// a walk, which is always, until the Station's step).
 function cells_fill(g) {
   cv.n = 0;
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
@@ -63,13 +70,16 @@ function cells_fill(g) {
     cv.what[cv.n - 1] = i < g.hold.pod_n ? g.hold.pod_ground[i] : -1;
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, SUPPLY_X + i * SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, 0);
-  for (let i = 0; i < SATCHEL; i++) cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
-  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);   // the Fruit place is for a walk; after the end there is none
+  for (let i = 0; i < SATCHEL; i++)
+    cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
+  // the Fruit place is for a walk; after the end there is none
+  if (g.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
   cv.carry = g.carry;
   cv.end = state.end;
 }
 
-// The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else the first supply (the reference's caseSel).
+// The place the brackets are on: the one chosen, else the first sample's, else the first pod's, else the first supply
+// (the reference's caseSel).
 function sel_find(g) {
   for (let i = 0; i < cv.n; i++) if (cv.kind[i] === state.sel_kind && cv.idx[i] === state.sel_idx) return i;
   const want = hold_stack_count(g.hold) > 0 ? CELL_SAMPLE : g.hold.pod_n > 0 ? CELL_POD : CELL_SUPPLY;
@@ -100,7 +110,8 @@ function sel_move(action) {
   return 1;
 }
 
-// The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages · ▶ Riding", the shorter form when the long one does not fit).
+// The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
+// ▶ Riding", the shorter form when the long one does not fit).
 export function cargo_line_set(ok) {
   line_show(obj.row, type_clean(ok), WORD_CASE_BACK, false, WORD_CASE_PAGES.map(type_clean), '');
 }
@@ -131,7 +142,8 @@ export function cargo_close() {
   state.end = 0;
 }
 
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the reference's caseMove). Returns CASE_* . g: the game record (read).
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
+// reference's caseMove). Returns CASE_* . g: the game record (read).
 const CASE_STAY = 0;
 export const CASE_LOG = 1;
 export const CASE_RIDING = 2;
@@ -150,8 +162,8 @@ function label_type(parent, colour, big) {
   return type_label_make(parent, colour, big ? TYPE_BIG : TYPE_NORMAL);
 }
 
-// Builds the objects the Case adds to the screen: its own top bar and bottom line over the world's, and the labels. All sit below the screen's edge until the Case is opened.
-// hud: the pieces of the top bar ({ dsc, w, h } in the order of data/hud.mjs).
+// Builds the objects the Case adds to the screen: its own top bar and bottom line over the world's, and the labels. All sit below the
+// screen's edge until the Case is opened. hud: the pieces of the top bar ({ dsc, w, h } in the order of data/hud.mjs).
 export function cargo_build(hud, day_dscs) {
   const root = screen_root();
   obj.top = topbar_make(root, hud);
@@ -168,7 +180,9 @@ export function cargo_build(hud, day_dscs) {
     obj.supply_icon[i] = image_make(root, hud[HUD_SUPPLY2[i]].dsc, 0, SCREEN_H);
     obj.supply_count[i] = label_type(root, COL_SOIL, 0);
   }
-  for (let i = 0; i < SATCHEL; i++) { obj.sample_word.push(label_type(root, COL_SOIL, 0)); obj.sample_count.push(label_type(root, COL_SOIL, 0)); }
+  for (let i = 0; i < SATCHEL; i++) {
+    obj.sample_word.push(label_type(root, COL_SOIL, 0)); obj.sample_count.push(label_type(root, COL_SOIL, 0));
+  }
   obj.fruit_word = label_type(root, COL_SOIL, 0);
   cargo_hide();
 }
@@ -219,8 +233,10 @@ function thing_fill(g) {
   }
   if (kind === CELL_POD) {
     if (idx >= g.hold.pod_n) { thing.name = WORD_CASE_CRADLE_FREE; thing.how = WORD_CASE_CRADLE_FREE_HOW; return; }
-    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[idx]) : WORD_CASE_POD;   // a sleeper's pod is hers, by her name
-    thing.how = (g.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] + WORD_LAND_OF_GROUND[g.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + g.hold.pod_day[idx];
+    // a sleeper's pod is hers, by her name
+    thing.name = g.hold.pod_loika[idx] >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[idx]) : WORD_CASE_POD;
+    thing.how = (g.hold.pod_loika[idx] >= 0 ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
+      WORD_LAND_OF_GROUND[g.hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + g.hold.pod_day[idx];
     thing.took = WORD_CASE_POD_AT;
     return;
   }
@@ -232,8 +248,8 @@ function thing_fill(g) {
   thing.name = size > 1 ? WORD_CASE_STACK[item] + ' · ' + size : WORD_CASE_SLOT[item];
 }
 
-// Shows the Case: paints its face into the view picture and puts its words on the labels. view: the view's palette numbers; hart, art: the pictures; g: the game record (read).
-// part: the part of day now (data/day.mjs PART_*), the Case's bar names it.
+// Shows the Case: paints its face into the view picture and puts its words on the labels. view: the view's palette numbers; hart, art: the
+// pictures; g: the game record (read). part: the part of day now (data/day.mjs PART_*), the Case's bar names it.
 export function cargo_show(view, hart, art, g, part) {
   cells_fill(g);
   cv.sel = sel_find(g);

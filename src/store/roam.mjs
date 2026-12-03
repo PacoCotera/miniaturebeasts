@@ -1,5 +1,7 @@
-// The reader of a seed's baked roam data (tools/bake-roam.mjs, baked/land/<version>/seeds/<seed>/roam.json): the kind of each cell edge, the gate's cell and the realm's creature list of a new game, put into the
-// realm record once, when the seed is read. A seed with no file (null) has no roam: every edge is shut, so no creature steps anywhere. A file that is not whole comes back as an error code, never a throw.
+// The reader of a seed's baked roam data (tools/bake-roam.mjs, baked/land/<version>/seeds/<seed>/roam.json): the kind of each cell
+// edge, the gate's cell and the realm's creature list of a new game, put into the realm record once, when the seed is read. A seed with
+// no file (null) has no roam: every edge is shut, so no creature steps anywhere. A file that is not whole comes back as an error code,
+// never a throw.
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
 

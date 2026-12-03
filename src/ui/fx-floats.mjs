@@ -1,5 +1,6 @@
-// The chips that float up over a thing taken (the reference's FX.floats): an ink panel with a slate rim, the supply's icon and "+N" in the reference's type, or a pod's picture alone. A chip rises a
-// pixel every 60 ms to twelve, stands to 960 ms and blinks out by 1200; with less motion asked for it stands eight pixels up and shows for its whole time. Only LVGL's own calls.
+// The chips that float up over a thing taken (the reference's FX.floats): an ink panel with a slate rim, the supply's icon and "+N" in the
+// reference's type, or a pod's picture alone. A chip rises a pixel every 60 ms to twelve, stands to 960 ms and blinks out by 1200; with
+// less motion asked for it stands eight pixels up and shows for its whole time. Only LVGL's own calls.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, TILE, APRON } from '../data/walk.mjs';
 import { HUD_ENERGY, HUD_DATA, HUD_ESSENCE } from '../data/hud.mjs';
@@ -47,7 +48,9 @@ export function floats_show(fx, cam, now, motion, on) {
   for (let i = 0; i < FX_FLOAT_MAX; i++) {
     if (on === 0 || i >= fx.float_n) { hide(i); continue; }
     const age = now - fx.float_at[i];
-    if (age < 0 || age >= FLOAT_MS || (motion === 1 && age > FLOAT_BLINK_FROM && Math.floor(age / FLOAT_BLINK_MS) % 2 === 1)) { hide(i); continue; }
+    if (age < 0 || age >= FLOAT_MS || (motion === 1 && age > FLOAT_BLINK_FROM && Math.floor(age / FLOAT_BLINK_MS) % 2 === 1)) {
+      hide(i); continue;
+    }
     const pod = fx.float_k[i] === FLOAT_POD;
     const k = fx.float_k[i];
     const iw = pod ? shape.pod_w : shape.hud[ICONS[k]].w;

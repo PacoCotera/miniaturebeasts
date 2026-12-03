@@ -1,5 +1,6 @@
-// The small pieces every screen of the Companion is built from, on LVGL's own calls (api.json): the reference's colours, a filled rectangle, a bar, and a label set in the reference's type.
-// The type's settings are the reference's: normal (glyphs one glyph pixel apart, 2x), tight (one screen pixel apart, the bottom line's) and big (3x, the headlines and the counts).
+// The small pieces every screen of the Companion is built from, on LVGL's own calls (api.json): the reference's colours, a filled
+// rectangle, a bar, and a label set in the reference's type. The type's settings are the reference's: normal (glyphs one glyph pixel apart,
+// 2x), tight (one screen pixel apart, the bottom line's) and big (3x, the headlines and the counts).
 import { lv, font_get } from '../lvgl/lv.mjs';
 import { FONT_REF, FONT_REF_TIGHT, FONT_REF3 } from '../lvgl/gen/consts.mjs';
 import { SCREEN_W } from '../data/walk.mjs';

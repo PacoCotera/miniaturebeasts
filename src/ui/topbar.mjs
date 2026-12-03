@@ -1,5 +1,6 @@
-// The plain top bar of the faces that have no day strip (the Case, the sealed screen), as the reference's drawTop and faceFrame lay it out: the title in bone at 10, 9; on the right the status (the radio and the
-// battery, the small sun and the world turn "T1" left of them) with the screen's words in mist ahead of it, or the part of day in mist at 404, and the battery. Only LVGL's own calls, from api.json.
+// The plain top bar of the faces that have no day strip (the Case, the sealed screen), as the reference's drawTop and faceFrame lay it out:
+// the title in bone at 10, 9; on the right the status (the radio and the battery, the small sun and the world turn "T1" left of them) with
+// the screen's words in mist ahead of it, or the part of day in mist at 404, and the battery. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { HUD_BATTERY, HUD_RADIO, HUD_SUN } from '../data/hud.mjs';
@@ -9,7 +10,8 @@ import { type_clean, type_clip, type_w } from './type.mjs';
 const TURN_RIGHT = 407;       // where the world turn's number ends (the reference's right - STATUS_W - 6)
 const PART_RIGHT = 404;       // where the Case's part of day ends
 
-// parent: the screen. hud: the pieces ({ dsc, w, h } in the order of data/hud.mjs). Returns the record of the bar's objects, the bar below the screen's edge.
+// parent: the screen. hud: the pieces ({ dsc, w, h } in the order of data/hud.mjs). Returns the record of the bar's objects, the bar below
+// the screen's edge.
 export function topbar_make(parent, hud) {
   const bar = bar_make(parent, SCREEN_H, BAR_H);
   rect_make(bar, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
@@ -28,7 +30,8 @@ export function topbar_put(rec, y) {
   lv.obj_set_pos(rec.bar, 0, y);
 }
 
-// The sealed screen's bar: "Expedition 1 ended", the screen's goal in the room that is left (the long form, then the shorter), and the status with the turn. forms: clean words, longest first.
+// The sealed screen's bar: "Expedition 1 ended", the screen's goal in the room that is left (the long form, then the shorter), and the
+// status with the turn. forms: clean words, longest first.
 export function topbar_sealed(rec, title, forms, turn) {
   lv.label_set_text(rec.title, title);
   lv.obj_set_pos(rec.title, 10, 9);

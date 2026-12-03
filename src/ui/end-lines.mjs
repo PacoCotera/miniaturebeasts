@@ -1,12 +1,20 @@
-// The words of the end of an expedition, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in,
-// strings out, no LVGL call, so the parity check reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint); the words are data/end-words.mjs's.
-import { END_NOTHING, END_EMPTY, END_FULL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
+// The words of the end of an expedition, composed from the numbers the rules leave: what End will do (the Case's panel), the way back to
+// the start, what the sealed screen says of the walk, what a crate holds. Pure: strings in, strings out, no LVGL call, so the parity check
+// reads the same words the screens show. The forms are the reference's (sealPreview, sealedWords, drawSealed, caseThing, SEND_TXT.hint);
+// the words are data/end-words.mjs's.
+import {
+  END_NOTHING, END_EMPTY, END_FULL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED
+} from '../data/end.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../data/hold.mjs';
 import {
-  WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
-  WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_SEALED, WORD_EXPEDITION,
-  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST, WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS, WORD_MEANWHILE, WORD_WORLD_TURN,
+  WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL,
+  WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
+  WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_SEALED,
+  WORD_EXPEDITION,
+  WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST,
+  WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
+  WORD_MEANWHILE, WORD_WORLD_TURN,
 } from '../data/end-words.mjs';
 
 // "Start · north" in a place, "Start · about 3 cells" on the reach view (way 0): where the flag lies.
@@ -20,13 +28,15 @@ export function end_lines_far(st) {
   return WORD_FAR + end_lines_hint(st.msg_a, st.msg_b);
 }
 
-// What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so the pods-only form is never shown.
+// What a hold seals, in words: "two pods + supplies", or `alone` when no pod is in it. Every crate carries the walk's Data, so the
+// pods-only form is never shown.
 export function end_lines_hold(pods, join, alone) {
   if (pods === 0) return alone;
   return WORD_NUM_SMALL[pods] + (pods === 1 ? WORD_POD_ONE : WORD_POD_MANY) + join + WORD_SUPPLIES;
 }
 
-// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in the Bay, sleeper: the name of the Loika asleep in the case ('' when none).
+// What End will do, in the Case's panel (the reference's sealPreview): up to two lines. pods: the pods in the case, bay_n: the crates in
+// the Bay, sleeper: the name of the Loika asleep in the case ('' when none).
 export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   out.length = 0;
   if (branch === END_NOTHING) { out.push(WORD_WAITS[0], WORD_WAITS[1]); return; }
@@ -42,7 +52,8 @@ export function end_lines_preview(branch, pods, bay_n, sleeper, out) {
   else out.push(WORD_SEALS[0] + end_lines_hold(pods, WORD_PLUS, WORD_THE_SUPPLIES) + crate, WORD_SEALS_TAIL);
 }
 
-// What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it (the reference's sealedWords with 'supplies' alone).
+// What else goes in the crate beside the sleeper: "+ one pod + supplies", or "+ supplies" when no other pod is in it (the reference's
+// sealedWords with 'supplies' alone).
 function end_lines_rest(others) {
   return end_lines_hold(others, WORD_PLUS, WORD_SUPPLIES);
 }
@@ -71,7 +82,8 @@ export function end_lines_gave(rep) {
 
 // "+0 Data · starter place · 0 creature acts".
 function end_lines_yield(rep) {
-  return WORD_YIELD[0] + rep.data + WORD_YIELD[1] + WORD_TIER[rep.tier] + WORD_YIELD[2] + rep.acts + WORD_YIELD[3] + (rep.acts === 1 ? '' : 's');
+  return WORD_YIELD[0] + rep.data + WORD_YIELD[1] + WORD_TIER[rep.tier] + WORD_YIELD[2] + rep.acts + WORD_YIELD[3] +
+    (rep.acts === 1 ? '' : 's');
 }
 
 // The break's card (:7375-7378): "The Probe broke", how many pods lie where it broke or that the hold was empty, what was lost
@@ -147,7 +159,8 @@ export function end_lines_crate_when(b, at) {
   return WORD_CRATE_WHEN + b.num[at];
 }
 
-// Under the Bay's lines, the world's turn: "Meanwhile, the world turned" and "World turn 1" (the reference's drawTurnLines; the world's own lines for a turn are the notes of the message box).
+// Under the Bay's lines, the world's turn: "Meanwhile, the world turned" and "World turn 1" (the reference's drawTurnLines; the world's own
+// lines for a turn are the notes of the message box).
 export function end_lines_turn_head() {
   return WORD_MEANWHILE;
 }

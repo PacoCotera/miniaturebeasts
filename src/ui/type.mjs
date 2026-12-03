@@ -1,5 +1,6 @@
-// The reference's type as the screens lay it out: widths of words in screen pixels, words cut to a room, and the stand-ins for glyphs the type has not (the reference's own: quotes and dashes, else "?").
-// The glyphs are the baked fonts' (spike/src/ref_font.c, ref_font_tight.c); a glyph pixel is TYPE_SCALE screen pixels, glyphs sit one glyph pixel apart, or one screen pixel in the tight setting.
+// The reference's type as the screens lay it out: widths of words in screen pixels, words cut to a room, and the stand-ins for glyphs the
+// type has not (the reference's own: quotes and dashes, else "?"). The glyphs are the baked fonts' (spike/src/ref_font.c,
+// ref_font_tight.c); a glyph pixel is TYPE_SCALE screen pixels, glyphs sit one glyph pixel apart, or one screen pixel in the tight setting.
 // Pure: strings and numbers in, strings and numbers out.
 import { TYPE_CODES, TYPE_WIDTHS, TYPE_ALIAS } from '../data/ref-type.mjs';
 
@@ -25,7 +26,8 @@ export function type_clean(text) {
   return out;
 }
 
-// The width in screen pixels of text (already clean): (glyph + 1) glyph pixels a letter less the last gap, or in the tight setting the glyph and 1 screen pixel a letter less the last.
+// The width in screen pixels of text (already clean): (glyph + 1) glyph pixels a letter less the last gap, or in the tight setting the
+// glyph and 1 screen pixel a letter less the last.
 export function type_w(text, tight, scale) {
   const s = scale === 3 ? 3 : TYPE_SCALE;
   let w = 0;
@@ -47,7 +49,8 @@ export function type_clip(text, room, scale) {
   return s + '…';
 }
 
-// The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word wider than the room stands alone.
+// The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word wider than the
+// room stands alone.
 export function type_wrap(text, room, max) {
   const lines = [];
   let cur = '';

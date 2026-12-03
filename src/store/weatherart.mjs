@@ -1,6 +1,6 @@
-// The reader of the weather art's pack (baked/pack/weather.pack, parity/bake-weather-art.mjs): the rain streak, the bolt in two colours, the
-// fog's mark (pictures of palette numbers, 0 where nothing is drawn) and the six puffs' share maps (sixteenths a pixel). The bytes come in
-// from the caller; a bad file comes back as a code (store/pack.mjs), not a throw.
+// The reader of the weather art's pack (baked/pack/weather.pack, parity/bake-weather-art.mjs): the rain streak, the bolt in two colours,
+// the fog's mark (pictures of palette numbers, 0 where nothing is drawn) and the six puffs' share maps (sixteenths a pixel). The bytes come
+// in from the caller; a bad file comes back as a code (store/pack.mjs), not a throw.
 import {
   PUFF_N, WEATHER_ENTRY_RAIN, WEATHER_ENTRY_BOLT_YELLOW, WEATHER_ENTRY_BOLT_CREAM, WEATHER_ENTRY_FOG_MARK, WEATHER_ENTRY_PUFF_TONE,
   WEATHER_ENTRY_PUFF, WEATHER_ENTRIES,

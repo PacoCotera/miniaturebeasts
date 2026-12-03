@@ -1,5 +1,6 @@
-// The reader of baked/realm.json (parity/bake-realm.mjs): the realm of one seed as the map and the expedition rules read it. The bytes come in from the caller; a bad file comes back as an error code.
-// Plain records and typed arrays; the rules never change it, and ask it through the queries of state/realm.mjs.
+// The reader of baked/realm.json (parity/bake-realm.mjs): the realm of one seed as the map and the expedition rules read it. The bytes come
+// in from the caller; a bad file comes back as an error code. Plain records and typed arrays; the rules never change it, and ask it through
+// the queries of state/realm.mjs.
 import { MAP_W, MAP_H, MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
@@ -9,21 +10,31 @@ export const REALM_OK = 0;
 export const REALM_ERR_FORMAT = 1;
 export const REALM_ERR_SIZE = 2;
 
-// rec: the parsed JSON. Returns { err, realm }. realm.start_cell[i] is the i-th place a first start offers; realm.reach[i * REACH_MAX + k] its k-th reached cell (realm.reach_n[i] of them).
+// rec: the parsed JSON. Returns { err, realm }. realm.start_cell[i] is the i-th place a first start offers; realm.reach[i * REACH_MAX + k]
+// its k-th reached cell (realm.reach_n[i] of them).
 export function realm_load(rec) {
   const out = { err: REALM_OK, realm: null };
   if (!rec || rec.format !== 1) { out.err = REALM_ERR_FORMAT; return out; }
   if (rec.mw !== MAP_W || rec.mh !== MAP_H || rec.land.length !== MAP_CELLS || rec.pass.length !== MAP_CELLS || rec.island.length !== MAP_CELLS || rec.water.length !== MAP_CELLS
-    || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) { out.err = REALM_ERR_SIZE; return out; }
+    || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) {
+      out.err = REALM_ERR_SIZE; return out;
+    }
   const r = {
     seed: rec.seed,
-    loika_rank: new Int16Array(ID_MAX).fill(-1),   // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
-    name_order: new Uint8Array(LOIKA_NAME_COUNT),  // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): name_order[k] is the table place (from 0) of the k-th name
-    land: Uint8Array.from(rec.land), pass: Uint8Array.from(rec.pass), island: Uint8Array.from(rec.island), water: Uint8Array.from(rec.water),
+    // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
+    loika_rank: new Int16Array(ID_MAX).fill(-1),
+    // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): name_order[k] is the table place (from
+    // 0) of the k-th name
+    name_order: new Uint8Array(LOIKA_NAME_COUNT),
+    land: Uint8Array.from(rec.land), pass: Uint8Array.from(rec.pass), island: Uint8Array.from(rec.island),
+    water: Uint8Array.from(rec.water),
     blocks: Uint8Array.from(rec.blocks), fade: Uint8Array.from(rec.fade),
-    start_n: rec.start_places.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1), reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),
-    col_ink: rec.colours.ink, col_night: rec.colours.night, col_void: rec.colours.void, col_sea: rec.colours.sea, col_slate: rec.colours.slate, col_bone: rec.colours.bone,
-    col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white, col_stone: rec.colours.stone,
+    start_n: rec.start_places.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1),
+    reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),
+    col_ink: rec.colours.ink, col_night: rec.colours.night, col_void: rec.colours.void, col_sea: rec.colours.sea,
+    col_slate: rec.colours.slate, col_bone: rec.colours.bone,
+    col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white,
+    col_stone: rec.colours.stone,
   };
   roam_new(r);
   for (let i = 0; i < r.start_n; i++) {

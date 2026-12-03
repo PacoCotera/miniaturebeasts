@@ -1,5 +1,7 @@
-// What the Companion's faces share (the reference's faceFrame): the tabs of the Log, the Case and Riding over the paper page, the open one raised on the paper, and in the top bar the part of day in mist with its
-// small picture. The tabs are painted into the view's picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type. Only LVGL's own calls, from api.json.
+// What the Companion's faces share (the reference's faceFrame): the tabs of the Log, the Case and Riding over the paper page, the open
+// one raised on the paper, and in the top bar the part of day in mist with its small picture. The tabs are painted into the view's
+// picture (the page's panels, the paper page itself is the face's); their words are LVGL labels in the reference's type. Only LVGL's own
+// calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
@@ -36,7 +38,8 @@ export function tabs_hide() {
   for (let i = 0; i < FACE_N; i++) lv.obj_set_pos(label[i], 0, SCREEN_H);
 }
 
-// Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink) and sets their words. active: FACE_*.
+// Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink) and sets their
+// words. active: FACE_*.
 export function tabs_show(view, active) {
   fill(view, 0, BAR_H, 450, 30, INK);
   let x = TAB_X;
@@ -57,7 +60,8 @@ export function face_part(g) {
   return g.book.n > 0 ? g.book.part[g.book.n - 1] : -1;
 }
 
-// The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures' descriptor handles, in the order of data/day.mjs.
+// The part of day's small picture in a top bar: one image object on the bar, its picture changed to the part's. dscs: the six pictures'
+// descriptor handles, in the order of data/day.mjs.
 export function face_day_make(bar, dscs) {
   return { img: image_make(bar, dscs[0], 0, BAR_H), dscs };
 }

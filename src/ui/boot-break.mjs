@@ -1,5 +1,6 @@
-// The detail line under a load failure: "<part> · <what failed> · build <sha>", wrapped at word boundaries into at most two lines that fit `max_w` (measured by `measure`, the page's own
-// text width), the error text shortened from its middle (start and end kept, "…" between), and "build <sha>" always whole at the end. Pure: no DOM, unit-tested in boot-small.test.mjs.
+// The detail line under a load failure: "<part> · <what failed> · build <sha>", wrapped at word boundaries into at most two lines that fit
+// `max_w` (measured by `measure`, the page's own text width), the error text shortened from its middle (start and end kept, "…" between),
+// and "build <sha>" always whole at the end. Pure: no DOM, unit-tested in boot-small.test.mjs.
 const MAX_LINES = 2;
 const SEP = '·';
 
@@ -67,12 +68,13 @@ function fits(lines, measure, max_w) {
   return 1;
 }
 
-// The lines for `lead` (the part, e.g. "places"), `why` and the build tag. `why` is shortened from its middle, a character at a time, until the wrapped result fits; the tag is never cut,
-// so when even an empty `why` does not fit the lines are returned as they are.
+// The lines for `lead` (the part, e.g. "places"), `why` and the build tag. `why` is shortened from its middle, a character at a time, until
+// the wrapped result fits; the tag is never cut, so when even an empty `why` does not fit the lines are returned as they are.
 export function break_lines(lead, why, build, measure, max_w) {
   const tag = build_tag(build);
   const text = text_tidy(why);
   let lines = wrap(words_of(lead, text, tag), measure, max_w);
-  for (let n = text.length - 1; n >= 0 && fits(lines, measure, max_w) === 0; n--) lines = wrap(words_of(lead, middle_cut(text, n), tag), measure, max_w);
+  for (let n = text.length - 1; n >= 0 && fits(lines, measure, max_w) === 0; n--)
+    lines = wrap(words_of(lead, middle_cut(text, n), tag), measure, max_w);
   return lines;
 }

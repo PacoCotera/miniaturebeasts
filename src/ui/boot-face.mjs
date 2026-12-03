@@ -1,9 +1,13 @@
-// The face of the screens outside the game, as the reference's boot-screens.mjs lays it out: an empty top bar over the plain ground (the night tile with its slate dots), up to three lines centred in the view,
-// ten pips under the first line (the notice may carry up to six lines), and the bottom line that carries only what ✓ does. The wait, the notice and the failure screens each set this one face (boot.mjs, fail.mjs); it has its own LVGL screen, built
-// before any file of the game is loaded, so it needs the fonts and nothing else. Only LVGL's own calls, from api.json.
+// The face of the screens outside the game, as the reference's boot-screens.mjs lays it out: an empty top bar over the plain ground (the
+// night tile with its slate dots), up to three lines centred in the view, ten pips under the first line (the notice may carry up to six
+// lines), and the bottom line that carries only what ✓ does. The wait, the notice and the failure screens each set this one face (boot.mjs,
+// fail.mjs); it has its own LVGL screen, built before any file of the game is loaded, so it needs the fonts and nothing else. Only LVGL's
+// own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { COL_INK, COL_NIGHT, COL_SLATE, COL_BONE, bar_make, rect_make, image_make, type_label_make, label_colour, TYPE_NORMAL } from './parts.mjs';
+import {
+  COL_INK, COL_NIGHT, COL_SLATE, COL_BONE, bar_make, rect_make, image_make, type_label_make, label_colour, TYPE_NORMAL
+} from './parts.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w } from './type.mjs';
 import { small_picture, small_w } from './boot-small.mjs';
@@ -19,9 +23,12 @@ const TILE = 64;                      // the ground's tile and where its dot sit
 const DOT = 3;
 const CENTRE = SCREEN_W >> 1;
 
-const face = { screen: 0, lines: [], line_text: ['', '', '', '', '', ''], smalls: [], small_text: ['', ''], pips: [], row: null, make: null };
+const face = {
+  screen: 0, lines: [], line_text: ['', '', '', '', '', ''], smalls: [], small_text: ['', ''], pips: [], row: null, make: null
+};
 
-// The view's ground as one picture of blue, green, red, alpha bytes: the night colour with a slate dot in every second 8 x 8 square, the reference's viewBg tile laid from the top of the view.
+// The view's ground as one picture of blue, green, red, alpha bytes: the night colour with a slate dot in every second 8 x 8 square, the
+// reference's viewBg tile laid from the top of the view.
 function face_ground() {
   const w = SCREEN_W;
   const h = VIEW_H;
@@ -117,8 +124,8 @@ export function face_leave(target) {
   lv.screen_load(target);
 }
 
-// What the face shows: lines [{ text, y, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, y }] in the type at 1x, pips (-1: none; else how many are lit, under the first line) and ok, the
-// words of ✓ ('' for none). Every slot not given is put away.
+// What the face shows: lines [{ text, y, colour }] in the type at 2x (centred, moved dx sideways), small [{ text, y }] in the type at 1x,
+// pips (-1: none; else how many are lit, under the first line) and ok, the words of ✓ ('' for none). Every slot not given is put away.
 export function face_set(spec) {
   const dx = spec.dx === undefined ? 0 : spec.dx;
   for (let i = 0; i < LINES; i++) {

@@ -1,6 +1,7 @@
-// The reader of the pieces art's pack (baked/pack/pieces.pack, parity/bake-pieces-art.mjs): the stones (small a, small b and the tall one:
-// plain, charged and warm in two frames, and the warm still), their ground shadow, the dew cups, the strike marks with the glass shard, and
-// the tuft, as palette numbers of the walk art's palette. The bytes come in from the caller; a bad file comes back as a code (store/pack.mjs).
+// The reader of the pieces art's pack (baked/pack/pieces.pack, parity/bake-pieces-art.mjs): the stones (small a, small b and the
+// tall one: plain, charged and warm in two frames, and the warm still), their ground shadow, the dew cups, the strike marks with
+// the glass shard, and the tuft, as palette numbers of the walk art's palette. The bytes come in from the caller; a bad file comes
+// back as a code (store/pack.mjs).
 import {
   PIECES_ENTRY_SMALL, PIECES_ENTRY_SMALL_B, PIECES_ENTRY_TALL, PIECES_ENTRY_SHADOW, PIECES_ENTRY_CUP_FULL, PIECES_ENTRY_CUP_EMPTY,
   PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_BLEND, PIECES_ENTRIES,
@@ -26,8 +27,8 @@ function body_of(pack, first, charged, has_still) {
   return body;
 }
 
-// The ground shadow: its pixels are a strength (1 or 2); `blend` is four tables of 256 (light day or night, strength 1 or 2): the number the
-// ground colour becomes under that strength. Or null.
+// The ground shadow: its pixels are a strength (1 or 2); `blend` is four tables of 256 (light day or night, strength 1 or 2): the number
+// the ground colour becomes under that strength. Or null.
 function shadow_of(pack) {
   const pic = pack_pic_of(pack, PIECES_ENTRY_SHADOW, 0, 0);
   const blend = [];

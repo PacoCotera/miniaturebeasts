@@ -1,6 +1,6 @@
-// The reference's small type (a glyph pixel is a screen pixel, glyphs one pixel apart) for the detail lines of the boot and failure screens, which the baked 2x fonts cannot set. A line is a picture of
-// blue, green, red, alpha bytes, as the platform makes LVGL images from; the picture is made once when its screen is shown.
-// Pure: text and a colour in, numbers and bytes out.
+// The reference's small type (a glyph pixel is a screen pixel, glyphs one pixel apart) for the detail lines of the boot and failure
+// screens, which the baked 2x fonts cannot set. A line is a picture of blue, green, red, alpha bytes, as the platform makes LVGL images
+// from; the picture is made once when its screen is shown. Pure: text and a colour in, numbers and bytes out.
 import { BOOT_GLYPHS, BOOT_ALIAS } from './boot-glyphs.mjs';
 
 export const SMALL_H = 9;     // the rows of a line: seven of capitals and two of descenders

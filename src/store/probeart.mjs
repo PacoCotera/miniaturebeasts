@@ -1,7 +1,7 @@
-// The reader of the Probe's pack (baked/pack/probe.pack, parity/bake-probe-art.py and bake-probe-icons.mjs): the Probe's sign tiles, her cut on
-// her page and the six pictures of the part of day, as 32-bit pictures in the order of data/probe-tiles.mjs PIECE_NAME; and the menus'
-// icons (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn). The bytes come in from the caller; a bad file comes
-// back as a code (store/pack.mjs), not a throw.
+// The reader of the Probe's pack (baked/pack/probe.pack, parity/bake-probe-art.py and bake-probe-icons.mjs): the Probe's sign tiles, her
+// cut on her page and the six pictures of the part of day, as 32-bit pictures in the order of data/probe-tiles.mjs PIECE_NAME; and the
+// menus' icons (28 x 28, palette numbers of the walk art's palette, 0 where nothing is drawn). The bytes come in from the caller; a bad
+// file comes back as a code (store/pack.mjs), not a throw.
 import { PIECE_COUNT } from '../data/probe-tiles.mjs';
 import { PROBE_ENTRY_ICON, PROBE_ICONS, PROBE_ICON_SIZE, PROBE_ENTRIES } from '../data/probe.mjs';
 import { PACK_PROBE } from '../data/pack-file.mjs';
@@ -9,8 +9,8 @@ import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from '.
 import { piece_bgra } from './piece.mjs';
 
 // bytes: the file. Returns { err, w, h, bgra, icon }: a width and a height for each piece, bgra a Uint8Array of w * h * 4 bytes (blue,
-// green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { w, h, dx, dy, pixels } (the last three are the sealed screen's
-// menu rows).
+// green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { w, h, dx, dy, pixels } (the last three are the sealed
+// screen's menu rows).
 export function probeart_load(bytes) {
   const out = { err: PACK_OK, w: new Int32Array(PIECE_COUNT), h: new Int32Array(PIECE_COUNT), bgra: [], icon: [] };
   const pack = pack_new();

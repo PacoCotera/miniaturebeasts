@@ -1,4 +1,5 @@
-// The words of the dock in the message box: what the freeze says, and what the Station says when it has taken the crates. Joined to their MSG_ codes by ui/line-table.mjs. Pure: strings in, strings out.
+// The words of the dock in the message box: what the freeze says, and what the Station says when it has taken the crates. Joined to their
+// MSG_ codes by ui/line-table.mjs. Pure: strings in, strings out.
 import { WORD_DOCK_SAY, WORD_STATION_HAS, WORD_STATION_HAS_PODS, WORD_STATION_HAS_SUPPLIES } from '../data/dock-words.mjs';
 
 export function dock_say(st) {

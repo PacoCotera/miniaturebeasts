@@ -22,28 +22,41 @@ function has_fields(rec, names) {
   return 1;
 }
 
-// A baked place: { err, place }. place.grid is what the walk reads (w x h tiles of the page's layout); place.terrain, place.ground are the drawn layers (place.w x place.h, with the apron).
+// A baked place: { err, place }. place.grid is what the walk reads (w x h tiles of the page's layout); place.terrain, place.ground are the
+// drawn layers (place.w x place.h, with the apron).
 export function baked_place_load(rec) {
   const out = { err: BAKED_OK, place: null };
   if (!rec || rec.format !== BAKED_FORMAT) { out.err = BAKED_ERR_FORMAT; return out; }
   if (!has_fields(rec, ['id', 'seed', 'cell', 'origin', 'place', 'grid', 'mbplaceSha256'])) { out.err = BAKED_ERR_FIELD; return out; }
   const g = rec.grid, p = rec.place, n = g.w * g.h, pn = p.w * p.h;
-  for (let i = 0; i < GRID_BYTES.length; i++) if (!g[GRID_BYTES[i]] || g[GRID_BYTES[i]].length !== n) { out.err = BAKED_ERR_SIZE; return out; }
+  for (let i = 0; i < GRID_BYTES.length; i++)
+    if (!g[GRID_BYTES[i]] || g[GRID_BYTES[i]].length !== n) { out.err = BAKED_ERR_SIZE; return out; }
   if (p.terrain.length !== pn || p.rimSteps.length !== pn) { out.err = BAKED_ERR_SIZE; return out; }
-  if (g.fits !== undefined && (!g.fits.by || g.fits.by.length !== FIT_SETS || !g.fits.list || g.fits.list.length >= FIT_MAX)) { out.err = BAKED_ERR_SIZE; return out; }   // land f901589-2 and after; an older place has none
+  // land f901589-2 and after; an older place has none
+  if (g.fits !== undefined && (!g.fits.by || g.fits.by.length !== FIT_SETS || !g.fits.list || g.fits.list.length >= FIT_MAX)) {
+    out.err = BAKED_ERR_SIZE; return out;
+  }
   const layer_n = (p.w + 1) * (p.h + 1);
   for (let i = 0; i < p.ground.length; i++) if (p.ground[i].tiles.length !== layer_n) { out.err = BAKED_ERR_SIZE; return out; }
 
-  const grid = { w: g.w, h: g.h, name: g.name, spawn_x: g.spawnPt.x, spawn_y: g.spawnPt.y, main_comp: g.mainComp, openings: g.openings, spawns: g.spawns, feats: g.feats, stamps: g.stamps,
+  const grid = {
+    w: g.w, h: g.h, name: g.name, spawn_x: g.spawnPt.x, spawn_y: g.spawnPt.y, main_comp: g.mainComp, openings: g.openings, spawns: g.spawns,
+    feats: g.feats, stamps: g.stamps,
     strikes: g.strikes, signs: g.signs, traces: g.traces, find_slots: g.findSlots, pod_slots: g.podSlots,
-    comp_side: Uint8Array.from([g.compOfSide.N ?? g.mainComp, g.compOfSide.S ?? g.mainComp, g.compOfSide.W ?? g.mainComp, g.compOfSide.E ?? g.mainComp]) };   // the ground a way in by each side leads to (north, south, west, east)
-  grid.fits = g.fits === undefined ? null : { by: bytes_of(g.fits.by), list: g.fits.list };   // the layout for each set of shut sides (docs/layout-fit.md); null reads as one fit, the grid's own
+    // the ground a way in by each side leads to (north, south, west, east)
+    comp_side: Uint8Array.from(
+      [g.compOfSide.N ?? g.mainComp, g.compOfSide.S ?? g.mainComp, g.compOfSide.W ?? g.mainComp, g.compOfSide.E ?? g.mainComp]
+    ) };
+  // the layout for each set of shut sides (docs/layout-fit.md); null reads as one fit, the grid's own
+  grid.fits = g.fits === undefined ? null : { by: bytes_of(g.fits.by), list: g.fits.list };
   for (let i = 0; i < GRID_BYTES.length; i++) grid[GRID_BYTES[i]] = bytes_of(g[GRID_BYTES[i]]);
-  grid.raised = g.raised && g.raised.length === n ? bytes_of(g.raised) : new Uint8Array(n);   // raised land: a place baked before raised land has none
+  // raised land: a place baked before raised land has none
+  grid.raised = g.raised && g.raised.length === n ? bytes_of(g.raised) : new Uint8Array(n);
   const ground = [];
   for (let i = 0; i < p.ground.length; i++) ground.push(Uint16Array.from(p.ground[i].tiles));
   out.place = { id: rec.id, seed: rec.seed, cell: rec.cell, origin_x: rec.origin.x, origin_y: rec.origin.y, sha256: rec.mbplaceSha256,
-    w: p.w, h: p.h, type: p.type, terrain: bytes_of(p.terrain), ground: ground, decals: p.decals, props: p.props, canopy: p.canopy, finds: p.finds, openings: p.openings,
+    w: p.w, h: p.h, type: p.type, terrain: bytes_of(p.terrain), ground: ground, decals: p.decals, props: p.props, canopy: p.canopy,
+    finds: p.finds, openings: p.openings,
     spawns: p.spawns, block_mask: bytes_of(p.blockMask), rim_steps: bytes_of(p.rimSteps), grid: grid };
   return out;
 }

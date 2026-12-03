@@ -27,7 +27,8 @@ export function card_raise(kind) {
   st.up = kind;
 }
 
-// After a press: the clock crossed into dusk or night, or the night passed (a new day). The reference raises one card per press, the last part reached. Returns 1 when a card is up.
+// After a press: the clock crossed into dusk or night, or the night passed (a new day). The reference raises one card per press, the last
+// part reached. Returns 1 when a card is up.
 export function card_note(g, spent_before, days_before) {
   if (g.days !== days_before) { st.up = CARD_DAWN; return 1; }
   const before = day_part(spent_before);
@@ -43,7 +44,8 @@ export function card_pass() {
   st.up = CARD_NONE;
 }
 
-// Puts the card up, or takes it away. pixels: the picture's bytes (blue, green, red, alpha a pixel); art: store/cardart.mjs's record. The picture is written only when another card is to be shown.
+// Puts the card up, or takes it away. pixels: the picture's bytes (blue, green, red, alpha a pixel); art: store/cardart.mjs's record. The
+// picture is written only when another card is to be shown.
 export function card_show(pixels, art) {
   if (st.up === CARD_NONE) {
     st.shown = CARD_NONE;

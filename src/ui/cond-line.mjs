@@ -1,6 +1,7 @@
-// The conditions at the right end of the bottom line, as the reference lays them out (drawLine, drawWx, lineCtx): a divider, then the storm's bolts (one to three, the peak's turning cream) with the way the band
-// moves, the fog's mark with the way the bank drifts, then the wind's mark and its words; the whole section stands 8 px in from the right edge. Held with the peek too. The pictures are the repo's own baked ones
-// (bolt, fog mark, the wind marks). Only LVGL's own calls, from api.json.
+// The conditions at the right end of the bottom line, as the reference lays them out (drawLine, drawWx, lineCtx): a divider, then the
+// storm's bolts (one to three, the peak's turning cream) with the way the band moves, the fog's mark with the way the bank drifts, then the
+// wind's mark and its words; the whole section stands 8 px in from the right edge. Held with the peek too. The pictures are the repo's own
+// baked ones (bolt, fog mark, the wind marks). Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { WIND_NONE, WIND_DIRS, WIND_WORDS } from '../data/wind.mjs';
@@ -19,7 +20,8 @@ const ARROW_E = '▶';
 const ARROW_W = '◀';
 const pk = { sep: 0, bolt: [], cream: [], bolt_arrow: 0, fog: 0, fog_arrow: 0, mark: [], word: 0, lvl: 0, edge: 0 };
 
-// parent: the screen. art: { bolt, cream, fog, wind: [x4] } image descriptor handles, yellow: the arrows' colour (the bolt's own yellow). Everything stands below the screen until it is shown.
+// parent: the screen. art: { bolt, cream, fog, wind: [x4] } image descriptor handles, yellow: the arrows' colour (the bolt's own yellow).
+// Everything stands below the screen until it is shown.
 export function cond_line_build(parent, art, yellow) {
   pk.sep = rect_make(parent, 0, SCREEN_H, 1, LINE_H - 16, COL_SLATE);
   for (let i = 0; i < BOLTS; i++) {
@@ -40,7 +42,8 @@ function arrow_w() {
   return type_w(ARROW_W, 0);
 }
 
-// The section's width, divider's padding left out: the bolts and their arrow, the fog's mark and its arrow, the wind; with the wind's words or without them (the first part of the line to yield).
+// The section's width, divider's padding left out: the bolts and their arrow, the fog's mark and its arrow, the wind; with the wind's words
+// or without them (the first part of the line to yield).
 function cond_line_width(c, word) {
   let ww = 0;
   if (c.lvl > 0) ww += c.lvl * COND_BOLT_STEP + (c.fog !== 0 ? COND_ARROW_STEP : arrow_w());
@@ -52,7 +55,8 @@ function cond_line_width(c, word) {
   return ww;
 }
 
-// Where the section's divider stands: its width and the two paddings in from the right edge; the whole line's width when there is no section.
+// Where the section's divider stands: its width and the two paddings in from the right edge; the whole line's width when there
+// is no section.
 export function cond_line_sep(c, word) {
   const ww = cond_line_width(c, word);
   return ww === 0 ? SCREEN_W : SCREEN_W - WIND_SECTION_PAD - ww - WIND_SECTION_PAD;

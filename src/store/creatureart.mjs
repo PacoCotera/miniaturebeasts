@@ -26,8 +26,8 @@ function frames_of(pack) {
   return frames.includes(null) ? null : frames.map((pic) => pic.pixels);
 }
 
-// bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns
-// { err, art }: art.loika is LOIKA_FRAMES pictures of LOIKA_SIZE x LOIKA_SIZE palette numbers: idle, then the two step frames; art.loika_top
+// bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
+// err, art }: art.loika is LOIKA_FRAMES pictures of LOIKA_SIZE x LOIKA_SIZE palette numbers: idle, then the two step frames; art.loika_top
 // the first row of her that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk and art.night are the
 // tables the page draws a wild one through at those hours (256 numbers each, made for the Loika's colours).
 export function creatureart_load(bytes, palette) {

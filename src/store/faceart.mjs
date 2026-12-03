@@ -1,6 +1,6 @@
-// The reader of the faces' pack (baked/pack/faces.pack): the six part-of-day pictures (14 x 14 for the top bar of the Case and the Log, 28 x 28
-// for the Log's margin) and the Log's 48 x 48 sketch of a met Loika, as 32-bit pictures (blue, green, red, alpha a byte each, the order
-// LVGL's ARGB8888 reads them in) with the clear pixels clear. The bytes come in from the caller. A bad file comes back as a code
+// The reader of the faces' pack (baked/pack/faces.pack): the six part-of-day pictures (14 x 14 for the top bar of the Case and the Log, 28
+// x 28 for the Log's margin) and the Log's 48 x 48 sketch of a met Loika, as 32-bit pictures (blue, green, red, alpha a byte each, the
+// order LVGL's ARGB8888 reads them in) with the clear pixels clear. The bytes come in from the caller. A bad file comes back as a code
 // (store/pack.mjs), not a throw.
 import { DAY_PART_N, FACE_ENTRY_DAY, FACE_ENTRY_SKETCH, FACE_ENTRIES, FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH } from '../data/day.mjs';
 import { PACK_FACES } from '../data/pack-file.mjs';
@@ -16,7 +16,10 @@ export function faceart_load(bytes) {
   if (out.err !== PACK_OK) return out;
   const pieces = [];
   for (let i = 0; i < DAY_PART_N; i++) {
-    pieces.push(piece_bgra(pack, FACE_ENTRY_DAY + 4 * i, FACE_DAY_ONE, FACE_DAY_ONE), piece_bgra(pack, FACE_ENTRY_DAY + 4 * i + 2, FACE_DAY_TWO, FACE_DAY_TWO));
+    pieces.push(
+      piece_bgra(pack, FACE_ENTRY_DAY + 4 * i, FACE_DAY_ONE, FACE_DAY_ONE),
+      piece_bgra(pack, FACE_ENTRY_DAY + 4 * i + 2, FACE_DAY_TWO, FACE_DAY_TWO)
+    );
   }
   const sketch = piece_bgra(pack, FACE_ENTRY_SKETCH, FACE_SKETCH, FACE_SKETCH);
   if (pieces.includes(null) || sketch === null) { out.err = PACK_ERR_PICTURE; return out; }

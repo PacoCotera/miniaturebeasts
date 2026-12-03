@@ -3,7 +3,10 @@
 // Only LVGL's own calls, from api.json. Words are given clean (ui/type.mjs type_clean).
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, LINE_H } from '../data/walk.mjs';
-import { COL_NIGHT, COL_SLATE, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_ORANGE, rect_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_TIGHT } from './parts.mjs';
+import {
+  COL_NIGHT, COL_SLATE, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_ORANGE, rect_make, type_label_make, label_colour, TYPE_NORMAL,
+  TYPE_TIGHT
+} from './parts.mjs';
 import { MID } from './text.mjs';
 import { type_w } from './type.mjs';
 
@@ -49,7 +52,8 @@ function middle_for(forms, room) {
   return forms.length > 0 ? middle_pick(forms, room) : '';
 }
 
-// The left part: returns where the divider's side starts. With no words for the check button the arrow stands first. dim: the check words are stone, not bone (the reference's dimmed ✓).
+// The left part: returns where the divider's side starts. With no words for the check button the arrow stands first. dim: the check words
+// are stone, not bone (the reference's dimmed ✓).
 function line_left(rec, ok, back, dim) {
   let x = PAD;
   lv.label_set_text(rec.check, ok.length > 0 ? '✓' : '');
@@ -78,10 +82,11 @@ function line_left(rec, ok, back, dim) {
   return x;
 }
 
-// The whole line. ok, back: words ('' for none); forms: the middle's candidates, longest first (empty list: no middle, no divider); head: the first part of the middle that is mist while the rest is fog
-// ('' or null: the whole middle is mist). The divider is drawn only when the middle has words.
-// The conditions section at the right (ui/cond-line.mjs) takes the room from its divider: sep_a is where that divider stands with the wind's words, sep_b without them (SCREEN_W when no section stands). The
-// words stay only when the middle that fits is the same either way (the reference's lineCtx); returns 1 then, else 0.
+// The whole line. ok, back: words ('' for none); forms: the middle's candidates, longest first (empty list: no middle, no divider); head:
+// the first part of the middle that is mist while the rest is fog ('' or null: the whole middle is mist). The divider is drawn only when
+// the middle has words. The conditions section at the right (ui/cond-line.mjs) takes the room from its divider: sep_a is where that divider
+// stands with the wind's words, sep_b without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the
+// same either way (the reference's lineCtx); returns 1 then, else 0.
 export function line_show(rec, ok, back, dim, forms, head, sep_a = SCREEN_W, sep_b = SCREEN_W) {
   const x_end = line_left(rec, line_ok_cut(ok), back, dim);
   const mx = x_end + PAD + 1 + PAD;

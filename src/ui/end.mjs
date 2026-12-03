@@ -1,6 +1,8 @@
-// The faces of the end of an expedition: the tally "Brought home" and what End will do, in the panel of the Case opened from End expedition, and the sealed screen after the end (what the days gave, the crate sealed
-// into the Bay or why not). The screens' own state (when the tally began), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from ui/end-lines.mjs, set in the
-// reference's type. Only LVGL's own calls, from api.json. As the reference's drawCargo (the end part) and drawSealed, positions in the page's own 450 x 600.
+// The faces of the end of an expedition: the tally "Brought home" and what End will do, in the panel of the Case opened from End
+// expedition, and the sealed screen after the end (what the days gave, the crate sealed into the Bay or why not). The screens' own state
+// (when the tally began), the pictures painted into the view (render/end.mjs, render/cargo.mjs) and the words on LVGL labels from
+// ui/end-lines.mjs, set in the reference's type. Only LVGL's own calls, from api.json. As the reference's drawCargo (the end part) and
+// drawSealed, positions in the page's own 450 x 600.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { MAT_COUNT, POD_MAX } from '../data/hold.mjs';
@@ -21,7 +23,8 @@ import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/read-end.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
-  end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head, end_lines_turn,
+  end_lines_preview, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station, end_lines_turn_head,
+  end_lines_turn,
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
@@ -29,7 +32,8 @@ import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT } from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
-  bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_CORAL, COL_PEACH, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
+  bar_make, image_make, type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_MIST, COL_FOG, COL_BONE, COL_STONE, COL_AMBER, COL_CORAL,
+  COL_PEACH, COL_PAPER, COL_SAND, COL_SOIL, COL_BARK,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_sealed } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -54,7 +58,8 @@ function hide(label) {
   lv.obj_set_pos(label, 0, SCREEN_H);
 }
 
-// Builds the objects: the tally's labels over the Case, and the sealed screen's own bars, lines and crate words. hud: the top bar's pieces ({ dsc, w, h } in the order of data/hud.mjs).
+// Builds the objects: the tally's labels over the Case, and the sealed screen's own bars, lines and crate words. hud: the top bar's pieces
+// ({ dsc, w, h } in the order of data/hud.mjs).
 export function end_build(hud) {
   const root = screen_root();
   const label = (colour, mode) => type_label_make(root, colour, mode);
@@ -110,7 +115,8 @@ export function end_tally_running(now) {
   return elapsed(now) < TALLY_MS ? 1 : 0;
 }
 
-// What each count of the tally shows now, into out, and how far into the count it is in ms: the page's sounds follow it (sound/sound.mjs sound_tally).
+// What each count of the tally shows now, into out, and how far into the count it is in ms: the page's sounds follow
+// it (sound/sound.mjs sound_tally).
 export function end_tally_probe(g, now, out) {
   const e = elapsed(now);
   end_tally(g, tally.tot);
@@ -134,8 +140,9 @@ function preview_show() {
   }
 }
 
-// The panel under the tray, after the Case has been painted: where End seals a crate the tally ("Brought home", the counts rising in their own stretches, the seal's line small beneath); else what End will do
-// (or where the start lies, away from it). now: the clock in ms; sendable: End works from where he stands.
+// The panel under the tray, after the Case has been painted: where End seals a crate the tally ("Brought home", the counts rising in their
+// own stretches, the seal's line small beneath); else what End will do (or where the start lies, away from it). now: the clock in ms;
+// sendable: End works from where he stands.
 export function end_case_show(view, g, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(g.hold);
@@ -201,7 +208,8 @@ function sealed_words_hide() {
   }
 }
 
-// One crate icon of the screen: crate `at` of the Bay (or the empty crate `none` of a walk that brought nothing, or a free place), at (x, y). hart: the pods' pictures.
+// One crate icon of the screen: crate `at` of the Bay (or the empty crate `none` of a walk that brought nothing, or a free place), at (x,
+// y). hart: the pods' pictures.
 function crate_show(view, hart, g, i, x, y, none) {
   const holds = i < g.bay.n;
   if (!holds && !none) {
@@ -232,11 +240,13 @@ function goal_forms(g, st) {
   return [type_clean(full), type_clean(full.split(MID)[0])];
 }
 
-// The sealed screen's bottom line and message box. The check button is "Next expedition" (the next one starts only undocked: while docked it says to lift, as the reference's startBlock); under the crates the line
-// says how many wait; the box says what the dock last said ("The Station has them · 2 pods"), else points at the Dock key while a crate waits.
+// The sealed screen's bottom line and message box. The check button is "Next expedition" (the next one starts only undocked: while docked
+// it says to lift, as the reference's startBlock); under the crates the line says how many wait; the box says what the dock last said ("The
+// Station has them · 2 pods"), else points at the Dock key while a crate waits.
 function sealed_words(g, st) {
   const bay_words = g.bay.n > 0 ? type_clean(end_lines_bay(g.bay.n)) : '';
-  if (g.dock.seated !== 0) line_show(obj.row, type_clean(WORD_LIFT_TO_EXPLORE), type_clean(WORD_MENU), true, [type_clean(WORD_DOCKED_LIFT)], '');
+  if (g.dock.seated !== 0)
+    line_show(obj.row, type_clean(WORD_LIFT_TO_EXPLORE), type_clean(WORD_MENU), true, [type_clean(WORD_DOCKED_LIFT)], '');
   else line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
   else if (g.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
@@ -302,7 +312,8 @@ function bay_rows(g, card, rows) {
   rows.push(line_row(obj.station, end_lines_station(), SEALED_STATION_STEP));
 }
 
-// Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line over the bottom line. st: the status record (the goal, the turn).
+// Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line
+// over the bottom line. st: the status record (the goal, the turn).
 export function sealed_show(view, hart, g, st) {
   sealed_hide();
   sealed_back(view);
@@ -327,8 +338,8 @@ export function sealed_show(view, hart, g, st) {
 }
 
 // The sealed screen under its menu: the screen is shown as ever (the menu's cover dims and covers it, and does not ask the screen to
-// change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and back,
-// clean words.
+// change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and
+// back, clean words.
 export function sealed_menu_show(view, hart, g, st, ok, back) {
   sealed_show(view, hart, g, st);
   topbar_sealed(obj.top, type_clean(WORD_MENU_TITLE), [], g.days + 1);

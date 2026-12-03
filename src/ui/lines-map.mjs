@@ -1,5 +1,6 @@
-// The words of the maps and the edge for the bars and the message box: the line that says what the next step across an edge costs, and the messages of the map that need numbers or the place's word.
-// Pure: strings in, strings out, no LVGL call. The sentences are the editor's, by code (data/words.mjs). Joined to their codes by ui/line-table.mjs.
+// The words of the maps and the edge for the bars and the message box: the line that says what the next step across an edge costs, and the
+// messages of the map that need numbers or the place's word. Pure: strings in, strings out, no LVGL call. The sentences are the editor's,
+// by code (data/words.mjs). Joined to their codes by ui/line-table.mjs.
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { WORD_EDGE_COST, WORD_NEXT_DOOR } from '../data/words.mjs';
 import { text_cap } from './text.mjs';

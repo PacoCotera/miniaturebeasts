@@ -1,6 +1,6 @@
-// The reader of the cards' pack (baked/pack/cards.pack): each card as a table of colours (blue, green, red, alpha a byte each, the order LVGL's
-// ARGB8888 reads them in) and one colour number a pixel. The bytes come in from the caller. A bad file comes back as a code (store/pack.mjs),
-// not a throw. tools/art-pack.mjs has checked that every pixel of a card names a colour of its table.
+// The reader of the cards' pack (baked/pack/cards.pack): each card as a table of colours (blue, green, red, alpha a byte each, the order
+// LVGL's ARGB8888 reads them in) and one colour number a pixel. The bytes come in from the caller. A bad file comes back as a code
+// (store/pack.mjs), not a throw. tools/art-pack.mjs has checked that every pixel of a card names a colour of its table.
 import { CARD_N, CARD_W, CARD_H, CARD_COLOURS, CARD_ENTRIES } from '../data/cards.mjs';
 import { PACK_CARDS } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';

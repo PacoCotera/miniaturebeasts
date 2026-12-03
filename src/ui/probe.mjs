@@ -1,6 +1,8 @@
-// The Probe screen (the reference's drawProbe): the Shield, the reach grid, the hold with the Energy, the price of the next tier, the signs he has met as tiles, and the field guide. The screen's own state (open or
-// shut, which sign the brackets are on), its objects on one LVGL object that lies over the walk's top bar's left part (the day strip, the turn and the battery stay) and over the view, its own bottom line, and the
-// words in the reference's type. It reads the record rules/probe.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
+// The Probe screen (the reference's drawProbe): the Shield, the reach grid, the hold with the Energy, the price of the next tier, the signs
+// he has met as tiles, and the field guide. The screen's own state (open or shut, which sign the brackets are on), its objects on one LVGL
+// object that lies over the walk's top bar's left part (the day strip, the turn and the battery stay) and over the view, its own bottom
+// line, and the words in the reference's type. It reads the record rules/probe.mjs fills and writes nothing in the game. Only LVGL's own
+// calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
@@ -8,16 +10,21 @@ import { REACH_MAX } from '../data/expedition.mjs';
 import { POD_MAX } from '../data/hold.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
-  GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
-  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP, PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
+  GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X,
+  SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
+  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
+  PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
-  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE, WORD_GUIDE_NONE,
+  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE,
+  WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
 import { screen_root, screen_hide_message } from './screen.mjs';
-import { bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER } from './parts.mjs';
+import {
+  bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, COL_INK, COL_NIGHT, COL_STONE, COL_MIST, COL_FOG, COL_BONE, COL_AMBER
+} from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w } from './type.mjs';
@@ -30,7 +37,8 @@ const GUIDE_Y = 420;
 
 const state = { open: 0, focus: 0 };
 const ui = {
-  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
+  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
+  signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: [], dot_face: [], dot_notch: [],
   slot: [], slot_pod: [],
@@ -57,7 +65,10 @@ function mark_put(obj, x, y, w, h) {
 function brackets_put(b, x, y, w, h) {
   const l = Math.min(BRACKET, Math.floor(w / 3));
   mark_put(b[0], x, y, l, 2); mark_put(b[1], x, y, 2, l); mark_put(b[2], x + w - l, y, l, 2); mark_put(b[3], x + w - 2, y, 2, l);
-  mark_put(b[4], x, y + h - 2, l, 2); mark_put(b[5], x, y + h - l, 2, l); mark_put(b[6], x + w - l, y + h - 2, l, 2); mark_put(b[7], x + w - 2, y + h - l, 2, l);
+  mark_put(b[4], x, y + h - 2, l, 2);
+  mark_put(b[5], x, y + h - l, 2, l);
+  mark_put(b[6], x + w - l, y + h - 2, l, 2);
+  mark_put(b[7], x + w - 2, y + h - l, 2, l);
 }
 
 function plates_make(root) {
@@ -110,7 +121,8 @@ export function probe_build(art) {
   }
   ui.energy = image_make(root, art.energy.dsc, ENERGY_X, ENERGY_Y);
   ui.energy_n = type_label_make(root, COL_BONE, TYPE_NORMAL);
-  ui.price_box = rect_make(root, PRICE_X, SCREEN_H, PRICE_W, PRICE_H, COL_NIGHT);   // the reference's panel over the ground, which takes the dots off its band
+  // the reference's panel over the ground, which takes the dots off its band
+  ui.price_box = rect_make(root, PRICE_X, SCREEN_H, PRICE_W, PRICE_H, COL_NIGHT);
   lv.obj_set_style_radius(ui.price_box, 2, 0);
   ui.price = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
@@ -139,13 +151,15 @@ export function probe_close() {
   state.open = 0;
 }
 
-// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1 when no sign lies that way.
+// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1 when no sign
+// lies that way.
 function probe_focus_move(focus, count, per_row, dx, dy) {
   const to = focus + dx + dy * per_row;
   return to < 0 || to >= count ? -1 : to;
 }
 
-// The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they are. pr: the record of rules/probe.mjs.
+// The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they are. pr: the
+// record of rules/probe.mjs.
 export function probe_key(pr, action) {
   if (state.focus >= pr.sign_n) state.focus = pr.sign_n > 0 ? pr.sign_n - 1 : 0;
   const dx = action === ACT_LEFT ? -1 : action === ACT_RIGHT ? 1 : 0;
@@ -184,7 +198,8 @@ function plates_show(pr) {
   }
 }
 
-// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else; the count of explored under it.
+// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else; the count
+// of explored under it.
 function dots_show(pr) {
   let k = 0;
   for (let c = 0; c < pr.side * pr.side && k < REACH_MAX; c++) {
@@ -223,7 +238,8 @@ function hold_show(pr) {
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
 }
 
-// The signs met, nine to a row, the brackets on the one in focus and its name at the right of the heading. Returns the sign in focus, -1 for none.
+// The signs met, nine to a row, the brackets on the one in focus and its name at the right of the heading. Returns the sign in focus,
+// -1 for none.
 function signs_show(pr) {
   put(ui.signs, WORD_SIGNS, 24, 208);
   put(ui.signs_none, pr.sign_n === 0 ? WORD_SIGNS_NONE : '', 24, pr.sign_n === 0 ? 236 : SCREEN_H);
@@ -238,7 +254,9 @@ function signs_show(pr) {
     return -1;
   }
   const f = state.focus;
-  brackets_put(ui.brackets, TILE_X0 + TILE_PITCH * (f % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((f / TILE_COLS) | 0) - 3, TILE_SIZE + 6, TILE_SIZE + 6);
+  brackets_put(
+    ui.brackets, TILE_X0 + TILE_PITCH * (f % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((f / TILE_COLS) | 0) - 3, TILE_SIZE + 6, TILE_SIZE + 6
+  );
   put_right(ui.sign_name, TILE_NAME[pr.sign[f]], 432, 208);
   return pr.sign[f];
 }
@@ -266,7 +284,10 @@ export function probe_show(pr) {
   dots_show(pr);
   hold_show(pr);
   lv.obj_set_pos(ui.price_box, PRICE_X, pr.tier_two ? PRICE_Y : SCREEN_H);
-  put(ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', 26, pr.tier_two ? 175 : SCREEN_H);
+  put(
+    ui.price, pr.tier_two ? WORD_TIER_TWO[0] + PRICE_TIER2_ENERGY + WORD_TIER_TWO[1] + PRICE_TIER2_DATA + WORD_TIER_TWO[2] : '', 26,
+    pr.tier_two ? 175 : SCREEN_H
+  );
   const sign = signs_show(pr);
   guide_show(pr);
   // the bottom line: read-only, one way out; the focused sign's name, then its short form

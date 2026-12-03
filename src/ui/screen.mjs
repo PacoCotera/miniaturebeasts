@@ -1,11 +1,13 @@
-// The Companion's screen on LVGL, laid out as the reference lays out its 450 x 600 canvas: a top bar (the reference's own pieces: the reach grid, shield bars, pod slots, counters, battery and radio and the day strip),
-// the world view (the one 450 x 532 indexed picture the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only LVGL's own calls, from api.json.
-// The words are set in the reference's own type (ui/parts.mjs, the baked fonts of tools/bake-font.mjs); where each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's).
-// The pieces of the top bar are pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1.
-// What lies over what is made once, here, as named layers (plain objects the screen's size), bottom to top: the bars, the view, the goal
-// band and the bottom line; the faces' layer (every screen's own words and pictures: screen_root); the cover's words (the words of a box
-// laid over a screen); the message box; the top layer (the cards). The reference paints all of these into one canvas in that order; here
-// the order was the order of the build calls in main.mjs, written nowhere.
+// The Companion's screen on LVGL, laid out as the reference lays out its 450 x 600 canvas: a top bar (the reference's own pieces: the
+// reach grid, shield bars, pod slots, counters, battery and radio and the day strip), the world view (the one 450 x 532 indexed picture
+// the platform's module holds), the goal line's band over the view's top, the message box over its foot and the bottom line. Only LVGL's
+// own calls, from api.json. The words are set in the reference's own type (ui/parts.mjs, the baked fonts of tools/bake-font.mjs); where
+// each piece stands is the reference's (drawGoalBand, msgGeom, drawMessage; the line is ui/line.mjs's). The pieces of the top bar are
+// pictures baked from the reference (data/hud.mjs, store/hudart.mjs) and shown at 1:1. What lies over what is made once, here, as named
+// layers (plain objects the screen's size), bottom to top: the bars, the view, the goal band and the bottom line; the faces' layer (every
+// screen's own words and pictures: screen_root); the cover's words (the words of a box laid over a screen); the message box; the top
+// layer (the cards). The reference paints all of these into one canvas in that order; here the order was the order of the build calls in
+// main.mjs, written nowhere.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HUD_TOP } from '../data/hud.mjs';
@@ -44,7 +46,8 @@ const ui = {
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
 
-// The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel it draws after the pods).
+// The chip of the top bar while the field is frozen: "Docked" in mint on ink with a mint edge (the reference's DOCK_TEXT.chip, in the panel
+// it draws after the pods).
 function chip_make(parent) {
   const w = type_w(WORD_DOCK_CHIP, 0) + 16;
   ui.chip = lv.obj_create(parent);
@@ -88,7 +91,8 @@ function message_box_make(parent) {
   return box;
 }
 
-// image: the module's view picture, cover: the cover's (LVGL image descriptor handles). hud: one { dsc, w, h } a piece of data/hud.mjs, same kind of handle.
+// image: the module's view picture, cover: the cover's (LVGL image descriptor handles). hud: one { dsc, w, h } a piece of data/hud.mjs,
+// same kind of handle.
 export function screen_build(image, cover, hud, day) {
   ui.screen = lv.obj_create(lv.NULL);
   lv.obj_set_scrollable(ui.screen, 0);
@@ -129,12 +133,16 @@ function back_words(st) {
   return st.send ? BACK_END : BACK_MENU;
 }
 
-// The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts); every other line is mist throughout.
+// The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts); every other line
+// is mist throughout.
 function line_set(st, land) {
   const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const word = line_show(ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '', ui.sep_a, ui.sep_b);
+  const word = line_show(
+    ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '',
+    ui.sep_a, ui.sep_b
+  );
   cond_line_show(st.wx, word);
 }
 
@@ -157,8 +165,9 @@ function band_show(st, on) {
   return 1;
 }
 
-// The message box (the reference's msgGeom and drawMessage): up to three lines centred in a box 26 px wider than the longest, 20 px a line and 12 over; it stands 8 px above the bottom line, or at the
-// view's top (under the goal band) when the explorer's tile would reach it. text: clean words.
+// The message box (the reference's msgGeom and drawMessage): up to three lines centred in a box 26 px wider than the longest, 20 px a line
+// and 12 over; it stands 8 px above the bottom line, or at the view's top (under the goal band) when the explorer's tile would reach it.
+// text: clean words.
 export function message_show(text, foot, band) {
   const lines = type_wrap(text, MSG_ROOM, MSG_MAX);
   if (lines.length === 0) {
@@ -184,8 +193,9 @@ export function message_show(text, foot, band) {
   }
 }
 
-// Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word, lower case. foot: the screen y of the foot of the explorer's tile, or a
-// -1 when he is not in a place. goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
+// Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word,
+// lower case. foot: the screen y of the foot of the explorer's tile, or a -1 when he is not in a place. goal_on: 0 while a menu or the peek
+// covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
   daystrip_show(st);
   const band = band_show(st, goal_on);
@@ -193,7 +203,8 @@ export function screen_show(st, land, foot, goal_on) {
   message_show(type_clean(lines_message(st, land)), foot, band);
 }
 
-// The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the conditions): the top bar as it stands.
+// The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the
+// conditions): the top bar as it stands.
 export function screen_peek(st) {
   daystrip_show(st);
   band_show(st, 0);
@@ -236,7 +247,8 @@ export function screen_hide_message() {
   ui.msg_rect.h = 0;
 }
 
-// Where the message box stands now, for what has to keep clear of it (the name tag): out is { x, y, w, h } on the screen, h 0 when there is no box.
+// Where the message box stands now, for what has to keep clear of it (the name tag): out is { x, y, w, h } on the screen, h 0 when there
+// is no box.
 export function message_rect(out) {
   out.x = ui.msg_rect.x;
   out.y = ui.msg_rect.y;

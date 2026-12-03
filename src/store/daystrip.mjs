@@ -1,6 +1,6 @@
-// The reader of the day strip's pack (baked/pack/daystrip.pack, parity/bake-daystrip.mjs): the pictures of the top bar's day strip as 32-bit
-// pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in). The bytes come in from the caller. A bad file
-// comes back as a code (store/pack.mjs), not a throw.
+// The reader of the day strip's pack (baked/pack/daystrip.pack, parity/bake-daystrip.mjs): the pictures of the top bar's day strip as
+// 32-bit pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in). The bytes come in from the caller. A bad
+// file comes back as a code (store/pack.mjs), not a throw.
 import {
   DAY_PART_N, STRIP_LIGHT_PER_PX, DAYSTRIP_ENTRY_FRAME, DAYSTRIP_ENTRY_OVERLAY, DAYSTRIP_ENTRY_STRIP,
 } from '../data/day.mjs';

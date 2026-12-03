@@ -13,8 +13,8 @@ function joined(parts) {
   return parts.filter((p) => p !== '').join(MID);
 }
 
-// A met Loika whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika"); the reference's
-// nameKind.
+// A met Loika whose kind is not identified: her name and what she is, never her name alone ("Bracken · a wild Loika");
+// the reference's nameKind.
 export function lines_wild(st) {
   return loika_name(st.names, st.her) + MID + WORD_WILD_KIND;
 }
@@ -44,8 +44,8 @@ function ease_forms(st, who) {
   return forms;
 }
 
-// Unidentified, she shows no hearing alone: only the forms that carry her name, and her stage word alone (no room for both: the word
-// shows).
+// Unidentified, she shows no hearing alone: only the forms that carry her name, and her stage word alone (no room for both:
+// the word shows).
 function name_or_stage(forms, name) {
   return forms.filter((f) => f.includes(name) || WORD_EASE_STAGE.includes(f));
 }

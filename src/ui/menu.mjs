@@ -195,8 +195,9 @@ function big_show(hart) {
   }
 }
 
-// Paints the box on the cover, puts the cover over the screen and the rows' words on it. left: the box stands on the left (the explorer is on the right half); hart: the pictures (store/holdart.mjs).
-// The sealed screen's bottom line is its own (ui/end.mjs, with menu_ok), so the large box does not set one.
+// Paints the box on the cover, puts the cover over the screen and the rows' words on it. left: the box stands on the left (the explorer is
+// on the right half); hart: the pictures (store/holdart.mjs). The sealed screen's bottom line is its own (ui/end.mjs, with menu_ok), so the
+// large box does not set one.
 export function menu_show(left, hart) {
   cover_clear(cover.pixels());
   if (st.big === 1) {

@@ -1,6 +1,6 @@
-// The reader of the map marks' pack (baked/pack/mapmarks.pack, tools/bake-map-art.mjs): the pictures the map draws, as palette numbers of the
-// walk art's palette with MAPMARK_CLEAR where a pixel is clear; entry i is the mark of code i (data/map.mjs). The bytes come in from the
-// caller; a bad file comes back as a code (store/pack.mjs), not a throw.
+// The reader of the map marks' pack (baked/pack/mapmarks.pack, tools/bake-map-art.mjs): the pictures the map draws, as palette numbers of
+// the walk art's palette with MAPMARK_CLEAR where a pixel is clear; entry i is the mark of code i (data/map.mjs). The bytes come in from
+// the caller; a bad file comes back as a code (store/pack.mjs), not a throw.
 import { MAPMARKS, MAPMARK_CLEAR } from '../data/map.mjs';
 import { PACK_MAPMARKS } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';

@@ -1,5 +1,5 @@
-// The words the hold adds to the message box: the push and full lines, and the list of what is in sight to take. Each composer takes (st, land): the status record and the place's word in lower case.
-// Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
+// The words the hold adds to the message box: the push and full lines, and the list of what is in sight to take. Each composer takes (st,
+// land): the status record and the place's word in lower case. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { LEFT_KINDS, LEFT_WAY_BASE, LEFT_COUNT_BASE } from '../data/hold.mjs';
 import { WORD_PUSHED_MAT, WORD_PUSHED_FIND, WORD_MATS, WORD_FULL, WORD_LEFT_ONE, WORD_LEFT_MANY } from '../data/hold-words.mjs';

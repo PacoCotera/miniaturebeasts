@@ -1,4 +1,5 @@
-// The wait and the notice, as the reference's drawWait and drawNotice: the wait is its line and ten pips that fill from real steps; the notice is lines centred a little above the middle with ✓ and its word under.
+// The wait and the notice, as the reference's drawWait and drawNotice: the wait is its line and ten pips that fill from real steps; the
+// notice is lines centred a little above the middle with ✓ and its word under.
 import { COL_BONE } from './parts.mjs';
 import { face_set, PIPS } from './boot-face.mjs';
 import { RESET_TEXT, LAND_COMING } from '../data/boot-words.mjs';
@@ -7,7 +8,8 @@ const WAIT_Y = 289;
 const NOTICE_Y = 279;
 const NOTICE_STEP = 24;
 
-// The pips that `done` of `of` finished steps light: never all ten while the wait is on (the screen goes away when the land is ready), never fewer than before (the caller keeps the largest).
+// The pips that `done` of `of` finished steps light: never all ten while the wait is on (the screen goes away when the land is ready),
+// never fewer than before (the caller keeps the largest).
 export function boot_pips(done, of) {
   if (of <= 0) return 0;
   return Math.min(PIPS - 1, Math.floor((done * PIPS) / of));
