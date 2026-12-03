@@ -18,7 +18,7 @@ function files(dir, out) {
     if (statSync(path).isDirectory()) {
       if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen') || path.endsWith('/src/platform')) continue;
       files(path + '/', out);
-    } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs') && !path.endsWith('/store/save/test.mjs')) out.push(path);
+    } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs')) out.push(path);
   }
   return out;
 }

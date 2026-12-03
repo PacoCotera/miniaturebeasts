@@ -1,4 +1,4 @@
-// Tests of the save converter. Run: node src/store/save/test.mjs
+// Tests of the save converter. Run: node tools/save-pack-test.mjs
 // Part 1: synthetic old saves (fixtures.mjs), one for each shape the reference's loader or the chain handles, and every refusal. Part 2:
 // the real saves of the pack (the owner's 178, 180 and the
 // #182 report's, and the 53 bug-report saves), read from disk and never copied into this repo: each must convert, and what the record holds
@@ -7,20 +7,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { save_convert } from '../../convert/convert.mjs';
-import { codec_write, codec_read } from './codec.mjs';
-import { pages_new } from './record-pages.mjs';
-import { chain_check, chain_run, step_8_to_10 } from '../../convert/chain.mjs';
-import { DROPPED } from '../../convert/dropped.mjs';
-import { ST_WORDS } from '../../data/creatures.mjs';
-import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../../data/log.mjs';
-import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../../data/diet.mjs';
-import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_YDAY } from '../../data/prints-words.mjs';
-import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from '../../../tools/rigs/convert-fixtures.mjs';
+import { save_convert } from '../src/convert/convert.mjs';
+import { codec_write, codec_read } from '../src/store/save/codec.mjs';
+import { pages_new } from '../src/store/save/record-pages.mjs';
+import { chain_check, chain_run, step_8_to_10 } from '../src/convert/chain.mjs';
+import { DROPPED } from '../src/convert/dropped.mjs';
+import { ST_WORDS } from '../src/data/creatures.mjs';
+import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../src/data/log.mjs';
+import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../src/data/diet.mjs';
+import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_YDAY } from '../src/data/prints-words.mjs';
+import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './rigs/convert-fixtures.mjs';
 import {
   SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT,
   CARRY_FRUIT, AFOOT_YES
-} from '../../data/save-limits.mjs';
+} from '../src/data/save-limits.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const conv = (o) => save_convert(o, NOW);

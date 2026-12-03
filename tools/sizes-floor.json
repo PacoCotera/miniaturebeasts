@@ -59,7 +59,6 @@
    "store/land.mjs land_need",
    "store/realm.mjs realm_load",
    "store/save/codec.mjs codec_read",
-   "store/save/test.mjs independent",
    "ui/boot-face.mjs face_set",
    "ui/cargo.mjs sel_move",
    "ui/cargo.mjs thing_fill",

@@ -1,6 +1,6 @@
 # store/save: the old save in, the rewrite's record out (step 8, first half)
 
-`node src/store/save/test.mjs` runs everything. `node tools/convert-saves.mjs [--short] <files>` prints counts and field names of a conversion, never a value.
+`node tools/save-pack-test.mjs` runs everything. `node tools/convert-saves.mjs [--short] <files>` prints counts and field names of a conversion, never a value.
 
 ## Files
 

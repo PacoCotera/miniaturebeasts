@@ -1,5 +1,5 @@
 // Lists every import of src/ that the layer table of docs/rewrite-plan-2.md (b) does not allow: a layer imports itself and the layers its row names, and nothing else.
-// Tests (*.test.mjs, src/store/save/test.mjs) are not read: a test builds its fixtures through the readers of store/ whatever folder it stands in.
+// Tests (*.test.mjs) are not read: a test builds its fixtures through the readers of store/ whatever folder it stands in.
 // usage: node tools/check-imports.mjs      prints the offenders and the counts; exit code 1 when there are any
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
@@ -26,7 +26,7 @@ function files(dir, out) {
     if (statSync(path).isDirectory()) {
       if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen')) continue;
       files(path + '/', out);
-    } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs') && !path.endsWith('/store/save/test.mjs')) out.push(path);
+    } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs')) out.push(path);
   }
   return out;
 }
