@@ -1,8 +1,8 @@
 {
- "total": 2562970,
+ "total": 2645182,
  "rows": {
+  "a place's facts x 321": 496908,
   "the place drawer's pieces (ground, props and crowns)": 478800,
-  "a place's facts x 321": 414732,
   "the cover picture": 240424,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
@@ -14,7 +14,7 @@
   "the game record, without its places": 41742,
   "a level x 3": 32499
  },
- "internal": 174682,
+ "internal": 174718,
  "raises": [
   {
    "before": 2496710,
@@ -202,6 +202,17 @@
    ],
    "why": "map step 3W (rewrite-map-3w): the map's mark row counts the pieces already stood in each place, a byte a place (320 bytes): the skull stands in it, tracks and fruit come after",
    "commit": "5bb1a35"
+  },
+  {
+   "before": 2562970,
+   "after": 2645182,
+   "rows": [
+    "the total: 2562970 -> 2645182",
+    "the internal rows: 174682 -> 174718",
+    "a place's facts x 321: 414732 -> 496908"
+   ],
+   "why": "rewrite-species-4-2 and species-5-1 (landed together by species-5-2), the others' record and the stir anchor in each place's facts (PSRAM, x 321 places): 4-2's per-creature record of the kinds with no routine (bold, ready, go, flight tiles left, fruit id, wet, the visit, edge-in) 71,904 bytes; 5-1's cr_stir, the tile a creature's small idle step keeps near (Int16 for each of sixteen creatures, not saved) 10,272 bytes; the total 2,562,970 to 2,645,182, internal 174,682 to 174,718 (the writers' own record)",
+   "commit": "86383ef"
   }
  ]
 }
