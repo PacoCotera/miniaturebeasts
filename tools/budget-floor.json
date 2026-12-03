@@ -1,5 +1,5 @@
 {
- "total": 2566426,
+ "total": 2567770,
  "rows": {
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "a place's facts x 321": 414732,
@@ -14,7 +14,7 @@
   "the game record, without its places": 41742,
   "a level x 3": 32499
  },
- "internal": 173018,
+ "internal": 174362,
  "raises": [
   {
    "before": 2496710,
@@ -182,6 +182,16 @@
    ],
    "why": "rewrite-map-3: map.bin format 2 adds the landmarks' kind, x, y tables and the names' starts to the reader's record (1,602 bytes of PSRAM tables), and the map's pack holds 7 more pieces (96 bytes internal)",
    "commit": "23fdfa9"
+  },
+  {
+   "before": 2566426,
+   "after": 2567770,
+   "rows": [
+    "the total: 2566426 -> 2567770",
+    "the internal rows: 173018 -> 174362"
+   ],
+   "why": "rewrite-map-3t-1: the answers' record (render/mapanswer.mjs) keeps the 1 px picture of the place last asked, 24 x 28 = 672 bytes, in two of the records that hold it (the map's land and the top bar's corner map; the look-around's is counted in its own row): the told land is drawn from the picture, not from the survey blocks; the tile set's told entry replaces its veil entry, 0 bytes",
+   "commit": "5938f44"
   }
  ]
 }

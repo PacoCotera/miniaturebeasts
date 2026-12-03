@@ -3,7 +3,7 @@
 // places of the window, the land of the map's file, the ground of the places the game holds:
 //   a seen tile (lifted, in a place the game holds)  its own colours with its props and crowns, cut by render/placepic.mjs as the walk
 //                                                    draws them; within PEEK_EDGE tiles of one not seen, through the `fade` table;
-//   a tile not seen, in a place the map file tells    the survey's block through the `veil` table (render/mapanswer.mjs);
+//   a tile not seen, in a place the map file tells    the land's 1 px picture through the `told` table (render/mapanswer.mjs);
 //   anything else (a place not told, past the land)   the map's dark.
 // Free: nothing in the game changes, no creature is drawn, the light is the day's clear one. Then the bushes with fruit at the small size,
 // the marks of what is left to take, and the explorer, each mark the reference's own picture 1:1 on its tile's bottom centre. Our own
@@ -28,7 +28,7 @@ import { mapmarks_draw } from './mapmarks.mjs';
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
 const ANS_DARK = 0;                               // what a tile of a place of the window shows: the dark,
-const ANS_SURVEY = 1;                             // the survey's block,
+const ANS_TOLD = 1;                             // the land's 1 px picture through the told table,
 const ANS_SEEN = 2;                               // its own colours,
 const ANS_EDGE = 3;                               // its own colours through the fade table
 // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
@@ -123,7 +123,7 @@ function tile_lay(k, tx, ty, colour) {
   }
 }
 
-// Sorts the tiles of place k of the window into the map's answers (tiles[]): the survey's blocks and the dark are laid on the view here,
+// Sorts the tiles of place k of the window into the map's answers (tiles[]): the told land and the dark are laid on the view here,
 // the seen tiles are left to the picture. Returns how many tiles are seen.
 function place_tiles(game, k) {
   const x0 = (scene.col + (k % WIN)) * MAPFILE_TILES_W;
@@ -134,7 +134,7 @@ function place_tiles(game, k) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
       const x = x0 + tx;
       const y = y0 + ty;
-      let answer = told === 1 ? ANS_SURVEY : ANS_DARK;
+      let answer = told === 1 ? ANS_TOLD : ANS_DARK;
       if (tile_shown(game, x, y) === 1) {
         answer = answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
         seen_n += 1;

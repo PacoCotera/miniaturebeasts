@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cornermap_new, cornermap_draw } from './cornermap.mjs';
-import { land_make, FLAG, ABSENT, SURVEY_BASE, veil, fade, dark, told, picture } from './map-fixture.test.mjs';
+import { land_make, FLAG, ABSENT, told_table, fade, TOLD_LOW, TOLD_HIGH, picture } from './map-fixture.test.mjs';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { game_new, game_set_cell, game_set_phase } from '../state/game.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
@@ -14,9 +14,9 @@ const INK = 250, NIGHT = 251, ORANGE = 252, CREAM = 253, STONE = 249;
 const W = 24, H = 28;
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_cream: CREAM, col_stone: STONE },
-  set: { veil, fade, dark }, map: land_make(), map_place: mapfile_place,
+  set: { told: told_table, fade }, map: land_make(), map_place: mapfile_place,
 };
-const in_survey = (c) => c >= told(SURVEY_BASE) && c <= told(SURVEY_BASE + 15);
+const in_told = (c) => c >= TOLD_LOW && c <= TOLD_HIGH;
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
 
 // A game in the place of `cell`, at (x, y), with the tiles `lift` ([x, y] each) lifted there.
@@ -37,14 +37,14 @@ const block = (x0, y0, x1, y1) => {
 };
 const draw = (c, g, flash = 0, files = loaded) => { const px = new Uint8Array(W * H); cornermap_draw(c, px, g, files, flash); return px; };
 
-test('his place at one pixel a tile: a lifted tile is the picture\'s pixel, a tile not lifted its survey block, he is one bright pixel', () => {
+test('his place at one pixel a tile: a lifted tile is the picture\'s pixel, a tile not lifted that pixel told, he is one bright pixel', () => {
   const g = game_in(FLAG, 4, 5, block(10, 10, 16, 20));
   const px = draw(cornermap_new(), g);
   const pic = picture(2, FLAG);
   assert.equal(px[15 * W + 12], pic[15 * W + 12], 'a lifted tile');
   assert.equal(px[10 * W + 10], pic[10 * W + 10], 'the corner of the patch');
-  assert.ok(in_survey(px[2 * W + 20]), 'a tile not lifted in a told place: a survey block through the veil table');
-  assert.ok(in_survey(px[26 * W + 3]));
+  assert.ok(in_told(px[2 * W + 20]), 'a tile not lifted in a told place: its pixel of the picture through the told table');
+  assert.ok(in_told(px[26 * W + 3]));
   assert.equal(px[5 * W + 4], ORANGE, 'he is on his tile');
   assert.equal(px.filter((c) => c === ORANGE).length, 1, 'and is one pixel');
 });

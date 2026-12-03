@@ -1,12 +1,12 @@
 // Tests of the map's drawing on a small land made by the maker's own packer: a seen tile shows its picture's pixel, an unseen tile of a
-// told place its survey block through the veil table with the roughened borders,
+// told place its 1 px picture through the told table,
 // a place not told the dark; him and the flag stand on the right pixels at the reach and the whole-land size; the reach takes the largest
 // level that fits; the whole land scrolls to keep his place in view.
 // Run: node --test src/render/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
-import { FLAG, ABSENT, FLAG_TILE, SURVEY_BASE, veil, fade, dark, told, picture, land_make, mapart_clear } from './map-fixture.test.mjs';
+import { FLAG, ABSENT, FLAG_TILE, told_table, fade, told, TOLD_LOW, TOLD_HIGH, picture, land_make, mapart_clear } from './map-fixture.test.mjs';
 import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
@@ -21,7 +21,7 @@ const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
 const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
-  set: { dark, veil, fade },
+  set: { told: told_table, fade },
   map, map_place: mapfile_place, mapart: { ...mapart_clear, pixels: [new Uint16Array(400).fill(MARK), ...mapart_clear.pixels.slice(1)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };
@@ -103,14 +103,14 @@ test('the soft edge is two tiles wide at 3 px a tile and one at 2', () => {
   assert.equal(tile_px(view2, x2, y2, 2, 9, 23), pic_px(1, FLAG, 9, 23), 'the second is not');
 });
 
-test('the soft edge: a seen row against a told place is all in the edge, and the told place outside it is the survey', () => {
+test('the soft edge: a seen row against a told place is all in the edge, and the told place outside it is the land\'s own picture', () => {
   const g = game_at(2, FLAG);
   see_block(g, FLAG, 4, 22, 18, 22);
   const view = draw(g, MAP_SIZE_REACH);
   const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
   for (const tx of [4, 11, 18]) assert.equal(tile_px(view, x, y, 3, tx, 22), fade[pic_px(0, FLAG, tx, 22)]);
   const outside = tile_px(view, x, y, 3, 11, 24);
-  assert.ok(outside >= told(SURVEY_BASE) && outside <= told(SURVEY_BASE + 15), 'the tile two rows off is not seen: a survey block through the veil table');
+  assert.ok(outside >= TOLD_LOW && outside <= TOLD_HIGH, 'the tile two rows off is not seen: told land');
 });
 
 test('the soft edge: a seen patch across the shared side of two places has no edge on the side', () => {
@@ -136,7 +136,7 @@ test('the soft edge: the land\'s edge counts as unseen', () => {
   assert.equal(tile_px(view, x, y, 1, 1, 1), pic_px(2, 0, 1, 1), 'one tile in, at 1 px a tile, it is plain');
 });
 
-test('a place he has been in shows whole in full colour with no tile lifted, and a place he has not been in keeps its survey', () => {
+test('a place he has been in shows whole in full colour with no tile lifted, and a place he has not been in keeps its told land', () => {
   const g = game_at(2, FLAG);
   g.place[FLAG].entered = 1;
   const view = draw(g, MAP_SIZE_REACH);
@@ -148,26 +148,21 @@ test('a place he has been in shows whole in full colour with no tile lifted, and
   assert.equal(tile_px(view, x, y, 3, 0, 12), fade[pic_px(0, FLAG, 0, 12)], 'the whole place has the soft edge on its side, against the places he has not been in');
 });
 
-test('an unseen tile of a told place shows its survey block through the veil table, with the border moved by the hash', () => {
+test('an unseen tile of a told place shows its 1 px picture\'s pixel through the told table, enlarged to the reach', () => {
   const g = game_at(2, FLAG);
   const view = draw(g, MAP_SIZE_REACH);
   const x = REACH_X + 2 * 72, y = REACH_Y + 2 * 84;
-  const hash = (a, b, k) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(k, 83492791)) & 0xffff;
-  let moved = 0;
+  const pic = picture(2, FLAG);
   for (let ty = 0; ty < 28; ty++) {
     for (let tx = 0; tx < 24; tx++) {
       // the flag's mark, the pawn and the corner marks lie on the other tiles
       const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 6 && ty <= 24);
       if (!clear) continue;
-      const lx = 8 * 24 + tx, ly = 10 * 28 + ty;
-      const sx = lx + hash(lx >> 1, ly >> 1, 1) % 3 - 1, sy = ly + hash(lx >> 1, ly >> 1, 2) % 3 - 1;
-      const block = (((sy % 28) / 7) | 0) * 4 + (((sx % 24) / 6) | 0);
-      const own = ((ty / 7) | 0) * 4 + ((tx / 6) | 0);
-      if (block !== own && (sx / 24 | 0) === 8 && (sy / 28 | 0) === 10) moved += 1;
-      assert.equal(view[(y + ty * 3 + 1) * VIEW_W + x + tx * 3 + 1], told(SURVEY_BASE + block), 'tile ' + tx + ', ' + ty);
+      for (const [dx, dy] of [[0, 0], [1, 1], [2, 2]]) {
+        assert.equal(view[(y + ty * 3 + dy) * VIEW_W + x + tx * 3 + dx], told(pic[ty * 24 + tx]), 'tile ' + tx + ', ' + ty);
+      }
     }
   }
-  assert.ok(moved > 0, 'the test looks at a tile whose block is not the one under it');
 });
 
 test('a place the land has none of is the dark', () => {
@@ -219,7 +214,7 @@ test('the start map is the whole land scrolled to the cursor, with a frame on th
   const x = 33 + 3 * 24, y = 19 * 28 - 28;
   assert.equal(view[y * VIEW_W + x + 10], ORANGE);
   const inside = view[(y + 14) * VIEW_W + x + 12];
-  assert.ok(inside >= told(SURVEY_BASE) && inside <= told(SURVEY_BASE + 15), 'the place inside the frame is the survey through the veil table');
+  assert.ok(inside >= TOLD_LOW && inside <= TOLD_HIGH, 'the place inside the frame is the 1 px picture through the told table');
 });
 
 test('the menu\'s map draws its cursor as an orange frame round the cursor\'s place, 72 x 84 at the reach and 24 x 28 at the whole land', () => {

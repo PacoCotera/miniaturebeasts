@@ -4,7 +4,7 @@
 //   tile (the veil's own lifted bit: a Call's reach) whole, as the reference's map does; the lifted bits alone drew a thin trail);
 //     a seen tile within the edge's width of one      its pixel through the tile set's `fade` table: the soft seen edge, of a width
 //     that is not seen                                that depends on the size (MAPFILE_EDGE);
-//   not seen, in a told place                       the survey's block through the tile set's `veil` table (render/mapanswer.mjs);
+//   not seen, in a told place                       the land's 1 px picture through the tile set's `told` table (render/mapanswer.mjs);
 //   anything else (no place, not told, off the land) the map's dark: the ink with the night's dots, as the peek's fog.
 // Only one place's picture is unpacked at a time (the record's own 6,048 bytes). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';

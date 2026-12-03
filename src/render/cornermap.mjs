@@ -1,6 +1,6 @@
 // The corner map of the top bar: the place he is in at one pixel a tile, 24 x 28, with the map's three answers for each tile (docs/map.md,
-// 'How the map is drawn'): a lifted tile its pixel from the map file's 1 px picture, a tile not lifted in a told place the survey's block
-// through the veil table, anything else the dark; he is one bright pixel. It is drawn into the picture the screen shows (ui/screen.mjs)
+// 'How the map is drawn'): a lifted tile its pixel from the map file's 1 px picture, a tile not lifted in a told place the same picture
+// through the told table, anything else the dark; he is one bright pixel. It is drawn into the picture the screen shows (ui/screen.mjs)
 // and only when something it shows has changed: a tile lifted, he moved or changed place, a flash began or ended; never every frame.
 // The tiles a Call lifts show bright while the Call's flash lasts (render/fx.mjs, FLASH_MS). A seed with no map file has no picture to
 // show: its lifted tiles are one plain colour over the dark. No soft edge: at one pixel a tile it would eat the picture. Our own blitter,
@@ -37,7 +37,7 @@ function corner_stale(corner, game, rows, flash) {
   return lifted === 1 || corner.cell !== game.cell || corner.x !== game.x || corner.y !== game.y || corner.flash !== flash ? 1 : 0;
 }
 
-// The colour of tile (tx, ty) of his place: lifted (bright while it flashes) its picture's pixel; else the survey's block; else the dark.
+// The colour of tile (tx, ty) of his place: lifted (bright while it flashes) its pixel; else that pixel told; else the dark.
 function tile_colour(corner, realm, tx, ty) {
   if (((corner.rows[ty] >>> tx) & 1) === 1) {
     if (corner.flash === 1 && ((corner.fresh[ty] >>> tx) & 1) === 1) return realm.col_cream;

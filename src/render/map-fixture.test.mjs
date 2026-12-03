@@ -1,7 +1,7 @@
 // A small land for the tests of the map's drawing (render/map.test.mjs) and of look around (render/peek.test.mjs), made by the maker's own
-// packer: every place of the 16 x 20 land has a picture and a survey and is told, but one; block b of a survey is colour 120 + b, and the
-// tables are made to move every colour on, so a pixel that went through one can be told. A file of exports with no test in it, as the
-// src/land/*-fixture.test.mjs are.
+// packer: every place of the 16 x 20 land has a picture at each level and is told, but one; a pixel of a picture is a number that tells
+// where it is and the place, and the tables are made to move every colour on, so a pixel that went through one can be told. A file of
+// exports with no test in it, as the src/land/*-fixture.test.mjs are.
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_SURVEY_N } from '../data/mapfile.mjs';
@@ -11,16 +11,17 @@ export const ABSENT = 134;              // a place of the reach window that the 
 export const FLAG_TILE = [2, 2];
 export const LM_CELL = 169;             // the place beside the flag's, column 9 row 10, holds a landmark at tile (5, 6)
 export const LM_TILE = [5, 6];
-export const SURVEY_BASE = 210;
-export const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
+const SURVEY_BASE = 210;               // the survey a place of the file still carries (the game no longer draws from it)
+export const told_table = Uint8Array.from({ length: 256 }, (_, c) => (c + 130) & 255);   // the set's told table: a colour for each pixel
 export const fade = Uint8Array.from({ length: 256 }, (_, c) => (c + 7) & 255);   // and one that moves them to others
-export const dark = Uint8Array.from({ length: 256 }, (_, c) => (c + 11) & 255);   // the set's dark table, moving every colour on again
 // The map art with every pixel of every piece clear, for a test that draws the marks' places and wants none of them seen.
 export const mapart_clear = {
   w: Int32Array.from({ length: 8 }, () => 20), h: Int32Array.from({ length: 8 }, () => 20),
   pixels: Array.from({ length: 8 }, () => new Uint16Array(400).fill(256)),
 };
-export const told =(colour) => dark[veil[colour]];   // a survey colour as the map draws it: through veil, then dark
+export const told = (colour) => told_table[colour];   // a pixel of a picture as the map draws it where the land is told and not seen
+export const TOLD_LOW = told(20);                     // the lowest and highest colour a pixel of a picture is drawn as
+export const TOLD_HIGH = told(119);
 
 // The picture of a place at a level: a pixel is a number that tells where it is and the place.
 export const picture = (level, cell) => {
