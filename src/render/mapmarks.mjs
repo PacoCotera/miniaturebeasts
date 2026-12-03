@@ -3,17 +3,19 @@
 // decides whether a mark is there (state/map-known.mjs). A mark is drawn with its piece's middle on its tile's middle, or on the middle of
 // its side. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
-  MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_CLEAR, MAPSTAND_SIDE,
-  MAPPIECE_NONE, MAP_SIZE_CLOSE,
+  MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
+  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAP_SIZE_CLOSE,
 } from '../data/map.mjs';
 import { known_has_landmark, known_landmark_found, known_gate_learned, known_pod } from '../state/map-known.mjs';
+import { strike_skull_at } from '../state/strike.mjs';
 
 const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
 const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
 const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0 };   // what a draw is made from
 const spot = { x: 0, y: 0 };          // where the mark being asked about stands: a tile of its place, or a side
+const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
 export function mark_blit(view, art, which, x, y) {
@@ -59,6 +61,8 @@ ASKS[MAPMARK_POD] = {
   },
 };
 
+ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
+
 // Is the place's landmark one to draw: there is one, and it is found (found is 1) or not (0)? Its tile goes in `spot`.
 function landmark_there(cell, found) {
   if (known_has_landmark(scene.map, cell) === 0 || known_landmark_found(scene.game, scene.map, cell) !== found) return 0;
@@ -81,6 +85,15 @@ function mark_middle(row, left, top, out) {
 
 const middle = { x: 0, y: 0 };
 
+// A mark with no tile stands in the place's mark row: its pieces side by side from the place's bottom left corner, MAPROW_INSET in, each
+// after those of the rows drawn before it. Draws the piece and uses its place in the row.
+function row_blit(piece, cell, left, top) {
+  const art = scene.art;
+  const x = left + MAPROW_INSET + row_used[cell] * art.w[piece];
+  mark_blit(scene.view, art, piece, x, top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.h[piece]);
+  row_used[cell] += 1;
+}
+
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
   const piece = scene.size === MAP_SIZE_CLOSE ? row.big : row.small;
@@ -89,6 +102,7 @@ function row_draw(row, cell, left, top) {
   const instances = ask.count(cell);
   for (let k = 0; k < instances; k++) {
     if (ask.there(cell, k) === 0) continue;
+    if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     mark_middle(row, left, top, middle);
     mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
   }
@@ -107,6 +121,7 @@ export function mapmarks_draw(view, loaded, game, win, size) {
   scene.sides = game.world === null ? null : game.world.stones.sides;
   scene.win = win;
   scene.size = size;
+  row_used.fill(0);
   for (const row of MAPMARK_ROWS) {
     if (((row.sizes >> size) & 1) === 0) continue;
     for (let j = 0; j < win.rows; j++) {

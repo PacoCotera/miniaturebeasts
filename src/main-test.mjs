@@ -12,7 +12,9 @@ import { hold_mat_add } from './rules/hold.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { SCOPE_PLACE } from './data/strike.mjs';
 import { dock_set_out } from './state/dock.mjs';
-import { strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear } from './state/strike.mjs';
+import {
+  strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear, strike_ms_set, strike_ms_clear, strike_skull_set,
+} from './state/strike.mjs';
 import { lines_goal } from './ui/lines.mjs';
 import { cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_is_open } from './ui/log.mjs';
@@ -127,14 +129,23 @@ function stand_tool(ctx, list) {
   ctx.redraw();
 }
 
-// The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], warned: [x, y], stray: [x, y], acts }; a
-// missing part clears it), as the reference page's own state is set for the same still. warned: a strike of this place waiting for the next
-// action; stray: one aimed at that tile of it.
+// The map's own strike and the skulls of a weather still: the warned strike (none unless `aimed` names a cell) and the cells that hold one.
+function map_strike_tool(strike, still) {
+  strike_ms_clear(strike);
+  if (still.aimed !== undefined) strike_ms_set(strike, still.aimed, (still.acts || 0) + 1);
+  for (const cell of still.skull || []) strike_skull_set(strike, cell);
+}
+
+// The band and the bank laid where a still wants them ({ band: [x, dir, t], bank: [x, y, at], warned: [x, y], stray: [x, y], aimed: cell,
+// skull: [cells], acts }; a missing part clears it, the skulls only add), as the reference page's own state is set for the same still.
+// warned: a strike of this place waiting for the next action; stray: one aimed at that tile of it; aimed: the map's warned strike on that
+// cell; skull: the cells the Probe broke in.
 function weather_tool(ctx, w) {
   const { game } = ctx.play;
   weather_clear(game.weather);
   strike_ps_clear(game.strike, game.cell);
   strike_stray_clear(game.strike);
+  map_strike_tool(game.strike, w);
   if (w.warned) strike_ps_set(game.strike, game.cell, w.warned[0], w.warned[1], (w.acts || 0) + 1, 0);
   if (w.stray) strike_stray_set(game.strike, (w.acts || 0) + 1, SCOPE_PLACE, game.cell, w.stray[0], w.stray[1]);
   if (w.band) weather_band_set(game.weather, w.band[0], w.band[1], w.band[2]);

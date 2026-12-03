@@ -1,7 +1,9 @@
 // Bakes the pictures the map draws from the pixel desk's signed PNGs into baked/map-art.json (format 1): each piece as palette numbers of baked/walk-art.json with its width and height, 256 where a pixel is
 // clear (the other art files' mark for it), and `sources`: the sha256 of each source file, so a changed source is seen. A colour that is not in the palette stops the bake: the desk's marks are drawn in the game's own colours.
-//   node tools/bake-map-art.mjs <marks folder> <shas.txt> <signed.jsonl>      the folder is the desk's runs/pixel-map-marks-1/marks, then its shas.txt and the art director's mibi-art/boards/signed.jsonl; a piece whose sha is not on the signed list stops the bake
-import { readFileSync, writeFileSync } from 'node:fs';
+//   node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]
+//   the art director's mibi-art/boards/signed.jsonl, then each run of the pixel desk that made pieces: its marks folder and its shas.txt
+//   (runs/pixel-map-marks-1, pixel-map-skull-1 and pixel-map-storm-arrow-1); a piece whose sha is not on the signed list stops the bake
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -18,6 +20,9 @@ const PIECES = [
   { name: 'gate_20', file: 'reuse_gate_20.png' },
   { name: 'gate_40', file: 'reuse_gate_40.png' },
   { name: 'pod_20', file: 'reuse_pod_20.png' },
+  { name: 'skull_20', file: 'reuse_skull_20.png' },
+  { name: 'arrow_storm_E_20', file: 'arrow_storm_E_20.png' },
+  { name: 'arrow_storm_W_20', file: 'arrow_storm_W_20.png' },
 ];
 
 // The art director's signed list (mibi-art signed.jsonl): a piece is baked only when its file's sha256 is a line of it (rules.md 17).
@@ -91,13 +96,22 @@ function piece_make(png, palette, name) {
   return { w: png.w, h: png.h, pixels };
 }
 
-const [folder, shas_path, signed_path] = process.argv.slice(2);
-if (!folder || !shas_path || !signed_path) throw new Error('usage: node tools/bake-map-art.mjs <marks folder> <the desk\'s shas.txt> <the art director\'s signed.jsonl>');
+const [signed_path, ...runs] = process.argv.slice(2);
+if (!signed_path || runs.length === 0 || runs.length % 2 !== 0) {
+  throw new Error('usage: node tools/bake-map-art.mjs <signed.jsonl> <marks folder> <shas.txt> [<marks folder> <shas.txt> ...]');
+}
 const palette = JSON.parse(readFileSync(join(ROOT, 'baked/walk-art.json'), 'utf8')).palette;
 const out = { format: 1, about: 'the pictures the map draws, palette numbers of baked/walk-art.json, 256 where clear (tools/bake-map-art.mjs, from the pixel desk\'s marks)', sources: {}, pieces: {} };
 const signed = signed_of(signed_path);
-const listed = shas_of(shas_path);
+const folders = [];
+const listed = new Map();
+for (let i = 0; i < runs.length; i += 2) {
+  folders.push(runs[i]);
+  for (const [file, sha] of shas_of(runs[i + 1])) listed.set(file, sha);
+}
 for (const p of PIECES) {
+  const folder = folders.find((dir) => existsSync(join(dir, p.file)));
+  if (!folder) throw new Error(p.file + ' is in none of the marks folders given');
   const bytes = readFileSync(join(folder, p.file));
   out.sources[p.file] = createHash('sha256').update(bytes).digest('hex');
   const line = signed.get(out.sources[p.file]);

@@ -1,7 +1,8 @@
 // The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on
 // the places a first start offers), the reach view (the square of places the Probe reaches, set-out and menu) and the whole land (the
 // menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
-// marks: the flag, and him. Our own blitter, no LVGL call. Whole numbers only.
+// rest in order: the storm's dark, the marks, the storm's edges, the cursor, and him (render/mapweather.mjs, render/mapmarks.mjs). Our own
+// blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { MAP_SIZE_WHOLE } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
@@ -9,6 +10,7 @@ import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
+import { mapweather_under, mapweather_over } from './mapweather.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
@@ -143,13 +145,15 @@ function cursor_draw(view, realm, cell) {
 
 // The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
 // an orange frame.
-function start_draw(view, realm, game) {
+function start_draw(view, loaded, game) {
+  const realm = loaded.realm;
   window_whole(game.cursor);
   mapland_draw(view, game, land, win);
   for (let i = 0; i < realm.start_n; i++) {
     const cell = realm.start_cell[i];
     brackets_draw(view, { x: place_x(cell), y: place_y(cell), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
   }
+  mapweather_over(view, loaded, win);
   cursor_draw(view, realm, game.cursor);
 }
 
@@ -160,10 +164,12 @@ export function map_draw(view, loaded, game, size, cursor) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
-  if (game.phase === PHASE_START) { start_draw(view, realm, game); return; }
+  if (game.phase === PHASE_START) { start_draw(view, loaded, game); return; }
   if (size === MAP_SIZE_WHOLE) window_whole(cursor >= 0 ? cursor : game.cell); else window_reach(game);
   mapland_draw(view, game, land, win);
+  mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, size);
+  mapweather_over(view, loaded, win);
   if (cursor >= 0) cursor_draw(view, realm, cursor);
   if (size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art);
 }

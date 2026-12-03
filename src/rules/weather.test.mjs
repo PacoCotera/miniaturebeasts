@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell } from '../state/game.mjs';
-import { weather_set_out, weather_act, weather_band_lay, weather_start_gap } from './weather.mjs';
+import { weather_set_out, weather_act, weather_band_lay, weather_start_gap, weather_band_preview } from './weather.mjs';
+import { weather_band_covers } from '../state/weather.mjs';
 import { GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
 import { day_spend } from './day.mjs';
@@ -122,4 +123,26 @@ test('the start map says how far the storm is from the cell: the reference storm
   assert.equal(weather_start_gap(g, first, 5 * 16 + 5), GAP_IN);
   assert.equal(weather_start_gap(g, first, 5 * 16 + 3), GAP_BEHIND);
   assert.equal(weather_start_gap(g, first, 5 * 16 + 10), 12);
+});
+
+test('the start map\'s picture lies where its words say: the preview band covers the GAP_IN columns, on any expedition', () => {
+  const g = game_new();
+  const first = 12 * 16 + 4;
+  const band = { on: 0, x: 0, dir: 0, heading: 9 };
+  for (const exp_n of [1, 2, 3]) {
+    g.exp_n = exp_n;
+    weather_band_preview(g, first, band);
+    assert.equal(band.on, 1);
+    assert.equal(band.heading, 0);
+    for (let col = 0; col < 16; col++) {
+      const under = weather_start_gap(g, first, 12 * 16 + col) === GAP_IN;
+      assert.equal(weather_band_covers(band.on, band.x, col), under, 'expedition ' + exp_n + ' column ' + col);
+    }
+  }
+  g.exp_n = 2;
+  g.weather.anchor = 5 * 16 + 10;
+  weather_band_preview(g, first, band);
+  weather_band_lay(g, g.weather.anchor);   // what set-out lays from the same anchor
+  assert.equal(band.x, g.weather.d[0]);
+  assert.equal(band.dir, g.weather.band_dir);
 });

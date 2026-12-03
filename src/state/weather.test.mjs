@@ -5,6 +5,7 @@ import { game_new } from './game.mjs';
 import {
   weather_new, weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_mark, weather_marks_clear, weather_trip_set, weather_set_anchor,
 } from './weather.mjs';
+import { weather_band_read, weather_band_covers } from './weather.mjs';
 import { weather_covers, weather_lull, weather_rain, weather_peak, weather_level, weather_in_bank, weather_bank_near, weather_bank_active } from './weather.mjs';
 
 test('the game record holds a weather record with no band and no bank', () => {
@@ -25,6 +26,23 @@ test('the band covers a column by its edges, as the reference does', () => {
   assert.equal(weather_covers(w, 7), false);
   weather_band_gone(w);
   assert.equal(weather_covers(w, 5), false);
+});
+
+test('the map reads the band as { on, x, dir, heading }: its west edge as the game keeps it, gone when it is gone', () => {
+  const w = weather_new();
+  const band = { on: 9, x: 9, dir: 9, heading: 9 };
+  weather_band_read(w, band);
+  assert.deepEqual(band, { on: 0, x: 0, dir: 0, heading: 1 });
+  weather_band_set(w, 2.25, -1, 3);
+  weather_band_read(w, band);
+  assert.deepEqual(band, { on: 1, x: 2.25, dir: -1, heading: 1 });
+  weather_band_gone(w);
+  weather_band_read(w, band);
+  assert.equal(band.on, 0);
+  assert.equal(weather_band_covers(1, 2.25, 5), true);   // the rules' test of a covered column on the record's numbers: columns 2 to 5
+  assert.equal(weather_band_covers(1, 2.25, 6), false);
+  assert.equal(weather_band_covers(1, 2.25, 1), false);
+  assert.equal(weather_band_covers(0, 2.25, 4), false);
 });
 
 test('the band keeps the reference doubles: five crawls from 3 are 4.000000000000001', () => {

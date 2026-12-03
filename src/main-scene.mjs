@@ -4,18 +4,31 @@
 import { veil_new } from './render/veil.mjs';
 import { pieces_new } from './render/pieces.mjs';
 import { mapfile_place } from './store/mapfile.mjs';
+import { mapweather_new } from './render/mapweather.mjs';
+import { weather_band_read } from './state/weather.mjs';
+import { weather_band_preview } from './rules/weather.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
+import { PHASE_START } from './data/expedition.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
 export function loaded_new() {
   return {
     // main-load.mjs load_files
     blocked: null, set: null, art: null, hud: null, look: null, fxart: null, mapart: null, strip: null, faces: null, cards: null,
+    mapweather: mapweather_new(),   // the storm's layer on the map: its two tables bound in main-load.mjs, its band filled by band_fill
     seeds: SET_SEEDS,
     probe: null,   // the Probe screen's art
     // main.mjs game_begin, from the places of the game's seed
     realm: null, places: [], map: null, map_place: mapfile_place,
   };
+}
+
+// The band the map draws (render/mapweather.mjs), filled before each draw of it: the game's own band in an expedition, and on the start
+// map the one the next set-out would lay. Render reads no rules, so main reads both and hands the draw one record.
+export function band_fill(loaded, game) {
+  const band = loaded.mapweather.band;
+  if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.start_cell[0], band);
+  else weather_band_read(game.weather, band);
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the

@@ -1,7 +1,7 @@
 // Tests of the map's marks on the small land of render/map-fixture.test.mjs: each mark on its pixel at each size that shows it, a
 // landmark's "?" turned to its found piece when its tile is lifted, a gate only on a learned side, a hidden pod not drawn, and a row's
 // sizes obeyed.
-// Each of the eight pieces is a solid square of its own colour, so a pixel says which piece stands there.
+// Each of the pieces is a solid square of its own colour, so a pixel says which piece stands there.
 // Run: node --test src/render/mapmarks.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,10 +13,12 @@ import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
-  MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20,
+  MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET,
 } from '../data/map.mjs';
+import { strike_skull_set } from '../state/strike.mjs';
 
-const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20];                  // each piece's side, by code
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20];      // each piece's side, by code
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
   w: Int32Array.from(SIDE_SIZE), h: Int32Array.from(SIDE_SIZE),
@@ -137,4 +139,38 @@ test('a pod stands on its tile at the reach when it is in sight and lifted; a hi
   assert.equal(pod(MAP_SIZE_REACH), 400, 'one piece: the hidden pod makes none');
   assert.equal(pod(MAP_SIZE_WHOLE), 0);
   assert.equal(pod(MAP_SIZE_CLOSE), 0);
+});
+
+test('the skull stands in the place\'s mark row, 2 px in from its bottom left corner, where the cell holds one; not at the close', () => {
+  const game = game_make();
+  const skull = colour_of(MAPPIECE_SKULL_20);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), skull), 0, 'no skull kept');
+  strike_skull_set(game.strike, FLAG);
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE]) {
+    const view = draw(game, size);
+    const left = LEFT + MAPROW_INSET;
+    const top = TOP + place_height(size) - MAPROW_INSET - 20;
+    assert.equal(at(view, left + 19, top + 19), skull);
+  }
+  // at the whole land the flag's piece stands over the skull's corner (the table draws it later), so the edges are looked at on the reach
+  const reach = draw(game, MAP_SIZE_REACH);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  assert.equal(count(reach, skull), 400, 'one piece');
+  assert.equal(at(reach, LEFT + MAPROW_INSET, top), skull);
+  assert.equal(at(reach, LEFT + MAPROW_INSET - 1, top), 0);
+  assert.equal(at(reach, LEFT + MAPROW_INSET, top - 1), 0);
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), skull), 0, 'its row names no 40 px piece');
+});
+
+test('the skull is the first row of the table, so the first piece of the mark row; each place\'s row starts at its own corner', () => {
+  assert.equal(MAPMARK_ROWS[0].mark, MAPMARK_SKULL);
+  assert.equal(MAPMARK_ROWS[0].stand, MAPSTAND_ROW);
+  const game = game_make();
+  strike_skull_set(game.strike, FLAG);
+  strike_skull_set(game.strike, LM_CELL);
+  const view = draw(game, MAP_SIZE_REACH);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  assert.equal(at(view, LEFT + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
+  assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
+  assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET - 1, top), 0);
 });

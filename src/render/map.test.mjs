@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { mapfile_new, mapfile_place } from '../store/mapfile.mjs';
 import { FLAG, ABSENT, FLAG_TILE, told_table, fade, told, TOLD_LOW, TOLD_HIGH, picture, land_make, mapart_clear } from './map-fixture.test.mjs';
 import { map_draw, map_reach_level, map_whole_top } from './map.mjs';
+import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
@@ -22,6 +23,7 @@ const map = land_make();
 const loaded = {
   realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
   set: { told: told_table, fade },
+  mapweather: mapweather_new(),
   map, map_place: mapfile_place, mapart: { ...mapart_clear, pixels: [new Uint16Array(400).fill(MARK), ...mapart_clear.pixels.slice(1)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
 };

@@ -151,6 +151,16 @@ export function strike_stray_tile(s, cell, out) {
   return 1;
 }
 
+// The cell the map's warned strike waits for, -1 when there is none.
+export function strike_ms_cell(strike) {
+  return strike.ms_on === 0 ? -1 : strike.ms_cell;
+}
+
+// The cell a stray strike aimed at his cell on the map waits for, -1 for none (one aimed at his tile of a place is not the map's).
+export function strike_stray_map_cell(strike) {
+  return strike.stray_on === 0 || strike.stray_scope !== SCOPE_MAP ? -1 : strike.stray_cell;
+}
+
 // Does the cell hold a skull: the pods that fell lie in its place?
 export function strike_skull_at(s, cell) {
   return (s.skull[cell >> 3] >> (cell & 7)) & 1;

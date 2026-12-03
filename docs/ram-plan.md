@@ -115,7 +115,10 @@ Added 2026-12-02 19:5x (rewrite-architect-9), for OWNER 2026-12-02 19:3x: "I lik
 | The reader's tables (told, the flags' tiles, the survey, the offsets; from map step 3 also the landmarks' kinds and tiles and the names' starts: +1,602) | 11,534 (the budget counts 11,537) | read-only: flash, or PSRAM if copied |
 | One place's picture, unpacked while the map is drawn | 6,048 | internal |
 | His place at 1 px a tile and the top bar's corner picture (step 2, built; `render/cornermap.mjs`, measured by `tools/budget.mjs`) | 2,592: the two 672-byte pictures (1,344 as planned), the picture's 256-entry palette (1,024) and the rows and tables the corner keeps (224) | internal |
+| Step 3W, the weather on the map (rewrite-map-3w): three more 20 px marks, the skull and the two yellow arrows | 1,200 (3 x 400 one-byte pixels, as the other marks) | read-only: flash |
+| Step 3W's mark row: how many pieces of each place's mark row are stood (`render/mapmarks.mjs`) | 320 (a byte a place) | internal |
 
+- **Step 3W draws no buffer:** the storm's layer works in the view picture, the `storm` table (256 bytes) and the bolt are loaded already, and the band's record is a few numbers.
 - **Internal memory grows by 7,392 bytes over the two steps:** from 161,042 (at `78af046`) to 168,434 of 262,144.
 - **No picture of the whole map is held.** The map is drawn a place at a time into the view picture, which is already counted. The proposal's 217,728 bytes of PSRAM while the map is open are not needed.
 - **Not measured:** the time to unpack and draw 320 places on the chip.

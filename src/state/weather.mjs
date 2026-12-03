@@ -110,8 +110,21 @@ export function weather_set_anchor(w, cell) {
 
 // The band covers the column: its west edge is left of the column's east edge and its east edge right of the column's west edge.
 export function weather_covers(w, col) {
-  const x = w.d[WD_BAND_X];
-  return w.band_on !== 0 && col + 1 > x && col < x + BAND_W;
+  return weather_band_covers(w.band_on, w.d[WD_BAND_X], col);
+}
+
+// The same test on the band as the map reads it (weather_band_read): one notion of a covered column for the rules and the picture.
+export function weather_band_covers(on, x, col) {
+  return on !== 0 && col + 1 > x && col < x + BAND_W;
+}
+
+// The band as the map reads it, in `out` ({ on, x, dir, heading }): is there one, its west edge in columns (the double the game keeps) and
+// the way it moves. heading is 1: the band is the game's, and the map shows where it is going.
+export function weather_band_read(weather, out) {
+  out.on = weather.band_on;
+  out.x = weather.d[WD_BAND_X];
+  out.dir = weather.band_dir;
+  out.heading = 1;
 }
 
 // Under the band it rains in spells: the last three of every twelve actions of its clock are quiet.

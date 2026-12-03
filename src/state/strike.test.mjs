@@ -1,7 +1,10 @@
 // Unit test of the strike reads for the aimed tile. Run: node --test src/state/strike.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { strike_new, strike_ps_set, strike_stray_set, strike_warned_tile, strike_stray_tile } from './strike.mjs';
+import {
+  strike_new, strike_ps_set, strike_stray_set, strike_warned_tile, strike_stray_tile, strike_ms_set, strike_ms_clear, strike_ms_cell,
+  strike_stray_map_cell,
+} from './strike.mjs';
 import { SCOPE_MAP, SCOPE_PLACE } from '../data/strike.mjs';
 
 const CELL = 12;
@@ -50,4 +53,18 @@ test('both waiting: each read answers with its own tile', () => {
   assert.equal(strike_stray_tile(s, CELL, y), 1);
   assert.deepEqual(w, { x: 5, y: 7 });
   assert.deepEqual(y, { x: 3, y: 4 });
+});
+
+test('the map reads the cell its warned strike waits for, and the cell a stray aimed at his cell does, or -1', () => {
+  const s = strike_new();
+  assert.equal(strike_ms_cell(s), -1);
+  assert.equal(strike_stray_map_cell(s), -1);
+  strike_ms_set(s, 197, 40);
+  assert.equal(strike_ms_cell(s), 197);
+  strike_ms_clear(s);
+  assert.equal(strike_ms_cell(s), -1);
+  strike_stray_set(s, 41, SCOPE_MAP, 196, 0, 0);
+  assert.equal(strike_stray_map_cell(s), 196);
+  strike_stray_set(s, 41, SCOPE_PLACE, 196, 3, 4);   // aimed at his tile of the place: not the map's
+  assert.equal(strike_stray_map_cell(s), -1);
 });

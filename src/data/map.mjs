@@ -8,10 +8,14 @@ export const MAPPIECE_LANDMARK_FOUND_40 = 4;
 export const MAPPIECE_GATE_20 = 5;
 export const MAPPIECE_GATE_40 = 6;
 export const MAPPIECE_POD_20 = 7;
+export const MAPPIECE_SKULL_20 = 8;
+export const MAPPIECE_ARROW_E_20 = 9;        // the storm's heading in the bolt's yellow, a tail on the left, the point to the right
+export const MAPPIECE_ARROW_W_20 = 10;       // the same turned, the tail on the right
 export const MAPPIECE_NONE = -1;             // a mark with no piece at a size
-export const MAPPIECES = 8;
+export const MAPPIECES = 11;
 export const MAPPIECE_NAME = [               // the piece's name in baked/map-art.json, by code
-  'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20',
+  'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
+  'arrow_storm_E_20', 'arrow_storm_W_20',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -35,13 +39,17 @@ export const MAPMARK_LANDMARK_Q = 1;         // a landmark not found yet
 export const MAPMARK_LANDMARK_FOUND = 2;     // a landmark found
 export const MAPMARK_GATE = 3;               // a gate of a side that is learned
 export const MAPMARK_POD = 4;                // a pod that is known
+export const MAPMARK_SKULL = 5;              // a skull: the Probe broke there
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
+export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
+export const MAPROW_INSET = 2;               // the mark row's pieces stand this many pixels in from the place's left and bottom edges
 const REACH = 1 << MAP_SIZE_REACH;
 const WHOLE = 1 << MAP_SIZE_WHOLE;
 const CLOSE = 1 << MAP_SIZE_CLOSE;
 const EVERY = REACH | WHOLE | CLOSE;
 export const MAPMARK_ROWS = [
+  { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW },
   { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE },
   {
     mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE,
@@ -52,3 +60,12 @@ export const MAPMARK_ROWS = [
   { mark: MAPMARK_GATE, small: MAPPIECE_GATE_20, big: MAPPIECE_GATE_40, sizes: REACH | CLOSE, stand: MAPSTAND_SIDE },
   { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE },
 ];
+
+// The storm on the map (render/mapweather.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1): the band's two edges are dashed
+// lines of one pixel, the bolt stands a little under the top of the land in view, and a cell a strike is aimed at is dotted in the bolt's
+// yellow.
+export const MAPSTORM_DASH_ON = 3;           // pixels of a dash of an edge
+export const MAPSTORM_DASH_OFF = 3;          // pixels of the gap between two
+export const MAPSTORM_BOLT_TOP = 4;          // the bolt's top is this many pixels under the top of the land in view
+export const MAPSTORM_AIM_LEVEL = 6;         // the steps of the 4 x 4 ordered grid under this are dots: the reference's 6 of 16
+export const MAPSTORM_YELLOW = 42;           // the palette's yellow: the bolt's, and the aimed cell's dots
