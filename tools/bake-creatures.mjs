@@ -1,93 +1,90 @@
-// Bakes who lives in each baked place, from the reference's own realm (docs/place-format.md, step 5): the ids of the cell's wild Loikas in the realm's order, and which of the place's openings are ways in
-// (the reference's openingKind is not 'closed' on a fresh game). The land itself is the place file's; this is what a realm holds on top of it.
-//   node tools/bake-creatures.mjs --ref <reference tree> [--out baked]            write baked/creatures.json for every place in baked/places
-//   node tools/bake-creatures.mjs --ref <reference tree> [--out baked] --check    bake again and compare with the file
-// tools/bake-all.mjs imports creatures_of and runs it over every cell of a seed.
+// Bakes who lives in each baked place (docs/place-format.md, step 5), by the land maker's port: the ids of the cell's wild Loikas in the realm's order, which of the place's openings are ways in
+// (the reference's openingKind is not 'closed' on a fresh game), and the code of each side (N, S, W, E). The land itself is the place file's; this is what a realm holds on top of it.
+// Where each key of a place's row comes from (rewrite-land-page-1-3):
+//   cell    the place's cell
+//   loika   the ids of the realm's creatures of kind 0 (the Loika) in the cell, in the list's order: the creature list of tools/bake-roam.mjs (roam_rows, from land_life), the realm's order
+//   ways    one for each opening of the place file (its `grid.openings`, in the file's order): 1 unless the side the opening is on is closed (a code of CLOSED_CODES)
+//   sides   still the page's crossReason (tools/bake-page-ref.mjs page_answers): the rewrite has no rule for why a side is shut, so the codes are read behind --ref
+// The file: baked/land/<version>/seeds/<seed>/creatures.json, the places by their id in the order of their cells.
+//   node tools/bake-creatures.mjs --ref <reference tree> [--out <folder>] [seed ...]   makes the files from the place files already baked in <folder>/<seed>/places (default: the land folder of the set)
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { land_ctx } from '../src/land/ctx.mjs';
+import { roam_new, roam_rows } from './bake-roam.mjs';
+import { open_page, page_answers, CLOSED_CODES } from './bake-page-ref.mjs';
+import { portOpen } from './bake-place.mjs';
 
+const ROOT = new URL('..', import.meta.url).pathname;
 export const CREATURES_FORMAT = 1;
 const REF_COMMIT = 'f901589';
-const FORMAT = CREATURES_FORMAT;
+const LOIKA = 0;   // the creature kind of a Loika
+const SIDE_LETTERS = ['N', 'S', 'W', 'E'];
 
-function args(argv) {
-  const a = { ref: '', out: 'baked', check: false };
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--check') a.check = true;
-    else if (argv[i] === '--ref') a.ref = argv[++i];
-    else if (argv[i] === '--out') a.out = argv[++i];
-    else throw new Error('unknown argument ' + argv[i]);
+// The ids of the realm's Loikas in each cell, by cell, from the creature list's rows [id, kind, cell, ...].
+export function loika_by_cell(rows) {
+  const by_cell = [];
+  for (const row of rows) {
+    if (row[1] !== LOIKA) continue;
+    if (!by_cell[row[2]]) by_cell[row[2]] = [];
+    by_cell[row[2]].push(row[0]);
   }
-  if (!a.ref) throw new Error('--ref <reference tree> is needed');
-  return a;
+  return by_cell;
 }
 
-export async function open_harness(ref) {
-  return import(pathToFileURL(join(ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
+// One place's row: the ids of its Loikas, which openings are ways in, its sides. `openings` is the place file's grid.openings, `sides` the four codes N, S, W, E.
+export function creature_row(cell, loika, openings, sides) {
+  const ways = openings.map((opening) => (CLOSED_CODES.includes(sides[SIDE_LETTERS.indexOf(opening.side)]) ? 0 : 1));
+  return { cell, loika: loika || [], ways, sides: Array.from(sides) };
 }
 
-// What the reference's crossReason(cell, dir, true) answers for a side with every neighbour in range and no mibi along, and the code the manifest's `sides` holds for it (docs/place-format.md).
-// Codes 0 open; 1 the map's edge with more land beyond (the page's 'range' kind); 2-6 closed; 7-9 gates. An answer not listed stops the bake. A cliff answer's tail (stairs seen) is play state, so it is read by its start.
-export const SIDE_ANSWERS = [
-  [0, null],
-  [1, 'More land · opens as you explore'],
-  [2, 'Wide water · no way across'],
-  [3, 'High cliffs · no way past'],
-  [4, 'Cliff · too steep'],
-  [5, 'Fast water · needs a swimmer'],
-  [6, 'Wide water · too deep to cross'],
-  [7, 'Loose scree · needs a rambler'],
-  [8, 'Earth bank · needs a digger'],
-  [9, 'Muddy water · needs a rambler'],
-];
-
-export function side_code(answer) {
-  for (const [code, text] of SIDE_ANSWERS) {
-    if (text === null ? answer === null : (code === 4 ? answer !== null && answer.startsWith(text) : answer === text)) return code;
-  }
-  throw new Error('a side answer with no code: ' + answer);
-}
-
-// One place's row: { cell, loika, ways, sides } read from a page of the reference (p) standing in the cell; newWorld starts the seed again, so one page can serve every cell of a seed.
-export function creatures_of(p, seed, cell) {
-  // The step's fixture, before the place is entered: only the cell's wild Loikas and the bushes among the set pieces, no pods.
-  p.run(`newWorld(${seed}); startExpedition('weather', ${cell}); S.exp.storm = null; S.exp.hadStorm = false;`);
-  p.run(`{ const lay = layout(String(${cell})); lay.feats.splice(0, lay.feats.length, ...lay.feats.filter((f) => f.kind === 'b')); S.pods.length = 0; S.cr.splice(0, S.cr.length, ...S.cr.filter((w) => w.c === ${cell} && w.sp === 0)); indexCreatures(); }`);
-  p.run('enterPatch(); S.exp.fog = null; S.exp.storm = null;');
-  const o = JSON.parse(p.run(`JSON.stringify({ loika: S.cr.map((w) => w.id), ways: curLay().openings.map((o) => openingKind(curLay(), o).kind !== 'closed' ? 1 : 0), key: S.exp.patch.key })`));
-  if (Number(o.key) !== cell) throw new Error('the page stands in place ' + o.key + ', not ' + cell);
-  // The sides as the page answers with every neighbour in range and no mibi along (N, S, W, E), read after the ways above so they are not touched.
-  p.run('S.exp.range = 99;');
-  const answers = JSON.parse(p.run(`JSON.stringify(['up', 'down', 'left', 'right'].map((d) => crossReason(${cell}, d, true)))`));
-  if (JSON.parse(p.run('JSON.stringify(!!(canSure() || canBank()))'))) throw new Error('a mibi is along');
-  return { cell: cell, loika: o.loika, ways: o.ways, sides: answers.map(side_code) };
-}
-
-export function creatures_text(seed, places) {
-  return JSON.stringify({ format: FORMAT, reference: REF_COMMIT, seed: seed, places: places }, null, 1) + '\n';
-}
-
-async function main() {
-  const a = args(process.argv.slice(2));
-  const harness = await open_harness(a.ref);
-  const ids = readdirSync(join(a.out, 'places')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+// The file's text: the rows by place id, in the order of their cells.
+export function creatures_text(seed, rows_by_id) {
   const places = {};
-  let seed = 0;
-  for (const id of ids) {
-    const rec = JSON.parse(readFileSync(join(a.out, 'places', id + '.json'), 'utf8'));
-    seed = rec.seed;
-    places[id] = creatures_of(harness.makePage({ console: 'silent' }), rec.seed, rec.cell);   // a fresh page each, as the first bake did
-  }
-  const text = creatures_text(seed, places);
-  const file = join(a.out, 'creatures.json');
-  if (a.check) {
-    const same = readFileSync(file, 'utf8') === text;
-    console.log(same ? 'creatures.json is what the reference gives' : 'creatures.json DIFFERS from the reference');
-    process.exit(same ? 0 : 1);
-  }
-  writeFileSync(file, text);
-  console.log('wrote ' + file + ' for ' + ids.length + ' places');
+  for (const id of Object.keys(rows_by_id).sort((first, second) => rows_by_id[first].cell - rows_by_id[second].cell)) places[id] = rows_by_id[id];
+  return JSON.stringify({ format: CREATURES_FORMAT, reference: REF_COMMIT, seed, places }, null, 1) + '\n';
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await main();
+// The rows of the places { id, cell, openings } of a seed: the creature list's Loikas of the cell, the page's sides, by place id.
+export function rows_of_places(places, roam, answers) {
+  const loika = loika_by_cell(roam);
+  const rows = {};
+  for (const place of places) {
+    rows[place.id] = creature_row(place.cell, loika[place.cell], place.openings, answers.sides.subarray(place.cell * 4, place.cell * 4 + 4));
+  }
+  return rows;
+}
+
+// The same for the place files baked in a seed's folder (dir/places).
+export function rows_of_folder(dir, roam, answers) {
+  const places = [];
+  for (const name of readdirSync(join(dir, 'places')).filter((file) => file.endsWith('.json'))) {
+    const place = JSON.parse(readFileSync(join(dir, 'places', name), 'utf8'));
+    places.push({ id: place.id, cell: place.cell, openings: place.grid.openings });
+  }
+  return rows_of_places(places, roam, answers);
+}
+
+async function main(argv) {
+  const seeds = [];
+  let tree = '';
+  let out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds');
+  for (let at = 0; at < argv.length; at++) {
+    if (argv[at] === '--ref') tree = argv[++at];
+    else if (argv[at] === '--out') out = argv[++at];
+    else seeds.push(Number(argv[at]));
+  }
+  if (!tree) throw new Error('--ref <reference tree> is needed: the sides of a place are the page\'s still');
+  const W = await portOpen();
+  const make_page = await open_page(tree);
+  const rec = roam_new();
+  for (const seed of seeds.length > 0 ? seeds : SET_SEEDS) {
+    if (W.E.C.seed !== seed) land_ctx(seed, W.E.C);
+    const dir = join(out, String(seed));
+    writeFileSync(join(dir, 'creatures.json'), creatures_text(seed, rows_of_folder(dir, roam_rows(W.E.C, seed, rec), page_answers(make_page, seed))));
+    console.log('wrote ' + join(dir, 'creatures.json'));
+  }
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await main(process.argv.slice(2));
