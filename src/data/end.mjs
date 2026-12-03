@@ -45,3 +45,43 @@ export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-
 export const ROW_RIDING = 7;
 export const ROW_WORLD = 8;
 export const MENU_ROWS_MAX = 6;   // the most rows one menu shows (the field's and the sealed screen's both have six at most)
+
+// The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149; its panel is x 36, y 412, 378 x 88). Pixels of the page's 450 x 600.
+export const PANEL_X = 50;            // the text column inside the panel
+export const PANEL_ROOM = 350;        // the panel's room for words: lines are wrapped here (wrapText(.., 350, 2))
+export const PREVIEW_Y = 424;         // the seal preview: what End will do (or where the start lies), wrapped, at most three rows
+export const PREVIEW_STEP = 22;
+export const PREVIEW_ROWS = 3;
+export const PREVIEW_LINES = 2;       // the preview's lines that are joined into those rows (ls.slice(0, 2))
+export const TALLY_TITLE_Y = 415;     // "Brought home"
+export const TALLY_COUNT_Y = 432;     // a count, in the big type
+export const TALLY_WORD_Y = 440;      // its word, in the normal type: lower, so the two share a baseline
+export const TALLY_WORD_GAP = 8;      // between a count and its word
+export const TALLY_STEP = 120;        // one count to the next
+export const TALLY_BRACKETS_TAIL = 200;   // a count wears its brackets from the start of its stretch to this long after its end
+export const SEAL_Y = 459;            // the walk's seal line, small beneath the counts, wrapped in the panel (at most two rows)
+export const SEAL_STEP = 16;
+export const SEAL_ROWS = 2;
+
+// The sealed screen (the reference's drawSealed, index.html 7366-7400). Every line is clipped at 410 px, so nothing passes x 432.
+export const SEALED_X = 22;
+export const SEALED_ROOM = 410;
+export const SEALED_Y = 46;           // the first line
+export const SEALED_ROW = 24;         // one 2x line to the next
+export const SEALED_DAYS_GAP = 4;     // under "You ended the expedition." and what the days gave
+export const SEALED_HEAD_STEP = 34;   // the headline, at 3x, to the first line
+export const SEALED_GAP = 10;         // under the lines of every card but a sealed one
+export const SEALED_GAP_ONE = 2;      // under a sealed card that has no yield line: its one line only
+export const SEALED_CRATE_X = 24;     // the Bay's three crates: x, the step between them, and their row's height with the gap under it
+export const SEALED_CRATE_STEP = 140;
+export const SEALED_CRATES_H = 84;
+export const SEALED_STATION_STEP = 34;   // the Station's line under the Bay's, and what follows it
+export const SEALED_TURN_STEP = 22;   // "Meanwhile, the world turned" to the world turn under it
+
+// One crate of that row (the reference's crateIcon, 7029-7038), from the crate's own corner.
+export const CRATE_TEXT_DX = 6;       // its number "E2", the word "empty" and the first supply count start 6 px in
+export const CRATE_NAME_DY = 6;
+export const CRATE_NONE_DY = 36;      // "empty" under the number, in a crate that holds nothing
+export const CRATE_MAT_DY = 32;       // the supplies' row: an icon, then its count
+export const CRATE_MAT_ICON = 16;     // the icon's width, which is where the count starts
+export const CRATE_MAT_GAP = 6;       // after a count, before the next icon

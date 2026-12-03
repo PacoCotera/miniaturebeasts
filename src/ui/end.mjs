@@ -3,9 +3,14 @@
 // reference's type. Only LVGL's own calls, from api.json. As the reference's drawCargo (the end part) and drawSealed, positions in the page's own 450 x 600.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { MAT_COUNT } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
-import { TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED } from '../data/end.mjs';
+import {
+  TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
+  PANEL_X, PANEL_ROOM, PREVIEW_Y, PREVIEW_STEP, PREVIEW_ROWS, PREVIEW_LINES, TALLY_TITLE_Y, TALLY_COUNT_Y, TALLY_WORD_Y, TALLY_WORD_GAP, TALLY_STEP, TALLY_BRACKETS_TAIL, SEAL_Y, SEAL_STEP, SEAL_ROWS,
+  SEALED_X, SEALED_ROOM, SEALED_Y, SEALED_ROW, SEALED_DAYS_GAP, SEALED_HEAD_STEP, SEALED_GAP, SEALED_GAP_ONE, SEALED_CRATE_X, SEALED_CRATE_STEP, SEALED_CRATES_H, SEALED_STATION_STEP, SEALED_TURN_STEP,
+  CRATE_TEXT_DX, CRATE_NAME_DY, CRATE_NONE_DY, CRATE_MAT_DY, CRATE_MAT_ICON, CRATE_MAT_GAP,
+} from '../data/end.mjs';
 import {
   WORD_TALLY_TITLE, WORD_WHY_ENDED, WORD_END, WORD_GOAL_DOCK, WORD_GOAL_DOCK_FINDS, WORD_TEACH_DOCK, WORD_NEXT, WORD_MENU, WORD_MENU_TITLE,
 } from '../data/end-words.mjs';
@@ -30,9 +35,9 @@ import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { put, cargo_line_set } from './cargo.mjs';
 
 const LINE_N = 10;
+const CLIP_LINE = 2;   // the scale type_clip and type_w measure by: the reference's 2x text of a line, and the 3x of a headline
+const CLIP_HEAD = 3;
 const BREAK_LINE = [COL_BONE, COL_PEACH, COL_AMBER];   // the break's lines: the pods, what was lost, what docking does
-const WRAP = 350;         // the panel's room for words, in pixels
-const SEALED_ROOM = 410;  // every line of the sealed screen is clipped at 410 px
 
 const tally = { at: 0, tot: new Int16Array(TALLY_N), shown: new Int16Array(TALLY_N) };   // at: the clock's ms when the count began
 const lines = [];         // the preview's lines, as strings
@@ -56,8 +61,8 @@ export function end_build(hud) {
     obj.count.push(label(COL_SOIL, TYPE_BIG));
     obj.word.push(label(COL_BARK, TYPE_NORMAL));
   }
-  for (let i = 0; i < 2; i++) obj.seal.push(label(COL_BARK, TYPE_NORMAL));
-  for (let i = 0; i < 3; i++) obj.preview.push(label(COL_SOIL, TYPE_NORMAL));
+  for (let i = 0; i < SEAL_ROWS; i++) obj.seal.push(label(COL_BARK, TYPE_NORMAL));
+  for (let i = 0; i < PREVIEW_ROWS; i++) obj.preview.push(label(COL_SOIL, TYPE_NORMAL));
   obj.top = topbar_make(root, hud);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
   obj.row = line_make(obj.line);
@@ -114,15 +119,15 @@ export function end_tally_probe(g, now, out) {
 export function end_case_hide() {
   hide(obj.panel_title);
   for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
-  for (let i = 0; i < 2; i++) hide(obj.seal[i]);
-  for (let i = 0; i < 3; i++) hide(obj.preview[i]);
+  for (let i = 0; i < SEAL_ROWS; i++) hide(obj.seal[i]);
+  for (let i = 0; i < PREVIEW_ROWS; i++) hide(obj.preview[i]);
 }
 
 // The preview's words in the panel under the tray: the lines joined, wrapped at the panel's room, at most three rows.
 function preview_show() {
-  const rows = type_wrap(type_clean(lines.slice(0, 2).join(MID)), WRAP, 3);
-  for (let i = 0; i < 3; i++) {
-    if (i < rows.length) put(obj.preview[i], rows[i], 50, 424 + i * 22);
+  const rows = type_wrap(type_clean(lines.slice(0, PREVIEW_LINES).join(MID)), PANEL_ROOM, PREVIEW_ROWS);
+  for (let i = 0; i < PREVIEW_ROWS; i++) {
+    if (i < rows.length) put(obj.preview[i], rows[i], PANEL_X, PREVIEW_Y + i * PREVIEW_STEP);
     else hide(obj.preview[i]);
   }
 }
@@ -138,26 +143,25 @@ export function end_case_show(view, g, now, sendable) {
   if (end_seals(g) === 0) {
     for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
     hide(obj.panel_title);
-    hide(obj.seal[0]);
-    hide(obj.seal[1]);
+    for (let i = 0; i < SEAL_ROWS; i++) hide(obj.seal[i]);
     preview_show();
     return 0;
   }
-  for (let i = 0; i < 3; i++) hide(obj.preview[i]);
+  for (let i = 0; i < PREVIEW_ROWS; i++) hide(obj.preview[i]);
   end_tally(g, tally.tot);
   end_tally_shown(tally.tot, e, tally.shown);
-  put(obj.panel_title, WORD_TALLY_TITLE, 50, 415);
+  put(obj.panel_title, WORD_TALLY_TITLE, PANEL_X, TALLY_TITLE_Y);
   for (let i = 0; i < TALLY_N; i++) {
     const text = '' + tally.shown[i];
-    const x = 50 + i * 120;
+    const x = PANEL_X + i * TALLY_STEP;
     const w = type_w(text, 0, TYPE_BIG);
-    put(obj.count[i], text, x, 432);
-    put(obj.word[i], end_lines_tally_word(i, tally.shown[i]), x + w + 8, 440);
-    if (tally.tot[i] > 0 && e > TALLY_FROM[i] && e < TALLY_TO[i] + 200) tally_mark(view, x, w);
+    put(obj.count[i], text, x, TALLY_COUNT_Y);
+    put(obj.word[i], end_lines_tally_word(i, tally.shown[i]), x + w + TALLY_WORD_GAP, TALLY_WORD_Y);
+    if (tally.tot[i] > 0 && e > TALLY_FROM[i] && e < TALLY_TO[i] + TALLY_BRACKETS_TAIL) tally_mark(view, x, w);
   }
-  const seal = type_wrap(type_clean(lines[0]), WRAP, 2);
-  for (let i = 0; i < 2; i++) {
-    if (i < seal.length) put(obj.seal[i], seal[i], 50, 459 + i * 16);
+  const seal = type_wrap(type_clean(lines[0]), PANEL_ROOM, SEAL_ROWS);
+  for (let i = 0; i < SEAL_ROWS; i++) {
+    if (i < seal.length) put(obj.seal[i], seal[i], PANEL_X, SEAL_Y + i * SEAL_STEP);
     else hide(obj.seal[i]);
   }
   return 1;
@@ -187,11 +191,6 @@ function sealed_words_hide() {
   }
 }
 
-// A line of the sealed screen at x 22, clipped at 410 px.
-function say(label, text, y) {
-  put(label, type_clip(type_clean(text), SEALED_ROOM, 2), 22, y);
-}
-
 // One crate icon of the screen: crate `at` of the Bay (or the empty crate `none` of a walk that brought nothing, or a free place), at (x, y). hart: the pods' pictures.
 function crate_show(view, hart, g, i, x, y, none) {
   const holds = i < g.bay.n;
@@ -199,18 +198,18 @@ function crate_show(view, hart, g, i, x, y, none) {
     crate_free_draw(view, x, y);
     return;
   }
-  const grounds = [0, 0, 0];
+  const grounds = new Array(POD_MAX).fill(0);
   const pods = holds ? g.bay.pod_n[i] : 0;
-  for (let p = 0; p < pods && p < 3; p++) grounds[p] = g.bay.pod_ground[i * 3 + p];
+  for (let p = 0; p < pods && p < POD_MAX; p++) grounds[p] = g.bay.pod_ground[i * POD_MAX + p];
   crate_draw(view, x, y, hart.pod_one, grounds, pods, holds ? 1 : 0);
-  put(obj.crate_name[i], 'E' + (holds ? g.bay.num[i] : g.report.n), x + 6, y + 6);
-  if (!holds) { put(obj.crate_none[i], 'empty', x + 6, y + 36); return; }
-  let mx = x + 6;
+  put(obj.crate_name[i], 'E' + (holds ? g.bay.num[i] : g.report.n), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
+  if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }
+  let mx = x + CRATE_TEXT_DX;
   for (let k = 0; k < MAT_COUNT; k++) {
-    const n = g.bay.mat[i * 3 + k];
-    lv.obj_set_pos(obj.crate_icon[i * MAT_COUNT + k], mx, y + 32);
-    put(obj.crate_num[i * MAT_COUNT + k], '' + n, mx + 16, y + 32);
-    mx += 16 + type_w('' + n, 0) + 6;
+    const n = g.bay.mat[i * MAT_COUNT + k];
+    lv.obj_set_pos(obj.crate_icon[i * MAT_COUNT + k], mx, y + CRATE_MAT_DY);
+    put(obj.crate_num[i * MAT_COUNT + k], '' + n, mx + CRATE_MAT_ICON, y + CRATE_MAT_DY);
+    mx += CRATE_MAT_ICON + type_w('' + n, 0) + CRATE_MAT_GAP;
   }
 }
 
@@ -234,6 +233,48 @@ function sealed_words(g, st) {
   else screen_hide_message();
 }
 
+// What each card of the report differs in (the reference's drawSealed): the headline's colour, the colour of its lines (one, or one for each), the gap under them (gap_one: under a card of one line),
+// whether it opens with "You ended the expedition." and what the days gave, whether it shows the empty crate of a walk that brought nothing, and whether the world's turn is told under it.
+const CARD_PLAIN = { head: COL_BONE, lines: COL_FOG, gap: SEALED_GAP, gap_one: SEALED_GAP, ended: 1, none: 0, turn: 1 };
+const CARD = [];
+CARD[REP_NONE] = CARD_PLAIN;
+CARD[REP_WAITED] = { ...CARD_PLAIN, none: 1, turn: 0 };
+CARD[REP_SEALED] = { ...CARD_PLAIN, gap: 0, gap_one: SEALED_GAP_ONE };
+CARD[REP_KEPT] = { ...CARD_PLAIN, head: COL_AMBER };
+CARD[REP_EMPTY] = { ...CARD_PLAIN, none: 1 };
+CARD[REP_BREAK] = { ...CARD_PLAIN, head: COL_CORAL, lines: BREAK_LINE, ended: 0 };
+CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], none: 1, turn: 0 };
+
+// The sealed screen's lines in order, down from the first: { label, text, scale (of the clip), colour (set when the card says), step (to the next row) }, and the Bay's crates as a row of their own
+// ({ crates: 1 when the empty crate of this walk takes the first free place, else 0, step }).
+function sealed_rows(g, rep) {
+  const card = CARD[rep.kind];
+  const rows = [];
+  const add = (label, text, step, colour, scale) => rows.push({ label, text, scale, colour, step });
+  if (card.ended === 1) {
+    add(obj.why, WORD_WHY_ENDED, SEALED_ROW, undefined, CLIP_LINE);
+    if (outcome.gave !== '') add(obj.gave, outcome.gave, SEALED_ROW, undefined, CLIP_LINE);
+    rows[rows.length - 1].step += SEALED_DAYS_GAP;
+  }
+  add(obj.head, outcome.head, SEALED_HEAD_STEP, card.head, CLIP_HEAD);
+  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) {
+    add(obj.text[i], outcome.lines[i], SEALED_ROW, typeof card.lines === 'number' ? card.lines : card.lines[i], CLIP_LINE);
+  }
+  rows[rows.length - 1].step += outcome.lines.length < 2 ? card.gap_one : card.gap;
+  const none = card.none === 1 && g.bay.n < BAY ? 1 : 0;
+  if (g.bay.n > 0 || none === 1) rows.push({ crates: none, step: SEALED_CRATES_H });
+  if (g.bay.n > 0) {
+    add(obj.bay, end_lines_bay(g.bay.n), SEALED_ROW, undefined, CLIP_LINE);
+    add(obj.station, end_lines_station(), SEALED_STATION_STEP, undefined, CLIP_LINE);
+  } else rows[rows.length - 1].step += SEALED_GAP;
+  // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
+  if (card.turn === 1) {
+    add(obj.turn_head, end_lines_turn_head(), SEALED_TURN_STEP, undefined, CLIP_LINE);
+    add(obj.turn, end_lines_turn(g.days), 0, undefined, CLIP_LINE);
+  }
+  return rows;
+}
+
 // Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line over the bottom line. st: the status record (the goal, the turn).
 export function sealed_show(view, hart, g, st) {
   sealed_hide();
@@ -244,38 +285,15 @@ export function sealed_show(view, hart, g, st) {
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(g, st);
   end_lines_outcome(rep, rep.sealed >= 0 ? g.bay.pod_n[rep.sealed] : 0, outcome, g.strike);
-  const broke = rep.kind === REP_BREAK || rep.kind === REP_BREAK_WAITED;
-  let y = 46;
-  if (!broke) {   // a break's card has neither "You ended the expedition." nor the days given
-    say(obj.why, WORD_WHY_ENDED, y);
-    y += 24;
-    if (outcome.gave !== '') { say(obj.gave, outcome.gave, y); y += 24; }
-    y += 4;
-  }
-  put(obj.head, type_clip(type_clean(outcome.head), SEALED_ROOM, 3), 22, y);
-  label_colour(obj.head, broke ? COL_CORAL : (rep.kind === REP_KEPT ? COL_AMBER : COL_BONE));
-  y += 34;
-  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) {
-    say(obj.text[i], outcome.lines[i], y);
-    label_colour(obj.text[i], broke ? BREAK_LINE[i] : COL_FOG);   // the break's three lines are bone, peach and amber
-    y += 24;
-  }
-  y += rep.kind === REP_SEALED && outcome.lines.length < 2 ? 2 : (rep.kind === REP_SEALED ? 0 : 10);
-  const none = (rep.kind === REP_EMPTY || rep.kind === REP_WAITED || rep.kind === REP_BREAK_WAITED) && g.bay.n < BAY;
-  if (g.bay.n > 0 || none) {
-    for (let i = 0; i < BAY; i++) crate_show(view, hart, g, i, 24 + i * 140, y, none && i === g.bay.n);
-    y += 84;
-  }
-  if (g.bay.n > 0) {
-    say(obj.bay, end_lines_bay(g.bay.n), y);
-    y += 24;
-    say(obj.station, end_lines_station(), y);
-    y += 34;
-  } else y += 10;
-  // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
-  if (rep.kind !== REP_WAITED && rep.kind !== REP_BREAK_WAITED) {
-    say(obj.turn_head, end_lines_turn_head(), y);
-    say(obj.turn, end_lines_turn(g.days), y + 22);
+  let y = SEALED_Y;
+  for (const row of sealed_rows(g, rep)) {
+    if (row.crates === undefined) {
+      if (row.colour !== undefined) label_colour(row.label, row.colour);
+      put(row.label, type_clip(type_clean(row.text), SEALED_ROOM, row.scale), SEALED_X, y);
+    } else {
+      for (let i = 0; i < BAY; i++) crate_show(view, hart, g, i, SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, row.crates === 1 && i === g.bay.n);
+    }
+    y += row.step;
   }
 }
 
