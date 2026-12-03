@@ -182,6 +182,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
   parse: (c, loaded) => creatureart_load(c[0], loaded.art.palette),
   take: (made, loaded) => {
     loaded.art.loika = made.art.loika;
+    loaded.art.loika_top = made.art.loika_top;
     loaded.art.loika_dusk = made.art.dusk;
     loaded.art.loika_night = made.art.night;
   },
