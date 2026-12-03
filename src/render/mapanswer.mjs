@@ -21,17 +21,17 @@ export function answer_new() {
 }
 
 // Binds the record to the page's files: the map file's record, the tile set (its `veil` and `fade` tables) and the realm (the dark).
-export function answer_bind(a, loaded) {
-  a.map = loaded.map;
-  a.veil = loaded.set.veil;
-  a.fade = loaded.set.fade;
-  a.ink = loaded.realm.col_ink;
-  a.night = loaded.realm.col_night;
+export function answer_bind(answer, loaded) {
+  answer.map = loaded.map;
+  answer.veil = loaded.set.veil;
+  answer.fade = loaded.set.fade;
+  answer.ink = loaded.realm.col_ink;
+  answer.night = loaded.realm.col_night;
 }
 
 // The map's dark at view pixel (x, y): the ink with the night's dots on the 4 x 4 ordered-dither grid, as the peek's fog.
-export function answer_dark(a, x, y) {
-  return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? a.night : a.ink;
+export function answer_dark(answer, x, y) {
+  return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? answer.night : answer.ink;
 }
 
 // The realm cell that tile (x, y) of the whole land lies in, or -1 off the land.
@@ -41,8 +41,8 @@ export function answer_cell(x, y) {
 }
 
 // Does the map file tell the place of realm cell `cell`? A seed with no map file tells none.
-export function answer_told(a, cell) {
-  return cell >= 0 && a.map.ok === 1 && a.map.told[cell] === 1 ? 1 : 0;
+export function answer_told(answer, cell) {
+  return cell >= 0 && answer.map.ok === 1 && answer.map.told[cell] === 1 ? 1 : 0;
 }
 
 // The hash of a tile pair that moves a survey block's border: whole numbers, `Math.imul` keeps them 32-bit as the desk's spec has them.
@@ -52,14 +52,14 @@ function border_hash(x, y, k) {
 
 // The survey's colour of tile (x, y) of the whole land, through the veil table. The tile takes the block under the tile one step off it, by
 // the hash of its 2 x 2 tile pair, held inside the land; a neighbour in a place that is not told gives no block: the tile keeps its own.
-export function answer_survey(a, x, y) {
+export function answer_survey(answer, x, y) {
   const jx = border_hash(x >> 1, y >> 1, 1) % 3 - 1;
   const jy = border_hash(x >> 1, y >> 1, 2) % 3 - 1;
   let sx = Math.min(LAND_TILES_W - 1, Math.max(0, x + jx));
   let sy = Math.min(LAND_TILES_H - 1, Math.max(0, y + jy));
-  if (answer_told(a, answer_cell(sx, sy)) === 0) { sx = x; sy = y; }
+  if (answer_told(answer, answer_cell(sx, sy)) === 0) { sx = x; sy = y; }
   const block = (((sy % MAPFILE_TILES_H) / MAPFILE_BLOCK_H) | 0) * MAPFILE_SURVEY_SIDE + (((sx % MAPFILE_TILES_W) / MAPFILE_BLOCK_W) | 0);
-  return a.veil[a.map.survey[answer_cell(sx, sy) * MAPFILE_SURVEY_N + block]];
+  return answer.veil[answer.map.survey[answer_cell(sx, sy) * MAPFILE_SURVEY_N + block]];
 }
 
 // Is tile (x, y) within `width` tiles of one that is not seen (the square distance: either way counts)? seen(owner, x, y) says whether a

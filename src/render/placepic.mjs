@@ -45,14 +45,16 @@ function point_lifted(lv, lifted, x, y) {
 
 // The props and crowns that stand on a lifted tile, drawn whole on the sprite chunk at the chunk's corner.
 function chunk_things(pp, lifted) {
-  const w = pp.things;
+  const things = pp.things;
   pp.sprites.fill(0);
-  for (let n = 0; n < w.prop_n; n++) {
-    const k = w.prop_order[n];
-    if (point_lifted(pp.lv, lifted, w.prop_x[k], w.prop_y[k])) chunk_sprite(pp, w.prop_kind[k], w.prop_x[k], w.prop_y[k]);
+  for (let rank = 0; rank < things.prop_n; rank++) {
+    const k = things.prop_order[rank];
+    if (point_lifted(pp.lv, lifted, things.prop_x[k], things.prop_y[k]))
+      chunk_sprite(pp, things.prop_kind[k], things.prop_x[k], things.prop_y[k]);
   }
-  for (let i = 0; i < w.crown_n; i++) {
-    if (point_lifted(pp.lv, lifted, w.crown_x[i], w.crown_y[i])) chunk_sprite(pp, w.crown_kind[i], w.crown_x[i], w.crown_y[i]);
+  for (let i = 0; i < things.crown_n; i++) {
+    if (point_lifted(pp.lv, lifted, things.crown_x[i], things.crown_y[i]))
+      chunk_sprite(pp, things.crown_kind[i], things.crown_x[i], things.crown_y[i]);
   }
 }
 

@@ -12,22 +12,22 @@ export const NB_Y = [-1, -1, 0, 1, 1, 1, 0, -1];
 // Whether the eighth at offset (dx, dy) from this one (each -1, 0 or 1) is far in state m9e.
 function far_of(m9e, dx, dy) {
   if (dx === 0 && dy === 0) return (m9e >> 8) & 1;
-  for (let b = 0; b < 8; b++) if (NB_X[b] === dx && NB_Y[b] === dy) return (m9e >> b) & 1;
+  for (let side = 0; side < 8; side++) if (NB_X[side] === dx && NB_Y[side] === dy) return (m9e >> side) & 1;
   return 0;
 }
 
 // Writes the EIGHTH x EIGHTH numbers (1 far) of state m9e into out at base. A pixel samples a 5 x 5 grid (6 px either way, 3 apart) and is
-// far when 32 * c > (2 * bayer + 1) * 25 (c = samples on far eighths).
+// far when 32 * c > (2 * bayer + 1) * 25 (far_samples = samples on far eighths).
 export function cover_make(m9e, out, base) {
   for (let y = 0; y < EIGHTH; y++) {
     for (let x = 0; x < EIGHTH; x++) {
-      let c = 0;
+      let far_samples = 0;
       for (let oy = -6; oy <= 6; oy += 3) {
         for (let ox = -6; ox <= 6; ox += 3) {
-          c += far_of(m9e, Math.floor((x + ox + EIGHTH) / EIGHTH) - 1, Math.floor((y + oy + EIGHTH) / EIGHTH) - 1);
+          far_samples += far_of(m9e, Math.floor((x + ox + EIGHTH) / EIGHTH) - 1, Math.floor((y + oy + EIGHTH) / EIGHTH) - 1);
         }
       }
-      out[base + y * EIGHTH + x] = 32 * c > (2 * BAYER4[(y & 3) * 4 + (x & 3)] + 1) * 25 ? 1 : 0;
+      out[base + y * EIGHTH + x] = 32 * far_samples > (2 * BAYER4[(y & 3) * 4 + (x & 3)] + 1) * 25 ? 1 : 0;
     }
   }
 }
@@ -35,6 +35,6 @@ export function cover_make(m9e, out, base) {
 // The whole table: COVER_STATES states one after the other.
 export function cover_table() {
   const out = new Uint8Array(COVER_BYTES);
-  for (let s = 0; s < COVER_STATES; s++) cover_make(s, out, s * EIGHTH * EIGHTH);
+  for (let state = 0; state < COVER_STATES; state++) cover_make(state, out, state * EIGHTH * EIGHTH);
   return out;
 }

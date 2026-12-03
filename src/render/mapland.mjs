@@ -39,10 +39,10 @@ export function mapland_dark_fill(view, land, rect) {
 }
 
 // Is tile (x, y) of the whole land seen on the map: in a place he has been in, or lifted? A tile off the land is not.
-function tile_seen(g, x, y) {
+function tile_seen(game, x, y) {
   const cell = answer_cell(x, y);
   if (cell < 0) return 0;
-  const place = g.place[cell];
+  const place = game.place[cell];
   return place.entered === 1 ? 1 : (place.seen[y % MAPFILE_TILES_H] >>> (x % MAPFILE_TILES_W)) & 1;
 }
 
@@ -62,8 +62,8 @@ function square_copy(view, land, tx, ty, shade) {
   const y = spot.y + ty * scale;
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + scale); j++) {
     for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + scale); i++) {
-      const c = land.pic[(ty * scale + j - y) * spot.w + tx * scale + i - x];
-      view[j * VIEW_W + i] = shade === null ? c : shade[c];
+      const colour = land.pic[(ty * scale + j - y) * spot.w + tx * scale + i - x];
+      view[j * VIEW_W + i] = shade === null ? colour : shade[colour];
     }
   }
 }
@@ -76,7 +76,7 @@ function place_unpacked(land) {
 }
 
 // The place being drawn (land.spot): where it is not told or has no picture it is the dark.
-function place_draw(view, g, land) {
+function place_draw(view, game, land) {
   const spot = land.spot;
   if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
   if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
@@ -85,10 +85,10 @@ function place_draw(view, g, land) {
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      if (tile_seen(g, cx + tx, cy + ty) === 0) {
+      if (tile_seen(game, cx + tx, cy + ty) === 0) {
         square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, answer_survey(land.ans, cx + tx, cy + ty));
       } else {
-        square_copy(view, land, tx, ty, answer_near_unseen(tile_seen, g, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
+        square_copy(view, land, tx, ty, answer_near_unseen(tile_seen, game, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
       }
     }
   }
@@ -96,15 +96,15 @@ function place_draw(view, g, land) {
 
 // The realm cell of place (i, j) of the window, -1 where it lies off the land.
 function window_cell(win, i, j) {
-  const c = win.col + i;
-  const r = win.row + j;
-  return c >= 0 && r >= 0 && c < MAPFILE_CELLS_W && r < MAPFILE_CELLS_H ? r * MAPFILE_CELLS_W + c : -1;
+  const col = win.col + i;
+  const row = win.row + j;
+  return col >= 0 && row >= 0 && col < MAPFILE_CELLS_W && row < MAPFILE_CELLS_H ? row * MAPFILE_CELLS_W + col : -1;
 }
 
 // Draws the window of places into the view: win = { level, x, y, col, row, cols, rows }, the places `cols` across and `rows` down from
 // place (col, row) of the land (a place off the land is the dark), the first one's corner at (x, y) of the view (either may be negative:
 // the land scrolls).
-export function mapland_draw(view, g, land, win) {
+export function mapland_draw(view, game, land, win) {
   const spot = land.spot;
   spot.level = win.level;
   spot.scale = MAPFILE_SCALE[win.level];
@@ -115,7 +115,7 @@ export function mapland_draw(view, g, land, win) {
       spot.cell = window_cell(win, i, j);
       spot.x = win.x + i * spot.w;
       spot.y = win.y + j * spot.h;
-      place_draw(view, g, land);
+      place_draw(view, game, land);
     }
   }
 }

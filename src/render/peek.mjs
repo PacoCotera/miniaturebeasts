@@ -53,34 +53,35 @@ export function fog_fill(view, realm) {
 
 // Is tile (x, y) of the place in realm cell `cell` lifted? A picture of a place shows only the tiles a walk or a Call lifted, whichever
 // place it is (the reference's veilMask: a plain tile no Call could reach is veiled too).
-function tile_lifted(g, cell, x, y) {
-  return (g.place[cell].seen[y] >>> x) & 1;
+function tile_lifted(game, cell, x, y) {
+  return (game.place[cell].seen[y] >>> x) & 1;
 }
 
 // Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what the bushes
 // and marks stand on.
-function tile_seen(g, lv, cell, x, y) {
-  return tile_lifted(g, cell, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
+function tile_seen(game, lv, cell, x, y) {
+  return tile_lifted(game, cell, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
 
 // Has anything of the place in realm cell `cell` been lifted?
-function cell_any_lifted(g, cell) {
-  const seen = g.place[cell].seen;
+function cell_any_lifted(game, cell) {
+  const seen = game.place[cell].seen;
   for (let y = 0; y < PLACE_MAX_H; y++) if (seen[y] !== 0) return 1;
   return 0;
 }
 
-// Is the held place of cell s one the edge peek draws beside the place in slot0: as big as it, shown on the map, with something
+// Is the held place in slot `neighbour` one the edge peek draws beside the place in slot0: as big as it, shown on the map, with something
 // lifted in it (the reference lays no other)?
-export function cell_fits(g, places, slot0, s) {
-  return s >= 0 && places[s].w === places[slot0].w && places[s].h === places[slot0].h && g.rev[s] === 1 && cell_any_lifted(g, s) === 1;
+export function cell_fits(game, places, slot0, neighbour) {
+  return neighbour >= 0 && places[neighbour].w === places[slot0].w && places[neighbour].h === places[slot0].h
+    && game.rev[neighbour] === 1 && cell_any_lifted(game, neighbour) === 1;
 }
 
 // The world's slot of each place of the window: the place in play in the middle and the eight round it, -1 where the game holds none or
 // the land has none.
-function window_slots(g, held) {
-  scene.col = (g.cell % MAP_W) - 1;
-  scene.row = ((g.cell / MAP_W) | 0) - 1;
+function window_slots(game, held) {
+  scene.col = (game.cell % MAP_W) - 1;
+  scene.row = ((game.cell / MAP_W) | 0) - 1;
   for (let k = 0; k < WIN * WIN; k++) {
     const col = scene.col + (k % WIN);
     const row = scene.row + ((k / WIN) | 0);
@@ -89,13 +90,13 @@ function window_slots(g, held) {
 }
 
 // Is tile (x, y) of the whole land seen on the peek: lifted, in a place of the window that the game holds? A tile off the land is not.
-function tile_shown(g, x, y) {
+function tile_shown(game, x, y) {
   const cell = answer_cell(x, y);
   if (cell < 0) return 0;
   const across = (cell % MAP_W) - scene.col;
   const down = ((cell / MAP_W) | 0) - scene.row;
   if (across < 0 || across >= WIN || down < 0 || down >= WIN || slots[down * WIN + across] < 0) return 0;
-  return tile_lifted(g, cell, x % MAPFILE_TILES_W, y % MAPFILE_TILES_H);
+  return tile_lifted(game, cell, x % MAPFILE_TILES_W, y % MAPFILE_TILES_H);
 }
 
 // The view's x and y of the corner of place k of the window.
@@ -120,7 +121,7 @@ function tile_lay(k, tx, ty, colour) {
 
 // Sorts the tiles of place k of the window into the map's answers (tiles[]): the survey's blocks and the dark are laid on the view here,
 // the seen tiles are left to the picture. Returns how many tiles are seen.
-function place_tiles(g, k) {
+function place_tiles(game, k) {
   const x0 = (scene.col + (k % WIN)) * MAPFILE_TILES_W;
   const y0 = (scene.row + ((k / WIN) | 0)) * MAPFILE_TILES_H;
   const told = answer_told(answers, answer_cell(x0, y0));
@@ -130,8 +131,8 @@ function place_tiles(g, k) {
       const x = x0 + tx;
       const y = y0 + ty;
       let answer = told === 1 ? ANS_SURVEY : ANS_DARK;
-      if (tile_shown(g, x, y) === 1) {
-        answer = answer_near_unseen(tile_shown, g, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
+      if (tile_shown(game, x, y) === 1) {
+        answer = answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
         seen_n += 1;
       } else tile_lay(k, tx, ty, told === 1 ? answer_survey(answers, x, y) : -1);
       tiles[ty * MAPFILE_TILES_W + tx] = answer;
@@ -152,24 +153,25 @@ function source_at(i, Tp) {
   return APRON * TILE + (((4 * i + 3) * TILE / (4 * Tp)) | 0);
 }
 
-// The colour of small pixel (i, j) of the place, whose source in the chunk is (u, v), or 0 for none: a prop or crown where it is; else the
-// ground, with its decals over it, on a seen tile; through the fade table on a tile of the soft edge.
-function small_colour(o, i, j, u, v) {
+// The colour of small pixel (i, j) of the place, whose source in the chunk is (chunk_x, chunk_y), or 0 for none: a prop or crown where it
+// is; else the ground, with its decals over it, on a seen tile; through the fade table on a tile of the soft edge.
+function small_colour(area, i, j, chunk_x, chunk_y) {
   const answer = tiles[((j / scene.tp) | 0) * MAPFILE_TILES_W + ((i / scene.tp) | 0)];
-  let c = pp.sprites[v * VIEW_W + u];
-  if (c === 0 && answer >= ANS_SEEN) c = decal[j * o.dw + i] !== 0 ? decal[j * o.dw + i] : pp.ground[v * VIEW_W + u];
-  return c !== 0 && answer === ANS_EDGE ? scene.loaded.set.fade[c] : c;
+  let colour = pp.sprites[chunk_y * VIEW_W + chunk_x];
+  if (colour === 0 && answer >= ANS_SEEN)
+    colour = decal[j * area.dw + i] !== 0 ? decal[j * area.dw + i] : pp.ground[chunk_y * VIEW_W + chunk_x];
+  return colour !== 0 && answer === ANS_EDGE ? scene.loaded.set.fade[colour] : colour;
 }
 
-// One chunk of one place copied into the peek: every small pixel of the rectangle o whose source lies in the chunk at (cx, cy).
-function chunk_copy(o, cx, cy) {
-  for (let j = o.j0; j < o.j1; j++) {
-    const v = source_at(j, scene.tp) - cy;
-    if (v < 0 || v >= VIEW_H) continue;
-    for (let i = o.i0; i < o.i1; i++) {
-      const u = source_at(i, scene.tp) - cx;
-      const c = u < 0 || u >= VIEW_W ? 0 : small_colour(o, i, j, u, v);
-      if (c !== 0) scene.view[(o.y + j) * VIEW_W + o.x + i] = c;
+// One chunk of one place copied into the peek: every small pixel of the rectangle `area` whose source lies in the chunk at (cx, cy).
+function chunk_copy(area, cx, cy) {
+  for (let j = area.j0; j < area.j1; j++) {
+    const chunk_y = source_at(j, scene.tp) - cy;
+    if (chunk_y < 0 || chunk_y >= VIEW_H) continue;
+    for (let i = area.i0; i < area.i1; i++) {
+      const chunk_x = source_at(i, scene.tp) - cx;
+      const colour = chunk_x < 0 || chunk_x >= VIEW_W ? 0 : small_colour(area, i, j, chunk_x, chunk_y);
+      if (colour !== 0) scene.view[(area.y + j) * VIEW_W + area.x + i] = colour;
     }
   }
 }
@@ -181,33 +183,33 @@ function place_peek(k) {
   const lv = scene.held.lv[slot];
   const x = place_x(k);
   const y = place_y(k);
-  const o = {
+  const area = {
     x, y, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.w * tp, VIEW_W - x), j1: Math.min(lv.grid.h * tp, VIEW_H - y),
     dw: lv.grid.w * tp,
   };
-  if (o.i0 >= o.i1 || o.j0 >= o.j1) return;
+  if (area.i0 >= area.i1 || area.j0 >= area.j1) return;
   const loaded = scene.loaded;
   scene.cell = slot;
   placepic_begin(pp, loaded.places[slot], lv, loaded.set);
   decals_small_fill(decal, loaded.places[slot], lv, loaded.set, loaded.art.palette, tp);
-  const px1 = source_at(o.i1 - 1, tp);
-  const py1 = source_at(o.j1 - 1, tp);
-  for (let cy = source_at(o.j0, tp); cy <= py1; cy += VIEW_H) {
-    for (let cx = source_at(o.i0, tp); cx <= px1; cx += VIEW_W) {
+  const px1 = source_at(area.i1 - 1, tp);
+  const py1 = source_at(area.j1 - 1, tp);
+  for (let cy = source_at(area.j0, tp); cy <= py1; cy += VIEW_H) {
+    for (let cx = source_at(area.i0, tp); cx <= px1; cx += VIEW_W) {
       placepic_cut(pp, cur_lifted, cx, cy, 1);
-      chunk_copy(o, cx, cy);
+      chunk_copy(area, cx, cy);
     }
   }
 }
 
 // A picture of a mark with its top left on (x, y) of the view, clipped to the view.
 function mark_blit(which, x, y) {
-  const w = LOOK_MARK_W[which];
-  const h = LOOK_MARK_H[which];
+  const width = LOOK_MARK_W[which];
+  const height = LOOK_MARK_H[which];
   const pixels = scene.loaded.look.mark[which];
-  for (let j = Math.max(0, -y); j < Math.min(h, VIEW_H - y); j++) {
-    for (let i = Math.max(0, -x); i < Math.min(w, VIEW_W - x); i++) {
-      if (pixels[j * w + i] !== NOTHING) scene.view[(y + j) * VIEW_W + x + i] = pixels[j * w + i];
+  for (let j = Math.max(0, -y); j < Math.min(height, VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(width, VIEW_W - x); i++) {
+      if (pixels[j * width + i] !== NOTHING) scene.view[(y + j) * VIEW_W + x + i] = pixels[j * width + i];
     }
   }
 }
@@ -238,8 +240,8 @@ function bush_small(pic, x, y) {
   for (let j = Math.max(0, -y); j < Math.min(dh, VIEW_H - y); j++) {
     const sy = Math.floor((2 * j + 1) * BUSH_H / (2 * dh));
     for (let i = Math.max(0, -x); i < Math.min(dw, VIEW_W - x); i++) {
-      const c = pic[sy * BUSH_W + Math.floor((2 * i + 1) * BUSH_W / (2 * dw))];
-      if (c !== 0) scene.view[(y + j) * VIEW_W + x + i] = c;
+      const colour = pic[sy * BUSH_W + Math.floor((2 * i + 1) * BUSH_W / (2 * dw))];
+      if (colour !== 0) scene.view[(y + j) * VIEW_W + x + i] = colour;
     }
   }
 }
@@ -250,12 +252,13 @@ function bushes_small(k) {
   const art = scene.loaded.art;
   const lv = scene.held.lv[slots[k]];
   const pl = game_place(scene.g, slots[k]);
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_BUSH || pl.bare[s] === 1 || tile_seen(scene.g, lv, slots[k], lv.feat_x[s], lv.feat_y[s]) === 0) continue;
-    const pic = art.bush_mirror[lv.feat_id[s]] ? art.bush_full_m : art.bush_full;
+  for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
+    if (lv.feat_kind[feature_i] !== FEAT_BUSH || pl.bare[feature_i] === 1
+      || tile_seen(scene.g, lv, slots[k], lv.feat_x[feature_i], lv.feat_y[feature_i]) === 0) continue;
+    const pic = art.bush_mirror[lv.feat_id[feature_i]] ? art.bush_full_m : art.bush_full;
     bush_small(
-      pic, place_x(k) + Math.round(lv.feat_x[s] * tp + ((TILE - BUSH_W) >> 1) * tp / TILE),
-      place_y(k) + Math.round(lv.feat_y[s] * tp + (TILE - BUSH_H) * tp / TILE)
+      pic, place_x(k) + Math.round(lv.feat_x[feature_i] * tp + ((TILE - BUSH_W) >> 1) * tp / TILE),
+      place_y(k) + Math.round(lv.feat_y[feature_i] * tp + (TILE - BUSH_H) * tp / TILE)
     );
   }
 }
@@ -265,20 +268,20 @@ function bushes_small(k) {
 // places, the tile set, the realm, the walk art, the look art, the map file), items: what is to take (rules/peek.mjs), pieces: the
 // stones' art (store/piecesart.mjs, the strike mark's picture).
 export function peek_draw(view, play, loaded, items, pieces) {
-  const g = play.game;
-  const slot = world_slot(play.held, g.cell);
+  const game = play.game;
+  const slot = world_slot(play.held, game.cell);
   const lv = play.held.lv[slot];
   scene.view = view;
-  scene.g = g;
+  scene.g = game;
   scene.held = play.held;
   scene.loaded = loaded;
   scene.tp = peek_tile(loaded.places[slot]);
   scene.x0 = Math.round(VIEW_W / 2 - lv.grid.w / 2 * scene.tp);
   scene.y0 = Math.round(VIEW_H / 2 - lv.grid.h / 2 * scene.tp);
   answer_bind(answers, loaded);
-  window_slots(g, play.held);
+  window_slots(game, play.held);
   for (let k = 0; k < WIN * WIN; k++) {
-    if (place_tiles(g, k) > 0) place_peek(k);
+    if (place_tiles(game, k) > 0) place_peek(k);
   }
   for (let k = 0; k < WIN * WIN; k++) {
     if (slots[k] >= 0) bushes_small(k);
@@ -287,5 +290,5 @@ export function peek_draw(view, play, loaded, items, pieces) {
     if (items.mark[i] === LOOK_MARK_STRIKE) strike_stand(pieces, items.x[i], items.y[i]);
     else mark_stand(items.mark[i], items.x[i], items.y[i]);
   }
-  mark_stand(LOOK_MARK_YOU, g.x, g.y);
+  mark_stand(LOOK_MARK_YOU, game.x, game.y);
 }

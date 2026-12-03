@@ -19,22 +19,22 @@ function cut_hit(cut, px, py) {
   return (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2;
 }
 
-// A picture stored plainly: w x h numbers. flip turns it round its middle.
-export function pic_of(pixels, w, h, flip) {
-  return { pixels, w, h, flip };
+// A picture stored plainly: width x height numbers. flip turns it round its middle.
+export function pic_of(pixels, width, height, flip) {
+  return { pixels, w: width, h: height, flip };
 }
 
 // A picture stored plainly, laid on the world view (VIEW_W wide), through the light table lut or null.
 export function blit_raw(view, x, y, pic, lut) {
-  const { pixels, w, h, flip } = pic;
+  const { pixels, w: width, h: height, flip } = pic;
   const j0 = Math.max(0, -y);
-  const j1 = Math.min(h, VIEW_H - y);
+  const j1 = Math.min(height, VIEW_H - y);
   const i0 = Math.max(0, -x);
-  const i1 = Math.min(w, VIEW_W - x);
+  const i1 = Math.min(width, VIEW_W - x);
   for (let j = j0; j < j1; j++) {
     for (let i = i0; i < i1; i++) {
-      const c = pixels[j * w + (flip ? w - 1 - i : i)];
-      if (c !== 0) view[(y + j) * VIEW_W + x + i] = lut ? lut[c] : c;
+      const colour = pixels[j * width + (flip ? width - 1 - i : i)];
+      if (colour !== 0) view[(y + j) * VIEW_W + x + i] = lut ? lut[colour] : colour;
     }
   }
 }
@@ -63,30 +63,30 @@ export function spr_of(set, kind) {
   return known[kind];
 }
 
-function pixel_put(canvas, x, y, c) {
+function pixel_put(canvas, x, y, colour) {
   if (canvas.cut && cut_hit(canvas.cut, x, y)) return;
-  canvas.dst[y * canvas.dw + x] = canvas.lut ? canvas.lut[c] : c;
+  canvas.dst[y * canvas.dw + x] = canvas.lut ? canvas.lut[colour] : colour;
 }
 
-// A picture stored as the tile set stores sprites: for each row, records [skip, n, n numbers] ended by [0, 0] (skip and n are 0..255;
+// A picture stored as the tile set stores sprites: for each row, records [skip, run, run numbers] ended by [0, 0] (skip and run are 0..255;
 // trailing nothing is not stored).
 export function blit_rle(canvas, x, y, spr) {
   const { rle } = spr;
   const dh = canvas.dst.length / canvas.dw;
-  let p = spr.at;
+  let cursor = spr.at;
   for (let row = 0; row < spr.h; row++) {
     let cx = x;
     for (;;) {
-      const skip = rle[p++];
-      const n = rle[p++];
-      if (skip === 0 && n === 0) break;
+      const skip = rle[cursor++];
+      const run = rle[cursor++];
+      if (skip === 0 && run === 0) break;
       cx += skip;
-      const k1 = Math.min(n, canvas.dw - cx);
+      const k1 = Math.min(run, canvas.dw - cx);
       if (y + row >= 0 && y + row < dh) {
-        for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[p + k]);
+        for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[cursor + k]);
       }
-      p += n;
-      cx += n;
+      cursor += run;
+      cx += run;
     }
   }
 }

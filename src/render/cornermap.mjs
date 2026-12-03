@@ -21,47 +21,50 @@ export function cornermap_new() {
   };
 }
 
-// Has anything the corner shows changed since it was drawn? The rows of lifted tiles are kept in c.last; where they differ, the tiles the
-// change lifted are kept in c.fresh (none when he changed place). A flash that begins with nothing newly lifted flashes nothing.
-function corner_lifted(c, g, rows) {
+// Has anything the corner shows changed since it was drawn? The rows of lifted tiles are kept in corner.last; where they differ, the
+// tiles the change lifted are kept in corner.fresh (none when he changed place). A flash that begins with nothing newly lifted flashes
+// nothing.
+function corner_lifted(corner, game, rows) {
   let lifted = 0;
-  for (let y = 0; y < MAPFILE_TILES_H; y++) if (rows[y] !== c.last[y]) lifted = 1;
-  if (lifted === 1) for (let y = 0; y < MAPFILE_TILES_H; y++) c.fresh[y] = c.cell === g.cell ? rows[y] & ~c.last[y] : 0;
+  for (let y = 0; y < MAPFILE_TILES_H; y++) if (rows[y] !== corner.last[y]) lifted = 1;
+  if (lifted === 1) for (let y = 0; y < MAPFILE_TILES_H; y++) corner.fresh[y] = corner.cell === game.cell ? rows[y] & ~corner.last[y] : 0;
   return lifted;
 }
 
-function corner_stale(c, g, rows, flash) {
-  const lifted = corner_lifted(c, g, rows);
-  if (lifted === 0 && flash === 1 && c.flash === 0) c.fresh.fill(0);
-  return lifted === 1 || c.cell !== g.cell || c.x !== g.x || c.y !== g.y || c.flash !== flash ? 1 : 0;
+function corner_stale(corner, game, rows, flash) {
+  const lifted = corner_lifted(corner, game, rows);
+  if (lifted === 0 && flash === 1 && corner.flash === 0) corner.fresh.fill(0);
+  return lifted === 1 || corner.cell !== game.cell || corner.x !== game.x || corner.y !== game.y || corner.flash !== flash ? 1 : 0;
 }
 
 // The colour of tile (tx, ty) of his place: lifted (bright while it flashes) its picture's pixel; else the survey's block; else the dark.
-function tile_colour(c, realm, tx, ty) {
-  if (((c.rows[ty] >>> tx) & 1) === 1) {
-    if (c.flash === 1 && ((c.fresh[ty] >>> tx) & 1) === 1) return realm.col_cream;
-    return c.have === 1 ? c.pic[ty * MAPFILE_TILES_W + tx] : realm.col_stone;
+function tile_colour(corner, realm, tx, ty) {
+  if (((corner.rows[ty] >>> tx) & 1) === 1) {
+    if (corner.flash === 1 && ((corner.fresh[ty] >>> tx) & 1) === 1) return realm.col_cream;
+    return corner.have === 1 ? corner.pic[ty * MAPFILE_TILES_W + tx] : realm.col_stone;
   }
-  if (answer_told(c.ans, c.cell) === 0) return answer_dark(c.ans, tx, ty);
-  return answer_survey(c.ans, (c.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W + tx, ((c.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + ty);
+  if (answer_told(corner.ans, corner.cell) === 0) return answer_dark(corner.ans, tx, ty);
+  return answer_survey(
+    corner.ans, (corner.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W + tx, ((corner.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + ty
+  );
 }
 
-// Draws his place into pixels (24 x 28 palette numbers) if something it shows has changed; returns 1 when it did. g: the game, loaded: the
-// page's files (the realm, the tile set, the map file and its reader), flash: 1 while the tiles a Call lifted flash.
-export function cornermap_draw(c, pixels, g, loaded, flash) {
-  const rows = game_place(g, g.cell).seen;
-  if (corner_stale(c, g, rows, flash) === 0) return 0;
-  answer_bind(c.ans, loaded);
-  c.rows = rows;
-  c.cell = g.cell;
-  c.x = g.x;
-  c.y = g.y;
-  c.flash = flash;
-  c.have = answer_told(c.ans, c.cell) === 1 && loaded.map_place(loaded.map, ONE_PX, c.cell, c.pic) === 1 ? 1 : 0;
+// Draws his place into pixels (24 x 28 palette numbers) if something it shows has changed; returns 1 when it did. game: the game,
+// loaded: the page's files (the realm, the tile set, the map file and its reader), flash: 1 while the tiles a Call lifted flash.
+export function cornermap_draw(corner, pixels, game, loaded, flash) {
+  const rows = game_place(game, game.cell).seen;
+  if (corner_stale(corner, game, rows, flash) === 0) return 0;
+  answer_bind(corner.ans, loaded);
+  corner.rows = rows;
+  corner.cell = game.cell;
+  corner.x = game.x;
+  corner.y = game.y;
+  corner.flash = flash;
+  corner.have = answer_told(corner.ans, corner.cell) === 1 && loaded.map_place(loaded.map, ONE_PX, corner.cell, corner.pic) === 1 ? 1 : 0;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
-    for (let tx = 0; tx < MAPFILE_TILES_W; tx++) pixels[ty * MAPFILE_TILES_W + tx] = tile_colour(c, loaded.realm, tx, ty);
+    for (let tx = 0; tx < MAPFILE_TILES_W; tx++) pixels[ty * MAPFILE_TILES_W + tx] = tile_colour(corner, loaded.realm, tx, ty);
   }
-  if (g.phase === PHASE_PLACE) pixels[g.y * MAPFILE_TILES_W + g.x] = loaded.realm.col_orange;
-  c.last.set(rows.subarray(0, MAPFILE_TILES_H));
+  if (game.phase === PHASE_PLACE) pixels[game.y * MAPFILE_TILES_W + game.x] = loaded.realm.col_orange;
+  corner.last.set(rows.subarray(0, MAPFILE_TILES_H));
   return 1;
 }

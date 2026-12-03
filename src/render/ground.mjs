@@ -33,9 +33,9 @@ function tile_pic(set, id) {
 // fit. Does a baked strike mark (a fresh one is no mark of the layout; one held out under a line counts) lie where a decal at (tx, ty)
 // would stand on it?
 function decal_on_mark(lv, tx, ty) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;
-    if (Math.abs(tx - lv.feat_x[s]) <= 1 && ty - lv.feat_y[s] >= -1 && ty - lv.feat_y[s] <= 2) return 1;
+  for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
+    if ((lv.feat_kind[feature_i] || lv.feat_held[feature_i]) !== FEAT_MARK || lv.feat_fresh[feature_i] !== 0) continue;
+    if (Math.abs(tx - lv.feat_x[feature_i]) <= 1 && ty - lv.feat_y[feature_i] >= -1 && ty - lv.feat_y[feature_i] <= 2) return 1;
   }
   return 0;
 }
@@ -66,15 +66,15 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   const pic_w = place.w + 2 * place.apron;
   const pic_h = place.h + 2 * place.apron;
   const cols = pic_w + 1;
-  const layer_points = cols * (pic_h + 1);   // a ground layer's grid points: layer l starts at l * layer_points of place.layer
+  const layer_points = cols * (pic_h + 1);   // a ground layer's grid points: layer `layer` starts at layer * layer_points of place.layer
   const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
   const i1 = Math.min(pic_w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
   const j0 = Math.max(0, Math.floor((cam_y - HALF) / TILE));
   const j1 = Math.min(pic_h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
   const canvas = canvas_new(view, VIEW_W, null, null);
   view.fill(0);
-  for (let l = 0; l < place.layer_n; l++) {
-    const from = l * layer_points;
+  for (let layer = 0; layer < place.layer_n; layer++) {
+    const from = layer * layer_points;
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
         const id = place.layer[from + j * cols + i];
@@ -83,11 +83,11 @@ export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
       }
     }
   }
-  for (let d = 0; d < place.decal_n && bare === 0; d++) {
-    const x = place.decal_x[d];
-    const y = place.decal_y[d];
-    const spr = spr_of(set, place.decal_kind[d]);
-    if (!decal_in_view(spr, x, y, cam_x, cam_y) || decal_dropped(lv, set, place.decal_kind[d], x, y) === 1) continue;
+  for (let decal = 0; decal < place.decal_n && bare === 0; decal++) {
+    const x = place.decal_x[decal];
+    const y = place.decal_y[decal];
+    const spr = spr_of(set, place.decal_kind[decal]);
+    if (!decal_in_view(spr, x, y, cam_x, cam_y) || decal_dropped(lv, set, place.decal_kind[decal], x, y) === 1) continue;
     blit_rle(canvas, x - spr.ax - cam_x, y - spr.ay - cam_y, spr);
   }
   ground_trim(view, pic_w * TILE, pic_h * TILE, cam_x, cam_y);

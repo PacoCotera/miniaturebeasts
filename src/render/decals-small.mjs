@@ -21,46 +21,47 @@ const cache = { set: null, size: 0, kind: [] };   // the reduced pictures { w, h
 function lum_fill(set, palette, k) {
   lum.fill(0);
   for (let i = k === 2 ? 0 : FIRST_SET_INDEX; i < palette.length; i++) {
-    const c = palette[i];
-    lum[i] = 0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+    const rgb = palette[i];
+    lum[i] = 0.299 * ((rgb >> 16) & 255) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255);
   }
 }
 
 // The picture's pixel (x, y), or -1 past its edge.
-const pixel_at = (px, w, h, x, y) => (x < w && y < h ? px[y * w + x] : -1);
+const pixel_at = (px, width, height, x, y) => (x < width && y < height ? px[y * width + x] : -1);
 
-// How many pixels of the block (bx, by) of size k are colour v.
-function block_count(px, w, h, k, bx, by, v) {
-  let c = 0;
-  for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) if (pixel_at(px, w, h, bx * k + dx, by * k + dy) === v) c++;
-  return c;
+// How many pixels of the block (bx, by) of size k are `colour`.
+function block_count(px, width, height, k, bx, by, colour) {
+  let count = 0;
+  for (let dy = 0; dy < k; dy++)
+    for (let dx = 0; dx < k; dx++) if (pixel_at(px, width, height, bx * k + dx, by * k + dy) === colour) count++;
+  return count;
 }
 
-// Does colour v, held c times, beat colour best, held best_n times: more often, else the darker, else the lower number.
-function beats(v, c, best, best_n) {
-  if (c !== best_n) return c > best_n;
-  return lum[v] !== lum[best] ? lum[v] < lum[best] : v < best;
+// Does `colour`, held `count` times, beat colour best, held best_n times: more often, else the darker, else the lower number.
+function beats(colour, count, best, best_n) {
+  if (count !== best_n) return count > best_n;
+  return lum[colour] !== lum[best] ? lum[colour] < lum[best] : colour < best;
 }
 
-// The block (bx, by) of a picture w x h reduced by k: its most frequent colour, the darker on a tie (the lower number on equal light), or 0
-// when under half of it is drawn.
-function block_colour(px, w, h, k, bx, by) {
-  let n = 0;
+// The block (bx, by) of a picture width x height reduced by k: its most frequent colour, the darker on a tie (the lower number on
+// equal light), or 0 when under half of it is drawn.
+function block_colour(px, width, height, k, bx, by) {
+  let inside = 0;
   let opaque = 0;
   let best = 0;
   let best_n = 0;
   for (let dy = 0; dy < k; dy++) {
     for (let dx = 0; dx < k; dx++) {
-      const v = pixel_at(px, w, h, bx * k + dx, by * k + dy);
-      if (v < 0) continue;
-      n++;
-      if (v === 0) continue;
+      const colour = pixel_at(px, width, height, bx * k + dx, by * k + dy);
+      if (colour < 0) continue;
+      inside++;
+      if (colour === 0) continue;
       opaque++;
-      const c = block_count(px, w, h, k, bx, by, v);
-      if (beats(v, c, best, best_n)) { best = v; best_n = c; }
+      const count = block_count(px, width, height, k, bx, by, colour);
+      if (beats(colour, count, best, best_n)) { best = colour; best_n = count; }
     }
   }
-  return opaque * 2 < n ? 0 : best;
+  return opaque * 2 < inside ? 0 : best;
 }
 
 // The reduced picture of sprite `kind` of the set for pictures `size` px a tile (24 or 16).
@@ -76,11 +77,11 @@ function small_of(set, kind, size) {
   const k = TILE / size === 2 ? 2 : 3;
   full.fill(0, 0, sw * sh);
   blit_rle(canvas_new(full, sw, null, null), 0, 0, spr_of(set, kind));
-  const w = Math.ceil(sw / k);
-  const h = Math.ceil(sh / k);
-  const px = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = block_colour(full, sw, sh, k, x, y);
-  cache.kind[kind] = { w, h, ax: Math.round(set.sprite_ax[kind] / k), ay: Math.round(set.sprite_ay[kind] / k), px };
+  const width = Math.ceil(sw / k);
+  const height = Math.ceil(sh / k);
+  const px = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) px[y * width + x] = block_colour(full, sw, sh, k, x, y);
+  cache.kind[kind] = { w: width, h: height, ax: Math.round(set.sprite_ax[kind] / k), ay: Math.round(set.sprite_ay[kind] / k), px };
   return cache.kind[kind];
 }
 
@@ -92,11 +93,11 @@ export function decals_small_fill(layer, place, lv, set, palette, Tp) {
   const k = TILE / size === 2 ? 2 : 3;
   layer.fill(0, 0, lv.grid.w * Tp * lv.grid.h * Tp);
   lum_fill(set, palette, k);
-  for (let d = 0; d < place.decal_n; d++) {
-    const x = place.decal_x[d];
-    const y = place.decal_y[d];
-    if (decal_dropped(lv, set, place.decal_kind[d], x, y) === 1) continue;
-    const pic = small_of(set, place.decal_kind[d], size);
+  for (let decal = 0; decal < place.decal_n; decal++) {
+    const x = place.decal_x[decal];
+    const y = place.decal_y[decal];
+    if (decal_dropped(lv, set, place.decal_kind[decal], x, y) === 1) continue;
+    const pic = small_of(set, place.decal_kind[decal], size);
     pic_lay(layer, pic, Math.floor(x / k) - pic.ax, Math.floor(y / k) - pic.ay, lv.grid.w * Tp, lv.grid.h * Tp, Tp);
   }
 }
@@ -104,12 +105,12 @@ export function decals_small_fill(layer, place, lv, set, palette, Tp) {
 // One reduced picture with its corner at (x0, y0) of the 2 Tp px picture, into the layer (cols x rows): only the pixels with both
 // coordinates odd are kept, the grid's corner (the apron skipped) the layer's.
 function pic_lay(layer, pic, x0, y0, cols, rows, Tp) {
-  for (let v = 0; v < pic.h; v++) {
-    const j = ((y0 + v - 1) >> 1) - APRON * Tp;
-    if (((y0 + v) & 1) === 0 || j < 0 || j >= rows) continue;
-    for (let u = 0; u < pic.w; u++) {
-      const i = ((x0 + u - 1) >> 1) - APRON * Tp;
-      if (((x0 + u) & 1) === 1 && pic.px[v * pic.w + u] !== 0 && i >= 0 && i < cols) layer[j * cols + i] = pic.px[v * pic.w + u];
+  for (let row = 0; row < pic.h; row++) {
+    const j = ((y0 + row - 1) >> 1) - APRON * Tp;
+    if (((y0 + row) & 1) === 0 || j < 0 || j >= rows) continue;
+    for (let col = 0; col < pic.w; col++) {
+      const i = ((x0 + col - 1) >> 1) - APRON * Tp;
+      if (((x0 + col) & 1) === 1 && pic.px[row * pic.w + col] !== 0 && i >= 0 && i < cols) layer[j * cols + i] = pic.px[row * pic.w + col];
     }
   }
 }

@@ -13,24 +13,24 @@ export function camera_new() {
 // The rests along one axis: travel T = the place's size minus the view's, view size V. Writes them to out and returns how many.
 function anchors_make(out, travel, view) {
   if (travel <= 0) { out[0] = Math.trunc(travel / 2); return 1; }
-  const n = Math.ceil(travel / (view / 2)) + 1;
-  for (let k = 0; k < n; k++) out[k] = Math.round(k * travel / (n - 1));
-  return n;
+  const count = Math.ceil(travel / (view / 2)) + 1;
+  for (let k = 0; k < count; k++) out[k] = Math.round(k * travel / (count - 1));
+  return count;
 }
 
-function nearest_rest(a, n, centre, view) {
+function nearest_rest(rests, count, centre, view) {
   let best = 0;
-  for (let i = 1; i < n; i++) {
-    if (Math.abs(a[i] + (view >> 1) - centre) < Math.abs(a[best] + (view >> 1) - centre)) best = i;
+  for (let i = 1; i < count; i++) {
+    if (Math.abs(rests[i] + (view >> 1) - centre) < Math.abs(rests[best] + (view >> 1) - centre)) best = i;
   }
   return best;
 }
 
 // The rest index once the explorer's tile [lo, hi) is considered, from rest i: moves one rest at a time until stable.
-function axis_rest(a, n, i, lo, hi, view) {
-  for (let k = 0; k < n; k++) {
-    if (lo - a[i] < CAM_MARGIN && i > 0) { i -= 1; continue; }
-    if (a[i] + view - hi < CAM_MARGIN && i < n - 1) { i += 1; continue; }
+function axis_rest(rests, count, i, lo, hi, view) {
+  for (let k = 0; k < count; k++) {
+    if (lo - rests[i] < CAM_MARGIN && i > 0) { i -= 1; continue; }
+    if (rests[i] + view - hi < CAM_MARGIN && i < count - 1) { i += 1; continue; }
     break;
   }
   return i;

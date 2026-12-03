@@ -9,10 +9,10 @@ import { blit_raw } from './blit.mjs';
 
 // One slab: its picture on the tile it lies on now.
 export function slab_draw(view, hart, cam, x, y, lut) {
-  const s = hart.slab;
-  const bx = (x + APRON) * TILE + s.dx;
-  const by = (y + APRON) * TILE + s.dy;
-  blit_raw(view, bx - cam.x, by - cam.y, s, lut);
+  const slab = hart.slab;
+  const bx = (x + APRON) * TILE + slab.dx;
+  const by = (y + APRON) * TILE + slab.dy;
+  blit_raw(view, bx - cam.x, by - cam.y, slab, lut);
 }
 
 // One 2 x 2 square of the outline with its top-left corner at (x, y) of the picture, where it lies in the view.
@@ -35,11 +35,11 @@ function outline_draw(view, cam, x0, y0) {
 }
 
 // Pod i of the place's list.
-export function pod_draw(view, hart, g, i, cam, lut) {
-  const pl = game_here(g);
+export function pod_draw(view, hart, game, i, cam, lut) {
+  const pl = game_here(game);
   const x0 = (pl.pod.x[i] + APRON) * TILE;
   const y0 = (pl.pod.y[i] + APRON) * TILE;
   if (pl.pod.out[i]) outline_draw(view, cam, x0, y0);
-  const p = hart.pod_one[pl.pod.ground[i]];
-  blit_raw(view, x0 + POD_DX + p.dx - cam.x, y0 + POD_DY + p.dy - cam.y, p, lut);
+  const pod_art = hart.pod_one[pl.pod.ground[i]];
+  blit_raw(view, x0 + POD_DX + pod_art.dx - cam.x, y0 + POD_DY + pod_art.dy - cam.y, pod_art, lut);
 }
