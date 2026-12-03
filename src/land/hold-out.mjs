@@ -4,14 +4,14 @@
 // F, key by key (every list has its count first):
 //   has_ground, ground_x, ground_y   a tile of the ground the finds lie on (the page starts a walk there); grounds the parts there were
 //   nfind: find_x, find_y (IR tiles), find_kind (FIND_*), find_herd (the kind a pod was set by, -1), find_hollow (the moss hollow it
-//     belongs to: an index of the signs, -1), find_what (1: a pearl), find_forced (1: a start's guarantee), find_spot (the plan's spot
-//     whose slot it is, -1)
+//     belongs to: an index of the signs, -1), find_what (1: a pearl), find_forced
+//     (1: a start's guarantee), find_spot (the plan's spot whose slot it is, -1)
 //   nspawn: sp_x, sp_y, sp_w, sp_h (the area), sp_kind (the kind's place in the list of life-k.mjs), sp_count (its creatures in the cell)
 //   nlm (0 or 1): lm_kind (LM_*), lm_name, lm_x, lm_y
-//   nsign: sg_kind (SIGN_*); a moss hollow has sg_x, sg_y, and its finds in sg_nf, sg_f (SIGN_FIND_CAP a sign); a reed line has
-//   sg_pearl (the
-//     find that is the pearl, -1) and the cell's reed banks, which are the input's; tracks have sg_sp (the kind), sg_tx, sg_ty (where
-//     the herd beds down) and sg_p0, sg_pn (their points in path_x, path_y, npath of them)
+//   nsign: sg_kind (SIGN_*); a moss hollow has sg_x, sg_y, and its finds in sg_nf, sg_f (SIGN_FIND_CAP a sign);
+//     a reed line has sg_pearl (the find that is the pearl, -1) and the cell's reed banks, which are the input's;
+//     tracks have sg_sp (the kind), sg_tx, sg_ty (where the herd beds down) and sg_p0, sg_pn (their points in path_x, path_y,
+//     npath of them)
 //   ntrace: tr_kind (TRACE_*), tr_x, tr_y
 //   nstrike: st_x, st_y, st_age (turns since the strike), st_glass (storm glass lies in it)
 import {

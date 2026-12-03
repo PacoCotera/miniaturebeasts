@@ -22,8 +22,8 @@ function mask_of(lands) {
   return m;
 }
 
-// The kinds a biome draws at a kind version, as places of SP_ORDER, padded with -1: what regionKinds reads for a region that is not the
-// home.
+// The kinds a biome draws at a kind version, as places of SP_ORDER, padded
+// with -1: what regionKinds reads for a region that is not the home.
 function biome_rows(RG, version) {
   const rows = [];
   for (const biome of BIOME_WORDS) {

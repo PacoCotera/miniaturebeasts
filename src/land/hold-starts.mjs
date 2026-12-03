@@ -1,12 +1,12 @@
-// The starts of a seed and the strike mark within one cell of each (reference gen7/hold.mjs:51-82: startsOf, hostOf, hostsStrike,
-// isStartCell).
+// The starts of a seed and the strike mark within one cell of each (reference
+// gen7/hold.mjs:51-82: startsOf, hostOf, hostsStrike, isStartCell).
 //   land_starts_new()                the record ST, made once: the starts of the last seed and the cell that hosts each one's mark
 //   land_starts(C, ST)               the starts of the seed C holds (every region's spawn cells, by region then spawn), made once a seed
 //   land_is_start(C, ST, X, Y)       1 when the world cell (X, Y) is a start
 //   land_host(C, ST, i)              the host cell of the start i into ST.host_x, ST.host_y (made when first asked)
 //   land_hosts_strike(C, ST, X, Y)   1 when the cell is the host of the strike mark guaranteed to a start within one cell of it
-//   land_bare(C, X, Y)               the bare tiles (sand, scree, leaf litter, path, raised land) of a cell's own tiles: where strike
-//   marks lie
+//   land_bare(C, X, Y)               the bare tiles (sand, scree, leaf
+//     litter, path, raised land) of a cell's own tiles: where strike marks lie
 // The host of a start: the cell of its 3 x 3 with the most bare ground (the start's own on a tie), found when first asked and kept in the
 // start's own slot. Only a cell the Probe can walk to is named: inside the start's region, reached from the start by steps over open or
 // ramp sides within one cell of it (the walk's own reach, no partner skill).
@@ -90,8 +90,8 @@ function reach_next(ST, G, c, dir, x0, y0) {
   return d;
 }
 
-// The host of the start i, into ST.host_x and ST.host_y: the start's own cell hosts the mark when it has ground enough for one (a mark in
-// the first place, not a search of the next).
+// The host of the start i, into ST.host_x and ST.host_y: the start's own cell hosts the mark
+// when it has ground enough for one (a mark in the first place, not a search of the next).
 export function land_host(C, ST, i) {
   if (ST.host_ok[i] === 1) return;
   const G = C.W.regions[ST.r[i]];

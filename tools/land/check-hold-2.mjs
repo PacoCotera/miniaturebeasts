@@ -8,8 +8,7 @@
 //   life     the kinds of each region, genLife5's creatures and lifeOf's counts for the 25 regions at kind versions 1 and 3
 //   starts   isStartCell for every cell, startsOf, hostOf and the strike mark's host test
 //   hold     holdOf for every land cell of the home region and 40 cells of other regions, and the soft ground's cells, on the
-//   reference's own input and
-//            on the port's, at kind versions 3 and 1
+//            reference's own input and on the port's, at kind versions 3 and 1
 // 3 seeds by default; --all: the 48 seeds, four processes side by side, and the line "hold-2: 48 of 48 seeds equal".
 import { spawn } from 'node:child_process';
 import { ref_root, seeds_of, run_module } from './ref.mjs';

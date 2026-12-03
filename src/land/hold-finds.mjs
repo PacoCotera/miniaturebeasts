@@ -1,17 +1,12 @@
-// The finds of a cell (reference gen7/hold.mjs:178-236, 286-293: the count, the pods by the herds, a moss hollow, a pearl, the rest by
-// the mix of today's templates, a start's guarantees).
+// The finds of a cell (reference gen7/hold.mjs:178-236, 286-293: the count, the pods by the
+// herds, a moss hollow, a pearl, the rest by the mix of today's templates, a start's guarantees).
 //   find_count(S, supply)   how many finds the cell holds: the realm mean FIND_MEAN, 2 to 9, from the cell's fields (how much cover and
-//   wet
-//                           ground and rock it has: supply is the pools' entries) and a hashed spread
+//                           wet ground and rock it has: supply is the pools' entries) and a hashed spread
 //   place_finds(S, F, count)  the finds into F, in the reference's order: the set pieces' find slots take finds from the place's count
-//   and
-//                           from its kind shares, never add (the tiles are kept for them: out of every pool), the herds' pods, the moss
-//                           and
-//                           the pearl are taken as before, then the rest of the count is planned as a list of kinds drawn by today's
-//                           mix; a
-//                           slot takes its kind off that list, or stays bare when the list holds none of it; what is left of the list
-//                           fills
-//                           the rest; a start's cell is given a stone and a pod if it has none
+//                           and from its kind shares, never add (the tiles are kept for them: out of every pool), the herds' pods, the
+//                           moss and the pearl are taken as before, then the rest of the count is planned as a list of kinds drawn by
+//                           today's mix; a slot takes its kind off that list, or stays bare when the list holds none of it; what is left
+//                           of the list fills the rest; a start's cell is given a stone and a pod if it has none
 import { num_round } from './num.mjs';
 import { L_MEADOW, L_POND, L_ROCK, L_WOOD } from './realm-level-k.mjs';
 import { CH_POD, CH_STONE, CH_CHANCE } from './content-k.mjs';
@@ -53,8 +48,8 @@ export function find_count(S, supply) {
   return Math.max(FIND_MIN, Math.min(FIND_MAX, num_round(v), Math.floor(S.ground.tn / FIND_PER_TILES)));
 }
 
-// A kind's weight follows its supply: scarce ground (a sand strip, one bush) gets fewer of its kind than the mix says (the spring's
-// cups are added to dew).
+// A kind's weight follows its supply: scarce ground (a sand strip, one bush)
+// gets fewer of its kind than the mix says (the spring's cups are added to dew).
 function kind_weights(S, wt) {
   for (let k = 0; k < FIND_KINDS; k++) {
     const P = S.pools[k];
@@ -137,8 +132,8 @@ function moss_hollow(S, F, count) {
   if (ng >= MOSS_FINDS) moss_sign(S, F, mx, my, ng);
 }
 
-// The hollow's finds into S.moss_f: two cups (the first and the third of those within reach, or the first twice), then the first pod that
-// is clear of the rest; answers their count.
+// The hollow's finds into S.moss_f: two cups (the first and the third of those within reach,
+// or the first twice), then the first pod that is clear of the rest; answers their count.
 function moss_finds(S, F, mx, my) {
   const nc = box_of(S.pools[FIND_DEW], mx, my, S.cup_x, S.cup_y);
   const nu = box_of(S.pools[FIND_POD], mx, my, S.under_x, S.under_y);

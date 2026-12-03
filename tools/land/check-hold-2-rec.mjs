@@ -1,8 +1,8 @@
 // The port's hold as the reference's record (rewrite-land-hold-2-3): what land_hold left in the record S, with the words the baker writes
-// (the kinds' words, the sides', the landmarks' names), in the shape and key order the reference's holdOf makes, so the two compare
-// whole.
-//   port_hold_record(E, ref)    the record of the cell last held in E.S; ref the reference's modules (its landmarks' prop and slot
-//   tables)
+// (the kinds' words, the sides', the landmarks' names), in the shape
+// and key order the reference's holdOf makes, so the two compare whole.
+//   port_hold_record(E, ref)    the record of the cell last held in E.S;
+//     ref the reference's modules (its landmarks' prop and slot tables)
 import { SIDE_UP, SIDE_DOWN, SIDE_LEFT, SIDE_RIGHT } from '../../src/land/edge.mjs';
 import { LM_WORDS, LM_NAME_WORDS } from '../../src/land/landmarks-k.mjs';
 import { LIFE_KIND_NAMES, LIFE_GROUND_WORDS } from '../../src/land/life-k.mjs';

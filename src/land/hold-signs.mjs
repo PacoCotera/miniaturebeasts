@@ -1,10 +1,8 @@
 // The land's own clues: tracks along a herd's real path to where it beds down (reference gen7/hold.mjs:237-245, section 4.3 of the
 // scheme). The moss hollows and the reed line are made with the finds (hold-finds.mjs: they name finds).
 //   place_tracks(S, F)   for each of the first two herds of the cell, a route over the main ground from the middle of its longest way
-//   in to the
-//                        pod it set (else to where the herd stands), as a sign into F: its kind, the herd's kind, the tile it beds down
-//                        at, and
-//                        every second point of the route and its last (path_x, path_y)
+//                        in to the pod it set (else to where the herd stands), as a sign into F: its kind, the herd's kind, the tile it
+//                        beds down at, and every second point of the route and its last (path_x, path_y)
 // A route needs four cells at least to be a sign. Its cost a step is 1 and a hashed share of 0.4 (a double); the route is the A* of the
 // terrain (streams-route.mjs), on the cell's own tiles, whose index is (y - 1) * CW + x - 1.
 import { CW, CH } from './levels-k.mjs';
