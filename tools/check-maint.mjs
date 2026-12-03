@@ -1,4 +1,6 @@
-// The maintainability row of the gate (docs/maintainability.md, section 2 rows 1, 4 and 5; section 3 for the scores). It reads src/ through tools/src-parse.mjs, the repo's one parser.
+// The maintainability row of the gate (docs/maintainability.md, section 2 rows 1, 4 and 5; section 3 for the scores). It reads src/ and tools/ through tools/src-parse.mjs, the repo's one parser (tools/ is code a maintainer reads too; lead, 12-03).
+// TWO FOLDERS: each folder has its own floor in tools/maint-floor.json ({ src: {...}, tools: {...} }) and its own scores (the layers of src/; tools/ is one layer, `tools`); the output gives each folder's count and the SUM.
+// A file moved between the folders lowers one count and raises the other by the same, so the offender counts are gated on the sum (the two floors added) and an offender that only changed folder is not a new one (tools/folder-floor.mjs).
 // A unit is an outermost function; its code lines are the lines with something on them that is not a comment. Three things are counted:
 //   length: units over 30 code lines (a unit with no branch at all, McCabe 1, is never listed: a record's maker reads as a table);
 //   McCabe: 1, and 1 for each if, loop, case, catch, `?:`, `&&`, `||`, `??`;
@@ -10,12 +12,14 @@
 // the floor keeps each score and, where it is 1, the worst ratio to the line, and the gate fails when a score falls or the ratio at 1 rises.
 // Output: the new offenders first, then one line a layer, then one line of totals. --all lists every offender.
 // --write-floor tightens the floor (fewer offenders, higher scores, a lower ratio at 1) and never loosens it; a refusal says what rose.
+// The one place it creates a floor is a folder the file has no entry for yet: that entry is written from today's counts (tools/ on 12-03); every later write only tightens.
 // The limits of check-sizes (60 lines, McCabe 10 by its text count) are not moved here.
 // usage: node tools/check-maint.mjs [--all] [--write-floor]     exit code 1 when the ratchet fails
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { require_rebased } from './rebased-tree.mjs';
-import { SRC_ROOT, source_files, parse_file, units_of, is_function, child_nodes } from './src-parse.mjs';
+import { FOLDER_ROOTS, source_files, parse_file, units_of, is_function, child_nodes } from './src-parse.mjs';
+import { FOLDERS, total, counts_text, moved_key, fresh_offenders } from './folder-floor.mjs';
 
 const LENGTH_MAX = 30;
 const COGNITIVE_MAX = 15;
@@ -85,7 +89,7 @@ export function unit_measure(fn) {
 }
 
 export const one = (n) => Math.round(n * 10) / 10;
-const layer_of = (rel) => (rel.includes('/') ? rel.split('/')[0] : 'main');
+const layer_of = (folder, rel) => (folder === 'tools' ? 'tools' : rel.includes('/') ? rel.split('/')[0] : 'main');
 
 // The 1 to 5 of a profile: the worst of the three bands over its line; 5 at half the line or less, 4 inside it, 3 up to one and a half times, 2 up to twice, else 1.
 export function score_of(shares, line) {
@@ -99,14 +103,15 @@ export function geometric_mean(scores) {
   return one(Math.exp(scores.reduce((a, s) => a + Math.log(s), 0) / scores.length));
 }
 
-// Every unit of src/ as { file, layer, name, line, lines, params, mccabe, cog }.
-function read_units() {
+// Every unit of one folder as { file, layer, name, line, lines, params, mccabe, cog }, the file relative to the folder.
+function read_units(folder) {
   const out = [];
-  for (const path of source_files()) {
-    const rel = path.slice(SRC_ROOT.length);
+  const root = FOLDER_ROOTS[folder];
+  for (const path of source_files(root)) {
+    const rel = path.slice(root.length);
     for (const u of units_of(parse_file(path))) {
       const m = unit_measure(u.node);
-      out.push({ file: rel, layer: layer_of(rel), name: u.name, line: u.line, lines: u.code_lines, params: u.params, mccabe: m.mccabe, cog: m.cog });
+      out.push({ file: rel, layer: layer_of(folder, rel), name: u.name, line: u.line, lines: u.code_lines, params: u.params, mccabe: m.mccabe, cog: m.cog });
     }
   }
   return out;
@@ -141,11 +146,20 @@ export function held_now(units) {
   return { long_units, cognitive, branchless, layers: layer_scores(units) };
 }
 
-// The floor to write from what is held, keeping the reasons of the cognitive entries already on the old floor.
-function floor_of(held, old) {
-  const reasons = old ? old.cognitive.offenders : {};
+// The reason kept on the old floor for a cognitive offender: its own entry, or the entry of the same name in the other folder (a moved file keeps its reason).
+function reason_of(old, folder, key) {
+  if (old?.[folder]?.cognitive.offenders[key] !== undefined) return old[folder].cognitive.offenders[key];
+  for (const other of FOLDERS) {
+    const entry = Object.entries(old?.[other]?.cognitive.offenders ?? {}).find(([name]) => moved_key(name) === moved_key(key));
+    if (entry) return entry[1];
+  }
+  return '';
+}
+
+// The floor of one folder to write from what it holds, keeping the reasons of the cognitive entries already on the old floor.
+function floor_of(held, old, folder) {
   const cognitive = {};
-  for (const key of [...held.cognitive.keys()].sort()) cognitive[key] = reasons[key] ?? '';
+  for (const key of [...held.cognitive.keys()].sort()) cognitive[key] = reason_of(old, folder, key);
   const scores = {};
   for (const [layer, s] of Object.entries(held.layers)) {
     scores[layer] = { size: s.size, mccabe: s.mccabe };
@@ -159,14 +173,23 @@ function floor_of(held, old) {
   };
 }
 
-// What a floor would have to loosen to take what is held: [] when it only tightens.
+// Each folder's value of one measure, as { src: n, tools: n }.
+const by_folder = (read) => Object.fromEntries(FOLDERS.map((folder) => [folder, read(folder)]));
+const listed = (offenders) => (Array.isArray(offenders) ? offenders : Object.keys(offenders));   // the length list is an array, the cognitive list a map to reasons
+const shown = (folder, key) => (folder === 'tools' ? 'tools/' : '') + key;
+
+// What a floor would have to loosen to take what is held (held: { folder: held_now }): [] when it only tightens.
+// The counts are gated on the sum of the folders; a name is new when it is on no floor list and did not only move; the scores are each folder's own.
 function loosened(held, floor) {
   const out = [];
-  if (held.long_units.size > floor.long_units.count) out.push('units over ' + LENGTH_MAX + ' code lines: ' + floor.long_units.count + ' -> ' + held.long_units.size);
-  if (held.cognitive.size > floor.cognitive.count) out.push('units over cognitive ' + COGNITIVE_MAX + ': ' + floor.cognitive.count + ' -> ' + held.cognitive.size);
-  for (const key of held.long_units.keys()) if (!floor.long_units.offenders.includes(key)) out.push('new unit over ' + LENGTH_MAX + ' code lines: ' + key);
-  for (const key of held.cognitive.keys()) if (!(key in floor.cognitive.offenders)) out.push('new unit over cognitive ' + COGNITIVE_MAX + ': ' + key);
-  for (const [layer, s] of Object.entries(held.layers)) out.push(...score_falls(layer, s, floor.scores[layer]));
+  for (const [list, label, unit] of [['long_units', 'units over ' + LENGTH_MAX + ' code lines', 'new unit over ' + LENGTH_MAX + ' code lines'], ['cognitive', 'units over cognitive ' + COGNITIVE_MAX, 'new unit over cognitive ' + COGNITIVE_MAX]]) {
+    const now = by_folder((folder) => held[folder][list].size);
+    const kept = by_folder((folder) => floor[folder][list].count);
+    if (total(now) > total(kept)) out.push(label + ': ' + total(kept) + ' -> ' + total(now) + ' (' + counts_text(now) + '; floors ' + counts_text(kept) + ')');
+    const fresh = fresh_offenders(by_folder((folder) => held[folder][list]), by_folder((folder) => listed(floor[folder][list].offenders)));
+    for (const folder of FOLDERS) for (const key of fresh[folder]) out.push(unit + ': ' + shown(folder, key));
+  }
+  for (const folder of FOLDERS) for (const [layer, s] of Object.entries(held[folder].layers)) out.push(...score_falls(folder === 'tools' ? 'tools' : layer, s, floor[folder].scores[layer]));
   return out;
 }
 
@@ -182,51 +205,70 @@ function score_falls(layer, s, kept) {
   return out;
 }
 
+
+// What each folder holds now: { folder: held_now(units) } and the units over McCabe 10 of both.
+function read_held() {
+  const held = {};
+  let over_mccabe = 0;
+  for (const folder of FOLDERS) {
+    const units = read_units(folder);
+    held[folder] = held_now(units);
+    over_mccabe += units.filter((u) => u.mccabe > 10).length;
+  }
+  return { held, over_mccabe };
+}
+
+function write_floor(held, floor) {
+  require_rebased(floor_file);
+  const next = by_folder((folder) => floor_of(held[folder], floor, folder));
+  // A folder with no entry yet gets today's counts: the one place a floor is created, so the write cannot loosen it.
+  const kept = by_folder((folder) => floor?.[folder] ?? next[folder]);
+  const rose = loosened(held, kept);
+  if (rose.length > 0) {
+    console.log('REFUSED: the floor never loosens; say why in the report and the lead decides:');
+    for (const r of rose) console.log('  ' + r);
+    process.exit(1);
+  }
+  writeFileSync(floor_file, JSON.stringify(next, null, 1) + '\n');
+  console.log('floor written: ' + floor_file);
+  process.exit(0);
+}
+
+// The lines of the gate's answer: the new offenders and ratchets first, with --all every offender, then a line a layer and the totals with each folder's count and the sum.
+function report(held, over_mccabe, floor, all) {
+  const bad = loosened(held, floor);
+  for (const text of bad) console.log(text.startsWith('new unit') ? 'NEW ' + text.slice(4) : 'RATCHET: ' + text);
+  for (const folder of FOLDERS) {
+    if (all) {
+      for (const [key, lines] of held[folder].long_units) console.log('  unit over ' + LENGTH_MAX + ' code lines: ' + shown(folder, key) + ' (' + lines + ' code lines)');
+      for (const [key, cog] of held[folder].cognitive) console.log('  unit over cognitive ' + COGNITIVE_MAX + ': ' + shown(folder, key) + ' (cognitive ' + cog + (floor[folder].cognitive.offenders[key] ? '; kept: ' + floor[folder].cognitive.offenders[key] : '') + ')');
+    }
+    const cog_by_layer = {};
+    for (const key of held[folder].cognitive.keys()) { const layer = layer_of(folder, key.split(' ')[0]); cog_by_layer[layer] = (cog_by_layer[layer] || 0) + 1; }
+    for (const [layer, s] of Object.entries(held[folder].layers)) {
+      const kept = floor[folder].scores[layer];
+      console.log((folder === 'tools' ? 'tools' : layer) + ': size ' + s.size + ' (floor ' + (kept ? kept.size : '-') + ', worst ' + s.worst_size + ' times the line), McCabe ' + s.mccabe + ' (floor ' + (kept ? kept.mccabe : '-') + ', worst ' + s.worst_mccabe + '), cognitive over ' + COGNITIVE_MAX + ': ' + (cog_by_layer[layer] || 0) + ', ' + s.units + ' units');
+    }
+  }
+  const long_now = by_folder((folder) => held[folder].long_units.size);
+  const long_kept = by_folder((folder) => floor[folder].long_units.count);
+  const cog_now = by_folder((folder) => held[folder].cognitive.size);
+  const cog_kept = by_folder((folder) => floor[folder].cognitive.count);
+  const branchless = total(by_folder((folder) => held[folder].branchless));
+  console.log('maint: units over ' + LENGTH_MAX + ' code lines: ' + counts_text(long_now) + ' listed (floors ' + counts_text(long_kept) + ') and ' + branchless + ' without a branch; units over McCabe 10: ' + over_mccabe + ' (not gated here; check-sizes holds the limit); units over cognitive ' + COGNITIVE_MAX + ': ' + counts_text(cog_now) + ' (floors ' + counts_text(cog_kept) + ') -> ' + (bad.length === 0 ? 'ok' : 'FAILED'));
+  const lower = FOLDERS.some((folder) => held[folder].long_units.size < floor[folder].long_units.count || held[folder].cognitive.size < floor[folder].cognitive.count
+    || Object.entries(held[folder].layers).some(([layer, s]) => floor[folder].scores[layer] && (s.size > floor[folder].scores[layer].size || s.mccabe > floor[folder].scores[layer].mccabe)));
+  if (bad.length === 0 && lower) console.log('tighten the floor with --write-floor in the same commit');
+  return bad.length === 0 ? 0 : 1;
+}
+
 function main() {
   const args = process.argv.slice(2);
-  const units = read_units();
-  const held = held_now(units);
-  const over_mccabe = units.filter((u) => u.mccabe > 10).length;
+  const { held, over_mccabe } = read_held();
   const floor = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
-
-  if (args.includes('--write-floor')) {
-    require_rebased(floor_file);
-    if (floor) {
-      const rose = loosened(held, floor);
-      if (rose.length > 0) {
-        console.log('REFUSED: the floor never loosens; say why in the report and the lead decides:');
-        for (const r of rose) console.log('  ' + r);
-        process.exit(1);
-      }
-    }
-    writeFileSync(floor_file, JSON.stringify(floor_of(held, floor), null, 1) + '\n');
-    console.log('floor written: ' + floor_file);
-    process.exit(0);
-  }
-
-  if (floor === null) { console.log('no tools/maint-floor.json yet (node tools/check-maint.mjs --write-floor)'); process.exit(1); }
-
-  const bad = loosened(held, floor);
-  const fresh_long = [...held.long_units].filter(([key]) => !floor.long_units.offenders.includes(key));
-  const fresh_cog = [...held.cognitive].filter(([key]) => !(key in floor.cognitive.offenders));
-  for (const [key, lines] of fresh_long) console.log('NEW unit over ' + LENGTH_MAX + ' code lines: ' + key + ' (' + lines + ' code lines)');
-  for (const [key, cog] of fresh_cog) console.log('NEW unit over cognitive ' + COGNITIVE_MAX + ': ' + key + ' (cognitive ' + cog + ')');
-  for (const text of bad) if (!text.startsWith('new unit')) console.log('RATCHET: ' + text);
-  if (args.includes('--all')) {
-    for (const [key, lines] of held.long_units) console.log('  unit over ' + LENGTH_MAX + ' code lines: ' + key + ' (' + lines + ' code lines)');
-    for (const [key, cog] of held.cognitive) console.log('  unit over cognitive ' + COGNITIVE_MAX + ': ' + key + ' (cognitive ' + cog + (floor.cognitive.offenders[key] ? '; kept: ' + floor.cognitive.offenders[key] : '') + ')');
-  }
-  const cog_by_layer = {};
-  for (const key of held.cognitive.keys()) { const layer = layer_of(key.split(' ')[0]); cog_by_layer[layer] = (cog_by_layer[layer] || 0) + 1; }
-  for (const [layer, s] of Object.entries(held.layers)) {
-    const kept = floor.scores[layer];
-    console.log(layer + ': size ' + s.size + ' (floor ' + (kept ? kept.size : '-') + ', worst ' + s.worst_size + ' times the line), McCabe ' + s.mccabe + ' (floor ' + (kept ? kept.mccabe : '-') + ', worst ' + s.worst_mccabe + '), cognitive over ' + COGNITIVE_MAX + ': ' + (cog_by_layer[layer] || 0) + ', ' + s.units + ' units');
-  }
-  console.log('maint: units over ' + LENGTH_MAX + ' code lines: ' + held.long_units.size + ' listed (floor ' + floor.long_units.count + ') and ' + held.branchless + ' without a branch; units over McCabe 10: ' + over_mccabe + ' (not gated here; check-sizes holds the limit); units over cognitive ' + COGNITIVE_MAX + ': ' + held.cognitive.size + ' (floor ' + floor.cognitive.count + ') -> ' + (bad.length === 0 ? 'ok' : 'FAILED'));
-  const lower = held.long_units.size < floor.long_units.count || held.cognitive.size < floor.cognitive.count
-    || Object.entries(held.layers).some(([layer, s]) => floor.scores[layer] && (s.size > floor.scores[layer].size || s.mccabe > floor.scores[layer].mccabe));
-  if (bad.length === 0 && lower) console.log('tighten the floor with --write-floor in the same commit');
-  process.exit(bad.length === 0 ? 0 : 1);
+  if (args.includes('--write-floor')) write_floor(held, floor);
+  if (floor === null || FOLDERS.some((folder) => !floor[folder])) { console.log('tools/maint-floor.json has no entry for every folder (' + FOLDERS.join(', ') + ') yet (node tools/check-maint.mjs --write-floor)'); process.exit(1); }
+  process.exit(report(held, over_mccabe, floor, args.includes('--all')));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

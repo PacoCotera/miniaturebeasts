@@ -1,12 +1,15 @@
 // The one parse of the game's source: every check that needs the shape of the code (functions, their lines and parameters, the names bound) reads it here, so the repo has one parser.
 // The parser is acorn 8.15.0 (MIT), vendored as one file in vendor/acorn/ with its LICENSE and package.json (the version); no npm, no download.
-// It holds the walk of src/ (the files, tests and the generated lvgl/dist and lvgl/gen left out), a file's parse, its outermost functions as units (name, first line, code lines, parameters) and the names it binds. It scores nothing.
+// It holds the walk of src/ and tools/ (the files, tests and the generated lvgl/dist and lvgl/gen left out), a file's parse, its outermost functions as units (name, first line, code lines, parameters) and the names it binds. It scores nothing.
 // A unit is an outermost function; a function inside another belongs to the unit that holds it, as the SIG model folds a lambda into its method.
 // A code line is a line with something on it that is not a comment.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import * as acorn from '../vendor/acorn/acorn.mjs';
 
 export const SRC_ROOT = new URL('../src/', import.meta.url).pathname;
+export const TOOLS_ROOT = new URL('../tools/', import.meta.url).pathname;
+// The folders the size and maintainability checks count, each with its own floor: tools/ is code a maintainer reads too (lead, 12-03). vendor/ is not ours and stays out.
+export const FOLDER_ROOTS = { src: SRC_ROOT, tools: TOOLS_ROOT };
 
 // The paths of the game's own .mjs files under `dir` (ending in /), sorted; a test file is `*.test.mjs` or store/save/test.mjs.
 export function source_files(dir = SRC_ROOT) {
