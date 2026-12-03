@@ -9,6 +9,9 @@ import { game_new, game_here, game_cell_lift } from '../state/game.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { level_make } from '../store/level.mjs';
 import { level_mark_add } from '../state/level.mjs';
+import { status_new, status_fill } from './status.mjs';
+import { lines_middle } from '../ui/lines.mjs';
+import { DIR_UP } from '../data/walk.mjs';
 
 // A meadow (tier 1: a mark pays 2) with two baked marks: slot 0 at (3, 3) aged 4 turns at turn 0, slot 1 at (6, 3) aged 13 (faded). He stands in cell 5 at (3, 5), the world turn is 3.
 function field(ground) {
@@ -116,3 +119,15 @@ test('a fresh mark carries the turn the place kept', () => {
   assert.equal(marks_check(g, lv, s), CHECK_NONE);
 });
 
+
+test('a mark in front gives the status the Data a read adds, and the bottom line leads with it', () => {
+  const { g, lv } = field();
+  g.y = 4;
+  g.facing = DIR_UP;
+  const st = status_new();
+  status_fill(st, g, lv);
+  assert.equal(st.check, CHECK_READ_MARK);
+  assert.equal(st.check_a, 2);
+  const forms = lines_middle(st, 'meadow');
+  assert.deepEqual(forms.slice(0, 2), ['strike mark · +2 Data', '+2 Data']);
+});

@@ -8,10 +8,11 @@ import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
+import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
@@ -71,6 +72,10 @@ export function status_fill(out, g, lv, w = null) {
   out.dark = strike_dark(g.strike);
   out.check = finds_action(g, lv, w);
   out.check_a = idle_way(out.check);
+  if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
+    front_find(g, lv, faced);
+    out.check_a = marks_check_a(g, lv, faced.slot);
+  }
   out.front = finds_front(g, lv);
   left_fill(g, lv, scan);
   out.left = scan.bar_n;

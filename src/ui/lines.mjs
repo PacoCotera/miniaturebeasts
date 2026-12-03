@@ -6,11 +6,12 @@ import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
 import { lines_map_edge } from './lines-map.mjs';
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
-import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK } from '../data/codes.mjs';
+import { GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, CHECK_TURN, CHECK_WAY_BACK, CHECK_READ_MARK } from '../data/codes.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
+import { pieces_mark_ctx } from './pieces-lines.mjs';
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
@@ -56,6 +57,7 @@ function middle_forms(st, land) {
   if (st.edge) return [lines_map_edge(st)];
   const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
+  if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));   // a strike mark in front says what the read adds, before the place (the reference's act ctx)
   return lines_wild_forms(st, forms);   // a named Loika in sight leads the line, without the place
 }
 

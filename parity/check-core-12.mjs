@@ -99,8 +99,12 @@ function mine() {
     cargo: [g.hold.mat[MAT_E], g.hold.mat[MAT_D], g.hold.mat[MAT_S]], bare, revCells: cells(g.rev), been: cells(g.been), pods, held: g.hold.pod_n, fr };
 }
 
-// the reference's middle leads with the day ("dawn · night in 544 · meadow · ..."): the day part is step 2's and compared from the place's word on
-function strip_day(mid, land) { const at = mid.indexOf(land); return at < 0 ? mid : mid.slice(at); }
+// the reference's middle leads with the day ("dawn · night in 544 · meadow · ..."): the day part is step 2's and compared from the place's word on. A middle with no place word (a strike mark's
+// "morning · night in 441 · strike mark · +2 Data") has only the day's two parts cut off.
+function strip_day(mid, land) {
+  const at = mid.indexOf(land);
+  return at < 0 ? mid.replace(/^[a-z]+ · [a-z]+ in \d+ · /, '') : mid.slice(at);
+}
 
 function compare(at, s, base, key) {
   const m = mine();
