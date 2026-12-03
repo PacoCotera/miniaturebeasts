@@ -7,7 +7,7 @@ import { dock_seat, dock_lift } from './dock.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from './edge.mjs';
 import { map_in_range } from './map.mjs';
-import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase } from '../state/game.mjs';
+import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { status_new } from './status.mjs';
@@ -80,6 +80,24 @@ test('the game starts on the start map, its cursor on a place the game holds; th
   // the map shows the square of one round the start (cells 4 to 6 of its row, and the rows below)
   assert.equal(g.rev[4] + g.rev[5] + g.rev[6] + g.rev[MAP_W + 4] + g.rev[MAP_W + 5] + g.rev[MAP_W + 6], 6);
   assert.equal(g.rev[3], 0);
+});
+
+test('the Calls made in a place are the expedition\'s: a second set-out starts every place at none (the reference\'s callsAt lives on S.exp)', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  g.cell = 5;
+  game_set_cell(g, 5, 5);
+  game_count_call(g);
+  game_count_call(g);
+  assert.equal(g.place[5].calls, 2);
+  g.place[MAP_CELLS - 1].calls = 3;   // the last place of the map too
+  g.phase = PHASE_START;
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.place[5].calls, 0);
+  assert.equal(g.place[6].calls, 0);
+  assert.equal(g.place[MAP_CELLS - 1].calls, 0);
 });
 
 test('a start whose place the game does not hold says so and stays on the start map', () => {

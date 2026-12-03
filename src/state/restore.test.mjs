@@ -26,6 +26,7 @@ import { MAT_D } from '../data/hold.mjs';
 import { restore_write } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 import { expedition_press } from '../rules/expedition.mjs';
+import { idle_lead } from '../rules/idle-lead.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { once_has, once_spend } from './once.mjs';
 import { ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET } from '../data/once.mjs';
@@ -54,7 +55,6 @@ function snapshot(g, w) {
   out.report = plain(g.report);
   out.once = plain(g.once);
   out.places = Array.from({ length: w.n }, (_, k) => plain(g.place[w.cell[k]]));   // each place the game holds, by its cell: what the save is meant to hold of it
-  for (const p of out.places) delete p.calls;   // the Calls made in a place (the lead of the check button, rules/idle-lead.mjs) are not saved yet: the reference saves them (callsAt); see docs/differences.md
   return out;
 }
 
@@ -89,6 +89,21 @@ test('a new game played and read back is the same game after every press', () =>
     rec = back.rec;
   });
   assert.equal(g.phase, PHASE_PLACE);
+});
+
+test('the Calls made in a place are saved: after a reload the lead of the check button says what it said (rules/idle-lead.mjs)', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  for (const k of [ACT_CONFIRM, ACT_CONFIRM, ACT_UP, ACT_UP, ACT_CALL]) expedition_press(g, w, k);
+  assert.equal(g.place[g.cell].calls, 1);
+  const lead = idle_lead(g, w, w.lv[g.slot]);
+  assert.notEqual(lead, 0, 'the control: this Call leaves a lead to say');
+  const back = through_bytes(rec, g, w);
+  assert.equal(back.g.place[back.g.cell].calls, 1);
+  assert.equal(idle_lead(back.g, w, w.lv[back.g.slot]), lead);
 });
 
 test('the written record keeps what the page does not model, as it was read', () => {

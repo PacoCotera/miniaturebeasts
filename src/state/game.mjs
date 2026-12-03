@@ -321,6 +321,11 @@ export function game_exp_in_clear(g) {
   for (let i = 0; i < MAP_CELLS; i++) g.place[i].exp_in = 0;
 }
 
+// A set-out starts the Calls over: the reference keeps them on the expedition (callsAt on S.exp, made new by startExpedition).
+export function game_calls_clear(g) {
+  for (let i = 0; i < MAP_CELLS; i++) g.place[i].calls = 0;
+}
+
 // The places of the last expedition are the places of this one, taken when a night passes and when the expedition ends.
 export function game_last_in_take(g) {
   for (let i = 0; i < MAP_CELLS; i++) g.place[i].last_in = g.place[i].exp_in;
