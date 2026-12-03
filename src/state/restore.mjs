@@ -247,7 +247,7 @@ export function restore_load(rec, g, w) {
   return load_screen(rec, g, w, phase_of(rec));
 }
 
-// The spec of the creature the record lists at t: what it is and does, and the fields of any kind (record-others.mjs).
+// The spec of the creature the record lists at t.
 function token_fill(rec, t) {
   TOKEN.bold = rec.lc_bold[t];
   TOKEN.ready = rec.lc_ready[t];
