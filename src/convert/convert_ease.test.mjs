@@ -7,6 +7,8 @@ import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from './fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { EASE_WATCH, GONE_NONE, GONE_NIGHT_AT } from '../data/ease.mjs';
+import { PART_FROM } from '../data/day.mjs';
+import { WORD_PARTS } from '../data/words.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 function converted(edit) {
@@ -28,6 +30,29 @@ test('a creature\'s ease, quiet count and stay count are carried; the rows are n
   assert.deepEqual([rec.lc_ease[0], rec.lc_quiet[0], rec.lc_crowd[0]], [EASE_WATCH, 1, 4]);
   assert.deepEqual([rec.lc_ease[1], rec.lc_quiet[1], rec.lc_crowd[1]], [0, 0, 0]);
   for (const f of ['exp.live{}.cr[].ease', 'exp.live{}.cr[].quiet', 'exp.live{}.cr[].crowd']) assert.equal(row(r, f), undefined, f);
+});
+
+// The save's clock decides which part of day it is: a day's bolt made in part p stands from the light spent where p starts (PART_FROM[p]) and not one unit before.
+test('a day\'s bolt stands exactly from the light its part of day starts at', () => {
+  for (let p = 1; p < PART_FROM.length; p++) {
+    for (const [spent, key] of [[PART_FROM[p], p], [PART_FROM[p] - 1, GONE_NONE]]) {
+      const r = converted((old) => {
+        old.day.spent = spent;
+        cr(old, [{ id: 5, sp: 0, x: 3, y: 4, st: 'flee', ease: 3, gone: { t: null, night: null, part: WORD_PARTS[p] } }]);
+      });
+      assert.equal(r.record.lc_gone_key[0], key, 'spent ' + spent + ', bolt made in ' + WORD_PARTS[p]);
+    }
+  }
+});
+
+test('her quiet count is kept up to 255; a save with no lead keeps lead_id at -1', () => {
+  const r = converted((old) => {
+    old.lead = null;
+    cr(old, [{ id: 5, sp: 0, x: 3, y: 4, st: 'alert', ease: 1, quiet: 40, crowd: 300 }]);
+  });
+  assert.equal(r.record.lc_quiet[0], 40);
+  assert.equal(r.record.lc_crowd[0], 255);
+  assert.equal(r.record.lead_id, -1);
 });
 
 test('a bolt that stands keeps its end: a day\'s bolt its part of day and its far count, a night\'s the night the save is at; one that has ended is no bolt and her ease 3 is 0', () => {

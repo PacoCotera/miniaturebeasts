@@ -150,6 +150,34 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   assert.deepEqual([back.g.night.sleep[91], back.g.night.sleep_got[94]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
 });
 
+// The one played game leaves these at 0 (review round 1: C-holes R2, R4, W2, W5, W6): each gets a distinct non-zero value so a field read or written from its neighbour, or not at all, shows.
+test('the fields a played game leaves at 0 read back with their own values: a day above 0, the fruit told, a held note\'s a and b, the Bay crate\'s three supplies', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  expedition_press(g, w, ACT_CONFIRM);
+  g.days = 3;
+  g.told_fruit = 1;
+  g.held_n = 1;
+  g.held_kind[0] = 2;
+  g.held_a[0] = 7;
+  g.held_b[0] = 11;
+  g.held_pri[0] = 5;
+  g.held_age[0] = 4;
+  bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3, evl_new());
+  g.bay.mat[0] = 4;
+  g.bay.mat[1] = 5;
+  g.bay.mat[2] = 6;
+  const back = through_bytes(rec, g, w);
+  assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
+  assert.deepEqual([back.g.days, back.g.told_fruit], [3, 1]);
+  assert.deepEqual([back.g.held_a[0], back.g.held_b[0], back.g.held_age[0]], [7, 11, 4]);
+  assert.deepEqual([back.g.bay.mat[0], back.g.bay.mat[1], back.g.bay.mat[2]], [4, 5, 6]);
+});
+
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {
   const w = made(1);
   const g = game_new();
