@@ -19,6 +19,7 @@ import { SRC_ROOT, source_files, parse_file, units_of, is_function, child_nodes 
 const LENGTH_MAX = 30;
 const COGNITIVE_MAX = 15;
 const MIN_UNITS = 20;                  // a layer of fewer units is not scored: the function measures say nothing of it
+// The six percentages are the architect's reading of SIG's 4-star lines, unconfirmed; SIG recalibrates yearly. They move only the score, not the gate (the gate is the floors).
 const LINE = {                         // the 4-star lines: % of the code inside units allowed past each cut-off
   size: [43.7, 22.3, 6.9],             // units over 15, 30, 60 code lines
   mccabe: [25.2, 10.0, 1.5],           // units over McCabe 5, 10, 25
@@ -76,11 +77,11 @@ export function unit_measure(fn) {
   return m;
 }
 
-const one = (n) => Math.round(n * 10) / 10;
+export const one = (n) => Math.round(n * 10) / 10;
 const layer_of = (rel) => (rel.includes('/') ? rel.split('/')[0] : 'main');
 
 // The 1 to 5 of a profile: the worst of the three bands over its line; 5 at half the line or less, 4 inside it, 3 up to one and a half times, 2 up to twice, else 1.
-function score_of(shares, line) {
+export function score_of(shares, line) {
   const worst = Math.max(...shares.map((s, n) => s / line[n]));
   const score = worst <= 0.5 ? 5 : worst <= 1 ? 4 : worst <= 1.5 ? 3 : worst <= 2 ? 2 : 1;
   return { score, worst: one(worst) };

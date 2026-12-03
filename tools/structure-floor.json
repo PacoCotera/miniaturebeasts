@@ -1,0 +1,45 @@
+{
+ "fan_in_over_50": [
+  "data/codes.mjs",
+  "data/expedition.mjs",
+  "data/hold.mjs",
+  "data/walk.mjs",
+  "land/levels-k.mjs",
+  "land/realm-k.mjs",
+  "state/game.mjs"
+ ],
+ "scores": {
+  "convert": {
+   "fan_in": 5
+  },
+  "data": {
+   "fan_in": 1,
+   "worst_fan_in": 2.4
+  },
+  "land": {
+   "fan_in": 5
+  },
+  "main": {
+   "fan_in": 5
+  },
+  "platform": {
+   "fan_in": 4
+  },
+  "render": {
+   "fan_in": 5
+  },
+  "rules": {
+   "fan_in": 5
+  },
+  "state": {
+   "fan_in": 2
+  },
+  "store": {
+   "fan_in": 5
+  },
+  "ui": {
+   "fan_in": 4
+  }
+ },
+ "duplicated_lines": 136
+}

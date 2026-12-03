@@ -50,6 +50,8 @@ Where the thresholds come from. The cut-offs (15, 30, 60 lines; McCabe 5, 10, 25
 
 A **unit** is an outermost function. A **code line** has something on it that is not a comment. Shares are percentages of the code lines inside functions. Layers too small to say anything about (`input` 11 functions, `sound` 8, `lvgl` 6, and `data`, which is tables) are in the totals and are gated, but not listed where they are zero.
 
+The six SIG percentages (43.7, 22.3 and 6.9 for size; 25.2, 10.0 and 1.5 for McCabe) and the three of the fan-in row (21.6, 13.8, 6.6) are the architect's reading of SIG's 4-star lines, unconfirmed; SIG recalibrates yearly. They move only the score, not the gate (the gate is the floors).
+
 How a row gates, in one sentence each kind:
 - **Hard**: the count is zero and stays zero.
 - **Floor**: today's count is kept in a floor file; the gate fails above it or on an offender not on the kept list; a job that removes one lowers the floor in its commit; nothing raises it but the lead.

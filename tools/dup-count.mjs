@@ -1,11 +1,9 @@
 // Counts duplicated lines: a line is duplicated when it sits in a run of at least MIN consecutive non-trivial lines (trimmed, over 3 characters) that occurs again elsewhere (another place or file).
+// dup_count(dir) is what tools/check-structure.mjs reads: { lines, blocks, pairs } with each pair as "file:line = file:line".
 // usage: node tools/dup-count.mjs <dir> [min=6]   prints "<lines> duplicated lines in <blocks> blocks" and, with --list, each pair.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-
-const dir = process.argv[2];
-const MIN = Number(process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 6);
-const list = process.argv.includes('--list');
+import { pathToFileURL } from 'node:url';
 
 function walk(d, out) {
   for (const f of readdirSync(d)) {
@@ -17,29 +15,37 @@ function walk(d, out) {
   return out;
 }
 
-const files = walk(dir, []);
-const lines = [];   // { file, no, text }
-for (const f of files) {
-  const src = readFileSync(f, 'utf8').split('\n');
-  src.forEach((t, i) => lines.push({ file: f, no: i + 1, text: t.trim() }));
-  lines.push({ file: f, no: 0, text: '\u0000' + f });   // a break between files
-}
 const keep = (l) => l.text.length > 3;
-const seen = new Map();
-const dup = new Set();
-let blocks = 0;
-for (let i = 0; i + MIN <= lines.length; i++) {
-  let ok = true;
-  for (let k = 0; k < MIN; k++) if (!keep(lines[i + k]) || lines[i + k].no === 0) { ok = false; break; }
-  if (!ok) continue;
-  const key = lines.slice(i, i + MIN).map((l) => l.text).join('\n');
-  if (seen.has(key)) {
+
+export function dup_count(dir, min = 6) {
+  const lines = [];   // { file, no, text }
+  for (const f of walk(dir, [])) {
+    readFileSync(f, 'utf8').split('\n').forEach((t, i) => lines.push({ file: f, no: i + 1, text: t.trim() }));
+    lines.push({ file: f, no: 0, text: '\u0000' + f });   // a break between files
+  }
+  const seen = new Map();
+  const dup = new Set();
+  const pairs = [];
+  for (let i = 0; i + min <= lines.length; i++) {
+    let ok = true;
+    for (let k = 0; k < min; k++) if (!keep(lines[i + k]) || lines[i + k].no === 0) { ok = false; break; }
+    if (!ok) continue;
+    const key = lines.slice(i, i + min).map((l) => l.text).join('\n');
+    if (!seen.has(key)) { seen.set(key, i); continue; }
     const j = seen.get(key);
-    if (j !== i) {
-      blocks++;
-      if (list) console.log(`${lines[j].file}:${lines[j].no} = ${lines[i].file}:${lines[i].no}`);
-      for (let k = 0; k < MIN; k++) { dup.add(j + k); dup.add(i + k); }
-    }
-  } else seen.set(key, i);
+    if (j === i) continue;
+    pairs.push(`${lines[j].file}:${lines[j].no} = ${lines[i].file}:${lines[i].no}`);
+    for (let k = 0; k < min; k++) { dup.add(j + k); dup.add(i + k); }
+  }
+  return { lines: dup.size, blocks: pairs.length, pairs };
 }
-console.log(`${dup.size} duplicated lines (${blocks} window matches, min run ${MIN}) in ${dir}`);
+
+function main() {
+  const dir = process.argv[2];
+  const min = Number(process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 6);
+  const found = dup_count(dir, min);
+  if (process.argv.includes('--list')) for (const p of found.pairs) console.log(p);
+  console.log(`${found.lines} duplicated lines (${found.blocks} window matches, min run ${min}) in ${dir}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -3,6 +3,7 @@
 // usage: node tools/check-imports.mjs      prints the offenders and the counts; exit code 1 when there are any
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = new URL('../src/', import.meta.url).pathname;
 const ALL = ['data', 'state', 'rules', 'store', 'convert', 'lvgl', 'render', 'ui', 'input', 'sound', 'platform', 'land', 'main'];
@@ -37,28 +38,36 @@ function layer_of(path) {
   return rel.split('/')[0];
 }
 
-let bad = 0;
-let seen = 0;
-const count = {};
-for (const path of files(root, [])) {
-  const from = layer_of(path);
-  if (!(from in MAY)) { console.log(`${relative(root, path)}: a folder the layer table does not name (${from})`); bad += 1; continue; }
-  // The whole text is read, so an import written over several lines is one statement; no quote or ; may stand between the keyword and from.
-  const text = readFileSync(path, 'utf8');
+// The relative imports and re-exports of a source text as [{ spec, index }]. The whole text is read, so an import written over several lines is one statement; no quote or ; may stand between the keyword and from.
+// tools/check-structure.mjs builds its graph with this reading.
+export function imports_of(text) {
   const found = text.matchAll(/^(?:import|export)\s[^;'"]*?\bfrom\s+'(\.[^']*)'|^import\s+'(\.[^']*)'/gm);
-  for (const m of found) {
-    const spec = m[1] || m[2];
-    const line = text.slice(0, m.index).split('\n').length;
-    seen += 1;
-    const target = resolve(dirname(path), spec);
-    const to = layer_of(target);
-    if (from === 'land' && LAND_FILES.includes(relative(root, target))) continue;
-    if (to === from || MAY[from].includes(to) || (EXCEPT[relative(root, path)] || []).includes(to)) continue;
-    bad += 1;
-    count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
-    console.log(`${relative(root, path)}:${line}: ${from} imports ${to} (${spec})`);
-  }
+  return [...found].map((m) => ({ spec: m[1] || m[2], index: m.index }));
 }
-for (const k of Object.keys(count).sort()) console.log(`${k}: ${count[k]}`);
-console.log(`${seen} imports read, ${bad} not allowed`);
-process.exit(bad ? 1 : 0);
+
+function main() {
+  let bad = 0;
+  let seen = 0;
+  const count = {};
+  for (const path of files(root, [])) {
+    const from = layer_of(path);
+    if (!(from in MAY)) { console.log(`${relative(root, path)}: a folder the layer table does not name (${from})`); bad += 1; continue; }
+    const text = readFileSync(path, 'utf8');
+    for (const { spec, index } of imports_of(text)) {
+      const line = text.slice(0, index).split('\n').length;
+      seen += 1;
+      const target = resolve(dirname(path), spec);
+      const to = layer_of(target);
+      if (from === 'land' && LAND_FILES.includes(relative(root, target))) continue;
+      if (to === from || MAY[from].includes(to) || (EXCEPT[relative(root, path)] || []).includes(to)) continue;
+      bad += 1;
+      count[from + ' -> ' + to] = (count[from + ' -> ' + to] || 0) + 1;
+      console.log(`${relative(root, path)}:${line}: ${from} imports ${to} (${spec})`);
+    }
+  }
+  for (const k of Object.keys(count).sort()) console.log(`${k}: ${count[k]}`);
+  console.log(`${seen} imports read, ${bad} not allowed`);
+  process.exit(bad ? 1 : 0);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
