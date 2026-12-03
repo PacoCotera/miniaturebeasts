@@ -16,6 +16,7 @@ export function book_new() {
     land: new Uint8Array(BOOK_MAX),          // writer: book_add. The place's land (its word is WORD_LAND_NAME[land]), as it was where the row was written
     from: new Uint8Array(BOOK_MAX),          // writer: book_add. FROM_*
     who: new Int16Array(BOOK_MAX),           // writer: book_add. The wild one's realm id, -1 for none
+    when: new Uint8Array(BOOK_MAX),          // writer: book_add (0), book_when_put. A prints row's time: the part she was there + 1, +6 for yesterday's; 0 for any other row
   };
 }
 
@@ -26,7 +27,7 @@ function book_drop(b, i) {
 
 function book_copy(b, to, from) {
   b.kind[to] = b.kind[from]; b.day[to] = b.day[from]; b.turn[to] = b.turn[from]; b.part[to] = b.part[from];
-  b.land[to] = b.land[from]; b.from[to] = b.from[from]; b.who[to] = b.who[from];
+  b.land[to] = b.land[from]; b.from[to] = b.from[from]; b.who[to] = b.who[from]; b.when[to] = b.when[from];
 }
 
 // A row at the end. Rows more than BOOK_DAYS - 1 days older than `day` are dropped, and the oldest goes when the arrays are full.
@@ -34,7 +35,12 @@ export function book_add(b, kind, day, turn, part, land, from, who) {
   for (let i = b.n - 1; i >= 0; i--) if (b.day[i] < day - (BOOK_DAYS - 1)) book_drop(b, i);
   if (b.n >= BOOK_MAX) book_drop(b, 0);
   const n = b.n;
-  b.kind[n] = kind; b.day[n] = day; b.turn[n] = turn; b.part[n] = part; b.land[n] = land; b.from[n] = from; b.who[n] = who;
+  b.kind[n] = kind; b.day[n] = day; b.turn[n] = turn; b.part[n] = part; b.land[n] = land; b.from[n] = from; b.who[n] = who; b.when[n] = 0;
   b.n += 1;
+}
+
+// The row just added is a prints row: it says when she was at the haunt (rules/book.mjs).
+export function book_when_put(b, when) {
+  b.when[b.n - 1] = when;
 }
 

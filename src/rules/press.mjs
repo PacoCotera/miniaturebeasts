@@ -13,7 +13,7 @@ import { day_night_close } from './day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { cups_fog } from './cups.mjs';
 import { stones_act } from './stones.mjs';
-import { night_sleep_clear } from '../state/night.mjs';
+import { night_sleep_clear, night_read_clear } from '../state/night.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 import { day_part } from '../state/read-day.mjs';
 
@@ -70,9 +70,12 @@ function act_turn(g, lv, night, w, part_before) {
     creatures_tick(g, lv, night, STEP);
     if (w !== null) feed_name_sight(g, w.realm);   // a Loika in sight after her step is named
   }
-  // the day's sleep record is the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does
-  // not start again in the night that ends
-  if (night) night_sleep_clear(g.night);
+  // the day's records are the old day's while the creatures turn (the reference replaces S.day after patchTick): a Loika who slept does
+  // not start again in the night that ends, and her prints are read again
+  if (night) {
+    night_sleep_clear(g.night);
+    night_read_clear(g.night);
+  }
   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
   stones_act(g, lv);
   strike_draw_place(g, lv);

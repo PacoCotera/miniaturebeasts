@@ -1,10 +1,15 @@
-// The one version step of the rewrite's own save: a record of format 2 (before the crate whole) brought to format 3 (the crate whole). Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
-// nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what this step does is give the
+// The one version step of the rewrite's own save: a record of format 2 (before the crate whole) brought to format 3 (the crate whole).
+// Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
+// nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's
+// start value (the reader has filled them), so what this step does is give the
 // pods and samples that exist their identity:
-//  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up (it needs the seed's names);
-//  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground (`b<n>`), counted from next_id;
+//  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up
+// (it needs the seed's names);
+//  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground
+// (`b<n>`), counted from next_id;
 //  - a crate's world turn was not kept: it is the record's turn;
-//  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle), which is where the hash lives, as the reference does for a crate sealed without one.
+//  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle),
+// which is where the hash lives, as the reference does for a crate sealed without one.
 // Pure: it changes the record it is given and reads no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA } from '../../data/night.mjs';
@@ -69,13 +74,16 @@ function migrate_2_to_3(rec) {
   rec.format = 3;
 }
 
-// Format 3 to 4 (the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled it): not seated, no dock taken, the mibis' growing times and
-// arrival times unknown, no refusal kept, no trip waiting. The Probe's tier, Shield and numbers, the mibis' ids, kinds, births, bonds and names, the carried set and the kinds known were in format 3 already.
+// Format 3 to 4 (the dock): a record of format 3 never docked. Everything the dock keeps is at its start value in it (the reader has filled
+// it): not seated, no dock taken, the mibis' growing times and
+// arrival times unknown, no refusal kept, no trip waiting. The Probe's tier, Shield and numbers, the mibis' ids, kinds, births, bonds and
+// names, the carried set and the kinds known were in format 3 already.
 function migrate_3_to_4(rec) {
   rec.format = 4;
 }
 
-// Format 4 to 5: a pod keeps the part of day and the place's ground word it was taken in. A record of format 4 kept neither: the part stays GOT_NONE (the reader has filled it) and the place's ground is the one
+// Format 4 to 5: a pod keeps the part of day and the place's ground word it was taken in. A record of format 4 kept neither: the part stays
+// GOT_NONE (the reader has filled it) and the place's ground is the one
 // the pod's shell came from (the case's own line says the same), so the adapter has a word to give for it.
 function migrate_4_to_5(rec) {
   for (let i = 0; i < rec.hold_pod_n; i++) rec.hold_pod_land[i] = rec.hold_pod_ground[i];
@@ -85,29 +93,35 @@ function migrate_4_to_5(rec) {
   rec.format = 5;
 }
 
-// Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A record of format 5 kept none of them: the reader has filled them with the
-// start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes but the version.
+// Format 5 to 6: a place's creatures keep their state, timer, hiding, facing and bolt, and a place is kept as made from a save's list. A
+// record of format 5 kept none of them: the reader has filled them with the
+// start values (idle, timer 0, not hiding, not gone, no place made from a list), which is what a game of format 5 had, so nothing changes
+// but the version.
 function migrate_5_to_6(rec) {
   rec.format = 6;
 }
 
-// Format 6 to 7 (the weather): a record of format 6 kept no band, bank, marked cell or anchor (the reader has filled them at their start values: none, none, none, -1), so nothing changes but the version.
+// Format 6 to 7 (the weather): a record of format 6 kept no band, bank, marked cell or anchor (the reader has filled them at their start
+// values: none, none, none, -1), so nothing changes but the version.
 function migrate_6_to_7(rec) {
   rec.format = 7;
 }
 
-// Format 7 to 8 (fruit on the ground): a record of format 7 kept no next fruit id for a place (the reader has filled them with 0), so the place goes on after its largest fruit id (state/restore-fruit.mjs): nothing changes but the version.
+// Format 7 to 8 (fruit on the ground): a record of format 7 kept no next fruit id for a place (the reader has filled them with 0), so the
+// place goes on after its largest fruit id (state/restore-fruit.mjs): nothing changes but the version.
 function migrate_7_to_8(rec) {
   rec.format = 8;
 }
 
-// Format 8 to 9 (the stone family's ground): a record of format 8 kept no state of a stone, a cup or a strike mark, no fresh mark, no tuft and no warm stone (the reader has filled them with none), which is what a
+// Format 8 to 9 (the stone family's ground): a record of format 8 kept no state of a stone, a cup or a strike mark, no fresh mark, no tuft
+// and no warm stone (the reader has filled them with none), which is what a
 // game of format 8 had, so nothing changes but the version.
 function migrate_8_to_9(rec) {
   rec.format = 9;
 }
 
-// Format 9 to 10 (buried pods): a record of format 9 kept no hidden or buried pod; the pods a returned mibi left (`r` ids) were buried in the reference, so they are buried again, in sight as they lay (never
+// Format 9 to 10 (buried pods): a record of format 9 kept no hidden or buried pod; the pods a returned mibi left (`r` ids) were buried in
+// the reference, so they are buried again, in sight as they lay (never
 // hidden: the Call that finds them may already have been made).
 function migrate_9_to_10(rec) {
   for (let cell = 0; cell < MAP_CELLS; cell++) {
@@ -120,7 +134,8 @@ function migrate_9_to_10(rec) {
   rec.format = 10;
 }
 
-// Format 10 to 11 (the turn's order of marked cells): a record of format 10 kept no list of the cells the day kept apart from the expedition's (the reader has filled it with none), so its marked cells are
+// Format 10 to 11 (the turn's order of marked cells): a record of format 10 kept no list of the cells the day kept apart from the
+// expedition's (the reader has filled it with none), so its marked cells are
 // visited in rising cell order at the next turn, as the reference does when nothing was kept. Nothing changes but the version.
 function migrate_10_to_11(rec) {
   rec.format = 11;
@@ -184,7 +199,8 @@ function migrate_16_to_17(rec) {
 }
 
 // Format 17 to 18 (a creature's kind, sixteen to a place): a place held 12 creatures, creature k of cell c at c * 12 + k (its four
-// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room the move
+// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room the
+// move
 // leaves has the record's start values, and each creature kept is kind 0, which is what every one of them was (the rewrite knew the
 // Loika alone).
 const CR_PLACE_OLD = 12;
@@ -204,6 +220,12 @@ function migrate_17_to_18(rec) {
     }
   }
   rec.format = 18;
+}
+
+// Format 18 to 19 (where she keeps, a prints row's time, the day's prints read): a record of format 18 held none of them, so the reader's
+// start values stand.
+function migrate_18_to_19(rec) {
+  rec.format = 19;
 }
 
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
@@ -250,6 +272,7 @@ const STEPS = [
   [16, migrate_15_to_16],   // the once-flags are codes with the fruit sign folded in, the places entered are flags, no Calls
   [17, migrate_16_to_17],   // the Log, her met rows and her last sightings start empty (main-side.mjs lifts the two old keys once)
   [18, migrate_17_to_18],   // a place's creature lists move to sixteen a place; each creature kept is kind 0
+  [19, migrate_18_to_19],   // no prints are read: nobody is read keeping any haunt, no prints row has a time, none is read today
 ];
 
 export function migrate_up(format, rec, old) {

@@ -20,7 +20,7 @@ export const DIET_SETTLE_FORM = [0, 1, 1, 2];
 // and her bed at the dusk's end.
 export const HINT_NONE = 0;
 export const HINT_REED = 1;
-const HINT_SHORE = 2;
+export const HINT_SHORE = 2;
 export const HINT_SWEEP = 3;
 export const HINT_GROVE = 4;
 export const HINT_OUTCROP = 5;

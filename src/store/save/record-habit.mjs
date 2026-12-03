@@ -21,5 +21,6 @@ export function habit_rec_new() {
     lc_hab_tell: new Uint8Array(LIVE_CR_MAX),
     night_sleep: new Uint8Array(ID_MAX),
     night_sleep_got: new Uint8Array(ID_MAX),
+    night_read: new Uint8Array(ID_MAX),   // format 19: the haunts whose prints were read today, one bit a haunt (SLOT_*), by the Loika's id
   };
 }

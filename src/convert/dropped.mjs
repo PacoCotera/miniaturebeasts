@@ -1,11 +1,16 @@
-// What the converter does not carry, and why: one row for each old field the rewrite's record does not hold yet. A row is [field, step, why]; step 0 means dropped on purpose (the plan's part (a)),
-// any other number is the plan step that needs the field and will give it a place in the record. The converter lists each such field it met, with its count, in its own `dropped` result;
-// a field the converter met that is in no row here comes back with `listed: 0`, and the test fails on it, so nothing is lost without a stated reason.
-// A field path names the old save's own fields; `[]` is any entry of a list, and `{}` any entry of an object keyed by cell or id. Paths are the reference's (commit f901589fb).
+// What the converter does not carry, and why: one row for each old field the rewrite's record does not hold yet. A row is [field, step,
+// why]; step 0 means dropped on purpose (the plan's part (a)),
+// any other number is the plan step that needs the field and will give it a place in the record. The converter lists each such field it
+// met, with its count, in its own `dropped` result;
+// a field the converter met that is in no row here comes back with `listed: 0`, and the test fails on it, so nothing is lost without a
+// stated reason.
+// A field path names the old save's own fields; `[]` is any entry of a list, and `{}` any entry of an object keyed by cell or id. Paths are
+// the reference's (commit f901589fb).
 
 const ON_PURPOSE = 0;
 
-// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case, in a crate).
+// What each pod row and each sample row carries that the record has no field for: the same under every prefix (a pod lying, in the case, in
+// a crate).
 const POD_LEFT = [
   ['nm', ON_PURPOSE, 'her name: made again from her id'],
   ['bur', ON_PURPOSE, 'the dug-up flag of a pod in a crate: the pods lying in a place and in the case carry it (format 10), a crate\'s does not'],
@@ -27,8 +32,8 @@ const SAMPLE_LEFT = [
 const rows_of = (prefix, list) => list.map((r) => [prefix + '.' + r[0], r[1], r[2]]);
 const pod_rows = (prefix) => rows_of(prefix, POD_LEFT);
 const sample_rows = (prefix) => rows_of(prefix, SAMPLE_LEFT);
-// The parts of day and her bed, each a place of a page where she keeps.
-const PAGE_KEEPS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night', 'bed'];
+// The parts of day, each a place of a page where she keeps.
+const PAGE_KEEPS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 
 export const DROPPED = [
   // The save as a dump of memory: the screen, logs and caches are never saved (plan part (a), ARCHITECTURE 3.10).
@@ -44,7 +49,8 @@ export const DROPPED = [
   ['exp.moments', ON_PURPOSE, 'moments shown to him: display history'],
   ['exp.momented', ON_PURPOSE, 'which moments were shown: display history'],
   ['exp.trail', 3, 'player-visible, not yet carried: the far draws read it (:3882, :4003); it comes with the map\'s trodden line'],
-  // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's constants cannot hold is listed:
+  // The weather's band, bank, marks, flags and anchor are carried (weather part 1, convert_weather.mjs). What of them the rewrite's
+  // constants cannot hold is listed:
   ['exp.storm.w', 12, 'a band of another width than the rewrite\'s: none is expected'],
   ['exp.storm.v', 12, 'a band of another speed than the rewrite\'s: none is expected'],
   ['exp.fog.r', 12, 'a bank of another radius than the rewrite\'s: none is expected'],
@@ -83,14 +89,17 @@ export const DROPPED = [
   // The creatures' own record and their ways (step 5), and what the player learned about each kind.
   ['habits', 5, 'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
-  ['book[] (a row the Log has no words for)', 5, 'a Log row of a kind with no words yet (prints, a habit, near, a find), or of no known place or part'],
+  ['book[] (a row the Log has no words for)', 5,
+    'a Log row of a kind with no words yet (a habit, near, a find), of no known place or part, or a prints row of no time the game knows'],
+  ['book[] (older than the Log keeps)', ON_PURPOSE, 'the oldest rows of a Log longer than its room: the Log drops its oldest when full'],
   ['book[].text', ON_PURPOSE, 'the row\'s sentence: written again from its kind, her name and the words'],
   ['book[].who', ON_PURPOSE, 'her name at the time: derived from her id'],
   ['book[].at', ON_PURPOSE, 'the light spent when it was written: display'],
   ['book[].item', ON_PURPOSE, 'what a find was: only a find row holds it, and those rows are dropped'],
   ['pages{} (an id past the rewrite\'s table)', 5, 'a page of a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
   ['pages{}.met (a part or place the game has no word for)', 5, 'when and where she was met, in a part of day or a place with no word'],
-  ...PAGE_KEEPS.map((k) => ['pages{}.' + k, 5, 'where she keeps, at that part of day (her page\'s "Where she keeps")']),
+  ...PAGE_KEEPS.map((k) => ['pages{}.' + k + ' (a haunt kind with no word)', 5, 'where she keeps at that part of day, in a haunt with no word']),
+  ['pages{}.bed', 4, 'the tile of her bed once seen: the map\'s layers step reads it (map step 3L); her page says her bed from where she keeps'],
   ['seenAt{} (an id or a place the rewrite has no room for)', 5, 'a last sighting of a creature, or in a place, with no room in the rewrite'],
   ['seenAt{}.x', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
   ['seenAt{}.y', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],

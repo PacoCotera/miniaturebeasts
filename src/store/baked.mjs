@@ -1,9 +1,11 @@
-// The reader of baked places (docs/place-format.md); the tile set and the walk table are read from the tile pack (store/tiles.mjs). The bytes come in from the caller (the platform reads files, a test reads them from disk);
+// The reader of baked places (docs/place-format.md); the tile set and the walk table are read from the tile pack (store/tiles.mjs). The
+// bytes come in from the caller (the platform reads files, a test reads them from disk);
 // nothing here touches a file or the page. Plain records and typed arrays; a bad file comes back as an error code, not a throw.
 
 import { FIT_SETS, FIT_MAX } from '../data/fit.mjs';
 
 const BAKED_FORMAT = 1;
+const DECAL_TILE = 48;   // the place's pixels to a tile
 
 export const BAKED_OK = 0;
 export const BAKED_ERR_FORMAT = 1;     // not a file of this format version
@@ -20,6 +22,18 @@ function bytes_of(list) {
 function has_fields(rec, names) {
   for (let i = 0; i < names.length; i++) if (rec[names[i]] === undefined) return 0;
   return 1;
+}
+
+// The tiles a decal stands on (a flower clump, a tuft, a stone), 1 for each, as the reference's printMark reads them: the decal's foot is a
+// pixel of the place's picture, which has an apron of one tile round the grid.
+function decal_tiles(decals, w, h) {
+  const on = new Uint8Array(w * h);
+  for (let i = 0; i < decals.length; i++) {
+    const x = Math.floor(decals[i].x / DECAL_TILE) - 1;
+    const y = Math.floor(decals[i].y / DECAL_TILE) - 1;
+    if (x >= 0 && y >= 0 && x < w && y < h) on[y * w + x] = 1;
+  }
+  return on;
 }
 
 // A baked place: { err, place }. place.grid is what the walk reads (w x h tiles of the page's layout); place.terrain, place.ground are the
@@ -52,6 +66,7 @@ export function baked_place_load(rec) {
   for (let i = 0; i < GRID_BYTES.length; i++) grid[GRID_BYTES[i]] = bytes_of(g[GRID_BYTES[i]]);
   // raised land: a place baked before raised land has none
   grid.raised = g.raised && g.raised.length === n ? bytes_of(g.raised) : new Uint8Array(n);
+  grid.decal_on = decal_tiles(p.decals, g.w, g.h);
   const ground = [];
   for (let i = 0; i < p.ground.length; i++) ground.push(Uint16Array.from(p.ground[i].tiles));
   out.place = { id: rec.id, seed: rec.seed, cell: rec.cell, origin_x: rec.origin.x, origin_y: rec.origin.y, sha256: rec.mbplaceSha256,

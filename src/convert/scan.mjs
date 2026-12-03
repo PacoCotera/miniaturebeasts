@@ -9,8 +9,7 @@ export function scan_new() {
 }
 
 // The first failure is the one reported.
-export function scan_fail(sc, code) {
-  if (sc.err === SAVE_OK) sc.err = code;
+export function scan_fail(sc, code) {  if (sc.err === SAVE_OK) sc.err = code;
 }
 
 // A number the old save wrote as a percent over 100 (two decimals at most, like a creature's b): whole hundredths, lo to hi. Anything finer is an error, never rounded.

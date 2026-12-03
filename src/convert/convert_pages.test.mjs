@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
-import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../data/save-limits.mjs';
-import { BOOK_MET, BOOK_FED, BOOK_MAX, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
+import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
+import { BOOK_PRINTS, BOOK_MET, BOOK_FED, BOOK_MAX, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
+import { HINT_REED, HINT_BED } from '../data/diet.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const row = (kind, id, extra) => ({ d: 2, part: 'midday', place: 'pond edge', from: 'east of the flag', t: 5, id, who: 'Dunnock', kind, text: 'a sentence', at: 40, ...extra });
@@ -68,6 +69,43 @@ test('what is not a list or an object, a row that is not an object and more rows
   assert.equal(old_with((o) => { o.pages = []; }).err, SAVE_ERR_FIELD);
   assert.equal(old_with((o) => { o.seenAt = 3; }).err, SAVE_ERR_FIELD);
   assert.equal(old_with((o) => { o.seenAt = { 1: 4 }; }).err, SAVE_ERR_FIELD);
-  assert.equal(old_with((o) => { o.book = Array.from({ length: BOOK_MAX + 1 }, (_, i) => row('met', i)); }).err, SAVE_ERR_SIZE);
   assert.equal(old_with((o) => { o.book = [row('met', 1, { d: 1.5 })]; }).err, SAVE_ERR_FIELD);
+});
+
+test('a prints row keeps the time its sentence says, today\'s or yesterday\'s; a sentence of no time the game knows drops the row', () => {
+  const said = (when) => 'Prints in the grass. Dunnock was here ' + when + '.';
+  const out = old_with((o) => {
+    o.book = ['this afternoon', 'yesterday morning', 'at teatime'].map((when) => row('prints', 9, { text: said(when) }));
+  });
+  const r = out.record;
+  assert.equal(out.err, SAVE_OK);
+  assert.equal(r.book_n, 2);
+  assert.deepEqual([r.book_kind[0], r.book_when[0], r.book_kind[1], r.book_when[1]], [BOOK_PRINTS, 4, BOOK_PRINTS, 8]);
+  assert.equal(dropped(out, 'book[] (a row the Log has no words for)'), 1);
+  assert.ok(out.dropped.every((d) => d.listed === 1), 'a field with no row in dropped.mjs');
+});
+
+test('a Log longer than its room keeps its newest rows and counts the oldest as dropped', () => {
+  const out = old_with((o) => { o.book = Array.from({ length: BOOK_MAX + 3 }, (_, i) => row('met', i)); });
+  assert.equal(out.err, SAVE_OK);
+  assert.equal(out.record.book_n, BOOK_MAX);
+  assert.equal(out.record.book_who[0], 3);
+  assert.equal(out.record.book_who[BOOK_MAX - 1], BOOK_MAX + 2);
+  assert.equal(dropped(out, 'book[] (older than the Log keeps)'), 3);
+});
+
+test('where she keeps: the tile and kind of each haunt, her bed by its flag; a kind with no word is dropped and counted', () => {
+  const out = old_with((o) => {
+    const dawn = { x: 4, y: 7, k: 'reed', bed: 0 };
+    const dusk = { x: 9, y: 2, k: 'grove', bed: 1 };
+    o.pages = { 10: { dawn, dusk, midday: { x: 1, y: 1, k: 'land', bed: 0 }, night: { x: 3, y: 3 } } };
+  });
+  const r = out.record;
+  assert.equal(out.err, SAVE_OK);
+  assert.deepEqual([r.her_keep_k[10 * 6], r.her_keep_x[10 * 6], r.her_keep_y[10 * 6]], [HINT_REED, 4, 7]);
+  assert.deepEqual([r.her_keep_k[10 * 6 + 4], r.her_keep_x[10 * 6 + 4], r.her_keep_y[10 * 6 + 4]], [HINT_BED, 9, 2]);
+  assert.equal(r.her_keep_k.filter((k) => k !== 0).length, 2);
+  assert.equal(dropped(out, 'pages{}.midday (a haunt kind with no word)'), 1);
+  assert.equal(dropped(out, 'pages{}.night (a haunt kind with no word)'), 1);
+  assert.ok(out.dropped.every((d) => d.listed === 1), 'a field with no row in dropped.mjs');
 });

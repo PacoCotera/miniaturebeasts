@@ -1,19 +1,25 @@
 // The Log's rows, her met rows and her last sightings of an old save (format 17). The reference keeps a row of the Log with its sentence,
 // the place's name and where it lies from the flag as words; the record
-// keeps the codes of the words the game has (data/log.mjs, WORD_PARTS, WORD_LAND_NAME) and writes the sentence again. A row of a kind the
-// Log has no words for yet (prints, a habit noted, crept near, a find)
-// is dropped and counted; so is a row whose place or part is no word of the game's.
+// keeps the codes of the words the game has (data/log.mjs, WORD_PARTS, WORD_LAND_NAME) and writes the sentence again; a prints row keeps
+// the time its
+// sentence says (book_when). A row of a kind the
+// Log has no words for yet (a habit noted, crept near, a find)
+// is dropped and counted; so is a row whose place or part is no word of the game's. Her page's haunts (`pages[id][part]`, where she keeps)
+// are the record's her_keep_*.
 // Her met rows are `pages[id].met`; the reference's page also reads the Log's own met row when the page has none (drawHer :6833), so that
 // row fills hers.
-import { SAVE_ERR_FIELD, SAVE_ERR_SIZE, MAP_CELLS } from '../data/save-limits.mjs';
-import { BOOK_MAX, BOOK_MET, BOOK_FED } from '../data/log.mjs';
+import { SAVE_ERR_FIELD, MAP_CELLS } from '../data/save-limits.mjs';
+import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../data/log.mjs';
+import { WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY, WORD_LOG_PRINTS } from '../data/prints-words.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { WORD_LOG_AT_FLAG, WORD_LOG_WAYS, WORD_LOG_FROM_FLAG } from '../data/log-words.mjs';
-import { scan_int, scan_fail, scan_add, scan_elems } from './scan.mjs';
+import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
+import { scan_int, scan_fail, scan_add, scan_keys, scan_elems } from './scan.mjs';
 
 const I16_MAX = 32767;
-const KIND = { met: BOOK_MET, fed: BOOK_FED };
+const TILE_MAX = 255;   // a tile of a place fits a byte
+const KIND = { met: BOOK_MET, fed: BOOK_FED, prints: BOOK_PRINTS };
 const FROM_WORDS = [WORD_LOG_AT_FLAG].concat(WORD_LOG_WAYS.map((way) => way + WORD_LOG_FROM_FLAG));   // by FROM_FLAG, FROM_NORTH ..
 
 function is_object(v) {
@@ -50,21 +56,48 @@ function her_put(rec, id, w) {
   rec.her_from[id] = w.from;
 }
 
-// A row of the Log as { kind, who, w } when the Log has words for it (a kind it says, a place and part of day it knows, her id), else null.
+// The time a prints row says (book_when: the part she was there + 1, six more for yesterday's), read back from its sentence "Prints in the
+// grass. <name> was here <when>."; 0 when the sentence is none of the game's.
+function prints_when(text) {
+  if (typeof text !== 'string') return 0;
+  for (let part = 0; part < WORD_PRINTS_WHEN.length; part++) {
+    if (text.endsWith(WORD_PRINTS_WAS_HERE + WORD_PRINTS_WHEN[part] + WORD_LOG_PRINTS[1])) return part + 1;
+    if (text.endsWith(WORD_PRINTS_WAS_HERE + WORD_PRINTS_WHEN_YDAY[part] + WORD_LOG_PRINTS[1])) return part + 1 + WORD_PRINTS_WHEN.length;
+  }
+  return 0;
+}
+
+// A row of the Log as { kind, who, w, when } when the Log has words for it (a kind it says, a place and part of day it knows, her id, and
+// for her prints a time it knows), else null.
 function book_row(sc, r) {
   const w = KIND[r.kind] === undefined ? null : when_where(sc, r);
   const who = id_of(r.id);
-  return w === null || who < 0 ? null : { kind: KIND[r.kind], who, w };
+  const when = r.kind === 'prints' ? prints_when(r.text) : 0;
+  return w === null || who < 0 || (r.kind === 'prints' && when === 0) ? null : { kind: KIND[r.kind], who, w, when };
 }
 
-function conv_book(sc, rec, book) {
-  if (book === undefined) return;
-  if (!Array.isArray(book)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+// The rows of the Log the game has words for, oldest first. Her own met row, when she has none, is the Log's, whichever rows are kept.
+function book_rows(sc, rec, book) {
+  const rows = [];
   for (const r of book) {
     if (!is_object(r)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
     const row = book_row(sc, r);
     if (row === null) { scan_add(sc, 'book[] (a row the Log has no words for)', 1); continue; }
-    if (rec.book_n >= BOOK_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
+    if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);
+    rows.push(row);
+  }
+  return rows;
+}
+
+// The Log keeps BOOK_MAX rows and drops the oldest when it is full (state/book.mjs book_add): a save that held more keeps the newest.
+function conv_book(sc, rec, book) {
+  if (book === undefined) return;
+  if (!Array.isArray(book)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  const rows = book_rows(sc, rec, book);
+  const first = Math.max(0, rows.length - BOOK_MAX);
+  if (first > 0) scan_add(sc, 'book[] (older than the Log keeps)', first);
+  for (let k = first; k < rows.length; k++) {
+    const row = rows[k];
     const i = rec.book_n;
     rec.book_kind[i] = row.kind;
     rec.book_day[i] = row.w.day;
@@ -73,13 +106,33 @@ function conv_book(sc, rec, book) {
     rec.book_land[i] = row.w.land;
     rec.book_from[i] = row.w.from;
     rec.book_who[i] = row.who;
+    rec.book_when[i] = row.when;
     rec.book_n += 1;
-    if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);   // her own row, when she has none, is the Log's
   }
   scan_elems(sc, 'book[]', book, ['d', 'part', 'place', 'from', 'id', 'kind', 't']);
 }
 
-// `pages[id].met` of each Loika; the rest of a page is dropped and counted.
+// The kind of a haunt as the reference's page names it (`pages[id][part].k`, the site kinds of its haunts), by its HINT_ code.
+const KEEP_KIND = { reed: HINT_REED, shore: HINT_SHORE, sweep: HINT_SWEEP, grove: HINT_GROVE, outcrop: HINT_OUTCROP };
+
+// `pages[id][part]`: the haunt she was read keeping at that part of day, its tile and kind (her bed when `bed` is 1). A kind with no word
+// on her page is dropped and counted.
+function conv_keeps(sc, rec, id, pg) {
+  for (let part = 0; part < WORD_PARTS.length; part++) {
+    const q = pg[WORD_PARTS[part]];
+    if (q === undefined) continue;
+    if (!is_object(q)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const kind = q.bed === 1 ? HINT_BED : KEEP_KIND[q.k];
+    if (kind === undefined) { scan_add(sc, 'pages{}.' + WORD_PARTS[part] + ' (a haunt kind with no word)', 1); continue; }
+    const at = id * WORD_PARTS.length + part;
+    rec.her_keep_x[at] = scan_int(sc, q.x, 0, TILE_MAX, 0);
+    rec.her_keep_y[at] = scan_int(sc, q.y, 0, TILE_MAX, 0);
+    rec.her_keep_k[at] = kind;
+    scan_keys(sc, 'pages{}.' + WORD_PARTS[part], q, ['x', 'y', 'k', 'bed']);
+  }
+}
+
+// `pages[id].met` and the haunts she was read keeping, of each Loika; the rest of a page (her bed) is dropped and counted.
 function conv_her(sc, rec, pages) {
   if (pages === undefined) return;
   if (!is_object(pages)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
@@ -92,7 +145,8 @@ function conv_her(sc, rec, pages) {
       const w = when_where(sc, pg.met);
       if (w === null) scan_add(sc, 'pages{}.met (a part or place the game has no word for)', 1); else her_put(rec, id, w);
     }
-    scan_elems(sc, 'pages{}', [pg], ['met']);
+    conv_keeps(sc, rec, id, pg);
+    scan_elems(sc, 'pages{}', [pg], ['met'].concat(WORD_PARTS));
   }
 }
 

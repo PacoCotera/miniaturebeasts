@@ -1,6 +1,8 @@
 // Tests of the save converter. Run: node src/store/save/test.mjs
-// Part 1: synthetic old saves (fixtures.mjs), one for each shape the reference's loader or the chain handles, and every refusal. Part 2: the real saves of the pack (the owner's 178, 180 and the
-// #182 report's, and the 53 bug-report saves), read from disk and never copied into this repo: each must convert, and what the record holds is checked against the old save read independently.
+// Part 1: synthetic old saves (fixtures.mjs), one for each shape the reference's loader or the chain handles, and every refusal. Part 2:
+// the real saves of the pack (the owner's 178, 180 and the
+// #182 report's, and the 53 bug-report saves), read from disk and never copied into this repo: each must convert, and what the record holds
+// is checked against the old save read independently.
 // Nothing prints a value of a real save, only counts and field names.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +13,9 @@ import { pages_new } from './record-pages.mjs';
 import { chain_check, chain_run, step_8_to_10 } from '../../convert/chain.mjs';
 import { DROPPED } from '../../convert/dropped.mjs';
 import { ST_WORDS } from '../../data/creatures.mjs';
+import { BOOK_MAX, BOOK_PRINTS, BOOK_MET, BOOK_FED } from '../../data/log.mjs';
+import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../../data/diet.mjs';
+import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_YDAY } from '../../data/prints-words.mjs';
 import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from '../../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT, CARRY_FRUIT, AFOOT_YES } from '../../data/save-limits.mjs';
 
@@ -260,24 +265,46 @@ for (const real of REAL) {
 // through the converter's tables.
 const PLACES = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
-const logged = (old) => (old.book || []).filter((r) => (r.kind === 'met' || r.kind === 'fed') && PLACES.includes(r.place) && PARTS.includes(r.part));
+// The time a prints row's sentence says, as book_when codes it: the part + 1, six more for yesterday's; 0 for none of the game's.
+function WHEN_SAID(row) {
+  const said = (w) => row.text.endsWith(' was here ' + w + '.');
+  const today = PRINTS_WHEN.findIndex(said);
+  if (today >= 0) return today + 1;
+  const yday = PRINTS_WHEN_YDAY.findIndex(said);
+  return yday >= 0 ? yday + 7 : 0;
+}
+const KIND_CODE = { met: BOOK_MET, fed: BOOK_FED, prints: BOOK_PRINTS };
+const has_words = (r) => KIND_CODE[r.kind] !== undefined && PLACES.includes(r.place) && PARTS.includes(r.part)
+  && (r.kind !== 'prints' || WHEN_SAID(r) > 0);
+const logged = (old) => (old.book || []).filter(has_words);
+const HAUNT_OF = { reed: HINT_REED, shore: HINT_SHORE, sweep: HINT_SWEEP, grove: HINT_GROVE, outcrop: HINT_OUTCROP };
 let pages_ok = 0;
 for (const real of REAL) {
-  test('real save keeps its Log, her met rows and last sightings: ' + real.name, () => {
+  test('real save keeps its Log, her met rows, where she keeps and last sightings: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
     const r = conv(old).record;
-    const rows = logged(old);
+    const all = logged(old);
+    const rows = all.slice(Math.max(0, all.length - BOOK_MAX));   // the Log keeps its newest rows
     assert.equal(r.book_n, rows.length);
     rows.forEach((row, i) => {
       assert.deepEqual([r.book_day[i], r.book_turn[i], r.book_who[i]], [row.d, row.t || 0, row.id]);
-      assert.equal(r.book_kind[i], row.kind === 'met' ? 1 : 5);
+      assert.equal(r.book_kind[i], KIND_CODE[row.kind]);
+      assert.equal(r.book_when[i], row.kind === 'prints' ? WHEN_SAID(row) : 0);
       assert.equal(PLACES[r.book_land[i]], row.place);
       assert.equal(PARTS[r.book_part[i]], row.part);
     });
     for (const id of Object.keys(old.pages || {})) {
-      const met = old.pages[id].met || rows.find((row) => row.kind === 'met' && String(row.id) === id);
+      const met = old.pages[id].met || all.find((row) => row.kind === 'met' && String(row.id) === id);
       if (!met) { assert.equal(r.her_day[+id], 0); continue; }
       assert.deepEqual([r.her_day[+id], r.her_turn[+id], PLACES[r.her_land[+id]], PARTS[r.her_part[+id]]], [met.d, met.t || 0, met.place, met.part]);
+    }
+    for (const id of Object.keys(old.pages || {})) {
+      PARTS.forEach((part, p) => {
+        const q = old.pages[id][part], at = +id * PARTS.length + p;
+        const kind = q ? (q.bed === 1 ? HINT_BED : HAUNT_OF[q.k]) : undefined;
+        const want = kind === undefined ? [0, 0, 0] : [kind, q.x, q.y];
+        assert.deepEqual([r.her_keep_k[at], r.her_keep_x[at], r.her_keep_y[at]], want, 'keeps ' + id + ' ' + part);
+      });
     }
     const seen = Object.keys(old.seenAt || {});
     assert.equal(r.seen_cell.filter((c) => c >= 0).length, seen.length);

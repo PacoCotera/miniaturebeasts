@@ -112,6 +112,7 @@ function load_night(rec, g) {
   n.woke.set(rec.night_woke);
   n.sleep.set(rec.night_sleep);
   n.sleep_got.set(rec.night_sleep_got);
+  n.read.set(rec.night_read);
   n.confirm = rec.night_confirm;
 }
 
@@ -387,6 +388,7 @@ function write_night(rec, g) {
   rec.night_woke.set(n.woke);
   rec.night_sleep.set(n.sleep);
   rec.night_sleep_got.set(n.sleep_got);
+  rec.night_read.set(n.read);
   rec.night_confirm = n.confirm;
 }
 

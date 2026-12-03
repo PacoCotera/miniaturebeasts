@@ -15,6 +15,7 @@ export function load_pages(rec, g) {
     b.land[i] = rec.book_land[i];
     b.from[i] = rec.book_from[i];
     b.who[i] = rec.book_who[i];
+    b.when[i] = rec.book_when[i];
   }
   const h = g.her;
   for (let id = 0; id < ID_MAX; id++) {
@@ -26,6 +27,9 @@ export function load_pages(rec, g) {
     h.seen_cell[id] = rec.seen_cell[id];
     h.seen_turn[id] = rec.seen_turn[id];
   }
+  h.keep_x.set(rec.her_keep_x);
+  h.keep_y.set(rec.her_keep_y);
+  h.keep_k.set(rec.her_keep_k);
 }
 
 export function write_pages(rec, g) {
@@ -39,6 +43,7 @@ export function write_pages(rec, g) {
     rec.book_land[i] = b.land[i];
     rec.book_from[i] = b.from[i];
     rec.book_who[i] = b.who[i];
+    rec.book_when[i] = b.when[i];
   }
   const h = g.her;
   for (let id = 0; id < ID_MAX; id++) {
@@ -50,4 +55,7 @@ export function write_pages(rec, g) {
     rec.seen_cell[id] = h.seen_cell[id];
     rec.seen_turn[id] = h.seen_turn[id];
   }
+  rec.her_keep_x.set(h.keep_x);
+  rec.her_keep_y.set(h.keep_y);
+  rec.her_keep_k.set(h.keep_k);
 }

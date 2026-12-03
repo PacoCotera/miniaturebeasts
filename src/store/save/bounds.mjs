@@ -6,6 +6,8 @@
 // rule for them.
 import { BOOK_FED, FROM_WEST } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
+import { HINT_BED } from '../../data/diet.mjs';
+import { SLOT_N } from '../../data/creatures.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
@@ -29,6 +31,7 @@ const CODES = [
   ['book_kind', BOOK_FED, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
+  ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read', (1 << SLOT_N) - 1, 0],
 ];
 
 // The smallest and largest value the list holds; a list of doubles or of text has no width to check.
