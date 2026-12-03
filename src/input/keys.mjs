@@ -1,5 +1,8 @@
-// Keys to actions. The platform turns what the browser or the device gives into these small key codes; the rest of the game knows only the action.
-import { ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT } from '../data/codes.mjs';
+// Keys to actions. The platform turns what the browser or the device gives into these small key codes; the rest of the game knows
+// only the action.
+import {
+  ACT_NONE, ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_DOCK, ACT_LIFT
+} from '../data/codes.mjs';
 
 export const KEY_UP = 1;
 export const KEY_DOWN = 2;
@@ -9,7 +12,8 @@ export const KEY_CALL = 5;
 export const KEY_CONFIRM = 6;
 export const KEY_CASE = 30;
 export const KEY_BACK = 31;
-// The page's Dock control (the cradle's hall sensor on the device): no keyboard key and no pad key carries them. One control, so the page sends the one the seat asks for.
+// The page's Dock control (the cradle's hall sensor on the device): no keyboard key and no pad key carries them. One control, so the page
+// sends the one the seat asks for.
 export const KEY_DOCK = 32;
 export const KEY_LIFT = 33;
 

@@ -1,6 +1,7 @@
-// The edge peek's clock (the reference's PAN): an arrow held against a refused step waits PAN_WAIT_MS, then the view slides that way in PAN_MS, stays while the arrow is down, and eases back in PAN_MS when it
-// is let go (or another key is pressed). Free: nothing of the game changes. This file is only the timing; the platform says whether the arrow is still down, render/panview.mjs draws the slide. Whole numbers:
-// the fraction of the slide is in 1024ths (PAN_ONE), the time in milliseconds.
+// The edge peek's clock (the reference's PAN): an arrow held against a refused step waits PAN_WAIT_MS, then the view slides that way in
+// PAN_MS, stays while the arrow is down, and eases back in PAN_MS when it is let go (or another key is pressed). Free: nothing of the game
+// changes. This file is only the timing; the platform says whether the arrow is still down, render/panview.mjs draws the slide. Whole
+// numbers: the fraction of the slide is in 1024ths (PAN_ONE), the time in milliseconds.
 import { PAN_WAIT_MS, PAN_MS, PAN_ONE } from '../data/walk.mjs';
 
 export function pan_new() {
@@ -51,7 +52,8 @@ export function pan_end(p) {
   p.rel = 0;
 }
 
-// Each frame: `down` is whether the arrow is still down, `here` whether the place is still the one it was armed in and shows alone. After the wait with the arrow down the slide begins; a finished ease back ends it.
+// Each frame: `down` is whether the arrow is still down, `here` whether the place is still the one it was armed in and shows alone. After
+// the wait with the arrow down the slide begins; a finished ease back ends it.
 export function pan_tick(p, now, down, here) {
   if (p.dir < 0) return;
   if (here === 0) { pan_end(p); return; }

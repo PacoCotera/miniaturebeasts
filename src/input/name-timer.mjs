@@ -1,4 +1,5 @@
-// The place's name in the message line lasts PLACE_NAME_MS (the reference's placeNameExpire), counted from the first frame it stands; any other message is not timed.
+// The place's name in the message line lasts PLACE_NAME_MS (the reference's placeNameExpire), counted from the first frame it stands; any
+// other message is not timed.
 import { PLACE_NAME_MS } from '../data/walk.mjs';
 import { MSG_PLACE_NAMED } from '../data/codes.mjs';
 

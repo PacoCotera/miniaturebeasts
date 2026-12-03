@@ -9,7 +9,8 @@ import { TALLY_N, TALLY_MS } from '../data/end.mjs';
 
 const QUEUE_MAX = 24;
 
-// The queue: n notes, each its pitch (Hz), its length (ms) and its start (ms after the call that asks). played counts the sounds asked since the page opened, last the latest one's code.
+// The queue: n notes, each its pitch (Hz), its length (ms) and its start (ms after the call that asks). played counts the sounds asked
+// since the page opened, last the latest one's code.
 export function sound_new() {
   return {
     on: 1, n: 0, hz: new Int16Array(QUEUE_MAX), ms: new Int16Array(QUEUE_MAX), at: new Int16Array(QUEUE_MAX), played: 0, last: SND_NONE,
@@ -48,8 +49,9 @@ export function sound_event(s, kind) {
   sound_play(s, EVENT_SOUND[kind]);
 }
 
-// The tally's sounds as it counts (the reference's tallySounds): a tick as each count rises, the pods' with a knock, and the settle once at the end. shown: what each count shows at e ms
-// into the tally. The sounds are asked once each; a tally that opens again starts from nothing (sound_tally_open).
+// The tally's sounds as it counts (the reference's tallySounds): a tick as each count rises, the pods' with a knock, and the settle
+// once at the end. shown: what each count shows at e ms into the tally. The sounds are asked once each; a tally that opens again starts
+// from nothing (sound_tally_open).
 export function sound_tally(s, shown, e) {
   for (let i = 0; i < TALLY_N; i++) {
     if (shown[i] <= s.seen[i]) continue;
