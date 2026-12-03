@@ -31,6 +31,7 @@ const SLOT_N = MW * MH;
 const FORD_PCT = 28;
 const KIND_RIVER = 1;
 const KIND_LAKE = 2;
+const THRESHOLD_NAN = NaN;
 
 // The work record of the water: per slot values, the blends of them (a double a cell), the score and kind of every cell, and scratch
 // runs of a slot.
@@ -80,22 +81,28 @@ export function water_scores(w, raw) {
 
 // The threshold of each slot: the midpoint of the k-th and the (k+1)-th largest scores, where k is the slot's cap (a count of cells,
 // widened by the
-// attempt), and never below 1; a slot with fewer cells than k takes 1. The cap is at least 16 cells (0.08 * 320 * 0.65), so k is at
-// least 1.
+// attempt), and never below 1; a slot with fewer cells than k takes 1. From attempt 17 the jitter can take the factor to 0 or below,
+// so k is 0 or less. The
+// reference then reads sc[k - 1] off the front of its array (undefined) and its threshold is NaN: no cell reaches it, and the NaN
+// spreads over the blend.
+// THRESHOLD_NAN is that result written out, so that no index below 0 is read.
 export function water_thresholds(w, seed, tries, sb) {
   for (let s = 0; s < SLOT_COUNT; s++) {
     const n = slot_cells(s, w.cells);
     run_sort(w.cells, n, w.score, true, w.tmp);
     const k = Math.floor(CAP[sb[s]] * MW * MH * (1 + 0.2 * realm_jit(seed, s, tries[s], 'cap')));
-    w.th_s[s] = Math.max(1, k < n ? (w.score[w.cells[k - 1]] + w.score[w.cells[k]]) / 2 : 1);
+    if (k >= n) w.th_s[s] = 1;
+    else if (k < 1) w.th_s[s] = THRESHOLD_NAN;
+    else w.th_s[s] = Math.max(1, (w.score[w.cells[k - 1]] + w.score[w.cells[k]]) / 2);
   }
   blend_apply(w.bl, w.th_s, w.thc);
 }
 
-// A cell is water at a score of the blended threshold or more.
+// A cell is water at a score of the blended threshold or more; a NaN threshold (see water_thresholds) is reached by no score, as in the
+// reference's `score >= thc`.
 export function water_mark(w, land, wkind) {
   for (let c = 0; c < NR; c++) {
-    if (w.score[c] < w.thc[c]) continue;
+    if (!(w.score[c] >= w.thc[c])) continue;
     wkind[c] = w.kind[c];
     land[c] = L_WATER;
   }

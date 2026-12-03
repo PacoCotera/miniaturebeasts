@@ -33,7 +33,12 @@ function tries_of(seed) {
   return t;
 }
 
-const run_of = (arr, start, count) => Array.from(arr.subarray(start, start + count));
+// The same stream, 16 to 24 a slot: from attempt 17 the cap's factor can reach 0 and the reference's threshold is NaN.
+function high_tries_of(seed) {
+  return tries_of(seed).map((t) => 16 + t * 2 + (seed & 1));
+}
+
+const run_of =(arr, start, count) => Array.from(arr.subarray(start, start + count));
 
 // The port's cuts in the reference's shape.
 function view_cuts(cw) {
@@ -95,7 +100,7 @@ async function main() {
   const ref = await open_ref();
   const out = land_realm_new();
   const seeds = seeds_of(all);
-  const parts = [['none', () => null], ['tries', tries_of]];
+  const parts = [['none', () => null], ['tries', tries_of], ['high tries', high_tries_of]];
   let code = 0;
   let first = null;
   for (const [name, tries_for] of parts) {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { water_new, water_pulls, water_scores, water_thresholds, water_mark, water_calibrate, water_ground, water_ponds, water_fords } from './realm-water.mjs';
 import { NR, RW } from './realm-k.mjs';
-import { slot_cells } from './realm-level-slot.mjs';
+import { slot_cells, realm_jit } from './realm-level-slot.mjs';
 import { L_MEADOW, L_POND, L_ROCK, L_WOOD, L_WATER } from './realm-level-k.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 
@@ -49,6 +49,31 @@ test('the threshold of a slot is the midpoint at its cap, never below 1', () => 
   assert.equal(w.th_s[1], 1);
 });
 
+// The reference's line (gen7/world.mjs:308-309) on a plain sorted array, where sc[-1] is undefined: the threshold it makes.
+function reference_threshold(sc, k) {
+  return Math.max(1, k < sc.length ? (sc[k - 1] + sc[k]) / 2 : 1);
+}
+
+test('a slot at attempt 16, 17 or 20 has the reference\'s threshold, NaN where the cap is 0 or less', () => {
+  let nan = 0;
+  let plain = 0;
+  for (const t of [16, 17, 20]) {
+    const tries = new Uint8Array(25).fill(t);
+    for (let seed = 1; seed < 40; seed++) {
+      const w = water_new();
+      const cells = slot0_scores(w);
+      water_thresholds(w, seed, tries, MIXED);
+      const sc = Array.from(cells, (c) => w.score[c]).sort((a, b) => b - a);
+      const k = Math.floor(0.08 * 320 * (1 + 0.2 * realm_jit(seed, 0, t, 'cap')));
+      const want = reference_threshold(sc, k);
+      assert.ok(Object.is(w.th_s[0], want), `seed ${seed} tries ${t}: k ${k}`);
+      if (k < 1) nan++;
+      else plain++;
+    }
+  }
+  assert.ok(nan > 0 && plain > 0);
+});
+
 test('the cells at or above the threshold are water, with the kind of their score', () => {
   const w = water_new();
   slot0_scores(w);
@@ -61,6 +86,15 @@ test('the cells at or above the threshold are water, with the kind of their scor
   assert.equal(wkind[0], 2);
   assert.equal(land[6 * RW + 4], L_MEADOW);
   assert.equal(land[50 * RW + 50], L_MEADOW);
+});
+
+test('a NaN threshold is reached by no score: no water', () => {
+  const w = water_new();
+  w.score.fill(5);
+  w.thc.fill(NaN);
+  const land = new Uint8Array(NR);
+  water_mark(w, land, new Uint8Array(NR));
+  assert.equal(land.indexOf(L_WATER), -1);
 });
 
 test('wood and rock take their counts of the dry cells, by the thresholds of the slot', () => {
