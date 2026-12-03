@@ -10,6 +10,9 @@ void *memset(void *, int, size_t);
 #include <string.h>
 #endif
 
+/* a private table or function the translated code may not use (the function that reads it was refused): no warning for it */
+#define CP_UNUSED __attribute__((unused))
+
 /* Math.max, Math.min, Math.abs, Math.floor(a / b) on whole numbers. A floor division rounds toward minus infinity, as JS does; C's / rounds toward zero. */
 static inline int32_t cp_max(int32_t a, int32_t b) { return a > b ? a : b; }
 static inline int32_t cp_min(int32_t a, int32_t b) { return a < b ? a : b; }
@@ -23,8 +26,10 @@ static inline int32_t cp_floordiv(int32_t a, int32_t b) {
 #define CP_FILL(arr, v) do { for (size_t cp_i = 0; cp_i < sizeof(arr) / sizeof((arr)[0]); cp_i++) (arr)[cp_i] = (v); } while (0)
 
 /* ---- descriptors (generated tables point at these) ---- */
-typedef struct { const char *name; size_t off; int size; int is_signed; int array; size_t count; int ptr; } cp_field;
-typedef struct { const char *name; size_t size; const cp_field *fields; int nfields; } cp_type;
+/* kind: 0 whole numbers (a number, an array of them, or with ptr a pointer to them), 2 a record held, 3 an array of records, 5 a pointer to a record, 6 an array of pointers to records.
+ * For kinds 2, 3, 5 and 6 `sub` names the record's type and `stride` is its size. */
+typedef struct { const char *name; size_t off; int size; int is_signed; int array; size_t count; int ptr; int kind; const char *sub; size_t stride; } cp_field;
+typedef struct { const char *name; size_t size; const cp_field *fields; int nfields; void (*make)(void *); } cp_type;
 typedef struct { const char *name; void *obj; const cp_field *fields; int nfields; } cp_glob;
 typedef struct { const char *name; int32_t v; } cp_const;
 typedef struct { const char *name; const char *s; } cp_str;
@@ -42,6 +47,8 @@ typedef struct {
   const cp_fn *fns; int nfns;
 } cp_module;
 
+extern const cp_type cp_extra_types[];   /* records the table declares: they belong to no module */
+extern const int cp_extra_type_n;
 extern const cp_module *const cp_modules[];
 extern const int cp_module_n;
 #endif

@@ -19,14 +19,18 @@ function statement_end(toks, at) {
 
 function read_import(toks, at, end) {
   const names = [];
+  const orig = {};   // `{ CR_MAX as ROSTER_MAX }`: the name here, and the name it has where it is defined
   let k = at + 1;
   if (toks[k].v !== '{') return { kind: 'other', why: 'import_form', at, end, line: toks[at].line };
   for (k++; toks[k].v !== '}'; k++) {
     if (toks[k].v === ',') continue;
-    if (toks[k + 1].v === 'as') return { kind: 'other', why: 'import_as', at, end, line: toks[at].line };
-    names.push(toks[k].v);
+    if (toks[k + 1].v === 'as') {
+      names.push(toks[k + 2].v);
+      orig[toks[k + 2].v] = toks[k].v;
+      k += 2;
+    } else names.push(toks[k].v);
   }
-  return { kind: 'import', names, from: toks[k + 2].v, at, end, line: toks[at].line };
+  return { kind: 'import', names, orig, from: toks[k + 2].v, at, end, line: toks[at].line };
 }
 
 function read_export_list(toks, at, end) {

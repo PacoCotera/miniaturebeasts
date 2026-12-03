@@ -1,6 +1,0 @@
-{
-  "slice": ["data/day", "data/ease", "state/read-day", "state/night", "rules/day", "rules/ease"],
-  "hints": {
-    "ease.ENV.tiles": "uint8_t"
-  }
-}

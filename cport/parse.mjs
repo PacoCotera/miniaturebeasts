@@ -78,7 +78,7 @@ export class Parser {
       const p = x && x.k === 'p' ? BIN[x.v] : undefined;
       if (p === undefined || p < min) return l;
       this.i++;
-      if (x.v === '>>>' || x.v === '**') throw new Refuse('operator', x.line, x.v);
+      if (x.v === '**') throw new Refuse('operator', x.line, x.v);
       l = { t: 'bin', op: x.v, l, r: this.bin(p + 1), line: x.line };
     }
   }
@@ -192,7 +192,11 @@ export class Parser {
   object(x) {
     const props = [];
     while (!this.eat('}')) {
-      if (this.is('...')) throw new Refuse('spread', this.line());
+      if (this.eat('...')) {   // `...x_new()` puts a record's fields in this one; the generator accepts it only for a factory call
+        props.push(['...', this.expr()]);
+        if (!this.is('}')) this.expect(',');
+        continue;
+      }
       if (this.is('[')) throw new Refuse('computed_key', this.line());
       const k = this.peek();
       this.i++;

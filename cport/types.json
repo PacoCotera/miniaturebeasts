@@ -1,0 +1,56 @@
+{
+  "params": {
+    "g": "game",
+    "lv": "level",
+    "pl": "place",
+    "rec": "save",
+    "realm": "realm"
+  },
+  "module_params": {
+    "rules/expedition:w": "world",
+    "rules/idle-lead:w": "world",
+    "rules/stones-warm:w": "world",
+    "rules/resume:w": "world",
+    "rules/map:w": "world",
+    "rules/lines:w": "world",
+    "rules/fit:w": "world",
+    "rules/end:w": "world",
+    "rules/call-next:w": "world",
+    "state/restore:w": "world"
+  },
+  "func_params": {},
+  "records": {
+    "grid": {
+      "fields": {
+        "w": "int", "h": "int", "spawn_x": "int", "spawn_y": "int", "comp_side": "int",
+        "tiles": "ptr:u8", "reach": "ptr:u8", "press": "ptr:u8", "steep": "ptr:u8", "rimSteps": "ptr:u8", "raised": "ptr:u8", "openings": "skip", "fits": "skip", "name": "skip"
+      }
+    },
+    "realm": {
+      "fields": {
+        "seed": "int", "start_n": "int", "gate": "int", "roam_n": "int",
+        "loika_rank": "arr:i16:ID_MAX", "name_order": "arr:u8:LOIKA_NAME_COUNT",
+        "land": "arr:u8:MAP_CELLS", "pass": "arr:u8:MAP_CELLS", "island": "arr:u8:MAP_CELLS", "water": "arr:u8:MAP_CELLS",
+        "blocks": "arr:u8:MAP_CELLS*MAP_BLOCKS", "fade": "arr:u8:CORE_COLOURS",
+        "start_cell": "arr:i16:START_MAX", "reach": "arr:i16:START_MAX*REACH_MAX", "reach_n": "arr:u8:START_MAX",
+        "named": "arr:i16:START_MAX*NAMED_MAX", "named_n": "arr:u8:START_MAX",
+        "edge": "arr:u8:2*MAP_CELLS", "roam_cr": "arr:i32:data/save-limits:CR_MAX*7"
+      }
+    }
+  },
+  "fields": {
+    "rules_ease_ENV.tiles": "ptr:u8",
+    "level.grid": "ptr:grid",
+    "level.blocked": "ptr:u8",
+    "level.ground": "int",
+    "level.fit": "recarr:fit:FIT_MAX",
+    "peek.mark": "ptr:u8",
+    "peek.x": "ptr:u8",
+    "peek.y": "ptr:u8",
+    "world.realm": "ptr:realm",
+    "world.cell": "int",
+    "world.lv": "parr:level:MAP_CELLS",
+    "world.land": "skip",
+    "parts.world": "ptr:world"
+  }
+}

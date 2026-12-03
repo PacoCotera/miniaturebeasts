@@ -22,37 +22,79 @@ export function c_string(s) {
   return out + '"';
 }
 
-const field_c = (f) => '  ' + (f.ptr ? 'const ' + f.ctype + ' *' + cname(f.name) : f.ctype + ' ' + cname(f.name) + (f.count ? '[' + f.count + ']' : '')) + ';';
+function field_c(f) {
+  const n = cname(f.name);
+  if (f.dyn) return '  /* ' + f.name + ': a list that grows in the JS; the C does not hold it */';
+  if (f.nested) return '  struct ' + f.rec.name + ' ' + n + ';';
+  if (f.ptrrec) return '  struct ' + f.rec.name + ' *' + n + ';';
+  if (f.recarr) return '  struct ' + f.rec.name + ' ' + n + '[' + f.count + '];';
+  if (f.ptrarr) return '  struct ' + f.rec.name + ' *' + n + '[' + f.count + '];';
+  if (f.ptr) return '  ' + f.ctype + ' *' + n + ';';
+  return '  ' + f.ctype + ' ' + n + (f.count ? '[' + f.count + ']' : '') + ';';
+}
 const struct_c = (name, rec) => 'struct ' + name + ' {\n' + rec.fields.map(field_c).join('\n') + '\n};\n';
 
+// What the record starts as: zero, then each whole-number field's starting value and each record held in it made by its own factory.
 function init_c(rec) {
-  const set = rec.fields.filter((f) => f.init !== 0 && !f.count && !f.ptr).map((f) => '  r->' + cname(f.name) + ' = ' + f.init + ';');
+  const set = [];
+  for (const f of rec.fields) {
+    const n = cname(f.name);
+    if (f.nested && f.rec.factory && !f.rec.has_params) set.push('  ' + f.rec.name + '_new(&r->' + n + ');');
+    else if (f.recarr && f.rec.factory && !f.rec.has_params) set.push('  for (int cp_i = 0; cp_i < ' + f.count + '; cp_i++) ' + f.rec.name + '_new(&r->' + n + '[cp_i]);');
+    else if (f.fill !== undefined && f.fill !== 0) set.push('  for (int cp_i = 0; cp_i < ' + f.count + '; cp_i++) r->' + n + '[cp_i] = ' + f.fill + ';');
+    else if (f.init !== undefined && f.init !== 0 && !f.count && !f.ptr && !f.nested && !f.recarr && !f.ptrrec) set.push('  r->' + n + ' = ' + f.init + ';');
+  }
   return ['void ' + rec.name + '_new(struct ' + rec.name + ' *r) {', '  memset(r, 0, sizeof *r);', ...set, '}', ''].join('\n');
+}
+
+// words.h: the words the rules name. A string in a rule is an index into this table; W_n is the index, cp_words[n] the text (compiled in only where CP_WORDS_TABLE is defined).
+export function words_h(ctx) {
+  const rows = [...ctx.words].map(([s, n]) => '#define W_' + n + ' ' + n + '   /* ' + JSON.stringify(s).replace(/\*\//g, '* /') + ' */');
+  const table = [...ctx.words].map(([s]) => '  ' + c_string(s) + ',');
+  return [STAMP + 'src: the words rules compare and return, as indices */', '#ifndef CP_WORDS_H', '#define CP_WORDS_H', ...rows,
+    '#define CP_WORDS_N ' + ctx.words.size, '#ifdef CP_WORDS_TABLE', 'static const char *const cp_words[CP_WORDS_N + 1] = {', ...table, '  0 };', '#endif', '#endif', ''].join('\n');
+}
+
+// records.h: every record's struct, once, in an order where a record held by value comes after what it holds; and the prototype of each factory.
+export function records_h(ctx) {
+  const done = new Set();
+  const out = [];
+  const visit = (rec) => {
+    if (done.has(rec)) return;
+    done.add(rec);
+    for (const f of rec.fields) if (f.nested || f.recarr) visit(f.rec);
+    out.push(struct_c(rec.name, rec));
+  };
+  for (const rec of ctx.rec_list) visit(rec);
+  const fwd = ctx.rec_list.map((r) => 'struct ' + r.name + ';');
+  const protos = ctx.rec_list.filter((r) => r.factory).map((r) => 'void ' + r.name + '_new(struct ' + r.name + ' *r);');
+  return [STAMP + 'src: the records (a record held by value comes after what it holds) */', '#ifndef CP_RECORDS_H', '#define CP_RECORDS_H', '#include "cport_rt.h"', ...fwd, '', ...out, ...protos, '#endif', ''].join('\n');
 }
 
 // One entry in source order: { at, h, c } where h goes to the header when the name is exported, else c.
 function data_entry(M, name, s) {
   const ex = s.exported;
+  const nm = s.c || cname(name);
   const home = (text) => (ex ? { h: text, c: '' } : { h: '', c: text });
   if (s.kind === 'const') {
-    const def = '#define ' + cname(name) + ' ' + (s.text !== undefined ? c_string(s.text) : s.cexpr) + '\n';
+    const def = '#define ' + nm + ' ' + (s.text !== undefined ? c_string(s.text) : s.cexpr) + '\n';
     return { ...home(def), at: s.item.at };
   }
   if (s.kind === 'table') {
     const t = table_type(s.values);
-    const decl = 'const ' + t + ' ' + cname(name) + '[' + s.values.length + ']';
-    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static ') + decl + ' = {' + s.values.join(', ') + '};\n', ctype: t };
+    const decl = 'const ' + t + ' ' + nm + '[' + s.values.length + ']';
+    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static CP_UNUSED ') + decl + ' = {' + s.values.join(', ') + '};\n', ctype: t };
   }
   if (s.kind === 'strtable') {
-    const decl = 'const char *const ' + cname(name) + '[' + s.values.length + ']';
-    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static ') + decl + ' = {\n' + s.values.map((v) => '  ' + c_string(v) + ',').join('\n') + '\n};\n' };
+    const decl = 'const char *const ' + nm + '[' + s.values.length + ']';
+    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static CP_UNUSED ') + decl + ' = {\n' + s.values.map((v) => '  ' + c_string(v) + ',').join('\n') + '\n};\n' };
   }
   if (s.kind === 'array') {
-    const decl = s.ctype + ' ' + cname(name) + '[' + s.count + ']';
-    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static ') + decl + ';\n' };
+    const decl = s.ctype + ' ' + nm + '[' + s.count + ']';
+    return { at: s.item.at, h: ex ? 'extern ' + decl + ';\n' : '', c: (ex ? '' : 'static CP_UNUSED ') + decl + ';\n' };
   }
-  const init = s.rec.fields.filter((f) => f.init !== 0 && !f.count && !f.ptr).map((f) => '.' + cname(f.name) + ' = ' + f.init);
-  const def = 'static struct ' + s.rec.name + ' ' + cname(name) + (init.length ? ' = { ' + init.join(', ') + ' }' : '') + ';\n';
+  const init = s.rec.fields.filter((f) => f.init !== undefined && f.init !== 0 && !f.count && !f.ptr && !f.nested).map((f) => '.' + cname(f.name) + ' = ' + f.init);
+  const def = 'static CP_UNUSED struct ' + s.rec.name + ' ' + nm + (init.length ? ' = { ' + init.join(', ') + ' }' : '') + ';\n';
   return { at: s.item.at, h: '', c: struct_c(s.rec.name, s.rec) + def };
 }
 
@@ -60,7 +102,7 @@ function entries(M) {
   const out = [];
   for (const [name, s] of M.syms) {
     if (s.kind === 'func') {
-      if (s.factory) out.push({ at: s.item.at, h: struct_c(s.factory.name, s.factory) + 'void ' + s.factory.name + '_new(struct ' + s.factory.name + ' *r);\n', c: init_c(s.factory) });
+      if (s.factory) out.push({ at: s.item.at, h: '', c: init_c(s.factory) });
       continue;
     }
     if (s.kind === 'const' && s.pulled) continue;
@@ -80,13 +122,13 @@ export function emit_module(ctx, M, funcs) {
   const ents = entries(M);
   const ok = funcs.filter((F) => !F.refusal);
   const protos = ok.filter((F) => F.exported).map((F) => F.c.head + ';');
-  const priv = ok.filter((F) => !F.exported).map((F) => F.c.head + ';');
-  const head = [STAMP + M.key + '.mjs: do not edit */', '#ifndef ' + guard, '#define ' + guard, '#include "cport_rt.h"', '#include "pulled.h"', includes(ctx, M), '',
+  const priv = ok.filter((F) => !F.exported).map((F) => F.c.head.replace('static ', 'static CP_UNUSED ') + ';');
+  const head = [STAMP + M.key + '.mjs: do not edit */', '#ifndef ' + guard, '#define ' + guard, '#include "cport_rt.h"', '#include "records.h"', '#include "words.h"', '#include "pulled.h"', includes(ctx, M), '',
     ents.map((e) => e.h).join(''), ...protos, '', '#endif', ''].join('\n');
   const notes = funcs.filter((F) => F.refusal).map((F) => ' * ' + F.name + ': ' + F.refusal.kind + (F.refusal.message.includes('(') ? ' ' + F.refusal.message.slice(F.refusal.message.indexOf('('), F.refusal.message.lastIndexOf(')') + 1) : ''));
   const lost = M.refused.map((r) => ' * ' + r.name + ' (' + r.what + '): ' + r.kind);
   const body = [STAMP + M.key + '.mjs: do not edit */', '#include <stddef.h>', '#include "' + M.cn + '.h"', includes(ctx, M), '',
-    ents.map((e) => e.c).join(''), ...priv, '', ...ok.map((F) => F.c.text), '#ifndef CP_NO_REFLECT   /* the harness\'s tables: not part of what ships */', reflection(ctx, M, ents, ok), '#endif',
+    ents.map((e) => e.c).join(''), ...priv, '', ...ok.map((F) => F.c.text), '#ifdef CP_TEST_REFLECT   /* the harness\'s tables: not part of what ships */', reflection(ctx, M, ents, ok), '#endif',
     '/* not translated here:', ...notes, ...lost, ' */', ''].join('\n');
   return { h: head, c: body };
 }

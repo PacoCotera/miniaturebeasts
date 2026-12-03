@@ -1,7 +1,11 @@
 /* The test harness: reads cport/vectors.txt (made from the JS only) and checks the generated C against it.
- *   C lines: set the records the JS had before the call, call the function, compare the result and the records after with the JS's.
+ *   C lines: build the record the JS had before the call, call the function, compare the result and the whole record with the record the JS had after.
  *   K, T, S, A lines: compare every constant, table, string and string table with the JS's.
- * It knows no game names: it walks the descriptor tables the generator wrote (the generated .c files and registry.c).
+ * It knows no game names: it walks the descriptor tables the generator wrote (the generated .c files built with CP_TEST_REFLECT, and registry.c).
+ *
+ * A record is written as words "path=spec", for the fields that differ from what a fresh record (the record's own factory) holds:
+ *   path  a field, "a.b" a field of a record held in it, "a[3]" or "a[3].b" an element of an array of records or of pointers to records;
+ *   spec  a whole number, "null", "obj" (a pointer to a record that is there), or "length:index:value,..." for an array's values that are not 0.
  * usage: cport_test <vectors.txt> [-v]      exit code 0 when every vector matches */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
@@ -29,16 +33,44 @@ static const cp_module *find_module(const char *key) {
 static const cp_type *find_type(const char *name) {
   for (int i = 0; i < cp_module_n; i++)
     for (int k = 0; k < cp_modules[i]->ntypes; k++) if (strcmp(cp_modules[i]->types[k].name, name) == 0) return &cp_modules[i]->types[k];
+  for (int i = 0; i < cp_extra_type_n; i++) if (strcmp(cp_extra_types[i].name, name) == 0) return &cp_extra_types[i];
   return NULL;
 }
 
-/* ---- a snapshot word "name=spec": a whole number, null, or length:index:value,index:value ---- */
-typedef struct { long len; int is_null; int64_t *v; } spec_t;
+/* ---- the memory one vector uses: records and arrays the harness made, freed together; the length of each array a pointer field points at ---- */
+typedef struct { void *p; long len; } block;
+static block blocks[4096];
+static int nblocks = 0;
+
+static void *grab(size_t bytes, long len) {
+  if (nblocks == (int)(sizeof blocks / sizeof blocks[0])) { fprintf(stderr, "cport: a vector needs more than %d blocks\n", nblocks); exit(2); }
+  void *p = calloc(1, bytes + 16);
+  blocks[nblocks].p = p;
+  blocks[nblocks].len = len;
+  nblocks++;
+  return p;
+}
+
+static long length_of(const void *p) {
+  for (int i = 0; i < nblocks; i++) if (blocks[i].p == p) return blocks[i].len;
+  return 0;
+}
+
+static void release(void) {
+  while (nblocks > 0) free(blocks[--nblocks].p);
+}
+
+/* ---- a spec: a whole number, null, obj, or length:index:value,index:value ---- */
+typedef struct { long len; int is_null; int is_obj; int64_t *v; } spec_t;
 
 static spec_t parse_spec(const char *s) {
-  spec_t r = { 0, 0, NULL };
+  spec_t r = { 0, 0, 0, NULL };
   if (strcmp(s, "null") == 0) {
     r.is_null = 1;
+    return r;
+  }
+  if (strcmp(s, "obj") == 0) {
+    r.is_obj = 1;
     return r;
   }
   char *colon = strchr(s, ':');
@@ -63,9 +95,10 @@ static int64_t get(const void *base, int size, int is_signed, size_t k) {
   const unsigned char *p = (const unsigned char *)base + k * (size_t)size;
   if (size == 1) return is_signed ? (int64_t)(int8_t)p[0] : (int64_t)p[0];
   if (size == 2) { int16_t a; uint16_t b; if (is_signed) { memcpy(&a, p, 2); return a; } memcpy(&b, p, 2); return b; }
-  int32_t c;
-  memcpy(&c, p, 4);
-  return c;
+  if (is_signed) { int32_t c; memcpy(&c, p, 4); return c; }
+  uint32_t u;
+  memcpy(&u, p, 4);
+  return u;
 }
 
 static void put(void *base, int size, size_t k, int64_t v) {
@@ -80,32 +113,120 @@ static const cp_field *find_field(const cp_field *f, int n, const char *name) {
   return NULL;
 }
 
-/* A buffer the harness points a pointer field at, for the length of one vector. */
-static void *loan[8];
-static int nloan = 0;
-static void release(void) {
-  while (nloan > 0) free(loan[--nloan]);
+/* A fresh record of a type: zero, then (for a type with a factory that takes nothing) what the factory makes. */
+static void *make_record(const cp_type *t, int fresh) {
+  void *r = grab(t->size, 0);
+  if (fresh && t->make) t->make(r);
+  return r;
 }
 
-static void apply(unsigned char *obj, const cp_field *f, const char *spec) {
+/* ---- writing a word into a record ---- */
+static void apply_leaf(unsigned char *obj, const cp_field *f, const char *spec) {
   spec_t s = parse_spec(spec);
   unsigned char *at = obj + f->off;
-  if (s.is_null) {
-    const void *nul = NULL;
-    memcpy(at, &nul, sizeof nul);
-  } else if (f->ptr) {
-    void *buf = calloc((size_t)s.len + 1, (size_t)f->size);
-    loan[nloan++] = buf;
+  if (s.is_null) memset(at, 0, sizeof(void *));
+  else if (f->ptr) {
+    void *buf = grab((size_t)(s.len + 1) * (size_t)f->size, s.len);
     for (long k = 0; k < s.len; k++) put(buf, f->size, (size_t)k, s.v[k]);
     memcpy(at, &buf, sizeof buf);
   } else if (f->array) {
-    if ((size_t)s.len != f->count) fail("array length differs", f->name);
+    if ((size_t)s.len > f->count) fail("array longer than the C holds", f->name);   // a test's hand-made record may hold a shorter array than the real one; the rest stays 0
     for (size_t k = 0; k < f->count; k++) put(at, f->size, k, k < (size_t)s.len ? s.v[k] : 0);
   } else put(at, f->size, 0, s.v[0]);
   free(s.v);
 }
 
-static int same_as(const unsigned char *obj, const cp_field *f, const char *spec) {
+/* The record a pointer slot points at: the one that is there, or a new zero one. */
+static unsigned char *record_at_slot(unsigned char *slot, const char *sub) {
+  unsigned char *p;
+  memcpy(&p, slot, sizeof p);
+  if (p == NULL) {
+    const cp_type *t = find_type(sub);
+    p = t ? make_record(t, 0) : NULL;
+    memcpy(slot, &p, sizeof p);
+  }
+  return p;
+}
+
+/* "name", "name[3]" and what follows the first dot. */
+static const cp_field *split_path(const cp_type *t, char *path, long *idx, char **rest) {
+  char *dot = strchr(path, '.');
+  *rest = NULL;
+  if (dot) {
+    *dot = 0;
+    *rest = dot + 1;
+  }
+  *idx = 0;
+  char *br = strchr(path, '[');
+  if (br) {
+    *br = 0;
+    *idx = strtol(br + 1, NULL, 10);
+  }
+  return find_field(t->fields, t->nfields, path);
+}
+
+static void apply_path(unsigned char *obj, const cp_type *t, char *path, const char *spec) {
+  long idx;
+  char *rest;
+  const cp_field *f = split_path(t, path, &idx, &rest);
+  if (f == NULL) { fail("no such field", path); return; }
+  if (f->kind == 0) {
+    apply_leaf(obj, f, spec);
+    return;
+  }
+  const cp_type *sub = find_type(f->sub);
+  if (sub == NULL) { fail("no such record type", f->sub); return; }
+  unsigned char *at = obj + f->off;
+  if (f->kind == 3) at += (size_t)idx * f->stride;
+  if (f->kind == 6) at += (size_t)idx * sizeof(void *);
+  if (f->kind == 5 || f->kind == 6) {
+    if (strcmp(spec, "null") == 0 && rest == NULL) { memset(at, 0, sizeof(void *)); return; }
+    at = record_at_slot(at, f->sub);
+  }
+  if (rest) apply_path(at, sub, rest, spec);
+}
+
+/* ---- comparing a record with the one expected ---- */
+static const char *differ(const unsigned char *a, const unsigned char *e, const cp_type *t);
+
+static const char *differ_field(const unsigned char *a, const unsigned char *e, const cp_field *f) {
+  size_t n = f->array ? f->count : 1;
+  if (f->kind == 0 && !f->ptr) return memcmp(a + f->off, e + f->off, n * (size_t)f->size) ? f->name : NULL;
+  if (f->kind == 0) {
+    const unsigned char *pa;
+    const unsigned char *pe;
+    memcpy(&pa, a + f->off, sizeof pa);
+    memcpy(&pe, e + f->off, sizeof pe);
+    if ((pa == NULL) != (pe == NULL)) return f->name;
+    return pe && memcmp(pa, pe, (size_t)length_of(pe) * (size_t)f->size) ? f->name : NULL;
+  }
+  const cp_type *sub = find_type(f->sub);
+  if (sub == NULL) return f->name;
+  for (size_t k = 0; k < (f->kind == 2 || f->kind == 5 ? 1 : f->count); k++) {
+    const unsigned char *x = a + f->off + (f->kind == 3 ? k * f->stride : f->kind == 6 ? k * sizeof(void *) : 0);
+    const unsigned char *y = e + f->off + (f->kind == 3 ? k * f->stride : f->kind == 6 ? k * sizeof(void *) : 0);
+    if (f->kind == 5 || f->kind == 6) {
+      memcpy(&x, x, sizeof x);
+      memcpy(&y, y, sizeof y);
+      if ((x == NULL) != (y == NULL)) return f->name;
+      if (x == NULL) continue;
+    }
+    if (differ(x, y, sub)) return f->name;
+  }
+  return NULL;
+}
+
+/* The name of the first field that differs, or NULL when the two records are the same. */
+static const char *differ(const unsigned char *a, const unsigned char *e, const cp_type *t) {
+  for (int i = 0; i < t->nfields; i++) {
+    const char *d = differ_field(a, e, &t->fields[i]);
+    if (d) return d;
+  }
+  return NULL;
+}
+
+/* ---- the module's own records ("@NAME.field=spec" words): written and checked field by field ---- */
+static int leaf_same(const unsigned char *obj, const cp_field *f, const char *spec) {
   spec_t s = parse_spec(spec);
   const unsigned char *at = obj + f->off;
   int ok = 1;
@@ -113,7 +234,6 @@ static int same_as(const unsigned char *obj, const cp_field *f, const char *spec
     const void *p;
     memcpy(&p, at, sizeof p);
     ok = s.is_null ? p == NULL : p != NULL;
-    for (long k = 0; ok && !s.is_null && k < s.len; k++) ok = get(p, f->size, f->is_signed, (size_t)k) == s.v[k];
   } else if (f->array) {
     ok = (size_t)s.len == f->count;
     for (size_t k = 0; ok && k < f->count; k++) ok = get(at, f->size, f->is_signed, k) == s.v[k];
@@ -122,30 +242,33 @@ static int same_as(const unsigned char *obj, const cp_field *f, const char *spec
   return ok;
 }
 
-/* Walks the words of a snapshot; `fn` is apply (mode 0) or the comparison (mode 1). A word "G.field=spec" belongs to the module record G. */
-static void each_word(const cp_module *m, void *rec, const cp_type *type, char *words, int mode) {
+static void each_global(const cp_module *m, char *words, int check) {
   char *save;
   for (char *w = strtok_r(words, " ", &save); w; w = strtok_r(NULL, " ", &save)) {
     char *eq = strchr(w, '=');
     *eq = 0;
-    char *dot = strchr(w, '.');
-    unsigned char *obj = rec;
-    const cp_field *fields = type ? type->fields : NULL;
-    int n = type ? type->nfields : 0;
-    const char *field = w;
-    if (dot) {
-      *dot = 0;
-      field = dot + 1;
-      obj = NULL;
-      for (int k = 0; k < m->nglobs; k++) if (strcmp(m->globs[k].name, w) == 0) { obj = m->globs[k].obj; fields = m->globs[k].fields; n = m->globs[k].nfields; }
-      if (obj == NULL) { fail("no such record", w); continue; }
-    }
-    const cp_field *f = find_field(fields, n, field);
-    if (f == NULL) { fail("no such field", field); continue; }
-    if (mode == 0) apply(obj, f, eq + 1);
-    else if (!same_as(obj, f, eq + 1)) fail("field differs after the call:", field);
+    char *dot = strchr(w + 1, '.');
+    *dot = 0;
+    const cp_glob *g = NULL;
+    for (int k = 0; k < m->nglobs; k++) if (strcmp(m->globs[k].name, w + 1) == 0) g = &m->globs[k];
+    const cp_field *f = g ? find_field(g->fields, g->nfields, dot + 1) : NULL;
+    if (f == NULL) { fail("no such module record or field", w + 1); continue; }
+    if (!check) apply_leaf(g->obj, f, eq + 1);
+    else if (!leaf_same(g->obj, f, eq + 1)) fail("module record field differs after the call:", f->name);
   }
   free(words);
+}
+
+/* ---- one record's words ---- */
+static void apply_words(unsigned char *obj, const cp_type *t, const char *words) {
+  char *copy = strcpy(malloc(strlen(words) + 1), words);
+  char *save;
+  for (char *w = strtok_r(copy, " ", &save); w; w = strtok_r(NULL, " ", &save)) {
+    char *eq = strchr(w, '=');
+    *eq = 0;
+    apply_path(obj, t, w, eq + 1);
+  }
+  free(copy);
 }
 
 static char *dup(const char *s) { return strcpy(malloc(strlen(s) + 1), s); }
@@ -161,7 +284,7 @@ static char *unhex(const char *hex) {
   return out;
 }
 
-/* ---- one C line ---- */
+/* ---- one C line: C <module> <function> <n> <args> | <has result> <result> | <record type> | <before> | <after> | <module records before> | <module records after> ---- */
 static void call_line(char *segs[MAXSEG], long *counts_total) {
   char *save;
   strtok_r(segs[0], " ", &save);
@@ -174,19 +297,24 @@ static void call_line(char *segs[MAXSEG], long *counts_total) {
   for (int i = 0; m && i < m->nfns; i++) if (strcmp(m->fns[i].name, fname) == 0) fn = &m->fns[i];
   if (!fn) { fail("function not in the C build:", fname); return; }
   const cp_type *type = strcmp(segs[2], "-") ? find_type(segs[2]) : NULL;
-  void *rec = calloc(1, type ? type->size + 16 : 16);
-  if (strcmp(segs[3], "-")) each_word(m, rec, type, dup(segs[3]), 0);
-  char *gb = strcmp(segs[5], "-") ? dup(segs[5]) : NULL;
-  if (gb) each_word(m, rec, type, gb, 0);
+  size_t flen = strlen(fname);
+  int is_factory = type && flen > 4 && strcmp(fname + flen - 4, "_new") == 0 && strncmp(fname, type->name, flen - 4) == 0 && strlen(type->name) == flen - 4;
+  /* a factory's vector is written against zero: the C factory must make what the JS one made, from nothing */
+  void *rec = type ? make_record(type, !is_factory) : grab(16, 0);
+  if (type && strcmp(segs[3], "-")) apply_words(rec, type, segs[3]);
+  if (strcmp(segs[5], "-")) each_global(m, dup(segs[5]), 0);
   int32_t ret = fn->f(args, rec);
   if (fn->has_ret && ret != (int32_t)strtol(segs[1] + 2, NULL, 10)) fail("result differs:", fname);
   const char *ra = strcmp(segs[4], "=") == 0 ? segs[3] : segs[4];
   const char *ga = strcmp(segs[6], "=") == 0 ? segs[5] : segs[6];
-  if (strcmp(ra, "-")) each_word(m, rec, type, dup(ra), 1);
-  else if (type && strcmp(segs[3], "-")) fail("record not given after the call:", fname);
-  if (strcmp(ga, "-")) each_word(m, rec, type, dup(ga), 1);
+  if (type) {
+    void *want = make_record(type, !is_factory);
+    if (strcmp(ra, "-")) apply_words(want, type, ra);
+    const char *d = differ(rec, want, type);
+    if (d) fail("record differs after the call, first at field:", d);
+  }
+  if (strcmp(ga, "-")) each_global(m, dup(ga), 1);
   release();
-  free(rec);
   (*counts_total)++;
 }
 
@@ -226,7 +354,7 @@ static void const_line(char *line) {
       if (t->count != (size_t)n) fail("string table length differs:", name);
       for (long k = 0; k < n && (size_t)k < t->count; k++) {
         const char *hex = strtok_r(NULL, " ", &save);
-        char *want = unhex(hex);
+        char *want = unhex(hex + 1);
         if (strcmp(want, t->p[k]) != 0) fail("string table entry differs:", name);
         free(want);
       }

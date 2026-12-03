@@ -5,7 +5,7 @@
 import { readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generate } from './gen.mjs';
+import { generate, all_modules } from './gen.mjs';
 import { read_module } from './module.mjs';
 import { table_type } from './emit.mjs';
 
@@ -144,7 +144,7 @@ function show(title, out) {
 }
 
 function main() {
-  const keys = files();
+  const keys = all_modules();
   const strict = measure(keys, {});
   const lax = measure(keys, { lax: true });
   const tokens = new Map();
