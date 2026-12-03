@@ -16,7 +16,7 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
+import { CREATURE_SIZE } from '../data/creatures.mjs';
 import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX } from '../data/look.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
 import { readFileSync } from 'node:fs';
@@ -44,11 +44,9 @@ function scene(feats) {
   const side = PLACE_W + 2 * EDGE_M;
   veil_make(veil, new Uint8Array(side * side), side, side);
   const sc = { g, lv: level_make(p, Uint8Array.from([0, 1])), fx, veil, wl: { d2: 0, fog_on: 0, px: 0, py: 0 }, light: { lamp: 0 }, now: 0, motion: 0 };
-  const pic = new Uint8Array(LOIKA_SIZE * LOIKA_SIZE);
-  pic[PIC_TOP * LOIKA_SIZE + 5] = 1;
   const inp = tag_in_new();
   inp.sc = sc;
-  inp.art = { loika: [pic], loika_top: PIC_TOP };
+  inp.art = { loika_top: PIC_TOP };
   inp.cam = { x: 0, y: 0 };
   inp.self = 0;
   inp.name_w = NAME_W;
@@ -187,10 +185,10 @@ test('her baked top is the first drawn row of the higher of her two idle frames 
   const pack = Uint8Array.from(readFileSync(new URL('../../baked/pack/creature.pack', import.meta.url)));
   const { art } = creatureart_load(pack, new Uint8Array(768));
   const scan = (pic) => {
-    for (let y = 0; y < LOIKA_SIZE; y++) for (let x = 0; x < LOIKA_SIZE; x++) if (pic[y * LOIKA_SIZE + x] !== 0) return y;
-    return LOIKA_SIZE;
+    for (let y = 0; y < CREATURE_SIZE; y++) for (let x = 0; x < CREATURE_SIZE; x++) if (pic[y * CREATURE_SIZE + x] !== 0) return y;
+    return CREATURE_SIZE;
   };
-  const rest = scan(art.loika[LOIKA_FRAME_IDLE]);
+  const rest = scan(art.frames[0]);
   assert.equal(art.loika_top, rest, 'the bobbed frame stands one row lower, so its top is rest + 1 and the higher of the two is the rest frame\'s');
 });
 

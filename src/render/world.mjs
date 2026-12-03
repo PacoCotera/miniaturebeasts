@@ -12,7 +12,9 @@ import {
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
-import { LOIKA_SORT, LOIKA_SIZE, LOIKA_FRAME_IDLE, CR_MAX } from '../data/creatures.mjs';
+import {
+  CREATURE_SORT, CREATURE_SIZE, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+} from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
@@ -200,8 +202,8 @@ function pawn_draw(view, art, sc, cam, lut, hero_lut, jx) {
   if (g.carry) blit_raw(view, bx + FRUIT_DX - cam.x, by + FRUIT_DY - cam.y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lut);
 }
 
-// A wild Loika is in the picture when the lamp reaches her (by day always: she shows under the veil too, as the page draws her),
-// drawn like the pawn, centred on her tile, turned to the left when she faces left.
+// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
+// drawn like the pawn, centred on its tile, turned to the left when it faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
 
 export function creature_seen(sc, x, y) {
@@ -211,24 +213,28 @@ export function creature_seen(sc, x, y) {
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
-// The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with her pictures), none by day.
+// The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with the pictures), none by day.
 function creature_lut(art, light) {
-  if (light.level === LEVEL_DUSK) return art.loika_dusk;
-  if (light.level === LEVEL_NIGHT) return art.loika_night;
+  if (light.level === LEVEL_DUSK) return art.creature_dusk;
+  if (light.level === LEVEL_NIGHT) return art.creature_night;
   return null;
 }
 
-// She is alive as the reference draws her (render/fx.mjs wild_pose): she slides to her new tile with her two step frames, and standing she
-// bobs a pixel to her own beat; with less motion asked for she stands still.
+// It is alive as the reference draws it (render/fx.mjs wild_pose): it slides to its new tile, the first half in its idle picture (the
+// reference's step 0 is the idle) and the second in its step frame when its kind has one, a hopper's drawn 1 px higher, and standing it
+// bobs a pixel to its own beat; with less motion asked for it stands still. The pictures are the kind's (its row in the creature art).
 function creature_draw(view, art, sc, i, cam, lut) {
   const g = sc.g;
   const pl = game_here(g);
   const pose = wild_pose(sc.fx, g, i, sc.now, sc.motion);
+  const row = pl.cr_sp[i] * CREATURE_ROW_N;
+  const rows = art.creature_rows;
+  const stepping = pose.step === 1 && rows[row + CREATURE_ROW_FRAMES] === 2;
   const bx = pose.x + PAWN_DX;
-  const by = pose.y + PAWN_DY + pose.dy;
+  const by = pose.y + PAWN_DY + pose.dy - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
   const flip = pl.cr_face[i] < 0;
-  const frame = art.loika[pose.step < 0 ? LOIKA_FRAME_IDLE : LOIKA_FRAME_IDLE + 1 + pose.step];
-  blit_raw(view, bx - cam.x, by - cam.y, pic_of(frame, LOIKA_SIZE, LOIKA_SIZE, flip), lut);
+  const frame = art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
+  blit_raw(view, bx - cam.x, by - cam.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), lut);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -320,7 +326,7 @@ function extra_fill(sc) {
   // the veil too; at night only within the lamp.
   for (let i = 0; i < game_here(sc.g).cr_n; i++) {
     const here = game_here(sc.g);
-    if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + LOIKA_SORT, CREATURE_SLOT - i);
+    if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
   extra_pieces(sc);
