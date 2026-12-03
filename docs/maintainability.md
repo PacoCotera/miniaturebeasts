@@ -241,9 +241,9 @@ Sizes: **XS** minutes, **S** one small job, **M** one job over a layer, **L** a 
 | 2 | `rewrite-assets-2` | M | The manifest: `docs/assets.md` (its format), `assets/origins.json`, one `assets/<pack>/manifest.json` a pack with a row for each of the 342 entries, the tool that writes and checks them (`tools/check-assets.mjs`, `tools/assets-floor.json`); rows 21 and 24 | After 1. Not beside `rewrite-map-3` or `-3b` (they add entries to `mapmarks.pack`) |
 | 3 | `rewrite-assets-3` | M | The sources come in: the 77 pictures copied byte for byte from the pinned commit, the pixel desk's marks, each with its row; rows 22 and 25 | After 2. Needs the art director's line on the three unsigned look marks and the pixel desk's line on its marks; without them those rows go on the floor by name |
 | 4 | `rewrite-assets-4` | M | The pack tool reads pictures through the manifest; the first pack, `pieces` (27 sources), is made from `assets/`; its number file and its baker go; row 23 | After 3 |
-| 5 | `rewrite-assets-5` | M | `hold`, `fx`, `look` | After 4 |
-| 6 | `rewrite-assets-6` | M | `faces`, `cards`, `daystrip` (the three cards' 810,000 bytes of second copy go) | After 5 |
-| 7 | `rewrite-assets-7` | M | `hud`, `probe`: the four stills they are cut from come in as pictures, each piece a rectangle of its still | After 6 |
+| 5 | `rewrite-assets-5` | M | `hud`, `fx`, `look` (the two others are made in part from the top bar's pieces, so it moves first) | After 4 |
+| 6 | `rewrite-assets-6` | M | `hold`, `faces`, `cards` (the three cards' 810,000 bytes of second copy go) | After 5 |
+| 7 | `rewrite-assets-7` | M | `daystrip`, `probe`: 143 entries, most of them cut from stills or drawn by the reference's code, saved once as pictures | After 6 |
 | 8 | `rewrite-assets-8` | M | The palette as one source with what each range of numbers is for; `walk`, `creature`, `weather`, `light` | After 7. Not beside `rewrite-species-4-2` or a later species job that bakes creature art |
 | 9 | `rewrite-assets-9` | M | `tiles`: the two atlases move to `assets/`, the tile set's metadata file (names, sizes, anchors, the third-party kit's licence) | After 8 |
 | 10 | `rewrite-assets-10` | S | `mapmarks` | After 4 and after `rewrite-map-3b` |
@@ -285,7 +285,7 @@ What the lead did not list, and the brief asks:
 | **A manifest**: a row a file with where it came from, its hash, who made it, its licence | Asset pipelines generally; the licence field is SPDX's identifier and the one-record-a-file habit is REUSE's; pinning by content hash is a lock file's idea | **ADOPT** | The art is made by desks in other repositories and signed by hash. A row is the only thing that ties a number in a pack to a signed picture |
 | **Source assets in the repo, apart from the built ones** | The usual `assets/` (sources) beside the build's output; engines keep the import settings beside each source | **ADOPT** (the choice to bring them in rather than pin them outside is ours: 7.3) | The built ones are the packs; the sources are today in another repository, a work folder, or nowhere |
 | **A pinned source outside** (repository, commit, path, sha256) | Lock files, submodules | **ADOPT IN PART**: every row keeps its origin so a copy can be checked against it; only the tile set's 208 pictures stay outside behind it (7.3) | A pin cannot hold what is in no commit, and a check that needs the other repository cannot run on the port's machine |
-| **A sprite sheet with its data file**: Aseprite's `--data` JSON (`frames`, each a `frame` rectangle x, y, w, h and a `duration`; `meta` with the image, its size, `frameTags`) and TexturePacker's JSON (`frame`, `rotated`, `trimmed`, `spriteSourceSize`, `sourceSize`, `pivot`) | The two tools' export formats, which most 2D engines read | **ADOPT IN PART**: the idea whole (the pack's directory is the data file, in binary; the manifest gives it the names it lacks), and `frame` as the name of the rectangle where an entry is cut out of a larger picture. Not `rotated` and `trimmed` (nothing is packed that way), not `duration` (frame times are rules of the draw, in `data/`; a second copy would drift), not the file shape itself | Our sheets are not pictures an editor opens: a pack holds palette numbers, the sprite atlas is rows of runs. A file in those tools' shape would describe an image that does not exist |
+| **A sprite sheet with its data file**: Aseprite's `--data` JSON (`frames`, each a `frame` rectangle x, y, w, h and a `duration`; `meta` with the image, its size, `frameTags`) and TexturePacker's JSON (`frame`, `rotated`, `trimmed`, `spriteSourceSize`, `sourceSize`, `pivot`) | The two tools' export formats, which most 2D engines read | **ADOPT IN PART**: the idea whole (the pack's directory is the data file, in binary; the manifest gives it the names it lacks). Their word `frame`, for the rectangle an entry is cut from, is the word we use the day a source is a sheet (none is today: every source is one picture). Not `rotated` and `trimmed` (nothing is packed that way), not `duration` (frame times are rules of the draw, in `data/`; a second copy would drift), not the file shape itself | Our sheets are not pictures an editor opens: a pack holds palette numbers, the sprite atlas is rows of runs. A file in those tools' shape would describe an image that does not exist |
 | **Tile set metadata**: Tiled's tileset (tile size, count, columns, the image, and for a tile its properties and animation; Wang sets for edges) and LDtk's (the image's path, grid size, tags and custom data a tile) | The two map editors' formats | **ADOPT IN PART**: one metadata file a tile set that states the tile size, the counts, each sprite's name, size and anchor, each tile's frames, what blocks, and the licence. Not their file formats | The atlas is not an image those editors can open, and the edges are laid by the land maker's own layering rules, where they have Wang sets and rule layers |
 | **Names** `kind_name_state_dir_frame` | Common practice in engine style guides (a prefix for the kind, fields joined by underscores) and sprite exporters' file name patterns | **ADOPT**; the exact grammar is ours (7.3) | 73 of the 77 source file names are already regular lower-case words; a pack entry has no name at all |
 | **Sound as files with a cue list** | Engines' audio pipelines | **NOT** the files: a sound here is two or three notes. **ADOPT** the list: a row that names the table, its source and its check | The device's player takes the same note queue |
@@ -303,7 +303,7 @@ The fields of the two sheet formats and of Tiled's tileset were confirmed by sea
 | --- | --- | --- |
 | Pictures the bakers read from the old game's repository | 77 | 147,109 |
 | The pixel desk's map marks (1 today; `rewrite-map-3` adds more) | 1 | under 1,000 |
-| The four stills (taken again from the reference, once) and what the reference's code draws (the weather's 10 pictures, 10 menu icons, the day strip's 20), saved as pictures | about 45 | not measured; an estimate of 100,000 |
+| What was cut from the four stills (the top bar's 18 pieces, the Probe's 48) and what the reference's code draws (the weather's 10 pictures, 10 menu icons, the day strip's 20, the kinds' 8 frames), saved once as pictures from the numbers in git | about 115 | not measured; an estimate of 100,000 |
 | Tables that only the reference's code can make (light, the palette, blends) | a few | about 30,000 as text |
 | **Comes in** | | **about 0.3 MB** |
 | **Goes out**: 16 number files (1,009,094), the three cards' raw copies (810,000), the veil's table (73,728: our own code makes it) | 20 | **1,892,822** |
@@ -342,7 +342,7 @@ One manifest a pack, so that jobs on two packs never write one file. A source ro
 
 ```json
 { "entry": 1, "name": "walk/pawn_step_down_0", "kind": "picture", "w": 32, "h": 32, "dx": 0, "dy": 0,
-  "from": "walk/pawn_step_down_0", "colours": "exact, else a free number" }
+  "from": "walk/pawn_step_down_0", "colours": "exact" }
 ```
 
 | Field | Says | Checked by |
@@ -350,11 +350,11 @@ One manifest a pack, so that jobs on two packs never write one file. A source ro
 | `name` | The asset's name (the grammar below) | Row 24 |
 | `file`, `sha256` | The source in `assets/<pack>/` and its hash | Row 22, on every machine |
 | `origin`, `path` | A key of `origins.json` and the path there at its commit | Row 22, where the origin is |
-| `made` | `painted`, `pixel`, `drawn by code`, `cut from a still`, `taken from the reference's drawing`, `converted`, `third-party` | Review; the art director confirms it for her rows |
+| `made` | `painted`, `pixel`, `drawn by code`, `cut from a still`, `taken from the reference's drawing`, `taken from the reference's code` (a table), `converted`, `third-party` | Review; the art director confirms it for her rows |
 | `desk`, `sign` | The desk that made it and the signed list's id for these bytes; an empty sign only for a name on the floor list | Row 22 |
 | `licence` | `ours`, or the SPDX name of a third party's licence (`CC0-1.0` for the kit a part of the tile set is cut from) | Row 22: never empty |
 | `entry`, `kind`, `w`, `h`, `dx`, `dy` | The entry's number and what the pack's directory says of it | Row 21, against the pack |
-| `from`, `frame` | The source, or sources, it is made from; `frame` (x, y, w, h) when it is cut out of a larger picture | Rows 21 and 20 |
+| `from`, `scale` | The source, or sources, it is made from; `scale` 2 when the entry is its source doubled by the nearest pixel (a pod in the Case, the day's pictures in the Log) | Rows 21 and 20 |
 | `colours` | How a pixel becomes a palette number: exact only; exact, else the nearest; its own colour list | Row 20: the pack tool follows it |
 | `by` | For a table: the tool and the inputs that make it | Row 20 |
 
@@ -365,7 +365,7 @@ One manifest a pack, so that jobs on two packs never write one file. A source ro
 - No two names may differ only by `-` and `_`. A source keeps its own name in its origin; the row's `path` records it.
 - The code's constants (`WALK_ENTRY_PAWN`, `HUD_NAMES`) are not renamed by these jobs and the game never reads a manifest: the manifest ties a name to the number the code uses.
 
-**What changes for the bakers.** Today: 16 scripts, each with its own way from a picture to numbers, write number files that one tool packs. After: `tools/art-pack.mjs` reads the pictures through the manifest and writes the packs; a baker survives only as the script that once took a picture or a table from the reference into `assets/`, named in that row's `by`. The five bakers that crop stills become `frame` rectangles in a manifest. Each pack's move is proven the same way: the pack made from `assets/` is the pack in git, byte for byte.
+**What changes for the bakers.** Today: 16 scripts, each with its own way from a picture to numbers, write number files that one tool packs. After: `tools/art-pack.mjs` reads the pictures through the manifest and writes the packs; the bakers go, pack by pack. What a baker cut from a still, or took from the reference's own drawing, is saved once as a picture from the numbers already in git, with the baker and the commit named in its row's `by`: no still is taken again, and the reference is frozen at its pin, so nothing needs taking twice. Two bakers stay, because what they take still changes: `tools/bake-creature-art.mjs` (a species job adds a kind) and `tools/bake-place.mjs` (the places; it also writes the tile set's tables). Both read the reference's code and no picture file. From their pack's job on they write sources and rows into `assets/`, where the reference is, and the pack is made from those on every machine. Each pack's move is proven the same way: the pack made from `assets/` is the pack in git, byte for byte.
 
 **Sound, words and type** stay where they are, in `src/data/` and `spike/src/`: they are code-shaped data the game imports. `assets/data.json` gives each a row: the file, the reference's file and commit it was written from (or the editor, for new words), whether a script writes it or a hand typed it, and the check that compares it.
 
