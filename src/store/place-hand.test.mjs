@@ -93,15 +93,15 @@ export function place_hand_fit(p) {
   return n;
 }
 
-// A spawn area of w x h tiles at x, y for the kind `kind` (a number of the species table), at the end of the place's list. Returns its
-// place, or -1 when the place holds the most areas.
-export function place_hand_area(p, x, y, w, h, kind) {
-  const s = p.area_n;
-  if (s >= PLACE_AREA_MAX) return -1;
-  for (const [name, value] of [['area_x', x], ['area_y', y], ['area_w', w], ['area_h', h], ['area_kind', kind]]) {
-    if (p[name].length === 0) p[name] = new Uint8Array(PLACE_AREA_MAX);
-    p[name][s] = value;
+// A spawn area `area` ({ x, y, w, h } in tiles) for the kind `kind` (a number of the species table), at the end of the place's list.
+// Returns its place, or -1 when the place holds the most areas.
+export function place_hand_area(place, area, kind) {
+  const at = place.area_n;
+  if (at >= PLACE_AREA_MAX) return -1;
+  for (const [name, value] of [['area_x', area.x], ['area_y', area.y], ['area_w', area.w], ['area_h', area.h], ['area_kind', kind]]) {
+    if (place[name].length === 0) place[name] = new Uint8Array(PLACE_AREA_MAX);
+    place[name][at] = value;
   }
-  p.area_n += 1;
-  return s;
+  place.area_n += 1;
+  return at;
 }

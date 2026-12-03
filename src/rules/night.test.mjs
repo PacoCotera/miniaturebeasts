@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { creatures_enter, creatures_tick } from './creatures.mjs';
+import { creatures_tick } from './creatures.mjs';
+import { spawn_enter } from './spawn.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { night_asleep, night_case_sleeper, night_her_check, night_her_confirm, night_her_cancel, night_fall, night_wake } from './night.mjs';
 import { turn_arrive } from './turn.mjs';
@@ -53,7 +54,7 @@ function world() {
   creatures_ranks(json('../../baked/creatures.json'), R.loika_rank);
   names_order(1, R.name_order);
   game_set_pos(g, 14, 14);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   return { g, lv };
 }
 
@@ -223,7 +224,7 @@ test('a pod in the case stays asleep through the turn, and her routine does not 
   game_light_spend(g, DAY_LIGHT - g.spent - 1);
   day_spend(g, lv, 1);
   assert.equal(night_asleep(g, id), 1);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   for (let k = 0; k < game_here(g).cr_n; k++) assert.notEqual(game_here(g).cr_id[k], id);
   assert.equal(finds_action(g, lv), CHECK_STILL);
   press_action(g, lv, ACT_CONFIRM);

@@ -7,7 +7,8 @@ import { dice_draw_isisi, dice_draw_isis, dice_draw_isii, dice_draw_isiis, dice_
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
 import { stand_loika_out as creatures_stand_at } from './stand.mjs';
-import { creatures_enter, creatures_arrive, creatures_tick, creatures_rt_part } from './creatures.mjs';
+import { creatures_tick, creatures_rt_part } from './creatures.mjs';
+import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { walk_press } from './walk.mjs';
 import { press_action } from './press.mjs';
 import {
@@ -128,7 +129,7 @@ test('arriving, each Loika stands where the reference puts her at dawn; the next
   const lv = place_world();
   const g = game_new();
   game_set_pos(g, 12, 25);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   assert.equal(game_here(g).cr_n, 4);
   assert.deepEqual([0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]), [[8, 19, 24], [9, 3, 5], [10, 13, 23], [11, 12, 1]]);
   game_light_spend(g, 50);   // the morning
@@ -144,7 +145,7 @@ test('a wild Loika stops the explorer\'s step, and the box says a Loika is there
   const lv = place_world();
   const g = game_new();
   game_set_pos(g, 13, 24);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   assert.ok(creatures_stand_at(g, 13, 23));
   const spent = g.spent;
   walk_press(g, lv, DIR_UP);
@@ -159,7 +160,7 @@ test('each place keeps its own Loikas: leaving keeps them in the place, coming b
   const g = game_new();
   game_set_pos(g, 12, 25);
   game_set_cell(g, 0, 0);
-  creatures_enter(g, lv);
+  spawn_enter(g, lv);
   const stood = [0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]);
   game_set_cell(g, 1, 1);   // into another place: it holds none yet
   assert.equal(game_here(g).cr_n, 0);
@@ -208,7 +209,7 @@ test('a place an old save lists holds exactly its list: none made, none left out
   game_cr_token(g, 29, cr_spec({ id: 77, x: 4, y: 5, st: ST_ALERT, t: 1, hide: 3 }));   // an id the realm does not name: she is the save's, so she stays
   assert.equal(game_here(g).cr_live, 1);
   assert.equal(game_here(g).cr_made, 0);
-  creatures_arrive(g, lv);
+  spawn_arrive(g, lv);
   const p = game_here(g);
   assert.equal(p.cr_n, 2, 'the four of the place are not made');
   assert.equal(p.cr_made, 1);
@@ -221,7 +222,7 @@ test('a place an old save lists holds exactly its list: none made, none left out
   assert.ok(!creatures_stand_at(g, 4, 5), 'a hiding one does not');
   game_set_cell(g, 30, 30);
   game_cr_listed(g, 30);
-  creatures_arrive(g, lv);
+  spawn_arrive(g, lv);
   assert.equal(game_here(g).cr_n, 0, 'a place listed with none has none');
   assert.equal(game_here(g).cr_made, 1);
 });
@@ -236,7 +237,7 @@ test('a place an old save lists takes up the haunts the save gave her (the tiles
   for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, 29, i, s, tiles[s]);
   game_cr_token_hs(g, 29, j, SLOT_BED, 5 * TILE_KEY + 3);   // the second has only her bed; (0, 0) is no site
   game_cr_token_hs(g, 29, j, SLOT_WATER, 0);
-  creatures_arrive(g, lv);
+  spawn_arrive(g, lv);
   const p = game_here(g);
   const at = (c, s) => (p.cr_hs[c * SLOT_N + s] < 0 ? -1 : lv.cw.sites.y[p.cr_hs[c * SLOT_N + s]] * TILE_KEY + lv.cw.sites.x[p.cr_hs[c * SLOT_N + s]]);
   assert.deepEqual([0, 1, 2, 3].map((s) => at(0, s)), tiles);

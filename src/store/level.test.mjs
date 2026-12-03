@@ -7,8 +7,8 @@ import { place_hand, place_hand_area } from './place-hand.test.mjs';
 
 test('a level keeps the place\'s spawn areas as kind numbers, in the record\'s order', () => {
   const place = place_hand(24, 28);
-  place_hand_area(place, 3, 5, 4, 3, 1);
-  place_hand_area(place, 14, 2, 6, 4, 2);
+  place_hand_area(place, { x: 3, y: 5, w: 4, h: 3 }, 1);
+  place_hand_area(place, { x: 14, y: 2, w: 6, h: 4 }, 2);
   const level = level_make(place, new Uint8Array(32));
   assert.equal(level.grid.area_n, 2);
   assert.deepEqual(Array.from(level.grid.area_kind.subarray(0, 2)), [1, 2]);

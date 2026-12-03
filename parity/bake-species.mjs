@@ -28,7 +28,7 @@ const FLAG_NEST = 4;
 const FLAG_ROUTINE = 8;
 
 // A chance as the first draw that fails it: the reference's `rnd(...) < p` over a 32-bit draw is `draw < ceil(p * 2^32)` (data/turn.mjs keeps its shares the same way)
-const share_below = (p) => Math.ceil(p * 4294967296);
+const share_below = (chance) => Math.ceil(chance * 4294967296);
 
 // The land codes the reference names in a kind's habitat: a name of L or a code
 const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
@@ -54,7 +54,7 @@ const list = (key) => '[' + rows.map((r) => r[key]).join(', ') + ']';
 // A column of ten-digit numbers, five a line, so no line of the file is long
 const list_wrapped = (key) => {
   const lines = [];
-  for (let from = 0; from < rows.length; from += 5) lines.push('  ' + rows.slice(from, from + 5).map((r) => r[key]).join(', ') + ',');
+  for (let from = 0; from < rows.length; from += 5) lines.push('  ' + rows.slice(from, from + 5).map((row) => row[key]).join(', ') + ',');
   return '[\n' + lines.join('\n') + '\n]';
 };
 const table = [

@@ -1,40 +1,34 @@
-// The wild creatures of the place that keep a routine (the Loika: data/species.mjs SPF_ROUTINE) keep their haunts and move by the part of
-// day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch). On arrival each
-// stands at the haunt her routine keeps at this part of day; after every action that spends light each walks its kind's SP_PACE tiles
-// toward the haunt of the part of day it is now. Writes only through state/ (game_cr_*); the places they may stand are the level's
-// (blocking table, set pieces) and the pawn's tile. Her sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease
-// and hearing is rules/ease.mjs, called for each Loika before her habit. Not here, later steps': her alert, watching and fleeing states,
-// her calm and shake habits, her bolt's walk, the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her
-// by the place's spawn areas).
+// The wild creatures of the place act after every action that spends light. One that keeps a routine (data/species.mjs SPF_ROUTINE: the
+// Loika) keeps its haunts and moves by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and
+// creatureTick's routine branch): it walks its kind's SP_PACE tiles toward the haunt of the part of day it is now. Any other kind, and a
+// routine kind with no haunt to go to, takes the idle step of creatureTick's last branch: a random step by its row's SP_WANDER_BELOW.
+// Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her
+// sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
+// before her habit. Who stands where when a place is made is rules/spawn.mjs. Not here, later steps': the notice, flight, seek, shelter,
+// settle and moment rules of the other kinds, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
 import {
-  CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_PACE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { dice_draw_isiii } from './dice.mjs';
-import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
-import { sites_walkable, sites_field, sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
-import { night_asleep } from './night.mjs';
+import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
+import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
+import { sites_field, sites_rim_refuses } from './sites.mjs';
+import { stand_on, stand_ground, stand_haunt_free, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
-import {
-  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings,
-  creature_spec_new,
-} from '../state/creature.mjs';
+import { game_cr_move, game_cr_face, game_cr_held, game_cr_go } from '../state/creature.mjs';
 import { day_part } from '../state/night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 const DX = [0, 0, -1, 1];     // up, down, left, right
 const DY = [-1, 1, 0, 0];
 
-// Scratch, fixed as C statics would be: her doings and haunts while she is made or sent, and the record haunts_stand hands to haunt_free.
+// Scratch, fixed as C statics would be: her doings while she is sent, and the record haunts_stand hands to stand_haunt_free.
 const DOINGS = doings_new();
-const MADE = creature_spec_new();   // the creature being made: its kind, tile and doings, handed to game_cr_add
-const HAUNTS = new Int16Array(SLOT_N);
 const FREE_CTX = { g: null, lv: null, self: -1 };
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // an action that was no step of his: a Call, a take, a wait
 
@@ -59,14 +53,6 @@ function can_stand(g, lv, self, x, y) {
   return stand_on(g, lv, x, y, self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
 
-// A haunt's stand tile: ground she is let on (the place's reach, the inside of its ring) and nobody on it.
-function haunt_free(ctx, x, y) {
-  const grid = ctx.lv.grid;
-  if (x < 1 || y < 1 || x >= grid.w - 1 || y >= grid.h - 1) return 0;
-  if (!grid.reach[y * grid.w + x] || !stand_ground(ctx.lv, x, y)) return 0;
-  return stand_on(ctx.g, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
-}
-
 function doings_of(g, i, d) {
   const pl = game_here(g);
   d.wary = pl.cr_wary[i];
@@ -82,110 +68,7 @@ function routine_spot(g, lv, cw, i, rt) {
   FREE_CTX.g = g;
   FREE_CTX.lv = lv;
   FREE_CTX.self = i;
-  return haunts_stand(cw.sites, site, haunt_free, FREE_CTX);
-}
-
-// ---------- arrival ----------
-const WILD_ID = new Int16Array(CR_MAX);   // the ids of the creatures the place is made with, and each one's kind
-const WILD_SP = new Uint8Array(CR_MAX);
-
-// The creatures the cell holds now that keep a routine (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is
-// first made, those with a routine: the others are not made here yet): those of the realm's list that are in this cell and not in its
-// cave, in the list's order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed
-// has no roam file has no list: the place's baked Loikas, as the cell was made. Their ids go to WILD_ID and their kinds to WILD_SP.
-// Returns how many.
-function creatures_wild(r, cw) {
-  let n = 0;
-  if (r.n === 0) {
-    for (; n < cw.loika_n; n++) {
-      WILD_ID[n] = cw.loika_id[n];
-      WILD_SP[n] = 0;   // the baked place's list is its Loikas (store/creatures.mjs loika_id), the first kind of the table
-    }
-    return n;
-  }
-  for (let i = 0; i < r.n && n < CR_MAX; i++) {
-    if ((SP_FLAGS[r.sp[i]] & SPF_ROUTINE) === 0 || r.cell[i] !== cw.cell || r.cv[i] !== 0) continue;
-    WILD_SP[n] = r.sp[i];
-    WILD_ID[n++] = r.id[i];
-  }
-  return n;
-}
-// The explorer arrives in the place: its wild Loikas are made and stand where their routine has them at this part of day. A Loika no haunt
-// can hold is not placed here.
-export function creatures_enter(g, lv) {
-  const cw = lv.cw;
-  sites_walkable(cw, lv);
-  game_cr_clear(g);
-  const rt = creatures_rt_part(g.spent, 0);
-  const wild_n = creatures_wild(g.roster, cw);
-  for (let n = 0; n < wild_n; n++) {
-    const id = WILD_ID[n];
-    if (night_asleep(g, id)) continue;   // she is a pod, on the ground or in the case
-    const d = DOINGS;
-    haunts_doings(cw.seed, id, d);
-    const hs = HAUNTS.fill(NO_SITE);
-    if (!haunts_on(cw.seed, id, cw.sites, d, g.days, hs)) continue;
-    const slot = haunts_slot(d, rt);
-    FREE_CTX.g = g;
-    FREE_CTX.lv = lv;
-    FREE_CTX.self = -1;
-    const at = haunts_stand(cw.sites, hs[slot], haunt_free, FREE_CTX);
-    if (at < 0) continue;
-    MADE.id = id;
-    MADE.sp = WILD_SP[n];
-    MADE.x = at % TILE_KEY;
-    MADE.y = (at / TILE_KEY) | 0;
-    MADE.wary = d.wary;
-    MADE.drive = d.drive;
-    MADE.late = d.late;
-    const i = game_cr_add(g, MADE);
-    if (i < 0) continue;
-    for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
-  }
-}
-
-// A place an old save lists the creatures of: they stand as the save has them (the reference keeps a place's creatures for the whole
-// expedition, and a place with none has none), so none is made and none is left out. What a save does not hold is their doings and haunts:
-// they are drawn here, for each of them as for a Loika made now (a Loika no haunt can hold keeps her tile and no haunt).
-function creatures_take_list(g, lv) {
-  const cw = lv.cw;
-  sites_walkable(cw, lv);
-  const pl = game_here(g);
-  for (let i = 0; i < pl.cr_n; i++) {
-    const d = DOINGS;
-    haunts_doings(cw.seed, pl.cr_id[i], d);
-    game_cr_doings(g, i, d.wary, d.drive, d.late);
-    const hs = HAUNTS.fill(NO_SITE);
-    if (!haunts_on(cw.seed, pl.cr_id[i], cw.sites, d, g.days, hs)) hs.fill(NO_SITE);
-    haunts_saved(pl, cw.sites, i, hs);
-    for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
-  }
-}
-
-// The haunts an old save gave her in place of the drawn ones: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 -
-// tile (game_cr_token_hs). The reference keeps them as drawn the night she
-// was made, while the draw above is for the night the save is at. Each tile is the place's site at that tile (the first in the list); a
-// haunt the save has none for is none. She has the drawn haunts when the save gave none.
-function haunts_saved(pl, sites, i, hs) {
-  let any = 0;
-  for (let s = 0; s < SLOT_N; s++) if (pl.cr_hs[i * SLOT_N + s] < NO_SITE) any = 1;
-  if (!any) return;
-  for (let s = 0; s < SLOT_N; s++) {
-    const saved = pl.cr_hs[i * SLOT_N + s];
-    hs[s] = NO_SITE;
-    for (let k = 0; k < sites.n && saved < NO_SITE; k++) {
-      if (sites.y[k] * TILE_KEY + sites.x[k] === -2 - saved) { hs[s] = k; break; }
-    }
-  }
-}
-
-// The explorer comes into a place: the first time, its wild Loikas are made and placed, or taken up from the save's list; after that they
-// are where he left them (the reference keeps a place's creatures for the whole expedition).
-export function creatures_arrive(g, lv) {
-  if (!lv.cw || game_here(g).cr_made) return;
-  if (game_here(g).cr_live) creatures_take_list(g, lv);
-  else creatures_enter(g, lv);
-  game_cr_made(g, g.slot);
+  return haunts_stand(cw.sites, site, stand_haunt_free, FREE_CTX);
 }
 
 // ---------- the walk ----------
@@ -315,27 +198,53 @@ function creature_hears(g, i, rt, turned, step) {
   ease_step(g, i, step, habit_asleep(g, i, rt, turned), g.night.fed[pl.cr_id[i]]);
 }
 
-// Every action that spends light moves the world a turn: each Loika keeps her routine, going to the haunt of the part of day it now is.
-// Called after the clock has moved. `turned` is 1 when this action's light ended the day: the creatures take their turn in the night that
-// ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
+// The idle step (the reference's stepRandom behind creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and
+// not hiding takes a step by its kind's chance, to the first of its four neighbours, from the one a draw picks, that it can stand on and
+// that is inside the place's ring.
+function creature_wander(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0) return;
+  if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'w') >= SP_WANDER_BELOW[place.cr_sp[i]]) return;
+  const first = dice_draw_isii(level.cw.seed, 'wr', place.cr_id[i], game.acts) % 4;
+  for (let k = 0; k < 4; k++) {
+    const dir = (first + k) % 4;
+    const x = place.cr_x[i] + DX[dir];
+    const y = place.cr_y[i] + DY[dir];
+    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && can_stand(game, level, i, x, y)) {
+      take_step(game, i, x, y, DX[dir]);
+      return;
+    }
+  }
+}
+
+// One action of a creature that keeps a routine: she hears his action, her habit may take hers, else she goes toward the haunt of the part
+// of day it now is.
+function creature_routine(game, level, i, rt, step) {
+  const place = game_here(game);
+  creature_hears(game, i, rt, step.turned, step);
+  if (creature_action_taken(game, level, i, rt, step.turned)) return;
+  ease_gone_step(game, i, ease_part(game, step.turned));
+  if (place.cr_go_part[i] !== rt) game_cr_go(game, i, rt, routine_spot(game, level, level.cw, i, rt));
+  const target = place.cr_go_tile[i];
+  if (target < 0) return;
+  const tx = target % TILE_KEY;
+  const ty = (target / TILE_KEY) | 0;
+  if (place.cr_x[i] !== tx || place.cr_y[i] !== ty) {
+    path_step_toward(game, level, i, tx, ty, SP_PACE[place.cr_sp[i]]);
+    if (tx !== place.cr_x[i]) game_cr_face(game, i, Math.sign(tx - place.cr_x[i]));
+  }
+}
+
+// Every action that spends light moves the world a turn: each creature takes its step, a routine kind by its routine, any other by the idle
+// step. Called after the clock has moved. `turned` is 1 when this action's light ended the day: the creatures take their turn in the night
+// that ends, and keep the dawn for the next action (the reference runs the night's passing after the creatures' turn).
 export function creatures_tick(g, lv, turned, step = NO_STEP) {
   const pl = game_here(g);
-  const cw = lv.cw;
   const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
   step.turned = turned;
   ease_env_fill(g, lv, ease_part(g, turned));
   for (let i = 0; i < pl.cr_n; i++) {
-    creature_hears(g, i, rt, turned, step);
-    if (creature_action_taken(g, lv, i, rt, turned)) continue;
-    ease_gone_step(g, i, ease_part(g, turned));
-    if (pl.cr_go_part[i] !== rt) game_cr_go(g, i, rt, routine_spot(g, lv, cw, i, rt));
-    const t = pl.cr_go_tile[i];
-    if (t < 0) continue;
-    const tx = t % TILE_KEY;
-    const ty = (t / TILE_KEY) | 0;
-    if (pl.cr_x[i] !== tx || pl.cr_y[i] !== ty) {
-      path_step_toward(g, lv, i, tx, ty, SP_PACE[pl.cr_sp[i]]);
-      if (tx !== pl.cr_x[i]) game_cr_face(g, i, Math.sign(tx - pl.cr_x[i]));
-    }
+    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(g, lv, i, rt, step);
+    else creature_wander(g, lv, i);
   }
 }

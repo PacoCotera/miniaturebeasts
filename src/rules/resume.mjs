@@ -9,7 +9,7 @@ import { game_set_cell, game_set_pos } from '../state/game.mjs';
 import { level_walks } from '../state/level.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
-import { creatures_arrive } from './creatures.mjs';
+import { spawn_arrive } from './spawn.mjs';
 import { pods_settle } from './pods.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_load } from './fit.mjs';
@@ -27,7 +27,7 @@ function make_old_places(g, w) {
     const s = w.cell[k];
     if (!g.place[s].cr_live || !w.lv[s].cw) continue;
     game_set_cell(g, s, s);
-    creatures_arrive(g, w.lv[s]);
+    spawn_arrive(g, w.lv[s]);
   }
   game_set_cell(g, cell, slot);
 }

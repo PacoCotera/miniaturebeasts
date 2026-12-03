@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sight_has } from './sight.mjs';
 import { feed_name_sight, feed_offer } from './feed.mjs';
-import { creatures_enter } from './creatures.mjs';
+import { spawn_enter } from './spawn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { press_action } from './press.mjs';
 import { names_order } from './loika-names.mjs';
@@ -198,7 +198,7 @@ test('every night recording: who is named, who is fed, the fruit in the hand and
     for (const id of everyone) if (doc.loikas.includes(id)) { cw.loika_id[cw.loika_n] = id; cw.loika_n += 1; }
     const g = start_game(doc);
     start_walk(g, doc, lv);
-    creatures_enter(g, lv);
+    spawn_enter(g, lv);
     feed_name_sight(g, R);
     const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
     const fed = () => { const out = []; for (let k = 0; k < g.night.fed_n; k++) out.push(String(g.night.fed_id[k])); return out.sort((a, b) => a - b); };

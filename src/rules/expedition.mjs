@@ -36,7 +36,7 @@ import { edge_landing, edge_refusal_message } from './edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
-import { creatures_arrive } from './creatures.mjs';
+import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive } from './turn.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { lines_apply } from './lines.mjs';
@@ -86,7 +86,7 @@ function arrive(g, w, x, y, dir, along) {
   // the nearest free one
   if (along >= 0) {
     game_set_pos(g, -1, -1);
-    creatures_arrive(g, w.lv[slot]);
+    spawn_arrive(g, w.lv[slot]);
     const at = landing_of(g, w.lv[slot], dir, y * 256 + x, along);
     x = at & 255;
     y = at >> 8;
@@ -99,7 +99,7 @@ function arrive(g, w, x, y, dir, along) {
   game_set_exp_in(g, slot);
   dark_arrive(g);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(g, w.lv[slot]);
-  creatures_arrive(g, w.lv[slot]);   // the place's wild Loikas, made the first time
+  spawn_arrive(g, w.lv[slot]);   // the place's wild creatures, made the first time
   turn_arrive(g, w.lv[slot], slot);   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   dock_pods_place(g, w.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   feed_name_sight(g, w.realm);      // a Loika in sight on arrival is named at once

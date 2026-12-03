@@ -10,6 +10,7 @@ const second = { id: 532, sp: 2, x: 8, y: 26, st: 'idle', hide: 0, gone: 0, face
 function place_with(list) {
   const pl = creature_new();
   list.forEach((c, i) => {
+    pl.cr_sp[i] = c.sp;
     pl.cr_x[i] = c.x;
     pl.cr_y[i] = c.y;
     pl.cr_face[i] = c.face;

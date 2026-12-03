@@ -26,6 +26,14 @@ export function dice_draw_isiis(a, b, c, d, e) {
 export function dice_draw_isib(a, b, c, buf, n) {
   return dice_end(dice_bytes(dice_int(dice_str(dice_int(dice_start(), a), b), c), buf, n));
 }
+// Two whole numbers, a string then a whole number: a place's seeded stream is `hash(seed, 'live', cell as text, expedition)`.
+export function dice_draw_issi(seed, tag, text, number) {
+  return dice_end(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), tag), text), number));
+}
+// Three whole numbers then a string: the idle wander's chance is `hash(seed, id, acts, 'w')`.
+export function dice_draw_iiis(seed, id, number, tag) {
+  return dice_end(dice_str(dice_int(dice_int(dice_int(dice_start(), seed), id), number), tag));
+}
 export function dice_draw_isiii(a, b, c, d, e) {
   return dice_end(dice_int(dice_int(dice_int(dice_str(dice_int(dice_start(), a), b), c), d), e));
 }
