@@ -9,7 +9,7 @@
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA } from '../../data/night.mjs';
 import { BAY } from '../../data/cargo.mjs';
-import { MAP_CELLS, SAVE_FORMAT } from '../../data/save-limits.mjs';
+import { MAP_CELLS } from '../../data/save-limits.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT } from '../../data/day.mjs';
 import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../../data/ease.mjs';
 
@@ -152,10 +152,10 @@ export function migrate_14_to_15(rec) {
   const key = part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(rec.exp_nights, GONE_NIGHT_MAX) : part;
   for (let i = 0; i < rec.pl_cr_gone.length; i++) if (rec.pl_cr_gone[i] !== 0) rec.pl_cr_gone_key[i] = key;
   for (let i = 0; i < rec.lc_gone.length; i++) if (rec.lc_gone[i] !== 0) rec.lc_gone_key[i] = key;
-  rec.format = SAVE_FORMAT;
+  rec.format = 15;
 }
 
-// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each step is named by what it adds.
+// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each step is named by what it adds. A row is keyed by the number of the format its step ends at, never by SAVE_FORMAT: the newest step must not run again when a later format is added.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values
@@ -169,7 +169,7 @@ const STEPS = [
   [12, migrate_11_to_12],   // no strike waits, none has hit, no stone is struck
   [13, migrate_12_to_13],   // the Probe is not dark, nothing was lost, no skull lies on the map
   [14, migrate_13_to_14],   // no habit plays, none is recorded today, nothing is learnt on a sleep card
-  [SAVE_FORMAT, migrate_14_to_15],   // every Loika is at ease with no stay counted; a bolt kept ends by the record's clock
+  [15, migrate_14_to_15],   // every Loika is at ease with no stay counted; a bolt kept ends by the record's clock
 ];
 
 export function migrate_up(format, rec) {

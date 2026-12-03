@@ -214,6 +214,26 @@ test('a habit that plays and the day\'s sleep record survive a write and a read'
   assert.deepEqual([back.pl_cr_hab[3], back.pl_cr_hab_n[3], back.pl_cr_hab_tell[3], back.night_sleep[7], back.night_sleep_got[7]], [1, 5, 3, 2, 5]);
 });
 
+// A step runs only on a record older than the step's own format: the row for 15 is keyed 15, so a future format 16 cannot run it again (review G6).
+test('a text already at format 10 or 15 is read back unchanged: a dug-up returned pod stays dug up, a bolt key stays', () => {
+  const rec = save_new();
+  rec.pl_pod_n[7] = 1;
+  rec.pl_pod_idk[7 * 4] = IDK_RETURNED;
+  rec.pl_pod_bur[7 * 4] = 0;
+  rec.pl_cr_gone[3] = 1;
+  rec.pl_cr_gone_key[3] = 9;
+  rec.lc_gone[1] = 1;
+  rec.lc_gone_key[1] = 2;
+  rec.day_spent = 560;
+  const doc = JSON.parse(codec_write(rec));
+  const at_15 = codec_read(JSON.stringify(doc)).record;
+  assert.deepEqual([at_15.pl_pod_bur[7 * 4], at_15.pl_cr_gone_key[3], at_15.lc_gone_key[1]], [0, 9, 2]);
+  for (const k of Object.keys(doc)) if (/(ease|quiet|crowd|gone_key|gone_rest)/.test(k)) delete doc[k];
+  doc.format = 10;
+  const at_10 = codec_read(JSON.stringify(doc)).record;
+  assert.equal(at_10.pl_pod_bur[7 * 4], 0, 'a format 10 record already knows its returned pod is dug up');
+});
+
 test('a record of format 11 is brought to format 12: nothing waits, no hit, the last hit at -99, no stone struck', () => {
   const doc = JSON.parse(codec_write(save_new()));
   for (const k of Object.keys(doc)) if (k.startsWith('sk_') || k.startsWith('ss_')) delete doc[k];
