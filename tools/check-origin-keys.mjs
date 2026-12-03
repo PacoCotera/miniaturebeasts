@@ -124,6 +124,7 @@ const dock_flow = async (page) => {
   await press(page, KEY.confirm);
   for (const k of journey) await press(page, KEY[k]);
   await press(page, 'm');
+  await press(page, KEY.down);   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
   await press(page, KEY.confirm);
   await page.evaluate(() => window.__mbw.tally(-1));
   await press(page, KEY.confirm);

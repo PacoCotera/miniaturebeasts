@@ -1,8 +1,10 @@
-// The reader of a seed's map.bin (docs/map.md): the bytes come in from the caller (the page fetches the file, a test reads it from disk, the device has it in flash), nothing here touches a file or the page. A bad file
+// The reader of a seed's map.bin (docs/map.md): the bytes come in from the caller (the page fetches the file, a test reads it from disk,
+// the device has it in flash), nothing here touches a file or the page. A bad file
 // comes back as a code, never a throw. Only one place's picture is ever unpacked, into the caller's buffer.
 import {
-  MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE, MAPFILE_SURVEY_N, MAPFILE_LEVELS, MAPFILE_SCALE,
-  MAPFILE_OFFSETS, MAPFILE_AT_FORMAT, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES, MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_SURVEY, MAPFILE_AT_OFFSET, MAPFILE_HEADER,
+  MAPFILE_MAGIC, MAPFILE_FORMAT, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_SIDE,
+  MAPFILE_SURVEY_N, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_OFFSETS, MAPFILE_AT_FORMAT, MAPFILE_AT_SEED, MAPFILE_AT_PICTURES_BYTES,
+  MAPFILE_AT_TOLD, MAPFILE_AT_FLAG_X, MAPFILE_AT_FLAG_Y, MAPFILE_AT_SURVEY, MAPFILE_AT_OFFSET, MAPFILE_HEADER,
 } from '../data/mapfile.mjs';
 
 export const MAPFILE_OK = 0;
@@ -68,30 +70,33 @@ export function mapfile_has(map, level, cell) {
   return map.ok === 1 && map.offset[level * MAPFILE_OFFSETS + cell + 1] > map.offset[level * MAPFILE_OFFSETS + cell] ? 1 : 0;
 }
 
-// Unpacks the picture of the cell at the level into out (the level's width x height bytes, row by row). Returns 1, or 0 for a cell with no picture or a picture whose rows do not add up.
+// One row of pairs (run, colour) from bytes at `at` (the picture ends at `end`) into out at `row`, w wide. Returns where the next row starts,
+// or -1 when the pairs do not add up to the width.
+function row_unpack(bytes, at, end, w, out, row) {
+  let x = 0;
+  while (x < w) {
+    const run = bytes[at];
+    if (at + 1 >= end || run === 0 || x + run > w) return -1;
+    out.fill(bytes[at + 1], row + x, row + x + run);
+    x += run;
+    at += 2;
+  }
+  return at;
+}
+
+// Unpacks the picture of the cell at the level into out (the level's width x height bytes, row by row). Returns 1, or 0 for a cell with no
+// picture or a picture whose rows do not add up.
 export function mapfile_place(map, level, cell, out) {
   if (mapfile_has(map, level, cell) === 0) return 0;
   const w = MAPFILE_TILES_W * map.scale[level];
   const h = MAPFILE_TILES_H * map.scale[level];
-  const bytes = map.pictures;
   const end = map.offset[level * MAPFILE_OFFSETS + cell + 1];
   let at = map.offset[level * MAPFILE_OFFSETS + cell];
-  for (let y = 0; y < h; y++) {
+  for (let y = 0; y < h && at >= 0; y++) {
     if (at >= end) return 0;
-    if (bytes[at] === 0) {
-      if (y === 0) return 0;
-      out.copyWithin(y * w, (y - 1) * w, y * w);
-      at += 1;
-      continue;
-    }
-    let x = 0;
-    while (x < w) {
-      const run = bytes[at];
-      if (at + 1 >= end || run === 0 || x + run > w) return 0;
-      out.fill(bytes[at + 1], y * w + x, y * w + x + run);
-      x += run;
-      at += 2;
-    }
+    if (map.pictures[at] !== 0) at = row_unpack(map.pictures, at, end, w, out, y * w);
+    else if (y > 0) { out.copyWithin(y * w, (y - 1) * w, y * w); at += 1; }   // 0: the row above again; the first row cannot be
+    else return 0;
   }
   return at === end ? 1 : 0;
 }

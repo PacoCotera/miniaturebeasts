@@ -42,6 +42,7 @@ async function press(page, key) {
   await press(page, 'Enter');
   for (const k of journey) await press(page, KEY[k]);
   await press(page, 'm');
+  await press(page, 'ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
   await press(page, 'Enter');
   await page.evaluate(() => window.__mbw.tally(-1));
   await press(page, 'Enter');

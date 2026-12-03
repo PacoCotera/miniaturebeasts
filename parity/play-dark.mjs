@@ -54,6 +54,7 @@ r = await key('ArrowDown');
 say('he is back at the flag', r.x === flag[0] && r.y === flag[1], `(${r.x},${r.y})`);
 await shot('3-at-flag');
 r = await key('m');
+r = await key('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
 say('the menu opens', r.menu === 1);
 r = await key('Enter');
 say('End opens the Case', r.end_case === 1, `(end_case ${r.end_case})`);

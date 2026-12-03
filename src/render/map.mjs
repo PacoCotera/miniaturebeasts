@@ -1,6 +1,7 @@
-// The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on the places a first start offers), the reach view (the square of places the
-// Probe reaches, set-out and menu) and the whole land (the menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the marks: the flag, and
-// him. Our own blitter, no LVGL call. Whole numbers only.
+// The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on
+// the places a first start offers), the reach view (the square of places the Probe reaches, set-out and menu) and the whole land (the
+// menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
+// marks: the flag, and him. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { MAP_SIZE_WHOLE, MAPMARK_FLAG, MAPMARK_CLEAR } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
@@ -22,6 +23,14 @@ function rect_fill(view, x, y, w, h, colour) {
   }
 }
 
+// A 2 px frame round the rectangle.
+function frame_draw(view, x, y, w, h, colour) {
+  rect_fill(view, x, y, w, 2, colour);
+  rect_fill(view, x, y + h - 2, w, 2, colour);
+  rect_fill(view, x, y, 2, h, colour);
+  rect_fill(view, x + w - 2, y, 2, h, colour);
+}
+
 // One 2 px frame of corner marks (arm length arm), inside the rectangle: the page's orange brackets.
 function brackets_draw(view, x, y, w, h, arm, colour) {
   rect_fill(view, x, y, arm, 2, colour); rect_fill(view, x, y, 2, arm, colour);
@@ -30,7 +39,8 @@ function brackets_draw(view, x, y, w, h, arm, colour) {
   rect_fill(view, x + w - arm, y + h - 2, arm, 2, colour); rect_fill(view, x + w - 2, y + h - arm, 2, arm, colour);
 }
 
-// The level the reach is shown at: the largest whose square of n x n places fits the view (3 px a tile for the 5 x 5 places of the Probe's first tier, 2 for the 9 x 9 of the second), else the whole land's.
+// The level the reach is shown at: the largest whose square of n x n places fits the view (3 px a tile for the 5 x 5 places of the Probe's
+// first tier, 2 for the 9 x 9 of the second), else the whole land's.
 export function map_reach_level(n) {
   for (let level = 0; level < WHOLE_LEVEL; level++) {
     if (n * MAPFILE_TILES_W * MAPFILE_SCALE[level] <= VIEW_W && n * MAPFILE_TILES_H * MAPFILE_SCALE[level] <= VIEW_H) return level;
@@ -38,7 +48,8 @@ export function map_reach_level(n) {
   return WHOLE_LEVEL;
 }
 
-// The top of the whole land's window: the land is taller than the view, so it scrolls to keep the place of realm cell `cell` in view, the place's middle as near the view's middle as the land allows.
+// The top of the whole land's window: the land is taller than the view, so it scrolls to keep the place of realm cell `cell` in view, the
+// place's middle as near the view's middle as the land allows.
 export function map_whole_top(cell) {
   const middle = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + (MAPFILE_TILES_H >> 1);
   return Math.min(LAND_H - VIEW_H, Math.max(0, middle - (VIEW_H >> 1)));
@@ -110,7 +121,9 @@ function pawn_draw(view, realm, g, art) {
   const x = place_x(g.cell);
   const y = place_y(g.cell);
   const pawn = art.pawn[pawn_index(g.last_dir)];
-  blit_raw(view, VIEW_W, VIEW_H, 0, 0, x + ((w - PAWN_SIZE) >> 1), y + ((h - PAWN_SIZE) >> 1), pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
+  const left = x + ((w - PAWN_SIZE) >> 1);
+  const top = y + ((h - PAWN_SIZE) >> 1);
+  blit_raw(view, VIEW_W, VIEW_H, 0, 0, left, top, pawn, 0, PAWN_SIZE, PAWN_SIZE, g.last_dir === DIR_RIGHT, null);
   brackets_draw(view, x, y, w, h, 9, realm.col_orange);
 }
 
@@ -122,7 +135,8 @@ function square_draw(view, realm, g) {
   rect_fill(view, x + 2, y + 2, HIM_SIDE - 4, HIM_SIDE - 4, realm.col_cream);
 }
 
-// The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in an orange frame.
+// The start map: the whole land scrolled to the cursor's place, the lights as amber corner marks round their places, the cursor's place in
+// an orange frame.
 function start_draw(view, realm, g) {
   window_whole(g.cursor);
   mapland_draw(view, g, land, win);
@@ -132,12 +146,12 @@ function start_draw(view, realm, g) {
   }
   const x = place_x(g.cursor);
   const y = place_y(g.cursor);
-  rect_fill(view, x, y, MAPFILE_TILES_W, 2, realm.col_orange); rect_fill(view, x, y + MAPFILE_TILES_H - 2, MAPFILE_TILES_W, 2, realm.col_orange);
-  rect_fill(view, x, y, 2, MAPFILE_TILES_H, realm.col_orange); rect_fill(view, x + MAPFILE_TILES_W - 2, y, 2, MAPFILE_TILES_H, realm.col_orange);
+  frame_draw(view, x, y, MAPFILE_TILES_W, MAPFILE_TILES_H, realm.col_orange);
   brackets_draw(view, x - 4, y - 4, MAPFILE_TILES_W + 8, MAPFILE_TILES_H + 8, 8, realm.col_amber);
 }
 
-// Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art).
+// Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says
+// (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art).
 export function map_draw(view, loaded, g, size) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);

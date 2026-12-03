@@ -98,7 +98,7 @@ await page.waitForTimeout(700);
 await sample(page, screen_of(await look(page)));
 await page.keyboard.up('c');
 await page.waitForTimeout(150);
-for (let row = 3; row >= 0; row--) {
+for (let row = 4; row >= 0; row--) {   // the place's menu: the Map, End expedition, the Probe, the Case, the Log
   await press(page, 'back');
   for (let i = 0; i < row; i++) await press(page, 'down');
   await press(page, 'confirm');
@@ -115,7 +115,7 @@ for (const name of ['dusk', 'night', 'dawn']) {
   await press(page, 'confirm');
 }
 // the end: End expedition on the menu, then the tally counted
-for (let row = 0; row < 2; row++) {
+for (let row = 1; row < 3; row++) {   // End expedition is the second row, under the Map
   await press(page, 'back');
   for (let i = 0; i < row; i++) await press(page, 'down');
   const r = await press(page, 'confirm');

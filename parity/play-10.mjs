@@ -94,6 +94,7 @@ async function open(motion) {
   say('1. the view beats: it changes between two stills a half beat apart and is back a beat on', a !== b && (a === c || b === c), '');
   // the end tally: its counts tick, the settle comes
   r = await t.press('m');
+  r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
   r = await t.press('Enter');
   const tally_from = r.fx.played;
   await t.page.waitForTimeout(2600);

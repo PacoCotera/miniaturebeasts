@@ -58,6 +58,7 @@ async function end_expedition(page, t) {
   let r = await t.press('Enter');
   for (const k of journey) r = await t.press(KEY[k]);
   r = await t.press('m');
+  r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
   r = await t.press('Enter');
   await page.evaluate(() => window.__mbw.tally(-1));   // the count-up is at its end
   r = await t.press('Enter');

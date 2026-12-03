@@ -53,6 +53,7 @@ try {
     r = await t.press('Enter');
     say('1. set out and into cell 196', r.phase === 2 && r.cell === 196);
     r = await t.press('m');
+    r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
     say('1. M opens the menu', r.menu === 1);
     await t.still('1-menu');
     r = await t.press('Enter');
@@ -74,6 +75,7 @@ try {
     say('2. the way in the replay ends in cell 196 with the pod in the case', r.cell === 196 && r.pods_in_case === 1 && r.phase === 2, `(cell ${r.cell}, pods ${r.pods_in_case})`);
     await t.still('1-back-at-the-start');
     r = await t.press('m');
+    r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
     await t.still('2-menu');
     r = await t.press('Enter');
     say('2. End expedition opens the Case with the tally', r.end_case === 1);
@@ -109,6 +111,7 @@ try {
     for (let i = 0; i < 40 && r.cell === 196; i++) r = await t.press(KEY.left);
     say('3. walking west crosses into cell 195', r.cell === 195, `(cell ${r.cell})`);
     r = await t.press('m');
+    r = await t.press('ArrowDown');   // the place's menu has the Map first (rewrite-map-1): End expedition is one row down
     await t.still('1-menu-dim');
     r = await t.press('Enter');
     say('3. End expedition away from the start ends nothing', r.phase === 2 && r.exp_n === 1 && r.menu === 1 && r.end_case === 0);

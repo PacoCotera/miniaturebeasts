@@ -1,6 +1,7 @@
 // Constants of the expedition: the realm's map, the screens an expedition passes through, the light a step costs, and the codes of what a crossing says. Plain numbers, each with a C twin.
 
-// The realm of a seed is MAP_W x MAP_H cells; a cell holds one place. The map's own sizes are data/mapfile.mjs's (the land's pictures) and data/map.mjs's.
+// The realm of a seed is MAP_W x MAP_H cells; a cell holds one place. The map's own sizes are data/mapfile.mjs's
+// (the land's pictures) and data/map.mjs's.
 export const MAP_W = 16;
 export const MAP_H = 20;
 export const MAP_CELLS = 320;

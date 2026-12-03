@@ -41,8 +41,8 @@ export function menu_is_open() {
   return st.open;
 }
 
-// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and the start map are maps already), End expedition (dimmed away from the
-// start), the Probe and the Case; after the end the Probe and the Case.
+// Opens the menu: in the field her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and the
+// start map are maps already), End expedition (dimmed away from the start), the Probe and the Case; after the end the Probe and the Case.
 export function menu_open(g, sealed, her) {
   st.open = 1;
   st.sel = 0;

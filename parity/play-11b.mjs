@@ -40,11 +40,10 @@ try {
   ok(s.phase === 2, 'in the first place');
   ok(s.log_rows === 1 && s.named.length === 1, 'Mallow is named and the Log has one row (rows ' + s.log_rows + ', named ' + s.named.length + ')');
   await press('Escape');
-  await press('ArrowDown');
-  await press('ArrowDown');
+  for (let i = 0; i < 4; i++) await press('ArrowDown');   // the place's menu: the Map, End expedition, the Probe, the Case, the Log
   await press('Enter');
   s = await look();
-  ok(s.log_open === 1, 'the menu\'s third row opens the Log');
+  ok(s.log_open === 1, 'the menu\'s fifth row opens the Log');
   await still('log-entry');
   await press('ArrowRight');
   s = await look();

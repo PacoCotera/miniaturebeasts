@@ -17,7 +17,6 @@ import { status_new } from './rules/status.mjs';
 import { map_draw } from './render/map.mjs';
 import { mapfile_place } from './store/mapfile.mjs';
 import { map_is_open, map_size, map_line_show } from './ui/map.mjs';
-import { MAP_SIZE_REACH } from './data/map.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
@@ -157,10 +156,10 @@ function peek_redraw() {
   screen_peek(status);
 }
 
-// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and the menu's Map over a place.
+// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and the menu's Map
+// over a place.
 function world_redraw() {
-  const on_map = game.phase !== PHASE_PLACE || map_is_open() === 1;
-  if (on_map) map_draw(view.pixels, loaded, game, map_is_open() === 1 ? map_size() : MAP_SIZE_REACH);
+  if (game.phase !== PHASE_PLACE || map_is_open() === 1) map_draw(view.pixels, loaded, game, map_size());
   else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), menu_is_open() || map_is_open() ? 0 : 1);
   if (map_is_open() === 1) map_line_show();
@@ -267,9 +266,14 @@ function dock_changed() {
   page_sync();
 }
 
+// Is a screen of the field's own (the menu, the map, the Case, the Log, the Probe or her page) over the place?
+function screen_over() {
+  return menu_is_open() || map_is_open() || cargo_is_open() || log_is_open() || faces_is_open() ? 1 : 0;
+}
+
 // Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
 function hold_can() {
-  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && !menu_is_open() && !map_is_open() && !cargo_is_open() && !log_is_open() && !faces_is_open() && !card_is_up() && !peeking ? 1 : 0;
+  return ready && boot_active() === 0 && game.phase === PHASE_PLACE && screen_over() === 0 && !card_is_up() && !peeking ? 1 : 0;
 }
 
 // The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.

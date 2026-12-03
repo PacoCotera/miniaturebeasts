@@ -19,6 +19,11 @@ export const SET_ERR_STONES = 5;     // the seed's stones file is not whole
 export const SET_ERR_ROAM = 6;       // the seed's roam file is not whole
 export const SET_ERR_MAP = 7;        // the seed's map file is not whole
 
+// The seed's map.bin (its bytes), or null for none: the map then draws no land.
+function map_load(map, bytes) {
+  return bytes ? mapfile_load(map, bytes) : MAPFILE_OK;
+}
+
 // src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table, stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for none) }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
@@ -31,7 +36,7 @@ export function set_build(src) {
   out.world = world_new(realm.realm);
   if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }   // src.stones: the seed's baked stones, or null for none
   if (roam_load(realm.realm, src.roam) !== ROAM_OK) { out.err = SET_ERR_ROAM; return out; }   // src.roam: the seed's baked edges, gate and creature list, or null for none
-  if (src.map && mapfile_load(out.map, src.map) !== MAPFILE_OK) { out.err = SET_ERR_MAP; return out; }   // src.map: the seed's map.bin, or null for none: the map then draws no land
+  if (map_load(out.map, src.map) !== MAPFILE_OK) { out.err = SET_ERR_MAP; return out; }
   for (let i = 0; i < src.places.length; i++) {
     const err = set_add(out, src.places[i]);
     if (err !== SET_OK) { out.err = err; return out; }

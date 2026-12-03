@@ -1,6 +1,6 @@
 // Step 11a: stills of the Probe (on the map and in the first place) and her page on the rewrite's page, at 450 x 600, the canvas 1:1, for the beside-the-reference check. The keys are the reference's README's
 // (scratch/rewrite-ref-stills/README.md) where the rewrite's menu has the same rows: from a fresh start Enter, Enter sets out; the map's menu is Escape and its Probe row is one Down (the reference's has Wait and
-// Full map between, which the rewrite does not have yet); in the place Escape opens the menu whose first row is her page (Enter), and its Probe is two Downs (her page, End expedition, Probe).
+// Full map between, which the rewrite does not have yet); in the place Escape opens the menu whose first row is her page (Enter), and its Probe is three Downs (her page, the Map, End expedition, Probe).
 // usage: node parity/shoot-11a.mjs <out folder> [--url <page url>]      PW_DIR names the folder with node_modules/playwright
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -42,7 +42,7 @@ try {
   await wait(1500);
   await keys(['Escape', 'Enter']);
   await shoot('herpage-1');
-  await keys(['Escape', 'Escape', 'ArrowDown', 'ArrowDown', 'Enter']);
+  await keys(['Escape', 'Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']);
   await shoot('probe-2');
   await keys(['Escape']);
   await shoot('menu-3');

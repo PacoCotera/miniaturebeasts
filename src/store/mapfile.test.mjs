@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes, pack_picture } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load, mapfile_has, mapfile_place, MAPFILE_OK, MAPFILE_ERR_FORMAT, MAPFILE_ERR_SIZE } from './mapfile.mjs';
 import {
-  MAPFILE_CELLS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_N, MAPFILE_HEADER, MAPFILE_AT_OFFSET, MAPFILE_AT_FORMAT,
+  MAPFILE_CELLS, MAPFILE_LEVELS, MAPFILE_SCALE, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SURVEY_N, MAPFILE_HEADER, MAPFILE_AT_OFFSET,
+  MAPFILE_AT_FORMAT,
 } from '../data/mapfile.mjs';
 
 const px = (level) => MAPFILE_TILES_W * MAPFILE_SCALE[level] * MAPFILE_TILES_H * MAPFILE_SCALE[level];

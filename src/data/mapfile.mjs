@@ -1,5 +1,7 @@
-// The numbers of a seed's map.bin (docs/map.md, 'The map file'), read by the maker (land/map-pack.mjs) and by the reader (store/mapfile.mjs) so the two cannot drift. Little-endian, format 1.
-// A picture is one place at one level: MAPFILE_TILES_W x MAPFILE_TILES_H tiles at MAPFILE_SCALE[level] px a tile, one palette number a pixel, rows packed (land/map-pack.mjs).
+// The numbers of a seed's map.bin (docs/map.md, 'The map file'), read by the maker (land/map-pack.mjs) and by the reader
+// (store/mapfile.mjs) so the two cannot drift. Little-endian, format 1.
+// A picture is one place at one level: MAPFILE_TILES_W x MAPFILE_TILES_H tiles at MAPFILE_SCALE[level] px a tile, one palette number a
+// pixel, rows packed (land/map-pack.mjs).
 export const MAPFILE_MAGIC = [0x4d, 0x42, 0x4d, 0x50];   // the letters MBMP
 export const MAPFILE_FORMAT = 1;
 

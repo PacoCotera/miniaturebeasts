@@ -1,5 +1,7 @@
-// Tests of the map's drawing on a small land made by the maker's own packer: a seen tile shows its picture's pixel, an unseen tile of a told place its survey block through the veil table with the roughened borders,
-// a place not told the dark; him and the flag stand on the right pixels at the reach and the whole-land size; the reach takes the largest level that fits; the whole land scrolls to keep his place in view.
+// Tests of the map's drawing on a small land made by the maker's own packer: a seen tile shows its picture's pixel, an unseen tile of a
+// told place its survey block through the veil table with the roughened borders,
+// a place not told the dark; him and the flag stand on the right pixels at the reach and the whole-land size; the reach takes the largest
+// level that fits; the whole land scrolls to keep his place in view.
 // Run: node --test src/render/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +19,8 @@ const ABSENT = 134;              // a place of the reach window that the land ha
 const FLAG_TILE = [2, 2];
 const MARK = 99, PAWN = 50;      // a pixel of the flag's mark, of the pawn
 const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
-const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);   // a table that moves every colour on, so a pixel that went through it can be told
+// a table that moves every colour on, so a pixel that went through it can be told
+const veil = Uint8Array.from({ length: 256 }, (_, c) => (c + 1) & 255);
 
 const picture = (level, cell) => {
   const w = MAPFILE_TILES_W * MAPFILE_SCALE[level];
@@ -39,7 +42,7 @@ function land_make() {
 
 const map = land_make();
 const loaded = {
-  realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: new Int16Array(5) },
+  realm: { col_ink: INK, col_night: NIGHT, col_orange: ORANGE, col_amber: AMBER, col_cream: CREAM, start_n: 0, start_cell: [] },
   set: { light: [{ name: 'dark', map: new Uint8Array(256) }, { name: 'veil', map: veil }] },
   map, map_place: mapfile_place, mapart: { w: Int32Array.of(20), h: Int32Array.of(20), pixels: [new Uint16Array(400).fill(MARK)] },
   art: { pawn: [0, 1, 2, 3, 4].map(() => new Uint8Array(PAWN_SIZE * PAWN_SIZE).fill(PAWN)) },
@@ -90,7 +93,8 @@ test('an unseen tile of a told place shows its survey block through the veil tab
   let moved = 0;
   for (let ty = 0; ty < 28; ty++) {
     for (let tx = 0; tx < 24; tx++) {
-      const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 6 && ty <= 24);   // the flag's mark, the pawn and the corner marks lie on the others
+      // the flag's mark, the pawn and the corner marks lie on the other tiles
+      const clear = (tx >= 19 && tx <= 22 && ty >= 3 && ty <= 24) || (tx >= 1 && tx <= 5 && ty >= 6 && ty <= 24);
       if (!clear) continue;
       const lx = 8 * 24 + tx, ly = 10 * 28 + ty;
       const sx = lx + hash(lx >> 1, ly >> 1, 1) % 3 - 1, sy = ly + hash(lx >> 1, ly >> 1, 2) % 3 - 1;
@@ -106,7 +110,9 @@ test('an unseen tile of a told place shows its survey block through the veil tab
 test('a place the land has none of is the dark', () => {
   const g = game_at(2, FLAG);
   const view = draw(g, MAP_SIZE_REACH);
-  for (const [dx, dy] of [[3, 3], [40, 20], [70, 80]]) assert.equal(view[(REACH_Y + dy) * VIEW_W + REACH_X + dx], dark_at(REACH_X + dx, REACH_Y + dy));
+  for (const [dx, dy] of [[3, 3], [40, 20], [70, 80]]) {
+    assert.equal(view[(REACH_Y + dy) * VIEW_W + REACH_X + dx], dark_at(REACH_X + dx, REACH_Y + dy));
+  }
   assert.equal(view[0], dark_at(0, 0));   // and so is the view round the window
 });
 

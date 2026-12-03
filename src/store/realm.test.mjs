@@ -1,4 +1,5 @@
-// Tests of the realm's reader: the baked realm loads whole, a realm of another format or size is refused, and the neighbours and distances between cells are the reference's.
+// Tests of the realm's reader: the baked realm loads whole, a realm of another format or size is refused, and the neighbours and distances
+// between cells are the reference's.
 // Run: node --test src/store/realm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

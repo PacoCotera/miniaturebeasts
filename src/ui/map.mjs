@@ -1,4 +1,5 @@
-// The map screen opened from the field's menu: its own state (open, which size) and its bottom line. The picture is render/map.mjs's, drawn into the view; nothing here changes the game, spends light or is saved.
+// The map screen opened from the field's menu: its own state (open, which size) and its bottom line. The picture is render/map.mjs's,
+// drawn into the view; nothing here changes the game, spends light or is saved.
 // Call changes between the reach and the whole land; back closes the map back to the field.
 import { ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
@@ -11,9 +12,9 @@ export function map_is_open() {
   return st.open;
 }
 
-// The size the map is shown at: it opens at the reach.
+// The size the map is shown at: it opens at the reach, and the reach view before a place is the reach.
 export function map_size() {
-  return st.size;
+  return st.open === 1 ? st.size : MAP_SIZE_REACH;
 }
 
 export function map_open() {

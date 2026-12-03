@@ -1,20 +1,20 @@
 {
- "total": 2540741,
+ "total": 2556726,
  "rows": {
   "the peek's veil over nine places": 524160,
+  "the place drawer's pieces (ground, props and crowns)": 478800,
   "a place's facts x 321": 355668,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
-  "render/peek.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
-  "render/peek.mjs Uint8Array(VIEW_W * VIEW_H) #2": 239400,
   "the veil of the place in play": 137280,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 33518,
-  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600
+  "rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)": 25600,
+  "the world's own table (the held places' cells)": 24320
  },
- "internal": 161042,
+ "internal": 167092,
  "raises": [
   {
    "before": 2496710,
@@ -68,6 +68,16 @@
    ],
    "why": "rewrite-ease-record-1: her ease in the creature record: five fields a creature (cr_ease, cr_quiet, cr_crowd, cr_gone_key, cr_gone_rest, 6 bytes) x 12 creatures x 321 places = 23112 bytes in the places' facts (PSRAM), and one 896-byte scratch of the place's props for her hearing (internal)",
    "commit": "d044769"
+  },
+  {
+   "before": 2540741,
+   "after": 2556726,
+   "rows": [
+    "the total: 2540741 -> 2556726",
+    "the internal rows: 161042 -> 167092"
+   ],
+   "why": "rewrite-map-1: the map's one-place buffer (6048 internal), the place drawer's two chunks and the map file tables (PSRAM) are now counted; the old rows missed arrays built in placepic_new",
+   "commit": "6bc60b9"
   }
  ]
 }

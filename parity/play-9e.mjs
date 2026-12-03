@@ -42,8 +42,15 @@ const walk = { total: 0, same: 0, diffs: [], navs: 0 };
 const same_step = (s, r) => (s.phase === 'patch' ? r.phase === 2 && r.x === s.x && r.y === s.y && String(r.cell) === s.place : true) && r.spent === s.spent && r.days === s.days;
 
 // One recorded press: the wild Loika stood where she was before it, the key, the page's numbers beside the reference's
+let in_nav = false;
 async function press_step(i, s, prev) {
-  if (s.nav) { walk.navs += 1; return null; }   // the menu's Leave row (the reference's first) is a later step's: the rewrite's End is the first row already
+  if (s.nav) {   // the reference's Downs past its Leave and Look rows to End expedition: the rewrite's menu has the Map above End, so the run of them is one Down
+    walk.navs += 1;
+    if (!in_nav) await page.keyboard.press(KEY.down);
+    in_nav = true;
+    return null;
+  }
+  in_nav = false;
   await page.evaluate((list) => window.__mbw.stand(list), prev.cr.filter((q) => !q.hide).map((q) => [q.id, q.x, q.y, q.face]));
   await page.keyboard.press(KEY[s.key]);   // reduced motion: the tally stands at its end when the Case opens, as the reference's, so the first ✓ ends the expedition
   await page.waitForTimeout(45);

@@ -59,7 +59,7 @@ try {
     await wait(page, 1500);
     await keys(page, ['Enter']);
     await wait(page, 1500);
-    await keys(page, ['Escape', 'ArrowDown', 'ArrowDown', 'Enter']);
+    await keys(page, ['Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']);   // the place's menu: the Map, End expedition, the Probe, the Case, the Log
     await shoot(page, 'log-2');
     await page.context().close();
   }
