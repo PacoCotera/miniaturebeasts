@@ -1,7 +1,6 @@
 // A cell's settled window (reference gen7/place.mjs lines 595-1051: windowOf): the stages in order on the record win of window.mjs.
 // land_window(C, X, Y, win)   the window of the cell (X, Y) of the seed C holds (land_ctx), into win: the terrain, the ways up, the earth
-// banks, the falls and the thicket
-// gaps. The tops (the reference's last step, topsOf) are rewrite-land-terrain-3's. The caller has built the pair tables
+// banks, the falls, the thicket gaps and the tops (the reference's last step, topsOf: tops.mjs). The caller has built the pair tables
 // (land_pairs_build)
 import { land_win_origin } from './window.mjs';
 import { land_win_fields, land_win_ground, land_win_bays } from './window-ground.mjs';
@@ -18,6 +17,7 @@ import { land_win_run_fords } from './window-fords.mjs';
 import { land_win_split_fords } from './window-split.mjs';
 import { land_win_tidy } from './window-tidy.mjs';
 import { land_win_lips, land_win_wander } from './window-finish.mjs';
+import { land_tops } from './tops.mjs';
 
 export function land_window(C, X, Y, win) {
   win.over = 0;
@@ -47,4 +47,5 @@ export function land_window(C, X, Y, win) {
   land_win_lips(win);
   land_win_wander(C, win);
   land_win_banks(C, win, X, Y);
+  land_tops(win);
 }

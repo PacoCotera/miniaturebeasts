@@ -8,7 +8,8 @@
 //   raised    1 on raised land (the levels' tiles above the lowest); mask  1 on the water a stream drew (the reference's streamMask)
 //   hold      1 on the water of a stream within PORT_HOLD tiles of a place edge: no pass shaves it
 //   forest, rock, wet, scrub, push   the cells' tile fields (Float32, as the reference stores them); shore  the recipe's shore width a tile
-//   recipe    the terrain after the coast, low or not: what a raised tile's top takes (the tops, terrain-3)
+//   recipe    the terrain after the coast, low or not: what a raised tile's top takes
+//   top       the ground on top of each raised tile, 0 for grass and where nothing is raised (tops.mjs, the last stage)
 //   ground    the terrain before any trail was laid: the port of a trail is the same from every window
 //   lane      1 on every tile a trail's brush has laid: the trail is their union and nothing else is path
 //   pathtop   1 on the raised tiles a trail runs over (the tile stays cliff; the tops make it the path's top)
@@ -64,6 +65,7 @@ function masks_make(win) {
   win.mask = bytes();
   win.hold = bytes();
   win.recipe = bytes();
+  win.top = bytes();
   win.ground = bytes();
   win.lane = bytes();
   win.pathtop = bytes();
