@@ -1,5 +1,5 @@
 {
- "total": 2818086,
+ "total": 2818214,
  "rows": {
   "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -12,9 +12,9 @@
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "a level x 3": 57687,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 33518
+  "the game record, without its places": 33646
  },
- "internal": 168356,
+ "internal": 168484,
  "raises": [
   {
    "before": 2496710,
@@ -88,6 +88,17 @@
    ],
    "why": "rewrite-gate-1: rows of rewrite-screens-pieces-1 that landed with no raise: render/decals-small.mjs Uint8Array(FULL_MAX) 131072 and render/peek.mjs Uint8Array(DECALS_SMALL_BYTES) 129024, two picture scratch buffers now named in IN_PSRAM like the peek's veil and the place drawer's pieces (PSRAM, 260096 bytes), and 1436 internal bytes (decals-small Float32Array(256) 1024 and small scratch rows); map-1's own raise (6048 + 9935 bytes) was true",
    "commit": "66e4d53"
+  },
+  {
+   "before": 2818086,
+   "after": 2818214,
+   "rows": [
+    "the total: 2818086 -> 2818214",
+    "the internal rows: 168356 -> 168484",
+    "the game record, without its places: 33518 -> 33646"
+   ],
+   "why": "rewrite-save-carry-1 item 2: the game record holds g.once, 128 bytes of spent-flag codes (FOUND_MAX), architect-10 section 2",
+   "commit": "bbb1788"
   }
  ]
 }

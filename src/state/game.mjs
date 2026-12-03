@@ -18,10 +18,12 @@ import { lead_new } from './lead.mjs';
 import { weather_new } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
+import { once_new } from './once.mjs';
 
 // The parts that have their own module, each with its writers there.
 function parts_new() {
   return {
+    once: once_new(),             // the one-time lines, signs and hints spent, in the order spent (state/once.mjs holds its writers)
     night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
     // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs)
@@ -307,6 +309,21 @@ export function game_map_been(g, cell) {
 
 export function game_set_entered(g, slot) {
   g.place[slot].entered = 1;
+}
+
+// He has entered the place on this expedition (the ever flag, entered, is game_set_entered's).
+export function game_set_exp_in(g, slot) {
+  g.place[slot].exp_in = 1;
+}
+
+// A set-out starts the expedition's places over.
+export function game_exp_in_clear(g) {
+  for (let i = 0; i < MAP_CELLS; i++) g.place[i].exp_in = 0;
+}
+
+// The places of the last expedition are the places of this one, taken when a night passes and when the expedition ends.
+export function game_last_in_take(g) {
+  for (let i = 0; i < MAP_CELLS; i++) g.place[i].last_in = g.place[i].exp_in;
 }
 
 // The tile (x, y) of the place `slot` is lifted from under the veil (a walk or a Call, also one that reaches into the cell next door); returns 1 when the tile was still under it.
