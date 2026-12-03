@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 32,
+   "count": 31,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -13,7 +13,6 @@
     "main-sheets.mjs sheets_show",
     "platform/frame-fit.mjs frame_fit",
     "render/fx.mjs fx_expire",
-    "rules/creatures.mjs creatures_enter",
     "rules/creatures.mjs path_step_toward",
     "rules/end.mjs end_run",
     "rules/finds.mjs finds_confirm",
@@ -38,14 +37,13 @@
    ]
   },
   "cognitive": {
-   "count": 75,
+   "count": 73,
    "offenders": {
     "convert/chain.mjs chain_check": "",
     "convert/convert.mjs conv_exp": "",
     "convert/convert_hold.mjs conv_world_pods": "",
     "convert/convert_hold.mjs crate_events": "",
     "convert/convert_hold.mjs pod_ident": "",
-    "convert/leftout.mjs record_words": "",
     "land/biome.mjs land_slot_biomes": "",
     "land/decor-decals.mjs ground_decals": "",
     "land/decor-rules.mjs rules_ground": "",
@@ -90,7 +88,6 @@
     "rules/finds.mjs finds_way_of": "",
     "rules/haunts.mjs bed_pick": "",
     "rules/haunts.mjs haunts_night": "",
-    "rules/her-screen.mjs her_screen": "",
     "rules/idle-lead.mjs lead_out": "",
     "rules/idle-way.mjs idle_way_of": "",
     "rules/landing.mjs search": "",
@@ -121,7 +118,7 @@
    "convert": {
     "size": 4,
     "mccabe": 1,
-    "worst_mccabe": 3
+    "worst_mccabe": 2.9
    },
    "land": {
     "size": 4,
@@ -142,7 +139,7 @@
    "rules": {
     "size": 4,
     "mccabe": 1,
-    "worst_mccabe": 2.6
+    "worst_mccabe": 2.5
    },
    "state": {
     "size": 4,
