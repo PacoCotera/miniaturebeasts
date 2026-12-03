@@ -6,6 +6,7 @@ export function record_loop(p, count, next_key, look) {
   let before = start;
   for (let i = 0; i < count; i++) {
     const key = next_key(before);
+    if (key === null) break;   // the walk has nothing more to press (NOTE=<range> of record-ref-12.mjs: the note and its repeats are done)
     p.run("STEP_WHY = '';");
     p.key(key);
     const s = look();

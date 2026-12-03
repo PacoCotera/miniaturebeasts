@@ -52,13 +52,22 @@ const pieces_look = pieces_on ? `pcs: P ? lay.feats.filter((f) => ${PIECE_KINDS}
 
 // HABIT=1 (rewrite-her-sleep-tell-1): each Loika's habit (its kind and the actions of it gone by) is recorded too (hab: [k, n] or null), beside the facing every creature has.
 const habit_look = process.env.HABIT === '1' ? 'hab: c.hb ? [c.hb.k, c.hb.n | 0] : null, ' : '';
+// NOTES column (rewrite-habit-note-2; with NOTE=<range> or NOTES=1): what the notes wrote, by the page's own records. For each Loika of the place: her record of each habit (still, shake, calm, sleep) as
+// a number (got: coat 1, face 2, place 4; a range noted 8; the keepsake given 16) and the day's note keys as bits (sleeper far, mid, near; plain sight far, mid, near; the sighting); and the satchel's samples as
+// [her id, item] in the order they came. The checker compares them with the rewrite's records (hab_rec, noted, the hold's samples).
+const notes_look = (process.env.NOTE || '') !== '' || process.env.NOTES === '1' ? `notes: (() => {
+  const H = S.habits || {}, hd = S.day.hab || {}, ids = curLive().cr.filter((c) => c.sp === 0).map((c) => c.id).sort((a, b) => a - b), RG = ['far', 'mid', 'near'];
+  const rec = (id, k) => { const r = (H[id] || {})[k]; return r ? (r.got.coat ? 1 : 0) | (r.got.face ? 2 : 0) | (r.got.place ? 4 : 0) | (Object.keys(r.ranges).length ? 8 : 0) | (r.sample && k !== 'shake' ? 16 : 0) : 0; };   // the shake habit's tuft stays the hold's: the converter drops that bit (convert_day.mjs)
+  const day = (id) => RG.reduce((n, r, i) => n | (hd['sn:' + id + ':' + r] ? 1 << i : 0) | (hd['st:' + id + ':' + r] ? 1 << (3 + i) : 0), 0) | (hd['sight:' + id] ? 64 : 0);
+  return { ids: ids.map((id) => [id, ['still', 'shake', 'calm', 'sleep'].map((k) => rec(id, k)), day(id)]), samples: (ex.cargo.samples || []).map((s) => [s.lo, s.item]) };
+})(), ` : '';
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const ex = S.exp, P = ex.patch, lay = P ? layout(P.key) : null;
   const L = P ? lineFor() : null;
   ${teach_pre}
   const first = (c) => String(Array.isArray(c) ? c[0] : c || '').replace(/\\x01/g, '');
   const bushes = lay ? lay.feats.filter((f) => f.kind === 'b') : [];
-  return { ${wx_look} phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
+  return { ${wx_look} ${notes_look}phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
     ${pieces_look}ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', ${msg_look}, part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
@@ -72,6 +81,49 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
 const teach_on = process.env.TEACH === '1';
 const teach_pre = teach_on ? "const own = FX.msg || ''; teachFill(); const standing = FX.msg && FX.msg === FX.teachMsg ? FX.msg : '';" : '';
 const msg_look = teach_on ? 'msg: own, teach: standing' : "msg: FX.msg || ''";
+
+// KNOWN=1 (rewrite-habit-note-2): before the first press the Loika's kind is known to the Station (S.known holds 0), as no old save has it; the recording's head says so (known) and the checker does the same
+// through the dock's own writer. The check button's idle site (`Keep still` from mid and far) asks for a known kind.
+const known_on = process.env.KNOWN === '1';
+if (known_on) p.run('if (!S.known.includes(0)) S.known.push(0);');
+
+// NOTE=far|mid|near (rewrite-habit-note-2): the keys are no longer random. The walk goes toward the nearest creature of the look that keeps a routine and is not bolted, one creeping step a press, until the larger
+// of the two distances is in the range named (near: 2 or less; mid: 3 to 5; far: more than 5); when she is beside him it turns to face her; then the check button is pressed while the label starts with "Keep still",
+// NOTE_PRESSES times (the note and its hold, the repeat which is the hold alone, one more), and the recording stops.
+const note_range = process.env.NOTE || '';
+const NOTE_PRESSES = 3;
+let note_pressed = 0;
+const RANGE_OF = { near: [0, 2], mid: [3, 5], far: [6, 99] };
+function note_target(s) {
+  let best = null;
+  for (const c of s.cr) {
+    if (c.sp !== 0 || c.hide || c.gone || c.ease >= 3) continue;
+    const d = Math.max(Math.abs(c.x - s.x), Math.abs(c.y - s.y));
+    if (best === null || d < best.d) best = { c, d };
+  }
+  return best;
+}
+function note_step_toward(s, c) {
+  const dx = c.x - s.x, dy = c.y - s.y;
+  const first = Math.abs(dx) >= Math.abs(dy) ? [dx > 0 ? 'right' : 'left', dy > 0 ? 'down' : 'up'] : [dy > 0 ? 'down' : 'up', dx > 0 ? 'right' : 'left'];
+  for (const k of first) {
+    const x = s.x + DIRV[k][0], y = s.y + DIRV[k][1];
+    if (x >= 0 && y >= 0 && x < s.w && y < s.h && !piece_at(x, y) && !(x === c.x && y === c.y)) return k;
+  }
+  return null;
+}
+function note_key(s) {
+  if (note_pressed >= NOTE_PRESSES) return null;
+  const t = note_target(s);
+  if (t === null) return null;
+  const [low, high] = RANGE_OF[note_range];
+  const at_range = t.d >= low && t.d <= high;
+  if (at_range && String(s.ok).startsWith('Keep still')) { note_pressed += 1; return 'confirm'; }
+  if (t.d < low || (at_range && t.d > 2)) return null;   // past the range, or at it and the label is not "Keep still": the save cannot make this branch
+  if (t.d > 1) return note_step_toward(s, t.c);
+  const dx = t.c.x - s.x, dy = t.c.y - s.y;   // beside him: turn to face her
+  return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+}
 
 let rng = Number(rng_arg) >>> 0;
 const next = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
@@ -99,6 +151,7 @@ function place_has_unbuilt() {
   return p.run(`layout(S.exp.patch.key).feats.some((f) => f.kind !== 'b' && f.kind !== 's') || (S.exp.warm || []).some((e) => e.startsWith(S.exp.patch.key + ':'))`);
 }
 function next_key(s) {
+  if (note_range !== '') return note_key(s);
   const r = next();
   if (r < 0.04) return 'call';
   if (r < 0.1) {
@@ -117,7 +170,7 @@ function next_key(s) {
 }
 
 const { start, steps } = record_loop(p, count, next_key, look);
-const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, storm_here: storm_here ? 1 : 0, one_plate: one_plate ? 1 : 0, no_plate: no_plate ? 1 : 0, start, presses: steps.length, left_out_checks: left_out, steps };
+const doc = { about: 'a step 12 replay recorded on the reference game (commit f901589fb) started from an old save, through its own act()', seed, fog_here: fog_here ? 1 : 0, storm_here: storm_here ? 1 : 0, one_plate: one_plate ? 1 : 0, no_plate: no_plate ? 1 : 0, known: known_on ? 1 : 0, note: note_range, start, presses: steps.length, left_out_checks: left_out, steps };
 writeFileSync(out, JSON.stringify(doc));
 const last = steps[steps.length - 1];
 console.log(JSON.stringify({ out, presses: steps.length, left_the_place_screen: last.phase !== 'patch' ? last.phase : '', spent: last.spent, days: last.days, crossings: last.crossings, calls: last.calls, steps_avoided_onto_a_set_piece: avoided }));

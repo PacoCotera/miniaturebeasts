@@ -21,7 +21,7 @@ import { PHASE_PLACE, MAP_W, MAP_CELLS } from '../src/data/expedition.mjs';
 import { strike_skull_at } from '../src/state/strike.mjs';
 import { weather_level, weather_band_gone, weather_bank_set, weather_band_set, weather_clear, weather_trip_set } from '../src/state/weather.mjs';
 import { MAT_E, MAT_D, MAT_S } from '../src/data/hold.mjs';
-import { dock_set_exp_shield } from '../src/state/dock.mjs';
+import { dock_set_exp_shield, dock_known_add, dock_known_has } from '../src/state/dock.mjs';
 import { SAVE_OK } from '../src/data/save-limits.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
@@ -30,6 +30,7 @@ import { mark_born } from '../src/state/pieces.mjs';
 import { message_split, message_columns } from './teach-split.mjs';
 import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
 import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature.mjs';
+import { notes_rewrite, notes_ids } from './notes-column.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -61,6 +62,7 @@ if (doc.storm_here) {   // the recording's head says the band stands over him (S
 if (doc.one_plate) dock_set_exp_shield(g.dock, 1);
 if (doc.no_plate) dock_set_exp_shield(g.dock, 0);   // NO_PLATE=1: none left at the start   // the recording's head says one plate was left at the start (ONE_PLATE=1)
 
+if (doc.known === 1 && dock_known_has(g.dock, 0) === 0) dock_known_add(g.dock, 0);   // KNOWN=1: the Loika's kind is known to the Station at the start (no old save has it)
 const routine = (c) => c.st === 'idle' && !c.ease && !c.hide && !c.gone && !c.hb && !c.visit && !c.visitor;
 const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_EDGE : word === 'rim' ? WHY_RIM : word.startsWith('blocked') ? WHY_BLOCKED : -1);
 const fields = {};   // name -> { n, ok, first: [] }
@@ -131,6 +133,7 @@ function compare(at, s, base, key) {
   if (s.wx) compare_wx(at, s);
   if (s.sk && g.strike) compare_sk(at, s);   // recorded with WEATHER=1 since rewrite-weather-strikes-2
   if (s.pcs) compare_pieces(at, s);   // recorded with PIECES=1 (rewrite-pieces-2)
+  if (s.notes) same('notes', at, s.notes, notes_rewrite(g, notes_ids(s.notes)));   // recorded with NOTE=<range> or NOTES=1 (rewrite-habit-note-2)
   if (s.fr) same('fruit on the ground', at, s.fr, m.fr);   // recorded since rewrite-fruit-ground-1: each fruit's tile and whether he put it down
   // the words
   expedition_status(st, g, w);

@@ -89,7 +89,7 @@ function check_marks_front(check) {
 
 // A check about a creature: the amber corners stand on her tile (check_label_slot), and her name's label needs her id.
 function check_of_creature(check) {
-  return check === CHECK_KEEP || check === CHECK_OFFER || check === CHECK_BRING_FRUIT || check === CHECK_HER_NAME;
+  return check === CHECK_KEEP || check === CHECK_OFFER || check === CHECK_BRING_FRUIT || check === CHECK_HER_NAME ? 1 : 0;
 }
 
 // The clock the top bar's day strip and the start map's title read: the light spent, the day, the part of day and its level, and the
@@ -105,6 +105,7 @@ export function status_clock(out, game) {
 export function status_fill(out, g, lv, w = null) {
   out.dark = g.strike.dark;
   out.check = finds_action(g, lv, w);
+  const creature = check_label_slot();   // read at once: the lines below ask the label again for other things
   out.check_a = idle_way(out.check);
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
     front_find(g, lv, faced);
@@ -124,7 +125,6 @@ export function status_fill(out, g, lv, w = null) {
     out.mark_x = faced.x;
     out.mark_y = faced.y;
   }
-  const creature = check_label_slot();
   if (check_of_creature(out.check) === 1 && creature >= 0) {
     const place = game_here(g);
     if (out.check !== CHECK_BRING_FRUIT) { out.mark_x = place.cr_x[creature]; out.mark_y = place.cr_y[creature]; }
