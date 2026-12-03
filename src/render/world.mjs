@@ -23,7 +23,9 @@ import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw } from './weather.mjs';
+import {
+  wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_outline_colour, strike_outlines_draw,
+} from './weather.mjs';
 import { piece_shown, piece_takeable, piece_draw, mark_draw, tuft_draw } from './pieces.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
@@ -433,6 +435,7 @@ export function world_draw(view, w, set, art, cam, sc) {
   sprites_draw(view, w, set, art, cam, sc);
   crowns_draw(view, w, set, cam, sc);
   over_draw(view, art, cam, sc);
+  strike_outlines_draw(view, sc.g.strike, sc.g.cell, cam, strike_outline_colour(sc.now, sc.motion));
   weather_over(view, sc, cam);
 }
 

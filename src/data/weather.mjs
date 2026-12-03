@@ -57,6 +57,12 @@ export const WD_N = 5;
 
 export const PUFF_N = 6;
 
+// The outline of the tile a strike is aimed at: 2 px wide inside the tile's four sides, in the palette's yellow (42), and in its cream (43)
+// on the blink's second frame; the blink turns every half second.
+export const STRIKE_OUTLINE_W = 2;
+export const STRIKE_BLINK_MS = 500;
+export const COLOUR_YELLOW = 42;
+
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
 // numbers, 0 where nothing is drawn), the puffs' tone (a table of one number) and the PUFF_N puffs' share maps (sixteenths a pixel).
 export const WEATHER_ENTRY_RAIN = 0;

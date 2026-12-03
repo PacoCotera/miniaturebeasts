@@ -1,14 +1,6 @@
-// What the strikes say, read only: where a waiting strike is aimed (for the look job's marks and bolts), the Probe's plates, whether the
-// Probe is dark and where the pods that fell lie. Nothing here writes.
+// What the strikes say, read only: where a waiting strike is aimed (the outline and the tag's keep-clear ask for each, since both can
+// wait at once), the Probe's plates, whether the Probe is dark and where the pods that fell lie. Nothing here writes.
 import { SCOPE_PLACE } from '../data/strike.mjs';
-
-// The tile of the place `cell` that a waiting strike is aimed at. A warned strike of the place first, else a stray aimed at his tile in it.
-// Returns 0 for none, else 1 for a warned strike and 2 for a stray,
-// with out.x and out.y filled.
-export function strike_tile_aimed(s, cell, out) {
-  if (strike_warned_tile(s, cell, out) === 1) return 1;
-  return strike_stray_tile(s, cell, out) === 1 ? 2 : 0;
-}
 
 // The tile of the place `cell` its own warned strike is aimed at: 1 with out.x and out.y filled, else 0.
 export function strike_warned_tile(s, cell, out) {

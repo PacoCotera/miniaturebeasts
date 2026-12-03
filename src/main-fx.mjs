@@ -3,6 +3,7 @@
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
 import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep } from './render/fx.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
+import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
 import { EV_PLATE_LOST } from './data/codes.mjs';
@@ -110,6 +111,12 @@ export function fx_keys_wait(now) {
   return now < fxs.lock_until ? 1 : 0;
 }
 
+// A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink (0 to 2, the low
+// digit).
+function beat_key(g, now, motion) {
+  return wild_beat(g, now, motion) * 4 + strike_outline_beat(g.strike, g.cell, now, motion);
+}
+
 // Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
 export function fx_frame(g, now, motion, world) {
   const fx = fxs.fx;
@@ -119,7 +126,7 @@ export function fx_frame(g, now, motion, world) {
   let want = counters_busy(g.hold.mat, fx.pop_at, now);
   want = Math.max(want, plate);
   if (world === 1) {
-    const beat = wild_beat(g, now, motion);
+    const beat = beat_key(g, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
     fxs.beat = beat;
   }

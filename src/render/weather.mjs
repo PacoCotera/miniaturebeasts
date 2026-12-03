@@ -4,8 +4,10 @@
 // state/read-sight.mjs; whole numbers except the two soft edges' noise, which the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
-import { BAND_W, WD_BAND_X } from '../data/weather.mjs';
+import { BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW } from '../data/weather.mjs';
+import { COLOUR_CREAM } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
+import { strike_warned_tile, strike_stray_tile } from '../state/read-strike.mjs';
 import { weather_covers, weather_rain, weather_in_bank } from '../state/read-weather.mjs';
 import { sight_d2 } from '../state/read-sight.mjs';
 import { pagehash_start, pagehash_int, pagehash_end } from './pagehash.mjs';
@@ -156,6 +158,47 @@ function pic_put(view, pic, x, y) {
       if (c !== 0 && vx >= 0 && vx < VIEW_W) view[vy * VIEW_W + vx] = c;
     }
   }
+}
+
+const aimed = { x: 0, y: 0 };   // the out record of the two reads
+
+// The colour of the outline round an aimed tile: yellow, cream on the blink's second frame; with less motion asked for it stands yellow.
+export function strike_outline_colour(t_ms, motion) {
+  return blink_frame(t_ms, motion) === 1 ? COLOUR_CREAM : COLOUR_YELLOW;
+}
+
+function blink_frame(t_ms, motion) {
+  return motion !== 0 ? Math.floor(t_ms / STRIKE_BLINK_MS) % 2 : 0;
+}
+
+// A key for the outline's blink: 0 while no strike waits in the place `cell` (or with less motion asked for), else 1 or 2 by the
+// blink's frame. It changes when the blink turns, so the page redraws then and not every frame.
+export function strike_outline_beat(s, cell, t_ms, motion) {
+  const waits = strike_warned_tile(s, cell, aimed) + strike_stray_tile(s, cell, aimed);
+  return waits !== 0 && motion !== 0 ? 1 + blink_frame(t_ms, motion) : 0;
+}
+
+// A filled rectangle of one colour at (x, y) of the view, clipped to it.
+function rect_put(view, x, y, w, h, colour) {
+  for (let j = Math.max(y, 0); j < Math.min(y + h, VIEW_H); j++) {
+    for (let i = Math.max(x, 0); i < Math.min(x + w, VIEW_W); i++) view[j * VIEW_W + i] = colour;
+  }
+}
+
+// A frame STRIKE_OUTLINE_W wide inside the four sides of the place's tile (tx, ty); cam its picture's camera.
+function outline_put(view, cam, tx, ty, colour) {
+  const x = (tx + APRON) * TILE - cam.x;
+  const y = (ty + APRON) * TILE - cam.y;
+  rect_put(view, x, y, TILE, STRIKE_OUTLINE_W, colour);
+  rect_put(view, x, y + TILE - STRIKE_OUTLINE_W, TILE, STRIKE_OUTLINE_W, colour);
+  rect_put(view, x, y, STRIKE_OUTLINE_W, TILE, colour);
+  rect_put(view, x + TILE - STRIKE_OUTLINE_W, y, STRIKE_OUTLINE_W, TILE, colour);
+}
+
+// The tiles of the place `cell` that a warned strike and a stray will hit, each outlined one action before the lightning lands.
+export function strike_outlines_draw(view, s, cell, cam, colour) {
+  if (strike_warned_tile(s, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
+  if (strike_stray_tile(s, cell, aimed) === 1) outline_put(view, cam, aimed.x, aimed.y, colour);
 }
 
 // Rain: 110 streaks in screen space, still under reduced motion (t_ms the clock; motion 0 stands them still).
