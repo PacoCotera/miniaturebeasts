@@ -1,7 +1,7 @@
 {
- "long_lines": 1656,
+ "long_lines": 1652,
  "complexity": {
-  "count": 84,
+  "count": 83,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -16,7 +16,6 @@
    "main-load.mjs load_files",
    "main-page.mjs page_boot",
    "main.mjs arrow_step",
-   "main.mjs view_paint",
    "platform/dock-bar.mjs dock_key",
    "platform/station-keys.mjs key_dress",
    "platform/station-old-in.mjs read_taken",

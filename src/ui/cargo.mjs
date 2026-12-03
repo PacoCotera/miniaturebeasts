@@ -78,7 +78,7 @@ function sel_find(g) {
 }
 
 // Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or
-// Riding: cargo_key returns CASE_LOG or CASE_RIDING; the Riding screen is not made).
+// Riding: cargo_key returns CASE_LOG or CASE_RIDING).
 function sel_move(action) {
   const cx = cv.x[cv.sel] + (cv.w[cv.sel] >> 1);
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
@@ -134,7 +134,7 @@ export function cargo_close() {
 // The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the reference's caseMove). Returns CASE_* . g: the game record (read).
 const CASE_STAY = 0;
 export const CASE_LOG = 1;
-const CASE_RIDING = 2;
+export const CASE_RIDING = 2;
 export function cargo_key(g, action) {
   cells_fill(g);
   cv.sel = sel_find(g);
@@ -185,7 +185,7 @@ export function put_right(label, text, x, y, scale) {
   put(label, s, x - type_w(s, 0, scale), y);
 }
 
-function put_centre(label, text, x, y, scale) {
+export function put_centre(label, text, x, y, scale) {
   const s = type_clean(text);
   put(label, s, x - Math.round(type_w(s, 0, scale) / 2), y);
 }
