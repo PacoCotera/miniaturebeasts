@@ -1,7 +1,7 @@
 {
- "long_lines": 1580,
+ "long_lines": 1575,
  "complexity": {
-  "count": 76,
+  "count": 73,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -71,10 +71,7 @@
    "ui/cargo.mjs sel_move",
    "ui/cargo.mjs thing_fill",
    "ui/counters.mjs counters_show",
-   "ui/end.mjs end_case_show",
-   "ui/end.mjs sealed_show",
    "ui/fx-floats.mjs floats_show",
-   "ui/herpage.mjs herpage_show",
    "ui/log.mjs days_fill",
    "ui/log.mjs entries_show",
    "ui/log.mjs log_key",

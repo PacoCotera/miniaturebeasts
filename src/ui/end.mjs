@@ -7,8 +7,10 @@ import { MAT_COUNT, POD_MAX } from '../data/hold.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
   TALLY_N, TALLY_MS, TALLY_FROM, TALLY_TO, REP_NONE, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
-  PANEL_X, PANEL_ROOM, PREVIEW_Y, PREVIEW_STEP, PREVIEW_ROWS, PREVIEW_LINES, TALLY_TITLE_Y, TALLY_COUNT_Y, TALLY_WORD_Y, TALLY_WORD_GAP, TALLY_STEP, TALLY_BRACKETS_TAIL, SEAL_Y, SEAL_STEP, SEAL_ROWS,
-  SEALED_X, SEALED_ROOM, SEALED_Y, SEALED_ROW, SEALED_DAYS_GAP, SEALED_HEAD_STEP, SEALED_GAP, SEALED_GAP_ONE, SEALED_CRATE_X, SEALED_CRATE_STEP, SEALED_CRATES_H, SEALED_STATION_STEP, SEALED_TURN_STEP,
+  PANEL_X, PANEL_ROOM, PREVIEW_Y, PREVIEW_STEP, PREVIEW_ROWS, PREVIEW_LINES,
+  TALLY_TITLE_Y, TALLY_COUNT_Y, TALLY_WORD_Y, TALLY_WORD_GAP, TALLY_STEP, TALLY_BRACKETS_TAIL, SEAL_Y, SEAL_STEP, SEAL_ROWS,
+  SEALED_X, SEALED_ROOM, SEALED_Y, SEALED_ROW, SEALED_DAYS_GAP, SEALED_HEAD_STEP, SEALED_GAP, SEALED_GAP_ONE,
+  SEALED_CRATE_X, SEALED_CRATE_STEP, SEALED_CRATES_H, SEALED_STATION_STEP, SEALED_TURN_STEP,
   CRATE_TEXT_DX, CRATE_NAME_DY, CRATE_NONE_DY, CRATE_MAT_DY, CRATE_MAT_ICON, CRATE_MAT_GAP,
 } from '../data/end.mjs';
 import {
@@ -137,7 +139,8 @@ function preview_show() {
 export function end_case_show(view, g, now, sendable) {
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(g.hold);
-  end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[sleeper]) : '', lines);
+  const sleeper_name = sleeper >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[sleeper]) : '';
+  end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, sleeper_name, lines);
   if (end_seals(g) === 0) {
     tally_hide();
     preview_show();
@@ -240,8 +243,9 @@ function sealed_words(g, st) {
   else screen_hide_message();
 }
 
-// What each card of the report differs in (the reference's drawSealed): the headline's colour, the colour of each of its lines, the gap under them (gap_one: under a card of one line),
-// whether it opens with "You ended the expedition." and what the days gave, whether it shows the empty crate of a walk that brought nothing, and whether the world's turn is told under it.
+// What each card of the report differs in (the reference's drawSealed): the headline's colour, the colour of each of its lines,
+// the gap under them (gap_one: under a card of one line), whether it opens with "You ended the expedition." and what the days gave,
+// whether it shows the empty crate of a walk that brought nothing, and whether the world's turn is told under it.
 const FOG_LINES = new Array(LINE_N).fill(COL_FOG);
 const CARD_PLAIN = { head: COL_BONE, lines: FOG_LINES, gap: SEALED_GAP, gap_one: SEALED_GAP, ended: 1, none: 0, turn: 1 };
 const CARD = [];
@@ -253,7 +257,8 @@ CARD[REP_EMPTY] = { ...CARD_PLAIN, none: 1 };
 CARD[REP_BREAK] = { ...CARD_PLAIN, head: COL_CORAL, lines: BREAK_LINE, ended: 0 };
 CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], none: 1, turn: 0 };
 
-// The sealed screen's lines in order, down from the first: { label, text, scale (of the clip), colour (set when the card says), step (to the next row) }, and the Bay's crates as a row of their own
+// The sealed screen's lines in order, down from the first: { label, text, scale (of the clip), colour (set when the card says),
+// step (to the next row) }, and the Bay's crates as a row of their own
 // ({ crates: 1 when the empty crate of this walk takes the first free place, else 0, step }).
 function sealed_rows(g, rep) {
   const card = CARD[rep.kind];
@@ -280,7 +285,8 @@ function outcome_rows(card, rows) {
     rows[rows.length - 1].step += SEALED_DAYS_GAP;
   }
   rows.push({ label: obj.head, text: outcome.head, step: SEALED_HEAD_STEP, colour: card.head, scale: CLIP_HEAD });
-  for (let i = 0; i < Math.min(outcome.lines.length, LINE_N); i++) rows.push(line_row(obj.text[i], outcome.lines[i], SEALED_ROW, card.lines[i]));
+  const n = Math.min(outcome.lines.length, LINE_N);
+  for (let i = 0; i < n; i++) rows.push(line_row(obj.text[i], outcome.lines[i], SEALED_ROW, card.lines[i]));
   rows[rows.length - 1].step += outcome.lines.length < 2 ? card.gap_one : card.gap;
 }
 
@@ -312,7 +318,9 @@ export function sealed_show(view, hart, g, st) {
       if (row.colour !== undefined) label_colour(row.label, row.colour);
       put(row.label, type_clip(type_clean(row.text), SEALED_ROOM, row.scale), SEALED_X, y);
     } else {
-      for (let i = 0; i < BAY; i++) crate_show(view, hart, g, i, SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, row.crates === 1 && i === g.bay.n);
+      for (let i = 0; i < BAY; i++) {
+        crate_show(view, hart, g, i, SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, row.crates === 1 && i === g.bay.n);
+      }
     }
     y += row.step;
   }

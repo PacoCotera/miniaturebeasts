@@ -72,7 +72,8 @@ function bolts_place(x, lvl, cream) {
   for (let i = 0; i < lvl; i++) lv.obj_set_pos(set[i], x + i * COND_BOLT_STEP, LINE_Y + SEP_DY + COND_BOLT_DY);
 }
 
-// The conditions c ({ lvl, dir, fog, fdir, wind }: rules/conditions.mjs) laid out; word: 1 when the wind's words have room. The peak's bolts start in their dark half-beat; cond_line_blink turns them on the clock.
+// The conditions c ({ lvl, dir, fog, fdir, wind }: rules/conditions.mjs) laid out; word: 1 when the wind's words have room.
+// The peak's bolts start in their dark half-beat; cond_line_blink turns them on the clock.
 export function cond_line_show(c, word) {
   park(pk.sep);
   bolts_place(0, 0, 0);

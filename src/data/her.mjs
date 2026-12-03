@@ -41,13 +41,14 @@ export const HER_LINE_H = 24;
 export const HER_NAME_ROOM = 400;      // alone; 300 when more than one Loika is met
 export const HER_NAME_ROOM_MANY = 300;
 export const HER_LINES_MAX = 8;
-// The reference's drawHer (f901589 index.html 6823-6852): the count "2 of 3" ends at x 430 on the name's row; her kind stands beside her name at y 80 when it fits in the room, else it takes the first
-// row of the text column; her own pod waits below the text, never above y 214 (under her picture), as a clay dot of radius 7 at x 30 and its line at x 46.
+// The reference's drawHer (f901589 index.html 6823-6852): the count "2 of 3" ends at x 430 on the name's row; her kind stands
+// beside her name at y 80 when it fits in the room, else it takes the first row of the text column; her own pod waits below
+// the text, never above y 214 (under her picture), as a clay dot of radius 7 at x 30 and its line at x 46.
 export const HER_COUNT_X = 430;
 export const HER_COUNT_Y = 80;
 export const HER_KIND_Y = 80;
 export const HER_KIND_GAP = 16;        // between her name and her kind
-export const HER_KIND_ROOM = 430;      // the room for the kind beside the name; 340 when more than one Loika is met (the count takes the right)
+export const HER_KIND_ROOM = 430;      // the room for the kind beside the name; 340 when several are met (the count takes the right)
 export const HER_KIND_ROOM_MANY = 340;
 export const HER_POD_MIN_Y = 214;
 export const HER_POD_GAP = 2;

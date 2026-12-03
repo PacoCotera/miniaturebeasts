@@ -18,7 +18,8 @@ export function boot_wait(lit, ok) {
   face_set({ lines: [{ text: LAND_COMING, y: WAIT_Y, colour: COL_BONE }], small: [], pips: lit, ok });
 }
 
-// A notice: its lines (given, or the release's own words) and ✓ with the release's word. The release's two lines stand where the reference puts them; more lines grow both ways round the same middle.
+// A notice: its lines (given, or the release's own words) and ✓ with the release's word. The release's two lines stand where
+// the reference puts them; more lines grow both ways round the same middle.
 export function boot_notice(lines) {
   const list = lines === null ? RESET_TEXT.lines : lines;
   const top = NOTICE_Y - (Math.max(list.length, 2) - 2) * (NOTICE_STEP >> 1);

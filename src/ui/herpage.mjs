@@ -9,7 +9,9 @@ import { WORD_PARTS, WORD_LAND_NAME } from '../data/words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import {
   FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, FACE_TAB_X, FACE_TAB_GAP, FACE_TAB_PAD, HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
-  HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY, HER_POD_MIN_Y, HER_POD_GAP, HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
+  HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
+  HER_POD_MIN_Y, HER_POD_GAP, HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X,
+  HER_FROM_FLAG, HER_FROM_NORTH, HER_FROM_EAST, HER_FROM_SOUTH, HER_STATE_FED, HER_STATE_ASLEEP, HER_STATE_CASE, HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
   WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_MET, WORD_HER_TURN, WORD_HER_PLACE, WORD_HER_AT_FLAG, WORD_HER_FROM_FLAG, WORD_HER_WAYS, WORD_HER_FED, WORD_HER_ASLEEP, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
@@ -29,7 +31,8 @@ const TITLE_Y = 9;
 const PART_RIGHT = 404;
 const PART_PIC_W = 20;   // the part of day's picture stands this far left of its word
 const POD_DOT = 14;
-// What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3" stands (none below the screen's edge when she is alone).
+// What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3"
+// stands (below the screen's edge, so none, when she is alone).
 const ROOM_ONE = { name: HER_NAME_ROOM, kind: HER_KIND_ROOM, count_y: SCREEN_H };
 const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y: HER_COUNT_Y };
 
@@ -155,7 +158,9 @@ function bar_show(part) {
   const word = type_clean(WORD_PARTS[part]);
   const at = PART_RIGHT - type_w(word, 0);
   put(ui.part, word, at, TITLE_Y);
-  for (let i = 0; i < ui.part_pic.length; i++) lv.obj_set_pos(ui.part_pic[i], i === part ? at - PART_PIC_W : 0, i === part ? TITLE_Y : SCREEN_H);
+  for (let i = 0; i < ui.part_pic.length; i++) {
+    lv.obj_set_pos(ui.part_pic[i], i === part ? at - PART_PIC_W : 0, i === part ? TITLE_Y : SCREEN_H);
+  }
 }
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
@@ -167,7 +172,8 @@ function kind_show(name, room) {
   return beside ? HER_TEXT_Y : HER_TEXT_Y + HER_LINE_H;
 }
 
-// The lines of the text column, wrapped, down from y: one label for each wrapped line, the labels left over below the screen. Returns where the next block starts.
+// The lines of the text column, wrapped, down from y: one label for each wrapped line, the labels left over below the screen.
+// Returns where the next block starts.
 function text_show(rec, land, y) {
   lines_fill(rec, land);
   let k = 0;
@@ -195,7 +201,8 @@ function pod_show(rec, y) {
   put(ui.pod, pod_words(rec.pod), HER_POD_TEXT_X, top);
 }
 
-// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land; part: the part of day now (for the top bar).
+// Shows her page as the record says. rec: rules/her.mjs's record (her_fill); land: the word of each realm cell's land;
+// part: the part of day now (for the top bar).
 export function herpage_show(rec, land, part) {
   lv.obj_set_pos(ui.root, 0, 0);
   bar_show(part);

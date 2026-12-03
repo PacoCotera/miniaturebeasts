@@ -180,7 +180,8 @@ function pieces_tool(ctx, w) {
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
-    tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },   // the tally began ms ago and runs on the clock from there (-1: leave it)
+    // the tally began ms ago and runs on the clock from there (-1: leave it)
+    tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },   // the dusk, night or dawn card is up, as a press that crosses into it raises it
     spend: (n) => { game_light_spend(ctx.play.game, n); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older

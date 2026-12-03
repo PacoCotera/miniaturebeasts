@@ -46,7 +46,8 @@ export const ROW_RIDING = 7;
 export const ROW_WORLD = 8;
 export const MENU_ROWS_MAX = 6;   // the most rows one menu shows (the field's and the sealed screen's both have six at most)
 
-// The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149; its panel is x 36, y 412, 378 x 88). Pixels of the page's 450 x 600.
+// The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149;
+// its panel is x 36, y 412, 378 x 88). Pixels of the page's 450 x 600.
 export const PANEL_X = 50;            // the text column inside the panel
 export const PANEL_ROOM = 350;        // the panel's room for words: lines are wrapped here (wrapText(.., 350, 2))
 export const PREVIEW_Y = 424;         // the seal preview: what End will do (or where the start lies), wrapped, at most three rows
