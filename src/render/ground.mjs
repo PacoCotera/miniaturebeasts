@@ -26,11 +26,12 @@ function tile_pic(set, id) {
   return known[id];
 }
 
-// Whether the reference's layout takes this decal off the place (src/gen7/adapt7.mjs keepDecal): decor keeps a one-tile gap each side, one tile
-// above and two below, round every find (but a pearl) and every strike mark, so nothing stands on a find or hides one's foot. The cliff's own
-// pieces (cliff-, way-up) are the rock and stay. The tiles are the grid's, the picture's apron one tile in.
-// The find slots and strike marks are the level's, in force for the fit of the sides shut now (state/level.mjs), so the dropped decor follows the fit.
-// Does a baked strike mark (a fresh one is no mark of the layout; one held out under a line counts) lie where a decal at (tx, ty) would stand on it?
+// Whether the reference's layout takes this decal off the place (src/gen7/adapt7.mjs keepDecal): decor keeps a one-tile gap each side,
+// one tile above and two below, round every find (but a pearl) and every strike mark, so nothing stands on a find or hides one's foot.
+// The cliff's own pieces (cliff-, way-up) are the rock and stay. The tiles are the grid's, the picture's apron one tile in. The find
+// slots and strike marks are the level's, in force for the fit of the sides shut now (state/level.mjs), so the dropped decor follows the
+// fit. Does a baked strike mark (a fresh one is no mark of the layout; one held out under a line counts) lie where a decal at (tx, ty)
+// would stand on it?
 function decal_on_mark(lv, tx, ty) {
   for (let s = 0; s < lv.feat_n; s++) {
     if ((lv.feat_kind[s] || lv.feat_held[s]) !== FEAT_MARK || lv.feat_fresh[s] !== 0) continue;

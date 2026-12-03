@@ -1,7 +1,9 @@
-// The unexplored dark's soft edge in the peek (the reference's fogEdges, src/render/fogedge.mjs, laid by peekFogEdges): where a place of the window that is drawn meets one that is dark (nothing of it seen, no
-// place aboard, past the realm's edge, and all beyond the nine), the art desk's signed pieces are laid on the seen side: a strip along the side (three variants, laid back to back so the depth wanders), a rounded
-// corner where the dark wraps two sides, a quarter bay where only the diagonal is dark. A piece paints the dark itself, so each of its pixels takes the fog the view's dither gives there. The pieces are
-// the reference's files read as bits (store/lookart.mjs); no piece is made here. Whole numbers only.
+// The unexplored dark's soft edge in the peek (the reference's fogEdges, src/render/fogedge.mjs, laid by peekFogEdges): where a place of
+// the window that is drawn meets one that is dark (nothing of it seen, no place aboard, past the realm's edge, and all beyond the nine),
+// the art desk's signed pieces are laid on the seen side: a strip along the side (three variants, laid back to back so the depth wanders),
+// a rounded corner where the dark wraps two sides, a quarter bay where only the diagonal is dark. A piece paints the dark itself, so each
+// of its pixels takes the fog the view's dither gives there. The pieces are the reference's files read as bits (store/lookart.mjs); no
+// piece is made here. Whole numbers only.
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
 import { FOG_RUNS, FOG_RUN_W, FOG_RUN_H, FOG_CORNER } from '../data/look.mjs';
 
@@ -11,7 +13,8 @@ const SIDE_N = 0;
 const SIDE_E = 1;
 const SIDE_S = 2;
 const SIDE_W = 3;
-// A corner is turned so its dark is at the north-west as drawn (0), north-east (1, mirrored across x), south-west (2, across y), south-east (3, both); a run is turned by its side plus 4.
+// A corner is turned so its dark is at the north-west as drawn (0), north-east (1, mirrored across x), south-west (2, across y), south-east
+// (3, both); a run is turned by its side plus 4.
 const HOW_NE = 1;
 const HOW_SW = 2;
 const HOW_SE = 3;
@@ -43,7 +46,8 @@ function fog_at(x, y) {
   return BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? ST.night : ST.ink;
 }
 
-// One pixel of a piece p ({ w, h, bits }) read as it is turned: for a corner `how`; for a run its side s (the strip is drawn with its dark on the west; N and S are the strip turned, E mirrored).
+// One pixel of a piece p ({ w, h, bits }) read as it is turned: for a corner `how`; for a run its side s (the strip is drawn with its dark
+// on the west; N and S are the strip turned, E mirrored).
 function piece_bit(p, how, x, y) {
   const w = p.w;
   const h = p.h;
@@ -90,11 +94,13 @@ function corners_lay(fog, i, j) {
     const di = i + SIDE_X[b];
     const dj = j + SIDE_Y[a];
     if (da === 1 && db === 1) piece_lay(fog.outer, c, x, y, FOG_CORNER, FOG_CORNER);
-    else if (da === 0 && db === 0 && cell_in(di, dj) === 1 && cell_dark(di, dj) === 1) piece_lay(fog.inner, c, x, y, FOG_CORNER, FOG_CORNER);
+    else if (da === 0 && db === 0 && cell_in(di, dj) === 1 && cell_dark(di, dj) === 1)
+      piece_lay(fog.inner, c, x, y, FOG_CORNER, FOG_CORNER);
   }
 }
 
-// A stretch of cells a..b along row (north, south) or column (west, east) `fixed`, each with the dark beyond side s: strips back to back from its start, the first and last FOG_CORNER px left to the corners where the dark wraps on.
+// A stretch of cells a..b along row (north, south) or column (west, east) `fixed`, each with the dark beyond side s: strips back to back
+// from its start, the first and last FOG_CORNER px left to the corners where the dark wraps on.
 function stretch_lay(fog, s, horizontal, fixed, a, b) {
   const cs = horizontal ? ST.csx : ST.csy;
   const za = stretch_room(horizontal, fixed, a, horizontal ? SIDE_W : SIDE_N);
@@ -108,7 +114,8 @@ function stretch_lay(fog, s, horizontal, fixed, a, b) {
   }
 }
 
-// The room a stretch leaves at its end cell k for the corner that wraps on: FOG_CORNER px where the dark lies beyond that end, else none. fixed: the row (horizontal) or column the stretch lies in.
+// The room a stretch leaves at its end cell k for the corner that wraps on: FOG_CORNER px where the dark lies beyond that end, else none.
+// fixed: the row (horizontal) or column the stretch lies in.
 function stretch_room(horizontal, fixed, k, end) {
   return side_dark(horizontal ? k : fixed, horizontal ? fixed : k, end) === 1 ? FOG_CORNER : 0;
 }
@@ -124,7 +131,8 @@ function along_dark(horizontal, fixed, k, s) {
   return side_dark(horizontal ? k : fixed, horizontal ? fixed : k, s);
 }
 
-// Every stretch of side s along its rows (north, south) or columns (west, east): a stretch starts at a cell with the dark beyond side s whose neighbour before it has none, and runs to the last in a line.
+// Every stretch of side s along its rows (north, south) or columns (west, east): a stretch starts at a cell with the dark beyond side s
+// whose neighbour before it has none, and runs to the last in a line.
 function side_lay(fog, s) {
   const horizontal = s === SIDE_N || s === SIDE_S;
   for (let u = -1; u <= 1; u++) {
@@ -142,8 +150,9 @@ function runs_lay(fog) {
   for (let s = 0; s < 4; s++) side_lay(fog, s);
 }
 
-// Lays the dark's soft edge on view: dark: nine flags (row by row round the place, 1 where the cell is not drawn), fog: the pieces (store/lookart.mjs), (x0, y0): the place's corner in the view, cw x ch: a place's size in
-// px at this size, night and ink: the realm's colours of the fog.
+// Lays the dark's soft edge on view: dark: nine flags (row by row round the place, 1 where the cell is not drawn), fog: the pieces
+// (store/lookart.mjs), (x0, y0): the place's corner in the view, cw x ch: a place's size in px at this size, night and ink: the realm's
+// colours of the fog.
 export function peekedge_draw(view, dark, fog, x0, y0, cw, ch, night, ink) {
   ST.view = view;
   ST.x0 = x0;

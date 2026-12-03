@@ -1,8 +1,11 @@
-// The effects of the world view, on the frame clock: what a press's events make (the table is data/effects.mjs), and how long each lives. The record holds plain numbers: bursts, glints, the
-// Call's pulse, the pawn's bump, the floating +N chips (ui/fx-floats.mjs shows them), the counters' brackets (ui/counters.mjs) and the wild Loikas' slides. Drawn after the world into the same
-// picture of palette numbers (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows only in motion are not made.
+// The effects of the world view, on the frame clock: what a press's events make (the table is data/effects.mjs), and how long each lives.
+// The record holds plain numbers: bursts, glints, the Call's pulse, the pawn's bump, the floating +N chips (ui/fx-floats.mjs shows them),
+// the counters' brackets (ui/counters.mjs) and the wild Loikas' slides. Drawn after the world into the same picture of palette numbers
+// (render/fx-draw.mjs). Time is handed in (ms on the page's clock); with less motion asked for (`motion` 0) the effects the reference shows
+// only in motion are not made.
 import {
-  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
+  EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, AT_PAWN, AT_FRONT, AT_BUSH,
+  AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX, FX_GLINT_MAX,
   WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID,
 } from '../data/effects.mjs';
@@ -31,7 +34,8 @@ export function fx_new() {
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
     pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
-    snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,   // the veil before the press (fx_snapshot)
+    // the veil before the press (fx_snapshot)
+    snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,
   };
 }
 
@@ -46,7 +50,9 @@ function pos_of(at, g, lv, a, b) {
   if (at === AT_FRONT) { pos.x = g.x + DIR_DX[g.facing]; pos.y = g.y + DIR_DY[g.facing]; return; }
   if (at === AT_TILE) { pos.x = a; pos.y = b; return; }
   if (at === AT_BUSH && b >= 0 && b < lv.feat_n) { pos.x = lv.feat_x[b]; pos.y = lv.feat_y[b]; return; }
-  if (at === AT_SLAB && a >= 0 && a < lv.feat_n) { pos.x = slab_x_now(pl.slab, a, lv.feat_x[a]); pos.y = slab_y_now(pl.slab, a, lv.feat_y[a]); return; }
+  if (at === AT_SLAB && a >= 0 && a < lv.feat_n) {
+    pos.x = slab_x_now(pl.slab, a, lv.feat_x[a]); pos.y = slab_y_now(pl.slab, a, lv.feat_y[a]); return;
+  }
   if (at === AT_LOIKA) {
     for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === a) { pos.x = pl.cr_x[i]; pos.y = pl.cr_y[i]; return; }
   }
@@ -89,7 +95,8 @@ function glint_pods(fx, g, now, reach) {
   for (let i = 0; i < pl.pod.n; i++) {
     const dx = pl.pod.x[i] - g.x;
     const dy = pl.pod.y[i] - g.y;
-    if (pl.pod.hid[i] === 0 && pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach) glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
+    if (pl.pod.hid[i] === 0 && pl.pod.out[i] === 1 && dx * dx + dy * dy <= reach * reach)
+      glint_add(fx, pl.pod.x[i], pl.pod.y[i], now + GLINT_CALL_DELAY_MS);
   }
 }
 
@@ -110,7 +117,8 @@ function event_fx(fx, g, lv, kind, a, b, now, motion, reach) {
   if (flags & FXF_GLINT_PODS) glint_pods(fx, g, now, reach);
 }
 
-// The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the player asks for less.
+// The events of the press that was just made: each reads its row of data/effects.mjs. reach: the Call's range in tiles; motion: 0 when the
+// player asks for less.
 export function fx_events(fx, g, lv, now, motion, reach) {
   for (let e = 0; e < g.ev_count; e++) {
     if (g.ev_kind[e] === EV_PLATE_LOST) { fx.plate_at = now; fx.plate_i = g.ev_a[e]; }
@@ -126,7 +134,8 @@ export function fx_snapshot(fx, g, far) {
   fx.snap_slot = g.slot;
 }
 
-// far: the veil as the picture reads it (1 under the veil), w x h the place's tiles; the tiles this Call lifted that the ring has not reached are put back under it.
+// far: the veil as the picture reads it (1 under the veil), w x h the place's tiles; the tiles this Call lifted that the ring has not
+// reached are put back under it.
 export function fx_sweep(fx, g, far, w, h, now) {
   const age = now - fx.pulse_at;
   if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== g.slot) return;
@@ -156,7 +165,11 @@ export function fx_expire(fx, now) {
   n = 0;
   for (let i = 0; i < fx.float_n; i++) {
     if (now - fx.float_at[i] >= FLOAT_MS) continue;
-    fx.float_x[n] = fx.float_x[i]; fx.float_y[n] = fx.float_y[i]; fx.float_at[n] = fx.float_at[i]; fx.float_k[n] = fx.float_k[i]; fx.float_v[n] = fx.float_v[i];
+    fx.float_x[n] = fx.float_x[i];
+    fx.float_y[n] = fx.float_y[i];
+    fx.float_at[n] = fx.float_at[i];
+    fx.float_k[n] = fx.float_k[i];
+    fx.float_v[n] = fx.float_v[i];
     n += 1;
   }
   fx.float_n = n;
@@ -191,8 +204,8 @@ function wild_find(fx, id) {
   return -1;
 }
 
-// Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a creature); a new one stands where she is. With less
-// motion she does not slide. Called after each press and before each draw.
+// Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a
+// creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, g, now, motion) {
   const pl = game_here(g);
   if (fx.wild_cell !== g.cell) { fx.wild_cell = g.cell; fx.wild_n = 0; }
@@ -224,7 +237,8 @@ function wild_at(fx, w, now, motion) {
   return at_pos;
 }
 
-// A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), frame 0 idle or 1 / 2 the step frames (first and second half of the slide), dy her idle bob.
+// A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), frame 0 idle or 1 / 2 the step frames (first
+// and second half of the slide), dy her idle bob.
 export const wild = { x: 0, y: 0, step: -1, dy: 0 };
 
 export function wild_pose(fx, g, i, now, motion) {
@@ -245,7 +259,8 @@ export function wild_pose(fx, g, i, now, motion) {
   return wild;
 }
 
-// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page redraws then and not every frame.
+// A key for the idle bob of every wild one in the place: it changes when one of them takes her next beat, so the page redraws then and
+// not every frame.
 export function wild_beat(g, now, motion) {
   if (motion === 0) return 0;
   const pl = game_here(g);
@@ -258,6 +273,7 @@ export function wild_beat(g, now, motion) {
 
 // Is a wild one still sliding to her tile?
 export function wild_sliding(fx, now) {
-  for (let w = 0; w < fx.wild_n; w++) if (now - fx.wild_at[w] < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w])) return 1;
+  for (let w = 0; w < fx.wild_n; w++)
+    if (now - fx.wild_at[w] < WILD_TWEEN_MS && (fx.wild_from_x[w] !== fx.wild_to_x[w] || fx.wild_from_y[w] !== fx.wild_to_y[w])) return 1;
   return 0;
 }

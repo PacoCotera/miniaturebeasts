@@ -1,10 +1,13 @@
-// The peek: the whole place on one screen while Call is held (the reference's drawLookAround for 'peek'), and half of each place next door that the game holds. Free: nothing in the game changes, no creature is
-// drawn, the light is the day's clear one. Each place is drawn at 8 or 12 px a tile from the same ground, props and crowns the walk draws (cut into view-sized chunks, then read at the small size by nearest
-// pixel). What is lifted is the one soft mask of the whole window of nine places (the walk's veil, opened in eighths of a tile and read at the size shown); a tile under the veil (and everything where no
-// baked place lies) shows the map's fog; what stands on a lifted tile is drawn whole, over the fog. Then the bushes with fruit at the small size, the marks of what is left to take, and the explorer, each
-// mark the reference's own picture 1:1 on its tile's bottom centre. Our own blitter, no LVGL call. Whole numbers only.
+// The peek: the whole place on one screen while Call is held (the reference's drawLookAround for 'peek'), and half of each place next door
+// that the game holds. Free: nothing in the game changes, no creature is drawn, the light is the day's clear one. Each place is drawn at 8
+// or 12 px a tile from the same ground, props and crowns the walk draws (cut into view-sized chunks, then read at the small size by nearest
+// pixel). What is lifted is the one soft mask of the whole window of nine places (the walk's veil, opened in eighths of a tile and read at
+// the size shown); a tile under the veil (and everything where no baked place lies) shows the map's fog; what stands on a lifted tile is
+// drawn whole, over the fog. Then the bushes with fruit at the small size, the marks of what is left to take, and the explorer, each mark
+// the reference's own picture 1:1 on its tile's bottom centre. Our own blitter, no LVGL call. Whole numbers only.
 import {
-  VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_W, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, BUSH_W, BUSH_H,
+  VIEW_W, VIEW_H, TILE, APRON, BAYER4, PLACE_MAX_W, PLACE_MAX_H, FEAT_BUSH, PEEK_TILE_BIG, PEEK_TILE_SMALL, PEEK_BIG_W, PEEK_BIG_H, BUSH_W,
+  BUSH_H,
 } from '../data/walk.mjs';
 import { mark_mirrored } from './pieces.mjs';
 import { decals_small_fill, DECALS_SMALL_BYTES } from './decals-small.mjs';
@@ -19,12 +22,14 @@ import { peekedge_draw } from './peekedge.mjs';
 
 const NOTHING = 256;                              // a clear pixel of a mark (store/lookart.mjs)
 const WIN = 3;                                    // the window is three places across and down
-const pp = placepic_new();                        // the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
+// the place being cut: a view-sized piece of its ground, and of its props and crowns, at full size (render/placepic.mjs)
+const pp = placepic_new();
 const mask = veil_new(WIN * PLACE_MAX_W, WIN * PLACE_MAX_H);   // the window's veil: one mask over the nine places
 const far = new Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H);
 const decal = new Uint8Array(DECALS_SMALL_BYTES);   // the decals of the place being cut, laid at the size shown (render/decals-small.mjs)
 const slots = new Int16Array(WIN * WIN);          // the world's slot of each place of the window (row by row), -1 where none is drawn
-const dark = new Uint8Array(WIN * WIN);           // 1 where a place of the window is not drawn: its dark meets the seen land on the soft edge (render/peekedge.mjs)
+// 1 where a place of the window is not drawn: its dark meets the seen land on the soft edge (render/peekedge.mjs)
+const dark = new Uint8Array(WIN * WIN);
 const cur = { g: null, lv: null, cell: 0 };       // the place being cut: its game, level and realm cell
 
 // The tile size of the peek: 8 px for a baked place wider than 18 or taller than 22 tiles, else 12.
@@ -39,13 +44,14 @@ export function fog_fill(view, realm) {
   }
 }
 
-// Is tile (x, y) of the place in realm cell `cell` lifted? A picture of a place shows only the tiles a walk or a Call lifted, whichever place it is (the reference's veilMask: a plain tile no Call could
-// reach is veiled too).
+// Is tile (x, y) of the place in realm cell `cell` lifted? A picture of a place shows only the tiles a walk or a Call lifted, whichever
+// place it is (the reference's veilMask: a plain tile no Call could reach is veiled too).
 function tile_lifted(g, cell, x, y) {
   return (g.place[cell].seen[y] >>> x) & 1;
 }
 
-// Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what the bushes and marks stand on.
+// Is tile (x, y) seen: lifted, or a tile no Call could ever reach, which the walk shows plainly (the reference's isSeen): what the bushes
+// and marks stand on.
 function tile_seen(g, lv, cell, x, y) {
   return tile_lifted(g, cell, x, y) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
@@ -57,7 +63,8 @@ function cell_any_lifted(g, cell) {
   return 0;
 }
 
-// Is the held place of cell s one the window draws beside the place in slot0: as big as it, shown on the map, with something lifted in it (the reference lays no other)?
+// Is the held place of cell s one the window draws beside the place in slot0: as big as it, shown on the map, with something lifted in it
+// (the reference lays no other)?
 export function cell_fits(g, places, slot0, s) {
   return s >= 0 && places[s].w === places[slot0].w && places[s].h === places[slot0].h && g.rev[s] === 1 && cell_any_lifted(g, s) === 1;
 }
@@ -87,7 +94,8 @@ function window_veil(g, held) {
     const cell = slots[k];
     const lv = cell >= 0 ? held.lv[cell] : null;
     for (let ty = 0; ty < h; ty++) {
-      for (let tx = 0; tx < w; tx++) far[((((k / WIN) | 0) * h + ty) * row) + (k % WIN) * w + tx] = lv && tile_lifted(g, cell, tx, ty) ? 0 : 1;
+      for (let tx = 0; tx < w; tx++)
+        far[((((k / WIN) | 0) * h + ty) * row) + (k % WIN) * w + tx] = lv && tile_lifted(g, cell, tx, ty) ? 0 : 1;
     }
   }
   veil_make(mask, far, row, WIN * h);
@@ -98,8 +106,9 @@ function cur_lifted(x, y) {
   return tile_lifted(cur.g, cur.cell, x, y);
 }
 
-// The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws the place at 2 Tp px a tile and keeps the second pixel of every two: that
-// pixel is the middle of its block of the picture's pixels, which is the one read here.
+// The picture pixel (from the grid's corner, apron skipped) under the small pixel i of a place drawn Tp px a tile. The reference draws the
+// place at 2 Tp px a tile and keeps the second pixel of every two: that pixel is the middle of its block of the picture's pixels, which is
+// the one read here.
 function source_at(i, Tp) {
   return APRON * TILE + (((4 * i + 3) * TILE / (4 * Tp)) | 0);
 }
@@ -126,7 +135,8 @@ function chunk_copy(view, o, cx, cy) {
   }
 }
 
-// The place (level lv, realm cell `cell`) with its corner at (x, y) of the view, Tp px a tile, k its place in the window (row by row): only the part inside the view is cut and copied.
+// The place (level lv, realm cell `cell`) with its corner at (x, y) of the view, Tp px a tile, k its place in the window (row by row): only
+// the part inside the view is cut and copied.
 function place_peek(view, set, palette, g, place, lv, cell, x, y, Tp, k) {
   const o = {
     x, y, Tp, i0: Math.max(0, -x), j0: Math.max(0, -y), i1: Math.min(lv.grid.w * Tp, VIEW_W - x), j1: Math.min(lv.grid.h * Tp, VIEW_H - y),
@@ -174,7 +184,8 @@ function strike_stand(view, pieces, x0, y0, Tp, tx, ty) {
   blit_raw(view, Math.round(cx - pic.w / 2), Math.round(cy - pic.h / 2), pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), null);
 }
 
-// A bush with fruit drawn small, by nearest pixel (the reference's blitScaled: a canvas drawImage at Tp / 48 with smoothing off): its picture's size rounded, each pixel read at the middle of the one it covers.
+// A bush with fruit drawn small, by nearest pixel (the reference's blitScaled: a canvas drawImage at Tp / 48 with smoothing off): its
+// picture's size rounded, each pixel read at the middle of the one it covers.
 function bush_small(view, pic, x, y, Tp) {
   const dw = Math.max(1, Math.round(BUSH_W * Tp / TILE));
   const dh = Math.max(1, Math.round(BUSH_H * Tp / TILE));
@@ -187,20 +198,24 @@ function bush_small(view, pic, x, y, Tp) {
   }
 }
 
-// The bushes with fruit of the place (level lv, realm cell `cell`) whose tile is lifted, drawn at Tp px a tile from the place's corner (x0, y0).
+// The bushes with fruit of the place (level lv, realm cell `cell`) whose tile is lifted, drawn at Tp px a tile from the place's
+// corner (x0, y0).
 function bushes_small(view, g, art, lv, cell, x0, y0, Tp) {
   const pl = game_place(g, cell);
   for (let s = 0; s < lv.feat_n; s++) {
     if (lv.feat_kind[s] !== FEAT_BUSH || pl.bare[s] === 1 || tile_seen(g, lv, cell, lv.feat_x[s], lv.feat_y[s]) === 0) continue;
     const pic = art.bush_mirror[lv.feat_id[s]] ? art.bush_full_m : art.bush_full;
-    bush_small(view, pic, x0 + Math.round(lv.feat_x[s] * Tp + ((TILE - BUSH_W) >> 1) * Tp / TILE), y0 + Math.round(lv.feat_y[s] * Tp + (TILE - BUSH_H) * Tp / TILE), Tp);
+    bush_small(
+      view, pic, x0 + Math.round(lv.feat_x[s] * Tp + ((TILE - BUSH_W) >> 1) * Tp / TILE),
+      y0 + Math.round(lv.feat_y[s] * Tp + (TILE - BUSH_H) * Tp / TILE), Tp
+    );
   }
 }
 
-// Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the baked places of the eight cells round it, each half in view. held: the world record
-// (store/set.mjs), places: the baked places by slot, set: the tile set, realm: the realm's colours, art: the walk art (the bushes), look:
-// the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs), pieces: the stones' art (store/piecesart.mjs, the strike
-// mark's picture).
+// Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the baked places of the eight
+// cells round it, each half in view. held: the world record (store/set.mjs), places: the baked places by slot, set: the tile set, realm:
+// the realm's colours, art: the walk art (the bushes), look: the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs),
+// pieces: the stones' art (store/piecesart.mjs, the strike mark's picture).
 export function peek_draw(view, g, held, places, set, realm, art, look, items, pieces) {
   const slot = world_slot(held, g.cell);
   const lv = held.lv[slot];
@@ -211,10 +226,18 @@ export function peek_draw(view, g, held, places, set, realm, art, look, items, p
   window_veil(g, held);
   fog_fill(view, realm);
   for (let k = 0; k < WIN * WIN; k++) {
-    if (slots[k] >= 0) place_peek(view, set, art.palette, g, places[slots[k]], held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp, k);
+    if (slots[k] >= 0)
+      place_peek(
+        view, set, art.palette, g, places[slots[k]], held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp,
+        y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp, k
+      );
   }
-  for (let k = 0; k < WIN * WIN; k++) {   // the bushes of the places round the place, then the dark's edge over them, then the place's own bushes
-    if (slots[k] >= 0 && k !== WIN * WIN >> 1) bushes_small(view, g, art, held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp);
+  // the bushes of the places round the place, then the dark's edge over them, then the place's own bushes
+  for (let k = 0; k < WIN * WIN; k++) {
+    if (slots[k] >= 0 && k !== WIN * WIN >> 1)
+      bushes_small(
+        view, g, art, held.lv[slots[k]], slots[k], x0 + ((k % WIN) - 1) * lv.grid.w * Tp, y0 + (((k / WIN) | 0) - 1) * lv.grid.h * Tp, Tp
+      );
   }
   peekedge_draw(view, dark, look.fog, x0, y0, lv.grid.w * Tp, lv.grid.h * Tp, realm.col_night, realm.col_ink);
   bushes_small(view, g, art, lv, slot, x0, y0, Tp);

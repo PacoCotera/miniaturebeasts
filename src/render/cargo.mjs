@@ -21,8 +21,8 @@ const ORANGE = 39;
 const GOLD = 41;
 const YELLOW = 42;
 
-// The Case's layout, page pixels (450 x 600): each number is the reference's own at the line named
-// (prototypes/exploration/index.html, f901589).
+// The Case's layout, page pixels (450 x 600): each number is the reference's own at the line named (prototypes/exploration/index.html,
+// f901589).
 const TAB_X = 12;         // the Case's tab, faceFrame 6759: 92 wide (the word and its padding), 30 high, on the paper's top edge
 const TAB_Y = 36;
 const TAB_W = 92;

@@ -1,5 +1,6 @@
-// The effects painted into the world view's picture of palette numbers, after the world: the burst at a thing, the Call's pulse and the find glints (the reference's frame loop at f901589). The
-// rings and ticks are UI marks drawn by code, as the owner allowed; the glint is the signed piece baked from the reference (baked/fx-art.json). Coordinates are place pixels; cam is the camera.
+// The effects painted into the world view's picture of palette numbers, after the world: the burst at a thing, the Call's pulse and the
+// find glints (the reference's frame loop at f901589). The rings and ticks are UI marks drawn by code, as the owner allowed; the glint is
+// the signed piece baked from the reference (baked/fx-art.json). Coordinates are place pixels; cam is the camera.
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import {
   BURST_MS, BURST_FRAME_MS, BURST_R0, BURST_R_STEP, BURST_TICK_N, GLINT_MS, PULSE_MS,
@@ -11,7 +12,8 @@ const WHITE = 8;
 const AMBER = 40;
 const CREAM = 43;
 
-// The eight points of a circle's octants, the reference's midpoint circle two pixels thick; dotted draws the dashes (every other pair of steps).
+// The eight points of a circle's octants, the reference's midpoint circle two pixels thick; dotted draws the dashes (every other
+// pair of steps).
 function dot(view, cam, x, y, c) {
   const vx = x - cam.x;
   const vy = y - cam.y;
@@ -25,8 +27,14 @@ function ring_part(view, cam, cx, cy, r, c, dotted) {
   let i = 0;
   while (x >= y) {
     if (dotted === 0 || (i & 2) !== 0) {
-      dot(view, cam, cx + x, cy + y, c); dot(view, cam, cx + y, cy + x, c); dot(view, cam, cx - y, cy + x, c); dot(view, cam, cx - x, cy + y, c);
-      dot(view, cam, cx - x, cy - y, c); dot(view, cam, cx - y, cy - x, c); dot(view, cam, cx + y, cy - x, c); dot(view, cam, cx + x, cy - y, c);
+      dot(view, cam, cx + x, cy + y, c);
+      dot(view, cam, cx + y, cy + x, c);
+      dot(view, cam, cx - y, cy + x, c);
+      dot(view, cam, cx - x, cy + y, c);
+      dot(view, cam, cx - x, cy - y, c);
+      dot(view, cam, cx - y, cy - x, c);
+      dot(view, cam, cx + y, cy - x, c);
+      dot(view, cam, cx + x, cy - y, c);
     }
     i += 1;
     y += 1;
@@ -67,11 +75,14 @@ function burst_draw(view, cam, x, y, age) {
   circle_draw(view, cam, cx, cy, r, fr < 2 ? CREAM : AMBER, fr >= 2 ? 1 : 0);
   for (let i = 0; i < BURST_TICK_N; i++) {
     const a = (i * Math.PI) / 4;
-    square_draw(view, cam, Math.round(cx + Math.cos(a) * (r + 4)) - 1, Math.round(cy + Math.sin(a) * (r + 4)) - 1, 2, fr < 2 ? WHITE : AMBER);
+    square_draw(
+      view, cam, Math.round(cx + Math.cos(a) * (r + 4)) - 1, Math.round(cy + Math.sin(a) * (r + 4)) - 1, 2, fr < 2 ? WHITE : AMBER
+    );
   }
 }
 
-// All the effects of the record that are painted into the view. art: baked/fx-art.json read by store/fxart.mjs. reach: the Call's range in tiles.
+// All the effects of the record that are painted into the view. art: baked/fx-art.json read by store/fxart.mjs. reach: the Call's
+// range in tiles.
 export function fx_draw(view, cam, fx, art, now) {
   for (let i = 0; i < fx.burst_n; i++) {
     const age = now - fx.burst_at[i];

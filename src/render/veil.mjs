@@ -24,7 +24,8 @@ export function veil_cover_load(bytes) {
   return VEIL_OK;
 }
 
-// room_w, room_h: the most tiles the mask will hold (the walk's own size when none is given: the peek's window of nine places asks for more).
+// room_w, room_h: the most tiles the mask will hold (the walk's own size when none is given: the peek's window of nine places
+// asks for more).
 export function veil_new(room_w = MASK_W, room_h = MASK_H) {
   const eighths = 16 * room_w * room_h;
   return {
@@ -160,9 +161,9 @@ function pixel_far(e, px, py) {
   return e.mv === 511 || cover[e.mv * EIGHTH_CELLS + (py - e.ey * EIGHTH) * EIGHTH + (px - e.ex * EIGHTH)] !== 0;
 }
 
-// One eighth of the view's picture (the box e.x0..e.x1 by e.y0..e.y1, in picture pixels) under state e.mv: a pixel the cover says is far takes
-// dark[c] (or the night colour on a quarter of the matrix when dots is 1); the others, and a pixel of nothing, take the day's table lut
-// when there is one. The view holds the ground's own colours until here.
+// One eighth of the view's picture (the box e.x0..e.x1 by e.y0..e.y1, in picture pixels) under state e.mv: a pixel the cover says is far
+// takes dark[c] (or the night colour on a quarter of the matrix when dots is 1); the others, and a pixel of nothing, take the day's table
+// lut when there is one. The view holds the ground's own colours until here.
 function eighth_apply(look, e) {
   const { view, lut, dark, dots } = look;
   for (let py = e.y0; py < e.y1; py++) {
@@ -186,9 +187,9 @@ function pixel_storm(look, px, py) {
   return band_hit(wl.dark_left !== 0 ? sx : VIEW_W - 1 - sx, look.wob, wl.dark_w, py, px) ? 1 : 0;
 }
 
-// The colour pixel (px, py) of colour c takes under the weather's soft edges and the veil (render/weather.mjs): a pixel the fog's edge takes is the
-// fog table's colour and nothing else; one the storm band's edge takes is the storm table's colour and, under the veil, the step over it (the dusk
-// keeps its flat step: the reference's L === DUSK is the clock's level). The others as eighth_apply.
+// The colour pixel (px, py) of colour c takes under the weather's soft edges and the veil (render/weather.mjs): a pixel the fog's edge
+// takes is the fog table's colour and nothing else; one the storm band's edge takes is the storm table's colour and, under the veil, the
+// step over it (the dusk keeps its flat step: the reference's L === DUSK is the clock's level). The others as eighth_apply.
 function pixel_wx(look, e, px, py, c) {
   const wl = look.wl;
   if (wl.fog_on !== 0 && fog_hit(wl, px, py)) return wl.fog[c];
@@ -243,8 +244,9 @@ export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, m, lut, dark, dots,
   }
 }
 
-// Whether pixel (u, v) of a picture drawn t px a tile (t a multiple of 4), whose corner is the mask's tile (0, 0), lies under the veil: the walk's eighths read at the size shown (the reference's applyLight
-// on a small picture: an eighth is t / 4 px and each of its pixels reads the cover table at the same share of the eighth).
+// Whether pixel (u, v) of a picture drawn t px a tile (t a multiple of 4), whose corner is the mask's tile (0, 0), lies under the veil: the
+// walk's eighths read at the size shown (the reference's applyLight on a small picture: an eighth is t / 4 px and each of its pixels reads
+// the cover table at the same share of the eighth).
 export function veil_far_small(m, t, u, v) {
   const eb = t >> 2;
   const ex = Math.floor(u / eb);

@@ -1,12 +1,16 @@
-// What the world view draws of a place's stones, dew cups, strike marks and tufts, as the reference draws them (index.html :4299-4325 and :5705-5742): every picture is a signed file baked to palette numbers (store/piecesart.mjs).
-// A field stone stands on its ground shadow; it is plain, charged (two frames, 300 ms each) or warm (two frames, blinking until he has been near this turn, else the first; the still under reduced motion), and one of two
-// bodies by the page's hash of the place's key and its number. A strike mark is a ground decal (drawn before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles
-// are in sight and gives each piece the light table of its tile; here a table is only used. The cave's pieces are not drawn: the reference draws the cave's crystals and cups from other files. Fixed arrays, whole numbers.
+// What the world view draws of a place's stones, dew cups, strike marks and tufts, as the reference draws them (index.html :4299-4325 and
+// :5705-5742): every picture is a signed file baked to palette numbers (store/piecesart.mjs). A field stone stands on its ground shadow; it
+// is plain, charged (two frames, 300 ms each) or warm (two frames, blinking until he has been near this turn, else the first; the still
+// under reduced motion), and one of two bodies by the page's hash of the place's key and its number. A strike mark is a ground decal (drawn
+// before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight and gives
+// each piece the light table of its tile; here a table is only used. The cave's pieces are not drawn: the reference draws the cave's
+// crystals and cups from other files. Fixed arrays, whole numbers.
 import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  PIECE_SHADOW_DY, PIECE_CHARGED_MS, PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD, PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY,
+  PIECE_SHADOW_DY, PIECE_CHARGED_MS, PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
+  PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY,
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/read-pieces.mjs';
@@ -15,12 +19,14 @@ import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs'
 
 const BODY_NONE = -1;
 
-// What the view keeps between frames: each stone's body (0 or 1) by the place's cell and the stone's number, made when the place or the stone changes.
+// What the view keeps between frames: each stone's body (0 or 1) by the place's cell and the stone's number, made when the place or
+// the stone changes.
 export function pieces_new() {
   return { cell: -2, id: new Int16Array(FEAT_MAX).fill(-1), body: new Int8Array(FEAT_MAX).fill(BODY_NONE) };
 }
 
-// Stone `s`'s body, the page's hash(key, id, 'stone-body') & 1 with the key the place's cell as a word and the id the kind letter and the number. Made once for a stone and kept.
+// Stone `s`'s body, the page's hash(key, id, 'stone-body') & 1 with the key the place's cell as a word and the id the kind letter and the
+// number. Made once for a stone and kept.
 function stone_body(rec, lv, cell, s) {
   if (rec.cell !== cell) {
     rec.cell = cell;
@@ -67,8 +73,9 @@ function pic_draw(view, cam, x, y, pic, lut) {
   blit_raw(view, x + pic.dx - cam.x, y + pic.dy - cam.y, pic, lut);
 }
 
-// The ground shadow under a field stone, before the stone: one colour laid over the ground at two strengths, as the page's canvas lays it (the ground's number becomes the blend's nearest, art.shadow.blend); in any
-// light that is not the clear day (`lut` is not null) the shadow is the night green.
+// The ground shadow under a field stone, before the stone: one colour laid over the ground at two strengths, as the page's canvas lays it
+// (the ground's number becomes the blend's nearest, art.shadow.blend); in any light that is not the clear day (`lut` is not null) the
+// shadow is the night green.
 function shadow_draw(view, art, cam, x, y, lut) {
   const s = art.shadow;
   const set = lut === null ? 0 : 2;
@@ -103,7 +110,8 @@ export function mark_mirrored(tx, ty) {
   return hash_xy(tx, ty, PIECE_MARK_FLIP_TAG) % 2 === 1;
 }
 
-// Strike mark `s` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one shows its two frames, shifted by its place; glass lies in an unread mark.
+// Strike mark `s` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one shows its two
+// frames, shifted by its place; glass lies in an unread mark.
 export function mark_draw(view, art, sc, cam, s, lut) {
   const p = game_here(sc.g).piece;
   const tx = sc.lv.feat_x[s];
@@ -113,7 +121,9 @@ export function mark_draw(view, art, sc, cam, s, lut) {
   const read = mark_read(p, s);
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
-  blit_raw(view, x + ((TILE - pic.w) >> 1) - cam.x, y + ((TILE - pic.h) >> 1) - cam.y, pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut);
+  blit_raw(
+    view, x + ((TILE - pic.w) >> 1) - cam.x, y + ((TILE - pic.h) >> 1) - cam.y, pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut
+  );
   if (sc.lv.feat_glass[s] === 0 || read) return;
   const sh = art.shard;
   blit_raw(view, x + ((TILE - sh.w) >> 1) - cam.x, y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY - cam.y, sh, lut);

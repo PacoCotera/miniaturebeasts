@@ -1,7 +1,9 @@
-// The weather's light and look on a place, as the reference draws it (index.html drawPatchBody :5641-5660, places/src/ground.mjs, exploration/src/render/edge.mjs and view.mjs): under the storm band the
-// land takes the storm table (never lighter than the night's), the side the band comes from is dark over a width that grows as it nears, with a soft edge dithered per world pixel; in the fog bank the land out of
-// sight takes the fog table, with a soft edge from the true sight; rain falls in screen space and six puffs drift outside what he sees. Reads the weather through state/read-weather.mjs and
-// state/read-sight.mjs; whole numbers except the two soft edges' noise, which the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
+// The weather's light and look on a place, as the reference draws it (index.html drawPatchBody :5641-5660, places/src/ground.mjs,
+// exploration/src/render/edge.mjs and view.mjs): under the storm band the land takes the storm table (never lighter than the night's), the
+// side the band comes from is dark over a width that grows as it nears, with a soft edge dithered per world pixel; in the fog bank the land
+// out of sight takes the fog table, with a soft edge from the true sight; rain falls in screen space and six puffs drift outside what he
+// sees. Reads the weather through state/read-weather.mjs and state/read-sight.mjs; whole numbers except the two soft edges' noise, which
+// the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT } from '../data/day.mjs';
 import { BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW } from '../data/weather.mjs';
@@ -60,7 +62,8 @@ export function storm_wobble(py, seed) {
   return Math.round(vnoise(py, 240, seed) * 72 + vnoise(py, 96, seed ^ 0x5bd1e995) * 24);
 }
 
-// Whether the pixel takes the storm table in the band's soft edge: ds its distance from the screen side the band comes from, wob its row's offset.
+// Whether the pixel takes the storm table in the band's soft edge: ds its distance from the screen side the band comes from, wob
+// its row's offset.
 export function band_hit(ds, wob, dark_w, py, px) {
   const d = dark_w + wob - ds;
   return d >= BAND_PX || (d > 0 && BAYER4[(py & 3) * 4 + (px & 3)] * BAND_PX < d * 16);
@@ -70,7 +73,9 @@ function fog_wobble(theta, seed) {
   const a1 = (lat(1, seed) + 1) * Math.PI;
   const a2 = (lat(2, seed) + 1) * Math.PI;
   const a3 = (lat(3, seed) + 1) * Math.PI;
-  return Math.max(0, Math.round(48 * (0.5 + 0.3 * Math.sin(2 * theta + a1) + 0.2 * Math.sin(3 * theta + a2) + 0.15 * Math.sin(5 * theta + a3)) / 1.15));
+  return Math.max(
+    0, Math.round(48 * (0.5 + 0.3 * Math.sin(2 * theta + a1) + 0.2 * Math.sin(3 * theta + a2) + 0.15 * Math.sin(5 * theta + a3)) / 1.15)
+  );
 }
 
 // Whether the world pixel (px, py) takes the fog table: past the sight's radius, the table coming in over FOG_BAND_PX by the Bayer step.
@@ -87,7 +92,8 @@ function isqrt(n) {
   return r;
 }
 
-// What this frame needs of the weather over the place he is in, from the game and the clock's level. g.weather is the band and the bank; the place's column is its cell's column on the map.
+// What this frame needs of the weather over the place he is in, from the game and the clock's level. g.weather is the band and the bank;
+// the place's column is its cell's column on the map.
 export function wl_set(wl, g, level) {
   const w = g.weather;
   const col = g.cell % MAP_W;
@@ -127,7 +133,8 @@ export function wl_sees(wl, tx, ty) {
   return dx * dx + dy * dy <= wl.d2 ? 1 : 0;
 }
 
-// The table a thing standing on picture tile (tx, ty) is drawn through: `base` (the clock's) unless the storm or the fog takes the tile. cam_x: the view's left edge in picture pixels, from which the band's side is measured.
+// The table a thing standing on picture tile (tx, ty) is drawn through: `base` (the clock's) unless the storm or the fog takes the tile.
+// cam_x: the view's left edge in picture pixels, from which the band's side is measured.
 export function wl_sprite_table(wl, tx, ty, cam_x, base) {
   if (wl.overcast === 0 && wl.band === 0 && wl.fog_on === 0) return base;
   const cx = tx * TILE + (TILE >> 1);
@@ -228,7 +235,8 @@ function puff_dots(view, art, i, px, py) {
   }
 }
 
-// Six drifting puffs over the fogged area, never over what he sees: a puff within (sight + 1.5) tiles of him is left out. (pl_x, pl_y): his tile's middle on the view.
+// Six drifting puffs over the fogged area, never over what he sees: a puff within (sight + 1.5) tiles of him is left out. (pl_x, pl_y): his
+// tile's middle on the view.
 export function puffs_draw(view, art, wl, pl_x, pl_y, t_ms, motion) {
   const d = motion !== 0 ? Math.floor((t_ms / 1000) * 9) : 0;
   const keep = wl.sight * TILE + (TILE >> 1) * KEEP_EXTRA;   // (sight + 1.5) tiles

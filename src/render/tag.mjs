@@ -48,7 +48,9 @@ function block_put(x, y, w, h) {
 function block_add(cx, cy, x0, y0, x1, y1) {
   const left = Math.min(0, x0);
   const top = Math.min(0, y0);
-  block_put(cx + left - TAG_MARGIN, cy + top - TAG_MARGIN, Math.max(TILE, x1) - left + 2 * TAG_MARGIN, Math.max(TILE, y1) - top + 2 * TAG_MARGIN);
+  block_put(
+    cx + left - TAG_MARGIN, cy + top - TAG_MARGIN, Math.max(TILE, x1) - left + 2 * TAG_MARGIN, Math.max(TILE, y1) - top + 2 * TAG_MARGIN
+  );
 }
 
 const meets = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;

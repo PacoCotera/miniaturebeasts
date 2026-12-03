@@ -1,6 +1,7 @@
-// The edge peek's picture (the reference's panOffset, panRaw and the window of drawWindow at 48 px): the walking view slid toward the arrow held against a refused step, as far as the call-hold view reaches, the
-// place next door drawn beyond the place's own picture where the game holds it (as the whole-place peek lays its cells), the map's fog everywhere else. Free: the pawn stays on its tile, the veil is never lifted.
-// Our own blitter, no LVGL call. Whole numbers only.
+// The edge peek's picture (the reference's panOffset, panRaw and the window of drawWindow at 48 px): the walking view slid toward the arrow
+// held against a refused step, as far as the call-hold view reaches, the place next door drawn beyond the place's own picture where the
+// game holds it (as the whole-place peek lays its cells), the map's fog everywhere else. Free: the pawn stays on its tile, the veil is
+// never lifted. Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, TILE, APRON, PAN_MARGIN, PAN_ONE, DIR_UP, DIR_DOWN, DIR_LEFT } from '../data/walk.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -17,9 +18,10 @@ function room(reach, space) {
   return Math.max(0, Math.min(reach, space));
 }
 
-// How far the view slides toward dir when the slide is frac (of PAN_ONE) out, to whole pixels, into off. (c_x, c_y) is the camera in the place's own pixels (its picture's less the apron), grid_w and grid_h the
-// place's tiles, and (hero_x, hero_y) the pawn's centre in view pixels. The view's edge ends half a view past the place's edge (your place and half the neighbour), stopping short where it would carry the pawn
-// within PAN_MARGIN px of the view's far side.
+// How far the view slides toward dir when the slide is frac (of PAN_ONE) out, to whole pixels, into off. (c_x, c_y) is the camera in the
+// place's own pixels (its picture's less the apron), grid_w and grid_h the place's tiles, and (hero_x, hero_y) the pawn's centre in view
+// pixels. The view's edge ends half a view past the place's edge (your place and half the neighbour), stopping short where it would carry
+// the pawn within PAN_MARGIN px of the view's far side.
 export function pan_offset(out, dir, frac, c_x, c_y, grid_w, grid_h, hero_x, hero_y) {
   let d = 0;
   if (dir === DIR_UP) d = -room(c_y + (VIEW_H >> 1), VIEW_H - PAN_MARGIN - hero_y);
@@ -40,7 +42,8 @@ function next_slot(g, held, places, slot, dx, dy) {
   return cell_fits(g, places, slot, s) === 1 ? s : -1;
 }
 
-// Copies the picture src into out where it is not nothing; the pixels inside the place's picture (the view's corner (x, y) in that picture's pixels, size pic_w x pic_h) only when `inside` is 1.
+// Copies the picture src into out where it is not nothing; the pixels inside the place's picture (the view's corner (x, y) in that
+// picture's pixels, size pic_w x pic_h) only when `inside` is 1.
 function put(out, src, x, y, pic_w, pic_h, inside) {
   for (let vy = 0; vy < VIEW_H; vy++) {
     const row_in = y + vy >= 0 && y + vy < pic_h;
@@ -52,7 +55,8 @@ function put(out, src, x, y, pic_w, pic_h, inside) {
   }
 }
 
-// The place next door at (dx, dy) cells, drawn where it lies beside the place (the view's corner at (x, y) in the place's picture) and put in out outside the place's picture.
+// The place next door at (dx, dy) cells, drawn where it lies beside the place (the view's corner at (x, y) in the place's picture) and put
+// in out outside the place's picture.
 function next_draw(out, w, set, sc, x, y, s, places, dx, dy, tiles, held) {
   const tx = dx * tiles.w;
   const ty = dy * tiles.h;
@@ -64,12 +68,16 @@ function next_draw(out, w, set, sc, x, y, s, places, dx, dy, tiles, held) {
   put(out, next_view, x, y, w.pic_w, w.pic_h, 0);
 }
 
-// Draws the view slid dir by frac (of PAN_ONE) into out (VIEW_W x VIEW_H palette numbers): the place at the camera cam moved on, with the places next door round it. sc is the walk's scene (render/world.mjs), w the
-// place's world record, slot its slot in the held world, places the baked places by slot.
+// Draws the view slid dir by frac (of PAN_ONE) into out (VIEW_W x VIEW_H palette numbers): the place at the camera cam moved on, with the
+// places next door round it. sc is the walk's scene (render/world.mjs), w the place's world record, slot its slot in the held world, places
+// the baked places by slot.
 export function panview_draw(out, w, set, art, cam, dir, frac, sc, held, places, realm, slot) {
   const g = sc.g;
   const tiles = { w: held.lv[slot].grid.w, h: held.lv[slot].grid.h };
-  pan_offset(off, dir, frac, cam.x - APRON * TILE, cam.y - APRON * TILE, tiles.w, tiles.h, (g.x + APRON) * TILE + (TILE >> 1) - cam.x, (g.y + APRON) * TILE + (TILE >> 1) - cam.y);
+  pan_offset(
+    off, dir, frac, cam.x - APRON * TILE, cam.y - APRON * TILE, tiles.w, tiles.h, (g.x + APRON) * TILE + (TILE >> 1) - cam.x,
+    (g.y + APRON) * TILE + (TILE >> 1) - cam.y
+  );
   const at = { x: cam.x + off.x, y: cam.y + off.y };
   world_draw(place_view, w, set, art, at, sc);
   fog_fill(out, realm);

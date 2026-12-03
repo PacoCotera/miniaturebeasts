@@ -8,9 +8,9 @@
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND } from '../data/day.mjs';
 
-// The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference sends
-// every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these six
-// numbers are not the page's, so their nearest is looked for among the others.
+// The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
+// sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these
+// six numbers are not the page's, so their nearest is looked for among the others.
 const PAWN_ADDED = [228, 251, 252, 253, 254, 255];
 
 function is_added(c) {
@@ -34,8 +34,9 @@ function palette_nearest(palette, c) {
   return best;
 }
 
-// The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so he does not
-// vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the page's own is its own nearest.
+// The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so he
+// does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the page's own
+// is its own nearest.
 function hero_table(palette, dark) {
   const t = new Uint8Array(256);
   for (let c = 1; c < 256; c++) t[c] = dark[is_added(c) === 1 ? palette_nearest(palette, c) : c];
@@ -57,7 +58,8 @@ export function light_new(tables) {
   };
 }
 
-// The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table, made once from the page's palette.
+// The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table, made once from
+// the page's palette.
 export function light_hero(L, palette) {
   if (L.hero_lit === 0) return null;
   if (L.hero === null) L.hero = hero_table(palette, L.tables.dark);
@@ -71,7 +73,9 @@ export function light_set(L, level) {
   L.ground = null; L.veil = t.dark; L.dots = 1; L.prop = null; L.trunk = null; L.crown = null; L.pawn = null; L.art = null; L.lamp = 0;
   if (level === LEVEL_DUSK) {
     L.ground = t.dusk_lit; L.veil = L.veil_dusk; L.dots = 0;
-    L.prop = t.dusk; L.trunk = t.dusk; L.crown = t.dusk; L.pawn = t.lit_near; L.art = t.dark;   // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table over each colour's nearest palette number
+    // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table over each colour's
+    // nearest palette number
+    L.prop = t.dusk; L.trunk = t.dusk; L.crown = t.dusk; L.pawn = t.lit_near; L.art = t.dark;
   } else if (level === LEVEL_NIGHT) {
     L.ground = t.night; L.veil = L.veil_night;
     L.prop = t.night; L.trunk = t.dark2; L.crown = t.dark2; L.pawn = t.lit_near; L.art = t.night; L.lamp = 1;
