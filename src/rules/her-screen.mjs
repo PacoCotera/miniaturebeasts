@@ -1,29 +1,50 @@
 // The Loika the screen names (the reference's screenLoika, in a place): the named one he faces if she is in sight, else the nearest named
-// one in sight (the first of the list on a tie), else none (-1). The field menu's first row, "<name> · her page", and the bottom line's
-// "<name> · a wild Loika" are hers. Reads the game; writes nothing.
+// one he sees within ten tiles (the first of the list on a tie), else none (-1). The field menu's first row, "<name> · her page", and the
+// bottom line's "<name> · a wild Loika" are hers. Reads the game; writes nothing.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
-import { sight_has } from './sight.mjs';
+import { night_is_named } from '../state/night.mjs';
+import { sight_reaches } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
 
-export function her_screen(g, lv = null) {
-  if (g.phase !== PHASE_PLACE || g.slot < 0) return -1;
-  const here = g.place[g.slot];
-  const fx = g.x + DIR_DX[g.facing];
-  const fy = g.y + DIR_DY[g.facing];
-  let best = -1;
-  let best_d = 99;
+// How far the nearest named one may stand, in tiles by the larger difference (the reference's indInSight): farther than the walk view's
+// window shows, so she is named while he cannot yet see her tile drawn.
+const NEAR_REACH = 10;
+
+// Is creature i of the place one the screen may name: a Loika with a routine, named, not hiding.
+function nameable(g, here, i) {
+  return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(g.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
+}
+
+// The named one on the tile he faces, when that tile is in sight, else -1.
+function faced_her(g, here, fx, fy) {
+  if (sight_reaches(g, fx, fy) !== 1) return -1;
   for (let i = 0; i < here.cr_n; i++) {
-    if ((SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) === 0) continue;   // one that keeps no routine is not named here (the next species jobs)
-    if (g.night.named[here.cr_id[i]] === 0 || sight_has(g, here.cr_x[i], here.cr_y[i]) !== 1) continue;
-    // the reference's seenFromPlayer: a tile still under the veil is not in sight
+    if (here.cr_x[i] === fx && here.cr_y[i] === fy && nameable(g, here, i)) return here.cr_id[i];
+  }
+  return -1;
+}
+
+// The nearest named one within NEAR_REACH whose tile he has seen (the reference's seenFromPlayer: a tile still under the veil is not).
+function nearest_her(g, here, lv) {
+  let best = -1;
+  let best_d = NEAR_REACH + 1;
+  for (let i = 0; i < here.cr_n; i++) {
+    if (!nameable(g, here, i)) continue;
+    if (sight_reaches(g, here.cr_x[i], here.cr_y[i]) !== 1) continue;
     if (lv && !seen_is_seen(g, lv, here.cr_x[i], here.cr_y[i])) continue;
-    if (here.cr_x[i] === fx && here.cr_y[i] === fy) return here.cr_id[i];
     const dx = Math.abs(here.cr_x[i] - g.x);
     const dy = Math.abs(here.cr_y[i] - g.y);
     const d = dx > dy ? dx : dy;
     if (d < best_d) { best_d = d; best = here.cr_id[i]; }
   }
   return best;
+}
+
+export function her_screen(g, lv = null) {
+  if (g.phase !== PHASE_PLACE || g.slot < 0) return -1;
+  const here = g.place[g.slot];
+  const faced = faced_her(g, here, g.x + DIR_DX[g.facing], g.y + DIR_DY[g.facing]);
+  return faced >= 0 ? faced : nearest_her(g, here, lv);
 }

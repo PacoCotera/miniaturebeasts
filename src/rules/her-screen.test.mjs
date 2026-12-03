@@ -52,37 +52,31 @@ test('replay: the first named Loika in the window of the press is the one the sc
   assert.ok(checked > 0, 'the replay has a press with a Loika in the window');
 });
 
-test('replay: a named Loika out of the window is not hers; one in the window, named, after her in the list is', () => {
-  const doc = json(REPLAY);
-  let tested = 0;
-  for (let i = 0; i < doc.steps.length && tested < 3; i++) {
-    const s = doc.steps[i];
-    const far = s.cr.filter((c) => !in_window(s, c));
-    const near = s.cr.filter((c) => in_window(s, c));
-    if (far.length === 0 || near.length === 0) continue;
-    const g = at_press(doc, i, far.map((c) => c.id));
-    assert.equal(her_screen(g), -1, 'only far ones named, press ' + (i + 1));
-    g.night.named[near[0].id] = 1;
-    assert.equal(her_screen(g), near[0].id, 'a near one named too, press ' + (i + 1));
-    tested += 1;
-  }
-  assert.ok(tested > 0, 'the replay has a press with Loikas both in and out of the window');
-});
-
-test('the window is six tiles to either side and seven up or down, edge included', () => {
+test('a named Loika out of the walk view\'s window is still the screen\'s within ten tiles (the reference\'s indInSight has no window), not beyond', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_cell(g, 196, 196);
   game_set_pos(g, 10, 10);
   g.spent = PART_FROM[1] + 1;
-  game_cr_token(g, 196, cr_spec({ id: 7, x: 10 + WINDOW_X + 1, y: 10, face: 0 }));   // one tile out sideways
-  game_cr_token(g, 196, cr_spec({ id: 8, x: 10, y: 10 - WINDOW_Y - 1, face: 0 }));   // one tile out above
+  game_cr_token(g, 196, cr_spec({ id: 7, x: 10, y: 10 + 11, face: 0 }));   // eleven tiles down: too far
   g.night.named[7] = 1;
-  g.night.named[8] = 1;
   assert.equal(her_screen(g), -1);
-  game_cr_token(g, 196, cr_spec({ id: 9, x: 10 + WINDOW_X, y: 10 + WINDOW_Y, face: 0 }));   // the far corner of the window
+  game_cr_token(g, 196, cr_spec({ id: 8, x: 10, y: 10 + WINDOW_Y + 1, face: 0 }));   // eight tiles down: out of the window, within ten
+  g.night.named[8] = 1;
+  assert.equal(her_screen(g), 8);
+});
+
+test('a hiding Loika is not named, and an id past the table of the Loikas\' ids is never named', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_cell(g, 196, 196);
+  game_set_pos(g, 10, 10);
+  g.spent = PART_FROM[1] + 1;
+  game_cr_token(g, 196, cr_spec({ id: 9, x: 12, y: 10, hide: 1, face: 0 }));
   g.night.named[9] = 1;
-  assert.equal(her_screen(g), 9);
+  assert.equal(her_screen(g), -1);
+  game_cr_token(g, 196, cr_spec({ id: 500, sp: 2, x: 11, y: 10, face: 0 }));   // a creature of another kind: its id is past the table
+  assert.equal(her_screen(g), -1);
 });
 
 test('the nearest decides between two named Loikas in sight (the reference screenLoika; the first of the list on a tie)', () => {

@@ -16,6 +16,7 @@ import { HAB_NONE } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
+import { night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
@@ -100,7 +101,7 @@ function her_fruit(game, place, i) {
 // in the hand says to bring fruit.
 function her_rest(game, place, i, known) {
   slot = i;
-  if (!known) return game.night.named[place.cr_id[i]] !== 0 ? CHECK_HER_NAME : CHECK_UNKNOWN;
+  if (!known) return night_is_named(game.night, place.cr_id[i]) === 1 ? CHECK_HER_NAME : CHECK_UNKNOWN;
   return game.carry === 0 && eats(place, i) ? CHECK_BRING_FRUIT : CHECK_NONE;
 }
 

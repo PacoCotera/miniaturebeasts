@@ -26,7 +26,7 @@ import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
 import { MSG_PRINTS, MSG_PRINTS_AGAIN } from '../data/codes.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
-import { night_read_has, night_read_add, night_rec_set } from '../state/night.mjs';
+import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
@@ -222,7 +222,7 @@ function print_near(g) {
 export function prints_loika_near(game) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) {
-    const unseen = game.night.named[place.cr_id[i]] === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
+    const unseen = night_is_named(game.night, place.cr_id[i]) === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
     if (unseen || sight_has(game, place.cr_x[i], place.cr_y[i]) !== 1) continue;
     if (place.cr_hab[i] !== HAB_NONE || cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= PRINT_STAY) return i;
   }
@@ -280,7 +280,7 @@ function say_of(k, sites) {
 function page_put(g, k, sites) {
   const pl = game_here(g);
   const id = pl.cr_id[L.cr[k]];
-  if (g.night.named[id] === 0) return;
+  if (night_is_named(g.night, id) === 0) return;
   const site = L.site[k];
   const bed = pl.cr_hs[L.cr[k] * SLOT_N + SLOT_BED];
   her_keep_put(g.her, id, L.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);

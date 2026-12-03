@@ -44,6 +44,12 @@ export function night_new() {
   };
 }
 
+// Has the creature with this realm id been met and named. The table holds the Loikas' ids only: a creature of another kind has a higher id
+// and is never named.
+export function night_is_named(n, id) {
+  return id < ID_MAX && n.named[id] !== 0 ? 1 : 0;
+}
+
 // She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet.
 export function night_met_add(n, id, no) {
   if (n.named[id] || n.met_n >= MET_MAX) return 0;

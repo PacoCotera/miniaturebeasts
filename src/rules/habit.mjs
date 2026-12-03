@@ -15,7 +15,7 @@ import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
-import { night_sleep_set, night_rec, day_part } from '../state/night.mjs';
+import { night_sleep_set, night_rec, day_part, night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_has } from './sight.mjs';
@@ -98,7 +98,7 @@ function habit_at_bed(g, i, rt) {
 // larger of the two distances: the tiles on the line from him to her are lifted.
 function tell_seen(g, lv, i) {
   const pl = game_here(g);
-  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || g.night.named[pl.cr_id[i]] === 0) return 0;
+  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_is_named(g.night, pl.cr_id[i]) === 0) return 0;
   if (cheb(pl.cr_x[i], pl.cr_y[i], g.x, g.y) > TELL_RANGE) return 0;
   seen_line_lift(g, g.x, g.y, pl.cr_x[i], pl.cr_y[i]);
   return 1;

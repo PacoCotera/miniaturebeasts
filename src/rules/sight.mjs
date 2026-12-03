@@ -3,11 +3,15 @@
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { sight_d2 } from '../state/night.mjs';
 
-export function sight_has(g, x, y) {
+// Is the tile (x, y) within the sight's limit, wherever the walk view's window lies: the reference's inSight itself.
+export function sight_reaches(g, x, y) {
   const dx = x - g.x;
   const dy = y - g.y;
-  if (Math.abs(dx) > WINDOW_X || Math.abs(dy) > WINDOW_Y) return 0;
   const lim = sight_d2(g);
-  if (lim !== 0 && dx * dx + dy * dy > lim) return 0;
-  return 1;
+  return lim === 0 || dx * dx + dy * dy <= lim ? 1 : 0;
+}
+
+export function sight_has(g, x, y) {
+  if (Math.abs(x - g.x) > WINDOW_X || Math.abs(y - g.y) > WINDOW_Y) return 0;
+  return sight_reaches(g, x, y);
 }
