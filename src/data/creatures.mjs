@@ -102,8 +102,9 @@ export const LOIKA_SIZE = 32;
 export const LOIKA_FRAME_IDLE = 0;
 export const LOIKA_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
 
-// What a wild creature is doing, by the reference's own word for it (a token's `st`). A save names one of them; the rewrite's routine does not read them yet (their ways are step 5's), they are kept so a
-// place comes back as the save left it. A word the reference has and no save has met is ST_IDLE.
+// What a wild creature is doing, by the reference's own word for it (a token's `st`). A save names one of them.
+// Only rules/habit.mjs and rules/ease.mjs read it and state/creature.mjs sets only ST_IDLE and ST_HAB: the other ways are not made, and the value
+// is kept so a place comes back as the save left it. A word the reference has and no save has met is ST_IDLE.
 export const ST_IDLE = 0;
 export const ST_ALERT = 1;
 export const ST_WATCH = 2;
