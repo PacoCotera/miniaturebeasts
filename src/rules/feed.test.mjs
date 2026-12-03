@@ -11,6 +11,8 @@ import { press_action } from './press.mjs';
 import { names_order } from './loika-names.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_here } from '../state/game.mjs';
 import { night_fed_add } from '../state/night.mjs';
+import { once_has } from '../state/once.mjs';
+import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { level_make } from '../store/level.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
@@ -138,6 +140,19 @@ test('feed_offer: the fruit leaves his hand, she stands eating EAT_ACTIONS and i
   assert.deepEqual([g.ev_kind[0], g.ev_a[0]], [EV_FED, 9]);
   assert.deepEqual([g.note_kind[g.note_n - 1], g.note_a[g.note_n - 1]], [MSG_FED, 9]);
   assert.equal(g.spent, 0);                   // the caller pays the light
+});
+
+test('feed_offer spends the fruit teaching line\'s flag; naming her, the check and the walk do not', () => {
+  const g = game_at(20, 20);
+  game_cr_add(g, 8, 21, 20, 0, 100, 0);
+  game_set_carry(g, 1);
+  assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
+  feed_name_sight(g, R);
+  feed_check(g, 0);
+  assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
+  feed_offer(g, 0);
+  assert.equal(once_has(g.once, ONCE_TEACH_EATS), 1);
+  assert.equal(g.once.n, 1, 'nothing else is spent with it');
 });
 
 test('the check button end to end: Offer fruit, one press, one COST_TAKE of light, and nothing more to offer her that day', () => {

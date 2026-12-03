@@ -20,7 +20,8 @@ import { day_spend } from './day.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 import { idle_lead } from './idle-lead.mjs';
-import { beat_first_walk, beat_here, beat_way } from './idle-beat.mjs';
+import { beat_here, beat_way } from './idle-beat.mjs';
+import { first_walk } from './first-walk.mjs';
 import { stones_near, stones_press_check } from './stones.mjs';
 import { marks_near } from './marks.mjs';
 import { idle_way_of, idle_way_vx, idle_way_vy, idle_face_of } from './idle-way.mjs';
@@ -58,7 +59,7 @@ const beat_tile = { x: 0, y: 0 };
 // With no pod in view and none carried: on the first walk the way toward the nearest hidden pod ("Turn <way>", a way and no tile), after it the nearest hidden pod of this place when the place's sign is the beat
 // ("Face the beat"): rules/idle-beat.mjs.
 function target_beat(g, w) {
-  if (beat_first_walk(g)) {
+  if (first_walk(g) === 1) {
     const way = beat_way(g, w);
     if (way === 0) return 0;
     target.kind = TARGET_LEAD;

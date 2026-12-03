@@ -22,11 +22,11 @@ import { day_part } from '../state/read-day.mjs';
 
 const scan = left_new();
 
-// The teaching line takes the message box only when no other line holds it (it needs out.wild, so it is filled after her).
+// The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
 function teach_fill(out, g) {
-  if (out.msg_kind !== MSG_NONE || teach_fruit_due(g, out.wild) === 0) return;
+  if (out.msg_kind !== MSG_NONE || teach_fruit_due(g, out.her) === 0) return;
   out.msg_kind = MSG_TEACH_FRUIT;
-  out.msg_a = out.wild;
+  out.msg_a = out.her;
 }
 
 // The goal line (the reference's goalLine on the first walk, which lasts until a pod is home; here the line is filled on every walk, with
@@ -55,7 +55,7 @@ export function status_new() {
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
-    wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
+    wild: -1,                                  // the named Loika while her kind is not identified, else -1: "a wild Loika" (spName :1090)
     wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
     her: -1,                                   // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
@@ -102,7 +102,7 @@ export function status_fill(out, g, lv, w = null) {
   out.level = day_level(g.spent);
   goal_fill(out, g);
   const her = her_screen(g, lv);
-  out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;
+  out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;   // the one place this reads `known`: spName :1090
   out.her = her;
   wild_line_fill(out.wl, g, lv, her);
   teach_fill(out, g);

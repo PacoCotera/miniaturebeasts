@@ -6,7 +6,8 @@ import { call_press } from './call.mjs';
 import { pods_call_find, pods_take, pods_at } from './pods.mjs';
 import { finds_action } from './finds.mjs';
 import { stand_on } from './stand.mjs';
-import { beat_way, beat_first_walk, beat_here } from './idle-beat.mjs';
+import { beat_way, beat_here } from './idle-beat.mjs';
+import { first_walk } from './first-walk.mjs';
 import { left_new, left_fill, left_total } from './left.mjs';
 import { walk_arrive } from './walk.mjs';
 import { CHECK_POD, CHECK_DIG_POD } from '../data/codes.mjs';
@@ -108,7 +109,7 @@ test('the beat is the way to the nearest hidden pod, in this place or in another
   const t = { x: 0, y: 0 };
   assert.equal(beat_here(g, t), 1);
   assert.deepEqual([t.x, t.y], [4, 2]);
-  assert.equal(beat_first_walk(g), true);
+  assert.equal(first_walk(g), 1);
 });
 
 test('a hidden pod of another place is told by the cell it lies in', () => {

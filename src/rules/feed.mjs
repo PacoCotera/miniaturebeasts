@@ -11,6 +11,8 @@ import {
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_eat_set } from '../state/night.mjs';
 import { trip_met_add } from '../state/bay.mjs';
+import { once_spend } from '../state/once.mjs';
+import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { SP_LOIKA } from '../data/hold.mjs';
 import { sight_has } from './sight.mjs';
 import { book_met } from './book.mjs';
@@ -47,6 +49,7 @@ export function feed_offer(g, i) {
   night_eat_set(g.night, id, EAT_ACTIONS);
   night_fed_add(g.night, id);
   game_count_moment(g);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
+  once_spend(g.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
   game_emit(g, EV_FED, id, 0);
   game_note_add(g, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
   return 1;
