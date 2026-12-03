@@ -57,6 +57,11 @@ export function status_new() {
   };
 }
 
+// Does the check button act on the tile in front (a slab, what a slab left, a pod, a Loika): that tile is marked with the amber corners.
+function check_marks_front(check) {
+  return check === CHECK_PUSH || check === CHECK_TAKE_MAT || check === CHECK_TAKE_FIND || check === CHECK_POD || check === CHECK_DIG_POD || check === CHECK_TAKE_HER || check === CHECK_OFFER ? 1 : 0;
+}
+
 export function status_fill(out, g, lv, w = null) {
   out.dark = strike_dark(g.strike);
   out.check = finds_action(g, lv, w);
@@ -70,7 +75,7 @@ export function status_fill(out, g, lv, w = null) {
   out.lway.set(scan.way);
   out.mark_x = -1;
   out.mark_y = -1;
-  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_DIG_POD || out.check === CHECK_TAKE_HER || out.check === CHECK_OFFER) {
+  if (check_marks_front(out.check) === 1) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;

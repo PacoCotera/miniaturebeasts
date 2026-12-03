@@ -155,7 +155,7 @@ function lamp_sees(sc, tx, ty) {
 }
 
 // What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the veil and the lamp as tile_seen).
-function find_seen(sc, tx, ty) {
+export function find_seen(sc, tx, ty) {
   return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
@@ -207,7 +207,7 @@ function pawn_draw(view, art, sc, cam, lut, hero_lut, jx) {
 // drawn like the pawn, centred on her tile, turned to the left when she faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
 
-function creature_seen(sc, x, y) {
+export function creature_seen(sc, x, y) {
   if (sc.wl.d2 === 0) return 1;
   const dx = x - sc.g.x;
   const dy = y - sc.g.y;

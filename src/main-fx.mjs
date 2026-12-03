@@ -81,11 +81,11 @@ export function fx_over(view, cam, art, now) {
 }
 
 // The counters and the chips for the screen as it stands: world 1 when the field's view is the place alone.
-export function fx_screen(g, cam, now, motion, world, status, lv_level, art) {
+export function fx_screen(g, cam, now, motion, world, status, scene, art) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
   plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
   floats_show(fxs.fx, cam, now, motion, world);
-  nametag_show(g, lv_level, fxs.fx, art, cam, status.names, status.her, world === 1 ? creature_of(g, status.her) : -1, now, motion, world);
+  nametag_show(scene, art, cam, status.names, status.her, world === 1 ? creature_of(g, status.her) : -1, now, motion, world);
 }
 
 // Her place in the creature list of the place the game stands in, or -1.

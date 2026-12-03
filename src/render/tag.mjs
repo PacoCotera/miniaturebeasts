@@ -8,8 +8,7 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { wild_pose } from './fx.mjs';
-import { sight_has } from '../rules/sight.mjs';
-import { seen_is_seen } from '../rules/seen.mjs';
+import { creature_seen, find_seen } from './world.mjs';
 
 const POINTER_W = 2;
 const SLIDE_ROWS = 6;                                         // the tag may sit 0 to 5 slides lower than its first place
@@ -66,31 +65,46 @@ function picture_top(art) {
 const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
-// Everything the tag keeps clear of, but the wild one it belongs to (creature `self`).
-function blocks_fill(g, lv, fx, cam, self, now, motion) {
-  const pl = game_here(g);
-  block_n = 0;
+// The pawn and the other wild ones in sight: each with the room its bubble, pips and flee lines take (creature `self` is the tag's own).
+function actors_block(sc, cam, self, now, motion) {
+  const pl = game_here(sc.g);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (i === self || sight_has(g, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
-    const p = wild_pose(fx, g, i, now, motion);
-    block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);   // her bubble, pips and flee lines
+    if (i === self || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
+    const p = wild_pose(sc.fx, sc.g, i, now, motion);
+    block_add(screen_x(p.x, cam), screen_y(p.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
   }
-  block_add(screen_x(fx.pl.x, cam), screen_y(fx.pl.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // the pawn, with the fruit he carries
-  const origin = (tx, ty) => block_add(screen_x(tx * TILE, cam), screen_y(ty * TILE, cam), 0, 0, TILE, TILE);
-  for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i]) === 1) origin(pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
-  for (let s = 0; s < lv.feat_n; s++) if (lv.feat_kind[s] === FEAT_STONE && seen_is_seen(g, lv, lv.feat_x[s], lv.feat_y[s]) === 1) origin(lv.feat_x[s] + APRON, lv.feat_y[s] + APRON);
-  for (let i = 0; i < pl.fruit.n; i++) if (seen_is_seen(g, lv, pl.fruit.x[i], pl.fruit.y[i]) === 1 || pl.fruit.put[i] === 1) origin(pl.fruit.x[i] + APRON, pl.fruit.y[i] + APRON);
+  block_add(screen_x(sc.fx.pl.x, cam), screen_y(sc.fx.pl.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // the pawn, with the fruit he carries
 }
 
-// Sets out to the tag of creature `self` (a name `name_w` screen pixels wide) and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h; screen pixels.
-export function tag_spot(out, g, lv, fx, art, cam, self, name_w, now, motion) {
-  const pose = wild_pose(fx, g, self, now, motion);
+// A tile (tx, ty) of the picture, apron counted, the tag keeps clear of when something drawn stands on it.
+function tile_block(sc, cam, tx, ty) {
+  if (find_seen(sc, tx, ty) === 1) block_add(screen_x(tx * TILE, cam), screen_y(ty * TILE, cam), 0, 0, TILE, TILE);
+}
+
+// The pods, the stones and the fruit lying on the ground, where they are in sight.
+function finds_block(sc, cam) {
+  const pl = game_here(sc.g);
+  for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);
+  for (let s = 0; s < sc.lv.feat_n; s++) if (sc.lv.feat_kind[s] === FEAT_STONE) tile_block(sc, cam, sc.lv.feat_x[s] + APRON, sc.lv.feat_y[s] + APRON);
+  for (let i = 0; i < pl.fruit.n; i++) tile_block(sc, cam, pl.fruit.x[i] + APRON, pl.fruit.y[i] + APRON);
+}
+
+// Everything the tag keeps clear of, but the wild one it belongs to (creature `self`).
+function blocks_fill(sc, cam, self, now, motion) {
+  block_n = 0;
+  actors_block(sc, cam, self, now, motion);
+  finds_block(sc, cam);
+}
+
+// sc: the scene the world was drawn from (the game, the level, the effects, the veil and the lamp). Sets out to the tag of creature `self` (a name `name_w` screen pixels wide) and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h; screen pixels.
+export function tag_spot(out, sc, art, cam, self, name_w, now, motion) {
+  const pose = wild_pose(sc.fx, sc.g, self, now, motion);
   const x0 = screen_x(pose.x, cam);
   const y0 = screen_y(pose.y, cam);
   const w = name_w + 10;
   const half = TILE >> 1;
   const foot = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
-  blocks_fill(g, lv, fx, cam, self, now, motion);
+  blocks_fill(sc, cam, self, now, motion);
   out.pw = POINTER_W;
   out.ph = TAG_PTR;
   out.w = w;

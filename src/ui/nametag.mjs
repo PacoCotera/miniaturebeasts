@@ -31,11 +31,11 @@ function hide() {
   lv.obj_set_pos(tag.box, 0, SCREEN_H);
 }
 
-// The tag of the wild Loika `id` (-1: none) of the place; `on` 0 puts it off (another screen is in front, or no place is shown). self: her place in the creature list.
-export function nametag_show(g, lv_level, fx, art, cam, names, id, self, now, motion, on) {
+// The tag of the wild Loika `id` (-1: none) of the place, sc the scene the world was just drawn from; `on` 0 puts it off (another screen is in front, or no place is shown). self: her place in the creature list.
+export function nametag_show(sc, art, cam, names, id, self, now, motion, on) {
   if (on === 0 || id < 0 || self < 0) { hide(); return; }
   const name = loika_name(names, id);
-  if (tag_spot(tag.spot, g, lv_level, fx, art, cam, self, type_w(name, 0), now, motion) === 0) { hide(); return; }
+  if (tag_spot(tag.spot, sc, art, cam, self, type_w(name, 0), now, motion) === 0) { hide(); return; }
   const s = tag.spot;
   lv.obj_set_pos(tag.pointer, s.px, s.py);
   lv.obj_set_size(tag.box, s.w, s.h);
