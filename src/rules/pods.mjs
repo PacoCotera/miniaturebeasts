@@ -2,8 +2,9 @@
 // and callPlace's `out`. A pod has an id made of a kind and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species, the world turn).
 // Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
-import { HOW_SLAB, IDK_SLAB, SP_LOIKA, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
-import { pod_id_spell } from '../data/pod-id.mjs';
+import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
+import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
+import { REGION_KINDS_HOME, REGION_KINDS_HOME_N } from '../data/species.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_events_clear, game_msg_clear, game_count_press, game_emit, game_set_msg, game_here } from '../state/game.mjs';
@@ -75,11 +76,43 @@ export function pods_at(g, x, y) {
   return podw_shown_at(game_here(g).pod, x, y);
 }
 
-// A slab pushed for the first time shows its pod on the slab's old tile: the pod of that cell and feature (the reference's `s:<cell>:<feature>`), a Loika's while the rewrite knows no other kind.
+const LETTER_S = 0x73;
+const slab_text = new Uint8Array(POD_ID_MAX);
+
+// hash(seed, 'slab', key) with the feature's id after the key when `feat` is not -1, as the reference's pushSlab writes it: the key is the
+// place's cell as text and the feature's id the text s<n>, both text there, so a number
+// would hash to another value.
+function slab_hash(seed, cell, feat) {
+  let h = dice_str(dice_int(dice_start(), seed), 'slab');
+  h = dice_bytes(h, slab_text, pod_id_digits(slab_text, 0, cell));
+  if (feat >= 0) {
+    slab_text[0] = LETTER_S;
+    h = dice_bytes(h, slab_text, pod_id_digits(slab_text, 1, feat));
+  }
+  return dice_end(h);
+}
+
+// The kind of the pod found under slab `feat` of the place `cell` (the reference's pushSlab): among the creatures the realm lists in the
+// cell (the list's order; the rewrite's places have no cave), the one at hash(seed, 'slab', key, feature)
+// modulo their count; with none there, among the region's kinds, the one at hash(seed, 'slab', key) modulo their count.
+export function pods_slab_kind(roster, seed, cell, feat) {
+  let here = 0;
+  for (let i = 0; i < roster.n; i++) if (roster.cell[i] === cell && roster.cv[i] === 0) here += 1;
+  if (here === 0) return REGION_KINDS_HOME[slab_hash(seed, cell, -1) % REGION_KINDS_HOME_N];
+  let pick = slab_hash(seed, cell, feat) % here;
+  for (let i = 0; ; i++) {
+    if (roster.cell[i] !== cell || roster.cv[i] !== 0) continue;
+    if (pick === 0) return roster.sp[i];
+    pick -= 1;
+  }
+}
+
+// A slab pushed for the first time shows its pod on the slab's old tile: the pod of that cell and feature (the reference's
+// `s:<cell>:<feature>`), of the kind pods_slab_kind picks.
 export function pods_put_slab(g, lv, slot) {
   const p = game_here(g).pod;
   podw_put(p, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
-  podw_set_id(p, p.n - 1, SP_LOIKA, IDK_SLAB, g.cell, lv.feat_id[slot], 0, GS_NONE);
+  podw_set_id(p, p.n - 1, pods_slab_kind(g.roster, g.trip.seed, g.cell, lv.feat_id[slot]), IDK_SLAB, g.cell, lv.feat_id[slot], 0, GS_NONE);
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed is fixed now unless it already has one.

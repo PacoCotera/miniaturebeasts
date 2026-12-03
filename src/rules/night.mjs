@@ -9,7 +9,7 @@ import {
   MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_ONE_SLEEPER,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
-import { HOLD_PODS, IDK_NIGHT, SP_LOIKA, GS_NONE } from '../data/hold.mjs';
+import { HOLD_PODS, IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_here } from '../state/game.mjs';
@@ -19,7 +19,7 @@ import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground } from './stand.mjs';
 import { pods_to_case } from './pods.mjs';
-import { game_cr_remove, game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_remove, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
@@ -129,7 +129,7 @@ export function night_fall(g, lv, until) {
     const x = at % 64;
     const y = (at / 64) | 0;
     podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
-    podw_set_id(pl.pod, pl.pod.n - 1, SP_LOIKA, IDK_NIGHT, id, 0, g.night.name_no[id], GS_NONE);
+    podw_set_id(pl.pod, pl.pod.n - 1, pl.cr_sp[i], IDK_NIGHT, id, 0, g.night.name_no[id], GS_NONE);
     podw_set_night(pl.pod, pl.pod.n - 1, g.days);
     game_cr_remove(g, i);
     game_emit(g, EV_CLOSED, id, 0);
@@ -141,18 +141,23 @@ export function night_fall(g, lv, until) {
   else if (closed > 1) game_note_add(g, MSG_NIGHT_FED_MORE, first, closed - 1, NOTE_PRI_DAY, 0);
 }
 
-// She wakes on the tile her pod lay on, in this place: her doings and her haunts for the new day as on any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
-function wake_here(g, lv, id, x, y) {
+const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind and tile; wake_here adds her doings
+
+// She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
+function wake_here(g, lv, c) {
   const cw = lv.cw;
   if (!cw) return;
   const d = doings_new();
-  haunts_doings(cw.seed, id, d);
+  haunts_doings(cw.seed, c.id, d);
   const hs = new Int16Array(SLOT_N);
-  if (!haunts_on(cw.seed, id, cw.sites, d, g.days, hs)) return;
-  const i = game_cr_add(g, id, x, y, d.wary, d.drive, d.late);
+  if (!haunts_on(cw.seed, c.id, cw.sites, d, g.days, hs)) return;
+  c.wary = d.wary;
+  c.drive = d.drive;
+  c.late = d.late;
+  const i = game_cr_add(g, c);
   if (i < 0) return;
   for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
-  night_woke_set(g.night, id);
+  night_woke_set(g.night, c.id);
 }
 
 // First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground of the place he stands in open and she stands on its tile.
@@ -165,9 +170,14 @@ export function night_wake(g, lv, say) {
     const x = p.x[i];
     const y = p.y[i];
     const moved = x !== p.bx[i] || y !== p.by[i];
+    const sp = p.sp[i];
     podw_remove(p, i);
     game_emit(g, EV_WOKE, id, 0);
-    wake_here(g, lv, id, x, y);
+    WAKING.id = id;
+    WAKING.sp = sp;
+    WAKING.x = x;
+    WAKING.y = y;
+    wake_here(g, lv, WAKING);
     if (moved && say) game_note_add(g, MSG_WOKE_SET, id, 0, NOTE_PRI_DAY, 0);
   }
 }

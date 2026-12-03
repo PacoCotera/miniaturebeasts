@@ -16,6 +16,8 @@ const root = join(ref, 'prototypes/exploration');
 const load = (p) => import(pathToFileURL(join(root, p)).href);
 const { SPECIES } = await load('src/logic/species.mjs');
 const { L, ROSTER } = await load('src/logic/world.mjs');
+const { routineBase } = await load('src/data/walk-data.mjs');
+const { STARTERS, SP_ORDER } = await load('src/logic/regions.mjs');
 const here = (p) => new URL('../' + p, import.meta.url).pathname;
 
 const SETTLE = [null, 'burrow', 'any', 'fog'];
@@ -23,6 +25,7 @@ const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'
 const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
+const FLAG_ROUTINE = 8;
 
 // The land codes the reference names in a kind's habitat: a name of L or a code
 const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
@@ -30,14 +33,18 @@ const rows = SPECIES.map((s, sp) => {
   const settle = SETTLE.indexOf(s.settle ?? null);
   if (settle < 0) throw new Error('kind ' + sp + ': a settle this does not read: ' + s.settle);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
+  const routine = routineBase(sp);
   return {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
-    flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest,
+    flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0),
+    pace: routine ? routine.pace : 0,
     settle,
     name: s.name,
   };
 });
 
+// The home region's kinds in the reference's order (regions.mjs STARTERS), as kind numbers.
+const home_kinds = STARTERS.map((id) => SP_ORDER.indexOf(id));
 const list = (key) => '[' + rows.map((r) => r[key]).join(', ') + ']';
 const table = [
   '// The species table, one row for each kind; the index is the kind\'s number (the game\'s sp). Written by parity/bake-species.mjs',
@@ -52,12 +59,19 @@ const table = [
   'export const SPF_DRINKS = ' + FLAG_DRINKS + ';',
   '// The kind keeps the nest, the one that goes into the cave at the gate (world.mjs ROSTER[sp].nest).',
   'export const SPF_NEST = ' + FLAG_NEST + ';',
+  '// The kind keeps individuals with haunts, a bed and a routine (walk-data.mjs routineBase(sp)): the Loika alone today.',
+  'export const SPF_ROUTINE = ' + FLAG_ROUTINE + ';',
   '// The flag bits of each kind.',
   'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',
   '// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.',
   ...SETTLE_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The settle of each kind.',
   'export const SP_SETTLE = Uint8Array.from(' + list('settle') + ');',
+  '// Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.',
+  'export const SP_PACE = Uint8Array.from(' + list('pace') + ');',
+  '// The kinds of the home region, the only one the rewrite has, in the reference\'s order (regions.mjs STARTERS; hereKinds, index.html).',
+  'export const REGION_KINDS_HOME = Uint8Array.from([' + home_kinds.join(', ') + ']);',
+  'export const REGION_KINDS_HOME_N = ' + home_kinds.length + ';',
 ];
 const q = (s) => JSON.stringify(s);
 const words = [
@@ -79,7 +93,7 @@ if (!check) {
 }
 
 // --check: parse each file's arrays back and name the first row and column that differ
-const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE' };
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE' };
 const on_disk = (path) => readFileSync(here(path), 'utf8');
 const numbers = (text, name) => {
   const m = text.match(new RegExp('export const ' + name + ' = Uint8Array\\.from\\(\\[([^\\]]*)\\]'));

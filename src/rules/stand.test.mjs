@@ -9,6 +9,7 @@ import { place_hand, place_hand_piece, place_hand_level } from '../store/place-h
 import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 const STEP = 12;   // a tile kind nobody stands on
@@ -49,8 +50,8 @@ test('stand_on: a Loika is seen or hiding, and the one that asks does not count'
   const lv = field();
   const g = game_new();
   game_set_pos(g, 0, 0);
-  const a = game_cr_add(g, 7, 5, 2, 0, 0, 0);
-  const b = game_cr_add(g, 8, 5, 3, 0, 0, 0);
+  const a = game_cr_add(g, cr_spec({ id: 7, x: 5, y: 2 }));
+  const b = game_cr_add(g, cr_spec({ id: 8, x: 5, y: 3 }));
   game_here(g).cr_hide[b] = 1;
   assert.equal(stand_on(g, lv, 5, 2, -1), STAND_LOIKA | STAND_LOIKA_OUT);
   assert.equal(stand_on(g, lv, 5, 3, -1), STAND_LOIKA);

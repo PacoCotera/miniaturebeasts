@@ -14,6 +14,7 @@ import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
 import { BURST_MS, FLOAT_MS, GLINT_MS, BUMP_MS, PULSE_MS, FX_NOTHING, WILD_TWEEN_MS } from '../data/effects.mjs';
 import { game_cr_clear, game_cr_add, game_cr_move } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -145,7 +146,7 @@ test('a glint is the signed piece at the tile, after its delay', () => {
 test('a wild one slides to her new tile in 170 ms with her step frames, stands with a bob, and stands still with less motion', () => {
   const g = game_new();
   game_cr_clear(g);
-  const i = game_cr_add(g, 7, 4, 4, 0, 0, 0);
+  const i = game_cr_add(g, cr_spec({ id: 7, x: 4, y: 4 }));
   const fx = fx_new();
   wild_sync(fx, g, 0, 1);
   let p = wild_pose(fx, g, i, 1000, 1);
@@ -174,8 +175,8 @@ test('a wild one slides to her new tile in 170 ms with her step frames, stands w
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
   const g = game_new();
   game_cr_clear(g);
-  const a = game_cr_add(g, 1, 3, 3, 0, 0, 0);
-  const b = game_cr_add(g, 2, 5, 3, 0, 0, 0);
+  const a = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3 }));
+  const b = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 3 }));
   const fx = fx_new();
   wild_sync(fx, g, 0, 1);
   let apart = 0;

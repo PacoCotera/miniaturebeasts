@@ -11,7 +11,7 @@ import { first_walk } from './first-walk.mjs';
 import { left_new, left_fill, left_total } from './left.mjs';
 import { walk_arrive } from './walk.mjs';
 import { CHECK_POD, CHECK_DIG_POD } from '../data/codes.mjs';
-import { HOW_GROUND, IDK_RETURNED, SP_LOIKA, GS_NONE } from '../data/hold.mjs';
+import { HOW_GROUND, IDK_RETURNED, GS_NONE } from '../data/hold.mjs';
 import { WAY_N, WAY_E } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
@@ -20,6 +20,7 @@ import { podw_put, podw_set_id, podw_set_buried } from '../state/hold.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 // An open field of 12 x 12 in the realm cell 211, the game standing at (4, 8) facing up.
 function field() {
@@ -40,7 +41,7 @@ function field() {
 function bury(g, x, y) {
   const p = game_here(g).pod;
   podw_put(p, x, y, 0, HOW_GROUND);
-  podw_set_id(p, p.n - 1, SP_LOIKA, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_id(p, p.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
   podw_set_buried(p, p.n - 1, 1, 1);
   return p.n - 1;
 }
@@ -92,7 +93,7 @@ test('a buried pod in front says Dig up the pod, an ordinary one Take the pod; a
   assert.equal(g.hold.pod_bur[0], 1);
   const p = game_here(g).pod;
   podw_put(p, 4, 7, 0, HOW_GROUND);
-  podw_set_id(p, 0, SP_LOIKA, IDK_RETURNED, 0, 2, 0, GS_NONE);
+  podw_set_id(p, 0, LOIKA_KIND, IDK_RETURNED, 0, 2, 0, GS_NONE);
   g.hold.pod_n = 0;
   assert.equal(finds_action(g, lv), CHECK_POD);
   pods_take(g, 0);

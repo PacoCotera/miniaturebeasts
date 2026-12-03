@@ -44,7 +44,6 @@ export const IDK_GROUND = 2;
 export const IDK_LAID = 3;
 export const IDK_RETURNED = 4;
 export const POD_ID_MAX = 16;   // the longest spelling: `s:` + a cell of up to three digits + `:s` + a feature number of up to three
-export const SP_LOIKA = 0;      // a pod's species number: the rewrite knows the Loika only (step 9 section 8, item 6)
 export const GS_NONE = 0;       // a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is fixed again at the next take
 export const NO_CELL = -1;      // the place a pod was taken in, when the record does not know
 export const GOT_NONE = 255;    // a pod's part of day and place word (`got.part`, `got.place`) when the record does not know them: a pod of a save from before they were kept

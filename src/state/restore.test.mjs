@@ -14,11 +14,12 @@ import { game_new, game_here } from './game.mjs';
 import { night_sleep_set } from './night.mjs';
 import { HAB_SLEEP, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
 import { bay_seal, report_set, trip_met_add } from './bay.mjs';
-import { SP_LOIKA, IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
+import { IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
 import { game_count_exp, game_count_moment, game_set_phase } from './game.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -34,11 +35,13 @@ import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add, game_cr_hab_start } from './creature.mjs';
+import { cr_spec } from './creature-fixture.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { book_add } from './book.mjs';
 import { her_met_put, her_seen_put, her_seen_clear } from './her.mjs';
 import { BOOK_MET, BOOK_FED, FROM_EAST, FROM_FLAG } from '../data/log.mjs';
 import { PART_MIDDAY, PART_AFTERNOON } from '../data/day.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const TRANSIENT = new Set(['ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age', 'note_n', 'last_why']);
 
@@ -141,10 +144,10 @@ test('who is named and fed, who stands eating, her pods and the confirm that wai
   night_woke_set(g.night, 91);
   night_set_confirm(g.night, 0);
   podw_put_her(game_here(g).pod, 5, 6, 0, 2, 94, 5, 6);
-  podw_set_id(game_here(g).pod, 0, SP_LOIKA, IDK_NIGHT, 94, 0, g.night.name_no[94], 0);
+  podw_set_id(game_here(g).pod, 0, LOIKA_KIND, IDK_NIGHT, 94, 0, g.night.name_no[94], 0);
   podw_set_night(game_here(g).pod, 0, 3);
   hold_pod_put_her(g.hold, 0, 1, 2, 1, 93, 7, 8);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 93, 0, 196, g.night.name_no[93], 4000000001);
+  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_NIGHT, 93, 0, 196, g.night.name_no[93], 4000000001);
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   assert.equal(back.g.night.met_id[0], 94);
@@ -164,7 +167,7 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   resume_open(rec, g, w);
   expedition_press(g, w, ACT_CONFIRM);
   expedition_press(g, w, ACT_CONFIRM);
-  const i = game_cr_add(g, 94, 4, 5, 50, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: 94, x: 4, y: 5, wary: 50, drive: 60 }));
   game_cr_hab_start(g, i, HAB_SLEEP, 2, 4);
   night_sleep_set(g.night, 91, DAY_LOST);
   g.night.sleep_got[94] = GOT_COAT | GOT_PLACE;
@@ -252,6 +255,40 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
 });
 
+// A converted save's list of creatures standing in places (lc_*): one that keeps a routine joins its place with the save's own
+// kind, one of a kind with none is not placed.
+function listed_record(kinds) {
+  const rec = save_new();
+  rec.seed = 1;
+  rec.lc_count = kinds.length;
+  kinds.forEach((sp, t) => {
+    [rec.lc_cell[t], rec.lc_id[t], rec.lc_sp[t], rec.lc_x[t], rec.lc_y[t]] = [196, 30 + t, sp, 6 + t, 9];
+    rec.lc_live[196] = 1;
+  });
+  return rec;
+}
+
+test('a creature an old save lists in a place keeps the save\'s kind, and one of a kind without a routine is not placed', () => {
+  const w = made(1);
+  const g = game_new();
+  assert.equal(resume_open(listed_record([0, 1, 0]), g, w), SAVE_OK);
+  const p = g.place[196];
+  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 0, 32, 0]);
+});
+
+test('a kind the table gives a routine is taken up with its own number', () => {
+  const w = made(1);
+  const g = game_new();
+  SP_FLAGS[9] |= SPF_ROUTINE;   // the table has the Loika alone as a routine's kind; this one shows the kind is carried, not assumed
+  try {
+    assert.equal(resume_open(listed_record([9, 0]), g, w), SAVE_OK);
+  } finally {
+    SP_FLAGS[9] &= ~SPF_ROUTINE;
+  }
+  const p = g.place[196];
+  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 9, 31, 0]);
+});
+
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {
   const w = made(1);
   const g = game_new();
@@ -262,10 +299,10 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   expedition_press(g, w, ACT_CONFIRM);
   hold_set_mat(g.hold, MAT_D, 5);
   hold_pod_put_her(g.hold, 0, 1, 1, 2, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, 211, 0, 211, 0, 960277674);
+  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_SLAB, 211, 0, 211, 0, 960277674);
   hold_sample_put(g.hold, 2, 94, 123456789);
   g.trip.turn = 7; g.trip.camps = 1;
-  trip_met_add(g.trip, SP_LOIKA);
+  trip_met_add(g.trip, LOIKA_KIND);
   const at = bay_seal(g.bay, g.hold, g.trip, 1, 1, 2, 3);
   // The crate carries the events a converted save gives it: no rule seals any.
   g.bay.ev_n[at] = 2;
@@ -283,7 +320,7 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   assert.equal(back.g.bay.n, 1);
   assert.equal(back.g.bay.mat[MAT_D], 5);
   assert.equal(back.g.exp_n, 2);
-  assert.deepEqual([back.g.bay.trip[0], back.g.bay.turn[0], back.g.bay.met_n[0], back.g.bay.met[0], back.g.bay.ev_n[0]], [1, 7, 1, SP_LOIKA, 2]);
+  assert.deepEqual([back.g.bay.trip[0], back.g.bay.turn[0], back.g.bay.met_n[0], back.g.bay.met[0], back.g.bay.ev_n[0]], [1, 7, 1, LOIKA_KIND, 2]);
   assert.deepEqual([back.g.bay.ev_kind[1], back.g.bay.ev_place[0], back.g.bay.ev_amt[0]], [WEV_QUIET, 2, 3]);
   assert.deepEqual([back.g.bay.pod_idk[0], back.g.bay.pod_ida[0], back.g.bay.pod_gs[0], back.g.bay.sample_id[0]], [IDK_SLAB, 211, 960277674, 123456789]);
   assert.deepEqual([back.g.trip.seed, back.g.trip.turn, back.g.trip.camps], [1, 7, 1]);

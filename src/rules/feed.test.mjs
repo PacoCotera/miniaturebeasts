@@ -20,11 +20,12 @@ import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
 import { EV_FED, CHECK_NONE, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../input/keys.mjs';
 import { json, start_place, start_creatures, start_game, start_walk } from '../../parity/start.mjs';
 import { game_cr_add, game_cr_move, game_cr_face, game_cr_held } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
@@ -73,9 +74,9 @@ test('sight_has at night: only within the lamp\'s three tiles and a half (dx squ
 
 test('feed_name_sight: every Loika in sight is named once, in the list\'s order, with distinct names; one out of sight is not; the walk has met her kind', () => {
   const g = game_at(20, 20);
-  game_cr_add(g, 8, 22, 20, 0, 100, 0);
-  game_cr_add(g, 9, 26, 20, 0, 100, 0);
-  game_cr_add(g, 10, 20 + WINDOW_X + 1, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, x: 26, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 10, x: 20 + WINDOW_X + 1, y: 20, drive: 100 }));
   assert.equal(g.trip.met_n, 0);
   feed_name_sight(g, R);
   assert.equal(g.night.named[8], 1);
@@ -86,7 +87,7 @@ test('feed_name_sight: every Loika in sight is named once, in the list\'s order,
   assert.notEqual(g.night.name_no[8], g.night.name_no[9]);
   assert.ok(g.night.name_no[8] > 0);
   assert.equal(g.trip.met_n, 1);
-  assert.equal(g.trip.met[0], SP_LOIKA);
+  assert.equal(g.trip.met[0], LOIKA_KIND);
   assert.equal(g.pages, 2);   // her first page of the record: one for each
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 2);
@@ -108,14 +109,14 @@ test('feed_name_sight: with no Loika in the place nothing happens, and the kind 
 
 test('feed_check: fruit in the hand and a Loika in sight not fed today says offer; no fruit, fed already, or out of sight says nothing', () => {
   const g = game_at(20, 20);
-  game_cr_add(g, 8, 21, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
   assert.equal(feed_check(g, 0), CHECK_NONE);          // nothing in the hand
   game_set_carry(g, 1);
   assert.equal(feed_check(g, 0), CHECK_OFFER);
   night_fed_add(g.night, 8);
   assert.equal(feed_check(g, 0), CHECK_NONE);          // fed already today
   const far = game_at(20, 20);
-  game_cr_add(far, 8, 20 + WINDOW_X + 2, 20, 0, 100, 0);
+  game_cr_add(far, cr_spec({ id: 8, x: 20 + WINDOW_X + 2, y: 20, drive: 100 }));
   game_set_carry(far, 1);
   assert.equal(feed_check(far, 0), CHECK_NONE);        // not in sight
 });
@@ -124,8 +125,8 @@ test('feed_check: fruit in the hand and a Loika in sight not fed today says offe
 
 test('feed_offer: the fruit leaves his hand, she stands eating EAT_ACTIONS and is fed, a moment, the event and the note are made, and it returns 1 to be paid', () => {
   const g = game_at(20, 20);
-  game_cr_add(g, 8, 21, 20, 0, 100, 0);
-  game_cr_add(g, 9, 24, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, x: 24, y: 20, drive: 100 }));
   game_set_carry(g, 1);
   const presses = g.presses;
   const moments = g.moments;
@@ -147,9 +148,9 @@ test('feed_name_sight notes a Loika in sight as seen here on this turn, her last
   const g = game_at(20, 20);
   g.cell = 7;
   g.days = 2;
-  game_cr_add(g, 8, 22, 20, 0, 100, 0);
-  game_cr_add(g, 9, 24, 20, 0, 100, 0);
-  game_cr_add(g, 10, 20 + WINDOW_X + 1, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, x: 24, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 10, x: 20 + WINDOW_X + 1, y: 20, drive: 100 }));
   game_here(g).cr_hide[1] = 1;
   feed_name_sight(g, R);
   assert.deepEqual([g.her.seen_cell[8], g.her.seen_turn[8]], [7, 2]);
@@ -164,7 +165,7 @@ test('feed_name_sight notes a Loika in sight as seen here on this turn, her last
 
 test('feed_offer spends the fruit teaching line\'s flag; naming her, the check and the walk do not', () => {
   const g = game_at(20, 20);
-  game_cr_add(g, 8, 21, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
   game_set_carry(g, 1);
   assert.equal(once_has(g.once, ONCE_TEACH_EATS), 0);
   feed_name_sight(g, R);
@@ -179,7 +180,7 @@ test('the check button end to end: Offer fruit, one press, one COST_TAKE of ligh
   const lv = field(40, 40);
   const g = game_at(20, 20);
   game_set_facing(g, DIR_RIGHT);
-  game_cr_add(g, 8, 21, 20, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 21, y: 20, drive: 100 }));
   game_set_carry(g, 1);
   assert.equal(finds_action(g, lv), CHECK_OFFER);
   finds_confirm(g, lv);

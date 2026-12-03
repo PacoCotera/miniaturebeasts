@@ -4,7 +4,7 @@ import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
 import { game_here, game_set_pos, game_light_spend, game_emit, game_events_clear } from './state/game.mjs';
 import { slab_x_now, slab_y_now, podw_put, podw_set_id, podw_set_buried } from './state/hold.mjs';
-import { IDK_RETURNED, SP_LOIKA, GS_NONE, HOW_GROUND } from './data/hold.mjs';
+import { IDK_RETURNED, GS_NONE, HOW_GROUND } from './data/hold.mjs';
 import { weather_clear, weather_band_set, weather_bank_set } from './state/weather.mjs';
 import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuft_add } from './state/pieces.mjs';
 import { hold_mat_add } from './rules/hold.mjs';
@@ -24,6 +24,8 @@ import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
 import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
 import { game_cr_clear, game_cr_add, game_cr_face, game_cr_ease_set, game_cr_crowd_set } from './state/creature.mjs';
+import { cr_spec } from './state/creature-fixture.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 // The slabs of the place in play as [x, y, what is left] each, where they lie now.
 function look_slabs(game, held, here) {
@@ -108,7 +110,7 @@ function stand_tool(ctx, list) {
   const { game } = ctx.play;
   game_cr_clear(game);
   for (const c of list) {
-    const i = game_cr_add(game, c[0], c[1], c[2], 0, 0, 0);
+    const i = game_cr_add(game, cr_spec({ id: c[0], x: c[1], y: c[2] }));
     game_cr_face(game, i, c[3]);
     if (c.length > 4) {
       game_cr_ease_set(game, i, c[4], 0);
@@ -138,7 +140,7 @@ function bury_tool(ctx, x, y) {
   const { game } = ctx.play;
   const p = game_here(game).pod;
   podw_put(p, x, y, 0, HOW_GROUND);
-  podw_set_id(p, p.n - 1, SP_LOIKA, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_id(p, p.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
   podw_set_buried(p, p.n - 1, 1, 1);
   ctx.redraw();
 }

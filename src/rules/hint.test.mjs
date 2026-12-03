@@ -7,6 +7,7 @@ import { sites_new } from '../state/sites.mjs';
 import { SLOT_N, SLOT_WATER, NO_SITE, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND } from '../data/creatures.mjs';
 import { HINT_NONE, HINT_REED, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 // A place of six sites, one of each kind; her haunts: water the reed, grass the sweep, the third the
 // grove, her bed the outcrop. An early one (wary 0, drive 60).
@@ -14,7 +15,7 @@ function scene(spent) {
   const g = game_new();
   game_set_cell(g, 40, 40);
   game_light_spend(g, spent);
-  const i = game_cr_add(g, 8, 5, 5, 0, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: 8, x: 5, y: 5, drive: 60 }));
   const sites = sites_new();
   sites.n = 6;
   sites.k.set([SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND]);

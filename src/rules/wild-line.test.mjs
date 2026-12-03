@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_light_spend, game_here } from '../state/game.mjs';
 import { game_cr_add, game_cr_go, game_cr_ease_set, game_cr_crowd_set } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
@@ -12,8 +13,8 @@ import { EASE_UP, EASE_WATCH, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED } from 
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { RT_MORNING, RT_NIGHT, TILE_KEY } from '../data/creatures.mjs';
 import { DIR_LEFT, DIR_RIGHT, DIR_UP } from '../data/walk.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
 import { DIET_EATS_FRUIT, DIET_UNKNOWN, HINT_NONE } from '../data/diet.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const ID = 8;
 const blocked = Uint8Array.from([0, 1]);
@@ -31,7 +32,7 @@ function scene(spent = 60, facing = DIR_RIGHT) {
   game_set_pos(g, 7, 5);
   game_set_facing(g, facing);
   game_light_spend(g, spent);
-  const i = game_cr_add(g, ID, 5, 5, 50, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
   game_cr_go(g, i, spent === 60 ? RT_MORNING : RT_NIGHT, 5 * TILE_KEY + 5);
   night_met_add(g.night, ID, 1);
   return { g, lv: field(20, 16), i, out: wild_line_new() };
@@ -100,7 +101,7 @@ test('the one he faces has her kind\'s diet words once the kind is identified; t
   game_here(s.g).cr_x[s.i] = 6;                 // she stands on the tile in front
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.faced, s.out.diet_short, s.out.diet_long], [1, DIET_UNKNOWN, DIET_UNKNOWN]);
-  dock_known_add(s.g.dock, SP_LOIKA);
+  dock_known_add(s.g.dock, LOIKA_KIND);
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.diet_short, s.out.diet_long], [DIET_EATS_FRUIT, DIET_EATS_FRUIT]);
   game_set_facing(s.g, DIR_UP);

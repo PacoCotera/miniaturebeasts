@@ -2,10 +2,10 @@
 // Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { creature_of } from './night.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
@@ -55,7 +55,7 @@ export function status_new() {
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
-    wild: -1,                                  // the named Loika while her kind is not identified, else -1: "a wild Loika" (spName :1090)
+    wild: -1,                                  // the named one while her kind is unidentified, else -1: "a wild Loika" (spName :1090)
     wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
     her: -1,                                   // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
@@ -102,7 +102,8 @@ export function status_fill(out, g, lv, w = null) {
   out.level = day_level(g.spent);
   goal_fill(out, g);
   const her = her_screen(g, lv);
-  out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;   // the one place this reads `known`: spName :1090
+  const at = creature_of(g, her);
+  out.wild = at >= 0 && !dock_known_has(g.dock, game_here(g).cr_sp[at]) ? her : -1;   // the one place this reads `known`: spName :1090
   out.her = her;
   wild_line_fill(out.wl, g, lv, her);
   teach_fill(out, g);

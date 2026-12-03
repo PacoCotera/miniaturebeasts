@@ -17,7 +17,7 @@ const POD_LEFT = [
 ];
 const SAMPLE_LEFT = [
   ['name', ON_PURPOSE, 'her name: made again from her id'],
-  ['sp', ON_PURPOSE, 'the species: a Loika\'s while the rewrite knows no other'],
+  ['sp', ON_PURPOSE, 'the kind of the creature that left it: told from the realm\'s list by her id'],
   ['habit', ON_PURPOSE, 'the habit it came from: told by its item'],
   ['chapter', ON_PURPOSE, 'the Station\'s chapter it answers: told by its item'],
   ['turn', ON_PURPOSE, 'the world turn it was found in: not read by the Station'],

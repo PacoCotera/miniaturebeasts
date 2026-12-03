@@ -1,9 +1,9 @@
 {
- "total": 3059566,
+ "total": 3113998,
  "rows": {
   "the peek's veil over nine places": 524160,
   "the place drawer's pieces (ground, props and crowns)": 478800,
-  "a place's facts x 321": 355668,
+  "a place's facts x 321": 409596,
   "the cover picture": 240424,
   "the view picture": 239400,
   "render/panview.mjs Uint8Array(VIEW_W * VIEW_H)": 239400,
@@ -11,10 +11,10 @@
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
-  "a level x 3": 57687,
+  "a level x 3": 57711,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 169412,
+ "internal": 169892,
  "raises": [
   {
    "before": 2496710,
@@ -118,6 +118,18 @@
    ],
    "why": "rewrite-save-pages-1: format 17 holds her last sighting in the game record: seen_cell and seen_turn, two Int16 arrays of 320 Loika ids (1280 bytes), less 352 bytes where the Log's and her met rows keep a land byte in place of a cell (320 + 32); the save record carries the same (architect-10 section 2: her rows)",
    "commit": "126a50d"
+  },
+  {
+   "before": 3059566,
+   "after": 3113998,
+   "rows": [
+    "the total: 3059566 -> 3113998",
+    "the internal rows: 169412 -> 169892",
+    "a place's facts x 321: 355668 -> 409596",
+    "a level x 3: 57687 -> 57711"
+   ],
+   "why": "species-2: a creature's kind byte and sixteen creatures a place, not twelve: 4 more creatures of 42 bytes in each of 321 places (+53,928 in a place's facts x 321), 168 in the place in play, the kinds table of the dock link (320)",
+   "commit": "2f92c2f"
   }
  ]
 }

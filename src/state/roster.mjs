@@ -3,6 +3,7 @@
 // roster_cave, roster_set (the save's load), roster_from_realm (a new game). The fields are the save's own
 // (store/save/record.mjs cr_*), so the record's format does not change; the save reads and writes them here.
 import { CR_MAX as ROSTER_MAX } from '../data/save-limits.mjs';
+import { ID_MAX } from '../data/night.mjs';
 
 export function roster_new() {
   return {
@@ -44,6 +45,12 @@ export function roster_from_realm(r, realm) {
     r.s[i] = realm.roam_cr[k + 5];
     r.young[i] = realm.roam_cr[k + 6];
   }
+}
+
+// The kind of each creature the realm lists, by its id, into `kinds` (ID_MAX of them): what a sample of hers is the kind of.
+// An id the list does not hold keeps what `kinds` had.
+export function roster_kinds(r, kinds) {
+  for (let i = 0; i < r.n; i++) if (r.id[i] < ID_MAX) kinds[r.id[i]] = r.sp[i];
 }
 
 // The list written into the save's record.

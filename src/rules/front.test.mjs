@@ -12,6 +12,7 @@ import { HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -95,7 +96,7 @@ test('the order of the reference\'s occupant(): a Loika before a bush, a bush be
   podw_put(game_here(g).pod, 5, 5, 0, HOW_SLAB);
   front_at(g, lv, 5, 5, out);
   assert.equal(out.kind, FRONT_BUSH);        // bush, slab and pod on one tile: the bush
-  game_cr_add(g, 8, 5, 5, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 5, y: 5, drive: 100 }));
   front_at(g, lv, 5, 5, out);
   assert.deepEqual([out.kind, out.slot], [FRONT_LOIKA, 0]);   // a Loika on it too: she first
   const lv2 = field(20, 20, [slab(0, 5, 5)]);
@@ -117,9 +118,9 @@ test('the order of the reference\'s occupant(): a Loika before a bush, a bush be
 test('a Loika\'s slot is her place in the creature list, the first one on the tile', () => {
   const lv = field(20, 20);
   const g = game_new();
-  game_cr_add(g, 8, 1, 1, 0, 100, 0);
-  game_cr_add(g, 9, 6, 6, 0, 100, 0);
-  game_cr_add(g, 10, 6, 6, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 1, y: 1, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, x: 6, y: 6, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 10, x: 6, y: 6, drive: 100 }));
   const out = front_new();
   front_at(g, lv, 6, 6, out);
   assert.deepEqual([out.kind, out.slot], [FRONT_LOIKA, 1]);

@@ -1,14 +1,22 @@
-// The wild Loikas of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
+// The wild creatures of a place: the one file that names a creature's fields. A place keeps them as arrays side by side (the C-shaped form: one struct of CR_MAX in C), slot i of each array is one creature.
 // The place's record (state/place.mjs) spreads creature_new(); the two adders call creature_set, the remover creature_copy, the save's load and write creature_read and creature_write. A field added
 // is added here and in the save's record (store/save/record.mjs), nowhere else. The writers game_cr_* are here; state/game.mjs re-exports them (eighteen files import them from there).
+// A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the others do not use: her doings, her haunts, her habit, her ease.
 import { CR_MAX, SLOT_N, ST_HAB, ST_IDLE } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
+// What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
+// rules/creatures.mjs fills its doings) and hands it to the adder.
+export function creature_spec_new() {
+  return { id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0 };
+}
+
 export function creature_new() {
   return {
-    cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild Loikas have been made (the first time he is in it).
-    cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many Loikas the place holds.
+    cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild creatures have been made (the first time he is in it).
+    cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many creatures the place holds.
     cr_id: new Int16Array(CR_MAX),       // writer: game_cr_add. The realm's id of each.
+    cr_sp: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. Its kind (data/species.mjs).
     cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
     cr_y: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
     cr_px: new Int16Array(CR_MAX),       // writer: game_cr_add, game_cr_move. The tile she left last (-1 none): a sidestep never goes back onto it.
@@ -39,24 +47,26 @@ export function creature_new() {
   };
 }
 
-// Sets every field of slot i of the place p. Both adders call it: a save's token (haunts unset: clear_hs) and a Loika made for the place (her haunts are left as they are, game_cr_haunts sets them).
-function creature_set(p, i, id, x, y, face, wary, drive, late, st, t, hide, gone, clear_hs) {
-  p.cr_id[i] = id;
-  p.cr_x[i] = x;
-  p.cr_y[i] = y;
+// Sets every field of slot i of the place p from the spec c. Both adders call it: a save's token (haunts unset: clear_hs) and a creature
+// made for the place (its haunts are left as they are, game_cr_haunts sets them).
+function creature_set(p, i, c, clear_hs) {
+  p.cr_id[i] = c.id;
+  p.cr_sp[i] = c.sp;
+  p.cr_x[i] = c.x;
+  p.cr_y[i] = c.y;
   p.cr_px[i] = -1;
   p.cr_py[i] = -1;
-  p.cr_face[i] = face;
+  p.cr_face[i] = c.face;
   p.cr_held[i] = 0;
   p.cr_go_part[i] = -1;
   p.cr_go_tile[i] = -1;
-  p.cr_wary[i] = wary;
-  p.cr_drive[i] = drive;
-  p.cr_late[i] = late;
-  p.cr_st[i] = st;
-  p.cr_t[i] = t;
-  p.cr_hide[i] = hide;
-  p.cr_gone[i] = gone;
+  p.cr_wary[i] = c.wary;
+  p.cr_drive[i] = c.drive;
+  p.cr_late[i] = c.late;
+  p.cr_st[i] = c.st;
+  p.cr_t[i] = c.t;
+  p.cr_hide[i] = c.hide;
+  p.cr_gone[i] = c.gone;
   p.cr_hab[i] = 0;
   p.cr_hab_n[i] = 0;
   p.cr_hab_tell[i] = 0;
@@ -71,6 +81,7 @@ function creature_set(p, i, id, x, y, face, wary, drive, late, st, t, hide, gone
 // Slot `from` of the place copied onto slot `to`, every field.
 function creature_copy(p, to, from) {
   p.cr_id[to] = p.cr_id[from];
+  p.cr_sp[to] = p.cr_sp[from];
   p.cr_x[to] = p.cr_x[from];
   p.cr_y[to] = p.cr_y[from];
   p.cr_px[to] = p.cr_px[from];
@@ -100,6 +111,7 @@ function creature_copy(p, to, from) {
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
 export function creature_read(p, i, rec, c) {
   p.cr_id[i] = rec.pl_cr_id[c + i];
+  p.cr_sp[i] = rec.pl_cr_sp[c + i];
   p.cr_x[i] = rec.pl_cr_x[c + i];
   p.cr_y[i] = rec.pl_cr_y[c + i];
   p.cr_px[i] = rec.pl_cr_px[c + i];
@@ -129,6 +141,7 @@ export function creature_read(p, i, rec, c) {
 // Slot i of the place p written into the save's record at c.
 export function creature_write(p, i, rec, c) {
   rec.pl_cr_id[c + i] = p.cr_id[i];
+  rec.pl_cr_sp[c + i] = p.cr_sp[i];
   rec.pl_cr_x[c + i] = p.cr_x[i];
   rec.pl_cr_y[c + i] = p.cr_y[i];
   rec.pl_cr_px[c + i] = p.cr_px[i];
@@ -155,7 +168,7 @@ export function creature_write(p, i, rec, c) {
   for (let h = 0; h < SLOT_N; h++) rec.pl_cr_hs[(c + i) * SLOT_N + h] = p.cr_hs[i * SLOT_N + h];
 }
 
-// ---- the wild Loikas of the place he is in (g.place[g.slot]: each place keeps its own, where he left them) ----
+// ---- the wild creatures of the place he is in (g.place[g.slot]: each place keeps its own, where he left them) ----
 // The record of the place he stands in, or the "no place" record (the last) before he is in one: the same as game_here in state/game.mjs, which this file cannot import.
 function here(g) {
   return g.place[g.slot >= 0 ? g.slot : MAP_CELLS];
@@ -170,13 +183,13 @@ export function game_cr_made(g, slot) {
   g.place[slot].cr_live = 0;
 }
 
-// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has her: tile, what she is doing, timer, hiding, facing and bolt. Her doings and haunts are drawn
-// when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns her place in the list, or -1 when it is full.
-export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
+// A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer, hiding, facing and bolt (its doings are the spec's, none). Its doings and
+// haunts are drawn when the place is first entered (rules/creatures.mjs creatures_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
+export function game_cr_token(g, cell, c) {
   const p = g.place[cell];
   if (p.cr_n >= CR_MAX) return -1;
   const i = p.cr_n;
-  creature_set(p, i, id, x, y, face, 0, 0, 0, st, t, hide, gone, 1);
+  creature_set(p, i, c, 1);
   p.cr_n += 1;
   p.cr_live = 1;
   return i;
@@ -222,12 +235,12 @@ export function game_cr_doings(g, i, wary, drive, late) {
   p.cr_late[i] = late;
 }
 
-// A Loika joins the place at a tile with her doings. Returns her place in the list, or -1 when it is full.
-export function game_cr_add(g, id, x, y, wary, drive, late) {
+// A creature joins the place with the kind, tile and doings of the spec. Returns its place in the list, or -1 when it is full.
+export function game_cr_add(g, c) {
   const p = here(g);
   if (p.cr_n >= CR_MAX) return -1;
   const i = p.cr_n;
-  creature_set(p, i, id, x, y, 1, wary, drive, late, 0, 0, 0, 0, 0);
+  creature_set(p, i, c, 0);
   p.cr_n += 1;
   return i;
 }

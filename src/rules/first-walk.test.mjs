@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { first_walk } from './first-walk.mjs';
 import { game_new } from '../state/game.mjs';
 import { dock_mibi_add } from '../state/dock.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 test('a new game is on its first walk', () => {
   assert.equal(first_walk(game_new()), 1);
@@ -13,7 +13,7 @@ test('a new game is on its first walk', () => {
 
 test('a mibi ends it', () => {
   const g = game_new();
-  dock_mibi_add(g.dock, 5, SP_LOIKA, 0);
+  dock_mibi_add(g.dock, 5, LOIKA_KIND, 0);
   assert.equal(first_walk(g), 0);
 });
 

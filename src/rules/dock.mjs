@@ -11,6 +11,7 @@ import {
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, REQ_ADD, REQ_HOME, TIER_MAX, TIER_SHIELD, DOCK_SAY_FIRST, DOCK_SAY_AGAIN, DOCK_SAY_START } from '../data/dock.mjs';
 import { game_emit, game_events_clear, game_set_msg } from '../state/game.mjs';
+import { roster_kinds } from '../state/roster.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead, dock_known_add, dock_mibi_add, dock_mibi_set,
@@ -85,6 +86,7 @@ export function dock_offer(g, out) {
   const d = g.dock;
   const own = dock_on_exp(g) && d.exp_smax > 0;
   dock_out_fill(out, d, g.bay, g.trip, g.exp_n, own ? d.exp_shield : d.shield, g.night.name_no);
+  roster_kinds(g.roster, out.kinds);
 }
 
 // An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.

@@ -22,6 +22,7 @@ import {
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 // An open field; `walls` are [x, y] tiles of kind 1 (blocking) and `veiled` leaves the veil on (a tile no Call has reached).
@@ -136,7 +137,7 @@ test('finds_action: a slab is pushed; what a pushed slab left is taken, as Essen
 test('finds_action: a Loika in front is the feed module\'s word, whatever the veil is; no fruit in the hand gives none', () => {
   const lv = field(30, 30, [], true);
   const g = game_at(15, 15);
-  game_cr_add(g, 8, 15, 14, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 15, y: 14, drive: 100 }));
   assert.equal(finds_action(g, lv), CHECK_NONE);
   game_set_carry(g, 1);
   assert.equal(finds_action(g, lv), CHECK_OFFER);

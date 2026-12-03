@@ -13,6 +13,8 @@ import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '..
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { day_part, gone_key } from '../../state/read-day.mjs';
+import { SLOT_N } from '../../data/creatures.mjs';
+import { save_new } from './record.mjs';
 
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
 
@@ -181,6 +183,29 @@ function migrate_16_to_17(rec) {
   rec.format = 17;
 }
 
+// Format 17 to 18 (a creature's kind, sixteen to a place): a place held 12 creatures, creature k of cell c at c * 12 + k (its four
+// haunts at (c * 12 + k) * SLOT_N), and none had a kind. It holds 16 now: every creature list of a place moves to c * 16 + k, the room the move
+// leaves has the record's start values, and each creature kept is kind 0, which is what every one of them was (the rewrite knew the
+// Loika alone).
+const CR_PLACE_OLD = 12;
+const CR_PLACE_18 = 16;
+function migrate_17_to_18(rec) {
+  const fresh = save_new();
+  for (const key of Object.keys(fresh)) {
+    if (!key.startsWith('pl_cr_') || key === 'pl_cr_n' || key === 'pl_cr_sp') continue;
+    const per = key === 'pl_cr_hs' ? SLOT_N : 1;
+    const list = rec[key];
+    const before = list.slice(0, MAP_CELLS * CR_PLACE_OLD * per);
+    list.set(fresh[key]);
+    for (let cell = 0; cell < MAP_CELLS; cell++) {
+      for (let k = 0; k < CR_PLACE_OLD; k++) {
+        for (let h = 0; h < per; h++) list[(cell * CR_PLACE_18 + k) * per + h] = before[(cell * CR_PLACE_OLD + k) * per + h];
+      }
+    }
+  }
+  rec.format = 18;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -224,6 +249,7 @@ const STEPS = [
   [15, migrate_14_to_15],   // every Loika is at ease with no stay counted; a bolt kept ends by the record's clock
   [16, migrate_15_to_16],   // the once-flags are codes with the fruit sign folded in, the places entered are flags, no Calls
   [17, migrate_16_to_17],   // the Log, her met rows and her last sightings start empty (main-side.mjs lifts the two old keys once)
+  [18, migrate_17_to_18],   // a place's creature lists move to sixteen a place; each creature kept is kind 0
 ];
 
 export function migrate_up(format, rec, old) {

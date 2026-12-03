@@ -10,6 +10,7 @@ import { PHASE_PLACE, PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { game_cr_token } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const REPLAY = new URL('../../parity/replays/loikas-s1-c196-walk.json', import.meta.url).pathname;
 
@@ -21,7 +22,7 @@ function at_press(doc, i, named) {
   game_set_cell(g, doc.cell, doc.cell);
   game_set_pos(g, s.x, s.y);
   g.spent = PART_FROM[1] + 1;                       // the morning: the whole window is seen
-  for (const c of s.cr) game_cr_token(g, doc.cell, c.id, c.x, c.y, 0, 0, 0, 0, 0);
+  for (const c of s.cr) game_cr_token(g, doc.cell, cr_spec({ id: c.id, x: c.x, y: c.y, face: 0 }));
   for (const id of named) g.night.named[id] = 1;
   return g;
 }
@@ -74,12 +75,12 @@ test('the window is six tiles to either side and seven up or down, edge included
   game_set_cell(g, 196, 196);
   game_set_pos(g, 10, 10);
   g.spent = PART_FROM[1] + 1;
-  game_cr_token(g, 196, 7, 10 + WINDOW_X + 1, 10, 0, 0, 0, 0, 0);   // one tile out sideways
-  game_cr_token(g, 196, 8, 10, 10 - WINDOW_Y - 1, 0, 0, 0, 0, 0);   // one tile out above
+  game_cr_token(g, 196, cr_spec({ id: 7, x: 10 + WINDOW_X + 1, y: 10, face: 0 }));   // one tile out sideways
+  game_cr_token(g, 196, cr_spec({ id: 8, x: 10, y: 10 - WINDOW_Y - 1, face: 0 }));   // one tile out above
   g.night.named[7] = 1;
   g.night.named[8] = 1;
   assert.equal(her_screen(g), -1);
-  game_cr_token(g, 196, 9, 10 + WINDOW_X, 10 + WINDOW_Y, 0, 0, 0, 0, 0);   // the far corner of the window
+  game_cr_token(g, 196, cr_spec({ id: 9, x: 10 + WINDOW_X, y: 10 + WINDOW_Y, face: 0 }));   // the far corner of the window
   g.night.named[9] = 1;
   assert.equal(her_screen(g), 9);
 });
@@ -90,8 +91,8 @@ test('the nearest decides between two named Loikas in sight (the reference scree
   game_set_cell(g, 196, 196);
   game_set_pos(g, 10, 10);
   g.spent = PART_FROM[1] + 1;
-  game_cr_token(g, 196, 40, 12, 10, 0, 0, 0, 0, 0);
-  game_cr_token(g, 196, 41, 10, 11, 0, 0, 0, 0, 0);
+  game_cr_token(g, 196, cr_spec({ id: 40, x: 12, y: 10, face: 0 }));
+  game_cr_token(g, 196, cr_spec({ id: 41, x: 10, y: 11, face: 0 }));
   g.night.named[41] = 1;
   assert.equal(her_screen(g), 41);
   g.night.named[40] = 1;
@@ -104,10 +105,10 @@ test('at night only a Loika within the lamp (three tiles and a half) is in sight
   game_set_cell(g, 196, 196);
   game_set_pos(g, 10, 10);
   g.spent = PART_FROM[5] + 1;
-  game_cr_token(g, 196, 50, 14, 10, 0, 0, 0, 0, 0);   // four tiles away: dark
+  game_cr_token(g, 196, cr_spec({ id: 50, x: 14, y: 10, face: 0 }));   // four tiles away: dark
   g.night.named[50] = 1;
   assert.equal(her_screen(g), -1);
-  game_cr_token(g, 196, 51, 13, 10, 0, 0, 0, 0, 0);   // three tiles: lit
+  game_cr_token(g, 196, cr_spec({ id: 51, x: 13, y: 10, face: 0 }));   // three tiles: lit
   g.night.named[51] = 1;
   assert.equal(her_screen(g), 51);
   assert.equal(game_here(g).cr_n, 2);
@@ -118,7 +119,7 @@ test('off the place view (the start map, the reach view) or with no place held t
   game_set_cell(g, 196, 196);
   game_set_pos(g, 10, 10);
   g.spent = PART_FROM[1] + 1;
-  game_cr_token(g, 196, 60, 10, 10, 0, 0, 0, 0, 0);
+  game_cr_token(g, 196, cr_spec({ id: 60, x: 10, y: 10, face: 0 }));
   g.night.named[60] = 1;
   game_set_phase(g, PHASE_PLACE);
   assert.equal(her_screen(g), 60);

@@ -10,8 +10,9 @@ import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS, ONCE_FRUIT } from '../data/once.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
 import { game_cr_token } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 function setup() {
   const g = game_new();
@@ -19,7 +20,7 @@ function setup() {
   g.slot = 0;
   game_set_pos(g, 10, 10);
   game_set_facing(g, DIR_RIGHT);
-  game_cr_token(g, 0, 1, 12, 10, 0, 0, 0, 0, 0);
+  game_cr_token(g, 0, cr_spec({ id: 1, x: 12, y: 10, face: 0 }));
   night_met_add(g.night, 1, 1);
   return g;
 }
@@ -30,7 +31,7 @@ test('due on a first walk for a named Loika in sight, nothing in the hand and th
 
 test('due whether or not the Station has identified her kind: that is not what the line asks', () => {
   const g = setup();
-  dock_known_add(g.dock, SP_LOIKA);
+  dock_known_add(g.dock, LOIKA_KIND);
   assert.equal(teach_fruit_due(g, 1), 1);
 });
 
@@ -44,7 +45,7 @@ test('not due once the flag is spent, and no other flag spends it', () => {
 
 test('not due once a pod is home: a mibi, or a pod the Station gave back', () => {
   const mibi = setup();
-  dock_mibi_add(mibi.dock, 5, SP_LOIKA);
+  dock_mibi_add(mibi.dock, 5, LOIKA_KIND);
   assert.equal(teach_fruit_due(mibi, 1), 0);
   const back = setup();
   back.dock.ret_seen = 1;

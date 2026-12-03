@@ -30,6 +30,7 @@ import {
   RT_DUSK2, RT_NIGHT, SITE_REED, ST_APPROACH, ST_ALERT,
 } from '../data/creatures.mjs';
 import { game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
 
@@ -160,7 +161,7 @@ test('each place keeps its own Loikas: leaving keeps them in the place, coming b
   const stood = [0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]);
   game_set_cell(g, 1, 1);   // into another place: it holds none yet
   assert.equal(game_here(g).cr_n, 0);
-  game_cr_add(g, 7, 3, 3, 0, 100, 0);
+  game_cr_add(g, cr_spec({ id: 7, x: 3, y: 3, drive: 100 }));
   game_set_cell(g, 0, 0);   // back: the first place's four stand as they stood
   assert.equal(game_here(g).cr_n, 4);
   assert.deepEqual([0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]), stood);
@@ -185,8 +186,8 @@ test('a Loika walks round another that stands in her way, and waits when there i
   lv.cw.sites.y[0] = 2;
   const g = game_new();
   game_set_pos(g, 0, 0);
-  const a = game_cr_add(g, 1, 1, 2, 0, 100, 0);
-  const b = game_cr_add(g, 2, 5, 2, 0, 100, 0);
+  const a = game_cr_add(g, cr_spec({ id: 1, x: 1, y: 2, drive: 100 }));
+  const b = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 2, drive: 100 }));
   for (let i = 0; i < 4; i++) { game_cr_haunts(g, a, i, 0); game_cr_haunts(g, b, i, 0); }
   for (let i = 0; i < 12; i++) {
     creatures_tick(g, lv, 0);
@@ -201,8 +202,8 @@ test('a place an old save lists holds exactly its list: none made, none left out
   const lv = place_world();
   const g = game_new();
   game_set_cell(g, 29, 29);
-  game_cr_token(g, 29, 9, 3, 5, ST_APPROACH, 2, 0, -1, 1);
-  game_cr_token(g, 29, 77, 4, 5, ST_ALERT, 1, 3, 1, 0);   // an id the place's realm does not name: she is the save's, so she stays
+  game_cr_token(g, 29, cr_spec({ id: 9, x: 3, y: 5, st: ST_APPROACH, t: 2, face: -1, gone: 1 }));
+  game_cr_token(g, 29, cr_spec({ id: 77, x: 4, y: 5, st: ST_ALERT, t: 1, hide: 3 }));   // an id the realm does not name: she is the save's, so she stays
   assert.equal(game_here(g).cr_live, 1);
   assert.equal(game_here(g).cr_made, 0);
   creatures_arrive(g, lv);
@@ -227,8 +228,8 @@ test('a place an old save lists takes up the haunts the save gave her (the tiles
   const lv = place_world();
   const g = game_new();
   game_set_cell(g, 29, 29);
-  const i = game_cr_token(g, 29, 8, 19, 24, 0, 0, 0, 1, 0);
-  const j = game_cr_token(g, 29, 9, 3, 5, 0, 0, 0, 1, 0);
+  const i = game_cr_token(g, 29, cr_spec({ id: 8, x: 19, y: 24 }));
+  const j = game_cr_token(g, 29, cr_spec({ id: 9, x: 3, y: 5 }));
   const tiles = [24 * TILE_KEY + 19, 20 * TILE_KEY + 1, 12 * TILE_KEY + 11, 2 * TILE_KEY + 16];   // Heron's own four (19,24) (1,20) (11,12) (16,2)
   for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, 29, i, s, tiles[s]);
   game_cr_token_hs(g, 29, j, SLOT_BED, 5 * TILE_KEY + 3);   // the second has only her bed; (0, 0) is no site
@@ -262,7 +263,7 @@ function press_scene(px, spent, bed) {
   game_set_pos(g, px, 5);
   game_set_gait(g, GAIT_WALK);
   game_light_spend(g, spent);
-  const i = game_cr_add(g, 8, 5, 5, 50, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: 8, x: 5, y: 5, wary: 50, drive: 60 }));
   for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, bed ? 0 : NO_SITE);
   night_met_add(g.night, 8, 1);
   return { g, lv, i };

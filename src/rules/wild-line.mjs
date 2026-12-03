@@ -4,7 +4,6 @@
 // and haunt words. ui/lines-wild.mjs makes the words from them. Reads the game and the place; writes only the record it is handed.
 import { EASE_UP, EASE_GONE, EASE_WORD_ASLEEP, EASE_WORD_FED, GAIT_CREEP, GAIT_WALK } from '../data/ease.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA } from '../data/hold.mjs';
 import { DIET_UNKNOWN, HINT_NONE } from '../data/diet.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -26,7 +25,7 @@ const tile = { x: 0, y: 0 };
 // reference was recorded without the art. It only chooses which of the reference's two lists the ui makes (ui/lines-wild.mjs).
 export function wild_line_new() {
   return {
-    hud: 1, faced: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
+    hud: 1, faced: 0, kind: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
     diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
   };
 }
@@ -68,13 +67,15 @@ function hear_fill(out, g, lv, i) {
   if (g.night.fed[pl.cr_id[i]] === 0) out.stay = ease_stay_left(g, i, g.x, g.y);
 }
 
-// She stands on the tile he faces: the diet words of her kind (when the Station has identified it) and the haunt hint she gives at this
+// She stands on the tile he faces: her kind, its diet words (when the Station has identified it) and the haunt hint she gives at this
 // part of day. The act tag is not made: a Loika eats, and an eating kind pays no Data (the reference's actTag is empty for her).
 function faced_fill(out, g, lv, i) {
+  const sp = game_here(g).cr_sp[i];
+  const known = dock_known_has(g.dock, sp);
+  out.kind = sp;
   out.hint = hint_code(g, lv, i);
-  const known = dock_known_has(g.dock, SP_LOIKA);
-  out.diet_short = diet_code(known, SP_LOIKA, 0);
-  out.diet_long = diet_code(known, SP_LOIKA, 1);
+  out.diet_short = diet_code(known, sp, 0);
+  out.diet_long = diet_code(known, sp, 1);
 }
 
 // Fills the record for the named Loika `id` the screen names (rules/her-screen.mjs), or clears it for -1.

@@ -25,9 +25,9 @@ const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const bush = lay.feats.find((f) => f.kind === 'b');
   return { key: P.key, x: P.x, y: P.y, dir: P.dir, why: STEP_WHY, rows, walked: !!S.seen.walked[lay.cell], carry: ex.carry || '', bare: bush ? !!fs(P.key, bush.id).bare : null,
     ok: L.ok, mid: first(L.ctx), back: L.back, msg: FX.msg || '', calls: ex.stats.calls || 0, spent: S.day.spent,
-    hold: { e: ex.cargo.e, d: ex.cargo.d, s: ex.cargo.s, pods: ex.cargo.pods.map((q) => ({ g: q.g, how: q.how })) },
+    hold: { e: ex.cargo.e, d: ex.cargo.d, s: ex.cargo.s, pods: ex.cargo.pods.map((q) => ({ g: q.g, how: q.how, sp: q.sp })) },
     slabs: lay.feats.filter((f) => f.kind === 's').map((f) => { const st = fs(P.key, f.id); return { id: f.id, under: f.under, moved: st.moved ? 1 : 0, x: st.moved ? st.x : f.x, y: st.moved ? st.y : f.y, left: st.left == null ? -1 : st.left }; }),
-    pods: S.pods.filter((q) => q.k === P.key).map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, h: q.h ? 1 : 0, out: q.out ? 1 : 0 })),
+    pods: S.pods.filter((q) => q.k === P.key).map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, sp: q.sp, h: +!!q.h, out: +!!q.out })),
     others: curLive().cr.length + S.cr.length };
 })())`));
 

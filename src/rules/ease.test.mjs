@@ -19,6 +19,7 @@ import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { WD_BAND_X, WD_BANK_X, WD_BANK_Y } from '../data/weather.mjs';
 import { game_cr_add, game_cr_go } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, tiles) {
@@ -36,7 +37,7 @@ function scene(px, wary = 50, spent = 60, lv = field(20, 16), rt = RT_MORNING) {
   game_set_cell(g, 40, 40);
   game_set_pos(g, px, 5);
   game_light_spend(g, spent);
-  const i = game_cr_add(g, ID, 5, 5, wary, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 5, y: 5, wary, drive: 60 }));
   game_cr_go(g, i, rt, 5 * TILE_KEY + 5);
   return { g, lv, i };
 }

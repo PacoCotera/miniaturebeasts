@@ -1,7 +1,7 @@
 // The Companion's side of the old Station's file: dock_out (what the rewrite says at a dock) laid out as the fields the reference's Companion writes into the shared save (step 9 design, tables 2.1 and 5).
 // Pure: a plain object in, a plain object out, no storage. The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, SP_LOIKA, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, IDK_RETURNED } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -22,7 +22,6 @@ WHY_WORD[REFUSE_UNKNOWN] = 'unknown';
 const LAND_WORD = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];   // the reference's LAND_NAME: a care row's remembered ground and a world event's place (1 is the first; 0 is none)
 const HABIT_WORD = ['calm', 'tiptoe', 'stone-sense', 'slab-lift', 'break-through', 'bank-dig', 'high-look', 'ride-current', 'pod-carry', 'dew-find', 'find-hug', 'fog-lift', 'fog-wait', 'catch-strike', 'beacon-sit', 'wind-stream'];   // the bits of a care row's habits: the first sixteen of the Station's FIELD_ONLY_HABITS, in its order (the rewrite sends none yet)
 const TRIPS_KEPT = 40;                                         // the reference keeps the last 40 trips (tripsWith)
-const NO_NAMES = new Uint8Array(0);                             // a crate written with no table of names: every sample reads "a Loika"
 
 // The world's id, as the reference makes it from the seed (index.html: 'w' and the seed in base 36).
 export function station_wid(seed) {
@@ -58,9 +57,10 @@ function pod_row(b, k, sheds) {
   return row;
 }
 
-function sample_row(b, k, names) {
+function sample_row(out, k) {
+  const b = out.bay;
   const item = b.sample_item[k];
-  return { id: 's' + b.sample_id[k].toString(36), lo: b.sample_from[k], name: loika_name(names, b.sample_from[k]), sp: SP_LOIKA, habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item], chapter: CHAPTER_WORD[item] };
+  return { id: 's' + b.sample_id[k].toString(36), lo: b.sample_from[k], name: loika_name(out.names, b.sample_from[k]), sp: out.kinds[b.sample_from[k]], habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item], chapter: CHAPTER_WORD[item] };
 }
 
 function event_row(b, k) {
@@ -69,11 +69,12 @@ function event_row(b, k) {
 }
 
 // One crate of dock_out's Bay, as the reference's S.bay holds it. `at` is the real time of the dock (the Station never reads it).
-function station_crate(b, i, wid, at, sheds = null, names = NO_NAMES) {
+function station_crate(out, i, wid, at, sheds) {
+  const b = out.bay;
   const pods = [];
   for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k, sheds));
   const samples = [];
-  for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(b, i * SAMPLE_MAX + k, names));
+  for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(out, i * SAMPLE_MAX + k));
   const met = [];
   for (let k = 0; k < b.met_n[i]; k++) met.push(b.met[i * KNOWN_MAX + k]);
   const ev = [];
@@ -145,7 +146,7 @@ export function station_doc_make(out, prev, id, at) {
   const st = station_part(prev, wid);
   const ret = ret_fields(prev && prev.wid === wid ? prev : null, st && Array.isArray(st.returned) ? st.returned : [], out.ret_seen);   // the numbers and lines of another world are not this one's
   const bay = [];
-  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out.bay, i, wid, at, ret.sheds, out.names));
+  for (let i = 0; i < out.bay.n; i++) bay.push(station_crate(out, i, wid, at, ret.sheds));
   const carried = [];
   for (let i = 0; i < out.carried_n; i++) carried.push(out.carried[i]);
   const doc = {

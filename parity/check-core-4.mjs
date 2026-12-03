@@ -2,7 +2,7 @@
 // the tile and the reason, the seen rows, the fruit, the check label, the bottom line's middle and the message box, and step 4's own: the hold (Energy, Data, Essence and the pods in the case),
 // each slab (moved, where it lies, what is left under it) and the pods lying in the place (where, their ground, how they came, whether a Call outlined them).
 // usage: node parity/check-core-4.mjs <baked place json> <replay.json> [more replays]      exit code 1 on a difference
-import { game_here } from '../src/state/game.mjs';
+import { game_here, game_set_cell } from '../src/state/game.mjs';
 import { hold_set_mat } from '../src/state/hold.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_check, lines_middle, lines_message } from '../src/ui/lines.mjs';
@@ -43,6 +43,8 @@ let failed = 0;
 for (const path of replays) {
   const doc = json(path);
   const g = start_game(doc);
+  game_set_cell(g, doc.cell, g.slot);   // the cell the replay is of: a slab pod's id and kind are made from it
+  g.roster.n = 0;   // the recording's fixture empties the realm's list (record-ref-4.mjs: S.cr.length = 0): the pod's kind is the region's pick
   const st = status_new();
   hold_set_mat(g.hold, 0, doc.start.hold.e);
   hold_set_mat(g.hold, 1, doc.start.hold.d);
@@ -81,7 +83,7 @@ for (const path of replays) {
     if (s.why === 'edge' || g.spent - spent_before === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - spent_before);
     // the hold
     const pods_held = [];
-    for (let p = 0; p < g.hold.pod_n; p++) pods_held.push({ g: WORD_GROUND[g.hold.pod_ground[p]], how: g.hold.pod_how[p] === HOW_SLAB ? 'slab' : 'ground' });
+    for (let p = 0; p < g.hold.pod_n; p++) pods_held.push({ g: WORD_GROUND[g.hold.pod_ground[p]], how: g.hold.pod_how[p] === HOW_SLAB ? 'slab' : 'ground', sp: g.hold.pod_sp[p] });
     const hold_ok = s.hold.e === g.hold.mat[0] && s.hold.d === g.hold.mat[1] && s.hold.s === g.hold.mat[2] && JSON.stringify(s.hold.pods) === JSON.stringify(pods_held);
     if (hold_ok) tally.hold += 1; else said('hold', i, s.key, s.hold, { e: g.hold.mat[0], d: g.hold.mat[1], s: g.hold.mat[2], pods: pods_held });
     // each slab
@@ -89,8 +91,8 @@ for (const path of replays) {
     if (JSON.stringify(s.slabs.map((q) => ({ id: q.id, moved: q.moved, x: q.x, y: q.y, left: q.left }))) === JSON.stringify(slabs)) tally.slabs += 1; else said('slabs', i, s.key, s.slabs, slabs);
     // the pods lying in the place
     const lying = [];
-    for (let p = 0; p < game_here(g).pod.n; p++) lying.push({ x: game_here(g).pod.x[p], y: game_here(g).pod.y[p], g: WORD_GROUND[game_here(g).pod.ground[p]], how: game_here(g).pod.how[p] === HOW_SLAB ? 'slab' : 'ground', out: game_here(g).pod.out[p] });
-    if (JSON.stringify(s.pods.map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, out: q.out }))) === JSON.stringify(lying)) tally.pods += 1; else said('pods', i, s.key, s.pods, lying);
+    for (let p = 0; p < game_here(g).pod.n; p++) lying.push({ x: game_here(g).pod.x[p], y: game_here(g).pod.y[p], g: WORD_GROUND[game_here(g).pod.ground[p]], how: game_here(g).pod.how[p] === HOW_SLAB ? 'slab' : 'ground', sp: game_here(g).pod.sp[p], out: game_here(g).pod.out[p] });
+    if (JSON.stringify(s.pods.map((q) => ({ x: q.x, y: q.y, g: q.g, how: q.how, sp: q.sp, out: q.out }))) === JSON.stringify(lying)) tally.pods += 1; else said('pods', i, s.key, s.pods, lying);
   });
   const n = doc.steps.length;
   const all = Object.values(tally).every((v) => v === n);

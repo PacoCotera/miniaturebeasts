@@ -13,10 +13,11 @@ import { bay_seal } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id } from '../state/hold.mjs';
 import { ACT_CONFIRM, ACT_CALL, EV_POD_RETURNED } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { IDK_SLAB, IDK_RETURNED, SP_LOIKA, HOW_SLAB, GROUND_POND } from '../data/hold.mjs';
+import { IDK_SLAB, IDK_RETURNED, HOW_SLAB, GROUND_POND } from '../data/hold.mjs';
 import { set_build } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const SLAB_NO = 4;
 const GS = 960277674;
@@ -28,7 +29,7 @@ function at_the_station() {
   expedition_start(g, world);
   const cell = g.cursor;
   hold_pod_put_her(g.hold, 0, GROUND_POND, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_SLAB, cell, SLAB_NO, cell, 0, GS);
+  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_SLAB, cell, SLAB_NO, cell, 0, GS);
   bay_seal(g.bay, g.hold, g.trip, 1, 0, 1, 1);
   g.hold.pod_n = 0;
   const store = store_new({ 'mb-save-v8': 'LIVE' });

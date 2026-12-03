@@ -9,6 +9,7 @@ import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_level } from '../store/place-hand.test.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from({ length: 32 }, (_, k) => (k === 1 ? 1 : 0));
 function field() {
@@ -28,7 +29,7 @@ test('landing_of: a Loika standing on it, hiding or not (flee or not), moves him
   const lv = field();
   const g = game_new();
   game_set_pos(g, -1, -1);
-  game_cr_add(g, 7, 3, 7, 0, 0, 0);
+  game_cr_add(g, cr_spec({ id: 7, x: 3, y: 7 }));
   assert.equal(landing_of(g, lv, DIR_UP, AT, 3), 7 * 256 + 2);   // the tile to the west first: ties go to the lower index
 });
 

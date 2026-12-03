@@ -25,6 +25,7 @@ import {
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts, game_cr_go, game_cr_hab_start, game_cr_bolt, game_cr_ease_set } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h) {
@@ -41,7 +42,7 @@ function scene(spent, rt, px = 9, named = 1) {
   game_set_cell(g, 40, 40);
   game_set_pos(g, px, 5);
   game_light_spend(g, spent);
-  const i = game_cr_add(g, ID, 5, 5, 50, 60, 0);
+  const i = game_cr_add(g, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
   for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, s === SLOT_BED ? 0 : NO_SITE);
   game_cr_go(g, i, rt, 5 * TILE_KEY + 5);
   if (named) night_met_add(g.night, ID, 1);

@@ -252,6 +252,7 @@ export function dock_out_new() {
     ver: DOCK_VER,                // hello: the version of the record
     seed: 0,                      // the realm's seed
     names: new Uint8Array(ID_MAX),// the name number of each Loika met, by id (the sample's `name` is hers)
+    kinds: new Uint8Array(ID_MAX),// the kind of each creature of the realm's list, by id (the sample's `sp` is hers)
     turn: 0,                      // the world turn
     exp_n: 0,                     // the expedition's number
     dock_seen: 0,

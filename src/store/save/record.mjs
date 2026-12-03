@@ -274,9 +274,10 @@ function place_creatures_new() {
   const n = MAP_CELLS * CR_PLACE_MAX;
   return {
     pl_turned: new Uint16Array(MAP_CELLS),             // the days passed when the place was last turned (bushes borne again, pods opened)
-    pl_made: new Uint8Array(MAP_CELLS),               // the place's wild Loikas have been made
+    pl_made: new Uint8Array(MAP_CELLS),               // the place's wild creatures have been made
     pl_cr_n: new Uint8Array(MAP_CELLS),
     pl_cr_id: new Int16Array(n),
+    pl_cr_sp: new Uint8Array(n),
     pl_cr_x: new Uint8Array(n),
     pl_cr_y: new Uint8Array(n),
     pl_cr_px: new Int16Array(n).fill(-1),

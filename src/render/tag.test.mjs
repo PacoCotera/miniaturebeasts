@@ -10,6 +10,7 @@ import { strike_ps_set, strike_ps_clear, strike_stray_set, strike_stray_clear } 
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
 import { SCOPE_PLACE, SCOPE_MAP } from '../data/strike.mjs';
 import { game_cr_add, game_cr_token } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
@@ -34,7 +35,7 @@ function scene(feats) {
   const g = game_new();
   game_set_cell(g, CELL, 0);
   game_set_pos(g, PAWN.x, PAWN.y);
-  game_cr_add(g, 7, HER.x, HER.y, 0, 0, 0);
+  game_cr_add(g, cr_spec({ id: 7, x: HER.x, y: HER.y }));
   const fx = fx_new();
   fx.pl.x = (PAWN.x + APRON) * TILE;
   fx.pl.y = (PAWN.y + APRON) * TILE;
@@ -143,7 +144,7 @@ test('fruit he put down keeps its tile clear under the veil; fruit that fell doe
 // Who is in the way (the reference blocks a creature that is not hiding and is within sight, a pod or a stone the explorer sees: the veil hides those).
 test('another wild one within sight is kept clear of, the veil over her tile or not', () => {
   const inp = scene();
-  game_cr_add(inp.sc.g, 8, BELOW.x, BELOW.y, 0, 0, 0);
+  game_cr_add(inp.sc.g, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
   assert.equal(ask(inp).out.y, ABOVE_Y);
   veil_over(inp, BELOW.x + APRON, BELOW.y + APRON);
   assert.equal(ask(inp).out.y, ABOVE_Y, 'a wild one shows under the veil too, so she is in the way');
@@ -151,12 +152,12 @@ test('another wild one within sight is kept clear of, the veil over her tile or 
 
 test('another wild one beyond the sight (the lamp at night), or one that is hiding, is not in the way', () => {
   const far = scene();
-  game_cr_add(far.sc.g, 8, BELOW.x, BELOW.y, 0, 0, 0);
+  game_cr_add(far.sc.g, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
   far.sc.light.lamp = 1;
   far.sc.wl.d2 = 12;
   assert.equal(ask(far).out.y, FIRST_Y);
   const hid = scene();
-  game_cr_token(hid.sc.g, 0, 8, BELOW.x, BELOW.y, 0, 0, 1, 1, 0);
+  game_cr_token(hid.sc.g, 0, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y, hide: 1 }));
   assert.equal(ask(hid).out.y, FIRST_Y);
 });
 

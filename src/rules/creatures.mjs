@@ -1,14 +1,15 @@
-// The wild Loikas of the place keep their haunts and move by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch).
-// On arrival each stands at the haunt her routine keeps at this part of day; after every action that spends light each walks LOIKA_PACE tiles toward the haunt of the part of day it is now.
+// The wild creatures of the place that keep a routine (the Loika: data/species.mjs SPF_ROUTINE) keep their haunts and move by the part of day (the reference's index.html individualOf, hauntStep, pathStepToward, stepToward and creatureTick's routine branch).
+// On arrival each stands at the haunt her routine keeps at this part of day; after every action that spends light each walks its kind's SP_PACE tiles toward the haunt of the part of day it is now.
 // Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her
 // sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
 // before her habit. Not here, later steps': her alert, watching and fleeing states, her calm and shake habits, her bolt's walk,
 // the night's turn (her bed, the pod), and a Loika no haunt can hold (the reference stands her by the place's spawn areas).
 import {
-  CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, LOIKA_PACE, HELD_GREEDY, BED_LIGHT,
+  CR_MAX, SLOT_N, NO_SITE, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PACE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { dice_draw_isiii } from './dice.mjs';
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
@@ -19,7 +20,7 @@ import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import {
-  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings,
+  game_cr_clear, game_cr_add, game_cr_haunts, game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_made, game_cr_doings, creature_spec_new,
 } from '../state/creature.mjs';
 import { day_part } from '../state/read-day.mjs';
 
@@ -29,6 +30,7 @@ const DY = [-1, 1, 0, 0];
 
 // Scratch, fixed as C statics would be: her doings and haunts while she is made or sent, and the record haunts_stand hands to haunt_free.
 const DOINGS = doings_new();
+const MADE = creature_spec_new();   // the creature being made: its kind, tile and doings, handed to game_cr_add
 const HAUNTS = new Int16Array(SLOT_N);
 const FREE_CTX = { g: null, lv: null, self: -1 };
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0 };   // an action that was no step of his: a Call, a take, a wait
@@ -80,17 +82,26 @@ function routine_spot(g, lv, cw, i, rt) {
 }
 
 // ---------- arrival ----------
-const WILD_ID = new Int16Array(CR_MAX);   // the ids of the Loikas the place is made with
+const WILD_ID = new Int16Array(CR_MAX);   // the ids of the creatures the place is made with, and each one's kind
+const WILD_SP = new Uint8Array(CR_MAX);
 
-// The Loikas the cell holds now (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is first made): those of the realm's list that are in this cell and not in its cave, in the list's
-// order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed has no roam file has no list: the place's baked Loikas, as the cell was made. Returns how many.
+// The creatures the cell holds now that keep a routine (the reference's `S.cr.filter(w => w.c === lay.cell && !w.cv)` when a place is first made, those with a routine: the others are not made here yet): those of the realm's
+// list that are in this cell and not in its cave, in the list's order, as many as a place keeps; they have roamed in and out in the world turns (rules/roam.mjs). A game whose seed has no roam file has no list: the place's baked
+// Loikas, as the cell was made. Their ids go to WILD_ID and their kinds to WILD_SP. Returns how many.
 function creatures_wild(r, cw) {
   let n = 0;
   if (r.n === 0) {
-    for (; n < cw.loika_n; n++) WILD_ID[n] = cw.loika_id[n];
+    for (; n < cw.loika_n; n++) {
+      WILD_ID[n] = cw.loika_id[n];
+      WILD_SP[n] = 0;   // the baked place's list is its Loikas (store/creatures.mjs loika_id), the first kind of the table
+    }
     return n;
   }
-  for (let i = 0; i < r.n && n < CR_MAX; i++) if (r.sp[i] === 0 && r.cell[i] === cw.cell && r.cv[i] === 0) WILD_ID[n++] = r.id[i];
+  for (let i = 0; i < r.n && n < CR_MAX; i++) {
+    if ((SP_FLAGS[r.sp[i]] & SPF_ROUTINE) === 0 || r.cell[i] !== cw.cell || r.cv[i] !== 0) continue;
+    WILD_SP[n] = r.sp[i];
+    WILD_ID[n++] = r.id[i];
+  }
   return n;
 }
 // The explorer arrives in the place: its wild Loikas are made and stand where their routine has them at this part of day. A Loika no haunt can hold is not placed here.
@@ -113,7 +124,14 @@ export function creatures_enter(g, lv) {
     FREE_CTX.self = -1;
     const at = haunts_stand(cw.sites, hs[slot], haunt_free, FREE_CTX);
     if (at < 0) continue;
-    const i = game_cr_add(g, id, at % TILE_KEY, (at / TILE_KEY) | 0, d.wary, d.drive, d.late);
+    MADE.id = id;
+    MADE.sp = WILD_SP[n];
+    MADE.x = at % TILE_KEY;
+    MADE.y = (at / TILE_KEY) | 0;
+    MADE.wary = d.wary;
+    MADE.drive = d.drive;
+    MADE.late = d.late;
+    const i = game_cr_add(g, MADE);
     if (i < 0) continue;
     for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, hs[s]);
   }
@@ -302,7 +320,7 @@ export function creatures_tick(g, lv, turned, step = NO_STEP) {
     const tx = t % TILE_KEY;
     const ty = (t / TILE_KEY) | 0;
     if (pl.cr_x[i] !== tx || pl.cr_y[i] !== ty) {
-      path_step_toward(g, lv, i, tx, ty, LOIKA_PACE);
+      path_step_toward(g, lv, i, tx, ty, SP_PACE[pl.cr_sp[i]]);
       if (tx !== pl.cr_x[i]) game_cr_face(g, i, Math.sign(tx - pl.cr_x[i]));
     }
   }

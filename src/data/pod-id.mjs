@@ -5,8 +5,8 @@ import { IDK_SLAB, IDK_NIGHT } from './hold.mjs';
 const LETTER = [0x73, 0x6e, 0x70, 0x62, 0x72];   // s n p b r, by IDK_*
 const COLON = 0x3a;
 
-// The digits of a whole number, from the end of buf's room; returns the new length.
-function put_number(buf, n, v) {
+// The digits of a whole number into buf from n; returns the new length (the pod's id here, a slab's key and feature in rules/pods.mjs).
+export function pod_id_digits(buf, n, v) {
   let digits = 1;
   for (let t = v; t >= 10; t = Math.floor(t / 10)) digits += 1;
   let rest = v;
@@ -26,13 +26,13 @@ export function pod_id_spell(idk, ida, idb, buf) {
   buf[n++] = LETTER[idk];
   if (idk === IDK_SLAB) {
     buf[n++] = COLON;
-    n = put_number(buf, n, ida);
+    n = pod_id_digits(buf, n, ida);
     buf[n++] = COLON;
     buf[n++] = LETTER[IDK_SLAB];
-    return put_number(buf, n, idb);
+    return pod_id_digits(buf, n, idb);
   }
-  if (idk === IDK_NIGHT) return put_number(buf, n, ida);
-  return put_number(buf, n, idb);
+  if (idk === IDK_NIGHT) return pod_id_digits(buf, n, ida);
+  return pod_id_digits(buf, n, idb);
 }
 
 // The same spelling as text, for the adapter of the old save and for tests.

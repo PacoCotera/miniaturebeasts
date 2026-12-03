@@ -42,13 +42,13 @@ test('a new record holds no row, nobody met and nobody seen', () => {
   assert.ok(rec.seen_cell.every((c) => c === -1));
 });
 
-test('a format 16 text, which held none of the fields, reads as format 17 with them at their start values', () => {
+test('a format 16 text, which held none of the fields, reads with them at their start values, brought to the current format', () => {
   const doc = JSON.parse(codec_write(with_pages()));
   for (const k of Object.keys(pages_new())) delete doc[k];
   doc.format = 16;
   const back = codec_read(JSON.stringify(doc));
   assert.equal(back.err, SAVE_OK);
-  assert.equal(back.record.format, 17);
+  assert.equal(back.record.format, SAVE_FORMAT);
   assert.deepEqual({ ...back.record, ...pages_new() }, back.record);
   assert.equal(back.record.book_n, 0);
   assert.equal(back.record.seen_cell[87], -1);

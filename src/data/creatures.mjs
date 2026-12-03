@@ -1,8 +1,8 @@
-// Constants of the wild Loikas: where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
+// Constants of the wild creatures: where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
 // Plain numbers only, so each line has a C twin. The numbers are the reference's (gen7/haunts.mjs, data/walk-data.mjs ROUTINE_BASE, logic/day.mjs).
 
 // Limits: every list has a maximum, the C record is fixed.
-export const CR_MAX = 12;          // wild Loikas a place keeps (the reference's densest baked place holds six)
+export const CR_MAX = 16;          // wild creatures of all kinds a place keeps: a cell of the 48 baked seeds holds up to 16 as made (architect-13 1.4)
 export const SITE_MAX = 160;       // sites a place offers before the walk filter
 export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
 export const BIN_MAX = 128;        // 4 x 4 bins of a place holding a prop family
@@ -73,8 +73,6 @@ export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SL
 export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
 export const BED_LIGHT = 20;    // the last light of the dusk a late one beds down in
 
-// How she walks: tiles an action toward her haunt (the reference's ROUTINE_BASE pace).
-export const LOIKA_PACE = 2;
 // After this many waits behind another creature the greedy step takes over.
 export const HELD_GREEDY = 3;
 

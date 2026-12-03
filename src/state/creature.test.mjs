@@ -1,0 +1,48 @@
+// Unit tests of a creature's kind in the place's record (state/creature.mjs): set by the adders, kept by the remover's copy,
+// written to the save's record and read back. Run: node --test src/state/creature.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game_new, game_here } from './game.mjs';
+import { game_cr_add, game_cr_token, game_cr_remove, creature_new, creature_read, creature_write } from './creature.mjs';
+import { cr_spec } from './creature-fixture.mjs';
+import { save_new } from '../store/save/record.mjs';
+import { CR_MAX } from '../data/creatures.mjs';
+
+test('a creature added to the place has the kind it was given; the others keep theirs when one leaves', () => {
+  const g = game_new();
+  game_cr_add(g, cr_spec({ id: 7, sp: 4, x: 3, y: 3 }));
+  game_cr_add(g, cr_spec({ id: 8, sp: 0, x: 5, y: 3 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 11, x: 6, y: 3 }));
+  const p = game_here(g);
+  assert.deepEqual(Array.from(p.cr_sp.subarray(0, 3)), [4, 0, 11]);
+  game_cr_remove(g, 0);
+  assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 8, 0, 9, 11]);
+});
+
+test('a creature of an old save\'s list joins a place with the kind the save has', () => {
+  const g = game_new();
+  const at = game_cr_token(g, 3, cr_spec({ id: 21, sp: 6, x: 4, y: 5, st: 1, t: 2 }));
+  assert.equal(at, 0);
+  assert.deepEqual([g.place[3].cr_sp[0], g.place[3].cr_id[0], g.place[3].cr_st[0]], [6, 21, 1]);
+});
+
+test('a place keeps sixteen creatures and refuses the next', () => {
+  const g = game_new();
+  assert.equal(CR_MAX, 16);
+  for (let k = 0; k < CR_MAX; k++) assert.equal(game_cr_add(g, cr_spec({ id: k + 1, sp: k, x: 2, y: 2 })), k);
+  assert.equal(game_cr_add(g, cr_spec({ id: 99 })), -1);
+});
+
+test('a creature written to the save\'s record and read back keeps its kind, at its own cell and slot', () => {
+  const g = game_new();
+  game_cr_add(g, cr_spec({ id: 7, sp: 4, x: 3, y: 3 }));
+  game_cr_add(g, cr_spec({ id: 8, sp: 13, x: 5, y: 3 }));
+  const rec = save_new();
+  const c = 5 * CR_MAX;
+  const p = game_here(g);
+  for (let i = 0; i < 2; i++) creature_write(p, i, rec, c);
+  assert.deepEqual([rec.pl_cr_sp[c], rec.pl_cr_sp[c + 1], rec.pl_cr_sp[c + 2]], [4, 13, 0]);
+  const back = creature_new();
+  for (let i = 0; i < 2; i++) creature_read(back, i, rec, c);
+  assert.deepEqual([back.cr_id[0], back.cr_sp[0], back.cr_id[1], back.cr_sp[1]], [7, 4, 8, 13]);
+});

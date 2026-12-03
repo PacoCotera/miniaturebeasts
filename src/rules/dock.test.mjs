@@ -15,8 +15,9 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { ACT_UP, ACT_CALL, ACT_CONFIRM, ACT_CASE, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED, MSG_NONE } from '../data/codes.mjs';
 import { REQ_ADD, REQ_HOME, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, TRIP_MAX, NAME_MAX, DOCK_SAY_FIRST, DOCK_SAY_AGAIN, DOCK_SAY_START, TIER_SHIELD } from '../data/dock.mjs';
-import { IDK_SLAB, SP_LOIKA, HOW_SLAB, MAT_E } from '../data/hold.mjs';
+import { IDK_SLAB, HOW_SLAB, MAT_E } from '../data/hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const ROW = NAME_MAX + 1;
 
@@ -32,7 +33,7 @@ function with_crates(n) {
   for (let k = 0; k < n; k++) {
     for (let p = 0; p <= k; p++) {
       hold_pod_put_her(g.hold, g.hold.pod_n, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-      hold_pod_set_id(g.hold, g.hold.pod_n - 1, SP_LOIKA, IDK_SLAB, 40 + k, p, 40 + k, 0, 1000 + k * 10 + p);
+      hold_pod_set_id(g.hold, g.hold.pod_n - 1, LOIKA_KIND, IDK_SLAB, 40 + k, p, 40 + k, 0, 1000 + k * 10 + p);
     }
     hold_set_mat(g.hold, MAT_E, 3 + k);
     bay_seal(g.bay, g.hold, g.trip, k + 1, 0, 2, 5);

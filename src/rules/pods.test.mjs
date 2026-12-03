@@ -3,13 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { pods_gs, pods_take, pods_settle } from './pods.mjs';
+import { pods_gs, pods_take, pods_settle, pods_slab_kind } from './pods.mjs';
+import { roster_new } from '../state/roster.mjs';
 import { hold_sample_id } from './hold.mjs';
 import { finds_confirm } from './finds.mjs';
 import { end_run } from './end.mjs';
 import { walk_arrive } from './walk.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
-import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, SP_LOIKA, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL, FEAT_SLAB, UNDER_POD } from '../data/hold.mjs';
+import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL, FEAT_SLAB, UNDER_POD } from '../data/hold.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_UP } from '../data/walk.mjs';
@@ -19,6 +20,7 @@ import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand, place_hand_piece, place_hand_level } from '../store/place-hand.test.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const PIN = new URL('../../.scratch/refx/prototypes/exploration/src/logic/world.mjs', import.meta.url).pathname;
 const pin = existsSync(PIN) ? await import(PIN) : null;
@@ -35,7 +37,7 @@ test('a pod id is spelled as the reference spells it', () => {
 
 test('the genome seed is the reference\'s hash(seed, "gs", id, species, world turn)', { skip }, () => {
   for (const [seed, turn, idk, ida, idb, text] of [[1, 0, IDK_SLAB, 211, 0, 's:211:s0'], [1, 3, IDK_NIGHT, 94, 0, 'n94'], [20, 5, IDK_LAID, 0, 7, 'b7'], [6, 12, IDK_SLAB, 42, 3, 's:42:s3'], [24, 1, IDK_RETURNED, 0, 130, 'r130']]) {
-    assert.equal(pods_gs(seed, turn, SP_LOIKA, idk, ida, idb), pin.hash(seed, 'gs', text, SP_LOIKA, turn) >>> 0, text);
+    assert.equal(pods_gs(seed, turn, LOIKA_KIND, idk, ida, idb), pin.hash(seed, 'gs', text, LOIKA_KIND, turn) >>> 0, text);
   }
 });
 
@@ -69,11 +71,11 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
   g.exp_n = 2;
   finds_confirm(g, lv);   // the push shows the pod
   const p = game_here(g).pod;
-  assert.deepEqual([p.n, p.sp[0], p.idk[0], p.ida[0], p.idb[0], p.gs[0]], [1, SP_LOIKA, IDK_SLAB, 211, 0, GS_NONE]);
+  assert.deepEqual([p.n, p.sp[0], p.idk[0], p.ida[0], p.idb[0], p.gs[0]], [1, LOIKA_KIND, IDK_SLAB, 211, 0, GS_NONE]);
   assert.equal(pods_take(g, 0), 1);
   const h = g.hold;
-  assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, SP_LOIKA]);
-  assert.equal(h.pod_gs[0], pods_gs(1, 3, SP_LOIKA, IDK_SLAB, 211, 0));
+  assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, LOIKA_KIND]);
+  assert.equal(h.pod_gs[0], pods_gs(1, 3, LOIKA_KIND, IDK_SLAB, 211, 0));
   assert.notEqual(h.pod_gs[0], GS_NONE);
 });
 
@@ -89,7 +91,7 @@ test('a pod that has its genome seed keeps it through a take', () => {
   const { g } = slab_world();
   const p = game_here(g).pod;
   podw_put(p, 2, 2, 0, HOW_SLAB);
-  podw_set_id(p, 0, SP_LOIKA, IDK_LAID, 0, 9, 0, 777);
+  podw_set_id(p, 0, LOIKA_KIND, IDK_LAID, 0, 9, 0, 777);
   g.trip.turn = 50; g.trip.camps = 0;
   pods_take(g, 0);
   assert.equal(g.hold.pod_gs[0], 777);
@@ -98,21 +100,21 @@ test('a pod that has its genome seed keeps it through a take', () => {
 
 test('the walk meets the Loika kind once', () => {
   const { g } = slab_world();
-  assert.equal(trip_met_add(g.trip, SP_LOIKA), 1);
-  assert.equal(trip_met_add(g.trip, SP_LOIKA), 0);
+  assert.equal(trip_met_add(g.trip, LOIKA_KIND), 1);
+  assert.equal(trip_met_add(g.trip, LOIKA_KIND), 0);
   assert.equal(g.trip.met_n, 1);
 });
 
 test('the crate says which end of the day it was, the world turn, the species met and the pods\' identity', () => {
   const { g, w } = slab_world();
   hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_NIGHT, 94, 0, 211, 34, 4242);   // 34: Mallow's number in the table of names
+  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_NIGHT, 94, 0, 211, 34, 4242);   // 34: Mallow's number in the table of names
   hold_sample_put(g.hold, ITEM_WHISKER, 94, 5151);
   g.trip.turn = 4; g.trip.camps = 0;
-  trip_met_add(g.trip, SP_LOIKA);
+  trip_met_add(g.trip, LOIKA_KIND);
   end_run(g, w);
   const b = g.bay;
-  assert.deepEqual([b.n, b.trip[0], b.turn[0], b.met_n[0], b.met[0], b.ev_n[0]], [1, 0, 4, 1, SP_LOIKA, 0]);
+  assert.deepEqual([b.n, b.trip[0], b.turn[0], b.met_n[0], b.met[0], b.ev_n[0]], [1, 0, 4, 1, LOIKA_KIND, 0]);
   assert.deepEqual([b.pod_idk[0], b.pod_ida[0], b.pod_gs[0], b.pod_cell[0], b.pod_name[0], b.sample_id[0]], [IDK_NIGHT, 94, 4242, 211, 34, 5151]);
   assert.equal(loika_name_of(b.pod_name[0]), 'Mallow');
   assert.equal(g.trip.met_n, 0, 'the next walk meets its species afresh');
@@ -141,13 +143,50 @@ test('what a record taken up lacks is filled: a pod in the case or a crate witho
   trip_set_seed(g.trip, 1);
   g.trip.turn = 6; g.trip.camps = 0;
   hold_pod_put_her(g.hold, 0, 0, HOW_SLAB, 1, NO_LOIKA, 0, 0);
-  hold_pod_set_id(g.hold, 0, SP_LOIKA, IDK_LAID, 0, 7, NO_CELL, 0, GS_NONE);
+  hold_pod_set_id(g.hold, 0, LOIKA_KIND, IDK_LAID, 0, 7, NO_CELL, 0, GS_NONE);
   hold_sample_put(g.hold, ITEM_CLAW, 8, 0);
   pods_settle(g);
-  assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, SP_LOIKA, IDK_LAID, 0, 7));
+  assert.equal(g.hold.pod_gs[0], pods_gs(1, 6, LOIKA_KIND, IDK_LAID, 0, 7));
   assert.equal(g.hold.sample_id[0], hold_sample_id(1, 8, ITEM_CLAW));
   const had = g.hold.pod_gs[0];
   g.trip.turn = 9; g.trip.camps = 0;
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], had, 'a seed once fixed is never changed');
+});
+
+// The slab pod's kind (pushSlab, index.html :3030): the expected kinds were read from the reference's own hash(seed, 'slab', key,
+// feature id) and hash(seed, 'slab', key), with the key the cell as text and the id the text s<n>.
+const HOME_KINDS = [0, 1, 2];   // the home region's kinds in the reference's order (STARTERS as kind numbers)
+function roster_of(rows) {
+  const r = roster_new();
+  rows.forEach(([cell, sp, cv], i) => { r.id[i] = i + 1; r.cell[i] = cell; r.sp[i] = sp; r.cv[i] = cv; });
+  r.n = rows.length;
+  return r;
+}
+// cell 211 holds, outside its cave, kinds 1, 2, 1, 0 in this order
+const HERE_211 = [[211, 1, 0], [96, 0, 0], [211, 2, 0], [211, 1, 1], [211, 1, 0], [211, 0, 0]];
+
+test('a slab pod takes the kind the hash picks among the creatures of the cell, in the list\'s order, not those in the cave', () => {
+  const r = roster_of(HERE_211);
+  assert.equal(pods_slab_kind(r, 960277674, 211, 9), 1);
+  assert.equal(pods_slab_kind(r, 12345, 211, 17), 2);
+  assert.equal(pods_slab_kind(r, 1, 211, 4), 0);
+});
+
+test('a slab pod of a cell that holds none takes a kind of the home region, picked by hash(seed, \'slab\', key)', () => {
+  const r = roster_of(HERE_211);
+  assert.equal(pods_slab_kind(r, 12345, 5, 17), 0);
+  assert.equal(pods_slab_kind(r, 4000000001, 5, 12), 2);
+  assert.equal(pods_slab_kind(r, 960277674, 5, 9), 1);
+  assert.equal(pods_slab_kind(roster_new(), 4000000001, 5, 12), 2);   // no list at all
+});
+
+test('the slab pod\'s pick is the reference\'s own hash of the same values', { skip }, () => {
+  const kinds = [1, 2, 1, 0];
+  const r = roster_of(HERE_211);
+  for (const [seed, feat] of [[1, 4], [7, 3], [99, 0], [4000000001, 31], [2, 8]]) {
+    assert.equal(pods_slab_kind(r, seed, 211, feat), kinds[pin.hash(seed, 'slab', '211', 's' + feat) % kinds.length], seed + ' ' + feat);
+    const home = HOME_KINDS[pin.hash(seed, 'slab', '211') % HOME_KINDS.length];
+    assert.equal(pods_slab_kind(roster_new(), seed, 211, feat), home, seed + ' none');
+  }
 });

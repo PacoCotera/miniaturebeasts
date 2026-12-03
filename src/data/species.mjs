@@ -10,8 +10,10 @@ export const SPF_EATS = 1;
 export const SPF_DRINKS = 2;
 // The kind keeps the nest, the one that goes into the cave at the gate (world.mjs ROSTER[sp].nest).
 export const SPF_NEST = 4;
+// The kind keeps individuals with haunts, a bed and a routine (walk-data.mjs routineBase(sp)): the Loika alone today.
+export const SPF_ROUTINE = 8;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint8Array.from([1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint8Array.from([9, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;
@@ -19,3 +21,8 @@ export const SETTLE_ANY = 2;
 export const SETTLE_FOG = 3;
 // The settle of each kind.
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
+// Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
+export const SP_PACE = Uint8Array.from([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+// The kinds of the home region, the only one the rewrite has, in the reference's order (regions.mjs STARTERS; hereKinds, index.html).
+export const REGION_KINDS_HOME = Uint8Array.from([0, 1, 2]);
+export const REGION_KINDS_HOME_N = 3;

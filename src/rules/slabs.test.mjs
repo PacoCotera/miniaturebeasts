@@ -15,6 +15,7 @@ import {
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 import { slabs_x, slabs_y, slabs_at, slabs_left_at } from './stand.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -123,7 +124,7 @@ test('slabs_push: the right and bottom rings are refused as well, and the explor
 test('slabs_push: a wild Loika on the target tile is in the way as a pod is', () => {
   const lv = field(9, 9, [{ x: 4, y: 4, under: UNDER_MAT }]);
   const g = at(lv, 4, 5, DIR_UP);
-  game_cr_add(g, 8, 4, 3, 0, 0, 0);
+  game_cr_add(g, cr_spec({ id: 8, x: 4, y: 3 }));
   assert.equal(slabs_push(g, lv, 0), 0);
   assert.equal(g.msg_kind, MSG_SLAB_BUDGE);
 });
