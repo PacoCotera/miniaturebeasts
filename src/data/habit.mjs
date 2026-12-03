@@ -44,6 +44,8 @@ export const WANT_COAT = 0;
 export const WANT_FACE = 1;
 export const WANT_PLACE = 2;
 export const WANT_KNOWN = 3;   // nothing left to learn
+// What a sleeper's note leaves besides the GOT_* bits it gives: one more bit of the same mask (rules/note.mjs note_sleeper).
+export const NOTE_KEEPSAKE = 8;
 
 // The priority a habit's lines are said at: the tell of one seen by the veil's line outranks a find's (4), else it and the lost line
 // are the Call's report's (2), a beat is the lowest (1).
