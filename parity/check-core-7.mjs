@@ -3,8 +3,8 @@
 // how it counts up through the two seconds, and after the end the expedition's number, the report (days, places walked, the tier, the yield), the crate sealed into the Bay with what is in it, the hold left and the screen.
 // usage: node parity/check-core-7.mjs <replay.json> [more replays]      exit code 1 on the first difference (ALL=1 lists every one)
 import { game_set_cursor } from '../src/state/game.mjs';
-import { hold_set_mat } from '../src/state/hold.mjs';
-import { hold_sample_add } from '../src/rules/hold.mjs';
+import { hold_set_mat, hold_sample_put } from '../src/state/hold.mjs';
+import { hold_sample_id } from '../src/rules/hold.mjs';
 import { expedition_start, expedition_press } from '../src/rules/expedition.mjs';
 import { check_end, bay_fill } from './check-end.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
@@ -37,7 +37,7 @@ for (const path of process.argv.slice(2)) {
   hold_set_mat(g.hold, 0, g.hold.mat[0] + doc.inject.e);
   hold_set_mat(g.hold, 1, g.hold.mat[1] + doc.inject.d);
   hold_set_mat(g.hold, 2, g.hold.mat[2] + doc.inject.s);
-  for (let i = 0; i < doc.inject.samples; i++) hold_sample_add(g, ITEM_WHISKER, 1);   // Loika 1's whisker, the calm habit's, as the recorder put it in the reference's hold
+  for (let i = 0; i < doc.inject.samples; i++) hold_sample_put(g.hold, ITEM_WHISKER, 1, hold_sample_id(g.trip.seed, 1, ITEM_WHISKER));   // Loika 1's whisker, the calm habit's, as the recorder put it in the reference's hold
   check_end(doc.end, g, w, check);
   if (doc.end2) {   // a second expedition from the same start, in the same morning, ended at once: the crate says it was the day's second end
     expedition_start(g, w);

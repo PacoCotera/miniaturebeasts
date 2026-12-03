@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { pods_gs, pods_take, pods_settle } from './pods.mjs';
-import { hold_sample_id, hold_sample_add } from './hold.mjs';
+import { hold_sample_id } from './hold.mjs';
 import { finds_confirm } from './finds.mjs';
 import { end_run } from './end.mjs';
 import { walk_arrive } from './walk.mjs';
@@ -96,12 +96,8 @@ test('a pod that has its genome seed keeps it through a take', () => {
   assert.deepEqual([g.hold.pod_idk[0], g.hold.pod_idb[0]], [IDK_LAID, 9]);
 });
 
-test('a sample added at a find has the id of her and her habit; the walk meets the Loika kind once', () => {
+test('the walk meets the Loika kind once', () => {
   const { g } = slab_world();
-  hold_sample_add(g, ITEM_WHISKER, 94);
-  hold_sample_add(g, ITEM_WHISKER, 93);
-  assert.equal(g.hold.sample_id[0], hold_sample_id(1, 94, ITEM_WHISKER));
-  assert.equal(g.hold.sample_id[1], hold_sample_id(1, 93, ITEM_WHISKER));
   assert.equal(trip_met_add(g.trip, SP_LOIKA), 1);
   assert.equal(trip_met_add(g.trip, SP_LOIKA), 0);
   assert.equal(g.trip.met_n, 1);

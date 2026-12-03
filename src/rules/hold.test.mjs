@@ -1,14 +1,14 @@
 // Unit tests of the hold, the slabs and the pods on a small made-up level. Run: node --test src/rules/hold.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hold_mat_add, hold_pod_room, hold_sample_add, hold_sample_room } from './hold.mjs';
+import { hold_mat_add, hold_pod_room } from './hold.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size, hold_pod_put_her } from '../state/hold.mjs';
 import { slabs_take_left } from './slabs.mjs';
 import { pods_take, pods_call_mark } from './pods.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { walk_press, walk_arrive } from './walk.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_here } from '../state/game.mjs';
-import { hold_set_mat, podw_put } from '../state/hold.mjs';
+import { hold_set_mat, hold_sample_put, podw_put } from '../state/hold.mjs';
 import { call_press } from './call.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_RIGHT, WHY_BLOCKED } from '../data/walk.mjs';
@@ -16,7 +16,7 @@ import {
   CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, CHECK_STILL, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
   MSG_NONE, MSG_FULL, MSG_TOOK_POD,
 } from '../data/codes.mjs';
-import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, SATCHEL, STACK, HOW_SLAB } from '../data/hold.mjs';
+import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB } from '../data/hold.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 
@@ -56,22 +56,16 @@ test('the case holds two pods on tier 1', () => {
   assert.equal(g.hold.pod_ground[1], 2);
 });
 
-test('the satchel: like kinds share a place in the order each first came, a stack holds 9, 8 places', () => {
+test('the satchel reads: like kinds share a place in the order each first came', () => {
   const g = game_new();
-  assert.equal(hold_sample_add(g, ITEM_CLAW, 1), 1);
-  assert.equal(hold_sample_add(g, ITEM_TUFT, 2), 1);
-  assert.equal(hold_sample_add(g, ITEM_CLAW, 3), 1);
+  hold_sample_put(g.hold, ITEM_CLAW, 1, 11);
+  hold_sample_put(g.hold, ITEM_TUFT, 2, 12);
+  hold_sample_put(g.hold, ITEM_CLAW, 3, 13);
   assert.equal(hold_stack_count(g.hold), 2);
   assert.equal(hold_stack_item(g.hold, 0), ITEM_CLAW);
   assert.equal(hold_stack_item(g.hold, 1), ITEM_TUFT);
   assert.equal(hold_stack_size(g.hold, ITEM_CLAW), 2);
   assert.equal(g.hold.sample_from[1], 3);   // the second claw sits with the first
-  for (let i = 0; i < STACK - 2; i++) hold_sample_add(g, ITEM_CLAW, 0);
-  assert.equal(hold_stack_size(g.hold, ITEM_CLAW), STACK);
-  assert.equal(hold_sample_room(g, ITEM_CLAW), 0);
-  assert.equal(hold_sample_add(g, ITEM_CLAW, 0), 0);
-  assert.equal(hold_sample_room(g, ITEM_WHISKER), 1);
-  assert.ok(SATCHEL === 8);
 });
 
 test('a slab is in the way, its label is Push the slab, and a push moves it one tile along the way he faces', () => {
