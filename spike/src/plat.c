@@ -158,6 +158,21 @@ const lv_image_dsc_t * plat_image_make(uint32_t w, uint32_t h, const uint8_t * b
     return dsc;
 }
 
+/* A picture of w x h palette numbers (a byte each) behind a 256-entry palette (four bytes an entry: blue, green, red, alpha). The caller put both at map: the palette first, the numbers after it. LVGL shows
+   the bytes as they lie (I8, no copy), so they live as long as the picture is used. */
+const lv_image_dsc_t * plat_image_indexed(uint32_t w, uint32_t h, const uint8_t * map)
+{
+    lv_image_dsc_t * dsc = lv_malloc_zeroed(sizeof(lv_image_dsc_t));
+    dsc->header.magic = LV_IMAGE_HEADER_MAGIC;
+    dsc->header.cf = LV_COLOR_FORMAT_I8;
+    dsc->header.w = w;
+    dsc->header.h = h;
+    dsc->header.stride = w;
+    dsc->data_size = VIEW_PALETTE_BYTES + w * h;
+    dsc->data = map;
+    return dsc;
+}
+
 const lv_font_t * font_get(int32_t id)
 {
     if(id == FONT_PIXEL) return &lv_font_unscii_16;

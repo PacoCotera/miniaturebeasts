@@ -51,7 +51,7 @@ import { scan } from './budget-scan.mjs';
 const INTERNAL = 256 * 1024;
 const PSRAM = 32 * 1024 * 1024;
 // The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here or out of here is the architect's call, with the doc.
-const IN_PSRAM = ['the view picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces', 'the map file\'s tables', 'the peek\'s veil over nine places',
+const IN_PSRAM = ['the view picture', 'the cover picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces', 'the map file\'s tables', 'the peek\'s veil over nine places',
   'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)', 'render/peek.mjs Uint8Array(WIN * PLACE_MAX_W * WIN * PLACE_MAX_H)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
   'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
@@ -110,6 +110,7 @@ const records = [
   ['the map file\'s tables', 'store/mapfile.mjs mapfile_new (read only: flash on the device)', bytes_of(mapfile_new())],
   ['the peek\'s veil over nine places', 'render/peek.mjs:24', bytes_of(veil_new(3 * 28, 3 * 32))],
   ['the view picture', 'main (VIEW_W x VIEW_H)', VIEW_W * VIEW_H],
+  ['the cover picture', 'main (VIEW_W x VIEW_H palette numbers and a 256-entry palette)', VIEW_W * VIEW_H + 256 * 4],
   ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null })],
 ];
 

@@ -35,6 +35,9 @@ uint8_t * plat_view_palette(void);         /* 256 colours: blue, green, red, alp
 /* A picture of 32-bit pixels (blue, green, red, alpha) the caller holds at bgra, as an LVGL image descriptor for a screen to show. */
 const lv_image_dsc_t * plat_image_make(uint32_t w, uint32_t h, const uint8_t * bgra);
 
+/* A picture of w x h palette numbers behind a 256-entry palette (blue, green, red, alpha), both at map, the palette first. */
+const lv_image_dsc_t * plat_image_indexed(uint32_t w, uint32_t h, const uint8_t * map);
+
 const lv_font_t * font_get(int32_t id);
 const lv_image_dsc_t * asset_get(int32_t id);
 
