@@ -17,7 +17,7 @@ CHECKERS="realm-1 realm-2 roads features region levels-1 levels-2 decor bake lay
 owed() {
   case "$1" in
     realm-1) echo "biome, shape, raw" ;;
-    realm-2) echo "none, tries" ;;
+    realm-2) echo "none, tries, high tries" ;;
     roads) echo "roads, graph" ;;
     features) echo "planCuts, realmFeatures" ;;
     region) echo "laid, whole" ;;
