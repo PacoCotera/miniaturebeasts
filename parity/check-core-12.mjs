@@ -28,6 +28,7 @@ import { WORD_LAND_NAME } from '../src/data/words.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../src/data/pieces.mjs';
 import { HAB_SLEEP } from '../src/data/habit.mjs';
 import { mark_born } from '../src/state/read-pieces.mjs';
+import { message_split, message_columns } from './teach-split.mjs';
 import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -64,14 +65,16 @@ const why_code = (word) => (word === 'open' ? WHY_OPEN : word === 'edge' ? WHY_E
 const fields = {};   // name -> { n, ok, first: [] }
 const wrong_presses = new Set();
 const state_wrong = new Set();
+const teach_wrong = new Set();      // the presses whose standing teaching line differs (only on a recording made with TEACH=1): its own count, tools/check-teach.mjs holds it to parity/baseline-teach.json
 const creature_wrong = new Set();   // the presses whose set of creatures differs: its own count, the state columns above do not move with it (the ratchet is parity/baseline-creatures.json)
-const WORDS = new Set(['check label', 'bottom line', 'message']);
+const WORDS = new Set(['check label', 'bottom line', 'message', 'teach']);
 function same(name, at, want, got) {
   const f = fields[name] || (fields[name] = { n: 0, ok: 0, first: [], pairs: {}, presses: [] });
   f.n += 1;
   if (JSON.stringify(want) === JSON.stringify(got)) { f.ok += 1; return; }
   if (name === 'creatures') creature_wrong.add(at);
-  if (!name.startsWith('creature')) {   // the creature columns have their own count: the state and words counts do not move with them
+  if (name === 'teach') teach_wrong.add(at);
+  if (!name.startsWith('creature') && name !== 'teach') {   // the creature and teach columns have their own counts: the state and words counts do not move with them
     wrong_presses.add(at);
     if (!WORDS.has(name)) state_wrong.add(at);
   }
@@ -129,7 +132,8 @@ function compare(at, s, base, key) {
   const land = WORD_LAND_NAME[w.realm.land[g.cell]];
   same('check label', at, s.ok, lines_check(st));
   same('bottom line', at, (s.sk && s.sk.dark ? 'Probe dark · ' : '') + strip_day(s.mid, land), lines_middle(st, land)[0]);   // a dark Probe's middle starts "Probe dark" (:6211); the recording holds the line before it
-  same('message', at, s.msg, lines_message(st, land));
+  // the message column is the press's own note; the standing teaching line is the `teach` column, on a recording made with TEACH=1 (parity/teach-split.mjs)
+  for (const [name, want, got] of message_columns(s.msg, s.teach, message_split(st, (q) => lines_message(q, land)))) same(name, at, want, got);
 }
 
 // The stone family's own fields (a recording made with PIECES=1 holds them as s.pcs, s.tf and s.warm): what the place keeps of each stone, cup and strike mark, the tufts lying there and the stones warm this turn,
@@ -249,7 +253,7 @@ doc.steps.forEach((s0, n) => {
 });
 const keys = {};
 for (const s of doc.steps) keys[s.key] = (keys[s.key] || 0) + 1;
-const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, creature_wrong_presses: creature_wrong.size, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
+const summary = { replay: replay_file.split('/').pop(), presses: doc.steps.length, keys, presses_with_a_loika_busy: busy, creature_wrong_presses: creature_wrong.size, teach_wrong_presses: teach_wrong.size, state_wrong_presses: state_wrong.size, first_state_press: state_wrong.size ? Math.min(...state_wrong) : -1, wrong_presses: wrong_presses.size,
   sleep_habits: habit_n.ids.size, sleep_habit_starts: habit_n.starts,   // with HABIT=1: the Loikas that played a sleep habit in the recording, and the starts
   places_needed: cells_needed(converted.record).size, places_held: w.n, left_out_checks: doc.left_out_checks || {}, pods_laid: doc.steps.reduce((n, s) => n + s.pods.length, 0),
   fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { n: v.n, ok: v.ok, first: v.first, pairs: v.pairs, presses: v.presses }])) };

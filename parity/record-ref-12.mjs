@@ -54,15 +54,23 @@ const habit_look = process.env.HABIT === '1' ? 'hab: c.hb ? [c.hb.k, c.hb.n | 0]
 const look = () => JSON.parse(p.run(`JSON.stringify((() => {
   const ex = S.exp, P = ex.patch, lay = P ? layout(P.key) : null;
   const L = P ? lineFor() : null;
+  ${teach_pre}
   const first = (c) => String(Array.isArray(c) ? c[0] : c || '').replace(/\\x01/g, '');
   const bushes = lay ? lay.feats.filter((f) => f.kind === 'b') : [];
   return { ${wx_look} phase: S.phase, pos: ex.pos, place: P ? P.key : null, x: P ? P.x : -1, y: P ? P.y : -1, dir: P ? P.dir : '', why: STEP_WHY, w: lay ? lay.w : 0, h: lay ? lay.h : 0, spent: S.day.spent, days: ex.nights || 0, actions: ex.actions, turn: S.turn,
     rows: P ? (S.seen.tile[P.key] || []).slice() : [], walked: lay ? !!S.seen.walked[lay.cell] : false, carry: ex.carry || '', cargo: [ex.cargo.e | 0, ex.cargo.d | 0, ex.cargo.s | 0], bare: bushes.map((f) => !!fs(P.key, f.id).bare),
     revCells: S.seen.rev.map((v, i) => v ? i : -1).filter((i) => i >= 0), been: S.seen.been.map((v, i) => v ? i : -1).filter((i) => i >= 0), crossings: ex.stats.crossings || 0, calls: ex.stats.calls || 0,
-    ${pieces_look}ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', msg: FX.msg || '', part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
+    ${pieces_look}ok: L ? L.ok : '', mid: L ? first(L.ctx) : '', ${msg_look}, part: dayPart(), pods: P ? S.pods.filter((q) => q.k === P.key).map((q) => [q.x, q.y]) : [], held: ex.cargo.pods.length, fr: P ? curLive().fr.map((q) => [q.x, q.y, q.put ? 1 : 0]) : [],
     cr: P ? curLive().cr.map((c) => ({ id: c.id, sp: c.sp, x: c.x, y: c.y, st: c.st, ease: c.ease | 0, hide: c.hide | 0, gone: c.gone ? 1 : 0, hb: c.hb ? 1 : 0, ${habit_look}visit: c.visit ? 1 : 0, visitor: c.visitor ? 1 : 0, held: c.held | 0, face: c.face,
       go: c.ind && c.ind.go ? { part: c.ind.go.part, t: c.ind.go.t ? [c.ind.go.t.x, c.ind.go.t.y] : null } : null, hs: c.ind ? ['water', 'grass', 'third', 'bed'].map((k) => c.ind.hs[k] ? [c.ind.hs[k].x, c.ind.hs[k].y] : null) : null })) : [] };
 })())`));
+
+// TEACH=1 (rewrite-parity-teach-1): the reference calls teachFill() only from renderFrame, and this page draws none, so a plain recording never holds the standing teaching line. With TEACH=1 each
+// recording point reads the press's own note first (`msg`, as a plain recording holds it), then calls teachFill() once, as one frame would, and records the line it left standing (`teach`, empty when
+// the box holds a note of the press). The checker compares the two columns apart on a recording that has `teach`.
+const teach_on = process.env.TEACH === '1';
+const teach_pre = teach_on ? "const own = FX.msg || ''; teachFill(); const standing = FX.msg && FX.msg === FX.teachMsg ? FX.msg : '';" : '';
+const msg_look = teach_on ? 'msg: own, teach: standing' : "msg: FX.msg || ''";
 
 let rng = Number(rng_arg) >>> 0;
 const next = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };

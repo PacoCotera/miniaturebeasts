@@ -8,7 +8,7 @@ t=$(dirname "$0")
 out=$(mktemp)
 failed=""
 pack="${MB_SAVES:-/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves}"
-lanes="check-imports check-browser check-sizes budget check-rules-tests check-creatures ../parity/run-all"
+lanes="check-imports check-browser check-sizes budget check-rules-tests check-creatures check-teach ../parity/run-all"
 if [ -d "$pack" ]; then lanes="$lanes ../src/store/save/test"; else echo "== store/save/test"; echo "SKIPPED: the save pack is not at $pack (set MB_SAVES)"; fi
 for c in $lanes; do
   echo "== ${c#../}"
