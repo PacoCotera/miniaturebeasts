@@ -23,7 +23,7 @@ import { faces_is_open } from './main-faces.mjs';
 import { fx_press, fx_look, fx_age } from './main-fx.mjs';
 import { pan_frac, pan_active } from './input/pan.mjs';
 import { platform_expose, platform_now, platform_reduced_motion, platform_store_get } from './platform/browser.mjs';
-import { game_cr_clear, game_cr_add, game_cr_face } from './state/creature.mjs';
+import { game_cr_clear, game_cr_add, game_cr_face, game_cr_ease_set, game_cr_crowd_set } from './state/creature.mjs';
 
 // The slabs of the place in play as [x, y, what is left] each, where they lie now.
 function look_slabs(game, held, here) {
@@ -102,10 +102,18 @@ function emit_tool(ctx, kind, a, b, k, n) {
 }
 
 // The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn at the reference's own positions.
+// A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills of the bottom line's ease words.
 function stand_tool(ctx, list) {
   const { game } = ctx.live();
   game_cr_clear(game);
-  for (const c of list) game_cr_face(game, game_cr_add(game, c[0], c[1], c[2], 0, 0, 0), c[3]);
+  for (const c of list) {
+    const i = game_cr_add(game, c[0], c[1], c[2], 0, 0, 0);
+    game_cr_face(game, i, c[3]);
+    if (c.length > 4) {
+      game_cr_ease_set(game, i, c[4], 0);
+      game_cr_crowd_set(game, i, c[5]);
+    }
+  }
   ctx.redraw();
 }
 

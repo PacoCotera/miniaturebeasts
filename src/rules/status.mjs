@@ -57,7 +57,7 @@ export function status_new() {
     wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
     wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
     her: -1,                                   // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
-    wl: wild_line_new(),                       // what the bottom line says under her: stage, hearing, and the diet and hint when faced (rules/wild-line.mjs)
+    wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
     mark_x: -1, mark_y: -1,              // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
   };
 }

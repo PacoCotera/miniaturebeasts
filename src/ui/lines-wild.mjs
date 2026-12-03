@@ -20,15 +20,24 @@ export function lines_wild(st) {
   return loika_name(st.names, st.her) + MID + WORD_WILD_KIND;
 }
 
-// Her stage word and what she would hear of the step in front, under `who`: the hearing and the stay first, then each part alone,
-// ending on her stage word and `who`. A bolted one in view has no hearing words (rules/wild-line.mjs `hear` 0): "ears up" and `who`.
+// With the top bar's art drawn (the reference's HUD.ok, the game as played) the carry ring says whether a step would be heard, so the
+// line leaves the hearing words out: her stage word and the stay.
+function stay_forms(who, es, stay) {
+  const forms = stay === '' ? [] : [joined([who, es, stay]), joined([who, stay])];
+  return forms.concat([joined([who, es]), es, who]);
+}
+
+// Her stage word and what she would hear of the step in front, under `who`. Without the art (the replays' reference was recorded so,
+// `wl.hud` 0) the hearing and the stay come first, then each part alone, ending on her stage word and `who`. A bolted one in view has
+// no hearing words (rules/wild-line.mjs `hear` 0): "ears up" and `who`.
 function ease_forms(st, who) {
   const w = st.wl;
   const es = WORD_EASE_STAGE[w.ear];
   if (w.hear === 0) return [joined([who, es]), es, who];
+  const stay = w.stay < 0 ? '' : WORD_STAY + w.stay;
+  if (w.hud === 1) return stay_forms(who, es, stay);
   const creep = WORD_HEAR_CREEP[w.hear_c];
   const full = creep + MID + WORD_HEAR_WALK[w.hear_w];
-  const stay = w.stay < 0 ? '' : WORD_STAY + w.stay;
   const forms = [joined([who, es, full, stay]), joined([who, full, stay]), joined([who, full]), joined([who, creep, stay])];
   forms.push(joined([who, creep]), creep, joined([who, es]));
   if (stay !== '') forms.push(joined([who, stay]));

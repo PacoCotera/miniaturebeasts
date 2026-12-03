@@ -22,8 +22,13 @@ const front = front_new();
 const tile = { x: 0, y: 0 };
 
 // The fields this rule fills in the status record. The record keeps them between presses; wild_line_new makes them once.
+// `hud` is not filled here: 1 while the top bar's art is drawn (the reference's HUD.ok; the game as played), 0 for the parity check, whose
+// reference was recorded without the art. It only chooses which of the reference's two lists the ui makes (ui/lines-wild.mjs).
 export function wild_line_new() {
-  return { faced: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1, diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE };
+  return {
+    hud: 1, faced: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
+    diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
+  };
 }
 
 // Her stage word (a data/ease.mjs EASE_WORD_ code): a curled or settling sleeper is "asleep", one he has fed today "fed", while she is

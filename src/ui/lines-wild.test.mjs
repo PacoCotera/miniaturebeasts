@@ -11,9 +11,11 @@ import { DIET_EATS_FRUIT, HINT_REED, HINT_NONE } from '../data/diet.mjs';
 
 const ID = 5;
 
-// A Loika `ID` named Bracken in sight; `known` 1 once her kind is identified.
+// A Loika `ID` named Bracken in sight; `known` 1 once her kind is identified. The hearing words list: the top bar's art is not drawn
+// (`hud` 0), as in the parity check's reference.
 function sight(known) {
   const st = status_new();
+  st.wl.hud = 0;
   st.phase = PHASE_PLACE;
   st.names[ID] = LOIKA_NAMES.indexOf('Bracken') + 1;
   st.her = ID;
@@ -49,6 +51,18 @@ test('identified and in sight: stage word, hearing and stay, longest first, each
     'Bracken',
   ]);
   assert.equal(lines_middle(st, 'meadow')[10], 'meadow · nothing in sight to take');
+});
+
+test('with the top bar\'s art drawn the hearing words are left out: the stage word and the stay', () => {
+  const st = sight(1);
+  st.wl.hud = 1;
+  st.wl.ear = EASE_WATCH;
+  st.wl.hear = 1;
+  st.wl.hear_c = 1;
+  st.wl.stay = 7;
+  assert.deepEqual(lines_middle(st, 'meadow').slice(0, 5), ['Bracken · watching · stay 7', 'Bracken · stay 7', 'Bracken · watching', 'watching', 'Bracken']);
+  st.wl.stay = -1;
+  assert.deepEqual(lines_middle(st, 'meadow').slice(0, 3), ['Bracken · watching', 'watching', 'Bracken']);
 });
 
 test('no stay count: the stay forms are left out; unheard says unheard', () => {

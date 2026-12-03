@@ -47,6 +47,7 @@ const g = game_new();
 const opened = resume_open(converted.record, g, w);
 if (opened !== SAVE_OK) { console.log(JSON.stringify({ replay: replay_file.split('/').pop(), error: 'open ' + opened })); process.exit(2); }
 const st = status_new();
+st.wl.hud = 0;   // the recordings were made without the top bar's art (the reference's HUD.ok false): its bottom line says the hearing words then
 if (!doc.start.wx) weather_band_gone(g.weather);   // a recording without the weather (WEATHER unset) has the reference's band switched off: the rewrite's is too, as before the weather was built
 
 if (doc.fog_here) weather_bank_set(g.weather, (g.cell % MAP_W) + 0.5, ((g.cell / MAP_W) | 0) + 0.5, 0, 0, 0);   // the recording's head says the bank sits over him (FOG_HERE=1): the same bank, standing still
