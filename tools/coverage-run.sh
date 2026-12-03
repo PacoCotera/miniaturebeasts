@@ -9,18 +9,20 @@ t=$(dirname "$0")
 . "$t/check-lock.sh"
 take_slot
 lcov=$(mktemp)
+out=$(mktemp)
 start=$(date +%s)
 echo "coverage-run: load average at start: $(cut -d' ' -f1-3 /proc/loadavg)"
-node --test --test-concurrency=4 --experimental-test-coverage --test-reporter=lcov --test-reporter-destination="$lcov" $(find "$t/../src" "$t" -name '*.test.mjs') > /dev/null 2>&1 9>&-
+node --test --test-concurrency=4 --experimental-test-coverage --test-reporter=lcov --test-reporter-destination="$lcov" --test-reporter=tap --test-reporter-destination="$out" $(find "$t/../src" "$t" -name '*.test.mjs') > /dev/null 2>&1 9>&-
 code=$?
 seconds=$(($(date +%s) - start))
 echo "coverage-run: load average at end: $(cut -d' ' -f1-3 /proc/loadavg), $seconds seconds"
 if [ "$code" -ne 0 ]; then
-  rm -f "$lcov"
+  grep -E '^# (tests|pass|fail)|^not ok|^    not ok|^        not ok' "$out" | head -30
+  rm -f "$lcov" "$out"
   echo "coverage-run: the unit tests did not all run and pass (node exit $code): no result written"
   exit 1
 fi
 node "$t/coverage-read.mjs" "$lcov" --result "$seconds"
 code=$?
-rm -f "$lcov"
+rm -f "$lcov" "$out"
 exit $code
