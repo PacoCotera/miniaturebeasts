@@ -135,18 +135,26 @@ function preview_show() {
 // The panel under the tray, after the Case has been painted: where End seals a crate the tally ("Brought home", the counts rising in their own stretches, the seal's line small beneath); else what End will do
 // (or where the start lies, away from it). now: the clock in ms; sendable: End works from where he stands.
 export function end_case_show(view, g, now, sendable) {
-  const e = elapsed(now);
-  const branch = end_branch(g);
   cargo_line_set(sendable ? WORD_END : '');
   const sleeper = end_sleeper(g.hold);
-  end_lines_preview(branch, g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[sleeper]) : '', lines);
+  end_lines_preview(end_branch(g), g.hold.pod_n, g.bay.n, sleeper >= 0 ? loika_name(g.night.name_no, g.hold.pod_loika[sleeper]) : '', lines);
   if (end_seals(g) === 0) {
-    for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
-    hide(obj.panel_title);
-    for (let i = 0; i < SEAL_ROWS; i++) hide(obj.seal[i]);
+    tally_hide();
     preview_show();
     return 0;
   }
+  tally_show(view, g, elapsed(now));
+  return 1;
+}
+
+function tally_hide() {
+  for (let i = 0; i < TALLY_N; i++) { hide(obj.count[i]); hide(obj.word[i]); }
+  hide(obj.panel_title);
+  for (let i = 0; i < SEAL_ROWS; i++) hide(obj.seal[i]);
+}
+
+// "Brought home" with its three counts at e ms into the count, and the seal's line small beneath.
+function tally_show(view, g, e) {
   for (let i = 0; i < PREVIEW_ROWS; i++) hide(obj.preview[i]);
   end_tally(g, tally.tot);
   end_tally_shown(tally.tot, e, tally.shown);
@@ -164,7 +172,6 @@ export function end_case_show(view, g, now, sendable) {
     if (i < seal.length) put(obj.seal[i], seal[i], PANEL_X, SEAL_Y + i * SEAL_STEP);
     else hide(obj.seal[i]);
   }
-  return 1;
 }
 
 // ---------- the sealed screen ----------
@@ -233,9 +240,10 @@ function sealed_words(g, st) {
   else screen_hide_message();
 }
 
-// What each card of the report differs in (the reference's drawSealed): the headline's colour, the colour of its lines (one, or one for each), the gap under them (gap_one: under a card of one line),
+// What each card of the report differs in (the reference's drawSealed): the headline's colour, the colour of each of its lines, the gap under them (gap_one: under a card of one line),
 // whether it opens with "You ended the expedition." and what the days gave, whether it shows the empty crate of a walk that brought nothing, and whether the world's turn is told under it.
-const CARD_PLAIN = { head: COL_BONE, lines: COL_FOG, gap: SEALED_GAP, gap_one: SEALED_GAP, ended: 1, none: 0, turn: 1 };
+const FOG_LINES = new Array(LINE_N).fill(COL_FOG);
+const CARD_PLAIN = { head: COL_BONE, lines: FOG_LINES, gap: SEALED_GAP, gap_one: SEALED_GAP, ended: 1, none: 0, turn: 1 };
 const CARD = [];
 CARD[REP_NONE] = CARD_PLAIN;
 CARD[REP_WAITED] = { ...CARD_PLAIN, none: 1, turn: 0 };
@@ -250,29 +258,42 @@ CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], none: 1, turn: 0 };
 function sealed_rows(g, rep) {
   const card = CARD[rep.kind];
   const rows = [];
-  const add = (label, text, step, colour, scale) => rows.push({ label, text, scale, colour, step });
-  if (card.ended === 1) {
-    add(obj.why, WORD_WHY_ENDED, SEALED_ROW, undefined, CLIP_LINE);
-    if (outcome.gave !== '') add(obj.gave, outcome.gave, SEALED_ROW, undefined, CLIP_LINE);
-    rows[rows.length - 1].step += SEALED_DAYS_GAP;
-  }
-  add(obj.head, outcome.head, SEALED_HEAD_STEP, card.head, CLIP_HEAD);
-  for (let i = 0; i < outcome.lines.length && i < LINE_N; i++) {
-    add(obj.text[i], outcome.lines[i], SEALED_ROW, typeof card.lines === 'number' ? card.lines : card.lines[i], CLIP_LINE);
-  }
-  rows[rows.length - 1].step += outcome.lines.length < 2 ? card.gap_one : card.gap;
-  const none = card.none === 1 && g.bay.n < BAY ? 1 : 0;
-  if (g.bay.n > 0 || none === 1) rows.push({ crates: none, step: SEALED_CRATES_H });
-  if (g.bay.n > 0) {
-    add(obj.bay, end_lines_bay(g.bay.n), SEALED_ROW, undefined, CLIP_LINE);
-    add(obj.station, end_lines_station(), SEALED_STATION_STEP, undefined, CLIP_LINE);
-  } else rows[rows.length - 1].step += SEALED_GAP;
+  outcome_rows(card, rows);
+  bay_rows(g, card, rows);
   // the world turned meanwhile (its own lines, for a night passed at the end, are the notes of the message box)
   if (card.turn === 1) {
-    add(obj.turn_head, end_lines_turn_head(), SEALED_TURN_STEP, undefined, CLIP_LINE);
-    add(obj.turn, end_lines_turn(g.days), 0, undefined, CLIP_LINE);
+    rows.push(line_row(obj.turn_head, end_lines_turn_head(), SEALED_TURN_STEP));
+    rows.push(line_row(obj.turn, end_lines_turn(g.days), 0));
   }
   return rows;
+}
+
+function line_row(label, text, step, colour) {
+  return { label, text, step, colour, scale: CLIP_LINE };
+}
+
+// The outcome block: what ended it (his choice) and what the days gave, the headline, its lines.
+function outcome_rows(card, rows) {
+  if (card.ended === 1) {
+    rows.push(line_row(obj.why, WORD_WHY_ENDED, SEALED_ROW));
+    if (outcome.gave !== '') rows.push(line_row(obj.gave, outcome.gave, SEALED_ROW));
+    rows[rows.length - 1].step += SEALED_DAYS_GAP;
+  }
+  rows.push({ label: obj.head, text: outcome.head, step: SEALED_HEAD_STEP, colour: card.head, scale: CLIP_HEAD });
+  for (let i = 0; i < Math.min(outcome.lines.length, LINE_N); i++) rows.push(line_row(obj.text[i], outcome.lines[i], SEALED_ROW, card.lines[i]));
+  rows[rows.length - 1].step += outcome.lines.length < 2 ? card.gap_one : card.gap;
+}
+
+// The Bay: three crates (an empty bay with nothing to show draws none) and under them its line and the Station's.
+function bay_rows(g, card, rows) {
+  const none = card.none === 1 && g.bay.n < BAY;
+  if (g.bay.n > 0 || none) rows.push({ crates: none ? 1 : 0, step: SEALED_CRATES_H });
+  if (g.bay.n === 0) {
+    rows[rows.length - 1].step += SEALED_GAP;
+    return;
+  }
+  rows.push(line_row(obj.bay, end_lines_bay(g.bay.n), SEALED_ROW));
+  rows.push(line_row(obj.station, end_lines_station(), SEALED_STATION_STEP));
 }
 
 // Paints the sealed screen: the ground, the lines of the outcome, the Bay's three places, the Bay's line, its bars and the teaching line over the bottom line. st: the status record (the goal, the turn).
