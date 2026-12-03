@@ -11,7 +11,7 @@
 //   L.t(L.rec, x, y), L.g(L.rec, x, y)   land_world_t and land_world_g of the context
 //   L.biome(L.rec, x, y)     the number of the slot's biome in the rules' biome list, -1 for a biome the rules do not list
 //   L.mask(L.rec, x, y)      the places' rings: the slot of rewrite-land-hold-1, which makes `maskFn` of gen7/places.mjs; until it lands
-//                            the reader is land_mask_open, which answers 0 (free) everywhere
+//                            the reader is land_mask of plan.mjs: the plan's zone at the tile (0 free, 1 nothing tall, 2 nothing)
 //   L.ways(L.rec, x, y, out)   the ways up that can reach the tile, into out { n, x, y, w, h } (world-read-near.mjs)
 //   L.w, L.h (the world's tiles), L.nslots and the atlas slots by number: L.sax, L.say (the slot's place), L.sbiome (its biome's number),
 //   L.sx0, L.sy0, L.sx1, L.sy1 (its tiles, inclusive)
@@ -22,6 +22,7 @@ import { TV_CLIFF, TV_GRASS, TV_THICKET } from './terrain-k.mjs';
 import { land_cell } from './cell.mjs';
 import { CELL_W } from './cell-k.mjs';
 import { land_near_new, land_near_make, land_near_ways } from './world-read-near.mjs';
+import { land_mask } from './plan.mjs';
 
 function in_world(gx, gy) {
   return gx >= 0 && gy >= 0 && gx < WTW && gy < WTH;
@@ -70,17 +71,12 @@ function of_biome(L, gx, gy) {
   return L.bmap[L.C.W.realm.slot_biome[slot_of_tile(gx, gy)]];
 }
 
-// The mask's slot until the places' plan lands: nothing is ringed.
-export function land_mask_open() {
-  return 0;
-}
-
 export function land_of_new(words) {
   const L = {
     C: null, rec: null, w: WTW, h: WTH, nslots: SLOT_COUNT, bmap: new Int8Array(BIOME_COUNT),
     sax: new Int32Array(SLOT_COUNT), say: new Int32Array(SLOT_COUNT), sbiome: new Int32Array(SLOT_COUNT),
     sx0: new Int32Array(SLOT_COUNT), sy0: new Int32Array(SLOT_COUNT), sx1: new Int32Array(SLOT_COUNT), sy1: new Int32Array(SLOT_COUNT),
-    t: of_t, g: of_g, biome: of_biome, mask: land_mask_open, ways: land_near_ways,
+    t: of_t, g: of_g, biome: of_biome, mask: land_mask, ways: land_near_ways,
   };
   L.rec = L;
   for (let b = 0; b < BIOME_COUNT; b++) L.bmap[b] = words.indexOf(BIOME_WORDS[b]);

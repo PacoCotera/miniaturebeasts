@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { land_world_t, land_world_top, land_world_g, land_of_new, land_of, land_mask_open } from './world-read.mjs';
+import { land_mask } from './plan.mjs';
+import { land_world_t, land_world_top, land_world_g, land_of_new, land_of } from './world-read.mjs';
 import { TV_THICKET, TV_CLIFF, TV_GRASS } from './terrain-k.mjs';
 import { kit } from './window-fixture.test.mjs';
 
@@ -49,6 +50,5 @@ test('the land record: its slots, its biome numbers and its readers', () => {
   assert.equal(L.biome(L.rec, 1919, 2239), words.indexOf('mixed'));
   assert.equal(L.t(L.rec, 700, 1130), 14);
   assert.equal(L.g(L.rec, 700, 1130), 14);
-  assert.equal(L.mask, land_mask_open);
-  assert.equal(L.mask(L.rec, 5, 5), 0);
+  assert.equal(L.mask, land_mask);
 });
