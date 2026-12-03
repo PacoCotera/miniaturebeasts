@@ -38,9 +38,9 @@ function game_at(range, cell) {
 }
 
 const see = (g, cell, tx, ty) => { g.place[cell].seen[ty] |= 1 << tx; };
-const draw = (g, size, cursor = -1) => {
+const draw = (g, size, cursor = -1, bump = 0) => {
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, size, cursor);
+  map_draw(view, loaded, g, { size, cursor, bump });
   return view;
 };
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
@@ -173,7 +173,6 @@ test('a place the land has none of is the dark', () => {
   for (const [dx, dy] of [[3, 3], [40, 20], [70, 80]]) {
     assert.equal(view[(REACH_Y + dy) * VIEW_W + REACH_X + dx], dark_at(REACH_X + dx, REACH_Y + dy));
   }
-  assert.equal(view[0], dark_at(0, 0));   // and so is the view round the window
 });
 
 test('the flag is on its tile and the pawn in his place at the reach size', () => {
@@ -240,7 +239,7 @@ test('a seed without a map file shows the dark, him and the flag', () => {
   const none = { ...loaded, map: mapfile_new() };
   const g = game_at(2, FLAG);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, none, g, MAP_SIZE_REACH, -1);
+  map_draw(view, none, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0 });
   assert.equal(view[(REACH_Y + 3) * VIEW_W + REACH_X + 3], dark_at(REACH_X + 3, REACH_Y + 3));
   assert.equal(view[(REACH_Y + 2 * 84 + 42) * VIEW_W + REACH_X + 2 * 72 + 36], PAWN);
 });

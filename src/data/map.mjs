@@ -61,6 +61,15 @@ export const MAPMARK_ROWS = [
   { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE },
 ];
 
+// The reach on the map (render/map.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1, the proposal's mock-1 and mock-3): the
+// places the Probe reaches stand in a dashed square of one pixel in the page's cream, its dashes longer at the reach's size than at the
+// whole land's, and the reach's window shows one ring of places round the square.
+export const MAPREACH_DASH_ON = 6;           // pixels of a dash of the square at the reach's size
+export const MAPREACH_DASH_OFF = 6;
+export const MAPWHOLE_DASH_ON = 4;           // and at the whole land's
+export const MAPWHOLE_DASH_OFF = 4;
+export const MAPREACH_RING = 1;              // places of land drawn past the square at the reach's size
+
 // The storm on the map (render/mapweather.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1): the band's two edges are dashed
 // lines of one pixel, the bolt stands a little under the top of the land in view, and a cell a strike is aimed at is dotted in the bolt's
 // yellow.

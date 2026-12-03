@@ -1,0 +1,43 @@
+// The rows of the menu over the field by phase: in a place her page (when a Loika is in sight), the Map, End expedition, the Probe, the
+// Case and the Log; on the reach view the Map stands after End expedition, where the reference has "Full map", so End expedition keeps
+// its press and the Probe, the Case and the Log are one row down; the start map has no Map row (it is the whole land already).
+// Run: node --test src/ui/menu-rows.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ACT_DOWN } from '../data/codes.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP } from '../data/end.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { game_new, game_set_phase } from '../state/game.mjs';
+import { menu_open, menu_key } from './menu.mjs';
+
+// The rows the menu opens with, top to bottom, read through the pad: ✓ on a row answers its code, down moves to the next.
+function rows_of(phase, her = -1) {
+  const game = game_new();
+  game_set_phase(game, phase);
+  menu_open(game, 0, her);
+  const rows = [];
+  for (let i = 0; i < 8; i++) {
+    const row = menu_key(0, true);
+    if (rows.length > 0 && row === rows[0]) break;
+    rows.push(row);
+    menu_key(ACT_DOWN, false);
+  }
+  return rows;
+}
+
+test('in a place: the Map, End expedition, the Probe, the Case and the Log', () => {
+  assert.deepEqual(rows_of(PHASE_PLACE), [ROW_MAP, ROW_END, ROW_PROBE, ROW_CASE, ROW_LOG]);
+});
+
+test('on the reach view: End expedition keeps its place, the Map follows it, the Probe, the Case and the Log are one row down', () => {
+  assert.deepEqual(rows_of(PHASE_MAP), [ROW_END, ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG]);
+});
+
+test('on the start map there is no Map row', () => {
+  assert.deepEqual(rows_of(PHASE_START), [ROW_END, ROW_PROBE, ROW_CASE, ROW_LOG]);
+});
+
+test('her page stays the first row where a Loika is in sight, in a place and on the reach view', () => {
+  assert.deepEqual(rows_of(PHASE_PLACE, 0).slice(0, 2), [ROW_HER, ROW_MAP]);
+  assert.deepEqual(rows_of(PHASE_MAP, 0).slice(0, 2), [ROW_HER, ROW_END]);
+});

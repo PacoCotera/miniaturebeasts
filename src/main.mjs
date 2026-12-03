@@ -43,7 +43,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_size, map_cursor, map_line_show } from './ui/map.mjs';
+import { map_ask, map_line_show } from './ui/map.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -58,7 +58,7 @@ import {
 } from './main-boot.mjs';
 import { faces_build, faces_show } from './main-faces.mjs';
 import {
-  fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait,
+  fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_bump,
 } from './main-fx.mjs';
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
@@ -146,7 +146,7 @@ function world_redraw() {
   const over = screen_up();
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     band_fill(loaded, play.game);
-    map_draw(view.pixels, loaded, play.game, map_size(), map_cursor());
+    map_draw(view.pixels, loaded, play.game, map_ask(fx_map_bump(platform_now())));
   } else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) map_line_show();
@@ -174,9 +174,9 @@ function view_paint() {
   screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
-  const menu = screen_up() === SCREEN_MENU;
-  // no teaching line under a menu
-  if (menu && (status.msg_kind === MSG_TEACH_FRUIT || status.msg_kind === MSG_TEACH_GO)) status.msg_kind = MSG_NONE;
+  const up = screen_up();
+  const menu = up === SCREEN_MENU;   // no teaching line under a menu or the map opened from the reach view
+  if ((menu || up === SCREEN_MAP) && (status.msg_kind === MSG_TEACH_FRUIT || status.msg_kind === MSG_TEACH_GO)) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_view_changed(); return; }
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)

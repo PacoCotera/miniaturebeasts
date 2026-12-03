@@ -7,8 +7,9 @@ import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../da
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { VIEW_H } from '../data/walk.mjs';
-import { game_new, game_set_out, game_set_cell } from '../state/game.mjs';
-import { map_open, map_key, map_cursor, map_size, map_is_open } from './map.mjs';
+import { PHASE_MAP } from '../data/expedition.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase } from '../state/game.mjs';
+import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask } from './map.mjs';
 import { map_whole_top } from '../render/map.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
@@ -36,6 +37,31 @@ test('the map opens at the reach with the cursor on his place, and back closes i
   map_key(game, ACT_BACK);
   assert.equal(map_is_open(), 0);
   assert.equal(map_cursor(), -1);
+});
+
+test('opened from the reach view the map is the whole land, cursor on his place; Call changes the size, Back closes it', () => {
+  const game = game_at(8, 10, 2, 9, 11);
+  game_set_phase(game, PHASE_MAP);
+  map_open(game);
+  assert.equal(map_is_open(), 1);
+  assert.equal(map_size(), MAP_SIZE_WHOLE);
+  assert.equal(map_cursor(), cell_of(9, 11));
+  map_key(game, ACT_CALL);
+  assert.equal(map_size(), MAP_SIZE_REACH);
+  map_key(game, ACT_CALL);
+  assert.equal(map_size(), MAP_SIZE_WHOLE);
+  map_key(game, ACT_BACK);
+  assert.equal(map_is_open(), 0);
+  assert.equal(map_size(), MAP_SIZE_REACH, 'closed, the reach view is the reach');
+});
+
+test('what the draw is asked: the size, the cursor and the bump, the cursor and the size as the screen has them', () => {
+  const game = game_at(8, 10, 2, 9, 11);
+  assert.deepEqual({ ...map_ask(1) }, { size: MAP_SIZE_REACH, cursor: -1, bump: 1 }, 'no map open');
+  map_open(game);
+  map_key(game, ACT_CALL);
+  assert.deepEqual({ ...map_ask(-1) }, { size: MAP_SIZE_WHOLE, cursor: cell_of(9, 11), bump: -1 });
+  map_key(game, ACT_BACK);
 });
 
 test('the pad moves the cursor one place and stops at the edge of the square the reach shows', () => {

@@ -50,7 +50,7 @@ function game_at(start) {
 function draw(g, size, band = { on: 0, x: 0, dir: 1, heading: 1 }) {
   Object.assign(loaded.mapweather.band, band);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, size, -1);
+  map_draw(view, loaded, g, { size, cursor: -1, bump: 0 });
   return view;
 }
 
@@ -94,7 +94,8 @@ test('a place off the land is not shaded and nothing is read off the land; the f
   const plain = draw(g, MAP_SIZE_REACH);
   const stormy = draw(g, MAP_SIZE_REACH, { on: 1, x: -1, dir: 1, heading: 0 }); // columns -1 to 1
   for (const [x, y] of pixels_of(place_at(0, 2), none)) assert.equal(at(stormy, x, y), at(plain, x, y), 'column -1 is off the land');
-  for (const [x, y] of pixels_of({ ...place_at(1, 3), h: 30 }, none)) assert.equal(at(stormy, x, y), STORM[at(plain, x, y)], 'column 0');
+  const square = (x) => x === 117;                                               // the reach's square, cut at the land's edge, is over the dark
+  for (const [x, y] of pixels_of({ ...place_at(1, 3), h: 30 }, square)) assert.equal(at(stormy, x, y), STORM[at(plain, x, y)], 'column 0');
 });
 
 test('the two edges at a band x of 2.25 on the whole land: 1 px, dashed 3 on 3 off from the top of the land, cream on the dashes', () => {

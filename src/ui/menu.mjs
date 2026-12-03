@@ -1,7 +1,8 @@
-// The menu (the reference's menu). Over a place or the reach view it is a small box on the side away from the explorer: her page, the
-// Map, End expedition (dimmed where it does not work), the Probe, the Case and the Log; its other rows (Wait, Leave this place) are not
-// rows here. On the sealed screen it is the large centred box of the reference: Next expedition, Probe, Case, Riding (while no mibi is
-// home), Log, and New world under a dotted rule, which takes two ✓ (rules/new-world.mjs). The screen's own state (open, which row,
+// The menu (the reference's menu). Over a place or the reach view it is a small box on the side away from the explorer: her page, in a
+// place the Map, End expedition (dimmed where it does not work), on the reach view the Map after it, the Probe, the Case and the Log;
+// its other rows (Wait, Leave this place) are not rows here. On the sealed screen it is the large centred box of the reference: Next
+// expedition, Probe, Case, Riding (while no mibi is home), Log, and New world under a dotted rule, which takes two ✓
+// (rules/new-world.mjs). The screen's own state (open, which row,
 // whether New world is armed), the box painted on the cover (render/end.mjs) and the words on LVGL labels over it, set in the reference's
 // type; the small box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen
 // row. Only LVGL's own calls, from api.json.
@@ -9,7 +10,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, MENU_ROWS_MAX } from '../data/end.mjs';
-import { PHASE_PLACE } from '../data/expedition.mjs';
+import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_END, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP } from '../data/end-words.mjs';
@@ -54,8 +55,9 @@ export function menu_is_open() {
   return st.open;
 }
 
-// Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then the Map (in a place: the reach view and
-// the start map are maps already), End expedition (dimmed away from the start), the Probe, the Case and the Log. On the sealed screen:
+// Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then in a place the Map, End expedition
+// (dimmed away from the start), on the reach view the Map (it opens the whole land; the start map is the whole land already), the
+// Probe, the Case and the Log. On the sealed screen:
 // Next expedition, the Probe, the Case, Riding while the Station holds no mibi, the Log and New world.
 export function menu_open(game, sealed, her) {
   st.open = 1;
@@ -69,6 +71,7 @@ export function menu_open(game, sealed, her) {
   if (her >= 0) row_add(ROW_HER, 0);
   if (game.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
   row_add(ROW_END, end_can_send(game) ? 0 : 1);
+  if (game.phase === PHASE_MAP) row_add(ROW_MAP, 0);
   row_add(ROW_PROBE, 0);
   row_add(ROW_CASE, 0);
   row_add(ROW_LOG, 0);

@@ -1,21 +1,24 @@
 // The maps, drawn into the one VIEW_W x VIEW_H view picture of palette numbers (docs/map.md): the start map (the whole land, the cursor on
 // the places a first start offers), the reach view (the square of places the Probe reaches, set-out and menu) and the whole land (the
 // menu's Map after Call). The land itself is render/mapland.mjs's (seen over told over dark); this file chooses the window and lays the
-// rest in order: the storm's dark, the marks, the storm's edges, the cursor, and him (render/mapweather.mjs, render/mapmarks.mjs). Our own
-// blitter, no LVGL call. Whole numbers only.
+// rest in order: the storm's dark, the marks, the storm's edges, the reach's square, the cursor, and him (render/mapweather.mjs,
+// render/mapmarks.mjs). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAP_SIZE_WHOLE, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
 import { mapland_new, mapland_bind, mapland_dark_fill, mapland_draw } from './mapland.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
 import { mapweather_under, mapweather_over } from './mapweather.mjs';
+import { dash_line } from './mapdash.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
 const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
-const VIEW_RECT = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
+const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
+const VIEW_RECT ={ x: 0, y: 0, w: VIEW_W, h: VIEW_H };
 const land = mapland_new();
 const win = { level: 0, scale: 0, x: 0, y: 0, col: 0, row: 0, cols: 0, rows: 0 };   // the window being drawn
 
@@ -70,19 +73,21 @@ export function map_reach_has(game, cell) {
   return across <= game.range && down <= game.range ? 1 : 0;
 }
 
-// The window of the reach: the places the Probe reaches round the flag's place, centred in the view.
+// The window of the reach: the places the Probe reaches round the flag's place and the ring of land past them, centred in the view and cut
+// by it. The level is the reach's own side's, so a ring never makes the places smaller.
 function window_reach(game) {
   const range = game.range;
   const side = 2 * range + 1;
+  const shown = side + 2 * MAPREACH_RING;
   const flag = game.start_cell;
   win.level = map_reach_level(side);
   win.scale = MAPFILE_SCALE[win.level];
-  win.cols = side;
-  win.rows = side;
-  win.col = flag % MAPFILE_CELLS_W - range;
-  win.row = ((flag / MAPFILE_CELLS_W) | 0) - range;
-  win.x = (VIEW_W - side * MAPFILE_TILES_W * MAPFILE_SCALE[win.level]) >> 1;
-  win.y = (VIEW_H - side * MAPFILE_TILES_H * MAPFILE_SCALE[win.level]) >> 1;
+  win.cols = shown;
+  win.rows = shown;
+  win.col = flag % MAPFILE_CELLS_W - range - MAPREACH_RING;
+  win.row = ((flag / MAPFILE_CELLS_W) | 0) - range - MAPREACH_RING;
+  win.x = (VIEW_W - shown * MAPFILE_TILES_W * win.scale) >> 1;
+  win.y = (VIEW_H - shown * MAPFILE_TILES_H * win.scale) >> 1;
 }
 
 // The window of the whole land, centred across and scrolled to the place of realm cell `focus`.
@@ -110,15 +115,16 @@ function pawn_index(dir) {
   return 0;
 }
 
-// Him at the reach size: the pawn the reach view has drawn him as, in the middle of his place, inside orange corner marks.
-function pawn_draw(view, realm, game, art) {
+// Him at the reach size: the pawn the reach view has drawn him as, in the middle of his place, inside orange corner marks. `bump` is the
+// pixels the jitter of a refused step has moved him across (render/fx.mjs fx_bump_dx); the corner marks stay put.
+function pawn_draw(view, realm, game, art, bump) {
   const scale = MAPFILE_SCALE[win.level];
   const width = MAPFILE_TILES_W * scale;
   const height = MAPFILE_TILES_H * scale;
   const x = place_x(game.cell);
   const y = place_y(game.cell);
   const pawn = art.pawn[pawn_index(game.last_dir)];
-  const left = x + ((width - PAWN_SIZE) >> 1);
+  const left = x + ((width - PAWN_SIZE) >> 1) + bump;
   const top = y + ((height - PAWN_SIZE) >> 1);
   blit_raw(view, left, top, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.last_dir === DIR_RIGHT), null);
   brackets_draw(view, { x, y, w: width, h: height }, 9, realm.col_orange);
@@ -130,6 +136,25 @@ function square_draw(view, realm, game) {
   const y = place_y(game.cell) + ((MAPFILE_TILES_H - HIM_SIDE) >> 1);
   rect_fill(view, { x, y, w: HIM_SIDE, h: HIM_SIDE }, realm.col_orange);
   rect_fill(view, { x: x + 2, y: y + 2, w: HIM_SIDE - 4, h: HIM_SIDE - 4 }, realm.col_cream);
+}
+
+// The reach's square: the places within game.range of the flag's place, cut where the land ends, outlined one pixel wide and dashed on its
+// own outermost pixels (the rules' reach, rules/map.mjs map_in_range), in the window drawn. `size` says the dashes' length.
+function reach_dash_draw(view, realm, game, size) {
+  const width = MAPFILE_TILES_W * win.scale;
+  const height = MAPFILE_TILES_H * win.scale;
+  const flag = game.start_cell;
+  const col = flag % MAPFILE_CELLS_W;
+  const row = (flag / MAPFILE_CELLS_W) | 0;
+  const left = win.x + (Math.max(0, col - game.range) - win.col) * width;
+  const top = win.y + (Math.max(0, row - game.range) - win.row) * height;
+  const right = win.x + (Math.min(MAPFILE_CELLS_W - 1, col + game.range) + 1 - win.col) * width - 1;
+  const bottom = win.y + (Math.min(MAPFILE_CELLS_H - 1, row + game.range) + 1 - win.row) * height - 1;
+  const dash = size === MAP_SIZE_WHOLE ? DASH_WHOLE : DASH_REACH;
+  dash_line(view, { x: left, y: top, len: right - left + 1, vertical: 0 }, dash, realm.col_cream);
+  dash_line(view, { x: left, y: bottom, len: right - left + 1, vertical: 0 }, dash, realm.col_cream);
+  dash_line(view, { x: left, y: top, len: bottom - top + 1, vertical: 1 }, dash, realm.col_cream);
+  dash_line(view, { x: right, y: top, len: bottom - top + 1, vertical: 1 }, dash, realm.col_cream);
 }
 
 // The cursor on the place of realm cell `cell` in the window drawn: an orange frame round the place and amber corner marks outside it. One
@@ -157,19 +182,21 @@ function start_draw(view, loaded, game) {
   cursor_draw(view, realm, game.cursor);
 }
 
-// Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `size` says
-// (data/map.mjs). loaded: the page's files (realm, walk art, tile set, map file, map art). cursor: the realm cell of the menu's map's
-// cursor, -1 for none (the reach view at a set-out has none); the whole land scrolls to keep it in view.
-export function map_draw(view, loaded, game, size, cursor) {
+// Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `ask` says. loaded: the
+// page's files (realm, walk art, tile set, map file, map art). ask, what the screen asks of the draw: size (MAP_SIZE_REACH or
+// MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
+// the whole land scrolls to keep it in view; bump: the pixels the reach view's jitter has moved the pawn across, 0 when it is still.
+export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
   if (game.phase === PHASE_START) { start_draw(view, loaded, game); return; }
-  if (size === MAP_SIZE_WHOLE) window_whole(cursor >= 0 ? cursor : game.cell); else window_reach(game);
+  if (ask.size === MAP_SIZE_WHOLE) window_whole(ask.cursor >= 0 ? ask.cursor : game.cell); else window_reach(game);
   mapland_draw(view, game, land, win);
   mapweather_under(view, loaded, game, win);
-  mapmarks_draw(view, loaded, game, win, size);
+  mapmarks_draw(view, loaded, game, win, ask.size);
   mapweather_over(view, loaded, win);
-  if (cursor >= 0) cursor_draw(view, realm, cursor);
-  if (size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art);
+  reach_dash_draw(view, realm, game, ask.size);
+  if (ask.cursor >= 0) cursor_draw(view, realm, ask.cursor);
+  if (ask.size === MAP_SIZE_WHOLE) square_draw(view, realm, game); else pawn_draw(view, realm, game, loaded.art, ask.bump);
 }

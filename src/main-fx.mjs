@@ -1,7 +1,10 @@
 // What main hands to the effects and the sounds, kept out of main.mjs: after a press its events go through the event-to-effect table (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard
 // (sound/sound.mjs); no rule calls either. The record of the effects lives here, the page's clock comes from main.
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
-import { fx_new, fx_events, fx_expire, fx_live, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep } from './render/fx.mjs';
+import {
+  fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep,
+} from './render/fx.mjs';
+import { PHASE_MAP } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
@@ -28,7 +31,7 @@ import { platform_element } from './platform/browser.mjs';
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
 
 export const fxs = {
-  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
+  lock_until: 0, fx: fx_new(), snd: sound_new(), motion: 1, was_live: 0, beat: 0, bump: 0, tally_on: 0, shown: new Int16Array(TALLY_N),
 };
 
 const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
@@ -122,6 +125,20 @@ function beat_key(g, now, motion) {
   return wild_beat(g, now, motion) * 4 + strike_outline_beat(g.strike, g.cell, now, motion);
 }
 
+// The pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs fx_bump_dx), asked for each draw of the map.
+export function fx_map_bump(now) {
+  return fx_bump_dx(fxs.fx, now);
+}
+
+// 1 when the reach view's jitter has turned a step or ended since the last frame, else 0: the key is the pawn's x as the bump has it, so
+// the page draws again then and never otherwise. With less motion asked for no bump is made and the key stays 0.
+function bump_turned(game, now) {
+  const key = game.phase === PHASE_MAP ? fx_bump_dx(fxs.fx, now) : 0;
+  const turned = key !== fxs.bump ? 1 : 0;
+  fxs.bump = key;
+  return turned;
+}
+
 // Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
 export function fx_frame(g, now, motion, world) {
   const fx = fxs.fx;
@@ -129,7 +146,7 @@ export function fx_frame(g, now, motion, world) {
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
   let want = counters_busy(g.hold.mat, fx.pop_at, now);
-  want = Math.max(want, plate);
+  want = Math.max(want, plate, bump_turned(g, now));
   if (world === 1) {
     const beat = beat_key(g, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;

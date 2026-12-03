@@ -1,15 +1,18 @@
-// The map screen opened from the field's menu: its own state (open, which size, where the cursor is) and its bottom line. The picture is
+// The map screen opened from the field's menu (in a place at the reach, on the reach view at the whole land): its own state (open, which
+// size, where the cursor is) and its bottom line. The picture is
 // render/map.mjs's, drawn into the view; nothing here changes the game, spends light or is saved.
 // The pad moves the cursor one place; Call changes between the reach and the whole land; back closes the map back to the field.
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
 import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
+import { PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_CLOSE, WORD_MAP_CALL_WHOLE, WORD_MAP_CALL_CLOSER } from '../data/map-words.mjs';
 import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set } from './screen.mjs';
 
 // open, the size shown, and the cursor: the realm cell of the place the pad has chosen (it is no part of the game and not saved)
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1 };
+const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0 };
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
 PAD[ACT_UP] = [0, -1];
 PAD[ACT_DOWN] = [0, 1];
@@ -20,7 +23,7 @@ export function map_is_open() {
   return st.open;
 }
 
-// The size the map is shown at: it opens at the reach, and the reach view before a place is the reach.
+// The size the map is shown at: the one chosen while it is open, else the reach (what the reach view shows).
 export function map_size() {
   return st.open === 1 ? st.size : MAP_SIZE_REACH;
 }
@@ -30,10 +33,19 @@ export function map_cursor() {
   return st.open === 1 ? st.cursor : -1;
 }
 
-// Opens the map at the reach with the cursor on his place.
+// What the screen asks of the map's draw (render/map.mjs map_draw), one record filled for each draw. bump: the pixels the pawn's jitter has
+// moved him across, from the effects (main-fx.mjs).
+export function map_ask(bump) {
+  ask.size = map_size();
+  ask.cursor = map_cursor();
+  ask.bump = bump;
+  return ask;
+}
+
+// Opens the map with the cursor on his place: at the reach from a place, at the whole land from the reach view (the reach already).
 export function map_open(game) {
   st.open = 1;
-  st.size = MAP_SIZE_REACH;
+  st.size = game.phase === PHASE_MAP ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   st.cursor = game.cell;
 }
 

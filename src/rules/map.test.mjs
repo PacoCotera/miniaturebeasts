@@ -13,8 +13,8 @@ import { level_make } from '../store/level.mjs';
 import { json, start_world, start_game } from '../../parity/start.mjs';
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_MAP } from '../data/expedition.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { EV_MAP_STEP, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_LINE, WHY_BLOCKED } from '../data/walk.mjs';
+import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 const REPLAY = new URL('../../parity/replays/expedition-s1-c196-map.json', import.meta.url).pathname;
 const KEY_DIR = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -193,7 +193,15 @@ test('a cursor on a cell that is no start place (index -1, never made by the gam
   assert.equal(g.cursor, 101);
 });
 
-test('a step toward the map\'s edge costs nothing, says nothing and changes nothing but the press count and the facing', () => {
+// The one event a refused step made: EV_REFUSED with its reason and the direction, and no other.
+function refused_once(g, why, dir) {
+  assert.equal(g.ev_count, 1);
+  assert.equal(g.ev_kind[0], EV_REFUSED);
+  assert.equal(g.ev_a[0], why);
+  assert.equal(g.ev_b[0], dir);
+}
+
+test('a step toward the map\'s edge costs nothing, says nothing, changes only the press count and facing, and is refused', () => {
   const w = world_new(realm_made());
   world_add(w, 0, open_place(12, 10));
   const g = game_new();
@@ -207,9 +215,10 @@ test('a step toward the map\'s edge costs nothing, says nothing and changes noth
   assert.equal(g.presses, presses + 1);
   assert.equal(g.facing, DIR_UP);
   assert.equal(g.msg_kind, 0);
-  assert.equal(g.ev_kind[0], 0);
+  refused_once(g, WHY_BLOCKED, DIR_UP);
   map_step(g, w, DIR_LEFT);
   assert.equal(g.cell, 0);
+  refused_once(g, WHY_BLOCKED, DIR_LEFT);
 });
 
 test('a step past the Probe\'s range says the range line, costs nothing and lifts nothing', () => {
@@ -226,6 +235,7 @@ test('a step past the Probe\'s range says the range line, costs nothing and lift
   map_step(g, w, DIR_RIGHT);
   assert.equal(g.cell, 102);
   assert.equal(g.msg_kind, MSG_RANGE);
+  refused_once(g, WHY_LINE, DIR_RIGHT);
   assert.equal(g.spent, spent);
   assert.equal(cells_of(g.rev).length, lifted);
 });
@@ -241,6 +251,7 @@ test('a step onto land the game does not hold lifts that cell and says it is not
   map_step(g, w, DIR_DOWN);
   assert.equal(g.cell, 100);
   assert.equal(g.msg_kind, MSG_NOT_ABOARD);
+  refused_once(g, WHY_BLOCKED, DIR_DOWN);
   assert.equal(g.rev[100 + MAP_W], 1);
   assert.equal(g.spent, spent);
   assert.equal(g.been[100 + MAP_W], 0);
@@ -260,6 +271,7 @@ test('a step across a side that does not open says the cross-steep line, lifts t
   map_step(g, w, DIR_RIGHT);
   assert.equal(g.cell, 100);
   assert.equal(g.msg_kind, MSG_CROSS_STEEP);
+  refused_once(g, WHY_LINE, DIR_RIGHT);
   assert.equal(g.spent, spent);
   assert.equal(g.rev[101], 1);
 });
@@ -275,5 +287,6 @@ test('every step clears the last press\'s events and words first', () => {
   map_step(g, w, DIR_RIGHT);                                  // goes: the words are gone
   assert.equal(g.msg_kind, 0);
   assert.equal(g.cell, 101);
+  assert.equal(g.ev_count, 1, 'a step that goes makes no refused event');
   assert.equal(g.ev_kind[0], EV_MAP_STEP);
 });
