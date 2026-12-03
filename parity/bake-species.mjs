@@ -41,6 +41,9 @@ const rows = SPECIES.map((s, sp) => {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
     flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0),
     pace: routine ? routine.pace : 0,
+    creep: s.notice[0],
+    walk: s.notice[1],
+    flee: s.flee,
     wander: share_below(s.wander),
     shed: share_below(s.shedP),
     settle,
@@ -80,6 +83,11 @@ const table = [
   'export const SP_SETTLE = Uint8Array.from(' + list('settle') + ');',
   '// Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.',
   'export const SP_PACE = Uint8Array.from(' + list('pace') + ');',
+  '// Tiles at which the kind notices his creeping step and his walking step (SPECIES[sp].notice).',
+  'export const SP_NOTICE_CREEP = Uint8Array.from(' + list('creep') + ');',
+  'export const SP_NOTICE_WALK = Uint8Array.from(' + list('walk') + ');',
+  '// Tiles of flight before it stops (SPECIES[sp].flee); a run covers one more.',
+  'export const SP_FLEE = Uint8Array.from(' + list('flee') + ');',
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
   '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
@@ -108,7 +116,7 @@ if (!check) {
 }
 
 // --check: parse each file's arrays back and name the first row and column that differ
-const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE', creep: 'SP_NOTICE_CREEP', walk: 'SP_NOTICE_WALK', flee: 'SP_FLEE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
 const on_disk = (path) => readFileSync(here(path), 'utf8');
 const numbers = (text, name) => {
   const m = text.match(new RegExp('export const ' + name + ' = Uint(?:8|32)Array\\.from\\(\\[([^\\]]*)\\]'));

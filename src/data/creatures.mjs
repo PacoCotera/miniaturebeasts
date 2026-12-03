@@ -135,6 +135,22 @@ export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 's
 // states of kinds not built yet (shake, glow, full, curl) join this table when their kind is.
 export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
 
+// How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
+export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call
+export const BOLD_NOTICE = 60;        // above it its walking notice range is one tile less
+export const NOTICE_FOG = 2;          // tiles less of walking notice range in fog
+export const ALERT_T = 2;             // actions a "!" lasts before the creature hides or flees
+export const APPROACH_T = 3;          // actions a creature comes toward him (a Call): 2 for one drawn by the fruit in his hand
+export const APPROACH_FRUIT_T = 2;
+export const APPROACH_STOP = 2;       // it stops coming at this many tiles
+export const WATCH_T = 3;             // quiet actions it watches after a flight before it is idle again
+export const STRIKE_STARTLE = 3;      // a strike within this many tiles startles a creature
+export const FLEE_PACE = 2;           // tiles of flight in one action, at most
+// An idle creature in his sight takes one small step in about one action in three (the reference's stirStep), the share as the first draw
+// that fails it, ceil(1/3 * 2^32); it holds still within this many tiles beyond the carry of his step.
+export const STIR_BELOW = 1431655766;
+export const STIR_OUTSIDE = 3;
+
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
 // rows table (CREATURE_ROW_N numbers a kind), the frames (Loika idle and step, Tuikis idle and step, Untuva idle), the minis (one a kind),
 // the tables the page draws them through at dusk and at night, the colours the walk palette lacked (the palette numbers they go at, and the

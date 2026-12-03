@@ -23,6 +23,11 @@ export const SETTLE_FOG = 3;
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
 // Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
 export const SP_PACE = Uint8Array.from([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+// Tiles at which the kind notices his creeping step and his walking step (SPECIES[sp].notice).
+export const SP_NOTICE_CREEP = Uint8Array.from([2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 1]);
+export const SP_NOTICE_WALK = Uint8Array.from([5, 4, 3, 5, 5, 4, 4, 3, 4, 4, 4, 6, 4, 4, 4, 4, 3, 4, 4, 4]);
+// Tiles of flight before it stops (SPECIES[sp].flee); a run covers one more.
+export const SP_FLEE = Uint8Array.from([2, 2, 1, 2, 3, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 1]);
 // The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).
 export const SP_WANDER_BELOW = Uint32Array.from([
   1717986919, 1717986919, 1073741824, 1073741824, 2362232013,
