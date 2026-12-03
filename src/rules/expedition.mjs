@@ -19,7 +19,8 @@ import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
-import { weather_set_out } from './weather.mjs';
+import { weather_set_out, weather_start_gap } from './weather.mjs';
+import { GAP_NONE } from '../data/weather.mjs';
 import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
@@ -203,6 +204,7 @@ export function expedition_status(out, g, w) {
   out.phase = g.phase;
   out.cell = g.phase === PHASE_START ? g.cursor : g.cell;
   out.dark = g.phase === PHASE_MAP ? g.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
+  out.storm = g.phase === PHASE_START ? weather_start_gap(g, w.realm.start_cell[0], g.cursor) : GAP_NONE;
   if (g.phase === PHASE_PLACE) {
     status_fill(out, g, w.lv[g.slot], w);
     out.phase = g.phase;

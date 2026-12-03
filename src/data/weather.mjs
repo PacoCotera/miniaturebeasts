@@ -15,6 +15,11 @@ export const BAND_GONE_WEST = -1;           // east edge before this: gone
 export const DIR_EAST = 1;
 export const DIR_WEST = -1;
 
+// What the start map says of the storm at a cell (rules/weather.mjs weather_start_gap): a number of actions from 1 up, or one of these.
+export const GAP_NONE = -3;                 // no storm to speak of
+export const GAP_IN = -2;                   // the cell is under the band
+export const GAP_BEHIND = -1;               // the band has passed the cell
+
 // Rain, the peak, the lull and the level at his column.
 export const RAIN_OFF = 1.5;                // rain while the column's centre is nearer than this to the band's centre
 export const PEAK_OFF = 0.65;               // the peak: nearer than this

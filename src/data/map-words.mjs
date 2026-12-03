@@ -4,3 +4,8 @@ export const WORD_MAP_ROW = 'Map';                    // the field menu's row
 export const WORD_MAP_CLOSE = 'Leave';                // what back does on the map (the bottom line)
 export const WORD_MAP_CALL_WHOLE = 'Call · whole land';
 export const WORD_MAP_CALL_CLOSER = 'Call · your reach';
+
+// The start map's storm words for the cell under the cursor (the reference's START_TEXT), copied as the reference says them.
+export const WORD_STORM_IN = 'in the storm';
+export const WORD_STORM_BEHIND = 'storm moving away';
+export const WORD_STORM_ACTIONS = ['storm here in ', ' action', ' actions'];   // before the number, after it for one, after it for more

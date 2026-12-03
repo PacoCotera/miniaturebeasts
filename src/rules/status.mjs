@@ -22,6 +22,7 @@ import { day_level } from './day.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
+import { GAP_NONE } from '../data/weather.mjs';
 import { day_part } from '../state/night.mjs';
 
 const scan = left_new();
@@ -64,6 +65,8 @@ export function status_new() {
     wild: -1,                                  // the named one while her kind is unidentified, else -1: "a wild Loika" (spName :1090)
     // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
     wx: conditions_new(),
+    // the start map's storm words for the cell under the cursor (rules/weather.mjs weather_start_gap), GAP_NONE on every other screen
+    storm: GAP_NONE,
     // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     her: -1,
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)

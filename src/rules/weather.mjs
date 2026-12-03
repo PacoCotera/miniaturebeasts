@@ -5,7 +5,7 @@
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import {
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_FROM_WEST, BAND_LEAD, BAND_LEAD_EAST, BAND_FIRST_LATE, BAND_GONE_EAST, BAND_GONE_WEST, DIR_EAST,
-  DIR_WEST,
+  DIR_WEST, GAP_IN, GAP_BEHIND,
   FLASH_MARK, FLASH_LIT, BANK_SHARE, BANK_X_FROM, BANK_X_N, BANK_Y_FROM, BANK_Y_N, BANK_DRIFT, BANK_AT_FROM, BANK_AT_N, BANK_X_MAX,
   BANK_Y_MAX, BANK_EDGE,
   WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
@@ -21,12 +21,39 @@ import { dice_draw_isi, dice_draw_isii, dice_stream_new, dice_stream_below, dice
 // Lays the band for an anchor cell (the reference's stormFor): three columns upwind of the anchor's column, width 3, clock 0. The first
 // expedition's starts two columns further off.
 export function weather_band_lay(g, anchor) {
+  weather_band_set(g.weather, band_west_edge(anchor, g.exp_n), band_dir(anchor), 0);
+}
+
+// The way a band laid for an anchor moves: from the west when the anchor's column is in the east half.
+function band_dir(anchor) {
+  return anchor % MAP_W >= BAND_FROM_WEST ? DIR_EAST : DIR_WEST;
+}
+
+// The west edge, in columns, of the band laid for an anchor on expedition `n`.
+function band_west_edge(anchor, n) {
   const col = anchor % MAP_W;
-  const from_west = col >= BAND_FROM_WEST;
-  const dir = from_west ? DIR_EAST : DIR_WEST;
-  let x = from_west ? col - BAND_LEAD - BAND_W : col + BAND_LEAD_EAST;
-  if (g.exp_n === 1) x -= BAND_FIRST_LATE * dir;
-  weather_band_set(g.weather, x, dir, 0);
+  const dir = band_dir(anchor);
+  const x = dir === DIR_EAST ? col - BAND_LEAD - BAND_W : col + BAND_LEAD_EAST;
+  return n === 1 ? x - BAND_FIRST_LATE * dir : x;
+}
+
+// The cell the band is laid from: the one the last expedition ended on, else the first start place (`first`).
+function band_anchor(g, first) {
+  return g.weather.anchor >= 0 ? g.weather.anchor : first;
+}
+
+// What the start map says of the storm for the cell under the cursor (the reference's stormGap): the band as set-out would lay it, read
+// before it is laid. GAP_IN: the cell is under the band; GAP_BEHIND: the band has passed it; else the actions the band's leading edge
+// takes to reach it, at least 1.
+export function weather_start_gap(g, first, cell) {
+  const anchor = band_anchor(g, first);
+  const col = cell % MAP_W;
+  const x = band_west_edge(anchor, g.exp_n);
+  const east = band_dir(anchor) === DIR_EAST;
+  if (col >= x && col < x + BAND_W) return GAP_IN;
+  if (east ? col < x : col >= x + BAND_W) return GAP_BEHIND;
+  const gap = east ? col - (x + BAND_W) : x - (col + 1);
+  return Math.max(1, Math.ceil(gap / BAND_SPEED));
 }
 
 // The bank's draws, in the reference's order, from the stream of the expedition's own number: on with a share of BANK_SHARE; then x, y, the
@@ -45,7 +72,7 @@ function bank_lay(g, seed) {
 // Set-out: the weather of a new expedition. The anchor is the cell the last expedition ended on, else the first start place (`first`).
 export function weather_set_out(g, seed, first) {
   weather_clear(g.weather);
-  weather_band_lay(g, g.weather.anchor >= 0 ? g.weather.anchor : first);
+  weather_band_lay(g, band_anchor(g, first));
   bank_lay(g, seed);
 }
 

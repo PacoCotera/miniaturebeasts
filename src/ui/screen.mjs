@@ -11,8 +11,8 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { HUD_TOP, HUD_CORNER_X, HUD_CORNER_Y } from '../data/hud.mjs';
-import { PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { BACK_LEAVE, BACK_END, BACK_MENU } from '../data/back-words.mjs';
+import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { BACK_LEAVE, BACK_END, BACK_MENU, BACK_START } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
 import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
 import { MID } from './text.mjs';
@@ -128,9 +128,10 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.screen_load(ui.screen);
 }
 
-// The back part of the line: the way out of the place; on the map End expedition where it can be sent from, else the menu.
+// The back part of the line: the way out of the place; "back" on the start map; on the map End expedition where it can be sent from, else the menu.
 function back_words(st) {
   if (st.phase === PHASE_PLACE) return BACK_LEAVE;
+  if (st.phase === PHASE_START) return BACK_START;
   return st.send ? BACK_END : BACK_MENU;
 }
 

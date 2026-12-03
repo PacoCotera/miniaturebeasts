@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell } from '../state/game.mjs';
-import { weather_set_out, weather_act, weather_band_lay } from './weather.mjs';
+import { weather_set_out, weather_act, weather_band_lay, weather_start_gap } from './weather.mjs';
+import { GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
 import { day_spend } from './day.mjs';
 import { weather_covers } from '../state/weather.mjs';
@@ -105,4 +106,20 @@ test('day_spend counts the action once and moves the weather', () => {
   assert.equal(g.acts, 2);
   assert.equal(g.weather.band_t, 2);
   assert.equal(weather_covers(g.weather, 5), true);
+});
+
+test('the start map says how far the storm is from the cell: the reference stormGap, first place 196 on the first expedition', () => {
+  const g = game_new();
+  g.exp_n = 1;
+  const first = 12 * 16 + 4;               // the reference's first place on seed 1: column 4, so the band comes from the east, west edge at 10
+  assert.equal(weather_start_gap(g, first, first), 20);    // 10 - 5 = 5 columns to go at a quarter column an action
+  assert.equal(weather_start_gap(g, first, first + 1), 16);
+  assert.equal(weather_start_gap(g, first, 12 * 16 + 10), GAP_IN);
+  assert.equal(weather_start_gap(g, first, 12 * 16 + 13), GAP_BEHIND);
+  g.exp_n = 2;                             // from the second expedition the band stands two columns nearer
+  assert.equal(weather_start_gap(g, first, first), 12);
+  g.weather.anchor = 5 * 16 + 10;          // an anchor wins over the first place: column 10, the band comes from the west over columns 4 to 6
+  assert.equal(weather_start_gap(g, first, 5 * 16 + 5), GAP_IN);
+  assert.equal(weather_start_gap(g, first, 5 * 16 + 3), GAP_BEHIND);
+  assert.equal(weather_start_gap(g, first, 5 * 16 + 10), 12);
 });
