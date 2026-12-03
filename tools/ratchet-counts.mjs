@@ -1,6 +1,7 @@
 // The one ratchet over counts a replay column keeps (tools/check-creatures.mjs, tools/check-teach.mjs): a baseline file holds, for each replay, how many presses differ in the column. The check fails when a
 // replay's count rises above its baseline or has none; at the baseline it passes; below it, it says so and the job that made it better lowers the baseline in its own commit.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { require_rebased } from './rebased-tree.mjs';
 
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -12,6 +13,7 @@ export function ratchet(name, baseline_file, what, counts) {
   const worse = Object.keys(counts).filter((k) => !(k in baseline) || counts[k] > baseline[k]);
   const better = Object.keys(counts).filter((k) => k in baseline && counts[k] < baseline[k]);
   if (process.argv[2] === '--write') {
+    require_rebased(baseline_file);
     if (worse.length > 0 && Object.keys(baseline).length > 0) { console.log(name + ': refusing to write a baseline above the old one: ' + worse.join(' ')); process.exit(1); }
     writeFileSync(baseline_file, JSON.stringify(counts, null, 1) + '\n');
     console.log(name + ': baseline written, ' + sum(counts) + ' differing presses');

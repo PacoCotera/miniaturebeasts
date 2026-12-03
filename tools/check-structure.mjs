@@ -14,6 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { SRC_ROOT, source_files, parse_text, units_of } from './src-parse.mjs';
 import { imports_of } from './check-imports.mjs';
 import { dup_count } from './dup-count.mjs';
+import { require_rebased } from './rebased-tree.mjs';
 import { score_of, one, LINE as LINE_SIG } from './check-maint.mjs';
 
 const FAN_MAX = 50;
@@ -128,6 +129,7 @@ function main() {
   const floor = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
 
   if (write) {
+    require_rebased(floor_file);
     const rose = floor ? loosened(held, floor) : [];
     if (rose.length > 0) {
       console.log('REFUSED: the floor never loosens; say why in the report and the lead decides:');

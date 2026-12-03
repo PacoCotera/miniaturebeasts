@@ -10,6 +10,7 @@
 // usage: node tools/check-sizes.mjs [folder under src] [--all] [--write-floor]     --all: every offender; exit code 1 when the ratchet fails
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { params_over } from './check-sizes-params.mjs';
+import { require_rebased } from './rebased-tree.mjs';
 import { one_letter_names } from './check-sizes-names.mjs';
 
 const PARAMS_MAX = 5;
@@ -98,6 +99,7 @@ const names_used = [...held.names.used].sort((a, b) => b[1] - a[1] || (a[0] < b[
 
 if (args.includes('--write-floor')) {
   if (only !== '') { console.log('--write-floor reads all of src/, not a folder'); process.exit(1); }
+  require_rebased(floor_file);
   const next = { long_lines: held.long_lines, params_over_5: params_total, one_letter_names: names_total };
   for (const [k] of LISTS) next[k] = { count: held[k].size, offenders: [...held[k].keys()].sort() };
   if (floor) {

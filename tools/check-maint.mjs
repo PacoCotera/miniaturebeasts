@@ -14,6 +14,7 @@
 // usage: node tools/check-maint.mjs [--all] [--write-floor]     exit code 1 when the ratchet fails
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { require_rebased } from './rebased-tree.mjs';
 import { SRC_ROOT, source_files, parse_file, units_of, is_function, child_nodes } from './src-parse.mjs';
 
 const LENGTH_MAX = 30;
@@ -189,6 +190,7 @@ function main() {
   const floor = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
 
   if (args.includes('--write-floor')) {
+    require_rebased(floor_file);
     if (floor) {
       const rose = loosened(held, floor);
       if (rose.length > 0) {

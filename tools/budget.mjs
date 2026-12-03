@@ -47,6 +47,7 @@ import { VIEW_W, VIEW_H } from '../src/data/walk.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { FIELD_CACHE_MAX } from '../src/data/creatures.mjs';
 import { scan } from './budget-scan.mjs';
+import { require_rebased } from './rebased-tree.mjs';
 
 // The ESP32-P4's budget (docs/ram-plan.md "The budget", rewrite-architect-6): the game's line in internal memory, and the PSRAM of the boards shortlisted.
 const INTERNAL = 256 * 1024;
@@ -208,6 +209,7 @@ const now = { total, rows: {} };
 for (const r of all_rows.slice(0, 12)) now.rows[r.name] = r.bytes;
 now.internal = internal;   // after the rows, so a raise of the total and a change here do not meet on one line of the file
 if (args.includes('--write-floor')) {
+  require_rebased(floor_file);
   const old = existsSync(floor_file) ? JSON.parse(readFileSync(floor_file, 'utf8')) : null;
   const grew = [];
   if (old) {
