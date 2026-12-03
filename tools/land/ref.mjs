@@ -35,6 +35,8 @@ const DEFAULT_SEEDS = {
   'levels-1': [1, 15],
   decor: [1, 9],
   region: [1, 24, 31, 61, 68],
+  // None of the seven died in levels-2, and one seed of it costs about 7 minutes (measured on 3 seeds: cache 122 s, stages 653 s, the per-seed part about 370 s): the other 47 are the weekly run.
+  'levels-2': [1],
 };
 export function seeds_of(all, module) {
   return all ? SET_SEEDS.slice() : (DEFAULT_SEEDS[module] || OTHER_SEEDS).slice();

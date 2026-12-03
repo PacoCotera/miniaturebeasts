@@ -1,7 +1,7 @@
 // The levels checker, second half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-2): gen7/levels.mjs lines 721-1374 beside
 // src/land/levels-window*, -sites*, -banks*, -cell and -probe, every number by its bits.
 //   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--shard i/n] [--part stages|cells|cache]
-// 3 seeds by default, the 48 with --all. --cells N checks every Nth cell of a seed (1: every cell; default 20 for 3 seeds, else 3);
+// 1 seed by default (tools/land/ref.mjs), the 48 with --all. --cells N checks every Nth cell of a seed (1: every cell; default 20 for 3 seeds, else 3);
 // --full K checks every cell of the first K seeds with --all (default 6); --probe N takes one edge in N for the probes (default 1).
 // The reference tree is LAND_REF: the private copy made by
 //   bash parity/ref-unpack.sh /tmp/<id>/refx-land && node tools/land/check-levels-2-ref.mjs /tmp/<id>/refx-land
@@ -45,7 +45,7 @@ async function main() {
   const every = option(args, '--probe', 1);
   const ref = await open_ref();
   const stats = { cells: 0, tiles: 0, wayups: 0, standing: 0, regions: 0, banks: 0, edges: 0 };
-  const seeds = seeds_of(all);
+  const seeds = seeds_of(all, 'levels-2');
   const t0 = Date.now();
   const ran = [];
   let code = 0;
