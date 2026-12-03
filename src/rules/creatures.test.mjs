@@ -9,13 +9,20 @@ import { sites_walkable } from './sites.mjs';
 import { stand_loika_out as creatures_stand_at } from './stand.mjs';
 import { creatures_enter, creatures_arrive, creatures_tick, creatures_rt_part } from './creatures.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed, game_light_spend, game_set_cell, game_here } from '../state/game.mjs';
+import { press_action } from './press.mjs';
+import {
+  game_new, game_set_pos, game_cr_add, game_cr_haunts, game_cr_token, game_cr_token_hs, game_cr_listed, game_light_spend, game_set_cell,
+  game_here, game_set_gait,
+} from '../state/game.mjs';
+import { night_met_add } from '../state/night.mjs';
 import { baked_place_load, baked_walk_load, BAKED_OK } from '../store/baked.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, WHY_BLOCKED } from '../data/walk.mjs';
-import { MSG_NONE, MSG_BLOCK_LOIKA } from '../data/codes.mjs';
+import { MSG_NONE, MSG_BLOCK_LOIKA, ACT_LEFT, ACT_RIGHT, ACT_CALL } from '../data/codes.mjs';
+import { GAIT_WALK, EASE_GRAZE, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
+import { HAB_NONE, HAB_SLEEP, DAY_LOST } from '../data/habit.mjs';
 import {
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK,
   RT_DUSK2, RT_NIGHT, SITE_REED, ST_APPROACH, ST_ALERT,
@@ -228,4 +235,62 @@ test('a place an old save lists takes up the haunts the save gave her (the tiles
   assert.deepEqual([0, 1, 2, 3].map((s) => at(0, s)), tiles);
   assert.deepEqual([0, 1, 2, 3].map((s) => at(1, s)), [-1, -1, -1, 5 * TILE_KEY + 3]);
   assert.ok(Array.from(p.cr_hs.slice(0, 2 * SLOT_N)).every((v) => v >= NO_SITE), 'the saved tiles are made sites');
+});
+
+// A made-up open place for presses, with one Loika (id 8, wary 50, drive 60) at (5, 5), the explorer at (px, 5) walking, the clock at
+// `spent`. `bed`: her four haunts are the one site at (5, 5), so her bed is where she stands; else she has no haunt at all.
+function press_scene(px, spent, bed) {
+  const w = 20;
+  const h = 16;
+  const plain = () => new Uint8Array(w * h);
+  const grid = { w, h, tiles: plain(), rimSteps: plain(), reach: plain().fill(1), steep: plain(), press: plain(), feats: [] };
+  const lv = level_make(grid, Uint8Array.from([0, 1]));
+  lv.veilable.fill(1);
+  lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: plain(), scratch: new Int16Array(w * h),
+    loika_n: 0, loika_id: new Int16Array(12),
+  };
+  lv.cw.sites.n = 1;
+  lv.cw.sites.k[0] = SITE_REED;
+  lv.cw.sites.x[0] = 5;
+  lv.cw.sites.y[0] = 5;
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, px, 5);
+  game_set_gait(g, GAIT_WALK);
+  game_light_spend(g, spent);
+  const i = game_cr_add(g, 8, 5, 5, 50, 60, 0);
+  for (let s = 0; s < SLOT_N; s++) game_cr_haunts(g, i, s, bed ? 0 : NO_SITE);
+  night_met_add(g.night, 8, 1);
+  return { g, lv, i };
+}
+
+test('played: a Loika bolted at dusk stays gone through the night and is at ease again once the day has turned', () => {
+  const s = press_scene(7, 500, false);
+  const pl = game_here(s.g);
+  press_action(s.g, s.lv, ACT_RIGHT);   // a walking step to 8: she hears it
+  assert.equal(pl.cr_ease[s.i], EASE_WATCH);
+  press_action(s.g, s.lv, ACT_LEFT);    // and the next
+  assert.equal(pl.cr_ease[s.i], EASE_GONE);
+  const day = s.g.days;
+  while (s.g.days === day) {
+    assert.equal(pl.cr_gone[s.i], 1, 'still bolted at light ' + s.g.spent);
+    press_action(s.g, s.lv, ACT_CALL);
+  }
+  press_action(s.g, s.lv, ACT_CALL);
+  assert.deepEqual([pl.cr_gone[s.i], pl.cr_ease[s.i]], [0, EASE_GRAZE], 'dawn: at ease at her routine');
+});
+
+test('played: a step she hears while her sleep habit plays ends it, and the day\'s record says lost', () => {
+  const s = press_scene(9, 500, true);
+  const pl = game_here(s.g);
+  press_action(s.g, s.lv, ACT_CALL);   // the first action of the dusk makes her routine's target
+  press_action(s.g, s.lv, ACT_CALL);
+  assert.equal(pl.cr_hab[s.i], HAB_SLEEP, 'at her bed at dusk she starts it');
+  press_action(s.g, s.lv, ACT_CALL);
+  assert.equal(pl.cr_hab[s.i], HAB_SLEEP);
+  press_action(s.g, s.lv, ACT_LEFT);   // a walking step to 8, 3 tiles off
+  assert.equal(pl.cr_ease[s.i], EASE_WATCH);
+  assert.equal(pl.cr_hab[s.i], HAB_NONE);
+  assert.equal(s.g.night.sleep[8], DAY_LOST);
 });
