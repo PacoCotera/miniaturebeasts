@@ -18,13 +18,14 @@ import { pieces_warm, pieces_tufts, pieces_gather } from './convert_pieces.mjs';
 import { ID_MAX, MET_MAX } from '../data/night.mjs';
 import { conv_day_hab, conv_habits } from './convert_day.mjs';
 import { conv_dock } from './convert_dock.mjs';
+import { conv_pages } from './convert_pages.mjs';
 
 const U32 = 4294967295;
 const I32_MIN = -2147483648;
 const I32_MAX = 2147483647;
 const BIG = Number.MAX_SAFE_INTEGER;
 const TAKEN_TOP = ['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead',
-  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen', 'retSeen', 'carryRefused'];
+  'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'named', 'metIds', 'bay', 'trips', 'hold', 'habits', 'dockSeen', 'retSeen', 'carryRefused', 'book', 'pages', 'seenAt'];
 
 // The realm's own numbers.
 function conv_realm(sc, rec, s) {
@@ -251,6 +252,7 @@ export function save_convert(old, now) {
   conv_realm(sc, rec, s);
   conv_lists(sc, rec, s);
   conv_named(sc, rec, s);
+  conv_pages(sc, rec, s);
   conv_habits(sc, rec, s.habits);
   conv_mibis(sc, rec, s);
   conv_dock(sc, rec, s);

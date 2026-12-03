@@ -66,14 +66,14 @@ test('a cell off the map in entered or lastEntered is refused', () => {
   assert.equal(conv(b).err, SAVE_ERR_FIELD);
 });
 
-test('the rows of what is not carried: lastTrail is on purpose with its reason, exp.trail and seenAt are not', () => {
+test('the rows of what is not carried: lastTrail is on purpose with its reason, exp.trail is not, and seenAt is carried but for where she stood', () => {
   const row = (field) => DROPPED.find((r) => r[0] === field);
   assert.equal(row('regions[].map.lastTrail')[1], 0);
   assert.match(row('regions[].map.lastTrail')[2], /reads it nowhere/);
   assert.notEqual(row('exp.trail')[1], 0);
   assert.match(row('exp.trail')[2], /far draws/);
-  assert.notEqual(row('seenAt')[1], 0);
-  assert.match(row('seenAt')[2], /pages job/);
+  assert.equal(row('seenAt'), undefined);
+  assert.match(row('seenAt{}.x')[2], /target line/);
   assert.equal(row('exp.callsAt'), undefined);
   assert.equal(row('regions[].map.lastEntered'), undefined);
 });

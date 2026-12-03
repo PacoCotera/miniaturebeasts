@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { save_convert } from '../../convert/convert.mjs';
+import { codec_write, codec_read } from './codec.mjs';
+import { pages_new } from './record-pages.mjs';
 import { chain_check, chain_run, step_8_to_10 } from '../../convert/chain.mjs';
 import { DROPPED } from '../../convert/dropped.mjs';
 import { ST_WORDS } from '../../data/creatures.mjs';
@@ -217,7 +219,7 @@ function independent(old) {
   return { rows, bare, live, fr };
 }
 
-const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold']);   // veilPre is folded into the seen rows by the chain
+const KNOWN_TOP = new Set(['v', 'seed', 'began', 'turn', 'expN', 'tier', 'deepRead', 'totalActions', 'nextId', 'realmRev', 'biomeV', 'shield', 'walkTurn', 'probeSeen', 'carrySeen', 'lead', 'known', 'found', 'met', 'carried', 'mibis', 'day', 'exp', 'regions', 'veilPre', 'named', 'metIds', 'habits', 'dockSeen', 'retSeen', 'carryRefused', 'bay', 'trips', 'hold', 'book', 'pages', 'seenAt']);   // veilPre is folded into the seen rows by the chain
 
 test('the pack\'s saves are there (the real-save tests below read them from disk)', () => {
   assert.ok(REAL.length >= 3, 'the pack\'s saves were not found at ' + PACK + ' (set MB_SAVES)');
@@ -253,3 +255,60 @@ for (const real of REAL) {
     assert.deepEqual(conv(old).record, r);
   });
 }
+
+// The Log's rows, her met rows and her last sightings (format 17), counted from the old save itself with the words written out here, not
+// through the converter's tables.
+const PLACES = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
+const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
+const logged = (old) => (old.book || []).filter((r) => (r.kind === 'met' || r.kind === 'fed') && PLACES.includes(r.place) && PARTS.includes(r.part));
+let pages_ok = 0;
+for (const real of REAL) {
+  test('real save keeps its Log, her met rows and last sightings: ' + real.name, () => {
+    const old = JSON.parse(readFileSync(real.file, 'utf8'));
+    const r = conv(old).record;
+    const rows = logged(old);
+    assert.equal(r.book_n, rows.length);
+    rows.forEach((row, i) => {
+      assert.deepEqual([r.book_day[i], r.book_turn[i], r.book_who[i]], [row.d, row.t || 0, row.id]);
+      assert.equal(r.book_kind[i], row.kind === 'met' ? 1 : 5);
+      assert.equal(PLACES[r.book_land[i]], row.place);
+      assert.equal(PARTS[r.book_part[i]], row.part);
+    });
+    for (const id of Object.keys(old.pages || {})) {
+      const met = old.pages[id].met || rows.find((row) => row.kind === 'met' && String(row.id) === id);
+      if (!met) { assert.equal(r.her_day[+id], 0); continue; }
+      assert.deepEqual([r.her_day[+id], r.her_turn[+id], PLACES[r.her_land[+id]], PARTS[r.her_part[+id]]], [met.d, met.t || 0, met.place, met.part]);
+    }
+    const seen = Object.keys(old.seenAt || {});
+    assert.equal(r.seen_cell.filter((c) => c >= 0).length, seen.length);
+    for (const id of seen) assert.deepEqual([r.seen_cell[+id], r.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
+    pages_ok += 1;
+  });
+}
+
+// The step of format 16 to 17 on each real save: the converted record, written as the text a format 16 game wrote (none of the new
+// fields), reads back as format 17 with the same record and the new fields at
+// their start values; and written whole as format 17 it reads back the same.
+let migrated_ok = 0;
+for (const real of REAL) {
+  test('real save: a format 16 text reads as 17 and a format 17 text round-trips: ' + real.name, () => {
+    const rec = conv(JSON.parse(readFileSync(real.file, 'utf8'))).record;
+    const text_17 = codec_write(rec);
+    const back_17 = codec_read(text_17);
+    assert.equal(back_17.err, SAVE_OK);
+    assert.deepEqual(back_17.record, rec);
+    const doc = JSON.parse(text_17);
+    for (const k of Object.keys(pages_new())) delete doc[k];
+    doc.format = 16;
+    const back_16 = codec_read(JSON.stringify(doc));
+    assert.equal(back_16.err, SAVE_OK);
+    assert.deepEqual(back_16.record, { ...rec, ...pages_new() });
+    migrated_ok += 1;
+  });
+}
+
+test('every real save kept its pages fields and migrated: N of N', () => {
+  console.log('real saves with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length + '; 16 to 17 migrated and 17 round-tripped: ' + migrated_ok + ' of ' + REAL.length);
+  assert.equal(pages_ok, REAL.length);
+  assert.equal(migrated_ok, REAL.length);
+});

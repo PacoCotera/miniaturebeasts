@@ -27,13 +27,14 @@ const SAMPLE_LEFT = [
 const rows_of = (prefix, list) => list.map((r) => [prefix + '.' + r[0], r[1], r[2]]);
 const pod_rows = (prefix) => rows_of(prefix, POD_LEFT);
 const sample_rows = (prefix) => rows_of(prefix, SAMPLE_LEFT);
+// The parts of day and her bed, each a place of a page where she keeps.
+const PAGE_KEEPS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night', 'bed'];
 
 export const DROPPED = [
   // The save as a dump of memory: the screen, logs and caches are never saved (plan part (a), ARCHITECTURE 3.10).
   ['ui', ON_PURPOSE, 'the screen: which screen is open, its cursors; not game state'],
   ['phase', ON_PURPOSE, 'the screen the game was saved on; only whether the explorer was afoot in a place is kept (afoot)'],
   ['log', ON_PURPOSE, 'the event log: lines of text, not game state'],
-  ['book', ON_PURPOSE, 'the Log screen\'s book: sentences written for display'],
   ['hist', ON_PURPOSE, 'the history of past expeditions, kept for display'],
   ['firsts', ON_PURPOSE, 'which first-time lines were shown: screen state'],
   ['report', ON_PURPOSE, 'the last tally screen'],
@@ -82,8 +83,18 @@ export const DROPPED = [
   // The creatures' own record and their ways (step 5), and what the player learned about each kind.
   ['habits', 5, 'what each named Loika\'s habits did, but what her sleep card has learnt (carried): the notes of her sleep, the calm and shake habits: step 5'],
   ['looks', 5, 'which looks of creatures he has seen: step 5'],
-  ['pages', 5, 'the pages of her book: step 5 (the Companion\'s screens are step 11)'],
-  ['seenAt', 5, 'player-visible, not yet carried: where a kind was last seen; its field comes with the pages job (the next save format)'],
+  ['book[] (a row the Log has no words for)', 5, 'a Log row of a kind with no words yet (prints, a habit, near, a find), or of no known place or part'],
+  ['book[].text', ON_PURPOSE, 'the row\'s sentence: written again from its kind, her name and the words'],
+  ['book[].who', ON_PURPOSE, 'her name at the time: derived from her id'],
+  ['book[].at', ON_PURPOSE, 'the light spent when it was written: display'],
+  ['book[].item', ON_PURPOSE, 'what a find was: only a find row holds it, and those rows are dropped'],
+  ['pages{} (an id past the rewrite\'s table)', 5, 'a page of a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
+  ['pages{}.met (a part or place the game has no word for)', 5, 'when and where she was met, in a part of day or a place with no word'],
+  ...PAGE_KEEPS.map((k) => ['pages{}.' + k, 5, 'where she keeps, at that part of day (her page\'s "Where she keeps")']),
+  ['seenAt{} (an id or a place the rewrite has no room for)', 5, 'a last sighting of a creature, or in a place, with no room in the rewrite'],
+  ['seenAt{}.x', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
+  ['seenAt{}.y', 4, 'where in the place she stood: the map\'s target line reads it (map step 4); her page does not'],
+  ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
   ['named{} (more than the rewrite names)', 6, 'the names he gave past the rewrite\'s room for MET_MAX (data/night.mjs): the first ones met are kept, in the order met'],
   ['named{} (an id past the rewrite\'s table)', 6, 'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
   ['follow', 5, 'which creature follows him: step 5'],
