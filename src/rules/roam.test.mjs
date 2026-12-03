@@ -6,7 +6,7 @@ import { roam_turn } from './roam.mjs';
 import { dice_stream_new, dice_stream_next } from './dice.mjs';
 import { roster_new } from '../state/roster.mjs';
 import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
-import { ROAM_HAB } from '../data/turn.mjs';
+import { SP_HAB } from '../data/species.mjs';
 
 const DX = [0, 0, -1, 1];
 const DY = [-1, 1, 0, 0];
@@ -39,7 +39,7 @@ function reference(cells, cv, sp, realm, seed) {
       const k = d === 3 ? realm.edge[2 * a] : d === 2 ? realm.edge[2 * (a - 1)] : d === 1 ? realm.edge[2 * a + 1] : realm.edge[2 * (a - MAP_W) + 1];
       if (realm.pass[b] && (k === 0 || k === 2) && realm.land[b] !== 4 && realm.island[b] === realm.island[a]) opts.push(b);
     }
-    const good = opts.filter((b) => (ROAM_HAB[sp[i]] >> realm.land[b]) & 1);
+    const good = opts.filter((b) => (SP_HAB[sp[i]] >> realm.land[b]) & 1);
     const to = good.length && f() < 0.8 ? good[pick(good.length)] : opts.length ? opts[pick(opts.length)] : -1;
     if (to >= 0) cells[i] = to;
   }

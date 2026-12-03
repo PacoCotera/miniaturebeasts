@@ -11,7 +11,8 @@ import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
   TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP, PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
-import { TILE_NAME, TILE_SHORT, SPECIES_NAME } from '../data/probe-tiles.mjs';
+import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
   WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE, WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
@@ -246,7 +247,7 @@ function guide_show(pr) {
   put(ui.guide, WORD_GUIDE, 24, GUIDE_Y);
   put(ui.guide_none, pr.known_n === 0 ? WORD_GUIDE_NONE : '', 24, pr.known_n === 0 ? GUIDE_Y + 22 : SCREEN_H);
   for (let i = 0; i < GUIDE_SHOWN; i++) {
-    if (i < pr.known_n) put(ui.guide_name[i], SPECIES_NAME[pr.known[i]], 24 + i * GUIDE_STEP + 42, GUIDE_Y + 32);
+    if (i < pr.known_n) put(ui.guide_name[i], WORD_SPECIES[pr.known[i]], 24 + i * GUIDE_STEP + 42, GUIDE_Y + 32);
     else put(ui.guide_name[i], '', 0, SCREEN_H);
   }
 }

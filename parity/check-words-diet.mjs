@@ -3,11 +3,13 @@
 // diet_code) is the line dietLine builds from the reference's species rows and DIET_TEXT; also
 // WORDS.haunt, WORDS.her.bed and WORDS.creature.holdFull.
 // usage: REF_TREE=<unpacked reference> node parity/check-words-diet.mjs      exit code 1 on a difference
+// Run it with `node parity/bake-species.mjs <unpacked reference> --check`, which compares the species table these words read.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WORD_DIET, WORD_ACT, WORD_HINT } from '../src/data/diet-words.mjs';
-import { HINT_OF_SITE, HINT_BED, DIET_KINDS } from '../src/data/diet.mjs';
-import { SPECIES_NAME } from '../src/data/probe-tiles.mjs';
+import { HINT_OF_SITE, HINT_BED } from '../src/data/diet.mjs';
+import { SP_N } from '../src/data/species.mjs';
+import { WORD_SPECIES } from '../src/data/species-words.mjs';
 import { diet_code } from '../src/rules/diet.mjs';
 
 const ref = process.env.REF_TREE || new URL('../.scratch/refx', import.meta.url).pathname;
@@ -28,11 +30,11 @@ function ref_line(s, long) {
   const settles = long && s.settle ? (s.settle === 'fog' ? DIET_TEXT.settlesFog : DIET_TEXT.settles) : '';
   return s.name + (s.drinks ? DIET_TEXT.drinks : DIET_TEXT.neither) + settles;
 }
-same('kinds', SPECIES.length, DIET_KINDS);
-for (let sp = 0; sp < DIET_KINDS; sp++) {
-  same('name ' + sp, SPECIES[sp].name, SPECIES_NAME[sp]);
+same('kinds', SPECIES.length, SP_N);
+for (let sp = 0; sp < SP_N; sp++) {
+  same('name ' + sp, SPECIES[sp].name, WORD_SPECIES[sp]);
   for (const long of [false, true]) {
-    const mine = SPECIES_NAME[sp] + WORD_DIET[diet_code(1, sp, long)];
+    const mine = WORD_SPECIES[sp] + WORD_DIET[diet_code(1, sp, long)];
     same('diet ' + SPECIES[sp].name + (long ? ' long' : ' short'), ref_line(SPECIES[sp], long), mine);
   }
 }

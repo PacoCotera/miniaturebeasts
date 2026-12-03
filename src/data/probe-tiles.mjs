@@ -1,4 +1,4 @@
-// The Probe's sign tiles and the kinds of its field guide: the words as the reference writes them (its TILES table and species table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.
+// The Probe's sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.
 // A tile's name is the heading and the bottom line's first form, the short form its second.
 export const TILE_COUNT = 36;
 export const TILE_TRACKS = 0;
@@ -125,4 +125,3 @@ export const PIECE_NAME = ["tile_tracks", "tile_beat", "tile_strike", "tile_bolt
 // The Fed tile's short form once the Station has identified an Untuva (kind 2), else its own (the plain one).
 export const WORD_FED_KNOWN = "Fed Untuva";
 export const SPECIES_COUNT = 20;
-export const SPECIES_NAME = ["Loika", "Tuikis", "Untuva", "Hiljan", "Tepor", "Pesko", "Azkon", "Rupar", "Belatz", "Igara", "Kilpo", "Peplos", "Oskol", "Usvel", "Lehten", "Blikur", "Wickle", "Drapet", "Curlop", "Tuliko"];

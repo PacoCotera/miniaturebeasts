@@ -1,5 +1,5 @@
-// Step 11a: the words of the Probe's sign tiles and the species names of its field guide, written from the reference (the pinned commit, unpacked), so none is retyped: src/data/probe-tiles.mjs.
-// The tiles' rows are read from the reference page's own TILES table (its text), the words its WORDS table gives a row that takes them from there, and the kinds' names from its species table.
+// Step 11a: the words of the Probe's sign tiles, written from the reference (the pinned commit, unpacked), so none is retyped: src/data/probe-tiles.mjs. The kinds' names are written by parity/bake-species.mjs.
+// The tiles' rows are read from the reference page's own TILES table (its text) and the words its WORDS table gives a row that takes them from there.
 // usage: node parity/bake-probe-words.mjs <reference tree> <out file>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,7 +33,7 @@ if (!untuva) throw new Error('the untuva row has changed');
 
 const q = (s) => JSON.stringify(s);
 const lines = [];
-lines.push('// The Probe\'s sign tiles and the kinds of its field guide: the words as the reference writes them (its TILES table and species table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.');
+lines.push('// The Probe\'s sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.');
 lines.push('// A tile\'s name is the heading and the bottom line\'s first form, the short form its second.');
 lines.push('export const TILE_COUNT = ' + tiles.length + ';');
 tiles.forEach((t, i) => lines.push('export const TILE_' + t.id.toUpperCase() + ' = ' + i + ';'));
@@ -57,6 +57,5 @@ lines.push('export const PIECE_NAME = [' + tiles.map((t) => q('tile_' + t.id)).c
 lines.push('// The Fed tile\'s short form once the Station has identified an Untuva (kind 2), else its own (the plain one).');
 lines.push('export const WORD_FED_KNOWN = ' + q(untuva[1]) + ';');
 lines.push('export const SPECIES_COUNT = ' + SPECIES.length + ';');
-lines.push('export const SPECIES_NAME = [' + SPECIES.map((s) => q(s.name)).join(', ') + '];');
 writeFileSync(out, lines.join('\n') + '\n');
 console.log('wrote', out, tiles.length, 'tiles', SPECIES.length, 'kinds');

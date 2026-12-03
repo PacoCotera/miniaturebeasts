@@ -1,0 +1,108 @@
+// The species table and the kinds' names, written from the reference (the pinned commit, unpacked), so no value is retyped: src/data/species.mjs and src/data/species-words.mjs.
+// usage: node parity/bake-species.mjs <reference tree>           writes the two files
+//        node parity/bake-species.mjs <reference tree> --check   writes nothing; compares what it would write with the files on disk, exit 1 on a difference
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+const check = args.includes('--check');
+const ref = args.find((a) => !a.startsWith('--'));
+if (!ref) {
+  console.error('usage: node parity/bake-species.mjs <reference tree> [--check]');
+  process.exit(2);
+}
+const root = join(ref, 'prototypes/exploration');
+const load = (p) => import(pathToFileURL(join(root, p)).href);
+const { SPECIES } = await load('src/logic/species.mjs');
+const { L, ROSTER } = await load('src/logic/world.mjs');
+const here = (p) => new URL('../' + p, import.meta.url).pathname;
+
+const SETTLE = [null, 'burrow', 'any', 'fog'];
+const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'];
+const FLAG_EATS = 1;
+const FLAG_DRINKS = 2;
+const FLAG_NEST = 4;
+
+// The land codes the reference names in a kind's habitat: a name of L or a code
+const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
+const rows = SPECIES.map((s, sp) => {
+  const settle = SETTLE.indexOf(s.settle ?? null);
+  if (settle < 0) throw new Error('kind ' + sp + ': a settle this does not read: ' + s.settle);
+  const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
+  return {
+    hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
+    flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest,
+    settle,
+    name: s.name,
+  };
+});
+
+const list = (key) => '[' + rows.map((r) => r[key]).join(', ') + ']';
+const table = [
+  '// The species table, one row for each kind; the index is the kind\'s number (the game\'s sp). Written by parity/bake-species.mjs',
+  '// from the reference\'s species.mjs and world.mjs (commit f901589); never edited by hand. A column lands with the rule that reads it.',
+  '// How many kinds there are.',
+  'export const SP_N = ' + rows.length + ';',
+  '// The land kinds the kind lives on: one bit for each land code of the reference\'s L (0 meadow .. 3 wood), from SPECIES[sp].hab.',
+  'export const SP_HAB = Uint8Array.from(' + list('hab') + ');',
+  '// The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).',
+  'export const SPF_EATS = ' + FLAG_EATS + ';',
+  '// The kind drinks dew (SPECIES[sp].drinks).',
+  'export const SPF_DRINKS = ' + FLAG_DRINKS + ';',
+  '// The kind keeps the nest, the one that goes into the cave at the gate (world.mjs ROSTER[sp].nest).',
+  'export const SPF_NEST = ' + FLAG_NEST + ';',
+  '// The flag bits of each kind.',
+  'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',
+  '// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.',
+  ...SETTLE_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
+  '// The settle of each kind.',
+  'export const SP_SETTLE = Uint8Array.from(' + list('settle') + ');',
+];
+const q = (s) => JSON.stringify(s);
+const words = [
+  '// The kinds\' names in the kind\'s order, as the reference writes them (SPECIES[sp].name, commit f901589).',
+  '// Written by parity/bake-species.mjs; never edited by hand.',
+  'export const WORD_SPECIES = [',
+  ...rows.map((r) => '  ' + q(r.name) + ','),
+  '];',
+];
+const files = [
+  { path: 'src/data/species.mjs', text: table.join('\n') + '\n' },
+  { path: 'src/data/species-words.mjs', text: words.join('\n') + '\n' },
+];
+
+if (!check) {
+  for (const f of files) writeFileSync(here(f.path), f.text);
+  console.log('wrote', files.map((f) => f.path).join(', '), rows.length, 'kinds');
+  process.exit(0);
+}
+
+// --check: parse each file's arrays back and name the first row and column that differ
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE' };
+const on_disk = (path) => readFileSync(here(path), 'utf8');
+const numbers = (text, name) => {
+  const m = text.match(new RegExp('export const ' + name + ' = Uint8Array\\.from\\(\\[([^\\]]*)\\]'));
+  return m ? m[1].split(',').map((v) => Number(v)) : [];
+};
+const disk = on_disk('src/data/species.mjs');
+for (const [key, name] of Object.entries(columns)) {
+  const got = numbers(disk, name);
+  for (let sp = 0; sp < rows.length; sp++) {
+    if (got[sp] !== rows[sp][key]) {
+      console.error('species: row ' + sp + ' (' + rows[sp].name + '), column ' + name + ': reference ' + rows[sp][key] + ', file ' + got[sp]);
+      process.exit(1);
+    }
+  }
+  if (got.length !== rows.length) {
+    console.error('species: column ' + name + ' has ' + got.length + ' rows, reference ' + rows.length);
+    process.exit(1);
+  }
+}
+for (const f of files) {
+  if (on_disk(f.path) !== f.text) {
+    console.error('species: ' + f.path + ' differs from what this script writes (a name, a constant or a comment)');
+    process.exit(1);
+  }
+}
+console.log('species: ' + rows.length + ' of ' + rows.length + ' rows equal');

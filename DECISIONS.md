@@ -444,3 +444,9 @@ The lead, 12-02 20:38: "F1, place format 2 and binary art, is the C port's first
 7. **The bakers' JSON becomes a source,** made into packs by one tool; the place files' JSON is deleted when the baker on `src/land/` writes format 2 itself, after the land chain's join has proved itself on the JSON.
 
 The whole of it is `docs/place-format-2.md` and `docs/art-format.md`.
+
+## The species table (2026-12-03)
+
+1. **The kinds are one table, `src/data/species.mjs`, written from the reference by `parity/bake-species.mjs`** and never edited by hand: one typed array for each column (`SP_HAB`, `SP_FLAGS`, `SP_SETTLE`), the index is the kind number (the game's `sp`), so in C it is one constant struct array. The names are `src/data/species-words.mjs` (`WORD_SPECIES`). Why: the facts about a kind lived in five tables of three files, each retyped; a second kind's row now has one place and one check (`bake-species.mjs --check`, row by row against the reference).
+2. **A column lands with the rule that reads it.** The table holds only what a rule reads today (habitat, eats, drinks, nest, settle); notice, flee, wander and the rest are added by the job that reads them, never ahead of it.
+3. **A rule names a kind by a table flag, never by number.** The diet and the roam do this now; the one number left under `src/rules/` (`creatures.mjs`, the Loika's `sp === 0`) goes with rewrite-species-2. A rule asks the table for a flag (`SP_FLAGS[sp] & SPF_NEST`), never `sp === 1`. The table holds the reference's own three settles (burrow, anywhere, fog); the diet line's one "settles" form for the first two is its own small table (`DIET_SETTLE_FORM` in `data/diet.mjs`).

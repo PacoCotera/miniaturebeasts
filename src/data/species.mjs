@@ -1,0 +1,21 @@
+// The species table, one row for each kind; the index is the kind's number (the game's sp). Written by parity/bake-species.mjs
+// from the reference's species.mjs and world.mjs (commit f901589); never edited by hand. A column lands with the rule that reads it.
+// How many kinds there are.
+export const SP_N = 20;
+// The land kinds the kind lives on: one bit for each land code of the reference's L (0 meadow .. 3 wood), from SPECIES[sp].hab.
+export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8]);
+// The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).
+export const SPF_EATS = 1;
+// The kind drinks dew (SPECIES[sp].drinks).
+export const SPF_DRINKS = 2;
+// The kind keeps the nest, the one that goes into the cave at the gate (world.mjs ROSTER[sp].nest).
+export const SPF_NEST = 4;
+// The flag bits of each kind.
+export const SP_FLAGS = Uint8Array.from([1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
+// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
+export const SETTLE_NONE = 0;
+export const SETTLE_BURROW = 1;
+export const SETTLE_ANY = 2;
+export const SETTLE_FOG = 3;
+// The settle of each kind.
+export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
