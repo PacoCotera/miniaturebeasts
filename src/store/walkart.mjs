@@ -39,10 +39,11 @@ export function walkart_load(bytes) {
     palette[i * 3 + 1] = (colours[i] >>> 8) & 255;
     palette[i * 3 + 2] = colours[i] & 255;
   }
-  // The wild Loikas' pictures come from the creature pack (main-load.mjs puts them in the last four).
+  // The wild creatures' pictures come from the creature pack (main-load.mjs puts them in the last six).
   out.art = {
     palette, pawn, bush_full: bush[0], bush_bare: bush[1], bush_full_m: bush[2], bush_bare_m: bush[3], bush_mirror: mirror,
-    fruit: fruit.pixels, loika: null, loika_top: 0, loika_dusk: null, loika_night: null,
+    fruit: fruit.pixels, creature_rows: null, creature_frames: null, creature_minis: null, loika_top: 0,
+    creature_dusk: null, creature_night: null,
   };
   return out;
 }

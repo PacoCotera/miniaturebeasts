@@ -13,7 +13,7 @@ import { light_load } from './store/light.mjs';   // the day's light tables
 import { light_new } from './render/light.mjs';
 import { veil_cover_load } from './render/veil.mjs';
 import { daystrip_load } from './store/daystrip.mjs';
-import { creatureart_load } from './store/creatureart.mjs';   // the wild Loikas
+import { creatureart_load } from './store/creatureart.mjs';   // the wild creatures
 import { lookart_load } from './store/lookart.mjs';   // the peek's marks and the wind's
 import { mapart_load } from './store/mapart.mjs';   // the flag on the map
 import { faceart_load } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
@@ -198,15 +198,17 @@ LOAD_TABLE[LOAD_PART_PIECES_ART] = {
   parse: (c) => piecesart_load(c[0]),
   take: (made, loaded, scene) => { scene.pieces_art = made.art; },
 };
-// The wild Loika's pictures (and the colour the palette lacked): read after the walk art, whose palette it adds to.
+// The wild creatures' pictures (and the colours the palette lacked): read after the walk art, whose palette it adds to.
 LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
   files: [pack_file(PACK_CREATURE)],
   parse: (c, loaded) => creatureart_load(c[0], loaded.art.palette),
   take: (made, loaded) => {
-    loaded.art.loika = made.art.loika;
+    loaded.art.creature_rows = made.art.rows;
+    loaded.art.creature_frames = made.art.frames;
+    loaded.art.creature_minis = made.art.minis;
     loaded.art.loika_top = made.art.loika_top;
-    loaded.art.loika_dusk = made.art.dusk;
-    loaded.art.loika_night = made.art.night;
+    loaded.art.creature_dusk = made.art.dusk;
+    loaded.art.creature_night = made.art.night;
   },
 };
 // The module keeps the veil's cover table (render/veil.mjs): the light's pack holds it beside the tables, and only the tables go

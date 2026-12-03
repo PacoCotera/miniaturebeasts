@@ -99,12 +99,20 @@ export const T_BANK = 21;
 export const T_WATER_K = 5;
 export const T_DEEP_K = 13;
 
-// The wild Loika's pictures: 32 x 32, idle then the two step frames; drawn on the tile as the pawn is (centred, its feet on
+// A wild creature's pictures: 32 x 32 frames and a 12 x 12 mini; a frame is drawn on the tile as the pawn is (centred, its feet on
 // the tile's foot).
-export const LOIKA_FRAMES = 3;
-export const LOIKA_SIZE = 32;
-export const LOIKA_FRAME_IDLE = 0;
-export const LOIKA_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
+export const CREATURE_SIZE = 32;
+export const CREATURE_MINI_SIZE = 12;
+export const CREATURE_SORT = 4;   // a creature is sorted by its tile's top plus 4 (the pawn's is 5)
+
+// A kind's row in the creature pack (art.rows, by `cr_sp`): the number of its first frame (its idle; its step, when it has one, is the
+// next), how many frames it has (1 the idle, 2 the idle and the step), 1 + the place of its mini among the minis or 0 for none, and 1
+// when its step frame is drawn 1 px higher (a hopper's: the reference's HOPPER_SP).
+export const CREATURE_ROW_FIRST = 0;
+export const CREATURE_ROW_FRAMES = 1;
+export const CREATURE_ROW_MINI = 2;
+export const CREATURE_ROW_HOP = 3;
+export const CREATURE_ROW_N = 4;
 
 // What a wild creature is doing, by the reference's own word for it (a token's `st`). A save names one of them.
 // Only rules/habit.mjs and rules/ease.mjs read it and state/creature.mjs sets only ST_IDLE and ST_HAB: the other ways are not made, and the
@@ -122,16 +130,21 @@ export const ST_DIVE = 8;
 export const ST_HIDDEN = 9;
 export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden'];   // by code
 
-// The entries of the wild Loika's pack (baked/pack/creature.pack): her LOIKA_FRAMES pictures (idle, then the two step frames), the
-// tables the page draws her through at dusk and at night, the colours the walk palette lacked (the palette numbers they go at, and the
-// colours as 0xRRGGBB), and the first row of her that is drawn.
-export const CREATURE_ENTRY_FRAME = 0;
-export const CREATURE_ENTRY_DUSK = 3;
-export const CREATURE_ENTRY_NIGHT = 4;
-export const CREATURE_ENTRY_EXTRA_AT = 5;
-export const CREATURE_ENTRY_EXTRA_COLOUR = 6;
-export const CREATURE_ENTRY_TOP = 7;       // a table of one number
-export const CREATURE_ENTRIES = 8;
+// The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/species.mjs REGION_KINDS_HOME): the
+// rows table (CREATURE_ROW_N numbers a kind), the frames (Loika idle and step, Tuikis idle and step, Untuva idle), the minis (one a kind),
+// the tables the page draws them through at dusk and at night, the colours the walk palette lacked (the palette numbers they go at, and the
+// colours as 0xRRGGBB), and the first row of the Loika that is drawn (a table of one number).
+export const CREATURE_KINDS = 3;
+export const CREATURE_FRAMES = 5;
+export const CREATURE_ENTRY_ROWS = 0;
+export const CREATURE_ENTRY_FRAME = 1;
+export const CREATURE_ENTRY_MINI = 6;
+export const CREATURE_ENTRY_DUSK = 9;
+export const CREATURE_ENTRY_NIGHT = 10;
+export const CREATURE_ENTRY_EXTRA_AT = 11;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 12;
+export const CREATURE_ENTRY_TOP = 13;
+export const CREATURE_ENTRIES = 14;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
