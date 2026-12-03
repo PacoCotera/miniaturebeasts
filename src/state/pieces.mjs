@@ -1,7 +1,8 @@
 // What a place keeps of its stones, dew cups, strike marks and tufts: g.place[cell].piece, as the slab and the fruit are kept (state/hold.mjs, state/fruit.mjs). The per-piece fields are by the piece's place in the
 // level's list (state/level.mjs), as `bare` is; a refit of the place carries them by kind and id (piece_old_keep, piece_old_put).
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them. The reference's S.cells[key][id] holds them by id, where a field absent means "as made": here the absent value is the field's start value (-1 for a charge or a cup that is not kept, TURN_NONE for a turn).
+// Nothing outside state/ assigns to them. The reference's S.cells[key][id] holds them by id, where a field absent means "as made": here the
+// absent value is the field's start value (-1 for a charge or a cup that is not kept, TURN_NONE for a turn).
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PIECE_FRESH_MAX, PIECE_TUFT_MAX, WARM_PLACE_MAX, TURN_NONE } from '../data/pieces.mjs';
 import { fruit_set_next } from './fruit.mjs';

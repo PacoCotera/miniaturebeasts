@@ -1,4 +1,5 @@
-// The layout's constants (reference: logic/world.mjs T, T_BLOCK, L; logic/rim.mjs RIM_BIT; gen7/adapt7.mjs). A table of constants: it has no test of its own.
+// The layout's constants (reference: logic/world.mjs T, T_BLOCK, L; logic/rim.mjs RIM_BIT; gen7/adapt7.mjs). A table of constants: it has
+// no test of its own.
 
 export const LAND_W = 24;   // the page's cell, inside the baked place's one-tile apron (26 x 30)
 export const LAND_H = 28;
@@ -20,7 +21,8 @@ export const T_DEEP = 13;
 export const T_ISLE = 14;
 export const T_WADE = 19;
 export const T_SCREE = 20;
-// 1 where a tile kind blocks a step (15 to 18 are generator 2's: faces and lips block, stairs and aprons walk; 19 to 21 block until a partner crosses them)
+// 1 where a tile kind blocks a step (15 to 18 are generator 2's: faces and lips block, stairs and aprons walk; 19 to 21 block until a
+// partner crosses them)
 export const T_BLOCK = [0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1];
 
 // the region's land kinds the layout reads
@@ -42,7 +44,8 @@ export const SIDE_E = 3;
 export const SIDE_WORDS = ['N', 'S', 'W', 'E'];
 export const SIDE_DIR = ['up', 'down', 'left', 'right'];   // the step out of a side's way in
 
-// the four steps of a flood, in the reference's order (right, left, down, up), with the rim bit of each step (logic/rim.mjs RIM_BIT: up 1, down 2, left 4, right 8)
+// the four steps of a flood, in the reference's order (right, left, down, up), with the rim bit of each step (logic/rim.mjs RIM_BIT: up 1,
+// down 2, left 4, right 8)
 export const STEP_DX = [1, -1, 0, 0];
 export const STEP_DY = [0, 0, 1, -1];
 export const STEP_RIM = [8, 4, 2, 1];

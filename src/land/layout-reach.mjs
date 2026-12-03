@@ -1,4 +1,5 @@
-// The layout's reach (reference: gen7/adapt7.mjs, from the ways in to the ring): the ways in, the spawn point, the one flood on foot, the components (compId, mainComp, compOfSide),
+// The layout's reach (reference: gen7/adapt7.mjs, from the ways in to the ring): the ways in, the spawn point, the one flood on foot, the
+// components (compId, mainComp, compOfSide),
 // the ring along the shut sides and the ground still walked from the open ways in. The context `c` is made by layout.mjs lay_ctx.
 import { LAND_W, LAND_H, LAND_NP, T_BLOCK, SIDE_N, SIDE_S, SIDE_W, SIDE_WORDS, STEP_DX, STEP_DY, STEP_RIM, RING_DEPTH } from './layout-k.mjs';
 
@@ -63,7 +64,8 @@ function flood_step(c, mark, v, i, shut, shutIdx, rim) {
   }
 }
 
-// The one walk on foot: every walkable tile reached from the points takes `v` in `mark` (a tile already marked is left). `shut` is a byte a tile (or null) and `shutIdx` one tile (or -1) the walk never steps
+// The one walk on foot: every walkable tile reached from the points takes `v` in `mark` (a tile already marked is left). `shut` is a byte a
+// tile (or null) and `shutIdx` one tile (or -1) the walk never steps
 // into (a point on one still starts); `rim`: the step across a drawn rim line is not taken. Returns the number of points that started.
 export function reach_flood(c, mark, v, pts, shut, shutIdx, rim) {
   c.sp = 0;
@@ -94,7 +96,8 @@ export function reach_spawn(c) {
   if (best >= 0) { c.spawnX = best % LAND_W; c.spawnY = (best / LAND_W) | 0; }
 }
 
-// A cell is walked from every way in, so the walkable ground is the union of what each opening reaches. Each reached tile carries the number of the first flood that reached it (compId, 0 unreached);
+// A cell is walked from every way in, so the walkable ground is the union of what each opening reaches. Each reached tile carries the
+// number of the first flood that reached it (compId, 0 unreached);
 // the floods start from the spawn point, each way in's arrival, then each run's tiles; the rim lines hold.
 export function reach_comps(c) {
   const starts = pts_new(c.runCap + c.ops.length + 2);
@@ -117,7 +120,8 @@ export function reach_comps(c) {
   for (let k = 1; k <= c.nc; k++) if (size[k] > size[c.mainComp]) c.mainComp = k;
 }
 
-// the opening's run tiles from its middle outwards (a stable order by distance to the middle), so a wall in the middle never puts the start in a corner of the run
+// the opening's run tiles from its middle outwards (a stable order by distance to the middle), so a wall in the middle never puts the start
+// in a corner of the run
 function near_mid(op) {
   const m = reach_arrive(op), p = pts_new(op.to - op.from + 2);
   reach_run(op, p);
@@ -135,7 +139,8 @@ function on_main(c, x, y) {
   return reach_walks(c, x, y) && c.compId[y * LAND_W + x] === c.mainComp;
 }
 
-// the first tile where a walk that comes from no side may start: an arrival, else the run tiles nearest an arrival's middle, that lies on the main ground
+// the first tile where a walk that comes from no side may start: an arrival, else the run tiles nearest an arrival's middle, that lies on
+// the main ground
 function main_entry(c) {
   for (let k = 0; k < c.ops.length; k++) { const a = reach_arrive(c.ops[k]); if (on_main(c, a.x, a.y)) return a; }
   for (let k = 0; k < c.ops.length; k++) {
@@ -201,7 +206,8 @@ export function reach_ring(c) {
   }
 }
 
-// the ground walked on from the ways in that are open (a shut side's ways in lead nowhere now); a cell with no way in open now keeps the ground its ways in lead to
+// the ground walked on from the ways in that are open (a shut side's ways in lead nowhere now); a cell with no way in open now keeps the
+// ground its ways in lead to
 export function reach_live(c) {
   const runs = reach_runs(c, c.shut);
   c.ground = reach_flood(c, c.live, 1, runs, c.ring, -1, false) ? c.live : c.reach;

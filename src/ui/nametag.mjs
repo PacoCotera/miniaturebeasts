@@ -1,4 +1,5 @@
-// The wild one's name tag over the place (the reference's drawTag, index.html :5973): an ink panel with a bone rim and her name in bone, joined to her by a bone pointer. Where it stands is render/tag.mjs.
+// The wild one's name tag over the place (the reference's drawTag, index.html :5973): an ink panel with a bone rim and her name in bone,
+// joined to her by a bone pointer. Where it stands is render/tag.mjs.
 // Only LVGL's own calls. Built once; shown or put off the screen each frame.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
@@ -31,7 +32,8 @@ function hide() {
   lv.obj_set_pos(tag.box, 0, SCREEN_H);
 }
 
-// The tag of the wild Loika `id` (-1: none) of the place, sc the scene the world was just drawn from; `on` 0 puts it off (another screen is in front, or no place is shown). self: her place in the creature list.
+// The tag of the wild Loika `id` (-1: none) of the place, sc the scene the world was just drawn from; `on` 0 puts it off (another screen is
+// in front, or no place is shown). self: her place in the creature list.
 export function nametag_show(sc, art, cam, names, id, self, now, motion, on) {
   if (on === 0 || id < 0 || self < 0) { hide(); return; }
   const name = loika_name(names, id);

@@ -70,7 +70,8 @@ export function mapfile_has(map, level, cell) {
   return map.ok === 1 && map.offset[level * MAPFILE_OFFSETS + cell + 1] > map.offset[level * MAPFILE_OFFSETS + cell] ? 1 : 0;
 }
 
-// One row of pairs (run, colour) from bytes at `at` (the picture ends at `end`) into out at `row`, w wide. Returns where the next row starts,
+// One row of pairs (run, colour) from bytes at `at` (the picture ends at `end`) into out at `row`, w wide. Returns where the next row
+// starts,
 // or -1 when the pairs do not add up to the width.
 function row_unpack(bytes, at, end, w, out, row) {
   let x = 0;

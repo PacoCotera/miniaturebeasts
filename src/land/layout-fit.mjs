@@ -1,5 +1,7 @@
-// The layout fitted to the shut sides (reference: tools/bake-place.mjs fitsOf; docs/layout-fit.md). The page lays a place against the sides shut at play time, which moves set pieces off the band along a shut side that has a way in.
-// Only the shut sides that have a way in change the layout, and only four lists of it: feats, findSlots, podSlots and strikes. fits = { by, list }: by[set] (the set as four bits, N 1, S 2, W 4, E 8) is 0 where the layout's own lists
+// The layout fitted to the shut sides (reference: tools/bake-place.mjs fitsOf; docs/layout-fit.md). The page lays a place against the sides
+// shut at play time, which moves set pieces off the band along a shut side that has a way in.
+// Only the shut sides that have a way in change the layout, and only four lists of it: feats, findSlots, podSlots and strikes. fits = { by,
+// list }: by[set] (the set as four bits, N 1, S 2, W 4, E 8) is 0 where the layout's own lists
 // hold, else 1 + the index of the fit in list; each fit is those four lists, whole.
 import { SIDE_WORDS } from './layout-k.mjs';
 import { land_layout, land_fit_lists } from './layout.mjs';

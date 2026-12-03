@@ -1,5 +1,7 @@
-// Where the wild one's name tag stands (the reference's tagSpot, index.html :5939-5972): under her own feet, centred; when a thing it may not cover is in the way it slides down in steps and sideways, never
-// toward a neighbour's side; above her only when no place below is clear. What a tag may not cover: the other wild ones, the pawn, the pods, the stones and the fruit lying on the ground, each with a margin.
+// Where the wild one's name tag stands (the reference's tagSpot, index.html :5939-5972): under her own feet, centred; when a thing it may
+// not cover is in the way it slides down in steps and sideways, never
+// toward a neighbour's side; above her only when no place below is clear. What a tag may not cover: the other wild ones, the pawn, the
+// pods, the stones and the fruit lying on the ground, each with a margin.
 // Pure: the record in, rectangles in screen pixels out. The tag itself is drawn by ui/nametag.mjs.
 import { TILE, APRON, BAR_H, PAWN_DX, PAWN_DY, FEAT_MAX } from '../data/walk.mjs';
 import { CR_MAX, LOIKA_SIZE, LOIKA_FRAME_IDLE } from '../data/creatures.mjs';
@@ -16,7 +18,8 @@ const SLIDE_SIDES = 5;                                        // and 0, 1 or 2 s
 const TRY_N = SLIDE_ROWS * SLIDE_SIDES;
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX;
 
-// The places to try below her, nearest first (a slide down counts as much as a slide aside): the reference sorts its list of tries by dy + |d|, the first of equals first.
+// The places to try below her, nearest first (a slide down counts as much as a slide aside): the reference sorts its list of tries by dy +
+// |d|, the first of equals first.
 const try_dy = new Int8Array(TRY_N);
 const try_dx = new Int8Array(TRY_N);
 {
@@ -33,7 +36,8 @@ export function tag_new() {
   return { px: 0, py: 0, pw: 0, ph: 0, x: 0, y: 0, w: 0, h: 0 };
 }
 
-// A rectangle to keep clear: the thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile, and the margin round it.
+// A rectangle to keep clear: the thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile,
+// and the margin round it.
 function block_add(cx, cy, x0, y0, x1, y1) {
   const o = block_n * 4;
   block[o] = cx + Math.min(0, x0) - TAG_MARGIN;
@@ -96,7 +100,9 @@ function blocks_fill(sc, cam, self, now, motion) {
   finds_block(sc, cam);
 }
 
-// sc: the scene the world was drawn from (the game, the level, the effects, the veil and the lamp). Sets out to the tag of creature `self` (a name `name_w` screen pixels wide) and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h; screen pixels.
+// sc: the scene the world was drawn from (the game, the level, the effects, the veil and the lamp). Sets out to the tag of creature `self`
+// (a name `name_w` screen pixels wide) and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel out.x, y, w, h;
+// screen pixels.
 export function tag_spot(out, sc, art, cam, self, name_w, now, motion) {
   const pose = wild_pose(sc.fx, sc.g, self, now, motion);
   const x0 = screen_x(pose.x, cam);

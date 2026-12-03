@@ -135,7 +135,8 @@ export function migrate_12_to_13(rec) {
   rec.format = 13;
 }
 
-// Format 13 to 14 (habits that play): a record of format 13 kept no habit that plays, no day's sleep record and nothing learnt on a sleep card (the reader has filled them with their start values), which is what
+// Format 13 to 14 (habits that play): a record of format 13 kept no habit that plays, no day's sleep record and nothing learnt on a sleep
+// card (the reader has filled them with their start values), which is what
 // a game with no habit had. Nothing changes but the version.
 export function migrate_13_to_14(rec) {
   rec.format = 14;

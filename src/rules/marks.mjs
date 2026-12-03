@@ -32,7 +32,8 @@ function marks_gain(g, lv, slot) {
   return gain > 0 ? gain : 0;
 }
 
-// 1 when a read of the mark would add something, else 0 (read by rules/peek.mjs for the look word). Not the amount: rules/status.mjs sets check_a from idle_way only, so the label's "+N Data" form is not fed from here.
+// 1 when a read of the mark would add something, else 0 (read by rules/peek.mjs for the look word). Not the amount: rules/status.mjs sets
+// check_a from idle_way only, so the label's "+N Data" form is not fed from here.
 export function marks_check_a(g, lv, slot) {
   return marks_live(g, lv, slot) ? marks_gain(g, lv, slot) : 0;
 }

@@ -1,5 +1,7 @@
-// The layout's spots (reference: gen7/adapt7.mjs, finds to the decor's gap): where each find, bush, special, cup and strike mark stands. Everything the player can act on stands on a tile reachable on foot from the open ways
-// in, outside the ring, and a bush or a mark also off every crown; a thing on a tile that fails moves to the nearest that passes (within PLACE_SEARCH tiles), or is not placed.
+// The layout's spots (reference: gen7/adapt7.mjs, finds to the decor's gap): where each find, bush, special, cup and strike mark stands.
+// Everything the player can act on stands on a tile reachable on foot from the open ways
+// in, outside the ring, and a bush or a mark also off every crown; a thing on a tile that fails moves to the nearest that passes (within
+// PLACE_SEARCH tiles), or is not placed.
 import { dice_start, dice_str, dice_int, dice_end, dice_draw_isii, dice_draw_isiii } from '../rules/dice.mjs';
 import { LAND_W, LAND_H, LAND_NP, T_BLOCK, FEAT_KINDS, FIND_FEAT, PLACE_SEARCH } from './layout-k.mjs';
 import { reach_next_to, reach_flood, reach_runs, pts_new, pts_add } from './layout-reach.mjs';
@@ -14,7 +16,8 @@ export function spots_ok_at(c, x, y, bare) {
   return c.ground[i] === 1 && !c.ring[i] && !T_BLOCK[c.tiles[i]] && !c.used[i] && (!bare || c.clear[i] === 1);
 }
 
-// the first tile in rings of 0 (or r0) to PLACE_SEARCH round (x, y) that passes (and, with `walked`, is on the walk round the standing features); -1 when none does
+// the first tile in rings of 0 (or r0) to PLACE_SEARCH round (x, y) that passes (and, with `walked`, is on the walk round the standing
+// features); -1 when none does
 function near_ok(c, x, y, r0, bare, walked) {
   for (let r = r0; r <= PLACE_SEARCH; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !spots_ok_at(c, x + dx, y + dy, bare)) continue;
@@ -116,7 +119,8 @@ function bush_tile(c) {
   return best;
 }
 
-// a place a first walk can start in (one of the region's spawn places) always holds a fruit bush within a few tiles of the way in, so a new player has fruit to bring to a Loika; nothing is added when a bush already stands there
+// a place a first walk can start in (one of the region's spawn places) always holds a fruit bush within a few tiles of the way in, so a new
+// player has fruit to bring to a Loika; nothing is added when a bush already stands there
 export function spots_first_bush(c) {
   start_point(c);
   if (!c.o.spawns.includes(c.o.cell) || bush_near_start(c)) return;
@@ -190,7 +194,8 @@ function cup_move(c, f, to) {
   c.taken[to] = 1;
 }
 
-// a cup that the walk round the standing features cannot come to (a hollow or a stone beside it can shut it in with the blocked ground) moves to the nearest tile that is on that walk
+// a cup that the walk round the standing features cannot come to (a hollow or a stone beside it can shut it in with the blocked ground)
+// moves to the nearest tile that is on that walk
 export function spots_cups(c) {
   const solid = new Uint8Array(LAND_NP), walked = new Uint8Array(LAND_NP);
   for (let k = 0; k < c.feats.length; k++) if (c.feats[k].kind !== 'u') solid[c.feats[k].y * LAND_W + c.feats[k].x] = 1;
@@ -214,7 +219,8 @@ export function spots_strikes(c) {
   }
 }
 
-// decor keeps a one-tile gap round a find (a pearl has none) and a strike mark, and none stands on the foot of one below it that its picture would cover
+// decor keeps a one-tile gap round a find (a pearl has none) and a strike mark, and none stands on the foot of one below it that its
+// picture would cover
 function in_gap(c, d) {
   const dx = Math.floor(d.x / 48) - 1, dy = Math.floor(d.y / 48) - 1;
   for (let k = 0; k < c.finds.length; k++) {

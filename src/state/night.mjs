@@ -1,7 +1,8 @@
 // The records of the night inside the one game record (state/game.mjs holds it as g.night): which Loikas have been met and named, which were fed today, who stands eating, who woke this press, and the pod a
 // "take her up" waits on. Plain numbers in fixed arrays indexed by the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap).
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
+// Nothing outside state/ assigns to them. Her pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never
+// copied.
 import { ID_MAX, FED_MAX, MET_MAX } from '../data/night.mjs';
 
 export function night_new() {

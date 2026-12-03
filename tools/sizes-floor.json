@@ -1,7 +1,7 @@
 {
- "long_lines": 1705,
+ "long_lines": 1683,
  "complexity": {
-  "count": 85,
+  "count": 84,
   "offenders": [
    "convert/chain.mjs began_of",
    "convert/chain.mjs chain_check",
@@ -13,7 +13,6 @@
    "convert/convert_hold.mjs pod_read",
    "convert/convert_weather.mjs conv_marks",
    "convert/leftout.mjs record_words",
-   "land/biome.mjs allowed_groups",
    "main-load.mjs load_files",
    "main-page.mjs page_boot",
    "main.mjs arrow_step",

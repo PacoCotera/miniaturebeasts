@@ -128,7 +128,8 @@ function bury_tool(ctx, x, y) {
   ctx.redraw();
 }
 
-// One plate left, the band over his column, the pass warned and a stray aimed at his tile for the next action: the next press takes the last
+// One plate left, the band over his column, the pass warned and a stray aimed at his tile for the next action: the next press takes the
+// last
 // plate (the played test of the dark Probe).
 function dark_tool(ctx) {
   const { game } = ctx.live();

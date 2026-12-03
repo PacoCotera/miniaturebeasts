@@ -1,6 +1,8 @@
-// The teaching line the message box takes when nothing else holds it (the reference's loikaTeach, the fruit case): a named Loika is in sight
+// The teaching line the message box takes when nothing else holds it (the reference's loikaTeach, the fruit case): a named Loika is in
+// sight
 // whose kind is not yet identified, and no fruit is in the hand. The reference spends the line at the first feed, which is also what
-// identifies her kind (the Station's known kinds, dock_known_has), so "not identified" stands for "not spent": no flag is added to the save.
+// identifies her kind (the Station's known kinds, dock_known_has), so "not identified" stands for "not spent": no flag is added to the
+// save.
 // It runs on the first walk only; the rewrite stops it with a pod in the Case. Reads the game; writes nothing.
 import { EASE_GONE } from '../data/ease.mjs';
 

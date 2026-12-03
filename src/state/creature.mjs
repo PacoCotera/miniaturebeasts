@@ -29,7 +29,8 @@ export function creature_new() {
     cr_hab: new Uint8Array(CR_MAX),      // writer: game_cr_hab_start, game_cr_hab_end. The habit that plays (data/habit.mjs HAB_*), HAB_NONE when none.
     cr_hab_n: new Uint8Array(CR_MAX),    // writer: game_cr_hab_start, game_cr_hab_step. Actions of it gone by: the tell, then the beats.
     cr_hab_tell: new Uint8Array(CR_MAX), // writer: game_cr_hab_start. How many actions her tell lasts.
-    // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease again) write all five.
+    // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease
+    // again) write all five.
     cr_ease: new Uint8Array(CR_MAX),     // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
     cr_quiet: new Uint8Array(CR_MAX),    // writer: game_cr_ease_set. Quiet actions in a row at this ease (it settles after two or three).
     cr_crowd: new Uint8Array(CR_MAX),    // writer: game_cr_crowd_set. Light he has stayed within 2 tiles of her: the stay's count.
@@ -181,7 +182,8 @@ export function game_cr_token(g, cell, id, x, y, st, t, hide, face, gone) {
   return i;
 }
 
-// The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token), only the habit's three numbers are set here.
+// The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token),
+// only the habit's three numbers are set here.
 export function game_cr_token_hab(g, cell, i, hab, n, tell) {
   const p = g.place[cell];
   p.cr_hab[i] = hab;
@@ -200,7 +202,8 @@ export function game_cr_token_ease(g, cell, i, ease, quiet, crowd, gone_key, gon
   p.cr_gone_rest[i] = gone_rest;
 }
 
-// A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a value under -1 is a tile not yet made a site) until the place is first entered
+// A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a
+// value under -1 is a tile not yet made a site) until the place is first entered
 // and takes it up (rules/creatures.mjs creatures_take_list, which sets the haunt to its site with game_cr_haunts).
 export function game_cr_token_hs(g, cell, i, slot, tile) {
   g.place[cell].cr_hs[i * SLOT_N + slot] = tile < 0 ? -1 : -2 - tile;
@@ -258,7 +261,8 @@ export function game_cr_go(g, i, part, tile) {
   p.cr_go_tile[i] = tile;
 }
 
-// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the reference's c.st = 'hab').
+// A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
+// reference's c.st = 'hab').
 export function game_cr_hab_start(g, i, hab, n, tell) {
   const p = here(g);
   p.cr_st[i] = ST_HAB;

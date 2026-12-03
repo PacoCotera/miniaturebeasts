@@ -1,5 +1,7 @@
-// The IR the layout reads (reference: places/src/format/baked.mjs readBaked). The reference lays a place from the IR it rebuilds out of the place's bytes, which holds less than the generator's IR
-// and some of it in another shape. land_ir_read makes that record from the generator's IR and the baked place without the bytes: the keys readBaked returns, and nothing more.
+// The IR the layout reads (reference: places/src/format/baked.mjs readBaked). The reference lays a place from the IR it rebuilds out of the
+// place's bytes, which holds less than the generator's IR
+// and some of it in another shape. land_ir_read makes that record from the generator's IR and the baked place without the bytes: the keys
+// readBaked returns, and nothing more.
 // Each key says what the round trip does to it. The words (a side, a find's kind) stay words: the baker's tables own them.
 
 const CELL_W = 24;   // a generated place's tiles; a cell's baked place has a one-tile apron, so its origin is one tile before the cell's own
@@ -41,7 +43,8 @@ function spawns_read(list) {
   return out;
 }
 
-// a find: the place's x, y, kinds and chance, then only what the bytes hold of the IR's (`what` if named, `herd` and `hollow` if 0 or more, `forced` if set, `spot` if named)
+// a find: the place's x, y, kinds and chance, then only what the bytes hold of the IR's (`what` if named, `herd` and `hollow` if 0 or more,
+// `forced` if set, `spot` if named)
 function finds_read(placeFinds, irFinds) {
   const out = [];
   for (let i = 0; i < placeFinds.length; i++) {

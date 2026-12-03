@@ -47,7 +47,8 @@ export function topbar_sealed(rec, title, forms, turn) {
   lv.obj_set_pos(rec.right, rx - type_w(words, 0), 9);
 }
 
-// The Case's bar: its title, the part of day at the right, the battery. (The Log and Riding tabs are ui/case-tabs.mjs's; the reference's small picture of the part is not made.)
+// The Case's bar: its title, the part of day at the right, the battery. (The Log and Riding tabs are ui/case-tabs.mjs's; the reference's
+// small picture of the part is not made.)
 export function topbar_case(rec, title, part) {
   lv.label_set_text(rec.title, title);
   lv.obj_set_pos(rec.title, 10, 9);

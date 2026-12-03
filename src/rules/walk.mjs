@@ -75,7 +75,8 @@ export function walk_press(g, lv, dir) {
   if (why === WHY_OPEN && stand_loika_out(g, g.x + DIR_DX[dir], g.y + DIR_DY[dir])) why = WHY_BLOCKED;   // a wild Loika stops the step as any set piece does
   if (why === WHY_OPEN) {   // what lies or stands on the tile and is not baked in the level: a pushed slab, a pod, what a slab left
     front_at(g, lv, g.x + DIR_DX[dir], g.y + DIR_DY[dir], front);
-    // a stone stops the step, charged or not (the reference steps over cups and marks only); a fruit is stepped over, except in a cave (stepsOver)
+    // a stone stops the step, charged or not (the reference steps over cups and marks only); a fruit is stepped over, except in a cave
+    // (stepsOver)
     if (front.kind === FRONT_STONE || (front_stops(front.kind) && !(front.kind === FRONT_FRUIT && lv.ground !== GROUND_CAVE))) why = WHY_BLOCKED;
   }
   game_set_why(g, why);

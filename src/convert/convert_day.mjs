@@ -1,6 +1,8 @@
 // The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record carries them, in the order the save lists them, because
-// nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` say what her sleep habit did today (played, lost, missed): they are carried as the day's sleep record. The other keys of `day.hab`
-// (the calm and shake habits' keys, the sightings paid) are not carried: they stay a counted line of the dropped list. `habits{}` (what each named Loika has learnt) carries what her sleep card has learnt.
+// nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` say what her sleep habit did today (played, lost, missed):
+// they are carried as the day's sleep record. The other keys of `day.hab`
+// (the calm and shake habits' keys, the sightings paid) are not carried: they stay a counted line of the dropped list. `habits{}` (what
+// each named Loika has learnt) carries what her sleep card has learnt.
 import { scan_add } from './scan.mjs';
 import { FED_MAX, ID_MAX } from '../data/night.mjs';
 import { DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
@@ -39,7 +41,8 @@ export function conv_day_hab(sc, rec, hab) {
   if (left > 0) scan_add(sc, 'day.hab', left);
 }
 
-// What her sleep card has learnt: `habits[id].sleep.got` { coat, face, place } as three bits. What else the old save holds of a habit (the ranges noted, the best, plays, the sample, sights; the calm and shake
+// What her sleep card has learnt: `habits[id].sleep.got` { coat, face, place } as three bits. What else the old save holds of a habit (the
+// ranges noted, the best, plays, the sample, sights; the calm and shake
 // habits) stays dropped, counted as one for each such record.
 export function conv_habits(sc, rec, habits) {
   if (!habits || typeof habits !== 'object' || Array.isArray(habits)) return;
@@ -59,7 +62,8 @@ function habits_of(rec, id, kinds) {
   return left;
 }
 
-// Her sleep card's learnt bits from `sleep.got` { coat, face, place }. Returns 1 when the record holds more than that (the notes of her sleep), else 0.
+// Her sleep card's learnt bits from `sleep.got` { coat, face, place }. Returns 1 when the record holds more than that (the notes of her
+// sleep), else 0.
 function sleep_card(rec, id, sleep) {
   if (!sleep || typeof sleep !== 'object') return 1;
   const got = sleep.got || {};

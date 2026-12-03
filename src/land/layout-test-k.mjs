@@ -1,4 +1,5 @@
-// The layout tests' fixtures: a small hand-made world (a 26 x 30 baked place of grass, a tile set of three sprites, three terrains). A table of test data: it has no test of its own.
+// The layout tests' fixtures: a small hand-made world (a 26 x 30 baked place of grass, a tile set of three sprites, three terrains). A
+// table of test data: it has no test of its own.
 import { land_layout_rules } from './layout.mjs';
 
 export const SPRITES = [

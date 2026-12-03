@@ -119,8 +119,10 @@ export function seen_square_lift(g, lv, cx, cy, r) {
   return lifted;
 }
 
-// A named Loika's tell: the tiles on the line from (ax, ay) to (bx, by) are lifted (the reference's liftLine). n is the larger of the two distances; the tile at step i is each end's share rounded to the
-// nearest, a half upward: floor((2 * (a * n + (b - a) * i) + n) / (2 * n)) on each axis, the same tiles as the reference's Math.round for every pair. Both ends are tiles of the place. Returns the tiles newly lifted.
+// A named Loika's tell: the tiles on the line from (ax, ay) to (bx, by) are lifted (the reference's liftLine). n is the larger of the two
+// distances; the tile at step i is each end's share rounded to the
+// nearest, a half upward: floor((2 * (a * n + (b - a) * i) + n) / (2 * n)) on each axis, the same tiles as the reference's Math.round for
+// every pair. Both ends are tiles of the place. Returns the tiles newly lifted.
 export function seen_line_lift(g, ax, ay, bx, by) {
   const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
   if (n === 0) return game_seen_lift(g, ax, ay);

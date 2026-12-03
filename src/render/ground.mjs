@@ -35,7 +35,8 @@ export function decal_dropped(lv, sprite, decal) {
 }
 
 // Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (w * 48 by h * 48) is
-// 0. place: from baked_place_load; lv: its level (the lists in force); set: from baked_tiles_load. bare 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
+// 0. place: from baked_place_load; lv: its level (the lists in force); set: from baked_tiles_load. bare 1: the tiles alone, no decals (the
+// peek lays the decals itself, at its own size: render/decals-small.mjs).
 export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
   const cols = place.w + 1;
   const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));

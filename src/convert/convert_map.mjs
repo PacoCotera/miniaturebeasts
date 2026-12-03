@@ -110,8 +110,10 @@ export function map_tokens(sc, rec, toks) {
     'ease', 'quiet', 'crowd']);
 }
 
-// The four haunts she keeps (`ind.hs`: { water, grass, third, bed }, each { k, x, y, i }) as their tiles: the reference keeps them as the save has them, drawn the night she was made, while the rewrite draws a place's
-// haunts again on its first entry for the night the save is at; the place takes the tiles up (rules/creatures.mjs creatures_take_list). The rest of `ind` (her doings, her name, her routine's target) is made again.
+// The four haunts she keeps (`ind.hs`: { water, grass, third, bed }, each { k, x, y, i }) as their tiles: the reference keeps them as the
+// save has them, drawn the night she was made, while the rewrite draws a place's
+// haunts again on its first entry for the night the save is at; the place takes the tiles up (rules/creatures.mjs creatures_take_list). The
+// rest of `ind` (her doings, her name, her routine's target) is made again.
 function token_hs(sc, rec, i, ind) {
   if (!ind || typeof ind !== 'object' || !ind.hs || typeof ind.hs !== 'object') return;
   for (let s = 0; s < SLOT_N; s++) {
@@ -123,8 +125,10 @@ function token_hs(sc, rec, i, ind) {
   }
 }
 
-// Is she still gone when the save opens? Her bolt (`gone`: { t, night, part }) ends on her first action (the reference's easeLoika :2322-2323) when it was a day's bolt with no part of day, or when the part of day it
-// was made in has passed (a day's bolt), or the turn it was made in has passed (a night's bolt); the rewrite keeps only the flag, so a bolt that has ended by the save's own clock is not carried.
+// Is she still gone when the save opens? Her bolt (`gone`: { t, night, part }) ends on her first action (the reference's easeLoika
+// :2322-2323) when it was a day's bolt with no part of day, or when the part of day it
+// was made in has passed (a day's bolt), or the turn it was made in has passed (a night's bolt); the rewrite keeps only the flag, so a bolt
+// that has ended by the save's own clock is not carried.
 // Its end is kept too (a night's bolt ends with the night the save is at, a day's with the part of day it was made in, and the count of
 // actions he has stayed off): returned as the key of rec.lc_gone_key, GONE_NONE
 // when she is not gone.
@@ -147,7 +151,8 @@ function token_ease(sc, rec, i, t) {
   if (t.gone && typeof t.gone === 'object') rec.lc_gone_rest[i] = Math.min(255, scan_int(sc, t.gone.rest, 0, I32_MAX, 0));
 }
 
-// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told by the count, and the sleep has no visitor); another habit (calm, shake) is
+// The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told
+// by the count, and the sleep has no visitor); another habit (calm, shake) is
 // not built and is counted as left out, as are the notes a sleep habit holds.
 function token_hab(sc, rec, i, hb) {
   if (hb === undefined || hb === null) return;

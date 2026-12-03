@@ -32,12 +32,14 @@ function peek_add(out, mark, x, y) {
   out.n += 1;
 }
 
-// Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's `see` of leftItemsAll).
+// Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's `see` of
+// leftItemsAll).
 function peek_sees(g, lv, x, y) {
   return seen_is_seen(g, lv, x, y) === 1 && finds_reachable_near(lv, x, y) === 1;
 }
 
-// The mark of the set piece `s` of the level's list, or LOOK_MARK_NONE: a stone holding a storm charge or warm this turn, a full cup, a strike mark a press could read now (the reference's leftItemsAll).
+// The mark of the set piece `s` of the level's list, or LOOK_MARK_NONE: a stone holding a storm charge or warm this turn, a full cup, a
+// strike mark a press could read now (the reference's leftItemsAll).
 function piece_mark(g, lv, s) {
   const p = game_here(g).piece;
   const k = lv.feat_kind[s];
@@ -65,7 +67,8 @@ function tufts_add(out, g, lv) {
   }
 }
 
-// out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order, then the tufts; a row's order is that order.
+// out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order, then
+// the tufts; a row's order is that order.
 export function peek_fill(out, g, lv) {
   const pl = game_here(g);
   out.n = 0;

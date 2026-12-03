@@ -1,6 +1,8 @@
-// The layout's slab (reference: gen7/adapt7.mjs, the slab block): about one place in five lays one pushable slab (feat kind 's'), under the old rule: a free tile beyond, a tile to stand on, water or cliff on at most one side.
+// The layout's slab (reference: gen7/adapt7.mjs, the slab block): about one place in five lays one pushable slab (feat kind 's'), under the
+// old rule: a free tile beyond, a tile to stand on, water or cliff on at most one side.
 // What lies under is seeded by the land and never empty: a pod about one time in three, else a material (Essence) or a find (Data).
-// The sort of the candidates is a stable insertion sort of this file (rewrite-land-num-1's num_sort had not landed): the reference's sort is stable, so equal scores keep the scan order.
+// The sort of the candidates is a stable insertion sort of this file (rewrite-land-num-1's num_sort had not landed): the reference's sort
+// is stable, so equal scores keep the scan order.
 import { dice_draw_isi, dice_draw_isiii } from '../rules/dice.mjs';
 import { LAND_W, LAND_H, LAND_NP, T_BLOCK, T_WATER, T_DEEP, T_CLIFF, T_CWALL, T_ISLE, T_WADE, T_STEP, SLAB_EVERY } from './layout-k.mjs';
 import { spots_ok_at, spots_used_add } from './layout-spots.mjs';
@@ -56,7 +58,8 @@ function slab_fits(c, x, y, strikeAt) {
     && Math.abs(x - c.spawnX) + Math.abs(y - c.spawnY) >= 4 && slab_sides_ok(c, x, y);
 }
 
-// fits() also needs the slab tile solid to leave compId's reach whole (a slab in a one-wide way would split the walk from a way in): the same flood as compId's, the slab tile shut
+// fits() also needs the slab tile solid to leave compId's reach whole (a slab in a one-wide way would split the walk from a way in): the
+// same flood as compId's, the slab tile shut
 function slab_whole(c, sx, sy) {
   const seen = new Uint8Array(LAND_NP), shut = sy * LAND_W + sx, runs = reach_runs(c, 0), pts = pts_new(runs.n + 1);
   if (c.spawnY * LAND_W + c.spawnX !== shut) pts_add(pts, c.spawnX, c.spawnY);

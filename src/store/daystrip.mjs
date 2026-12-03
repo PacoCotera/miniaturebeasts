@@ -25,7 +25,8 @@ function piece_ok(p) {
   return !!p && p.px && p.px.length === p.w * p.h;
 }
 
-// rec: the parsed JSON. Returns { err, frame, overlay, strips }: each { w, h, bgra }; strips has one for each part of day and light of its pixel (part * 3 + light spent mod 3).
+// rec: the parsed JSON. Returns { err, frame, overlay, strips }: each { w, h, bgra }; strips has one for each part of day and light of its
+// pixel (part * 3 + light spent mod 3).
 export function daystrip_load(rec) {
   const out = { err: DAYSTRIP_OK, frame: null, overlay: null, strips: [] };
   if (!rec || rec.format !== 1) { out.err = DAYSTRIP_ERR_FORMAT; return out; }

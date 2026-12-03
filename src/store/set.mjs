@@ -24,7 +24,8 @@ function map_load(map, bytes) {
   return bytes ? mapfile_load(map, bytes) : MAPFILE_OK;
 }
 
-// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table, stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for none) }.
+// src: { realm, creatures, places: [parsed place files], blocked: the walk table's blocked list, sprites: the tile set's sprite table,
+// stones: the seed's stones.json parsed (or absent), roam: the same, map: the seed's map.bin's bytes (or null for none) }.
 // Returns { err, what, world, places, seed }: places[cell] is the baked place of a cell (null for a cell the game does not hold), world.lv[cell] its level, and `what` the id of the file that was not whole.
 export function set_build(src) {
   const out = { err: SET_OK, what: '', world: null, places: new Array(MAP_CELLS).fill(null), seed: 0, map: mapfile_new(), creatures: src.creatures, blocked: src.blocked, sprites: src.sprites };

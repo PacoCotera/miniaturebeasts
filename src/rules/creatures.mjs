@@ -133,8 +133,10 @@ function creatures_take_list(g, lv) {
   }
 }
 
-// The haunts an old save gave her in place of the drawn ones: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 - tile (game_cr_token_hs). The reference keeps them as drawn the night she
-// was made, while the draw above is for the night the save is at. Each tile is the place's site at that tile (the first in the list); a haunt the save has none for is none. She has the drawn haunts when the save gave none.
+// The haunts an old save gave her in place of the drawn ones: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 -
+// tile (game_cr_token_hs). The reference keeps them as drawn the night she
+// was made, while the draw above is for the night the save is at. Each tile is the place's site at that tile (the first in the list); a
+// haunt the save has none for is none. She has the drawn haunts when the save gave none.
 function haunts_saved(pl, sites, i, hs) {
   let any = 0;
   for (let s = 0; s < SLOT_N; s++) if (pl.cr_hs[i * SLOT_N + s] < NO_SITE) any = 1;
@@ -259,7 +261,8 @@ function path_step_toward(g, lv, i, tx, ty, n) {
 }
 
 // ---------- one action ----------
-// Does something other than her routine have her action? Her pod opened in this press (her routine starts with the next action), she stands eating, or her sleep habit plays (the tell, then four beats: she holds
+// Does something other than her routine have her action? Her pod opened in this press (her routine starts with the next action), she stands
+// eating, or her sleep habit plays (the tell, then four beats: she holds
 // still, rules/habit.mjs).
 function creature_action_taken(g, lv, i, rt, turned) {
   const id = game_here(g).cr_id[i];

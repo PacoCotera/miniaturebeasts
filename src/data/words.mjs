@@ -66,7 +66,8 @@ export const WORD_FACE_TURN = 'Turn ';
 export const WORD_FACE_POD = 'Face the pod';
 export const WORD_WAY_BACK_TO = 'Way back: ';
 export const WORD_NOTHING_MOVING = 'Nothing is moving here · ← Leave';
-// "Face the beat" is read by ui/line-table.mjs. WORD_FACE_STONE and WORD_FACE_STRIKE are read by nothing: the line table takes the same words from data/pieces-words.mjs (WORD_CHECK_FACE_*). Unused, for the architect (review 3.2).
+// "Face the beat" is read by ui/line-table.mjs. WORD_FACE_STONE and WORD_FACE_STRIKE are read by nothing: the line table takes the same
+// words from data/pieces-words.mjs (WORD_CHECK_FACE_*). Unused, for the architect (review 3.2).
 export const WORD_FACE_BEAT = 'Face the beat';
 export const WORD_FACE_STONE = 'Face the stone';
 export const WORD_FACE_STRIKE = 'Face the strike mark';

@@ -104,7 +104,8 @@ function source_at(i, Tp) {
   return APRON * TILE + (((4 * i + 3) * TILE / (4 * Tp)) | 0);
 }
 
-// The colour of small pixel (i, j) of the place, whose source in the chunk is (u, v), or 0 for none: a prop or crown where it is; else the ground, with its decals over it, where the veil's mask leaves it clear.
+// The colour of small pixel (i, j) of the place, whose source in the chunk is (u, v), or 0 for none: a prop or crown where it is; else the
+// ground, with its decals over it, where the veil's mask leaves it clear.
 function small_colour(o, i, j, u, v) {
   const c = pp.sprites[v * VIEW_W + u];
   if (c !== 0) return c;
@@ -164,7 +165,8 @@ function mark_stand(view, look, which, x0, y0, Tp, tx, ty) {
   mark_blit(view, look, which, x0 + tx * Tp + (Tp >> 1) - LOOK_MARK_AX[which], y0 + ty * Tp + Tp - LOOK_MARK_AY[which]);
 }
 
-// An unread strike mark on tile (tx, ty) of the place whose corner is (x0, y0): the walk's own picture of it (its first frame, as the reference draws it standing still), 1:1, centred on the tile's middle, mirrored as in the walk.
+// An unread strike mark on tile (tx, ty) of the place whose corner is (x0, y0): the walk's own picture of it (its first frame, as the
+// reference draws it standing still), 1:1, centred on the tile's middle, mirrored as in the walk.
 function strike_stand(view, pieces, x0, y0, Tp, tx, ty) {
   const pic = pieces.mark_unread[0];
   const cx = x0 + tx * Tp + (Tp >> 1);
@@ -196,7 +198,9 @@ function bushes_small(view, g, art, lv, cell, x0, y0, Tp) {
 }
 
 // Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the baked places of the eight cells round it, each half in view. held: the world record
-// (store/set.mjs), places: the baked places by slot, set: the tile set, realm: the realm's colours, art: the walk art (the bushes), look: the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs), pieces: the stones' art (store/piecesart.mjs, the strike mark's picture).
+// (store/set.mjs), places: the baked places by slot, set: the tile set, realm: the realm's colours, art: the walk art (the bushes), look:
+// the look art (store/lookart.mjs), items: what is to take (rules/peek.mjs), pieces: the stones' art (store/piecesart.mjs, the strike
+// mark's picture).
 export function peek_draw(view, g, held, places, set, realm, art, look, items, pieces) {
   const slot = world_slot(held, g.cell);
   const lv = held.lv[slot];

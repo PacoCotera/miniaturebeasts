@@ -1,6 +1,7 @@
 // The day strip of the top bar, as the reference's drawDayBar lays it: a frame of 66 x 21 with the marker's notches, a glass of 64 x 15 showing a window on the looping strip of the six part pictures, one pixel
 // for each three light, the current part's plate and picture lit, the fading ends and the centre tick over it, and the world turn's number beside it. Only LVGL's own calls, from api.json.
-// The pictures are baked (store/daystrip.mjs); one strip for each part of day and each light of a pixel, so a change of part is a change of picture and a press is a move of the strip. The strip does not glide: it is at rest after each press
+// The pictures are baked (store/daystrip.mjs); one strip for each part of day and each light of a pixel, so a change of part is a change of
+// picture and a press is a move of the strip. The strip does not glide: it is at rest after each press
 // (the reference's reduced motion).
 import { lv, font_get } from '../lvgl/lv.mjs';
 import { FONT_REF } from '../lvgl/gen/consts.mjs';
@@ -45,7 +46,8 @@ function turn_set(n) {
   lv.obj_set_pos(strip.label, TURN_RIGHT - type_w(text, 0), TURN_Y);
 }
 
-// Where the strip lies in its glass for `spent` light: the glass shows the light spent at its centre, in the strip's middle loop (the loop is DAY_LIGHT light, STRIP_LOOP_PX px). The whole pixels move the
+// Where the strip lies in its glass for `spent` light: the glass shows the light spent at its centre, in the strip's middle loop (the loop
+// is DAY_LIGHT light, STRIP_LOOP_PX px). The whole pixels move the
 // strip; the light left over (spent mod 3) picks the strip baked for it, where the part edges are rounded as the reference rounds them.
 function strip_x(spent) {
   return STRIP_GLASS_W / 2 - (STRIP_LOOP_PX + Math.floor(spent / STRIP_LIGHT_PER_PX));

@@ -1,6 +1,9 @@
-// The layout: a baked place read to the page's walk grid (reference: gen7/adapt7.mjs adaptCell, and tools/bake-place.mjs gridOf and fitsOf for the grid and its fits). Pure: no page state.
-//   land_layout(place, ir, rules, o)   the layout of one place: place is the baked place (26 x 30 with its apron), ir the IR as land_ir_read gives it, rules the tile tables (land_layout_rules),
-//                                      o = { key, cell, land (the region's land kind of the cell), spawns (the region's spawn cells), gate, deep (the region's cells), seed, shut (four bits: N 1, S 2, W 4, E 8) }.
+// The layout: a baked place read to the page's walk grid (reference: gen7/adapt7.mjs adaptCell, and tools/bake-place.mjs gridOf and fitsOf
+// for the grid and its fits). Pure: no page state.
+// land_layout(place, ir, rules, o)   the layout of one place: place is the baked place (26 x 30 with its apron), ir the IR as land_ir_read
+// gives it, rules the tile tables (land_layout_rules),
+// o = { key, cell, land (the region's land kind of the cell), spawns (the region's spawn cells), gate, deep (the region's cells), seed,
+// shut (four bits: N 1, S 2, W 4, E 8) }.
 //   land_grid(lay)                     the keys of the place file's `grid` but `raised`, as plain data.
 //   land_fits(place, ir, rules, o)     the fits for every set of shut sides that has a way in: { by, list } (docs/layout-fit.md).
 import {
@@ -11,7 +14,8 @@ import { reach_openings, reach_spawn, reach_comps, reach_ground, reach_sides, re
 import { spots_finds, spots_first_bush, spots_specials, spots_cups, spots_strikes, spots_decals } from './layout-spots.mjs';
 import { slab_place } from './layout-slab.mjs';
 
-// The tile tables the layout reads: sprites (the tile set's, as read), tile_of (the tile kind of a terrain byte, GRASS where the terrain table names none) and cliff (the terrain byte of the cliff, -1 when there is none).
+// The tile tables the layout reads: sprites (the tile set's, as read), tile_of (the tile kind of a terrain byte, GRASS where the terrain
+// table names none) and cliff (the terrain byte of the cliff, -1 when there is none).
 export function land_layout_rules(sprites, terrains) {
   const tile_of = new Uint8Array(256);
   let cliff = -1;
@@ -54,7 +58,8 @@ function shift_traces(list) {
   return out;
 }
 
-// the earth banks of the cell: the two columns of a way up and the four rows under its top, in the cell's tiles, blocked rock until a Rupar digs them. The id comes from the site's world tile and lies above every cell-edge index
+// the earth banks of the cell: the two columns of a way up and the four rows under its top, in the cell's tiles, blocked rock until a Rupar
+// digs them. The id comes from the site's world tile and lies above every cell-edge index
 function banks_of(ir) {
   const out = [], list = ir.banks || [];
   for (let k = 0; k < list.length; k++) {

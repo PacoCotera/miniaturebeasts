@@ -1,7 +1,11 @@
-// The decals (the flowers, pebbles and tufts of a place's ground) as the look-around lays them. The reference draws the place at 2 Tp px a tile (24 or 16) and keeps every second pixel (places/src/ground.mjs renderSmall),
-// and at that size a decal is not the 48 px picture sampled but its own reduced picture: each 2 x 2 block of the sprite (3 x 3 at 16 px) becomes the block's most frequent colour, the darker one on a tie, clear unless half
-// of the block is drawn (places/src/bakeset.mjs halve, places/src/sixteen.mjs thirds), set down at the anchor's reduced place (sprites.mjs scaleTo, blitPlaced). Here the decals of one place are laid straight into
-// the small picture: a pixel of the 2 Tp px picture shows when both its coordinates are odd. Whole numbers only; the reduced pictures are made once for a tile set and size.
+// The decals (the flowers, pebbles and tufts of a place's ground) as the look-around lays them. The reference draws the place at 2 Tp px a
+// tile (24 or 16) and keeps every second pixel (places/src/ground.mjs renderSmall),
+// and at that size a decal is not the 48 px picture sampled but its own reduced picture: each 2 x 2 block of the sprite (3 x 3 at 16 px)
+// becomes the block's most frequent colour, the darker one on a tie, clear unless half
+// of the block is drawn (places/src/bakeset.mjs halve, places/src/sixteen.mjs thirds), set down at the anchor's reduced place (sprites.mjs
+// scaleTo, blitPlaced). Here the decals of one place are laid straight into
+// the small picture: a pixel of the 2 Tp px picture shows when both its coordinates are odd. Whole numbers only; the reduced pictures are
+// made once for a tile set and size.
 import { TILE, APRON, PLACE_MAX_W, PLACE_MAX_H, PEEK_TILE_SMALL } from '../data/walk.mjs';
 import { blit_rle } from './blit.mjs';
 import { decal_dropped } from './ground.mjs';
@@ -12,7 +16,8 @@ const full = new Uint8Array(FULL_MAX);
 const lum = new Float32Array(256);
 const cache = { set: null, size: 0, kind: [] };   // the reduced pictures { w, h, ax, ay, px } by the tile set's sprite number
 
-// The luminance of each palette number as the reference's reduction reads it: at 24 px the whole palette, at 16 px only the tile set's own colours (the first 48 numbers count as 0).
+// The luminance of each palette number as the reference's reduction reads it: at 24 px the whole palette, at 16 px only the tile set's own
+// colours (the first 48 numbers count as 0).
 function lum_fill(set, palette, k) {
   lum.fill(0);
   for (let i = k === 2 ? 0 : FIRST_SET_INDEX; i < palette.length; i++) {
@@ -37,7 +42,8 @@ function beats(v, c, best, best_n) {
   return lum[v] !== lum[best] ? lum[v] < lum[best] : v < best;
 }
 
-// The block (bx, by) of a picture w x h reduced by k: its most frequent colour, the darker on a tie (the lower number on equal light), or 0 when under half of it is drawn.
+// The block (bx, by) of a picture w x h reduced by k: its most frequent colour, the darker on a tie (the lower number on equal light), or 0
+// when under half of it is drawn.
 function block_colour(px, w, h, k, bx, by) {
   let n = 0;
   let opaque = 0;
@@ -77,7 +83,8 @@ function small_of(set, kind, size) {
   return cache.kind[kind];
 }
 
-// The decals of the place laid into `layer`, the place's small picture (grid.w * Tp by grid.h * Tp numbers, 0 where none): lv the place's level, set the tile set, palette the view's palette (the walk art's), Tp the
+// The decals of the place laid into `layer`, the place's small picture (grid.w * Tp by grid.h * Tp numbers, 0 where none): lv the place's
+// level, set the tile set, palette the view's palette (the walk art's), Tp the
 // tile size of the look-around (12 or 8).
 export function decals_small_fill(layer, place, lv, set, palette, Tp) {
   const size = 2 * Tp;
@@ -92,7 +99,8 @@ export function decals_small_fill(layer, place, lv, set, palette, Tp) {
   }
 }
 
-// One reduced picture with its corner at (x0, y0) of the 2 Tp px picture, into the layer (cols x rows): only the pixels with both coordinates odd are kept, the grid's corner (the apron skipped) the layer's.
+// One reduced picture with its corner at (x0, y0) of the 2 Tp px picture, into the layer (cols x rows): only the pixels with both
+// coordinates odd are kept, the grid's corner (the apron skipped) the layer's.
 function pic_lay(layer, pic, x0, y0, cols, rows, Tp) {
   for (let v = 0; v < pic.h; v++) {
     const j = ((y0 + v - 1) >> 1) - APRON * Tp;
