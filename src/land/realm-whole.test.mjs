@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS, WHOLE_OK, WHOLE_ERR_STAIRS } from './realm-whole.mjs';
+import { land_realm7_new, land_realm7, land_realm7_trails, ROUNDS, WHOLE_OK, WHOLE_ERR_STAIRS, WHOLE_ERR_FEATURES, trails_refused } from './realm-whole.mjs';
 import { seed_world, RULE } from './region-fixture.test.mjs';
 import { LK_START, LK_BRIDGE } from './roads-k.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
@@ -28,6 +28,15 @@ test('a realm whose stairs pass the table answers WHOLE_ERR_STAIRS and lays no t
   land_realm7_trails(SET_SEEDS[0], W);
   assert.equal(W.err, WHOLE_ERR_STAIRS);
   assert.equal(W.R.nlists, lists);
+});
+
+test('the 48 seeds\' first realm passes no table; a feature list that was refused answers WHOLE_ERR_FEATURES', () => {
+  const W = seed_world();
+  assert.equal(W.err, WHOLE_OK);
+  assert.equal(trails_refused(W), WHOLE_OK);
+  W.F.over = 1;
+  assert.equal(trails_refused(W), WHOLE_ERR_FEATURES);
+  W.F.over = 0;
 });
 
 test('the trails end with the start branches, one list each, of the kind start', () => {
