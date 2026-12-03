@@ -101,6 +101,12 @@ Where the numbers are doubles and where they are whole:
 8. **Not yours:** `src/state/`, `src/store/save/`, `src/state/restore*.mjs`, `src/rules/` (but reading `dice.mjs`), `src/render/`, `src/ui/`, the `main` files, `src/data/` files that exist, `baked/land/`. The save chain runs beside you.
 9. **Done means** the checker says equal on the 48 seeds, the unit tests pass, `tools/check-all.sh` is as before, and the 83 save replays are untouched (you changed nothing they read: say so, do not run them).
 
+Added 2026-12-02 (rewrite-architect-7, from what landed; they bind the jobs not yet started, and 'As built' below lists what the landed ones owe):
+
+10. **A record is made once.** Every array a module needs is made in its `..._new` function, which the context calls once a process. No typed array, list or object is made inside a function that runs a seed, a cell or a tile; the report says the bytes of each array of the record.
+11. **A cache says its size.** Slots are a named constant in the module's `-k.mjs`; the report says slots times bytes. A cache or a table as large as the world (one entry a tile or a cell of all 25 regions) is not made: it is a table of the cells in use.
+12. **`tools/check-land.sh` is not a job's proof** until the checkers share one private copy of the reference (gap 7 of `runs/rewrite-architect-7/final.md`): the proof is the job's own checker's line.
+
 ## The modules, in the order they can run
 
 Reference paths are under `prototypes/` of the unpacked tree; `gen7/` is `exploration/src/gen7/`. "Checked at" is the reference's function the checker compares.
@@ -154,6 +160,31 @@ What one layer hands the next. Each is plain data, so a checker can lay the refe
 - **Caves** (`genCave2`, `placeTrees`), the dead half of generator 2, the hand-set places and their bake (`places/src/bake/build.mjs`, `ldtk.mjs`, `rules.mjs`, `mirror.mjs`, `automap.mjs`, `edges.mjs`, `adapter.mjs`).
 - **The page's package store, worker and wait pips** (`store/package-*.mjs`, `worker.mjs`, `logic/waitpips.mjs`), the sector's presets, the tools' diagnostic exports (`loneCauses`, `bankDebug`).
 - **The haunts** (`gen7/haunts.mjs`, `haunt-walk.mjs`): the rewrite has them in `rules/haunts.mjs` and `rules/sites.mjs`.
+
+## As built on 2026-12-02
+
+Read at main `21b4359` by rewrite-architect-7; the measures and the reasons are in `runs/rewrite-architect-7/final.md`.
+
+- **Landed, each equal on the 48 seeds by its own checker:** rows 0 to 11 and 15 (frame, num, bake, layout, features, passes-1, realm-1, roads, realm-2, levels-1, levels-2, region, decor): 116 modules, 18,725 lines. Row 12 (terrain-1) is running. The estimate of 15,000 to 20,000 lines for the whole port is passed with nine jobs to go; about 30,000 is the new guess.
+- **The rest of the table has new briefs:** rows 5b, 13, 14, 16, 17, 18, 19 and 20 are `rewrite-land-passes-2-2`, `-terrain-2-2`, `-terrain-3-2`, `-hold-1-2`, `-hold-2-2`, `-ir-1-2`, `-join-1-2` and `-page-1-2`; each starts after the one before it. The briefs without the last `-2` name functions and files that were built under other names.
+- **The names as built** (the table above keeps the reference's):
+
+| The plan or the reference says | Built as |
+| --- | --- |
+| `land_raw`, `land_realm`, `land_region` (seams) | One record `W` from `land_realm7_new(rule)`, filled by `land_realm7(seed, W)`: `W.realm`, `W.regions`, `W.X.stairs`, `W.F` (features), `W.R` (trails) (`realm-whole.mjs`) |
+| A cell's levels | `land_lv_new(rule, small)`, `land_lv_set(V, seed, realm, stairs, n)`, `land_level_cell`, `land_tile_level`, `land_raised`, `land_find_wayup`, `land_bank_wayups` (`levels-cell.mjs` and its parts) |
+| Generator 2's edge model | `side_kind`, `soft_ground`, `bank_edges`, `can_step_in`, `edge_index`, `passable_in`, `stair_pos` (`edge.mjs`); `port_at`, `port_offset`, `edge_of_step` (`region-hash.mjs`) |
+| `route` (the A* of `region.mjs`) | Not in region-1; it is terrain-1's `land_route_new(cap)`, `land_route(Rt, W, H, from, to, cost, rec, hw)` (`streams-route.mjs`) |
+| The seed's place context | `land_ctx_new(rule, tone)` once a process, `land_ctx(seed, C)` once a seed (`ctx.mjs`); a later job adds its arrays by ONE line there (`land_cell_arrays(C)`, `land_plan_arrays(C)`, `land_sector_arrays(C)`) |
+| The terrain window | terrain-1's `win = { t, raised, mask, W, H, gx0, gy0 }`; the passes' scratch is `land_work_make(W, H)` (`passes-work.mjs`) |
+| `land_place` (seam) | `land_bake(ir, rules)` takes the IR as the reference's object, words and all; `rules_read()` is in `tools/land/rules-read.mjs` |
+| `land_grid` (seam) | `land_ir_read(ir, place)`, `land_layout(place, ir, rules, o)`, `land_grid(lay)`, `land_fits` |
+| The decor's `land` record | Five readers and slot arrays, filled by the checker with the reference's until rows 14 and 16 land: `land_decor_make(seed, L, R, out)` |
+
+- **A third file comes from the reference's page:** `roam.json` (the kind of every cell edge, the gate's cell, the realm's creature list of a new game), made by `tools/bake-roam.mjs`, added by rewrite-turn-stream-1 after this page was written. No script of the bake calls it. Row 19 copies it; row 20 makes it.
+- **The rewrite's rules do not make the realm's creature list:** a new game reads it from `roam.json` (`store/roam.mjs` into `state/roster.mjs`). Row 17 compares `land_life` with that file, not with a rule.
+- **Reports not on main:** frame-1, features-1, realm-1, realm-2 and levels-1 wrote theirs in the internal repo (`runs/<job>/final.md` there). region-1's was never pushed; it is copied unchanged to `runs/rewrite-land-region-1/final.md` here, because five briefs read it.
+- **What the landed rows owe** (rules 5, 10 and 11; none changes an answer, each is a job in the report): the layout, the place reader and the bake carry words inside (rule 5); the realm, the decor, the bake and the layout make arrays on every call (rule 10); the levels' and the decor's caches are the reference's sizes, and two of the levels' tables are as large as the world (rule 11).
 
 ## Not covered
 
