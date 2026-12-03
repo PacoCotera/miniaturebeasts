@@ -23,7 +23,7 @@ function top_diff(label, win, want) {
 export function ref_window(place, seed, X, Y) {
   let args = null;
   globalThis.LAND_TAP = (kind, label, payload) => {
-    if (label === 'topsOf') args = copy_payload(payload);
+    if (kind === 'mark' && label === 'topsOf') args = copy_payload(payload);
   };
   const res = place.windowGaps(seed, X, Y);
   globalThis.LAND_TAP = null;

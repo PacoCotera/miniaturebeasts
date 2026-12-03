@@ -11,13 +11,14 @@ if [ -z "$DIR" ] || [[ "$DIR" == *.scratch* ]]; then
 fi
 GEN7="$DIR/prototypes/exploration/src/gen7"
 
-# The marks of a finished copy: the levels taps (two helper scripts), the realm and region taps, the place export.
-# The passes, passes-2, terrain-1 and terrain-2 checkers need more edits in gen7/place.mjs and streams.mjs (terrain-2's: tools/land/check-terrain-2-taps.mjs) that this script does not make: tools/check-land.sh does not run them.
+# The marks of a finished copy: the levels taps (two helper scripts), the realm and region taps, the place export, the window and stream taps (terrain-1, passes, passes-2), the stage marks (terrain-2, terrain-3).
 made() {
   [ -f "$GEN7/levels.mjs" ] && grep -q "LAND_TAP('stageBits'" "$GEN7/levels.mjs" && grep -q "LAND_TAP('landPipeline'" "$GEN7/levels.mjs" \
     && grep -q "LAND_TAP('spineRanges'" "$GEN7/shape.mjs" && grep -q "LAND_TAP('regionAt'" "$GEN7/region.mjs" \
     && grep -q "LAND_TAP('realmRoads'" "$GEN7/roads.mjs" && grep -q "LAND_TAP('realmFeatures'" "$GEN7/features.mjs" \
-    && grep -q '^export { landOf };' "$GEN7/place.mjs"
+    && grep -q '^export { landOf };' "$GEN7/place.mjs" \
+    && grep -q "LAND_TAP('cutThicketGaps:ret'" "$GEN7/place.mjs" && grep -q "LAND_TAP('bridgeList'" "$GEN7/streams.mjs" \
+    && grep -q "LAND_TAP('mark', 'topsOf'" "$GEN7/place.mjs" && grep -q "LAND_TAP('mark', 'gap rounds'" "$GEN7/place.mjs"
 }
 
 if made; then
@@ -28,6 +29,9 @@ if [ ! -f "$GEN7/levels.mjs" ]; then bash "$HERE/parity/ref-unpack.sh" "$DIR"; f
 node "$HERE/tools/land/check-levels-1-ref.mjs" "$DIR"
 node "$HERE/tools/land/check-levels-2-ref.mjs" "$DIR"
 node "$HERE/tools/land/ref-taps.mjs" "$DIR"
+node "$HERE/tools/land/ref-taps-window.mjs" "$DIR"
+# terrain-3's taps file lays terrain-2's first, then its own.
+LAND_REF="$DIR" node "$HERE/tools/land/check-terrain-3-taps.mjs"
 if ! made; then
   echo "ref-make: $DIR still lacks a tap or an export after the edits" >&2
   exit 1

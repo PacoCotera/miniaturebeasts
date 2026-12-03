@@ -17,9 +17,14 @@ const EXPORT_LAND = 'export { landOf };';
 export function apply_terrain_3_taps(file) {
   const laid = apply_taps(file);
   let src = readFileSync(file, 'utf8');
-  if (src.includes("'topsOf'") && src.includes(EXPORT_LAND)) return laid;
-  if (src.indexOf(TOPS_HEAD) < 0) throw new Error('the reference has no ' + TOPS_HEAD);
-  src = src.replace(TOPS_HEAD, () => TOPS_HEAD + '\n' + TOPS_TAP) + '\n' + EXPORT_LAND + '\n';
+  const tapped = src.includes("'topsOf'");
+  const exported = src.includes(EXPORT_LAND);
+  if (tapped && exported) return laid;
+  if (!tapped) {
+    if (src.indexOf(TOPS_HEAD) < 0) throw new Error('the reference has no ' + TOPS_HEAD);
+    src = src.replace(TOPS_HEAD, () => TOPS_HEAD + '\n' + TOPS_TAP);
+  }
+  if (!exported) src = src.replace(/\n*$/, '\n') + EXPORT_LAND + '\n';
   writeFileSync(file, src);
   return true;
 }
