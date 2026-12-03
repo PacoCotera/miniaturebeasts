@@ -14,6 +14,8 @@ import { MAT_COUNT } from './data/hold.mjs';
 import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs';
 import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
+import { nametag_build, nametag_show } from './ui/nametag.mjs';
+import { game_here } from './state/game.mjs';
 import { screen_root } from './ui/screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
@@ -29,6 +31,7 @@ export const fxs = {
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
+  nametag_build(screen_root());
   counters_reset();
   platform_mute_bind(document.getElementById('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
 }
@@ -78,10 +81,18 @@ export function fx_over(view, cam, art, now) {
 }
 
 // The counters and the chips for the screen as it stands: world 1 when the field's view is the place alone.
-export function fx_screen(g, cam, now, motion, world) {
+export function fx_screen(g, cam, now, motion, world, status, lv_level, art) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
   plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
   floats_show(fxs.fx, cam, now, motion, world);
+  nametag_show(g, lv_level, fxs.fx, art, cam, status.names, status.her, world === 1 ? creature_of(g, status.her) : -1, now, motion, world);
+}
+
+// Her place in the creature list of the place the game stands in, or -1.
+function creature_of(g, id) {
+  const pl = game_here(g);
+  for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
+  return -1;
 }
 
 // 1 while the keys wait on a plate lost (a held walk has stopped on it: main.mjs arrow_step).

@@ -7,7 +7,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { her_screen } from './her-screen.mjs';
 import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
-import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
+import { CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { idle_way } from './idle.mjs';
@@ -52,7 +52,8 @@ export function status_new() {
     lway: new Uint8Array(LEFT_KINDS),
     wild: -1,                                  // the id of the named Loika in sight whose kind is not yet identified (the bottom line names her), else -1
     wx: conditions_new(),                      // the conditions at the bottom line's right end (rules/conditions.mjs), filled by the caller that knows the seed
-    mark_x: -1, mark_y: -1,                // the tile of a slab, a pod or a slab's leftovers the check button acts on: it is marked with the amber corners
+    her: -1,                                   // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
+    mark_x: -1, mark_y: -1,              // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
   };
 }
 
@@ -69,7 +70,7 @@ export function status_fill(out, g, lv, w = null) {
   out.lway.set(scan.way);
   out.mark_x = -1;
   out.mark_y = -1;
-  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_DIG_POD || out.check === CHECK_TAKE_HER) {
+  if (out.check === CHECK_PUSH || out.check === CHECK_TAKE_MAT || out.check === CHECK_TAKE_FIND || out.check === CHECK_POD || out.check === CHECK_DIG_POD || out.check === CHECK_TAKE_HER || out.check === CHECK_OFFER) {
     front_find(g, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;
@@ -87,5 +88,6 @@ export function status_fill(out, g, lv, w = null) {
   goal_fill(out, g);
   const her = her_screen(g, lv);
   out.wild = her >= 0 && !dock_known_has(g.dock, SP_LOIKA) ? her : -1;
+  out.her = her;
   teach_fill(out, g);
 }

@@ -48,3 +48,14 @@ export const PIECE_MARK_MS = 500;         // an unread strike mark's frame time,
 export const PIECE_MARK_FLIP_TAG = 9;     // the hashes of a mark's place: the mirror, and the frame's shift
 export const PIECE_MARK_SHIFT_TAG = 3;
 export const PIECE_MARK_SHIFT_MOD = 1000;
+
+// The wild one's name tag (the reference's TAG, src/render/cues.mjs): a panel TAG_H high under her feet, joined to her by a pointer TAG_PTR long; it keeps TAG_MARGIN clear of what it may not cover, slides
+// down in steps of TAG_SLIDE, and stays inside the screen rectangle TAG_VIEW_*.
+export const TAG_H = 20;
+export const TAG_PTR = 5;
+export const TAG_MARGIN = 4;
+export const TAG_SLIDE = 4;
+export const TAG_VIEW_X0 = 6;
+export const TAG_VIEW_Y0 = 38;
+export const TAG_VIEW_X1 = 444;
+export const TAG_VIEW_Y1 = 558;

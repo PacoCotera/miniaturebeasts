@@ -168,7 +168,7 @@ function fx_world() {
 
 function view_redraw() {
   view_paint();
-  fx_screen(game, fx_world() === 1 ? cams[game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world());   // the counters, the chips over a thing taken
+  fx_screen(game, fx_world() === 1 ? cams[game.slot] : null, platform_now(), 1 - platform_reduced_motion(), fx_world(), status, game.slot >= 0 ? held.lv[game.slot] : null, loaded.art);   // the counters, the chips over a thing taken, the wild one's name tag
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
