@@ -1,6 +1,6 @@
 // The screens outside the game and what a key does on each, kept out of main.mjs: the wait while the files load (a ✓ that reloads once it has gone on 10 s), the failure screens (a load that failed, a newer save, a
 // save that cannot be shown) and the notice that comes over the game after a file of his is opened. The saves are never lost: a save that cannot be shown stays where it is until he has chosen a new world twice, and
-// is then copied whole under a key of its own (never over an older one) before the slot is emptied. hooks: { new_world() starts a new game (a promise) }.
+// is then copied whole under a key of its own (never over an older one) before the slot is emptied. hooks: { new_world() starts a new game (a promise of the failure record, code LOAD_OK when it is on) }.
 import { face_build, face_enter, face_leave } from './ui/boot-face.mjs';
 import { boot_pips, boot_wait, boot_notice } from './ui/boot.mjs';
 import { fail_newer, fail_broken, fail_load, fail_close, fail_refuse, fail_key, fail_frame, FAIL_RELOAD, FAIL_NEW } from './ui/fail.mjs';
@@ -8,7 +8,8 @@ import { LOAD_FAILED } from './data/boot-words.mjs';
 import { type_wrap } from './ui/type.mjs';
 import { screen_root } from './ui/screen.mjs';
 import { ACT_CONFIRM } from './data/codes.mjs';
-import { LOAD_STEPS } from './main-load.mjs';
+import { load_why, load_part_name } from './main-load.mjs';
+import { LOAD_OK, LOAD_FILE_PARTS } from './data/load.mjs';
 import { platform_image, platform_store_get, platform_store_set, platform_store_remove, platform_wall, platform_reload, platform_stage, platform_now, platform_reduced_motion } from './platform/browser.mjs';
 
 const KEPT_KEY = 'mbrw-companion-save-kept';   // a save that could not be shown, copied whole: one key a move, an older one is never replaced
@@ -45,7 +46,7 @@ export function boot_build_set(build) {
 // The pips follow the files read (never back, never all ten while the wait is on).
 export function boot_progress(prog) {
   if (boot.stage !== STAGE_WAIT) return;
-  const lit = Math.max(boot.pips, boot_pips(prog.done, LOAD_STEPS));
+  const lit = Math.max(boot.pips, boot_pips(prog.done, LOAD_FILE_PARTS));
   if (lit === boot.pips) return;
   boot.pips = lit;
   boot_wait(lit, boot.long === 1 ? LOAD_FAILED.button : '');
@@ -76,9 +77,9 @@ export function boot_game_on() {
   stage_set(STAGE_GAME);
 }
 
-// A file did not come: its part, and why, as the reference's detail line.
-export function boot_failed(part, why) {
-  fail_load(part, why, boot.build);
+// A load failed: its part and why, as the reference's detail line. fail: the failure record of main-load.mjs.
+export function boot_failed(fail) {
+  fail_load(load_part_name(fail), load_why(fail), boot.build);
   stage_set(STAGE_FAIL);
 }
 
@@ -130,7 +131,7 @@ function fail_press(action) {
   boot.at = platform_now();
   boot.long = 0;
   boot_wait(boot.pips, '');
-  boot.hooks.new_world().catch((e) => boot_failed('places', e.message));
+  boot.hooks.new_world().then((fail) => { if (fail.code !== LOAD_OK) boot_failed(fail); });
 }
 
 // A key while a screen of this file is up: 1 when it took it (every key does, but while the game is on), 0 when the game's own keys are to run.

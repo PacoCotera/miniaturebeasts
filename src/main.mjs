@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
-import { SET_OK } from './store/set.mjs';
-import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images } from './main-load.mjs';
+import { hud_images, day_images, face_images, load_files, set_fetch, land_first, build_read, cond_images, load_failure, load_why, load_stopped } from './main-load.mjs';
+import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import {
   boot_open, boot_build_set, boot_progress, boot_game_on, boot_failed, boot_newer, boot_broken, boot_say, boot_reset_notice, boot_press, boot_frame, boot_active,
@@ -21,7 +21,7 @@ import { peek_draw } from './render/peek.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
-import { SAVE_WORDS, WORD_NOT_JSON, WORD_NOT_BAKED, WORD_NOT_HELD, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
+import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import { save_new } from './store/save/record.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
 import { save_convert } from './convert/convert.mjs';
@@ -44,7 +44,7 @@ import { book_side_write, book_side_read } from './store/book-side.mjs';
 // the field menu, the end of the expedition
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 // The Probe screen and her page (main-faces.mjs), the Loika the menu's first row names, when and where each was met kept beside the save
-import { faces_load, faces_build, faces_show } from './main-faces.mjs';
+import { faces_build, faces_show } from './main-faces.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
 import { her_side_write, her_side_read } from './store/her-side.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
@@ -289,15 +289,17 @@ function pan_frame(now) {
   view_redraw();
 }
 
-// A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns '' when it is on, else the words of
-// what stopped it, and nothing has changed.
+// A game on a seed's places, started from a record (a new game's record has nothing in it yet). Returns how it ended (main-load.mjs): LOAD_OK
+// when it is on, else the failure that stopped it, and nothing has changed.
 async function game_begin(seed, record) {
-  if (!loaded.seeds.includes(seed)) return WORD_NOT_BAKED;
-  const set = await set_fetch(loaded, seed);
-  if (set.err !== SET_OK) return WORD_NOT_BAKED;
-  await land_first(set, record);   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
+  if (!loaded.seeds.includes(seed)) return load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, 0, '');
+  const got = await set_fetch(loaded, seed);
+  if (got.fail.code !== LOAD_OK) return got.fail;
+  const set = got.set;
+  const land = await land_first(set, record);   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
+  if (land.code !== LOAD_OK) return land;
   const next = game_new();
-  if (resume_open(record, next, set.world) !== SAVE_OK) return WORD_NOT_HELD;
+  if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
   const her_text = platform_store_get(HER_KEY);
   if (her_text !== null) her_side_read(her_text, record.began, next.her);   // when and where each Loika was met, kept beside the save
   game = next;
@@ -312,7 +314,7 @@ async function game_begin(seed, record) {
   world_slot = -1;
   land_begin(set, { game: () => game, key: on_key, redraw: view_redraw });
   cams = Array.from({ length: MAP_CELLS }, camera_new);
-  return '';
+  return got.fail;
 }
 
 // A new world on a seed the reference's new world picks from (its playtest list, and nowhere else).
@@ -320,10 +322,9 @@ function seed_pick() {
   return SET_SEEDS[Math.floor(platform_random() * SET_SEEDS.length)];
 }
 
-async function game_new_world() {
+function game_new_world() {
   const seed = seed_pick();
-  const why = await game_begin(seed, record_new(seed));
-  if (why !== '') throw new Error('the new game does not start: ' + why);
+  return game_begin(seed, record_new(seed));
 }
 
 // The sealed menu's New world: the map is replaced and the game is not (store/save/new-world.mjs). The keys wait for the places of the new
@@ -332,9 +333,9 @@ async function menu_new_world() {
   game_save();
   const seed = seed_pick();
   ready = false;
-  const why = await game_begin(seed, record_keep_player(record_new(seed), rec));
+  const fail = await game_begin(seed, record_keep_player(record_new(seed), rec));
   ready = true;
-  if (why !== '') platform_say('leftout', why);
+  if (fail.code !== LOAD_OK) platform_say('leftout', load_why(fail));
   dock_changed();
 }
 
@@ -350,29 +351,35 @@ function record_new(seed) {
 const OPEN_PLAY = 0;
 const OPEN_NEWER = 1;
 const OPEN_BROKEN = 2;
+const OPEN_FAILED = 3;   // a file of the save's seed did not come: the failure screen is up
 
 // The page opens on what this browser kept of the last game, if it reads; else on a new game when none was kept. A save of a newer page, or one that cannot be shown, is never touched: the failure screen says
-// so (main-boot.mjs) and a new world starts only when he has chosen it twice, the old save copied whole beside. Returns OPEN_*.
+// so (main-boot.mjs) and a new world starts only when he has chosen it twice, the old save copied whole beside. A file of the places that did not come is the failure screen's. Returns OPEN_*.
 async function boot_game() {
   const text = platform_store_get(STORE_KEY);
   if (text !== null) {
     const back = codec_read(text);
     if (back.err === SAVE_ERR_NEWER) return OPEN_NEWER;
-    if (back.err !== SAVE_OK || await game_begin(back.record.seed, back.record) !== '') return OPEN_BROKEN;
+    if (back.err !== SAVE_OK) return OPEN_BROKEN;
+    const fail = await game_begin(back.record.seed, back.record);
+    if (load_stopped(fail)) { boot_failed(fail); return OPEN_FAILED; }
+    if (fail.code !== LOAD_OK) return OPEN_BROKEN;
     const line = platform_store_get(NOTE_KEY);
     platform_say('leftout', line === null ? '' : line);
     return OPEN_PLAY;
   }
-  await game_new_world();
+  const fail = await game_new_world();
+  if (fail.code !== LOAD_OK) { boot_failed(fail); return OPEN_FAILED; }
   return OPEN_PLAY;
 }
 
-// A new game after a save was kept aside (the failure screen's second ✓).
+// A new game after a save was kept aside (the failure screen's second ✓). Returns how it ended.
 async function new_world() {
   platform_store_remove(NOTE_KEY);
   platform_say('leftout', WORD_STORED_UNREAD);
-  await game_new_world();
-  await game_start();
+  const fail = await game_new_world();
+  if (fail.code === LOAD_OK) await game_start();
+  return fail;
 }
 
 // An old save of his, as the text of the file he picked: converted (read-only, the file is never written), the game started from it, kept
@@ -388,9 +395,8 @@ async function open_old(text) {
     if (out.err === SAVE_ERR_RESET) boot_reset_notice();   // a version the reference resets: its release notice comes up
     return;
   }
-  let why = '';
-  try { why = await game_begin(out.record.seed, out.record); } catch (e) { why = e.message; }
-  if (why !== '') { platform_say('leftout', why); return; }
+  const fail = await game_begin(out.record.seed, out.record);
+  if (fail.code !== LOAD_OK) { platform_say('leftout', load_why(fail)); return; }
   const line = leftout_line(out.record, out.dropped, held);
   platform_say('leftout', WORD_OPENED + line);
   platform_store_set(NOTE_KEY, WORD_OPENED + line);
@@ -404,7 +410,7 @@ const PAD_KEYS = {
 };
 
 let lvgl = null;   // the module, for the pictures the screens are made of
-const load_prog = { part: '', done: 0 };
+const load_prog = { done: 0 };   // the parts read, for the wait's pips
 
 // The game is on: its screen, its pictures, the keys it takes. Called when a game stands in `game` and the files are read, at the start or after a save was kept aside.
 async function game_start() {
@@ -448,8 +454,8 @@ async function tests_open() {
 
 // What follows the files: the game's own open (a failure screen when the save is not to be played).
 async function boot_after_files() {
-  let how = OPEN_PLAY;
-  try { how = await boot_game(); } catch (e) { boot_failed('places', e.message); return; }   // the places of the save's seed did not come
+  const how = await boot_game();
+  if (how === OPEN_FAILED) return;
   if (how === OPEN_NEWER) boot_newer();
   else if (how === OPEN_BROKEN) boot_broken(STORE_KEY);
   else await game_start();
@@ -480,8 +486,8 @@ async function boot() {
     frame(now);
   });
   boot_build_set(await build_read());
-  try { await load_files(loaded, scene, load_prog); } catch (e) { boot_failed(load_prog.part, e.message); return; }
-  try { await faces_load(loaded, scene); } catch (e) { boot_failed('the Probe and her page', e.message); return; }
+  const fail = await load_files(loaded, scene, load_prog);
+  if (fail.code !== LOAD_OK) { boot_failed(fail); return; }
   await boot_after_files();
 }
 
