@@ -1,4 +1,5 @@
-// The Probe screen and her page: where each piece stands (the reference's drawProbe and drawHer, commit f901589, on its 450 x 600 screen) and the numbers they are built from. Plain numbers only.
+// The Probe screen and her page: where each piece stands (the reference's drawProbe and drawHer, commit f901589, on its 450 x 600 screen)
+// and the numbers they are built from. Plain numbers only.
 import { PIECE_COUNT } from './probe-tiles.mjs';
 
 // The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after
@@ -14,7 +15,8 @@ export const PROBE_ICONS = 6;
 export const PROBE_ICON_SIZE = 28;
 export const PROBE_ENTRIES = PROBE_ENTRY_ICON + PROBE_ICONS;
 
-// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the rewrite does not play yet: its reach is the realm's).
+// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the
+// rewrite does not play yet: its reach is the realm's).
 export const GROUND_TILE = 64;   // the view's ground is one 64 px tile laid over the view (the reference's viewBg)
 export const GRID_X = 160;
 export const GRID_Y = 66;

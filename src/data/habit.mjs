@@ -29,7 +29,9 @@ export const TELL_RANGE = 10;
 export const DAY_NONE = 0;
 export const DAY_PLAYED = 1;
 export const DAY_LOST = 2;
-export const DAY_MISSED = 3;   // an old save's 'missed' (the moment passed): no rule of the rewrite sets it, a save's is carried because it stops the habit for the day as the reference's does
+// an old save's 'missed' (the moment passed): no rule of the rewrite sets it, a save's is carried because it stops the habit for the day as
+// the reference's does
+export const DAY_MISSED = 3;
 
 // What her sleep card has learnt (the reference's S.habits[id].sleep.got), one bit each, in the order the card asks for them: her coat,
 // her face, where she goes at first light.

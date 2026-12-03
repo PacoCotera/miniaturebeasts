@@ -1,5 +1,5 @@
-// The Probe's sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.
-// A tile's name is the heading and the bottom line's first form, the short form its second.
+// The Probe's sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs;
+// never edited by hand. A tile's name is the heading and the bottom line's first form, the short form its second.
 export const TILE_COUNT = 36;
 export const TILE_TRACKS = 0;
 export const TILE_BEAT = 1;
@@ -37,7 +37,11 @@ export const TILE_PRESS = 32;
 export const TILE_DEW = 33;
 export const TILE_UNTUVA = 34;
 export const TILE_PARTNER = 35;
-export const TILE_ID = ["tracks", "beat", "strike", "bolt", "hollow", "storm", "pin", "beacon", "flag", "skull", "gate", "fogbank", "pod", "ring", "trail", "wpod", "tab", "stone", "warm", "charged", "warned", "call", "shield", "shelter", "full", "bank", "fruit", "bubN", "bubQ", "bubF", "bubS", "tuft", "press", "dew", "untuva", "partner"];
+export const TILE_ID = [
+  "tracks", "beat", "strike", "bolt", "hollow", "storm", "pin", "beacon", "flag", "skull", "gate", "fogbank", "pod", "ring", "trail",
+  "wpod", "tab", "stone", "warm", "charged", "warned", "call", "shield", "shelter", "full", "bank", "fruit", "bubN", "bubQ", "bubF", "bubS",
+  "tuft", "press", "dew", "untuva", "partner"
+];
 export const TILE_NAME = [
   "Tracks · creatures here",
   "Slow beat · often a pod",
@@ -114,14 +118,21 @@ export const TILE_SHORT = [
   "Fed creature",
   "Partner calm",
 ];
-// The pieces of baked/probe-art.json in order: a picture for each tile, her cut on her page, the six pictures of the part of day (dawn first), the ground tile and the three free places.
+// The pieces of baked/probe-art.json in order: a picture for each tile, her cut on her page, the six pictures of the part of day (dawn
+// first), the ground tile and the three free places.
 export const PIECE_HER = 36;
 export const PIECE_DAY = 37;
 export const PIECE_BG = 43;          // the view's ground tile, 64 x 64
 export const PIECE_SLOT = 44;        // the three free places of the hold, on that ground
 export const PIECE_ENERGY = 47;      // the Energy icon with the ground behind it, 16 x 16
 export const PIECE_COUNT = 48;
-export const PIECE_NAME = ["tile_tracks", "tile_beat", "tile_strike", "tile_bolt", "tile_hollow", "tile_storm", "tile_pin", "tile_beacon", "tile_flag", "tile_skull", "tile_gate", "tile_fogbank", "tile_pod", "tile_ring", "tile_trail", "tile_wpod", "tile_tab", "tile_stone", "tile_warm", "tile_charged", "tile_warned", "tile_call", "tile_shield", "tile_shelter", "tile_full", "tile_bank", "tile_fruit", "tile_bubN", "tile_bubQ", "tile_bubF", "tile_bubS", "tile_tuft", "tile_press", "tile_dew", "tile_untuva", "tile_partner", "her", "day_dawn", "day_morning", "day_midday", "day_afternoon", "day_dusk", "day_night", "bg", "slot_0", "slot_1", "slot_2", "energy"];
+export const PIECE_NAME = [
+  "tile_tracks", "tile_beat", "tile_strike", "tile_bolt", "tile_hollow", "tile_storm", "tile_pin", "tile_beacon", "tile_flag", "tile_skull",
+  "tile_gate", "tile_fogbank", "tile_pod", "tile_ring", "tile_trail", "tile_wpod", "tile_tab", "tile_stone", "tile_warm", "tile_charged",
+  "tile_warned", "tile_call", "tile_shield", "tile_shelter", "tile_full", "tile_bank", "tile_fruit", "tile_bubN", "tile_bubQ", "tile_bubF",
+  "tile_bubS", "tile_tuft", "tile_press", "tile_dew", "tile_untuva", "tile_partner", "her", "day_dawn", "day_morning", "day_midday",
+  "day_afternoon", "day_dusk", "day_night", "bg", "slot_0", "slot_1", "slot_2", "energy"
+];
 // The Fed tile's short form once the Station has identified an Untuva (kind 2), else its own (the plain one).
 export const WORD_FED_KNOWN = "Fed Untuva";
 export const SPECIES_COUNT = 20;

@@ -1,6 +1,8 @@
-// The words of the stone family: the check button's labels, the lines the presses say, and what is left to take of each kind. Copied letter for letter from the reference (prototypes/exploration at f901589:
-// src/data/words.mjs WORDS.takeDew, WORDS.refuse, WORDS.press, WORDS.strike, WORDS.stoneKeeps, WORDS.pressNoRoom, WORDS.pressLost; src/data/field-lines.mjs JUICE and FIRST_TEXT.face; index.html's labels in
-// patchAction and LEFT_WORDS). None is new. A line with a number in it is its halves, the number between them; the 20 is the hold's cap (data/hold.mjs CAP), as the reference's words say it.
+// The words of the stone family: the check button's labels, the lines the presses say, and what is left to take of each kind. Copied letter
+// for letter from the reference (prototypes/exploration at f901589: src/data/words.mjs WORDS.takeDew, WORDS.refuse, WORDS.press,
+// WORDS.strike, WORDS.stoneKeeps, WORDS.pressNoRoom, WORDS.pressLost; src/data/field-lines.mjs JUICE and FIRST_TEXT.face; index.html's
+// labels in patchAction and LEFT_WORDS). None is new. A line with a number in it is its halves, the number between them; the 20 is the
+// hold's cap (data/hold.mjs CAP), as the reference's words say it.
 
 // The check button.
 export const WORD_CHECK_TAKE_CHARGE = 'Take the charge';
@@ -12,7 +14,8 @@ export const WORD_CHECK_PRESS_TREE = 'Press fruit on the tree';
 export const WORD_CHECK_FACE_STONE = 'Face the stone';
 export const WORD_CHECK_FACE_MARK = 'Face the strike mark';
 
-// What a read of a strike mark would add, said with the label when there is room (the long form), else shorter: "strike mark · +3 Data", "+3 Data".
+// What a read of a strike mark would add, said with the label when there is room (the long form), else shorter: "strike mark · +3
+// Data", "+3 Data".
 export const WORD_MARK_CTX = ['strike mark · +', ' Data'];
 export const WORD_MARK_CTX_SHORT = ['+', ' Data'];
 
@@ -33,14 +36,16 @@ export const WORD_READ_MARK = ['+', ' Data'];
 export const WORD_PRESS_NO_ROOM = ['Essence ', ' of 20 · no room to press the fruit'];
 export const WORD_PRESS_LOST = 'Essence full (20 of 20) · the rest is lost';
 
-// A plate lost (index.html :1861-1862, and the 'shield' sign's line of src/data/field-lines.mjs): the first on an expedition says the sign's own line, a later one the second.
+// A plate lost (index.html :1861-1862, and the 'shield' sign's line of src/data/field-lines.mjs): the first on an expedition says the
+// sign's own line, a later one the second.
 export const WORD_PLATE_LOST_FIRST = 'Plate lost · lose them all and the Probe breaks';
 export const WORD_STRUCK_AGAIN = 'Struck again · a plate lost';
 
 // A take that did not fit whole, from a stone: the supply (data/hold-words.mjs WORD_MATS) between the halves.
 export const WORD_STONE_KEEPS = ['Your ', ' is full (20 of 20) · the stone keeps the rest'];
 
-// What is left to take in sight, by kind (the reference's LEFT_WORDS): one, then many. data/hold-words.mjs puts them in the order of LEFT_*.
+// What is left to take in sight, by kind (the reference's LEFT_WORDS): one, then many. data/hold-words.mjs puts them in the
+// order of LEFT_*.
 export const WORD_LEFT_CHARGE = ['a charged stone', 'charged stones'];
 export const WORD_LEFT_WARM = ['a warm stone', 'warm stones'];
 export const WORD_LEFT_DEW = ['a full cup', 'full cups'];

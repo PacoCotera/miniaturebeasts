@@ -1,6 +1,6 @@
-// The Log's entries (the reference's S.book): one row for each thing that happened on a walk, written at the moment it happens; the last BOOK_DAYS days (expeditions) are kept. The rewrite writes the one kind
-// the walk has so far, a Loika met and named; a row of a save can also be she took fruit from his hand; the others (prints read, a habit
-// noted, crept near, a find from her) come with the creatures' acts.
+// The Log's entries (the reference's S.book): one row for each thing that happened on a walk, written at the moment it happens; the last
+// BOOK_DAYS days (expeditions) are kept. The rewrite writes the one kind the walk has so far, a Loika met and named; a row of a save can
+// also be she took fruit from his hand; the others (prints read, a habit noted, crept near, a find from her) come with the creatures' acts.
 export const BOOK_MAX = 32;       // rows kept
 export const BOOK_DAYS = 3;       // days kept: the walk's own number and the two before it
 export const BOOK_PRINTS = 0;

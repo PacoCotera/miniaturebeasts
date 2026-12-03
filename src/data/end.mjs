@@ -1,10 +1,11 @@
-// Constants of the end of an expedition (the menu's End expedition, the tally, the crate sealed into the Bay, the sealed screen). Plain numbers only, so each line has a C twin.
-// The numbers are the reference's (index.html section 9 and drawCargo, commit f901589).
+// Constants of the end of an expedition (the menu's End expedition, the tally, the crate sealed into the Bay, the sealed screen). Plain
+// numbers only, so each line has a C twin. The numbers are the reference's (index.html section 9 and drawCargo, commit f901589).
 
 // The screen after the end: the expedition is over and its report is on view. (The reference's phase 'sealed'.)
 export const PHASE_SEALED = 3;
 
-// What End does with the hold (the reference's sealBranch): nothing explored, an empty hold, a full Bay, a crate with a night pod in it, a crate.
+// What End does with the hold (the reference's sealBranch): nothing explored, an empty hold, a full Bay, a crate with a night pod in
+// it, a crate.
 export const END_NOTHING = 0;
 export const END_EMPTY = 1;
 export const END_FULL = 2;
@@ -25,13 +26,15 @@ export const REP_BREAK = 5;      // "The Probe broke": a dark Probe's End; the p
 // turn is not)
 export const REP_BREAK_WAITED = 6;
 
-// The tally "Brought home": pods, finds and pages count up from 0 in their own stretch of the two seconds (milliseconds; the settle lands at TALLY_MS).
+// The tally "Brought home": pods, finds and pages count up from 0 in their own stretch of the two seconds (milliseconds; the settle
+// lands at TALLY_MS).
 export const TALLY_N = 3;
 export const TALLY_MS = 2000;
 export const TALLY_FROM = [0, 600, 1200];
 export const TALLY_TO = [600, 1200, 1700];
 
-// The place tiers by ground (the reference's PLACE_TIER, CAVE_TIER): meadow and pond edge 1, rock field and wood 3, a cave 4. The sealed screen names the highest entered.
+// The place tiers by ground (the reference's PLACE_TIER, CAVE_TIER): meadow and pond edge 1, rock field and wood 3, a cave 4. The sealed
+// screen names the highest entered.
 export const GROUND_TIER = [1, 1, 3, 3, 4];
 
 // The field menu's rows (those of the rewrite so far; the reference's others are later steps').

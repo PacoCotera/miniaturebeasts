@@ -1,5 +1,6 @@
-// The words of her page, as the editor wrote them in the reference (WORDS.her, WORDS.pod and WORDS.book in prototypes/exploration/src/data/words.mjs, commit f901589). parity/check-probe-words.mjs finds each of them in
-// the reference's text. A line with a number or a name in it is its pieces, the value between them.
+// The words of her page, as the editor wrote them in the reference (WORDS.her, WORDS.pod and WORDS.book in
+// prototypes/exploration/src/data/words.mjs, commit f901589). parity/check-probe-words.mjs finds each of them in the reference's text. A
+// line with a number or a name in it is its pieces, the value between them.
 export const WORD_HER_KIND = 'a wild Loika';
 export const WORD_HER_COUNT = ' of ';                          // "<i> of <n>" at the right of the name when more than one is met
 export const WORD_HER_MET = ['Met day ', ' · '];               // "Met day <d> · T<t> · <part>"
@@ -22,6 +23,7 @@ export const WORD_HER_BACK = 'back';
 export const WORD_HER_ROW = ' · her page';                     // "<name> · her page", the field menu's first row
 export const WORD_HER_OPEN = 'Her page';
 export const WORD_HER_KEEPS = 'Where she keeps';
-export const WORD_FACE_LOG = 'Log';                              // the faces' tabs and the top bar's title (WORDS.book.title, WORDS.case.title, WORDS.riding.title)
+// the faces' tabs and the top bar's title (WORDS.book.title, WORDS.case.title, WORDS.riding.title)
+export const WORD_FACE_LOG = 'Log';
 export const WORD_FACE_CASE = 'Case';
 export const WORD_FACE_RIDING = 'Riding';

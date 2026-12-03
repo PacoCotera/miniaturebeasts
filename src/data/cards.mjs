@@ -1,5 +1,6 @@
-// The dusk, night and dawn cards: the art desk's signed paintings, each the Companion's whole frame (450 x 600), shown at 1:1 over everything while a card is up. parity/bake-faces.py bakes them from the
-// reference (baked/cards.json and baked/cards/<name>.bin, one colour number a pixel). Each comes up once, when the clock crosses into its part of the day, and the check button passes it.
+// The dusk, night and dawn cards: the art desk's signed paintings, each the Companion's whole frame (450 x 600), shown at 1:1 over
+// everything while a card is up. parity/bake-faces.py bakes them from the reference (baked/cards.json and baked/cards/<name>.bin, one
+// colour number a pixel). Each comes up once, when the clock crosses into its part of the day, and the check button passes it.
 export const CARD_NONE = -1;
 export const CARD_DUSK = 0;
 export const CARD_NIGHT = 1;

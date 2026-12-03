@@ -1,5 +1,6 @@
-// The look view (the peek): its marks, which the reference lays 1:1 on a tile (lookMark, LOOK_SIZE): the explorer with his marker is 24 x 30 with its anchor at (12, 30), a take mark 26 x 26 with its anchor
-// at (11, 25); the anchor stands on the tile's bottom centre. The wind mark of the bottom line is a 16 x 16 square at 6 px from the divider's content edge, the words 26 px from it. Plain numbers only.
+// The look view (the peek): its marks, which the reference lays 1:1 on a tile (lookMark, LOOK_SIZE): the explorer with his marker is 24 x
+// 30 with its anchor at (12, 30), a take mark 26 x 26 with its anchor at (11, 25); the anchor stands on the tile's bottom centre. The wind
+// mark of the bottom line is a 16 x 16 square at 6 px from the divider's content edge, the words 26 px from it. Plain numbers only.
 export const LOOK_MARK_YOU = 0;
 export const LOOK_MARK_POD = 1;
 export const LOOK_MARK_FRUIT = 2;
@@ -8,13 +9,15 @@ export const LOOK_MARK_WARM = 4;       // a warm stone
 export const LOOK_MARK_DEW = 5;        // a full dew cup
 export const LOOK_MARK_TUFT = 6;       // a tuft lying on the ground
 export const LOOK_MARKS = 7;
-export const LOOK_MARK_STRIKE = 7;     // an unread strike mark: not one of the look art's marks, the peek lays the walk's own unread mark picture (art/props) on its tile's middle
+// an unread strike mark: not one of the look art's marks, the peek lays the walk's own unread mark picture (art/props) on its tile's middle
+export const LOOK_MARK_STRIKE = 7;
 export const LOOK_MARK_W = [24, 26, 26, 26, 26, 26, 26];
 export const LOOK_MARK_H = [30, 26, 26, 26, 26, 26, 26];
 export const LOOK_MARK_AX = [12, 11, 11, 11, 11, 11, 11];
 export const LOOK_MARK_AY = [30, 25, 25, 25, 25, 25, 25];
 
-// The dark's soft edge pieces the peek lays (the art desk's art/props/fog-edge-*): three strips of the look-around, each 24 deep and 72 long, and the map's corners, 26 px square.
+// The dark's soft edge pieces the peek lays (the art desk's art/props/fog-edge-*): three strips of the look-around, each 24 deep and 72
+// long, and the map's corners, 26 px square.
 export const FOG_RUNS = 3;
 export const FOG_RUN_W = 24;
 export const FOG_RUN_H = 72;
@@ -37,7 +40,8 @@ export const WIND_WORD_DX = 26;        // the words' left, from the section's co
 export const WIND_MARK_BOX = 22;       // the mark's room: its left and the mark (the reference's 22 + the word's 4 gap)
 export const WIND_WORD_GAP = 4;
 
-// The bottom line's conditions section (the reference's drawWx and lineCtx): bolts a step apart, each way arrow a gap after them, the fog's mark with its arrow, then the wind. Pixels of the section from its content edge.
+// The bottom line's conditions section (the reference's drawWx and lineCtx): bolts a step apart, each way arrow a gap after them, the fog's
+// mark with its arrow, then the wind. Pixels of the section from its content edge.
 export const COND_BOLT_STEP = 13;      // one bolt's room
 export const COND_ARROW_STEP = 20;     // the band's arrow and the gap after it, where the bolts' part ends
 export const COND_ARROW_GAP = 8;       // the gap after an arrow and between the parts
@@ -46,9 +50,12 @@ export const COND_FOG_DY = 3;          // the fog mark's top
 export const COND_FOG_ARROW_DX = 14;   // the fog arrow's left from the fog mark's left
 export const COND_BLINK_MS = 400;      // the peak's bolts turn cream every other 400 ms
 
-// The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike
-// mark is a ground decal, drawn before the sprites. The pictures' own offsets (a stone's foot on the tile's foot row) come with them (baked/pieces-art.json).
-export const PIECE_BOX_DX = 8;            // the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces below are measured from there
+// The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it
+// moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike mark is a ground decal, drawn before the sprites.
+// The pictures' own offsets (a stone's foot on the tile's foot row) come with them (baked/pieces-art.json).
+// the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces
+// below are measured from there
+export const PIECE_BOX_DX = 8;
 export const PIECE_BOX_DY = 16;
 export const PIECE_STONE_SORT = 1;       // a stone and a cup stand on their tile's row + 1 among the props
 export const PIECE_TUFT_SORT = 2;         // a tuft on its tile's row + 2

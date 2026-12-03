@@ -1,5 +1,6 @@
-// A pod's id spelled the way the reference spells it, into a fixed buffer of character codes (the first n of buf), so the genome seed's hash needs no string made per call and the Station's old save gets the same text.
-// The three numbers are the pod's (state/hold.mjs): ida and idb as the kind says, which is the table below. Plain code with no state, so it has a C twin.
+// A pod's id spelled the way the reference spells it, into a fixed buffer of character codes (the first n of buf), so the genome seed's
+// hash needs no string made per call and the Station's old save gets the same text. The three numbers are the pod's (state/hold.mjs): ida
+// and idb as the kind says, which is the table below. Plain code with no state, so it has a C twin.
 import { IDK_SLAB, IDK_NIGHT } from './hold.mjs';
 
 const LETTER = [0x73, 0x6e, 0x70, 0x62, 0x72];   // s n p b r, by IDK_*

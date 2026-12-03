@@ -1,11 +1,13 @@
-// The words of the screens, keyed by a code, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs, field-lines.mjs, line-words.mjs, commit f901589).
-// None is new. Each row names the code of the thing it says; a screen looks a word up by code and never builds a sentence from parts a rule sent.
+// The words of the screens, keyed by a code, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs,
+// field-lines.mjs, line-words.mjs, commit f901589). None is new. Each row names the code of the thing it says; a screen looks a word up by
+// code and never builds a sentence from parts a rule sent.
 
 export const WORD_CHECK_PICK = 'Pick up the fruit';
 export const WORD_CHECK_VEILED = 'Veiled · Call to see';
 export const WORD_CHECK_FULL = 'Hands full';
 export const WORD_NOTHING_SEEN = 'nothing in sight to take';
-export const WORD_WILD_KIND = 'a wild Loika';   // after a met Loika's name while her kind is not yet identified (the reference's WORDS.ease.wildKind)
+// after a met Loika's name while her kind is not yet identified (the reference's WORDS.ease.wildKind)
+export const WORD_WILD_KIND = 'a wild Loika';
 export const WORD_EXPLORED = 'explored';
 export const WORD_NOTHING_LEFT = 'nothing left to take';
 export const WORD_FRUIT = 'fruit';
@@ -21,7 +23,8 @@ export const WORD_BLOCK_WATER = 'Water · no way across';
 export const WORD_BLOCK_TREE = 'Tree · in the way';
 export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
-// A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP, BANK_BUMP); the check button says what is lacking.
+// A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP,
+// BANK_BUMP); the check button says what is lacking.
 export const WORD_BLOCK_WADE = 'Muddy water · needs a rambler';
 export const WORD_BLOCK_SCREE = 'Loose scree · needs a rambler';
 export const WORD_BLOCK_BANK = 'Earth bank · needs a digger';

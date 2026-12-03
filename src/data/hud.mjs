@@ -1,5 +1,6 @@
-// The pieces of the reference's top bar and bottom line that the screen shows, and where the reference puts each (its 450 x 600 screen, in the state a walk starts in). The pictures are baked
-// from the reference's own still by parity/bake-hud.py into baked/hud-art.json, one per name below, at 1:1; nothing here draws a picture.
+// The pieces of the reference's top bar and bottom line that the screen shows, and where the reference puts each (its 450 x 600 screen, in
+// the state a walk starts in). The pictures are baked from the reference's own still by parity/bake-hud.py into baked/hud-art.json, one per
+// name below, at 1:1; nothing here draws a picture.
 export const HUD_GRID = 0;         // the reach grid: one dot a cell in the probe's range, the explorer's cell orange
 export const HUD_SHIELD = 1;       // one full shield bar
 export const HUD_POD_EMPTY = 2;    // a free pod slot, dashed
@@ -9,23 +10,29 @@ export const HUD_DATA = 5;
 export const HUD_ESSENCE = 6;
 export const HUD_BATTERY = 7;
 export const HUD_RADIO = 8;
-export const HUD_CHECK = 9;        // the orange check mark (the bottom line now sets it in the reference's type; the piece stays in the baked file)
+// the orange check mark (the bottom line now sets it in the reference's type; the piece stays in the baked file)
+export const HUD_CHECK = 9;
 export const HUD_LEAVE = 10;       // the arrow and the word "Leave" (likewise)
 export const HUD_SUN = 11;         // the small sun of the clock on the bars with no day strip
 const HUD_ENERGY2 = 12;      // the supplies' icons at 2x in the Case's tiles, as the reference draws them (the icon's own pixels doubled)
 const HUD_DATA2 = 13;
 const HUD_ESSENCE2 = 14;
-const HUD_CRATE_ENERGY = 15;  // the supplies' icons on a sealed crate's planks, cut with the planks behind them (a crate's icons stand 32 px under its top)
+// the supplies' icons on a sealed crate's planks, cut with the planks behind them (a crate's icons stand 32 px under its top)
+const HUD_CRATE_ENERGY = 15;
 const HUD_CRATE_DATA = 16;
 const HUD_CRATE_ESSENCE = 17;
 export const HUD_PIECES = 18;
 export const HUD_CRATE = [HUD_CRATE_ENERGY, HUD_CRATE_DATA, HUD_CRATE_ESSENCE];
 export const HUD_SUPPLY2 = [HUD_ENERGY2, HUD_DATA2, HUD_ESSENCE2];   // by supply: Energy, Data, Essence
-export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];          // where each stands in its tile (the reference centres the smaller icon)
+// where each stands in its tile (the reference centres the smaller icon)
+export const HUD_SUPPLY2_AT = [[16, 8], [14, 6], [14, 6]];
 // The HUD's pack (baked/pack/hud.pack) holds two entries a piece, in the order of HUD_NAMES: entry 2 * i is piece i's picture and
 // 2 * i + 1 its colours.
 export const HUD_ENTRIES = 2 * HUD_PIECES;
-export const HUD_NAMES = ['grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2', 'essence2', 'crate_energy', 'crate_data', 'crate_essence'];
+export const HUD_NAMES = [
+  'grid', 'shield', 'pod_empty', 'energy', 'zero', 'data', 'essence', 'battery', 'radio', 'check', 'leave', 'sun', 'energy2', 'data2',
+  'essence2', 'crate_energy', 'crate_data', 'crate_essence'
+];
 
 // The top bar, as the reference lays it out at the start of a walk: the partner's grid, the shield bars, two free pod slots, the
 // three counters at 0, then the battery and the radio.

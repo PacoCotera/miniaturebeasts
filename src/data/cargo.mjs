@@ -1,5 +1,6 @@
-// The Case's face (the Cargo screen): the kinds of its places and where each lies, in the page's own coordinates (450 x 600). The reference's caseCells (index.html, commit f901589).
-// Plain numbers only. A place is a box; the chosen one is marked and its label stands in the panel under the tray.
+// The Case's face (the Cargo screen): the kinds of its places and where each lies, in the page's own coordinates (450 x 600). The
+// reference's caseCells (index.html, commit f901589). Plain numbers only. A place is a box; the chosen one is marked and its label stands
+// in the panel under the tray.
 
 export const CELL_CRATE = 0;     // a crate sealed for home, in the lid
 export const CELL_POD = 1;       // a cradle for one pod
@@ -10,8 +11,9 @@ export const CELL_MAX = 20;
 
 export const BAY = 3;            // the sealed bay holds three consignments
 
-// What the world turn at the end of an expedition leaves in its crate: up to WEV_MAX records [kind, place, who, n] (specs/world-events.md of the game), the kinds the Station draws. A kind is its place in this
-// list; `place` is a kind of land (0 none) and `who` a creature or mibi id (-1 none), `n` a count or a code. The rewrite's world turn makes the fruit and quiet kinds only (DECISIONS.md, step 9a).
+// What the world turn at the end of an expedition leaves in its crate: up to WEV_MAX records [kind, place, who, n] (specs/world-events.md
+// of the game), the kinds the Station draws. A kind is its place in this list; `place` is a kind of land (0 none) and `who` a creature or
+// mibi id (-1 none), `n` a count or a code. The rewrite's world turn makes the fruit and quiet kinds only (DECISIONS.md, step 9a).
 export const WEV_MAX = 8;
 export const WEV_GROWN = 0;
 export const WEV_ELDER = 1;
@@ -25,9 +27,11 @@ export const WEV_STIRRING = 8;
 export const WEV_YOUNG = 9;
 export const WEV_QUIET = 10;
 export const WEV_KINDS = 11;
-export const WEV_NAME = ['grown', 'elder', 'lampLow', 'lampOut', 'shift', 'herd', 'storm', 'fruit', 'stirring', 'young', 'quiet'];   // the Station's own words for them, by number
+// the Station's own words for them, by number
+export const WEV_NAME = ['grown', 'elder', 'lampLow', 'lampOut', 'shift', 'herd', 'storm', 'fruit', 'stirring', 'young', 'quiet'];
 
-// Where the places lie: the crates along the lid, the cradles along the tray's left, the three supplies, the satchel's two rows of four, and the Fruit place at the foot.
+// Where the places lie: the crates along the lid, the cradles along the tray's left, the three supplies, the satchel's two rows of four,
+// and the Fruit place at the foot.
 export const CRATE_X = 36;
 export const CRATE_STEP = 60;
 export const CRATE_Y = 114;

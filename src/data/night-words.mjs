@@ -1,5 +1,6 @@
-// The words of feeding, the night pod and first light, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs DAY_TEXT, WORDS.pod, WORDS.habit.fed and data/field-lines.mjs, commit f901589). None is new.
-// A line with a name in it is its halves, the name between them; the name is the Loika's (data/loika-names.mjs), looked up by her id.
+// The words of feeding, the night pod and first light, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs
+// DAY_TEXT, WORDS.pod, WORDS.habit.fed and data/field-lines.mjs, commit f901589). None is new. A line with a name in it is its halves, the
+// name between them; the name is the Loika's (data/loika-names.mjs), looked up by her id.
 
 // The check button.
 export const WORD_CHECK_OFFER = 'Offer fruit';
@@ -11,7 +12,9 @@ export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in 
 
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
 export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand today. She will sleep in her pod if you do not wake her.'];
-export const WORD_DUSK_FED_MANY = ['Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand today. They will sleep in their pods if you do not wake them.'];
+export const WORD_DUSK_FED_MANY = [
+  'Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand today. They will sleep in their pods if you do not wake them.'
+];
 
 // Night on a fed day: her pod closed, or she was woken.
 export const WORD_NIGHT_FED = ['Night. ', ' sleeps in her pod'];

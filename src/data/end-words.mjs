@@ -1,5 +1,7 @@
-// The words of the end of an expedition, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs WORDS.case and WORDS.waits, field-words.mjs PRESS_TEXT.endFar and TIER_NAME, field-lines.mjs
-// FIRST_TEXT.empty, index.html drawSealed and sealPreview, commit f901589). None is new. A screen looks a word up by code; a line with a number in it is its parts, the number between them.
+// The words of the end of an expedition, as the editor wrote them in the reference (prototypes/exploration/src/data/words.mjs
+// WORDS.case and WORDS.waits, field-words.mjs PRESS_TEXT.endFar and TIER_NAME, field-lines.mjs FIRST_TEXT.empty, index.html
+// drawSealed and sealPreview, commit f901589). None is new. A screen looks a word up by code; a line with a number in it is its
+// parts, the number between them.
 
 // The menu's row and the Case's bottom line.
 export const WORD_END = 'End expedition';
@@ -15,7 +17,8 @@ export const WORD_WAITS = ['Nothing explored · the world waits', 'your finds st
 export const WORD_FULL_BAY = ['Bay full · your finds stay in the hold', 'dock to free it'];
 export const WORD_SEALS = ['Seals ', ' · crate ', ' of '];
 export const WORD_SEALS_TAIL = 'The Station takes it when you dock';
-export const WORD_SLEEP_SEALS = ['Seals ', ', asleep + '];   // "Seals Gale, asleep + supplies · crate 1 of 3": her name, then what else the crate holds
+// "Seals Gale, asleep + supplies · crate 1 of 3": her name, then what else the crate holds
+export const WORD_SLEEP_SEALS = ['Seals ', ', asleep + '];
 export const WORD_SLEEP_TAIL = 'She wakes at the Station';
 export const WORD_SLEEP_BAY_FULL = ['Bay full · ', ' wakes here at first light · dock to empty the bay'];
 export const WORD_THE_SUPPLIES = 'the supplies';
@@ -40,7 +43,8 @@ export const WORD_CRATE_WHEN = 'sealed · day ';
 export const WORD_CRATE_NONE = 'A crate with nothing in it';
 export const WORD_CRATE_HAS = [' pod', ' pods', ' Energy', ' Data', ' Essence'];
 
-// The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and the bottom line's check words there.
+// The goal line of the sealed screen (the reference's goalLine after the end, with a crate in the Bay), the teaching line over it, and the
+// bottom line's check words there.
 export const WORD_GOAL_DOCK = 'Dock the Companion · the pod goes home';
 export const WORD_GOAL_DOCK_FINDS = 'Dock the Companion · your finds go home';
 export const WORD_TEACH_DOCK = 'Dock: the key below';

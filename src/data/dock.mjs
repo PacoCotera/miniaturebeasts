@@ -1,7 +1,8 @@
-// Constants of the dock, the exchange of two small fixed records with the Station (step 9 of the plan; the design is runs/rewrite-step-9-design/rewrite-step-9-brief.md of the internal repo): the limits, the
-// reasons a request is refused, the kinds of request, and the numbers the Station's messages use. Plain numbers only, so each line has a C twin (#define or enum).
-// Not here, to be used and not added a second time: BAY and WEV_MAX (data/cargo.mjs), POD_MAX and SAMPLE_MAX (data/hold.mjs), MIBI_MAX, KNOWN_MAX and CARRY_MAX (data/save-limits.mjs).
-// The code families (ACT_, EV_, CHECK_, MSG_) are data/codes.mjs's alone.
+// Constants of the dock, the exchange of two small fixed records with the Station (step 9 of the plan; the design is
+// runs/rewrite-step-9-design/rewrite-step-9-brief.md of the internal repo): the limits, the reasons a request is refused, the kinds of
+// request, and the numbers the Station's messages use. Plain numbers only, so each line has a C twin (#define or enum). Not here, to be
+// used and not added a second time: BAY and WEV_MAX (data/cargo.mjs), POD_MAX and SAMPLE_MAX (data/hold.mjs), MIBI_MAX, KNOWN_MAX and
+// CARRY_MAX (data/save-limits.mjs). The code families (ACT_, EV_, CHECK_, MSG_) are data/codes.mjs's alone.
 
 export const DOCK_VER = 1;            // the version of the two records
 export const TRIP_MAX = 8;            // trips not yet handed to the Station (the Station keeps the last 40 itself)
@@ -20,7 +21,8 @@ export const REFUSE_UNKNOWN = 3;
 export const REQ_ADD = 0;
 export const REQ_HOME = 1;
 
-// What a care row says when the rewrite keeps no such fact yet: the Station merges care by "the larger" and "or", so these change nothing there.
+// What a care row says when the rewrite keeps no such fact yet: the Station merges care by "the larger" and "or", so these
+// change nothing there.
 export const CARE_NO_GROWN = -1;      // grown_turn: never
 export const CARE_NO_MEM = 255;       // mem: no ground remembered
 

@@ -1,8 +1,10 @@
-// Constants of the wild creatures: where they keep, how they are drawn from the realm's seed, and the codes their routine reads.
-// Plain numbers only, so each line has a C twin. The numbers are the reference's (gen7/haunts.mjs, data/walk-data.mjs ROUTINE_BASE, logic/day.mjs).
+// Constants of the wild creatures: where they keep, how they are drawn from the realm's seed, and the codes their routine
+// reads. Plain numbers only, so each line has a C twin. The numbers are the reference's (gen7/haunts.mjs,
+// data/walk-data.mjs ROUTINE_BASE, logic/day.mjs).
 
 // Limits: every list has a maximum, the C record is fixed.
-export const CR_MAX = 16;          // wild creatures of all kinds a place keeps: a cell of the 48 baked seeds holds up to 16 as made (architect-13 1.4)
+// wild creatures of all kinds a place keeps: a cell of the 48 baked seeds holds up to 16 as made (architect-13 1.4)
+export const CR_MAX = 16;
 export const SITE_MAX = 160;       // sites a place offers before the walk filter
 export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
 export const BIN_MAX = 128;        // 4 x 4 bins of a place holding a prop family
@@ -44,13 +46,15 @@ export const SHORE_EVERY = 5;
 // Plain land: a spare site every third tile.
 export const LAND_STEP = 3;
 
-// The doings of a wild Loika, in whole percent (the frame's pools: species-S01.json). Two copies of each, drawn from the realm's seed and her id.
+// The doings of a wild Loika, in whole percent (the frame's pools: species-S01.json). Two copies of each, drawn from the realm's seed
+// and her id.
 export const DOING_COPIES = 2;
 export const DRIVE_LOW = 60;
 export const DRIVE_HIGH = 140;
 export const EFF_LOW = 60;
 export const EFF_HIGH = 100;
-// A copy of the attitude gene is curious when its draw is under 0.6325 / (0.3675 + 0.6325) of 2^32; the draw is under a half for the low drive and the low efficiency.
+// A copy of the attitude gene is curious when its draw is under 0.6325 / (0.3675 + 0.6325) of 2^32; the draw is under a half for the low
+// drive and the low efficiency.
 export const CURIOUS_BELOW = 2716566815;
 export const HALF_DRAW = 2147483648;
 export const WARY_AT = 50;      // wary >= 50 percent: a curious pair is bold (0), one copy 50, a content pair 100
@@ -61,7 +65,8 @@ export const LATE_AT = 50;      // late >= 50 percent: a late one wakes slow and
 export const NIGHT_TWO_BELOW = 1717986919;
 export const BED_CHANGE_BELOW = 1073741824;
 
-// The routine by part of day: the slot she keeps (W water, G grass, S the third, B her bed), early and late. The last 20 light of the dusk is a part of its own (dusk2).
+// The routine by part of day: the slot she keeps (W water, G grass, S the third, B her bed), early and late. The last 20 light of the dusk
+// is a part of its own (dusk2).
 export const RT_DAWN = 0;
 export const RT_MORNING = 1;
 export const RT_MIDDAY = 2;
@@ -94,7 +99,8 @@ export const T_BANK = 21;
 export const T_WATER_K = 5;
 export const T_DEEP_K = 13;
 
-// The wild Loika's pictures: 32 x 32, idle then the two step frames; drawn on the tile as the pawn is (centred, its feet on the tile's foot).
+// The wild Loika's pictures: 32 x 32, idle then the two step frames; drawn on the tile as the pawn is (centred, its feet on
+// the tile's foot).
 export const LOIKA_FRAMES = 3;
 export const LOIKA_SIZE = 32;
 export const LOIKA_FRAME_IDLE = 0;

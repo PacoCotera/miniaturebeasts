@@ -1,5 +1,5 @@
-// Constants of the walk: the screen contract, directions, the reasons a press is refused, the action and event codes, the fixed sizes of the records.
-// Plain numbers only, so each line has a C twin (#define or enum).
+// Constants of the walk: the screen contract, directions, the reasons a press is refused, the action and event codes, the fixed sizes of
+// the records. Plain numbers only, so each line has a C twin (#define or enum).
 
 // The screen: 450 x 600, a top bar of 32, the view of 532, the bottom line of 36; one tile is 48 px.
 export const SCREEN_W = 450;
@@ -11,14 +11,16 @@ export const COVER_CLEAR = 255;   // the cover's see-through palette number (ren
 export const LINE_H = 36;
 export const TILE = 48;
 
-// Fixed sizes: a place of the Companion is at most this many tiles; its picture has the apron of one tile round it (the page's tile 0, 0 is the picture's tile 1, 1).
+// Fixed sizes: a place of the Companion is at most this many tiles; its picture has the apron of one tile round it (the page's tile 0, 0 is
+// the picture's tile 1, 1).
 export const PLACE_MAX_W = 28;
 export const PLACE_MAX_H = 32;
 export const APRON = 1;
 export const PROP_MAX = 512;
 export const CROWN_MAX = 512;
 export const PAWN_FRAMES = 9;
-// The pawn's frames in baked/walk-art.json: stand and step (0, 1) of down, left, up; then the creep of down, left, up. The reference draws the creep after a tapped step (a held key is a walk, which it draws standing).
+// The pawn's frames in baked/walk-art.json: stand and step (0, 1) of down, left, up; then the creep of down, left, up. The reference draws
+// the creep after a tapped step (a held key is a walk, which it draws standing).
 export const PAWN_FRAME_CREEP_DOWN = 6;
 export const PAWN_FRAME_CREEP_LEFT = 7;
 export const PAWN_FRAME_CREEP_UP = 8;
@@ -28,18 +30,21 @@ export const PAWN_FRAME_STAND_DOWN = 0;
 export const PAWN_FRAME_STAND_LEFT = 2;
 export const PAWN_FRAME_STAND_UP = 4;
 
-// A held arrow (the reference's REPEAT_DELAY and REPEAT_EVERY): the press steps at once, a step again after the delay, then one every interval while the arrow is down.
+// A held arrow (the reference's REPEAT_DELAY and REPEAT_EVERY): the press steps at once, a step again after the delay, then one every
+// interval while the arrow is down.
 export const REPEAT_DELAY_MS = 230;
 export const REPEAT_EVERY_MS = 150;
 
-// The edge peek (the reference's PANPEEK_WAIT, PANPEEK_MS and PAN_MARGIN): an arrow held 300 ms against a refused step slides the view that way in 250 ms, holds while the arrow is down and eases back in
-// 250 ms when it is let go. The pawn keeps 72 px of the view's far side. PAN_ONE is the fraction 1 of the slide, in 1024ths.
+// The edge peek (the reference's PANPEEK_WAIT, PANPEEK_MS and PAN_MARGIN): an arrow held 300 ms against a refused step slides the view that
+// way in 250 ms, holds while the arrow is down and eases back in 250 ms when it is let go. The pawn keeps 72 px of the view's far side.
+// PAN_ONE is the fraction 1 of the slide, in 1024ths.
 export const PAN_WAIT_MS = 300;
 export const PAN_MS = 250;
 export const PAN_MARGIN = 72;
 export const PAN_ONE = 1024;
 
-// A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43 px (places/src/page.mjs propItems).
+// A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the apron and 43
+// px (places/src/page.mjs propItems).
 export const PROP_SORT_BIAS = 43;
 
 // Directions, in the order the baked rim bits are written.
@@ -77,8 +82,9 @@ export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 // ---- the veil, the Call, one find ----
 
-// Veil radii in whole numbers (the reference's CALL_R_PLACE 7 and WALK_R 4): a tile is lifted when its squared distance is within the limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a
-// walk; for whole squared distances that is r * r + r and, for r = 4, 18 (floor of 18.49).
+// Veil radii in whole numbers (the reference's CALL_R_PLACE 7 and WALK_R 4): a tile is lifted when its squared distance is within the
+// limit. The reference tests (r + .5)^2 for a Call and (r + .3)^2 for a walk; for whole squared distances that is r * r + r and, for r = 4,
+// 18 (floor of 18.49).
 export const CALL_R = 7;
 export const CALL_D2 = 56;
 export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
@@ -103,15 +109,18 @@ export const WAY_SW = 6;
 export const WAY_W = 7;
 export const WAY_NW = 8;
 
-// The bush is drawn 25 x 18, centred in its tile and standing on the tile's foot; the fruit carried is 12 x 12, 10 px right of and 6 px above the pawn's picture. The faced tile's corner marks are amber,
-// 8 px legs 2 px thick, palette number 40 (the reference's own amber); the veil's dots are the night colour, palette number 2.
+// The bush is drawn 25 x 18, centred in its tile and standing on the tile's foot; the fruit carried is 12 x 12, 10 px right of and 6 px
+// above the pawn's picture. The faced tile's corner marks are amber, 8 px legs 2 px thick, palette number 40 (the reference's own amber);
+// the veil's dots are the night colour, palette number 2.
 export const BUSH_W = 25;
 export const BUSH_H = 18;
 export const FRUIT_W = 12;
 export const FRUIT_H = 12;
 export const FRUIT_DX = 10;
 export const FRUIT_DY = -6;
-export const FRUIT_GROUND_DX = 10;    // a fruit lying on the ground is drawn 10 px right of and 14 px below its tile's corner (the reference's SX(x) + 10, SY(y) + 14), sorted 3 px below the tile's top
+// a fruit lying on the ground is drawn 10 px right of and 14 px below its tile's corner (the reference's SX(x) + 10, SY(y) + 14), sorted 3
+// px below the tile's top
+export const FRUIT_GROUND_DX = 10;
 export const FRUIT_GROUND_DY = 14;
 export const FRUIT_GROUND_SORT = 3;
 export const BRACKET_LEG = 8;
@@ -132,20 +141,24 @@ export const T_CWALL = 11;
 export const T_DEEP = 13;
 export const T_FACE = 15;
 export const T_LIP = 16;
-export const T_WADE = 19;   // a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word ("Needs a rambler", "Needs a digger"), a later step's
+// a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word ("Needs a rambler", "Needs a
+// digger"), a later step's
+export const T_WADE = 19;
 export const T_SCREE = 20;
 export const T_BANK = 21;
 export const PRESS_STONE = 1;
 export const PRESS_TREE = 2;
 
-// The peek (the reference's PEEK_MS and wholeScale): Call held this long shows the whole place on one screen for as long as it is held; a place wider than 18 or taller than 22 tiles (the baked place, apron
-// included) is drawn 8 px a tile, else 12. Its marks are the reference's own pictures (data/look.mjs).
+// The peek (the reference's PEEK_MS and wholeScale): Call held this long shows the whole place on one screen for as long as it is held; a
+// place wider than 18 or taller than 22 tiles (the baked place, apron included) is drawn 8 px a tile, else 12. Its marks are the
+// reference's own pictures (data/look.mjs).
 export const PEEK_MS = 400;
 export const PEEK_TILE_BIG = 8;
 export const PEEK_TILE_SMALL = 12;
 export const PEEK_BIG_W = 18;
 export const PEEK_BIG_H = 22;
-export const PLACE_NAME_MS = 2000;   // the reference's PLACE_NAME_MS: the place's name fills the message line this long, then the line is clear again
+// the reference's PLACE_NAME_MS: the place's name fills the message line this long, then the line is clear again
+export const PLACE_NAME_MS = 2000;
 
 // The entries of the walk art's pack (baked/pack/walk.pack, docs/art-format.md): the 256 colours as 0xRRGGBB, the nine pawn frames, the
 // bush four ways (full, bare, full mirrored, bare mirrored), which bush ids stand mirrored, the fruit carried.

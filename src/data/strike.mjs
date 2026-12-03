@@ -1,7 +1,6 @@
 // The strikes' numbers, each named once (the reference's STRAY and SAFE_AFTER_HIT of src/data/tuning.mjs, and the lines of advance,
-// mapStrikeTick, patchTick and pickStrike of index.html f901589).
-// A share is a whole-number test of a 32-bit draw: the draw is under ceil(share * 2^32), which is the reference's `draw / 2^32 < share`
-// exactly.
+// mapStrikeTick, patchTick and pickStrike of index.html f901589). A share is a whole-number test of a 32-bit draw: the draw is under
+// ceil(share * 2^32), which is the reference's `draw / 2^32 < share` exactly.
 
 // The stray strike, rolled one action ahead.
 export const STRAY_PEAK = 429496730;         // 1 in 10 at the peak (level 3): ceil(2^32 / 10)

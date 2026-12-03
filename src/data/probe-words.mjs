@@ -1,4 +1,5 @@
-// The words of the Probe screen, as the reference writes them (index.html drawProbe, tuning.mjs PRICE; commit f901589). parity/check-probe-words.mjs finds each of them in the reference's text.
+// The words of the Probe screen, as the reference writes them (index.html drawProbe, tuning.mjs PRICE; commit f901589).
+// parity/check-probe-words.mjs finds each of them in the reference's text.
 export const WORD_PROBE = 'Probe';
 export const WORD_TIER = 'tier ';
 export const WORD_SHIELD = 'Shield';
