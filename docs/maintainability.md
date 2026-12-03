@@ -73,7 +73,7 @@ How a row gates, in one sentence each kind:
 | 10 | Files many others read (fan-in) | SIG's module coupling bands: at most 9.7 % of code in files read by more than 10 files, 5.3 % by more than 20, 1.8 % by more than 50 | Over 50: 7 files (`data/walk` 87, `data/hold` 61, `data/expedition` 60, `land/realm-k` 58, `land/levels-k` 55, `state/game` 55, `data/codes` 52). All code: 9.6 / 3.0 / 1.4 %, inside the line. `data` alone: 41.4 / 26.2 / 16.1 | The 7 by name, no new one; the bands: score floor (data and state 1, held at 8.8 and 4.3 times the line; ui and platform 2; land 4; the rest 5) | **New** |
 | 11 | Import cycles | None (ours; SIG's "couple loosely") | 0 | 0 (hard) | **New** |
 | 12 | Imports against the layer table | None outside the table (rewrite-plan-2) | 0 | 0 (hard) | **Same** (`check-imports`). This is SIG's component independence in a stricter form |
-| 13 | Tests | Every rules module has a test file (rewrite-ways). SIG: 80 % line coverage (ours: for `data`, `state`, `rules`, `store`, the ported core) | Rules without a test: 0. Coverage: not measured yet. Test code per 100 code lines: rules 177, sound 150, store 99, input 70, render 48, land 43, convert 43, state 36, platform 35, ui 10, data 5, main 2 | Rules without a test: 0 (hard). Coverage by layer: the first measure is the floor and cannot fall | The first **same** (`check-rules-tests`). Coverage **new** |
+| 13 | Tests | Every rules module has a test file (rewrite-ways). SIG: 80 % line coverage (ours: for `data`, `state`, `rules`, `store`, the ported core) | Rules without a test: 0. Coverage: measured nightly by layer (table in section 3). Test code per 100 code lines: rules 177, sound 150, store 99, input 70, render 48, land 43, convert 43, state 36, platform 35, ui 10, data 5, main 2 | Rules without a test: 0 (hard). Coverage by layer: the first measure is the floor (`tools/coverage-floor.json`) and cannot fall by more than half a point; the row (`tools/check-coverage.mjs`) reads the last nightly result of `tools/coverage-run.sh` and is red while a layer is under its floor or the result is over 36 hours old | The first **same** (`check-rules-tests`). Coverage **new** (nightly, read by the gate) |
 | 14 | Comments | No build history in a comment ("step 9b", a job's name, "see the report"); no "not yet / for now / later step"; every file opens by saying what it is (rewrite-ways control 5; SIG's clean code) | History 44 (convert 12, data 9, state 8, land 6, platform 5, rules 2, render 2). Not-yet words 53 (land 17, rules 13, data 9, state 6). Files without a header: 0 | 44 and 53 as floors; header 0 (hard) | **New** |
 | 15 to 19 | Leftovers and dodges | Red checks refuse a push; no file that only re-exports; no function nothing calls; no `node:` import or dev path in `src/`; the one-caller ratchet; `*_is_open` asked in one place | Counted by `rewrite-arch-review-2b` | Its numbers | **Defined by arch-review-2b**, not repeated here. They are the same family: SIG's "write code once" and "clean code" (dead code), and our own rule against cutting a function to pass a counter |
 
@@ -107,6 +107,24 @@ The rule, so the next review recomputes it (`node runs/rewrite-architect-17/meas
 - **Comments**: history tags and not-yet words in 1,000 code lines: 5 for none, 4 up to 1, 3 up to 3, 2 up to 6 (ours).
 - A layer of under 20 functions is not scored on the function measures.
 - **The overall score (Mean) is the geometric mean of the measures scored**, as SIG's criteria v18.0 aggregate its properties: one high score no longer pulls up a low one. Volume is not a measure (SIG v18 removed it; it is read at the review).
+
+**Line coverage by layer** (`tools/coverage-run.sh`: node's `--experimental-test-coverage` over the unit tests, nightly and on demand; it takes 20 minutes, which is why the gate's unit row does not run it and `check-coverage` only reads the last result). One complete run on commit `13488e2`, 1196 s, load average 4.0 at start and 4.1 at end; a source file no test loads counts as uncovered; test files are left out:
+
+| Layer | Covered of total lines | Percent |
+| --- | --- | --- |
+| convert | 1987 of 2040 | 97.4 |
+| data | 3313 of 3336 | 99.3 |
+| input | 125 of 125 | 100.0 |
+| land | 31394 of 32399 | 96.9 |
+| lvgl | 25 of 77 | 32.5 |
+| main | 338 of 2144 | 15.8 |
+| platform | 643 of 1582 | 40.6 |
+| render | 2989 of 3941 | 75.8 |
+| rules | 8058 of 8212 | 98.1 |
+| sound | 82 of 82 | 100.0 |
+| state | 4670 of 4701 | 99.3 |
+| store | 2636 of 2637 | 100.0 |
+| ui | 2061 of 4596 | 44.8 |
 
 Recomputed 2026-12-03 with SIG's v18.2 lines, on main `2f22d79` (before: the architect's earlier lines and the plain mean, 3.1 for all code).
 
