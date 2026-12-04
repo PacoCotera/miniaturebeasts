@@ -26,91 +26,113 @@ export function seen_is_seen_in(game, slot, lv, x, y) {
   return ((game_place(game, slot).seen[y] >>> x) & 1) | (lv.veilable[y * lv.grid.w + x] ^ 1);
 }
 
+// The walk's flood while it runs: where it started, how far it goes (a squared distance) and how many tiles are queued.
+const FLOOD = { px: 0, py: 0, limit: 0, tail: 0 };
+
+// Queues the four neighbours of (x, y) that are in the place, not queued yet and within the flood's limit of where it started.
+function walk_expand(lv, x, y) {
+  const grid = lv.grid;
+  for (let direction = 0; direction < DIR_COUNT; direction++) {
+    const nx = x + DIR_DX[direction];
+    const ny = y + DIR_DY[direction];
+    if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h || marked[ny * grid.w + nx]) continue;
+    if ((nx - FLOOD.px) * (nx - FLOOD.px) + (ny - FLOOD.py) * (ny - FLOOD.py) > FLOOD.limit) continue;
+    marked[ny * grid.w + nx] = 1;
+    queue_x[FLOOD.tail] = nx;
+    queue_y[FLOOD.tail] = ny;
+    FLOOD.tail += 1;
+  }
+}
+
 // The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile
-// expands whatever it is).
+// expands whatever it is). Returns the tiles newly lifted.
 export function seen_walk_lift(game, lv, px, py) {
   const grid = lv.grid;
-  // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
-  const limit = grid.raised[py * grid.w + px] ? WALK_D2_HIGH : WALK_D2;
   marked.fill(0);
-  let head = 0;
-  let tail = 0;
-  let lifted = 0;
-  queue_x[tail] = px;
-  queue_y[tail] = py;
-  tail += 1;
+  FLOOD.px = px;
+  FLOOD.py = py;
+  // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
+  FLOOD.limit = grid.raised[py * grid.w + px] ? WALK_D2_HIGH : WALK_D2;
+  queue_x[0] = px;
+  queue_y[0] = py;
+  FLOOD.tail = 1;
   marked[py * grid.w + px] = 1;
-  while (head < tail) {
+  let lifted = 0;
+  for (let head = 0; head < FLOOD.tail; head++) {
     const x = queue_x[head];
     const y = queue_y[head];
     lifted += game_seen_lift(game, x, y);
-    if (head > 0 && !level_walks(lv, y * grid.w + x)) { head += 1; continue; }
-    head += 1;
-    for (let direction = 0; direction < DIR_COUNT; direction++) {
-      const nx = x + DIR_DX[direction];
-      const ny = y + DIR_DY[direction];
-      if (nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h || marked[ny * grid.w + nx]) continue;
-      if ((nx - px) * (nx - px) + (ny - py) * (ny - py) > limit) continue;
-      marked[ny * grid.w + nx] = 1;
-      queue_x[tail] = nx;
-      queue_y[tail] = ny;
-      tail += 1;
-    }
+    if (head === 0 || level_walks(lv, y * grid.w + x)) walk_expand(lv, x, y);
   }
   return lifted;
+}
+
+// Whether the doubled numerator `doubled` is at least (2 * root - 1) * sqrt(d2), by comparing squares (`odd` is 2 * root - 1).
+function root_fits(odd, doubled, d2) {
+  if (odd < 0 && doubled >= 0) return 1;
+  if (odd >= 0 && doubled < 0) return 0;
+  const odd_square = odd * odd * d2;
+  const doubled_square = doubled * doubled;
+  return (odd >= 0 ? odd_square <= doubled_square : odd_square >= doubled_square) ? 1 : 0;
 }
 
 // floor(a / sqrt(d2) + 1 / 2), the reference's Math.round(a / d) for a whole a and d = sqrt(d2), by comparing squares: the greatest n with
 // (2n - 1) * sqrt(d2) <= 2a.
 export function seen_round_div_sqrt(numerator, d2) {
-  const doubled = 2 * numerator;
   for (let root = 5; root >= -5; root--) {
-    const odd = 2 * root - 1;
-    let ok;
-    if (odd < 0 && doubled >= 0) ok = 1;
-    else if (odd >= 0 && doubled < 0) ok = 0;
-    else if (odd >= 0) ok = odd * odd * d2 <= doubled * doubled ? 1 : 0;
-    else ok = odd * odd * d2 >= doubled * doubled ? 1 : 0;
-    if (ok) return root;
+    if (root_fits(2 * root - 1, 2 * numerator, d2) === 1) return root;
   }
   return -5;
 }
 
-// Whether seen land lies within CALL_GAP_DEEP tiles straight behind (x, y), outward from the centre (cx, cy).
-function gap_has_land_behind(game, grid, x, y, cx, cy) {
-  const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+// Whether seen land lies within CALL_GAP_DEEP tiles straight behind (x, y), outward from the centre of the Call.
+function gap_has_land_behind(game, grid, x, y, centre) {
+  const d2 = (x - centre.x) * (x - centre.x) + (y - centre.y) * (y - centre.y);
   for (let k = 1; k <= CALL_GAP_DEEP; k++) {
-    const bx = x + seen_round_div_sqrt((x - cx) * k, d2);
-    const by = y + seen_round_div_sqrt((y - cy) * k, d2);
+    const bx = x + seen_round_div_sqrt((x - centre.x) * k, d2);
+    const by = y + seen_round_div_sqrt((y - centre.y) * k, d2);
     if (bx >= 0 && by >= 0 && bx < grid.w && by < grid.h && game_seen_at(game, bx, by)) return 1;
   }
   return 0;
+}
+
+// The round of a Call: every tile within r * r + r of the centre lifts. Returns the tiles newly lifted.
+function call_round_lift(game, lv, centre, radius) {
+  const round_d2 = radius * radius + radius;
+  let lifted = 0;
+  for (let y = Math.max(0, centre.y - radius); y <= Math.min(lv.grid.h - 1, centre.y + radius); y++) {
+    for (let x = Math.max(0, centre.x - radius); x <= Math.min(lv.grid.w - 1, centre.x + radius); x++) {
+      if ((x - centre.x) * (x - centre.x) + (y - centre.y) * (y - centre.y) <= round_d2) lifted += game_seen_lift(game, x, y);
+    }
+  }
+  return lifted;
+}
+
+// Marks the gaps just past the round (from r * r + r + 1 to r * r + 7 * r + 12) that have seen land right behind them, judged on the round
+// alone: the lifts wait for the caller so that one gap does not open another.
+function call_gaps_mark(game, lv, centre, radius) {
+  const grid = lv.grid;
+  const reach = radius + 3;
+  const gap_min = radius * radius + radius + 1;
+  const gap_max = radius * radius + 7 * radius + 12;
+  marked.fill(0);
+  for (let y = Math.max(0, centre.y - reach); y <= Math.min(grid.h - 1, centre.y + reach); y++) {
+    for (let x = Math.max(0, centre.x - reach); x <= Math.min(grid.w - 1, centre.x + reach); x++) {
+      const d2 = (x - centre.x) * (x - centre.x) + (y - centre.y) * (y - centre.y);
+      if (d2 < gap_min || d2 > gap_max || game_seen_at(game, x, y)) continue;
+      if (gap_has_land_behind(game, grid, x, y, centre)) marked[y * grid.w + x] = 1;
+    }
+  }
 }
 
 // A Call from (cx, cy): the round, then the gaps just past it that have seen land right behind them (judged on the round alone, lifted
 // together). Returns the tiles newly lifted. r is the Call's reach in tiles (CALL_R by day; the night's is shorter): a tile lifts when its
 // squared distance is within r * r + r, the gaps lie from there to r * r + 7 * r + 12.
 export function seen_call_lift(game, lv, cx, cy, radius = CALL_R) {
-  const grid = lv.grid;
-  let lifted = 0;
-  const round_d2 = radius * radius + radius;
-  for (let y = Math.max(0, cy - radius); y <= Math.min(grid.h - 1, cy + radius); y++) {
-    for (let x = Math.max(0, cx - radius); x <= Math.min(grid.w - 1, cx + radius); x++) {
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= round_d2) lifted += game_seen_lift(game, x, y);
-    }
-  }
-  marked.fill(0);
-  const reach = radius + 3;
-  const gap_min = round_d2 + 1;
-  const gap_max = radius * radius + 7 * radius + 12;
-  for (let y = Math.max(0, cy - reach); y <= Math.min(grid.h - 1, cy + reach); y++) {
-    for (let x = Math.max(0, cx - reach); x <= Math.min(grid.w - 1, cx + reach); x++) {
-      const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-      if (d2 < gap_min || d2 > gap_max || game_seen_at(game, x, y)) continue;
-      if (gap_has_land_behind(game, grid, x, y, cx, cy)) marked[y * grid.w + x] = 1;
-    }
-  }
-  for (let i = 0; i < grid.w * grid.h; i++) if (marked[i]) lifted += game_seen_lift(game, i % grid.w, (i / grid.w) | 0);
+  const centre = { x: cx, y: cy };
+  let lifted = call_round_lift(game, lv, centre, radius);
+  call_gaps_mark(game, lv, centre, radius);
+  for (let i = 0; i < lv.grid.w * lv.grid.h; i++) if (marked[i]) lifted += game_seen_lift(game, i % lv.grid.w, (i / lv.grid.w) | 0);
   return lifted;
 }
 
@@ -141,16 +163,23 @@ export function seen_line_lift(game, ax, ay, bx, by) {
   return lifted;
 }
 
+// Which side of the place a coordinate is off: -1 before it, 1 past `size`, 0 in it.
+function side_off(coordinate, size) {
+  if (coordinate < 0) return -1;
+  return coordinate >= size ? 1 : 0;
+}
+
 // The reference's liftedAt for a tile off the place: the tile of the place next door at the same distance from the edge (its own rows),
 // lifted when that place has it lifted. Off the map: under the veil.
 export function seen_next_door(game, lv, x, y) {
-  const dx = x < 0 ? -1 : x >= lv.grid.w ? 1 : 0;
-  const dy = y < 0 ? -1 : y >= lv.grid.h ? 1 : 0;
+  const dx = side_off(x, lv.grid.w);
+  const dy = side_off(y, lv.grid.h);
   const cx = (game.cell % MAP_W) + dx;
   const cy = ((game.cell / MAP_W) | 0) + dy;
+  if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H) return 0;
   const nx = x - dx * lv.grid.w;
   const ny = y - dy * lv.grid.h;
-  if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || nx < 0 || ny < 0 || nx >= PLACE_MAX_W || ny >= PLACE_MAX_H) return 0;
+  if (nx < 0 || ny < 0 || nx >= PLACE_MAX_W || ny >= PLACE_MAX_H) return 0;
   return (game.place[cy * MAP_W + cx].seen[ny] >>> nx) & 1;
 }
 
