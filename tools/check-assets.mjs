@@ -5,6 +5,8 @@
 // entry fails too. The floor tools/assets-floor.json keeps `entries_without_source`, the rows with no `from`; it only falls.
 // Row 24: every name (an entry's, and a source's) is `pack/name[_state][_dir][_size][_frame][_colours]` (name_error below, the one place
 // the grammar is written), its pack is the manifest's, no name is used twice, and no two names differ only by `-` and `_`.
+// Row 23 (no second copy): the files of baked/ that tools/art-pack.mjs reads are the list `art_pack_reads_outside_assets` of the floor file
+// (art_pack_reads below); a new name fails, a name no longer read leaves the list.
 // Rows 22 and 25 are in tools/check-assets-sources.mjs (its header says what they read): every source is its row's file, and no bake script
 // opens a picture but those on the floor's list. Their lists are in the floor file beside the count of entries without a source.
 // usage: node tools/check-assets.mjs [--write-floor]
@@ -15,6 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pack_new, pack_open, pack_pic } from '../src/store/pack.mjs';
 import { PACK_NAME, PACK_EXT } from '../src/data/pack-file.mjs';
+import { CARD_NAMES } from '../src/data/cards.mjs';
 import { require_rebased } from './rebased-tree.mjs';
 import { sources_check, readers_check, ORIGIN_SKIPPED } from './check-assets-sources.mjs';
 
@@ -22,6 +25,7 @@ const GAME_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const GAME_REPOSITORY = '/home/mb/mb/miniaturebeasts';
 const FLOOR_FILE = join(GAME_ROOT, 'tools', 'assets-floor.json');
 const MANIFEST_FORMAT = 1;
+const LIST_OUTSIDE = 'art_pack_reads_outside_assets';
 const FIELD = /^([a-z][a-z0-9]*|[0-9]+|[0-9]+px)(-[a-z0-9]+)*$/;
 const DIRS = ['up', 'down', 'left', 'right', 'n', 'e', 's', 'w'];
 const PICTURE_FIELDS = ['w', 'h', 'dx', 'dy'];
@@ -171,8 +175,9 @@ export function check_assets(root, { floor = {}, dirs = {} } = {}) {
   failures.push(...names_check(named), ...names_check(source_named));
   const sources = sources_check(root, packs, floor, dirs);
   const readers = readers_check(root, floor);
-  failures.push(...sources.failures, ...readers.failures);
-  return { failures, counts, drop: { ...sources.drop, ...readers.drop }, sources, readers };
+  const outside = outside_check(root, floor);
+  failures.push(...sources.failures, ...readers.failures, ...outside.failures);
+  return { failures, counts, drop: { ...sources.drop, ...readers.drop, ...outside.drop }, sources, readers, outside };
 }
 
 // The rows a pack's directory gives for entries that have none, as text to paste into its manifest; the name is left empty for the person.
@@ -190,11 +195,13 @@ export function rows_missing(root, pack) {
 
 // The lines under the count: row 22's (the origin half or its SKIPPED line) and row 25's.
 function row_lines(result, floor) {
-  const { sources, readers } = result;
+  const { sources, readers, outside } = result;
   const origin = sources.origin.skipped ? ORIGIN_SKIPPED : sources.origin.checked + ' rows read against the origin\'s objects';
   const listed = (floor.bake_scripts_that_open_a_picture ?? []).length;
   console.log('check-assets sources: ' + sources.files + ' rows, every file is its row\'s; origin half: ' + origin);
   console.log('check-assets readers: ' + readers.count + ' bake scripts open a picture (floor ' + listed + ')');
+  const kept = (floor[LIST_OUTSIDE] ?? []).length;
+  console.log('check-assets outside: tools/art-pack.mjs reads ' + outside.count + ' files outside assets/ (floor ' + kept + ')');
 }
 
 // What the floor file can drop: a lower count of entries without a source, and the names of its lists that no longer need to be on them.
@@ -243,6 +250,36 @@ function write_floor(result, floor) {
   writeFileSync(FLOOR_FILE, JSON.stringify(kept, null, 1) + '\n');
   console.log('floor written: ' + FLOOR_FILE + ' (' + now + ')');
   return 0;
+}
+
+// Row 23, no second copy of a picture: the files of baked/ that tools/art-pack.mjs reads, as 'baked/<name>', sorted. They are the
+// literal names it gives its json() and bytes() readers and the three cards' files; a read of any other shape is a failure of its own,
+// as the list could not name it. null when the root has no tools/art-pack.mjs.
+export function art_pack_reads(root) {
+  const file = join(root, 'tools', 'art-pack.mjs');
+  if (!existsSync(file)) return null;
+  const text = readFileSync(file, 'utf8');
+  const named = [...text.matchAll(/\b(?:json|bytes)\('([^']+)'\)/g)].map((one) => one[1]);
+  const cards = text.includes("bytes('cards/' + name + '.bin')") ? CARD_NAMES.map((name) => 'cards/' + name + '.bin') : [];
+  const calls = [...text.matchAll(/\b(?:json|bytes)\((?!name\))/g)].length;
+  const names = [...new Set([...named, ...cards])].map((name) => 'baked/' + name).sort();
+  return { names, unnamed: calls - named.length - (cards.length > 0 ? 1 : 0) };
+}
+
+// Row 23 against the floor's list: { failures, drop, count }; a name read that is not on the list fails, a name on it that is no longer
+// read leaves it.
+export function outside_check(root, floor) {
+  const found = art_pack_reads(root);
+  if (found === null) return { failures: [], drop: { [LIST_OUTSIDE]: [] }, count: 0 };
+  const listed = floor[LIST_OUTSIDE] ?? [];
+  const failures = found.names.filter((name) => !listed.includes(name)).map((name) => 'tools/art-pack.mjs reads ' + name
+    + ', which is not on ' + LIST_OUTSIDE + ' of tools/assets-floor.json: a picture is read from assets/ through its manifest'
+    + ' (docs/assets.md); only the lead adds a name');
+  if (found.unnamed > 0) {
+    failures.push('tools/art-pack.mjs reads ' + found.unnamed + ' file(s) in a way row 23 cannot name: '
+      + 'json(\'<name>\'), bytes(\'<name>\')');
+  }
+  return { failures, drop: { [LIST_OUTSIDE]: listed.filter((name) => !found.names.includes(name)) }, count: found.names.length };
 }
 
 // The old game's repository: MB_ORIGIN_GAME, else where the dev host keeps it. A path not there makes the origin half print SKIPPED.

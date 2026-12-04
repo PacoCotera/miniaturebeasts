@@ -24,7 +24,7 @@ def rgba(path):
 
 
 def nearest(k):
-    """The palette number nearest a colour (never the void colour, number 0), as parity/bake-pieces-art.mjs lays the stone family on the palette."""
+    """The palette number nearest a colour (never the void colour, number 0), as tools/art-colours.mjs lays the stone family on the palette."""
     r, g, b = (k >> 16) & 255, (k >> 8) & 255, k & 255
     best, best_d = 1, None
     for i in range(1, len(palette)):

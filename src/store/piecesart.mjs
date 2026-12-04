@@ -1,7 +1,7 @@
-// The reader of the pieces art's pack (baked/pack/pieces.pack, parity/bake-pieces-art.mjs): the stones (small a, small b and the
-// tall one: plain, charged and warm in two frames, and the warm still), their ground shadow, the dew cups, the strike marks with
-// the glass shard, and the tuft, as palette numbers of the walk art's palette. The bytes come in from the caller; a bad file comes
-// back as a code (store/pack.mjs).
+// The reader of the pieces art's pack (baked/pack/pieces.pack, made by tools/art-pack.mjs from assets/pieces/): the stones (small a,
+// small b and the tall one: plain, charged and warm in two frames, and the warm still), their ground shadow, the dew cups, the strike
+// marks with the glass shard, and the tuft, as palette numbers of the walk art's palette. The bytes come in from the caller; a bad file
+// comes back as a code (store/pack.mjs).
 import {
   PIECES_ENTRY_SMALL, PIECES_ENTRY_SMALL_B, PIECES_ENTRY_TALL, PIECES_ENTRY_SHADOW, PIECES_ENTRY_CUP_FULL, PIECES_ENTRY_CUP_EMPTY,
   PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_BLEND, PIECES_ENTRIES,

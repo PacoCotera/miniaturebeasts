@@ -8,13 +8,13 @@ For whoever adds an entry to a pack or changes a picture. This is the how-to; th
 assets/
   origins.json              the repositories the sources came from, each with its pinned commit
   <pack>/manifest.json      one a pack: { "format": 1, "pack": "<name>", "sources": [...], "entries": [...] }
-  <pack>/<name>.png         the source pictures, named by the grammar below (93 today: the 77 the bakers read from the old game, the 16 map marks)
+  <pack>/<name>.png         the source pictures, named by the grammar below (93 pictures today: the 77 the bakers read from the old game, the 16 map marks; and the table source `assets/pieces/shadow-blend.json`)
 baked/pack/<pack>.pack      the built art
 ```
 
 One manifest a pack, so two jobs on two packs never write one file. The game never reads a manifest: the code finds an entry by its number, and the manifest ties the number to a name and, later, to a source.
 
-`assets/origins.json` has one key an origin. Today: `game`, the old JS game (repository `miniaturebeasts`, commit `f901589fbd52b3c181288b4ac6e1eef909d53dc7`, its signed list `art/signed.json`), and `pixel-desk`, the pixel desk's work folders (no repository of their own and no signed list: a row of that origin is checked against its own file only). A source row's `origin` is one of its keys.
+`assets/origins.json` has one key an origin. Today: `rewrite`, this repository at the commit a table source was saved from (no signed list: a row's hash is checked against its own file only), `game`, the old JS game (repository `miniaturebeasts`, commit `f901589fbd52b3c181288b4ac6e1eef909d53dc7`, its signed list `art/signed.json`), and `pixel-desk`, the pixel desk's work folders (no repository of their own and no signed list: a row of that origin is checked against its own file only). A source row's `origin` is one of its keys.
 
 ## An entry row (`entries`)
 
@@ -27,7 +27,8 @@ One row for every entry of the pack, in the entry's order. In this job's state e
 | `kind` | `picture` or `table`, as the pack's directory says | 21 |
 | `w`, `h`, `dx`, `dy` | A picture's size and where the page lays it, as the directory says. A table has none of the four | 21 |
 | `from` | The source, or sources, it is made from (a source row's `name`). Absent until the entry has a source | 21 (counts the rows without it) |
-| `scale`, `colours`, `by` | Later jobs': 2 where the entry is its source doubled, how a pixel becomes a palette number, the tool and inputs that make a table | not read yet |
+| `colours` | How a pixel becomes a palette number: a word of `tools/art-colours.mjs` (`nearest`, `strength`; a pack's job adds the one it needs). A table has none | `tools/art-pack.mjs` follows it |
+| `scale` | 2 where the entry is its source doubled | not read yet (a later job's) |
 
 `kind`, `w`, `h`, `dx` and `dy` are never typed: `node tools/check-assets.mjs --rows <pack>` prints them from the directory.
 
@@ -50,6 +51,8 @@ One row for each picture in `assets/<pack>/`, in the manifest of the first pack 
 | `desk` | The desk that made it: `art`, `pixel`, `ui`, ... |
 | `sign` | The id of the signed list's row for these bytes: the old game's `art/signed.json` for `game` (by hash, so a picture signed under another path has it too), the art director's ledger row for a desk's own picture. `none` where there is not one |
 | `licence` | `ours` for the desks' own pictures; never empty |
+
+A source that is not a picture is a **table source**: a JSON of numbers the reference's code makes and no picture holds, `assets/pieces/shadow-blend.json` (`{ "format": 1, "tables": { "<an entry's name>": [numbers], ... } }`). Its row has `made` `taken from the reference's code`, `sign` `table` (there is no picture to sign), origin `rewrite` (`assets/origins.json`: this repository at the commit the numbers were saved from) and one more field, `by`: the baker's name and the commit it ran at. An entry that is one of its tables has `from` the source's name and takes the table that has its own name.
 
 `made` and `desk` are read from the old repository's records (the signed list's class, `props/manifest.json`, the `SOURCE.md` files, a picture's steps file) and not guessed: where they do not say, the value is `not recorded`, and the row is named on `sources_without_record` in `tools/assets-floor.json` until the desk answers.
 
@@ -82,6 +85,17 @@ Examples: `walk/pawn_step_down_1`, `walk/pawn_creep_left`, `pieces/stone-small-b
 
 The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GAME`, else where the dev host keeps it); elsewhere it prints `SKIPPED: the origin is not here (set MB_ORIGIN_GAME)`, and a commit that changes a row's hash or origin is pushed only from a machine where it ran.
 
+## How a pack is made from its manifest
+
+A pack that has moved (today `pieces`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+
+1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
+2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is 0) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
+3. The picture is laid at the row's `dx`, `dy`, and its width and height are the source's; a table row takes the table of its own name from its table source.
+4. The palette is read where the tool has it: the walk pack's first 48 colours and the tile set's 208 (`pieces` was baked against that palette, which differs from the walk pack's own table in its last five places).
+
+The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: the pack in git does not change by one byte. After it, the pack's number file and its baker are deleted, and the file leaves `art_pack_reads_outside_assets` (row 23). A source is changed by bringing in the new picture and its row, then `node tools/art-pack.mjs`; never by editing a pack.
+
 ## Which row of the gate reads what
 
 `tools/check-all.sh` runs `tools/check-assets.mjs` (under a second). It reads `baked/pack/*.pack`, `assets/` (the manifests and every source file), the text of the bake scripts, and, where the old game's repository is, its objects through git.
@@ -90,7 +104,8 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 | --- | --- |
 | 21 | An entry has no row, a row has no entry, two rows have one entry, or a row's `kind`, `w`, `h`, `dx` or `dy` is not the directory's. Always hard. Also: the number of rows with no `from` is above `entries_without_source` in `tools/assets-floor.json` |
 | 22 | A source row lacks a field or has an empty one (`licence` too), its origin is no key of `origins.json`, its file is missing or not the row's `sha256`, a file of `assets/<pack>/` has no row, a row is `none` or `not recorded` and is not on `sources_without_record`; where the origin is: the origin's object at `path` is not the row's hash, or the signed list at the pin does not hold that hash under the row's `sign` (and the name is not on `sources_signed_after_pin`). Always hard |
+| 23 | `tools/art-pack.mjs` reads a file of `baked/` that is not on `art_pack_reads_outside_assets` of `tools/assets-floor.json` (the names it gives its `json()` and `bytes()` readers, and the cards' files), or reads one in a way the list cannot name. A name no longer read leaves the list (`--write-floor`). Always hard |
 | 24 | A name (an entry's or a source's) is not in the grammar, its pack is not the manifest's, two names are the same, or two differ only by `-` and `_`. Always hard |
 | 25 | A bake script of `tools/` or `parity/` opens a picture and is not on `bake_scripts_that_open_a_picture`. A script opens a picture when its text has a `.png` file name, `Image.open`, `decodePNG`, `png_read`, `PROP_ART` or `STONE_ART`, a comment included. Always hard |
 
-The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Rows 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) and 23, 26 and 27 are other tools and other jobs (section 7.5).
+The floor file only falls: when rows get a `from`, or a list's name is no longer needed, run `node tools/check-assets.mjs --write-floor` in the same commit (after the rebase, as every floor). Row 20 (the packs are what their sources give: `tools/art-pack.mjs --check`) is that tool; rows 26 and 27 are other jobs' (section 7.5).

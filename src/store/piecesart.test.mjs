@@ -2,21 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { piecesart_load } from './piecesart.mjs';
 import { PACK_OK } from './pack.mjs';
 
-const FILE = new URL('../../baked/pieces-art.json', import.meta.url);
-const rec = () => JSON.parse(readFileSync(FILE, 'utf8'));
 const art = () => piecesart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/pieces.pack', import.meta.url))));
-
-test('the file is the one the baker wrote, and lists the hash of every source picture', () => {
-  const r = rec();
-  assert.equal(Object.keys(r.sources).length, 27);
-  assert.ok(Object.values(r.sources).every((h) => /^[0-9a-f]{64}$/.test(h)));
-  const sha = createHash('sha256').update(readFileSync(FILE)).digest('hex');
-  assert.equal(sha, '1e06abd751ad52ca9fb243e61c69168cd8a991ff0e56653acc4144452aa5b066');
-});
 
 test('the pictures load with the sizes and foot offsets the page keeps them at', () => {
   const a = art();

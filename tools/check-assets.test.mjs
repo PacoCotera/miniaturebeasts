@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { name_error, check_assets, rows_missing } from './check-assets.mjs';
+import { name_error, check_assets, rows_missing, art_pack_reads, outside_check } from './check-assets.mjs';
 import { pack_write, pack_size } from '../src/land/pack-write.mjs';
 import { PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_WALK } from '../src/data/pack-file.mjs';
 
@@ -106,4 +106,39 @@ test('the grammar refuses what is not in it', () => {
   assert.notEqual(name_error('walk/pawn_down_left', pack), null);
   assert.notEqual(name_error('', pack), null);
   assert.notEqual(name_error(undefined, pack), null);
+});
+
+// A temp tree whose tools/art-pack.mjs is `text`.
+function tree_reading(text) {
+  const root = mkdtempSync(join(tmpdir(), 'check-assets-'));
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  writeFileSync(join(root, 'tools', 'art-pack.mjs'), text);
+  return root;
+}
+
+const READS = "const a = json('walk-art.json'); const b = bytes('veil-cover.bin'); const c = bytes('cards/' + name + '.bin');\n"
+  + 'function json(name) { return name; }\n';
+const LISTED = ['baked/cards/dawn.bin', 'baked/cards/dusk.bin', 'baked/cards/night.bin', 'baked/veil-cover.bin', 'baked/walk-art.json'];
+
+test('row 23: the files art-pack reads outside assets/ are the names it gives its readers and the cards', () => {
+  const root = tree_reading(READS);
+  assert.deepEqual(art_pack_reads(root), { names: LISTED, unnamed: 0 });
+  assert.deepEqual(outside_check(root, { art_pack_reads_outside_assets: LISTED }).failures, []);
+  rmSync(root, { recursive: true });
+});
+
+test('row 23: a new name fails, and a name that is no longer read leaves the list', () => {
+  const root = tree_reading(READS + "const d = json('pieces-art.json');\n");
+  const added = outside_check(root, { art_pack_reads_outside_assets: LISTED });
+  assert.equal(added.failures.length, 1);
+  assert.match(added.failures[0], /reads baked\/pieces-art\.json, which is not on art_pack_reads_outside_assets/);
+  const kept = outside_check(tree_reading(READS), { art_pack_reads_outside_assets: [...LISTED, 'baked/gone.json'] });
+  assert.deepEqual(kept.drop, { art_pack_reads_outside_assets: ['baked/gone.json'] });
+  rmSync(root, { recursive: true });
+});
+
+test('row 23: a read that is not a literal name fails as one the list cannot name', () => {
+  const root = tree_reading(READS + 'const e = json(path_of(k));\n');
+  assert.match(outside_check(root, { art_pack_reads_outside_assets: LISTED }).failures[0], /1 file\(s\) in a way row 23 cannot name/);
+  rmSync(root, { recursive: true });
 });

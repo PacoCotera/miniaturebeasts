@@ -41,7 +41,7 @@ export const COND_BLINK_MS = 400;      // the peak's bolts turn cream every othe
 
 // The stone family's pieces in a place (the reference's draw, index.html :5705-5742): where each lies against its tile's corner, and how it
 // moves. The stone, cup and tuft are sorted on their tile's row plus the sort; a strike mark is a ground decal, drawn before the sprites.
-// The pictures' own offsets (a stone's foot on the tile's foot row) come with them (baked/pieces-art.json).
+// The pictures' own offsets (a stone's foot on the tile's foot row) come with them (the pieces pack's rows, assets/pieces/manifest.json).
 // the page lays a 32 px sprite in its 48 px tile bottom-aligned and centred (sprOff): 8 right and 16 down of the tile's corner; the pieces
 // below are measured from there
 export const PIECE_BOX_DX = 8;

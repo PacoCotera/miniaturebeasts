@@ -1,7 +1,6 @@
-// Makes the fifteen art packs of docs/art-format.md in baked/pack/ from the bakers' JSON and
-// the binary files beside them, which stay in git
-// as the source (docs/art-format.md, 'The writer and the sources'): the game fetches the packs only. A baker is run when a picture changes,
-// then this tool, and the entry's number goes in the family's data/ file.
+// Makes the fifteen art packs of docs/art-format.md in baked/pack/. A pack whose job has moved is made from its manifest and the pictures
+// in assets/<pack>/ (the pieces: docs/assets.md); the others from their bakers' JSON and the binary files beside them in baked/
+// (docs/art-format.md, 'The writer and the sources'). The game fetches the packs only. The entry's number goes in the family's data/ file.
 // --check makes the packs again and compares them byte for byte with the ones in git (exit code 1 when one differs or is missing).
 // usage: node tools/art-pack.mjs [--check]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -17,8 +16,11 @@ import { LIGHT_TABLE_NAMES, DAYSTRIP_ENTRY_STRIP } from '../src/data/day.mjs';
 import { CARD_NAMES, CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
+import { manifest_read, picture_read, table_read } from './art-source.mjs';
+import { palette_of, picture_numbers } from './art-colours.mjs';
 
-const BAKED = new URL('../baked/', import.meta.url).pathname;
+const ROOT = new URL('../', import.meta.url).pathname;
+const BAKED = ROOT + 'baked/';
 const PACKS = BAKED + 'pack/';
 const ICON_NAMES = ['probe', 'her', 'map', 'next', 'riding', 'world', 'wait'];   // the order of data/probe.mjs PROBE_ENTRY_ICON
 const OPAQUE = 0xff000000;
@@ -120,15 +122,22 @@ function hold_entries() {
   return out;
 }
 
+// The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
+// the row's dx, dy; a table row's own table in its table source, found by the row's name.
+function manifest_entries(pack, palette) {
+  return manifest_read(ROOT, pack).entries.map((row) => {
+    if (row.kind === 'table') return table(table_read(ROOT, row.from).tables[row.name]);
+    const source = picture_read(ROOT, row.from);
+    return pic(source.width, source.height, picture_numbers(row.colours, source, palette), row.dx, row.dy);
+  });
+}
+
+// The pieces were baked against the page's palette: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208. The walk
+// pack's own table holds five other colours in its last five places (251 to 255), so a colour of the stones that is one of those five is
+// the nearest colour here, as it was baked, and not the walk table's exact number.
 function pieces_entries() {
-  const art = json('pieces-art.json');
-  const st = art.stones;
-  const out = [st.small.plain, ...st.small.charged, ...st.small.warm, st.small.still];
-  out.push(st.small_b.plain, ...st.small_b.warm, st.small_b.still);
-  out.push(st.tall.plain, ...st.tall.charged, ...st.tall.warm);
-  out.push(art.shadow, art.cups.full, art.cups.empty, art.marks.read, ...art.marks.unread, art.marks.shard, art.tuft);
-  const blend = [art.shadow.blend.day[0], art.shadow.blend.day[1], art.shadow.blend.night[0], art.shadow.blend.night[1]];
-  return [...out.map(pic_of), ...blend.map((numbers) => table(numbers))];
+  const core = json('walk-art.json').palette.slice(0, 48);
+  return manifest_entries('pieces', palette_of([...core, ...json('tiles/ninja-test.json').palette]));
 }
 
 function light_entries() {

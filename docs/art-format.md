@@ -30,7 +30,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file i
 | `weather-art.json` | 202,734 | `parity/bake-weather-art.mjs` | `store/weatherart.mjs` | four pictures, six share maps | 10 | 98,492 | 15,306 |
 | `map-art.json` | 1,119 | `tools/bake-map-art.mjs` | `store/mapart.mjs` | one mark | 1 | 400 | 116 |
 | `hold-art.json` | 32,124 | `parity/bake-hold-art.mjs` | `store/holdart.mjs` | the slab, the pods, the crate, three icons | 18 | 10,728 | 5,664 |
-| `pieces-art.json` | 139,774 | `parity/bake-pieces-art.mjs` | `store/piecesart.mjs` | 23 pictures, four blend tables | 23 | 44,830 | 11,234 |
+| none: `assets/pieces/` (27 pictures and `shadow-blend.json`) | 28 files | none: `tools/art-pack.mjs` makes the pack from the manifest | `store/piecesart.mjs` | 23 pictures, four blend tables | 23 | 44,830 | 11,234 |
 | `light.json` | 7,759 | `parity/bake-light.mjs` | `store/light.mjs` | eight tables of 256 | tables | 2,051 | |
 | `veil-cover.bin` | 73,728 | `tools/bake-veil-cover.mjs` | `render/veil.mjs` | bytes, as they are | a table | binary already | |
 | `day-strip.json` | 331,872 | `parity/bake-daystrip.mjs` | `store/daystrip.mjs` | 20 pictures of 4 bytes a pixel | 20 | 165,320 | 21,912 |
@@ -127,8 +127,8 @@ Each family's module (`store/hudart.mjs` and the rest) keeps its name and what i
 ## The writer and the sources
 
 - **`land/pack-write.mjs`:** one pure function from a list of entries to a pack's bytes. It is in `land/` because the Station writes the seed's packs with the same function (`docs/place-format-3.md`, 'The seed's other files'); the tests may make a pack with it, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
-- **`tools/art-pack.mjs`:** reads the bakers' JSON files and the binary files beside them, and writes the fifteen packs to `baked/pack/`: `tiles`, `walk`, `creature`, `hud`, `look`, `fx`, `weather`, `mapmarks`, `hold`, `pieces`, `light` (with the veil's table), `daystrip`, `faces`, `cards`, `probe` (with the icons). `--check` makes them again and compares byte for byte.
-- **The bakers' JSON stays in git as a source** and is no longer staged into the page. Thirteen scripts write it, five of them in Python, from the art desk's signed pictures; they run when a picture changes. A job that adds a picture runs its baker, then `tools/art-pack.mjs`, and adds the entry's number in `data/`.
+- **`tools/art-pack.mjs`:** reads the pictures and tables in `assets/<pack>/` through the pack's manifest for a pack that has moved (today `pieces`: `docs/assets.md`, 'How a pack is made from its manifest'), and the bakers' JSON files and the binary files beside them for the others, and writes the fifteen packs to `baked/pack/`: `tiles`, `walk`, `creature`, `hud`, `look`, `fx`, `weather`, `mapmarks`, `hold`, `pieces`, `light` (with the veil's table), `daystrip`, `faces`, `cards`, `probe` (with the icons). `--check` makes them again and compares byte for byte.
+- **The bakers' JSON stays in git as a source** for the fourteen packs not yet moved, and is no longer staged into the page. Twelve scripts write it, five of them in Python, from the art desk's signed pictures; they run when a picture changes. The `pieces` pack has no baker and no JSON: its pictures are in `assets/pieces/`, and a pack's move ends with its baker and its JSON deleted. A job that adds a picture runs its baker, then `tools/art-pack.mjs`, and adds the entry's number in `data/`.
 - **The other way** is for each baker to write its pack itself. It removes the JSON from git and costs thirteen scripts changed, a pack writer in Python, and nothing for the device. Not recommended; it is the lead's to say.
 
 ## The check

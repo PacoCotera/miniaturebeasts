@@ -10,5 +10,10 @@
    "art-jobs/2026-12-03-map-marks/marks/ on branch pixel/desk of miniaturebeasts-internal, commit 5b9bfbc70d4230076cd2862001f8557dae27ec72",
    "tools/credit-runner/runs/pixel-map-storm-arrow-1/marks/ of miniaturebeasts-internal's working tree (not committed; the two storm arrows)"
   ]
+ },
+ "rewrite": {
+  "about": "this repository (companion-lvgl) before a baker was deleted: the numbers only the reference's code makes, saved once as a table source; no signed list, a row's hash is checked against its own file only, and its `by` names the baker and the commit",
+  "repository": "companion-lvgl",
+  "commit": "e0ab03fd6f8cdef1b9988adad1614276f92800e4"
  }
 }
