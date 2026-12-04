@@ -3,7 +3,7 @@
  "data": 99.3,
  "input": 100,
  "land": 96.9,
- "lvgl": 32.5,
+ "lvgl": 86.2,
  "main": 15.8,
  "platform": 40.6,
  "render": 75.8,
@@ -11,5 +11,5 @@
  "sound": 100,
  "state": 99.3,
  "store": 100,
- "ui": 44.8
+ "ui": 96.9
 }
