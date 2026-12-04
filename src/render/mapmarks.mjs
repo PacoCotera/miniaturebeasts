@@ -19,8 +19,8 @@ import { strike_skull_at } from '../state/strike.mjs';
 
 const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
 const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
-// What a draw is made from. `creature` is the walk art's creature rows and minis, `fade` the set's soft-edge table: null where the page has
-// not loaded them.
+// What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
+// the page has not loaded the creature art.
 const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0 };
