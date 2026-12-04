@@ -102,9 +102,8 @@
    ]
   },
   "cognitive": {
-   "count": 41,
+   "count": 40,
    "offenders": {
-    "bake-map-art.mjs png_read": "",
     "bake-place-ref.mjs fitsOf": "",
     "budget-scan.mjs blank": "",
     "budget-scan.mjs structure": "",
