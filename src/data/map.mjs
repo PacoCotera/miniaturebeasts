@@ -58,9 +58,9 @@ export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side
 export const MAPTROD_STEP = [0, 12, 6, 4];
 export const MAPTROD_STEP_CLOSE = 3;
 export const MAPROW_INSET = 2;               // the mark row's pieces stand this many pixels in from the place's left and bottom edges
-// The layer groups (docs/map.md, step 3L) and the states Call's hold steps through, each the bits of the groups it shows. A row with group 0
-// is never switched: the storm and the skull are dangers, the gates, the landmarks and the flag are the land he has learned, and what he set
-// himself (the cursor, the card, the target, his own marks) and him are not marks of the table at all and stand on top of every state.
+// The layer groups (docs/map.md, step 3L) and the states Call's hold steps through, each the bits of the groups it shows. A row with group
+// 0 is never switched: the skull is a danger, the gates, the landmarks and the flag are the land he has learned. The storm, him and what he
+// set himself (the cursor, the card, the target, his own marks) are not rows of this table and stand on top of every state.
 export const LAYER_MIBIS = 1;
 export const LAYER_FINDS = 2;
 export const LAYER_TRAIL = 4;

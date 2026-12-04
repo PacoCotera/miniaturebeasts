@@ -190,7 +190,8 @@ function start_draw(view, loaded, game) {
 // Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `ask` says. loaded: the
 // page's files (realm, walk art, tile set, map file, map art). ask, what the screen asks of the draw: size (MAP_SIZE_REACH or
 // MAP_SIZE_WHOLE, data/map.mjs); cursor: the realm cell of the menu's map's cursor, -1 for none (the reach view at a set-out has none), and
-// the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach view's jitter has moved the pawn across, 0 when it is still.
+// the whole land scrolls to keep it in view; layers: the bits of the marks' groups on (data/map.mjs MAP_SHOW); bump: the pixels the reach
+// view's jitter has moved the pawn across, 0 when it is still.
 export function map_draw(view, loaded, game, ask) {
   const realm = loaded.realm;
   mapland_bind(land, loaded);
