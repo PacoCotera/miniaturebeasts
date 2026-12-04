@@ -4,7 +4,7 @@
 // closer or walks; from SETTLE_STAYS_AT counts it stays put, and from SETTLE_GLOW_AT it glows, which rules/moment.mjs ends with its
 // moment. A Tepor (SP_MOMENT warm) within a tile of a warm stone glows after WARM_GLOW_AT quiet actions in a row; his walking within
 // WARM_WALK_NEAR tiles breaks them. A kind whose moment is calm or warm settles once a place an expedition (moment_taken).
-// Not here, later: the Tuikis settling by a hole outside a cave (the place format has no holes yet: rewrite-place-holes-1), the partner's
+// Not here, later: the Tuikis settling by a hole outside a cave (a hole within two tiles, as rules/dive.mjs finds one), the partner's
 // calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
