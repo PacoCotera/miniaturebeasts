@@ -1082,24 +1082,6 @@ function windowOf(S, X, Y) {
           for (const [ax, ay] of horiz ? [[nx, ny], [nx, ny - 1], [nx, ny + 1]] : [[nx, ny], [nx - 1, ny], [nx + 1, ny]]) if (tryBrush(ax, ay)) { x = ax; y = ay; moved = true; break; }
           if (!moved) break;
           laid++; }
-        // owner bug 161 (third pass): the set pairs PATH only with grass, ford and bridge, so the path cannot lie on a water tile; the ford ground (ford|path, ford|water are pairs) is the existing tile that touches water, so the
-        // last brush(es) up to the water are laid as FORD, drawn as the path: no grass tile lies between the end and the water. (Thicket pairs with grass and sand only: a trail's end at trees stays one grass tile off.)
-        if (laid && (t[ty * W + tx] === TV.WATER || t[ty * W + tx] === TV.DEEP)) {
-          const tryFord = (ax, ay) => {
-            if (ax < 2 || ay < 2 || ax + 3 >= W || ay + 3 >= H) return false;
-            const ks = [ay * W + ax, ay * W + ax + 1, (ay + 1) * W + ax, (ay + 1) * W + ax + 1];
-            if (ks.some(k => (t[k] !== TV.GRASS && t[k] !== TV.PATH && t[k] !== TV.FORD) || (topLayer && topLayer[k]))) return false;
-            const nb = badBlocks(ax, ay), undo = ks.map(k => [k, t[k]]); for (const k of ks) t[k] = TV.FORD;
-            if (badBlocks(ax, ay) > nb) { for (const [k, v] of undo) t[k] = v; return false; }
-            return true; };
-          let x = jx, y = jy;   // the last brush of the walk: the tip is the path tile nearest the target
-          { let best = Infinity; for (let yy = jy - END_REACH; yy <= jy + END_REACH; yy++) for (let xx = jx - END_REACH; xx <= jx + END_REACH; xx++) if (xx >= 0 && yy >= 0 && xx + 1 < W && yy + 1 < H && t[yy * W + xx] === TV.PATH) { const d = Math.abs(xx - tx) + Math.abs(yy - ty); if (d < best) { best = d; x = xx; y = yy; } } }
-          for (let n = 0; n < 3 && !touches(x, y, tx, ty); n++) {
-            const horiz = Math.abs(tx - x) >= Math.abs(ty - y), nx = x + (horiz ? Math.sign(tx - x) : 0), ny = y + (horiz ? 0 : Math.sign(ty - y));
-            let moved = false;
-            for (const [ax, ay] of horiz ? [[nx, ny], [nx, ny - 1], [nx, ny + 1]] : [[nx, ny], [nx - 1, ny], [nx + 1, ny]]) if (tryFord(ax, ay)) { x = ax; y = ay; moved = true; break; }
-            if (!moved) break; }
-        }
         if (laid) break;
       }
     }
