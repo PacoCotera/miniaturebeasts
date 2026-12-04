@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pack_write, pack_size, PACK_WRITE_OK, PACK_WRITE_ERR_ENTRY, PACK_WRITE_ERR_NUMBER, PACK_WRITE_ERR_ROOM } from './pack-write.mjs';
-import { PACK_MAGIC, PACK_HEADER, PACK_ENTRY, PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_HUD } from '../data/pack-file.mjs';
+import { PACK_MAGIC, PACK_HEADER, PACK_ENTRY, PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_HUD, PACK_FAMILIES } from '../data/pack-file.mjs';
 
 const table = (wide, numbers) => ({ kind: PACK_KIND_TABLE, wide, w: 0, h: 0, dx: 0, dy: 0, numbers });
 const picture = (wide, w, h, numbers) => ({ kind: PACK_KIND_PICTURE, wide, w, h, dx: -2, dy: 3, numbers });
@@ -50,6 +50,6 @@ test('an entry that is not one of the format\'s is refused', () => {
 test('a family outside the packs, or room that is too short, is refused', () => {
   const entries = [table(1, [1])];
   assert.equal(pack_write(0, entries, new Uint8Array(100)), PACK_WRITE_ERR_ROOM);
-  assert.equal(pack_write(16, entries, new Uint8Array(100)), PACK_WRITE_ERR_ROOM);
+  assert.equal(pack_write(PACK_FAMILIES + 1, entries, new Uint8Array(100)), PACK_WRITE_ERR_ROOM);
   assert.equal(pack_write(PACK_HUD, entries, new Uint8Array(pack_size(entries) - 1)), PACK_WRITE_ERR_ROOM);
 });

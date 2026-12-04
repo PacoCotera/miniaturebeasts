@@ -40,7 +40,12 @@ export const PACK_DAYSTRIP = 12;
 export const PACK_FACES = 13;
 export const PACK_CARDS = 14;
 export const PACK_PROBE = 15;
-export const PACK_FAMILIES = 15;
+// The seed's four files, packs of the same format: data/seed-file.mjs numbers their entries, and each is named by its file (realm.bin).
+export const PACK_REALM = 16;
+export const PACK_MANIFEST = 17;
+export const PACK_ROAM = 18;
+export const PACK_STONES = 19;
+export const PACK_FAMILIES = 19;
 export const PACK_NAME = [
   '', 'tiles', 'walk', 'creature', 'hud', 'look', 'fx', 'weather', 'mapmarks', 'hold', 'pieces', 'light', 'daystrip', 'faces', 'cards',
   'probe',
