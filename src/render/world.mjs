@@ -323,10 +323,11 @@ function extra_fill(sc) {
   extra.next = 0;
   extra_add(sc.fx.pl.y - APRON * TILE + PAWN_SORT, -1);   // by his drawn feet while he slides
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
-  // the veil too; at night only within the lamp.
+  // the veil too; at night only within the lamp. One in a hole (its hide counting down) is left out, as the page does.
   for (let i = 0; i < game_here(sc.g).cr_n; i++) {
     const here = game_here(sc.g);
-    if (creature_seen(sc, here.cr_x[i], here.cr_y[i])) extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
+    if (here.cr_hide[i] !== 0 || !creature_seen(sc, here.cr_x[i], here.cr_y[i])) continue;
+    extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
   }
   extra_feats(sc);
   extra_pieces(sc);
