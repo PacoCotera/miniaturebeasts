@@ -35,8 +35,8 @@ export function front_new() {
   return { kind: FRONT_NONE, slot: -1, x: -1, y: -1 };
 }
 
-// The creature standing on tile (x, y) as its place in the place's list, or -1. One that keeps no routine has its own rows (the next species
-// jobs) and is none here.
+// The creature standing on tile (x, y) as its place in the place's list, or -1. One that keeps no routine has its own rows (the next
+// species jobs) and is none here.
 function creature_on(pl, x, y) {
   for (let i = 0; i < pl.cr_n; i++) {
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && pl.cr_x[i] === x && pl.cr_y[i] === y) return i;

@@ -75,8 +75,8 @@ export function expedition_next(game, world) {
   return 1;
 }
 
-// He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round him, and the first time the
-// place is named.
+// He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
+// him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
   const slot = world_slot(world, game.cell);
   game_set_cell(game, game.cell, slot);

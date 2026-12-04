@@ -12,8 +12,8 @@ import { notes_loudest } from './notes.mjs';
 const PEEK_DX = [0, 0, -1, 1, -1, 1, -1, 1];
 const PEEK_DY = [-1, 1, 0, 0, -1, -1, 1, 1];
 
-// The tiles of the neighbour `cell` (placed in direction `peek` of the PEEK_ tables from the explorer's) that the round of radius r reaches;
-// each is lifted. Returns how many tiles are within the round.
+// The tiles of the neighbour `cell` (in direction `peek` of the PEEK_ tables from the explorer's) that the round of radius r reaches; each
+// is lifted. Returns how many tiles are within the round.
 function lift_neighbour(game, grid, cell, peek, radius) {
   const limit = radius * radius + radius;
   const ox = PEEK_DX[peek] * grid.w;

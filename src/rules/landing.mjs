@@ -43,8 +43,8 @@ function aim_set(x2, y2, want, keep) {
   AIM.keep = keep;
 }
 
-// How far tile (x, y) is from the aim (squared, in doubled coordinates; a tile with a crown over it is UNCLEAR more), or -1 when it does not
-// fit or leaves the row or column the aim keeps to.
+// How far tile (x, y) is from the aim (squared, in doubled coordinates; a tile with a crown over it is UNCLEAR more), or -1 when it does
+// not fit or leaves the row or column the aim keeps to.
 function landing_key(game, lv, x, y) {
   if (!landing_fits(game, lv, x, y, AIM.want)) return -1;
   if ((AIM.keep === KEEP_ROW && 2 * y !== AIM.y2) || (AIM.keep === KEEP_COLUMN && 2 * x !== AIM.x2)) return -1;
