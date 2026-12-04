@@ -1,8 +1,13 @@
-// The bounds run (docs/land-maker-port.md, rule 7): one checker, with every typed array a module makes noting each access past its length (tools/land/bounds-hook.mjs).
-// JS answers such a read with undefined and drops such a write, so a checker that says "equal" can still hide an index a C port would read or corrupt. This lists them, with file and line; it fixes nothing.
-//   node tools/land/bounds.mjs <checker> [the checker's own arguments]      e.g. realm-1, roads, levels-1, decor --seeds 1 --cells 8; the reference copy is LAND_REF (tools/land/ref-make.sh)
-// Every array is a Proxy, so a checker runs 10 to 50 times slower: run the slow ones (decor, levels-2) with the arguments that make them smaller.
-// Output: the checker's last line, then one line a site, "<file>:<line>:<column> read|write: key <key> of length <n>, <count> times", the maker's own (this repo's src/) first and the rest (the reference, a checker) after.
+// The bounds run (docs/land-maker-port.md, rule 7): one checker, with every typed array a module makes noting each access
+// past its length (tools/land/bounds-hook.mjs).
+// JS answers such a read with undefined and drops such a write, so a checker that says "equal" can still hide an index a C port would read
+// or corrupt. This lists them, with file and line; it fixes nothing.
+//   node tools/land/bounds.mjs <checker> [the checker's own arguments]      e.g. realm-1, roads, levels-1, decor --seeds 1 --cells 8; the
+//   reference copy is LAND_REF (tools/land/ref-make.sh)
+// Every array is a Proxy, so a checker runs 10 to 50 times slower: run the slow ones (decor,
+// levels-2) with the arguments that make them smaller.
+// Output: the checker's last line, then one line a site, "<file>:<line>:<column> read|write: key <key> of length <n>, <count> times", the
+// maker's own (this repo's src/) first and the rest (the reference, a checker) after.
 // A site is noted and the run goes on (JS answers undefined), so one run lists every site, not the first.
 // Exit code 1 when the checker fails or a site is found in src/.
 import { spawnSync } from 'node:child_process';

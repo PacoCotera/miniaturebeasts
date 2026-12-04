@@ -18,7 +18,8 @@ function list_diff(key, list, want, fields) {
   if (list.n !== want.length) return fail(`${key} count: reference ${want.length}, port ${list.n}`, -1);
   for (let i = 0; i < list.n; i++) {
     for (const field of fields) {
-      if (list[field][i] !== Number(want[i][field] ?? 0)) return fail(`${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
+      if (list[field][i] !== Number(want[i][field] ?? 0))
+        return fail(`${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
     }
   }
   return null;
@@ -79,7 +80,8 @@ export function check_cache(env, seed) {
     land_cell_arrays(env.C);
     const t0 = performance.now();
     const digests = cells.map(([slot_x, slot_y]) => digest(land_cell(env.C, slot_x, slot_y)));
-    env.cache.push(`${slots} slots: ${env.C.cell_made} windows made for ${cells.length} cells in ${(performance.now() - t0).toFixed(0)} ms`);
+    env.cache.push(`${slots} slots: ${env.C.cell_made} windows made for ${cells.length} cells in `
+      + `${(performance.now() - t0).toFixed(0)} ms`);
     return digests;
   });
   env.C.cells = keep.cells;

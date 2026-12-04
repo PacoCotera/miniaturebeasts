@@ -1,9 +1,13 @@
 // The layout's checker (docs/land-maker-port.md rule 7; job rewrite-land-layout-1). Two proofs, one line each:
-//   layout files: the port's grid and fits against the `grid` of every place file in baked/land/f901589-2/seeds/<seed>/places/ (no reference; `raised` is left out: the join gets it from rewrite-land-ir-1's raisedAt).
-//   layout:       the reference's layout7 and the port's lay the same record, for the open layout and for each of the sixteen sets of shut sides: every key of the grid whole, then the fits against bake-place's fitsOf
-//                 (copied here: it is not exported), and the IR the port makes (land_ir_read) against readBaked(writeBaked(...)).ir, every key. `raised` is left out of the grid for the same reason.
+//   layout files: the port's grid and fits against the `grid` of every place file in baked/land/f901589-2/seeds/<seed>/places/ (no
+//   reference; `raised` is left out: the join gets it from rewrite-land-ir-1's raisedAt).
+//   layout:       the reference's layout7 and the port's lay the same record, for the open layout and for each of the sixteen sets of shut
+//   sides: every key of the grid whole, then the fits against bake-place's fitsOf
+//                 (copied here: it is not exported), and the IR the port makes (land_ir_read) against readBaked(writeBaked(...)).ir, every
+//                 key. `raised` is left out of the grid for the same reason.
 // usage: node tools/land/check-layout.mjs [--all] [--cells N] [--seed S] [--jobs J] [--no-files]
-//   default: 3 seeds, 20 cells each (the home cell, sea cells, coast cells and cells spread over the map); --all: the 48 seeds and all 320 cells, 4 seeds at a time.
+//   default: 3 seeds, 20 cells each (the home cell, sea cells, coast cells and cells spread over the map); --all: the
+//   48 seeds and all 320 cells, 4 seeds at a time.
 //   --seed S runs one seed in this process and prints one JSON line (the way the parent runs them).
 import { readFileSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -19,7 +23,8 @@ const ROOT = new URL('../../', import.meta.url).pathname;
 const HOME_SLOT = [2, 2];
 const BIOME_V = 3;
 const MAP_CELLS = 320;
-const LAND_VERSION = 'f901589-2';   // the land the reference's baker made: it stays the reference here; the port's own land (f901589-3) is checked by tools/land/check-join.mjs
+// the land the reference's baker made: it stays the reference here; the port's own land (f901589-3) is checked by tools/land/check-join.mjs
+const LAND_VERSION = 'f901589-2';
 const SHUT_BIT = { N: 1, S: 2, W: 4, E: 8 };
 const FIT_KEYS = ['feats', 'findSlots', 'podSlots', 'strikes'];
 const FIND_KINDS = ['pod', 'fruit', 'dew', 'stone', 'material'];
@@ -51,7 +56,8 @@ function plain(x) {
   return x;
 }
 
-const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId', 'mainComp', 'compOfSide',
+const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps', 'compId',
+  'mainComp', 'compOfSide',
   'spawnPt', 'openings', 'spawns', 'feats', 'stamps', 'strikes', 'signs', 'traces', 'findSlots', 'podSlots'];
 
 function grid_of(lay) {
@@ -112,12 +118,14 @@ function check_cell(reference, rules, world, seed, cell) {
     const read = reference.baked.readBaked(bytes);
     const shut = (side) => (set & SHUT_BIT[side]) !== 0;
     grids.push(grid_of(reference.w7.layout7(reference.ctx, world, seed, HOME_SLOT, String(cell), shut, BIOME_V, read)));
-    const lay = land_layout(read.place, ir, rules, { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed, shut: set });
+    const lay = land_layout(read.place, ir, rules,
+      { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed, shut: set });
     const difference = diff_record(grids[set], land_grid(lay));
     if (difference) return tag(difference, cell, set);
   }
   const read = reference.baked.readBaked(bytes);
-  const fits = land_fits(read.place, ir, rules, { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed });
+  const fits = land_fits(read.place, ir, rules,
+    { key: String(cell), cell, land: world.land[cell], spawns: world.spawns, gate: world.gate, deep: world.deep, seed });
   return tag(diff_record(fits_ref(grids), fits), cell, 16);
 }
 
@@ -144,14 +152,17 @@ function read_json(path) {
 function rec_inputs(rec) {
   const recorded = rec.place, lm = recorded.holdLandmark;
   const ir = {
-    origin: rec.origin, seed: recorded.seed, names: recorded.names, openings: recorded.openings.map((opening) => ({ side: opening.side, from: opening.from, to: opening.to })), spawns: recorded.spawns,
+    origin: rec.origin, seed: recorded.seed, names: recorded.names,
+      openings: recorded.openings.map((opening) => ({ side: opening.side, from: opening.from, to: opening.to })), spawns: recorded.spawns,
     finds: recorded.finds.map((find) => ({ ...find, kinds: find.kinds.map((k) => FIND_KINDS[k]) })),
     landmarks: lm ? [{ kind: lm.kind, name: lm.name, label: lm.name, slot: lm.slot, x: lm.x, y: lm.y }] : [],
-    ground: recorded.groundAt, soft: { wade: recorded.softWade.map((point) => [point.x, point.y]), scree: recorded.softScree }, pieces: recorded.pieces, shelter: recorded.shelter.map((point) => [point.x, point.y]), strikes: recorded.strikes,
+    ground: recorded.groundAt, soft: { wade: recorded.softWade.map((point) => [point.x, point.y]), scree: recorded.softScree },
+      pieces: recorded.pieces, shelter: recorded.shelter.map((point) => [point.x, point.y]), strikes: recorded.strikes,
     signs: recorded.signs, traces: recorded.traces, stamps: recorded.stamps, ...(recorded.banks.length ? { banks: recorded.banks } : {}),
   };
   const place = { ...recorded, finds: recorded.finds.map((find) => ({ x: find.x, y: find.y, kinds: find.kinds, chance: find.chance })) };
-  for (const k of ['seed', 'cell', 'groundAt', 'softWade', 'softScree', 'pieces', 'shelter', 'strikes', 'signs', 'traces', 'stamps', 'banks', 'holdLandmark']) delete place[k];
+  for (const k of ['seed', 'cell', 'groundAt', 'softWade', 'softScree', 'pieces', 'shelter', 'strikes', 'signs', 'traces', 'stamps',
+    'banks', 'holdLandmark']) delete place[k];
   return { ir, place };
 }
 
@@ -165,10 +176,12 @@ function file_grid(rec) {
   return grid;
 }
 
-// one place file: the grid of the layout and its fits. A spawn cell's first bush is the one thing the files do not hold (the region's spawn list is not baked): the open layout is tried without it, then with it.
+// one place file: the grid of the layout and its fits. A spawn cell's first bush is the one thing the files do not hold (the region's
+// spawn list is not baked): the open layout is tried without it, then with it.
 function check_file(rules, realm, rec) {
   const { ir, place } = rec_inputs(rec), cell = rec.cell;
-  const base = { key: String(cell), cell, land: realm.land[cell], gate: has_feat(rec, 'g') ? cell : -1, deep: has_feat(rec, 'd') ? cell : -1, seed: rec.seed };
+  const base = { key: String(cell), cell, land: realm.land[cell], gate: has_feat(rec, 'g') ? cell : -1, deep: has_feat(rec, 'd')
+    ? cell : -1, seed: rec.seed };
   let inputs = { ...base, spawns: [], shut: 0 }, spawn = 0;
   let difference = diff_record(file_grid(rec), land_grid(land_layout(place, ir, rules, inputs)));
   if (difference) {
@@ -183,7 +196,8 @@ function check_file(rules, realm, rec) {
 function check_files(seed) {
   const dir = ROOT + 'baked/land/' + LAND_VERSION + '/seeds/' + seed + '/';
   if (!existsSync(dir + 'realm.json')) return { skipped: true };
-  const realm = read_json(dir + 'realm.json'), tiles = read_json(ROOT + 'baked/tiles/ninja-test.json'), terrains = read_json(ROOT + 'baked/land-rules/terrain-baked.json').terrains;
+  const realm = read_json(dir + 'realm.json'), tiles = read_json(ROOT + 'baked/tiles/ninja-test.json'),
+    terrains = read_json(ROOT + 'baked/land-rules/terrain-baked.json').terrains;
   const rules = land_layout_rules(tiles.sprites, terrains), man = read_json(dir + 'creatures.json').places;
   let count = 0, spawns = 0;
   for (const id of Object.keys(man)) {

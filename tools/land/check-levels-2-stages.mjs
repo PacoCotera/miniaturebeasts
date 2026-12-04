@@ -180,8 +180,11 @@ export async function stages_check(ref, seeds) {
   };
   const code = await run_module('levels-2 stages', seeds, check);
   const totals = stats;
-  console.log(`levels-2 stages compared: rf0Cell and rfCell ${totals.rf}, rfAt ${totals.rfAt}, siteOf ${totals.sites}, pieceWays ${totals.pieces}, partAt ${totals.parts}, `
-    + `bankSiteAt ${totals.siteAt}, landNB and noBankPockets ${totals.nobank}, landPipeline ${totals.pipe} calls (${totals.pipeSkip} with no banks; filled ${totals.filled}, `
-    + `necks ${totals.necks}, pocket stairs ${totals.pstairs}, islets ${totals.islets}, deferred ${totals.deferred}; ${totals.stress} more on flipped copies)`);
+  console.log(`levels-2 stages compared: rf0Cell and rfCell ${totals.rf}, rfAt ${totals.rfAt}, siteOf ${totals.sites}, `
+    + `pieceWays ${totals.pieces}, partAt ${totals.parts}, bankSiteAt ${totals.siteAt}, `
+    + `landNB and noBankPockets ${totals.nobank}, landPipeline ${totals.pipe} calls `
+    + `(${totals.pipeSkip} with no banks; filled ${totals.filled}, `
+    + `necks ${totals.necks}, pocket stairs ${totals.pstairs}, islets ${totals.islets}, deferred ${totals.deferred}; `
+    + `${totals.stress} more on flipped copies)`);
   return code;
 }

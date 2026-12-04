@@ -1,5 +1,7 @@
-// The sector part of the page checker (rewrite-land-page-1-3): the reference's sectorOf(seed, X, Y) for every cell of the home region, and sectorOfRegion for the home region, beside land_sector and
-// land_sector_region, every key whole and every number by its bits. The reference's module is read as it stands (gen7/place.mjs, gen7/world7.mjs): no export or tap line.
+// The sector part of the page checker (rewrite-land-page-1-3): the reference's sectorOf(seed, X, Y) for every cell of the home region, and
+// sectorOfRegion for the home region, beside land_sector and
+// land_sector_region, every key whole and every number by its bits. The reference's module is read as it stands
+// (gen7/place.mjs, gen7/world7.mjs): no export or tap line.
 import { pathToFileURL } from 'node:url';
 import { ref_root, same_double } from './ref.mjs';
 import { land_sector, land_sector_new, land_sector_region, land_sector_region_new } from '../../src/land/sector.mjs';
@@ -26,13 +28,15 @@ function diff_bytes(want, got, key, base) {
   return null;
 }
 
-// The lines of the reference ({ k, pts } or { c, k, pts }) against the port's arrays, from line first.. count lines, the port's pts at l_pts.
+// The lines of the reference ({ k, pts } or { c, k, pts }) against the port's arrays, from line
+// first.. count lines, the port's pts at l_pts.
 function diff_lines(want, out, key, cell_of) {
   if (want.length !== out.nl) return fail(key + '.count', out.nl);
   for (let at = 0; at < want.length; at++) {
     if (want[at].k !== LINE_WORDS[out.l_kind[at]] || want[at].pts.length !== out.l_n[at]) return fail(key + '.kind', at);
     if (cell_of && want[at].c !== out.l_cell[at]) return fail(key + '.cell', at);
-    for (let pt = 0; pt < want[at].pts.length; pt++) if (!same_double(want[at].pts[pt], out.l_pts[at * SEC_PTS + pt])) return fail(key + '.pts', at);
+    for (let pt = 0; pt < want[at].pts.length; pt++) if (!same_double(want[at].pts[pt], out.l_pts[at * SEC_PTS + pt]))
+      return fail(key + '.pts', at);
   }
   return null;
 }
@@ -41,7 +45,8 @@ function diff_marks(want, out, key, cell_of) {
   if (want.length !== out.nm) return fail(key + '.count', out.nm);
   for (let at = 0; at < want.length; at++) {
     const mark = want[at];
-    if (mark.k !== MARK_WORDS[out.m_kind[at]] || mark.x !== out.m_x[at] || mark.y !== out.m_y[at] || mark.ax !== out.m_ax[at]) return fail(key, at);
+    if (mark.k !== MARK_WORDS[out.m_kind[at]] || mark.x !== out.m_x[at] || mark.y !== out.m_y[at] || mark.ax !== out.m_ax[at])
+      return fail(key, at);
     if (cell_of && mark.c !== out.m_cell[at]) return fail(key + '.cell', at);
   }
   return null;
@@ -60,7 +65,8 @@ function diff_ramps(want, out, key, cell_of) {
   if (want.length !== out.nr) return fail(key + '.count', out.nr);
   for (let at = 0; at < want.length; at++) {
     const ramp = want[at];
-    if (ramp.dir !== 's' || !same_double(ramp.x, out.r_x[at]) || !same_double(ramp.y, out.r_y[at]) || ramp.hiA !== (out.r_hia[at] === 1)) return fail(key, at);
+    if (ramp.dir !== 's' || !same_double(ramp.x, out.r_x[at]) || !same_double(ramp.y, out.r_y[at]) || ramp.hiA !== (out.r_hia[at] === 1))
+      return fail(key, at);
     if (cell_of && ramp.c !== out.r_cell[at]) return fail(key + '.cell', at);
   }
   return null;

@@ -1,6 +1,8 @@
-// The IR's checker (docs/land-maker-port.md, rule 7; job rewrite-land-ir-1-3): the first checker that runs the port from the seed alone against
+// The IR's checker (docs/land-maker-port.md, rule 7; job rewrite-land-ir-1-3): the first checker
+// that runs the port from the seed alone against
 // the reference from the seed alone. For a seed and a cell: the reference's `bakedCell(ctx, seed, [2, 2], cell, 3).ir` beside the port's
-// land_ir written as the reference's object (land_ir_words), every key; then the port's chain to its end: land_bake of the port's IR against
+// land_ir written as the reference's object (land_ir_words), every key; then the port's chain
+// to its end: land_bake of the port's IR against
 // the reference's place, land_layout against layout7 with no side shut, and `raised` and `coastWater` on every tile. Parts, one line each:
 //   ir, rank (the kinds' rank against the reference's compare of the words, every pair), bake, layout, raised
 //   node tools/land/check-ir.mjs [--all] [--cells N]    default 3 seeds and 20 cells each (the home cell, sea cells, coast cells and cells
@@ -24,7 +26,8 @@ async function check_seed(seed, count) {
   const env = await open_ir_env();
   env_ir_seed(env, seed);
   const world = env.R.w7.genWorld7(seed, SLOT);
-  const res = { seed, cells: 0, ms_ref: 0, ms_port: 0, first: { rank: rank_check(env.O.K), ir: null, bake: null, layout: null, raised: null } };
+  const res = { seed, cells: 0, ms_ref: 0, ms_port: 0,
+    first: { rank: rank_check(env.O.K), ir: null, bake: null, layout: null, raised: null } };
   for (const cell of cells_pick(env.R, seed, world, count)) {
     try {
       cell_check(env, seed, cell, res);
@@ -45,7 +48,8 @@ function run_worker(seed, cells) {
     part.on('close', () => {
       const line = out.split('\n').find((line) => line.startsWith('RESULT '));
       const dead = { cell: -1, key: 'worker failed: ' + out.slice(-300), index: -1 };
-      resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, ms_ref: 0, ms_port: 0, first: { rank: dead, ir: dead, bake: dead, layout: dead, raised: dead } });
+      resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, ms_ref: 0, ms_port: 0,
+        first: { rank: dead, ir: dead, bake: dead, layout: dead, raised: dead } });
     });
   });
 }
@@ -74,7 +78,8 @@ async function report(seeds, results) {
   for (const part of ['rank', ...PARTS]) code |= await run_module(`ir ${part}`, seeds, (seed) => first_of(results[seed], part));
   const all = seeds.reduce((sum, seed) => sum + results[seed].cells, 0) || 1;
   const sum = (key) => seeds.reduce((sum, seed) => sum + results[seed][key], 0);
-  console.log(`ir: ${all} cells; time a cell: port ${(sum('ms_port') / all).toFixed(0)} ms (the IR and its words), the reference ${(sum('ms_ref') / all).toFixed(0)} ms (the IR and the bake)`);
+  console.log(`ir: ${all} cells; time a cell: port ${(sum('ms_port') / all).toFixed(0)} ms (the IR and its words), `
+    + `the reference ${(sum('ms_ref') / all).toFixed(0)} ms (the IR and the bake)`);
   const bad = seeds.find((seed) => ['rank', ...PARTS].some((part) => results[seed].first[part] !== null));
   code |= await run_module('ir', seeds, (seed) => (seed === bad ? { key: 'see the parts above', index: -1 } : null));
   parts_line('ir', ['rank', ...PARTS]);

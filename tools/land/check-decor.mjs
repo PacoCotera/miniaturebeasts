@@ -6,11 +6,15 @@
 //   - the Hollow Tree's sites, reach and slots of every region slot, and the sites of a box;
 //   - `flags`, `plain`, `stands` (each family), `free`, `isLip`, `grassTile`, `shoreCorner`, `memberOf` and `footprint` on 20,000
 // seeded tiles a seed, inside the cells' windows.
-// equal by arithmetic: decor-decals.mjs `ab >= ac` to `>` in the rock row (a tie of two distances); decor-k.mjs `TAG.POS` 200 to 201 and decor-scatter.mjs `Z.top = q(0.995)` to `q(0.99)`
+// equal by arithmetic: decor-decals.mjs `ab >= ac` to `>` in the rock row (a tie of two distances); decor-k.mjs `TAG.POS` 200 to 201 and
+// decor-scatter.mjs `Z.top = q(0.995)` to `q(0.99)`
 // (a tag and a field that nothing reads: no value of either changes an answer).
-//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N] [--rim]    the default seeds (tools/land/ref.mjs), 40 cells and 20,000 tiles each;
-// --all: the 48 seeds, four side by side; --rim: the four corner cells and every fourth cell of the outer ring instead of seeded cells (run it with --seeds 1)
-// The weekly run adds one whole seed: node tools/land/check-decor.mjs --seeds 1 --cells 8000 (every cell once is 8,000: the 40 of a default run are 0.5% of a seed)
+//   node tools/land/check-decor.mjs [--all] [--seeds N] [--cells N] [--tiles N] [--rim]    the default seeds
+//   (tools/land/ref.mjs), 40 cells and 20,000 tiles each;
+// --all: the 48 seeds, four side by side; --rim: the four corner cells and every fourth cell of the outer ring
+// instead of seeded cells (run it with --seeds 1)
+// The weekly run adds one whole seed: node tools/land/check-decor.mjs --seeds 1 --cells 8000 (every cell once is
+// 8,000: the 40 of a default run are 0.5% of a seed)
 //   node tools/land/check-decor.mjs --worker <seed> <cells> <tiles>                 one seed, prints one RESULT line (used by --all)
 // The reference tree is LAND_REF (a private copy made by bash tools/land/ref-make.sh <dir>), never .scratch/refx: its
 // gen7/place.mjs needs the one line `export { landOf };` at its end (the page does not export
@@ -187,7 +191,8 @@ function cell_at(ref, slot_x, slot_y) {
   return { X: slot_x, Y: slot_y, x0: slot_x * ref.CW - 1, y0: slot_y * ref.CH - 1, w: ref.CW + 2, h: ref.CH + 2 };
 }
 
-// --rim: the four corner cells and every fourth cell of the outer ring, where a cell's window runs off the map (decor-k.mjs in_map); else n seeded cells.
+// --rim: the four corner cells and every fourth cell of the outer ring, where a cell's window runs off the
+// map (decor-k.mjs in_map); else n seeded cells.
 export function cells_of(ref, seed, count, rim) {
   const out = [];
   if (rim) {
@@ -274,7 +279,8 @@ async function run_parallel(seeds, cells, tiles, rim) {
     while (next < seeds.length) {
       const seed = seeds[next++], result = await run_worker(seed, cells, tiles, rim);
       results.push(result);
-      const counts = `props ${result.props}, decals ${result.decals}, reed banks ${result.banks}, reed clumps ${result.clumps}, hollow sites ${result.sites}`;
+      const counts = `props ${result.props}, decals ${result.decals}, reed banks ${result.banks}, `
+        + `reed clumps ${result.clumps}, hollow sites ${result.sites}`;
       const diff = result.first ? `; first difference at ${result.first.what}: ${result.first.key} ${result.first.index}` : '';
       console.log(`seed ${seed}: ${result.equal} of ${result.cells} cells equal, ${result.tiles} tiles (${counts})${diff}`);
     }

@@ -1,5 +1,7 @@
-// The raster part of the levels checker: the reference's levelCell is run for 12 cells a seed with a tap on each raster tool (tools/land/check-levels-1-ref.mjs makes the private copy);
-// for every call the tap hands over, the reference's function and the port's run on copies of the arguments and are compared, byte for byte (tools/land/check-levels-1-adapt.mjs).
+// The raster part of the levels checker: the reference's levelCell is run for 12 cells a seed with a tap on each raster tool
+// (tools/land/check-levels-1-ref.mjs makes the private copy);
+// for every call the tap hands over, the reference's function and the port's run on copies of the arguments and are compared, byte
+// for byte (tools/land/check-levels-1-adapt.mjs).
 // The cells: the first stairs' cells (held tiles, pockets), the border ring, the coast, inland.
 import { readFileSync } from 'node:fs';
 import { missing_taps } from './ref.mjs';
@@ -44,7 +46,8 @@ function make_tap(ref, scratch) {
   };
 }
 
-// The tools that edit a raster are also run on copies of the call's raster with a few tiles flipped (1 in 40 and 1 in 120), so the edit paths that the land's own rasters
+// The tools that edit a raster are also run on copies of the call's raster with a few tiles flipped (1 in 40 and 1 in 120),
+// so the edit paths that the land's own rasters
 // rarely reach are met: each copy is one more comparison of the same kind.
 function stress(ref, scratch, name, args, stat) {
   for (const every of FLIPS) {
@@ -67,10 +70,32 @@ function cells_of(realm, seed) {
   return out;
 }
 
+// What an adapter's calls showed, as the end of its report line.
+function adapter_state(name, stat) {
+  if (stat.bad) return 'DIFFERENT ' + stat.bad;
+  if (stat.calls === 0) return 'no calls';
+  return 'equal' + (name === 'blockedEdge' ? ' (run on the blockedAt calls arguments)' : '');
+}
+
+// One line for each adapter: its calls and what they showed; 1 when any differed.
+function report_adapters() {
+  let code = 0;
+  for (const name of Object.keys(ADAPTERS)) {
+    const stat = stats[name] || { calls: 0, compared: 0, stress: 0, bad: null };
+    if (name === 'blockedEdge') stat.calls = stat.compared = EXTRA.blockedEdge;
+    console.log('  ' + name + ': ' + stat.calls + ' calls, ' + stat.compared + ' compared, '
+      + (stat.stress ? stat.stress + ' stress copies, ' : '') + adapter_state(name, stat)
+      + (name in ACTED ? ', edits made ' + ACTED[name] : ''));
+    if (stat.bad) code = 1;
+  }
+  return code;
+}
+
 export async function raster_part(ref) {
   const scratch = raster_new(WIN_W, WIN_H);
   if (typeof ref.levels.packBits !== 'function') {
-    return { check: () => ({ key: 'no exports or taps in the reference copy', index: -1 }), report: () => missing_taps('levels-1', 'raster') };
+    return { check: () => ({ key: 'no exports or taps in the reference copy', index: -1 }),
+      report: () => missing_taps('levels-1', 'raster') };
   }
   const tap = make_tap(ref, scratch);
   const check = (seed) => {
@@ -84,16 +109,5 @@ export async function raster_part(ref) {
     for (const name of Object.keys(stats)) if (stats[name].bad) return { key: name + ': ' + stats[name].bad, index: -1 };
     return null;
   };
-  const report = () => {
-    let code = 0;
-    for (const name of Object.keys(ADAPTERS)) {
-      const stat = stats[name] || { calls: 0, compared: 0, stress: 0, bad: null };
-      if (name === 'blockedEdge') stat.calls = stat.compared = EXTRA.blockedEdge;
-      const state = stat.bad ? 'DIFFERENT ' + stat.bad : stat.calls === 0 ? 'no calls' : 'equal' + (name === 'blockedEdge' ? ' (run on the blockedAt calls arguments)' : '');
-      console.log('  ' + name + ': ' + stat.calls + ' calls, ' + stat.compared + ' compared, ' + (stat.stress ? stat.stress + ' stress copies, ' : '') + state + (name in ACTED ? ', edits made ' + ACTED[name] : ''));
-      if (stat.bad) code = 1;
-    }
-    return code;
-  };
-  return { check, report };
+  return { check, report: report_adapters };
 }

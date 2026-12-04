@@ -30,7 +30,8 @@ export async function cache_check(ref, seed) {
       console.log(`levels-2 cache (${lim}): DIFFERENT seed ${seed}, ${bad.key}`);
       code = 1;
     } else {
-      console.log(`levels-2 cache (${lim}): equal on ${stats.regions} regions, ${stats.cells} cells in a seeded order, ${stats.wayups} wayups`);
+      console.log(`levels-2 cache (${lim}): equal on ${stats.regions} regions, ${stats.cells} cells in a seeded order, `
+        + `${stats.wayups} wayups`);
     }
   }
   return code;

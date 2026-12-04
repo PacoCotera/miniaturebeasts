@@ -69,7 +69,8 @@ function check_chain(env, res, seed, slot_x, slot_y) {
 
 function check_cell(env, place, seed, slot_x, slot_y, found) {
   const marks = [];
-  globalThis.LAND_TAP = (kind, label, payload) => { if (kind === 'mark') marks.push({ label, a: copy_payload(payload) }); };   // a copy made by ref-make.sh has the other checkers' taps too
+  // a copy made by ref-make.sh has the other checkers' taps too
+  globalThis.LAND_TAP = (kind, label, payload) => { if (kind === 'mark') marks.push({ label, a: copy_payload(payload) }); };
   const t0 = performance.now();
   const res = place.windowGaps(seed, slot_x, slot_y);
   env.refMs += performance.now() - t0;

@@ -1,4 +1,5 @@
-// The IR checker's helpers (rewrite-land-ir-1-3): the cells a seed is checked on, the kinds' rank against the reference's compare, and the run
+// The IR checker's helpers (rewrite-land-ir-1-3): the cells a seed is checked on, the kinds'
+// rank against the reference's compare, and the run
 // of a whole region by the port alone (the Station's first whole figure of time and memory).
 //   cells_pick(R, seed, G, n)   the cells of the home region checked: the home cell, up to three sea cells, up to three coast cells, then
 //                               cells spread over the map, n in all (every cell when n is 320 or more)
@@ -43,7 +44,8 @@ export function rank_check(kinds) {
   for (let first = 0; first < count; first++) {
     for (let second = 0; second < count; second++) {
       const want = kinds.words[first] < kinds.words[second] ? -1 : kinds.words[first] > kinds.words[second] ? 1 : 0;
-      if (Math.sign(kinds.rank[first] - kinds.rank[second]) !== want) return { cell: -1, key: `rank of ${kinds.words[first]} against ${kinds.words[second]}`, index: first * count + second };
+      if (Math.sign(kinds.rank[first] - kinds.rank[second]) !== want)
+        return { cell: -1, key: `rank of ${kinds.words[first]} against ${kinds.words[second]}`, index: first * count + second };
     }
   }
   return null;
@@ -85,7 +87,10 @@ export async function region_run(seed, small, perf) {
   }
   const memory = process.memoryUsage();
   const mb = (x) => (x / 1048576).toFixed(0);
-  console.log(`region seed ${seed}${small ? ' (small caches)' : ''}: ${MAP_CELLS - failed} of ${MAP_CELLS} cells in ${((perf.now() - start) / 1000).toFixed(0)} s (the seed's context included)`);
-  console.log(`stages a cell: IR ${(times.ir / MAP_CELLS).toFixed(0)} ms, bake ${(times.bake / MAP_CELLS).toFixed(0)} ms, layout and fits ${(times.layout / MAP_CELLS).toFixed(0)} ms`);
-  console.log(`memory: rss ${mb(memory.rss)} MB, arrayBuffers ${mb(memory.arrayBuffers)} MB, heapUsed ${mb(memory.heapUsed)} MB (of the Station's 1,024 MB)`);
+  console.log(`region seed ${seed}${small ? ' (small caches)' : ''}: ${MAP_CELLS - failed} of ${MAP_CELLS} cells in `
+    + `${((perf.now() - start) / 1000).toFixed(0)} s (the seed's context included)`);
+  console.log(`stages a cell: IR ${(times.ir / MAP_CELLS).toFixed(0)} ms, bake ${(times.bake / MAP_CELLS).toFixed(0)} ms, `
+    + `layout and fits ${(times.layout / MAP_CELLS).toFixed(0)} ms`);
+  console.log(`memory: rss ${mb(memory.rss)} MB, arrayBuffers ${mb(memory.arrayBuffers)} MB, heapUsed ${mb(memory.heapUsed)} MB `
+    + '(of the Station\'s 1,024 MB)');
 }

@@ -27,7 +27,8 @@ import { lay_region, lay_realm_for_region } from './check-region-lay.mjs';
 const GEN7 = '/prototypes/exploration/src/gen7/';
 const LOGIC = '/prototypes/exploration/src/logic/';
 const RULE = JSON.parse(readFileSync(new URL('../../baked/land-rules/land-rule.json', import.meta.url), 'utf8'));
-// Seeds outside the 48 whose rim regions fail their first attempt (the retry loop of region-coast.mjs runs: 11 attempts each on 13, 29, 36 and 62) or that
+// Seeds outside the 48 whose rim regions fail their first attempt (the retry loop of region-coast.mjs runs:
+// 11 attempts each on 13, 29, 36 and 62) or that
 // need many rounds (173: 16); no seed of the 48 reaches the retry, so --stress is the only run that does.
 const STRESS_SEEDS = [13, 29, 36, 62, 173];
 const SIDE_WORDS =['up', 'right', 'down', 'left'];
@@ -42,17 +43,20 @@ function plain(x) {
 
 async function open_ref() {
   const root = ref_root().replace(/\/$/, '');
-  return { region: await import(pathToFileURL(root + GEN7 + 'region.mjs').href), world: await import(pathToFileURL(root + LOGIC + 'world.mjs').href) };
+  return { region: await import(pathToFileURL(root + GEN7 + 'region.mjs').href),
+    world: await import(pathToFileURL(root + LOGIC + 'world.mjs').href) };
 }
 
 // ---- the taps ----
 
-const same_bytes = (left, right) => Buffer.compare(Buffer.from(left.buffer, left.byteOffset, left.byteLength), Buffer.from(right.buffer, right.byteOffset, right.byteLength)) === 0;
+const same_bytes = (left, right) => Buffer.compare(Buffer.from(left.buffer, left.byteOffset, left.byteLength),
+  Buffer.from(right.buffer, right.byteOffset, right.byteLength)) === 0;
 
 // The realm a regionAt call reads, as a clone; the last clone is kept when nothing changed.
 function realm_snap(realm, last) {
   const keys = ['land', 'ford', 'level', 'wkind', 'tries'];
-  if (last && keys.every((k) => same_bytes(last[k], realm[k])) && (last.coast === null ? !realm.coast : realm.coast && same_bytes(last.coast, realm.coast))) return last;
+  if (last && keys.every((k) => same_bytes(last[k], realm[k]))
+    && (last.coast === null ? !realm.coast : realm.coast && same_bytes(last.coast, realm.coast))) return last;
   const snap = { seed: realm.seed, slotBiome: realm.slotBiome.slice(), coast: realm.coast ? realm.coast.slice() : null };
   for (const k of keys) snap[k] = realm[k].slice();
   return snap;
@@ -68,7 +72,8 @@ function tap_realm(gen, seed) {
       calls.push({ snap: last, ax: slot_x, ay: slot_y, pt: point });
     } else if (name === 'attachStairs') {
       const re = tapped.realm;
-      at = { regions: structuredClone(tapped.regions), tries: re.tries.slice(), J: gen.region.featureInput(tapped), land: re.land.slice(), wkind: re.wkind.slice(), ford: re.ford.slice(), level: re.level.slice(), e0: re.e0.slice() };
+      at = { regions: structuredClone(tapped.regions), tries: re.tries.slice(), J: gen.region.featureInput(tapped), land: re.land.slice(),
+        wkind: re.wkind.slice(), ford: re.ford.slice(), level: re.level.slice(), e0: re.e0.slice() };
     }
   };
   const realm = gen.region.realm7(seed);
@@ -85,7 +90,8 @@ function with_prefix(difference, prefix) {
 }
 
 function check_calls(gen, calls, world) {
-  const PR = { seed: 0, tries: new Uint8Array(SLOT_COUNT), slot_biome: new Int8Array(SLOT_COUNT), land: new Uint8Array(NR), wkind: new Uint8Array(NR), ford: new Uint8Array(NR), level: new Uint8Array(NR), coast: null, coast_on: 0 };
+  const PR = { seed: 0, tries: new Uint8Array(SLOT_COUNT), slot_biome: new Int8Array(SLOT_COUNT), land: new Uint8Array(NR),
+    wkind: new Uint8Array(NR), ford: new Uint8Array(NR), level: new Uint8Array(NR), coast: null, coast_on: 0 };
   const region = land_region_new();
   const ring = world.realm.coast;
   for (let i = 0; i < calls.length; i++) {
@@ -107,7 +113,8 @@ function check_arrays(want, got, keys, prefix) {
   return null;
 }
 
-const REALM_KEYS = ['seed', 'tries', 'slotBiome', 'land', 'wkind', 'ford', 'level', 'cuts', 'coast', 'stairs', 'features', 'destinations', 'featureStats', 'roads'];
+const REALM_KEYS = ['seed', 'tries', 'slotBiome', 'land', 'wkind', 'ford', 'level', 'cuts', 'coast', 'stairs', 'features', 'destinations',
+  'featureStats', 'roads'];
 
 function clean_realm(realm) {
   const copy = {};
@@ -157,7 +164,8 @@ function check_laid(ref_realm, at, world, seed) {
   world.realm.coast_on = 1;
   for (let slot = 0; slot < SLOT_COUNT; slot++) lay_region(world.regions[slot], at.regions[slot]);
   land_realm7_trails(seed, world);
-  const difference = check_arrays(at.J, world.X.fi, ['level', 'ford', 'land', 'stair', 'walk', 'comp', 'coast', 'wkind', 'E', 'e0', 'acc', 'down'], 'featureInput');
+  const difference = check_arrays(at.J, world.X.fi,
+    ['level', 'ford', 'land', 'stair', 'walk', 'comp', 'coast', 'wkind', 'E', 'e0', 'acc', 'down'], 'featureInput');
   return difference || check_realm(ref_realm, world, ['stairs', 'features', 'destinations', 'featureStats', 'roads'])
     || check_regions(ref_realm, world);
 }
@@ -184,7 +192,8 @@ function check_edge(gen, ref_realm) {
     port_region.gen = 7;
     if (!same_bytes(bankEdges({ ...region, gen: 6 }, ref_realm.seed), bank)) return fail(`bankEdges ${slot}`);
   }
-  for (let i = 0; i < 640; i += 7) if (stairPos(ref_realm.seed, i, 28) !== stair_pos(ref_realm.seed, i, 28) || stairPos(ref_realm.seed, i, 31) !== stair_pos(ref_realm.seed, i, 31)) return fail('stairPos', i);
+  for (let i = 0; i < 640; i += 7) if (stairPos(ref_realm.seed, i, 28) !== stair_pos(ref_realm.seed, i, 28)
+    || stairPos(ref_realm.seed, i, 31) !== stair_pos(ref_realm.seed, i, 31)) return fail('stairPos', i);
   return null;
 }
 
@@ -200,7 +209,8 @@ function edge_cells(region, port_region, soft, sg, fns, slot) {
       const y = ((cell / 16) | 0) + [-1, 0, 1, 0][k];
       if (x < 0 || y < 0 || x >= 16 || y >= 20) continue;
       for (const sure of [0, 1]) {
-        if (can_step_in(port_region, cell, k, sure, BANK_NONE) !== fns.canStepIn(region, cell, SIDE_WORDS[k], sure ? { sure: true } : {})) return fail(`canStepIn ${slot} sure ${sure}`, cell * 4 + k);
+        if (can_step_in(port_region, cell, k, sure, BANK_NONE) !== fns.canStepIn(region, cell, SIDE_WORDS[k], sure ? { sure: true } : {}))
+          return fail(`canStepIn ${slot} sure ${sure}`, cell * 4 + k);
       }
     }
   }
@@ -221,7 +231,8 @@ async function main() {
   for (const seed of seeds) {
     const { R: ref_realm, calls, at } = tap_realm(gen, seed);
     if (!at || calls.length === 0) {
-      console.log('no tap fired: LAND_REF must be a private copy with the two tap lines (bash tools/land/ref-make.sh <dir>; now ' + ref_root() + ')');
+      console.log('no tap fired: LAND_REF must be a private copy with the two tap lines (bash tools/land/ref-make.sh <dir>; now '
+        + ref_root() + ')');
       process.exit(2);
     }
     rounds.push(`${seed}:${ref_realm.rounds}`);

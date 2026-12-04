@@ -1,15 +1,19 @@
-// The bounds run's hook (loaded by tools/land/bounds.mjs with node --import, so also in a checker's child processes): every typed array a module makes is handed back inside a Proxy
-// that notes each read or write past its length, or at an index that is not a whole number, with the file and line that did it. JS drops such a write and answers undefined to such a read,
+// The bounds run's hook (loaded by tools/land/bounds.mjs with node --import, so also in a checker's child processes): every typed
+// array a module makes is handed back inside a Proxy
+// that notes each read or write past its length, or at an index that is not a whole number, with the file and line that did it. JS drops
+// such a write and answers undefined to such a read,
 // so the answer never changes here; in C the same access reads or corrupts memory. Only the checkers load this file, never `src/`.
 // Each process appends its sites to the file named by LAND_BOUNDS_OUT as one JSON line when it exits.
 import { appendFileSync } from 'node:fs';
 
-const KINDS = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array];
+const KINDS = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array,
+  BigInt64Array, BigUint64Array];
 const made = new WeakSet();
 const sites = new Map();
 const is_view = ArrayBuffer.isView.bind(ArrayBuffer);
 
-// A key that names an element: a number written as its own canonical text ("7", "-1", "1.5", "NaN"). Anything else is a property (length, set, fill ...).
+// A key that names an element: a number written as its own canonical text ("7", "-1", "1.5", "NaN").
+// Anything else is a property (length, set, fill ...).
 function element_key(key) {
   return typeof key === 'string' && String(Number(key)) === key;
 }

@@ -1,11 +1,13 @@
-// The helpers of the terrain checker (rewrite-land-terrain-1): the reference's modules opened from LAND_REF, a seeded sampler, and the comparisons of the checker's parts.
+// The helpers of the terrain checker (rewrite-land-terrain-1): the reference's modules opened from LAND_REF, a seeded
+// sampler, and the comparisons of the checker's parts.
 // Each comparison answers null when equal, else { key, index } as tools/land/ref.mjs does.
 import { pathToFileURL } from 'node:url';
 import { ref_root } from './ref.mjs';
 
 const GEN7 = '/prototypes/exploration/src/gen7/';
 
-// The reference's place, streams, ground and shore modules. LAND_REF must be a private copy (docs/land-maker-port.md, rule 7) with the export line at the end of gen7/place.mjs and the four tap lines of gen7/streams.mjs.
+// The reference's place, streams, ground and shore modules. LAND_REF must be a private copy (docs/land-maker-port.md, rule 7) with the
+// export line at the end of gen7/place.mjs and the four tap lines of gen7/streams.mjs.
 export async function open_terrain_ref() {
   const root = ref_root().replace(/\/$/, '') + GEN7;
   const load = (file) => import(pathToFileURL(root + file).href);

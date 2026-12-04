@@ -10,7 +10,8 @@ const OUT = new Int32Array(2);
 function tile_equal(ref, gx, gy) {
   const want = ref.levels.coastSide(gx, gy);
   const side = land_coast_side(gx, gy, OUT);
-  if (want[0] !== side || want[0] !== OUT[0] || want[1] !== OUT[1]) return 'coastSide (' + gx + ',' + gy + ') want ' + want + ' got ' + [OUT[0], OUT[1]];
+  if (want[0] !== side || want[0] !== OUT[0] || want[1] !== OUT[1])
+    return 'coastSide (' + gx + ',' + gy + ') want ' + want + ' got ' + [OUT[0], OUT[1]];
   const wi = ref.levels.inlandOf(gx, gy);
   const gi = land_inland(gx, gy);
   if (wi !== gi) return 'inlandOf (' + gx + ',' + gy + ') want ' + wi + ' got ' + gi;

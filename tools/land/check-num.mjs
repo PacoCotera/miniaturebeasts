@@ -1,12 +1,16 @@
-// The checker of the land's numbers (docs/land-maker-port.md job 1): runs the reference's function and the port's on the same input and compares by bits.
+// The checker of the land's numbers (docs/land-maker-port.md job 1): runs the reference's function and the
+// port's on the same input and compares by bits.
 //   node tools/land/check-num.mjs [--all] [num] [noise-q] [simplex] [heap] [stream]
-// With no module named, all five run; --all runs the 48 seeds where a module takes seeds (three seeds without it). Prints one line a module, "equal" or the first difference; exit 1 on any difference.
-// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). The reference is read only; nothing is tapped or exported for this checker.
+// With no module named, all five run; --all runs the 48 seeds where a module takes seeds (three seeds without it). Prints one line a
+// module, "equal" or the first difference; exit 1 on any difference.
+// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). The reference is read only;
+// nothing is tapped or exported for this checker.
 import { pathToFileURL } from 'node:url';
 import { openReference, ref_root, seeds_of, same_double, parts_line } from './ref.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_below } from '../../src/rules/dice.mjs';
 import { num_round, num_hypot, num_sin, num_cos, num_sort, num_div, num_shr, num_quot, num_scale, num_isqrt } from '../../src/land/num.mjs';
-import { noise_hash1, noise_hash2, noise_sub_seed, noise_fade, noise_grad2, noise_fbm, noise_warp_x, noise_warp_y, noise_detail } from '../../src/land/noise-q.mjs';
+import { noise_hash1, noise_hash2, noise_sub_seed, noise_fade, noise_grad2, noise_fbm, noise_warp_x, noise_warp_y,
+  noise_detail } from '../../src/land/noise-q.mjs';
 import { simplex_field, simplex_at } from '../../src/land/simplex.mjs';
 import { heap_new, heap_push, heap_pop, heap_peek_value } from '../../src/land/heap.mjs';
 
@@ -33,7 +37,9 @@ function wide(st) {
 
 // ---- num ----
 
-const EDGES = [0, -0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 0.49999999999999994, -0.49999999999999994, 4503599627370495.5, 4503599627370496, 1e300, -1e300, Infinity, -Infinity, NaN, 1e-300, 5e-324, Math.PI, -Math.PI, Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4, 1e5, 823549, 2e-9, 7.450580596923828e-9];
+const EDGES = [0, -0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 0.49999999999999994, -0.49999999999999994, 4503599627370495.5, 4503599627370496,
+  1e300, -1e300, Infinity, -Infinity, NaN, 1e-300, 5e-324, Math.PI, -Math.PI, Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4, 1e5, 823549, 2e-9,
+  7.450580596923828e-9];
 
 function angle(st) {
   const k = whole(st, 0, 5);
@@ -110,7 +116,9 @@ async function reference_whole(ref) {
     const bounded = whole(st, 0, 2 ** 24);
     const mid = whole(st, 0, 2 ** 20);
     const sb = whole(st, 1, 32);
-    const equal = num_div(product, large) === whole_module.div(product, large) && num_shr(signed, bits) === whole_module.shr(signed, bits) && num_quot(signed, large) === whole_module.quot(signed, large) && num_scale(bounded, mid, sb) === whole_module.scale(bounded, mid, sb) && num_isqrt(product) === whole_module.isqrt(product);
+    const equal = num_div(product, large) === whole_module.div(product, large) && num_shr(signed, bits) === whole_module.shr(signed, bits)
+      && num_quot(signed, large) === whole_module.quot(signed, large)
+      && num_scale(bounded, mid, sb) === whole_module.scale(bounded, mid, sb) && num_isqrt(product) === whole_module.isqrt(product);
     if (!equal) return { name: 'whole', args: [product, large, signed, bits, bounded, mid, sb] };
   }
   return null;
@@ -133,9 +141,13 @@ async function check_num(reference, ref) {
   const bad = sort_check(5) || (await reference_whole(ref));
   if (bad) return `num: DIFFERENT ${bad.name} at ${JSON.stringify(bad.args)}`;
   const want = await reference_calls(reference);
-  if (want.bad) return `num: DIFFERENT ${want.bad.name} on the reference's own call ${JSON.stringify(want.bad.args)}: got ${want.bad.got}, want ${want.bad.want}`;
+  if (want.bad) {
+    return `num: DIFFERENT ${want.bad.name} on the reference's own call ${JSON.stringify(want.bad.args)}: `
+      + `got ${want.bad.got}, want ${want.bad.want}`;
+  }
   const calls = want.calls;
-  return `num: equal (${lines.join(', ')}, sort 2000 runs, whole 200000 draws, and on bakedCell ${want.cells} cells: round ${calls.round}, hypot ${calls.hypot}, sin ${calls.sin}, cos ${calls.cos} calls)`;
+  return `num: equal (${lines.join(', ')}, sort 2000 runs, whole 200000 draws, and on bakedCell ${want.cells} cells: `
+    + `round ${calls.round}, hypot ${calls.hypot}, sin ${calls.sin}, cos ${calls.cos} calls)`;
 }
 
 // ---- noise-q ----
@@ -153,8 +165,11 @@ function noise_seed(noise, seed, st) {
     const name = NAMES[i % NAMES.length];
     const reach = i % 3 === 0 ? 6 : whole(st, 1, 12);
     const warp = noise.warp(px, py, seed, reach);
-    const got = [noise_hash1(px, seed), noise_hash2(px, py, seed), noise_sub_seed(seed, name, i % 5), noise_fade(large), noise_grad2(px, py, small, seed), noise_fbm(px, py, s0, oct, seed), noise_warp_x(px, py, seed, reach), noise_warp_y(px, py, seed, reach), noise_detail(px >> 8, py >> 8, seed, reach)];
-    const want = [noise.hash1(px, seed), noise.hash2(px, py, seed), noise.subSeed(seed, name, i % 5), noise.fade(large), noise.grad2(px, py, small, seed), noise.fbm(px, py, s0, oct, seed), warp.x, warp.y, noise.detail(px >> 8, py >> 8, seed, reach)];
+    const got = [noise_hash1(px, seed), noise_hash2(px, py, seed), noise_sub_seed(seed, name, i % 5), noise_fade(large),
+      noise_grad2(px, py, small, seed), noise_fbm(px, py, s0, oct, seed), noise_warp_x(px, py, seed, reach),
+      noise_warp_y(px, py, seed, reach), noise_detail(px >> 8, py >> 8, seed, reach)];
+    const want = [noise.hash1(px, seed), noise.hash2(px, py, seed), noise.subSeed(seed, name, i % 5), noise.fade(large),
+      noise.grad2(px, py, small, seed), noise.fbm(px, py, s0, oct, seed), warp.x, warp.y, noise.detail(px >> 8, py >> 8, seed, reach)];
     for (let k = 0; k < got.length; k++) if (got[k] !== want[k]) return { seed, k, px, py };
   }
   return null;
@@ -165,20 +180,29 @@ async function check_noise_q(ref, seeds) {
   const st = stream_of(3);
   for (const seed of seeds) {
     const difference = noise_seed(noise, seed, st);
-    if (difference) return `noise-q: DIFFERENT seed ${difference.seed}, function ${['hash1', 'hash2', 'subSeed', 'fade', 'grad2', 'fbm', 'warp.x', 'warp.y', 'detail'][difference.k]}, at ${difference.px}, ${difference.py}`;
+    if (difference) {
+      const functions = ['hash1', 'hash2', 'subSeed', 'fade', 'grad2', 'fbm', 'warp.x', 'warp.y', 'detail'];
+      return `noise-q: DIFFERENT seed ${difference.seed}, function ${functions[difference.k]}, at ${difference.px}, ${difference.py}`;
+    }
   }
-  return `noise-q: equal (hash1, hash2, subSeed, fade, grad2, fbm, warp x and y, detail: ${seeds.length} seeds, 20000 positions each, negatives among them)`;
+  return `noise-q: equal (hash1, hash2, subSeed, fade, grad2, fbm, warp x and y, detail: ${seeds.length} seeds, `
+    + '20000 positions each, negatives among them)';
 }
 
 // ---- simplex ----
 
-// Every noiseField call of gen7/ (world.mjs fieldsAt and the realm, place.mjs tile context, levels.mjs, decor.mjs): tag, frequency, fractal, octaves. Found by tapping the reference's noiseField while it bakes (see the report).
+// Every noiseField call of gen7/ (world.mjs fieldsAt and the realm, place.mjs tile context, levels.mjs, decor.mjs): tag, frequency,
+// fractal, octaves. Found by tapping the reference's noiseField while it bakes (see the report).
 const FIELDS = [
-  ['elev', 0.07692307692307693, 'FBm', 4], ['ridge', 0.1, 'Ridged', 3], ['warpx', 0.05555555555555555, 'FBm', 2], ['warpy', 0.05555555555555555, 'FBm', 2],
+  ['elev', 0.07692307692307693, 'FBm', 4], ['ridge', 0.1, 'Ridged', 3], ['warpx', 0.05555555555555555, 'FBm', 2],
+    ['warpy', 0.05555555555555555, 'FBm', 2],
   ['moist', 0.1111111111111111, 'FBm', 3], ['wild', 0.16666666666666666, 'FBm', 3], ['temp', 0.041666666666666664, 'FBm', 2],
-  ['t-wet', 0.08333333333333333, 'FBm', 2], ['t-forest', 0.1, 'FBm', 2], ['t-rock', 0.1111111111111111, 'FBm', 2], ['t-scrub', 0.2, 'FBm', 1],
-  ['trail-wobble', 0.16666666666666666, 'FBm', 2], ['t-floor', 0.125, 'FBm', 2], ['t-dry', 0.1111111111111111, 'FBm', 2], ['t-chan', 0.07142857142857142, 'FBm', 1],
-  ['t-chan-gap', 0.09090909090909091, 'FBm', 2], ['ground-mix', 0.2, 'FBm', 2], ['g3-grove', 0.05555555555555555, 'FBm', 2], ['g3-meadow', 0.18181818181818182, 'FBm', 2],
+  ['t-wet', 0.08333333333333333, 'FBm', 2], ['t-forest', 0.1, 'FBm', 2], ['t-rock', 0.1111111111111111, 'FBm', 2],
+    ['t-scrub', 0.2, 'FBm', 1],
+  ['trail-wobble', 0.16666666666666666, 'FBm', 2], ['t-floor', 0.125, 'FBm', 2], ['t-dry', 0.1111111111111111, 'FBm', 2],
+    ['t-chan', 0.07142857142857142, 'FBm', 1],
+  ['t-chan-gap', 0.09090909090909091, 'FBm', 2], ['ground-mix', 0.2, 'FBm', 2], ['g3-grove', 0.05555555555555555, 'FBm', 2],
+    ['g3-meadow', 0.18181818181818182, 'FBm', 2],
 ];
 
 function field_seed(world, seed, st) {
@@ -202,7 +226,8 @@ async function check_simplex(ref, seeds) {
     const difference = field_seed(world, seed, st);
     if (difference) return `simplex: DIFFERENT seed ${difference.seed}, tag ${difference.tag}, at ${difference.x}, ${difference.y}`;
   }
-  return `simplex: equal (${FIELDS.length} fields of noiseField, ${seeds.length} seeds, 8000 cell centres and 8000 tile positions each, by bits)`;
+  return `simplex: equal (${FIELDS.length} fields of noiseField, ${seeds.length} seeds, `
+    + '8000 cell centres and 8000 tile positions each, by bits)';
 }
 
 // ---- heap ----
@@ -229,7 +254,8 @@ async function check_heap(ref) {
   const small = heap_new(2);
   heap_push(small, 1, 1);
   heap_push(small, 2, 1);
-  if (heap_push(small, 3, 1) !== 0 || small.refused !== 1 || small.length !== 2) return 'heap: DIFFERENT a push past the size is not refused and counted';
+  if (heap_push(small, 3, 1) !== 0 || small.refused !== 1 || small.length !== 2)
+    return 'heap: DIFFERENT a push past the size is not refused and counted';
   return 'heap: equal (200 runs of 5000 pushes and pops, many equal values; a push past the size refused and counted)';
 }
 
@@ -248,9 +274,11 @@ async function check_stream(ref) {
     }
     const R2 = world.makeRng(seed);
     const mine2 = dice_stream_new(seed);
-    for (let i = 0; i < 10000; i++) if (R2.f() !== dice_stream_next(mine2) / 4294967296) return `stream: DIFFERENT f, seed ${seed}, draw ${i}`;
+    for (let i = 0; i < 10000; i++) if (R2.f() !== dice_stream_next(mine2) / 4294967296)
+      return `stream: DIFFERENT f, seed ${seed}, draw ${i}`;
   }
-  return 'stream: equal (makeRng.int against dice_stream_below and makeRng.f against dice_stream_next / 2^32: 20 seeds, 10000 draws each; the land calls only int)';
+  return 'stream: equal (makeRng.int against dice_stream_below and makeRng.f against dice_stream_next / 2^32: '
+    + '20 seeds, 10000 draws each; the land calls only int)';
 }
 
 async function main() {

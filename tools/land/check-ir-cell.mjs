@@ -2,7 +2,8 @@
 // beside the port's (land_ir, land_ir_words, land_bake, land_layout), every part compared whole.
 //   cell_check(W, seed, cell, res)   adds the cell to res: the first difference of each part (res.first.<part> = { cell, key, index } or
 //                                    null) and the time of both paths
-// The parts: ir (every key of the IR as the reference's object: terrain, top, tone, props, decals, the hold's lists, every one, typed arrays
+// The parts: ir (every key of the IR as the reference's object: terrain, top, tone, props,
+// decals, the hold's lists, every one, typed arrays
 // by their kind and numbers, doubles by their bits), bake (land_bake of the port's IR against the reference's place), layout (land_layout
 // of that place against layout7 with no side shut, every key of the grid), raised (land_raised_grid against raisedFn, land_coast_water
 // against coastWater, every tile).

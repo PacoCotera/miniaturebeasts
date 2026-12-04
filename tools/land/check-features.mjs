@@ -1,19 +1,23 @@
 // The land checker for the realm's cuts and features (docs/land-maker-port.md, rule 7; job rewrite-land-features-1).
-// It runs the reference's planCuts and realmFeatures and the port's land_cuts and land_features on the very input the reference made, and compares every key of both results whole.
+// It runs the reference's planCuts and realmFeatures and the port's land_cuts and land_features on the very input the reference made,
+// and compares every key of both results whole.
 // The inputs are tapped: the reference copy at LAND_REF has one line at the head of planCuts and of realmFeatures in gen7/features.mjs,
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', J);
-// and realm7(seed) is called on it. The tap clones J at once (the reference's caller changes the level after the call) and makes the byte a cell of J.seat.
+// and realm7(seed) is called on it. The tap clones J at once (the reference's caller changes the level after
+// the call) and makes the byte a cell of J.seat.
 // The port's records are put in the reference's shape here (the words of the kind codes are written only here and by the baker).
 // usage: LAND_REF=<private copy> node tools/land/check-features.mjs [--all]
 import { pathToFileURL } from 'node:url';
 import { ref_root, seeds_of, run_module, diff_record, parts_line } from './ref.mjs';
 import { land_cuts } from '../../src/land/features-cuts.mjs';
 import { land_features } from '../../src/land/features.mjs';
-import { KIND_WORDS, ID_WORDS, MOUTH_WORDS, MOUTH_STREAM, MOUTH_END, DROP_WORDS, DEST_WORDS, HEART_WORDS, AXIS_WORDS, SIZE } from '../../src/land/features-k.mjs';
+import { KIND_WORDS, ID_WORDS, MOUTH_WORDS, MOUTH_STREAM, MOUTH_END, DROP_WORDS, DEST_WORDS, HEART_WORDS, AXIS_WORDS,
+  SIZE } from '../../src/land/features-k.mjs';
 import { FK_STREAM, FK_FALLS, FK_RAVINE, FK_GAP, FK_RANGE, FK_PASS, FK_ESC, KIND_POND } from '../../src/land/features-k.mjs';
 
 const GEN7 = '/prototypes/exploration/src/gen7/';
-const FEATURE_KEYS = ['level', 'list', 'bodies', 'streams', 'sid', 'falls', 'ravines', 'gaps', 'ranges', 'rid', 'passes', 'escarpments', 'loops', 'dest', 'stats'];
+const FEATURE_KEYS = ['level', 'list', 'bodies', 'streams', 'sid', 'falls', 'ravines', 'gaps', 'ranges', 'rid', 'passes', 'escarpments',
+  'loops', 'dest', 'stats'];
 
 async function open_gen7() {
   const root = ref_root().replace(/\/$/, '') + GEN7;
@@ -66,7 +70,8 @@ function view_cuts(cw) {
     ravines.push({ cells, head: cw.rav_head[i], mouth: cw.rav_mouth[i], flow: cw.rav_flow[i] });
   }
   const gaps = [];
-  for (let i = 0; i < cw.ngap; i++) gaps.push({ cells: run_of(cw.gap_cells, cw.gap_start[i], cw.gap_count[i]), mid: cw.gap_mid[i], axis: AXIS_WORDS[cw.gap_axis[i]] });
+  for (let i = 0; i < cw.ngap; i++) gaps.push({ cells: run_of(cw.gap_cells, cw.gap_start[i], cw.gap_count[i]), mid: cw.gap_mid[i],
+    axis: AXIS_WORDS[cw.gap_axis[i]] });
   return { level: cw.level, ravines, gaps, stats: { ...cw.stats } };
 }
 
@@ -101,15 +106,18 @@ function view_water(features) {
 
 function view_drops(features, cuts) {
   const falls = [];
-  for (let i = 0; i < features.nfalls; i++) falls.push({ stream: features.fall_stream[i], lip: features.fall_lip[i], foot: features.fall_foot[i], id: id_of(FK_FALLS, i) });
+  for (let i = 0; i < features.nfalls; i++)
+    falls.push({ stream: features.fall_stream[i], lip: features.fall_lip[i], foot: features.fall_foot[i], id: id_of(FK_FALLS, i) });
   const ravines = [];
   for (let i = 0; i < features.nravines; i++) {
     const river = features.rv_cut[i];
-    ravines.push({ stream: features.rv_stream[i], cells: run_of(cuts.rav_cells, cuts.rav_start[river], cuts.rav_count[river]), head: cuts.rav_head[river], mouth: cuts.rav_mouth[river], id: id_of(FK_RAVINE, i) });
+    ravines.push({ stream: features.rv_stream[i], cells: run_of(cuts.rav_cells, cuts.rav_start[river], cuts.rav_count[river]),
+      head: cuts.rav_head[river], mouth: cuts.rav_mouth[river], id: id_of(FK_RAVINE, i) });
   }
   const gaps = [];
   for (let i = 0; i < cuts.ngap; i++) {
-    gaps.push({ cells: run_of(cuts.gap_cells, cuts.gap_start[i], cuts.gap_count[i]), mid: cuts.gap_mid[i], axis: AXIS_WORDS[cuts.gap_axis[i]], id: id_of(FK_GAP, i) });
+    gaps.push({ cells: run_of(cuts.gap_cells, cuts.gap_start[i], cuts.gap_count[i]), mid: cuts.gap_mid[i],
+      axis: AXIS_WORDS[cuts.gap_axis[i]], id: id_of(FK_GAP, i) });
   }
   return { falls, ravines, gaps };
 }
@@ -118,10 +126,14 @@ function view_ranges(features) {
   const ranges = [];
   for (let range = 0; range < features.nranges; range++) {
     const box = features.rg_box.subarray(range * 4, range * 4 + 4);
-    ranges.push({ id: range, cells: run_of(features.rg_cells, features.rg_start[range], features.rg_count[range]), crest: run_of(features.rg_crest, features.rg_crest_start[range], features.rg_crest_count[range]), box: Array.from(box), span: features.rg_span[range], fid: id_of(FK_RANGE, range) });
+    ranges.push({ id: range, cells: run_of(features.rg_cells, features.rg_start[range], features.rg_count[range]),
+      crest: run_of(features.rg_crest, features.rg_crest_start[range], features.rg_crest_count[range]), box: Array.from(box),
+      span: features.rg_span[range], fid: id_of(FK_RANGE, range) });
   }
   const passes = [];
-  for (let pass = 0; pass < features.npasses; pass++) passes.push({ c: features.ps_c[pass], ranges: run_of(features.ps_ranges, features.ps_rstart[pass], features.ps_rcount[pass]), id: id_of(FK_PASS, pass) });
+  for (let pass = 0; pass < features.npasses; pass++)
+    passes.push({ c: features.ps_c[pass], ranges: run_of(features.ps_ranges, features.ps_rstart[pass], features.ps_rcount[pass]),
+    id: id_of(FK_PASS, pass) });
   return { ranges, passes, rid: features.rid };
 }
 
@@ -129,8 +141,12 @@ function view_escarpments(features) {
   const out = [];
   for (let escarpment = 0; escarpment < features.nesc; escarpment++) {
     out.push({
-      edges: run_of(features.es_edges, features.es_edge_start[escarpment], features.es_edge_count[escarpment]), south: features.es_south[escarpment], faces: run_of(features.es_faces, features.es_face_start[escarpment], features.es_south[escarpment]),
-      stairs: run_of(features.es_stairs, features.es_stair_start[escarpment], features.es_stair_count[escarpment]), falls: run_of(features.es_falls, features.es_fall_start[escarpment], features.es_fall_count[escarpment]), id: id_of(FK_ESC, escarpment),
+      edges: run_of(features.es_edges, features.es_edge_start[escarpment], features.es_edge_count[escarpment]),
+        south: features.es_south[escarpment], faces: run_of(features.es_faces, features.es_face_start[escarpment],
+        features.es_south[escarpment]),
+      stairs: run_of(features.es_stairs, features.es_stair_start[escarpment], features.es_stair_count[escarpment]),
+        falls: run_of(features.es_falls, features.es_fall_start[escarpment], features.es_fall_count[escarpment]),
+        id: id_of(FK_ESC, escarpment),
     });
   }
   return out;
@@ -139,7 +155,9 @@ function view_escarpments(features) {
 function view_dests(features) {
   const out = [];
   for (let i = 0; i < features.ndest; i++) {
-    const dest = { kind: DEST_WORDS[features.ds_kind[i]], c: features.ds_c[i], feature: id_of(features.ls_kind[features.ds_feat[i]], features.ls_n[features.ds_feat[i]]), index: features.ds_index[i], heart: HEART_WORDS[features.ds_heart[i]] };
+    const dest = { kind: DEST_WORDS[features.ds_kind[i]], c: features.ds_c[i],
+      feature: id_of(features.ls_kind[features.ds_feat[i]], features.ls_n[features.ds_feat[i]]), index: features.ds_index[i],
+      heart: HEART_WORDS[features.ds_heart[i]] };
     if (features.ds_foot[i]) dest.foot = true;
     out.push(dest);
   }
@@ -153,7 +171,8 @@ function view_links(features, cuts, kind, index) {
   if (kind === FK_STREAM) return { mouth: view_mouth(water, index), drop: DROP_WORDS[water.st_drop[index]], seen: water.st_seen[index] };
   if (kind === FK_FALLS) return { stream: id_of(FK_STREAM, features.fall_stream[index]), lip: features.fall_lip[index], foot
     : features.fall_foot[index] };
-  if (kind === FK_RAVINE) return { stream: id_of(FK_STREAM, features.rv_stream[index]), head: cuts.rav_head[features.rv_cut[index]], mouth: cuts.rav_mouth[features.rv_cut[index]], cut: 1 };
+  if (kind === FK_RAVINE) return { stream: id_of(FK_STREAM, features.rv_stream[index]), head: cuts.rav_head[features.rv_cut[index]],
+    mouth: cuts.rav_mouth[features.rv_cut[index]], cut: 1 };
   if (kind === FK_GAP) return { mid: cuts.gap_mid[index], axis: AXIS_WORDS[cuts.gap_axis[index]], cut: 1 };
   if (kind === FK_RANGE) {
     const passes = run_of(features.rg_passes, features.rg_pass_start[index], features.rg_pass_count[index]).map((pass) => id_of(FK_PASS,
@@ -162,7 +181,9 @@ function view_links(features, cuts, kind, index) {
   }
   if (kind === FK_PASS) return { ranges: run_of(features.ps_ranges, features.ps_rstart[index],
     features.ps_rcount[index]).map((range) => id_of(FK_RANGE, range)) };
-  return { south: features.es_south[index], stairs: run_of(features.es_stairs, features.es_stair_start[index], features.es_stair_count[index]), falls: run_of(features.es_falls, features.es_fall_start[index], features.es_fall_count[index]) };
+  return { south: features.es_south[index],
+    stairs: run_of(features.es_stairs, features.es_stair_start[index], features.es_stair_count[index]),
+    falls: run_of(features.es_falls, features.es_fall_start[index], features.es_fall_count[index]) };
 }
 
 function view_list(features, cuts) {
@@ -170,13 +191,16 @@ function view_list(features, cuts) {
   for (let i = 0; i < features.nlist; i++) {
     const kind = features.ls_kind[i];
     const number = features.ls_n[i];
-    out.push({ id: id_of(kind, number), kind: KIND_WORDS[kind], cells: run_of(features.ls_cells, features.ls_start[i], features.ls_count[i]), links: view_links(features, cuts, kind, number) });
+    out.push({ id: id_of(kind, number), kind: KIND_WORDS[kind],
+      cells: run_of(features.ls_cells, features.ls_start[i], features.ls_count[i]), links: view_links(features, cuts, kind, number) });
   }
   return out;
 }
 
 function view_features(features, cuts) {
-  return { level: features.level, list: view_list(features, cuts), ...view_water(features), ...view_drops(features, cuts), ...view_ranges(features), escarpments: view_escarpments(features), loops: features.nloops, dest: view_dests(features), stats: { ...features.stats } };
+  return { level: features.level, list: view_list(features, cuts), ...view_water(features), ...view_drops(features, cuts),
+    ...view_ranges(features), escarpments: view_escarpments(features), loops: features.nloops, dest: view_dests(features),
+    stats: { ...features.stats } };
 }
 
 // ---- the comparison ----
@@ -215,9 +239,12 @@ function note_cuts(cw) {
 function note_sizes(features, cw) {
   const water = features.w;
   const sizes = {
-    BODIES: water.nbodies, STREAMS: water.nstreams, FALLS: features.nfalls, RAVINES: Math.max(cw.nrav, features.nravines), RAVINE_CELLS: cw.nrcells, GAPS: cw.ngap, NECKS: cw.necks,
-    RANGES: features.nranges, CREST: features.ncrest, PASS_CANDS: features.ncand, PASSES: features.npasses, PASS_RANGES: features.npr, EDGES: features.nedges, LOOPS: features.nloops, ESCARPMENTS: features.nesc,
-    ESC_EDGES: features.nesedges, ESC_FACES: features.nesfaces, ESC_STAIRS: features.nesstairs, ESC_FALLS: features.nesfalls, STAIRS: features.nstair, EMERGE: features.nemerge, DESTS: Math.max(features.nraw, features.ndest),
+    BODIES: water.nbodies, STREAMS: water.nstreams, FALLS: features.nfalls, RAVINES: Math.max(cw.nrav, features.nravines),
+      RAVINE_CELLS: cw.nrcells, GAPS: cw.ngap, NECKS: cw.necks,
+    RANGES: features.nranges, CREST: features.ncrest, PASS_CANDS: features.ncand, PASSES: features.npasses, PASS_RANGES: features.npr,
+      EDGES: features.nedges, LOOPS: features.nloops, ESCARPMENTS: features.nesc,
+    ESC_EDGES: features.nesedges, ESC_FACES: features.nesfaces, ESC_STAIRS: features.nesstairs, ESC_FALLS: features.nesfalls,
+      STAIRS: features.nstair, EMERGE: features.nemerge, DESTS: Math.max(features.nraw, features.ndest),
     FEATURES: features.nlist, FEATURE_CELLS: features.nlcells,
   };
   for (const k of Object.keys(sizes)) note_size(k, sizes[k]);

@@ -1,4 +1,5 @@
-// The terrain checker's context parts (rewrite-land-terrain-1): the cell arrays and the noise fields of contextOf(seed), chunk, stairsInfo, trailsOf, portOff, portTiles and coastEdges, each of the
+// The terrain checker's context parts (rewrite-land-terrain-1): the cell arrays and the noise fields of contextOf(seed), chunk,
+// stairsInfo, trailsOf, portOff, portTiles and coastEdges, each of the
 // reference beside the port's by bits.
 import { RW, RH, NR } from '../../src/land/realm-k.mjs';
 import { CW, CH, WTW, WTH } from '../../src/land/levels-k.mjs';
@@ -65,17 +66,20 @@ export function check_stairs(ref, ref_ctx, ctx) {
   const out = new Int32Array(2);
   for (let i = 0; i < list.length; i++) {
     const stair = list[i];
-    const same = stair.A[0] === ctx.st_ax[i] && stair.A[1] === ctx.st_ay[i] && stair.B[0] === ctx.st_bx[i] && stair.B[1] === ctx.st_by[i] && stair.south === (ctx.st_south[i] === 1)
+    const same = stair.A[0] === ctx.st_ax[i] && stair.A[1] === ctx.st_ay[i] && stair.B[0] === ctx.st_bx[i] && stair.B[1] === ctx.st_by[i]
+      && stair.south === (ctx.st_south[i] === 1)
       && stair.upperIsA === (ctx.st_upper_a[i] === 1) && stair.port === ctx.st_port[i] && stair.kind === STAIR_WORDS[ctx.st_kind[i]];
     if (!same) return fail('stairs', i);
     const found = land_stair_wayup(ctx, i, out);
     const wayup = stair.wayup;
-    if (wayup === null ? found !== 0 : !(found === 1 && wayup.x === out[0] && wayup.y === out[1] && wayup.w === 2 && wayup.h === 1)) return fail('stairs.wayup', i);
+    if (wayup === null ? found !== 0 : !(found === 1 && wayup.x === out[0] && wayup.y === out[1] && wayup.w === 2 && wayup.h === 1))
+      return fail('stairs.wayup', i);
   }
   return null;
 }
 
-// A key of the reference's edge Map (min * 100000 + max of the two cells' indices) as the port's edge index; -1 when the two are no neighbours.
+// A key of the reference's edge Map (min * 100000 + max of the two cells' indices) as the port's
+// edge index; -1 when the two are no neighbours.
 function edge_of_key(key) {
   const first = Math.floor(key / 100000);
   const second = key % 100000;
@@ -92,7 +96,8 @@ function check_lists(trails, ctx) {
   for (let i = 0; i < trails.list.length; i++) {
     const cells = trails.list[i].cells;
     if (cells.length !== ctx.tr_count[i]) return fail('trails.list.length', i);
-    for (let k = 0; k < cells.length; k++) if (cells[k][1] * RW + cells[k][0] !== ctx.tr_cells[ctx.tr_start[i] + k]) return fail('trails.list', i * 10000 + k);
+    for (let k = 0; k < cells.length; k++) if (cells[k][1] * RW + cells[k][0] !== ctx.tr_cells[ctx.tr_start[i] + k])
+      return fail('trails.list', i * 10000 + k);
   }
   for (let cell = 0; cell < NR; cell++) {
     const want = trails.by.get((cell % RW) * 1000 + ((cell / RW) | 0)) || [];
@@ -161,7 +166,8 @@ export function check_ports(ref, ref_ctx, ctx) {
         for (const slide of [0, 3]) {
           const want = ref.place.portTiles(ref_ctx, near, far, slide);
           land_port_tiles(ctx, near[0], near[1], far[0], far[1], slide, out);
-          if (want[0][0] !== out[0] || want[0][1] !== out[1] || want[1][0] !== out[2] || want[1][1] !== out[3]) return fail('portTiles', cell * 10 + slide);
+          if (want[0][0] !== out[0] || want[0][1] !== out[1] || want[1][0] !== out[2] || want[1][1] !== out[3])
+            return fail('portTiles', cell * 10 + slide);
         }
       }
     }
@@ -180,7 +186,8 @@ export function check_coast(ref, ref_ctx, ctx) {
   for (let cell = 0; cell < NR; cell++) {
     const x0 = (cell % RW) * CW;
     const y0 = ((cell / RW) | 0) * CH;
-    for (const [dx, dy] of [[0, 0], [CW - 1, 0], [0, CH - 1], [CW - 1, CH - 1], [12, 14]]) if (!at(x0 + dx, y0 + dy)) return fail('coastEdges', cell);
+    for (const [dx, dy] of [[0, 0], [CW - 1, 0], [0, CH - 1], [CW - 1, CH - 1], [12, 14]]) if (!at(x0 + dx, y0 + dy))
+      return fail('coastEdges', cell);
   }
   for (let along = 0; along < WTH; along++) if (!at(30, along) || !at(WTW - 31, along)) return fail('coastEdges.side', along);
   for (let along = 0; along < WTW; along++) if (!at(along, 30) || !at(along, WTH - 31)) return fail('coastEdges.side', along);

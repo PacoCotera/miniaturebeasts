@@ -1,7 +1,10 @@
-// Made grids for the range-spine code of realm-shape.mjs (the reference's spineRanges). No seed of the 48 has a belt of 12 cells or more over the
-// raising height, so check-realm-1.mjs --part shape runs these instead: each is a grid E, the raising height e0 and an avoid mask, and the checker
+// Made grids for the range-spine code of realm-shape.mjs (the reference's spineRanges). No seed of
+// the 48 has a belt of 12 cells or more over the
+// raising height, so check-realm-1.mjs --part shape runs these instead: each is a grid E, the
+// raising height e0 and an avoid mask, and the checker
 // compares the port's shape_spine with the reference's spineRanges on them by bits.
-// The reference has the spines for the ranges of its own earlier worlds: no seed the game can make reaches them (the 48 seeds' erosion never leaves 12
+// The reference has the spines for the ranges of its own earlier worlds: no seed the game can make
+// reaches them (the 48 seeds' erosion never leaves 12
 // connected cells 0.32 over the raising height), so a made grid is the only way the code runs.
 const WIDTH = 40;
 const HEIGHT = 30;

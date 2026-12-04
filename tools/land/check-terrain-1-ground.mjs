@@ -1,5 +1,7 @@
-// The terrain checker's ground and shore parts (rewrite-land-terrain-1): recipeAt, shoreValue and sandWidth of the reference beside land_recipe_at, land_shore_value and land_sand_width on
-// 50,000 seeded tiles a seed. Half of the tiles lie near a slot's edge (the recipe's blends), a quarter near the realm's border (the coast), a quarter beside wide water (the shores).
+// The terrain checker's ground and shore parts (rewrite-land-terrain-1): recipeAt, shoreValue and sandWidth of the reference beside
+// land_recipe_at, land_shore_value and land_sand_width on
+// 50,000 seeded tiles a seed. Half of the tiles lie near a slot's edge (the recipe's blends), a quarter near the realm's border (the
+// coast), a quarter beside wide water (the shores).
 import { ATLAS, MW, MH, NR, RW } from '../../src/land/realm-k.mjs';
 import { CW, CH, WTW, WTH } from '../../src/land/levels-k.mjs';
 import { land_recipe_at, GROUND_KEYS } from '../../src/land/ground.mjs';
@@ -40,7 +42,8 @@ function check_recipe(ref, ref_ctx, ctx, gx, gy, out) {
 function check_shore(ref, ref_ctx, ctx, gx, gy, out) {
   const want = ref.shore.shoreValue(ref_ctx.seed, ref_ctx.shoreCells, gx, gy);
   const code = land_shore_value(ctx, gx, gy, out);
-  const ok = want === null ? code === SHORE_NONE : want === Infinity ? code === SHORE_DEEP && out[0] === Infinity : code !== SHORE_NONE && code !== SHORE_DEEP && Object.is(want, out[0]);
+  const ok = want === null ? code === SHORE_NONE : want === Infinity ? code === SHORE_DEEP && out[0] === Infinity : code !== SHORE_NONE
+    && code !== SHORE_DEEP && Object.is(want, out[0]);
   if (!ok) return fail('shoreValue', gx * WTH + gy);
   return ref.shore.sandWidth(ref_ctx.seed, gx, gy) === land_sand_width(ctx, gx, gy) ? null : fail('sandWidth', gx * WTH + gy);
 }

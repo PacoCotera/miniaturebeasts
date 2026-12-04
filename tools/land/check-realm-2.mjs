@@ -7,7 +7,8 @@
 //   node tools/land/check-realm-2.mjs [--all]    the default seeds (tools/land/ref.mjs), the 48 with --all
 // The reference tree is LAND_REF (tools/land/ref.mjs).
 // equal by arithmetic, each a tie of two doubles (it differs only where the two are exactly equal, which no seed's noise makes):
-//   realm-water.mjs `a >= b` to `>` (the water kind, river or lake); `F[c] >= w.wtc[c]` to `>` (the wood); `M[c] < w.pondc[c]` to `<=` (the pond);
+//   realm-water.mjs `a >= b` to `>` (the water kind, river or lake); `F[c] >= w.wtc[c]` to `>` (the
+//   wood); `M[c] < w.pondc[c]` to `<=` (the pond);
 //   realm.mjs `out.e0[c] < out.E[c] + EDIT_CUT` to `<=` (the cut edit).
 import { pathToFileURL } from 'node:url';
 import { ref_root, seeds_of, run_module, parts_line, diff_doubles, diff_ints, diff_record } from './ref.mjs';

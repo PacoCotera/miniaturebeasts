@@ -1,15 +1,21 @@
-// The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, shape.mjs's functions, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
-//   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    the default seeds (tools/land/ref.mjs), the 48 with --all; no --part runs all three parts
-// The reference tree is LAND_REF (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and windRain of gen7/shape.mjs and a tap line at the head
-// of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (made by bash tools/land/ref-make.sh <dir>, then LAND_REF=that); without them the part fails.
-// equal by arithmetic: realm-fields.mjs rockiness `height > 0.5` to `>=`: the two differ only for a height of exactly 0.5, a double no seed's noise makes.
+// The realm's checker (docs/land-maker-port.md, rule 7; job rewrite-land-realm-1): the reference's slotBiome / slotBiomes, shape.mjs's
+// functions, rawRealm, heightAt and fieldsAt beside the port's, every array by its bits.
+//   node tools/land/check-realm-1.mjs [--all] [--part biome|shape|raw]    the default seeds (tools/land/ref.mjs), the
+//   48 with --all; no --part runs all three parts
+// The reference tree is LAND_REF (tools/land/ref.mjs). Part shape needs a private copy with `export` on drainage and
+// windRain of gen7/shape.mjs and a tap line at the head
+// of erodeHeight, windGrid and spineRanges: `if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)` (made by bash
+// tools/land/ref-make.sh <dir>, then LAND_REF=that); without them the part fails.
+// equal by arithmetic: realm-fields.mjs rockiness `height > 0.5` to `>=`: the two differ only for a height
+// of exactly 0.5, a double no seed's noise makes.
 import { pathToFileURL } from 'node:url';
 import { ref_root, seeds_of, run_module, parts_line, diff_doubles, diff_ints, same_double } from './ref.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { land_raw_new, land_raw } from '../../src/land/realm-raw.mjs';
 import { land_height_new, land_height, land_height_at, land_fields, land_fields_at } from '../../src/land/realm-fields.mjs';
 import { land_slot_biome, land_slot_biomes, BIOME_WORDS } from '../../src/land/biome.mjs';
-import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_rain, shape_wind_grid, shape_grid_at, shape_spine } from '../../src/land/realm-shape.mjs';
+import { shape_ws_new, shape_drainage, shape_accumulate, shape_erode, shape_wind_rain, shape_wind_grid, shape_grid_at,
+  shape_spine } from '../../src/land/realm-shape.mjs';
 import { spine_fixtures } from './check-realm-1-spine-fixtures.mjs';
 
 const VERSIONS = [1, 2, 3];
@@ -63,7 +69,8 @@ function check_erode(ref, ws, args) {
 function check_drainage(ref, ws, elevation, width, height) {
   const want = ref.shape.drainage(elevation, width, height);
   shape_drainage(ws, elevation, width, height);
-  return named('drainage.Z', diff_doubles(want.Z, ws.z)) || named('drainage.down', diff_ints(want.down, ws.down)) || named('drainage.order', diff_ints(want.order, ws.order));
+  return named('drainage.Z', diff_doubles(want.Z, ws.z)) || named('drainage.down', diff_ints(want.down, ws.down))
+    || named('drainage.order', diff_ints(want.order, ws.order));
 }
 
 function check_accumulate(ref, ws, elevation, M0, width, height) {
@@ -79,7 +86,8 @@ function check_wind(ref, ws, args) {
   const want = ref.shape.windGrid(elevation, M0, width, height);
   const difference = named('windGrid', diff_doubles(want, grid));
   if (difference) return difference;
-  const dr = ref.shape.drainage(elevation, width, height), accumulation = ref.shape.accumulate(dr.order, dr.down, Float64Array.from(M0, (value) => 0.4 + value)), water = new Uint8Array(size);
+  const dr = ref.shape.drainage(elevation, width, height),
+    accumulation = ref.shape.accumulate(dr.order, dr.down, Float64Array.from(M0, (value) => 0.4 + value)), water = new Uint8Array(size);
   for (let cell = 0; cell < size; cell++) if (accumulation[cell] >= ref.shape.WIND.WATER_ACC
     || dr.Z[cell] - elevation[cell] >= ref.shape.WIND.WATER_DEPTH) water[cell] = 1;
   const rain = new Float64Array(size);
@@ -130,7 +138,9 @@ function shape_check(ref) {
       let difference = null;
       if (call.name === 'erodeHeight') difference = check_erode(ref, ws, call.args);
       else if (call.name === 'spineRanges') difference = check_spine(ref, ws, call.args);
-      else if (call.name === 'windGrid') difference = check_wind(ref, ws, call.args) || check_drainage(ref, ws, call.args[0], call.args[2], call.args[3]) || check_accumulate(ref, ws, call.args[0], call.args[1], call.args[2], call.args[3]);
+      else if (call.name === 'windGrid') difference = check_wind(ref, ws, call.args)
+        || check_drainage(ref, ws, call.args[0], call.args[2], call.args[3])
+        || check_accumulate(ref, ws, call.args[0], call.args[1], call.args[2], call.args[3]);
       if (difference) return difference;
     }
     return null;
@@ -168,7 +178,8 @@ function raw_check(ref) {
 function height_check(ref, seed, pos) {
   const want = ref.world.heightAt(seed), heights = land_height_new();
   land_height(heights, seed);
-  for (let i = 0; i < pos.length; i += 2) if (!same_double(want(pos[i], pos[i + 1]), land_height_at(heights, pos[i], pos[i + 1]))) return { key: 'heightAt', index: i / 2 };
+  for (let i = 0; i < pos.length; i += 2) if (!same_double(want(pos[i], pos[i + 1]), land_height_at(heights, pos[i], pos[i + 1])))
+    return { key: 'heightAt', index: i / 2 };
   return null;
 }
 

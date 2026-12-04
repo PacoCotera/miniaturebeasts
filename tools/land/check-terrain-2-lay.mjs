@@ -86,7 +86,8 @@ function list_diff(label, key, list, want, fields) {
   if (list.n !== want.length) return fail(`${label}.${key} count: reference ${want.length}, port ${list.n}`, -1);
   for (let i = 0; i < list.n; i++) {
     for (const field of fields) {
-      if (list[field][i] !== Number(want[i][field])) return fail(`${label}.${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
+      if (list[field][i] !== Number(want[i][field]))
+        return fail(`${label}.${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
     }
   }
   return null;

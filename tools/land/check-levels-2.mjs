@@ -1,7 +1,8 @@
 // The levels checker, second half (docs/land-maker-port.md, rule 7; job rewrite-land-levels-2): gen7/levels.mjs lines 721-1374 beside
 // src/land/levels-window*, -sites*, -banks*, -cell and -probe, every number by its bits.
 //   node tools/land/check-levels-2.mjs [--all] [--cells N] [--full K] [--probe N] [--shard i/n] [--part stages|cells|cache]
-// 1 seed by default (tools/land/ref.mjs), the 48 with --all. --cells N checks every Nth cell of a seed (1: every cell; default 20 for 3 seeds, else 3);
+// 1 seed by default (tools/land/ref.mjs), the 48 with --all. --cells N checks every Nth cell of a seed
+// (1: every cell; default 20 for 3 seeds, else 3);
 // --full K checks every cell of the first K seeds with --all (default 6); --probe N takes one edge in N for the probes (default 1).
 // The reference tree is LAND_REF: the private copy made by
 //   bash parity/ref-unpack.sh /tmp/<id>/refx-land && node tools/land/check-levels-2-ref.mjs /tmp/<id>/refx-land
@@ -18,7 +19,8 @@ import { banks_check, probe_check } from './check-levels-2-banks.mjs';
 import { cache_check } from './check-levels-2-cache.mjs';
 import { stages_check } from './check-levels-2-stages.mjs';
 
-// The stages part runs on the first six seeds of the list (three caught too little: the review's BANK_PART, STAIR_RIM and BANK_MARGIN mutations); the default list is shorter, so it runs on all of it.
+// The stages part runs on the first six seeds of the list (three caught too little: the review's BANK_PART, STAIR_RIM and BANK_MARGIN
+// mutations); the default list is shorter, so it runs on all of it.
 const STAGE_SEEDS = 6;
 
 function option(args, name, fallback) {

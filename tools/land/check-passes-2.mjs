@@ -190,7 +190,11 @@ async function main() {
   let code = 0;
   for (const name of NAMES) code |= await run_module('passes-2 ' + name, seeds, (seed) => results.get(seed)[name]);
   parts_line('passes-2', NAMES);
-  for (const name of NAMES) if (env.calls[name] === 0) { console.log(`passes-2 ${name}: no tap call seen (the copy of the reference lacks its tap lines)`); code = 1; }
+  for (const name of NAMES)
+    if (env.calls[name] === 0) {
+      console.log(`passes-2 ${name}: no tap call seen (the copy of the reference lacks its tap lines)`);
+      code = 1;
+    }
   code |= await run_module('passes-2', seeds, (seed) => NAMES.map((name) => results.get(seed)[name]).find((difference) => difference)
     || null);
   const calls = NAMES.map((name) => `${name} ${env.calls[name]} (${env.changed[name]} changed the window)`).join(', ');

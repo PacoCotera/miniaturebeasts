@@ -1,12 +1,16 @@
-// Makes the private reference copy the raster part of the levels checker reads (docs/land-maker-port.md rule 7): `export` on each function of gen7/levels.mjs lines 1-720 the checker calls, and one tap line
-// at the head of each raster tool that hands the checker its arguments (`if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <arguments>)`). Nothing else is changed in the copy.
+// Makes the private reference copy the raster part of the levels checker reads (docs/land-maker-port.md rule 7): `export` on each function
+// of gen7/levels.mjs lines 1-720 the checker calls, and one tap line
+// at the head of each raster tool that hands the checker its arguments (`if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>',
+// <arguments>)`). Nothing else is changed in the copy.
 //   bash parity/ref-unpack.sh /tmp/<id>/refx-land
-//   node tools/land/check-levels-1-ref.mjs /tmp/<id>/refx-land          (then LAND_REF=/tmp/<id>/refx-land node tools/land/check-levels-1.mjs --part raster)
+//   node tools/land/check-levels-1-ref.mjs /tmp/<id>/refx-land          (then LAND_REF=/tmp/<id>/refx-land
+//   node tools/land/check-levels-1.mjs --part raster)
 // Refuses a path under .scratch (that tree is shared by every worktree).
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const EXPORT_ONLY = ['qTile', 'qMacro', 'qAtLeast', 'wetTile', 'coastQ16', 'rimWobbleQ8', 'elemOf'];
-const TAPPED = ['packBits', 'unpackBits', 'repad', 'stageBits', 'openClose', 'leanAt', 'fixPatterns', 'dropSmall', 'openCloseNear', 'cleanup', 'recleanNear', 'violAt', 'blockedAt', 'blockedEdge',
+const TAPPED = ['packBits', 'unpackBits', 'repad', 'stageBits', 'openClose', 'leanAt', 'fixPatterns', 'dropSmall', 'openCloseNear',
+  'cleanup', 'recleanNear', 'violAt', 'blockedAt', 'blockedEdge',
   'fixGaps', 'flattenBumps', 'fixLeft', 'walkParts', 'components', 'blobOf'];
 
 function params_of(head) {

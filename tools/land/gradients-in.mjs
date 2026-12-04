@@ -1,7 +1,9 @@
-// Copies the 2D gradient table of the package fastnoise-lite out of the reference's tree into src/land/simplex-k.mjs, with the package's version and the table's sha256 in the file's head.
+// Copies the 2D gradient table of the package fastnoise-lite out of the reference's tree into src/land/simplex-k.mjs, with the package's
+// version and the table's sha256 in the file's head.
 //   node tools/land/gradients-in.mjs            write src/land/simplex-k.mjs
 //   node tools/land/gradients-in.mjs --check    say whether the file holds the package's table, and print the version and the sha
-// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). The sha is of the table written as its numbers joined by commas, each as JavaScript prints it.
+// The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs). The sha is of the table written as its numbers
+// joined by commas, each as JavaScript prints it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -24,7 +26,8 @@ export function file_text({ version, table, sha }) {
   const lines = [];
   for (let i = 0; i < table.length; i += PER_LINE) lines.push('  ' + table.slice(i, i + PER_LINE).join(', ') + ',');
   return [
-    `// The 2D gradient table of the package fastnoise-lite ${version}, copied by tools/land/gradients-in.mjs (never edited by hand): ${table.length} numbers, two a direction.`,
+    `// The 2D gradient table of the package fastnoise-lite ${version}, copied by tools/land/gradients-in.mjs `
+      + `(never edited by hand): ${table.length} numbers, two a direction.`,
     `// sha256 of the table as its numbers joined by commas: ${sha}`,
     `export const SIMPLEX_PACKAGE = 'fastnoise-lite ${version}';`,
     `export const SIMPLEX_TABLE_SHA256 = '${sha}';`,

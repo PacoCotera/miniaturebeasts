@@ -1,7 +1,10 @@
-// The adapters of the raster part of the levels checker: for one tapped call of the reference (its name and the arguments it was given), run the reference's function and the port's on
+// The adapters of the raster part of the levels checker: for one tapped call of the reference (its name and the arguments it was given),
+// run the reference's function and the port's on
 // copies of the arguments and compare the answer and every array the call changes. Each adapter answers null when equal, else a short text.
-// `reference` is the reference's module (exports and taps from tools/land/check-levels-1-ref.mjs), `scratch` the port's raster scratch record, `comps` a components record.
-import { bits_pack, bits_unpack, bits_repad, bits_stage, raster_open_close, raster_open_close_near } from '../../src/land/levels-raster-bits.mjs';
+// `reference` is the reference's module (exports and taps from tools/land/check-levels-1-ref.mjs), `scratch` the port's
+// raster scratch record, `comps` a components record.
+import { bits_pack, bits_unpack, bits_repad, bits_stage, raster_open_close,
+  raster_open_close_near } from '../../src/land/levels-raster-bits.mjs';
 import { raster_flatten_bumps } from '../../src/land/levels-raster-bumps.mjs';
 import { raster_cleanup, raster_reclean_near } from '../../src/land/levels-raster-clean.mjs';
 import { raster_blocked_edge, raster_blocked_at, raster_fix_gaps } from '../../src/land/levels-raster-gaps.mjs';
@@ -172,7 +175,8 @@ function comps_diff(want, comps, count) {
   if (difference) return difference;
   if (want.comps.length !== comps.count) return 'components count ' + want.comps.length + ' ' + comps.count;
   for (const comp of want.comps) {
-    if (comp.n !== comps.n[comp.id] || comp.open !== (comps.open[comp.id] === 1) || comp.way !== (comps.way[comp.id] === 1) || comp.up !== comps.up[comp.id]) return 'components ' + comp.id + ' fields';
+    if (comp.n !== comps.n[comp.id] || comp.open !== (comps.open[comp.id] === 1) || comp.way !== (comps.way[comp.id] === 1)
+      || comp.up !== comps.up[comp.id]) return 'components ' + comp.id + ' fields';
     const tiles_diff = arr_diff('components ' + comp.id + ' tiles', comp.tiles, comps.tiles.subarray(comps.start[comp.id]), comp.n);
     if (tiles_diff) return tiles_diff;
   }

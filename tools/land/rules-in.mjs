@@ -1,7 +1,10 @@
-// Copies the rule tables the art desk owns from the reference tree into baked/land-rules/, byte for byte, and writes baked/land-rules/sources.json: the pin (the reference commit, each file's path in the
-// reference and its sha256). No land module reads these files: the baker and the checkers read them and hand records in (docs/land-maker-port.md, 'The layer').
+// Copies the rule tables the art desk owns from the reference tree into baked/land-rules/, byte for byte, and writes
+// baked/land-rules/sources.json: the pin (the reference commit, each file's path in the
+// reference and its sha256). No land module reads these files: the baker and the checkers read them and hand
+// records in (docs/land-maker-port.md, 'The layer').
 //   node tools/land/rules-in.mjs [--ref <tree>]            copy and write the pin (the tree: --ref, else LAND_REF, else .scratch/refx)
-//   node tools/land/rules-in.mjs [--ref <tree>] --check    copy again in memory and compare with what is in baked/land-rules/; exit code 1 on a difference
+//   node tools/land/rules-in.mjs [--ref <tree>] --check    copy again in memory and compare with what is in
+//   baked/land-rules/; exit code 1 on a difference
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ref_root } from './ref.mjs';

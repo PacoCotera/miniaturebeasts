@@ -1,7 +1,11 @@
-// Adds the exports and taps of the terrain-1, passes and passes-2 checkers to a private reference copy (docs/land-maker-port.md rule 7), which have no taps file of their own.
-// gen7/place.mjs: one tap line at the head of the six window passes and of openGates, pondCauseways and cutThicketGaps, a tap before the returns of those three, and one export line at the end naming
-// what the checkers call and the reference does not export. gen7/streams.mjs: one tap line at the head of drawStream, fallsSite, layBridge and bridgeList. Nothing else is changed.
-// Called by tools/land/ref-make.sh. usage: node tools/land/ref-taps-window.mjs <dir>   (idempotent; exit 1 when an edit finds no place to go)
+// Adds the exports and taps of the terrain-1, passes and passes-2 checkers to a private reference copy (docs/land-maker-port.md
+// rule 7), which have no taps file of their own.
+// gen7/place.mjs: one tap line at the head of the six window passes and of openGates, pondCauseways and cutThicketGaps, a tap before the
+// returns of those three, and one export line at the end naming
+// what the checkers call and the reference does not export. gen7/streams.mjs: one tap line at the head of drawStream, fallsSite,
+// layBridge and bridgeList. Nothing else is changed.
+// Called by tools/land/ref-make.sh. usage: node tools/land/ref-taps-window.mjs <dir>
+// (idempotent; exit 1 when an edit finds no place to go)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const tap = (name, args) => `if (globalThis.LAND_TAP) globalThis.LAND_TAP('${name}', ${args});`;
@@ -10,7 +14,8 @@ const head = (sig, name, args) => [sig, sig + ' ' + tap(name, args)];
 
 const PLACE = [
   head('function majority(a, W, H, passes) {', 'majority', 'a, W, H, passes'),
-  head('function minFeature(a, W, H, skip = () => false, never = () => false, passes = 8, toGrass = false, lane = null, hold = null) {', 'minFeature', 'a, W, H, skip, never, passes, toGrass, lane, hold'),
+  head('function minFeature(a, W, H, skip = () => false, never = () => false, passes = 8, toGrass = false, lane = null, hold = null) {',
+    'minFeature', 'a, W, H, skip, never, passes, toGrass, lane, hold'),
   head('function breakBanks(t, W, H, sea) {', 'breakBanks', 't, W, H, sea'),
   head('function dropPools(t, W, H) {', 'dropPools', 't, W, H'),
   head('function smoothBays(t, W, H, v) {', 'smoothBays', 't, W, H, v'),
@@ -23,12 +28,15 @@ const PLACE = [
   ['  return cuts;\n}', '  ' + tap('cutThicketGaps:ret', 't, gate, mark, cuts') + '\n  return cuts;\n}'],
 ];
 const STREAMS = [
-  head('export function drawStream(t, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, falls, up = 0) {', 'drawStream', 't, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, falls, up'),
-  head('export function fallsSite(raised, W, H, ox, oy, portCol, wayups, gx0, gy0) {', 'fallsSite', 'raised, W, H, ox, oy, portCol, wayups, gx0, gy0'),
+  head('export function drawStream(t, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, falls, up = 0) {', 'drawStream',
+    't, raised, mask, W, H, ox, oy, gx0, gy0, piece, nP, falls, up'),
+  head('export function fallsSite(raised, W, H, ox, oy, portCol, wayups, gx0, gy0) {', 'fallsSite',
+    'raised, W, H, ox, oy, portCol, wayups, gx0, gy0'),
   head('export function layBridge(t, W, H, gx0, gy0, br) {', 'layBridge', 't, W, H, gx0, gy0, br'),
   head('export function bridgeList(S, portOffFn) {', 'bridgeList', 'S, portOffFn'),
 ];
-const EXPORT_LINE = 'export { chunk, tileField, stairsOf, trailsOf, portTiles, portOff, edgeKey, coastEdges, TF, majority, minFeature, breakBanks, dropPools, smoothBays, fillPockets, wanderOf, openGates, pondCauseways, cutThicketGaps };';
+const EXPORT_LINE = 'export { chunk, tileField, stairsOf, trailsOf, portTiles, portOff, edgeKey, coastEdges, TF, majority, '
+  + 'minFeature, breakBanks, dropPools, smoothBays, fillPockets, wanderOf, openGates, pondCauseways, cutThicketGaps };';
 
 const root = process.argv[2];
 if (!root) {

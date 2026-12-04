@@ -1,10 +1,14 @@
 // The checker of src/land/terrain-k.mjs and src/land/passes.mjs against the reference (docs/land-maker-port.md, rule 7; job 5).
 //   LAND_REF=<private copy> node tools/land/check-passes.mjs [--all]
-// The reference's six passes (gen7/place.mjs: majority, minFeature, breakBanks, dropPools, smoothBays, fillPockets) are run by the reference's own cell (windowGaps) for 6 cells of each seed.
-// The private copy of the reference (LAND_REF, made by parity/ref-unpack.sh into /tmp) has two changes, said in the report: an `export` on each of the six passes, and one tap line at the head of each,
+// The reference's six passes (gen7/place.mjs: majority, minFeature, breakBanks, dropPools, smoothBays, fillPockets) are run by the
+// reference's own cell (windowGaps) for 6 cells of each seed.
+// The private copy of the reference (LAND_REF, made by parity/ref-unpack.sh into /tmp) has two changes, said in the report: an `export` on
+// each of the six passes, and one tap line at the head of each,
 //   if (globalThis.LAND_TAP) globalThis.LAND_TAP('<name>', <the arguments>);
-// Every call the reference makes is handed here before it runs; here the reference's pass runs on one copy of the window and the port's on another (the masks made by asking the reference's callbacks
-// on every tile), and the two windows are compared byte for byte, with the count the pass returns. Then lone-plain, block-ok, pair-ok and wander against the reference's on windows the cells made.
+// Every call the reference makes is handed here before it runs; here the reference's pass runs on one copy of the window and the port's on
+// another (the masks made by asking the reference's callbacks
+// on every tile), and the two windows are compared byte for byte, with the count the pass returns. Then lone-plain, block-ok, pair-ok and
+// wander against the reference's on windows the cells made.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ref_root, openReference, seeds_of, run_module, parts_line } from './ref.mjs';
@@ -45,11 +49,13 @@ function first_diff(left, right) {
   return -1;
 }
 
-// The state of one run: the reference's place module, the work records by window size, the counts, the first difference, the windows kept for the small checks.
+// The state of one run: the reference's place module, the work records by window size, the counts, the first
+// difference, the windows kept for the small checks.
 function state_make(place) {
   const counts = {};
   for (const name of NAMES) counts[name] = { calls: 0, equal: 0 };
-  return { place, work: null, busy: false, counts, used: { skip: 0, lane: 0, hold: 0, sea: 0, island: 0, gate: 0 }, diff: null, cell: '', kept: [] };
+  return { place, work: null, busy: false, counts, used: { skip: 0, lane: 0, hold: 0, sea: 0, island: 0, gate: 0 }, diff: null, cell: '',
+    kept: [] };
 }
 
 function note(state, name, want, got, ra, rb) {
@@ -130,7 +136,8 @@ const HANDLERS = {
     : pass_smooth_bays, fillPockets: pass_fill_pockets,
 };
 
-// The reference's tap: one call of a pass, before it runs. The passes the checker itself runs on copies are not tapped again; a copy made by ref-make.sh carries the other checkers' taps too, which are not this checker's.
+// The reference's tap: one call of a pass, before it runs. The passes the checker itself runs on copies are not tapped again; a copy made
+// by ref-make.sh carries the other checkers' taps too, which are not this checker's.
 function tap(state, name, args) {
   if (state.busy || !Object.hasOwn(HANDLERS, name)) return;
   state.busy = true;
@@ -213,8 +220,11 @@ function run_seed(state, reference, seed) {
 function print_counts(state) {
   for (const name of NAMES) console.log(`${name}: ${state.counts[name].equal} of ${state.counts[name].calls} calls equal`);
   const used = state.used;
-  console.log(`callbacks not empty: skip ${used.skip}, lane ${used.lane}, hold ${used.hold}, sea ${used.sea}, island ${used.island}, gate ${used.gate} (calls)`);
-  if (state.small) console.log(`lone-plain, block-ok on the last seed's kept windows: ${state.small.tiles} tiles, ${state.small.blocks} blocks equal`);
+  console.log(`callbacks not empty: skip ${used.skip}, lane ${used.lane}, hold ${used.hold}, sea ${used.sea}, `
+    + `island ${used.island}, gate ${used.gate} (calls)`);
+  if (state.small) {
+    console.log(`lone-plain, block-ok on the last seed's kept windows: ${state.small.tiles} tiles, ${state.small.blocks} blocks equal`);
+  }
 }
 
 async function main() {
@@ -231,7 +241,11 @@ async function main() {
   print_counts(state);
   parts_line('passes', [...NAMES, 'tiles', 'pairs', 'wander']);
   let code = 0;
-  for (const name of NAMES) if (state.counts[name].calls === 0) { console.log(`passes ${name}: no tap call seen (the copy of the reference lacks its tap lines)`); code = 1; }
+  for (const name of NAMES)
+    if (state.counts[name].calls === 0) {
+      console.log(`passes ${name}: no tap call seen (the copy of the reference lacks its tap lines)`);
+      code = 1;
+    }
   code |= await run_module('passes', seeds_of(all, 'passes'), (seed) => results[seed] || small);
   process.exit(code);
 }

@@ -1,7 +1,11 @@
-// The join's checker (rewrite-land-join-1-3): the land the port baked against the land of the reference's baker, read from the two folders; neither is made here.
-//   node tools/land/check-join.mjs [--from <land version>] [seed ...]      the land in force (src/data/sets.mjs SET_LAND_VERSION) against --from (default f901589-2); every seed of the set with none named
-// Every place file of a seed: every key equal to the one in the older folder, but `mbplaceSha256` and `mbplaceBytes`, which the new land does not hold (the bytes are not made).
-// Then each seed's folder: it holds realm.json, creatures.json, places/, stones.json, roam.json and stats.json; realm, creatures and roam (copied) and stones (made again from the new
+// The join's checker (rewrite-land-join-1-3): the land the port baked against the land of the reference's baker,
+// read from the two folders; neither is made here.
+//   node tools/land/check-join.mjs [--from <land version>] [seed ...]      the land in force (src/data/sets.mjs SET_LAND_VERSION) against
+//   --from (default f901589-2); every seed of the set with none named
+// Every place file of a seed: every key equal to the one in the older folder, but `mbplaceSha256` and `mbplaceBytes`, which the
+// new land does not hold (the bytes are not made).
+// Then each seed's folder: it holds realm.json, creatures.json, places/, stones.json, roam.json and stats.json; realm, creatures and
+// roam (copied) and stones (made again from the new
 // places) equal the older folder's byte for byte.
 // Prints "join: N of N seeds, N of N places equal", the files' line and the first difference of each seed that has one; exit code 1 on any.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -66,7 +70,8 @@ function seed_places(oldDir, newDir) {
 // What the seed's folder lacks of the six, and which copied or remade files are not the older folder's bytes.
 function seed_files(oldDir, newDir) {
   const lacks = SEED_FILES.filter((name) => !existsSync(join(newDir, name)));
-  const differs = SAME_BYTES.filter((name) => !lacks.includes(name) && Buffer.compare(readFileSync(join(oldDir, name)), readFileSync(join(newDir, name))) !== 0);
+  const differs = SAME_BYTES.filter((name) => !lacks.includes(name)
+    && Buffer.compare(readFileSync(join(oldDir, name)), readFileSync(join(newDir, name))) !== 0);
   return { lacks, differs };
 }
 
@@ -88,7 +93,8 @@ function main() {
     else tally.bad.push('seed ' + seed + ' not the bytes of ' + run.from + ': ' + filed.differs.join(', '));
   }
   console.log(`join: ${tally.seeds} of ${run.seeds.length} seeds, ${count(tally.equal)} of ${count(tally.places)} places equal`);
-  console.log(`join files: ${tally.whole} of ${run.seeds.length} seeds hold all six (${SEED_FILES.join(', ')}); ${tally.bytes} of ${run.seeds.length} have ${SAME_BYTES.join(', ')} equal to ${run.from}'s byte for byte`);
+  console.log(`join files: ${tally.whole} of ${run.seeds.length} seeds hold all six (${SEED_FILES.join(', ')}); `
+    + `${tally.bytes} of ${run.seeds.length} have ${SAME_BYTES.join(', ')} equal to ${run.from}'s byte for byte`);
   for (const line of tally.bad.slice(0, 10)) console.log('DIFF  ' + line);
   if (tally.bad.length > 0) process.exit(1);
 }

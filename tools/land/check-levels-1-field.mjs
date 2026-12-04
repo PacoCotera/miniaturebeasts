@@ -7,7 +7,8 @@ import { diff_doubles, diff_ints } from './ref.mjs';
 import { dice_stream_new, dice_stream_below } from '../../src/rules/dice.mjs';
 import { RW, RH } from '../../src/land/realm-k.mjs';
 import { CW, CH, CELL_TILES } from '../../src/land/levels-k.mjs';
-import { land_levels_new, land_levels_set, land_levels_wet, land_q_cell, land_wet_cell, land_q_tile, land_q_at_least, land_wet_tile } from '../../src/land/levels-field.mjs';
+import { land_levels_new, land_levels_set, land_levels_wet, land_q_cell, land_wet_cell, land_q_tile, land_q_at_least,
+  land_wet_tile } from '../../src/land/levels-field.mjs';
 import { land_coast_q16, land_rim_wobble_q8 } from '../../src/land/levels-field-rim.mjs';
 import { land_tile_new, land_tile_seed, land_tile_fields } from '../../src/land/levels-field-tile.mjs';
 import { noise_sub_seed } from '../../src/land/noise-q.mjs';
@@ -105,7 +106,8 @@ function cache_diff(ref, seed, opened) {
     const ww = ref.levels.wetCell(opened.want, slot_x, slot_y);
     if (diff_ints(ww, view(small.wet, land_wet_cell(small, slot_x, slot_y)))) return 'cache of ' + SMALL + ' wet (' + slot_x + ',' + slot_y
       + ') read ' + k;
-    if (k % 8 === 0 && diff_doubles(ref.levels.tileFields(seed, slot_x, slot_y).height, view(tiles.height, land_tile_fields(tiles, slot_x, slot_y)))) return 'cache of ' + SMALL + ' tile (' + slot_x + ',' + slot_y + ')';
+    if (k % 8 === 0 && diff_doubles(ref.levels.tileFields(seed, slot_x, slot_y).height,
+      view(tiles.height, land_tile_fields(tiles, slot_x, slot_y)))) return 'cache of ' + SMALL + ' tile (' + slot_x + ',' + slot_y + ')';
   }
   return null;
 }

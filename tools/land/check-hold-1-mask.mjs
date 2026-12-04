@@ -1,5 +1,6 @@
 // The mask part of the hold-1 checker (rewrite-land-hold-1-3): the land record's mask reader (land_mask, set by land_of_new) against the
-// reference's maskFn(seed), 50,000 seeded world tiles, as the decor asks it: any tile of the world. The tiles are asked cell by cell (sorted
+// reference's maskFn(seed), 50,000 seeded world tiles, as the decor asks it: any tile of the
+// world. The tiles are asked cell by cell (sorted
 // by their cell), so a plan is made once for all the tiles of its cell, not once a tile.
 import { fail, sampler } from './check-terrain-1-util.mjs';
 import { CW, CH } from '../../src/land/levels-k.mjs';

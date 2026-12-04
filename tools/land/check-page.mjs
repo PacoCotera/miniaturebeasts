@@ -1,6 +1,9 @@
-// The page checker (rewrite-land-page-1-3, job 20 of the land maker's port): what the reference's page used to make of a seed beside what the port and the baker make now.
-//   sector   sectorOf for every cell of the home region and sectorOfRegion, against land_sector and land_sector_region (check-page-sector.mjs), every key whole
-//   files    realm.json, creatures.json and roam.json made by the baker into /tmp/rewrite-land-page-1-3/<seed>/ against baked/land/<version>/seeds/<seed>/, byte for byte
+// The page checker (rewrite-land-page-1-3, job 20 of the land maker's port): what the reference's page used to make of a
+// seed beside what the port and the baker make now.
+//   sector   sectorOf for every cell of the home region and sectorOfRegion, against land_sector and
+//   land_sector_region (check-page-sector.mjs), every key whole
+//   files    realm.json, creatures.json and roam.json made by the baker into /tmp/rewrite-land-page-1-3/<seed>/ against
+//   baked/land/<version>/seeds/<seed>/, byte for byte
 //            (check-page-files.mjs)
 // usage: node tools/land/check-page.mjs [--all] [--part sector|files] [seed ...]      default: the three seeds of ref.mjs; --all: the 48
 // The reference is read from LAND_REF, else .scratch/refx (no export or tap line is needed).

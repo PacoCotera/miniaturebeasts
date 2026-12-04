@@ -4,7 +4,8 @@
 // cv; the id, bold, s and young are what the page adds or the hash gives:
 //   id     the creature's place in the list, from 1 (genLife5's last line: cr.forEach((x, i) => { x.id = i + 1; }))
 //   bold   hash(seed, 'bold5', kind word, i) % 100, i counting a kind's creatures in the list's order (genLife5's `mine`)
-//   s, young   0 for every creature: genLife5 sets s: 0 and nothing in newWorld sets young (index.html:4081 sets it on a creature that arrives in a turn)
+//   s, young   0 for every creature: genLife5 sets s: 0 and nothing in newWorld sets young (index.html:4081
+//   sets it on a creature that arrives in a turn)
 // usage: node tools/land/check-hold-2-roam.mjs [seed ...]     no seeds: the set's 48; prints a line a seed and a total of the fields
 // that differ
 import { readFileSync } from 'node:fs';

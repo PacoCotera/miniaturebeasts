@@ -1,6 +1,9 @@
-// The bake's checker (docs/land-maker-port.md, rule 7): for a seed and a cell the reference's own path (bakedCell) makes the IR and its place; src/land/bake.mjs bakes the same IR; every key is compared
-// whole (typed arrays by their numbers and their kind, lists in order). It also reads the reference's place back through the format's bytes (readBaked(writeBaked(...))) and lists every key the bytes change.
-//   node tools/land/check-bake.mjs [--all] [--seeds N] [--cells N]    default 3 seeds and 20 cells each (the home cell and the sea cells among them); --all: the 48 seeds, all 320 cells, four seeds at a time
+// The bake's checker (docs/land-maker-port.md, rule 7): for a seed and a cell the reference's own path (bakedCell) makes the IR and its
+// place; src/land/bake.mjs bakes the same IR; every key is compared
+// whole (typed arrays by their numbers and their kind, lists in order). It also reads the reference's place back through the format's
+// bytes (readBaked(writeBaked(...))) and lists every key the bytes change.
+//   node tools/land/check-bake.mjs [--all] [--seeds N] [--cells N]    default 3 seeds and 20 cells each (the home cell and the sea cells
+//   among them); --all: the 48 seeds, all 320 cells, four seeds at a time
 //   node tools/land/check-bake.mjs --worker <seed> <cells>            one seed, prints one RESULT line (used by --all)
 // The reference tree is LAND_REF, else .scratch/refx (tools/land/ref.mjs).
 import { spawn } from 'node:child_process';
@@ -17,10 +20,13 @@ const OWN_KEYS = ['dgErrors', 'dgCode'];   // keys the port adds (the dual grid'
 
 const kind_of = (x) => Object.prototype.toString.call(x);
 
-// The path of the first difference between two values, or null. strict: the kind of each typed array and array must be the same too, else only the numbers count.
+// The path of the first difference between two values, or null. strict: the kind of each typed array and array must
+// be the same too, else only the numbers count.
 export function deep_diff(mine, reference, path, strict) {
   const ta = ArrayBuffer.isView(mine), tb = ArrayBuffer.isView(reference);
-  if (ta || tb) return ta && tb && mine.length === reference.length && (!strict || mine.constructor === reference.constructor) && mine.every((value, i) => Object.is(value, reference[i])) ? null : path + (ta !== tb || strict && mine.constructor !== reference.constructor ? ' (kind)' : '');
+  if (ta || tb) return ta && tb && mine.length === reference.length && (!strict || mine.constructor === reference.constructor)
+    && mine.every((value, i) => Object.is(value, reference[i])) ? null : path
+    + (ta !== tb || strict && mine.constructor !== reference.constructor ? ' (kind)' : '');
   if (Array.isArray(mine) || Array.isArray(reference)) return array_diff(mine, reference, path, strict);
   if (mine && reference && typeof mine === 'object' && typeof reference === 'object') return object_diff(mine, reference, path, strict);
   return Object.is(mine, reference) ? null : path;
@@ -55,7 +61,8 @@ export function place_diff(mine, ref) {
   return null;
 }
 
-// What the bytes change of the reference's own place: per top-level key, 'value' when the numbers or the lists change, 'type' when only the kind of array does; into `acc`.
+// What the bytes change of the reference's own place: per top-level key, 'value' when the numbers or the lists change, 'type'
+// when only the kind of array does; into `acc`.
 function bytes_changes(ref, back, acc, where) {
   for (const k of new Set([...Object.keys(ref), ...Object.keys(back)])) {
     const loose = deep_diff(ref[k], back[k], k, false), strict = loose ? loose : deep_diff(ref[k], back[k], k, true);
@@ -87,7 +94,8 @@ async function check_seed(reference, rules, seed, cells) {
     if (difference === null) res.equal++;
     else if (res.first === null) res.first = { cell: cell, key: difference.key };
     if (words_differ(mine, baked, rules)) res.wordsBad++;
-    bytes_changes(baked.place, reference.baked.readBaked(reference.baked.writeBaked(baked.ir, baked.place, { seed, cell: cell })).place, res.bytes, 'seed ' + seed + ' cell ' + cell);
+    bytes_changes(baked.place, reference.baked.readBaked(reference.baked.writeBaked(baked.ir, baked.place, { seed, cell: cell })).place,
+      res.bytes, 'seed ' + seed + ' cell ' + cell);
   }
   return res;
 }
@@ -115,7 +123,8 @@ function run_worker(seed, cells) {
     child.stderr.on('data', (chunk) => { out += chunk; });
     child.on('close', () => {
       const line = out.split('\n').find((line) => line.startsWith('RESULT '));
-      resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, equal: 0, first: { cell: -1, key: 'worker failed: ' + out.slice(-300) }, bytes: {}, wordsBad: 0 });
+      resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, equal: 0, first: { cell: -1, key: 'worker failed: ' + out.slice(-300) },
+        bytes: {}, wordsBad: 0 });
     });
   });
 }
@@ -127,7 +136,8 @@ async function run_parallel(seeds, cells) {
     while (next < seeds.length) {
       const seed = seeds[next++], result = await run_worker(seed, cells);
       results.push(result);
-      console.log(`seed ${seed}: ${result.equal} of ${result.cells} cells equal` + (result.first ? `; first difference cell ${result.first.cell}, key ${result.first.key}` : ''));
+      console.log(`seed ${seed}: ${result.equal} of ${result.cells} cells equal`
+        + (result.first ? `; first difference cell ${result.first.cell}, key ${result.first.key}` : ''));
     }
   };
   await Promise.all(Array.from({ length: PARALLEL }, lane));
@@ -136,9 +146,11 @@ async function run_parallel(seeds, cells) {
 
 function report_bytes(results) {
   const all = {};
-  for (const result of results) for (const [k, entry] of Object.entries(result.bytes)) { const total = all[k] || (all[k] = { count: 0, path: entry.path }); total.count += entry.count; }
+  for (const result of results) for (const [k, entry] of Object.entries(result.bytes)) { const total = all[k]
+    || (all[k] = { count: 0, path: entry.path }); total.count += entry.count; }
   const keys = Object.keys(all).sort();
-  console.log(keys.length === 0 ? 'the bytes change no key' : 'the bytes change: ' + keys.map((k) => `${k} (${all[k].count} cells, e.g. ${all[k].path})`).join('; '));
+  console.log(keys.length === 0 ? 'the bytes change no key' : 'the bytes change: '
+    + keys.map((k) => `${k} (${all[k].count} cells, e.g. ${all[k].path})`).join('; '));
   const bad = results.reduce((sum, result) => sum + result.wordsBad, 0);
   if (bad > 0) console.log(`the words written out differ from the IR's on ${bad} cells`);
 }
@@ -161,4 +173,5 @@ async function main() {
   return code;
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) process.exitCode = await main();   // importing it (the unit test) runs nothing
+// importing it (the unit test) runs nothing
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) process.exitCode = await main();
