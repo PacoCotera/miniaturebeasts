@@ -94,7 +94,7 @@ export function riding_show(view, game) {
   screen_hide_message();
   topbar_put(obj.top, 0);
   const part = face_part(game);
-  topbar_case(obj.top, WORD_RIDING_TITLE,part >= 0 ? WORD_PARTS[part] : '');
+  topbar_case(obj.top, WORD_RIDING_TITLE, part >= 0 ? WORD_PARTS[part] : '');
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   line_show(obj.row, { ok: '', back: type_clean(WORD_CASE_BACK), forms: [type_clean(WORD_RIDING_PAGES)] });
