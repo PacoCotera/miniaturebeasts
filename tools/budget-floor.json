@@ -1,5 +1,5 @@
 {
- "total": 2709350,
+ "total": 2709322,
  "rows": {
   "a place's facts x 321": 563676,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -14,7 +14,7 @@
   "the game record, without its places": 42702,
   "a level x 3": 32499
  },
- "internal": 172118,
+ "internal": 172090,
  "raises": [
   {
    "before": 2496710,
