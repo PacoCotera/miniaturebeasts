@@ -1,7 +1,7 @@
 // The realm's map as rules: which cells the map shows, how far the Probe reaches, and the step from cell to cell on the reach view. The
 // reference's revealAround and sweep (what a set-out and a step lift), inRange, and mapStep. Writes only through state/; reads the realm
 // and the world of state/.
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { MAP_W, MAP_H, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import { WHY_LINE, WHY_BLOCKED } from '../data/walk.mjs';
 import {
@@ -14,7 +14,7 @@ import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
 import { dark_check } from './dark.mjs';
 import { edge_side_open } from './edge.mjs';
-import { realm_neighbour, realm_cheb, realm_start_index } from '../state/realm.mjs';
+import { realm_neighbour, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 
@@ -43,13 +43,43 @@ export function map_in_range(game, cell) {
   return realm_cheb(cell, game.start_cell) <= game.range ? 1 : 0;
 }
 
-// The start map's cursor: the places a first start offers are the only ones it rests on; right and down go to the next, left and up to
-// the one before.
+// A revealed place a walk can start in that a first start does not list: the start map offers these after the list, by cell number.
+function is_extra_start(game, realm, cell) {
+  return realm_start_index(realm, cell) < 0 && realm_revealed_start(realm, game.rev, cell) === 1;
+}
+
+// How many places the start map offers: the first start's list and every revealed place after it.
+export function map_start_count(game, realm) {
+  let count = realm.start_n;
+  for (let cell = 0; cell < MAP_CELLS; cell++) count += is_extra_start(game, realm, cell) ? 1 : 0;
+  return count;
+}
+
+// The cell of the start map's n-th place; the cursor's own place when it is not one the map offers any more.
+function start_nth(game, realm, nth) {
+  if (nth < realm.start_n) return realm.start_cell[nth];
+  let left = nth - realm.start_n;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (is_extra_start(game, realm, cell) && left-- === 0) return cell;
+  }
+  return game.cursor;
+}
+
+// Where the cursor's cell stands among the places the map offers, -1 when it is not one of them.
+function start_position(game, realm) {
+  const listed = realm_start_index(realm, game.cursor);
+  if (listed >= 0 || !is_extra_start(game, realm, game.cursor)) return listed;
+  let before = 0;
+  for (let cell = 0; cell < game.cursor; cell++) before += is_extra_start(game, realm, cell) ? 1 : 0;
+  return realm.start_n + before;
+}
+
+// The start map's cursor rests on the places a first start offers, then on every place the map shows that a walk can start in; right and
+// down go to the next, left and up to the one before.
 export function map_cursor_move(game, realm, dir) {
-  const at = realm_start_index(realm, game.cursor);
+  const count = map_start_count(game, realm);
   const step = dir === 1 || dir === 3 ? 1 : -1;   // down and right
-  const to = (at + step + realm.start_n) % realm.start_n;
-  game_set_cursor(game, realm.start_cell[to]);
+  game_set_cursor(game, start_nth(game, realm, (start_position(game, realm) + step + count) % count));
 }
 
 // A step the map refuses with the cell he aimed at shown: the words say why and the pawn jitters.

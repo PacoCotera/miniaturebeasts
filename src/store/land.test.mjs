@@ -49,6 +49,18 @@ test('on the start map a game wants the places a first start offers, and nothing
   assert.ok(need.every((c) => has[c] === 1));
 });
 
+test('on a later start map a game also wants every revealed place a walk can start in', () => {
+  const set = empty_set();
+  const realm = set.world.realm;
+  const g = game_new();
+  g.phase = PHASE_START;
+  let extra = -1;
+  for (let c = 0; c < has.length && extra < 0; c++) if (has[c] === 1 && realm.pass[c] === 1 && realm.island[c] === 0 && !realm.start_cell.includes(c)) extra = c;
+  assert.ok(extra >= 0);
+  g.rev[extra] = 1;
+  assert.ok(land_need(g, realm, has).includes(extra));
+});
+
 test('in a place a game wants its cell and the cells round it that the reach covers, and only those the seed has', () => {
   const set = empty_set();
   const realm = set.world.realm;

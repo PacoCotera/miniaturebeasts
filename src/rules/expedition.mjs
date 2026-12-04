@@ -17,7 +17,7 @@ import {
 import { tracks_read } from './tracks.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_neighbour, realm_start_index } from '../state/realm.mjs';
+import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
@@ -117,7 +117,8 @@ function arrive(game, world, entry, dir, along) {
 function set_out(game, world) {
   const realm = world.realm;
   const cell = game.cursor;
-  if (realm_start_index(realm, cell) < 0 || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
+  if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
   game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
   named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door

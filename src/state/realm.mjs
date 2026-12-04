@@ -18,6 +18,12 @@ export function realm_cheb(first, second) {
   return dx > dy ? dx : dy;
 }
 
+// Is `cell` a place the map shows (rev: the game's revealed cells) that a walk can start in: passable and not on an island (the
+// reference's placeValid once something is revealed)? A first start's own places are not asked here: they are on the list.
+export function realm_revealed_start(realm, rev, cell) {
+  return rev[cell] === 1 && realm.pass[cell] === 1 && realm.island[cell] === 0 ? 1 : 0;
+}
+
 // The place of a first start's list a cell is, or -1.
 export function realm_start_index(realm, cell) {
   for (let i = 0; i < realm.start_n; i++) if (realm.start_cell[i] === cell) return i;

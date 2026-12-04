@@ -2,7 +2,7 @@
 // facts and the seed's manifest; it fetches and adds nothing (main-load.mjs does, platform/browser.mjs reads the files). A cell the seed's
 // manifest does not list is a cell the reference makes no place of: it is never wanted.
 import { MAP_CELLS, MAP_W, MAP_H, PHASE_START } from '../data/expedition.mjs';
-import { realm_cheb } from '../state/realm.mjs';
+import { realm_cheb, realm_revealed_start } from '../state/realm.mjs';
 
 // (cr_cell is not here: it lists where the realm's wild Loikas live, in cells he has never been to; a place's Loikas are made when he
 // first enters it.)
@@ -13,7 +13,8 @@ function want(has, cell, out) {
   if (cell >= 0 && cell < MAP_CELLS && has[cell] === 1 && out.indexOf(cell) < 0) out.push(cell);
 }
 
-// The cells a game standing as `g` wants held: on the start map, every place a first start offers; anywhere else the cell it stands in and
+// The cells a game standing as `g` wants held: on the start map, every place a first start offers and every revealed place a walk can
+// start in; anywhere else the cell it stands in and
 // the eight round it (the sides it can cross by, the corners the peek draws) that the Probe's reach covers. has: a byte a cell, 1 where
 // the seed's manifest has a place (set.has). Returns a list of cells. With `sides` set, only the cell and the four
 // it can step into (what an arrow needs at once); else the corners too.
@@ -21,6 +22,7 @@ export function land_need(game, realm, has, sides) {
   const out = [];
   if (game.phase === PHASE_START || game.cell < 0) {
     for (let i = 0; i < realm.start_n; i++) want(has, realm.start_cell[i], out);
+    for (let cell = 0; cell < MAP_CELLS; cell++) if (realm_revealed_start(realm, game.rev, cell) === 1) want(has, cell, out);
     return out;
   }
   want(has, game.cell, out);

@@ -193,6 +193,27 @@ test('a cursor on a cell that is no start place (index -1, never made by the gam
   assert.equal(g.cursor, 101);
 });
 
+test('revealed places come after the start list, by cell number, passable and off the islands; nothing revealed leaves the list alone', () => {
+  const g = game_new();
+  const realm = realm_made();
+  realm.pass[40] = 0;                                         // revealed but water or cliff: never offered
+  realm.island[50] = 1;                                       // revealed but an island: never offered
+  for (const cell of [40, 50, 60, 100, 70]) g.rev[cell] = 1;  // 100 is a listed start already: offered once
+  game_set_cursor(g, 120);
+  map_cursor_move(g, realm, DIR_RIGHT);
+  assert.equal(g.cursor, 60);
+  map_cursor_move(g, realm, DIR_RIGHT);
+  assert.equal(g.cursor, 70);
+  map_cursor_move(g, realm, DIR_RIGHT);                       // past the last revealed: round to the first start
+  assert.equal(g.cursor, 100);
+  map_cursor_move(g, realm, DIR_LEFT);
+  assert.equal(g.cursor, 70);
+  map_cursor_move(g, realm, DIR_LEFT);
+  assert.equal(g.cursor, 60);
+  map_cursor_move(g, realm, DIR_LEFT);
+  assert.equal(g.cursor, 120);
+});
+
 // The one event a refused step made: EV_REFUSED with its reason and the direction, and no other.
 function refused_once(g, why, dir) {
   assert.equal(g.ev_count, 1);

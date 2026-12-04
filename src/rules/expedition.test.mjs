@@ -110,6 +110,28 @@ test('a start whose place the game does not hold says so and stays on the start 
   assert.equal(g.once.n, 0);   // nothing was met: no flag
 });
 
+test('a second start map offers a revealed place that is not on the first start\'s list: the arrows reach it and the check button sets out from it', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  g.rev[6] = 1;
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cursor, 6);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.phase, PHASE_MAP);
+  assert.equal(g.start_cell, 6);
+});
+
+test('a revealed place the realm cannot be stood in is not offered: the arrows stay on the list', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  w.realm.pass[6] = 0;
+  const g = game_new();
+  g.rev[6] = 1;
+  expedition_start(g, w);
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cursor, 5);
+});
+
 test('setting out meets the flag (met:flag, once): the second set-out adds nothing', () => {
   const w = world_made([[5, place(12, 10)]]);
   const g = game_new();
