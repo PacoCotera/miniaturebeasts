@@ -146,7 +146,8 @@ export function dark_refuse(game, on_map) {
   say(game, MSG_DARK_REFUSE, NOTE_PRI_DAY, on_map);
 }
 
-// He came down into the place of game.cell: if it holds the skull, the skull is cleared and the box says the pods lie here (clearSkull :2454).
+// He came down into the place of game.cell: if it holds the skull, the skull is cleared and the box says the pods lie here (clearSkull
+// :2454).
 export function dark_arrive(game) {
   if (game.cell < 0 || game.cell >= MAP_CELLS || strike_skull_at(game.strike, game.cell) === 0) return;
   strike_skull_clear(game.strike, game.cell);

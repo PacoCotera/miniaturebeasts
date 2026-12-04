@@ -96,9 +96,9 @@ function ring_note(found, x, y, ex, ey) {
   if (found.near < 0 || distance < found.near_d) { found.near = y * 256 + x; found.near_d = distance; }
 }
 
-// He has come into the place of game.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile 3 to
-// 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or no free tile) is dropped, as the reference's "had no room in this
-// place". Returns how many were buried.
+// He has come into the place of game.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile
+// 3 to 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or no free tile) is dropped, as the reference's "had no room in
+// this place". Returns how many were buried.
 export function dock_pods_place(game, lv, ex, ey) {
   const dock = game.dock;
   const pods = game_here(game).pod;
