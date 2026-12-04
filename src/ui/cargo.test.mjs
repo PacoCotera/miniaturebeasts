@@ -5,11 +5,16 @@ import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CONFIRM } from '../data/codes.mjs';
 import { game_new } from '../state/game.mjs';
 import {
-  cargo_open, cargo_open_end, cargo_close, cargo_is_open, cargo_is_end, cargo_key, cargo_build, cargo_hide, CASE_LOG, CASE_RIDING,
+  cargo_open, cargo_open_end, cargo_close, cargo_is_open, cargo_is_end, cargo_key, cargo_build, cargo_hide, cargo_show, CASE_LOG, CASE_RIDING,
 } from './cargo.mjs';
-import { screens_fixture, hud_pieces, part_pictures } from './screens-fixture.mjs';
+import {
+  WORD_CASE_SUPPLY, WORD_CASE_SUPPLY_LINE, WORD_CASE_TITLE, WORD_CASE_POD, WORD_CASE_POD_AT, WORD_CASE_POD_HOW, WORD_CASE_TOOK,
+} from '../data/hold-words.mjs';
+import { WORD_ASLEEP_IN_POD } from '../data/night-words.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
+import { screens_fixture, said_since, hud_pieces, part_pictures } from './screens-fixture.mjs';
 
-screens_fixture();
+const log = screens_fixture();
 cargo_build(hud_pieces, part_pictures);
 
 test('the Case opens and closes, and the one opened from End expedition says so', () => {
@@ -33,6 +38,57 @@ test('up and down move the brackets and never turn a page, however often they ar
   const game = game_new();
   cargo_open();
   for (let k = 0; k < 20; k++) assert.equal(cargo_key(game, k < 10 ? ACT_DOWN : ACT_UP), 0);
+});
+
+const picture = { w: 1, h: 1, pixels: new Uint8Array(1), flip: 0 };
+const hart = { crate_lid: picture, pod_one: Array.from({ length: 8 }, () => picture), pod_two: Array.from({ length: 8 }, () => picture) };
+const art = { fruit: picture };
+
+// The Case shown for `game` at dusk: the words it puts on its labels.
+function case_words(game) {
+  const from = log.length;
+  cargo_open();
+  cargo_show(new Uint8Array(450 * 600), hart, art, game, 4);
+  return said_since(log, from);
+}
+
+test('the Case opens on the first supply when nothing else is held, and says how much it holds', () => {
+  const game = game_new();
+  game.hold.mat[0] = 7;
+  const words = case_words(game);
+  assert.ok(words.includes(WORD_CASE_SUPPLY[0]));
+  assert.ok(words.includes('7' + WORD_CASE_SUPPLY_LINE));
+  assert.ok(words.includes(WORD_CASE_TITLE));
+});
+
+test('a pod in the hold is what the brackets start on: where it was taken and where it goes', () => {
+  const game = game_new();
+  game.hold.pod_n = 1;
+  game.hold.pod_ground[0] = 0;
+  game.hold.pod_day[0] = 3;
+  const words = case_words(game);
+  assert.ok(words.includes(WORD_CASE_POD));
+  assert.ok(words.includes(WORD_CASE_POD_AT));
+  assert.ok(words.some((text) => text.startsWith(WORD_CASE_POD_HOW) && text.endsWith(WORD_CASE_TOOK[1] + 3)));
+});
+
+test('a sleeper’s pod is hers, by her name', () => {
+  const game = game_new();
+  game.hold.pod_n = 1;
+  game.hold.pod_loika[0] = 2;
+  game.night.name_no[2] = 1;
+  const words = case_words(game);
+  assert.ok(words.includes(loika_name_of(1)));
+  assert.ok(words.some((text) => text.startsWith(WORD_ASLEEP_IN_POD)));
+});
+
+test('opened from End expedition the Case leaves the tally’s words to the end screen', () => {
+  const game = game_new();
+  game.hold.pod_n = 1;
+  const from = log.length;
+  cargo_open_end();
+  cargo_show(new Uint8Array(450 * 600), hart, art, game, 4);
+  assert.equal(said_since(log, from).includes(WORD_CASE_POD), false);
 });
 
 test('off the left edge the pad turns to the Log, off the right edge to Riding', () => {

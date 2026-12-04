@@ -1,0 +1,99 @@
+// The Probe's screen: the pad moves the brackets over the signs met in reading order and stops at the ends; the screen says the tier, how
+// much of the reach is explored, the price of the next tier and which signs and species are known. Run: node --test src/ui/probe.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN, ACT_CONFIRM } from '../data/codes.mjs';
+import { TILE_COLS, DOT_SHOWN, DOT_HERE, DOT_EXPLORED } from '../data/probe.mjs';
+import { TILE_NAME } from '../data/probe-tiles.mjs';
+import { WORD_PROBE, WORD_TIER, WORD_SIGNS_NONE, WORD_GUIDE_NONE, WORD_EXPLORED, WORD_TIER_TWO } from '../data/probe-words.mjs';
+import { probe_new } from '../rules/probe.mjs';
+import { probe_build, probe_open, probe_close, probe_is_open, probe_key, probe_show } from './probe.mjs';
+import { type_clean } from './type.mjs';
+import { screens_fixture, said_since } from './screens-fixture.mjs';
+
+const log = screens_fixture();
+const picture = { dsc: 5, dx: 0, dy: 0 };
+probe_build({
+  tile: Array.from({ length: 40 }, () => picture), bg: picture, slot: [picture, picture, picture], energy: picture,
+  pods: Array.from({ length: 8 }, () => picture),
+});
+
+// A record with `signs` met (tile numbers 0, 1, 2, ...) and a reach square of 3 x 3 with its middle explored.
+function record_with(signs) {
+  const pr = probe_new();
+  pr.sign_n = signs;
+  for (let i = 0; i < signs; i++) pr.sign[i] = i;
+  pr.side = 3;
+  pr.shield_max = 3;
+  pr.shield = 2;
+  pr.hold = 2;
+  pr.dot.fill(DOT_SHOWN);
+  pr.dot[4] = DOT_SHOWN | DOT_HERE | DOT_EXPLORED;
+  pr.total = 9;
+  pr.filled = 1;
+  return pr;
+}
+
+// The name of the sign the brackets are on after the keys: shown at the right of the signs' heading.
+function focused_after(pr, keys) {
+  for (const key of keys) probe_key(pr, key);
+  const from = log.length;
+  probe_show(pr);
+  const names = said_since(log, from).filter((words) => TILE_NAME.map(type_clean).includes(words));
+  return names[names.length - 1];
+}
+
+test('the Probe opens on its first sign and closes', () => {
+  probe_open();
+  assert.equal(probe_is_open(), 1);
+  probe_close();
+  assert.equal(probe_is_open(), 0);
+});
+
+test('the brackets move one sign at a time in reading order and rows are TILE_COLS signs long', () => {
+  const pr = record_with(12);
+  probe_open();
+  assert.equal(focused_after(pr, []), type_clean(TILE_NAME[0]));
+  assert.equal(focused_after(pr, [ACT_RIGHT]), type_clean(TILE_NAME[1]));
+  assert.equal(focused_after(pr, [ACT_DOWN]), type_clean(TILE_NAME[1 + TILE_COLS]));
+  assert.equal(focused_after(pr, [ACT_UP, ACT_LEFT]), type_clean(TILE_NAME[0]));
+});
+
+test('a way with no sign leaves the brackets where they are, and a key that is not the pad does nothing', () => {
+  const pr = record_with(3);
+  probe_open();
+  assert.equal(focused_after(pr, [ACT_LEFT, ACT_UP]), type_clean(TILE_NAME[0]), 'nothing before the first');
+  assert.equal(focused_after(pr, [ACT_DOWN]), type_clean(TILE_NAME[0]), 'no second row');
+  assert.equal(focused_after(pr, [ACT_RIGHT, ACT_RIGHT, ACT_RIGHT, ACT_CONFIRM]), type_clean(TILE_NAME[2]), 'stops at the last');
+});
+
+test('the screen says the Probe’s tier and how much of the reach is explored', () => {
+  const pr = record_with(0);
+  pr.tier = 2;
+  const from = log.length;
+  probe_show(pr);
+  const said = said_since(log, from);
+  assert.ok(said.includes(WORD_PROBE));
+  assert.ok(said.includes(type_clean(WORD_TIER + 2)));
+  assert.ok(said.includes(1 + WORD_EXPLORED[0] + 9 + WORD_EXPLORED[1]));
+});
+
+test('with nothing met the signs and the field guide say so', () => {
+  const from = log.length;
+  probe_show(record_with(0));
+  const said = said_since(log, from);
+  assert.ok(said.includes(WORD_SIGNS_NONE));
+  assert.ok(said.includes(WORD_GUIDE_NONE));
+});
+
+test('the price of the next tier is told only while there is one', () => {
+  const pr = record_with(0);
+  pr.tier_two = 1;
+  let from = log.length;
+  probe_show(pr);
+  assert.ok(said_since(log, from).some((words) => words.startsWith(WORD_TIER_TWO[0])));
+  pr.tier_two = 0;
+  from = log.length;
+  probe_show(pr);
+  assert.equal(said_since(log, from).some((words) => words.startsWith(WORD_TIER_TWO[0])), false);
+});

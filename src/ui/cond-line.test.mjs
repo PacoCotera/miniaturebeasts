@@ -1,0 +1,78 @@
+// The conditions at the right of the bottom line: the room the section takes from the line, what it shows (the storm's bolts and way, the fog's
+// mark and way, the wind and its words), and the peak's bolts turning cream on the clock. Run: node --test src/ui/cond-line.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SCREEN_W, SCREEN_H } from '../data/walk.mjs';
+import { WIND_NONE, WIND_WORDS } from '../data/wind.mjs';
+import { COND_BLINK_MS } from '../data/look.mjs';
+import { cond_line_build, cond_line_sep, cond_line_show, cond_line_hide, cond_line_blink } from './cond-line.mjs';
+import { screens_fixture, said_since } from './screens-fixture.mjs';
+
+const log = screens_fixture();
+const art = { bolt: 11, cream: 12, fog: 13, wind: [14, 15, 16, 17] };
+cond_line_build(0, art, 0xe6c84a);
+
+const CLEAR = { lvl: 0, dir: 0, fog: 0, fdir: -1, wind: WIND_NONE };
+
+// The picture handles (src) the section set on the screen since `from`: the pictures it shows are those not put below the screen.
+function shown_since(from) {
+  const at = new Map();
+  for (const call of log.slice(from)) if (call.name === 'obj_set_pos') at.set(call.args[0], call.args[2]);
+  return [...at.entries()].filter(([, y]) => y < SCREEN_H).length;
+}
+
+test('with no conditions the section takes no room and shows nothing', () => {
+  assert.equal(cond_line_sep(CLEAR, 1), SCREEN_W);
+  const from = log.length;
+  cond_line_show(CLEAR, 1);
+  assert.equal(shown_since(from), 0);
+});
+
+test('each condition takes room from the line, and the wind’s words take more than its mark alone', () => {
+  const storm = { ...CLEAR, lvl: 2, dir: 1 };
+  const fog = { ...CLEAR, fog: 1, fdir: -1 };
+  const wind = { ...CLEAR, wind: 1 };
+  assert.ok(cond_line_sep(storm, 0) < SCREEN_W);
+  assert.ok(cond_line_sep(fog, 0) < SCREEN_W);
+  assert.ok(cond_line_sep(wind, 1) < cond_line_sep(wind, 0));
+  assert.ok(cond_line_sep({ ...storm, wind: 1 }, 0) < cond_line_sep(storm, 0));
+});
+
+test('the storm shows its bolts and the way the band moves', () => {
+  let from = log.length;
+  cond_line_show({ ...CLEAR, lvl: 2, dir: 1 }, 0);
+  assert.ok(said_since(log, from).includes('▶'));
+  from = log.length;
+  cond_line_show({ ...CLEAR, lvl: 1, dir: -1 }, 0);
+  assert.ok(said_since(log, from).includes('◀'));
+});
+
+test('the fog shows its mark and its way, and the wind its mark and, with room, its words', () => {
+  let from = log.length;
+  cond_line_show({ ...CLEAR, fog: 1, fdir: 1, wind: 2 }, 1);
+  const said = said_since(log, from);
+  assert.ok(said.includes('▶'));
+  assert.ok(said.includes(WIND_WORDS[2]));
+  from = log.length;
+  cond_line_show({ ...CLEAR, wind: 2 }, 0);
+  assert.equal(said_since(log, from).includes(WIND_WORDS[2]), false, 'no room: the mark stands alone');
+});
+
+test('the peak’s three bolts turn cream and back every 400 ms while motion is on, and stay yellow when less is asked for', () => {
+  cond_line_show({ ...CLEAR, lvl: 3, dir: 1 }, 0);
+  const put = (now, motion) => {
+    const from = log.length;
+    cond_line_blink(now, motion);
+    return log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[2] < SCREEN_H).map((call) => call.args[0]);
+  };
+  const yellow = put(0, 1);
+  const cream = put(COND_BLINK_MS, 1);
+  assert.equal(yellow.length, 3);
+  assert.deepEqual(put(2 * COND_BLINK_MS, 1), yellow);
+  assert.notDeepEqual(cream, yellow);
+  assert.deepEqual(put(COND_BLINK_MS, 0), yellow);
+  cond_line_hide();
+  const from = log.length;
+  cond_line_blink(COND_BLINK_MS, 1);
+  assert.equal(log.length, from, 'with the section away nothing blinks');
+});

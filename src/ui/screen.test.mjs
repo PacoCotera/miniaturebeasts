@@ -1,0 +1,88 @@
+// The Companion's screen: the message box (its width from its longest line, its place above the bottom line or under the goal band when the
+// explorer would stand behind it), the goal band, the start map's title bar, the chip and the cover. Run: node --test src/ui/screen.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SCREEN_H, SCREEN_W, BAR_H, LINE_H } from '../data/walk.mjs';
+import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
+import { WORD_EXPEDITION } from '../data/end-words.mjs';
+import { status_new } from '../rules/status.mjs';
+import {
+  message_show, message_rect, screen_hide_message, screen_show, screen_peek, screen_chip, screen_cover, screen_root, screen_top,
+  screen_cover_words, screen_game, screen_view_changed, screen_corner_changed,
+} from './screen.mjs';
+import { type_w, type_clean } from './type.mjs';
+import { screens_fixture, said_since } from './screens-fixture.mjs';
+
+const log = screens_fixture();
+const MSG_LINE = 20;
+const MSG_EDGE = 8;
+
+function rect_now() {
+  const rect = { x: 0, y: 0, w: 0, h: 0 };
+  message_rect(rect);
+  return rect;
+}
+
+test('a message box is as wide as its longest line plus 26 and 20 px a line and 12 tall, centred', () => {
+  message_show('A short line', -1, 0);
+  const rect = rect_now();
+  assert.equal(rect.w, type_w('A short line', 0) + 26);
+  assert.equal(rect.h, MSG_LINE + 12);
+  assert.equal(rect.x, Math.round((SCREEN_W - rect.w) / 2));
+});
+
+test('it stands 8 px above the bottom line, and under the goal band when the explorer’s foot would reach it', () => {
+  message_show('Low', -1, 0);
+  const low = rect_now();
+  assert.equal(low.y, SCREEN_H - LINE_H - low.h - MSG_EDGE);
+  message_show('High', SCREEN_H, 0);
+  assert.equal(rect_now().y, BAR_H + MSG_EDGE);
+  message_show('High', SCREEN_H, 1);
+  assert.equal(rect_now().y > BAR_H + MSG_EDGE, true, 'the goal band takes the room at the top');
+});
+
+test('a long text wraps to three lines at most, and no text takes the box away', () => {
+  message_show(Array(60).fill('word').join(' '), -1, 0);
+  assert.equal(rect_now().h, 3 * MSG_LINE + 12);
+  message_show('', -1, 0);
+  assert.equal(rect_now().h, 0);
+  message_show('Back again', -1, 0);
+  screen_hide_message();
+  assert.equal(rect_now().h, 0);
+});
+
+test('the start map’s top bar is titled with the expedition, and the bar is its own again in a place', () => {
+  const st = { ...status_new(), phase: PHASE_START, exp_n: 2 };
+  let from = log.length;
+  screen_show(st, 'meadow', -1, 1);
+  assert.ok(said_since(log, from).includes(type_clean(WORD_EXPEDITION + 2)));
+  from = log.length;
+  screen_show({ ...st, phase: PHASE_PLACE }, 'meadow', -1, 1);
+  assert.equal(said_since(log, from).includes(type_clean(WORD_EXPEDITION + 2)), false);
+});
+
+test('the peek shows no message and no goal', () => {
+  screen_show({ ...status_new(), phase: PHASE_PLACE }, 'meadow', -1, 1);
+  screen_peek(status_new());
+  assert.equal(rect_now().h, 0);
+});
+
+test('the chip and the cover are put on the screen and taken off it', () => {
+  const put_y = (action) => {
+    const from = log.length;
+    action();
+    return log.slice(from).filter((call) => call.name === 'obj_set_pos').map((call) => call.args[2]);
+  };
+  assert.deepEqual(put_y(() => screen_chip(1)), [6]);
+  assert.deepEqual(put_y(() => screen_chip(0)), [SCREEN_H]);
+  assert.deepEqual(put_y(() => screen_cover(1)), [BAR_H]);
+  assert.deepEqual(put_y(() => screen_cover(0)), [SCREEN_H]);
+});
+
+test('the layers the other screens are made on are all there, and a rewritten picture is asked to be drawn again', () => {
+  assert.ok(screen_root() > 0 && screen_top() > 0 && screen_cover_words() > 0 && screen_game() > 0);
+  const from = log.length;
+  screen_view_changed();
+  screen_corner_changed();
+  assert.equal(log.slice(from).filter((call) => call.name === 'obj_invalidate').length, 2);
+});

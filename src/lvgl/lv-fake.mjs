@@ -1,6 +1,6 @@
-// A stand-in for the WebAssembly module under the binding (lv.mjs), so the screens' code runs in a unit test with no LVGL: every lv_ call is
-// recorded as { name, args } and a call that makes an object hands back the next number. A string argument is recorded as its text and a
-// colour argument as its 0xRRGGBB. Used by the screens' tests only.
+// A stand-in for the WebAssembly module under the binding (lv.mjs), so the screens' code runs in a unit test with no LVGL: every lv_ call
+// is recorded as { name, args } and a call that makes an object hands back the next number. A string argument is recorded as its text and
+// a colour argument as its 0xRRGGBB. Used by the screens' tests only.
 import { FUNCTIONS } from './gen/api.mjs';
 import { lv_bind } from './lv.mjs';
 

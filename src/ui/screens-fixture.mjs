@@ -9,7 +9,9 @@ const PARTS = 6;
 
 export const hud_pieces = Array.from({ length: PIECES }, () => ({ dsc: PICTURE, w: 8, h: 8 }));
 export const part_pictures = Array.from({ length: PARTS }, () => PICTURE);
-export const page_art = { one: part_pictures, two: part_pictures, sketch: PICTURE, day: hud_pieces, margin: part_pictures, her: hud_pieces[0] };
+export const page_art = {
+  one: part_pictures, two: part_pictures, sketch: PICTURE, day: hud_pieces, margin: part_pictures, her: hud_pieces[0], paw: hud_pieces[0],
+};
 
 // Binds the fake, builds the screen and returns the log of every lv_ call made after the build.
 export function screens_fixture() {
