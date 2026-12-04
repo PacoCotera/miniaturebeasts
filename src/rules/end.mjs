@@ -162,9 +162,8 @@ export function end_run(game, world) {
   break_end(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
-    report_set(game.report, {
-      kind: report_kind(branch, REP_WAITED), n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: -1,
-    });
+    const waited = report_kind(branch, REP_WAITED);
+    report_set(game.report, { kind: waited, n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: -1 });
     trip_met_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
