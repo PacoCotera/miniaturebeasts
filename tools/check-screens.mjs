@@ -59,7 +59,8 @@ function main() {
   for (const ask of asks) by_file[ask.path] = (by_file[ask.path] ?? 0) + 1;
   for (const ask of asks) console.log(`src/${ask.path}:${ask.line}: ${ask.name}() asked outside ${HOME}`);
   const hard = in_render_or_rules(asks);
-  console.log(`screen asks outside ${HOME}: ${asks.length} (${Object.entries(by_file).map(([path, count]) => `${path} ${count}`).join(', ') || 'none'})`);
+  const per_file = Object.entries(by_file).map(([path, count]) => `${path} ${count}`).join(', ') || 'none';
+  console.log(`screen asks outside ${HOME}: ${asks.length} (${per_file})`);
   console.log(`asks under render/ or rules/: ${hard.length}`);
   if (process.argv.includes('--write-floor')) {
     writeFileSync(FLOOR_FILE, JSON.stringify({ asks_outside_main_screen: asks.length }, null, 1) + '\n');
