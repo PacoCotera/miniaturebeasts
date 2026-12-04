@@ -67,7 +67,7 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const counts = { found: 0, total: 0 };
+const SEAL = { found: 0, total: 0, sealed: -1 };   // what end_seal counts of the reach, and the crate it made
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
 // the reach view at her bed. She wakes there at first light.
@@ -115,6 +115,30 @@ function report_kind(branch, plain) {
   return plain === REP_WAITED ? REP_BREAK_WAITED : REP_BREAK;
 }
 
+// What the hold came to at the end: the report's kind, and in SEAL.sealed the crate's number (-1 for none). An empty hold seals none (after
+// a break it is empty: the card is the break's); a full Bay keeps the finds in the hold; else, a night that passed with nothing explored
+// too, the hold goes into the next place of the Bay as one crate, as the reference's end does.
+function end_seal(game, world, branch, expedition_count, trip) {
+  SEAL.sealed = -1;
+  if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
+  if (game.bay.n >= BAY) {
+    leave_sleeper(game, world);
+    return REP_KEPT;
+  }
+  reach_counts(game, world, SEAL);
+  sleeper_home(game);
+  SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, expedition_count, trip, SEAL.found, SEAL.total);
+  hold_clear(game.hold);
+  return REP_SEALED;
+}
+
+// The weather at the end: the cells the storm marked wait in the day for the night's turn, ahead of the next expedition's (not at a night's
+// end), and the next band is laid from where he ended (S.ui.lastPos); a night's end that follows a camp keeps that camp's cell.
+function end_weather(game, branch, trip) {
+  if (branch !== END_NIGHT) weather_keep(game.weather);
+  if (branch !== END_NIGHT || trip === 0) weather_set_anchor(game.weather, game.cell);
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
 // empty hold seals none; a full Bay keeps the finds in the hold; else the hold goes into the next place of the Bay as one crate. A Loika's
 // pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
@@ -127,10 +151,7 @@ export function end_run(game, world) {
   trip_camp(game.trip);
   const places = end_places(game);
   const branch = end_branch(game);
-  // the cells the storm marked wait in the day for the night's turn, ahead of the next expedition's
-  if (branch !== END_NIGHT) weather_keep(game.weather);
-  // the next band is laid from where he ended (S.ui.lastPos); a night's end that follows a camp keeps that camp's cell
-  if (branch !== END_NIGHT || trip === 0) weather_set_anchor(game.weather, game.cell);
+  end_weather(game, branch, trip);
   const days = game.days + 1;
   const tier = walk_tier(game, world);
   game_set_phase(game, PHASE_SEALED);
@@ -145,21 +166,9 @@ export function end_run(game, world) {
   game_count_exp(game);
   game_last_in_take(game);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
   if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
-  let kind = REP_EMPTY;
-  let sealed = -1;
-  if (end_hold_empty(game.hold)) kind = report_kind(branch, REP_EMPTY);   // after a break the hold is empty: the card is the break's
-  else if (game.bay.n >= BAY) {
-    kind = REP_KEPT;
-    leave_sleeper(game, world);
-  } else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
-    reach_counts(game, world, counts);
-    sleeper_home(game);
-    sealed = bay_seal(game.bay, game.hold, game.trip, expedition_count, trip, counts.found, counts.total);
-    hold_clear(game.hold);
-    kind = REP_SEALED;
-  }
+  const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_met_clear(game.trip);
-  report_set(game.report, kind, expedition_count, days, places, tier, 0, game.moments, sealed);
-  game_emit(game, EV_ENDED, branch, sealed);
+  report_set(game.report, kind, expedition_count, days, places, tier, 0, game.moments, SEAL.sealed);
+  game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }

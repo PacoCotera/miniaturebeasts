@@ -102,15 +102,21 @@ export function status_clock(out, game) {
   out.exp_n = game.exp_n;
 }
 
-export function status_fill(out, game, lv, world = null) {
-  out.dark = game.strike.dark;
+// The check button: its label and the number the label says. Returns the creature the label is about (read at once: the lines after ask the
+// label again for other things), or -1.
+function check_fill(out, game, lv, world) {
   out.check = finds_action(game, lv, world);
-  const creature = check_label_slot();   // read at once: the lines below ask the label again for other things
+  const creature = check_label_slot();
   out.check_a = idle_way(out.check);
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
     front_find(game, lv, faced);
     out.check_a = marks_check_a(game, lv, faced.slot);
   }
+  return creature;
+}
+
+// The bar of what lies out of sight to the left, and the way to the nearest.
+function left_bar_fill(out, game, lv) {
   out.front = finds_front(game, lv);
   left_fill(game, lv, scan);
   out.left = scan.bar_n;
@@ -118,6 +124,11 @@ export function status_fill(out, game, lv, world = null) {
   out.near = scan.near_kind;
   out.lcount.set(scan.count);
   out.lway.set(scan.way);
+}
+
+// The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the print
+// it reads; -1 for none.
+function check_mark_fill(out, game, lv, creature) {
   out.mark_x = -1;
   out.mark_y = -1;
   if (check_marks_front(out.check) === 1) {
@@ -135,6 +146,13 @@ export function status_fill(out, game, lv, world = null) {
     out.mark_x = at % TILE_KEY;
     out.mark_y = (at / TILE_KEY) | 0;
   }
+}
+
+export function status_fill(out, game, lv, world = null) {
+  out.dark = game.strike.dark;
+  const creature = check_fill(out, game, lv, world);
+  left_bar_fill(out, game, lv);
+  check_mark_fill(out, game, lv, creature);
   out.walked = game_here(game).walked;
   out.carry = game.carry;
   out.names = game.night.name_no;
