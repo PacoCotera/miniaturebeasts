@@ -371,7 +371,7 @@ test('the check button on the sealed screen is "Next expedition": the start map 
   assert.equal(g.phase, PHASE_MAP);
 });
 
-test('the map keeps what the walk shows it: the trodden line from the way in, the tracks read on coming in and on leaving, and a set-out starts the line over', () => {
+test('the map keeps what the walk shows it: the trodden line, tracks read on coming in and leaving, a set-out clears the line', () => {
   const w = world_made([[5, place(8, 8)], [6, place(8, 8)]]);
   const g = game_new();
   g.roster.n = 3;

@@ -1,7 +1,7 @@
-// The fruit he has seen in the place he stands in and not taken, for the map's fruit mark (state/map-known.mjs known_fruit): the bushes that
-// still bear on a tile he has lifted the veil from, and the fruit lying on a lifted tile. A count, not a tile: the map has no tile for a
-// place's bushes (docs/map.md 'The save'). Written once after each press that ends in a place (rules/expedition.mjs expedition_press); a
-// place he is not in keeps the count he left it with. Writes only through state/ (game_fruit_known_put).
+// The fruit he has seen in the place he stands in and not taken, for the map's card (state/map-known.mjs known_fruit): the bushes
+// that still bear on a tile he has lifted the veil from, and the fruit lying on a lifted tile. A count, not a tile: the map has no tile
+// for a place's bushes (docs/map.md 'The save'). Written once after each press that ends in a place (rules/expedition.mjs
+// expedition_press); a place he is not in keeps the count he left it with. Writes only through state/ (game_fruit_known_put).
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { game_here, game_fruit_known_put } from '../state/game.mjs';
 import { seen_is_seen } from './seen.mjs';

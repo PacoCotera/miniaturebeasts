@@ -4,6 +4,7 @@
 // Tiles are named by their place in the whole land: x across, y down.
 import { SP_N } from '../data/species.mjs';
 import { dock_known_has } from './dock.mjs';
+import { weather_in_bank } from './weather.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;
@@ -77,11 +78,12 @@ export function known_sighting_kind(game, id) {
 }
 
 // Are the tracks the Probe read in the place at `cell` shown on the map: the reading is of this turn or the one before, one of its kinds
-// is not yet known to the Station, and the place is not explored (the reference's :5117 and :5126 to :5128; the fog bank's hiding is not
-// asked here: the weather's record gives no bank to ask).
+// is not yet known to the Station, the place is not explored and the cell is not inside the fog bank (the reference's :5117 and :5126 to
+// :5128; the weather's record gives the bank, state/weather.mjs weather_in_bank).
 export function known_tracks_shown(game, cell) {
   const place = game.place[cell];
   if (place.tracks === 0 || game.days - place.tracks_turn > 1 || place.walked === 1) return 0;
+  if (weather_in_bank(game.weather, game.acts, cell) !== 0) return 0;
   for (let sp = 0; sp < SP_N; sp++) {
     if (((place.tracks >>> sp) & 1) === 1 && dock_known_has(game.dock, sp) === 0) return 1;
   }

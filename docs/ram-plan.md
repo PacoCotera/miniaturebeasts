@@ -65,7 +65,7 @@ Measured by `tools/budget.mjs` at `f9c6d46` (it prints the memory each row is pl
 | The slide's two pictures and look around's two | 957,600 | PSRAM |
 | Look around's veil over nine places, and its far mask | 532,224 | PSRAM |
 | The veil of the place in play | 137,280 | PSRAM |
-| Every place's facts: 321 records of 1,276 bytes (the creature part, 16 creatures of 42 bytes each: 672; species-2, `tools/budget.mjs`) | 409,596 | PSRAM |
+| Every place's facts: 321 records of 1,820 bytes (`tools/budget.mjs`: the creature part, 16 creatures of 42 bytes each: 672; and what the map keeps of the place, rewrite-map-3b: its trodden line is 128 of the bytes, its tracks, their turn, its seen day and its fruit count a few more. A Loika's last sighting tile, `seen_tile`, 640 bytes in the record, is in the game record, which is internal) | 584,220 | PSRAM |
 | Three more levels (the page keeps every one it fetched) | 57,687 | PSRAM |
 | The creatures' walking-distance fields, 40 at most | 53,760 | PSRAM |
 | The sites' square of distances (`rules/sites.mjs`) | 25,600 | PSRAM |

@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
 import { her_seen_put, her_seen_clear } from './her.mjs';
 import { dock_known_add } from './dock.mjs';
+import { weather_bank_set, weather_in_bank } from './weather.mjs';
 import {
-  known_sighting_tile, known_sighting_today, known_sighting_kind, known_tracks_shown, known_fruit, known_trodden, known_place_seen, known_place_today,
-  known_place_trodden,
+  known_sighting_tile, known_sighting_today, known_sighting_kind, known_tracks_shown, known_fruit, known_trodden, known_place_seen,
+  known_place_today, known_place_trodden,
 } from './map-known.mjs';
 
 test('a sighting has its tile, and is of today only on the turn it was made', () => {
@@ -50,6 +51,16 @@ test('tracks are shown while the reading is this turn\'s or the last, a kind is 
   g.place[5].walked = 1;
   assert.equal(known_tracks_shown(g, 5), 0, 'an explored place');
   assert.equal(known_tracks_shown(g, 6), 0, 'no reading');
+});
+
+test('tracks in a cell inside the fog bank are not shown, and are again once the bank is not there', () => {
+  const g = game_new();
+  g.days = 3;
+  game_tracks_put(g, 100, 0b1, 3);
+  assert.equal(known_tracks_shown(g, 100), 1);
+  weather_bank_set(g.weather, { x: 4.5, y: 6.5, dx: 0, dy: 0, at: 0 });   // cell 100 is column 4, row 6 of the map
+  assert.equal(weather_in_bank(g.weather, g.acts, 100), 1, 'the bank is on that cell');
+  assert.equal(known_tracks_shown(g, 100), 0);
 });
 
 test('fruit known and a tile trodden answer from the place', () => {

@@ -1,4 +1,5 @@
-// Unit tests of the fruit he has seen and not taken (rules/fruit-known.mjs) on a small made-up place. Run: node --test src/rules/fruit-known.test.mjs
+// Unit tests of the fruit he has seen and not taken (rules/fruit-known.mjs) on a small made-up place.
+// Run: node --test src/rules/fruit-known.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fruit_known_update } from './fruit-known.mjs';

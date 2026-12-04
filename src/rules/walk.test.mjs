@@ -143,7 +143,7 @@ test('a refusal by water says water; an open step clears the message', () => {
   assert.equal(g.msg_kind, MSG_NONE);
 });
 
-test('each step he takes, and coming into the place, leave the tile he stands on trodden; a refused step leaves none', () => {
+test('each step he takes, and coming into the place, tread the tile he stands on; a refused step treads none', () => {
   const lv = level_small();
   const g = game_new();
   game_set_pos(g, 1, 0);

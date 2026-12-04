@@ -571,6 +571,19 @@ Built by `rewrite-species-2` on the design of `runs/rewrite-architect-13/final.m
 7. **`fx_frame` draws the reach view again by a key**: the pawn's x as the bump has it (`bump_turned`), which changes at each 40 ms step and when the bump ends and never otherwise; nothing is made or drawn with less motion asked for.
 8. **Not added: a check.** The square, the ring, the Map row and the bump are each held by unit tests (`render/mapreach.test.mjs`, `ui/menu-rows.test.mjs`, `main-fx.test.mjs`, `rules/map.test.mjs`) and by the played test `parity/play-map-3w-2.mjs`; no repeated slip of a kind a check could stop was found.
 
+## Map step 3b: what calls the map's writers, tracks and the earlier sightings (2026-12-04, rewrite-map-3b)
+
+The save's fields (format 22) were built by rewrite-domain-state-store-1; this job built what writes and reads them.
+
+1. **`tracks_show` is the one place the rules show a cell:** `game_map_reveal` and the reading of the cell's tracks together (`rules/tracks.mjs`), where the reference's `revealCell` calls `seenReveal` and `recordSigns`. Every rule that showed a cell (the map step, a refused step, a strike's cell, a flash, a Call's next door) goes through it.
+2. **The reading comes from the realm's list of creatures** (`state/roster.mjs`), three or more in a cell and none in its cave, the kinds as bits of a kind number. A game whose seed has no roam file has no list and reads no tracks. The reading is also made on coming into a place and on leaving it across its edge (the reference's callers at `:2441` and `:2787`); the reference's other three callers have no counterpart (no place leads back to the reach view, one region, the deep is not built).
+3. **No sign book:** the reference keeps beats, charge, the deep read and pods in a sign and shows at most 40 % of the cells with one. The rewrite shows tracks alone, in the place's mark row, with no cap. The fog bank hides them, as the reference's `hide`.
+4. **The fruit count is made in `expedition_press`,** after the screen's rule, for the place he stands in only (the one call every press goes through, the page's and the replays'). It reads bushes and fruit through `seen_is_seen`, so a tile under the veil is not counted.
+5. **The trodden line is written in `walk_arrive`,** which a step and a coming-in both call, and cleared in the set-out beside the places entered.
+6. **A Loika seen on an earlier day is a mark whose picture is her kind's mini** (`MAPPIECE_KIND_MINI`, a code that names no piece of the mark pack): the kind comes from the realm's list (`known_sighting_kind`), the picture from the creature pack, the colours through the set's `fade` table. It is drawn only where the page has loaded the creature art.
+7. **The fruit mark is not built:** `reuse_fruit_20` has three colours the walk palette lacks, and the palette has no free number. A palette entry for the map's pack, or a repaint in the game's colours, is the pixel desk's and the lead's to rule; `known_fruit` is read by the card.
+8. **A check for the 114 listed saves:** `tools/map-saves-test.mjs` counts sightings, signs and trails in the lists of `.scratch` and checks the record against the old saves; it is skipped where the lists are not (they are not in the repository), so it is not in `check-all`.
+
 ## The seed's realm, manifest, roam and stones as packs (2026-12-04, rewrite-seed-bin-1 and rewrite-seed-bin-2)
 
 1. **The game reads the four files as packs, and the tables are the record.** `realm_load`, `roam_load`, `stones_load` and `manifest_load` open the pack (`pack_open_n`, one code for a file that is not whole), take each table by number, check its length against `data/`, and hand it over as a view of the file's bytes. No loop, `push` or `Uint8Array.from` builds a list. Why: the device cannot parse JSON, and the tables laid out by the writer (`land/seed-pack.mjs`) are what the rules already read.

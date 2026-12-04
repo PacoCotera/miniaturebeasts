@@ -22,7 +22,8 @@ const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each si
 // What a draw is made from. `creature` is the walk art's creature rows and minis, `fade` the set's soft-edge table: null where the page has
 // not loaded them.
 const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null };
-const spot = { x: 0, y: 0, mini: 0 };   // where the mark being asked about stands: a tile of its place, or a side; the mini a kind's mark draws
+// Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
+const spot = { x: 0, y: 0, mini: 0 };
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
@@ -134,8 +135,8 @@ function mark_middle(row, left, top, out) {
 
 const middle = { x: 0, y: 0 };
 
-// A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what the
-// map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read when it is faded: runs/rewrite-map-layers-1).
+// A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what
+// the map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read: runs/rewrite-map-layers-1).
 function mini_blit(x, y) {
   const pixels = scene.creature.minis[spot.mini];
   for (let j = Math.max(0, -y); j < Math.min(CREATURE_MINI_SIZE, VIEW_H - y); j++) {
@@ -176,6 +177,21 @@ function row_shown(row, show) {
   return at_size && (row.group === 0 || (row.group & show.layers) !== 0) ? 1 : 0;
 }
 
+// What the draw reads, taken from the page's files and the game. The creature art is the earlier sightings' minis: a page that has not
+// loaded it, or the set's fade table, draws none of them.
+function scene_take(view, loaded, game, win, size) {
+  scene.view = view;
+  scene.art = loaded.mapart;
+  scene.game = game;
+  scene.map = loaded.map;
+  scene.sides = game.world === null ? null : game.world.stones.sides;
+  scene.win = win;
+  scene.size = size;
+  const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
+  scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
+  scene.fade = minis_loaded ? loaded.set.fade : null;
+}
+
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
@@ -183,16 +199,7 @@ function row_shown(row, show) {
 // names, in the table's order. layers: the bits of the layer groups on (data/map.mjs MAP_SHOW); a row of group 0 is always drawn, any
 // other only when its group's bit is on. loaded: the page's files (the map file, the map art); game: the game in play.
 export function mapmarks_draw(view, loaded, game, win, show) {
-  scene.view = view;
-  scene.art = loaded.mapart;
-  scene.game = game;
-  scene.map = loaded.map;
-  scene.sides = game.world === null ? null : game.world.stones.sides;
-  scene.win = win;
-  scene.size = show.size;
-  const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
-  scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
-  scene.fade = minis_loaded ? loaded.set.fade : null;
+  scene_take(view, loaded, game, win, show.size);
   row_used.fill(0);
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;

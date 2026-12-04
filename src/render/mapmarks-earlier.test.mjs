@@ -1,6 +1,6 @@
-// Tests of the Loika last seen on an earlier day (render/mapmarks.mjs): her kind's 12 px mini on her tile through the set's fade table at the
-// reach and the close size, never at the whole land; one seen today is the signed piece instead; a kind with no mini, or a page that has not
-// the creature art, draws nothing. Run: node --test src/render/mapmarks-earlier.test.mjs
+// Tests of the Loika last seen on an earlier day (render/mapmarks.mjs): her kind's 12 px mini on her tile through the set's fade table
+// at the reach and the close size, never at the whole land; one seen today is the signed piece instead; a kind with no mini, or a page
+// that has not the creature art, draws nothing. Run: node --test src/render/mapmarks-earlier.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, fade } from './map-fixture.test.mjs';
