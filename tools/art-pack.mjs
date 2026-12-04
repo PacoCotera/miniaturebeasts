@@ -11,7 +11,7 @@ import {
 } from '../src/data/pack-file.mjs';
 import { MAPPIECE_NAME } from '../src/data/map.mjs';
 import { PIECE_NAME } from '../src/data/probe-tiles.mjs';
-import { LIGHT_TABLE_NAMES, DAYSTRIP_ENTRY_STRIP } from '../src/data/day.mjs';
+import { LIGHT_TABLE_NAMES } from '../src/data/day.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
@@ -132,17 +132,6 @@ function light_entries() {
   return [...LIGHT_TABLE_NAMES.map((name) => table(art[name])), table(bytes('veil-cover.bin'))];
 }
 
-function daystrip_entries() {
-  const art = json('day-strip.json');
-  const out = [];
-  for (const picture of [art.frame, art.overlay, ...art.strips]) {
-    const own = picture.colours.map((colour, i) => (i === 0 ? 0 : (OPAQUE | colour) >>> 0));   // colour 0 is clear: its four bytes are 0
-    out.push(pic(picture.w, picture.h, picture.px), table(own, 4));
-  }
-  if (out.length !== DAYSTRIP_ENTRY_STRIP + 2 * art.strips.length) throw new Error('day strip: the strips are not where data/day.mjs says');
-  return out;
-}
-
 // A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0. A card is opaque and has
 // no more colours than the table has places.
 function card_table(colours) {
@@ -196,7 +185,7 @@ const FAMILIES = [
     [PACK_LOOK, () => manifest_entries('look', walk_palette())],
   [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
   [PACK_HOLD, () => manifest_entries('hold', page_palette())],
-  [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries],
+  [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, () => manifest_entries('daystrip')],
   [PACK_FACES, () => manifest_entries('faces')], [PACK_CARDS, () => manifest_entries('cards', undefined, card_table)],
   [PACK_PROBE, probe_entries],
 ];

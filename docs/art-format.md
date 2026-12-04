@@ -33,7 +33,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file i
 | none: `assets/pieces/` (27 pictures and `shadow-blend.json`) | 28 files | none: `tools/art-pack.mjs` makes the pack from the manifest | `store/piecesart.mjs` | 23 pictures, four blend tables | 23 | 44,830 | 11,234 |
 | `light.json` | 7,759 | `parity/bake-light.mjs` | `store/light.mjs` | eight tables of 256 | tables | 2,051 | |
 | `veil-cover.bin` | 73,728 | `tools/bake-veil-cover.mjs` | `render/veil.mjs` | bytes, as they are | a table | binary already | |
-| `day-strip.json` | 331,872 | `parity/bake-daystrip.mjs` | `store/daystrip.mjs` | 20 pictures of 4 bytes a pixel | 20 | 165,320 | 21,912 |
+| none: `assets/daystrip/` (the six day pictures and the 20 pictures of the strip: the frame, the overlay, 18 strips) | 26 files | none: `tools/art-pack.mjs` makes the pack from the manifest (the strips' rows name in `from` the day pictures they hold; colour 0 is clear) | `store/daystrip.mjs` | 20 pictures of 4 bytes a pixel | 20 | 165,320 | 21,912 |
 | none: `assets/faces/` (the Log's sketch) and the six day faces of `assets/daystrip/` (7 pictures) | 7 files | none: `tools/art-pack.mjs` makes the pack from the manifest (each day face at 1x and at 2x, `scale` 2) | `store/faceart.mjs` | 13 pictures of 4 bytes a pixel | 13 | 14,472 | 5,754 |
 | none: `assets/cards/` (3 pictures of 450 x 600) | 3 files | none: `tools/art-pack.mjs` makes the pack from the manifest, the colour list in the order the colours first show | `store/cardart.mjs` | a colour table and the pixels of each card | 3 | binary already | 66,556 for the dusk card |
 | `probe-art.json` | 153,887 | `parity/bake-probe-art.py` | `store/probeart.mjs` | 48 pictures of 4 bytes a pixel | 48 | 73,988 | 27,086 |
