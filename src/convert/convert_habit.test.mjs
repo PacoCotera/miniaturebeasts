@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
-import { SLOT_N, TILE_KEY } from '../data/creatures.mjs';
+import { SLOT_N, TILE_KEY, NO_VISITOR } from '../data/creatures.mjs';
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT,
-  RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT,
+  RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF, CW_CAME,
 } from '../data/habit.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
@@ -101,4 +101,27 @@ test('her bolt is carried until her first action: a bolt the save\'s clock has e
     ]);
   });
   assert.deepEqual(Array.from(r.record.lc_gone.slice(0, 6)), [1, 1, 1, 1, 1, 0]);   // an ended bolt stays hers until her first action ends it
+});
+
+test('the keys cw: and cwc: of day.hab are the day\'s calm window: how it went and that the drawn one came; others stay dropped', () => {
+  const r = converted((old) => {
+    old.day.hab = {
+      'cw:8': 'drawn', 'cwc:8': 1, 'cw:9': 'busy', 'cw:10': 'none', 'cw:11': 'off', 'cw:12': 'later', 'cw:999': 'drawn', 'calm-logged:8': 1,
+    };
+  });
+  assert.deepEqual([8, 9, 10, 11, 12].map((id) => r.record.night_calm_win[id]), [CW_DRAWN | CW_CAME, CW_BUSY, CW_ALONE, CW_OFF, 0]);
+  assert.equal(row(r, 'day.hab').count, 3);
+});
+
+test('a creature\'s visitor is carried, and the reference\'s 0 is none', () => {
+  const r = converted((old) => {
+    cr(old, [
+      { id: 8, sp: 0, x: 3, y: 4, st: 'idle', visitor: 1000565 },
+      { id: 9, sp: 0, x: 5, y: 5, st: 'idle', visitor: 0 },
+      { id: 10, sp: 2, x: 6, y: 5, st: 'idle', visit: { id: 8, until: 300 } },
+    ]);
+  });
+  assert.deepEqual([0, 1, 2].map((t) => r.record.lc_visitor[t]), [1000565, NO_VISITOR, NO_VISITOR]);
+  assert.deepEqual([r.record.lc_visit_id[2], r.record.lc_visit_until[2]], [8, 300]);
+  assert.equal(r.dropped.every((d) => d.listed === 1), true, 'nothing is dropped without a row');
 });

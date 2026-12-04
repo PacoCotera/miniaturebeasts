@@ -8,7 +8,7 @@ import { stones_act } from './stones.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { day_night_close } from './day.mjs';
-import { night_sleep_clear, night_shake_clear, night_noted_clear, night_read_clear } from '../state/night.mjs';
+import { night_sleep_clear, night_shake_clear, night_noted_clear, night_read_clear, night_calm_clear } from '../state/night.mjs';
 import { dark_check } from './dark.mjs';
 import { strike_land_place, strike_draw_place, strike_roll } from './strike.mjs';
 
@@ -42,6 +42,7 @@ export function act_turn(game, lv, places, step, mark) {
     night_shake_clear(game.night);
     night_noted_clear(game.night);
     night_read_clear(game.night);
+    night_calm_clear(game.night);
   }
   // patchTick :3389: after the creatures, the partner and the habits, a warm stone near him has its ring seen this turn
   stones_act(game, lv);

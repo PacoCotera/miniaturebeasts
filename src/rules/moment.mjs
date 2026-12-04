@@ -11,7 +11,7 @@ import {
 import { MAT_D } from '../data/hold.mjs';
 import { SP_MOMENT, SP_SETTLE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
 import { game_here, game_count_moment } from '../state/game.mjs';
-import { moment_mark, moment_count_shed } from '../state/moment.mjs';
+import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
 import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { roster_index, roster_shed } from '../state/roster.mjs';
 import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
@@ -21,7 +21,7 @@ import { hold_mat_add } from './hold.mjs';
 
 // The creature has eaten or settled this expedition.
 function bonded(game, id) {
-  return (game.moment.acts[id] & (MOMENT_ACT_EAT | MOMENT_ACT_SETTLE)) !== 0;
+  return (moment_acts_of(game.moment, id) & (MOMENT_ACT_EAT | MOMENT_ACT_SETTLE)) !== 0;
 }
 
 // It is ready to shed: made ready, or it has eaten or settled and its own seeded roll for the expedition says so.
@@ -36,7 +36,7 @@ function shed_ready(game, level, i) {
 // settle pays MOMENT_DATA of Data while the hold has room; an eaten fruit pays none.
 export function moment_award(game, i, act) {
   const id = game_here(game).cr_id[i];
-  if ((game.moment.acts[id] & act) !== 0) return;
+  if ((moment_acts_of(game.moment, id) & act) !== 0) return;
   moment_mark(game.moment, id, act);
   game_count_moment(game);
   if (act === MOMENT_ACT_SETTLE) hold_mat_add(game, MAT_D, MOMENT_DATA);

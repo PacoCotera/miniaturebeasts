@@ -15,7 +15,8 @@ export function creature_spec_new() {
   return {
     id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0,
     hab: 0, hab_n: 0, hab_tell: 0, hab_notes: 0, ease: 0, quiet: 0, crowd: 0, gone_key: -1, gone_rest: 0,
-    bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, edge_in: 0,
+    bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, visitor: NO_VISITOR,
+    edge_in: 0,
   };
 }
 
@@ -29,7 +30,7 @@ export function creature_new() {
     cr_taken: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many creatures the place holds.
     // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
-    // visitor): the tables by realm id (data/night.mjs ID_MAX) do not hold it.
+    // visitor): the Loikas' tables by id (data/night.mjs ID_MAX) do not hold it; what it did is state/moment.mjs's own place.
     cr_id: new Int32Array(CR_MAX),
     cr_sp: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. Its kind (data/species.mjs).
     cr_x: new Uint8Array(CR_MAX),        // writer: game_cr_add, game_cr_move
@@ -92,6 +93,9 @@ function others_new() {
     cr_curl: new Int8Array(CR_MAX),    // writer: game_cr_curl
     cr_calm: new Uint8Array(CR_MAX),   // writer: game_cr_calm. Quiet actions it has settled for (not saved).
     cr_warm: new Uint8Array(CR_MAX),   // writer: game_cr_warm. Quiet actions it has stood by a warm stone (not saved).
+    // writer: game_cr_visit. The creature drawn to her haunt for the calm window (a Loika's side), NO_VISITOR when none: the id of the one
+    // whose cr_visit_id is hers. It stays after the visitor's walk ends, until her window is over.
+    cr_visitor: new Int32Array(CR_MAX).fill(NO_VISITOR),
     cr_visit_id: new Int32Array(CR_MAX).fill(NO_VISITOR),
     cr_visit_until: new Int16Array(CR_MAX),
     cr_edge_in: new Uint8Array(CR_MAX),
@@ -109,6 +113,7 @@ function others_set(place, i, creature) {
   place.cr_curl[i] = 0;
   place.cr_calm[i] = 0;
   place.cr_warm[i] = 0;
+  place.cr_visitor[i] = creature.visitor;
   place.cr_visit_id[i] = creature.visit_id;
   place.cr_visit_until[i] = creature.visit_until;
   place.cr_edge_in[i] = creature.edge_in;
@@ -159,6 +164,7 @@ function others_copy(place, to, from) {
   place.cr_curl[to] = place.cr_curl[from];
   place.cr_calm[to] = place.cr_calm[from];
   place.cr_warm[to] = place.cr_warm[from];
+  place.cr_visitor[to] = place.cr_visitor[from];
   place.cr_visit_id[to] = place.cr_visit_id[from];
   place.cr_visit_until[to] = place.cr_visit_until[from];
   place.cr_edge_in[to] = place.cr_edge_in[from];
@@ -208,6 +214,7 @@ function others_read(place, i, rec, creature) {
   place.cr_curl[i] = 0;
   place.cr_calm[i] = 0;
   place.cr_warm[i] = 0;
+  place.cr_visitor[i] = rec.pl_cr_visitor[creature + i];
   place.cr_visit_id[i] = rec.pl_cr_visit_id[creature + i];
   place.cr_visit_until[i] = rec.pl_cr_visit_until[creature + i];
   place.cr_edge_in[i] = rec.pl_cr_edge_in[creature + i];
@@ -254,6 +261,7 @@ function others_write(place, i, rec, creature) {
   rec.pl_cr_fl[creature + i] = place.cr_fl[i];
   rec.pl_cr_fid[creature + i] = place.cr_fid[i];
   rec.pl_cr_wet[creature + i] = place.cr_wet[i];
+  rec.pl_cr_visitor[creature + i] = place.cr_visitor[i];
   rec.pl_cr_visit_id[creature + i] = place.cr_visit_id[i];
   rec.pl_cr_visit_until[creature + i] = place.cr_visit_until[i];
   rec.pl_cr_edge_in[creature + i] = place.cr_edge_in[i];

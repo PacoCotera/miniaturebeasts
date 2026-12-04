@@ -27,12 +27,13 @@ import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { stir_step } from './stir.mjs';
+import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
-import { night_woke_take, night_eat_tick } from '../state/night.mjs';
+import { night_woke_take, night_eat_tick, night_fed_of } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -194,7 +195,7 @@ function creature_action_taken(game, lv, i, rt, turned) {
 function creature_hears(game, level, i, rt, step) {
   const place = game_here(game);
   if (place.cr_hide[i] !== 0) return;
-  const heard = ease_step(game, i, step, habit_asleep(game, i, rt, step.turned), game.night.fed[place.cr_id[i]]);
+  const heard = ease_step(game, i, step, habit_asleep(game, i, rt, step.turned), night_fed_of(game.night, place.cr_id[i]));
   notice_heard(game, i, heard);
   if (heard === EASE_EV_GONE) game_cr_go(game, i, GO_BOLT, bolt_spot(game, level, i, step.turned));
 }
@@ -284,5 +285,6 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   step.turned = turned;
   ease_env_fill(game, lv, ease_part(game, turned));
   notice_world(game, lv, step, WORLD);
+  calm_world(game, lv);
   for (let i = 0; i < pl.cr_n; i++) creature_turn(game, lv, i, rt, step);
 }

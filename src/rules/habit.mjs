@@ -19,7 +19,7 @@ import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
 import { game_here, game_note_add } from '../state/game.mjs';
-import { night_sleep_set, night_shake_set, night_rec, day_part, night_is_named } from '../state/night.mjs';
+import { night_sleep_set, night_sleep_of, night_shake_set, night_rec, day_part, night_is_named } from '../state/night.mjs';
 import { weather_off, weather_rain_ends_in } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
@@ -40,7 +40,7 @@ export function habit_ease(game, i) {
 // (played, lost or missed), no habit playing, not gone, her ease 1 at most. A sleeper's first heard step only stirs her.
 export function habit_asleep(game, i, rt, turned) {
   const pl = game_here(game);
-  if (sleep_part(game, turned) === 0 || pl.cr_hide[i] !== 0 || game.night.sleep[pl.cr_id[i]] === 0) return 0;
+  if (sleep_part(game, turned) === 0 || pl.cr_hide[i] !== 0 || night_sleep_of(game.night, pl.cr_id[i]) === 0) return 0;
   if (pl.cr_hab[i] !== HAB_NONE || pl.cr_gone[i] !== 0 || pl.cr_ease[i] > 1) return 0;
   return habit_at_bed(game, i, rt);
 }
@@ -104,10 +104,10 @@ function shake_start_count(game, i) {
 export function habit_due(game, lv, i, rt, turned) {
   if (lv.ground === GROUND_CAVE) return HAB_NONE;
   if (shake_due(game, i) === 1) return HAB_SHAKE;
-  // Calm (a wary one has come near her) is not built: it needs the other creatures' visitors and their states (c.visitor), which the
-  // rewrite does not keep; its row of HAB_BUILT is 0.
+  // Calm (a wary one has come near her; the visitor is rules/calm.mjs's) is not played: its tell and beats with the visitor near are not
+  // built; its row of HAB_BUILT is 0.
   const id = game_here(game).cr_id[i];
-  if (game.night.sleep[id] !== 0 || !sleep_part(game, turned)) return HAB_NONE;
+  if (night_sleep_of(game.night, id) !== 0 || !sleep_part(game, turned)) return HAB_NONE;
   return habit_at_bed(game, i, rt) === 1 ? HAB_SLEEP : HAB_NONE;
 }
 

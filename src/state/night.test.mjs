@@ -3,8 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_light_spend } from './game.mjs';
 import { weather_bank_set } from './weather.mjs';
-import { sight_d2, sight_call_reach, night_is_named, night_met_add } from './night.mjs';
-import { SIGHT_NIGHT_SQ, ID_MAX } from '../data/night.mjs';
+import {
+  sight_d2, sight_call_reach, night_is_named, night_met_add, night_fed_add, night_fed_of, night_sleep_set, night_sleep_of, night_calm_of,
+  night_calm_set, night_calm_came, night_calm_clear,
+} from './night.mjs';
+import { DAY_LOST, DAY_NONE, CW_NONE, CW_BUSY, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
+import { SIGHT_NIGHT_SQ, ID_MAX, VISITOR_ID_BASE } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { PART_FROM, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
 import { CALL_R } from '../data/walk.mjs';
@@ -60,4 +64,27 @@ test('a creature is named once met; an id past the Loikas\' table is never named
   assert.equal(night_is_named(g.night, 5), 1);
   assert.equal(night_is_named(g.night, ID_MAX), 0);
   assert.equal(night_is_named(g.night, 518), 0);
+});
+
+test('the fed and sleep records of an id past the Loikas\' table, a visitor\'s included, say none and never read past it', () => {
+  const g = game_new();
+  night_fed_add(g.night, 5);
+  night_sleep_set(g.night, 5, DAY_LOST);
+  assert.deepEqual([night_fed_of(g.night, 5), night_sleep_of(g.night, 5)], [1, DAY_LOST]);
+  for (const id of [ID_MAX, 518, VISITOR_ID_BASE + 5]) {
+    assert.deepEqual([night_fed_of(g.night, id), night_sleep_of(g.night, id)], [0, DAY_NONE], 'id ' + id);
+  }
+});
+
+test('the day\'s calm window: how it went and whether the drawn one came are kept apart, and a new day clears both', () => {
+  const g = game_new();
+  assert.equal(night_calm_of(g.night, 8), CW_NONE);
+  night_calm_came(g.night, 8);
+  night_calm_set(g.night, 8, CW_BUSY);
+  assert.equal(night_calm_of(g.night, 8), CW_BUSY);
+  assert.equal(g.night.calm_win[8], CW_BUSY | CW_CAME);
+  night_calm_set(g.night, 8, CW_DRAWN);
+  assert.equal(g.night.calm_win[8], CW_DRAWN | CW_CAME);
+  night_calm_clear(g.night);
+  assert.equal(g.night.calm_win[8], 0);
 });

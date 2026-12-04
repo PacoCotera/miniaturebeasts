@@ -14,6 +14,7 @@ function token_fill(rec, entry) {
   TOKEN.fl = rec.lc_fl[entry];
   TOKEN.fid = rec.lc_fid[entry];
   TOKEN.wet = rec.lc_wet[entry];
+  TOKEN.visitor = rec.lc_visitor[entry];
   TOKEN.visit_id = rec.lc_visit_id[entry];
   TOKEN.visit_until = rec.lc_visit_until[entry];
   TOKEN.edge_in = rec.lc_edge_in[entry];

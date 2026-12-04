@@ -8,6 +8,7 @@ import { DIET_UNKNOWN, HINT_NONE } from '../data/diet.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
+import { night_fed_of } from '../state/night.mjs';
 import { level_walks } from '../state/level.mjs';
 import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep } from './habit.mjs';
@@ -38,7 +39,7 @@ function ear_word(game, pl, i) {
   if (ease >= EASE_GONE) return EASE_UP;
   if (ease > 0) return ease;
   if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 || pl.cr_hab[i] === HAB_SLEEP) return EASE_WORD_ASLEEP;
-  return game.night.fed[pl.cr_id[i]] === 1 ? EASE_WORD_FED : ease;
+  return night_fed_of(game.night, pl.cr_id[i]) === 1 ? EASE_WORD_FED : ease;
 }
 
 // The tile whose step the hearing words speak of: the tile in front when he could step onto it (in the place, walkable, nothing on
@@ -65,7 +66,7 @@ function hear_fill(out, game, lv, i) {
   ease_ear_of(EAR, pl, i);
   out.hear_c = ease_heard(EAR, tile.x, tile.y, GAIT_CREEP);
   out.hear_w = ease_heard(EAR, tile.x, tile.y, GAIT_WALK);
-  if (game.night.fed[pl.cr_id[i]] === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
+  if (night_fed_of(game.night, pl.cr_id[i]) === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
 }
 
 // She stands on the tile he faces: her kind, its diet words (when the Station has identified it) and the haunt hint she gives at this

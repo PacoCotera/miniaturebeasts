@@ -3,8 +3,9 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (23: the day's record of a Loika's shake habit, night_shake, and the habit a
-// waiting tell or beat line names, held_b; 22: what the map keeps, a Loika's last sighting tile seen_tile, a place's
+// the rewrite's own save version: the record of record.mjs (24: the calm window: the creature a Loika drew, pl_cr_visitor and lc_visitor
+// of record-others.mjs, and how her window went today, night_calm_win; 23: the day's record of a Loika's shake habit, night_shake, and
+// the habit a waiting tell or beat line names, held_b; 22: what the map keeps, a Loika's last sighting tile seen_tile, a place's
 // tracks read and their turn, the day a tile of it was last lifted, the fruit known there and the trodden line, record-map.mjs; 21: a
 // creature of any kind keeps its bold, ready, go, fl, fid, wet, visit and edge_in, pl_cr_bold and the rest of record-others.mjs, and
 // lc_* for an old save's list; 20: noting a habit: what her notes gave and her keepsakes, night_hab_rec (her sleep card's
@@ -26,7 +27,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 23;
+export const SAVE_FORMAT = 24;
 export const SAVE_FORMAT_MIN = 2;      // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load order and is refused as broken
 export const SAVE_REALM_REV = 12;      // the land revision and kind version the baked places are made from (the reference's playtest numbers); a new game's record says so
 export const SAVE_BIOME_V = 3;

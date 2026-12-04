@@ -265,6 +265,12 @@ function migrate_22_to_23(rec) {
   }
 }
 
+// Format 23 to 24 (the calm window: the creature a Loika drew, how her window went today): no creature has drawn another and no window has
+// gone, which the record's start values say; only the format changes.
+function migrate_23_to_24(rec) {
+  rec.format = 24;
+}
+
 // The fields of a text older than 16 that the migration reads, lifted out of the text into `old` before it is read into the record: some
 // have the name of a field that now holds something else (`found`), the others are no longer in the record. Refuses what the old codec
 // refused: a key that is not text, a cell off the map, a number that is not whole, a list longer than its room.
@@ -328,6 +334,7 @@ const STEPS = [
   [21, migrate_20_to_21],   // a creature kept takes the bold of the realm's list; no creature is ready, going, fleeing, wet or visited
   [22, migrate_21_to_22],   // no sighting has a tile, no place a reading, a day or fruit known, no tile is trodden
   [23, migrate_22_to_23],   // no shake is recorded today
+  [24, migrate_23_to_24],   // no Loika has drawn a visitor and no calm window has gone today
 ];
 
 export function migrate_up(format, rec, old) {

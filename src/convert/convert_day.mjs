@@ -1,15 +1,16 @@
 // The day's habit record of an old save (`day.hab`): the keys `fed:<id>` say which named Loikas were fed from the hand today; the record
 // carries them, in the order the save lists them, because
 // nightfall closes each into her pod (rules/night.mjs). The keys `<id>:sleep` and `<id>:shake` say what her sleep and her shake habit did
-// today (played, lost, missed): they are carried as the day's sleep and shake records. The other keys of `day.hab`
-// (the calm habit's keys) are not carried (a counted line of the dropped list), but the keys `sn:`, `st:` and `sight:` (the
-// notes made today) and `read:<id>:<x>,<y>` (the prints read today, rules/prints.mjs) are. `habits{}` (what each named Loika has learnt)
+// today (played, lost, missed): they are carried as the day's sleep and shake records. The keys `cw:<id>` (how her calm window went:
+// drawn, busy, none or off) and `cwc:<id>` (the drawn one came near her) are carried as the day's calm record, the keys `sn:`, `st:` and
+// `sight:` (the notes made today) and `read:<id>:<x>,<y>` (the prints read today, rules/prints.mjs) as theirs. The other keys of
+// `day.hab` (the calm habit's own) are not carried, a counted line of the dropped list. `habits{}` (what each named Loika has learnt)
 // carries what her notes gave, that a range was noted and that the keepsake was given.
 import { scan_add } from './scan.mjs';
 import { FED_MAX, ID_MAX, READ_MAX } from '../data/night.mjs';
 import {
   DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT, HAB_N, HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE,
-  HAB_SAMPLE, RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT,
+  HAB_SAMPLE, RANGE_FAR, RANGE_MID, RANGE_NEAR, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF, CW_CAME,
 } from '../data/habit.mjs';
 
 // A key `fed:<id>` of the day's habit record with a plain id inside the rewrite's table. Returns the id, or -1.
@@ -47,7 +48,39 @@ function noted_of(key, value) {
   return sight && value && +sight[1] < ID_MAX ? [+sight[1], NOTED_SIGHT] : null;
 }
 
-// One key of the day's habit record: carried into the record when it is one of the three kinds the rewrite keeps and the record has room.
+const CW_OF = { drawn: CW_DRAWN, busy: CW_BUSY, none: CW_ALONE, off: CW_OFF };
+
+// A key of the calm window of the day: `cw:<id>` how it went (drawn, busy, none or off), `cwc:<id>` that the drawn one came near her.
+// Returns [id, the CW_* bits], or null when it is not one the table holds.
+function calm_of(key, value) {
+  const match = /^(cw|cwc):([0-9]+)$/.exec(key);
+  if (!match || !value || +match[2] >= ID_MAX) return null;
+  if (match[1] === 'cwc') return [+match[2], CW_CAME];
+  return CW_OF[value] === undefined ? null : [+match[2], CW_OF[value]];
+}
+
+// A key of the day's notes, calm window or prints read: carried into the record when the record has room. Returns 1 when it was.
+function day_key(rec, key, value) {
+  const noted = noted_of(key, value);
+  if (noted !== null) {
+    rec.night_noted[noted[0]] |= 1 << noted[1];
+    return 1;
+  }
+  const calm = calm_of(key, value);
+  if (calm !== null) {
+    rec.night_calm_win[calm[0]] |= calm[1];
+    return 1;
+  }
+  const read = read_of(key, value);
+  if (read === null || rec.night_read_n >= READ_MAX) return 0;
+  rec.night_read_id[rec.night_read_n] = read[0];
+  rec.night_read_x[rec.night_read_n] = read[1];
+  rec.night_read_y[rec.night_read_n] = read[2];
+  rec.night_read_n += 1;
+  return 1;
+}
+
+// One key of the day's habit record: carried into the record when it is one of the kinds the rewrite keeps and the record has room.
 // Returns 1 when it was.
 function hab_key(rec, key, value) {
   const id = fed_id_of(key, value);
@@ -63,18 +96,7 @@ function hab_key(rec, key, value) {
     rec[record][kept] = DAY_STATE[value];
     return 1;
   }
-  const noted = noted_of(key, value);
-  if (noted !== null) {
-    rec.night_noted[noted[0]] |= 1 << noted[1];
-    return 1;
-  }
-  const read = read_of(key, value);
-  if (read === null || rec.night_read_n >= READ_MAX) return 0;
-  rec.night_read_id[rec.night_read_n] = read[0];
-  rec.night_read_x[rec.night_read_n] = read[1];
-  rec.night_read_y[rec.night_read_n] = read[2];
-  rec.night_read_n += 1;
-  return 1;
+  return day_key(rec, key, value);
 }
 
 export function conv_day_hab(sc, rec, hab) {

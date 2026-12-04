@@ -1,7 +1,7 @@
 // The writers of a creature that keeps a routine (data/species.mjs SPF_ROUTINE): the habit it plays, its ease and hearing, and its bolt.
 // The rules habit, note and ease import them from here; the record and its adders are state/creature.mjs, the writers of a turn
 // state/creature-turn.mjs.
-import { ST_HAB, ST_IDLE, GO_BOLT } from '../data/creatures.mjs';
+import { ST_HAB, ST_IDLE, GO_BOLT, NO_VISITOR } from '../data/creatures.mjs';
 import { game_here } from './game.mjs';
 
 // A habit starts for her: its code, the count it starts at and how many actions her tell lasts. She holds still while it plays (the
@@ -34,6 +34,28 @@ export function game_cr_hab_end(game, i) {
   place.cr_hab_n[i] = 0;
   place.cr_hab_tell[i] = 0;
   place.cr_hab_notes[i] = 0;
+}
+
+// A creature is drawn to the haunt of the Loika at place `her` for the calm window, and has until `until` of the day's light to come (the
+// reference's c.visit): it walks to her, and she takes it as her visitor.
+export function game_cr_visit(game, i, her, until) {
+  const place = game_here(game);
+  place.cr_visit_id[i] = place.cr_id[her];
+  place.cr_visit_until[i] = until;
+  place.cr_visitor[her] = place.cr_id[i];
+}
+
+// The walk of the creature drawn to a haunt is over (it came and the window ended, or she bolted): it is drawn to no one. Her side keeps
+// who she drew until her window is over.
+export function game_cr_visit_end(game, i) {
+  const place = game_here(game);
+  place.cr_visit_id[i] = NO_VISITOR;
+  place.cr_visit_until[i] = 0;
+}
+
+// Her window is over: she has drawn no one (the reference's c.visitor = 0).
+export function game_cr_visitor_clear(game, i) {
+  game_here(game).cr_visitor[i] = NO_VISITOR;
 }
 
 // Her ease and the count of quiet actions at it.

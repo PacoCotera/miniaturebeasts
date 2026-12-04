@@ -139,7 +139,7 @@ export function map_tokens(sc, rec, toks) {
   }
   rec.lc_count = count;
   scan_elems(sc, 'exp.live{}.cr[]', toks.map((token) => token[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb',
-    'ease', 'quiet', 'crowd', 'b', 'ready', 'go', 'fl', 'fid', 'wet', 'visit', 'edgeIn']);
+    'ease', 'quiet', 'crowd', 'b', 'ready', 'go', 'fl', 'fid', 'wet', 'visit', 'visitor', 'edgeIn']);
 }
 
 // A flag the old save wrote as a boolean or as 0 and 1.
@@ -149,7 +149,8 @@ function token_flag(sc, value) {
 }
 
 // What a creature of any kind holds beyond its place and state (record-others.mjs): her bold in whole hundredths, ready, the go that ends
-// an alert in flight, the tiles of flight left (null is none), the fruit she goes for, wet, the visitor (`visit`: { id, until }) and
+// an alert in flight, the tiles of flight left (null is none), the fruit she goes for, wet, who she is drawn to (`visit`: { id, until }),
+// the one she drew (`visitor`, 0 for none) and
 // edgeIn.
 function token_others(sc, rec, i, token) {
   rec.lc_bold[i] = scan_hundredths(sc, token.b, 0, 100, 0);
@@ -159,6 +160,8 @@ function token_others(sc, rec, i, token) {
   rec.lc_fid[i] = scan_int(sc, token.fid, 0, 32767, 0);
   rec.lc_wet[i] = token_flag(sc, token.wet);
   rec.lc_edge_in[i] = token_flag(sc, token.edgeIn);
+  const visitor = scan_int(sc, token.visitor, 0, I32_MAX, 0);
+  rec.lc_visitor[i] = visitor > 0 ? visitor : NO_VISITOR;   // the reference's 0 is none
   const visit = token.visit;
   if (visit === undefined || visit === null) return;
   if (typeof visit !== 'object' || Array.isArray(visit)) { scan_fail(sc, SAVE_ERR_FIELD); return; }

@@ -3,7 +3,7 @@
 // the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap). A note names the setter rules call;
 // the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Her
 // pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
-import { HAB_N } from '../data/habit.mjs';
+import { HAB_N, DAY_NONE, CW_STATE, CW_CAME } from '../data/habit.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
@@ -30,6 +30,9 @@ export function night_new() {
     sleep: new Uint8Array(ID_MAX),
     // writer: night_shake_set, night_shake_clear. The day's record of her shake habit, the same codes as sleep's. Cleared with it.
     shake: new Uint8Array(ID_MAX),
+    // writer: restore, night_calm_set, night_calm_came, night_calm_clear. How her calm window went today (data/habit.mjs CW_*, and CW_CAME
+    // once the drawn one came near). Cleared with the day's sleep record.
+    calm_win: new Uint8Array(ID_MAX),
     // writer: restore, night_rec_set. What she has learnt and given of each habit, a byte for each of her habits (index id * HAB_N + the
     // habit's code, data/habit.mjs: the plain sight is HAB_NONE): the GOT_* bits, REC_NOTED and REC_KEPT.
     hab_rec: new Uint8Array(ID_MAX * HAB_N),
@@ -62,6 +65,12 @@ export function night_met_add(night, id, no) {
   return 1;
 }
 
+// Was the creature of this id fed today: 0 for one the table has no place for (a creature of another kind, or a visitor from the next cell:
+// only a named Loika is fed).
+export function night_fed_of(night, id) {
+  return id < ID_MAX ? night.fed[id] : 0;
+}
+
 export function night_fed_add(night, id) {
   if (night.fed[id] || night.fed_n >= FED_MAX) return;
   night.fed[id] = 1;
@@ -73,6 +82,11 @@ export function night_fed_add(night, id) {
 export function night_fed_clear(night) {
   for (let i = 0; i < night.fed_n; i++) night.fed[night.fed_id[i]] = 0;
   night.fed_n = 0;
+}
+
+// What the day's record says of the sleep habit of the creature of this id (DAY_*): none for one the table has no place for.
+export function night_sleep_of(night, id) {
+  return id < ID_MAX ? night.sleep[id] : DAY_NONE;
 }
 
 // The day's record of her sleep habit: played or lost (the reference's S.day.hab['id:sleep']).
@@ -93,6 +107,26 @@ export function night_shake_set(night, id, state) {
 // A new day: no shake has played today.
 export function night_shake_clear(night) {
   night.shake.fill(0);
+}
+
+// How her calm window went today: CW_NONE until a draw was made or failed.
+export function night_calm_of(night, id) {
+  return night.calm_win[id] & CW_STATE;
+}
+
+// Her calm window went as `state` (CW_*); the drawn one's coming is kept.
+export function night_calm_set(night, id, state) {
+  night.calm_win[id] = (night.calm_win[id] & CW_CAME) | state;
+}
+
+// The drawn one came near her today.
+export function night_calm_came(night, id) {
+  night.calm_win[id] |= CW_CAME;
+}
+
+// A new day: no calm window has gone yet.
+export function night_calm_clear(night) {
+  night.calm_win.fill(0);
 }
 
 // Her record of habit `hab` takes the bits (GOT_*, REC_*).

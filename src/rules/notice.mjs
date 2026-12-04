@@ -3,10 +3,12 @@
 // index.html f901589 :3671-3696 and :3713-3734, noticeRange and creepRange in walk-data.mjs). A strike near it and his Call startle it at
 // once. A kind that keeps a routine does not notice by its range: it hears by the carry table (rules/ease.mjs), and its events set the same
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
-// Not here, later: the loud act's ring, the partner's calm. The weather's shelter is
+// A creature drawn to a Loika's haunt for her calm window walks to her instead (rules/calm.mjs). Not here, later: the loud act's ring, the
+// partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS, BOLD_NOTICE,
+  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS,
+  BOLD_NOTICE,
   NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
@@ -16,6 +18,7 @@ import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face, game_cr_calm
 import { cheb } from './cheb.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
+import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act } from './flight.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
@@ -197,12 +200,23 @@ export function notice_heard(game, i, event) {
   }
 }
 
-// A creature's turn with him: the sudden things first (a strike, his Call), then the threat his step is, then what it does in the state
-// it is in. Returns 1 when its state took the action, 0 when it is idle and goes about its own: its routine or a wander.
+// A creature drawn to a Loika's haunt for her calm window, idle, seeking or watching and with no threat in his step, walks to her.
+// Returns 1 when its walk took the action.
+function drawn_walk(game, level, i) {
+  const place = game_here(game);
+  const state = place.cr_st[i];
+  if (place.cr_visit_id[i] === NO_VISITOR || (state !== ST_IDLE && state !== ST_SEEK && state !== ST_WATCH)) return 0;
+  return calm_visit(game, level, i);
+}
+
+// A creature's turn with him: the sudden things first (a strike, his Call), then the weather, the walk to a haunt it is drawn to, the
+// threat his step is, then what it does in the state it is in. Returns 1 when its state took the action, 0 when it is idle and goes about
+// its own: its routine or a wander.
 export function notice_tick(game, level, i, world) {
   startle(game, i, world);
   if (shelter_weather(game, level, i, world) === 1) return 1;
   const threat = is_threat(game, i, world);
+  if (threat === 0 && drawn_walk(game, level, i) === 1) return 1;
   if (threat === 1) react(game, i, world);
   return act(game, level, i, threat, world);
 }

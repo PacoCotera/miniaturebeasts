@@ -11,8 +11,8 @@ import { SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_SIZE, SAVE_ERR_FIELD
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new, game_here } from './game.mjs';
-import { night_sleep_set } from './night.mjs';
-import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE } from '../data/habit.mjs';
+import { night_sleep_set, night_calm_set, night_calm_came } from './night.mjs';
+import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
 import { ST_HAB } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
@@ -34,7 +34,7 @@ import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add } from './creature.mjs';
-import { game_cr_hab_start } from './creature-routine.mjs';
+import { game_cr_hab_start, game_cr_visit } from './creature-routine.mjs';
 import { cr_spec } from './creature-fixture.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { book_add } from './book.mjs';
@@ -170,12 +170,16 @@ test('a habit that plays, the day\'s sleep record and what a sleep card has lear
   const i = game_cr_add(g, cr_spec({ id: 94, x: 4, y: 5, wary: 50, drive: 60 }));
   game_cr_hab_start(g, i, HAB_SLEEP, 2, 4);
   night_sleep_set(g.night, 91, DAY_LOST);
+  night_calm_set(g.night, 94, CW_DRAWN);
+  night_calm_came(g.night, 94);
+  game_cr_visit(g, i, i, 190);
   g.night.hab_rec[94 * HAB_N + HAB_SLEEP] = GOT_COAT | GOT_PLACE;
   const back = through_bytes(rec, g, w);
   assert.deepEqual(snapshot(back.g, w), snapshot(g, w));
   const p = game_here(back.g);
   assert.deepEqual([p.cr_hab[i], p.cr_hab_n[i], p.cr_hab_tell[i], p.cr_st[i]], [HAB_SLEEP, 2, 4, ST_HAB]);
   assert.deepEqual([back.g.night.sleep[91], back.g.night.hab_rec[94 * HAB_N + HAB_SLEEP]], [DAY_LOST, GOT_COAT | GOT_PLACE]);
+  assert.deepEqual([back.g.night.calm_win[94], p.cr_visitor[i], p.cr_visit_until[i]], [CW_DRAWN | CW_CAME, 94, 190]);
 });
 
 // The one played game leaves these at 0 (review round 1: R2, R4, W2, W5, W6): each gets a distinct non-zero value, so a field read or
@@ -287,12 +291,14 @@ test('a kind with no routine is taken up with its own number and the fields of a
   rec.lc_wet[0] = 1;
   rec.lc_visit_id[0] = 102;
   rec.lc_visit_until[0] = 180;
+  rec.lc_visitor[0] = 1000565;
   rec.lc_edge_in[0] = 1;
   assert.equal(resume_open(rec, g, w), SAVE_OK);
   const p = g.place[196];
   assert.deepEqual([p.cr_n, p.cr_id[0], p.cr_sp[0], p.cr_id[1], p.cr_sp[1]], [2, 30, 2, 31, 0]);
   assert.deepEqual([p.cr_bold[0], p.cr_ready[0], p.cr_go[0], p.cr_fl[0], p.cr_fid[0], p.cr_wet[0]], [64, 1, 1, 2, 7, 1]);
   assert.deepEqual([p.cr_visit_id[0], p.cr_visit_until[0], p.cr_edge_in[0], p.cr_fl[1], p.cr_visit_id[1]], [102, 180, 1, -1, -1]);
+  assert.deepEqual([p.cr_visitor[0], p.cr_visitor[1]], [1000565, -1]);
 });
 
 test('the expedition ended: the crate in the Bay, the report and the sealed screen read back (step 7)', () => {

@@ -18,7 +18,7 @@ import { HAB_NONE } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
-import { night_is_named } from '../state/night.mjs';
+import { night_is_named, night_fed_of } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { keep_rest_left } from './keep.mjs';
 import { feed_takes } from './feed.mjs';
@@ -97,7 +97,7 @@ function her_nearest(game, lv) {
 // Fruit in the hand, facing one who keeps a routine and eats, in view: Keep still when she plays a habit, is asleep or was fed today (there
 // is nothing to offer); Offer fruit when she takes it now; else Offer fruit as the offer's hold, which keeps still until she is at ease.
 function her_fruit(game, place, i) {
-  if (playing_or_asleep(game, place, i) || game.night.fed[place.cr_id[i]] !== 0) return keep(game, i);
+  if (playing_or_asleep(game, place, i) || night_fed_of(game.night, place.cr_id[i]) !== 0) return keep(game, i);
   slot = i;
   return feed_takes(game, i) === 1 ? CHECK_OFFER : CHECK_OFFER_HOLD;
 }

@@ -455,6 +455,7 @@ for (const real of REAL) {
       assert.equal(rec.lc_fid[at], token.fid === undefined ? 0 : token.fid, 'fid');
       assert.equal(rec.lc_wet[at], token.wet ? 1 : 0, 'wet');
       assert.equal(rec.lc_edge_in[at], token.edgeIn ? 1 : 0, 'edgeIn');
+      assert.equal(rec.lc_visitor[at], token.visitor > 0 ? token.visitor : -1, 'visitor');
       assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], token.visit ? [token.visit.id, token.visit.until] : [-1, 0], 'visit');
       others_tokens += 1;
       if (token.sp !== 0) others_not_loika += 1;
@@ -482,8 +483,30 @@ for (const real of REAL) {
   });
 }
 
+// The day's calm window of each named Loika (night_calm_win): the keys cw:<id> and cwc:<id> of the old save's day.hab, read independently
+// of the converter, and the text the record is written as reads back to the same record.
+let calm_ok = 0;
+const CALM_STATE = { drawn: 1, busy: 2, none: 3, off: 4 };
+for (const real of REAL) {
+  test('real save: the day\'s calm window keys cw: and cwc: are carried and read back equal: ' + real.name, () => {
+    const old = JSON.parse(readFileSync(real.file, 'utf8'));
+    const rec = conv(old).record;
+    const want = new Uint8Array(rec.night_calm_win.length);
+    for (const [key, value] of Object.entries(old.day && old.day.hab ? old.day.hab : {})) {
+      const match = /^(cw|cwc):([0-9]+)$/.exec(key);
+      if (!match || !value || +match[2] >= want.length) continue;
+      want[+match[2]] |= match[1] === 'cwc' ? 8 : CALM_STATE[value];
+    }
+    assert.deepEqual(rec.night_calm_win, want);
+    assert.deepEqual(codec_read(codec_write(rec)).record, rec);
+    calm_ok += 1;
+  });
+}
+
 test('every real save kept its pages fields and migrated: N of N', () => {
   assert.equal(shake_ok, REAL.length);
+  console.log('real saves with the day\'s calm window kept: ' + calm_ok + ' of ' + REAL.length);
+  assert.equal(calm_ok, REAL.length);
   console.log(
     'real saves with the day\'s shake record carried: ' + shake_ok + ' of ' + REAL.length + ' (' + shake_keys + ' shake keys); ' +
     'with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +

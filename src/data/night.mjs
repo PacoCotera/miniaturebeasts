@@ -2,9 +2,17 @@
 // only, so each line has a C twin. The numbers are the reference's (index.html closeSleepers / wakeSleepers / offer, data/words.mjs
 // DAY_TEXT and WORDS.pod, commit f901589). The checks, events and messages count from 140, so they never meet another step's.
 
+import { CR_MAX as REALM_CR_MAX } from './save-limits.mjs';
+
 // Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up to
 // id 276 (parity/check-names.mjs holds it).
 export const ID_MAX = 320;
+// The creatures of one kind of the realm all have an id below this (the lists hold 647 to 872 of them, the largest id of the 48 seeds is
+// 872), and a creature that came in from the next cell has the id VISITOR_ID_BASE + the realm id it had there. The table of what a creature
+// did (state/moment.mjs) has a place for each of the realm's ids and then one for each of the visitors by the realm id it was.
+export const REALM_ID_N = REALM_CR_MAX;
+export const VISITOR_ID_BASE = 1000000;
+export const ACT_ID_N = 2 * REALM_ID_N;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
 export const MET_MAX = 16;      // Loikas named so far, in the order they were met
