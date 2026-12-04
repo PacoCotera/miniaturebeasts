@@ -54,26 +54,38 @@ function list_in(to, from) {
   return SAVE_OK;
 }
 
+// The text as a document of a format this game reads, or the code that says why not. Returns { err, doc }.
+function doc_parse(text) {
+  let doc = null;
+  try { doc = JSON.parse(text); } catch (error) { doc = null; }
+  if (doc === null || typeof doc !== 'object' || Array.isArray(doc) || !whole(doc.format)) return { err: SAVE_ERR_BROKEN, doc: null };
+  if (doc.format > SAVE_FORMAT) return { err: SAVE_ERR_NEWER, doc: null };
+  if (doc.format < SAVE_FORMAT_MIN) return { err: SAVE_ERR_BROKEN, doc: null };
+  return { err: SAVE_OK, doc };
+}
+
+// One field of the document into the record's own: a list through list_in, a number if both are whole.
+function field_in(rec, doc, key) {
+  if (doc[key] === undefined) return SAVE_OK;
+  if (is_list(rec[key])) return list_in(rec[key], doc[key]);
+  if (!whole(doc[key]) || !whole(rec[key])) return SAVE_ERR_FIELD;
+  rec[key] = doc[key];
+  return SAVE_OK;
+}
+
 // text: what codec_write made. Returns { err, record }.
 export function codec_read(text) {
   const out = { err: SAVE_OK, record: null };
-  let doc = null;
-  try { doc = JSON.parse(text); } catch (error) { doc = null; }
-  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) { out.err = SAVE_ERR_BROKEN; return out; }
-  if (!whole(doc.format)) { out.err = SAVE_ERR_BROKEN; return out; }
-  if (doc.format > SAVE_FORMAT) { out.err = SAVE_ERR_NEWER; return out; }
-  if (doc.format < SAVE_FORMAT_MIN) { out.err = SAVE_ERR_BROKEN; return out; }
+  const parsed = doc_parse(text);
+  if (parsed.err !== SAVE_OK) { out.err = parsed.err; return out; }
+  const doc = parsed.doc;
   const old = {};
   const lifted = migrate_lift(doc, old);
   if (lifted !== SAVE_OK) { out.err = lifted; return out; }
   const rec = save_new();
-  for (const k of Object.keys(rec)) {
-    if (doc[k] === undefined) continue;
-    if (is_list(rec[k])) {
-      const err = list_in(rec[k], doc[k]);
-      if (err !== SAVE_OK) { out.err = err; return out; }
-    } else if (whole(doc[k]) && whole(rec[k])) rec[k] = doc[k];
-    else { out.err = SAVE_ERR_FIELD; return out; }
+  for (const key of Object.keys(rec)) {
+    const err = field_in(rec, doc, key);
+    if (err !== SAVE_OK) { out.err = err; return out; }
   }
   if (!bounds_counts(rec)) { out.err = SAVE_ERR_SIZE; return out; }   // before the migration: its loops run to these counts
   if (!bounds_codes(rec)) { out.err = SAVE_ERR_FIELD; return out; }   // a code the game has no word for would index past its table

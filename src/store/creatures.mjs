@@ -47,14 +47,9 @@ function row_of_cell(rec, cell) {
   return null;
 }
 
-// place: a place record (store/place.mjs); tiles: the tile set (store/tiles.mjs: what family of site each sprite makes and whether it is
-// the hollow trunk); rec: the parsed baked/creatures.json. { err, cw }.
-export function creatures_load(place, tiles, rec) {
-  const out = { err: CREATURES_OK, cw: null };
-  if (!rec || rec.format !== 1) { out.err = CREATURES_ERR_FORMAT; return out; }
-  const row = row_of_cell(rec, place.cell);
-  if (!row) { out.err = CREATURES_ERR_PLACE; return out; }
-  const cw = {
+// The empty record of a place's creature world, with the manifest's row for the place.
+function creatures_new(place, rec, row) {
+  return {
     // 1 for each of the grid's openings that is not closed in the bake (rules/lines.mjs reads the closed ones)
     seed: rec.seed, cell: row.cell, ways: Uint8Array.from(row.ways),
     // the kind of each side N, S, W, E with every neighbour in range (docs/place-format.md: 0 open); a manifest of land f901589-1 has none,
@@ -69,14 +64,23 @@ export function creatures_load(place, tiles, rec) {
     field_n: 0, field_key: new Int16Array(FIELD_CACHE_MAX), field: [], shut: new Uint8Array(place.w * place.h),
     scratch: new Int16Array(place.w * place.h),
   };
+}
+
+// The props that make sites, on the tile each stands on (the place's pixel position less the apron).
+function props_fill(cw, place, tiles) {
   for (let i = 0; i < place.prop_n; i++) {
     const kind = place.prop_kind[i];
     const fam = kind < tiles.sprite_fam.length ? tiles.sprite_fam[kind] : FAM_NONE;
+    if (fam === FAM_NONE) continue;
     const hollow = (tiles.sprite_flag[kind] & SPRITE_FLAG_HOLLOW) !== 0 ? 1 : 0;
-    if (fam !== FAM_NONE) prop_add(cw, fam, Math.floor(place.prop_x[i] / TILE) - APRON, Math.floor(place.prop_y[i] / TILE) - APRON, hollow);
+    prop_add(cw, fam, Math.floor(place.prop_x[i] / TILE) - APRON, Math.floor(place.prop_y[i] / TILE) - APRON, hollow);
   }
+}
+
+// The tiles the ground is walked from: the spawn, and each way in that is open, lit along its whole run (from..to, one based).
+function starts_fill(cw, place, row) {
   start_add(cw, place.spawn_x, place.spawn_y);
-  for (let i = 0; i < place.open_n; i++) {   // a way in is lit along its whole run: from..to, one based
+  for (let i = 0; i < place.open_n; i++) {
     if (!row.ways[i]) continue;
     for (let k = place.open_from[i] - 1; k <= place.open_to[i] - 1; k++) {
       if (place.open_side[i] === PLACE_SIDE_N) start_add(cw, k, 0);
@@ -85,6 +89,18 @@ export function creatures_load(place, tiles, rec) {
       else start_add(cw, place.w - 1, k);
     }
   }
+}
+
+// place: a place record (store/place.mjs); tiles: the tile set (store/tiles.mjs: what family of site each sprite makes and whether it is
+// the hollow trunk); rec: the parsed baked/creatures.json. { err, cw }.
+export function creatures_load(place, tiles, rec) {
+  const out = { err: CREATURES_OK, cw: null };
+  if (!rec || rec.format !== 1) { out.err = CREATURES_ERR_FORMAT; return out; }
+  const row = row_of_cell(rec, place.cell);
+  if (!row) { out.err = CREATURES_ERR_PLACE; return out; }
+  const cw = creatures_new(place, rec, row);
+  props_fill(cw, place, tiles);
+  starts_fill(cw, place, row);
   for (let i = 0; i < row.loika.length && i < CR_MAX; i++) cw.loika_id[cw.loika_n++] = row.loika[i];
   out.cw = cw;
   return out;

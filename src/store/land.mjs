@@ -24,6 +24,12 @@ export function land_need(game, realm, has, sides) {
     return out;
   }
   want(has, game.cell, out);
+  want_round(game, has, sides, out);
+  return out;
+}
+
+// The cells round the one he stands in that the Probe's reach covers (every one when no start is set); with `sides` set the corners are left out.
+function want_round(game, has, sides, out) {
   const x = game.cell % MAP_W;
   const y = (game.cell / MAP_W) | 0;
   for (let ny = Math.max(0, y - 1); ny <= Math.min(MAP_H - 1, y + 1); ny++) {
@@ -32,7 +38,6 @@ export function land_need(game, realm, has, sides) {
       if (game.start_cell < 0 || realm_cheb(ny * MAP_W + nx, game.start_cell) <= game.range) want(has, ny * MAP_W + nx, out);
     }
   }
-  return out;
 }
 
 // The cells a save record stands on: every place it has been in, walked or seen, where it stands and set out from, the cells its reach

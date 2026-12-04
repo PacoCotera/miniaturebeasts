@@ -73,42 +73,8 @@ export function load_pieces(rec, game, world) {
   }
 }
 
-// ---------------------------------------------------------------- the other way
-// The entries of the places the game does not hold stay; the ones of the places it holds are made again from the game.
-function keep_others(rec, world) {
-  let pc = 0;
-  let pf = 0;
-  let tf = 0;
-  let wm = 0;
-  for (let i = 0; i < rec.pc_count; i++) if (world_slot(world, rec.pc_cell[i]) < 0) { pc_copy(rec, pc, i); pc += 1; }
-  for (let i = 0; i < rec.pf_count; i++) {
-    if (world_slot(world, rec.pf_cell[i]) >= 0) continue;
-    rec.pf_cell[pf] = rec.pf_cell[i];
-    rec.pf_x[pf] = rec.pf_x[i];
-    rec.pf_y[pf] = rec.pf_y[i];
-    rec.pf_born[pf] = rec.pf_born[i];
-    pf += 1;
-  }
-  for (let i = 0; i < rec.tf_count; i++) {
-    if (world_slot(world, rec.tf_cell[i]) >= 0) continue;
-    rec.tf_cell[tf] = rec.tf_cell[i];
-    rec.tf_id[tf] = rec.tf_id[i];
-    rec.tf_x[tf] = rec.tf_x[i];
-    rec.tf_y[tf] = rec.tf_y[i];
-    tf += 1;
-  }
-  for (let i = 0; i < rec.wm_count; i++) {
-    if (world_slot(world, rec.wm_cell[i]) >= 0) continue;
-    rec.wm_cell[wm] = rec.wm_cell[i];
-    rec.wm_id[wm] = rec.wm_id[i];
-    wm += 1;
-  }
-  rec.pc_count = pc;
-  rec.pf_count = pf;
-  rec.tf_count = tf;
-  rec.wm_count = wm;
-}
 
+// ---------------------------------------------------------------- the other way
 function pc_copy(rec, to, from) {
   rec.pc_cell[to] = rec.pc_cell[from];
   rec.pc_kind[to] = rec.pc_kind[from];
@@ -121,6 +87,57 @@ function pc_copy(rec, to, from) {
   rec.pc_at[to] = rec.pc_at[from];
   rec.pc_took[to] = rec.pc_took[from];
   rec.pc_read[to] = rec.pc_read[from];
+}
+
+// The entries of the places the game does not hold stay; the ones of the places it holds are made again from the game. Each returns how many it kept.
+function pc_keep(rec, world) {
+  let kept = 0;
+  for (let i = 0; i < rec.pc_count; i++) if (world_slot(world, rec.pc_cell[i]) < 0) { pc_copy(rec, kept, i); kept += 1; }
+  return kept;
+}
+
+function pf_keep(rec, world) {
+  let kept = 0;
+  for (let i = 0; i < rec.pf_count; i++) {
+    if (world_slot(world, rec.pf_cell[i]) >= 0) continue;
+    rec.pf_cell[kept] = rec.pf_cell[i];
+    rec.pf_x[kept] = rec.pf_x[i];
+    rec.pf_y[kept] = rec.pf_y[i];
+    rec.pf_born[kept] = rec.pf_born[i];
+    kept += 1;
+  }
+  return kept;
+}
+
+function tf_keep(rec, world) {
+  let kept = 0;
+  for (let i = 0; i < rec.tf_count; i++) {
+    if (world_slot(world, rec.tf_cell[i]) >= 0) continue;
+    rec.tf_cell[kept] = rec.tf_cell[i];
+    rec.tf_id[kept] = rec.tf_id[i];
+    rec.tf_x[kept] = rec.tf_x[i];
+    rec.tf_y[kept] = rec.tf_y[i];
+    kept += 1;
+  }
+  return kept;
+}
+
+function wm_keep(rec, world) {
+  let kept = 0;
+  for (let i = 0; i < rec.wm_count; i++) {
+    if (world_slot(world, rec.wm_cell[i]) >= 0) continue;
+    rec.wm_cell[kept] = rec.wm_cell[i];
+    rec.wm_id[kept] = rec.wm_id[i];
+    kept += 1;
+  }
+  return kept;
+}
+
+function keep_others(rec, world) {
+  rec.pc_count = pc_keep(rec, world);
+  rec.pf_count = pf_keep(rec, world);
+  rec.tf_count = tf_keep(rec, world);
+  rec.wm_count = wm_keep(rec, world);
 }
 
 // Is anything of the piece at place `feature` not as made?
@@ -138,18 +155,16 @@ function kind_code(lv, feature) {
   return k === FEAT_MARK ? (lv.feat_fresh[feature] > 0 ? PK_FRESH : PK_MARK) : 0;
 }
 
-function write_entry(rec, number, cell, kind, num, pieces, feature) {
-  rec.pc_cell[number] = cell;
-  rec.pc_kind[number] = kind;
-  rec.pc_n[number] = num;
-  rec.pc_ch[number] = pieces.ch[feature];
-  rec.pc_wt[number] = pieces.wt[feature];
-  rec.pc_ws[number] = pieces.ws[feature];
-  rec.pc_wseen[number] = pieces.wseen[feature];
-  rec.pc_full[number] = pieces.full[feature];
-  rec.pc_at[number] = pieces.at[feature];
-  rec.pc_took[number] = pieces.took[feature];
-  rec.pc_read[number] = pieces.read[feature];
+// The state of the piece at place `feature` into entry `at` of the record.
+function write_entry_state(rec, at, pieces, feature) {
+  rec.pc_ch[at] = pieces.ch[feature];
+  rec.pc_wt[at] = pieces.wt[feature];
+  rec.pc_ws[at] = pieces.ws[feature];
+  rec.pc_wseen[at] = pieces.wseen[feature];
+  rec.pc_full[at] = pieces.full[feature];
+  rec.pc_at[at] = pieces.at[feature];
+  rec.pc_took[at] = pieces.took[feature];
+  rec.pc_read[at] = pieces.read[feature];
 }
 
 function write_place_entries(rec, game, world, cell) {
@@ -158,8 +173,11 @@ function write_place_entries(rec, game, world, cell) {
   for (let feature = 0; feature < lv.feat_n && rec.pc_count < PIECE_SAVE_MAX; feature++) {
     const kind = kind_code(lv, feature);
     if (kind === 0 || !piece_kept(pieces, feature)) continue;
-    const num = kind === PK_FRESH ? pieces.fresh_born[lv.feat_fresh[feature] - 1] : lv.feat_id[feature];
-    write_entry(rec, rec.pc_count, cell, kind, num, pieces, feature);
+    const at = rec.pc_count;
+    rec.pc_cell[at] = cell;
+    rec.pc_kind[at] = kind;
+    rec.pc_n[at] = kind === PK_FRESH ? pieces.fresh_born[lv.feat_fresh[feature] - 1] : lv.feat_id[feature];
+    write_entry_state(rec, at, pieces, feature);
     rec.pc_count += 1;
   }
 }
@@ -187,17 +205,8 @@ function write_place_lists(rec, game, cell) {
   }
 }
 
-// game into rec, in place. The lists are cleared past their count, so two records of the same game are the same bytes.
-export function write_pieces(rec, game, world) {
-  keep_others(rec, world);
-  for (let k = 0; k < world.n; k++) {
-    write_place_entries(rec, game, world, world.cell[k]);
-    write_place_lists(rec, game, world.cell[k]);
-  }
-  clear_past(rec);
-}
-
-function clear_past(rec) {
+// The entries past each list's count go back to their start values, so two records of the same game are the same bytes.
+function clear_entries(rec) {
   for (let i = rec.pc_count; i < PIECE_SAVE_MAX; i++) {
     rec.pc_cell[i] = 0;
     rec.pc_kind[i] = 0;
@@ -211,6 +220,9 @@ function clear_past(rec) {
     rec.pc_took[i] = 0;
     rec.pc_read[i] = -1;
   }
+}
+
+function clear_lists(rec) {
   for (let i = rec.pf_count; i < FRESH_SAVE_MAX; i++) {
     rec.pf_cell[i] = 0;
     rec.pf_x[i] = 0;
@@ -227,4 +239,15 @@ function clear_past(rec) {
     rec.wm_cell[i] = 0;
     rec.wm_id[i] = 0;
   }
+}
+
+// game into rec, in place.
+export function write_pieces(rec, game, world) {
+  keep_others(rec, world);
+  for (let k = 0; k < world.n; k++) {
+    write_place_entries(rec, game, world, world.cell[k]);
+    write_place_lists(rec, game, world.cell[k]);
+  }
+  clear_entries(rec);
+  clear_lists(rec);
 }

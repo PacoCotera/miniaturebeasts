@@ -10,16 +10,16 @@ export const REALM_OK = 0;
 export const REALM_ERR_FORMAT = 1;
 export const REALM_ERR_SIZE = 2;
 
-// rec: the parsed JSON. Returns { err, realm }. realm.start_cell[i] is the i-th place a first start offers; realm.reach[i * REACH_MAX + k]
-// its k-th reached cell (realm.reach_n[i] of them).
-export function realm_load(rec) {
-  const out = { err: REALM_OK, realm: null };
-  if (!rec || rec.format !== 1) { out.err = REALM_ERR_FORMAT; return out; }
-  if (rec.mw !== MAP_W || rec.mh !== MAP_H || rec.land.length !== MAP_CELLS || rec.pass.length !== MAP_CELLS || rec.island.length !== MAP_CELLS || rec.water.length !== MAP_CELLS
-    || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) {
-      out.err = REALM_ERR_SIZE; return out;
-    }
-  const realm = {
+// Does the file's map hold the sizes the game is built for?
+function realm_size_ok(rec) {
+  const sized = rec.mw === MAP_W && rec.mh === MAP_H && rec.blocks.length === MAP_CELLS * MAP_BLOCKS && rec.fade.length === CORE_COLOURS;
+  const cells = rec.land.length === MAP_CELLS && rec.pass.length === MAP_CELLS && rec.island.length === MAP_CELLS &&
+    rec.water.length === MAP_CELLS;
+  return sized && cells && rec.start_places.length <= START_MAX;
+}
+
+function realm_new(rec) {
+  return {
     seed: rec.seed,
     // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     loika_rank: new Int16Array(ID_MAX).fill(-1),
@@ -36,19 +36,34 @@ export function realm_load(rec) {
     col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white,
     col_stone: rec.colours.stone,
   };
-  roam_new(realm);
+}
+
+// The cells each start reaches and names, from the file's lists by start cell. REALM_ERR_SIZE when a list is longer than the record holds.
+function starts_fill(realm, rec) {
   for (let i = 0; i < realm.start_n; i++) {
     const cell = rec.start_places[i];
     const list = rec.reach[cell];
-    if (list.length > REACH_MAX) { out.err = REALM_ERR_SIZE; return out; }
+    if (list.length > REACH_MAX) return REALM_ERR_SIZE;
     realm.start_cell[i] = cell;
     realm.reach_n[i] = list.length;
     for (let k = 0; k < list.length; k++) realm.reach[i * REACH_MAX + k] = list[k];
     const named = rec.named[cell];
-    if (named.length > NAMED_MAX) { out.err = REALM_ERR_SIZE; return out; }
+    if (named.length > NAMED_MAX) return REALM_ERR_SIZE;
     realm.named_n[i] = named.length;
     for (let k = 0; k < named.length; k++) realm.named[i * NAMED_MAX + k] = named[k];
   }
-  out.realm = realm;
+  return REALM_OK;
+}
+
+// rec: the parsed JSON. Returns { err, realm }. realm.start_cell[i] is the i-th place a first start offers; realm.reach[i * REACH_MAX + k]
+// its k-th reached cell (realm.reach_n[i] of them).
+export function realm_load(rec) {
+  const out = { err: REALM_OK, realm: null };
+  if (!rec || rec.format !== 1) { out.err = REALM_ERR_FORMAT; return out; }
+  if (!realm_size_ok(rec)) { out.err = REALM_ERR_SIZE; return out; }
+  const realm = realm_new(rec);
+  roam_new(realm);
+  out.err = starts_fill(realm, rec);
+  if (out.err === REALM_OK) out.realm = realm;
   return out;
 }

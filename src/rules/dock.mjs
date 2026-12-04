@@ -102,7 +102,7 @@ export function dock_expedition_out(game) {
 export function dock_offer(game, out) {
   const dock = game.dock;
   const own = dock_on_exp(game) && dock.exp_smax > 0;
-  dock_out_fill(out, dock, game.bay, game.trip, game.exp_n, own ? dock.exp_shield : dock.shield, game.night.name_no);
+  dock_out_fill(out, game, own ? dock.exp_shield : dock.shield);
   roster_kinds(game.roster, out.kinds);
 }
 

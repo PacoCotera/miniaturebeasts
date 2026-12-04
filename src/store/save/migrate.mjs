@@ -44,35 +44,29 @@ function migrate_ident(rec, loika, out) {
 
 const ident = new Int32Array(4);
 
+// The ident of a pod made from its Loika, into row `at` of the four lists a kind of pod keeps it in (kind, first, second, name).
+function ident_put(rec, loika, ids, at) {
+  migrate_ident(rec, loika, ident);
+  ids.kind[at] = ident[0];
+  ids.first[at] = ident[1];
+  ids.second[at] = ident[2];
+  ids.name[at] = ident[3];
+}
+
 // Format 2 to 3, in place.
 function migrate_2_to_3(rec) {
-  for (let i = 0; i < rec.hold_pod_n; i++) {
-    migrate_ident(rec, rec.hold_pod_loika[i], ident);
-    rec.hold_pod_idk[i] = ident[0];
-    rec.hold_pod_ida[i] = ident[1];
-    rec.hold_pod_idb[i] = ident[2];
-    rec.hold_pod_name[i] = ident[3];
-  }
+  const hold_ids = { kind: rec.hold_pod_idk, first: rec.hold_pod_ida, second: rec.hold_pod_idb, name: rec.hold_pod_name };
+  const bay_ids = { kind: rec.bay_pod_idk, first: rec.bay_pod_ida, second: rec.bay_pod_idb, name: rec.bay_pod_name };
+  const place_ids = { kind: rec.pl_pod_idk, first: rec.pl_pod_ida, second: rec.pl_pod_idb, name: rec.pl_pod_name };
+  for (let i = 0; i < rec.hold_pod_n; i++) ident_put(rec, rec.hold_pod_loika[i], hold_ids, i);
   // the turn a crate was sealed in was not kept: the realm's turn now is the nearest it can say
   for (let crate = 0; crate < rec.bay_n; crate++) rec.bay_turn[crate] = rec.turn;
   for (let crate = 0; crate < BAY; crate++) {
-    for (let i = 0; i < rec.bay_pod_n[crate]; i++) {
-      const at = crate * POD_MAX + i;
-      migrate_ident(rec, rec.bay_pod_loika[at], ident);
-      rec.bay_pod_idk[at] = ident[0];
-      rec.bay_pod_ida[at] = ident[1];
-      rec.bay_pod_idb[at] = ident[2];
-      rec.bay_pod_name[at] = ident[3];
-    }
+    for (let i = 0; i < rec.bay_pod_n[crate]; i++) ident_put(rec, rec.bay_pod_loika[crate * POD_MAX + i], bay_ids, crate * POD_MAX + i);
   }
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     for (let i = 0; i < rec.pl_pod_n[cell]; i++) {
-      const at = cell * WORLD_POD_MAX + i;
-      migrate_ident(rec, rec.pl_pod_loika[at], ident);
-      rec.pl_pod_idk[at] = ident[0];
-      rec.pl_pod_ida[at] = ident[1];
-      rec.pl_pod_idb[at] = ident[2];
-      rec.pl_pod_name[at] = ident[3];
+      ident_put(rec, rec.pl_pod_loika[cell * WORLD_POD_MAX + i], place_ids, cell * WORLD_POD_MAX + i);
     }
   }
   rec.format = 3;

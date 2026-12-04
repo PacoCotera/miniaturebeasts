@@ -9,10 +9,12 @@ import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
-// rules/creatures.mjs fills its doings) and hands it to the adder.
+// rules/creatures.mjs fills its doings) and hands it to the adder. The habit and ease fields are a save's: a creature made for the place
+// starts with none (no habit, at ease, no bolt).
 export function creature_spec_new() {
   return {
     id: 0, sp: 0, x: 0, y: 0, face: 1, wary: 0, drive: 0, late: 0, st: 0, t: 0, hide: 0, gone: 0,
+    hab: 0, hab_n: 0, hab_tell: 0, hab_notes: 0, ease: 0, quiet: 0, crowd: 0, gone_key: -1, gone_rest: 0,
     bold: 0, ready: 0, go: 0, fl: NO_FLIGHT, fid: 0, wet: 0, visit_id: NO_VISITOR, visit_until: 0, edge_in: 0,
   };
 }
@@ -53,7 +55,7 @@ export function creature_new() {
     // writer: game_cr_hab_note, game_cr_hab_start, game_cr_hab_end. The ranges noted of the play in progress, one bit each by range
     // (data/habit.mjs RANGE_*); cleared when the habit ends.
     cr_hab_notes: new Uint8Array(CR_MAX),
-    // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token_ease (a save's list) and game_cr_back (at ease
+    // Her ease and hearing (rules/ease.mjs). Each has its writers named: game_cr_token (a save's list) and game_cr_back (at ease
     // again) write all five.
     // writer: game_cr_ease_set. Her ease (data/ease.mjs EASE_*): 0 grazing, 1 ears up, 2 watching, 3 bolted.
     cr_ease: new Uint8Array(CR_MAX),
@@ -112,15 +114,15 @@ function creature_set(place, i, creature, clear_hs) {
   place.cr_t[i] = creature.t;
   place.cr_hide[i] = creature.hide;
   place.cr_gone[i] = creature.gone;
-  place.cr_hab[i] = 0;
-  place.cr_hab_n[i] = 0;
-  place.cr_hab_tell[i] = 0;
-  place.cr_hab_notes[i] = 0;
-  place.cr_ease[i] = 0;
-  place.cr_quiet[i] = 0;
-  place.cr_crowd[i] = 0;
-  place.cr_gone_key[i] = -1;
-  place.cr_gone_rest[i] = 0;
+  place.cr_hab[i] = creature.hab;
+  place.cr_hab_n[i] = creature.hab_n;
+  place.cr_hab_tell[i] = creature.hab_tell;
+  place.cr_hab_notes[i] = creature.hab_notes;
+  place.cr_ease[i] = creature.ease;
+  place.cr_quiet[i] = creature.quiet;
+  place.cr_crowd[i] = creature.crowd;
+  place.cr_gone_key[i] = creature.gone_key;
+  place.cr_gone_rest[i] = creature.gone_rest;
   others_set(place, i, creature);
   if (clear_hs) for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[i * SLOT_N + slot] = -1;
 }
@@ -278,7 +280,7 @@ export function game_cr_made(game, slot) {
 }
 
 // A creature of an old save's list joins the place `cell` (not the place he is in) as the save has it: kind, tile, what it is doing, timer,
-// hiding, facing and bolt (its doings are the spec's, none). Its doings and haunts are drawn when the place is first entered
+// hiding, facing, bolt, habit and ease (its doings are the spec's, none). Its doings and haunts are drawn when the place is first entered
 // (rules/spawn.mjs spawn_arrive), until then they are unset. Returns its place in the list, or -1 when it is full.
 export function game_cr_token(game, cell, creature) {
   const place = game.place[cell];
@@ -288,27 +290,6 @@ export function game_cr_token(game, cell, creature) {
   place.cr_n += 1;
   place.cr_live = 1;
   return i;
-}
-
-// The habit a creature of an old save's list was playing (the one the place `cell` lists at i): her state is the save's (game_cr_token),
-// only the habit's three numbers are set here.
-export function game_cr_token_hab(game, cell, i, hab, beats, tell, notes) {
-  const place = game.place[cell];
-  place.cr_hab[i] = hab;
-  place.cr_hab_n[i] = beats;
-  place.cr_hab_tell[i] = tell;
-  place.cr_hab_notes[i] = notes;
-}
-
-// The ease an old save's creature kept (her ease, quiet count and stay count) and her bolt's end (the key, the count of far actions): set
-// for the one the place `cell` lists at i.
-export function game_cr_token_ease(game, cell, i, ease, quiet, crowd, gone_key, gone_rest) {
-  const place = game.place[cell];
-  place.cr_ease[i] = ease;
-  place.cr_quiet[i] = quiet;
-  place.cr_crowd[i] = crowd;
-  place.cr_gone_key[i] = gone_key;
-  place.cr_gone_rest[i] = gone_rest;
 }
 
 // A haunt of a creature of an old save's list, as the save had it: its tile (y * TILE_KEY + x, -1 none), kept in her haunt as -2 - tile (a

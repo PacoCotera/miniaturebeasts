@@ -295,21 +295,8 @@ export function dock_out_new() {
   };
 }
 
-// dock_out says what d, the bay b, the trip record t and the expedition's number n say now; `shield` is the Probe's plates as they stand (the expedition's own while one runs). The one writer of dock_out.
-export function dock_out_fill(out, dock, bay, trip, exp_n, shield, names) {
-  out.ver = DOCK_VER;
-  out.names.set(names);
-  out.seed = trip.seed;
-  out.turn = trip.turn;
-  out.exp_n = exp_n;
-  out.dock_seen = dock.dock_seen;
-  out.probe_seen = dock.probe_seen;
-  out.carry_seen = dock.carry_seen;
-  out.ret_seen = dock.ret_seen;
-  out.tier = dock.tier;
-  out.shield = shield;
-  out.smax = TIER_SHIELD[dock.tier];
-  bay_copy(out.bay, bay);
+// One row of care for each mibi the Station knows: only the id and the bond are the rewrite's; the rest is sent as its start value.
+function dock_out_care(out, dock) {
   out.care_n = dock.mibi_n;
   for (let i = 0; i < dock.mibi_n; i++) {
     out.care_id[i] = dock.mibi_id[i];
@@ -321,15 +308,18 @@ export function dock_out_fill(out, dock, bay, trip, exp_n, shield, names) {
     out.care_mem[i] = CARE_NO_MEM;
     out.care_habits[i] = 0;
   }
-  out.carried_n = dock.carried_n;
-  for (let i = 0; i < CARRY_MAX; i++) out.carried[i] = i < dock.carried_n ? dock.carried[i] : 0;
-  out.lead = dock.lead;
+}
+
+function dock_out_refused(out, dock) {
   out.refused_n = dock.refused_n;
   for (let i = 0; i < REFUSED_MAX; i++) {
     out.refused_seq[i] = i < dock.refused_n ? dock.refused_seq[i] : 0;
     out.refused_id[i] = i < dock.refused_n ? dock.refused_id[i] : 0;
     out.refused_why[i] = i < dock.refused_n ? dock.refused_why[i] : 0;
   }
+}
+
+function dock_out_trips(out, dock) {
   out.trip_n = dock.trip_n;
   for (let i = 0; i < dock.trip_n; i++) {
     out.trip_num[i] = dock.trip_num[i];
@@ -339,6 +329,31 @@ export function dock_out_fill(out, dock, bay, trip, exp_n, shield, names) {
     out.trip_carried_n[i] = dock.trip_carried_n[i];
     for (let k = 0; k < CARRY_MAX; k++) out.trip_carried[i * CARRY_MAX + k] = dock.trip_carried[i * CARRY_MAX + k];
   }
+}
+
+// dock_out says what the game's dock, bay, trip record and expedition number say now; `shield` is the Probe's plates as they stand (the expedition's own
+// while one runs). The one writer of dock_out.
+export function dock_out_fill(out, game, shield) {
+  const dock = game.dock;
+  out.ver = DOCK_VER;
+  out.names.set(game.night.name_no);
+  out.seed = game.trip.seed;
+  out.turn = game.trip.turn;
+  out.exp_n = game.exp_n;
+  out.dock_seen = dock.dock_seen;
+  out.probe_seen = dock.probe_seen;
+  out.carry_seen = dock.carry_seen;
+  out.ret_seen = dock.ret_seen;
+  out.tier = dock.tier;
+  out.shield = shield;
+  out.smax = TIER_SHIELD[dock.tier];
+  bay_copy(out.bay, game.bay);
+  dock_out_care(out, dock);
+  out.carried_n = dock.carried_n;
+  for (let i = 0; i < CARRY_MAX; i++) out.carried[i] = i < dock.carried_n ? dock.carried[i] : 0;
+  out.lead = dock.lead;
+  dock_out_refused(out, dock);
+  dock_out_trips(out, dock);
 }
 
 // ---------------------------------------------------------------- dock_in: the Station's words, filled by the adapter (platform/station-old.mjs, the stand-in for the wire; it assigns the fields itself); the Companion only applies (rules/dock.mjs dock_take)
