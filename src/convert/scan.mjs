@@ -16,19 +16,19 @@ export function scan_fail(sc, code) {  if (sc.err === SAVE_OK) sc.err = code;
 
 // A number the old save wrote as a percent over 100 (two decimals at most, like a creature's b): whole hundredths, lo to hi. Anything finer
 // is an error, never rounded.
-export function scan_hundredths(sc, v, lo, hi, dflt) {
-  if (v === undefined || v === null) return dflt;
-  const h = typeof v === 'number' ? Math.round(v * 100) : NaN;
-  if (Number.isFinite(h) && Math.abs(v * 100 - h) < 1e-6 && h >= lo && h <= hi) return h;
+export function scan_hundredths(sc, value, lo, hi, dflt) {
+  if (value === undefined || value === null) return dflt;
+  const hundredths = typeof value === 'number' ? Math.round(value * 100) : NaN;
+  if (Number.isFinite(hundredths) && Math.abs(value * 100 - hundredths) < 1e-6 && hundredths >= lo && hundredths <= hi) return hundredths;
   scan_fail(sc, SAVE_ERR_FIELD);
   return dflt;
 }
 
 // A whole number of the field, in [lo, hi]. An absent field takes dflt; any other value that is not a whole number in range is an error,
 // and dflt comes back.
-export function scan_int(sc, v, lo, hi, dflt) {
-  if (v === undefined || v === null) return dflt;
-  if (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi) return v;
+export function scan_int(sc, value, lo, hi, dflt) {
+  if (value === undefined || value === null) return dflt;
+  if (typeof value === 'number' && Number.isInteger(value) && value >= lo && value <= hi) return value;
   scan_fail(sc, SAVE_ERR_FIELD);
   return dflt;
 }
@@ -41,10 +41,10 @@ export function scan_len(sc, list, max) {
   return list.length;
 }
 
-function count_of(v) {
-  if (Array.isArray(v)) return v.length;
-  if (v !== null && typeof v === 'object') return Object.keys(v).length;
-  return v === null || v === undefined ? 0 : 1;
+function count_of(value) {
+  if (Array.isArray(value)) return value.length;
+  if (value !== null && typeof value === 'object') return Object.keys(value).length;
+  return value === null || value === undefined ? 0 : 1;
 }
 
 // Adds count to the field's entry (one entry a field path).

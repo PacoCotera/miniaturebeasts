@@ -13,13 +13,13 @@ const PIECE_KEYS = ['ch', 'wt', 'ws', 'wseen', 'full', 'at', 'took', 'read', 'x'
 // The kind code of a feature's id, or 0 when the id is not a stone's, a cup's or a mark's. A fresh mark is `sf` and a number; a slab `s`
 // and a number is not one of these.
 export function piece_id_kind(id) {
-  const m = /^(k|u|m|sf)([0-9]+)$/.exec(id);
-  if (!m) return 0;
-  return m[1] === 'k' ? PK_STONE : m[1] === 'u' ? PK_CUP : m[1] === 'm' ? PK_MARK : PK_FRESH;
+  const match = /^(k|u|m|sf)([0-9]+)$/.exec(id);
+  if (!match) return 0;
+  return match[1] === 'k' ? PK_STONE : match[1] === 'u' ? PK_CUP : match[1] === 'm' ? PK_MARK : PK_FRESH;
 }
 
-function turn_of(sc, v) {
-  return v === undefined || v === null ? -1 : scan_int(sc, v, 0, I32_MAX, -1);
+function turn_of(sc, value) {
+  return value === undefined || value === null ? -1 : scan_int(sc, value, 0, I32_MAX, -1);
 }
 
 function has_state(st) {
@@ -46,12 +46,12 @@ export function pieces_entry(sc, rec, cell, id, st) {
   scan_keys(sc, 'cells{}{}', st, PIECE_KEYS.concat(['bare']));
 }
 
-function state_one(sc, rec, cell, kind, n, st) {
+function state_one(sc, rec, cell, kind, number, st) {
   if (rec.pc_count >= PIECE_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
   const i = rec.pc_count;
   rec.pc_cell[i] = cell;
   rec.pc_kind[i] = kind;
-  rec.pc_n[i] = n;
+  rec.pc_n[i] = number;
   rec.pc_ch[i] = turn_of(sc, st.ch);
   rec.pc_wt[i] = turn_of(sc, st.wt);
   rec.pc_ws[i] = turn_of(sc, st.ws);
@@ -67,31 +67,31 @@ function state_one(sc, rec, cell, kind, n, st) {
 export function pieces_warm(sc, rec, warm) {
   if (warm === undefined || warm === null) return;
   if (!Array.isArray(warm)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  const n = scan_len(sc, warm, WARM_MAX);
-  for (let i = 0; i < n; i++) {
-    const m = /^([0-9]+):k([0-9]+)$/.exec(String(warm[i]));
-    if (!m || +m[1] >= MAP_CELLS) { scan_add(sc, 'exp.warm (an entry that is not a stone of a place)', 1); continue; }
-    rec.wm_cell[rec.wm_count] = +m[1];
-    rec.wm_id[rec.wm_count] = +m[2];
+  const count = scan_len(sc, warm, WARM_MAX);
+  for (let i = 0; i < count; i++) {
+    const match = /^([0-9]+):k([0-9]+)$/.exec(String(warm[i]));
+    if (!match || +match[1] >= MAP_CELLS) { scan_add(sc, 'exp.warm (an entry that is not a stone of a place)', 1); continue; }
+    rec.wm_cell[rec.wm_count] = +match[1];
+    rec.wm_id[rec.wm_count] = +match[2];
     rec.wm_count += 1;
   }
 }
 
 // The tufts of one place's live entry, as [cell, tuft] pairs added to `tfs`.
 export function pieces_gather(tfs, cell, entry) {
-  for (const t of entry.tf || []) tfs.push([cell, t]);
+  for (const tuft of entry.tf || []) tfs.push([cell, tuft]);
 }
 
 // exp.live{}.tf of every place: [cell, tuft] pairs the caller gathered.
 export function pieces_tufts(sc, rec, tfs) {
-  const n = scan_len(sc, tfs, TUFT_SAVE_MAX);
-  for (let i = 0; i < n; i++) {
-    const t = tfs[i][1];
+  const count = scan_len(sc, tfs, TUFT_SAVE_MAX);
+  for (let i = 0; i < count; i++) {
+    const tuft = tfs[i][1];
     rec.tf_cell[i] = tfs[i][0];
-    rec.tf_id[i] = scan_int(sc, t.id, 0, I32_MAX, 0);
-    rec.tf_x[i] = scan_int(sc, t.x, 0, 255, 0);
-    rec.tf_y[i] = scan_int(sc, t.y, 0, 255, 0);
+    rec.tf_id[i] = scan_int(sc, tuft.id, 0, I32_MAX, 0);
+    rec.tf_x[i] = scan_int(sc, tuft.x, 0, 255, 0);
+    rec.tf_y[i] = scan_int(sc, tuft.y, 0, 255, 0);
   }
-  rec.tf_count = n;
-  scan_elems(sc, 'exp.live{}.tf[]', tfs.map((t) => t[1]), ['id', 'x', 'y']);
+  rec.tf_count = count;
+  scan_elems(sc, 'exp.live{}.tf[]', tfs.map((tuft) => tuft[1]), ['id', 'x', 'y']);
 }

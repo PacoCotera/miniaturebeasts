@@ -14,25 +14,25 @@ const WHY = { full: REFUSE_FULL, carried: REFUSE_CARRIED, released: REFUSE_RELEA
 function ret_taken(returned, seen) {
   let run = 0;
   const ids = [];
-  for (const r of returned) {
-    if (!r || typeof r.id !== 'string' || ids.includes(r.id)) continue;
-    ids.push(r.id);
-    if (!seen.includes(r.id)) break;
+  for (const row of returned) {
+    if (!row || typeof row.id !== 'string' || ids.includes(row.id)) continue;
+    ids.push(row.id);
+    if (!seen.includes(row.id)) break;
     run = ids.length;
   }
   return run;
 }
 
 // dock_seen, ret_seen and the last REFUSED_MAX refusals (the reference keeps them all; the Station says "stayed home" only for the latest).
-export function conv_dock(sc, rec, s) {
-  rec.dock_seen = scan_int(sc, s.dockSeen, 0, 65535, 0);
-  const returned = s.st && Array.isArray(s.st.returned) ? s.st.returned : [];
-  rec.ret_seen = ret_taken(returned, Array.isArray(s.retSeen) ? s.retSeen : []);
-  const rows = Array.isArray(s.carryRefused) ? s.carryRefused : [];
-  const n = Math.min(scan_len(sc, rows, Infinity), REFUSED_MAX);
-  rec.refused_count = n;
-  for (let i = 0; i < n; i++) {
-    const row = rows[rows.length - n + i] || {};
+export function conv_dock(sc, rec, save) {
+  rec.dock_seen = scan_int(sc, save.dockSeen, 0, 65535, 0);
+  const returned = save.st && Array.isArray(save.st.returned) ? save.st.returned : [];
+  rec.ret_seen = ret_taken(returned, Array.isArray(save.retSeen) ? save.retSeen : []);
+  const rows = Array.isArray(save.carryRefused) ? save.carryRefused : [];
+  const count = Math.min(scan_len(sc, rows, Infinity), REFUSED_MAX);
+  rec.refused_count = count;
+  for (let i = 0; i < count; i++) {
+    const row = rows[rows.length - count + i] || {};
     rec.refused_seq[i] = scan_int(sc, row.seq, 0, 65535, 0);
     rec.refused_id[i] = scan_int(sc, row.id, 0, I32_MAX, 0);
     rec.refused_why[i] = Object.hasOwn(WHY, row.why) ? WHY[row.why] : REFUSE_UNKNOWN;

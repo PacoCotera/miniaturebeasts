@@ -32,7 +32,7 @@ const SAMPLE_LEFT = [
   ['drop', ON_PURPOSE, 'the way it was found'],
   ['got', ON_PURPOSE, 'when and where it was found: not read by the Station'],
 ];
-const rows_of = (prefix, list) => list.map((r) => [prefix + '.' + r[0], r[1], r[2]]);
+const rows_of = (prefix, list) => list.map((row) => [prefix + '.' + row[0], row[1], row[2]]);
 const pod_rows = (prefix) => rows_of(prefix, POD_LEFT);
 const sample_rows = (prefix) => rows_of(prefix, SAMPLE_LEFT);
 // The parts of day, each a place of a page where she keeps.

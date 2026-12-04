@@ -22,38 +22,38 @@ const TILE_MAX = 255;   // a tile of a place fits a byte
 const KIND = { met: BOOK_MET, fed: BOOK_FED, prints: BOOK_PRINTS };
 const FROM_WORDS = [WORD_LOG_AT_FLAG].concat(WORD_LOG_WAYS.map((way) => way + WORD_LOG_FROM_FLAG));   // by FROM_FLAG, FROM_NORTH ..
 
-function is_object(v) {
-  return v !== null && typeof v === 'object' && !Array.isArray(v);
+function is_object(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 // The id of a creature as a key or a number, when the rewrite's table has room for it; else -1.
-function id_of(v) {
-  const n = typeof v === 'string' && /^[0-9]+$/.test(v) ? +v : v;
-  return Number.isInteger(n) && n >= 0 && n < ID_MAX ? n : -1;
+function id_of(value) {
+  const number = typeof value === 'string' && /^[0-9]+$/.test(value) ? +value : value;
+  return Number.isInteger(number) && number >= 0 && number < ID_MAX ? number : -1;
 }
 
 // The cell of a place as the reference keys it (a string of digits), when it is a cell of the map; else -1.
-function cell_of(v) {
-  const n = typeof v === 'string' && /^[0-9]+$/.test(v) ? +v : v;
-  return Number.isInteger(n) && n >= 0 && n < MAP_CELLS ? n : -1;
+function cell_of(value) {
+  const number = typeof value === 'string' && /^[0-9]+$/.test(value) ? +value : value;
+  return Number.isInteger(number) && number >= 0 && number < MAP_CELLS ? number : -1;
 }
 
 // { day, turn, part, land, from } of a reference row (the Log's, or `pages[id].met`), or null when its part, place or flag is no word
 // of the game's.
-function when_where(sc, r) {
-  const part = WORD_PARTS.indexOf(r.part);
-  const land = WORD_LAND_NAME.indexOf(r.place);
-  const from = FROM_WORDS.indexOf(r.from);
+function when_where(sc, row) {
+  const part = WORD_PARTS.indexOf(row.part);
+  const land = WORD_LAND_NAME.indexOf(row.place);
+  const from = FROM_WORDS.indexOf(row.from);
   if (part < 0 || land < 0 || from < 0) return null;
-  return { day: scan_int(sc, r.d, 1, I16_MAX, 1), turn: scan_int(sc, r.t, 0, I16_MAX, 0), part, land, from };
+  return { day: scan_int(sc, row.d, 1, I16_MAX, 1), turn: scan_int(sc, row.t, 0, I16_MAX, 0), part, land, from };
 }
 
-function her_put(rec, id, w) {
-  rec.her_day[id] = w.day;
-  rec.her_turn[id] = w.turn;
-  rec.her_part[id] = w.part;
-  rec.her_land[id] = w.land;
-  rec.her_from[id] = w.from;
+function her_put(rec, id, where) {
+  rec.her_day[id] = where.day;
+  rec.her_turn[id] = where.turn;
+  rec.her_part[id] = where.part;
+  rec.her_land[id] = where.land;
+  rec.her_from[id] = where.from;
 }
 
 // The time a prints row says (book_when: the part she was there + 1, six more for yesterday's), read back from its sentence "Prints in the
@@ -69,19 +69,19 @@ function prints_when(text) {
 
 // A row of the Log as { kind, who, w, when } when the Log has words for it (a kind it says, a place and part of day it knows, her id, and
 // for her prints a time it knows), else null.
-function book_row(sc, r) {
-  const w = KIND[r.kind] === undefined ? null : when_where(sc, r);
-  const who = id_of(r.id);
-  const when = r.kind === 'prints' ? prints_when(r.text) : 0;
-  return w === null || who < 0 || (r.kind === 'prints' && when === 0) ? null : { kind: KIND[r.kind], who, w, when };
+function book_row(sc, row) {
+  const where = KIND[row.kind] === undefined ? null : when_where(sc, row);
+  const who = id_of(row.id);
+  const when = row.kind === 'prints' ? prints_when(row.text) : 0;
+  return where === null || who < 0 || (row.kind === 'prints' && when === 0) ? null : { kind: KIND[row.kind], who, w: where, when };
 }
 
 // The rows of the Log the game has words for, oldest first. Her own met row, when she has none, is the Log's, whichever rows are kept.
 function book_rows(sc, rec, book) {
   const rows = [];
-  for (const r of book) {
-    if (!is_object(r)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    const row = book_row(sc, r);
+  for (const entry of book) {
+    if (!is_object(entry)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const row = book_row(sc, entry);
     if (row === null) { scan_add(sc, 'book[] (a row the Log has no words for)', 1); continue; }
     if (row.kind === BOOK_MET && rec.her_day[row.who] === 0) her_put(rec, row.who, row.w);
     rows.push(row);
@@ -119,16 +119,16 @@ const KEEP_KIND = { reed: HINT_REED, shore: HINT_SHORE, sweep: HINT_SWEEP, grove
 // on her page is dropped and counted.
 function conv_keeps(sc, rec, id, pg) {
   for (let part = 0; part < WORD_PARTS.length; part++) {
-    const q = pg[WORD_PARTS[part]];
-    if (q === undefined) continue;
-    if (!is_object(q)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    const kind = q.bed === 1 ? HINT_BED : KEEP_KIND[q.k];
+    const words = pg[WORD_PARTS[part]];
+    if (words === undefined) continue;
+    if (!is_object(words)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const kind = words.bed === 1 ? HINT_BED : KEEP_KIND[words.k];
     if (kind === undefined) { scan_add(sc, 'pages{}.' + WORD_PARTS[part] + ' (a haunt kind with no word)', 1); continue; }
     const at = id * WORD_PARTS.length + part;
-    rec.her_keep_x[at] = scan_int(sc, q.x, 0, TILE_MAX, 0);
-    rec.her_keep_y[at] = scan_int(sc, q.y, 0, TILE_MAX, 0);
+    rec.her_keep_x[at] = scan_int(sc, words.x, 0, TILE_MAX, 0);
+    rec.her_keep_y[at] = scan_int(sc, words.y, 0, TILE_MAX, 0);
     rec.her_keep_k[at] = kind;
-    scan_keys(sc, 'pages{}.' + WORD_PARTS[part], q, ['x', 'y', 'k', 'bed']);
+    scan_keys(sc, 'pages{}.' + WORD_PARTS[part], words, ['x', 'y', 'k', 'bed']);
   }
 }
 
@@ -142,8 +142,8 @@ function conv_her(sc, rec, pages) {
     const pg = pages[key];
     if (!is_object(pg)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
     if (is_object(pg.met)) {
-      const w = when_where(sc, pg.met);
-      if (w === null) scan_add(sc, 'pages{}.met (a part or place the game has no word for)', 1); else her_put(rec, id, w);
+      const where = when_where(sc, pg.met);
+      if (where === null) scan_add(sc, 'pages{}.met (a part or place the game has no word for)', 1); else her_put(rec, id, where);
     }
     conv_keeps(sc, rec, id, pg);
     scan_elems(sc, 'pages{}', [pg], ['met'].concat(WORD_PARTS));
@@ -156,19 +156,19 @@ function conv_seen(sc, rec, seen) {
   if (!is_object(seen)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   for (const key of Object.keys(seen)) {
     const id = id_of(key);
-    const a = seen[key];
-    if (!is_object(a)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    const cell = cell_of(a.k);
+    const seen_row = seen[key];
+    if (!is_object(seen_row)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const cell = cell_of(seen_row.k);
     if (id < 0 || cell < 0) { scan_add(sc, 'seenAt{} (an id or a place the rewrite has no room for)', 1); continue; }
     rec.seen_cell[id] = cell;
-    rec.seen_turn[id] = scan_int(sc, a.t, 0, I16_MAX, 0);
-    scan_elems(sc, 'seenAt{}', [a], ['k', 't']);
+    rec.seen_turn[id] = scan_int(sc, seen_row.t, 0, I16_MAX, 0);
+    scan_elems(sc, 'seenAt{}', [seen_row], ['k', 't']);
   }
 }
 
 // Fills the Log's rows, her met rows and her last sightings of the record from the old save `s` (read by chain_run).
-export function conv_pages(sc, rec, s) {
-  conv_her(sc, rec, s.pages);
-  conv_book(sc, rec, s.book);
-  conv_seen(sc, rec, s.seenAt);
+export function conv_pages(sc, rec, save) {
+  conv_her(sc, rec, save.pages);
+  conv_book(sc, rec, save.book);
+  conv_seen(sc, rec, save.seenAt);
 }

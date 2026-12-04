@@ -18,23 +18,23 @@ const I32_MAX = 2147483647;
 // A place key of the old save: the cell number as a string, or -1 when it is not a cell of the map.
 function cell_of_key(k) {
   if (!/^[0-9]+$/.test(k)) return -1;
-  const c = +k;
-  return c < MAP_CELLS ? c : -1;
+  const cell = +k;
+  return cell < MAP_CELLS ? cell : -1;
 }
 
 // The cell flags of the seen record: rev, been and into are lists of 0 and 1 by cell; walked is an object keyed by cell.
 function map_flags(sc, rec, seen) {
-  const n = scan_len(sc, seen.rev, MAP_CELLS);
-  for (let c = 0; c < n; c++) rec.rev[c] = scan_int(sc, seen.rev[c], 0, 1, 0);
+  const count = scan_len(sc, seen.rev, MAP_CELLS);
+  for (let cell = 0; cell < count; cell++) rec.rev[cell] = scan_int(sc, seen.rev[cell], 0, 1, 0);
   const nb = scan_len(sc, seen.been, MAP_CELLS);
-  for (let c = 0; c < nb; c++) rec.been[c] = scan_int(sc, seen.been[c], 0, 1, 0);
+  for (let cell = 0; cell < nb; cell++) rec.been[cell] = scan_int(sc, seen.been[cell], 0, 1, 0);
   const ni = scan_len(sc, seen.into, MAP_CELLS);
-  for (let c = 0; c < ni; c++) rec.into[c] = scan_int(sc, seen.into[c], 0, 1, 0);
+  for (let cell = 0; cell < ni; cell++) rec.into[cell] = scan_int(sc, seen.into[cell], 0, 1, 0);
   const wk = Object.keys(seen.walked || {});
   for (let i = 0; i < wk.length; i++) {
-    const c = cell_of_key(wk[i]);
-    if (c < 0) scan_add(sc, 'seen.walked{} (a key that is not a place cell)', 1);
-    else rec.walked[c] = seen.walked[wk[i]] ? 1 : 0;
+    const cell = cell_of_key(wk[i]);
+    if (cell < 0) scan_add(sc, 'seen.walked{} (a key that is not a place cell)', 1);
+    else rec.walked[cell] = seen.walked[wk[i]] ? 1 : 0;
   }
 }
 
@@ -42,13 +42,13 @@ function map_flags(sc, rec, seen) {
 function map_tiles(sc, rec, seen) {
   const keys = Object.keys(seen.tile || {});
   for (let i = 0; i < keys.length; i++) {
-    const c = cell_of_key(keys[i]), rows = seen.tile[keys[i]];
-    if (c < 0) { scan_add(sc, 'seen.tile{} (a key that is not a place cell)', 1); continue; }
-    const n = scan_len(sc, rows, ROWS_MAX);
-    const t = rec.tile_count;
-    rec.tile_cell[t] = c;
-    rec.tile_h[t] = n;
-    for (let y = 0; y < n; y++) rec.tile_rows[t * ROWS_MAX + y] = scan_int(sc, rows[y], 0, U32, 0);
+    const cell = cell_of_key(keys[i]), rows = seen.tile[keys[i]];
+    if (cell < 0) { scan_add(sc, 'seen.tile{} (a key that is not a place cell)', 1); continue; }
+    const count = scan_len(sc, rows, ROWS_MAX);
+    const tile = rec.tile_count;
+    rec.tile_cell[tile] = cell;
+    rec.tile_h[tile] = count;
+    for (let y = 0; y < count; y++) rec.tile_rows[tile * ROWS_MAX + y] = scan_int(sc, rows[y], 0, U32, 0);
     rec.tile_count += 1;
   }
 }
@@ -62,18 +62,18 @@ export function map_seen(sc, rec, seen) {
 // The wild creatures of the region: one record each. b is the reference's own percent over 100 (a draw of pct(), two decimals), kept as whole hundredths, 0 to 100, with no rounding;
 // s and cv are carried as they are; step 5 names them.
 export function map_creatures(sc, rec, cr) {
-  const n = scan_len(sc, cr, CR_MAX);
-  for (let i = 0; i < n; i++) {
-    const c = cr[i];
-    rec.cr_id[i] = scan_int(sc, c.id, I32_MIN, I32_MAX, 0);
-    rec.cr_sp[i] = scan_int(sc, c.sp, 0, 255, 0);
-    rec.cr_cell[i] = scan_int(sc, c.c, 0, MAP_CELLS - 1, 0);
-    rec.cr_b[i] = scan_hundredths(sc, c.b, 0, 100, 0);
-    rec.cr_s[i] = scan_int(sc, c.s, I32_MIN, I32_MAX, 0);
-    rec.cr_cv[i] = scan_int(sc, c.cv, I32_MIN, I32_MAX, 0);
-    rec.cr_young[i] = scan_int(sc, c.young, 0, 1, 0);
+  const count = scan_len(sc, cr, CR_MAX);
+  for (let i = 0; i < count; i++) {
+    const creature = cr[i];
+    rec.cr_id[i] = scan_int(sc, creature.id, I32_MIN, I32_MAX, 0);
+    rec.cr_sp[i] = scan_int(sc, creature.sp, 0, 255, 0);
+    rec.cr_cell[i] = scan_int(sc, creature.c, 0, MAP_CELLS - 1, 0);
+    rec.cr_b[i] = scan_hundredths(sc, creature.b, 0, 100, 0);
+    rec.cr_s[i] = scan_int(sc, creature.s, I32_MIN, I32_MAX, 0);
+    rec.cr_cv[i] = scan_int(sc, creature.cv, I32_MIN, I32_MAX, 0);
+    rec.cr_young[i] = scan_int(sc, creature.young, 0, 1, 0);
   }
-  rec.cr_count = n;
+  rec.cr_count = count;
   scan_elems(sc, 'regions[].map.cr[]', cr, ['id', 'sp', 'c', 'b', 's', 'cv', 'young']);
 }
 
@@ -89,27 +89,27 @@ function token_st(sc, word) {
 // gone). `gone` is the reference's record of a bolt (where she went to and when); it is kept as a flag, the routine makes the rest again.
 // The ways of her habits, ease and cues are step 5's and stay in `dropped`.
 export function map_tokens(sc, rec, toks) {
-  const n = scan_len(sc, toks, LIVE_CR_MAX);
-  for (let i = 0; i < n; i++) {
-    const t = toks[i][1];
+  const count = scan_len(sc, toks, LIVE_CR_MAX);
+  for (let i = 0; i < count; i++) {
+    const token = toks[i][1];
     rec.lc_cell[i] = toks[i][0];
-    rec.lc_id[i] = scan_int(sc, t.id, I32_MIN, I32_MAX, 0);
-    rec.lc_sp[i] = scan_int(sc, t.sp, 0, 255, 0);
-    rec.lc_x[i] = scan_int(sc, t.x, -1, 255, 0);
-    rec.lc_y[i] = scan_int(sc, t.y, -1, 255, 0);
-    rec.lc_st[i] = token_st(sc, t.st);
-    rec.lc_t[i] = scan_int(sc, t.t, 0, 32767, 0);
-    rec.lc_hide[i] = scan_int(sc, t.hide, 0, 255, 0);
-    rec.lc_face[i] = t.face < 0 ? -1 : 1;
-    rec.lc_gone_key[i] = token_gone(rec, t.gone);
+    rec.lc_id[i] = scan_int(sc, token.id, I32_MIN, I32_MAX, 0);
+    rec.lc_sp[i] = scan_int(sc, token.sp, 0, 255, 0);
+    rec.lc_x[i] = scan_int(sc, token.x, -1, 255, 0);
+    rec.lc_y[i] = scan_int(sc, token.y, -1, 255, 0);
+    rec.lc_st[i] = token_st(sc, token.st);
+    rec.lc_t[i] = scan_int(sc, token.t, 0, 32767, 0);
+    rec.lc_hide[i] = scan_int(sc, token.hide, 0, 255, 0);
+    rec.lc_face[i] = token.face < 0 ? -1 : 1;
+    rec.lc_gone_key[i] = token_gone(rec, token.gone);
     rec.lc_gone[i] = rec.lc_gone_key[i] === GONE_NONE ? 0 : 1;
-    token_ease(sc, rec, i, t);
-    token_others(sc, rec, i, t);
-    token_hab(sc, rec, i, t.hb);
-    token_hs(sc, rec, i, t.ind);
+    token_ease(sc, rec, i, token);
+    token_others(sc, rec, i, token);
+    token_hab(sc, rec, i, token.hb);
+    token_hs(sc, rec, i, token.ind);
   }
-  rec.lc_count = n;
-  scan_elems(sc, 'exp.live{}.cr[]', toks.map((t) => t[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb',
+  rec.lc_count = count;
+  scan_elems(sc, 'exp.live{}.cr[]', toks.map((token) => token[1]), ['id', 'sp', 'x', 'y', 'st', 't', 'hide', 'face', 'gone', 'hb',
     'ease', 'quiet', 'crowd', 'b', 'ready', 'go', 'fl', 'fid', 'wet', 'visit', 'edgeIn']);
 }
 
@@ -144,12 +144,12 @@ function token_others(sc, rec, i, token) {
 // rest of `ind` (her doings, her name, her routine's target) is made again.
 function token_hs(sc, rec, i, ind) {
   if (!ind || typeof ind !== 'object' || !ind.hs || typeof ind.hs !== 'object') return;
-  for (let s = 0; s < SLOT_N; s++) {
-    const h = ind.hs[SLOT_TAG[s]];
-    if (!h || typeof h !== 'object') continue;
-    const x = scan_int(sc, h.x, 0, TILE_KEY - 1, -1);
-    const y = scan_int(sc, h.y, 0, 255, -1);
-    if (x >= 0 && y >= 0) rec.lc_hs_at[i * SLOT_N + s] = y * TILE_KEY + x;
+  for (let slot = 0; slot < SLOT_N; slot++) {
+    const held = ind.hs[SLOT_TAG[slot]];
+    if (!held || typeof held !== 'object') continue;
+    const x = scan_int(sc, held.x, 0, TILE_KEY - 1, -1);
+    const y = scan_int(sc, held.y, 0, 255, -1);
+    if (x >= 0 && y >= 0) rec.lc_hs_at[i * SLOT_N + slot] = y * TILE_KEY + x;
   }
 }
 
@@ -169,14 +169,14 @@ function token_gone(rec, gone) {
 
 // Her ease (0 to 3), her quiet count, her stay's count and the count of far actions of a day's bolt (`gone.rest`), as the old
 // save kept them.
-function token_ease(sc, rec, i, t) {
-  rec.lc_ease[i] = scan_int(sc, t.ease, 0, EASE_GONE, 0);
+function token_ease(sc, rec, i, token) {
+  rec.lc_ease[i] = scan_int(sc, token.ease, 0, EASE_GONE, 0);
   // a bolt that has ended by the save's clock sets her at ease on her first action (backToRoutine)
   if (rec.lc_gone_key[i] === GONE_NONE && rec.lc_ease[i] === EASE_GONE) rec.lc_ease[i] = 0;
   // the reference counts quiet actions without end while she grazes; only two or three are read
-  rec.lc_quiet[i] = Math.min(255, scan_int(sc, t.quiet, 0, I32_MAX, 0));
-  rec.lc_crowd[i] = Math.min(255, scan_int(sc, t.crowd, 0, I32_MAX, 0));
-  if (t.gone && typeof t.gone === 'object') rec.lc_gone_rest[i] = Math.min(255, scan_int(sc, t.gone.rest, 0, I32_MAX, 0));
+  rec.lc_quiet[i] = Math.min(255, scan_int(sc, token.quiet, 0, I32_MAX, 0));
+  rec.lc_crowd[i] = Math.min(255, scan_int(sc, token.crowd, 0, I32_MAX, 0));
+  if (token.gone && typeof token.gone === 'object') rec.lc_gone_rest[i] = Math.min(255, scan_int(sc, token.gone.rest, 0, I32_MAX, 0));
 }
 
 // The habit a creature is playing (`hb`: { k, n, tell, v, notes, pose }): a sleep habit is carried as its three numbers (the pose is told
@@ -201,13 +201,13 @@ function notes_bits(notes) {
 // A feature's id is a letter or two and a number: b3 (a bush), k5, m2, sf7 (a strike mark). The first letter's code and the number are
 // kept; a bush emptied is a feature with `bare` set.
 function map_bare_one(sc, rec, cell, id) {
-  const m = /^([a-z]+)([0-9]+)$/.exec(id);
-  if (!m) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  const match = /^([a-z]+)([0-9]+)$/.exec(id);
+  if (!match) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   if (rec.bare_count >= BARE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
   const i = rec.bare_count;
   rec.bare_cell[i] = cell;
-  rec.bare_kind[i] = m[1].charCodeAt(0);
-  rec.bare_n[i] = +m[2];
+  rec.bare_kind[i] = match[1].charCodeAt(0);
+  rec.bare_n[i] = +match[2];
   rec.bare_count += 1;
 }
 

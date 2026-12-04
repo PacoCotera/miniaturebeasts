@@ -10,8 +10,8 @@ import { scan_int, scan_add, scan_fail, scan_keys } from './scan.mjs';
 const I32_MAX = 2147483647;
 const I32_MIN = -2147483648;
 
-function is_obj(v) {
-  return v !== null && typeof v === 'object' && !Array.isArray(v);
+function is_obj(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 // exp.stray { at, scope, cell, x, y } or null.
@@ -28,25 +28,25 @@ function conv_stray(sc, rec, st) {
 }
 
 // exp.mstrike { c, at } or null.
-function conv_mstrike(sc, rec, m) {
-  if (m === null || m === undefined) return;
-  if (!is_obj(m)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+function conv_mstrike(sc, rec, strike) {
+  if (strike === null || strike === undefined) return;
+  if (!is_obj(strike)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   rec.sk_ms_on = 1;
-  rec.sk_ms_cell = scan_int(sc, m.c, 0, MAP_CELLS - 1, 0);
-  rec.sk_ms_at = scan_int(sc, m.at, 0, I32_MAX, 0);
-  scan_keys(sc, 'exp.mstrike', m, ['c', 'at']);
+  rec.sk_ms_cell = scan_int(sc, strike.c, 0, MAP_CELLS - 1, 0);
+  rec.sk_ms_at = scan_int(sc, strike.at, 0, I32_MAX, 0);
+  scan_keys(sc, 'exp.mstrike', strike, ['c', 'at']);
 }
 
 // The stones of one place struck on this expedition: the keys are stone ids (k<number>).
 function conv_struck(sc, rec, cell, struck) {
   if (!is_obj(struck)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   for (const id of Object.keys(struck)) {
-    const m = /^k([0-9]+)$/.exec(id);
-    if (m === null) { scan_add(sc, 'exp.live{}.struck (an id that is not a stone)', 1); continue; }
+    const match = /^k([0-9]+)$/.exec(id);
+    if (match === null) { scan_add(sc, 'exp.live{}.struck (an id that is not a stone)', 1); continue; }
     if (!struck[id]) continue;
     if (rec.ss_count >= STRUCK_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
     rec.ss_cell[rec.ss_count] = cell;
-    rec.ss_n[rec.ss_count] = +m[1];
+    rec.ss_n[rec.ss_count] = +match[1];
     rec.ss_count += 1;
   }
 }
@@ -54,14 +54,14 @@ function conv_struck(sc, rec, cell, struck) {
 // A place's warned strike { x, y, at, peak }: one entry of the record's list, by the place's cell.
 function conv_place_strike(sc, rec, cell, st) {
   if (!is_obj(st)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  const n = rec.sk_ps_count;
-  if (n >= PS_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
-  rec.sk_ps_cell[n] = cell;
-  rec.sk_ps_x[n] = scan_int(sc, st.x, 0, 255, 0);
-  rec.sk_ps_y[n] = scan_int(sc, st.y, 0, 255, 0);
-  rec.sk_ps_at[n] = scan_int(sc, st.at, 0, I32_MAX, 0);
-  rec.sk_ps_peak[n] = st.peak ? 1 : 0;
-  rec.sk_ps_count = n + 1;
+  const count = rec.sk_ps_count;
+  if (count >= PS_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
+  rec.sk_ps_cell[count] = cell;
+  rec.sk_ps_x[count] = scan_int(sc, st.x, 0, 255, 0);
+  rec.sk_ps_y[count] = scan_int(sc, st.y, 0, 255, 0);
+  rec.sk_ps_at[count] = scan_int(sc, st.at, 0, I32_MAX, 0);
+  rec.sk_ps_peak[count] = st.peak ? 1 : 0;
+  rec.sk_ps_count = count + 1;
   scan_keys(sc, 'exp.live{}.strike', st, ['x', 'y', 'at', 'peak']);
 }
 
@@ -72,7 +72,7 @@ function live_cell(key) {
 
 // Every place of exp.live holds its stones struck and its warned strike apart: all of them are taken, in the order of the cells.
 function conv_live_strikes(sc, rec, live) {
-  const keys = Object.keys(live).filter((k) => live_cell(k) >= 0 && is_obj(live[k])).sort((a, b) => +a - +b);
+  const keys = Object.keys(live).filter((k) => live_cell(k) >= 0 && is_obj(live[k])).sort((first, second) => +first - +second);
   for (const key of keys) {
     const cell = live_cell(key);
     if (live[key].struck !== undefined && live[key].struck !== null) conv_struck(sc, rec, cell, live[key].struck);
@@ -98,18 +98,18 @@ const MAT_FIELD = ['sk_dark_e', 'sk_dark_d', 'sk_dark_s'];
 function conv_dark(sc, rec, ex) {
   rec.sk_dark = ex.dark ? 1 : 0;
   if (ex.darkRep === undefined || ex.darkRep === null) return;
-  const d = ex.darkRep;
-  if (!is_obj(d) || !Array.isArray(d.lost)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
-  rec.sk_dark_pods = scan_int(sc, d.dropped, 0, 255, 0);
-  for (const l of d.lost) if (!conv_lost(sc, rec, l)) return;
-  scan_keys(sc, 'exp.darkRep', d, ['dropped', 'lost']);
+  const dark = ex.darkRep;
+  if (!is_obj(dark) || !Array.isArray(dark.lost)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
+  rec.sk_dark_pods = scan_int(sc, dark.dropped, 0, 255, 0);
+  for (const lost of dark.lost) if (!conv_lost(sc, rec, lost)) return;
+  scan_keys(sc, 'exp.darkRep', dark, ['dropped', 'lost']);
 }
 
 // One supply lost: { k: 'e' | 'd' | 's', text: '<n> <supply>' }. Returns 0 when it is not one (the save is refused).
-function conv_lost(sc, rec, l) {
-  const m = is_obj(l) && typeof l.text === 'string' ? /^([0-9]+) /.exec(l.text) : null;
-  if (!is_obj(l) || MAT_AT[l.k] === undefined || m === null) { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
-  rec[MAT_FIELD[MAT_AT[l.k]]] = scan_int(sc, +m[1], 0, 255, 0);
+function conv_lost(sc, rec, lost) {
+  const match = is_obj(lost) && typeof lost.text === 'string' ? /^([0-9]+) /.exec(lost.text) : null;
+  if (!is_obj(lost) || MAT_AT[lost.k] === undefined || match === null) { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
+  rec[MAT_FIELD[MAT_AT[lost.k]]] = scan_int(sc, +match[1], 0, 255, 0);
   return 1;
 }
 
@@ -128,8 +128,8 @@ export function conv_skulls(sc, rec, skulls) {
 
 // s: the old save after the chain. The keys it takes are named in convert.mjs (exp.live's strike and struck, exp's stray, mstrike,
 // passWarned, hitAt, stats, dark and darkRep).
-export function conv_strike(sc, rec, s) {
-  const ex = is_obj(s.exp) ? s.exp : null;
+export function conv_strike(sc, rec, save) {
+  const ex = is_obj(save.exp) ? save.exp : null;
   if (ex === null) return;
   conv_dark(sc, rec, ex);
   conv_stray(sc, rec, ex.stray);

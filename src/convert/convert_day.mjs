@@ -22,16 +22,16 @@ function fed_id_of(key, value) {
 
 // A key `<id>:sleep` with a plain id inside the table and a state the rewrite names. Returns the id, or -1.
 function sleep_id_of(key, value) {
-  const m = /^([0-9]+):sleep$/.exec(key);
-  if (!m || +m[1] >= ID_MAX || (value !== 'played' && value !== 'lost' && value !== 'missed')) return -1;
-  return +m[1];
+  const match = /^([0-9]+):sleep$/.exec(key);
+  if (!match || +match[1] >= ID_MAX || (value !== 'played' && value !== 'lost' && value !== 'missed')) return -1;
+  return +match[1];
 }
 
 // A key `read:<id>:<x>,<y>`: her prints at the haunt tile read today. Returns [id, x, y], or null when it is not one the table holds.
 function read_of(key, value) {
-  const m = /^read:([0-9]+):([0-9]+),([0-9]+)$/.exec(key);
-  if (!m || !value || +m[1] >= ID_MAX || +m[2] > 255 || +m[3] > 255) return null;
-  return [+m[1], +m[2], +m[3]];
+  const match = /^read:([0-9]+):([0-9]+),([0-9]+)$/.exec(key);
+  if (!match || !value || +match[1] >= ID_MAX || +match[2] > 255 || +match[3] > 255) return null;
+  return [+match[1], +match[2], +match[3]];
 }
 
 const SLEEP_STATE = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
@@ -40,10 +40,10 @@ const RANGE_OF = { far: RANGE_FAR, mid: RANGE_MID, near: RANGE_NEAR };
 // A key of a note made today: `sn:<id>:<range>` of a sleeper, `st:<id>:<range>` of a plain sight, `sight:<id>` the sighting paid. Returns
 // [id, the NOTED_* bit], or null when it is not one the table holds.
 function noted_of(key, value) {
-  const m = /^(sn|st):([0-9]+):(far|mid|near)$/.exec(key);
-  if (m && value && +m[2] < ID_MAX) return [+m[2], (m[1] === 'sn' ? NOTED_SLEEPER : NOTED_STILL) + RANGE_OF[m[3]]];
-  const s = /^sight:([0-9]+)$/.exec(key);
-  return s && value && +s[1] < ID_MAX ? [+s[1], NOTED_SIGHT] : null;
+  const match = /^(sn|st):([0-9]+):(far|mid|near)$/.exec(key);
+  if (match && value && +match[2] < ID_MAX) return [+match[2], (match[1] === 'sn' ? NOTED_SLEEPER : NOTED_STILL) + RANGE_OF[match[3]]];
+  const sight = /^sight:([0-9]+)$/.exec(key);
+  return sight && value && +sight[1] < ID_MAX ? [+sight[1], NOTED_SIGHT] : null;
 }
 
 // One key of the day's habit record: carried into the record when it is one of the three kinds the rewrite keeps and the record has room.
@@ -126,5 +126,5 @@ function habit_record(rec, id, hab, old) {
   const kept = old.sample && HAB_SAMPLE[hab] !== 0 ? REC_KEPT : 0;
   rec.night_hab_rec[id * HAB_N + hab] = got_bits(old.got) | noted | kept;
   const tuft = old.sample && kept === 0;
-  return tuft || Object.keys(old).some((f) => !HAB_FIELDS_CARRIED.includes(f)) ? 1 : 0;
+  return tuft || Object.keys(old).some((field) => !HAB_FIELDS_CARRIED.includes(field)) ? 1 : 0;
 }

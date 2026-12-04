@@ -27,21 +27,21 @@ function add(list, word) {
 }
 
 // What the record keeps and the page does not use yet.
-function record_words(rec, w, list) {
+function record_words(rec, world, list) {
   if (rec.mibi_count > 0) add(list, 'mibis');
   if (rec.known_count > 0 || rec.met_count > 0 || rec.found_count > 0) add(list, 'finds and species lists');
   if (rec.carried_count > 0 || rec.lead_id >= 0) add(list, 'who he carries');
   if (rec.exp_hold > 0 || rec.exp_shield > 0) add(list, 'hold size and Shield');
   if (rec.fr_count > 0) add(list, 'fruit on the ground');
   let unheld = 0;
-  for (let c = 0; c < rec.into.length; c++) if (rec.into[c] && world_slot(w, c) < 0) unheld += 1;
+  for (let cell = 0; cell < rec.into.length; cell++) if (rec.into[cell] && world_slot(world, cell) < 0) unheld += 1;
   if (unheld > 0) add(list, unheld + ' places not baked');
 }
 
 // rec: the record the old save became; dropped: the converter's list; w: the world of the set the game is played in. Returns the line.
-export function leftout_line(rec, dropped, w) {
+export function leftout_line(rec, dropped, world) {
   const words = [];
   for (let i = 0; i < dropped.length; i++) if (dropped[i].count > 0 && dropped[i].step !== 0) add(words, group_of(dropped[i].field));
-  record_words(rec, w, words);
+  record_words(rec, world, words);
   return words.length === 0 ? 'left out: nothing' : 'left out: ' + words.join(', ');
 }
