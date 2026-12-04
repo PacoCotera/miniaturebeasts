@@ -2,7 +2,54 @@
  "src": {
   "long_lines": 205,
   "params_over_5": 213,
-  "one_letter_names": 5852,
+  "comment_stale_names": 26,
+  "comment_wrap_stumps": 548,
+  "history_not_yet": 5,
+  "history_step_tags": 35,
+  "history_job_names": 4,
+  "history_kept_for": 4,
+  "history_later_step": 5,
+  "one_letter_names": {
+   "convert": 0,
+   "data": 17,
+   "input": 0,
+   "land": 5835,
+   "lvgl": 0,
+   "main": 0,
+   "platform": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
+  },
+  "one_letter_fields": {
+   "data": 0,
+   "input": 0,
+   "land": 294,
+   "lvgl": 1,
+   "main": 5,
+   "render": 17,
+   "rules": 67,
+   "sound": 1,
+   "state": 15,
+   "store": 15,
+   "ui": 74
+  },
+  "one_letter_exports": {
+   "data": 0,
+   "input": 0,
+   "land": 4,
+   "lvgl": 0,
+   "main": 0,
+   "render": 0,
+   "rules": 0,
+   "sound": 0,
+   "state": 0,
+   "store": 0,
+   "ui": 0
+  },
   "complexity": {
    "count": 1,
    "offenders": [
@@ -21,17 +68,30 @@
  "tools": {
   "long_lines": 1,
   "params_over_5": 19,
-  "one_letter_names": 5,
+  "comment_stale_names": 2,
+  "comment_wrap_stumps": 23,
+  "history_not_yet": 1,
+  "history_step_tags": 6,
+  "history_job_names": 50,
+  "history_kept_for": 1,
+  "history_later_step": 0,
+  "one_letter_names": {
+   "tools": 5
+  },
+  "one_letter_fields": {
+   "tools": 258
+  },
+  "one_letter_exports": {
+   "tools": 0
+  },
   "complexity": {
-   "count": 54,
+   "count": 52,
    "offenders": [
     "budget-scan.mjs blank",
     "budget-scan.mjs structure",
     "check-imports.mjs main",
     "check-maint.mjs report",
     "check-maint.mjs unit_measure",
-    "check-sizes.mjs functions",
-    "check-sizes.mjs read_folder",
     "check-station-pair.mjs report",
     "check-structure.mjs loosened",
     "check-structure.mjs main",
