@@ -37,7 +37,7 @@
    ]
   },
   "cognitive": {
-   "count": 73,
+   "count": 72,
    "offenders": {
     "convert/chain.mjs chain_check": "",
     "convert/convert.mjs conv_exp": "",
@@ -86,7 +86,6 @@
     "rules/edge.mjs edge_side_open": "",
     "rules/finds.mjs finds_confirm": "",
     "rules/finds.mjs finds_way_of": "",
-    "rules/haunts.mjs bed_pick": "",
     "rules/haunts.mjs haunts_night": "",
     "rules/idle-lead.mjs lead_out": "",
     "rules/idle-way.mjs idle_way_of": "",
