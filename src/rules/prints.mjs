@@ -34,7 +34,7 @@ import { book_from } from '../state/book.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches, sight_on_screen } from './sight.mjs';
 
 export const PRINTS_NONE = 0;
 export const PRINTS_NEW = 1;       // a print waits to be read
@@ -234,8 +234,9 @@ export function prints_loika_near(game) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) {
     const unseen = night_is_named(game.night, place.cr_id[i]) === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
-    if (unseen || sight_has(game, place.cr_x[i], place.cr_y[i]) !== 1) continue;
-    if (place.cr_hab[i] !== HAB_NONE || cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= PRINT_STAY) return i;
+    if (unseen || sight_reaches(game, place.cr_x[i], place.cr_y[i]) !== 1) continue;
+    const plays = place.cr_hab[i] !== HAB_NONE && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1;
+    if (plays || cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= PRINT_STAY) return i;
   }
   return -1;
 }

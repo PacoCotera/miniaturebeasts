@@ -16,7 +16,7 @@ import { trip_met_add } from '../state/bay.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { her_seen_put } from '../state/her.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { book_met } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
@@ -29,7 +29,8 @@ import { HAB_NONE } from '../data/habit.mjs';
 export function feed_name_sight(game, realm) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (!sight_has(game, pl.cr_x[i], pl.cr_y[i])) continue;
+    // the reference's nameSeen: on the screen (not `away`) and in sight
+    if (!sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) || !sight_reaches(game, pl.cr_x[i], pl.cr_y[i])) continue;
     trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
     // one that keeps no routine is not named or noted here (the next species jobs)
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;

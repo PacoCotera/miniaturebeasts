@@ -25,7 +25,7 @@ import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { prints_loika_near, prints_read_beside } from './prints.mjs';
 import { FRONT_NONE, FRONT_LOIKA, FRONT_TUFT } from './front.mjs';
 
@@ -51,7 +51,7 @@ function routine(place, i) {
 
 // She is in view and not hiding.
 function visible(game, place, i) {
-  return place.cr_hide[i] === 0 && sight_has(game, place.cr_x[i], place.cr_y[i]) === 1;
+  return place.cr_hide[i] === 0 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
 }
 
 // She is in view, not hiding and not bolted: one the check button can keep still with.
@@ -68,14 +68,14 @@ function playing_or_asleep(game, place, i) {
   return place.cr_hab[i] !== HAB_NONE || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1;
 }
 
-// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees: the first of the list, or -1. Hands
-// free of fruit and no cave.
+// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the first, or -1.
+// Hands free of fruit and no cave.
 function her_playing(game, lv) {
   const place = game_here(game);
   if (game.carry !== 0 || lv.ground === GROUND_CAVE) return -1;
   for (let i = 0; i < place.cr_n; i++) {
     if (!routine(place, i) || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) continue;
-    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1) return i;
+    if (seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) return i;
   }
   return -1;
 }

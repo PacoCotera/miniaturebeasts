@@ -18,7 +18,7 @@ import { game_here, game_note_add } from '../state/game.mjs';
 import { night_sleep_set, night_rec, day_part, night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
 import { game_cr_face } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end } from '../state/creature-routine.mjs';
@@ -58,7 +58,8 @@ export function habit_want(game, id) {
 
 // In sight and on the screen, and not gone (the reference's hbVisible).
 function visible(game, pl, i) {
-  return pl.cr_gone[i] === 0 && sight_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 ? 1 : 0;
+  const in_view = sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1;
+  return pl.cr_gone[i] === 0 && in_view ? 1 : 0;
 }
 
 // Is the clock's part dusk or night? A press that turned the day is in the night that ends.

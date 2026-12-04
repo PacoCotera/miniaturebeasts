@@ -25,7 +25,7 @@ import { end_can_send } from '../state/hold.mjs';
 import { day_part } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { seen_is_seen } from './seen.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches } from './sight.mjs';
 import { note_take } from './note.mjs';
 import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
@@ -172,7 +172,7 @@ export function keep_offer(game, lv, places, i) {
 function note_allowed(game, lv, i) {
   const place = game_here(game);
   if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 || place.cr_hide[i] !== 0 || game.carry !== 0 || lv.ground === GROUND_CAVE) return 0;
-  return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_has(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+  return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
 // Keep still facing creature `i` (the one in front, or the one the check button is about): the note, the hold, then the lines: the hold's

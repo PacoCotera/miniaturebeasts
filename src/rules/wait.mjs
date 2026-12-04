@@ -13,7 +13,7 @@ import { game_here, game_note_add } from '../state/game.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { day_spend } from './day.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
-import { sight_has } from './sight.mjs';
+import { sight_reaches } from './sight.mjs';
 import { stand_on, stand_ground, STAND_LOIKA } from './stand.mjs';
 import { wait_words_before, wait_words_diff, wait_words_pack } from './wait-words.mjs';
 
@@ -31,7 +31,7 @@ function seen_take(game) {
   const place = game_here(game);
   seen_count = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (place.cr_hide[i] !== 0 || !sight_has(game, place.cr_x[i], place.cr_y[i])) continue;
+    if (place.cr_hide[i] !== 0 || !sight_reaches(game, place.cr_x[i], place.cr_y[i])) continue;
     seen_id[seen_count] = place.cr_id[i];
     seen_x[seen_count] = place.cr_x[i];
     seen_y[seen_count] = place.cr_y[i];
@@ -49,7 +49,7 @@ function seen_of(id) {
 function seen_moved(game, place) {
   for (let i = 0; i < place.cr_n; i++) {
     const at = seen_of(place.cr_id[i]);
-    if (at < 0 || place.cr_hide[i] !== 0 || !sight_has(game, place.cr_x[i], place.cr_y[i])) continue;
+    if (at < 0 || place.cr_hide[i] !== 0 || !sight_reaches(game, place.cr_x[i], place.cr_y[i])) continue;
     if (seen_x[at] !== place.cr_x[i] || seen_y[at] !== place.cr_y[i]) return 1;
   }
   return 0;
@@ -58,7 +58,7 @@ function seen_moved(game, place) {
 // A creature a routine step may take: in sight before and now, not hiding, idle.
 function idle_one(game, place, i) {
   if (place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || seen_of(place.cr_id[i]) < 0) return 0;
-  return sight_has(game, place.cr_x[i], place.cr_y[i]);
+  return sight_reaches(game, place.cr_x[i], place.cr_y[i]);
 }
 
 function idle_count(game, place) {
