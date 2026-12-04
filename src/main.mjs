@@ -436,7 +436,7 @@ async function game_start() {
   boot_game_on();
   play.ready = 1;
   land_ahead();
-  await page_boot(play, on_key, game_changed, () => codec_write(play.rec));   // the switch, the Dock, the Station; the save text goes in a note
+  await page_boot(play, on_key, game_changed, () => codec_write(play.rec));   // the switch, the Dock, the Station; the save is for notes
   await tests_open();
   platform_ready();
 }

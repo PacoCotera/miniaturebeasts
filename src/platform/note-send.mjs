@@ -23,9 +23,9 @@ export function note_context(build, game, screen) {
 
 // The words "Sent with it" shows, in plain values.
 export function note_sent_with(context) {
-  const c = context.companion;
+  const where = context.companion;
   const screen = (context.layout.phone ? 'phone ' : 'laptop ') + context.layout.w + ' × ' + context.layout.h;
-  return ['build ' + context.build, c.place, 'tile ' + c.tile, screen].join(' · ');
+  return ['build ' + context.build, where.place, 'tile ' + where.tile, screen].join(' · ');
 }
 
 // The text "Copy playtest notes" puts on the clipboard: what the page knows, then his words.
