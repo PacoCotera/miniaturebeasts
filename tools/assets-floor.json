@@ -1,5 +1,5 @@
 {
- "entries_without_source": 295,
+ "entries_without_source": 291,
  "sources_without_record": [
   "hud/battery",
   "hud/check",
@@ -37,7 +37,6 @@
   "parity/bake-art.mjs",
   "parity/bake-daystrip.mjs",
   "parity/bake-faces.py",
-  "parity/bake-fx-art.py",
   "parity/bake-hold-art.mjs",
   "parity/bake-look-art.py",
   "parity/bake-probe-art.py",
@@ -51,7 +50,6 @@
   "baked/creature-art.json",
   "baked/day-strip.json",
   "baked/face-art.json",
-  "baked/fx-art.json",
   "baked/hold-art.json",
   "baked/light.json",
   "baked/look-art.json",

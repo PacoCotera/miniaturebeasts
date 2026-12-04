@@ -1,6 +1,6 @@
 // The effects painted into the world view's picture of palette numbers, after the world: the burst at a thing, the Call's pulse and the
 // find glints (the reference's frame loop at f901589). The rings and ticks are UI marks drawn by code, as the owner allowed; the glint is
-// the signed piece baked from the reference (baked/fx-art.json). Coordinates are place pixels; `port` (render/blit.mjs port_of) is the view
+// the signed piece of the reference (assets/fx/glint.png). Coordinates are place pixels; `port` (render/blit.mjs port_of) is the view
 // and the camera.
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import {
@@ -84,7 +84,7 @@ function burst_draw(port, x, y, age) {
   }
 }
 
-// All the effects of the record that are painted into the view. art: baked/fx-art.json read by store/fxart.mjs.
+// All the effects of the record that are painted into the view. art: baked/pack/fx.pack read by store/fxart.mjs.
 export function fx_draw(port, fx, art, now) {
   for (let i = 0; i < fx.burst_n; i++) {
     const age = now - fx.burst_at[i];

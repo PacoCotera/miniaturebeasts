@@ -90,9 +90,10 @@ function look_entries() {
   return out;
 }
 
-function fx_entries() {
-  const art = json('fx-art.json');
-  return [pic_of(art.glint), ...art.icons.map(pic_of)];
+// The look's and the effects' pictures are laid on the walk art's palette whole: its number 0 is the void colour of the outlines, and
+// a clear pixel is number 256, which is why those pictures are 2 bytes a pixel.
+function walk_palette() {
+  return palette_of(json('walk-art.json').palette, 256);
 }
 
 function weather_entries() {
@@ -218,7 +219,8 @@ function tiles_entries() {
 const FAMILIES = [
   [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, () => manifest_entries('hud')],
     [PACK_LOOK, look_entries],
-  [PACK_FX, fx_entries], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries], [PACK_HOLD, hold_entries],
+  [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
+  [PACK_HOLD, hold_entries],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],
   [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
 ];

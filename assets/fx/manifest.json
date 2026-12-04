@@ -2,8 +2,8 @@
 {"name":"fx/glint","file":"glint.png","sha256":"826c20247312458306b6025ffc9c2cd53a0202c48f8e44f366a001a8b250c6a1","origin":"game","path":"prototypes/exploration/art/props/find-glint-1.png","made":"painted","desk":"art","sign":"67c6fad30e","licence":"ours"}
 ],
 "entries": [
-{"entry":0,"name":"fx/glint","kind":"picture","w":12,"h":13,"dx":0,"dy":0},
-{"entry":1,"name":"fx/icon_energy","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
-{"entry":2,"name":"fx/icon_data","kind":"picture","w":14,"h":14,"dx":0,"dy":0},
-{"entry":3,"name":"fx/icon_essence","kind":"picture","w":14,"h":14,"dx":0,"dy":0}
+{"entry":0,"name":"fx/glint","kind":"picture","w":12,"h":13,"dx":0,"dy":0,"from":"fx/glint","colours":"exact"},
+{"entry":1,"name":"fx/icon_energy","kind":"picture","w":12,"h":12,"dx":0,"dy":0,"from":"hud/energy","colours":"exact"},
+{"entry":2,"name":"fx/icon_data","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"hud/data","colours":"exact"},
+{"entry":3,"name":"fx/icon_essence","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"hud/essence","colours":"exact"}
 ] }
