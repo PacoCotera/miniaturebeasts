@@ -3,18 +3,23 @@
 // and no other repository.
 // Row 21: each entry of each pack in baked/pack/ has exactly one row, whose kind, w, h, dx and dy are the pack directory's; a row with no
 // entry fails too. The floor tools/assets-floor.json keeps `entries_without_source`, the rows with no `from`; it only falls.
-// Row 24: every name is `pack/name[_state][_dir][_size][_frame][_colours]` (name_error below, the one place the grammar is written), its
-// pack is the manifest's, no name is used twice, and no two names differ only by `-` and `_`.
+// Row 24: every name (an entry's, and a source's) is `pack/name[_state][_dir][_size][_frame][_colours]` (name_error below, the one place
+// the grammar is written), its pack is the manifest's, no name is used twice, and no two names differ only by `-` and `_`.
+// Rows 22 and 25 are in tools/check-assets-sources.mjs (its header says what they read): every source is its row's file, and no bake script
+// opens a picture but those on the floor's list. Their lists are in the floor file beside the count of entries without a source.
 // usage: node tools/check-assets.mjs [--write-floor]
 //        node tools/check-assets.mjs --rows <pack>     (the rows a pack's directory gives for entries that have none)
+// MB_ORIGIN_GAME: where the old game's repository is, for the origin half of row 22 (default: where the dev host keeps it).
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pack_new, pack_open, pack_pic } from '../src/store/pack.mjs';
 import { PACK_NAME, PACK_EXT } from '../src/data/pack-file.mjs';
 import { require_rebased } from './rebased-tree.mjs';
+import { sources_check, readers_check, ORIGIN_SKIPPED } from './check-assets-sources.mjs';
 
 const GAME_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+const GAME_REPOSITORY = '/home/mb/mb/miniaturebeasts';
 const FLOOR_FILE = join(GAME_ROOT, 'tools', 'assets-floor.json');
 const MANIFEST_FORMAT = 1;
 const FIELD = /^([a-z][a-z0-9]*|[0-9]+|[0-9]+px)(-[a-z0-9]+)*$/;
@@ -129,21 +134,24 @@ function entries_check(pack, entries, rows) {
 function names_check(named) {
   const failures = [];
   const seen = new Map();
-  for (const { pack, entry, name } of named) {
+  for (const { pack, where, name } of named) {
     const why = name_error(name, pack);
-    if (why !== null) failures.push(pack + ': entry ' + entry + ' name "' + name + '": ' + why + ' (docs/assets.md, the names)');
+    if (why !== null) failures.push(pack + ': ' + where + ' name "' + name + '": ' + why + ' (docs/assets.md, the names)');
     if (typeof name !== 'string') continue;
     const same = name.replaceAll('-', '_');
     if (!seen.has(same)) seen.set(same, name);
-    else failures.push(pack + ': entry ' + entry + ' name "' + name + '" is also "' + seen.get(same) + '" (or only "-" and "_" differ)');
+    else failures.push(pack + ': ' + where + ' name "' + name + '" is also "' + seen.get(same) + '" (or only "-" and "_" differ)');
   }
   return failures;
 }
 
-// Reads every pack and its manifest under `root`: the failures of rows 21 and 24 and the counts the last line gives.
-export function check_assets(root) {
+// Reads every pack and its manifest under `root`: the failures of rows 21, 22, 24 and 25 and the counts the last lines give. `floor` is the
+// floor file's text (the lists of rows 22 and 25), `dirs` the origins' repositories ({ game: path }); with none the origin half is skipped.
+export function check_assets(root, { floor = {}, dirs = {} } = {}) {
   const failures = [];
   const named = [];
+  const source_named = [];
+  const packs = [];
   const counts = { packs: 0, entries: 0, rows: 0, no_source: 0 };
   for (const { pack, entries } of packs_of(root)) {
     counts.packs += 1;
@@ -156,10 +164,15 @@ export function check_assets(root) {
     counts.rows += rows.length;
     counts.no_source += rows.filter((row) => row.from === undefined).length;
     failures.push(...entries_check(pack, entries, rows));
-    for (const row of rows) named.push({ pack, entry: row.entry, name: row.name });
+    for (const row of rows) named.push({ pack, where: 'entry ' + row.entry, name: row.name });
+    for (const row of found.manifest.sources) source_named.push({ pack, where: 'source ' + row.file, name: row.name });
+    packs.push({ pack, sources: found.manifest.sources });
   }
-  failures.push(...names_check(named));
-  return { failures, counts };
+  failures.push(...names_check(named), ...names_check(source_named));
+  const sources = sources_check(root, packs, floor, dirs);
+  const readers = readers_check(root, floor);
+  failures.push(...sources.failures, ...readers.failures);
+  return { failures, counts, drop: { ...sources.drop, ...readers.drop }, sources, readers };
 }
 
 // The rows a pack's directory gives for entries that have none, as text to paste into its manifest; the name is left empty for the person.
@@ -175,25 +188,48 @@ export function rows_missing(root, pack) {
     .map((entry) => '{ "entry": ' + entry.entry + ', "name": "", "kind": "' + entry.kind + '"' + sizes(entry) + ' }');
 }
 
-// The last lines: the failures first, then the one line of counts against the floor. Returns the exit code.
-function report(result, floor) {
-  const { failures, counts } = result;
-  for (const line of failures) console.log('FAIL ' + line);
-  const kept = floor === null ? null : floor.entries_without_source;
-  let bad = failures.length;
-  if (kept !== null && counts.no_source > kept) {
-    console.log('FAIL entries with no source rose from ' + kept + ' to ' + counts.no_source
-      + ': give the new rows their `from` (docs/assets.md); the floor never rises');
-    bad += 1;
-  }
-  const floor_text = kept === null ? 'missing: node tools/check-assets.mjs --write-floor' : kept;
-  console.log('check-assets: ' + counts.packs + ' packs, ' + counts.entries + ' entries, ' + counts.rows + ' rows, '
-    + counts.no_source + ' entries with no source (floor ' + floor_text + ')');
-  if (bad === 0 && counts.no_source < kept) console.log('lower the floor with --write-floor in the same commit');
-  return kept === null || bad > 0 ? 1 : 0;
+// The lines under the count: row 22's (the origin half or its SKIPPED line) and row 25's.
+function row_lines(result, floor) {
+  const { sources, readers } = result;
+  const origin = sources.origin.skipped ? ORIGIN_SKIPPED : sources.origin.checked + ' rows read against the origin\'s objects';
+  const listed = (floor.bake_scripts_that_open_a_picture ?? []).length;
+  console.log('check-assets sources: ' + sources.files + ' rows, every file is its row\'s; origin half: ' + origin);
+  console.log('check-assets readers: ' + readers.count + ' bake scripts open a picture (floor ' + listed + ')');
 }
 
-// --write-floor: the floor takes today's count when it is lower (or the file is new); it never rises.
+// What the floor file can drop: a lower count of entries without a source, and the names of its lists that no longer need to be on them.
+function lowerable(result, floor) {
+  const lists = Object.values(result.drop).some((names) => names.length > 0);
+  return lists || (floor.entries_without_source !== undefined && result.counts.no_source < floor.entries_without_source);
+}
+
+// The last lines: the failures first, then the counts against the floor. Returns the exit code.
+function report(result, floor) {
+  const { failures, counts } = result;
+  const known = floor ?? {};
+  const kept = known.entries_without_source;
+  const rose = kept !== undefined && counts.no_source > kept;
+  for (const line of failures) console.log('FAIL ' + line);
+  if (rose) console.log('FAIL ' + rise_text(kept, counts));
+  console.log(count_text(counts, kept));
+  row_lines(result, known);
+  const bad = failures.length > 0 || rose;
+  if (!bad && lowerable(result, known)) console.log('lower the floor with --write-floor in the same commit');
+  return kept === undefined || bad ? 1 : 0;
+}
+
+const rise_text = (kept, counts) => 'entries with no source rose from ' + kept + ' to ' + counts.no_source
+  + ': give the new rows their `from` (docs/assets.md); the floor never rises';
+
+// The count line; `kept` is the floor's count, undefined when the floor file is missing.
+function count_text(counts, kept) {
+  const floor_text = kept === undefined ? 'missing: node tools/check-assets.mjs --write-floor' : kept;
+  return 'check-assets: ' + counts.packs + ' packs, ' + counts.entries + ' entries, ' + counts.rows + ' rows, '
+    + counts.no_source + ' entries with no source (floor ' + floor_text + ')';
+}
+
+// --write-floor: the floor takes today's count when it is lower (or the file is new), and each list loses the names that no longer
+// need it; it never rises.
 function write_floor(result, floor) {
   const now = result.counts.no_source;
   if (floor !== null && now > floor.entries_without_source) {
@@ -202,10 +238,15 @@ function write_floor(result, floor) {
     return 1;
   }
   require_rebased(FLOOR_FILE);
-  writeFileSync(FLOOR_FILE, JSON.stringify({ entries_without_source: now }, null, 1) + '\n');
+  const kept = { entries_without_source: now };
+  for (const [list, dropped] of Object.entries(result.drop)) kept[list] = (floor?.[list] ?? []).filter((name) => !dropped.includes(name));
+  writeFileSync(FLOOR_FILE, JSON.stringify(kept, null, 1) + '\n');
   console.log('floor written: ' + FLOOR_FILE + ' (' + now + ')');
   return 0;
 }
+
+// The old game's repository: MB_ORIGIN_GAME, else where the dev host keeps it. A path not there makes the origin half print SKIPPED.
+const origin_dirs = () => ({ game: process.env.MB_ORIGIN_GAME ?? GAME_REPOSITORY });
 
 function main(args) {
   if (args[0] === '--rows') {
@@ -215,7 +256,7 @@ function main(args) {
     return 0;
   }
   const floor = existsSync(FLOOR_FILE) ? JSON.parse(readFileSync(FLOOR_FILE, 'utf8')) : null;
-  const result = check_assets(GAME_ROOT);
+  const result = check_assets(GAME_ROOT, { floor: floor ?? {}, dirs: origin_dirs() });
   if (args.includes('--write-floor') && result.failures.length === 0) return write_floor(result, floor);
   return report(result, floor);
 }

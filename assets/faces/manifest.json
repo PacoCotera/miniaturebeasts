@@ -1,4 +1,6 @@
-{ "format": 1, "pack": "faces", "sources": [],
+{ "format": 1, "pack": "faces", "sources": [
+{"name":"faces/sketch_loika_48px","file":"sketch_loika_48px.png","sha256":"9c1add31646df2e37f4bfed5fdf69b01fded9056338bb2b3973e5fc1420a3562","origin":"game","path":"prototypes/exploration/art/ui/log-sketch-loika-48.png","made":"painted","desk":"art","sign":"0a2463371d","licence":"ours"}
+],
 "entries": [
 {"entry":0,"name":"faces/day_dawn_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0},
 {"entry":1,"name":"faces/day_dawn_14px_colours","kind":"table"},

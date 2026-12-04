@@ -1,1 +1,30 @@
-{ "entries_without_source": 358 }
+{
+ "entries_without_source": 358,
+ "sources_without_record": [
+  "look/take-dew_still",
+  "look/take-pod_still",
+  "look/take-tuft_still",
+  "look/wind_e",
+  "look/wind_n",
+  "look/wind_s",
+  "look/wind_w",
+  "look/you-here_still"
+ ],
+ "sources_signed_after_pin": [
+  "look/take-dew_still",
+  "look/take-pod_still",
+  "look/take-tuft_still"
+ ],
+ "bake_scripts_that_open_a_picture": [
+  "parity/bake-art.mjs",
+  "parity/bake-daystrip.mjs",
+  "parity/bake-faces.py",
+  "parity/bake-fx-art.py",
+  "parity/bake-hold-art.mjs",
+  "parity/bake-hud.py",
+  "parity/bake-look-art.py",
+  "parity/bake-pieces-art.mjs",
+  "parity/bake-probe-art.py",
+  "tools/bake-map-art.mjs"
+ ]
+}

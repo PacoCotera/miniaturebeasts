@@ -1,4 +1,14 @@
-{ "format": 1, "pack": "hold", "sources": [],
+{ "format": 1, "pack": "hold", "sources": [
+{"name":"hold/slab","file":"slab.png","sha256":"806bf9a38169d89911c5284ac6a1a2d7adbecd392d1975b2b041a0555b85013a","origin":"game","path":"prototypes/exploration/art/props/prop-slab.png","made":"painted","desk":"art","sign":"5dc7a6493d","licence":"ours"},
+{"name":"hold/pod_lime_12px","file":"pod_lime_12px.png","sha256":"77eac5f4e4c2926080093acfcc1478610239042ec6313dff9b53dbb2212345bf","origin":"game","path":"prototypes/exploration/art/props/pod-walk-lime.png","made":"painted","desk":"art","sign":"de7edb5a63","licence":"ours"},
+{"name":"hold/pod_ice_12px","file":"pod_ice_12px.png","sha256":"0a4648af65bb2fd825605678895c1ef1bf1c8ff19dd289a3c778bd3c3093b2b7","origin":"game","path":"prototypes/exploration/art/props/pod-walk-ice.png","made":"painted","desk":"art","sign":"42a2cf5fb4","licence":"ours"},
+{"name":"hold/pod_sand_12px","file":"pod_sand_12px.png","sha256":"e14217851d2010d90720608bccf873a39821028983a263bf9f29a4cb6fc9b4dc","origin":"game","path":"prototypes/exploration/art/props/pod-walk-sand.png","made":"painted","desk":"art","sign":"4310b5af7b","licence":"ours"},
+{"name":"hold/pod_sprout_12px","file":"pod_sprout_12px.png","sha256":"2077e27525f110a55515dc77b6c21e9965935e6bdd2d0a229c4fac61c154beee","origin":"game","path":"prototypes/exploration/art/props/pod-walk-sprout.png","made":"painted","desk":"art","sign":"a1c096bd16","licence":"ours"},
+{"name":"hold/pod_lavender_12px","file":"pod_lavender_12px.png","sha256":"7d3507ca04c51fca0b5b6a6356a77fd59dd33f54d0be9fb3696464916694a3b9","origin":"game","path":"prototypes/exploration/art/props/pod-walk-lavender.png","made":"painted","desk":"art","sign":"120629862c","licence":"ours"},
+{"name":"hold/pod_bone_12px","file":"pod_bone_12px.png","sha256":"92adde005bc216952029c7a2b1664a50217e87ae86b5fa4af4a9049bc17de505","origin":"game","path":"prototypes/exploration/art/props/pod-walk-bone.png","made":"painted","desk":"art","sign":"f9301845e9","licence":"ours"},
+{"name":"hold/crate_lid","file":"crate_lid.png","sha256":"10ccb51e1f9e11043345ad08e23f6832bf43a50b42d95a30c00b807d262c2bdb","origin":"game","path":"prototypes/exploration/art/props/crate-sealed-lid.png","made":"drawn by code","desk":"pixel","sign":"186a7014ed","licence":"ours"},
+{"name":"hold/crate_icon","file":"crate_icon.png","sha256":"07f49b19282579ab29f87d3f593978b444dbd52f87a50a91b08c0eeb7f2fdc8f","origin":"game","path":"prototypes/exploration/art/props/crate-sealed-icon.png","made":"drawn by code","desk":"pixel","sign":"f413d6b25c","licence":"ours"}
+],
 "entries": [
 {"entry":0,"name":"hold/slab","kind":"picture","w":32,"h":32,"dx":0,"dy":-2},
 {"entry":1,"name":"hold/pod_lime_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
