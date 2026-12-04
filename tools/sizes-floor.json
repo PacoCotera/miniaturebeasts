@@ -19,11 +19,11 @@
   }
  },
  "tools": {
-  "long_lines": 729,
+  "long_lines": 1,
   "params_over_5": 19,
   "one_letter_names": 5,
   "complexity": {
-   "count": 59,
+   "count": 55,
    "offenders": [
     "bake-map-art.mjs png_read",
     "budget-scan.mjs blank",
@@ -50,7 +50,6 @@
     "land/check-layout.mjs main",
     "land/check-levels-1-field.mjs cell_diff",
     "land/check-levels-1-field.mjs cells_of",
-    "land/check-levels-1-raster.mjs raster_part",
     "land/check-levels-1.mjs main",
     "land/check-levels-2-cells.mjs wayups_check",
     "land/check-levels-2-pipe.mjs pipe_compare",
@@ -78,20 +77,14 @@
     "land/rules-read.mjs rules_read",
     "rename-locals.mjs main",
     "rename-locals.mjs refusal",
-    "rename-locals.mjs rename",
-    "rename-scope.mjs analyse",
-    "rename-scope.mjs tokenize",
     "save-pack-test.mjs independent",
     "src-parse.mjs child_nodes",
     "station-face/face.mjs createFace"
    ]
   },
   "long_functions": {
-   "count": 2,
-   "offenders": [
-    "rename-scope.mjs analyse",
-    "rename-scope.mjs tokenize"
-   ]
+   "count": 0,
+   "offenders": []
   },
   "long_files": {
    "count": 0,
