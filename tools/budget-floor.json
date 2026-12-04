@@ -1,7 +1,7 @@
 {
- "total": 2645502,
+ "total": 2687230,
  "rows": {
-  "a place's facts x 321": 496908,
+  "a place's facts x 321": 537996,
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "the cover picture": 240424,
   "the view picture": 239400,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 42062,
+  "the game record, without its places": 42702,
   "a level x 3": 32499
  },
- "internal": 175038,
+ "internal": 175678,
  "raises": [
   {
    "before": 2496710,
@@ -224,6 +224,18 @@
    ],
    "why": "species-6: g.moment holds what the creatures did this expedition (320 bytes, a byte a creature id: the acts done); the reference keeps it on the expedition",
    "commit": "db53116"
+  },
+  {
+   "before": 2645502,
+   "after": 2687230,
+   "rows": [
+    "the total: 2645502 -> 2687230",
+    "the internal rows: 175038 -> 175678",
+    "a place's facts x 321: 496908 -> 537996",
+    "the game record, without its places: 42062 -> 42702"
+   ],
+   "why": "save format 22 (rewrite-domain-state-store-1): the map's five fields the architect sized in runs/rewrite-architect-16: seen_tile 640 bytes (internal), pl_tracks 1280, pl_tracks_turn 640, pl_seen_day 640, pl_fruit 320 and trod_rows 40960 (PSRAM, the places' facts); the place record carries the same fields, +41728 in all",
+   "commit": "ce45ff4"
   }
  ]
 }

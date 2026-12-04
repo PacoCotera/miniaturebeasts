@@ -42,7 +42,8 @@ const CODES = [
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
   ['book_when', 2 * DAY_PART_N, 'book_n'], ['her_keep_k', HINT_BED, 0], ['night_read_id', ID_MAX - 1, 'night_read_n'],
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
-  ['pl_tracks', TRACKS_ALL, 0], ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0], ['seen_tile', PLACE_MAX_H * 256 - 1, 0],
+  ['seen_cell', MAP_CELLS - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
+  ['seen_tile', PLACE_MAX_H * 256 - 1, 0],
   ['pl_cr_bold', 100, 0], ['lc_bold', 100, 0], ['pl_cr_ready', 1, 0], ['lc_ready', 1, 0], ['pl_cr_go', 1, 0], ['lc_go', 1, 0],
   ['pl_cr_wet', 1, 0], ['lc_wet', 1, 0], ['pl_cr_edge_in', 1, 0], ['lc_edge_in', 1, 0],
 ];
@@ -65,16 +66,18 @@ export function bounds_fit(to, from) {
   return true;
 }
 
+// The lists that hold a number below zero only as -1 for "none" (a last sighting's cell and tile, the day a place was last seen), or none
+// at all (the turn of a reading of tracks): [list, the least a value of it may be].
+const LEAST = [['seen_cell', -1], ['seen_tile', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0]];
+
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
 export function bounds_codes(rec) {
   for (const [list, most, count] of CODES) {
     const length = count === 0 ? rec[list].length : rec[count];
     for (let i = 0; i < length; i++) if (rec[list][i] > most) return false;
   }
-  for (let i = 0; i < rec.seen_cell.length; i++) if (rec.seen_cell[i] >= MAP_CELLS || rec.seen_cell[i] < -1) return false;
-  for (let i = 0; i < rec.seen_tile.length; i++) if (rec.seen_tile[i] < -1) return false;
-  for (let cell = 0; cell < MAP_CELLS; cell++) {
-    if (rec.pl_tracks_turn[cell] < 0 || rec.pl_seen_day[cell] < -1) return false;
+  for (const [list, least] of LEAST) {
+    for (let i = 0; i < rec[list].length; i++) if (rec[list][i] < least) return false;
   }
   return true;
 }

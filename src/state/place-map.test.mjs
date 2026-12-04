@@ -2,7 +2,8 @@
 // the fields read back from the record as they were written. Run: node --test src/state/place-map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { game_new, game_set_out, game_cell_lift, game_set_entered, game_tracks_put, game_fruit_known_put, game_trod_put, game_trod_clear } from './game.mjs';
+import { game_new, game_set_out, game_cell_lift, game_set_entered, game_tracks_put } from './game.mjs';
+import { game_fruit_known_put, game_trod_put, game_trod_clear } from './game.mjs';
 import { load_map, write_map } from './restore-map.mjs';
 import { save_new } from '../store/save/record.mjs';
 
@@ -47,7 +48,8 @@ test('the fields of the map go into the record and back', () => {
   g.place[9].seen_day = 3;
   const rec = save_new();
   write_map(rec, g);
-  assert.deepEqual([rec.pl_tracks[9], rec.pl_tracks_turn[9], rec.pl_fruit[9], rec.pl_seen_day[9], rec.pl_seen_day[10]], [0b110, 12, 5, 3, -1]);
+  assert.deepEqual([rec.pl_tracks[9], rec.pl_tracks_turn[9], rec.pl_fruit[9]], [0b110, 12, 5]);
+  assert.deepEqual([rec.pl_seen_day[9], rec.pl_seen_day[10]], [3, -1]);
   const back = game_new();
   load_map(rec, back);
   assert.deepEqual(back.place[9].trod, g.place[9].trod);

@@ -4,10 +4,11 @@
 import { PLACE_MAX_H } from './walk.mjs';
 
 // the rewrite's own save version: the record of record.mjs (22: what the map keeps, a Loika's last sighting tile seen_tile, a place's
-// tracks read and their turn, the day a tile of it was last lifted, the fruit known there and the trodden line, record-map.mjs; 21: a creature of any kind keeps its bold, ready, go, fl, fid, wet, visit and
-// edge_in, pl_cr_bold and the rest of record-others.mjs, and lc_* for an old save's list; 20: noting a habit: what her notes gave and
-// her keepsakes, night_hab_rec (her sleep card's night_sleep_got is its sleep byte), the day's notes night_noted and the ranges noted of
-// a play, pl_cr_hab_notes and lc_hab_notes; 19: where she keeps, the haunt of each part of the day her prints were read at,
+// tracks read and their turn, the day a tile of it was last lifted, the fruit known there and the trodden line, record-map.mjs; 21: a
+// creature of any kind keeps its bold, ready, go, fl, fid, wet, visit and edge_in, pl_cr_bold and the rest of record-others.mjs, and
+// lc_* for an old save's list; 20: noting a habit: what her notes gave and her keepsakes, night_hab_rec (her sleep card's
+// night_sleep_got is its sleep byte), the day's notes night_noted and the ranges noted of a play, pl_cr_hab_notes and lc_hab_notes;
+// 19: where she keeps, the haunt of each part of the day her prints were read at,
 // her_keep_*, a prints row's own time, book_when, and the
 // day's prints read, night_read_n and its rows; 18: a place's creature has its kind, pl_cr_sp, and a place keeps 16, not 12;
 // 17: the Log's rows, when and where each Loika was met and where she was last

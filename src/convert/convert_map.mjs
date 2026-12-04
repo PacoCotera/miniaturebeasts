@@ -71,16 +71,20 @@ function sign_kinds(sc, tr) {
   return kinds;
 }
 
-// The places' signs (`regions[].map.signs{}`): the tracks and the turn they were read on are carried (format 22); the rest of a sign (the
-// beat, the charge, the deep read, the pod, the gate) is counted. A sign with no tracks keeps no reading.
+// One place's sign: its tracks and the turn they were read on are carried; a sign with no tracks keeps no reading, and the rest of it
+// (the beat, the charge, the deep read, the pod, the gate) is counted.
+function sign_one(sc, rec, cell, sign) {
+  rec.pl_tracks[cell] = sign_kinds(sc, sign.tr);
+  if (rec.pl_tracks[cell] !== 0) rec.pl_tracks_turn[cell] = scan_int(sc, sign.t, 0, 32767, 0);
+  if (sign.b || sign.k || sign.pd || sign.d || sign.g) scan_add(sc, 'regions[].map.signs', 1);
+}
+
+// The places' signs (`regions[].map.signs{}`), carried in part (format 22).
 export function map_signs(sc, rec, signs) {
   for (const key of Object.keys(signs || {})) {
     const cell = cell_of_key(key);
-    const sign = signs[key];
-    if (cell < 0 || sign === null || typeof sign !== 'object') { scan_add(sc, 'regions[].map.signs{} (a key that is not a place cell)', 1); continue; }
-    rec.pl_tracks[cell] = sign_kinds(sc, sign.tr);
-    if (rec.pl_tracks[cell] !== 0) rec.pl_tracks_turn[cell] = scan_int(sc, sign.t, 0, 32767, 0);
-    if (sign.b || sign.k || sign.pd || sign.d || sign.g) scan_add(sc, 'regions[].map.signs', 1);
+    if (cell >= 0 && signs[key] !== null && typeof signs[key] === 'object') sign_one(sc, rec, cell, signs[key]);
+    else scan_add(sc, 'regions[].map.signs{} (a key that is not a place cell)', 1);
   }
 }
 

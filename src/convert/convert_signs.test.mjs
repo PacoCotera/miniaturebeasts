@@ -11,7 +11,10 @@ const old_with = (signs) => { const o = fix_v10_afoot(); o.regions[0].map.signs 
 const dropped = (out, field) => (out.dropped.find((d) => d.field === field) || { count: 0 }).count;
 
 test('a sign\'s tracks are one bit a kind and its turn; a sign with none keeps no reading', () => {
-  const out = old_with({ 154: { t: 9, tr: [0, 2, 2], b: 0, k: 0, d: 0, g: 0, pd: 0 }, 155: { t: 8, tr: [], b: 1, k: 0, d: 0, g: 0, pd: 0 } });
+  const out = old_with({
+    154: { t: 9, tr: [0, 2, 2], b: 0, k: 0, d: 0, g: 0, pd: 0 },
+    155: { t: 8, tr: [], b: 1, k: 0, d: 0, g: 0, pd: 0 },
+  });
   assert.equal(out.err, SAVE_OK);
   const r = out.record;
   assert.deepEqual([r.pl_tracks[154], r.pl_tracks_turn[154]], [0b101, 9]);
