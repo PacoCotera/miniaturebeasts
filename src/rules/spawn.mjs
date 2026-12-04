@@ -37,7 +37,6 @@ const WILD_SP = new Uint8Array(CR_MAX);
 const WILD_BOLD = new Uint8Array(CR_MAX);
 const DOINGS = doings_new();
 const HAUNTS = new Int16Array(SLOT_N);
-const SAVED = new Int16Array(SLOT_N);   // the haunts an old save gave her, as sites of the place
 const MADE = creature_spec_new();
 const FREE_CTX = { g: null, lv: null, self: -1 };
 const OWN = new Uint8Array(PLACE_AREA_MAX);
@@ -285,12 +284,9 @@ function spawn_take_list(game, level) {
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) continue;
     haunts_doings(cw.seed, place.cr_id[i], DOINGS);
     game_cr_doings(game, i, DOINGS.wary, DOINGS.drive, DOINGS.late);
-    HAUNTS.fill(NO_SITE);
-    const drawn = haunts_on(DOINGS, cw.sites, game.trip.turn, HAUNTS);
-    if (!drawn) HAUNTS.fill(NO_SITE);
     const saved = haunts_saved(place, cw.sites, i);
-    // A draw that fails leaves hers as the save has them.
-    if (saved === SAVED_HOLD || (saved === SAVED_BROKEN && !drawn)) HAUNTS.set(SAVED);
+    // Hers as the save has them when they hold; else drawn again, and when nothing can be drawn they stay as the save has them, or none.
+    if (saved !== SAVED_HOLD && !haunts_on(DOINGS, cw.sites, game.trip.turn, HAUNTS)) haunts_saved(place, cw.sites, i);
     for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, HAUNTS[slot]);
   }
 }
@@ -299,25 +295,24 @@ const SAVED_NONE = 0;     // the save gave her no haunts
 const SAVED_HOLD = 1;     // the haunts it gave are all sites she can walk between and stand HAUNT_GAP apart
 const SAVED_BROKEN = 2;   // they are not: the reference draws hers again for the night (keepHaunts)
 
-// The haunts an old save gave her, into SAVED: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 - tile
-// (game_cr_token_hs). The reference keeps them as drawn the night she was made, while the draw above is for the night the save is at, and
-// draws again only when they do not hold. Each tile is the place's site at that tile (the first in the list); a haunt the save has none for
+// The haunts an old save gave her, into HAUNTS: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 - tile
+// (game_cr_token_hs). The reference keeps them as drawn the night she was made and draws again only when they do not hold. Each tile is the place's site at that tile (the first in the list); a haunt the save has none for
 // is none.
 function haunts_saved(place, sites, i) {
   let given = 0;
   let on_ground = 1;
-  SAVED.fill(NO_SITE);
+  HAUNTS.fill(NO_SITE);
   for (let slot = 0; slot < SLOT_N; slot++) {
     const saved = place.cr_hs[i * SLOT_N + slot];
     if (saved >= NO_SITE) continue;
     given = 1;
-    for (let site = 0; site < sites.n && SAVED[slot] === NO_SITE; site++) {
-      if (sites.y[site] * TILE_KEY + sites.x[site] === -2 - saved) SAVED[slot] = site;
+    for (let site = 0; site < sites.n && HAUNTS[slot] === NO_SITE; site++) {
+      if (sites.y[site] * TILE_KEY + sites.x[site] === -2 - saved) HAUNTS[slot] = site;
     }
-    if (SAVED[slot] === NO_SITE) on_ground = 0;
+    if (HAUNTS[slot] === NO_SITE) on_ground = 0;
   }
   if (!given) return SAVED_NONE;
-  return on_ground && haunts_apart(sites, SAVED) ? SAVED_HOLD : SAVED_BROKEN;
+  return on_ground && haunts_apart(sites, HAUNTS) ? SAVED_HOLD : SAVED_BROKEN;
 }
 
 // The explorer comes into a place: the first time, its wild creatures are made and placed, or taken up from the save's list; after that
