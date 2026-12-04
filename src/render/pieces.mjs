@@ -2,9 +2,9 @@
 // :5705-5742): every picture is a signed file baked to palette numbers (store/piecesart.mjs). A field stone stands on its ground shadow; it
 // is plain, charged (two frames, 300 ms each) or warm (two frames, blinking until he has been near this turn, else the first; the still
 // under reduced motion), and one of two bodies by the page's hash of the place's key and its number. A strike mark is a ground decal (drawn
-// before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight and gives
-// each piece the light table of its tile; here a table is only used. The cave's pieces are not drawn: the reference draws the cave's
-// crystals and cups from other files. Fixed arrays, whole numbers.
+// before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight; each piece
+// takes the light table of its own tile (piece_lit). The cave's pieces are not drawn: the reference draws the cave's crystals and cups from
+// other files. Fixed arrays, whole numbers.
 import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -14,7 +14,8 @@ import {
 } from '../data/look.mjs';
 import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/pieces.mjs';
-import { pic_of, blit_raw } from './blit.mjs';
+import { pic_of, port_blit } from './blit.mjs';
+import { wl_sprite_table } from './weather.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
@@ -69,39 +70,44 @@ function stone_pic(art, sc, feature_i) {
   return small.warm[pieces.wseen[feature_i] !== turn ? Math.floor((sc.now * PIECE_BLINK_PER_5S) / 5000) % 2 : 0];
 }
 
-// A picture with its corner at (x, y) of the world picture, through the light table (null: none).
-function pic_draw(view, cam, x, y, pic, lut) {
-  blit_raw(view, x + pic.dx - cam.x, y + pic.dy - cam.y, pic, lut);
+// The table the piece at `feature_i` is drawn through: the layer's own unless the storm or the fog takes its tile (null by clear day).
+export function piece_lit(sc, port, feature_i) {
+  return wl_sprite_table(sc.wl, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON, port.x, sc.light.art);
 }
 
-// The ground shadow under a field stone, before the stone: one colour laid over the ground at two strengths, as the page's canvas lays it
-// (the ground's number becomes the blend's nearest, art.shadow.blend); in any light that is not the clear day (`lut` is not null) the
-// shadow is the night green.
-function shadow_draw(view, art, cam, x, y, lut) {
+// A picture with its corner at `at` ({ x, y }) of the world picture, through the light table (null: none).
+function pic_draw(port, at, pic, lut) {
+  port_blit(port, at.x + pic.dx, at.y + pic.dy, pic, lut);
+}
+
+// The ground shadow under a field stone at `at` ({ x, y }), before the stone: one colour laid over the ground at two strengths, as the
+// page's canvas lays it (the ground's number becomes the blend's nearest, art.shadow.blend); in any light that is not the clear day
+// (`lut` is not null) the shadow is the night green.
+function shadow_draw(port, art, at, lut) {
   const shadow = art.shadow;
   const set = lut === null ? 0 : 2;
-  const left = x + shadow.dx - cam.x;
-  const top = y + shadow.dy + PIECE_SHADOW_DY - cam.y;
+  const left = at.x + shadow.dx - port.x;
+  const top = at.y + shadow.dy + PIECE_SHADOW_DY - port.y;
   for (let j = 0; j < shadow.h; j++) {
     for (let i = 0; i < shadow.w; i++) {
       const colour = shadow.pixels[j * shadow.w + i];
       if (colour === 0 || left + i < 0 || left + i >= VIEW_W || top + j < 0 || top + j >= VIEW_H) continue;
       const k = (top + j) * VIEW_W + left + i;
-      view[k] = shadow.blend[set + colour - 1][view[k]];
+      port.pixels[k] = shadow.blend[set + colour - 1][port.pixels[k]];
     }
   }
 }
 
-// The stone or cup at `feature_i` on its tile, through `lut` (null by clear day).
-export function piece_draw(view, art, sc, cam, feature_i, lut) {
-  const x = (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX;
-  const y = (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY;
+// The stone or cup at `feature_i` on its tile, through its tile's light (piece_lit).
+export function piece_draw(port, art, sc, feature_i) {
+  const at = { x: (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX, y: (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY };
+  const lut = piece_lit(sc, port, feature_i);
   if (sc.lv.feat_kind[feature_i] === FEAT_CUP) {
-    pic_draw(view, cam, x, y, cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
+    pic_draw(port, at, cup_full(sc.lv, game_here(sc.g).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
     return;
   }
-  shadow_draw(view, art, cam, x, y, lut);
-  pic_draw(view, cam, x, y, stone_pic(art, sc, feature_i), lut);
+  shadow_draw(port, art, at, lut);
+  pic_draw(port, at, stone_pic(art, sc, feature_i), lut);
 }
 
 const hash_xy = (x, y, tag) => dice_end(dice_int(dice_int(dice_int(dice_start(), x), y), tag));
@@ -113,7 +119,8 @@ export function mark_mirrored(tx, ty) {
 
 // The strike mark at `feature_i` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one
 // shows its two frames, shifted by its place; glass lies in an unread mark.
-export function mark_draw(view, art, sc, cam, feature_i, lut) {
+export function mark_draw(port, art, sc, feature_i) {
+  const lut = piece_lit(sc, port, feature_i);
   const pieces = game_here(sc.g).piece;
   const tx = sc.lv.feat_x[feature_i];
   const ty = sc.lv.feat_y[feature_i];
@@ -122,18 +129,18 @@ export function mark_draw(view, art, sc, cam, feature_i, lut) {
   const read = mark_read(pieces, feature_i);
   const shift = hash_xy(tx, ty, PIECE_MARK_SHIFT_TAG) % PIECE_MARK_SHIFT_MOD;
   const pic = read ? art.mark_read : art.mark_unread[sc.motion && Math.floor((sc.now + shift) / PIECE_MARK_MS) % 2 === 1 ? 1 : 0];
-  blit_raw(
-    view, x + ((TILE - pic.w) >> 1) - cam.x, y + ((TILE - pic.h) >> 1) - cam.y, pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut
+  port_blit(
+    port, x + ((TILE - pic.w) >> 1), y + ((TILE - pic.h) >> 1), pic_of(pic.pixels, pic.w, pic.h, mark_mirrored(tx, ty)), lut
   );
   if (sc.lv.feat_glass[feature_i] === 0 || read) return;
   const sh = art.shard;
-  blit_raw(view, x + ((TILE - sh.w) >> 1) - cam.x, y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY - cam.y, sh, lut);
+  port_blit(port, x + ((TILE - sh.w) >> 1), y + ((TILE - sh.h) >> 1) + PIECE_MARK_SHARD_DY, sh, lut);
 }
 
 // Tuft `i` of the place's list, with no light table over it (the page's: under one it read as a lilac gem).
-export function tuft_draw(view, art, sc, cam, i) {
+export function tuft_draw(port, art, sc, i) {
   const pieces = game_here(sc.g).piece;
   const x = (pieces.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
   const y = (pieces.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
-  blit_raw(view, x - cam.x, y - cam.y, art.tuft, null);
+  port_blit(port, x, y, art.tuft, null);
 }

@@ -99,10 +99,11 @@ export function lamp_hit(px, py, cx, cy) {
 }
 
 // The land past the lamp (r the inner radius plus the band) is dark, over whatever the ground is there; (cx, cy) the explorer's tile centre
-// in picture pixels, (cam_x, cam_y) the view's corner.
+// in picture pixels, the port's corner the view's.
 const LAMP_SAFE = 84;   // 84 * 84 * 2 is under the inner radius (120) squared
 
-export function light_lamp(view, light, cam_x, cam_y, cx, cy) {
+export function light_lamp(port, light, cx, cy) {
+  const { pixels: view, x: cam_x, y: cam_y } = port;
   if (light.lamp === 0) return;
   for (let vy = 0; vy < VIEW_H; vy++) {
     const py = cam_y + vy;

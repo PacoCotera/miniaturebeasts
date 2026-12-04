@@ -5,6 +5,7 @@ import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_pose, wild_beat, wild_sliding, FLOAT_POD, fx_snapshot, fx_sweep,
 } from './fx.mjs';
 import { fx_draw } from './fx-draw.mjs';
+import { port_of } from './blit.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -139,15 +140,15 @@ test('a burst is four frames: a cream ring, then a dashed amber one, and it is p
   press(g, lv, fx, 0, 1, (gg) => game_emit(gg, EV_TOOK_POD, 0, 0));
   const cam = { x: 0, y: 0 };
   const a = new Uint8Array(VIEW_W * VIEW_H);
-  fx_draw(a, cam, fx, ART, 0);
+  fx_draw(port_of(a, cam), fx, ART, 0);
   const cx = (6 + APRON) * TILE + (TILE >> 1);
   const cy = (5 + APRON) * TILE + (TILE >> 1);
   assert.equal(a[cy * VIEW_W + cx + 8], 43, 'the first ring is cream at 8');
   const b = new Uint8Array(VIEW_W * VIEW_H);
-  fx_draw(b, cam, fx, ART, 170);
+  fx_draw(port_of(b, cam), fx, ART, 170);
   assert.ok(b.some((v) => v === 40) && !b.some((v) => v === 43), 'the third frame is amber only');
   const c = new Uint8Array(VIEW_W * VIEW_H);
-  fx_draw(c, cam, fx, ART, BURST_MS);
+  fx_draw(port_of(c, cam), fx, ART, BURST_MS);
   assert.equal(c.reduce((s, v) => s + v, 0), 0, 'nothing is left after its time');
 });
 
@@ -159,9 +160,9 @@ test('a glint is the signed piece at the tile, after its delay', () => {
   press(g, lv, fx, 0, 1, () => {});
   fx.glint_x[0] = 6; fx.glint_y[0] = 5; fx.glint_at[0] = 350; fx.glint_n = 1;
   const a = new Uint8Array(VIEW_W * VIEW_H);
-  fx_draw(a, { x: 0, y: 0 }, fx, ART, 100);
+  fx_draw(port_of(a, { x: 0, y: 0 }), fx, ART, 100);
   assert.equal(a.reduce((s, v) => s + v, 0), 0, 'not yet');
-  fx_draw(a, { x: 0, y: 0 }, fx, ART, 400);
+  fx_draw(port_of(a, { x: 0, y: 0 }), fx, ART, 400);
   assert.equal(a.reduce((s, v) => s + v, 0), 43 * 5);
 });
 

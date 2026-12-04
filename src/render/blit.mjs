@@ -24,6 +24,12 @@ export function rect(x, y, width, height) {
   return { x, y, w: width, h: height };
 }
 
+// What a frame of the world is painted into: the view's picture of palette numbers and the place's pixel at its top left corner (the
+// camera's). A thing is placed by its place pixel; the port takes the camera off.
+export function port_of(pixels, cam) {
+  return { pixels, x: cam.x, y: cam.y };
+}
+
 // A picture stored plainly: width x height numbers. flip turns it round its middle.
 export function pic_of(pixels, width, height, flip) {
   return { pixels, w: width, h: height, flip };
@@ -42,6 +48,11 @@ export function blit_raw(view, x, y, pic, lut) {
       if (colour !== 0) view[(y + j) * VIEW_W + x + i] = lut ? lut[colour] : colour;
     }
   }
+}
+
+// A picture stored plainly, laid on the port at the place pixel (x, y), through the light table lut or null.
+export function port_blit(port, x, y, pic, lut) {
+  blit_raw(port.pixels, x - port.x, y - port.y, pic, lut);
 }
 
 // The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null), which drops

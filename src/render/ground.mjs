@@ -59,10 +59,11 @@ function decal_in_view(spr, x, y, cam_x, cam_y) {
   return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.w > cam_x && top + spr.h > cam_y;
 }
 
-// Draws into view (VIEW_W x VIEW_H) the ground at the camera (cam_x, cam_y); what lies past the place's own picture (the grid and its
+// Draws into the port's view (VIEW_W x VIEW_H) the ground at the port's corner; what lies past the place's own picture (the grid and its
 // apron, in 48-pixel tiles) is 0. place: a place record (store/place.mjs); lv: its level (the lists in force); set: from tiles_load. bare
 // 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
-export function ground_draw(view, place, lv, set, cam_x, cam_y, bare = 0) {
+export function ground_draw(port, place, lv, set, bare = 0) {
+  const { pixels: view, x: cam_x, y: cam_y } = port;
   const pic_w = place.w + 2 * place.apron;
   const pic_h = place.h + 2 * place.apron;
   const cols = pic_w + 1;

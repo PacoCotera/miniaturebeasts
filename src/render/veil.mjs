@@ -217,11 +217,18 @@ function eighth_apply_wx(look, drawn) {
 const eighth = { ex: 0, ey: 0, mv: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
 
 // Applies the veil and the day's light to the view (VIEW_W x VIEW_H palette numbers) which holds the ground as render/ground.mjs drew it,
-// showing the picture from (cam_x, cam_y); pic_w, pic_h the picture's size in pixels (the ground past it is left as it is); lut: the day's
-// table for the ground (null by day); dark: the table a far pixel takes (the tile set's "dark" by day, the step over the night's or dusk's
-// table at those hours); dots: 1 for the night colour on a quarter of the matrix (by day and at night), 0 for a flat step (dusk).
-// A picture of the place next door (the edge peek) is read from the same mask, its tile 0 lying at_x, at_y tiles from the place's own.
-export function veil_apply(view, cam_x, cam_y, pic_w, pic_h, mask, lut, dark, dots, at_x = 0, at_y = 0, wl = null) {
+// showing the picture from the port's corner; `world` holds pic_w, pic_h, the picture's size in pixels (the ground past it is left as it
+// is); `tint` = { lut, dark, dots }: lut: the day's table for the ground (null by day); dark: the table a far pixel takes (the tile set's
+// "dark" by day, the step over the night's or dusk's table at those hours); dots: 1 for the night colour on a quarter of the matrix (by
+// day and at night), 0 for a flat step (dusk). `read` = { at_x, at_y, wl }: a picture of the place next door (the edge peek) is read from
+// the same mask, its tile 0 lying at_x, at_y tiles from the place's own (0, 0 for the place itself); wl: the weather's record when it
+// softens the veil's edges, else null.
+export function veil_apply(port, world, mask, tint, read) {
+  const { pixels: view, x: cam_x, y: cam_y } = port;
+  const { lut, dark, dots } = tint;
+  const { at_x, at_y, wl } = read;
+  const pic_w = world.pic_w;
+  const pic_h = world.pic_h;
   const ew = pic_w / EIGHTH;
   const eh = pic_h / EIGHTH;
   const ex0 = Math.max(0, Math.floor(cam_x / EIGHTH));

@@ -13,6 +13,7 @@ import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { weather_covers, weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { sight_d2 } from '../state/night.mjs';
 import { dice_start, dice_int, dice_end } from '../data/dice-hash.mjs';
+import { rect } from './blit.mjs';
 
 const BAND_PX = 144;        // the storm band's soft edge, px (3 tiles)
 const FOG_BAND_PX = 120;    // the fog's soft edge, px (2.5 tiles)
@@ -186,7 +187,8 @@ export function strike_outline_beat(strike, cell, t_ms, motion) {
 }
 
 // A filled rectangle of one colour at (x, y) of the view, clipped to it.
-function rect_put(view, x, y, width, height, colour) {
+function rect_put(view, box, colour) {
+  const { x, y, w: width, h: height } = box;
   for (let j = Math.max(y, 0); j < Math.min(y + height, VIEW_H); j++) {
     for (let i = Math.max(x, 0); i < Math.min(x + width, VIEW_W); i++) view[j * VIEW_W + i] = colour;
   }
@@ -196,10 +198,10 @@ function rect_put(view, x, y, width, height, colour) {
 function outline_put(view, cam, tx, ty, colour) {
   const x = (tx + APRON) * TILE - cam.x;
   const y = (ty + APRON) * TILE - cam.y;
-  rect_put(view, x, y, TILE, STRIKE_OUTLINE_W, colour);
-  rect_put(view, x, y + TILE - STRIKE_OUTLINE_W, TILE, STRIKE_OUTLINE_W, colour);
-  rect_put(view, x, y, STRIKE_OUTLINE_W, TILE, colour);
-  rect_put(view, x + TILE - STRIKE_OUTLINE_W, y, STRIKE_OUTLINE_W, TILE, colour);
+  rect_put(view, rect(x, y, TILE, STRIKE_OUTLINE_W), colour);
+  rect_put(view, rect(x, y + TILE - STRIKE_OUTLINE_W, TILE, STRIKE_OUTLINE_W), colour);
+  rect_put(view, rect(x, y, STRIKE_OUTLINE_W, TILE), colour);
+  rect_put(view, rect(x + TILE - STRIKE_OUTLINE_W, y, STRIKE_OUTLINE_W, TILE), colour);
 }
 
 // The tiles of the place `cell` that a warned strike and a stray will hit, each outlined one action before the lightning lands.
@@ -235,9 +237,10 @@ function puff_dots(view, art, i, px, py) {
   }
 }
 
-// Six drifting puffs over the fogged area, never over what he sees: a puff within (sight + 1.5) tiles of him is left out. (pl_x, pl_y): his
-// tile's middle on the view.
-export function puffs_draw(view, art, wl, pl_x, pl_y, t_ms, motion) {
+// Six drifting puffs over the fogged area, never over what he sees: a puff within (sight + 1.5) tiles of him is left out. `him` = { x, y }:
+// his tile's middle on the view; `clock` = { now, motion } (the scene's own two numbers).
+export function puffs_draw(view, art, wl, him, clock) {
+  const { now: t_ms, motion } = clock;
   const drift = motion !== 0 ? Math.floor((t_ms / 1000) * 9) : 0;
   const keep = wl.sight * TILE + (TILE >> 1) * KEEP_EXTRA;   // (sight + 1.5) tiles
   for (let i = 0; i < art.puffs.length; i++) {
@@ -245,8 +248,8 @@ export function puffs_draw(view, art, wl, pl_x, pl_y, t_ms, motion) {
     const px = ((hash % 600) + drift * (1 + (i % 2))) % 600 - 96;
     const py = 20 + (hash >>> 12) % 460;
     const puff = art.puffs[i];
-    const ex = Math.max(Math.abs(px + puff.w / 2 - pl_x) - puff.w / 2, 0);
-    const ey = Math.max(Math.abs(py + puff.h / 2 - pl_y) - puff.h / 2, 0);
+    const ex = Math.max(Math.abs(px + puff.w / 2 - him.x) - puff.w / 2, 0);
+    const ey = Math.max(Math.abs(py + puff.h / 2 - him.y) - puff.h / 2, 0);
     if (ex * ex + ey * ey < keep * keep) continue;
     puff_dots(view, art, i, px, py);
   }

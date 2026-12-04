@@ -94,11 +94,11 @@ test('rain paints 110 streaks and stands still without motion; puffs keep off hi
   view.fill(0);
   const cx = (g.x + APRON) * TILE + 24;
   const cy = (g.y + APRON) * TILE + 24;
-  puffs_draw(view, art, wl, 9999, 9999, 0, 0);   // he is far away: every puff that lies on the view is drawn
+  puffs_draw(view, art, wl, { x: 9999, y: 9999 }, { now: 0, motion: 0 });   // he is far away: every puff that lies on the view is drawn
   const far = view.filter((v) => v === art.puff_tone).length;
   assert.ok(far > 0);
   view.fill(0);
-  puffs_draw(view, art, wl, 225, 266, 0, 0);   // he stands in the middle: the puffs within 5.5 tiles of him are left out
+  puffs_draw(view, art, wl, { x: 225, y: 266 }, { now: 0, motion: 0 });   // he stands in the middle: the puffs within 5.5 tiles of him are left out
   assert.ok(view.filter((v) => v === art.puff_tone).length < far);
   assert.ok(cx > 0 && cy > 0);
 });

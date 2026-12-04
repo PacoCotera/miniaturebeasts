@@ -18,7 +18,7 @@ import {
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { ground_draw } from './ground.mjs';
-import { pic_of, blit_raw, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
+import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
@@ -111,10 +111,11 @@ function pawn_frame(facing, walk, step) {
   return PAWN_FRAME_CREEP_DOWN;
 }
 
-// A sprite of the tile set, its anchor on (x, y) of the world picture.
-function set_sprite_blit(view, set, kind, x, y, cam, cut, lut) {
+// A sprite of the tile set, its anchor on `at` ({ x, y }) of the world picture, through `ink` = { lut, cut }: the light table (or null) and
+// the dither disc (or null) that drops the pixels it covers.
+function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  blit_rle(canvas_new(view, VIEW_W, lut, cut), x - spr.ax - cam.x, y - spr.ay - cam.y, spr);
+  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -124,12 +125,12 @@ function bush_picture(art, lv, game, slot) {
   return mirrored ? art.bush_full_m : art.bush_full;
 }
 
-function bush_draw(view, art, lv, game, slot, cam, lut) {
+function bush_draw(port, art, sc, slot, lut) {
   // the page's: its foot (the file's bottom centre, 16 - w / 2 of 32) on the tile's middle, so an odd width stands a pixel right of (TILE -
   // w) / 2
-  const x = (lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
-  const y = (lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
-  blit_raw(view, x - cam.x, y - cam.y, pic_of(bush_picture(art, lv, game, slot), BUSH_W, BUSH_H, false), lut);
+  const x = (sc.lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
+  const y = (sc.lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
+  port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.g, slot), BUSH_W, BUSH_H, false), lut);
 }
 
 // What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and a half
@@ -163,43 +164,43 @@ function bush_seen(sc, slot) {
 }
 
 // The table a thing on tile (tx, ty) is drawn through: the layer's own unless the storm or the fog takes the tile.
-function lit(sc, cam, tx, ty, base) {
-  return wl_sprite_table(sc.wl, tx, ty, cam.x, base);
+function lit(sc, port, tx, ty, base) {
+  return wl_sprite_table(sc.wl, tx, ty, port.x, base);
 }
 
 // One pixel of a mark, picture pixels, if it lies in the view.
-function mark_dot(view, cam, x, y) {
-  const vx = x - cam.x;
-  const vy = y - cam.y;
-  if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) view[vy * VIEW_W + vx] = COLOUR_AMBER;
+function mark_dot(port, x, y) {
+  const vx = x - port.x;
+  const vy = y - port.y;
+  if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) port.pixels[vy * VIEW_W + vx] = COLOUR_AMBER;
 }
 
 const BRACKET_INSET = 1;   // the page's brackets(f.x * ts + 1, f.y * ts + 1, ts - 2, ts - 2): one pixel in from the tile's edge
 
 // The four corner marks round the faced tile: BRACKET_LEG long, BRACKET_THICK thick, BRACKET_INSET inside the tile.
-function brackets_draw(view, cam, tile_x, tile_y) {
+function brackets_draw(port, tile_x, tile_y) {
   const x0 = (tile_x + APRON) * TILE + BRACKET_INSET;
   const y0 = (tile_y + APRON) * TILE + BRACKET_INSET;
   const x1 = (tile_x + APRON + 1) * TILE - 1 - BRACKET_INSET;
   const y1 = (tile_y + APRON + 1) * TILE - 1 - BRACKET_INSET;
   for (let i = 0; i < BRACKET_LEG; i++) {
     for (let thickness = 0; thickness < BRACKET_THICK; thickness++) {
-      mark_dot(view, cam, x0 + i, y0 + thickness); mark_dot(view, cam, x0 + thickness, y0 + i);
-      mark_dot(view, cam, x1 - i, y0 + thickness); mark_dot(view, cam, x1 - thickness, y0 + i);
-      mark_dot(view, cam, x0 + i, y1 - thickness); mark_dot(view, cam, x0 + thickness, y1 - i);
-      mark_dot(view, cam, x1 - i, y1 - thickness); mark_dot(view, cam, x1 - thickness, y1 - i);
+      mark_dot(port, x0 + i, y0 + thickness); mark_dot(port, x0 + thickness, y0 + i);
+      mark_dot(port, x1 - i, y0 + thickness); mark_dot(port, x1 - thickness, y0 + i);
+      mark_dot(port, x0 + i, y1 - thickness); mark_dot(port, x0 + thickness, y1 - i);
+      mark_dot(port, x1 - i, y1 - thickness); mark_dot(port, x1 - thickness, y1 - i);
     }
   }
 }
 
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
-function pawn_draw(view, art, sc, cam, lut, hero_lut, jx) {
+function pawn_draw(port, art, sc) {
   const game = sc.g;
-  const bx = sc.fx.pl.x + PAWN_DX + jx;
+  const bx = sc.fx.pl.x + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
   const by = sc.fx.pl.y + PAWN_DY;
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
-  blit_raw(view, bx - cam.x, by - cam.y, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), hero_lut);
-  if (game.carry) blit_raw(view, bx + FRUIT_DX - cam.x, by + FRUIT_DY - cam.y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lut);
+  port_blit(port, bx, by, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), light_hero(sc.light, art.palette));
+  if (game.carry) port_blit(port, bx + FRUIT_DX, by + FRUIT_DY, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), sc.light.pawn);
 }
 
 // A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
@@ -223,7 +224,7 @@ function creature_lut(art, light) {
 // It is alive as the reference draws it (render/fx.mjs wild_pose): it slides to its new tile, the first half in its idle picture (the
 // reference's step 0 is the idle) and the second in its step frame when its kind has one, a hopper's drawn 1 px higher, and standing it
 // bobs a pixel to its own beat; with less motion asked for it stands still. The pictures are the kind's (its row in the creature art).
-function creature_draw(view, art, sc, i, cam, lut) {
+function creature_draw(port, art, sc, i) {
   const game = sc.g;
   const pl = game_here(game);
   const pose = wild_pose(sc.fx, game, i, sc.now, sc.motion);
@@ -234,7 +235,7 @@ function creature_draw(view, art, sc, i, cam, lut) {
   const by = pose.y + PAWN_DY + pose.dy - (stepping ? rows[row + CREATURE_ROW_HOP] : 0);
   const flip = pl.cr_face[i] < 0;
   const frame = art.creature_frames[rows[row + CREATURE_ROW_FIRST] + (stepping ? 1 : 0)];
-  blit_raw(view, bx - cam.x, by - cam.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), lut);
+  port_blit(port, bx, by, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -289,25 +290,19 @@ function extra_pieces(sc) {
   }
 }
 
-// The light table of the tile of the piece at `feature_i`.
-function piece_lit(sc, cam, feature_i) {
-  return lit(sc, cam, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON, sc.light.art);
-}
-
 // The strike marks, ground decals: after the ground and its light, before every sprite.
-function marks_draw(view, sc, cam) {
+function marks_draw(port, sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(view, sc.pieces_art, sc, cam, feature_i, piece_lit(sc, cam, feature_i));
+    if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);
   }
 }
 
 // The cups that are full and the stones that hold a storm charge, over the crowns with the bushes that have fruit.
-function over_pieces(view, sc, cam) {
+function over_pieces(port, sc) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
-    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1)
-      piece_draw(view, sc.pieces_art, sc, cam, feature_i, piece_lit(sc, cam, feature_i));
+    if (piece_in_sight(sc, feature_i, 0) === 1 && piece_takeable(sc, feature_i) === 1) piece_draw(port, sc.pieces_art, sc, feature_i);
   }
 }
 
@@ -340,146 +335,139 @@ function extra_fill(sc) {
   order_sort(extra.order, extra.n, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
 
-function extra_draw(view, art, cam, sc, slot) {
+function extra_draw(port, art, sc, slot) {
   const lv = sc.lv;
-  if (slot === -1) pawn_draw(view, art, sc, cam, sc.light.pawn, light_hero(sc.light, art.palette), fx_bump_dx(sc.fx, sc.now));
-  else if (slot <= TUFT_SLOT) tuft_draw(view, sc.pieces_art, sc, cam, TUFT_SLOT - slot);
-  else if (slot <= FRUIT_SLOT) fruit_draw(view, art, cam, sc, FRUIT_SLOT - slot);
-  else if (slot <= CREATURE_SLOT) creature_draw(view, art, sc, CREATURE_SLOT - slot, cam, creature_lut(art, sc.light));
-  else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(view, cam, sc, slot);
-  else if (lv.feat_kind[slot] === FEAT_STONE || lv.feat_kind[slot] === FEAT_CUP)
-    piece_draw(view, sc.pieces_art, sc, cam, slot, piece_lit(sc, cam, slot));
-  else bush_draw(view, art, lv, sc.g, slot, cam, lit(sc, cam, lv.feat_x[slot] + APRON, lv.feat_y[slot] + APRON, sc.light.art));
+  if (slot === -1) pawn_draw(port, art, sc);
+  else if (slot <= TUFT_SLOT) tuft_draw(port, sc.pieces_art, sc, TUFT_SLOT - slot);
+  else if (slot <= FRUIT_SLOT) fruit_draw(port, art, sc, FRUIT_SLOT - slot);
+  else if (slot <= CREATURE_SLOT) creature_draw(port, art, sc, CREATURE_SLOT - slot);
+  else if (lv.feat_kind[slot] === FEAT_SLAB) slab_here_draw(port, sc, slot);
+  else if (lv.feat_kind[slot] === FEAT_STONE || lv.feat_kind[slot] === FEAT_CUP) piece_draw(port, sc.pieces_art, sc, slot);
+  else bush_draw(port, art, sc, slot, lit(sc, port, lv.feat_x[slot] + APRON, lv.feat_y[slot] + APRON, sc.light.art));
 }
 
 // Fruit i of the ground, with the fruit picture the game already has, through the find's light (the pods'): 10 px right and 14 px below
 // its tile's corner.
-function fruit_draw(view, art, cam, sc, i) {
+function fruit_draw(port, art, sc, i) {
   const fruit = game_here(sc.g).fruit;
   const x = (fruit.x[i] + APRON) * TILE + FRUIT_GROUND_DX;
   const y = (fruit.y[i] + APRON) * TILE + FRUIT_GROUND_DY;
-  blit_raw(
-    view, x - cam.x, y - cam.y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false),
-    lit(sc, cam, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art)
-  );
+  port_blit(port, x, y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, port, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art));
 }
 
 // Slab `slot` of the place's list, where it lies now.
-function slab_here_draw(view, cam, sc, slot) {
+function slab_here_draw(port, sc, slot) {
   const x = slab_x_now(game_here(sc.g).slab, slot, sc.lv.feat_x[slot]);
   const y = slab_y_now(game_here(sc.g).slab, slot, sc.lv.feat_y[slot]);
-  slab_draw(view, sc.hold_art, cam, x, y, lit(sc, cam, x + APRON, y + APRON, sc.light.prop));
+  slab_draw(port, sc.hold_art, x, y, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
-function extra_flush(view, art, cam, sc, limit) {
+function extra_flush(port, art, sc, limit) {
   while (extra.next < extra.n && extra.sort[extra.order[extra.next]] <= limit) {
-    extra_draw(view, art, cam, sc, extra.slot[extra.order[extra.next]]);
+    extra_draw(port, art, sc, extra.slot[extra.order[extra.next]]);
     extra.next += 1;
   }
 }
 
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
-function prop_draw(view, world, set, cam, sc, k) {
-  if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE), Math.floor(world.prop_y[k] / TILE))) return;
+function prop_draw(port, world, set, sc, k) {
+  const tx = Math.floor(world.prop_x[k] / TILE);
+  const ty = Math.floor(world.prop_y[k] / TILE);
+  if (!tile_seen(sc, tx, ty)) return;
   const base = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
-  const lut = lit(sc, cam, Math.floor(world.prop_x[k] / TILE), Math.floor(world.prop_y[k] / TILE), base);
-  set_sprite_blit(view, set, world.prop_kind[k], world.prop_x[k], world.prop_y[k], cam, null, lut);
+  const lut = lit(sc, port, tx, ty, base);
+  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop
 // whose foot is at or below theirs.
-function sprites_draw(view, world, set, art, cam, sc) {
+function sprites_draw(port, world, set, art, sc) {
   extra_fill(sc);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
-    extra_flush(view, art, cam, sc, world.prop_sort[k]);
-    prop_draw(view, world, set, cam, sc, k);
+    extra_flush(port, art, sc, world.prop_sort[k]);
+    prop_draw(port, world, set, sc, k);
   }
-  extra_flush(view, art, cam, sc, 1 << 30);
+  extra_flush(port, art, sc, 1 << 30);
 }
 
 const cut = cut_new();   // the dither disc round the pawn, set for each frame
 
 // The crowns over everything, dithered away in the disc round the pawn.
-function crowns_draw(view, world, set, cam, sc) {
+function crowns_draw(port, world, set, sc) {
   for (let i = 0; i < world.crown_n; i++) {
+    const tx = Math.floor(world.crown_x[i] / TILE);
+    const ty = Math.floor(world.crown_y[i] / TILE);
     // the crowns, seen in the dark too: the reference tests the veil alone
-    if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE), Math.floor(world.crown_y[i] / TILE))) continue;
-    set_sprite_blit(
-      view, set, world.crown_kind[i], world.crown_x[i], world.crown_y[i], cam, cut,
-      lit(sc, cam, Math.floor(world.crown_x[i] / TILE), Math.floor(world.crown_y[i] / TILE), sc.light.crown)
-    );
+    if (veil_hidden(sc.veil, tx, ty)) continue;
+    const lut = lit(sc, port, tx, ty, sc.light.crown);
+    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut, cut });
   }
 }
 
 // What lies over the crowns: the bushes with fruit, the pods, then the marks round the faced bush and the tile the check button acts on.
-function over_draw(view, art, cam, sc) {
+function over_draw(port, art, sc) {
   const lv = sc.lv;
   const game = sc.g;
   for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
     if (lv.feat_kind[feature_i] === FEAT_BUSH && !game_here(game).bare[feature_i] && bush_seen(sc, feature_i))
-      bush_draw(view, art, lv, game, feature_i, cam, sc.light.art);
+      bush_draw(port, art, sc, feature_i, sc.light.art);
   }
-  over_pieces(view, sc, cam);
+  over_pieces(port, sc);
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(game).pod.n; i++) {
     if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON))
-      pod_draw(view, sc.hold_art, game, i, cam,
-        lit(sc, cam, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
+      pod_draw(port, sc.hold_art, game, i,
+        lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
   }
-  if (sc.st.front >= 0) brackets_draw(view, cam, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
+  if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
-  if (sc.st.mark_x >= 0) brackets_draw(view, cam, sc.st.mark_x, sc.st.mark_y);
+  if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
 }
 
-// A place next door in the edge peek, its picture lying at (tx, ty) tiles from the explorer's place's picture, seen by the camera cam of
-// its own picture: the ground, the place's veil mask read there, the lamp, and its props and crowns on the tiles that are lifted. No bush,
-// creature or mark is drawn (the reference's window draws the ground and the props of a neighbour alone).
-export function neighbour_draw(view, world, set, cam, sc, tx, ty, lv) {
+// A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and `next.lv` its
+// level, seen by the port's camera of its own picture: the ground, the place's veil mask read there, the lamp, and its props and crowns on
+// the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground and the props of a neighbour
+// alone).
+export function neighbour_draw(port, world, set, sc, next) {
   const light = sc.light;
-  ground_draw(view, world.place, lv, set, cam.x, cam.y);
-  veil_apply(view, cam.x, cam.y, world.pic_w, world.pic_h, sc.veil, light.ground, light.veil, light.dots, tx, ty);
-  light_lamp(view, light, cam.x, cam.y, (sc.g.x + APRON) * TILE + (TILE >> 1) - tx * TILE,
-    (sc.g.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
+  const { tx, ty } = next;
+  ground_draw(port, world.place, next.lv, set);
+  veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: tx, at_y: ty, wl: null });
+  light_lamp(port, light, (sc.g.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.g.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
-    set_sprite_blit(
-      view, set, world.prop_kind[k], world.prop_x[k], world.prop_y[k], cam, null,
-      set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? light.trunk : light.prop
-    );
+    const lut = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? light.trunk : light.prop;
+    set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
   }
   for (let i = 0; i < world.crown_n; i++) {
     if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE) + tx, Math.floor(world.crown_y[i] / TILE) + ty)) continue;
-    set_sprite_blit(view, set, world.crown_kind[i], world.crown_x[i], world.crown_y[i], cam, null, light.crown);
+    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut: light.crown, cut: null });
   }
 }
 
 // Draws the whole view. sc = { g, lv, st, veil }: the game record and the level (read only), the status record (the faced bush) and
 // the veil's mask.
-export function world_draw(view, world, set, art, cam, sc) {
+export function world_draw(port, world, set, art, sc) {
   const light = sc.light;
   cut.cx = sc.fx.pl.x + (TILE >> 1);
   cut.cy = sc.fx.pl.y + (TILE >> 1);
-  cut.ox = cam.x;
-  cut.oy = cam.y;
+  cut.ox = port.x;
+  cut.oy = port.y;
   const wl = weather_light(sc);
-  ground_draw(view, world.place, sc.lv, set, cam.x, cam.y);
-  if (wl.overcast !== 0)
-    veil_apply(
-      view, cam.x, cam.y, world.pic_w, world.pic_h, sc.veil, wl.storm, wl.veil_storm, 1, 0, 0, wl.band !== 0 || wl.fog_on !== 0 ? wl : null
-    );
-  else
-    veil_apply(view, cam.x, cam.y, world.pic_w, world.pic_h, sc.veil, light.ground, light.veil, light.dots, 0, 0,
-      wl.band !== 0 || wl.fog_on !== 0 ? wl : null);
-  light_lamp(view, light, cam.x, cam.y, cut.cx, cut.cy);
-  marks_draw(view, sc, cam);
-  sprites_draw(view, world, set, art, cam, sc);
-  crowns_draw(view, world, set, cam, sc);
-  over_draw(view, art, cam, sc);
-  strike_outlines_draw(view, sc.g.strike, sc.g.cell, cam, strike_outline_colour(sc.now, sc.motion));
-  weather_over(view, sc, cam);
+  const soft = wl.band !== 0 || wl.fog_on !== 0 ? wl : null;
+  ground_draw(port, world.place, sc.lv, set);
+  if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
+  else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
+  light_lamp(port, light, cut.cx, cut.cy);
+  marks_draw(port, sc);
+  sprites_draw(port, world, set, art, sc);
+  crowns_draw(port, world, set, sc);
+  over_draw(port, art, sc);
+  strike_outlines_draw(port.pixels, sc.g.strike, sc.g.cell, port, strike_outline_colour(sc.now, sc.motion));
+  weather_over(port, sc);
 }
 
 // The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
@@ -490,8 +478,8 @@ function weather_light(sc) {
 }
 
 // Over everything, in screen space: the rain, then the fog's puffs, as the page draws them last.
-function weather_over(view, sc, cam) {
+function weather_over(port, sc) {
   if (sc.wart === undefined || sc.wart === null) return;
-  if (sc.wl.rain !== 0) rain_draw(view, sc.wart, sc.now, sc.motion);
-  if (sc.wl.puffs !== 0) puffs_draw(view, sc.wart, sc.wl, cut.cx - cam.x, cut.cy - cam.y, sc.now, sc.motion);
+  if (sc.wl.rain !== 0) rain_draw(port.pixels, sc.wart, sc.now, sc.motion);
+  if (sc.wl.puffs !== 0) puffs_draw(port.pixels, sc.wart, sc.wl, { x: cut.cx - port.x, y: cut.cy - port.y }, sc);
 }

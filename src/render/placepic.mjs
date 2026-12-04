@@ -6,7 +6,7 @@
 // those are state. Our own blitter, no LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { ground_draw } from './ground.mjs';
-import { canvas_new, spr_of, blit_rle } from './blit.mjs';
+import { canvas_new, spr_of, blit_rle, port_of } from './blit.mjs';
 import { world_new, world_fill } from './world.mjs';
 
 // The record a place is cut from, made once: the ground and the sprite chunk (VIEW_W x VIEW_H palette numbers each, 0 where nothing is
@@ -64,6 +64,6 @@ function chunk_things(pp, lifted) {
 export function placepic_cut(pp, lifted, cx, cy, bare = 0) {
   pp.cx = cx;
   pp.cy = cy;
-  ground_draw(pp.ground, pp.place, pp.lv, pp.set, cx, cy, bare);
+  ground_draw(port_of(pp.ground, { x: cx, y: cy }), pp.place, pp.lv, pp.set, bare);
   chunk_things(pp, lifted);
 }

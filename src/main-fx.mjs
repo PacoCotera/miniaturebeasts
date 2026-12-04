@@ -6,7 +6,7 @@ import {
 } from './render/fx.mjs';
 import { PHASE_MAP } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
-import { pic_of } from './render/blit.mjs';
+import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
 import { SND_GAIN } from './data/effects.mjs';
@@ -85,7 +85,7 @@ export function fx_before_draw(g, scene, now, motion) {
 
 // After the world: the effects painted into its picture.
 export function fx_over(view, cam, art, now) {
-  fx_draw(view, cam, fxs.fx, art, now);
+  fx_draw(port_of(view, cam), fxs.fx, art, now);
 }
 
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.

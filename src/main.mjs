@@ -34,6 +34,7 @@ import { camera_new, camera_follow } from './render/camera.mjs';
 import { light_set } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
+import { port_of } from './render/blit.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { veil_make } from './render/veil.mjs';
 import { world_new, world_fill, world_draw } from './render/world.mjs';
@@ -111,11 +112,9 @@ function place_redraw() {
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0) {
-    world_draw(view.pixels, world, loaded.set, loaded.art, cam, scene);
+    world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
-  } else {
-    panview_draw(view.pixels, world, loaded.set, loaded.art, cam, pan.dir, out, scene, play.held, loaded.places, loaded.realm, play.game.slot);
-  }
+  } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from

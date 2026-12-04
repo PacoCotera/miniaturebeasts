@@ -149,8 +149,8 @@ export function fx_snapshot(fx, game, far) {
   fx.snap_slot = game.slot;
 }
 
-// far: the veil as the picture reads it (1 under the veil) as a picture of the place's width x height tiles; the tiles this Call lifted that
-// the ring has not reached are put back under it.
+// far: the veil as the picture reads it (1 under the veil) as a picture of the place's width x height tiles; the tiles this Call lifted
+// that the ring has not reached are put back under it.
 export function fx_sweep(fx, game, far, now) {
   const age = now - fx.pulse_at;
   if (fx.pulse_at < 0 || age >= PULSE_MS || fx.snap_slot !== game.slot) return;
