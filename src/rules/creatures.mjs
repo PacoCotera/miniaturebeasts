@@ -104,38 +104,59 @@ function path_next(game, lv, i, field) {
   return best;
 }
 
-// Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and
-// she waits for what stands in the only way.
-function path_step_toward(game, lv, i, tx, ty, steps) {
+// The tiles that shut the way round: every creature, and the explorer, except her own tile and the target (`target` as y * TILE_KEY + x),
+// into the place's shut map. Returns how many tiles are shut.
+function shut_fill(game, lv, i, target) {
   const pl = game_here(game);
   const width = lv.grid.w;
-  const cw = lv.cw;
-  for (let k = 0; k < steps; k++) {
-    if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
-    const target_field = field_for(cw, lv, tx, ty);
-    const here = target_field[pl.cr_y[i] * width + pl.cr_x[i]];
-    if (here < 0) { cr_step_toward(game, lv, i, ty * TILE_KEY + tx, 0); continue; }
-    cw.shut.fill(0);
-    for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
-    cw.shut[game.y * width + game.x] = 1;
-    cw.shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
-    cw.shut[ty * width + tx] = 0;
-    let shut_n = 0;
-    for (let j = 0; j < width * lv.grid.h; j++) shut_n += cw.shut[j];
-    let field = target_field;
-    if (shut_n > 0) {
-      sites_field(lv, tx, ty, cw.shut, cw.scratch);
-      const there = cw.scratch[pl.cr_y[i] * width + pl.cr_x[i]];
-      if (there >= 0 && there <= here + DETOUR_MAX) field = cw.scratch;
-    }
-    const best = path_next(game, lv, i, field);
-    if (best < 0) {
-      game_cr_held(game, i, pl.cr_held[i] + 1);
-      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, ty * TILE_KEY + tx, 0);
-      return;
-    }
-    game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
+  const shut = lv.cw.shut;
+  shut.fill(0);
+  for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
+  shut[game.y * width + game.x] = 1;
+  shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
+  shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
+  let count = 0;
+  for (let j = 0; j < width * lv.grid.h; j++) count += shut[j];
+  return count;
+}
+
+// The walking distance she steps by: the way round the others when it is not much longer than the open one (`open_field`, `here` her
+// distance in it), else the open one.
+function field_round_others(game, lv, i, target, open_field, here) {
+  if (shut_fill(game, lv, i, target) === 0) return open_field;
+  const pl = game_here(game);
+  sites_field(lv, target % TILE_KEY, (target / TILE_KEY) | 0, lv.cw.shut, lv.cw.scratch);
+  const there = lv.cw.scratch[pl.cr_y[i] * lv.grid.w + pl.cr_x[i]];
+  return there >= 0 && there <= here + DETOUR_MAX ? lv.cw.scratch : open_field;
+}
+
+// One tile toward the target (as y * TILE_KEY + x) by the walking distance, she waiting for what stands in the only way. Returns 0 when she
+// is there or waits, so the walk stops.
+function path_step_once(game, lv, i, target) {
+  const pl = game_here(game);
+  const tx = target % TILE_KEY;
+  const ty = (target / TILE_KEY) | 0;
+  if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return 0;
+  const open_field = field_for(lv.cw, lv, tx, ty);
+  const here = open_field[pl.cr_y[i] * lv.grid.w + pl.cr_x[i]];
+  if (here < 0) {
+    cr_step_toward(game, lv, i, target, 0);
+    return 1;
   }
+  const best = path_next(game, lv, i, field_round_others(game, lv, i, target, open_field, here));
+  if (best < 0) {
+    game_cr_held(game, i, pl.cr_held[i] + 1);
+    if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, target, 0);
+    return 0;
+  }
+  game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
+  return 1;
+}
+
+// Walks `steps` tiles toward the target tile (y * TILE_KEY + x) by the walking distance: the creature-shut field when its way round is
+// short, else the open one.
+function path_step_toward(game, lv, i, target, steps) {
+  for (let k = 0; k < steps; k++) if (path_step_once(game, lv, i, target) === 0) return;
 }
 
 // ---------- one action ----------
@@ -178,7 +199,7 @@ function creature_routine(game, level, i, rt, step) {
   const tx = target % TILE_KEY;
   const ty = (target / TILE_KEY) | 0;
   if (place.cr_x[i] !== tx || place.cr_y[i] !== ty) {
-    path_step_toward(game, level, i, tx, ty, SP_PACE[place.cr_sp[i]]);
+    path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
     if (tx !== place.cr_x[i]) game_cr_face(game, i, Math.sign(tx - place.cr_x[i]));
   }
 }
