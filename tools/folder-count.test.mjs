@@ -133,7 +133,9 @@ const NONE_LEFT = 'export function lookup(width) {\n  return width;\n}\n';
 const per_layer = (names) => sizes_floor({ ...sizes_none, ...letters(names) }, sizes_none);
 
 test('a made one-letter local in a rules file fails while land is under its own floor', () => {
-  const root = made_tree({ 'src/land/made.mjs': ONE_LOCAL, 'src/rules/made.mjs': ONE_LOCAL, 'bin/sizes-floor.json': per_layer({ land: 2 }) });
+  const root = made_tree({ 'src/land/made.mjs': ONE_LOCAL,
+    'src/rules/made.mjs': ONE_LOCAL, 'bin/sizes-floor.json': per_layer({ land: 2 }),
+  });
   try {
     const { code, out } = run(root, 'check-sizes.mjs');
     assert.equal(code, 1, out);
@@ -143,7 +145,9 @@ test('a made one-letter local in a rules file fails while land is under its own 
 });
 
 test('green control: each layer at or under its floor passes, and lowering is asked for', () => {
-  const root = made_tree({ 'src/land/made.mjs': ONE_LOCAL, 'src/rules/made.mjs': NONE_LEFT, 'bin/sizes-floor.json': per_layer({ land: 2 }) });
+  const root = made_tree({ 'src/land/made.mjs': ONE_LOCAL,
+    'src/rules/made.mjs': NONE_LEFT, 'bin/sizes-floor.json': per_layer({ land: 2 }),
+  });
   try {
     const { code, out } = run(root, 'check-sizes.mjs');
     assert.equal(code, 0, out);

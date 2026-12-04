@@ -76,8 +76,8 @@ function raised_number(floor, key, label) {
   const kept = by_folder((folder) => floor[folder][key]);
   if (total(now) <= total(kept)) return [];
   const lines = ROT.some(([rot]) => rot === key) ? FOLDERS.flatMap((folder) => held[folder].rot[key]) : [];
-  return ['RATCHET: ' + label + ' rose from ' + total(kept) + ' to ' + total(now) + ' (' + counts_text(now) + '; floors ' + counts_text(kept)
-    + ')', ...lines.map((line) => '  ' + line)];
+  return ['RATCHET: ' + label + ' rose from ' + total(kept) + ' to ' + total(now) + ' (' + counts_text(now)
+    + '; floors ' + counts_text(kept) + ')', ...lines.map((line) => '  ' + line)];
 }
 
 // A layer of a per-layer row above its floor: a layer with no floor is at 0.
@@ -140,7 +140,8 @@ if (args.includes('--write-floor')) {
 const missing = floor === null ? FOLDERS : FOLDERS.filter((folder) => !floor[folder]
   || Object.keys(SHAPES).some((key) => kept_row(floor[folder][key], SHAPES[key]) === undefined));
 if (missing.length > 0) {
-  console.log('tools/sizes-floor.json has no entry for every folder (' + FOLDERS.join(', ') + ') and row yet (node tools/check-sizes.mjs --write-floor)');
+  console.log('tools/sizes-floor.json has no entry for every folder (' + FOLDERS.join(', ')
+    + ') and row yet (node tools/check-sizes.mjs --write-floor)');
   process.exit(1);
 }
 
@@ -152,7 +153,8 @@ const totals = [];
 for (const [key, label] of NUMBERS) {
   const now = by_folder((folder) => number_of(held[folder], key));
   const kept = by_folder((folder) => floor[folder][key]);
-  const layers = key === 'params_over_5' ? '; by layer ' + PARAM_LAYER_LIST.map((layer) => layer + ' ' + (held.src.params.get(layer) || 0)).join(', ') : '';
+  const params_by_layer = PARAM_LAYER_LIST.map((layer) => layer + ' ' + (held.src.params.get(layer) || 0)).join(', ');
+  const layers = key === 'params_over_5' ? '; by layer ' + params_by_layer : '';
   totals.push(label + ': ' + counts_text(now) + ' (floors ' + counts_text(kept) + layers + ')');
 }
 for (const [key, label] of LAYERED) {
