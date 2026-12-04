@@ -54,17 +54,17 @@ function width_of(list) {
 
 // Does every value of `from` (a whole-number list read from the text) fit the record's list `to`?
 export function bounds_fit(to, from) {
-  const w = width_of(to);
-  if (w === null) return true;
-  for (let i = 0; i < from.length; i++) if (from[i] < w[0] || from[i] > w[1]) return false;
+  const width = width_of(to);
+  if (width === null) return true;
+  for (let i = 0; i < from.length; i++) if (from[i] < width[0] || from[i] > width[1]) return false;
   return true;
 }
 
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
 export function bounds_codes(rec) {
   for (const [list, most, count] of CODES) {
-    const n = count === 0 ? rec[list].length : rec[count];
-    for (let i = 0; i < n; i++) if (rec[list][i] > most) return false;
+    const length = count === 0 ? rec[list].length : rec[count];
+    for (let i = 0; i < length; i++) if (rec[list][i] > most) return false;
   }
   for (let i = 0; i < rec.seen_cell.length; i++) if (rec.seen_cell[i] >= MAP_CELLS || rec.seen_cell[i] < -1) return false;
   return true;

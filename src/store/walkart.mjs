@@ -9,10 +9,10 @@ import { PACK_WALK } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 // The pictures of the pack's entries from `first`, `n` of them, each w x h, or null when one is not.
-function pictures_of(pack, first, n, w, h) {
+function pictures_of(pack, first, count, width, height) {
   const list = [];
-  for (let i = 0; i < n; i++) {
-    const pic = pack_pic_of(pack, first + i, w, h);
+  for (let i = 0; i < count; i++) {
+    const pic = pack_pic_of(pack, first + i, width, height);
     if (pic === null) return null;
     list.push(pic.pixels);
   }

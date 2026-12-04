@@ -35,7 +35,7 @@ export function creatures_ranks(rec, rank) {
   const ids = [];
   for (const id of Object.keys(rec.places))
     for (const loika of rec.places[id].loika) if (loika >= 0 && loika < rank.length) ids.push(loika);
-  ids.sort((a, b) => a - b);
+  ids.sort((first, second) => first - second);
   rank.fill(-1);
   for (let i = 0; i < ids.length; i++) rank[ids[i]] = i;
   return ids.length;

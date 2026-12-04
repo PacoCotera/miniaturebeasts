@@ -54,10 +54,10 @@ function migrate_2_to_3(rec) {
     rec.hold_pod_name[i] = ident[3];
   }
   // the turn a crate was sealed in was not kept: the realm's turn now is the nearest it can say
-  for (let c = 0; c < rec.bay_n; c++) rec.bay_turn[c] = rec.turn;
-  for (let c = 0; c < BAY; c++) {
-    for (let i = 0; i < rec.bay_pod_n[c]; i++) {
-      const at = c * POD_MAX + i;
+  for (let crate = 0; crate < rec.bay_n; crate++) rec.bay_turn[crate] = rec.turn;
+  for (let crate = 0; crate < BAY; crate++) {
+    for (let i = 0; i < rec.bay_pod_n[crate]; i++) {
+      const at = crate * POD_MAX + i;
       migrate_ident(rec, rec.bay_pod_loika[at], ident);
       rec.bay_pod_idk[at] = ident[0];
       rec.bay_pod_ida[at] = ident[1];
@@ -91,8 +91,8 @@ function migrate_3_to_4(rec) {
 // the pod's shell came from (the case's own line says the same), so the adapter has a word to give for it.
 function migrate_4_to_5(rec) {
   for (let i = 0; i < rec.hold_pod_n; i++) rec.hold_pod_land[i] = rec.hold_pod_ground[i];
-  for (let c = 0; c < BAY; c++) {
-    for (let i = 0; i < rec.bay_pod_n[c]; i++) rec.bay_pod_land[c * POD_MAX + i] = rec.bay_pod_ground[c * POD_MAX + i];
+  for (let crate = 0; crate < BAY; crate++) {
+    for (let i = 0; i < rec.bay_pod_n[crate]; i++) rec.bay_pod_land[crate * POD_MAX + i] = rec.bay_pod_ground[crate * POD_MAX + i];
   }
   rec.format = 5;
 }
@@ -218,7 +218,9 @@ function migrate_17_to_18(rec) {
     list.set(fresh[key]);
     for (let cell = 0; cell < MAP_CELLS; cell++) {
       for (let k = 0; k < CR_PLACE_OLD; k++) {
-        for (let h = 0; h < per; h++) list[(cell * CR_PLACE_18 + k) * per + h] = before[(cell * CR_PLACE_OLD + k) * per + h];
+        const into = (cell * CR_PLACE_18 + k) * per;
+        const from = (cell * CR_PLACE_OLD + k) * per;
+        for (let offset = 0; offset < per; offset++) list[into + offset] = before[from + offset];
       }
     }
   }
@@ -266,14 +268,14 @@ function list_err(list, room, item_ok) {
 }
 
 const is_key = (k) => typeof k === 'string';
-const is_cell = (c) => Number.isInteger(c) && c >= 0 && c < MAP_CELLS;
+const is_cell = (cell) => Number.isInteger(cell) && cell >= 0 && cell < MAP_CELLS;
 
 // The sleep card's learnt bits of a text older than 20 (night_sleep_got, a byte for each Loika's id) are the sleep byte of her habit
 // record now (hab_rec): lifted out, to be put where they belong by the step of 19 to 20. Absent is fine (older than 14).
 function lift_sleep_got(doc, old) {
   old.sleep_got = doc.night_sleep_got;
   delete doc.night_sleep_got;
-  return list_err(old.sleep_got, ID_MAX, (v) => Number.isInteger(v) && v >= 0 && v <= GOT_ALL);
+  return list_err(old.sleep_got, ID_MAX, (value) => Number.isInteger(value) && value >= 0 && value <= GOT_ALL);
 }
 
 export function migrate_lift(doc, old) {
@@ -284,8 +286,10 @@ export function migrate_lift(doc, old) {
   if (doc.format >= 16) return SAVE_OK;
   for (const k of LIFTED_15) { old[k] = doc[k]; delete doc[k]; }
   const errs = [list_err(old.found, FOUND_MAX, is_key), list_err(old.entered, MAP_CELLS, is_cell)];
-  for (const v of [old.play_told_fruit, old.exp_no]) errs.push(v === undefined || Number.isInteger(v) ? SAVE_OK : SAVE_ERR_FIELD);
-  return errs.find((e) => e !== SAVE_OK) || SAVE_OK;
+  for (const value of [old.play_told_fruit, old.exp_no]) {
+    errs.push(value === undefined || Number.isInteger(value) ? SAVE_OK : SAVE_ERR_FIELD);
+  }
+  return errs.find((failure) => failure !== SAVE_OK) || SAVE_OK;
 }
 
 // Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each

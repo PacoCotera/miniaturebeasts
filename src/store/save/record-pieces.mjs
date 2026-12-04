@@ -66,10 +66,10 @@ export function pieces_new() {
 // pod lying in a place is hidden (a Call must find it) and buried (the check button says "Dig up the pod"), and whether a pod in the case
 // was buried (it keeps the word "from a hole"). The reference's `h` and `bur`.
 export function buried_new() {
-  const p = MAP_CELLS * WORLD_POD_MAX;
+  const pod_slots = MAP_CELLS * WORLD_POD_MAX;
   return {
-    pl_pod_hid: new Uint8Array(p),
-    pl_pod_bur: new Uint8Array(p),
+    pl_pod_hid: new Uint8Array(pod_slots),
+    pl_pod_bur: new Uint8Array(pod_slots),
     hold_pod_bur: new Uint8Array(POD_MAX),
   };
 }

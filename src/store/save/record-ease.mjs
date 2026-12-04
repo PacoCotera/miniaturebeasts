@@ -8,13 +8,13 @@ import { MAP_CELLS, LIVE_CR_MAX } from '../../data/save-limits.mjs';
 import { GONE_NONE } from '../../data/ease.mjs';
 
 export function ease_rec_new() {
-  const n = MAP_CELLS * CR_MAX;
+  const slots = MAP_CELLS * CR_MAX;
   return {
-    pl_cr_ease: new Uint8Array(n),
-    pl_cr_quiet: new Uint8Array(n),
-    pl_cr_crowd: new Uint8Array(n),
-    pl_cr_gone_key: new Int16Array(n).fill(GONE_NONE),
-    pl_cr_gone_rest: new Uint8Array(n),
+    pl_cr_ease: new Uint8Array(slots),
+    pl_cr_quiet: new Uint8Array(slots),
+    pl_cr_crowd: new Uint8Array(slots),
+    pl_cr_gone_key: new Int16Array(slots).fill(GONE_NONE),
+    pl_cr_gone_rest: new Uint8Array(slots),
     lc_ease: new Uint8Array(LIVE_CR_MAX),
     lc_quiet: new Uint8Array(LIVE_CR_MAX),
     lc_crowd: new Uint8Array(LIVE_CR_MAX),

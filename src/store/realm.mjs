@@ -19,7 +19,7 @@ export function realm_load(rec) {
     || rec.blocks.length !== MAP_CELLS * MAP_BLOCKS || rec.fade.length !== CORE_COLOURS || rec.start_places.length > START_MAX) {
       out.err = REALM_ERR_SIZE; return out;
     }
-  const r = {
+  const realm = {
     seed: rec.seed,
     // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     loika_rank: new Int16Array(ID_MAX).fill(-1),
@@ -36,19 +36,19 @@ export function realm_load(rec) {
     col_orange: rec.colours.orange, col_amber: rec.colours.amber, col_cream: rec.colours.cream, col_white: rec.colours.white,
     col_stone: rec.colours.stone,
   };
-  roam_new(r);
-  for (let i = 0; i < r.start_n; i++) {
+  roam_new(realm);
+  for (let i = 0; i < realm.start_n; i++) {
     const cell = rec.start_places[i];
     const list = rec.reach[cell];
     if (list.length > REACH_MAX) { out.err = REALM_ERR_SIZE; return out; }
-    r.start_cell[i] = cell;
-    r.reach_n[i] = list.length;
-    for (let k = 0; k < list.length; k++) r.reach[i * REACH_MAX + k] = list[k];
+    realm.start_cell[i] = cell;
+    realm.reach_n[i] = list.length;
+    for (let k = 0; k < list.length; k++) realm.reach[i * REACH_MAX + k] = list[k];
     const named = rec.named[cell];
     if (named.length > NAMED_MAX) { out.err = REALM_ERR_SIZE; return out; }
-    r.named_n[i] = named.length;
-    for (let k = 0; k < named.length; k++) r.named[i * NAMED_MAX + k] = named[k];
+    realm.named_n[i] = named.length;
+    for (let k = 0; k < named.length; k++) realm.named[i * NAMED_MAX + k] = named[k];
   }
-  out.realm = r;
+  out.realm = realm;
   return out;
 }

@@ -22,8 +22,8 @@ function marks_read(pack, out) {
 
 // The wind marks into out; false when one is not a 16 x 16 square.
 function wind_read(pack, out) {
-  for (let d = 0; d < WIND_DIRS; d++) {
-    const wind = piece_bgra(pack, LOOK_ENTRY_WIND + 2 * d, WIND_MARK_SIZE, WIND_MARK_SIZE);
+  for (let direction = 0; direction < WIND_DIRS; direction++) {
+    const wind = piece_bgra(pack, LOOK_ENTRY_WIND + 2 * direction, WIND_MARK_SIZE, WIND_MARK_SIZE);
     if (wind === null) return false;
     out.wind.push(wind.bgra);
   }

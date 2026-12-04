@@ -10,9 +10,9 @@ import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from '.
 
 // The pods of the pack, one at 1x and one at 2x for each shell, into art; false when a pod is missing or the 2x one is not twice the 1x.
 function pods_read(pack, art) {
-  for (let s = 0; s <= POD_SHELL_COUNT; s++) {
-    const one = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * s, 0, 0);
-    const two = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * s + 1, 0, 0);
+  for (let shell = 0; shell <= POD_SHELL_COUNT; shell++) {
+    const one = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * shell, 0, 0);
+    const two = pack_pic_of(pack, HOLD_ENTRY_POD + 2 * shell + 1, 0, 0);
     if (one === null || two === null || two.w !== one.w * 2 || two.h !== one.h * 2) return false;
     art.pod_one.push(one);
     art.pod_two.push(two);

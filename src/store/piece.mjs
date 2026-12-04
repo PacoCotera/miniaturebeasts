@@ -5,17 +5,17 @@ import { pack_pic_of, pack_table } from './pack.mjs';
 
 // The picture at entry `id` of the pack as { w, h, bgra } (a Uint8Array of w * h * 4 bytes), or null when it is not a picture of w x h
 // (0 where any size will do) or has no colours after it.
-export function piece_bgra(p, id, w, h) {
-  const pic = pack_pic_of(p, id, w, h);
-  const colours = pack_table(p, id + 1);
+export function piece_bgra(pack, id, width, height) {
+  const pic = pack_pic_of(pack, id, width, height);
+  const colours = pack_table(pack, id + 1);
   if (pic === null || colours === null) return null;
   const bgra = new Uint8Array(pic.w * pic.h * 4);
   for (let k = 0; k < pic.pixels.length; k++) {
-    const c = colours[pic.pixels[k]];
-    bgra[k * 4] = c & 255;
-    bgra[k * 4 + 1] = (c >>> 8) & 255;
-    bgra[k * 4 + 2] = (c >>> 16) & 255;
-    bgra[k * 4 + 3] = (c >>> 24) & 255;
+    const colour = colours[pic.pixels[k]];
+    bgra[k * 4] = colour & 255;
+    bgra[k * 4 + 1] = (colour >>> 8) & 255;
+    bgra[k * 4 + 2] = (colour >>> 16) & 255;
+    bgra[k * 4 + 3] = (colour >>> 24) & 255;
   }
   return { w: pic.w, h: pic.h, bgra };
 }

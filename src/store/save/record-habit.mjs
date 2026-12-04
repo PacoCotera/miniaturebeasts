@@ -12,12 +12,12 @@ import { ID_MAX, READ_MAX } from '../../data/night.mjs';
 import { HAB_N } from '../../data/habit.mjs';
 
 export function habit_rec_new() {
-  const n = MAP_CELLS * CR_MAX;
+  const slots = MAP_CELLS * CR_MAX;
   return {
-    pl_cr_hab: new Uint8Array(n),
-    pl_cr_hab_n: new Uint8Array(n),
-    pl_cr_hab_tell: new Uint8Array(n),
-    pl_cr_hab_notes: new Uint8Array(n),   // format 20: the ranges noted of the play in progress
+    pl_cr_hab: new Uint8Array(slots),
+    pl_cr_hab_n: new Uint8Array(slots),
+    pl_cr_hab_tell: new Uint8Array(slots),
+    pl_cr_hab_notes: new Uint8Array(slots),   // format 20: the ranges noted of the play in progress
     lc_hs_at: new Int16Array(LIVE_CR_MAX * SLOT_N).fill(-1),
     lc_hab: new Uint8Array(LIVE_CR_MAX),
     lc_hab_n: new Uint8Array(LIVE_CR_MAX),

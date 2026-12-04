@@ -13,7 +13,7 @@ export function mapart_load(bytes) {
   out.err = pack_open_n(bytes, PACK_MAPMARKS, MAPPIECES, pack);
   for (let i = 0; i < MAPPIECES && out.err === PACK_OK; i++) {
     const mark = pack_pic_of(pack, i, 0, 0);
-    if (mark === null || mark.pixels.some((v) => v > MAPMARK_CLEAR)) { out.err = PACK_ERR_PICTURE; break; }
+    if (mark === null || mark.pixels.some((value) => value > MAPMARK_CLEAR)) { out.err = PACK_ERR_PICTURE; break; }
     out.w[i] = mark.w;
     out.h[i] = mark.h;
     out.pixels.push(mark.pixels);

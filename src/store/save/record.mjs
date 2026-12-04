@@ -273,52 +273,52 @@ export function bay_new() {
 // Each place of the realm has its own part, at its cell: the arrays have room for MAP_CELLS places, the part of cell c at c * the size of
 // one (what the game keeps in g.place[c]). First the places' wild creatures.
 function place_creatures_new() {
-  const n = MAP_CELLS * CR_PLACE_MAX;
+  const slots = MAP_CELLS * CR_PLACE_MAX;
   return {
     pl_turned: new Uint16Array(MAP_CELLS),             // the days passed when the place was last turned (bushes borne again, pods opened)
     pl_made: new Uint8Array(MAP_CELLS),               // the place's wild creatures have been made
     pl_cr_n: new Uint8Array(MAP_CELLS),
-    pl_cr_id: new Int16Array(n),
-    pl_cr_sp: new Uint8Array(n),
-    pl_cr_x: new Uint8Array(n),
-    pl_cr_y: new Uint8Array(n),
-    pl_cr_px: new Int16Array(n).fill(-1),
-    pl_cr_py: new Int16Array(n).fill(-1),
-    pl_cr_face: new Int8Array(n),
-    pl_cr_held: new Uint8Array(n),
-    pl_cr_go_part: new Int8Array(n).fill(-1),
-    pl_cr_go_tile: new Int16Array(n).fill(-1),
-    pl_cr_wary: new Uint8Array(n),
-    pl_cr_drive: new Uint8Array(n),
-    pl_cr_late: new Uint8Array(n),
+    pl_cr_id: new Int16Array(slots),
+    pl_cr_sp: new Uint8Array(slots),
+    pl_cr_x: new Uint8Array(slots),
+    pl_cr_y: new Uint8Array(slots),
+    pl_cr_px: new Int16Array(slots).fill(-1),
+    pl_cr_py: new Int16Array(slots).fill(-1),
+    pl_cr_face: new Int8Array(slots),
+    pl_cr_held: new Uint8Array(slots),
+    pl_cr_go_part: new Int8Array(slots).fill(-1),
+    pl_cr_go_tile: new Int16Array(slots).fill(-1),
+    pl_cr_wary: new Uint8Array(slots),
+    pl_cr_drive: new Uint8Array(slots),
+    pl_cr_late: new Uint8Array(slots),
     // format 6: the place's creatures are a save's list, kept until the place is first entered (then only their haunts are drawn)
     pl_live: new Uint8Array(MAP_CELLS),
-    pl_cr_st: new Uint8Array(n),
-    pl_cr_t: new Int16Array(n),
-    pl_cr_hide: new Uint8Array(n),
-    pl_cr_gone: new Uint8Array(n),
-    pl_cr_hs: new Int16Array(n * SLOT_N).fill(-1),
+    pl_cr_st: new Uint8Array(slots),
+    pl_cr_t: new Int16Array(slots),
+    pl_cr_hide: new Uint8Array(slots),
+    pl_cr_gone: new Uint8Array(slots),
+    pl_cr_hs: new Int16Array(slots * SLOT_N).fill(-1),
   };
 }
 
 // The places' slabs and pods.
 function place_things_new() {
-  const p = MAP_CELLS * WORLD_POD_MAX;
+  const pod_slots = MAP_CELLS * WORLD_POD_MAX;
   return {
     pl_slab_moved: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_x: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_y: new Uint8Array(MAP_CELLS * FEAT_MAX),
     pl_slab_left: new Int8Array(MAP_CELLS * FEAT_MAX).fill(-1),
     pl_pod_n: new Uint8Array(MAP_CELLS),
-    pl_pod_x: new Uint8Array(p),
-    pl_pod_y: new Uint8Array(p),
-    pl_pod_ground: new Uint8Array(p),
-    pl_pod_how: new Uint8Array(p),
-    pl_pod_out: new Uint8Array(p),
-    pl_pod_loika: new Int16Array(p).fill(NO_LOIKA),
-    pl_pod_bx: new Uint8Array(p),
-    pl_pod_by: new Uint8Array(p),
-    pl_pod_night: new Uint8Array(p),
+    pl_pod_x: new Uint8Array(pod_slots),
+    pl_pod_y: new Uint8Array(pod_slots),
+    pl_pod_ground: new Uint8Array(pod_slots),
+    pl_pod_how: new Uint8Array(pod_slots),
+    pl_pod_out: new Uint8Array(pod_slots),
+    pl_pod_loika: new Int16Array(pod_slots).fill(NO_LOIKA),
+    pl_pod_bx: new Uint8Array(pod_slots),
+    pl_pod_by: new Uint8Array(pod_slots),
+    pl_pod_night: new Uint8Array(pod_slots),
   };
 }
 

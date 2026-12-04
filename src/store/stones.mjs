@@ -11,13 +11,13 @@ export const STONES_ERR_CELL = 2;
 export const STONES_ERR_SIZE = 3;
 
 // rec: the parsed JSON, or null. s: the record to fill (state/stones.mjs stones_new). Returns STONES_OK or the code it failed with.
-export function stones_load(s, rec) {
+export function stones_load(stones, rec) {
   if (rec === null || rec === undefined) return STONES_OK;
   if (rec.format !== STONES_FORMAT) return STONES_ERR_FORMAT;
   for (let i = 0; i < rec.cells.length; i++) {
-    const c = rec.cells[i];
-    if (c.cell < 0 || c.cell >= MAP_CELLS || c.sides.length !== 4) return STONES_ERR_CELL;
-    if (stones_far_put(s, c.cell, c.w, c.h, c.sides, c.by, c.fits) === 0) return STONES_ERR_SIZE;
+    const cell = rec.cells[i];
+    if (cell.cell < 0 || cell.cell >= MAP_CELLS || cell.sides.length !== 4) return STONES_ERR_CELL;
+    if (stones_far_put(stones, cell.cell, cell.w, cell.h, cell.sides, cell.by, cell.fits) === 0) return STONES_ERR_SIZE;
   }
   return STONES_OK;
 }

@@ -9,16 +9,16 @@ import { save_new } from './record.mjs';
 import { migrate_up, migrate_lift } from './migrate.mjs';
 import { bounds_fit, bounds_counts, bounds_codes } from './bounds.mjs';
 
-function is_list(v) {
-  return Array.isArray(v) || ArrayBuffer.isView(v);
+function is_list(value) {
+  return Array.isArray(value) || ArrayBuffer.isView(value);
 }
 
 // The list without the run of start values at its end.
 function trimmed(list, start) {
-  let n = list.length;
-  while (n > 0 && list[n - 1] === start[n - 1]) n -= 1;
-  const out = new Array(n);
-  for (let i = 0; i < n; i++) out[i] = list[i];
+  let length = list.length;
+  while (length > 0 && list[length - 1] === start[length - 1]) length -= 1;
+  const out = new Array(length);
+  for (let i = 0; i < length; i++) out[i] = list[i];
   return out;
 }
 
@@ -33,15 +33,15 @@ export function codec_write(rec) {
   return JSON.stringify(doc);
 }
 
-function whole(v) {
-  return typeof v === 'number' && Number.isInteger(v);
+function whole(value) {
+  return typeof value === 'number' && Number.isInteger(value);
 }
 
 // Is every value of `from` of the kind the record's list `to` holds: text, finite numbers (a list of doubles), or whole numbers that
 // fit the list's width (a typed list would wrap one that does not: 300 in a byte list reads as 44)?
 function list_ok(to, from) {
-  if (typeof to[0] === 'string') return from.every((v) => typeof v === 'string');
-  if (to instanceof Float64Array) return from.every((v) => typeof v === 'number' && Number.isFinite(v));
+  if (typeof to[0] === 'string') return from.every((value) => typeof value === 'string');
+  if (to instanceof Float64Array) return from.every((value) => typeof value === 'number' && Number.isFinite(value));
   return from.every(whole) && bounds_fit(to, from);
 }
 
@@ -58,7 +58,7 @@ function list_in(to, from) {
 export function codec_read(text) {
   const out = { err: SAVE_OK, record: null };
   let doc = null;
-  try { doc = JSON.parse(text); } catch (e) { doc = null; }
+  try { doc = JSON.parse(text); } catch (error) { doc = null; }
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) { out.err = SAVE_ERR_BROKEN; return out; }
   if (!whole(doc.format)) { out.err = SAVE_ERR_BROKEN; return out; }
   if (doc.format > SAVE_FORMAT) { out.err = SAVE_ERR_NEWER; return out; }

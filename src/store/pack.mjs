@@ -21,10 +21,10 @@ export function pack_new() {
   return { ok: 0, family: 0, entry_n: 0, bytes: new Uint8Array(0) };
 }
 
-function number_at(bytes, at, n) {
-  let v = 0;
-  for (let i = n - 1; i >= 0; i--) v = v * 256 + bytes[at + i];
-  return v;
+function number_at(bytes, at, length) {
+  let value = 0;
+  for (let i = length - 1; i >= 0; i--) value = value * 256 + bytes[at + i];
+  return value;
 }
 
 function head_check(bytes, family) {
@@ -41,12 +41,14 @@ function head_check(bytes, family) {
 function entry_ok(bytes, i) {
   const row = PACK_HEADER + PACK_ENTRY * i;
   const at = number_at(bytes, row + PACK_E_AT, 4);
-  const n = number_at(bytes, row + PACK_E_N, 4);
+  const count = number_at(bytes, row + PACK_E_N, 4);
   const wide = bytes[row + PACK_E_WIDE];
   const kind = bytes[row + PACK_E_KIND];
   if (wide !== 1 && wide !== 2 && wide !== 4) return 0;
-  if ((at & 3) !== 0 || at + n * wide > bytes.length) return 0;
-  if (kind === PACK_KIND_PICTURE) return n === number_at(bytes, row + PACK_E_W, 2) * number_at(bytes, row + PACK_E_H, 2) && n > 0 ? 1 : 0;
+  if ((at & 3) !== 0 || at + count * wide > bytes.length) return 0;
+  if (kind === PACK_KIND_PICTURE) {
+    return count === number_at(bytes, row + PACK_E_W, 2) * number_at(bytes, row + PACK_E_H, 2) && count > 0 ? 1 : 0;
+  }
   return kind === PACK_KIND_TABLE ? 1 : 0;
 }
 
@@ -74,46 +76,46 @@ export function pack_open_n(bytes, family, entry_n, out) {
 }
 
 function signed16(bytes, at) {
-  const v = number_at(bytes, at, 2);
-  return v > 32767 ? v - 65536 : v;
+  const value = number_at(bytes, at, 2);
+  return value > 32767 ? value - 65536 : value;
 }
 
 // The entry's numbers as a typed array over the file's bytes (Uint8Array, Uint16Array or Uint32Array by the entry's width), or null when
 // there is no such entry. A picture's numbers are a table's too.
-export function pack_table(p, id) {
-  if (p.ok === 0 || id < 0 || id >= p.entry_n) return null;
+export function pack_table(pack, id) {
+  if (pack.ok === 0 || id < 0 || id >= pack.entry_n) return null;
   const row = PACK_HEADER + PACK_ENTRY * id;
-  const at = p.bytes.byteOffset + number_at(p.bytes, row + PACK_E_AT, 4);
-  const n = number_at(p.bytes, row + PACK_E_N, 4);
-  const wide = p.bytes[row + PACK_E_WIDE];
-  if (wide === 1) return new Uint8Array(p.bytes.buffer, at, n);
-  return wide === 2 ? new Uint16Array(p.bytes.buffer, at, n) : new Uint32Array(p.bytes.buffer, at, n);
+  const at = pack.bytes.byteOffset + number_at(pack.bytes, row + PACK_E_AT, 4);
+  const count = number_at(pack.bytes, row + PACK_E_N, 4);
+  const wide = pack.bytes[row + PACK_E_WIDE];
+  if (wide === 1) return new Uint8Array(pack.bytes.buffer, at, count);
+  return wide === 2 ? new Uint16Array(pack.bytes.buffer, at, count) : new Uint32Array(pack.bytes.buffer, at, count);
 }
 
 // Fills `out` ({ w, h, dx, dy, pixels }) with the picture of entry `id`: its size, where the page lays it in its box and its numbers,
 // row by row. Returns PACK_OK, or PACK_ERR_ENTRY when there is no such entry or it is a table.
-export function pack_pic(p, id, out) {
-  if (p.ok === 0 || id < 0 || id >= p.entry_n) return PACK_ERR_ENTRY;
+export function pack_pic(pack, id, out) {
+  if (pack.ok === 0 || id < 0 || id >= pack.entry_n) return PACK_ERR_ENTRY;
   const row = PACK_HEADER + PACK_ENTRY * id;
-  if (p.bytes[row + PACK_E_KIND] !== PACK_KIND_PICTURE) return PACK_ERR_ENTRY;
-  out.w = number_at(p.bytes, row + PACK_E_W, 2);
-  out.h = number_at(p.bytes, row + PACK_E_H, 2);
-  out.dx = signed16(p.bytes, row + PACK_E_DX);
-  out.dy = signed16(p.bytes, row + PACK_E_DY);
-  out.pixels = pack_table(p, id);
+  if (pack.bytes[row + PACK_E_KIND] !== PACK_KIND_PICTURE) return PACK_ERR_ENTRY;
+  out.w = number_at(pack.bytes, row + PACK_E_W, 2);
+  out.h = number_at(pack.bytes, row + PACK_E_H, 2);
+  out.dx = signed16(pack.bytes, row + PACK_E_DX);
+  out.dy = signed16(pack.bytes, row + PACK_E_DY);
+  out.pixels = pack_table(pack, id);
   return PACK_OK;
 }
 
 // What a family's loader asks of an entry it names: the picture of entry `id` as a new record { w, h, dx, dy, pixels }, or null when it is
 // not a picture of w x h (0 where any size will do).
-export function pack_pic_of(p, id, w, h) {
+export function pack_pic_of(pack, id, width, height) {
   const pic = { w: 0, h: 0, dx: 0, dy: 0, pixels: null };
-  if (pack_pic(p, id, pic) !== PACK_OK) return null;
-  return (w === 0 || pic.w === w) && (h === 0 || pic.h === h) ? pic : null;
+  if (pack_pic(pack, id, pic) !== PACK_OK) return null;
+  return (width === 0 || pic.w === width) && (height === 0 || pic.h === height) ? pic : null;
 }
 
 // The table of entry `id` when it holds n numbers, else null.
-export function pack_table_of(p, id, n) {
-  const t = pack_table(p, id);
-  return t !== null && t.length === n ? t : null;
+export function pack_table_of(pack, id, count) {
+  const table = pack_table(pack, id);
+  return table !== null && table.length === count ? table : null;
 }

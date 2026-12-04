@@ -50,14 +50,14 @@ export function place_new() {
     area_kind: new Uint8Array(0),
     fit: [],
   };
-  for (let n = 0; n < PLACE_FIT_MAX; n++) out.fit.push(fit_new());
+  for (let i = 0; i < PLACE_FIT_MAX; i++) out.fit.push(fit_new());
   return out;
 }
 
-function number_at(bytes, at, n) {
-  let v = 0;
-  for (let i = n - 1; i >= 0; i--) v = v * 256 + bytes[at + i];
-  return v;
+function number_at(bytes, at, length) {
+  let value = 0;
+  for (let i = length - 1; i >= 0; i--) value = value * 256 + bytes[at + i];
+  return value;
 }
 
 // Is the shape the header names the one this reader holds?
@@ -133,8 +133,8 @@ function sections_ok(bytes, out) {
 }
 
 // Do the lists of fit n lie inside the record, after the table of fits?
-function fit_ok(bytes, out, n) {
-  const entry = number_at(bytes, PLACE_START_FIT, 4) + n * PLACE_FIT_ENTRY;
+function fit_ok(bytes, out, fit_index) {
+  const entry = number_at(bytes, PLACE_START_FIT, 4) + fit_index * PLACE_FIT_ENTRY;
   const at = number_at(bytes, entry, 4);
   const size = PLACE_FIT_FEAT_ARRAYS * bytes[entry + 4] + PLACE_FIT_FIND_ARRAYS * bytes[entry + 5] + POD_ARRAYS * bytes[entry + 6];
   return at >= number_at(bytes, PLACE_START_FIT, 4) + out.fit_n * PLACE_FIT_ENTRY && at + size <= bytes.length ? 1 : 0;
@@ -176,17 +176,17 @@ function lists_view(bytes, out) {
   out.open_from = bytes.subarray(open + out.open_n, open + out.open_n * 2);
   out.open_to = bytes.subarray(open + out.open_n * 2, open + out.open_n * 3);
   const area = area_at(bytes, out);
-  const n = out.area_n;
-  out.area_x = bytes.subarray(area, area + n);
-  out.area_y = bytes.subarray(area + n, area + 2 * n);
-  out.area_w = bytes.subarray(area + 2 * n, area + 3 * n);
-  out.area_h = bytes.subarray(area + 3 * n, area + 4 * n);
-  out.area_kind = bytes.subarray(area + 4 * n, area + 5 * n);
+  const count = out.area_n;
+  out.area_x = bytes.subarray(area, area + count);
+  out.area_y = bytes.subarray(area + count, area + 2 * count);
+  out.area_w = bytes.subarray(area + 2 * count, area + 3 * count);
+  out.area_h = bytes.subarray(area + 3 * count, area + 4 * count);
+  out.area_kind = bytes.subarray(area + 4 * count, area + 5 * count);
 }
 
 // Fit n's fifteen arrays into `fit`, each a view of the record's own bytes.
-function fit_view(bytes, n, fit) {
-  const entry = number_at(bytes, PLACE_START_FIT, 4) + n * PLACE_FIT_ENTRY;
+function fit_view(bytes, fit_index, fit) {
+  const entry = number_at(bytes, PLACE_START_FIT, 4) + fit_index * PLACE_FIT_ENTRY;
   const at = number_at(bytes, entry, 4);
   const fe = bytes[entry + 4];
   const fi = bytes[entry + 5];
@@ -220,10 +220,10 @@ export function place_view(bytes, out) {
   head_read(bytes, out);
   if (codes_ok(out) === 0) return PLACE_VIEW_ERR_FORMAT;
   if (sections_ok(bytes, out) === 0) return PLACE_VIEW_ERR_SIZE;
-  for (let n = 0; n < out.fit_n; n++) if (fit_ok(bytes, out, n) === 0) return PLACE_VIEW_ERR_SIZE;
+  for (let i = 0; i < out.fit_n; i++) if (fit_ok(bytes, out, i) === 0) return PLACE_VIEW_ERR_SIZE;
   grid_view(bytes, out);
   lists_view(bytes, out);
-  for (let n = 0; n < out.fit_n; n++) fit_view(bytes, n, out.fit[n]);
+  for (let i = 0; i < out.fit_n; i++) fit_view(bytes, i, out.fit[i]);
   out.ok = 1;
   return PLACE_VIEW_OK;
 }

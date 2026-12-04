@@ -13,9 +13,9 @@ const SIDE_VERSION = 1;
 // The whole entry of the game that began at `began`, or null.
 function entry_of(text, began, room, width) {
   let doc = null;
-  try { doc = JSON.parse(text); } catch (e) { return null; }
+  try { doc = JSON.parse(text); } catch (error) { return null; }
   if (!doc || doc.v !== SIDE_VERSION || doc.began !== began || !Array.isArray(doc.rows) || doc.rows.length > room) return null;
-  const ok = doc.rows.every((r) => Array.isArray(r) && r.length === width && r.every((v) => Number.isInteger(v)));
+  const ok = doc.rows.every((row) => Array.isArray(row) && row.length === width && row.every((value) => Number.isInteger(value)));
   return ok ? doc.rows : null;
 }
 
@@ -23,12 +23,12 @@ function entry_of(text, began, room, width) {
 // is left empty.
 function lift_book(rec, realm, text) {
   const rows = entry_of(text, rec.began, BOOK_MAX, 7);
-  if (rows === null || rows.some((r) => r[4] < 0 || r[4] >= MAP_CELLS)) return 0;
+  if (rows === null || rows.some((row) => row[4] < 0 || row[4] >= MAP_CELLS)) return 0;
   rec.book_n = rows.length;
-  rows.forEach((r, i) => {
-    [rec.book_kind[i], rec.book_day[i], rec.book_turn[i], rec.book_part[i]] = r;
-    [rec.book_from[i], rec.book_who[i]] = [r[5], r[6]];
-    rec.book_land[i] = realm.land[r[4]];
+  rows.forEach((row, i) => {
+    [rec.book_kind[i], rec.book_day[i], rec.book_turn[i], rec.book_part[i]] = row;
+    [rec.book_from[i], rec.book_who[i]] = [row[5], row[6]];
+    rec.book_land[i] = realm.land[row[4]];
   });
   return 1;
 }
@@ -36,13 +36,13 @@ function lift_book(rec, realm, text) {
 // Her met rows of the old entry [id, day, turn, part, cell, from].
 function lift_her(rec, realm, text) {
   const rows = entry_of(text, rec.began, ID_MAX, 6);
-  if (rows === null || rows.some((r) => r[0] < 0 || r[0] >= ID_MAX || r[4] < 0 || r[4] >= MAP_CELLS)) return 0;
-  for (const r of rows) {
-    rec.her_day[r[0]] = r[1];
-    rec.her_turn[r[0]] = r[2];
-    rec.her_part[r[0]] = r[3];
-    rec.her_land[r[0]] = realm.land[r[4]];
-    rec.her_from[r[0]] = r[5];
+  if (rows === null || rows.some((row) => row[0] < 0 || row[0] >= ID_MAX || row[4] < 0 || row[4] >= MAP_CELLS)) return 0;
+  for (const row of rows) {
+    rec.her_day[row[0]] = row[1];
+    rec.her_turn[row[0]] = row[2];
+    rec.her_part[row[0]] = row[3];
+    rec.her_land[row[0]] = realm.land[row[4]];
+    rec.her_from[row[0]] = row[5];
   }
   return 1;
 }

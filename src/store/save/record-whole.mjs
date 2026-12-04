@@ -27,21 +27,21 @@ export function whole_case_new() {
 
 // The crates' part.
 export function whole_bay_new() {
-  const p = BAY * POD_MAX;
+  const pod_slots = BAY * POD_MAX;
   return {
     bay_trip: new Uint8Array(BAY),
     bay_turn: new Uint32Array(BAY),
-    bay_pod_bx: new Uint8Array(p),
-    bay_pod_by: new Uint8Array(p),
-    bay_pod_sp: new Uint8Array(p),
-    bay_pod_idk: new Uint8Array(p),
-    bay_pod_ida: new Int16Array(p),
-    bay_pod_idb: new Uint16Array(p),
-    bay_pod_gs: new Uint32Array(p),
-    bay_pod_cell: new Int16Array(p).fill(NO_CELL),
-    bay_pod_name: new Uint16Array(p),
-    bay_pod_part: new Uint8Array(p).fill(GOT_NONE),
-    bay_pod_land: new Uint8Array(p).fill(GOT_NONE),
+    bay_pod_bx: new Uint8Array(pod_slots),
+    bay_pod_by: new Uint8Array(pod_slots),
+    bay_pod_sp: new Uint8Array(pod_slots),
+    bay_pod_idk: new Uint8Array(pod_slots),
+    bay_pod_ida: new Int16Array(pod_slots),
+    bay_pod_idb: new Uint16Array(pod_slots),
+    bay_pod_gs: new Uint32Array(pod_slots),
+    bay_pod_cell: new Int16Array(pod_slots).fill(NO_CELL),
+    bay_pod_name: new Uint16Array(pod_slots),
+    bay_pod_part: new Uint8Array(pod_slots).fill(GOT_NONE),
+    bay_pod_land: new Uint8Array(pod_slots).fill(GOT_NONE),
     bay_sample_id: new Uint32Array(BAY * SAMPLE_MAX),
     bay_met_n: new Uint8Array(BAY),
     bay_met: new Uint8Array(BAY * KNOWN_MAX),
@@ -55,13 +55,13 @@ export function whole_bay_new() {
 
 // The places' pod ids.
 export function whole_place_new() {
-  const p = MAP_CELLS * WORLD_POD_MAX;
+  const pod_slots = MAP_CELLS * WORLD_POD_MAX;
   return {
-    pl_pod_sp: new Uint8Array(p),
-    pl_pod_idk: new Uint8Array(p),
-    pl_pod_ida: new Int16Array(p),
-    pl_pod_idb: new Uint16Array(p),
-    pl_pod_gs: new Uint32Array(p),
-    pl_pod_name: new Uint16Array(p),
+    pl_pod_sp: new Uint8Array(pod_slots),
+    pl_pod_idk: new Uint8Array(pod_slots),
+    pl_pod_ida: new Int16Array(pod_slots),
+    pl_pod_idb: new Uint16Array(pod_slots),
+    pl_pod_gs: new Uint32Array(pod_slots),
+    pl_pod_name: new Uint16Array(pod_slots),
   };
 }

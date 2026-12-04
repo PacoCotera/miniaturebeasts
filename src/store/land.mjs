@@ -17,19 +17,19 @@ function want(has, cell, out) {
 // the eight round it (the sides it can cross by, the corners the peek draws) that the Probe's reach covers. has: a byte a cell, 1 where
 // the seed's manifest has a place (set.has). Returns a list of cells. With `sides` set, only the cell and the four
 // it can step into (what an arrow needs at once); else the corners too.
-export function land_need(g, realm, has, sides) {
+export function land_need(game, realm, has, sides) {
   const out = [];
-  if (g.phase === PHASE_START || g.cell < 0) {
+  if (game.phase === PHASE_START || game.cell < 0) {
     for (let i = 0; i < realm.start_n; i++) want(has, realm.start_cell[i], out);
     return out;
   }
-  want(has, g.cell, out);
-  const x = g.cell % MAP_W;
-  const y = (g.cell / MAP_W) | 0;
+  want(has, game.cell, out);
+  const x = game.cell % MAP_W;
+  const y = (game.cell / MAP_W) | 0;
   for (let ny = Math.max(0, y - 1); ny <= Math.min(MAP_H - 1, y + 1); ny++) {
     for (let nx = Math.max(0, x - 1); nx <= Math.min(MAP_W - 1, x + 1); nx++) {
       if (sides === 1 && nx !== x && ny !== y) continue;
-      if (g.start_cell < 0 || realm_cheb(ny * MAP_W + nx, g.start_cell) <= g.range) want(has, ny * MAP_W + nx, out);
+      if (game.start_cell < 0 || realm_cheb(ny * MAP_W + nx, game.start_cell) <= game.range) want(has, ny * MAP_W + nx, out);
     }
   }
   return out;
@@ -40,7 +40,7 @@ export function land_need(g, realm, has, sides) {
 // comes to it.
 export function land_of_record(rec, has) {
   const out = [];
-  for (let c = 0; c < MAP_CELLS; c++) if (rec.into[c] || rec.been[c] || rec.walked[c]) want(has, c, out);
+  for (let cell = 0; cell < MAP_CELLS; cell++) if (rec.into[cell] || rec.been[cell] || rec.walked[cell]) want(has, cell, out);
   want(has, rec.exp_cell, out);
   want(has, rec.exp_start, out);
   for (let i = 0; i < rec.reach_count; i++) want(has, rec.reach[i], out);

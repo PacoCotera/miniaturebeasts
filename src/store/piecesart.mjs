@@ -10,9 +10,9 @@ import { PACK_PIECES } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 // The n pictures of the pack from entry `first`, as a list, or null when one is missing.
-function pics_of(pack, first, n) {
+function pics_of(pack, first, count) {
   const list = [];
-  for (let i = 0; i < n; i++) list.push(pack_pic_of(pack, first + i, 0, 0));
+  for (let i = 0; i < count; i++) list.push(pack_pic_of(pack, first + i, 0, 0));
   return list.includes(null) ? null : list;
 }
 

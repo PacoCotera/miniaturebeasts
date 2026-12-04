@@ -21,9 +21,9 @@ function palette_extra(at, colour, palette) {
 }
 
 // `n` pictures from entry `first` on, each size x size, as their palette numbers; null when one is not.
-function pictures_of(pack, first, n, size) {
+function pictures_of(pack, first, count, size) {
   const pics = [];
-  for (let f = 0; f < n; f++) pics.push(pack_pic_of(pack, first + f, size, size));
+  for (let i = 0; i < count; i++) pics.push(pack_pic_of(pack, first + i, size, size));
   return pics.includes(null) ? null : pics.map((pic) => pic.pixels);
 }
 

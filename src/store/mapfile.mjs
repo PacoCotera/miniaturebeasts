@@ -23,10 +23,10 @@ export function mapfile_new() {
   };
 }
 
-function number_at(bytes, at, n) {
-  let v = 0;
-  for (let i = n - 1; i >= 0; i--) v = v * 256 + bytes[at + i];
-  return v;
+function number_at(bytes, at, length) {
+  let value = 0;
+  for (let i = length - 1; i >= 0; i--) value = value * 256 + bytes[at + i];
+  return value;
 }
 
 // Is the shape the header names the one this reader draws?
@@ -116,11 +116,11 @@ export function mapfile_has(map, level, cell) {
 
 // One row of pairs (run, colour) read from `src` ({ bytes, at, end }: the picture's bytes, the next one to read and where the picture
 // ends) into out at `row`, w wide. src.at moves to where the next row starts. Returns 1, or 0 when the pairs do not add up to the width.
-function row_unpack(src, w, out, row) {
+function row_unpack(src, width, out, row) {
   let x = 0;
-  while (x < w) {
+  while (x < width) {
     const run = src.bytes[src.at];
-    if (src.at + 1 >= src.end || run === 0 || x + run > w) return 0;
+    if (src.at + 1 >= src.end || run === 0 || x + run > width) return 0;
     out.fill(src.bytes[src.at + 1], row + x, row + x + run);
     x += run;
     src.at += 2;
@@ -132,13 +132,14 @@ function row_unpack(src, w, out, row) {
 // picture or a picture whose rows do not add up.
 export function mapfile_place(map, level, cell, out) {
   if (mapfile_has(map, level, cell) === 0) return 0;
-  const w = MAPFILE_TILES_W * map.scale[level];
-  const h = MAPFILE_TILES_H * map.scale[level];
+  const width = MAPFILE_TILES_W * map.scale[level];
+  const height = MAPFILE_TILES_H * map.scale[level];
   const src = { bytes: map.pictures, at: map.offset[level * MAPFILE_OFFSETS + cell], end: map.offset[level * MAPFILE_OFFSETS + cell + 1] };
-  for (let y = 0; y < h; y++) {
+  for (let y = 0; y < height; y++) {
     if (src.at >= src.end) return 0;
-    if (map.pictures[src.at] !== 0) { if (row_unpack(src, w, out, y * w) === 0) return 0; }
-    else if (y > 0) { out.copyWithin(y * w, (y - 1) * w, y * w); src.at += 1; }   // 0: the row above again; the first row cannot be
+    if (map.pictures[src.at] !== 0) { if (row_unpack(src, width, out, y * width) === 0) return 0; }
+    // 0: the row above again; the first row cannot be
+    else if (y > 0) { out.copyWithin(y * width, (y - 1) * width, y * width); src.at += 1; }
     else return 0;
   }
   return src.at === src.end ? 1 : 0;
