@@ -143,12 +143,6 @@ function daystrip_entries() {
   return out;
 }
 
-function faces_entries() {
-  const art = json('face-art.json');
-  const out = art.day.flatMap((day) => [...coloured(day.one, 0), ...coloured(day.two, 0)]);
-  return [...out, ...coloured(art.sketch, 0)];
-}
-
 // A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0.
 function card_table(colours) {
   const bytes = new Array(CARD_COLOURS * 4).fill(0);
@@ -211,8 +205,8 @@ const FAMILIES = [
     [PACK_LOOK, () => manifest_entries('look', walk_palette())],
   [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
   [PACK_HOLD, () => manifest_entries('hold', page_palette())],
-  [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],
-  [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
+  [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries],
+  [PACK_FACES, () => manifest_entries('faces')], [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
 ];
 
 function made(family, entries_of) {

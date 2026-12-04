@@ -1,5 +1,5 @@
 {
- "entries_without_source": 258,
+ "entries_without_source": 232,
  "sources_without_record": [
   "hold/icon_cargo",
   "hold/icon_log",
@@ -54,7 +54,6 @@
   "baked/cards/night.bin",
   "baked/creature-art.json",
   "baked/day-strip.json",
-  "baked/face-art.json",
   "baked/light.json",
   "baked/map-art.json",
   "baked/probe-art.json",
