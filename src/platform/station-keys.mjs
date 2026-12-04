@@ -1,7 +1,7 @@
-// The Companion's key tray on the page, drawn from the pin's own key look (ui/keys.css, served with the Station): the D-pad row, laid out as
-// the play page's phone held upright lays it (frame-plan.mjs; the live page's play/src/keyplan.mjs). The keys are the game's pad buttons,
-// put in that look. The Station has no keys on the page: it is a device of its own. Page chrome: UI components by code, no art. Not
-// C-shaped, never ported.
+// The Companion's key tray on the page, drawn from the pin's own key look (ui/keys.css, served with the Station): the D-pad row, laid
+// out as the play page's phone held upright lays it (frame-plan.mjs; the live page's play/src/keyplan.mjs). The keys are the game's pad
+// buttons, put in that look. The Station has no keys on the page: it is a device of its own. Page chrome: UI components by code, no
+// art. Not C-shaped, never ported.
 import { tray_keys } from './frame-plan.mjs';
 
 // The glyph's size on each key as a share of the key (the live page's: the D-pad's triangles 0.4, Call's wave 0.46, Back and the check

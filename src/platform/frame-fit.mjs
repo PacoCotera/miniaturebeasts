@@ -1,8 +1,8 @@
 // How the page's frame is sized to the window, as the live page sizes its own (play/src/layout.mjs, the phone held upright): the panels are
 // the window's width less 24 each side (at most 402), the keys' step is the largest that fits (frame-plan.mjs), the Companion's screen is
 // drawn at the scale that fits the panel's width, or the window's height where that is less, in whole device pixels (1/64 of one at the
-// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's face stands on
-// the Companion's line, in a frame of its own (station_place). Not C-shaped, never ported (the device has its own screen).
+// finest). The Companion's panel and the dock row hang as one group centred between the bar and the build line; the Station's face stands
+// on the Companion's line, in a frame of its own (station_place). Not C-shaped, never ported (the device has its own screen).
 import { pick_a, tray_h, EDGE } from './frame-plan.mjs';
 import { keys_place } from './station-keys.mjs';
 

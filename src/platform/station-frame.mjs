@@ -1,5 +1,6 @@
 // The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
-// it; `mb-caddy`, `mb-notice` and `mb-sleep` from it; its `mb-focus` has nothing to pan now and is not heard). The Station is a device of its own: its touches are the frame's own pointer events, no keys of the page's stand round it. From the play
+// it; `mb-caddy`, `mb-notice` and `mb-sleep` from it; its `mb-focus` has nothing to pan now and is not heard). The Station is a device
+// of its own: its pointer events are the frame's own, and no keys of the page's stand round it. From the play
 // page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
 // answered "not seated" so no request waits.
 // Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what

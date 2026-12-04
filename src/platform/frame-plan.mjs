@@ -1,6 +1,6 @@
-// The Companion's key tray geometry as the live page lays it for a phone held upright (play/src/keyplan.mjs, portrait): one measure, a = the
-// D-pad's arm, and every other size a fixed multiple of it, so the keys are one family at every size. Pure (no page): lengths are CSS
-// px, boxes [x, y, w, h] in the tray's own corner. The tray is the D-pad row alone.
+// The Companion's key tray geometry as the live page lays it for a phone held upright (play/src/keyplan.mjs, portrait): one measure,
+// a = the D-pad's arm, and every other size a fixed multiple of it, so the keys are one family at every size. Pure (no page): lengths
+// are CSS px, boxes [x, y, w, h] in the tray's own corner. The tray is the D-pad row alone.
 const STEPS = [44, 48, 56];
 export const EDGE = 12;
 
