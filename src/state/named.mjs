@@ -12,16 +12,19 @@ export function named_fill(game, realm, reach, count) {
   game_named_clear(game);
   for (let k = 0; k < count; k++) game_named_add(game, reach[k]);
   const range = game.range > 0 ? game.range : realm.range;   // the expedition's own range once the game holds one, else the realm's
-  for (let k = 0; k < count; k++) {
-    const x = reach[k] % MAP_W;
-    const y = (reach[k] / MAP_W) | 0;
-    for (let direction = 0; direction < DIR_COUNT; direction++) {
-      const nx = x + DIR_DX[direction];
-      const ny = y + DIR_DY[direction];
-      if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
-      const cell = ny * MAP_W + nx;
-      if (realm.water[cell] && !realm.island[cell] && realm_cheb(cell, game.start_cell) <= range) game_named_add(game, cell);
-    }
+  for (let k = 0; k < count; k++) named_add_water(game, realm, reach[k], range);
+}
+
+// The sea and lakes (water that is no island) beside a reached cell, within the range of the start.
+function named_add_water(game, realm, reached, range) {
+  const x = reached % MAP_W;
+  const y = (reached / MAP_W) | 0;
+  for (let direction = 0; direction < DIR_COUNT; direction++) {
+    const nx = x + DIR_DX[direction];
+    const ny = y + DIR_DY[direction];
+    if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+    const cell = ny * MAP_W + nx;
+    if (realm.water[cell] && !realm.island[cell] && realm_cheb(cell, game.start_cell) <= range) game_named_add(game, cell);
   }
 }
 

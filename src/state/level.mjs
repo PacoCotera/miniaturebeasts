@@ -137,13 +137,21 @@ function remember_old(lv, pl) {
   piece_old_keep(pl.piece);
 }
 
-// The new list's place s takes the memory of the old piece of the same kind and id (a fresh mark is told from a baked one of the same
-// number by its fresh place), or none.
+// The new list's place `feature` takes the memory of the old piece of the same kind and id (a fresh mark is told from a baked one of the
+// same number by its fresh place), or none.
 function old_place_of(lv, feature, old_n) {
   if (feature >= lv.feat_n) return -1;
   for (let k = 0; k < old_n; k++)
     if (old_kind[k] === lv.feat_kind[feature] && old_id[k] === lv.feat_id[feature] && old_fresh[k] === lv.feat_fresh[feature]) return k;
   return -1;
+}
+
+// The slab at `feature` takes the old one's memory (at `from`, -1 for none: it starts again).
+function slab_carry(pl, feature, from) {
+  pl.slab.moved[feature] = from >= 0 ? old_moved[from] : 0;
+  pl.slab.x[feature] = from >= 0 ? old_x[from] : 0;
+  pl.slab.y[feature] = from >= 0 ? old_y[from] : 0;
+  pl.slab.left[feature] = from >= 0 ? old_left[from] : -1;
 }
 
 // `slab_too` is 0 for a record just loaded, whose slabs were saved by the place in the fit's own list already.
@@ -152,12 +160,7 @@ function carry_over(lv, pl, old_n, slab_too) {
     const from = old_place_of(lv, feature, old_n);
     pl.bare[feature] = from >= 0 ? old_bare[from] : 0;
     piece_old_put(pl.piece, feature, from);
-    if (slab_too === 1) {
-      pl.slab.moved[feature] = from >= 0 ? old_moved[from] : 0;
-      pl.slab.x[feature] = from >= 0 ? old_x[from] : 0;
-      pl.slab.y[feature] = from >= 0 ? old_y[from] : 0;
-      pl.slab.left[feature] = from >= 0 ? old_left[from] : -1;
-    }
+    if (slab_too === 1) slab_carry(pl, feature, from);
   }
 }
 

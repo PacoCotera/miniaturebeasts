@@ -198,11 +198,8 @@ function conv_exp(sc, rec, save) {
   const patch = ex.patch && typeof ex.patch === 'object' ? ex.patch : null;
   rec.exp_on = 1;
   rec.afoot = patch && save.phase === 'patch' ? AFOOT_YES : AFOOT_NO;
-  rec.exp_cell = scan_int(sc, patch && /^[0-9]+$/.test(String(patch.key)) ? +patch.key : ex.pos, 0, MAP_CELLS - 1, 0);
+  conv_exp_stand(sc, rec, ex, patch);
   rec.exp_start = scan_int(sc, ex.start, 0, MAP_CELLS - 1, 0);
-  rec.exp_x = scan_int(sc, patch && patch.x, 0, 255, 0);
-  rec.exp_y = scan_int(sc, patch && patch.y, 0, 255, 0);
-  rec.exp_facing = patch && Object.hasOwn(FACES, patch.dir) ? FACES[patch.dir] : FACE_UP;
   rec.exp_range = scan_int(sc, ex.range, 0, 255, 0);
   rec.exp_hold = scan_int(sc, ex.hold, 0, 255, 0);
   rec.exp_actions = scan_int(sc, ex.actions, 0, BIG, 0);
@@ -213,6 +210,14 @@ function conv_exp(sc, rec, save) {
   else scan_fail(sc, SAVE_ERR_FIELD);
   rec.exp_own_n = scan_int(sc, ex.n, 0, I32_MAX, 1);
   conv_exp_more(sc, rec, ex, patch);
+}
+
+// Where he stands: the place's cell (the patch's key when he is afoot, else the map's pos), the tile and the way he faces.
+function conv_exp_stand(sc, rec, ex, patch) {
+  rec.exp_cell = scan_int(sc, patch && /^[0-9]+$/.test(String(patch.key)) ? +patch.key : ex.pos, 0, MAP_CELLS - 1, 0);
+  rec.exp_x = scan_int(sc, patch && patch.x, 0, 255, 0);
+  rec.exp_y = scan_int(sc, patch && patch.y, 0, 255, 0);
+  rec.exp_facing = patch && Object.hasOwn(FACES, patch.dir) ? FACES[patch.dir] : FACE_UP;
 }
 
 function conv_exp_more(sc, rec, ex, patch) {

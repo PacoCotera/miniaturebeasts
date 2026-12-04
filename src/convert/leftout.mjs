@@ -28,14 +28,23 @@ function add(list, word) {
 
 // What the record keeps and the page does not use yet.
 function record_words(rec, world, list) {
-  if (rec.mibi_count > 0) add(list, 'mibis');
-  if (rec.known_count > 0 || rec.met_count > 0 || rec.found_count > 0) add(list, 'finds and species lists');
-  if (rec.carried_count > 0 || rec.lead_id >= 0) add(list, 'who he carries');
-  if (rec.exp_hold > 0 || rec.exp_shield > 0) add(list, 'hold size and Shield');
-  if (rec.fr_count > 0) add(list, 'fruit on the ground');
+  const unheld = unheld_places(rec, world);
+  const kept = [
+    ['mibis', rec.mibi_count],
+    ['finds and species lists', rec.known_count + rec.met_count + rec.found_count],
+    ['who he carries', rec.carried_count + (rec.lead_id >= 0 ? 1 : 0)],
+    ['hold size and Shield', rec.exp_hold + rec.exp_shield],
+    ['fruit on the ground', rec.fr_count],
+    [unheld + ' places not baked', unheld],
+  ];
+  for (const [word, count] of kept) if (count > 0) add(list, word);
+}
+
+// How many places he has been in that the set the game is played in does not hold.
+function unheld_places(rec, world) {
   let unheld = 0;
   for (let cell = 0; cell < rec.into.length; cell++) if (rec.into[cell] && world_slot(world, cell) < 0) unheld += 1;
-  if (unheld > 0) add(list, unheld + ' places not baked');
+  return unheld;
 }
 
 // rec: the record the old save became; dropped: the converter's list; w: the world of the set the game is played in. Returns the line.

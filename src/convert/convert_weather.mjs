@@ -68,15 +68,26 @@ function kept_cell(sc, rec, value) {
   rec.wx_kept_n += 1;
 }
 
+// The cells the expedition's flashes marked: the keys of exp.stormCells.
+function conv_flashes(sc, rec, ex) {
+  const cells = ex ? ex.stormCells : undefined;
+  if (is_obj(cells)) for (const key of Object.keys(cells)) mark_cell(sc, rec, key, 'exp.stormCells (a key that is not a cell)');
+  else if (cells !== undefined && cells !== null) scan_fail(sc, SAVE_ERR_FIELD);
+}
+
+// The day's pending list of marks: day.pend.storm.
+function conv_pending(sc, rec, day) {
+  const pend = day && is_obj(day.pend) ? day.pend : null;
+  if (!pend) return;
+  if (Array.isArray(pend.storm)) for (const cell of pend.storm) kept_cell(sc, rec, cell);
+  else if (pend.storm !== undefined && pend.storm !== null) scan_fail(sc, SAVE_ERR_FIELD);
+  scan_keys(sc, 'day.pend', pend, ['storm']);
+}
+
 // The marks of the expedition's flashes and the day's pending list of them.
 function conv_marks(sc, rec, ex, day) {
-  if (ex && is_obj(ex.stormCells))
-    for (const k of Object.keys(ex.stormCells)) mark_cell(sc, rec, k, 'exp.stormCells (a key that is not a cell)');
-  else if (ex && ex.stormCells !== undefined && ex.stormCells !== null) scan_fail(sc, SAVE_ERR_FIELD);
-  const pend = day && is_obj(day.pend) ? day.pend : null;
-  if (pend && Array.isArray(pend.storm)) for (const cell of pend.storm) kept_cell(sc, rec, cell);
-  else if (pend && pend.storm !== undefined && pend.storm !== null) scan_fail(sc, SAVE_ERR_FIELD);
-  if (pend) scan_keys(sc, 'day.pend', pend, ['storm']);
+  conv_flashes(sc, rec, ex);
+  conv_pending(sc, rec, day);
 }
 
 // s: the old save after the chain. The keys it takes are named in convert.mjs (exp, day) and map keys of the one region.

@@ -30,6 +30,8 @@ const HOW_CODE = [HOW_GROUND, HOW_SLAB, HOW_NIGHT];
 const ITEMS = ['', 'tuft', 'whisker', 'claw'];
 const POD_TAKEN = ['id', 'sp', 'g', 'how', 'gs', 'k', 'got', 'loika', 'bx', 'by'];
 const SAMPLE_TAKEN = ['id', 'lo', 'item'];
+const EVENT_LAND_BAD = -2;   // an event row that names a land the rewrite has no word for
+const POD_LETTER_KIND = { n: IDK_NIGHT, p: IDK_GROUND, b: IDK_LAID, r: IDK_RETURNED };   // the letter an old pod's id starts with
 
 // One pod's columns, read from the old row and held until a writer puts them where they belong; one sample's the same.
 const row = {
@@ -47,19 +49,32 @@ function pod_cell(sc, k) {
 
 // The id text as kind and numbers into row (the fallback is the rule named at the top of this file).
 function pod_ident(rec, text) {
-  let match = /^s:([0-9]+):s([0-9]+)$/.exec(text);
-  if (match && +match[1] < MAP_CELLS && +match[2] <= NUMBER_MAX) { row.idk = IDK_SLAB; row.ida = +match[1]; row.idb = +match[2]; return; }
-  match = /^([npbr])([0-9]+)$/.exec(text);
-  if (match && +match[2] <= (match[1] === 'n' ? I16_MAX : NUMBER_MAX)) {
-    row.idk = match[1] === 'n' ? IDK_NIGHT : match[1] === 'p' ? IDK_GROUND : match[1] === 'b' ? IDK_LAID : IDK_RETURNED;
-    row.ida = match[1] === 'n' ? +match[2] : 0;
-    row.idb = match[1] === 'n' ? 0 : +match[2];
-    return;
-  }
+  if (pod_ident_slab(text) || pod_ident_letter(text)) return;
   row.idk = IDK_LAID;
   row.ida = 0;
   row.idb = rec.next_id < NUMBER_MAX ? rec.next_id : NUMBER_MAX;
   rec.next_id += 1;
+}
+
+// The id of a pod under a slab, `s:<cell>:s<feature>`: true when the text is one.
+function pod_ident_slab(text) {
+  const match = /^s:([0-9]+):s([0-9]+)$/.exec(text);
+  if (!match || +match[1] >= MAP_CELLS || +match[2] > NUMBER_MAX) return false;
+  row.idk = IDK_SLAB;
+  row.ida = +match[1];
+  row.idb = +match[2];
+  return true;
+}
+
+// The id of a pod the realm or the game numbered, a letter and a number: the night's (n) keeps its number in the first place, the others in the second.
+function pod_ident_letter(text) {
+  const match = /^([npbr])([0-9]+)$/.exec(text);
+  const night = match !== null && match[1] === 'n';
+  if (!match || +match[2] > (night ? I16_MAX : NUMBER_MAX)) return false;
+  row.idk = POD_LETTER_KIND[match[1]];
+  row.ida = night ? +match[2] : 0;
+  row.idb = night ? 0 : +match[2];
+  return true;
 }
 
 // Whose pod it is: a Loika's id in the rewrite's table, else none (an id past the table is counted and the pod is an ordinary one).
@@ -77,22 +92,31 @@ function pod_read(sc, rec, pod, day) {
   if (ground < 0 || typeof pod.id !== 'string') { scan_fail(sc, SAVE_ERR_FIELD); return 0; }
   const how = HOWS.indexOf(pod.how);
   if (how < 0) scan_add(sc, 'pods[].how (a way the rewrite has no code for)', 1);
-  const got = pod.got && typeof pod.got === 'object' ? pod.got : {};
   row.sp = scan_int(sc, pod.sp, 0, 255, 0);
   row.ground = ground;
   row.how = how < 0 ? HOW_GROUND : HOW_CODE[how];
+  pod_whose(sc, pod);
+  row.bx = scan_int(sc, pod.bx, 0, 255, 0);
+  row.by = scan_int(sc, pod.by, 0, 255, 0);
+  pod_got(sc, pod.got && typeof pod.got === 'object' ? pod.got : {}, day);
+  pod_ident(rec, pod.id);
+  return 1;
+}
+
+// What the pod is: its genome seed, the key of its place, its Loika, whether it was buried.
+function pod_whose(sc, pod) {
   row.gs = pod.gs === undefined || pod.gs === null ? GS_NONE : scan_int(sc, pod.gs, 0, U32, GS_NONE);
   row.cell = pod_cell(sc, pod.k);
   row.loika = pod_loika(sc, pod.loika);
   row.name = 0;   // her name's number is the game's to say, from the seed's names, when the record is taken up (rules/pods.mjs pods_settle)
   row.bur = pod.bur ? 1 : 0;
-  row.bx = scan_int(sc, pod.bx, 0, 255, 0);
-  row.by = scan_int(sc, pod.by, 0, 255, 0);
+}
+
+// When and where the pod was taken: the expedition's day (`day` when the row says none), the part of day and the ground's word.
+function pod_got(sc, got, day) {
   row.day = scan_int(sc, got.d, 0, 255, day);
   row.part = WORD_PARTS.indexOf(got.part) >= 0 ? WORD_PARTS.indexOf(got.part) : GOT_NONE;
   row.land = WORD_LAND_OF_GROUND.indexOf(got.place) >= 0 ? WORD_LAND_OF_GROUND.indexOf(got.place) : GOT_NONE;
-  pod_ident(rec, pod.id);
-  return 1;
 }
 
 // A sample: its item, who left it, its id (the reference's `s` and the hash in base 36) into smp; false when it is not a sample.
@@ -138,14 +162,20 @@ export function conv_world_pods(sc, rec, pods) {
   const count = scan_len(sc, pods, Infinity);
   for (let i = 0; i < count; i++) {
     const pod = pods[i];
-    if (!pod || typeof pod !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); continue; }
-    if (!(pod.x >= 0 && pod.y >= 0)) { scan_add(sc, 'regions[].map.pods (no tile to lie on yet)', 1); continue; }
-    if (!/^[0-9]+$/.test(String(pod.k)) || +pod.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); continue; }
-    if (rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); continue; }
-    if (!pod_read(sc, rec, pod, 0)) continue;
+    if (!world_pod_lies(sc, rec, pod) || !pod_read(sc, rec, pod, 0)) continue;
     world_put(rec, +pod.k, scan_int(sc, pod.x, 0, 255, 0), scan_int(sc, pod.y, 0, 255, 0), pod.out ? 1 : 0, pod.h ? 1 : 0);
     scan_keys(sc, 'regions[].map.pods[]', pod, POD_TAKEN.concat(['x', 'y', 'h', 'out', 'bur']));
   }
+}
+
+// Does the old pod lie in a place the record holds: an object with a tile (a returned pod waiting for its first visit has none), in a place
+// cell (not a cave) that has room for it? What it does not is counted or failed.
+function world_pod_lies(sc, rec, pod) {
+  if (!pod || typeof pod !== 'object') { scan_fail(sc, SAVE_ERR_FIELD); return false; }
+  if (!(pod.x >= 0 && pod.y >= 0)) { scan_add(sc, 'regions[].map.pods (no tile to lie on yet)', 1); return false; }
+  if (!/^[0-9]+$/.test(String(pod.k)) || +pod.k >= MAP_CELLS) { scan_add(sc, 'regions[].map.pods (in a cave)', 1); return false; }
+  if (rec.pl_pod_n[+pod.k] >= WORLD_POD_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return false; }
+  return true;
 }
 
 // ---------------------------------------------------------------- the case
@@ -237,18 +267,30 @@ function crate_events(sc, rec, world, i) {
   const ev = world && Array.isArray(world.ev) ? world.ev : [];
   const count = scan_len(sc, ev, WEV_MAX);
   for (let k = 0; k < count; k++) {
-    const event = ev[k];
-    const none = Array.isArray(event) && (event[1] === null || event[1] === undefined);
-    const kind = Array.isArray(event) ? WEV_NAME.indexOf(event[0]) : -1;
-    const land = none ? -1 : Array.isArray(event) ? WORD_LAND_NAME.indexOf(event[1]) : -1;
-    if (kind < 0 || (land < 0 && !none)) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
+    const kind = event_kind(ev[k]);
+    const land = event_land(ev[k]);
+    if (kind < 0 || land === EVENT_LAND_BAD) { scan_fail(sc, SAVE_ERR_FIELD); continue; }
     const at = i * WEV_MAX + k;
     rec.bay_ev_kind[at] = kind;
     rec.bay_ev_place[at] = land + 1;
-    rec.bay_ev_who[at] = event[2] === null || event[2] === undefined ? -1 : scan_int(sc, event[2], I16_MIN, I16_MAX, -1);
-    rec.bay_ev_amt[at] = scan_int(sc, event[3], I16_MIN, I16_MAX, 0);
+    rec.bay_ev_who[at] = ev[k][2] === null || ev[k][2] === undefined ? -1 : scan_int(sc, ev[k][2], I16_MIN, I16_MAX, -1);
+    rec.bay_ev_amt[at] = scan_int(sc, ev[k][3], I16_MIN, I16_MAX, 0);
   }
   rec.bay_ev_n[i] = count;
+}
+
+// The kind of an event row ([name, land, who, count]) in the rewrite's table, -1 when the row has none.
+function event_kind(event) {
+  return Array.isArray(event) ? WEV_NAME.indexOf(event[0]) : -1;
+}
+
+// The land of an event row in the rewrite's table, -1 for none (the row names no land), EVENT_LAND_BAD when it names one the rewrite has no
+// word for.
+function event_land(event) {
+  if (!Array.isArray(event)) return EVENT_LAND_BAD;
+  if (event[1] === null || event[1] === undefined) return -1;
+  const land = WORD_LAND_NAME.indexOf(event[1]);
+  return land < 0 ? EVENT_LAND_BAD : land;
 }
 
 function crate_one(sc, rec, crate, i) {
@@ -285,9 +327,9 @@ function trip_places(sc, places) {
   let bits = 0;
   const list = Array.isArray(places) ? places : [];
   for (let k = 0; k < list.length; k++) {
-    const game = WORD_GROUND.indexOf(list[k]);
-    if (game < 0) scan_fail(sc, SAVE_ERR_FIELD);
-    else bits |= 1 << game;
+    const ground = WORD_GROUND.indexOf(list[k]);
+    if (ground < 0) scan_fail(sc, SAVE_ERR_FIELD);
+    else bits |= 1 << ground;
   }
   return bits;
 }

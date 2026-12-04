@@ -27,10 +27,15 @@ export function chain_check(old) {
   if (old.v !== SAVE_V_PLAY) return SAVE_ERR_BROKEN;
   if (!Array.isArray(old.regions) && old.seed == null && is_obj(old.st)) return SAVE_ERR_NOWORLD;
   if (typeof old.biomeV === 'number' && old.biomeV > BIOME_V_NEWEST) return SAVE_ERR_NEWER;
-  if (!Array.isArray(old.regions) || old.regions.length === 0) return SAVE_ERR_BROKEN;
-  for (let i = 0; i < old.regions.length; i++) if (!is_obj(old.regions[i]) || !is_obj(old.regions[i].map)) return SAVE_ERR_BROKEN;
-  for (let i = 0; i < old.regions.length; i++) if (old.regions[i].gen !== GEN_PLAYED) return SAVE_ERR_NEWER;
-  return chain_check_world(old, old.regions[0].map);
+  const regions = chain_check_regions(old.regions);
+  return regions === SAVE_OK ? chain_check_world(old, old.regions[0].map) : regions;
+}
+
+// The realm's list of regions: each an object with a map (the shape first, for every region, then the generation).
+function chain_check_regions(regions) {
+  if (!Array.isArray(regions) || regions.length === 0) return SAVE_ERR_BROKEN;
+  if (!regions.every((region) => is_obj(region) && is_obj(region.map))) return SAVE_ERR_BROKEN;
+  return regions.every((region) => region.gen === GEN_PLAYED) ? SAVE_OK : SAVE_ERR_NEWER;
 }
 
 // The checks load() makes once a region is mounted: a seed, a creature list and a mibi list.
@@ -60,6 +65,11 @@ function seen_from_old(old) {
   return sn;
 }
 
+// A veil key that names a place's cell (not a cave's, which starts with c) marks the place as one he has been in.
+function is_cell_key(key) {
+  return key[0] !== 'c' && !isNaN(+key);
+}
+
 function seen_fold_rows(sn, src, is_veil) {
   const keys = Object.keys(src || {});
   for (let i = 0; i < keys.length; i++) {
@@ -68,7 +78,7 @@ function seen_fold_rows(sn, src, is_veil) {
     if (!sn.tile[keys[i]]) sn.tile[keys[i]] = new Array(rows.length).fill(0);
     const tile = sn.tile[keys[i]];
     for (let y = 0; y < rows.length; y++) tile[y] = ((tile[y] || 0) | (rows[y] || 0)) >>> 0;
-    if (is_veil && keys[i][0] !== 'c' && !isNaN(+keys[i])) sn.into[+keys[i]] = 1;
+    if (is_veil && is_cell_key(keys[i])) sn.into[+keys[i]] = 1;
   }
 }
 
@@ -86,11 +96,10 @@ function seen_fold(holder, pre) {
 
 // The earliest real time the save holds (the Station's start, a mibi's `since`, a crate), else now (regions.mjs beganOf).
 function began_of(save, now) {
-  const times = [];
-  const add = (value) => { if (Number.isFinite(value) && value >= GOOD_CLOCK) times.push(value); };
-  if (is_obj(save.st)) { add(save.st.at); for (const mibi of save.st.mibis || []) add(mibi && mibi.since); }
-  for (const mibi of save.mibis || []) add(mibi && mibi.since);
-  for (const crate of save.bay || []) add(crate && crate.at);
+  const mibi_times = (mibis) => (mibis || []).map((mibi) => mibi && mibi.since);
+  const station = is_obj(save.st) ? [save.st.at, ...mibi_times(save.st.mibis)] : [];
+  const crate_times = (save.bay || []).map((crate) => crate && crate.at);
+  const times = [...station, ...mibi_times(save.mibis), ...crate_times].filter((value) => Number.isFinite(value) && value >= GOOD_CLOCK);
   return times.length ? Math.min(...times) : now;
 }
 
