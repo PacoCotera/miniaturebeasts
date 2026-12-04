@@ -6748,16 +6748,24 @@ function logKey(k) {
 // The frame every Companion face shares (the Log and the Case; Riding and Together come with their builds): the top bar with the face's title, the part of day and the battery,
 // the tabs of the built faces (the open one raised on the paper), and the paper page with its bound edge.
 const FACES = [() => WORDS.book.title, () => WORDS.case.title, () => WORDS.riding.title];
+// The tabs' boxes in screen pixels (the same ones faceFrame draws); a tap or click on one opens that face, as ◀ ▶ do at the page's edge.
+function faceTabRects() { let x = 12; return FACES.map(f => { const w = textW(f(), 2) + 26, t = { x, y: 36, w, h: 30 }; x += w + 6; return t; }); }
+function faceTabPress(px, py) {
+  if (!S || !['log', 'cargo', 'riding'].includes(S.phase) || (S.phase === 'cargo' && S.exp && S.ui.caseEnd)) return false;   // the Case at the end of an expedition has no Riding to go to
+  const i = faceTabRects().findIndex(t => px >= t.x && px < t.x + t.w && py >= t.y && py < t.y + t.h); if (i < 0) return false;
+  const now = S.phase === 'log' ? 0 : S.phase === 'cargo' ? 1 : 2; if (i === now) return true;
+  if (i === 0) { openLog(); transition(); } else if (i === 1) openCase(false); else openRiding();
+  return true;
+}
 function faceFrame(active) {
   R(0, 0, SCR_W, SCR_H, C.ink);
   R(0, HUD_H - 1, SCR_W, 1, C.night); text(FACES[active](), 10, 9, C.bone);
   const part = S.exp && S.day ? dayPart() : (S.book && S.book.length ? S.book[S.book.length - 1].part : null);
   blit(battArt(), SCR_W - 6 - 27, 11);
   if (part) { const tw = textW(part, 2); text(part, 404, 9, C.mist, 2, 'right'); if (DAY_ART[part]) g.drawImage(DAY_ART[part], 404 - tw - 20, 9); }
-  let x = 12;
-  FACES.forEach((f, i) => { const nm = f(), w = textW(nm, 2) + 26;
+  faceTabRects().forEach((t, i) => { const nm = FACES[i](), x = t.x, w = t.w;
     if (i === active) { panel(x, 36, w, 30, C.paper); text(nm, x + 13, 43, C.soil); } else { panel(x, 40, w, 22, C.night); text(nm, x + 13, 44, C.mist); }
-    x += w + 6; });
+  });
   panel(6, 62, 438, 496, C.paper); R(6, 66, 2, 488, C.sand);
 }
 function drawLog() {
@@ -7891,6 +7899,14 @@ document.querySelectorAll('.key').forEach(btn => {
   btn.addEventListener('click', e => e.preventDefault());
 });
 deviceEl.addEventListener('contextmenu', e => e.preventDefault());
+// A tap or click on a face's tab (Log, Case, Riding) on the screen opens that face.
+const screenEl = document.getElementById('screen');
+document.addEventListener('pointerdown', e => {   // the document: on /play the frame holds the screen alone, #device is not what a tap lands on
+  if (e.target.closest && e.target.closest('.key')) return;
+  const r = screenEl.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const px = (e.clientX - r.left) * screenEl.width / r.width, py = (e.clientY - r.top) * screenEl.height / r.height;
+  if (px >= 0 && py >= 0 && px < screenEl.width && py < screenEl.height && faceTabPress(px, py)) e.preventDefault();
+});
 ['touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'dblclick'].forEach(type => deviceEl.addEventListener(type, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
 
 // The directions that are down now, in the order they went down (a press dropped during a stall is still down until its key comes up): after a stall or a crossing slide, only a
@@ -8215,7 +8231,7 @@ else { const saved = savedRealmSeed(k => localStorage.getItem(k), COMPANION.slot
   showWait();
   realmOffPage(seed).then(yieldTurn).then(() => { RT.making = false; RT.makeMs = performance.now() - RT.makingAt; boot(saved == null ? seed : null); }); }
 // Test hooks (read-only views plus a raw capture of the offscreen frame).
-window.__mb = { teachStep, hauntSitesWalkable,onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
+window.__mb = { faceTabRects, faceTabPress, teachStep, hauntSitesWalkable,onScreen, herInSight, herNamed, lineCtx, openMenu, offer, printAge, HUD, targetLine, FX, habDay, habKey, hauntStand, hauntFree, DIRS, sleeperOf, curledNow, atBedNow, podTagOf, WILD, markedCandidates, individualOf, layout, wildSaddled, coatRead, indexCreatures, curLay, printsHere, printsToRead, noteHabit, inSight, wildCtx, waitTick, lightningLift, stormRain, windAt, WORDS, indInSight, ensureLive, curLive, dayPart, hauntAt, frontOf, advance, PAN, panFrac, panOffset, placeHave, press, release, startExpedition, endExpedition, takePod, caseCells, newWorld, setFS, strikeIsRead, strikeFaded, walkSeen, enterPatch, leavePatch, STALL, HELD, SLIDE_MS, applyLines, openingKind, WARM, PL, warmReady, bakedView, LAND_COMING, WARM_SIGN_MS, get S() { return S; }, get SAVE_KEY() { return SAVE_KEY; }, get G() { return G; }, get ART48() { return ART48; }, get RT() { return RT; }, occupant, patchAction, lineFor, PW, PH, MW, MH, T, T_BLOCK, PALETTE,
   CARD_ART, act: (k, mode) => { FX.lockUntil = 0; act(k, mode); }, menuItems, leftCounts, leftPhrase, reachCounts, stormLevel, inFog,
   syncStation, isDocked, canWalk, walk, startBlock, walkTier, walkYield, TIER_NAME, passable, stoneWarm, stormCharge, stoneCharge, explored, crossReason, canStep, edgeKind, stepCell, EDGE, borderOf, gridDecides, crossVerdict, patchStep, inRange, TEST,
   placeMark, cellMark, MARK_SIZES, L, C, RGB, landImage, reachGeom, fogEdgeReady: () => !!FOGEDGE, capture: () => scr.toDataURL("image/png"), camNow: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts); }, camStep: () => { const lay = curLayOr(), v = viewOf(RT.ts, 0, VIEW_Y, SCR_W, VIEW_H, lay.w, lay.h), P = S.exp.patch; return camPos(v, P.x * v.ts, P.y * v.ts, true); }, startView, endView, FOGV, cellFog, get msg() { return FX.msg; }, carriedMibis, partnerMibi, canSend, energyInReach, 
