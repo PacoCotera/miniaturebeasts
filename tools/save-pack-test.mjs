@@ -19,8 +19,7 @@ import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_Y
 import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './rigs/convert-fixtures.mjs';
 import {
   SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT,
-  CARRY_FRUIT, AFOOT_YES
-} from '../src/data/save-limits.mjs';
+  CARRY_FRUIT, AFOOT_YES } from '../src/data/save-limits.mjs';
 
 const NOW = Date.UTC(2026, 11, 1), conv = (o) => save_convert(o, NOW);
 const row_at = (rec, cell, y) => {
@@ -476,8 +475,8 @@ for (const real of REAL) {
     shake_keys += rec.night_shake.filter((state) => state !== 0).length;
     const calm = new Uint8Array(ID_MAX);   // the day's calm window (night_calm_win): keys cw:<id> and cwc:<id>, read by their own pattern
     for (const [key, value] of Object.entries(hab)) {
-      const m = /^(cw|cwc):([0-9]+)$/.exec(key);
-      if (m && value && +m[2] < ID_MAX) calm[+m[2]] |= m[1] === 'cwc' ? 8 : ['', 'drawn', 'busy', 'none', 'off'].indexOf(value);
+      const hit = /^(cw|cwc):([0-9]+)$/.exec(key);
+      if (hit && value && +hit[2] < ID_MAX) calm[+hit[2]] |= hit[1] === 'cwc' ? 8 : ['', 'drawn', 'busy', 'none', 'off'].indexOf(value);
     }
     assert.deepEqual(rec.night_calm_win, calm);
     assert.deepEqual(codec_read(codec_write(rec)).record, rec);
