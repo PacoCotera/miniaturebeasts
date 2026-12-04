@@ -1,7 +1,7 @@
 {
  "src": {
   "long_lines": 206,
-  "params_over_5": 252,
+  "params_over_5": 248,
   "one_letter_names": 5852,
   "complexity": {
    "count": 26,
