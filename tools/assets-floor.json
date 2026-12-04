@@ -1,5 +1,5 @@
 {
- "entries_without_source": 291,
+ "entries_without_source": 276,
  "sources_without_record": [
   "hud/battery",
   "hud/check",
@@ -23,6 +23,10 @@
   "look/take-pod_still",
   "look/take-tuft_still",
   "look/wind_e",
+  "look/wind_ink_e",
+  "look/wind_ink_n",
+  "look/wind_ink_s",
+  "look/wind_ink_w",
   "look/wind_n",
   "look/wind_s",
   "look/wind_w",
@@ -38,7 +42,6 @@
   "parity/bake-daystrip.mjs",
   "parity/bake-faces.py",
   "parity/bake-hold-art.mjs",
-  "parity/bake-look-art.py",
   "parity/bake-probe-art.py",
   "tools/bake-map-art.mjs"
  ],
@@ -52,7 +55,6 @@
   "baked/face-art.json",
   "baked/hold-art.json",
   "baked/light.json",
-  "baked/look-art.json",
   "baked/map-art.json",
   "baked/probe-art.json",
   "baked/probe-icons.json",

@@ -83,13 +83,6 @@ function creature_entries() {
   return out;
 }
 
-function look_entries() {
-  const art = json('look-art.json');
-  const out = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'].map((name) => pic_of(art.marks[name]));
-  for (const strip of art.wind) out.push(...coloured(strip, 1));
-  return out;
-}
-
 // The look's and the effects' pictures are laid on the walk art's palette whole: its number 0 is the void colour of the outlines, and
 // a clear pixel is number 256, which is why those pictures are 2 bytes a pixel.
 function walk_palette() {
@@ -218,7 +211,7 @@ function tiles_entries() {
 
 const FAMILIES = [
   [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, () => manifest_entries('hud')],
-    [PACK_LOOK, look_entries],
+    [PACK_LOOK, () => manifest_entries('look', walk_palette())],
   [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
   [PACK_HOLD, hold_entries],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],
