@@ -1,7 +1,7 @@
 {
- "total": 2709642,
+ "total": 2732258,
  "rows": {
-  "a place's facts x 321": 563676,
+  "a place's facts x 321": 584220,
   "the place drawer's pieces (ground, props and crowns)": 478800,
   "the cover picture": 240424,
   "the view picture": 239400,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 43022,
+  "the game record, without its places": 45070,
   "a level x 3": 32499
  },
- "internal": 172410,
+ "internal": 174482,
  "raises": [
   {
    "before": 2496710,
@@ -277,6 +277,18 @@
    ],
    "why": "format 23: the day's record of the shake habit, night_shake, one byte for each Loika id (320 bytes, internal): the reference's S.day.hab['id:shake'], which the shake habit reads once a day",
    "commit": "5f58a7f"
+  },
+  {
+   "before": 2709642,
+   "after": 2732258,
+   "rows": [
+    "the total: 2709642 -> 2732258",
+    "the internal rows: 172410 -> 174482",
+    "a place's facts x 321: 563676 -> 584220",
+    "the game record, without its places: 43022 -> 45070"
+   ],
+   "why": "format 24 adds pl_cr_visitor, lc_visitor and night_calm_win (the calm window's saved fields)",
+   "commit": "ede4e2f"
   }
  ]
 }
