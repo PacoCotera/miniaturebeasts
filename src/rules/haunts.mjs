@@ -176,27 +176,42 @@ function count_kinds(sites, mask) {
   return count;
 }
 
-// The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be.
-function bed_pick(sites, seed, id, water_site, grass_site, third, chosen) {
-  const strict = BED_STRICT;
-  let strict_n = 0;
+// The groves and sweeps that are none of her other haunts (`also` is one more site left out, NO_SITE for none), into out; returns the count.
+function bed_kind_sites(sites, third, water_site, also, out) {
+  let count = 0;
   for (let site = 0; site < sites.n; site++) {
-    if ((KINDS_BED & bit(sites.k[site])) !== 0 && site !== third && site !== water_site && site !== grass_site) strict[strict_n++] = site;
+    if ((KINDS_BED & bit(sites.k[site])) === 0) continue;
+    if (site !== third && site !== water_site && site !== also) out[count++] = site;
   }
+  return count;
+}
+
+// The sites her bed may be, into BED_POOL: a grove or a sweep spaced from her three haunts (chosen: water, grass, third); else land spaced
+// from them; else the groves and sweeps whatever their space; else those that the grass haunt does not hold. Returns the count.
+function bed_pool(sites, chosen) {
+  const water_site = chosen[0];
+  const third = chosen[2];
+  const strict = BED_STRICT;
+  const strict_n = bed_kind_sites(sites, third, water_site, chosen[1], strict);
   const pool = BED_POOL;
   let pool_n = 0;
   for (let i = 0; i < strict_n; i++) if (is_clear(sites, strict[i], chosen, 3)) pool[pool_n++] = strict[i];
   if (pool_n === 0) {
     for (let site = 0; site < sites.n; site++) if (sites.k[site] === SITE_LAND && is_clear(sites, site, chosen, 3)) pool[pool_n++] = site;
   }
-  if (pool_n === 0 && strict_n > 0) {
+  if (pool_n === 0) {
     for (let i = 0; i < strict_n; i++) pool[pool_n++] = strict[i];
   }
-  if (pool_n === 0) {
-    for (let site = 0; site < sites.n; site++) {
-      if ((KINDS_BED & bit(sites.k[site])) !== 0 && site !== third && site !== water_site) pool[pool_n++] = site;
-    }
-  }
+  if (pool_n === 0) pool_n = bed_kind_sites(sites, third, water_site, NO_SITE, pool);
+  return pool_n;
+}
+
+// The bed: a grove or a sweep, a hollow before any other, never the third haunt; spaced from the rest when it can be. chosen holds her
+// water, grass and third haunts.
+function bed_pick(sites, seed, id, chosen) {
+  const third = chosen[2];
+  const pool = BED_POOL;
+  const pool_n = bed_pool(sites, chosen);
   const hol = BED_HOLLOW;
   let hol_n = 0;
   for (let i = 0; i < pool_n; i++) if (sites.hollow[pool[i]]) hol[hol_n++] = pool[i];
@@ -236,7 +251,7 @@ export function haunts_first(seed, id, sites, doings, hs) {
   hs[SLOT_WATER] = water_site;
   hs[SLOT_GRASS] = grass_site;
   hs[SLOT_THIRD] = third;
-  hs[SLOT_BED] = bed_pick(sites, seed, id, water_site, grass_site, third, chosen);
+  hs[SLOT_BED] = bed_pick(sites, seed, id, chosen);
   return 1;
 }
 

@@ -51,6 +51,13 @@ export function map_cursor_move(game, realm, dir) {
   game_set_cursor(game, realm.start_cell[to]);
 }
 
+// A step the map refuses with the cell he aimed at shown: the words say why and the pawn jitters.
+function map_refuse(game, to, message, why, dir) {
+  game_map_reveal(game, to);
+  game_set_msg(game, message, 0, 0);
+  game_emit(game, EV_REFUSED, why, dir);
+}
+
 // One arrow on the reach view: from cell to cell. A step off the land, past the Probe's reach, onto land the game does not hold, or across
 // a side that does not open is refused (the pawn jitters: EV_REFUSED as in a place, the reason from data/walk.mjs, the last three with
 // their words); a step that goes costs the map step's light, lifts the square round the new cell and marks it been.
@@ -64,17 +71,10 @@ export function map_step(game, world, dir) {
   if (to < 0) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
   if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
   const slot = world_slot(world, to);
-  if (slot < 0) {
-    game_map_reveal(game, to);
-    game_set_msg(game, MSG_NOT_ABOARD, 0, 0);
-    game_emit(game, EV_REFUSED, WHY_BLOCKED, dir);
-    return;
-  }
+  if (slot < 0) { map_refuse(game, to, MSG_NOT_ABOARD, WHY_BLOCKED, dir); return; }
   const here = world_slot(world, game.cell);
   if (here < 0 || !edge_side_open(world.lv[here], world.lv[slot], dir)) {
-    game_map_reveal(game, to);
-    game_set_msg(game, MSG_CROSS_STEEP, 0, 0);
-    game_emit(game, EV_REFUSED, WHY_LINE, dir);
+    map_refuse(game, to, MSG_CROSS_STEEP, WHY_LINE, dir);
     return;
   }
   const from = game.cell;
