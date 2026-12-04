@@ -17,7 +17,7 @@ import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
   MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40, MAPPIECE_TRACKS_20,
-  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40,
+  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 
@@ -40,10 +40,10 @@ function game_make() {
   return game;
 }
 
-function draw(game, size) {
+function draw(game, size, layers = MAP_SHOW[0]) {
   const view = new Uint8Array(VIEW_W * VIEW_H);
   const win = { x: LEFT, y: TOP, scale: SCALE[size], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
-  mapmarks_draw(view, loaded, game, win, size);
+  mapmarks_draw(view, loaded, game, win, { size, layers });
   return view;
 }
 
@@ -231,4 +231,33 @@ test('tracks stand in the mark row beside the skull, at the reach only, and only
   assert.equal(count(draw(game, MAP_SIZE_CLOSE), tracks), 0);
   dock_known_add(game.dock, 3);
   assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
+});
+
+test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
+  const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
+  for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 2, 4]);
+});
+
+test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {
+  const game = game_make();
+  game.days = 7;
+  game_tracks_put(game, FLAG, 1 << 3, 7);
+  strike_skull_set(game.strike, FLAG);
+  podw_put(game.place[FLAG].pod, 20, 5, 0, 0);
+  lift(game, FLAG, 20, 5);
+  her_seen_put(game.her, 40, FLAG, 7, 23 * 256 + 20);
+  const marks = [MAPPIECE_FLAG_20, MAPPIECE_SKULL_20, MAPPIECE_TRACKS_20, MAPPIECE_POD_20, MAPPIECE_LOIKA_SEEN_20];
+  const drawn = (layers) => marks.map((piece) => count(draw(game, MAP_SIZE_REACH, layers), colour_of(piece)) / 400);
+  assert.deepEqual(drawn(MAP_SHOW[0]), [1, 1, 1, 1, 1], 'All marks');
+  assert.deepEqual(drawn(MAP_SHOW[1]), [1, 1, 1, 0, 1], 'Mibis: tracks and her, not the pod');
+  assert.deepEqual(drawn(MAP_SHOW[2]), [1, 1, 0, 1, 0], 'Finds: the pod only');
+  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0, 0], 'Land only: the flag and the skull stay');
+});
+
+test('the trodden line is drawn in All marks only', () => {
+  const game = game_make();
+  game_trod_put(game, LM_CELL, 5, 27);
+  const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
+  assert.deepEqual(MAP_SHOW.map(dots), [400, 0, 0, 0]);
 });

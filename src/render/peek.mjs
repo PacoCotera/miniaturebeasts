@@ -19,7 +19,7 @@ import { pic_of, blit_raw } from './blit.mjs';
 import { LOOK_MARK_STRIKE, LOOK_MARK_YOU, LOOK_MARK_W, LOOK_MARK_H, LOOK_MARK_AX, LOOK_MARK_AY } from '../data/look.mjs';
 import { game_place } from '../state/game.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { MAP_SIZE_CLOSE } from '../data/map.mjs';
+import { MAP_SIZE_CLOSE, MAP_SHOW } from '../data/map.mjs';
 import { placepic_new, placepic_begin, placepic_cut } from './placepic.mjs';
 import { world_slot } from '../state/world.mjs';
 import { answer_new, answer_bind, answer_dark, answer_cell, answer_told, answer_survey, answer_near_unseen } from './mapanswer.mjs';
@@ -39,6 +39,7 @@ const tiles = new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H);   // what each 
 const answers = answer_new();
 // the window as the marks' drawer asks for it (render/mapmarks.mjs)
 const marks_win = { x: 0, y: 0, scale: 0, col: 0, row: 0, cols: WIN, rows: WIN };
+const PEEK_MARKS = { size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0] };
 // What a draw is made from, set by peek_draw: the view, the game, the world record, the page's files, the tile size shown, the corner
 // of the place in play, the window's first place as a column and a row of the land; and the realm cell of the place being cut.
 const scene = { view: null, g: null, held: null, loaded: null, tp: 0, x0: 0, y0: 0, col: 0, row: 0, cell: 0 };
@@ -276,14 +277,15 @@ function bushes_small(k) {
   }
 }
 
-// The landmarks and gates of the nine places of the window, from the marks' table at the close size.
+// The marks of the nine places of the window, from the marks' table at the close size. Look around is the field's, not the map's: it
+// shows every mark, whatever state the map's layers are in.
 function marks_draw() {
   marks_win.x = place_x(0);
   marks_win.y = place_y(0);
   marks_win.scale = scene.tp;
   marks_win.col = scene.col;
   marks_win.row = scene.row;
-  mapmarks_draw(scene.view, scene.loaded, scene.g, marks_win, MAP_SIZE_CLOSE);
+  mapmarks_draw(scene.view, scene.loaded, scene.g, marks_win, PEEK_MARKS);
 }
 
 // Draws the peek into view (VIEW_W x VIEW_H palette numbers): the place the game stands in, centred, and the places of the eight cells

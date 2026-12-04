@@ -140,19 +140,21 @@ function row_draw(row, cell, left, top) {
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
-// size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the sizes it names, in the table's order.
-// loaded: the page's files (the map file, the map art); game: the game in play.
-export function mapmarks_draw(view, loaded, game, win, size) {
+// show: { size, layers }. size: MAP_SIZE_REACH, MAP_SIZE_WHOLE or MAP_SIZE_CLOSE (data/map.mjs); a row is drawn only at the sizes it names, in
+// the table's order. layers: the bits of the layer groups on (data/map.mjs MAP_SHOW); a row of group 0 is always drawn, any other only when
+// its group's bit is on. loaded: the page's files (the map file, the map art); game: the game in play.
+export function mapmarks_draw(view, loaded, game, win, show) {
   scene.view = view;
   scene.art = loaded.mapart;
   scene.game = game;
   scene.map = loaded.map;
   scene.sides = game.world === null ? null : game.world.stones.sides;
   scene.win = win;
-  scene.size = size;
+  scene.size = show.size;
   row_used.fill(0);
   for (const row of MAPMARK_ROWS) {
-    if (((row.sizes >> size) & 1) === 0) continue;
+    if (((row.sizes >> show.size) & 1) === 0) continue;
+    if (row.group !== 0 && (row.group & show.layers) === 0) continue;
     for (let j = 0; j < win.rows; j++) {
       for (let i = 0; i < win.cols; i++) {
         const col = win.col + i;

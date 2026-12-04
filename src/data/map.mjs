@@ -38,7 +38,8 @@ export const MAP_SIZE_CLOSE = 2;
 
 // The marks' table (docs/map.md): the question that decides a mark (state/map-known.mjs), then one row a mark in the order they are drawn,
 // the first under the rest: its piece at 20 px (the map's two sizes) and at 40 px (the close size), MAPPIECE_NONE where it has none, the
-// sizes that show it (a bit each: 1 << MAP_SIZE_*) and what it stands on, a tile of its place or the middle of one of its sides.
+// sizes that show it (a bit each: 1 << MAP_SIZE_*), what it stands on (a tile of its place or the middle of one of its sides) and its
+// layer group (LAYER_*, below).
 export const MAPMARK_FLAG = 0;               // the flag of the place he set out from
 export const MAPMARK_LANDMARK_Q = 1;         // a landmark not found yet
 export const MAPMARK_LANDMARK_FOUND = 2;     // a landmark found
@@ -57,24 +58,37 @@ export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side
 export const MAPTROD_STEP = [0, 12, 6, 4];
 export const MAPTROD_STEP_CLOSE = 3;
 export const MAPROW_INSET = 2;               // the mark row's pieces stand this many pixels in from the place's left and bottom edges
+// The layer groups (docs/map.md, step 3L) and the states Call's hold steps through, each the bits of the groups it shows. A row with group 0
+// is never switched: the storm and the skull are dangers, the gates, the landmarks and the flag are the land he has learned, and what he set
+// himself (the cursor, the card, the target, his own marks) and him are not marks of the table at all and stand on top of every state.
+export const LAYER_MIBIS = 1;
+export const LAYER_FINDS = 2;
+export const LAYER_TRAIL = 4;
+export const MAP_SHOW = [LAYER_MIBIS | LAYER_FINDS | LAYER_TRAIL, LAYER_MIBIS, LAYER_FINDS, 0];   // All marks, Mibis, Finds, Land only
 const REACH = 1 << MAP_SIZE_REACH;
 const WHOLE = 1 << MAP_SIZE_WHOLE;
 const CLOSE = 1 << MAP_SIZE_CLOSE;
 const EVERY = REACH | WHOLE | CLOSE;
 export const MAPMARK_ROWS = [
-  { mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE },
-  { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW },
-  { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW },
-  { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE },
   {
-    mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE,
+    mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_TRAIL,
+  },
+  { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW, group: 0 },
+  { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
+  { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
+  {
+    mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
     mark: MAPMARK_LANDMARK_FOUND, small: MAPPIECE_LANDMARK_FOUND_20, big: MAPPIECE_LANDMARK_FOUND_40, sizes: EVERY, stand: MAPSTAND_TILE,
+    group: 0,
   },
-  { mark: MAPMARK_GATE, small: MAPPIECE_GATE_20, big: MAPPIECE_GATE_40, sizes: REACH | CLOSE, stand: MAPSTAND_SIDE },
-  { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE },
-  { mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE },
+  { mark: MAPMARK_GATE, small: MAPPIECE_GATE_20, big: MAPPIECE_GATE_40, sizes: REACH | CLOSE, stand: MAPSTAND_SIDE, group: 0 },
+  { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE, group: LAYER_FINDS },
+  {
+    mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE,
+    group: LAYER_MIBIS,
+  },
 ];
 
 // The card under the menu's map (ui/map-card.mjs) stands in the message box: three lines of 20 px, 12 for its frame and 8 off the bottom

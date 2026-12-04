@@ -12,7 +12,7 @@ import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM, MAP_SHOW } from '../data/map.mjs';
 import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
 
 
@@ -40,7 +40,7 @@ function game_at(range, cell) {
 const see = (g, cell, tx, ty) => { g.place[cell].seen[ty] |= 1 << tx; };
 const draw = (g, size, cursor = -1, bump = 0) => {
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, loaded, g, { size, cursor, bump });
+  map_draw(view, loaded, g, { size, cursor, bump, layers: MAP_SHOW[0] });
   return view;
 };
 const dark_at = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] < 3 ? NIGHT : INK);
@@ -239,7 +239,7 @@ test('a seed without a map file shows the dark, him and the flag', () => {
   const none = { ...loaded, map: mapfile_new() };
   const g = game_at(2, FLAG);
   const view = new Uint8Array(VIEW_W * VIEW_H);
-  map_draw(view, none, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0 });
+  map_draw(view, none, g, { size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: MAP_SHOW[0] });
   assert.equal(view[(REACH_Y + 3) * VIEW_W + REACH_X + 3], dark_at(REACH_X + 3, REACH_Y + 3));
   assert.equal(view[(REACH_Y + 2 * 84 + 42) * VIEW_W + REACH_X + 2 * 72 + 36], PAWN);
 });
