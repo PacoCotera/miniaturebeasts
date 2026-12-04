@@ -753,7 +753,7 @@ function windowOf(S, X, Y) {
   let curTop = false;   // the cell being drawn is a raised cell: its trail may lie on a free top
   // the trail's lanes: every tile a brush has laid (each arm's 2 x 2 brush along its own line, the stems, the ports, the gates' path). The trail is their union and nothing else is path: the passes after the
   // drawing never make path outside a lane (f4 fix 8: a fork is its arms' lanes, never a blob the settle or the fade filled)
-  const lane = new Uint8Array(N);
+  const lane = new Uint8Array(N), endTips = [];
   const paint = (x, y, clear) => { if (curTop && x >= 0 && y >= 0 && x < W && y < H && topFree[y * W + x]) { laidTop(x, y); return; } const R0 = 1; /* a lane of grass 1 tile each side: path meets grass only; a wider lane wiped the ground in the middle of trail cells */ for (let dy = -R0; dy <= 1 + R0; dy++) for (let dx = -R0; dx <= 1 + R0; dx++) { const X2 = x + dx, Y2 = y + dy; if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue; const k = Y2 * W + X2, v = t[k], brush = dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1; if (brush) lane[k] = 1; if (brush && v === TV.WATER && streamMask[k]) t[k] = TV.FORD; else if (brush && v === TV.WATER && fordAt(gx0 + X2, gy0 + Y2)) t[k] = TV.GRASS; else if (brush && v !== TV.WATER && v !== TV.FORD && v !== TV.BRIDGE && (clear || v !== TV.THICKET) && v !== TV.CLIFF) t[k] = TV.PATH; else if (!brush && (v === TV.SAND || v === TV.SCRUB || (v >= TV.LITTER && v <= TV.SCREE) || (clear && v === TV.THICKET))) t[k] = TV.GRASS; } };   // a trail over a stream's water is a ford (F6); the ford and the bridge are never laid over
   const stairBy = new Map(); for (const st of stairsOf(S)) stairBy.set(st.A[0] * 1000 + st.A[1] + (st.south ? 's' : 'e'), st);
   const blockedAt = (gx, gy, topOk) => { const x = gx - gx0, y = gy - gy0; return x < 0 || y < 0 || x >= W || y >= H ? false : blockedT[y * W + x] === 1 && !(topOk && topFree[y * W + x]); };
@@ -850,6 +850,7 @@ function windowOf(S, X, Y) {
     for (const a of anchors) { if (topAnch.has(a)) laidTop(a[0] - gx0, a[1] - gy0); else paint(ox + lx(a), oy + ly(a), true); }   // the way up's top is laid where it is; the port's own 2 x 2 of path is always laid, so a neighbour that cannot route past a pinch still meets the trail at the shared tile
     if (junction) anchors.forEach((a, i) => routeTo(a, junction, i > 0));
     else if (!routeTo(anchors[0], anchors[1])) { const j = nearOpen(hub); anchors.forEach((a, i) => routeTo(a, j, i > 0)); }
+    if (!onTop && anchors.length === 1 && junction) endTips.push({ x: ox + lx(junction), y: oy + ly(junction), dx: lx(junction) - lx(anchors[0]), dy: ly(junction) - ly(anchors[0]) });   // a dead end's hub and the way the arm runs (runOnToEdge, after the land has settled)
     // a way up's foot can lie in the higher cell's own rows (the lip is low in that cell): the trail runs from the cell's entry tile (the clamped anchor) up to the foot, over the window
     const routeBox = (ax, ay, bx, by) => {   // window tiles
       const x0 = clamp(Math.min(ax, bx) - 4, 1, W - 3), y0 = clamp(Math.min(ay, by) - 4, 1, H - 3), x1 = clamp(Math.max(ax, bx) + 5, 3, W - 1), y1 = clamp(Math.max(ay, by) + 5, 3, H - 1), bw = x1 - x0, bh = y1 - y0;
@@ -1053,6 +1054,38 @@ function windowOf(S, X, Y) {
       t[i] = to; if (!okAt(i)) t[i] = v;
     } }
   const topLayer = topsOf(t, recipe, W, H, pathTop); if (stg) stg('tops');
+  // owner bug 161: a trail's dead end (the hub of a cell with one neighbour) runs on to the drawn edge of what it was cut back to. The generator cuts on cell data, but the water and the trees are drawn a few tiles
+  // off the hub (and the passes above shave them), so on the settled land the end is run on, a brush at a time in the arm's direction, to the nearest water or thicket tile ahead of it within END_REACH tiles; a brush
+  // that would make an illegal 2 x 2 block (path meets grass, and what the set draws beside it, only) is not laid, so the end stops at the nearest legal tile. No new piece.
+  { const END_REACH = 8, wet = v => v === TV.WATER || v === TV.DEEP || v === TV.THICKET, bad = v => wet(v) || v === TV.CLIFF;
+    const badBlocks = (x, y) => { let n = 0; for (let by = y - 1; by <= y + 1; by++) for (let bx = x - 1; bx <= x + 1; bx++) { if (bx < 0 || by < 0 || bx + 1 >= W || by + 1 >= H) continue; if (!blockOk([t[by * W + bx], t[by * W + bx + 1], t[(by + 1) * W + bx], t[(by + 1) * W + bx + 1]])) n++; } return n; };   // illegal 2 x 2 blocks round a brush
+    const touches = (x, y, tx, ty) => { for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) if (Math.abs(x + dx - tx) + Math.abs(y + dy - ty) <= 1) return true; return false; };
+    for (const { x: jx, y: jy, dx: dirX, dy: dirY } of endTips) {
+      if (t[jy * W + jx] !== TV.PATH) continue;
+      const dirN = Math.hypot(dirX, dirY) || 1, cand = [];
+      for (let y = Math.max(2, jy - END_REACH); y <= Math.min(H - 3, jy + END_REACH); y++) for (let x = Math.max(2, jx - END_REACH); x <= Math.min(W - 3, jx + END_REACH); x++) if (wet(t[y * W + x])) { const d = Math.hypot(x - jx, y - jy); if (d > 1.5 && ((x - jx) * dirX + (y - jy) * dirY) >= 0.5 * d * dirN) cand.push([d, x, y]); }
+      cand.sort((p, q) => p[0] - q[0] || p[2] - q[2] || p[1] - q[1]);
+      const tryBrush = (x, y) => {   // lay a brush at (x, y) unless it meets water, thicket, cliff or a top, or makes an illegal 2 x 2 block
+        if (x < 2 || y < 2 || x + 3 >= W || y + 3 >= H) return false;
+        const ks = [y * W + x, y * W + x + 1, (y + 1) * W + x, (y + 1) * W + x + 1];
+        if (ks.some(k => bad(t[k]) || (topLayer && topLayer[k]))) return false;
+        const nb = badBlocks(x, y), undo = []; for (const k of ks) { undo.push([k, t[k]]); t[k] = TV.PATH; }
+        // path meets grass only: a litter, scrub, sand or dry tile beside the brush (never water, thicket or cliff) gives way to grass, as the passes above do
+        for (let yy = y - 1; yy <= y + 2; yy++) for (let xx = x - 1; xx <= x + 2; xx++) { const k = yy * W + xx; if (t[k] !== TV.PATH && t[k] !== TV.GRASS && !bad(t[k]) && !(topLayer && topLayer[k])) { undo.push([k, t[k]]); t[k] = TV.GRASS; } }
+        if (badBlocks(x, y) > nb) { for (let i = undo.length - 1; i >= 0; i--) t[undo[i][0]] = undo[i][1]; return false; }
+        return true; };
+      for (const [, tx, ty] of cand.slice(0, 6)) {
+        let x = jx, y = jy, laid = 0;
+        for (let n = 0; n < 2 * END_REACH + 2 && !touches(x, y, tx, ty); n++) {
+          const horiz = Math.abs(tx - x) >= Math.abs(ty - y), nx = x + (horiz ? Math.sign(tx - x) : 0), ny = y + (horiz ? 0 : Math.sign(ty - y));
+          let moved = false;   // straight on, else a row (or column) to either side of the line: the end jogs round a ragged edge
+          for (const [ax, ay] of horiz ? [[nx, ny], [nx, ny - 1], [nx, ny + 1]] : [[nx, ny], [nx - 1, ny], [nx + 1, ny]]) if (tryBrush(ax, ay)) { x = ax; y = ay; moved = true; break; }
+          if (!moved) break;
+          laid++; }
+        if (laid) break;
+      }
+    }
+  }
   return { t, W, H, gx0, gy0, wayups, gaps, falls: fallsSlots, banks, top: topLayer };
 }
 
