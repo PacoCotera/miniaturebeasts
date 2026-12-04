@@ -1,5 +1,5 @@
 {
- "total": 2645182,
+ "total": 2645502,
  "rows": {
   "a place's facts x 321": 496908,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -11,10 +11,10 @@
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 41742,
+  "the game record, without its places": 42062,
   "a level x 3": 32499
  },
- "internal": 174718,
+ "internal": 175038,
  "raises": [
   {
    "before": 2496710,
@@ -213,6 +213,17 @@
    ],
    "why": "rewrite-species-4-2 and species-5-1 (landed together by species-5-2), the others' record and the stir anchor in each place's facts (PSRAM, x 321 places): 4-2's per-creature record of the kinds with no routine (bold, ready, go, flight tiles left, fruit id, wet, the visit, edge-in) 71,904 bytes; 5-1's cr_stir, the tile a creature's small idle step keeps near (Int16 for each of sixteen creatures, not saved) 10,272 bytes; the total 2,562,970 to 2,645,182, internal 174,682 to 174,718 (the writers' own record)",
    "commit": "86383ef"
+  },
+  {
+   "before": 2645182,
+   "after": 2645502,
+   "rows": [
+    "the total: 2645182 -> 2645502",
+    "the internal rows: 174718 -> 175038",
+    "the game record, without its places: 41742 -> 42062"
+   ],
+   "why": "species-6: g.moment holds what the creatures did this expedition (320 bytes, a byte a creature id: the acts done); the reference keeps it on the expedition",
+   "commit": "db53116"
   }
  ]
 }
