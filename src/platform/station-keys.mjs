@@ -36,14 +36,17 @@ export function station_keys_style(root) {
   }
 }
 
+const ROOM_KEYS = ['home', 'research', 'vivarium', 'library'];
+const ROUND_GLYPH = { call: GLYPH_CALL, back: GLYPH_BACK, confirm: GLYPH_CONFIRM };
+
 // A key's picture and classes, in the pin's look. co: the Companion's tray (its own look for the D-pad and Back).
 function key_dress(el, name, root, co) {
-  if (name === 'home' || name === 'research' || name === 'vivarium' || name === 'library') {
+  if (ROOM_KEYS.includes(name)) {
     el.className = 'fk room ' + name;
     el.innerHTML = '<img alt="" src="' + root + 'ui/assets/masters/shell/shell-key-' + (name === 'research' ? 'pods' : name) + '-24.png">';
-  } else if (name === 'call' || name === 'back' || name === 'confirm') {
+  } else if (ROUND_GLYPH[name] !== undefined) {
     el.className = 'fk round ' + (co && name === 'back' ? 'cback' : name);
-    el.innerHTML = name === 'call' ? GLYPH_CALL : name === 'back' ? GLYPH_BACK : GLYPH_CONFIRM;
+    el.innerHTML = ROUND_GLYPH[name];
   } else {
     el.className = 'fk arm ' + (co ? 'cpad ' : 'pad ') + name;
     el.innerHTML = '<svg viewBox="0 0 16 16"><path d="' + ARROW[name] + '"/></svg>';

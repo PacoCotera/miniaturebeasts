@@ -109,11 +109,11 @@ function look_state(ctx) {
 
 // The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab
 // left, a pod taken, a feeding).
-function emit_tool(ctx, kind, first, second, k, count) {
+function emit_tool(ctx, event, k, count) {
   const { game, held } = ctx.play;
   if (count > 0) hold_mat_add(game, k, count);
   game_events_clear(game);
-  game_emit(game, kind, first, second);
+  game_emit(game, event.kind, event.first, event.second);
   fx_press(game, held.lv[game.slot], platform_now(), 1 - platform_reduced_motion());
   ctx.redraw();
 }
@@ -222,7 +222,7 @@ function test_tools(ctx) {
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },
     spend: (amount) => { game_light_spend(ctx.play.game, amount); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
-    emit: (kind, first, second, k, count) => emit_tool(ctx, kind, first, second, k, count),
+    emit: (kind, first, second, k, count) => emit_tool(ctx, { kind, first, second }, k, count),
     stand: (list) => stand_tool(ctx, list),
     weather: (weather) => weather_tool(ctx, weather),
     bury: (x, y) => bury_tool(ctx, x, y),

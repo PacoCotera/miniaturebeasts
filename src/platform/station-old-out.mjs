@@ -121,22 +121,24 @@ function habits_of(bits) {
 function mibi_rows(out, st) {
   const rows = [];
   const theirs = st && Array.isArray(st.mibis) ? st.mibis : [];
-  for (let i = 0; i < out.care_n; i++) {
-    const own = theirs.find((mibi) => mibi && mibi.id === out.care_id[i]);
-    const row = {
-      id: out.care_id[i], name: own ? own.name : '', sp: own ? own.sp : 0, born: own ? own.born || 0 : 0,
-      from: own && own.from ? own.from.n : 0
-    };
-    row.outings = out.care_outings[i];
-    row.notches = out.care_notches[i];
-    row.plays = out.care_plays[i];
-    row.grownTurn = out.care_grown[i] === CARE_NO_GROWN ? null : out.care_grown[i];
-    row.bonded = out.care_bonded[i] !== 0;
-    if (out.care_mem[i] !== CARE_NO_MEM) row.mem = LAND_WORD[out.care_mem[i]];
-    row.habitsDone = habits_of(out.care_habits[i]);
-    rows.push(row);
-  }
+  for (let i = 0; i < out.care_n; i++) rows.push(care_row(out, i, theirs.find((mibi) => mibi && mibi.id === out.care_id[i])));
   return rows;
+}
+
+// One mibi's row: the Station's own (or none) with the care numbers of the i-th care row laid over it.
+function care_row(out, i, own) {
+  const row = {
+    id: out.care_id[i], name: own ? own.name : '', sp: own ? own.sp : 0, born: own ? own.born || 0 : 0,
+    from: own && own.from ? own.from.n : 0
+  };
+  row.outings = out.care_outings[i];
+  row.notches = out.care_notches[i];
+  row.plays = out.care_plays[i];
+  row.grownTurn = out.care_grown[i] === CARE_NO_GROWN ? null : out.care_grown[i];
+  row.bonded = out.care_bonded[i] !== 0;
+  if (out.care_mem[i] !== CARE_NO_MEM) row.mem = LAND_WORD[out.care_mem[i]];
+  row.habitsDone = habits_of(out.care_habits[i]);
+  return row;
 }
 
 function trip_row(out, i) {

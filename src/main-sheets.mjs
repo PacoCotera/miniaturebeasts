@@ -22,15 +22,7 @@ export function sheets_show(view, game, scene, loaded, status) {
     return 1;
   }
   if (game.phase === PHASE_SEALED && cargo_is_open() === 0) {   // the expedition has ended: its report, the crates of the Bay
-    cargo_hide();
-    end_case_hide();
-    if (menu_is_open() === 1) {
-      sealed_menu_show(view, scene.hold_art, game, status, { ok: menu_ok(), back: WORD_CLOSE });
-      menu_show(0, scene.hold_art);
-    } else {
-      sealed_show(view, scene.hold_art, game, status);
-      menu_hide();
-    }
+    sealed_report_show(view, game, scene, status);
     return 1;
   }
   sealed_hide();
@@ -39,11 +31,28 @@ export function sheets_show(view, game, scene, loaded, status) {
     end_case_hide();
     return 0;
   }
-  // the Case lies over the world: its face is painted into the same picture, its words on its own labels
+  case_show(view, game, scene, loaded, status);
+  return 1;
+}
+
+// The ended expedition's report, with the menu over it where the menu is open.
+function sealed_report_show(view, game, scene, status) {
+  cargo_hide();
+  end_case_hide();
+  if (menu_is_open() === 1) {
+    sealed_menu_show(view, scene.hold_art, game, status, { ok: menu_ok(), back: WORD_CLOSE });
+    menu_show(0, scene.hold_art);
+  } else {
+    sealed_show(view, scene.hold_art, game, status);
+    menu_hide();
+  }
+}
+
+// The Case lies over the world: its face is painted into the same picture, its words on its own labels; from End expedition the tally
+// takes the panel.
+function case_show(view, game, scene, loaded, status) {
   cargo_show(view, scene.hold_art, loaded.art, game, status.part);
-  // from End expedition the tally takes the panel
   if (cargo_is_end() === 1) end_case_show(view, game, platform_now(), end_can_send(game) === 1);
   else end_case_hide();
   menu_hide();
-  return 1;
 }

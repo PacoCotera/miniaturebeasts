@@ -21,11 +21,17 @@ function station_in_clear(inn) {
 
 const seconds = (ms) => (Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 1000) : 0);
 
+// The ids of the crates the Station holds or has accepted.
+function taken_ids(st) {
+  const ids = new Set();
+  for (const crate of Array.isArray(st.bayHeld) ? st.bayHeld : []) if (crate) ids.add(crate.id);
+  for (const id of Array.isArray(st.accepted) ? st.accepted : []) ids.add(id);
+  return ids;
+}
+
 // The crates of the Companion's Bay the Station took: the ones its own list of held crates or of accepted ones names.
 function read_taken(doc, st, inn) {
-  const gone = new Set();
-  for (const crate of Array.isArray(st.bayHeld) ? st.bayHeld : []) if (crate) gone.add(crate.id);
-  for (const id of Array.isArray(st.accepted) ? st.accepted : []) gone.add(id);
+  const gone = taken_ids(st);
   for (const crate of Array.isArray(doc.bay) ? doc.bay : []) {
     const match = CRATE_ID.exec(crate.id);
     if (!gone.has(crate.id) || !match || inn.taken_n >= BAY) continue;

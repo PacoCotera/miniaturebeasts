@@ -37,17 +37,17 @@ export function bar_open(on_tab, on_dock) {
   if (document.fonts) document.fonts.ready.then(() => { if (last !== null) bar_dock_set(...last); });
 }
 
+// Is the key's target a field the player types into?
+function typing_in(target) {
+  if (!target) return false;
+  return ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable === true;
+}
+
 // Shift+D docks or lifts, as the reference's page key (play/src/shell.mjs pageKey): caught before any device hears it, not while typing or
 // inside a dialog, and a press on a key that does nothing (no world yet) does nothing.
 function dock_key(event) {
   if (!event.shiftKey || event.code !== 'KeyD' || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
-  const target = event.target;
-  const tag = target && target.tagName;
-  if (
-    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable) ||
-      document.querySelector('dialog[open]') !== null
-  )
-    return;
+  if (typing_in(event.target) || document.querySelector('dialog[open]') !== null) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (el['dock-key'].getAttribute('aria-disabled') !== 'true') keys_on();

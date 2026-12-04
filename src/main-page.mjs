@@ -91,14 +91,7 @@ export async function page_boot(play, on_key, on_changed) {
   page.root = platform_station_root();   // empty where the build carries no Station: the page then asks for none
   bar_open(tab_set, () => on_key(play.game.dock.seated !== 0 ? KEY_LIFT : KEY_DOCK));
   bar_font(page.root);
-  const pad = platform_element('pad');
-  if (page.root !== '') {
-    station_keys_style(page.root);
-    companion_keys_dress(pad, page.root);
-    frame_fit();
-  } else {
-    pad.classList.add('plain');
-  }
+  pad_dress(platform_element('pad'));
   stamp_show(platform_element('stamp'));
   const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
   options_open(keys_back);
@@ -110,20 +103,34 @@ export async function page_boot(play, on_key, on_changed) {
   page.home = platform_store_get(HOME_KEY) === '1' ? 1 : 0;
   page.mark = page.root + 'ui/assets/masters/pods/mark-asleep-24x16.png';
   bar_station_asleep(page.present === 1 && page.home === 0, page.mark);
-  if (page.present === 1) {
-    station_keys_style(page.root);
-    station_keys_build(platform_element('st-tray'), page.root, frame_key_press);
-    frame_fit();
-    const key = link_open();
-    frame_open(
-      platform_element('st-frame'), platform_element('st-window'), url,
-      { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } }
-    );
-    frame_on_storage(key, station_read);
-    const st_frame = platform_element('st-frame');
-    st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));
-  }
+  if (page.present === 1) station_attach(url);
   page_sync();
+}
+
+// The Companion's pad with the Station's key look where a Station is served, plain where the build carries none.
+function pad_dress(pad) {
+  if (page.root === '') {
+    pad.classList.add('plain');
+    return;
+  }
+  station_keys_style(page.root);
+  companion_keys_dress(pad, page.root);
+  frame_fit();
+}
+
+// The Station's tray and frame, once its page answered.
+function station_attach(url) {
+  station_keys_style(page.root);
+  station_keys_build(platform_element('st-tray'), page.root, frame_key_press);
+  frame_fit();
+  const key = link_open();
+  frame_open(
+    platform_element('st-frame'), platform_element('st-window'), url,
+    { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } }
+  );
+  frame_on_storage(key, station_read);
+  const st_frame = platform_element('st-frame');
+  st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));
 }
 
 function frame_key_press(code, down) {

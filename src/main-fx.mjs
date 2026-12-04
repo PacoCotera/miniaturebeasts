@@ -89,16 +89,17 @@ export function fx_over(view, cam, art, now) {
 }
 
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
-export function fx_screen(game, cam, now, motion, world, status, scene, art) {
-  counters_show(game.hold.mat, fxs.fx.pop_at, now, motion);
-  plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, now, motion);
-  floats_show(fxs.fx, cam, now, motion, world === 1 ? 1 : 0);
-  tag_in.sc = scene;
-  tag_in.art = art;
-  tag_in.cam = cam;
+// look: { cam, now, motion, scene, art }, what this frame is drawn with.
+export function fx_screen(game, look, world, status) {
+  counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
+  plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
+  floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
+  tag_in.sc = look.scene;
+  tag_in.art = look.art;
+  tag_in.cam = look.cam;
   tag_in.self = world !== 0 ? creature_of(game, status.her) : -1;
-  tag_in.now = now;
-  tag_in.motion = motion;
+  tag_in.now = look.now;
+  tag_in.motion = look.motion;
   message_rect(tag_in.msg);
   nametag_show(tag_in, status.names, status.her, world !== 0 ? 1 : 0);
 }

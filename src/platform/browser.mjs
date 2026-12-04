@@ -210,14 +210,13 @@ function key_name(event) {
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
-function pad_bind(button, name, on_key, codes, hold, arrows) {
+function pad_bind(button, down, up) {
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     try { button.setPointerCapture(event.pointerId); } catch (err) { /* a release off the key may be missed */ }
-    key_down(name, on_key, codes, hold, arrows);
+    down();
   });
-  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    button.addEventListener(kind, () => key_up(name, on_key, codes, hold, arrows));
+  for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(kind, up);
 }
 
 // The keyboard and the pad's buttons (the page's, outside the 450 x 600 frame) both give the game's key codes; codes = { up, down, left,
@@ -234,7 +233,12 @@ export function platform_keys(pad, on_key, codes, hold, arrows) {
     'keyup', (event) => { const name = NAME_OF_KEY[event.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); }
   );
   window.addEventListener('blur', () => { key_up('call', on_key, codes, hold, arrows); arrows_free(codes, arrows); });
-  for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold, arrows);
+  for (const name of Object.keys(codes)) {
+    pad_bind(
+      pad.querySelector('[data-key="' + name + '"]'),
+      () => key_down(name, on_key, codes, hold, arrows), () => key_up(name, on_key, codes, hold, arrows),
+    );
+  }
 }
 
 export function platform_frames(on_frame) {

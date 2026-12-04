@@ -71,13 +71,21 @@ export function frame_fit() {
   const bw = harness ? SCREEN_W + 2 * EDGE : Math.min(PANEL_MAX, window.innerWidth - 48);
   const step = pick_a(bw);
   const tray_c = tray_h(false, step);
-  const tray_s = tray_h(true, step);
   const zone = window.innerHeight - BAR - FOOT;
   const scale = harness ? 1 : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
-  const sw = Math.min(SCREEN_W * scale, bw - EDGE);
-  const html = document.documentElement.style;
-  html.setProperty('--col-w', bw + 'px');
+  // raw: the live page centres the group by the panel before its whole-pixel rounding
+  const plan = { bw, step, scale, tray_c, tray_s: tray_h(true, step), zone, raw: EDGE + SCREEN_H * scale + tray_c };
+  document.documentElement.style.setProperty('--col-w', bw + 'px');
   const snap = { pos: fit_pos, up: fit_up };
+  const top = companion_place(plan, snap);
+  station_place(plan, top, snap);
+  for (const fn of listeners) fn(last);
+}
+
+// The Companion's screen, its panel and its pad. Returns the page's top padding that centres the group.
+function companion_place(plan, snap) {
+  const { bw, scale, tray_c } = plan;
+  const sw = Math.min(SCREEN_W * scale, bw - EDGE);
   const screen = document.getElementById('screen');
   screen.style.width = sw + 'px';
   screen.style.height = SCREEN_H * scale + 'px';
@@ -86,30 +94,33 @@ export function frame_fit() {
   co.style.width = sw + 'px';
   co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
   const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
-  const raw = EDGE + SCREEN_H * scale + tray_c;    // the live page centres the group by the panel before its whole-pixel rounding
-  const top = Math.max(0, Math.floor((zone - (raw + GAP + DOCK_H)) / 2));
+  const top = Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
   document.getElementById('devices').style.height = panel + 'px';
   document.getElementById('frame').style.paddingTop = top + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
   pad.style.height = tray_c + 'px';
-  keys_place(pad, false, step, bw, snap);
-  // the Station's window: what is left above its keys under the bar (and the asleep note), at most the screen at the zoom
+  keys_place(pad, false, plan.step, bw, snap);
+  return top;
+}
+
+// The Station's window: what is left above its keys under the bar (and the asleep note), at most the screen at the zoom; its tray.
+function station_place(plan, top, snap) {
+  const { bw, tray_s } = plan;
   const view = document.getElementById('station-view');
   const asleep = view.dataset.asleep === '1';
   const zoom = fit_zoom();
   const top_min = BAR + GAP + (asleep ? NOTE_H + GAP : 0);
-  const sh = Math.max(0, Math.min(FACE_H * zoom, Math.floor(BAR + top + raw - tray_s - EDGE - top_min)));
+  const sh = Math.max(0, Math.min(FACE_H * zoom, Math.floor(BAR + top + plan.raw - tray_s - EDGE - top_min)));
   const st_tray = document.getElementById('st-tray');
   st_tray.style.width = bw + 'px';
   st_tray.style.height = tray_s + 'px';
-  keys_place(st_tray, true, step, bw, snap);
+  keys_place(st_tray, true, plan.step, bw, snap);
   for (const id of ['companion-view', 'station-view', 'asleep']) document.getElementById(id).style.width = bw + 'px';
   const win = document.getElementById('st-window');
   win.style.width = NARROW_W * zoom + 'px';
   win.style.height = fit_up(sh) + 'px';
   last = { zoom, view_h: Math.floor(sh / zoom + 1e-6) };
-  for (const fn of listeners) fn(last);
 }
 
 export function fit_open() {

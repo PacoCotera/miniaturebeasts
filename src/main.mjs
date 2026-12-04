@@ -4,9 +4,8 @@ import { CARD_W, CARD_H } from './data/cards.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_TEACH_FRUIT, MSG_TEACH_GO } from './data/codes.mjs';
 import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
-import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_REALM_REV, SAVE_BIOME_V } from './data/save-limits.mjs';
+import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
-import { SET_SEEDS } from './data/sets.mjs';
 import {
   APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
 } from './data/walk.mjs';
@@ -27,7 +26,7 @@ import { status_new } from './rules/status.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
 import { record_keep_player } from './store/save/new-world.mjs';
 import { side_take, side_drop } from './main-side.mjs';
-import { save_new } from './store/save/record.mjs';
+import { seed_pick, record_new } from './main-seed.mjs';
 import { save_convert } from './convert/convert.mjs';
 import { leftout_line } from './convert/leftout.mjs';
 import { camera_new, camera_follow } from './render/camera.mjs';
@@ -50,7 +49,7 @@ import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now, platform_reduced_motion, platform_store_get,
-  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_random, platform_wall,
+  platform_store_set, platform_store_remove, platform_say, platform_file_text, platform_arrow_held, platform_wall,
   platform_element, platform_ready, platform_local,
 } from './platform/browser.mjs';
 import { platform_image_live } from './platform/image-live.mjs';
@@ -163,7 +162,10 @@ function fx_world() {
 function view_redraw() {
   view_paint();
   const world = fx_world();
-  fx_screen(play.game, world !== 0 ? play.cams[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion(), world, status, scene, loaded.art);
+  const look = {
+    cam: world !== 0 ? play.cams[play.game.slot] : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
+  };
+  fx_screen(play.game, look, world, status);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
@@ -262,17 +264,22 @@ function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(platform_now()) === 1) return 0;   // the keys wait after a plate lost
   const watch = hold_can();
-  const cell = play.game.cell;
-  const x = play.game.x;
-  const y = play.game.y;
+  const start = { cell: play.game.cell, x: play.game.x, y: play.game.y };
   if (watch === 1) scene.walk = mode;
   game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
   on_key(key);
   if (card_is_up() === 1 || fx_keys_wait(platform_now()) === 1) return 0;   // a card came up, or a plate was lost: the held arrow stops
-  if (watch === 0) return 1;
-  if (play.game.phase !== PHASE_PLACE) return 0;
+  return watch === 0 ? 1 : walk_after(key, start);
+}
+
+// A held walk after its step: it goes on while the step moved her. A step that did not move her is refused: the held arrow arms the edge peek.
+function walk_after(key, start) {
   const game = play.game;
-  if (game.cell === cell && game.x === x && game.y === y) { pan_arm(pan, key - KEY_UP, game.cell, platform_now()); return 0; }
+  if (game.phase !== PHASE_PLACE) return 0;
+  if (game.cell === start.cell && game.x === start.x && game.y === start.y) {
+    pan_arm(pan, key - KEY_UP, game.cell, platform_now());
+    return 0;
+  }
   return 1;
 }
 
@@ -323,11 +330,6 @@ async function game_begin(seed, record) {
   return got.fail;
 }
 
-// A new world on a seed the reference's new world picks from (its playtest list, and nowhere else).
-function seed_pick() {
-  return SET_SEEDS[Math.floor(platform_random() * SET_SEEDS.length)];
-}
-
 function game_new_world() {
   const seed = seed_pick();
   return game_begin(seed, record_new(seed));
@@ -343,15 +345,6 @@ async function menu_new_world() {
   play.ready = 1;
   if (fail.code !== LOAD_OK) platform_say('leftout', load_why(fail));
   game_changed();
-}
-
-function record_new(seed) {
-  const record = save_new();
-  record.seed = seed;
-  record.began = platform_wall();
-  record.realm_rev = SAVE_REALM_REV;
-  record.biome_v = SAVE_BIOME_V;
-  return record;
 }
 
 const OPEN_PLAY = 0;
