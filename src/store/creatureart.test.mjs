@@ -9,11 +9,13 @@ import { CREATURE_FRAMES, CREATURE_KINDS, CREATURE_ROW_N, CREATURE_SIZE, CREATUR
 
 const D = new URL('../../baked/', import.meta.url);
 const text = (p) => JSON.parse(readFileSync(new URL(p, D), 'utf8'));
+const tables = JSON.parse(readFileSync(new URL('../../assets/creature/tables.json', import.meta.url), 'utf8')).tables;
+// the numbers the kinds' colours take and the colours, as the source holds them
+const extras = tables['creature/palette-extra_at'].map((index, i) => ({ index, colour: tables['creature/palette-extra_colour'][i] }));
 const pack = Uint8Array.from(readFileSync(new URL('pack/creature.pack', D)));
 const TABLES = ['night', 'dusk', 'dusk_lit', 'lit_near', 'dark', 'dark2'];
 
 test('the pack loads, with their colours put on the palette at the numbers it names', () => {
-  const rec = text('creature-art.json');
   const palette = new Uint8Array(768);
   const r = creatureart_load(pack, palette);
   assert.equal(r.err, PACK_OK);
@@ -21,15 +23,15 @@ test('the pack loads, with their colours put on the palette at the numbers it na
   assert.equal(r.art.minis.length, CREATURE_KINDS);
   assert.equal(r.art.frames[0].length, CREATURE_SIZE * CREATURE_SIZE);
   assert.equal(r.art.minis[0].length, CREATURE_MINI_SIZE * CREATURE_MINI_SIZE);
-  assert.equal(r.art.loika_top, rec.loika_top);
-  for (const e of rec.palette_extra) {
+  assert.equal(r.art.loika_top, tables['creature/top_loika'][0]);
+  for (const e of extras) {
     assert.deepEqual(Array.from(palette.subarray(e.index * 3, e.index * 3 + 3)), [(e.colour >> 16) & 255, (e.colour >> 8) & 255, e.colour & 255]);
   }
 });
 
 test('no number that holds one of her colours is a number a light table sends another colour to: the night land past the lamp stays dark', () => {
   const light = text('light.json');
-  const extra = new Set(text('creature-art.json').palette_extra.map((e) => e.index));
+  const extra = new Set(extras.map((e) => e.index));
   const undrawn = new Set(undrawn_slots());   // a number nothing can put on the view: what a table sends it to is never seen
   for (let c = 1; c < 256; c++) {
     if (extra.has(c) || undrawn.has(c)) continue;

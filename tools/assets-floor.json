@@ -1,6 +1,14 @@
 {
- "entries_without_source": 66,
+ "entries_without_source": 52,
  "sources_without_record": [
+  "creature/loika_idle",
+  "creature/loika_step",
+  "creature/mini_loika",
+  "creature/mini_tuikis",
+  "creature/mini_untuva",
+  "creature/tuikis_idle",
+  "creature/tuikis_step",
+  "creature/untuva_idle",
   "daystrip/frame",
   "daystrip/overlay",
   "daystrip/strip_afternoon_0",
@@ -110,7 +118,6 @@
   "tools/bake-map-art.mjs"
  ],
  "art_pack_reads_outside_assets": [
-  "baked/creature-art.json",
   "baked/light.json",
   "baked/map-art.json",
   "baked/tiles/ninja-test.atlas48.bin",

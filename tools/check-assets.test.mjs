@@ -160,6 +160,17 @@ test('the palette: ranges that cover 0 to 255 once each are green, and a tree wi
   rmSync(root, { recursive: true });
 });
 
+test('the palette: the kinds range is the numbers the creature table says their colours take', () => {
+  const root = tree_with_ranges([RANGE('core', [[0, 141], [143, 255]]), RANGE('kinds', [[142, 142]])]);
+  mkdirSync(join(root, 'assets', 'creature'), { recursive: true });
+  const tables = (at) => JSON.stringify({ format: 1, tables: { 'creature/palette-extra_at': at } });
+  writeFileSync(join(root, 'assets', 'creature', 'tables.json'), tables([142]));
+  assert.deepEqual(palette_check(root), []);
+  writeFileSync(join(root, 'assets', 'creature', 'tables.json'), tables([142, 145]));
+  assert.match(palette_check(root).join(), /range "kinds" is 142; the numbers the kinds' colours take .* are 142,145/);
+  rmSync(root, { recursive: true });
+});
+
 test('the palette: a number in two ranges, a number in none and a range with no use or writer fail', () => {
   const twice = tree_with_ranges([RANGE('core', [[0, 48]]), RANGE('rest', [[48, 255]])]);
   assert.match(palette_check(twice).join(), /numbers in two ranges: 48 \(core and rest\)/);

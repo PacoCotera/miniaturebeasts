@@ -56,14 +56,14 @@ function walk_colours() {
   return table_read(ROOT, 'walk/palette').tables['walk/palette'];
 }
 
-function creature_entries() {
-  const art = json('creature-art.json');
-  const out = [table(art.rows.flatMap((k) => [k.first, k.frames, k.mini, k.hop]), 1)];
-  out.push(...art.frames.pics.map((frame) => pic(art.frames.w, art.frames.h, frame)), ...art.minis.pics.map((frame) => pic(art.minis.w,
-    art.minis.h, frame)));
-  out.push(table(art.tables.dusk), table(art.tables.night), table(art.palette_extra.map((entry) => entry.index)),
-    table(art.palette_extra.map((entry) => entry.colour), 4), table([art.loika_top]));
-  return out;
+// The walk palette with the kinds' colours put on their numbers, as the game does when it loads the creature pack: the kinds' pictures are
+// laid on it, and so are the Probe's icons. The dark body of her icon is the page's colour 0, held at the lowest number above 0 (142
+// today): the number follows the creature art and the picture keeps the colour.
+function kinds_palette() {
+  const tables = table_read(ROOT, 'creature/tables').tables;
+  const colours = walk_colours().slice();
+  tables['creature/palette-extra_at'].forEach((at, i) => { colours[at] = tables['creature/palette-extra_colour'][i]; });
+  return palette_of(colours);
 }
 
 // The walk pack: the explorer's frames are `exact` on the palette and the bush and the fruit the nearest colour, a clear pixel number 0.
@@ -131,16 +131,12 @@ function card_table(colours) {
   return table(bytes, 1);
 }
 
-// The icons are laid on the walk pack's palette once the creature art has put its colours on it. The dark body of her icon is the page's
-// colour 0, held at the lowest number above 0 (142 today): the number follows the creature art and the picture keeps the colour.
-function probe_palette() {
-  const colours = walk_colours().slice();
-  for (const extra of json('creature-art.json').palette_extra) colours[extra.index] = extra.colour;
-  return palette_of(colours);
+function creature_entries() {
+  return manifest_entries('creature', kinds_palette());
 }
 
 function probe_entries() {
-  return manifest_entries('probe', probe_palette());
+  return manifest_entries('probe', kinds_palette());
 }
 
 // The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt

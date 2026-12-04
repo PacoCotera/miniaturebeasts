@@ -288,8 +288,20 @@ export function outside_check(root, floor) {
 // a name, a `for` and a `writer`, and the ranges cover 0 to 255, each number in one range (a number nobody can place is in a range named
 // `not placed`, never left out). The failures; none where the tree has no palette source.
 const PALETTE_FILE = 'assets/walk/palette.json';
+const KINDS_FILE = 'assets/creature/tables.json';
 const range_numbers = (range) => range.spans.flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, k) => first + k));
 const listed = (why, list) => (list.length > 0 ? [PALETTE_FILE + ': ' + why + ': ' + list.join(', ')] : []);
+
+// The numbers the kinds' colours take are those of the `kinds` range: the creature table source says them (`palette-extra_at`).
+function kinds_range_failures(root, ranges) {
+  const file = join(root, KINDS_FILE);
+  const kinds = ranges.find((range) => range.name === 'kinds');
+  if (!existsSync(file) || kinds === undefined) return [];
+  const taken = JSON.parse(readFileSync(file, 'utf8')).tables['creature/palette-extra_at'].sort((one, other) => one - other).join();
+  const said = range_numbers(kinds).sort((one, other) => one - other).join();
+  if (taken === said) return [];
+  return [PALETTE_FILE + ' range "kinds" is ' + said + '; the numbers the kinds\' colours take (' + KINDS_FILE + ') are ' + taken];
+}
 
 export function palette_check(root) {
   if (!existsSync(join(root, PALETTE_FILE))) return [];
@@ -302,7 +314,7 @@ export function palette_check(root) {
   }
   const all = Array.from({ length: PALETTE_NUMBERS }, (_, number) => number);
   const twice = [...names_of].filter(([, names]) => names.length > 1).map(([number, names]) => number + ' (' + names.join(' and ') + ')');
-  return [...unsaid,
+  return [...unsaid, ...kinds_range_failures(root, ranges),
     ...listed('numbers in no range (a number nobody can place goes in "not placed")', all.filter((number) => !names_of.has(number))),
     ...listed('numbers in two ranges', twice),
     ...listed('numbers outside 0 to 255', [...names_of.keys()].filter((number) => !all.includes(number)))];

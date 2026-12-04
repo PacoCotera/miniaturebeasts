@@ -1,26 +1,26 @@
 // Bakes the pictures of the kinds a region holds (REGION_KINDS_HOME: Loika, Tuikis, Untuva) from the reference's own signed tokens (the
-// art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step),
-// put on the 256-colour palette of assets/walk/palette.json as they are: a colour the palette holds exactly keeps its number, a colour
-// it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free
-// number, and nothing is redrawn. One row a kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the
-// step), whether it has a 12 x 12 mini and whether its step is drawn 1 px higher.
-//   node tools/bake-creature-art.mjs --ref <reference tree> [--out baked]          write baked/creature-art.json
-//   node tools/bake-creature-art.mjs --ref <reference tree> [--out baked] --check bake again and compare with the file
-import { readFileSync, writeFileSync } from 'node:fs';
+// art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step) and saves them as sources of assets/creature/: each frame and
+// mini as a picture in the token's own colours, and the tables as one table source (docs/assets.md, 'A kind comes in'). The pictures are
+// put on the 256-colour palette of assets/walk/palette.json by `tools/art-pack.mjs`: a colour the palette holds exactly keeps its number,
+// a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
+// kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
+// whether its step is drawn 1 px higher.
+//   node tools/bake-creature-art.mjs --ref <reference tree>           write assets/creature/ (the files and their source rows)
+//   node tools/bake-creature-art.mjs --ref <reference tree> --check   bake again and compare with the files
+// It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { free_slots } from '../parity/palette-free.mjs';
-import { table_read } from './art-source.mjs';
+import { free_slots, range_numbers } from '../parity/palette-free.mjs';
+import { table_read, picture_read, sources_write } from './art-source.mjs';
 import { REGION_KINDS_HOME } from '../src/data/species.mjs';
 
-const FORMAT = 2;
 const SIZE = 32;
 const MINI_SIZE = 12;
-const options = { ref: '', out: 'baked', check: false };
+const options = { ref: '', check: false };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
   else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
-  else if (process.argv[i] === '--out') options.out = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
 if (!options.ref) throw new Error('--ref <reference tree> is needed');
@@ -28,7 +28,8 @@ if (!options.ref) throw new Error('--ref <reference tree> is needed');
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
 const page = harness.makePage({ console: 'silent' });
 page.run('newWorld(1);');
-const palette = table_read(new URL('../', import.meta.url).pathname, 'walk/palette').tables['walk/palette'];
+const palette_source = table_read(new URL('../', import.meta.url).pathname, 'walk/palette');
+const palette = palette_source.tables['walk/palette'];
 const exact = new Map();
 palette.forEach((colour, i) => { if (i && colour && !exact.has(colour)) exact.set(colour, i); });
 const packed = (colour) => (colour ? (colour[0] << 16) | (colour[1] << 8) | colour[2] : -1);
@@ -56,7 +57,7 @@ const kinds = Array.from(REGION_KINDS_HOME).map((sp) => {
     frames.push(token(`creatureArt(${sp}, 'step', 1, 1, false, false)`, SIZE));
   }
   const mini = token(`miniArt(${sp}, false)`, MINI_SIZE);
-  return { sp, frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
+  return { sp, name: page.run(`SPECIES[${sp}].name`).toLowerCase(), frames, mini, hop: hoppers.includes(sp) ? 1 : 0 };
 });
 const walk_tokens = kinds.flatMap((k) => k.frames);
 // the page colour each of their colours is (two page colours can share one rgb: the token's own)
@@ -81,7 +82,7 @@ const in_use = new Set([...wanted].filter((k) => exact.has(k)).map((k) => exact.
 const candidates = free_slots().filter((i) => !in_use.has(i));
 // The baked light tables send every other number to a number of the palette (at night most colours go to 247 or 248): a candidate that is
 // such a target is on the view in the dark, so their colour must never take it.
-const light = JSON.parse(readFileSync(join(options.out, 'light.json'), 'utf8'));
+const light = JSON.parse(readFileSync(new URL('../baked/light.json', import.meta.url), 'utf8'));
 const is_candidate = new Set(candidates);
 const sent_to = new Set();
 for (let colour_index = 1; colour_index < 256; colour_index++) {
@@ -117,22 +118,60 @@ const rows = kinds.map((k, index) => {
   first += k.frames.length;
   return row;
 });
-const about = 'the kinds of the home region: one row a kind (sp, first, frames, mini: 1 + its mini\'s place or 0, hop), '
-  + '32 x 32 walk frames and 12 x 12 minis as pictures of palette numbers of walk-art.json (0 is clear); '
-  + 'the art desk\'s signed tokens put on the palette as they are; '
-  + 'tables: the numbers the walk frames use, as the page draws them at dusk and at night';
-const text = '{\n"format":' + FORMAT + ',\n"reference":"f901589",\n"about":"' + about + '",\n'
-  + '"palette_extra":' + JSON.stringify(extra) + ',\n"tables":' + JSON.stringify(tables) + ',\n'
-  + '"rows":' + JSON.stringify(rows) + ',\n"loika_top":' + top + ',\n'
-  + '"frames":{"w":' + SIZE + ',"h":' + SIZE + ',"pics":[\n' + frames.map((frame) => JSON.stringify(frame)).join(',\n') + '\n]},\n'
-  + '"minis":{"w":' + MINI_SIZE + ',"h":' + MINI_SIZE + ',"pics":[\n' + minis.map((frame) => JSON.stringify(frame)).join(',\n')
-    + '\n]}\n}\n';
-const file = join(options.out, 'creature-art.json');
+// What the baker saves, as sources of assets/creature/ (docs/assets.md): each frame and mini as a picture of the token's own colours (the
+// art desk's signed pictures, a clear pixel alpha 0), and the tables as one table source. The pack tool puts the pictures back on the
+// palette numbers with `colours` `exact`, the kinds' colours on the palette as the `palette-extra` tables say.
+const ROOT = new URL('../', import.meta.url).pathname;
+const BAKER = 'tools/bake-creature-art.mjs';
+const BY = BAKER + ', from the reference\'s tokens (data/tokens.mjs SPECIES_ART and STEP_ART) put on the walk palette';
+const TABLES_BY = BY + ': the rows, the dusk and night tables of the numbers the walk frames use as the page draws them, '
+  + 'the colours the palette lacks and the numbers they take, the name tag\'s top';
+const source_row = (made, sign, by) => ({ origin: 'rewrite', path: BAKER, made, by, desk: 'art', sign, licence: 'ours' });
+const PICTURE_SOURCE = source_row('converted', 'pending', BY);
+const TABLE_SOURCE = source_row('taken from the reference\'s code', 'table', TABLES_BY);
+
+function rgba_of(token) {
+  const data = new Uint8Array(token.w * token.h * 4);
+  token.rgb.forEach((colour, i) => {
+    if (colour) data.set([colour[0], colour[1], colour[2], 255], i * 4);
+  });
+  return data;
+}
+
+// The frames, then the minis, in the order of the pack's entries: a kind's idle, its step where it has one; then each kind's mini.
+const pictures = [...kinds.flatMap((k) => k.frames.map((token, i) => ({ name: k.name + (i === 0 ? '_idle' : '_step'), token }))),
+  ...kinds.map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
+const made = pictures.map(({ name, token }) => ({
+  row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
+}));
+const tables_of = {
+  'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),
+  'creature/table_dusk': tables.dusk,
+  'creature/table_night': tables.night,
+  'creature/palette-extra_at': extra.map((one) => one.index),
+  'creature/palette-extra_colour': extra.map((one) => one.colour),
+  'creature/top_loika': [top],
+};
+const tables_text = '{\n"format": 1,\n"tables": {\n'
+  + Object.entries(tables_of).map(([name, numbers]) => JSON.stringify(name) + ': ' + JSON.stringify(numbers)).join(',\n') + '\n}\n}\n';
+
+// The numbers the kinds' colours take are the `kinds` range of the palette's source: a species job moves them there.
+const taken = extra.map((one) => one.index).sort((one, other) => one - other).join();
+const ranged = range_numbers(palette_source, 'kinds').join();
+const ranges_say = taken === ranged;
+if (!ranges_say) {
+  console.log('range `kinds` of assets/walk/palette.json is ' + ranged + ', the colours take ' + taken + ': set `kinds` and `free`');
+}
+
 if (options.check) {
-  const same = readFileSync(file, 'utf8') === text;
-  console.log(same ? 'creature-art.json is what the reference gives' : 'creature-art.json DIFFERS from the reference');
+  const saved = ({ row }) => Buffer.from(picture_read(ROOT, row.name).data);
+  const same_pictures = made.every((one) => Buffer.compare(saved(one), Buffer.from(one.picture.data)) === 0);
+  const same_tables = readFileSync(join(ROOT, 'assets/creature/tables.json'), 'utf8') === tables_text;
+  const same = same_pictures && same_tables && ranges_say;
+  const words = 'pictures ' + same_pictures + ', tables ' + same_tables + ', palette ranges ' + ranges_say;
+  console.log(same ? 'assets/creature/ is what the reference gives' : 'assets/creature/ DIFFERS from the reference (' + words + ')');
   process.exit(same ? 0 : 1);
 }
-writeFileSync(file, text);
-console.log(JSON.stringify({ out: file, kinds: kinds.length, frames: frames.length, minis: minis.length, colours_wanted: wanted.size,
-  colours_given_a_free_number: extra.length, free_numbers: open_slots.length }));
+sources_write(ROOT, 'creature', [...made, { row: { name: 'creature/tables', ...TABLE_SOURCE }, text: tables_text }]);
+console.log(JSON.stringify({ kinds: kinds.length, frames: frames.length, minis: minis.length, colours_wanted: wanted.size,
+  colours_given_a_free_number: extra.length, free_numbers: open_slots.length, palette_ranges_say_so: ranges_say }));
