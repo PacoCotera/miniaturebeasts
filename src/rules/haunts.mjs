@@ -176,7 +176,8 @@ function count_kinds(sites, mask) {
   return count;
 }
 
-// The groves and sweeps that are none of her other haunts (`also` is one more site left out, NO_SITE for none), into out; returns the count.
+// The groves and sweeps that are none of her other haunts (`also` is one more site left out, NO_SITE for none), into out. Returns the
+// count.
 function bed_kind_sites(sites, third, water_site, also, out) {
   let count = 0;
   for (let site = 0; site < sites.n; site++) {
