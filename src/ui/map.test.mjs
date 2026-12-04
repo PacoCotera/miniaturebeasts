@@ -11,7 +11,7 @@ import { screens_fixture, said_since } from './screens-fixture.mjs';
 import { VIEW_H } from '../data/walk.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
-import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card_show } from './map.mjs';
+import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card_show, map_line_show } from './map.mjs';
 import { map_whole_top } from '../render/map.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
@@ -141,6 +141,16 @@ test('with the card at the foot the whole land scrolls so that every place lies 
     const lies_above = row * MAPFILE_TILES_H >= top && (row + 1) * MAPFILE_TILES_H <= top + VIEW_H - MAPCARD_ROOM;
     assert.ok(lies_above, 'the place of row ' + row + ' lies above the card');
   }
+});
+
+test('the bottom line names the state of the layers', () => {
+  const log = screens_fixture();
+  const game = game_at(8, 10, 2);
+  map_open(game);
+  map_line_show();
+  const said = said_since(log, 0).join('|');
+  assert.ok(said.includes('All marks') && said.includes('Call · whole land') && said.includes('hold'), said);
+  map_key(game, ACT_BACK);
 });
 
 test('the card is said in the message box for the cursor\'s place, and changes when the cursor moves', () => {

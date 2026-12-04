@@ -18,6 +18,7 @@ import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
 import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
 import { MID } from './text.mjs';
+import { map_layers_join } from './map-layers.mjs';
 import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
@@ -150,8 +151,10 @@ function line_set(st, land) {
   const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
+  const middle = lines_middle(st, land);
   const words = {
-    ok: type_clean(lines_check(st)), back: back_words(st), forms: lines_middle(st, land).map(type_clean), head: in_place ? land + MID : '',
+    ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
+    forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle)).map(type_clean),   // the start map and the reach view name the layers
   };
   const word = line_show(ui.row, words, { a: ui.sep_a, b: ui.sep_b });
   cond_line_show(st.wx, word);

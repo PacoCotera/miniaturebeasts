@@ -44,6 +44,8 @@ import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show } from './ui/map.mjs';
+import { map_hold } from './ui/map-layers.mjs';
+import { walk_can, map_up, hold_can } from './main-hold.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -235,15 +237,14 @@ function game_changed() {
   page_sync();
 }
 
-// Call can be held where the field shows the place alone: no menu, no Case, no sealed report, no map.
-function hold_can() {
-  const field = play.game.phase === PHASE_PLACE && screen_up() === SCREEN_FIELD;
-  return play.ready && boot_active() === 0 && field && card_is_up() === 0 && !play.peeking ? 1 : 0;
-}
-
-// The hold of Call begins (1) or ends (0): the peek shows the place and stops; no action, no light, no save.
+// The hold of Call begins (1) or ends (0): the map takes its next layers, or the peek shows the place and stops (main-hold.mjs); no action,
+// no light, no save.
 function hold_set(on) {
-  play.peeking = on === 1 && hold_can() === 1 ? 1 : 0;
+  if (map_up(play.game) === 1) {
+    if (on === 1 && hold_can(play) === 1) { map_hold(); view_redraw(); }
+    return;
+  }
+  play.peeking = on === 1 && walk_can(play) === 1 ? 1 : 0;
   if (play.peeking === 1) pan_end(pan);
   view_redraw();
 }
@@ -261,7 +262,7 @@ function land_resume(key) {
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
-  const watch = hold_can();
+  const watch = walk_can(play);
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y };
   if (watch === 1) scene.walk = mode;
   game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
@@ -481,7 +482,7 @@ async function boot() {
   view = platform_view(lvgl, VIEW_W, VIEW_H);
   boot_open(lvgl, { new_world });   // the wait is up before any file is read
   const frame = platform_screen(lvgl, platform_element('screen'), SCREEN_W, SCREEN_H);
-  platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
+  platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: () => hold_can(play), on_hold: hold_set },
     { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
   platform_file_text(platform_element('open-save'), open_old);
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
