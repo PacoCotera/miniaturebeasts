@@ -241,8 +241,9 @@ export function report_set_sealed(report, sealed) {
   report.sealed = sealed;
 }
 
-// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts, sealed, pods }, the fields of the report.
-export function report_set(report, made) {
+// The card of an expedition's end: `made` is { kind, n, days, places, tier, data, acts }, and `crate` is { sealed, pods }: the crate the
+// end sealed (sealed -1 and pods 0 when none), whose pods the card keeps after the Station takes it.
+export function report_set(report, made, crate) {
   report.kind = made.kind;
   report.n = made.n;
   report.days = made.days;
@@ -250,6 +251,6 @@ export function report_set(report, made) {
   report.tier = made.tier;
   report.data = made.data;
   report.acts = made.acts;
-  report.sealed = made.sealed;
-  report.pods = made.pods;
+  report.sealed = crate.sealed;
+  report.pods = crate.pods;
 }

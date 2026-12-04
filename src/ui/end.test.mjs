@@ -61,11 +61,11 @@ test('the Case opened from End says what End will do when no crate is sealed, an
 
 test('after the dock the sealed card still says the pod; a crate that held none says supplies only', () => {
   const game = game_new();
-  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0, sealed: -1, pods: 1 });
+  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 1 });
   let from = log.length;
   sealed_show(view, pods, game, status_new());
   assert.ok(said_since(log, from).includes('Expedition 1 · one pod and supplies'));
-  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0, sealed: -1, pods: 0 });
+  report_set(game.report, { kind: REP_SEALED, n: 1, days: 1, places: 1, tier: 1, data: 0, acts: 0 }, { sealed: -1, pods: 0 });
   from = log.length;
   sealed_show(view, pods, game, status_new());
   assert.ok(said_since(log, from).includes('Expedition 1 · supplies'));

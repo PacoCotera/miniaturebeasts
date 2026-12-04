@@ -322,7 +322,7 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   g.bay.ev_place.set([2, 0], at * WEV_MAX);
   g.bay.ev_who.set([-1, -1], at * WEV_MAX);
   g.bay.ev_amt.set([3, 0], at * WEV_MAX);
-  report_set(g.report, { kind: 2, n: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4, sealed: 0, pods: 2 });
+  report_set(g.report, { kind: 2, n: 1, days: 1, places: 2, tier: 1, data: 0, acts: 4 }, { sealed: 0, pods: 2 });
   game_count_exp(g);
   game_count_moment(g);
   game_set_phase(g, PHASE_SEALED);

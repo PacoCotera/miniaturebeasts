@@ -67,7 +67,8 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const SEAL = { found: 0, total: 0, sealed: -1 };   // what end_seal counts of the reach, and the crate it made
+const SEAL = { found: 0, total: 0, sealed: -1, pods: 0 };   // what end_seal counts of the reach, and the crate it made
+const NO_CRATE = { sealed: -1, pods: 0 };                   // the card of an end that sealed none
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
 // the reach view at her bed. She wakes there at first light.
@@ -124,6 +125,7 @@ function report_kind(branch, plain) {
 // too, the hold goes into the next place of the Bay as one crate, as the reference's end does.
 function end_seal(game, world, branch, expedition_count, trip) {
   SEAL.sealed = -1;
+  SEAL.pods = 0;
   if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
   if (game.bay.n >= BAY) {
     leave_sleeper(game, world);
@@ -132,6 +134,7 @@ function end_seal(game, world, branch, expedition_count, trip) {
   reach_counts(game, world, SEAL);
   sleeper_home(game);
   SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, { num: expedition_count, day_end: trip, explored: SEAL.found, of: SEAL.total });
+  SEAL.pods = game.bay.pod_n[SEAL.sealed];   // the card keeps them after the Station takes the crate
   hold_clear(game.hold);
   return REP_SEALED;
 }
@@ -163,7 +166,7 @@ export function end_run(game, world) {
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
     const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: -1, pods: 0 });
+    report_set(game.report, { kind: waited, n: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
     trip_met_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
@@ -173,9 +176,7 @@ export function end_run(game, world) {
   if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_met_clear(game.trip);
-  // the crate's pods are kept on the card: the Station takes the crate at the dock, and the card still says what went home in it
-  const pods = SEAL.sealed >= 0 ? game.bay.pod_n[SEAL.sealed] : 0;
-  report_set(game.report, { kind, n: expedition_count, days, places, tier, data: 0, acts: game.moments, sealed: SEAL.sealed, pods });
+  report_set(game.report, { kind, n: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }
