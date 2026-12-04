@@ -39,21 +39,21 @@ function line_stands(game, realm, dir) {
   return map_in_range(game, across);
 }
 
-// The tiles of opening `o`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line
-// mask.
+// The grid tile `depth` deep from `side` and the gap's k-th (one based) along it, or -1 where it lies outside the grid (the apron).
+function line_tile(grid, side, depth, k) {
+  const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? grid.w - depth : k - 1;
+  const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? grid.h - depth : k - 1;
+  return x < 0 || y < 0 || x >= grid.w || y >= grid.h ? -1 : y * grid.w + x;
+}
+
+// The tiles of opening `origin`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the
+// line mask; ground that blocks already is no line.
 function line_cells(lv, origin) {
   const grid = lv.grid;
-  const width = grid.w;
-  const height = grid.h;
-  const side = grid.open_side[origin];
   for (let depth = 0; depth < LINE_DEPTH; depth++) {
     for (let k = grid.open_from[origin]; k <= grid.open_to[origin]; k++) {
-      const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? width - depth : k - 1;
-      const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? height - depth : k - 1;
-      if (x < 0 || y < 0 || x >= width || y >= height) continue;   // the apron lies outside the grid
-      const i = y * width + x;
-      if (lv.blocked[lv.grid.tiles[i]]) continue;   // ground that blocks already is no line
-      level_line_add(lv, i);
+      const tile = line_tile(grid, grid.open_side[origin], depth, k);
+      if (tile >= 0 && !lv.blocked[grid.tiles[tile]]) level_line_add(lv, tile);
     }
   }
 }

@@ -43,18 +43,20 @@ function part_way(code, dir) {
   return code | ((dir === DIR_EAST ? WAIT_WAY_EAST : WAIT_WAY_WEST) << WAIT_WAY_SHIFT);
 }
 
-// The storm's part: gone, or said in a place only when the level was or is above 0.
-function storm_part() {
-  if (before[S_BAND] !== 0 && after[S_BAND] === 0) return WAIT_STORM_PASSED;
-  if (after[S_BAND] === 0 || (before[S_LEVEL] === 0 && after[S_LEVEL] === 0)) return 0;
-  const level_before = before[S_LEVEL];
-  const level_after = after[S_LEVEL];
-  const dir = after[S_DIR];
+// What the level of the band's rain did, moving `dir`: it sets in, rises, moves off, eases or creeps on.
+function level_part(level_before, level_after, dir) {
   if (level_after > level_before) {
     return level_after >= LEVEL_RAIN && level_before < LEVEL_RAIN ? WAIT_RAIN_SETS_IN : part_way(WAIT_STORM_MOVES, dir);
   }
   if (level_after < level_before) return level_after === 0 ? part_way(WAIT_STORM_MOVES_OFF, dir) : WAIT_RAIN_EASES;
   return part_way(WAIT_STORM_CREEPS, dir);
+}
+
+// The storm's part: gone, or said in a place only when the level was or is above 0.
+function storm_part() {
+  if (before[S_BAND] !== 0 && after[S_BAND] === 0) return WAIT_STORM_PASSED;
+  if (after[S_BAND] === 0 || (before[S_LEVEL] === 0 && after[S_LEVEL] === 0)) return 0;
+  return level_part(before[S_LEVEL], after[S_LEVEL], after[S_DIR]);
 }
 
 function fog_part() {

@@ -45,6 +45,32 @@ function notes_same(game, i, kind, first, second) {
 
 const order = new Uint8Array(16);
 
+// Keeps note `note` waiting for the next press.
+function note_hold(game, note) {
+  game_held_set(game, game.note_kind[note], game.note_a[note], game.note_b[note], game.note_pri[note], game.note_age[note]);
+}
+
+// The first fruit of the game: its sign (the press's own note) shows, and every note waits. The sign's flag is spent as settleOnce does
+// (:841-842), then the Probe tile it shows.
+function notes_show_sign(game, own_kind, own_a, own_b) {
+  game_set_msg(game, own_kind, own_a, own_b);
+  once_spend(game.once, ONCE_FRUIT);
+  once_spend(game.once, ONCE_MET + TILE_FRUIT);
+  for (let k = 0; k < game.note_n; k++) note_hold(game, order[k]);
+}
+
+// The loudest note shows; the others wait, except any that says what the shown one does.
+function notes_show_first(game) {
+  game_set_msg(game, MSG_NONE, 0, 0);
+  if (game.note_n === 0) return;
+  const shown = order[0];
+  game_set_msg(game, game.note_kind[shown], game.note_a[shown], game.note_b[shown]);
+  for (let k = 1; k < game.note_n; k++) {
+    const i = order[k];
+    if (!notes_same(game, shown, game.note_kind[i], game.note_a[i], game.note_b[i])) note_hold(game, i);
+  }
+}
+
 // The press made its own note (the rule left it in the message fields) and the day its notes: choose the one the box shows and
 // keep what waits.
 export function notes_end(game) {
@@ -55,25 +81,6 @@ export function notes_end(game) {
   game_held_clear(game);   // what waited is in the list now; what still waits after this press is set again below
   if (own_kind !== MSG_NONE && own_kind !== MSG_TOOK_FRUIT) game_note_add(game, own_kind, own_a, own_b, NOTE_PRI_PLAIN, 0);
   notes_order(game, order);
-  if (sign && notes_loudest(game) <= NOTE_PRI_PLAIN) {
-    game_set_msg(game, own_kind, own_a, own_b);
-    once_spend(game.once, ONCE_FRUIT);   // spent as settleOnce does (:841-842): the sign's flag, then the Probe tile it shows
-    once_spend(game.once, ONCE_MET + TILE_FRUIT);
-    for (let k = 0; k < game.note_n; k++) {
-      const note = order[k];
-      game_held_set(game, game.note_kind[note], game.note_a[note], game.note_b[note], game.note_pri[note], game.note_age[note]);
-    }
-    return;
-  }
-  game_set_msg(game, MSG_NONE, 0, 0);
-  let shown = -1;
-  for (let k = 0; k < game.note_n; k++) {
-    const i = order[k];
-    if (shown < 0) {
-      shown = i;
-      game_set_msg(game, game.note_kind[i], game.note_a[i], game.note_b[i]);
-    } else if (!notes_same(game, shown, game.note_kind[i], game.note_a[i], game.note_b[i])) {
-      game_held_set(game, game.note_kind[i], game.note_a[i], game.note_b[i], game.note_pri[i], game.note_age[i]);
-    }
-  }
+  if (sign && notes_loudest(game) <= NOTE_PRI_PLAIN) notes_show_sign(game, own_kind, own_a, own_b);
+  else notes_show_first(game);
 }

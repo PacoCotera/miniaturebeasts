@@ -49,24 +49,27 @@ function roam_pick(roam, realm, st, i, cell) {
   return count > 0 ? OPTS[dice_stream_pick(st, count)] : -1;
 }
 
+// One creature's turn: one in a cave may come out; a nest kind at the gate may go in; any other may move to a neighbouring cell. Returns 1
+// when it moved to another cell.
+function roam_one(roam, realm, st, i) {
+  if (roam.cv[i] !== 0) {
+    if (dice_stream_chance(st, TURN_COME_OUT) === 1) roster_cave(roam, i, 0);
+    return 0;
+  }
+  if ((SP_FLAGS[roam.sp[i]] & SPF_NEST) !== 0 && roam.cell[i] === realm.gate) {
+    if (dice_stream_chance(st, TURN_TO_CAVE) === 1) roster_cave(roam, i, 1);
+    return 0;
+  }
+  if (dice_stream_chance(st, TURN_MOVES) === 0) return 0;
+  const to = roam_pick(roam, realm, st, i, roam.cell[i]);
+  if (to < 0) return 0;
+  roster_move(roam, i, to);
+  return 1;
+}
+
 // Every creature of the realm's list takes its turn; the stream st is the world turn's. Returns how many moved to another cell.
 export function roam_turn(roam, realm, st) {
   let moved = 0;
-  for (let i = 0; i < roam.n; i++) {
-    if (roam.cv[i] !== 0) {
-      if (dice_stream_chance(st, TURN_COME_OUT) === 1) roster_cave(roam, i, 0);
-      continue;
-    }
-    if ((SP_FLAGS[roam.sp[i]] & SPF_NEST) !== 0 && roam.cell[i] === realm.gate) {
-      if (dice_stream_chance(st, TURN_TO_CAVE) === 1) roster_cave(roam, i, 1);
-      continue;
-    }
-    if (dice_stream_chance(st, TURN_MOVES) === 0) continue;
-    const to = roam_pick(roam, realm, st, i, roam.cell[i]);
-    if (to >= 0) {
-      roster_move(roam, i, to);
-      moved++;
-    }
-  }
+  for (let i = 0; i < roam.n; i++) moved += roam_one(roam, realm, st, i);
   return moved;
 }

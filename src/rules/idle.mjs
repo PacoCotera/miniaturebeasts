@@ -217,14 +217,16 @@ function idle_face(game) {
   game_set_facing(game, idle_face_of(game.x, game.y, target.x, target.y));
 }
 
+// Whether `action` is one that turns him to face a thing.
+function is_face_action(action) {
+  return action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
+    action === CHECK_TURN || action === CHECK_WAY_BACK;
+}
+
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
 export function idle_confirm(game, lv, action, places = null) {
   if (action === CHECK_STILL) idle_still(game, lv, places);
-  else if (
-    action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
-      action === CHECK_TURN || action === CHECK_WAY_BACK
-  )
-    idle_face(game);
+  else if (is_face_action(action)) idle_face(game);
   else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(game, lv);
   else if (action === CHECK_PRESS_DIM) idle_press_bump(game);
   else return 0;

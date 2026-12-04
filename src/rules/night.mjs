@@ -112,6 +112,29 @@ export function night_dusk(game, until) {
   else game_note_add(game, MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n, NOTE_PRI_DAY, 0);
 }
 
+// Whether a Loika fed today counts at nightfall: she is not already asleep and has a name (the reference: a fed Loika without a name
+// (S.named) is not closed, and not counted).
+function fed_counts(game, id) {
+  return !night_asleep(game, id) && game.night.name_no[id] !== 0;
+}
+
+// Creature `i` (named `id`) becomes her pod where she stands, or on a free tile round her when another pod lies there.
+function close_into_pod(game, lv, i, id) {
+  const pl = game_here(game);
+  let at = pl.cr_y[i] * 64 + pl.cr_x[i];
+  if (podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) {
+    const free = free_around(game, lv, pl.cr_x[i], pl.cr_y[i]);
+    if (free >= 0) at = free;
+  }
+  const x = at % 64;
+  const y = (at / 64) | 0;
+  podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
+  podw_set_id(pl.pod, pl.pod.n - 1, pl.cr_sp[i], IDK_NIGHT, id, 0, game.night.name_no[id], GS_NONE);
+  podw_set_night(pl.pod, pl.pod.n - 1, game.days);
+  game_cr_remove(game, i);
+  game_emit(game, EV_CLOSED, id, 0);
+}
+
 // Nightfall: every named Loika fed today that stands in this place becomes her pod where she stands. A fed Loika of another place is not
 // here to close: her place's level is not in hand (a later step keeps places apart).
 export function night_fall(game, lv, until) {
@@ -121,24 +144,12 @@ export function night_fall(game, lv, until) {
   let first = NO_LOIKA;
   for (let k = 0; k < game.night.fed_n; k++) {
     const id = game.night.fed_id[k];
-    // the reference: a fed Loika without a name (S.named) is not closed, and not counted
-    if (night_asleep(game, id) || game.night.name_no[id] === 0) continue;
+    if (!fed_counts(game, id)) continue;
     fed += 1;
     const i = creature_of(game, id);
     // only he wakes her (running, a Call in her hearing): one with her ease up is not closed into her pod (closeSleepers' "woken")
     if (i < 0 || pl.cr_ease[i] >= 1) continue;
-    let at = pl.cr_y[i] * 64 + pl.cr_x[i];
-    if (podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) {
-      const free = free_around(game, lv, pl.cr_x[i], pl.cr_y[i]);
-      if (free >= 0) at = free;
-    }
-    const x = at % 64;
-    const y = (at / 64) | 0;
-    podw_put_her(pl.pod, x, y, lv.ground, HOW_NIGHT, id, x, y);
-    podw_set_id(pl.pod, pl.pod.n - 1, pl.cr_sp[i], IDK_NIGHT, id, 0, game.night.name_no[id], GS_NONE);
-    podw_set_night(pl.pod, pl.pod.n - 1, game.days);
-    game_cr_remove(game, i);
-    game_emit(game, EV_CLOSED, id, 0);
+    close_into_pod(game, lv, i, id);
     if (closed === 0) first = id;
     closed += 1;
   }
