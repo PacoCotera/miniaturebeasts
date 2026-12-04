@@ -166,52 +166,73 @@ test('in range: a cell within the range of the start, on the larger of the two d
   assert.equal(map_in_range(g, g.start_cell + 1), 0);
 });
 
-test('the start map\'s cursor: right and down go to the next start, left and up to the one before, round the ends', () => {
-  const g = game_new();
+// A realm whose one first start is (x, y), and a game whose cursor rests on it; further places are revealed with at().
+function cursor_world(x, y) {
   const realm = realm_made();
-  game_set_cursor(g, 100);
+  realm.start_n = 1;
+  realm.start_cell[0] = y * MAP_W + x;
+  const g = game_new();
+  game_set_cursor(g, y * MAP_W + x);
+  return { g, realm };
+}
+
+function at(x, y) {
+  return y * MAP_W + x;
+}
+
+test('the start map\'s cursor: an arrow goes to the place that lies that way, whatever the list order', () => {
+  const { g, realm } = cursor_world(10, 10);
+  for (const cell of [at(14, 10), at(10, 6), at(6, 10), at(10, 13)]) g.rev[cell] = 1;
   map_cursor_move(g, realm, DIR_RIGHT);
-  assert.equal(g.cursor, 101);
-  map_cursor_move(g, realm, DIR_DOWN);
-  assert.equal(g.cursor, 120);
-  map_cursor_move(g, realm, DIR_RIGHT);                       // past the last: round to the first
-  assert.equal(g.cursor, 100);
-  map_cursor_move(g, realm, DIR_LEFT);                        // before the first: round to the last
-  assert.equal(g.cursor, 120);
+  assert.equal(g.cursor, at(14, 10));
+  map_cursor_move(g, realm, DIR_LEFT);
+  assert.equal(g.cursor, at(10, 10));                          // the first start lies left of the place at 14, and is the nearest that way
   map_cursor_move(g, realm, DIR_UP);
-  assert.equal(g.cursor, 101);
+  assert.equal(g.cursor, at(10, 6));
+  map_cursor_move(g, realm, DIR_DOWN);
+  assert.equal(g.cursor, at(10, 10));
+  map_cursor_move(g, realm, DIR_DOWN);
+  assert.equal(g.cursor, at(10, 13));
 });
 
-test('a cursor on a cell that is no start place (index -1, never made by the game) moves as index -1: right to the first start, left to the one before the last', () => {
-  const g = game_new();
-  const realm = realm_made();
-  game_set_cursor(g, 7);
+test('the start map\'s cursor: the nearest place in the cone wins, by distance, and a place past the cone\'s edge is not that way', () => {
+  const { g, realm } = cursor_world(10, 10);
+  for (const cell of [at(15, 10), at(13, 12), at(13, 7), at(12, 14)]) g.rev[cell] = 1;
   map_cursor_move(g, realm, DIR_RIGHT);
-  assert.equal(g.cursor, 100);
-  game_set_cursor(g, 7);
-  map_cursor_move(g, realm, DIR_LEFT);
-  assert.equal(g.cursor, 101);
+  assert.equal(g.cursor, at(13, 12));                          // 3 along, 2 across (13) beats 5 along (25) and 3 along, 3 across (18)
+  game_set_cursor(g, at(10, 10));
+  map_cursor_move(g, realm, DIR_DOWN);
+  assert.equal(g.cursor, at(12, 14));                          // (13, 12) is 2 along, 3 across: outside the cone, so not that way
 });
 
-test('revealed places come after the start list, by cell number, passable and off the islands; nothing revealed leaves the list alone', () => {
-  const g = game_new();
-  const realm = realm_made();
-  realm.pass[40] = 0;                                         // revealed but water or cliff: never offered
-  realm.island[50] = 1;                                       // revealed but an island: never offered
-  for (const cell of [40, 50, 60, 100, 70]) g.rev[cell] = 1;  // 100 is a listed start already: offered once
-  game_set_cursor(g, 120);
+test('the start map\'s cursor: two places as near as each other go to the lower cell number', () => {
+  const { g, realm } = cursor_world(10, 10);
+  g.rev[at(12, 9)] = 1;
+  g.rev[at(12, 11)] = 1;
   map_cursor_move(g, realm, DIR_RIGHT);
-  assert.equal(g.cursor, 60);
+  assert.equal(g.cursor, at(12, 9));
+});
+
+test('the start map\'s cursor stays when no place lies that way, and when the one place is its own', () => {
+  const { g, realm } = cursor_world(10, 10);
+  for (const dir of [DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT]) {
+    map_cursor_move(g, realm, dir);
+    assert.equal(g.cursor, at(10, 10));
+  }
+  g.rev[at(14, 13)] = 1;                                       // 4 along, 3 across: right, not up or left
+  map_cursor_move(g, realm, DIR_UP);
+  assert.equal(g.cursor, at(10, 10));
   map_cursor_move(g, realm, DIR_RIGHT);
-  assert.equal(g.cursor, 70);
-  map_cursor_move(g, realm, DIR_RIGHT);                       // past the last revealed: round to the first start
-  assert.equal(g.cursor, 100);
-  map_cursor_move(g, realm, DIR_LEFT);
-  assert.equal(g.cursor, 70);
-  map_cursor_move(g, realm, DIR_LEFT);
-  assert.equal(g.cursor, 60);
-  map_cursor_move(g, realm, DIR_LEFT);
-  assert.equal(g.cursor, 120);
+  assert.equal(g.cursor, at(14, 13));
+});
+
+test('the start map\'s cursor offers revealed places a walk can start in, never water, cliff or an island', () => {
+  const { g, realm } = cursor_world(10, 10);
+  realm.pass[at(12, 10)] = 0;
+  realm.island[at(13, 10)] = 1;
+  for (const cell of [at(12, 10), at(13, 10), at(14, 10)]) g.rev[cell] = 1;
+  map_cursor_move(g, realm, DIR_RIGHT);
+  assert.equal(g.cursor, at(14, 10));
 });
 
 // The one event a refused step made: EV_REFUSED with its reason and the direction, and no other.
