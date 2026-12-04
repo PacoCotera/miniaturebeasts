@@ -1,17 +1,20 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, MSG_NEW_WORLD } from './data/codes.mjs';
-import { PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD } from './data/end.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST, MSG_NEW_WORLD } from './data/codes.mjs';
+import {
+  PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, ROW_WAIT,
+} from './data/end.mjs';
 import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_screen } from './rules/her-screen.mjs';
+import { keep_wait_row } from './rules/keep.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { riding_open, riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm } from './ui/menu.mjs';
+import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
 import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
 import { map_open, map_key } from './ui/map.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
@@ -31,14 +34,38 @@ export const PRESS_NEW_WORLD = 1;
 // from it the message says where the start lies and the menu stays open. New world takes two ✓: the first says what changes.
 function menu_press(game, held, action) {
   if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return PRESS_DONE; }
+  if (action === ACT_REST) { menu_waited(game, held, action); return PRESS_DONE; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
-  menu_arm(new_world_after(menu_armed(), action === ACT_CONFIRM ? 1 : 0, row === ROW_WORLD ? 1 : 0));
-  if (menu_armed() === 0 && game.msg_kind === MSG_NEW_WORLD) game_msg_clear(game);
+  world_arm_after(game, row, action);
   if (row === ROW_WORLD) return world_press(game);
-  if (row === ROW_END) menu_end(game);
+  if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
   else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); }
   return PRESS_DONE;
 }
+
+// New world is armed by ✓ on its row and disarmed by any other key; the message that said what it changes goes with the arm.
+function world_arm_after(game, row, action) {
+  menu_arm(new_world_after(menu_armed(), action === ACT_CONFIRM ? 1 : 0, row === ROW_WORLD ? 1 : 0));
+  if (menu_armed() === 0 && game.msg_kind === MSG_NEW_WORLD) game_msg_clear(game);
+}
+
+// The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
+function menu_up(game, sealed) {
+  menu_open(game, sealed, her_screen(game), keep_wait_row(game));
+}
+
+// A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
+// rest runs to moves on with the light).
+function menu_waited(game, held, action) {
+  expedition_press(game, held, action);
+  menu_wait_set(keep_wait_row(game));
+}
+
+// What each row that settles for itself whether the menu shuts does, by the row's code: End expedition (it shuts the menu unless it is
+// away from the start) and Wait (the menu stays, so ✓ waits again).
+const ROW_ACTS = [];
+ROW_ACTS[ROW_END] = (game) => menu_end(game);
+ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 
 // What each row that opens another screen does once the menu is shut, by the row's code.
 const ROW_OPENS = [];
@@ -96,7 +123,7 @@ function end_case_press(game, held, action) {
     cargo_close();
   } else if (action === ACT_BACK || action === ACT_CASE) {
     cargo_close();
-    menu_open(game, 0, her_screen(game));
+    menu_up(game, 0);
   } else case_pad(game, action);
 }
 
@@ -123,7 +150,7 @@ function field_press(game, held, action) {
     if (action === ACT_BACK) night_her_cancel(game);
   }
   else if (action === ACT_CASE) cargo_open();
-  else if (action === ACT_BACK) menu_open(game, sealed ? 1 : 0, her_screen(game));
+  else if (action === ACT_BACK) menu_up(game, sealed ? 1 : 0);
   else if (!sealed) expedition_press(game, held, action);
   else if (action === ACT_CONFIRM) expedition_next(game, held);
 }

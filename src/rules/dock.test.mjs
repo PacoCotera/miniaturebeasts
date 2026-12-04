@@ -13,7 +13,7 @@ import { bay_seal } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id, hold_set_mat } from '../state/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
-import { ACT_UP, ACT_CALL, ACT_CONFIRM, ACT_CASE, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED, MSG_NONE } from '../data/codes.mjs';
+import { ACT_UP, ACT_CALL, ACT_CONFIRM, ACT_WAIT, ACT_CASE, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED, MSG_NONE } from '../data/codes.mjs';
 import { REQ_ADD, REQ_HOME, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN, TRIP_MAX, NAME_MAX, DOCK_SAY_FIRST, DOCK_SAY_AGAIN, DOCK_SAY_START, TIER_SHIELD } from '../data/dock.mjs';
 import { IDK_SLAB, HOW_SLAB, MAT_E } from '../data/hold.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -100,6 +100,8 @@ test('docked in the middle of an expedition the field is frozen: a field press s
   assert.equal(g.presses, 0);
   assert.deepEqual([g.msg_kind, g.msg_a], [MSG_DOCKED, DOCK_SAY_FIRST]);
   press_action(g, null, ACT_CALL);
+  press_action(g, null, ACT_WAIT);
+  assert.equal(g.presses, 0, "the menu's Wait row is refused as the field is");
   assert.deepEqual([g.msg_kind, g.msg_a, g.presses], [MSG_DOCKED, DOCK_SAY_AGAIN, 0]);
   assert.equal(dock_lift(g), 1);
   assert.deepEqual(events(g), [[EV_LIFTED, 0, 0]]);

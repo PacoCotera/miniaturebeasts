@@ -9,7 +9,8 @@
 // stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_AFTERNOON, PART_FROM, COST_TAKE } from '../data/day.mjs';
-import { MAP_W } from '../data/expedition.mjs';
+import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
+import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
@@ -114,6 +115,12 @@ function keep_waits(game, lv, places, i, offered) {
 export function keep_rest_left(game) {
   const part = day_part(game.spent);
   return end_can_send(game) === 1 && part <= PART_AFTERNOON ? PART_FROM[part + 1] - game.spent : 0;
+}
+
+// What the menu's Wait row is (MENU_WAIT_*): in a place only, the plain row, or at camp by day the part of day the rest runs to.
+export function keep_wait_row(game) {
+  if (game.phase !== PHASE_PLACE) return MENU_WAIT_NONE;
+  return keep_rest_left(game) > 0 ? day_part(game.spent) + 1 : MENU_WAIT_PLAIN;
 }
 
 // One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the

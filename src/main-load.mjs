@@ -29,7 +29,7 @@ import {
   PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from './data/pack-file.mjs';
 import {
-  PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD,
+  PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD, PROBE_ICON_WAIT,
 } from './data/probe.mjs';
 import { POD_SHELL_COUNT } from './data/hold.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
@@ -257,6 +257,7 @@ LOAD_TABLE[LOAD_PART_PROBE_ART] = {   // the menus' icons join the hold's art, w
     scene.hold_art.icon_next = made.icon[PROBE_ICON_NEXT];
     scene.hold_art.icon_riding = made.icon[PROBE_ICON_RIDING];
     scene.hold_art.icon_world = made.icon[PROBE_ICON_WORLD];
+    scene.hold_art.icon_wait = made.icon[PROBE_ICON_WAIT];
   },
 };
 

@@ -9,7 +9,7 @@ import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { CR_MAX, ST_IDLE } from '../data/creatures.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
 import { DIR_COUNT, DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { game_here, game_note_add } from '../state/game.mjs';
+import { game_here, game_note_add, game_count_wait } from '../state/game.mjs';
 import { game_cr_move } from '../state/creature-turn.mjs';
 import { day_spend } from './day.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
@@ -119,6 +119,7 @@ function wait_step(game, lv) {
 // keeps still, or none (she does not walk and her stay does not count: rules/ease.mjs, rules/creatures.mjs). The words: what changed at the
 // lowest priority, or that nothing is moving when this wait made no note at all.
 export function wait_light(game, lv, places, offered = OFFER_NONE) {
+  game_count_wait(game);
   seen_take(game);
   wait_words_before(game);
   const made = game.note_made;

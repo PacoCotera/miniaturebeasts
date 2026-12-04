@@ -3,7 +3,8 @@
 import { PIECE_COUNT } from './probe-tiles.mjs';
 
 // The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after
-// it), then the menus' six icons: the field menu's probe, her page, the map, and the sealed screen's next, riding and world rows.
+// it), then the menus' seven icons: the field menu's probe, her page, the map and Wait, and the sealed screen's next, riding and world
+// rows.
 export const PROBE_ENTRY_ICON = 2 * PIECE_COUNT;
 export const PROBE_ICON_PROBE = 0;
 export const PROBE_ICON_HER = 1;
@@ -11,7 +12,8 @@ export const PROBE_ICON_MAP = 2;
 export const PROBE_ICON_NEXT = 3;
 export const PROBE_ICON_RIDING = 4;
 export const PROBE_ICON_WORLD = 5;
-export const PROBE_ICONS = 6;
+export const PROBE_ICON_WAIT = 6;
+export const PROBE_ICONS = 7;
 export const PROBE_ICON_SIZE = 28;
 // The paw on a row of "where she keeps" follows the icons: the page's 9 x 9 paw sign at 2x (bark colour).
 export const PROBE_ENTRY_PAW = PROBE_ENTRY_ICON + PROBE_ICONS;

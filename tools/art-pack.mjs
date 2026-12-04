@@ -19,7 +19,7 @@ import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).pathname;
 const PACKS = BAKED + 'pack/';
-const ICON_NAMES = ['probe', 'her', 'map', 'next', 'riding', 'world'];   // the order of data/probe.mjs PROBE_ENTRY_ICON
+const ICON_NAMES = ['probe', 'her', 'map', 'next', 'riding', 'world', 'wait'];   // the order of data/probe.mjs PROBE_ENTRY_ICON
 const OPAQUE = 0xff000000;
 
 function json(name) {

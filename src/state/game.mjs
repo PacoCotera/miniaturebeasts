@@ -122,6 +122,8 @@ function expedition_new() {
     // The action count the place last turned at (rules/act-turn.mjs): a press turns the place for an act that moved the count and has
     // not turned it yet. Run-time like the notes, not saved.
     turn_acts: 0,              // writer: game_turn_mark, game_turn_clear
+    // The Waits made, run-time and not saved: the page watches it move to ripple the view (ui/wipe.mjs; the reference's FX.waitAt).
+    waits: 0,                  // writer: game_count_wait
   };
 }
 
@@ -147,6 +149,11 @@ export function game_place(game, slot) {
 // A moment of the walk: a Loika fed from the hand (the reference's ex.moments).
 export function game_count_moment(game) {
   game.moments += 1;
+}
+
+// A Wait is made (rules/wait.mjs wait_light).
+export function game_count_wait(game) {
+  game.waits += 1;
 }
 
 export function game_act(game) {

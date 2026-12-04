@@ -41,6 +41,6 @@ function paw_icon() {
 
 // The Map row's icon is not the reference's: it is the pixel desk's signed picture (icon-map-28.json, sha bdbb4a4755ff), already in the file, and the bake keeps it.
 const kept = JSON.parse(readFileSync(out, 'utf8'));
-const icons = { probe: menu_icon('probe'), her: menu_icon('her'), map: kept.icons.map, next: menu_icon('next'), riding: menu_icon('riding'), world: menu_icon('world'), paw: paw_icon() };
+const icons = { probe: menu_icon('probe'), her: menu_icon('her'), map: kept.icons.map, next: menu_icon('next'), riding: menu_icon('riding'), world: menu_icon('world'), wait: menu_icon('wait'), paw: paw_icon() };
 writeFileSync(out, '{\n"format":1,\n"reference":"f901589",\n"about":' + JSON.stringify(kept.about) + ',\n"icons":' + JSON.stringify(icons) + '\n}\n');
 console.log(JSON.stringify({ out, probe_px: icons.probe.pixels.filter((v) => v).length, her_px: icons.her.pixels.filter((v) => v).length }));

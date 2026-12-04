@@ -1,7 +1,8 @@
 // The dock's part of the one game record (state/game.mjs holds it as g.dock) and the two records the dock exchanges with the Station: dock_out, what the Companion says at a dock, and dock_in, what the Station says back
 // (the design: step 9 of the plan, sections 2.1 and 2.2). A note beside a field names the setters here that the rules call; the save's load (restore-dock.mjs load_*) and the old-save converter (convert/) assign the fields too, and nothing else does. Plain numbers in fixed arrays, so each record is a C struct.
 // Readers, outside this file: seated, said and carry_seen are read by rules/dock.mjs (seated also by main-dock.mjs, main-page.mjs,
-// rules/expedition.mjs and ui/end.mjs); exp_shield and exp_smax by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and rules/probe.mjs;
+// rules/expedition.mjs, ui/menu.mjs and ui/end.mjs); exp_shield and exp_smax by main-fx.mjs, rules/dark.mjs, rules/strike.mjs and
+// rules/probe.mjs;
 // tier, shield, probe_seen, known and known_n by rules/dock.mjs and rules/probe.mjs (tier also rules/expedition.mjs, known also
 // rules/wild-line.mjs); mibi_n by main-keys.mjs, ui/menu.mjs and rules/first-walk.mjs; ret_seen, pend_n and pend_cell by
 // rules/first-walk.mjs, rules/idle-beat.mjs and rules/dock-return.mjs. The mibi_*, carried, lead, refused_* and trip_* lists are read

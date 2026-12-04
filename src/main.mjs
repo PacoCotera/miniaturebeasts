@@ -68,7 +68,9 @@ import {
   load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_sync, page_dock } from './main-page.mjs';
-import { loaded_new, scene_new, play_new, band_fill } from './main-scene.mjs';
+import { loaded_new, scene_new, play_new, band_fill, pawn_right, pawn_foot } from './main-scene.mjs';
+import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
+import { wipe_frame } from './ui/wipe.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING } from './main-screen.mjs';
 import { sheets_show } from './main-sheets.mjs';
 
@@ -116,20 +118,6 @@ function place_redraw() {
   } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
 }
 
-// Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
-// him).
-function pawn_right() {
-  if (play.game.phase !== PHASE_PLACE) return 0;
-  return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
-}
-
-// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a
-// place.
-function pawn_foot() {
-  if (play.game.phase !== PHASE_PLACE) return -1;
-  return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;
-}
-
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
 function peek_redraw() {
   peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
@@ -146,7 +134,7 @@ function world_redraw() {
     band_fill(loaded, play.game);
     map_draw(view.pixels, loaded, play.game, map_ask(fx_map_bump(platform_now())));
   } else place_redraw();
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
   if (over === SCREEN_MAP) {
     map_line_show();
     map_card_show(loaded, play.game);
@@ -169,6 +157,7 @@ function view_redraw() {
     cam: world !== 0 ? play.cams[play.game.slot] : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
   };
   fx_screen(play.game, look, world, status);
+  wipe_paint(look.now);
   if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
 }
 
@@ -187,7 +176,7 @@ function view_paint() {
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
-  if (menu) menu_show(pawn_right(), scene.hold_art); else menu_hide();
+  if (menu) menu_show(pawn_right(play), scene.hold_art); else menu_hide();
   screen_view_changed();
 }
 
@@ -228,7 +217,9 @@ function on_key(key) {
 function press_run(action) {
   const { spent, days } = play.game;
   fx_before_press(play.game, far);
+  wipe_before(play.game);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
+  wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
@@ -433,6 +424,7 @@ async function game_start() {
   const faces = face_images(lvgl, loaded);   // the part-of-day pictures, the Log's sketch
   cargo_build(hud, faces.one);
   menu_build(cover);
+  wipe_build(cover);
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
@@ -465,6 +457,25 @@ async function boot_after_files() {
   else await game_start();
 }
 
+// One frame of the game on screen: the rest at camp's next slice, what moves on the clock (the tally, the effects, the sweeps of the wipe
+// and of Wait's ripple, the edge peek, the bottom line's blink, the place's name in the message line), and the picture drawn again when
+// one did.
+function game_frame(now) {
+  const motion = 1 - platform_reduced_motion();
+  if (play.game.rest.on === 1) press_run(ACT_REST);
+  fx_tally(play.game, now, motion, cargo_is_end());
+  const tally = cargo_is_end() === 1 && end_tally_running(now) === 1;
+  const swept = wipe_frame(now);
+  const moved = tally ? 0 : fx_frame(play.game, now, motion, fx_world());
+  if (tally || moved === 1 || swept === 1) view_redraw();
+  pan_frame(now);
+  cond_line_blink(now, motion);
+  if (name_timer_tick(name_timer, play.game.msg_kind, now) === 1) {
+    game_msg_clear(play.game);
+    view_redraw();
+  }
+}
+
 async function boot() {
   lvgl = await platform_load();
   view = platform_view(lvgl, VIEW_W, VIEW_H);
@@ -476,18 +487,7 @@ async function boot() {
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
     boot_frame(now);
-    if (play.ready) {
-      if (play.game.rest.on === 1) press_run(ACT_REST);
-      fx_tally(play.game, now, 1 - platform_reduced_motion(), cargo_is_end());
-      if (cargo_is_end() === 1 && end_tally_running(now) === 1) view_redraw();
-      else if (fx_frame(play.game, now, 1 - platform_reduced_motion(), fx_world()) === 1) view_redraw();
-      pan_frame(now);
-      cond_line_blink(now, 1 - platform_reduced_motion());
-      if (name_timer_tick(name_timer, play.game.msg_kind, now) === 1) {
-        game_msg_clear(play.game);
-        view_redraw();
-      }
-    } else boot_progress(load_prog);
+    if (play.ready) game_frame(now); else boot_progress(load_prog);
     frame(now);
   });
   boot_build_set(await build_read());

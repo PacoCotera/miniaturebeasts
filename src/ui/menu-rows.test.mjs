@@ -5,16 +5,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { menu_open, menu_key } from './menu.mjs';
 
 // The rows the menu opens with, top to bottom, read through the pad: ✓ on a row answers its code, down moves to the next.
-function rows_of(phase, her = -1) {
+function rows_of(phase, her = -1, wait = MENU_WAIT_NONE) {
   const game = game_new();
   game_set_phase(game, phase);
-  menu_open(game, 0, her);
+  menu_open(game, 0, her, wait);
   const rows = [];
   for (let i = 0; i < 8; i++) {
     const row = menu_key(0, true);
@@ -35,6 +35,11 @@ test('on the reach view: End expedition keeps its place, the Map follows it, the
 
 test('on the start map there is no Map row', () => {
   assert.deepEqual(rows_of(PHASE_START), [ROW_END, ROW_PROBE, ROW_CASE, ROW_LOG]);
+});
+
+test('in a place the Wait row stands right after End expedition, the same whether it is plain or runs to a part of day', () => {
+  assert.deepEqual(rows_of(PHASE_PLACE, -1, MENU_WAIT_PLAIN), [ROW_MAP, ROW_END, ROW_WAIT, ROW_PROBE, ROW_CASE, ROW_LOG]);
+  assert.deepEqual(rows_of(PHASE_PLACE, 0, 2), [ROW_HER, ROW_MAP, ROW_END, ROW_WAIT, ROW_PROBE, ROW_CASE, ROW_LOG]);
 });
 
 test('her page stays the first row where a Loika is in sight, in a place and on the reach view', () => {

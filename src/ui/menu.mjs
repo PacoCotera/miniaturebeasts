@@ -9,11 +9,18 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, MENU_ROWS_MAX } from '../data/end.mjs';
+import {
+  ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, ROW_WAIT, MENU_ROWS_MAX, MENU_WAIT_NONE,
+  MENU_WAIT_PLAIN,
+} from '../data/end.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
-import { WORD_END, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP } from '../data/end-words.mjs';
+import {
+  WORD_END, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP, WORD_WAIT, WORD_WAIT_ONE,
+} from '../data/end-words.mjs';
+import { WORD_WAIT_TO } from '../data/ease-words.mjs';
+import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
@@ -36,7 +43,9 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, arm: 0, n: 0, sel: 0, her: -1, her_no: 0, row: new Uint8Array(MENU_ROWS_MAX), far: new Uint8Array(MENU_ROWS_MAX),
+  open: 0, big: 0, arm: 0, n: 0, sel: 0, her: -1, her_no: 0, wait: MENU_WAIT_NONE,
+  far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
+  row: new Uint8Array(MENU_ROWS_MAX),
 };
 const label = [];             // LINES_MAX labels for each row
 const big_label = [];         // one label for each row of the large box
@@ -56,10 +65,10 @@ export function menu_is_open() {
 }
 
 // Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then in a place the Map, End expedition
-// (dimmed away from the start), on the reach view the Map (it opens the whole land; the start map is the whole land already), the
-// Probe, the Case and the Log. On the sealed screen:
+// (dimmed away from the start), Wait (dimmed while the Companion is docked; wait: MENU_WAIT_*, rules/keep.mjs keep_wait_row), on the reach
+// view the Map (it opens the whole land; the start map is the whole land already), the Probe, the Case and the Log. On the sealed screen:
 // Next expedition, the Probe, the Case, Riding while the Station holds no mibi, the Log and New world.
-export function menu_open(game, sealed, her) {
+export function menu_open(game, sealed, her, wait) {
   st.open = 1;
   st.big = sealed;
   st.arm = 0;
@@ -67,34 +76,42 @@ export function menu_open(game, sealed, her) {
   st.n = 0;
   st.her = her;
   st.her_no = her >= 0 ? game.night.name_no[her] : 0;
+  st.wait = wait;
   if (sealed) { sealed_rows(game); return; }
-  if (her >= 0) row_add(ROW_HER, 0);
-  if (game.phase === PHASE_PLACE) row_add(ROW_MAP, 0);
-  row_add(ROW_END, end_can_send(game) ? 0 : 1);
-  if (game.phase === PHASE_MAP) row_add(ROW_MAP, 0);
-  row_add(ROW_PROBE, 0);
-  row_add(ROW_CASE, 0);
-  row_add(ROW_LOG, 0);
+  st.far_end = end_can_send(game) ? 0 : 1;
+  st.far_wait = game.dock.seated !== 0 ? 1 : 0;
+  if (her >= 0) row_add(ROW_HER);
+  if (game.phase === PHASE_PLACE) row_add(ROW_MAP);
+  row_add(ROW_END);
+  if (wait !== MENU_WAIT_NONE) row_add(ROW_WAIT);
+  if (game.phase === PHASE_MAP) row_add(ROW_MAP);
+  row_add(ROW_PROBE);
+  row_add(ROW_CASE);
+  row_add(ROW_LOG);
 }
 
 function sealed_rows(game) {
-  row_add(ROW_NEXT, 0);
-  row_add(ROW_PROBE, 0);
-  row_add(ROW_CASE, 0);
-  if (game.dock.mibi_n === 0) row_add(ROW_RIDING, 0);
-  row_add(ROW_LOG, 0);
-  row_add(ROW_WORLD, 0);
+  row_add(ROW_NEXT);
+  row_add(ROW_PROBE);
+  row_add(ROW_CASE);
+  if (game.dock.mibi_n === 0) row_add(ROW_RIDING);
+  row_add(ROW_LOG);
+  row_add(ROW_WORLD);
 }
 
-function row_add(row, far) {
+function row_add(row) {
   st.row[st.n] = row;
-  st.far[st.n] = far;
   st.n += 1;
 }
 
 // The menu is up again as it was left (the Probe was opened from it and closed): the same rows, the same one chosen.
 export function menu_back() {
   st.open = 1;
+}
+
+// The Wait row's words after a wait: the light moved on (MENU_WAIT_*).
+export function menu_wait_set(wait) {
+  st.wait = wait;
 }
 
 // The Loika whose page the first row opens.
@@ -123,9 +140,10 @@ export function menu_arm(armed) {
   st.arm = armed;
 }
 
+// 1 when the row is dimmed where it does not work: End expedition away from where it was set out from, Wait while the Companion is docked.
 export function menu_far(row) {
-  for (let i = 0; i < st.n; i++) if (st.row[i] === row) return st.far[i];
-  return 0;
+  if (row === ROW_END) return st.far_end;
+  return row === ROW_WAIT ? st.far_wait : 0;
 }
 
 function labels_hide() {
@@ -139,31 +157,43 @@ export function menu_hide() {
   screen_cover(0);
 }
 
+// The words of the rows that never change; her page's row carries her name and the Wait row the part of day it runs to.
+const FIXED_WORDS = [];
+FIXED_WORDS[ROW_END] = WORD_END;
+FIXED_WORDS[ROW_NEXT] = WORD_NEXT;
+FIXED_WORDS[ROW_RIDING] = WORD_RIDING_TITLE;
+FIXED_WORDS[ROW_WORLD] = WORD_NEW_WORLD;
+FIXED_WORDS[ROW_MAP] = WORD_MAP_ROW;
+FIXED_WORDS[ROW_LOG] = WORD_LOG_TITLE;
+FIXED_WORDS[ROW_PROBE] = WORD_PROBE;
+FIXED_WORDS[ROW_CASE] = WORD_CASE_TITLE;
+
 function row_words(row) {
-  if (row === ROW_END) return WORD_END;
-  if (row === ROW_NEXT) return WORD_NEXT;
-  if (row === ROW_RIDING) return WORD_RIDING_TITLE;
-  if (row === ROW_WORLD) return WORD_NEW_WORLD;
-  if (row === ROW_MAP) return WORD_MAP_ROW;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
-  if (row === ROW_LOG) return WORD_LOG_TITLE;
-  return row === ROW_PROBE ? WORD_PROBE : WORD_CASE_TITLE;
+  if (row === ROW_WAIT) return st.wait === MENU_WAIT_PLAIN ? WORD_WAIT : WORD_WAIT_TO + WORD_PARTS[st.wait];
+  return FIXED_WORDS[row];
 }
 
-// The picture in a row's icon column.
+// The name, in the store's art record, of the picture in each row's icon column.
+const ICON_OF = [];
+ICON_OF[ROW_MAP] = 'icon_map';
+ICON_OF[ROW_END] = 'icon_send';
+ICON_OF[ROW_HER] = 'icon_her';
+ICON_OF[ROW_LOG] = 'icon_log';
+ICON_OF[ROW_NEXT] = 'icon_next';
+ICON_OF[ROW_RIDING] = 'icon_riding';
+ICON_OF[ROW_WORLD] = 'icon_world';
+ICON_OF[ROW_PROBE] = 'icon_probe';
+ICON_OF[ROW_CASE] = 'icon_cargo';
+ICON_OF[ROW_WAIT] = 'icon_wait';
+
 function row_icon(hart, row) {
-  if (row === ROW_MAP) return hart.icon_map;
-  if (row === ROW_END) return hart.icon_send;
-  if (row === ROW_HER) return hart.icon_her;
-  if (row === ROW_LOG) return hart.icon_log;
-  if (row === ROW_NEXT) return hart.icon_next;
-  if (row === ROW_RIDING) return hart.icon_riding;
-  if (row === ROW_WORLD) return hart.icon_world;
-  return row === ROW_PROBE ? hart.icon_probe : hart.icon_cargo;
+  return hart[ICON_OF[row]];
 }
 
 // What the check button says on the chosen row.
 function row_ok(row) {
+  if (row === ROW_WAIT) return WORD_WAIT_ONE;
   if (row === ROW_END || row === ROW_NEXT) return row_words(row);
   if (row === ROW_WORLD) return st.arm === 1 ? WORD_NEW_WORLD_KEEP : WORD_NEW_WORLD;
   return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + row_words(row);
@@ -181,7 +211,7 @@ function row_put(i, x, room) {
   for (let k = 0; k < lines.length; k++) {
     const obj = label[i * LINES_MAX + k];
     put(obj, lines[k], x, top + k * LINE_STEP);
-    label_colour(obj, st.far[i] ? COL_MIST : COL_INK);
+    label_colour(obj, menu_far(st.row[i]) ? COL_MIST : COL_INK);
   }
 }
 
@@ -219,5 +249,5 @@ export function menu_show(left, hart) {
   screen_cover(1);
   for (let i = 0; i < st.n; i++) row_put(i, x + TEXT_X, width - TEXT_X - TEXT_PAD);
   const on = st.row[st.sel];
-  screen_line_set(row_ok(on), WORD_CLOSE, st.far[st.sel] === 1, []);
+  screen_line_set(row_ok(on), WORD_CLOSE, menu_far(on) === 1, []);
 }

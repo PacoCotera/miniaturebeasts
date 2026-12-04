@@ -8,7 +8,8 @@
 // the Companion has taken); a Probe number, a carry request and a returned pod each by their own number.
 import { PHASE_START, PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import {
-  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED, EV_TIER_UP,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, ACT_WAIT, EV_DOCKED, EV_LIFTED, EV_CRATES_TAKEN, EV_PROBE_MENDED,
+  EV_TIER_UP,
   EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_LEFT, EV_CARRY_REFUSED, MSG_DOCKED,
 } from '../data/codes.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
@@ -40,10 +41,10 @@ export function dock_frozen(game) {
 }
 
 // The presses that would move him, spend or act in the field (the reference's frozenRefuses: arrows, ✓ and Call on the reach view and in a
-// place). The views, the menu and End expedition stay.
+// place, and the menu's Wait row). The views, the menu and End expedition stay.
 function field_action(action) {
   return action === ACT_UP || action === ACT_DOWN || action === ACT_LEFT || action === ACT_RIGHT || action === ACT_CALL ||
-    action === ACT_CONFIRM ?
+    action === ACT_CONFIRM || action === ACT_WAIT ?
     1 :
     0;
 }

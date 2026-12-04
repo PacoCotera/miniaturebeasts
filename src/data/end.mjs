@@ -47,7 +47,12 @@ export const ROW_MAP = 5;   // the map (rewrite-map-1): the first row of a place
 export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-2): Next expedition on top, Riding and New world
 export const ROW_RIDING = 7;
 export const ROW_WORLD = 8;
-export const MENU_ROWS_MAX = 6;   // the most rows one menu shows (the field's and the sealed screen's both have six at most)
+export const ROW_WAIT = 9;   // a place's menu: Wait, after End expedition (rules/keep.mjs keep_menu_wait)
+// What a menu says of its Wait row (rules/keep.mjs keep_wait_row): no row, the plain row, or (0 and up) the part of day a rest at camp
+// runs to.
+export const MENU_WAIT_NONE = -2;
+export const MENU_WAIT_PLAIN = -1;
+export const MENU_ROWS_MAX = 7;   // the most rows one menu shows (a place's menu with her page has seven; the sealed screen's has six)
 
 // The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149;
 // its panel is x 36, y 412, 378 x 88). Pixels of the page's 450 x 600.

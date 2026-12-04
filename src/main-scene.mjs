@@ -8,7 +8,8 @@ import { mapweather_new } from './render/mapweather.mjs';
 import { weather_band_read } from './state/weather.mjs';
 import { weather_band_preview } from './rules/weather.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
-import { PHASE_START } from './data/expedition.mjs';
+import { PHASE_START, PHASE_PLACE } from './data/expedition.mjs';
+import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
 export function loaded_new() {
@@ -29,6 +30,20 @@ export function band_fill(loaded, game) {
   const band = loaded.mapweather.band;
   if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.start_cell[0], band);
   else weather_band_read(game.weather, band);
+}
+
+// Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it on the side away from
+// him).
+export function pawn_right(play) {
+  if (play.game.phase !== PHASE_PLACE) return 0;
+  return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
+}
+
+// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when he is not in a
+// place.
+export function pawn_foot(play) {
+  if (play.game.phase !== PHASE_PLACE) return -1;
+  return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the

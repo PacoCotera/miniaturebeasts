@@ -4,7 +4,9 @@
 // Run: node --test src/rules/keep-rest.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next } from './keep.mjs';
+import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next, keep_wait_row } from './keep.mjs';
+import { day_part } from '../state/night.mjs';
+import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { press_rest_slice } from './press.mjs';
 import {
@@ -15,7 +17,7 @@ import { sites_new } from '../state/sites.mjs';
 import { strike_ms_set } from '../state/strike.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
+import { MAP_W, PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_MORNING } from '../data/creatures.mjs';
 import { KEEP_MAX, KEEP_TEN, KEEP_PART, KEEP_WARN } from '../data/ease.mjs';
 import { MSG_KEPT } from '../data/codes.mjs';
@@ -102,6 +104,16 @@ test("the menu's Wait at camp by day rests to the next part with no creature hel
     assert.equal(plain.game.spent, from + COST_WAIT, 'one light');
     assert.equal(kinds(plain.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
   }
+});
+
+test("the menu's Wait row: none outside a place, plain away from camp and from dusk, else the part of day the rest runs to", () => {
+  const camp = scene(300);
+  assert.equal(keep_wait_row(camp.game), day_part(300) + 1);
+  assert.equal(keep_wait_row(scene(100, 0).game), MENU_WAIT_PLAIN);
+  assert.equal(keep_wait_row(scene(520).game), MENU_WAIT_PLAIN);
+  const reach = scene(100);
+  game_set_phase(reach.game, PHASE_MAP);
+  assert.equal(keep_wait_row(reach.game), MENU_WAIT_NONE);
 });
 
 test('a rest of ten light or less is one slice and is over in the press', () => {
