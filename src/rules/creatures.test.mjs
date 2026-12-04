@@ -228,22 +228,29 @@ test('a place an old save lists holds exactly its list: none made, none left out
   assert.equal(game_here(g).cr_made, 1);
 });
 
-test('a place an old save lists takes up the haunts the save gave her (the tiles of her four), not the ones drawn for the night the save is at; a haunt with no site at its tile is none', () => {
+test('a place an old save lists takes up the haunts the save gave her (the tiles of her four) when they hold, not the ones drawn for the night the save is at; ones that do not hold (a tile with no site) are drawn again (keepHaunts)', () => {
   const lv = place_world();
   const g = game_new();
   game_set_cell(g, 29, 29);
   const i = game_cr_token(g, 29, cr_spec({ id: 8, x: 19, y: 24 }));
   const j = game_cr_token(g, 29, cr_spec({ id: 9, x: 3, y: 5 }));
+  const k = game_cr_token(g, 29, cr_spec({ id: 10, x: 3, y: 5 }));
   const tiles = [24 * TILE_KEY + 19, 20 * TILE_KEY + 1, 12 * TILE_KEY + 11, 2 * TILE_KEY + 16];   // Heron's own four (19,24) (1,20) (11,12) (16,2)
   for (let s = 0; s < SLOT_N; s++) game_cr_token_hs(g, 29, i, s, tiles[s]);
-  game_cr_token_hs(g, 29, j, SLOT_BED, 5 * TILE_KEY + 3);   // the second has only her bed; (0, 0) is no site
-  game_cr_token_hs(g, 29, j, SLOT_WATER, 0);
+  game_cr_token_hs(g, 29, j, SLOT_BED, 5 * TILE_KEY + 3);   // the second has only her bed: a haunt the save has none for is none
+  game_cr_token_hs(g, 29, k, SLOT_BED, 5 * TILE_KEY + 3);   // the third's water is (0, 0), no site: hers do not hold
+  game_cr_token_hs(g, 29, k, SLOT_WATER, 0);
   spawn_arrive(g, lv);
   const p = game_here(g);
   const at = (c, s) => (p.cr_hs[c * SLOT_N + s] < 0 ? -1 : lv.cw.sites.y[p.cr_hs[c * SLOT_N + s]] * TILE_KEY + lv.cw.sites.x[p.cr_hs[c * SLOT_N + s]]);
   assert.deepEqual([0, 1, 2, 3].map((s) => at(0, s)), tiles);
   assert.deepEqual([0, 1, 2, 3].map((s) => at(1, s)), [-1, -1, -1, 5 * TILE_KEY + 3]);
-  assert.ok(Array.from(p.cr_hs.slice(0, 2 * SLOT_N)).every((v) => v >= NO_SITE), 'the saved tiles are made sites');
+  const drawn = doings_new();
+  haunts_doings(lv.cw.seed, 10, drawn);
+  const hs = new Int16Array(SLOT_N);
+  assert.ok(haunts_on(drawn, lv.cw.sites, g.days, hs), 'the place offers her haunts');
+  assert.deepEqual([0, 1, 2, 3].map((s) => at(2, s)), Array.from(hs).map((site) => lv.cw.sites.y[site] * TILE_KEY + lv.cw.sites.x[site]));
+  assert.ok(Array.from(p.cr_hs.slice(0, 3 * SLOT_N)).every((v) => v >= NO_SITE), 'the saved tiles are made sites');
 });
 
 // A made-up open place for presses, with one Loika (id 8, wary 50, drive 60) at (5, 5), the explorer at (px, 5) walking, the clock at
