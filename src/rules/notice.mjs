@@ -3,16 +3,16 @@
 // index.html f901589 :3671-3696 and :3713-3734, noticeRange and creepRange in walk-data.mjs). A strike near it and his Call startle it at
 // once. A kind that keeps a routine does not notice by its range: it hears by the carry table (rules/ease.mjs), and its events set the same
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
-// Not here, later: the settling creature's Call (its calm count), the loud act's ring, the partner's calm. The weather's shelter is
+// Not here, later: the loud act's ring, the partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS, BOLD_NOTICE,
-  NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, TILE_KEY,
+  NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
@@ -70,21 +70,27 @@ function struck_near(place, i, world) {
   return dist <= STRIKE_STARTLE ? 1 : 0;
 }
 
-// A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running; a Call has a curious
-// creature come and any other show "!" and then hide or flee.
+// His Call reaches creature i: one that has settled for SETTLE_STAYS_AT quiet actions or more is startled out of it and shows "!" (it
+// does not hide for it); a curious creature comes, any other shows "!" and then hides or flees.
+function called(game, i) {
+  const place = game_here(game);
+  if (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= SETTLE_STAYS_AT) {
+    game_cr_calm(game, i, 0);
+    game_cr_state(game, i, ST_ALERT, ALERT_T);
+  } else if (place.cr_bold[i] > BOLD_CURIOUS) {
+    game_cr_state(game, i, ST_APPROACH, APPROACH_T);
+  } else {
+    game_cr_state(game, i, ST_ALERT, ALERT_T);
+    game_cr_goes(game, i, 1);
+  }
+}
+
+// A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running.
 function startle(game, i, world) {
   const place = game_here(game);
   if (place.cr_st[i] === ST_EAT) return;
-  if (struck_near(place, i, world) === 1) {
-    flight_start(game, i);
-  } else if (world.reach > 0 && cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= world.reach) {
-    if (place.cr_bold[i] > BOLD_CURIOUS) {
-      game_cr_state(game, i, ST_APPROACH, APPROACH_T);
-    } else {
-      game_cr_state(game, i, ST_ALERT, ALERT_T);
-      game_cr_goes(game, i, 1);
-    }
-  }
+  if (struck_near(place, i, world) === 1) flight_start(game, i);
+  else if (world.reach > 0 && cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= world.reach) called(game, i);
 }
 
 // An alert creature startled again: a curious one that eats comes for the fruit in his hand, any other hides or flees at once.

@@ -13,6 +13,7 @@ import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_carry, ease_ear_new } from './ease.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { settle_begun } from './settle.mjs';
 
 // What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
 // (a tile it may not step into) and 1 while he walks.
@@ -32,11 +33,12 @@ function in_sight(game, x, y) {
   return limit === 0 || squared(x, y, game.x, game.y) <= limit ? 1 : 0;
 }
 
-// May creature i take the small step at all: it is idle and did not move in this action, no visitor is drawn to it, he did not wait, it is
-// in his view and in his sight.
+// May creature i take the small step at all: it is idle and did not move in this action, no visitor is drawn to it, it is not settling,
+// he did not wait, it is in his view and in his sight.
 function may_stir(game, i, from, world) {
   const place = game_here(game);
   if (world.waiting === 1 || place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || place.cr_visit_id[i] !== NO_VISITOR) return 0;
+  if (settle_begun(game, i) === 1) return 0;
   if (place.cr_y[i] * TILE_KEY + place.cr_x[i] !== from) return 0;
   if (Math.abs(place.cr_x[i] - game.x) > WINDOW_X || Math.abs(place.cr_y[i] - game.y) > WINDOW_Y) return 0;
   return in_sight(game, place.cr_x[i], place.cr_y[i]);

@@ -134,13 +134,15 @@ export const ST_FULL = 11;
 export const ST_HUDDLE = 12;
 export const ST_SHAKE = 13;
 export const ST_CURL = 14;
+export const ST_GLOW = 15;
 // The reference's word of each state, by code.
 export const ST_WORDS = [
   'idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full', 'huddle', 'shake', 'curl',
+  'glow',
 ];
-// 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING). The
-// states of kinds not built yet (glow) join this table when their kind is.
-export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+// 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING: shake,
+// glow, full, curl and hab).
+export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
 export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call
@@ -165,6 +167,16 @@ export const EAT_T = 2;               // actions it stands eating
 // that has eaten or settled sheds all the same, as the first draw that fails it: ceil(0.5 * 2^32).
 export const CURL_SHED_AT = 3;        // a curled creature may shed once it has curled up this many actions in the rain
 export const CURL_DONE = -99;         // its curl count once it has shed for it: it counts no more
+// A settling creature (the reference's creatureTick, idle branch): each quiet action he stands SETTLE_NEAR tiles off and is not walking
+// counts one; it stays put from SETTLE_STAYS_AT counts, glows from SETTLE_GLOW_AT. A Tepor within WARM_STONE_REACH tiles of a warm stone
+// settles by it in WARM_GLOW_AT quiet actions in a row; his walking within WARM_WALK_NEAR tiles breaks them.
+export const SETTLE_NEAR = 3;
+export const SETTLE_STAYS_AT = 2;
+export const SETTLE_GLOW_AT = 8;
+export const WARM_STONE_REACH = 1;
+export const WARM_WALK_NEAR = 3;
+export const WARM_GLOW_AT = 3;
+export const MOMENT_DATA = 1;         // the Data a settle pays while the hold has room
 export const MOMENT_ACT_EAT = 1;
 export const MOMENT_ACT_SETTLE = 2;
 export const SHED_MAX = 1;

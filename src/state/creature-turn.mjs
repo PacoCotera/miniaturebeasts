@@ -79,7 +79,25 @@ export function game_cr_storm_shed(game, sp) {
   game_here(game).cr_storm |= 1 << sp;
 }
 
-// A set-out starts the places' rain sheds over.
+// The quiet actions it has settled for (the reference's `calm`).
+export function game_cr_calm(game, i, calm) {
+  game_here(game).cr_calm[i] = calm;
+}
+
+// The quiet actions it has stood by a warm stone (the reference's `warm`).
+export function game_cr_warm(game, i, warm) {
+  game_here(game).cr_warm[i] = warm;
+}
+
+// A creature of kind `sp` has had its settle moment (calm or warm) here: no other of its kind has until the next set-out.
+export function game_cr_taken(game, sp) {
+  game_here(game).cr_taken |= 1 << sp;
+}
+
+// A set-out starts the places' rain sheds and settle moments over.
 export function game_cr_storms_clear(game) {
-  for (let cell = 0; cell < game.place.length; cell++) game.place[cell].cr_storm = 0;
+  for (let cell = 0; cell < game.place.length; cell++) {
+    game.place[cell].cr_storm = 0;
+    game.place[cell].cr_taken = 0;
+  }
 }

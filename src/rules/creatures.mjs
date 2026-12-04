@@ -6,8 +6,9 @@
 // sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
 // before her habit. The notice, the alert, the flight and the approach are rules/notice.mjs and rules/flight.mjs; the small idle step is
 // rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. A creature that eats comes for fruit on the ground
-// (rules/seek.mjs), a full one sheds (rules/moment.mjs) and the rain sends one to cover (rules/shelter.mjs). Not here, later steps': the
-// dive, the settle and the other moments, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
+// (rules/seek.mjs), a full one sheds (rules/moment.mjs), a quiet one settles and glows (rules/settle.mjs) and the rain sends one to cover
+// (rules/shelter.mjs). Not here, later steps': the dive, the other moments, her calm and shake habits, her bolt's walk, and the night's
+// turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
@@ -27,6 +28,7 @@ import { stir_step } from './stir.mjs';
 import { seek_start } from './seek.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
+import { settle_tick, settle_stays } from './settle.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
@@ -216,21 +218,27 @@ function creature_released(game, i, rt) {
   }
 }
 
+// The action of a creature nothing else has taken (the last branch of the reference's creatureTick): an idle one settles or goes for fruit
+// and, when it does neither and is not settling, goes about its own: a routine kind by its haunts, any other by the idle step.
+function creature_idle(game, level, i, rt, step) {
+  if (game_here(game).cr_st[i] === ST_IDLE && (settle_tick(game, level, i, WORLD) === 1 || seek_start(game, level, i, WORLD) === 1)) return;
+  if (settle_stays(game, i) === 1) return;
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(game, level, i, rt, step);
+  else creature_wander(game, level, i);
+}
+
 // One action of one creature (the reference's creatureTick, in its order): a creature that keeps a routine hears his action and its habit
 // may take hers; then the strike, his Call and his step meet it (rules/notice.mjs), and the state it is in may take the action; else it
-// goes about its own: a routine kind by its haunts, any other by the idle step. A hiding creature does none of it.
+// goes about its own (creature_idle). A hiding creature does none of it.
 function creature_act(game, level, i, rt, step) {
-  const routine = (SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0;
-  if (routine) {
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, i, rt, step.turned, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
     creature_released(game, i, rt);
   }
   if (game_here(game).cr_hide[i] !== 0 || moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;
-  if (game_here(game).cr_st[i] === ST_IDLE && seek_start(game, level, i, WORLD) === 1) return;
-  if (routine) creature_routine(game, level, i, rt, step);
-  else creature_wander(game, level, i);
+  creature_idle(game, level, i, rt, step);
 }
 
 // The creature's turn, and then, for a kind that keeps no routine, the small step it may take if it did not move.
