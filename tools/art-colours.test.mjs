@@ -1,7 +1,7 @@
 // The colours of tools/art-colours.mjs on a made palette: node --test tools/art-colours.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { palette_of, picture_numbers, picture_colours } from './art-colours.mjs';
+import { palette_of, picture_numbers, picture_colours, picture_scaled } from './art-colours.mjs';
 
 // Number 0 is nothing, 1 black-ish red, 2 green, 3 white; the rest of the 256 are empty (colour 0).
 const PALETTE = palette_of([0, 0xc80000, 0x00c800, 0xffffff, ...new Array(252).fill(0)]);
@@ -50,8 +50,20 @@ test('own: each colour is its place in the order the colours first show, and the
   assert.deepEqual(picture_colours(two), [0xff0000ff, 0xff010203]);
 });
 
-test('own: a picture with a pixel that is not opaque is refused', () => {
-  assert.throws(() => picture_numbers('own', picture([0, 0, 0, 254])), /is opaque: pixel 0 has alpha 254/);
+test('own: a clear pixel is the colour 0 whatever its red, green and blue, and a half clear pixel keeps its alpha', () => {
+  const three = picture([9, 9, 9, 0], [0, 0, 255, 128], [1, 2, 3, 0]);
+  assert.deepEqual(picture_numbers('own', three), [0, 1, 0]);
+  assert.deepEqual(picture_colours(three), [0, 0x800000ff]);
+});
+
+test('scaled: 2 doubles each pixel to the nearest one and nothing else; 1 is the picture; 3 is refused', () => {
+  const two = { width: 2, height: 1, data: Uint8ClampedArray.from([1, 2, 3, 255, 4, 5, 6, 0]) };
+  const doubled = picture_scaled(two, 2);
+  assert.deepEqual([doubled.width, doubled.height], [4, 2]);
+  const row = [1, 2, 3, 255, 1, 2, 3, 255, 4, 5, 6, 0, 4, 5, 6, 0];
+  assert.deepEqual([...doubled.data], [...row, ...row]);
+  assert.equal(picture_scaled(two, 1), two);
+  assert.throws(() => picture_scaled(two, 3), /scale 3 is not built/);
 });
 
 test('a colours word that is not built is refused and the built ones are named', () => {

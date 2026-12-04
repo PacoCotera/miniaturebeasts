@@ -8,7 +8,7 @@ For whoever adds an entry to a pack or changes a picture. This is the how-to; th
 assets/
   origins.json              the repositories the sources came from, each with its pinned commit
   <pack>/manifest.json      one a pack: { "format": 1, "pack": "<name>", "sources": [...], "entries": [...] }
-  <pack>/<name>.png         the source pictures, named by the grammar below (115 pictures today: the 77 the bakers read from the old game, the 16 map marks, the 18 pieces of the bars cut from a still of the reference's page, the 4 wind marks laid on the bar's ink; and the table source `assets/pieces/shadow-blend.json`)
+  <pack>/<name>.png         the source pictures, named by the grammar below (118 pictures today: the 77 the bakers read from the old game, the 16 map marks, the 18 pieces of the bars cut from a still of the reference's page, the 4 wind marks laid on the bar's ink, the 3 menu icons the reference's code draws; and the table source `assets/pieces/shadow-blend.json`)
 baked/pack/<pack>.pack      the built art
 ```
 
@@ -28,7 +28,7 @@ One row for every entry of the pack, in the entry's order. In this job's state e
 | `w`, `h`, `dx`, `dy` | A picture's size and where the page lays it, as the directory says. A table has none of the four | 21 |
 | `from` | The source, or sources, it is made from (a source row's `name`). Absent until the entry has a source | 21 (counts the rows without it) |
 | `colours` | How a pixel becomes a palette number: a word of `tools/art-colours.mjs` (`exact`, `nearest`, `own`, `strength`; a pack's job adds the one it needs). A table has one only when it is a picture's own colour list: `own`, with `from` the picture | `tools/art-pack.mjs` follows it |
-| `scale` | 2 where the entry is its source doubled | not read yet (a later job's) |
+| `scale` | 2 where the entry is its source doubled by the nearest pixel (the pods and the day's faces at 2x) | `tools/art-pack.mjs` follows it |
 
 `kind`, `w`, `h`, `dx` and `dy` are never typed: `node tools/check-assets.mjs --rows <pack>` prints them from the directory.
 
@@ -89,11 +89,11 @@ The origin half of row 22 runs where the old game's repository is (`MB_ORIGIN_GA
 
 ## How a pack is made from its manifest
 
-A pack that has moved (today `pieces`, `hud`, `fx` and `look`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
+A pack that has moved (today `pieces`, `hud`, `fx`, `look` and `hold`; every pack's job moves one) is made by `tools/art-pack.mjs` from `assets/<pack>/manifest.json` and the files beside it, and from nothing in `baked/` but the palette:
 
 1. Each **entry row**, in the pack's order, names its source in `from`. `tools/art-source.mjs` finds the source's row in the manifest of the pack the name begins with, reads the file, and compares its sha256 with the row's: bytes that changed throw, with both hashes, and nothing is built from them.
-2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours in the order they first show, and the entry after it is that list) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
-3. The picture is laid at the row's `dx`, `dy`, and its width and height are the source's; a table row takes the table of its own name from its table source.
+2. A picture is decoded to RGBA by `tools/png.mjs`, the one PNG reader of the repository (the old game's `prototypes/ui/png.mjs`, its origin line in the file). The row's `colours` word says how `tools/art-colours.mjs` turns the pixels into numbers: `nearest` (the palette's colour if the pixel is one, else the nearest; under half opaque is the palette's clear), `exact` (the same, and a colour that is not the palette's stops the bake), `own` (the picture's own colours as 0xAARRGGBB in the order they first show, a clear pixel the colour 0, and the entry after it is that list) or `strength` (a shadow's alpha rank). A word that is not built there is refused: a pack's job adds the way it needs to that one file, never a second copy of a way.
+3. The picture is laid at the row's `dx`, `dy`, and its width and height are the source's (twice that where the row's `scale` is 2: the source is doubled before anything else is done to it); a table row takes the table of its own name from its table source.
 4. The palette is read where the tool has it: the walk pack's first 48 colours and the tile set's 208 (`pieces` was baked against that palette, which differs from the walk pack's own table in its last five places).
 
 The proof of a pack's move is `node tools/art-pack.mjs --check` saying `same`: the pack in git does not change by one byte. After it, the pack's number file and its baker are deleted, and the file leaves `art_pack_reads_outside_assets` (row 23). A source is changed by bringing in the new picture and its row, then `node tools/art-pack.mjs`; never by editing a pack.

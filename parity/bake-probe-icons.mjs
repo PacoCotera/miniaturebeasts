@@ -1,5 +1,5 @@
 // Step 11a: the field menu's two icons for its Probe row and its first row (her page), as the reference page's own menuIcon draws them on a canvas that keeps palette numbers; each 28 x 28, the pictures'
-// format of baked/hold-art.json's icons (palette numbers of baked/walk-art.json's palette, 0 where nothing is drawn; the colours are the page's 48 core colours).
+// format of the hold pack's icons (palette numbers of baked/walk-art.json's palette, 0 where nothing is drawn; the colours are the page's 48 core colours).
 // usage: REF_TREE=<tree> node parity/bake-probe-icons.mjs [out.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { makePage } from './ref-plain.mjs';

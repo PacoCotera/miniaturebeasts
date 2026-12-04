@@ -29,7 +29,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file i
 | none: `assets/fx/` (the glint; the three icons are `assets/hud/` pieces) | 1 file | none: `tools/art-pack.mjs` makes the pack from the manifest | `store/fxart.mjs` | the glint, three icons | 4 | 848 | 554 |
 | `weather-art.json` | 202,734 | `parity/bake-weather-art.mjs` | `store/weatherart.mjs` | four pictures, six share maps | 10 | 98,492 | 15,306 |
 | `map-art.json` | 1,119 | `tools/bake-map-art.mjs` | `store/mapart.mjs` | one mark | 1 | 400 | 116 |
-| `hold-art.json` | 32,124 | `parity/bake-hold-art.mjs` | `store/holdart.mjs` | the slab, the pods, the crate, three icons | 18 | 10,728 | 5,664 |
+| none: `assets/hold/` (12 pictures: the slab, six pods, the crate's two, three menu icons) | 12 files | none: `tools/art-pack.mjs` makes the pack from the manifest (the pods again at 2x, `scale` 2) | `store/holdart.mjs` | the slab, the pods at 1x and 2x, the crate, three icons | 18 | 10,728 | 5,664 |
 | none: `assets/pieces/` (27 pictures and `shadow-blend.json`) | 28 files | none: `tools/art-pack.mjs` makes the pack from the manifest | `store/piecesart.mjs` | 23 pictures, four blend tables | 23 | 44,830 | 11,234 |
 | `light.json` | 7,759 | `parity/bake-light.mjs` | `store/light.mjs` | eight tables of 256 | tables | 2,051 | |
 | `veil-cover.bin` | 73,728 | `tools/bake-veil-cover.mjs` | `render/veil.mjs` | bytes, as they are | a table | binary already | |

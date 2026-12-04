@@ -3,13 +3,12 @@
 //   exact    a colour that is not in the palette stops the bake (the map's marks, the effects' glint and icons, the look's three marks)
 //   nearest  a colour in the palette is its number, any other the palette's nearest colour (the stones, the props, the painted marks)
 //   own      the picture's own colours, each a number in the order it first shows; the entry that follows the picture is that colour
-//            list, 4 bytes a colour (the top bar's pieces, the wind marks)
+//            list, 4 bytes a colour as 0xAARRGGBB, a clear pixel the colour 0 (the top bar's pieces, the wind marks, the faces, the cards)
 //   strength not colours: a shadow's pixels are the rank of their alpha, 1 the strongest, 2 the next, 0 clear
 // A palette is the list of 256 colours of baked/walk-art.json as 0xRRGGBB; its `clear` is the number a clear pixel takes: 0 for the
 // stones' palette, whose number 0 is no colour, 256 for the look and the effects, whose number 0 is the void colour of their outlines.
 const CLEAR_BELOW = 128;   // an alpha under this is no pixel: it is the palette's `clear`
 const STRENGTHS = 2;
-const OPAQUE = 0xff000000;
 
 // The palette of a list of 256 colours: each colour's lowest number (a palette that clears at 0 has no colour at number 0).
 export function palette_of(colours, clear = 0) {
@@ -57,13 +56,18 @@ function numbers_exact(picture, palette) {
   });
 }
 
-// The colours of an opaque picture in the order they first show, as 0xRRGGBB.
+// The colour of pixel `i` as 0xAARRGGBB; a clear pixel (alpha 0) is the one colour 0, whatever its red, green and blue.
+function pixel_colour(data, i) {
+  if (data[i * 4 + 3] === 0) return 0;
+  return ((data[i * 4 + 3] << 24) | (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]) >>> 0;
+}
+
+// The colours of a picture as 0xAARRGGBB, each once, in the order they first show.
 function own_colours({ width, height, data }) {
-  const found = [];
+  const found = new Map();
   for (let i = 0; i < width * height; i++) {
-    if (data[i * 4 + 3] !== 255) throw new Error('a picture with its own colours is opaque: pixel ' + i + ' has alpha ' + data[i * 4 + 3]);
-    const rgb = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2];
-    if (!found.includes(rgb)) found.push(rgb);
+    const colour = pixel_colour(data, i);
+    if (!found.has(colour)) found.set(colour, found.size);
   }
   return found;
 }
@@ -71,8 +75,7 @@ function own_colours({ width, height, data }) {
 // `own`: each pixel is the place of its colour in the picture's colour list.
 function numbers_own(picture) {
   const found = own_colours(picture);
-  const { width, height, data } = picture;
-  return Array.from({ length: width * height }, (_, i) => found.indexOf((data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2]));
+  return Array.from({ length: picture.width * picture.height }, (_, i) => found.get(pixel_colour(picture.data, i)));
 }
 
 // `strength`: the rank of each pixel's alpha among the picture's alphas; a shadow has two strengths and the pack's blend tables are two.
@@ -84,6 +87,22 @@ function numbers_strength({ width, height, data }) {
   return Array.from({ length: width * height }, (_, i) => (data[i * 4 + 3] === 0 ? 0 : ranked.indexOf(data[i * 4 + 3]) + 1));
 }
 
+// A picture at `scale` times its size, each pixel the nearest one (the page draws with smoothing off): 1 is the picture itself, 2 the
+// pictures the Case and the Log show at twice the size.
+export function picture_scaled(picture, scale) {
+  if (scale === undefined || scale === 1) return picture;
+  if (scale !== 2) throw new Error('scale ' + scale + ' is not built; the scales are 2');
+  const { width, height, data } = picture;
+  const out = new Uint8ClampedArray(width * height * 16);
+  for (let y = 0; y < height * 2; y++) {
+    for (let x = 0; x < width * 2; x++) {
+      const near = ((y >> 1) * width + (x >> 1)) * 4;
+      out.set(data.subarray(near, near + 4), (y * width * 2 + x) * 4);
+    }
+  }
+  return { width: width * 2, height: height * 2, data: out };
+}
+
 const WAYS = { exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength };
 
 // A decoded picture ({ width, height, data } of tools/png.mjs) as numbers, the way an entry's `colours` word says.
@@ -92,7 +111,7 @@ export function picture_numbers(word, picture, palette) {
   return WAYS[word](picture, palette);
 }
 
-// The colour table that follows a picture of the `own` way: its colours as 0xAARRGGBB, opaque.
+// The colour table that follows a picture of the `own` way: its colours as 0xAARRGGBB, in the order of their numbers.
 export function picture_colours(picture) {
-  return own_colours(picture).map((rgb) => (OPAQUE | rgb) >>> 0);
+  return [...own_colours(picture).keys()];
 }

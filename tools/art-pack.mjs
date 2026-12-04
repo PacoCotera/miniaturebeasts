@@ -16,7 +16,7 @@ import { CARD_NAMES, CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 import { manifest_read, picture_read, table_read } from './art-source.mjs';
-import { palette_of, picture_numbers, picture_colours } from './art-colours.mjs';
+import { palette_of, picture_numbers, picture_colours, picture_scaled } from './art-colours.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const BAKED = ROOT + 'baked/';
@@ -102,32 +102,29 @@ function mapmarks_entries() {
   return MAPPIECE_NAME.map((name) => pic_of(art.pieces[name]));
 }
 
-function hold_entries() {
-  const art = json('hold-art.json');
-  const out = [pic_of(art.slab)];
-  for (const pod of art.pods) out.push(pic_of(pod.one), pic_of(pod.two));
-  out.push(pic_of(art.crates.lid), pic_of(art.crates.icon), pic_of(art.icons.send), pic_of(art.icons.cargo), pic_of(art.icons.log));
-  return out;
-}
-
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
-// the row's dx, dy; a table row of the `own` colours is the colour list of its picture (4 bytes a colour), any other its own table in its
-// table source, found by the row's name.
-function manifest_entries(pack, palette) {
+// the row's dx, dy, the source doubled first where the row's `scale` is 2; a table row of the `own` colours is the colour list of its
+// picture (`own_table` makes the entry of it: 4 bytes a colour unless the pack says otherwise), any other its own table in its table
+// source, found by the row's name.
+function manifest_entries(pack, palette, own_table = (colours) => table(colours, 4)) {
   return manifest_read(ROOT, pack).entries.map((row) => {
-    if (row.kind === 'table' && row.colours === 'own') return table(picture_colours(picture_read(ROOT, row.from)), 4);
-    if (row.kind === 'table') return table(table_read(ROOT, row.from).tables[row.name]);
-    const source = picture_read(ROOT, row.from);
+    if (row.kind === 'table' && row.colours !== 'own') return table(table_read(ROOT, row.from).tables[row.name]);
+    const source = picture_scaled(picture_read(ROOT, row.from), row.scale);
+    if (row.kind === 'table') return own_table(picture_colours(source));
     return pic(source.width, source.height, picture_numbers(row.colours, source, palette), row.dx, row.dy);
   });
 }
 
-// The pieces were baked against the page's palette: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208. The walk
-// pack's own table holds five other colours in its last five places (251 to 255), so a colour of the stones that is one of those five is
-// the nearest colour here, as it was baked, and not the walk table's exact number.
-function pieces_entries() {
+// The page's palette the props were baked against: the 48 core colours (the first 48 of the walk pack's) and the tile set's 208.
+function page_palette() {
   const core = json('walk-art.json').palette.slice(0, 48);
-  return manifest_entries('pieces', palette_of([...core, ...json('tiles/ninja-test.json').palette]));
+  return palette_of([...core, ...json('tiles/ninja-test.json').palette]);
+}
+
+// The pieces were baked against the page's palette. The walk pack's own table holds five other colours in its last five places (251 to
+// 255), so a colour of the stones that is one of those five is the nearest colour here, as it was baked, not the walk table's exact number.
+function pieces_entries() {
+  return manifest_entries('pieces', page_palette());
 }
 
 function light_entries() {
@@ -213,7 +210,7 @@ const FAMILIES = [
   [PACK_TILES, tiles_entries], [PACK_WALK, walk_entries], [PACK_CREATURE, creature_entries], [PACK_HUD, () => manifest_entries('hud')],
     [PACK_LOOK, () => manifest_entries('look', walk_palette())],
   [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
-  [PACK_HOLD, hold_entries],
+  [PACK_HOLD, () => manifest_entries('hold', page_palette())],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries], [PACK_FACES, faces_entries],
   [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
 ];

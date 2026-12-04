@@ -1,6 +1,9 @@
 {
- "entries_without_source": 276,
+ "entries_without_source": 258,
  "sources_without_record": [
+  "hold/icon_cargo",
+  "hold/icon_log",
+  "hold/icon_send",
   "hud/battery",
   "hud/check",
   "hud/crate_data",
@@ -41,7 +44,6 @@
   "parity/bake-art.mjs",
   "parity/bake-daystrip.mjs",
   "parity/bake-faces.py",
-  "parity/bake-hold-art.mjs",
   "parity/bake-probe-art.py",
   "tools/bake-map-art.mjs"
  ],
@@ -53,7 +55,6 @@
   "baked/creature-art.json",
   "baked/day-strip.json",
   "baked/face-art.json",
-  "baked/hold-art.json",
   "baked/light.json",
   "baked/map-art.json",
   "baked/probe-art.json",
