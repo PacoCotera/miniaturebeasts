@@ -18,9 +18,10 @@ import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { DIR_UP, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
-  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
+  ACT_CONFIRM, CHECK_NONE, CHECK_PICK, CHECK_PUSH, CHECK_STILL, CHECK_TAKE_DEW, CHECK_TAKE_CHARGE, CHECK_READ_MARK, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME, MSG_NONE, MSG_PUSH_MAT,
 } from '../data/codes.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
@@ -84,6 +85,28 @@ test('status_fill: a slab in front is marked; the way of "Push the slab" is no t
   assert.equal(out.check, CHECK_PUSH);
   assert.equal(out.check_a, idle_way(CHECK_PUSH));
   assert.deepEqual([out.mark_x, out.mark_y], [4, 3]);
+});
+
+test('status_fill: a full dew cup, a charged stone and an unread strike mark in front are marked like a slab (internal issue 199)', () => {
+  const p = place_hand(9, 9);
+  p.fit[0].feat_full[place_hand_piece(p, 0, FEAT_CUP, 0, 4, 3)] = 1;
+  p.fit[0].feat_ch[place_hand_piece(p, 0, FEAT_STONE, 1, 3, 4)] = 2;
+  const strike = place_hand_piece(p, 0, FEAT_MARK, 2, 5, 4);
+  p.fit[0].feat_age[strike] = 4;
+  p.fit[0].feat_glass[strike] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  const g = at(lv, 4, 4, DIR_UP);
+  g.slot = 5;
+  g.trip.turn = 3;
+  const out = status_new();
+  const faced = [[DIR_UP, CHECK_TAKE_DEW, 4, 3], [DIR_LEFT, CHECK_TAKE_CHARGE, 3, 4], [DIR_RIGHT, CHECK_READ_MARK, 5, 4]];
+  for (const [dir, check, x, y] of faced) {
+    game_set_facing(g, dir);
+    status_fill(out, g, lv);
+    assert.equal(out.check, check);
+    assert.deepEqual([out.mark_x, out.mark_y], [x, y]);
+  }
 });
 
 test('status_fill: nothing to act on: Keep still, no mark, and the mark of an earlier fill is cleared', () => {

@@ -10,7 +10,7 @@ import { teach_fruit_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
-  CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS,
+  CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_HOME,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TEACH_FRUIT } from '../data/codes.mjs';
@@ -79,12 +79,14 @@ export function status_new() {
   };
 }
 
-// Does the check button act on the tile in front (a slab, what a slab left, a pod, a Loika): that tile is marked with the amber corners.
+// The checks that act on the tile in front (a slab, what a slab left, a pod, a Loika, a stone's charge, a cup's dew, a strike mark): that
+// tile is marked with the amber corners, as the reference marks every action that runs (index.html :5814).
+const CHECKS_MARKING_FRONT = new Set([
+  CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK,
+]);
+
 function check_marks_front(check) {
-  return check === CHECK_PUSH || check === CHECK_TAKE_MAT || check === CHECK_TAKE_FIND || check === CHECK_POD || check === CHECK_DIG_POD ||
-    check === CHECK_TAKE_HER ?
-    1 :
-    0;
+  return CHECKS_MARKING_FRONT.has(check) ? 1 : 0;
 }
 
 // A check about a creature: the amber corners stand on her tile (check_label_slot), and her name's label needs her id.
@@ -139,7 +141,8 @@ function check_mark_fill(out, game, lv, creature) {
   }
   if (check_of_creature(out.check) === 1 && creature >= 0) {
     const place = game_here(game);
-    if (out.check !== CHECK_BRING_FRUIT) { out.mark_x = place.cr_x[creature]; out.mark_y = place.cr_y[creature]; }
+    out.mark_x = place.cr_x[creature];
+    out.mark_y = place.cr_y[creature];
     out.check_a = place.cr_id[creature];
   }
   if (out.check === CHECK_READ_PRINTS) {   // the print the check reads: the amber corners stand on its tile
