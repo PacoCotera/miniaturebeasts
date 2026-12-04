@@ -38,5 +38,6 @@ test('a destructuring binds its names, not its keys or defaults', () => {
 
 test('comments, strings, a property named like a keyword and calls are not bindings', () => {
   assert.deepEqual(counted('// const c = 1;\nconst s = "let d = 2"; o.let = 1; a(b, c);'), ['s']);
-  assert.deepEqual(bindings('const fn = (g) => { const h = 1; };').map((b) => b.kind + ' ' + b.name), ['parameter g', 'local fn', 'local h']);
+  assert.deepEqual(bindings('const fn = (g) => { const h = 1; };').map((b) => b.kind + ' ' + b.name),
+    ['parameter g', 'local fn', 'local h']);
 });

@@ -1,4 +1,5 @@
-// The ratchet on the creatures of a place: plays the rewrite's side of the 83 recorded replays again (parity/rerun-all-12.sh) and fails when, in any replay, more presses differ on the set of creatures
+// The ratchet on the creatures of a place: plays the rewrite's side of the 83 recorded replays again (parity/rerun-all-12.sh) and fails
+// when, in any replay, more presses differ on the set of creatures
 // than parity/baseline-creatures.json records (tools/ratchet-counts.mjs).
 // usage: node tools/check-creatures.mjs            checks
 //        node tools/check-creatures.mjs --write    records the counts as the new baseline (only ever lower than before: it refuses a rise)

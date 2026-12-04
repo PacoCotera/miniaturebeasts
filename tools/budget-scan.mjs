@@ -1,6 +1,9 @@
-// Finds every fixed array of src/ (a `new <Type>Array(...)` outside tests and the generated LVGL module) by reading the source, and works out its size.
-// A site is at the top level of its module (a module's own array), or inside a function (a record maker, a loader's scratch, a local). The size is worked out by importing the module's
-// constants: the names an expression holds are the file's own top-level consts, or what the file imports. A size the scan cannot work out is returned with sites[i].bytes === null and a reason.
+// Finds every fixed array of src/ (a `new <Type>Array(...)` outside tests and the generated LVGL module)
+// by reading the source, and works out its size.
+// A site is at the top level of its module (a module's own array), or inside a function (a record maker, a loader's scratch, a local).
+// The size is worked out by importing the module's
+// constants: the names an expression holds are the file's own top-level consts, or what the file imports. A size the scan cannot work out
+// is returned with sites[i].bytes === null and a reason.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,7 +16,8 @@ export function source_files(dir = SRC, out = []) {
   for (const name of readdirSync(dir)) {
     const path = dir + name;
     if (statSync(path).isDirectory()) {
-      if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen') || path.endsWith('/src/land')) continue;   // src/land/ is never on the device
+      // src/land/ is never on the device
+      if (path.endsWith('/lvgl/dist') || path.endsWith('/lvgl/gen') || path.endsWith('/src/land')) continue;
       source_files(path + '/', out);
     } else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs')) out.push(path);
   }
@@ -27,7 +31,8 @@ function blank(text) {
     const char = text[i];
     const two = text.slice(i, i + 2);
     if (two === '//') { while (i < text.length && text[i] !== '\n') { out += ' '; i++; } i--; continue; }
-    if (two === '/*') { while (i < text.length && text.slice(i, i + 2) !== '*/') { out += text[i] === '\n' ? '\n' : ' '; i++; } out += '  '; i++; continue; }
+    if (two === '/*') { while (i < text.length && text.slice(i, i + 2) !== '*/') { out += text[i] === '\n'
+      ? '\n' : ' '; i++; } out += '  '; i++; continue; }
     if (char === '\'' || char === '"' || char === '`') {
       out += char; i++;
       while (i < text.length && text[i] !== char) { if (text[i] === '\\') { out += ' '; i++; } out += text[i] === '\n' ? '\n' : ' '; i++; }
@@ -117,7 +122,8 @@ async function load(file) {
   return rec;
 }
 
-const NATIVE = new Set(['Math', 'Number', 'Infinity', 'true', 'false', 'null', 'undefined', 'Int8Array', 'Uint8Array', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array']);
+const NATIVE = new Set(['Math', 'Number', 'Infinity', 'true', 'false', 'null', 'undefined', 'Int8Array', 'Uint8Array', 'Int16Array',
+  'Uint16Array', 'Int32Array', 'Uint32Array']);
 
 // The value of a name in a file: its own top-level const (worked out from its expression), or what it imports.
 async function value_of(file, name, depth = 0) {

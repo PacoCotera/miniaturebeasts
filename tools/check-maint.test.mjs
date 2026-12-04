@@ -21,7 +21,8 @@ test('a run of one logical operator is 1, a change of operator is one more', () 
 });
 
 test('a switch of five cases is 1', () => {
-  assert.equal(cog('function f(a) { switch (a) { case 1: return 1; case 2: return 2; case 3: return 3; case 4: return 4; case 5: return 5; } }'), 1);
+  assert.equal(cog('function f(a) { switch (a) { case 1: return 1; case 2: return 2; case 3: return 3; '
+    + 'case 4: return 4; case 5: return 5; } }'), 1);
 });
 
 test('an if inside a callback inside a loop is 1 + 3', () => {
@@ -33,8 +34,10 @@ test('a break to a label is 1 more', () => {
 });
 
 test('SonarSource white paper: sumOfPrimes is 7 and getWords is 1', () => {
-  const sum_of_primes = 'function sumOfPrimes(max) { let total = 0; OUT: for (let i = 1; i <= max; ++i) { for (let j = 2; j < i; ++j) { if (i % j == 0) { continue OUT; } } total += i; } return total; }';
-  const get_words = 'function getWords(number) { switch (number) { case 1: return "one"; case 2: return "a couple"; case 3: return "a few"; default: return "lots"; } }';
+  const sum_of_primes = 'function sumOfPrimes(max) { let total = 0; OUT: for (let i = 1; i <= max; ++i) '
+    + '{ for (let j = 2; j < i; ++j) { if (i % j == 0) { continue OUT; } } total += i; } return total; }';
+  const get_words = 'function getWords(number) { switch (number) { case 1: return "one"; case 2: return "a couple"; '
+    + 'case 3: return "a few"; default: return "lots"; } }';
   assert.equal(cog(sum_of_primes), 7);
   assert.equal(cog(get_words), 1);
 });
@@ -77,6 +80,8 @@ test('the overall score is the geometric mean: one high score does not pull up a
 });
 
 test('units are the outermost functions; code lines leave out comments and blanks', () => {
-  const units = units_of(parse_text('// head\nfunction a() {\n  // note\n\n  return () => 1;\n}\nexport const b = (p) => {\n  return p;\n};\n'));
+  const units = units_of(parse_text(
+    '// head\nfunction a() {\n  // note\n\n  return () => 1;\n}\nexport const b = (p) => {\n  return p;\n};\n',
+  ));
   assert.deepEqual(units.map((u) => [u.name, u.code_lines, u.params]), [['a', 3, 0], ['b', 3, 1]]);
 });

@@ -1,4 +1,5 @@
-// Lists every import of src/ that the layer table of docs/rewrite-plan-2.md (b) does not allow: a layer imports itself and the layers its row names, and nothing else.
+// Lists every import of src/ that the layer table of docs/rewrite-plan-2.md (b) does not allow: a layer imports itself
+// and the layers its row names, and nothing else.
 // Tests (*.test.mjs) are not read: a test builds its fixtures through the readers of store/ whatever folder it stands in.
 // usage: node tools/check-imports.mjs      prints the offenders and the counts; exit code 1 when there are any
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -11,14 +12,17 @@ const MAY = {
   data: [], state: ['data'], rules: ['data', 'state'], store: ['data', 'state'], lvgl: [],
   render: ['data', 'state', 'lvgl'], ui: ['data', 'state', 'render', 'lvgl'], input: ['data'], sound: ['data'],
   platform: ['lvgl'],   // the module loader (the table says nothing of the game; the review of 12-01 allows the loader)
-  convert: ['data', 'state', 'store'],   // the old-save converter (browser only, never ported): reads data, state and the save's record (store/save/record.mjs)
-  // The land maker (docs/land-maker-port.md): the realm's one hash is rules/dice.mjs; a second copy is refused. Only tools/ imports land: no layer may, main included.
+  // the old-save converter (browser only, never ported): reads data, state and the save's record (store/save/record.mjs)
+  convert: ['data', 'state', 'store'],
+  // The land maker (docs/land-maker-port.md): the realm's one hash is rules/dice.mjs; a second copy is refused. Only
+  // tools/ imports land: no layer may, main included.
   land: ['data'],
   main: ALL.filter((layer) => layer !== 'land'),
 };
 const LAND_FILES = ['rules/dice.mjs'];   // the one file outside data/ that land may import
 
-// The one exception of the layer table (DECISIONS.md, step 9c2): the adapter of the old Station reads constants of data/ (record sizes, codes, her names). It is the stand-in for the wire and the old file's shape, never ported.
+// The one exception of the layer table (DECISIONS.md, step 9c2): the adapter of the old Station reads constants of data/ (record sizes,
+// codes, her names). It is the stand-in for the wire and the old file's shape, never ported.
 const EXCEPT = { 'platform/station-old.mjs': ['data'], 'platform/station-old-in.mjs': ['data'], 'platform/station-old-out.mjs': ['data'] };
 
 function files(dir, out) {
@@ -38,7 +42,8 @@ function layer_of(path) {
   return rel.split('/')[0];
 }
 
-// The relative imports and re-exports of a source text as [{ spec, index }]. The whole text is read, so an import written over several lines is one statement; no quote or ; may stand between the keyword and from.
+// The relative imports and re-exports of a source text as [{ spec, index }]. The whole text is read, so an import written over several
+// lines is one statement; no quote or ; may stand between the keyword and from.
 // tools/check-structure.mjs builds its graph with this reading.
 export function imports_of(text) {
   const found = text.matchAll(/^(?:import|export)\s[^;'"]*?\bfrom\s+'(\.[^']*)'|^import\s+'(\.[^']*)'/gm);

@@ -1,9 +1,13 @@
 // The check of step 9c's first half, in headless Chromium, on tools/serve-pair.mjs:
-//  1. the staged Station opens from 127.0.0.1 (its own origin) and shows its home screen: a still of the page and of the screen, and the pictures and scripts that failed to load (none may);
+//  1. the staged Station opens from 127.0.0.1 (its own origin) and shows its home screen: a still of the page and of the screen, and the
+//  pictures and scripts that failed to load (none may);
 //  2. a short play on each origin (the rewrite's keys; the Station's keys), after which the keys of each origin's store are listed;
-//  3. the live game's store is never read or written: a stand-in is planted in each origin first (the live keys mb-save-v8 and mb-station-companions, with a known value), every Storage
-//     call of each page is logged, and the check fails on any call that names an mb-* key, on a stand-in that changed, and on any stored key that does not start with mbrw-.
-// usage: node tools/check-station-pair.mjs [--stills <folder>] [--rewrite <folder>] [--station <folder>]      PW_DIR names the folder with node_modules/playwright
+//  3. the live game's store is never read or written: a stand-in is planted in each origin first (the live keys mb-save-v8 and
+//  mb-station-companions, with a known value), every Storage
+//     call of each page is logged, and the check fails on any call that names an mb-* key, on a stand-in that changed, and on
+//     any stored key that does not start with mbrw-.
+// usage: node tools/check-station-pair.mjs [--stills <folder>] [--rewrite <folder>] [--station <folder>]      PW_DIR
+// names the folder with node_modules/playwright
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -18,7 +22,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const stills = flag('stills', null);
 if (stills) mkdirSync(stills, { recursive: true });
 
-const CANARY = { 'mb-save-v8': '{"canary":"live game"}', 'mb-station-companions': '{"canary":"live station"}', 'mb-options': '{"canary":"live options"}' };
+const CANARY = { 'mb-save-v8': '{"canary":"live game"}', 'mb-station-companions': '{"canary":"live station"}',
+  'mb-options': '{"canary":"live options"}' };
 const WATCH = () => {   // runs in each page before its own scripts: logs every Storage call
   window.__touched = [];
   const note = (op, key) => window.__touched.push(op + ' ' + String(key));
@@ -64,7 +69,8 @@ async function report(name, { page, errors, missing }) {
   const dbs = await page.evaluate(async () => (indexedDB.databases ? (await indexedDB.databases()).map((database) => database.name) : []));
   const stand = await page.evaluate((canary) => Object.fromEntries(Object.keys(canary).map((k) => [k, localStorage.getItem(k)])), CANARY);
   const apps = keys.filter((k) => !(k in CANARY));
-  say(`${name}: stored keys besides the stand-ins: ${JSON.stringify(apps)}   session: ${JSON.stringify(session)}   indexedDB: ${JSON.stringify(dbs)}`);
+  say(`${name}: stored keys besides the stand-ins: ${JSON.stringify(apps)}   session: ${JSON.stringify(session)}`
+    + `   indexedDB: ${JSON.stringify(dbs)}`);
   say(`${name}: storage calls named: ${JSON.stringify([...new Set(touched)].sort())}`);
   const live = [...new Set(touched)].filter((touch) => /\bmb-/.test(touch));
   if (live.length) fail(`${name}: a storage call names a live key: ${JSON.stringify(live)}`);
@@ -98,7 +104,8 @@ try {
   const rw = await open(pair.rewriteOrigin, pair.rewriteOrigin + '/src/index.html', { width: 450, height: 800 });
   await rw.page.waitForSelector('body[data-ready="1"]', { timeout: 30000 });
   const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter' };
-  for (const k of ['confirm', 'confirm', 'up', 'up', 'up', 'call', 'left', 'left', 'down', 'right', 'right', 'right', 'call', 'up']) await rw.page.keyboard.press(KEY[k]);
+  for (const k of ['confirm', 'confirm', 'up', 'up', 'up', 'call', 'left', 'left', 'down', 'right', 'right', 'right', 'call', 'up'])
+    await rw.page.keyboard.press(KEY[k]);
   await rw.page.waitForTimeout(500);
   if (stills) await rw.page.screenshot({ path: join(stills, 'rewrite-after-play.png') });
   await report('the rewrite (' + pair.rewriteOrigin + ')', rw);

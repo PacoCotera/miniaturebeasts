@@ -23,7 +23,8 @@ test('arrow, method, nested and anonymous functions count', () => {
 
 test('control statements are not functions; comments, strings and templates are not read', () => {
   assert.deepEqual(counts('if (a, b) {\n} for (const x of y) {\n} while (z) {\n} try {} catch (e) {}'), []);
-  assert.deepEqual(counts('// function a(p, q, r, s, t, u) {}\nconst s = "function b(1,2,3,4,5,6) {}"; const t = `${(a, b) => 1} (x, y, z) => 1`;'), [2]);
+  const source = '// function a(p, q, r, s, t, u) {}\nconst s = "function b(1,2,3,4,5,6) {}"; const t = `${(a, b) => 1} (x, y, z) => 1`;';
+  assert.deepEqual(counts(source), [2]);
   assert.deepEqual(counts('const r = /\\(a, b\\) => /g; function a(b) {}'), [1]);
 });
 
