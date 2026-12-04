@@ -84,14 +84,27 @@ export function log_is_open() {
   return st.open;
 }
 
-// Every object of the Log below the screen's edge.
-function log_hide() {
-  const all = [obj.line, obj.title, obj.from, obj.empty, obj.earlier];
+// Every object of the page's words and pictures below the screen's edge.
+function page_park() {
+  const all = [obj.title, obj.from, obj.empty, obj.earlier];
   for (let i = 0; i < LINES_MAX; i++) all.push(obj.head[i], obj.body[i]);
   for (let i = 0; i < SLOTS; i++) all.push(obj.part[i], obj.sketch[i]);
   for (let i = 0; i < all.length; i++) lv.obj_set_pos(all[i], 0, SCREEN_H);
+}
+
+// Every object of the Log below the screen's edge.
+function log_hide() {
+  page_park();
+  lv.obj_set_pos(obj.line, 0, SCREEN_H);
   topbar_put(obj.top, SCREEN_H);
   face_day_hide(obj.day);
+}
+
+// Opens a page for `day` after the last, whose first entry is `first`; returns its index, or -1 when the book has no room for one more.
+function day_add(day, first) {
+  if (dv.n >= DAYS_MAX) return -1;
+  dv.d[dv.n] = day; dv.first[dv.n] = first; dv.count[dv.n] = 0; dv.n += 1;
+  return dv.n - 1;
 }
 
 // The days of the book, and today's page where he stands in a place (its "from" is where he is now).
@@ -99,17 +112,14 @@ function days_fill(game) {
   const book = game.book;
   dv.n = 0;
   for (let i = 0; i < book.n; i++) {
-    if (dv.n === 0 || dv.d[dv.n - 1] !== book.day[i]) {
-      if (dv.n >= DAYS_MAX) continue;
-      dv.d[dv.n] = book.day[i]; dv.first[dv.n] = i; dv.count[dv.n] = 0; dv.n += 1;
-    }
+    if ((dv.n === 0 || dv.d[dv.n - 1] !== book.day[i]) && day_add(book.day[i], i) < 0) continue;
     dv.count[dv.n - 1] += 1;
     dv.from[dv.n - 1] = book.from[i];
   }
   if (game.phase !== PHASE_PLACE) return;
   let today = -1;
   for (let k = 0; k < dv.n; k++) if (dv.d[k] === game.exp_n) today = k;
-  if (today < 0 && dv.n < DAYS_MAX) { today = dv.n; dv.d[today] = game.exp_n; dv.first[today] = book.n; dv.count[today] = 0; dv.n += 1; }
+  if (today < 0) today = day_add(game.exp_n, book.n);
   if (today >= 0) dv.from[today] = book_from(game.start_cell, game.cell);
 }
 
@@ -167,6 +177,11 @@ function fit_top(game, k) {
   return i;
 }
 
+// The page the Log stands on, kept inside the days the book has.
+function day_in_book() {
+  return st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
+}
+
 function can_move() {
   return dv.n > 1 || (dv.n === 1 && dv.count[0] > 1) ? 1 : 0;
 }
@@ -216,7 +231,7 @@ export function log_close() {
 // entry to entry and over to the next day's page.
 export function log_key(game, action) {
   days_fill(game);
-  const di = st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
+  const di = day_in_book();
   st.day = di;
   if (action === ACT_BACK || action === ACT_CASE) return LOG_BACK;
   if (action === ACT_RIGHT) return LOG_CASE;
@@ -226,19 +241,36 @@ export function log_key(game, action) {
     st.her = who;
     return LOG_HER;
   }
-  const marked = mark_at(di);
-  if (action === ACT_UP) {
-    if (dv.count[di] > 0 && marked > 0) { st.mark = marked - 1; st.top = st.top < marked - 1 ? st.top : marked - 1; }
-    else if (di > 0) { st.day = di - 1; st.top = fit_top(game, di - 1); st.mark = -1; }
-  } else if (action === ACT_DOWN) {
-    if (dv.count[di] > 0 && marked < dv.count[di] - 1) {
-      st.mark = marked + 1;
-      let top = st.top < marked + 1 ? st.top : marked + 1;
-      while (top < marked + 1 && !fits(game, di, top, marked + 1)) top += 1;
-      st.top = top;
-    } else if (di < dv.n - 1) { st.day = di + 1; st.top = fit_top(game, di + 1); st.mark = -1; }
-  }
+  if (action === ACT_UP) mark_up(game, di);
+  else if (action === ACT_DOWN) mark_down(game, di);
   return LOG_KEEP;
+}
+
+// Turns to page `day`, its last entries in view, nothing marked.
+function day_turn(game, day) {
+  st.day = day;
+  st.top = fit_top(game, day);
+  st.mark = -1;
+}
+
+// ▲: the mark moves to the entry above, else to the last page of the day before.
+function mark_up(game, day) {
+  const marked = mark_at(day);
+  if (dv.count[day] > 0 && marked > 0) { st.mark = marked - 1; st.top = st.top < marked - 1 ? st.top : marked - 1; }
+  else if (day > 0) day_turn(game, day - 1);
+}
+
+// ▼: the mark moves to the entry below, the top scrolling until it fits, else to the day after.
+function mark_down(game, day) {
+  const marked = mark_at(day);
+  if (dv.count[day] === 0 || marked >= dv.count[day] - 1) {
+    if (day < dv.n - 1) day_turn(game, day + 1);
+    return;
+  }
+  st.mark = marked + 1;
+  let top = st.top < marked + 1 ? st.top : marked + 1;
+  while (top < marked + 1 && !fits(game, day, top, marked + 1)) top += 1;
+  st.top = top;
 }
 
 // The Log's bottom line: ✓ Her page on a marked entry about one met, ▲▼ earlier pages where the pages move, then the next page.
@@ -263,50 +295,58 @@ function page_draw(view) {
 // (read); part: the part of day now.
 export function log_show(view, game) {
   days_fill(game);
-  const di = st.day < dv.n ? st.day : (dv.n > 0 ? dv.n - 1 : 0);
-  const k = di;
+  const day = day_in_book();
   page_draw(view);
   screen_hide_message();
+  bar_show(game);
+  line_set(game);
+  page_park();
+  if (dv.n > 0) {
+    put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.d[day]), 400, 3), 22, 74);
+    put_right(obj.from, from_words(dv.from[day]), 430, 80);
+  }
+  if (dv.n === 0 || dv.count[day] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
+  else entries_show(view, game, day);
+  if (day > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
+}
+
+// The top bar with the part of day, and the bottom line's place.
+function bar_show(game) {
   topbar_put(obj.top, 0);
   const part = face_part(game);
   topbar_case(obj.top, WORD_LOG_TITLE, part >= 0 ? WORD_PARTS[part] : '');
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  line_set(game);
-  for (let i = 0; i < LINES_MAX; i++) { lv.obj_set_pos(obj.head[i], 0, SCREEN_H); lv.obj_set_pos(obj.body[i], 0, SCREEN_H); }
-  for (let i = 0; i < SLOTS; i++) { lv.obj_set_pos(obj.part[i], 0, SCREEN_H); lv.obj_set_pos(obj.sketch[i], 0, SCREEN_H); }
-  lv.obj_set_pos(obj.title, 0, SCREEN_H);
-  lv.obj_set_pos(obj.from, 0, SCREEN_H);
-  lv.obj_set_pos(obj.empty, 0, SCREEN_H);
-  lv.obj_set_pos(obj.earlier, 0, SCREEN_H);
-  if (dv.n > 0) {
-    put(obj.title, type_clip(type_clean(WORD_LOG_DAY + dv.d[k]), 400, 3), 22, 74);
-    put_right(obj.from, from_words(dv.from[k]), 430, 80);
-  }
-  if (dv.n === 0 || dv.count[k] === 0) put(obj.empty, WORD_LOG_EMPTY, 68, 128);
-  else entries_show(view, game, k);
-  if (di > 0) put_right(obj.earlier, '▲ ' + WORD_LOG_EARLIER, 430, 526);
 }
 
 // The entries from the top one, while they fit: the part-of-day picture in the margin, the head in bark, the words in soil, the sketch of a
 // met one at the right, the brackets on the marked.
 function entries_show(view, game, k) {
-  let y = LOG_Y0;
-  let head_n = 0;
-  let slot = 0;
+  const top = st.top < 0 ? 0 : (st.top > dv.count[k] - 1 ? dv.count[k] - 1 : st.top);
   const mark = mark_at(k);
-  for (let i = st.top < 0 ? 0 : (st.top > dv.count[k] - 1 ? dv.count[k] - 1 : st.top); i < dv.count[k]; i++) {
+  const at = { y: LOG_Y0, lines: 0, slot: 0 };   // where the next entry goes: its top, the label lines used, the picture slots used
+  for (let i = top; i < dv.count[k]; i++) {
     const row = dv.first[k] + i;
     lay_of(game, row);
-    if (y + lay.h > LOG_Y1 || slot >= SLOTS || head_n + lay.hd.length > LINES_MAX || head_n + lay.ls.length > LINES_MAX) break;
-    if (i === mark) brackets(view, 62, y - 4, 372, lay.h - 16, ORANGE);
-    lv.image_set_src(obj.part[slot], faces.two[game.book.part[row]]);
-    lv.obj_set_pos(obj.part[slot], 22, y);
-    for (let j = 0; j < lay.hd.length; j++) put(obj.head[head_n + j], lay.hd[j], 68, y + 2 + j * 24);
-    for (let j = 0; j < lay.ls.length; j++) put(obj.body[head_n + j], lay.ls[j], 68, y + 26 + (lay.hd.length - 1) * 24 + j * 24);
-    if (game.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[slot], 378, y + 8);
-    head_n += lay.hd.length > lay.ls.length ? lay.hd.length : lay.ls.length;
-    slot += 1;
-    y += lay.h;
+    if (!entry_fits(at)) break;
+    if (i === mark) brackets(view, 62, at.y - 4, 372, lay.h - 16, ORANGE);
+    entry_put(game, row, at);
+    at.lines += lay.hd.length > lay.ls.length ? lay.hd.length : lay.ls.length;
+    at.slot += 1;
+    at.y += lay.h;
   }
+}
+
+// Whether the entry laid out in `lay` still has room: on the page, in the picture slots and in the label lines.
+function entry_fits(at) {
+  return at.y + lay.h <= LOG_Y1 && at.slot < SLOTS && at.lines + lay.hd.length <= LINES_MAX && at.lines + lay.ls.length <= LINES_MAX;
+}
+
+// One entry at `at`: the part-of-day picture in the margin, the head, the words and, for a met one, the sketch.
+function entry_put(game, row, at) {
+  lv.image_set_src(obj.part[at.slot], faces.two[game.book.part[row]]);
+  lv.obj_set_pos(obj.part[at.slot], 22, at.y);
+  for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.y + 2 + j * 24);
+  for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.y + 26 + (lay.hd.length - 1) * 24 + j * 24);
+  if (game.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[at.slot], 378, at.y + 8);
 }

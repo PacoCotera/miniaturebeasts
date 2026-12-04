@@ -293,5 +293,6 @@ export function probe_show(pr) {
   const sign = signs_show(pr);
   guide_show(pr);
   // the bottom line: read-only, one way out; the focused sign's name, then its short form
-  line_show(ui.row, { ok: '', back: type_clean(WORD_CLOSE), forms: sign < 0 ? [] : [type_clean(TILE_NAME[sign]), type_clean(TILE_SHORT[sign])] });
+  const forms = sign < 0 ? [] : [type_clean(TILE_NAME[sign]), type_clean(TILE_SHORT[sign])];
+  line_show(ui.row, { ok: '', back: type_clean(WORD_CLOSE), forms });
 }

@@ -247,7 +247,9 @@ function goal_forms(game, st) {
 function sealed_words(game, st) {
   const bay_words = game.bay.n > 0 ? type_clean(end_lines_bay(game.bay.n)) : '';
   if (game.dock.seated !== 0)
-    line_show(obj.row, { ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)] });
+    line_show(obj.row, {
+      ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)],
+    });
   else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
   else if (game.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
