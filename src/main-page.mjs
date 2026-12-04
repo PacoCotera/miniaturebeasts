@@ -13,6 +13,7 @@ import {
   bar_frame_keys
 } from './platform/dock-bar.mjs';
 import { options_open, options_is_open } from './platform/options-panel.mjs';
+import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { frame_present, frame_open, frame_focus_set, frame_on_storage, frame_key } from './platform/station-frame.mjs';
@@ -85,7 +86,7 @@ function station_caddy(message) {
 }
 
 // Opens the page's bar and, where the Station is on this server, its frame and keys. Called once the game is in play.
-export async function page_boot(play, on_key, on_changed) {
+export async function page_boot(play, on_key, on_changed, save_text) {
   page.play = play;
   page.changed = on_changed;
   page.root = platform_station_root();   // empty where the build carries no Station: the page then asks for none
@@ -95,6 +96,8 @@ export async function page_boot(play, on_key, on_changed) {
   stamp_show(platform_element('stamp'));
   const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
   options_open(keys_back);
+  const where = () => ({ cell: play.game.cell, x: play.game.x, y: play.game.y, phase: play.game.phase, save: save_text() });
+  notes_open(where, keys_back);
   sheet_open(page.root, keys_back);
   platform_keys_gate(() => (bar_tab_get() === 0 && options_is_open() === 0 ? 1 : 0));
   const url = page.root + 'station/?embed';

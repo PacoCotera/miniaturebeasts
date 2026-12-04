@@ -75,6 +75,17 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   dialog::backdrop { background: rgba(12,10,18,.6); }
   #options { width: min(520px, calc(100vw - 24px)); }
   #fresh-1, #fresh-2 { width: min(360px, calc(100vw - 24px)); }
+  /* the note (the live game's note dialog): the picture that goes with it, the words, what is sent */
+  #note { width: min(520px, calc(100vw - 24px)); }
+  .note-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .note-thumb { margin: 8px 0; }
+  .note-thumb img { display: block; height: 96px; border: 1px solid var(--hairline); border-radius: 4px; image-rendering: pixelated; }
+  #note-text { box-sizing: border-box; width: 100%; resize: vertical; background: var(--ground); color: var(--bone); border: 1px solid var(--hairline); border-radius: 6px; padding: 8px; font: inherit; font-size: 14px; line-height: 20px; }
+  .note-with { margin: 12px 0 8px; }
+  .note-grow { flex: 1 1 auto; }
+  #note .op-actions { align-items: center; flex-wrap: wrap; }
+  .op-go { background: var(--mint); color: var(--void); border-color: var(--mint); }
+  .op-btn:disabled { opacity: .5; cursor: default; }
   #dock-sheet { width: min(100vw, 480px); max-width: none; margin: auto auto 0; border-bottom: 0; border-radius: 12px 12px 0 0; padding: 16px; }
   .op-title { margin: 0 0 8px; font-weight: 500; font-size: 16px; color: var(--bone); }
   .op-row { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--hairline); }
@@ -143,9 +154,18 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
 <dialog id="options" aria-labelledby="options-title">
   <h2 class="op-title" id="options-title">Options</h2>
   <div class="op-row"><div class="op-text"><label class="op-label" for="op-mute">Mute sound</label><div class="op-line">The Companion's blips: a take, a push, a feeding, the tally.</div></div><input type="checkbox" class="op-switch" id="op-mute"></div>
+  <div class="op-row"><div class="op-text"><div class="op-label">Send a note</div><div class="op-line">A picture of the game as you left it goes in first. Add a few words.</div></div><button type="button" class="op-btn" id="note-open">New note</button></div>
   <div class="op-row"><div class="op-text"><div class="op-label">Open an old save</div><div class="op-line">Reads a save file from an earlier build; what it cannot carry over is listed here.</div><div class="op-line" id="leftout" aria-live="polite"></div></div><label class="op-btn" id="open-save-btn">Open file<input type="file" id="open-save" accept=".save,.json,application/json,text/plain" hidden></label></div>
   <div class="op-row"><div class="op-text"><div class="op-label">Reset the whole game</div><div class="op-line">Erases all your mibis, your Station and the map in this browser. The options stay.</div></div><button type="button" class="op-btn" id="options-fresh">Reset game</button></div>
   <div class="op-actions"><button type="button" class="op-btn" id="options-done">Done</button></div>
+</dialog>
+<dialog id="note" aria-labelledby="note-title">
+  <div class="note-head"><h2 class="op-title" id="note-title">Note</h2><span class="op-line" id="note-from"></span></div>
+  <div class="note-thumb" id="note-shot-box"><img id="note-shot" alt="Whole screen"><div class="op-line">Whole screen</div></div>
+  <textarea id="note-text" rows="4" maxlength="4000" placeholder="What did you see? You can leave this empty." aria-label="Your note"></textarea>
+  <div class="note-with"><div class="op-label">Sent with it</div><div class="op-line" id="note-with"></div><div class="op-line">No name, no address. Only the team sees it, and we talk it over before changing anything.</div></div>
+  <div class="op-line" id="note-status" role="status" aria-live="polite"></div>
+  <div class="op-actions"><button type="button" class="op-btn" id="note-copy">Copy playtest notes</button><span class="note-grow"></span><button type="button" class="op-btn" id="note-keep">Keep playing</button><button type="button" class="op-btn op-go" id="note-send">Send</button></div>
 </dialog>
 <dialog id="fresh-1" aria-labelledby="fresh-1-title">
   <h2 class="op-title" id="fresh-1-title">Reset the whole game?</h2>

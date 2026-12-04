@@ -23,12 +23,21 @@ function stamp_text(j) {
   return (j.name ? j.name + ' · ' : '') + 'build ' + short + (stamp ? ' · ' + stamp : '');
 }
 
-// Writes the line into `el`: build.json beside the page, or "build local".
-export async function stamp_show(el) {
-  let j = null;
+// The build.json beside the page, or null where there is none.
+async function stamp_read() {
   try {
     const reply = await fetch(new URL('build.json', document.baseURI).href, { cache: 'no-store' });
-    j = reply.ok ? await reply.json() : null;
-  } catch { j = null; }
-  el.textContent = stamp_text(j);
+    return reply.ok ? await reply.json() : null;
+  } catch { return null; }
+}
+
+// Writes the line into `el`: build.json beside the page, or "build local".
+export async function stamp_show(el) {
+  el.textContent = stamp_text(await stamp_read());
+}
+
+// The build a note names: { short, built }, "local" where the page has no build.json.
+export async function stamp_build() {
+  const j = await stamp_read();
+  return { short: j ? j.short || String(j.commit || '').slice(0, 7) : 'local', built: j ? j.built || j.builtAt || '' : '' };
 }
