@@ -12,7 +12,7 @@
 //    and r pass in a literal that has both x and y (a point, a box, a circle). convert and platform read the old save's and the
 //    browser's own field names: those two layers are printed, not gated.
 // Comments (tools/check-sizes-comments.mjs): comments that name a one-letter name their function does not bind, wrap stumps, and
-// history words (job ids, step tags, "not yet", "a later step", "kept for" beside job, step, port, later, landed or queue). These are
+// history words (job ids, step tags and three phrases, beside job, step, port, later, landed or queue; the list is in the file). These are
 // heuristics: floors that only go down, never a hard zero. Each is listed as file:line with --all, and when its row rose.
 // TWO FOLDERS: src/ and tools/ are both counted (tools/ is code a maintainer reads too; lead, 12-03), each folder with its own floor in
 // tools/sizes-floor.json ({ src: {...}, tools: {...} }), and the output gives each folder's count and the SUM.

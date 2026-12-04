@@ -5,8 +5,8 @@
 // (n3i) stale letters: a comment names `a` in backticks (one letter) and the function it sits above or inside binds no `a`.
 // (n3ii) wrap stumps: an own-line comment of five words or fewer, directly after a comment line that does not end in `.`, `:`, `;`
 // or `)`, and directly before a line of code: the tail the wrap to 140 columns left on its own line.
-// (n4) history words: a job id, a step tag, "not yet", "a later step or job" or "kept for", in a block that also says job, step, port,
-// later, landed or queue ("not yet warm" in a block about the game is the game's word and does not count).
+// (n4) history words: a job id, a step tag or one of the three phrases in HISTORY below, in a block that also says job, step, port,
+// later, landed or queue (the same phrase in a block about the game is the game's word and does not count).
 import { units_of, bindings_of } from './src-parse.mjs';
 
 const SENTENCE_END = /[.:;)]$/;

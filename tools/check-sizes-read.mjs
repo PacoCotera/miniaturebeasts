@@ -92,6 +92,7 @@ function count_sizes(held, rel, lines) {
 }
 
 function count_letters(held, layer, text) {
+  for (const [key] of LAYERED) add(held.layered[key], layer, 0);   // a layer with none is written at 0: it is a hard 0
   for (const binding of one_letter_names(text)) {
     bump(held.layered.one_letter_names, layer);
     held.kinds[binding.kind]++;
