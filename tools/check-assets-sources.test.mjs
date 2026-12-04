@@ -82,8 +82,10 @@ test('the origin half, with the origin not here, is skipped and never fails', ()
 // A temp repository holding art/pawn.png and a signed list, as the origin; its first commit is the pin.
 function origin_with(signed_rows, bytes) {
   const dir = mkdtempSync(join(tmpdir(), 'check-origin-'));
+  // Run from a git hook (the push's check-all) GIT_DIR names the real repository: the temp one gets a clean environment.
   const names = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
-  const run = (...args) => execFileSync('git', ['-C', dir, ...args], { env: { ...process.env, ...names }, encoding: 'utf8' });
+  const outside = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  const run = (...args) => execFileSync('git', ['-C', dir, ...args], { env: { ...outside, ...names }, encoding: 'utf8' });
   run('init', '-q');
   mkdirSync(join(dir, 'art'));
   writeFileSync(join(dir, 'art', 'pawn.png'), bytes);

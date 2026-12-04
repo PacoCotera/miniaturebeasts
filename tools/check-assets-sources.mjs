@@ -28,7 +28,9 @@ const LIST_AFTER_PIN = 'sources_signed_after_pin';
 const LIST_READERS = 'bake_scripts_that_open_a_picture';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const GIT_OPTIONS = { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] };
+// A git hook sets GIT_DIR and its kin for the repository it runs in; the origin is another repository, so they are left out.
+const clean_env = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+const GIT_OPTIONS = { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: clean_env() };
 const git = (repo, args) => execFileSync('git', ['-C', repo, ...args], GIT_OPTIONS);
 
 // The fields of a row that are missing or empty, and an origin that is not a key of origins.json.
