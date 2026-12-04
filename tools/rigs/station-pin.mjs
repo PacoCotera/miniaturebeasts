@@ -1,6 +1,9 @@
-// The pin's Station for the tests that run its own rules (step 9c2, 9g): the reference's `station/src/state.mjs` loaded from the unpacked pin (parity/ref-unpack.sh) with its species frames, or null when the pin is
-// not unpacked; a store that remembers every key it was asked for; and the Station's own turn on the stored document. Test support only, never loaded by the page.
-// Where the pin is: the folder named by the environment variable MB_PIN (it holds station/ and species/), else .scratch/refx/prototypes of the tree (tools/worktree-ready.sh links it).
+// The pin's Station for the tests that run its own rules (step 9c2, 9g): the reference's `station/src/state.mjs` loaded from the unpacked
+// pin (parity/ref-unpack.sh) with its species frames, or null when the pin is
+// not unpacked; a store that remembers every key it was asked for; and the Station's own turn on the stored
+// document. Test support only, never loaded by the page.
+// Where the pin is: the folder named by the environment variable MB_PIN (it holds station/ and species/), else .scratch/refx/prototypes
+// of the tree (tools/worktree-ready.sh links it).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -21,10 +24,12 @@ export const NOW = 1790000000000;
 export function store_new(start) {
   const map = new Map(Object.entries(start || {}));
   const asked = [];
-  return { map, asked, getItem(k) { asked.push(k); return map.has(k) ? map.get(k) : null; }, setItem(k, value) { asked.push(k); map.set(k, String(value)); } };
+  return { map, asked, getItem(k) { asked.push(k); return map.has(k) ? map.get(k) : null; },
+    setItem(k, value) { asked.push(k); map.set(k, String(value)); } };
 }
 
-// The Station's own part of the save, as the pin makes and keeps it: read the stored document, run `fn(st, sv)` on its part (fresh at the first read, as `adopt` does), write it back with the Companion's fields as stored.
+// The Station's own part of the save, as the pin makes and keeps it: read the stored document, run `fn(st, sv)` on its part (fresh at the
+// first read, as `adopt` does), write it back with the Companion's fields as stored.
 export function station_acts(store, key, fn) {
   const sv = JSON.parse(store.getItem(key));
   if (!sv.st || sv.st.wid !== sv.wid) sv.st = pin.freshSt(sv.wid, sv.turn || 0, NOW);

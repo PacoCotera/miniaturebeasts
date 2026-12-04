@@ -1,4 +1,5 @@
-// Opens the rewrite's page at its public URL in headless Chromium, presses the button once with the mouse, and saves two stills of the whole page.
+// Opens the rewrite's page at its public URL in headless Chromium, presses the button once with the
+// mouse, and saves two stills of the whole page.
 //   node tools/shoot-url.mjs <folder that holds node_modules/playwright> <page URL> <output folder>
 // Prints the page's build.json as the server answers it, and any console error or failed request.
 import { createRequire } from 'node:module';

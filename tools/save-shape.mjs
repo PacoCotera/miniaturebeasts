@@ -1,4 +1,5 @@
-// Prints the SHAPE of old saves, never a value: for each path (arrays folded to []), the types seen, how many saves hold it and the largest array length.
+// Prints the SHAPE of old saves, never a value: for each path (arrays folded to []), the types seen, how
+// many saves hold it and the largest array length.
 // usage: node tools/save-shape.mjs <depth> <file...>   (depth: how deep to list; 2 = top level and one below)
 import { readFileSync } from 'node:fs';
 
@@ -29,4 +30,5 @@ function walk(value, path, level, file) {
 
 for (const file of files) walk(JSON.parse(readFileSync(file, 'utf8')), '', depth, file);
 const rows = [...paths.entries()].sort((left, right) => left[0].localeCompare(right[0]));
-for (const [path, entry] of rows) console.log(path + '  ' + [...entry.types].join('|') + '  in ' + entry.files.size + '/' + files.length + (entry.max ? '  max ' + entry.max : ''));
+for (const [path, entry] of rows) console.log(path + '  ' + [...entry.types].join('|') + '  in ' + entry.files.size + '/' + files.length
+  + (entry.max ? '  max ' + entry.max : ''));

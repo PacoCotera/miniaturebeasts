@@ -1,24 +1,32 @@
-// Serves the rewrite and the staged Station together on localhost, on two origins (two ports of 127.0.0.1): a browser keeps its store per origin, so what the rewrite
-// stores and what the Station stores can never meet, and neither can meet the live game's (that is on another host altogether). Step 9 section 4 of the step-9 brief.
-//   origin A  the rewrite: its folder at /, and the staged Station's tree at /station-ref/ (where the page that frames both finds it, on its own origin)
+// Serves the rewrite and the staged Station together on localhost, on two origins (two ports of 127.0.0.1): a browser
+// keeps its store per origin, so what the rewrite
+// stores and what the Station stores can never meet, and neither can meet the live game's (that is on another host
+// altogether). Step 9 section 4 of the step-9 brief.
+//   origin A  the rewrite: its folder at /, and the staged Station's tree at /station-ref/ (where the page
+//   that frames both finds it, on its own origin)
 //   origin B  the staged Station alone: its tree at /, so the Station opens as a page of its own at /prototypes/station/
 // Nothing answers /caddy-api or /no-caddy: the Station has no painting service here.
 //   usage: node tools/serve-pair.mjs [--rewrite <folder>] [--station <folder>] [--port-a N] [--port-b N]
-//   defaults: the repo root as the rewrite (its page is /src/index.html) and .scratch/station-stage/station-ref (made by tools/stage-station.sh); ports 8771 and 8772.
+//   defaults: the repo root as the rewrite (its page is /src/index.html) and .scratch/station-stage/station-ref (made by
+//   tools/stage-station.sh); ports 8771 and 8772.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8',
 };
 const SAFE_MOUNT = '/station-ref/';
 
-// The page this server hands out is marked as a test harness's (data-harness on <html>): its Companion screen stays 450 x 600 on the page, one pixel to a pixel, as every still of `#screen` is compared
-// with the reference's. Players on the web build have no mark and see the frame as the live page draws it (platform/frame-fit.mjs). A look at the frame itself asks for `harness: false`.
+// The page this server hands out is marked as a test harness's (data-harness on <html>): its Companion screen stays 450 x 600 on the page,
+// one pixel to a pixel, as every still of `#screen` is compared
+// with the reference's. Players on the web build have no mark and see the frame as the live page draws it (platform/frame-fit.mjs). A look
+// at the frame itself asks for `harness: false`.
 const MARK = (body) => Buffer.from(body.toString('utf8').replace('<html lang="en">', '<html lang="en" data-harness="1">'));
 
 async function send(res, base, rel, mark = false) {
@@ -32,7 +40,8 @@ async function send(res, base, rel, mark = false) {
     res.end(body);
   } catch {
     // the Station's footer and notice line read ../../build.json; a local run has none, so it is told "local"
-    if (rel.endsWith('/build.json')) { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end('{"commit":"local","short":"local"}'); return; }
+    if (rel.endsWith('/build.json')) { res.writeHead(200,
+      { 'content-type': 'application/json', 'cache-control': 'no-store' }).end('{"commit":"local","short":"local"}'); return; }
     res.writeHead(404).end('not found');
   }
 }
@@ -70,6 +79,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     portA: Number(arg('port-a', 8771)),
     portB: Number(arg('port-b', 8772)),
   });
-  console.log('the rewrite  ' + pair.rewriteOrigin + '/src/index.html   (the Station also at ' + pair.rewriteOrigin + SAFE_MOUNT + 'prototypes/station/?embed)');
+  console.log('the rewrite  ' + pair.rewriteOrigin + '/src/index.html   (the Station also at ' + pair.rewriteOrigin + SAFE_MOUNT
+    + 'prototypes/station/?embed)');
   console.log('the Station  ' + pair.stationOrigin + '/prototypes/station/');
 }
