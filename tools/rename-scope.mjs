@@ -1,262 +1,470 @@
 // Reads a JavaScript module's bindings (parameters and locals) and where each one is used, for tools/rename-locals.mjs.
-// The repo has no parser, so this is a token reader with scopes: it knows what the code of src/ uses (functions, arrows, methods, const/let/var,
+// The repo has no parser, so this is a token reader with scopes: it knows what the code of src/
+// uses (functions, arrows, methods, const/let/var,
 // destructuring, for and catch bindings, template text), not the whole language (no class fields, no labels, no `with`).
-// A scope is a token range: the module, every `{ }`, every function from its `(` to the end of its body, every `for (...)` and every `catch (...)`.
+// A scope is a token range: the module, every `{ }`, every function from its `(` to the end of its
+// body, every `for (...)` and every `catch (...)`.
 // A name resolves to the nearest scope that declares it, or to nothing (a global or an import).
-export const RESERVED = new Set(['break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum',
-  'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'import', 'in', 'instanceof', 'new', 'null', 'return', 'super', 'switch',
+export const RESERVED = new Set(['break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else',
+  'enum',
+  'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'import', 'in', 'instanceof', 'new', 'null', 'return', 'super',
+    'switch',
   'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield', 'let', 'static', 'await', 'async', 'of', 'undefined',
   'arguments', 'eval']);
-const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'instanceof', 'yield', 'await']);
-const OPS = ['>>>=', '===', '!==', '...', '**=', '&&=', '||=', '??=', '<<=', '>>=', '>>>', '=>', '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '++', '--',
+const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'instanceof',
+  'yield', 'await']);
+const OPS = ['>>>=', '===', '!==', '...', '**=', '&&=', '||=', '??=', '<<=', '>>=', '>>>', '=>', '==', '!=', '<=', '>=', '&&', '||', '??',
+  '?.', '++', '--',
   '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '**', '<<', '>>'];
 const OPEN = new Set(['(', '[', '{', '${']);
 const CLOSE = new Set([')', ']', '}']);
-const STATEMENT_WORDS = new Set(['const', 'let', 'var', 'function', 'if', 'for', 'while', 'return', 'export', 'import', 'class', 'switch', 'try', 'throw']);
+const STATEMENT_WORDS = new Set(['const', 'let', 'var', 'function', 'if', 'for', 'while', 'return', 'export', 'import', 'class', 'switch',
+  'try', 'throw']);
+
+// The scanner's state: the source, the read position, whether a newline came before the next token, and what has been read so far.
+function new_scan(src) {
+  return { src, pos: 0, newline: false, toks: [], comments: [], braces: [] };
+}
+
+function push_token(scan, type, start, end) {
+  scan.toks.push({ type, s: scan.src.slice(start, end), a: start, b: end, nl: scan.newline });
+  scan.newline = false;
+  scan.pos = end;
+}
+
+// Template text from `from` (the token starts at `start`): up to the closing backtick or the next `${`.
+function scan_template(scan, start, from) {
+  const { src } = scan;
+  let end = from;
+  while (end < src.length && src[end] !== '`' && !(src[end] === '$' && src[end + 1] === '{')) end += src[end] === '\\' ? 2 : 1;
+  if (src[end] === '`') { push_token(scan, 'tpl', start, end + 1); return; }
+  push_token(scan, 'tpl', start, end);
+  push_token(scan, 'p', end, end + 2);
+  scan.braces.push('tpl');
+}
+
+// The `}` that closes a `${`: the template goes on after it.
+function scan_template_resume(scan) {
+  scan.braces.pop();
+  const after = scan.pos + 1;
+  push_token(scan, 'p', scan.pos, after);
+  scan_template(scan, after, after);
+}
+
+// A `/` starts a regular expression when the token before it cannot end an expression.
+function regex_allowed(toks) {
+  const previous = toks[toks.length - 1];
+  if (previous === undefined) return true;
+  if (previous.type === 'p') return !CLOSE.has(previous.s);
+  return previous.type === 'id' && REGEX_AFTER_WORD.has(previous.s);
+}
+
+function take_comment(scan, end) {
+  scan.comments.push({ s: scan.src.slice(scan.pos, end), a: scan.pos });
+  scan.pos = end;
+}
+
+function scan_line_comment(scan) {
+  const newline_at = scan.src.indexOf('\n', scan.pos);
+  take_comment(scan, newline_at < 0 ? scan.src.length : newline_at);
+}
+
+function scan_block_comment(scan) {
+  const close_at = scan.src.indexOf('*/', scan.pos + 2);
+  take_comment(scan, close_at < 0 ? scan.src.length : close_at + 2);
+}
+
+function scan_regex(scan) {
+  const { src } = scan;
+  let end = scan.pos + 1;
+  let in_class = false;
+  while (end < src.length && (in_class || src[end] !== '/')) {
+    if (src[end] === '\\') end++;
+    else if (src[end] === '[') in_class = true;
+    else if (src[end] === ']') in_class = false;
+    end++;
+  }
+  end++;
+  while (/[a-z]/.test(src[end] ?? '')) end++;
+  push_token(scan, 're', scan.pos, end);
+}
+
+function scan_string(scan, quote) {
+  const { src } = scan;
+  let end = scan.pos + 1;
+  while (end < src.length && src[end] !== quote) end += src[end] === '\\' ? 2 : 1;
+  push_token(scan, 'str', scan.pos, end + 1);
+}
+
+function scan_number(scan) {
+  const { src } = scan;
+  let end = scan.pos + 1;
+  while (/[\w.]/.test(src[end] ?? '') && !(src[end] === '.' && src[end + 1] === '.')) end++;
+  push_token(scan, 'num', scan.pos, end);
+}
+
+function scan_word(scan) {
+  const { src } = scan;
+  let end = scan.pos + 1;
+  while (/[\w$]/.test(src[end] ?? '')) end++;
+  push_token(scan, 'id', scan.pos, end);
+}
+
+// An operator (the longest of OPS) or a single punctuation character; it keeps the stack of open `{` for the templates.
+function scan_punct(scan, char) {
+  if (char === '{') scan.braces.push('b');
+  if (char === '}') scan.braces.pop();
+  const length = (OPS.find((op) => scan.src.startsWith(op, scan.pos)) ?? char).length;
+  push_token(scan, 'p', scan.pos, scan.pos + length);
+}
+
+// A number, a word, the end of a `${ }` or punctuation.
+function scan_other(scan, char) {
+  const digit_next = /[0-9]/.test(scan.src[scan.pos + 1] ?? '');
+  if (/[0-9]/.test(char) || (char === '.' && digit_next)) scan_number(scan);
+  else if (/[A-Za-z_$]/.test(char)) scan_word(scan);
+  else if (char === '}' && scan.braces[scan.braces.length - 1] === 'tpl') scan_template_resume(scan);
+  else scan_punct(scan, char);
+}
+
+// A `/` starts a comment, a regular expression or is the division operator.
+function scan_slash(scan) {
+  const next = scan.src[scan.pos + 1];
+  if (next === '/') scan_line_comment(scan);
+  else if (next === '*') scan_block_comment(scan);
+  else if (regex_allowed(scan.toks)) scan_regex(scan);
+  else scan_punct(scan, '/');
+}
+
+function scan_next(scan) {
+  const char = scan.src[scan.pos];
+  if (char === '\n') { scan.newline = true; scan.pos++; }
+  else if (/\s/.test(char)) scan.pos++;
+  else if (char === '"' || char === "'") scan_string(scan, char);
+  else if (char === '`') scan_template(scan, scan.pos, scan.pos + 1);
+  else if (char === '/') scan_slash(scan);
+  else scan_other(scan, char);
+}
 
 // The code tokens { type, s, a, b, nl } (type id, num, str, tpl, re or p; nl: a newline came before) and the comments { s, a }.
 export function tokenize(src) {
-  const toks = [];
-  const comments = [];
-  const braces = [];
-  let i = 0;
-  let nl = false;
-  const push = (type, start, end) => { toks.push({ type, s: src.slice(start, end), a: start, b: end, nl }); nl = false; i = end; };
-  // Template text from `from` (the token starts at `a`): up to the closing backtick or the next `${`.
-  const template = (start, from) => {
-    let j = from;
-    while (j < src.length && src[j] !== '`' && !(src[j] === '$' && src[j + 1] === '{')) j += src[j] === '\\' ? 2 : 1;
-    if (src[j] === '`') { push('tpl', start, j + 1); return; }
-    push('tpl', start, j);
-    push('p', j, j + 2);
-    braces.push('tpl');
-  };
-  const regex_allowed = () => {
-    const previous = toks[toks.length - 1];
-    if (previous === undefined) return true;
-    if (previous.type === 'p') return !CLOSE.has(previous.s);
-    return previous.type === 'id' && REGEX_AFTER_WORD.has(previous.s);
-  };
-  const line_comment = () => { const line_end = src.indexOf('\n', i); const j = line_end < 0 ? src.length : line_end; comments.push({ s: src.slice(i, j), a: i }); i = j; };
-  const block_comment = () => { const close_at = src.indexOf('*/', i + 2); const j = close_at < 0 ? src.length : close_at + 2; comments.push({ s: src.slice(i, j), a: i }); i = j; };
-  const regex = () => {
-    let j = i + 1;
-    let in_class = false;
-    while (j < src.length && (in_class || src[j] !== '/')) {
-      if (src[j] === '\\') j++;
-      else if (src[j] === '[') in_class = true;
-      else if (src[j] === ']') in_class = false;
-      j++;
-    }
-    j++;
-    while (/[a-z]/.test(src[j] ?? '')) j++;
-    push('re', i, j);
-  };
-  while (i < src.length) {
-    const char = src[i];
-    if (char === '\n') { nl = true; i++; }
-    else if (/\s/.test(char)) i++;
-    else if (char === '/' && src[i + 1] === '/') line_comment();
-    else if (char === '/' && src[i + 1] === '*') block_comment();
-    else if (char === '"' || char === "'") {
-      let j = i + 1;
-      while (j < src.length && src[j] !== char) j += src[j] === '\\' ? 2 : 1;
-      push('str', i, j + 1);
-    } else if (char === '`') template(i, i + 1);
-    else if (char === '/' && regex_allowed()) regex();
-    else if (/[0-9]/.test(char) || (char === '.' && /[0-9]/.test(src[i + 1] ?? ''))) {
-      let j = i + 1;
-      while (/[\w.]/.test(src[j] ?? '') && !(src[j] === '.' && src[j + 1] === '.')) j++;
-      push('num', i, j);
-    } else if (/[A-Za-z_$]/.test(char)) {
-      let j = i + 1;
-      while (/[\w$]/.test(src[j] ?? '')) j++;
-      push('id', i, j);
-    } else if (char === '}' && braces[braces.length - 1] === 'tpl') {
-      braces.pop();
-      const start = i + 1;
-      push('p', i, start);
-      template(start, start);
-    } else {
-      if (char === '{') braces.push('b');
-      if (char === '}') braces.pop();
-      push('p', i, i + (OPS.find((operator) => src.startsWith(operator, i)) ?? char).length);
-    }
-  }
-  return { toks, comments };
+  const scan = new_scan(src);
+  while (scan.pos < src.length) scan_next(scan);
+  return { toks: scan.toks, comments: scan.comments };
 }
 
-// The scopes and bindings of a source text: { toks, comments, scopes, decls, refs, fn_key, function_scope }.
-// decl: { name, kind (parameter, local, function), toks: [token index], scope, shorthand: Set of token index }.
-// ref: { t: token index, decl (or null), shorthand: true when the name stands alone as an object's key and value }.
-export function analyse(src) {
-  const { toks, comments } = tokenize(src);
-  const token_count = toks.length;
-  const is = (at, text) => at >= 0 && at < token_count && toks[at].type === 'p' && toks[at].s === text;
-  const word = (at, text) => at >= 0 && at < token_count && toks[at].type === 'id' && toks[at].s === text;
-  const partner = new Array(token_count).fill(-1);
-  const encl = new Array(token_count).fill(-1);
-  const stack = [];
-  for (let i = 0; i < token_count; i++) {
-    if (toks[i].type === 'p' && CLOSE.has(toks[i].s) && stack.length > 0) { const top = stack.pop(); partner[top] = i; partner[i] = top; }
-    encl[i] = stack.length > 0 ? stack[stack.length - 1] : -1;
-    if (toks[i].type === 'p' && OPEN.has(toks[i].s)) stack.push(i);
+// The token stream with its bracket pairs, and the small questions the scope reader asks of it.
+class TokenReader {
+  constructor(toks) {
+    this.toks = toks;
+    this.n = toks.length;
+    this.partner = new Array(this.n).fill(-1);   // the closer of an opener, the opener of a closer
+    this.encl = new Array(this.n).fill(-1);      // the opener that holds each token
+    this.pair_brackets();
   }
-  const after_group = (at) => (toks[at].type === 'p' && OPEN.has(toks[at].s) && partner[at] >= 0 ? partner[at] + 1 : at + 1);
-  const scopes = [{ start: 0, end: token_count - 1, parent: null, fn: false, name: null, decls: new Map(), root: true }];
-  const add_scope = (start, end, fn, name) => {
-    const scope = { start, end, parent: null, fn, name, decls: new Map(), root: false, at: toks[start].a };
-    scopes.push(scope);
-    return scope;
-  };
-  // Is the `{` at t an object (a literal or a pattern), not a block?
-  const object_brace = (at) => {
-    if (!is(at, '{')) return false;
-    const before = toks[at - 1];
+
+  pair_brackets() {
+    const open = [];
+    for (let at = 0; at < this.n; at++) {
+      const tok = this.toks[at];
+      if (tok.type === 'p' && CLOSE.has(tok.s) && open.length > 0) {
+        const opener = open.pop();
+        this.partner[opener] = at;
+        this.partner[at] = opener;
+      }
+      this.encl[at] = open.length > 0 ? open[open.length - 1] : -1;
+      if (tok.type === 'p' && OPEN.has(tok.s)) open.push(at);
+    }
+  }
+
+  is(at, text) { return at >= 0 && at < this.n && this.toks[at].type === 'p' && this.toks[at].s === text; }
+
+  word(at, text) { return at >= 0 && at < this.n && this.toks[at].type === 'id' && this.toks[at].s === text; }
+
+  after_group(at) {
+    const tok = this.toks[at];
+    return tok.type === 'p' && OPEN.has(tok.s) && this.partner[at] >= 0 ? this.partner[at] + 1 : at + 1;
+  }
+
+  // Is the `{` at `open` an object (a literal or a pattern), not a block?
+  object_brace(open) {
+    if (!this.is(open, '{')) return false;
+    const before = this.toks[open - 1];
     if (before === undefined) return false;
     if (before.type === 'p') return ![')', '=>', ';', '{', '}'].includes(before.s);
     return !['else', 'try', 'finally', 'do'].includes(before.s);
-  };
-  // The last token of the expression body of an arrow whose body starts at t.
-  const expression_end = (at) => {
-    let open_ternaries = 0;
-    for (let scan = at; scan < token_count; scan = after_group(scan)) {
-      const k = toks[scan];
-      if (k.type === 'p' && (CLOSE.has(k.s) || k.s === ';' || k.s === ',')) return scan - 1;
-      if (is(scan, '?')) open_ternaries++;
-      if (is(scan, ':') && open_ternaries-- === 0) return scan - 1;
-      if (scan > at && k.nl && k.type === 'id' && STATEMENT_WORDS.has(k.s)) return scan - 1;
-    }
-    return token_count - 1;
-  };
-  const statement_end = (at) => {
-    if (is(at, '{')) return partner[at];
-    for (let scan = at; scan < token_count; scan = after_group(scan)) if (is(scan, ';')) return scan;
-    return token_count - 1;
-  };
-  // The end of the `= expression` at u (u itself when there is none): the token that ends it, a `,` `;` or a closer.
-  const skip_default = (at, close) => {
-    if (!is(at, '=')) return at;
-    let scan = at + 1;
-    while (scan < close && !is(scan, ',') && !is(scan, ';') && !(toks[scan].type === 'p' && CLOSE.has(toks[scan].s)) && !(toks[scan].nl && toks[scan].type === 'id' && STATEMENT_WORDS.has(toks[scan].s))) scan = after_group(scan);
-    return Math.min(scan, close);
-  };
-  // The binding tokens of the pattern at t, pushed on out as { t, shorthand }; the index after the pattern.
-  const pattern_names = (at, out) => {
-    if (toks[at]?.type === 'id') { out.push({ t: at, shorthand: false }); return at + 1; }
-    if (!is(at, '[') && !is(at, '{')) return at + 1;
-    const close = partner[at];
-    const in_object = is(at, '{');
-    let scan = at + 1;
-    while (scan < close) {
-      if (is(scan, ',')) { scan++; continue; }
-      if (is(scan, '...')) { scan = pattern_names(scan + 1, out); continue; }
-      if (in_object && is(scan, '[')) scan = partner[scan] + 1;
-      else if (in_object && !is(scan + 1, ':')) { out.push({ t: scan, shorthand: true }); scan = skip_default(scan + 1, close); continue; }
-      else if (in_object) scan++;
-      if (is(scan, ':')) scan++;
-      scan = pattern_names(scan, out);
-      scan = skip_default(scan, close);
-    }
-    return close + 1;
-  };
-  const function_name = (open) => {   // the name a function whose parameters start at `open` is known by, else null
-    let scan = open - 1;
-    if (word(scan, 'async')) scan--;
-    if (word(scan, 'function')) scan--;
-    if ((is(scan, '=') || is(scan, ':')) && toks[scan - 1]?.type === 'id') return toks[scan - 1].s;
-    return null;
-  };
-  const functions = [];   // { open, close, end, name, decl_at, params }
-  const method_names = new Set();
-  for (let i = 0; i < token_count; i++) {
-    const k = toks[i];
-    if (is(i, '{') || is(i, '${')) add_scope(i, partner[i], false, null);
-    if (word(i, 'function') && !is(i - 1, '.')) {
-      let scan = i + 1;
-      if (is(scan, '*')) scan++;
-      const named = toks[scan]?.type === 'id';
-      const open = named ? scan + 1 : scan;
-      if (is(open, '(') && is(partner[open] + 1, '{')) {
-        functions.push({ open, close: partner[open], end: partner[partner[open] + 1], name: named ? toks[scan].s : null, decl_at: named ? scan : -1 });
-      }
-    } else if (is(i, '=>')) {
-      const end = is(i + 1, '{') ? partner[i + 1] : expression_end(i + 1);
-      if (is(i - 1, ')')) functions.push({ open: partner[i - 1], close: i - 1, end, name: null, decl_at: -1 });
-      else if (toks[i - 1]?.type === 'id') functions.push({ open: i - 1, close: i - 1, end, name: null, decl_at: -1, single: true });
-    } else if (k.type === 'id' && !RESERVED.has(k.s) && is(i + 1, '(') && is(partner[i + 1] + 1, '{') && !is(i - 1, '.') && !word(i - 1, 'function')) {
-      functions.push({ open: i + 1, close: partner[i + 1], end: partner[partner[i + 1] + 1], name: k.s, decl_at: -1 });
-      method_names.add(i);
-    } else if (word(i, 'catch') && is(i + 1, '(')) {
-      functions.push({ open: i + 1, close: partner[i + 1], end: partner[partner[i + 1] + 1], name: null, decl_at: -1, catch: true });
-    } else if (word(i, 'for') && (is(i + 1, '(') || (word(i + 1, 'await') && is(i + 2, '(')))) {
-      const open = is(i + 1, '(') ? i + 1 : i + 2;
-      add_scope(open, statement_end(partner[open] + 1), false, null);
-    }
   }
+
+  // The last token of the expression body of an arrow whose body starts at `start`.
+  expression_end(start) {
+    let questions = 0;
+    for (let at = start; at < this.n; at = this.after_group(at)) {
+      const tok = this.toks[at];
+      if (tok.type === 'p' && (CLOSE.has(tok.s) || tok.s === ';' || tok.s === ',')) return at - 1;
+      if (this.is(at, '?')) questions++;
+      if (this.is(at, ':') && questions-- === 0) return at - 1;
+      if (at > start && tok.nl && tok.type === 'id' && STATEMENT_WORDS.has(tok.s)) return at - 1;
+    }
+    return this.n - 1;
+  }
+
+  statement_end(start) {
+    if (this.is(start, '{')) return this.partner[start];
+    for (let at = start; at < this.n; at = this.after_group(at)) if (this.is(at, ';')) return at;
+    return this.n - 1;
+  }
+
+  // The end of the `= expression` at `start` (`start` itself when there is none): the token that ends it, a `,` `;` or a closer.
+  skip_default(start, close) {
+    if (!this.is(start, '=')) return start;
+    let at = start + 1;
+    while (at < close && !this.ends_default(at)) at = this.after_group(at);
+    return Math.min(at, close);
+  }
+
+  ends_default(at) {
+    const tok = this.toks[at];
+    if (this.is(at, ',') || this.is(at, ';')) return true;
+    return (tok.type === 'p' && CLOSE.has(tok.s)) || (tok.nl && tok.type === 'id' && STATEMENT_WORDS.has(tok.s));
+  }
+
+  // The binding tokens of the pattern at `start`, pushed on `out` as { t, shorthand }; the index after the pattern.
+  pattern_names(start, out) {
+    if (this.toks[start]?.type === 'id') { out.push({ t: start, shorthand: false }); return start + 1; }
+    if (!this.is(start, '[') && !this.is(start, '{')) return start + 1;
+    const close = this.partner[start];
+    const in_object = this.is(start, '{');
+    for (let at = start + 1; at < close;) at = this.pattern_entry(at, close, in_object, out);
+    return close + 1;
+  }
+
+  // One entry of the pattern that ends at `close` (a comma, a rest, a key, a `key: pattern` or a name), its names pushed on `out`;
+  // the index after it.
+  pattern_entry(start, close, in_object, out) {
+    if (this.is(start, ',')) return start + 1;
+    if (this.is(start, '...')) return this.pattern_names(start + 1, out);
+    let at = start;
+    if (in_object && this.is(at, '[')) at = this.partner[at] + 1;
+    else if (in_object && !this.is(at + 1, ':')) {
+      out.push({ t: at, shorthand: true });
+      return this.skip_default(at + 1, close);
+    } else if (in_object) at++;
+    if (this.is(at, ':')) at++;
+    return this.skip_default(this.pattern_names(at, out), close);
+  }
+
+  // The name a function whose parameters start at `open` is known by, else null.
+  function_name(open) {
+    let before = open - 1;
+    if (this.word(before, 'async')) before--;
+    if (this.word(before, 'function')) before--;
+    if ((this.is(before, '=') || this.is(before, ':')) && this.toks[before - 1]?.type === 'id') return this.toks[before - 1].s;
+    return null;
+  }
+}
+
+function make_scope(toks, start, end, fn, name) {
+  return { start, end, parent: null, fn, name, decls: new Map(), root: false, at: toks[start].a };
+}
+
+// A `function name(...) { }` at the `function` keyword (token `at`), else null.
+function plain_function(reader, at) {
+  const { toks, partner } = reader;
+  let name_at = at + 1;
+  if (reader.is(name_at, '*')) name_at++;
+  const named = toks[name_at]?.type === 'id';
+  const open = named ? name_at + 1 : name_at;
+  if (!reader.is(open, '(') || !reader.is(partner[open] + 1, '{')) return null;
+  return { open, close: partner[open], end: partner[partner[open] + 1], name: named ? toks[name_at].s : null, decl_at: named
+    ? name_at : -1 };
+}
+
+// An arrow function at its `=>`, else null (an arrow with neither a parenthesised nor a lone parameter).
+function arrow_function(reader, at) {
+  const end = reader.is(at + 1, '{') ? reader.partner[at + 1] : reader.expression_end(at + 1);
+  if (reader.is(at - 1, ')')) return { open: reader.partner[at - 1], close: at - 1, end, name: null, decl_at: -1 };
+  if (reader.toks[at - 1]?.type === 'id') return { open: at - 1, close: at - 1, end, name: null, decl_at: -1, single: true };
+  return null;
+}
+
+// A method `name(...) { }` at its name (token `at`), else null.
+function method_function(reader, at) {
+  const { toks, partner } = reader;
+  const tok = toks[at];
+  if (tok.type !== 'id' || RESERVED.has(tok.s) || !reader.is(at + 1, '(') || !reader.is(partner[at + 1] + 1, '{')) return null;
+  if (reader.is(at - 1, '.') || reader.word(at - 1, 'function')) return null;
+  return { open: at + 1, close: partner[at + 1], end: partner[partner[at + 1] + 1], name: tok.s, decl_at: -1, method_at: at };
+}
+
+// A `catch (e) { }` at the `catch` keyword (token `at`), else null.
+function catch_clause(reader, at) {
+  const { partner } = reader;
+  if (!reader.word(at, 'catch') || !reader.is(at + 1, '(')) return null;
+  return { open: at + 1, close: partner[at + 1], end: partner[partner[at + 1] + 1], name: null, decl_at: -1, catch: true };
+}
+
+// The function that starts at token `at` (its `function` keyword, its `=>`, its `catch` or its method name), else null.
+function function_at(reader, at) {
+  if (reader.word(at, 'function')) return reader.is(at - 1, '.') ? null : plain_function(reader, at);
+  if (reader.is(at, '=>')) return arrow_function(reader, at);
+  return catch_clause(reader, at) ?? method_function(reader, at);
+}
+
+// The `(` of a `for (...)` or `for await (...)` at the `for` keyword t, else -1.
+function for_open(reader, at) {
+  if (!reader.word(at, 'for')) return -1;
+  if (reader.is(at + 1, '(')) return at + 1;
+  return reader.word(at + 1, 'await') && reader.is(at + 2, '(') ? at + 2 : -1;
+}
+
+// The functions of the module, the token numbers of the method names, and the scopes that are not
+// functions: the module, every `{ }` and `for (...)`.
+function find_scopes_and_functions(reader) {
+  const { toks, n: count, partner } = reader;
+  const scopes = [{ start: 0, end: count - 1, parent: null, fn: false, name: null, decls: new Map(), root: true }];
+  const functions = [];
+  for (let at = 0; at < count; at++) {
+    if (reader.is(at, '{') || reader.is(at, '${')) scopes.push(make_scope(toks, at, partner[at], false, null));
+    const found = function_at(reader, at);
+    if (found !== null) functions.push(found);
+    const open = for_open(reader, at);
+    if (open >= 0) scopes.push(make_scope(toks, open, reader.statement_end(partner[open] + 1), false, null));
+  }
+  const method_names = new Set(functions.filter((fn) => fn.method_at !== undefined).map((fn) => fn.method_at));
+  return { scopes, functions, method_names };
+}
+
+// Gives each function its parameters and its scope (from its `(` to the end of its body).
+function add_function_scopes(reader, functions, scopes) {
   for (const fn of functions) {
     fn.params = [];
     if (fn.single) fn.params.push({ t: fn.open, shorthand: false });
-    for (let scan = fn.open + 1; !fn.single && scan < fn.close;) {
-      if (is(scan, ',') || is(scan, '...')) { scan++; continue; }
-      scan = skip_default(pattern_names(scan, fn.params), fn.close);
+    for (let at = fn.open + 1; !fn.single && at < fn.close;) {
+      if (reader.is(at, ',') || reader.is(at, '...')) { at++; continue; }
+      at = reader.skip_default(reader.pattern_names(at, fn.params), fn.close);
     }
-    fn.scope = add_scope(fn.open, fn.end, !fn.catch, fn.name ?? function_name(fn.open));
+    fn.scope = make_scope(reader.toks, fn.open, fn.end, !fn.catch, fn.name ?? reader.function_name(fn.open));
+    scopes.push(fn.scope);
   }
-  scopes.sort((left, right) => left.start - right.start || right.end - left.end);
-  const scope_of = new Array(token_count).fill(scopes[0]);
+}
+
+// Sorts the scopes outermost first, sets each one's parent, and returns the innermost scope of every token.
+function link_scopes(scopes, count) {
+  scopes.sort((first, second) => first.start - second.start || second.end - first.end);
+  const scope_of = new Array(count).fill(scopes[0]);
   const open_scopes = [];
   let next = 0;
-  for (let i = 0; i < token_count; i++) {
-    while (open_scopes.length > 0 && open_scopes[open_scopes.length - 1].end < i) open_scopes.pop();
-    while (next < scopes.length && scopes[next].start <= i) {
+  for (let at = 0; at < count; at++) {
+    while (open_scopes.length > 0 && open_scopes[open_scopes.length - 1].end < at) open_scopes.pop();
+    while (next < scopes.length && scopes[next].start <= at) {
       const scope = scopes[next++];
       if (!scope.root) scope.parent = open_scopes[open_scopes.length - 1] ?? scopes[0];
       open_scopes.push(scope);
     }
-    scope_of[i] = open_scopes[open_scopes.length - 1];
+    scope_of[at] = open_scopes[open_scopes.length - 1];
   }
-  const decls = [];
-  const declare = (name, kind, at, scope, shorthand) => {
-    let decl = scope.decls.get(name);
-    if (decl === undefined) { decl = { name, kind, toks: [], scope, shorthand: new Set() }; scope.decls.set(name, decl); decls.push(decl); }
-    decl.toks.push(at);
-    if (shorthand) decl.shorthand.add(at);
-  };
-  const function_scope = (scope) => { let owner = scope; while (!owner.fn && !owner.root) owner = owner.parent; return owner; };
+  return scope_of;
+}
+
+function function_scope(scope) {
+  let found = scope;
+  while (!found.fn && !found.root) found = found.parent;
+  return found;
+}
+
+// Records a binding { name, kind, t, shorthand } in the scope: one decl per name, with every token that declares it.
+function declare(decls, scope, binding) {
+  let decl = scope.decls.get(binding.name);
+  if (decl === undefined) {
+    decl = { name: binding.name, kind: binding.kind, toks: [], scope, shorthand: new Set() };
+    scope.decls.set(binding.name, decl);
+    decls.push(decl);
+  }
+  decl.toks.push(binding.t);
+  if (binding.shorthand) decl.shorthand.add(binding.t);
+}
+
+function declare_parameters(reader, functions, scope_of, decls) {
+  const { toks } = reader;
   for (const fn of functions) {
-    for (const bound of fn.params) declare(toks[bound.t].s, fn.catch ? 'local' : 'parameter', bound.t, fn.scope, bound.shorthand);
-    if (fn.decl_at >= 0) declare(toks[fn.decl_at].s, 'function', fn.decl_at, scope_of[fn.decl_at], false);
+    for (const param of fn.params) declare(decls, fn.scope,
+      { name: toks[param.t].s, kind: fn.catch ? 'local' : 'parameter', t: param.t, shorthand: param.shorthand });
+    if (fn.decl_at >= 0) declare(decls, scope_of[fn.decl_at], { name: toks[fn.decl_at].s, kind: 'function', t: fn.decl_at, shorthand: false });
   }
-  for (let i = 0; i < token_count; i++) {
-    if (!(toks[i].type === 'id' && ['const', 'let', 'var'].includes(toks[i].s)) || is(i - 1, '.')) continue;
-    const home = toks[i].s === 'var' ? function_scope(scope_of[i]) : scope_of[i];
-    for (let scan = i + 1; scan < token_count;) {
+}
+
+function declare_locals(reader, scope_of, decls) {
+  const { toks, n: count } = reader;
+  for (let at = 0; at < count; at++) {
+    if (!(toks[at].type === 'id' && ['const', 'let', 'var'].includes(toks[at].s)) || reader.is(at - 1, '.')) continue;
+    const home = toks[at].s === 'var' ? function_scope(scope_of[at]) : scope_of[at];
+    for (let next_at = at + 1; next_at < count;) {
       const names = [];
-      scan = skip_default(pattern_names(scan, names), token_count);
-      for (const bound of names) declare(toks[bound.t].s, 'local', bound.t, home, bound.shorthand);
-      if (!is(scan, ',')) break;
-      scan++;
+      next_at = reader.skip_default(reader.pattern_names(next_at, names), count);
+      for (const name_at of names) declare(decls, home, { name: toks[name_at.t].s, kind: 'local', t: name_at.t, shorthand: name_at.shorthand });
+      if (!reader.is(next_at, ',')) break;
+      next_at++;
     }
   }
-  const lookup = (name, scope) => { for (let walk = scope; walk !== null; walk = walk.parent) { const found = walk.decls.get(name); if (found !== undefined) return found; } return null; };
+}
+
+// The declaration a name resolves to from a scope outwards, or null (a global or an import).
+function lookup(name, scope) {
+  for (let scope_up = scope; scope_up !== null; scope_up = scope_up.parent) {
+    const decl = scope_up.decls.get(name);
+    if (decl !== undefined) return decl;
+  }
+  return null;
+}
+
+// Is the token `at` not a use of a binding: not a word, a property, a method's name, an object key or a reserved word?
+function is_not_a_use(reader, at, declared_at, method_names) {
+  const tok = reader.toks[at];
+  if (tok.type !== 'id' || reader.is(at - 1, '.') || reader.is(at - 1, '?.') || method_names.has(at)) return true;
+  if (declared_at.has(at)) return false;
+  const key_place = reader.is(at - 1, '{') || reader.is(at - 1, ',');
+  return (key_place && reader.is(at + 1, ':')) || RESERVED.has(tok.s);
+}
+
+// Does the name at token `at` stand alone as an object's key and value (`{ name }`, `{ name = 1 }`)?
+function stands_alone(reader, at) {
+  const key_place = reader.is(at - 1, '{') || reader.is(at - 1, ',');
+  const ends_alone = reader.is(at + 1, ',') || reader.is(at + 1, '}') || reader.is(at + 1, '=');
+  return key_place && reader.object_brace(reader.encl[at]) && ends_alone;
+}
+
+// Every use of a name: { t: token index, decl (or null), shorthand: true when the name stands alone as an object's key and value }.
+function find_refs(reader, decls, scope_of, method_names) {
   const declared_at = new Set(decls.flatMap((decl) => decl.toks));
   const shorthand_at = new Set(decls.flatMap((decl) => [...decl.shorthand]));
   const refs = [];
-  for (let i = 0; i < token_count; i++) {
-    const k = toks[i];
-    if (k.type !== 'id' || is(i - 1, '.') || is(i - 1, '?.') || method_names.has(i)) continue;
-    const key_place = is(i - 1, '{') || is(i - 1, ',');
-    if (key_place && is(i + 1, ':') && !declared_at.has(i)) continue;
-    if (RESERVED.has(k.s) && !declared_at.has(i)) continue;
-    const alone = key_place && object_brace(encl[i]) && (is(i + 1, ',') || is(i + 1, '}') || is(i + 1, '='));
-    refs.push({ t: i, decl: lookup(k.s, scope_of[i]), shorthand: alone || shorthand_at.has(i) });
+  for (let at = 0; at < reader.n; at++) {
+    if (is_not_a_use(reader, at, declared_at, method_names)) continue;
+    refs.push({ t: at, decl: lookup(reader.toks[at].s, scope_of[at]), shorthand: stands_alone(reader, at) || shorthand_at.has(at) });
   }
-  // The dotted names of the functions around a scope, innermost last (anonymous ones `@line`); the module is `<module>`.
-  const fn_key = (scope) => {
-    const parts = [];
-    for (let outer = function_scope(scope); !outer.root; outer = function_scope(outer.parent)) parts.unshift(outer.name ?? '@' + (src.slice(0, outer.at).split('\n').length));
-    return parts.length === 0 ? '<module>' : parts.join('.');
-  };
-  return { toks, comments, scopes, decls, refs, fn_key, function_scope, lookup };
+  return refs;
+}
+
+// The dotted names of the functions around a scope, innermost last (anonymous ones `@line`); the module is `<module>`.
+function function_key(src, scope) {
+  const parts = [];
+  for (let scope_up = function_scope(scope); !scope_up.root; scope_up = function_scope(scope_up.parent))
+    parts.unshift(scope_up.name ?? '@' + (src.slice(0, scope_up.at).split('\n').length));
+  return parts.length === 0 ? '<module>' : parts.join('.');
+}
+
+// The scopes and bindings of a source text: { toks, comments, scopes, decls, refs, fn_key, function_scope, lookup }.
+// decl: { name, kind (parameter, local, function), toks: [token index], scope, shorthand: Set of token index }.
+// ref: { t: token index, decl (or null), shorthand: true when the name stands alone as an object's key and value }.
+export function analyse(src) {
+  const { toks, comments } = tokenize(src);
+  const reader = new TokenReader(toks);
+  const { scopes, functions, method_names } = find_scopes_and_functions(reader);
+  add_function_scopes(reader, functions, scopes);
+  const scope_of = link_scopes(scopes, reader.n);
+  const decls = [];
+  declare_parameters(reader, functions, scope_of, decls);
+  declare_locals(reader, scope_of, decls);
+  const refs = find_refs(reader, decls, scope_of, method_names);
+  return { toks, comments, scopes, decls, refs, fn_key: (scope) => function_key(src, scope), function_scope, lookup };
 }
