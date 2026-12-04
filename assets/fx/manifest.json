@@ -1,0 +1,7 @@
+{ "format": 1, "pack": "fx", "sources": [],
+"entries": [
+{"entry":0,"name":"fx/glint","kind":"picture","w":12,"h":13,"dx":0,"dy":0},
+{"entry":1,"name":"fx/icon_energy","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
+{"entry":2,"name":"fx/icon_data","kind":"picture","w":14,"h":14,"dx":0,"dy":0},
+{"entry":3,"name":"fx/icon_essence","kind":"picture","w":14,"h":14,"dx":0,"dy":0}
+] }

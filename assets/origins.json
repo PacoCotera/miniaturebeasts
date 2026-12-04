@@ -1,0 +1,7 @@
+{
+ "game": {
+  "repository": "miniaturebeasts",
+  "commit": "f901589fbd52b3c181288b4ac6e1eef909d53dc7",
+  "signed_list": "art/signed.json"
+ }
+}

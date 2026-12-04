@@ -1,0 +1,19 @@
+{ "format": 1, "pack": "tiles", "sources": [],
+"entries": [
+{"entry":0,"name":"tiles/palette","kind":"table"},
+{"entry":1,"name":"tiles/atlas","kind":"table"},
+{"entry":2,"name":"tiles/sprite-atlas","kind":"table"},
+{"entry":3,"name":"tiles/sprite-w","kind":"table"},
+{"entry":4,"name":"tiles/sprite-h","kind":"table"},
+{"entry":5,"name":"tiles/sprite-ax","kind":"table"},
+{"entry":6,"name":"tiles/sprite-ay","kind":"table"},
+{"entry":7,"name":"tiles/sprite-at","kind":"table"},
+{"entry":8,"name":"tiles/sprite-crown","kind":"table"},
+{"entry":9,"name":"tiles/sprite-fam","kind":"table"},
+{"entry":10,"name":"tiles/sprite-flag","kind":"table"},
+{"entry":11,"name":"tiles/tile-at","kind":"table"},
+{"entry":12,"name":"tiles/table_dark","kind":"table"},
+{"entry":13,"name":"tiles/table_told","kind":"table"},
+{"entry":14,"name":"tiles/table_blocked","kind":"table"},
+{"entry":15,"name":"tiles/table_fade","kind":"table"}
+] }

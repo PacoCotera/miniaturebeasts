@@ -1,0 +1,21 @@
+{ "format": 1, "pack": "hold", "sources": [],
+"entries": [
+{"entry":0,"name":"hold/slab","kind":"picture","w":32,"h":32,"dx":0,"dy":-2},
+{"entry":1,"name":"hold/pod_lime_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
+{"entry":2,"name":"hold/pod_lime_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12},
+{"entry":3,"name":"hold/pod_ice_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
+{"entry":4,"name":"hold/pod_ice_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12},
+{"entry":5,"name":"hold/pod_sand_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
+{"entry":6,"name":"hold/pod_sand_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12},
+{"entry":7,"name":"hold/pod_sprout_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
+{"entry":8,"name":"hold/pod_sprout_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12},
+{"entry":9,"name":"hold/pod_lavender_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6},
+{"entry":10,"name":"hold/pod_lavender_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12},
+{"entry":11,"name":"hold/pod_bone_12px","kind":"picture","w":15,"h":16,"dx":0,"dy":4},
+{"entry":12,"name":"hold/pod_bone_24px","kind":"picture","w":30,"h":32,"dx":0,"dy":8},
+{"entry":13,"name":"hold/crate_lid","kind":"picture","w":48,"h":36,"dx":0,"dy":0},
+{"entry":14,"name":"hold/crate_icon","kind":"picture","w":16,"h":14,"dx":0,"dy":0},
+{"entry":15,"name":"hold/icon_send","kind":"picture","w":28,"h":28,"dx":0,"dy":0},
+{"entry":16,"name":"hold/icon_cargo","kind":"picture","w":28,"h":28,"dx":0,"dy":0},
+{"entry":17,"name":"hold/icon_log","kind":"picture","w":28,"h":28,"dx":0,"dy":0}
+] }

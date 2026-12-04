@@ -1,0 +1,12 @@
+{ "format": 1, "pack": "light", "sources": [],
+"entries": [
+{"entry":0,"name":"light/table_night","kind":"table"},
+{"entry":1,"name":"light/table_dusk","kind":"table"},
+{"entry":2,"name":"light/table_dusk-lit","kind":"table"},
+{"entry":3,"name":"light/table_lit-near","kind":"table"},
+{"entry":4,"name":"light/table_dark","kind":"table"},
+{"entry":5,"name":"light/table_dark2","kind":"table"},
+{"entry":6,"name":"light/table_storm","kind":"table"},
+{"entry":7,"name":"light/table_fog","kind":"table"},
+{"entry":8,"name":"light/table_veil-cover","kind":"table"}
+] }

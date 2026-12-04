@@ -1,0 +1,223 @@
+// Rows 21 and 24 of docs/maintainability.md (section 7.5): every entry of every art pack has one row in its manifest, and every row's name
+// fits the grammar. The manifest is assets/<pack>/manifest.json; docs/assets.md says how a row is written and added. It reads no picture
+// and no other repository.
+// Row 21: each entry of each pack in baked/pack/ has exactly one row, whose kind, w, h, dx and dy are the pack directory's; a row with no
+// entry fails too. The floor tools/assets-floor.json keeps `entries_without_source`, the rows with no `from`; it only falls.
+// Row 24: every name is `pack/name[_state][_dir][_size][_frame][_colours]` (name_error below, the one place the grammar is written), its
+// pack is the manifest's, no name is used twice, and no two names differ only by `-` and `_`.
+// usage: node tools/check-assets.mjs [--write-floor]
+//        node tools/check-assets.mjs --rows <pack>     (the rows a pack's directory gives for entries that have none)
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pack_new, pack_open, pack_pic } from '../src/store/pack.mjs';
+import { PACK_NAME, PACK_EXT } from '../src/data/pack-file.mjs';
+import { require_rebased } from './rebased-tree.mjs';
+
+const GAME_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+const FLOOR_FILE = join(GAME_ROOT, 'tools', 'assets-floor.json');
+const MANIFEST_FORMAT = 1;
+const FIELD = /^([a-z][a-z0-9]*|[0-9]+|[0-9]+px)(-[a-z0-9]+)*$/;
+const DIRS = ['up', 'down', 'left', 'right', 'n', 'e', 's', 'w'];
+const PICTURE_FIELDS = ['w', 'h', 'dx', 'dy'];
+const HOW = ' (docs/assets.md; node tools/check-assets.mjs --rows <pack> prints the rows a pack lacks)';
+// The fields a name may end in, in the order they are taken off the end: the colours of the picture before it, a frame, a size,
+// a direction.
+const TAILS = [
+  (field) => field === 'colours',
+  (field) => /^[0-9]+$/.test(field),
+  (field) => /^[0-9]+px$/.test(field),
+  (field) => DIRS.includes(field),
+];
+
+// The fields of a name are lower-case letters and digits, the words of a field joined by `-`; the name field starts with a letter.
+function fields_error(fields) {
+  if (!fields.every((field) => FIELD.test(field))) {
+    return 'a field is not lower-case letters and digits, words joined by "-" (fields are joined by "_")';
+  }
+  return /^[a-z]/.test(fields[0]) ? null : 'the name field (the first) must start with a letter';
+}
+
+// After the name come at most a state, then the tails in their order.
+function order_error(fields) {
+  const left = [...fields];
+  for (const is_tail of TAILS) if (left.length > 1 && is_tail(left[left.length - 1])) left.pop();
+  if (left.length > 2) return 'more than name, state, direction, size, frame in that order (' + left.join('_') + ')';
+  const misplaced = left.length === 2 && TAILS.some((is_tail) => is_tail(left[1]));
+  return misplaced ? 'direction, size, frame and colours go in that order after the state' : null;
+}
+
+// Why `name` is not a name of a picture or table of `pack`, or null when it is: pack/name[_state][_dir][_size][_frame][_colours]; the
+// direction one of DIRS, the size a number and `px`, the frame a number from 0, `colours` the table of the picture before it.
+export function name_error(name, pack) {
+  if (typeof name !== 'string' || !name.startsWith(pack + '/')) return 'the name does not start with "' + pack + '/"';
+  const fields = name.slice(pack.length + 1).split('_');
+  return fields_error(fields) ?? order_error(fields);
+}
+
+// The entries of the pack file `file`, as its directory gives them: [{ entry, kind, w, h, dx, dy }], or null when it is not a pack of
+// `family`.
+export function pack_directory(file, family) {
+  const pack = pack_new();
+  if (pack_open(Uint8Array.from(readFileSync(file)), family, pack) !== 0) return null;
+  const entries = [];
+  for (let entry = 0; entry < pack.entry_n; entry++) {
+    const pic = { w: 0, h: 0, dx: 0, dy: 0 };
+    if (pack_pic(pack, entry, pic) === 0) entries.push({ entry, kind: 'picture', w: pic.w, h: pic.h, dx: pic.dx, dy: pic.dy });
+    else entries.push({ entry, kind: 'table' });
+  }
+  return entries;
+}
+
+// The packs in `root`/baked/pack in family order: [{ pack, entries }]; a file that is not a pack of its name has entries null.
+function packs_of(root) {
+  const folder = join(root, 'baked', 'pack');
+  const files = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(PACK_EXT)) : [];
+  return files.map((file) => file.slice(0, -PACK_EXT.length))
+    .map((pack) => ({ pack, family: PACK_NAME.indexOf(pack) }))
+    .filter((one) => one.family > 0)
+    .sort((one, other) => one.family - other.family)
+    .map((one) => ({ pack: one.pack, entries: pack_directory(join(folder, one.pack + PACK_EXT), one.family) }));
+}
+
+// The manifest of `pack`: { manifest, failures }; manifest is null when it cannot be read or is not a manifest of this pack.
+function manifest_of(root, pack) {
+  const file = join(root, 'assets', pack, 'manifest.json');
+  const shape = '{ "format": 1, "pack": "' + pack + '", "sources": [], "entries": [] }';
+  if (!existsSync(file)) {
+    return { manifest: null, failures: [pack + ': no assets/' + pack + '/manifest.json: make it as docs/assets.md says' + HOW] };
+  }
+  let manifest = null;
+  try { manifest = JSON.parse(readFileSync(file, 'utf8')); } catch { manifest = null; }
+  const sound = manifest !== null && manifest.format === MANIFEST_FORMAT && manifest.pack === pack
+    && Array.isArray(manifest.entries) && Array.isArray(manifest.sources);
+  if (!sound) return { manifest: null, failures: [pack + ': assets/' + pack + '/manifest.json is not JSON of the shape ' + shape] };
+  return { manifest, failures: [] };
+}
+
+// What differs between a row and the directory's entry, as words (a table has no w, h, dx or dy).
+function row_differs(row, entry) {
+  const fields = entry.kind === 'picture' ? ['kind', ...PICTURE_FIELDS] : ['kind'];
+  const wrong = fields.filter((field) => row[field] !== entry[field])
+    .map((field) => field + ' is ' + row[field] + ', the pack says ' + entry[field]);
+  if (entry.kind === 'table') for (const field of PICTURE_FIELDS) if (row[field] !== undefined) wrong.push(field + ' on a table');
+  return wrong;
+}
+
+// Row 21 for one pack: the rows, one for each entry, with the directory's numbers.
+function entries_check(pack, entries, rows) {
+  const failures = [];
+  const by_entry = new Map();
+  for (const row of rows) {
+    if (by_entry.has(row.entry)) failures.push(pack + ': entry ' + row.entry + ' has two rows: keep one');
+    by_entry.set(row.entry, row);
+  }
+  for (const entry of entries) {
+    const row = by_entry.get(entry.entry);
+    const where = pack + ': entry ' + entry.entry;
+    if (row === undefined) failures.push(where + ' (' + entry.kind + ') has no row: add one to assets/' + pack + '/manifest.json' + HOW);
+    else for (const why of row_differs(row, entry)) failures.push(where + ' ' + why + ': the row says what the pack does' + HOW);
+  }
+  for (const row of rows) {
+    const has_entry = entries.some((entry) => entry.entry === row.entry);
+    if (!has_entry) failures.push(pack + ': a row for entry ' + row.entry + ', which the pack does not have: remove it');
+  }
+  return failures;
+}
+
+// Row 24 over every name read: the grammar, the pack, no name twice, no two names that differ only by `-` and `_`.
+function names_check(named) {
+  const failures = [];
+  const seen = new Map();
+  for (const { pack, entry, name } of named) {
+    const why = name_error(name, pack);
+    if (why !== null) failures.push(pack + ': entry ' + entry + ' name "' + name + '": ' + why + ' (docs/assets.md, the names)');
+    if (typeof name !== 'string') continue;
+    const same = name.replaceAll('-', '_');
+    if (!seen.has(same)) seen.set(same, name);
+    else failures.push(pack + ': entry ' + entry + ' name "' + name + '" is also "' + seen.get(same) + '" (or only "-" and "_" differ)');
+  }
+  return failures;
+}
+
+// Reads every pack and its manifest under `root`: the failures of rows 21 and 24 and the counts the last line gives.
+export function check_assets(root) {
+  const failures = [];
+  const named = [];
+  const counts = { packs: 0, entries: 0, rows: 0, no_source: 0 };
+  for (const { pack, entries } of packs_of(root)) {
+    counts.packs += 1;
+    if (entries === null) { failures.push(pack + ': baked/pack/' + pack + PACK_EXT + ' is not a pack of that name'); continue; }
+    counts.entries += entries.length;
+    const found = manifest_of(root, pack);
+    failures.push(...found.failures);
+    if (found.manifest === null) continue;
+    const rows = found.manifest.entries;
+    counts.rows += rows.length;
+    counts.no_source += rows.filter((row) => row.from === undefined).length;
+    failures.push(...entries_check(pack, entries, rows));
+    for (const row of rows) named.push({ pack, entry: row.entry, name: row.name });
+  }
+  failures.push(...names_check(named));
+  return { failures, counts };
+}
+
+// The rows a pack's directory gives for entries that have none, as text to paste into its manifest; the name is left empty for the person.
+export function rows_missing(root, pack) {
+  const family = PACK_NAME.indexOf(pack);
+  const file = join(root, 'baked', 'pack', pack + PACK_EXT);
+  const entries = family > 0 && existsSync(file) ? pack_directory(file, family) : null;
+  if (entries === null) return null;
+  const found = manifest_of(root, pack);
+  const have = new Set(found.manifest === null ? [] : found.manifest.entries.map((row) => row.entry));
+  const sizes = (entry) => (entry.kind === 'picture' ? PICTURE_FIELDS.map((field) => ', "' + field + '": ' + entry[field]).join('') : '');
+  return entries.filter((entry) => !have.has(entry.entry))
+    .map((entry) => '{ "entry": ' + entry.entry + ', "name": "", "kind": "' + entry.kind + '"' + sizes(entry) + ' }');
+}
+
+// The last lines: the failures first, then the one line of counts against the floor. Returns the exit code.
+function report(result, floor) {
+  const { failures, counts } = result;
+  for (const line of failures) console.log('FAIL ' + line);
+  const kept = floor === null ? null : floor.entries_without_source;
+  let bad = failures.length;
+  if (kept !== null && counts.no_source > kept) {
+    console.log('FAIL entries with no source rose from ' + kept + ' to ' + counts.no_source
+      + ': give the new rows their `from` (docs/assets.md); the floor never rises');
+    bad += 1;
+  }
+  const floor_text = kept === null ? 'missing: node tools/check-assets.mjs --write-floor' : kept;
+  console.log('check-assets: ' + counts.packs + ' packs, ' + counts.entries + ' entries, ' + counts.rows + ' rows, '
+    + counts.no_source + ' entries with no source (floor ' + floor_text + ')');
+  if (bad === 0 && counts.no_source < kept) console.log('lower the floor with --write-floor in the same commit');
+  return kept === null || bad > 0 ? 1 : 0;
+}
+
+// --write-floor: the floor takes today's count when it is lower (or the file is new); it never rises.
+function write_floor(result, floor) {
+  const now = result.counts.no_source;
+  if (floor !== null && now > floor.entries_without_source) {
+    console.log('REFUSED: entries with no source (' + now + ') are above the floor (' + floor.entries_without_source
+      + '); the floor never rises');
+    return 1;
+  }
+  require_rebased(FLOOR_FILE);
+  writeFileSync(FLOOR_FILE, JSON.stringify({ entries_without_source: now }, null, 1) + '\n');
+  console.log('floor written: ' + FLOOR_FILE + ' (' + now + ')');
+  return 0;
+}
+
+function main(args) {
+  if (args[0] === '--rows') {
+    const rows = args[1] === undefined ? null : rows_missing(GAME_ROOT, args[1]);
+    if (rows === null) { console.log('usage: node tools/check-assets.mjs --rows <pack>   (a pack of baked/pack/)'); return 1; }
+    for (const row of rows) console.log(row + ',');
+    return 0;
+  }
+  const floor = existsSync(FLOOR_FILE) ? JSON.parse(readFileSync(FLOOR_FILE, 'utf8')) : null;
+  const result = check_assets(GAME_ROOT);
+  if (args.includes('--write-floor') && result.failures.length === 0) return write_floor(result, floor);
+  return report(result, floor);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));

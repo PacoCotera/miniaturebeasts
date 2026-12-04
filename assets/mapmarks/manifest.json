@@ -1,0 +1,19 @@
+{ "format": 1, "pack": "mapmarks", "sources": [],
+"entries": [
+{"entry":0,"name":"mapmarks/flag_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":1,"name":"mapmarks/landmark-q_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":2,"name":"mapmarks/landmark-q_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0},
+{"entry":3,"name":"mapmarks/landmark-found_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":4,"name":"mapmarks/landmark-found_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0},
+{"entry":5,"name":"mapmarks/gate_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":6,"name":"mapmarks/gate_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0},
+{"entry":7,"name":"mapmarks/pod_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":8,"name":"mapmarks/skull_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":9,"name":"mapmarks/arrow-storm_e_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":10,"name":"mapmarks/arrow-storm_w_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":11,"name":"mapmarks/loika-seen_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":12,"name":"mapmarks/loika-seen_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0},
+{"entry":13,"name":"mapmarks/tracks_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":14,"name":"mapmarks/trodden_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0},
+{"entry":15,"name":"mapmarks/trodden_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0}
+] }

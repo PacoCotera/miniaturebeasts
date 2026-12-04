@@ -1,0 +1,14 @@
+{ "format": 1, "pack": "weather", "sources": [],
+"entries": [
+{"entry":0,"name":"weather/rain","kind":"picture","w":4,"h":11,"dx":0,"dy":0},
+{"entry":1,"name":"weather/bolt_yellow","kind":"picture","w":12,"h":16,"dx":0,"dy":0},
+{"entry":2,"name":"weather/bolt_cream","kind":"picture","w":12,"h":16,"dx":0,"dy":0},
+{"entry":3,"name":"weather/fog-mark","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
+{"entry":4,"name":"weather/puff_tone","kind":"table"},
+{"entry":5,"name":"weather/puff_0","kind":"picture","w":192,"h":96,"dx":0,"dy":0},
+{"entry":6,"name":"weather/puff_1","kind":"picture","w":144,"h":72,"dx":0,"dy":0},
+{"entry":7,"name":"weather/puff_2","kind":"picture","w":192,"h":96,"dx":0,"dy":0},
+{"entry":8,"name":"weather/puff_3","kind":"picture","w":144,"h":96,"dx":0,"dy":0},
+{"entry":9,"name":"weather/puff_4","kind":"picture","w":192,"h":96,"dx":0,"dy":0},
+{"entry":10,"name":"weather/puff_5","kind":"picture","w":192,"h":96,"dx":0,"dy":0}
+] }

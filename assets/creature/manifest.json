@@ -1,0 +1,17 @@
+{ "format": 1, "pack": "creature", "sources": [],
+"entries": [
+{"entry":0,"name":"creature/rows","kind":"table"},
+{"entry":1,"name":"creature/loika_idle","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":2,"name":"creature/loika_step","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":3,"name":"creature/tuikis_idle","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":4,"name":"creature/tuikis_step","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":5,"name":"creature/untuva_idle","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":6,"name":"creature/mini_loika","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
+{"entry":7,"name":"creature/mini_tuikis","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
+{"entry":8,"name":"creature/mini_untuva","kind":"picture","w":12,"h":12,"dx":0,"dy":0},
+{"entry":9,"name":"creature/table_dusk","kind":"table"},
+{"entry":10,"name":"creature/table_night","kind":"table"},
+{"entry":11,"name":"creature/palette-extra_at","kind":"table"},
+{"entry":12,"name":"creature/palette-extra_colour","kind":"table"},
+{"entry":13,"name":"creature/top_loika","kind":"table"}
+] }

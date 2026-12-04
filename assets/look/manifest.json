@@ -1,0 +1,18 @@
+{ "format": 1, "pack": "look", "sources": [],
+"entries": [
+{"entry":0,"name":"look/you-here_still","kind":"picture","w":24,"h":30,"dx":0,"dy":0},
+{"entry":1,"name":"look/take-pod_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":2,"name":"look/take-fruit_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":3,"name":"look/take-charge_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":4,"name":"look/take-warm_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":5,"name":"look/take-dew_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":6,"name":"look/take-tuft_still","kind":"picture","w":26,"h":26,"dx":0,"dy":0},
+{"entry":7,"name":"look/wind_n","kind":"picture","w":16,"h":16,"dx":0,"dy":0},
+{"entry":8,"name":"look/wind_n_colours","kind":"table"},
+{"entry":9,"name":"look/wind_e","kind":"picture","w":16,"h":16,"dx":0,"dy":0},
+{"entry":10,"name":"look/wind_e_colours","kind":"table"},
+{"entry":11,"name":"look/wind_s","kind":"picture","w":16,"h":16,"dx":0,"dy":0},
+{"entry":12,"name":"look/wind_s_colours","kind":"table"},
+{"entry":13,"name":"look/wind_w","kind":"picture","w":16,"h":16,"dx":0,"dy":0},
+{"entry":14,"name":"look/wind_w_colours","kind":"table"}
+] }

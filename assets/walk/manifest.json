@@ -1,0 +1,19 @@
+{ "format": 1, "pack": "walk", "sources": [],
+"entries": [
+{"entry":0,"name":"walk/palette","kind":"table"},
+{"entry":1,"name":"walk/pawn_step_down_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":2,"name":"walk/pawn_step_down_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":3,"name":"walk/pawn_step_left_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":4,"name":"walk/pawn_step_left_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":5,"name":"walk/pawn_step_up_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":6,"name":"walk/pawn_step_up_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":7,"name":"walk/pawn_creep_down","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":8,"name":"walk/pawn_creep_left","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":9,"name":"walk/pawn_creep_up","kind":"picture","w":32,"h":32,"dx":0,"dy":0},
+{"entry":10,"name":"walk/bush_full","kind":"picture","w":25,"h":18,"dx":0,"dy":0},
+{"entry":11,"name":"walk/bush_bare","kind":"picture","w":25,"h":18,"dx":0,"dy":0},
+{"entry":12,"name":"walk/bush_full-mirror","kind":"picture","w":25,"h":18,"dx":0,"dy":0},
+{"entry":13,"name":"walk/bush_bare-mirror","kind":"picture","w":25,"h":18,"dx":0,"dy":0},
+{"entry":14,"name":"walk/bush_mirror-map","kind":"table"},
+{"entry":15,"name":"walk/fruit","kind":"picture","w":12,"h":12,"dx":0,"dy":0}
+] }

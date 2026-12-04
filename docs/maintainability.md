@@ -265,7 +265,7 @@ Sizes: **XS** minutes, **S** one small job, **M** one job over a layer, **L** a 
 | # | Job | Size | What | Waits for, not beside |
 | --- | --- | --- | --- | --- |
 | 1 | `rewrite-assets-1` | XS | Row 20: the pack check that exists becomes a row of `tools/check-all.sh` | Now. Not beside a job that edits `tools/check-all.sh` (`rewrite-checks-maint-1`, `-2`, `-4`): one word, rebase |
-| 2 | `rewrite-assets-2` | M | The manifest: `docs/assets.md` (its format), `assets/origins.json`, one `assets/<pack>/manifest.json` a pack with a row for each of the 342 entries, the tool that writes and checks them (`tools/check-assets.mjs`, `tools/assets-floor.json`); rows 21 and 24 | After 1. Not beside `rewrite-map-3` or `-3b` (they add entries to `mapmarks.pack`) |
+| 2 | `rewrite-assets-2` | M | The manifest: `docs/assets.md` (its format), `assets/origins.json`, one `assets/<pack>/manifest.json` a pack with a row for each of the 342 entries, the tool that writes and checks them (`tools/check-assets.mjs`, `tools/assets-floor.json`); rows 21 and 24 | After 1. Not beside `rewrite-map-3` or `-3b` (they add entries to `mapmarks.pack`). **Done:** rows 21 and 24 are in the gate (358 entries at its push) |
 | 3 | `rewrite-assets-3` | M | The sources come in: the 77 pictures copied byte for byte from the pinned commit, the pixel desk's marks, each with its row; rows 22 and 25 | After 2. Needs the art director's line on the three unsigned look marks and the pixel desk's line on its marks; without them those rows go on the floor by name |
 | 4 | `rewrite-assets-4` | M | The pack tool reads pictures through the manifest; the first pack, `pieces` (27 sources), is made from `assets/`; its number file and its baker go; row 23 | After 3 |
 | 5 | `rewrite-assets-5` | M | `hud`, `fx`, `look` (the two others are made in part from the top bar's pieces, so it moves first) | After 4 |
@@ -425,10 +425,10 @@ Rows 20 to 27 of section 2. Seven of them are one tool, `tools/check-assets.mjs`
 | Row | Size | What it reads | On a machine without the old game's repository | Floor today | Built by, not beside |
 | --- | --- | --- | --- | --- | --- |
 | 20 Packs are what their sources give | XS | `baked/`, later `assets/` | Runs whole | 0 differ | `rewrite-assets-1`: done, the row is in the gate |
-| 21 Every entry has a row | S | The packs' directories and the manifests | Runs whole | 342 without a row, then 0; 342 with no source, falling | `rewrite-assets-2`; not beside `rewrite-map-3`, `-3b` |
+| 21 Every entry has a row | S | The packs' directories and the manifests | Runs whole | 0 without a row (hard); 358 with no source, falling (`tools/assets-floor.json`) | `rewrite-assets-2`: done, the row is in the gate |
 | 22 Every source is its row's file | S | `assets/`; and the origin's objects at the pinned commit through git | **The hash of every file in `assets/` is checked everywhere.** The origin half (the origin's bytes are the same; the sign is on the signed list at that commit) runs where the repository is found and prints `SKIPPED: the origin is not here` elsewhere, as the gate's save lane does: never a silent pass, never red. A commit that changes a row's hash or origin is pushed only from a machine where that half ran, and its report carries the line | 0 wrong; no sign: 3 by name | `rewrite-assets-3` |
 | 23 No second copy | XS | The list of files `tools/art-pack.mjs` reads outside `assets/` | Runs whole | 23 files by name | `rewrite-assets-4`, lowered by 5 to 10 |
-| 24 Names | XS | The manifests | Runs whole | 0 | `rewrite-assets-2` |
+| 24 Names | XS | The manifests | Runs whole | 0 | `rewrite-assets-2`: done, the row is in the gate |
 | 25 No picture read outside the manifest | S | The text of `tools/` and `parity/` bake scripts | Runs whole | 10 scripts by name | `rewrite-assets-3`, lowered by 4 to 10 |
 | 26 Every entry is used | M | The loaders of `src/store/`, run on the packs with a reader that counts | Runs whole | Measured by its job; 3 known | `rewrite-assets-11`; not beside a job editing `src/store/*art.mjs` |
 | 27 Sound, words and type have a row | S | `assets/data.json`, `src/data/` | The rows are checked everywhere; the comparisons with the reference's text print `SKIPPED` without the tree | 0 rows of 22 words files, 1 sound table, 3 fonts | `rewrite-assets-12` |
