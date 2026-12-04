@@ -15,7 +15,7 @@ test("the panel is inside the window with side margins: 24 on a phone, 48 on a l
     assert.ok(inside(p.panel, w.W, w.H), tag + ": the panel is inside the window");
     assert.ok(p.panel.x >= (w.coarse ? 24 : 48) - 1e-9 && w.W - (p.panel.x + p.panel.w) >= (w.coarse ? 24 : 48) - 1e-9, tag + ": side margins");
     assert.ok(p.panel.y >= BAR, tag + ": the panel is under the bar");
-    if (!w.coarse) assert.ok(p.panel.w <= LAPTOP_MAX_W, tag + ": the laptop panel is at most 1040 wide");
+    if (!w.coarse && p.dev === "companion") assert.ok(p.panel.w <= LAPTOP_MAX_W, tag + ": the laptop Companion's panel is at most 1040 wide (bug 213: the Station's panel is as wide as its whole 1024 face needs)");
     assert.ok(inside(p.screen, w.W, w.H) && p.screen.x >= p.panel.x && p.screen.x + p.screen.w <= p.panel.x + p.panel.w && p.screen.y >= p.panel.y && p.screen.y + p.screen.h <= p.panel.y + p.panel.h, tag + ": the screen is in the panel");
   });
 });
@@ -71,7 +71,7 @@ test("the first-view numbers of the signed design (390 × 844, 1440 × 900)", ()
   const c = plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "companion" });
   assert.deepEqual([c.panel.w, Math.round(c.panel.h)], [342, 618]); assert.ok(c.screen.w > 328 && c.screen.w <= 330);   // bug 135 ("screen is tiny"), one scale (code-audit step 6): the width's fit (330) floored to 1/64 device px per lp, which is what the shell draws, so the plan says what is drawn; not the whole ×2 (300, 91% of it)
   const l = plan({ W: 1440, H: 900, dpr: 1, coarse: false, dev: "companion" }); assert.deepEqual([l.panel.w, l.panel.h, l.margins.side], [770, 624, 335]);
-  const s = plan({ W: 1440, H: 900, dpr: 1, coarse: false, dev: "station" }); assert.deepEqual([s.panel.w, Math.round(s.panel.h), s.margins.side], [1040, 446, 200]);
+  const s = plan({ W: 1440, H: 900, dpr: 1, coarse: false, dev: "station" }); assert.deepEqual([s.panel.w, Math.round(s.panel.h), s.margins.side], [1344, 624, 48]);   // bug 213: the whole 1024 x 600 face at x1 (the panel is as wide as the window allows, not capped at 1040)
 });
 
 test("a short phone upright (Safari with its bars): the Companion is drawn whole at the scale the height gives; its screen ends above the keys; the Dock row is inside the window and clear of the build line", () => {
@@ -102,24 +102,25 @@ test("a short phone upright (Safari with its bars): the Companion is drawn whole
 test("the Station on a phone: x0.6 in a window (view) where the whole screen would be smaller; the whole screen wherever x0.6 fits; no turn hint", () => {
   for (const [W, H] of [[390, 844], [360, 780], [844, 390], [932, 430]]) for (const asleep of [false, true]) {
     const p = plan({ W, H, dpr: 3, coarse: true, dev: "station", asleep }), tag = `${W}×${H}${asleep ? " asleep" : ""}`;
-    assert.ok(ZOOM - p.scale >= 0 && ZOOM - p.scale < 1 / 64 / 3 + 1e-9, tag + ": x0.6, floored to 1/64 device px (one scale, code-audit step 6: the plan says what is drawn)"); assert.ok(p.view && p.view.w < 1024 && p.view.h <= 600, tag + ": a window on part of the screen");
-    assert.ok(Math.abs(p.screen.w - p.view.w * p.scale) < 1e-6 && Math.abs(p.screen.h - p.view.h * p.scale) < 1e-6, tag + ": the window is the view at x0.6");
+    assert.ok(p.scale < ZOOM, tag + ": under x0.6 (bug 213: the whole face scaled down, never a crop of it)"); assert.equal(p.view, null, tag + ": no window: the whole screen");
+    assert.ok(Math.abs(p.screen.w - 1024 * p.scale) < 1e-6 && Math.abs(p.screen.h - 600 * p.scale) < 1e-6, tag + ": the whole 1024 x 600 face, uniformly scaled (landscape, 1024:600)");
     assert.ok(!("hint" in p) || p.hint == null, tag + ": no turn hint");
     if (p.note) assert.ok(p.note.y >= BAR + 16 - 1e-9 && p.note.y + p.note.h + 16 <= p.panel.y + 1e-9, tag + ": the asleep note under the bar, above the panel");
   }
-  assert.equal(plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "station" }).view.h, 600, "390×844 awake: the window as tall as the screen");
+  { const p = plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "station" }); assert.ok(Math.abs(p.screen.w - 342 + 12) < 1 / 64 * 1024 + 1e-6 && p.screen.w <= 330, "390×844 awake: the face fills the panel's inner width"); }
   for (const [W, H, dpr, coarse] of [[1440, 900, 1, false], [1280, 720, 1, false]]) assert.equal(plan({ W, H, dpr, coarse, dev: "station" }).view, null, `${W}×${H}: the whole screen on a laptop`);
   assert.equal(plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "companion" }).view, null, "the Companion is always whole");
 });
-test("Home's narrow form (the `narrow` the page tells the Station): only the Station on a phone held upright, a window of at most 530 lp, centred in the panel on a wider phone; never sideways, on a laptop, or on the Companion", () => {
-  for (const [W, H] of [[390, 844], [393, 659], [360, 780], [430, 932]]) for (const asleep of [false, true]) {
-    const p = plan({ W, H, dpr: 3, coarse: true, dev: "station", asleep }), tag = `${W}×${H}${asleep ? " asleep" : ""}`;
-    assert.equal(p.form, "up"); assert.equal(p.narrow, true, tag + ": narrow upright"); assert.ok(p.view.w <= 530 + 1e-6, tag + ": the window is at most 530 lp wide");
-    assert.ok(p.screen.x >= p.panel.x - 1e-9 && p.screen.x + p.screen.w <= p.panel.x + p.panel.w + 1e-9, tag + ": the window stays inside the panel");
+test("Home's narrow form is never asked for (bug 213: the Station is its own landscape 1024 x 600 frame, whole, on every window): not narrow, no window, the face centred in the panel", () => {
+  for (const [W, H] of [[390, 844], [393, 659], [360, 780], [430, 932], [844, 390], [932, 430], [1440, 900], [1280, 720]]) for (const asleep of [false, true]) {
+    const p = plan({ W, H, dpr: 3, coarse: W < 1000, dev: "station", asleep }), tag = `${W}×${H}${asleep ? " asleep" : ""}`;
+    assert.ok(!p.narrow, tag + ": not narrow"); assert.equal(p.view, null, tag + ": no window");
+    assert.ok(Math.abs(p.screen.w / p.screen.h - 1024 / 600) < 1e-3, tag + ": the 1024:600 landscape shape");
+    assert.ok(p.screen.x >= p.panel.x - 1e-9 && p.screen.x + p.screen.w <= p.panel.x + p.panel.w + 1e-9, tag + ": the face stays inside the panel");
   }
-  { const p = plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "station" }); assert.equal(p.view.w, 530, "390×844: the window is 530 lp wide, 1:1 at x0.6"); assert.equal(p.view.h, 600); assert.ok(Math.abs(p.screen.w - 318) < 0.7, "318 CSS px (530 lp at the 1/64-floored x0.6)"); }
-  { const p = plan({ W: 430, H: 932, dpr: 3, coarse: true, dev: "station" }); assert.equal(p.view.w, 530, "a wider phone: still 530 lp, not more of the screen"); assert.ok(Math.abs((p.screen.x - p.panel.x) - (p.panel.x + p.panel.w - p.screen.x - p.screen.w)) < 1e-6, "centred in the panel"); }
-  for (const [W, H, dpr, coarse] of [[844, 390, 3, true], [932, 430, 3, true], [1440, 900, 1, false], [1280, 720, 1, false]]) assert.ok(!plan({ W, H, dpr, coarse, dev: "station" }).narrow, `${W}×${H}: not narrow`);
+  { const p = plan({ W: 430, H: 932, dpr: 3, coarse: true, dev: "station" }); assert.ok(Math.abs((p.screen.x - p.panel.x) - (p.panel.x + p.panel.w - p.screen.x - p.screen.w)) < 1e-6, "centred in the panel"); }
+  { const p = plan({ W: 1600, H: 900, dpr: 1, coarse: false, dev: "station" }); assert.equal(p.scale, 1, "a wide window: the face at x1"); }
+  assert.ok(!plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "companion" }).narrow, "the Companion is never narrow");
   assert.ok(!plan({ W: 390, H: 844, dpr: 3, coarse: true, dev: "companion" }).narrow, "the Companion is never narrow");
 });
 
@@ -175,8 +176,8 @@ test("the dock's sheet: a bottom sheet on a phone, centred on a laptop, the e-pa
 test("the Station's Bay on an upright phone is the narrow window, whole inside the panel (412, 390, 522 wide)", () => {
   for (const [W, H, dpr] of [[412, 915, 2], [390, 844, 3], [522, 935, 3]]) {
     const p = plan({ W, H, dpr, coarse: true, dev: "station" }), tag = W + "x" + H;
-    assert.ok(p.view && p.narrow && p.view.w <= 530 + 1e-6, tag + ": the narrow window");
-    assert.ok(p.view.w >= 530 - 1e-6 && p.view.h >= 600 - 1e-6, tag + ": the whole 530 x 600 form is in view, no pan");
+    assert.ok(p.view == null && !p.narrow, tag + ": bug 213: the whole face, no window");
+    assert.ok(Math.abs(p.screen.w - 1024 * p.scale) < 1e-6 && Math.abs(p.screen.h - 600 * p.scale) < 1e-6, tag + ": the whole 1024 x 600 face in view, no pan");
     assert.ok(p.screen.x >= p.panel.x - 1e-9 && p.screen.x + p.screen.w <= p.panel.x + p.panel.w + 1e-9, tag + ": the screen right edge is inside the panel");
     assert.equal(p.whole, undefined, tag + ": no whole-screen flag");
   }
