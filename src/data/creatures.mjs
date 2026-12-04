@@ -117,9 +117,8 @@ export const CREATURE_ROW_HOP = 3;
 export const CREATURE_ROW_N = 4;
 
 // What a wild creature is doing, by the reference's own word for it (a token's `st`). A save names one of them.
-// Only rules/habit.mjs and rules/ease.mjs read it and state/creature.mjs sets only ST_IDLE and ST_HAB: the other ways are not made, and the
-// value
-// is kept so a place comes back as the save left it. A word the reference has and no save has met is ST_IDLE.
+// The rules that make a state are the creatures' (rules/notice.mjs, flight.mjs, seek.mjs, habit.mjs); a state no rule makes yet (shelter,
+// dive, hidden) is kept so a place comes back as the save left it. A word the reference has and no save has met is ST_IDLE.
 export const ST_IDLE = 0;
 export const ST_ALERT = 1;
 export const ST_WATCH = 2;
@@ -130,10 +129,13 @@ export const ST_SHELTER = 6;
 export const ST_EAT = 7;
 export const ST_DIVE = 8;
 export const ST_HIDDEN = 9;
-export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden'];   // by code
+export const ST_SEEK = 10;
+export const ST_FULL = 11;
+// The reference's word of each state, by code.
+export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full'];
 // 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING). The
-// states of kinds not built yet (shake, glow, full, curl) join this table when their kind is.
-export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+// states of kinds not built yet (shake, glow, curl) join this table when their kind is.
+export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
 export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call
@@ -146,6 +148,20 @@ export const APPROACH_STOP = 2;       // it stops coming at this many tiles
 export const WATCH_T = 3;             // quiet actions it watches after a flight before it is idle again
 export const STRIKE_STARTLE = 3;      // a strike within this many tiles startles a creature
 export const FLEE_PACE = 2;           // tiles of flight in one action, at most
+// Coming for fruit on the ground (the reference's creatureTick, seek and eat, and seekPace in logic/creatures.mjs).
+export const SEEK_RANGE = 10;         // fruit further than this, in tiles each way, is not gone for
+export const SEEK_KEEP = 3;           // tiles he must stand from a fruit before an eater goes for it
+export const SEEK_KEEP_CLOSE = 1;     // the same for a curious creature, and in fog
+export const SEEK_PACE_FAR = 6;       // over this many tiles to the fruit it takes three steps an action
+export const SEEK_PACE_MID = 3;       // over this many two, else one
+export const EAT_T = 2;               // actions it stands eating
+// What a creature's moment is (the reference's actDone and shedReady, tuning.mjs SHED_BOND and SHED_MAX): the acts it may have done
+// this expedition (game.momented), the pods the moments may drop an expedition, and the chance that a creature not ready to shed but
+// that has eaten or settled sheds all the same, as the first draw that fails it: ceil(0.5 * 2^32).
+export const MOMENT_ACT_EAT = 1;
+export const MOMENT_ACT_SETTLE = 2;
+export const SHED_MAX = 1;
+export const SHED_BOND_BELOW = 2147483648;
 // An idle creature in his sight takes one small step in about one action in three (the reference's stirStep), the share as the first draw
 // that fails it, ceil(1/3 * 2^32); it holds still within this many tiles beyond the carry of his step.
 export const STIR_BELOW = 1431655766;

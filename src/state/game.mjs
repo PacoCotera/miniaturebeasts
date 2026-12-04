@@ -21,6 +21,7 @@ import { weather_new } from './weather.mjs';
 import { strike_new } from './strike.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
+import { moment_new } from './moment.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -39,6 +40,7 @@ function parts_new() {
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
+    moment: moment_new(),        // what the creatures did this expedition (state/moment.mjs holds its writers)
     // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from
     // it. Null in a game made without one.
     world: null,

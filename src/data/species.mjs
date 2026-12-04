@@ -35,6 +35,20 @@ export const SP_WANDER_BELOW = Uint32Array.from([
   1717986919, 2147483648, 1717986919, 1717986919, 1717986919,
   1717986919, 858993460, 1717986919, 1717986919, 2147483648,
 ]);
+// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit, a warm stone, a dig,
+// fog, stillness, aired scales.
+export const MOMENT_NONE = 0;
+export const MOMENT_SHAKE = 1;
+export const MOMENT_CALM = 2;
+export const MOMENT_MEAL = 3;
+export const MOMENT_GRAB = 4;
+export const MOMENT_WARM = 5;
+export const MOMENT_DIG = 6;
+export const MOMENT_FOG = 7;
+export const MOMENT_STILL = 8;
+export const MOMENT_AIR = 9;
+// The moment of each kind.
+export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0, 0, 8, 0, 0, 9]);
 // The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).
 export const SP_SHED_BELOW = Uint32Array.from([
   429496730, 429496730, 429496730, 429496730, 429496730,

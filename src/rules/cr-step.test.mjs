@@ -2,6 +2,7 @@
 // Run: node --test src/rules/cr-step.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { cr_can_stand, cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { scene, wild } from './wild-scene.test.mjs';
 
@@ -26,6 +27,6 @@ test('a creature stands on open ground, not outside the place, not on him and no
 test('a step toward a tile is one tile nearer to it', () => {
   const s = scene(10, 5);
   const i = wild(s, { id: 40, sp: UNTUVA, x: 8, y: 2 });
-  cr_step_toward(s.g, s.lv, i, 2, 2);
+  cr_step_toward(s.g, s.lv, i, 2 * TILE_KEY + 2, 0);
   assert.equal(cr_manhattan(s.pl.cr_x[i], s.pl.cr_y[i], 2, 2), 5);
 });

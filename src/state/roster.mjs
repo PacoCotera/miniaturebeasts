@@ -68,6 +68,17 @@ export function roster_write(rec, r) {
   }
 }
 
+// The place in the list of the creature with this id, or -1.
+export function roster_index(roster, id) {
+  for (let i = 0; i < roster.n; i++) if (roster.id[i] === id) return i;
+  return -1;
+}
+
+// Creature i dropped a pod on expedition `exp` (the reference's `w.s`).
+export function roster_shed(roster, i, exp) {
+  roster.s[i] = exp;
+}
+
 // Creature i roams to `cell` (the reference's `w.c = pick`).
 export function roster_move(r, i, cell) {
   r.cell[i] = cell;

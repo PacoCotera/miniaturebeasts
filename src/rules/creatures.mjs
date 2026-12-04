@@ -5,8 +5,9 @@
 // Writes only through state/ (game_cr_*); the places they may stand are the level's (blocking table, set pieces) and the pawn's tile. Her
 // sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
 // before her habit. The notice, the alert, the flight and the approach are rules/notice.mjs and rules/flight.mjs; the small idle step is
-// rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. Not here, later steps': the dive, the seek, shelter,
-// settle and moment rules of the other kinds, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
+// rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. A creature that eats comes for fruit on the ground
+// (rules/seek.mjs) and a full one sheds (rules/moment.mjs). Not here, later steps': the dive, shelter, settle and the other moments, her
+// calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
@@ -23,6 +24,8 @@ import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { stir_step } from './stir.mjs';
+import { seek_start } from './seek.mjs';
+import { moment_finish } from './moment.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
@@ -110,7 +113,7 @@ function path_step_toward(game, lv, i, tx, ty, steps) {
     if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
     const target_field = field_for(cw, lv, tx, ty);
     const here = target_field[pl.cr_y[i] * width + pl.cr_x[i]];
-    if (here < 0) { cr_step_toward(game, lv, i, tx, ty); continue; }
+    if (here < 0) { cr_step_toward(game, lv, i, ty * TILE_KEY + tx, 0); continue; }
     cw.shut.fill(0);
     for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
     cw.shut[game.y * width + game.x] = 1;
@@ -127,7 +130,7 @@ function path_step_toward(game, lv, i, tx, ty, steps) {
     const best = path_next(game, lv, i, field);
     if (best < 0) {
       game_cr_held(game, i, pl.cr_held[i] + 1);
-      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, tx, ty);
+      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, ty * TILE_KEY + tx, 0);
       return;
     }
     game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
@@ -210,7 +213,8 @@ function creature_act(game, level, i, rt, step) {
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
     creature_released(game, i, rt);
   }
-  if (game_here(game).cr_hide[i] !== 0 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (game_here(game).cr_hide[i] !== 0 || moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (game_here(game).cr_st[i] === ST_IDLE && seek_start(game, level, i, WORLD) === 1) return;
   if (routine) creature_routine(game, level, i, rt, step);
   else creature_wander(game, level, i);
 }

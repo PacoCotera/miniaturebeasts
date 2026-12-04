@@ -27,6 +27,7 @@ import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach } from '../state/night.mjs';
+import { moment_clear } from '../state/moment.mjs';
 import { press_action } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -119,6 +120,7 @@ function set_out(game, world) {
   game_acts_clear(game);   // the expedition's action count starts at none
   game_turn_clear(game);   // and the place has turned for none of its actions
   game_calls_clear(game);   // so do the Calls made in each place
+  moment_clear(game.moment);   // and what the creatures did
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck

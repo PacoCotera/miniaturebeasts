@@ -54,6 +54,11 @@ export function game_cr_goes(game, i, go) {
   game_here(game).cr_go[i] = go;
 }
 
+// The id of the fruit it goes for.
+export function game_cr_fid(game, i, fid) {
+  game_here(game).cr_fid[i] = fid;
+}
+
 // The tiles of flight it has left, NO_FLIGHT when it is not fleeing.
 export function game_cr_flight(game, i, fl) {
   game_here(game).cr_fl[i] = fl;

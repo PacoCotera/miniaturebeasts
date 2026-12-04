@@ -5,7 +5,7 @@
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
 // Not here, later: the settling creature's Call (its calm count), the loud act's ring, the partner's calm, the weather's shelter.
 import {
-  NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, BOLD_CURIOUS, BOLD_NOTICE, NOTICE_FOG, ALERT_T, APPROACH_T,
+  NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, BOLD_CURIOUS, BOLD_NOTICE, NOTICE_FOG, ALERT_T, APPROACH_T,
   APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
@@ -16,6 +16,7 @@ import { cheb } from './cheb.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { flight_start, flight_act } from './flight.mjs';
+import { seek_act, seek_eat_act } from './seek.mjs';
 
 // What the action was, as the creatures meet it (made once a tick by notice_world): whether he stepped and walked (not crept) or waited,
 // the fog, the fruit in his hand, the tile a strike landed on (-1 none) and how far his Call reached (0 when he did not call).
@@ -95,13 +96,13 @@ function startled_again(game, i, world) {
   }
 }
 
-// A threat makes an idle or watching creature alert ("!" for ALERT_T actions) and a curious one already coming stays coming; an alert one
-// is startled again.
+// A threat makes an idle, watching or fruit-seeking creature alert ("!" for ALERT_T actions) and a curious one already coming stays
+// coming; an alert one is startled again.
 function react(game, i, world) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_ALERT) startled_again(game, i, world);
-  else if (state === ST_IDLE || state === ST_WATCH) game_cr_state(game, i, ST_ALERT, ALERT_T);
+  else if (state === ST_IDLE || state === ST_WATCH || state === ST_SEEK) game_cr_state(game, i, ST_ALERT, ALERT_T);
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
 
@@ -145,17 +146,19 @@ function act_alert(game, i) {
 // An approaching creature comes toward him until it is within APPROACH_STOP tiles, for its time.
 function act_approach(game, level, i) {
   const place = game_here(game);
-  if (cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) > APPROACH_STOP) cr_step_toward(game, level, i, game.x, game.y);
+  if (cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) > APPROACH_STOP) cr_step_toward(game, level, i, game.y * TILE_KEY + game.x, 0);
   if (timer_out(game, i) === 1) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
 // It acts on its state. Returns 1 when the state took the action, 0 for an idle creature (and for the states other rules have).
-function act(game, level, i, threat) {
+function act(game, level, i, threat, world) {
   const state = game_here(game).cr_st[i];
   if (state === ST_WATCH) act_watch(game, i, threat);
   else if (state === ST_ALERT) act_alert(game, i);
   else if (state === ST_APPROACH) act_approach(game, level, i);
   else if (state === ST_FLEE) flight_act(game, level, i);
+  else if (state === ST_SEEK) seek_act(game, level, i, world);
+  else if (state === ST_EAT) seek_eat_act(game, level, i);
   else return 0;
   return 1;
 }
@@ -189,5 +192,5 @@ export function notice_tick(game, level, i, world) {
   startle(game, i, world);
   const threat = is_threat(game, i, world);
   if (threat === 1) react(game, i, world);
-  return act(game, level, i, threat);
+  return act(game, level, i, threat, world);
 }

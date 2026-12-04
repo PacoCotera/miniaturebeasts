@@ -62,17 +62,18 @@ function side_tile(game, level, i, target, first) {
   return -1;
 }
 
-// A greedy step toward the target (the reference's stepToward, one step): the nearer neighbour, else a sidestep round what is in the way,
-// never onto the tile just left until three waits have passed.
-export function cr_step_toward(game, level, i, tx, ty) {
+// A greedy step toward the target tile (y * TILE_KEY + x; the reference's stepToward, its step number `k` within the action): the nearer
+// neighbour, else a sidestep round what is in the way, never onto the tile just left until three waits have passed. Returns 1 when it
+// stepped, 0 when it waited (the rest of the action's walk is over).
+export function cr_step_toward(game, level, i, target, k) {
   const place = game_here(game);
-  const first = dice_draw_isiii(level.cw.seed, 'st', place.cr_id[i], game.acts, 0) % 4;
-  const target = ty * TILE_KEY + tx;
+  const first = dice_draw_isiii(level.cw.seed, 'st', place.cr_id[i], game.acts, k) % 4;
   let dir = nearer_tile(game, level, i, target, first);
   if (dir < 0) dir = side_tile(game, level, i, target, first);
   if (dir < 0) {
     game_cr_held(game, i, place.cr_held[i] + 1);
-    return;
+    return 0;
   }
   game_cr_move(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
+  return 1;
 }

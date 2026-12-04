@@ -22,6 +22,8 @@ const here = (p) => new URL('../' + p, import.meta.url).pathname;
 
 const SETTLE = [null, 'burrow', 'any', 'fog'];
 const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'];
+const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'dig', 'fog', 'still', 'air'];
+const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM', 'MOMENT_DIG', 'MOMENT_FOG', 'MOMENT_STILL', 'MOMENT_AIR'];
 const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
@@ -35,6 +37,8 @@ const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
 const rows = SPECIES.map((s, sp) => {
   const settle = SETTLE.indexOf(s.settle ?? null);
   if (settle < 0) throw new Error('kind ' + sp + ': a settle this does not read: ' + s.settle);
+  const moment = MOMENT.indexOf(s.shed ?? null);
+  if (moment < 0) throw new Error('kind ' + sp + ': a moment this does not read: ' + s.shed);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
   const routine = routineBase(sp);
   return {
@@ -47,6 +51,7 @@ const rows = SPECIES.map((s, sp) => {
     wander: share_below(s.wander),
     shed: share_below(s.shedP),
     settle,
+    moment,
     name: s.name,
   };
 });
@@ -90,6 +95,11 @@ const table = [
   'export const SP_FLEE = Uint8Array.from(' + list('flee') + ');',
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
+  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit, a warm stone, a dig,',
+  '// fog, stillness, aired scales.',
+  ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
+  '// The moment of each kind.',
+  'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',
   '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_SHED_BELOW = Uint32Array.from(' + list_wrapped('shed') + ');',
   '// The kinds of the home region, the only one the rewrite has, in the reference\'s order (regions.mjs STARTERS; hereKinds, index.html).',
@@ -116,7 +126,7 @@ if (!check) {
 }
 
 // --check: parse each file's arrays back and name the first row and column that differ
-const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', pace: 'SP_PACE', creep: 'SP_NOTICE_CREEP', walk: 'SP_NOTICE_WALK', flee: 'SP_FLEE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', moment: 'SP_MOMENT', pace: 'SP_PACE', creep: 'SP_NOTICE_CREEP', walk: 'SP_NOTICE_WALK', flee: 'SP_FLEE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
 const on_disk = (path) => readFileSync(here(path), 'utf8');
 const numbers = (text, name) => {
   const m = text.match(new RegExp('export const ' + name + ' = Uint(?:8|32)Array\\.from\\(\\[([^\\]]*)\\]'));
