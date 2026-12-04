@@ -12,9 +12,8 @@ import { sizes, plan as keyPlan, pickA, portraitTrayH, sideCols, leftColH, EDGE,
 export const BAR = 52, GAP = 16, NOTE_H = 56, STAMP_H = 12, EPAPER_W = 104, SIDE_PHONE = 24, SIDE_LAPTOP = 48, LAPTOP_MAX_W = 1040, LAPTOP_TOP = 16, UPRIGHT_STAMP_BOTTOM = 16;
 export const FACE = { companion: [450, 600], station: [1024, 600] };   // the faces, in lp
 export const SWITCH_LAPTOP_W = 320;
-// The Station on a phone (ui-station-phone-1; the AD 11-16: a card and its heart shrink to a dot): its 1024 x 600 screen fitted whole is about x0.31 held upright and x0.44 on its side. Where the whole fit is under
-// ZOOM the screen is drawn at ZOOM in a window as wide as the panel allows (out.view: the part of the screen in view, in lp), and the window pans to keep the focused target whole (panFor). Wherever x0.6 fits, the whole screen.
-// On a phone's side (and a window like 1024 x 600) the whole screen shows where its fit is at least ZOOM_WHOLE of ZOOM (1024 x 600: the fit x0.566 against x0.6): a window there cut the right 47 lp of every wide screen, the Bay's ledge and the top bar's clock.
+// The Station is its own landscape 1024 x 600 frame (owner bug 213, 2026-12-04: "the station aspect ratio is wrong"): always shown whole, at x1 where the window is wide enough, scaled down uniformly to the panel's width
+// on a phone (about x0.3 to x0.44), never a crop of it and never a pan. (Before 213 an upright phone drew it at ZOOM in a 530 lp window panned over the face: a near-square like the Companion's.) out.view is now only her page's window (`page`).
 export const ZOOM = 0.6, PAN_PAD = 12, ZOOM_WHOLE = 0.9;
 // The upright phone's window is NARROW_W lp wide at most (530 lp is 318 CSS px at ZOOM: a 390 wide phone's 342 less the panel's own edge): Home draws its narrow form there (home.json "narrow", 530 lp wide), never more of the screen than that form fills.
 export const NARROW_W = 530;
@@ -65,7 +64,7 @@ export function zCap(W, H, dpr = 1) {
 export const wholeC = (s, dpr) => (Math.floor(s * dpr + 1e-6) >= 1 ? Math.floor(s * dpr + 1e-6) / dpr : s);
 function laptopScales(W, H, dpr, zSet) {
   const K = sizes(44), lw = EDGE + K.cross + EDGE, rw = EDGE + K.clusterW + EDGE, avail = H - BAR, maxW = Math.min(W - 2 * SIDE_LAPTOP, LAPTOP_MAX_W), maxH = avail - 2 * LAPTOP_TOP;
-  const fitOf = (dev) => Math.max(1 / 16, Math.min((maxW - lw - rw) / FACE[dev][0], (maxH - 2 * EDGE) / FACE[dev][1]));
+  const fitOf = (dev) => Math.max(1 / 16, Math.min(((dev === "station" ? W - 2 * SIDE_LAPTOP : maxW) - lw - rw) / FACE[dev][0], (maxH - 2 * EDGE) / FACE[dev][1]));   // bug 213: the Station's panel may be wider than the Companion's 1040 cap, so a wide window shows it at x1
   const fitC = fitOf("companion"), zFit = Math.floor(fitC * dpr), sC = zFit >= 1 ? zFit / dpr : fitC, fitS = Math.min(1, fitOf("station"));
   if (zSet == null) return { companion: sC, station: fitS, zFit: zFit >= 1 ? zFit : fitC * dpr };
   const z = Math.min(Math.max(1, Math.round(zSet)), zCap(W, H, dpr)), ratio = z / (zFit >= 1 ? zFit : fitC * dpr);
@@ -86,15 +85,16 @@ export function plan({ W, H, dpr = 1, coarse = false, dev, asleep = false, zSet 
     // The Companion is drawn whole at the width's fit, or smaller where the height runs short (ui-short-phone-1): the group (panel, GAP, dock row) then fills the zone between the bar and the build line less GAP at each end,
     // so its panel keeps the GAP under the bar, the dock row ends GAP above the build line, and the keys (signed sizes) never meet the screen. Where the height is enough nothing changes.
     const zone = stampY - 12 - BAR, trayC = portraitTrayH("companion", a), fitH = (zone - 2 * GAP - GAP - DOCK_H - EDGE - trayC - 1e-6) / FACE.companion[1];
-    const fitOf = (d) => (bw - 2 * EDGE) / FACE[d][0], scOf = (d) => (d === "station" ? snap64(Math.max(ZOOM, fitOf(d))) : wholeUp(d)), bhOf = (d) => EDGE + FACE[d][1] * scOf(d) + portraitTrayH(d, a);
+    const fitOf = (d) => (bw - 2 * EDGE) / FACE[d][0], scOf = (d) => (d === "station" ? snap64(Math.min(1, fitOf(d))) : wholeUp(d)), bhOf = (d) => EDGE + FACE[d][1] * scOf(d) + portraitTrayH(d, a);
     // bug 134: a whole multiple that misses the panel's inner width by a few px (1.98 device px per lp at 412 wide, dpr 2.625) may use half the panel's edge each side, not drop to one device px per lp (a third of the width)
     // bug 135: where the whole multiple is under 95% of the fit (522 x 935, dpr 3: 2 of a possible 2.73 device px per lp, 300 of 410 CSS px; 390 x 844: 300 of 330), the screen takes the fit (the pixelated iframe stays sharp at a fraction)
     // one scale (code-audit step 6, owner #27/#134/#135): out.screen.w is what is drawn. The shell draws the frame at the scale floored to 1/64 device px per lp (shell.mjs kOf), so the plan says that scale: never 2 CSS px more than the screen shows (2.2 asked, 2.1875 drawn, at 390 wide).
     const wholeUp = (d) => snap64(wholeUp0(d)), wholeUp0 = (d) => { const wide = Math.max(1 / 16, Math.min((bw - EDGE) / FACE[d][0], fitH)); if (Math.floor(wide * dpr + 1e-6) < 1) return Math.max(1 / 16, Math.min(fitOf(d), fitH)); const w = wholeC(wide, dpr); return w < 0.95 * wide ? wide : w; };
     const bhC = bhOf("companion"), group = bhC + GAP + DOCK_H, bodyBottom = BAR + Math.floor((zone - group) / 2) + bhC, dockY = bodyBottom + GAP;
-    const s = scOf(dev), trayH = portraitTrayH(dev, a), sw = Math.min(fw * s, bw - (st ? 2 : 1) * EDGE, st ? NARROW_W * s : Infinity);   // the Station's window is never wider than the narrow Home (centred in the panel when the phone is wider)
-    // the Station's window: as tall as the screen at s, or what is left under the bar (and the asleep note) above the keys; the window pans up and down when it is shorter. The Companion's screen is always whole.
-    const topMin = BAR + GAP + (st && asleep ? NOTE_H + GAP : 0), sh = st ? Math.max(0, Math.min(fh * s, Math.floor(bodyBottom - trayH - EDGE - topMin))) : fh * s;
+    const trayH = portraitTrayH(dev, a), topMin = BAR + GAP + (st && asleep ? NOTE_H + GAP : 0);
+    const s = st ? snap64(Math.min(scOf(dev), Math.max(1 / 16, Math.floor(bodyBottom - trayH - EDGE - topMin) / fh))) : scOf(dev);   // a short phone: the whole Station is scaled down further to fit between the bar (and the asleep note) and its keys, never cut
+    const sw = Math.min(fw * s, bw - EDGE);   // bug 213: the Station is its own landscape 1024 x 600 frame, whole, scaled down uniformly to the panel's width (never a crop of it); centred in the panel when the phone is wider
+    const sh = fh * s;
     const bh = EDGE + sh + trayH, by = bodyBottom - bh;
     out.a = a; out.scale = s; out.panel = box(M, by, bw, bh);
     out.screen = box(M + EDGE + (bw - 2 * EDGE - sw) / 2, by + EDGE, sw, sh);   // centred in the panel when it is narrower than the panel (the Companion on a short phone)
@@ -120,8 +120,7 @@ export function plan({ W, H, dpr = 1, coarse = false, dev, asleep = false, zSet 
     const maxW = W - 2 * M - LW - RW, maxH = bh - 2 * EDGE;
     s = Math.min(maxW / fw, maxH / fh);
     s = st ? snap64(s) : snap64(wholeC(s, dpr));
-    if (st && s < snap64(ZOOM * ZOOM_WHOLE)) { s = snap64(ZOOM); sw = Math.min(fw * s, maxW); sh = Math.min(fh * s, maxH); out.view = { w: sw / s, h: sh / s }; }   // the Station's window at ZOOM, as large as the side allows
-    else { sw = fw * s; sh = fh * s; }
+    sw = fw * s; sh = fh * s;   // bug 213: the Station is shown whole at the fit, never a window of it
     bw = LW + sw + RW;
     if (st && page) { const ps = snap64(Math.min(maxH / PAGE_W_H[1], sw / PAGE_W_H[0])); s = ps; out.view = { w: PAGE_W_H[0], h: PAGE_W_H[1] }; out.pageForm = { x: (sw - PAGE_W_H[0] * ps) / 2, w: PAGE_W_H[0] * ps, h: PAGE_W_H[1] * ps }; }   // her page (a 530 x 600 window of the face) on a phone's side: the whole page at the height's fit, as wide as the page itself, centred between the key columns (the panel and its keys stay where they are)
     by = BAR + Math.floor((avail - bh) / 2); bxx = Math.round((W - bw) / 2);
