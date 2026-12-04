@@ -14,7 +14,7 @@
   },
   "data": {
    "fan_in": 1,
-   "worst_fan_in": 8.6
+   "worst_fan_in": 8.3
   },
   "land": {
    "fan_in": 4
