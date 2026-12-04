@@ -69,6 +69,13 @@ export function known_sighting_today(game, id) {
   return game.her.seen_cell[id] >= 0 && game.her.seen_turn[id] === game.days ? 1 : 0;
 }
 
+// The kind of Loika `id` as the realm's list holds her, for her picture on the map: the first kind of the table where the game has no list
+// (the place's baked Loikas, rules/spawn.mjs) or the list lacks her.
+export function known_sighting_kind(game, id) {
+  for (let i = 0; i < game.roster.n; i++) if (game.roster.id[i] === id) return game.roster.sp[i];
+  return 0;
+}
+
 // Are the tracks the Probe read in the place at `cell` shown on the map: the reading is of this turn or the one before, one of its kinds
 // is not yet known to the Station, and the place is not explored (the reference's :5117 and :5126 to :5128; the fog bank's hiding is not
 // asked here: the weather's record gives no bank to ask).

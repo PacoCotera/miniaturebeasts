@@ -17,6 +17,7 @@ export const MAPPIECE_TRACKS_20 = 13;
 export const MAPPIECE_TRODDEN_20 = 14;       // a dot of the trodden line
 export const MAPPIECE_TRODDEN_40 = 15;
 export const MAPPIECE_NONE = -1;             // a mark with no piece at a size
+export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
 export const MAPPIECES = 16;
 export const MAPPIECE_NAME = [               // the piece's name in baked/map-art.json, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
@@ -49,6 +50,7 @@ export const MAPMARK_SKULL = 5;              // a skull: the Probe broke there
 export const MAPMARK_LOIKA_SEEN = 6;         // a Loika last seen today, on the tile she stood on
 export const MAPMARK_TRACKS = 7;             // tracks of kinds the Station does not know, read in the place
 export const MAPMARK_TRODDEN = 8;            // a dot of the trodden line, on the tiles that fall on its lattice
+export const MAPMARK_LOIKA_EARLIER = 9;      // a Loika last seen on an earlier day: her kind's mini on her tile, through the set's fade table
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
@@ -87,6 +89,10 @@ export const MAPMARK_ROWS = [
   { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE, group: LAYER_FINDS },
   {
     mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE,
+    group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_LOIKA_EARLIER, small: MAPPIECE_KIND_MINI, big: MAPPIECE_KIND_MINI, sizes: REACH | CLOSE, stand: MAPSTAND_TILE,
     group: LAYER_MIBIS,
   },
 ];

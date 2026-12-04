@@ -6,20 +6,23 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
-  MAPMARK_LOIKA_SEEN, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
-  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAP_SIZE_CLOSE,
+  MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
+  MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
 } from '../data/map.mjs';
+import { CREATURE_ROW_N, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
   known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
-  known_place_trodden, known_trodden,
+  known_sighting_kind, known_place_trodden, known_trodden,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 
 const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
 const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
-const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0 };   // what a draw is made from
-const spot = { x: 0, y: 0 };          // where the mark being asked about stands: a tile of its place, or a side
+// What a draw is made from. `creature` is the walk art's creature rows and minis, `fade` the set's soft-edge table: null where the page has
+// not loaded them.
+const scene = { view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null };
+const spot = { x: 0, y: 0, mini: 0 };   // where the mark being asked about stands: a tile of its place, or a side; the mini a kind's mark draws
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
@@ -68,14 +71,31 @@ ASKS[MAPMARK_POD] = {
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
 ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => known_tracks_shown(scene.game, cell) };
-// A Loika seen today stands on the tile she was last seen on, in the place of that sighting; one seen on an earlier day has no mark.
+// The tile Loika `id` was last seen on is where her mark stands.
+function sighting_spot(id) {
+  const tile = known_sighting_tile(scene.game, id);
+  spot.x = tile & 255;
+  spot.y = tile >> 8;
+}
+
+// A Loika seen today stands on the tile she was last seen on, in the place of that sighting.
 ASKS[MAPMARK_LOIKA_SEEN] = {
   count: () => ID_MAX,
   there: (cell, id) => {
     if (scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 0) return 0;
-    const tile = known_sighting_tile(scene.game, id);
-    spot.x = tile & 255;
-    spot.y = tile >> 8;
+    sighting_spot(id);
+    return 1;
+  },
+};
+// One seen on an earlier day stands as her kind's mini on the same tile, if the page has the creature art and her kind has a mini.
+ASKS[MAPMARK_LOIKA_EARLIER] = {
+  count: () => ID_MAX,
+  there: (cell, id) => {
+    if (scene.creature === null || scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 1) return 0;
+    const mini = scene.creature.rows[known_sighting_kind(scene.game, id) * CREATURE_ROW_N + CREATURE_ROW_MINI];
+    if (mini === 0) return 0;
+    spot.mini = mini - 1;
+    sighting_spot(id);
     return 1;
   },
 };
@@ -114,6 +134,18 @@ function mark_middle(row, left, top, out) {
 
 const middle = { x: 0, y: 0 };
 
+// A kind's mini with its middle on the middle of the tile: its own colours (0 is clear) through the set's fade table, which dims what the
+// map has not seen today the way the soft edge of the land is dimmed (a dark piece does not read when it is faded: runs/rewrite-map-layers-1).
+function mini_blit(x, y) {
+  const pixels = scene.creature.minis[spot.mini];
+  for (let j = Math.max(0, -y); j < Math.min(CREATURE_MINI_SIZE, VIEW_H - y); j++) {
+    for (let i = Math.max(0, -x); i < Math.min(CREATURE_MINI_SIZE, VIEW_W - x); i++) {
+      const colour = pixels[j * CREATURE_MINI_SIZE + i];
+      if (colour !== 0) scene.view[(y + j) * VIEW_W + x + i] = scene.fade[colour];
+    }
+  }
+}
+
 // A mark with no tile stands in the place's mark row: its pieces side by side from the place's bottom left corner, MAPROW_INSET in, each
 // after those of the rows drawn before it. Draws the piece and uses its place in the row.
 function row_blit(piece, cell, left, top) {
@@ -133,7 +165,8 @@ function row_draw(row, cell, left, top) {
     if (ask.there(cell, k) === 0) continue;
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     mark_middle(row, left, top, middle);
-    mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
+    if (piece === MAPPIECE_KIND_MINI) mini_blit(middle.x - (CREATURE_MINI_SIZE >> 1), middle.y - (CREATURE_MINI_SIZE >> 1));
+    else mark_blit(scene.view, scene.art, piece, middle.x - (scene.art.w[piece] >> 1), middle.y - (scene.art.h[piece] >> 1));
   }
 }
 
@@ -157,6 +190,9 @@ export function mapmarks_draw(view, loaded, game, win, show) {
   scene.sides = game.world === null ? null : game.world.stones.sides;
   scene.win = win;
   scene.size = show.size;
+  const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
+  scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
+  scene.fade = minis_loaded ? loaded.set.fade : null;
   row_used.fill(0);
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;

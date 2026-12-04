@@ -6,7 +6,7 @@ import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_ce
 import { her_seen_put, her_seen_clear } from './her.mjs';
 import { dock_known_add } from './dock.mjs';
 import {
-  known_sighting_tile, known_sighting_today, known_tracks_shown, known_fruit, known_trodden, known_place_seen, known_place_today,
+  known_sighting_tile, known_sighting_today, known_sighting_kind, known_tracks_shown, known_fruit, known_trodden, known_place_seen, known_place_today,
   known_place_trodden,
 } from './map-known.mjs';
 
@@ -20,6 +20,16 @@ test('a sighting has its tile, and is of today only on the turn it was made', ()
   assert.equal(known_sighting_today(g, 87), 0, 'a sighting of an earlier day');
   her_seen_clear(g.her, 87);
   assert.deepEqual([known_sighting_tile(g, 87), known_sighting_today(g, 87)], [-1, 0]);
+});
+
+test('a sighting\'s kind is the realm list\'s, the first kind of the table when the list has no such creature', () => {
+  const g = game_new();
+  assert.equal(known_sighting_kind(g, 87), 0, 'a game with no list');
+  g.roster.n = 2;
+  g.roster.id[0] = 12; g.roster.sp[0] = 2;
+  g.roster.id[1] = 87; g.roster.sp[1] = 5;
+  assert.equal(known_sighting_kind(g, 87), 5);
+  assert.equal(known_sighting_kind(g, 88), 0);
 });
 
 test('tracks are shown while the reading is this turn\'s or the last, a kind is not known and the place is not explored', () => {
