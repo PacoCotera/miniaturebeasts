@@ -332,11 +332,12 @@ function night_order(doings, night) {
   }
 }
 
-// One haunt changes, in `out`: a site of its kinds with room round it, none of the four held.
-function night_change_slot(doings, sites, hs, out, night, slot) {
+// One haunt changes, in `out`: a site of its kinds with room round it, none of the four held. (The third haunt is changed once a night, so
+// its kind is read before it has changed.)
+function night_change_slot(doings, sites, out, night, slot) {
   set_of_haunts(out, SLOT_N, slot, NIGHT_OTHERS);
   set_of_haunts(out, SLOT_N, -1, NIGHT_USED);
-  list_make(sites, slot_kinds(sites, hs, slot), NIGHT_USED, NIGHT_OTHERS, NIGHT_CANDS);
+  list_make(sites, slot_kinds(sites, out, slot), NIGHT_USED, NIGHT_OTHERS, NIGHT_CANDS);
   const site = pick_of_tag(NIGHT_CANDS, doings, tag_make('n', night, SLOT_TAG[slot]));
   if (site !== NO_SITE) out[slot] = site;
 }
@@ -356,7 +357,7 @@ export function haunts_night(doings, hs, sites, night) {
   for (let i = 0; i < SLOT_N; i++) out[i] = hs[i];
   const n_change = 1 + (dice_draw_isii(doings.seed, 'nchg', doings.id, night) < NIGHT_TWO_BELOW ? 1 : 0);
   night_order(doings, night);
-  for (let rank = 0; rank < n_change; rank++) night_change_slot(doings, sites, hs, out, night, NIGHT_ORDER[rank]);
+  for (let rank = 0; rank < n_change; rank++) night_change_slot(doings, sites, out, night, NIGHT_ORDER[rank]);
   if (dice_draw_isii(doings.seed, 'bedchg', doings.id, night) < BED_CHANGE_BELOW) night_change_bed(doings, sites, out, night);
   for (let i = 0; i < SLOT_N; i++) hs[i] = out[i];
 }

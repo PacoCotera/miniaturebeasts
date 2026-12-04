@@ -9,7 +9,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { level_walks } from '../state/level.mjs';
-import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_wary_row } from './ease.mjs';
+import { ease_env_fill, ease_heard, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { creature_of } from './night.mjs';
@@ -19,6 +19,7 @@ import { hint_code } from './hint.mjs';
 
 const front = front_new();
 const tile = { x: 0, y: 0 };
+const EAR = ease_ear_new();   // the one who hears: hear_fill
 
 // The fields this rule fills in the status record. The record keeps them between presses; wild_line_new makes them once.
 // `hud` is not filled here: 1 while the top bar's art is drawn (the reference's HUD.ok; the game as played), 0 for the parity check, whose
@@ -61,9 +62,9 @@ function hear_fill(out, game, lv, i) {
   if (out.hear === 0) return;
   step_tile(game, lv, tile);
   ease_env_fill(game, lv, ease_part(game, 0));
-  const wary = ease_wary_row(pl.cr_wary[i]);
-  out.hear_c = ease_heard(pl.cr_x[i], pl.cr_y[i], tile.x, tile.y, GAIT_CREEP, wary);
-  out.hear_w = ease_heard(pl.cr_x[i], pl.cr_y[i], tile.x, tile.y, GAIT_WALK, wary);
+  ease_ear_of(EAR, pl, i);
+  out.hear_c = ease_heard(EAR, tile.x, tile.y, GAIT_CREEP);
+  out.hear_w = ease_heard(EAR, tile.x, tile.y, GAIT_WALK);
   if (game.night.fed[pl.cr_id[i]] === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
 }
 

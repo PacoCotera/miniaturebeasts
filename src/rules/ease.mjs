@@ -89,11 +89,11 @@ export function ease_wary_row(wary) {
   return wary >= WARY_HIGH ? 1 : wary < WARY_LOW ? -1 : 0;
 }
 
-// The wind's row for a step at (x, y) heard by one at (cx, cy): down, across or up (the reference's windRow; the wind blows toward north 0,
+// The wind's row for a step at (x, y) heard by the ear: down, across or up (the reference's windRow; the wind blows toward north 0,
 // east 1, south 2, west 3, and the compare is made on whole numbers: cos > 1/2).
-function wind_row(cx, cy, x, y) {
-  const vx = x - cx;
-  const vy = y - cy;
+function wind_row(ear, x, y) {
+  const vx = x - ear.x;
+  const vy = y - ear.y;
   const m2 = vx * vx + vy * vy;
   if (ENV.wind < 0 || m2 === 0) return WROW_ACROSS;
   const dot = ENV.wind === 0 ? -vy : ENV.wind === 1 ? vx : ENV.wind === 2 ? vy : -vx;
@@ -101,11 +101,25 @@ function wind_row(cx, cy, x, y) {
   return dot > 0 ? WROW_DOWN : WROW_UP;
 }
 
-// What a step at (x, y) carries to one at (cx, cy), in tiles (never under CARRY_MIN).
-export function ease_carry(cx, cy, x, y, gait, wary) {
-  const steps = CARRY_GAIT[gait] + CARRY_GROUND[ground_at(x, y)] + CARRY_WIND[wind_row(cx, cy, x, y)];
+// The one who hears: her tile and her wary row (ease_wary_row), the record the carry and the hearing are asked of.
+export function ease_ear_new() {
+  return { x: 0, y: 0, wary: 0 };
+}
+
+// The ear of creature `i` of the place.
+export function ease_ear_of(ear, place, i) {
+  ear.x = place.cr_x[i];
+  ear.y = place.cr_y[i];
+  ear.wary = ease_wary_row(place.cr_wary[i]);
+}
+
+const EAR = ease_ear_new();
+
+// What a step at (x, y) carries to the ear, in tiles (never under CARRY_MIN).
+export function ease_carry(ear, x, y, gait) {
+  const steps = CARRY_GAIT[gait] + CARRY_GROUND[ground_at(x, y)] + CARRY_WIND[wind_row(ear, x, y)];
   const weather = (ENV.rain === 1 ? CARRY_RAIN : 0) + (ENV.fog === 1 ? CARRY_FOG : 0);
-  return Math.max(CARRY_MIN, steps + weather + wary);
+  return Math.max(CARRY_MIN, steps + weather + ear.wary);
 }
 
 // A straight line between two tiles' centres is blocked by a prop or a raised edge on a tile between them (never the two ends). The tile on
@@ -120,25 +134,26 @@ export function ease_los(ax, ay, bx, by) {
   return 1;
 }
 
-// Does one at (cx, cy) hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre,
+// Does the ear hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre,
 // and in sight.
-export function ease_heard(cx, cy, x, y, gait, wary) {
-  const carry = ease_carry(cx, cy, x, y, gait, wary);
-  const dx = x - cx;
-  const dy = y - cy;
-  return dx * dx + dy * dy <= carry * carry && ease_los(x, y, cx, cy) === 1 ? 1 : 0;
+export function ease_heard(ear, x, y, gait) {
+  const carry = ease_carry(ear, x, y, gait);
+  const dx = x - ear.x;
+  const dy = y - ear.y;
+  return dx * dx + dy * dy <= carry * carry && ease_los(x, y, ear.x, ear.y) === 1 ? 1 : 0;
 }
 
 // How long she lets him stay within 2 tiles at (x, y): STAY less twice the creeping carry there.
-export function ease_stay_at(cx, cy, x, y, wary) {
-  return Math.max(0, STAY - 2 * ease_carry(cx, cy, x, y, GAIT_CREEP, wary));
+export function ease_stay_at(ear, x, y) {
+  return Math.max(0, STAY - 2 * ease_carry(ear, x, y, GAIT_CREEP));
 }
 
 // The light she still lets him stay (within 2 tiles only), or -1 when the count does not run (she is gone, or he is further off).
 export function ease_stay_left(game, i, px, py) {
   const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE || cheb(px, py, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) return -1;
-  return Math.max(0, ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i])) - pl.cr_crowd[i]);
+  ease_ear_of(EAR, pl, i);
+  return Math.max(0, ease_stay_at(EAR, px, py) - pl.cr_crowd[i]);
 }
 
 // Her ease, quiet count and what happened, while one light is worked out.
@@ -193,7 +208,8 @@ function stay_tick(game, i, px, py) {
     return 0;
   }
   const stay = Math.min(255, pl.cr_crowd[i] + 1);
-  if (stay > ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i]))) {
+  ease_ear_of(EAR, pl, i);
+  if (stay > ease_stay_at(EAR, px, py)) {
     game_cr_crowd_set(game, i, 0);
     return 1;
   }
@@ -216,7 +232,8 @@ function step_heard(game, pl, i, x, fed) {
   const near = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);
   if (creep && game.carry === 1 && near) return HEARD_NO_STAY;
   if (pl.cr_st[i] === ST_EAT || (creep && fed === 1)) return HEARD_NOT;
-  return ease_heard(pl.cr_x[i], pl.cr_y[i], game.x, game.y, creep ? GAIT_CREEP : GAIT_WALK, ease_wary_row(pl.cr_wary[i]));
+  ease_ear_of(EAR, pl, i);
+  return ease_heard(EAR, game.x, game.y, creep ? GAIT_CREEP : GAIT_WALK);
 }
 
 // Is this light heard: his step, else the stay running out (a fed Loika, and holding fruit toward her, run no stay). A heard step from

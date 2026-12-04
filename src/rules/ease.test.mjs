@@ -54,10 +54,10 @@ const ease = (s) => game_here(s.g).cr_ease[s.i];
 test('a step carries by its gait: a creep 2 tiles, a walk 4, never under 1; her wariness is a row of the table', () => {
   const s = scene(9, 50);
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, 0), 2);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, 1), 3);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_CREEP, -1), 1);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_CREEP), 2);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 4);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 1 }, 9, 5, GAIT_CREEP), 3);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: -1 }, 9, 5, GAIT_CREEP), 1);
   assert.equal([0, 33, 34, 66, 67, 100].map(ease_wary_row).join(), '-1,-1,0,0,1,1');
 });
 
@@ -68,9 +68,9 @@ test('the ground the step lands on: tall grass takes a tile off, sand adds one, 
   const s = scene(9, 50, 60, field(20, 16, tiles));
   s.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [10], prop_y: [5], prop_fam: [FAM_SWEEPS] };
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 8, 5, GAIT_WALK, 0), 3);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 5);
-  assert.equal(ease_carry(5, 5, 10, 5, GAIT_WALK, 0), 3);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 8, 5, GAIT_WALK), 3);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 5);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 10, 5, GAIT_WALK), 3);
 });
 
 test('the wind: with it blowing from her to the step the carry is a tile less, against it two more, across it as is', () => {
@@ -81,29 +81,29 @@ test('the wind: with it blowing from her to the step the carry is a tile less, a
   const along = [[5, 4], [6, 5], [5, 6], [4, 5]][wind];
   const against = [[5, 6], [4, 5], [5, 4], [6, 5]][wind];
   const across = [[6, 5], [5, 6], [6, 5], [5, 4]][wind];
-  assert.equal(ease_carry(5, 5, along[0], along[1], GAIT_CREEP, 0), 1);
-  assert.equal(ease_carry(5, 5, against[0], against[1], GAIT_CREEP, 0), 4);
-  assert.equal(ease_carry(5, 5, across[0], across[1], GAIT_CREEP, 0), 2);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, along[0], along[1], GAIT_CREEP), 1);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, against[0], against[1], GAIT_CREEP), 4);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, across[0], across[1], GAIT_CREEP), 2);
 });
 
 test('rain takes a tile off the carry and a fog bank two; a cave has neither', () => {
   const s = scene(9, 50);
   s.lv.cw = { seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4);
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 4);
   s.g.weather.band_on = 1;
   s.g.weather.d[WD_BAND_X] = 7;   // the band's centre is the column of cell 40 (8)
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 3, 'rain');
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 3, 'rain');
   s.g.weather.bank_on = 1;
   s.g.weather.bank_at = 0;
   s.g.weather.d[WD_BANK_X] = 8.5;
   s.g.weather.d[WD_BANK_Y] = 2.5;
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 1, 'rain and fog: 4 - 1 - 2');
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 1, 'rain and fog: 4 - 1 - 2');
   s.lv.ground = GROUND_CAVE;
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 9, 5, GAIT_WALK, 0), 4, 'a cave has neither');
+  assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 4, 'a cave has neither');
 });
 
 test('sight is blocked by a prop or a rock on a tile between, never by the two ends', () => {
@@ -118,24 +118,24 @@ test('sight is blocked by a prop or a rock on a tile between, never by the two e
   p.lv.cw = { seed: north_seed(), prop_n: 1, prop_x: [7], prop_y: [5], prop_fam: [FAM_TREES] };
   ease_env_fill(p.g, p.lv, 1);
   assert.equal(ease_los(9, 5, 5, 5), 0);
-  assert.equal(ease_heard(5, 5, 9, 5, GAIT_WALK, 0), 0);
-  assert.equal(ease_heard(5, 5, 8, 6, GAIT_WALK, 0), 1);
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 9, 5, GAIT_WALK), 0);
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 8, 6, GAIT_WALK), 1);
 });
 
 test('she hears a step inside the ring (round) and not outside it', () => {
   const s = scene(9, 50);
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_heard(5, 5, 7, 5, GAIT_CREEP, 0), 1);
-  assert.equal(ease_heard(5, 5, 8, 5, GAIT_CREEP, 0), 0);
-  assert.equal(ease_heard(5, 5, 7, 7, GAIT_CREEP, 0), 0, 'the corner is 2.83 tiles off');
-  assert.equal(ease_heard(5, 5, 8, 5, GAIT_WALK, 0), 1);
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 7, 5, GAIT_CREEP), 1);
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 8, 5, GAIT_CREEP), 0);
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 7, 7, GAIT_CREEP), 0, 'the corner is 2.83 tiles off');
+  assert.equal(ease_heard({ x: 5, y: 5, wary: 0 }, 8, 5, GAIT_WALK), 1);
 });
 
 test('the stay is 10 less twice the creeping carry, counted down from the light he has stayed', () => {
   const s = scene(6, 50);
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_stay_at(5, 5, 6, 5, 0), 6);
-  assert.equal(ease_stay_at(5, 5, 6, 5, 1), 4);
+  assert.equal(ease_stay_at({ x: 5, y: 5, wary: 0 }, 6, 5), 6);
+  assert.equal(ease_stay_at({ x: 5, y: 5, wary: 1 }, 6, 5), 4);
   assert.equal(ease_stay_left(s.g, s.i, 6, 5), 6, 'wary 50 is steady: a creeping carry of 2');
   assert.equal(ease_stay_left(s.g, s.i, 9, 5), -1, 'further than 2 tiles: no count');
 });
@@ -291,7 +291,7 @@ test('the carry is never under 1, with cover, the wind, rain and a calm Loika al
   s.g.weather.band_on = 1;
   s.g.weather.d[WD_BAND_X] = 7;   // rain over the column of cell 40
   ease_env_fill(s.g, s.lv, 1);
-  assert.equal(ease_carry(5, 5, 5, 4, GAIT_CREEP, -1), 1, '2 creeping - 1 cover - 1 downwind - 1 rain - 1 calm is -2');
+  assert.equal(ease_carry({ x: 5, y: 5, wary: -1 }, 5, 4, GAIT_CREEP), 1, '2 creeping - 1 cover - 1 downwind - 1 rain - 1 calm is -2');
 });
 
 test('the stay count is reset when he is beyond 2 tiles, and 3 tiles off is beyond: by a Call and by a heard step', () => {

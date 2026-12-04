@@ -11,11 +11,13 @@ import { level_sheltered } from '../state/level.mjs';
 import { game_cr_stir, game_cr_slide } from '../state/creature-turn.mjs';
 import { dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
-import { ease_carry } from './ease.mjs';
+import { ease_carry, ease_ear_new } from './ease.mjs';
 import { DX, DY, cr_can_stand, cr_manhattan } from './cr-step.mjs';
 
 // What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
 // (a tile it may not step into) and 1 while he walks.
+// The creature that hears his step; the reference counts no wary row for the stir (wary stays 0).
+const EAR = ease_ear_new();
 const JUDGE = { anchor: 0, hear: 0, walking: 0 };
 const OPT_X = new Int16Array(4);
 const OPT_Y = new Int16Array(4);
@@ -90,7 +92,9 @@ export function stir_step(game, level, i, from, world) {
   if (may_stir(game, i, from, world) === 0) return;
   const place = game_here(game);
   const gait = world.walking === 1 ? GAIT_WALK : GAIT_CREEP;
-  JUDGE.hear = ease_carry(place.cr_x[i], place.cr_y[i], game.x, game.y, gait, 0) + STIR_OUTSIDE;
+  EAR.x = place.cr_x[i];
+  EAR.y = place.cr_y[i];
+  JUDGE.hear = ease_carry(EAR, game.x, game.y, gait) + STIR_OUTSIDE;
   if (squared(place.cr_x[i], place.cr_y[i], game.x, game.y) <= JUDGE.hear * JUDGE.hear) return;
   JUDGE.anchor = anchor_of(game, i);
   JUDGE.walking = world.moved;
