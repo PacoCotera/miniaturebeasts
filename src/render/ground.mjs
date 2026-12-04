@@ -5,7 +5,7 @@
 import { TILE, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { SPRITE_FLAG_CLIFF } from '../data/creatures.mjs';
-import { pic_of, blit_raw, canvas_new, spr_of, blit_rle } from './blit.mjs';
+import { pic_of, port_blit, canvas_new, spr_of, blit_rle } from './blit.mjs';
 
 const TILE_BYTES = TILE * TILE;
 const EMPTY = 0xffff;
@@ -59,48 +59,58 @@ function decal_in_view(spr, x, y, cam_x, cam_y) {
   return left < cam_x + VIEW_W && top < cam_y + VIEW_H && left + spr.w > cam_x && top + spr.h > cam_y;
 }
 
-// Draws into the port's view (VIEW_W x VIEW_H) the ground at the port's corner; what lies past the place's own picture (the grid and its
-// apron, in 48-pixel tiles) is 0. place: a place record (store/place.mjs); lv: its level (the lists in force); set: from tiles_load. bare
-// 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
-export function ground_draw(port, place, lv, set, bare = 0) {
-  const { pixels: view, x: cam_x, y: cam_y } = port;
+// Each ground layer's tiles that touch the view, laid half a tile up and left of their grid point. place: a place record
+// (store/place.mjs); set: from tiles_load.
+function tiles_lay(port, place, set) {
   const pic_w = place.w + 2 * place.apron;
   const pic_h = place.h + 2 * place.apron;
   const cols = pic_w + 1;
   const layer_points = cols * (pic_h + 1);   // a ground layer's grid points: layer `layer` starts at layer * layer_points of place.layer
-  const i0 = Math.max(0, Math.floor((cam_x - HALF) / TILE));
-  const i1 = Math.min(pic_w, Math.floor((cam_x + VIEW_W + HALF) / TILE));
-  const j0 = Math.max(0, Math.floor((cam_y - HALF) / TILE));
-  const j1 = Math.min(pic_h, Math.floor((cam_y + VIEW_H + HALF) / TILE));
-  const canvas = canvas_new(view, VIEW_W, null, null);
-  view.fill(0);
+  const i0 = Math.max(0, Math.floor((port.x - HALF) / TILE));
+  const i1 = Math.min(pic_w, Math.floor((port.x + VIEW_W + HALF) / TILE));
+  const j0 = Math.max(0, Math.floor((port.y - HALF) / TILE));
+  const j1 = Math.min(pic_h, Math.floor((port.y + VIEW_H + HALF) / TILE));
   for (let layer = 0; layer < place.layer_n; layer++) {
     const from = layer * layer_points;
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
         const id = place.layer[from + j * cols + i];
-        if (id === EMPTY) continue;
-        blit_raw(view, i * TILE - HALF - cam_x, j * TILE - HALF - cam_y, tile_pic(set, id), null);
+        if (id !== EMPTY) port_blit(port, i * TILE - HALF, j * TILE - HALF, tile_pic(set, id), null);
       }
     }
   }
-  for (let decal = 0; decal < place.decal_n && bare === 0; decal++) {
+}
+
+// The decals that touch the view and that the place's level does not take off (lv: its level, the lists in force).
+function decals_lay(port, place, lv, set) {
+  const canvas = canvas_new(port.pixels, VIEW_W, null, null);
+  for (let decal = 0; decal < place.decal_n; decal++) {
     const x = place.decal_x[decal];
     const y = place.decal_y[decal];
     const spr = spr_of(set, place.decal_kind[decal]);
-    if (!decal_in_view(spr, x, y, cam_x, cam_y) || decal_dropped(lv, set, place.decal_kind[decal], x, y) === 1) continue;
-    blit_rle(canvas, x - spr.ax - cam_x, y - spr.ay - cam_y, spr);
+    if (!decal_in_view(spr, x, y, port.x, port.y) || decal_dropped(lv, set, place.decal_kind[decal], x, y) === 1) continue;
+    blit_rle(canvas, x - spr.ax - port.x, y - spr.ay - port.y, spr);
   }
-  ground_trim(view, pic_w * TILE, pic_h * TILE, cam_x, cam_y);
+}
+
+// Draws into the port's view (VIEW_W x VIEW_H) the ground at the port's corner; what lies past the place's own picture (the grid and its
+// apron, in 48-pixel tiles) is 0. place: a place record (store/place.mjs); lv: its level (the lists in force); set: from tiles_load. bare
+// 1: the tiles alone, no decals (the peek lays the decals itself, at its own size: render/decals-small.mjs).
+export function ground_draw(port, place, lv, set, bare = 0) {
+  port.pixels.fill(0);
+  tiles_lay(port, place, set);
+  if (bare === 0) decals_lay(port, place, lv, set);
+  ground_trim(port, (place.w + 2 * place.apron) * TILE, (place.h + 2 * place.apron) * TILE);
 }
 
 // A tile at the place's right or lower edge reaches half a tile past it: what lies outside the picture is cleared.
-function ground_trim(view, pic_w, pic_h, cam_x, cam_y) {
-  const x_in = Math.max(0, Math.min(VIEW_W, -cam_x));
-  const x_out = Math.max(0, Math.min(VIEW_W, pic_w - cam_x));
+function ground_trim(port, pic_w, pic_h) {
+  const view = port.pixels;
+  const x_in = Math.max(0, Math.min(VIEW_W, -port.x));
+  const x_out = Math.max(0, Math.min(VIEW_W, pic_w - port.x));
   for (let y = 0; y < VIEW_H; y++) {
     const row = y * VIEW_W;
-    const sy = cam_y + y;
+    const sy = port.y + y;
     if (sy < 0 || sy >= pic_h) { view.fill(0, row, row + VIEW_W); continue; }
     view.fill(0, row, row + x_in);
     view.fill(0, row + x_out, row + VIEW_W);

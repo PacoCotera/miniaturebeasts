@@ -54,6 +54,7 @@ try {
   await page.waitForTimeout(200);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
+  await page.waitForTimeout(6000);   // the opening message has gone
   let spent = (await page.evaluate(() => window.__mbw.look())).spent;
   for (const [name, c] of CASES) {
     await page.evaluate((list) => window.__mbw.stand(list), c.stand || []);

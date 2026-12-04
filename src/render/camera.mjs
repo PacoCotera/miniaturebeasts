@@ -26,11 +26,11 @@ function nearest_rest(rests, count, centre, view) {
   return best;
 }
 
-// The rest index once the explorer's tile [lo, hi) is considered, from rest i: moves one rest at a time until stable.
-function axis_rest(rests, count, i, lo, hi, view) {
+// The rest index once the explorer's tile [lo, lo + TILE) is considered, from rest i: moves one rest at a time until stable.
+function axis_rest(rests, count, i, lo, view) {
   for (let k = 0; k < count; k++) {
     if (lo - rests[i] < CAM_MARGIN && i > 0) { i -= 1; continue; }
-    if (rests[i] + view - hi < CAM_MARGIN && i < count - 1) { i += 1; continue; }
+    if (rests[i] + view - (lo + TILE) < CAM_MARGIN && i < count - 1) { i += 1; continue; }
     break;
   }
   return i;
@@ -44,11 +44,11 @@ export function camera_follow(cam, pic_w, pic_h, tx, ty) {
   const y0 = ty * TILE;
   // the first look in this place: the rest nearest the explorer, then the rule
   if (cam.ix < 0 || cam.iy < 0 || cam.ix >= cam.nx || cam.iy >= cam.ny) {
-    cam.ix = axis_rest(cam.ax, cam.nx, nearest_rest(cam.ax, cam.nx, x0 + (TILE >> 1), VIEW_W), x0, x0 + TILE, VIEW_W);
-    cam.iy = axis_rest(cam.ay, cam.ny, nearest_rest(cam.ay, cam.ny, y0 + (TILE >> 1), VIEW_H), y0, y0 + TILE, VIEW_H);
+    cam.ix = axis_rest(cam.ax, cam.nx, nearest_rest(cam.ax, cam.nx, x0 + (TILE >> 1), VIEW_W), x0, VIEW_W);
+    cam.iy = axis_rest(cam.ay, cam.ny, nearest_rest(cam.ay, cam.ny, y0 + (TILE >> 1), VIEW_H), y0, VIEW_H);
   } else {
-    cam.ix = axis_rest(cam.ax, cam.nx, cam.ix, x0, x0 + TILE, VIEW_W);
-    cam.iy = axis_rest(cam.ay, cam.ny, cam.iy, y0, y0 + TILE, VIEW_H);
+    cam.ix = axis_rest(cam.ax, cam.nx, cam.ix, x0, VIEW_W);
+    cam.iy = axis_rest(cam.ay, cam.ny, cam.iy, y0, VIEW_H);
   }
   cam.x = cam.ax[cam.ix];
   cam.y = cam.ay[cam.iy];

@@ -123,8 +123,18 @@ function tile_lay(k, tx, ty, colour) {
   }
 }
 
-// Sorts the tiles of place k of the window into the map's answers (tiles[]): the told land and the dark are laid on the view here,
-// the seen tiles are left to the picture. Returns how many tiles are seen.
+const sorted = { x: 0, y: 0, tx: 0, ty: 0 };   // the tile being sorted: its place on the whole land and in place k of the window
+
+// The map's answer for the tile `sorted` of place k of the window (`told` 1 when the map tells that place): a seen tile is left to the
+// picture; the told land and the dark are laid on the view here.
+function tile_sort(game, k, told) {
+  const { x, y } = sorted;
+  if (tile_shown(game, x, y) === 1) return answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
+  tile_lay(k, sorted.tx, sorted.ty, told === 1 ? answer_survey(answers, x, y) : -1);
+  return told === 1 ? ANS_TOLD : ANS_DARK;
+}
+
+// Sorts the tiles of place k of the window into the map's answers (tiles[]). Returns how many tiles are seen.
 function place_tiles(game, k) {
   const x0 = (scene.col + (k % WIN)) * MAPFILE_TILES_W;
   const y0 = (scene.row + ((k / WIN) | 0)) * MAPFILE_TILES_H;
@@ -132,14 +142,13 @@ function place_tiles(game, k) {
   let seen_n = 0;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
-      const x = x0 + tx;
-      const y = y0 + ty;
-      let answer = told === 1 ? ANS_TOLD : ANS_DARK;
-      if (tile_shown(game, x, y) === 1) {
-        answer = answer_near_unseen(tile_shown, game, x, y, PEEK_EDGE) === 1 ? ANS_EDGE : ANS_SEEN;
-        seen_n += 1;
-      } else tile_lay(k, tx, ty, told === 1 ? answer_survey(answers, x, y) : -1);
+      sorted.x = x0 + tx;
+      sorted.y = y0 + ty;
+      sorted.tx = tx;
+      sorted.ty = ty;
+      const answer = tile_sort(game, k, told);
       tiles[ty * MAPFILE_TILES_W + tx] = answer;
+      if (answer >= ANS_SEEN) seen_n += 1;
     }
   }
   return seen_n;
@@ -195,7 +204,7 @@ function place_peek(k) {
   const loaded = scene.loaded;
   scene.cell = slot;
   placepic_begin(pp, loaded.places[slot], lv, loaded.set);
-  decals_small_fill(decal, loaded.places[slot], lv, loaded.set, loaded.art.palette, tp);
+  decals_small_fill(decal, loaded.places[slot], lv, loaded, tp);
   const px1 = source_at(area.i1 - 1, tp);
   const py1 = source_at(area.j1 - 1, tp);
   for (let cy = source_at(area.j0, tp); cy <= py1; cy += VIEW_H) {

@@ -45,19 +45,22 @@ function quarter_far(m8) {
   return (north & west) | ((north & east) << 1) | ((south & west) << 2) | ((south & east) << 3);
 }
 
+// One walk along a row of `count` eighths from index `start`, `step` (1 or -1) at a time: the distance (capped at 9) to the last eighth
+// where src is 1, kept in distances where it is the nearer.
+function row_run(src, distances, start, count, step) {
+  let run = 9;
+  for (let walked = 0, at = start; walked < count; walked++, at += step) {
+    run = src[at] ? 0 : (run < 9 ? run + 1 : 9);
+    if (run < distances[at]) distances[at] = run;
+  }
+}
+
 // For each row, the distance (capped at 9) to the nearest eighth where src is 1, along the row.
 function row_dist(src, distances, ew, eh) {
   for (let y = 0; y < eh; y++) {
-    let run = 9;
-    for (let x = 0; x < ew; x++) {
-      run = src[y * ew + x] ? 0 : (run < 9 ? run + 1 : 9);
-      distances[y * ew + x] = run;
-    }
-    run = 9;
-    for (let x = ew - 1; x >= 0; x--) {
-      run = src[y * ew + x] ? 0 : (run < 9 ? run + 1 : 9);
-      if (run < distances[y * ew + x]) distances[y * ew + x] = run;
-    }
+    distances.fill(9, y * ew, (y + 1) * ew);
+    row_run(src, distances, y * ew, ew, 1);
+    row_run(src, distances, y * ew + ew - 1, ew, -1);
   }
 }
 

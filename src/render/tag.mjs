@@ -13,6 +13,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
+import { rect } from './blit.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
@@ -44,20 +45,28 @@ function block_put(x, y, width, height) {
   block_n++;
 }
 
-// A thing's box from (x0, y0) to (x1, y1) relative to its tile's corner (cx, cy), never smaller than the tile, and the margin round it.
-function block_add(cx, cy, x0, y0, x1, y1) {
-  const left = Math.min(0, x0);
-  const top = Math.min(0, y0);
+// A thing's box ({ left, top, right, bottom }) relative to its tile's corner `corner` ({ x, y }, screen pixels), never smaller than the
+// tile, and the margin round it.
+function block_add(corner, box) {
+  const left = Math.min(0, box.left);
+  const top = Math.min(0, box.top);
   block_put(
-    cx + left - TAG_MARGIN, cy + top - TAG_MARGIN, Math.max(TILE, x1) - left + 2 * TAG_MARGIN, Math.max(TILE, y1) - top + 2 * TAG_MARGIN
+    corner.x + left - TAG_MARGIN, corner.y + top - TAG_MARGIN, Math.max(TILE, box.right) - left + 2 * TAG_MARGIN,
+    Math.max(TILE, box.bottom) - top + 2 * TAG_MARGIN
   );
 }
 
-const meets = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
+// Does the rectangle `box` ({ x, y, w, h }) meet rectangle `block_i` of the list to keep clear?
+function box_meets(box, block_i) {
+  const at = block_i * 4;
+  const apart_x = box.x >= block[at] + block[at + 2] || block[at] >= box.x + box.w;
+  const apart_y = box.y >= block[at + 1] + block[at + 3] || block[at + 1] >= box.y + box.h;
+  return !apart_x && !apart_y;
+}
 
-function block_meets(x, y, width, height) {
-  for (let block_i = 0; block_i < block_n; block_i++)
-    if (meets(x, y, width, height, block[block_i * 4], block[block_i * 4 + 1], block[block_i * 4 + 2], block[block_i * 4 + 3])) return 1;
+// Does the rectangle meet any rectangle to keep clear?
+function block_meets(box) {
+  for (let block_i = 0; block_i < block_n; block_i++) if (box_meets(box, block_i)) return 1;
   return 0;
 }
 
@@ -78,15 +87,17 @@ function actors_block(inp) {
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === inp.self || pl.cr_hide[i] !== 0 || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
     const pose = wild_pose(sc.fx, sc.g, i, inp.now, inp.motion);
-    block_add(screen_x(pose.x, cam), screen_y(pose.y, cam), PAWN_DX - 4, PAWN_DY - 9, PAWN_DX + 36, PAWN_DY + 36);
+    const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
+    block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box);
   }
   const pawn = sc.fx.pl;
-  block_add(screen_x(pawn.x, cam), screen_y(pawn.y, cam), PAWN_DX, PAWN_DY - 6, PAWN_DX + 32, PAWN_DY + 32);   // with the fruit he carries
+  const with_fruit = { left: PAWN_DX, top: PAWN_DY - 6, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };   // with the fruit he carries
+  block_add({ x: screen_x(pawn.x, cam), y: screen_y(pawn.y, cam) }, with_fruit);
 }
 
 // The tile (tx, ty) of the picture, apron counted, with its margin: what stands on it is drawn.
 function tile_zone(cam, tx, ty) {
-  block_add(screen_x(tx * TILE, cam), screen_y(ty * TILE, cam), 0, 0, TILE, TILE);
+  block_add({ x: screen_x(tx * TILE, cam), y: screen_y(ty * TILE, cam) }, { left: 0, top: 0, right: TILE, bottom: TILE });
 }
 
 // The same when the explorer sees what stands there.
@@ -142,7 +153,7 @@ function blocks_fill(inp) {
 // The pointer and the panel both inside the view and clear of every block.
 function spot_clear(spot) {
   if (in_view(spot.px, spot.py, spot.pw, spot.ph) === 0 || in_view(spot.x, spot.y, spot.w, spot.h) === 0) return 0;
-  return block_meets(spot.px, spot.py, spot.pw, spot.ph) === 0 && block_meets(spot.x, spot.y, spot.w, spot.h) === 0 ? 1 : 0;
+  return block_meets(rect(spot.px, spot.py, spot.pw, spot.ph)) === 0 && block_meets(rect(spot.x, spot.y, spot.w, spot.h)) === 0 ? 1 : 0;
 }
 
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
