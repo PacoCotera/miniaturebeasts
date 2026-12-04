@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { require_rebased } from './rebased-tree.mjs';
 
-const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
 
 // name: what the lines start with; what: what the count is of ("on the creatures"); counts: { replay: presses differing }. Exits the process: 0 passed or written, 1 failed.
 // With `--write` as the first argument the counts become the new baseline, and only ever a lower one.

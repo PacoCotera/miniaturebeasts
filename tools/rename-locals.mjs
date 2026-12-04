@@ -14,97 +14,100 @@ import { analyse, RESERVED } from './rename-scope.mjs';
 const PASSES = new Set(['x', 'y', 'i', 'j', 'k']);
 
 // The key of each function scope of the analysis: its dotted path, `#n` after it when two functions share one.
-function function_keys(a) {
-  const scopes = a.scopes.filter((s) => s.fn);
+function function_keys(analysis) {
+  const scopes = analysis.scopes.filter((scope) => scope.fn || scope.root);
   const keys = new Map();
   const count = new Map();
-  for (const s of scopes) { const k = a.fn_key(s); count.set(k, (count.get(k) || 0) + 1); }
+  for (const scope of scopes) { const k = analysis.fn_key(scope); count.set(k, (count.get(k) || 0) + 1); }
   const seen = new Map();
-  for (const s of scopes) {
-    const k = a.fn_key(s);
+  for (const scope of scopes) {
+    const k = analysis.fn_key(scope);
     const nth = (seen.get(k) || 0) + 1;
     seen.set(k, nth);
-    keys.set(s, count.get(k) > 1 ? k + '#' + nth : k);
+    keys.set(scope, count.get(k) > 1 ? k + '#' + nth : k);
   }
   return keys;
 }
 
 // The scope that is innermost at each token (the analysis keeps the scopes as ranges).
-function innermost(a, t) {
-  let best = a.scopes[0];
-  for (const s of a.scopes) if (s.start <= t && t <= s.end && s.start >= best.start && s.end <= best.end) best = s;
+function innermost(analysis, token) {
+  let best = analysis.scopes[0];
+  for (const scope of analysis.scopes) {
+    if (scope.start <= token && token <= scope.end && scope.start >= best.start && scope.end <= best.end) best = scope;
+  }
   return best;
 }
 
 // Why renaming the binding d to `name` is refused, or null.
-function refusal(a, d, name) {
+function refusal(analysis, binding, name) {
   if (RESERVED.has(name) || !/^[A-Za-z_$][\w$]*$/.test(name)) return name + ' is not a usable name';
-  if (d.scope.decls.has(name)) return name + ' is already declared in the same scope';
-  const mine = a.refs.filter((r) => r.decl === d);
-  for (const r of mine) {
-    for (let s = innermost(a, r.t); s !== d.scope; s = s.parent) {
-      if (s.decls.has(name)) return name + ' is declared between a use (line ' + line_of(a, r.t) + ') and the binding: the use would read it';
+  if (binding.scope.root) return binding.name + ' is a module-level binding (an export may name it)';
+  if (binding.scope.decls.has(name)) return name + ' is already declared in the same scope';
+  const mine = analysis.refs.filter((use) => use.decl === binding);
+  for (const use of mine) {
+    for (let scope = innermost(analysis, use.t); scope !== binding.scope; scope = scope.parent) {
+      if (scope.decls.has(name)) return name + ' is declared between a use (line ' + line_of(analysis, use.t) + ') and the binding: the use would read it';
     }
   }
-  for (const r of a.refs) {
-    if (a.toks[r.t].s !== name || r.decl === d) continue;
-    const inside = r.t >= d.scope.start && r.t <= d.scope.end;
-    const owner = r.decl === null ? null : r.decl.scope;
-    const nested = owner !== null && owner !== d.scope && owner.start >= d.scope.start && owner.end <= d.scope.end;
-    if (inside && !nested) return name + ' is used on line ' + line_of(a, r.t) + ' (' + (r.decl === null ? 'a global or an import' : 'a name outside') + '): the renamed binding would shadow it';
+  for (const use of analysis.refs) {
+    if (analysis.toks[use.t].s !== name || use.decl === binding) continue;
+    const inside = use.t >= binding.scope.start && use.t <= binding.scope.end;
+    const owner = use.decl === null ? null : use.decl.scope;
+    const nested = owner !== null && owner !== binding.scope && owner.start >= binding.scope.start && owner.end <= binding.scope.end;
+    if (inside && !nested) return name + ' is used on line ' + line_of(analysis, use.t) + ' (' + (use.decl === null ? 'a global or an import' : 'a name outside') + '): the renamed binding would shadow it';
   }
   return null;
 }
 
-function line_of(a, t) {
-  return a.src.slice(0, a.toks[t].a).split('\n').length;
+function line_of(analysis, token) {
+  return analysis.src.slice(0, analysis.toks[token].a).split('\n').length;
 }
 
 // The renamed source and a report { renamed: [{ fn, old, name, count }], refused: [text] }.
 export function rename(src, map) {
-  const a = analyse(src);
-  a.src = src;
-  const keys = function_keys(a);
-  const by_key = new Map([...keys].map(([s, k]) => [k, s]));
+  const analysis = analyse(src);
+  analysis.src = src;
+  const by_key = new Map([...function_keys(analysis)].map(([scope, k]) => [k, scope]));
   const edits = [];
   const report = { renamed: [], refused: [] };
   for (const [fn, names] of Object.entries(map)) {
     const scope = by_key.get(fn);
     if (scope === undefined) { report.refused.push('no function ' + fn + ' (' + [...by_key.keys()].slice(0, 8).join(', ') + ' ...)'); continue; }
     for (const [old, name] of Object.entries(names)) {
-      const targets = a.decls.filter((d) => d.name === old && d.kind !== 'function' && a.function_scope(d.scope) === scope);
+      const targets = analysis.decls.filter(
+        (binding) => binding.name === old && binding.kind !== 'function' && analysis.function_scope(binding.scope) === scope);
       if (targets.length === 0) { report.refused.push(fn + ': no binding ' + old); continue; }
-      const why = targets.map((d) => refusal(a, d, name)).find((w) => w !== null);
+      const why = targets.map((binding) => refusal(analysis, binding, name)).find((reason) => reason !== null);
       if (why !== undefined) { report.refused.push(fn + ': ' + old + ' -> ' + name + ': ' + why); continue; }
       let count = 0;
-      for (const d of targets) {
-        for (const r of a.refs.filter((u) => u.decl === d)) {
-          edits.push({ a: a.toks[r.t].a, b: a.toks[r.t].b, text: r.shorthand ? old + ': ' + name : name });
+      for (const binding of targets) {
+        for (const use of analysis.refs.filter((candidate) => candidate.decl === binding)) {
+          edits.push({ a: analysis.toks[use.t].a, b: analysis.toks[use.t].b, text: use.shorthand ? old + ': ' + name : name });
           count++;
         }
       }
       report.renamed.push({ fn, old, name, count });
     }
   }
-  const distinct = [...new Map(edits.map((e) => [e.a, e])).values()].sort((p, q) => q.a - p.a);
+  const distinct = [...new Map(edits.map((edit) => [edit.a, edit])).values()].sort((left, right) => right.a - left.a);
   let out = src;
-  for (const e of distinct) out = out.slice(0, e.a) + e.text + out.slice(e.b);
-  return { out, report, comments: a.comments };
+  for (const edit of distinct) out = out.slice(0, edit.a) + edit.text + out.slice(edit.b);
+  return { out, report, comments: analysis.comments };
 }
 
 // The module as a list of strings with every binding and each use of it replaced by the number of its declaration, comments left out.
 export function canonical(src) {
-  const a = analyse(src);
-  const at = new Map(a.refs.map((r) => [r.t, r]));
-  const index = new Map(a.decls.map((d, n) => [d, n]));
+  const analysis = analyse(src);
+  const at = new Map(analysis.refs.map((use) => [use.t, use]));
+  const index = new Map(analysis.decls.map((binding, index) => [binding, index]));
   const out = [];
-  for (let t = 0; t < a.toks.length; t++) {
-    const r = at.get(t);
-    const tag = r !== undefined && r.decl !== null ? '#' + index.get(r.decl) : null;
+  for (let token = 0; token < analysis.toks.length; token++) {
+    const use = at.get(token);
+    const tag = use !== undefined && use.decl !== null ? '#' + index.get(use.decl) : null;
     if (tag === null) {
-      out.push(a.toks[t].s);
-    } else if (r.shorthand) {
-      out.push(a.toks[t].s, ':', tag);
+      out.push(analysis.toks[token].s);
+    } else if (use.shorthand) {
+      out.push(analysis.toks[token].s, ':', tag);
     } else out.push(tag);
   }
   return out;
@@ -112,23 +115,25 @@ export function canonical(src) {
 
 // Are the two sources the same code up to the names of their bindings? Returns null, or the first token that differs.
 export function difference(before, after) {
-  const p = canonical(before);
-  const q = canonical(after);
-  const n = Math.min(p.length, q.length);
-  for (let i = 0; i < n; i++) if (p[i] !== q[i]) return 'token ' + i + ': ' + p[i] + ' vs ' + q[i];
-  return p.length === q.length ? null : 'length ' + p.length + ' vs ' + q.length;
+  const before_tokens = canonical(before);
+  const after_tokens = canonical(after);
+  const shared = Math.min(before_tokens.length, after_tokens.length);
+  for (let i = 0; i < shared; i++) {
+    if (before_tokens[i] !== after_tokens[i]) return 'token ' + i + ': ' + before_tokens[i] + ' vs ' + after_tokens[i];
+  }
+  return before_tokens.length === after_tokens.length ? null : 'length ' + before_tokens.length + ' vs ' + after_tokens.length;
 }
 
 // The one-letter bindings per function, as the map names them: [{ fn, name, kind, line, uses }].
 export function listing(src) {
-  const a = analyse(src);
-  a.src = src;
-  const keys = function_keys(a);
+  const analysis = analyse(src);
+  analysis.src = src;
+  const keys = function_keys(analysis);
   const out = [];
-  for (const d of a.decls) {
-    if (d.name.length !== 1 || PASSES.has(d.name) || d.name === '_' || d.kind === 'function') continue;
-    const scope = a.function_scope(d.scope);
-    out.push({ fn: keys.get(scope) ?? '<module>', name: d.name, kind: d.kind, line: line_of(a, d.toks[0]), uses: a.refs.filter((r) => r.decl === d).length });
+  for (const binding of analysis.decls) {
+    if (binding.name.length !== 1 || PASSES.has(binding.name) || binding.name === '_' || binding.kind === 'function') continue;
+    const scope = analysis.function_scope(binding.scope);
+    out.push({ fn: keys.get(scope), name: binding.name, kind: binding.kind, line: line_of(analysis, binding.toks[0]), uses: analysis.refs.filter((use) => use.decl === binding).length });
   }
   return out;
 }
@@ -136,10 +141,10 @@ export function listing(src) {
 // The comments that name an old binding as a word, for the job to correct: [{ line, old }].
 export function comment_hints(src, comments, renamed) {
   const out = [];
-  for (const c of comments) {
-    const line = src.slice(0, c.a).split('\n').length;
-    for (const old of new Set(renamed.map((r) => r.old))) {
-      const found = [...c.s.matchAll(new RegExp('(?<![\\w$.\'’])' + old + '(?![\\w$\'’])', 'g'))];
+  for (const comment of comments) {
+    const line = src.slice(0, comment.a).split('\n').length;
+    for (const old of new Set(renamed.map((rename) => rename.old))) {
+      const found = [...comment.s.matchAll(new RegExp('(?<![\\w$.\'’])' + old + '(?![\\w$\'’])', 'g'))];
       if (found.length > 0) out.push({ line, old });
     }
   }
@@ -147,18 +152,18 @@ export function comment_hints(src, comments, renamed) {
 }
 
 function main(args) {
-  const files = args.filter((s) => !s.startsWith('--'));
+  const files = args.filter((argument) => !argument.startsWith('--'));
   if (args.includes('--list')) {
-    for (const f of files) {
-      const rows = listing(readFileSync(f, 'utf8'));
+    for (const file of files) {
+      const rows = listing(readFileSync(file, 'utf8'));
       const by_fn = new Map();
-      for (const r of rows) by_fn.set(r.fn, [...(by_fn.get(r.fn) || []), r]);
-      for (const [fn, list] of by_fn) console.log(f + ' ' + fn + ': ' + list.map((r) => r.name + (r.kind === 'parameter' ? '(p' : '(l') + r.line + ',' + r.uses + ')').join(' '));
+      for (const row of rows) by_fn.set(row.fn, [...(by_fn.get(row.fn) || []), row]);
+      for (const [fn, list] of by_fn) console.log(file + ' ' + fn + ': ' + list.map((row) => row.name + (row.kind === 'parameter' ? '(p' : '(l') + row.line + ',' + row.uses + ')').join(' '));
     }
     return 0;
   }
   const root = args.includes('--root') ? args[args.indexOf('--root') + 1] : '.';
-  const map_file = files.find((f) => f !== root);
+  const map_file = files.find((file) => file !== root);
   const map = JSON.parse(readFileSync(map_file, 'utf8'));
   let bad = 0;
   for (const [file, fns] of Object.entries(map)) {
@@ -171,8 +176,8 @@ function main(args) {
       console.log(file + ': NOT written: ' + [...report.refused, ...(differs === null ? [] : ['not the same code: ' + differs])].join('; '));
       continue;
     }
-    console.log(file + ': ' + report.renamed.reduce((s, r) => s + 1, 0) + ' names (' + report.renamed.map((r) => r.fn + ' ' + r.old + '->' + r.name + 'x' + r.count).join(', ') + '): renamed only');
-    for (const h of comment_hints(src, comments, report.renamed)) console.log('  comment line ' + h.line + ' names ' + h.old);
+    console.log(file + ': ' + report.renamed.reduce((count, renamed) => count + 1, 0) + ' names (' + report.renamed.map((renamed) => renamed.fn + ' ' + renamed.old + '->' + renamed.name + 'x' + renamed.count).join(', ') + '): renamed only');
+    for (const hint of comment_hints(src, comments, report.renamed)) console.log('  comment line ' + hint.line + ' names ' + hint.old);
     if (args.includes('--write')) writeFileSync(path, out);
   }
   return bad;

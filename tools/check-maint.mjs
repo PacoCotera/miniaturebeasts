@@ -41,66 +41,69 @@ const floor_file = new URL('./maint-floor.json', import.meta.url).pathname;
 
 // One unit's McCabe number and cognitive complexity.
 export function unit_measure(fn) {
-  const m = { mccabe: 1, cog: 0 };
-  const hit = (nest) => { m.cog += 1 + nest; };
-  function visit(n, nest, op, else_if) {
-    switch (n.type) {
+  const measure = { mccabe: 1, cog: 0 };
+  const hit = (nest) => { measure.cog += 1 + nest; };
+  function visit(node, nest, op, else_if) {
+    switch (node.type) {
       case 'IfStatement':
-        m.mccabe += 1;
-        if (else_if) m.cog += 1; else hit(nest);
-        visit(n.test, nest, null, false);
-        visit(n.consequent, nest + 1, null, false);
-        if (n.alternate) {
-          if (n.alternate.type === 'IfStatement') visit(n.alternate, nest, null, true);
-          else { m.cog += 1; visit(n.alternate, nest + 1, null, false); }
+        measure.mccabe += 1;
+        if (else_if) measure.cog += 1; else hit(nest);
+        visit(node.test, nest, null, false);
+        visit(node.consequent, nest + 1, null, false);
+        if (node.alternate) {
+          if (node.alternate.type === 'IfStatement') visit(node.alternate, nest, null, true);
+          else { measure.cog += 1; visit(node.alternate, nest + 1, null, false); }
         }
         return;
       case 'ConditionalExpression':
-        m.mccabe += 1; hit(nest);
-        visit(n.test, nest, null, false); visit(n.consequent, nest + 1, null, false); visit(n.alternate, nest + 1, null, false);
+        measure.mccabe += 1; hit(nest);
+        visit(node.test, nest, null, false); visit(node.consequent, nest + 1, null, false); visit(node.alternate, nest + 1, null, false);
         return;
       case 'SwitchStatement':
         hit(nest);
-        visit(n.discriminant, nest, null, false);
-        for (const c of n.cases) { if (c.test) m.mccabe += 1; for (const s of c.consequent) visit(s, nest + 1, null, false); }
+        visit(node.discriminant, nest, null, false);
+        for (const child of node.cases) {
+          if (child.test) measure.mccabe += 1;
+          for (const statement of child.consequent) visit(statement, nest + 1, null, false);
+        }
         return;
       case 'ForStatement': case 'ForInStatement': case 'ForOfStatement': case 'WhileStatement': case 'DoWhileStatement':
-        m.mccabe += 1; hit(nest);
-        for (const c of child_nodes(n)) visit(c, c === n.body ? nest + 1 : nest, null, false);
+        measure.mccabe += 1; hit(nest);
+        for (const child of child_nodes(node)) visit(child, child === node.body ? nest + 1 : nest, null, false);
         return;
       case 'CatchClause':
-        m.mccabe += 1; hit(nest);
-        visit(n.body, nest + 1, null, false);
+        measure.mccabe += 1; hit(nest);
+        visit(node.body, nest + 1, null, false);
         return;
       case 'LogicalExpression':
-        m.mccabe += 1;
-        if (op !== n.operator) m.cog += 1;
-        visit(n.left, nest, n.operator, false); visit(n.right, nest, n.operator, false);
+        measure.mccabe += 1;
+        if (op !== node.operator) measure.cog += 1;
+        visit(node.left, nest, node.operator, false); visit(node.right, nest, node.operator, false);
         return;
       case 'BreakStatement': case 'ContinueStatement':
-        if (n.label) m.cog += 1;
+        if (node.label) measure.cog += 1;
         return;
       default:
-        for (const c of child_nodes(n)) visit(c, is_function(n) && n !== fn ? nest + 1 : nest, null, false);
+        for (const child of child_nodes(node)) visit(child, is_function(node) && node !== fn ? nest + 1 : nest, null, false);
     }
   }
   visit(fn, 0, null, false);
-  return m;
+  return measure;
 }
 
-export const one = (n) => Math.round(n * 10) / 10;
+export const one = (value) => Math.round(value * 10) / 10;
 const layer_of = (folder, rel) => (folder === 'tools' ? 'tools' : rel.includes('/') ? rel.split('/')[0] : 'main');
 
 // The 1 to 5 of a profile: the worst of the three bands over its line; 5 at half the line or less, 4 inside it, 3 up to one and a half times, 2 up to twice, else 1.
 export function score_of(shares, line) {
-  const worst = Math.max(...shares.map((s, n) => s / line[n]));
+  const worst = Math.max(...shares.map((share, index) => share / line[index]));
   const score = worst <= 0.5 ? 5 : worst <= 1 ? 4 : worst <= 1.5 ? 3 : worst <= 2 ? 2 : 1;
   return { score, worst: one(worst) };
 }
 
 // The overall score of a list of 1-to-5 scores: their geometric mean.
 export function geometric_mean(scores) {
-  return one(Math.exp(scores.reduce((a, s) => a + Math.log(s), 0) / scores.length));
+  return one(Math.exp(scores.reduce((sum, score) => sum + Math.log(score), 0) / scores.length));
 }
 
 // Every unit of one folder as { file, layer, name, line, lines, params, mccabe, cog }, the file relative to the folder.
@@ -109,9 +112,9 @@ function read_units(folder) {
   const root = FOLDER_ROOTS[folder];
   for (const path of source_files(root)) {
     const rel = path.slice(root.length);
-    for (const u of units_of(parse_file(path))) {
-      const m = unit_measure(u.node);
-      out.push({ file: rel, layer: layer_of(folder, rel), name: u.name, line: u.line, lines: u.code_lines, params: u.params, mccabe: m.mccabe, cog: m.cog });
+    for (const unit of units_of(parse_file(path))) {
+      const measure = unit_measure(unit.node);
+      out.push({ file: rel, layer: layer_of(folder, rel), name: unit.name, line: unit.line, lines: unit.code_lines, params: unit.params, mccabe: measure.mccabe, cog: measure.cog });
     }
   }
   return out;
@@ -120,13 +123,13 @@ function read_units(folder) {
 // The scores of each layer of MIN_UNITS units or more: { size, mccabe, worst_size, worst_mccabe, units }.
 function layer_scores(units) {
   const layers = {};
-  for (const layer of [...new Set(units.map((u) => u.layer))].sort()) {
-    const mine = units.filter((u) => u.layer === layer);
+  for (const layer of [...new Set(units.map((unit) => unit.layer))].sort()) {
+    const mine = units.filter((unit) => unit.layer === layer);
     if (mine.length < MIN_UNITS) continue;
-    const total = mine.reduce((a, u) => a + u.lines, 0) || 1;
-    const share = (test) => one(100 * mine.filter(test).reduce((a, u) => a + u.lines, 0) / total);
-    const size = score_of(SIZE_CUTS.map((cut) => share((u) => u.lines > cut)), LINE.size);
-    const mccabe = score_of(MCCABE_CUTS.map((cut) => share((u) => u.mccabe > cut)), LINE.mccabe);
+    const total = mine.reduce((sum, unit) => sum + unit.lines, 0) || 1;
+    const share = (test) => one(100 * mine.filter(test).reduce((sum, unit) => sum + unit.lines, 0) / total);
+    const size = score_of(SIZE_CUTS.map((cut) => share((unit) => unit.lines > cut)), LINE.size);
+    const mccabe = score_of(MCCABE_CUTS.map((cut) => share((unit) => unit.mccabe > cut)), LINE.mccabe);
     layers[layer] = { units: mine.length, size: size.score, worst_size: size.worst, mccabe: mccabe.score, worst_mccabe: mccabe.worst };
   }
   return layers;
@@ -137,11 +140,11 @@ export function held_now(units) {
   const long_units = new Map();
   const cognitive = new Map();
   let branchless = 0;
-  for (const u of units) {
-    const key = u.file + ' ' + u.name;
-    if (u.lines > LENGTH_MAX && u.mccabe === 1) branchless += 1;
-    else if (u.lines > LENGTH_MAX && !(long_units.get(key) >= u.lines)) long_units.set(key, u.lines);
-    if (u.cog > COGNITIVE_MAX && !(cognitive.get(key) >= u.cog)) cognitive.set(key, u.cog);
+  for (const unit of units) {
+    const key = unit.file + ' ' + unit.name;
+    if (unit.lines > LENGTH_MAX && unit.mccabe === 1) branchless += 1;
+    else if (unit.lines > LENGTH_MAX && !(long_units.get(key) >= unit.lines)) long_units.set(key, unit.lines);
+    if (unit.cog > COGNITIVE_MAX && !(cognitive.get(key) >= unit.cog)) cognitive.set(key, unit.cog);
   }
   return { long_units, cognitive, branchless, layers: layer_scores(units) };
 }
@@ -161,10 +164,10 @@ function floor_of(held, old, folder) {
   const cognitive = {};
   for (const key of [...held.cognitive.keys()].sort()) cognitive[key] = reason_of(old, folder, key);
   const scores = {};
-  for (const [layer, s] of Object.entries(held.layers)) {
-    scores[layer] = { size: s.size, mccabe: s.mccabe };
-    if (s.size === 1) scores[layer].worst_size = s.worst_size;
-    if (s.mccabe === 1) scores[layer].worst_mccabe = s.worst_mccabe;
+  for (const [layer, layer_score] of Object.entries(held.layers)) {
+    scores[layer] = { size: layer_score.size, mccabe: layer_score.mccabe };
+    if (layer_score.size === 1) scores[layer].worst_size = layer_score.worst_size;
+    if (layer_score.mccabe === 1) scores[layer].worst_mccabe = layer_score.worst_mccabe;
   }
   return {
     long_units: { count: held.long_units.size, offenders: [...held.long_units.keys()].sort() },
@@ -189,18 +192,18 @@ function loosened(held, floor) {
     const fresh = fresh_offenders(by_folder((folder) => held[folder][list]), by_folder((folder) => listed(floor[folder][list].offenders)));
     for (const folder of FOLDERS) for (const key of fresh[folder]) out.push(unit + ': ' + shown(folder, key));
   }
-  for (const folder of FOLDERS) for (const [layer, s] of Object.entries(held[folder].layers)) out.push(...score_falls(folder === 'tools' ? 'tools' : layer, s, floor[folder].scores[layer]));
+  for (const folder of FOLDERS) for (const [layer, layer_score] of Object.entries(held[folder].layers)) out.push(...score_falls(folder === 'tools' ? 'tools' : layer, layer_score, floor[folder].scores[layer]));
   return out;
 }
 
 // The ways a layer's scores fall short of its floor, as sentences.
-function score_falls(layer, s, kept) {
+function score_falls(layer, layer_score, kept) {
   if (!kept) return [];
   const out = [];
   for (const [what, ratio] of [['size', 'worst_size'], ['mccabe', 'worst_mccabe']]) {
     const label = what === 'size' ? 'size' : 'McCabe';
-    if (s[what] < kept[what]) out.push(layer + ' ' + label + ' score fell from ' + kept[what] + ' to ' + s[what]);
-    else if (s[what] === 1 && kept[what] === 1 && kept[ratio] !== undefined && s[ratio] > kept[ratio]) out.push(layer + ' ' + label + ' is 1 and its worst ratio rose from ' + kept[ratio] + ' to ' + s[ratio] + ' times the line');
+    if (layer_score[what] < kept[what]) out.push(layer + ' ' + label + ' score fell from ' + kept[what] + ' to ' + layer_score[what]);
+    else if (layer_score[what] === 1 && kept[what] === 1 && kept[ratio] !== undefined && layer_score[ratio] > kept[ratio]) out.push(layer + ' ' + label + ' is 1 and its worst ratio rose from ' + kept[ratio] + ' to ' + layer_score[ratio] + ' times the line');
   }
   return out;
 }
@@ -213,7 +216,7 @@ function read_held() {
   for (const folder of FOLDERS) {
     const units = read_units(folder);
     held[folder] = held_now(units);
-    over_mccabe += units.filter((u) => u.mccabe > 10).length;
+    over_mccabe += units.filter((unit) => unit.mccabe > 10).length;
   }
   return { held, over_mccabe };
 }
@@ -226,7 +229,7 @@ function write_floor(held, floor) {
   const rose = loosened(held, kept);
   if (rose.length > 0) {
     console.log('REFUSED: the floor never loosens; say why in the report and the lead decides:');
-    for (const r of rose) console.log('  ' + r);
+    for (const sentence of rose) console.log('  ' + sentence);
     process.exit(1);
   }
   writeFileSync(floor_file, JSON.stringify(next, null, 1) + '\n');
@@ -245,9 +248,9 @@ function report(held, over_mccabe, floor, all) {
     }
     const cog_by_layer = {};
     for (const key of held[folder].cognitive.keys()) { const layer = layer_of(folder, key.split(' ')[0]); cog_by_layer[layer] = (cog_by_layer[layer] || 0) + 1; }
-    for (const [layer, s] of Object.entries(held[folder].layers)) {
+    for (const [layer, layer_score] of Object.entries(held[folder].layers)) {
       const kept = floor[folder].scores[layer];
-      console.log((folder === 'tools' ? 'tools' : layer) + ': size ' + s.size + ' (floor ' + (kept ? kept.size : '-') + ', worst ' + s.worst_size + ' times the line), McCabe ' + s.mccabe + ' (floor ' + (kept ? kept.mccabe : '-') + ', worst ' + s.worst_mccabe + '), cognitive over ' + COGNITIVE_MAX + ': ' + (cog_by_layer[layer] || 0) + ', ' + s.units + ' units');
+      console.log((folder === 'tools' ? 'tools' : layer) + ': size ' + layer_score.size + ' (floor ' + (kept ? kept.size : '-') + ', worst ' + layer_score.worst_size + ' times the line), McCabe ' + layer_score.mccabe + ' (floor ' + (kept ? kept.mccabe : '-') + ', worst ' + layer_score.worst_mccabe + '), cognitive over ' + COGNITIVE_MAX + ': ' + (cog_by_layer[layer] || 0) + ', ' + layer_score.units + ' units');
     }
   }
   const long_now = by_folder((folder) => held[folder].long_units.size);
@@ -257,7 +260,7 @@ function report(held, over_mccabe, floor, all) {
   const branchless = total(by_folder((folder) => held[folder].branchless));
   console.log('maint: units over ' + LENGTH_MAX + ' code lines: ' + counts_text(long_now) + ' listed (floors ' + counts_text(long_kept) + ') and ' + branchless + ' without a branch; units over McCabe 10: ' + over_mccabe + ' (not gated here; check-sizes holds the limit); units over cognitive ' + COGNITIVE_MAX + ': ' + counts_text(cog_now) + ' (floors ' + counts_text(cog_kept) + ') -> ' + (bad.length === 0 ? 'ok' : 'FAILED'));
   const lower = FOLDERS.some((folder) => held[folder].long_units.size < floor[folder].long_units.count || held[folder].cognitive.size < floor[folder].cognitive.count
-    || Object.entries(held[folder].layers).some(([layer, s]) => floor[folder].scores[layer] && (s.size > floor[folder].scores[layer].size || s.mccabe > floor[folder].scores[layer].mccabe)));
+    || Object.entries(held[folder].layers).some(([layer, layer_score]) => floor[folder].scores[layer] && (layer_score.size > floor[folder].scores[layer].size || layer_score.mccabe > floor[folder].scores[layer].mccabe)));
   if (bad.length === 0 && lower) console.log('tighten the floor with --write-floor in the same commit');
   return bad.length === 0 ? 0 : 1;
 }

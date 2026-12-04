@@ -32,7 +32,7 @@ export function graph_of(root) {
   for (const path of paths) {
     const parsed = parse_text(readFileSync(path, 'utf8'));
     const rel = relative(root, path);
-    files.set(rel, { code: parsed.code.reduce((a, c) => a + c, 0), units: units_of(parsed).length });
+    files.set(rel, { code: parsed.code.reduce((sum, has_code) => sum + has_code, 0), units: units_of(parsed).length });
   }
   for (const path of paths) {
     const rel = relative(root, path);
@@ -53,28 +53,28 @@ export function cycles_of(edges) {
   const on = new Set();
   const stack = [];
   const rings = [];
-  function visit(v) {
-    index.set(v, index.size);
-    low.set(v, index.get(v));
-    stack.push(v);
-    on.add(v);
-    for (const w of edges.get(v)) {
-      if (!index.has(w)) { visit(w); low.set(v, Math.min(low.get(v), low.get(w))); } else if (on.has(w)) low.set(v, Math.min(low.get(v), index.get(w)));
+  function visit(file) {
+    index.set(file, index.size);
+    low.set(file, index.get(file));
+    stack.push(file);
+    on.add(file);
+    for (const imported of edges.get(file)) {
+      if (!index.has(imported)) { visit(imported); low.set(file, Math.min(low.get(file), low.get(imported))); } else if (on.has(imported)) low.set(file, Math.min(low.get(file), index.get(imported)));
     }
-    if (low.get(v) !== index.get(v)) return;
+    if (low.get(file) !== index.get(file)) return;
     const ring = [];
-    let w;
-    do { w = stack.pop(); on.delete(w); ring.push(w); } while (w !== v);
-    if (ring.length > 1 || edges.get(v).has(v)) rings.push(ring.sort());
+    let imported;
+    do { imported = stack.pop(); on.delete(imported); ring.push(imported); } while (imported !== file);
+    if (ring.length > 1 || edges.get(file).has(file)) rings.push(ring.sort());
   }
-  for (const v of [...edges.keys()].sort()) if (!index.has(v)) visit(v);
-  return rings.sort((a, b) => a[0].localeCompare(b[0]));
+  for (const file of [...edges.keys()].sort()) if (!index.has(file)) visit(file);
+  return rings.sort((left, right) => left[0].localeCompare(right[0]));
 }
 
 // The number of different files that import each file: rel -> count.
 export function fan_in_of(edges) {
-  const fan = new Map([...edges.keys()].map((f) => [f, 0]));
-  for (const [from, to] of edges) for (const t of to) if (t !== from) fan.set(t, fan.get(t) + 1);
+  const fan = new Map([...edges.keys()].map((file) => [file, 0]));
+  for (const [from, to] of edges) for (const imported of to) if (imported !== from) fan.set(imported, fan.get(imported) + 1);
   return fan;
 }
 
@@ -83,11 +83,14 @@ export function fan_scores(files, fan) {
   const layers = {};
   for (const layer of [...new Set([...files.keys()].map(layer_of))].sort()) {
     const mine = [...files].filter(([rel]) => layer_of(rel) === layer);
-    if (layer !== 'data' && mine.reduce((a, [, f]) => a + f.units, 0) < MIN_UNITS) continue;
-    const total = mine.reduce((a, [, f]) => a + f.code, 0) || 1;
-    const shares = CUTS.map((cut) => one(100 * mine.filter(([rel]) => fan.get(rel) > cut).reduce((a, [, f]) => a + f.code, 0) / total));
-    const s = score_of(shares, LINE);
-    layers[layer] = { score: s.score, worst: s.worst, shares };
+    if (layer !== 'data' && mine.reduce((sum, [, file_measure]) => sum + file_measure.units, 0) < MIN_UNITS) continue;
+    const total = mine.reduce((sum, [, file_measure]) => sum + file_measure.code, 0) || 1;
+    const shares = CUTS.map((cut) => {
+      const over_cut = mine.filter(([rel]) => fan.get(rel) > cut);
+      return one(100 * over_cut.reduce((sum, [, file_measure]) => sum + file_measure.code, 0) / total);
+    });
+    const score = score_of(shares, LINE);
+    layers[layer] = { score: score.score, worst: score.worst, shares };
   }
   return layers;
 }
@@ -96,15 +99,15 @@ export function fan_scores(files, fan) {
 export function held_now(root, dup_dir) {
   const { files, edges } = graph_of(root);
   const fan = fan_in_of(edges);
-  const over = [...fan].filter(([, n]) => n > FAN_MAX).sort((a, b) => b[1] - a[1]);
+  const over = [...fan].filter(([, fan_in]) => fan_in > FAN_MAX).sort((left, right) => right[1] - left[1]);
   return { files, edges, fan, rings: cycles_of(edges), over, layers: fan_scores(files, fan), dup: dup_count(dup_dir) };
 }
 
 function floor_of(held) {
   const scores = {};
-  for (const [layer, s] of Object.entries(held.layers)) {
-    scores[layer] = { fan_in: s.score };
-    if (s.score === 1) scores[layer].worst_fan_in = s.worst;
+  for (const [layer, layer_score] of Object.entries(held.layers)) {
+    scores[layer] = { fan_in: layer_score.score };
+    if (layer_score.score === 1) scores[layer].worst_fan_in = layer_score.worst;
   }
   return { fan_in_over_50: held.over.map(([rel]) => rel).sort(), scores, duplicated_lines: held.dup.lines };
 }
@@ -112,12 +115,12 @@ function floor_of(held) {
 // What the floor would have to loosen to take what is held, as sentences: [] when it only tightens.
 function loosened(held, floor) {
   const out = [];
-  for (const [rel, n] of held.over) if (!floor.fan_in_over_50.includes(rel)) out.push('new file read by more than ' + FAN_MAX + ' files: ' + rel + ' (' + n + ')');
-  for (const [layer, s] of Object.entries(held.layers)) {
+  for (const [rel, fan_in] of held.over) if (!floor.fan_in_over_50.includes(rel)) out.push('new file read by more than ' + FAN_MAX + ' files: ' + rel + ' (' + fan_in + ')');
+  for (const [layer, layer_score] of Object.entries(held.layers)) {
     const kept = floor.scores[layer];
     if (!kept) continue;
-    if (s.score < kept.fan_in) out.push(layer + ' fan-in score fell from ' + kept.fan_in + ' to ' + s.score);
-    else if (s.score === 1 && kept.fan_in === 1 && kept.worst_fan_in !== undefined && s.worst > kept.worst_fan_in) out.push(layer + ' fan-in is 1 and its worst ratio rose from ' + kept.worst_fan_in + ' to ' + s.worst + ' times the line');
+    if (layer_score.score < kept.fan_in) out.push(layer + ' fan-in score fell from ' + kept.fan_in + ' to ' + layer_score.score);
+    else if (layer_score.score === 1 && kept.fan_in === 1 && kept.worst_fan_in !== undefined && layer_score.worst > kept.worst_fan_in) out.push(layer + ' fan-in is 1 and its worst ratio rose from ' + kept.worst_fan_in + ' to ' + layer_score.worst + ' times the line');
   }
   if (held.dup.lines > floor.duplicated_lines) out.push('duplicated lines: ' + floor.duplicated_lines + ' -> ' + held.dup.lines);
   return out;
@@ -133,7 +136,7 @@ function main() {
     const rose = floor ? loosened(held, floor) : [];
     if (rose.length > 0) {
       console.log('REFUSED: the floor never loosens; say why in the report and the lead decides:');
-      for (const r of rose) console.log('  ' + r);
+      for (const sentence of rose) console.log('  ' + sentence);
       process.exit(1);
     }
     if (held.rings.length > 0) { console.log('REFUSED: import cycles are not a floor, remove them first'); process.exit(1); }
@@ -147,11 +150,11 @@ function main() {
   for (const ring of held.rings) console.log('CYCLE: ' + ring.join(' <-> '));
   for (const text of bad) console.log('RATCHET: ' + text);
   if (held.dup.lines > floor.duplicated_lines) for (const pair of held.dup.pairs) console.log('  duplicate: ' + pair.split(SRC_ROOT).join(''));
-  const scores = Object.entries(held.layers).map(([layer, s]) => layer + ' ' + s.score).join(', ');
+  const scores = Object.entries(held.layers).map(([layer, layer_score]) => layer + ' ' + layer_score.score).join(', ');
   const failed = held.rings.length > 0 || bad.length > 0;
   console.log('structure: cycles ' + held.rings.length + '; files read by more than ' + FAN_MAX + ': ' + held.over.length + ' (floor ' + floor.fan_in_over_50.length + '); fan-in scores ' + scores + '; duplicated lines ' + held.dup.lines + ' (floor ' + floor.duplicated_lines + ') -> ' + (failed ? 'FAILED' : 'ok'));
   const lower = held.dup.lines < floor.duplicated_lines || held.over.length < floor.fan_in_over_50.length
-    || Object.entries(held.layers).some(([layer, s]) => floor.scores[layer] && s.score > floor.scores[layer].fan_in);
+    || Object.entries(held.layers).some(([layer, layer_score]) => floor.scores[layer] && layer_score.score > floor.scores[layer].fan_in);
   if (!failed && lower) console.log('tighten the floor with --write-floor in the same commit');
   process.exit(failed ? 1 : 0);
 }

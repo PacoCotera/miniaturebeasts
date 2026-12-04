@@ -25,21 +25,21 @@ const FUNC_MAX = 60;
 const COMPLEXITY_MAX = 10;
 const floor_file = new URL('./sizes-floor.json', import.meta.url).pathname;
 const args = process.argv.slice(2);
-const folder_arg = args.find((a) => !a.startsWith('--'));
+const folder_arg = args.find((argument) => !argument.startsWith('--'));
 const only = folder_arg ? folder_arg.replace(/\/?$/, '/') : '';
 
 // Each top-level function: [name, first line, last line, complexity].
 function functions(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
-    const m = /^(?:export )?(?:async )?function ([A-Za-z0-9_]+)/.exec(lines[i]);
-    if (!m) continue;
+    const match = /^(?:export )?(?:async )?function ([A-Za-z0-9_]+)/.exec(lines[i]);
+    if (!match) continue;
     let j = i;
     const one_line = /\}$/.test(lines[i]);   // a function written on one line ends where it starts
     while (!one_line && j < lines.length - 1 && lines[j] !== '}') j++;
-    let c = 1;
-    for (let k = i; k <= j; k++) c += (lines[k].replace(/\/\/.*$/, '').match(/\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\||\?[^.?]/g) || []).length;
-    out.push([m[1], i + 1, j + 1, c]);
+    let complexity = 1;
+    for (let k = i; k <= j; k++) complexity += (lines[k].replace(/\/\/.*$/, '').match(/\bif\b|\bfor\b|\bwhile\b|\bcase\b|&&|\|\||\?[^.?]/g) || []).length;
+    out.push([match[1], i + 1, j + 1, complexity]);
   }
   return out;
 }
@@ -62,7 +62,7 @@ function name_layer_of(folder, rel) {
   return NAME_LAYERS.includes(top) ? top : 'others';
 }
 
-const values_sum = (map) => [...map.values()].reduce((a, b) => a + b, 0);
+const values_sum = (map) => [...map.values()].reduce((sum, value) => sum + value, 0);
 const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
 
 // What one folder holds now: the long-line count, and the offender lists (key "file function" or "file", the file relative to the folder).
@@ -74,18 +74,18 @@ function read_folder(folder) {
     const lines = readFileSync(path, 'utf8').split('\n');
     const rel = path.slice(root.length);
     if (lines.length > FILE_MAX) held.long_files.set(rel, lines.length + ' lines');
-    for (const l of lines) if (l.length > LINE_MAX) held.long_lines++;
+    for (const line of lines) if (line.length > LINE_MAX) held.long_lines++;
     const text = lines.join('\n');
     const layer = layer_of(folder, rel);
     held.params.set(layer, (held.params.get(layer) || 0) + params_over(text, PARAMS_MAX).length);
-    for (const b of one_letter_names(text)) {
-      bump(held.names[b.kind], name_layer_of(folder, rel));
-      bump(held.names.used, b.name);
+    for (const binding of one_letter_names(text)) {
+      bump(held.names[binding.kind], name_layer_of(folder, rel));
+      bump(held.names.used, binding.name);
     }
-    for (const f of functions(lines)) {
-      const len = f[2] - f[1] + 1;
-      if (len > FUNC_MAX) held.long_functions.set(rel + ' ' + f[0], len + ' lines, line ' + f[1]);
-      if (f[3] > COMPLEXITY_MAX) held.complexity.set(rel + ' ' + f[0], 'complexity ' + f[3] + ', line ' + f[1]);
+    for (const unit of functions(lines)) {
+      const len = unit[2] - unit[1] + 1;
+      if (len > FUNC_MAX) held.long_functions.set(rel + ' ' + unit[0], len + ' lines, line ' + unit[1]);
+      if (unit[3] > COMPLEXITY_MAX) held.complexity.set(rel + ' ' + unit[0], 'complexity ' + unit[3] + ', line ' + unit[1]);
     }
   }
   return held;
@@ -96,14 +96,15 @@ for (const folder of FOLDERS) held[folder] = read_folder(folder);
 
 const NUMBERS = [['long_lines', 'lines over ' + LINE_MAX], ['params_over_5', 'functions over ' + PARAMS_MAX + ' parameters'], ['one_letter_names', 'one-letter names']];
 const LISTS = [['complexity', 'functions over complexity ' + COMPLEXITY_MAX], ['long_functions', 'functions over ' + FUNC_MAX + ' lines'], ['long_files', 'files over ' + FILE_MAX + ' lines']];
-const names_total = (h) => values_sum(h.names.parameter) + values_sum(h.names.local);
-const number_of = (h, key) => (key === 'long_lines' ? h.long_lines : key === 'params_over_5' ? values_sum(h.params) : names_total(h));
+const names_total = (folder_held) => values_sum(folder_held.names.parameter) + values_sum(folder_held.names.local);
+const number_of = (folder_held, key) => (
+  key === 'long_lines' ? folder_held.long_lines : key === 'params_over_5' ? values_sum(folder_held.params) : names_total(folder_held));
 
 // The floor to write from what is held: per folder the numbers and the lists.
-function floor_of(h) {
+function floor_of(folder_held) {
   const next = {};
-  for (const [key] of NUMBERS) next[key] = number_of(h, key);
-  for (const [key] of LISTS) next[key] = { count: h[key].size, offenders: [...h[key].keys()].sort() };
+  for (const [key] of NUMBERS) next[key] = number_of(folder_held, key);
+  for (const [key] of LISTS) next[key] = { count: folder_held[key].size, offenders: [...folder_held[key].keys()].sort() };
   return next;
 }
 
@@ -111,16 +112,16 @@ function floor_of(h) {
 function raised_by(floor) {
   const out = [];
   for (const [key, label] of NUMBERS) {
-    const now = Object.fromEntries(FOLDERS.map((f) => [f, number_of(held[f], key)]));
-    const kept = Object.fromEntries(FOLDERS.map((f) => [f, floor[f][key]]));
+    const now = Object.fromEntries(FOLDERS.map((folder) => [folder, number_of(held[folder], key)]));
+    const kept = Object.fromEntries(FOLDERS.map((folder) => [folder, floor[folder][key]]));
     if (total(now) > total(kept)) out.push('RATCHET: ' + label + ' rose from ' + total(kept) + ' to ' + total(now) + ' (' + counts_text(now) + '; floors ' + counts_text(kept) + ')');
   }
   for (const [key, label] of LISTS) {
-    const now = Object.fromEntries(FOLDERS.map((f) => [f, held[f][key].size]));
-    const kept = Object.fromEntries(FOLDERS.map((f) => [f, floor[f][key].count]));
+    const now = Object.fromEntries(FOLDERS.map((folder) => [folder, held[folder][key].size]));
+    const kept = Object.fromEntries(FOLDERS.map((folder) => [folder, floor[folder][key].count]));
     if (total(now) > total(kept)) out.push('RATCHET: ' + label + ' rose from ' + total(kept) + ' to ' + total(now) + ' (' + counts_text(now) + '; floors ' + counts_text(kept) + ')');
-    const fresh = fresh_offenders(Object.fromEntries(FOLDERS.map((f) => [f, held[f][key]])), Object.fromEntries(FOLDERS.map((f) => [f, floor[f][key].offenders])));
-    for (const f of FOLDERS) for (const o of fresh[f]) out.push('NEW ' + label + ': ' + (f === 'tools' ? 'tools/' : '') + o + ' (' + held[f][key].get(o) + ')');
+    const fresh = fresh_offenders(Object.fromEntries(FOLDERS.map((folder) => [folder, held[folder][key]])), Object.fromEntries(FOLDERS.map((folder) => [folder, floor[folder][key].offenders])));
+    for (const folder of FOLDERS) for (const offender of fresh[folder]) out.push('NEW ' + label + ': ' + (folder === 'tools' ? 'tools/' : '') + offender + ' (' + held[folder][key].get(offender) + ')');
   }
   return out;
 }
@@ -134,11 +135,11 @@ if (args.includes('--write-floor')) {
   const next = {};
   for (const folder of FOLDERS) next[folder] = floor_of(held[folder]);
   // A folder with no entry yet gets today's counts: the one place a floor is created, so it cannot be raised by it.
-  const kept = Object.fromEntries(FOLDERS.map((f) => [f, floor?.[f] ?? next[f]]));
+  const kept = Object.fromEntries(FOLDERS.map((folder) => [folder, floor?.[folder] ?? next[folder]]));
   const raised = raised_by(kept);
   if (raised.length > 0) {
     console.log('REFUSED: the floor never rises; say why in the report and the lead decides:');
-    for (const r of raised) console.log('  ' + r);
+    for (const refusal of raised) console.log('  ' + refusal);
     process.exit(1);
   }
   writeFileSync(floor_file, JSON.stringify(next, null, 1) + '\n');
@@ -146,36 +147,36 @@ if (args.includes('--write-floor')) {
   process.exit(0);
 }
 
-if (floor === null || FOLDERS.some((f) => !floor[f])) { console.log('tools/sizes-floor.json has no entry for every folder (' + FOLDERS.join(', ') + ') yet (node tools/check-sizes.mjs --write-floor)'); process.exit(1); }
+if (floor === null || FOLDERS.some((folder) => !floor[folder])) { console.log('tools/sizes-floor.json has no entry for every folder (' + FOLDERS.join(', ') + ') yet (node tools/check-sizes.mjs --write-floor)'); process.exit(1); }
 
 const problems = raised_by(floor);
-for (const p of problems) console.log(p);
+for (const problem of problems) console.log(problem);
 const bad = problems.length > 0 ? 1 : 0;
 
-const src_layers = PARAM_LAYERS.map((l) => l + ' ' + (held.src.params.get(l) || 0)).join(', ');
-const name_layers = NAME_LAYERS.map((l) => l + ' ' + ((held.src.names.parameter.get(l) || 0) + (held.src.names.local.get(l) || 0) + (held.tools.names.parameter.get(l) || 0) + (held.tools.names.local.get(l) || 0))).join(', ');
+const src_layers = PARAM_LAYERS.map((layer) => layer + ' ' + (held.src.params.get(layer) || 0)).join(', ');
+const name_layers = NAME_LAYERS.map((layer) => layer + ' ' + ((held.src.names.parameter.get(layer) || 0) + (held.src.names.local.get(layer) || 0) + (held.tools.names.parameter.get(layer) || 0) + (held.tools.names.local.get(layer) || 0))).join(', ');
 const totals = [];
 for (const [key, label] of NUMBERS) {
-  const now = Object.fromEntries(FOLDERS.map((f) => [f, number_of(held[f], key)]));
-  const kept = Object.fromEntries(FOLDERS.map((f) => [f, floor[f][key]]));
+  const now = Object.fromEntries(FOLDERS.map((folder) => [folder, number_of(held[folder], key)]));
+  const kept = Object.fromEntries(FOLDERS.map((folder) => [folder, floor[folder][key]]));
   const layers = key === 'params_over_5' ? '; by layer ' + src_layers : key === 'one_letter_names' ? '; by layer ' + name_layers : '';
   totals.push(label + ': ' + counts_text(now) + ' (floors ' + counts_text(kept) + layers + ')');
 }
 for (const [key, label] of LISTS) {
-  const now = Object.fromEntries(FOLDERS.map((f) => [f, held[f][key].size]));
-  const kept = Object.fromEntries(FOLDERS.map((f) => [f, floor[f][key].count]));
+  const now = Object.fromEntries(FOLDERS.map((folder) => [folder, held[folder][key].size]));
+  const kept = Object.fromEntries(FOLDERS.map((folder) => [folder, floor[folder][key].count]));
   totals.push(label + ': ' + counts_text(now) + ' (floors ' + counts_text(kept) + ')');
 }
 if (args.includes('--all')) {
-  for (const f of FOLDERS) {
-    const names_split = ['parameter', 'local'].map((kind) => kind + 's ' + values_sum(held[f].names[kind])).join(', ');
-    const used = [...held[f].names.used].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 10).map(([n, c]) => n + ' ' + c).join(', ');
-    console.log('  ' + f + ' one-letter names: ' + names_split);
-    console.log('  ' + f + ' most used: ' + used);
-    for (const [key, label] of LISTS) for (const [o, why] of held[f][key]) console.log('  ' + label + ': ' + (f === 'tools' ? 'tools/' : '') + o + ' (' + why + ')');
+  for (const folder of FOLDERS) {
+    const names_split = ['parameter', 'local'].map((kind) => kind + 's ' + values_sum(held[folder].names[kind])).join(', ');
+    const used = [...held[folder].names.used].sort((left, right) => right[1] - left[1] || (left[0] < right[0] ? -1 : 1)).slice(0, 10).map(([name, count]) => name + ' ' + count).join(', ');
+    console.log('  ' + folder + ' one-letter names: ' + names_split);
+    console.log('  ' + folder + ' most used: ' + used);
+    for (const [key, label] of LISTS) for (const [offender, why] of held[folder][key]) console.log('  ' + label + ': ' + (folder === 'tools' ? 'tools/' : '') + offender + ' (' + why + ')');
   }
 }
 console.log('sizes: ' + totals.join('; ') + (bad === 0 ? ' -> ok' : ' -> FAILED'));
-const lower = FOLDERS.some((f) => NUMBERS.some(([key]) => number_of(held[f], key) < floor[f][key]) || LISTS.some(([key]) => held[f][key].size < floor[f][key].count));
+const lower = FOLDERS.some((folder) => NUMBERS.some(([key]) => number_of(held[folder], key) < floor[folder][key]) || LISTS.some(([key]) => held[folder][key].size < floor[folder][key].count));
 if (bad === 0 && lower) console.log('lower the floor with --write-floor in the same commit');
 process.exit(bad);

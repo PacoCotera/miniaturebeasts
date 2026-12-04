@@ -15,5 +15,5 @@ export function bindings(src) {
 
 // The bindings that count: one letter, not one of the five that pass.
 export function one_letter_names(src) {
-  return bindings(src).filter((b) => /^[A-Za-z]$/.test(b.name) && !PASSES.has(b.name));
+  return bindings(src).filter((binding) => /^[A-Za-z]$/.test(binding.name) && !PASSES.has(binding.name));
 }

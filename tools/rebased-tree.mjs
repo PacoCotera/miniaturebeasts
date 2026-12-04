@@ -13,7 +13,8 @@ export function floor_refusal(root, floor_file) {
   try { git(root, ['fetch', '--quiet', 'origin']); } catch { return 'cannot fetch origin: a floor is written only from a tree known to be on top of origin/main'; }
   try { git(root, ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']); } catch { return 'HEAD is not on top of origin/main: rebase onto origin/main, then run it again'; }
   const floor = relative(root, resolve(root, floor_file));
-  const others = git(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter((l) => l !== '' && l.slice(3) !== floor);
+  const others = git(root, ['status', '--porcelain', '--untracked-files=all']).split('\n')
+    .filter((status_line) => status_line !== '' && status_line.slice(3) !== floor);
   if (others.length > 0) return 'the tree has changes outside ' + floor + ': commit them (after the rebase), then run it again\n  ' + others.slice(0, 10).join('\n  ');
   return null;
 }

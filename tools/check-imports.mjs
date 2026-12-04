@@ -14,7 +14,7 @@ const MAY = {
   convert: ['data', 'state', 'store'],   // the old-save converter (browser only, never ported): reads data, state and the save's record (store/save/record.mjs)
   // The land maker (docs/land-maker-port.md): the realm's one hash is rules/dice.mjs; a second copy is refused. Only tools/ imports land: no layer may, main included.
   land: ['data'],
-  main: ALL.filter((l) => l !== 'land'),
+  main: ALL.filter((layer) => layer !== 'land'),
 };
 const LAND_FILES = ['rules/dice.mjs'];   // the one file outside data/ that land may import
 
@@ -42,7 +42,7 @@ function layer_of(path) {
 // tools/check-structure.mjs builds its graph with this reading.
 export function imports_of(text) {
   const found = text.matchAll(/^(?:import|export)\s[^;'"]*?\bfrom\s+'(\.[^']*)'|^import\s+'(\.[^']*)'/gm);
-  return [...found].map((m) => ({ spec: m[1] || m[2], index: m.index }));
+  return [...found].map((found_import) => ({ spec: found_import[1] || found_import[2], index: found_import.index }));
 }
 
 function main() {

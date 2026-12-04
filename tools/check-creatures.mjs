@@ -19,10 +19,10 @@ try {
   process.exit(1);
 }
 const counts = {};
-for (const f of readdirSync(out).filter((n) => n.endsWith('.line'))) {
-  const d = JSON.parse(readFileSync(join(out, f), 'utf8'));
-  if (d.error) { console.log('creatures: ' + f + ' gave an error: ' + d.error); process.exit(1); }
-  counts[f.replace('.line', '')] = d.creature_wrong_presses;
+for (const file_name of readdirSync(out).filter((name) => name.endsWith('.line'))) {
+  const result = JSON.parse(readFileSync(join(out, file_name), 'utf8'));
+  if (result.error) { console.log('creatures: ' + file_name + ' gave an error: ' + result.error); process.exit(1); }
+  counts[file_name.replace('.line', '')] = result.creature_wrong_presses;
 }
 rmSync(out, { recursive: true });
 ratchet('creatures', join(root, 'parity/baseline-creatures.json'), 'on the creatures', counts);

@@ -58,3 +58,13 @@ test('the same-code check sees a use that was missed', () => {
   assert.notEqual(difference(before, 'function f(size) { return a + 1; }'), null);
   assert.notEqual(difference(before, 'function f(size) { return size + 2; }'), null);
 });
+
+test('a block binding at the top of a module is renamed by the key <module>, a top-level binding is refused', () => {
+  const src = 'const list = [1];\nfor (const n of list) console.log(n);\n';
+  const { out, report } = run(src, { '<module>': { n: 'number' } });
+  assert.equal(report.refused.length, 0);
+  assert.equal(out, 'const list = [1];\nfor (const number of list) console.log(number);\n');
+  assert.equal(difference(src, out), null);
+  const top = run('const a = 1;\nexport { a };\n', { '<module>': { a: 'first' } });
+  assert.match(top.report.refused[0], /module-level/);
+});

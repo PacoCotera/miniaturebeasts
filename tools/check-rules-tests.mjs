@@ -8,9 +8,9 @@ for (const [layer, exempt] of [['rules', false], ['land', true]]) {
   const dir = new URL(`../src/${layer}/`, import.meta.url).pathname;
   if (!existsSync(dir)) continue;
   const names = readdirSync(dir);
-  const mods = names.filter((n) => n.endsWith('.mjs') && !n.endsWith('.test.mjs') && !(exempt && n.endsWith('-k.mjs')));
-  const lacking = mods.filter((n) => !names.includes(n.replace(/\.mjs$/, '.test.mjs')));
-  for (const n of lacking) console.log(`${layer}/${n}: no ${n.replace(/\.mjs$/, '.test.mjs')}`);
+  const mods = names.filter((name) => name.endsWith('.mjs') && !name.endsWith('.test.mjs') && !(exempt && name.endsWith('-k.mjs')));
+  const lacking = mods.filter((name) => !names.includes(name.replace(/\.mjs$/, '.test.mjs')));
+  for (const name of lacking) console.log(`${layer}/${name}: no ${name.replace(/\.mjs$/, '.test.mjs')}`);
   bare += lacking.length;
   if (layer === 'rules') console.log(`${lacking.length} of ${mods.length} rules modules have no test file`);
   else if (mods.length) console.log(`${lacking.length} of ${mods.length} land modules have no test file`);

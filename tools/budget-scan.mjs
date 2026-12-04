@@ -24,16 +24,16 @@ export function source_files(dir = SRC, out = []) {
 function blank(text) {
   let out = '';
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+    const char = text[i];
     const two = text.slice(i, i + 2);
     if (two === '//') { while (i < text.length && text[i] !== '\n') { out += ' '; i++; } i--; continue; }
     if (two === '/*') { while (i < text.length && text.slice(i, i + 2) !== '*/') { out += text[i] === '\n' ? '\n' : ' '; i++; } out += '  '; i++; continue; }
-    if (c === '\'' || c === '"' || c === '`') {
-      out += c; i++;
-      while (i < text.length && text[i] !== c) { if (text[i] === '\\') { out += ' '; i++; } out += text[i] === '\n' ? '\n' : ' '; i++; }
-      out += c; continue;
+    if (char === '\'' || char === '"' || char === '`') {
+      out += char; i++;
+      while (i < text.length && text[i] !== char) { if (text[i] === '\\') { out += ' '; i++; } out += text[i] === '\n' ? '\n' : ' '; i++; }
+      out += char; continue;
     }
-    out += c;
+    out += char;
   }
   return out;
 }
@@ -45,21 +45,21 @@ function structure(text) {
   let fn = null;
   let stmt = 0;
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '{') {
+    const char = text[i];
+    if (char === '{') {
       const before = text.slice(Math.max(0, i - 12), i).trimEnd();
       const code = /[)>]$/.test(before) || /\b(else|try|finally|do)$/.test(before);
       if (blocks.length === 0 && code) {
         const head = text.slice(stmt, i);
-        const m = head.match(/function\s+(\w+)/) || head.match(/(?:const|let)\s+(\w+)\s*=/);
-        fn = m ? m[1] : '(anonymous)';
+        const declaration = head.match(/function\s+(\w+)/) || head.match(/(?:const|let)\s+(\w+)\s*=/);
+        fn = declaration ? declaration[1] : '(anonymous)';
       }
       blocks.push(code);
-    } else if (c === '}') {
+    } else if (char === '}') {
       blocks.pop();
       if (blocks.length === 0) { stmt = i + 1; fn = null; }
-    } else if (c === ';' && blocks.length === 0) stmt = i + 1;
-    info.push(blocks.some((b) => b) ? fn : null);
+    } else if (char === ';' && blocks.length === 0) stmt = i + 1;
+    info.push(blocks.some((block) => block) ? fn : null);
   }
   return info;
 }
@@ -78,18 +78,18 @@ function args_at(text, open) {
 function top_consts(text, info) {
   const out = {};
   const re = /^(?:export\s+)?const\s+(\w+)\s*=\s*/gm;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    if (info[m.index] !== null) continue;
+  let declaration;
+  while ((declaration = re.exec(text)) !== null) {
+    if (info[declaration.index] !== null) continue;
     let depth = 0;
-    let i = m.index + m[0].length;
+    let i = declaration.index + declaration[0].length;
     const from = i;
     for (; i < text.length; i++) {
       if ('([{'.includes(text[i])) depth++;
       else if (')]}'.includes(text[i])) depth--;
       else if (text[i] === ';' && depth === 0) break;
     }
-    out[m[1]] = text.slice(from, i);
+    out[declaration[1]] = text.slice(from, i);
   }
   return out;
 }
@@ -97,11 +97,11 @@ function top_consts(text, info) {
 function imports_of(text, file) {
   const out = {};
   const re = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    for (const part of m[1].split(',')) {
+  let import_match;
+  while ((import_match = re.exec(text)) !== null) {
+    for (const part of import_match[1].split(',')) {
       const [name, alias] = part.trim().split(/\s+as\s+/);
-      if (name) out[alias || name] = [resolve(dirname(file), m[2]), name];
+      if (name) out[alias || name] = [resolve(dirname(file), import_match[2]), name];
     }
   }
   return out;
@@ -124,22 +124,22 @@ async function value_of(file, name, depth = 0) {
   const rec = await load(file);
   if (name in rec.values) return rec.values[name];
   if (depth > 12) throw new Error('too deep at ' + name);
-  let v;
-  if (name in rec.consts) v = await evaluate(file, rec.consts[name], depth + 1);
+  let value;
+  if (name in rec.consts) value = await evaluate(file, rec.consts[name], depth + 1);
   else if (name in rec.imports) {
     const [path, orig] = rec.imports[name];
     const ns = await import(pathToFileURL(path).href);
-    v = orig in ns ? ns[orig] : await value_of(path, orig, depth + 1);
+    value = orig in ns ? ns[orig] : await value_of(path, orig, depth + 1);
   } else throw new Error('no value for ' + name);
-  rec.values[name] = v;
-  return v;
+  rec.values[name] = value;
+  return value;
 }
 
 async function evaluate(file, expr, depth = 0) {
-  const names = [...new Set(expr.match(/[A-Za-z_]\w*/g) || [])].filter((n) => !NATIVE.has(n) && !/^(new|Array)$/.test(n));
+  const names = [...new Set(expr.match(/[A-Za-z_]\w*/g) || [])].filter((name) => !NATIVE.has(name) && !/^(new|Array)$/.test(name));
   const scope = [];
-  for (const n of names) scope.push([n, await value_of(file, n, depth)]);
-  return new Function(...scope.map((s) => s[0]), 'Math', 'return (' + expr + ');')(...scope.map((s) => s[1]), Math);
+  for (const name of names) scope.push([name, await value_of(file, name, depth)]);
+  return new Function(...scope.map((binding) => binding[0]), 'Math', 'return (' + expr + ');')(...scope.map((binding) => binding[1]), Math);
 }
 
 // Every site: { file (relative to src), line, type, arg, fn (null at the top level), bytes (null when not worked out), why }.
@@ -148,19 +148,20 @@ export async function scan() {
   console.log('src/land/ is not counted: the land maker is never on the device; the floor file does not move');
   for (const file of source_files()) {
     const rec = await load(file);
-    let m;
+    let site_match;
     SITE.lastIndex = 0;
-    while ((m = SITE.exec(rec.text)) !== null) {
-      const arg = args_at(rec.text, m.index + m[0].length - 1);
+    while ((site_match = SITE.exec(rec.text)) !== null) {
+      const arg = args_at(rec.text, site_match.index + site_match[0].length - 1);
       const site = {
-        file: relative(SRC, file), line: rec.text.slice(0, m.index).split('\n').length, type: m[1], arg: arg.replace(/\s+/g, ' ').trim(),
-        fn: rec.info[m.index], bytes: null, why: '',
+        file: relative(SRC, file), line: rec.text.slice(0, site_match.index).split('\n').length, type: site_match[1],
+        arg: arg.replace(/\s+/g, ' ').trim(),
+        fn: rec.info[site_match.index], bytes: null, why: '',
       };
       try {
-        const n = arg.trim() === '' ? 0 : await evaluate(file, arg);
-        if (typeof n === 'number' && Number.isFinite(n)) site.bytes = n * WIDTH[m[1]];
-        else site.why = 'the size is not a number (' + typeof n + ')';
-      } catch (e) { site.why = e.message; }
+        const length = arg.trim() === '' ? 0 : await evaluate(file, arg);
+        if (typeof length === 'number' && Number.isFinite(length)) site.bytes = length * WIDTH[site_match[1]];
+        else site.why = 'the size is not a number (' + typeof length + ')';
+      } catch (error) { site.why = error.message; }
       sites.push(site);
     }
   }

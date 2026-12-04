@@ -57,12 +57,12 @@ const IN_PSRAM = ['the view picture', 'the cover picture', 'render/panview.mjs U
   'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
   'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
-const in_psram = (name) => IN_PSRAM.some((p) => name.startsWith(p));
+const in_psram = (name) => IN_PSRAM.some((prefix) => name.startsWith(prefix));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const baked = (rel) => here('../baked/' + rel);
 const bin = (rel) => new Uint8Array(readFileSync(baked(rel)));
 const args = process.argv.slice(2);
-const kb = (n) => (n / 1024).toFixed(1) + ' KB';
+const kb = (bytes) => (bytes / 1024).toFixed(1) + ' KB';
 
 // The bytes of the typed arrays reachable from value, each counted once.
 function typed_bytes(value, seen) {
@@ -73,7 +73,7 @@ function typed_bytes(value, seen) {
   for (const k of Object.keys(value)) sum += typed_bytes(value[k], seen);
   return sum;
 }
-const bytes_of = (v) => typed_bytes(v, new Set());
+const bytes_of = (value) => typed_bytes(value, new Set());
 
 const set = set_build(set_files(1));
 if (set.err !== 0) throw new Error('the set is not whole: ' + set.err);
@@ -130,73 +130,79 @@ const camera_bytes = bytes_of(camera_new());
 
 // The module-level arrays, found by reading the source.
 const sites = await scan();
-const READ_ONLY = (s) => s.file.startsWith('data/') || s.file === 'input/keys.mjs';
-const top = sites.filter((s) => s.fn === null && s.bytes !== null && s.bytes > 0);
+const READ_ONLY = (site) => site.file.startsWith('data/') || site.file === 'input/keys.mjs';
+const top = sites.filter((site) => site.fn === null && site.bytes !== null && site.bytes > 0);
 const module_ram = [];
 const name_count = {};
-for (const s of top.filter((x) => !READ_ONLY(x))) {
-  const base = s.file + ' ' + s.type + 'Array(' + s.arg + ')';   // no line number: the row keeps its name when the file is edited above it
+for (const site of top.filter((x) => !READ_ONLY(x))) {
+  // No line number in the name: the row keeps its name when the file is edited above it.
+  const base = site.file + ' ' + site.type + 'Array(' + site.arg + ')';
   name_count[base] = (name_count[base] || 0) + 1;
-  module_ram.push([base + (name_count[base] > 1 ? ' #' + name_count[base] : ''), s.bytes, s.file + ':' + s.line]);
+  module_ram.push([base + (name_count[base] > 1 ? ' #' + name_count[base] : ''), site.bytes, site.file + ':' + site.line]);
 }
-const module_ro = top.filter(READ_ONLY).reduce((sum, s) => sum + s.bytes, 0);
+const module_ro = top.filter(READ_ONLY).reduce((sum, site) => sum + site.bytes, 0);
 // What is made in a function that no record above is made by, and the module's own arrays its sizes could not be worked out for: listed, not counted.
 const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new', 'cornermap_new',
   'dock_out_new', 'dock_in_new', 'cut_new', 'pan_new', 'front_new', 'doings_new', 'place_new', 'level_new', 'fit_new']);
-const state_fn = (s) => s.file.startsWith('state/') && s.fn.endsWith('_new');
-const SAVE_FN = (s) => s.file === 'store/save/record.mjs';
-const made = sites.filter((s) => s.fn !== null);
-const through_record = made.filter((s) => MAKERS.has(s.fn) || state_fn(s));
+const state_fn = (site) => site.file.startsWith('state/') && site.fn.endsWith('_new');
+const SAVE_FN = (site) => site.file === 'store/save/record.mjs';
+const made = sites.filter((site) => site.fn !== null);
+const through_record = made.filter((site) => MAKERS.has(site.fn) || state_fn(site));
 const not_counted = [];
-for (const s of sites) {
-  if (s.bytes === null && s.fn === null) not_counted.push([s, 'the size could not be worked out: ' + s.why]);
+for (const site of sites) {
+  if (site.bytes === null && site.fn === null) not_counted.push([site, 'the size could not be worked out: ' + site.why]);
 }
-const elsewhere = made.filter((s) => !through_record.includes(s) && !SAVE_FN(s));
-for (const s of elsewhere) {
-  if (s.file === 'rules/creatures.mjs' && s.fn === 'field_for') continue;   // the distance fields, counted above
-  const size = s.bytes === null ? 'size set by the file read' : s.bytes + ' bytes';
+const elsewhere = made.filter((site) => !through_record.includes(site) && !SAVE_FN(site));
+for (const site of elsewhere) {
+  if (site.file === 'rules/creatures.mjs' && site.fn === 'field_for') continue;   // the distance fields, counted above
+  const size = site.bytes === null ? 'size set by the file read' : site.bytes + ' bytes';
   let why = 'a call\'s own scratch, gone when it returns';
-  if (/^(store|ui\/boot)|^main-(load|faces)|^render\/veil-cover/.test(s.file)) why = 'read-only data a loader reads (art, tables, the level\'s parts counted in "one level"; flash on the device)';
-  if (s.file.startsWith('platform/')) why = 'browser only (a view onto the module\'s memory or a look-up table); the device has none of it';
-  not_counted.push([s, 'in ' + s.fn + '(): ' + why + '; ' + size]);
+  if (/^(store|ui\/boot)|^main-(load|faces)|^render\/veil-cover/.test(site.file)) why = 'read-only data a loader reads (art, tables, the level\'s parts counted in "one level"; flash on the device)';
+  if (site.file.startsWith('platform/')) {
+    why = 'browser only (a view onto the module\'s memory or a look-up table); the device has none of it';
+  }
+  not_counted.push([site, 'in ' + site.fn + '(): ' + why + '; ' + size]);
 }
 
 // The save's record: made whole each time a save is written (store/save/record.mjs save_new), a peak.
 const save_peak = bytes_of(save_new());
 
 // The rows of what one place in play holds.
-const play_rows = records.map((r) => ({ name: r[0], src: r[1], bytes: r[2] })).concat(module_ram.map((r) => ({ name: r[0], src: r[2], bytes: r[1] })));
+const play_rows = records.map((record) => ({ name: record[0], src: record[1], bytes: record[2] })).concat(module_ram.map((ram_row) => ({ name: ram_row[0], src: ram_row[2], bytes: ram_row[1] })));
 play_rows.push({ name: 'one level (place ' + level_one[0] + ')', src: 'state/level.mjs level_new', bytes: level_one[1] });
 play_rows.push({ name: 'the creatures\' walking-distance fields, ' + FIELD_CACHE_MAX + ' at most', src: 'rules/creatures.mjs:132', bytes: fields_max });
 const grow_rows = [
   { name: 'a place\'s facts (g.place), ' + place_n + ' made', per: place_bytes, n: place_n, held: place_n },
   { name: 'a camera, one a map cell', per: camera_bytes, n: MAP_CELLS, held: MAP_CELLS },
-  { name: 'a level (its creatures\' part, the lists in force, masks), the page keeps every one it fetched', per: Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length), n: MAP_CELLS, held: levels.length - 1 },
+  { name: 'a level (its creatures\' part, the lists in force, masks), the page keeps every one it fetched', per: Math.round(levels.reduce((sum, level) => sum + level[1], 0) / levels.length), n: MAP_CELLS, held: levels.length - 1 },
   { name: 'a place\'s creature fields at their most', per: fields_max, n: MAP_CELLS, held: 0 },
 ];
-const play = play_rows.reduce((s, r) => s + r.bytes, 0);
-const grown = grow_rows.reduce((s, r) => s + r.per * r.held, 0);
+const play = play_rows.reduce((sum, budget_row) => sum + budget_row.bytes, 0);
+const grown = grow_rows.reduce((sum, budget_row) => sum + budget_row.per * budget_row.held, 0);
 const total = play + grown;
-const all_rows = play_rows.concat(grow_rows.map((g) => ({ name: g.name.replace(/[,(].*$/, '').trim() + ' x ' + g.held, src: '', bytes: g.per * g.held }))).sort((a, b) => b.bytes - a.bytes);
-const internal = all_rows.filter((r) => !in_psram(r.name)).reduce((s, r) => s + r.bytes, 0);
+const all_rows = play_rows.concat(grow_rows.map((grow_row) => ({ name: grow_row.name.replace(/[,(].*$/, '').trim() + ' x ' + grow_row.held, src: '', bytes: grow_row.per * grow_row.held }))).sort((left, right) => right.bytes - left.bytes);
+const internal = all_rows.filter((budget_row) => !in_psram(budget_row.name)).reduce((sum, budget_row) => sum + budget_row.bytes, 0);
 
 const lvgl_file = here('budget-lvgl.json');
 const lvgl = existsSync(lvgl_file) ? JSON.parse(readFileSync(lvgl_file, 'utf8')) : null;
-const heap_fixed = Number(/LV_MEM_SIZE\s*\((\d+)\s*\*\s*(\d+)\)/.exec(readFileSync(here('../spike/lv_conf.h'), 'utf8')).slice(1).reduce((a, b) => a * b, 1));
+const heap_fixed = Number(/LV_MEM_SIZE\s*\((\d+)\s*\*\s*(\d+)\)/.exec(readFileSync(here('../spike/lv_conf.h'), 'utf8')).slice(1).reduce((product, factor) => product * factor, 1));
 
-const row = (name, n) => '  ' + name.slice(0, 74).padEnd(74) + String(n).padStart(10);
+const row = (name, bytes) => '  ' + name.slice(0, 74).padEnd(74) + String(bytes).padStart(10);
 console.log('ONE PLACE IN PLAY: ' + play + ' bytes (' + kb(play) + ')');
-for (const r of play_rows.slice().sort((a, b) => b.bytes - a.bytes).slice(0, args.includes('--all') ? 999 : 25)) console.log(row(r.name, r.bytes));
+for (const budget_row of play_rows.slice().sort((left, right) => right.bytes - left.bytes).slice(0, args.includes('--all') ? 999 : 25)) console.log(row(budget_row.name, budget_row.bytes));
 console.log('GROWS WITH THE PLACES KEPT (bytes a place, how many the page may keep, how many are held in this measure):');
-for (const g of grow_rows) console.log(row(g.name, g.per) + ' x ' + g.n + ' may be kept, ' + g.held + ' held = ' + g.per * g.held);
-console.log('  a place kept in full: ' + (levels.length ? Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) : 0) + ' + ' + place_bytes + ' + ' + camera_bytes + ' bytes; the whole map: ' + kb(MAP_CELLS * (Math.round(levels.reduce((s, l) => s + l[1], 0) / levels.length) + camera_bytes) + place_n * place_bytes));
+for (const grown_row of grow_rows) {
+  const kept = ' x ' + grown_row.n + ' may be kept, ' + grown_row.held + ' held = ' + grown_row.per * grown_row.held;
+  console.log(row(grown_row.name, grown_row.per) + kept);
+}
+console.log('  a place kept in full: ' + (levels.length ? Math.round(levels.reduce((sum, level) => sum + level[1], 0) / levels.length) : 0) + ' + ' + place_bytes + ' + ' + camera_bytes + ' bytes; the whole map: ' + kb(MAP_CELLS * (Math.round(levels.reduce((sum, level) => sum + level[1], 0) / levels.length) + camera_bytes) + place_n * place_bytes));
 console.log('THE SAVE\'S RECORD (a peak, made whole each time a save is written): ' + save_peak + ' bytes (' + kb(save_peak) + ')');
 console.log('LVGL: heap fixed ' + heap_fixed + ' bytes (' + kb(heap_fixed) + ', spike/lv_conf.h)' + (lvgl ? '; peak measured over the screens ' + lvgl.peak + ' bytes (' + kb(lvgl.peak) + ', tools/budget-lvgl.json), the page\'s whole module ' + lvgl.wasm_bytes + ' bytes' : '; no played measure yet (node parity/play-mem.mjs)'));
 console.log('ALL ROWS, largest first, and the memory each is planned into' + (args.includes('--all') ? '' : ' (top 40; --all for every one)') + ':');
-for (const r of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(r.name, r.bytes) + (in_psram(r.name) ? '  PSRAM' : '  internal'));
-console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes; the places\' records as fetched: ' + set.places.reduce((s, p) => s + (p === null ? 0 : p.bytes), 0) + ' bytes');
-console.log('NOT COUNTED: ' + not_counted.length + ' sites (' + not_counted.filter((n) => n[0].bytes === null && n[0].fn === null).length + ' module-level with no worked-out size); the full list with --all');
-for (const [s, why] of not_counted.filter((n) => n[0].fn === null || args.includes('--all'))) console.log('  ' + s.file + ':' + s.line + ' ' + s.type + 'Array(' + s.arg.slice(0, 40) + '): ' + why);
+for (const budget_row of all_rows.slice(0, args.includes('--all') ? 999 : 40)) console.log(row(budget_row.name, budget_row.bytes) + (in_psram(budget_row.name) ? '  PSRAM' : '  internal'));
+console.log('READ-ONLY tables at module level (flash on the device): ' + module_ro + ' bytes; art and the realm as loaded: ' + (bytes_of(tiles) + bytes_of(art) + bytes_of(hold) + bytes_of(cr) + bytes_of(set.world.realm) + bytes_of(light)) + ' bytes; the places\' records as fetched: ' + set.places.reduce((sum, place) => sum + (place === null ? 0 : place.bytes), 0) + ' bytes');
+console.log('NOT COUNTED: ' + not_counted.length + ' sites (' + not_counted.filter((entry) => entry[0].bytes === null && entry[0].fn === null).length + ' module-level with no worked-out size); the full list with --all');
+for (const [site, why] of not_counted.filter((entry) => entry[0].fn === null || args.includes('--all'))) console.log('  ' + site.file + ':' + site.line + ' ' + site.type + 'Array(' + site.arg.slice(0, 40) + '): ' + why);
 const sum_lvgl = lvgl ? lvgl.peak : heap_fixed;
 console.log('TOTAL RAM: ' + total + ' bytes (' + kb(total) + ') without LVGL; with the heap as set ' + (total + heap_fixed) + ' (' + kb(total + heap_fixed) + '); with the heap at its measured peak ' + (total + sum_lvgl) + ' (' + kb(total + sum_lvgl) + ')');
 const psram = total - internal + heap_fixed;
@@ -206,7 +212,7 @@ console.log('the P4\'s budget: internal ' + internal + ' bytes (' + kb(internal)
 // The ratchet.
 const floor_file = here('budget-floor.json');
 const now = { total, rows: {} };
-for (const r of all_rows.slice(0, 12)) now.rows[r.name] = r.bytes;
+for (const budget_row of all_rows.slice(0, 12)) now.rows[budget_row.name] = budget_row.bytes;
 now.internal = internal;   // after the rows, so a raise of the total and a change here do not meet on one line of the file
 if (args.includes('--write-floor')) {
   require_rebased(floor_file);
@@ -220,12 +226,12 @@ if (args.includes('--write-floor')) {
   const why = args.includes('--raise') ? args[args.indexOf('--raise') + 1] : undefined;
   if (grew.length > 0 && (why === undefined || why.startsWith('--'))) {
     console.log('REFUSED: the floor never rises without --raise "<why>"; the lead decides a raise:');
-    for (const g of grew) console.log('  ' + g[0] + ': ' + g[1] + ' -> ' + g[2]);
+    for (const grown_row of grew) console.log('  ' + grown_row[0] + ': ' + grown_row[1] + ' -> ' + grown_row[2]);
     process.exit(1);
   }
   if (grew.length > 0) {
     const commit = spawnSync('git', ['-C', here('..'), 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
-    now.raises = (old.raises || []).concat([{ before: old.total, after: now.total, rows: grew.map((g) => g[0] + ': ' + g[1] + ' -> ' + g[2]), why, commit }]);
+    now.raises = (old.raises || []).concat([{ before: old.total, after: now.total, rows: grew.map((grown_row) => grown_row[0] + ': ' + grown_row[1] + ' -> ' + grown_row[2]), why, commit }]);
   } else if (old && old.raises) now.raises = old.raises;
   writeFileSync(floor_file, JSON.stringify(now, null, 1) + '\n');
   console.log('floor written: ' + floor_file + (grew.length > 0 ? ' (a raise, kept in "raises")' : ''));
@@ -238,10 +244,10 @@ if (existsSync(floor_file)) {
   if ('internal' in floor && internal > floor.internal) { bad = 1; console.log('RATCHET: the internal rows rose from ' + floor.internal + ' to ' + internal + ' bytes (of the game\'s ' + INTERNAL + ')'); }
   for (const name of Object.keys(floor.rows)) {
     const was = floor.rows[name];
-    const is = all_rows.find((r) => r.name === name);
+    const is = all_rows.find((budget_row) => budget_row.name === name);
     if (is && is.bytes > was) { bad = 1; console.log('RATCHET: row "' + name + '" grew from ' + was + ' to ' + is.bytes); }
   }
-  for (const r of all_rows) if (!(r.name in floor.rows) && r.bytes >= 1024 && total > floor.total) console.log('RATCHET: (a row not in the floor: ' + r.name + ' ' + r.bytes + ')');
+  for (const budget_row of all_rows) if (!(budget_row.name in floor.rows) && budget_row.bytes >= 1024 && total > floor.total) console.log('RATCHET: (a row not in the floor: ' + budget_row.name + ' ' + budget_row.bytes + ')');
   const lower = total < floor.total || ('internal' in floor && internal < floor.internal);
   if (bad === 0) console.log('ratchet: at or under tools/budget-floor.json (' + floor.total + ' bytes' + ('internal' in floor ? ', internal ' + floor.internal : '') + ')' + (lower ? '; lower it with --write-floor in the same commit' : ''));
 } else console.log('ratchet: no tools/budget-floor.json yet (node tools/budget.mjs --write-floor)');

@@ -23,7 +23,7 @@ if (stills) mkdirSync(stills, { recursive: true });
 
 // the live keys by name, as the pin's code spells them (stage-station.sh renames exactly these); a name with a trailing @ or - is a prefix
 const LIVE_NAMES = ['mb-save-v8', 'mb-save-v8@', 'mb-companion-', 'mb-station-companions', 'mb-station-dev', 'mb-exploration-v', 'mb-sleep', 'mb-options', 'mb-motion-proof-backup'];
-const is_live = (key) => key.startsWith('mb-') || LIVE_NAMES.some((n) => key === n || key.startsWith(n));
+const is_live = (key) => key.startsWith('mb-') || LIVE_NAMES.some((name) => key === name || key.startsWith(name));
 const CANARY = { 'mb-save-v8': '{"canary":"live game"}', 'mb-station-companions': '{"canary":"live station"}', 'mb-options': '{"canary":"live options"}', 'mb-station-dev': '{"canary":"live dev"}' };
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', call: 'c', confirm: 'Enter' };
 const journey = JSON.parse(readFileSync(join(root, 'parity/replays/end-s1-c196-journey-pod.json'), 'utf8')).keys;
@@ -32,10 +32,10 @@ const journey = JSON.parse(readFileSync(join(root, 'parity/replays/end-s1-c196-j
 const WATCH = (planted) => {
   // the stand-ins go in first, before the log is hooked, so every call logged afterwards is the page's own
   if (planted && window === window.top) {
-    for (const [k, v] of Object.entries(planted)) if (window.localStorage.getItem(k) === null) window.localStorage.setItem(k, v);
+    for (const [k, value] of Object.entries(planted)) if (window.localStorage.getItem(k) === null) window.localStorage.setItem(k, value);
   }
   const log = (what, key) => { if (window.__keylog) window.__keylog(what, String(key), location.pathname); };
-  const kind = (s) => (s === window.sessionStorage ? 'session' : 'local');
+  const kind = (storage) => (storage === window.sessionStorage ? 'session' : 'local');
   for (const op of ['getItem', 'setItem', 'removeItem', 'key']) {
     const real = Storage.prototype[op];
     Storage.prototype[op] = function (key, ...rest) { if (op !== 'key') log(kind(this) + '.' + op, key); return real.call(this, key, ...rest); };
@@ -45,7 +45,7 @@ const WATCH = (planted) => {
   const open = IDBFactory.prototype.open;
   IDBFactory.prototype.open = function (name, ...rest) { log('indexedDB.open', name); return open.call(this, name, ...rest); };
   const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
-  Object.defineProperty(document, 'cookie', { get() { return desc.get.call(this); }, set(v) { log('cookie.set', String(v).split('=')[0]); desc.set.call(this, v); } });
+  Object.defineProperty(document, 'cookie', { get() { return desc.get.call(this); }, set(value) { log('cookie.set', String(value).split('=')[0]); desc.set.call(this, value); } });
 };
 
 async function visit(browser, name, planted, run) {
@@ -55,27 +55,27 @@ async function visit(browser, name, planted, run) {
   await context.addInitScript(WATCH, planted);
   const page = await context.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   const missing = [];
-  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/no-caddy/')) missing.push(r.status() + ' ' + r.url().slice(origin.length)); });
-  try { await run(page); } catch (e) { errors.push('run: ' + String(e.message).slice(0, 300)); }
+  page.on('response', (response) => { if (response.status() >= 400 && !response.url().includes('/no-caddy/')) missing.push(response.status() + ' ' + response.url().slice(origin.length)); });
+  try { await run(page); } catch (error) { errors.push('run: ' + String(error.message).slice(0, 300)); }
   // what each frame holds at the end
   const held = { local: new Set(), session: new Set(), idb: new Set(), cookies: [] };
-  for (const f of page.frames()) {
+  for (const frame of page.frames()) {
     try {
-      const h = await f.evaluate(async () => ({ l: Object.keys(window.localStorage), s: Object.keys(window.sessionStorage), d: (indexedDB.databases ? await indexedDB.databases() : []).map((d) => d.name) }));
-      h.l.forEach((k) => held.local.add(k)); h.s.forEach((k) => held.session.add(k)); h.d.forEach((k) => held.idb.add(k));
-    } catch (e) { /* a frame that has gone */ }
+      const found = await frame.evaluate(async () => ({ l: Object.keys(window.localStorage), s: Object.keys(window.sessionStorage), d: (indexedDB.databases ? await indexedDB.databases() : []).map((database) => database.name) }));
+      found.l.forEach((k) => held.local.add(k)); found.s.forEach((k) => held.session.add(k)); found.d.forEach((k) => held.idb.add(k));
+    } catch (error) { /* a frame that has gone */ }
   }
-  held.cookies = (await context.cookies()).map((c) => c.name);
-  const keys = (pred) => [...new Set(touched.filter(pred).map((t) => t.key))].sort();
+  held.cookies = (await context.cookies()).map((cookie) => cookie.name);
+  const keys = (pred) => [...new Set(touched.filter(pred).map((touch) => touch.key))].sort();
   const result = {
     name,
-    touched_local: keys((t) => t.what.startsWith('local.') && t.what !== 'local.clear'),
-    touched_session: keys((t) => t.what.startsWith('session.') && t.what !== 'session.clear'),
-    touched_idb: keys((t) => t.what === 'indexedDB.open'),
-    touched_cookie: keys((t) => t.what === 'cookie.set'),
-    clears: touched.filter((t) => t.what.endsWith('.clear')).length,
+    touched_local: keys((touch) => touch.what.startsWith('local.') && touch.what !== 'local.clear'),
+    touched_session: keys((touch) => touch.what.startsWith('session.') && touch.what !== 'session.clear'),
+    touched_idb: keys((touch) => touch.what === 'indexedDB.open'),
+    touched_cookie: keys((touch) => touch.what === 'cookie.set'),
+    clears: touched.filter((touch) => touch.what.endsWith('.clear')).length,
     held_local: [...held.local].sort(), held_session: [...held.session].sort(), held_idb: [...held.idb].sort(), held_cookies: held.cookies.sort(),
     errors, missing, page, context,
   };
@@ -86,7 +86,7 @@ async function visit(browser, name, planted, run) {
   return result;
 }
 
-const until = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch (e) { return false; } };
+const until = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch (error) { return false; } };
 const press = async (page, key) => { await page.keyboard.press(key); await page.waitForTimeout(40); };
 const shot = async (page, name) => { if (stills) { await page.waitForTimeout(400); await page.screenshot({ path: join(stills, name) }); } };
 
@@ -94,15 +94,15 @@ const browser = await chromium.launch();
 const out = {};
 let bad = 0;
 const fail = (what) => { bad += 1; console.log('FAIL ' + what); };
-const finish = async (r) => { const { page, context, ...rest } = r; await context.close(); return rest; };
+const finish = async (result) => { const { page, context, ...rest } = result; await context.close(); return rest; };
 
 // 1. the live pages, as a visitor opens them
 for (const [name, path] of [['live game /play/', '/play/'], ['live Station /play/station/', '/play/station/']]) {
-  const r = await visit(browser, name, null, async (page) => { await page.goto(origin + path, { waitUntil: 'load' }); await page.waitForTimeout(6000); });
-  out[name] = await finish(r);
+  const result = await visit(browser, name, null, async (page) => { await page.goto(origin + path, { waitUntil: 'load' }); await page.waitForTimeout(6000); });
+  out[name] = await finish(result);
 }
 const live = new Set();
-for (const r of Object.values(out)) for (const k of [...r.touched_local, ...r.touched_session, ...r.touched_idb, ...r.held_local, ...r.held_session, ...r.held_idb]) live.add(k);
+for (const result of Object.values(out)) for (const k of [...result.touched_local, ...result.touched_session, ...result.touched_idb, ...result.held_local, ...result.held_session, ...result.held_idb]) live.add(k);
 
 // 2. the rewrite's pages, each in a profile of its own with the stand-ins planted
 const companion = async (page) => {
@@ -144,8 +144,8 @@ const dock_flow = async (page) => {
   await shot(page, 'keys-dock-2-lifted.png');
 };
 for (const [name, run] of [['Companion /rewrite/', companion], ['Station /rewrite/station/', station], ['Dock flow /rewrite/', dock_flow]]) {
-  const r = await visit(browser, name, CANARY, run);
-  out[name] = await finish(r);
+  const result = await visit(browser, name, CANARY, run);
+  out[name] = await finish(result);
 }
 await browser.close();
 
@@ -155,28 +155,32 @@ console.log('LIVE SET (keys the live pages touch or hold, opened as a visitor): 
 const mine = ['Companion /rewrite/', 'Station /rewrite/station/', 'Dock flow /rewrite/'];
 const all_rewrite = new Set();
 for (const name of mine) {
-  const r = out[name];
+  const result = out[name];
   console.log('\n== ' + name);
-  console.log('  localStorage touched : ' + JSON.stringify(r.touched_local));
-  console.log('  sessionStorage touched: ' + JSON.stringify(r.touched_session));
-  console.log('  IndexedDB opened     : ' + JSON.stringify(r.touched_idb));
-  console.log('  cookies written      : ' + JSON.stringify(r.touched_cookie));
-  console.log('  localStorage held    : ' + JSON.stringify(r.held_local));
-  console.log('  sessionStorage held  : ' + JSON.stringify(r.held_session));
-  console.log('  IndexedDB held       : ' + JSON.stringify(r.held_idb) + '  cookies held: ' + JSON.stringify(r.held_cookies));
-  console.log('  clears: ' + r.clears + '  page errors: ' + JSON.stringify(r.errors) + '  files that failed to load: ' + JSON.stringify(r.missing));
-  for (const m of r.missing) fail(`${name}: a file failed to load: ${m}`);
+  console.log('  localStorage touched : ' + JSON.stringify(result.touched_local));
+  console.log('  sessionStorage touched: ' + JSON.stringify(result.touched_session));
+  console.log('  IndexedDB opened     : ' + JSON.stringify(result.touched_idb));
+  console.log('  cookies written      : ' + JSON.stringify(result.touched_cookie));
+  console.log('  localStorage held    : ' + JSON.stringify(result.held_local));
+  console.log('  sessionStorage held  : ' + JSON.stringify(result.held_session));
+  console.log('  IndexedDB held       : ' + JSON.stringify(result.held_idb) + '  cookies held: ' + JSON.stringify(result.held_cookies));
+  console.log('  clears: ' + result.clears + '  page errors: ' + JSON.stringify(result.errors) + '  files that failed to load: ' + JSON.stringify(result.missing));
+  for (const missing_file of result.missing) fail(`${name}: a file failed to load: ${missing_file}`);
   // a Station that ran has stored something of its own: a quiet page is a page that did not start
-  if (name.startsWith('Station') && r.touched_local.length === 0) fail(`${name}: the Station touched no key at all: it did not start`);
-  for (const k of [...r.touched_local, ...r.touched_session, ...r.touched_idb, ...r.held_local, ...r.held_session, ...r.held_idb]) {
+  if (name.startsWith('Station') && result.touched_local.length === 0) fail(`${name}: the Station touched no key at all: it did not start`);
+  const all_keys = [
+    ...result.touched_local, ...result.touched_session, ...result.touched_idb,
+    ...result.held_local, ...result.held_session, ...result.held_idb,
+  ];
+  for (const k of all_keys) {
     all_rewrite.add(k);
     if (!k.startsWith('mbrw-')) fail(`${name}: key ${JSON.stringify(k)} does not start with mbrw-`);
     if (is_live(k) && !k.startsWith('mbrw-')) fail(`${name}: key ${JSON.stringify(k)} is a live key`);
   }
-  for (const [k, v] of Object.entries(CANARY)) if (r.canary[k] !== v) fail(`${name}: the stand-in for ${k} is now ${JSON.stringify(r.canary[k])}`);
-  if (r.clears > 0) fail(`${name}: a Storage.clear() was called`);
-  if (r.touched_cookie.length) fail(`${name}: a cookie was written`);
-  for (const e of r.errors) if (!/no-caddy|404|Failed to load resource/.test(e)) fail(`${name}: ${e}`);
+  for (const [k, value] of Object.entries(CANARY)) if (result.canary[k] !== value) fail(`${name}: the stand-in for ${k} is now ${JSON.stringify(result.canary[k])}`);
+  if (result.clears > 0) fail(`${name}: a Storage.clear() was called`);
+  if (result.touched_cookie.length) fail(`${name}: a cookie was written`);
+  for (const error of result.errors) if (!/no-caddy|404|Failed to load resource/.test(error)) fail(`${name}: ${error}`);
 }
 for (const k of all_rewrite) if (live.has(k)) fail(`overlap with the live pages: ${JSON.stringify(k)}`);
 console.log('\nkeys the rewrite pages touch or hold, all together: ' + JSON.stringify([...all_rewrite].sort()));

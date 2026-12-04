@@ -30,14 +30,14 @@ export function parse_text(text) {
   const ast = acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'module', locations: true, onComment: comments });
   const lines = text.split('\n');
   const in_comment = new Uint8Array(text.length + 1);
-  for (const c of comments) in_comment.fill(1, c.start, c.end);
+  for (const comment of comments) in_comment.fill(1, comment.start, comment.end);
   const code = new Uint8Array(lines.length + 2);
   let at = 0;
-  for (let n = 1; n <= lines.length; n++) {
-    const line = lines[n - 1];
+  for (let line_number = 1; line_number <= lines.length; line_number++) {
+    const line = lines[line_number - 1];
     for (let col = 0; col < line.length; col++) {
       if (line[col] === ' ' || line[col] === '\t' || line[col] === '\r') continue;
-      if (!in_comment[at + col]) { code[n] = 1; break; }
+      if (!in_comment[at + col]) { code[line_number] = 1; break; }
     }
     at += line.length + 1;
   }
@@ -78,8 +78,8 @@ export function walk(ast, visit) {
 export function bound_names(pattern, out = []) {
   if (!pattern) return out;
   if (pattern.type === 'Identifier') out.push(pattern.name);
-  else if (pattern.type === 'ObjectPattern') for (const p of pattern.properties) bound_names(p.type === 'RestElement' ? p.argument : p.value, out);
-  else if (pattern.type === 'ArrayPattern') for (const p of pattern.elements) bound_names(p, out);
+  else if (pattern.type === 'ObjectPattern') for (const part of pattern.properties) bound_names(part.type === 'RestElement' ? part.argument : part.value, out);
+  else if (pattern.type === 'ArrayPattern') for (const part of pattern.elements) bound_names(part, out);
   else if (pattern.type === 'AssignmentPattern') bound_names(pattern.left, out);
   else if (pattern.type === 'RestElement') bound_names(pattern.argument, out);
   return out;
@@ -107,7 +107,7 @@ export function units_of(parsed) {
   walk(parsed.ast, (node, parent, depth) => {
     if (!is_function(node) || depth !== 0) return;
     let code_lines = 0;
-    for (let n = node.loc.start.line; n <= node.loc.end.line; n++) code_lines += parsed.code[n];
+    for (let line_number = node.loc.start.line; line_number <= node.loc.end.line; line_number++) code_lines += parsed.code[line_number];
     out.push({ node, name: function_name(node, parent), line: node.loc.start.line, end: node.loc.end.line, code_lines, params: node.params.length });
   });
   return out;
@@ -119,7 +119,9 @@ export function bindings_of(parsed) {
   const locals = [];
   walk(parsed.ast, (node) => {
     const line = node.loc.start.line;
-    if (is_function(node)) for (const p of node.params) for (const name of bound_names(p)) params.push({ name, kind: 'parameter', line });
+    if (is_function(node)) {
+      for (const parameter of node.params) for (const name of bound_names(parameter)) params.push({ name, kind: 'parameter', line });
+    }
     else if (node.type === 'VariableDeclarator') for (const name of bound_names(node.id)) locals.push({ name, kind: 'local', line });
     else if (node.type === 'CatchClause' && node.param) for (const name of bound_names(node.param)) locals.push({ name, kind: 'local', line });
   });

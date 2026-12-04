@@ -11,7 +11,7 @@ import { ratchet } from './ratchet-counts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const recordings = join(root, '.scratch/parity12t');
-const labels = readdirSync(recordings).filter((n) => n.endsWith('.json')).map((n) => n.replace('.json', ''));
+const labels = readdirSync(recordings).filter((name) => name.endsWith('.json')).map((name) => name.replace('.json', ''));
 const out = mkdtempSync(join(tmpdir(), 'teach-'));
 
 try {
@@ -22,9 +22,9 @@ try {
 }
 const counts = {};
 for (const label of labels) {
-  const d = JSON.parse(readFileSync(join(out, label + '.line'), 'utf8'));
-  if (d.error) { console.log('teach: ' + label + ' gave an error: ' + d.error); process.exit(1); }
-  counts[label] = d.teach_wrong_presses;
+  const result = JSON.parse(readFileSync(join(out, label + '.line'), 'utf8'));
+  if (result.error) { console.log('teach: ' + label + ' gave an error: ' + result.error); process.exit(1); }
+  counts[label] = result.teach_wrong_presses;
 }
 rmSync(out, { recursive: true });
 ratchet('teach', join(root, 'parity/baseline-teach.json'), 'in the teach column', counts);

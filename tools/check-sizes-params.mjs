@@ -5,10 +5,10 @@ import { parse_text, functions_of } from './src-parse.mjs';
 
 // Every function in the source as { line, count }, line 1-based of its first line.
 export function parameter_counts(src) {
-  return functions_of(parse_text(src)).map((f) => ({ line: f.line, count: f.params }));
+  return functions_of(parse_text(src)).map((unit) => ({ line: unit.line, count: unit.params }));
 }
 
 // The ones over the limit.
 export function params_over(src, max) {
-  return parameter_counts(src).filter((f) => f.count > max);
+  return parameter_counts(src).filter((unit) => unit.count > max);
 }
