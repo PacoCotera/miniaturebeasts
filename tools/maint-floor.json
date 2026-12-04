@@ -51,7 +51,7 @@
    "convert": {
     "size": 4,
     "mccabe": 1,
-    "worst_mccabe": 2.8
+    "worst_mccabe": 2.7
    },
    "land": {
     "size": 4,
@@ -90,7 +90,7 @@
  },
  "tools": {
   "long_units": {
-   "count": 9,
+   "count": 7,
    "offenders": [
     "check-maint.mjs unit_measure",
     "check-origin-keys.mjs visit",
@@ -98,25 +98,21 @@
     "land/check-realm-1-spine-fixtures.mjs spine_fixtures",
     "land/kinds-in.mjs tables_text",
     "rename-locals.mjs main",
-    "rename-scope.mjs analyse",
-    "rename-scope.mjs tokenize",
     "save-pack-test.mjs (anon)"
    ]
   },
   "cognitive": {
-   "count": 47,
+   "count": 41,
    "offenders": {
     "bake-map-art.mjs png_read": "",
     "bake-place-ref.mjs fitsOf": "",
     "budget-scan.mjs blank": "",
     "budget-scan.mjs structure": "",
     "check-imports.mjs main": "",
-    "check-maint.mjs report": "",
     "check-maint.mjs unit_measure": "",
     "check-origin-keys.mjs visit": "",
     "check-sizes.mjs read_folder": "",
     "check-structure.mjs cycles_of": "",
-    "check-structure.mjs main": "",
     "dup-count.mjs dup_count": "",
     "land/check-bake.mjs deep_diff": "",
     "land/check-decor.mjs tile_diff": "",
@@ -127,7 +123,6 @@
     "land/check-layout.mjs cells_of": "",
     "land/check-layout.mjs main": "",
     "land/check-levels-1-field.mjs cells_of": "",
-    "land/check-levels-1-raster.mjs raster_part": "",
     "land/check-levels-2-banks.mjs probe_check": "",
     "land/check-levels-2-stages.mjs nobank_stage": "",
     "land/check-levels-2-stages.mjs parts_stage": "",
@@ -144,9 +139,6 @@
     "land/ref.mjs diff_record": "",
     "rename-locals.mjs main": "",
     "rename-locals.mjs refusal": "",
-    "rename-locals.mjs rename": "",
-    "rename-scope.mjs analyse": "",
-    "rename-scope.mjs tokenize": "",
     "save-pack-test.mjs (anon)": "",
     "save-pack-test.mjs independent": "",
     "save-shape.mjs walk": "",
@@ -159,7 +151,7 @@
    "tools": {
     "size": 4,
     "mccabe": 1,
-    "worst_mccabe": 3
+    "worst_mccabe": 2.1
    }
   }
  }
