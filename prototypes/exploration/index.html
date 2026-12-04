@@ -1784,7 +1784,8 @@ function advance(scope, info) {
     if (part1 !== part0 && part1 === 'dusk') { const fed = fedIds().map(id => S.named && S.named[id]).filter(Boolean); if (!cardShow('dusk') && !fed.length) fxMsg(DAY_TEXT.duskNews(untilNext()), 3); if (fed.length) fxMsg(DAY_TEXT.duskFed(fed), 3); }   // on a fed day the dusk line names her (two fed: the first and a count)
     else if (part1 !== part0 && part1 === 'night') { const r = closeSleepers(); if (!cardShow('night') && !r.fed) fxMsg(DAY_TEXT.nightNews(untilNext()), 3);
       if (r.closed.length === 1) fxMsg(DAY_TEXT.nightFed(r.closed[0]), 3); else if (r.closed.length > 1) fxMsg(DAY_TEXT.nightFedMore(r.closed[0], r.closed.length - 1), 3);
-      for (const n of r.woken) fxMsg(DAY_TEXT.nightWoken(n), 3); } }
+      for (const n of r.woken) fxMsg(DAY_TEXT.nightWoken(n), 3); }
+    else if (part0 === 'night' && part1 === 'night') { const r = closeSleepers(true); if (r.closed.length === 1) fxMsg(DAY_TEXT.nightFed(r.closed[0]), 3); else if (r.closed.length > 1) fxMsg(DAY_TEXT.nightFedMore(r.closed[0], r.closed.length - 1), 3); } }
   save();
 }
 // The dusk, night and dawn cards (src/render/night-cards.mjs holds the pictures): each comes up once a day, when the clock crosses into its part of the day, and ✓ passes it.
@@ -1802,9 +1803,10 @@ function drawDuskCard() { const k = FX.card && FX.card.k, c = k && CARD_ART[k]; 
 // Her pod is a pod in S.pods (how: 'night'; isNightPod and nightOf, src/logic/wild-rules.mjs), and the same record rides in the Case and the crate.
 const fedIds = () => !S.day ? [] : Object.keys(habDay()).filter(k => k.startsWith('fed:')).map(k => k.slice(4));
 // at nightfall: fed today and a sleeper at ease at her bed → her token gives way to her pod on that tile. { closed: names, woken: names (fed, but no pod tonight), fed: how many were fed in this place }
-function closeSleepers() {
+function closeSleepers(fedAtNight) {   // fedAtNight: only those fed after nightfall (the night's own lights close them; the crossing already closed the rest)
   const ex = S.exp, out = { closed: [], woken: [], fed: 0 }; if (!ex) return out;
-  for (const id of fedIds()) {   // every Loika fed today, in whatever place she is: her record (S.cr) says where; a place not visited this walk has her at her bed
+  for (const id of fedIds()) {
+    if (fedAtNight && !habDay()['fedn:' + id]) continue;   // every Loika fed today, in whatever place she is: her record (S.cr) says where; a place not visited this walk has her at her bed
     const w = S.cr.find(q => String(q.id) === id); if (!w || w.slept || w.home || !S.named || !S.named[id] || !fedToday({ ind: 1, id, sp: w.sp })) continue;
     const key = w.cv ? 'c' + w.c : String(w.c), live = ex.live[key], lay = layout(key), c = live && live.cr.find(q => String(q.id) === id); out.fed++;
     let at;
@@ -3114,7 +3116,8 @@ function awardMoment(c, kind) {
   const ex = S.exp; if (actDone(ex, c, kind)) return; ex.momented[c.id + ':' + kind] = 1;
   if (kind === 'eat' && c.ind) {   // feeding a named Loika sets "fed" for the day and gives no Data; she is fed once a day and tonight she sleeps in her pod
     if (!habDay()['fed:' + c.id]) bookEv('fed', c, WORDS.fruit.log(habName(c)));   // the Log keeps one line a day, under her name
-    habDay()['fed:' + c.id] = 1; if (!S.found.includes('teach:eats')) S.found.push('teach:eats'); ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + habName(c) + ' fed'); fxMsg(WORDS.habit.fed(habName(c)), 3); return; }
+    habDay()['fed:' + c.id] = 1; if (dayPart() === 'night') habDay()['fedn:' + c.id] = 1;   // fed after nightfall: no clock crossing is left to close her pod, so the night's next light does (internal issue 197)
+    if (!S.found.includes('teach:eats')) S.found.push('teach:eats'); ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + habName(c) + ' fed'); fxMsg(WORDS.habit.fed(habName(c)), 3); return; }
   if (kind === 'eat') {   // walkthrough p-2a "No Data for it" and "Goes: Data for feeding": any creature may eat the fruit, none pays Data (loop-playtest-10 break 1)
     ex.moments.push({ sp: c.sp, kind }); logEv('Moment · ' + spName(c.sp) + ' eat');
     if (!c.grab) fxMsg(cap('the ' + spName(c.sp) + ' ate your fruit'), 2);   // [copy] no Data in it; the grab line already says it for a grab
