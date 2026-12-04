@@ -66,5 +66,7 @@ test('a block binding at the top of a module is renamed by the key <module>, a t
   assert.equal(out, 'const list = [1];\nfor (const number of list) console.log(number);\n');
   assert.equal(difference(src, out), null);
   const top = run('const a = 1;\nexport { a };\n', { '<module>': { a: 'first' } });
-  assert.match(top.report.refused[0], /module-level/);
+  assert.match(top.report.refused[0], /exported/);
+  const own = run('const a = 1;\nconsole.log(a);\n', { '<module>': { a: 'first' } });
+  assert.equal(own.out, 'const first = 1;\nconsole.log(first);\n');
 });

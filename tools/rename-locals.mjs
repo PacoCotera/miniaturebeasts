@@ -5,7 +5,7 @@
 // a const or a key by that name, an anonymous one `@<line>`; two functions of one path are `path#1`, `path#2` (--list prints them as they are).
 // A rename applies to every binding of that name the function itself declares (its parameters and its locals), not to a nested function's own.
 // A rename is refused when the new name is already declared in the scope, would capture a use of another binding, would shadow a global or an import,
-// is a reserved word, or is a module-level binding. After the renames the file's token stream is read again with every binding replaced by the
+// is a reserved word, or is a module-level binding the module exports. After the renames the file's token stream is read again with every binding replaced by the
 // number of its declaration (comments left out): the file is written only when that stream is identical before and after: `renamed only`.
 // Comments naming a renamed binding are not edited here (they are listed, the job corrects them by hand).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -38,10 +38,17 @@ function innermost(analysis, token) {
   return best;
 }
 
+// Does the module export `name`: `export const name`, `export function name`, `export { name }` (also `x as name`, refused to be safe).
+function is_exported(src, name) {
+  const declared = new RegExp('export\\s+(?:async\\s+)?(?:const|let|var|function\\*?|class)\\s+' + name + '(?![\\w$])');
+  const listed = new RegExp('export\\s*\\{[^}]*(?<![\\w$])' + name + '(?![\\w$])[^}]*\\}');
+  return declared.test(src) || listed.test(src);
+}
+
 // Why renaming the binding d to `name` is refused, or null.
 function refusal(analysis, binding, name) {
   if (RESERVED.has(name) || !/^[A-Za-z_$][\w$]*$/.test(name)) return name + ' is not a usable name';
-  if (binding.scope.root) return binding.name + ' is a module-level binding (an export may name it)';
+  if (binding.scope.root && is_exported(analysis.src, binding.name)) return binding.name + ' is exported: other files may import it';
   if (binding.scope.decls.has(name)) return name + ' is already declared in the same scope';
   const mine = analysis.refs.filter((use) => use.decl === binding);
   for (const use of mine) {
