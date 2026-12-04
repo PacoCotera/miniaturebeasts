@@ -11,6 +11,6 @@
 // So a Station that holds a pod and no mibi, with no crate in the Bay, still reads as a first walk here.
 
 // 1 while no pod is home.
-export function first_walk(g) {
-  return g.dock.mibi_n === 0 && g.dock.ret_seen === 0 && g.dock.pend_n === 0 && g.bay.n === 0 ? 1 : 0;
+export function first_walk(game) {
+  return game.dock.mibi_n === 0 && game.dock.ret_seen === 0 && game.dock.pend_n === 0 && game.bay.n === 0 ? 1 : 0;
 }

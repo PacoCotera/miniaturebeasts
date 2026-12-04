@@ -21,39 +21,39 @@ const STAND_SET = 256;       // a stone, a dew cup, a strike mark (an unfaded on
 const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
-export function slabs_x(g, lv, slot) {
-  return slab_x_now(game_here(g).slab, slot, lv.feat_x[slot]);
+export function slabs_x(game, lv, slot) {
+  return slab_x_now(game_here(game).slab, slot, lv.feat_x[slot]);
 }
 
-export function slabs_y(g, lv, slot) {
-  return slab_y_now(game_here(g).slab, slot, lv.feat_y[slot]);
+export function slabs_y(game, lv, slot) {
+  return slab_y_now(game_here(game).slab, slot, lv.feat_y[slot]);
 }
 
 // The slab lying on tile (x, y) as its place in the list, or -1.
-export function slabs_at(g, lv, x, y) {
+export function slabs_at(game, lv, x, y) {
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && slabs_x(g, lv, s) === x && slabs_y(g, lv, s) === y) return s;
+    if (lv.feat_kind[s] === FEAT_SLAB && slabs_x(game, lv, s) === x && slabs_y(game, lv, s) === y) return s;
   }
   return -1;
 }
 
 // The slab whose old tile this is and that left something on it, or -1.
-export function slabs_left_at(g, lv, x, y) {
+export function slabs_left_at(game, lv, x, y) {
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && lv.feat_x[s] === x && lv.feat_y[s] === y && game_here(g).slab.left[s] > 0) return s;
+    if (lv.feat_kind[s] === FEAT_SLAB && lv.feat_x[s] === x && lv.feat_y[s] === y && game_here(game).slab.left[s] > 0) return s;
   }
   return -1;
 }
 
 // Does a wild Loika stand on tile (x, y)? She stops the explorer's step as she stops another's, unless she is hiding.
-export function stand_loika_out(g, x, y) {
-  const pl = game_here(g);
+export function stand_loika_out(game, x, y) {
+  const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) if (!pl.cr_hide[i] && pl.cr_x[i] === x && pl.cr_y[i] === y) return 1;
   return 0;
 }
 
-function loika_mask(g, x, y, self) {
-  const pl = game_here(g);
+function loika_mask(game, x, y, self) {
+  const pl = game_here(game);
   let m = 0;
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === self || pl.cr_x[i] !== x || pl.cr_y[i] !== y) continue;
@@ -64,16 +64,16 @@ function loika_mask(g, x, y, self) {
 
 // The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list does not count),
 // -1 for none.
-export function stand_on(g, lv, x, y, self) {
-  let m = loika_mask(g, x, y, self);
+export function stand_on(game, lv, x, y, self) {
+  let m = loika_mask(game, x, y, self);
   if (level_feat_at(lv, x, y) >= 0) m |= STAND_PIECE;
   if (level_piece_at(lv, x, y, 1) >= 0) m |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
-  if (g.x === x && g.y === y) m |= STAND_PAWN;
-  if (podw_shown_at(game_here(g).pod, x, y) >= 0) m |= STAND_POD;
-  if (slabs_at(g, lv, x, y) >= 0) m |= STAND_SLAB;
-  if (slabs_left_at(g, lv, x, y) >= 0) m |= STAND_LEFT;
-  if (fruit_at(game_here(g).fruit, x, y) >= 0) m |= STAND_FRUIT;
-  if (tuft_at(game_here(g).piece, x, y) >= 0) m |= STAND_TUFT;
+  if (game.x === x && game.y === y) m |= STAND_PAWN;
+  if (podw_shown_at(game_here(game).pod, x, y) >= 0) m |= STAND_POD;
+  if (slabs_at(game, lv, x, y) >= 0) m |= STAND_SLAB;
+  if (slabs_left_at(game, lv, x, y) >= 0) m |= STAND_LEFT;
+  if (fruit_at(game_here(game).fruit, x, y) >= 0) m |= STAND_FRUIT;
+  if (tuft_at(game_here(game).piece, x, y) >= 0) m |= STAND_TUFT;
   return m;
 }
 

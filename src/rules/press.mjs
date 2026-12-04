@@ -16,40 +16,40 @@ const STEP = { moved: 0, gait: 0, px: 0, py: 0, cell: 0, turned: 0, strike: -1, 
 // The day and the part of day before the action (the place's turn reads them).
 const MARK = { days: 0, part: 0 };
 
-function step_begin(g) {
-  STEP.px = g.x;
-  STEP.py = g.y;
-  STEP.cell = g.cell;
+function step_begin(game) {
+  STEP.px = game.x;
+  STEP.py = game.y;
+  STEP.cell = game.cell;
   STEP.reach = 0;
 }
 
 // A step across the place's edge is the next place's arrival, not a step heard here.
-function step_end(g) {
-  STEP.moved = (g.x !== STEP.px || g.y !== STEP.py) && g.cell === STEP.cell ? 1 : 0;
-  STEP.gait = g.gait;
+function step_end(game) {
+  STEP.moved = (game.x !== STEP.px || game.y !== STEP.py) && game.cell === STEP.cell ? 1 : 0;
+  STEP.gait = game.gait;
 }
 
 // w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read it (null: the
 // one place alone)
-export function press_action(g, lv, action, w = null) {
-  if (dock_refuses(g, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
-  const before = g.presses;
-  const acts_before = g.acts;   // an action that spent light turns the creatures' world
-  act_mark(g, MARK);
-  if (g.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
-  step_begin(g);
-  notes_begin(g);
-  action_run(g, lv, action, w);
-  step_end(g);
-  if (g.acts !== acts_before && g.turn_acts !== g.acts) act_turn(g, lv, w, STEP, MARK);   // an act that waited turned the place itself
-  if (g.presses !== before) notes_end(g);
+export function press_action(game, lv, action, world = null) {
+  if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
+  const before = game.presses;
+  const acts_before = game.acts;   // an action that spent light turns the creatures' world
+  act_mark(game, MARK);
+  if (game.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
+  step_begin(game);
+  notes_begin(game);
+  action_run(game, lv, action, world);
+  step_end(game);
+  if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);   // an act that waited turned the place itself
+  if (game.presses !== before) notes_end(game);
 }
 
-function action_run(g, lv, action, w) {
+function action_run(game, lv, action, world) {
   // a dark Probe: what needs it is refused here, once, whatever the rule
-  if (dark_refuses(g, action, action === ACT_CONFIRM ? finds_action(g, lv, w) : -1) !== 0) { dark_refuse(g, 0); return; }
+  if (dark_refuses(game, action, action === ACT_CONFIRM ? finds_action(game, lv, world) : -1) !== 0) { dark_refuse(game, 0); return; }
   const dir = walk_dir_of(action);
-  if (dir >= 0) walk_press(g, lv, dir);
-  else if (action === ACT_CALL) STEP.reach = call_press(g, lv);
-  else if (action === ACT_CONFIRM) finds_confirm(g, lv, w);
+  if (dir >= 0) walk_press(game, lv, dir);
+  else if (action === ACT_CALL) STEP.reach = call_press(game, lv);
+  else if (action === ACT_CONFIRM) finds_confirm(game, lv, world);
 }

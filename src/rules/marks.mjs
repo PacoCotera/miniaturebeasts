@@ -20,70 +20,70 @@ function marks_worth(lv) {
 }
 
 // Is the mark at place `slot` one to act on: not faded and not read (the reference's `!strikeFaded(f) && !strikeIsRead`).
-function marks_live(g, lv, slot) {
-  const p = game_here(g).piece;
-  return mark_faded(lv, p, slot, g.trip.turn) === 0 && !mark_read(p, slot);
+function marks_live(game, lv, slot) {
+  const p = game_here(game).piece;
+  return mark_faded(lv, p, slot, game.trip.turn) === 0 && !mark_read(p, slot);
 }
 
 // What a press on the mark would add (strikeGain): its worth less what was already taken, no more than the hold has room for;
 // never below 0.
-function marks_gain(g, lv, slot) {
-  const left = marks_worth(lv) - game_here(g).piece.took[slot];
-  const room = CAP - g.hold.mat[MAT_D];
+function marks_gain(game, lv, slot) {
+  const left = marks_worth(lv) - game_here(game).piece.took[slot];
+  const room = CAP - game.hold.mat[MAT_D];
   const gain = left < room ? left : room;
   return gain > 0 ? gain : 0;
 }
 
 // The Data a read of the mark would add, 0 when it would add nothing. rules/peek.mjs reads it for the look word, rules/status.mjs for the
 // label's context "strike mark · +N Data".
-export function marks_check_a(g, lv, slot) {
-  return marks_live(g, lv, slot) ? marks_gain(g, lv, slot) : 0;
+export function marks_check_a(game, lv, slot) {
+  return marks_live(game, lv, slot) ? marks_gain(game, lv, slot) : 0;
 }
 
 // What the check button is with a mark at place `slot` in front: CHECK_READ_MARK when it is unfaded, unread and its gain fits the hold,
 // CHECK_MARK_FULL when the hold has no room, else CHECK_NONE.
-export function marks_check(g, lv, slot) {
-  if (!marks_live(g, lv, slot)) return CHECK_NONE;
-  return marks_gain(g, lv, slot) > 0 ? CHECK_READ_MARK : CHECK_MARK_FULL;
+export function marks_check(game, lv, slot) {
+  if (!marks_live(game, lv, slot)) return CHECK_NONE;
+  return marks_gain(game, lv, slot) > 0 ? CHECK_READ_MARK : CHECK_MARK_FULL;
 }
 
 // The check button pressed on that mark: reads it into the hold (readStrike). With no room the line says so and nothing is spent and the
 // mark stays. The mark keeps what was taken and is read, with the turn, only once its whole worth is taken. Returns 1 when a turn was
 // spent, else 0.
-export function marks_confirm(g, lv, slot) {
-  const p = game_here(g).piece;
-  game_events_clear(g);
-  game_msg_clear(g);
-  if (!marks_live(g, lv, slot)) return 0;
-  const put = marks_gain(g, lv, slot);
+export function marks_confirm(game, lv, slot) {
+  const p = game_here(game).piece;
+  game_events_clear(game);
+  game_msg_clear(game);
+  if (!marks_live(game, lv, slot)) return 0;
+  const put = marks_gain(game, lv, slot);
   if (put === 0) {
-    game_set_msg(g, MSG_MARK_FULL, 0, 0);
+    game_set_msg(game, MSG_MARK_FULL, 0, 0);
     return 0;
   }
-  game_count_press(g);
-  const got = hold_mat_add(g, MAT_D, put);
+  game_count_press(game);
+  const got = hold_mat_add(game, MAT_D, put);
   const took = p.took[slot] + got;
   piece_set_took(p, slot, took);
-  if (took >= marks_worth(lv)) piece_set_read(p, slot, g.trip.turn);
-  game_emit(g, EV_READ_MARK, MAT_D, got);
-  game_set_msg(g, MSG_READ_MARK, got, 0);
+  if (took >= marks_worth(lv)) piece_set_read(p, slot, game.trip.turn);
+  game_emit(game, EV_READ_MARK, MAT_D, got);
+  game_set_msg(game, MSG_READ_MARK, got, 0);
   return 1;
 }
 
 // Whether the mark at place `slot` can be read now: 1 or 0 (a press can read it: unfaded, unread, a gain above 0). The caller has checked
 // that the tile is lifted and ground to reach it lies beside it.
-export function marks_left(g, lv, slot) {
-  return marks_live(g, lv, slot) && marks_gain(g, lv, slot) > 0 ? 1 : 0;
+export function marks_left(game, lv, slot) {
+  return marks_live(game, lv, slot) && marks_gain(game, lv, slot) > 0 ? 1 : 0;
 }
 
 // Is tile (x, y) on the walk view's screen (the reference's onScreen: the whole tile inside the view)? The view follows him to where it
 // keeps him in sight; the rewrite's camera rests live in main.mjs (render), which the rules cannot read, so this is the view centred on his
 // tile and kept inside the picture: it can differ from the camera's rest.
-function marks_on_screen(g, lv, x, y) {
+function marks_on_screen(game, lv, x, y) {
   const pic_w = (lv.grid.w + 2 * APRON) * TILE;
   const pic_h = (lv.grid.h + 2 * APRON) * TILE;
-  let cx = (g.x + APRON) * TILE + (TILE >> 1) - (VIEW_W >> 1);
-  let cy = (g.y + APRON) * TILE + (TILE >> 1) - (VIEW_H >> 1);
+  let cx = (game.x + APRON) * TILE + (TILE >> 1) - (VIEW_W >> 1);
+  let cy = (game.y + APRON) * TILE + (TILE >> 1) - (VIEW_H >> 1);
   cx = cx > pic_w - VIEW_W ? pic_w - VIEW_W : cx;
   cy = cy > pic_h - VIEW_H ? pic_h - VIEW_H : cy;
   cx = cx < 0 ? 0 : cx;
@@ -95,15 +95,15 @@ function marks_on_screen(g, lv, x, y) {
 
 // The nearest mark to face for "Face the strike mark" (nearStrike): the unread, unfaded mark he has seen, on the screen, with a gain above
 // 0; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. The first of the nearest in the list wins a tie.
-export function marks_near(g, lv, out) {
+export function marks_near(game, lv, out) {
   let best = -1;
   let best_d = 0;
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_MARK || !marks_live(g, lv, s) || marks_gain(g, lv, s) === 0) continue;
+    if (lv.feat_kind[s] !== FEAT_MARK || !marks_live(game, lv, s) || marks_gain(game, lv, s) === 0) continue;
     const x = lv.feat_x[s];
     const y = lv.feat_y[s];
-    if (!seen_is_seen(g, lv, x, y) || marks_on_screen(g, lv, x, y) === 0) continue;
-    const d = Math.abs(x - g.x) + Math.abs(y - g.y);
+    if (!seen_is_seen(game, lv, x, y) || marks_on_screen(game, lv, x, y) === 0) continue;
+    const d = Math.abs(x - game.x) + Math.abs(y - game.y);
     if (best < 0 || d < best_d) { best = s; best_d = d; }
   }
   if (best < 0) return 0;

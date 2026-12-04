@@ -12,10 +12,10 @@ import { first_walk } from './first-walk.mjs';
 
 // 1 when the line is due for `her`, the named Loika the screen names in the place where he stands
 // (rules/her-screen.mjs, -1 for none).
-export function teach_fruit_due(g, her) {
-  if (her < 0 || g.carry !== 0 || g.hold.pod_n > 0) return 0;
-  if (first_walk(g) === 0 || once_has(g.once, ONCE_TEACH_EATS) === 1) return 0;
-  const here = g.place[g.slot];
+export function teach_fruit_due(game, her) {
+  if (her < 0 || game.carry !== 0 || game.hold.pod_n > 0) return 0;
+  if (first_walk(game) === 0 || once_has(game.once, ONCE_TEACH_EATS) === 1) return 0;
+  const here = game.place[game.slot];
   for (let i = 0; i < here.cr_n; i++) {
     if (here.cr_id[i] === her) return here.cr_ease[i] < EASE_GONE ? 1 : 0;
   }

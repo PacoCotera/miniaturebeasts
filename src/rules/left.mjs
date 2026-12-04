@@ -30,23 +30,23 @@ export function left_new() {
 }
 
 // The way to something at (x, y) from the explorer: within 2 tiles it is close by, else the compass word.
-function way_to(g, x, y) {
-  if (cheb(x, y, g.x, g.y) <= 2) return WAY_CLOSE;
-  return finds_way_of(x - g.x, y - g.y);
+function way_to(game, x, y) {
+  if (cheb(x, y, game.x, game.y) <= 2) return WAY_CLOSE;
+  return finds_way_of(x - game.x, y - game.y);
 }
 
 // Whether the item at (x, y) counts: its tile is lifted and ground to reach it lies beside it (the reference's `see`).
-function left_sees(g, lv, x, y) {
-  return seen_is_seen(g, lv, x, y) && finds_reachable_near(lv, x, y);
+function left_sees(game, lv, x, y) {
+  return seen_is_seen(game, lv, x, y) && finds_reachable_near(lv, x, y);
 }
 
 // Counts one item of `kind` at (x, y). The nearest of a kind is the first of the nearest in the order the items are met (the reference's
 // reduce keeps the earlier on a tie).
-function left_item(g, out, kind, x, y) {
-  const d = cheb(x, y, g.x, g.y);
+function left_item(game, out, kind, x, y) {
+  const d = cheb(x, y, game.x, game.y);
   if (out.count[kind] === 0 || d < out.best_d[kind]) {
     out.best_d[kind] = d;
-    out.way[kind] = way_to(g, x, y);
+    out.way[kind] = way_to(game, x, y);
   }
   out.count[kind] += 1;
 }
@@ -60,32 +60,32 @@ export function left_total(out) {
 
 // What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE
 // for a mark.
-function piece_left_kind(g, lv, k, s) {
-  if (k === FEAT_STONE) return stones_left(g, lv, s);
-  if (k === FEAT_CUP) return cups_left(g, lv, s) !== 0 ? LEFT_DEW : 0;
-  return marks_left(g, lv, s) !== 0 ? LEFT_STRIKE : 0;
+function piece_left_kind(game, lv, k, s) {
+  if (k === FEAT_STONE) return stones_left(game, lv, s);
+  if (k === FEAT_CUP) return cups_left(game, lv, s) !== 0 ? LEFT_DEW : 0;
+  return marks_left(game, lv, s) !== 0 ? LEFT_STRIKE : 0;
 }
 
 // The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it
 // lies beside it (the reference's `see`); the modules of the stone family say whether there is anything to take (each answers nothing until
 // it is built).
-function left_piece(g, lv, out, s) {
+function left_piece(game, lv, out, s) {
   const k = lv.feat_kind[s];
   if (k !== FEAT_STONE && k !== FEAT_CUP && k !== FEAT_MARK) return;
   const x = lv.feat_x[s];
   const y = lv.feat_y[s];
-  if (!left_sees(g, lv, x, y)) return;
-  const kind = piece_left_kind(g, lv, k, s);
-  if (kind !== 0) left_item(g, out, kind, x, y);
+  if (!left_sees(game, lv, x, y)) return;
+  const kind = piece_left_kind(game, lv, k, s);
+  if (kind !== 0) left_item(game, out, kind, x, y);
 }
 
 // The tufts lying in the place come after the fruit on the ground (the reference's live.tf).
-function left_tufts(g, lv, out) {
-  const p = game_here(g).piece;
+function left_tufts(game, lv, out) {
+  const p = game_here(game).piece;
   for (let i = 0; i < p.tuft_n; i++) {
     const x = p.tuft_x[i];
     const y = p.tuft_y[i];
-    if (left_sees(g, lv, x, y) && tufts_left(g, i) !== 0) left_item(g, out, LEFT_TUFT, x, y);
+    if (left_sees(game, lv, x, y) && tufts_left(game, i) !== 0) left_item(game, out, LEFT_TUFT, x, y);
   }
 }
 
@@ -107,38 +107,38 @@ export function left_pack_counts(out) {
 }
 
 // The pods lying in the place that are in sight (the reference's live.pods).
-function left_pods(g, lv, out) {
-  const pod = game_here(g).pod;
+function left_pods(game, lv, out) {
+  const pod = game_here(game).pod;
   for (let i = 0; i < pod.n; i++) {
-    if (pod.hid[i] === 0 && left_sees(g, lv, pod.x[i], pod.y[i])) left_item(g, out, LEFT_POD, pod.x[i], pod.y[i]);
+    if (pod.hid[i] === 0 && left_sees(game, lv, pod.x[i], pod.y[i])) left_item(game, out, LEFT_POD, pod.x[i], pod.y[i]);
   }
 }
 
 // What a slab left: a find waiting on its tile, or (when it was never moved and shows no find yet) a slab not yet pushed.
-function left_slab(g, lv, out, s) {
-  const slab = game_here(g).slab;
+function left_slab(game, lv, out, s) {
+  const slab = game_here(game).slab;
   const x = lv.feat_x[s];
   const y = lv.feat_y[s];
-  if (!left_sees(g, lv, x, y)) return;
-  if (slab.left[s] > 0) left_item(g, out, LEFT_SLAB, x, y);
-  else if (slab.moved[s] === 0 && slab.left[s] < 0) left_item(g, out, LEFT_SLAB_NEW, x, y);
+  if (!left_sees(game, lv, x, y)) return;
+  if (slab.left[s] > 0) left_item(game, out, LEFT_SLAB, x, y);
+  else if (slab.moved[s] === 0 && slab.left[s] < 0) left_item(game, out, LEFT_SLAB_NEW, x, y);
 }
 
 // The place's features in their order: slabs, a bush's fruit in sight, and the stones, cups and marks.
-function left_features(g, lv, out) {
+function left_features(game, lv, out) {
   for (let s = 0; s < lv.feat_n; s++) {
     const kind = lv.feat_kind[s];
-    if (kind === FEAT_SLAB) left_slab(g, lv, out, s);
-    else if (kind === FEAT_BUSH && finds_fruit_in_sight(g, lv, s)) left_item(g, out, LEFT_FRUIT, lv.feat_x[s], lv.feat_y[s]);
-    else left_piece(g, lv, out, s);
+    if (kind === FEAT_SLAB) left_slab(game, lv, out, s);
+    else if (kind === FEAT_BUSH && finds_fruit_in_sight(game, lv, s)) left_item(game, out, LEFT_FRUIT, lv.feat_x[s], lv.feat_y[s]);
+    else left_piece(game, lv, out, s);
   }
 }
 
 // The fruit on the ground comes after the bushes' (the reference's live.fr): one he put down counts wherever it lies.
-function left_ground_fruit(g, lv, out) {
-  const fruit = game_here(g).fruit;
+function left_ground_fruit(game, lv, out) {
+  const fruit = game_here(game).fruit;
   for (let i = 0; i < fruit.n; i++) {
-    if (fruit.put[i] === 1 || left_sees(g, lv, fruit.x[i], fruit.y[i])) left_item(g, out, LEFT_FRUIT, fruit.x[i], fruit.y[i]);
+    if (fruit.put[i] === 1 || left_sees(game, lv, fruit.x[i], fruit.y[i])) left_item(game, out, LEFT_FRUIT, fruit.x[i], fruit.y[i]);
   }
 }
 
@@ -159,13 +159,13 @@ function left_bar(out) {
   }
 }
 
-export function left_fill(g, lv, out) {
+export function left_fill(game, lv, out) {
   out.count.fill(0);
   out.way.fill(WAY_CLOSE);
-  left_pods(g, lv, out);
-  left_features(g, lv, out);
-  left_ground_fruit(g, lv, out);
-  left_tufts(g, lv, out);
+  left_pods(game, lv, out);
+  left_features(game, lv, out);
+  left_ground_fruit(game, lv, out);
+  left_tufts(game, lv, out);
   left_bar(out);
 }
 

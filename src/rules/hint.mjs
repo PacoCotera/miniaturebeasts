@@ -12,12 +12,12 @@ const DOINGS = doings_new();
 
 // The hint's form for her `i` of the place: none when she keeps no haunt now (or none the place has a
 // word for, plain land).
-export function hint_code(g, lv, i) {
-  const pl = game_here(g);
+export function hint_code(game, lv, i) {
+  const pl = game_here(game);
   DOINGS.wary = pl.cr_wary[i];
   DOINGS.drive = pl.cr_drive[i];
   DOINGS.late = pl.cr_late[i];
-  const rt = creatures_rt_part(g.spent, 1);
+  const rt = creatures_rt_part(game.spent, 1);
   const slot = haunts_slot(DOINGS, rt);
   const site = pl.cr_hs[i * SLOT_N + slot];
   if (site === NO_SITE || !lv.cw) return HINT_NONE;

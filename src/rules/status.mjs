@@ -30,8 +30,8 @@ import { day_part } from '../state/night.mjs';
 const scan = left_new();
 
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
-function teach_fill(out, g) {
-  if (out.msg_kind !== MSG_NONE || teach_fruit_due(g, out.her) === 0) return;
+function teach_fill(out, game) {
+  if (out.msg_kind !== MSG_NONE || teach_fruit_due(game, out.her) === 0) return;
   out.msg_kind = MSG_TEACH_FRUIT;
   out.msg_a = out.her;
 }
@@ -40,14 +40,14 @@ function teach_fill(out, g) {
 // no first-walk limit): the Case holds a pod, or the Loika he
 // follows (the first he met that has not gone home) wants feeding, or none is met. Sets out.goal (a GOAL_ code) and out.goal_id (her id).
 // The reference's own-pod, her-pod-in-sight and last-seen forms are not made.
-export function goal_fill(out, g) {
-  out.goal = g.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
+export function goal_fill(out, game) {
+  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
   out.goal_id = 0;
   if (out.goal === GOAL_HOME) return;
-  for (let i = 0; i < g.night.met_n; i++) {
-    const id = g.night.met_id[i];
-    if (g.night.home[id]) continue;
-    out.goal = g.night.fed[id] ? GOAL_FED : GOAL_FEED;
+  for (let i = 0; i < game.night.met_n; i++) {
+    const id = game.night.met_id[i];
+    if (game.night.home[id]) continue;
+    out.goal = game.night.fed[id] ? GOAL_FED : GOAL_FEED;
     out.goal_id = id;
     return;
   }
@@ -102,17 +102,17 @@ export function status_clock(out, game) {
   out.exp_n = game.exp_n;
 }
 
-export function status_fill(out, g, lv, w = null) {
-  out.dark = g.strike.dark;
-  out.check = finds_action(g, lv, w);
+export function status_fill(out, game, lv, world = null) {
+  out.dark = game.strike.dark;
+  out.check = finds_action(game, lv, world);
   const creature = check_label_slot();   // read at once: the lines below ask the label again for other things
   out.check_a = idle_way(out.check);
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
-    front_find(g, lv, faced);
-    out.check_a = marks_check_a(g, lv, faced.slot);
+    front_find(game, lv, faced);
+    out.check_a = marks_check_a(game, lv, faced.slot);
   }
-  out.front = finds_front(g, lv);
-  left_fill(g, lv, scan);
+  out.front = finds_front(game, lv);
+  left_fill(game, lv, scan);
   out.left = scan.bar_n;
   out.way = scan.near_way;
   out.near = scan.near_kind;
@@ -121,12 +121,12 @@ export function status_fill(out, g, lv, w = null) {
   out.mark_x = -1;
   out.mark_y = -1;
   if (check_marks_front(out.check) === 1) {
-    front_find(g, lv, faced);
+    front_find(game, lv, faced);
     out.mark_x = faced.x;
     out.mark_y = faced.y;
   }
   if (check_of_creature(out.check) === 1 && creature >= 0) {
-    const place = game_here(g);
+    const place = game_here(game);
     if (out.check !== CHECK_BRING_FRUIT) { out.mark_x = place.cr_x[creature]; out.mark_y = place.cr_y[creature]; }
     out.check_a = place.cr_id[creature];
   }
@@ -135,19 +135,19 @@ export function status_fill(out, g, lv, w = null) {
     out.mark_x = at % TILE_KEY;
     out.mark_y = (at / TILE_KEY) | 0;
   }
-  out.walked = game_here(g).walked;
-  out.carry = g.carry;
-  out.names = g.night.name_no;
+  out.walked = game_here(game).walked;
+  out.carry = game.carry;
+  out.names = game.night.name_no;
   // the take-her-up confirm has the message box's place (the reference's chooser covers it)
-  out.msg_kind = g.night.confirm >= 0 ? 0 : g.msg_kind;
-  out.msg_a = g.msg_a;
-  out.msg_b = g.msg_b;
-  status_clock(out, g);
-  goal_fill(out, g);
-  const her = her_screen(g, lv);
-  const at = creature_of(g, her);
-  out.wild = at >= 0 && !dock_known_has(g.dock, game_here(g).cr_sp[at]) ? her : -1;   // the one place this reads `known`: spName :1090
+  out.msg_kind = game.night.confirm >= 0 ? 0 : game.msg_kind;
+  out.msg_a = game.msg_a;
+  out.msg_b = game.msg_b;
+  status_clock(out, game);
+  goal_fill(out, game);
+  const her = her_screen(game, lv);
+  const at = creature_of(game, her);
+  out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;   // the one place this reads `known`: spName :1090
   out.her = her;
-  wild_line_fill(out.wl, g, lv, her);
-  teach_fill(out, g);
+  wild_line_fill(out.wl, game, lv, her);
+  teach_fill(out, game);
 }

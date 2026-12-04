@@ -12,8 +12,8 @@ function book_row(game, land, kind, id) {
 }
 
 // A Loika is met and named, here, now. realm: the realm's lands, for the word of the place.
-export function book_met(g, realm, id) {
-  book_row(g, realm.land[g.cell], BOOK_MET, id);
+export function book_met(game, realm, id) {
+  book_row(game, realm.land[game.cell], BOOK_MET, id);
 }
 
 // What a far or mid note's row keeps for the Log's line (data/log.mjs LOG_NOTE_*, plus 1 so that it is never 0): what she was doing, the

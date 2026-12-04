@@ -32,63 +32,63 @@ export function wild_line_new() {
 
 // Her stage word (a data/ease.mjs EASE_WORD_ code): a curled or settling sleeper is "asleep", one he has fed today "fed", while she is
 // grazing; else her ease. A bolted one reads "ears up": the bar never says "gone" of one he can see.
-function ear_word(g, pl, i) {
+function ear_word(game, pl, i) {
   const ease = pl.cr_ease[i];
   if (ease >= EASE_GONE) return EASE_UP;
   if (ease > 0) return ease;
-  if (habit_asleep(g, i, creatures_rt_part(g.spent, 1), 0) === 1 || pl.cr_hab[i] === HAB_SLEEP) return EASE_WORD_ASLEEP;
-  return g.night.fed[pl.cr_id[i]] === 1 ? EASE_WORD_FED : ease;
+  if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 || pl.cr_hab[i] === HAB_SLEEP) return EASE_WORD_ASLEEP;
+  return game.night.fed[pl.cr_id[i]] === 1 ? EASE_WORD_FED : ease;
 }
 
 // The tile whose step the hearing words speak of: the tile in front when he could step onto it (in the place, walkable, nothing on
 // it), else the one he stands on.
-function step_tile(g, lv, out) {
-  const x = g.x + DIR_DX[g.facing];
-  const y = g.y + DIR_DY[g.facing];
-  out.x = g.x;
-  out.y = g.y;
+function step_tile(game, lv, out) {
+  const x = game.x + DIR_DX[game.facing];
+  const y = game.y + DIR_DY[game.facing];
+  out.x = game.x;
+  out.y = game.y;
   if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h || level_walks(lv, y * lv.grid.w + x) === 0) return;
-  front_at(g, lv, x, y, front);
+  front_at(game, lv, x, y, front);
   if (front.kind === FRONT_NONE) { out.x = x; out.y = y; }
 }
 
 // Would the step in front be heard creeping and walking, and the stay (a fed Loika runs none: the reference's fedToday). A bolted one
 // has no hearing words.
-function hear_fill(out, g, lv, i) {
-  const pl = game_here(g);
+function hear_fill(out, game, lv, i) {
+  const pl = game_here(game);
   out.hear = pl.cr_ease[i] < EASE_GONE ? 1 : 0;
   out.stay = -1;
   if (out.hear === 0) return;
-  step_tile(g, lv, tile);
-  ease_env_fill(g, lv, ease_part(g, 0));
+  step_tile(game, lv, tile);
+  ease_env_fill(game, lv, ease_part(game, 0));
   const wary = ease_wary_row(pl.cr_wary[i]);
   out.hear_c = ease_heard(pl.cr_x[i], pl.cr_y[i], tile.x, tile.y, GAIT_CREEP, wary);
   out.hear_w = ease_heard(pl.cr_x[i], pl.cr_y[i], tile.x, tile.y, GAIT_WALK, wary);
-  if (g.night.fed[pl.cr_id[i]] === 0) out.stay = ease_stay_left(g, i, g.x, g.y);
+  if (game.night.fed[pl.cr_id[i]] === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
 }
 
 // She stands on the tile he faces: her kind, its diet words (when the Station has identified it) and the haunt hint she gives at this
 // part of day. The act tag is not made: a Loika eats, and an eating kind pays no Data (the reference's actTag is empty for her).
-function faced_fill(out, g, lv, i) {
-  const sp = game_here(g).cr_sp[i];
-  const known = dock_known_has(g.dock, sp);
+function faced_fill(out, game, lv, i) {
+  const sp = game_here(game).cr_sp[i];
+  const known = dock_known_has(game.dock, sp);
   out.kind = sp;
-  out.hint = hint_code(g, lv, i);
+  out.hint = hint_code(game, lv, i);
   out.diet_short = diet_code(known, sp, 0);
   out.diet_long = diet_code(known, sp, 1);
 }
 
 // Fills the record for the named Loika `id` the screen names (rules/her-screen.mjs), or clears it for -1.
-export function wild_line_fill(out, g, lv, id) {
-  const i = id >= 0 ? creature_of(g, id) : -1;
+export function wild_line_fill(out, game, lv, id) {
+  const i = id >= 0 ? creature_of(game, id) : -1;
   out.faced = 0;
   out.hear = 0;
   out.stay = -1;
   out.hint = HINT_NONE;
   if (i < 0) return;
-  const pl = game_here(g);
-  out.ear = ear_word(g, pl, i);
-  out.faced = pl.cr_x[i] === g.x + DIR_DX[g.facing] && pl.cr_y[i] === g.y + DIR_DY[g.facing] ? 1 : 0;
-  hear_fill(out, g, lv, i);
-  if (out.faced === 1) faced_fill(out, g, lv, i);
+  const pl = game_here(game);
+  out.ear = ear_word(game, pl, i);
+  out.faced = pl.cr_x[i] === game.x + DIR_DX[game.facing] && pl.cr_y[i] === game.y + DIR_DY[game.facing] ? 1 : 0;
+  hear_fill(out, game, lv, i);
+  if (out.faced === 1) faced_fill(out, game, lv, i);
 }

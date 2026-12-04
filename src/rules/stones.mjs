@@ -20,16 +20,16 @@ import { hold_mat_add } from './hold.mjs';
 import { warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 
 // What the stone at place `slot` gives now: its storm charge, else 1 when it is warm, else 0 (the reference's stoneCharge).
-function stones_pull(g, lv, slot) {
-  return stone_pull(lv, game_here(g).piece, slot, lv.feat_id[slot], g.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0);
+function stones_pull(game, lv, slot) {
+  return stone_pull(lv, game_here(game).piece, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0);
 }
 
 // What the check button is with a stone at place `slot` in front (the tile is lifted: rules/pieces.mjs asks after the veil):
 // CHECK_TAKE_CHARGE when a charge or warmth can be taken, the press of fruit (CHECK_PRESS_STONE) with fruit in the hand and nothing to take
 // (the reference's label falls through to the fruit's), else CHECK_NONE (the button then says what it says for plain ground).
-export function stones_check(g, lv, slot) {
-  if (stones_pull(g, lv, slot) > 0) return CHECK_TAKE_CHARGE;
-  return g.carry ? CHECK_PRESS_STONE : CHECK_NONE;
+export function stones_check(game, lv, slot) {
+  if (stones_pull(game, lv, slot) > 0) return CHECK_TAKE_CHARGE;
+  return game.carry ? CHECK_PRESS_STONE : CHECK_NONE;
 }
 
 // What a blocked tile offers fruit to be pressed on (place-rules.mjs pressOn): a cliff face or a cave wall is a stone, a trunk is a tree,
@@ -56,68 +56,68 @@ export function stones_press_check(lv, x, y) {
 // The check button pressed on CHECK_PRESS_STONE or CHECK_PRESS_TREE at tile (x, y): the fruit is pressed into Essence (EV_PRESSED,
 // MSG_PRESS_NO_ROOM, MSG_PRESS_LOST). Refused only at the hold's most; with room for 1 the extra is lost and the line says so. The hand is
 // empty after. Returns 1 when a turn was spent, else 0.
-export function stones_press_confirm(g) {
-  game_events_clear(g);
-  game_msg_clear(g);
-  if (g.hold.mat[MAT_S] >= CAP) {
-    game_set_msg(g, MSG_PRESS_NO_ROOM, g.hold.mat[MAT_S], 0);
+export function stones_press_confirm(game) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  if (game.hold.mat[MAT_S] >= CAP) {
+    game_set_msg(game, MSG_PRESS_NO_ROOM, game.hold.mat[MAT_S], 0);
     return 0;
   }
-  const part = CAP - g.hold.mat[MAT_S] < 2 ? 1 : 0;
-  game_count_press(g);
-  game_set_carry(g, 0);
-  const got = hold_mat_add(g, MAT_S, 2);
-  game_emit(g, EV_PRESSED, MAT_S, got);
-  if (part !== 0) game_set_msg(g, MSG_PRESS_LOST, 0, 0);
-  else game_set_msg(g, MSG_TOOK_ESSENCE, got, 0);
+  const part = CAP - game.hold.mat[MAT_S] < 2 ? 1 : 0;
+  game_count_press(game);
+  game_set_carry(game, 0);
+  const got = hold_mat_add(game, MAT_S, 2);
+  game_emit(game, EV_PRESSED, MAT_S, got);
+  if (part !== 0) game_set_msg(game, MSG_PRESS_LOST, 0, 0);
+  else game_set_msg(game, MSG_TOOK_ESSENCE, got, 0);
   return 1;
 }
 
 // The check button pressed on that stone: a hold at its most of Energy refuses with its line and spends nothing (the stone is not drawn);
 // else the Energy goes in (what fits), a storm charge keeps what did not fit, the stone is drawn for this turn, one action. Returns 1 when
 // a turn was spent (the caller pays the day's light), else 0.
-export function stones_confirm(g, lv, slot) {
-  const p = game_here(g).piece;
-  game_events_clear(g);
-  game_msg_clear(g);
-  const pull = stones_pull(g, lv, slot);
+export function stones_confirm(game, lv, slot) {
+  const p = game_here(game).piece;
+  game_events_clear(game);
+  game_msg_clear(game);
+  const pull = stones_pull(game, lv, slot);
   if (pull <= 0) return 0;
-  if (g.hold.mat[MAT_E] >= CAP) {
-    game_set_msg(g, MSG_REFUSE_CHARGE, 0, 0);
+  if (game.hold.mat[MAT_E] >= CAP) {
+    game_set_msg(game, MSG_REFUSE_CHARGE, 0, 0);
     return 0;
   }
   const storm = stone_charge(lv, p, slot);
-  game_count_press(g);
-  const got = hold_mat_add(g, MAT_E, pull);
+  game_count_press(game);
+  const got = hold_mat_add(game, MAT_E, pull);
   if (storm > 0) piece_set_ch(p, slot, pull - got);
-  piece_set_wt(p, slot, g.trip.turn);
-  game_emit(g, EV_TOOK_CHARGE, MAT_E, got);
-  if (got < pull) game_set_msg(g, MSG_STONE_KEEPS, MAT_E, 0);
-  else game_set_msg(g, MSG_TOOK_CHARGE, got, 0);
+  piece_set_wt(p, slot, game.trip.turn);
+  game_emit(game, EV_TOOK_CHARGE, MAT_E, got);
+  if (got < pull) game_set_msg(game, MSG_STONE_KEEPS, MAT_E, 0);
+  else game_set_msg(game, MSG_TOOK_CHARGE, got, 0);
   return 1;
 }
 
 // What the stone at place `slot` has to take, for the Call's list and the bottom line: LEFT_CHARGE (a storm charge left), LEFT_WARM (warm
 // this turn), or 0 for nothing (:1555). The caller has checked that the tile is lifted and ground to reach it lies beside it.
-export function stones_left(g, lv, slot) {
-  const p = game_here(g).piece;
+export function stones_left(game, lv, slot) {
+  const p = game_here(game).piece;
   if (stone_charge(lv, p, slot) > 0) return LEFT_CHARGE;
-  return stone_warm(lv, p, slot, lv.feat_id[slot], g.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
+  return stone_warm(lv, p, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
 }
 
 // The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to
 // take, anywhere in the place; 1 and out.x, out.y, out.d (Manhattan distance from him) filled, or 0 for none. It answers 0 itself while the
 // hold has Energy (the reference's `!ex.cargo.e`); the first of the nearest in the list wins a tie.
-export function stones_near(g, lv, out) {
-  if (g.hold.mat[MAT_E] > 0) return 0;
+export function stones_near(game, lv, out) {
+  if (game.hold.mat[MAT_E] > 0) return 0;
   let best = -1;
   let best_d = 0;
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_STONE || stones_pull(g, lv, s) <= 0) continue;
+    if (lv.feat_kind[s] !== FEAT_STONE || stones_pull(game, lv, s) <= 0) continue;
     const x = lv.feat_x[s];
     const y = lv.feat_y[s];
-    if (!seen_is_seen(g, lv, x, y)) continue;
-    const d = Math.abs(x - g.x) + Math.abs(y - g.y);
+    if (!seen_is_seen(game, lv, x, y)) continue;
+    const d = Math.abs(x - game.x) + Math.abs(y - game.y);
     if (best < 0 || d < best_d) { best = s; best_d = d; }
   }
   if (best < 0) return 0;
@@ -130,15 +130,15 @@ export function stones_near(g, lv, out) {
 // The end of an action in a place (the reference's advance :3389): a warm stone within 3 tiles of him whose tile he has seen, with no storm
 // charge, has had its ring seen this turn; the ring stops blinking (render/pieces.mjs reads wseen). Called once an action with the place's
 // level, from rules/press.mjs after the creatures.
-export function stones_act(g, lv) {
-  const p = game_here(g).piece;
+export function stones_act(game, lv) {
+  const p = game_here(game).piece;
   if (lv.ground === GROUND_CAVE) return;
   for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_STONE || p.wseen[s] === g.trip.turn) continue;
+    if (lv.feat_kind[s] !== FEAT_STONE || p.wseen[s] === game.trip.turn) continue;
     const x = lv.feat_x[s];
     const y = lv.feat_y[s];
-    if (Math.max(Math.abs(x - g.x), Math.abs(y - g.y)) > 3 || !seen_is_seen(g, lv, x, y)) continue;
-    if (stone_charge(lv, p, s) <= 0 && stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0)) piece_set_wseen(p, s, g.trip.turn);
+    if (Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) > 3 || !seen_is_seen(game, lv, x, y)) continue;
+    if (stone_charge(lv, p, s) <= 0 && stone_warm(lv, p, s, lv.feat_id[s], game.trip.turn, 0)) piece_set_wseen(p, s, game.trip.turn);
   }
 }
 
@@ -148,8 +148,8 @@ export function stones_act(g, lv) {
 // An expedition sets out (rules/expedition.mjs, after the range and the reach are known): the warm stones of the places in reach are
 // chosen (the reference's chooseWarm) into each place's warm list, and when no stone of the reach gives anything the sun warms one near a
 // way in (ensureCharge).
-export function stones_set_out(g, w) {
+export function stones_set_out(game, world) {
   const warm = warm_new();
-  warm_choose(g, w, warm);
-  warm_ensure(g, w, warm);
+  warm_choose(game, world, warm);
+  warm_ensure(game, world, warm);
 }

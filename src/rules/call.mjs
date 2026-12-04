@@ -16,25 +16,25 @@ import { pods_call_mark, pods_call_find } from './pods.mjs';
 
 const scan = left_new();
 
-export function call_press(g, lv) {
-  const pl = game_here(g);
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_count_call(g);
-  const reach = sight_call_reach(g);
-  pods_call_find(pl, g.x, g.y, reach);   // a hidden pod in the round is found first, on a lifted tile or not
-  const lifted = seen_call_lift(g, lv, g.x, g.y, reach);
-  seen_check_walked(g, lv);
-  pods_call_mark(g, lv);
-  left_fill(g, lv, scan);
+export function call_press(game, lv) {
+  const pl = game_here(game);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_count_call(game);
+  const reach = sight_call_reach(game);
+  pods_call_find(pl, game.x, game.y, reach);   // a hidden pod in the round is found first, on a lifted tile or not
+  const lifted = seen_call_lift(game, lv, game.x, game.y, reach);
+  seen_check_walked(game, lv);
+  pods_call_mark(game, lv);
+  left_fill(game, lv, scan);
   const left = scan.count[LEFT_FRUIT];
   // msg_b carries the explored flag in bit 0 and how many fruits are in sight above it
-  if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(g, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], pl.walked | (left << 1));
+  if (left_total(scan) > 0 && left === left_total(scan)) game_set_msg(game, MSG_CALL_FRUIT, scan.way[LEFT_FRUIT], pl.walked | (left << 1));
   // what is left to take: pods and slabs
-  else if (left_total(scan) > 0) game_set_msg(g, MSG_CALL_LEFT, left_pack_ways(scan) * 2 + pl.walked, left_pack_counts(scan));
-  else if (pl.walked) game_set_msg(g, MSG_CALL_NONE, 0, 1);
-  game_emit(g, EV_CALLED, lifted, left);
-  day_spend(g, lv, COST_CALL);
+  else if (left_total(scan) > 0) game_set_msg(game, MSG_CALL_LEFT, left_pack_ways(scan) * 2 + pl.walked, left_pack_counts(scan));
+  else if (pl.walked) game_set_msg(game, MSG_CALL_NONE, 0, 1);
+  game_emit(game, EV_CALLED, lifted, left);
+  day_spend(game, lv, COST_CALL);
   return reach;   // the creatures within it are startled, by the reach as the Call was made (the light spent may carry the clock to night)
 }

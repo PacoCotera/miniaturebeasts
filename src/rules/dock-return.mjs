@@ -23,8 +23,8 @@ const NEAR_MAX = 6;   // this far at most (Chebyshev tiles)
 // ---------------------------------------------------------------- taking them in
 // The pods of the Station's words above the number the Companion has taken in, in the order of their numbers, each once. Between expeditions only (the caller returns before this mid-expedition, so none changes a
 // place under a docked field). A pod for no cell is taken in and forgotten, as the reference's; a full waiting list leaves the rest for the next dock.
-export function dock_take_returned(g, inn) {
-  const d = g.dock;
+export function dock_take_returned(game, inn) {
+  const d = game.dock;
   for (;;) {
     let next = -1;
     for (let k = 0; k < inn.ret_n; k++) {
@@ -39,15 +39,15 @@ export function dock_take_returned(g, inn) {
     }
     if (d.pend_n >= RET_MAX) return;
     dock_pend_put(d, inn.ret_seq[next], inn.ret_sp[next], inn.ret_ground[next], inn.ret_gs[next], cell, inn.ret_shed[next]);
-    game_emit(g, EV_POD_RETURNED, cell, 0);
+    game_emit(game, EV_POD_RETURNED, cell, 0);
   }
 }
 
 // ---------------------------------------------------------------- burying them
 // Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab left, and not where he stands.
-function tile_free(g, lv, x, y) {
+function tile_free(game, lv, x, y) {
   if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.w + x]) return 0;
-  return stand_on(g, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?
+  return stand_on(game, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?
     0 :
     1;
 }
@@ -57,12 +57,12 @@ function dist2(x, y, ex, ey) {
 }
 
 // The free pod slot of the place nearest where he came in (the first of equals), or -1: the reference's findSlotFor.
-function slot_spot(g, lv, ex, ey) {
+function slot_spot(game, lv, ex, ey) {
   // the pod slots in force for the fit of the sides shut now
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < lv.pod_n; i++) {
-    if (!tile_free(g, lv, lv.pod_x[i], lv.pod_y[i])) continue;
+    if (!tile_free(game, lv, lv.pod_x[i], lv.pod_y[i])) continue;
     const d = dist2(lv.pod_x[i], lv.pod_y[i], ex, ey);
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
@@ -71,12 +71,12 @@ function slot_spot(g, lv, ex, ey) {
 
 // A free tile 3 to 6 from where he came in, drawn from the realm's seed by the pod's number and place (the reference draws its own random
 // stream: the tile may differ, never the rule), else the nearest free tile, or -1.
-function ring_spot(g, lv, ex, ey, ret) {
+function ring_spot(game, lv, ex, ey, ret) {
   const grid = lv.grid;
   const found = { n: 0, near: -1, near_d: 0 };
-  for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) ring_note(found, tile_free(g, lv, x, y), x, y, ex, ey);
+  for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) ring_note(found, tile_free(game, lv, x, y), x, y, ex, ey);
   if (found.n === 0) return found.near;
-  const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), g.trip.seed), ret), g.cell)) % found.n;
+  const pick = dice_end(dice_int(dice_int(dice_int(dice_str(dice_start(), 'ret'), game.trip.seed), ret), game.cell)) % found.n;
   return ring[pick];
 }
 
@@ -94,15 +94,15 @@ function ring_note(found, free, x, y, ex, ey) {
 // He has come into the place of g.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile 3 to
 // 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or no free tile) is dropped, as the reference's "had no room in this
 // place". Returns how many were buried.
-export function dock_pods_place(g, lv, ex, ey) {
-  const d = g.dock;
-  const p = game_here(g).pod;
+export function dock_pods_place(game, lv, ex, ey) {
+  const d = game.dock;
+  const p = game_here(game).pod;
   let buried = 0;
   let i = 0;
   while (i < d.pend_n) {
-    if (d.pend_cell[i] !== g.cell) { i += 1; continue; }
-    let at = p.n < WORLD_POD_MAX ? slot_spot(g, lv, ex, ey) : -1;
-    if (at < 0 && p.n < WORLD_POD_MAX) at = ring_spot(g, lv, ex, ey, d.pend_ret[i]);
+    if (d.pend_cell[i] !== game.cell) { i += 1; continue; }
+    let at = p.n < WORLD_POD_MAX ? slot_spot(game, lv, ex, ey) : -1;
+    if (at < 0 && p.n < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, d.pend_ret[i]);
     if (at >= 0) {
       podw_put(p, at & 255, at >> 8, d.pend_ground[i], HOW_GROUND);
       podw_set_id(p, p.n - 1, d.pend_sp[i], IDK_RETURNED, d.pend_shed[i], d.pend_ret[i], 0, d.pend_gs[i]);

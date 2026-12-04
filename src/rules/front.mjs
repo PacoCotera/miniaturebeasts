@@ -36,8 +36,8 @@ export function front_new() {
 }
 
 // The thing on tile (x, y), whatever it is. `out.slot` is its place in the level's list (a bush or a slab) or in the pod list.
-export function front_at(g, lv, x, y, out) {
-  const pl = game_here(g);
+export function front_at(game, lv, x, y, out) {
+  const pl = game_here(game);
   out.kind = FRONT_NONE;
   out.slot = -1;
   out.x = x;
@@ -49,20 +49,20 @@ export function front_at(g, lv, x, y, out) {
   }
   let slot = level_feat_at(lv, x, y);
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
-  slot = slabs_at(g, lv, x, y);
+  slot = slabs_at(game, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB; out.slot = slot; return; }
   // a stone, a cup or a mark, the reference's set pieces: after the bushes and slabs of its feats, before a pod
   slot = level_piece_at(lv, x, y, 1);
   if (slot >= 0 && lv.feat_kind[slot] !== FEAT_CAVE) { out.kind = piece_front(lv.feat_kind[slot]); out.slot = slot; return; }
-  front_last(g, lv, x, y, out);
+  front_last(game, lv, x, y, out);
 }
 
 // The last of the occupants: a pod, what a slab left, a fruit of the ground, then a tuft.
-function front_last(g, lv, x, y, out) {
-  const pl = game_here(g);
-  let slot = pods_at(g, x, y);
+function front_last(game, lv, x, y, out) {
+  const pl = game_here(game);
+  let slot = pods_at(game, x, y);
   if (slot >= 0) { out.kind = FRONT_POD; out.slot = slot; return; }
-  slot = slabs_left_at(g, lv, x, y);
+  slot = slabs_left_at(game, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB_LEFT; out.slot = slot; return; }
   slot = fruit_at(pl.fruit, x, y);
   if (slot >= 0) { out.kind = FRONT_FRUIT; out.slot = slot; return; }
@@ -75,6 +75,6 @@ function piece_front(feat_kind) {
   return feat_kind === FEAT_STONE ? FRONT_STONE : feat_kind === FEAT_CUP ? FRONT_CUP : FRONT_MARK;
 }
 
-export function front_find(g, lv, out) {
-  front_at(g, lv, g.x + DIR_DX[g.facing], g.y + DIR_DY[g.facing], out);
+export function front_find(game, lv, out) {
+  front_at(game, lv, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], out);
 }

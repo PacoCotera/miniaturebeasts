@@ -33,29 +33,29 @@ export function day_level(spent) {
 // An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and
 // night say so, and on a fed day name her (rules/night.mjs).
 // on_map 1: a step of the map or a crossing (the reference's advance('map')), though `lv` is the place he left
-export function day_spend(g, lv, n, on_map = 0) {
-  const before = day_part(g.spent);
+export function day_spend(game, lv, n, on_map = 0) {
+  const before = day_part(game.spent);
   // the expedition's one action count (the reference's ex.actions++ in advance); the creatures' draws and the weather's read it
-  game_act(g);
-  game_light_spend(g, n);
+  game_act(game);
+  game_light_spend(game, n);
   // a stray rolled on the action before lands now, and no rain over him ends the pass's warning (:1748-1752)
-  strike_land_stray(g, lv, on_map);
-  weather_act(g, g.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
-  if (g.spent >= DAY_LIGHT) {
-    turn_pass(g, lv);
+  strike_land_stray(game, lv, on_map);
+  weather_act(game, game.trip.seed);   // the band and the bank move once an action, after the count and before the day turns
+  if (game.spent >= DAY_LIGHT) {
+    turn_pass(game, lv);
     return;
   }
-  const after = day_part(g.spent);
+  const after = day_part(game.spent);
   if (after === before) return;
-  game_emit(g, EV_PART, after, g.spent);
-  if (after === PART_DUSK) night_dusk(g, day_to_next(g.spent));
+  game_emit(game, EV_PART, after, game.spent);
+  if (after === PART_DUSK) night_dusk(game, day_to_next(game.spent));
   // a map action has no creatures' turn: the sleepers close at once; in a place the press closes them after it (day_night_close)
-  else if (after === PART_NIGHT && on_map) night_fall(g, lv, day_to_next(g.spent));
+  else if (after === PART_NIGHT && on_map) night_fall(game, lv, day_to_next(game.spent));
 }
 
 // The close of the sleepers on the action that crossed into night, after the place's creatures have turned (patchTick, then closeSleepers).
 // `part_before`: the part of the day before the action. Does nothing unless this action crossed into night without turning the day.
-export function day_night_close(g, lv, part_before) {
-  if (part_before === PART_NIGHT || g.spent >= DAY_LIGHT || day_part(g.spent) !== PART_NIGHT) return;
-  night_fall(g, lv, day_to_next(g.spent));
+export function day_night_close(game, lv, part_before) {
+  if (part_before === PART_NIGHT || game.spent >= DAY_LIGHT || day_part(game.spent) !== PART_NIGHT) return;
+  night_fall(game, lv, day_to_next(game.spent));
 }

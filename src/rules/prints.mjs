@@ -62,9 +62,9 @@ function same_site(a, b) {
 }
 
 // The haunt she keeps at part `part` of the day (the reference's hauntOf).
-function haunt_at(g, part) {
+function haunt_at(game, part) {
   const slot = haunts_slot(DOINGS, PRINT_RT[part]);
-  return game_here(g).cr_hs[WORK.i * SLOT_N + slot];
+  return game_here(game).cr_hs[WORK.i * SLOT_N + slot];
 }
 
 // The dew lies from the start of dusk to the end of the morning.
@@ -110,7 +110,7 @@ function print_mark(lv, sx, sy) {
 }
 
 // One print, when its haunt has a tile to stand on.
-function list_push(g, site, part, yday, gone, to, to_part) {
+function list_push(game, site, part, yday, gone, to, to_part) {
   const at = haunts_stand(WORK.sites, site, print_free, WORK.lv);
   if (at < 0 || L.n >= PRINT_MAX) return;
   const k = L.n;
@@ -138,50 +138,50 @@ function listed(site) {
 // A haunt she left at part `part`, the latest leave first (the reference's `add` in leftHaunts): not the haunt she keeps now, and one print
 // for each tile.
 // In the dew the print points to the haunt she went to, when the next part is in the dew too and that haunt lies elsewhere.
-function left_add(g, site, part, yday) {
+function left_add(game, site, part, yday) {
   if (site === NO_SITE || same_site(site, WORK.cur) || listed(site)) return;
   const next = (part + 1) % DAY_PART_N;
-  const to = WORK.dew_now && dew_lies(next) ? haunt_at(g, next) : NO_SITE;
+  const to = WORK.dew_now && dew_lies(next) ? haunt_at(game, next) : NO_SITE;
   const goes = to !== NO_SITE && !same_site(to, site);
-  list_push(g, site, part, yday, 0, goes ? to : NO_SITE, goes ? next : 0);
+  list_push(game, site, part, yday, 0, goes ? to : NO_SITE, goes ? next : 0);
 }
 
 // The prints of creature `i` (the reference's leftHaunts): the haunt she bolted from, the haunts she kept earlier today and has moved on
 // from, and
 // while the dew's morning lasts yesterday's afternoon, dusk and night (none on the first day: there is no yesterday).
-function creature_prints(g, i, part) {
-  const pl = game_here(g);
+function creature_prints(game, i, part) {
+  const pl = game_here(game);
   WORK.i = i;
   DOINGS.wary = pl.cr_wary[i];
   DOINGS.drive = pl.cr_drive[i];
   DOINGS.late = pl.cr_late[i];
-  WORK.cur = haunt_at(g, part);
+  WORK.cur = haunt_at(game, part);
   WORK.dew_now = dew_lies(part);
-  if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(g, WORK.cur, part, 0, 1, NO_SITE, 0);
+  if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(game, WORK.cur, part, 0, 1, NO_SITE, 0);
   for (let p = part - 1; p >= 0; p--) {
-    if (!same_site(haunt_at(g, p), haunt_at(g, p + 1))) left_add(g, haunt_at(g, p), p, 0);
+    if (!same_site(haunt_at(game, p), haunt_at(game, p + 1))) left_add(game, haunt_at(game, p), p, 0);
   }
-  if (part > PART_MORNING || g.exp_n === 1) return;
+  if (part > PART_MORNING || game.exp_n === 1) return;
   for (let p = DAY_PART_N - 1; p >= PART_AFTERNOON; p--) {
-    if (!same_site(haunt_at(g, p), haunt_at(g, (p + 1) % DAY_PART_N))) left_add(g, haunt_at(g, p), p, 1);
+    if (!same_site(haunt_at(game, p), haunt_at(game, (p + 1) % DAY_PART_N))) left_add(game, haunt_at(game, p), p, 1);
   }
 }
 
 // Does she keep any haunt (a creature of a kind with no routine keeps none)?
-function keeps_haunts(g, i) {
-  for (let s = 0; s < SLOT_N; s++) if (game_here(g).cr_hs[i * SLOT_N + s] !== NO_SITE) return 1;
+function keeps_haunts(game, i) {
+  for (let s = 0; s < SLOT_N; s++) if (game_here(game).cr_hs[i * SLOT_N + s] !== NO_SITE) return 1;
   return 0;
 }
 
 // The prints lying in the place now, into the list (the reference's printsHere). None in a cave.
-function prints_fill(g, lv) {
+function prints_fill(game, lv) {
   L.n = 0;
   if (!lv.cw || lv.ground === GROUND_CAVE) return;
   WORK.lv = lv;
   WORK.sites = lv.cw.sites;
-  const part = day_part(g.spent);
-  for (let i = 0; i < game_here(g).cr_n; i++) {
-    if (keeps_haunts(g, i)) creature_prints(g, i, part);
+  const part = day_part(game.spent);
+  for (let i = 0; i < game_here(game).cr_n; i++) {
+    if (keeps_haunts(game, i)) creature_prints(game, i, part);
   }
 }
 
@@ -193,26 +193,26 @@ function print_y(k) {
   return L.mx[k] >= 0 ? L.my[k] : L.sy[k];
 }
 
-function was_read(g, k) {
-  return night_read_has(g.night, game_here(g).cr_id[L.cr[k]], WORK.sites.x[L.site[k]], WORK.sites.y[L.site[k]]);
+function was_read(game, k) {
+  return night_read_has(game.night, game_here(game).cr_id[L.cr[k]], WORK.sites.x[L.site[k]], WORK.sites.y[L.site[k]]);
 }
 
 // The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding or more than
 // PRINT_STAY from it.
-function print_to_read(g) {
-  const pl = game_here(g);
+function print_to_read(game) {
+  const pl = game_here(game);
   for (let k = 0; k < L.n; k++) {
     const i = L.cr[k];
-    if (was_read(g, k) || cheb(g.x, g.y, print_x(k), print_y(k)) > PRINT_NEAR) continue;
+    if (was_read(game, k) || cheb(game.x, game.y, print_x(k), print_y(k)) > PRINT_NEAR) continue;
     if (pl.cr_gone[i] !== 0 || pl.cr_hide[i] !== 0 || cheb(pl.cr_x[i], pl.cr_y[i], L.sx[k], L.sy[k]) > PRINT_STAY) return k;
   }
   return -1;
 }
 
 // A print drawn on a tile within a tile of the explorer (the reference's printsReadNear: read already, or not).
-function print_near(g) {
+function print_near(game) {
   for (let k = 0; k < L.n; k++) {
-    if (L.mx[k] >= 0 && cheb(g.x, g.y, L.mx[k], L.my[k]) <= PRINT_NEAR) return k;
+    if (L.mx[k] >= 0 && cheb(game.x, game.y, L.mx[k], L.my[k]) <= PRINT_NEAR) return k;
   }
   return -1;
 }
@@ -239,17 +239,17 @@ export function prints_read_beside(game, lv) {
 // What the check button does about prints with nothing in front of the explorer, hands free of fruit: PRINTS_NEW when one waits to be read,
 // PRINTS_AGAIN
 // when a read one lies beside him and no named Loika is near. Remembers which for prints_confirm.
-export function prints_check(g, lv) {
+export function prints_check(game, lv) {
   PICK.k = -1;
   PICK.kind = PRINTS_NONE;
-  if (g.carry !== 0) return PRINTS_NONE;
-  prints_fill(g, lv);
-  PICK.k = print_to_read(g);
+  if (game.carry !== 0) return PRINTS_NONE;
+  prints_fill(game, lv);
+  PICK.k = print_to_read(game);
   if (PICK.k >= 0) {
     PICK.kind = PRINTS_NEW;
     return PRINTS_NEW;
   }
-  PICK.k = prints_loika_near(g) < 0 ? print_near(g) : -1;
+  PICK.k = prints_loika_near(game) < 0 ? print_near(game) : -1;
   PICK.kind = PICK.k >= 0 ? PRINTS_AGAIN : PRINTS_NONE;
   return PICK.kind;
 }
@@ -277,13 +277,13 @@ function say_of(k, sites) {
 // What reading writes of her page: that haunt (its tile and kind, her bed when it is her bed) at that part of day, only once she is named:
 // prints read
 // before she is met are not hers.
-function page_put(g, k, sites) {
-  const pl = game_here(g);
+function page_put(game, k, sites) {
+  const pl = game_here(game);
   const id = pl.cr_id[L.cr[k]];
-  if (night_is_named(g.night, id) === 0) return;
+  if (night_is_named(game.night, id) === 0) return;
   const site = L.site[k];
   const bed = pl.cr_hs[L.cr[k] * SLOT_N + SLOT_BED];
-  her_keep_put(g.her, id, L.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);
+  her_keep_put(game.her, id, L.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:
@@ -291,23 +291,23 @@ function page_put(g, k, sites) {
 // land, for the row's words), what her sleep card learns in the dew, and says the line with "her page has it"; it returns 1, for the one
 // light it costs.
 // A print read already only says its line again; it returns 0.
-export function prints_confirm(g, land) {
+export function prints_confirm(game, land) {
   const k = PICK.k;
   const sites = WORK.sites;
-  const id = game_here(g).cr_id[L.cr[k]];
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
+  const id = game_here(game).cr_id[L.cr[k]];
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
   if (PICK.kind === PRINTS_AGAIN) {
-    game_set_msg(g, MSG_PRINTS_AGAIN, id, say_of(k, sites));
+    game_set_msg(game, MSG_PRINTS_AGAIN, id, say_of(k, sites));
     return 0;
   }
-  night_read_add(g.night, id, sites.x[L.site[k]], sites.y[L.site[k]]);
-  page_put(g, k, sites);
-  book_add(g.book, BOOK_PRINTS, g.exp_n, g.days + 1, day_part(g.spent), land, book_from(g.start_cell, g.cell), id);
-  book_when_put(g.book, L.part[k] + 1 + (L.yday[k] ? DAY_PART_N : 0));
+  night_read_add(game.night, id, sites.x[L.site[k]], sites.y[L.site[k]]);
+  page_put(game, k, sites);
+  book_add(game.book, BOOK_PRINTS, game.exp_n, game.days + 1, day_part(game.spent), land, book_from(game.start_cell, game.cell), id);
+  book_when_put(game.book, L.part[k] + 1 + (L.yday[k] ? DAY_PART_N : 0));
   if (L.to[k] !== NO_SITE && (L.part[k] === PART_DUSK || L.part[k] === PART_NIGHT) && L.gone[k] === 0)
-    night_rec_set(g.night, id, HAB_SLEEP, GOT_PLACE);
-  game_set_msg(g, MSG_PRINTS, id, say_of(k, sites));
+    night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);
+  game_set_msg(game, MSG_PRINTS, id, say_of(k, sites));
   return 1;
 }

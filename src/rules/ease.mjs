@@ -44,8 +44,8 @@ function env_marks(cw) {
 }
 
 // `rt_part`: the part of day the clock is in (the wind is steady through a part). A cave has no props, wind, rain or fog.
-export function ease_env_fill(g, lv, rt_part) {
-  if (game_here(g).cr_n === 0) return;   // nobody to hear
+export function ease_env_fill(game, lv, rt_part) {
+  if (game_here(game).cr_n === 0) return;   // nobody to hear
   const out = lv.ground === GROUND_CAVE ? 0 : 1;
   ENV.w = lv.grid.w;
   ENV.h = lv.grid.h;
@@ -54,10 +54,10 @@ export function ease_env_fill(g, lv, rt_part) {
   ENV.wind = -1;
   if (lv.cw && out === 1) {
     env_marks(lv.cw);
-    ENV.wind = wind_at(lv.cw.seed, g.cell, rt_part);
+    ENV.wind = wind_at(lv.cw.seed, game.cell, rt_part);
   }
-  ENV.rain = out === 1 && weather_rain(g.weather, g.cell % MAP_W) ? 1 : 0;
-  ENV.fog = out === 1 && weather_in_bank(g.weather, g.acts, g.cell) !== 0 ? 1 : 0;
+  ENV.rain = out === 1 && weather_rain(game.weather, game.cell % MAP_W) ? 1 : 0;
+  ENV.fog = out === 1 && weather_in_bank(game.weather, game.acts, game.cell) !== 0 ? 1 : 0;
 }
 
 // 1 when the place is under a fog bank, as ease_env_fill left it this action (the creatures that notice by their kind's range read it too).
@@ -135,8 +135,8 @@ export function ease_stay_at(cx, cy, x, y, wary) {
 }
 
 // The light she still lets him stay (within 2 tiles only), or -1 when the count does not run (she is gone, or he is further off).
-export function ease_stay_left(g, i, px, py) {
-  const pl = game_here(g);
+export function ease_stay_left(game, i, px, py) {
+  const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE || cheb(px, py, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) return -1;
   return Math.max(0, ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i])) - pl.cr_crowd[i]);
 }
@@ -148,15 +148,15 @@ const NEXT = { e: 0, q: 0, ev: 0 };
 // lower watching to ears up; a first heard step is watching, a second is a
 // bolt. `asleep` (curled at her bed, grazing): the first heard step only stirs her (ears up); after that she is heard as awake. Returns
 // what happened (EV_*).
-export function ease_tick(g, i, heard, asleep) {
-  const pl = game_here(g);
+export function ease_tick(game, i, heard, asleep) {
+  const pl = game_here(game);
   NEXT.e = pl.cr_ease[i];
   NEXT.q = pl.cr_quiet[i];
   NEXT.ev = EASE_EV_NONE;
   if (NEXT.e >= EASE_GONE) return EASE_EV_NONE;
   if (heard === 1) next_heard(asleep);
   else next_quiet();
-  game_cr_ease_set(g, i, NEXT.e, NEXT.q);
+  game_cr_ease_set(game, i, NEXT.e, NEXT.q);
   return NEXT.ev;
 }
 
@@ -185,86 +185,86 @@ function next_quiet() {
 
 // The stay: each light he ends within 2 tiles adds one; beyond 2 tiles it is reset; past the stay it is a heard step. Returns 1 when the
 // stay runs out.
-function stay_tick(g, i, px, py) {
-  const pl = game_here(g);
+function stay_tick(game, i, px, py) {
+  const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE) return 0;
   if (cheb(px, py, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) {
-    game_cr_crowd_set(g, i, 0);
+    game_cr_crowd_set(game, i, 0);
     return 0;
   }
   const n = Math.min(255, pl.cr_crowd[i] + 1);
   if (n > ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i]))) {
-    game_cr_crowd_set(g, i, 0);
+    game_cr_crowd_set(game, i, 0);
     return 1;
   }
-  game_cr_crowd_set(g, i, n);
+  game_cr_crowd_set(game, i, n);
   return 0;
 }
 
 // The part of day her ease is read at: the clock's, or the night that ends when the action's light ended the day.
-export function ease_part(g, turned) {
-  return turned === 1 ? PART_NIGHT : day_part(g.spent);
+export function ease_part(game, turned) {
+  return turned === 1 ? PART_NIGHT : day_part(game.spent);
 }
 
 // The step she hears or not, by the gait it was made at: HEARD, HEARD_NOT, or HEARD_NO_STAY (not heard, and no stay counted either). `x` is
 // what his action was (moved, gait, the tile he stepped from).
 // The reference's exceptions: holding fruit, his creeping steps toward her are not heard; a fed Loika is not woken by his creeping steps,
 // near or far; she eating hears no step.
-function step_heard(g, pl, i, x, fed) {
+function step_heard(game, pl, i, x, fed) {
   if (x.moved === 0) return HEARD_NOT;
   const creep = x.gait === GAIT_CREEP;
-  const near = cheb(g.x, g.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);
-  if (creep && g.carry === 1 && near) return HEARD_NO_STAY;
+  const near = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);
+  if (creep && game.carry === 1 && near) return HEARD_NO_STAY;
   if (pl.cr_st[i] === ST_EAT || (creep && fed === 1)) return HEARD_NOT;
-  return ease_heard(pl.cr_x[i], pl.cr_y[i], g.x, g.y, creep ? GAIT_CREEP : GAIT_WALK, ease_wary_row(pl.cr_wary[i]));
+  return ease_heard(pl.cr_x[i], pl.cr_y[i], game.x, game.y, creep ? GAIT_CREEP : GAIT_WALK, ease_wary_row(pl.cr_wary[i]));
 }
 
 // Is this light heard: his step, else the stay running out (a fed Loika, and holding fruit toward her, run no stay). A heard step from
 // beyond 2 tiles ends her stay count.
-function hears(g, pl, i, h, fed) {
+function hears(game, pl, i, h, fed) {
   if (h === HEARD) {
-    if (cheb(g.x, g.y, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) game_cr_crowd_set(g, i, 0);
+    if (cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) game_cr_crowd_set(game, i, 0);
     return 1;
   }
-  return h === HEARD_NOT && fed === 0 ? stay_tick(g, i, g.x, g.y) : 0;
+  return h === HEARD_NOT && fed === 0 ? stay_tick(game, i, game.x, game.y) : 0;
 }
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.
-function bolt_key(g, turned) {
-  return gone_key(ease_part(g, turned), g.days);
+function bolt_key(game, turned) {
+  return gone_key(ease_part(game, turned), game.days);
 }
 
 // One action for a named Loika (the reference's easeLoika): her ease from his step and his stay. `asleep` is 1 for a sleeper at her bed
 // (rules/habit.mjs habit_asleep). Returns the event (EASE_EV_*).
-export function ease_step(g, i, x, asleep, fed) {
-  const pl = game_here(g);
+export function ease_step(game, i, x, asleep, fed) {
+  const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE) return EASE_EV_NONE;
-  const heard = hears(g, pl, i, step_heard(g, pl, i, x, fed), fed);
-  const ev = ease_tick(g, i, heard, asleep);
-  if (ev === EASE_EV_GONE) game_cr_bolt(g, i, bolt_key(g, x.turned));
+  const heard = hears(game, pl, i, step_heard(game, pl, i, x, fed), fed);
+  const ev = ease_tick(game, i, heard, asleep);
+  if (ev === EASE_EV_GONE) game_cr_bolt(game, i, bolt_key(game, x.turned));
   return ev;
 }
 
 // A bolt keeps to the next part of day (a day's) or the next night (a night's), or until he has stayed more than GONE_SAFE tiles off for
 // GONE_REST actions (a day's): then she is at ease again at her routine
 // (the reference's hauntStep :2320-2326, backToRoutine). Called once an action for each Loika after her ease and habit.
-export function ease_gone_step(g, i, part) {
-  const pl = game_here(g);
+export function ease_gone_step(game, i, part) {
+  const pl = game_here(game);
   if (pl.cr_gone[i] === 0) return;
   const key = pl.cr_gone_key[i];
   if (key === GONE_NONE) {   // a bolt with no part of day ends at once (the reference's hauntStep, index.html:2323 `c.gone.part == null`)
-    game_cr_back(g, i);
+    game_cr_back(game, i);
     return;
   }
   if (key >= GONE_NIGHT_AT) {
-    if (key - GONE_NIGHT_AT !== Math.min(g.days, GONE_NIGHT_MAX)) game_cr_back(g, i);
+    if (key - GONE_NIGHT_AT !== Math.min(game.days, GONE_NIGHT_MAX)) game_cr_back(game, i);
     return;
   }
   if (key !== part) {
-    game_cr_back(g, i);
+    game_cr_back(game, i);
     return;
   }
-  const rest = cheb(g.x, g.y, pl.cr_x[i], pl.cr_y[i]) > GONE_SAFE ? pl.cr_gone_rest[i] + 1 : 0;
-  if (rest >= GONE_REST) game_cr_back(g, i);
-  else game_cr_bolt_rest(g, i, rest);
+  const rest = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > GONE_SAFE ? pl.cr_gone_rest[i] + 1 : 0;
+  if (rest >= GONE_REST) game_cr_back(game, i);
+  else game_cr_bolt_rest(game, i, rest);
 }

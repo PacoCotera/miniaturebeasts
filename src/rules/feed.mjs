@@ -22,41 +22,41 @@ import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
-export function feed_name_sight(g, realm) {
-  const pl = game_here(g);
+export function feed_name_sight(game, realm) {
+  const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (!sight_has(g, pl.cr_x[i], pl.cr_y[i])) continue;
-    trip_met_add(g.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
+    if (!sight_has(game, pl.cr_x[i], pl.cr_y[i])) continue;
+    trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
     if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) continue;   // one that keeps no routine is not named or noted here (the next species jobs)
-    if (pl.cr_hide[i] === 0) her_seen_put(g.her, pl.cr_id[i], g.cell, g.days);   // :3385; a hiding one is not seen
+    if (pl.cr_hide[i] === 0) her_seen_put(game.her, pl.cr_id[i], game.cell, game.days);   // :3385; a hiding one is not seen
     // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
-    if (!g.night.named[pl.cr_id[i]] && night_met_add(g.night, pl.cr_id[i], names_free(realm, g.night, pl.cr_id[i], g.night.met_n))) {
-      game_count_page(g); book_met(g, realm, pl.cr_id[i]); her_met(g, realm, pl.cr_id[i]);
+    if (!game.night.named[pl.cr_id[i]] && night_met_add(game.night, pl.cr_id[i], names_free(realm, game.night, pl.cr_id[i], game.night.met_n))) {
+      game_count_page(game); book_met(game, realm, pl.cr_id[i]); her_met(game, realm, pl.cr_id[i]);
     }
   }
 }
 
 // The check button facing a creature of a known kind with nothing in the hand: a line that says to bring fruit, no light spent.
-export function feed_bring(g, i) {
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_msg(g, MSG_BRING_FRUIT, game_here(g).cr_sp[i], 0);
+export function feed_bring(game, i) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_msg(game, MSG_BRING_FRUIT, game_here(game).cr_sp[i], 0);
 }
 
 // The offer: the fruit goes from his hand to hers; she stands eating and is fed for the day. Returns 1 (the act spends its light: the
 // caller pays it).
-export function feed_offer(g, i) {
-  const id = game_here(g).cr_id[i];
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_carry(g, 0);
-  night_eat_set(g.night, id, EAT_ACTIONS);
-  night_fed_add(g.night, id);
-  game_count_moment(g);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
-  once_spend(g.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
-  game_emit(g, EV_FED, id, 0);
-  game_note_add(g, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
+export function feed_offer(game, i) {
+  const id = game_here(game).cr_id[i];
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_carry(game, 0);
+  night_eat_set(game.night, id, EAT_ACTIONS);
+  night_fed_add(game.night, id);
+  game_count_moment(game);   // a hand-fed Loika is a moment of the walk, which the end's yield line counts
+  once_spend(game.once, ONCE_TEACH_EATS);   // the fruit teaching line is said no more (awardMoment :3117)
+  game_emit(game, EV_FED, id, 0);
+  game_note_add(game, MSG_FED, id, 0, NOTE_PRI_DAY, 0);
   return 1;
 }

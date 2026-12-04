@@ -14,18 +14,18 @@ const PEEK_DY = [-1, 1, 0, 0, -1, -1, 1, 1];
 
 // The tiles of the neighbour `cell` (placed dx, dy cells from the explorer's) that the round of radius r reaches; each is lifted. Returns
 // how many tiles are within the round.
-function lift_neighbour(g, grid, cell, dx, dy, r) {
+function lift_neighbour(game, grid, cell, dx, dy, r) {
   const limit = r * r + r;
   const ox = dx * grid.w;
   const oy = dy * grid.h;
   let within = 0;
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
-      const ddx = x + ox - g.x;
-      const ddy = y + oy - g.y;
+      const ddx = x + ox - game.x;
+      const ddy = y + oy - game.y;
       if (ddx * ddx + ddy * ddy > limit) continue;
       within += 1;
-      game_cell_lift(g, cell, x, y);
+      game_cell_lift(game, cell, x, y);
     }
   }
   return within;
@@ -33,26 +33,26 @@ function lift_neighbour(g, grid, cell, dx, dy, r) {
 
 // w: the world; r: the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks it, as
 // the reference's fxMsg does).
-export function call_next_door(g, w, r) {
-  const realm = w.realm;
-  const grid = w.lv[g.slot].grid;
-  const cx = g.cell % MAP_W;
-  const cy = (g.cell / MAP_W) | 0;
+export function call_next_door(game, world, r) {
+  const realm = world.realm;
+  const grid = world.lv[game.slot].grid;
+  const cx = game.cell % MAP_W;
+  const cy = (game.cell / MAP_W) | 0;
   let reached = 0;
   for (let k = 0; k < 8; k++) {
     const nx = cx + PEEK_DX[k];
     const ny = cy + PEEK_DY[k];
     if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
     const cell = ny * MAP_W + nx;
-    const at_x = PEEK_DX[k] < 0 ? g.x === 0 : PEEK_DX[k] > 0 ? g.x === grid.w - 1 : 1;
-    const at_y = PEEK_DY[k] < 0 ? g.y === 0 : PEEK_DY[k] > 0 ? g.y === grid.h - 1 : 1;
-    if (!(at_x && at_y) && !game_is_named(g, cell)) continue;
-    if (lift_neighbour(g, grid, cell, PEEK_DX[k], PEEK_DY[k], r) === 0) continue;
+    const at_x = PEEK_DX[k] < 0 ? game.x === 0 : PEEK_DX[k] > 0 ? game.x === grid.w - 1 : 1;
+    const at_y = PEEK_DY[k] < 0 ? game.y === 0 : PEEK_DY[k] > 0 ? game.y === grid.h - 1 : 1;
+    if (!(at_x && at_y) && !game_is_named(game, cell)) continue;
+    if (lift_neighbour(game, grid, cell, PEEK_DX[k], PEEK_DY[k], r) === 0) continue;
     // the wave goes on past the edge: a hidden pod of the neighbour in its round is found too (the reference's nextDoorFinds)
-    pods_call_find(game_place(g, cell), g.x - PEEK_DX[k] * grid.w, g.y - PEEK_DY[k] * grid.h, r);
-    game_map_reveal(g, cell);
+    pods_call_find(game_place(game, cell), game.x - PEEK_DX[k] * grid.w, game.y - PEEK_DY[k] * grid.h, r);
+    game_map_reveal(game, cell);
     if (!realm.water[cell] || realm.pass[cell]) reached = 1;
   }
-  if (reached && notes_loudest(g) <= NOTE_PRI_PLAIN) game_set_msg(g, MSG_NEXT_DOOR, 0, 0);
+  if (reached && notes_loudest(game) <= NOTE_PRI_PLAIN) game_set_msg(game, MSG_NEXT_DOOR, 0, 0);
   return reached;
 }

@@ -39,13 +39,13 @@ const TARGET_BEAT = 6;
 const target = { kind: TARGET_NONE, x: 0, y: 0, way: 0 };
 
 // The nearest pod in view (Manhattan distance; the first of the nearest in the place's list wins a tie).
-function target_pod(g, lv) {
-  const pl = game_here(g);
+function target_pod(game, lv) {
+  const pl = game_here(game);
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (pl.pod.hid[i] !== 0 || !seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) continue;
-    const d = Math.abs(pl.pod.x[i] - g.x) + Math.abs(pl.pod.y[i] - g.y);
+    if (pl.pod.hid[i] !== 0 || !seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) continue;
+    const d = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
   if (best < 0) return 0;
@@ -59,17 +59,17 @@ const beat_tile = { x: 0, y: 0 };
 
 // With no pod in view and none carried: on the first walk the way toward the nearest hidden pod ("Turn <way>", a way and no tile), after it
 // the nearest hidden pod of this place when the place's sign is the beat ("Face the beat"): rules/idle-beat.mjs.
-function target_beat(g, w) {
-  if (first_walk(g) === 1) {
-    const way = beat_way(g, w);
+function target_beat(game, world) {
+  if (first_walk(game) === 1) {
+    const way = beat_way(game, world);
     if (way === 0) return 0;
     target.kind = TARGET_LEAD;
     target.way = way;
-    target.x = g.x + 60 * idle_way_vx(way);
-    target.y = g.y + 60 * idle_way_vy(way);
+    target.x = game.x + 60 * idle_way_vx(way);
+    target.y = game.y + 60 * idle_way_vy(way);
     return 1;
   }
-  if (!beat_here(g, beat_tile)) return 0;
+  if (!beat_here(game, beat_tile)) return 0;
   target.kind = TARGET_BEAT;
   target.x = beat_tile.x;
   target.y = beat_tile.y;
@@ -81,9 +81,9 @@ const near_mark = { x: 0, y: 0, d: 0 };
 
 // The nearest strike mark or stone to face (the reference's nextThing: a mark nearer than the stone, or as near, wins): the modules answer
 // where they are (rules/marks.mjs, rules/stones.mjs).
-function target_stone_mark(g, lv) {
-  const mark = marks_near(g, lv, near_mark);
-  const stone = stones_near(g, lv, near_stone);
+function target_stone_mark(game, lv) {
+  const mark = marks_near(game, lv, near_mark);
+  const stone = stones_near(game, lv, near_stone);
   if (mark === 0 && stone === 0) return 0;
   const is_mark = mark !== 0 && (stone === 0 || near_mark.d <= near_stone.d);
   target.kind = is_mark ? TARGET_MARK : TARGET_STONE;
@@ -94,26 +94,26 @@ function target_stone_mark(g, lv) {
 
 // The next thing to face, in the reference's order of nextThing: a pod in view while the Case holds none, then a strike mark or a stone,
 // then the lead, then the start.
-function target_next(g, w, lv) {
+function target_next(game, world, lv) {
   target.kind = TARGET_NONE;
   target.way = 0;
-  if (g.hold.pod_n === 0 && (target_pod(g, lv) || target_beat(g, w))) return;
-  if (target_stone_mark(g, lv)) return;
-  const lead = idle_lead(g, w, lv);
+  if (game.hold.pod_n === 0 && (target_pod(game, lv) || target_beat(game, world))) return;
+  if (target_stone_mark(game, lv)) return;
+  const lead = idle_lead(game, world, lv);
   if (lead !== 0) {
     target.kind = TARGET_LEAD;
     target.way = lead;
-    target.x = g.x + 60 * idle_way_vx(lead);   // a lead has no tile: a long way off in its direction
-    target.y = g.y + 60 * idle_way_vy(lead);
+    target.x = game.x + 60 * idle_way_vx(lead);   // a lead has no tile: a long way off in its direction
+    target.y = game.y + 60 * idle_way_vy(lead);
     return;
   }
-  if (g.start_cell >= 0 && g.cell !== g.start_cell) {   // away from the start: the flag is the way back (the reference's nearestSend)
-    const dx = (g.start_cell % MAP_W) - (g.cell % MAP_W);
-    const dy = ((g.start_cell / MAP_W) | 0) - ((g.cell / MAP_W) | 0);
+  if (game.start_cell >= 0 && game.cell !== game.start_cell) {   // away from the start: the flag is the way back (the reference's nearestSend)
+    const dx = (game.start_cell % MAP_W) - (game.cell % MAP_W);
+    const dy = ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0);
     target.kind = TARGET_FLAG;
     target.way = idle_way_of(dx, dy);
-    target.x = g.x + dx;
-    target.y = g.y + dy;
+    target.x = game.x + dx;
+    target.y = game.y + dy;
   }
 }
 
@@ -122,9 +122,9 @@ function target_next(g, w, lv) {
 // place's edge there is no tile: where the place next door has that tile lifted the word is the idle one (the reference's occupant says
 // "out"); under the veil it is the reference's "Veiled · Call to see", or nothing where the step crosses, which is the bottom line's to say
 // (not built here: the check button says nothing there, as before).
-function front_plain(g, lv, x, y) {
+function front_plain(game, lv, x, y) {
   const grid = lv.grid;
-  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(g, lv, x, y);
+  if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(game, lv, x, y);
   if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (marks: 0 leaves a strike mark out, see above)
   const t = grid.tiles[y * grid.w + x];
   return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
@@ -143,7 +143,7 @@ function soft_check(lv, fx, fy) {
 // Fruit in the hand and nothing of its own in front (the reference's patchAction, last block): open ground is "Put down the fruit";
 // something that blocks and is no stone, tree or set piece the rewrite does not hold is the dimmed "Press on a stone or tree". A stone or a
 // tree trunk (the reference's "Press fruit on the stone / tree") and deep water stay CHECK_NONE: those words are other steps'.
-function fruit_check(g, lv, fx, fy) {
+function fruit_check(game, lv, fx, fy) {
   const grid = lv.grid;
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
   const i = fy * grid.w + fx;
@@ -152,7 +152,7 @@ function fruit_check(g, lv, fx, fy) {
   if (press !== CHECK_NONE) return press;
   if (!level_walks(lv, i)) return fruit_blocked(lv, i);
   // a place holds so many fruit on its ground (data/hold.mjs)
-  if (front_plain(g, lv, fx, fy)) return game_here(g).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;
+  if (front_plain(game, lv, fx, fy)) return game_here(game).fruit.n < FRUIT_PLACE_MAX ? CHECK_PUT_DOWN : CHECK_NONE;
   return CHECK_NONE;
 }
 
@@ -174,13 +174,13 @@ export function idle_bare_check(lv, fx, fy) {
 // What the check button is on the tile (fx, fy) in front when nothing stands there to act on (or a bush with no fruit, or a blocked tile
 // with no words of its own): a CHECK_ code, CHECK_NONE where the reference's word is another step's. With fruit in the hand it is the
 // fruit's ("Put down the fruit"), which is not built.
-export function idle_check(g, w, lv, fx, fy) {
+export function idle_check(game, world, lv, fx, fy) {
   const soft = soft_check(lv, fx, fy);
   if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
-  if (g.carry) return fruit_check(g, lv, fx, fy);
-  if (!front_plain(g, lv, fx, fy)) return CHECK_NONE;
-  target_next(g, w, lv);
-  if (target.kind !== TARGET_NONE && idle_face_of(g.x, g.y, target.x, target.y) !== g.facing) {
+  if (game.carry) return fruit_check(game, lv, fx, fy);
+  if (!front_plain(game, lv, fx, fy)) return CHECK_NONE;
+  target_next(game, world, lv);
+  if (target.kind !== TARGET_NONE && idle_face_of(game.x, game.y, target.x, target.y) !== game.facing) {
     return target_check();
   }
   return CHECK_STILL;
@@ -201,48 +201,48 @@ export function idle_way(check) {
 }
 
 // Keep still: one wait (rules/wait.mjs).
-function idle_still(g, lv, places) {
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  wait_light(g, lv, places);
+function idle_still(game, lv, places) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  wait_light(game, lv, places);
 }
 
 // Turning to face a thing: only his facing changes; no light is spent, and the box is cleared as after any act.
-function idle_face(g) {
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_facing(g, idle_face_of(g.x, g.y, target.x, target.y));
+function idle_face(game) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_facing(game, idle_face_of(game.x, game.y, target.x, target.y));
 }
 
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.
-export function idle_confirm(g, lv, action, places = null) {
-  if (action === CHECK_STILL) idle_still(g, lv, places);
+export function idle_confirm(game, lv, action, places = null) {
+  if (action === CHECK_STILL) idle_still(game, lv, places);
   else if (
     action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
       action === CHECK_TURN || action === CHECK_WAY_BACK
   )
-    idle_face(g);
-  else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(g, lv);
-  else if (action === CHECK_PRESS_DIM) idle_press_bump(g);
+    idle_face(game);
+  else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(game, lv);
+  else if (action === CHECK_PRESS_DIM) idle_press_bump(game);
   else return 0;
   return 1;
 }
 
 // The dimmed press: the line says what the fruit wants, nothing is spent and the fruit stays in the hand.
-function idle_press_bump(g) {
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_msg(g, MSG_PRESS_BUMP, 0, 0);
+function idle_press_bump(game) {
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_msg(game, MSG_PRESS_BUMP, 0, 0);
 }
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
-function idle_soft_say(g, lv) {
-  const t = level_kind(lv, (g.y + DIR_DY[g.facing]) * lv.grid.w + g.x + DIR_DX[g.facing]);
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_msg(g, t === T_WADE ? MSG_BLOCK_WADE : t === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
+function idle_soft_say(game, lv) {
+  const t = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.w + game.x + DIR_DX[game.facing]);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_msg(game, t === T_WADE ? MSG_BLOCK_WADE : t === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
 }

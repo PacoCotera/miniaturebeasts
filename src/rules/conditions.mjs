@@ -14,17 +14,17 @@ export function conditions_new() {
 }
 
 // part: the part of the day (status.part); seed: the game's seed.
-export function conditions_fill(out, g, seed, part) {
+export function conditions_fill(out, game, seed, part) {
   out.lvl = 0;
   out.dir = 0;
   out.fog = 0;
   out.fdir = -1;
   out.wind = WIND_NONE;
-  if (g.phase !== PHASE_MAP && g.phase !== PHASE_PLACE) return;
-  const w = g.weather;
-  out.lvl = weather_level(w, g.cell % MAP_W);
+  if (game.phase !== PHASE_MAP && game.phase !== PHASE_PLACE) return;
+  const w = game.weather;
+  out.lvl = weather_level(w, game.cell % MAP_W);
   out.dir = w.band_on !== 0 ? w.band_dir : 0;
-  out.fog = weather_bank_near(w, g.acts, g.cell);
+  out.fog = weather_bank_near(w, game.acts, game.cell);
   out.fdir = out.fog !== 0 && w.d[WD_BANK_DX] > 0 ? 1 : -1;
-  if (g.phase === PHASE_PLACE) out.wind = wind_at(seed, g.cell, part);
+  if (game.phase === PHASE_PLACE) out.wind = wind_at(seed, game.cell, part);
 }

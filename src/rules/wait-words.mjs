@@ -26,17 +26,17 @@ const after = new Int8Array(S_N);
 const parts = new Uint8Array(PARTS_MAX);
 let parts_n = 0;
 
-function snap_fill(g, s) {
-  const w = g.weather;
+function snap_fill(game, s) {
+  const w = game.weather;
   s[S_BAND] = w.band_on;
   s[S_DIR] = w.band_dir;
-  s[S_LEVEL] = weather_level(w, g.cell % MAP_W);
-  s[S_FOG] = weather_in_bank(w, g.acts, g.cell);
+  s[S_LEVEL] = weather_level(w, game.cell % MAP_W);
+  s[S_FOG] = weather_in_bank(w, game.acts, game.cell);
 }
 
 // Read the weather before the action.
-export function wait_words_before(g) {
-  snap_fill(g, before);
+export function wait_words_before(game) {
+  snap_fill(game, before);
 }
 
 function part_way(code, dir) {
@@ -69,8 +69,8 @@ function wait_words_add(part) {
 }
 
 // Read the weather after the action and make the parts of what changed; returns how many.
-export function wait_words_diff(g) {
-  snap_fill(g, after);
+export function wait_words_diff(game) {
+  snap_fill(game, after);
   parts_n = 0;
   wait_words_add(storm_part());
   wait_words_add(fog_part());

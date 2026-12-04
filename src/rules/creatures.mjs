@@ -48,19 +48,19 @@ export function creatures_rt_part(spent, late_dusk) {
   return RT_NIGHT;
 }
 
-function doings_of(g, i, d) {
-  const pl = game_here(g);
+function doings_of(game, i, d) {
+  const pl = game_here(game);
   d.wary = pl.cr_wary[i];
   d.drive = pl.cr_drive[i];
   d.late = pl.cr_late[i];
 }
 
 // The tile her routine has her at in the routine part rt: the stand tile of the haunt she keeps then, or -1.
-function routine_spot(g, lv, cw, i, rt) {
-  doings_of(g, i, DOINGS);
+function routine_spot(game, lv, cw, i, rt) {
+  doings_of(game, i, DOINGS);
   const slot = haunts_slot(DOINGS, rt);
-  const site = game_here(g).cr_hs[i * SLOT_N + slot];
-  FREE_CTX.g = g;
+  const site = game_here(game).cr_hs[i * SLOT_N + slot];
+  FREE_CTX.g = game;
   FREE_CTX.lv = lv;
   FREE_CTX.self = i;
   return haunts_stand(cw.sites, site, stand_haunt_free, FREE_CTX);
@@ -82,8 +82,8 @@ function field_for(cw, lv, tx, ty) {
 }
 
 // The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
-function path_next(g, lv, i, f) {
-  const pl = game_here(g);
+function path_next(game, lv, i, f) {
+  const pl = game_here(game);
   const w = lv.grid.w;
   const here = f[pl.cr_y[i] * w + pl.cr_x[i]];
   let best = -1;
@@ -94,7 +94,7 @@ function path_next(g, lv, i, f) {
       const y = pl.cr_y[i] + DY[k];
       if (x < 0 || y < 0 || x >= w || y >= lv.grid.h) continue;
       const v = f[y * w + x];
-      if (v >= 0 && v < bd && cr_can_stand(g, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
+      if (v >= 0 && v < bd && cr_can_stand(game, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
     }
   }
   return best;
@@ -102,18 +102,18 @@ function path_next(g, lv, i, f) {
 
 // Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and
 // she waits for what stands in the only way.
-function path_step_toward(g, lv, i, tx, ty, n) {
-  const pl = game_here(g);
+function path_step_toward(game, lv, i, tx, ty, n) {
+  const pl = game_here(game);
   const w = lv.grid.w;
   const cw = lv.cw;
   for (let k = 0; k < n; k++) {
     if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
     const d = field_for(cw, lv, tx, ty);
     const here = d[pl.cr_y[i] * w + pl.cr_x[i]];
-    if (here < 0) { cr_step_toward(g, lv, i, tx, ty); continue; }
+    if (here < 0) { cr_step_toward(game, lv, i, tx, ty); continue; }
     cw.shut.fill(0);
     for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * w + pl.cr_x[j]] = 1;
-    cw.shut[g.y * w + g.x] = 1;
+    cw.shut[game.y * w + game.x] = 1;
     cw.shut[pl.cr_y[i] * w + pl.cr_x[i]] = 0;
     cw.shut[ty * w + tx] = 0;
     let shut_n = 0;
@@ -124,13 +124,13 @@ function path_step_toward(g, lv, i, tx, ty, n) {
       const there = cw.scratch[pl.cr_y[i] * w + pl.cr_x[i]];
       if (there >= 0 && there <= here + DETOUR_MAX) f = cw.scratch;
     }
-    const best = path_next(g, lv, i, f);
+    const best = path_next(game, lv, i, f);
     if (best < 0) {
-      game_cr_held(g, i, pl.cr_held[i] + 1);
-      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(g, lv, i, tx, ty);
+      game_cr_held(game, i, pl.cr_held[i] + 1);
+      if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, tx, ty);
       return;
     }
-    game_cr_move(g, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
+    game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
   }
 }
 
@@ -138,14 +138,14 @@ function path_step_toward(g, lv, i, tx, ty, n) {
 // Does something other than her routine have her action? Her pod opened in this press (her routine starts with the next action), she stands
 // eating, or her sleep habit plays (the tell, then four beats: she holds
 // still, rules/habit.mjs).
-function creature_action_taken(g, lv, i, rt, turned) {
-  const id = game_here(g).cr_id[i];
-  if (night_woke_take(g.night, id)) return 1;
-  if (g.night.eat[id] > 0) {
-    night_eat_tick(g.night, id);
+function creature_action_taken(game, lv, i, rt, turned) {
+  const id = game_here(game).cr_id[i];
+  if (night_woke_take(game.night, id)) return 1;
+  if (game.night.eat[id] > 0) {
+    night_eat_tick(game.night, id);
     return 1;
   }
-  return habit_tick(g, lv, i, rt, turned);
+  return habit_tick(game, lv, i, rt, turned);
 }
 
 // She hears his action first (the reference's easeLoika, before her habit); a hiding one hears nothing.
@@ -226,11 +226,11 @@ function creature_turn(game, level, i, rt, step) {
 // Every action that spends light moves the world a turn: each creature takes its step. Called after the clock has moved. `turned` is 1 when
 // this action's light ended the day: the creatures take their turn in the night that ends, and keep the dawn for the next action (the
 // reference runs the night's passing after the creatures' turn).
-export function creatures_tick(g, lv, turned, step = NO_STEP) {
-  const pl = game_here(g);
-  const rt = turned ? RT_NIGHT : creatures_rt_part(g.spent, 1);
+export function creatures_tick(game, lv, turned, step = NO_STEP) {
+  const pl = game_here(game);
+  const rt = turned ? RT_NIGHT : creatures_rt_part(game.spent, 1);
   step.turned = turned;
-  ease_env_fill(g, lv, ease_part(g, turned));
-  notice_world(g, step, WORLD);
-  for (let i = 0; i < pl.cr_n; i++) creature_turn(g, lv, i, rt, step);
+  ease_env_fill(game, lv, ease_part(game, turned));
+  notice_world(game, step, WORLD);
+  for (let i = 0; i < pl.cr_n; i++) creature_turn(game, lv, i, rt, step);
 }

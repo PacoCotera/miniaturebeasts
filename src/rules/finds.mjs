@@ -31,8 +31,8 @@ import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
 import { prints_check, prints_confirm, PRINTS_NONE } from './prints.mjs';
 
 // The bush in front of the explorer as its place in the list, or -1.
-export function finds_front(g, lv) {
-  return level_feat_at(lv, g.x + DIR_DX[g.facing], g.y + DIR_DY[g.facing]);
+export function finds_front(game, lv) {
+  return level_feat_at(lv, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing]);
 }
 
 const front = front_new();
@@ -43,18 +43,18 @@ function front_is_ground(front) {
 
 // What the check button is with a stone, a cup, a mark or a tuft in front: the answer of its module, or, when it has none, what the button
 // says for the ground there (the idle words).
-function pieces_check_or_idle(g, lv, w) {
-  const own = pieces_check(g, lv, front);
-  return own !== CHECK_NONE ? own : idle_check(g, w, lv, front.x, front.y);
+function pieces_check_or_idle(game, lv, world) {
+  const own = pieces_check(game, lv, front);
+  return own !== CHECK_NONE ? own : idle_check(game, world, lv, front.x, front.y);
 }
 
 // What the check button does now: what the place's own things say it is (finds_other), unless a creature takes the button (check_label:
 // keeping still, offering fruit, her name).
-export function finds_action(g, lv, w = null) {
-  front_find(g, lv, front);
-  const ground = fruit_check(g, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
+export function finds_action(game, lv, world = null) {
+  front_find(game, lv, front);
+  const ground = fruit_check(game, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
-  return check_label(g, lv, front, finds_other(g, lv, w));
+  return check_label(game, lv, front, finds_other(game, lv, world));
 }
 
 // A pod in front: her pod says its own word; an empty one is taken (or dug up) when a cradle is free.
@@ -94,73 +94,73 @@ function hold_act(action) {
 
 // What the check button's act is and where it lands: the takes of slabs and pods are in rules/slabs.mjs and rules/pods.mjs. Returns 1 when
 // something was spent, so the caller pays the day's light.
-function finds_confirm_hold(g, lv, action) {
-  if (action === CHECK_PUSH) return slabs_push(g, lv, front.slot);
-  if (action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND) return slabs_take_left(g, lv, front.slot);
-  if (action === CHECK_POD || action === CHECK_DIG_POD) return pods_take(g, front.slot);
+function finds_confirm_hold(game, lv, action) {
+  if (action === CHECK_PUSH) return slabs_push(game, lv, front.slot);
+  if (action === CHECK_TAKE_MAT || action === CHECK_TAKE_FIND) return slabs_take_left(game, lv, front.slot);
+  if (action === CHECK_POD || action === CHECK_DIG_POD) return pods_take(game, front.slot);
   return 0;
 }
 
 // The check button pressed. Only a pick, a push or a take does anything; the other answers spend nothing.
-export function finds_confirm(g, lv, w = null) {
-  const action = finds_action(g, lv, w);
+export function finds_confirm(game, lv, world = null) {
+  const action = finds_action(game, lv, world);
   if (action === CHECK_READ_PRINTS) {   // her prints: a new read costs a light as a note does, one read already costs none
-    if (prints_confirm(g, w !== null ? w.realm.land[g.cell] : 0)) day_spend(g, lv, COST_WAIT);
+    if (prints_confirm(game, world !== null ? world.realm.land[game.cell] : 0)) day_spend(game, lv, COST_WAIT);
     return;
   }
-  if (idle_confirm(g, lv, action, w)) return;   // keep still, or turn to face a thing: rules/idle.mjs
+  if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (action === CHECK_KEEP) {   // keeping still on a creature: the note, then the hold (every light is spent inside)
-    keep_still(g, lv, w, check_label_slot());
+    keep_still(game, lv, world, check_label_slot());
     return;
   }
   if (action === CHECK_BRING_FRUIT) {   // a line and no light
-    feed_bring(g, check_label_slot());
+    feed_bring(game, check_label_slot());
     return;
   }
   if (action === CHECK_OFFER) {   // fruit from the hand to a wild Loika
-    if (feed_offer(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    if (feed_offer(game, front.slot)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (action === CHECK_TAKE_HER || action === CHECK_ONE_SLEEPER) {   // her pod: the first press opens the confirm, the second takes her up
-    if (night_her_confirm(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    if (night_her_confirm(game, front.slot)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (hold_act(action)) {
     // a push, a take of what a slab left, a pod into the case: one act, one light; a refusal spends nothing
-    if (finds_confirm_hold(g, lv, action)) day_spend(g, lv, COST_TAKE);
+    if (finds_confirm_hold(game, lv, action)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (pieces_acts(action)) {   // a take, a read or a press of the stone family
-    if (pieces_confirm(g, lv, action, front)) day_spend(g, lv, COST_TAKE);
+    if (pieces_confirm(game, lv, action, front)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (action === CHECK_PICK && front.kind === FRONT_FRUIT) {   // a fruit of the ground
-    if (fruit_pick_up(g, front.slot)) day_spend(g, lv, COST_TAKE);
+    if (fruit_pick_up(game, front.slot)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (action === CHECK_PUT_DOWN) {   // the fruit of the hand onto the tile in front
-    if (fruit_put_down(g, front.x, front.y)) day_spend(g, lv, COST_TAKE);
+    if (fruit_put_down(game, front.x, front.y)) day_spend(game, lv, COST_TAKE);
     return;
   }
   if (action !== CHECK_PICK) return;
-  const slot = finds_front(g, lv);
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_bare(g, g.slot, slot, 1);
-  game_set_carry(g, 1);
-  game_set_msg(g, MSG_TOOK_FRUIT, 0, 0);
-  game_emit(g, EV_TOOK, FEAT_BUSH, slot);
-  day_spend(g, lv, COST_TAKE);
+  const slot = finds_front(game, lv);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_bare(game, game.slot, slot, 1);
+  game_set_carry(game, 1);
+  game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);
+  game_emit(game, EV_TOOK, FEAT_BUSH, slot);
+  day_spend(game, lv, COST_TAKE);
 }
 
 // The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).
 export const finds_reachable_near = near_reachable;
 
 // Whether bush `slot` shows fruit that can be taken: full, seen, and ground to stand on beside it.
-export function finds_fruit_in_sight(g, lv, slot) {
-  if (lv.feat_kind[slot] !== FEAT_BUSH || game_here(g).bare[slot]) return 0;
-  return seen_is_seen(g, lv, lv.feat_x[slot], lv.feat_y[slot]) & finds_reachable_near(lv, lv.feat_x[slot], lv.feat_y[slot]);
+export function finds_fruit_in_sight(game, lv, slot) {
+  if (lv.feat_kind[slot] !== FEAT_BUSH || game_here(game).bare[slot]) return 0;
+  return seen_is_seen(game, lv, lv.feat_x[slot], lv.feat_y[slot]) & finds_reachable_near(lv, lv.feat_x[slot], lv.feat_y[slot]);
 }
 
 // The reference's dirWord(dx, dy, n) with n the longer leg: a leg leans its way when it is more than 15 hundredths of n (3 / 20); one leg

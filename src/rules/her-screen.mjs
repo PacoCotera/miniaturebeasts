@@ -13,38 +13,38 @@ import { seen_is_seen } from './seen.mjs';
 const NEAR_REACH = 10;
 
 // Is creature i of the place one the screen may name: a Loika with a routine, named, not hiding.
-function nameable(g, here, i) {
-  return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(g.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
+function nameable(game, here, i) {
+  return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
 // The named one on the tile he faces, when that tile is in sight, else -1.
-function faced_her(g, here, fx, fy) {
-  if (sight_reaches(g, fx, fy) !== 1) return -1;
+function faced_her(game, here, fx, fy) {
+  if (sight_reaches(game, fx, fy) !== 1) return -1;
   for (let i = 0; i < here.cr_n; i++) {
-    if (here.cr_x[i] === fx && here.cr_y[i] === fy && nameable(g, here, i)) return here.cr_id[i];
+    if (here.cr_x[i] === fx && here.cr_y[i] === fy && nameable(game, here, i)) return here.cr_id[i];
   }
   return -1;
 }
 
 // The nearest named one within NEAR_REACH whose tile he has seen (the reference's seenFromPlayer: a tile still under the veil is not).
-function nearest_her(g, here, lv) {
+function nearest_her(game, here, lv) {
   let best = -1;
   let best_d = NEAR_REACH + 1;
   for (let i = 0; i < here.cr_n; i++) {
-    if (!nameable(g, here, i)) continue;
-    if (sight_reaches(g, here.cr_x[i], here.cr_y[i]) !== 1) continue;
-    if (lv && !seen_is_seen(g, lv, here.cr_x[i], here.cr_y[i])) continue;
-    const dx = Math.abs(here.cr_x[i] - g.x);
-    const dy = Math.abs(here.cr_y[i] - g.y);
+    if (!nameable(game, here, i)) continue;
+    if (sight_reaches(game, here.cr_x[i], here.cr_y[i]) !== 1) continue;
+    if (lv && !seen_is_seen(game, lv, here.cr_x[i], here.cr_y[i])) continue;
+    const dx = Math.abs(here.cr_x[i] - game.x);
+    const dy = Math.abs(here.cr_y[i] - game.y);
     const d = dx > dy ? dx : dy;
     if (d < best_d) { best_d = d; best = here.cr_id[i]; }
   }
   return best;
 }
 
-export function her_screen(g, lv = null) {
-  if (g.phase !== PHASE_PLACE || g.slot < 0) return -1;
-  const here = g.place[g.slot];
-  const faced = faced_her(g, here, g.x + DIR_DX[g.facing], g.y + DIR_DY[g.facing]);
-  return faced >= 0 ? faced : nearest_her(g, here, lv);
+export function her_screen(game, lv = null) {
+  if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
+  const here = game.place[game.slot];
+  const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing]);
+  return faced >= 0 ? faced : nearest_her(game, here, lv);
 }

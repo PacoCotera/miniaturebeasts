@@ -15,11 +15,11 @@ export function pieces_front(front) {
 }
 
 // The check button with that thing in front: its module's answer, CHECK_NONE for nothing to say.
-export function pieces_check(g, lv, front) {
-  if (front.kind === FRONT_STONE) return stones_check(g, lv, front.slot);
-  if (front.kind === FRONT_CUP) return cups_check(g, lv, front.slot);
-  if (front.kind === FRONT_MARK) return marks_check(g, lv, front.slot);
-  return front.kind === FRONT_TUFT ? tufts_check(g, front.slot) : CHECK_NONE;
+export function pieces_check(game, lv, front) {
+  if (front.kind === FRONT_STONE) return stones_check(game, lv, front.slot);
+  if (front.kind === FRONT_CUP) return cups_check(game, lv, front.slot);
+  if (front.kind === FRONT_MARK) return marks_check(game, lv, front.slot);
+  return front.kind === FRONT_TUFT ? tufts_check(game, front.slot) : CHECK_NONE;
 }
 
 // Is the check `action` one of the acts of these modules?
@@ -29,10 +29,10 @@ export function pieces_acts(action) {
 
 // The check button pressed with `action` (one of pieces_acts): the module's act. Returns 1 when a turn was spent (the caller pays the day's
 // light), else 0.
-export function pieces_confirm(g, lv, action, front) {
-  if (action === CHECK_TAKE_CHARGE) return stones_confirm(g, lv, front.slot);
-  if (action === CHECK_TAKE_DEW) return cups_confirm(g, lv, front.slot);
-  if (action === CHECK_READ_MARK || action === CHECK_MARK_FULL) return marks_confirm(g, lv, front.slot);
-  if (action === CHECK_TAKE_TUFT) return tufts_confirm(g, front.slot);
-  return action === CHECK_PRESS_STONE || action === CHECK_PRESS_TREE ? stones_press_confirm(g) : 0;
+export function pieces_confirm(game, lv, action, front) {
+  if (action === CHECK_TAKE_CHARGE) return stones_confirm(game, lv, front.slot);
+  if (action === CHECK_TAKE_DEW) return cups_confirm(game, lv, front.slot);
+  if (action === CHECK_READ_MARK || action === CHECK_MARK_FULL) return marks_confirm(game, lv, front.slot);
+  if (action === CHECK_TAKE_TUFT) return tufts_confirm(game, front.slot);
+  return action === CHECK_PRESS_STONE || action === CHECK_PRESS_TREE ? stones_press_confirm(game) : 0;
 }

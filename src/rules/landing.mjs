@@ -17,29 +17,29 @@ function clamp(k, n) {
 }
 
 // Is tile (x, y) of the place `lv` taken, for a way in?
-function landing_taken(g, lv, x, y) {
-  return (stand_on(g, lv, x, y, -1) & TAKEN) !== 0 || level_feat_at(lv, x, y) >= 0;
+function landing_taken(game, lv, x, y) {
+  return (stand_on(game, lv, x, y, -1) & TAKEN) !== 0 || level_feat_at(lv, x, y) >= 0;
 }
 
 // Whether a way in may land on tile (x, y): ground he can reach, on the ground `want` (0: any), with nothing standing on it
 // (the reference asks that when the place is live, not as a guess).
-function landing_fits(g, lv, x, y, want) {
+function landing_fits(game, lv, x, y, want) {
   const grid = lv.grid;
   const i = y * grid.w + x;
-  return grid.reach[i] && (want === 0 || grid.comp[i] === want) && !landing_taken(g, lv, x, y);
+  return grid.reach[i] && (want === 0 || grid.comp[i] === want) && !landing_taken(game, lv, x, y);
 }
 
 // The one search (the reference's entryPoint loop): the tile nearest the target (tx2, ty2 in doubled coordinates, so the middle of a side
 // counts) that fits, a tile with no crown over it before any other (UNCLEAR); edge_only keeps to the row or column of the target.
 // Ties go to the lower tile index. Returns y * 256 + x or -1.
-function search(g, lv, dir, tx2, ty2, want, edge_only) {
+function search(game, lv, dir, tx2, ty2, want, edge_only) {
   const grid = lv.grid;
   const vert = dir === DIR_UP || dir === DIR_DOWN;
   let best = -1;
   let best_key = 1 << 30;
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
-      if (!landing_fits(g, lv, x, y, want)) continue;
+      if (!landing_fits(game, lv, x, y, want)) continue;
       if (edge_only && (vert ? 2 * y !== ty2 : 2 * x !== tx2)) continue;
       const key = (2 * x - tx2) * (2 * x - tx2) + (2 * y - ty2) * (2 * y - ty2) + (grid.clear[y * grid.w + x] ? 0 : UNCLEAR);
       if (key < best_key) { best_key = key; best = y * 256 + x; }
@@ -50,14 +50,14 @@ function search(g, lv, dir, tx2, ty2, want, edge_only) {
 
 // The landing of a crossing toward dir into `lv`: `land` is the tile the grids give (y * 256 + x), `along` the row or column he left on.
 // Returns y * 256 + x.
-export function landing_of(g, lv, dir, land, along) {
-  if (!landing_taken(g, lv, land & 255, land >> 8)) return land;
+export function landing_of(game, lv, dir, land, along) {
+  if (!landing_taken(game, lv, land & 255, land >> 8)) return land;
   const grid = lv.grid;
   const tx = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? grid.w - 1 : clamp(along, grid.w);
   const ty = dir === DIR_DOWN ? 0 : dir === DIR_UP ? grid.h - 1 : clamp(along, grid.h);
   const want = grid.comp_side[COMP_SIDE_OF_DIR[dir]];
-  let at = search(g, lv, dir, 2 * tx, 2 * ty, want, 1);
-  if (at < 0) at = search(g, lv, dir, 2 * tx, 2 * ty, want, 0);
+  let at = search(game, lv, dir, 2 * tx, 2 * ty, want, 1);
+  if (at < 0) at = search(game, lv, dir, 2 * tx, 2 * ty, want, 0);
   return at >= 0 ? at : grid.spawn_y * 256 + grid.spawn_x;
 }
 
@@ -65,11 +65,11 @@ export function landing_of(g, lv, dir, land, along) {
 // of the place when there was none). The reference's ensureLive asks entryPoint for it with the place live and nothing guessed, so a tile
 // something stands on is refused, as for a crossing (a guess, asked before the place is live, would not refuse: no caller here guesses).
 // Returns y * 256 + x.
-export function landing_entry(g, lv, dir) {
+export function landing_entry(game, lv, dir) {
   const grid = lv.grid;
   const tx2 = dir === DIR_RIGHT ? 0 : dir === DIR_LEFT ? 2 * (grid.w - 1) : grid.w;
   const ty2 = dir === DIR_DOWN ? 0 : dir === DIR_UP ? 2 * (grid.h - 1) : dir >= 0 ? grid.h : 2 * (grid.h - 3);
   const want = dir >= 0 ? grid.comp_side[COMP_SIDE_OF_DIR[dir]] : 0;
-  const at = search(g, lv, dir, tx2, ty2, want, 0);
+  const at = search(game, lv, dir, tx2, ty2, want, 0);
   return at >= 0 ? at : grid.spawn_y * 256 + grid.spawn_x;
 }

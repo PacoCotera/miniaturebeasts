@@ -24,8 +24,8 @@ export function her_from(start, cell) {
 
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word
 // of the place).
-export function her_met(g, realm, id) {
-  her_met_put(g.her, id, g.exp_n, g.days + 1, day_part(g.spent), realm.land[g.cell], her_from(g.start_cell, g.cell));
+export function her_met(game, realm, id) {
+  her_met_put(game.her, id, game.exp_n, game.days + 1, day_part(game.spent), realm.land[game.cell], her_from(game.start_cell, game.cell));
 }
 
 export function her_record_new() {
@@ -41,29 +41,29 @@ export function her_record_new() {
 
 // Where her own pod is: in the Case, lying in a place (at her bed), or gone home in a crate; none when she has made none (or it has not
 // been seen again).
-function pod_of(g, id) {
-  for (let i = 0; i < g.hold.pod_n; i++) if (g.hold.pod_loika[i] === id) return HER_POD_CASE;
+function pod_of(game, id) {
+  for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return HER_POD_CASE;
   for (let c = 0; c < MAP_CELLS; c++) {
-    const p = g.place[c].pod;
+    const p = game.place[c].pod;
     for (let i = 0; i < p.n; i++) if (p.loika[i] === id) return HER_POD_BED;
   }
-  return g.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
+  return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }
 
 // Her state line: fed today, asleep in her pod in a place, her pod in the Case. Gone home has a day in its words that the rewrite does not
 // keep: no line.
-function state_of(g, id, pod) {
+function state_of(game, id, pod) {
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;
-  return g.night.fed[id] !== 0 && g.night.home[id] === 0 ? HER_STATE_FED : HER_STATE_NONE;
+  return game.night.fed[id] !== 0 && game.night.home[id] === 0 ? HER_STATE_FED : HER_STATE_NONE;
 }
 
 // Where she keeps (the reference's herKeeps): one row for each haunt kind in the order of the day's parts,
 // with the parts she was noted there as bits; a part with no kind has no row.
-function keeps_fill(out, g, id) {
+function keeps_fill(out, game, id) {
   out.keep_n = 0;
   for (let part = 0; part < DAY_PART_N; part++) {
-    const kind = g.her.keep_k[id * DAY_PART_N + part];
+    const kind = game.her.keep_k[id * DAY_PART_N + part];
     if (kind === 0) continue;
     let row = 0;
     while (row < out.keep_n && out.keep_haunt[row] !== kind) row++;
@@ -78,27 +78,27 @@ function keeps_fill(out, g, id) {
 
 // Fills the record for the page of Loika `id`: her place in the order met, the facts of her meeting, where and when she was last seen
 // (realm: the realm's lands), her state and her pod.
-export function her_fill(out, g, realm, id) {
+export function her_fill(out, game, realm, id) {
   out.id = id;
-  out.name_no = g.night.name_no[id];
-  out.n = g.night.met_n;
+  out.name_no = game.night.name_no[id];
+  out.n = game.night.met_n;
   out.at = 1;
-  for (let i = 0; i < g.night.met_n; i++) {
-    out.others[i] = g.night.met_id[i];
-    if (g.night.met_id[i] === id) out.at = i + 1;
+  for (let i = 0; i < game.night.met_n; i++) {
+    out.others[i] = game.night.met_id[i];
+    if (game.night.met_id[i] === id) out.at = i + 1;
   }
-  out.met = g.her.day[id] > 0 ? 1 : 0;
-  out.day = g.her.day[id];
-  out.turn = g.her.turn[id];
-  out.part = g.her.part[id];
-  out.land = g.her.land[id];
-  out.seen = g.her.seen_cell[id] >= 0 ? 1 : 0;
-  out.seen_today = g.her.seen_turn[id] === g.days ? 1 : 0;
-  out.seen_turn = g.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
-  out.seen_land = out.seen === 1 ? realm.land[g.her.seen_cell[id]] : 0;
-  out.from = g.her.from[id];
-  out.pod = pod_of(g, id);
-  out.state = state_of(g, id, out.pod);
-  keeps_fill(out, g, id);
+  out.met = game.her.day[id] > 0 ? 1 : 0;
+  out.day = game.her.day[id];
+  out.turn = game.her.turn[id];
+  out.part = game.her.part[id];
+  out.land = game.her.land[id];
+  out.seen = game.her.seen_cell[id] >= 0 ? 1 : 0;
+  out.seen_today = game.her.seen_turn[id] === game.days ? 1 : 0;
+  out.seen_turn = game.her.seen_turn[id] + 1;   // the T the page says: the turns are counted from T1
+  out.seen_land = out.seen === 1 ? realm.land[game.her.seen_cell[id]] : 0;
+  out.from = game.her.from[id];
+  out.pod = pod_of(game, id);
+  out.state = state_of(game, id, out.pod);
+  keeps_fill(out, game, id);
 }
 

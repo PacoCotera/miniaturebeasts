@@ -7,21 +7,21 @@ import { hold_set_mat, hold_sample_put, hold_stack_size, hold_stack_count } from
 import { dice_draw_isis } from './dice.mjs';
 
 // How much more of supply k fits.
-function hold_mat_room(g, k) {
-  return CAP - g.hold.mat[k];
+function hold_mat_room(game, k) {
+  return CAP - game.hold.mat[k];
 }
 
 // Puts n of supply k in, as many as fit; returns how many went in.
-export function hold_mat_add(g, k, n) {
-  const room = hold_mat_room(g, k);
+export function hold_mat_add(game, k, n) {
+  const room = hold_mat_room(game, k);
   const got = n < room ? n : room;
-  if (got > 0) hold_set_mat(g.hold, k, g.hold.mat[k] + got);
+  if (got > 0) hold_set_mat(game.hold, k, game.hold.mat[k] + got);
   return got;
 }
 
 // A free cradle in the case.
-export function hold_pod_room(g) {
-  return g.hold.pod_n < HOLD_PODS ? 1 : 0;
+export function hold_pod_room(game) {
+  return game.hold.pod_n < HOLD_PODS ? 1 : 0;
 }
 
 // The keepsake of habit `hab` that Loika `id` leaves goes into the satchel (the reference's stackRoom, then the sample's push): one more

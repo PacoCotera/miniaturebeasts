@@ -10,10 +10,10 @@ const TURN_TAG = 'turn';
 
 // The turn of night t: the stream, the roam. Returns how many creatures moved to another cell. A game with no world (a test's)
 // turns nothing here.
-export function turn_stream_run(g) {
-  if (g.world === null) return 0;
-  const st = dice_stream_new(dice_draw_isi(g.trip.seed, TURN_TAG, g.trip.turn));
-  const moved = roam_turn(g.roster, g.world.realm, st);
-  turn_storm(g, st);
+export function turn_stream_run(game) {
+  if (game.world === null) return 0;
+  const st = dice_stream_new(dice_draw_isi(game.trip.seed, TURN_TAG, game.trip.turn));
+  const moved = roam_turn(game.roster, game.world.realm, st);
+  turn_storm(game, st);
   return moved;
 }

@@ -26,16 +26,16 @@ export function probe_new() {
 }
 
 // The tier the expedition set out with, read from its Shield's plates; between expeditions the Station's.
-function tier_of(g) {
-  const d = g.dock;
-  if (dock_on_exp(g) === 0 || d.exp_smax === 0) return d.tier;
+function tier_of(game) {
+  const d = game.dock;
+  if (dock_on_exp(game) === 0 || d.exp_smax === 0) return d.tier;
   return d.exp_smax === TIER_SHIELD[TIER_MAX] ? TIER_MAX : 1;
 }
 
 // The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has
 // explored (been there and walked a place there). With no expedition the whole square is hollow.
-function grid_fill(out, g, realm, ex) {
-  const range = ex ? g.range : TIER_RANGE[out.tier];   // under way, the range he set out with; else the Probe's tier's
+function grid_fill(out, game, realm, ex) {
+  const range = ex ? game.range : TIER_RANGE[out.tier];   // under way, the range he set out with; else the Probe's tier's
   const side = range * 2 + 1;
   out.side = side;
   out.dot.fill(0);
@@ -46,18 +46,18 @@ function grid_fill(out, g, realm, ex) {
     out.total = side * side;
     return;
   }
-  const at = realm_start_index(realm, g.start_cell);
+  const at = realm_start_index(realm, game.start_cell);
   if (at < 0) return;
-  const sx = (g.start_cell % MAP_W) - range;
-  const sy = ((g.start_cell / MAP_W) | 0) - range;
+  const sx = (game.start_cell % MAP_W) - range;
+  const sy = ((game.start_cell / MAP_W) | 0) - range;
   const base = at * REACH_MAX;
   for (let k = 0; k < realm.reach_n[at]; k++) {
     const cell = realm.reach[base + k];
     const i = (cell % MAP_W) - sx;
     const j = ((cell / MAP_W) | 0) - sy;
     let bits = DOT_SHOWN;
-    if (cell === g.cell) bits |= DOT_HERE;
-    if (g.been[cell] !== 0 && g.place[cell].walked !== 0) { bits |= DOT_EXPLORED; out.filled += 1; }
+    if (cell === game.cell) bits |= DOT_HERE;
+    if (game.been[cell] !== 0 && game.place[cell].walked !== 0) { bits |= DOT_EXPLORED; out.filled += 1; }
     out.dot[j * side + i] = bits;
     out.total += 1;
   }
@@ -66,10 +66,10 @@ function grid_fill(out, g, realm, ex) {
 // The tiles he has met, in the order he met them (metTiles :1085): each once-flag spent that opens a tile, its tile the first time.
 // The rewrite spends the flag's at set-out and the fruit's with the fruit sign; the others come with the rules that show them.
 // (A tile is listed where its first flag was spent.)
-function signs_fill(out, g) {
+function signs_fill(out, game) {
   out.sign_n = 0;
-  for (let i = 0; i < g.once.n && out.sign_n < TILE_SHOWN; i++) {
-    const tile = ONCE_TILE[once_at(g.once, i)];
+  for (let i = 0; i < game.once.n && out.sign_n < TILE_SHOWN; i++) {
+    const tile = ONCE_TILE[once_at(game.once, i)];
     if (tile < 0 || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;
     out.sign_n += 1;
@@ -82,19 +82,19 @@ function sign_listed(out, tile) {
 }
 
 // g: the game; realm: state/realm.mjs's record. Fills out.
-export function probe_fill(out, g, realm) {
-  const d = g.dock;
-  const ex = dock_on_exp(g);
+export function probe_fill(out, game, realm) {
+  const d = game.dock;
+  const ex = dock_on_exp(game);
   out.ex = ex;
-  out.tier = tier_of(g);
+  out.tier = tier_of(game);
   out.shield_max = ex && d.exp_smax > 0 ? d.exp_smax : TIER_SHIELD[out.tier];
   out.shield = ex ? d.exp_shield : (d.probe_seen > 0 ? d.shield : out.shield_max);
   out.hold = HOLD_PODS;
-  out.pod_n = g.hold.pod_n;
-  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = g.hold.pod_ground[i];
-  out.energy = g.hold.mat[MAT_E];
-  grid_fill(out, g, realm, ex);
-  signs_fill(out, g);
+  out.pod_n = game.hold.pod_n;
+  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = game.hold.pod_ground[i];
+  out.energy = game.hold.mat[MAT_E];
+  grid_fill(out, game, realm, ex);
+  signs_fill(out, game);
   out.known_n = d.known_n < GUIDE_SHOWN ? d.known_n : GUIDE_SHOWN;
   for (let i = 0; i < out.known_n; i++) out.known[i] = d.known[i];
   out.tier_two = d.tier < TIER_MAX ? 1 : 0;

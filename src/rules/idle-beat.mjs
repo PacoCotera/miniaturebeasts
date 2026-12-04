@@ -9,13 +9,13 @@ import { idle_way_of } from './idle-way.mjs';
 
 // The nearest hidden pod of this place (Manhattan, the first of the nearest wins a tie) when the place's sign is the beat: its tile into
 // `out`, or 0.
-export function beat_here(g, out) {
-  const pl = game_here(g);
+export function beat_here(game, out) {
+  const pl = game_here(game);
   let best = -1;
   let best_d = 0;
   for (let i = 0; i < pl.pod.n; i++) {
     if (pl.pod.hid[i] === 0) continue;
-    const d = Math.abs(pl.pod.x[i] - g.x) + Math.abs(pl.pod.y[i] - g.y);
+    const d = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
     if (best < 0 || d < best_d) { best = i; best_d = d; }
   }
   if (best < 0) return 0;
@@ -37,22 +37,22 @@ function beat_offer(dx, dy) {
 // The way (a WAY_ code, 0 for none) toward the nearest hidden pod anywhere: in this place by its tile, in another by its cell; the returned
 // pods that wait for their first visit count by their cell. w is the places the game holds (null: none). The way is the compass word of
 // that one pod: where it leans no way there is none.
-export function beat_way(g, w) {
-  if (w === null) return 0;
+export function beat_way(game, world) {
+  if (world === null) return 0;
   best.any = 0;
-  const here_x = g.cell % MAP_W;
-  const here_y = (g.cell / MAP_W) | 0;
-  for (let k = 0; k < w.n; k++) {
-    const cell = w.cell[k];
-    const p = game_place(g, cell).pod;
+  const here_x = game.cell % MAP_W;
+  const here_y = (game.cell / MAP_W) | 0;
+  for (let k = 0; k < world.n; k++) {
+    const cell = world.cell[k];
+    const p = game_place(game, cell).pod;
     for (let i = 0; i < p.n; i++) {
       if (p.hid[i] === 0) continue;
-      if (cell === g.cell) beat_offer(p.x[i] - g.x, p.y[i] - g.y);
+      if (cell === game.cell) beat_offer(p.x[i] - game.x, p.y[i] - game.y);
       else beat_offer((cell % MAP_W) - here_x, ((cell / MAP_W) | 0) - here_y);
     }
   }
-  for (let i = 0; i < g.dock.pend_n; i++) {
-    const cell = g.dock.pend_cell[i];
+  for (let i = 0; i < game.dock.pend_n; i++) {
+    const cell = game.dock.pend_cell[i];
     beat_offer((cell % MAP_W) - here_x, ((cell / MAP_W) | 0) - here_y);
   }
   return best.any === 0 ? 0 : idle_way_of(best.dx, best.dy);

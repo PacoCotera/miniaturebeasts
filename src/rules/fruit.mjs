@@ -10,46 +10,46 @@ import { FRONT_FRUIT, front_stops } from './front.mjs';
 
 // What the check button is when a fruit lies in front (or, with nothing in front and the hand free, under his feet), or -1 when it is no
 // fruit's to say. `front` is the faced tile as front_find filled it; with a fruit under his feet it is turned into that fruit.
-export function fruit_check(g, lv, front) {
-  const pl = game_here(g);
+export function fruit_check(game, lv, front) {
+  const pl = game_here(game);
   // nothing in front, or a stone, cup, mark or tuft (their tiles are walked on, so a fruit may lie under his feet)
-  if (!front_stops(front.kind) && !g.carry) {
-    const under = fruit_at(pl.fruit, g.x, g.y);
+  if (!front_stops(front.kind) && !game.carry) {
+    const under = fruit_at(pl.fruit, game.x, game.y);
     if (under >= 0) {
       front.kind = FRONT_FRUIT;
       front.slot = under;
-      front.x = g.x;
-      front.y = g.y;
+      front.x = game.x;
+      front.y = game.y;
     }
   }
   if (front.kind !== FRONT_FRUIT) return -1;
-  if (pl.fruit.put[front.slot] === 0 && !seen_is_seen(g, lv, front.x, front.y)) return CHECK_VEILED;
-  return g.carry ? CHECK_FULL : CHECK_PICK;
+  if (pl.fruit.put[front.slot] === 0 && !seen_is_seen(game, lv, front.x, front.y)) return CHECK_VEILED;
+  return game.carry ? CHECK_FULL : CHECK_PICK;
 }
 
 // "Put down the fruit": the fruit of the hand lies on tile (x, y), the one in front. Returns 1 when it was done (the caller pays the
 // light), 0 when the place has no room for one more.
-export function fruit_put_down(g, x, y) {
-  if (!fruit_add(game_here(g).fruit, x, y, 1)) return 0;
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_carry(g, 0);
-  game_emit(g, EV_PUT_FRUIT, x, y);
+export function fruit_put_down(game, x, y) {
+  if (!fruit_add(game_here(game).fruit, x, y, 1)) return 0;
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_carry(game, 0);
+  game_emit(game, EV_PUT_FRUIT, x, y);
   return 1;
 }
 
 // "Pick up the fruit": the fruit at place `slot` of the list leaves the ground into the free hand.
-export function fruit_pick_up(g, slot) {
-  const pl = game_here(g);
+export function fruit_pick_up(game, slot) {
+  const pl = game_here(game);
   const x = pl.fruit.x[slot];
   const y = pl.fruit.y[slot];
   fruit_remove(pl.fruit, slot);
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
-  game_set_carry(g, 1);
-  game_set_msg(g, MSG_TOOK_FRUIT, 0, 0);
-  game_emit(g, EV_TOOK_FRUIT, x, y);
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
+  game_set_carry(game, 1);
+  game_set_msg(game, MSG_TOOK_FRUIT, 0, 0);
+  game_emit(game, EV_TOOK_FRUIT, x, y);
   return 1;
 }

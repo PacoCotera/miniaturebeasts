@@ -15,10 +15,10 @@ const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];
 // anything but open, or when the cell across lies past the Probe's range of this expedition (the reference's crossReason with `base` and
 // inRange, index.html:2618-2628, :1601). With no expedition nothing is shut (shutSig, :560). Read-only. A cell the game does not hold (no
 // manifest row) has none.
-export function fit_shut_sides(g, w, cell) {
-  if (dock_on_exp(g) === 0 || world_slot(w, cell) < 0) return 0;
-  const lv = w.lv[cell];
-  return fit_sides_of(w.realm, cell, lv.cw ? lv.cw.sides : null, g.start_cell, g.range);
+export function fit_shut_sides(game, world, cell) {
+  if (dock_on_exp(game) === 0 || world_slot(world, cell) < 0) return 0;
+  const lv = world.lv[cell];
+  return fit_sides_of(world.realm, cell, lv.cw ? lv.cw.sides : null, game.start_cell, game.range);
 }
 
 // The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with
@@ -34,24 +34,24 @@ export function fit_sides_of(realm, cell, kinds, start, range) {
 }
 
 // The fit of the place of `cell` in force for the sides shut now. `from_save` is 1 at load (state/level.mjs). Returns the fit now in force.
-function put(g, w, cell, from_save) {
-  const lv = w.lv[cell];
-  level_fit_put(lv, g.place[cell], level_fit_of(lv, fit_shut_sides(g, w, cell)), from_save);
+function put(game, world, cell, from_save) {
+  const lv = world.lv[cell];
+  level_fit_put(lv, game.place[cell], level_fit_of(lv, fit_shut_sides(game, world, cell)), from_save);
   return lv.fit_now;
 }
 
 // He enters the place of `cell` (the reference's freshLayout).
-export function fit_enter(g, w, cell) {
-  if (world_slot(w, cell) < 0) return 0;
-  return put(g, w, cell, 0);
+export function fit_enter(game, world, cell) {
+  if (world_slot(world, cell) < 0) return 0;
+  return put(game, world, cell, 0);
 }
 
 // A place has been added to the world during an expedition: it takes the fit for the sides shut now. The cells are those just added.
-export function fit_added(g, w, cells) {
-  for (let i = 0; i < cells.length; i++) if (world_slot(w, cells[i]) >= 0) put(g, w, cells[i], 0);
+export function fit_added(game, world, cells) {
+  for (let i = 0; i < cells.length; i++) if (world_slot(world, cells[i]) >= 0) put(game, world, cells[i], 0);
 }
 
 // At load, every place the game holds takes its fit; the record's slabs were saved under the fit they were in.
-export function fit_load(g, w) {
-  for (let k = 0; k < w.n; k++) put(g, w, w.cell[k], 1);
+export function fit_load(game, world) {
+  for (let k = 0; k < world.n; k++) put(game, world, world.cell[k], 1);
 }

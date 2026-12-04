@@ -34,10 +34,10 @@ export function pods_gs(seed, turn, sp, idk, ida, idb) {
 
 // Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone),
 // for every pod in the case, the crates and the places that is a Loika's.
-function pods_settle_names(g) {
-  const h = g.hold;
-  const b = g.bay;
-  const no = g.night.name_no;
+function pods_settle_names(game) {
+  const h = game.hold;
+  const b = game.bay;
+  const no = game.night.name_no;
   for (let i = 0; i < h.pod_n; i++) if (h.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(h, i, no[h.pod_loika[i]]);
   for (let c = 0; c < b.n; c++) {
     for (let i = 0; i < b.pod_n[c]; i++) {
@@ -46,7 +46,7 @@ function pods_settle_names(g) {
     }
   }
   for (let cell = 0; cell < MAP_CELLS; cell++) {
-    const p = g.place[cell].pod;
+    const p = game.place[cell].pod;
     for (let i = 0; i < p.n; i++) if (p.loika[i] !== NO_LOIKA) podw_set_name(p, i, no[p.loika[i]]);
   }
 }
@@ -54,13 +54,13 @@ function pods_settle_names(g) {
 // A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the
 // case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
 // own is left as it is.
-export function pods_settle(g) {
-  const h = g.hold;
-  const b = g.bay;
-  const seed = g.trip.seed;
-  pods_settle_names(g);
+export function pods_settle(game) {
+  const h = game.hold;
+  const b = game.bay;
+  const seed = game.trip.seed;
+  pods_settle_names(game);
   for (let i = 0; i < h.pod_n; i++) {
-    if (h.pod_gs[i] === GS_NONE) hold_pod_set_gs(h, i, pods_gs(seed, g.trip.turn, h.pod_sp[i], h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]));
+    if (h.pod_gs[i] === GS_NONE) hold_pod_set_gs(h, i, pods_gs(seed, game.trip.turn, h.pod_sp[i], h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]));
   }
   for (let i = 0; i < h.sample_n; i++) {
     if (h.sample_id[i] === 0) hold_sample_set_id(h, i, hold_sample_id(seed, h.sample_from[i], h.sample_item[i]));
@@ -79,8 +79,8 @@ export function pods_settle(g) {
 }
 
 // The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).
-export function pods_at(g, x, y) {
-  return podw_shown_at(game_here(g).pod, x, y);
+export function pods_at(game, x, y) {
+  return podw_shown_at(game_here(game).pod, x, y);
 }
 
 const LETTER_S = 0x73;
@@ -116,46 +116,46 @@ export function pods_slab_kind(roster, seed, cell, feat) {
 
 // A slab pushed for the first time shows its pod on the slab's old tile: the pod of that cell and feature (the reference's
 // `s:<cell>:<feature>`), of the kind pods_slab_kind picks.
-export function pods_put_slab(g, lv, slot) {
-  const p = game_here(g).pod;
+export function pods_put_slab(game, lv, slot) {
+  const p = game_here(game).pod;
   podw_put(p, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
-  podw_set_id(p, p.n - 1, pods_slab_kind(g.roster, g.trip.seed, g.cell, lv.feat_id[slot]), IDK_SLAB, g.cell, lv.feat_id[slot], 0, GS_NONE);
+  podw_set_id(p, p.n - 1, pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]), IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
 // is fixed now unless it already has one.
-export function pods_to_case(g, at) {
-  const p = game_here(g).pod;
-  const to = g.hold.pod_n;
-  hold_pod_put_her(g.hold, to, p.ground[at], p.how[at], g.exp_n, p.loika[at], p.bx[at], p.by[at]);
-  const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(g.trip.seed, g.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
-  hold_pod_set_id(g.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], g.cell, p.name[at], gs);
+export function pods_to_case(game, at) {
+  const p = game_here(game).pod;
+  const to = game.hold.pod_n;
+  hold_pod_put_her(game.hold, to, p.ground[at], p.how[at], game.exp_n, p.loika[at], p.bx[at], p.by[at]);
+  const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(game.trip.seed, game.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
+  hold_pod_set_id(game.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], game.cell, p.name[at], gs);
   // the reference's gotNow(): the part of day now and the place's ground word
-  hold_pod_set_got(g.hold, to, day_part(g.spent), p.ground[at]);
-  hold_pod_set_bur(g.hold, to, p.bur[at]);   // a dug pod keeps it: "from a hole"
+  hold_pod_set_got(game.hold, to, day_part(game.spent), p.ground[at]);
+  hold_pod_set_bur(game.hold, to, p.bur[at]);   // a dug pod keeps it: "from a hole"
   podw_remove(p, at);
 }
 
 // The check button on a pod: it goes into the case. Returns 1 when taken.
-export function pods_take(g, at) {
-  const pl = game_here(g);
-  if (hold_pod_room(g) === 0) return 0;
-  game_events_clear(g);
-  game_msg_clear(g);
-  game_count_press(g);
+export function pods_take(game, at) {
+  const pl = game_here(game);
+  if (hold_pod_room(game) === 0) return 0;
+  game_events_clear(game);
+  game_msg_clear(game);
+  game_count_press(game);
   const ground = pl.pod.ground[at];
   const how = pl.pod.how[at];
-  pods_to_case(g, at);
-  game_emit(g, EV_TOOK_POD, ground, how);
-  game_set_msg(g, MSG_TOOK_POD, 0, 0);
+  pods_to_case(game, at);
+  game_emit(game, EV_TOOK_POD, ground, how);
+  game_set_msg(game, MSG_TOOK_POD, 0, 0);
   return 1;
 }
 
 // A Call that shows a pod outlines it until it is taken: every pod in sight on a lifted tile (a hidden one is not in sight).
-export function pods_call_mark(g, lv) {
-  const pl = game_here(g);
+export function pods_call_mark(game, lv) {
+  const pl = game_here(game);
   for (let i = 0; i < pl.pod.n; i++) {
-    if (pl.pod.hid[i] === 0 && seen_is_seen(g, lv, pl.pod.x[i], pl.pod.y[i])) podw_set_out(pl.pod, i);
+    if (pl.pod.hid[i] === 0 && seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) podw_set_out(pl.pod, i);
   }
 }
 

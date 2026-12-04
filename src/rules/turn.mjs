@@ -20,31 +20,31 @@ import { turn_stream_run } from './turn-stream.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with
 // the line where she woke off her bed). Returns how many of its bushes were bare.
-export function turn_place(g, lv, slot, say) {
-  const bare = game_place(g, slot).bare;
+export function turn_place(game, lv, slot, say) {
+  const bare = game_place(game, slot).bare;
   let borne = 0;
   for (let f = 0; f < lv.feat_n; f++) {
     borne += bare[f];
-    game_set_bare(g, slot, f, 0);
+    game_set_bare(game, slot, f, 0);
   }
-  night_wake(g, lv, say);
-  game_place_turned(g, slot, g.days);
+  night_wake(game, lv, say);
+  game_place_turned(game, slot, game.days);
   return borne;
 }
 
 // He comes into a place: if nights have passed since it was turned, it is turned now, without a line (it was said, or not, at the first
 // light that had gone by).
-export function turn_arrive(g, lv, slot) {
-  if (game_place(g, slot).turned < g.days) turn_place(g, lv, slot, 0);
+export function turn_arrive(game, lv, slot) {
+  if (game_place(game, slot).turned < game.days) turn_place(game, lv, slot, 0);
 }
 
 // The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left behind on an earlier day was counted by that night's line;
 // its bushes bear again when he comes back to it.
-function turn_borne(g) {
+function turn_borne(game) {
   let borne = 0;
   for (let c = 0; c < PLACE_RECS; c++) {
-    const p = g.place[c];
-    if (p.turned !== g.days) continue;
+    const p = game.place[c];
+    if (p.turned !== game.days) continue;
     for (let f = 0; f < FEAT_MAX; f++) borne += p.bare[f];
   }
   return borne;
@@ -53,26 +53,26 @@ function turn_borne(g) {
 // The cells the flashes marked, and those the day kept, are spent in the turn (the reference's `ex.stormCells = {}` in nightPasses and
 // the day's pending list made new). The places that read them before they go: the turn's stream (the stones' charge) and the cups, ahead
 // of this call.
-function turn_marks_spent(g) {
-  weather_marks_clear(g.weather);
+function turn_marks_spent(game) {
+  weather_marks_clear(game.weather);
 }
 
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A new day", then
 // the turn's line.
-export function turn_pass(g, lv) {
-  game_last_in_take(g);   // the places entered so far are the last expedition's for the turn's draws (nightPasses :1848)
-  const borne = turn_borne(g);
+export function turn_pass(game, lv) {
+  game_last_in_take(game);   // the places entered so far are the last expedition's for the turn's draws (nightPasses :1848)
+  const borne = turn_borne(game);
   // the creatures roam between cells, then the storm's marked cells charge their stones (the turn's own stream); the marks are still
   // on the record
-  turn_stream_run(g);
-  cups_turn(g, lv);     // the cups of the marked place he stands in fill (no draw)
-  turn_marks_spent(g);
-  game_day_turn(g);
-  night_fed_clear(g.night);
-  turn_place(g, lv, g.slot, 1);
-  game_note_add(g, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
+  turn_stream_run(game);
+  cups_turn(game, lv);     // the cups of the marked place he stands in fill (no draw)
+  turn_marks_spent(game);
+  game_day_turn(game);
+  night_fed_clear(game.night);
+  turn_place(game, lv, game.slot, 1);
+  game_note_add(game, MSG_NEW_DAY, PART_DAWN, 0, NOTE_PRI_NEW_DAY, 0);
   // the turn's line: the world turn says what changed, or that nothing did
-  if (borne > 0) game_note_add(g, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);
-  else game_note_add(g, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);
-  game_emit(g, EV_DAY_TURNED, g.days, 0);
+  if (borne > 0) game_note_add(game, MSG_TURN_FRUIT, borne, 0, NOTE_PRI_DAY, 0);
+  else game_note_add(game, MSG_TURN_QUIET, 0, 0, NOTE_PRI_DAY, 0);
+  game_emit(game, EV_DAY_TURNED, game.days, 0);
 }

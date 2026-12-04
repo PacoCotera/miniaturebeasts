@@ -33,10 +33,10 @@ function across_is_coast(cell) {
 
 // Does the line of this way in stand? It does unless the side is a range side: the cell across lies past the Probe's range and is
 // not the coast.
-function line_stands(g, realm, dir) {
-  const across = realm_neighbour(realm, g.cell, dir);
+function line_stands(game, realm, dir) {
+  const across = realm_neighbour(realm, game.cell, dir);
   if (across_is_coast(across)) return 1;
-  return map_in_range(g, across);
+  return map_in_range(game, across);
 }
 
 // The tiles of opening `o`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line
@@ -60,26 +60,26 @@ function line_cells(lv, o) {
 
 // The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces
 // the rewrite has).
-function feats_hold(g, lv) {
+function feats_hold(game, lv) {
   for (let s = 0; s < lv.feat_n; s++) {
     const kind = lv.feat_kind[s];
     // the reference's LINE_FEATS: 'kqujbs' (the cave's pieces are no place of the surface)
     if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
-    const x = kind === FEAT_SLAB ? slabs_x(g, lv, s) : lv.feat_x[s];
-    const y = kind === FEAT_SLAB ? slabs_y(g, lv, s) : lv.feat_y[s];
+    const x = kind === FEAT_SLAB ? slabs_x(game, lv, s) : lv.feat_x[s];
+    const y = kind === FEAT_SLAB ? slabs_y(game, lv, s) : lv.feat_y[s];
     if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, s);
   }
 }
 
 // The lines of the place of `slot`, the cell the game stands in (g.cell), made again: the last visit's come off, the closed ways in of
 // now go on.
-export function lines_apply(g, w, slot) {
-  const lv = w.lv[slot];
+export function lines_apply(game, world, slot) {
+  const lv = world.lv[slot];
   level_line_clear(lv);
   if (!lv.cw) return;
   for (let i = 0; i < lv.grid.open_n; i++) {
-    if (lv.cw.ways[i] === 1 || !line_stands(g, w.realm, side_dir(lv.grid.open_side[i]))) continue;
+    if (lv.cw.ways[i] === 1 || !line_stands(game, world.realm, side_dir(lv.grid.open_side[i]))) continue;
     line_cells(lv, i);
   }
-  feats_hold(g, lv);
+  feats_hold(game, lv);
 }

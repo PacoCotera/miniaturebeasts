@@ -20,29 +20,29 @@ import { dark_open } from './dark.mjs';
 
 // The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so
 // the game stands in each of them in turn and ends where it began.
-function make_old_places(g, w) {
-  const cell = g.cell;
-  const slot = g.slot;
-  for (let k = 0; k < w.n; k++) {
-    const s = w.cell[k];
-    if (!g.place[s].cr_live || !w.lv[s].cw) continue;
-    game_set_cell(g, s, s);
-    spawn_arrive(g, w.lv[s]);
+function make_old_places(game, world) {
+  const cell = game.cell;
+  const slot = game.slot;
+  for (let k = 0; k < world.n; k++) {
+    const s = world.cell[k];
+    if (!game.place[s].cr_live || !world.lv[s].cw) continue;
+    game_set_cell(game, s, s);
+    spawn_arrive(game, world.lv[s]);
   }
-  game_set_cell(g, cell, slot);
+  game_set_cell(game, cell, slot);
 }
 
 // The nearest tile that is reached, walks and holds nothing, by squared distance, the first found (rows from the top, then columns) on a
 // tie, or -1 as y * 256 + x. The reference's nearestStand.
-function nearest_stand(g, lv) {
+function nearest_stand(game, lv) {
   const grid = lv.grid;
   let best = -1;
   let best_d = 1 << 30;
   for (let y = 0; y < grid.h; y++) {
     for (let x = 0; x < grid.w; x++) {
       const i = y * grid.w + x;
-      if (!grid.reach[i] || !level_walks(lv, i) || stand_on(g, lv, x, y, -1)) continue;
-      const d = (x - g.x) * (x - g.x) + (y - g.y) * (y - g.y);
+      if (!grid.reach[i] || !level_walks(lv, i) || stand_on(game, lv, x, y, -1)) continue;
+      const d = (x - game.x) * (x - game.x) + (y - game.y) * (y - game.y);
       if (d < best_d) { best_d = d; best = y * 256 + x; }
     }
   }
@@ -51,28 +51,28 @@ function nearest_stand(g, lv) {
 
 // Once at load (the reference's landOnLoad, after applyLines): the place he stands in carries its lines, and a pawn on a tile that does not
 // walk or is not reached (the land under him changed, or a way in shut since the save) goes to the nearest tile that does, facing kept.
-export function resume_land(g, w) {
-  if (g.phase !== PHASE_PLACE || g.slot < 0 || w.lv[g.slot] === null) return;
-  const lv = w.lv[g.slot];
-  lines_apply(g, w, g.slot);
-  const i = g.y * lv.grid.w + g.x;
+export function resume_land(game, world) {
+  if (game.phase !== PHASE_PLACE || game.slot < 0 || world.lv[game.slot] === null) return;
+  const lv = world.lv[game.slot];
+  lines_apply(game, world, game.slot);
+  const i = game.y * lv.grid.w + game.x;
   if (lv.grid.reach[i] && level_walks(lv, i)) return;
-  const to = nearest_stand(g, lv);
-  if (to >= 0) game_set_pos(g, to & 255, to >> 8);
+  const to = nearest_stand(game, lv);
+  if (to >= 0) game_set_pos(game, to & 255, to >> 8);
 }
 
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.
-export function resume_open(rec, g, w) {
+export function resume_open(rec, game, world) {
   // before the load: who was met is named again from the seed and the order met, as the reference's load does
-  names_order(rec.seed, w.realm.name_order);
-  const err = restore_load(rec, g, w);
+  names_order(rec.seed, world.realm.name_order);
+  const err = restore_load(rec, game, world);
   if (err !== SAVE_OK) return err;
-  fit_load(g, w);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces
-  names_replay(w.realm, g.night);
-  if (g.phase === PHASE_START && g.cursor < 0) expedition_start(g, w);
-  if (rec.play_on === 0) make_old_places(g, w);
-  pods_settle(g);
-  resume_land(g, w);
-  dark_open(g, w);   // an expedition with no plates that is not dark goes dark as it opens (:8194)
+  fit_load(game, world);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces
+  names_replay(world.realm, game.night);
+  if (game.phase === PHASE_START && game.cursor < 0) expedition_start(game, world);
+  if (rec.play_on === 0) make_old_places(game, world);
+  pods_settle(game);
+  resume_land(game, world);
+  dark_open(game, world);   // an expedition with no plates that is not dark goes dark as it opens (:8194)
   return SAVE_OK;
 }

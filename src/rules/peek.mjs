@@ -38,51 +38,51 @@ function peek_add(out, mark, x, y) {
 
 // Is tile (x, y) one a thing to take on it is marked on: in sight, and where the explorer could reach it (the reference's
 // `see` of leftItemsAll).
-function peek_sees(g, lv, x, y) {
-  return seen_is_seen(g, lv, x, y) === 1 && finds_reachable_near(lv, x, y) === 1;
+function peek_sees(game, lv, x, y) {
+  return seen_is_seen(game, lv, x, y) === 1 && finds_reachable_near(lv, x, y) === 1;
 }
 
 // The mark of the set piece `s` of the level's list, or LOOK_MARK_NONE: a stone holding a storm charge or warm this turn, a full cup, a
 // strike mark a press could read now (the reference's leftItemsAll).
-function piece_mark(g, lv, s) {
-  const p = game_here(g).piece;
+function piece_mark(game, lv, s) {
+  const p = game_here(game).piece;
   const k = lv.feat_kind[s];
-  if (lv.ground === GROUND_CAVE || !peek_sees(g, lv, lv.feat_x[s], lv.feat_y[s])) return LOOK_MARK_NONE;   // a cave's pieces are not drawn
+  if (lv.ground === GROUND_CAVE || !peek_sees(game, lv, lv.feat_x[s], lv.feat_y[s])) return LOOK_MARK_NONE;   // a cave's pieces are not drawn
   if (k === FEAT_STONE) {
     if (stone_charge(lv, p, s) > 0) return LOOK_MARK_CHARGE;
-    return stone_warm(lv, p, s, lv.feat_id[s], g.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
+    return stone_warm(lv, p, s, lv.feat_id[s], game.trip.turn, 0) === 1 ? LOOK_MARK_WARM : LOOK_MARK_NONE;
   }
   if (k === FEAT_CUP) return cup_full(lv, p, s) ? LOOK_MARK_DEW : LOOK_MARK_NONE;
   // unfaded, unread, and what it gives fits the hold
-  if (k === FEAT_MARK) return marks_check_a(g, lv, s) > 0 ? LOOK_MARK_STRIKE : LOOK_MARK_NONE;
+  if (k === FEAT_MARK) return marks_check_a(game, lv, s) > 0 ? LOOK_MARK_STRIKE : LOOK_MARK_NONE;
   return LOOK_MARK_NONE;
 }
 
 // The mark of thing `s` of the level's list (a bush with fruit, a stone, a cup, a strike mark), or LOOK_MARK_NONE.
-function feat_mark(g, lv, s) {
-  if (lv.feat_kind[s] === FEAT_BUSH) return finds_fruit_in_sight(g, lv, s) ? LOOK_MARK_FRUIT : LOOK_MARK_NONE;
-  return piece_mark(g, lv, s);
+function feat_mark(game, lv, s) {
+  if (lv.feat_kind[s] === FEAT_BUSH) return finds_fruit_in_sight(game, lv, s) ? LOOK_MARK_FRUIT : LOOK_MARK_NONE;
+  return piece_mark(game, lv, s);
 }
 
 // The tufts lying in sight, put in among the rest (a cave's are not drawn).
-function tufts_add(out, g, lv) {
-  const p = game_here(g).piece;
+function tufts_add(out, game, lv) {
+  const p = game_here(game).piece;
   for (let i = 0; i < p.tuft_n && lv.ground !== GROUND_CAVE; i++) {
-    if (peek_sees(g, lv, p.tuft_x[i], p.tuft_y[i])) peek_add(out, LOOK_MARK_TUFT, p.tuft_x[i], p.tuft_y[i]);
+    if (peek_sees(game, lv, p.tuft_x[i], p.tuft_y[i])) peek_add(out, LOOK_MARK_TUFT, p.tuft_x[i], p.tuft_y[i]);
   }
 }
 
 // out: the record of peek_new, filled again. The list is the reference's: the pods first, then the place's own things in its order, then
 // the tufts; a row's order is that order.
-export function peek_fill(out, g, lv) {
-  const pl = game_here(g);
+export function peek_fill(out, game, lv) {
+  const pl = game_here(game);
   out.n = 0;
   for (let i = 0; i < pl.pod.n; i++) {
-    if (pl.pod.hid[i] === 0 && peek_sees(g, lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
+    if (pl.pod.hid[i] === 0 && peek_sees(game, lv, pl.pod.x[i], pl.pod.y[i])) peek_add(out, LOOK_MARK_POD, pl.pod.x[i], pl.pod.y[i]);
   }
   for (let s = 0; s < lv.feat_n; s++) {
-    const mark = feat_mark(g, lv, s);
+    const mark = feat_mark(game, lv, s);
     if (mark !== LOOK_MARK_NONE) peek_add(out, mark, lv.feat_x[s], lv.feat_y[s]);
   }
-  tufts_add(out, g, lv);
+  tufts_add(out, game, lv);
 }
