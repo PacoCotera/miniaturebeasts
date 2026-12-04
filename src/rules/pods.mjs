@@ -21,13 +21,25 @@ import { day_part } from '../state/night.mjs';
 
 const id_text = new Uint8Array(POD_ID_MAX);
 
-// The genome seed of a pod: hash(seed, 'gs', its id, its species, the world turn), the reference's takePod. A pod that has one keeps it.
-export function pods_gs(seed, turn, sp, idk, ida, idb) {
-  const spelled = pod_id_spell(idk, ida, idb, id_text);
+// A pod by what its genome seed is made of: its species and the three numbers of its id. Filled by pod_named, one at a time.
+const POD = { sp: 0, idk: 0, ida: 0, idb: 0 };
+
+function pod_named(sp, idk, ida, idb) {
+  POD.sp = sp;
+  POD.idk = idk;
+  POD.ida = ida;
+  POD.idb = idb;
+  return POD;
+}
+
+// The genome seed of a pod (`pod`: sp, idk, ida, idb): hash(seed, 'gs', its id, its species, the world turn), the reference's takePod.
+// A pod that has one keeps it.
+export function pods_gs(seed, turn, pod) {
+  const spelled = pod_id_spell(pod.idk, pod.ida, pod.idb, id_text);
   let hash = dice_int(dice_start(), seed);
   hash = dice_str(hash, 'gs');
   hash = dice_bytes(hash, id_text, spelled);
-  hash = dice_int(hash, sp);
+  hash = dice_int(hash, pod.sp);
   hash = dice_int(hash, turn);
   return dice_end(hash);
 }
@@ -51,33 +63,38 @@ function pods_settle_names(game) {
   }
 }
 
-// A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the
-// case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
-// own is left as it is.
-export function pods_settle(game) {
+// The case's pods without a genome seed and samples without an id get theirs.
+function settle_hold(game, seed) {
   const hold = game.hold;
-  const bay = game.bay;
-  const seed = game.trip.seed;
-  pods_settle_names(game);
   for (let i = 0; i < hold.pod_n; i++) {
-    if (hold.pod_gs[i] === GS_NONE) {
-      hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]));
-    }
+    if (hold.pod_gs[i] !== GS_NONE) continue;
+    hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, pod_named(hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i])));
   }
   for (let i = 0; i < hold.sample_n; i++) {
     if (hold.sample_id[i] === 0) hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i]));
   }
-  for (let crate = 0; crate < bay.n; crate++) {
-    for (let i = 0; i < bay.pod_n[crate]; i++) {
-      const at = crate * POD_MAX + i;
-      if (bay.pod_gs[at] === GS_NONE)
-        bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at]));
-    }
-    for (let i = 0; i < bay.sample_n[crate]; i++) {
-      const at = crate * SAMPLE_MAX + i;
-      if (bay.sample_id[at] === 0) bay_sample_set_id(bay, at, hold_sample_id(seed, bay.sample_from[at], bay.sample_item[at]));
-    }
+}
+
+// The same for one crate of the bay, its pods by the world turn the crate was sealed at.
+function settle_crate(bay, crate, seed) {
+  for (let i = 0; i < bay.pod_n[crate]; i++) {
+    const at = crate * POD_MAX + i;
+    if (bay.pod_gs[at] !== GS_NONE) continue;
+    bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], pod_named(bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at])));
   }
+  for (let i = 0; i < bay.sample_n[crate]; i++) {
+    const at = crate * SAMPLE_MAX + i;
+    if (bay.sample_id[at] === 0) bay_sample_set_id(bay, at, hold_sample_id(seed, bay.sample_from[at], bay.sample_item[at]));
+  }
+}
+
+// A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the
+// case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
+// own is left as it is.
+export function pods_settle(game) {
+  pods_settle_names(game);
+  settle_hold(game, game.trip.seed);
+  for (let crate = 0; crate < game.bay.n; crate++) settle_crate(game.bay, crate, game.trip.seed);
 }
 
 // The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).
@@ -133,7 +150,7 @@ export function pods_to_case(game, at) {
   hold_pod_put_her(game.hold, to, pods.ground[at], pods.how[at], game.exp_n, pods.loika[at], pods.bx[at], pods.by[at]);
   const gs = pods.gs[at] !== GS_NONE
     ? pods.gs[at]
-    : pods_gs(game.trip.seed, game.trip.turn, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]);
+    : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]));
   hold_pod_set_id(game.hold, to, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at], game.cell, pods.name[at], gs);
   // the reference's gotNow(): the part of day now and the place's ground word
   hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);

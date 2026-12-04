@@ -67,9 +67,9 @@ test('a game taken up from format 2 is settled: every pod in the case and the cr
   const g = game_new();
   assert.equal(resume_open(codec_read(format_2_text()).record, g, built.world), SAVE_OK);
   assert.equal(g.trip.turn, 4);
-  assert.equal(g.hold.pod_gs[0], pods_gs(1, 4, 0, IDK_LAID, 0, 7));
-  assert.equal(g.hold.pod_gs[1], pods_gs(1, 4, 0, IDK_NIGHT, 94, 0));
-  assert.equal(g.bay.pod_gs[1], pods_gs(1, 4, 0, IDK_NIGHT, 93, 0));
+  assert.equal(g.hold.pod_gs[0], pods_gs(1, 4, { sp: 0, idk: IDK_LAID, ida: 0, idb: 7 }));
+  assert.equal(g.hold.pod_gs[1], pods_gs(1, 4, { sp: 0, idk: IDK_NIGHT, ida: 94, idb: 0 }));
+  assert.equal(g.bay.pod_gs[1], pods_gs(1, 4, { sp: 0, idk: IDK_NIGHT, ida: 93, idb: 0 }));
   assert.equal(g.hold.sample_id[0], hold_sample_id(1, 94, ITEM_WHISKER));
   assert.equal(g.bay.sample_id[0], hold_sample_id(1, 93, ITEM_WHISKER));
 });
