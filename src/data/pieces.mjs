@@ -41,8 +41,8 @@ export const PK_MARK = 109;
 export const PK_FRESH = 115;
 
 // The pieces art's pack (baked/pack/pieces.pack), 23 pictures, four tables, then her three prints. A stone's body is plain, charged (a
-// pair), warm (a pair) and still: the small stone a and the tall one have a charged pair, the small stone b has not (it shows a's), the
-// tall one no still.
+// pair), warm (a pair) and still: the small stone a and the tall one have a charged pair, the small stone b has not
+// (it shows a's), the tall one no still.
 export const PIECES_ENTRY_SMALL = 0;       // plain, charged 1 and 2, warm 1 and 2, still
 export const PIECES_ENTRY_SMALL_B = 6;     // plain, warm 1 and 2, still
 export const PIECES_ENTRY_TALL = 10;       // plain, charged 1 and 2, warm 1 and 2

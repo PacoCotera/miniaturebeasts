@@ -10,9 +10,8 @@
 // Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the message). The place's creatures and haunts are
 // read as they are.
 // The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages; dew turns the page gives its paws are not
-// built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts'
-// own check),
-// and ✓ being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
+// built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts' own check), and ✓
+// being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
   PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY,
   PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT,
@@ -268,8 +267,8 @@ export function prints_check(game, lv) {
 }
 
 // How old print k is, from the parts of the day since she left it (the reference's printAge): fresh while she left in this part or the one
-// before, faint in the last part before they go, else older. A print of yesterday's is faint from the first part of today; one she bolted
-// from is fresh.
+// before, faint in the last part before they go, else older. A print of yesterday's is faint from the first part of today;
+// one she bolted from is fresh.
 function print_age(game, k) {
   if (PRINT_LIST.gone[k] === 1) return PRINT_AGE_FRESH;
   const now = day_part(game.spent);
