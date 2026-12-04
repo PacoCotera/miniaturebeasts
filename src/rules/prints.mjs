@@ -90,27 +90,34 @@ function print_free(lv, x, y) {
   return feat_on(lv, x, y) === 0 ? 1 : 0;
 }
 
+// Whether the paw sign may be drawn on tile (x, y): a free tile with no crown over it and no decal on it.
+function mark_fits(lv, x, y) {
+  if (!print_free(lv, x, y)) return 0;
+  const at = y * lv.grid.w + x;
+  return lv.grid.clear[at] !== 0 && lv.decal_on[at] === 0 ? 1 : 0;
+}
+
 // The tile the print is drawn on (the reference's printMark): the free tile nearest the stand, within PRINT_MARK_RING, with no crown over
 // it and no
 // decal on it; -1 for none (the read still works).
 function print_mark(lv, sx, sy) {
-  const grid = lv.grid;
   for (let ring = 0; ring <= PRINT_MARK_RING; ring++) {
     for (let dy = -ring; dy <= ring; dy++) {
       for (let dx = -ring; dx <= ring; dx++) {
-        if (cheb(dx, dy, 0, 0) !== ring) continue;
-        const x = sx + dx;
-        const y = sy + dy;
-        if (!print_free(lv, x, y)) continue;
-        if (grid.clear[y * grid.w + x] !== 0 && lv.decal_on[y * grid.w + x] === 0) return y * TILE_KEY + x;
+        if (cheb(dx, dy, 0, 0) === ring && mark_fits(lv, sx + dx, sy + dy) === 1) return (sy + dy) * TILE_KEY + sx + dx;
       }
     }
   }
   return -1;
 }
 
-// One print, when its haunt has a tile to stand on.
-function list_push(game, site, part, yday, gone, to, to_part) {
+// What a print is of: the haunt she keeps or kept today, one of yesterday's, or the one she bolted from (read as the lists' yday and gone).
+const PRINT_TODAY = 0;
+const PRINT_YESTERDAY = 1;
+const PRINT_BOLT = 2;
+
+// One print, when its haunt has a tile to stand on: `kind` is what it is of, `to` the haunt she went to in the dew from the part `to_part`.
+function list_push(site, part, kind, to, to_part) {
   const at = haunts_stand(WORK.sites, site, print_free, WORK.lv);
   if (at < 0 || PRINT_LIST.n >= PRINT_MAX) return;
   const k = PRINT_LIST.n;
@@ -118,8 +125,8 @@ function list_push(game, site, part, yday, gone, to, to_part) {
   PRINT_LIST.cr[k] = WORK.i;
   PRINT_LIST.site[k] = site;
   PRINT_LIST.part[k] = part;
-  PRINT_LIST.yday[k] = yday;
-  PRINT_LIST.gone[k] = gone;
+  PRINT_LIST.yday[k] = kind === PRINT_YESTERDAY ? 1 : 0;
+  PRINT_LIST.gone[k] = kind === PRINT_BOLT ? 1 : 0;
   PRINT_LIST.to[k] = to;
   PRINT_LIST.to_part[k] = to_part;
   PRINT_LIST.sx[k] = at % TILE_KEY;
@@ -143,7 +150,7 @@ function left_add(game, site, part, yday) {
   const next = (part + 1) % DAY_PART_N;
   const to = WORK.dew_now && dew_lies(next) ? haunt_at(game, next) : NO_SITE;
   const goes = to !== NO_SITE && !same_site(to, site);
-  list_push(game, site, part, yday, 0, goes ? to : NO_SITE, goes ? next : 0);
+  list_push(site, part, yday === 1 ? PRINT_YESTERDAY : PRINT_TODAY, goes ? to : NO_SITE, goes ? next : 0);
 }
 
 // The prints of creature `i` (the reference's leftHaunts): the haunt she bolted from, the haunts she kept earlier today and has moved on
@@ -157,7 +164,7 @@ function creature_prints(game, i, part) {
   DOINGS.late = pl.cr_late[i];
   WORK.cur = haunt_at(game, part);
   WORK.dew_now = dew_lies(part);
-  if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(game, WORK.cur, part, 0, 1, NO_SITE, 0);
+  if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(WORK.cur, part, PRINT_BOLT, NO_SITE, 0);
   for (let part_of_day = part - 1; part_of_day >= 0; part_of_day--) {
     const here = haunt_at(game, part_of_day);
     if (!same_site(here, haunt_at(game, part_of_day + 1))) left_add(game, here, part_of_day, 0);
