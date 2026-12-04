@@ -120,14 +120,15 @@ function shut_fill(game, lv, i, target) {
   return count;
 }
 
-// The walking distance she steps by: the way round the others when it is not much longer than the open one (`open_field`, `here` her
-// distance in it), else the open one.
-function field_round_others(game, lv, i, target, open_field, here) {
+// The walking distance she steps by: the way round the others when it is at most DETOUR_MAX longer than the open one (`open_field`), else
+// the open one.
+function field_round_others(game, lv, i, target, open_field) {
   if (shut_fill(game, lv, i, target) === 0) return open_field;
   const pl = game_here(game);
   sites_field(lv, target % TILE_KEY, (target / TILE_KEY) | 0, lv.cw.shut, lv.cw.scratch);
-  const there = lv.cw.scratch[pl.cr_y[i] * lv.grid.w + pl.cr_x[i]];
-  return there >= 0 && there <= here + DETOUR_MAX ? lv.cw.scratch : open_field;
+  const at = pl.cr_y[i] * lv.grid.w + pl.cr_x[i];
+  const there = lv.cw.scratch[at];
+  return there >= 0 && there <= open_field[at] + DETOUR_MAX ? lv.cw.scratch : open_field;
 }
 
 // One tile toward the target (as y * TILE_KEY + x) by the walking distance, she waiting for what stands in the only way. Returns 0 when she
@@ -143,7 +144,7 @@ function path_step_once(game, lv, i, target) {
     cr_step_toward(game, lv, i, target, 0);
     return 1;
   }
-  const best = path_next(game, lv, i, field_round_others(game, lv, i, target, open_field, here));
+  const best = path_next(game, lv, i, field_round_others(game, lv, i, target, open_field));
   if (best < 0) {
     game_cr_held(game, i, pl.cr_held[i] + 1);
     if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, target, 0);

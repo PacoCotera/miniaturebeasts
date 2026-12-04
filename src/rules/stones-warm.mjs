@@ -184,12 +184,11 @@ export function warm_ensure(game, world, warm) {
   const stones = world.stones;
   const pick = { have: 0, key: 0, cell: -1, id: 0 };
   const fit = { from: 0, to: 0 };
-  const stand = { ch: 0, drawn: 0 };
   for (let k = 0; k < game.named_n; k++) {
     const cell = game.named[k];
     if (!cell_in_reach(world.realm, cell) || stones.has[cell] === 0) continue;
     stones_fit_range(game, world, cell, fit);
-    sun_place(game, world, cell, fit, stand, pick);
+    sun_place(game, world, cell, fit, pick);
   }
   if (pick.have > 0) pick.cell = -1;
   warm.sun_cell = pick.cell;
@@ -201,7 +200,8 @@ export function warm_ensure(game, world, warm) {
 
 // The stones of one place of the reach (fit: its range of the stones): the ones that give are counted wherever they lie, and the nearest
 // a way in is the sun's stone unless he entered the place on the last expedition (awayFromLast :1698). pick: { have, key, cell, id }.
-function sun_place(game, world, cell, fit, stand, pick) {
+function sun_place(game, world, cell, fit, pick) {
+  const stand = { ch: 0, drawn: 0 };
   const stones = world.stones;
   const distance = cell_dist(cell, game.start_cell);
   const away = game_place(game, cell).last_in === 0;
