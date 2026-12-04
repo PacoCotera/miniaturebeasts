@@ -241,7 +241,7 @@ test('the Log\'s rows, when and where she was met and where she was last seen re
   resume_open(rec, g, w);
   book_add(g.book, BOOK_MET, 2, 9, PART_MIDDAY, 1, FROM_EAST, 87);
   book_add(g.book, BOOK_FED, 2, 10, PART_AFTERNOON, 3, FROM_FLAG, 87);
-  her_met_put(g.her, 87, 2, 9, PART_MIDDAY, 1, FROM_EAST);
+  her_met_put(g.her, 87, { day: 2, turn: 9, part: PART_MIDDAY, land: 1, from: FROM_EAST });
   her_seen_put(g.her, 87, w.cell[1], 11, 9 * 256 + 3);
   her_seen_put(g.her, 88, w.cell[2], 4, 2 * 256 + 20);
   her_seen_clear(g.her, 88);

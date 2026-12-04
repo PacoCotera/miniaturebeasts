@@ -288,7 +288,7 @@ function page_put(game, k, sites) {
   const site = PRINT_LIST.site[k];
   const bed = pl.cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
   const hint = same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]];
-  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.x[site], sites.y[site], hint);
+  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.y[site] * 256 + sites.x[site], hint);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:

@@ -18,9 +18,9 @@ test('a Loika with no haunt noted has no rows', () => {
 
 test('parts of the same haunt share a row, in the order of the day, and her bed is a row of its own', () => {
   const g = game_new();
-  her_keep_put(g.her, 4, 3, 10, 12, HINT_REED);
-  her_keep_put(g.her, 4, 1, 11, 12, HINT_REED);
-  her_keep_put(g.her, 4, 5, 9, 9, HINT_BED);
+  her_keep_put(g.her, 4, 3, 12 * 256 + 10, HINT_REED);
+  her_keep_put(g.her, 4, 1, 12 * 256 + 11, HINT_REED);
+  her_keep_put(g.her, 4, 5, 9 * 256 + 9, HINT_BED);
   const out = her_record_new();
   her_fill(out, g, realm, 4);
   assert.equal(out.keep_n, 2);

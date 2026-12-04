@@ -42,16 +42,17 @@ export function pieces_entry(sc, rec, cell, id, st) {
   const kind = piece_id_kind(id);
   if (st === null || typeof st !== 'object' || Array.isArray(st)) { scan_fail(sc, SAVE_ERR_FIELD); return; }
   if (kind === PK_FRESH && st.fresh) fresh_one(sc, rec, cell, st);
-  if (has_state(st)) state_one(sc, rec, cell, kind, +/[0-9]+$/.exec(id)[0], st);
+  if (has_state(st)) state_one(sc, rec, { cell, kind, id }, st);
   scan_keys(sc, 'cells{}{}', st, PIECE_KEYS.concat(['bare']));
 }
 
-function state_one(sc, rec, cell, kind, number, st) {
+// `piece` names the feature: its place `cell`, its `kind` and its `id` (the number in it is the feature's).
+function state_one(sc, rec, piece, st) {
   if (rec.pc_count >= PIECE_SAVE_MAX) { scan_fail(sc, SAVE_ERR_SIZE); return; }
   const i = rec.pc_count;
-  rec.pc_cell[i] = cell;
-  rec.pc_kind[i] = kind;
-  rec.pc_n[i] = number;
+  rec.pc_cell[i] = piece.cell;
+  rec.pc_kind[i] = piece.kind;
+  rec.pc_n[i] = +/[0-9]+$/.exec(piece.id)[0];
   rec.pc_ch[i] = turn_of(sc, st.ch);
   rec.pc_wt[i] = turn_of(sc, st.wt);
   rec.pc_ws[i] = turn_of(sc, st.ws);

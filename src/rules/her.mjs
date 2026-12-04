@@ -25,7 +25,8 @@ export function her_from(start, cell) {
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands, for the word
 // of the place).
 export function her_met(game, realm, id) {
-  her_met_put(game.her, id, game.exp_n, game.days + 1, day_part(game.spent), realm.land[game.cell], her_from(game.start_cell, game.cell));
+  const from = her_from(game.start_cell, game.cell);
+  her_met_put(game.her, id, { day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land: realm.land[game.cell], from });
 }
 
 export function her_record_new() {

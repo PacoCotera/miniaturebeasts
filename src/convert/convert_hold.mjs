@@ -133,13 +133,13 @@ function sample_read(sc, sample) {
 // ---------------------------------------------------------------- the pods lying in the places
 // One place's pods are at most WORLD_POD_MAX; more is a save too big for the record (never cut). A pod with no tile (-1, -1) is not lying
 // anywhere the rewrite shows: dropped, counted. A hidden pod (`h`) is kept and flagged (pl_pod_hid).
-function world_put(rec, cell, x, y, out, hid) {
+function world_put(sc, rec, cell, pod) {
   const at = cell * WORLD_POD_MAX + rec.pl_pod_n[cell];
-  rec.pl_pod_x[at] = x;
-  rec.pl_pod_y[at] = y;
+  rec.pl_pod_x[at] = scan_int(sc, pod.x, 0, 255, 0);
+  rec.pl_pod_y[at] = scan_int(sc, pod.y, 0, 255, 0);
   rec.pl_pod_ground[at] = row.ground;
   rec.pl_pod_how[at] = row.how;
-  rec.pl_pod_out[at] = out;
+  rec.pl_pod_out[at] = pod.out ? 1 : 0;
   rec.pl_pod_loika[at] = row.loika;
   rec.pl_pod_bx[at] = row.bx;
   rec.pl_pod_by[at] = row.by;
@@ -151,7 +151,7 @@ function world_put(rec, cell, x, y, out, hid) {
   rec.pl_pod_idb[at] = row.idb;
   rec.pl_pod_gs[at] = row.gs;
   rec.pl_pod_name[at] = row.name;
-  rec.pl_pod_hid[at] = hid;
+  rec.pl_pod_hid[at] = pod.h ? 1 : 0;
   rec.pl_pod_bur[at] = row.bur;
   rec.pl_pod_n[cell] += 1;
 }
@@ -163,7 +163,7 @@ export function conv_world_pods(sc, rec, pods) {
   for (let i = 0; i < count; i++) {
     const pod = pods[i];
     if (!world_pod_lies(sc, rec, pod) || !pod_read(sc, rec, pod, 0)) continue;
-    world_put(rec, +pod.k, scan_int(sc, pod.x, 0, 255, 0), scan_int(sc, pod.y, 0, 255, 0), pod.out ? 1 : 0, pod.h ? 1 : 0);
+    world_put(sc, rec, +pod.k, pod);
     scan_keys(sc, 'regions[].map.pods[]', pod, POD_TAKEN.concat(['x', 'y', 'h', 'out', 'bur']));
   }
 }
