@@ -7,7 +7,6 @@
   "land": 20,
   "main": 1,
   "render": 1,
-  "state": 4,
   "ui": 2
  },
  "test_only_files": {
