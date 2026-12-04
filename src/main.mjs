@@ -237,8 +237,7 @@ function game_changed() {
   page_sync();
 }
 
-// The hold of Call begins (1) or ends (0): the map takes its next layers, or the peek shows the place and stops (main-hold.mjs); no action,
-// no light, no save.
+// The hold of Call begins (1) or ends (0): the map's next layers or the peek (main-hold.mjs); no action, no light, no save.
 function hold_set(on) {
   if (map_up(play.game) === 1) {
     if (on === 1 && hold_can(play) === 1) { map_hold(); view_redraw(); }
