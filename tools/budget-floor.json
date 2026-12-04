@@ -1,5 +1,5 @@
 {
- "total": 2727134,
+ "total": 2727326,
  "rows": {
   "a place's facts x 321": 584220,
   "the place drawer's pieces (ground, props and crowns)": 478800,
@@ -14,7 +14,7 @@
   "the game record, without its places": 45070,
   "a level x 3": 32499
  },
- "internal": 169358,
+ "internal": 169550,
  "raises": [
   {
    "before": 2496710,
@@ -289,6 +289,16 @@
    ],
    "why": "format 24 adds pl_cr_visitor, lc_visitor and night_calm_win (the calm window's saved fields)",
    "commit": "ede4e2f"
+  },
+  {
+   "before": 2727134,
+   "after": 2727326,
+   "rows": [
+    "the total: 2727134 -> 2727326",
+    "the internal rows: 169358 -> 169550"
+   ],
+   "why": "the print marks",
+   "commit": "cf74c818"
   }
  ]
 }
