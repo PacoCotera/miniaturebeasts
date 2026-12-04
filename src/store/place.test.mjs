@@ -10,7 +10,7 @@ import {
 import { place_hand, place_hand_piece, place_hand_find, place_hand_pod, place_hand_open, place_hand_fit } from './place-hand.test.mjs';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_POD, GROUND_WOOD } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_BURROW, FEAT_CRACK, FEAT_HOLE, feat_is_cave } from '../data/pieces.mjs';
 
 const N = 24 * 28;
 const M = 27 * 31;
@@ -51,6 +51,19 @@ function bytes_make(change) {
 }
 
 const list = (a) => Array.from(a);
+
+test('the burrow, the crack and the hole of the cave are three kinds that round-trip, and all three are cave pieces', () => {
+  const { bytes } = bytes_make((pl, g) => {
+    g.feats.push({ id: 'n0', kind: 'n', x: 3, y: 4 }, { id: 'g', kind: 'g', x: 11, y: 1 }, { id: 'd', kind: 'd', x: 15, y: 13 });
+  });
+  const out = place_new();
+  assert.equal(place_view(bytes, out), PLACE_VIEW_OK);
+  const f = out.fit[0];
+  assert.deepEqual(list(f.feat_kind).slice(4, 7), [FEAT_HOLE, FEAT_BURROW, FEAT_CRACK]);
+  assert.deepEqual([list(f.feat_x).slice(4, 7), list(f.feat_y).slice(4, 7)], [[3, 11, 15], [4, 1, 13]]);
+  assert.deepEqual(list(f.feat_kind).map(feat_is_cave), [0, 0, 0, 0, 1, 1, 1, 0].map(Boolean));
+  assert.equal(feat_is_cave(FEAT_STONE), false);
+});
 
 test('a place packed and viewed is equal in every field', () => {
   const { bytes, place, grid } = bytes_make();
@@ -167,6 +180,7 @@ function refuses(change, code) {
 test('a wrong magic, format 1 or another shape is not a place of this format', () => {
   refuses((b) => { b[0] = 0x4a; return b; }, PLACE_VIEW_ERR_FORMAT);
   refuses((b) => { b[PLACE_AT_FORMAT] = 1; return b; }, PLACE_VIEW_ERR_FORMAT);
+  refuses((b) => { b[PLACE_AT_FORMAT] = 2; return b; }, PLACE_VIEW_ERR_FORMAT);   // a baked place of format 2 (one kind for the cave) is not read
   refuses((b) => { b[PLACE_AT_FORMAT] = 0; b[PLACE_AT_FORMAT + 1] = 2; return b; }, PLACE_VIEW_ERR_FORMAT);
   refuses((b) => { b[PLACE_AT_W] = 26; return b; }, PLACE_VIEW_ERR_FORMAT);
   refuses((b) => { b[PLACE_AT_FIT_BY + 3] = 2; return b; }, PLACE_VIEW_ERR_FORMAT);

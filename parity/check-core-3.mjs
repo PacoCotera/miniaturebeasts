@@ -13,7 +13,7 @@ import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFI
 import { WHY_OPEN, WHY_EDGE, WHY_LINE, WHY_RIM, WHY_BLOCKED, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY } from '../src/data/walk.mjs';
 import { podw_put } from '../src/state/hold.mjs';
 import { HOW_SLAB } from '../src/data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../src/data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../src/data/pieces.mjs';
 import { PHASE_MAP, PHASE_PLACE } from '../src/data/expedition.mjs';
 import { PART_FROM } from '../src/data/day.mjs';
 import { WORD_LAND_NAME } from '../src/data/words.mjs';
@@ -133,7 +133,7 @@ function front_has_piece(lv, x, y) {
   const fit = lv.grid.fit[0];
   for (let s = 0; s < fit.feat_n; s++) {
     const kind = fit.feat_kind[s];
-    if (fit.feat_x[s] === x && fit.feat_y[s] === y && (kind === FEAT_STONE || kind === FEAT_CUP || kind === FEAT_CAVE)) return true;
+    if (fit.feat_x[s] === x && fit.feat_y[s] === y && (kind === FEAT_STONE || kind === FEAT_CUP || feat_is_cave(kind))) return true;
   }
   return false;
 }

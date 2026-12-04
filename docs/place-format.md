@@ -2,7 +2,7 @@
 
 The game never makes land. A place is baked once, by the reference's own baker, and the game reads the file. The same seed and cell are the same land by construction. (2026-12-02: the maker being ported in `src/land/` is the Station's; the Companion plays the places the Station uploads to it at the dock: `docs/land-maker-port.md`, 'The Station makes, the Companion plays'.)
 Reference: the JS game at commit `f901589` (read-only, never changed).
-Format 2 (a place as bytes) is `docs/place-format-2.md` and is what the game reads since `rewrite-place-bin-2`; the art files as bytes are `docs/art-format.md`. **Nothing in `src/` reads format 1 any more.** What still reads it: the bridge `tools/place-pack.mjs` (JSON to format 2, for the land in force and the older place files kept in `baked/`), the land chain's bakers (`tools/bake-all.mjs`, `bake-creatures.mjs`, `bake-place.mjs`, `check-against-page.mjs`), and `parity/show-grid.mjs`. It lives until `rewrite-land-bin-1` writes the records from the baker and deletes the JSON.
+Format 2 (a place as bytes) is `docs/place-format-3.md` and is what the game reads since `rewrite-place-bin-2`; the art files as bytes are `docs/art-format.md`. **Nothing in `src/` reads format 1 any more.** What still reads it: the bridge `tools/place-pack.mjs` (JSON to format 2, for the land in force and the older place files kept in `baked/`), the land chain's bakers (`tools/bake-all.mjs`, `bake-creatures.mjs`, `bake-place.mjs`, `check-against-page.mjs`), and `parity/show-grid.mjs`. It lives until `rewrite-land-bin-1` writes the records from the baker and deletes the JSON.
 
 ## Files (`baked/`)
 
@@ -18,7 +18,7 @@ Format 2 (a place as bytes) is `docs/place-format-2.md` and is what the game rea
 | `hold-art.json` | Step 4's pictures, from the reference's signed files by `parity/bake-hold-art.mjs`: the 32 x 32 slab and the pods (one a shell, at 1x and 2x), as palette numbers of `walk-art.json`, with where the page lays each in its box. |
 | `pieces-art.json` | The stone family's pictures, from the reference's signed files (art/stone, art/props) by `parity/bake-pieces-art.mjs`: the small stone (a, b) and the tall one in plain, charged and warm, the stone's ground shadow with the tables that blend it over the ground, the dew cups, the strike marks with the glass shard and the tuft, as palette numbers of `walk-art.json`; `sources` lists the hash of each source file. Read by `store/piecesart.mjs`, drawn by `render/pieces.mjs`. |
 
-Written by `tools/bake-place.mjs`; the places are read by `tools/place-pack.mjs`, which makes format 2 of them (`docs/place-format-2.md`). Every JSON file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
+Written by `tools/bake-place.mjs`; the places are read by `tools/place-pack.mjs`, which makes format 2 of them (`docs/place-format-3.md`). Every JSON file is plain JSON (or raw bytes) with `"format": 1`; a reader refuses any other format.
 
 ## A place file
 

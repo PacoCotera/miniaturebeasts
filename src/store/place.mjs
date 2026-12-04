@@ -1,4 +1,4 @@
-// The reader of a place record (docs/place-format-2.md): the bytes come in from the caller (the page fetches the file, a test makes them
+// The reader of a place record (docs/place-format-3.md): the bytes come in from the caller (the page fetches the file, a test makes them
 // with land/place-pack.mjs, the device has them in a buffer); nothing here touches a file or the page. A bad file comes back as a code,
 // never a throw. The reader is a view: the record it fills holds the header's numbers and typed arrays that look into the bytes
 // themselves, so nothing of a place is copied and no list is made.

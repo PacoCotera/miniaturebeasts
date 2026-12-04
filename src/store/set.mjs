@@ -1,5 +1,5 @@
 // The places a game is played in: the realm of one seed and the places of it, made into what the rules read (the world record, one
-// level for each place, who lives in it). A place comes in as the bytes of its record (docs/place-format-2.md: the page fetches
+// level for each place, who lives in it). A place comes in as the bytes of its record (docs/place-format-3.md: the page fetches
 // places/<cell>.bin, a script reads it from disk); a file that is not whole comes back as an error code and the place's cell, never a
 // throw.
 import { place_new, place_view, PLACE_VIEW_OK } from './place.mjs';

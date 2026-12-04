@@ -1,5 +1,5 @@
 // An art pack's bytes made from its entries (docs/art-format.md). Pure: entries in, bytes out, no file touched, a code back and never a
-// throw. It is in land/ because the Station writes the seed's packs with this same function later (docs/place-format-2.md, 'The seed's
+// throw. It is in land/ because the Station writes the seed's packs with this same function later (docs/place-format-3.md, 'The seed's
 // other files'); tools/art-pack.mjs is its first caller, with the bakers' pictures.
 // An entry is { kind, wide, w, h, dx, dy, numbers }: kind PACK_KIND_TABLE (w, h, dx, dy 0) or PACK_KIND_PICTURE (w * h numbers, row by
 // row), wide the bytes a number (1, 2 or 4) and numbers any list of whole numbers that fit that width.

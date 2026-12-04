@@ -1,7 +1,7 @@
 // A place packed: the baker's records of one place (the `place` and `grid` of a place file, with its cell and seed) made into the bytes of
-// a place record (docs/place-format-2.md). This is the one place where the baked words become codes: a piece's kind letter, a slab's
+// a place record (docs/place-format-3.md). This is the one place where the baked words become codes: a piece's kind letter, a slab's
 // `under`, an opening's side, the ground's name, an id such as b3, a find slot's first kind. It never clips a number and never skips a
-// piece: what the format has no room for is refused with a code and the field's name (docs/place-format-2.md, 'What the writer refuses').
+// piece: what the format has no room for is refused with a code and the field's name (docs/place-format-3.md, 'What the writer refuses').
 import {
   PLACE_MAGIC, PLACE_FORMAT, PLACE_W, PLACE_H, PLACE_FIT_MAX, PLACE_BY_N, PLACE_HEADER, PLACE_AT_FORMAT, PLACE_AT_CELL, PLACE_AT_SEED,
   PLACE_AT_BYTES, PLACE_AT_W, PLACE_AT_H, PLACE_AT_APRON, PLACE_AT_LAYER_N, PLACE_AT_GROUND, PLACE_AT_SPAWN_X, PLACE_AT_SPAWN_Y,

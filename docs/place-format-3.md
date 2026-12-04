@@ -1,4 +1,4 @@
-# Place format 2: a place as bytes, and the region that packs 320 of them
+# Place format 3: a place as bytes, and the region that packs 320 of them
 
 Architect's decision, 2026-12-03 (rewrite-architect-12), for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job: have an architect brief it now." Read at main `1a134fd`. **Built by `rewrite-place-bin-1`:** the numbers (`data/place-file.mjs`), the writer (`land/place-pack.mjs`), the reader (`store/place.mjs`), the bridge (`tools/place-pack.mjs`) and the check (`tools/place-check.mjs`: 15,360 of 15,360 places equal). **The spawn areas are added by `rewrite-place-spawns-1`** (header byte 35 and the areas section; no new format number: the land's places are packed again, the sections before the areas do not move and the fits start the areas' padded bytes later, as their `at_fit` says). **Step 2 is built by `rewrite-place-bin-2` (commits `34aea01` and `7af4753`):** the game reads the record, and `baked_place_load` and `place-check` are gone. The jobs are in 'The order' below; each one changes this page in the commit that builds its part. Format 1 (the JSON files the baker writes and the bridge reads) is `docs/place-format.md`.
 
@@ -10,13 +10,28 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.1: the baked place is parse
 2. **The reader is a view.** It checks the header and hands back a record of numbers and typed arrays that point into the file's own bytes. Nothing is parsed into new lists. The C port reads the same bytes through pointers.
 3. **It holds what the game reads, and nothing else.** 14,604 bytes a place on average over the 48 seeds, against 61,620 as JSON. The keys of today's file that no rule or drawer reads are not carried (the list is below).
 4. **A region is a directory over the same bytes:** a header, an index of 320 entries, the seed's other files and the 320 place records, each place deflated. 1.0 to 1.2 MB of places a region, against the hardware desk's line of 4.0 MB. Not a second format: one more set of fields in front.
-5. **One format version is read.** A reader refuses anything but format 2. When the format changes, the number changes, the Station makes the land again, and the old reader is deleted in the same job.
+5. **One format version is read.** A reader refuses anything but format 3. When the format changes, the number changes, the Station makes the land again, and the old reader is deleted in the same job.
+
+## What format 3 changed (`rewrite-place-holes-1`)
+
+One thing: **the cave family's three pieces are three kinds.** Format 2 folded the reference's `g`, `d` and `n` into one kind, so a hole could not be told from the burrow or the crack. Format 3 keeps them apart, in the fits' `kind` array (byte 0 of each fit's lists, see 'Fits' below):
+
+| Kind | Code | The reference's letter | What it is there |
+| --- | --- | --- | --- |
+| `FEAT_BURROW` | 6 | `g` | the gate's burrow: one, at the top edge of the gate's place, dug open or shut (`burrowArt`, index.html f901589 :5707) |
+| `FEAT_CRACK` | 7 | `d` | the crack of the deep place: one, on the swimmer's island, glinting once seen (`CRACK`, :5705) |
+| `FEAT_HOLE` | 8 | `n` | a hole of a cave's floor, where a Tuikis dives and hides (`holeArt`, :5702; `nearestHole` :3606 reads exactly this letter) |
+
+- **The code of format 2 was 6 for all three.** Nothing else in the record moved: the same bytes, the same order, the same sizes. A place of format 3 differs from the format 2 one of the same land in the `kind` byte of each of these pieces and in the `format` field, 2 to 3.
+- **`feat_is_cave(kind)`** (`data/pieces.mjs`) is true for the three: the readers that mean "any cave piece" (`rules/front.mjs`) ask it. There is no `FEAT_CAVE` constant.
+- **A format 2 file is refused** by `place_view` (`PLACE_VIEW_ERR_FORMAT`): the land is baked, not saved, so there is no migration; the Station makes the land again (`f901589-4`) and the 48 seeds' files are the new ones. This is not a save field and `SAVE_FORMAT` did not move.
+- **The byte offsets are those of format 2** (the header and sections below); only the value of the `format` field at offset 4 and the kind codes above changed.
 
 ## What the game reads of a place today
 
 Counted by `runs/rewrite-architect-12/readers.sh` over `src/` without `land/`, `convert/` and the tests.
 
-| Today's key | Read by | In format 2 |
+| Today's key | Read by | In format 3 |
 | --- | --- | --- |
 | `grid.w`, `grid.h` | every rule that walks (133 and 78 sites) | header `w`, `h` |
 | `grid.tiles`, `reach`, `clear`, `shelter`, `press`, `steep`, `rimSteps`, `compId`, `raised` (a byte a tile) | `rules/walk.mjs`, `edge.mjs`, `landing.mjs`, `seen.mjs`, `sites.mjs`, `idle.mjs`, `stones.mjs`, `state/level.mjs`, `store/level.mjs` | the nine grid layers, a byte a tile, as they are |
@@ -45,7 +60,7 @@ Little-endian. Offsets are from the record's first byte. `n` is `w * h` (672). `
 | Offset | Bytes | Field | Holds |
 | --- | --- | --- | --- |
 | 0 | 4 | magic | the letters `MBPL` |
-| 4 | 2 | `format` | 2 |
+| 4 | 2 | `format` | 3 |
 | 6 | 2 | `cell` | the realm cell, 0 to 319 |
 | 8 | 4 | `seed` | |
 | 12 | 4 | `bytes` | the record's whole length |
@@ -125,7 +140,7 @@ The writer never clips and never guesses. It stops, naming the place and the fie
 
 `land/place-pack.mjs`: one pure function from a place's records to its bytes. `land/` is the Station's layer, and the writer is the Station's (`land/map-pack.mjs` is the precedent). Three callers:
 
-- **`tools/place-pack.mjs`, the bridge:** it reads today's JSON place files and writes format 2. It lives only while the JSON files do.
+- **`tools/place-pack.mjs`, the bridge:** it reads today's JSON place files and writes format 3. It lives only while the JSON files do.
 - **The baker,** once it is on `src/land/` (after `rewrite-land-join-1-3`): it hands the writer its own records and no JSON is written.
 - **The tests:** a test that needs a place makes its bytes with the writer and reads them with the reader, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
 
@@ -145,16 +160,16 @@ Two checks, at two moments.
 | | Bytes |
 | --- | --- |
 | A place as JSON today | 61,620 on average |
-| **A place in format 2** | **14,604 on average; 20,052 the largest** |
+| **A place in format 3** | **14,604 on average; 20,052 the largest** |
 | of it, the nine grid layers | 6,048 |
 | of it, the ground | 4,663 |
 | of it, the decals | 3,215 |
 | of it, the props | 465 |
 | of it, the fits | 112 |
 | of it, the header and the openings | about 100 |
-| A place in format 2, deflated | 3,427 on average; 6,894 the largest |
+| A place in format 3, deflated | 3,427 on average; 6,894 the largest |
 | A region's 320 places as JSON | 18.5 to 21.2 MB |
-| A region's 320 places in format 2 | 4.55 to 4.79 MB |
+| A region's 320 places in format 3 | 4.55 to 4.79 MB |
 | **A region's 320 places, each deflated** | **1.02 to 1.26 MB** |
 | Seed 1's JSON places, each gzipped | 2.35 MB |
 
@@ -171,7 +186,7 @@ The hardware desk's rules for it are `hardware-desk/boards/devices/dock-link.md`
 | Offset | Bytes | Field |
 | --- | --- | --- |
 | 0 | 4 | the letters `MBRG` |
-| 4 | 2 | `format`: 2, the place format's number (the `format` of the hardware desk's `region.offer`) |
+| 4 | 2 | `format`: 3, the place format's number (the `format` of the hardware desk's `region.offer`) |
 | 6 | 2 | `places`: 320 |
 | 8 | 4 | `seed` |
 | 12 | 1 | cells across: 16 |

@@ -1,7 +1,7 @@
 // Bakes each seed's stones once, from the place records already baked (no reference run): baked/land/<version>/seeds/<seed>/stones.json. The warm choice at a set-out reads the stones of every place of the reach,
 // and the game holds only the places near him, so the far places' stones are read from here (state/stones.mjs). For each cell that has a stone in any fit: the place's width and height (the sun's choice counts
 // say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each fit its stones as [number, x, y, made charge].
-// The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-2.md).
+// The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-3.md).
 //   node tools/bake-stones.mjs [seed ...]     no seeds: all the set's seeds
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

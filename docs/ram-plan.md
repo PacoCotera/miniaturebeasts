@@ -97,7 +97,7 @@ Added 2026-12-02 19:0x (rewrite-architect-8), for OWNER 2026-12-02 18:4x: "weren
 | --- | --- | --- | --- |
 | The region in play: 320 places and the seed's four other files | 5.4 to 6.2 MB packed (an estimate); 2.9 MB with each cell deflated (the hardware desk's measure of the game's format 2) | flash: the 16 MB of files above the two program copies | `docs/land-maker-port.md`; `hardware-desk/boards/devices/architecture.md` section 3 |
 | A region arriving at the dock, whole before its fingerprint is checked and it is written | up to 6 MB, at the dock only | PSRAM | the hardware desk's plan: "an arriving file up to 6 at the dock" (`architecture.md` section 6); the largest packed regions would pass it, so the format deflates or sends in parts |
-| The place he is in and its eight neighbours, read from flash | 131,571 at the average place of 14,619 bytes; 180,504 if all nine were the largest (20,056) | PSRAM | measured over the 48 seeds, `docs/place-format-2.md` (2026-12-03; it replaces rewrite-architect-7's estimate of about 150,000) |
+| The place he is in and its eight neighbours, read from flash | 131,571 at the average place of 14,619 bytes; 180,504 if all nine were the largest (20,056) | PSRAM | measured over the 48 seeds, `docs/place-format-3.md` (2026-12-03; it replaces rewrite-architect-7's estimate of about 150,000) |
 | A place's state: 321 records of 1,276 bytes | 409,596 | PSRAM | already in the split above |
 | The level in play | 19,230 | internal | already in the split above |
 

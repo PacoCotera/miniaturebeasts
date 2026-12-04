@@ -1,21 +1,24 @@
-// The words of a baked place and the codes the format gives them (docs/place-format-2.md): a piece's kind letter, a ground's name, a slab's
+// The words of a baked place and the codes the format gives them (docs/place-format-3.md): a piece's kind letter, a ground's name, a slab's
 // `under`, a spawn area's species. Pure functions of one word; the writer (land/place-pack.mjs) is the only caller, and the one place where
 // a baked word becomes a code.
 import { FEAT_BUSH } from '../data/walk.mjs';
 import {
   FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE,
 } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_BURROW, FEAT_CRACK, FEAT_HOLE } from '../data/pieces.mjs';
 import { LIFE_KIND_NAMES } from './life-k.mjs';
 
-// The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g, d and n the cave's. 0 for a letter nobody knows.
+// The kind of a baked piece's letter: b a bush, s a slab, k a stone, u a dew cup, g a burrow, d a crack, n a hole.
+// 0 for a letter nobody knows.
 export function kind_of(letter) {
   switch (letter) {
     case 'b': return FEAT_BUSH;
     case 's': return FEAT_SLAB;
     case 'k': return FEAT_STONE;
     case 'u': return FEAT_CUP;
-    case 'g': case 'd': case 'n': return FEAT_CAVE;
+    case 'g': return FEAT_BURROW;
+    case 'd': return FEAT_CRACK;
+    case 'n': return FEAT_HOLE;
     default: return 0;
   }
 }

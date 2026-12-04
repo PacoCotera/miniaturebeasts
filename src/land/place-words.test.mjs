@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { kind_of, ground_of, under_of, species_of, key_unknown } from './place-words.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_BURROW, FEAT_CRACK, FEAT_HOLE } from '../data/pieces.mjs';
 
-test('a piece letter is its kind, the three of the cave are one, and an unknown letter is 0', () => {
-  assert.deepEqual(['b', 's', 'k', 'u', 'g', 'd', 'n', 'x'].map(kind_of), [FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_CAVE, FEAT_CAVE, FEAT_CAVE, 0]);
+test('a piece letter is its kind, the three of the cave are a kind each, and an unknown letter is 0', () => {
+  assert.deepEqual(['b', 's', 'k', 'u', 'g', 'd', 'n', 'x'].map(kind_of), [
+    FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_BURROW, FEAT_CRACK, FEAT_HOLE, 0,
+  ]);
 });
 
 test('a ground name is its code, and any other word is meadow', () => {

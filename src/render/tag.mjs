@@ -107,8 +107,8 @@ function tile_block(sc, cam, tx, ty) {
 
 // The pods, the stones and the fruit lying on the ground, where they are in sight; fruit he put down also where only the sight reaches
 // (put_seen: the veil does not hide it). The reference also keeps clear of the cave's crack ('d', with the ring round it once seen) and
-// the lime pods ('i'): the rewrite's level has one kind for what a cave holds ('g', 'd' and 'n', FEAT_CAVE) and none for 'i', and nothing
-// says whether the crack was seen, so they are left out until the state holds them.
+// the lime pods ('i'): the level has no kind for 'i' and nothing says whether the crack (FEAT_CRACK) was seen, so they are left out until
+// the state holds them.
 function finds_block(sc, cam) {
   const pl = game_here(sc.g);
   for (let i = 0; i < pl.pod.n; i++) if (pl.pod.hid[i] === 0) tile_block(sc, cam, pl.pod.x[i] + APRON, pl.pod.y[i] + APRON);

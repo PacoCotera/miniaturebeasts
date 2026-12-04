@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_feat_at, level_piece_at } from '../state/level.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_CAVE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../data/pieces.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
@@ -59,7 +59,7 @@ export function front_at(game, lv, x, y, out) {
   if (slot >= 0) { out.kind = FRONT_SLAB; out.slot = slot; return; }
   // a stone, a cup or a mark, the reference's set pieces: after the bushes and slabs of its feats, before a pod
   slot = level_piece_at(lv, x, y, 1);
-  if (slot >= 0 && lv.feat_kind[slot] !== FEAT_CAVE) { out.kind = piece_front(lv.feat_kind[slot]); out.slot = slot; return; }
+  if (slot >= 0 && !feat_is_cave(lv.feat_kind[slot])) { out.kind = piece_front(lv.feat_kind[slot]); out.slot = slot; return; }
   front_last(game, lv, x, y, out);
 }
 

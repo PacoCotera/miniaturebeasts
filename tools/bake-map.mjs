@@ -77,7 +77,7 @@ function entry_make(ctx, bytes, cell) {
   ctx.entry.flag_y = place.spawn_y;
 }
 
-// The cell's landmark, as the place's own file keeps it. The place's .bin (viewed above) does not carry it (docs/place-format-2.md): it is read
+// The cell's landmark, as the place's own file keeps it. The place's .bin (viewed above) does not carry it (docs/place-format-3.md): it is read
 // from the place's JSON (places/<id>.json, `place.holdLandmark`) the way tools/bake-creatures.mjs reads a place's JSON, until the land's own
 // places carry it. Null for a place with none.
 function landmark_read(dir, id) {

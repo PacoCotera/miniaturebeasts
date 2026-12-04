@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE, PIECE_FRESH_MAX, PIECE_TUFT_MAX, TURN_NONE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_HOLE, PIECE_FRESH_MAX, PIECE_TUFT_MAX, TURN_NONE } from '../data/pieces.mjs';
 import { place_hand, place_hand_piece, place_hand_fit } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { level_fit_put, level_piece_at, level_mark_add } from './level.mjs';
@@ -18,7 +18,7 @@ const H = 8;
 // In the order the game's lists hold them: the bush and the slab, then the stones, the cup and the cave's piece.
 const FEATS = [
   { kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_SLAB, id: 0, x: 4, y: 4 }, { kind: FEAT_STONE, id: 0, x: 1, y: 1, ch: 2 },
-  { kind: FEAT_CUP, id: 0, x: 3, y: 3, full: 1, hollow: 1 }, { kind: FEAT_CAVE, id: 0, x: 5, y: 5 }, { kind: FEAT_STONE, id: 1, x: 6, y: 6, ch: 0 },
+  { kind: FEAT_CUP, id: 0, x: 3, y: 3, full: 1, hollow: 1 }, { kind: FEAT_HOLE, id: 0, x: 5, y: 5 }, { kind: FEAT_STONE, id: 1, x: 6, y: 6, ch: 0 },
 ];
 const OTHER = [{ kind: FEAT_BUSH, id: 0, x: 2, y: 2 }, { kind: FEAT_STONE, id: 1, x: 7, y: 7, ch: 0 }];
 
@@ -45,7 +45,7 @@ function make_level() {
 test('the level holds bushes and slabs first, then stones, cups and the cave\'s, then the strike marks, each as it was made', () => {
   const lv = make_level();
   assert.equal(lv.feat_n, 7);
-  assert.deepEqual(Array.from(lv.feat_kind.slice(0, 7)), [FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_CAVE, FEAT_STONE, FEAT_MARK]);
+  assert.deepEqual(Array.from(lv.feat_kind.slice(0, 7)), [FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_HOLE, FEAT_STONE, FEAT_MARK]);
   assert.equal(lv.feat_ch[2], 2);
   assert.equal(lv.feat_full[3], 1);
   assert.equal(lv.feat_hollow[3], 1);

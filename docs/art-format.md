@@ -1,6 +1,6 @@
 # The art files as bytes: one pack format, one reader
 
-Architect's decision, 2026-12-03 (rewrite-architect-12), with `docs/place-format-2.md`, for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job". Read at main `1a134fd`. **Built** in `rewrite-art-bin-1`: the format `ca62371`, `40788a3`; the entry numbers, `tools/art-pack.mjs` and the fifteen packs `5df5a7c`; the new loaders beside the old `dfa578f`; the game on the packs, the JSON loaders deleted `80568f0`; the tile set and the walk table on the pack's tables `899a6e5`; the page's staging and this page, the commit after it. The tables below are the files as they were when it was decided; the packs are in `baked/pack/` (`<family>.pack`, names in `data/pack-file.mjs`), and `node tools/art-pack.mjs --check` is the standing check that each pack is what the bakers' JSON makes.
+Architect's decision, 2026-12-03 (rewrite-architect-12), with `docs/place-format-3.md`, for the lead's order of 12-02 20:38: "F1, place format 2 and binary art, is the C port's first job". Read at main `1a134fd`. **Built** in `rewrite-art-bin-1`: the format `ca62371`, `40788a3`; the entry numbers, `tools/art-pack.mjs` and the fifteen packs `5df5a7c`; the new loaders beside the old `dfa578f`; the game on the packs, the JSON loaders deleted `80568f0`; the tile set and the walk table on the pack's tables `899a6e5`; the page's staging and this page, the commit after it. The tables below are the files as they were when it was decided; the packs are in `baked/pack/` (`<family>.pack`, names in `data/pack-file.mjs`), and `node tools/art-pack.mjs --check` is the standing check that each pack is what the bakers' JSON makes.
 
 The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file is JSON, each with its own loader that checks it field by field (5 of the 30 most complex functions of the code), and `main-load.mjs` repeats "load, compare, throw" fourteen times. On the device that is a JSON parser in flash, or fifteen formats.
 
@@ -41,7 +41,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file i
 | **All of it** | **2,900,732** (1,053,805 of JSON, 1,846,927 binary) | | 17 loaders, 23 files | | 178 pictures the script finds | **about 2.31 MB as packs** | |
 
 - **Not files:** the words are `src/data/*-words.mjs`, code, and the font is built into the LVGL module. `baked/realm.json`, `baked/creatures.json`, `baked/places/` and `baked/seeds/` are older sets that tests and tools read; the page does not.
-- **The seed's files** (the places, the realm, the manifest, the roam, the stones, the map) are in `docs/place-format-2.md`.
+- **The seed's files** (the places, the realm, the manifest, the roam, the stones, the map) are in `docs/place-format-3.md`.
 
 ## The pack
 
@@ -119,14 +119,14 @@ The one family whose record changes shape, because today it carries words:
 - `pack_open(bytes, family, out)` checks the magic, the format, the family, the length, and that every entry lies inside the file. A code comes back, never a throw.
 - `pack_table(p, id)` gives the entry's numbers as a typed array over the file's bytes (1, 2 or 4 bytes a number).
 - `pack_pic(p, id, out)` fills a picture record: `w`, `h`, `dx`, `dy` and the same typed array as `pixels`.
-- The bytes must start on a multiple of 4 in their buffer; byte order as in `docs/place-format-2.md`, 'The reader'.
+- The bytes must start on a multiple of 4 in their buffer; byte order as in `docs/place-format-3.md`, 'The reader'.
 - **One code for "not whole"** for every family, and the family's number says which: `main-load.mjs`'s fourteen compares become one.
 
 Each family's module (`store/hudart.mjs` and the rest) keeps its name and what it returns, and becomes a few lines: open the pack, take the entries by their numbers, check each picture is the size `data/` says. The pictures LVGL shows are still made into 4 bytes a pixel there, as today. `baked_tiles_load`, `baked_walk_load` and every `*_ERR_*` list of the art loaders go.
 
 ## The writer and the sources
 
-- **`land/pack-write.mjs`:** one pure function from a list of entries to a pack's bytes. It is in `land/` because the Station writes the seed's packs with the same function (`docs/place-format-2.md`, 'The seed's other files'); the tests may make a pack with it, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
+- **`land/pack-write.mjs`:** one pure function from a list of entries to a pack's bytes. It is in `land/` because the Station writes the seed's packs with the same function (`docs/place-format-3.md`, 'The seed's other files'); the tests may make a pack with it, as `store/mapfile.test.mjs` does with `land/map-pack.mjs`.
 - **`tools/art-pack.mjs`:** reads the bakers' JSON files and the binary files beside them, and writes the fifteen packs to `baked/pack/`: `tiles`, `walk`, `creature`, `hud`, `look`, `fx`, `weather`, `mapmarks`, `hold`, `pieces`, `light` (with the veil's table), `daystrip`, `faces`, `cards`, `probe` (with the icons). `--check` makes them again and compares byte for byte.
 - **The bakers' JSON stays in git as a source** and is no longer staged into the page. Thirteen scripts write it, five of them in Python, from the art desk's signed pictures; they run when a picture changes. A job that adds a picture runs its baker, then `tools/art-pack.mjs`, and adds the entry's number in `data/`.
 - **The other way** is for each baker to write its pack itself. It removes the JSON from git and costs thirteen scripts changed, a pack writer in Python, and nothing for the device. Not recommended; it is the lead's to say.

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {
   placepack_new, place_pack, PLACE_PACK_OK, PLACE_PACK_ERR_SHAPE, PLACE_PACK_ERR_COUNT, PLACE_PACK_ERR_RANGE, PLACE_PACK_ERR_WORD, PLACE_PACK_ERR_KEY,
 } from './place-pack.mjs';
-import { PLACE_MAGIC, PLACE_HEADER, PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
+import { PLACE_MAGIC, PLACE_FORMAT, PLACE_HEADER, PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { FEAT_BUSH, FEAT_MAX } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_POD, UNDER_MAT, GROUND_ROCK, GROUND_MEADOW } from '../data/hold.mjs';
-import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_CAVE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP, FEAT_MARK, FEAT_BURROW } from '../data/pieces.mjs';
 
 const N = 24 * 28;
 const M = 27 * 31;
@@ -51,7 +51,7 @@ function packed() {
 test('the header names the record: magic, format, cell, seed, length and the shape', () => {
   const { bytes } = packed();
   assert.deepEqual(Array.from(bytes.subarray(0, 4)), PLACE_MAGIC);
-  assert.equal(u16(bytes, 4), 2);
+  assert.equal(u16(bytes, 4), PLACE_FORMAT);
   assert.equal(u16(bytes, 6), 217);
   assert.equal(u32(bytes, 8), 4000000001);
   assert.equal(u32(bytes, 12), bytes.length);
@@ -124,7 +124,7 @@ test('a fit is laid bushes and slabs first, then stones, cups and the cave, then
   assert.equal(feat_n, 8);
   assert.deepEqual([bytes[table + 5], bytes[table + 6], bytes[table + 7]], [2, 1, 0]);
   const col = (a) => Array.from(bytes.subarray(at + a * feat_n, at + (a + 1) * feat_n));
-  assert.deepEqual(col(0), [FEAT_SLAB, FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_CAVE, FEAT_CUP, FEAT_MARK]);
+  assert.deepEqual(col(0), [FEAT_SLAB, FEAT_BUSH, FEAT_SLAB, FEAT_STONE, FEAT_CUP, FEAT_BURROW, FEAT_CUP, FEAT_MARK]);
   assert.deepEqual(col(1), [0, 3, 1, 0, 0, 0, 1, 1], 'the id is the number of b3');
   assert.deepEqual(col(2), [8, 13, 2, 14, 5, 1, 6, 7]);
   assert.deepEqual(col(4), [UNDER_POD, 0, UNDER_MAT, 0, 0, 0, 0, 0]);

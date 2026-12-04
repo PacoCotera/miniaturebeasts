@@ -7,8 +7,16 @@ export const FEAT_CUP = 4;       // a dew cup ('u'): feat_full and feat_hollow a
 // a strike mark ('q'): the baked one carries its age (feat_age) and glass (feat_glass); a fresh one has feat_fresh, its place in the
 // place's fresh list + 1
 export const FEAT_MARK = 5;
-// what the cave holds ('g', 'd', 'n'): only its tile is known, so the walk refuses it as it did when the pieces were a loose list
-export const FEAT_CAVE = 6;
+// The three pieces of the cave family, each its own kind (the reference's lay.feats 'g', 'd' and 'n'); only their tile is known, so the
+// walk refuses them as it did when the pieces were a loose list.
+export const FEAT_BURROW = 6;    // 'g': the gate's burrow (one in the gate's place, top edge), dug open or shut
+export const FEAT_CRACK = 7;     // 'd': the crack of the deep place (one, on the swimmer's island), glinting once seen
+export const FEAT_HOLE = 8;      // 'n': a hole of a cave's floor, where a Tuikis dives and hides (nearestHole, index.html :3606)
+
+// Is the kind one of the cave family, whichever of the three? The readers that mean "a cave piece" ask this, never a range.
+export function feat_is_cave(kind) {
+  return kind === FEAT_BURROW || kind === FEAT_CRACK || kind === FEAT_HOLE;
+}
 
 // The most pieces a place's list holds: 11 is the most any fit of any place of the 48 seeds holds together with its strike marks
 // (tools/count-pieces.mjs), and PIECE_FRESH_MAX is the room for the fresh marks a storm adds. data/walk.mjs FEAT_MAX is their sum.
