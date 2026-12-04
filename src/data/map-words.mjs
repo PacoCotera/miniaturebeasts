@@ -18,3 +18,21 @@ export const WORD_START_NOTE = 'storm start';   // the start map's title bar, ri
 export const WORD_STORM_IN = 'in the storm';
 export const WORD_STORM_BEHIND = 'storm moving away';
 export const WORD_STORM_ACTIONS = ['storm here in ', ' action', ' actions'];   // before the number, after it for one, after it for more
+
+// The map card's words, the editor's, final (/home/mb/mb/editorial/game-words/map-card.md, bus 0065f716d4 and 4fa67f, 2026-12-03),
+// letter for letter. What the game fills stands before or after the piece as its comment says; the middle dot is the game's own.
+export const WORD_CARD_SEEN_TODAY = ' · seen today';            // after the place's name
+export const WORD_CARD_SEEN_BEFORE = ' · seen before';
+export const WORD_CARD_SURVEYED = 'Surveyed · not seen yet';
+export const WORD_CARD_NOT_KNOWN = 'Not known';
+export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loika's name, the turn after it (her page writes the T so)
+export const WORD_CARD_TRACKS = 'Tracks · creatures here';
+export const WORD_CARD_POD = 'Pod · found, not taken';
+export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
+export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the count
+export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
+export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
+export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
+export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
+export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
+export const WORD_CARD_TRAIL = 'Trail · the way you walked';

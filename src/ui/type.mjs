@@ -6,6 +6,7 @@ import { TYPE_CODES, TYPE_WIDTHS, TYPE_ALIAS } from '../data/ref-type.mjs';
 
 const TYPE_SCALE = 2;
 export const TYPE_H = 18;        // the font's line: seven rows of capitals and two of descenders, 9 glyph pixels
+export const MSG_ROOM = 400;      // a line of the message box: its room in screen pixels
 
 function code_index(code) {
   for (let i = 0; i < TYPE_CODES.length; i++) if (TYPE_CODES[i] === code) return i;

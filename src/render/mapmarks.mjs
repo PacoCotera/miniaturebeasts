@@ -6,9 +6,14 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
+  MAPMARK_LOIKA_SEEN, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAP_SIZE_CLOSE,
 } from '../data/map.mjs';
-import { known_has_landmark, known_landmark_found, known_gate_learned, known_pod } from '../state/map-known.mjs';
+import { ID_MAX } from '../data/night.mjs';
+import {
+  known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today, known_tracks_shown,
+  known_place_trodden, known_trodden,
+} from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 
 const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
@@ -62,6 +67,30 @@ ASKS[MAPMARK_POD] = {
 };
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
+ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => known_tracks_shown(scene.game, cell) };
+// A Loika seen today stands on the tile she was last seen on, in the place of that sighting; one seen on an earlier day has no mark.
+ASKS[MAPMARK_LOIKA_SEEN] = {
+  count: () => ID_MAX,
+  there: (cell, id) => {
+    if (scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 0) return 0;
+    const tile = known_sighting_tile(scene.game, id);
+    spot.x = tile & 255;
+    spot.y = tile >> 8;
+    return 1;
+  },
+};
+// The trodden line: every tile of a place he stepped in is asked, and the dot stands on those that fall on the size's lattice.
+ASKS[MAPMARK_TRODDEN] = {
+  count: (cell) => (known_place_trodden(scene.game, cell) === 1 ? MAPFILE_TILES_W * MAPFILE_TILES_H : 0),
+  there: (cell, k) => {
+    spot.x = k % MAPFILE_TILES_W;
+    spot.y = (k / MAPFILE_TILES_W) | 0;
+    const step = scene.size === MAP_SIZE_CLOSE ? MAPTROD_STEP_CLOSE : MAPTROD_STEP[scene.win.scale];
+    const land_x = (cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W + spot.x;
+    const land_y = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + spot.y;
+    return (land_x + land_y) % step === 0 ? known_trodden(scene.game, cell, spot.x, spot.y) : 0;
+  },
+};
 
 // Is the place's landmark one to draw: there is one, and it is found (found is 1) or not (0)? Its tile goes in `spot`.
 function landmark_there(cell, found) {

@@ -11,11 +11,16 @@ export const MAPPIECE_POD_20 = 7;
 export const MAPPIECE_SKULL_20 = 8;
 export const MAPPIECE_ARROW_E_20 = 9;        // the storm's heading in the bolt's yellow, a tail on the left, the point to the right
 export const MAPPIECE_ARROW_W_20 = 10;       // the same turned, the tail on the right
+export const MAPPIECE_LOIKA_SEEN_20 = 11;    // a Loika last seen today, on her tile
+export const MAPPIECE_LOIKA_SEEN_40 = 12;
+export const MAPPIECE_TRACKS_20 = 13;
+export const MAPPIECE_TRODDEN_20 = 14;       // a dot of the trodden line
+export const MAPPIECE_TRODDEN_40 = 15;
 export const MAPPIECE_NONE = -1;             // a mark with no piece at a size
-export const MAPPIECES = 11;
+export const MAPPIECES = 16;
 export const MAPPIECE_NAME = [               // the piece's name in baked/map-art.json, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
-  'arrow_storm_E_20', 'arrow_storm_W_20',
+  'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -40,16 +45,26 @@ export const MAPMARK_LANDMARK_FOUND = 2;     // a landmark found
 export const MAPMARK_GATE = 3;               // a gate of a side that is learned
 export const MAPMARK_POD = 4;                // a pod that is known
 export const MAPMARK_SKULL = 5;              // a skull: the Probe broke there
+export const MAPMARK_LOIKA_SEEN = 6;         // a Loika last seen today, on the tile she stood on
+export const MAPMARK_TRACKS = 7;             // tracks of kinds the Station does not know, read in the place
+export const MAPMARK_TRODDEN = 8;            // a dot of the trodden line, on the tiles that fall on its lattice
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
+// The trodden line's lattice (the proposal's 2.2): a dot stands on a trodden tile whose land x + land y is a multiple of the step, so the
+// line is the same dots across two places' shared side. By the pixels a tile is at the reach and the whole land (index 1 to 3), and at the
+// close size.
+export const MAPTROD_STEP = [0, 12, 6, 4];
+export const MAPTROD_STEP_CLOSE = 3;
 export const MAPROW_INSET = 2;               // the mark row's pieces stand this many pixels in from the place's left and bottom edges
 const REACH = 1 << MAP_SIZE_REACH;
 const WHOLE = 1 << MAP_SIZE_WHOLE;
 const CLOSE = 1 << MAP_SIZE_CLOSE;
 const EVERY = REACH | WHOLE | CLOSE;
 export const MAPMARK_ROWS = [
+  { mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE },
   { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW },
+  { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW },
   { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE },
   {
     mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE,
@@ -59,7 +74,13 @@ export const MAPMARK_ROWS = [
   },
   { mark: MAPMARK_GATE, small: MAPPIECE_GATE_20, big: MAPPIECE_GATE_40, sizes: REACH | CLOSE, stand: MAPSTAND_SIDE },
   { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE },
+  { mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE },
 ];
+
+// The card under the menu's map (ui/map-card.mjs) stands in the message box: three lines of 20 px, 12 for its frame and 8 off the bottom
+// line. The menu's map draws its land in the view above that room, so the card never covers the cursor's place.
+export const MAPCARD_LINES = 3;
+export const MAPCARD_ROOM = MAPCARD_LINES * 20 + 12 + 8;
 
 // The reach on the map (render/map.mjs; the numbers are the mock's, runs/rewrite-map-3w-mock-1, the proposal's mock-1 and mock-3): the
 // places the Probe reaches stand in a dashed square of one pixel in the page's cream, its dashes longer at the reach's size than at the

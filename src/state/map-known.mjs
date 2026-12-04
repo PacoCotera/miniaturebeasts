@@ -30,6 +30,11 @@ export function known_has_landmark(map, cell) {
   return map.ok === 1 && map.lm_kind[cell] !== 0 ? 1 : 0;
 }
 
+// The name the Station gave the landmark of the place at `cell` (the map file keeps names as bytes of the type's codes), '' for none.
+export function known_landmark_name(map, cell) {
+  return map.ok === 1 ? String.fromCharCode(...map.names.subarray(map.name_at[cell], map.name_at[cell + 1])) : '';
+}
+
 // Is the landmark of the place at `cell` found: the tile it stands on is seen? 0 for a place with no landmark.
 export function known_landmark_found(game, map, cell) {
   return known_has_landmark(map, cell) === 1 ? place_tile_seen(game, cell, map.lm_x[cell], map.lm_y[cell]) : 0;
@@ -79,6 +84,26 @@ export function known_tracks_shown(game, cell) {
 // How many fruit he has seen in the place at `cell` and not taken.
 export function known_fruit(game, cell) {
   return game.place[cell].fruit_known;
+}
+
+// Has he seen the place at `cell`: been in it, or lifted a tile of it?
+export function known_place_seen(game, cell) {
+  const place = game.place[cell];
+  if (place.entered === 1) return 1;
+  for (let ty = 0; ty < MAPFILE_TILES_H; ty++) if (place.seen[ty] !== 0) return 1;
+  return 0;
+}
+
+// Was the place at `cell` last seen today: the world turn it was last lifted or he was last in it is the game's own?
+export function known_place_today(game, cell) {
+  return game.place[cell].seen_day === game.days ? 1 : 0;
+}
+
+// Does the trodden line cross the place at `cell`: has he stepped on a tile of it this expedition?
+export function known_place_trodden(game, cell) {
+  const place = game.place[cell];
+  for (let ty = 0; ty < MAPFILE_TILES_H; ty++) if (place.trod[ty] !== 0) return 1;
+  return 0;
 }
 
 // Has he stepped on tile (tx, ty) of the place at `cell` this expedition?

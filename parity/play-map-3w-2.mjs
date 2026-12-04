@@ -160,7 +160,7 @@ async function check_map_row(at) {
   await at.shot('5-whole');
   const whole = await at.pixels();
   const left = 33 + ((START % COLS) - 2) * 24;
-  const top = (((START / COLS) | 0) - 2) * 28 - map_whole_top(opened.cell);
+  const top = (((START / COLS) | 0) - 2) * 28 - map_whole_top(opened.cell, 0);
   const wrong = dashed(whole, left, top, 1, { on: 4, off: 4 }, 5 * 24) + dashed(whole, left, top, 0, { on: 4, off: 4 }, 5 * 28);
   say('the whole land has the dashed square, 4 on 4 off, on the reach\'s places', wrong === 0, wrong + ' wrong');
   const called = await at.press('c', 500);

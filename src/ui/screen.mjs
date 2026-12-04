@@ -18,7 +18,7 @@ import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
 import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
 import { MID } from './text.mjs';
-import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
+import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
 import { daystrip_build, daystrip_show } from './daystrip.mjs';   // the day strip of the top bar
 import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
@@ -34,7 +34,7 @@ import {
 const GOAL_H = 24;              // the goal line's band
 const GOAL_X = 28;              // its words: 8, the goal mark's empty slot (12) and 8
 const MSG_MAX = 3;              // lines in the message box
-const MSG_ROOM = 400;
+
 const MSG_LINE = 20;
 const MSG_EDGE = 8;             // the box stands 8 px off the bottom line or the view's top
 
@@ -191,7 +191,12 @@ function band_show(st, on) {
 // and 12 over; it stands 8 px above the bottom line, or at the view's top (under the goal band) when the explorer's tile would reach it.
 // text: clean words.
 export function message_show(text, foot, band) {
-  const lines = type_wrap(text, MSG_ROOM, MSG_MAX);
+  message_lines_show(type_wrap(text, MSG_ROOM, MSG_MAX), foot, band);
+}
+
+// The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, three at most, each
+// within the box's room.
+export function message_lines_show(lines, foot, band) {
   if (lines.length === 0) {
     screen_hide_message();
     return;

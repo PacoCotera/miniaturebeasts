@@ -2,10 +2,13 @@
 // shown, fruit known and a tile trodden. Run: node --test src/state/map-known.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put } from './game.mjs';
+import { game_new, game_tracks_put, game_fruit_known_put, game_trod_put, game_cell_lift, game_set_entered } from './game.mjs';
 import { her_seen_put, her_seen_clear } from './her.mjs';
 import { dock_known_add } from './dock.mjs';
-import { known_sighting_tile, known_sighting_today, known_tracks_shown, known_fruit, known_trodden } from './map-known.mjs';
+import {
+  known_sighting_tile, known_sighting_today, known_tracks_shown, known_fruit, known_trodden, known_place_seen, known_place_today,
+  known_place_trodden,
+} from './map-known.mjs';
 
 test('a sighting has its tile, and is of today only on the turn it was made', () => {
   const g = game_new();
@@ -46,4 +49,24 @@ test('fruit known and a tile trodden answer from the place', () => {
   assert.equal(known_fruit(g, 3), 4);
   assert.equal(known_fruit(g, 2), 0);
   assert.deepEqual([known_trodden(g, 3, 7, 2), known_trodden(g, 3, 6, 2), known_trodden(g, 3, 7, 3)], [1, 0, 0]);
+});
+
+test('a place is seen once he has been in it or lifted a tile of it, and last seen today on the turn that happened', () => {
+  const g = game_new();
+  g.days = 4;
+  assert.deepEqual([known_place_seen(g, 7), known_place_today(g, 7)], [0, 0]);
+  game_cell_lift(g, 7, 3, 3);
+  assert.deepEqual([known_place_seen(g, 7), known_place_today(g, 7)], [1, 1]);
+  g.days = 5;
+  assert.equal(known_place_today(g, 7), 0, 'an earlier day');
+  game_set_entered(g, 8);
+  assert.equal(known_place_seen(g, 8), 1, 'in it with no tile lifted');
+});
+
+test('the trodden line crosses a place once he has stepped on a tile of it', () => {
+  const g = game_new();
+  assert.equal(known_place_trodden(g, 2), 0);
+  game_trod_put(g, 2, 5, 9);
+  assert.equal(known_place_trodden(g, 2), 1);
+  assert.equal(known_place_trodden(g, 3), 0);
 });

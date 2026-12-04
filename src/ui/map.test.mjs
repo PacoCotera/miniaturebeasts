@@ -4,12 +4,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import { land_make } from '../render/map-fixture.test.mjs';
+import { screens_fixture, said_since } from './screens-fixture.mjs';
 import { VIEW_H } from '../data/walk.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { game_new, game_set_out, game_set_cell, game_set_phase } from '../state/game.mjs';
-import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask } from './map.mjs';
+import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered } from '../state/game.mjs';
+import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card_show } from './map.mjs';
 import { map_whole_top } from '../render/map.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
@@ -108,10 +110,10 @@ test('at the whole land the cursor goes past the reach and stops at the edges of
 
 test('the whole land scrolls to keep the cursor\'s place in view: to the top at the first row, to the bottom at the last', () => {
   const land_height = MAPFILE_CELLS_H * MAPFILE_TILES_H;
-  assert.equal(map_whole_top(cell_of(5, 0)), 0);
-  assert.equal(map_whole_top(cell_of(5, MAPFILE_CELLS_H - 1)), land_height - VIEW_H);
+  assert.equal(map_whole_top(cell_of(5, 0), 0), 0);
+  assert.equal(map_whole_top(cell_of(5, MAPFILE_CELLS_H - 1), 0), land_height - VIEW_H);
   for (let row = 0; row < MAPFILE_CELLS_H; row++) {
-    const top = map_whole_top(cell_of(5, row));
+    const top = map_whole_top(cell_of(5, row), 0);
     assert.ok(row * MAPFILE_TILES_H >= top && (row + 1) * MAPFILE_TILES_H <= top + VIEW_H, 'the place of row ' + row + ' lies inside the window');
   }
 });
@@ -131,4 +133,26 @@ test('a change of size keeps the cursor where the new size shows its place, else
   map_key(game, ACT_CALL);
   assert.equal(map_size(), MAP_SIZE_REACH);
   assert.equal(map_cursor(), cell_of(9, 11), 'the reach does not show it: the cursor is on his place');
+});
+
+test('with the card at the foot the whole land scrolls so that every place lies above the card\'s room', () => {
+  for (let row = 0; row < MAPFILE_CELLS_H; row++) {
+    const top = map_whole_top(cell_of(5, row), MAPCARD_ROOM);
+    const lies_above = row * MAPFILE_TILES_H >= top && (row + 1) * MAPFILE_TILES_H <= top + VIEW_H - MAPCARD_ROOM;
+    assert.ok(lies_above, 'the place of row ' + row + ' lies above the card');
+  }
+});
+
+test('the card is said in the message box for the cursor\'s place, and changes when the cursor moves', () => {
+  const log = screens_fixture();
+  const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS_W * MAPFILE_CELLS_H) }, map: land_make() };
+  const game = game_at(8, 10, 2);
+  game_set_entered(game, cell_of(8, 10));
+  map_open(game);
+  map_card_show(loaded, game);
+  assert.deepEqual(said_since(log, 0).slice(-3), ['Meadow · seen today', '', '']);
+  map_key(game, ACT_LEFT);
+  map_card_show(loaded, game);
+  assert.deepEqual(said_since(log, 0).slice(-3), ['Surveyed · not seen yet', '', '']);
+  map_key(game, ACT_BACK);
 });

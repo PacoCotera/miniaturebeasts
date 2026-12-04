@@ -43,7 +43,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_ask, map_line_show } from './ui/map.mjs';
+import { map_ask, map_line_show, map_card_show } from './ui/map.mjs';
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { riding_build } from './ui/riding.mjs';
 import { screen_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip } from './ui/screen.mjs';
@@ -147,7 +147,10 @@ function world_redraw() {
     map_draw(view.pixels, loaded, play.game, map_ask(fx_map_bump(platform_now())));
   } else place_redraw();
   screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(), over === SCREEN_MENU || over === SCREEN_MAP ? 0 : 1);
-  if (over === SCREEN_MAP) map_line_show();
+  if (over === SCREEN_MAP) {
+    map_line_show();
+    map_card_show(loaded, play.game);
+  }
 }
 
 // The field's view: 1 the place alone, 2 the place with the menu over part of it (the name tag stays, under it), 0 any other screen, the

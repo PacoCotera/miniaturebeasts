@@ -3,16 +3,19 @@
 // render/map.mjs's, drawn into the view; nothing here changes the game, spends light or is saved.
 // The pad moves the cursor one place; Call changes between the reach and the whole land; back closes the map back to the field.
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_BACK } from '../data/codes.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_CLOSE, WORD_MAP_CALL_WHOLE, WORD_MAP_CALL_CLOSER } from '../data/map-words.mjs';
 import { map_reach_has } from '../render/map.mjs';
-import { screen_line_set } from './screen.mjs';
+import { screen_line_set, message_lines_show } from './screen.mjs';
+import { map_card_lines } from './map-card.mjs';
+import { type_clean } from './type.mjs';
 
 // open, the size shown, and the cursor: the realm cell of the place the pad has chosen (it is no part of the game and not saved)
 const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1 };
 const ask = { size: MAP_SIZE_REACH, cursor: -1, bump: 0 };
+const card = [];   // the lines of the card under the cursor
 const PAD = [];   // the places across and down one press of the pad moves the cursor, by action
 PAD[ACT_UP] = [0, -1];
 PAD[ACT_DOWN] = [0, 1];
@@ -71,6 +74,12 @@ export function map_key(game, action) {
   if (action === ACT_BACK) st.open = 0;
   else if (action === ACT_CALL) size_change(game);
   else if (PAD[action] !== undefined) cursor_move(game, action);
+}
+
+// The card of the place under the cursor in the message box: the place's line and the next two that hold. loaded: the page's files.
+export function map_card_show(loaded, game) {
+  map_card_lines(loaded, game, st.cursor, card, MAPCARD_LINES);
+  message_lines_show(card.map(type_clean), -1, 0);
 }
 
 // The bottom line while the map is up: back closes it, Call says what it changes to.

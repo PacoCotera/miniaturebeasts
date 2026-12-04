@@ -7,18 +7,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
 import { mapmarks_draw } from './mapmarks.mjs';
-import { game_new } from '../state/game.mjs';
+import { game_new, game_trod_put, game_tracks_put } from '../state/game.mjs';
+import { her_seen_put } from '../state/her.mjs';
+import { dock_known_add } from '../state/dock.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
-  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40, MAPPIECE_TRACKS_20,
+  MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 
-const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20];      // each piece's side, by code
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40];      // each piece's side, by code
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
   w: Int32Array.from(SIDE_SIZE), h: Int32Array.from(SIDE_SIZE),
@@ -162,9 +165,9 @@ test('the skull stands in the place\'s mark row, 2 px in from its bottom left co
   assert.equal(count(draw(game, MAP_SIZE_CLOSE), skull), 0, 'its row names no 40 px piece');
 });
 
-test('the skull is the first row of the table, so the first piece of the mark row; each place\'s row starts at its own corner', () => {
-  assert.equal(MAPMARK_ROWS[0].mark, MAPMARK_SKULL);
-  assert.equal(MAPMARK_ROWS[0].stand, MAPSTAND_ROW);
+test('the skull is the first row stood in the mark row, and each place\'s row starts at its own corner', () => {
+  assert.equal(MAPMARK_ROWS[1].mark, MAPMARK_SKULL);
+  assert.equal(MAPMARK_ROWS[1].stand, MAPSTAND_ROW);
   const game = game_make();
   strike_skull_set(game.strike, FLAG);
   strike_skull_set(game.strike, LM_CELL);
@@ -173,4 +176,59 @@ test('the skull is the first row of the table, so the first piece of the mark ro
   assert.equal(at(view, LEFT + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
   assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET, top), colour_of(MAPPIECE_SKULL_20));
   assert.equal(at(view, LEFT + place_width(MAP_SIZE_REACH) + MAPROW_INSET - 1, top), 0);
+});
+
+test('the trodden line is a dot on each trodden tile that falls on the size\'s lattice, at all three sizes, and on no other', () => {
+  const game = game_make();
+  const dot = (size) => colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_TRODDEN_40 : MAPPIECE_TRODDEN_20);
+  game_trod_put(game, FLAG, 9, 23);   // land x + land y = 472 + 32: a multiple of 4, of 12 and of 3
+  game_trod_put(game, FLAG, 10, 23);  // 505: on no lattice
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
+    const view = draw(game, size);
+    const [x, y] = tile_middle(size, 0, 9, 23);
+    assert.equal(at(view, x, y), dot(size), 'size ' + size);
+    const side = size === MAP_SIZE_CLOSE ? 40 : 20;
+    assert.equal(count(view, dot(size)), side * side, 'one dot at size ' + size);
+  }
+});
+
+test('the dots keep one lattice across a place\'s shared side: a tile of the next place whose land sum is a multiple is a dot', () => {
+  const game = game_make();
+  game_trod_put(game, LM_CELL, 5, 27);   // land x 9 * 24 + 5, land y 10 * 28 + 27: 221 + 307 = 528, a multiple of 12
+  game_trod_put(game, LM_CELL, 6, 27);
+  const view = draw(game, MAP_SIZE_WHOLE);
+  const [x, y] = tile_middle(MAP_SIZE_WHOLE, 1, 5, 27);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_TRODDEN_20));
+  assert.equal(count(view, colour_of(MAPPIECE_TRODDEN_20)), 400);
+});
+
+test('a Loika seen today stands on her tile at the reach and the close size; an earlier day\'s and the whole land\'s have none', () => {
+  const game = game_make();
+  game.days = 7;
+  her_seen_put(game.her, 40, FLAG, 7, 6 * 256 + 5);
+  for (const [size, piece] of [[MAP_SIZE_REACH, MAPPIECE_LOIKA_SEEN_20], [MAP_SIZE_CLOSE, MAPPIECE_LOIKA_SEEN_40]]) {
+    const [x, y] = tile_middle(size, 0, 5, 6);
+    assert.equal(at(draw(game, size), x, y), colour_of(piece), 'size ' + size);
+  }
+  assert.equal(count(draw(game, MAP_SIZE_WHOLE), colour_of(MAPPIECE_LOIKA_SEEN_20)), 0, 'no piece at the whole land');
+  game.days = 8;
+  assert.equal(count(draw(game, MAP_SIZE_REACH), colour_of(MAPPIECE_LOIKA_SEEN_20)), 0, 'seen on an earlier day');
+  game.days = 7;
+  her_seen_put(game.her, 40, LM_CELL, 7, 6 * 256 + 5);
+  assert.equal(at(draw(game, MAP_SIZE_REACH), ...tile_middle(MAP_SIZE_REACH, 0, 5, 6)), 0, 'she was seen in the next place');
+});
+
+test('tracks stand in the mark row beside the skull, at the reach only, and only while the kinds are not known', () => {
+  const game = game_make();
+  const tracks = colour_of(MAPPIECE_TRACKS_20);
+  game_tracks_put(game, FLAG, 1 << 3, 0);
+  strike_skull_set(game.strike, FLAG);
+  const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), tracks, 'the second piece of the row, after the skull');
+  assert.equal(count(view, tracks), 400);
+  assert.equal(count(draw(game, MAP_SIZE_WHOLE), tracks), 0);
+  assert.equal(count(draw(game, MAP_SIZE_CLOSE), tracks), 0);
+  dock_known_add(game.dock, 3);
+  assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
 });

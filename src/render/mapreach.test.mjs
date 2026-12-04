@@ -11,7 +11,7 @@ import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM } from '../data/map.mjs';
 
 const MARK = 99, PAWN = 50;
 const INK = 1, NIGHT = 2, ORANGE = 3, CREAM = 4, AMBER = 5;
@@ -90,7 +90,7 @@ test('the square is cut where the land ends: a start in the land\'s corner has i
 test('at the whole land the square is 4 on 4 off on the same places, one tile a pixel', () => {
   const g = game_at(FLAG, 2);
   const view = draw(g, MAP_SIZE_WHOLE);
-  const left = 33 + 6 * 24, top = 8 * 28 - map_whole_top(FLAG);
+  const left = 33 + 6 * 24, top = 8 * 28 - map_whole_top(FLAG, 0);
   assert_dashed(view, left, top, 1, WHOLE_DASH, 5 * 24, 'top');
   assert_dashed(view, left, top, 0, WHOLE_DASH, 5 * 28, 'left');
   assert_dashed(view, left + 5 * 24 - 1, top, 0, WHOLE_DASH, 5 * 28, 'right');
@@ -131,7 +131,7 @@ test('the level is the reach\'s own side\'s with the ring: the flag\'s mark is 3
 
 test('the cursor at each side of the reach: its frame is on the square\'s outermost places, over the square\'s dashes', () => {
   const g = game_at(FLAG, 2);
-  const x = 45, y = 56;
+  const x = 45, y = 56 - (MAPCARD_ROOM >> 1);   // the window stands above the card's room
   // the square's four corner places: across and down from the flag's, then in places from the square's first corner
   const corners = [[-2, -2, 0, 0], [2, -2, 4, 0], [-2, 2, 0, 4], [2, 2, 4, 4]];
   for (const [across, down, near_x, near_y] of corners) {

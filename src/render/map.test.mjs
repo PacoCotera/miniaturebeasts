@@ -12,7 +12,7 @@ import { mapweather_new } from './mapweather.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_cursor } from '../state/game.mjs';
 import { VIEW_W, VIEW_H, BAYER4, PAWN_SIZE } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_ROOM } from '../data/map.mjs';
 import { MAPFILE_CELLS, MAPFILE_SCALE } from '../data/mapfile.mjs';
 
 
@@ -188,7 +188,7 @@ test('the whole land is 384 wide, centred, and him a square and the flag a mark 
   const g = game_at(2, FLAG);
   game_set_cell(g, 307, -1);   // column 3, row 19
   const view = draw(g, MAP_SIZE_WHOLE);
-  const top = map_whole_top(307);
+  const top = map_whole_top(307, 0);
   assert.equal(top, 28);
   assert.equal(view[(19 * 28 - top + 10) * VIEW_W + 33 + 3 * 24 + 8], ORANGE);   // the square's corner
   assert.equal(view[(19 * 28 - top + 14) * VIEW_W + 33 + 3 * 24 + 12], CREAM);   // its middle
@@ -197,12 +197,12 @@ test('the whole land is 384 wide, centred, and him a square and the flag a mark 
 });
 
 test('the whole land scrolls to keep his place in view: top, middle and bottom rows of places', () => {
-  assert.equal(map_whole_top(0), 0);            // row 0
-  assert.equal(map_whole_top(9 * 16 + 5), 0);   // row 9: the land's middle is the view's
-  assert.equal(map_whole_top(10 * 16), 28);     // row 10
-  assert.equal(map_whole_top(19 * 16 + 15), 28); // the bottom row: the land's bottom is the view's
+  assert.equal(map_whole_top(0, 0), 0);            // row 0
+  assert.equal(map_whole_top(9 * 16 + 5, 0), 0);   // row 9: the land's middle is the view's
+  assert.equal(map_whole_top(10 * 16, 0), 28);     // row 10
+  assert.equal(map_whole_top(19 * 16 + 15, 0), 28); // the bottom row: the land's bottom is the view's
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
-    const y = ((cell / 16) | 0) * 28 - map_whole_top(cell);
+    const y = ((cell / 16) | 0) * 28 - map_whole_top(cell, 0);
     assert.ok(y >= 0 && y + 28 <= VIEW_H, 'cell ' + cell + ' in view');
   }
 });
@@ -221,16 +221,16 @@ test('the start map is the whole land scrolled to the cursor, with a frame on th
 test('the menu\'s map draws its cursor as an orange frame round the cursor\'s place, 72 x 84 at the reach and 24 x 28 at the whole land', () => {
   const g = game_at(2, FLAG);
   const beside = FLAG + 1;                                          // column 9, row 10: one place right of him
-  const x = REACH_X + 3 * 72, y = REACH_Y + 2 * 84;
+  const x = REACH_X + 3 * 72, y = REACH_Y - (MAPCARD_ROOM >> 1) + 2 * 84;   // the window stands above the card's room
   const reach = draw(g, MAP_SIZE_REACH, beside);
   assert.equal(reach[y * VIEW_W + x + 30], ORANGE, 'the top edge');
   assert.equal(reach[(y + 83) * VIEW_W + x + 30], ORANGE, 'the bottom edge');
   assert.equal(reach[(y + 40) * VIEW_W + x], ORANGE, 'the left edge');
   assert.equal(reach[(y + 40) * VIEW_W + x + 71], ORANGE, 'the right edge');
   assert.equal(reach[(y + 40) * VIEW_W + x + 36] === ORANGE, false, 'and not inside it');
-  assert.equal(draw(g, MAP_SIZE_REACH, -1)[y * VIEW_W + x + 30] === ORANGE, false, 'no cursor, no frame');
+  assert.equal(draw(g, MAP_SIZE_REACH, -1)[(REACH_Y + 2 * 84) * VIEW_W + x + 30] === ORANGE, false, 'no cursor, no frame');
   const whole = draw(g, MAP_SIZE_WHOLE, beside);
-  const wx = ((VIEW_W - 16 * 24) >> 1) + 9 * 24, wy = 10 * 28 - map_whole_top(beside);
+  const wx = ((VIEW_W - 16 * 24) >> 1) + 9 * 24, wy = 10 * 28 - map_whole_top(beside, MAPCARD_ROOM);
   assert.equal(whole[wy * VIEW_W + wx + 10], ORANGE, 'the top edge at the whole land');
   assert.equal(whole[(wy + 27) * VIEW_W + wx + 10], ORANGE, 'the bottom edge at the whole land');
 });

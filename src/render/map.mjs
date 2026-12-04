@@ -4,7 +4,9 @@
 // rest in order: the storm's dark, the marks, the storm's edges, the reach's square, the cursor, and him (render/mapweather.mjs,
 // render/mapmarks.mjs). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, PAWN_SIZE, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
-import { MAP_SIZE_WHOLE, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF } from '../data/map.mjs';
+import {
+  MAP_SIZE_WHOLE, MAPCARD_ROOM, MAPREACH_RING, MAPREACH_DASH_ON, MAPREACH_DASH_OFF, MAPWHOLE_DASH_ON, MAPWHOLE_DASH_OFF,
+} from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_LEVELS } from '../data/mapfile.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { pic_of, blit_raw } from './blit.mjs';
@@ -60,10 +62,12 @@ export function map_reach_level(side) {
 }
 
 // The top of the whole land's window: the land is taller than the view, so it scrolls to keep the place of realm cell `cell` in view, the
-// place's middle as near the view's middle as the land allows.
-export function map_whole_top(cell) {
+// place's middle as near the middle of the view's free room as the land allows. room: the pixels at the view's foot that something else
+// stands in (the card), 0 for none.
+export function map_whole_top(cell, room) {
+  const free = VIEW_H - room;
   const middle = ((cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H + (MAPFILE_TILES_H >> 1);
-  return Math.min(LAND_H - VIEW_H, Math.max(0, middle - (VIEW_H >> 1)));
+  return Math.min(LAND_H - free, Math.max(0, middle - (free >> 1)));
 }
 
 // Does the reach show the place of realm cell `cell`: it lies in the square of places the Probe reaches round the flag's place?
@@ -74,8 +78,9 @@ export function map_reach_has(game, cell) {
 }
 
 // The window of the reach: the places the Probe reaches round the flag's place and the ring of land past them, centred in the view and cut
-// by it. The level is the reach's own side's, so a ring never makes the places smaller.
-function window_reach(game) {
+// by it. The level is the reach's own side's, so a ring never makes the places smaller. room: as for map_whole_top; the window is centred
+// above it.
+function window_reach(game, room) {
   const range = game.range;
   const side = 2 * range + 1;
   const shown = side + 2 * MAPREACH_RING;
@@ -87,11 +92,11 @@ function window_reach(game) {
   win.col = flag % MAPFILE_CELLS_W - range - MAPREACH_RING;
   win.row = ((flag / MAPFILE_CELLS_W) | 0) - range - MAPREACH_RING;
   win.x = (VIEW_W - shown * MAPFILE_TILES_W * win.scale) >> 1;
-  win.y = (VIEW_H - shown * MAPFILE_TILES_H * win.scale) >> 1;
+  win.y = (VIEW_H - room - shown * MAPFILE_TILES_H * win.scale) >> 1;
 }
 
-// The window of the whole land, centred across and scrolled to the place of realm cell `focus`.
-function window_whole(focus) {
+// The window of the whole land, centred across and scrolled to the place of realm cell `focus`, with `room` left at the view's foot.
+function window_whole(focus, room) {
   win.level = WHOLE_LEVEL;
   win.scale = MAPFILE_SCALE[WHOLE_LEVEL];
   win.cols = MAPFILE_CELLS_W;
@@ -99,7 +104,7 @@ function window_whole(focus) {
   win.col = 0;
   win.row = 0;
   win.x = (VIEW_W - MAPFILE_CELLS_W * MAPFILE_TILES_W) >> 1;
-  win.y = -map_whole_top(focus);
+  win.y = -map_whole_top(focus, room);
 }
 
 // The view's x of the left edge of the place of realm cell `cell`, and its y of the top edge, in the window drawn.
@@ -172,7 +177,7 @@ function cursor_draw(view, realm, cell) {
 // an orange frame.
 function start_draw(view, loaded, game) {
   const realm = loaded.realm;
-  window_whole(game.cursor);
+  window_whole(game.cursor, 0);
   mapland_draw(view, game, land, win);
   for (let i = 0; i < realm.start_n; i++) {
     const cell = realm.start_cell[i];
@@ -191,7 +196,8 @@ export function map_draw(view, loaded, game, ask) {
   mapland_bind(land, loaded);
   mapland_dark_fill(view, land, VIEW_RECT);
   if (game.phase === PHASE_START) { start_draw(view, loaded, game); return; }
-  if (ask.size === MAP_SIZE_WHOLE) window_whole(ask.cursor >= 0 ? ask.cursor : game.cell); else window_reach(game);
+  const room = ask.cursor >= 0 ? MAPCARD_ROOM : 0;   // the menu's map has the card at its foot
+  if (ask.size === MAP_SIZE_WHOLE) window_whole(ask.cursor >= 0 ? ask.cursor : game.cell, room); else window_reach(game, room);
   mapland_draw(view, game, land, win);
   mapweather_under(view, loaded, game, win);
   mapmarks_draw(view, loaded, game, win, ask.size);

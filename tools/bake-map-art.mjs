@@ -23,6 +23,11 @@ const PIECES = [
   { name: 'skull_20', file: 'reuse_skull_20.png' },
   { name: 'arrow_storm_E_20', file: 'arrow_storm_E_20.png' },
   { name: 'arrow_storm_W_20', file: 'arrow_storm_W_20.png' },
+  { name: 'loika_seen_20', file: 'reuse_loika_last_seen_20.png' },
+  { name: 'loika_seen_40', file: 'reuse_loika_last_seen_40.png' },
+  { name: 'tracks_20', file: 'reuse_tracks_20.png' },
+  { name: 'trodden_20', file: 'dot_trodden_20.png' },
+  { name: 'trodden_40', file: 'dot_trodden_40.png' },
 ];
 
 // The art director's signed list (mibi-art signed.jsonl): a piece is baked only when its file's sha256 is a line of it (rules.md 17).
