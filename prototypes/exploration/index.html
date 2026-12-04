@@ -3384,6 +3384,7 @@ function patchTick(info) {
     nameSeen(c, X.away);   // a name on first note: the one the realm gives it, kept once it has been met
     if (c.ind && !c.hide && !X.away(c) && inSight(c.x, c.y)) (S.seenAt || (S.seenAt = {}))[String(c.id)] = { k: key, x: c.x, y: c.y, sp: c.sp, t: S.turn };   // where she was last seen, and on which day: the target line's arrow points here, never at her live place
     if (!c.hide && !X.away(c) && inSight(c.x, c.y) && !ex.met.includes(c.sp)) { ex.met.push(c.sp); if (!S.met.includes(c.sp)) { S.met.push(c.sp); ex.newMet.push(c.sp); } } }
+  if (S.seenAt) for (const id in S.seenAt) { const rec = S.seenAt[id]; if (rec.k !== key || !inSight(rec.x, rec.y)) continue; const now = live.cr.find(c => String(c.id) === id); if (!now || now.hide || X.away(now) || !inSight(now.x, now.y)) delete S.seenAt[id]; }   // her last-seen spot is in sight and she is not in sight: she is gone from it, so the map's target line stops pointing there (bug 187)
   partnerTick(X);
   endOfActionHabits(X, info);
   if (!lay.cave) for (const f of lay.feats) if (f.kind === 'k' && cheb(f, P) <= 3 && isSeen(key, f.x, f.y) && stormCharge(key, f) <= 0 && stoneWarm(key, f) && fs(key, f.id).wseen !== S.turn) setFS(key, f.id, { wseen: S.turn });   // its ring stops blinking once you have been near
