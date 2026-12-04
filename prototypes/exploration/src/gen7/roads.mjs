@@ -40,7 +40,6 @@ export const P = {
   REACH_FILL: 7,    // a hole is filled while a walkable place is farther than this (6 would fill 171 holes a realm; 7 leaves 2% of places over 6 and none over 8)
   DEST_GAP: 3,      // cells (Chebyshev) between two destinations, at least
   TRAIL_RUN: 7,     // places of trail with no destination within one place, at most (a longer stretch gets a spot at its middle)
-  ARM_MAX: 6,       // places a dead end is cut back at most, to a cell that shows something (a longer bare arm stays)
 };
 
 // a small binary heap of (priority, id), ties by id: deterministic on every engine
@@ -321,8 +320,8 @@ export function realmRoads(I) {
       const esc = b >= 38 && b < 40 ? faceOf.get(c) : undefined;   // the cell under a south face of a named escarpment: its cliff foot
       if (esc) return { ...s, spot: 'cliff foot', kind: 'cliff foot', feature: esc };
       return { ...s, spot: b >= 38 ? 'cliff foot' : b >= 36 ? 'hollow' : b >= 30 ? 'tree on a rise' : 'open ground', kind: 'reach', feature: 'land' }; };
-    // a trail never ends in open ground with nothing there: a dead end (a spur's, a branch's, a hub the tree stops at) is cut back to the last cell, within ARM_MAX cells of its tip, that shows something (a pond or
-    // a stream, a ford, the water's edge, a cliff foot, a stand of trees, a bridge, or a destination that is not the land's open ground); an arm that meets a fork first with nothing on it is dropped; a longer arm stays as it is
+    // a trail never ends in open ground with nothing there: a dead end (a spur's, a branch's, a hub the tree stops at) is cut back to the last cell, however far from its tip, that shows something (a pond or
+    // a stream, a ford, the water's edge, a cliff foot, a stand of trees, a bridge, or a destination that is not the land's open ground); an arm that meets a fork first with nothing on it is dropped (a lone path with nothing on it at either end stays)
     const destAt = new Map();
     const shows = c => { const k = destAt.get(c); if (k && !(k.kind === 'reach' && k.spot === 'open ground')) return true; if (ford[c] || side[c] || bridgeAxis[c]) return true; return ['pond edge', 'stream bend', 'cove shore', 'cliff foot', 'tree on a rise'].includes(tspot(c).spot); };
     const trimEnds = () => { destAt.clear(); for (const k of dest) destAt.set(k.c, k);
@@ -330,7 +329,7 @@ export function realmRoads(I) {
       for (const [v, a] of g.adj) if (a.length === 1) ends.push(v); ends.sort((p, q) => p - q);
       for (const tip of ends) {
         const arm = []; let prev = -1, v = tip, keep = -2;   // keep: the cell the arm is cut back to; -1 the arm is dropped to its fork; -2 it stays
-        for (let n = 0; n <= P.ARM_MAX; n++) {
+        for (let n = 0; ; n++) {
           if (n && g.adj.get(v).length >= 3) { keep = -1; break; }
           if (shows(v)) { keep = v; break; }
           arm.push(v); const nx = g.adj.get(v).filter(m => m !== prev); if (!nx.length) break;
