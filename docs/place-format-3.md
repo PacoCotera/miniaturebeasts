@@ -211,13 +211,33 @@ The hardware desk's rules for it are `hardware-desk/boards/devices/dock-link.md`
 
 | File | Its tables |
 | --- | --- |
-| The realm | `land`, `pass`, `island`, `water` (320 bytes each), `blocks` (5,120), `fade` (48), the start cells, their reach and named cells, the eleven colours |
-| The manifest | for each cell: whether it has a place, the kind of its four sides, which of its openings are ways in (one bit an opening), and its Loikas' ids |
-| The roam | the 640 edge kinds, the gate's cell, the creature list (seven numbers a creature) |
-| The stones | for each cell with a stone: the side kinds, `by[16]`, and each fit's stones (number, x, y, charge) |
+| The realm, `realm.bin` | `land`, `pass`, `island`, `water` (320 bytes each), `blocks` (5,120), `fade` (48), the start cells, their reach and named cells, the eleven colours |
+| The manifest, `manifest.bin` | for each cell: whether it has a place, the kind of its four sides, which of its openings are ways in (one bit an opening), and its Loikas' ids |
+| The roam, `roam.bin` | the 640 edge kinds, the gate's cell, the creature list (seven numbers a creature) |
+| The stones, `stones.bin` | for each cell with a stone: the side kinds, `by[16]`, and each fit's stones (number, x, y, charge) |
 | The map | `map.bin` as it is (`docs/map.md`) |
 
-Their ids and widths are set by the job that builds them (`rewrite-seed-bin-1` in 'The order'); the manifest stays its own file because the game reads it whole when a seed opens, before any place.
+The four are packs of `docs/art-format.md`, family numbers `PACK_REALM` 16, `PACK_MANIFEST` 17, `PACK_ROAM` 18 and `PACK_STONES` 19 (`data/pack-file.mjs`); every table's number and width is a line of `data/seed-file.mjs`, which the writer (`land/seed-pack.mjs`) and the readers (`store/realm.mjs`, `store/creatures.mjs`, `store/roam.mjs`, `store/stones.mjs`) both import. The manifest stays its own file because the game reads it whole when a seed opens, before any place. Built by `rewrite-seed-bin-1` and `rewrite-seed-bin-2`.
+
+A thing a cell has is a table of 320 (or 4, 16 or 17 a cell); a list of lists is two tables, where each list starts (one more number than lists) and the numbers end to end; the file's few single numbers are the table `head` (4 bytes a number). The width is the bytes a number takes.
+
+| Entry | realm.bin | Width | manifest.bin | Width | roam.bin | Width | stones.bin | Width |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | `head`: the seed | 4 | `head`: the seed | 4 | `head`: the seed, the gate's cell | 4 | `head`: the seed | 4 |
+| 1 | `land` | 1 | `has` | 1 | `edge` (2 a cell) | 1 | `has` | 1 |
+| 2 | `pass` | 1 | `sides` (4 a cell) | 1 | creatures (7 a creature) | 2 | `w` | 1 |
+| 3 | `island` | 1 | `ways` (bit i is opening i) | 2 | | | `h` | 1 |
+| 4 | `water` | 1 | where each cell's Loikas start (321) | 2 | | | `sides` (4 a cell) | 1 |
+| 5 | `blocks` (16 a cell) | 1 | the Loikas' ids end to end | 2 | | | `by` (16 a cell) | 1 |
+| 6 | `fade` | 1 | | | | | `fit_n` | 1 |
+| 7 | the start cells | 2 | | | | | `first` (17 a cell) | 2 |
+| 8 to 11 | where each start's reached cells start, the reached cells, the same for the named cells | 2 | | | | | the stones' number, x, y and charge (entries 8 to 11) | 1 |
+| 12 | the colours (11, in the order of `REALM_COLOURS`) | 1 | | | | | | |
+
+- **The readers take tables as views of the file's bytes** (`pack_table`): no number is copied. What is copied: the start places' reached and named cells, laid at the fixed place the rules read them (`realm.reach[start * REACH_MAX + k]`), and the manifest's ways, one byte an opening. A table the game writes is never a view; the game writes none of these.
+- **Keys the file does not carry:** `range`, `cell_px`, `about`, `reference` and the colours `bark`, `mist` and `yellow` of the realm (no reader in `src/`), and the map's size and `sec_ok`.
+- **A seed with no stones or roam file** (`null`) has no far stones and every edge shut; the manifest and the realm are always there.
+- **Size, 48 seeds of `f901589-4`:** the four JSON files are 5,410,347 bytes, the four packs 2,096,484.
 
 ## The order
 
@@ -225,8 +245,8 @@ Their ids and widths are set by the job that builds them (`rewrite-seed-bin-1` i
 | --- | --- | --- | --- |
 | 1 | `rewrite-place-bin-1` | The numbers in `data/`, the writer in `land/`, the reader in `store/`, the bridge and the check in `tools/`. The game is not touched | Now. New files only: beside any job |
 | 2 | `rewrite-place-bin-2` **(built: `34aea01`, `7af4753`)** | The game reads format 2: `store/set.mjs`, `store/level.mjs`, `store/creatures.mjs`, the drawers, the rules that read sides and slots; the rules' tests make their places by hand, in codes (`store/place-hand.test.mjs`); the bridge filled the land folder with `places/<cell>.bin`. `baked_place_load` and its JSON checks are deleted | After 1. Not beside the land chain's join and page jobs, `rewrite-map-2`, `rewrite-main-1` or `rewrite-gate-1` (the same files) |
-| 3 | `rewrite-seed-bin-1` | The realm, the manifest, the roam and the stones as packs | After `rewrite-art-bin-1` (the pack reader) and `rewrite-land-page-1-3` (it changes who writes three of them) |
-| 4 | `rewrite-land-bin-1` | The baker hands its records to the writer; no JSON place is written; the bridge `tools/place-pack.mjs` and every JSON place file are deleted; the land takes its next version | After 2 and `rewrite-land-page-1-3` |
+| 3 | `rewrite-seed-bin-1` and `rewrite-seed-bin-2` **(built)** | The realm, the manifest, the roam and the stones as packs: the writer and the bridge `tools/seed-pack.mjs` (`seed-bin-1`), the four loaders on `store/pack.mjs`, the game on the packs, the JSON loaders and `stones_far_put` deleted, the four `.bin` per seed in the land folder (`seed-bin-2`) | After `rewrite-art-bin-1` (the pack reader) and `rewrite-land-page-1-3` (it changes who writes three of them) |
+| 4 | `rewrite-land-bin-1` | The baker hands its records to the writer; no JSON place is written; the bridge `tools/place-pack.mjs` and every JSON place file are deleted; it also makes the bakers hand their records to `land/seed-pack.mjs` and deletes the four JSON files and `tools/seed-pack.mjs`; the land takes its next version | After 2 and `rewrite-land-page-1-3` |
 | 5 | `rewrite-dock-pack-1` | The Station's packer: the region file, the piece list, the offer's fields | After 3 and 4 |
 | 6 | `rewrite-dock-read-1` | The Companion's reader of a region: a place by its offset, inflated, nine held | After 5 |
 
