@@ -63,3 +63,23 @@ export function game_cr_fid(game, i, fid) {
 export function game_cr_flight(game, i, fl) {
   game_here(game).cr_fl[i] = fl;
 }
+
+// 1 while it is wet from the rain, 0 when it is dry.
+export function game_cr_wet(game, i, wet) {
+  game_here(game).cr_wet[i] = wet;
+}
+
+// The actions it has curled up in the rain (the reference's `curl`), CURL_DONE once it has shed for it.
+export function game_cr_curl(game, i, curl) {
+  game_here(game).cr_curl[i] = curl;
+}
+
+// A creature of kind `sp` shed in the rain here: no other of its kind does until the next set-out.
+export function game_cr_storm_shed(game, sp) {
+  game_here(game).cr_storm |= 1 << sp;
+}
+
+// A set-out starts the places' rain sheds over.
+export function game_cr_storms_clear(game) {
+  for (let cell = 0; cell < game.place.length; cell++) game.place[cell].cr_storm = 0;
+}

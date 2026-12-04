@@ -6,8 +6,8 @@
 // sleep habit is rules/habit.mjs, called once a Loika from creatures_tick. Her ease and hearing is rules/ease.mjs, called for each Loika
 // before her habit. The notice, the alert, the flight and the approach are rules/notice.mjs and rules/flight.mjs; the small idle step is
 // rules/stir.mjs. Who stands where when a place is made is rules/spawn.mjs. A creature that eats comes for fruit on the ground
-// (rules/seek.mjs) and a full one sheds (rules/moment.mjs). Not here, later steps': the dive, shelter, settle and the other moments, her
-// calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
+// (rules/seek.mjs), a full one sheds (rules/moment.mjs) and the rain sends one to cover (rules/shelter.mjs). Not here, later steps': the
+// dive, the settle and the other moments, her calm and shake habits, her bolt's walk, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, ST_IDLE, ST_ALERT, ST_WATCH,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
@@ -15,17 +15,18 @@ import {
 import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
+import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
-import { DX, DY, cr_can_stand, cr_step_toward } from './cr-step.mjs';
+import { DX, DY, cr_can_stand, cr_step_toward, cr_step_random } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { stir_step } from './stir.mjs';
 import { seek_start } from './seek.mjs';
 import { moment_finish } from './moment.mjs';
+import { shelter_huddle } from './shelter.mjs';
 import { night_woke_take, night_eat_tick } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
@@ -158,23 +159,13 @@ function creature_hears(game, i, rt, turned, step) {
   notice_heard(game, i, ease_step(game, i, step, habit_asleep(game, i, rt, turned), game.night.fed[place.cr_id[i]]));
 }
 
-// The idle step (the reference's stepRandom behind creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and
-// not hiding takes a step by its kind's chance, to the first of its four neighbours, from the one a draw picks, that it can stand on and
-// that is inside the place's ring.
+// The idle step (the reference's creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and not hiding takes
+// a random step (cr_step_random) by its kind's chance.
 function creature_wander(game, level, i) {
   const place = game_here(game);
   if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0) return;
   if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'w') >= SP_WANDER_BELOW[place.cr_sp[i]]) return;
-  const first = dice_draw_isii(level.cw.seed, 'wr', place.cr_id[i], game.acts) % 4;
-  for (let k = 0; k < 4; k++) {
-    const dir = (first + k) % 4;
-    const x = place.cr_x[i] + DX[dir];
-    const y = place.cr_y[i] + DY[dir];
-    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && cr_can_stand(game, level, i, x, y)) {
-      game_cr_move(game, i, x, y, DX[dir]);
-      return;
-    }
-  }
+  cr_step_random(game, level, i);
 }
 
 // The action of a creature that keeps a routine and has nothing else to do: she goes toward the haunt of the part of day it now is.
@@ -214,6 +205,7 @@ function creature_act(game, level, i, rt, step) {
     creature_released(game, i, rt);
   }
   if (game_here(game).cr_hide[i] !== 0 || moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD) === 1) return;
+  if (shelter_huddle(game, level, i, WORLD) === 1) return;
   if (game_here(game).cr_st[i] === ST_IDLE && seek_start(game, level, i, WORLD) === 1) return;
   if (routine) creature_routine(game, level, i, rt, step);
   else creature_wander(game, level, i);
@@ -235,6 +227,6 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   const rt = turned ? RT_NIGHT : creatures_rt_part(game.spent, 1);
   step.turned = turned;
   ease_env_fill(game, lv, ease_part(game, turned));
-  notice_world(game, step, WORLD);
+  notice_world(game, lv, step, WORLD);
   for (let i = 0; i < pl.cr_n; i++) creature_turn(game, lv, i, rt, step);
 }

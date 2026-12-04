@@ -49,6 +49,13 @@ export const MOMENT_STILL = 8;
 export const MOMENT_AIR = 9;
 // The moment of each kind.
 export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0, 0, 8, 0, 0, 9]);
+// What a wet one does (creatureTick :3697-3711): dries at once, shakes dry in shelter and after the rain, curls up in shelter, airs
+// after the rain.
+export const WET_DRIES = 0;
+export const WET_SHAKES = 1;
+export const WET_CURLS = 2;
+export const WET_AIRS = 3;
+export const SP_WET = Uint8Array.from([1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]);
 // The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).
 export const SP_SHED_BELOW = Uint32Array.from([
   429496730, 429496730, 429496730, 429496730, 429496730,

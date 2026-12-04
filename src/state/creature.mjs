@@ -22,6 +22,8 @@ export function creature_spec_new() {
 export function creature_new() {
   return {
     cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild creatures have been made (the first time he is in it).
+    // writer: game_cr_storm_shed, game_cr_storms_clear. Bit sp: a creature of kind sp shed in the rain here this expedition (not saved).
+    cr_storm: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove. How many creatures the place holds.
     cr_id: new Int16Array(CR_MAX),       // writer: game_cr_add. The realm's id of each.
     cr_sp: new Uint8Array(CR_MAX),       // writer: game_cr_add, game_cr_token. Its kind (data/species.mjs).
@@ -64,16 +66,24 @@ export function creature_new() {
     // writer: game_cr_bolt. When her bolt ends: its part of day, or GONE_NIGHT_AT + the night; -1 none.
     cr_gone_key: new Int16Array(CR_MAX).fill(-1),
     cr_gone_rest: new Uint8Array(CR_MAX),   // writer: game_cr_bolt, game_cr_bolt_rest. Actions he has stayed far off since a day's bolt.
-    // What a creature of any kind holds beyond that (the reference's token fields; writer: game_cr_add, game_cr_token). Its boldness in
-    // whole hundredths, 1 when it is ready to shed a pod, 1 when its alert ends in hiding or flight (the reference's `go`, not her
-    // routine's cr_go_*), the tiles of flight it has left, the id of the fruit it goes for, 1 while it is wet, the creature drawn to its
-    // haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
+    ...others_new(),
+  };
+}
+
+// What a creature of any kind holds beyond that (the reference's token fields; writer: game_cr_add, game_cr_token). Its boldness in
+// whole hundredths, 1 when it is ready to shed a pod, 1 when its alert ends in hiding or flight (the reference's `go`, not her routine's
+// cr_go_*), the tiles of flight it has left, the id of the fruit it goes for, 1 while it is wet, the actions it has curled up in the rain
+// (-99 once it shed for it; not saved), the creature drawn to its haunt for the calm window and the light it may arrive by, and 1 for one
+// that came in over the place's edge.
+function others_new() {
+  return {
     cr_bold: new Uint8Array(CR_MAX),
     cr_ready: new Uint8Array(CR_MAX),
     cr_go: new Uint8Array(CR_MAX),     // writer: game_cr_goes (and the add and token writers above)
     cr_fl: new Int8Array(CR_MAX).fill(NO_FLIGHT),   // writer: game_cr_flight (and the add and token writers above)
-    cr_fid: new Int16Array(CR_MAX),
-    cr_wet: new Uint8Array(CR_MAX),
+    cr_fid: new Int16Array(CR_MAX),    // writer: game_cr_fid
+    cr_wet: new Uint8Array(CR_MAX),    // writer: game_cr_wet
+    cr_curl: new Int8Array(CR_MAX),    // writer: game_cr_curl
     cr_visit_id: new Int32Array(CR_MAX).fill(NO_VISITOR),
     cr_visit_until: new Int16Array(CR_MAX),
     cr_edge_in: new Uint8Array(CR_MAX),
@@ -88,6 +98,7 @@ function others_set(place, i, creature) {
   place.cr_fl[i] = creature.fl;
   place.cr_fid[i] = creature.fid;
   place.cr_wet[i] = creature.wet;
+  place.cr_curl[i] = 0;
   place.cr_visit_id[i] = creature.visit_id;
   place.cr_visit_until[i] = creature.visit_until;
   place.cr_edge_in[i] = creature.edge_in;
@@ -135,6 +146,7 @@ function others_copy(place, to, from) {
   place.cr_fl[to] = place.cr_fl[from];
   place.cr_fid[to] = place.cr_fid[from];
   place.cr_wet[to] = place.cr_wet[from];
+  place.cr_curl[to] = place.cr_curl[from];
   place.cr_visit_id[to] = place.cr_visit_id[from];
   place.cr_visit_until[to] = place.cr_visit_until[from];
   place.cr_edge_in[to] = place.cr_edge_in[from];
@@ -181,6 +193,7 @@ function others_read(place, i, rec, creature) {
   place.cr_fl[i] = rec.pl_cr_fl[creature + i];
   place.cr_fid[i] = rec.pl_cr_fid[creature + i];
   place.cr_wet[i] = rec.pl_cr_wet[creature + i];
+  place.cr_curl[i] = 0;
   place.cr_visit_id[i] = rec.pl_cr_visit_id[creature + i];
   place.cr_visit_until[i] = rec.pl_cr_visit_until[creature + i];
   place.cr_edge_in[i] = rec.pl_cr_edge_in[creature + i];

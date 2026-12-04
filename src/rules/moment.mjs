@@ -2,11 +2,14 @@
 // and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
 // and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. Which act of a kind is its moment is data/species.mjs
 // SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add).
-// Not here, later: the words and the Log's line of a moment, the glint of the shed, and the shake, curl, glow and the other kinds' moments.
-import { ST_IDLE, ST_FULL, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, SHED_MAX, SHED_BOND_BELOW, TILE_KEY } from '../data/creatures.mjs';
+// A shake or a curl in the rain is also a moment, once a kind a place an expedition. Not here, later: the words and the Log's line of a
+// moment, the glint of the shed, and the glow and the other kinds' moments.
+import {
+  ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, SHED_MAX, SHED_BOND_BELOW, TILE_KEY,
+} from '../data/creatures.mjs';
 import { game_here, game_count_moment } from '../state/game.mjs';
 import { moment_mark, moment_count_shed } from '../state/moment.mjs';
-import { game_cr_state } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_wet, game_cr_storm_shed } from '../state/creature-turn.mjs';
 import { roster_index, roster_shed } from '../state/roster.mjs';
 import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
 import { dice_draw_isii } from './dice.mjs';
@@ -33,10 +36,18 @@ export function moment_award(game, i, act) {
   game_count_moment(game);
 }
 
-// May creature i shed a pod now: it is in the realm's list and has not shed this expedition, the expedition has pods left, and it is ready.
+// A shake or a curl in the rain is a moment each kind has once a place an expedition.
+function in_rain_moment(place, i) {
+  return place.cr_st[i] === ST_SHAKE || place.cr_st[i] === ST_CURL;
+}
+
+// May creature i shed a pod now: it is in the realm's list and has not shed this expedition, the expedition has pods left, a shake or a
+// curl is its kind's first in this place, and it is ready.
 export function moment_shed_allowed(game, level, i) {
-  const at = roster_index(game.roster, game_here(game).cr_id[i]);
+  const place = game_here(game);
+  const at = roster_index(game.roster, place.cr_id[i]);
   if (at < 0 || game.roster.s[at] === game.exp_n || game.moment.sheds >= SHED_MAX) return 0;
+  if (in_rain_moment(place, i) && (place.cr_storm & (1 << place.cr_sp[i])) !== 0) return 0;
   return shed_ready(game, level, i);
 }
 
@@ -44,6 +55,7 @@ export function moment_shed_allowed(game, level, i) {
 // noted.
 export function moment_shed(game, level, i) {
   const place = game_here(game);
+  if (in_rain_moment(place, i)) game_cr_storm_shed(game, place.cr_sp[i]);
   const free = free_around(game, level, place.cr_x[i], place.cr_y[i]);
   const tile = free < 0 ? place.cr_y[i] * TILE_KEY + place.cr_x[i] : free;
   const x = tile % TILE_KEY;
@@ -53,11 +65,12 @@ export function moment_shed(game, level, i) {
   moment_count_shed(game.moment);
 }
 
-// A full creature has its moment: it sheds if it may, and is idle again. Returns 1 when the state took the action.
+// A full or shaken creature has its moment: it sheds if it may, and is idle and dry again. Returns 1 when the state took the action.
 export function moment_finish(game, level, i) {
   const place = game_here(game);
-  if (place.cr_st[i] !== ST_FULL) return 0;
+  if (place.cr_st[i] !== ST_FULL && place.cr_st[i] !== ST_SHAKE) return 0;
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
   game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+  game_cr_wet(game, i, 0);
   return 1;
 }

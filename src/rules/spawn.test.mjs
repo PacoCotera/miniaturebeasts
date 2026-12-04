@@ -17,7 +17,7 @@ import { PACK_OK } from '../store/pack.mjs';
 import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { level_make } from '../store/level.mjs';
 import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
-import { ST_IDLE, ST_SHELTER, NO_SITE, SLOT_N } from '../data/creatures.mjs';
+import { ST_IDLE, ST_DIVE, NO_SITE, SLOT_N } from '../data/creatures.mjs';
 import { stand_ground } from './stand.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
@@ -165,7 +165,7 @@ test('a creature of a kind without a routine takes the idle step by its row, and
     waits += chance ? 0 : 1;
   }
   assert.ok(steps > 5 && waits > 20, 'steps ' + steps + ', waits ' + waits);
-  place.cr_st[0] = ST_SHELTER;   // a state that takes no action of its own
+  place.cr_st[0] = ST_DIVE;   // a state no rule acts on yet
   const held = [place.cr_x[0], place.cr_y[0]];
   for (let acts = 60; acts < 120; acts++) {
     game.acts = acts;

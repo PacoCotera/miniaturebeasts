@@ -37,6 +37,9 @@ const land_bit = (h) => 1 << (typeof h === 'string' ? L[h] : h);
 const rows = SPECIES.map((s, sp) => {
   const settle = SETTLE.indexOf(s.settle ?? null);
   if (settle < 0) throw new Error('kind ' + sp + ': a settle this does not read: ' + s.settle);
+  // What a wet one does is not a row of the reference's table: creatureTick codes it by kind (the Loika shakes dry in shelter and after the
+  // rain, the Tuikis curls up in shelter) and by moment (an aired scale shakes after the rain, as the Loika does).
+  const wet = sp === 0 ? 1 : sp === 1 ? 2 : s.shed === 'air' ? 3 : 0;
   const moment = MOMENT.indexOf(s.shed ?? null);
   if (moment < 0) throw new Error('kind ' + sp + ': a moment this does not read: ' + s.shed);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
@@ -52,6 +55,7 @@ const rows = SPECIES.map((s, sp) => {
     shed: share_below(s.shedP),
     settle,
     moment,
+    wet,
     name: s.name,
   };
 });
@@ -100,6 +104,13 @@ const table = [
   ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The moment of each kind.',
   'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',
+  '// What a wet one does (creatureTick :3697-3711): dries at once, shakes dry in shelter and after the rain, curls up in shelter, airs',
+  '// after the rain.',
+  'export const WET_DRIES = 0;',
+  'export const WET_SHAKES = 1;',
+  'export const WET_CURLS = 2;',
+  'export const WET_AIRS = 3;',
+  'export const SP_WET = Uint8Array.from(' + list('wet') + ');',
   '// The chance that a creature made in a place is ready to shed (SPECIES[sp].shedP), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_SHED_BELOW = Uint32Array.from(' + list_wrapped('shed') + ');',
   '// The kinds of the home region, the only one the rewrite has, in the reference\'s order (regions.mjs STARTERS; hereKinds, index.html).',
@@ -126,7 +137,7 @@ if (!check) {
 }
 
 // --check: parse each file's arrays back and name the first row and column that differ
-const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', moment: 'SP_MOMENT', pace: 'SP_PACE', creep: 'SP_NOTICE_CREEP', walk: 'SP_NOTICE_WALK', flee: 'SP_FLEE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
+const columns = { hab: 'SP_HAB', flags: 'SP_FLAGS', settle: 'SP_SETTLE', moment: 'SP_MOMENT', wet: 'SP_WET', pace: 'SP_PACE', creep: 'SP_NOTICE_CREEP', walk: 'SP_NOTICE_WALK', flee: 'SP_FLEE', wander: 'SP_WANDER_BELOW', shed: 'SP_SHED_BELOW' };
 const on_disk = (path) => readFileSync(here(path), 'utf8');
 const numbers = (text, name) => {
   const m = text.match(new RegExp('export const ' + name + ' = Uint(?:8|32)Array\\.from\\(\\[([^\\]]*)\\]'));

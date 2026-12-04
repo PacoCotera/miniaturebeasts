@@ -131,11 +131,16 @@ export const ST_DIVE = 8;
 export const ST_HIDDEN = 9;
 export const ST_SEEK = 10;
 export const ST_FULL = 11;
+export const ST_HUDDLE = 12;
+export const ST_SHAKE = 13;
+export const ST_CURL = 14;
 // The reference's word of each state, by code.
-export const ST_WORDS = ['idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full'];
+export const ST_WORDS = [
+  'idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full', 'huddle', 'shake', 'curl',
+];
 // 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING). The
-// states of kinds not built yet (shake, glow, curl) join this table when their kind is.
-export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+// states of kinds not built yet (glow) join this table when their kind is.
+export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
 export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call
@@ -158,6 +163,8 @@ export const EAT_T = 2;               // actions it stands eating
 // What a creature's moment is (the reference's actDone and shedReady, tuning.mjs SHED_BOND and SHED_MAX): the acts it may have done
 // this expedition (game.momented), the pods the moments may drop an expedition, and the chance that a creature not ready to shed but
 // that has eaten or settled sheds all the same, as the first draw that fails it: ceil(0.5 * 2^32).
+export const CURL_SHED_AT = 3;        // a curled creature may shed once it has curled up this many actions in the rain
+export const CURL_DONE = -99;         // its curl count once it has shed for it: it counts no more
 export const MOMENT_ACT_EAT = 1;
 export const MOMENT_ACT_SETTLE = 2;
 export const SHED_MAX = 1;

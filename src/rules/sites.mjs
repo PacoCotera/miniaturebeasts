@@ -9,7 +9,7 @@ import {
   T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { level_walks, level_solid } from '../state/level.mjs';
+import { level_walks, level_solid, level_sheltered } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
@@ -213,6 +213,36 @@ export function sites_field(lv, tx, ty, shut, distance) {
       queue[qn++] = ay * width + ax;
     }
   }
+}
+
+// The walking distance from the nearest sheltered tile (the reference's lay.sdist), into distance (Int16Array, -1 for none): one step costs
+// one over every tile the ground does not block, whatever stands on it and whatever line lies between.
+export function sites_shelter_field(lv, distance) {
+  const width = lv.grid.w;
+  const queue = QUEUE;
+  let qn = 0;
+  distance.fill(-1);
+  for (let i = 0; i < width * lv.grid.h; i++) {
+    if (level_sheltered(lv, i) === 1 && lv.blocked[lv.grid.tiles[i]] === 0) {
+      distance[i] = 0;
+      queue[qn++] = i;
+    }
+  }
+  for (let i = 0; i < qn; i++) {
+    for (let k = 0; k < 4; k++) {
+      const x = (queue[i] % width) + FIELD_DX[k];
+      const y = ((queue[i] / width) | 0) + FIELD_DY[k];
+      if (!unreached_open(lv, distance, x, y)) continue;
+      distance[y * width + x] = distance[queue[i]] + 1;
+      queue[qn++] = y * width + x;
+    }
+  }
+}
+
+// Is (x, y) in the place, ground that does not block and not yet reached by the field being made.
+function unreached_open(lv, distance, x, y) {
+  if (x < 0 || y < 0 || x >= lv.grid.w || y >= lv.grid.h) return 0;
+  return distance[y * lv.grid.w + x] < 0 && lv.blocked[lv.grid.tiles[y * lv.grid.w + x]] === 0 ? 1 : 0;
 }
 
 // ---------- the sites a Loika may choose from ----------

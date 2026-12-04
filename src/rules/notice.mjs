@@ -3,10 +3,11 @@
 // index.html f901589 :3671-3696 and :3713-3734, noticeRange and creepRange in walk-data.mjs). A strike near it and his Call startle it at
 // once. A kind that keeps a routine does not notice by its range: it hears by the carry table (rules/ease.mjs), and its events set the same
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
-// Not here, later: the settling creature's Call (its calm count), the loud act's ring, the partner's calm, the weather's shelter.
+// Not here, later: the settling creature's Call (its calm count), the loud act's ring, the partner's calm. The weather's shelter is
+// rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, BOLD_CURIOUS, BOLD_NOTICE, NOTICE_FOG, ALERT_T, APPROACH_T,
-  APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, TILE_KEY,
+  NO_FLIGHT, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS, BOLD_NOTICE,
+  NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK } from '../data/species.mjs';
@@ -17,18 +18,20 @@ import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { flight_start, flight_act } from './flight.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
+import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
 // What the action was, as the creatures meet it (made once a tick by notice_world): whether he stepped and walked (not crept) or waited,
 // the fog, the fruit in his hand, the tile a strike landed on (-1 none) and how far his Call reached (0 when he did not call).
 export function notice_world_new() {
-  return { walking: 0, moved: 0, waiting: 0, fog: 0, carry: 0, strike: -1, reach: 0 };
+  return { walking: 0, moved: 0, waiting: 0, fog: 0, raining: 0, carry: 0, strike: -1, reach: 0 };
 }
 
-export function notice_world(game, step, world) {
+export function notice_world(game, level, step, world) {
   world.moved = step.moved;
   world.waiting = step.waiting;
   world.walking = step.moved === 1 && step.gait === GAIT_WALK ? 1 : 0;
   world.fog = ease_in_fog();
+  world.raining = shelter_raining(game, level);
   world.carry = game.carry;
   world.strike = step.strike;
   world.reach = step.reach;
@@ -159,6 +162,8 @@ function act(game, level, i, threat, world) {
   else if (state === ST_FLEE) flight_act(game, level, i);
   else if (state === ST_SEEK) seek_act(game, level, i, world);
   else if (state === ST_EAT) seek_eat_act(game, level, i);
+  else if (state === ST_SHELTER) shelter_act(game, level, i);
+  else if (state === ST_HUDDLE) return 1;
   else return 0;
   return 1;
 }
@@ -190,6 +195,7 @@ export function notice_heard(game, i, event) {
 // it is in. Returns 1 when its state took the action, 0 when it is idle and goes about its own: its routine or a wander.
 export function notice_tick(game, level, i, world) {
   startle(game, i, world);
+  if (shelter_weather(game, level, i, world) === 1) return 1;
   const threat = is_threat(game, i, world);
   if (threat === 1) react(game, i, world);
   return act(game, level, i, threat, world);

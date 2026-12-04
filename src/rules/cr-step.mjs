@@ -3,7 +3,7 @@
 // stepToward. Writes only through state/ (game_cr_move, game_cr_held).
 import { HELD_GREEDY, TILE_KEY } from '../data/creatures.mjs';
 import { game_here } from '../state/game.mjs';
-import { dice_draw_isiii } from './dice.mjs';
+import { dice_draw_isii, dice_draw_isiii } from './dice.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, STAND_PIECE, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { game_cr_move, game_cr_held } from '../state/creature-turn.mjs';
@@ -76,4 +76,20 @@ export function cr_step_toward(game, level, i, target, k) {
   }
   game_cr_move(game, i, place.cr_x[i] + DX[dir], place.cr_y[i] + DY[dir], DX[dir]);
   return 1;
+}
+
+// A step to the first of its four neighbours, from the one a draw picks, that it can stand on and that is inside the place's ring (the
+// reference's stepRandom).
+export function cr_step_random(game, level, i) {
+  const place = game_here(game);
+  const first = dice_draw_isii(level.cw.seed, 'wr', place.cr_id[i], game.acts) % 4;
+  for (let k = 0; k < 4; k++) {
+    const dir = (first + k) % 4;
+    const x = place.cr_x[i] + DX[dir];
+    const y = place.cr_y[i] + DY[dir];
+    if (x >= 1 && y >= 1 && x < level.grid.w - 1 && y < level.grid.h - 1 && cr_can_stand(game, level, i, x, y)) {
+      game_cr_move(game, i, x, y, DX[dir]);
+      return;
+    }
+  }
 }
