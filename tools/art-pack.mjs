@@ -9,7 +9,8 @@ import {
   PACK_KIND_TABLE, PACK_KIND_PICTURE, PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_HUD, PACK_LOOK, PACK_FX, PACK_WEATHER,
   PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_LIGHT, PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from '../src/data/pack-file.mjs';
-import { MAPPIECE_NAME } from '../src/data/map.mjs';
+import { MAPPIECE_NAME, MAPMARK_CLEAR } from '../src/data/map.mjs';
+import { mapmark_tile_cleared } from './mapmark-tile.mjs';
 import { LIGHT_TABLE_NAMES } from '../src/data/day.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
@@ -82,9 +83,12 @@ function weather_entries() {
   return manifest_entries('weather', palette_of(walk_colours()));
 }
 
+// The pixel desk's tile (the dark fill and its frame, walk palette numbers 2 and 3) is not part of a mark on the map.
+const MAPMARK_TILE = { fill: 2, frame: 3, clear: MAPMARK_CLEAR };
+
 function mapmarks_entries() {
   const art = json('map-art.json');
-  return MAPPIECE_NAME.map((name) => pic_of(art.pieces[name]));
+  return MAPPIECE_NAME.map((name) => pic_of(mapmark_tile_cleared(art.pieces[name], MAPMARK_TILE)));
 }
 
 // The entries of a pack made from its manifest, one a row in the row's order: a picture row's source through the row's `colours` word at
