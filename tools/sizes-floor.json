@@ -1,10 +1,10 @@
 {
  "src": {
-  "long_lines": 213,
-  "params_over_5": 306,
-  "one_letter_names": 6798,
+  "long_lines": 210,
+  "params_over_5": 259,
+  "one_letter_names": 6797,
   "complexity": {
-   "count": 50,
+   "count": 45,
    "offenders": [
     "convert/chain.mjs began_of",
     "convert/chain.mjs chain_check",
@@ -22,11 +22,6 @@
     "platform/station-keys.mjs key_dress",
     "platform/station-old-in.mjs read_taken",
     "platform/station-old-out.mjs mibi_rows",
-    "render/fx.mjs event_fx",
-    "render/fx.mjs fx_expire",
-    "render/fx.mjs pos_of",
-    "render/weather.mjs wl_set",
-    "render/weather.mjs wl_sprite_table",
     "rules/call-next.mjs call_next_door",
     "rules/creatures.mjs path_step_toward",
     "rules/edge.mjs edge_side_open",
