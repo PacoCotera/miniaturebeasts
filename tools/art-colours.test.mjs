@@ -28,6 +28,11 @@ test('strength: the rank of each alpha, the strongest first', () => {
   assert.deepEqual(picture_numbers('strength', picture([0, 0, 0, 100], [0, 0, 0, 0], [0, 0, 0, 170]), PALETTE), [2, 0, 1]);
 });
 
+test('share: the alpha in sixteenths, every share from 0 to 16 coming back as it went in', () => {
+  const alphas = Array.from({ length: 17 }, (_, share) => [0, 0, 0, Math.round((share * 255) / 16)]);
+  assert.deepEqual(picture_numbers('share', picture(...alphas), PALETTE), Array.from({ length: 17 }, (_, share) => share));
+});
+
 test('strength: a shadow of three strengths is refused', () => {
   assert.throws(() => picture_numbers('strength', picture([0, 0, 0, 50], [0, 0, 0, 100], [0, 0, 0, 170]), PALETTE), /3 strengths/);
 });

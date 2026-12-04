@@ -77,12 +77,9 @@ function walk_palette() {
   return palette_of(walk_colours(), 256);
 }
 
+// The weather's pictures are `exact` on the walk palette (a clear pixel is number 0); a puff is its share in sixteenths.
 function weather_entries() {
-  const art = json('weather-art.json');
-  const out = [art.rain, art.bolt_yellow, art.bolt_cream, art.fog_mark].map(pic_of);
-  out.push(table([art.puff_tone]));
-  for (const puff of art.puffs) out.push(pic(puff.w, puff.h, puff.share));
-  return out;
+  return manifest_entries('weather', palette_of(walk_colours()));
 }
 
 function mapmarks_entries() {

@@ -5,10 +5,12 @@
 //   own      the picture's own colours, each a number in the order it first shows; the entry that follows the picture is that colour
 //            list, 4 bytes a colour as 0xAARRGGBB, a clear pixel the colour 0 (the top bar's pieces, the wind marks, the faces, the cards)
 //   strength not colours: a shadow's pixels are the rank of their alpha, 1 the strongest, 2 the next, 0 clear
+//   share    not colours: a puff's pixels are their alpha in sixteenths (the weather's six puffs)
 // A palette is the list of 256 colours of baked/walk-art.json as 0xRRGGBB; its `clear` is the number a clear pixel takes: 0 for the
 // stones' palette, whose number 0 is no colour, 256 for the look and the effects, whose number 0 is the void colour of their outlines.
 const CLEAR_BELOW = 128;   // an alpha under this is no pixel: it is the palette's `clear`
 const STRENGTHS = 2;
+const SHARES = 16;
 
 // The palette of a list of 256 colours: each colour's lowest number (a palette that clears at 0 has no colour at number 0).
 export function palette_of(colours, clear = 0) {
@@ -103,7 +105,12 @@ export function picture_scaled(picture, scale) {
   return { width: width * 2, height: height * 2, data: out };
 }
 
-const WAYS = { exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength };
+// `share`: not colours: a puff's pixel is its alpha in sixteenths, 0 clear and 16 the whole tone (the alpha is the share x 255 / 16).
+function numbers_share({ width, height, data }) {
+  return Array.from({ length: width * height }, (_, i) => Math.round((data[i * 4 + 3] * SHARES) / 255));
+}
+
+const WAYS = { exact: numbers_exact, nearest: numbers_nearest, own: numbers_own, strength: numbers_strength, share: numbers_share };
 
 // A decoded picture ({ width, height, data } of tools/png.mjs) as numbers, the way an entry's `colours` word says.
 export function picture_numbers(word, picture, palette) {

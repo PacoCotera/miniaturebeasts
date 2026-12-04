@@ -1,5 +1,5 @@
 {
- "entries_without_source": 52,
+ "entries_without_source": 41,
  "sources_without_record": [
   "creature/loika_idle",
   "creature/loika_step",
@@ -107,7 +107,17 @@
   "probe/tile_untuva",
   "probe/tile_warm",
   "probe/tile_warned",
-  "probe/tile_wpod"
+  "probe/tile_wpod",
+  "weather/bolt_cream",
+  "weather/bolt_yellow",
+  "weather/fog-mark",
+  "weather/puff_0",
+  "weather/puff_1",
+  "weather/puff_2",
+  "weather/puff_3",
+  "weather/puff_4",
+  "weather/puff_5",
+  "weather/rain"
  ],
  "sources_signed_after_pin": [
   "look/take-dew_still",
@@ -125,7 +135,6 @@
   "baked/tiles/ninja-test.sprites48.bin",
   "baked/tiles/told-table.json",
   "baked/veil-cover.bin",
-  "baked/walk.json",
-  "baked/weather-art.json"
+  "baked/walk.json"
  ]
 }
