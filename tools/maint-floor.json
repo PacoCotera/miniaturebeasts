@@ -102,7 +102,7 @@
    ]
   },
   "cognitive": {
-   "count": 40,
+   "count": 39,
    "offenders": {
     "bake-place-ref.mjs fitsOf": "",
     "budget-scan.mjs blank": "",
@@ -110,7 +110,6 @@
     "check-imports.mjs main": "",
     "check-maint.mjs unit_measure": "",
     "check-origin-keys.mjs visit": "",
-    "check-sizes.mjs read_folder": "",
     "check-structure.mjs cycles_of": "",
     "dup-count.mjs dup_count": "",
     "land/check-bake.mjs deep_diff": "",
