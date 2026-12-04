@@ -50,10 +50,10 @@ const ui = {
 };
 
 // A panel as the reference's panel() cuts it: a filled box with its corners taken off.
-function panel_make(parent, x, y, width, height, colour) {
-  const box = rect_make(parent, x, y, width, height, colour);
-  lv.obj_set_style_radius(box, 2, 0);
-  return box;
+function panel_make(parent, box, colour) {
+  const panel = rect_make(parent, box, colour);
+  lv.obj_set_style_radius(panel, 2, 0);
+  return panel;
 }
 
 // art: { day: [{ dsc }] by part, margin: [dsc] by part (the Log's margin pictures), her: { dsc } } as images; hud: the top bar's pieces ({
@@ -68,7 +68,7 @@ export function herpage_build(art, hud) {
   lv.obj_set_style_bg_opa(root, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
-  rect_make(root, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  rect_make(root, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
   ui.part = type_label_make(root, COL_MIST, TYPE_NORMAL);
   for (let i = 0; i < art.day.length; i++) ui.part_pic.push(image_make(root, art.day[i].dsc, 0, SCREEN_H));
@@ -76,25 +76,25 @@ export function herpage_build(art, hud) {
   let x = FACE_TAB_X;
   for (let i = 0; i < TABS.length; i++) {
     const width = type_w(type_clean(TABS[i]), 0) + 2 * FACE_TAB_PAD;
-    ui.tab_box.push(panel_make(root, x, i === 0 ? 36 : 40, width, i === 0 ? 30 : 22, i === 0 ? COL_PAPER : COL_NIGHT));
+    ui.tab_box.push(panel_make(root, { x, y: i === 0 ? 36 : 40, w: width, h: i === 0 ? 30 : 22 }, i === 0 ? COL_PAPER : COL_NIGHT));
     const label = type_label_make(root, i === 0 ? COL_SOIL : COL_MIST, TYPE_NORMAL);
     put(label, TABS[i], x + FACE_TAB_PAD, i === 0 ? 43 : 44);
     ui.tab.push(label);
     x += width + FACE_TAB_GAP;
   }
-  panel_make(root, FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H, COL_PAPER);
-  rect_make(root, FACE_PAGE_X, FACE_PAGE_Y + 4, 2, FACE_PAGE_H - 8, COL_SAND);
+  panel_make(root, { x: FACE_PAGE_X, y: FACE_PAGE_Y, w: FACE_PAGE_W, h: FACE_PAGE_H }, COL_PAPER);
+  rect_make(root, { x: FACE_PAGE_X, y: FACE_PAGE_Y + 4, w: 2, h: FACE_PAGE_H - 8 }, COL_SAND);
   ui.name = type_label_make(root, COL_SOIL, TYPE_BIG);
   ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
-  ui.rule = rect_make(root, 16, HER_RULE_Y, 418, 2, COL_CLAY);
+  ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
   ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
-  ui.dot = panel_make(root, 0, SCREEN_H, POD_DOT, POD_DOT, COL_CLAY);
+  ui.dot = panel_make(root, { x: 0, y: SCREEN_H, w: POD_DOT, h: POD_DOT }, COL_CLAY);
   lv.obj_set_style_radius(ui.dot, POD_DOT >> 1, 0);
   ui.pod = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   ui.keeps = type_label_make(root, COL_BARK, TYPE_NORMAL);
-  ui.keep_rule = rect_make(root, 16, SCREEN_H, 418, 1, COL_SAND);
+  ui.keep_rule = rect_make(root, { x: 16, y: SCREEN_H, w: 418, h: 1 }, COL_SAND);
   for (let i = 0; i < DAY_PART_N; i++) {
     ui.keep_row.push(type_label_make(root, COL_SOIL, TYPE_NORMAL));
     ui.keep_pic.push(image_make(root, art.margin[0], HER_KEEP_X, SCREEN_H));
@@ -253,6 +253,6 @@ export function herpage_show(rec, part) {
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.n : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(name, room.kind));
   keeps_show(rec, pod_show(rec, y));
-  line_show(ui.row, '', type_clean(WORD_HER_BACK), false, many ? [type_clean(WORD_HER_OTHERS)] : [], '');
+  line_show(ui.row, { ok: '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [] });
 }
 

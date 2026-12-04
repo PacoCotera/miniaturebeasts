@@ -90,7 +90,7 @@ export function fx_over(view, cam, art, now) {
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
 export function fx_screen(g, cam, now, motion, world, status, scene, art) {
   counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
-  plates_show(g.dock.exp_shield, g.dock.exp_smax, fxs.fx.plate_i, fxs.fx.plate_at, now, motion);
+  plates_show({ have: g.dock.exp_shield, max: g.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, now, motion);
   floats_show(fxs.fx, cam, now, motion, world === 1 ? 1 : 0);
   tag_in.sc = scene;
   tag_in.art = art;

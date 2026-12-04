@@ -32,11 +32,11 @@ function width(value) {
 // hud: the top bar's pieces ({ dsc, w, h }) in the order of data/hud.mjs; parent: the top bar.
 export function counters_build(parent, hud) {
   for (let k = 0; k < MAT_COUNT; k++) {
-    ui.flash[k] = rect_make(parent, 0, SCREEN_H, 8, 18, COL_AMBER);
+    ui.flash[k] = rect_make(parent, { x: 0, y: SCREEN_H, w: 8, h: 18 }, COL_AMBER);
     ui.icon[k] = image_make(parent, hud[ICONS[k]].dsc, 0, SCREEN_H);
     ui.label[k] = type_label_make(parent, COL_BONE, TYPE_NORMAL);
     lv.obj_set_pos(ui.label[k], 0, SCREEN_H);
-    for (let j = 0; j < BRACKET_N; j++) ui.bracket[k].push(rect_make(parent, 0, SCREEN_H, 2, 2, COL_CREAM));
+    for (let j = 0; j < BRACKET_N; j++) ui.bracket[k].push(rect_make(parent, { x: 0, y: SCREEN_H, w: 2, h: 2 }, COL_CREAM));
   }
 }
 

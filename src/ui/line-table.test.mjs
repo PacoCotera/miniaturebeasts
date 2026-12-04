@@ -14,7 +14,7 @@ test('the tables are as long as the codes', () => {
 });
 
 test('every check code but none has a label, and none has none', () => {
-  for (const name of Object.keys(codes).filter((n) => n.startsWith('CHECK_') && n !== 'CHECK_COUNT')) {
+  for (const name of Object.keys(codes).filter((key) => key.startsWith('CHECK_') && key !== 'CHECK_COUNT')) {
     const code = codes[name];
     const st = { ...status_new(), check: code };
     if (code === codes.CHECK_NONE) assert.equal(lines_check(st), '', name);
@@ -23,7 +23,7 @@ test('every check code but none has a label, and none has none', () => {
 });
 
 test('every message code but none has a line, a text or a composer, never both', () => {
-  for (const name of Object.keys(codes).filter((n) => n.startsWith('MSG_') && n !== 'MSG_COUNT')) {
+  for (const name of Object.keys(codes).filter((key) => key.startsWith('MSG_') && key !== 'MSG_COUNT')) {
     const code = codes[name];
     const st = { ...status_new(), msg_kind: code, msg_a: 1, msg_b: 3 };   // one thing of the first kind in sight, the place explored: every line has a word to say
     if (code === codes.MSG_NONE) { assert.equal(lines_message(st, 'meadow'), '', name); continue; }

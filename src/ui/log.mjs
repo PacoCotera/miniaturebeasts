@@ -244,8 +244,8 @@ export function log_key(game, action) {
 // The Log's bottom line: ✓ Her page on a marked entry about one met, ▲▼ earlier pages where the pages move, then the next page.
 function line_set(game) {
   const forms = [(can_move() === 1 ? WORD_LOG_MOVES + ' ' + WORD_LOG_EARLIER + MID : '') + WORD_NEXT_PAGE + WORD_CASE_TITLE];
-  line_show(obj.row, marked_who(game) >= 0 ? type_clean(WORD_LOG_HER_PAGE) : '', type_clean(WORD_CASE_BACK), false, forms.map(type_clean),
-    '');
+  const ok = marked_who(game) >= 0 ? type_clean(WORD_LOG_HER_PAGE) : '';
+  line_show(obj.row, { ok, back: type_clean(WORD_CASE_BACK), forms: forms.map(type_clean) });
 }
 
 // The page itself: ink ground, the tabs, the paper with its bound edge, the heading rule, the ruled lines and the red margin.

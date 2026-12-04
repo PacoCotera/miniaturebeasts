@@ -6,7 +6,7 @@ import { status_new } from '../rules/status.mjs';
 import { lines_message } from './lines.mjs';
 import { MSG_STATION_HAS, MSG_DOCK_TEACH, MSG_DOCKED } from '../data/codes.mjs';
 
-const say = (kind, a) => lines_message({ ...status_new(), msg_kind: kind, msg_a: a, msg_b: 0 }, 'meadow');
+const say = (kind, arg) => lines_message({ ...status_new(), msg_kind: kind, msg_a: arg, msg_b: 0 }, 'meadow');
 
 test('the Station has them: pods in the crates, one pod, or the supplies alone', () => {
   assert.equal(say(MSG_STATION_HAS, 2), 'The Station has them · 2 pods');

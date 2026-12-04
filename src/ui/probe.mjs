@@ -53,7 +53,7 @@ function bg_set(obj, colour) {
 // Four corner marks round a box: eight small rectangles.
 function brackets_make(parent, colour) {
   const out = [];
-  for (let i = 0; i < 8; i++) out.push(rect_make(parent, 0, SCREEN_H, 2, 2, colour));
+  for (let i = 0; i < 8; i++) out.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 2, h: 2 }, colour));
   return out;
 }
 
@@ -75,17 +75,17 @@ function brackets_put(brackets, x, y, width, height) {
 function plates_make(root) {
   for (let i = 0; i < PLATE_MAX; i++) {
     const x = PLATE_X + PLATE_STEP * i;
-    ui.plate_out.push(rect_make(root, x - 1, SCREEN_H, PLATE_W + 2, PLATE_H + 2, COL_VOID));
-    ui.plate_face.push(rect_make(root, x, SCREEN_H, PLATE_W, PLATE_H, COL_BONE));
-    ui.plate_edge.push(rect_make(root, x, SCREEN_H, PLATE_W, 2, COL_FOG));
+    ui.plate_out.push(rect_make(root, { x: x - 1, y: SCREEN_H, w: PLATE_W + 2, h: PLATE_H + 2 }, COL_VOID));
+    ui.plate_face.push(rect_make(root, { x, y: SCREEN_H, w: PLATE_W, h: PLATE_H }, COL_BONE));
+    ui.plate_edge.push(rect_make(root, { x, y: SCREEN_H, w: PLATE_W, h: 2 }, COL_FOG));
   }
 }
 
 function dots_make(root) {
   for (let k = 0; k < REACH_MAX; k++) {
-    ui.dot_frame.push(rect_make(root, 0, SCREEN_H, GRID_DOT + 2, GRID_DOT + 2, COL_AMBER));
-    ui.dot_face.push(rect_make(root, 0, SCREEN_H, GRID_DOT, GRID_DOT, COL_STONE));
-    ui.dot_notch.push(rect_make(root, 0, SCREEN_H, 2, 2, COL_INK));
+    ui.dot_frame.push(rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT + 2, h: GRID_DOT + 2 }, COL_AMBER));
+    ui.dot_face.push(rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT, h: GRID_DOT }, COL_STONE));
+    ui.dot_notch.push(rect_make(root, { x: 0, y: SCREEN_H, w: 2, h: 2 }, COL_INK));
   }
 }
 
@@ -106,7 +106,7 @@ export function probe_build(art) {
   lv.obj_set_style_bg_opa(root, 0, 0);
   lv.obj_set_style_radius(root, 0, 0);
   lv.obj_set_style_border_width(root, 0, 0);
-  rect_make(root, 0, 0, PROBE_BAR_RIGHT + 4, BAR_H - 1, COL_INK);
+  rect_make(root, { x: 0, y: 0, w: PROBE_BAR_RIGHT + 4, h: BAR_H - 1 }, COL_INK);
   ground_make(root, art.bg.dsc);
   ui.title = type_label_make(root, COL_BONE, TYPE_NORMAL);
   ui.tier = type_label_make(root, COL_MIST, TYPE_NORMAL);
@@ -123,7 +123,7 @@ export function probe_build(art) {
   ui.energy = image_make(root, art.energy.dsc, ENERGY_X, ENERGY_Y);
   ui.energy_n = type_label_make(root, COL_BONE, TYPE_NORMAL);
   // the reference's panel over the ground, which takes the dots off its band
-  ui.price_box = rect_make(root, PRICE_X, SCREEN_H, PRICE_W, PRICE_H, COL_NIGHT);
+  ui.price_box = rect_make(root, { x: PRICE_X, y: SCREEN_H, w: PRICE_W, h: PRICE_H }, COL_NIGHT);
   lv.obj_set_style_radius(ui.price_box, 2, 0);
   ui.price = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
@@ -293,5 +293,5 @@ export function probe_show(pr) {
   const sign = signs_show(pr);
   guide_show(pr);
   // the bottom line: read-only, one way out; the focused sign's name, then its short form
-  line_show(ui.row, '', type_clean(WORD_CLOSE), false, sign < 0 ? [] : [type_clean(TILE_NAME[sign]), type_clean(TILE_SHORT[sign])], '');
+  line_show(ui.row, { ok: '', back: type_clean(WORD_CLOSE), forms: sign < 0 ? [] : [type_clean(TILE_NAME[sign]), type_clean(TILE_SHORT[sign])] });
 }

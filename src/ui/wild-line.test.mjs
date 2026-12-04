@@ -30,24 +30,24 @@ test('none in sight: the line is the place and what is to take', () => {
 });
 
 function setup() {
-  const g = game_new();
-  g.phase = PHASE_PLACE;
-  g.slot = 0;
-  game_set_pos(g, 10, 10);
-  game_set_facing(g, DIR_RIGHT);
-  return g;
+  const game = game_new();
+  game.phase = PHASE_PLACE;
+  game.slot = 0;
+  game_set_pos(game, 10, 10);
+  game_set_facing(game, DIR_RIGHT);
+  return game;
 }
 
 test('her_screen: the one he faces, else the nearest, first of the list on a tie', () => {
-  const g = setup();
-  game_cr_token(g, 0, cr_spec({ id: 1, x: 8, y: 10, face: 0 }));
-  game_cr_token(g, 0, cr_spec({ id: 2, x: 11, y: 10, face: 0 }));
-  game_cr_token(g, 0, cr_spec({ id: 3, x: 10, y: 8, face: 0 }));
-  assert.equal(game_here(g).cr_n, 3);
-  night_met_add(g.night, 1, 1);
-  night_met_add(g.night, 2, 2);
-  night_met_add(g.night, 3, 3);
-  assert.equal(her_screen(g), 2, 'the one he faces');
-  game_set_facing(g, 0);
-  assert.equal(her_screen(g), 2, 'the nearest (one tile away)');
+  const game = setup();
+  game_cr_token(game, 0, cr_spec({ id: 1, x: 8, y: 10, face: 0 }));
+  game_cr_token(game, 0, cr_spec({ id: 2, x: 11, y: 10, face: 0 }));
+  game_cr_token(game, 0, cr_spec({ id: 3, x: 10, y: 8, face: 0 }));
+  assert.equal(game_here(game).cr_n, 3);
+  night_met_add(game.night, 1, 1);
+  night_met_add(game.night, 2, 2);
+  night_met_add(game.night, 3, 3);
+  assert.equal(her_screen(game), 2, 'the one he faces');
+  game_set_facing(game, 0);
+  assert.equal(her_screen(game), 2, 'the nearest (one tile away)');
 });

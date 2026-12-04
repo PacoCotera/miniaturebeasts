@@ -40,11 +40,11 @@ export function bar_make(parent, y, height) {
 }
 
 // A plain filled rectangle: a line, a divider.
-export function rect_make(parent, x, y, width, height, colour) {
+export function rect_make(parent, box, colour) {
   const rect = lv.obj_create(parent);
   lv.obj_set_scrollable(rect, 0);
-  lv.obj_set_pos(rect, x, y);
-  lv.obj_set_size(rect, width, height);
+  lv.obj_set_pos(rect, box.x, box.y);
+  lv.obj_set_size(rect, box.w, box.h);
   lv.obj_set_style_bg_color(rect, lv.color_hex(colour), 0);
   lv.obj_set_style_bg_opa(rect, lv.OPA_COVER, 0);
   lv.obj_set_style_radius(rect, 0, 0);

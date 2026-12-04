@@ -96,7 +96,7 @@ export function riding_show(view, game) {
   topbar_case(obj.top, WORD_RIDING_TITLE,part >= 0 ? WORD_PARTS[part] : '');
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  line_show(obj.row, '', type_clean(WORD_CASE_BACK), false, [type_clean(WORD_RIDING_PAGES)], '');
+  line_show(obj.row, { ok: '', back: type_clean(WORD_CASE_BACK), forms: [type_clean(WORD_RIDING_PAGES)] });
   put_centre(obj.none, WORD_RIDING_NONE, CENTRE, 150, TYPE_BIG);
   for (let i = 0; i < WORD_RIDING_BRING.length; i++) put_centre(obj.bring[i], WORD_RIDING_BRING[i], CENTRE, 200 + i * 24, TYPE_NORMAL);
   put(obj.also, WORD_RIDING_ALSO, 22, 484);

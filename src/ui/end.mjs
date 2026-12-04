@@ -208,9 +208,10 @@ function sealed_words_hide() {
   }
 }
 
-// One crate icon of the screen: crate `at` of the Bay (or the empty crate `none` of a walk that brought nothing, or a free place), at (x,
-// y). hart: the pods' pictures.
-function crate_show(view, hart, game, i, x, y, none) {
+// One crate icon of the screen: crate `i` of the Bay, or the empty crate of a walk that brought nothing (spot.none), or a free place, at
+// spot { x, y, none }. hart: the pods' pictures.
+function crate_show(view, hart, game, i, spot) {
+  const { x, y, none } = spot;
   const holds = i < game.bay.n;
   if (!holds && !none) {
     crate_free_draw(view, x, y);
@@ -246,8 +247,8 @@ function goal_forms(game, st) {
 function sealed_words(game, st) {
   const bay_words = game.bay.n > 0 ? type_clean(end_lines_bay(game.bay.n)) : '';
   if (game.dock.seated !== 0)
-    line_show(obj.row, type_clean(WORD_LIFT_TO_EXPLORE), type_clean(WORD_MENU), true, [type_clean(WORD_DOCKED_LIFT)], '');
-  else line_show(obj.row, type_clean(WORD_NEXT), type_clean(WORD_MENU), false, bay_words === '' ? [] : [bay_words], '');
+    line_show(obj.row, { ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)] });
+  else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
   else if (game.bay.n > 0) message_show(type_clean(WORD_TEACH_DOCK), -1, 0);
   else screen_hide_message();
@@ -330,7 +331,7 @@ export function sealed_show(view, hart, game, st) {
       put(row.label, type_clip(type_clean(row.text), SEALED_ROOM, row.scale), SEALED_X, y);
     } else {
       for (let i = 0; i < BAY; i++) {
-        crate_show(view, hart, game, i, SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, row.crates === 1 && i === game.bay.n);
+        crate_show(view, hart, game, i, { x: SEALED_CRATE_X + i * SEALED_CRATE_STEP, y, none: row.crates === 1 && i === game.bay.n });
       }
     }
     y += row.step;
@@ -340,8 +341,8 @@ export function sealed_show(view, hart, game, st) {
 // The sealed screen under its menu: the screen is shown as ever (the menu's cover dims and covers it, and does not ask the screen to
 // change), the bar is titled "Menu" (the reference draws the title over the screen's own) and the bottom line is the menu's: ok and
 // back, clean words.
-export function sealed_menu_show(view, hart, game, st, ok, back) {
+export function sealed_menu_show(view, hart, game, st, words) {
   sealed_show(view, hart, game, st);
   topbar_title(obj.top, type_clean(WORD_MENU_TITLE), [], game.days + 1);
-  line_show(obj.row, type_clean(ok), type_clean(back), false, [], '');
+  line_show(obj.row, { ok: type_clean(words.ok), back: type_clean(words.back), forms: [] });
 }

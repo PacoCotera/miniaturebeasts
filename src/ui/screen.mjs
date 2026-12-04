@@ -104,7 +104,7 @@ export function screen_build(image, cover, hud, day, corner) {
   const top = bar_make(ui.screen, 0, BAR_H);
   ui.corner = image_make(top, corner, HUD_CORNER_X, HUD_CORNER_Y);
   for (let i = 0; i < HUD_TOP.length; i++) image_make(top, hud[HUD_TOP[i][0]].dsc, HUD_TOP[i][1], HUD_TOP[i][2]);
-  rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  rect_make(top, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   plates_build(top, hud);
   daystrip_build(top, day);
   chip_make(top);
@@ -117,7 +117,7 @@ export function screen_build(image, cover, hud, day, corner) {
   // the bars); the menus and pages are built later still.
   nametag_build(ui.screen);
   ui.band = bar_make(ui.screen, SCREEN_H, GOAL_H);
-  rect_make(ui.band, 0, GOAL_H - 1, SCREEN_W, 1, COL_NIGHT);
+  rect_make(ui.band, { x: 0, y: GOAL_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   ui.band_text = type_label_make(ui.band, COL_BONE, TYPE_NORMAL);
   ui.line = bar_make(ui.screen, BAR_H + VIEW_H, LINE_H);
   ui.row = line_make(ui.line);
@@ -145,16 +145,16 @@ function line_set(st, land) {
   const in_place = st.phase === PHASE_PLACE && !st.edge && st.wild < 0;
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const word = line_show(
-    ui.row, type_clean(lines_check(st)), back_words(st), false, lines_middle(st, land).map(type_clean), in_place ? land + MID : '',
-    ui.sep_a, ui.sep_b
-  );
+  const words = {
+    ok: type_clean(lines_check(st)), back: back_words(st), forms: lines_middle(st, land).map(type_clean), head: in_place ? land + MID : '',
+  };
+  const word = line_show(ui.row, words, { a: ui.sep_a, b: ui.sep_b });
   cond_line_show(st.wx, word);
 }
 
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
 export function screen_line_set(ok, back, dim, forms) {
-  line_show(ui.row, type_clean(ok), type_clean(back), dim, forms.map(type_clean), '');
+  line_show(ui.row, { ok: type_clean(ok), back: type_clean(back), dim, forms: forms.map(type_clean) });
   cond_line_hide();
 }
 
@@ -228,7 +228,7 @@ export function screen_peek(st) {
   band_show(st, 0);
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const word = line_show(ui.row, '', '', false, [], '', ui.sep_a, ui.sep_b);
+  const word = line_show(ui.row, { ok: '', back: '', forms: [] }, { a: ui.sep_a, b: ui.sep_b });
   message_show('', -1, 0);
   cond_line_show(st.wx, word);
 }

@@ -70,7 +70,7 @@ test('no stay count: the stay forms are left out; unheard says unheard', () => {
   st.wl.hear = 1;
   const forms = lines_middle(st, 'meadow');
   assert.equal(forms[0], 'Bracken · grazing · creep unheard · walk unheard');
-  assert.ok(!forms.some((f) => f.includes('stay')));
+  assert.ok(!forms.some((form) => form.includes('stay')));
 });
 
 test('a bolted one in view says "ears up" and her name only', () => {
@@ -124,7 +124,7 @@ test('faced and identified: her forms, then the name with the haunt and the kind
     'Loika · eats fruit',
     'Loika · eats fruit',
   ]);
-  assert.ok(!forms.some((f) => f.includes('meadow')), 'the place does not follow a faced Loika');
+  assert.ok(!forms.some((form) => form.includes('meadow')), 'the place does not follow a faced Loika');
   st.wl.hint = HINT_NONE;
   assert.equal(lines_middle(st, 'meadow').at(-8), 'Bracken · Loika · eats fruit');
 });

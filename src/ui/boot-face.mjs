@@ -56,14 +56,14 @@ export function face_build(make) {
   lv.obj_set_style_bg_color(face.screen, lv.color_hex(COL_INK), 0);
   lv.obj_set_style_bg_opa(face.screen, lv.OPA_COVER, 0);
   const top = bar_make(face.screen, 0, BAR_H);
-  rect_make(top, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  rect_make(top, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   const ground = face_ground();
   image_make(face.screen, make(ground.w, ground.h, ground.bgra), 0, BAR_H);
   for (let i = 0; i < LINES; i++) face.lines.push(type_label_make(face.screen, COL_BONE, TYPE_NORMAL));
   for (let i = 0; i < SMALLS; i++) face.smalls.push(image_make(face.screen, make(1, 1, new Uint8Array(4)), 0, 0));
   for (let i = 0; i < PIPS; i++) {
-    const outer = rect_make(face.screen, 0, 0, PIP_W, PIP_H, COL_SLATE);
-    const inner = rect_make(face.screen, 0, 0, PIP_W - 4, PIP_H - 4, COL_INK);
+    const outer = rect_make(face.screen, { x: 0, y: 0, w: PIP_W, h: PIP_H }, COL_SLATE);
+    const inner = rect_make(face.screen, { x: 0, y: 0, w: PIP_W - 4, h: PIP_H - 4 }, COL_INK);
     face.pips.push({ outer, inner });
   }
   const bar = bar_make(face.screen, BAR_H + VIEW_H, LINE_H);
@@ -137,5 +137,5 @@ export function face_set(spec) {
     small_put(i, small === null ? '' : small.text, small === null ? 0 : small.y);
   }
   pips_set(spec.pips, spec.lines.length > 0 ? spec.lines[0].y : 0);
-  line_show(face.row, type_clean(spec.ok), '', false, [], '');
+  line_show(face.row, { ok: type_clean(spec.ok), back: '', forms: [] });
 }

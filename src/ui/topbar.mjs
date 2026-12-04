@@ -14,7 +14,7 @@ const PART_RIGHT = 404;       // where the Case's part of day ends
 // the screen's edge.
 export function topbar_make(parent, hud) {
   const bar = bar_make(parent, SCREEN_H, BAR_H);
-  rect_make(bar, 0, BAR_H - 1, SCREEN_W, 1, COL_NIGHT);
+  rect_make(bar, { x: 0, y: BAR_H - 1, w: SCREEN_W, h: 1 }, COL_NIGHT);
   return {
     bar,
     title: type_label_make(bar, COL_BONE, TYPE_NORMAL),

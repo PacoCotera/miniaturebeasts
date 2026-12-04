@@ -50,10 +50,10 @@ const obj = {
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], fruit_word: 0,
 };
 
-function cell_add(kind, idx, x, y, width, height, radius) {
+function cell_add(kind, idx, box, radius) {
   const cell = cv.n;
-  cv.kind[cell] = kind; cv.idx[cell] = idx; cv.x[cell] = x; cv.y[cell] = y;
-  cv.w[cell] = width; cv.h[cell] = height; cv.r[cell] = radius; cv.what[cell] = -1;
+  cv.kind[cell] = kind; cv.idx[cell] = idx; cv.x[cell] = box.x; cv.y[cell] = box.y;
+  cv.w[cell] = box.w; cv.h[cell] = box.h; cv.r[cell] = radius; cv.what[cell] = -1;
   cv.n += 1;
 }
 
@@ -63,18 +63,18 @@ function cells_fill(game) {
   cv.n = 0;
   const radius = HOLD_PODS > 2 ? CRADLE_R_SMALL : CRADLE_R_BIG;
   for (let i = 0; i < BAY; i++) {
-    cell_add(CELL_CRATE, i, CRATE_X + i * CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, 0);
+    cell_add(CELL_CRATE, i, { x: CRATE_X + i * CRATE_STEP, y: CRATE_Y, w: CRATE_W, h: CRATE_H }, 0);
     cv.what[cv.n - 1] = i < game.bay.n ? 1 : -1;   // a crate sealed for home
   }
   for (let i = 0; i < HOLD_PODS; i++) {
-    cell_add(CELL_POD, i, CRADLE_X + i * (2 * radius + CRADLE_GAP), CRADLE_BASE - radius, 2 * radius, 2 * radius, radius);
+    cell_add(CELL_POD, i, { x: CRADLE_X + i * (2 * radius + CRADLE_GAP), y: CRADLE_BASE - radius, w: 2 * radius, h: 2 * radius }, radius);
     cv.what[cv.n - 1] = i < game.hold.pod_n ? game.hold.pod_ground[i] : -1;
   }
-  for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, SUPPLY_X + i * SUPPLY_STEP, SUPPLY_Y, SUPPLY_W, SUPPLY_H, 0);
+  for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, { x: SUPPLY_X + i * SUPPLY_STEP, y: SUPPLY_Y, w: SUPPLY_W, h: SUPPLY_H }, 0);
   for (let i = 0; i < SATCHEL; i++)
-    cell_add(CELL_SAMPLE, i, SAMPLE_X + (i & 3) * SAMPLE_STEP, SAMPLE_Y + (i >> 2) * SAMPLE_ROW, SAMPLE_W, SAMPLE_H, 0);
+    cell_add(CELL_SAMPLE, i, { x: SAMPLE_X + (i & 3) * SAMPLE_STEP, y: SAMPLE_Y + (i >> 2) * SAMPLE_ROW, w: SAMPLE_W, h: SAMPLE_H }, 0);
   // the Fruit place is for a walk; after the end there is none
-  if (game.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, FRUIT_X, FRUIT_Y, FRUIT_PLACE_W, FRUIT_PLACE_H, 0);
+  if (game.phase !== PHASE_SEALED) cell_add(CELL_FRUIT, 0, { x: FRUIT_X, y: FRUIT_Y, w: FRUIT_PLACE_W, h: FRUIT_PLACE_H }, 0);
   cv.carry = game.carry;
   cv.end = state.end;
 }
@@ -114,7 +114,7 @@ function sel_move(action) {
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
 export function cargo_line_set(ok) {
-  line_show(obj.row, type_clean(ok), WORD_CASE_BACK, false, WORD_CASE_PAGES.map(type_clean), '');
+  line_show(obj.row, { ok: type_clean(ok), back: WORD_CASE_BACK, forms: WORD_CASE_PAGES.map(type_clean) });
 }
 
 export function cargo_is_open() {

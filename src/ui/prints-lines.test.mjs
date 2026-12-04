@@ -24,6 +24,6 @@ test('a print she bolted from says so and nothing of when', () => {
 });
 
 test('a print that points to a haunt says where she left for and when', () => {
-  const b = 1 | (1 << PRINT_SAY_YDAY) | (1 << PRINT_SAY_WENT) | (1 << PRINT_SAY_LEFT);
-  assert.equal(prints_again(st(b)), name + ' was here yesterday morning and left for the reed bank in the morning');
+  const bits = 1 | (1 << PRINT_SAY_YDAY) | (1 << PRINT_SAY_WENT) | (1 << PRINT_SAY_LEFT);
+  assert.equal(prints_again(st(bits)), name + ' was here yesterday morning and left for the reed bank in the morning');
 });

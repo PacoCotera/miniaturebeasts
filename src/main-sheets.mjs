@@ -25,7 +25,7 @@ export function sheets_show(view, game, scene, loaded, status) {
     cargo_hide();
     end_case_hide();
     if (menu_is_open() === 1) {
-      sealed_menu_show(view, scene.hold_art, game, status, menu_ok(), WORD_CLOSE);
+      sealed_menu_show(view, scene.hold_art, game, status, { ok: menu_ok(), back: WORD_CLOSE });
       menu_show(0, scene.hold_art);
     } else {
       sealed_show(view, scene.hold_art, game, status);

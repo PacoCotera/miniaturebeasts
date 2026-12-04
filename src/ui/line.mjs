@@ -16,14 +16,14 @@ const OK_MAX = 29;       // a check label past this many letters is cut with an 
 
 // parent: a bar of the screen's width and LINE_H high. Returns the record of the line's objects.
 export function line_make(parent) {
-  rect_make(parent, 0, 0, SCREEN_W, 1, COL_NIGHT);
+  rect_make(parent, { x: 0, y: 0, w: SCREEN_W, h: 1 }, COL_NIGHT);
   return {
     check: type_label_make(parent, COL_ORANGE, TYPE_NORMAL),
     ok: type_label_make(parent, COL_BONE, TYPE_TIGHT),
     dot: type_label_make(parent, COL_SLATE, TYPE_NORMAL),
     arrow: type_label_make(parent, COL_FOG, TYPE_NORMAL),
     back: type_label_make(parent, COL_FOG, TYPE_TIGHT),
-    sep: rect_make(parent, 0, LINE_H, 1, LINE_H - 16, COL_SLATE),
+    sep: rect_make(parent, { x: 0, y: LINE_H, w: 1, h: LINE_H - 16 }, COL_SLATE),
     mid_a: type_label_make(parent, COL_MIST, TYPE_TIGHT),
     mid_b: type_label_make(parent, COL_FOG, TYPE_TIGHT),
   };
@@ -82,12 +82,15 @@ function line_left(rec, ok, back, dim) {
   return x;
 }
 
-// The whole line. ok, back: words ('' for none); forms: the middle's candidates, longest first (empty list: no middle, no divider); head:
-// the first part of the middle that is mist while the rest is fog ('' or null: the whole middle is mist). The divider is drawn only when
-// the middle has words. The conditions section at the right (ui/cond-line.mjs) takes the room from its divider: sep_a is where that divider
-// stands with the wind's words, sep_b without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the
-// same either way (the reference's lineCtx); returns 1 then, else 0.
-export function line_show(rec, ok, back, dim, forms, head, sep_a = SCREEN_W, sep_b = SCREEN_W) {
+// The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first (empty
+// list: no middle, no divider); dim: the check part is dim; head: the first part of the middle that is mist while the rest is fog ('': the
+// whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right (ui/cond-line.mjs) takes
+// the room from its divider: seps { a, b }: a is where that divider stands with the wind's words, b without them (SCREEN_W when no section
+// stands). The words stay only when the middle that fits is the same either way (the reference's lineCtx); returns 1 then, else 0.
+export function line_show(rec, words, seps = { a: SCREEN_W, b: SCREEN_W }) {
+  const { ok, back, forms, dim = false, head = '' } = words;
+  const sep_a = seps.a;
+  const sep_b = seps.b;
   const x_end = line_left(rec, line_ok_cut(ok), back, dim);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
@@ -100,7 +103,7 @@ export function line_show(rec, ok, back, dim, forms, head, sep_a = SCREEN_W, sep
     lv.label_set_text(rec.mid_b, '');
     return word;
   }
-  const split = head !== null && head !== '';
+  const split = head !== '';
   const first = split ? (middle.startsWith(head) ? head : '') : middle;
   const second = split ? middle.slice(first.length) : '';
   lv.obj_set_pos(rec.sep, x_end + PAD, 10);

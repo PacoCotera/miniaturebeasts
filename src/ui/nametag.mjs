@@ -14,7 +14,7 @@ const TEXT_Y = 2;
 const tag = { box: null, pointer: null, label: null, spot: tag_new() };
 
 export function nametag_build(parent) {
-  tag.pointer = rect_make(parent, 0, SCREEN_H, 2, 5, COL_BONE);
+  tag.pointer = rect_make(parent, { x: 0, y: SCREEN_H, w: 2, h: 5 }, COL_BONE);
   tag.box = lv.obj_create(parent);
   lv.obj_set_scrollable(tag.box, 0);
   lv.obj_set_pos(tag.box, 0, SCREEN_H);

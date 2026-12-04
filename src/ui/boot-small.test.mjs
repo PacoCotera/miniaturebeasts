@@ -12,13 +12,13 @@ test('a line is a glyph and a pixel a letter, less the last pixel', () => {
 });
 
 test('a picture lights the glyph pixels and nothing else', () => {
-  const p = small_picture('I', 0x112233);
-  assert.equal(p.h, SMALL_H);
-  assert.equal(p.w, 3);
-  assert.equal(p.bgra.length, 3 * SMALL_H * 4);
-  assert.deepEqual(Array.from(p.bgra.slice(0, 4)), [0x33, 0x22, 0x11, 255]);   // the top row of the I is lit across
-  assert.deepEqual(Array.from(p.bgra.slice((3 + 1) * 4, (3 + 1) * 4 + 4)), [0x33, 0x22, 0x11, 255]);   // the next row's middle
-  assert.equal(p.bgra[3 * 4 + 3], 0);   // the next row's side stays clear
+  const picture = small_picture('I', 0x112233);
+  assert.equal(picture.h, SMALL_H);
+  assert.equal(picture.w, 3);
+  assert.equal(picture.bgra.length, 3 * SMALL_H * 4);
+  assert.deepEqual(Array.from(picture.bgra.slice(0, 4)), [0x33, 0x22, 0x11, 255]);   // the top row of the I is lit across
+  assert.deepEqual(Array.from(picture.bgra.slice((3 + 1) * 4, (3 + 1) * 4 + 4)), [0x33, 0x22, 0x11, 255]);   // the next row's middle
+  assert.equal(picture.bgra[3 * 4 + 3], 0);   // the next row's side stays clear
 });
 
 test('an unknown character is drawn as the reference draws it: its stand-in, else a question mark', () => {
@@ -37,5 +37,5 @@ test('the detail line: the part, why and the build, wrapped into two lines and t
   const long = break_lines('part', 'x'.repeat(300), { short: 'abc1234' }, small_w, 420);
   assert.ok(long.length <= 2);
   assert.ok(long[long.length - 1].endsWith('build abc1234'));
-  assert.ok(long.every((l) => small_w(l) <= 420));
+  assert.ok(long.every((line) => small_w(line) <= 420));
 });

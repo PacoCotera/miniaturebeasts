@@ -23,7 +23,7 @@ const pk = { sep: 0, bolt: [], cream: [], bolt_arrow: 0, fog: 0, fog_arrow: 0, m
 // parent: the screen. art: { bolt, cream, fog, wind: [x4] } image descriptor handles, yellow: the arrows' colour (the bolt's own yellow).
 // Everything stands below the screen until it is shown.
 export function cond_line_build(parent, art, yellow) {
-  pk.sep = rect_make(parent, 0, SCREEN_H, 1, LINE_H - 16, COL_SLATE);
+  pk.sep = rect_make(parent, { x: 0, y: SCREEN_H, w: 1, h: LINE_H - 16 }, COL_SLATE);
   for (let i = 0; i < BOLTS; i++) {
     pk.bolt.push(image_make(parent, art.bolt, 0, SCREEN_H));
     pk.cream.push(image_make(parent, art.cream, 0, SCREEN_H));

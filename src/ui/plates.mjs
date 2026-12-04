@@ -27,10 +27,10 @@ const ui = { full: [], rim: [], edge: [], ink: [], loss: [], pod: [] };
 export function plates_build(parent, hud) {
   for (let i = 0; i < BARS_MAX; i++) {
     ui.full.push(image_make(parent, hud[HUD_SHIELD].dsc, 0, SCREEN_H));
-    ui.rim.push(rect_make(parent, 0, SCREEN_H, 8, 14, COL_VOID));
-    ui.edge.push(rect_make(parent, 0, SCREEN_H, 6, 12, COL_STONE));
-    ui.ink.push(rect_make(parent, 0, SCREEN_H, 4, 10, COL_INK));
-    ui.loss.push(rect_make(parent, 0, SCREEN_H, 4, 10, COL_RED));
+    ui.rim.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 8, h: 14 }, COL_VOID));
+    ui.edge.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 6, h: 12 }, COL_STONE));
+    ui.ink.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 4, h: 10 }, COL_INK));
+    ui.loss.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 4, h: 10 }, COL_RED));
   }
   for (let k = 0; k < PODS_N; k++) ui.pod.push(image_make(parent, hud[HUD_POD_EMPTY].dsc, 0, SCREEN_H));
 }
@@ -64,9 +64,10 @@ function pods_show(bars) {
   for (let k = 0; k < PODS_N; k++) put(ui.pod[k], PODS_X + shift + POD_STEP * k, bars > 0 ? POD_Y : SCREEN_H);
 }
 
-// have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none),
-// at: when (ms; -1 for never).
-export function plates_show(have, max, lost, at, now, motion) {
+// plates: { have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none), at: when
+// (ms; -1 for never) }.
+export function plates_show(plates, now, motion) {
+  const { have, max, lost, at } = plates;
   const bars = max < BARS_MAX ? max : BARS_MAX;
   const blink = lost !== PLATE_NONE && at >= 0 ? plate_blink_on(now - at, motion) : 0;
   for (let i = 0; i < BARS_MAX; i++) bar_show(i, i < bars ? 1 : 0, i < have ? 1 : 0, blink === 1 && i === lost ? 1 : 0);
