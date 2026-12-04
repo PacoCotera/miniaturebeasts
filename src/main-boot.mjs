@@ -40,7 +40,7 @@ function stage_set(stage) {
 export function boot_open(module, hooks) {
   boot.hooks = hooks;
   boot.at = platform_now();
-  face_build((w, h, bgra) => platform_image(module, w, h, bgra));
+  face_build((width, height, bgra) => platform_image(module, width, height, bgra));
   boot_wait(0, '');
   stage_set(STAGE_WAIT);
 }

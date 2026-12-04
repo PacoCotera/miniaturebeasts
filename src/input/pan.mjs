@@ -10,58 +10,58 @@ export function pan_new() {
 
 // 1024ths of the way out after ms of the slide, eased as the reference's 1 - (1 - p)^2.
 function ease(ms) {
-  const q = ms >= PAN_MS ? PAN_ONE : Math.floor(ms * PAN_ONE / PAN_MS);
-  const rest = PAN_ONE - q;
+  const out = ms >= PAN_MS ? PAN_ONE : Math.floor(ms * PAN_ONE / PAN_MS);
+  const rest = PAN_ONE - out;
   return PAN_ONE - Math.floor(rest * rest / PAN_ONE);
 }
 
 // The arrow dir was refused at the press in realm cell `cell`: the wait begins.
-export function pan_arm(p, dir, cell, now) {
-  p.dir = dir;
-  p.cell = cell;
-  p.at = now;
-  p.live = 0;
-  p.rel = 0;
+export function pan_arm(pan, dir, cell, now) {
+  pan.dir = dir;
+  pan.cell = cell;
+  pan.at = now;
+  pan.live = 0;
+  pan.rel = 0;
 }
 
-export function pan_active(p) {
-  return p.dir >= 0 ? 1 : 0;
+export function pan_active(pan) {
+  return pan.dir >= 0 ? 1 : 0;
 }
 
 // How far out the slide is, 0 to PAN_ONE.
-export function pan_frac(p, now) {
-  if (p.dir < 0 || p.live === 0) return 0;
-  if (p.rel === 1) return Math.floor(p.rel_from * (PAN_ONE - ease(now - p.rel_at)) / PAN_ONE);
-  return ease(now - p.at);
+export function pan_frac(pan, now) {
+  if (pan.dir < 0 || pan.live === 0) return 0;
+  if (pan.rel === 1) return Math.floor(pan.rel_from * (PAN_ONE - ease(now - pan.rel_at)) / PAN_ONE);
+  return ease(now - pan.at);
 }
 
 // Let go, or another key: the slide eases back; a wait that never began just ends.
-export function pan_release(p, now) {
-  if (p.dir < 0) return;
-  if (p.live === 0) { p.dir = -1; return; }
-  if (p.rel === 1) return;
-  p.rel_from = pan_frac(p, now);
-  p.rel_at = now;
-  p.rel = 1;
+export function pan_release(pan, now) {
+  if (pan.dir < 0) return;
+  if (pan.live === 0) { pan.dir = -1; return; }
+  if (pan.rel === 1) return;
+  pan.rel_from = pan_frac(pan, now);
+  pan.rel_at = now;
+  pan.rel = 1;
 }
 
 // The slide stops at once (the place is left, a screen opens).
-export function pan_end(p) {
-  p.dir = -1;
-  p.live = 0;
-  p.rel = 0;
+export function pan_end(pan) {
+  pan.dir = -1;
+  pan.live = 0;
+  pan.rel = 0;
 }
 
 // Each frame: `down` is whether the arrow is still down, `here` whether the place is still the one it was armed in and shows alone. After
 // the wait with the arrow down the slide begins; a finished ease back ends it.
-export function pan_tick(p, now, down, here) {
-  if (p.dir < 0) return;
-  if (here === 0) { pan_end(p); return; }
-  if (p.live === 0) {
-    if (down === 0) { p.dir = -1; return; }
-    if (now - p.at >= PAN_WAIT_MS) { p.live = 1; p.at = now; }
+export function pan_tick(pan, now, down, here) {
+  if (pan.dir < 0) return;
+  if (here === 0) { pan_end(pan); return; }
+  if (pan.live === 0) {
+    if (down === 0) { pan.dir = -1; return; }
+    if (now - pan.at >= PAN_WAIT_MS) { pan.live = 1; pan.at = now; }
     return;
   }
-  if (p.rel === 1) { if (now - p.rel_at >= PAN_MS) pan_end(p); return; }
-  if (down === 0) pan_release(p, now);
+  if (pan.rel === 1) { if (now - pan.rel_at >= PAN_MS) pan_end(pan); return; }
+  if (down === 0) pan_release(pan, now);
 }

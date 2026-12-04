@@ -60,7 +60,7 @@ export function hud_images(module, loaded) {
 
 // the day strip's pictures as images in the module's memory (image descriptor handles).
 export function day_images(module, loaded) {
-  const make = (p) => platform_image(module, p.w, p.h, p.bgra);
+  const make = (pic) => platform_image(module, pic.w, pic.h, pic.bgra);
   return { frame: make(loaded.strip.frame), overlay: make(loaded.strip.overlay), strips: loaded.strip.strips.map(make) };
 }
 
@@ -85,7 +85,7 @@ export function corner_image(module, loaded) {
 export function face_images(module, loaded) {
   const make = (bgra, size) => platform_image(module, size, size, bgra);
   return {
-    one: loaded.faces.one.map((b) => make(b, FACE_DAY_ONE)), two: loaded.faces.two.map((b) => make(b, FACE_DAY_TWO)),
+    one: loaded.faces.one.map((face) => make(face, FACE_DAY_ONE)), two: loaded.faces.two.map((face) => make(face, FACE_DAY_TWO)),
     sketch: make(loaded.faces.sketch, FACE_SKETCH),
   };
 }
@@ -101,11 +101,11 @@ export function pod_image(module, loaded, scene) {
 function palette_image(module, pal, pic) {
   const bgra = new Uint8Array(pic.w * pic.h * 4);
   for (let k = 0; k < pic.w * pic.h; k++) {
-    const c = pic.pixels[k];
-    if (c === 0) continue;
-    bgra[k * 4] = pal[c * 3 + 2];
-    bgra[k * 4 + 1] = pal[c * 3 + 1];
-    bgra[k * 4 + 2] = pal[c * 3];
+    const colour = pic.pixels[k];
+    if (colour === 0) continue;
+    bgra[k * 4] = pal[colour * 3 + 2];
+    bgra[k * 4 + 1] = pal[colour * 3 + 1];
+    bgra[k * 4 + 2] = pal[colour * 3];
     bgra[k * 4 + 3] = 255;
   }
   return platform_image(module, pic.w, pic.h, bgra);
@@ -116,7 +116,7 @@ function palette_image(module, pal, pic) {
 export function cond_images(module, loaded, scene) {
   const pal = loaded.art.palette;
   const wind = [];
-  for (let d = 0; d < WIND_DIRS; d++) wind.push(platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[d]));
+  for (let dir = 0; dir < WIND_DIRS; dir++) wind.push(platform_image(module, WIND_MARK_SIZE, WIND_MARK_SIZE, loaded.look.wind[dir]));
   const yellow = (pal[YELLOW_NO * 3] << 16) | (pal[YELLOW_NO * 3 + 1] << 8) | pal[YELLOW_NO * 3 + 2];
   return {
     bolt: palette_image(module, pal, scene.wart.bolt_yellow),
@@ -164,53 +164,53 @@ function pack_file(family) {
 
 LOAD_TABLE[LOAD_PART_TILE_SET] = {
   files: [pack_file(PACK_TILES)],
-  parse: (c) => tiles_load(c[0]),
+  parse: (chunks) => tiles_load(chunks[0]),
   take: (made, loaded) => { loaded.set = made.set; loaded.blocked = made.set.blocked; },
 };
 LOAD_TABLE[LOAD_PART_WALK_ART] = {
   files: [pack_file(PACK_WALK)],
-  parse: (c) => walkart_load(c[0]),
+  parse: (chunks) => walkart_load(chunks[0]),
   take: (made, loaded) => { loaded.art = made.art; },
 };
 LOAD_TABLE[LOAD_PART_HUD_ART] = {   // the reference's top-bar and bottom-line pieces
   files: [pack_file(PACK_HUD)],
-  parse: (c) => hudart_load(c[0]),
+  parse: (chunks) => hudart_load(chunks[0]),
   take: (made, loaded) => { loaded.hud = made; },
 };
 LOAD_TABLE[LOAD_PART_LOOK_ART] = {   // the peek's marks and the wind's
   files: [pack_file(PACK_LOOK)],
-  parse: (c) => lookart_load(c[0]),
+  parse: (chunks) => lookart_load(chunks[0]),
   take: (made, loaded) => { loaded.look = made; },
 };
 LOAD_TABLE[LOAD_PART_FX_ART] = {   // the find glint and the supplies' icons
   files: [pack_file(PACK_FX)],
-  parse: (c) => fxart_load(c[0]),
+  parse: (chunks) => fxart_load(chunks[0]),
   take: (made, loaded) => { loaded.fxart = made; },
 };
 LOAD_TABLE[LOAD_PART_WEATHER_ART] = {   // the rain, the bolt, the fog's mark and the puffs
   files: [pack_file(PACK_WEATHER)],
-  parse: (c) => weatherart_load(c[0]),
+  parse: (chunks) => weatherart_load(chunks[0]),
   take: (made, loaded, scene) => { scene.wart = made; loaded.mapweather.bolt = made.bolt_yellow; },
 };
 LOAD_TABLE[LOAD_PART_MAP_ART] = {   // the flag on the map
   files: [pack_file(PACK_MAPMARKS)],
-  parse: (c) => mapart_load(c[0]),
+  parse: (chunks) => mapart_load(chunks[0]),
   take: (made, loaded) => { loaded.mapart = made; },
 };
 LOAD_TABLE[LOAD_PART_HOLD_ART] = {
   files: [pack_file(PACK_HOLD)],
-  parse: (c) => holdart_load(c[0]),
+  parse: (chunks) => holdart_load(chunks[0]),
   take: (made, loaded, scene) => { scene.hold_art = made.art; },
 };
 LOAD_TABLE[LOAD_PART_PIECES_ART] = {
   files: [pack_file(PACK_PIECES)],
-  parse: (c) => piecesart_load(c[0]),
+  parse: (chunks) => piecesart_load(chunks[0]),
   take: (made, loaded, scene) => { scene.pieces_art = made.art; },
 };
 // The wild creatures' pictures (and the colours the palette lacked): read after the walk art, whose palette it adds to.
 LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
   files: [pack_file(PACK_CREATURE)],
-  parse: (c, loaded) => creatureart_load(c[0], loaded.art.palette),
+  parse: (chunks, loaded) => creatureart_load(chunks[0], loaded.art.palette),
   take: (made, loaded) => {
     loaded.art.creature_rows = made.art.rows;
     loaded.art.creature_frames = made.art.frames;
@@ -224,8 +224,8 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
 // in the records.
 LOAD_TABLE[LOAD_PART_LIGHT] = {
   files: [pack_file(PACK_LIGHT)],
-  parse: (c) => {
-    const made = light_load(c[0]);
+  parse: (chunks) => {
+    const made = light_load(chunks[0]);
     if (made.err === LOAD_OK) made.err = veil_cover_load(made.veil_cover);
     return made;
   },
@@ -233,22 +233,22 @@ LOAD_TABLE[LOAD_PART_LIGHT] = {
 };
 LOAD_TABLE[LOAD_PART_DAY_STRIP] = {
   files: [pack_file(PACK_DAYSTRIP)],
-  parse: (c) => daystrip_load(c[0]),
+  parse: (chunks) => daystrip_load(chunks[0]),
   take: (made, loaded) => { loaded.strip = made; },
 };
 LOAD_TABLE[LOAD_PART_FACE_ART] = {   // the Log's and the Case's faces
   files: [pack_file(PACK_FACES)],
-  parse: (c) => faceart_load(c[0]),
+  parse: (chunks) => faceart_load(chunks[0]),
   take: (made, loaded) => { loaded.faces = made; },
 };
 LOAD_TABLE[LOAD_PART_CARDS] = {
   files: [pack_file(PACK_CARDS)],
-  parse: (c) => cardart_load(c[0]),
+  parse: (chunks) => cardart_load(chunks[0]),
   take: (made, loaded) => { loaded.cards = made; },
 };
 LOAD_TABLE[LOAD_PART_PROBE_ART] = {   // the menus' icons join the hold's art, where the menu reads them
   files: [pack_file(PACK_PROBE)],
-  parse: (c) => probeart_load(c[0]),
+  parse: (chunks) => probeart_load(chunks[0]),
   take: (made, loaded, scene) => {
     loaded.probe = made;
     scene.hold_art.icon_probe = made.icon[PROBE_ICON_PROBE];
@@ -271,7 +271,7 @@ async function files_read(names) {
 export async function build_read() {
   try {
     return { short: String((await platform_fetch_json(platform_page_url('build.json'))).commit).slice(0, 7) };
-  } catch (e) { return null; }
+  } catch { return null; }
 }
 
 // What every game shares, part by part: the tile set, the art, the light. The places of a seed are loaded when a game starts
@@ -281,7 +281,7 @@ export async function load_files(loaded, scene, prog) {
   for (let part = 0; part < LOAD_FILE_PARTS; part++) {
     const row = LOAD_TABLE[part];
     let contents = null;
-    try { contents = await files_read(row.files); } catch (e) { return load_failure(LOAD_ERR_FILE, part, 0, e.message); }
+    try { contents = await files_read(row.files); } catch (error) { return load_failure(LOAD_ERR_FILE, part, 0, error.message); }
     const made = row.parse(contents, loaded);
     if (made.err !== LOAD_OK) return load_failure(LOAD_ERR_WHOLE, part, made.err, LOAD_PARTS[part].whole);
     if (row.take !== undefined) row.take(made, loaded, scene);
@@ -301,7 +301,7 @@ export async function set_fetch(loaded, seed) {
       platform_fetch_json(dir + 'realm.json'), platform_fetch_json(dir + 'creatures.json'), platform_fetch_json(dir + 'stones.json'),
       platform_fetch_json(dir + 'roam.json'), platform_fetch(dir + 'map.bin'),
     ]);
-  } catch (e) { return { fail: load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message), set: null }; }
+  } catch (error) { return { fail: load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, error.message), set: null }; }
   const [realm, creatures, stones, roam, map] = got;
   const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, tiles: loaded.set });
   if (set.err !== SET_OK) return { fail: load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, set.err, ''), set: null };
@@ -325,7 +325,7 @@ export async function land_fetch(set, cells) {
   let places = null;
   try {
     places = await Promise.all(want.map((cell) => platform_fetch(set.dir + 'places/' + cell + '.bin')));
-  } catch (e) { return load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, e.message); }
+  } catch (error) { return load_failure(LOAD_ERR_FILE, LOAD_PART_PLACES, 0, error.message); }
   for (let i = 0; i < places.length; i++) {
     const err = set_add(set, places[i]);
     if (err !== SET_OK) return load_failure(LOAD_ERR_WHOLE, LOAD_PART_PLACES, err, 'the place ' + want[i] + ' is not whole');

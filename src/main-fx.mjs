@@ -46,41 +46,41 @@ export function fx_build(lvgl, loaded, scene, hud) {
 
 // The queue goes to the player.
 function sound_flush() {
-  const n = sound_take(fxs.snd);
-  platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, n, SND_GAIN);
+  const taken = sound_take(fxs.snd);
+  platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, taken, SND_GAIN);
 }
 
 // Before a key is read: what the last press left is not read again.
 // far: the veil as it was drawn, kept so the Call's ring can lift it behind itself.
-export function fx_before_press(g, far) {
-  if (g.slot >= 0) fx_snapshot(fxs.fx, g, far);
-  game_events_clear(g);
+export function fx_before_press(game, far) {
+  if (game.slot >= 0) fx_snapshot(fxs.fx, game, far);
+  game_events_clear(game);
 }
 
 // The veil as the picture reads it, with the tiles the Call's ring has not yet reached put back under it.
-export function fx_veil(g, far, w, h, now) {
-  fx_sweep(fxs.fx, g, pic_of(far, w, h, false), now);
+export function fx_veil(game, far, width, height, now) {
+  fx_sweep(fxs.fx, game, pic_of(far, width, height, false), now);
 }
 
 // After a key: the events of its press, through the table. motion: 0 when the player asks for less motion.
-export function fx_press(g, lv, now, motion) {
+export function fx_press(game, lv, now, motion) {
   fxs.motion = motion;
-  const reach = sight_call_reach(g);
-  if (g.slot >= 0 && lv !== null) fx_events(fxs.fx, g, lv, { now, motion, reach });
-  for (let e = 0; e < g.ev_count; e++) {
-    sound_event(fxs.snd, g.ev_kind[e]);
-    if (g.ev_kind[e] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
+  const reach = sight_call_reach(game);
+  if (game.slot >= 0 && lv !== null) fx_events(fxs.fx, game, lv, { now, motion, reach });
+  for (let event_i = 0; event_i < game.ev_count; event_i++) {
+    sound_event(fxs.snd, game.ev_kind[event_i]);
+    if (game.ev_kind[event_i] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
   }
   sound_flush();
 }
 
 // The scene's clock and the wild ones' places for the draw about to be made.
-export function fx_before_draw(g, scene, now, motion) {
+export function fx_before_draw(game, scene, now, motion) {
   scene.fx = fxs.fx;
   scene.now = now;
   scene.motion = motion;
-  wild_sync(fxs.fx, g, now, motion);
-  pawn_sync(fxs.fx.pl, g, now, motion, scene.walk);
+  wild_sync(fxs.fx, game, now, motion);
+  pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
 }
 
 // After the world: the effects painted into its picture.
@@ -89,14 +89,14 @@ export function fx_over(view, cam, art, now) {
 }
 
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
-export function fx_screen(g, cam, now, motion, world, status, scene, art) {
-  counters_show(g.hold.mat, fxs.fx.pop_at, now, motion);
-  plates_show({ have: g.dock.exp_shield, max: g.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, now, motion);
+export function fx_screen(game, cam, now, motion, world, status, scene, art) {
+  counters_show(game.hold.mat, fxs.fx.pop_at, now, motion);
+  plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, now, motion);
   floats_show(fxs.fx, cam, now, motion, world === 1 ? 1 : 0);
   tag_in.sc = scene;
   tag_in.art = art;
   tag_in.cam = cam;
-  tag_in.self = world !== 0 ? creature_of(g, status.her) : -1;
+  tag_in.self = world !== 0 ? creature_of(game, status.her) : -1;
   tag_in.now = now;
   tag_in.motion = motion;
   message_rect(tag_in.msg);
@@ -104,8 +104,8 @@ export function fx_screen(g, cam, now, motion, world, status, scene, art) {
 }
 
 // Her place in the creature list of the place the game stands in, or -1.
-function creature_of(g, id) {
-  const pl = game_here(g);
+function creature_of(game, id) {
+  const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) if (pl.cr_id[i] === id) return i;
   return -1;
 }
@@ -122,8 +122,8 @@ export function fx_keys_wait(now) {
 
 // A key for what turns on a beat in the place, never every frame: the wild ones' idle bobs and the aimed tile's blink (0 to 2, the low
 // digit).
-function beat_key(g, now, motion) {
-  return wild_beat(g, now, motion) * 4 + strike_outline_beat(g.strike, g.cell, now, motion);
+function beat_key(game, now, motion) {
+  return wild_beat(game, now, motion) * 4 + strike_outline_beat(game.strike, game.cell, now, motion);
 }
 
 // The pixels the pawn's jitter has moved him across on the reach view (render/fx.mjs fx_bump_dx), asked for each draw of the map.
@@ -141,15 +141,15 @@ function bump_turned(game, now) {
 }
 
 // Each frame: what has played out goes; the tally's sounds follow its count. Returns 1 when the view has to be drawn again (something moves, or has just stopped).
-export function fx_frame(g, now, motion, world) {
+export function fx_frame(game, now, motion, world) {
   const fx = fxs.fx;
   const plate = fx.plate_at >= 0 ? 1 : 0;   // a blink that ends in this frame is drawn once more, off
   fx_expire(fx, now);
   const gone = world === 1 && fxs.was_live === 1 && fx_live(fx, now) === 0;
-  let want = counters_busy(g.hold.mat, fx.pop_at, now);
-  want = Math.max(want, plate, bump_turned(g, now));
+  let want = counters_busy(game.hold.mat, fx.pop_at, now);
+  want = Math.max(want, plate, bump_turned(game, now));
   if (world === 1) {
-    const beat = beat_key(g, now, motion);
+    const beat = beat_key(game, now, motion);
     if (fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || beat !== fxs.beat || gone) want = 1;
     fxs.beat = beat;
   }
@@ -158,11 +158,11 @@ export function fx_frame(g, now, motion, world) {
 }
 
 // The end tally while it is open: its counts make their sounds (only with motion, as the reference); a tally that has closed starts again from nothing when it next opens.
-export function fx_tally(g, now, motion, open) {
+export function fx_tally(game, now, motion, open) {
   if (open === 0) { fxs.tally_on = 0; return; }
   if (fxs.tally_on === 0) { fxs.tally_on = 1; sound_tally_open(fxs.snd); }
-  const e = end_tally_probe(g, now, fxs.shown);
-  if (motion === 1) sound_tally(fxs.snd, fxs.shown, e);
+  const tally = end_tally_probe(game, now, fxs.shown);
+  if (motion === 1) sound_tally(fxs.snd, fxs.shown, tally);
   sound_flush();
 }
 

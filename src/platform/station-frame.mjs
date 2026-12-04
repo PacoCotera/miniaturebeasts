@@ -18,18 +18,18 @@ const st = { frame: null, win: null, origin: '', on: null, pan: 0, pan_y: 0, vie
 
 function post(msg) {
   if (!st.frame || !st.frame.contentWindow) return;
-  try { st.frame.contentWindow.postMessage(msg, st.origin); } catch (e) { /* the frame is loading: its load event says it all again */ }
+  try { st.frame.contentWindow.postMessage(msg, st.origin); } catch { /* the frame is loading: its load event says it all again */ }
 }
 
 // The Station's words, one at a time. Anything from another origin or another window is ignored.
-function heard(e) {
-  if (e.origin !== st.origin || !st.frame || e.source !== st.frame.contentWindow) return;
-  const m = e.data || {};
-  if (m.t === 'mb-caddy') st.on.caddy(m);
-  else if (m.t === 'mb-focus') frame_focus(m);
-  else if (m.t === 'mb-notice') st.on.notice(String(m.text || '').slice(0, 120));
+function heard(event) {
+  if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
+  const message = event.data || {};
+  if (message.t === 'mb-caddy') st.on.caddy(message);
+  else if (message.t === 'mb-focus') frame_focus(message);
+  else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
   // nothing here puts a realm to sleep: the Station shows its own dimmed state
-  else if (m.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: m.nonce, op: m.op, ok: false, why: 'lifted' });
+  else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });
 }
 
 // Where the window's edge goes along one axis (lp) to keep the focus ring's box whole with its padding, moving as little as it can from
@@ -37,12 +37,12 @@ function heard(e) {
 function pan_axis(at, b0, bl, vl, fl) {
   const lo = b0 - PAN_PAD;
   const hi = b0 + bl + PAN_PAD;
-  let p = at;
-  if (hi - lo > vl) p = lo;
-  else if (hi <= vl) p = 0;
-  else if (lo < p) p = lo;
-  else if (hi > p + vl) p = hi - vl;
-  return Math.max(0, Math.min(Math.max(0, fl - vl), Math.round(p)));
+  let pos = at;
+  if (hi - lo > vl) pos = lo;
+  else if (hi <= vl) pos = 0;
+  else if (lo < pos) pos = lo;
+  else if (hi > pos + vl) pos = hi - vl;
+  return Math.max(0, Math.min(Math.max(0, fl - vl), Math.round(pos)));
 }
 
 function pan_set(box) {
@@ -55,10 +55,10 @@ function place() {
   st.frame.style.transform = 'translate(' + (-st.pan * ZOOM) + 'px, ' + (-st.pan_y * ZOOM) + 'px) scale(' + ZOOM + ')';
 }
 
-function frame_focus(m) {
-  pan_set(Array.isArray(m.box) && m.box.length === 4 ? m.box.map(Number) : null);
+function frame_focus(message) {
+  pan_set(Array.isArray(message.box) && message.box.length === 4 ? message.box.map(Number) : null);
   place();
-  st.on.focus(m);
+  st.on.focus(message);
 }
 
 // The Station's view told to it: the phone held upright, a window of the screen 530 lp wide at x0.6 and as tall as the page leaves it (Home
@@ -68,10 +68,10 @@ function view_tell() {
 }
 
 // The window the page has now (frame-fit.mjs): its height in face px; the pan is made again for it and the Station told.
-function window_set(f) {
-  ZOOM = f.zoom;
-  const changed = st.view_h !== f.view_h;
-  st.view_h = f.view_h;
+function window_set(frame) {
+  ZOOM = frame.zoom;
+  const changed = st.view_h !== frame.view_h;
+  st.view_h = frame.view_h;
   if (changed) {
     pan_set(st.box);
     if (st.loaded === 1) view_tell();
@@ -81,7 +81,7 @@ function window_set(f) {
 
 // Is the Station's page on this server? A HEAD for its address: the page offers the Station only where it answers.
 export async function frame_present(url) {
-  try { return (await fetch(url, { method: 'HEAD' })).ok; } catch (e) { return false; }
+  try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
 }
 
 // Opens the frame `frame` on `url` inside `win` (the clipped window). on = { caddy(m), focus(m), notice(text) }.
@@ -109,20 +109,20 @@ export function frame_dock(want, keys_elsewhere, id, name) {
 
 // A key of the Station's tray: a keydown or keyup on the frame's window, as the live page fires it.
 export function frame_key(code, down) {
-  const w = st.frame && st.frame.contentWindow;
-  if (!w) return;
-  try { w.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code === 'Enter' ? 'Enter' : code === 'Escape' ? 'Escape' : code, bubbles: true, cancelable: true })); } catch (e) { /* reloading */ }
+  const target = st.frame && st.frame.contentWindow;
+  if (!target) return;
+  try { target.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code === 'Enter' ? 'Enter' : code === 'Escape' ? 'Escape' : code, bubbles: true, cancelable: true })); } catch { /* reloading */ }
 }
 
 // The keyboard goes to the Station while it is in view, to the page's own window while it is not.
 export function frame_focus_set(on) {
   try {
     if (on === 1) { st.frame.focus(); st.frame.contentWindow.focus(); } else { st.frame.blur(); window.focus(); }
-  } catch (e) { /* not loaded yet */ }
+  } catch { /* not loaded yet */ }
 }
 
 // A change of the page that keeps the Station's keys: the storage key of the shared save changed in the other frame (the `storage` event
 // reaches this window for the frame's writes).
 export function frame_on_storage(key, fn) {
-  window.addEventListener('storage', (e) => { if (e.key === key || e.key === null) fn(); });
+  window.addEventListener('storage', (event) => { if (event.key === key || event.key === null) fn(); });
 }

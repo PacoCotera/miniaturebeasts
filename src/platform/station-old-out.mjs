@@ -43,66 +43,70 @@ function crate_id(wid, num, trip) {
 
 // The reference's `got` of a pod: the expedition (d), the part of day (part) and the place's ground word (place), as its gotNow() writes
 // them. A part or place the record does not know is left out.
-function got_row(b, k) {
-  const got = { d: b.pod_day[k] };
-  if (b.pod_part[k] !== GOT_NONE) got.part = WORD_PARTS[b.pod_part[k]];
-  if (b.pod_land[k] !== GOT_NONE) got.place = WORD_LAND_OF_GROUND[b.pod_land[k]];
+function got_row(bay, k) {
+  const got = { d: bay.pod_day[k] };
+  if (bay.pod_part[k] !== GOT_NONE) got.part = WORD_PARTS[bay.pod_part[k]];
+  if (bay.pod_land[k] !== GOT_NONE) got.place = WORD_LAND_OF_GROUND[bay.pod_land[k]];
   return got;
 }
 
 // `sheds` is the adapter's table of released mibis' lines (station-old-ret.mjs): a pod the Station returned carries its mibi's number in
 // its id's first number, and its line comes back onto it here.
-function pod_row(b, k, sheds) {
-  const loika = b.pod_loika[k];
+function pod_row(bay, k, sheds) {
+  const loika = bay.pod_loika[k];
   const row = {
-    id: pod_id_text(b.pod_idk[k], b.pod_ida[k], b.pod_idb[k]), sp: b.pod_sp[k], g: WORD_GROUND[b.pod_ground[k]],
-    how: HOW_WORD[b.pod_how[k]],
-    gs: b.pod_gs[k], dv: POD_DV, k: b.pod_cell[k] === NO_CELL ? null : String(b.pod_cell[k]), got: got_row(b, k),
+    id: pod_id_text(bay.pod_idk[k], bay.pod_ida[k], bay.pod_idb[k]), sp: bay.pod_sp[k], g: WORD_GROUND[bay.pod_ground[k]],
+    how: HOW_WORD[bay.pod_how[k]],
+    gs: bay.pod_gs[k], dv: POD_DV, k: bay.pod_cell[k] === NO_CELL ? null : String(bay.pod_cell[k]), got: got_row(bay, k),
   };
-  if (loika !== NO_LOIKA) { row.loika = String(loika); row.nm = loika_name_of(b.pod_name[k]); row.bx = b.pod_bx[k]; row.by = b.pod_by[k]; }
-  if (b.pod_idk[k] === IDK_RETURNED && b.pod_ida[k] > 0) {
-    const line = ret_shed_find(sheds, b.pod_ida[k]);
-    row.shed = b.pod_ida[k];
+  if (loika !== NO_LOIKA) {
+    row.loika = String(loika); row.nm = loika_name_of(bay.pod_name[k]); row.bx = bay.pod_bx[k]; row.by = bay.pod_by[k];
+  }
+  if (bay.pod_idk[k] === IDK_RETURNED && bay.pod_ida[k] > 0) {
+    const line = ret_shed_find(sheds, bay.pod_ida[k]);
+    row.shed = bay.pod_ida[k];
     if (line !== null) { row.of = line[1]; if (line[2] !== null) row.genome = line[2]; }
   }
   return row;
 }
 
 function sample_row(out, k) {
-  const b = out.bay;
-  const item = b.sample_item[k];
+  const bay = out.bay;
+  const item = bay.sample_item[k];
   return {
-    id: 's' + b.sample_id[k].toString(36), lo: b.sample_from[k], name: loika_name(out.names, b.sample_from[k]),
-    sp: out.kinds[b.sample_from[k]], habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item], chapter: CHAPTER_WORD[item]
+    id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name(out.names, bay.sample_from[k]),
+    sp: out.kinds[bay.sample_from[k]], habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item],
+    chapter: CHAPTER_WORD[item]
   };
 }
 
-function event_row(b, k) {
-  const place = b.ev_place[k];
-  return [WEV_NAME[b.ev_kind[k]], place === 0 ? null : LAND_WORD[place - 1], b.ev_who[k] === -1 ? null : b.ev_who[k], b.ev_amt[k]];
+function event_row(bay, k) {
+  const place = bay.ev_place[k];
+  return [WEV_NAME[bay.ev_kind[k]], place === 0 ? null : LAND_WORD[place - 1], bay.ev_who[k] === -1 ? null : bay.ev_who[k], bay.ev_amt[k]];
 }
 
 // One crate of dock_out's Bay, as the reference's S.bay holds it. `at` is the real time of the dock (the Station never reads it).
 function station_crate(out, i, wid, at, sheds) {
-  const b = out.bay;
+  const bay = out.bay;
   const pods = [];
-  for (let k = 0; k < b.pod_n[i]; k++) pods.push(pod_row(b, i * POD_MAX + k, sheds));
+  for (let k = 0; k < bay.pod_n[i]; k++) pods.push(pod_row(bay, i * POD_MAX + k, sheds));
   const samples = [];
-  for (let k = 0; k < b.sample_n[i]; k++) samples.push(sample_row(out, i * SAMPLE_MAX + k));
+  for (let k = 0; k < bay.sample_n[i]; k++) samples.push(sample_row(out, i * SAMPLE_MAX + k));
   const met = [];
-  for (let k = 0; k < b.met_n[i]; k++) met.push(b.met[i * KNOWN_MAX + k]);
+  for (let k = 0; k < bay.met_n[i]; k++) met.push(bay.met[i * KNOWN_MAX + k]);
   const ev = [];
-  for (let k = 0; k < b.ev_n[i] && k < WEV_MAX; k++) ev.push(event_row(b, i * WEV_MAX + k));
+  for (let k = 0; k < bay.ev_n[i] && k < WEV_MAX; k++) ev.push(event_row(bay, i * WEV_MAX + k));
   const crate = {
-    id: crate_id(wid, b.num[i], b.trip[i]), n: b.num[i], turn: b.turn[i], at, e: b.mat[i * 3], d: b.mat[i * 3 + 1], s: b.mat[i * 3 + 2]
+    id: crate_id(wid, bay.num[i], bay.trip[i]), n: bay.num[i], turn: bay.turn[i], at,
+    e: bay.mat[i * 3], d: bay.mat[i * 3 + 1], s: bay.mat[i * 3 + 2]
   };
   if (samples.length) crate.samples = samples;
   crate.pods = pods;
   crate.met = met;
-  crate.explored = b.explored[i];
-  crate.of = b.of[i];
+  crate.explored = bay.explored[i];
+  crate.of = bay.of[i];
   crate.lines = [];
-  crate.world = { v: 1, turn: b.turn[i], ev };
+  crate.world = { v: 1, turn: bay.turn[i], ev };
   return crate;
 }
 
@@ -118,7 +122,7 @@ function mibi_rows(out, st) {
   const rows = [];
   const theirs = st && Array.isArray(st.mibis) ? st.mibis : [];
   for (let i = 0; i < out.care_n; i++) {
-    const own = theirs.find((m) => m && m.id === out.care_id[i]);
+    const own = theirs.find((mibi) => mibi && mibi.id === out.care_id[i]);
     const row = {
       id: out.care_id[i], name: own ? own.name : '', sp: own ? own.sp : 0, born: own ? own.born || 0 : 0,
       from: own && own.from ? own.from.n : 0
@@ -151,7 +155,7 @@ function trip_rows(out, had) {
   for (let i = 0; i < out.trip_n; i++) {
     const row = trip_row(out, i);
     const text = JSON.stringify(row);
-    if (!list.some((r) => JSON.stringify(r) === text)) list.push(row);
+    if (!list.some((known) => JSON.stringify(known) === text)) list.push(row);
   }
   return list.slice(-TRIPS_KEPT);
 }

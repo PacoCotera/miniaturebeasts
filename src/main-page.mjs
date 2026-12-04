@@ -28,13 +28,13 @@ fit_open();   // the frame is sized from the first paint, before the game is in 
 
 // The Dock control, and the news dot of the switch, as the game and the frame stand.
 export function page_sync() {
-  const g = page.play.game;
-  const docked = g.dock.seated !== 0;
+  const game = page.play.game;
+  const docked = game.dock.seated !== 0;
   const mark = page.present === 1 ?
     page.root + 'ui/assets/masters/pods/frame-companion-' + (docked ? 'solid' : 'outline') + '-16x24.png' :
     '';
-  bar_dock_set(docked, g.bay.n, BAY, page.present === 1 && page.play.ready === 1, mark);
-  sheet_set(docked, !docked && g.bay.n > 0, page.present === 1);
+  bar_dock_set(docked, game.bay.n, BAY, page.present === 1 && page.play.ready === 1, mark);
+  sheet_set(docked, !docked && game.bay.n > 0, page.present === 1);
   const note = link_note() !== '' ? link_note() : page.notice;
   bar_notice(note);
 }
@@ -49,11 +49,11 @@ function tab_set(name) {
 // The Dock control pressed (the key it sends depends on the seat). Docking with a crate aboard brings the Station into view, as the
 // live page does; lifting brings the Companion back.
 export function page_dock(action) {
-  const g = page.play.game;
+  const game = page.play.game;
   const away = bar_tab_get() === 0 ? 1 : 0;
-  const done = action === ACT_DOCK ? link_dock(g, away) : link_lift(g, away);
+  const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
   if (done === 0) return;
-  if (action === ACT_DOCK && g.bay.n > 0) tab_set('station');
+  if (action === ACT_DOCK && game.bay.n > 0) tab_set('station');
   else if (action !== ACT_DOCK) tab_set('companion');
   page.changed();
 }
@@ -67,20 +67,20 @@ function station_read() {
 
 // The Station's word `podHome`: its first pod is home or not. Where it changes the switch's half says so and the note above the panel
 // comes or goes; it waking while out of view is news (the dot).
-function station_home(m) {
-  if (typeof m.podHome !== 'boolean' || (m.podHome ? 1 : 0) === page.home) return;
+function station_home(message) {
+  if (typeof message.podHome !== 'boolean' || (message.podHome ? 1 : 0) === page.home) return;
   const known = page.home;
-  page.home = m.podHome ? 1 : 0;
+  page.home = message.podHome ? 1 : 0;
   if (page.home === 1) platform_store_set(HOME_KEY, '1'); else platform_store_remove(HOME_KEY);
   bar_station_asleep(page.home === 0, page.mark);
   if (page.home === 1 && known === 0 && bar_tab_get() === 0) page.woke = 1;
 }
 
 // The Station's word `mb-caddy`: docked or not, the crates aboard (the switch's dot while it is out of view), its first pod home.
-function station_caddy(m) {
-  if (page.play.ready === 1) link_reconcile(page.play.game, m.docked === true);
-  station_home(m);
-  bar_station_news((m.crates | 0) > 0 || page.woke === 1);
+function station_caddy(message) {
+  if (page.play.ready === 1) link_reconcile(page.play.game, message.docked === true);
+  station_home(message);
+  bar_station_news((message.crates | 0) > 0 || page.woke === 1);
   station_read();
 }
 

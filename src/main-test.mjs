@@ -37,9 +37,13 @@ function look_slabs(game, held, here) {
   if (game.slot < 0) return [];
   const lv = held.lv[game.slot];
   const out = [];
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_SLAB) continue;
-    out.push([slab_x_now(here.slab, s, lv.feat_x[s]), slab_y_now(here.slab, s, lv.feat_y[s]), here.slab.left[s]]);
+  for (let feature_i = 0; feature_i < lv.feat_n; feature_i++) {
+    if (lv.feat_kind[feature_i] !== FEAT_SLAB) continue;
+    out.push([
+      slab_x_now(here.slab, feature_i, lv.feat_x[feature_i]),
+      slab_y_now(here.slab, feature_i, lv.feat_y[feature_i]),
+      here.slab.left[feature_i],
+    ]);
   }
   return out;
 }
@@ -51,8 +55,8 @@ function look_loikas(game, here) {
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
     hers: Array.from({ length: here.pod.n }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i], here.pod.by[i]])
-      .filter((q) => q[0] >= 0),
-    case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((q) => q >= 0),
+      .filter((slot) => slot[0] >= 0),
+    case_hers: Array.from({ length: game.hold.pod_n }, (_, i) => game.hold.pod_loika[i]).filter((slot) => slot >= 0),
     confirm: game.night.confirm,
   };
 }
@@ -105,11 +109,11 @@ function look_state(ctx) {
 
 // The emit tool: the hold takes n of supply k and the take's event goes through the event-to-effect table as a press's would (what a slab
 // left, a pod taken, a feeding).
-function emit_tool(ctx, kind, a, b, k, n) {
+function emit_tool(ctx, kind, first, second, k, count) {
   const { game, held } = ctx.play;
-  if (n > 0) hold_mat_add(game, k, n);
+  if (count > 0) hold_mat_add(game, k, count);
   game_events_clear(game);
-  game_emit(game, kind, a, b);
+  game_emit(game, kind, first, second);
   fx_press(game, held.lv[game.slot], platform_now(), 1 - platform_reduced_motion());
   ctx.redraw();
 }
@@ -120,12 +124,12 @@ function emit_tool(ctx, kind, a, b, k, n) {
 function stand_tool(ctx, list) {
   const { game } = ctx.play;
   game_cr_clear(game);
-  for (const c of list) {
-    const i = game_cr_add(game, cr_spec({ id: c[0], x: c[1], y: c[2] }));
-    game_cr_face(game, i, c[3]);
-    if (c.length > 4) {
-      game_cr_ease_set(game, i, c[4], 0);
-      game_cr_crowd_set(game, i, c[5]);
+  for (const place of list) {
+    const i = game_cr_add(game, cr_spec({ id: place[0], x: place[1], y: place[2] }));
+    game_cr_face(game, i, place[3]);
+    if (place.length > 4) {
+      game_cr_ease_set(game, i, place[4], 0);
+      game_cr_crowd_set(game, i, place[5]);
     }
   }
   ctx.redraw();
@@ -142,17 +146,17 @@ function map_strike_tool(strike, still) {
 // skull: [cells], acts }; a missing part clears it, the skulls only add), as the reference page's own state is set for the same still.
 // warned: a strike of this place waiting for the next action; stray: one aimed at that tile of it; aimed: the map's warned strike on that
 // cell; skull: the cells the Probe broke in.
-function weather_tool(ctx, w) {
+function weather_tool(ctx, weather) {
   const { game } = ctx.play;
   weather_clear(game.weather);
   strike_ps_clear(game.strike, game.cell);
   strike_stray_clear(game.strike);
-  map_strike_tool(game.strike, w);
-  if (w.warned) strike_ps_set(game.strike, game.cell, w.warned[0], w.warned[1], (w.acts || 0) + 1, 0);
-  if (w.stray) strike_stray_set(game.strike, (w.acts || 0) + 1, SCOPE_PLACE, game.cell, w.stray[0], w.stray[1]);
-  if (w.band) weather_band_set(game.weather, w.band[0], w.band[1], w.band[2]);
-  if (w.bank) weather_bank_set(game.weather, w.bank[0], w.bank[1], 0, 0, w.bank[2]);
-  game.acts = w.acts || 0;
+  map_strike_tool(game.strike, weather);
+  if (weather.warned) strike_ps_set(game.strike, game.cell, weather.warned[0], weather.warned[1], (weather.acts || 0) + 1, 0);
+  if (weather.stray) strike_stray_set(game.strike, (weather.acts || 0) + 1, SCOPE_PLACE, game.cell, weather.stray[0], weather.stray[1]);
+  if (weather.band) weather_band_set(game.weather, weather.band[0], weather.band[1], weather.band[2]);
+  if (weather.bank) weather_bank_set(game.weather, weather.bank[0], weather.bank[1], 0, 0, weather.bank[2]);
+  game.acts = weather.acts || 0;
   ctx.redraw();
 }
 
@@ -160,10 +164,10 @@ function weather_tool(ctx, w) {
 // (rules/dock-return.mjs): the played test of the buried pod puts one where a Call can reach it.
 function bury_tool(ctx, x, y) {
   const { game } = ctx.play;
-  const p = game_here(game).pod;
-  podw_put(p, x, y, 0, HOW_GROUND);
-  podw_set_id(p, p.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
-  podw_set_buried(p, p.n - 1, 1, 1);
+  const pod = game_here(game).pod;
+  podw_put(pod, x, y, 0, HOW_GROUND);
+  podw_set_id(pod, pod.n - 1, LOIKA_KIND, IDK_RETURNED, 0, 1, 0, GS_NONE);
+  podw_set_buried(pod, pod.n - 1, 1, 1);
   ctx.redraw();
 }
 
@@ -181,30 +185,32 @@ function dark_tool(ctx) {
 }
 
 // What a place keeps of its pieces, set from the lists of pieces_tool.
-function pieces_set(here, w) {
-  const each = (list, put) => { if (list) for (const c of list) put(c); };
-  each(w.ch, (c) => piece_set_ch(here.piece, c[0], c[1]));
-  each(w.full, (c) => piece_set_full(here.piece, c[0], c[1]));
-  each(w.read, (c) => piece_set_read(here.piece, c[0], c[1]));
-  each(w.warm, (id) => piece_warm_add(here.piece, id));
-  each(w.tuft, (c) => piece_tuft_add(here.piece, here.fruit, c[0], c[1]));
+function pieces_set(here, spec) {
+  const each = (list, put) => { if (list) for (const cell of list) put(cell); };
+  each(spec.ch, (cell) => piece_set_ch(here.piece, cell[0], cell[1]));
+  each(spec.full, (cell) => piece_set_full(here.piece, cell[0], cell[1]));
+  each(spec.read, (cell) => piece_set_read(here.piece, cell[0], cell[1]));
+  each(spec.warm, (id) => piece_warm_add(here.piece, id));
+  each(spec.tuft, (cell) => piece_tuft_add(here.piece, here.fruit, cell[0], cell[1]));
 }
 
 // The place's pieces set where a still wants them ({ lift: every tile lifted, calm: no weather, at: [x, y] the explorer's tile, ch: [[slot, charge]], full: [[slot, 0 | 1]], read: [[slot, turn]], warm: [stone numbers], tuft: [[x, y]] }), as the reference page's own state is set for the same still.
-function pieces_tool(ctx, w) {
+function pieces_tool(ctx, spec) {
   const game = ctx.play.game;
   const here = game_here(game);
-  if (w.lift) here.seen.fill(0xffffffff);
-  if (w.calm) weather_clear(game.weather);
-  if (w.at) {
-    game_set_pos(game, w.at[0], w.at[1]);
+  if (spec.lift) here.seen.fill(0xffffffff);
+  if (spec.calm) weather_clear(game.weather);
+  if (spec.at) {
+    game_set_pos(game, spec.at[0], spec.at[1]);
     ctx.play.cams[game.slot].ix = -1;   // the next picture is the camera's first look in this place
   }
-  pieces_set(here, w);
+  pieces_set(here, spec);
   ctx.redraw();
   const lv = ctx.play.held.lv[game.slot];
   // the place's list, to say which slot is which piece
-  return Array.from({ length: lv.feat_n }, (_, s) => [lv.feat_kind[s], lv.feat_id[s], lv.feat_x[s], lv.feat_y[s]]);
+  return Array.from({ length: lv.feat_n }, (_, feature_i) => [
+    lv.feat_kind[feature_i], lv.feat_id[feature_i], lv.feat_x[feature_i], lv.feat_y[feature_i],
+  ]);
 }
 
 // What the stills scripts call on the page.
@@ -214,14 +220,14 @@ function test_tools(ctx) {
     tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },
     // the dusk, night or dawn card is up, as a press that crosses into it raises it
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },
-    spend: (n) => { game_light_spend(ctx.play.game, n); ctx.redraw(); },   // the day's light passes without an act
+    spend: (amount) => { game_light_spend(ctx.play.game, amount); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
-    emit: (kind, a, b, k, n) => emit_tool(ctx, kind, a, b, k, n),
+    emit: (kind, first, second, k, count) => emit_tool(ctx, kind, first, second, k, count),
     stand: (list) => stand_tool(ctx, list),
-    weather: (w) => weather_tool(ctx, w),
+    weather: (weather) => weather_tool(ctx, weather),
     bury: (x, y) => bury_tool(ctx, x, y),
     dark: () => dark_tool(ctx),
-    pieces: (w) => pieces_tool(ctx, w),
+    pieces: (spec) => pieces_tool(ctx, spec),
   };
 }
 

@@ -10,20 +10,20 @@ let lamp_amber = '';
 function amber_make(mint_src) {
   const im = new Image();
   im.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = 8;
-    c.height = 8;
-    const x = c.getContext('2d');
+    const canvas = document.createElement('canvas');
+    canvas.width = 8;
+    canvas.height = 8;
+    const x = canvas.getContext('2d');
     x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, 8, 8);
+    const pixels = x.getImageData(0, 0, 8, 8);
     for (let i = 0; i < 256; i += 4) {
-      const k = Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) / 255;
-      d.data[i] = Math.round(0xff * k);
-      d.data[i + 1] = Math.round(0xa8 * k);
-      d.data[i + 2] = Math.round(0x3f * k);
+      const k = Math.max(pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]) / 255;
+      pixels.data[i] = Math.round(0xff * k);
+      pixels.data[i + 1] = Math.round(0xa8 * k);
+      pixels.data[i + 2] = Math.round(0x3f * k);
     }
-    x.putImageData(d, 0, 0);
-    lamp_amber = c.toDataURL();
+    x.putImageData(pixels, 0, 0);
+    lamp_amber = canvas.toDataURL();
   };
   im.src = mint_src;
 }

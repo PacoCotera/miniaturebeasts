@@ -39,17 +39,17 @@ export function bar_open(on_tab, on_dock) {
 
 // Shift+D docks or lifts, as the reference's page key (play/src/shell.mjs pageKey): caught before any device hears it, not while typing or
 // inside a dialog, and a press on a key that does nothing (no world yet) does nothing.
-function dock_key(e) {
-  if (!e.shiftKey || e.code !== 'KeyD' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  const t = e.target;
-  const tag = t && t.tagName;
+function dock_key(event) {
+  if (!event.shiftKey || event.code !== 'KeyD' || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  const target = event.target;
+  const tag = target && target.tagName;
   if (
-    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) ||
+    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable) ||
       document.querySelector('dialog[open]') !== null
   )
     return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
+  event.preventDefault();
+  event.stopImmediatePropagation();
   if (el['dock-key'].getAttribute('aria-disabled') !== 'true') keys_on();
 }
 
@@ -71,7 +71,7 @@ export function bar_font(root) {
 // The device in view: its half of the switch lit, its panel shown, the other's hidden (the other keeps running).
 export function bar_tab_set(name) {
   tab = name;
-  for (const n of ['companion', 'station']) el[n].setAttribute('aria-selected', n === name ? 'true' : 'false');
+  for (const tab of ['companion', 'station']) el[tab].setAttribute('aria-selected', tab === name ? 'true' : 'false');
   el['companion-view'].hidden = name !== 'companion';
   el['station-view'].hidden = name !== 'station';
   el.asleep.hidden = !(name === 'station' && asleep);
@@ -121,7 +121,7 @@ function words_fit(full, steps, short, width) {
   if (width === 0) return { word: full, hint: !touch };
   if (width < 196) return { word: short, hint: false };
   if (need(full, !touch) <= width) return { word: full, hint: !touch };
-  const fit = steps.find((t) => need(t, false) <= width);
+  const fit = steps.find((step) => need(step, false) <= width);
   return { word: fit === undefined ? short : fit, hint: false };
 }
 

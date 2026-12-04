@@ -26,11 +26,11 @@ let pods = [];   // the pod shells' pictures as images, { dsc, dx, dy } each
 function pod_image(module, pic, palette) {
   const bytes = new Uint8Array(pic.w * pic.h * 4);
   for (let i = 0; i < pic.pixels.length; i++) {
-    const v = pic.pixels[i];
-    bytes[i * 4] = palette[v * 3 + 2];
-    bytes[i * 4 + 1] = palette[v * 3 + 1];
-    bytes[i * 4 + 2] = palette[v * 3];
-    bytes[i * 4 + 3] = v === 0 ? 0 : 255;
+    const colour = pic.pixels[i];
+    bytes[i * 4] = palette[colour * 3 + 2];
+    bytes[i * 4 + 1] = palette[colour * 3 + 1];
+    bytes[i * 4 + 2] = palette[colour * 3];
+    bytes[i * 4 + 3] = colour === 0 ? 0 : 255;
   }
   return { dsc: platform_image(module, pic.w, pic.h, bytes), dx: pic.dx, dy: pic.dy };
 }
@@ -45,7 +45,7 @@ export function faces_build(module, loaded, scene, hud, margin) {
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));
   const slot = [];
   for (let i = 0; i < POD_MAX; i++) slot.push(image(PIECE_SLOT + i));
-  pods = scene.hold_art.pod_one.map((p) => pod_image(module, p, loaded.art.palette));
+  pods = scene.hold_art.pod_one.map((art) => pod_image(module, art, loaded.art.palette));
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods });
   herpage_build({ day, margin, her: image(PIECE_HER), paw: pod_image(module, art.paw, loaded.art.palette) }, hud);
 }

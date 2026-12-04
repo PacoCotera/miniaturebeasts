@@ -36,10 +36,10 @@ function station_id_make(rand) {
 export function station_open(store, prefix, now, rand) {
   const keys = station_keys(prefix);
   let id = null;
-  try { id = store.getItem(keys.id); } catch (e) { id = null; }
+  try { id = store.getItem(keys.id); } catch { id = null; }
   if (id === null || !ID_RE.test(id)) {
     id = station_id_make(rand);
-    try { store.setItem(keys.id, id); } catch (e) { /* no storage: this visit only */ }
+    try { store.setItem(keys.id, id); } catch { /* no storage: this visit only */ }
   }
   return { store, keys, id, now, last_sig: '' };
 }
@@ -47,10 +47,10 @@ export function station_open(store, prefix, now, rand) {
 // What the stored save is: nothing, a save to build on, a newer build's, or bytes that are not a save (the reference's storedSave).
 function stored_read(ad) {
   let raw = null;
-  try { raw = ad.store.getItem(ad.keys.save(ad.id)); } catch (e) { return { held: OLD_HELD_BROKEN, doc: null }; }
+  try { raw = ad.store.getItem(ad.keys.save(ad.id)); } catch { return { held: OLD_HELD_BROKEN, doc: null }; }
   if (raw === null) return { held: -1, doc: null };
   let doc = null;
-  try { doc = JSON.parse(raw); } catch (e) { return { held: OLD_HELD_BROKEN, doc: null }; }
+  try { doc = JSON.parse(raw); } catch { return { held: OLD_HELD_BROKEN, doc: null }; }
   if (!doc || typeof doc !== 'object' || Array.isArray(doc) || typeof doc.v !== 'number') return { held: OLD_HELD_BROKEN, doc: null };
   if (doc.v > OLD_SAVE_V) return { held: OLD_HELD_NEWER, doc: null };
   return { held: -1, doc };
@@ -63,7 +63,7 @@ export function station_offer(ad, out) {
   const had = stored_read(ad);
   if (had.held >= 0) return had.held;
   const doc = station_doc_make(out, had.doc, ad.id, ad.now());
-  try { ad.store.setItem(ad.keys.save(ad.id), JSON.stringify(doc)); } catch (e) { return OLD_FAILED; }
+  try { ad.store.setItem(ad.keys.save(ad.id), JSON.stringify(doc)); } catch { return OLD_FAILED; }
   return OLD_WROTE;
 }
 

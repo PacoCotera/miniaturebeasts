@@ -9,26 +9,26 @@ const MX = new Intl.DateTimeFormat(
 );
 
 function mexico_city(iso) {
-  const d = new Date(iso);
-  if (!iso || isNaN(d)) return '';
-  const p = Object.fromEntries(MX.formatToParts(d).map((x) => [x.type, x.value]));
-  return p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute + ' Mexico City';
+  const date = new Date(iso);
+  if (!iso || isNaN(date)) return '';
+  const parts = Object.fromEntries(MX.formatToParts(date).map((x) => [x.type, x.value]));
+  return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ' Mexico City';
 }
 
 // The line for a build.json record (null for none).
 function stamp_text(j) {
   const short = j && (j.short || String(j.commit || '').slice(0, 7));
   if (!short) return 'build local';
-  const t = mexico_city(j.built || j.builtAt);
-  return (j.name ? j.name + ' · ' : '') + 'build ' + short + (t ? ' · ' + t : '');
+  const stamp = mexico_city(j.built || j.builtAt);
+  return (j.name ? j.name + ' · ' : '') + 'build ' + short + (stamp ? ' · ' + stamp : '');
 }
 
 // Writes the line into `el`: build.json beside the page, or "build local".
 export async function stamp_show(el) {
   let j = null;
   try {
-    const r = await fetch(new URL('build.json', document.baseURI).href, { cache: 'no-store' });
-    j = r.ok ? await r.json() : null;
-  } catch (e) { j = null; }
+    const reply = await fetch(new URL('build.json', document.baseURI).href, { cache: 'no-store' });
+    j = reply.ok ? await reply.json() : null;
+  } catch { j = null; }
   el.textContent = stamp_text(j);
 }

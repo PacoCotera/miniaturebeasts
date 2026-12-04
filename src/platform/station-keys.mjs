@@ -52,19 +52,20 @@ function key_dress(el, name, root, co) {
 
 // Every key of a tray put where the plan says (a = the D-pad's arm, w = the tray's width, snap = a length made whole device pixels: pos for
 // a place, up for a size); the hub with it.
-export function keys_place(tray, station, a, w, snap) {
-  const plan = tray_keys(station, a, w);
-  tray.style.setProperty('--pk', a + 'px');
+export function keys_place(tray, station, step, width, snap) {
+  const plan = tray_keys(station, step, width);
+  tray.style.setProperty('--pk', step + 'px');
   const hub = tray.querySelector('.hub');
   if (hub !== null)
-    hub.style.cssText = 'left:' + snap.pos(plan.hub[0]) + 'px;top:' + snap.pos(plan.hub[1]) + 'px;width:' + snap.up(a) + 'px;height:' +
-      snap.up(a) + 'px';
+    hub.style.cssText = 'left:' + snap.pos(plan.hub[0]) + 'px;top:' + snap.pos(plan.hub[1]) + 'px;width:' + snap.up(step) + 'px;height:' +
+      snap.up(step) + 'px';
   for (const el of tray.querySelectorAll('button[data-key]')) {
-    const b = plan.keys[el.dataset.key];
-    if (b === undefined) continue;
-    const g = GLYPH[el.dataset.key] === undefined ? 24 : Math.round(snap.up(b[2]) * GLYPH[el.dataset.key]);
-    el.style.cssText = 'left:' + snap.pos(b[0]) + 'px;top:' + snap.pos(b[1]) + 'px;width:' + snap.up(b[2]) + 'px;height:' + snap.up(b[3]) +
-      'px;--g:' + g + 'px';
+    const box = plan.keys[el.dataset.key];
+    if (box === undefined) continue;
+    const glyph = GLYPH[el.dataset.key] === undefined ? 24 : Math.round(snap.up(box[2]) * GLYPH[el.dataset.key]);
+    el.style.cssText = 'left:' + snap.pos(box[0]) + 'px;top:' + snap.pos(box[1]) + 'px;width:' + snap.up(box[2]) +
+      'px;height:' + snap.up(box[3]) +
+      'px;--g:' + glyph + 'px';
   }
 }
 
@@ -103,7 +104,7 @@ export function station_keys_build(tray, root, press) {
   hub_make(tray);
   for (const name of Object.keys(CODE)) {
     const el = key_make(name, root);
-    const down = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ } el.classList.add('dn'); press(CODE[name], 1); };
+    const down = (event) => { event.preventDefault(); try { el.setPointerCapture(event.pointerId); } catch (err) { /* a release off the key may be missed */ } el.classList.add('dn'); press(CODE[name], 1); };
     const up = () => { if (!el.classList.contains('dn')) return; el.classList.remove('dn'); press(CODE[name], 0); };
     el.addEventListener('pointerdown', down);
     for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(kind, up);

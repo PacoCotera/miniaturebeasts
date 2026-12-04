@@ -395,7 +395,7 @@ async function new_world() {
 async function open_old(text) {
   if (!play.ready || boot_active() === 1) return;
   let old = null;
-  try { old = JSON.parse(text); } catch (e) { old = null; }
+  try { old = JSON.parse(text); } catch { old = null; }
   if (old === null || typeof old !== 'object') { platform_say('leftout', WORD_NOT_JSON); return; }
   const out = save_convert(old, platform_wall());
   if (out.err !== SAVE_OK) {

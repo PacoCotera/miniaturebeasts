@@ -9,50 +9,54 @@ function r4(x) {
   return Math.round(x / 4) * 4;
 }
 
-export function sizes(a) {
-  const mid = r4(1.2 * a);
-  const big = r4(1.7 * a);
-  const gap = Math.max(8, r4(a / 4));
+export function sizes(step) {
+  const mid = r4(1.2 * step);
+  const big = r4(1.7 * step);
+  const gap = Math.max(8, r4(step / 4));
   return {
-    a, cross: 3 * a, mid, big, gap, group: r4(a / 2), rowGap: r4(a / 3), clusterW: mid + gap + big, clusterH: Math.max(2 * mid + gap, big),
+    a: step, cross: 3 * step, mid, big, gap, group: r4(step / 2), rowGap: r4(step / 3),
+    clusterW: mid + gap + big, clusterH: Math.max(2 * mid + gap, big),
     roomsRowW: 4 * mid + 3 * gap
   };
 }
 
 // The largest step at which the D-pad and the actions stand side by side in a panel `w` wide (the same for both devices, so switching never
 // resizes the D-pad).
-export function pick_a(w) {
+export function pick_a(width) {
   let best = STEPS[0];
-  for (const a of STEPS) {
-    const s = sizes(a);
-    if (2 * EDGE + s.cross + s.group + s.clusterW <= w) best = a;
+  for (const step of STEPS) {
+    const sized = sizes(step);
+    if (2 * EDGE + sized.cross + sized.group + sized.clusterW <= width) best = step;
   }
   return best;
 }
 
 // The tray's height: the D-pad row, and for the Station the room row above it.
-export function tray_h(station, a) {
-  const s = sizes(a);
-  return 2 * EDGE + s.cross + (station ? s.rowGap + s.mid : 0);
+export function tray_h(station, step) {
+  const sized = sizes(step);
+  return 2 * EDGE + sized.cross + (station ? sized.rowGap + sized.mid : 0);
 }
 
 // Every key's box in a tray `w` wide: up, left, right, down, call, back, confirm (and the four rooms for the Station), and the D-pad's hub.
-export function tray_keys(station, a, w) {
-  const s = sizes(a);
-  const h = tray_h(station, a);
-  const py = h - EDGE - s.cross;
-  const x0 = w - EDGE - s.clusterW;
-  const y0 = py + Math.round((s.cross - s.clusterH) / 2);
-  const col = 2 * s.mid + s.gap;
-  const top = y0 + (Math.max(col, s.big) - col) / 2;
+export function tray_keys(station, step, width) {
+  const sized = sizes(step);
+  const height = tray_h(station, step);
+  const py = height - EDGE - sized.cross;
+  const x0 = width - EDGE - sized.clusterW;
+  const y0 = py + Math.round((sized.cross - sized.clusterH) / 2);
+  const col = 2 * sized.mid + sized.gap;
+  const top = y0 + (Math.max(col, sized.big) - col) / 2;
   const keys = {
-    up: [EDGE + a, py, a, a], left: [EDGE, py + a, a, a], right: [EDGE + 2 * a, py + a, a, a], down: [EDGE + a, py + 2 * a, a, a],
-    call: [x0, top, s.mid, s.mid], back: [x0, top + s.mid + s.gap, s.mid, s.mid],
-    confirm: [x0 + s.mid + s.gap, y0 + (Math.max(col, s.big) - s.big) / 2, s.big, s.big],
+    up: [EDGE + step, py, step, step], left: [EDGE, py + step, step, step],
+    right: [EDGE + 2 * step, py + step, step, step], down: [EDGE + step, py + 2 * step, step, step],
+    call: [x0, top, sized.mid, sized.mid], back: [x0, top + sized.mid + sized.gap, sized.mid, sized.mid],
+    confirm: [x0 + sized.mid + sized.gap, y0 + (Math.max(col, sized.big) - sized.big) / 2, sized.big, sized.big],
   };
   if (station) {
-    const rx = Math.round((w - s.roomsRowW) / 2);
-    ['home', 'research', 'vivarium', 'library'].forEach((name, i) => { keys[name] = [rx + i * (s.mid + s.gap), EDGE, s.mid, s.mid]; });
+    const rx = Math.round((width - sized.roomsRowW) / 2);
+    ['home', 'research', 'vivarium', 'library'].forEach((name, i) => {
+      keys[name] = [rx + i * (sized.mid + sized.gap), EDGE, sized.mid, sized.mid];
+    });
   }
-  return { keys, hub: [EDGE + a, py + a, a, a], h };
+  return { keys, hub: [EDGE + step, py + step, step, step], h: height };
 }

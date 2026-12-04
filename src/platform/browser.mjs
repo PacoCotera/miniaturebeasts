@@ -35,10 +35,10 @@ export function platform_view_palette(palette, rgb) {
 // A picture of 32-bit pixels (blue, green, red, alpha a byte each) put in the module's memory and made an LVGL image descriptor by
 // the module's own plat_image_make, for the screens to show: returns the descriptor's handle. The pixels and the descriptor live as
 // long as the page.
-export function platform_image(module, w, h, bgra) {
+export function platform_image(module, width, height, bgra) {
   const data = module._malloc(bgra.length);
   module.HEAPU8.set(bgra, data);
-  return module._plat_image_make(w, h, data);
+  return module._plat_image_make(width, height, data);
 }
 
 // The reply to a request. A request that fails says so in the reference's words and names the file ("Failed to fetch meadow.json"), the
@@ -46,7 +46,7 @@ export function platform_image(module, w, h, bgra) {
 async function reply_get(url) {
   const file = url.slice(url.lastIndexOf('/') + 1);
   let reply = null;
-  try { reply = await fetch(url); } catch (e) { throw new Error('Failed to fetch ' + file); }
+  try { reply = await fetch(url); } catch { throw new Error('Failed to fetch ' + file); }
   if (!reply.ok) throw new Error('Failed to fetch ' + file + ' (' + reply.status + ')');
   return reply;
 }
@@ -79,14 +79,14 @@ export function platform_stage(name) {
 // 16-bit colour (5-6-5) to the canvas's RGBA, one table lookup a pixel.
 function lut565_make() {
   const lut = new Uint32Array(65536);
-  for (let v = 0; v < 65536; v++) {
-    const r5 = (v >> 11) & 31;
-    const g6 = (v >> 5) & 63;
-    const b5 = v & 31;
-    const r = (r5 << 3) | (r5 >> 2);
-    const g = (g6 << 2) | (g6 >> 4);
-    const b = (b5 << 3) | (b5 >> 2);
-    lut[v] = (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
+  for (let packed = 0; packed < 65536; packed++) {
+    const r5 = (packed >> 11) & 31;
+    const g6 = (packed >> 5) & 63;
+    const b5 = packed & 31;
+    const red = (r5 << 3) | (r5 >> 2);
+    const green = (g6 << 2) | (g6 >> 4);
+    const blue = (b5 << 3) | (b5 >> 2);
+    lut[packed] = (0xff000000 | (blue << 16) | (green << 8) | red) >>> 0;
   }
   return lut;
 }
@@ -100,8 +100,8 @@ export function platform_screen(module, canvas, screen_w, screen_h) {
   const dirty = new Int32Array(module.HEAPU8.buffer, module._plat_dirty(), 64 * 4);
   const lut = lut565_make();
   return function frame(now_ms) {
-    const n = module._plat_frame(now_ms);
-    for (let k = 0; k < n; k++) {
+    const count = module._plat_frame(now_ms);
+    for (let k = 0; k < count; k++) {
       const x1 = dirty[k * 4];
       const y1 = dirty[k * 4 + 1];
       const x2 = dirty[k * 4 + 2];
@@ -205,15 +205,15 @@ export function platform_keys_gate(gate) {
 
 // A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt, or the Companion
 // not in view).
-function key_name(e) {
-  return e.ctrlKey || e.metaKey || e.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[e.key];
+function key_name(event) {
+  return event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 ? undefined : NAME_OF_KEY[event.key];
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.
 function pad_bind(button, name, on_key, codes, hold, arrows) {
-  button.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    try { button.setPointerCapture(e.pointerId); } catch (err) { /* a release off the key may be missed */ }
+  button.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    try { button.setPointerCapture(event.pointerId); } catch (err) { /* a release off the key may be missed */ }
     key_down(name, on_key, codes, hold, arrows);
   });
   for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
@@ -224,14 +224,14 @@ function pad_bind(button, name, on_key, codes, hold, arrows) {
 // right, call, confirm } as the game numbers them. The keyboard's own repeat is not used: Call is the hold above (hold = { ms, can_hold,
 // on_hold }) and the arrows repeat as above (arrows = { delay, every, on_step, on_up }).
 export function platform_keys(pad, on_key, codes, hold, arrows) {
-  window.addEventListener('keydown', (e) => {
-    const name = key_name(e);
+  window.addEventListener('keydown', (event) => {
+    const name = key_name(event);
     if (name === undefined) return;
-    e.preventDefault();
-    if (!(e.repeat && (name === 'call' || ARROWS[name] === 1))) key_down(name, on_key, codes, hold, arrows);
+    event.preventDefault();
+    if (!(event.repeat && (name === 'call' || ARROWS[name] === 1))) key_down(name, on_key, codes, hold, arrows);
   });
   window.addEventListener(
-    'keyup', (e) => { const name = NAME_OF_KEY[e.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); }
+    'keyup', (event) => { const name = NAME_OF_KEY[event.key]; if (name !== undefined) key_up(name, on_key, codes, hold, arrows); }
   );
   window.addEventListener('blur', () => { key_up('call', on_key, codes, hold, arrows); arrows_free(codes, arrows); });
   for (const name of Object.keys(codes)) pad_bind(pad.querySelector('[data-key="' + name + '"]'), name, on_key, codes, hold, arrows);
@@ -289,15 +289,15 @@ export function platform_station_root() {
 // The browser's storage, a line of text on the page, and the file chooser. Storage that cannot be read or written (a private window, a full
 // disk) answers null / 0 and the game goes on unsaved.
 export function platform_store_get(key) {
-  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  try { return window.localStorage.getItem(key); } catch { return null; }
 }
 
 export function platform_store_set(key, text) {
-  try { window.localStorage.setItem(key, text); return 1; } catch (e) { return 0; }
+  try { window.localStorage.setItem(key, text); return 1; } catch { return 0; }
 }
 
 export function platform_store_remove(key) {
-  try { window.localStorage.removeItem(key); } catch (e) { return; }
+  try { window.localStorage.removeItem(key); } catch { return; }
 }
 
 // The text of the page's element `id`.

@@ -19,64 +19,64 @@ export function sound_new() {
 }
 
 // The Options panel's mute: 1 plays, 0 is silence (nothing is queued).
-export function sound_set_on(s, on) {
-  s.on = on;
+export function sound_set_on(sound, on) {
+  sound.on = on;
 }
 
-function note_add(s, hz, ms, at) {
-  if (s.n >= QUEUE_MAX) return;
-  s.hz[s.n] = hz;
-  s.ms[s.n] = ms;
-  s.at[s.n] = at;
-  s.n += 1;
+function note_add(sound, hz, ms, at) {
+  if (sound.n >= QUEUE_MAX) return;
+  sound.hz[sound.n] = hz;
+  sound.ms[sound.n] = ms;
+  sound.at[sound.n] = at;
+  sound.n += 1;
 }
 
 // A sound by its code (data/effects.mjs SND_*): its notes into the queue.
-export function sound_play(s, code) {
-  if (code === SND_NONE || s.on === 0) return;
+export function sound_play(sound, code) {
+  if (code === SND_NONE || sound.on === 0) return;
   let at = 0;
   for (let i = 0; i < SND_LEN[code] && i < SND_NOTES_MAX; i++) {
     const k = SND_FIRST[code] + i;
-    note_add(s, SND_HZ[k], SND_MS[k], at);
+    note_add(sound, SND_HZ[k], SND_MS[k], at);
     at += Math.floor((SND_MS[k] * SND_STEP_NUM) / SND_STEP_DEN);
   }
-  s.played += 1;
-  s.last = code;
+  sound.played += 1;
+  sound.last = code;
 }
 
 // What an event plays: its row of data/effects.mjs.
-export function sound_event(s, kind) {
-  sound_play(s, EVENT_SOUND[kind]);
+export function sound_event(sound, kind) {
+  sound_play(sound, EVENT_SOUND[kind]);
 }
 
 // The tally's sounds as it counts (the reference's tallySounds): a tick as each count rises, the pods' with a knock, and the settle
 // once at the end. shown: what each count shows at e ms into the tally. The sounds are asked once each; a tally that opens again starts
 // from nothing (sound_tally_open).
-export function sound_tally(s, shown, e) {
+export function sound_tally(sound, shown, passed) {
   for (let i = 0; i < TALLY_N; i++) {
-    if (shown[i] <= s.seen[i]) continue;
-    s.seen[i] = shown[i];
-    if (i === 0) sound_play(s, SND_TALLY_POD);
-    else if (s.on === 1) {
-      note_add(s, TICK_HZ + i * TICK_ROW + shown[i] * TICK_COUNT, TICK_MS, 0);
-      s.played += 1;
+    if (shown[i] <= sound.seen[i]) continue;
+    sound.seen[i] = shown[i];
+    if (i === 0) sound_play(sound, SND_TALLY_POD);
+    else if (sound.on === 1) {
+      note_add(sound, TICK_HZ + i * TICK_ROW + shown[i] * TICK_COUNT, TICK_MS, 0);
+      sound.played += 1;
     }
   }
-  if (e >= TALLY_MS && s.settled === 0) {
-    s.settled = 1;
-    sound_play(s, SND_TALLY_SETTLE);
+  if (passed >= TALLY_MS && sound.settled === 0) {
+    sound.settled = 1;
+    sound_play(sound, SND_TALLY_SETTLE);
   }
 }
 
 // A tally begins: nothing has been counted or settled yet.
-export function sound_tally_open(s) {
-  s.seen.fill(0);
-  s.settled = 0;
+export function sound_tally_open(sound) {
+  sound.seen.fill(0);
+  sound.settled = 0;
 }
 
 // The queue taken by the player: it is emptied (the notes stay in the arrays for the one who read n).
-export function sound_take(s) {
-  const n = s.n;
-  s.n = 0;
-  return n;
+export function sound_take(sound) {
+  const count = sound.n;
+  sound.n = 0;
+  return count;
 }

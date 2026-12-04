@@ -8,16 +8,16 @@ export function name_timer_new() {
 }
 
 // kind: the game's message now. Returns 1 when the name has run its time: the caller clears the message and redraws.
-export function name_timer_tick(t, kind, now) {
+export function name_timer_tick(timer, kind, now) {
   if (kind !== MSG_PLACE_NAMED) {
-    t.since = -1;
+    timer.since = -1;
     return 0;
   }
-  if (t.since < 0) {
-    t.since = now;
+  if (timer.since < 0) {
+    timer.since = now;
     return 0;
   }
-  if (now - t.since < PLACE_NAME_MS) return 0;
-  t.since = -1;
+  if (now - timer.since < PLACE_NAME_MS) return 0;
+  timer.since = -1;
   return 1;
 }

@@ -4,24 +4,24 @@
 let ac = null;
 
 // hz, ms, at: the queue's arrays; n notes. gain: hundredths.
-export function platform_tones(hz, ms, at, n, gain) {
-  if (n === 0 || typeof AudioContext === 'undefined') return;
+export function platform_tones(hz, ms, at, count, gain) {
+  if (count === 0 || typeof AudioContext === 'undefined') return;
   try {
     ac = ac || new AudioContext();
     if (ac.state === 'suspended') ac.resume();
     const t0 = ac.currentTime;
-    for (let i = 0; i < n; i++) {
-      const o = ac.createOscillator();
-      const g = ac.createGain();
-      const t = t0 + at[i] / 1000;
-      o.type = 'square';
-      o.frequency.value = hz[i];
-      g.gain.setValueAtTime(gain / 100, t);
-      g.gain.linearRampToValueAtTime(0, t + ms[i] / 1000);
-      o.connect(g);
-      g.connect(ac.destination);
-      o.start(t);
-      o.stop(t + ms[i] / 1000);
+    for (let i = 0; i < count; i++) {
+      const oscillator = ac.createOscillator();
+      const gain_node = ac.createGain();
+      const start = t0 + at[i] / 1000;
+      oscillator.type = 'square';
+      oscillator.frequency.value = hz[i];
+      gain_node.gain.setValueAtTime(gain / 100, start);
+      gain_node.gain.linearRampToValueAtTime(0, start + ms[i] / 1000);
+      oscillator.connect(gain_node);
+      gain_node.connect(ac.destination);
+      oscillator.start(start);
+      oscillator.stop(start + ms[i] / 1000);
     }
-  } catch (e) { /* no audio on this machine: silence */ }
+  } catch { /* no audio on this machine: silence */ }
 }

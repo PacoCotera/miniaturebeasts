@@ -26,7 +26,7 @@ export function options_open(on_close) {
   el['fresh-1-yes'].addEventListener('click', () => { el['fresh-1'].close(); show(el['fresh-2']); });
   el['fresh-2-no'].addEventListener('click', () => el['fresh-2'].close());
   el['fresh-2-yes'].addEventListener('click', () => {
-    try { window.sessionStorage.setItem(FRESH_FLAG, '1'); } catch (e) { return; }   // no flag could be kept: nothing is erased
+    try { window.sessionStorage.setItem(FRESH_FLAG, '1'); } catch { return; }   // no flag could be kept: nothing is erased
     window.location.reload();
   });
   el.options.addEventListener('close', () => { el['options-btn'].blur(); on_close(); });

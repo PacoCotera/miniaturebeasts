@@ -16,6 +16,6 @@ export function corner_build(lvgl, loaded) {
 }
 
 // Draws the corner map for the game as it stands, and tells the screen when the picture changed.
-export function corner_paint(g, loaded) {
-  if (cornermap_draw(corner, image.pixels(), g, loaded, fx_flash()) === 1) screen_corner_changed();
+export function corner_paint(game, loaded) {
+  if (cornermap_draw(corner, image.pixels(), game, loaded, fx_flash()) === 1) screen_corner_changed();
 }

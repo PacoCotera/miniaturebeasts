@@ -15,20 +15,20 @@ const T0 = 10000;
 
 // A game on the reach view standing in a held place (slot 0), after a refused step toward the east.
 function refused_game() {
-  const g = game_new();
-  game_set_phase(g, PHASE_MAP);
-  game_set_cell(g, 100, 0);
-  game_events_clear(g);
-  game_emit(g, EV_REFUSED, WHY_LINE, DIR_RIGHT);
-  return g;
+  const game = game_new();
+  game_set_phase(game, PHASE_MAP);
+  game_set_cell(game, 100, 0);
+  game_events_clear(game);
+  game_emit(game, EV_REFUSED, WHY_LINE, DIR_RIGHT);
+  return game;
 }
 
 test('a refused step on the reach view makes the bump through the event table, and the pawn moves a pixel at each of its steps', () => {
   fxs.fx = fx_new();
   fxs.bump = 0;
-  const g = refused_game();
+  const game = refused_game();
   assert.equal(fx_map_bump(T0), 0, 'before the press');
-  fx_press(g, {}, T0, 1);
+  fx_press(game, {}, T0, 1);
   const dx = [];
   for (let step = 0; step * BUMP_STEP_MS < BUMP_MS; step++) dx.push(fx_map_bump(T0 + step * BUMP_STEP_MS));
   assert.deepEqual(dx, [-1, 1, -1, 1]);
@@ -38,11 +38,11 @@ test('a refused step on the reach view makes the bump through the event table, a
 test('fx_frame on the reach view asks for a draw only when the step turns and once when the bump ends', () => {
   fxs.fx = fx_new();
   fxs.bump = 0;
-  const g = refused_game();
-  assert.equal(fx_frame(g, T0 - 20, 1, 0), 0, 'nothing is moving');
-  fx_press(g, {}, T0, 1);
+  const game = refused_game();
+  assert.equal(fx_frame(game, T0 - 20, 1, 0), 0, 'nothing is moving');
+  fx_press(game, {}, T0, 1);
   const asked = [];
-  for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) asked.push(fx_frame(g, now, 1, 0));
+  for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) asked.push(fx_frame(game, now, 1, 0));
   const turns = asked.reduce((sum, ask) => sum + ask, 0);
   assert.equal(turns, 5, 'the first step, three turns and the end');
   assert.equal(asked[0], 1);
@@ -53,21 +53,21 @@ test('fx_frame on the reach view asks for a draw only when the step turns and on
 test('with less motion asked for no bump is made and nothing is drawn again', () => {
   fxs.fx = fx_new();
   fxs.bump = 0;
-  const g = refused_game();
-  fx_press(g, {}, T0, 0);
+  const game = refused_game();
+  fx_press(game, {}, T0, 0);
   for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) {
     assert.equal(fx_map_bump(now), 0);
-    assert.equal(fx_frame(g, now, 0, 0), 0);
+    assert.equal(fx_frame(game, now, 0, 0), 0);
   }
 });
 
 test('in a place the reach view\'s key is quiet: the bump there is the world view\'s own', () => {
   fxs.fx = fx_new();
   fxs.bump = 0;
-  const g = refused_game();
-  game_set_phase(g, PHASE_PLACE);
-  fx_press(g, {}, T0, 1);
+  const game = refused_game();
+  game_set_phase(game, PHASE_PLACE);
+  fx_press(game, {}, T0, 1);
   const asked = [];
-  for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) asked.push(fx_frame(g, now, 1, 0));
+  for (let now = T0; now <= T0 + BUMP_MS + 80; now += 10) asked.push(fx_frame(game, now, 1, 0));
   assert.equal(asked.reduce((sum, ask) => sum + ask, 0), 0);
 });

@@ -27,29 +27,29 @@ function dpr_get() {
 }
 
 // A length floored to 1/64 of a device pixel (the live page's snap64).
-function snap64(v) {
-  const d = dpr_get();
-  return Math.floor(v * d * 64 + 1e-6) / 64 / d;
+function snap64(value) {
+  const ratio = dpr_get();
+  return Math.floor(value * ratio * 64 + 1e-6) / 64 / ratio;
 }
 
 // A length rounded up to a whole device pixel: the boxes the screens stand in are never a part pixel tall, so what is under them starts on
 // a pixel line (the live page's Z).
-function fit_up(v) {
-  const d = dpr_get();
-  return Math.ceil(v * d - 1e-6) / d;
+function fit_up(value) {
+  const ratio = dpr_get();
+  return Math.ceil(value * ratio - 1e-6) / ratio;
 }
 
-function fit_pos(v) {
-  const d = dpr_get();
-  return Math.round(v * d) / d;
+function fit_pos(value) {
+  const ratio = dpr_get();
+  return Math.round(value * ratio) / ratio;
 }
 
 // The scale of the Companion's screen: CSS px per screen px.
 function scale_get(bw, fit_h) {
-  const d = dpr_get();
+  const ratio = dpr_get();
   const wide = Math.max(1 / 16, Math.min((bw - EDGE) / SCREEN_W, fit_h));
-  if (Math.floor(wide * d + 1e-6) < 1) return snap64(Math.max(1 / 16, Math.min((bw - 2 * EDGE) / SCREEN_W, fit_h)));
-  const whole = Math.floor(wide * d + 1e-6) / d;
+  if (Math.floor(wide * ratio + 1e-6) < 1) return snap64(Math.max(1 / 16, Math.min((bw - 2 * EDGE) / SCREEN_W, fit_h)));
+  const whole = Math.floor(wide * ratio + 1e-6) / ratio;
   return snap64(whole < 0.95 * wide ? wide : whole);
 }
 
@@ -69,31 +69,31 @@ export function frame_fit() {
   // panel wide enough for it: the stills of `#screen` are compared with the reference's.
   const harness = document.documentElement.dataset.harness === '1';
   const bw = harness ? SCREEN_W + 2 * EDGE : Math.min(PANEL_MAX, window.innerWidth - 48);
-  const a = pick_a(bw);
-  const tray_c = tray_h(false, a);
-  const tray_s = tray_h(true, a);
+  const step = pick_a(bw);
+  const tray_c = tray_h(false, step);
+  const tray_s = tray_h(true, step);
   const zone = window.innerHeight - BAR - FOOT;
-  const s = harness ? 1 : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
-  const sw = Math.min(SCREEN_W * s, bw - EDGE);
+  const scale = harness ? 1 : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
+  const sw = Math.min(SCREEN_W * scale, bw - EDGE);
   const html = document.documentElement.style;
   html.setProperty('--col-w', bw + 'px');
   const snap = { pos: fit_pos, up: fit_up };
   const screen = document.getElementById('screen');
   screen.style.width = sw + 'px';
-  screen.style.height = SCREEN_H * s + 'px';
+  screen.style.height = SCREEN_H * scale + 'px';
   const co = document.getElementById('co-window');
-  co.style.height = fit_up(SCREEN_H * s) + 'px';
+  co.style.height = fit_up(SCREEN_H * scale) + 'px';
   co.style.width = sw + 'px';
   co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
-  const panel = EDGE + fit_up(SCREEN_H * s) + tray_c;
-  const raw = EDGE + SCREEN_H * s + tray_c;    // the live page centres the group by the panel before its whole-pixel rounding
+  const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
+  const raw = EDGE + SCREEN_H * scale + tray_c;    // the live page centres the group by the panel before its whole-pixel rounding
   const top = Math.max(0, Math.floor((zone - (raw + GAP + DOCK_H)) / 2));
   document.getElementById('devices').style.height = panel + 'px';
   document.getElementById('frame').style.paddingTop = top + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
   pad.style.height = tray_c + 'px';
-  keys_place(pad, false, a, bw, snap);
+  keys_place(pad, false, step, bw, snap);
   // the Station's window: what is left above its keys under the bar (and the asleep note), at most the screen at the zoom
   const view = document.getElementById('station-view');
   const asleep = view.dataset.asleep === '1';
@@ -103,7 +103,7 @@ export function frame_fit() {
   const st_tray = document.getElementById('st-tray');
   st_tray.style.width = bw + 'px';
   st_tray.style.height = tray_s + 'px';
-  keys_place(st_tray, true, a, bw, snap);
+  keys_place(st_tray, true, step, bw, snap);
   for (const id of ['companion-view', 'station-view', 'asleep']) document.getElementById(id).style.width = bw + 'px';
   const win = document.getElementById('st-window');
   win.style.width = NARROW_W * zoom + 'px';
