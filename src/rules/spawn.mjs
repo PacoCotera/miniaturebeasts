@@ -296,8 +296,8 @@ const SAVED_HOLD = 1;     // the haunts it gave are all sites she can walk betwe
 const SAVED_BROKEN = 2;   // they are not: the reference draws hers again for the night (keepHaunts)
 
 // The haunts an old save gave her, into HAUNTS: the tiles of the save's `ind.hs`, which the place holds in her haunts as -2 - tile
-// (game_cr_token_hs). The reference keeps them as drawn the night she was made and draws again only when they do not hold. Each tile is the place's site at that tile (the first in the list); a haunt the save has none for
-// is none.
+// (game_cr_token_hs). The reference keeps them as drawn the night she was made and draws again only when they do not hold. Each tile is
+// the place's site at that tile (the first in the list); a haunt the save has none for is none.
 function haunts_saved(place, sites, i) {
   let given = 0;
   let on_ground = 1;
