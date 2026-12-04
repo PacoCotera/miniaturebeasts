@@ -9,10 +9,10 @@ import { field_part } from './check-levels-1-field.mjs';
 import { raster_part } from './check-levels-1-raster.mjs';
 
 async function open_ref() {
-  const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
-  const levels = await import(pathToFileURL(P + 'gen7/levels.mjs').href);
-  const region = await import(pathToFileURL(P + 'gen7/region.mjs').href);
-  return { levels, region, P };
+  const prefix = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
+  const levels = await import(pathToFileURL(prefix + 'gen7/levels.mjs').href);
+  const region = await import(pathToFileURL(prefix + 'gen7/region.mjs').href);
+  return { levels, region, P: prefix };
 }
 
 async function main() {

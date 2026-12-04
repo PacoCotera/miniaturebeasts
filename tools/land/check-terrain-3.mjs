@@ -23,33 +23,33 @@ import { open_terrain_3, parts_env, PARTS } from './check-terrain-3-parts.mjs';
 import { walk_misses } from './check-terrain-3-cell.mjs';
 
 const RULES = new URL('../../baked/land-rules/', import.meta.url);
-const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
+const json = (file) => JSON.parse(readFileSync(new URL(file, RULES), 'utf8'));
 const WORKERS = 4;
 const PER = 4;        // the cells of each of the ten classes
 
 function env_make() {
   land_pairs_build(json('set.json'), json('terrain.json'));
-  const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
+  const ctx = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
   const ms = {};
-  for (const p of PARTS) ms[p.name] = 0;
-  return { C, win: land_window_new(json('pieces.json').faceRows), ms, json };
+  for (const part of PARTS) ms[part.name] = 0;
+  return { C: ctx, win: land_window_new(json('pieces.json').faceRows), ms, json };
 }
 
 // The worker: the seeds it is given; answers { found: { part: { seed: diff } }, ms, notes }.
 async function work(seeds) {
   const ref = await open_terrain_3();
-  const E = env_make();
-  parts_env(E, ref);
+  const env = env_make();
+  parts_env(env, ref);
   const found = {};
-  for (const p of PARTS) found[p.name] = {};
+  for (const part of PARTS) found[part.name] = {};
   for (const seed of seeds) {
-    land_ctx(seed, E.C);
-    E.cache_seed = seed === seeds_of(false, 'terrain-3')[0] ? seed : -1;
-    const cells = pick_cells(E.C, seed, PER);
-    for (const p of PARTS) found[p.name][seed] = p.run(E, ref, seed, cells);
+    land_ctx(seed, env.C);
+    env.cache_seed = seed === seeds_of(false, 'terrain-3')[0] ? seed : -1;
+    const cells = pick_cells(env.C, seed, PER);
+    for (const part of PARTS) found[part.name][seed] = part.run(env, ref, seed, cells);
   }
-  return { found, ms: E.ms, notes: [...E.cache, `tone: ${E.toneOn} tiles of tone in the areas compared`,
-    `tops: ${E.topsOn} tiles with a top, ${E.pathOn} of them a path top, in the windows compared`] };
+  return { found, ms: env.ms, notes: [...env.cache, `tone: ${env.toneOn} tiles of tone in the areas compared`,
+    `tops: ${env.topsOn} tiles with a top, ${env.pathOn} of them a path top, in the windows compared`] };
 }
 
 function spawn_worker(seeds) {
@@ -57,23 +57,23 @@ function spawn_worker(seeds) {
     const args = [new URL(import.meta.url).pathname, '--worker', '--seeds=' + seeds.join(',')];
     const child = spawn(process.execPath, args, { env: process.env });
     let out = '';
-    child.stdout.on('data', (d) => { out += d; });
-    child.stderr.on('data', (d) => process.stderr.write(d));
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.stderr.on('data', (chunk) => process.stderr.write(chunk));
     child.on('close', (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error('worker failed: ' + code))));
   });
 }
 
 function merge(parts) {
   const all = { found: {}, ms: {}, notes: [] };
-  for (const p of parts) {
-    all.notes.push(...p.notes);
-    for (const [name, by] of Object.entries(p.found)) Object.assign((all.found[name] = all.found[name] || {}), by);
-    for (const [name, ms] of Object.entries(p.ms)) all.ms[name] = (all.ms[name] || 0) + ms;
+  for (const part of parts) {
+    all.notes.push(...part.notes);
+    for (const [name, by] of Object.entries(part.found)) Object.assign((all.found[name] = all.found[name] || {}), by);
+    for (const [name, ms] of Object.entries(part.ms)) all.ms[name] = (all.ms[name] || 0) + ms;
   }
   return all;
 }
 
-const arg = (name) => (process.argv.find((a) => a.startsWith('--' + name + '=')) || '').split('=')[1];
+const arg = (name) => (process.argv.find((argument) => argument.startsWith('--' + name + '=')) || '').split('=')[1];
 
 async function main() {
   if (process.argv.includes('--worker')) {
@@ -82,18 +82,18 @@ async function main() {
   }
   const everyone = process.argv.includes('--all');
   const seeds = seeds_of(everyone, 'terrain-3');
-  const slices = everyone ? Array.from({ length: WORKERS }, (_, w) => seeds.filter((_s, i) => i % WORKERS === w)) : [seeds];
-  const all = merge(await Promise.all(slices.map((s) => (everyone ? spawn_worker(s) : work(s)))));
+  const slices = everyone ? Array.from({ length: WORKERS }, (_, worker) => seeds.filter((_s, i) => i % WORKERS === worker)) : [seeds];
+  const all = merge(await Promise.all(slices.map((slice) => (everyone ? spawn_worker(slice) : work(slice)))));
   let code = 0;
-  for (const p of PARTS) code |= await run_module('terrain-3 ' + p.name, seeds, (seed) => all.found[p.name][seed]);
-  parts_line('terrain-3', PARTS.map((p) => p.name));
-  const whole = (seed) => PARTS.map((p) => all.found[p.name][seed]).find((d) => d) || null;
+  for (const part of PARTS) code |= await run_module('terrain-3 ' + part.name, seeds, (seed) => all.found[part.name][seed]);
+  parts_line('terrain-3', PARTS.map((part) => part.name));
+  const whole = (seed) => PARTS.map((part) => all.found[part.name][seed]).find((difference) => difference) || null;
   code |= await run_module('terrain-3', seeds, whole);
-  for (const n of all.notes) console.log(n);
+  for (const note of all.notes) console.log(note);
   const slot_counts = [54, 64, 96, 128, 192, 256, 320, 400];
   console.log('windows a region bake makes (each cell read with its eight, row by row; 396 cells are read): ' +
-    slot_counts.map((n) => `${n} slots ${walk_misses(n, 2, 2)}`).join(', '));
-  console.log('port ms in all: ' + Object.entries(all.ms).map(([n, v]) => `${n} ${v.toFixed(0)}`).join(', '));
+    slot_counts.map((slots) => `${slots} slots ${walk_misses(slots, 2, 2)}`).join(', '));
+  console.log('port ms in all: ' + Object.entries(all.ms).map(([name, time]) => `${name} ${time.toFixed(0)}`).join(', '));
   console.log('reference ' + ref_root());
   process.exit(code);
 }

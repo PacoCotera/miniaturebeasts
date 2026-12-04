@@ -11,57 +11,59 @@ import { perturbed } from './check-levels-1-adapt.mjs';
 const STRESS_CALLS = 40;
 const FLIPS = [25, 80, 300, 1000];
 
-function sites_diff(want, I) {
-  if (want.length !== I.n[0]) return 'sites count ' + want.length + ' ' + I.n[0];
+function sites_diff(want, info) {
+  if (want.length !== info.n[0]) return 'sites count ' + want.length + ' ' + info.n[0];
   for (let k = 0; k < want.length; k++) {
-    if (want[k].x !== I.x[k] || want[k].y !== I.y[k] || !!want[k].real !== !!I.real[k] ||
-        !!want[k].bank !== !!I.bank[k]) return 'site ' + k;
+    if (want[k].x !== info.x[k] || want[k].y !== info.y[k] || !!want[k].real !== !!info.real[k] ||
+        !!want[k].bank !== !!info.bank[k]) return 'site ' + k;
   }
   return null;
 }
 
-function pockets_diff(want, P) {
-  if (want.length !== P.n[0]) return 'pockets count ' + want.length + ' ' + P.n[0];
+function pockets_diff(want, pockets) {
+  if (want.length !== pockets.n[0]) return 'pockets count ' + want.length + ' ' + pockets.n[0];
   for (let k = 0; k < want.length; k++) {
-    const a = k;
-    if (k >= PK_MAX || want[k].n !== P.size[a] || want[k].raised !== !!P.raised[a] || want[k].x0 !== P.x0[a] || want[k].y0 !== P.y0[a]
-      || want[k].x1 !== P.x1[a] || want[k].y1 !== P.y1[a]) return 'pocket ' + k;
+    const pocket_index = k;
+    if (k >= PK_MAX || want[k].n !== pockets.size[pocket_index] || want[k].raised !== !!pockets.raised[pocket_index]
+      || want[k].x0 !== pockets.x0[pocket_index] || want[k].y0 !== pockets.y0[pocket_index]
+      || want[k].x1 !== pockets.x1[pocket_index] || want[k].y1 !== pockets.y1[pocket_index]) return 'pocket ' + k;
   }
   return null;
 }
 
 // One tapped call: the answer of both, null when equal.
-function pipe_compare(R, o, args, base, stats) {
-  const [L, X, Y, , noRaise, wblock, edge, W, H, gx0, gy0, , skip] = args;
+function pipe_compare(reference, opened, args, base, stats) {
+  const [levels, slot_x, slot_y, , noRaise, wblock, edge, width, height, gx0, gy0, , skip] = args;
   const info = { sites: [], filled: [], pockets: [], pocketStairs: [], dbg: false };
-  const want = R.landPipeline(L, X, Y, base.slice(), noRaise, wblock, edge, W, H, gx0, gy0, info);
-  const w = o.V.win[skip ? 1 : 0];
-  w.X = X;
-  w.Y = Y;
-  w.gx0 = gx0;
-  w.gy0 = gy0;
-  w.skip = skip ? 1 : 0;
-  w.base.set(base);
-  w.noRaise.set(noRaise);
-  w.wblock.set(wblock);
-  w.edge.set(edge);
-  w.info.n[0] = 0;
-  w.pk.n[0] = 0;
-  pipe_run(o.V, w);
-  for (let i = 0; i < W * H; i++) {
-    if (want[i] !== w.r[i]) return 'raster tile ' + i + ' of window (' + X + ',' + Y + ')' + (skip ? ' no banks' : '');
+  const want = reference.landPipeline(levels, slot_x, slot_y, base.slice(), noRaise, wblock, edge, width, height, gx0, gy0, info);
+  const window = opened.V.win[skip ? 1 : 0];
+  window.X = slot_x;
+  window.Y = slot_y;
+  window.gx0 = gx0;
+  window.gy0 = gy0;
+  window.skip = skip ? 1 : 0;
+  window.base.set(base);
+  window.noRaise.set(noRaise);
+  window.wblock.set(wblock);
+  window.edge.set(edge);
+  window.info.n[0] = 0;
+  window.pk.n[0] = 0;
+  pipe_run(opened.V, window);
+  for (let i = 0; i < width * height; i++) {
+    if (want[i] !== window.r[i]) return 'raster tile ' + i + ' of window (' + slot_x + ',' + slot_y + ')' + (skip ? ' no banks' : '');
   }
   stats.filled += info.filled.length;
   stats.necks += (info.necks || []).length;
   stats.pstairs += info.pocketStairs.length;
   stats.islets += (info.islets || []).length;
   stats.deferred += (info.deferred || []).length;
-  const s = sites_diff(info.sites, w.info);
-  const p = pockets_diff(info.pkr, w.pk);
-  return s || p ? (s || p) + ' of window (' + X + ',' + Y + ')' : null;
+  const sites_difference = sites_diff(info.sites, window.info);
+  const pockets_difference = pockets_diff(info.pkr, window.pk);
+  return sites_difference || pockets_difference ? (sites_difference || pockets_difference) + ' of window (' + slot_x + ',' + slot_y + ')'
+    : null;
 }
 
-export function stage_pipeline(ref, o, cells, stats) {
+export function stage_pipeline(ref, opened, cells, stats) {
   let bad = null;
   let busy = false;
   globalThis.LAND_TAP = (name, ...args) => {
@@ -71,11 +73,11 @@ export function stage_pipeline(ref, o, cells, stats) {
     if (bad) return;
     busy = true;
     try {
-      bad = pipe_compare(ref.levels, o, args, args[3], stats);
+      bad = pipe_compare(ref.levels, opened, args, args[3], stats);
       // the first calls are also run on copies of the raster with a few tiles flipped, so the pocket rules the land's own rasters rarely
       // reach (necks, fills, stairs, runs) are met: each copy is one more comparison of the same kind
-      for (let f = 0; f < FLIPS.length && !bad && stats.pipe < STRESS_CALLS; f++) {
-        bad = pipe_compare(ref.levels, o, args, perturbed(args[3], FLIPS[f], stats.pipe * 2 + f), stats);
+      for (let flip = 0; flip < FLIPS.length && !bad && stats.pipe < STRESS_CALLS; flip++) {
+        bad = pipe_compare(ref.levels, opened, args, perturbed(args[3], FLIPS[flip], stats.pipe * 2 + flip), stats);
         stats.stress++;
       }
       stats.pipe++;
@@ -85,7 +87,7 @@ export function stage_pipeline(ref, o, cells, stats) {
     }
   };
   try {
-    for (const [X, Y] of cells) ref.levels.levelCell(o.want, X, Y);
+    for (const [slot_x, slot_y] of cells) ref.levels.levelCell(opened.want, slot_x, slot_y);
   } finally {
     globalThis.LAND_TAP = undefined;
   }

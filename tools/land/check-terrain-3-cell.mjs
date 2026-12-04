@@ -14,45 +14,45 @@ const WALK = 1500;          // the cells of the walk
 const WALK_SIDE = 12;       // the walk stays in a square of cells this side, so a cache of 400 holds it and one of 8 does not
 const SLOT_COUNTS = [8, 400, 1000];
 
-function list_diff(key, L, want, fields) {
-  if (L.n !== want.length) return fail(`${key} count: reference ${want.length}, port ${L.n}`, -1);
-  for (let i = 0; i < L.n; i++) {
-    for (const f of fields) {
-      if (L[f][i] !== Number(want[i][f] ?? 0)) return fail(`${key}[${i}].${f}: reference ${want[i][f]}, port ${L[f][i]}`, i);
+function list_diff(key, list, want, fields) {
+  if (list.n !== want.length) return fail(`${key} count: reference ${want.length}, port ${list.n}`, -1);
+  for (let i = 0; i < list.n; i++) {
+    for (const field of fields) {
+      if (list[field][i] !== Number(want[i][field] ?? 0)) return fail(`${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
     }
   }
   return null;
 }
 
 // null, or the first difference of the cell (X, Y) with the reference's.
-export function check_cell(E, place, seed, X, Y) {
-  const want = place.cellTerrain(seed, X, Y);
-  const c = land_cell(E.C, X, Y);
-  const at = `cell ${X},${Y}: `;
-  if (c.x0 !== want.x0 || c.y0 !== want.y0 || c.w !== want.w || c.h !== want.h) return fail(at + 'origin or size', -1);
+export function check_cell(env, place, seed, slot_x, slot_y) {
+  const want = place.cellTerrain(seed, slot_x, slot_y);
+  const cell = land_cell(env.C, slot_x, slot_y);
+  const at = `cell ${slot_x},${slot_y}: `;
+  if (cell.x0 !== want.x0 || cell.y0 !== want.y0 || cell.w !== want.w || cell.h !== want.h) return fail(at + 'origin or size', -1);
   const box = ['x', 'y', 'w', 'h'];
-  const d = diff_typed(c.terrain, want.terrain, at + 'terrain') || diff_typed(c.top, want.top, at + 'top');
-  if (d) return d;
-  if (c.land.m !== want.land.m || c.land.w !== want.land.w || c.land.h !== want.land.h) return fail(at + 'land size', -1);
-  return diff_typed(c.land.raised, want.land.raised, at + 'land.raised')
-    || list_diff(at + 'wayups', c.wayups, want.wayups, box)
-    || list_diff(at + 'falls', c.falls, want.falls, [...box, 'held', 'run'])
-    || list_diff(at + 'banks', c.banks, want.banks, box);
+  const difference = diff_typed(cell.terrain, want.terrain, at + 'terrain') || diff_typed(cell.top, want.top, at + 'top');
+  if (difference) return difference;
+  if (cell.land.m !== want.land.m || cell.land.w !== want.land.w || cell.land.h !== want.land.h) return fail(at + 'land size', -1);
+  return diff_typed(cell.land.raised, want.land.raised, at + 'land.raised')
+    || list_diff(at + 'wayups', cell.wayups, want.wayups, box)
+    || list_diff(at + 'falls', cell.falls, want.falls, [...box, 'held', 'run'])
+    || list_diff(at + 'banks', cell.banks, want.banks, box);
 }
 
 // FNV-1a over a cell record's bytes and lists: what a cell is, as one number.
-function digest(c) {
-  let h = 0x811c9dc5;
-  const mix = (v) => {
-    h = Math.imul(h ^ (v & 0xff), 0x01000193);
-    h = Math.imul(h ^ ((v >>> 8) & 0xff), 0x01000193);
+function digest(cell) {
+  let hash = 0x811c9dc5;
+  const mix = (value) => {
+    hash = Math.imul(hash ^ (value & 0xff), 0x01000193);
+    hash = Math.imul(hash ^ ((value >>> 8) & 0xff), 0x01000193);
   };
-  for (const a of [c.terrain, c.top, c.land.raised]) for (let i = 0; i < a.length; i++) mix(a[i]);
-  for (const L of [c.wayups, c.falls, c.banks]) {
-    mix(L.n);
-    for (const k of Object.keys(L)) if (k !== 'n') for (let i = 0; i < L.n; i++) mix(L[k][i]);
+  for (const array of [cell.terrain, cell.top, cell.land.raised]) for (let i = 0; i < array.length; i++) mix(array[i]);
+  for (const list of [cell.wayups, cell.falls, cell.banks]) {
+    mix(list.n);
+    for (const k of Object.keys(list)) if (k !== 'n') for (let i = 0; i < list.n; i++) mix(list[k][i]);
   }
-  return h >>> 0;
+  return hash >>> 0;
 }
 
 // A seeded walk of cells in a square round (X0, Y0): each step moves one cell or jumps a few.
@@ -71,24 +71,24 @@ function walk_cells(seed, X0, Y0) {
 
 // The cache's proof on one seed: the same answers for 8, 400 and 1,000 slots. The seed's context E.C is the one the cells are made
 // from; each run lays its own cache arrays on it and puts the first back.
-export function check_cache(E, seed) {
-  const keep = { cells: E.C.cells, tags: E.C.cell_tags, win: E.C.cell_win, made: E.C.cell_made };
+export function check_cache(env, seed) {
+  const keep = { cells: env.C.cells, tags: env.C.cell_tags, win: env.C.cell_win, made: env.C.cell_made };
   const cells = walk_cells(seed, (RW >> 1) - 6, (RH >> 1) - 6);
-  const runs = SLOT_COUNTS.map((n) => {
-    E.C.cell_tags = new Float64Array(n).fill(NaN);
-    land_cell_arrays(E.C);
+  const runs = SLOT_COUNTS.map((slots) => {
+    env.C.cell_tags = new Float64Array(slots).fill(NaN);
+    land_cell_arrays(env.C);
     const t0 = performance.now();
-    const r = cells.map(([X, Y]) => digest(land_cell(E.C, X, Y)));
-    E.cache.push(`${n} slots: ${E.C.cell_made} windows made for ${cells.length} cells in ${(performance.now() - t0).toFixed(0)} ms`);
-    return r;
+    const digests = cells.map(([slot_x, slot_y]) => digest(land_cell(env.C, slot_x, slot_y)));
+    env.cache.push(`${slots} slots: ${env.C.cell_made} windows made for ${cells.length} cells in ${(performance.now() - t0).toFixed(0)} ms`);
+    return digests;
   });
-  E.C.cells = keep.cells;
-  E.C.cell_tags = keep.tags;
-  E.C.cell_win = keep.win;
-  E.C.cell_made = keep.made;
-  for (let r = 1; r < runs.length; r++) {
-    const d = diff_typed(runs[r], runs[0], `walk with ${SLOT_COUNTS[r]} slots against ${SLOT_COUNTS[0]}`);
-    if (d) return d;
+  env.C.cells = keep.cells;
+  env.C.cell_tags = keep.tags;
+  env.C.cell_win = keep.win;
+  env.C.cell_made = keep.made;
+  for (let run = 1; run < runs.length; run++) {
+    const difference = diff_typed(runs[run], runs[0], `walk with ${SLOT_COUNTS[run]} slots against ${SLOT_COUNTS[0]}`);
+    if (difference) return difference;
   }
   return null;
 }
@@ -102,10 +102,10 @@ export function walk_misses(slots, ax, ay) {
     for (let x = ax * MW; x < (ax + 1) * MW; x++) {
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
-          const s = land_cell_slot(x + dx, y + dy, slots);
+          const slot = land_cell_slot(x + dx, y + dy, slots);
           const tag = (y + dy) * KEY_SPAN + x + dx;
-          if (tags[s] !== tag) {
-            tags[s] = tag;
+          if (tags[slot] !== tag) {
+            tags[slot] = tag;
             made++;
           }
         }

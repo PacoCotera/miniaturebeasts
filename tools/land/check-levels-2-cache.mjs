@@ -22,9 +22,9 @@ export async function cache_check(ref, seed) {
   const cells = random_cells(seed);
   let code = 0;
   for (const small of [0, 1]) {
-    const o = open_seed(ref, seed, small);
+    const opened = open_seed(ref, seed, small);
     const stats = { cells: 0, tiles: 0, wayups: 0, standing: 0, regions: 0, banks: 0, edges: 0 };
-    const bad = banks_check(ref, o, stats) || cells_check(ref, o, cells, stats) || wayups_check(ref, o, stats);
+    const bad = banks_check(ref, opened, stats) || cells_check(ref, opened, cells, stats) || wayups_check(ref, opened, stats);
     const lim = small ? 'small caches' : 'full caches';
     if (bad) {
       console.log(`levels-2 cache (${lim}): DIFFERENT seed ${seed}, ${bad.key}`);

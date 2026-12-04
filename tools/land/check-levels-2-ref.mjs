@@ -18,18 +18,18 @@ const TAP_EXTRA = { landPipeline: ', BANKS_SKIP' };
 
 function params_of(head) {
   const inner = head.slice(head.indexOf('(') + 1, head.lastIndexOf(')'));
-  return inner.split(',').map((p) => p.trim().replace(/\s*=.*$/, '')).filter((p) => p !== '');
+  return inner.split(',').map((parameter) => parameter.trim().replace(/\s*=.*$/, '')).filter((parameter) => parameter !== '');
 }
 
 function patch(text) {
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const m = /^(export )?function ([A-Za-z0-9_]+)\(/.exec(lines[i]);
-    if (!m) continue;
-    const name = m[2];
+    const found = /^(export )?function ([A-Za-z0-9_]+)\(/.exec(lines[i]);
+    if (!found) continue;
+    const name = found[2];
     const tapped = TAPPED.includes(name);
     if (!tapped && !EXPORT_ONLY.includes(name)) continue;
-    if (!m[1]) lines[i] = 'export ' + lines[i];
+    if (!found[1]) lines[i] = 'export ' + lines[i];
     if (tapped) {
       const at = lines[i].indexOf(') {') + 3;
       const args = params_of(lines[i].slice(0, at)).join(', ') + (TAP_EXTRA[name] || '');

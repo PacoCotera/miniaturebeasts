@@ -8,24 +8,24 @@ import { land_edge_rows, land_bank_rows } from '../../src/land/levels-probe.mjs'
 
 const NEEDS = [6, 7, 10];
 
-function list_diff(want, V, k) {
-  if (want.length !== V.reg_n[k]) return 'count ' + want.length + ' ' + V.reg_n[k];
+function list_diff(want, view, k) {
+  if (want.length !== view.reg_n[k]) return 'count ' + want.length + ' ' + view.reg_n[k];
   for (let i = 0; i < want.length; i++) {
-    const a = k * REG_MAX + i;
-    if (want[i].x0 !== V.reg_x0[a] || want[i].lip !== V.reg_lip[a] || want[i].n !== V.reg_tiles[a] ||
-        !!want[i].loose !== !!V.reg_loose[a]) return 'bank ' + i;
+    const slot = k * REG_MAX + i;
+    if (want[i].x0 !== view.reg_x0[slot] || want[i].lip !== view.reg_lip[slot] || want[i].n !== view.reg_tiles[slot] ||
+        !!want[i].loose !== !!view.reg_loose[slot]) return 'bank ' + i;
   }
   return null;
 }
 
 // The 25 regions in order.
-export function banks_check(ref, o, stats) {
+export function banks_check(ref, opened, stats) {
   for (let ra = 0; ra < RW / MW; ra++) {
     for (let rb = 0; rb < RH / MH; rb++) {
-      const want = ref.levels.regionBanks(o.want, ra, rb);
-      const k = land_region_banks(o.V, ra, rb);
-      const d = list_diff(want, o.V, k);
-      if (d) return { key: 'regionBanks (' + ra + ',' + rb + ') ' + d, index: -1 };
+      const want = ref.levels.regionBanks(opened.want, ra, rb);
+      const k = land_region_banks(opened.V, ra, rb);
+      const difference = list_diff(want, opened.V, k);
+      if (difference) return { key: 'regionBanks (' + ra + ',' + rb + ') ' + difference, index: -1 };
       stats.banks += want.length;
       stats.regions++;
     }
@@ -33,32 +33,35 @@ export function banks_check(ref, o, stats) {
   return null;
 }
 
-function dry(o, X, Y) {
-  return X >= 0 && Y >= 0 && X < RW && Y < RH && o.realm.land[Y * RW + X] !== LAND_WATER;
+function dry(opened, slot_x, slot_y) {
+  return slot_x >= 0 && slot_y >= 0 && slot_x < RW && slot_y < RH && opened.realm.land[slot_y * RW + slot_x] !== LAND_WATER;
 }
 
 // One edge between A and B: the probes for each need, and one with deeper strips on the raised level.
-function edge_diff(R, o, ax, ay, bx, by, n) {
+function edge_diff(reference, opened, ax, ay, bx, by, count) {
   for (const need of NEEDS) {
-    if (R.edgeRows(o.want, ax, ay, bx, by, need) !== land_edge_rows(o.V.L, ax, ay, bx, by, need, 2, 0)) return 'edgeRows need ' + need;
-    if (R.bankRows(o.want, ax, ay, bx, by, need) !== land_bank_rows(o.V.L, ax, ay, bx, by, need, 2)) return 'bankRows need ' + need;
+    if (reference.edgeRows(opened.want, ax, ay, bx, by, need) !== land_edge_rows(opened.V.L, ax, ay, bx, by, need, 2,
+      0)) return 'edgeRows need ' + need;
+    if (reference.bankRows(opened.want, ax, ay, bx, by, need) !== land_bank_rows(opened.V.L, ax, ay, bx, by, need,
+      2)) return 'bankRows need ' + need;
   }
-  if (n % 7 === 0 && R.edgeRows(o.want, ax, ay, bx, by, 10, 3, 1) !== land_edge_rows(o.V.L, ax, ay, bx, by, 10, 3,
+  if (count % 7 === 0 && reference.edgeRows(opened.want, ax, ay, bx, by, 10, 3, 1) !== land_edge_rows(opened.V.L, ax, ay, bx, by, 10, 3,
       1)) return 'edgeRows deep 3 want 1';
-  if (n % 11 === 0 && R.bankRows(o.want, ax, ay, bx, by, 6, 3) !== land_bank_rows(o.V.L, ax, ay, bx, by, 6, 3)) return 'bankRows deep 3';
+  if (count % 11 === 0 && reference.bankRows(opened.want, ax, ay, bx, by, 6, 3) !== land_bank_rows(opened.V.L, ax, ay, bx, by, 6,
+    3)) return 'bankRows deep 3';
   return null;
 }
 
 // Every edge east and south of a dry cell to a dry cell; `every` takes one edge in so many.
-export function probe_check(ref, o, every, stats) {
-  let n = 0;
-  for (let Y = 0; Y < RH; Y++) {
-    for (let X = 0; X < RW; X++) {
-      if (!dry(o, X, Y)) continue;
-      for (const [bx, by] of [[X + 1, Y], [X, Y + 1]]) {
-        if (!dry(o, bx, by) || n++ % every) continue;
-        const d = edge_diff(ref.levels, o, X, Y, bx, by, n);
-        if (d) return { key: d + ' (' + X + ',' + Y + ')-(' + bx + ',' + by + ')', index: -1 };
+export function probe_check(ref, opened, every, stats) {
+  let count = 0;
+  for (let slot_y = 0; slot_y < RH; slot_y++) {
+    for (let slot_x = 0; slot_x < RW; slot_x++) {
+      if (!dry(opened, slot_x, slot_y)) continue;
+      for (const [bx, by] of [[slot_x + 1, slot_y], [slot_x, slot_y + 1]]) {
+        if (!dry(opened, bx, by) || count++ % every) continue;
+        const difference = edge_diff(ref.levels, opened, slot_x, slot_y, bx, by, count);
+        if (difference) return { key: difference + ' (' + slot_x + ',' + slot_y + ')-(' + bx + ',' + by + ')', index: -1 };
         stats.edges++;
       }
     }

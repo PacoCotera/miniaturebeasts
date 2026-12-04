@@ -23,43 +23,43 @@ import { check_ground } from './check-terrain-1-ground.mjs';
 import { check_pieces, check_bridge_list, tap_build, check_taps, new_stats } from './check-terrain-1-streams.mjs';
 
 const RULES = new URL('../../baked/land-rules/', import.meta.url);
-const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
+const json = (file) => JSON.parse(readFileSync(new URL(file, RULES), 'utf8'));
 
 // The parts of one seed, each a function answering null or a difference.
-function parts(ref, S, C, seed, stats) {
+function parts(ref, ref_ctx, ctx, seed, stats) {
   return [
-    ['ctx', () => check_arrays(S, C) || check_noise(S, C, seed)],
-    ['chunk', () => check_chunks(ref, S, C, seed)],
-    ['stairs', () => check_stairs(ref, S, C)],
-    ['trails', () => check_trails(ref, S, C)],
-    ['ports', () => check_ports(ref, S, C) || check_coast(ref, S, C)],
-    ['ground', () => check_ground(ref, S, C, seed)],
-    ['streams', () => check_pieces(ref, S, C) || check_bridge_list(ref, S, C)],
-    ['taps', () => check_taps(ref, C, tap_build(ref, S, seed), stats)],
+    ['ctx', () => check_arrays(ref_ctx, ctx) || check_noise(ref_ctx, ctx, seed)],
+    ['chunk', () => check_chunks(ref, ref_ctx, ctx, seed)],
+    ['stairs', () => check_stairs(ref, ref_ctx, ctx)],
+    ['trails', () => check_trails(ref, ref_ctx, ctx)],
+    ['ports', () => check_ports(ref, ref_ctx, ctx) || check_coast(ref, ref_ctx, ctx)],
+    ['ground', () => check_ground(ref, ref_ctx, ctx, seed)],
+    ['streams', () => check_pieces(ref, ref_ctx, ctx) || check_bridge_list(ref, ref_ctx, ctx)],
+    ['taps', () => check_taps(ref, ctx, tap_build(ref, ref_ctx, seed), stats)],
   ];
 }
 
 async function main() {
   const ref = await open_terrain_ref();
   const seeds = seeds_of(process.argv.includes('--all'), 'terrain-1');
-  const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
+  const ctx = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
   const stats = new_stats();
   const results = new Map();
   for (const seed of seeds) {
-    const S = ref.place.contextOf(seed);
-    land_ctx(seed, C);
-    for (const [name, run] of parts(ref, S, C, seed, stats)) {
-      const d = run();
+    const ref_ctx = ref.place.contextOf(seed);
+    land_ctx(seed, ctx);
+    for (const [name, run] of parts(ref, ref_ctx, ctx, seed, stats)) {
+      const difference = run();
       const prev = results.get(name) || new Map();
-      prev.set(seed, d);
+      prev.set(seed, difference);
       results.set(name, prev);
     }
   }
   let code = 0;
-  for (const n of ['drawStream', 'layBridge']) if (stats[n] === 0) { console.log(`terrain-1 ${n}: no tap call seen (the copy of the reference lacks its tap line)`); code = 1; }
+  for (const name of ['drawStream', 'layBridge']) if (stats[name] === 0) { console.log(`terrain-1 ${name}: no tap call seen (the copy of the reference lacks its tap line)`); code = 1; }
   for (const [name, by] of results) code |= await run_module('terrain-1 ' + name, seeds, (seed) => by.get(seed));
   parts_line('terrain-1', [...results.keys()]);
-  const whole = (seed) => [...results.values()].map((m) => m.get(seed)).find((d) => d) || null;
+  const whole = (seed) => [...results.values()].map((by_seed) => by_seed.get(seed)).find((difference) => difference) || null;
   code |= await run_module('terrain-1', seeds, whole);
   console.log(`taps replayed: drawStream ${stats.drawStream}, fallsSite ${stats.fallsSite} (${stats.found} found), layBridge ${stats.layBridge} (${stats.laid} tiles laid); reference ${ref_root()}`);
   process.exit(code);

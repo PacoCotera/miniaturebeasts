@@ -17,17 +17,18 @@ const BAKED = new URL('../../baked/', import.meta.url);
 
 // ref false: the port alone (a memory run does not open the reference, which would count in the process).
 export async function open_ir_env(ref = true) {
-  const R = ref ? await openReference() : null;
-  const E = env_hold_2();
+  const reference = ref ? await openReference() : null;
+  const env = env_hold_2();
   const tone = json('map-rules.json').tone;
   const tiles = JSON.parse(readFileSync(new URL('tiles/ninja-test.json', BAKED), 'utf8'));
   const baked = JSON.parse(readFileSync(new URL('land-rules/terrain-baked.json', BAKED), 'utf8'));
   return {
-    R, E, O: land_ir_new(E.D, E.S, land_sea_new(), { decor: E.R, tone, terrains: json('terrain.json') }), rules: rules_read(),
+    R: reference, E: env, O: land_ir_new(env.D, env.S, land_sea_new(), { decor: env.R, tone, terrains: json('terrain.json') }), rules
+      : rules_read(),
     lay: land_layout_rules(tiles.sprites, baked.terrains),
   };
 }
 
-export function env_ir_seed(W, seed) {
-  env_seed(W.E, seed);
+export function env_ir_seed(env, seed) {
+  env_seed(env.E, seed);
 }

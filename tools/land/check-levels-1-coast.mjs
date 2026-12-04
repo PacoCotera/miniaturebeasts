@@ -9,8 +9,8 @@ const OUT = new Int32Array(2);
 
 function tile_equal(ref, gx, gy) {
   const want = ref.levels.coastSide(gx, gy);
-  const m = land_coast_side(gx, gy, OUT);
-  if (want[0] !== m || want[0] !== OUT[0] || want[1] !== OUT[1]) return 'coastSide (' + gx + ',' + gy + ') want ' + want + ' got ' + [OUT[0], OUT[1]];
+  const side = land_coast_side(gx, gy, OUT);
+  if (want[0] !== side || want[0] !== OUT[0] || want[1] !== OUT[1]) return 'coastSide (' + gx + ',' + gy + ') want ' + want + ' got ' + [OUT[0], OUT[1]];
   const wi = ref.levels.inlandOf(gx, gy);
   const gi = land_inland(gx, gy);
   if (wi !== gi) return 'inlandOf (' + gx + ',' + gy + ') want ' + wi + ' got ' + gi;
@@ -19,7 +19,7 @@ function tile_equal(ref, gx, gy) {
 
 // Every tile within BAND of the realm's edge (past the ring, the sea and the beyond-the-realm tiles too).
 function band_check(ref) {
-  let n = 0;
+  let count = 0;
   const x0 = -BAND, x1 = WTW + BAND, y0 = -BAND, y1 = WTH + BAND;
   for (let gy = y0; gy < y1; gy++) {
     const inside_y = gy >= BAND && gy < WTH - BAND;
@@ -29,11 +29,11 @@ function band_check(ref) {
         continue;
       }
       const bad = tile_equal(ref, gx, gy);
-      if (bad) return { bad, n };
-      n++;
+      if (bad) return { bad, n: count };
+      count++;
     }
   }
-  return { bad: null, n };
+  return { bad: null, n: count };
 }
 
 function inland_check(ref) {
@@ -49,12 +49,12 @@ function inland_check(ref) {
 }
 
 export async function coast_part(ref) {
-  const b = band_check(ref);
-  const bad = b.bad || inland_check(ref);
+  const band = band_check(ref);
+  const bad = band.bad || inland_check(ref);
   if (bad) {
     console.log('levels-1 coast: DIFFERENT ' + bad);
     return 1;
   }
-  console.log('levels-1 coast: equal on ' + b.n + ' tiles of the border band and ' + INLAND_TILES + ' inland, coastSide and inlandOf');
+  console.log('levels-1 coast: equal on ' + band.n + ' tiles of the border band and ' + INLAND_TILES + ' inland, coastSide and inlandOf');
   return 0;
 }

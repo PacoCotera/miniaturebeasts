@@ -11,8 +11,8 @@ import { raster_viol_at } from '../../src/land/levels-raster-viol.mjs';
 import { raster_walk_parts, raster_comps_new, raster_components, raster_blob_of } from '../../src/land/levels-raster-walk.mjs';
 
 // A copy of the raster with about one tile in `every` flipped (a seeded stream: the same flips every run).
-export function perturbed(r, every, k) {
-  const out = r.slice();
+export function perturbed(raster, every, k) {
+  const out = raster.slice();
   let x = (k * 2654435761 + 12345) >>> 0;
   for (let i = 0; i < out.length; i++) {
     x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
@@ -21,153 +21,160 @@ export function perturbed(r, every, k) {
   return out;
 }
 
-function copy(a) {
-  return a && ArrayBuffer.isView(a) ? a.slice() : a;
+function copy(value) {
+  return value && ArrayBuffer.isView(value) ? value.slice() : value;
 }
 
 // Two arrays of whole numbers over the first n entries.
-function same_n(a, b, n) {
-  for (let i = 0; i < n; i++) if (a[i] !== b[i]) return i;
+function same_n(want, got, count) {
+  for (let i = 0; i < count; i++) if (want[i] !== got[i]) return i;
   return -1;
 }
 
-function arr_diff(what, want, got, n) {
-  const i = same_n(want, got, n);
+function arr_diff(what, want, got, count) {
+  const i = same_n(want, got, count);
   return i < 0 ? null : what + ' differs at ' + i + ' (want ' + want[i] + ', got ' + got[i] + ')';
 }
 
 // The element the port takes: the one rectangle the reference holds twice.
-function elem_of(E) {
-  const one = E[0];
-  const two = E[1];
-  const ok = one[0] === 0 && one[1] === 0 && one.every((v, k) => v === two[k]);
+function elem_of(elements) {
+  const one = elements[0];
+  const two = elements[1];
+  const ok = one[0] === 0 && one[1] === 0 && one.every((value, k) => value === two[k]);
   return ok ? { w: one[2], h: one[3] } : null;
 }
 
 const ADAPT = {
-  packBits(R, S, [r, W, H, Pb, WW, want]) {
-    const b = new Int32Array(H * WW);
-    bits_pack(b, r, W, H, Pb, WW, want);
-    return arr_diff('packBits', R.packBits(r, W, H, Pb, WW, want), b, H * WW);
+  packBits(reference, scratch, [raster, width, height, Pb, WW, want]) {
+    const bits = new Int32Array(height * WW);
+    bits_pack(bits, raster, width, height, Pb, WW, want);
+    return arr_diff('packBits', reference.packBits(raster, width, height, Pb, WW, want), bits, height * WW);
   },
-  unpackBits(R, S, [b, W, H, Pb, WW]) {
-    const out = new Uint8Array(W * H);
-    bits_unpack(out, b, W, H, Pb, WW);
-    return arr_diff('unpackBits', R.unpackBits(b, W, H, Pb, WW), out, W * H);
+  unpackBits(reference, scratch, [bits, width, height, Pb, WW]) {
+    const out = new Uint8Array(width * height);
+    bits_unpack(out, bits, width, height, Pb, WW);
+    return arr_diff('unpackBits', reference.unpackBits(bits, width, height, Pb, WW), out, width * height);
   },
-  repad(R, S, [b, W, H, Pb, WW]) {
-    const x = b.slice();
-    const y = b.slice();
-    R.repad(x, W, H, Pb, WW);
-    bits_repad(y, W, H, Pb, WW);
-    return arr_diff('repad', x, y, H * WW);
+  repad(reference, scratch, [bits, width, height, Pb, WW]) {
+    const x = bits.slice();
+    const y = bits.slice();
+    reference.repad(x, width, height, Pb, WW);
+    bits_repad(y, width, height, Pb, WW);
+    return arr_diff('repad', x, y, height * WW);
   },
-  stageBits(R, S, [b, W, H, E, Pb, PV, WW, all, flip]) {
-    const e = elem_of(E);
-    if (!e) return 'stageBits: the element is not one rectangle twice';
-    const out = new Int32Array(H * WW);
-    bits_stage(S, out, b, W, H, e, Pb, PV, WW, all, flip);
-    return arr_diff('stageBits', R.stageBits(b, W, H, E, Pb, PV, WW, all, flip), out, H * WW);
+  stageBits(reference, scratch, [bits, width, height, elements, Pb, PV, WW, all, flip]) {
+    const element = elem_of(elements);
+    if (!element) return 'stageBits: the element is not one rectangle twice';
+    const out = new Int32Array(height * WW);
+    bits_stage(scratch, out, bits, width, height, element, Pb, PV, WW, all, flip);
+    return arr_diff('stageBits', reference.stageBits(bits, width, height, elements, Pb, PV, WW, all, flip), out, height * WW);
   },
-  openClose(R, S, [r, W, H, E, lk]) {
-    const out = new Uint8Array(W * H);
-    raster_open_close(S, out, r, W, H, elem_of(E), lk);
-    return arr_diff('openClose', R.openClose(r, W, H, E, lk), out, W * H);
+  openClose(reference, scratch, [raster, width, height, elements, lk]) {
+    const out = new Uint8Array(width * height);
+    raster_open_close(scratch, out, raster, width, height, elem_of(elements), lk);
+    return arr_diff('openClose', reference.openClose(raster, width, height, elements, lk), out, width * height);
   },
-  leanAt(R, S, [r, W, i]) {
-    return R.leanAt(r, W, i) === raster_lean_at(r, W, r.length, i) ? null : 'leanAt ' + i;
+  leanAt(reference, scratch, [raster, width, i]) {
+    return reference.leanAt(raster, width, i) === raster_lean_at(raster, width, raster.length, i) ? null : 'leanAt ' + i;
   },
-  fixPatterns(R, S, [r0, W, H, fr, from, lk]) {
-    const out = new Uint8Array(W * H);
-    const ok = raster_fix_patterns(S, out, r0, W, H, fr, from, lk);
-    const want = R.fixPatterns(r0, W, H, fr, from, lk);
-    return arr_diff('fixPatterns', want, out, W * H) || (R.fpOk() === (ok === 1) ? null : 'fixPatterns fixed-point flag');
+  fixPatterns(reference, scratch, [r0, width, height, fr, from, lk]) {
+    const out = new Uint8Array(width * height);
+    const ok = raster_fix_patterns(scratch, out, r0, width, height, fr, from, lk);
+    const want = reference.fixPatterns(r0, width, height, fr, from, lk);
+    return arr_diff('fixPatterns', want, out, width * height) || (reference.fpOk() === (ok === 1) ? null : 'fixPatterns fixed-point flag');
   },
-  dropSmall(R, S, [r, W, H]) {
-    const x = r.slice();
-    const y = r.slice();
-    R.dropSmall(x, W, H);
-    raster_drop_small(S, y, W, H);
-    return arr_diff('dropSmall', x, y, W * H);
+  dropSmall(reference, scratch, [raster, width, height]) {
+    const x = raster.slice();
+    const y = raster.slice();
+    reference.dropSmall(x, width, height);
+    raster_drop_small(scratch, y, width, height);
+    return arr_diff('dropSmall', x, y, width * height);
   },
-  openCloseNear(R, S, [r, prev, co, W, H, E, lk]) {
+  openCloseNear(reference, scratch, [raster, prev, co, width, height, elements, lk]) {
     const out = co.slice();
-    raster_open_close_near(S, out, r, prev, co.slice(), W, H, elem_of(E), lk);
-    return arr_diff('openCloseNear', R.openCloseNear(r, prev, co, W, H, E, lk), out, W * H);
+    raster_open_close_near(scratch, out, raster, prev, co.slice(), width, height, elem_of(elements), lk);
+    return arr_diff('openCloseNear', reference.openCloseNear(raster, prev, co, width, height, elements, lk), out, width * height);
   },
-  cleanup(R, S, [r0, W, H, rule, lk]) {
-    const out = new Uint8Array(W * H);
-    raster_cleanup(S, out, r0, W, H, rule, lk);
-    return arr_diff('cleanup', R.cleanup(r0, W, H, rule, lk), out, W * H);
+  cleanup(reference, scratch, [r0, width, height, rule, lk]) {
+    const out = new Uint8Array(width * height);
+    raster_cleanup(scratch, out, r0, width, height, rule, lk);
+    return arr_diff('cleanup', reference.cleanup(r0, width, height, rule, lk), out, width * height);
   },
-  recleanNear(R, S, [r, snap, W, H, rule, lk]) {
-    const out = new Uint8Array(W * H);
-    raster_reclean_near(S, out, r, snap, W, H, rule, lk);
-    return arr_diff('recleanNear', R.recleanNear(r, snap, W, H, rule, lk), out, W * H);
+  recleanNear(reference, scratch, [raster, snap, width, height, rule, lk]) {
+    const out = new Uint8Array(width * height);
+    raster_reclean_near(scratch, out, raster, snap, width, height, rule, lk);
+    return arr_diff('recleanNear', reference.recleanNear(raster, snap, width, height, rule, lk), out, width * height);
   },
-  violAt(R, S, [r, W, H, x, y, fr]) {
-    return R.violAt(r, W, H, x, y, fr) === raster_viol_at(r, W, H, x, y, fr) ? null : 'violAt (' + x + ',' + y + ')';
+  violAt(reference, scratch, [raster, width, height, x, y, fr]) {
+    return reference.violAt(raster, width, height, x, y, fr) === raster_viol_at(raster, width, height, x, y, fr) ? null : 'violAt (' + x
+      + ',' + y + ')';
   },
-  blockedAt(R, S, [r, W, H, x, y]) {
+  blockedAt(reference, scratch, [raster, width, height, x, y]) {
     EXTRA.blockedEdge++;
-    if (R.blockedEdge(r, W, H, x, y) !== raster_blocked_edge(r, W, H, x, y)) return 'blockedEdge (' + x + ',' + y + ')';
-    return R.blockedAt(r, W, H, x, y) === raster_blocked_at(r, W, H, x, y) ? null : 'blockedAt (' + x + ',' + y + ')';
+    if (reference.blockedEdge(raster, width, height, x, y) !== raster_blocked_edge(raster, width, height, x, y)) return 'blockedEdge (' + x
+      + ',' + y + ')';
+    return reference.blockedAt(raster, width, height, x, y) === raster_blocked_at(raster, width, height, x, y) ? null : 'blockedAt (' + x
+      + ',' + y + ')';
   },
-  blockedEdge(R, S, [r, W, H, x, y]) {
-    return R.blockedEdge(r, W, H, x, y) === raster_blocked_edge(r, W, H, x, y) ? null : 'blockedEdge (' + x + ',' + y + ')';
+  blockedEdge(reference, scratch, [raster, width, height, x, y]) {
+    return reference.blockedEdge(raster, width, height, x, y) === raster_blocked_edge(raster, width, height, x, y) ? null : 'blockedEdge ('
+      + x + ',' + y + ')';
   },
-  fixGaps(R, S, [r, W, H, rule, lk, noRaise]) {
-    const x = r.slice();
-    const y = r.slice();
-    const a = R.fixGaps(x, W, H, rule, lk, noRaise);
-    const b = raster_fix_gaps(S, y, W, H, rule, lk, noRaise);
-    ACTED.fixGaps += a;
-    return a !== b ? 'fixGaps count ' + a + ' ' + b : arr_diff('fixGaps', x, y, W * H);
+  fixGaps(reference, scratch, [raster, width, height, rule, lk, noRaise]) {
+    const x = raster.slice();
+    const y = raster.slice();
+    const reference_count = reference.fixGaps(x, width, height, rule, lk, noRaise);
+    const port_count = raster_fix_gaps(scratch, y, width, height, rule, lk, noRaise);
+    ACTED.fixGaps += reference_count;
+    return reference_count !== port_count ? 'fixGaps count ' + reference_count + ' ' + port_count : arr_diff('fixGaps', x, y,
+      width * height);
   },
-  flattenBumps(R, S, [r, W, H, rule, lk, noRaise, gx0, gy0]) {
-    const x = r.slice();
-    const y = r.slice();
-    const a = R.flattenBumps(x, W, H, rule, lk, noRaise, gx0, gy0);
-    const b = raster_flatten_bumps(S, y, W, H, rule, lk, noRaise, gx0, gy0);
-    if (S.bump_over) return 'flattenBumps: the list of accepted edits overflowed';
-    ACTED.flattenBumps += a;
-    return a !== b ? 'flattenBumps count ' + a + ' ' + b : arr_diff('flattenBumps', x, y, W * H);
+  flattenBumps(reference, scratch, [raster, width, height, rule, lk, noRaise, gx0, gy0]) {
+    const x = raster.slice();
+    const y = raster.slice();
+    const reference_count = reference.flattenBumps(x, width, height, rule, lk, noRaise, gx0, gy0);
+    const port_count = raster_flatten_bumps(scratch, y, width, height, rule, lk, noRaise, gx0, gy0);
+    if (scratch.bump_over) return 'flattenBumps: the list of accepted edits overflowed';
+    ACTED.flattenBumps += reference_count;
+    return reference_count !== port_count ? 'flattenBumps count ' + reference_count + ' ' + port_count : arr_diff('flattenBumps', x, y,
+      width * height);
   },
-  fixLeft(R, S, [r, W, H, rule, lk, noRaise]) {
-    const x = r.slice();
-    const y = r.slice();
-    const a = R.fixLeft(x, W, H, rule, lk, noRaise);
-    const b = raster_fix_left(S, y, W, H, rule, lk, noRaise);
-    ACTED.fixLeft += a;
-    return a !== b ? 'fixLeft count ' + a + ' ' + b : arr_diff('fixLeft', x, y, W * H);
+  fixLeft(reference, scratch, [raster, width, height, rule, lk, noRaise]) {
+    const x = raster.slice();
+    const y = raster.slice();
+    const reference_count = reference.fixLeft(x, width, height, rule, lk, noRaise);
+    const port_count = raster_fix_left(scratch, y, width, height, rule, lk, noRaise);
+    ACTED.fixLeft += reference_count;
+    return reference_count !== port_count ? 'fixLeft count ' + reference_count + ' ' + port_count : arr_diff('fixLeft', x, y,
+      width * height);
   },
-  walkParts(R, S, [r, W, H, way, wblock]) {
-    const out = new Uint8Array(W * H);
-    raster_walk_parts(out, r, W, H, way, wblock);
-    return arr_diff('walkParts', R.walkParts(r, W, H, way, wblock), out, W * H);
+  walkParts(reference, scratch, [raster, width, height, way, wblock]) {
+    const out = new Uint8Array(width * height);
+    raster_walk_parts(out, raster, width, height, way, wblock);
+    return arr_diff('walkParts', reference.walkParts(raster, width, height, way, wblock), out, width * height);
   },
-  components(R, S, [wk, W, H, edge, way]) {
-    const want = R.components(wk, W, H, edge, way);
-    const C = raster_comps_new(W * H);
-    raster_components(C, wk, W, H, edge, way);
-    return comps_diff(want, C, W * H);
+  components(reference, scratch, [wk, width, height, edge, way]) {
+    const want = reference.components(wk, width, height, edge, way);
+    const comps = raster_comps_new(width * height);
+    raster_components(comps, wk, width, height, edge, way);
+    return comps_diff(want, comps, width * height);
   },
-  blobOf(R, S, [r, W, H, tiles, v, limit, bad, box]) {
-    const want = R.blobOf(r, W, H, tiles, v, limit, bad, box);
-    const n = raster_blob_of(S, r, W, H, Int32Array.from(tiles), tiles.length, v, limit, bad, box);
-    if (want === null) return n === -1 ? null : 'blobOf: want null, got ' + n;
-    return n === want.length ? arr_diff('blobOf', want, S.q, n) : 'blobOf size ' + want.length + ' ' + n;
+  blobOf(reference, scratch, [raster, width, height, tiles, value, limit, bad, box]) {
+    const want = reference.blobOf(raster, width, height, tiles, value, limit, bad, box);
+    const count = raster_blob_of(scratch, raster, width, height, Int32Array.from(tiles), tiles.length, value, limit, bad, box);
+    if (want === null) return count === -1 ? null : 'blobOf: want null, got ' + count;
+    return count === want.length ? arr_diff('blobOf', want, scratch.q, count) : 'blobOf size ' + want.length + ' ' + count;
   },
 };
 
-function comps_diff(want, C, n) {
-  const d = arr_diff('components lab', want.lab, C.lab, n);
-  if (d) return d;
-  if (want.comps.length !== C.count) return 'components count ' + want.comps.length + ' ' + C.count;
-  for (const c of want.comps) {
-    if (c.n !== C.n[c.id] || c.open !== (C.open[c.id] === 1) || c.way !== (C.way[c.id] === 1) || c.up !== C.up[c.id]) return 'components ' + c.id + ' fields';
-    const t = arr_diff('components ' + c.id + ' tiles', c.tiles, C.tiles.subarray(C.start[c.id]), c.n);
-    if (t) return t;
+function comps_diff(want, comps, count) {
+  const difference = arr_diff('components lab', want.lab, comps.lab, count);
+  if (difference) return difference;
+  if (want.comps.length !== comps.count) return 'components count ' + want.comps.length + ' ' + comps.count;
+  for (const comp of want.comps) {
+    if (comp.n !== comps.n[comp.id] || comp.open !== (comps.open[comp.id] === 1) || comp.way !== (comps.way[comp.id] === 1) || comp.up !== comps.up[comp.id]) return 'components ' + comp.id + ' fields';
+    const tiles_diff = arr_diff('components ' + comp.id + ' tiles', comp.tiles, comps.tiles.subarray(comps.start[comp.id]), comp.n);
+    if (tiles_diff) return tiles_diff;
   }
   return null;
 }

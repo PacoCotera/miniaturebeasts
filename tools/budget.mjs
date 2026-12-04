@@ -53,7 +53,8 @@ import { require_rebased } from './rebased-tree.mjs';
 const INTERNAL = 256 * 1024;
 const PSRAM = 32 * 1024 * 1024;
 // The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here or out of here is the architect's call, with the doc.
-const IN_PSRAM = ['the view picture', 'the cover picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces', 'the map file\'s tables',
+const IN_PSRAM = ['the view picture', 'the cover picture', 'render/panview.mjs Uint8Array(VIEW_W * VIEW_H)', 'the place drawer\'s pieces',
+  'the map file\'s tables',
   'the veil of the place in play', 'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
   'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
@@ -107,10 +108,12 @@ const records = [
   ['the dither disc', 'render/world.mjs:321', bytes_of(cut_new())],
   ['the panview\'s drawing lists', 'render/panview.mjs:12', bytes_of(world_new())],
   ['the peek\'s drawing lists', 'render/placepic.mjs placepic_new (the peek\'s own)', bytes_of(placepic_new().things)],
-  ['the place drawer\'s pieces (ground, props and crowns)', 'render/placepic.mjs placepic_new', bytes_of(placepic_new().ground) + bytes_of(placepic_new().sprites)],
+  ['the place drawer\'s pieces (ground, props and crowns)', 'render/placepic.mjs placepic_new', bytes_of(placepic_new().ground)
+    + bytes_of(placepic_new().sprites)],
   ['the map\'s one place, unpacked', 'render/mapland.mjs mapland_new', bytes_of(mapland_new())],
   ['the map file\'s tables', 'store/mapfile.mjs mapfile_new (read only: flash on the device)', bytes_of(mapfile_new())],
-  ['the top bar\'s corner map (its record: one place unpacked, the answers\' tables, the rows it drew)', 'render/cornermap.mjs cornermap_new', bytes_of(cornermap_new())],
+  ['the top bar\'s corner map (its record: one place unpacked, the answers\' tables, the rows it drew)',
+    'render/cornermap.mjs cornermap_new', bytes_of(cornermap_new())],
   ['the top bar\'s corner picture and its 256-entry palette', 'main-load.mjs corner_image (24 x 28 palette numbers)', 24 * 28 + 256 * 4],
   ['the view picture', 'main (VIEW_W x VIEW_H)', VIEW_W * VIEW_H],
   ['the cover picture', 'main (VIEW_W x VIEW_H palette numbers and a 256-entry palette)', VIEW_W * VIEW_H + 256 * 4],
@@ -123,7 +126,8 @@ const level_ram = (lv) => bytes_of({ ...lv, grid: null, find_x: null, find_y: nu
 
 // One level, as the set loads them: each of the loaded ones, and the distance fields of the creatures at their most on it.
 const levels = [];
-for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, level_ram(set.world.lv[i]), set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
+for (let i = 0; i < set.world.lv.length; i++) if (set.world.lv[i] !== null) levels.push([i, level_ram(set.world.lv[i]),
+  set.world.lv[i].grid.w * set.world.lv[i].grid.h * 2]);
 const level_one = levels[0];
 const fields_max = FIELD_CACHE_MAX * level_one[2];
 const camera_bytes = bytes_of(camera_new());
@@ -142,7 +146,8 @@ for (const site of top.filter((x) => !READ_ONLY(x))) {
 }
 const module_ro = top.filter(READ_ONLY).reduce((sum, site) => sum + site.bytes, 0);
 // What is made in a function that no record above is made by, and the module's own arrays its sizes could not be worked out for: listed, not counted.
-const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new', 'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new', 'cornermap_new',
+const MAKERS = new Set(['camera_new', 'fx_new', 'light_new', 'veil_new', 'world_new', 'peek_new', 'probe_new', 'status_new', 'sound_new',
+  'her_record_new', 'left_new', 'sites_new', 'placepic_new', 'mapland_new', 'mapfile_new', 'cornermap_new',
   'dock_out_new', 'dock_in_new', 'cut_new', 'pan_new', 'front_new', 'doings_new', 'place_new', 'level_new', 'fit_new']);
 const state_fn = (site) => site.file.startsWith('state/') && site.fn.endsWith('_new');
 const SAVE_FN = (site) => site.file === 'store/save/record.mjs';
@@ -168,7 +173,8 @@ for (const site of elsewhere) {
 const save_peak = bytes_of(save_new());
 
 // The rows of what one place in play holds.
-const play_rows = records.map((record) => ({ name: record[0], src: record[1], bytes: record[2] })).concat(module_ram.map((ram_row) => ({ name: ram_row[0], src: ram_row[2], bytes: ram_row[1] })));
+const play_rows = records.map((record) => ({ name: record[0], src: record[1], bytes
+  : record[2] })).concat(module_ram.map((ram_row) => ({ name: ram_row[0], src: ram_row[2], bytes: ram_row[1] })));
 play_rows.push({ name: 'one level (place ' + level_one[0] + ')', src: 'state/level.mjs level_new', bytes: level_one[1] });
 play_rows.push({ name: 'the creatures\' walking-distance fields, ' + FIELD_CACHE_MAX + ' at most', src: 'rules/creatures.mjs:132', bytes: fields_max });
 const grow_rows = [

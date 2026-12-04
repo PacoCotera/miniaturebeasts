@@ -18,8 +18,8 @@ export function open_seed(ref, seed, small) {
   const want = ref.levels.levelsOf(realm);
   const k = small ? 1 : 0;
   if (!RECORDS[k]) RECORDS[k] = land_lv_new(RULE, small);
-  const V = RECORDS[k];
+  const view = RECORDS[k];
   const stairs = realm.stairs || [];
-  land_lv_set(V, seed, realm, stairs, stairs.length);
-  return { realm, want, V, seed };
+  land_lv_set(view, seed, realm, stairs, stairs.length);
+  return { realm, want, V: view, seed };
 }

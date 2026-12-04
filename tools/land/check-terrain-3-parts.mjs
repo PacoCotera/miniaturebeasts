@@ -16,40 +16,41 @@ const GEN7 = '/prototypes/exploration/src/gen7/';
 
 // The reference's place, sea and rules modules: place.mjs must carry the lines of check-terrain-3-taps.mjs.
 export async function open_terrain_3() {
-  const url = (f) => pathToFileURL(ref_root().replace(/\/$/, '') + GEN7 + f).href;
+  const url = (file) => pathToFileURL(ref_root().replace(/\/$/, '') + GEN7 + file).href;
   const place = await import(url('place.mjs'));
   if (typeof place.landOf !== 'function') throw new Error('LAND_REF has no tap lines (' + ref_root() + '): run check-terrain-3-taps.mjs');
   return { place, sea: await import(url('sea.mjs')), rules: (await import(url('rules.mjs'))).RULES };
 }
 
 // The port's records of the checker, made once: the tone's with the rule on, the land's, the sea's.
-export function parts_env(E, ref) {
-  const mr = E.json('map-rules.json');
-  E.words = Object.keys(mr.biomes);
-  E.tone = tone_rule_set({ rules: ref.rules }, mr.tone, true);
-  E.land = land_of_new(E.words);
-  E.sea = land_sea_new();
-  E.toneOn = 0;
-  E.topsOn = 0;
-  E.pathOn = 0;
-  E.cache = [];
+export function parts_env(env, ref) {
+  const mr = env.json('map-rules.json');
+  env.words = Object.keys(mr.biomes);
+  env.tone = tone_rule_set({ rules: ref.rules }, mr.tone, true);
+  env.land = land_of_new(env.words);
+  env.sea = land_sea_new();
+  env.toneOn = 0;
+  env.topsOn = 0;
+  env.pathOn = 0;
+  env.cache = [];
 }
 
 function over(cells, check) {
-  for (const [X, Y] of cells) {
-    const d = check(X, Y);
-    if (d) return d;
+  for (const [slot_x, slot_y] of cells) {
+    const difference = check(slot_x, slot_y);
+    if (difference) return difference;
   }
   return null;
 }
 
-const run_tops = (E, ref, seed, cells) => over(cells, (X, Y) => check_tops(E, ref_window(ref.place, seed, X, Y), X, Y));
-const run_cell = (E, ref, seed, cells) => over(cells, (X, Y) => check_cell(E, ref.place, seed, X, Y));
-const run_tone = (E, ref, seed, cells) => over(cells, (X, Y) => check_tone(E, ref, seed, X, Y))
-  || check_tone_off(E, ref, seed, cells[0][0], cells[0][1]);
-const run_world = (E, ref, seed, cells) => check_tiles(E, ref, seed, cells) || check_land(E, ref, seed);
-const run_sea = (E, ref, seed) => check_sea_cells(E, ref, seed) || check_sea_terrain(E, ref, seed);
-const run_cache = (E, ref, seed) => (E.cache_seed === seed ? check_cache(E, seed) : null);
+const run_tops = (env, ref, seed, cells) => over(cells, (slot_x, slot_y) => check_tops(env, ref_window(ref.place, seed, slot_x, slot_y),
+  slot_x, slot_y));
+const run_cell = (env, ref, seed, cells) => over(cells, (slot_x, slot_y) => check_cell(env, ref.place, seed, slot_x, slot_y));
+const run_tone = (env, ref, seed, cells) => over(cells, (slot_x, slot_y) => check_tone(env, ref, seed, slot_x, slot_y))
+  || check_tone_off(env, ref, seed, cells[0][0], cells[0][1]);
+const run_world = (env, ref, seed, cells) => check_tiles(env, ref, seed, cells) || check_land(env, ref, seed);
+const run_sea = (env, ref, seed) => check_sea_cells(env, ref, seed) || check_sea_terrain(env, ref, seed);
+const run_cache = (env, ref, seed) => (env.cache_seed === seed ? check_cache(env, seed) : null);
 
 export const PARTS = [
   { name: 'tops', run: run_tops }, { name: 'cell', run: run_cell }, { name: 'cache', run: run_cache }, { name: 'tone', run: run_tone },

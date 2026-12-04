@@ -24,10 +24,10 @@ const FIELD_TILES = 20000;
 const PARTS = 12;
 
 // 10 cells of the first stairs, then seeded cells inland and on the rim.
-function stage_cells(o, n) {
-  const st = dice_stream_new(o.seed * 5 + 9);
-  const out = (o.realm.stairs || []).slice(0, 10).map((s) => [s.X, s.Y]);
-  while (out.length < n) out.push([dice_stream_below(st, RW), dice_stream_below(st, RH)]);
+function stage_cells(opened, count) {
+  const st = dice_stream_new(opened.seed * 5 + 9);
+  const out = (opened.realm.stairs || []).slice(0, 10).map((stair) => [stair.X, stair.Y]);
+  while (out.length < count) out.push([dice_stream_below(st, RW), dice_stream_below(st, RH)]);
   return out;
 }
 
@@ -37,47 +37,50 @@ function same_bytes(want, got, base) {
 }
 
 // rf0Cell, rfCell for the cells, rfAt on seeded tiles, blockOf0 and jogX on seeded columns and rows.
-function field_stage(R, o, st, stats) {
-  for (const [X, Y] of stage_cells(o, FIELD_CELLS)) {
-    if (same_bytes(R.rf0Cell(o.want, X, Y), o.V.rf0_r, field_rf0(o.V, X, Y) * CELL_TILES) >= 0) return 'rf0Cell (' + X + ',' + Y + ')';
-    if (same_bytes(R.rfCell(o.want, X, Y), o.V.rf_r, field_rf(o.V, X, Y) * CELL_TILES) >= 0) return 'rfCell (' + X + ',' + Y + ')';
+function field_stage(reference, opened, st, stats) {
+  for (const [slot_x, slot_y] of stage_cells(opened, FIELD_CELLS)) {
+    if (same_bytes(reference.rf0Cell(opened.want, slot_x, slot_y), opened.V.rf0_r, field_rf0(opened.V, slot_x,
+      slot_y) * CELL_TILES) >= 0) return 'rf0Cell (' + slot_x + ',' + slot_y + ')';
+    if (same_bytes(reference.rfCell(opened.want, slot_x, slot_y), opened.V.rf_r, field_rf(opened.V, slot_x,
+      slot_y) * CELL_TILES) >= 0) return 'rfCell (' + slot_x + ',' + slot_y + ')';
     stats.rf += 2;
   }
   for (let k = 0; k < FIELD_TILES; k++) {
     const gx = dice_stream_below(st, WTW + 20) - 10;
     const gy = dice_stream_below(st, WTH + 20) - 10;
-    if (R.rfAt(o.want, gx, gy) !== field_at(o.V, gx, gy)) return 'rfAt (' + gx + ',' + gy + ')';
+    if (reference.rfAt(opened.want, gx, gy) !== field_at(opened.V, gx, gy)) return 'rfAt (' + gx + ',' + gy + ')';
     stats.rfAt++;
     if (k % 20) continue;
-    const b = R.blockOf0(o.seed, gx);
-    field_block(o.V, gx);
-    if (b[0] !== o.V.blk[0] || b[1] !== o.V.blk[1] || b[2] !== o.V.blk[2]) return 'blockOf0 ' + gx;
-    if (R.jogX(o.seed, gy) !== field_jog(o.V, gy)) return 'jogX ' + gy;
+    const block = reference.blockOf0(opened.seed, gx);
+    field_block(opened.V, gx);
+    if (block[0] !== opened.V.blk[0] || block[1] !== opened.V.blk[1] || block[2] !== opened.V.blk[2]) return 'blockOf0 ' + gx;
+    if (reference.jogX(opened.seed, gy) !== field_jog(opened.V, gy)) return 'jogX ' + gy;
   }
   return null;
 }
 
 // siteOf for every stair, in the reference's Map order.
-function sites_stage(R, o, stats) {
-  const list = [...o.want.stairs.values()];
+function sites_stage(reference, opened, stats) {
+  const list = [...opened.want.stairs.values()];
   for (let i = 0; i < list.length; i++) {
-    const s = R.siteOf(o.want, list[i]);
-    site_of(o.V, i);
-    if (s.x0 !== o.V.st_x0[i] || s.lip !== o.V.st_lip[i] ||
-        !!s.ok !== !!o.V.st_ok[i]) return 'siteOf stair ' + i + ' (' + list[i].X + ',' + list[i].Y + ')';
+    const site = reference.siteOf(opened.want, list[i]);
+    site_of(opened.V, i);
+    if (site.x0 !== opened.V.st_x0[i] || site.lip !== opened.V.st_lip[i] ||
+        !!site.ok !== !!opened.V.st_ok[i]) return 'siteOf stair ' + i + ' (' + list[i].X + ',' + list[i].Y + ')';
     stats.sites++;
   }
   return null;
 }
 
-function pieces_stage(R, o, stats) {
-  for (const [X, Y] of stage_cells(o, FIELD_CELLS)) {
-    const want = R.pieceWays(o.want, X, Y);
-    const s = piece_ways(o.V, X, Y);
-    if (want.length !== o.V.pw_n[s]) return 'pieceWays (' + X + ',' + Y + ') count ' + want.length + ' ' + o.V.pw_n[s];
+function pieces_stage(reference, opened, stats) {
+  for (const [slot_x, slot_y] of stage_cells(opened, FIELD_CELLS)) {
+    const want = reference.pieceWays(opened.want, slot_x, slot_y);
+    const ways = piece_ways(opened.V, slot_x, slot_y);
+    if (want.length !== opened.V.pw_n[ways]) return 'pieceWays (' + slot_x + ',' + slot_y + ') count ' + want.length + ' '
+      + opened.V.pw_n[ways];
     for (let k = 0; k < want.length; k++) {
-      if (want[k].x0 !== o.V.pw_x0[s * PW_MAX + k] ||
-          want[k].lip !== o.V.pw_lip[s * PW_MAX + k]) return 'pieceWays (' + X + ',' + Y + ') pick ' + k;
+      if (want[k].x0 !== opened.V.pw_x0[ways * PW_MAX + k] ||
+          want[k].lip !== opened.V.pw_lip[ways * PW_MAX + k]) return 'pieceWays (' + slot_x + ',' + slot_y + ') pick ' + k;
     }
     stats.pieces++;
   }
@@ -85,14 +88,14 @@ function pieces_stage(R, o, stats) {
 }
 
 // The runs of a part and the first sites on them: bankSiteAt for both kinds.
-function sites_on_runs(R, o, runs, stats) {
+function sites_on_runs(reference, opened, runs, stats) {
   for (const run of runs.slice(0, 3)) {
     const base = run.x0 + ((run.n - 2) >> 1) - 2;
     for (const ly of [run.y, run.y + 1]) {
-      for (let d = 0; d <= 12; d += 3) {
+      for (let step = 0; step <= 12; step += 3) {
         for (const loose of [false, true]) {
-          if (R.bankSiteAt(o.want, base + d, ly, loose) !== bank_site_at(o.V, base + d, ly,
-              loose)) return 'bankSiteAt (' + (base + d) + ',' + ly + ') loose ' + loose;
+          if (reference.bankSiteAt(opened.want, base + step, ly, loose) !== bank_site_at(opened.V, base + step, ly,
+              loose)) return 'bankSiteAt (' + (base + step) + ',' + ly + ') loose ' + loose;
           stats.siteAt++;
         }
       }
@@ -102,55 +105,59 @@ function sites_on_runs(R, o, runs, stats) {
 }
 
 // partAt from raised lattice tiles, its runs and the sites on them.
-function parts_stage(R, o, st, stats) {
+function parts_stage(reference, opened, st, stats) {
   let found = 0;
   for (let k = 0; k < 4000 && found < PARTS; k++) {
     const gx = 4 * dice_stream_below(st, WTW / 4);
     const gy = 4 * dice_stream_below(st, WTH / 4);
-    if (!R.rfAt(o.want, gx, gy)) continue;
-    const p = R.partAt(o.want, gx, gy);
-    const id = bank_part_at(o.V, gx, gy);
-    if (p.n !== o.V.p_n[id] || !!p.big !== !!o.V.p_big[id] || p.x0 !== o.V.p_x0[id] || p.y0 !== o.V.p_y0[id] ||
-        p.x1 !== o.V.p_x1[id] || p.y1 !== o.V.p_y1[id]) {
+    if (!reference.rfAt(opened.want, gx, gy)) continue;
+    const part = reference.partAt(opened.want, gx, gy);
+    const id = bank_part_at(opened.V, gx, gy);
+    if (part.n !== opened.V.p_n[id] || !!part.big !== !!opened.V.p_big[id] || part.x0 !== opened.V.p_x0[id]
+      || part.y0 !== opened.V.p_y0[id] ||
+        part.x1 !== opened.V.p_x1[id] || part.y1 !== opened.V.p_y1[id]) {
       return 'partAt (' + gx + ',' + gy + ')';
     }
     stats.parts++;
     found++;
-    if (p.big || p.n < BANK_PART) continue;
-    const runs = R.partRuns(o.want, p);
-    const n = bank_runs(o.V, id);
-    if (runs.length !== n) return 'partRuns (' + gx + ',' + gy + ') count ' + runs.length + ' ' + n;
-    for (let i = 0; i < n; i++) {
-      const r = o.V.run_idx[i];
-      if (runs[i].x0 !== o.V.run_x0[r] || runs[i].n !== o.V.run_n[r] ||
-          runs[i].y !== o.V.run_y[r]) return 'partRuns (' + gx + ',' + gy + ') run ' + i;
+    if (part.big || part.n < BANK_PART) continue;
+    const runs = reference.partRuns(opened.want, part);
+    const count = bank_runs(opened.V, id);
+    if (runs.length !== count) return 'partRuns (' + gx + ',' + gy + ') count ' + runs.length + ' ' + count;
+    for (let i = 0; i < count; i++) {
+      const run = opened.V.run_idx[i];
+      if (runs[i].x0 !== opened.V.run_x0[run] || runs[i].n !== opened.V.run_n[run] ||
+          runs[i].y !== opened.V.run_y[run]) return 'partRuns (' + gx + ',' + gy + ') run ' + i;
     }
-    const bad = sites_on_runs(R, o, runs, stats);
+    const bad = sites_on_runs(reference, opened, runs, stats);
     if (bad) return bad;
   }
   return null;
 }
 
 // The no-bank land of cells: its raised flags, its sites and its closed parts.
-function nobank_stage(R, o, stats) {
-  const cells = stage_cells(o, 12).filter(([X, Y]) => X > 1 && Y > 1 && X < RW - 2 && Y < RH - 2).slice(0, 8);
-  for (const [X, Y] of cells) {
-    const nb = R.landNB(o.want, X, Y);
-    const s = nb_land(o.V, X, Y);
-    if (same_bytes(nb.r, o.V.nbl_r, s * CELL_TILES) >= 0) return 'landNB (' + X + ',' + Y + ') raised';
-    if (nb.sites.length !== o.V.nbl_sites.n[s]) return 'landNB (' + X + ',' + Y + ') sites count';
+function nobank_stage(reference, opened, stats) {
+  const cells = stage_cells(opened, 12).filter(([slot_x, slot_y]) => slot_x > 1 && slot_y > 1 && slot_x < RW - 2
+    && slot_y < RH - 2).slice(0, 8);
+  for (const [slot_x, slot_y] of cells) {
+    const nb = reference.landNB(opened.want, slot_x, slot_y);
+    const land = nb_land(opened.V, slot_x, slot_y);
+    if (same_bytes(nb.r, opened.V.nbl_r, land * CELL_TILES) >= 0) return 'landNB (' + slot_x + ',' + slot_y + ') raised';
+    if (nb.sites.length !== opened.V.nbl_sites.n[land]) return 'landNB (' + slot_x + ',' + slot_y + ') sites count';
     for (let k = 0; k < nb.sites.length; k++) {
-      if (nb.sites[k].x !== o.V.nbl_sites.x[s * SITES_MAX + k] ||
-          nb.sites[k].y !== o.V.nbl_sites.y[s * SITES_MAX + k]) return 'landNB (' + X + ',' + Y + ') site ' + k;
+      if (nb.sites[k].x !== opened.V.nbl_sites.x[land * SITES_MAX + k] ||
+          nb.sites[k].y !== opened.V.nbl_sites.y[land * SITES_MAX + k]) return 'landNB (' + slot_x + ',' + slot_y + ') site ' + k;
     }
-    const pk = R.noBankPockets(o.want, X, Y);
-    const q = nb_pockets(o.V, X, Y);
-    if (pk.length !== o.V.pkr_list.n[q]) return 'noBankPockets (' + X + ',' + Y + ') count';
+    const pk = reference.noBankPockets(opened.want, slot_x, slot_y);
+    const pockets = nb_pockets(opened.V, slot_x, slot_y);
+    if (pk.length !== opened.V.pkr_list.n[pockets]) return 'noBankPockets (' + slot_x + ',' + slot_y + ') count';
     for (let k = 0; k < pk.length; k++) {
-      const a = q * PK_MAX + k;
-      const P = o.V.pkr_list;
-      if (pk[k].n !== P.size[a] || pk[k].raised !== !!P.raised[a] || pk[k].x0 !== P.x0[a] || pk[k].y0 !== P.y0[a] ||
-          pk[k].x1 !== P.x1[a] || pk[k].y1 !== P.y1[a]) return 'noBankPockets (' + X + ',' + Y + ') part ' + k;
+      const pocket_index = pockets * PK_MAX + k;
+      const pocket_list = opened.V.pkr_list;
+      if (pk[k].n !== pocket_list.size[pocket_index] || pk[k].raised !== !!pocket_list.raised[pocket_index]
+        || pk[k].x0 !== pocket_list.x0[pocket_index] || pk[k].y0 !== pocket_list.y0[pocket_index] ||
+          pk[k].x1 !== pocket_list.x1[pocket_index] || pk[k].y1 !== pocket_list.y1[pocket_index]) return 'noBankPockets (' + slot_x + ','
+            + slot_y + ') part ' + k;
     }
     stats.nobank++;
   }
@@ -164,17 +171,17 @@ export async function stages_check(ref, seeds) {
   const stats = { rf: 0, rfAt: 0, sites: 0, pieces: 0, parts: 0, siteAt: 0, nobank: 0, pipe: 0, pipeSkip: 0, filled: 0, necks: 0,
       pstairs: 0, islets: 0, deferred: 0, stress: 0 };
   const check = (seed) => {
-    const o = open_seed(ref, seed, 0);
+    const opened = open_seed(ref, seed, 0);
     const st = dice_stream_new(seed * 3 + 1);
-    const bad = stage_pipeline(ref, o, stage_cells(o, 16), stats) || field_stage(ref.levels, o, st, stats) ||
-        sites_stage(ref.levels, o, stats) || pieces_stage(ref.levels, o, stats)
-      || parts_stage(ref.levels, o, st, stats) || nobank_stage(ref.levels, o, stats);
+    const bad = stage_pipeline(ref, opened, stage_cells(opened, 16), stats) || field_stage(ref.levels, opened, st, stats) ||
+        sites_stage(ref.levels, opened, stats) || pieces_stage(ref.levels, opened, stats)
+      || parts_stage(ref.levels, opened, st, stats) || nobank_stage(ref.levels, opened, stats);
     return bad ? { key: bad, index: -1 } : null;
   };
   const code = await run_module('levels-2 stages', seeds, check);
-  const s = stats;
-  console.log(`levels-2 stages compared: rf0Cell and rfCell ${s.rf}, rfAt ${s.rfAt}, siteOf ${s.sites}, pieceWays ${s.pieces}, partAt ${s.parts}, `
-    + `bankSiteAt ${s.siteAt}, landNB and noBankPockets ${s.nobank}, landPipeline ${s.pipe} calls (${s.pipeSkip} with no banks; filled ${s.filled}, `
-    + `necks ${s.necks}, pocket stairs ${s.pstairs}, islets ${s.islets}, deferred ${s.deferred}; ${s.stress} more on flipped copies)`);
+  const totals = stats;
+  console.log(`levels-2 stages compared: rf0Cell and rfCell ${totals.rf}, rfAt ${totals.rfAt}, siteOf ${totals.sites}, pieceWays ${totals.pieces}, partAt ${totals.parts}, `
+    + `bankSiteAt ${totals.siteAt}, landNB and noBankPockets ${totals.nobank}, landPipeline ${totals.pipe} calls (${totals.pipeSkip} with no banks; filled ${totals.filled}, `
+    + `necks ${totals.necks}, pocket stairs ${totals.pstairs}, islets ${totals.islets}, deferred ${totals.deferred}; ${totals.stress} more on flipped copies)`);
   return code;
 }

@@ -20,32 +20,32 @@ function top_diff(label, win, want) {
 }
 
 // The reference's window of the cell with the arguments of its tops: { res, args }.
-export function ref_window(place, seed, X, Y) {
+export function ref_window(place, seed, slot_x, slot_y) {
   let args = null;
   globalThis.LAND_TAP = (kind, label, payload) => {
     if (kind === 'mark' && label === 'topsOf') args = copy_payload(payload);
   };
-  const res = place.windowGaps(seed, X, Y);
+  const res = place.windowGaps(seed, slot_x, slot_y);
   globalThis.LAND_TAP = null;
   return { res, args };
 }
 
 // null, or the first difference of the tops of one cell, alone and in the chain.
-export function check_tops(E, ref, X, Y) {
+export function check_tops(env, ref, slot_x, slot_y) {
   const { res, args } = ref;
-  land_win_origin(E.win, X, Y);
-  E.win.t.set(args.t);
-  E.win.recipe.set(args.recipe);
-  E.win.pathtop.set(args.pathTop);
+  land_win_origin(env.win, slot_x, slot_y);
+  env.win.t.set(args.t);
+  env.win.recipe.set(args.recipe);
+  env.win.pathtop.set(args.pathTop);
   const t0 = performance.now();
-  land_tops(E.win);
-  E.ms.tops += performance.now() - t0;
+  land_tops(env.win);
+  env.ms.tops += performance.now() - t0;
   for (let i = 0; i < res.top.length; i++) {
-    E.topsOn += res.top[i] === 0 ? 0 : 1;
-    E.pathOn += res.top[i] === TV_PATHTOP ? 1 : 0;
+    env.topsOn += res.top[i] === 0 ? 0 : 1;
+    env.pathOn += res.top[i] === TV_PATHTOP ? 1 : 0;
   }
-  const alone = top_diff(`cell ${X},${Y}: tops alone`, E.win, res.top);
+  const alone = top_diff(`cell ${slot_x},${slot_y}: tops alone`, env.win, res.top);
   if (alone) return alone;
-  land_window(E.C, X, Y, E.win);
-  return top_diff(`cell ${X},${Y}: chain`, E.win, res.top);
+  land_window(env.C, slot_x, slot_y, env.win);
+  return top_diff(`cell ${slot_x},${slot_y}: chain`, env.win, res.top);
 }

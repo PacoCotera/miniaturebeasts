@@ -18,112 +18,114 @@ function stream_number(fid) {
   return Number(String(fid).replace(/\D/g, ''));
 }
 
-function list_copy(a) {
-  return a.map((o) => ({ ...o, held: o.held === undefined ? 0 : Number(o.held) }));
+function list_copy(list) {
+  return list.map((row) => ({ ...row, held: row.held === undefined ? 0 : Number(row.held) }));
 }
 
 // One tap payload cloned: the arrays by copy, the lists as plain records.
 export function copy_payload(payload) {
-  const a = {};
-  for (const [k, v] of Object.entries(payload)) {
-    if (k === 'wayups' || k === 'fallsSlots') a[k] = list_copy(v);
-    else if (k === 'streamRuns') a[k] = v.map((r) => ({ c: r.p.c, fid: stream_number(r.p.fid), tiles: Int32Array.from(r.tiles) }));
-    else a[k] = v.slice();
+  const copy = {};
+  for (const [k, value] of Object.entries(payload)) {
+    if (k === 'wayups' || k === 'fallsSlots') copy[k] = list_copy(value);
+    else if (k === 'streamRuns') copy[k] = value.map((run) => ({ c: run.p.c, fid: stream_number(run.p.fid), tiles
+      : Int32Array.from(run.tiles) }));
+    else copy[k] = value.slice();
   }
-  return a;
+  return copy;
 }
 
-function list_lay(L, src) {
-  L.n = src.length;
-  src.forEach((o, i) => {
-    for (const k of Object.keys(L)) if (k !== 'n' && o[k] !== undefined) L[k][i] = Number(o[k]);
+function list_lay(list, src) {
+  list.n = src.length;
+  src.forEach((row, i) => {
+    for (const k of Object.keys(list)) if (k !== 'n' && row[k] !== undefined) list[k][i] = Number(row[k]);
   });
 }
 
-function runs_lay(win, C, src) {
-  const R = win.runs;
-  R.n = src.length;
-  R.ntiles = 0;
-  src.forEach((r, k) => {
-    R.p[k] = -1;
-    for (let p = 0; p < C.sp_n; p++) if (C.sp_c[p] === r.c && C.sp_fid[p] === r.fid && R.p[k] < 0) R.p[k] = p;
-    R.start[k] = R.ntiles;
-    R.len[k] = r.tiles.length;
-    R.tiles.set(r.tiles, R.ntiles);
-    R.ntiles += r.tiles.length;
+function runs_lay(win, ctx, src) {
+  const runs = win.runs;
+  runs.n = src.length;
+  runs.ntiles = 0;
+  src.forEach((run, k) => {
+    runs.p[k] = -1;
+    for (let piece = 0; piece < ctx.sp_n; piece++) if (ctx.sp_c[piece] === run.c && ctx.sp_fid[piece] === run.fid
+      && runs.p[k] < 0) runs.p[k] = piece;
+    runs.start[k] = runs.ntiles;
+    runs.len[k] = run.tiles.length;
+    runs.tiles.set(run.tiles, runs.ntiles);
+    runs.ntiles += run.tiles.length;
   });
 }
 
 // Lays the payload of one mark into the window record.
-function lay_one(win, C, a) {
-  for (const [k, v] of Object.entries(a)) {
-    if (FIELDS[k]) win[FIELDS[k]].set(v);
-    else if (MASKS[k]) win[MASKS[k]].set(v);
-    else if (GATED[k]) win.K[GATED[k]].set(v);
-    else if (k === 'wayups') list_lay(win.wayups, v);
-    else if (k === 'fallsSlots') list_lay(win.falls, v);
-    else if (k === 'streamRuns') runs_lay(win, C, v);
+function lay_one(win, ctx, payload) {
+  for (const [k, value] of Object.entries(payload)) {
+    if (FIELDS[k]) win[FIELDS[k]].set(value);
+    else if (MASKS[k]) win[MASKS[k]].set(value);
+    else if (GATED[k]) win.K[GATED[k]].set(value);
+    else if (k === 'wayups') list_lay(win.wayups, value);
+    else if (k === 'fallsSlots') list_lay(win.falls, value);
+    else if (k === 'streamRuns') runs_lay(win, ctx, value);
   }
 }
 
 // Lays every mark up to and including index `upto` in order, so each array is as the reference last had it.
-export function lay_marks(win, C, marks, upto) {
-  for (let m = 0; m <= upto; m++) lay_one(win, C, marks[m].a);
+export function lay_marks(win, ctx, marks, upto) {
+  for (let mark = 0; mark <= upto; mark++) lay_one(win, ctx, marks[mark].a);
 }
 
-function typed_diff(label, key, a, b, W, gx0, gy0) {
-  for (let i = 0; i < a.length; i++) {
-    if (Object.is(a[i], b[i])) continue;
-    const at = `tile ${gx0 + (i % W)},${gy0 + ((i / W) | 0)}`;
-    return fail(`${label}.${key} at ${at}: reference ${b[i]}, port ${a[i]}`, i);
+function typed_diff(label, key, want, got, width, gx0, gy0) {
+  for (let i = 0; i < want.length; i++) {
+    if (Object.is(want[i], got[i])) continue;
+    const at = `tile ${gx0 + (i % width)},${gy0 + ((i / width) | 0)}`;
+    return fail(`${label}.${key} at ${at}: reference ${got[i]}, port ${want[i]}`, i);
   }
   return null;
 }
 
-function list_diff(label, key, L, want, fields) {
-  if (L.n !== want.length) return fail(`${label}.${key} count: reference ${want.length}, port ${L.n}`, -1);
-  for (let i = 0; i < L.n; i++) {
-    for (const f of fields) {
-      if (L[f][i] !== Number(want[i][f])) return fail(`${label}.${key}[${i}].${f}: reference ${want[i][f]}, port ${L[f][i]}`, i);
+function list_diff(label, key, list, want, fields) {
+  if (list.n !== want.length) return fail(`${label}.${key} count: reference ${want.length}, port ${list.n}`, -1);
+  for (let i = 0; i < list.n; i++) {
+    for (const field of fields) {
+      if (list[field][i] !== Number(want[i][field])) return fail(`${label}.${key}[${i}].${field}: reference ${want[i][field]}, port ${list[field][i]}`, i);
     }
   }
   return null;
 }
 
-function runs_diff(label, win, C, want) {
-  const R = win.runs;
-  if (R.n !== want.length) return fail(`${label}.runs count: reference ${want.length}, port ${R.n}`, -1);
-  for (let k = 0; k < R.n; k++) {
-    const p = R.p[k];
-    if (p < 0 || C.sp_c[p] !== want[k].c || C.sp_fid[p] !== want[k].fid) return fail(`${label}.runs[${k}] piece`, k);
-    if (R.len[k] !== want[k].tiles.length) {
-      return fail(`${label}.runs[${k}] length: reference ${want[k].tiles.length}, port ${R.len[k]}`, k);
+function runs_diff(label, win, ctx, want) {
+  const runs = win.runs;
+  if (runs.n !== want.length) return fail(`${label}.runs count: reference ${want.length}, port ${runs.n}`, -1);
+  for (let k = 0; k < runs.n; k++) {
+    const piece = runs.p[k];
+    if (piece < 0 || ctx.sp_c[piece] !== want[k].c || ctx.sp_fid[piece] !== want[k].fid) return fail(`${label}.runs[${k}] piece`, k);
+    if (runs.len[k] !== want[k].tiles.length) {
+      return fail(`${label}.runs[${k}] length: reference ${want[k].tiles.length}, port ${runs.len[k]}`, k);
     }
-    for (let i = 0; i < R.len[k]; i++) {
-      if (R.tiles[R.start[k] + i] !== want[k].tiles[i]) return fail(`${label}.runs[${k}].tiles[${i}]`, k);
+    for (let i = 0; i < runs.len[k]; i++) {
+      if (runs.tiles[runs.start[k] + i] !== want[k].tiles[i]) return fail(`${label}.runs[${k}].tiles[${i}]`, k);
     }
   }
   return null;
 }
 
 // The window record against the payload of a mark: every key the payload names; null when equal, else { key, index } with the first tile.
-export function diff_marks(win, C, label, a) {
-  for (const [k, v] of Object.entries(a)) {
-    let d = null;
-    if (FIELDS[k]) d = typed_diff(label, k, win[FIELDS[k]], v, win.W, win.gx0, win.gy0);
-    else if (MASKS[k]) d = typed_diff(label, k, win[MASKS[k]], v, win.W, win.gx0, win.gy0);
-    else if (GATED[k]) d = typed_diff(label, k, win.K[GATED[k]], v, win.W, win.gx0, win.gy0);
-    else if (k === 'wayups') d = list_diff(label, k, win.wayups, v, ['x', 'y', 'w', 'h']);
-    else if (k === 'fallsSlots') d = list_diff(label, k, win.falls, v, ['x', 'y', 'w', 'h', 'held', 'run']);
-    else if (k === 'streamRuns') d = runs_diff(label, win, C, v);
-    if (d) return d;
+export function diff_marks(win, ctx, label, payload) {
+  for (const [k, value] of Object.entries(payload)) {
+    let difference = null;
+    if (FIELDS[k]) difference = typed_diff(label, k, win[FIELDS[k]], value, win.W, win.gx0, win.gy0);
+    else if (MASKS[k]) difference = typed_diff(label, k, win[MASKS[k]], value, win.W, win.gx0, win.gy0);
+    else if (GATED[k]) difference = typed_diff(label, k, win.K[GATED[k]], value, win.W, win.gx0, win.gy0);
+    else if (k === 'wayups') difference = list_diff(label, k, win.wayups, value, ['x', 'y', 'w', 'h']);
+    else if (k === 'fallsSlots') difference = list_diff(label, k, win.falls, value, ['x', 'y', 'w', 'h', 'held', 'run']);
+    else if (k === 'streamRuns') difference = runs_diff(label, win, ctx, value);
+    if (difference) return difference;
   }
   return null;
 }
 
 // The final answer of windowGaps (t, gaps, wayups, falls, banks) against the record.
-export function diff_result(win, C, res) {
-  const a = { t: res.t, gaps: res.gaps, wayups: res.wayups, fallsSlots: res.falls };
-  const d = diff_marks(win, C, 'result', a);
-  return d || list_diff('result', 'banks', win.banks, res.banks, ['x', 'y', 'w', 'h']);
+export function diff_result(win, ctx, res) {
+  const payload = { t: res.t, gaps: res.gaps, wayups: res.wayups, fallsSlots: res.falls };
+  const difference = diff_marks(win, ctx, 'result', payload);
+  return difference || list_diff('result', 'banks', win.banks, res.banks, ['x', 'y', 'w', 'h']);
 }

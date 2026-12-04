@@ -12,7 +12,7 @@ const SLOT_W = MW * CW;
 const SLOT_H = MH * CH;
 
 // The i-th sample tile: by i mod 4, near a slot edge (two in four), near the border, or beside wide water.
-function sample_tile(S, pick, i) {
+function sample_tile(ref_ctx, pick, i) {
   const kind = i % 4;
   if (kind < 2) {
     const gx = Math.max(0, Math.min(WTW - 1, pick(ATLAS + 1) * SLOT_W + pick(15) - 7));
@@ -23,36 +23,37 @@ function sample_tile(S, pick, i) {
     const along = pick(2) ? [pick(WTW), pick(40)] : [pick(40), pick(WTH)];
     return pick(2) ? along : [WTW - 1 - along[0], WTH - 1 - along[1]];
   }
-  let c = pick(NR);
-  for (let n = 0; n < 200 && !S.nearC[c]; n++) c = pick(NR);
-  return [(c % RW) * CW + pick(CW), ((c / RW) | 0) * CH + pick(CH)];
+  let cell = pick(NR);
+  for (let tries = 0; tries < 200 && !ref_ctx.nearC[cell]; tries++) cell = pick(NR);
+  return [(cell % RW) * CW + pick(CW), ((cell / RW) | 0) * CH + pick(CH)];
 }
 
-function check_recipe(ref, S, C, gx, gy, out) {
-  const slotAt = (a, b) => S.re.slotBiome[Math.max(0, Math.min(ATLAS - 1, b)) * ATLAS + Math.max(0, Math.min(ATLAS - 1, a))];
+function check_recipe(ref, ref_ctx, ctx, gx, gy, out) {
+  const slotAt = (column, row) => ref_ctx.re.slotBiome[Math.max(0, Math.min(ATLAS - 1, row)) * ATLAS + Math.max(0, Math.min(ATLAS - 1,
+    column))];
   const want = ref.ground.recipeAt(slotAt, ATLAS, SLOT_W, SLOT_H, gx, gy);
-  land_recipe_at(C.W.realm.slot_biome, ATLAS, SLOT_W, SLOT_H, gx, gy, out);
+  land_recipe_at(ctx.W.realm.slot_biome, ATLAS, SLOT_W, SLOT_H, gx, gy, out);
   for (let k = 0; k < GROUND_KEYS; k++) if (!Object.is(want[KEYS[k]], out[k])) return fail('recipeAt.' + KEYS[k], gx * WTH + gy);
   return null;
 }
 
-function check_shore(ref, S, C, gx, gy, out) {
-  const want = ref.shore.shoreValue(S.seed, S.shoreCells, gx, gy);
-  const code = land_shore_value(C, gx, gy, out);
+function check_shore(ref, ref_ctx, ctx, gx, gy, out) {
+  const want = ref.shore.shoreValue(ref_ctx.seed, ref_ctx.shoreCells, gx, gy);
+  const code = land_shore_value(ctx, gx, gy, out);
   const ok = want === null ? code === SHORE_NONE : want === Infinity ? code === SHORE_DEEP && out[0] === Infinity : code !== SHORE_NONE && code !== SHORE_DEEP && Object.is(want, out[0]);
   if (!ok) return fail('shoreValue', gx * WTH + gy);
-  return ref.shore.sandWidth(S.seed, gx, gy) === land_sand_width(C, gx, gy) ? null : fail('sandWidth', gx * WTH + gy);
+  return ref.shore.sandWidth(ref_ctx.seed, gx, gy) === land_sand_width(ctx, gx, gy) ? null : fail('sandWidth', gx * WTH + gy);
 }
 
-export function check_ground(ref, S, C, seed) {
-  if (C.W.realm.slot_biome.length !== ATLAS * ATLAS) return fail('slot_biome');
+export function check_ground(ref, ref_ctx, ctx, seed) {
+  if (ctx.W.realm.slot_biome.length !== ATLAS * ATLAS) return fail('slot_biome');
   const pick = sampler(seed * 31 + 9);
   const out = new Float64Array(GROUND_KEYS);
   const so = new Float64Array(1);
   for (let i = 0; i < TILES; i++) {
-    const [gx, gy] = sample_tile(S, pick, i);
-    const d = check_recipe(ref, S, C, gx, gy, out) || check_shore(ref, S, C, gx, gy, so);
-    if (d) return d;
+    const [gx, gy] = sample_tile(ref_ctx, pick, i);
+    const difference = check_recipe(ref, ref_ctx, ctx, gx, gy, out) || check_shore(ref, ref_ctx, ctx, gx, gy, so);
+    if (difference) return difference;
   }
   return null;
 }

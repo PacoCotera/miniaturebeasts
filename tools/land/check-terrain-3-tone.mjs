@@ -16,32 +16,32 @@ export function tone_rule_set(ref, tone, enabled) {
 }
 
 // null, or the first difference of the tone of the area of the cell (X, Y), the rule on.
-export function check_tone(E, ref, seed, X, Y) {
-  const c = land_cell(E.C, X, Y);
-  const Tn = E.tone;
-  Tn.x0 = c.x0;
-  Tn.y0 = c.y0;
-  Tn.w = c.w;
-  Tn.h = c.h;
-  const want = ref.place.toneField(seed, c.x0, c.y0, c.w, c.h);
+export function check_tone(env, ref, seed, slot_x, slot_y) {
+  const cell = land_cell(env.C, slot_x, slot_y);
+  const Tn = env.tone;
+  Tn.x0 = cell.x0;
+  Tn.y0 = cell.y0;
+  Tn.w = cell.w;
+  Tn.h = cell.h;
+  const want = ref.place.toneField(seed, cell.x0, cell.y0, cell.w, cell.h);
   const t0 = performance.now();
-  land_tone(E.C, Tn);
-  E.ms.tone += performance.now() - t0;
-  E.toneOn += want.reduce((a, v) => a + v, 0);
-  return diff_typed(Tn.out.subarray(0, c.w * c.h), want, `cell ${X},${Y}: tone`);
+  land_tone(env.C, Tn);
+  env.ms.tone += performance.now() - t0;
+  env.toneOn += want.reduce((sum, value) => sum + value, 0);
+  return diff_typed(Tn.out.subarray(0, cell.w * cell.h), want, `cell ${slot_x},${slot_y}: tone`);
 }
 
 // With the rule off both answer zeros.
-export function check_tone_off(E, ref, seed, X, Y) {
-  const off = tone_rule_set(ref, E.json('map-rules.json').tone, false);
-  const c = land_cell(E.C, X, Y);
-  off.x0 = c.x0;
-  off.y0 = c.y0;
-  off.w = c.w;
-  off.h = c.h;
-  const want = ref.place.toneField(seed, c.x0, c.y0, c.w, c.h);
-  land_tone(E.C, off);
-  tone_rule_set(ref, E.json('map-rules.json').tone, true);
-  if (want.some((v) => v !== 0)) return fail('the reference lays tone with the rule off', -1);
-  return diff_typed(off.out.subarray(0, c.w * c.h), want, 'tone with the rule off');
+export function check_tone_off(env, ref, seed, slot_x, slot_y) {
+  const off = tone_rule_set(ref, env.json('map-rules.json').tone, false);
+  const cell = land_cell(env.C, slot_x, slot_y);
+  off.x0 = cell.x0;
+  off.y0 = cell.y0;
+  off.w = cell.w;
+  off.h = cell.h;
+  const want = ref.place.toneField(seed, cell.x0, cell.y0, cell.w, cell.h);
+  land_tone(env.C, off);
+  tone_rule_set(ref, env.json('map-rules.json').tone, true);
+  if (want.some((value) => value !== 0)) return fail('the reference lays tone with the rule off', -1);
+  return diff_typed(off.out.subarray(0, cell.w * cell.h), want, 'tone with the rule off');
 }

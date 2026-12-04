@@ -21,52 +21,52 @@ import { land_win_lips, land_win_wander } from '../../src/land/window-finish.mjs
 
 // [name, from, to, run(C, win, X, Y)]
 export const STEPS = [
-  ['fields', 'start', 'fields', (C, win, X, Y) => land_win_fields(C, win, X, Y)],
-  ['ground', 'fields', 'ground', (C, win) => land_win_ground(C, win)],
-  ['bays', 'ground', 'pools+bays', (C, win) => land_win_bays(win)],
-  ['shore', 'pools+bays', 'shore', (C, win) => land_win_shore(C, win)],
-  ['wide-water shore', 'shore', 'wide-water shore', (C, win) => land_win_wide(C, win)],
-  ['smooth', 'wide-water shore', 'majority+minFeature', (C, win) => land_win_smooth(win)],
-  ['coast', 'majority+minFeature', 'coast', (C, win) => land_win_coast(C, win)],
-  ['raised', 'coast', 'raised', (C, win, X, Y) => land_win_raised(C, win, X, Y)],
-  ['cliff', 'raised', 'cliff minFeature', (C, win) => land_win_cliff(win)],
-  ['streams', 'cliff minFeature', 'streams', (C, win, X, Y) => {
-    land_win_wayups(C, win, X, Y);
-    land_win_streams(C, win, X, Y);
+  ['fields', 'start', 'fields', (ctx, win, slot_x, slot_y) => land_win_fields(ctx, win, slot_x, slot_y)],
+  ['ground', 'fields', 'ground', (ctx, win) => land_win_ground(ctx, win)],
+  ['bays', 'ground', 'pools+bays', (ctx, win) => land_win_bays(win)],
+  ['shore', 'pools+bays', 'shore', (ctx, win) => land_win_shore(ctx, win)],
+  ['wide-water shore', 'shore', 'wide-water shore', (ctx, win) => land_win_wide(ctx, win)],
+  ['smooth', 'wide-water shore', 'majority+minFeature', (ctx, win) => land_win_smooth(win)],
+  ['coast', 'majority+minFeature', 'coast', (ctx, win) => land_win_coast(ctx, win)],
+  ['raised', 'coast', 'raised', (ctx, win, slot_x, slot_y) => land_win_raised(ctx, win, slot_x, slot_y)],
+  ['cliff', 'raised', 'cliff minFeature', (ctx, win) => land_win_cliff(win)],
+  ['streams', 'cliff minFeature', 'streams', (ctx, win, slot_x, slot_y) => {
+    land_win_wayups(ctx, win, slot_x, slot_y);
+    land_win_streams(ctx, win, slot_x, slot_y);
   }],
-  ['trails', 'streams', 'trails+gates', (C, win, X, Y) => land_win_trails(C, win, X, Y)],
-  ['settle', 'trails+gates', 'settle', (C, win, X, Y) => {
-    land_win_settle_prep(C, win, X, Y);
+  ['trails', 'streams', 'trails+gates', (ctx, win, slot_x, slot_y) => land_win_trails(ctx, win, slot_x, slot_y)],
+  ['settle', 'trails+gates', 'settle', (ctx, win, slot_x, slot_y) => {
+    land_win_settle_prep(ctx, win, slot_x, slot_y);
     land_win_settle(win, false);
   }],
-  ['fade', 'settle', 'fade', (C, win, X, Y) => {
-    land_win_settle_prep(C, win, X, Y);
+  ['fade', 'settle', 'fade', (ctx, win, slot_x, slot_y) => {
+    land_win_settle_prep(ctx, win, slot_x, slot_y);
     land_win_off_lane(win);
     land_win_fade(win, false);
   }],
-  ['gates', 'fade', 'gates', (C, win, X, Y) => {
-    land_win_settle_prep(C, win, X, Y);
-    land_win_gates(C, win, X, Y);
+  ['gates', 'fade', 'gates', (ctx, win, slot_x, slot_y) => {
+    land_win_settle_prep(ctx, win, slot_x, slot_y);
+    land_win_gates(ctx, win, slot_x, slot_y);
   }],
-  ['gap rounds', 'gates', 'gap rounds', (C, win, X, Y) => {
-    land_win_settle_prep(C, win, X, Y);
-    land_win_gap_rounds(C, win);
+  ['gap rounds', 'gates', 'gap rounds', (ctx, win, slot_x, slot_y) => {
+    land_win_settle_prep(ctx, win, slot_x, slot_y);
+    land_win_gap_rounds(ctx, win);
   }],
-  ['spurs', 'gap rounds', 'spurs', (C, win, X, Y) => {
-    land_win_settle_prep(C, win, X, Y);
-    land_win_spurs(C, win, X, Y);
+  ['spurs', 'gap rounds', 'spurs', (ctx, win, slot_x, slot_y) => {
+    land_win_settle_prep(ctx, win, slot_x, slot_y);
+    land_win_spurs(ctx, win, slot_x, slot_y);
   }],
-  ['fords+tidy', 'spurs', 'gaps+spurs', (C, win) => {
-    land_win_run_fords(C, win);
-    land_win_split_fords(C, win);
+  ['fords+tidy', 'spurs', 'gaps+spurs', (ctx, win) => {
+    land_win_run_fords(ctx, win);
+    land_win_split_fords(ctx, win);
     land_win_tidy(win);
   }],
-  ['lips+wander', 'gaps+spurs', 'tops', (C, win) => {
+  ['lips+wander', 'gaps+spurs', 'tops', (ctx, win) => {
     land_win_lips(win);
-    land_win_wander(C, win);
+    land_win_wander(ctx, win);
   }],
 ];
 
-export function origin_run(win, X, Y) {
-  land_win_origin(win, X, Y);
+export function origin_run(win, slot_x, slot_y) {
+  land_win_origin(win, slot_x, slot_y);
 }

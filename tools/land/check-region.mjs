@@ -47,7 +47,7 @@ async function open_ref() {
 
 // ---- the taps ----
 
-const same_bytes = (a, b) => Buffer.compare(Buffer.from(a.buffer, a.byteOffset, a.byteLength), Buffer.from(b.buffer, b.byteOffset, b.byteLength)) === 0;
+const same_bytes = (left, right) => Buffer.compare(Buffer.from(left.buffer, left.byteOffset, left.byteLength), Buffer.from(right.buffer, right.byteOffset, right.byteLength)) === 0;
 
 // The realm a regionAt call reads, as a clone; the last clone is kept when nothing changed.
 function realm_snap(realm, last) {
@@ -62,47 +62,47 @@ function tap_realm(gen, seed) {
   const calls = [];
   let last = null;
   let at = null;
-  globalThis.LAND_TAP = (name, a, b, c, d) => {
+  globalThis.LAND_TAP = (name, tapped, slot_x, slot_y, point) => {
     if (name === 'regionAt') {
-      last = realm_snap(a, last);
-      calls.push({ snap: last, ax: b, ay: c, pt: d });
+      last = realm_snap(tapped, last);
+      calls.push({ snap: last, ax: slot_x, ay: slot_y, pt: point });
     } else if (name === 'attachStairs') {
-      const re = a.realm;
-      at = { regions: structuredClone(a.regions), tries: re.tries.slice(), J: gen.region.featureInput(a), land: re.land.slice(), wkind: re.wkind.slice(), ford: re.ford.slice(), level: re.level.slice(), e0: re.e0.slice() };
+      const re = tapped.realm;
+      at = { regions: structuredClone(tapped.regions), tries: re.tries.slice(), J: gen.region.featureInput(tapped), land: re.land.slice(), wkind: re.wkind.slice(), ford: re.ford.slice(), level: re.level.slice(), e0: re.e0.slice() };
     }
   };
-  const R = gen.region.realm7(seed);
+  const realm = gen.region.realm7(seed);
   globalThis.LAND_TAP = null;
-  return { R, calls, at };
+  return { R: realm, calls, at };
 }
 
 // ---- the comparisons ----
 
 const fail = (key, index = -1) => ({ key, index });
 
-function with_prefix(d, prefix) {
-  return d ? { key: prefix + (d.key ? '.' + d.key : ''), index: d.index } : null;
+function with_prefix(difference, prefix) {
+  return difference ? { key: prefix + (difference.key ? '.' + difference.key : ''), index: difference.index } : null;
 }
 
-function check_calls(gen, calls, W) {
+function check_calls(gen, calls, world) {
   const PR = { seed: 0, tries: new Uint8Array(SLOT_COUNT), slot_biome: new Int8Array(SLOT_COUNT), land: new Uint8Array(NR), wkind: new Uint8Array(NR), ford: new Uint8Array(NR), level: new Uint8Array(NR), coast: null, coast_on: 0 };
-  const G = land_region_new();
-  const ring = W.realm.coast;
+  const region = land_region_new();
+  const ring = world.realm.coast;
   for (let i = 0; i < calls.length; i++) {
     const { snap, ax, ay, pt } = calls[i];
     const want = plain(gen.region.regionAt({ ...snap }, ax, ay, pt));
     lay_realm_for_region(PR, snap, ring);
-    const got = plain(view_region(land_region(PR, ax, ay, pt, G)));
-    const d = diff_record(want, got);
-    if (d) return with_prefix(d, `regionAt call ${i} slot ${ay * ATLAS + ax} pt ${pt}`);
+    const got = plain(view_region(land_region(PR, ax, ay, pt, region)));
+    const difference = diff_record(want, got);
+    if (difference) return with_prefix(difference, `regionAt call ${i} slot ${ay * ATLAS + ax} pt ${pt}`);
   }
   return null;
 }
 
 function check_arrays(want, got, keys, prefix) {
   for (const k of keys) {
-    const d = diff_record(plain(want[k]), plain(got[k]));
-    if (d) return with_prefix(d, prefix + '.' + k);
+    const difference = diff_record(plain(want[k]), plain(got[k]));
+    if (difference) return with_prefix(difference, prefix + '.' + k);
   }
   return null;
 }
@@ -110,101 +110,103 @@ function check_arrays(want, got, keys, prefix) {
 const REALM_KEYS = ['seed', 'tries', 'slotBiome', 'land', 'wkind', 'ford', 'level', 'cuts', 'coast', 'stairs', 'features', 'destinations', 'featureStats', 'roads'];
 
 function clean_realm(realm) {
-  const o = {};
-  for (const k of REALM_KEYS) o[k] = plain(realm[k]);
-  for (const k of Object.keys(o.roads.stats)) if (k.startsWith('t_') || k === 'msRoads' || k === 'msPieces') delete o.roads.stats[k];
-  return o;
+  const copy = {};
+  for (const k of REALM_KEYS) copy[k] = plain(realm[k]);
+  for (const k of Object.keys(copy.roads.stats)) if (k.startsWith('t_') || k === 'msRoads' || k === 'msPieces') delete copy.roads.stats[k];
+  return copy;
 }
 
-function check_regions(R, W) {
-  for (let s = 0; s < SLOT_COUNT; s++) {
-    const d = diff_record(plain(R.regions[s]), plain(view_region(W.regions[s])));
-    if (d) return with_prefix(d, `region ${s}`);
+function check_regions(ref_realm, world) {
+  for (let slot = 0; slot < SLOT_COUNT; slot++) {
+    const difference = diff_record(plain(ref_realm.regions[slot]), plain(view_region(world.regions[slot])));
+    if (difference) return with_prefix(difference, `region ${slot}`);
   }
   return null;
 }
 
-function check_realm(R, W, keys) {
-  const want = clean_realm(R.realm);
-  const got = view_realm(W);
+function check_realm(ref_realm, world, keys) {
+  const want = clean_realm(ref_realm.realm);
+  const got = view_realm(world);
   for (const k of keys) {
-    const d = diff_record(want[k], plain(got[k]));
-    if (d) return with_prefix(d, `realm.${k}`);
+    const difference = diff_record(want[k], plain(got[k]));
+    if (difference) return with_prefix(difference, `realm.${k}`);
   }
   return null;
 }
 
-function check_doubles(R, W) {
+function check_doubles(ref_realm, world) {
   for (const k of REALM_DOUBLES) {
-    const d = diff_doubles(R.realm[k], W.realm[k]);
-    if (d) return fail(`realm.${k}`, d.index);
+    const difference = diff_doubles(ref_realm.realm[k], world.realm[k]);
+    if (difference) return fail(`realm.${k}`, difference.index);
   }
   return null;
 }
 
 // Mode 2: all the way from the seed.
-function check_whole(R, W, seed) {
-  land_realm7(seed, W);
-  if (R.rounds !== W.rounds) return fail('rounds', W.rounds);
-  return check_doubles(R, W) || check_realm(R, W, REALM_KEYS) || check_regions(R, W);
+function check_whole(ref_realm, world, seed) {
+  land_realm7(seed, world);
+  if (ref_realm.rounds !== world.rounds) return fail('rounds', world.rounds);
+  return check_doubles(ref_realm, world) || check_realm(ref_realm, world, REALM_KEYS) || check_regions(ref_realm, world);
 }
 
 // Mode 1, the trails: the reference's regions as the coast left them laid in, the features, the probes and the piece pass the port's.
-function check_laid(R, at, W, seed) {
-  land_realm(seed, at.tries, W.realm);
-  for (const k of ['land', 'wkind', 'ford', 'level']) W.realm[k].set(at[k]);
-  W.realm.e0.set(at.e0);
-  W.realm.coast_on = 1;
-  for (let s = 0; s < SLOT_COUNT; s++) lay_region(W.regions[s], at.regions[s]);
-  land_realm7_trails(seed, W);
-  const d = check_arrays(at.J, W.X.fi, ['level', 'ford', 'land', 'stair', 'walk', 'comp', 'coast', 'wkind', 'E', 'e0', 'acc', 'down'], 'featureInput');
-  return d || check_realm(R, W, ['stairs', 'features', 'destinations', 'featureStats', 'roads']) || check_regions(R, W);
+function check_laid(ref_realm, at, world, seed) {
+  land_realm(seed, at.tries, world.realm);
+  for (const k of ['land', 'wkind', 'ford', 'level']) world.realm[k].set(at[k]);
+  world.realm.e0.set(at.e0);
+  world.realm.coast_on = 1;
+  for (let slot = 0; slot < SLOT_COUNT; slot++) lay_region(world.regions[slot], at.regions[slot]);
+  land_realm7_trails(seed, world);
+  const difference = check_arrays(at.J, world.X.fi, ['level', 'ford', 'land', 'stair', 'walk', 'comp', 'coast', 'wkind', 'E', 'e0', 'acc', 'down'], 'featureInput');
+  return difference || check_realm(ref_realm, world, ['stairs', 'features', 'destinations', 'featureStats', 'roads'])
+    || check_regions(ref_realm, world);
 }
 
 // The edge model on the final regions: soft ground, banks, the side of every cell, canStepIn, stairPos.
-function check_edge(gen, R) {
+function check_edge(gen, ref_realm) {
   const EW = edge_work_new();
-  const P = land_region_new();
+  const port_region = land_region_new();
   const wade = new Uint8Array(320);
   const scree = new Uint8Array(640);
   const bank = new Uint8Array(640);
   const { softGround, bankEdges, sideKind, canStepIn, stairPos } = gen.world;
-  for (let s = 0; s < SLOT_COUNT; s++) {
-    const G = R.regions[s];
-    lay_region(P, G);
-    const soft = softGround(G, R.seed);
-    soft_ground(P, R.seed, P.biome, EW, wade, scree);
-    if (!same_bytes(soft.wade, wade)) return fail(`softGround ${s}.wade`);
-    if (!same_bytes(soft.scree, scree)) return fail(`softGround ${s}.scree`);
-    const d = edge_cells(G, P, soft, { wade, scree }, { sideKind, canStepIn }, s);
-    if (d) return d;
-    P.gen = 6;
-    bank_edges(P, R.seed, EW, bank);
-    P.gen = 7;
-    if (!same_bytes(bankEdges({ ...G, gen: 6 }, R.seed), bank)) return fail(`bankEdges ${s}`);
+  for (let slot = 0; slot < SLOT_COUNT; slot++) {
+    const region = ref_realm.regions[slot];
+    lay_region(port_region, region);
+    const soft = softGround(region, ref_realm.seed);
+    soft_ground(port_region, ref_realm.seed, port_region.biome, EW, wade, scree);
+    if (!same_bytes(soft.wade, wade)) return fail(`softGround ${slot}.wade`);
+    if (!same_bytes(soft.scree, scree)) return fail(`softGround ${slot}.scree`);
+    const difference = edge_cells(region, port_region, soft, { wade, scree }, { sideKind, canStepIn }, slot);
+    if (difference) return difference;
+    port_region.gen = 6;
+    bank_edges(port_region, ref_realm.seed, EW, bank);
+    port_region.gen = 7;
+    if (!same_bytes(bankEdges({ ...region, gen: 6 }, ref_realm.seed), bank)) return fail(`bankEdges ${slot}`);
   }
-  for (let i = 0; i < 640; i += 7) if (stairPos(R.seed, i, 28) !== stair_pos(R.seed, i, 28) || stairPos(R.seed, i, 31) !== stair_pos(R.seed, i, 31)) return fail('stairPos', i);
+  for (let i = 0; i < 640; i += 7) if (stairPos(ref_realm.seed, i, 28) !== stair_pos(ref_realm.seed, i, 28) || stairPos(ref_realm.seed, i, 31) !== stair_pos(ref_realm.seed, i, 31)) return fail('stairPos', i);
   return null;
 }
 
-function edge_cells(G, P, soft, sg, fns, s) {
-  G.soft = soft;
-  P.wade = sg.wade;
-  P.scree = sg.scree;
-  for (let c = 0; c < 320; c++) {
+function edge_cells(region, port_region, soft, sg, fns, slot) {
+  region.soft = soft;
+  port_region.wade = sg.wade;
+  port_region.scree = sg.scree;
+  for (let cell = 0; cell < 320; cell++) {
     for (let k = 0; k < 4; k++) {
-      if (SK_WORDS[side_kind(P, c, k)] !== fns.sideKind(G, c, SIDE_WORDS[k])) return fail(`sideKind ${s}`, c * 4 + k);
-      const x = (c % 16) + [0, 1, 0, -1][k];
-      const y = ((c / 16) | 0) + [-1, 0, 1, 0][k];
+      if (SK_WORDS[side_kind(port_region, cell, k)] !== fns.sideKind(region, cell, SIDE_WORDS[k])) return fail(`sideKind ${slot}`, cell * 4
+        + k);
+      const x = (cell % 16) + [0, 1, 0, -1][k];
+      const y = ((cell / 16) | 0) + [-1, 0, 1, 0][k];
       if (x < 0 || y < 0 || x >= 16 || y >= 20) continue;
       for (const sure of [0, 1]) {
-        if (can_step_in(P, c, k, sure, BANK_NONE) !== fns.canStepIn(G, c, SIDE_WORDS[k], sure ? { sure: true } : {})) return fail(`canStepIn ${s} sure ${sure}`, c * 4 + k);
+        if (can_step_in(port_region, cell, k, sure, BANK_NONE) !== fns.canStepIn(region, cell, SIDE_WORDS[k], sure ? { sure: true } : {})) return fail(`canStepIn ${slot} sure ${sure}`, cell * 4 + k);
       }
     }
   }
-  P.wade = null;
-  P.scree = null;
-  delete G.soft;
+  port_region.wade = null;
+  port_region.scree = null;
+  delete region.soft;
   return null;
 }
 
@@ -217,21 +219,21 @@ async function main() {
   const whole = new Map();
   const rounds = [];
   for (const seed of seeds) {
-    const { R, calls, at } = tap_realm(gen, seed);
+    const { R: ref_realm, calls, at } = tap_realm(gen, seed);
     if (!at || calls.length === 0) {
       console.log('no tap fired: LAND_REF must be a private copy with the two tap lines (bash tools/land/ref-make.sh <dir>; now ' + ref_root() + ')');
       process.exit(2);
     }
-    rounds.push(`${seed}:${R.rounds}`);
-    laid.set(seed, check_calls(gen, calls, WA) || check_laid(R, at, WA, seed) || check_edge(gen, R));
-    whole.set(seed, check_whole(R, WB, seed));
+    rounds.push(`${seed}:${ref_realm.rounds}`);
+    laid.set(seed, check_calls(gen, calls, WA) || check_laid(ref_realm, at, WA, seed) || check_edge(gen, ref_realm));
+    whole.set(seed, check_whole(ref_realm, WB, seed));
   }
   const log = console.log;
-  const a = await run_module('region (the reference realm laid in)', seeds, (seed) => laid.get(seed));
-  const b = await run_module('region', seeds, (seed) => whole.get(seed));
+  const laid_result = await run_module('region (the reference realm laid in)', seeds, (seed) => laid.get(seed));
+  const whole_result = await run_module('region', seeds, (seed) => whole.get(seed));
   log('rounds a seed: ' + rounds.join(' '));
   parts_line('region', ['laid', 'whole']);
-  process.exit(a || b);
+  process.exit(laid_result || whole_result);
 }
 
 main();

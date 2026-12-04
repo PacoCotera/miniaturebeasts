@@ -9,34 +9,35 @@ import { diff_typed, fail, sampler } from './check-terrain-1-util.mjs';
 const SEA_CELLS = 12;
 const COAST_CELLS = 8;       // of them beside a cell that is no sea
 
-export function check_sea_cells(E, ref, seed) {
-  for (let Y = -1; Y <= RH; Y++) {
-    for (let X = -1; X <= RW; X++) {
-      const got = land_is_sea_cell(E.C, E.sea, X, Y) === 1;
-      const want = ref.sea.isSeaCell(seed, X, Y);
-      if (got !== want) return fail(`isSeaCell ${X},${Y}: reference ${want}, port ${got}`, Y * (RW + 2) + X);
+export function check_sea_cells(env, ref, seed) {
+  for (let slot_y = -1; slot_y <= RH; slot_y++) {
+    for (let slot_x = -1; slot_x <= RW; slot_x++) {
+      const got = land_is_sea_cell(env.C, env.sea, slot_x, slot_y) === 1;
+      const want = ref.sea.isSeaCell(seed, slot_x, slot_y);
+      if (got !== want) return fail(`isSeaCell ${slot_x},${slot_y}: reference ${want}, port ${got}`, slot_y * (RW + 2) + slot_x);
     }
   }
   return null;
 }
 
 // The sea cells of the realm, the coast ones first (a sea cell with a land cell among its four neighbours) and the others after.
-function sea_lists(E) {
+function sea_lists(env) {
   const coast = [];
   const open = [];
-  for (let Y = 0; Y < RH; Y++) {
-    for (let X = 0; X < RW; X++) {
-      if (land_is_sea_cell(E.C, E.sea, X, Y) === 0) continue;
-      const beside = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => land_is_sea_cell(E.C, E.sea, X + dx, Y + dy) === 0);
-      (beside ? coast : open).push([X, Y]);
+  for (let slot_y = 0; slot_y < RH; slot_y++) {
+    for (let slot_x = 0; slot_x < RW; slot_x++) {
+      if (land_is_sea_cell(env.C, env.sea, slot_x, slot_y) === 0) continue;
+      const beside = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => land_is_sea_cell(env.C, env.sea, slot_x + dx, slot_y
+        + dy) === 0);
+      (beside ? coast : open).push([slot_x, slot_y]);
     }
   }
   return { coast, open };
 }
 
-function sea_cells(E, seed) {
+function sea_cells(env, seed) {
   const pick = sampler(seed * 41 + 9);
-  const { coast, open } = sea_lists(E);
+  const { coast, open } = sea_lists(env);
   const cells = [];
   for (let i = 0; i < SEA_CELLS; i++) {
     const list = i < COAST_CELLS && coast.length > 0 ? coast : open.length > 0 ? open : coast;
@@ -45,16 +46,17 @@ function sea_cells(E, seed) {
   return cells;
 }
 
-export function check_sea_terrain(E, ref, seed) {
-  for (const [X, Y] of sea_cells(E, seed)) {
-    const want = ref.sea.seaTerrain(seed, X, Y);
+export function check_sea_terrain(env, ref, seed) {
+  for (const [slot_x, slot_y] of sea_cells(env, seed)) {
+    const want = ref.sea.seaTerrain(seed, slot_x, slot_y);
     const t0 = performance.now();
-    land_sea_terrain(E.C, E.sea, X, Y);
-    E.ms.sea += performance.now() - t0;
-    const S = E.sea;
-    if (S.x0 !== want.x0 || S.y0 !== want.y0 || S.w !== want.w || S.h !== want.h) return fail(`sea cell ${X},${Y}: origin or size`, -1);
-    const d = diff_typed(S.terrain, want.terrain, `sea cell ${X},${Y}: terrain`);
-    if (d) return d;
+    land_sea_terrain(env.C, env.sea, slot_x, slot_y);
+    env.ms.sea += performance.now() - t0;
+    const sea = env.sea;
+    if (sea.x0 !== want.x0 || sea.y0 !== want.y0 || sea.w !== want.w
+      || sea.h !== want.h) return fail(`sea cell ${slot_x},${slot_y}: origin or size`, -1);
+    const difference = diff_typed(sea.terrain, want.terrain, `sea cell ${slot_x},${slot_y}: terrain`);
+    if (difference) return difference;
   }
   return null;
 }

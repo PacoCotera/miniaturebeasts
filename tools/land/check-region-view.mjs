@@ -8,32 +8,33 @@ import { KIND_WORDS, ID_WORDS, MOUTH_WORDS, MOUTH_STREAM, MOUTH_END, DROP_WORDS,
 import { ROAD_DEST_WORDS, ROAD_HEART_WORDS, ROAD_ID_WORDS, SPOT_WORDS, LK_WORDS, WHY_WORDS, FK_LAND, FK_MARSH, FK_SEA, DK_FAR, HEART_LANDMARK } from '../../src/land/roads-k.mjs';
 
 const run_of = (arr, start, count) => Array.from(arr.subarray(start, start + count));
-const part = (arr, n) => Array.from(arr.subarray(0, n));
+const part = (arr, count) => Array.from(arr.subarray(0, count));
 const SIDE_WORDS = ['up', 'right', 'down', 'left'];
 
-function view_border(G) {
+function view_border(region) {
   const border = {};
   for (let k = 0; k < 4; k++) {
-    const n = k % 2 === 0 ? MW : MH;
+    const length = k % 2 === 0 ? MW : MH;
     const out = [];
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < length; i++) {
       const j = k * 20 + i;
-      const other = G.bd_has[j] ? [G.bd_oland[j], G.bd_olevel[j], G.bd_oford[j]] : null;
-      out.push({ own: [G.bd_land[j], G.bd_level[j], G.bd_ford[j]], other, kind: BK_WORDS[G.bd_kind[j]] });
+      const other = region.bd_has[j] ? [region.bd_oland[j], region.bd_olevel[j], region.bd_oford[j]] : null;
+      out.push({ own: [region.bd_land[j], region.bd_level[j], region.bd_ford[j]], other, kind: BK_WORDS[region.bd_kind[j]] });
     }
     border[SIDE_WORDS[k]] = out;
   }
   return border;
 }
 
-export function view_region(G) {
+export function view_region(region) {
   const cross = [];
-  for (let i = 0; i < G.ncross; i++) cross.push({ c: G.cross_c[i], side: G.cross_side[i] === CROSS_SOUTH ? 's' : 'e', kind: 'ramp' });
+  for (let i = 0; i < region.ncross; i++) cross.push({ c: region.cross_c[i], side: region.cross_side[i] === CROSS_SOUTH ? 's' : 'e', kind
+    : 'ramp' });
   return {
-    seed: G.seed, slot: [G.ax, G.ay], biome: BIOME_WORDS[G.biome], gen: 7, attempt: G.attempt, land: G.land, ford: G.ford, island: G.island, level: G.level, edge: G.edge, cross,
-    comp: G.comp, gate: G.gate, mouth: G.mouth, deep: G.deep, swim: G.swim, swimDir: G.swim_dir < 0 ? null : SIDE_WORDS[G.swim_dir], spawns: part(G.spawns, G.nsp), glow: part(G.glow, G.nglow),
-    startSites: part(G.start_sites, G.nss), wk: G.wk, wbody: G.wbody, beacons: { seed: G.seed, set: part(G.bc_list, G.nbc) }, depots: { seed: G.seed, set: part(G.dp_list, G.ndp) }, coast: G.coast,
-    border: view_border(G), stranded: G.stranded, zonesJoined: G.zones_joined === 1, fails: part(G.fails, G.nfails).map((f) => FAIL_WORDS[f]), lost: G.lost,
+    seed: region.seed, slot: [region.ax, region.ay], biome: BIOME_WORDS[region.biome], gen: 7, attempt: region.attempt, land: region.land, ford: region.ford, island: region.island, level: region.level, edge: region.edge, cross,
+    comp: region.comp, gate: region.gate, mouth: region.mouth, deep: region.deep, swim: region.swim, swimDir: region.swim_dir < 0 ? null : SIDE_WORDS[region.swim_dir], spawns: part(region.spawns, region.nsp), glow: part(region.glow, region.nglow),
+    startSites: part(region.start_sites, region.nss), wk: region.wk, wbody: region.wbody, beacons: { seed: region.seed, set: part(region.bc_list, region.nbc) }, depots: { seed: region.seed, set: part(region.dp_list, region.ndp) }, coast: region.coast,
+    border: view_border(region), stranded: region.stranded, zonesJoined: region.zones_joined === 1, fails: part(region.fails, region.nfails).map((word) => FAIL_WORDS[word]), lost: region.lost,
   };
 }
 
@@ -50,48 +51,51 @@ export function view_cuts(cw) {
 // The realm's cuts once the features were made: the reference's realmFeatures names each through-ravine on the cut's own object
 // (gap.id); a ravine of the features is a copy of its own.
 function view_realm_cuts(cw) {
-  const v = view_cuts(cw);
-  v.gaps.forEach((g, i) => { g.id = 'gap-' + i; });
-  return v;
+  const view = view_cuts(cw);
+  view.gaps.forEach((gap, i) => { gap.id = 'gap-' + i; });
+  return view;
 }
 
-const id_of = (kind, n) => ID_WORDS[kind] + '-' + n;
+const id_of = (kind, number) => ID_WORDS[kind] + '-' + number;
 
-function view_mouth(w, s) {
-  const kind = w.st_mouth_kind[s];
+function view_mouth(water, stream) {
+  const kind = water.st_mouth_kind[stream];
   if (kind === MOUTH_END) return { kind: MOUTH_WORDS[kind], c: -1 };
-  const ref = kind === MOUTH_STREAM ? { stream: w.st_mouth_ref[s] } : { body: w.st_mouth_ref[s] };
-  return { kind: MOUTH_WORDS[kind], c: w.st_mouth_c[s], ...ref };
+  const ref = kind === MOUTH_STREAM ? { stream: water.st_mouth_ref[stream] } : { body: water.st_mouth_ref[stream] };
+  return { kind: MOUTH_WORDS[kind], c: water.st_mouth_c[stream], ...ref };
 }
 
-function view_links(F, cuts, kind, n) {
-  const w = F.w;
-  if (kind <= KIND_POND) return { fords: run_of(w.ford_cells, w.ford_start[n], w.ford_count[n]) };
-  if (kind === FK_STREAM) return { mouth: view_mouth(w, n), drop: DROP_WORDS[w.st_drop[n]], seen: w.st_seen[n] };
-  if (kind === FK_FALLS) return { stream: id_of(FK_STREAM, F.fall_stream[n]), lip: F.fall_lip[n], foot: F.fall_foot[n] };
-  if (kind === FK_RAVINE) return { stream: id_of(FK_STREAM, F.rv_stream[n]), head: cuts.rav_head[F.rv_cut[n]], mouth: cuts.rav_mouth[F.rv_cut[n]], cut: 1 };
-  if (kind === FK_GAP) return { mid: cuts.gap_mid[n], axis: AXIS_WORDS[cuts.gap_axis[n]], cut: 1 };
+function view_links(features, cuts, kind, index) {
+  const water = features.w;
+  if (kind <= KIND_POND) return { fords: run_of(water.ford_cells, water.ford_start[index], water.ford_count[index]) };
+  if (kind === FK_STREAM) return { mouth: view_mouth(water, index), drop: DROP_WORDS[water.st_drop[index]], seen: water.st_seen[index] };
+  if (kind === FK_FALLS) return { stream: id_of(FK_STREAM, features.fall_stream[index]), lip: features.fall_lip[index], foot
+    : features.fall_foot[index] };
+  if (kind === FK_RAVINE) return { stream: id_of(FK_STREAM, features.rv_stream[index]), head: cuts.rav_head[features.rv_cut[index]], mouth: cuts.rav_mouth[features.rv_cut[index]], cut: 1 };
+  if (kind === FK_GAP) return { mid: cuts.gap_mid[index], axis: AXIS_WORDS[cuts.gap_axis[index]], cut: 1 };
   if (kind === FK_RANGE) {
-    const passes = run_of(F.rg_passes, F.rg_pass_start[n], F.rg_pass_count[n]).map((p) => id_of(FK_PASS, p));
-    return { area: F.rg_count[n], box: Array.from(F.rg_box.subarray(n * 4, n * 4 + 4)), passes };
+    const passes = run_of(features.rg_passes, features.rg_pass_start[index], features.rg_pass_count[index]).map((pass) => id_of(FK_PASS,
+      pass));
+    return { area: features.rg_count[index], box: Array.from(features.rg_box.subarray(index * 4, index * 4 + 4)), passes };
   }
-  if (kind === FK_PASS) return { ranges: run_of(F.ps_ranges, F.ps_rstart[n], F.ps_rcount[n]).map((r) => id_of(FK_RANGE, r)) };
-  return { south: F.es_south[n], stairs: run_of(F.es_stairs, F.es_stair_start[n], F.es_stair_count[n]), falls: run_of(F.es_falls, F.es_fall_start[n], F.es_fall_count[n]) };
+  if (kind === FK_PASS) return { ranges: run_of(features.ps_ranges, features.ps_rstart[index],
+    features.ps_rcount[index]).map((range) => id_of(FK_RANGE, range)) };
+  return { south: features.es_south[index], stairs: run_of(features.es_stairs, features.es_stair_start[index], features.es_stair_count[index]), falls: run_of(features.es_falls, features.es_fall_start[index], features.es_fall_count[index]) };
 }
 
 // The realm's features: the features' list, then a bridge each (its river the water body of its first cell).
-function view_features(W) {
-  const { F, R } = W;
+function view_features(world) {
+  const { F: features, R: roads } = world;
   const out = [];
-  for (let i = 0; i < F.nlist; i++) {
-    const kind = F.ls_kind[i];
-    const n = F.ls_n[i];
-    out.push({ id: id_of(kind, n), kind: KIND_WORDS[kind], cells: run_of(F.ls_cells, F.ls_start[i], F.ls_count[i]), links: view_links(F, W.realm.cuts, kind, n) });
+  for (let i = 0; i < features.nlist; i++) {
+    const kind = features.ls_kind[i];
+    const number = features.ls_n[i];
+    out.push({ id: id_of(kind, number), kind: KIND_WORDS[kind], cells: run_of(features.ls_cells, features.ls_start[i], features.ls_count[i]), links: view_links(features, world.realm.cuts, kind, number) });
   }
-  for (let b = 0; b < R.nbridges; b++) {
-    const body = W.br_river[b];
-    const river = body >= 0 ? KIND_WORDS[F.w.body_kind[body]] + '-' + body : null;
-    out.push({ id: 'bridge-' + b, kind: 'bridge', cells: Array.from(R.br_cells.subarray(b * 2, b * 2 + R.br_n[b])), links: { ends: [R.br_a[b], R.br_b[b]], axis: R.br_axis[b] === 1 ? 'x' : 'y', river, around: R.br_around[b] } });
+  for (let bridge = 0; bridge < roads.nbridges; bridge++) {
+    const body = world.br_river[bridge];
+    const river = body >= 0 ? KIND_WORDS[features.w.body_kind[body]] + '-' + body : null;
+    out.push({ id: 'bridge-' + bridge, kind: 'bridge', cells: Array.from(roads.br_cells.subarray(bridge * 2, bridge * 2 + roads.br_n[bridge])), links: { ends: [roads.br_a[bridge], roads.br_b[bridge]], axis: roads.br_axis[bridge] === 1 ? 'x' : 'y', river, around: roads.br_around[bridge] } });
   }
   return out;
 }
@@ -102,52 +106,53 @@ function feature_id(fk, fn) {
   return fk === FK_LAND || fk === FK_MARSH || fk === FK_SEA ? ROAD_ID_WORDS[fk] : ROAD_ID_WORDS[fk] + '-' + fn;
 }
 
-function view_dest(R, i) {
-  const d = { kind: ROAD_DEST_WORDS[R.d_kind[i]], c: R.d_c[i], feature: feature_id(R.d_fk[i], R.d_fn[i]), index: R.d_index[i], heart: ROAD_HEART_WORDS[R.d_heart[i]] };
-  if (R.d_foot[i]) d.foot = true;
-  if (R.d_spot[i]) d.spot = SPOT_WORDS[R.d_spot[i]];
-  if (R.d_along[i]) d.along = true;
-  if (R.d_branch[i]) d.branch = true;
-  return d;
+function view_dest(roads, i) {
+  const dest = { kind: ROAD_DEST_WORDS[roads.d_kind[i]], c: roads.d_c[i], feature: feature_id(roads.d_fk[i], roads.d_fn[i]), index: roads.d_index[i], heart: ROAD_HEART_WORDS[roads.d_heart[i]] };
+  if (roads.d_foot[i]) dest.foot = true;
+  if (roads.d_spot[i]) dest.spot = SPOT_WORDS[roads.d_spot[i]];
+  if (roads.d_along[i]) dest.along = true;
+  if (roads.d_branch[i]) dest.branch = true;
+  return dest;
 }
 
-function view_bridge(W, b) {
-  const { R, F } = W;
-  const body = W.br_river[b];
-  const o = { id: 'bridge-' + b, cells: Array.from(R.br_cells.subarray(b * 2, b * 2 + R.br_n[b])), ends: [R.br_a[b], R.br_b[b]], axis: R.br_axis[b], mid: R.br_cells[b * 2], around: R.br_around[b], body: -1 };
-  o.river = body >= 0 ? KIND_WORDS[F.w.body_kind[body]] + '-' + body : null;
-  return o;
+function view_bridge(world, bridge) {
+  const { R: roads, F: features } = world;
+  const body = world.br_river[bridge];
+  const view = { id: 'bridge-' + bridge, cells: Array.from(roads.br_cells.subarray(bridge * 2, bridge * 2 + roads.br_n[bridge])), ends: [roads.br_a[bridge], roads.br_b[bridge]], axis: roads.br_axis[bridge], mid: roads.br_cells[bridge * 2], around: roads.br_around[bridge], body: -1 };
+  view.river = body >= 0 ? KIND_WORDS[features.w.body_kind[body]] + '-' + body : null;
+  return view;
 }
 
-function view_roads(W) {
-  const R = W.R;
+function view_roads(world) {
+  const roads = world.R;
   const lists = [];
   const kinds = [];
-  for (let i = 0; i < R.nlists; i++) {
-    lists.push(run_of(R.ls_cells, R.ls_start[i], R.ls_count[i]));
-    kinds.push(LK_WORDS[R.ls_kind[i]]);
+  for (let i = 0; i < roads.nlists; i++) {
+    lists.push(run_of(roads.ls_cells, roads.ls_start[i], roads.ls_count[i]));
+    kinds.push(LK_WORDS[roads.ls_kind[i]]);
   }
   const stuck = [];
-  for (let i = 0; i < R.nstuck; i++) stuck.push({ from: R.sk_from[i], to: R.sk_to[i], len: R.sk_len[i], why: WHY_WORDS[R.sk_why[i]] });
+  for (let i = 0; i < roads.nstuck; i++) stuck.push({ from: roads.sk_from[i], to: roads.sk_to[i], len: roads.sk_len[i], why
+    : WHY_WORDS[roads.sk_why[i]] });
   const bridges = [];
-  for (let b = 0; b < R.nbridges; b++) bridges.push(view_bridge(W, b));
-  const stats = { ...R.stats };
+  for (let bridge = 0; bridge < roads.nbridges; bridge++) bridges.push(view_bridge(world, bridge));
+  const stats = { ...roads.stats };
   if (stats.bridgesMoved === 0) delete stats.bridgesMoved;
-  const o = { lists, kinds, on: R.g.on, ends: part(R.ends, R.nends), forks: part(R.forks, R.nforks), hubs: part(R.h_c, R.nh), loops: R.nloops, bridges, stuck, stats };
-  if (W.start_branches > 0) o.startBranches = W.start_branches;
-  return o;
+  const view = { lists, kinds, on: roads.g.on, ends: part(roads.ends, roads.nends), forks: part(roads.forks, roads.nforks), hubs: part(roads.h_c, roads.nh), loops: roads.nloops, bridges, stuck, stats };
+  if (world.start_branches > 0) view.startBranches = world.start_branches;
+  return view;
 }
 
 // The realm of realm7(seed) in the reference's shape: every key but the times.
-export function view_realm(W) {
-  const realm = W.realm;
+export function view_realm(world) {
+  const realm = world.realm;
   const dests = [];
-  for (let i = 0; i < W.R.nd; i++) dests.push(view_dest(W.R, i));
+  for (let i = 0; i < world.R.nd; i++) dests.push(view_dest(world.R, i));
   const stairs = [];
-  for (let i = 0; i < W.X.nstairs; i++) stairs.push({ X: W.X.stairs[i].X, Y: W.X.stairs[i].Y, port: W.X.stairs[i].port });
+  for (let i = 0; i < world.X.nstairs; i++) stairs.push({ X: world.X.stairs[i].X, Y: world.X.stairs[i].Y, port: world.X.stairs[i].port });
   return {
-    seed: realm.seed, tries: realm.tries, slotBiome: Array.from(realm.slot_biome, (b) => BIOME_WORDS[b]), land: realm.land, wkind: realm.wkind, ford: realm.ford, level: realm.level,
-    cuts: view_realm_cuts(realm.cuts), coast: realm.coast, stairs, features: view_features(W), destinations: dests, featureStats: { ...W.F.stats }, roads: view_roads(W),
+    seed: realm.seed, tries: realm.tries, slotBiome: Array.from(realm.slot_biome, (word) => BIOME_WORDS[word]), land: realm.land, wkind: realm.wkind, ford: realm.ford, level: realm.level,
+    cuts: view_realm_cuts(realm.cuts), coast: realm.coast, stairs, features: view_features(world), destinations: dests, featureStats: { ...world.F.stats }, roads: view_roads(world),
   };
 }
 

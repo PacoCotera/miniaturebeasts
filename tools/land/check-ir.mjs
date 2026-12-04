@@ -21,15 +21,15 @@ const PARALLEL = 4;
 const CELLS = 320;
 
 async function check_seed(seed, count) {
-  const W = await open_ir_env();
-  env_ir_seed(W, seed);
-  const G = W.R.w7.genWorld7(seed, SLOT);
-  const res = { seed, cells: 0, ms_ref: 0, ms_port: 0, first: { rank: rank_check(W.O.K), ir: null, bake: null, layout: null, raised: null } };
-  for (const cell of cells_pick(W.R, seed, G, count)) {
+  const env = await open_ir_env();
+  env_ir_seed(env, seed);
+  const world = env.R.w7.genWorld7(seed, SLOT);
+  const res = { seed, cells: 0, ms_ref: 0, ms_port: 0, first: { rank: rank_check(env.O.K), ir: null, bake: null, layout: null, raised: null } };
+  for (const cell of cells_pick(env.R, seed, world, count)) {
     try {
-      cell_check(W, seed, cell, res);
-    } catch (e) {
-      res.first.ir = res.first.ir || { cell, key: 'threw: ' + String(e.stack).slice(0, 300), index: -1 };
+      cell_check(env, seed, cell, res);
+    } catch (error) {
+      res.first.ir = res.first.ir || { cell, key: 'threw: ' + String(error.stack).slice(0, 300), index: -1 };
     }
   }
   return res;
@@ -37,12 +37,13 @@ async function check_seed(seed, count) {
 
 function run_worker(seed, cells) {
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [new URL(import.meta.url).pathname, '--worker', String(seed), String(cells)], { env: process.env });
+    const part = spawn(process.execPath, [new URL(import.meta.url).pathname, '--worker', String(seed), String(cells)], { env
+      : process.env });
     let out = '';
-    p.stdout.on('data', (d) => { out += d; });
-    p.stderr.on('data', (d) => { out += d; });
-    p.on('close', () => {
-      const line = out.split('\n').find((l) => l.startsWith('RESULT '));
+    part.stdout.on('data', (chunk) => { out += chunk; });
+    part.stderr.on('data', (chunk) => { out += chunk; });
+    part.on('close', () => {
+      const line = out.split('\n').find((line) => line.startsWith('RESULT '));
       const dead = { cell: -1, key: 'worker failed: ' + out.slice(-300), index: -1 };
       resolve(line ? JSON.parse(line.slice(7)) : { seed, cells: 0, ms_ref: 0, ms_port: 0, first: { rank: dead, ir: dead, bake: dead, layout: dead, raised: dead } });
     });
@@ -63,19 +64,19 @@ async function run_parallel(seeds, cells) {
   return results;
 }
 
-function first_of(r, part) {
-  const f = r.first[part];
-  return f === null ? null : { key: `cell ${f.cell} ${f.key}`, index: f.index };
+function first_of(result, part) {
+  const first = result.first[part];
+  return first === null ? null : { key: `cell ${first.cell} ${first.key}`, index: first.index };
 }
 
 async function report(seeds, results) {
   let code = 0;
-  for (const part of ['rank', ...PARTS]) code |= await run_module(`ir ${part}`, seeds, (s) => first_of(results[s], part));
-  const all = seeds.reduce((n, s) => n + results[s].cells, 0) || 1;
-  const sum = (key) => seeds.reduce((n, s) => n + results[s][key], 0);
+  for (const part of ['rank', ...PARTS]) code |= await run_module(`ir ${part}`, seeds, (seed) => first_of(results[seed], part));
+  const all = seeds.reduce((sum, seed) => sum + results[seed].cells, 0) || 1;
+  const sum = (key) => seeds.reduce((sum, seed) => sum + results[seed][key], 0);
   console.log(`ir: ${all} cells; time a cell: port ${(sum('ms_port') / all).toFixed(0)} ms (the IR and its words), the reference ${(sum('ms_ref') / all).toFixed(0)} ms (the IR and the bake)`);
-  const bad = seeds.find((s) => ['rank', ...PARTS].some((p) => results[s].first[p] !== null));
-  code |= await run_module('ir', seeds, (s) => (s === bad ? { key: 'see the parts above', index: -1 } : null));
+  const bad = seeds.find((seed) => ['rank', ...PARTS].some((part) => results[seed].first[part] !== null));
+  code |= await run_module('ir', seeds, (seed) => (seed === bad ? { key: 'see the parts above', index: -1 } : null));
   parts_line('ir', ['rank', ...PARTS]);
   return code;
 }
@@ -91,9 +92,9 @@ async function main() {
     await region_run(Number(argv[1]), argv.includes('--small'), performance);
     return 0;
   }
-  const n = argv.includes('--cells') ? Number(argv[argv.indexOf('--cells') + 1]) : 20;
+  const count = argv.includes('--cells') ? Number(argv[argv.indexOf('--cells') + 1]) : 20;
   const seeds = seeds_of(all, 'ir');
-  const results = await run_parallel(seeds, all ? CELLS : n);
+  const results = await run_parallel(seeds, all ? CELLS : count);
   return report(seeds, results);
 }
 

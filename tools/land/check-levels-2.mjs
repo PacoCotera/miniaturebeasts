@@ -27,10 +27,10 @@ function option(args, name, fallback) {
 }
 
 async function open_ref() {
-  const P = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
-  const levels = await import(pathToFileURL(P + 'gen7/levels.mjs').href);
-  const region = await import(pathToFileURL(P + 'gen7/region.mjs').href);
-  return { levels, region, P };
+  const prefix = ref_root().replace(/\/$/, '') + '/prototypes/exploration/src/';
+  const levels = await import(pathToFileURL(prefix + 'gen7/levels.mjs').href);
+  const region = await import(pathToFileURL(prefix + 'gen7/region.mjs').href);
+  return { levels, region, P: prefix };
 }
 
 function say(stats, t0) {
@@ -66,15 +66,16 @@ async function main() {
     return code;
   }
   const check = (seed) => {
-    const o = open_seed(ref, seed, 0);
+    const opened = open_seed(ref, seed, 0);
     const k = seeds.indexOf(seed);
-    return banks_check(ref, o, stats) || cells_check(ref, o, cells_of(k < full ? 1 : step), stats) || wayups_check(ref, o, stats) ||
-        probe_check(ref, o, every, stats);
+    return banks_check(ref, opened, stats) || cells_check(ref, opened, cells_of(k < full ? 1 : step), stats) || wayups_check(ref, opened,
+      stats) ||
+        probe_check(ref, opened, every, stats);
   };
   // --shard i/n: only the seeds at the places i, i + n, ... of the list (each seed's cells are chosen by its place in the whole list)
   const at = args.indexOf('--shard');
   const sh = at >= 0 ? args[at + 1].split('/').map(Number) : [0, 1];
-  const mine = seeds.filter((s, i) => i % sh[1] === sh[0]);
+  const mine = seeds.filter((seed, i) => i % sh[1] === sh[0]);
   code |= await run_module('levels-2', mine, check);
   say(stats, t0);
   ran.push('seeds');

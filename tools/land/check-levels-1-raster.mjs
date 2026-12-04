@@ -22,22 +22,22 @@ const stats = {};
 let busy = false;
 
 function note(name, msg) {
-  const s = stats[name] || (stats[name] = { calls: 0, compared: 0, stress: 0, bad: null });
-  s.calls++;
-  return s;
+  const stat = stats[name] || (stats[name] = { calls: 0, compared: 0, stress: 0, bad: null });
+  stat.calls++;
+  return stat;
 }
 
 // The tap: runs when the reference's function starts, before it changes anything; the answers are made on copies.
-function make_tap(ref, S) {
+function make_tap(ref, scratch) {
   return (name, ...args) => {
     if (busy) return;
-    const s = note(name);
-    if (s.bad || !ADAPTERS[name]) return;
+    const stat = note(name);
+    if (stat.bad || !ADAPTERS[name]) return;
     busy = true;
     try {
-      s.compared++;
-      s.bad = ADAPTERS[name](ref.levels, S, args);
-      if (!s.bad && STRESS.includes(name)) s.bad = stress(ref, S, name, args, s);
+      stat.compared++;
+      stat.bad = ADAPTERS[name](ref.levels, scratch, args);
+      if (!stat.bad && STRESS.includes(name)) stat.bad = stress(ref, scratch, name, args, stat);
     } finally {
       busy = false;
     }
@@ -46,11 +46,11 @@ function make_tap(ref, S) {
 
 // The tools that edit a raster are also run on copies of the call's raster with a few tiles flipped (1 in 40 and 1 in 120), so the edit paths that the land's own rasters
 // rarely reach are met: each copy is one more comparison of the same kind.
-function stress(ref, S, name, args, s) {
+function stress(ref, scratch, name, args, stat) {
   for (const every of FLIPS) {
     const more = args.slice();
-    more[0] = perturbed(args[0], every, s.stress++);
-    const bad = ADAPTERS[name](ref.levels, S, more);
+    more[0] = perturbed(args[0], every, stat.stress++);
+    const bad = ADAPTERS[name](ref.levels, scratch, more);
     if (bad) return 'stress 1 in ' + every + ': ' + bad;
   }
   return null;
@@ -60,7 +60,7 @@ function stress(ref, S, name, args, s) {
 function cells_of(realm, seed) {
   const st = dice_stream_new(seed * 31 + 7);
   const out = [];
-  for (const s of (realm.stairs || []).slice(0, STAIR_CELLS)) out.push([s.X, s.Y]);
+  for (const stair of (realm.stairs || []).slice(0, STAIR_CELLS)) out.push([stair.X, stair.Y]);
   out.push([0, 1 + dice_stream_below(st, RH - 2)]);
   out.push([2, 1 + dice_stream_below(st, RH - 2)]);
   while (out.length < CELLS) out.push([4 + dice_stream_below(st, RW - 8), 4 + dice_stream_below(st, RH - 8)]);
@@ -68,16 +68,16 @@ function cells_of(realm, seed) {
 }
 
 export async function raster_part(ref) {
-  const S = raster_new(WIN_W, WIN_H);
+  const scratch = raster_new(WIN_W, WIN_H);
   if (typeof ref.levels.packBits !== 'function') {
     return { check: () => ({ key: 'no exports or taps in the reference copy', index: -1 }), report: () => missing_taps('levels-1', 'raster') };
   }
-  const tap = make_tap(ref, S);
+  const tap = make_tap(ref, scratch);
   const check = (seed) => {
-    const o = levels_open(ref, seed, 400);
+    const opened = levels_open(ref, seed, 400);
     globalThis.LAND_TAP = tap;
     try {
-      for (const [X, Y] of cells_of(o.realm, seed)) ref.levels.levelCell(o.want, X, Y);
+      for (const [slot_x, slot_y] of cells_of(opened.realm, seed)) ref.levels.levelCell(opened.want, slot_x, slot_y);
     } finally {
       globalThis.LAND_TAP = undefined;
     }
@@ -87,11 +87,11 @@ export async function raster_part(ref) {
   const report = () => {
     let code = 0;
     for (const name of Object.keys(ADAPTERS)) {
-      const s = stats[name] || { calls: 0, compared: 0, stress: 0, bad: null };
-      if (name === 'blockedEdge') s.calls = s.compared = EXTRA.blockedEdge;
-      const state = s.bad ? 'DIFFERENT ' + s.bad : s.calls === 0 ? 'no calls' : 'equal' + (name === 'blockedEdge' ? ' (run on the blockedAt calls arguments)' : '');
-      console.log('  ' + name + ': ' + s.calls + ' calls, ' + s.compared + ' compared, ' + (s.stress ? s.stress + ' stress copies, ' : '') + state + (name in ACTED ? ', edits made ' + ACTED[name] : ''));
-      if (s.bad) code = 1;
+      const stat = stats[name] || { calls: 0, compared: 0, stress: 0, bad: null };
+      if (name === 'blockedEdge') stat.calls = stat.compared = EXTRA.blockedEdge;
+      const state = stat.bad ? 'DIFFERENT ' + stat.bad : stat.calls === 0 ? 'no calls' : 'equal' + (name === 'blockedEdge' ? ' (run on the blockedAt calls arguments)' : '');
+      console.log('  ' + name + ': ' + stat.calls + ' calls, ' + stat.compared + ' compared, ' + (stat.stress ? stat.stress + ' stress copies, ' : '') + state + (name in ACTED ? ', edits made ' + ACTED[name] : ''));
+      if (stat.bad) code = 1;
     }
     return code;
   };

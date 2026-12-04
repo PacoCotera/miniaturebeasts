@@ -26,7 +26,7 @@ import { copy_payload, lay_marks, diff_marks, diff_result } from './check-terrai
 import { STEPS } from './check-terrain-2-steps.mjs';
 
 const RULES = new URL('../../baked/land-rules/', import.meta.url);
-const json = (f) => JSON.parse(readFileSync(new URL(f, RULES), 'utf8'));
+const json = (file) => JSON.parse(readFileSync(new URL(file, RULES), 'utf8'));
 const WORKERS = 4;
 const PER_ALL = 4;
 
@@ -39,60 +39,60 @@ async function open_place() {
 
 function env_make() {
   land_pairs_build(json('set.json'), json('terrain.json'));
-  const C = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
-  return { C, win: land_window_new(json('pieces.json').faceRows), ms: {}, refMs: 0, portMs: 0, windows: 0 };
+  const ctx = land_ctx_new(json('land-rule.json'), json('map-rules.json').tone.noise);
+  return { C: ctx, win: land_window_new(json('pieces.json').faceRows), ms: {}, refMs: 0, portMs: 0, windows: 0 };
 }
 
-const mark_index = (marks, label) => marks.findIndex((m) => m.label === label);
+const mark_index = (marks, label) => marks.findIndex((mark) => mark.label === label);
 
 // One stage of the port on the reference's window at its `from` mark; null, or the difference.
-function check_step(E, marks, step, X, Y) {
+function check_step(env, marks, step, slot_x, slot_y) {
   const [name, from, to, run] = step;
-  const f = mark_index(marks, from);
-  const t = mark_index(marks, to);
-  if (f < 0 || t < 0) return { key: `no mark ${f < 0 ? from : to}`, index: -1 };
-  land_win_origin(E.win, X, Y);
-  lay_marks(E.win, E.C, marks, f);
+  const from_index = mark_index(marks, from);
+  const to_index = mark_index(marks, to);
+  if (from_index < 0 || to_index < 0) return { key: `no mark ${from_index < 0 ? from : to}`, index: -1 };
+  land_win_origin(env.win, slot_x, slot_y);
+  lay_marks(env.win, env.C, marks, from_index);
   const t0 = performance.now();
-  run(E.C, E.win, X, Y);
-  E.ms[name] = (E.ms[name] || 0) + performance.now() - t0;
-  return diff_marks(E.win, E.C, to, marks[t].a);
+  run(env.C, env.win, slot_x, slot_y);
+  env.ms[name] = (env.ms[name] || 0) + performance.now() - t0;
+  return diff_marks(env.win, env.C, to, marks[to_index].a);
 }
 
 // The whole chain on a fresh window, against windowGaps's answer.
-function check_chain(E, res, seed, X, Y) {
+function check_chain(env, res, seed, slot_x, slot_y) {
   const t0 = performance.now();
-  land_window(E.C, X, Y, E.win);
-  E.portMs += performance.now() - t0;
-  return diff_result(E.win, E.C, res) || (E.win.over ? { key: 'window sizes: ' + E.win.over, index: E.win.over } : null);
+  land_window(env.C, slot_x, slot_y, env.win);
+  env.portMs += performance.now() - t0;
+  return diff_result(env.win, env.C, res) || (env.win.over ? { key: 'window sizes: ' + env.win.over, index: env.win.over } : null);
 }
 
-function check_cell(E, place, seed, X, Y, found) {
+function check_cell(env, place, seed, slot_x, slot_y, found) {
   const marks = [];
   globalThis.LAND_TAP = (kind, label, payload) => { if (kind === 'mark') marks.push({ label, a: copy_payload(payload) }); };   // a copy made by ref-make.sh has the other checkers' taps too
   const t0 = performance.now();
-  const res = place.windowGaps(seed, X, Y);
-  E.refMs += performance.now() - t0;
-  E.windows++;
-  const note = (name, d) => {
-    if (d && !found[name]) found[name] = { key: `cell ${X},${Y}: ${d.key}`, index: d.index };
+  const res = place.windowGaps(seed, slot_x, slot_y);
+  env.refMs += performance.now() - t0;
+  env.windows++;
+  const note = (name, difference) => {
+    if (difference && !found[name]) found[name] = { key: `cell ${slot_x},${slot_y}: ${difference.key}`, index: difference.index };
   };
-  for (const step of STEPS) note(step[0], check_step(E, marks, step, X, Y));
-  note('chain', check_chain(E, res, seed, X, Y));
+  for (const step of STEPS) note(step[0], check_step(env, marks, step, slot_x, slot_y));
+  note('chain', check_chain(env, res, seed, slot_x, slot_y));
 }
 
 // The worker: the seeds it is given; answers { found: { stage: { seed: diff } }, ms, refMs, portMs, windows }.
 async function work(seeds, per) {
   const place = await open_place();
-  const E = env_make();
+  const env = env_make();
   const found = {};
   for (const seed of seeds) {
-    land_ctx(seed, E.C);
+    land_ctx(seed, env.C);
     const one = {};
-    for (const [X, Y] of pick_cells(E.C, seed, per)) check_cell(E, place, seed, X, Y, one);
-    for (const name of [...STEPS.map((s) => s[0]), 'chain']) (found[name] = found[name] || {})[seed] = one[name] || null;
+    for (const [slot_x, slot_y] of pick_cells(env.C, seed, per)) check_cell(env, place, seed, slot_x, slot_y, one);
+    for (const name of [...STEPS.map((step) => step[0]), 'chain']) (found[name] = found[name] || {})[seed] = one[name] || null;
   }
-  return { found, ms: E.ms, refMs: E.refMs, portMs: E.portMs, windows: E.windows };
+  return { found, ms: env.ms, refMs: env.refMs, portMs: env.portMs, windows: env.windows };
 }
 
 function spawn_worker(seeds, per) {
@@ -100,25 +100,25 @@ function spawn_worker(seeds, per) {
     const args = [new URL(import.meta.url).pathname, '--worker', '--seeds=' + seeds.join(','), '--per=' + per];
     const child = spawn(process.execPath, args, { env: process.env });
     let out = '';
-    child.stdout.on('data', (d) => { out += d; });
-    child.stderr.on('data', (d) => process.stderr.write(d));
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    child.stderr.on('data', (chunk) => process.stderr.write(chunk));
     child.on('close', (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error('worker failed: ' + code))));
   });
 }
 
 function merge(parts) {
   const all = { found: {}, ms: {}, refMs: 0, portMs: 0, windows: 0 };
-  for (const p of parts) {
-    for (const [name, by] of Object.entries(p.found)) Object.assign((all.found[name] = all.found[name] || {}), by);
-    for (const [name, ms] of Object.entries(p.ms)) all.ms[name] = (all.ms[name] || 0) + ms;
-    all.refMs += p.refMs;
-    all.portMs += p.portMs;
-    all.windows += p.windows;
+  for (const part of parts) {
+    for (const [name, by] of Object.entries(part.found)) Object.assign((all.found[name] = all.found[name] || {}), by);
+    for (const [name, ms] of Object.entries(part.ms)) all.ms[name] = (all.ms[name] || 0) + ms;
+    all.refMs += part.refMs;
+    all.portMs += part.portMs;
+    all.windows += part.windows;
   }
   return all;
 }
 
-const arg = (name) => (process.argv.find((a) => a.startsWith('--' + name + '=')) || '').split('=')[1];
+const arg = (name) => (process.argv.find((argument) => argument.startsWith('--' + name + '=')) || '').split('=')[1];
 
 async function main() {
   const per = Number(arg('per')) || (process.argv.includes('--all') ? PER_ALL : 1);
@@ -128,17 +128,17 @@ async function main() {
   }
   const everyone = process.argv.includes('--all');
   const seeds = seeds_of(everyone, 'terrain-2');
-  const slices = everyone ? Array.from({ length: WORKERS }, (_, w) => seeds.filter((_s, i) => i % WORKERS === w)) : [seeds];
-  const all = merge(await Promise.all(slices.map((s) => (everyone ? spawn_worker(s, per) : work(s, per)))));
+  const slices = everyone ? Array.from({ length: WORKERS }, (_, worker) => seeds.filter((_s, i) => i % WORKERS === worker)) : [seeds];
+  const all = merge(await Promise.all(slices.map((slice) => (everyone ? spawn_worker(slice, per) : work(slice, per)))));
   let code = 0;
-  for (const name of [...STEPS.map((s) => s[0]), 'chain']) {
+  for (const name of [...STEPS.map((step) => step[0]), 'chain']) {
     code |= await run_module('terrain-2 ' + name, seeds, (seed) => all.found[name][seed]);
   }
   parts_line('terrain-2', Object.keys(all.found));
-  const whole = (seed) => Object.values(all.found).map((by) => by[seed]).find((d) => d) || null;
+  const whole = (seed) => Object.values(all.found).map((by) => by[seed]).find((difference) => difference) || null;
   code |= await run_module('terrain-2', seeds, whole);
-  const ms = Object.entries(all.ms).map(([n, v]) => `${n} ${v.toFixed(0)}`).join(', ');
-  const each = (v) => (v / all.windows).toFixed(0);
+  const ms = Object.entries(all.ms).map(([name, time]) => `${name} ${time.toFixed(0)}`).join(', ');
+  const each = (total) => (total / all.windows).toFixed(0);
   console.log(`${all.windows} windows; a window in the reference ${each(all.refMs)} ms (taps on), in the port ${each(all.portMs)} ms`);
   console.log('port stage ms in all: ' + ms);
   console.log('reference ' + ref_root());

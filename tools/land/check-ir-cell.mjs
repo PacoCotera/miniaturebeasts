@@ -27,17 +27,17 @@ export const PARTS = ['ir', 'bake', 'layout', 'raised'];
 
 // A grid as plain data: typed arrays as arrays, functions left out (what the baker writes of it).
 function plain(x) {
-  return JSON.parse(JSON.stringify(x, (k, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v)));
+  return JSON.parse(JSON.stringify(x, (k, value) => (ArrayBuffer.isView(value) ? Array.from(value) : value)));
 }
 
 function grid_of(lay) {
-  const g = {};
-  for (const k of GRID_KEYS) g[k] = lay[k];
-  return plain(g);
+  const grid = {};
+  for (const k of GRID_KEYS) grid[k] = lay[k];
+  return plain(grid);
 }
 
-function note(res, part, cell, d) {
-  if (d !== null && res.first[part] === null) res.first[part] = { cell, key: d.key, index: d.index };
+function note(res, part, cell, difference) {
+  if (difference !== null && res.first[part] === null) res.first[part] = { cell, key: difference.key, index: difference.index };
 }
 
 function ir_part(ref, mine) {
@@ -47,47 +47,48 @@ function ir_part(ref, mine) {
 
 // The layout's record `o` of a cell of the home region G the port made: the region's own land, its spawn cells (the first nsp of the list),
 // its gate and deep cells.
-export function layout_o(G, cell, seed) {
-  return { key: String(cell), cell, land: G.land[cell], spawns: G.spawns.subarray(0, G.nsp), gate: G.gate, deep: G.deep, seed, shut: 0 };
+export function layout_o(region, cell, seed) {
+  return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
+    : region.deep, seed, shut: 0 };
 }
 
 // The layout of the port's place against the reference's own, no side shut.
-function layout_part(W, cell, place, ir, refGrid) {
-  const o = layout_o(W.E.C.W.regions[HOME_REGION], cell, W.E.C.seed);
-  const lay = land_layout(place, land_ir_read(ir, place), W.lay, o);
+function layout_part(env, cell, place, ir, refGrid) {
+  const layout_in = layout_o(env.E.C.W.regions[HOME_REGION], cell, env.E.C.seed);
+  const lay = land_layout(place, land_ir_read(ir, place), env.lay, layout_in);
   return diff_record(refGrid, land_grid(lay));
 }
 
 // raisedFn and coastWater of the reference's layout on every tile of the cell, against the port's two functions.
-function raised_part(W, X, Y, refLay) {
+function raised_part(env, slot_x, slot_y, refLay) {
   const out = new Uint8Array(CW * CH);
-  land_raised_grid(W.E.C, X, Y, out);
+  land_raised_grid(env.E.C, slot_x, slot_y, out);
   for (let i = 0; i < CW * CH; i++) {
     const x = i % CW;
     const y = (i / CW) | 0;
     if (out[i] !== (refLay.raisedFn(x, y) ? 1 : 0)) return { key: 'raised', index: i };
-    if (land_coast_water(W.E.C, X, Y, x, y) !== (refLay.coastWater(x, y) ? 1 : 0)) return { key: 'coastWater', index: i };
+    if (land_coast_water(env.E.C, slot_x, slot_y, x, y) !== (refLay.coastWater(x, y) ? 1 : 0)) return { key: 'coastWater', index: i };
   }
   return null;
 }
 
-export function cell_check(W, seed, cell, res) {
-  const R = W.R;
-  const X = SLOT[0] * MW + (cell % MW);
-  const Y = SLOT[1] * MH + Math.floor(cell / MW);
-  let t = performance.now();
-  const b = R.w7.bakedCell(R.ctx, seed, SLOT, cell, BIOME_V);
-  res.ms_ref += performance.now() - t;
-  t = performance.now();
-  const ir = land_ir_words(land_ir(W.E.C, X, Y, BIOME_V, W.O));
-  res.ms_port += performance.now() - t;
-  note(res, 'ir', cell, ir_part(b.ir, ir));
-  const place = land_bake(structuredClone(ir), W.rules);
-  note(res, 'bake', cell, place_diff(place, b.place));
-  const G = R.w7.genWorld7(seed, SLOT);
-  const read = R.baked.readBaked(R.baked.writeBaked(b.ir, b.place, { seed, cell }));
-  const refLay = R.w7.layout7(R.ctx, G, seed, SLOT, String(cell), () => false, BIOME_V, read);
-  note(res, 'layout', cell, layout_part(W, cell, place, ir, grid_of(refLay)));
-  note(res, 'raised', cell, raised_part(W, X, Y, refLay));
+export function cell_check(env, seed, cell, res) {
+  const reference = env.R;
+  const slot_x = SLOT[0] * MW + (cell % MW);
+  const slot_y = SLOT[1] * MH + Math.floor(cell / MW);
+  let started = performance.now();
+  const baked = reference.w7.bakedCell(reference.ctx, seed, SLOT, cell, BIOME_V);
+  res.ms_ref += performance.now() - started;
+  started = performance.now();
+  const ir = land_ir_words(land_ir(env.E.C, slot_x, slot_y, BIOME_V, env.O));
+  res.ms_port += performance.now() - started;
+  note(res, 'ir', cell, ir_part(baked.ir, ir));
+  const place = land_bake(structuredClone(ir), env.rules);
+  note(res, 'bake', cell, place_diff(place, baked.place));
+  const world = reference.w7.genWorld7(seed, SLOT);
+  const read = reference.baked.readBaked(reference.baked.writeBaked(baked.ir, baked.place, { seed, cell }));
+  const refLay = reference.w7.layout7(reference.ctx, world, seed, SLOT, String(cell), () => false, BIOME_V, read);
+  note(res, 'layout', cell, layout_part(env, cell, place, ir, grid_of(refLay)));
+  note(res, 'raised', cell, raised_part(env, slot_x, slot_y, refLay));
   res.cells++;
 }
