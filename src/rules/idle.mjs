@@ -45,8 +45,8 @@ function target_pod(game, lv) {
   let best_d = 0;
   for (let i = 0; i < pl.pod.n; i++) {
     if (pl.pod.hid[i] !== 0 || !seen_is_seen(game, lv, pl.pod.x[i], pl.pod.y[i])) continue;
-    const d = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
-    if (best < 0 || d < best_d) { best = i; best_d = d; }
+    const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
+    if (best < 0 || distance < best_d) { best = i; best_d = distance; }
   }
   if (best < 0) return 0;
   target.kind = TARGET_POD;
@@ -126,8 +126,8 @@ function front_plain(game, lv, x, y) {
   const grid = lv.grid;
   if (x < 0 || y < 0 || x >= grid.w || y >= grid.h) return seen_next_door(game, lv, x, y);
   if (level_piece_at(lv, x, y, 0) >= 0) return 0;   // a stone, a cup or the cave's piece (marks: 0 leaves a strike mark out, see above)
-  const t = grid.tiles[y * grid.w + x];
-  return t === T_DEEP || t === T_WADE || t === T_SCREE || t === T_BANK ? 0 : 1;
+  const kind = grid.tiles[y * grid.w + x];
+  return kind === T_DEEP || kind === T_WADE || kind === T_SCREE || kind === T_BANK ? 0 : 1;
 }
 
 // The reference's occupant 'tile' for ground that needs a partner: mud and scree a rambler, an earth bank a digger. No partner walks along
@@ -135,9 +135,9 @@ function front_plain(game, lv, x, y) {
 function soft_check(lv, fx, fy) {
   const grid = lv.grid;
   if (fx < 0 || fy < 0 || fx >= grid.w || fy >= grid.h) return CHECK_NONE;
-  const t = level_kind(lv, fy * grid.w + fx);
-  if (t === T_WADE || t === T_SCREE) return CHECK_NEEDS_RAMBLER;
-  return t === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
+  const kind = level_kind(lv, fy * grid.w + fx);
+  if (kind === T_WADE || kind === T_SCREE) return CHECK_NEEDS_RAMBLER;
+  return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
 }
 
 // Fruit in the hand and nothing of its own in front (the reference's patchAction, last block): open ground is "Put down the fruit";
@@ -240,9 +240,9 @@ function idle_press_bump(game) {
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
 function idle_soft_say(game, lv) {
-  const t = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.w + game.x + DIR_DX[game.facing]);
+  const kind = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.w + game.x + DIR_DX[game.facing]);
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);
-  game_set_msg(game, t === T_WADE ? MSG_BLOCK_WADE : t === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
+  game_set_msg(game, kind === T_WADE ? MSG_BLOCK_WADE : kind === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
 }

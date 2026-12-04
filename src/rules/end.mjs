@@ -61,8 +61,8 @@ function walk_tier(game, world) {
   let tier = 0;
   for (let i = 0; i < MAP_CELLS; i++) {
     if (game.place[i].exp_in === 0) continue;
-    const t = GROUND_TIER[world.lv[i].ground];
-    if (t > tier) tier = t;
+    const ground_tier = GROUND_TIER[world.lv[i].ground];
+    if (ground_tier > tier) tier = ground_tier;
   }
   return tier;
 }
@@ -75,7 +75,7 @@ function leave_sleeper(game, world) {
   const at = end_sleeper(game.hold);
   if (at < 0) return;
   const id = game.hold.pod_loika[at];
-  const p = game_here(game).pod;
+  const pods = game_here(game).pod;
   let x = game.hold.pod_bx[at];
   let y = game.hold.pod_by[at];
   if (game.phase === PHASE_PLACE) {
@@ -83,10 +83,10 @@ function leave_sleeper(game, world) {
     x = free >= 0 ? free % 64 : game.x;
     y = free >= 0 ? (free / 64) | 0 : game.y;
   }
-  podw_put_her(p, x, y, game.hold.pod_ground[at], HOW_NIGHT, id, game.hold.pod_bx[at], game.hold.pod_by[at]);
+  podw_put_her(pods, x, y, game.hold.pod_ground[at], HOW_NIGHT, id, game.hold.pod_bx[at], game.hold.pod_by[at]);
   // the genome seed is lost, as the reference's leaveSleepers loses it
-  podw_set_id(p, p.n - 1, game.hold.pod_sp[at], game.hold.pod_idk[at], game.hold.pod_ida[at], game.hold.pod_idb[at], game.hold.pod_name[at], GS_NONE);
-  podw_set_night(p, p.n - 1, game.days);
+  podw_set_id(pods, pods.n - 1, game.hold.pod_sp[at], game.hold.pod_idk[at], game.hold.pod_ida[at], game.hold.pod_idb[at], game.hold.pod_name[at], GS_NONE);
+  podw_set_night(pods, pods.n - 1, game.days);
   hold_pod_take(game.hold, at);
 }
 
@@ -121,7 +121,7 @@ export function end_run(game, world) {
   game_events_clear(game);
   game_msg_clear(game);
   game_set_carry(game, 0);   // the fruit in the hand is eaten or dropped at the end
-  const n = game.exp_n;
+  const expedition_count = game.exp_n;
   const trip = game.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
   trip_camp(game.trip);
   const places = end_places(game);
@@ -136,14 +136,14 @@ export function end_run(game, world) {
   break_end(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && game.days === 0) {
-    report_set(game.report, report_kind(branch, REP_WAITED), n, days, places, tier, 0, game.moments, -1);
+    report_set(game.report, report_kind(branch, REP_WAITED), expedition_count, days, places, tier, 0, game.moments, -1);
     trip_met_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
   }
   game_count_exp(game);
   game_last_in_take(game);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
-  if (places > 0) dock_trip_note(game, world, n);   // an expedition that explored is a trip for the Station
+  if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
   let kind = REP_EMPTY;
   let sealed = -1;
   if (end_hold_empty(game.hold)) kind = report_kind(branch, REP_EMPTY);   // after a break the hold is empty: the card is the break's
@@ -153,12 +153,12 @@ export function end_run(game, world) {
   } else {   // a night that passed with nothing explored still seals what the hold holds, as the reference's end does
     reach_counts(game, world, counts);
     sleeper_home(game);
-    sealed = bay_seal(game.bay, game.hold, game.trip, n, trip, counts.found, counts.total);
+    sealed = bay_seal(game.bay, game.hold, game.trip, expedition_count, trip, counts.found, counts.total);
     hold_clear(game.hold);
     kind = REP_SEALED;
   }
   trip_met_clear(game.trip);
-  report_set(game.report, kind, n, days, places, tier, 0, game.moments, sealed);
+  report_set(game.report, kind, expedition_count, days, places, tier, 0, game.moments, sealed);
   game_emit(game, EV_ENDED, branch, sealed);
   return branch;
 }

@@ -12,8 +12,8 @@ const TAKEN = STAND_PIECE | STAND_LOIKA_OUT | STAND_POD | STAND_SLAB | STAND_LEF
 const UNCLEAR = 1 << 20;
 const COMP_SIDE_OF_DIR = [1, 0, 3, 2];   // the way in by a step up is the south side's ground (grid.comp_side: north, south, west, east)
 
-function clamp(k, n) {
-  return k < 0 ? 0 : k >= n ? n - 1 : k;
+function clamp(k, limit) {
+  return k < 0 ? 0 : k >= limit ? limit - 1 : k;
 }
 
 // Is tile (x, y) of the place `lv` taken, for a way in?

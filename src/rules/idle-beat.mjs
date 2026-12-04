@@ -15,8 +15,8 @@ export function beat_here(game, out) {
   let best_d = 0;
   for (let i = 0; i < pl.pod.n; i++) {
     if (pl.pod.hid[i] === 0) continue;
-    const d = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
-    if (best < 0 || d < best_d) { best = i; best_d = d; }
+    const distance = Math.abs(pl.pod.x[i] - game.x) + Math.abs(pl.pod.y[i] - game.y);
+    if (best < 0 || distance < best_d) { best = i; best_d = distance; }
   }
   if (best < 0) return 0;
   out.x = pl.pod.x[best];
@@ -44,10 +44,10 @@ export function beat_way(game, world) {
   const here_y = (game.cell / MAP_W) | 0;
   for (let k = 0; k < world.n; k++) {
     const cell = world.cell[k];
-    const p = game_place(game, cell).pod;
-    for (let i = 0; i < p.n; i++) {
-      if (p.hid[i] === 0) continue;
-      if (cell === game.cell) beat_offer(p.x[i] - game.x, p.y[i] - game.y);
+    const pods = game_place(game, cell).pod;
+    for (let i = 0; i < pods.n; i++) {
+      if (pods.hid[i] === 0) continue;
+      if (cell === game.cell) beat_offer(pods.x[i] - game.x, pods.y[i] - game.y);
       else beat_offer((cell % MAP_W) - here_x, ((cell / MAP_W) | 0) - here_y);
     }
   }

@@ -28,9 +28,9 @@ const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 // Is Loika `id` a pod now: on the ground of any place, or in the case? (Or gone home in a sealed crate: the realm never makes her again.)
 export function night_asleep(game, id) {
   if (game.night.home[id]) return 1;
-  for (let s = 0; s < PLACE_RECS; s++) {
-    const p = game.place[s].pod;
-    for (let i = 0; i < p.n; i++) if (p.loika[i] === id) return 1;
+  for (let cell = 0; cell < PLACE_RECS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return 1;
   }
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return 1;
   return 0;
@@ -151,35 +151,35 @@ const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind an
 
 // She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on
 // any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
-function wake_here(game, lv, c) {
+function wake_here(game, lv, creature) {
   const cw = lv.cw;
   if (!cw) return;
-  const d = doings_new();
-  haunts_doings(cw.seed, c.id, d);
+  const doings = doings_new();
+  haunts_doings(cw.seed, creature.id, doings);
   const hs = new Int16Array(SLOT_N);
-  if (!haunts_on(cw.seed, c.id, cw.sites, d, game.days, hs)) return;
-  c.wary = d.wary;
-  c.drive = d.drive;
-  c.late = d.late;
-  const i = game_cr_add(game, c);
+  if (!haunts_on(cw.seed, creature.id, cw.sites, doings, game.days, hs)) return;
+  creature.wary = doings.wary;
+  creature.drive = doings.drive;
+  creature.late = doings.late;
+  const i = game_cr_add(game, creature);
   if (i < 0) return;
-  for (let s = 0; s < SLOT_N; s++) game_cr_haunts(game, i, s, hs[s]);
-  night_woke_set(game.night, c.id);
+  for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, hs[slot]);
+  night_woke_set(game.night, creature.id);
 }
 
 // First light, or his coming into a place that lay through a night without him (rules/turn.mjs turn_place): the pods of hers on the ground
 // of the place he stands in open and she stands on its tile. `say` adds the message box's line when that is not her bed (said at first
 // light, not on the later arrival).
 export function night_wake(game, lv, say) {
-  const p = game_here(game).pod;
-  for (let i = 0; i < p.n;) {
-    if (p.loika[i] === NO_LOIKA || p.night[i] >= game.days) { i += 1; continue; }
-    const id = p.loika[i];
-    const x = p.x[i];
-    const y = p.y[i];
-    const moved = x !== p.bx[i] || y !== p.by[i];
-    const sp = p.sp[i];
-    podw_remove(p, i);
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.n;) {
+    if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }
+    const id = pods.loika[i];
+    const x = pods.x[i];
+    const y = pods.y[i];
+    const moved = x !== pods.bx[i] || y !== pods.by[i];
+    const sp = pods.sp[i];
+    podw_remove(pods, i);
     game_emit(game, EV_WOKE, id, 0);
     WAKING.id = id;
     WAKING.sp = sp;

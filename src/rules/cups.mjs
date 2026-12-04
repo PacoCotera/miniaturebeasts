@@ -24,17 +24,17 @@ export function cups_check(game, lv, slot) {
 // The check button pressed on that cup: a hold at its most of Essence refuses with its line and spends nothing (the cup keeps its dew);
 // else the cup is empty, the action it was emptied at is kept, +1 Essence, one action. Returns 1 when a turn was spent, else 0.
 export function cups_confirm(game, lv, slot) {
-  const p = game_here(game).piece;
+  const piece = game_here(game).piece;
   game_events_clear(game);
   game_msg_clear(game);
-  if (!cup_full(lv, p, slot)) return 0;
+  if (!cup_full(lv, piece, slot)) return 0;
   if (game.hold.mat[MAT_S] >= CAP) {
     game_set_msg(game, MSG_REFUSE_DEW, 0, 0);
     return 0;
   }
   game_count_press(game);
-  piece_set_full(p, slot, 0);
-  piece_set_at(p, slot, game.acts);
+  piece_set_full(piece, slot, 0);
+  piece_set_at(piece, slot, game.acts);
   const got = hold_mat_add(game, MAT_S, 1);
   game_emit(game, EV_TOOK_DEW, MAT_S, got);
   game_set_msg(game, MSG_TOOK_ESSENCE, got, 0);
@@ -51,9 +51,9 @@ export function cups_left(game, lv, slot) {
 // is not in are not held, so their cups are not reached.
 export function cups_turn(game, lv) {
   if (game.slot < 0 || game.weather.marks[game.slot] === 0) return;
-  const p = game_here(game).piece;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_CUP) piece_set_full(p, s, 1);
+  const piece = game_here(game).piece;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] === FEAT_CUP) piece_set_full(piece, feature, 1);
   }
 }
 
@@ -61,11 +61,11 @@ export function cups_turn(game, lv) {
 // action of the place (rules/press.mjs, never in a cave).
 export function cups_fog(game, lv) {
   if (game.slot < 0 || weather_in_bank(game.weather, game.acts, game.slot) === 0) return;
-  const p = game_here(game).piece;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_CUP || cup_full(lv, p, s)) continue;
-    const at = p.at[s] > 0 ? p.at[s] : NEVER;
-    if (game.acts - at >= REFILL_ACTIONS) piece_set_full(p, s, 1);
+  const piece = game_here(game).piece;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_CUP || cup_full(lv, piece, feature)) continue;
+    const at = piece.at[feature] > 0 ? piece.at[feature] : NEVER;
+    if (game.acts - at >= REFILL_ACTIONS) piece_set_full(piece, feature, 1);
   }
 }
 
@@ -79,16 +79,16 @@ export function tufts_check(game, i) {
 // The check button pressed on that tuft: it leaves the ground, +1 Essence, one action; a full hold says why and takes no turn. Returns 1
 // when a turn was spent, else 0.
 export function tufts_confirm(game, i) {
-  const p = game_here(game).piece;
+  const piece = game_here(game).piece;
   game_events_clear(game);
   game_msg_clear(game);
-  if (i < 0 || i >= p.tuft_n) return 0;
+  if (i < 0 || i >= piece.tuft_n) return 0;
   if (game.hold.mat[MAT_S] >= CAP) {
     game_set_msg(game, MSG_REFUSE_TUFT, 0, 0);
     return 0;
   }
   game_count_press(game);
-  piece_tuft_remove(p, i);
+  piece_tuft_remove(piece, i);
   const got = hold_mat_add(game, MAT_S, 1);
   game_emit(game, EV_TOOK_TUFT, MAT_S, got);
   game_set_msg(game, MSG_TOOK_ESSENCE, got, 0);

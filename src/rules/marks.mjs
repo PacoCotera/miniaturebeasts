@@ -21,8 +21,8 @@ function marks_worth(lv) {
 
 // Is the mark at place `slot` one to act on: not faded and not read (the reference's `!strikeFaded(f) && !strikeIsRead`).
 function marks_live(game, lv, slot) {
-  const p = game_here(game).piece;
-  return mark_faded(lv, p, slot, game.trip.turn) === 0 && !mark_read(p, slot);
+  const piece = game_here(game).piece;
+  return mark_faded(lv, piece, slot, game.trip.turn) === 0 && !mark_read(piece, slot);
 }
 
 // What a press on the mark would add (strikeGain): its worth less what was already taken, no more than the hold has room for;
@@ -51,7 +51,7 @@ export function marks_check(game, lv, slot) {
 // mark stays. The mark keeps what was taken and is read, with the turn, only once its whole worth is taken. Returns 1 when a turn was
 // spent, else 0.
 export function marks_confirm(game, lv, slot) {
-  const p = game_here(game).piece;
+  const piece = game_here(game).piece;
   game_events_clear(game);
   game_msg_clear(game);
   if (!marks_live(game, lv, slot)) return 0;
@@ -62,9 +62,9 @@ export function marks_confirm(game, lv, slot) {
   }
   game_count_press(game);
   const got = hold_mat_add(game, MAT_D, put);
-  const took = p.took[slot] + got;
-  piece_set_took(p, slot, took);
-  if (took >= marks_worth(lv)) piece_set_read(p, slot, game.trip.turn);
+  const took = piece.took[slot] + got;
+  piece_set_took(piece, slot, took);
+  if (took >= marks_worth(lv)) piece_set_read(piece, slot, game.trip.turn);
   game_emit(game, EV_READ_MARK, MAT_D, got);
   game_set_msg(game, MSG_READ_MARK, got, 0);
   return 1;
@@ -98,13 +98,13 @@ function marks_on_screen(game, lv, x, y) {
 export function marks_near(game, lv, out) {
   let best = -1;
   let best_d = 0;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_MARK || !marks_live(game, lv, s) || marks_gain(game, lv, s) === 0) continue;
-    const x = lv.feat_x[s];
-    const y = lv.feat_y[s];
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_MARK || !marks_live(game, lv, feature) || marks_gain(game, lv, feature) === 0) continue;
+    const x = lv.feat_x[feature];
+    const y = lv.feat_y[feature];
     if (!seen_is_seen(game, lv, x, y) || marks_on_screen(game, lv, x, y) === 0) continue;
-    const d = Math.abs(x - game.x) + Math.abs(y - game.y);
-    if (best < 0 || d < best_d) { best = s; best_d = d; }
+    const distance = Math.abs(x - game.x) + Math.abs(y - game.y);
+    if (best < 0 || distance < best_d) { best = feature; best_d = distance; }
   }
   if (best < 0) return 0;
   out.x = lv.feat_x[best];

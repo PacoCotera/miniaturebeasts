@@ -19,16 +19,16 @@ import { game_set_lead } from '../state/lead.mjs';
 function lead_finds(game, world, cell) {
   const lv = world.lv[cell];
   const pl = game_place(game, cell);
-  let n = 0;
+  let found = 0;
   for (let i = 0; i < pl.pod.n; i++) {
     if (pl.pod.hid[i] === 0 && seen_is_seen_in(game, cell, lv, pl.pod.x[i], pl.pod.y[i]) && near_reachable(lv, pl.pod.x[i], pl.pod.y[i]))
-      n += 1;
+      found += 1;
   }
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_SLAB || pl.slab.left[s] <= 0) continue;
-    if (seen_is_seen_in(game, cell, lv, lv.feat_x[s], lv.feat_y[s]) && near_reachable(lv, lv.feat_x[s], lv.feat_y[s])) n += 1;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_SLAB || pl.slab.left[feature] <= 0) continue;
+    if (seen_is_seen_in(game, cell, lv, lv.feat_x[feature], lv.feat_y[feature]) && near_reachable(lv, lv.feat_x[feature], lv.feat_y[feature])) found += 1;
   }
-  return n;
+  return found;
 }
 
 // Whether the cell is one of the reach of the start he set out from (the places the Probe walks to).
@@ -43,10 +43,10 @@ function lead_take(game, world, start) {
   let best = -1;
   let best_d = 0;
   for (let k = 0; k < world.realm.reach_n[start]; k++) {
-    const c = world.realm.reach[start * REACH_MAX + k];
-    if (c === game.cell || !game.been[c] || world.lv[c] === null || lead_finds(game, world, c) === 0) continue;
-    const d = realm_cheb(c, game.cell);
-    if (best < 0 || d < best_d) { best = c; best_d = d; }
+    const cell = world.realm.reach[start * REACH_MAX + k];
+    if (cell === game.cell || !game.been[cell] || world.lv[cell] === null || lead_finds(game, world, cell) === 0) continue;
+    const distance = realm_cheb(cell, game.cell);
+    if (best < 0 || distance < best_d) { best = cell; best_d = distance; }
   }
   if (best < 0) return 0;
   return idle_way_of((best % MAP_W) - (game.cell % MAP_W), ((best / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
@@ -74,21 +74,21 @@ function lead_out(game, world, lv, start) {
   let best = -1;
   for (let i = 0; i < grid.open_n; i++) {
     const side = grid.open_side[i];
-    const c = side_cell(game.cell, side);
-    if (c < 0 || !reach_has(world, start, c) || game.been[c]) continue;
+    const next_cell = side_cell(game.cell, side);
+    if (next_cell < 0 || !reach_has(world, start, next_cell) || game.been[next_cell]) continue;
     const along = Math.abs(grid.open_from[i] + grid.open_to[i] - 2 * (side === PLACE_SIDE_N || side === PLACE_SIDE_S ? game.x : game.y));
     const across = side === PLACE_SIDE_N ? game.y : side === PLACE_SIDE_S ? grid.h - game.y : side === PLACE_SIDE_W ? game.x : grid.w - game.x;
-    const d = along + 2 * across;
-    if (best < 0 || d < best) { best = d; way = side_way(side); }
+    const score = along + 2 * across;
+    if (best < 0 || score < best) { best = score; way = side_way(side); }
   }
   return way;
 }
 
 // How many pods lie in all the places (the reference's S.pods.length): the lead is kept until one is added or taken.
 function lead_pods(game, world) {
-  let n = 0;
-  for (let i = 0; i < world.n; i++) n += game_place(game, world.cell[i]).pod.n;
-  return n;
+  let found = 0;
+  for (let i = 0; i < world.n; i++) found += game_place(game, world.cell[i]).pod.n;
+  return found;
 }
 
 // The lead from where he stands, as a way (WAY_ code), or 0 for none. w is the places he may walk to (null: the one place alone, no lead).

@@ -35,9 +35,9 @@ const ENV = { w: 0, h: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_
 
 // The props of the place, marked on the cleared marks: grass and reeds are cover, a tree and a boulder block sight.
 function env_marks(cw) {
-  for (let p = 0; p < cw.prop_n; p++) {
-    const at = cw.prop_y[p] * ENV.w + cw.prop_x[p];
-    const fam = cw.prop_fam[p];
+  for (let prop = 0; prop < cw.prop_n; prop++) {
+    const at = cw.prop_y[prop] * ENV.w + cw.prop_x[prop];
+    const fam = cw.prop_fam[prop];
     if (fam === FAM_SWEEPS || fam === FAM_REEDS) ENV.mark[at] |= MARK_COVER;
     else if (fam === FAM_TREES || fam === FAM_ROCKS) ENV.mark[at] |= MARK_BLOCK;
   }
@@ -71,17 +71,17 @@ function tile_at(x, y) {
 
 // Does a prop or a raised edge stop sight on tile (x, y)? A rock, trunk, cliff, cave wall, cliff face and lip do; so does off the place.
 function blocks(x, y) {
-  const t = tile_at(x, y);
-  if (t < 0) return 1;
-  if (t === T_ROCK || t === T_TRUNK || t === T_CLIFF || t === T_CWALL || t === T_FACE || t === T_LIP) return 1;
+  const tile = tile_at(x, y);
+  if (tile < 0) return 1;
+  if (tile === T_ROCK || tile === T_TRUNK || tile === T_CLIFF || tile === T_CWALL || tile === T_FACE || tile === T_LIP) return 1;
   return (ENV.mark[y * ENV.w + x] & MARK_BLOCK) !== 0 ? 1 : 0;
 }
 
 // The ground under a step: tall grass, reeds and a prop of grass or reeds are cover; sand, scree and a wade are open.
 function ground_at(x, y) {
-  const t = tile_at(x, y);
-  if (t === T_TALL || t === T_REEDS || (t >= 0 && (ENV.mark[y * ENV.w + x] & MARK_COVER) !== 0)) return GROUND_COVER;
-  return t === T_SAND || t === T_SCREE || t === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
+  const tile = tile_at(x, y);
+  if (tile === T_TALL || tile === T_REEDS || (tile >= 0 && (ENV.mark[y * ENV.w + x] & MARK_COVER) !== 0)) return GROUND_COVER;
+  return tile === T_SAND || tile === T_SCREE || tile === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
 }
 
 // Her wariness (whole percent) as its row of the carry table: -1 calm, 0 steady, 1 wary (the reference's wariness1).
@@ -111,10 +111,10 @@ export function ease_carry(cx, cy, x, y, gait, wary) {
 // A straight line between two tiles' centres is blocked by a prop or a raised edge on a tile between them (never the two ends). The tile on
 // the line is the nearest whole one (halves up).
 export function ease_los(ax, ay, bx, by) {
-  const n = cheb(ax, ay, bx, by);
-  for (let i = 1; i < n; i++) {
-    const x = Math.floor((2 * (ax * (n - i) + bx * i) + n) / (2 * n));
-    const y = Math.floor((2 * (ay * (n - i) + by * i) + n) / (2 * n));
+  const span = cheb(ax, ay, bx, by);
+  for (let i = 1; i < span; i++) {
+    const x = Math.floor((2 * (ax * (span - i) + bx * i) + span) / (2 * span));
+    const y = Math.floor((2 * (ay * (span - i) + by * i) + span) / (2 * span));
     if (blocks(x, y) === 1) return 0;
   }
   return 1;
@@ -123,10 +123,10 @@ export function ease_los(ax, ay, bx, by) {
 // Does one at (cx, cy) hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre,
 // and in sight.
 export function ease_heard(cx, cy, x, y, gait, wary) {
-  const v = ease_carry(cx, cy, x, y, gait, wary);
+  const carry = ease_carry(cx, cy, x, y, gait, wary);
   const dx = x - cx;
   const dy = y - cy;
-  return dx * dx + dy * dy <= v * v && ease_los(x, y, cx, cy) === 1 ? 1 : 0;
+  return dx * dx + dy * dy <= carry * carry && ease_los(x, y, cx, cy) === 1 ? 1 : 0;
 }
 
 // How long she lets him stay within 2 tiles at (x, y): STAY less twice the creeping carry there.
@@ -192,12 +192,12 @@ function stay_tick(game, i, px, py) {
     game_cr_crowd_set(game, i, 0);
     return 0;
   }
-  const n = Math.min(255, pl.cr_crowd[i] + 1);
-  if (n > ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i]))) {
+  const stay = Math.min(255, pl.cr_crowd[i] + 1);
+  if (stay > ease_stay_at(pl.cr_x[i], pl.cr_y[i], px, py, ease_wary_row(pl.cr_wary[i]))) {
     game_cr_crowd_set(game, i, 0);
     return 1;
   }
-  game_cr_crowd_set(game, i, n);
+  game_cr_crowd_set(game, i, stay);
   return 0;
 }
 
@@ -221,12 +221,12 @@ function step_heard(game, pl, i, x, fed) {
 
 // Is this light heard: his step, else the stay running out (a fed Loika, and holding fruit toward her, run no stay). A heard step from
 // beyond 2 tiles ends her stay count.
-function hears(game, pl, i, h, fed) {
-  if (h === HEARD) {
+function hears(game, pl, i, habit, fed) {
+  if (habit === HEARD) {
     if (cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) > STAY_NEAR) game_cr_crowd_set(game, i, 0);
     return 1;
   }
-  return h === HEARD_NOT && fed === 0 ? stay_tick(game, i, game.x, game.y) : 0;
+  return habit === HEARD_NOT && fed === 0 ? stay_tick(game, i, game.x, game.y) : 0;
 }
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.

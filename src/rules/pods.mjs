@@ -23,31 +23,31 @@ const id_text = new Uint8Array(POD_ID_MAX);
 
 // The genome seed of a pod: hash(seed, 'gs', its id, its species, the world turn), the reference's takePod. A pod that has one keeps it.
 export function pods_gs(seed, turn, sp, idk, ida, idb) {
-  const n = pod_id_spell(idk, ida, idb, id_text);
-  let h = dice_int(dice_start(), seed);
-  h = dice_str(h, 'gs');
-  h = dice_bytes(h, id_text, n);
-  h = dice_int(h, sp);
-  h = dice_int(h, turn);
-  return dice_end(h);
+  const spelled = pod_id_spell(idk, ida, idb, id_text);
+  let hash = dice_int(dice_start(), seed);
+  hash = dice_str(hash, 'gs');
+  hash = dice_bytes(hash, id_text, spelled);
+  hash = dice_int(hash, sp);
+  hash = dice_int(hash, turn);
+  return dice_end(hash);
 }
 
 // Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone),
 // for every pod in the case, the crates and the places that is a Loika's.
 function pods_settle_names(game) {
-  const h = game.hold;
-  const b = game.bay;
+  const hold = game.hold;
+  const bay = game.bay;
   const no = game.night.name_no;
-  for (let i = 0; i < h.pod_n; i++) if (h.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(h, i, no[h.pod_loika[i]]);
-  for (let c = 0; c < b.n; c++) {
-    for (let i = 0; i < b.pod_n[c]; i++) {
-      const at = c * POD_MAX + i;
-      if (b.pod_loika[at] !== NO_LOIKA) bay_pod_set_name(b, at, no[b.pod_loika[at]]);
+  for (let i = 0; i < hold.pod_n; i++) if (hold.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(hold, i, no[hold.pod_loika[i]]);
+  for (let crate = 0; crate < bay.n; crate++) {
+    for (let i = 0; i < bay.pod_n[crate]; i++) {
+      const at = crate * POD_MAX + i;
+      if (bay.pod_loika[at] !== NO_LOIKA) bay_pod_set_name(bay, at, no[bay.pod_loika[at]]);
     }
   }
   for (let cell = 0; cell < MAP_CELLS; cell++) {
-    const p = game.place[cell].pod;
-    for (let i = 0; i < p.n; i++) if (p.loika[i] !== NO_LOIKA) podw_set_name(p, i, no[p.loika[i]]);
+    const pods = game.place[cell].pod;
+    for (let i = 0; i < pods.n; i++) if (pods.loika[i] !== NO_LOIKA) podw_set_name(pods, i, no[pods.loika[i]]);
   }
 }
 
@@ -55,25 +55,25 @@ function pods_settle_names(game) {
 // case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
 // own is left as it is.
 export function pods_settle(game) {
-  const h = game.hold;
-  const b = game.bay;
+  const hold = game.hold;
+  const bay = game.bay;
   const seed = game.trip.seed;
   pods_settle_names(game);
-  for (let i = 0; i < h.pod_n; i++) {
-    if (h.pod_gs[i] === GS_NONE) hold_pod_set_gs(h, i, pods_gs(seed, game.trip.turn, h.pod_sp[i], h.pod_idk[i], h.pod_ida[i], h.pod_idb[i]));
+  for (let i = 0; i < hold.pod_n; i++) {
+    if (hold.pod_gs[i] === GS_NONE) hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]));
   }
-  for (let i = 0; i < h.sample_n; i++) {
-    if (h.sample_id[i] === 0) hold_sample_set_id(h, i, hold_sample_id(seed, h.sample_from[i], h.sample_item[i]));
+  for (let i = 0; i < hold.sample_n; i++) {
+    if (hold.sample_id[i] === 0) hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i]));
   }
-  for (let c = 0; c < b.n; c++) {
-    for (let i = 0; i < b.pod_n[c]; i++) {
-      const at = c * POD_MAX + i;
-      if (b.pod_gs[at] === GS_NONE)
-        bay_pod_set_gs(b, at, pods_gs(seed, b.turn[c], b.pod_sp[at], b.pod_idk[at], b.pod_ida[at], b.pod_idb[at]));
+  for (let crate = 0; crate < bay.n; crate++) {
+    for (let i = 0; i < bay.pod_n[crate]; i++) {
+      const at = crate * POD_MAX + i;
+      if (bay.pod_gs[at] === GS_NONE)
+        bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at]));
     }
-    for (let i = 0; i < b.sample_n[c]; i++) {
-      const at = c * SAMPLE_MAX + i;
-      if (b.sample_id[at] === 0) bay_sample_set_id(b, at, hold_sample_id(seed, b.sample_from[at], b.sample_item[at]));
+    for (let i = 0; i < bay.sample_n[crate]; i++) {
+      const at = crate * SAMPLE_MAX + i;
+      if (bay.sample_id[at] === 0) bay_sample_set_id(bay, at, hold_sample_id(seed, bay.sample_from[at], bay.sample_item[at]));
     }
   }
 }
@@ -90,13 +90,13 @@ const slab_text = new Uint8Array(POD_ID_MAX);
 // place's cell as text and the feature's id the text s<n>, both text there, so a number
 // would hash to another value.
 function slab_hash(seed, cell, feat) {
-  let h = dice_str(dice_int(dice_start(), seed), 'slab');
-  h = dice_bytes(h, slab_text, pod_id_digits(slab_text, 0, cell));
+  let hash = dice_str(dice_int(dice_start(), seed), 'slab');
+  hash = dice_bytes(hash, slab_text, pod_id_digits(slab_text, 0, cell));
   if (feat >= 0) {
     slab_text[0] = LETTER_S;
-    h = dice_bytes(h, slab_text, pod_id_digits(slab_text, 1, feat));
+    hash = dice_bytes(hash, slab_text, pod_id_digits(slab_text, 1, feat));
   }
-  return dice_end(h);
+  return dice_end(hash);
 }
 
 // The kind of the pod found under slab `feat` of the place `cell` (the reference's pushSlab): among the creatures the realm lists in the
@@ -117,23 +117,23 @@ export function pods_slab_kind(roster, seed, cell, feat) {
 // A slab pushed for the first time shows its pod on the slab's old tile: the pod of that cell and feature (the reference's
 // `s:<cell>:<feature>`), of the kind pods_slab_kind picks.
 export function pods_put_slab(game, lv, slot) {
-  const p = game_here(game).pod;
-  podw_put(p, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
-  podw_set_id(p, p.n - 1, pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]), IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
+  const pods = game_here(game).pod;
+  podw_put(pods, lv.feat_x[slot], lv.feat_y[slot], lv.ground, HOW_SLAB);
+  podw_set_id(pods, pods.n - 1, pods_slab_kind(game.roster, game.trip.seed, game.cell, lv.feat_id[slot]), IDK_SLAB, game.cell, lv.feat_id[slot], 0, GS_NONE);
 }
 
 // The pod at place `at` of the ground list goes into the case after the others, taken in this expedition and in this place; its genome seed
 // is fixed now unless it already has one.
 export function pods_to_case(game, at) {
-  const p = game_here(game).pod;
+  const pods = game_here(game).pod;
   const to = game.hold.pod_n;
-  hold_pod_put_her(game.hold, to, p.ground[at], p.how[at], game.exp_n, p.loika[at], p.bx[at], p.by[at]);
-  const gs = p.gs[at] !== GS_NONE ? p.gs[at] : pods_gs(game.trip.seed, game.trip.turn, p.sp[at], p.idk[at], p.ida[at], p.idb[at]);
-  hold_pod_set_id(game.hold, to, p.sp[at], p.idk[at], p.ida[at], p.idb[at], game.cell, p.name[at], gs);
+  hold_pod_put_her(game.hold, to, pods.ground[at], pods.how[at], game.exp_n, pods.loika[at], pods.bx[at], pods.by[at]);
+  const gs = pods.gs[at] !== GS_NONE ? pods.gs[at] : pods_gs(game.trip.seed, game.trip.turn, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]);
+  hold_pod_set_id(game.hold, to, pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at], game.cell, pods.name[at], gs);
   // the reference's gotNow(): the part of day now and the place's ground word
-  hold_pod_set_got(game.hold, to, day_part(game.spent), p.ground[at]);
-  hold_pod_set_bur(game.hold, to, p.bur[at]);   // a dug pod keeps it: "from a hole"
-  podw_remove(p, at);
+  hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);
+  hold_pod_set_bur(game.hold, to, pods.bur[at]);   // a dug pod keeps it: "from a hole"
+  podw_remove(pods, at);
 }
 
 // The check button on a pod: it goes into the case. Returns 1 when taken.
@@ -162,16 +162,16 @@ export function pods_call_mark(game, lv) {
 // A Call finds the hidden pods of the place `pl` that lie within its round (the reference's inCall: the squared distance from (cx, cy), the
 // place's own tile coordinates, at most r * r + r): they show and stay outlined. Returns how many were found; reads no veil, a pod on a
 // tile not yet lifted is found as well.
-export function pods_call_find(pl, cx, cy, r) {
-  const limit = r * r + r;
-  let n = 0;
+export function pods_call_find(pl, cx, cy, radius) {
+  const limit = radius * radius + radius;
+  let found = 0;
   for (let i = 0; i < pl.pod.n; i++) {
     if (pl.pod.hid[i] === 0) continue;
     const dx = pl.pod.x[i] - cx;
     const dy = pl.pod.y[i] - cy;
     if (dx * dx + dy * dy > limit) continue;
     podw_show(pl.pod, i);
-    n += 1;
+    found += 1;
   }
-  return n;
+  return found;
 }

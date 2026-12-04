@@ -77,7 +77,7 @@ export function stones_press_confirm(game) {
 // else the Energy goes in (what fits), a storm charge keeps what did not fit, the stone is drawn for this turn, one action. Returns 1 when
 // a turn was spent (the caller pays the day's light), else 0.
 export function stones_confirm(game, lv, slot) {
-  const p = game_here(game).piece;
+  const piece = game_here(game).piece;
   game_events_clear(game);
   game_msg_clear(game);
   const pull = stones_pull(game, lv, slot);
@@ -86,11 +86,11 @@ export function stones_confirm(game, lv, slot) {
     game_set_msg(game, MSG_REFUSE_CHARGE, 0, 0);
     return 0;
   }
-  const storm = stone_charge(lv, p, slot);
+  const storm = stone_charge(lv, piece, slot);
   game_count_press(game);
   const got = hold_mat_add(game, MAT_E, pull);
-  if (storm > 0) piece_set_ch(p, slot, pull - got);
-  piece_set_wt(p, slot, game.trip.turn);
+  if (storm > 0) piece_set_ch(piece, slot, pull - got);
+  piece_set_wt(piece, slot, game.trip.turn);
   game_emit(game, EV_TOOK_CHARGE, MAT_E, got);
   if (got < pull) game_set_msg(game, MSG_STONE_KEEPS, MAT_E, 0);
   else game_set_msg(game, MSG_TOOK_CHARGE, got, 0);
@@ -100,9 +100,9 @@ export function stones_confirm(game, lv, slot) {
 // What the stone at place `slot` has to take, for the Call's list and the bottom line: LEFT_CHARGE (a storm charge left), LEFT_WARM (warm
 // this turn), or 0 for nothing (:1555). The caller has checked that the tile is lifted and ground to reach it lies beside it.
 export function stones_left(game, lv, slot) {
-  const p = game_here(game).piece;
-  if (stone_charge(lv, p, slot) > 0) return LEFT_CHARGE;
-  return stone_warm(lv, p, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
+  const piece = game_here(game).piece;
+  if (stone_charge(lv, piece, slot) > 0) return LEFT_CHARGE;
+  return stone_warm(lv, piece, slot, lv.feat_id[slot], game.trip.turn, lv.ground === GROUND_CAVE ? 1 : 0) ? LEFT_WARM : 0;
 }
 
 // The nearest stone to face for "Face the stone" (the reference's nearStone(P, lay, 1), :894): the nearest seen stone with something to
@@ -112,13 +112,13 @@ export function stones_near(game, lv, out) {
   if (game.hold.mat[MAT_E] > 0) return 0;
   let best = -1;
   let best_d = 0;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_STONE || stones_pull(game, lv, s) <= 0) continue;
-    const x = lv.feat_x[s];
-    const y = lv.feat_y[s];
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_STONE || stones_pull(game, lv, feature) <= 0) continue;
+    const x = lv.feat_x[feature];
+    const y = lv.feat_y[feature];
     if (!seen_is_seen(game, lv, x, y)) continue;
-    const d = Math.abs(x - game.x) + Math.abs(y - game.y);
-    if (best < 0 || d < best_d) { best = s; best_d = d; }
+    const distance = Math.abs(x - game.x) + Math.abs(y - game.y);
+    if (best < 0 || distance < best_d) { best = feature; best_d = distance; }
   }
   if (best < 0) return 0;
   out.x = lv.feat_x[best];
@@ -131,14 +131,14 @@ export function stones_near(game, lv, out) {
 // charge, has had its ring seen this turn; the ring stops blinking (render/pieces.mjs reads wseen). Called once an action with the place's
 // level, from rules/press.mjs after the creatures.
 export function stones_act(game, lv) {
-  const p = game_here(game).piece;
+  const piece = game_here(game).piece;
   if (lv.ground === GROUND_CAVE) return;
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] !== FEAT_STONE || p.wseen[s] === game.trip.turn) continue;
-    const x = lv.feat_x[s];
-    const y = lv.feat_y[s];
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] !== FEAT_STONE || piece.wseen[feature] === game.trip.turn) continue;
+    const x = lv.feat_x[feature];
+    const y = lv.feat_y[feature];
     if (Math.max(Math.abs(x - game.x), Math.abs(y - game.y)) > 3 || !seen_is_seen(game, lv, x, y)) continue;
-    if (stone_charge(lv, p, s) <= 0 && stone_warm(lv, p, s, lv.feat_id[s], game.trip.turn, 0)) piece_set_wseen(p, s, game.trip.turn);
+    if (stone_charge(lv, piece, feature) <= 0 && stone_warm(lv, piece, feature, lv.feat_id[feature], game.trip.turn, 0)) piece_set_wseen(piece, feature, game.trip.turn);
   }
 }
 

@@ -43,7 +43,7 @@ export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it
 // The prints of the place, as fixed lists: the creature (its place in the place's list), the haunt (its place in the site list), the part
 // of day she was there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile, the tile the print
 // is drawn on (-1 for none).
-const L = {
+const PRINT_LIST = {
   n: 0,
   cr: new Int16Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
   gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
@@ -56,9 +56,9 @@ const WORK = { lv: null, sites: null, i: 0, cur: NO_SITE, dew_now: 0 };
 const PICK = { k: -1, kind: PRINTS_NONE };
 
 // Do two haunts lie at the same tile (a haunt that is none lies nowhere)?
-function same_site(a, b) {
-  if (a === NO_SITE || b === NO_SITE) return 0;
-  return WORK.sites.x[a] === WORK.sites.x[b] && WORK.sites.y[a] === WORK.sites.y[b] ? 1 : 0;
+function same_site(first, second) {
+  if (first === NO_SITE || second === NO_SITE) return 0;
+  return WORK.sites.x[first] === WORK.sites.x[second] && WORK.sites.y[first] === WORK.sites.y[second] ? 1 : 0;
 }
 
 // The haunt she keeps at part `part` of the day (the reference's hauntOf).
@@ -74,8 +74,8 @@ function dew_lies(part) {
 
 // Does a set piece (a bush, a slab, a pod's place; not a mark) stand on the tile.
 function feat_on(lv, x, y) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_x[s] === x && lv.feat_y[s] === y && lv.feat_kind[s] !== FEAT_MARK) return 1;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_x[feature] === x && lv.feat_y[feature] === y && lv.feat_kind[feature] !== FEAT_MARK) return 1;
   }
   return 0;
 }
@@ -95,10 +95,10 @@ function print_free(lv, x, y) {
 // decal on it; -1 for none (the read still works).
 function print_mark(lv, sx, sy) {
   const grid = lv.grid;
-  for (let r = 0; r <= PRINT_MARK_RING; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (cheb(dx, dy, 0, 0) !== r) continue;
+  for (let ring = 0; ring <= PRINT_MARK_RING; ring++) {
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (cheb(dx, dy, 0, 0) !== ring) continue;
         const x = sx + dx;
         const y = sy + dy;
         if (!print_free(lv, x, y)) continue;
@@ -112,26 +112,26 @@ function print_mark(lv, sx, sy) {
 // One print, when its haunt has a tile to stand on.
 function list_push(game, site, part, yday, gone, to, to_part) {
   const at = haunts_stand(WORK.sites, site, print_free, WORK.lv);
-  if (at < 0 || L.n >= PRINT_MAX) return;
-  const k = L.n;
+  if (at < 0 || PRINT_LIST.n >= PRINT_MAX) return;
+  const k = PRINT_LIST.n;
   const mark = print_mark(WORK.lv, at % TILE_KEY, (at / TILE_KEY) | 0);
-  L.cr[k] = WORK.i;
-  L.site[k] = site;
-  L.part[k] = part;
-  L.yday[k] = yday;
-  L.gone[k] = gone;
-  L.to[k] = to;
-  L.to_part[k] = to_part;
-  L.sx[k] = at % TILE_KEY;
-  L.sy[k] = (at / TILE_KEY) | 0;
-  L.mx[k] = mark < 0 ? -1 : mark % TILE_KEY;
-  L.my[k] = mark < 0 ? -1 : (mark / TILE_KEY) | 0;
-  L.n += 1;
+  PRINT_LIST.cr[k] = WORK.i;
+  PRINT_LIST.site[k] = site;
+  PRINT_LIST.part[k] = part;
+  PRINT_LIST.yday[k] = yday;
+  PRINT_LIST.gone[k] = gone;
+  PRINT_LIST.to[k] = to;
+  PRINT_LIST.to_part[k] = to_part;
+  PRINT_LIST.sx[k] = at % TILE_KEY;
+  PRINT_LIST.sy[k] = (at / TILE_KEY) | 0;
+  PRINT_LIST.mx[k] = mark < 0 ? -1 : mark % TILE_KEY;
+  PRINT_LIST.my[k] = mark < 0 ? -1 : (mark / TILE_KEY) | 0;
+  PRINT_LIST.n += 1;
 }
 
 // Is a print of this haunt listed for the creature already?
 function listed(site) {
-  for (let k = 0; k < L.n; k++) if (L.cr[k] === WORK.i && same_site(L.site[k], site)) return 1;
+  for (let k = 0; k < PRINT_LIST.n; k++) if (PRINT_LIST.cr[k] === WORK.i && same_site(PRINT_LIST.site[k], site)) return 1;
   return 0;
 }
 
@@ -158,24 +158,24 @@ function creature_prints(game, i, part) {
   WORK.cur = haunt_at(game, part);
   WORK.dew_now = dew_lies(part);
   if (pl.cr_gone[i] !== 0 && WORK.cur !== NO_SITE) list_push(game, WORK.cur, part, 0, 1, NO_SITE, 0);
-  for (let p = part - 1; p >= 0; p--) {
-    if (!same_site(haunt_at(game, p), haunt_at(game, p + 1))) left_add(game, haunt_at(game, p), p, 0);
+  for (let part_of_day = part - 1; part_of_day >= 0; part_of_day--) {
+    if (!same_site(haunt_at(game, part_of_day), haunt_at(game, part_of_day + 1))) left_add(game, haunt_at(game, part_of_day), part_of_day, 0);
   }
   if (part > PART_MORNING || game.exp_n === 1) return;
-  for (let p = DAY_PART_N - 1; p >= PART_AFTERNOON; p--) {
-    if (!same_site(haunt_at(game, p), haunt_at(game, (p + 1) % DAY_PART_N))) left_add(game, haunt_at(game, p), p, 1);
+  for (let part_of_day = DAY_PART_N - 1; part_of_day >= PART_AFTERNOON; part_of_day--) {
+    if (!same_site(haunt_at(game, part_of_day), haunt_at(game, (part_of_day + 1) % DAY_PART_N))) left_add(game, haunt_at(game, part_of_day), part_of_day, 1);
   }
 }
 
 // Does she keep any haunt (a creature of a kind with no routine keeps none)?
 function keeps_haunts(game, i) {
-  for (let s = 0; s < SLOT_N; s++) if (game_here(game).cr_hs[i * SLOT_N + s] !== NO_SITE) return 1;
+  for (let slot = 0; slot < SLOT_N; slot++) if (game_here(game).cr_hs[i * SLOT_N + slot] !== NO_SITE) return 1;
   return 0;
 }
 
 // The prints lying in the place now, into the list (the reference's printsHere). None in a cave.
 function prints_fill(game, lv) {
-  L.n = 0;
+  PRINT_LIST.n = 0;
   if (!lv.cw || lv.ground === GROUND_CAVE) return;
   WORK.lv = lv;
   WORK.sites = lv.cw.sites;
@@ -187,32 +187,32 @@ function prints_fill(game, lv) {
 
 // Where the explorer reads print k from: the tile it is drawn on, else its stand tile.
 function print_x(k) {
-  return L.mx[k] >= 0 ? L.mx[k] : L.sx[k];
+  return PRINT_LIST.mx[k] >= 0 ? PRINT_LIST.mx[k] : PRINT_LIST.sx[k];
 }
 function print_y(k) {
-  return L.mx[k] >= 0 ? L.my[k] : L.sy[k];
+  return PRINT_LIST.mx[k] >= 0 ? PRINT_LIST.my[k] : PRINT_LIST.sy[k];
 }
 
 function was_read(game, k) {
-  return night_read_has(game.night, game_here(game).cr_id[L.cr[k]], WORK.sites.x[L.site[k]], WORK.sites.y[L.site[k]]);
+  return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[PRINT_LIST.site[k]], WORK.sites.y[PRINT_LIST.site[k]]);
 }
 
 // The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding or more than
 // PRINT_STAY from it.
 function print_to_read(game) {
   const pl = game_here(game);
-  for (let k = 0; k < L.n; k++) {
-    const i = L.cr[k];
+  for (let k = 0; k < PRINT_LIST.n; k++) {
+    const i = PRINT_LIST.cr[k];
     if (was_read(game, k) || cheb(game.x, game.y, print_x(k), print_y(k)) > PRINT_NEAR) continue;
-    if (pl.cr_gone[i] !== 0 || pl.cr_hide[i] !== 0 || cheb(pl.cr_x[i], pl.cr_y[i], L.sx[k], L.sy[k]) > PRINT_STAY) return k;
+    if (pl.cr_gone[i] !== 0 || pl.cr_hide[i] !== 0 || cheb(pl.cr_x[i], pl.cr_y[i], PRINT_LIST.sx[k], PRINT_LIST.sy[k]) > PRINT_STAY) return k;
   }
   return -1;
 }
 
 // A print drawn on a tile within a tile of the explorer (the reference's printsReadNear: read already, or not).
 function print_near(game) {
-  for (let k = 0; k < L.n; k++) {
-    if (L.mx[k] >= 0 && cheb(game.x, game.y, L.mx[k], L.my[k]) <= PRINT_NEAR) return k;
+  for (let k = 0; k < PRINT_LIST.n; k++) {
+    if (PRINT_LIST.mx[k] >= 0 && cheb(game.x, game.y, PRINT_LIST.mx[k], PRINT_LIST.my[k]) <= PRINT_NEAR) return k;
   }
   return -1;
 }
@@ -262,16 +262,16 @@ export function prints_tile() {
 // Where she went, as the message says it: her bed when she left at dusk or night for it, else the kind of the haunt, else a haunt
 // with no name.
 function went_of(k, sites) {
-  if (L.to_part[k] === PART_DUSK || L.to_part[k] === PART_NIGHT) return HINT_BED;
-  const kind = HINT_OF_SITE[sites.k[L.to[k]]];
+  if (PRINT_LIST.to_part[k] === PART_DUSK || PRINT_LIST.to_part[k] === PART_NIGHT) return HINT_BED;
+  const kind = HINT_OF_SITE[sites.k[PRINT_LIST.to[k]]];
   return kind === 0 ? PRINT_WENT_ANY : kind;
 }
 
 // The print's message number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
 function say_of(k, sites) {
-  let b = L.part[k] | (L.yday[k] << PRINT_SAY_YDAY) | (L.gone[k] << PRINT_SAY_BOLTED);
-  if (L.to[k] !== NO_SITE) b |= (went_of(k, sites) << PRINT_SAY_WENT) | (L.to_part[k] << PRINT_SAY_LEFT);
-  return b;
+  let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (PRINT_LIST.gone[k] << PRINT_SAY_BOLTED);
+  if (PRINT_LIST.to[k] !== NO_SITE) bits |= (went_of(k, sites) << PRINT_SAY_WENT) | (PRINT_LIST.to_part[k] << PRINT_SAY_LEFT);
+  return bits;
 }
 
 // What reading writes of her page: that haunt (its tile and kind, her bed when it is her bed) at that part of day, only once she is named:
@@ -279,11 +279,11 @@ function say_of(k, sites) {
 // before she is met are not hers.
 function page_put(game, k, sites) {
   const pl = game_here(game);
-  const id = pl.cr_id[L.cr[k]];
+  const id = pl.cr_id[PRINT_LIST.cr[k]];
   if (night_is_named(game.night, id) === 0) return;
-  const site = L.site[k];
-  const bed = pl.cr_hs[L.cr[k] * SLOT_N + SLOT_BED];
-  her_keep_put(game.her, id, L.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);
+  const site = PRINT_LIST.site[k];
+  const bed = pl.cr_hs[PRINT_LIST.cr[k] * SLOT_N + SLOT_BED];
+  her_keep_put(game.her, id, PRINT_LIST.part[k], sites.x[site], sites.y[site], same_site(bed, site) ? HINT_BED : HINT_OF_SITE[sites.k[site]]);
 }
 
 // The check button pressed on the prints the last check chose. A new read marks the haunt read today, writes her page, the Log's row (land:
@@ -294,7 +294,7 @@ function page_put(game, k, sites) {
 export function prints_confirm(game, land) {
   const k = PICK.k;
   const sites = WORK.sites;
-  const id = game_here(game).cr_id[L.cr[k]];
+  const id = game_here(game).cr_id[PRINT_LIST.cr[k]];
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);
@@ -302,11 +302,11 @@ export function prints_confirm(game, land) {
     game_set_msg(game, MSG_PRINTS_AGAIN, id, say_of(k, sites));
     return 0;
   }
-  night_read_add(game.night, id, sites.x[L.site[k]], sites.y[L.site[k]]);
+  night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
   page_put(game, k, sites);
   book_add(game.book, BOOK_PRINTS, game.exp_n, game.days + 1, day_part(game.spent), land, book_from(game.start_cell, game.cell), id);
-  book_when_put(game.book, L.part[k] + 1 + (L.yday[k] ? DAY_PART_N : 0));
-  if (L.to[k] !== NO_SITE && (L.part[k] === PART_DUSK || L.part[k] === PART_NIGHT) && L.gone[k] === 0)
+  book_when_put(game.book, PRINT_LIST.part[k] + 1 + (PRINT_LIST.yday[k] ? DAY_PART_N : 0));
+  if (PRINT_LIST.to[k] !== NO_SITE && (PRINT_LIST.part[k] === PART_DUSK || PRINT_LIST.part[k] === PART_NIGHT) && PRINT_LIST.gone[k] === 0)
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);
   game_set_msg(game, MSG_PRINTS, id, say_of(k, sites));
   return 1;

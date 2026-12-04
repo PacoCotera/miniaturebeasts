@@ -26,12 +26,12 @@ const after = new Int8Array(S_N);
 const parts = new Uint8Array(PARTS_MAX);
 let parts_n = 0;
 
-function snap_fill(game, s) {
-  const w = game.weather;
-  s[S_BAND] = w.band_on;
-  s[S_DIR] = w.band_dir;
-  s[S_LEVEL] = weather_level(w, game.cell % MAP_W);
-  s[S_FOG] = weather_in_bank(w, game.acts, game.cell);
+function snap_fill(game, snap) {
+  const weather = game.weather;
+  snap[S_BAND] = weather.band_on;
+  snap[S_DIR] = weather.band_dir;
+  snap[S_LEVEL] = weather_level(weather, game.cell % MAP_W);
+  snap[S_FOG] = weather_in_bank(weather, game.acts, game.cell);
 }
 
 // Read the weather before the action.
@@ -47,11 +47,11 @@ function part_way(code, dir) {
 function storm_part() {
   if (before[S_BAND] !== 0 && after[S_BAND] === 0) return WAIT_STORM_PASSED;
   if (after[S_BAND] === 0 || (before[S_LEVEL] === 0 && after[S_LEVEL] === 0)) return 0;
-  const a = before[S_LEVEL];
-  const b = after[S_LEVEL];
+  const level_before = before[S_LEVEL];
+  const level_after = after[S_LEVEL];
   const dir = after[S_DIR];
-  if (b > a) return b >= LEVEL_RAIN && a < LEVEL_RAIN ? WAIT_RAIN_SETS_IN : part_way(WAIT_STORM_MOVES, dir);
-  if (b < a) return b === 0 ? part_way(WAIT_STORM_MOVES_OFF, dir) : WAIT_RAIN_EASES;
+  if (level_after > level_before) return level_after >= LEVEL_RAIN && level_before < LEVEL_RAIN ? WAIT_RAIN_SETS_IN : part_way(WAIT_STORM_MOVES, dir);
+  if (level_after < level_before) return level_after === 0 ? part_way(WAIT_STORM_MOVES_OFF, dir) : WAIT_RAIN_EASES;
   return part_way(WAIT_STORM_CREEPS, dir);
 }
 

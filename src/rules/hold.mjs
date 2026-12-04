@@ -12,9 +12,9 @@ function hold_mat_room(game, k) {
 }
 
 // Puts n of supply k in, as many as fit; returns how many went in.
-export function hold_mat_add(game, k, n) {
+export function hold_mat_add(game, k, count) {
   const room = hold_mat_room(game, k);
-  const got = n < room ? n : room;
+  const got = count < room ? count : room;
   if (got > 0) hold_set_mat(game.hold, k, game.hold.mat[k] + got);
   return got;
 }

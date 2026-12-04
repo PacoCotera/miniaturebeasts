@@ -24,10 +24,10 @@ function make_old_places(game, world) {
   const cell = game.cell;
   const slot = game.slot;
   for (let k = 0; k < world.n; k++) {
-    const s = world.cell[k];
-    if (!game.place[s].cr_live || !world.lv[s].cw) continue;
-    game_set_cell(game, s, s);
-    spawn_arrive(game, world.lv[s]);
+    const place = world.cell[k];
+    if (!game.place[place].cr_live || !world.lv[place].cw) continue;
+    game_set_cell(game, place, place);
+    spawn_arrive(game, world.lv[place]);
   }
   game_set_cell(game, cell, slot);
 }
@@ -42,8 +42,8 @@ function nearest_stand(game, lv) {
     for (let x = 0; x < grid.w; x++) {
       const i = y * grid.w + x;
       if (!grid.reach[i] || !level_walks(lv, i) || stand_on(game, lv, x, y, -1)) continue;
-      const d = (x - game.x) * (x - game.x) + (y - game.y) * (y - game.y);
-      if (d < best_d) { best_d = d; best = y * 256 + x; }
+      const distance = (x - game.x) * (x - game.x) + (y - game.y) * (y - game.y);
+      if (distance < best_d) { best_d = distance; best = y * 256 + x; }
     }
   }
   return best;

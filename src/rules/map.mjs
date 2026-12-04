@@ -18,12 +18,12 @@ import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 
 // The map shows the cells within r of `cell`, as a square. Returns how many were new.
-export function map_reveal_square(game, cell, r) {
+export function map_reveal_square(game, cell, radius) {
   const cx = cell % MAP_W;
   const cy = (cell / MAP_W) | 0;
   let fresh = 0;
-  for (let y = cy - r; y <= cy + r; y++) {
-    for (let x = cx - r; x <= cx + r; x++) {
+  for (let y = cy - radius; y <= cy + radius; y++) {
+    for (let x = cx - radius; x <= cx + radius; x++) {
       if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) fresh += game_map_reveal(game, y * MAP_W + x);
     }
   }

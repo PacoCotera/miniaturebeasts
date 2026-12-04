@@ -15,39 +15,39 @@ const RANGE = { from: 0, to: 0 };
 // The cells of this turn in the reference's order; returns how many. g.weather.marks holds every marked cell; kept lists those an earlier
 // end kept, in their order.
 function storm_order(world) {
-  let n = 0;
-  for (let i = 0; i < world.kept_n; i++) ORDER[n++] = world.kept[i];
-  for (let c = 0; c < MAP_CELLS; c++) {
-    if (world.marks[c] === 0) continue;
+  let count = 0;
+  for (let i = 0; i < world.kept_n; i++) ORDER[count++] = world.kept[i];
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (world.marks[cell] === 0) continue;
     let at = 0;
-    while (at < world.kept_n && world.kept[at] !== c) at++;
-    if (at === world.kept_n) ORDER[n++] = c;
+    while (at < world.kept_n && world.kept[at] !== cell) at++;
+    if (at === world.kept_n) ORDER[count++] = cell;
   }
-  return n;
+  return count;
 }
 
 // The stones of the place of `cell` draw their share; a held place keeps the charge.
 function storm_stones(game, world, cell, st) {
-  const s = world.stones;
-  if (s.has[cell] === 0) return;
+  const stones = world.stones;
+  if (stones.has[cell] === 0) return;
   stones_fit_range(game, world, cell, RANGE);
   const lv = world.lv[cell];
   for (let i = RANGE.from; i < RANGE.to; i++) {
     if (dice_stream_chance(st, TURN_STONE_CHARGES) === 0) continue;
-    const slot = held_slot(lv, s.id[i]);
+    const slot = held_slot(lv, stones.id[i]);
     if (slot < 0) continue;
-    const p = game_place(game, cell).piece;
-    const now = stone_charge(lv, p, slot);
-    piece_set_ch(p, slot, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
+    const piece = game_place(game, cell).piece;
+    const now = stone_charge(lv, piece, slot);
+    piece_set_ch(piece, slot, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
   }
 }
 
 // The marked cells of the turn, on the turn's stream st. Returns how many cells were visited.
 export function turn_storm(game, st) {
   const world = game.world;
-  const n = storm_order(game.weather);
+  const order_count = storm_order(game.weather);
   let visited = 0;
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < order_count; k++) {
     const cell = ORDER[k];
     if (world.realm.pass[cell] === 0 || world.realm.water[cell] !== 0) continue;
     storm_stones(game, world, cell, st);

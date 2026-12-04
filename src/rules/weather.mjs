@@ -89,51 +89,51 @@ export function weather_set_out(game, seed, first) {
 
 // The cell the action's flash falls on (-1 for none): one cell under the band, its column drawn among the columns the band covers and its
 // row from the map's rows; none in a lull or with no band. `n` is the expedition's number and `acts` the action it is.
-export function weather_flash_cell(world, seed, n, acts) {
+export function weather_flash_cell(world, seed, expedition, acts) {
   if (world.band_on === 0 || weather_lull(world)) return -1;
   let covered = 0;
   for (let x = 0; x < MAP_W; x++) if (weather_covers(world, x)) covered += 1;
   if (covered === 0) return -1;
-  const k = dice_draw_isii(seed, 'sm', n, acts) % covered;
+  const k = dice_draw_isii(seed, 'sm', expedition, acts) % covered;
   let col = 0;
   for (let seen = 0, x = 0; x < MAP_W; x++) {
     if (!weather_covers(world, x)) continue;
     if (seen === k) col = x;
     seen += 1;
   }
-  return (dice_draw_isii(seed, 'smy', n, acts) % MAP_H) * MAP_W + col;
+  return (dice_draw_isii(seed, 'smy', expedition, acts) % MAP_H) * MAP_W + col;
 }
 
 // The flash of one action. One in FLASH_MARK marks the cell for the world turn; one in FLASH_LIT lights it on the map if the map did
 // not show it.
 function flash(game, seed) {
-  const w = game.weather;
-  const cell = weather_flash_cell(w, seed, game.exp_n, game.acts);
+  const weather = game.weather;
+  const cell = weather_flash_cell(weather, seed, game.exp_n, game.acts);
   if (cell < 0) return;
-  if (dice_draw_isii(seed, 'chg', game.exp_n, game.acts) % FLASH_MARK === 0) weather_mark(w, cell);
+  if (dice_draw_isii(seed, 'chg', game.exp_n, game.acts) % FLASH_MARK === 0) weather_mark(weather, cell);
   if (dice_draw_isii(seed, 'lit', game.exp_n, game.acts) % FLASH_LIT === 0) game_map_reveal(game, cell);
 }
 
-function clamp(v, lo, hi) {
-  return v < lo ? lo : v > hi ? hi : v;
+function clamp(value, lo, hi) {
+  return value < lo ? lo : value > hi ? hi : value;
 }
 
 // One action of the expedition, after the count has gone up and the light is spent (rules/day.mjs day_spend): the band moves (a crawl while
 // it covers the Probe's column, which marks the trip), its clock goes up, it is gone past the map, else it flashes; the bank, once started,
 // drifts, kept inside the map.
 export function weather_act(game, seed) {
-  const w = game.weather;
-  if (w.band_on !== 0) {
-    const over = weather_covers(w, game.cell % MAP_W);
-    if (over) weather_trip_set(w);
-    weather_band_move(w, (over ? BAND_CRAWL : BAND_SPEED) * w.band_dir);
-    const x = w.d[WD_BAND_X];
-    if (x > BAND_GONE_EAST || x + BAND_W < BAND_GONE_WEST) weather_band_gone(w);
+  const weather = game.weather;
+  if (weather.band_on !== 0) {
+    const over = weather_covers(weather, game.cell % MAP_W);
+    if (over) weather_trip_set(weather);
+    weather_band_move(weather, (over ? BAND_CRAWL : BAND_SPEED) * weather.band_dir);
+    const x = weather.d[WD_BAND_X];
+    if (x > BAND_GONE_EAST || x + BAND_W < BAND_GONE_WEST) weather_band_gone(weather);
     else flash(game, seed);
   }
-  if (weather_bank_active(w, game.acts)) {
+  if (weather_bank_active(weather, game.acts)) {
     weather_bank_move(
-      w, clamp(w.d[WD_BANK_X] + w.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX), clamp(w.d[WD_BANK_Y] + w.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX)
+      weather, clamp(weather.d[WD_BANK_X] + weather.d[WD_BANK_DX], BANK_EDGE, BANK_X_MAX), clamp(weather.d[WD_BANK_Y] + weather.d[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX)
     );
   }
 }

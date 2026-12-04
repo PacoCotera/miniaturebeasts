@@ -48,11 +48,11 @@ export function creatures_rt_part(spent, late_dusk) {
   return RT_NIGHT;
 }
 
-function doings_of(game, i, d) {
+function doings_of(game, i, doings) {
   const pl = game_here(game);
-  d.wary = pl.cr_wary[i];
-  d.drive = pl.cr_drive[i];
-  d.late = pl.cr_late[i];
+  doings.wary = pl.cr_wary[i];
+  doings.drive = pl.cr_drive[i];
+  doings.late = pl.cr_late[i];
 }
 
 // The tile her routine has her at in the routine part rt: the stand tile of the haunt she keeps then, or -1.
@@ -82,19 +82,19 @@ function field_for(cw, lv, tx, ty) {
 }
 
 // The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
-function path_next(game, lv, i, f) {
+function path_next(game, lv, i, field) {
   const pl = game_here(game);
-  const w = lv.grid.w;
-  const here = f[pl.cr_y[i] * w + pl.cr_x[i]];
+  const width = lv.grid.w;
+  const here = field[pl.cr_y[i] * width + pl.cr_x[i]];
   let best = -1;
   let bd = here;
   if (here > 0) {
     for (let k = 0; k < 4; k++) {
       const x = pl.cr_x[i] + DX[k];
       const y = pl.cr_y[i] + DY[k];
-      if (x < 0 || y < 0 || x >= w || y >= lv.grid.h) continue;
-      const v = f[y * w + x];
-      if (v >= 0 && v < bd && cr_can_stand(game, lv, i, x, y)) { bd = v; best = y * TILE_KEY + x; }
+      if (x < 0 || y < 0 || x >= width || y >= lv.grid.h) continue;
+      const distance = field[y * width + x];
+      if (distance >= 0 && distance < bd && cr_can_stand(game, lv, i, x, y)) { bd = distance; best = y * TILE_KEY + x; }
     }
   }
   return best;
@@ -102,29 +102,29 @@ function path_next(game, lv, i, f) {
 
 // Walks `n` tiles toward the target by the walking distance: the creature-shut field when its way round is short, else the open one, and
 // she waits for what stands in the only way.
-function path_step_toward(game, lv, i, tx, ty, n) {
+function path_step_toward(game, lv, i, tx, ty, steps) {
   const pl = game_here(game);
-  const w = lv.grid.w;
+  const width = lv.grid.w;
   const cw = lv.cw;
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < steps; k++) {
     if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return;
-    const d = field_for(cw, lv, tx, ty);
-    const here = d[pl.cr_y[i] * w + pl.cr_x[i]];
+    const target_field = field_for(cw, lv, tx, ty);
+    const here = target_field[pl.cr_y[i] * width + pl.cr_x[i]];
     if (here < 0) { cr_step_toward(game, lv, i, tx, ty); continue; }
     cw.shut.fill(0);
-    for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * w + pl.cr_x[j]] = 1;
-    cw.shut[game.y * w + game.x] = 1;
-    cw.shut[pl.cr_y[i] * w + pl.cr_x[i]] = 0;
-    cw.shut[ty * w + tx] = 0;
+    for (let j = 0; j < pl.cr_n; j++) cw.shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
+    cw.shut[game.y * width + game.x] = 1;
+    cw.shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
+    cw.shut[ty * width + tx] = 0;
     let shut_n = 0;
-    for (let j = 0; j < w * lv.grid.h; j++) shut_n += cw.shut[j];
-    let f = d;
+    for (let j = 0; j < width * lv.grid.h; j++) shut_n += cw.shut[j];
+    let field = target_field;
     if (shut_n > 0) {
       sites_field(lv, tx, ty, cw.shut, cw.scratch);
-      const there = cw.scratch[pl.cr_y[i] * w + pl.cr_x[i]];
-      if (there >= 0 && there <= here + DETOUR_MAX) f = cw.scratch;
+      const there = cw.scratch[pl.cr_y[i] * width + pl.cr_x[i]];
+      if (there >= 0 && there <= here + DETOUR_MAX) field = cw.scratch;
     }
-    const best = path_next(game, lv, i, f);
+    const best = path_next(game, lv, i, field);
     if (best < 0) {
       game_cr_held(game, i, pl.cr_held[i] + 1);
       if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, tx, ty);

@@ -31,16 +31,16 @@ export function slabs_y(game, lv, slot) {
 
 // The slab lying on tile (x, y) as its place in the list, or -1.
 export function slabs_at(game, lv, x, y) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && slabs_x(game, lv, s) === x && slabs_y(game, lv, s) === y) return s;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] === FEAT_SLAB && slabs_x(game, lv, feature) === x && slabs_y(game, lv, feature) === y) return feature;
   }
   return -1;
 }
 
 // The slab whose old tile this is and that left something on it, or -1.
 export function slabs_left_at(game, lv, x, y) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    if (lv.feat_kind[s] === FEAT_SLAB && lv.feat_x[s] === x && lv.feat_y[s] === y && game_here(game).slab.left[s] > 0) return s;
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    if (lv.feat_kind[feature] === FEAT_SLAB && lv.feat_x[feature] === x && lv.feat_y[feature] === y && game_here(game).slab.left[feature] > 0) return feature;
   }
   return -1;
 }
@@ -54,27 +54,27 @@ export function stand_loika_out(game, x, y) {
 
 function loika_mask(game, x, y, self) {
   const pl = game_here(game);
-  let m = 0;
+  let mask = 0;
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === self || pl.cr_x[i] !== x || pl.cr_y[i] !== y) continue;
-    m |= pl.cr_hide[i] ? STAND_LOIKA : STAND_LOIKA | STAND_LOIKA_OUT;
+    mask |= pl.cr_hide[i] ? STAND_LOIKA : STAND_LOIKA | STAND_LOIKA_OUT;
   }
-  return m;
+  return mask;
 }
 
 // The bits of what stands on tile (x, y): STAND_* or'd. `self` is the Loika that asks (her own place in the list does not count),
 // -1 for none.
 export function stand_on(game, lv, x, y, self) {
-  let m = loika_mask(game, x, y, self);
-  if (level_feat_at(lv, x, y) >= 0) m |= STAND_PIECE;
-  if (level_piece_at(lv, x, y, 1) >= 0) m |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
-  if (game.x === x && game.y === y) m |= STAND_PAWN;
-  if (podw_shown_at(game_here(game).pod, x, y) >= 0) m |= STAND_POD;
-  if (slabs_at(game, lv, x, y) >= 0) m |= STAND_SLAB;
-  if (slabs_left_at(game, lv, x, y) >= 0) m |= STAND_LEFT;
-  if (fruit_at(game_here(game).fruit, x, y) >= 0) m |= STAND_FRUIT;
-  if (tuft_at(game_here(game).piece, x, y) >= 0) m |= STAND_TUFT;
-  return m;
+  let mask = loika_mask(game, x, y, self);
+  if (level_feat_at(lv, x, y) >= 0) mask |= STAND_PIECE;
+  if (level_piece_at(lv, x, y, 1) >= 0) mask |= STAND_SET;   // after a creature and the bushes, before a pod (the reference's occupant)
+  if (game.x === x && game.y === y) mask |= STAND_PAWN;
+  if (podw_shown_at(game_here(game).pod, x, y) >= 0) mask |= STAND_POD;
+  if (slabs_at(game, lv, x, y) >= 0) mask |= STAND_SLAB;
+  if (slabs_left_at(game, lv, x, y) >= 0) mask |= STAND_LEFT;
+  if (fruit_at(game_here(game).fruit, x, y) >= 0) mask |= STAND_FRUIT;
+  if (tuft_at(game_here(game).piece, x, y) >= 0) mask |= STAND_TUFT;
+  return mask;
 }
 
 // A haunt's stand tile (the callback haunts_stand asks, `ctx` is { g, lv, self }): ground a creature is let on (the place's reach, the

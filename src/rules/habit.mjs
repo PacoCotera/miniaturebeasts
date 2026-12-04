@@ -86,8 +86,8 @@ export function habit_due(game, lv, i, rt, turned) {
 // (the reference's atBedNow)?
 function habit_at_bed(game, i, rt) {
   const pl = game_here(game);
-  const t = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
-  if (t < 0 || cheb(pl.cr_x[i], pl.cr_y[i], t % TILE_KEY, (t / TILE_KEY) | 0) > 1) return 0;
+  const bed_tile = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
+  if (bed_tile < 0 || cheb(pl.cr_x[i], pl.cr_y[i], bed_tile % TILE_KEY, (bed_tile / TILE_KEY) | 0) > 1) return 0;
   DOINGS.wary = pl.cr_wary[i];
   DOINGS.drive = pl.cr_drive[i];
   DOINGS.late = pl.cr_late[i];
@@ -121,14 +121,14 @@ function habit_play(game, i) {
     return 0;
   }
   game_cr_hab_step(game, i);
-  const b = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
-  if (b >= BEATS) {
+  const beats = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  if (beats >= BEATS) {
     habit_end(game, i, DAY_PLAYED);
     return 0;
   }
-  if (b < 0) return 1;
-  if (b === 0) game_cr_face(game, i, -pl.cr_face[i]);   // the small circle
-  if (visible(game, pl, i)) game_note_add(game, MSG_HAB_BEAT, Math.min(BEATS - 1, b), 0, PRI_BEAT, 0);
+  if (beats < 0) return 1;
+  if (beats === 0) game_cr_face(game, i, -pl.cr_face[i]);   // the small circle
+  if (visible(game, pl, i)) game_note_add(game, MSG_HAB_BEAT, Math.min(BEATS - 1, beats), 0, PRI_BEAT, 0);
   return 1;
 }
 

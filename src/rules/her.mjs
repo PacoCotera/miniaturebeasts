@@ -43,9 +43,9 @@ export function her_record_new() {
 // been seen again).
 function pod_of(game, id) {
   for (let i = 0; i < game.hold.pod_n; i++) if (game.hold.pod_loika[i] === id) return HER_POD_CASE;
-  for (let c = 0; c < MAP_CELLS; c++) {
-    const p = game.place[c].pod;
-    for (let i = 0; i < p.n; i++) if (p.loika[i] === id) return HER_POD_BED;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = 0; i < pods.n; i++) if (pods.loika[i] === id) return HER_POD_BED;
   }
   return game.night.home[id] !== 0 ? HER_POD_HOME : HER_POD_NONE;
 }

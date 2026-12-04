@@ -39,8 +39,8 @@ export function notes_loudest(game) {
   return loudest;
 }
 
-function notes_same(game, i, kind, a, b) {
-  return game.note_kind[i] === kind && game.note_a[i] === a && game.note_b[i] === b;
+function notes_same(game, i, kind, first, second) {
+  return game.note_kind[i] === kind && game.note_a[i] === first && game.note_b[i] === second;
 }
 
 const order = new Uint8Array(16);

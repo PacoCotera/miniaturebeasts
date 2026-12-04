@@ -23,9 +23,9 @@ import { turn_stream_run } from './turn-stream.mjs';
 export function turn_place(game, lv, slot, say) {
   const bare = game_place(game, slot).bare;
   let borne = 0;
-  for (let f = 0; f < lv.feat_n; f++) {
-    borne += bare[f];
-    game_set_bare(game, slot, f, 0);
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    borne += bare[feature];
+    game_set_bare(game, slot, feature, 0);
   }
   night_wake(game, lv, say);
   game_place_turned(game, slot, game.days);
@@ -42,10 +42,10 @@ export function turn_arrive(game, lv, slot) {
 // its bushes bear again when he comes back to it.
 function turn_borne(game) {
   let borne = 0;
-  for (let c = 0; c < PLACE_RECS; c++) {
-    const p = game.place[c];
-    if (p.turned !== game.days) continue;
-    for (let f = 0; f < FEAT_MAX; f++) borne += p.bare[f];
+  for (let cell = 0; cell < PLACE_RECS; cell++) {
+    const place = game.place[cell];
+    if (place.turned !== game.days) continue;
+    for (let feature = 0; feature < FEAT_MAX; feature++) borne += place.bare[feature];
   }
   return borne;
 }

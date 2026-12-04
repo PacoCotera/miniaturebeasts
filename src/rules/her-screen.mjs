@@ -36,8 +36,8 @@ function nearest_her(game, here, lv) {
     if (lv && !seen_is_seen(game, lv, here.cr_x[i], here.cr_y[i])) continue;
     const dx = Math.abs(here.cr_x[i] - game.x);
     const dy = Math.abs(here.cr_y[i] - game.y);
-    const d = dx > dy ? dx : dy;
-    if (d < best_d) { best_d = d; best = here.cr_id[i]; }
+    const distance = dx > dy ? dx : dy;
+    if (distance < best_d) { best_d = distance; best = here.cr_id[i]; }
   }
   return best;
 }

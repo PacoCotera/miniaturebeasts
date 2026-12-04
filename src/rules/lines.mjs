@@ -41,17 +41,17 @@ function line_stands(game, realm, dir) {
 
 // The tiles of opening `o`: LINE_DEPTH deep along its side, across its gap (from..to, one based), in grid tiles. Written into the line
 // mask.
-function line_cells(lv, o) {
+function line_cells(lv, origin) {
   const grid = lv.grid;
-  const w = grid.w;
-  const h = grid.h;
-  const side = grid.open_side[o];
-  for (let d = 0; d < LINE_DEPTH; d++) {
-    for (let k = grid.open_from[o]; k <= grid.open_to[o]; k++) {
-      const x = side === PLACE_SIDE_W ? d - 1 : side === PLACE_SIDE_E ? w - d : k - 1;
-      const y = side === PLACE_SIDE_N ? d - 1 : side === PLACE_SIDE_S ? h - d : k - 1;
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;   // the apron lies outside the grid
-      const i = y * w + x;
+  const width = grid.w;
+  const height = grid.h;
+  const side = grid.open_side[origin];
+  for (let depth = 0; depth < LINE_DEPTH; depth++) {
+    for (let k = grid.open_from[origin]; k <= grid.open_to[origin]; k++) {
+      const x = side === PLACE_SIDE_W ? depth - 1 : side === PLACE_SIDE_E ? width - depth : k - 1;
+      const y = side === PLACE_SIDE_N ? depth - 1 : side === PLACE_SIDE_S ? height - depth : k - 1;
+      if (x < 0 || y < 0 || x >= width || y >= height) continue;   // the apron lies outside the grid
+      const i = y * width + x;
       if (lv.blocked[lv.grid.tiles[i]]) continue;   // ground that blocks already is no line
       level_line_add(lv, i);
     }
@@ -61,13 +61,13 @@ function line_cells(lv, o) {
 // The set pieces a line stands over, held out of the place's lists (the reference's LINE_FEATS: bushes and slabs are the pieces
 // the rewrite has).
 function feats_hold(game, lv) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    const kind = lv.feat_kind[s];
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    const kind = lv.feat_kind[feature];
     // the reference's LINE_FEATS: 'kqujbs' (the cave's pieces are no place of the surface)
     if (kind !== FEAT_BUSH && kind !== FEAT_SLAB && kind !== FEAT_STONE && kind !== FEAT_CUP && kind !== FEAT_MARK) continue;
-    const x = kind === FEAT_SLAB ? slabs_x(game, lv, s) : lv.feat_x[s];
-    const y = kind === FEAT_SLAB ? slabs_y(game, lv, s) : lv.feat_y[s];
-    if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, s);
+    const x = kind === FEAT_SLAB ? slabs_x(game, lv, feature) : lv.feat_x[feature];
+    const y = kind === FEAT_SLAB ? slabs_y(game, lv, feature) : lv.feat_y[feature];
+    if (lv.line[y * lv.grid.w + x] === 1) level_feat_hold(lv, feature);
   }
 }
 

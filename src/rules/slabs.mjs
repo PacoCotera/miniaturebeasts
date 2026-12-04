@@ -38,15 +38,15 @@ function slabs_reveal(game, lv, slot) {
     return;
   }
   const k = supply_of(lv, slot);
-  const n = under === UNDER_MAT ? 2 : under === UNDER_FIND ? 1 : 0;
-  if (n === 0) return;
-  const fits = CAP - game.hold.mat[k] >= n;
-  const got = hold_mat_add(game, k, n);
+  const count = under === UNDER_MAT ? 2 : under === UNDER_FIND ? 1 : 0;
+  if (count === 0) return;
+  const fits = CAP - game.hold.mat[k] >= count;
+  const got = hold_mat_add(game, k, count);
   if (fits) {
     game_set_msg(game, k === MAT_S ? MSG_PUSH_MAT : MSG_PUSH_FIND, got, 0);
   } else {
     game_set_msg(game, MSG_FULL, k, 0);
-    slab_set_left(pl.slab, slot, n - got);
+    slab_set_left(pl.slab, slot, count - got);
   }
 }
 

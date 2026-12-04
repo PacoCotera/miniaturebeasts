@@ -27,9 +27,9 @@ export function probe_new() {
 
 // The tier the expedition set out with, read from its Shield's plates; between expeditions the Station's.
 function tier_of(game) {
-  const d = game.dock;
-  if (dock_on_exp(game) === 0 || d.exp_smax === 0) return d.tier;
-  return d.exp_smax === TIER_SHIELD[TIER_MAX] ? TIER_MAX : 1;
+  const dock = game.dock;
+  if (dock_on_exp(game) === 0 || dock.exp_smax === 0) return dock.tier;
+  return dock.exp_smax === TIER_SHIELD[TIER_MAX] ? TIER_MAX : 1;
 }
 
 // The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has
@@ -83,19 +83,19 @@ function sign_listed(out, tile) {
 
 // g: the game; realm: state/realm.mjs's record. Fills out.
 export function probe_fill(out, game, realm) {
-  const d = game.dock;
+  const dock = game.dock;
   const ex = dock_on_exp(game);
   out.ex = ex;
   out.tier = tier_of(game);
-  out.shield_max = ex && d.exp_smax > 0 ? d.exp_smax : TIER_SHIELD[out.tier];
-  out.shield = ex ? d.exp_shield : (d.probe_seen > 0 ? d.shield : out.shield_max);
+  out.shield_max = ex && dock.exp_smax > 0 ? dock.exp_smax : TIER_SHIELD[out.tier];
+  out.shield = ex ? dock.exp_shield : (dock.probe_seen > 0 ? dock.shield : out.shield_max);
   out.hold = HOLD_PODS;
   out.pod_n = game.hold.pod_n;
   for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = game.hold.pod_ground[i];
   out.energy = game.hold.mat[MAT_E];
   grid_fill(out, game, realm, ex);
   signs_fill(out, game);
-  out.known_n = d.known_n < GUIDE_SHOWN ? d.known_n : GUIDE_SHOWN;
-  for (let i = 0; i < out.known_n; i++) out.known[i] = d.known[i];
-  out.tier_two = d.tier < TIER_MAX ? 1 : 0;
+  out.known_n = dock.known_n < GUIDE_SHOWN ? dock.known_n : GUIDE_SHOWN;
+  for (let i = 0; i < out.known_n; i++) out.known[i] = dock.known[i];
+  out.tier_two = dock.tier < TIER_MAX ? 1 : 0;
 }

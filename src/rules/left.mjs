@@ -43,9 +43,9 @@ function left_sees(game, lv, x, y) {
 // Counts one item of `kind` at (x, y). The nearest of a kind is the first of the nearest in the order the items are met (the reference's
 // reduce keeps the earlier on a tie).
 function left_item(game, out, kind, x, y) {
-  const d = cheb(x, y, game.x, game.y);
-  if (out.count[kind] === 0 || d < out.best_d[kind]) {
-    out.best_d[kind] = d;
+  const distance = cheb(x, y, game.x, game.y);
+  if (out.count[kind] === 0 || distance < out.best_d[kind]) {
+    out.best_d[kind] = distance;
     out.way[kind] = way_to(game, x, y);
   }
   out.count[kind] += 1;
@@ -53,38 +53,38 @@ function left_item(game, out, kind, x, y) {
 
 // Everything the Call lists, all the kinds.
 export function left_total(out) {
-  let n = 0;
-  for (let k = 0; k < LEFT_KINDS; k++) n += out.count[k];
-  return n;
+  let total = 0;
+  for (let k = 0; k < LEFT_KINDS; k++) total += out.count[k];
+  return total;
 }
 
 // What kind of left-to-take place s of feat kind k is, 0 for nothing: LEFT_CHARGE or LEFT_WARM for a stone, LEFT_DEW for a cup, LEFT_STRIKE
 // for a mark.
-function piece_left_kind(game, lv, k, s) {
-  if (k === FEAT_STONE) return stones_left(game, lv, s);
-  if (k === FEAT_CUP) return cups_left(game, lv, s) !== 0 ? LEFT_DEW : 0;
-  return marks_left(game, lv, s) !== 0 ? LEFT_STRIKE : 0;
+function piece_left_kind(game, lv, k, feature) {
+  if (k === FEAT_STONE) return stones_left(game, lv, feature);
+  if (k === FEAT_CUP) return cups_left(game, lv, feature) !== 0 ? LEFT_DEW : 0;
+  return marks_left(game, lv, feature) !== 0 ? LEFT_STRIKE : 0;
 }
 
 // The kind of the thing to take (stone, cup or mark) at place s of the level's list, counted when its tile is lifted and ground to reach it
 // lies beside it (the reference's `see`); the modules of the stone family say whether there is anything to take (each answers nothing until
 // it is built).
-function left_piece(game, lv, out, s) {
-  const k = lv.feat_kind[s];
+function left_piece(game, lv, out, feature) {
+  const k = lv.feat_kind[feature];
   if (k !== FEAT_STONE && k !== FEAT_CUP && k !== FEAT_MARK) return;
-  const x = lv.feat_x[s];
-  const y = lv.feat_y[s];
+  const x = lv.feat_x[feature];
+  const y = lv.feat_y[feature];
   if (!left_sees(game, lv, x, y)) return;
-  const kind = piece_left_kind(game, lv, k, s);
+  const kind = piece_left_kind(game, lv, k, feature);
   if (kind !== 0) left_item(game, out, kind, x, y);
 }
 
 // The tufts lying in the place come after the fruit on the ground (the reference's live.tf).
 function left_tufts(game, lv, out) {
-  const p = game_here(game).piece;
-  for (let i = 0; i < p.tuft_n; i++) {
-    const x = p.tuft_x[i];
-    const y = p.tuft_y[i];
+  const piece = game_here(game).piece;
+  for (let i = 0; i < piece.tuft_n; i++) {
+    const x = piece.tuft_x[i];
+    const y = piece.tuft_y[i];
     if (left_sees(game, lv, x, y) && tufts_left(game, i) !== 0) left_item(game, out, LEFT_TUFT, x, y);
   }
 }
@@ -92,18 +92,18 @@ function left_tufts(game, lv, out) {
 // The Call's message carries the way to each kind's nearest and each kind's count, one digit a kind, kind 0 the lowest (the bases and what
 // is told at most: data/hold.mjs).
 export function left_pack_ways(out) {
-  let v = 0;
-  for (let k = LEFT_KINDS - 1; k >= 0; k--) v = v * LEFT_WAY_BASE + out.way[k];
-  return v;
+  let sum = 0;
+  for (let k = LEFT_KINDS - 1; k >= 0; k--) sum = sum * LEFT_WAY_BASE + out.way[k];
+  return sum;
 }
 
 export function left_pack_counts(out) {
-  let v = 0;
+  let sum = 0;
   for (let k = LEFT_KINDS - 1; k >= 0; k--) {
     const top = LEFT_COUNT_BASE[k] - 1;
-    v = v * LEFT_COUNT_BASE[k] + (out.count[k] > top ? top : out.count[k]);
+    sum = sum * LEFT_COUNT_BASE[k] + (out.count[k] > top ? top : out.count[k]);
   }
-  return v;
+  return sum;
 }
 
 // The pods lying in the place that are in sight (the reference's live.pods).
@@ -115,22 +115,22 @@ function left_pods(game, lv, out) {
 }
 
 // What a slab left: a find waiting on its tile, or (when it was never moved and shows no find yet) a slab not yet pushed.
-function left_slab(game, lv, out, s) {
+function left_slab(game, lv, out, feature) {
   const slab = game_here(game).slab;
-  const x = lv.feat_x[s];
-  const y = lv.feat_y[s];
+  const x = lv.feat_x[feature];
+  const y = lv.feat_y[feature];
   if (!left_sees(game, lv, x, y)) return;
-  if (slab.left[s] > 0) left_item(game, out, LEFT_SLAB, x, y);
-  else if (slab.moved[s] === 0 && slab.left[s] < 0) left_item(game, out, LEFT_SLAB_NEW, x, y);
+  if (slab.left[feature] > 0) left_item(game, out, LEFT_SLAB, x, y);
+  else if (slab.moved[feature] === 0 && slab.left[feature] < 0) left_item(game, out, LEFT_SLAB_NEW, x, y);
 }
 
 // The place's features in their order: slabs, a bush's fruit in sight, and the stones, cups and marks.
 function left_features(game, lv, out) {
-  for (let s = 0; s < lv.feat_n; s++) {
-    const kind = lv.feat_kind[s];
-    if (kind === FEAT_SLAB) left_slab(game, lv, out, s);
-    else if (kind === FEAT_BUSH && finds_fruit_in_sight(game, lv, s)) left_item(game, out, LEFT_FRUIT, lv.feat_x[s], lv.feat_y[s]);
-    else left_piece(game, lv, out, s);
+  for (let feature = 0; feature < lv.feat_n; feature++) {
+    const kind = lv.feat_kind[feature];
+    if (kind === FEAT_SLAB) left_slab(game, lv, out, feature);
+    else if (kind === FEAT_BUSH && finds_fruit_in_sight(game, lv, feature)) left_item(game, out, LEFT_FRUIT, lv.feat_x[feature], lv.feat_y[feature]);
+    else left_piece(game, lv, out, feature);
   }
 }
 

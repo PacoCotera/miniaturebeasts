@@ -166,11 +166,11 @@ export function finds_fruit_in_sight(game, lv, slot) {
 // The reference's dirWord(dx, dy, n) with n the longer leg: a leg leans its way when it is more than 15 hundredths of n (3 / 20); one leg
 // more than twice the other is said alone. WAY_CLOSE when it leans no way.
 export function finds_way_of(dx, dy) {
-  const n = Math.max(Math.abs(dx), Math.abs(dy));
-  const south = dy * 20 > 3 * n;
-  const north = dy * 20 < -3 * n;
-  const east = dx * 20 > 3 * n;
-  const west = dx * 20 < -3 * n;
+  const span = Math.max(Math.abs(dx), Math.abs(dy));
+  const south = dy * 20 > 3 * span;
+  const north = dy * 20 < -3 * span;
+  const east = dx * 20 > 3 * span;
+  const west = dx * 20 < -3 * span;
   if (!north && !south && !east && !west) return WAY_CLOSE;
   if ((north || south) && (east || west)) {
     if (Math.abs(dx) > 2 * Math.abs(dy)) return east ? WAY_E : WAY_W;

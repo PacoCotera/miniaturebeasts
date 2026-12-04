@@ -24,21 +24,21 @@ const NEAR_MAX = 6;   // this far at most (Chebyshev tiles)
 // The pods of the Station's words above the number the Companion has taken in, in the order of their numbers, each once. Between expeditions only (the caller returns before this mid-expedition, so none changes a
 // place under a docked field). A pod for no cell is taken in and forgotten, as the reference's; a full waiting list leaves the rest for the next dock.
 export function dock_take_returned(game, inn) {
-  const d = game.dock;
+  const dock = game.dock;
   for (;;) {
     let next = -1;
     for (let k = 0; k < inn.ret_n; k++) {
-      if (inn.ret_seq[k] <= d.ret_seen) continue;
+      if (inn.ret_seq[k] <= dock.ret_seen) continue;
       if (next < 0 || inn.ret_seq[k] < inn.ret_seq[next]) next = k;
     }
     if (next < 0) return;
     const cell = inn.ret_cell[next];
     if (cell < 0 || cell >= MAP_CELLS) {
-      dock_set_ret_seen(d, inn.ret_seq[next]);
+      dock_set_ret_seen(dock, inn.ret_seq[next]);
       continue;
     }
-    if (d.pend_n >= RET_MAX) return;
-    dock_pend_put(d, inn.ret_seq[next], inn.ret_sp[next], inn.ret_ground[next], inn.ret_gs[next], cell, inn.ret_shed[next]);
+    if (dock.pend_n >= RET_MAX) return;
+    dock_pend_put(dock, inn.ret_seq[next], inn.ret_sp[next], inn.ret_ground[next], inn.ret_gs[next], cell, inn.ret_shed[next]);
     game_emit(game, EV_POD_RETURNED, cell, 0);
   }
 }
@@ -63,8 +63,8 @@ function slot_spot(game, lv, ex, ey) {
   let best_d = 0;
   for (let i = 0; i < lv.pod_n; i++) {
     if (!tile_free(game, lv, lv.pod_x[i], lv.pod_y[i])) continue;
-    const d = dist2(lv.pod_x[i], lv.pod_y[i], ex, ey);
-    if (best < 0 || d < best_d) { best = i; best_d = d; }
+    const distance = dist2(lv.pod_x[i], lv.pod_y[i], ex, ey);
+    if (best < 0 || distance < best_d) { best = i; best_d = distance; }
   }
   return best < 0 ? -1 : lv.pod_y[best] * 256 + lv.pod_x[best];
 }
@@ -85,31 +85,31 @@ const ring = new Uint16Array(PLACE_MAX_W * PLACE_MAX_H);   // the tiles of the r
 // One tile of the scan: a free one joins the ring when it is 3 to 6 from the way in, and is the nearest so far when no ring is found.
 function ring_note(found, free, x, y, ex, ey) {
   if (!free) return;
-  const c = cheb(x, y, ex, ey);
-  if (c >= NEAR_MIN && c <= NEAR_MAX) { ring[found.n] = y * 256 + x; found.n += 1; }
-  const d = dist2(x, y, ex, ey);
-  if (found.near < 0 || d < found.near_d) { found.near = y * 256 + x; found.near_d = d; }
+  const away = cheb(x, y, ex, ey);
+  if (away >= NEAR_MIN && away <= NEAR_MAX) { ring[found.n] = y * 256 + x; found.n += 1; }
+  const distance = dist2(x, y, ex, ey);
+  if (found.near < 0 || distance < found.near_d) { found.near = y * 256 + x; found.near_d = distance; }
 }
 
 // He has come into the place of g.cell at (ex, ey): every pod waiting for it is buried, the first free pod slot nearest him or a tile 3 to
 // 6 away. One that finds no room (the place holds WORLD_POD_MAX pods, or no free tile) is dropped, as the reference's "had no room in this
 // place". Returns how many were buried.
 export function dock_pods_place(game, lv, ex, ey) {
-  const d = game.dock;
-  const p = game_here(game).pod;
+  const dock = game.dock;
+  const pods = game_here(game).pod;
   let buried = 0;
   let i = 0;
-  while (i < d.pend_n) {
-    if (d.pend_cell[i] !== game.cell) { i += 1; continue; }
-    let at = p.n < WORLD_POD_MAX ? slot_spot(game, lv, ex, ey) : -1;
-    if (at < 0 && p.n < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, d.pend_ret[i]);
+  while (i < dock.pend_n) {
+    if (dock.pend_cell[i] !== game.cell) { i += 1; continue; }
+    let at = pods.n < WORLD_POD_MAX ? slot_spot(game, lv, ex, ey) : -1;
+    if (at < 0 && pods.n < WORLD_POD_MAX) at = ring_spot(game, lv, ex, ey, dock.pend_ret[i]);
     if (at >= 0) {
-      podw_put(p, at & 255, at >> 8, d.pend_ground[i], HOW_GROUND);
-      podw_set_id(p, p.n - 1, d.pend_sp[i], IDK_RETURNED, d.pend_shed[i], d.pend_ret[i], 0, d.pend_gs[i]);
-      podw_set_buried(p, p.n - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
+      podw_put(pods, at & 255, at >> 8, dock.pend_ground[i], HOW_GROUND);
+      podw_set_id(pods, pods.n - 1, dock.pend_sp[i], IDK_RETURNED, dock.pend_shed[i], dock.pend_ret[i], 0, dock.pend_gs[i]);
+      podw_set_buried(pods, pods.n - 1, 1, 1);   // it lies hidden and buried until a Call finds it (the reference: h 1, bur 1)
       buried += 1;
     }
-    dock_pend_remove(d, i);
+    dock_pend_remove(dock, i);
   }
   return buried;
 }

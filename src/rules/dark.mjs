@@ -30,7 +30,7 @@ import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 function tile_taken(game, lv, pl, x, y, on_map) {
   if (on_map === 0 && game.x === x && game.y === y) return 1;
   if (pod_or_loika_at(pl, x, y) !== 0) return 1;
-  for (let s = 0; s < lv.feat_n; s++) if (piece_holds(lv, pl, s, x, y) !== 0) return 1;
+  for (let feature = 0; feature < lv.feat_n; feature++) if (piece_holds(lv, pl, feature, x, y) !== 0) return 1;
   return 0;
 }
 
@@ -41,11 +41,11 @@ function pod_or_loika_at(pl, x, y) {
 }
 
 // Does the set piece `s` of the level's list (one held out under a line too) lie on tile (x, y)? A slab lies where it was pushed to.
-function piece_holds(lv, pl, s, x, y) {
-  if (lv.feat_kind[s] === 0 && lv.feat_held[s] === 0) return 0;
-  const slab = lv.feat_kind[s] === FEAT_SLAB;
-  const px = slab ? slab_x_now(pl.slab, s, lv.feat_x[s]) : lv.feat_x[s];
-  const py = slab ? slab_y_now(pl.slab, s, lv.feat_y[s]) : lv.feat_y[s];
+function piece_holds(lv, pl, feature, x, y) {
+  if (lv.feat_kind[feature] === 0 && lv.feat_held[feature] === 0) return 0;
+  const slab = lv.feat_kind[feature] === FEAT_SLAB;
+  const px = slab ? slab_x_now(pl.slab, feature, lv.feat_x[feature]) : lv.feat_x[feature];
+  const py = slab ? slab_y_now(pl.slab, feature, lv.feat_y[feature]) : lv.feat_y[feature];
   return px === x && py === y ? 1 : 0;
 }
 
@@ -53,33 +53,33 @@ function piece_holds(lv, pl, s, x, y) {
 // reference splices out of its list when it is drawn.
 function free_tiles(game, lv, on_map, pick) {
   const pl = game_here(game);
-  const w = lv.grid.w;
-  let n = 0;
-  for (let i = 0; i < w * lv.grid.h; i++) {
-    if (lv.grid.reach[i] === 0 || tile_taken(game, lv, pl, i % w, (i / w) | 0, on_map) !== 0) continue;
-    if (n === pick) return i;
-    n += 1;
+  const width = lv.grid.w;
+  let free_count = 0;
+  for (let i = 0; i < width * lv.grid.h; i++) {
+    if (lv.grid.reach[i] === 0 || tile_taken(game, lv, pl, i % width, (i / width) | 0, on_map) !== 0) continue;
+    if (free_count === pick) return i;
+    free_count += 1;
   }
-  return pick < 0 ? n : -1;
+  return pick < 0 ? free_count : -1;
 }
 
 // Each pod of the case falls on a free tile drawn from the stream of hash(seed, 'drop', expedition, actions), the drawn tile
 // leaving the free ones; with none free it lies on the way-in tile. It keeps what it was, lies in sight and outlined. A place holds
 // WORLD_POD_MAX pods: one that would be the next is lost with the rest of the hold. Returns how many fell.
 function pods_fall(game, lv, on_map) {
-  const h = game.hold;
-  const p = game_here(game).pod;
-  const w = lv.grid.w;
+  const hold = game.hold;
+  const pods = game_here(game).pod;
+  const width = lv.grid.w;
   const st = dice_stream_new(dice_draw_isii(game.trip.seed, 'drop', game.exp_n, game.acts));
   let fell = 0;
-  for (let k = 0; k < h.pod_n && p.n < WORLD_POD_MAX; k++) {
-    const n = free_tiles(game, lv, on_map, -1);   // the pods that fell already hold their tiles, so this is the list with theirs spliced out
-    const at = n > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, n)) : lv.grid.spawn_y * w + lv.grid.spawn_x;
-    podw_put_her(p, at % w, (at / w) | 0, h.pod_ground[k], h.pod_how[k], h.pod_loika[k], h.pod_bx[k], h.pod_by[k]);
-    podw_set_id(p, p.n - 1, h.pod_sp[k], h.pod_idk[k], h.pod_ida[k], h.pod_idb[k], h.pod_name[k], h.pod_gs[k]);
-    podw_set_buried(p, p.n - 1, 0, h.pod_bur[k]);
-    podw_set_out(p, p.n - 1);
-    if (h.pod_loika[k] !== NO_LOIKA) podw_set_night(p, p.n - 1, game.days);
+  for (let k = 0; k < hold.pod_n && pods.n < WORLD_POD_MAX; k++) {
+    const free_count = free_tiles(game, lv, on_map, -1);   // the pods that fell already hold their tiles, so this is the list with theirs spliced out
+    const at = free_count > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, free_count)) : lv.grid.spawn_y * width + lv.grid.spawn_x;
+    podw_put_her(pods, at % width, (at / width) | 0, hold.pod_ground[k], hold.pod_how[k], hold.pod_loika[k], hold.pod_bx[k], hold.pod_by[k]);
+    podw_set_id(pods, pods.n - 1, hold.pod_sp[k], hold.pod_idk[k], hold.pod_ida[k], hold.pod_idb[k], hold.pod_name[k], hold.pod_gs[k]);
+    podw_set_buried(pods, pods.n - 1, 0, hold.pod_bur[k]);
+    podw_set_out(pods, pods.n - 1);
+    if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.n - 1, game.days);
     fell += 1;
   }
   return fell;
@@ -89,12 +89,12 @@ function pods_fall(game, lv, on_map) {
 // on; `on_map` 1 there, where he himself takes no tile), the supplies and the fruit in his
 // hand are lost, what that cost is kept for the break's card, a skull marks the place when any pod fell, and the Probe says so.
 function dark_go(game, lv, on_map, plain) {
-  const h = game.hold;
-  const kinds = (h.mat[0] > 0 ? 1 : 0) + (h.mat[1] > 0 ? 1 : 0) + (h.mat[2] > 0 ? 1 : 0);
+  const hold = game.hold;
+  const kinds = (hold.mat[0] > 0 ? 1 : 0) + (hold.mat[1] > 0 ? 1 : 0) + (hold.mat[2] > 0 ? 1 : 0);
   const fell = pods_fall(game, lv, on_map);
-  strike_cost_set(game.strike, fell, h.mat[0], h.mat[1], h.mat[2]);
+  strike_cost_set(game.strike, fell, hold.mat[0], hold.mat[1], hold.mat[2]);
   if (fell > 0) strike_skull_set(game.strike, game.cell);
-  hold_lose(h);
+  hold_lose(hold);
   game_set_carry(game, 0);
   strike_dark_set(game.strike, 1);
   game_emit(game, EV_DARK, fell, kinds);

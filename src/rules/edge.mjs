@@ -5,8 +5,8 @@ import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP
 import { level_walks, level_kind } from '../state/level.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
-function tiles_walk(la, a, lb, b) {
-  return level_walks(la, a) && level_walks(lb, b) ? 1 : 0;
+function tiles_walk(la, from_tile, lb, to_tile) {
+  return level_walks(la, from_tile) && level_walks(lb, to_tile) ? 1 : 0;
 }
 
 // The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
@@ -30,9 +30,9 @@ export function edge_side_open(la, lb, dir) {
   for (let k = 0; k <= len; k++) {
     let pair = 0;
     if (k < len) {
-      const a = sideways ? k * west.grid.w + west.grid.w - 1 : (west.grid.h - 1) * west.grid.w + k;
-      const b = sideways ? k * east.grid.w : k;
-      pair = tiles_walk(west, a, east, b);
+      const from_tile = sideways ? k * west.grid.w + west.grid.w - 1 : (west.grid.h - 1) * west.grid.w + k;
+      const to_tile = sideways ? k * east.grid.w : k;
+      pair = tiles_walk(west, from_tile, east, to_tile);
     }
     if (pair) { run += 1; continue; }
     if (run >= 2) return 1;
@@ -46,11 +46,11 @@ export function edge_side_open(la, lb, dir) {
 export function edge_landing(la, lb, dir, x, y) {
   const bx = across_x(lb, dir, x);
   const by = across_y(lb, dir, y);
-  const a = y * la.grid.w + x;
-  const b = by * lb.grid.w + bx;
-  if (!tiles_walk(la, a, lb, b)) return -1;
-  if ((la.grid.rim[a] >> dir) & 1) return -1;
-  if ((lb.grid.rim[b] >> (dir ^ 1)) & 1) return -1;
+  const from_tile = y * la.grid.w + x;
+  const to_tile = by * lb.grid.w + bx;
+  if (!tiles_walk(la, from_tile, lb, to_tile)) return -1;
+  if ((la.grid.rim[from_tile] >> dir) & 1) return -1;
+  if ((lb.grid.rim[to_tile] >> (dir ^ 1)) & 1) return -1;
   return by * 256 + bx;
 }
 
