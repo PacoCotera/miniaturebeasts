@@ -1,5 +1,5 @@
 {
- "entries_without_source": 232,
+ "entries_without_source": 226,
  "sources_without_record": [
   "hold/icon_cargo",
   "hold/icon_log",
@@ -43,15 +43,10 @@
  "bake_scripts_that_open_a_picture": [
   "parity/bake-art.mjs",
   "parity/bake-daystrip.mjs",
-  "parity/bake-faces.py",
   "parity/bake-probe-art.py",
   "tools/bake-map-art.mjs"
  ],
  "art_pack_reads_outside_assets": [
-  "baked/cards.json",
-  "baked/cards/dawn.bin",
-  "baked/cards/dusk.bin",
-  "baked/cards/night.bin",
   "baked/creature-art.json",
   "baked/day-strip.json",
   "baked/light.json",

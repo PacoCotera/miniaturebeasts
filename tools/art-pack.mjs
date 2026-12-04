@@ -12,7 +12,7 @@ import {
 import { MAPPIECE_NAME } from '../src/data/map.mjs';
 import { PIECE_NAME } from '../src/data/probe-tiles.mjs';
 import { LIGHT_TABLE_NAMES, DAYSTRIP_ENTRY_STRIP } from '../src/data/day.mjs';
-import { CARD_NAMES, CARD_COLOURS } from '../src/data/cards.mjs';
+import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 import { manifest_read, picture_read, table_read } from './art-source.mjs';
@@ -143,24 +143,15 @@ function daystrip_entries() {
   return out;
 }
 
-// A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0.
+// A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0. A card is opaque and has
+// no more colours than the table has places.
 function card_table(colours) {
+  if (colours.length > CARD_COLOURS || colours.some((colour) => colour >>> 24 !== 255)) {
+    throw new Error('a card is opaque, in at most ' + CARD_COLOURS + ' colours');
+  }
   const bytes = new Array(CARD_COLOURS * 4).fill(0);
-  colours.forEach((colour, i) => { bytes[i * 4] = colour & 255; bytes[i * 4 + 1] = (colour >> 8) & 255; bytes[i * 4
-    + 2] = (colour >> 16) & 255; bytes[i * 4 + 3] = 255; });
-  return bytes;
-}
-
-function cards_entries() {
-  const art = json('cards.json');
-  const out = [];
-  CARD_NAMES.forEach((name, k) => {
-    const px = bytes('cards/' + name + '.bin');
-    if (art.cards[k].name !== name || art.cards[k].colours.length > CARD_COLOURS
-      || px.some((pixel) => pixel >= art.cards[k].colours.length)) throw new Error('card ' + name + ': a pixel has no colour');
-    out.push(pic(art.w, art.h, px), table(card_table(art.cards[k].colours), 1));
-  });
-  return out;
+  colours.forEach((colour, i) => { bytes.splice(i * 4, 4, colour & 255, (colour >> 8) & 255, (colour >> 16) & 255, 255); });
+  return table(bytes, 1);
 }
 
 function probe_entries() {
@@ -206,7 +197,8 @@ const FAMILIES = [
   [PACK_FX, () => manifest_entries('fx', walk_palette())], [PACK_WEATHER, weather_entries], [PACK_MAPMARKS, mapmarks_entries],
   [PACK_HOLD, () => manifest_entries('hold', page_palette())],
   [PACK_PIECES, pieces_entries], [PACK_LIGHT, light_entries], [PACK_DAYSTRIP, daystrip_entries],
-  [PACK_FACES, () => manifest_entries('faces')], [PACK_CARDS, cards_entries], [PACK_PROBE, probe_entries],
+  [PACK_FACES, () => manifest_entries('faces')], [PACK_CARDS, () => manifest_entries('cards', undefined, card_table)],
+  [PACK_PROBE, probe_entries],
 ];
 
 function made(family, entries_of) {

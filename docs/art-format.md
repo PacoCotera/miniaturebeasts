@@ -35,7 +35,7 @@ The cause is `runs/rewrite-arch-review-1/final.md` 6.2 and 1.8: every art file i
 | `veil-cover.bin` | 73,728 | `tools/bake-veil-cover.mjs` | `render/veil.mjs` | bytes, as they are | a table | binary already | |
 | `day-strip.json` | 331,872 | `parity/bake-daystrip.mjs` | `store/daystrip.mjs` | 20 pictures of 4 bytes a pixel | 20 | 165,320 | 21,912 |
 | none: `assets/faces/` (the Log's sketch) and the six day faces of `assets/daystrip/` (7 pictures) | 7 files | none: `tools/art-pack.mjs` makes the pack from the manifest (each day face at 1x and at 2x, `scale` 2) | `store/faceart.mjs` | 13 pictures of 4 bytes a pixel | 13 | 14,472 | 5,754 |
-| `cards.json` and `cards/*.bin` | 1,471 and 3 x 270,000 | `parity/bake-faces.py` names them; no other script does | `store/cardart.mjs` | a colour table and the pixels of each card | 3 | binary already | 66,556 for the dusk card |
+| none: `assets/cards/` (3 pictures of 450 x 600) | 3 files | none: `tools/art-pack.mjs` makes the pack from the manifest, the colour list in the order the colours first show | `store/cardart.mjs` | a colour table and the pixels of each card | 3 | binary already | 66,556 for the dusk card |
 | `probe-art.json` | 153,887 | `parity/bake-probe-art.py` | `store/probeart.mjs` | 48 pictures of 4 bytes a pixel | 48 | 73,988 | 27,086 |
 | `probe-icons.json` | 3,752 | `parity/bake-probe-icons.mjs` | `store/probeart.mjs` | two icons | 2 | 1,568 | 712 |
 | **All of it** | **2,900,732** (1,053,805 of JSON, 1,846,927 binary) | | 17 loaders, 23 files | | 178 pictures the script finds | **about 2.31 MB as packs** | |
@@ -141,4 +141,3 @@ Each family's module (`store/hudart.mjs` and the rest) keeps its name and what i
 
 - That LVGL on the device takes these pictures from flash as they are (a palette picture with its colour table). The page makes them 4 bytes a pixel today; the C port's job says.
 - The tile atlas packed in rows was not measured.
-- Who made `cards/*.bin`: only `parity/bake-faces.py` names them.

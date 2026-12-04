@@ -4,10 +4,10 @@
 {"name":"cards/card_dawn","file":"card_dawn.png","sha256":"af6e535dac7b8909891408a73fac13b61c3bfa979080ff56926b1c7641e45a55","origin":"game","path":"prototypes/exploration/art/cards/dawn-card-450x600.png","made":"pixel","desk":"pixel","sign":"bb912bacde","licence":"ours"}
 ],
 "entries": [
-{"entry":0,"name":"cards/card_dusk","kind":"picture","w":450,"h":600,"dx":0,"dy":0},
-{"entry":1,"name":"cards/card_dusk_colours","kind":"table"},
-{"entry":2,"name":"cards/card_night","kind":"picture","w":450,"h":600,"dx":0,"dy":0},
-{"entry":3,"name":"cards/card_night_colours","kind":"table"},
-{"entry":4,"name":"cards/card_dawn","kind":"picture","w":450,"h":600,"dx":0,"dy":0},
-{"entry":5,"name":"cards/card_dawn_colours","kind":"table"}
+{"entry":0,"name":"cards/card_dusk","kind":"picture","w":450,"h":600,"dx":0,"dy":0,"from":"cards/card_dusk","colours":"own"},
+{"entry":1,"name":"cards/card_dusk_colours","kind":"table","from":"cards/card_dusk","colours":"own"},
+{"entry":2,"name":"cards/card_night","kind":"picture","w":450,"h":600,"dx":0,"dy":0,"from":"cards/card_night","colours":"own"},
+{"entry":3,"name":"cards/card_night_colours","kind":"table","from":"cards/card_night","colours":"own"},
+{"entry":4,"name":"cards/card_dawn","kind":"picture","w":450,"h":600,"dx":0,"dy":0,"from":"cards/card_dawn","colours":"own"},
+{"entry":5,"name":"cards/card_dawn_colours","kind":"table","from":"cards/card_dawn","colours":"own"}
 ] }
