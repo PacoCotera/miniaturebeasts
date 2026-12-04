@@ -19,7 +19,8 @@ import { stamp_show } from './platform/build-stamp.mjs';
 import { frame_present, frame_open, frame_focus_set, frame_on_storage, frame_key } from './platform/station-frame.mjs';
 import { station_keys_style, station_keys_build, companion_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
-import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
+import { tap_open } from './main-tap.mjs';
+import { link_open,link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
 // "first pod home" as the Station last said it (the live page's mb-play-podhome, renamed like the Station's keys): until a pod is home
 // the Station sleeps
@@ -95,6 +96,7 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   pad_dress(platform_element('pad'));
   stamp_show(platform_element('stamp'));
   const keys_back = () => frame_focus_set(bar_tab_get() === 1 ? 1 : 0);   // a dialog shut: the keyboard goes back to the device in view
+  tap_open(play, on_changed);
   options_open(keys_back);
   const where = () => ({ cell: play.game.cell, x: play.game.x, y: play.game.y, phase: play.game.phase, save: save_text() });
   notes_open(where, keys_back);

@@ -25,6 +25,8 @@ const PAPER = 9;
 const TAB_X = 12;
 const TAB_GAP = 6;
 const TAB_PAD = 26;
+const TAB_TOP = 36;   // the raised tab's top; the others stand lower inside its height
+const TAB_H = 30;
 const PART_RIGHT = 404;
 
 const label = [0, 0, 0];
@@ -45,7 +47,7 @@ export function tabs_show(view, active) {
   fill(view, rect(0, BAR_H, 450, 30), INK);
   let x = TAB_X;
   for (let i = 0; i < FACE_N; i++) {
-    const width = type_w(FACE_WORDS[i], 0) + TAB_PAD;
+    const width = tab_w(i);
     if (i === active) panel(view, rect(x, 36, width, 30), PAPER, -1);
     else panel(view, rect(x, 40, width, 22), NIGHT, -1);
     lv.label_set_text(label[i], FACE_WORDS[i]);
@@ -53,6 +55,21 @@ export function tabs_show(view, active) {
     lv.obj_set_pos(label[i], x + 13, i === active ? 43 : 44);
     x += width + TAB_GAP;
   }
+}
+
+function tab_w(face) {
+  return type_w(FACE_WORDS[face], 0) + TAB_PAD;
+}
+
+// The face whose tab holds the screen point (x, y), or -1 when none does.
+export function tab_at(x, y) {
+  if (y < TAB_TOP || y >= TAB_TOP + TAB_H) return -1;
+  let left = TAB_X;
+  for (let face = 0; face < FACE_N; face++) {
+    if (x >= left && x < left + tab_w(face)) return face;
+    left += tab_w(face) + TAB_GAP;
+  }
+  return -1;
 }
 
 // The part of day a face's top bar names: the clock while a walk runs, else the last entry of the Log's; -1 when there is none.

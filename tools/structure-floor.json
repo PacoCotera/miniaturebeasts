@@ -23,7 +23,7 @@
    "fan_in": 5
   },
   "platform": {
-   "fan_in": 2
+   "fan_in": 1
   },
   "render": {
    "fan_in": 5

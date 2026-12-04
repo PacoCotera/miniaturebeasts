@@ -241,6 +241,14 @@ export function platform_keys(pad, on_key, codes, hold, arrows) {
   }
 }
 
+// A press on the screen: on_tap(x, y) in the screen's own pixels, whatever size the page shows it at.
+export function platform_taps(canvas, on_tap) {
+  canvas.addEventListener('pointerdown', (event) => {
+    const box = canvas.getBoundingClientRect();
+    on_tap(((event.clientX - box.left) * canvas.width) / box.width, ((event.clientY - box.top) * canvas.height) / box.height);
+  });
+}
+
 export function platform_frames(on_frame) {
   const loop = (now) => { on_frame(now); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
