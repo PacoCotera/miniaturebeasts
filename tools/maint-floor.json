@@ -1,7 +1,7 @@
 {
  "src": {
   "long_units": {
-   "count": 29,
+   "count": 26,
    "offenders": [
     "land/ctx-fields.mjs land_tile_field",
     "land/decor.mjs land_decor_make",
@@ -9,9 +9,6 @@
     "land/realm-shape.mjs spine_axis",
     "land/region-comp.mjs comps_flood",
     "land/simplex.mjs single",
-    "main-page.mjs page_boot",
-    "main-sheets.mjs sheets_show",
-    "platform/frame-fit.mjs frame_fit",
     "rules/creatures.mjs path_step_toward",
     "rules/end.mjs end_run",
     "rules/finds.mjs finds_confirm",
@@ -35,7 +32,7 @@
    ]
   },
   "cognitive": {
-   "count": 61,
+   "count": 59,
    "offenders": {
     "convert/chain.mjs chain_check": "",
     "convert/convert.mjs conv_exp": "",
@@ -72,8 +69,6 @@
     "land/window-shore.mjs land_win_coast": "",
     "land/window-split.mjs ford_across": "",
     "land/window-trails-cell.mjs bend_find": "",
-    "platform/station-keys.mjs key_dress": "",
-    "platform/station-old-out.mjs mibi_rows": "",
     "rules/call-next.mjs call_next_door": "",
     "rules/creatures.mjs path_step_toward": "",
     "rules/dock-return.mjs dock_take_returned": "",
@@ -112,7 +107,7 @@
    },
    "main": {
     "size": 5,
-    "mccabe": 2
+    "mccabe": 3
    },
    "platform": {
     "size": 4,
