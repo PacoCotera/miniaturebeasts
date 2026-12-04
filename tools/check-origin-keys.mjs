@@ -152,9 +152,9 @@ const dock_flow = async (page) => {
   await until(page, () => window.__mbw.look().bay === 0 && window.__mbw.look().dock_seen >= 1);
   await page.waitForTimeout(2500);
   await shot(page, 'keys-dock-1-station.png');
-  await page.locator('#st-tray [data-key="research"]').click();
+  await page.keyboard.press('KeyR');
   await page.waitForTimeout(800);
-  await page.locator('#st-tray [data-key="home"]').click();
+  await page.keyboard.press('KeyH');
   await page.waitForTimeout(800);
   await page.locator('#dock-key').click();
   await until(page, () => window.__mbw.look().seated === 0);

@@ -4,7 +4,6 @@
 // says what to show and takes what is pressed. Not C-shaped, never ported (the device has the cradle's sensor).
 const el = {};
 let tab = 'companion';
-import { frame_fit } from './frame-fit.mjs';
 
 let asleep = false;
 let last = null;
@@ -82,8 +81,6 @@ export function bar_tab_set(name) {
 // and its panel carries the note above it. mark: the note's picture, '' for none.
 export function bar_station_asleep(on, mark) {
   asleep = on;
-  el['station-view'].dataset.asleep = on ? '1' : '0';
-  frame_fit();
   el['tab-station-word'].textContent = on ? 'Station · asleep' : 'Station';
   el.asleep.hidden = !(on && tab === 'station');
   if (mark !== '') el['asleep-mark'].src = mark;

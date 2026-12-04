@@ -16,8 +16,8 @@ import { options_open, options_is_open } from './platform/options-panel.mjs';
 import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
-import { frame_present, frame_open, frame_focus_set, frame_on_storage, frame_key } from './platform/station-frame.mjs';
-import { station_keys_style, station_keys_build, companion_keys_dress } from './platform/station-keys.mjs';
+import { frame_present, frame_open, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
+import { station_keys_style, companion_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open,link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
@@ -119,25 +119,19 @@ function pad_dress(pad) {
     return;
   }
   station_keys_style(page.root);
-  companion_keys_dress(pad, page.root);
+  companion_keys_dress(pad);
   frame_fit();
 }
 
-// The Station's tray and frame, once its page answered.
+// The Station's frame, once its page answered.
 function station_attach(url) {
-  station_keys_style(page.root);
-  station_keys_build(platform_element('st-tray'), page.root, frame_key_press);
   frame_fit();
   const key = link_open();
   frame_open(
-    platform_element('st-frame'), platform_element('st-window'), url,
-    { caddy: station_caddy, focus: () => {}, notice: (text) => { page.notice = text; page_sync(); } }
+    platform_element('st-frame'), url,
+    { caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); } }
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
   st_frame.addEventListener('load', () => bar_frame_keys(st_frame.contentWindow));
-}
-
-function frame_key_press(code, down) {
-  frame_key(code, down === 1);
 }

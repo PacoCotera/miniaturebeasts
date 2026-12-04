@@ -93,10 +93,10 @@ async function play(width, height, tag) {
   await t.still('9d-2-page-station.png', true);
 
   // 3. the Station's own keys
-  await t.key('#st-tray [data-key="research"]').click();
+  await page.keyboard.press('KeyR');
   await page.waitForTimeout(600);
   await t.still('9d-3-station-pods.png', true);
-  await t.key('#st-tray [data-key="home"]').click();
+  await page.keyboard.press('KeyH');
   await page.waitForTimeout(600);
   await t.still('9d-3-station-home.png', true);
   r = await t.look();
