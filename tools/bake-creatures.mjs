@@ -76,13 +76,13 @@ async function main(argv) {
     else seeds.push(Number(argv[at]));
   }
   if (!tree) throw new Error('--ref <reference tree> is needed: the sides of a place are the page\'s still');
-  const W = await portOpen();
+  const env = await portOpen();
   const make_page = await open_page(tree);
   const rec = roam_new();
   for (const seed of seeds.length > 0 ? seeds : SET_SEEDS) {
-    if (W.E.C.seed !== seed) land_ctx(seed, W.E.C);
+    if (env.E.C.seed !== seed) land_ctx(seed, env.E.C);
     const dir = join(out, String(seed));
-    writeFileSync(join(dir, 'creatures.json'), creatures_text(seed, rows_of_folder(dir, roam_rows(W.E.C, seed, rec), page_answers(make_page, seed))));
+    writeFileSync(join(dir, 'creatures.json'), creatures_text(seed, rows_of_folder(dir, roam_rows(env.E.C, seed, rec), page_answers(make_page, seed))));
     console.log('wrote ' + join(dir, 'creatures.json'));
   }
 }

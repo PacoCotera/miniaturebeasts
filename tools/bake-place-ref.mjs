@@ -31,14 +31,13 @@ function differing(made, read) {
 
 function wayBits(grid) {
   let bits = 0;
-  for (const s of new Set(grid.openings.map((o) => o.side))) bits |= SHUT_BIT[s];
+  for (const side of new Set(grid.openings.map((opening) => opening.side))) bits |= SHUT_BIT[side];
   return bits;
 }
 
-function fitsOf(R, G, seed, cell, mbplace, grid) {
+function fitsOf(ref, world, seed, cell, mbplace, grid) {
   const ways = wayBits(grid);
-  const by = new Array(16).fill(0);
-  const list = [];
+  const by = new Array(16).fill(0); const list = [];
   const index = new Map();   // canon of a fit -> its number in by
   const own = canon(FIT_KEYS.map((k) => grid[k]));
   const done = new Map();    // the set masked to the sides with a way in -> its number in by
@@ -46,8 +45,9 @@ function fitsOf(R, G, seed, cell, mbplace, grid) {
     const mask = set & ways;
     if (mask === 0) continue;
     if (!done.has(mask)) {
-      const read = R.baked.readBaked(mbplace);
-      const lay = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(cell), (side) => (mask & SHUT_BIT[side]) !== 0, BIOME_V, read));
+      const read = ref.baked.readBaked(mbplace);
+      const lay = gridOf(ref.w7.layout7(ref.ctx, world, seed, HOME_SLOT, String(cell), (side) => (mask & SHUT_BIT[side]) !== 0, BIOME_V,
+        read));
       for (const k of GRID_KEYS) {
         if (FIT_KEYS.includes(k)) continue;
         if (canon(lay[k]) !== canon(grid[k])) throw new Error('shut sides ' + mask + ' change the grid key ' + k);
@@ -67,23 +67,23 @@ function fitsOf(R, G, seed, cell, mbplace, grid) {
 }
 
 // One place by the reference: the record bakePlace of tools/bake-place.mjs makes, and layoutDiffers (the keys whose layout from the bytes is not the layout of the cell as made).
-export function bakePlaceRef(R, seed, cell) {
-  const G = R.w7.genWorld7(seed, HOME_SLOT);
-  const c = cell < 0 ? G.spawns[0] : cell;
-  const b = R.w7.bakedCell(R.ctx, seed, HOME_SLOT, c, BIOME_V);
+export function bakePlaceRef(ref, seed, cell) {
+  const world = ref.w7.genWorld7(seed, HOME_SLOT);
+  const chosen = cell < 0 ? world.spawns[0] : cell;
+  const baked = ref.w7.bakedCell(ref.ctx, seed, HOME_SLOT, chosen, BIOME_V);
   // The bytes are taken before the page's layout touches the cell (a layout may add to it).
-  const mbplace = R.baked.writeBaked(b.ir, b.place, { seed, cell: c });
+  const mbplace = ref.baked.writeBaked(baked.ir, baked.place, { seed, cell: chosen });
   // The live game plays a place read from these bytes (a package cell), so the file holds what the bytes hold, and the grid is the layout the game lays from them.
-  const read = R.baked.readBaked(mbplace);
-  const grid = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(c), () => false, BIOME_V, read));
-  const made = gridOf(R.w7.layout7(R.ctx, G, seed, HOME_SLOT, String(c), () => false, BIOME_V, b));
-  grid.fits = fitsOf(R, G, seed, c, mbplace, grid);
-  return { id: b.place.id, seed, cell: c, grid, place: plain(R.fmt.readPlace(mbplace)), origin: plain(read.ir.origin), layoutDiffers: differing(made, grid) };
+  const read = ref.baked.readBaked(mbplace);
+  const grid = gridOf(ref.w7.layout7(ref.ctx, world, seed, HOME_SLOT, String(chosen), () => false, BIOME_V, read));
+  const made = gridOf(ref.w7.layout7(ref.ctx, world, seed, HOME_SLOT, String(chosen), () => false, BIOME_V, baked));
+  grid.fits = fitsOf(ref, world, seed, chosen, mbplace, grid);
+  return { id: baked.place.id, seed, cell: chosen, grid, place: plain(ref.fmt.readPlace(mbplace)), origin: plain(read.ir.origin), layoutDiffers: differing(made, grid) };
 }
 
 // The tile set: JSON for the tables, the two 8-bit atlases raw (48 px frames, one byte a pixel, indexes into the palette).
 function tileFiles(ts) {
-  const meta = { format: FORMAT, reference: REF_COMMIT, id: ts.id, tile: ts.tile, palette: ts.palette, lightTables: ts.lightTables.map((l) => ({ name: l.name, map: Array.from(l.map) })),
+  const meta = { format: FORMAT, reference: REF_COMMIT, id: ts.id, tile: ts.tile, palette: ts.palette, lightTables: ts.lightTables.map((table) => ({ name: table.name, map: Array.from(table.map) })),
     tiles: ts.tiles, pairs: ts.pairs, sprites: ts.sprites, cycles: ts.cycles, atlas48Bytes: ts.atlas48.length, spriteAtlas48Bytes: ts.spriteAtlas48.length,
     atlas48Sha256: sha(ts.atlas48), spriteAtlas48Sha256: sha(ts.spriteAtlas48) };
   return { meta: jsonRecord(meta), atlas: ts.atlas48, sprites: ts.spriteAtlas48 };
@@ -96,10 +96,10 @@ function walkFile(world) {
 
 // The files of one place by the reference, [path, bytes] each, and bad: 1 when the layout read from the bytes is not the layout of the cell as made.
 export async function bakeFiles(ref, seed, cell, out) {
-  const R = await openReference(ref);
-  const p = bakePlaceRef(R, seed, cell), t = tileFiles(R.ts);
-  console.log((p.layoutDiffers.length ? 'DIFF  ' : 'same  ') + 'the layout read from the .mbplace bytes against the layout of the cell as made' + (p.layoutDiffers.length ? ': ' + p.layoutDiffers.join(', ') : ''));
-  const files = [[`${out}/places/${p.id}.json`, placeFile(p)], [`${out}/tiles/${R.ts.id}.json`, t.meta], [`${out}/tiles/${R.ts.id}.atlas48.bin`, t.atlas],
-    [`${out}/tiles/${R.ts.id}.sprites48.bin`, t.sprites], [`${out}/walk.json`, walkFile(R.world)]];
-  return { p, files, bad: p.layoutDiffers.length ? 1 : 0 };
+  const reference = await openReference(ref);
+  const baked = bakePlaceRef(reference, seed, cell), tiles = tileFiles(reference.ts);
+  console.log((baked.layoutDiffers.length ? 'DIFF  ' : 'same  ') + 'the layout read from the .mbplace bytes against the layout of the cell as made' + (baked.layoutDiffers.length ? ': ' + baked.layoutDiffers.join(', ') : ''));
+  const files = [[`${out}/places/${baked.id}.json`, placeFile(baked)], [`${out}/tiles/${reference.ts.id}.json`, tiles.meta], [`${out}/tiles/${reference.ts.id}.atlas48.bin`, tiles.atlas],
+    [`${out}/tiles/${reference.ts.id}.sprites48.bin`, tiles.sprites], [`${out}/walk.json`, walkFile(reference.world)]];
+  return { p: baked, files, bad: baked.layoutDiffers.length ? 1 : 0 };
 }

@@ -24,8 +24,8 @@ export function grid_for_pack(grid) {
 }
 
 // Packs the JSON place `rec` with the record `p` of land/place-pack.mjs. Returns the writer's code; on PLACE_PACK_OK the bytes are p.out[0 .. p.size).
-export function place_json_pack(p, rec) {
-  return place_pack(p, rec.place, grid_for_pack(rec.grid), rec.cell, rec.seed);
+export function place_json_pack(place, rec) {
+  return place_pack(place, rec.place, grid_for_pack(rec.grid), rec.cell, rec.seed);
 }
 
 const shared = placepack_new();
@@ -51,7 +51,7 @@ function out_run(out, inputs) {
   for (const input of inputs) {
     for (const file of files_of(input)) {
       const rec = JSON.parse(readFileSync(file, 'utf8'));
-      try { writeFileSync(join(out, rec.cell + '.bin'), place_json_bytes(rec)); written += 1; } catch (e) { console.error(file + ': ' + e.message); refused += 1; }
+      try { writeFileSync(join(out, rec.cell + '.bin'), place_json_bytes(rec)); written += 1; } catch (error) { console.error(file + ': ' + error.message); refused += 1; }
     }
   }
   console.log('place-pack: ' + written + ' places written to ' + out + ', ' + refused + ' refused');
@@ -66,19 +66,19 @@ function land_run(check) {
   let missing = 0;
   for (const seed of SET_SEEDS) {
     const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(seed), 'places');
-    let n = 0;
-    for (const name of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    let count = 0;
+    for (const name of readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
       const rec = JSON.parse(readFileSync(join(dir, name), 'utf8'));
       let bytes = null;
-      try { bytes = place_json_bytes(rec); } catch (e) { console.error(e.message); refused += 1; continue; }
+      try { bytes = place_json_bytes(rec); } catch (error) { console.error(error.message); refused += 1; continue; }
       const file = join(dir, rec.cell + '.bin');
       if (!check) writeFileSync(file, bytes);
       else if (!existsSync(file)) missing += 1;
       else if (Buffer.compare(readFileSync(file), bytes) !== 0) differ += 1;
-      n += 1;
+      count += 1;
     }
-    done += n;
-    console.log('seed ' + seed + ': ' + n + ' places');
+    done += count;
+    console.log('seed ' + seed + ': ' + count + ' places');
   }
   if (check) console.log('place-pack --land --check: ' + done + ' packed, ' + refused + ' refused, ' + differ + ' differ, ' + missing + ' missing');
   else console.log('place-pack --land: ' + done + ' written, ' + refused + ' refused');

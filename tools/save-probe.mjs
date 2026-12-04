@@ -3,25 +3,28 @@
 import { readFileSync } from 'node:fs';
 
 const distinct = (list) => [...new Set(list)].sort().join(',');
-for (const f of process.argv.slice(2)) {
-  const s = JSON.parse(readFileSync(f, 'utf8'));
-  const R = s.regions[0], m = R.map, e = s.exp;
-  console.log('--- ' + f.split('/').slice(-2).join('/'));
-  console.log('v', s.v, 'phase', s.phase, 'region keys', Object.keys(R).length, 'gen', R.gen, 'biome', R.biome, 'slot', R.slot.join(','), 'here', s.here);
-  console.log('turn', s.turn, 'expN', s.expN, 'tier', s.tier, 'shield', s.shield, 'mibis', s.mibis.length, 'bay', s.bay.length, 'known', s.known.length, 'found', s.found.length, 'met', s.met.length, 'trips', s.trips.length, 'hist', s.hist.length, 'log', s.log.length);
-  console.log('map keys', Object.keys(m).join(','));
-  console.log('cr', m.cr.length, 'sp', distinct(m.cr.map((c) => c.sp)), 'cr keys', distinct(m.cr.flatMap((c) => Object.keys(c))), 'pods', m.pods.length);
-  console.log('cells places', Object.keys(m.cells).length, 'feature-state fields', distinct(Object.values(m.cells).flatMap((c) => Object.values(c).flatMap((v) => Object.keys(v)))));
-  console.log('cells feature id shapes', distinct(Object.values(m.cells).flatMap((c) => Object.keys(c).map((k) => k.replace(/[0-9]+/g, 'N')))));
-  console.log('signs places', Object.keys(m.signs).length, 'sign value types', distinct(Object.values(m.signs).map((v) => typeof v)), 'opened', Object.keys(m.opened).length);
-  console.log('seen record', !!m.seen, 'revealed', m.revealed ? m.revealed.filter(Boolean).length : '-', 'veil keys', m.veil ? Object.keys(m.veil).length : '-', 'called', m.called ? Object.keys(m.called).length : '-');
-  if (e) {
-    console.log('exp pos', e.pos, 'patch.key', e.patch && e.patch.key, 'patch.dir', e.patch && e.patch.dir, 'face', e.face, 'lastDir', e.lastDir, 'type', e.type, 'carry', e.carry, 'hold', e.hold, 'range', e.range, 'start', e.start, 'n', e.n, 'actions', e.actions);
-    console.log('exp.live places', Object.keys(e.live).length, 'live keys', distinct(Object.values(e.live).flatMap((l) => Object.keys(l))));
-    console.log('exp.cargo', JSON.stringify({ d: e.cargo.d, e: e.cargo.e, s: e.cargo.s, pods: e.cargo.pods.length, samples: e.cargo.samples.length }));
-    console.log('exp.entered', e.entered.length, 'reach', e.reach.length, 'trail', e.trail.length, 'dug', e.dug.length, 'moments', e.moments.length, 'warm', e.warm.length);
+for (const file of process.argv.slice(2)) {
+  const save = JSON.parse(readFileSync(file, 'utf8'));
+  const region = save.regions[0], region_map = region.map, exp = save.exp;
+  console.log('--- ' + file.split('/').slice(-2).join('/'));
+  console.log('v', save.v, 'phase', save.phase, 'region keys', Object.keys(region).length, 'gen', region.gen, 'biome', region.biome, 'slot', region.slot.join(','), 'here', save.here);
+  console.log('turn', save.turn, 'expN', save.expN, 'tier', save.tier, 'shield', save.shield, 'mibis', save.mibis.length, 'bay', save.bay.length, 'known', save.known.length, 'found', save.found.length, 'met', save.met.length, 'trips', save.trips.length, 'hist', save.hist.length, 'log', save.log.length);
+  console.log('map keys', Object.keys(region_map).join(','));
+  console.log('cr', region_map.cr.length, 'sp', distinct(region_map.cr.map((creature) => creature.sp)), 'cr keys', distinct(region_map.cr.flatMap((creature) => Object.keys(creature))), 'pods', region_map.pods.length);
+  console.log('cells places', Object.keys(region_map.cells).length, 'feature-state fields', distinct(Object.values(region_map.cells).flatMap((cells) => Object.values(cells).flatMap((feature) => Object.keys(feature)))));
+  console.log('cells feature id shapes', distinct(Object.values(region_map.cells).flatMap((cells) => Object.keys(cells).map((k) => k.replace(/[0-9]+/g, 'N')))));
+  console.log('signs places', Object.keys(region_map.signs).length, 'sign value types', distinct(Object.values(region_map.signs).map((sign) => typeof sign)), 'opened', Object.keys(region_map.opened).length);
+  console.log('seen record', !!region_map.seen, 'revealed', region_map.revealed ? region_map.revealed.filter(Boolean).length : '-', 'veil keys', region_map.veil ? Object.keys(region_map.veil).length : '-', 'called', region_map.called ? Object.keys(region_map.called).length : '-');
+  if (exp) {
+    console.log('exp pos', exp.pos, 'patch.key', exp.patch && exp.patch.key, 'patch.dir', exp.patch && exp.patch.dir, 'face', exp.face, 'lastDir', exp.lastDir, 'type', exp.type, 'carry', exp.carry, 'hold', exp.hold, 'range', exp.range, 'start', exp.start, 'n', exp.n, 'actions', exp.actions);
+    console.log('exp.live places', Object.keys(exp.live).length, 'live keys',
+      distinct(Object.values(exp.live).flatMap((place) => Object.keys(place))));
+    console.log('exp.cargo', JSON.stringify({ d: exp.cargo.d, e: exp.cargo.e, s: exp.cargo.s, pods: exp.cargo.pods.length, samples: exp.cargo.samples.length }));
+    console.log('exp.entered', exp.entered.length, 'reach', exp.reach.length, 'trail', exp.trail.length, 'dug', exp.dug.length, 'moments', exp.moments.length, 'warm', exp.warm.length);
   }
-  console.log('day', JSON.stringify({ spent: s.day.spent, camps: s.day.camps, camp: s.day.camp, hab: Object.keys(s.day.hab).length }), 'ui keys', Object.keys(s.ui).length);
-  console.log('exp.live creature keys', distinct(Object.values((e && e.live) || {}).flatMap((l) => l.cr.flatMap((c) => Object.keys(c)))));
-  console.log('exp.live fr keys', distinct(Object.values((e && e.live) || {}).flatMap((l) => l.fr.flatMap((c) => Object.keys(c)))));
+  console.log('day', JSON.stringify({ spent: save.day.spent, camps: save.day.camps, camp: save.day.camp, hab: Object.keys(save.day.hab).length }), 'ui keys', Object.keys(save.ui).length);
+  console.log('exp.live creature keys', distinct(Object.values((exp && exp.live)
+    || {}).flatMap((place) => place.cr.flatMap((creature) => Object.keys(creature)))));
+  console.log('exp.live fr keys', distinct(Object.values((exp && exp.live)
+    || {}).flatMap((place) => place.fr.flatMap((fruit) => Object.keys(fruit)))));
 }

@@ -5,23 +5,23 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-function walk(d, out) {
-  for (const f of readdirSync(d)) {
-    if (f === 'node_modules' || f === 'out' || f === 'baked' || f.startsWith('.')) continue;
-    const p = join(d, f);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else if (f.endsWith('.mjs') && !f.endsWith('.test.mjs')) out.push(p);
+function walk(dir, out) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === 'out' || name === 'baked' || name.startsWith('.')) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else if (name.endsWith('.mjs') && !name.endsWith('.test.mjs')) out.push(path);
   }
   return out;
 }
 
-const keep = (l) => l.text.length > 3;
+const keep = (line) => line.text.length > 3;
 
 export function dup_count(dir, min = 6) {
   const lines = [];   // { file, no, text }
-  for (const f of walk(dir, [])) {
-    readFileSync(f, 'utf8').split('\n').forEach((t, i) => lines.push({ file: f, no: i + 1, text: t.trim() }));
-    lines.push({ file: f, no: 0, text: '\u0000' + f });   // a break between files
+  for (const file of walk(dir, [])) {
+    readFileSync(file, 'utf8').split('\n').forEach((text, i) => lines.push({ file: file, no: i + 1, text: text.trim() }));
+    lines.push({ file: file, no: 0, text: '\u0000' + file });   // a break between files
   }
   const seen = new Map();
   const dup = new Set();
@@ -30,7 +30,7 @@ export function dup_count(dir, min = 6) {
     let ok = true;
     for (let k = 0; k < min; k++) if (!keep(lines[i + k]) || lines[i + k].no === 0) { ok = false; break; }
     if (!ok) continue;
-    const key = lines.slice(i, i + min).map((l) => l.text).join('\n');
+    const key = lines.slice(i, i + min).map((line) => line.text).join('\n');
     if (!seen.has(key)) { seen.set(key, i); continue; }
     const j = seen.get(key);
     if (j === i) continue;
@@ -44,7 +44,7 @@ function main() {
   const dir = process.argv[2];
   const min = Number(process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 6);
   const found = dup_count(dir, min);
-  if (process.argv.includes('--list')) for (const p of found.pairs) console.log(p);
+  if (process.argv.includes('--list')) for (const pair of found.pairs) console.log(pair);
   console.log(`${found.lines} duplicated lines (${found.blocks} window matches, min run ${min}) in ${dir}`);
 }
 

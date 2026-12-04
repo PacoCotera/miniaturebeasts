@@ -20,23 +20,23 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const MAP_CELLS = 320;   // the realm is 16 x 20 cells (src/data/expedition.mjs)
 
 function args(argv) {
-  const a = { seed: 0, ref: '', out: '' };
+  const options = { seed: 0, ref: '', out: '' };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--seed') a.seed = Number(argv[++i]);
-    else if (argv[i] === '--ref') a.ref = argv[++i];
-    else if (argv[i] === '--out') a.out = argv[++i];
+    if (argv[i] === '--seed') options.seed = Number(argv[++i]);
+    else if (argv[i] === '--ref') options.ref = argv[++i];
+    else if (argv[i] === '--out') options.out = argv[++i];
     else throw new Error('unknown argument ' + argv[i]);
   }
-  if (!(a.seed > 0) || !a.ref) throw new Error('--seed N and --ref <reference tree> are needed (the page still answers the reach of a start and the sides of a cell)');
-  if (!a.out) a.out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(a.seed));
-  return a;
+  if (!(options.seed > 0) || !options.ref) throw new Error('--seed N and --ref <reference tree> are needed (the page still answers the reach of a start and the sides of a cell)');
+  if (!options.out) options.out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(options.seed));
+  return options;
 }
 
-const a = args(process.argv.slice(2));
+const options = args(process.argv.slice(2));
 const t0 = Date.now();
-mkdirSync(join(a.out, 'places'), { recursive: true });
+mkdirSync(join(options.out, 'places'), { recursive: true });
 
-const W = await portOpen();
+const env = await portOpen();
 const failed = [];
 const made = [];   // the places made: { id, cell, openings }, for the manifest
 let baked = 0;
@@ -47,10 +47,10 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
   let place;
   let text;
   try {
-    place = bakePlace(W, a.seed, cell);
+    place = bakePlace(env, options.seed, cell);
     text = placeFile(place);
-  } catch (e) {
-    failed.push({ cell: cell, why: String(e.message).slice(0, 120) });
+  } catch (error) {
+    failed.push({ cell: cell, why: String(error.message).slice(0, 120) });
     continue;
   }
   if (place.grid.fits.list.length > 0) {
@@ -60,7 +60,7 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
     fit.rawBytes += Buffer.byteLength(fits);
     fit.gzipBytes += gzipSync(fits).length;
   }
-  writeFileSync(join(a.out, 'places', place.id + '.json'), text);
+  writeFileSync(join(options.out, 'places', place.id + '.json'), text);
   made.push({ id: place.id, cell: place.cell, openings: place.grid.openings });
   baked += 1;
   raw += Buffer.byteLength(text);
@@ -68,10 +68,11 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
 }
 
 // The seed's page files: the context holds the seed (the first place made it; a seed with no place has it made here).
-if (W.E.C.seed !== a.seed) land_ctx(a.seed, W.E.C);
-const answers = page_answers(await open_page(a.ref), a.seed);
-writeFileSync(join(a.out, 'realm.json'), realm_text(W.E.C, a.seed, realm_new(), answers));
-writeFileSync(join(a.out, 'creatures.json'), creatures_text(a.seed, rows_of_places(made, roam_rows(W.E.C, a.seed, roam_new()), answers)));
-writeFileSync(join(a.out, 'stats.json'), JSON.stringify({ seed: a.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit, ms: Date.now() - t0 }) + '\n');
+if (env.E.C.seed !== options.seed) land_ctx(options.seed, env.E.C);
+const answers = page_answers(await open_page(options.ref), options.seed);
+writeFileSync(join(options.out, 'realm.json'), realm_text(env.E.C, options.seed, realm_new(), answers));
+writeFileSync(join(options.out, 'creatures.json'), creatures_text(options.seed, rows_of_places(made, roam_rows(env.E.C, options.seed,
+  roam_new()), answers)));
+writeFileSync(join(options.out, 'stats.json'), JSON.stringify({ seed: options.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit, ms: Date.now() - t0 }) + '\n');
 const megabytes = process.memoryUsage().rss >> 20;
-console.log('seed ' + a.seed + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
+console.log('seed ' + options.seed + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');

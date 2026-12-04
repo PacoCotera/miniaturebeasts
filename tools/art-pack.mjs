@@ -32,7 +32,7 @@ function bytes(name) {
 
 function wide_of(numbers) {
   let top = 0;
-  for (const v of numbers) if (v > top) top = v;
+  for (const number of numbers) if (number > top) top = number;
   if (top > 65535) return 4;
   return top > 255 ? 2 : 1;
 }
@@ -43,135 +43,137 @@ function table(numbers, wide = wide_of(numbers)) {
 }
 
 // A picture of w x h numbers as the baker has them, laid at (dx, dy) in its box where the family has one.
-function pic(w, h, numbers, dx = 0, dy = 0) {
-  return { kind: PACK_KIND_PICTURE, wide: wide_of(numbers), w, h, dx, dy, numbers };
+function pic(width, height, numbers, dx = 0, dy = 0) {
+  return { kind: PACK_KIND_PICTURE, wide: wide_of(numbers), w: width, h: height, dx, dy, numbers };
 }
 
 // A baker's picture { w, h, pixels, dx?, dy? } (the pictures of palette numbers).
-function pic_of(p) {
-  return pic(p.w, p.h, p.pixels, p.dx || 0, p.dy || 0);
+function pic_of(picture) {
+  return pic(picture.w, picture.h, picture.pixels, picture.dx || 0, picture.dy || 0);
 }
 
 // The colours of a picture as 0xAARRGGBB: `alpha` 1 for a list of 0xRRGGBB made opaque, 0 for one that already carries its alpha.
 function colours_of(list, alpha) {
-  return table(list.map((c) => (alpha === 1 ? (OPAQUE | c) >>> 0 : c >>> 0)), 4);
+  return table(list.map((colour) => (alpha === 1 ? (OPAQUE | colour) >>> 0 : colour >>> 0)), 4);
 }
 
 // A picture of colour numbers { w, h, colours, px } as its two entries: the picture, then its colours.
-function coloured(p, alpha) {
-  return [pic(p.w, p.h, p.px), colours_of(p.colours, alpha)];
+function coloured(picture, alpha) {
+  return [pic(picture.w, picture.h, picture.px), colours_of(picture.colours, alpha)];
 }
 
 function walk_entries() {
-  const r = json('walk-art.json');
-  const out = [table(r.palette, 4)];
-  for (const f of r.pawn.frames) out.push(pic(r.pawn.w, r.pawn.h, f));
-  for (const k of ['full', 'bare', 'full_m', 'bare_m']) out.push(pic(r.bush.w, r.bush.h, r.bush[k]));
-  out.push(table(r.bush_mirror), pic(r.fruit.w, r.fruit.h, r.fruit.pixels));
+  const art = json('walk-art.json');
+  const out = [table(art.palette, 4)];
+  for (const frame of art.pawn.frames) out.push(pic(art.pawn.w, art.pawn.h, frame));
+  for (const k of ['full', 'bare', 'full_m', 'bare_m']) out.push(pic(art.bush.w, art.bush.h, art.bush[k]));
+  out.push(table(art.bush_mirror), pic(art.fruit.w, art.fruit.h, art.fruit.pixels));
   return out;
 }
 
 function creature_entries() {
-  const r = json('creature-art.json');
-  const out = [table(r.rows.flatMap((k) => [k.first, k.frames, k.mini, k.hop]), 1)];
-  out.push(...r.frames.pics.map((f) => pic(r.frames.w, r.frames.h, f)), ...r.minis.pics.map((f) => pic(r.minis.w, r.minis.h, f)));
-  out.push(table(r.tables.dusk), table(r.tables.night), table(r.palette_extra.map((e) => e.index)), table(r.palette_extra.map((e) => e.colour), 4), table([r.loika_top]));
+  const art = json('creature-art.json');
+  const out = [table(art.rows.flatMap((k) => [k.first, k.frames, k.mini, k.hop]), 1)];
+  out.push(...art.frames.pics.map((frame) => pic(art.frames.w, art.frames.h, frame)), ...art.minis.pics.map((frame) => pic(art.minis.w,
+    art.minis.h, frame)));
+  out.push(table(art.tables.dusk), table(art.tables.night), table(art.palette_extra.map((entry) => entry.index)), table(art.palette_extra.map((entry) => entry.colour), 4), table([art.loika_top]));
   return out;
 }
 
 function hud_entries() {
-  const r = json('hud-art.json');
-  return HUD_NAMES.flatMap((name) => coloured(r.pieces[name], 1));
+  const art = json('hud-art.json');
+  return HUD_NAMES.flatMap((name) => coloured(art.pieces[name], 1));
 }
 
 function look_entries() {
-  const r = json('look-art.json');
-  const out = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'].map((name) => pic_of(r.marks[name]));
-  for (const w of r.wind) out.push(...coloured(w, 1));
+  const art = json('look-art.json');
+  const out = ['you', 'pod', 'fruit', 'charge', 'warm', 'dew', 'tuft'].map((name) => pic_of(art.marks[name]));
+  for (const strip of art.wind) out.push(...coloured(strip, 1));
   return out;
 }
 
 function fx_entries() {
-  const r = json('fx-art.json');
-  return [pic_of(r.glint), ...r.icons.map(pic_of)];
+  const art = json('fx-art.json');
+  return [pic_of(art.glint), ...art.icons.map(pic_of)];
 }
 
 function weather_entries() {
-  const r = json('weather-art.json');
-  const out = [r.rain, r.bolt_yellow, r.bolt_cream, r.fog_mark].map(pic_of);
-  out.push(table([r.puff_tone]));
-  for (const p of r.puffs) out.push(pic(p.w, p.h, p.share));
+  const art = json('weather-art.json');
+  const out = [art.rain, art.bolt_yellow, art.bolt_cream, art.fog_mark].map(pic_of);
+  out.push(table([art.puff_tone]));
+  for (const puff of art.puffs) out.push(pic(puff.w, puff.h, puff.share));
   return out;
 }
 
 function mapmarks_entries() {
-  const r = json('map-art.json');
-  return MAPPIECE_NAME.map((name) => pic_of(r.pieces[name]));
+  const art = json('map-art.json');
+  return MAPPIECE_NAME.map((name) => pic_of(art.pieces[name]));
 }
 
 function hold_entries() {
-  const r = json('hold-art.json');
-  const out = [pic_of(r.slab)];
-  for (const pod of r.pods) out.push(pic_of(pod.one), pic_of(pod.two));
-  out.push(pic_of(r.crates.lid), pic_of(r.crates.icon), pic_of(r.icons.send), pic_of(r.icons.cargo), pic_of(r.icons.log));
+  const art = json('hold-art.json');
+  const out = [pic_of(art.slab)];
+  for (const pod of art.pods) out.push(pic_of(pod.one), pic_of(pod.two));
+  out.push(pic_of(art.crates.lid), pic_of(art.crates.icon), pic_of(art.icons.send), pic_of(art.icons.cargo), pic_of(art.icons.log));
   return out;
 }
 
 function pieces_entries() {
-  const r = json('pieces-art.json');
-  const st = r.stones;
+  const art = json('pieces-art.json');
+  const st = art.stones;
   const out = [st.small.plain, ...st.small.charged, ...st.small.warm, st.small.still];
   out.push(st.small_b.plain, ...st.small_b.warm, st.small_b.still);
   out.push(st.tall.plain, ...st.tall.charged, ...st.tall.warm);
-  out.push(r.shadow, r.cups.full, r.cups.empty, r.marks.read, ...r.marks.unread, r.marks.shard, r.tuft);
-  const blend = [r.shadow.blend.day[0], r.shadow.blend.day[1], r.shadow.blend.night[0], r.shadow.blend.night[1]];
-  return [...out.map(pic_of), ...blend.map((t) => table(t))];
+  out.push(art.shadow, art.cups.full, art.cups.empty, art.marks.read, ...art.marks.unread, art.marks.shard, art.tuft);
+  const blend = [art.shadow.blend.day[0], art.shadow.blend.day[1], art.shadow.blend.night[0], art.shadow.blend.night[1]];
+  return [...out.map(pic_of), ...blend.map((numbers) => table(numbers))];
 }
 
 function light_entries() {
-  const r = json('light.json');
-  return [...LIGHT_TABLE_NAMES.map((name) => table(r[name])), table(bytes('veil-cover.bin'))];
+  const art = json('light.json');
+  return [...LIGHT_TABLE_NAMES.map((name) => table(art[name])), table(bytes('veil-cover.bin'))];
 }
 
 function daystrip_entries() {
-  const r = json('day-strip.json');
+  const art = json('day-strip.json');
   const out = [];
-  for (const p of [r.frame, r.overlay, ...r.strips]) {
-    const own = p.colours.map((c, i) => (i === 0 ? 0 : (OPAQUE | c) >>> 0));   // colour 0 is clear: its four bytes are 0
-    out.push(pic(p.w, p.h, p.px), table(own, 4));
+  for (const picture of [art.frame, art.overlay, ...art.strips]) {
+    const own = picture.colours.map((colour, i) => (i === 0 ? 0 : (OPAQUE | colour) >>> 0));   // colour 0 is clear: its four bytes are 0
+    out.push(pic(picture.w, picture.h, picture.px), table(own, 4));
   }
-  if (out.length !== DAYSTRIP_ENTRY_STRIP + 2 * r.strips.length) throw new Error('day strip: the strips are not where data/day.mjs says');
+  if (out.length !== DAYSTRIP_ENTRY_STRIP + 2 * art.strips.length) throw new Error('day strip: the strips are not where data/day.mjs says');
   return out;
 }
 
 function faces_entries() {
-  const r = json('face-art.json');
-  const out = r.day.flatMap((d) => [...coloured(d.one, 0), ...coloured(d.two, 0)]);
-  return [...out, ...coloured(r.sketch, 0)];
+  const art = json('face-art.json');
+  const out = art.day.flatMap((day) => [...coloured(day.one, 0), ...coloured(day.two, 0)]);
+  return [...out, ...coloured(art.sketch, 0)];
 }
 
 // A card's table: CARD_COLOURS colours of 4 bytes (blue, green, red, alpha), the ones the card does not hold 0.
 function card_table(colours) {
-  const t = new Array(CARD_COLOURS * 4).fill(0);
-  colours.forEach((c, i) => { t[i * 4] = c & 255; t[i * 4 + 1] = (c >> 8) & 255; t[i * 4 + 2] = (c >> 16) & 255; t[i * 4 + 3] = 255; });
-  return t;
+  const bytes = new Array(CARD_COLOURS * 4).fill(0);
+  colours.forEach((colour, i) => { bytes[i * 4] = colour & 255; bytes[i * 4 + 1] = (colour >> 8) & 255; bytes[i * 4
+    + 2] = (colour >> 16) & 255; bytes[i * 4 + 3] = 255; });
+  return bytes;
 }
 
 function cards_entries() {
-  const r = json('cards.json');
+  const art = json('cards.json');
   const out = [];
   CARD_NAMES.forEach((name, k) => {
     const px = bytes('cards/' + name + '.bin');
-    if (r.cards[k].name !== name || r.cards[k].colours.length > CARD_COLOURS || px.some((v) => v >= r.cards[k].colours.length)) throw new Error('card ' + name + ': a pixel has no colour');
-    out.push(pic(r.w, r.h, px), table(card_table(r.cards[k].colours), 1));
+    if (art.cards[k].name !== name || art.cards[k].colours.length > CARD_COLOURS || px.some((pixel) => pixel >= art.cards[k].colours.length)) throw new Error('card ' + name + ': a pixel has no colour');
+    out.push(pic(art.w, art.h, px), table(card_table(art.cards[k].colours), 1));
   });
   return out;
 }
 
 function probe_entries() {
-  const r = json('probe-art.json');
+  const art = json('probe-art.json');
   const icons = json('probe-icons.json');
-  return [...PIECE_NAME.flatMap((name) => coloured(r.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])), pic_of(icons.icons.paw)];
+  return [...PIECE_NAME.flatMap((name) => coloured(art.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])), pic_of(icons.icons.paw)];
 }
 
 // The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt rules (tall grass, a tree, a boulder, a reed).
@@ -188,15 +190,15 @@ function sprite_flag(kind) {
 }
 
 function tiles_entries() {
-  const r = json('tiles/ninja-test.json');
-  const s = r.sprites;
-  const light = (name) => r.lightTables.find((t) => t.name === name).map;
+  const art = json('tiles/ninja-test.json');
+  const sprites = art.sprites;
+  const light = (name) => art.lightTables.find((light_table) => light_table.name === name).map;
   return [
-    table(r.palette, 4), table(bytes('tiles/ninja-test.atlas48.bin')), table(bytes('tiles/ninja-test.sprites48.bin')),
-    table(s.map((k) => k.w48), 2), table(s.map((k) => k.h48), 2), table(s.map((k) => k.anchor48[0]), 2), table(s.map((k) => k.anchor48[1]), 2),
-    table(s.map((k) => k.frames48[0]), 4), table(s.map((k) => (k.canopy < 0 ? SPRITE_NO_CROWN : k.canopy)), 2),
-    table(s.map((k) => sprite_fam(k.kind)), 1), table(s.map((k) => sprite_flag(k.kind)), 1),
-    table(r.tiles.map((t) => t.frames[0]), 2), table(light('dark')), table(json('tiles/told-table.json').table),
+    table(art.palette, 4), table(bytes('tiles/ninja-test.atlas48.bin')), table(bytes('tiles/ninja-test.sprites48.bin')),
+    table(sprites.map((k) => k.w48), 2), table(sprites.map((k) => k.h48), 2), table(sprites.map((k) => k.anchor48[0]), 2), table(sprites.map((k) => k.anchor48[1]), 2),
+    table(sprites.map((k) => k.frames48[0]), 4), table(sprites.map((k) => (k.canopy < 0 ? SPRITE_NO_CROWN : k.canopy)), 2),
+    table(sprites.map((k) => sprite_fam(k.kind)), 1), table(sprites.map((k) => sprite_flag(k.kind)), 1),
+    table(art.tiles.map((tile) => tile.frames[0]), 2), table(light('dark')), table(json('tiles/told-table.json').table),
     table(json('walk.json').T_BLOCK),
     table(light('fade')),
   ];

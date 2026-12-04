@@ -20,65 +20,64 @@ import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_f
 import {
   SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT,
   CARRY_FRUIT, AFOOT_YES } from '../src/data/save-limits.mjs';
-
-const NOW = Date.UTC(2026, 11, 1), conv = (o) => save_convert(o, NOW);
+const NOW = Date.UTC(2026, 11, 1), conv = (old) => save_convert(old, NOW);
 const row_at = (rec, cell, y) => {
   for (let i = 0; i < rec.tile_count; i++) if (rec.tile_cell[i] === cell) return rec.tile_rows[i * ROWS_MAX + y]; return -1;
 };
-const unlisted = (out) => out.dropped.filter((d) => !d.listed).map((d) => d.field);
+const unlisted = (out) => out.dropped.filter((drop) => !drop.listed).map((drop) => drop.field);
 
 // ---- part 1: synthetic saves ----
-
 test('a v10 save between expeditions converts, with its seen rows and cell flags', () => {
   const out = conv(fix_v10_idle());
   assert.equal(out.err, SAVE_OK);
-  const r = out.record;
-  assert.equal(r.seed, 12345);
-  assert.equal(r.cr_count, 40);
-  assert.equal(r.rev[100], 1);
-  assert.equal(r.rev[101], 1);
-  assert.equal(r.been[100], 1);
-  assert.equal(r.walked[100], 1);
-  assert.equal(r.into[100], 1);
-  assert.equal(r.tile_count, 1);
-  assert.equal(row_at(r, 100, 3), 0b1011);
-  assert.equal(row_at(r, 100, 27), 4294967295);
-  assert.equal(r.exp_on, 0); assert.equal(r.afoot, 0);
+  const rec = out.record;
+  assert.equal(rec.seed, 12345);
+  assert.equal(rec.cr_count, 40);
+  assert.equal(rec.rev[100], 1);
+  assert.equal(rec.rev[101], 1);
+  assert.equal(rec.been[100], 1);
+  assert.equal(rec.walked[100], 1);
+  assert.equal(rec.into[100], 1);
+  assert.equal(rec.tile_count, 1);
+  assert.equal(row_at(rec, 100, 3), 0b1011);
+  assert.equal(row_at(rec, 100, 27), 4294967295);
+  assert.equal(rec.exp_on, 0); assert.equal(rec.afoot, 0);
   assert.deepEqual(unlisted(out), []);
 });
 
 test('a v10 save on foot: tile, facing, hand, creature tokens, fruit on the ground, the bush emptied', () => {
   const out = conv(fix_v10_afoot());
   assert.equal(out.err, SAVE_OK);
-  const r = out.record;
-  assert.equal(r.afoot, AFOOT_YES);
-  assert.equal(r.exp_cell, 100);
-  assert.equal(r.exp_x, 7);
-  assert.equal(r.exp_y, 9);
-  assert.equal(r.exp_facing, FACE_LEFT);
-  assert.equal(r.exp_carry, CARRY_FRUIT); assert.equal(r.exp_hold, 2); assert.equal(r.exp_shield, 3); assert.equal(r.exp_smax, 4);
-  assert.equal(r.cargo_d, 1); assert.equal(r.cargo_e, 2); assert.equal(r.cargo_s, 3);
-  assert.equal(r.reach_count, 3); assert.equal(r.pl_exp_in.reduce((a, b) => a + b, 0), 1); assert.equal(r.pl_exp_in[100], 1);
-  assert.equal(r.lc_count, 1);
-  assert.equal(r.lc_cell[0], 100);
-  assert.equal(r.lc_id[0], 5);
-  assert.equal(r.lc_x[0], 3);
-  assert.equal(r.lc_y[0], 4);
-  assert.equal(r.fr_count, 2); assert.equal(r.fr_put[0], 1); assert.equal(r.fr_put[1], 0);
-  assert.equal(r.bare_count, 1);
-  assert.equal(r.bare_cell[0], 100);
-  assert.equal(r.bare_kind[0], 'b'.charCodeAt(0));
-  assert.equal(r.bare_n[0], 3);
+  const rec = out.record;
+  assert.equal(rec.afoot, AFOOT_YES);
+  assert.equal(rec.exp_cell, 100);
+  assert.equal(rec.exp_x, 7);
+  assert.equal(rec.exp_y, 9);
+  assert.equal(rec.exp_facing, FACE_LEFT);
+  assert.equal(rec.exp_carry, CARRY_FRUIT); assert.equal(rec.exp_hold, 2); assert.equal(rec.exp_shield, 3); assert.equal(rec.exp_smax, 4);
+  assert.equal(rec.cargo_d, 1); assert.equal(rec.cargo_e, 2); assert.equal(rec.cargo_s, 3);
+  assert.equal(rec.reach_count, 3); assert.equal(rec.pl_exp_in.reduce((sum, value) => sum + value, 0), 1); assert.equal(rec.pl_exp_in[100],
+    1);
+  assert.equal(rec.lc_count, 1);
+  assert.equal(rec.lc_cell[0], 100);
+  assert.equal(rec.lc_id[0], 5);
+  assert.equal(rec.lc_x[0], 3);
+  assert.equal(rec.lc_y[0], 4);
+  assert.equal(rec.fr_count, 2); assert.equal(rec.fr_put[0], 1); assert.equal(rec.fr_put[1], 0);
+  assert.equal(rec.bare_count, 1);
+  assert.equal(rec.bare_cell[0], 100);
+  assert.equal(rec.bare_kind[0], 'b'.charCodeAt(0));
+  assert.equal(rec.bare_n[0], 3);
   assert.deepEqual(unlisted(out), []);
-  const names = out.dropped.map((d) => d.field);
+  const names = out.dropped.map((drop) => drop.field);
   assert.ok(!names.includes('exp.live{}.cr[].st')); assert.ok(names.includes('cells{}{}.took'));
   assert.ok(!names.includes('cells{}{}.ch'));   // ch is carried (pc_ch) since format 9
-  assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[99], 0);
-  assert.equal(r.lc_st[0], 0);
-  assert.equal(r.lc_t[0], 2);
-  assert.equal(r.lc_hide[0], 0);
-  assert.equal(r.lc_face[0], 1);
-  assert.equal(r.lc_gone[0], 0);
+  assert.equal(rec.lc_live[100], 1); assert.equal(rec.lc_live[99], 0);
+  assert.equal(rec.lc_st[0], 0);
+  assert.equal(rec.lc_t[0], 2);
+  assert.equal(rec.lc_hide[0], 0);
+  assert.equal(rec.lc_face[0], 1);
+  assert.equal(rec.lc_gone[0], 0);
 });
 
 test(
@@ -92,21 +91,21 @@ test(
   old.exp.live['101'] = { key: '101', cr: [], fr: [], fid: 1 };
   const out = conv(old);
   assert.equal(out.err, SAVE_OK);
-  const r = out.record;
-  assert.equal(r.lc_count, 2);
-  assert.equal(r.lc_st[0], ST_WORDS.indexOf('approach'));
-  assert.equal(r.lc_t[0], 3);
-  assert.equal(r.lc_hide[0], 2);
-  assert.equal(r.lc_face[0], -1);
-  assert.equal(r.lc_gone[0], 1);
-  assert.equal(r.lc_st[1], ST_WORDS.indexOf('flee'));
-  assert.equal(r.lc_t[1], 0);
-  assert.equal(r.lc_hide[1], 0);
-  assert.equal(r.lc_face[1], 1);
-  assert.equal(r.lc_gone[1], 0);
-  assert.equal(r.lc_live[100], 1); assert.equal(r.lc_live[101], 1); assert.equal(r.lc_live[102], 0);
-  const names = out.dropped.map((d) => d.field);
-  for (const f of ['st', 't', 'hide', 'face', 'gone']) assert.ok(!names.includes('exp.live{}.cr[].' + f));
+  const rec = out.record;
+  assert.equal(rec.lc_count, 2);
+  assert.equal(rec.lc_st[0], ST_WORDS.indexOf('approach'));
+  assert.equal(rec.lc_t[0], 3);
+  assert.equal(rec.lc_hide[0], 2);
+  assert.equal(rec.lc_face[0], -1);
+  assert.equal(rec.lc_gone[0], 1);
+  assert.equal(rec.lc_st[1], ST_WORDS.indexOf('flee'));
+  assert.equal(rec.lc_t[1], 0);
+  assert.equal(rec.lc_hide[1], 0);
+  assert.equal(rec.lc_face[1], 1);
+  assert.equal(rec.lc_gone[1], 0);
+  assert.equal(rec.lc_live[100], 1); assert.equal(rec.lc_live[101], 1); assert.equal(rec.lc_live[102], 0);
+  const names = out.dropped.map((drop) => drop.field);
+  for (const field of ['st', 't', 'hide', 'face', 'gone']) assert.ok(!names.includes('exp.live{}.cr[].' + field));
 });
 
 test('a creature\'s state word the rewrite has no code for is idle and counted as left out', () => {
@@ -115,7 +114,7 @@ test('a creature\'s state word the rewrite has no code for is idle and counted a
   const out = conv(old);
   assert.equal(out.err, SAVE_OK);
   assert.equal(out.record.lc_st[0], 0);
-  assert.ok(out.dropped.some((d) => d.field.startsWith('exp.live{}.cr[].st')));
+  assert.ok(out.dropped.some((drop) => drop.field.startsWith('exp.live{}.cr[].st')));
 });
 
 test('a creature\'s b is kept in whole hundredths; a finer value is refused, never rounded', () => {
@@ -128,22 +127,22 @@ test('a creature\'s b is kept in whole hundredths; a finer value is refused, nev
 test('an older v10 save with revealed, visited, called, veil and veilPre folds them into the rows, and the with slot into carried', () => {
   const out = conv(fix_v10_old_seen());
   assert.equal(out.err, SAVE_OK);
-  const r = out.record;
-  assert.equal(r.rev[7], 1);
-  assert.equal(r.rev[8], 1);
-  assert.equal(r.been[7], 1);
-  assert.equal(r.walked[7], 1);
-  assert.equal(r.into[7], 1);
-  assert.equal(r.into[8], 1);
-  assert.equal(row_at(r, 7, 0), 1 | 16);
-  assert.equal(row_at(r, 7, 1), 2);
-  assert.equal(row_at(r, 7, 2), 4);
-  assert.equal(row_at(r, 7, 3), 32);
-  assert.equal(row_at(r, 8, 0), 8);
-  assert.equal(r.carried_count, 1); assert.equal(r.carried_id[0], 3); assert.equal(r.lead_id, 3);
-  assert.equal(r.mibi_count, 1); assert.equal(r.mibi_name[0], 'Mibi'); assert.equal(r.mibi_bonded[0], 1);
+  const rec = out.record;
+  assert.equal(rec.rev[7], 1);
+  assert.equal(rec.rev[8], 1);
+  assert.equal(rec.been[7], 1);
+  assert.equal(rec.walked[7], 1);
+  assert.equal(rec.into[7], 1);
+  assert.equal(rec.into[8], 1);
+  assert.equal(row_at(rec, 7, 0), 1 | 16);
+  assert.equal(row_at(rec, 7, 1), 2);
+  assert.equal(row_at(rec, 7, 2), 4);
+  assert.equal(row_at(rec, 7, 3), 32);
+  assert.equal(row_at(rec, 8, 0), 8);
+  assert.equal(rec.carried_count, 1); assert.equal(rec.carried_id[0], 3); assert.equal(rec.lead_id, 3);
+  assert.equal(rec.mibi_count, 1); assert.equal(rec.mibi_name[0], 'Mibi'); assert.equal(rec.mibi_bonded[0], 1);
   assert.deepEqual(unlisted(out), []);
-  const names = out.dropped.map((d) => d.field);
+  const names = out.dropped.map((drop) => drop.field);
   assert.ok(names.includes('mibis[].mem')); assert.ok(!names.includes('veilPre')); assert.ok(!names.includes('with'));
 });
 
@@ -159,10 +158,10 @@ test('a v10 save that lacks fields is filled as the loader fills it, nextId coun
 test('a flat v8 save goes through the v8 step: one region g1, the seen rows folded, began from the earliest real time', () => {
   const out = conv(fix_v8_flat());
   assert.equal(out.err, SAVE_OK);
-  const r = out.record;
-  assert.equal(r.seed, 777); assert.equal(r.region_gen, 7); assert.equal(r.region_slot_x, 2);
-  assert.equal(r.cr_count, 5); assert.equal(r.began, 1790000500000);
-  assert.equal(r.rev[50], 1); assert.equal(row_at(r, 50, 0), 1); assert.equal(row_at(r, 50, 1), 3);
+  const rec = out.record;
+  assert.equal(rec.seed, 777); assert.equal(rec.region_gen, 7); assert.equal(rec.region_slot_x, 2);
+  assert.equal(rec.cr_count, 5); assert.equal(rec.began, 1790000500000);
+  assert.equal(rec.rev[50], 1); assert.equal(row_at(rec, 50, 0), 1); assert.equal(row_at(rec, 50, 1), 3);
   const flat = fix_v8_flat(); delete flat.mibis[0].since;
   assert.equal(step_8_to_10(flat, NOW).began, NOW);
   assert.deepEqual(unlisted(out), []);
@@ -211,30 +210,30 @@ test('a list over its maximum is refused, and a wrong kind of field is refused',
 });
 
 test('a second region and a key that is not a place cell are dropped and counted, not lost', () => {
-  const s = fix_v10_idle();
-  s.regions.push({ ...s.regions[0], id: 'g2', n: 2, map: { ...s.regions[0].map } });
-  s.regions[0].map.seen.tile.c3 = [1];
-  const out = conv(s);
+  const save = fix_v10_idle();
+  save.regions.push({ ...save.regions[0], id: 'g2', n: 2, map: { ...save.regions[0].map } });
+  save.regions[0].map.seen.tile.c3 = [1];
+  const out = conv(save);
   assert.equal(out.err, SAVE_OK);
-  const d = out.dropped.find((x) => x.field === 'regions[2..]');
-  assert.equal(d.count, 1);
+  const dropped = out.dropped.find((x) => x.field === 'regions[2..]');
+  assert.equal(dropped.count, 1);
   assert.ok(out.dropped.some((x) => x.field === 'seen.tile{} (a key that is not a place cell)'));
 });
 
 test('a field the converter has never met comes back with listed 0, so it cannot be lost silently', () => {
-  const s = fix_v10_afoot();
-  s.newThing = { a: 1 }; s.exp.newExp = [1, 2]; s.regions[0].map.newMap = 1;
-  const names = unlisted(conv(s));
+  const save = fix_v10_afoot();
+  save.newThing = { a: 1 }; save.exp.newExp = [1, 2]; save.regions[0].map.newMap = 1;
+  const names = unlisted(conv(save));
   assert.deepEqual(names.sort(), ['exp.newExp', 'newThing', 'regions[].map.newMap']);
 });
 
 test('the converter never changes the old save, and the same save gives the same record', () => {
   for (const make of [fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat]) {
-    const s = make(), before = JSON.stringify(s);
-    const a = conv(s), b = conv(s);
-    assert.equal(JSON.stringify(s), before);
-    assert.deepEqual(a.record, b.record);
-    assert.deepEqual(a.dropped, b.dropped);
+    const save = make(), before = JSON.stringify(save);
+    const first = conv(save), second = conv(save);
+    assert.equal(JSON.stringify(save), before);
+    assert.deepEqual(first.record, second.record);
+    assert.deepEqual(first.dropped, second.dropped);
   }
 });
 
@@ -260,25 +259,26 @@ test('every row of the dropped table is a field path with a step number and a re
 const PACK = process.env.MB_SAVES || '/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves';
 const REAL = [];
 if (existsSync(PACK)) {
-  for (const n of ['178', '180']) REAL.push({ name: 'owner ' + n, file: PACK + '/owner-178-180/' + n + '.save' });
-  for (const d of readdirSync(PACK + '/bug-reports').sort())
-    REAL.push({ name: 'report ' + d, file: PACK + '/bug-reports/' + d + '/replay.save' });
+  for (const number of ['178', '180']) REAL.push({ name: 'owner ' + number, file: PACK + '/owner-178-180/' + number + '.save' });
+  for (const report of readdirSync(PACK + '/bug-reports').sort())
+    REAL.push({ name: 'report ' + report, file: PACK + '/bug-reports/' + report + '/replay.save' });
 }
 
 // Fields read independently of the converter: the old save's own numbers.
 function independent(old) {
-  const m = old.regions[0].map, rows = {};
+  const map = old.regions[0].map, rows = {};
   const add = (src) => {
     for (const k of Object.keys(src || {}))
       if (/^[0-9]+$/.test(k) && +k < 320) {
-        rows[k] = rows[k] || []; src[k].forEach((v, y) => { rows[k][y] = ((rows[k][y] || 0) | v) >>> 0; });
+        rows[k] = rows[k] || []; src[k].forEach((bits, y) => { rows[k][y] = ((rows[k][y] || 0) | bits) >>> 0; });
       }
   };
-  add(m.seen ? m.seen.tile : null); add(m.veil); add(old.veilPre);
+  add(map.seen ? map.seen.tile : null); add(map.veil); add(old.veilPre);
   let bare = 0;
-  for (const c of Object.values(m.cells || {})) for (const f of Object.values(c)) if (f && f.bare) bare++;
+  for (const cell of Object.values(map.cells || {})) for (const feature of Object.values(cell)) if (feature && feature.bare) bare++;
   let live = 0, fr = 0;
-  for (const l of Object.values((old.exp && old.exp.live) || {})) { live += (l.cr || []).length; fr += (l.fr || []).length; }
+  for (const live_state of Object.values((old.exp && old.exp.live) || {})) { live += (live_state.cr || []).length; fr += (live_state.fr
+    || []).length; }
   return { rows, bare, live, fr };
 }
 
@@ -303,41 +303,42 @@ for (const real of REAL) {
     assert.equal(out.err, SAVE_OK, 'err ' + out.err);
     assert.equal(JSON.stringify(old), JSON.stringify(JSON.parse(text)), 'the old save was changed');
     assert.deepEqual(unlisted(out), [], 'fields with no row in dropped.mjs');
-    const r = out.record, ind = independent(old), m = old.regions[0].map;
-    assert.equal(r.seed, old.seed);
-    assert.equal(r.cr_count, m.cr.length);
-    assert.equal(r.bare_count, ind.bare);
-    assert.equal(r.lc_count, ind.live);
-    assert.equal(r.fr_count, ind.fr);
-    for (let i = 0; i < m.cr.length; i++) {
-      assert.equal(r.cr_id[i], m.cr[i].id); assert.equal(r.cr_cell[i], m.cr[i].c); assert.equal(r.cr_b[i], Math.round(m.cr[i].b * 100));
+    const rec = out.record, ind = independent(old), map = old.regions[0].map;
+    assert.equal(rec.seed, old.seed);
+    assert.equal(rec.cr_count, map.cr.length);
+    assert.equal(rec.bare_count, ind.bare);
+    assert.equal(rec.lc_count, ind.live);
+    assert.equal(rec.fr_count, ind.fr);
+    for (let i = 0; i < map.cr.length; i++) {
+      assert.equal(rec.cr_id[i], map.cr[i].id); assert.equal(rec.cr_cell[i], map.cr[i].c); assert.equal(rec.cr_b[i],
+        Math.round(map.cr[i].b * 100));
     }
-    assert.equal(r.tile_count, Object.keys(ind.rows).length);
-    for (const k of Object.keys(ind.rows)) for (let y = 0; y < ind.rows[k].length; y++) assert.equal(row_at(r, +k, y), ind.rows[k][y]);
-    const revs = m.seen ? m.seen.rev : m.revealed;
-    assert.equal(r.rev.reduce((a, b) => a + b, 0), revs.reduce((a, b) => a + b, 0));
+    assert.equal(rec.tile_count, Object.keys(ind.rows).length);
+    for (const k of Object.keys(ind.rows)) for (let y = 0; y < ind.rows[k].length; y++) assert.equal(row_at(rec, +k, y), ind.rows[k][y]);
+    const revs = map.seen ? map.seen.rev : map.revealed;
+    assert.equal(rec.rev.reduce((sum, value) => sum + value, 0), revs.reduce((sum, value) => sum + value, 0));
     if (old.exp && old.exp.patch) {
-      assert.equal(r.exp_x, old.exp.patch.x); assert.equal(r.exp_y, old.exp.patch.y); assert.equal(r.exp_cell, +old.exp.patch.key);
+      assert.equal(rec.exp_x, old.exp.patch.x); assert.equal(rec.exp_y, old.exp.patch.y); assert.equal(rec.exp_cell, +old.exp.patch.key);
     }
-    assert.equal(r.afoot, old.exp && old.phase === 'patch' ? 1 : 0);
+    assert.equal(rec.afoot, old.exp && old.phase === 'patch' ? 1 : 0);
     // The stock (rewrite-d1-pods-1), counted from the old save itself: the pods lying with a tile on view (a hidden one is kept, flagged
     // pl_pod_hid), the case's pods and samples, the Bay's crates and their pods, the last trips.
-    const lying = (m.pods || []).filter((p) => p.x >= 0 && p.y >= 0 && /^[0-9]+$/.test(String(p.k))).length;
-    assert.equal(r.pl_pod_n.reduce((a, b) => a + b, 0), lying);
+    const lying = (map.pods || []).filter((pod) => pod.x >= 0 && pod.y >= 0 && /^[0-9]+$/.test(String(pod.k))).length;
+    assert.equal(rec.pl_pod_n.reduce((sum, value) => sum + value, 0), lying);
     const cargo = old.exp ? old.exp.cargo : old.hold;
-    assert.equal(r.hold_pod_n, cargo ? (cargo.pods || []).length : 0);
-    assert.equal(r.hold_sample_n, cargo ? (cargo.samples || []).length : 0);
-    assert.equal(r.bay_n, (old.bay || []).length);
-    for (let c = 0; c < r.bay_n; c++) {
-      assert.equal(r.bay_pod_n[c], old.bay[c].pods.length);
-      assert.equal(r.bay_sample_n[c], (old.bay[c].samples || []).length);
-      assert.equal(r.bay_num[c], old.bay[c].n);
+    assert.equal(rec.hold_pod_n, cargo ? (cargo.pods || []).length : 0);
+    assert.equal(rec.hold_sample_n, cargo ? (cargo.samples || []).length : 0);
+    assert.equal(rec.bay_n, (old.bay || []).length);
+    for (let bay = 0; bay < rec.bay_n; bay++) {
+      assert.equal(rec.bay_pod_n[bay], old.bay[bay].pods.length);
+      assert.equal(rec.bay_sample_n[bay], (old.bay[bay].samples || []).length);
+      assert.equal(rec.bay_num[bay], old.bay[bay].n);
     }
-    assert.equal(r.trip_count, Math.min((old.trips || []).length, 8));
+    assert.equal(rec.trip_count, Math.min((old.trips || []).length, 8));
     for (const k of Object.keys(old))
       if (!KNOWN_TOP.has(k))
-        assert.ok(out.dropped.some((d) => d.field === k), 'top-level field ' + k + ' is neither converted nor dropped');
-    assert.deepEqual(conv(old).record, r);
+        assert.ok(out.dropped.some((drop) => drop.field === k), 'top-level field ' + k + ' is neither converted nor dropped');
+    assert.deepEqual(conv(old).record, rec);
   });
 }
 
@@ -347,15 +348,15 @@ const PLACES = ['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 const PARTS = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 // The time a prints row's sentence says, as book_when codes it: the part + 1, six more for yesterday's; 0 for none of the game's.
 function WHEN_SAID(row) {
-  const said = (w) => row.text.endsWith(' was here ' + w + '.');
+  const said = (place) => row.text.endsWith(' was here ' + place + '.');
   const today = PRINTS_WHEN.findIndex(said);
   if (today >= 0) return today + 1;
   const yday = PRINTS_WHEN_YDAY.findIndex(said);
   return yday >= 0 ? yday + 7 : 0;
 }
 const KIND_CODE = { met: BOOK_MET, fed: BOOK_FED, prints: BOOK_PRINTS };
-const has_words = (r) => KIND_CODE[r.kind] !== undefined && PLACES.includes(r.place) && PARTS.includes(r.part)
-  && (r.kind !== 'prints' || WHEN_SAID(r) > 0);
+const has_words = (row) => KIND_CODE[row.kind] !== undefined && PLACES.includes(row.place) && PARTS.includes(row.part)
+  && (row.kind !== 'prints' || WHEN_SAID(row) > 0);
 const logged = (old) => (old.book || []).filter(has_words);
 const HAUNT_OF = { reed: HINT_REED, shore: HINT_SHORE, sweep: HINT_SWEEP, grove: HINT_GROVE, outcrop: HINT_OUTCROP };
 let pages_ok = 0;
@@ -364,45 +365,45 @@ let tracked = 0;
 for (const real of REAL) {
   test('real save keeps its Log, her met rows, where she keeps and last sightings: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
-    const r = conv(old).record;
+    const rec = conv(old).record;
     const all = logged(old);
     const rows = all.slice(Math.max(0, all.length - BOOK_MAX));   // the Log keeps its newest rows
-    assert.equal(r.book_n, rows.length);
+    assert.equal(rec.book_n, rows.length);
     rows.forEach((row, i) => {
-      assert.deepEqual([r.book_day[i], r.book_turn[i], r.book_who[i]], [row.d, row.t || 0, row.id]);
-      assert.equal(r.book_kind[i], KIND_CODE[row.kind]);
-      assert.equal(r.book_when[i], row.kind === 'prints' ? WHEN_SAID(row) : 0);
-      assert.equal(PLACES[r.book_land[i]], row.place);
-      assert.equal(PARTS[r.book_part[i]], row.part);
+      assert.deepEqual([rec.book_day[i], rec.book_turn[i], rec.book_who[i]], [row.d, row.t || 0, row.id]);
+      assert.equal(rec.book_kind[i], KIND_CODE[row.kind]);
+      assert.equal(rec.book_when[i], row.kind === 'prints' ? WHEN_SAID(row) : 0);
+      assert.equal(PLACES[rec.book_land[i]], row.place);
+      assert.equal(PARTS[rec.book_part[i]], row.part);
     });
     for (const id of Object.keys(old.pages || {})) {
       const met = old.pages[id].met || all.find((row) => row.kind === 'met' && String(row.id) === id);
-      if (!met) { assert.equal(r.her_day[+id], 0); continue; }
+      if (!met) { assert.equal(rec.her_day[+id], 0); continue; }
       assert.deepEqual(
-        [r.her_day[+id], r.her_turn[+id], PLACES[r.her_land[+id]], PARTS[r.her_part[+id]]], [met.d, met.t || 0, met.place, met.part]
+        [rec.her_day[+id], rec.her_turn[+id], PLACES[rec.her_land[+id]], PARTS[rec.her_part[+id]]], [met.d, met.t || 0, met.place, met.part]
       );
     }
     for (const id of Object.keys(old.pages || {})) {
-      PARTS.forEach((part, p) => {
-        const q = old.pages[id][part], at = +id * PARTS.length + p;
-        const kind = q ? (q.bed === 1 ? HINT_BED : HAUNT_OF[q.k]) : undefined;
-        const want = kind === undefined ? [0, 0, 0] : [kind, q.x, q.y];
-        assert.deepEqual([r.her_keep_k[at], r.her_keep_x[at], r.her_keep_y[at]], want, 'keeps ' + id + ' ' + part);
+      PARTS.forEach((part, part_index) => {
+        const page = old.pages[id][part], at = +id * PARTS.length + part_index;
+        const kind = page ? (page.bed === 1 ? HINT_BED : HAUNT_OF[page.k]) : undefined;
+        const want = kind === undefined ? [0, 0, 0] : [kind, page.x, page.y];
+        assert.deepEqual([rec.her_keep_k[at], rec.her_keep_x[at], rec.her_keep_y[at]], want, 'keeps ' + id + ' ' + part);
       });
     }
     const seen = Object.keys(old.seenAt || {});
-    assert.equal(r.seen_cell.filter((c) => c >= 0).length, seen.length);
+    assert.equal(rec.seen_cell.filter((cell) => cell >= 0).length, seen.length);
     for (const id of seen) {
-      assert.deepEqual([r.seen_cell[+id], r.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
-      assert.equal(r.seen_tile[+id], old.seenAt[id].y * 256 + old.seenAt[id].x, 'sighting tile ' + id);
+      assert.deepEqual([rec.seen_cell[+id], rec.seen_turn[+id]], [+old.seenAt[id].k, old.seenAt[id].t]);
+      assert.equal(rec.seen_tile[+id], old.seenAt[id].y * 256 + old.seenAt[id].x, 'sighting tile ' + id);
     }
     sightings += seen.length;
     const signs = old.regions[0].map.signs || {};
     const read = Object.keys(signs).filter((key) => signs[key].tr.length > 0);
-    assert.equal(r.pl_tracks.filter((kinds) => kinds !== 0).length, read.length);
+    assert.equal(rec.pl_tracks.filter((kinds) => kinds !== 0).length, read.length);
     for (const key of read) {
-      assert.equal(r.pl_tracks[+key], signs[key].tr.reduce((kinds, sp) => kinds | (1 << sp), 0), 'tracks of ' + key);
-      assert.equal(r.pl_tracks_turn[+key], signs[key].t, 'turn of tracks of ' + key);
+      assert.equal(rec.pl_tracks[+key], signs[key].tr.reduce((kinds, sp) => kinds | (1 << sp), 0), 'tracks of ' + key);
+      assert.equal(rec.pl_tracks_turn[+key], signs[key].t, 'turn of tracks of ' + key);
     }
     tracked += read.length;
     pages_ok += 1;

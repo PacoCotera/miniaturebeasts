@@ -4,6 +4,6 @@ import { readFileSync } from 'node:fs';
 import { save_new } from '../src/store/save/record.mjs';
 
 console.log('record fields', Object.keys(save_new()).length);
-const n = [];
-for (const f of process.argv.slice(2)) n.push(Object.keys(JSON.parse(readFileSync(f, 'utf8'))).length);
-if (n.length) console.log('top-level keys of the saves: min ' + Math.min(...n) + ', max ' + Math.max(...n));
+const counts = [];
+for (const file of process.argv.slice(2)) counts.push(Object.keys(JSON.parse(readFileSync(file, 'utf8'))).length);
+if (counts.length) console.log('top-level keys of the saves: min ' + Math.min(...counts) + ', max ' + Math.max(...counts));

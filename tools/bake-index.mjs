@@ -4,9 +4,10 @@ import { readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(new URL('..', import.meta.url).pathname, 'baked', 'seeds');
-const seeds = readdirSync(root).filter((f) => /^[0-9]+$/.test(f) && existsSync(join(root, f, 'realm.json'))).map(Number).sort((a, b) => a - b);
+const seeds = readdirSync(root).filter((name) => /^[0-9]+$/.test(name) && existsSync(join(root, name, 'realm.json'))).map(Number).sort((left, right) => left - right);
 for (const seed of seeds) {
-  const ids = readdirSync(join(root, String(seed), 'places')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+  const ids = readdirSync(join(root, String(seed), 'places')).filter((name) => name.endsWith('.json')).map((name) => name.slice(0,
+    -5)).sort();
   writeFileSync(join(root, String(seed), 'index.json'), JSON.stringify({ format: 1, seed, places: ids }) + '\n');
 }
 writeFileSync(join(root, 'index.json'), JSON.stringify({ format: 1, seeds }) + '\n');

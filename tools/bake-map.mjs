@@ -43,11 +43,11 @@ function context_make() {
 
 // The place drawn whole into ctx.whole (a picture: palette numbers, and apart from them the props layer, non-zero where a prop or crown is), a piece at a time.
 function place_draw(ctx, place, lv) {
-  const d = ctx.drawer;
-  placepic_begin(d, place, lv, ctx.set);
+  const drawer = ctx.drawer;
+  placepic_begin(drawer, place, lv, ctx.set);
   for (let ty = 0; ty < MAPFILE_TILES_H; ty += CHUNK_TILES_H) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx += CHUNK_TILES_W) {
-      placepic_cut(d, all_lifted, (APRON + tx) * TILE, (APRON + ty) * TILE);
+      placepic_cut(drawer, all_lifted, (APRON + tx) * TILE, (APRON + ty) * TILE);
       chunk_copy(ctx, tx * TILE, ty * TILE);
     }
   }
@@ -55,11 +55,11 @@ function place_draw(ctx, place, lv) {
 
 // The part of the piece that is this chunk's own (its whole tiles) copied into the place's picture at (x0, y0).
 function chunk_copy(ctx, x0, y0) {
-  const d = ctx.drawer;
+  const drawer = ctx.drawer;
   for (let y = 0; y < CHUNK_TILES_H * TILE && y0 + y < PIC_H; y++) {
     for (let x = 0; x < CHUNK_TILES_W * TILE; x++) {
-      const prop = d.sprites[y * VIEW_W + x];
-      ctx.whole.pixels[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? prop : d.ground[y * VIEW_W + x];
+      const prop = drawer.sprites[y * VIEW_W + x];
+      ctx.whole.pixels[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? prop : drawer.ground[y * VIEW_W + x];
       ctx.whole.props[(y0 + y) * PIC_W + x0 + x] = prop !== 0 ? 1 : 0;
     }
   }
@@ -110,21 +110,21 @@ export function bake_seed(ctx, seed) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
-  const given = args.filter((a) => a !== '--check').map(Number);
+  const given = args.filter((argument) => argument !== '--check').map(Number);
   const seeds = given.length > 0 ? given : SET_SEEDS;
   const ctx = context_make();
   let stale = 0, total = 0, smallest = Infinity, biggest = 0, largest = 0;
   const started = performance.now();
   for (const seed of seeds) {
-    const r = bake_seed(ctx, seed);
-    total += r.bytes.length;
-    smallest = Math.min(smallest, r.bytes.length);
-    biggest = Math.max(biggest, r.bytes.length);
-    largest = Math.max(largest, r.largest);
+    const result = bake_seed(ctx, seed);
+    total += result.bytes.length;
+    smallest = Math.min(smallest, result.bytes.length);
+    biggest = Math.max(biggest, result.bytes.length);
+    largest = Math.max(largest, result.largest);
     if (check) {
-      if (!existsSync(r.path) || Buffer.compare(Buffer.from(r.bytes), readFileSync(r.path)) !== 0) { stale += 1; console.log('seed ' + seed + ': map.bin differs from a new bake'); }
-    } else writeFileSync(r.path, r.bytes);
-    if (seeds.length === 1) console.log('seed ' + seed + ': ' + r.bytes.length + ' bytes, pictures by level ' + r.by_level.join(' / ') + ', largest place packed ' + r.largest);
+      if (!existsSync(result.path) || Buffer.compare(Buffer.from(result.bytes), readFileSync(result.path)) !== 0) { stale += 1; console.log('seed ' + seed + ': map.bin differs from a new bake'); }
+    } else writeFileSync(result.path, result.bytes);
+    if (seeds.length === 1) console.log('seed ' + seed + ': ' + result.bytes.length + ' bytes, pictures by level ' + result.by_level.join(' / ') + ', largest place packed ' + result.largest);
   }
   const secs = (performance.now() - started) / 1000;
   console.log(seeds.length + ' seeds: ' + total + ' bytes (smallest file ' + smallest + ', largest ' + biggest + ', largest place packed ' + largest + '), ' + secs.toFixed(1) + ' s, ' + (secs / seeds.length).toFixed(1) + ' s a seed, peak ' + Math.round(process.resourceUsage().maxRSS / 1024) + ' MB' + (check ? ', ' + stale + ' differ' : ''));

@@ -15,25 +15,25 @@ const ref = args.indexOf('--ref') >= 0 ? args[args.indexOf('--ref') + 1] : join(
 
 const out = save_convert(JSON.parse(readFileSync(file, 'utf8')), Date.UTC(2026, 11, 1));
 if (!out.record) { console.error('the save does not convert (code ' + out.err + ')'); process.exit(2); }
-const r = out.record;
-if (r.realm_rev !== PLAYTEST_REALM_REV || r.biome_v !== PLAYTEST_BIOME_V) { console.error('the save stands on land of another revision than the reference bakes: not baked'); process.exit(3); }
+const record = out.record;
+if (record.realm_rev !== PLAYTEST_REALM_REV || record.biome_v !== PLAYTEST_BIOME_V) { console.error('the save stands on land of another revision than the reference bakes: not baked'); process.exit(3); }
 
-const cells = new Set([r.exp_cell]);
-for (let c = 0; c < r.into.length; c++) if (r.into[c] || r.been[c]) cells.add(c);
-for (let i = 0; i < r.reach_count; i++) cells.add(r.reach[i]);
-const dir = join(ROOT, 'baked', 'seeds', String(r.seed));
-const scratch = join(process.env.TMPDIR || '/tmp', 'bake-save-' + r.seed);
+const cells = new Set([record.exp_cell]);
+for (let cell = 0; cell < record.into.length; cell++) if (record.into[cell] || record.been[cell]) cells.add(cell);
+for (let i = 0; i < record.reach_count; i++) cells.add(record.reach[i]);
+const dir = join(ROOT, 'baked', 'seeds', String(record.seed));
+const scratch = join(process.env.TMPDIR || '/tmp', 'bake-save-' + record.seed);
 mkdirSync(join(dir, 'places'), { recursive: true });
 mkdirSync(scratch, { recursive: true });
 
-execFileSync('node', [join(ROOT, 'parity', 'bake-realm.mjs'), String(r.seed), join(dir, 'realm.json')], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, REF_TREE: ref } });
+execFileSync('node', [join(ROOT, 'parity', 'bake-realm.mjs'), String(record.seed), join(dir, 'realm.json')], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, REF_TREE: ref } });
 let made = 0;
 let skipped = 0;
-for (const cell of [...cells].sort((a, b) => a - b)) {
+for (const cell of [...cells].sort((left, right) => left - right)) {
   let text;
   try {
-    text = execFileSync('node', [join(ROOT, 'tools', 'bake-place.mjs'), '--ref', ref, '--seed', String(r.seed), '--cell', String(cell), '--out', scratch], { cwd: ROOT, stdio: 'pipe' }).toString();
-  } catch (e) { skipped += 1; continue; }
+    text = execFileSync('node', [join(ROOT, 'tools', 'bake-place.mjs'), '--ref', ref, '--seed', String(record.seed), '--cell', String(cell), '--out', scratch], { cwd: ROOT, stdio: 'pipe' }).toString();
+  } catch (error) { skipped += 1; continue; }
   const id = /\/places\/([^/\s]+)\.json /.exec(text)[1];
   copyFileSync(join(scratch, 'places', id + '.json'), join(dir, 'places', id + '.json'));
   made += 1;

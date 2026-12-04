@@ -11,7 +11,8 @@ if (pin) {   // the species frames, as the Station's own tests load them (the pa
   const root = dirname(dirname(dirname(PIN)));
   const dir = join(root, 'species/frames/language');
   const genome = await import(join(root, 'station/src/genome.mjs'));
-  genome.setFrames(readdirSync(dir).filter((f) => f.startsWith('species-')).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8'))));
+  genome.setFrames(readdirSync(dir).filter((name) => name.startsWith('species-')).map((name) => JSON.parse(readFileSync(join(dir, name),
+    'utf8'))));
 }
 export const PIN_SKIP = { skip: pin ? false : 'the pin is not unpacked (parity/ref-unpack.sh): the Station\'s own rules are not here' };
 export const NOW = 1790000000000;
@@ -20,7 +21,7 @@ export const NOW = 1790000000000;
 export function store_new(start) {
   const map = new Map(Object.entries(start || {}));
   const asked = [];
-  return { map, asked, getItem(k) { asked.push(k); return map.has(k) ? map.get(k) : null; }, setItem(k, v) { asked.push(k); map.set(k, String(v)); } };
+  return { map, asked, getItem(k) { asked.push(k); return map.has(k) ? map.get(k) : null; }, setItem(k, value) { asked.push(k); map.set(k, String(value)); } };
 }
 
 // The Station's own part of the save, as the pin makes and keeps it: read the stored document, run `fn(st, sv)` on its part (fresh at the first read, as `adopt` does), write it back with the Companion's fields as stored.

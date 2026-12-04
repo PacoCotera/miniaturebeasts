@@ -44,16 +44,17 @@ function listen(server, port) {
 export async function servePair({ rewrite, station, portA = 0, portB = 0, harness = true }) {
   const rw = resolve(rewrite), st = resolve(station);
   const pathOf = (req) => decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const a = createServer((req, res) => {
+  const rewrite_server = createServer((req, res) => {
     const path = pathOf(req);
     if (path.startsWith(SAFE_MOUNT)) send(res, st, path.slice(SAFE_MOUNT.length - 1));
     else send(res, rw, path, harness);
   });
-  const b = createServer((req, res) => { send(res, st, pathOf(req)); });
-  await listen(a, portA);
-  await listen(b, portB);
-  const origin = (s) => 'http://127.0.0.1:' + s.address().port;
-  return { rewriteOrigin: origin(a), stationOrigin: origin(b), close: () => { a.close(); b.close(); } };
+  const station_server = createServer((req, res) => { send(res, st, pathOf(req)); });
+  await listen(rewrite_server, portA);
+  await listen(station_server, portB);
+  const origin = (server) => 'http://127.0.0.1:' + server.address().port;
+  return { rewriteOrigin: origin(rewrite_server), stationOrigin: origin(station_server), close: () => { rewrite_server.close();
+    station_server.close(); } };
 }
 
 function arg(name, fallback) {

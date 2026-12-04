@@ -47,32 +47,32 @@ function shas_of(path) {
 // The pixels of an 8-bit RGBA PNG that is not interlaced: { w, h, rgba }.
 function png_read(bytes) {
   let at = 8;
-  let w = 0, h = 0;
+  let width = 0, height = 0;
   const parts = [];
   while (at < bytes.length) {
     const len = bytes.readUInt32BE(at);
     const kind = bytes.toString('latin1', at + 4, at + 8);
     if (kind === 'IHDR') {
-      w = bytes.readUInt32BE(at + 8);
-      h = bytes.readUInt32BE(at + 12);
+      width = bytes.readUInt32BE(at + 8);
+      height = bytes.readUInt32BE(at + 12);
       if (bytes[at + 16] !== 8 || bytes[at + 17] !== 6 || bytes[at + 20] !== 0) throw new Error('a mark that is not an 8-bit RGBA PNG without interlace');
     } else if (kind === 'IDAT') parts.push(bytes.subarray(at + 8, at + 8 + len));
     at += 12 + len;
   }
   const raw = inflateSync(Buffer.concat(parts));
-  const stride = w * 4;
-  const rgba = new Uint8Array(h * stride);
-  for (let y = 0; y < h; y++) {
+  const stride = width * 4;
+  const rgba = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)];
     for (let i = 0; i < stride; i++) {
-      const v = raw[y * (stride + 1) + 1 + i];
+      const value = raw[y * (stride + 1) + 1 + i];
       const left = i >= 4 ? rgba[y * stride + i - 4] : 0;
       const up = y > 0 ? rgba[(y - 1) * stride + i] : 0;
       const corner = i >= 4 && y > 0 ? rgba[(y - 1) * stride + i - 4] : 0;
-      rgba[y * stride + i] = (v + png_predict(filter, left, up, corner)) & 255;
+      rgba[y * stride + i] = (value + png_predict(filter, left, up, corner)) & 255;
     }
   }
-  return { w, h, rgba };
+  return { w: width, h: height, rgba };
 }
 
 function png_predict(filter, left, up, corner) {
@@ -80,8 +80,8 @@ function png_predict(filter, left, up, corner) {
   if (filter === 2) return up;
   if (filter === 3) return (left + up) >> 1;
   if (filter === 4) {
-    const p = left + up - corner;
-    const pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - corner);
+    const predicted = left + up - corner;
+    const pa = Math.abs(predicted - left), pb = Math.abs(predicted - up), pc = Math.abs(predicted - corner);
     return pa <= pb && pa <= pc ? left : pb <= pc ? up : corner;
   }
   return 0;
@@ -91,12 +91,12 @@ function png_predict(filter, left, up, corner) {
 function piece_make(png, palette, name) {
   const pixels = [];
   for (let i = 0; i < png.w * png.h; i++) {
-    const a = png.rgba[i * 4 + 3];
-    if (a === 0) { pixels.push(CLEAR); continue; }
+    const alpha = png.rgba[i * 4 + 3];
+    if (alpha === 0) { pixels.push(CLEAR); continue; }
     const rgb = (png.rgba[i * 4] << 16) | (png.rgba[i * 4 + 1] << 8) | png.rgba[i * 4 + 2];
-    const n = palette.indexOf(rgb);
-    if (a !== 255 || n < 0) throw new Error(name + ': pixel ' + i + ' is not a colour of the game\'s palette');
-    pixels.push(n);
+    const index = palette.indexOf(rgb);
+    if (alpha !== 255 || index < 0) throw new Error(name + ': pixel ' + i + ' is not a colour of the game\'s palette');
+    pixels.push(index);
   }
   return { w: png.w, h: png.h, pixels };
 }
@@ -114,15 +114,15 @@ for (let i = 0; i < runs.length; i += 2) {
   folders.push(runs[i]);
   for (const [file, sha] of shas_of(runs[i + 1])) listed.set(file, sha);
 }
-for (const p of PIECES) {
-  const folder = folders.find((dir) => existsSync(join(dir, p.file)));
-  if (!folder) throw new Error(p.file + ' is in none of the marks folders given');
-  const bytes = readFileSync(join(folder, p.file));
-  out.sources[p.file] = createHash('sha256').update(bytes).digest('hex');
-  const line = signed.get(out.sources[p.file]);
-  if (!line) throw new Error(p.file + ' (sha ' + out.sources[p.file] + ') is not on the art director\'s signed list: not baked');
-  if (!out.sources[p.file].startsWith(listed.get(p.file))) console.log(p.file + ': sha ' + out.sources[p.file].slice(0, 12) + ' is not the one in shas.txt (' + listed.get(p.file) + '); the signed list holds it as ' + line.slot + ' (' + line.id + ')');
-  out.pieces[p.name] = piece_make(png_read(bytes), palette, p.name);
+for (const piece of PIECES) {
+  const folder = folders.find((dir) => existsSync(join(dir, piece.file)));
+  if (!folder) throw new Error(piece.file + ' is in none of the marks folders given');
+  const bytes = readFileSync(join(folder, piece.file));
+  out.sources[piece.file] = createHash('sha256').update(bytes).digest('hex');
+  const line = signed.get(out.sources[piece.file]);
+  if (!line) throw new Error(piece.file + ' (sha ' + out.sources[piece.file] + ') is not on the art director\'s signed list: not baked');
+  if (!out.sources[piece.file].startsWith(listed.get(piece.file))) console.log(piece.file + ': sha ' + out.sources[piece.file].slice(0, 12) + ' is not the one in shas.txt (' + listed.get(piece.file) + '); the signed list holds it as ' + line.slot + ' (' + line.id + ')');
+  out.pieces[piece.name] = piece_make(png_read(bytes), palette, piece.name);
 }
 writeFileSync(join(ROOT, 'baked/map-art.json'), JSON.stringify(out) + '\n');
-console.log(PIECES.map((p) => p.name + ' ' + out.pieces[p.name].w + ' x ' + out.pieces[p.name].h + ' from ' + out.sources[p.file].slice(0, 12)).join(', '));
+console.log(PIECES.map((piece) => piece.name + ' ' + out.pieces[piece.name].w + ' x ' + out.pieces[piece.name].h + ' from ' + out.sources[piece.file].slice(0, 12)).join(', '));

@@ -33,9 +33,9 @@ export function plain(x) {
   if (ArrayBuffer.isView(x)) return Array.from(x);
   if (Array.isArray(x)) return x.map(plain);
   if (x && typeof x === 'object') {
-    const o = {};
-    for (const k of Object.keys(x)) { const v = plain(x[k]); if (v !== undefined) o[k] = v; }
-    return o;
+    const copy = {};
+    for (const k of Object.keys(x)) { const value = plain(x[k]); if (value !== undefined) copy[k] = value; }
+    return copy;
   }
   return x;
 }
@@ -46,21 +46,22 @@ export async function portOpen() {
 }
 
 // The home region's first spawn cell: the cell a tool bakes when it is given none.
-export function homeCell(W, seed) {
-  if (W.E.C.seed !== seed) env_ir_seed(W, seed);
-  return W.E.C.W.regions[HOME_REGION].spawns[0];
+export function homeCell(env, seed) {
+  if (env.E.C.seed !== seed) env_ir_seed(env, seed);
+  return env.E.C.W.regions[HOME_REGION].spawns[0];
 }
 
 // What land_layout asks of a cell of the home region: the region's own land, its spawn cells (the first `nsp` of the list: the rest is padding), its gate and deep cells.
-function layoutOf(G, cell, seed) {
-  return { key: String(cell), cell, land: G.land[cell], spawns: G.spawns.subarray(0, G.nsp), gate: G.gate, deep: G.deep, seed, shut: 0 };
+function layoutOf(region, cell, seed) {
+  return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
+    : region.deep, seed, shut: 0 };
 }
 
 // The page's layout of the place as a grid: the keys of GRID_KEYS, the raised land (where a walk lifts the veil six tiles round, not four) one byte a tile, then the fits.
 function gridOf(lay, raised, fits) {
-  const g = land_grid(lay);
+  const fields = land_grid(lay);
   const grid = {};
-  for (const k of GRID_KEYS) grid[k] = g[k];
+  for (const k of GRID_KEYS) grid[k] = fields[k];
   grid.raised = Array.from(raised);
   grid.fits = fits;
   return grid;
@@ -87,38 +88,38 @@ function filePlace(place, read, seed, cell) {
 }
 
 // One place of the seed: { id, seed, cell, grid, place, origin }, plain data. The context and the records of the seed are made once, by the first call for a seed.
-export function bakePlace(W, seed, cell) {
-  if (W.E.C.seed !== seed) env_ir_seed(W, seed);
-  const C = W.E.C;
-  const X = HOME_SLOT[0] * MW + (cell % MW);
-  const Y = HOME_SLOT[1] * MH + Math.floor(cell / MW);
-  const ir = land_ir_words(land_ir(C, X, Y, BIOME_V, W.O));
-  const place = land_bake(ir, W.rules);
+export function bakePlace(env, seed, cell) {
+  if (env.E.C.seed !== seed) env_ir_seed(env, seed);
+  const ctx = env.E.C;
+  const slot_x = HOME_SLOT[0] * MW + (cell % MW);
+  const slot_y = HOME_SLOT[1] * MH + Math.floor(cell / MW);
+  const ir = land_ir_words(land_ir(ctx, slot_x, slot_y, BIOME_V, env.O));
+  const place = land_bake(ir, env.rules);
   const read = land_ir_read(ir, place);
-  const o = layoutOf(C.W.regions[HOME_REGION], cell, seed);
+  const layout_in = layoutOf(ctx.W.regions[HOME_REGION], cell, seed);
   const raised = new Uint8Array(CW * CH);
-  land_raised_grid(C, X, Y, raised);
-  const grid = gridOf(land_layout(place, read, W.lay, o), raised, land_fits(place, read, W.lay, o));
+  land_raised_grid(ctx, slot_x, slot_y, raised);
+  const grid = gridOf(land_layout(place, read, env.lay, layout_in), raised, land_fits(place, read, env.lay, layout_in));
   return { id: place.id, seed, cell, grid, place: plain(filePlace(place, read, seed, cell)), origin: plain(read.origin) };
 }
 
 // The file: a record, one top-level key to a line, so a change reads in a diff.
-export function placeFile(p) {
-  const rec = { format: FORMAT, id: p.id, seed: p.seed, cell: p.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT, origin: p.origin, place: p.place, grid: p.grid };
+export function placeFile(baked) {
+  const rec = { format: FORMAT, id: baked.id, seed: baked.seed, cell: baked.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT, origin: baked.origin, place: baked.place, grid: baked.grid };
   return '{\n' + Object.keys(rec).map((k) => JSON.stringify(k) + ':' + JSON.stringify(rec[k])).join(',\n') + '\n}\n';
 }
 
 function args(argv) {
-  const a = { ref: '', seed: 1, cell: -1, out: 'baked', check: false };
+  const options = { ref: '', seed: 1, cell: -1, out: 'baked', check: false };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--check') a.check = true;
-    else if (argv[i] === '--ref') a.ref = argv[++i];
-    else if (argv[i] === '--seed') a.seed = Number(argv[++i]);
-    else if (argv[i] === '--cell') a.cell = Number(argv[++i]);
-    else if (argv[i] === '--out') a.out = argv[++i];
+    if (argv[i] === '--check') options.check = true;
+    else if (argv[i] === '--ref') options.ref = argv[++i];
+    else if (argv[i] === '--seed') options.seed = Number(argv[++i]);
+    else if (argv[i] === '--cell') options.cell = Number(argv[++i]);
+    else if (argv[i] === '--out') options.out = argv[++i];
     else throw new Error('unknown argument ' + argv[i]);
   }
-  return a;
+  return options;
 }
 
 function sameFile(path, want) {
@@ -143,20 +144,20 @@ function put(files, check) {
 }
 
 async function main() {
-  const a = args(process.argv.slice(2));
-  let p;
+  const options = args(process.argv.slice(2));
+  let baked;
   let files;
   let bad = 0;   // what the reference's own path found wrong before any file
-  if (a.ref) {
+  if (options.ref) {
     const ref = await import('./bake-place-ref.mjs');
-    ({ p, files, bad } = await ref.bakeFiles(a.ref, a.seed, a.cell, a.out));
+    ({ p: baked, files, bad } = await ref.bakeFiles(options.ref, options.seed, options.cell, options.out));
   } else {
-    const W = await portOpen();
-    p = bakePlace(W, a.seed, a.cell < 0 ? homeCell(W, a.seed) : a.cell);
-    files = [[`${a.out}/places/${p.id}.json`, placeFile(p)]];
+    const env = await portOpen();
+    baked = bakePlace(env, options.seed, options.cell < 0 ? homeCell(env, options.seed) : options.cell);
+    files = [[`${options.out}/places/${baked.id}.json`, placeFile(baked)]];
   }
-  if (put(files, a.check) + bad) process.exit(1);
-  console.log(`place ${p.id}: seed ${p.seed}, cell ${p.cell}`);
+  if (put(files, options.check) + bad) process.exit(1);
+  console.log(`place ${baked.id}: seed ${baked.seed}, cell ${baked.cell}`);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();   // run as a tool; importing it (tools/bake-all.mjs) runs nothing

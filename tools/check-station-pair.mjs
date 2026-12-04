@@ -44,12 +44,14 @@ async function open(origin, url, viewport) {
   await ctx.addInitScript(WATCH);
   const page = await ctx.newPage();
   const errors = [], missing = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('response', (r) => { if (r.status() >= 400) missing.push(r.status() + ' ' + r.url().replace(origin, '')); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('response', (response) => { if (response.status() >= 400) missing.push(response.status() + ' ' + response.url().replace(origin,
+    '')); });
   // the origin's store gets its stand-ins from a page of the origin that is not the app (a 404), so the app's own scripts have not run
   await page.goto(origin + '/stand-in-page');
-  await page.evaluate((c) => { for (const [k, v] of Object.entries(c)) localStorage.setItem(k, v); window.__touched.length = 0; }, CANARY);
+  await page.evaluate((canary) => { for (const [k, value] of Object.entries(canary)) localStorage.setItem(k, value);
+    window.__touched.length = 0; }, CANARY);
   missing.length = 0; errors.length = 0;
   await page.goto(url);
   return { page, errors, missing };
@@ -59,19 +61,19 @@ async function report(name, { page, errors, missing }) {
   const touched = await page.evaluate(() => window.__touched.slice());
   const keys = await page.evaluate(() => Object.keys(localStorage).sort());
   const session = await page.evaluate(() => Object.keys(sessionStorage).sort());
-  const dbs = await page.evaluate(async () => (indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : []));
-  const stand = await page.evaluate((c) => Object.fromEntries(Object.keys(c).map((k) => [k, localStorage.getItem(k)])), CANARY);
+  const dbs = await page.evaluate(async () => (indexedDB.databases ? (await indexedDB.databases()).map((database) => database.name) : []));
+  const stand = await page.evaluate((canary) => Object.fromEntries(Object.keys(canary).map((k) => [k, localStorage.getItem(k)])), CANARY);
   const apps = keys.filter((k) => !(k in CANARY));
   say(`${name}: stored keys besides the stand-ins: ${JSON.stringify(apps)}   session: ${JSON.stringify(session)}   indexedDB: ${JSON.stringify(dbs)}`);
   say(`${name}: storage calls named: ${JSON.stringify([...new Set(touched)].sort())}`);
-  const live = [...new Set(touched)].filter((t) => /\bmb-/.test(t));
+  const live = [...new Set(touched)].filter((touch) => /\bmb-/.test(touch));
   if (live.length) fail(`${name}: a storage call names a live key: ${JSON.stringify(live)}`);
-  if (touched.some((t) => t.startsWith('clear'))) fail(`${name}: localStorage.clear() was called`);
-  for (const [k, v] of Object.entries(CANARY)) if (stand[k] !== v) fail(`${name}: the stand-in ${k} changed: ${stand[k]}`);
+  if (touched.some((touch) => touch.startsWith('clear'))) fail(`${name}: localStorage.clear() was called`);
+  for (const [k, value] of Object.entries(CANARY)) if (stand[k] !== value) fail(`${name}: the stand-in ${k} changed: ${stand[k]}`);
   for (const k of [...apps, ...session]) if (!k.startsWith('mbrw-')) fail(`${name}: a stored key does not start with mbrw-: ${k}`);
   if (!apps.length) fail(`${name}: the play stored nothing, so the check saw nothing`);
   if (errors.length) say(`${name}: page errors/console errors (${errors.length}): ${JSON.stringify(errors.slice(0, 4)).slice(0, 400)}`);
-  const real = missing.filter((m) => !m.includes('/no-caddy/'));
+  const real = missing.filter((url) => !url.includes('/no-caddy/'));
   say(`${name}: failed loads ${real.length}${real.length ? ' ' + JSON.stringify(real.slice(0, 8)) : ''}`);
   if (real.length) fail(`${name}: ${real.length} loads failed`);
 }

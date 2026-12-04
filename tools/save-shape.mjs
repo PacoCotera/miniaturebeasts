@@ -6,27 +6,27 @@ const depth = +process.argv[2];
 const files = process.argv.slice(3);
 const paths = new Map();
 
-function note(path, v, file) {
-  let e = paths.get(path);
-  if (!e) { e = { types: new Set(), files: new Set(), max: 0 }; paths.set(path, e); }
-  const t = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
-  e.types.add(t); e.files.add(file);
-  if (t === 'array') e.max = Math.max(e.max, v.length);
-  if (t === 'object') e.max = Math.max(e.max, Object.keys(v).length);
+function note(path, value, file) {
+  let entry = paths.get(path);
+  if (!entry) { entry = { types: new Set(), files: new Set(), max: 0 }; paths.set(path, entry); }
+  const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+  entry.types.add(type); entry.files.add(file);
+  if (type === 'array') entry.max = Math.max(entry.max, value.length);
+  if (type === 'object') entry.max = Math.max(entry.max, Object.keys(value).length);
 }
 
-function walk(v, path, d, file) {
-  if (Array.isArray(v)) {
-    for (const x of v) { note(path + '[]', x, file); if (d > 1) walk(x, path + '[]', d - 1, file); }
-  } else if (v && typeof v === 'object') {
-    for (const k of Object.keys(v)) {
-      const p = path ? path + '.' + k : k;
-      note(p, v[k], file);
-      if (d > 1) walk(v[k], p, d - 1, file);
+function walk(value, path, level, file) {
+  if (Array.isArray(value)) {
+    for (const x of value) { note(path + '[]', x, file); if (level > 1) walk(x, path + '[]', level - 1, file); }
+  } else if (value && typeof value === 'object') {
+    for (const k of Object.keys(value)) {
+      const child_path = path ? path + '.' + k : k;
+      note(child_path, value[k], file);
+      if (level > 1) walk(value[k], child_path, level - 1, file);
     }
   }
 }
 
-for (const f of files) walk(JSON.parse(readFileSync(f, 'utf8')), '', depth, f);
-const rows = [...paths.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-for (const [p, e] of rows) console.log(p + '  ' + [...e.types].join('|') + '  in ' + e.files.size + '/' + files.length + (e.max ? '  max ' + e.max : ''));
+for (const file of files) walk(JSON.parse(readFileSync(file, 'utf8')), '', depth, file);
+const rows = [...paths.entries()].sort((left, right) => left[0].localeCompare(right[0]));
+for (const [path, entry] of rows) console.log(path + '  ' + [...entry.types].join('|') + '  in ' + entry.files.size + '/' + files.length + (entry.max ? '  max ' + entry.max : ''));

@@ -13,10 +13,10 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 450, height: 600 } });
 const problems = [];
-page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
-page.on('pageerror', (e) => problems.push('page error: ' + e.message));
-page.on('requestfailed', (r) => problems.push('request failed: ' + r.url()));
-page.on('response', (r) => { if (r.status() >= 400) problems.push(r.status() + ' ' + r.url()); });
+page.on('console', (message) => { if (message.type() === 'error') problems.push('console: ' + message.text()); });
+page.on('pageerror', (error) => problems.push('page error: ' + error.message));
+page.on('requestfailed', (request) => problems.push('request failed: ' + request.url()));
+page.on('response', (response) => { if (response.status() >= 400) problems.push(response.status() + ' ' + response.url()); });
 
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.waitForTimeout(800);

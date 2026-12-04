@@ -58,11 +58,11 @@ export function roam_text(ctx, seed, rec) {
 async function main(argv) {
   const seeds = argv.length > 0 ? argv.map(Number) : SET_SEEDS;
   const root = process.env.ROAM_SEEDS_ROOT;
-  const W = await portOpen();
+  const env = await portOpen();
   const rec = roam_new();
   for (const seed of seeds) {
-    if (W.E.C.seed !== seed) land_ctx(seed, W.E.C);
-    const text = roam_text(W.E.C, seed, rec);
+    if (env.E.C.seed !== seed) land_ctx(seed, env.E.C);
+    const text = roam_text(env.E.C, seed, rec);
     writeFileSync(join(root ? join(root, String(seed)) : join(BAKED, 'land', SET_LAND_VERSION, 'seeds', String(seed)), 'roam.json'), text);
     console.log(JSON.stringify({ seed, creatures: JSON.parse(text).cr.length, bytes: text.length }));
   }

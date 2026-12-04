@@ -15,7 +15,7 @@ const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 // The stones of a fit of the record: [number, x, y, charge] in the fit's order.
 function stones_of(fit) {
   const out = [];
-  for (let s = 0; s < fit.feat_n; s++) if (fit.feat_kind[s] === FEAT_STONE) out.push([fit.feat_id[s], fit.feat_x[s], fit.feat_y[s], fit.feat_ch[s]]);
+  for (let feature = 0; feature < fit.feat_n; feature++) if (fit.feat_kind[feature] === FEAT_STONE) out.push([fit.feat_id[feature], fit.feat_x[feature], fit.feat_y[feature], fit.feat_ch[feature]]);
   return out;
 }
 
@@ -26,29 +26,29 @@ export function bake_seed(seed) {
   for (const id of Object.keys(man.places)) sides[man.places[id].cell] = man.places[id].sides || [0, 0, 0, 0];
   const cells = [];
   const place = place_new();
-  for (const file of readdirSync(join(dir, 'places')).filter((f) => f.endsWith('.bin')).sort()) {
+  for (const file of readdirSync(join(dir, 'places')).filter((name) => name.endsWith('.bin')).sort()) {
     if (place_view(new Uint8Array(readFileSync(join(dir, 'places', file))), place) !== PLACE_VIEW_OK) throw new Error('place ' + file + ' is not whole');
     const fits = [];
-    for (let n = 0; n < place.fit_n; n++) fits.push(stones_of(place.fit[n]));
-    if (fits.every((f) => f.length === 0)) continue;
+    for (let fit_index = 0; fit_index < place.fit_n; fit_index++) fits.push(stones_of(place.fit[fit_index]));
+    if (fits.every((fit_stones) => fit_stones.length === 0)) continue;
     cells.push({ cell: place.cell, w: place.w, h: place.h, sides: sides[place.cell] || [0, 0, 0, 0], by: Array.from(place.fit_by), fits });
   }
-  cells.sort((a, b) => a.cell - b.cell);
+  cells.sort((left, right) => left.cell - right.cell);
   const text = JSON.stringify({ format: 1, seed, cells });
   writeFileSync(join(dir, 'stones.json'), text + '\n');
-  return { cells: cells.length, bytes: text.length, stones: cells.reduce((s, c) => s + c.fits.reduce((t, f) => t + f.length, 0), 0), fits: cells.reduce((m, c) => Math.max(m, c.fits.length), 0) };
+  return { cells: cells.length, bytes: text.length, stones: cells.reduce((sum, cell) => sum + cell.fits.reduce((sum, fit) => sum + fit.length, 0), 0), fits: cells.reduce((most, cell) => Math.max(most, cell.fits.length), 0) };
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : SET_SEEDS;
   let cells = 0, bytes = 0, stones = 0, fits = 0, most = 0;
   for (const seed of seeds) {
-    const r = bake_seed(seed);
-    cells += r.cells;
-    bytes += r.bytes;
-    stones += r.stones;
-    fits = Math.max(fits, r.fits);
-    most = Math.max(most, r.stones);
+    const result = bake_seed(seed);
+    cells += result.cells;
+    bytes += result.bytes;
+    stones += result.stones;
+    fits = Math.max(fits, result.fits);
+    most = Math.max(most, result.stones);
   }
   console.log(seeds.length + ' seeds: ' + cells + ' cells with stones, ' + stones + ' stones in all fits (most in a seed ' + most + '), most fits ' + fits + ', ' + bytes + ' bytes');
 }

@@ -10,24 +10,25 @@ const files = short ? args.slice(1) : args;
 const COUNTS = ['cr_count', 'tile_count', 'bare_count', 'lc_count', 'fr_count', 'mibi_count', 'found_count', 'known_count', 'met_count', 'reach_count', 'carried_count'];
 const max = {}, met = new Map(), errs = {};
 let ok = 0;
-for (const f of files) {
-  const out = save_convert(JSON.parse(readFileSync(f, 'utf8')), NOW);
+for (const file of files) {
+  const out = save_convert(JSON.parse(readFileSync(file, 'utf8')), NOW);
   errs[out.err] = (errs[out.err] || 0) + 1;
-  if (!out.record) { console.log('--- ' + f.split('/').slice(-2).join('/') + '  err ' + out.err); continue; }
+  if (!out.record) { console.log('--- ' + file.split('/').slice(-2).join('/') + '  err ' + out.err); continue; }
   ok++;
-  const r = out.record;
-  for (const k of COUNTS) max[k] = Math.max(max[k] || 0, r[k]);
-  for (const d of out.dropped) { const e = met.get(d.field) || { saves: 0, step: d.step, listed: d.listed }; e.saves++; met.set(d.field, e); }
+  const record = out.record;
+  for (const k of COUNTS) max[k] = Math.max(max[k] || 0, record[k]);
+  for (const drop of out.dropped) { const entry = met.get(drop.field) || { saves: 0, step: drop.step, listed: drop.listed }; entry.saves++; met.set(drop.field, entry); }
   if (!short) {
-    console.log('--- ' + f.split('/').slice(-2).join('/') + '  err ' + out.err);
-    console.log('record: ' + COUNTS.map((k) => k + ' ' + r[k]).join(', ') + ', explored ' + r.walked.reduce((a, b) => a + b, 0) + ', afoot ' + r.afoot + ', carry ' + r.exp_carry);
-    for (const d of out.dropped) console.log('  dropped ' + d.field + '  x' + d.count + '  step ' + d.step + (d.listed ? '' : '  NOT LISTED'));
+    console.log('--- ' + file.split('/').slice(-2).join('/') + '  err ' + out.err);
+    console.log('record: ' + COUNTS.map((k) => k + ' ' + record[k]).join(', ') + ', explored ' + record.walked.reduce((sum, value) => sum + value, 0) + ', afoot ' + record.afoot + ', carry ' + record.exp_carry);
+    for (const drop of out.dropped) console.log('  dropped ' + drop.field + '  x' + drop.count + '  step ' + drop.step + (drop.listed ? '' : '  NOT LISTED'));
   }
 }
 if (short) {
   console.log('saves ' + files.length + ', converted ' + ok + ', results by code ' + JSON.stringify(errs));
   console.log('largest counts: ' + COUNTS.map((k) => k + ' ' + max[k]).join(', '));
   const by = {};
-  for (const [field, e] of met) { (by[e.step] = by[e.step] || []).push(field + ' (' + e.saves + ')' + (e.listed ? '' : ' NOT LISTED')); }
-  for (const step of Object.keys(by).sort((a, b) => a - b)) console.log('step ' + step + ': ' + by[step].length + ' fields');
+  for (const [field, entry] of met) { (by[entry.step] = by[entry.step] || []).push(field + ' (' + entry.saves + ')' + (entry.listed ? ''
+    : ' NOT LISTED')); }
+  for (const step of Object.keys(by).sort((left, right) => left - right)) console.log('step ' + step + ': ' + by[step].length + ' fields');
 }

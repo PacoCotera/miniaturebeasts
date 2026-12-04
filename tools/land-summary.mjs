@@ -14,19 +14,19 @@ const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589',   // f
 let missing = 0;
 for (const seed of SET_SEEDS) {
   let st;
-  try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (e) { missing += 1; console.error('seed ' + seed + ' has no stats.json'); continue; }
+  try { st = JSON.parse(readFileSync(join(dir, String(seed), 'stats.json'), 'utf8')); } catch (error) { missing += 1; console.error('seed ' + seed + ' has no stats.json'); continue; }
   // the .json of places/ only: the summary names the land the baker made; the .bin beside them are the bridge's (tools/place-pack.mjs)
-  const files = readdirSync(join(dir, String(seed), 'places')).filter((f) => f.endsWith('.json')).sort();
+  const files = readdirSync(join(dir, String(seed), 'places')).filter((name) => name.endsWith('.json')).sort();
   let folder = 0;
-  for (const f of files) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', f))); folder += 1; }
-  for (const f of ['realm.json', 'creatures.json', 'stones.json', 'map.bin']) { tree.update(seed + '/' + f + ':'); tree.update(readFileSync(join(dir, String(seed), f))); }
+  for (const file of files) { tree.update(seed + '/' + file + ':'); tree.update(readFileSync(join(dir, String(seed), 'places', file))); folder += 1; }
+  for (const file of ['realm.json', 'creatures.json', 'stones.json', 'map.bin']) { tree.update(seed + '/' + file + ':'); tree.update(readFileSync(join(dir, String(seed), file))); }
   if (folder !== st.baked) { missing += 1; console.error('seed ' + seed + ': ' + folder + ' files, stats say ' + st.baked); }
   sum.cells += st.cells;
   sum.baked += st.baked;
   sum.rawBytes += st.rawBytes;
   sum.gzipBytes += st.gzipBytes;
   for (const k of Object.keys(sum.fits)) sum.fits[k] += st.fits[k];
-  for (const f of st.failed) sum.notMade.push({ seed: seed, cell: f.cell, why: f.why });
+  for (const failure of st.failed) sum.notMade.push({ seed: seed, cell: failure.cell, why: failure.why });
   sum.perSeed.push({ seed: seed, baked: st.baked, rawBytes: st.rawBytes, gzipBytes: st.gzipBytes, fits: st.fits, ms: st.ms });
 }
 sum.treeSha256 = tree.digest('hex');
