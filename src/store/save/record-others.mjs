@@ -4,7 +4,7 @@
 // bold, her boldness in whole hundredths (the reference's `b`); ready, 1 when she is ready to shed a pod; go, 1 when her alert ends in
 // hiding or flight; fl, the tiles of flight she has left (-1 none); fid, the id of the fruit she goes for (0 none); wet, 1 while she is
 // wet; visit_id and visit_until, the creature that comes to her haunt for the calm window (-1 none) and the light it may arrive by; visitor
-// (format 23), the creature she drew for the calm window, on her side;
+// (format 24), the creature she drew for the calm window, on her side;
 // edge_in, 1 for one that came in over the place's edge.
 import { CR_MAX, NO_FLIGHT, NO_VISITOR } from '../../data/creatures.mjs';
 import { MAP_CELLS, LIVE_CR_MAX } from '../../data/save-limits.mjs';
@@ -18,7 +18,7 @@ export function others_rec_new() {
     pl_cr_fl: new Int8Array(size).fill(NO_FLIGHT),
     pl_cr_fid: new Int16Array(size),
     pl_cr_wet: new Uint8Array(size),
-    pl_cr_visitor: new Int32Array(size).fill(NO_VISITOR),   // format 23: the creature she drew for the calm window
+    pl_cr_visitor: new Int32Array(size).fill(NO_VISITOR),   // format 24: the creature she drew for the calm window
     pl_cr_visit_id: new Int32Array(size).fill(NO_VISITOR),
     pl_cr_visit_until: new Int16Array(size),
     pl_cr_edge_in: new Uint8Array(size),

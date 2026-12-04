@@ -1,9 +1,7 @@
 // Tests of the save converter. Run: node tools/save-pack-test.mjs
-// Part 1: synthetic old saves (fixtures.mjs), one for each shape the reference's loader or the chain handles, and every refusal. Part 2:
-// the real saves of the pack (the owner's 178, 180 and the
-// #182 report's, and the 53 bug-report saves), read from disk and never copied into this repo: each must convert, and what the record holds
-// is checked against the old save read independently.
-// Nothing prints a value of a real save, only counts and field names.
+// Part 1: synthetic old saves (fixtures.mjs), one for each shape the loader or the chain handles, and every refusal. Part 2: the real saves
+// of the pack (the owner's and the bug reports', read from disk, never copied into this repo): each must convert, and what the record holds
+// is checked against the old save read independently. Nothing prints a value of a real save, only counts and field names.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -24,8 +22,7 @@ import {
   CARRY_FRUIT, AFOOT_YES
 } from '../src/data/save-limits.mjs';
 
-const NOW = Date.UTC(2026, 11, 1);
-const conv = (o) => save_convert(o, NOW);
+const NOW = Date.UTC(2026, 11, 1), conv = (o) => save_convert(o, NOW);
 const row_at = (rec, cell, y) => {
   for (let i = 0; i < rec.tile_count; i++) if (rec.tile_cell[i] === cell) return rec.tile_rows[i * ROWS_MAX + y]; return -1;
 };
@@ -465,48 +462,31 @@ for (const real of REAL) {
   });
 }
 
-// The day's shake record (format 23, night_shake): each `<id>:shake` key of the old save's day.hab, read here by its own pattern, is the
-// record's byte of that Loika; no other Loika has one, and the sleep record is its own.
-let shake_ok = 0;
-let shake_keys = 0;
+// The day's shake record (night_shake) and calm window (night_calm_win), each key of the old save's day.hab read here by its own pattern.
+let shake_ok = 0, shake_keys = 0;
 const DAY_OF = { played: DAY_PLAYED, lost: DAY_LOST, missed: DAY_MISSED };
 const day_bytes = (hab, name) => Uint8Array.from({ length: ID_MAX }, (none, id) => DAY_OF[hab[id + ':' + name]] || 0);
 for (const real of REAL) {
-  test('real save: the day\'s shake keys are carried as night_shake, apart from the sleep record: ' + real.name, () => {
+  test('real save: the day\'s shake and calm keys are carried, apart from the sleep record: ' + real.name, () => {
     const old = JSON.parse(readFileSync(real.file, 'utf8'));
     const rec = conv(old).record;
     const hab = (old.day && old.day.hab) || {};
     assert.deepEqual(rec.night_shake, day_bytes(hab, 'shake'));
     assert.deepEqual(rec.night_sleep, day_bytes(hab, 'sleep'));
     shake_keys += rec.night_shake.filter((state) => state !== 0).length;
-    shake_ok += 1;
-  });
-}
-
-// The day's calm window of each named Loika (night_calm_win): the keys cw:<id> and cwc:<id> of the old save's day.hab, read independently
-// of the converter, and the text the record is written as reads back to the same record.
-let calm_ok = 0;
-const CALM_STATE = { drawn: 1, busy: 2, none: 3, off: 4 };
-for (const real of REAL) {
-  test('real save: the day\'s calm window keys cw: and cwc: are carried and read back equal: ' + real.name, () => {
-    const old = JSON.parse(readFileSync(real.file, 'utf8'));
-    const rec = conv(old).record;
-    const want = new Uint8Array(rec.night_calm_win.length);
-    for (const [key, value] of Object.entries(old.day && old.day.hab ? old.day.hab : {})) {
-      const match = /^(cw|cwc):([0-9]+)$/.exec(key);
-      if (!match || !value || +match[2] >= want.length) continue;
-      want[+match[2]] |= match[1] === 'cwc' ? 8 : CALM_STATE[value];
+    const calm = new Uint8Array(ID_MAX);   // the day's calm window (night_calm_win): keys cw:<id> and cwc:<id>, read by their own pattern
+    for (const [key, value] of Object.entries(hab)) {
+      const m = /^(cw|cwc):([0-9]+)$/.exec(key);
+      if (m && value && +m[2] < ID_MAX) calm[+m[2]] |= m[1] === 'cwc' ? 8 : ['', 'drawn', 'busy', 'none', 'off'].indexOf(value);
     }
-    assert.deepEqual(rec.night_calm_win, want);
+    assert.deepEqual(rec.night_calm_win, calm);
     assert.deepEqual(codec_read(codec_write(rec)).record, rec);
-    calm_ok += 1;
+    shake_ok += 1;
   });
 }
 
 test('every real save kept its pages fields and migrated: N of N', () => {
   assert.equal(shake_ok, REAL.length);
-  console.log('real saves with the day\'s calm window kept: ' + calm_ok + ' of ' + REAL.length);
-  assert.equal(calm_ok, REAL.length);
   console.log(
     'real saves with the day\'s shake record carried: ' + shake_ok + ' of ' + REAL.length + ' (' + shake_keys + ' shake keys); ' +
     'with their Log, her pages and last sightings kept: ' + pages_ok + ' of ' + REAL.length +

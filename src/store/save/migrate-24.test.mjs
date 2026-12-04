@@ -1,7 +1,7 @@
-// Unit tests of the step of format 22 to 23 (migrate.mjs) and of the fields the calm window keeps (record-others.mjs pl_cr_visitor and
-// lc_visitor, record-habit.mjs night_calm_win): a record round-trips with them, a format 22 text brings every one its start value (nobody
+// Unit tests of the step of format 23 to 24 (migrate.mjs) and of the fields the calm window keeps (record-others.mjs pl_cr_visitor and
+// lc_visitor, record-habit.mjs night_calm_win): a record round-trips with them, a format 23 text brings every one its start value (nobody
 // drew a visitor, no window has gone today), and a value past what a field holds is refused.
-// Run: node --test src/store/save/migrate-23.test.mjs
+// Run: node --test src/store/save/migrate-24.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
@@ -21,8 +21,8 @@ function with_calm() {
   return rec;
 }
 
-test('the format is 23', () => {
-  assert.equal(SAVE_FORMAT, 23);
+test('the format is 24', () => {
+  assert.equal(SAVE_FORMAT, 24);
 });
 
 test('a record holding the calm window\'s fields reads back as it was written', () => {
@@ -40,10 +40,10 @@ test('a new record has no visitor drawn and no window gone', () => {
   assert.ok(rec.night_calm_win.every((state) => state === 0));
 });
 
-test('a format 22 text: every field of the calm window starts at its start value', () => {
+test('a format 23 text: every field of the calm window starts at its start value', () => {
   const doc = JSON.parse(codec_write(with_calm()));
   for (const key of CALM_FIELDS) delete doc[key];
-  doc.format = 22;
+  doc.format = 23;
   const back = codec_read(JSON.stringify(doc));
   assert.equal(back.err, SAVE_OK);
   assert.equal(back.record.format, SAVE_FORMAT);
