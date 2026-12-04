@@ -10,7 +10,6 @@ import {
   PACK_MAPMARKS, PACK_HOLD, PACK_PIECES, PACK_LIGHT, PACK_DAYSTRIP, PACK_FACES, PACK_CARDS, PACK_PROBE,
 } from '../src/data/pack-file.mjs';
 import { MAPPIECE_NAME } from '../src/data/map.mjs';
-import { PIECE_NAME } from '../src/data/probe-tiles.mjs';
 import { LIGHT_TABLE_NAMES } from '../src/data/day.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
 import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
@@ -21,8 +20,6 @@ import { palette_of, picture_numbers, picture_colours, picture_scaled } from './
 const ROOT = new URL('../', import.meta.url).pathname;
 const BAKED = ROOT + 'baked/';
 const PACKS = BAKED + 'pack/';
-const ICON_NAMES = ['probe', 'her', 'map', 'next', 'riding', 'world', 'wait'];   // the order of data/probe.mjs PROBE_ENTRY_ICON
-const OPAQUE = 0xff000000;
 
 function json(name) {
   return JSON.parse(readFileSync(BAKED + name, 'utf8'));
@@ -52,16 +49,6 @@ function pic(width, height, numbers, dx = 0, dy = 0) {
 // A baker's picture { w, h, pixels, dx?, dy? } (the pictures of palette numbers).
 function pic_of(picture) {
   return pic(picture.w, picture.h, picture.pixels, picture.dx || 0, picture.dy || 0);
-}
-
-// The colours of a picture as 0xAARRGGBB: `alpha` 1 for a list of 0xRRGGBB made opaque, 0 for one that already carries its alpha.
-function colours_of(list, alpha) {
-  return table(list.map((colour) => (alpha === 1 ? (OPAQUE | colour) >>> 0 : colour >>> 0)), 4);
-}
-
-// A picture of colour numbers { w, h, colours, px } as its two entries: the picture, then its colours.
-function coloured(picture, alpha) {
-  return [pic(picture.w, picture.h, picture.px), colours_of(picture.colours, alpha)];
 }
 
 function walk_entries() {
@@ -143,11 +130,16 @@ function card_table(colours) {
   return table(bytes, 1);
 }
 
+// The icons are laid on the walk pack's palette once the creature art has put its colours on it. The dark body of her icon is the page's
+// colour 0, held at the lowest number above 0 (142 today): the number follows the creature art and the picture keeps the colour.
+function probe_palette() {
+  const colours = json('walk-art.json').palette.slice();
+  for (const extra of json('creature-art.json').palette_extra) colours[extra.index] = extra.colour;
+  return palette_of(colours);
+}
+
 function probe_entries() {
-  const art = json('probe-art.json');
-  const icons = json('probe-icons.json');
-  return [...PIECE_NAME.flatMap((name) => coloured(art.pieces[name], 1)), ...ICON_NAMES.map((name) => pic_of(icons.icons[name])),
-    pic_of(icons.icons.paw)];
+  return manifest_entries('probe', probe_palette());
 }
 
 // The family of a sprite from the first word of its kind: what the reference's famOf tells the haunt
